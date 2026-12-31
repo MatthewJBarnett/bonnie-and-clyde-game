@@ -236,6 +236,9 @@ private:
 	double ChapterReady = 0.0;
 	/** Seen, or not wanted: a saved game. */
 	bool bOpeningSettled = false;
+	/** Since when only a friend is missing who still chooses a character; 0: nobody is waited for. */
+	double OpeningWaits = 0.0;
+	double NextWaitLine = 0.0;
 	FName Postponed;
 	double PostponedUntil = 0.0;
 	bool bPostponedForHour = false;
@@ -257,7 +260,14 @@ private:
 		double Since = 0.0;
 	};
 	TArray<FResuming> Resuming;
+	/** Missions of a saved game that have changed since: they begin again, and their players are told. */
+	TArray<FString> BegunAgain;
+	void TellBegunAgain();
 	TArray<FBCOwedWeapons> OwedWeapons;
+public:
+	/** The car that missions put at the kerb for a crew on foot. There is one for all of them, and it follows. */
+	TWeakObjectPtr<APawn> HelpCar;
+private:
 	void PayWeapons();
 	TSet<TWeakObjectPtr<APlayerState>> KnownPlayers;
 

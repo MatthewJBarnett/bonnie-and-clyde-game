@@ -49,7 +49,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 | st_34 to st_37 | They were dead | They live | invented on purpose. Cumie died in 1942 and Emma in 1944, as the last text says | yes | [FG-C], [FG-E] |
 
 ### The number of the dead
-"Nine policemen" is right: Moore, Davis, Harryman, McGinnis, Humphrey, Crowson, Wheeler, Murphy, Campbell. "Thirteen" is the number usually given. The game shows eleven of them, and Crowder in prison. The missing one is Howard Hall, a grocery clerk killed at Sherman, Texas, on 11 October 1932. It was put down to Clyde, but local historians say that he was not there ([Sher]). Say "believed to have killed thirteen people", as the radio already does.
+"Nine policemen" is right: Moore, Davis, Harryman, McGinnis, Humphrey, Crowson, Wheeler, Murphy, Campbell. "Thirteen" is the number usually given. The game shows eleven of them, and Crowder in prison. The missing one is Howard Hall, a grocery clerk killed at Sherman, Texas, on 11 October 1932. It was put down to Clyde, but local historians say that he was not there ([Sher]). Say "believed to have killed thirteen people", as the radio already does. Witnesses named Clyde, but local historians later found that he was not there (a report of 2012 quoted in [Sher]).
 
 ## 2. The people
 A sentence without a link here is from general knowledge of the literature and was not looked up today: heights, manners, prison terms, birth dates.
@@ -117,15 +117,21 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 >
 > We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there.
 >
-> Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They mostly robbed small stores and gas stations, and the people who worked there were poor as well.
+> Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They robbed small family stores and gas stations far more often than banks.
 >
-> The gang is believed to have killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:
+> The FBI believed that they had killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:
 >
 > Eugene Moore, Malcolm Davis, Wes Harryman, Harry McGinnis, Henry Humphrey, Major Crowson, E.B. Wheeler, H.D. Murphy and Cal Campbell.
 >
 > John Bucher kept a store. Doyle Johnson was trying to save his car.
 >
 > In 1935 both mothers went to jail for thirty days, because they had helped their children.
+
+**Where each claim comes from** (searched on 31 December 2026; excerpts only, no page was opened):
+- *No cigars; the photograph a joke:* [Sm]. *Raymond Hamilton convicted, doubted:* [RH].
+- *Not robbers of the rich for the poor:* Jeff Guinn in [CBS]. *Small stores and gas stations more often than banks:* [K10], [W]. The sentence that the people who worked there were poor had no source and is gone.
+- *Thirteen killed:* [FBI]. *Nine of them officers:* [Yah], and one page for each man in section 1 where one was found. Other counts exist (eleven, twelve), so the page says whose number it is.
+- *John Bucher, Doyle Johnson:* section 1. *Thirty days for both mothers in 1935:* [Cum], [Hays], [HF].
 
 ## 4. Corrected in the story
 | Mission | Before | Now | Spoken? |
@@ -167,7 +173,7 @@ Also corrected: "Buck's cigar" in `side_law.js` and `items/quest.js`, and Clyde'
 | police chief at Commerce | Percy Boyd | Percy Boyle | Warren Ingram |
 
 Different enough already: Priddy (Bucher), Cobb (Moore), Jessup (Johnson), Oakes (Davis), Dunmore (Harryman), Lyle (McGinnis), Samms (Humphrey), Rudd (Crowson), Weldon (Wheeler), Lusk (Murphy), Purvis (Darby).
-**Not victims, so left for the owner:** Rosa Canfield (the real cafe belonged to the Canfields), John Cole (the real house belonged to the Coles), Aunt Nettie (Bonnie's aunt is called Nettie, Nellie or Millie in different sources).
+**Private persons, decided on 31 December:** Rosa Canfield is now Rosa Pomeroy (the real cafe belonged to the Canfields, [Meal]), John Cole is now John Averill (the real house belonged to the Coles). The keys stay (`rosa_canfield`, `john_cole`, `cole_house`). Aunt Nettie (Nettie, Nellie or Millie in different sources) is now Aunt Dora. The two spoken lines are on the recording list in `docs/VOICES.md`.
 Names painted into finished map files change only when those are made again: "Feller Farm" and "Feller Pond".
 
 ## 6. Fame and the world around them
@@ -175,11 +181,46 @@ Names painted into finished map files change only when those are made again: "Fe
 - **Corrected in the radio:** Election night 1932 now says why Black neighbours could not vote: the poll tax, and a Democratic primary for white people only ([Poll]). The low cotton price ends in May 1933. A haircut costs the same everywhere.
 - **Corrected in residents:** four men from Texas near Gibsland, not six; the other two of the six were the parish sheriff and his deputy. Kern no longer foretells that there will be no warning, because that is disputed. Two balcony seats cost what the shop asks.
 - **Looked at and right, from memory:** wheat 25 cents and corn 10 cents in 1932, nearly a dollar in Chicago in summer 1933; the cotton plow-up; C.W.A. at 15 dollars a week; dust over New York on 11 May 1934; Amelia Earhart, Wiley Post, the vote of Utah; porters called "George"; Black attendants in bathhouses they could not use; balconies for Black visitors; weak beer in Missouri; Texas and Oklahoma still dry in December 1933; insured deposits from 1934.
-- **Not right, reported and not changed:** `src/systems/law/hunter.js` has "Hamer's car to all units": police cars in Texas could receive radio but not answer. The same file calls one man "Deputy Jordan". The border station has a Mexican call sign but stands in Oklahoma. The miners' strike at Joplin in 1933 is two years early. A Black radio hour in Dallas in 1932 that names a corrupt captain is a wish; it is good, but it is ours.
-- **Looked through:** all of radio and news line by line; residents, encounters, legend and passers-by only by searching for words, prices and dates. Films, brands and shop prices were not checked one by one.
+- **Not right, reported and not changed:** The border station has a Mexican call sign but stands in Oklahoma. The miners' strike at Joplin in 1933 is two years early. A Black radio hour in Dallas in 1932 that names a corrupt captain is a wish; it is good, but it is ours.
+- **Radio cars** (`src/systems/law/hunter.js`): the message now goes by telephone to headquarters, which calls all cars. Detroit's one-way radio of 1928 and Dallas' station KVP are in [ETHW] and [KVP]; that Texas cars could not answer in 1934 is from memory. The fifth man in the posse is Prentiss Oakley, not "Deputy Jordan".
+- **Read on 31 December:** brands, films, items, shops, collectibles, ripples, legend. Corrected:
+  - *Weapons:* sawed-off shotgun, Thompson and Browning were called illegal. The federal law is of 26 June 1934 ([NFA]); Texas made machine guns a crime in a session that ended on 13 October 1933 ([Duke]). The Thompson says so from February 1934.
+  - *Drink:* beer in Texas shops from 15 September 1933 and in Oklahoma from 11 July, no longer from April (exact days from memory). Whiskey is not "legal now": Texas stayed dry until August 1935 ([TxDry]), Oklahoma until 1959 ([OkDry]).
+  - *Too early:* beret, cigar, burn salve, "They slept here" and other signs that name the couple, W.D.'s carving at Joplin; a young man on his way to a government tree camp, which began in April 1933 ([CCC]), now goes to cut timber. "Gingham Style" was a joke of 2012.
+- **Left as it is:** the dime chain letter (1933) is two years early, the craze began at Denver in April 1935 ([Chain]); it is an invented brand and harms nobody. Chicago wheat was about 40 cents and Kansas wheat 20 in autumn 1932, which fits; for corn at 10 cents only 25 was found. C.W.A. pay: 13 to 14 dollars a week found for Arkansas, 15 not confirmed. The first electric chair in Texas, 1924, and the dust over New York are confirmed.
+- **Looked through:** all of radio and news line by line; residents, encounters, legend and passers-by only by searching for words, prices and dates. Shop prices were compared with each other and read for plain mistakes, not looked up one by one.
+
+## Things
+Read on 31 December 2026: the lists and building scripts of our models, signs, printed goods and items, against January 1930 to May 1934. **The scripts were read, not the finished pictures; nobody has looked at a model for this.** Ordered by what a player sees most. "Memory" means that no source was found today.
+
+**Wrong or too early, in the models and code (reported, not changed):**
+| What | Why | What to do |
+|---|---|---|
+| **Cars before their year. Corrected in the code, not compiled:** `BCCarYears.h` | The sedan is modelled as a 1934 Ford, announced on 7 December 1933 ([F34]); the Plymouth is a PD of April 1933, the Packard one of January 1933, the V8 of 31 March 1932 (the last three from memory) | Traffic, parked cars, rich residents and the spare car of a mission wait for these days and use an older car until then. **Not covered:** cars that a mission or the start in Grapevine names itself, such as the big Packard on Main Street, and the police |
+| **Police Ford** `ford_police` | A 1933 body, used from 1930 on. The doors say "BIENVILLE PARISH" and the plate says "LA EXEMPT 1934", also in Dallas and Joplin. The lamp on the roof is a small red one that stands still, which existed; it must never turn or flash round, because that came in the late 1940s ([Beacon]) | The lettering is painted into the picture of the car, so it is not data: the model needs one door sign for each county, or only the word SHERIFF. For the years before 1933 it needs an older police car; only Dallas has one, the Lincoln |
+| **License plates on cars** | Painted into each model with one year (1931 to 1934) and one state, whatever the date and place | Lettering by state and year, as the car's number already comes from the game |
+| **Gasoline pumps** `fuel_pump` | The glass cylinder is right for the country and for poor stations. In a city, pumps with a clock face were common by about 1930 ([Pump]) | A second pump for Dallas and Joplin |
+
+**Missing, and a visitor of that time would notice at once:**
+1. **Streetcars in Dallas.** The poles and wires stand over five streets, but there is no car and no rail. The city had more than 20 lines and 300 cars ([Tram]).
+2. **The Blue Eagle.** From the end of July 1933 this sign of the N.R.A., "We Do Our Part", hung in nearly every shop window ([Eagle]). **Decided:** a card with an eagle of our own drawing. The words and dates are in the data (`window_card:blue_eagle`, `running:blue_eagle`: from August 1933, in every second shop and faded from May 1934). The drawing and its places are still being made.
+3. **Signs of segregation: decided, none.** The separation is told by the people whom it hurts, in the dialogue, on Elm Street's radio and in the Crowdus Street Courier.
+
+**Looked at and right:** yellow eight-sided STOP signs with black letters; US 80 shield; 45 miles an hour in Texas (memory); telephones on a stand and on the wall; oak telephone booths; dark green mail boxes (memory); small bank notes, in use since 1929 (memory); iceboxes, wood stoves and high-tank toilets; steel wheels on the tractor (memory); wind-up phonographs and no jukebox; Thompson, Browning, Colt and Winchester types; steam engines only; glass bottles and no beer cans (1935, memory); no parking meters (1935, memory). Bank rooms, handcuffs and badges: nothing wrong found. Stockings are called "nylon" in the scripts of the cast, but the player never sees the word; nylon came in 1939 and 1940 ([Nylon]).
+
+**Corrected in the texts:** British words that no Texan would use: tyre, windscreen, licence, petrol lighter, spanner, neighbour, colour and others are now American in items, shops, residents, passers-by and the story's objectives. Recorded story lines keep their old spelling in the subtitles (for example "neighbour"), because the file name comes from the text and the words sound the same. The side missions went to the mission director.
+
+## The day in the world
+For each month from January 1930 to May 1934 three things that people talk about. All three are said in the street (`dialogue_barks/by_month.js`, 159 lines); one of them is on the radio (`radio/by_month.js`, 53 pieces) and one in a paper (`news/by_month.js`, 53 pieces, printed when there is no news of the outlaws). Each is heard only in its month. One mistake in the code kept newspaper pieces of 1930 and 1931 from ever being printed (`ReadDay` in `BCLifeData.cpp`); mended, not compiled.
+
+**True, with a source found today:** the cold of 18 January 1930 ([Cold]); the tornado at Frost, 6 May 1930 ([Frost]); boys in trees and midget golf, 1930 ([Tree], [Golf]); Joiner's well, October 1930, and soldiers in the oil field, 17 August 1931 ([Oil]); England, Arkansas, 3 January 1931 ([Engl]); Scottsboro, 1931 and 1932 ([Scot]); the bridge war, July 1931 ([Bridge]); the Empire State Building and Capone, 1931 ([Y31]); Pepper Martin ([Mart]); Hattie Caraway, January 1932 ([Cara]); Dr. Nixon, 2 May 1932 ([Nix]); Ferguson and Sterling, August 1932 ([Ferg]); 23 below zero at Seminole, 8 February 1933 ([Semi]); the two all-star games of 1933 ([AS], [EW]); the vote for beer in Texas, 26 August 1933 ([TxBeer]); the hurricane of 5 September 1933 ([Hurr]); the Blue Eagle, and that it left out cooks, maids and farm hands ([Eagle], [Dom]); corn loans ([Corn]); the dust of November 1933 ([Nov]) and May 1934; the army and the air mail ([Mail]); the Bankhead cotton law ([Bank]); Babe Didrikson, 1932 and 1934 ([Babe]).
+
+**True from memory, no source looked up:** the films and songs and their months, the new planet, the fight of Schmeling and Sharkey, Bobby Jones, the World Series of 1930, 1932 and 1933, Wiley Post in 1931, the Olympic Games at Lake Placid, the new taxes and the three-cent stamp, the veterans in Washington, Roosevelt's flight, his speech on the radio and the shots at Miami, the kidnapping of Charles Urschel, the World's Fair, Carnera, Dizzy Dean, the strike of the dock workers, prices of cotton, wheat, bread and gold, the divorce law of Nevada, the loans for banks.
+
+**Invented:** all numbers for our own towns (musicians without work, Santa Clauses, wedding rings, jobs on the road), everything that people of the game say, and the Mayor of Joplin.
 
 ## 7. Still open for the owner
-1. The names Canfield, Cole and Nettie (section 5).
+1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign has to be painted again. Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
 2. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
 
 [W]: https://en.wikipedia.org/wiki/Bonnie_and_Clyde
@@ -263,3 +304,46 @@ Names painted into finished map files change only when those are made again: "Fe
 [StC]: https://themobmuseum.org/notable_names/stephanie-st-clair/
 [Rep]: https://texashistory.unt.edu/ark:/67531/metapth78888/
 [Poll]: https://en.wikipedia.org/wiki/White_primary
+[CBS]: https://www.cbsnews.com/news/love-and-bullets-the-real-bonnie-clyde
+[K10]: https://www.history.com/articles/10-things-you-may-not-know-about-bonnie-and-clyde
+[Yah]: https://news.yahoo.com/happened-during-shootout-bonnie-clyde-035900903.html
+[Hays]: https://www.haysfreepress.com/article/24948,bonnie-and-clyde-the-rest-of-the-story
+[Meal]: https://www.mashed.com/1571562/bonnie-clyde-last-meal
+[ETHW]: https://ethw.org/Milestones%3AOne-Way_Police_Radio_Communication%2C_1928
+[KVP]: https://dallasnews.com/news/from-the-archives/2021/03/18/dallas-radio-detectives-once-policed-the-air-and-fended-off-wavelength-criminals
+[NFA]: https://www.atf.gov/rules-and-regulations/national-firearms-act
+[Duke]: https://firearmslaw.duke.edu/laws/1933-tex-gen-laws-219-20-1st-called-sess-an-act-defining-machine-gun-and-person-making-it-an-offense-to-possess-or-use-machine-guns-ch-82-c2a7
+[TxDry]: https://paperspast.natlib.govt.nz/newspapers/EP19350827.2.75
+[OkDry]: https://www.okhistory.org/publications/enc/entry?entry=PR018
+[CCC]: https://www.nps.gov/parkhistory/online_books/ccc/ccc1a.htm
+[Chain]: https://carryiton.net/chain-letter/TOOMCL.html
+[F34]: https://www.rarenewspapers.com/view/723221
+[Beacon]: https://www.jalopnik.com/2269297/when-did-police-cars-get-lights/
+[Pump]: https://landscape.uvm.edu/landscape_new/dating/gas_stations/visible_pumps.php
+[Tram]: https://www.masstransitmag.com/rail/news/55315707/tx-what-happened-to-dallas-public-transit-network-of-the-1930s-curious-texas-investigates
+[Eagle]: https://www.ebhsoc.org/journal/index.php/ebhs/article/download/172/153
+[Nylon]: https://www.smithsonianmag.com/smithsonian-institution/how-nylon-stockings-changed-world-180955219/
+[Cold]: https://www.weather.gov/fwd/coldwaves
+[Frost]: https://climatexas.tamu.edu/products/severe-weather-summaries/1930s-texas-severe-weather.html
+[Tree]: https://www.journal-news.com/news/column-in-the-summer-of-1930-some-in-butler-county-joined-the-tree-sitting-craze/43TFBON55NGMXPTD5TB4D2MV4Q
+[Golf]: https://www.smithsonianmag.com/smart-news/american-inventor-mini-golf-called-it-tom-thumb-golf-180962026/
+[Oil]: https://www.tsl.texas.gov/exhibits/railroad/oil/page5.html
+[Engl]: https://encyclopediaofarkansas.net/entries/england-food-riot-of-1931-1308/
+[Scot]: https://law2.umkc.edu/faculty/projects/ftrials/scottsboro/SB_chron.html
+[Bridge]: https://www.tsl.texas.gov/exhibits/highways/depressionwar/page2.html
+[Y31]: https://www.history.com/a-year-in-history/1931
+[Mart]: https://sabr.org/bioproj/person/pepper-martin
+[Cara]: https://www.senate.gov/senators/FeaturedBios/Featured_Bio_Caraway.htm
+[Nix]: https://en.wikipedia.org/wiki/Nixon_v._Condon
+[Ferg]: https://en.wikipedia.org/wiki/1932_Texas_gubernatorial_election
+[Semi]: https://www.ncdc.noaa.gov/monitoring-content/extremes/scec/reports/20171212-Texas-Minimum-Temperature.pdf
+[AS]: https://en.wikipedia.org/wiki/1933_Major_League_Baseball_All-Star_Game
+[EW]: https://sabr.org/gamesproj/game/september-10-1933-the-game-of-games-the-first-negro-league-all-star-game/
+[TxBeer]: https://ballotpedia.org/Texas_1933_ballot_measures
+[Hurr]: https://www.weather.gov/bro/hurrprep_history
+[Dom]: https://archives.gov/publications/prologue/1997/summer/domestics-in-the-depression
+[Corn]: https://www.ebsco.com/research-starters/history/roosevelt-creates-commodity-credit-corporation
+[Nov]: https://www.farmprogress.com/management/dust-bowl-s-storms-actually-started-in-late-fall
+[Mail]: https://airandspace.si.edu/stories/editorial/air-mail-crisis
+[Bank]: https://northcarolinahistory.org/encyclopedia/bankhead-cotton-control-act/
+[Babe]: https://www.baseball-reference.com/bullpen/Babe_Didrikson

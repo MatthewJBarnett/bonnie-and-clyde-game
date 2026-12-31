@@ -33,7 +33,7 @@ st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief,
    foreman: You killed a good man, Barrow.
    clyde: I know, sir. I'm sorry.
    foreman: I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go.`),jump('lane'),
-  label('through'),st('race',{checkpoints:[R('commerce_mine',75),R('commerce_mine',110)],laps:1,rivals:[],inVehicle:true,timeLimit:45,objective:'The miners are throwing stones at you. Drive on, and do not hit anybody',music:'chase',failIf:[{kills:1}],say:`boyle: Why didn't you stop? They only wanted to say goodbye to him!`}),
+  label('through'),st('race',{checkpoints:[R('commerce_mine',75),R('commerce_mine',110)],laps:1,rivals:[],inVehicle:true,timeLimit:45,failMessage:'The miners have closed the road.',objective:'The miners are throwing stones at you. Drive on, and do not hit anybody',music:'chase',failIf:[{kills:1}],say:`boyle: Why didn't you stop? They only wanted to say goodbye to him!`}),
   label('lane'),
   st('escort',{key:'boyle',at:on('commerce_mine','drive_diner',.35),inVehicle:true,objective:'Police Chief Ingram has a small wound on his head. Drive away from the mine with him',checkpoint:true,failIf:[{dead:'boyle'},{vehicleDestroyed:'mud_ford'}],heat:2,music:'chase'}),
   talk(`clyde: There will be police on the roads by now. Where are they waiting for us, Chief?
@@ -162,7 +162,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
  rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Do not let anybody recognise the tan Ford',test:'stealth'},{id:'gleam',text:'Do not damage the new car',test:'vehicleHealth>70'}]}),
 
 mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_end',{
- giver:giver('John Cole','farmer','gibsland_store','john_cole'),
+ giver:giver('John Averill','farmer','gibsland_store','john_cole'),
  blurb:'Henry\'s parents have found you an empty house in the woods of Louisiana. Clyde would like to buy it. Nobody seems to be looking for you here.',
  setup:{hour:9,weather:'cloudy',heat:0,character:'bonnie',companions:['henry_methvin'],teleport:'cole_house'},
  stages:[
@@ -193,8 +193,8 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    [talk(`bonnie: It's raining so hard out there, and we're dry in here.
    bonnie: This is the life that I wanted, Clyde.
    clyde: I want it too. I've never stayed anywhere long enough to repair something.`)]),
-  go('gibsland_cafe','The rain has stopped. Drive to Gibsland for coffee and a newspaper',{limp:true,weather:'clear',checkpoint:true,spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
-  st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Buy two coffees',say:`rosa: Good morning! You two live in the old Cole house, don't you? The coffee is fresh.`}),
+  go('gibsland_cafe','The rain has stopped. Drive to Gibsland for coffee and a newspaper',{limp:true,weather:'clear',checkpoint:true,spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
+  st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Buy two coffees',say:`rosa: Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh.`}),
   talk(`odessa: Sit down, child. I want to tell you something. There are four strangers at the hotel in Arcadia.
     odessa: They say they're here to fish, but they have no fishing rods.
    bonnie: Why are you telling me that?
@@ -217,11 +217,11 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    bonnie: No. I was only thinking about the shelf.`),
   label('shreve'),
   go(R('shreveport_docks',-20),'Drive Henry to town to buy sandwiches',{inVehicle:true,checkpoint:true,music:'town'}),
-  st('follow',{key:'henry_w',path:[F('shreveport_docks',-8,8),F('shreveport_docks',-22,14),F('shreveport_docks',-40,20)],min:3,max:45,objective:'Henry has gone into the shop to buy sandwiches. Wait for him',spawn:[ped('henry_w','henry_methvin',F('shreveport_docks',0,6),{name:'Henry Methvin',faction:'gang',behavior:'scripted',essential:true}),parked('patrol','ford_police','shreveport_docks',12)]}),
+  st('wait',{seconds:9,objective:'Henry has gone into the shop to buy sandwiches. Wait for him',spawn:[ped('henry_w','henry_methvin',F('shreveport_docks',0,6),{name:'Henry Methvin',faction:'gang',behavior:'scripted',essential:true}),parked('patrol','ford_police','shreveport_docks',12)]}),
   cut('',[shot('shreveport_docks',[-12,2.4,17],'@henry_w',4,`clyde: There's a police car. I'll drive round the block, and then we'll pick Henry up.`,{fov:36}),
    shot('@henry_w',[.8,1.5,1.5],'@henry_w',5,`henry_w: They're gone. Now I have to run. The sheriff said he'll let me live if I leave them today.`,{near:'shreveport_docks',fov:28})],{music:'sorrow'}),
   ...branch([['st_henry_welcomed',talk(`henry_w: Mr. Barrow came back for me in the fog when nobody else would. And now I'm helping the police to catch him.`,{with:'henry_w'})]],[talk(`henry_w: Mr. Barrow said I'd have to pay him back for getting me out. And now I'm helping the police to catch him.`,{with:'henry_w'})]),
-  st('race',{checkpoints:[R('shreveport_docks',60),R('shreveport_docks',90),R('shreveport_docks',40),R('shreveport_docks',4)],laps:1,rivals:[],inVehicle:true,timeLimit:75,remove:['henry_w'],objective:'Drive round the block, and come back for Henry',music:'tension',onFail:{flags:{st_block_slow:true}}}),
+  st('race',{checkpoints:[R('shreveport_docks',60),R('shreveport_docks',90),R('shreveport_docks',40),R('shreveport_docks',4)],laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:75,remove:['henry_w'],objective:'Drive round the block, and come back for Henry',music:'tension',onFail:{flags:{st_block_slow:true}}}),
   talk(`bonnie: Henry is gone, Clyde. He paid for the sandwiches and left them on the counter.
    clyde: Maybe he was afraid of the police car. He knows what to do.
     clyde: If we lose each other, we meet at his father's house on Wednesday morning, on the road to Sailes.`),
@@ -313,7 +313,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   go('gibsland_cafe','Drive to Rosa\'s cafe for breakfast',{inVehicle:true,checkpoint:true,say:`bonnie: You're not wearing any shoes, Clyde.
    clyde: I like to drive in my socks. I can feel the pedals better.`}),
   cut('',[shot('@rosa',[1,1.5,1.8],'@rosa',4,`rosa: Good morning! Two sandwiches to take with you? You're early today.
-    bonnie: Yes, please. We're going to meet a friend.`,{near:'gibsland_cafe',fov:34})],{music:'town',spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('regular','farmer',I('gibsland_cafe',-3,2),{name:'Man at the counter',behavior:'sit',essential:true}),ped('kid_mother','woman_town',F('gibsland_cafe',5,6),{name:'Young mother',essential:true})]}),
+    bonnie: Yes, please. We're going to meet a friend.`,{near:'gibsland_cafe',fov:34})],{music:'town',spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('regular','farmer',I('gibsland_cafe',-3,2),{name:'Man at the counter',behavior:'sit',essential:true}),ped('kid_mother','woman_town',F('gibsland_cafe',5,6),{name:'Young mother',essential:true})]}),
   st('buy',{item:'sandwich',count:2,at:'gibsland_cafe',objective:'Buy two sandwiches and a coffee'}),
   pick('Bonnie has some money left, and there is still a little time.',[
    ['tip','Give the rest of the money to Rosa','',{st_tipped_rosa:true},{sympathy:1}],
@@ -367,7 +367,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   label('go'),talk(`bonnie: We can't just drive past him, Clyde.
    clyde: You're right. I'll see if I can help him.`),
   label('end'),
-  go(R('ambush_site',2),'',{inVehicle:true,radius:12}),
+  go(R('ambush_site',2),'Drive to the truck',{inVehicle:true,radius:12}),
   cut('',[shot('@bonnie',[-.9,1.3,.8],'@bonnie',4,'',{near:'ambush_site',fov:24}),
    shot('@clyde',[.9,1.3,.8],'@clyde',3,'',{near:'ambush_site',fov:24}),
    shot('ambush_site',[0,14,30],'ambush_site',5,'',{lookUp:16,to:[0,10,6]})],{ambient:'birds',music:null}),
@@ -412,8 +412,22 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   label('fin'),
   ...branch([['st_ava_came',talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had visited Bonnie and Clyde on Monday night, in the rain.
     Newspaper, page nine: The court did not ask her what she had said to them.`,{music:null})]],[talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate.
-    Newspaper, page nine: The court did not ask her why.`,{music:null})])],
+    Newspaper, page nine: The court did not ask her why.`,{music:null})]),
+  // One of the twelve who could have made a difference: the first that is missing. It is the only place that says what it was, and only afterwards.
+  jump('nine_1','st_kind_waitress'),talk(`Newspaper, page nine: A man who travels on freight trains told this newspaper: "I could have helped them to get away. But that waitress let a policeman take me for a slice of pie."`,{music:null}),jump('nine_end'),label('nine_1'),
+  jump('nine_2','st_told_emma'),jump('nine_2','st_emma_truth'),talk(`Newspaper, page nine: Mrs. Emma Parker told this newspaper: "She lied to me about Houston. If she had told me the truth, I might have helped her."`,{music:null}),jump('nine_end'),label('nine_2'),
+  jump('nine_3','st_returned_rattle'),talk(`Newspaper, page nine: Mrs. Jessup, a widow, told this newspaper: "They took my husband and my baby's rattle. They never even brought back the rattle."`,{music:null}),jump('nine_end'),label('nine_3'),
+  jump('nine_4','st_blanche_told'),jump('nine_4','st_read_blanche'),talk(`Newspaper, page nine: Mrs. Blanche Barrow told this newspaper: "Bonnie never told me the truth, so I told the police everything that I knew."`,{music:null}),jump('nine_end'),label('nine_4'),
+  jump('nine_5','st_burned_negatives'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "Everybody in the country knew her face from the pictures. With a face like that you can't disappear."`,{music:null}),jump('nine_end'),label('nine_5'),
+  jump('nine_6','st_undertaker_paid'),talk(`Newspaper, page nine: Mr. Dell Purvis, undertaker, told this newspaper: "They left us on a bridge in the rain. I didn't owe them a favor."`,{music:null}),jump('nine_end'),label('nine_6'),
+  jump('nine_7','st_cory_gentle'),talk(`Newspaper, page nine: Sheriff Cory told this newspaper: "They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen."`,{music:null}),jump('nine_end'),label('nine_7'),
+  jump('nine_8','st_henry_welcomed'),talk(`Newspaper, page nine: Mrs. Ava Methvin told this newspaper: "My son had to beg them to take him along. If they had been kinder to him, I would have knocked."`,{music:null}),jump('nine_end'),label('nine_8'),
+  jump('said_9','st_hamer_knew'),jump('nine_9'),label('said_9'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "In March they followed me, and I saw them. After that I expected tricks."`,{music:null}),jump('nine_end'),label('nine_9'),
+  jump('said_10','st_took_decoy'),jump('nine_10'),label('said_10'),talk(`Newspaper, page nine: Captain Frank Hamer told this newspaper: "They drove that tan Ford past seven police cars. After that I knew which car to look for."`,{music:null}),jump('nine_end'),label('nine_10'),
+  jump('nine_11','st_hat_off'),talk(`Newspaper, page nine: The foreman of the miners told this newspaper: "They drove straight through us on the day that our friend was killed. So we told the police which way they went."`,{music:null}),jump('nine_end'),label('nine_11'),
+  jump('nine_12','st_warned_clyde'),talk(`Newspaper, page nine: Sister Odessa told this newspaper: "I warned that girl about the four strangers. I don't think she ever told her husband."`,{music:null}),jump('nine_end'),label('nine_12'),
+  label('nine_end')],
  rewards:{money:0,sympathy:10,fame:50,items:{},unlock:{flags:{st_story_complete:true}}},medals:[{id:'slowly',text:'Do not hurt anybody else on the last day',test:'noKills'}],
- epilogue:'The story is over. You can keep exploring in any year before this one.',
+ epilogue:'The story is over. The map stays open, with every job that you have not done yet.',
  news:{headline:'BARROW AND PARKER SLAIN IN LOUISIANA',body:'Six policemen waited in the woods near Sailes for two nights. Thirteen people had been killed in two years. A half-eaten sandwich was found on the car seat.'}}),
 ];

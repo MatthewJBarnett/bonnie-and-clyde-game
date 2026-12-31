@@ -1515,20 +1515,20 @@
   "record": "standin",
   "key": "rosa_canfield",
   "resident": "rosa_canfield",
-  "name": "Lula Canfield",
+  "name": "Lula Pomeroy",
   "gender": "f",
   "kin": "her sister",
-  "line": "I'm Lula Canfield. My sister Rosa's dead, and I run the diner now. Everybody still asks me for her pie."
+  "line": "I'm Lula Pomeroy. My sister Rosa's dead, and I run the diner now. Everybody still asks me for her pie."
  },
  {
   "id": "standin:john_cole",
   "record": "standin",
   "key": "john_cole",
   "resident": "john_cole",
-  "name": "Everett Cole",
+  "name": "Everett Averill",
   "gender": "m",
   "kin": "his brother",
-  "line": "I'm Everett Cole. My brother John is dead, and I rent out his house now. I want the rent in advance."
+  "line": "I'm Everett Averill. My brother John is dead, and I rent out his house now. I want the rent in advance."
  },
  {
   "id": "standin:amos_kern",

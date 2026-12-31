@@ -1,7 +1,7 @@
 // Gibsland, the bayou, the river docks, the piney woods. Format: _kit.js
 import {residents} from './_kit.js';
 export default residents(`
-rosa_canfield|Rosa Canfield|waitress|36|f|gibsland_cafe|gibsland_cafe|kind gossip nosy honest
+rosa_canfield|Rosa Pomeroy|waitress|36|f|gibsland_cafe|gibsland_cafe|kind gossip nosy honest
 @ Plump, dimpled, order pad on a ribbon, hair coming down by noon.
 ~ 1.08 1.1 Louisiana singsong. Friendly and curious.
 # Owns the cafe in Gibsland, where the whole town eats, the sheriff too. She remembers what everybody orders.
@@ -26,12 +26,12 @@ b [1933-04] I read your poem in the newspaper. I liked it, but it made me sad.
 + sm_moonshine_sugar You found that sugar for us. I can bake pies again.
 > lucille_broussard Lucille Broussard won the pie contest, and she says she uses shortening. That's a lie.
 > ivy_methvin [1934-03] Ivy Methvin never has any money, but he paid me with a five-dollar bill last week. Who gave it to him?
-! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.
+! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his grey hat.
 ? item apple 4 | I want to bake a better pie than Lucille Broussard. Could you bring me four good apples? | This is the best one I've made. I'm taking it to the church supper, so Lucille has to taste it.
 q If a family starts buying more sandwiches than they can eat, I know they're hiding somebody.
 ! lore trust:35 | Lucille's own mother gave me the recipe that won the pie contest. It says butter. Lucille has told everybody it's shortening for six years. I can't say so, because then she'd know who told me.
 
-john_cole|John Cole|farmer|48|m|cole_house|cole_house|loyal poor cautious honest
+john_cole|John Averill|farmer|48|m|cole_house|cole_house|loyal poor cautious honest
 @ Slope-shouldered, straw hat, shirt buttoned to the neck, an old hound beside him.
 ~ .85 .8 Murmurs. Talks to his dog, Senator.
 # Farmer near Gibsland. He rents an empty house to people who pay in advance and want to stay hidden. He worries about it at night.
@@ -41,7 +41,7 @@ g Nobody comes down this road unless they're lost. Are you lost?
 g That's my dog, Senator. He doesn't bite.
 w The key to the house is where you left it. I won't tell anybody you're here.
 c I've got nothing to say to you.
-m The dew was heavy, and your tyre tracks showed all the way to the house. I swept them away with a branch.
+m The dew was heavy, and your tire tracks showed all the way to the house. I swept them away with a branch.
 n Put your lamp in the back room. The front window can be seen from the ridge.
 o I have to finish this row before dark. What do you want?
 r This road's going to be all mud. You can't drive out today, but nobody can drive in, either.
@@ -78,7 +78,7 @@ k My boy Henry wasn't there when that man was killed. If anybody asks you, you t
 p [1934-03] Some policemen came to the house. They were very polite, and they asked about Henry.
 q [1934-03] Do you always take the same road here? You ought to change it sometimes. I'm only saying.
 > frank_hamer [1934-03] A man in a grey hat came to see me. He said he wanted to buy a hog. He only asked about Henry.
-> ava_methvin My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbours don't start asking why.
+> ava_methvin My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbors don't start asking why.
 ! blackmail about:ivy_methvin search:methvin_farm | [1934-03] A letter hidden in a boot, with the seal of the State of Texas: "In return for the father's help, the State will look favourably on a pardon for the son." The space for the date is empty.
 ? money 10 | Could you lend me ten dollars? It's for Ava's teeth. | Thank you. Be careful on the road, both of you.
 w Sit down, sit down. Any friend of Henry's is welcome here.
@@ -125,7 +125,7 @@ w I'm going to look the other way for five minutes. You should leave in that tim
 c This is a small town, and I know every car in it. I noticed yours right away.
 m I always have my coffee here at this hour. It's early for strangers to be on the road.
 n Only the doctor drives around here this late. Is somebody ill?
-r Tyre tracks last a long time in this red clay. I can follow any car after a rain.
+r Tire tracks last a long time in this red clay. I can follow any car after a rain.
 h I don't run after people in this heat. I wait in the shade by the bridge, because they all have to cross it.
 f You can't see ten yards in this fog. Drive slowly, or you'll end up in the bayou.
 x The people you robbed have nobody but me to protect them. I'm going to find you.
@@ -167,7 +167,7 @@ q The sheriff counts my lanterns every night. So I hang up an extra one, and he 
 > sister_odessa Sister Odessa hides people in her cellar when there's fog. I bring them to her in my boat.
 > amos_kern Sheriff Kern knows I'm smuggling. He never says it. He asks me how the catfish are.
 ! robbery shreveport_docks trust:30 | On Saturdays the rum money stays on the docks at Shreveport until the boat comes. There's only one man to guard it, and he drinks.
-! stash bayou_camp+12,17 $52 search:bayou_camp | Inside a dead cypress behind the camp, wrapped in oilskin: money, a lady's comb and a wedding licence from Joplin. It has two names on it, Remy's and Ruby Lamar's. It was never signed.
+! stash bayou_camp+12,17 $52 search:bayou_camp | Inside a dead cypress behind the camp, wrapped in oilskin: money, a lady's comb and a wedding license from Joplin. It has two names on it, Remy's and Ruby Lamar's. It was never signed.
 ? item rope 1 | My rope, she broke, and without one the river takes my boat. You can bring me a good rope? | That's a strong one. I take you across any night, and you don't pay.
 
 sister_odessa|Sister Odessa|woman_town|58|f|home:gibsland:north|gibsland_church|pious kind brave gossip stubborn|aliases=odessa
@@ -272,10 +272,10 @@ x You robbed my bank very politely, but I have been shaking ever since.
 t I am in your debt. I did not expect that, and I am grateful.
 k That man asked me for a loan of forty dollars, so that he could move to Shreveport. I refused. He would still be alive.
 p [1934-03] Four men from Texas have been here for weeks. They are not here on business, because they have not opened an account.
-q [1934-03] The State of Texas has bought the debts of two farmers here, John Cole and Ivy Methvin. I cannot think why.
-> john_cole [1934-03] Somebody told me not to ask John Cole for his money in May. In thirty years I have never had such an order.
+q [1934-03] The State of Texas has bought the debts of two farmers here, John Averill and Ivy Methvin. I cannot think why.
+> john_cole [1934-03] Somebody told me not to ask John Averill for his money in May. In thirty years I have never had such an order.
 > lucille_broussard Somebody gave Madame Broussard chocolates. I was jealous. Then I saw the receipt, and she had bought them herself.
-! blackmail about:frank_hamer trust:40 | [1934-03] I have seen the letters. Texas will pay John Cole's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.
+! blackmail about:frank_hamer trust:40 | [1934-03] I have seen the letters. Texas will pay John Averill's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.
 ! robbery gibsland_bank overhear:gibsland_cafe | Lemoine is terrified of thunder. When there's a storm he shuts himself in the vault, and the money is left in the drawers at the counter.
 ? letter leland_frye | I play chess by post with Mr. Frye at the bank in Grapevine, but the post takes nine days. Could you bring him my next move? | He took my knight! I did not see that coming. I must think about my answer.
 p The sheriff is asleep on the other side of that wall. I can hear him snore. You should go now.

@@ -6,6 +6,7 @@
 #include "BCBrainComponent.h"
 #include "BCCrowdSubsystem.h"
 #include "BCEventSubsystem.h"
+#include "BCCarYears.h"
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
@@ -31,22 +32,8 @@ namespace
 	/** Not on the road before it was built. Every machine has the same date, so a parked car is the same for everybody. */
 	bool IsBuilt(const UWorld* World, FName Model)
 	{
-		// Days since 1 March 1932.
-		static const TPair<const TCHAR*, int32> Since[] = {
-			TPair<const TCHAR*, int32>(TEXT("buick_roadster"), -500), TPair<const TCHAR*, int32>(TEXT("chevrolet_confederate"), -80), TPair<const TCHAR*, int32>(TEXT("ford_v8_sedan"), 30),
-			TPair<const TCHAR*, int32>(TEXT("plymouth"), 0), TPair<const TCHAR*, int32>(TEXT("packard"), 0) };
 		const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
-		if (Calendar)
-		{
-			for (const TPair<const TCHAR*, int32>& Entry : Since)
-			{
-				if (Model == Entry.Key)
-				{
-					return Calendar->GetDateDay() >= Entry.Value;
-				}
-			}
-		}
-		return true;
+		return !Calendar || BCCarYears::IsBuilt(Model, Calendar->GetDateDay());
 	}
 
 	uint16 StampOf(double Seconds)

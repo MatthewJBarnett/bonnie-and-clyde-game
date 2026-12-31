@@ -572,6 +572,12 @@ namespace
 				Def.Kind = EBCFailKind::Kills;
 				Def.Value = Fail.Float(TEXT("kills"), 1.f);
 			}
+			else if (Fail.Has(TEXT("fragile")))
+			{
+				Def.Kind = EBCFailKind::Fragile;
+				Def.Key = Fail.Name(TEXT("fragile"));
+				Def.Label = Fail.String(TEXT("label"));
+			}
 			else if (Fail.Has(TEXT("character")))
 			{
 				Def.Kind = EBCFailKind::Everybody;
@@ -605,6 +611,13 @@ namespace
 		Stage.OnFail = ReadEffects(Reader.Child(TEXT("onFail")), Reader.Where + TEXT(".onFail"), Problems);
 		Stage.FailGoto = Reader.Name(TEXT("failGoto"));
 		Stage.bGoesOnWhenLost = !Stage.FailGoto.IsNone() || Reader.Object->HasField(TEXT("onFail"));
+		Stage.bArriveLate = Reader.Bool(TEXT("arriveLate"));
+		if (const TSharedPtr<FJsonObject> Noise = Reader.Child(TEXT("noise")))
+		{
+			FReader Inner(Noise, Reader.Where + TEXT(".noise"), Problems);
+			Stage.NoiseLoud = Inner.Float(TEXT("loud"), 6.f);
+			Stage.NoiseQuiet = Inner.Float(TEXT("quiet"), 5.f);
+		}
 		Stage.FailMessage = Reader.String(TEXT("failMessage"));
 		Stage.Teleport = ReadPlace(Reader, TEXT("teleport"));
 		Stage.bMusic = Reader.Object->HasField(TEXT("music"));
@@ -620,6 +633,7 @@ namespace
 		Stage.bOptional = Reader.Bool(TEXT("optional"));
 		Stage.bOnFoot = Reader.Bool(TEXT("onFoot"));
 		Stage.bInVehicle = Reader.Bool(TEXT("inVehicle"));
+		Stage.bAmongPeople = Reader.Bool(TEXT("amongPeople"));
 		Stage.bLimp = Reader.Bool(TEXT("limp"));
 		Stage.bDisarm = Reader.Bool(TEXT("disarm"));
 		Stage.Doors = ReadMap<FName>(Reader, TEXT("doors"), &ToName);

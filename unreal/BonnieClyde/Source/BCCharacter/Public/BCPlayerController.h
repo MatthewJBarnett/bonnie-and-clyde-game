@@ -45,6 +45,9 @@ public:
 	virtual bool IsFirstPerson() const override;
 	virtual void RequestCast(FName CastId) override;
 	virtual void RequestSwitchCharacter() override;
+	virtual void ChangeForStory(FName CastId, bool bPartner) override;
+	/** A plain sentence on this player's screen. */
+	UFUNCTION(Client, Reliable) void ClientTell(const FString& Text);
 
 	/** The character on this machine has ground under it after a jump across the map. */
 	UFUNCTION(Server, Reliable) void ServerGroundReady(FVector_NetQuantize At);
@@ -94,6 +97,7 @@ private:
 	void OnAimStop() { bAimHeld = bAimToggles && bAimHeld; }
 	/** The special ability of this member of the cast. */
 	void OnSpecial() { ServerSpecial(); }
+	void OnSwitchCharacter();
 	/** The settings page belongs to the interface module; its values are read twice a second. */
 	void ReadSettings(float DeltaTime);
 	void OnFireStart() { bFireHeld = true; }

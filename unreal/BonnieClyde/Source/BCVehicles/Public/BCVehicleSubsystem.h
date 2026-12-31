@@ -79,6 +79,9 @@ private:
 	};
 
 	void GiveUserComponents();
+	/** Server, every five seconds: takes away what nobody will come back for. */
+	void TidyUp();
+	bool IsLookedAt(const FVector& Location) const;
 	void SpawnTrains();
 	ABCVehicleAIController* GetDriverFor(APawn* Vehicle) const;
 
@@ -92,5 +95,8 @@ private:
 	FVector ViewLocation = FVector::ZeroVector;
 	TWeakObjectPtr<const ABCVehicle> ShadowCars[2];
 	float SlowTimer = 0.f;
+	float TidyTimer = 0.f;
+	/** When somebody last sat in it, by server time. */
+	TMap<TWeakObjectPtr<ABCVehicle>, double> LastUsed;
 	bool bReady = false;
 };

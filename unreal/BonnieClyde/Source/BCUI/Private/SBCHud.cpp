@@ -177,6 +177,10 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	if (Hud.Fade > 0.001f)
 	{
 		P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.f, 0.f, 0.f, Hud.Fade));
+		if (const FBCStill* Still = UI->GetStill())
+		{
+			PaintStill(P, Size, *Still);
+		}
 	}
 	PaintSubtitles(P, Size);
 	PaintConnection(P, Size);
@@ -358,7 +362,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		if (Hud.Revive <= 0.f)
 		{
 			const FString Key = Owner->GetKeyLabel(BCInput::Interact);
-			P.Text(FString::Printf(TEXT("Hold [%s] to give up. You wake up at the nearest doctor, and it costs you some money."), *Key), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
+			P.Text(FString::Printf(TEXT("Hold [%s] to give up. %s"), *Key, Hud.Heat >= 1.f ? TEXT("If the police are near, they take you to jail. If not, you wake up at a doctor.") : TEXT("You wake up at the nearest doctor, and it costs you some money.")), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
 		}
 	}
 	else if (Hud.Condition == EBCCondition::Dead)
@@ -484,6 +488,18 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 		}
 	}
 	float Y = Hud.Heat > 0.05f ? 74.f : 34.f;
+	if (Hud.Hunt > 0)
+	{
+		// The three things one can do about it, each at its time.
+		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you. Get out of sight") : Hud.bCarKnown ? TEXT("They know this car. Take another one") : Hud.Hunt == 2 ? TEXT("More police are on the way. Get further away") : TEXT("They have lost you. Stay out of sight"),
+			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
+		Y += 24.f;
+		if (Hud.Hunt > 1)
+		{
+			P.Bar(FVector2f(X - 170.f, Y), FVector2f(170.f, 5.f), Hud.HuntOver, FLinearColor(0.82f, 0.74f, 0.56f));
+			Y += 14.f;
+		}
+	}
 	if (Hud.Hunter >= 3)
 	{
 		static const TCHAR* Lines[] = { TEXT("Frank Hamer is hunting you"), TEXT("Frank Hamer is near"), TEXT("Frank Hamer is waiting for you") };
@@ -618,7 +634,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	float Y = 170.f;
+	float Y = Hud.Hunt > 0 ? 212.f : 170.f;
 	const float Width = 330.f;
 	const FSlateFontInfo Letters = Font(EFace::Bold, 13.f);
 	const float LineHeight = Measure(TEXT("Ag"), Letters).Y;
@@ -797,6 +813,28 @@ void SBCInstruments::PaintSubtitles(FBCPainter& P, const FVector2f& Size) const
 		}
 		Bottom -= Height + 16.f;
 	}
+	P.Opacity = 1.f;
+}
+
+void SBCInstruments::PaintStill(FBCPainter& P, const FVector2f& Size, const FBCStill& Still) const
+{
+	P.Opacity = Owner->GetHud().Fade;
+	if (!Still.Picture.IsNone())
+	{
+		// Three to two, as large as the screen is wide: what does not fit is cut off above and below, or at the sides.
+		const float Wide = FMath::Max(Size.X, Size.Y * 1.5f);
+		const FVector2f Print(Wide, Wide / 1.5f);
+		P.Image(Brush(Still.Picture), (Size - Print) * 0.5f, Print, FLinearColor::White);
+	}
+	const float Width = 560.f;
+	const FSlateFontInfo Letters = Font(EFace::Bold, 17.f);
+	const float High = (Wrap(Still.Caption, Width, Letters).Num() + Wrap(Owner->FillKeys(Still.Help), Width, Letters).Num()) * Measure(TEXT("Ag"), Letters).Y + 78.f;
+	const FVector2f At(Still.bRight ? Size.X - Width - 80.f : 80.f, Still.bTop ? 70.f : Size.Y - High - 60.f);
+	P.Box(At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(0.f, 0.f, 0.f, 0.72f));
+	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), FLinearColor(0.95f, 0.70f, 0.30f), 0.f, true);
+	float Y = At.Y + 40.f;
+	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Cream, 0.f, true) + 12.f;
+	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Cream, 0.f, true);
 	P.Opacity = 1.f;
 }
 

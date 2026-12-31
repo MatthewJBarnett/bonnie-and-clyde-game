@@ -61,7 +61,7 @@ I heard that {o} made the hostage dance before letting him go. He's sixty years 
 == mercy 3 plain
 That hostage tells everybody how {o} took him away and let him go. The Elks club even invited him to speak.
 == mercy 3 kind
-I heard that {o} drove the hostage all the way home and apologised to his mother.
+I heard that {o} drove the hostage all the way home and apologized to his mother.
 == mercy 3 cruel
 I heard that {o} tried to shoot the hostage, and only let him go because the gun was empty.
 == gift 0

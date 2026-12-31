@@ -99,7 +99,7 @@ heat|30|The police were looking for {n} by name
 blamed|64|The police thought {n} had robbed {p}, but {he} had been at home in bed
 blamed_you|66|{n} robbed {p}, but the newspaper said it was {a}
 credit|60|{a} robbed {p}, but the police suspected {n}
-hid|20|{n} stayed indoors to hide from the police and told the neighbours {he} was ill
+hid|20|{n} stayed indoors to hide from the police and told the neighbors {he} was ill
 moved|30|{n} left town for a while to hide from the police
 moved_on|66|Too much had gone wrong for {n} here, so {he} moved to {p}
 hired|26|{n} hired {a}
@@ -332,7 +332,7 @@ I'm giving a free supper tonight, and then I'll ask people to vote for me.
 > say:ask_about
 I'm looking for anybody who was on that road on the night of the murder.
 > say:ask_neighbour
-I'm asking the neighbours to walk the streets with me one night a week, to stop burglars.
+I'm asking the neighbors to walk the streets with me one night a week, to stop burglars.
 > say:walk_beat
 I'm on night watch. I try all the doors to see if they're locked.
 > say:write_piece

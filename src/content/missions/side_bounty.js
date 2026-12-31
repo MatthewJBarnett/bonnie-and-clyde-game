@@ -363,7 +363,7 @@ const paidInFull={
      > any`)},
   jump('cornered'),
   label('hearse'),
-  {type:'sneak',at:at('ghost_town',-17,-24),detectors:['gun_a','gun_b','gun_c','gun_d'],objective:'Circle behind the old livery without being seen',checkpoint:true,failIf:[{dead:'teddy'},{dead:'mae'}]},
+  {type:'sneak',at:at('ghost_town',-17,-24),detectors:['gun_a','gun_b','gun_c','gun_d'],checkpoint:true,failIf:[{detected:true}],failMessage:'They have seen you behind the livery.',objective:'Circle behind the old livery without being seen',checkpoint:true,failIf:[{dead:'teddy'},{dead:'mae'}]},
   {type:'plant',item:'dynamite',at:at('ghost_town',-24,-10),fuse:12,objective:'Put dynamite under Gentry\'s hearse',spawn:[item('dynamite',at('ghost_town',-18,-25),'Stick of dynamite, left by the miners')]},
   {type:'rescue',key:'mae',at:at('ghost_town',22,28),objective:'When it explodes, get Mae out of the street',music:'shootout',say:L(`mae: Who are you?
    bonnie: I'm Bonnie Parker. We've come to get you out. Run!
@@ -418,7 +418,7 @@ const paidInFull={
      > any`)),
   label('leave'),
   {type:'enter',vehicle:'any',objective:'Get in a car before Hamer comes'},
-  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
+  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,amongPeople:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
      > nelson: That gray Ford is Hamer! That cop lied to me! He said twenty minutes, and it's only been eighteen!
      > any
    clyde: Don't turn round. If we drive past him slowly, he'll think we're farmers.
@@ -456,7 +456,7 @@ const theCount={
      > any: I am asking you because you can drive, and you are not afraid of the guards. Will you take him there tonight?
      > clyde: I am asking you because you know the way in. Will you drive him there tonight?`),
    {with:'moses_tate',spawn:[who('moses_tate','man_town','Moses Tate','dallas_barber')]}),
-  {type:'goto',at:'sharecropper_row',radius:18,objective:'Pick up Reuben Tate at his mother\'s house on Sharecropper Row',checkpoint:true,timeLimit:600,
+  {type:'goto',at:'sharecropper_row',radius:18,failMessage:'There is not enough time left before the count.',objective:'Pick up Reuben Tate at his mother\'s house on Sharecropper Row',checkpoint:true,timeLimit:600,
    spawn:[ped('reuben','man_town','Reuben Tate',at('sharecropper_row',9,17),'idle',{essential:true}),ped('aunt_vesta','woman_town','Aunt Vesta',at('sharecropper_row',5,19),'idle',{essential:true}),{...ped('mourner','farmer','Mourner',at('sharecropper_row',13,22),'idle'),count:4,spread:4}],say:L(`bonnie: You don't have to go into Eastham. I've seen the ditch behind it, and I can take Reuben in myself.
      > if cast clyde
    clyde: No. I know that place better than you do. I'll take him in.
@@ -468,7 +468,7 @@ const theCount={
      > nelson: Forget them. I'll get you a car, and you'll be in Chicago by Thursday.
      > any
    reuben: No. At four o'clock Boss Toomey would see that I'm gone, and he'd beat Willie Pratt first. Willie is sixty-one years old. Please take me back.`),{with:'reuben'}),
-  {type:'deliver',ped:'reuben',at:'eastham_culvert',timeLimit:420,objective:'Drive Reuben to the Eastham drainage culvert before the four o\'clock count',checkpoint:true,failIf:[{dead:'reuben'},{heatAbove:2}],
+  {type:'deliver',ped:'reuben',at:'eastham_culvert',timeLimit:420,failMessage:'It is four o\'clock, and one man is missing at the count.',objective:'Drive Reuben to the Eastham drainage culvert before the four o\'clock count',checkpoint:true,failIf:[{dead:'reuben'},{heatAbove:2}],
    say:L(`bonnie: I'm sorry about your mother, Reuben.
      > ma_barker: I'm sorry about your mother, Reuben. She raised a good son.
      > any
@@ -503,7 +503,7 @@ const theCount={
      > any
    reuben: Thank you. Now go, before the light comes back.`)},
   {type:'collect',keys:['punish_book'],optional:true,objective:'Optional: Sutter\'s punishment ledger is in the tool shed',spawn:[item('punish_book',at('eastham_farm',-66,-34),'Punishment ledger. It lists every beating')]},
-  {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],objective:'Go back down the ditch without being seen',checkpoint:true},
+  {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:'Go back down the ditch without being seen',checkpoint:true},
   {type:'wait',seconds:9,objective:'Listen to the guards count the prisoners',music:'sorrow',say:L(`grady: Seventeen. Eighteen. Nineteen. That's all of them.
    bonnie: They counted nineteen. Reuben is safe, and nobody will be punished.
      > any`)},
@@ -539,7 +539,7 @@ const theCount={
      > any
    clyde: The guards killed them, and he wanted people to know. We'll take it to Opal Reeves at the Dispatch.
      > any`,{music:'sorrow',onDone:{flags:{bounty_reuben_box:true,bounty_reuben_inside:true},opinions:{moses_tate:10}}}),
-  {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],objective:'The guards are busy with Reuben. Go back down the ditch without being seen'},
+  {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:'The guards are busy with Reuben. Go back down the ditch without being seen'},
   {type:'goto',at:'dallas_paper',radius:12,objective:'Take the list of nine names to Opal Reeves at the Dispatch',checkpoint:true,spawn:[who('opal_reeves','woman_town','Opal Reeves','dallas_paper')]},
   say('opal_reeves',`opal_reeves: Nine men, buried at Eastham? Who gave you this list?
    bonnie: A prisoner called Reuben Tate. The guards caught him tonight, and he's in the punishment box.
@@ -560,10 +560,10 @@ const dollarPosse={
  setup:{hour:14,weather:'cloudy'},
  stages:[
   talk(L(`hattie_yoder: You're Bonnie and Clyde, aren't you? I need your help. My husband Clem has gone out to arrest you.
-     > any: I know your face from a wanted poster. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find.
+     > any: People say that you're an outlaw. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find.
    clyde: Is he a policeman?
      > nelson: He wants to arrest me? Is he a cop?
-     > kelly: So you recognized me from the poster? Is your husband a policeman?
+     > kelly: So people talk about me? Is your husband a policeman?
      > any
    hattie_yoder: No, he's a storekeeper. There's a radio show, Colonel Tarrant's Manhunt Hour. You send the Colonel a dollar, and he sends you a badge and tells you where the outlaws are hiding. Tonight he told them all to go to the grain elevator.
    bonnie: What do you want us to do?
@@ -607,7 +607,7 @@ const dollarPosse={
      > st_clair: I took bets from people for ten years, but I never robbed their houses. He sends you out to look for outlaws, and while you're gone his men rob your house.
      > any
    clem_yoder: Hattie is at home alone! We have to go back!`),{with:'clem_yoder'}),
-  {type:'goto',at:'boise_store',radius:24,timeLimit:170,objective:'Get back to the store in Boise City before Tarrant\'s burglars do',music:'chase',checkpoint:true,
+  {type:'goto',at:'boise_store',radius:24,timeLimit:170,failMessage:'The burglars have emptied the store.',objective:'Get back to the store in Boise City before Tarrant\'s burglars do',music:'chase',checkpoint:true,
    spawn:[ped('burglar','gangster','Mr. Smalls',at('boise_store',19,18),'idle',{faction:'criminal',essential:true}),ped('burglar_b','gangster','Burglar',at('boise_store',23,21),'idle',{faction:'criminal'})]},
   {type:'chase',key:'swag_truck',distance:15,path:['kansas_racetrack'],objective:'The burglars are driving off with the Yoders\' silver. Stop their truck',spawn:[car('swag_truck','truck_flatbed',at('boise_store',26,24),1.57,{driver:'burglar',color:0x4b5a48})],failIf:[{dead:'burglar'}],
    say:L(`hattie_yoder: Stop them! They've taken my mother's silver teapot!
@@ -772,7 +772,7 @@ const nobodyDown={
    {id:'spare',text:'Let him go, and take his brother\'s body home',effects:{flags:{bounty_jonah_spared:true},sympathy:3}},
    {id:'rob',text:'Take his money and leave him here',effects:{flags:{bounty_jonah_robbed:true},money:85,sympathy:-1}}]},
   label('tunnel'),
-  {type:'rescue',key:'wendt',at:'commerce_mine',objective:'Bring Wendt out before the tunnel falls in',timeLimit:200,checkpoint:true,failIf:[{dead:'wendt'}],say:L(`wendt: This way! It's about ninety feet to the entrance!`)},
+  {type:'rescue',key:'wendt',at:'commerce_mine',failMessage:'The tunnel has fallen in.',objective:'Bring Wendt out before the tunnel falls in',timeLimit:200,checkpoint:true,failIf:[{dead:'wendt'}],say:L(`wendt: This way! It's about ninety feet to the entrance!`)},
   jump('washers','bounty_harbins_fooled'),jump('road'),
   label('washers'),
   {type:'wait',seconds:4,objective:'Listen to the Harbins',say:L(`Cobb Harbin: (Outside.) These are washers! They cheated us! Get after them!
@@ -997,7 +997,7 @@ const bayouKeeps={
      > any`,{checkpoint:true,onDone:{flags:{bounty_dogs_treed:true}}}),
   jump('bells'),
   label('loop'),
-  {type:'race',checkpoints:[at('gibsland_church',-62,-34),at('gibsland_church',-20,-112),at('gibsland_church',72,-124),at('gibsland_church',140,-66),'gibsland_store'],laps:1,rivals:[],timeLimit:260,onFoot:true,objective:'Drag the coat in a circle through the woods, and stay ahead of the dogs',checkpoint:true,
+  {type:'race',checkpoints:[at('gibsland_church',-62,-34),at('gibsland_church',-20,-112),at('gibsland_church',72,-124),at('gibsland_church',140,-66),'gibsland_store'],laps:1,rivals:[],timeLimit:260,onFoot:true,failMessage:'The dogs have caught up with you.',objective:'Drag the coat in a circle through the woods, and stay ahead of the dogs',checkpoint:true,
    say:L(`bonnie: I can hear the dogs behind us!
      > kelly: I can hear the dogs behind us! They sound very big!
      > any
@@ -1133,7 +1133,7 @@ const wrongMan={
    clyde: That was Hob. He's still pretending to be Crade. We have to get to that quarry.
      > any
      > ma_barker: That was Hob. That silly boy is still pretending to be Crade. We have to get to that quarry.`),onDone:{flags:{bounty_crade_tied:true}}},
-  {type:'goto',at:'joplin_quarry',radius:26,objective:'Get to the Reddings Mill quarry before dawn',timeLimit:420,checkpoint:true},
+  {type:'goto',at:'joplin_quarry',radius:26,failMessage:'It is light, and Hob is dead.',objective:'Get to the Reddings Mill quarry before dawn',timeLimit:420,checkpoint:true},
   label('quarry'),
   {type:'cutscene',title:'Hob and the Dace gang',spawn:[ped('hob','farmer','Hob Fitch',at('joplin_quarry',-8,5),'surrender',{essential:true,resident:'hob_fitch'}),foe('dace_a','Orrie Dace',at('joplin_quarry',-3,9),'shotgun',{health:140}),foe('dace_b','Dace man',at('joplin_quarry',-15,8),'revolver'),foe('dace_c','Dace man',at('joplin_quarry',6,-4),'rifle'),foe('dace_d','Dace man',at('joplin_quarry',-12,-9),'revolver')],
    shots:[near('hob',[2.4,1.6,2.8],8,L(`hob: I'm Eulis Crade! I've killed twelve men, so you'd better let me go!
@@ -1293,7 +1293,7 @@ const belleRive={
      > kelly: He's going to murder her? I didn't want that. I want to go home.`)),
   {type:'choice',prompt:'Rook\'s men are taking Agnes to the cellar to kill her. What will you do?',options:[{id:'back',text:'Give up the money and save her',goto:'blown',effects:{flags:{bounty_agnes_exposed:false,bounty_agnes_ally:true},money:-300,sympathy:9}},{id:'leave',text:'Take the money and leave',goto:'silver'}]},
   label('silver'),
-  {type:'collect',keys:['adler_silver'],objective:'Collect Sol Adler\'s silver',spawn:[item('adler_silver',at('plantation_house',5,-4),'Sol Adler\'s table silver, with one fork missing')],timeLimit:120,heat:3},
+  {type:'collect',keys:['adler_silver'],failMessage:'Rook has gone, and the silver with him.',objective:'Collect Sol Adler\'s silver',spawn:[item('adler_silver',at('plantation_house',5,-4),'Sol Adler\'s table silver, with one fork missing')],timeLimit:120,heat:3},
   {type:'steal',vehicle:'sher_car',objective:'Sheriffs from six parishes are on the lawn, and they do not know each other. Take one of their cars and drive away',music:'chase',checkpoint:true,spawn:[car('sher_car','ford_police',at('plantation_house',30,34),0,{locked:false}),ped('sheriffs','deputy','Sheriff of somewhere',at('plantation_house',22,30),'idle',{count:6,spread:9,faction:'civilian'})],say:L(`sheriffs_0: Hands up! I'm the sheriff!
    sheriffs_1: No, I'm the sheriff! Who are you?
    clyde: I'm a sheriff too. The people you want are inside the house.
@@ -1342,7 +1342,7 @@ const blackBlizzard={
   ...recall('store','bounty_clem_photo',L(`Hattie Yoder: Is the laudanum for June Hadley? Then take it, and take these goggles for the dust.
    Clem Yoder: I still have our photograph on the wall, you know. Drive carefully.
      > any: The storm is almost here. Drive carefully.`),L(`Hattie Yoder: Laudanum is two dollars and twenty cents. Is it for June Hadley? Then hurry. The storm is almost here.`)),
-  {type:'goto',at:'dust_farm',radius:20,inVehicle:true,timeLimit:480,objective:'Reach the abandoned dust farm before the storm gets worse',weather:'duststorm',checkpoint:true,
+  {type:'goto',at:'dust_farm',radius:20,inVehicle:true,timeLimit:480,failMessage:'The storm has closed the road.',objective:'Reach the abandoned dust farm before the storm gets worse',weather:'duststorm',checkpoint:true,
    spawn:[who('june_hadley','woman_town','June Hadley',at('dust_farm',2,1)),ped('patient','man_town','The patient',at('dust_farm',-1,-1),'sit',{essential:true,health:60}),ped('kid','drifter','The brother',at('dust_farm',5,4),'guard',{weapon:'rifle',faction:'criminal',essential:true})],
    say:L(`clyde: I can't see the road any more!
      > any
@@ -1411,7 +1411,7 @@ const blackBlizzard={
    kid: Is my brother going to live, miss?
    june_hadley: Yes, if we get him to a hospital. And after that he has to go to court, because he killed a man.`),{with:'june_hadley'}),
   {type:'plant',item:'molotov',at:at('dust_farm',-52,-30),fuse:4,objective:'Set the haystack on fire, so that Wes can see you from his plane',weather:'cloudy',checkpoint:true,spawn:[item('molotov',at('dust_farm',-12,-15),'Lamp oil and a rag'),prop('hay','haystack',at('dust_farm',-52,-31))]},
-  {type:'rescue',key:'patient',at:'enid_airfield',objective:'Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully',timeLimit:540,checkpoint:true,failIf:[{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
+  {type:'rescue',key:'patient',at:'enid_airfield',failMessage:'Jonah needed a hospital sooner.',objective:'Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully',timeLimit:540,checkpoint:true,failIf:[{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
    Wes Tolliver: (Shouting from the plane.) I can't land here! Follow me to the airfield!`)},
   talk(L(`wes_tolliver: I can take both of them. We'll be at the hospital in an hour.
    june_hadley: Thank you for your help. If you're ever hurt, come to the relief camp. I won't ask you for your names.

@@ -27,6 +27,7 @@
 #include "HAL/PlatformTime.h"
 #include "IPAddress.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "JsonObjectConverter.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
@@ -92,11 +93,14 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	// Several copies of the game on one computer (tests, Play in the editor) must not share a memory.
-#if WITH_EDITOR
-	FString Base = FPaths::ProjectSavedDir() / TEXT("Online");
-#else
 	// In a packaged game the saved folder may lie inside the app: gone with the next version, and not always writable.
 	FString Base = FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("BonnieClyde"), TEXT("Online"));
+#if WITH_EDITOR
+	// "Play Grapevine.command" asks for the saves of the app, so that a game begun there goes on in the app. Tests never do.
+	if (!FParse::Param(FCommandLine::Get(), TEXT("BCAppSaves")))
+	{
+		Base = FPaths::ProjectSavedDir() / TEXT("Online");
+	}
 #endif
 	FString User;
 	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())
@@ -209,6 +213,7 @@ bool UBCOnlineSubsystem::Tick(float DeltaSeconds)
 	else if (State == EBCOnlineState::Joined)
 	{
 		TickLine();
+		TickChoosing();
 	}
 	else if (Clock < BrowseUntil && Clock >= NextQuestion)
 	{
@@ -1177,6 +1182,7 @@ void UBCOnlineSubsystem::SetLink(ABCOnlineLink* NewLink)
 {
 	Link = NewLink;
 	bCopyStartsAnew = true;
+	bToldChosen = bSawCastPage = false;
 }
 
 void UBCOnlineSubsystem::ClearLink(ABCOnlineLink* OldLink)
@@ -1290,6 +1296,25 @@ void UBCOnlineSubsystem::TickLine()
 	if (Silence > (bSettled ? Settings.LostSeconds : Settings.LostSecondsWhileLoading))
 	{
 		StartRecovery(true, false, TEXT("The connection was lost. Trying to get back"));
+	}
+}
+
+void UBCOnlineSubsystem::TickChoosing()
+{
+	ABCOnlineLink* Line = GetLink();
+	if (bToldChosen || !Line)
+	{
+		return;
+	}
+	const UWorld* World = GetWorld();
+	const UBCUIServiceBase* Screen = World ? UBCUIServiceBase::Get(World->GetFirstPlayerController()) : nullptr;
+	const bool bOpen = Screen && Screen->GetPage() == EBCUIPage::Cast;
+	bSawCastPage |= bOpen;
+	// The page opens a moment after the body is there. Whoever comes back, or has no such page, is ready after eight seconds.
+	if (!bOpen && (bSawCastPage || Clock - JoinedSince > 8.0))
+	{
+		bToldChosen = true;
+		Line->ServerHasChosen();
 	}
 }
 

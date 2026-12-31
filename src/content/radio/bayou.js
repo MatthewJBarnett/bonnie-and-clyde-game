@@ -1,7 +1,7 @@
 // KBVL Gibsland: fifty watts in the back room of the Feed and Mercantile. Everybody's business, by the hour. Format: _kit.js.
 import {station} from './_kit.js';
 export default station({id:'bayou',call:'KBVL',name:'Bienville Calling',at:'gibsland_store',region:'louisiana',power:50,dial:1500,onAir:[6,21],character:'A microphone between the feed sacks and the post office window. Hymns, fish, funerals, swaps, and Mrs. Broussard. Reaches as far as a dog can be heard, and is believed absolutely.',
- voices:{'Lucille Broussard':{gender:'f',note:'postmistress, breathless'},'Sister Odessa':{gender:'f',note:'alto, a fingertip in your ribs'},'Remy Thibodeaux':{gender:'m',note:'Cajun trapper; everything alive is "she"'},'Rosa Canfield':{gender:'f',note:'cafe, warm, has customers waiting'},'Sheriff Kern':{gender:'m',note:'bass, no hurry in the world'},'Harmon Hale':{gender:'m',note:'deacon and farm agent, precise, mournful'},'Widow Pettigrew':{gender:'f',note:'eighty, deaf, armed with opinions'}}},`
+ voices:{'Lucille Broussard':{gender:'f',note:'postmistress, breathless'},'Sister Odessa':{gender:'f',note:'alto, a fingertip in your ribs'},'Remy Thibodeaux':{gender:'m',note:'Cajun trapper; everything alive is "she"'},'Rosa Pomeroy':{gender:'f',note:'cafe, warm, has customers waiting'},'Sheriff Kern':{gender:'m',note:'bass, no hurry in the world'},'Harmon Hale':{gender:'m',note:'deacon and farm agent, precise, mournful'},'Widow Pettigrew':{gender:'f',note:'eighty, deaf, armed with opinions'}}},`
 == morning show talk hours:6-9
 Who Is Up
 Lucille Broussard: Good morning, Bienville Parish! This is Lucille Broussard, at the Gibsland store. It's six o'clock, and I can see from my window who's up already and who isn't.
@@ -9,7 +9,7 @@ Lucille Broussard: The Methvins had visitors last night. A car went down the Sai
 
 == swap show notice hours:9-12
 Swap and Trade
-Lucille Broussard: Here are today's swaps. Mr. Cole has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones.
+Lucille Broussard: Here are today's swaps. Mr. Averill has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones.
 Lucille Broussard: Somebody wants to borrow a wedding dress by Saturday, and she's in a hurry. And there's a cradle to give away. They've had seven children, and they say that's enough.
 
 == funeral show notice hours:9-15
@@ -29,8 +29,8 @@ Remy Thibodeaux: Then a big alligator comes, twelve feet long. I have no gun, so
 
 == gumbo show talk hours:10-13
 Rosa's Kitchen
-Rosa Canfield: This is Rosa, from the cafe. To make a good gumbo, cook the flour slowly in the fat, and keep stirring until it's as brown as an old penny. If you stop stirring, it burns, and you have to start again.
-Rosa Canfield: I burned mine twice this week, because hungry people came to the back door and I went to feed them. So there's no gumbo at the cafe today. There's ham.
+Rosa Pomeroy: This is Rosa, from the cafe. To make a good gumbo, cook the flour slowly in the fat, and keep stirring until it's as brown as an old penny. If you stop stirring, it burns, and you have to start again.
+Rosa Pomeroy: I burned mine twice this week, because hungry people came to the back door and I went to feed them. So there's no gumbo at the cafe today. There's ham.
 
 == choir show sermon hours:15-19
 Choir Practice, Not For Broadcast
@@ -69,7 +69,7 @@ Widow Pettigrew: They say that these outlaws are in love. Well, I had four husba
 
 == hymn song intro weekday:sun music:church
 From Mount Zion, With the Windows Open
-Harmon Hale: We now bring you the hymn "New Britain", from Mount Zion church. The wire from the church runs along Mr. Cole's fence, so you may also hear a cow.
+Harmon Hale: We now bring you the hymn "New Britain", from Mount Zion church. The wire from the church runs along Mr. Averill's fence, so you may also hear a cow.
 
 == waltz song intro hours:17-21 music:romance
 Porch Music
@@ -96,8 +96,8 @@ Harmon Hale: Mr. Purvis asks people to stop borrowing the hearse to move their f
 
 == cafe_ad ad advert
 Rosa's Cafe
-Rosa Canfield: Come and eat at Rosa's Cafe. A plate lunch is a quarter, and coffee's a nickel. The second cup's free.
-Rosa Canfield: The pie's fig today, because my neighbor has too many figs.
+Rosa Pomeroy: Come and eat at Rosa's Cafe. A plate lunch is a quarter, and coffee's a nickel. The second cup's free.
+Rosa Pomeroy: The pie's fig today, because my neighbor has too many figs.
 
 == lost_dog bulletin notice hours:7-18
 Lost, One Hound

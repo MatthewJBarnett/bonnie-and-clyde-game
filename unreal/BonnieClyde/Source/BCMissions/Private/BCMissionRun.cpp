@@ -37,6 +37,7 @@ void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(ABCMissionRun, Count);
 	DOREPLIFETIME(ABCMissionRun, Needed);
 	DOREPLIFETIME(ABCMissionRun, TimerEnd);
+	DOREPLIFETIME(ABCMissionRun, bLate);
 	DOREPLIFETIME(ABCMissionRun, bHeld);
 	DOREPLIFETIME(ABCMissionRun, Meter);
 	DOREPLIFETIME(ABCMissionRun, MeterLabel);

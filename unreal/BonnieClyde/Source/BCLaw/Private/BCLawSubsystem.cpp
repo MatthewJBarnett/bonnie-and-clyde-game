@@ -246,8 +246,8 @@ void UBCLawSubsystem::RefreshRoster()
 		Outlaw.bPlayer = true;
 		if (Outlaw.PlayerState.Get() != PlayerState)
 		{
-			// Whoever dropped out on the way through the back door is no longer on that way. Nobody else could take this back.
-			Outlaw.SuppressedBy.Remove(TEXT("backdoor"));
+			// Whoever dropped out in a scene, or on the way through the back door, is no longer there. Nobody else could take this back.
+			Outlaw.SuppressedBy.Reset();
 		}
 		Outlaw.PlayerState = PlayerState;
 		// The person, also while the controller possesses a car.
@@ -626,6 +626,7 @@ void UBCLawSubsystem::RefreshHeat()
 		if (Before < 1.f && Heat >= 1.f)
 		{
 			Outlaw.PursuitStart = Now();
+			Outlaw.SettledUntilDay = -1.0;
 			if (Outlaw.DispatchAt < Now())
 			{
 				Outlaw.DispatchAt = Now() + 4.0;
@@ -687,6 +688,8 @@ void UBCLawSubsystem::RefreshHeat()
 			Outlaw.SeenTime = -1.0e9;
 			Outlaw.Peak = 0.f;
 			Outlaw.DispatchAt = 0.0;
+			Outlaw.WaveSize = Outlaw.WaveLeft = 0;
+			Outlaw.bWaveCame = false;
 			Outlaw.Tally.Reset();
 			WitnessDesk->Forget(Outlaw.Id);
 			Dispatch->StandDown(Outlaw.Id);
@@ -1016,6 +1019,10 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 				// Nothing against them: nobody looks twice.
 				continue;
 			}
+			if (Heat < 1.f && !bHunting && !bArmed && Day() < Outlaw->SettledUntilDay)
+			{
+				continue;
+			}
 			SightBudget -= 1.f;
 			if (!CanSee(Observer, *Outlaw))
 			{
@@ -1183,7 +1190,13 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 	}
 	Outlaw.ZoneRadius = FMath::Min(Outlaw.ZoneMax, Outlaw.ZoneRadius + (Outlaw.ZoneMax > 200.f ? 9.f : 4.f) * DeltaTime);
 	Outlaw.bInsideZone = FVector::Dist2D(Outlaw.ZoneCentre, Pawn->GetActorLocation()) < Outlaw.ZoneRadius * BCMetre;
-	float Rate = Outlaw.bInsideZone ? 0.32f : 1.f;
+	float Rate = 1.f;
+	if (Outlaw.bInsideZone)
+	{
+		// In the middle of the search it takes long, unless one sits still under a roof where nobody sees them.
+		const IBCEnvironmentInterface* Roofs = CarOf(Outlaw) ? nullptr : IBCEnvironmentInterface::Get(this);
+		Rate = Roofs && Roofs->IsSheltered(Pawn->GetActorLocation(), Pawn) ? 0.7f : 0.32f;
+	}
 	if (Match(Outlaw) < 0.45f)
 	{
 		// Other clothes, another car: they are looking for somebody else.
@@ -2030,11 +2043,27 @@ FString UBCLawSubsystem::ExportSave() const
 		Entry->SetStringField(TEXT("id"), Outlaw.Id.ToString());
 		Entry->SetNumberField(TEXT("bounty"), Outlaw.Bounty);
 		Entry->SetNumberField(TEXT("federal"), Fine(Outlaw.Federal));
-		Entry->SetNumberField(TEXT("arrests"), Outlaw.Arrests);
+		// Quitting is no way out of handcuffs: whoever wears them now is in the cell after loading.
+		FName HeldJail;
+		float HeldSentence = 0.f;
+		int32 HeldFine = 0;
+		const bool bHeld = Outlaw.Custody == EBCCustody::Held && Jail->Judge(Outlaw, HeldJail, HeldSentence, HeldFine);
+		Entry->SetNumberField(TEXT("arrests"), Outlaw.Arrests + (bHeld ? 1 : 0));
 		Entry->SetNumberField(TEXT("bribes"), Outlaw.Bribes);
 		Entry->SetNumberField(TEXT("escapes"), Outlaw.Escapes);
 		Entry->SetNumberField(TEXT("officers"), Outlaw.OfficersKilled);
 		Entry->SetNumberField(TEXT("civilians"), Outlaw.CiviliansKilled);
+		if (bHeld)
+		{
+			Entry->SetStringField(TEXT("jail"), HeldJail.ToString());
+			Entry->SetNumberField(TEXT("sentence"), Fine(HeldSentence));
+			Entry->SetNumberField(TEXT("fine"), HeldFine);
+		}
+		if (Outlaw.bPlayer && (bHeld || (Outlaw.Custody == EBCCustody::Jailed && Outlaw.Booking.bSearchDue)))
+		{
+			// Nobody has emptied their pockets yet.
+			Entry->SetNumberField(TEXT("search"), Fine(FMath::Clamp(bHeld ? FMath::Max(Outlaw.Peak, Outlaw.Shown) : Outlaw.Booking.Stars, 1.f, 5.f)));
+		}
 		if (Outlaw.Custody == EBCCustody::Jailed)
 		{
 			Entry->SetStringField(TEXT("jail"), Outlaw.JailId.ToString());
@@ -2054,9 +2083,12 @@ FString UBCLawSubsystem::ExportSave() const
 		const TSharedRef<FJsonObject> Memory = MakeShared<FJsonObject>();
 		for (const TPair<FName, FVector2D>& Region : Outlaw.Memory)
 		{
-			Memory->SetNumberField(Region.Key.ToString(), Fine(Region.Value.X));
+			if (!bHeld || Region.Key != Outlaw.Region)
+			{
+				Memory->SetNumberField(Region.Key.ToString(), Fine(Region.Value.X));
+			}
 		}
-		if (Outlaw.Shown >= 1.f && !Outlaw.Region.IsNone())
+		if (!bHeld && Outlaw.Shown >= 1.f && !Outlaw.Region.IsNone())
 		{
 			// Saved in the middle of a chase: the state remembers it, the chase itself is not resumed.
 			Memory->SetNumberField(Outlaw.Region.ToString(), Fine(Outlaw.Shown));
@@ -2148,6 +2180,10 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 							Stack.Count = FMath::Clamp(static_cast<int32>(Number), 1, 1000);
 						}
 					}
+				}
+				if (Entry->TryGetNumberField(TEXT("search"), Number))
+				{
+					Jail->BookLater(Outlaw, static_cast<float>(Number));
 				}
 				Outlaw.Custody = EBCCustody::Jailed;
 				Jail->Reattach(Outlaw);

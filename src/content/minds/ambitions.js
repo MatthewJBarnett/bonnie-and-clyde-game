@@ -113,9 +113,9 @@ lose asked everybody about the murder of {a} but never found out who did it
 
 watch|.8 give|content office|tally:watchmen:4 four_men;tally:patrol:8 patrols
 say Good evening. Do you live around here?
-tell There have been too many burglaries. I want the neighbours to patrol the street at night.
-win got the neighbours to patrol the street every night
-lose could not find enough neighbours for the night watch
+tell There have been too many burglaries. I want the neighbors to patrol the street at night.
+win got the neighbors to patrol the street every night
+lose could not find enough neighbors for the night watch
 
 column_man|.8 stage|content office|tally:column:3 three;tally:column:7 seven
 say Did you see what happened? I write for the newspaper.

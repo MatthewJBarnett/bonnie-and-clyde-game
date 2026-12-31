@@ -31,14 +31,14 @@ B('sympathy',{giveDollar:.012,giveCap:3,perTip:.1,robBank:'see record',robPoor:-
 B('difficulty',{easy:{income:1.25,prices:.9,custodyCash:.2},normal:{income:1,prices:1,custodyCash:.4},hard:{income:.8,prices:1.1,custodyCash:.6}}),
 // What a typical player who does 6 of 10 side jobs, robs now and then and buys sensibly has at the end of each chapter, per person. _sim.mjs must land inside.
 B('curve',{chapters:[
- {id:1,title:'West Dallas',from:'1930-01-01',wallet:[200,800],feels:'You begin with twelve dollars. At the end you can afford a suit.',next:'colt45, suit_ready, satchel, a tyre'},
+ {id:1,title:'West Dallas',from:'1930-01-01',wallet:[200,800],feels:'You begin with twelve dollars. At the end you can afford a suit.',next:'colt45, suit_ready, satchel, a tire'},
  {id:2,title:'Running',from:'1932-08-14',wallet:[700,2000],feels:'A hundred dollars is safety for a fortnight.',next:'shotgun, repaint, ozark_cabin with a medicine shelf, a gift for each mother'},
  {id:3,title:'Brothers',from:'1933-03-22',wallet:[500,1700],feels:'There is enough money for the rent, food and beer.',next:'joplin_hideout upgrades, vest, second car'},
- {id:4,title:'The Bridge',from:'1933-06-10',wallet:[500,2000],feels:'Most of the money goes on doctors, tyres and gasoline.',next:'doctor_bag, bullet_out, car armour, thompson'},
+ {id:4,title:'The Bridge',from:'1933-06-10',wallet:[500,2000],feels:'Most of the money goes on doctors, tires and gasoline.',next:'doctor_bag, bullet_out, car armour, thompson'},
  {id:5,title:'The Door',from:'1934-01-14',wallet:[400,2500],feels:'You have a lot of money, but few places where you can spend it safely.',next:'causes, bar_cutdown, a packard for a joke'},
  {id:6,title:'The Net',from:'1934-04-06',wallet:[150,1800],feels:'Money can no longer buy what they need.',next:'the last causes, a house for Emma'}],
  note:'Whatever is left at the end is counted in the epilogue against what was given away.'}),
-B('ladder',{steps:[[.1,'a sandwich or one dance'],[.5,'a room for the night'],[2.5,'a pint of whiskey or new licence plates'],[6,'a doctor who does not call the police'],[25,'a new color for your car'],[45,'a bullet-proof vest'],[100,'four farms fed all winter'],[225,'a Thompson'],[650,'a new Ford V8'],[1150,'Emma\'s house, paid off'],[2580,'forty-three farms']],note:'For loading screens, newspapers and the designer who wonders whether $80 is a lot. It is.'}),
+B('ladder',{steps:[[.1,'a sandwich or one dance'],[.5,'a room for the night'],[2.5,'a pint of whiskey or new license plates'],[6,'a doctor who does not call the police'],[25,'a new color for your car'],[45,'a bullet-proof vest'],[100,'four farms fed all winter'],[225,'a Thompson'],[650,'a new Ford V8'],[1150,'Emma\'s house, paid off'],[2580,'forty-three farms']],note:'For loading screens, newspapers and the designer who wonders whether $80 is a lot. It is.'}),
 // ---- dates that change prices, stock or closing. price: factor by tag, kind or item id. regions and places narrow it.
 E('stamp_rise','1932-07-06',null,'A letter now costs three cents instead of two.',{service:{letter:.03},before:{letter:.02}}),
 E('gas_tax','1932-06-21',null,'A new tax of one cent on every gallon of gas. Henry Barrow pays it himself and keeps his old price.',{service:{fuel_gallon:1.06},except:['barrow_station']}),

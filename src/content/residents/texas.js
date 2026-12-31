@@ -242,7 +242,7 @@ q The county says it has no money for a sign at the bridge. But somebody keeps t
 ? item rope 1 | I lost my good rope in the river, tied to a Chevrolet. Can you bring me another one? I need it to pull people out. | This one's strong enough. Stand back, there's a dentist in the water.
 
 hank_dillard|Hank Dillard|farmer|58|m|cattle_ranch|cattle_ranch|proud brave stubborn lawful
-@ Bow-legged, moustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news.
+@ Bow-legged, mustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news.
 ~ .72 .8 Rumbles. Pauses where other men would curse.
 # Has run the Double R Ranch for forty years. He had nine hundred head of cattle and now has sixty-two. Shoots at strangers who come too close.
 * 0-4 home sleep; 4-5 home eat; 5-12 work rope; 12-13 home eat; 13-19 work rope; 19-21 home porch; 21-24 home sleep; 10-13 kansas_racetrack watch sat; 18-23 home play fri
@@ -327,7 +327,7 @@ y I know you, Barrow. You chopped off two of your own toes to get out of working
 ! robbery eastham_farm trust:70 | The cotton gin pays me in cash on the last Friday of the month. I keep it in the armory over the weekend, with the rifles.
 
 birdie_malone|Birdie Malone|waitress|59|f|huntsville_diner|huntsville_diner|brave kind gossip stubborn
-@ Beehive the colour of iron, cat-eye specs, a spatula in her belt, slippers.
+@ Beehive the color of iron, cat-eye specs, a spatula in her belt, slippers.
 ~ .9 1.1 Whiskey alto. Calls people "hon".
 # Runs the only diner between the prison and the city. Gives every man released from Eastham a free meal and writes down his name.
 * 0-4 home sleep; 4-5 work sweep; 5-13 work cook; 13-14 work eat; 14-20 work serve; 20-21 home porch; 21-24 home sleep; 14-17 white_rock sit sun

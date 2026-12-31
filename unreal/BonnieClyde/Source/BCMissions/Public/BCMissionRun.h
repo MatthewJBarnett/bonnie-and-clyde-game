@@ -168,6 +168,8 @@ public:
 	UPROPERTY(Replicated) int16 Needed = 0;
 	/** Server time, 0 for none. */
 	UPROPERTY(Replicated) float TimerEnd = 0.f;
+	/** The time of this way is up; they go on all the same. */
+	UPROPERTY(Replicated) bool bLate = false;
 	/** Everybody is in the hands of the law: the job waits. */
 	UPROPERTY(Replicated) bool bHeld = false;
 	/** 0 to 200 for 0 to 1; 255 hides it. */
@@ -197,7 +199,8 @@ public:
 	void Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor,
 		const FBCMissionCheckpoint* Saved = nullptr);
 	bool AddMember(APlayerState* Player);
-	void RemoveMember(APlayerState* Player);
+	/** bWished: they do not want to come back. Without it the run takes them in again as soon as they are there. */
+	void RemoveMember(APlayerState* Player, bool bWished = false);
 	void CastVote(APlayerState* Player, int32 BallotSerial, int32 Option);
 	void VoteSkip(APlayerState* Player, int32 ForSerial);
 	/** A member used a person, a car or a thing of this run. */
@@ -297,6 +300,8 @@ private:
 	/** Everything that was taken, or only what belongs to this character. */
 	void ReturnWeapons(FName Only = NAME_None);
 	void SetLimping(bool bOn);
+	/** The time was up, or a rival was faster, on a stage that has to be gone to its end. */
+	void BeLate(const FBCStageDef& Stage);
 	void SetHidePartner(bool bOn);
 	void LockViewers(bool bOn);
 
@@ -469,6 +474,10 @@ private:
 	int32 Failures = 0;
 	int32 StageKills = 0;
 	float FarFor = 0.f;
+	/** A load that breaks: what it has suffered, 0 to 1, and how fast the car went a moment ago. */
+	float LoadStrain = 0.f;
+	FVector LoadVelocity = FVector::ZeroVector;
+	bool bLoadKnown = false;
 	float EmptyFor = 0.f;
 	double NextMarkerRefresh = 0.0;
 	int32 LastSerial = 0;
@@ -481,6 +490,8 @@ private:
 	/** Kept apart, so that this header does not need BCMissionCrew.h. */
 	TSharedPtr<struct FBCCrewMemory> CrewMemory;
 	TArray<TWeakObjectPtr<APawn>> Limping;
+	/** Whoever a stage slows down: the bodies, because their players may have gone or changed by the end. */
+	TArray<TWeakObjectPtr<APawn>> Slowed;
 	bool bTalking = false;
 	/** The speaker was told to talk with their hands, and has to be told to go on with what they did. */
 	bool bGesturing = false;

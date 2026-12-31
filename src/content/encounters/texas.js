@@ -23,7 +23,7 @@ enc('released_after','The Released Man\'s New Life',W('road',TX,{near:['cotton_g
 enc('dogs_in_corn','The Escaped Prisoner',W('road',TX,{near:['eastham_culvert','eastham_farm'],hours:[4,7],weather:['fog','rain','cloudy']}),
  [ped('runner','drifter','Man in a striped prison uniform',null,{behavior:'cower'}),prop('pipe','barrel',n('runner',1,0))],[
  go('runner','Find the person who is hiding in the culvert. You can hear hounds a mile away',{onFoot:true}),
- say('runner: Please keep going! If the guards see you stop here, they\'ll find me!','runner: I\'ve run away from Eastham. They locked a boy in the iron box, in this heat, and I tried to let him out. A guard saw me, so I had to run. I had only nineteen days left.'),
+ say('runner: Please keep going! If the guards see you stop here, they\'ll find me!','runner: I\'ve run away from Eastham. They locked a boy in the iron box for two days, and I tried to let him out. A guard saw me, so I had to run. I had only nineteen days left.'),
  ...fork('The hounds are coming closer.',
   ['drive','Hide him in the car and drive him away',{heat:1,sympathy:3,opinion:{cole_sutter:-10}},[talk(take('runner','revival_tent','Drive him to the revival tent. The preacher there will hide him'),'runner: I can still hear the dogs. No, they\'re getting farther away.'),say('runner: I can hear people singing. Is this the place? Thank you. I\'d be dead by now.')]],
   ['pepper','Use his shirt to lead the dogs to the river',{sympathy:3,opinion:{cole_sutter:-10}},[act('runner','Take his shirt','Give him a coat and take his shirt',2),talk(to(n('runner',90,70),'Drag the shirt across the field to the river',{onFoot:true,radius:10,timeLimit:90,failMessage:'The dogs have reached the culvert.'}),'runner: That\'s a good coat! I\'ll go the other way, toward the railroad. Thank you!')]],
@@ -53,19 +53,19 @@ enc('nobody_sells','No Gasoline for the Band',W('road',TX,{near:['juke_joint','h
   ['man','Make the man from the pump bring her the gasoline himself',{sympathy:3,heat:1},[to('huntsville_diner','Find the pump man at the diner'),st('hold_up',{key:'pumpman',spawn:[ped('pumpman','worker','Pump man',L('huntsville_diner',14,10))],objective:'Threaten the pump man until he agrees to serve her'}),take('pumpman',n('ophelia',2,2),'Bring the pump man to Ophelia'),say('pumpman: How many gallons would you like, ma\'am?','ophelia: Ten, please. And clean the windshield.','ophelia: Here is your money. I pay for what I buy.')]],
   ['tow','Tow their bus to Pearl\'s',{sympathy:3,opinion:{pearl_washington:10,lila_fontaine:5}},[talk(take('ophelia','juke_joint','Tow the bus to Pearl\'s Juke Joint'),'drummer: Do you mind if I practice on the way? We won\'t have time when we get there.','ophelia: Go ahead. They\'ll hear that we\'re coming.'),say('ophelia: We\'re here, and it\'s not even nine! Sit at the front table tonight. You\'re my guests.')]])],{weight:5,cooldownHours:600,requires:{heatMax:3}}),
 enc('census','Occupation',W('wild',TX,{near:['ghost_town'],hours:[9,17],weather:DRY}),
- [ped('taker','man_town','Mr. Elwin Post, census taker'),prop('desk','crate',n('taker',1.5,0))],[
+ [ped('taker','man_town','Mr. Elwin Post, county clerk'),prop('desk','crate',n('taker',1.5,0))],[
  go('taker','Talk to the man with the clipboard in the ghost town'),
- say('taker: At last, some people! I\'m from the census. I have to count everybody who lives in Old Calico. Washington thinks there are four hundred, and I\'ve found one lady and a lion.','taker: If I report fewer than nine, the county loses the money for this road. May I write down that you live here?'),
+ say('taker: At last, some people! I work for the county, and I have to count everybody who lives in Old Calico. The map says four hundred, and I\'ve found one lady and a lion.','taker: If I report fewer than nine, the county loses the money for this road. May I write down that you live here?'),
  act('desk','Answer his questions','Let Mr. Post write you down',2),
  ...fork('"What is your occupation?" asks Mr. Post.',
   ['banking','"Banking"',{fame:1,flags:{enc_calico_citizen:true}},[say('taker: Do you own a bank, or do you work in one?','taker: It doesn\'t matter. The form has only one box for banking.')]],
   ['travel','"Travelling"',{flags:{enc_calico_citizen:true}},[say('taker: Do you travel to sell something?','taker: I\'ll write "commercial traveler." Most people who say that are out of work, but I don\'t ask.')]],
   ['deceased','"Deceased"',{heat:-1,flags:{enc_calico_citizen:true}},[say('taker: You want me to write that you\'re dead? The police would certainly stop looking for you.','taker: Very well. Your names go on the list of the dead.')]]),
- on(say('taker: With you, the lady, the lion and the horse I can make it nine. Old Calico stays on the map. If anybody writes to you here now, the mail will come.'),{sympathy:1,opinion:{augusta_bell:8}})],{weight:4,once:true}),
+ on(say('taker: With you, the lady, the lion and the horse I can make it nine. Old Calico stays on the map. If anybody writes to you here now, the mail will come.'),{sympathy:1,opinion:{augusta_bell:8}})],{requires:{afterDay:215},weight:4,once:true}),
 enc('calico_mail','Mail for Old Calico',W('wild',TX,{near:['ghost_town'],hours:[10,18]}),
  [res('augusta','woman_town','"Captain" Augusta Bell','augusta_bell'),prop('box','crate',n('augusta',1,1))],[
  go('augusta','Talk to Augusta Bell, the mayor of Old Calico'),
- say('augusta: You have mail! Since the census man wrote you down, the post office delivers here again. We\'ve had no mail since 1909!','augusta: It\'s mostly bills and advertisements. There is even a seed catalog for my horse.'),
+ say('augusta: You have mail! Since the county clerk wrote you down, the post office delivers here again. We\'ve had no mail since 1909!','augusta: It\'s mostly bills and advertisements. There is even a seed catalog for my horse.'),
  act('box','Sort the mail','Look through the mailbag',3),
  ...fork('One letter is from the county sheriff. It is addressed to all householders.',
   ['read','Read the letter',{heat:-1},[say('augusta: He asks us to look out for Bonnie and Clyde! And he writes on which days he\'ll come here to search. Now you know when to stay away.')]],
@@ -77,7 +77,7 @@ enc('right_of_way','A Lion on the Road',W('road',TX,{near:['ghost_town','cattle_
  ...fork('The lion does not move out of the way.',
   ['flowers','Lure her off the road with the flowers she likes to lie on',{opinion:{augusta_bell:14}},[act('augusta','Lay the flowers beside the road','Lay a trail of flowers from the lion to the side of the road',5),say('augusta: She\'s getting up! She always liked flowers. In the circus people threw them to her.')]],
   ['bow','Walk up to her slowly, so that she gets up',{fame:2,opinion:{augusta_bell:18}},[st('goto',{at:n('eyes',2,0),radius:3,onFoot:true,objective:'Walk up to the lion slowly. Do not run'}),say('augusta: She yawned! That means she likes you. She bit the last man who tried that.')]],
-  ['meat','Buy the driver\'s sausages and feed them to her',{money:-3,opinion:{augusta_bell:10}},[act('truck','Take the sausages','Get the sausages from the truck',2),say('trucker: Give her all of them! I just want to get home!')]])],{weight:3,once:true}),
+  ['meat','Buy the driver\'s sausages and feed them to her',{money:-3,opinion:{augusta_bell:10}},[act('truck','Take the sausages','Get the sausages from the truck',2),say('trucker: Give her all of them! I just want to get home!')]])],{requires:{afterDay:215},weight:3,once:true}),
 enc('drift_fence','Cattle in the Snow',W('wild',TX,{near:['cattle_ranch'],weather:['snow'],months:[11,12,1,2,3]}),
  [res('hank','farmer','Hank Dillard','hank_dillard'),prop('wire','fence',n('hank',10,3)),prop('gate','fence_post',n('hank',-24,8)),prop('herd','cattle_pen',n('hank',16,2))],[
  go('hank','Talk to the rancher beside the fence'),
@@ -118,7 +118,7 @@ enc('six_sixteenths','Jack Rusk\'s Investors',W('road',TX,{near:['kilgore_field'
 enc('lunch_pail','The Banker\'s Lunch Pail',W('road',TX,{near:['grapevine_store','grapevine_bank'],hours:[9,12]}),
  [ped('frye','banker','Leland Frye',null,{resident:'leland_frye',essential:true}),car('car','ford_model_t',n('frye',3,0))],[
  go('frye','Talk to the man beside the steaming Ford'),
- say('frye: Good morning. My car has overheated. I\'m a brush salesman, and this is only my lunch.','frye: Oh, no. You\'re Bonnie and Clyde\'s gang, aren\'t you?','frye: Then there\'s no point in lying. I\'m Mr. Frye, I run a bank, and there\'s a hundred and forty dollars in this pail. I\'ve been robbed four times already.'),
+ say('frye: Good morning. My car has overheated. I\'m a brush salesman, and this is only my lunch.','frye: Oh, no. You\'re robbers, aren\'t you? I know that look by now.','frye: Then there\'s no point in lying. I\'m Mr. Frye, I run a bank, and there\'s a hundred and forty dollars in this pail. I\'ve been robbed four times already.'),
  ...fork('He is holding the lunch pail with both arms.',
   ['rob','Take the money',{money:140,heat:2,opinion:{leland_frye:-15},places:{grapevine_bank:{guarded:true}}},[st('hold_up',{key:'frye',objective:'Rob Mr. Frye of the lunch pail'}),say('frye: There\'s a sandwich on top of the money. May I keep the sandwich?','frye: Thank you. The last robbers took that too.')]],
   ['lift','Drive him to the bank with his money',{opinion:{leland_frye:18},sympathy:2,flags:{enc_frye_lift:true}},[talk(take('frye','grapevine_bank','Drive Mr. Frye to the Grapevine bank'),'frye: Nobody will believe that you drove me to a bank and didn\'t rob me.','frye: I\'ll have to write down how I got here. I\'ll say that some kind people gave me a ride.'),say('frye: Thank you. You should know that our guard sleeps between one and two. Oh, I shouldn\'t have told you that!')]],

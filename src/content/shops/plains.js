@@ -61,7 +61,7 @@ $ Put your wagon on the scale first. Then unload the grain and sign here.
 
 kansas_racetrack|racetrack|roscoe_finn|10-23|mon,tue|1.1
 $ Step right up, folks! Every ride is a dime, and the races start at two!
-+ peanuts*40 candy_bar*20 ice_cream_cone*40 snow_cone*40 ice_block*4 lemonade*40 hamburger*30 coca_cola*40 watermelon*6 kewpie*14 tin_car*6 rag_doll*4 marbles*8 playing_whistle*12 megaphone*1 loaded_dice*1 beer_legal*40@1933-04-07
++ peanuts*40 candy_bar*20 ice_cream_cone*40 snow_cone*40 ice_block*4 lemonade*40 hamburger*30 coca_cola*40 watermelon*6 kewpie*14 tin_car*6 rag_doll*4 marbles*8 playing_whistle*12 megaphone*1 loaded_dice*1 beer_legal*40@1933-07-11
 < wanted_poster,antlers,wooden_leg 1 3
 * fair_game bet_window quack_reading plane_hop=2 rumour
 ! till=30-85 alarm=110 guards=1 customers=20 armed=.3 hard=1 cooldown=14 severity=1.4 fame=4 bounty=25 sympathy=-4

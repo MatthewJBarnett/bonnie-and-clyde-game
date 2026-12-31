@@ -4,7 +4,7 @@ dallas_bank|bank|harlan_whitlock|9-15|sat,sun|1
 $ If you want to talk about your account, go to the window like everybody else.
 * appraise
 ! till=900-1600 office=300-700 vault=6200-9800 boxes=6 loads=14 load_s=9 alarm=60 guards=3 customers=8 armed=1 hard=5 timelock=10 cooldown=28 severity=3.6 fame=14 bounty=400 sympathy=4 payday=mon payday_vault=18000-26000 table=bank_big items=3-5 tips=moses_tate_secret
-~ Two vault doors, one time lock, opened at ten. Mondays the armoured car comes and the vault stands open for an hour while they count (10-11).
+~ Two vault doors, one time lock, opened at ten. Mondays the armored car comes and the vault stands open for an hour while they count (10-11).
 ~ The brass will not carry it all out: fourteen loads, and no crew of fewer than four has the hands for more than eight.
 
 dallas_station|train_station|gus_halloran|5-24|-|1
@@ -71,7 +71,7 @@ $ What is wrong with the car? Start the engine, and I'll listen to it.
 
 dallas_speakeasy|speakeasy|tiny_mazur|18-4|-|1.3
 $ Good evening. Please leave your coats and guns with me.
-+ whiskey*16 whiskey_canadian*8 scotch*4 gin_bathtub*10 champagne*4 beer_wildcat*12 beer_legal*36@1933-04-07 steak_dinner*8 cigar*12 cigarettes*14 cigar_box*1 playing_cards*4 matchbook_lantern*20=.01
++ whiskey*16 whiskey_canadian*8 scotch*4 gin_bathtub*10 champagne*4 beer_wildcat*12 beer_legal*36@1933-09-15 steak_dinner*8 cigar*12 cigarettes*14 cigar_box*1 playing_cards*4 matchbook_lantern*20=.01
 < moonshine,moonshine_aged,case_moonshine 1.4 180
 < whiskey,whiskey_canadian,scotch,gin_bathtub,champagne,case_whiskey,case_canadian,barrel_rum,keg_beer 1.1 420
 * rumour cards_table cards_big dice_corner phone_local
@@ -109,7 +109,7 @@ $ I'm Judge Sloane. If you have a case, speak to the clerk first.
 
 dallas_jazz|dancehall|deacon_shaw|17-2|mon|1.1
 $ Good day, brother, sister. Mind that case, please. My horn's in it.
-+ coca_cola*24 beer_wildcat*10 beer_legal*24@1933-04-07 whiskey*6 catfish_plate*16 fried_chicken_box*6 cigarettes*12 sheet_music*6 phonograph_record*6
++ coca_cola*24 beer_wildcat*10 beer_legal*24@1933-09-15 whiskey*6 catfish_plate*16 fried_chicken_box*6 cigarettes*12 sheet_music*6 phonograph_record*6
 * dance_night rumour
 ! till=36-90 office=60-160 casino=90-240 alarm=110 guards=1 customers=12 armed=.5 hard=2 cooldown=9 severity=1.4 fame=3 bounty=15 sympathy=-8
 

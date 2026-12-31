@@ -1597,6 +1597,8 @@ bool UBCEconomySubsystem::HandMoney(UBCWalletComponent& From, APlayerState* To, 
 int32 UBCEconomySubsystem::NewJob(const TArray<FBCShare>& Shares)
 {
 	Jobs.Add(++LastJob, Shares);
+	// As in a saved game: who opens the sack of a job longer ago than that keeps it.
+	Jobs.Remove(LastJob - 24);
 	return LastJob;
 }
 

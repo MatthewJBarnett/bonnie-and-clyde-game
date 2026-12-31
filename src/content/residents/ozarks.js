@@ -8,7 +8,7 @@ ada_pruitt|Ada Pruitt|woman_town|63|f|home:joplin:west|joplin_hideout|nosy gossi
 * 0-7 home sleep; 7-9 home sweep; 9-11 platte_doctor shop; 11-13 work sweep; 13-14 work watch; 14-17 home sew; 17-18 joplin_station talk; 18-21 home porch; 21-24 home sleep; 9-12 home pray sun; 14-17 platte_doctor play wed
 & orrin_maddox cousin 40; effie_maddox cousin 50; hollis_finch canasta 50; josie_kemp listens in together 45; ruby_lamar watches the saloon from behind the curtain -25; septimus_clore told her the brooch was glass -20; viola_crabtree fellow landlady 45; hiram_stokes sends him noises to look at 30
 g Your rent is due on Monday. I don't allow dogs, and I don't allow noise after ten.
-g I counted five different licence plates in your garage this week. Why do you have so many?
+g I counted five different license plates in your garage this week. Why do you have so many?
 w I told my cousin Orrin that you are Lutherans. If the police ask you, say the same.
 c My cousin is the chief of police. I can telephone him from my kitchen.
 m I heard you come home at four this morning. Who buys insurance at four in the morning?
@@ -89,7 +89,7 @@ q [sm_driving_05] I rented the empty shop on Main Street, the one with the oven.
 ^ sm_driving_05 | home:joplin:west | joplin | 0-3 home sleep; 3-7 work cook; 7-13 work serve; 13-14 home eat; 14-17 work serve; 17-19 joplin_saloon drink; 19-24 home sleep; 12-15 red_crown sell sun
 
 orrin_maddox|Chief Orrin Maddox|deputy|54|m|home:joplin:north|joplin_police|lawful greedy proud stubborn|price=60
-@ Thick, buttoned to the chin, moustache dyed a shade too dark, a polished Plymouth.
+@ Thick, buttoned to the chin, mustache dyed a shade too dark, a polished Plymouth.
 ~ .83 .95 Says "anyways". Announces things.
 # Chief of police and a lead miner's son. Takes the company's Christmas ham and signs what the company sends him.
 * 0-6 home sleep; 6-7 home eat; 7-11 work write; 11-12 joplin walk; 12-13 joplin_bank talk; 13-17 work write; 17-18 joplin walk; 18-19 home eat; 19-22 home listen; 22-24 home sleep; 9-12 home read sun; 14-16 commerce_mine walk mon
@@ -222,8 +222,8 @@ p The police are listening to every line in town. They forgot the pay telephone 
 q Two people I know talk on the telephone every Friday, and they both use false names. I think they're planning robberies.
 + sm_gang_wd_thursday I didn't find work in Kansas City, so now I'm an operator at the Adolphus Hotel in Dallas. I sit next to Mabel. We talked on the line for nine years before we ever met.
 ^ sm_gang_wd_thursday | dallas_hotel | dallas_hotel | 0-6 work talk; 6-7 dallas_cafe eat; 7-14 home sleep; 14-16 dallas_market shop; 16-18 dallas walk; 18-20 dallas_theatre watch; 20-22 home read; 22-24 work talk; 9-12 home sleep sun
-> ada_pruitt Miss Ada Pruitt listens to her neighbours' telephone calls. I can hear her breathing on the line.
-> nora_lyle Nora Lyle's husband disappeared two years ago. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
+> ada_pruitt Miss Ada Pruitt listens to her neighbors' telephone calls. I can hear her breathing on the line.
+> nora_lyle Nora Lyle's husband disappeared in November 1931. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
 ! blackmail about:harlan_whitlock trust:40 | Mr. Clore, the jeweller here, calls a Mr. Whitlock in Dallas every month. They agree on a date and which jewels will be there. On that date one of them gets robbed. They're cheating the insurance.
 ? item camera_film 1 | My cousin is getting married in Neosho, but I have to work that day. If you bring me a roll of film, she can take pictures for me. | The pictures came out well. I can see the whole family.
 
@@ -279,7 +279,7 @@ y You know the Ford V8 better than I do. Does yours burn oil when you drive fast
 > tully_banks Tully Banks has a scrap yard in West Dallas. Eleven of the cars in it were stolen from my customers.
 > cricket_malloy Cricket Malloy drives her delivery van so fast that she's lost two wheels this month. I keep fixing it.
 ! lore trust:40 | I told everybody that a driver was to blame when his car went off a bridge. In fact I hadn't tightened a bolt. He lived, thank God. Now I check every bolt three times.
-? item tyre_kit 1 | A midwife is stuck outside with two flat tyres, and a woman is waiting for her. I've sold my last repair kit. Can you find me one? | The midwife got there in time. It's a girl.
+? item tyre_kit 1 | A midwife is stuck outside with two flat tires, and a woman is waiting for her. I've sold my last repair kit. Can you find me one? | The midwife got there in time. It's a girl.
 
 viola_crabtree|Viola Crabtree|woman_town|49|f|red_crown|red_crown|nosy lawful kind proud
 @ Peach-coloured clothes, clipboard, a ring of cabin keys, spectacles.
@@ -363,7 +363,7 @@ b You're worried about that boy of yours. I can see it. You ought to tell him so
 + sm_bounty_wrong_man_out My grandson's home from jail and he's had his supper. I want my hammer back, the one I baked in the pie.
 > slim_dawkins My grandson Slim sits down there in a paper crown, selling gas to tourists. He'd make more money helping me.
 > hob_fitch My grandson Hob will drive for anybody who asks him, and he never asks what's in the truck. It'll get him killed.
-> hollis_finch Doc Finch in Joplin lost his licence because he was drunk. I've healed people he gave up on.
+> hollis_finch Doc Finch in Joplin lost his license because he was drunk. I've healed people he gave up on.
 ! stash ozark_mine_cave+4,-5 $61 trust:30 | My husband Earl hid his whiskey money in the cave, next to the painted deer. Then he died. My knees are too bad to fetch it, so you go.
 ! lore search:ozark_still | Granny says that she shot a government man and buried him above the still. The grave has fresh flowers and no body. Under the board is a note, forty years old: "Fitch. I got away to Oregon. Thank you for missing. I miss the whiskey."
 ? item cigarettes 1 | I've run out of tobacco. Bring me a pack of cigarettes from the store, and I'll break them up for my pipe. | It tastes like city tobacco, but it burns. Sit down a while.
@@ -418,10 +418,10 @@ k Was the man you killed married? Somebody will have to tell his wife. I know wh
 p Two highway policemen are sitting in the back booth. Go out past the wood pile.
 q Everybody here says that my husband stole that payroll. They have no proof, and I know he did not.
 b You love your man where everybody can see it. I used to be like that.
-+ sm_dustbowl_forty They found my husband. He died in the storm, in his truck. He never ran away.
++ sm_dustbowl_forty They found my husband. He got lost in a dust storm and died. He never ran away.
 > dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so that I cannot give it back.
 > dot_kimball Dot is learning shorthand from a book, so that she can work in an office. She practises on what the customers say.
-! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has made it a hundred times.
+! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
 ? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here any more.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind
@@ -510,7 +510,7 @@ q I never look in the crates I carry. But I looked in one last year, and I wish 
 ? item jerrycan 1 | I've run out of gas, and I've got eggs to deliver. Could you bring me a can? | Thank you! I can still get there on time. I'll race you to the bridge!
 
 zeke_malloy|Zeke Malloy|farmer|68|m|home:joplin:south|stringtown_dance|kind proud stubborn talkative
-@ Thin, snow-white moustache, fiddle inside his coat, one foot always tapping.
+@ Thin, snow-white mustache, fiddle inside his coat, one foot always tapping.
 ~ 1.08 .9 Old mountain accent. Loud, because he is going deaf.
 # Has played for the Saturday dance at Stringtown for forty years. A deputy was killed there in August 1932. He has not played "Sugar in the Gourd" since that night, because it was the tune.
 * 0-6 home sleep; 6-8 home play; 8-10 home eat; 10-12 joplin talk; 12-17 work sweep; 17-19 work eat; 19-22 work play; 22-24 home sleep; 18-24 work play sat; 9-14 work eat sun; 19-23 joplin_saloon play fri
@@ -577,7 +577,7 @@ w You can sleep in the loft tonight. Nobody can see it from the road.
 c The company can take my field. My porch is still mine, so get off it.
 m There was frost this morning. I have been up since four to look at the corn.
 n Be careful on the third stair. It is loud, and my mother is asleep.
-o I must plough the first row straight, because all the others follow it.
+o I must plow the first row straight, because all the others follow it.
 r This rain is good. The corn needed it.
 h If there is no rain this week, I lose half the corn.
 d That dust comes from the farms in Oklahoma. There the wind has taken all the soil.
@@ -619,7 +619,7 @@ b You love that man and you are afraid for him. I was the same with my husband. 
 + sm_people_house I sat in my chair, and they drove the whole house to the state line with me in it. I enjoyed that.
 > otto_feller My Otto is worried about his son Jakob, but he will not talk about it. I tell him he should.
 > josef_nowak Little Josef has good hands for bread. He should stop driving explosives before he dies of it.
-! lore trust:30 | My father was a baron in Germany. The paper with the king's seal is inside the clock. I never told the neighbours, because they would laugh at a baroness with pigs.
+! lore trust:30 | My father was a baron in Germany. The paper with the king's seal is inside the clock. I never told the neighbors, because they would laugh at a baroness with pigs.
 ? item buttermilk 1 | I need buttermilk for the rye bread. The store sells me milk with vinegar in it, and thinks I don't notice. Can you find me the real thing? | This is good. Come back in the morning, and you will have fresh bread.
 ^ sm_people_house | state_line_store | state_line_store | 0-5 home sleep; 5-6 home eat; 6-12 home cook; 12-13 home eat; 13-18 home porch; 18-21 home porch; 21-24 home sleep; 13-16 platte_store talk sat
 
@@ -704,7 +704,7 @@ q The guests talk in front of me as if I weren't there. I've heard a lot of secr
 ? item candlesticks 1 | I'm singing at a wedding for people who have no money. I'd like to put something silver on the table. Could you lend me a pair of candlesticks? | The bride cried when she saw them. Thank you.
 
 earl_dunaway|Earl Dunaway|worker|24|m|state_line_store|state_line_store|kind nosy poor brave
-@ Pink ears, bow tie on elastic, a tyre iron down one trouser leg, half asleep.
+@ Pink ears, bow tie on elastic, a tire iron down one trouser leg, half asleep.
 ~ 1.12 1.05 Voice breaks. Tries to sound older.
 # Works day and night at the State Line Filling Station. The state line runs between the pumps, so he sells Texas gas at one and Arkansas gas at the other.
 * 0-5 home sleep; 5-12 work pump; 12-13 work eat; 13-19 work pump; 19-21 home listen; 21-22 work pump; 22-24 home sleep; 14-18 white_rock fish sun; 19-22 stringtown_dance dance sat
@@ -712,7 +712,7 @@ earl_dunaway|Earl Dunaway|worker|24|m|state_line_store|state_line_store|kind nos
 g This pump's in Texas and that one's in Arkansas. Gas is a cent cheaper in Arkansas.
 g Do you want me to fill it up and check the oil?
 w If the police ask me about you, I'll say you were old and had grey hair.
-c Stay back! I've got a tyre iron! It's stuck in my trouser leg, but I've got one!
+c Stay back! I've got a tire iron! It's stuck in my trouser leg, but I've got one!
 m You're my first customers today. I've been here all night.
 n I saw your lamps coming, and I was scared you were robbers.
 o I'll clean the windshield for you. Hey, is that a bullet hole?

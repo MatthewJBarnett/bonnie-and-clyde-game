@@ -22,7 +22,7 @@
    "gossip",
    "brave"
   ],
-  "appearance": "Broad, bald, flour to the elbows, a waxed moustache, apron over a good waistcoat.",
+  "appearance": "Broad, bald, flour to the elbows, a waxed mustache, apron over a good waistcoat.",
   "voice": {
    "pitch": 0.92,
    "rate": 1.1,
@@ -1597,7 +1597,7 @@
    {
     "id": "moses_tate_secret",
     "kind": "robbery",
-    "text": "A man from the Merchants Bank told me something while I shaved him. The armoured car comes on Mondays, and the vault stays open for an hour while they count the money.",
+    "text": "A man from the Merchants Bank told me something while I shaved him. The armored car comes on Mondays, and the vault stays open for an hour while they count the money.",
     "find": {
      "by": "trust",
      "min": 40
@@ -3315,7 +3315,7 @@
     "June Hadley, whom I trained, works in the relief camp near Boise City. She writes that she's fine, and I don't believe her. I think she's ill."
    ],
    "done:sm_moonshine_jake": [
-    "Nine men were paralysed by that poisoned whiskey. Two of them can feel their feet again."
+    "No new men with jake leg have come in since you found out where that poisoned ginger was made."
    ]
   },
   "rumours": [
@@ -3945,7 +3945,7 @@
     "I have no time for you. I am busy until autumn."
    ],
    "morning": [
-    "Come in the morning for a fitting. I need daylight to see the colours."
+    "Come in the morning for a fitting. I need daylight to see the colors."
    ],
    "night": [
     "I am sewing mourning clothes tonight. They need them by tomorrow."
@@ -4822,7 +4822,7 @@
     "I put you on the free list as Mr. and Mrs. Smith. You can come any time."
    ],
    "killed": [
-    "People in the queue were talking about that shooting as if it were a film. I had to go outside."
+    "People in the line were talking about that shooting as if it were a film. I had to go outside."
    ],
    "wanted": [
     "You're in the newsreel tonight, right after the swimming contest. Leave now, before somebody recognises you."
@@ -4860,7 +4860,7 @@
    "kind": "item",
    "item": "camera_film",
    "count": 1,
-   "text": "They're going to sell the old theatre organ for scrap. I found a camera, but I need a roll of film to take a picture of it first.",
+   "text": "They're going to sell the old theater organ for scrap. I found a camera, but I need a roll of film to take a picture of it first.",
    "thanks": "It's a good picture. I'll hang it over the piano."
   }
  },
@@ -6431,7 +6431,7 @@
    {
     "id": "hattie_yoder_secret_2",
     "kind": "lore",
-    "text": "In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written \"too thin\".",
+    "text": "In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written \"too thin\".",
     "find": {
      "by": "search",
      "at": "boise_store"
@@ -7296,7 +7296,7 @@
     "I feed people upstairs now, and I need not hide them any more. The soup is still bad."
    ],
    "done:sm_moonshine_dry": [
-    "That new organ was full of whiskey bottles. We sent it back, so I must lead the singing myself."
+    "That new organ was full of whiskey bottles. I sold it, so I must lead the singing myself."
    ]
   },
   "rumours": [
@@ -10453,7 +10453,7 @@
  },
  {
   "id": "rosa_canfield",
-  "name": "Rosa Canfield",
+  "name": "Rosa Pomeroy",
   "preset": "waitress",
   "age": 36,
   "gender": "f",
@@ -10654,7 +10654,7 @@
    {
     "id": "rosa_canfield_secret",
     "kind": "lore",
-    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.",
+    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his grey hat.",
     "from": "1934-03",
     "find": {
      "by": "overhear",
@@ -10693,7 +10693,7 @@
  },
  {
   "id": "john_cole",
-  "name": "John Cole",
+  "name": "John Averill",
   "preset": "farmer",
   "age": 48,
   "gender": "m",
@@ -10835,7 +10835,7 @@
     "I've got nothing to say to you."
    ],
    "morning": [
-    "The dew was heavy, and your tyre tracks showed all the way to the house. I swept them away with a branch."
+    "The dew was heavy, and your tire tracks showed all the way to the house. I swept them away with a branch."
    ],
    "night": [
     "Put your lamp in the back room. The front window can be seen from the ridge."
@@ -11083,7 +11083,7 @@
    },
    {
     "about": "ava_methvin",
-    "text": "My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbours don't start asking why."
+    "text": "My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbors don't start asking why."
    }
   ],
   "secrets": [
@@ -11536,7 +11536,7 @@
     "Only the doctor drives around here this late. Is somebody ill?"
    ],
    "rain": [
-    "Tyre tracks last a long time in this red clay. I can follow any car after a rain."
+    "Tire tracks last a long time in this red clay. I can follow any car after a rain."
    ],
    "heat": [
     "I don't run after people in this heat. I wait in the shade by the bridge, because they all have to cross it."
@@ -11832,7 +11832,7 @@
    {
     "id": "remy_thibodeaux_secret_2",
     "kind": "stash",
-    "text": "Inside a dead cypress behind the camp, wrapped in oilskin: money, a lady's comb and a wedding licence from Joplin. It has two names on it, Remy's and Ruby Lamar's. It was never signed.",
+    "text": "Inside a dead cypress behind the camp, wrapped in oilskin: money, a lady's comb and a wedding license from Joplin. It has two names on it, Remy's and Ruby Lamar's. It was never signed.",
     "find": {
      "by": "search",
      "at": "bayou_camp"
@@ -12747,7 +12747,7 @@
   "rumours": [
    {
     "about": "john_cole",
-    "text": "Somebody told me not to ask John Cole for his money in May. In thirty years I have never had such an order.",
+    "text": "Somebody told me not to ask John Averill for his money in May. In thirty years I have never had such an order.",
     "from": "1934-03"
    },
    {
@@ -12759,7 +12759,7 @@
    {
     "id": "auguste_lemoine_secret",
     "kind": "blackmail",
-    "text": "I have seen the letters. Texas will pay John Cole's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.",
+    "text": "I have seen the letters. Texas will pay John Averill's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.",
     "from": "1934-03",
     "find": {
      "by": "trust",
@@ -12786,7 +12786,7 @@
    },
    {
     "event": "hint",
-    "text": "The State of Texas has bought the debts of two farmers here, John Cole and Ivy Methvin. I cannot think why.",
+    "text": "The State of Texas has bought the debts of two farmers here, John Averill and Ivy Methvin. I cannot think why.",
     "from": "1934-03"
    }
   ],
@@ -13164,7 +13164,7 @@
   "barks": {
    "greet": [
     "Your rent is due on Monday. I don't allow dogs, and I don't allow noise after ten.",
-    "I counted five different licence plates in your garage this week. Why do you have so many?"
+    "I counted five different license plates in your garage this week. Why do you have so many?"
    ],
    "warm": [
     "I told my cousin Orrin that you are Lutherans. If the police ask you, say the same."
@@ -13823,7 +13823,7 @@
    "proud",
    "stubborn"
   ],
-  "appearance": "Thick, buttoned to the chin, moustache dyed a shade too dark, a polished Plymouth.",
+  "appearance": "Thick, buttoned to the chin, mustache dyed a shade too dark, a polished Plymouth.",
   "voice": {
    "pitch": 0.83,
    "rate": 0.95,
@@ -14926,11 +14926,11 @@
   "rumours": [
    {
     "about": "ada_pruitt",
-    "text": "Miss Ada Pruitt listens to her neighbours' telephone calls. I can hear her breathing on the line."
+    "text": "Miss Ada Pruitt listens to her neighbors' telephone calls. I can hear her breathing on the line."
    },
    {
     "about": "nora_lyle",
-    "text": "Nora Lyle's husband disappeared two years ago. Every Tuesday at ten she calls the garage in Amarillo where he was last seen."
+    "text": "Nora Lyle's husband disappeared in November 1931. Every Tuesday at ten she calls the garage in Amarillo where he was last seen."
    }
   ],
   "secrets": [
@@ -15471,7 +15471,7 @@
    "kind": "item",
    "item": "tyre_kit",
    "count": 1,
-   "text": "A midwife is stuck outside with two flat tyres, and a woman is waiting for her. I've sold my last repair kit. Can you find me one?",
+   "text": "A midwife is stuck outside with two flat tires, and a woman is waiting for her. I've sold my last repair kit. Can you find me one?",
    "thanks": "The midwife got there in time. It's a girl."
   }
  },
@@ -16136,7 +16136,7 @@
    },
    {
     "about": "hollis_finch",
-    "text": "Doc Finch in Joplin lost his licence because he was drunk. I've healed people he gave up on."
+    "text": "Doc Finch in Joplin lost his license because he was drunk. I've healed people he gave up on."
    }
   ],
   "secrets": [
@@ -16580,7 +16580,7 @@
     "You love your man where everybody can see it. I used to be like that."
    ],
    "done:sm_dustbowl_forty": [
-    "They found my husband. He died in the storm, in his truck. He never ran away."
+    "They found my husband. He got lost in a dust storm and died. He never ran away."
    ]
   },
   "rumours": [
@@ -16597,7 +16597,7 @@
    {
     "id": "nora_lyle_secret",
     "kind": "lore",
-    "text": "Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has made it a hundred times.",
+    "text": "Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.",
     "find": {
      "by": "overhear",
      "at": "joplin_station"
@@ -17398,7 +17398,7 @@
    "stubborn",
    "talkative"
   ],
-  "appearance": "Thin, snow-white moustache, fiddle inside his coat, one foot always tapping.",
+  "appearance": "Thin, snow-white mustache, fiddle inside his coat, one foot always tapping.",
   "voice": {
    "pitch": 1.08,
    "rate": 0.9,
@@ -17990,7 +17990,7 @@
     "Be careful on the third stair. It is loud, and my mother is asleep."
    ],
    "work": [
-    "I must plough the first row straight, because all the others follow it."
+    "I must plow the first row straight, because all the others follow it."
    ],
    "rain": [
     "This rain is good. The corn needed it."
@@ -18337,7 +18337,7 @@
    {
     "id": "oma_feller_secret",
     "kind": "lore",
-    "text": "My father was a baron in Germany. The paper with the king's seal is inside the clock. I never told the neighbours, because they would laugh at a baroness with pigs.",
+    "text": "My father was a baron in Germany. The paper with the king's seal is inside the clock. I never told the neighbors, because they would laugh at a baroness with pigs.",
     "find": {
      "by": "trust",
      "min": 30
@@ -19099,7 +19099,7 @@
    "poor",
    "brave"
   ],
-  "appearance": "Pink ears, bow tie on elastic, a tyre iron down one trouser leg, half asleep.",
+  "appearance": "Pink ears, bow tie on elastic, a tire iron down one trouser leg, half asleep.",
   "voice": {
    "pitch": 1.12,
    "rate": 1.05,
@@ -19216,7 +19216,7 @@
     "If the police ask me about you, I'll say you were old and had grey hair."
    ],
    "cold": [
-    "Stay back! I've got a tyre iron! It's stuck in my trouser leg, but I've got one!"
+    "Stay back! I've got a tire iron! It's stuck in my trouser leg, but I've got one!"
    ],
    "morning": [
     "You're my first customers today. I've been here all night."
@@ -19630,7 +19630,7 @@
     "I telephone my wife at eight every night, so I can hear the twins. It costs ninety cents."
    ],
    "work": [
-    "Mr. Hamer stops the car, looks at a tyre track and gets back in. He never tells me what he saw."
+    "Mr. Hamer stops the car, looks at a tire track and gets back in. He never tells me what he saw."
    ],
    "rain": [
     "I've been standing on this road since noon, and you're the first car."
@@ -21741,7 +21741,7 @@
    "stubborn",
    "lawful"
   ],
-  "appearance": "Bow-legged, moustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news.",
+  "appearance": "Bow-legged, mustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news.",
   "voice": {
    "pitch": 0.72,
    "rate": 0.8,
@@ -22442,7 +22442,7 @@
    "gossip",
    "stubborn"
   ],
-  "appearance": "Beehive the colour of iron, cat-eye specs, a spatula in her belt, slippers.",
+  "appearance": "Beehive the color of iron, cat-eye specs, a spatula in her belt, slippers.",
   "voice": {
    "pitch": 0.9,
    "rate": 1.1,
@@ -23211,7 +23211,7 @@
     "Clyde Barrow, I want you to bring my daughter home to me alive."
    ],
    "done:sm_people_widow": [
-    "The widow let me sit with her that afternoon and hold her hand. I think about her every day."
+    "Bonnie went to see that widow for me. I think about her every day, and I still haven't had the courage to go myself."
    ]
   },
   "rumours": [
@@ -23454,7 +23454,7 @@
     "Bonnie, please look after Clyde's bad foot. He won't tell you when it hurts."
    ],
    "done:sm_people_visiting": [
-    "The prison guards cut my pie to pieces, looking for a file. There was no file in it. I only wanted my boy to have a pie."
+    "Ola Grady still comes with us on the bus every month, although her son is dead. She wants to help the other mothers."
    ]
   },
   "rumours": [
@@ -23730,7 +23730,7 @@
    "brave",
    "honest"
   ],
-  "appearance": "Black, tall, shiny-elbowed suit, one shoe resoled with tyre rubber, a carpenter's hands.",
+  "appearance": "Black, tall, shiny-elbowed suit, one shoe resoled with tire rubber, a carpenter's hands.",
   "voice": {
    "pitch": 0.8,
    "rate": 0.85,
@@ -25657,7 +25657,7 @@
     "My husband Jeb has come home without any work for three weeks. He won't look at me when he says it. He's hiding something."
    ],
    "done:sm_people_hooverville": [
-    "We moved the whole camp in thirty minutes, before the police came to burn it. All we lost was the piano crate we lived in."
+    "We were all out of the camp in thirty minutes, before they could burn it with us inside. All we lost was the piano crate we lived in."
    ]
   },
   "rumours": [
@@ -25869,7 +25869,7 @@
     "I go to the station every day to meet the 10:05 train. I am waiting for my daughter."
    ],
    "done:sm_people_hooverville": [
-    "We moved this camp and three hundred people in thirty minutes, before the police arrived. I am proud of every one of them."
+    "We got all sixty people out of this camp in thirty minutes. I am proud of every one of them."
    ]
   },
   "rumours": [
@@ -25886,7 +25886,7 @@
    {
     "id": "cap_purdy_secret",
     "kind": "lore",
-    "text": "Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1919, during the influenza, and she never arrived.",
+    "text": "Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.",
     "find": {
      "by": "overhear",
      "at": "dallas_station"
@@ -25898,7 +25898,7 @@
    "kind": "item",
    "item": "flashlight",
    "count": 1,
-   "text": "Three hundred people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight?",
+   "text": "Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight?",
    "thanks": "Thank you. Now he can signal us: one long flash and two short ones when all is well."
   }
  },
@@ -25926,7 +25926,7 @@
    "stubborn",
    "kind"
   ],
-  "appearance": "Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a spanner she points with.",
+  "appearance": "Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a wrench she points with.",
   "voice": {
    "pitch": 0.88,
    "rate": 1.1,

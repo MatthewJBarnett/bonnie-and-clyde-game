@@ -118,7 +118,7 @@ $ This is a very good gold ring. Would you like to try it on?
 
 parts|parts|-|7-19|sun|1
 $ What kind of car do you have, and which part do you need?
-$ I have tyres, tubes, batteries and lamps.
+$ I have tires, tubes, batteries and lamps.
 + tyre_new*8 tyre_mud*4 tyre_retread*6 inner_tube*10 tyre_kit*8 tyre_pump*3 snow_chains*3 battery*4 spark_plugs*8 fan_belt*6 distributor*2 carburettor*1 heads_aluminium*1 overload_springs*1 headlamp*4 spotlight*1 car_horn_musical*2 windscreen*3 motor_oil*12 antifreeze*8 car_jack*3 goggles*4 paint_can*4 seat_covers*3 jerrycan*3
 < part 1 50
 * tyre_fit fit_part

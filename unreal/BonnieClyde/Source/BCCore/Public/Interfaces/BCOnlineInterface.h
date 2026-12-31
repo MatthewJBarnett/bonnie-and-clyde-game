@@ -59,11 +59,13 @@ struct BCCORE_API FBCCrewMember
 	/** The line of this player is bad right now. */
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bWeakLine = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bTalking = false;
+	/** Has just come and still looks at the page of the characters. False for the host: that one's own screen knows. */
+	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bChoosing = false;
 
 	bool operator==(const FBCCrewMember& Other) const
 	{
 		return PlayerId == Other.PlayerId && Name == Other.Name && CastId == Other.CastId && PlayerState == Other.PlayerState && bHost == Other.bHost
-			&& bAway == Other.bAway && AwayUntil == Other.AwayUntil && bWeakLine == Other.bWeakLine && bTalking == Other.bTalking;
+			&& bAway == Other.bAway && AwayUntil == Other.AwayUntil && bWeakLine == Other.bWeakLine && bTalking == Other.bTalking && bChoosing == Other.bChoosing;
 	}
 	bool operator!=(const FBCCrewMember& Other) const { return !(*this == Other); }
 };

@@ -133,6 +133,8 @@ public:
 	bool IsLocallyDriven() const;
 	bool IsWrecked() const { return Condition.Has(BCVehicleFlag::Wrecked); }
 	bool HasOccupants() const;
+	/** civilian, police or player. Server. */
+	FName GetOwnerKind() const { return OwnerKind; }
 	/** Steering, throttle and engine speed as shown here: from physics or from the last move. */
 	float GetShownSteer() const { return ShownSteer; }
 	float GetShownThrottle() const { return ShownThrottle; }

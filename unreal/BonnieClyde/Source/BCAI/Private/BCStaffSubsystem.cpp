@@ -228,8 +228,19 @@ void UBCStaffSubsystem::Tick(float DeltaTime)
 	// One person a frame at most.
 	if (Pending.Num() > 0 && People->HasRoom())
 	{
-		const FPending Item = Pending.Pop();
-		Place(Item);
+		FPending Item = Pending.Pop();
+		const FStaffed* Where = Staffed.Find(Item.Building);
+		const float Time = static_cast<float>(GetWorld()->GetTimeSeconds());
+		if (Where && !Where->bTrouble)
+		{
+			const bool bTry = Time >= Item.After;
+			if (!bTry || (!Place(Item) && ++Item.Tries < 20))
+			{
+				// Somebody can see the spot, or it is taken: again in a few seconds.
+				Item.After = bTry ? Time + 3.f : Item.After;
+				Pending.Insert(Item, 0);
+			}
+		}
 	}
 	Timer -= DeltaTime;
 	if (Timer > 0.f)

@@ -17,6 +17,8 @@ public:
 	/** The handcuffs close. Also used when a patrolman of the AI module makes the arrest. */
 	void Take(FBCOutlaw& Outlaw, APawn* Officer);
 	void Surrender(FBCOutlaw& Outlaw);
+	/** Shot down by the police and helped by nobody: they take them to the cell, and the county doctor comes there. False when no police are about. */
+	bool Carry(FBCOutlaw& Outlaw);
 	void Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice);
 	void JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice);
 	/** Pay a lawman who has not laid hands on them yet. */
@@ -36,6 +38,10 @@ public:
 	void FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const;
 	/** A prisoner's connection came back, or a save was loaded. */
 	void Reattach(FBCOutlaw& Outlaw);
+	/** What an arrest comes to. False when there is no jail to go to. */
+	bool Judge(const FBCOutlaw& Outlaw, FName& OutJail, float& OutSentence, int32& OutFine) const;
+	/** The papers from the beginning, for somebody whose body or pockets are not here yet. */
+	void BookLater(FBCOutlaw& Outlaw, float Stars);
 
 private:
 	void Release(FBCOutlaw& Outlaw);

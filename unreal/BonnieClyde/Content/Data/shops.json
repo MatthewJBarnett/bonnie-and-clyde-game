@@ -491,7 +491,7 @@
      800
     ],
     "feels": "You begin with twelve dollars. At the end you can afford a suit.",
-    "next": "colt45, suit_ready, satchel, a tyre"
+    "next": "colt45, suit_ready, satchel, a tire"
    },
    {
     "id": 2,
@@ -523,7 +523,7 @@
      500,
      2000
     ],
-    "feels": "Most of the money goes on doctors, tyres and gasoline.",
+    "feels": "Most of the money goes on doctors, tires and gasoline.",
     "next": "doctor_bag, bullet_out, car armour, thompson"
    },
    {
@@ -565,7 +565,7 @@
    ],
    [
     2.5,
-    "a pint of whiskey or new licence plates"
+    "a pint of whiskey or new license plates"
    ],
    [
     6,
@@ -911,7 +911,7 @@
   },
   "hidden": [],
   "notes": [
-   "Two vault doors, one time lock, opened at ten. Mondays the armoured car comes and the vault stands open for an hour while they count (10-11).",
+   "Two vault doors, one time lock, opened at ten. Mondays the armored car comes and the vault stands open for an hour while they count (10-11).",
    "The brass will not carry it all out: fourteen loads, and no crew of fewer than four has the hands for more than eight."
   ]
  },
@@ -2082,7 +2082,7 @@
    {
     "item": "beer_legal",
     "count": 36,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "steak_dinner",
@@ -2683,7 +2683,7 @@
    {
     "item": "beer_legal",
     "count": 24,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "whiskey",
@@ -3176,7 +3176,7 @@
   "beds": 4,
   "raid": 0.2,
   "unlock": "st_13_full_pardon",
-  "desc": "Two rooms over a garage for two cars. The neighbours are curious."
+  "desc": "Two rooms over a garage for two cars. The neighbors are curious."
  },
  {
   "record": "house",
@@ -3194,7 +3194,7 @@
   "record": "house",
   "id": "house:cole_house",
   "place": "cole_house",
-  "name": "John Cole's empty house",
+  "name": "John Averill's empty house",
   "rent": 5,
   "deposit": 15,
   "beds": 4,
@@ -12253,7 +12253,7 @@
    {
     "item": "beer_legal",
     "count": 40,
-    "from": "1933-04-07"
+    "from": "1933-07-11"
    }
   ],
   "buys": [
@@ -12599,7 +12599,7 @@
   },
   "where": "bench",
   "seconds": 20,
-  "desc": "Cut a shotgun short, so that it fits under a coat. This is illegal."
+  "desc": "Cut a shotgun short, so that it fits under a coat."
  },
  {
   "record": "recipe",
@@ -12776,7 +12776,7 @@
    "recognised": -0.25,
    "days": 6
   },
-  "desc": "The posters show you with a moustache, so people recognize you less easily without one."
+  "desc": "If the police know you with a mustache, people recognize you less easily without one."
  },
  {
   "record": "service",
@@ -13228,13 +13228,13 @@
  {
   "record": "service",
   "id": "service:tyre_fit",
-  "name": "Tyre fitted",
+  "name": "Tire fitted",
   "price": 0.35,
   "hours": 0.3,
   "effect": {
    "tyres": 1
   },
-  "desc": "Puts a tyre on your car. You have to bring the tyre."
+  "desc": "Puts a tire on your car. You have to bring the tire."
  },
  {
   "record": "service",
@@ -13636,7 +13636,7 @@
   "effect": {
    "swap": "shotgun:sawed_off"
   },
-  "desc": "Cuts your shotgun short, so that it fits under a coat. Illegal."
+  "desc": "Cuts your shotgun short, so that it fits under a coat."
  },
  {
   "record": "service",
@@ -14468,7 +14468,7 @@
    {
     "item": "beer_legal",
     "count": 48,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "coca_cola",
@@ -14960,7 +14960,7 @@
    {
     "item": "beer_legal",
     "count": 24,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "whiskey",
@@ -15315,7 +15315,7 @@
    {
     "item": "beer_legal",
     "count": 24,
-    "from": "1933-04-07"
+    "from": "1933-09-15"
    },
    {
     "item": "moonshine",
@@ -15401,6 +15401,128 @@
   },
   "hidden": [],
   "notes": []
+ },
+ {
+  "record": "twist",
+  "id": "twist:hen",
+  "kind": "box",
+  "places": [
+   "grapevine_store"
+  ],
+  "say": "There are only a few dollars in the till. The rest is in the box under Judith, my hen.",
+  "ask": "Lift the hen off the box!",
+  "good": "All right. Move, Judith. Here's the box with the rest of the money.",
+  "bad": "She pecks everybody but me, and my hands are shaking too much. Give me a moment.",
+  "tell": "The till was nearly empty. The rest of the money is in a box under the hen."
+ },
+ {
+  "record": "twist",
+  "id": "twist:guns_ring",
+  "kind": "ring",
+  "places": [
+   "dallas_guns"
+  ],
+  "say": "That's my telephone. If I don't answer, the operator will send somebody to look.",
+  "ask": "Answer it, and say that everything is all right!",
+  "good": "Hello? No, everything's all right here. I'm only busy with customers. Goodbye.",
+  "bad": "Hello? I... I can't talk now. Please...",
+  "tell": "The telephone is ringing. Somebody has to answer it."
+ },
+ {
+  "record": "twist",
+  "id": "twist:friend",
+  "kind": "friend",
+  "uses": [
+   "general",
+   "grocery",
+   "cafe",
+   "bakery",
+   "hardware",
+   "feed",
+   "dry",
+   "barber",
+   "parts",
+   "garage"
+  ],
+  "say": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+  "tell": "The clerk will not call the police."
+ },
+ {
+  "record": "twist",
+  "id": "twist:visitor",
+  "kind": "visitor",
+  "say": "Come in, Mrs. Pruitt... No, wait! Don't come in!",
+  "tell": "A customer is coming to the door. Close it, or be ready."
+ },
+ {
+  "record": "twist",
+  "id": "twist:box",
+  "kind": "box",
+  "say": "That's all there is in the till. Business is bad.",
+  "ask": "Where is the rest of the money?",
+  "good": "All right! It's in the cigar box, behind the coffee. Here, take it.",
+  "bad": "There isn't any more. I swear it.",
+  "tell": "The till was nearly empty, and the clerk keeps looking at a shelf."
+ },
+ {
+  "record": "twist",
+  "id": "twist:gun",
+  "kind": "gun",
+  "uses": [
+   "general",
+   "grocery",
+   "hardware",
+   "feed",
+   "butcher",
+   "drugs",
+   "cafe",
+   "parts",
+   "garage",
+   "guns",
+   "office"
+  ],
+  "say": "Easy, now. I'm not doing anything. My hands are right here.",
+  "ask": "Step away from the counter!",
+  "good": "All right, all right. There's a shotgun under there. Take it.",
+  "bad": "I'm not moving. You'll have to come and get me.",
+  "tell": "The clerk keeps looking under the counter. Keep your gun on the clerk."
+ },
+ {
+  "record": "twist",
+  "id": "twist:ring",
+  "kind": "ring",
+  "say": "That's the telephone. If I don't answer, the operator will send somebody to look.",
+  "ask": "Answer it, and say that everything is all right!",
+  "good": "Hello? No, everything's all right here. I'm only busy with a customer. Goodbye.",
+  "bad": "Hello? I... I can't talk now. Please...",
+  "tell": "The telephone is ringing. Somebody has to answer it."
+ },
+ {
+  "record": "twist",
+  "id": "twist:dog",
+  "kind": "dog",
+  "uses": [
+   "general",
+   "grocery",
+   "hardware",
+   "feed",
+   "butcher",
+   "bakery",
+   "parts",
+   "garage"
+  ],
+  "say": "That's my dog in the back yard. He barks when he hears strangers, and the neighbours know it.",
+  "ask": "Make the dog be quiet!",
+  "good": "Quiet, Duke! Quiet! ... There. Good dog.",
+  "bad": "He won't listen to me when I'm scared!",
+  "tell": "A dog is barking behind the shop. The neighbours will soon come and look."
+ },
+ {
+  "record": "twist",
+  "id": "twist:known",
+  "kind": "known",
+  "say": "I know you. Your picture was in the newspaper.",
+  "tell": "The clerk knows your face and will tell the police who you are. Next time, cover your face before you go in."
  },
  {
   "id": "use:bakery",
@@ -17438,7 +17560,7 @@
   "factor": 1,
   "greet": [
    "What kind of car do you have, and which part do you need?",
-   "I have tyres, tubes, batteries and lamps."
+   "I have tires, tubes, batteries and lamps."
   ],
   "stock": [
    {
@@ -18617,7 +18739,7 @@
  {
   "record": "vehicle",
   "id": "car:bank_car",
-  "name": "Armoured bank car",
+  "name": "Armored bank car",
   "strip": 90,
   "cargo": 600,
   "heat": 3,

@@ -344,6 +344,10 @@ def bracket(m, b, front, use, named, rnd, town):
             return
 
 
+EAGLE = 'window_card:blue_eagle'
+EAGLE_USES = {'grocery', 'store', 'general', 'cafe', 'drugs', 'barber', 'hardware', 'dry', 'shoes', 'tailor', 'radio', 'garage', 'hotel', 'butcher', 'bakery', 'laundry'}
+
+
 def windows(m, b, use, name, rnd, town, region):
     """Behind the glass of the shop front: the floor of the window is 61 cm up and 65 cm deep."""
     panes = [q for q in b.plan.windows if q['side'] == 'f' and q['level'] == 0]
@@ -363,6 +367,17 @@ def windows(m, b, use, name, rnd, town, region):
         m.put(leaf, glass(q, 0, z, -0.022), 1.6 * k, 0.6 * k, 'gilt', STREET, town, b, d=0.25, apart=0)
     kinds = {use} | ({'store'} if use in ('general', 'grocery', 'hardware', 'dry', 'feed') else set())
     own = [c for c in m.art.names('window_card:') if kinds & set(m.art[c].get('uses', ())) and m.art[c].get('town') in (None, b.lot['town']) and m.art[c].get('region') in (None, 'all', region) and c not in ('window_card:bank_robbed',)]
+    own = [c for c in own if c != EAGLE]
+    if kinds & EAGLE_USES:
+        # The Blue Eagle of 1933 hung in nearly every shop window from the first of August; in the last spring of the story every second one has taken it down.
+        # Its own dice, so that everything else in the window stays where it was.
+        dice = seeded('eagle', b.id)
+        if dice.random() < 0.85:
+            q = panes[-1]
+            shop = q['kind'] == 'shop'
+            until = {} if dice.random() < 0.5 else {'before': '1934-05-01'}
+            at = glass(q, (q['w'] / 2 - 0.34) * dice.choice((-1, 1)), 1.62 if shop else q['z'] + q['h'] * 0.5, -0.03)
+            m.spot('eagle_' + b.id, [({}, None), ({'from': '1933-08-01', **until}, EAGLE)], at, 0.42, 0.28, 'window_card', SMALL, town, b, place=None)
     n = 0
     for q in panes[:3]:
         shop = q['kind'] == 'shop'

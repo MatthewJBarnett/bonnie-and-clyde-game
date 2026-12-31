@@ -185,7 +185,14 @@ void UBCRecordComponent::Trim()
 		const int32 Small = Deeds.IndexOfByPredicate([LessThan](const FBCDeedRecord& Deed) { return IsSmall(Deed, LessThan); });
 		if (Small == INDEX_NONE || Small == Deeds.Num() - 1)
 		{
-			return;
+			// Deeds with dead in them stay longest, but not for ever. The legend has counted them long ago, every second, and keeps its own sums.
+			const int32 Oldest = Deeds.Num() > 2 * MostDeeds ? Deeds.IndexOfByPredicate([](const FBCDeedRecord& Deed) { return Deed.Mission.IsNone(); }) : INDEX_NONE;
+			if (Oldest == INDEX_NONE || Oldest == Deeds.Num() - 1)
+			{
+				return;
+			}
+			Deeds.RemoveAt(Oldest);
+			continue;
 		}
 		Deeds.RemoveAt(Small);
 	}

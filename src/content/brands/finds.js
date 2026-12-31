@@ -72,15 +72,15 @@ find_barn_count|chalk|a farmer|all_towns|-|HENS 12. EGGS 0. FAT FOXES 1|-
 
 == react_fame | They Slept Here | Cabins, cafes and filling stations discover the trade in famous guests, and then lose the taste for it.
 [] board @ red_crown : CLEAN BEDS. QUIET PEOPLE.
-[deed=escape count=1] board @ red_crown : BONNIE AND CLYDE MAY HAVE SLEPT HERE.
-[deed=escape count=3] board @ red_crown : BONNIE AND CLYDE SLEPT HERE! SEE THE BED, 10c.
-[deed=escape count=6] board @ red_crown : BONNIE AND CLYDE SLEPT IN ALL OUR BEDS! BUY A PIECE OF PILLOW.
+[from=1933-04-20 deed=escape count=1] board @ red_crown : BONNIE AND CLYDE MAY HAVE SLEPT HERE.
+[from=1933-04-20 deed=escape count=3] board @ red_crown : BONNIE AND CLYDE SLEPT HERE! SEE THE BED, 10c.
+[from=1933-04-20 deed=escape count=6] board @ red_crown : BONNIE AND CLYDE SLEPT IN ALL OUR BEDS! BUY A PIECE OF PILLOW.
 [from=1934-04-02] board @ red_crown : BEDS.
 
 == react_lunch | They Ate Here | A lunch counter does the same, with pie.
 [] window_card @ drive_diner : PIE.
-[deed=escape count=2] window_card @ drive_diner : BONNIE AND CLYDE ATE HERE. THEY DID NOT PAY.
-[deed=escape count=5] window_card @ drive_diner : TRY THE OUTLAWS' FAVORITE PIE. PLEASE PAY FOR YOURS.
+[from=1933-04-20 deed=escape count=2] window_card @ drive_diner : BONNIE AND CLYDE ATE HERE. THEY DID NOT PAY.
+[from=1933-04-20 deed=escape count=5] window_card @ drive_diner : TRY THE OUTLAWS' FAVORITE PIE. PLEASE PAY FOR YOURS.
 [from=1934-04-02] window_card @ drive_diner : PIE.
 
 == react_garage | Holes Filled | A body shop counts its blessings.
@@ -95,4 +95,9 @@ find_barn_count|chalk|a farmer|all_towns|-|HENS 12. EGGS 0. FAT FOXES 1|-
 [from=1932-11-12 before=1933-03-04] board @ dallas_court : HE LOST. HE WANTS TO TALK ABOUT IT.
 [from=1933-03-04 before=1934-03] board @ dallas_court : THE WINNERS HAVE FORGOTTEN WHAT THEY PROMISED.
 [from=1934-03] board @ dallas_court : SAME MEN. NEW HATS. PLEASE VOTE.
+
+== blue_eagle | The Blue Eagle | No joke: the sign of the National Recovery Administration, which hung in nearly every shop window from August 1933. Our own drawing, not the original (docs/HISTORY.md, "Things").
+[] window_card @ all_towns : (nothing)
+[from=1933-08] window_card @ all_towns : N.R.A. WE DO OUR PART.
+[from=1934-05] window_card @ all_towns : N.R.A. WE DO OUR PART. (Faded by the sun. Only every second shop still has one.)
 `)];

@@ -2378,7 +2378,6 @@
    "heatMax": 1,
    "afterDay": 153
   },
-  "date": "August 1932",
   "blurb": "The president of the bank in Gibsland is afraid of thunder. When there is a storm he shuts himself in the vault and leaves the money drawers open. The sheriff's office is next door, and nearly everybody in town owns a shotgun.",
   "setup": {
    "hour": 12.5,
@@ -3960,7 +3959,6 @@
    "heatMax": 1,
    "afterDay": 214
   },
-  "date": "October 1932",
   "blurb": "The bank in Boise City keeps the farmers' debt papers in the same safe as its money. If those papers burn, forty-one families can keep their mules and their land. And the banker seems oddly glad to see you.",
   "setup": {
    "hour": 9,
@@ -5386,7 +5384,6 @@
    "heatMax": 1,
    "afterDay": 245
   },
-  "date": "November 1932",
   "blurb": "On Thursday the wages for four oil rigs will be in the Kilgore bank. Two hundred men will be standing outside, waiting to be paid. The bank's new manager is Mr. Frye, who has met you before.",
   "setup": {
    "hour": 9,
@@ -6876,7 +6873,6 @@
    "heatMax": 1,
    "afterDay": 337
   },
-  "date": "February 1933",
   "blurb": "In Joplin the mine company cheats its workers out of half their pay every week, and hides it in the books under the name \"Sundries\". The woman who keeps those books wants you to steal them. The Chief of Police is her brother.",
   "setup": {
    "hour": 8,
@@ -12703,7 +12699,6 @@
      "gun_c",
      "gun_d"
     ],
-    "objective": "Circle behind the old livery without being seen",
     "checkpoint": true,
     "failIf": [
      {
@@ -12712,7 +12707,9 @@
      {
       "dead": "mae"
      }
-    ]
+    ],
+    "failMessage": "They have seen you behind the livery.",
+    "objective": "Circle behind the old livery without being seen"
    },
    {
     "type": "plant",
@@ -13089,6 +13086,7 @@
      ]
     },
     "inVehicle": true,
+    "amongPeople": true,
     "radius": 16,
     "detectors": [
      "hamer_road"
@@ -13309,6 +13307,7 @@
     "type": "goto",
     "at": "sharecropper_row",
     "radius": 18,
+    "failMessage": "There is not enough time left before the count.",
     "objective": "Pick up Reuben Tate at his mother's house on Sharecropper Row",
     "checkpoint": true,
     "timeLimit": 600,
@@ -13409,6 +13408,7 @@
     "ped": "reuben",
     "at": "eastham_culvert",
     "timeLimit": 420,
+    "failMessage": "It is four o'clock, and one man is missing at the count.",
     "objective": "Drive Reuben to the Eastham drainage culvert before the four o'clock count",
     "checkpoint": true,
     "failIf": [
@@ -13733,8 +13733,14 @@
      "picket_b",
      "picket_c"
     ],
-    "objective": "Go back down the ditch without being seen",
-    "checkpoint": true
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen you.",
+    "objective": "Go back down the ditch without being seen"
    },
    {
     "type": "wait",
@@ -13995,6 +14001,13 @@
      "picket_b",
      "picket_c"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen you.",
     "objective": "The guards are busy with Reuben. Go back down the ditch without being seen"
    },
    {
@@ -14116,7 +14129,7 @@
       "hattie_yoder",
       "You're Bonnie and Clyde, aren't you? I need your help. My husband Clem has gone out to arrest you.",
       {
-       "any": "I know your face from a wanted poster. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find."
+       "any": "People say that you're an outlaw. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find."
       }
      ],
      [
@@ -14124,7 +14137,7 @@
       "Is he a policeman?",
       {
        "nelson": "He wants to arrest me? Is he a cop?",
-       "kelly": "So you recognized me from the poster? Is your husband a policeman?",
+       "kelly": "So people talk about me? Is your husband a policeman?",
        "any": true
       }
      ],
@@ -14535,6 +14548,7 @@
     "at": "boise_store",
     "radius": 24,
     "timeLimit": 170,
+    "failMessage": "The burglars have emptied the store.",
     "objective": "Get back to the store in Boise City before Tarrant's burglars do",
     "music": "chase",
     "checkpoint": true,
@@ -15801,6 +15815,7 @@
     "type": "rescue",
     "key": "wendt",
     "at": "commerce_mine",
+    "failMessage": "The tunnel has fallen in.",
     "objective": "Bring Wendt out before the tunnel falls in",
     "timeLimit": 200,
     "checkpoint": true,
@@ -17569,6 +17584,7 @@
     "rivals": [],
     "timeLimit": 260,
     "onFoot": true,
+    "failMessage": "The dogs have caught up with you.",
     "objective": "Drag the coat in a circle through the woods, and stay ahead of the dogs",
     "checkpoint": true,
     "say": [
@@ -18726,6 +18742,7 @@
     "type": "goto",
     "at": "joplin_quarry",
     "radius": 26,
+    "failMessage": "It is light, and Hob is dead.",
     "objective": "Get to the Reddings Mill quarry before dawn",
     "timeLimit": 420,
     "checkpoint": true
@@ -20078,6 +20095,7 @@
     "keys": [
      "adler_silver"
     ],
+    "failMessage": "Rook has gone, and the silver with him.",
     "objective": "Collect Sol Adler's silver",
     "spawn": [
      {
@@ -20463,6 +20481,7 @@
     "radius": 20,
     "inVehicle": true,
     "timeLimit": 480,
+    "failMessage": "The storm has closed the road.",
     "objective": "Reach the abandoned dust farm before the storm gets worse",
     "weather": "duststorm",
     "checkpoint": true,
@@ -21168,6 +21187,7 @@
     "type": "rescue",
     "key": "patient",
     "at": "enid_airfield",
+    "failMessage": "Jonah needed a hospital sooner.",
     "objective": "Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully",
     "timeLimit": 540,
     "checkpoint": true,
@@ -21433,7 +21453,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The cream roadster is parked at the kerb. The doorman has the key.",
+    "prompt": "The cream roadster is parked at the curb. The doorman has the key.",
     "checkpoint": true,
     "options": [
      {
@@ -21471,7 +21491,7 @@
        "ma_barker": "Young man, bring me the key to my son's car. It's the cream one. He's ill, and I have to take him home.",
        "as": "owner",
        "dillinger": "Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's ill, and his wife asked me to drive him home.",
-       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may know my face from the newspapers, but please don't tell anybody that I was here.",
+       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody that I was here.",
        "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He is ill, and he has asked me to have the car sent round."
       }
      ],
@@ -21818,7 +21838,7 @@
       "That policeman keeps saluting us. He must think that the captain is in the car.",
       {
        "any": true,
-       "kelly": "That policeman is saluting us. Do you think that he has recognised me?"
+       "kelly": "That policeman is saluting us. Do you think that he has recognized me?"
       }
      ],
      [
@@ -22394,6 +22414,7 @@
     "rivals": [],
     "inVehicle": true,
     "timeLimit": 260,
+    "failMessage": "Teller's men have come for the money.",
     "objective": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
     "music": "town",
     "say": [
@@ -22640,6 +22661,7 @@
     "radius": 16,
     "inVehicle": true,
     "timeLimit": 240,
+    "failMessage": "You are too late. Nobody can be there before three any more.",
     "objective": "Drive Hattie over the viaduct and north to Grapevine",
     "music": "chase",
     "failIf": [
@@ -22755,7 +22777,7 @@
     "lines": [
      [
       "pell",
-      "May I speak to you, while Mrs. Yoder is in the car? I work for Mr. Crane, the banker. He wants her store more than he wants her money. If you get a flat tyre and she comes too late, I'll pay you a hundred dollars."
+      "May I speak to you, while Mrs. Yoder is in the car? I work for Mr. Crane, the banker. He wants her store more than he wants her money. If you get a flat tire and she comes too late, I'll pay you a hundred dollars."
      ],
      [
       "clyde",
@@ -22763,7 +22785,7 @@
       {
        "any": true,
        "nelson": "You want me to lose a race on purpose?",
-       "floyd": "I've seen men like you take farms from my neighbours. So you want us to let her lose her store?"
+       "floyd": "I've seen men like you take farms from my neighbors. So you want us to let her lose her store?"
       }
      ],
      [
@@ -22790,7 +22812,7 @@
      },
      {
       "id": "tyre",
-      "text": "Refuse, and let the air out of his own tyres",
+      "text": "Refuse, and let the air out of his own tires",
       "goto": "tyre",
       "effects": {
        "flags": {
@@ -22814,10 +22836,11 @@
      "dz": 8,
      "snap": "road"
     },
-    "prompt": "Let the air out of Tweed's tyres",
+    "prompt": "Let the air out of Tweed's tires",
     "hold": 2,
     "timeLimit": 30,
-    "objective": "Flatten the tyres on Mr. Tweed's Plymouth, so that he cannot follow",
+    "failMessage": "Mr. Tweed has come back to his car.",
+    "objective": "Flatten the tires on Mr. Tweed's Plymouth, so that he cannot follow",
     "say": [
      [
       "pell",
@@ -22835,6 +22858,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 125,
+    "failMessage": "You are too late. Nobody can be there before three any more.",
     "objective": "Cross the Red River and drive north past Enid",
     "checkpoint": true,
     "failIf": [
@@ -22866,6 +22890,7 @@
     "at": "boise_bank",
     "radius": 12,
     "timeLimit": 120,
+    "failMessage": "It is three o'clock, and the store belongs to the bank.",
     "objective": "Get Hattie to the Cimarron State Bank",
     "checkpoint": true,
     "failIf": [
@@ -22982,6 +23007,7 @@
     "type": "goto",
     "at": "radio_mast",
     "radius": 14,
+    "arriveLate": true,
     "timeLimit": 110,
     "objective": "Race to the Border Radio Station, and be back before three",
     "music": "chase",
@@ -23693,6 +23719,7 @@
     "timeLimit": 100,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "The oil has caught fire.",
     "objective": "Wes could not see the strip, and he has crashed past the end of it. Pull him out before the oil catches fire",
     "spawn": [
      {
@@ -25046,7 +25073,7 @@
     "vehicle": "any",
     "timeLimit": 40,
     "music": "chase",
-    "objective": "Doyle has recognised you. Get into any car and drive out across the field",
+    "objective": "Doyle has recognized you. Get into any car and drive out across the field",
     "onFail": {
      "heat": 1
     }
@@ -25141,7 +25168,7 @@
       {
        "any": "The Magpie just waved at us. She doesn't know what's going to happen.",
        "bonnie": "The Magpie just waved at us, {other}. She doesn't know what's going to happen.",
-       "floyd": "The Magpie just waved at us, like a neighbour. She doesn't know what's going to happen. I don't like this."
+       "floyd": "The Magpie just waved at us, like a neighbor. She doesn't know what's going to happen. I don't like this."
       }
      ]
     ],
@@ -25155,6 +25182,7 @@
     "type": "rescue",
     "key": "mag",
     "at": "dallas_hospital",
+    "failMessage": "She did not reach the hospital in time.",
     "objective": "The Magpie has lost her wheel and crashed through the fence. Drive her to Parkland Hospital",
     "timeLimit": 320,
     "music": "sorrow",
@@ -25487,6 +25515,7 @@
     "radius": 22,
     "inVehicle": true,
     "timeLimit": 215,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Take the hill road south to Brown's Grocery",
     "failIf": [
      {
@@ -25520,7 +25549,11 @@
     "timeLimit": 95,
     "checkpoint": true,
     "objective": "Drive to Hot Springs. Go gently through the bends",
+    "failMessage": "The nitroglycerin has exploded.",
     "failIf": [
+     {
+      "fragile": "truck"
+     },
      {
       "vehicleDestroyed": "truck"
      }
@@ -25714,6 +25747,7 @@
     "radius": 28,
     "inVehicle": true,
     "timeLimit": 270,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Take the highway south to Stringtown",
     "failIf": [
      {
@@ -25814,6 +25848,7 @@
     "inVehicle": true,
     "timeLimit": 220,
     "checkpoint": true,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Drive through Dallas without damaging the truck",
     "failIf": [
      {
@@ -25826,7 +25861,7 @@
     "say": [
      [
       "clyde",
-      "I've never driven through Dallas this slowly. I hope that nobody recognises us.",
+      "I've never driven through Dallas this slowly. I hope that nobody recognizes us.",
       {
        "any": "I've never driven through Dallas this slowly.",
        "nelson": "I've never driven this slowly in my life. A milk wagon just passed me!"
@@ -25845,6 +25880,7 @@
     "inVehicle": true,
     "timeLimit": 170,
     "checkpoint": true,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Reach the burning well at Kilgore",
     "music": "tension",
     "failIf": [
@@ -25995,6 +26031,7 @@
     "prompt": "Lever the cellar door",
     "hold": 6,
     "timeLimit": 60,
+    "failMessage": "The fire has reached the cellar.",
     "objective": "Break open the cellar door beside the fire",
     "music": "chase",
     "say": [
@@ -26016,6 +26053,7 @@
      "dx": 24,
      "dz": 24
     },
+    "failMessage": "The fire has reached the cellar.",
     "objective": "Drag Lew Mayhew clear",
     "timeLimit": 60
    },
@@ -26450,7 +26488,7 @@
       "lila",
       "Are you the driver? You're Clyde Barrow! Moses told me that he would find somebody quiet.",
       {
-       "any": "Are you the driver? I've seen your picture in the newspaper! Moses told me that he would find somebody quiet.",
+       "any": "Are you the driver? I know what you do for a living! Moses told me that he would find somebody quiet.",
        "st_clair": "Are you the driver? You're Madame St. Clair, from New York! Moses told me that he would find somebody quiet."
       }
      ],
@@ -26502,6 +26540,7 @@
     "radius": 26,
     "inVehicle": true,
     "timeLimit": 330,
+    "failMessage": "It is midnight, and the program has begun without Lila.",
     "objective": "Reach the Border Radio Station before midnight",
     "music": "tension",
     "checkpoint": true,
@@ -27462,14 +27501,14 @@
     "lines": [
      [
       "ephraim",
-      "Sister Odessa told us that she would bring help. I know your face from the newspaper."
+      "Sister Odessa told us that she would bring help. She said that you would come in a fast car."
      ],
      [
       "bonnie",
       "Yes, that's us. We're here to get you out. Please get on the truck, quickly.",
       {
        "any": "Never mind that. We're here to get you out. Please get on the truck, quickly.",
-       "kelly": "You saw my picture? Which newspaper was it? No, tell me later. We're here to get you out. Please get on the truck, quickly."
+       "kelly": "She didn't tell you my name? I'll tell you later. We're here to get you out. Please get on the truck, quickly."
       }
      ],
      [
@@ -27629,7 +27668,7 @@
      ],
      [
       "odessa",
-      "Then I have a week to practise."
+      "Then I have a week to practice."
      ]
     ],
     "onDone": {
@@ -27733,7 +27772,7 @@
    "headline": "GIBSLAND CHURCH ACQUIRES MOTOR TRUCK",
    "body": "The Mount Zion church now has a motor truck, driven by one of its own sisters. Sheriff A. Kern met it on the Sailes road. He says that it has knocked down his gatepost, but that he will not complain."
   },
-  "epilogue": "By summer Sister Odessa could change a tyre in six minutes."
+  "epilogue": "By summer Sister Odessa could change a tire in six minutes."
  },
  {
   "id": "sm_driving_08",
@@ -27779,12 +27818,12 @@
     "lines": [
      [
       "nell",
-      "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead.",
+      "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead.",
       {
-       "any": "I need your help. I've sold Cumie Barrow groceries on credit for years, so I hope that a friend of hers will do me a favour.",
-       "clyde": "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead.",
-       "buck": "I need your help, Buck. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead.",
-       "blanche": "I need your help, Blanche. Your mother-in-law owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead."
+       "any": "I need your help. I've sold Cumie Barrow groceries on credit for years, so I hope that a friend of hers will do me a favor.",
+       "clyde": "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead.",
+       "buck": "I need your help, Buck. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead.",
+       "blanche": "I need your help, Blanche. Your mother-in-law owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead."
       }
      ],
      [
@@ -27886,6 +27925,7 @@
     "radius": 40,
     "inVehicle": true,
     "timeLimit": 260,
+    "failMessage": "The bus has gone through Stringtown.",
     "objective": "Get to Stringtown before the bus comes through",
     "music": "tension",
     "checkpoint": true,
@@ -29050,7 +29090,7 @@
      },
      {
       "id": "favour",
-      "text": "No money. She owes you a favour instead",
+      "text": "No money. She owes you a favor instead",
       "goto": "favour",
       "effects": {
        "flags": {
@@ -29129,7 +29169,7 @@
     "lines": [
      [
       "ruby",
-      "All right, I owe you a favour. If the police are after you, come to the cellar door in the alley. I'll always leave it unlocked for you."
+      "All right, I owe you a favor. If the police are after you, come to the cellar door in the alley. I'll always leave it unlocked for you."
      ]
     ],
     "onDone": {
@@ -29319,7 +29359,7 @@
     "lines": [
      [
       "mag",
-      "I need this stick to walk, because of that crash. You knew about my car, and you didn't warn me. You owe me a favour.",
+      "I need this stick to walk, because of that crash. You knew about my car, and you didn't warn me. You owe me a favor.",
       {
        "any": true
       }
@@ -29356,7 +29396,7 @@
      ],
      [
       "mag",
-      "She goes to the Red River Docks every Tuesday night. I can't follow her myself, because she'd recognise the way I drive. Find out what she's doing, and bring her home to me."
+      "She goes to the Red River Docks every Tuesday night. I can't follow her myself, because she'd recognize the way I drive. Find out what she's doing, and bring her home to me."
      ]
     ]
    },
@@ -29413,7 +29453,7 @@
     "lines": [
      [
       "remy",
-      "Every Tuesday night a boat brings six stolen cars here. They get new licence plates, and then young drivers take them to Joplin. Lou Holloway is one of the drivers."
+      "Every Tuesday night a boat brings six stolen cars here. They get new license plates, and then young drivers take them to Joplin. Lou Holloway is one of the drivers."
      ],
      [
       "clyde",
@@ -29618,7 +29658,7 @@
       "He's done it to two other drivers already. They're both in jail.",
       {
        "any": true,
-       "floyd": "A banker was that friendly to my neighbours once, and then he took their farm. Sayles has done this to two other drivers already. They're both in jail."
+       "floyd": "A banker was that friendly to my neighbors once, and then he took their farm. Sayles has done this to two other drivers already. They're both in jail."
       }
      ],
      [
@@ -29710,6 +29750,7 @@
       "vehicleDestroyed": "loucar"
      }
     ],
+    "failMessage": "The police have stopped looking, and Mr. Sayles is safe.",
     "objective": "Drive the blue Ford past the depot, the House of Lords and Main Street, so that the police chase you. Then lose them and leave the car in Mr. Sayles' garage",
     "say": [
      [
@@ -30000,6 +30041,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 75,
     "checkpoint": true,
     "music": "chase",
@@ -30477,6 +30519,7 @@
      "chevrolet_confederate"
     ],
     "timeLimit": 480,
+    "failMessage": "The others are too far ahead.",
     "objective": "First half of the race: over the mountains to Joplin Depot",
     "music": "chase",
     "checkpoint": true,
@@ -30675,6 +30718,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 95,
+    "failMessage": "The others are too far ahead.",
     "objective": "Take the mine road to get ahead of the other drivers",
     "music": "chase",
     "failIf": [
@@ -30717,6 +30761,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 105,
+    "failMessage": "The others are too far ahead.",
     "objective": "Drive through the old mine tunnel under the hill, to get ahead of the other drivers",
     "music": "chase",
     "failIf": [
@@ -30745,6 +30790,7 @@
     "radius": 26,
     "inVehicle": true,
     "timeLimit": 150,
+    "failMessage": "The others are too far ahead.",
     "objective": "Reach Stringtown before the other drivers",
     "checkpoint": true,
     "failIf": [
@@ -30847,6 +30893,7 @@
     "radius": 40,
     "inVehicle": true,
     "timeLimit": 260,
+    "failMessage": "The police have gone after the others.",
     "objective": "Drive to Love Field alone, so that the police chase you and not the others",
     "music": "tension",
     "checkpoint": true,
@@ -30897,6 +30944,7 @@
      "ford_model_a"
     ],
     "timeLimit": 400,
+    "failMessage": "Somebody else has reached Love Field.",
     "objective": "Second half of the race: be the first to reach Love Field",
     "music": "chase",
     "checkpoint": true,
@@ -31548,7 +31596,7 @@
     "say": [
      [
       "minna",
-      "My husband dug eight holes on this farm and never found water. Go ahead and blow it up."
+      "My husband dug eleven holes on this farm and never found water. Go ahead and blow it up."
      ]
     ]
    },
@@ -31614,8 +31662,14 @@
     "detectors": [
      "prather"
     ],
-    "objective": "A man with a sack is at the well. Get close to him without being seen",
     "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "He has seen you and run away.",
+    "objective": "A man with a sack is at the well. Get close to him without being seen",
     "spawn": [
      {
       "key": "prather",
@@ -32329,7 +32383,7 @@
    "headline": "BANKER BUYS DRY HOLE",
    "body": "Mr. Silas Crane of the Cimarron State Bank has bought land that was reported to stand on plenty of water. Neighbours say that there has never been any water on it."
   },
-  "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbours use it."
+  "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbors use it."
  },
  {
   "id": "sm_dustbowl_serum",
@@ -32636,7 +32690,7 @@
    {
     "type": "choice",
     "timeLimit": 25,
-    "prompt": "A deputy sheriff is stranded in the storm. He could die out here. The ice is melting, and he may recognise you.",
+    "prompt": "A deputy sheriff is stranded in the storm. He could die out here. The ice is melting, and he may recognize you.",
     "options": [
      {
       "id": "stop",
@@ -32780,7 +32834,7 @@
     "say": [
      [
       "beecham",
-      "Thank you. I'm Deputy Lon Beecham, of Cimarron County. Wait a minute. I have a picture of you in my pocket. You're wanted."
+      "Thank you. I'm Deputy Lon Beecham, of Cimarron County. Wait a minute. I have a wanted notice in my pocket, and it describes you."
      ],
      [
       "clyde",
@@ -32826,9 +32880,9 @@
      ],
      [
       "beecham",
-      "I had a picture of two wanted people in my pocket. I'm going to say that the wind blew it away.",
+      "I had a wanted notice about two people in my pocket. I'm going to say that the wind blew it away.",
       {
-       "any": "I had your picture in my pocket. I'm going to say that the wind blew it away."
+       "any": "I had a wanted notice in my pocket. I'm going to say that the wind blew it away."
       }
      ]
     ]
@@ -32849,6 +32903,7 @@
      "dx": 0,
      "dz": 0
     },
+    "failMessage": "The serum has spoiled.",
     "objective": "Take the serum to June",
     "timeLimit": 240,
     "say": [
@@ -34405,6 +34460,7 @@
     "type": "goto",
     "at": "boise_church",
     "radius": 12,
+    "failMessage": "The church has burned down.",
     "objective": "The church is on fire. Get back there",
     "timeLimit": 200,
     "checkpoint": true,
@@ -34519,6 +34575,7 @@
     "type": "goto",
     "at": "boise_church",
     "radius": 12,
+    "failMessage": "The men have set fire to the church.",
     "objective": "Get back to the church before Crane's men set fire to it",
     "timeLimit": 240,
     "checkpoint": true,
@@ -34659,7 +34716,7 @@
     "type": "lose",
     "key": "tail_car",
     "distance": 170,
-    "objective": "Crane's driver is watching for Adele's grey hat. Put it on, let him follow you, and then lose him. Adele waits in the church",
+    "objective": "Crane's driver is watching for Adele's gray hat. Put it on, let him follow you, and then lose him. Adele waits in the church",
     "music": "chase",
     "checkpoint": true,
     "spawn": [
@@ -35218,7 +35275,7 @@
     "hold": 7,
     "timeLimit": 45,
     "objective": "The deputy is on his way. Get the ledger out of Crane's desk before he arrives",
-    "failMessage": "The deputy recognised you from a wanted poster.",
+    "failMessage": "The deputy came in and caught you at the desk.",
     "say": [
      [
       "crane",
@@ -36170,6 +36227,7 @@
      "truck_flatbed",
      "ford_model_a"
     ],
+    "arriveLate": true,
     "timeLimit": 420,
     "onFail": {
      "flags": {
@@ -37795,7 +37853,7 @@
     "lines": [
      [
       "augusta",
-      "I'm Augusta Bell. I was a lion tamer in a circus, until it went bankrupt last month."
+      "I'm Augusta Bell. I was a lion tamer in a circus, until it went bankrupt last winter."
      ],
      [
       "clyde",
@@ -40883,6 +40941,7 @@
     "type": "rescue",
     "key": "clem_out",
     "at": "boise_church",
+    "failMessage": "The storm has reached the farm.",
     "objective": "Bring Clem Yoder in from the abandoned farm",
     "timeLimit": 420,
     "checkpoint": true,
@@ -41686,7 +41745,7 @@
      ],
      [
       "ray",
-      "She only wants an interview. I've ordered a new suit for it at Titche's, thirty-five dollars. Come with me while I pick it up."
+      "She only wants an interview. I've ordered a new suit for it at Worsted's, thirty-five dollars. Come with me while I pick it up."
      ]
     ],
     "with": "ray",
@@ -41711,7 +41770,7 @@
     "key": "ray",
     "at": "dallas_tailor",
     "checkpoint": true,
-    "objective": "Take Raymond to Titche Tailors downtown",
+    "objective": "Take Raymond to Worsted & Sons downtown",
     "spawn": [
      {
       "key": "tailor",
@@ -41778,6 +41837,7 @@
     "onFoot": true,
     "checkpoint": true,
     "timeLimit": 300,
+    "failMessage": "Opal Reeves has gone home.",
     "objective": "Ask Opal Reeves at the Dallas Dispatch if she wrote that letter",
     "spawn": [
      {
@@ -42949,6 +43009,7 @@
     "onDone": {
      "heat": 0.5
     },
+    "failMessage": "The sergeant has finished his coffee and has seen you.",
     "objective": "Get away from the pawn shop before the sergeant finishes his coffee",
     "failIf": [
      {
@@ -43740,6 +43801,7 @@
     },
     "radius": 8,
     "timeLimit": 14,
+    "failMessage": "The men have closed the way out.",
     "objective": "Get out at the far side of the hill"
    },
    {
@@ -44080,6 +44142,7 @@
     },
     "checkpoint": true,
     "timeLimit": 300,
+    "failMessage": "It is eleven, and the chief wants his car.",
     "objective": "Leave the car in the yard beside the police station before eleven",
     "failIf": [
      {
@@ -44404,6 +44467,7 @@
      "z": -1200,
      "snap": "road"
     },
+    "arriveLate": true,
     "timeLimit": 150,
     "checkpoint": true,
     "objective": "Leave the chief's car at the railroad depot, where he will find it",
@@ -44644,6 +44708,12 @@
      "post"
     ],
     "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Somebody in the house has seen you.",
     "objective": "Get to the back step without being seen"
    },
    {
@@ -45168,6 +45238,7 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "The police are arresting Slocum. Walk away without being noticed. Do not run",
+    "amongPeople": true,
     "failIf": [
      {
       "detected": true
@@ -45948,6 +46019,13 @@
      "escort_0",
      "escort_1"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen you.",
     "objective": "Get into the kitchen by the back door without the warden's guards seeing you"
    },
    {
@@ -47521,6 +47599,9 @@
     "objective": "Drive the piano to the White Rock Lake Boathouse. Drive gently",
     "failIf": [
      {
+      "fragile": "piano"
+     },
+     {
       "vehicleDestroyed": "piano"
      }
     ],
@@ -47770,6 +47851,9 @@
     "music": "romance",
     "objective": "Drive to the Trinity River Camp with the band playing on the back of the truck. Buck and Blanche are dancing, so drive gently",
     "failIf": [
+     {
+      "fragile": "piano"
+     },
      {
       "vehicleDestroyed": "piano"
      }
@@ -48980,6 +49064,7 @@
     "heat": 1.5,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "The police have closed the bridge.",
     "objective": "Drive out of Dallas over the bridge. Raymond is standing on the running board, waving at everybody",
     "say": [
      [
@@ -49549,7 +49634,7 @@
       "key": "rosa",
       "type": "ped",
       "preset": "waitress",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "at": {
        "x": 1579,
        "z": 1424,
@@ -49732,7 +49817,7 @@
     "at": "cole_house",
     "radius": 16,
     "checkpoint": true,
-    "objective": "Go back to the empty Cole house"
+    "objective": "Go back to the empty Averill house"
    },
    {
     "type": "dialogue",
@@ -49821,7 +49906,7 @@
     "bonnie"
    ]
   },
-  "blurb": "Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. Henry did it, and he wants to go back there.",
+  "blurb": "Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. It was Henry who fired first, and he wants to go back there.",
   "setup": {
    "hour": 16,
    "weather": "cloudy",
@@ -50050,7 +50135,7 @@
     "lines": [
      [
       "henry",
-      "I killed the man she was going to marry! She thanked me for the flowers!"
+      "I fired first! That man is dead because of me, and she thanked me for the flowers!"
      ],
      [
       "clyde",
@@ -50083,7 +50168,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The papers blame Bonnie. A signed confession in Opal Reeves's newspaper would clear her, but Henry could hang for it. The farmer who says that he saw Bonnie lives up the hill. What do you do?",
+    "prompt": "The papers blame Bonnie. A signed confession in Opal Reeves's newspaper would clear her, but Henry could be sent to the electric chair for it. The farmer who says that he saw Bonnie lives up the hill. What do you do?",
     "options": [
      {
       "id": "write",
@@ -50266,7 +50351,7 @@
      ],
      [
       "henry",
-      "I did, ma'am."
+      "I was there, ma'am, and I shot."
      ],
      [
       "opal",
@@ -50307,7 +50392,7 @@
      ],
      [
       "henry",
-      "That I shot both of them, and Miss Bonnie didn't. And that I'm sorry."
+      "That I was there, and that I fired first. Miss Bonnie didn't shoot anybody. And that I'm sorry."
      ]
     ],
     "with": "henry"
@@ -50403,10 +50488,10 @@
     "lines": [
      [
       "bonnie",
-      "This is a confession, signed by the man who shot the two policemen on Dove Road. Bonnie Parker didn't do it, and nobody laughed.",
+      "This is a confession, signed by the man who fired first on Dove Road. Bonnie Parker didn't shoot anybody, and nobody laughed.",
       {
        "any": true,
-       "bonnie": "This is a confession, signed by the man who shot the two policemen on Dove Road. I didn't do it, and nobody laughed."
+       "bonnie": "This is a confession, signed by the man who fired first on Dove Road. I didn't shoot anybody, and nobody laughed."
       }
      ],
      [
@@ -50452,6 +50537,7 @@
     "timeLimit": 240,
     "heat": 2,
     "music": "chase",
+    "failMessage": "The police have closed the roads.",
     "objective": "A patrolman has recognized the car. Reach West Dallas before the roads are closed",
     "say": [
      [
@@ -50460,7 +50546,7 @@
      ],
      [
       "clyde",
-      "If we tell her, you'll hang, Henry.",
+      "If we tell her, they'll send you to the electric chair, Henry.",
       {
        "any": true
       }
@@ -52706,6 +52792,7 @@
      "dx": 26,
      "dz": 18
     },
+    "arriveLate": true,
     "timeLimit": 95,
     "checkpoint": true,
     "music": "tension",
@@ -56453,7 +56540,7 @@
       "dur": 5,
       "lines": [
        [
-        "Rosa Canfield",
+        "Rosa Pomeroy",
         "I'll tell the police that Bonnie Parker ate at my cafe in Gibsland, and that she drove north."
        ]
       ]
@@ -58328,7 +58415,7 @@
     "lines": [
      [
       "emma_parker",
-      "The sheriff was waiting for us the other night, when we met on the Sowers road. There are four bullet holes in my coat. Somebody told him where we'd be."
+      "The sheriff was waiting for us the other night, when we met on the Sowers road. There are bullet holes in the door of our car, right beside my seat. Somebody told him where we'd be."
      ],
      [
       "bonnie",
@@ -59614,7 +59701,7 @@
    "headline": "SHERIFF RAIDS THREE PLACES, FINDS NOBODY",
    "body": "Deputies looking for Bonnie Parker and Clyde Barrow surrounded White Rock Lake, Love Field and the cement works at nine last night. They found a courting couple, a pilot asleep and a dog."
   },
-  "epilogue": "Emma Parker mended the bullet holes in her coat and went on wearing it."
+  "epilogue": "Emma Parker hung a blanket over the bullet holes in the car door."
  },
  {
   "id": "sm_law_badge",
@@ -59839,7 +59926,7 @@
       "type": "ped",
       "resident": "rosa_canfield",
       "preset": "waitress",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "at": {
        "loc": "gibsland_cafe",
        "dx": -1,
@@ -62647,19 +62734,19 @@
    },
    {
     "type": "interact",
-    "objective": "Hamer will come out in two minutes. Let the air out of his tyres, so that he cannot follow you",
+    "objective": "Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you",
     "at": {
      "spawn": "hamer_car"
     },
-    "prompt": "Let the air out of all four tyres",
+    "prompt": "Let the air out of all four tires",
     "hold": 3,
     "timeLimit": 120,
     "say": [
      [
       "clyde",
-      "This is Hamer's car. If all four tyres are flat, he can't come after us.",
+      "This is Hamer's car. If all four tires are flat, he can't come after us.",
       {
-       "dillinger": "This is Hamer's car, and he's left a tyre pump on the back seat. He expected this. I don't like that. But if all four tyres are flat, he can't come after us right away.",
+       "dillinger": "This is Hamer's car, and he's left a tire pump on the back seat. He expected this. I don't like that. But if all four tires are flat, he can't come after us right away.",
        "any": true,
        "as": "window"
       }
@@ -62845,7 +62932,7 @@
   ],
   "news": {
    "headline": "FRANK HAMER SEEN IN MISSOURI",
-   "body": "Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tyres. Asked if he was looking for the Barrow gang, he said that he was, and would say no more."
+   "body": "Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tires. Asked if he was looking for the Barrow gang, he said that he was, and would say no more."
   },
   "epilogue": "The red pin on Hamer's map was on the Sailes Road, south of Gibsland.",
   "crew": {
@@ -64882,6 +64969,7 @@
      ]
     },
     "timeLimit": 330,
+    "failMessage": "Mrs. Novak has opened the coffin and found the whiskey.",
     "objective": "Bring Mr. Novak to his funeral at the County Fairground",
     "failIf": [
      {
@@ -64909,6 +64997,13 @@
      "m_a",
      "m_b"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "One of the performers has seen you.",
     "objective": "Get behind the performers' tent without being seen",
     "spawn": [
      {
@@ -65285,7 +65380,7 @@
   "title": "The Church Still",
   "date": "November 1932",
   "giver": {
-   "name": "Rosa Canfield",
+   "name": "Rosa Pomeroy",
    "preset": "waitress",
    "location": "gibsland_cafe",
    "resident": "rosa_canfield"
@@ -65342,7 +65437,7 @@
       "key": "rosa",
       "type": "ped",
       "preset": "waitress",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "at": {
        "x": 1580,
        "z": 1425,
@@ -65784,6 +65879,12 @@
     ],
     "checkpoint": true,
     "music": "tension",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Agent Quimby has seen what you are carrying.",
     "objective": "Carry the pieces to the truck behind the church. Agent Quimby and the sheriff must not see you",
     "say": [
      [
@@ -67053,6 +67154,7 @@
     "hold": true,
     "checkpoint": true,
     "timeLimit": 200,
+    "failMessage": "The drain is full of water.",
     "objective": "Find the gate before the drain is flooded",
     "spawn": [
      {
@@ -67099,6 +67201,7 @@
      ]
     },
     "timeLimit": 210,
+    "failMessage": "The drain is full of water.",
     "objective": "Get the man up to the street before the drain is flooded",
     "failIf": [
      {
@@ -69134,6 +69237,7 @@
     ],
     "music": "tension",
     "checkpoint": true,
+    "failMessage": "The dynamite went off in the tunnel.",
     "objective": "Drummond has put dynamite in the tunnel. Pull out the four fuses",
     "spawn": [
      {
@@ -69814,6 +69918,13 @@
      "pc_b",
      "pc_c"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Drummond's men have seen you.",
     "objective": "Reach Drummond's railroad car without being seen",
     "spawn": [
      {
@@ -71485,6 +71596,7 @@
     "laps": 1,
     "rivals": [],
     "onFoot": true,
+    "arriveLate": true,
     "timeLimit": 65,
     "music": "chase",
     "objective": "Hotel detectives are on the stairs. Go down the service stairs with Lonnie, who is pushing a laundry basket with one of you in it",
@@ -72037,6 +72149,7 @@
     "rivals": [
      "ford_v8_sedan"
     ],
+    "arriveLate": true,
     "timeLimit": 200,
     "onFail": {
      "flags": {
@@ -72421,6 +72534,7 @@
       0.22
      ]
     },
+    "arriveLate": true,
     "timeLimit": 240,
     "objective": "Set up the last stone behind Slim's Castle, so that the bar is in Oklahoma. Grimes's slot machines are illegal there. Do it before he wakes up",
     "checkpoint": true,
@@ -73938,7 +74052,7 @@
    },
    {
     "type": "goto",
-    "objective": "Show the shirt to Anton Lindqvist at Titche Tailors",
+    "objective": "Show the shirt to Anton Lindqvist at Worsted & Sons",
     "at": {
      "loc": "dallas_tailor",
      "dx": 0,
@@ -86220,6 +86334,7 @@
     },
     "radius": 8,
     "objective": "Get to the bridge by the mine before the train",
+    "arriveLate": true,
     "timeLimit": 170,
     "onFail": {
      "flags": {
@@ -91645,6 +91760,7 @@
     "at": "parker_house",
     "radius": 9,
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 200,
     "music": "sorrow",
     "checkpoint": true,
@@ -92601,6 +92717,7 @@
     "hold": 2,
     "timeLimit": 45,
     "checkpoint": true,
+    "failMessage": "The account book has burned.",
     "objective": "Mr. Fenn has thrown the account book into the furnace. Save what is left of it",
     "say": [
      [
@@ -93529,6 +93646,7 @@
     "timeLimit": 220,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "The airplane is out of sight.",
     "objective": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field",
     "spawn": [
      {
@@ -95740,6 +95858,7 @@
     "at": "relief_camp",
     "timeLimit": 240,
     "checkpoint": true,
+    "failMessage": "Clem needed help sooner.",
     "objective": "Drive Clem through the storm to Nurse June Hadley at the relief camp",
     "failIf": [
      {
@@ -96133,6 +96252,9 @@
     "checkpoint": true,
     "objective": "Drive the food to Whitlock's house on Swiss Avenue. Drive gently",
     "failIf": [
+     {
+      "fragile": "catering"
+     },
      {
       "vehicleDestroyed": "catering"
      },
@@ -97337,6 +97459,7 @@
     "inVehicle": true,
     "timeLimit": 330,
     "checkpoint": true,
+    "failMessage": "The train has gone through Stringtown.",
     "objective": "Drive to Stringtown and get there before the train",
     "music": "tension",
     "say": [
@@ -98445,6 +98568,7 @@
     "timeLimit": 270,
     "checkpoint": true,
     "heat": 1,
+    "failMessage": "The boxcar has rolled through Stringtown.",
     "objective": "Get to Stringtown before the boxcar",
     "music": "chase",
     "failIf": [
@@ -98479,6 +98603,7 @@
     "prompt": "Throw the switch",
     "hold": 2,
     "timeLimit": 40,
+    "failMessage": "The boxcar has rolled past the switch.",
     "objective": "Throw the switch, so that the boxcar rolls onto the old siding"
    },
    {
@@ -99422,6 +99547,7 @@
     "timeLimit": 300,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "Wes needed help sooner.",
     "objective": "Pull Wes out of the wreck and take him to Nurse June Hadley at the relief camp",
     "failIf": [
      {
@@ -100102,6 +100228,7 @@
     "at": "joplin_saloon",
     "timeLimit": 420,
     "checkpoint": true,
+    "failMessage": "It is past midnight, and the bar has opened without beer.",
     "objective": "Bring the beer to the House of Lords in Joplin before midnight",
     "failIf": [
      {
@@ -100215,6 +100342,7 @@
     "prompt": "Cover the barrels",
     "hold": 3,
     "timeLimit": 45,
+    "failMessage": "Agent Oates has seen the beer.",
     "objective": "Hide the beer before Agent Oates comes around the corner",
     "spawn": [
      {
@@ -100697,6 +100825,13 @@
      "trooper_0",
      "trooper_1"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have heard you.",
     "objective": "Climb up into the armory without being heard",
     "spawn": [
      {
@@ -100909,6 +101044,7 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "Walk past Captain Teller and his men in your soldiers' coats. Do not run",
+    "amongPeople": true,
     "failIf": [
      {
       "detected": true
@@ -101039,6 +101175,7 @@
     "checkpoint": true,
     "weather": "storm",
     "music": "chase",
+    "failMessage": "The water has filled the drain.",
     "objective": "Water is rushing into the drain. Get past the bend before it fills up",
     "say": [
      [
@@ -101087,6 +101224,7 @@
      "page"
     ],
     "timeLimit": 40,
+    "failMessage": "The river has taken the account book.",
     "objective": "The account book has fallen into the river. Get it before it floats away",
     "spawn": [
      {
@@ -104512,7 +104650,7 @@
      ],
      [
       "ruthanne2",
-      "But he says that there'd be a rope in most of the halls. You're famous. What's it like? Should I do it?"
+      "But he says that there'd be a rope in most of the halls. You've seen more of the country than I have. Should I do it?"
      ]
     ],
     "music": "sorrow"
@@ -104523,7 +104661,7 @@
     "options": [
      {
       "id": "truth",
-      "text": "\"Everybody knows your face, and you can't live at home any more. I'd stay here.\"",
+      "text": "\"Everybody would know your face, and you could never live here in peace again. I'd stay.\"",
       "goto": "truth",
       "effects": {
        "flags": {
@@ -110086,168 +110224,13 @@
         "My name is Bonnie Parker. I'm nineteen, and I live here with my mother."
        ]
       ]
-     },
-     {
-      "cam": {
-       "at": {
-        "x": -897,
-        "z": 517,
-        "ref": [
-         "front",
-         "west_dallas_church",
-         0,
-         -1
-        ]
-       },
-       "from": [
-        8.8,
-        2.4,
-        15.1
-       ],
-       "look": {
-        "x": -897,
-        "z": 517,
-        "ref": [
-         "front",
-         "west_dallas_church",
-         0,
-         -1
-        ],
-        "dy": 1.2
-       },
-       "fov": 40,
-       "move": [
-        -5,
-        -0.4,
-        -0.1
-       ]
-      },
-      "dur": 8,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "A lot of people here have lost their jobs. On Fridays they line up at the chapel, because the chapel gives out free bread."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "x": -849,
-        "z": 637,
-        "ref": [
-         "front",
-         "barrow_station",
-         0,
-         -1
-        ]
-       },
-       "from": [
-        8.4,
-        2.2,
-        -19.3
-       ],
-       "look": {
-        "x": -849,
-        "z": 637,
-        "ref": [
-         "front",
-         "barrow_station",
-         0,
-         -1
-        ],
-        "dy": 1.6
-       },
-       "fov": 40,
-       "move": [
-        -2.9,
-        -0.3,
-        4.1
-       ]
-      },
-      "dur": 6,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "That's the Barrow family's gas station. I walk past it every day, but I've never met them."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "clyde_home"
-       },
-       "from": [
-        -2.5,
-        1.3,
-        -2.5
-       ],
-       "look": {
-        "spawn": "clyde_home"
-       },
-       "fov": 36,
-       "move": [
-        0.6,
-        0.1,
-        0.5
-       ]
-      },
-      "dur": 7,
-      "lines": [
-       [
-        "henry_b",
-        "Clyde, is this another stolen car?"
-       ],
-       [
-        "clyde",
-        "No, Pop. A man is paying me to fix it."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "cumie"
-       },
-       "from": [
-        0.8,
-        1.5,
-        -1.9
-       ],
-       "look": {
-        "spawn": "cumie"
-       },
-       "fov": 32,
-       "move": [
-        -0.3,
-        0,
-        0.2
-       ]
-      },
-      "dur": 7,
-      "lines": [
-       [
-        "cumie",
-        "Your brother Buck is already in jail for stealing, Clyde. Please don't end up there too."
-       ],
-       [
-        "clyde",
-        "I won't, Mama."
-       ]
-      ]
      }
     ],
     "music": "town",
     "teleport": {
-     "x": -777,
-     "z": 550,
-     "ref": [
-      "back",
-      "west_dallas_store",
-      0,
-      5
-     ]
+     "x": -897,
+     "z": 530,
+     "snap": "road"
     },
     "spawn": [
      {
@@ -110424,6 +110407,109 @@
       },
       "heading": 1.571
      }
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -873,
+     "z": 564,
+     "snap": "road"
+    },
+    "objective": "You are Bonnie. Walk past the chapel and along the road",
+    "radius": 9,
+    "onFoot": true,
+    "say": [
+     [
+      "Bonnie Parker",
+      "A lot of people here have lost their jobs. On Fridays they line up at the chapel, because the chapel gives out free bread."
+     ]
+    ]
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -849,
+     "z": 646,
+     "snap": "road"
+    },
+    "objective": "Walk on to the gas station",
+    "radius": 14,
+    "onFoot": true,
+    "say": [
+     [
+      "Bonnie Parker",
+      "That's the Barrow family's gas station. I walk past it every day, but I've never met them."
+     ]
+    ]
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde_home"
+       },
+       "from": [
+        -2.5,
+        1.3,
+        -2.5
+       ],
+       "look": {
+        "spawn": "clyde_home"
+       },
+       "fov": 36,
+       "move": [
+        0.6,
+        0.1,
+        0.5
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "henry_b",
+        "Clyde, is this another stolen car?"
+       ],
+       [
+        "clyde",
+        "No, Pop. A man is paying me to fix it."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "cumie"
+       },
+       "from": [
+        0.8,
+        1.5,
+        -1.9
+       ],
+       "look": {
+        "spawn": "cumie"
+       },
+       "fov": 32,
+       "move": [
+        -0.3,
+        0,
+        0.2
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "cumie",
+        "Your brother Buck is already in jail for stealing, Clyde. Please don't end up there too."
+       ],
+       [
+        "clyde",
+        "I won't, Mama."
+       ]
+      ]
+     }
     ],
     "place": [
      {
@@ -110557,64 +110643,8 @@
         -6
        ]
       },
-      "dur": 4,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "I work here, at Marco's Cafe. I'm a waitress."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "bonnie"
-       },
-       "from": [
-        -2,
-        1.55,
-        0.9
-       ],
-       "look": {
-        "spawn": "bonnie"
-       },
-       "fov": 34,
-       "move": [
-        0.4,
-        0,
-        -0.4
-       ]
-      },
-      "dur": 6.5,
-      "lines": [
-       [
-        "Bonnie Parker",
-        "My husband left me a year ago, so my mother and I have to live on what I earn."
-       ]
-      ]
-     },
-     {
-      "cam": {
-       "at": {
-        "spawn": "marco"
-       },
-       "from": [
-        -2.3,
-        1.55,
-        -0.3
-       ],
-       "look": {
-        "spawn": "marco"
-       },
-       "fov": 36
-      },
-      "dur": 4,
-      "lines": [
-       [
-        "marco",
-        "Bonnie! The customer by the window is waiting for his coffee."
-       ]
-      ]
+      "dur": 2.5,
+      "lines": []
      }
     ],
     "teleport": "dallas_cafe",
@@ -110750,19 +110780,18 @@
       "key": "bonnie",
       "at": {
        "x": 63,
-       "z": 587,
+       "z": 591,
        "indoor": true,
        "ref": [
         "in",
         "dallas_cafe",
         0,
-        -1
+        3
        ]
       },
       "face": {
        "spawn": "marco"
-      },
-      "clip": "talk"
+      }
      },
      {
       "key": "bank_man",
@@ -110815,12 +110844,44 @@
     ]
    },
    {
-    "type": "collect",
+    "type": "interact",
+    "at": {
+     "x": 60.5,
+     "z": 585,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_cafe",
+      2.5,
+      -3
+     ]
+    },
+    "prompt": "Put on your apron",
+    "objective": "You have come to work. Put on your apron at the counter",
+    "hold": 1,
     "checkpoint": true,
     "remove": [
      "bank_man",
      "bank_lady"
     ],
+    "say": [
+     [
+      "Bonnie Parker",
+      "I work here, at Marco's Cafe. I'm a waitress."
+     ],
+     [
+      "Bonnie Parker",
+      "My husband left me a year ago, so my mother and I have to live on what I earn."
+     ],
+     [
+      "marco",
+      "Bonnie! The customer by the window is waiting for his coffee."
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "checkpoint": true,
     "keys": [
      "pot",
      "plate"
@@ -110902,7 +110963,7 @@
     "type": "interact",
     "key": "laidoff",
     "prompt": "Pour his coffee",
-    "objective": "Take coffee to the man at the window table",
+    "objective": "Take the coffee to the man at the window table",
     "hold": 1.2,
     "say": [
      [
@@ -111486,6 +111547,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 200,
+    "failMessage": "It is dark, and Bonnie has to go home.",
     "objective": "Follow the road along the river before it gets dark",
     "music": "romance",
     "failIf": [
@@ -112386,7 +112448,7 @@
         3
        ]
       },
-      "label": "Stolen licence plate, at the back gate",
+      "label": "Stolen license plate, at the back gate",
       "quest": true
      }
     ],
@@ -112985,7 +113047,7 @@
    {
     "type": "goto",
     "at": "dallas_mansion",
-    "objective": "Follow Clyde's map to the house on Swiss Avenue. The key is under a flowerpot",
+    "objective": "Follow Clyde's map to the house on Swiss Avenue",
     "radius": 5
    },
    {
@@ -112993,7 +113055,7 @@
     "keys": [
      "pot_key"
     ],
-    "objective": "There are nine flowerpots. Find the one with the key",
+    "objective": "The key to the house is under a flowerpot beside the front door. Take it",
     "spawn": [
      {
       "key": "pot_key",
@@ -113144,6 +113206,7 @@
     "objective": "Drive back to the jail before visiting time ends",
     "radius": 5,
     "timeLimit": 300,
+    "failMessage": "Visiting time is over, and the guards did not let you in.",
     "checkpoint": true
    },
    {
@@ -113456,6 +113519,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 130,
+    "failMessage": "The police have found the stolen Ford.",
     "inVehicle": true,
     "objective": "Drive out of downtown. It is dark, and in this rain every street looks the same",
     "heat": 1,
@@ -113565,6 +113629,7 @@
      ]
     },
     "onFoot": true,
+    "amongPeople": true,
     "radius": 9,
     "detectors": [
      "waver2",
@@ -114150,7 +114215,7 @@
       0.48
      ]
     },
-    "objective": "Drive the glass across the bridge. Slowly, so that it does not break",
+    "objective": "Drive the glass across the bridge to downtown Dallas",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true,
@@ -114271,11 +114336,13 @@
      "z": 750,
      "snap": "road"
     },
-    "timeLimit": 100,
     "heat": 1,
     "music": "chase",
-    "objective": "He has cut the rope, and the glass is coming loose. Drive to Commerce Street, and turn gently",
+    "objective": "He has cut the rope, and the glass is slipping. Drive to Commerce Street without sharp turns and hard braking",
     "failIf": [
+     {
+      "fragile": "glass_truck"
+     },
      {
       "vehicleDestroyed": "glass_truck"
      }
@@ -114299,6 +114366,44 @@
       "The glass is sliding off, Clyde! I'll climb in the back and hold it!"
      ]
     ]
+   },
+   {
+    "type": "jump",
+    "to": "_b19_0",
+    "if": {
+     "flag": "st_glass_broken"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "_b19_end"
+   },
+   {
+    "type": "label",
+    "name": "_b19_0"
+   },
+   {
+    "type": "deliver",
+    "vehicle": "glass_truck",
+    "at": {
+     "x": 413,
+     "z": 750,
+     "snap": "road"
+    },
+    "objective": "Some of the glass is broken. Take the rest to Commerce Street",
+    "failIf": [
+     {
+      "vehicleDestroyed": "glass_truck"
+     }
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "_b19_end"
+   },
+   {
+    "type": "label",
+    "name": "_b19_end"
    },
    {
     "type": "jump",
@@ -114452,18 +114557,18 @@
    },
    {
     "type": "jump",
-    "to": "_b19_0",
+    "to": "_b20_0",
     "if": {
      "flag": "st_glass_broken"
     }
    },
    {
     "type": "jump",
-    "to": "_b19_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b19_0"
+    "name": "_b20_0"
    },
    {
     "type": "dialogue",
@@ -114476,11 +114581,11 @@
    },
    {
     "type": "jump",
-    "to": "_b19_end"
+    "to": "_b20_end"
    },
    {
     "type": "label",
-    "name": "_b19_end"
+    "name": "_b20_end"
    },
    {
     "type": "goto",
@@ -114720,7 +114825,7 @@
    },
    {
     "type": "jump",
-    "to": "_b20_0",
+    "to": "_b21_0",
     "if": {
      "flag": "st_cop_won"
     }
@@ -114740,11 +114845,11 @@
    },
    {
     "type": "jump",
-    "to": "_b20_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b20_0"
+    "name": "_b21_0"
    },
    {
     "type": "dialogue",
@@ -114761,11 +114866,11 @@
    },
    {
     "type": "jump",
-    "to": "_b20_end"
+    "to": "_b21_end"
    },
    {
     "type": "label",
-    "name": "_b20_end"
+    "name": "_b21_end"
    },
    {
     "type": "cutscene",
@@ -114959,7 +115064,14 @@
     "detectors": [
      "watchman"
     ],
-    "objective": "Reach the back door without the watchman hearing you",
+    "objective": "Reach the back door without the watchman noticing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "onFail": {},
+    "failGoto": "watchman_awake",
     "spawn": [
      {
       "key": "watchman",
@@ -114994,6 +115106,10 @@
      "difficulty": 2
     },
     "objective": "Pick the lock of the back door"
+   },
+   {
+    "type": "label",
+    "name": "watchman_awake"
    },
    {
     "type": "cutscene",
@@ -115465,7 +115581,7 @@
    },
    {
     "type": "jump",
-    "to": "_b21_0",
+    "to": "_b22_0",
     "if": {
      "flag": "st_ditch_seen"
     }
@@ -115513,11 +115629,11 @@
    },
    {
     "type": "jump",
-    "to": "_b21_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b21_0"
+    "name": "_b22_0"
    },
    {
     "type": "dialogue",
@@ -115534,11 +115650,11 @@
    },
    {
     "type": "jump",
-    "to": "_b21_end"
+    "to": "_b22_end"
    },
    {
     "type": "label",
-    "name": "_b21_end"
+    "name": "_b22_end"
    },
    {
     "type": "choice",
@@ -115567,7 +115683,7 @@
    },
    {
     "type": "jump",
-    "to": "_b22_0",
+    "to": "_b23_0",
     "if": {
      "flag": "st_called_him_off"
     }
@@ -115587,11 +115703,11 @@
    },
    {
     "type": "jump",
-    "to": "_b22_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b22_0"
+    "name": "_b23_0"
    },
    {
     "type": "dialogue",
@@ -115608,11 +115724,11 @@
    },
    {
     "type": "jump",
-    "to": "_b22_end"
+    "to": "_b23_end"
    },
    {
     "type": "label",
-    "name": "_b22_end"
+    "name": "_b23_end"
    }
   ],
   "rewards": {
@@ -116205,6 +116321,7 @@
      "snap": "road"
     },
     "inVehicle": true,
+    "amongPeople": true,
     "radius": 14,
     "detectors": [
      "porch_a",
@@ -116279,18 +116396,18 @@
    },
    {
     "type": "jump",
-    "to": "_b23_0",
+    "to": "_b24_0",
     "if": {
      "flag": "st_touched_horn"
     }
    },
    {
     "type": "jump",
-    "to": "_b23_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b23_0"
+    "name": "_b24_0"
    },
    {
     "type": "dialogue",
@@ -116311,11 +116428,11 @@
    },
    {
     "type": "jump",
-    "to": "_b23_end"
+    "to": "_b24_end"
    },
    {
     "type": "label",
-    "name": "_b23_end"
+    "name": "_b24_end"
    },
    {
     "type": "deliver",
@@ -116347,7 +116464,7 @@
    },
    {
     "type": "jump",
-    "to": "_b25_0",
+    "to": "_b26_0",
     "if": {
      "flag": "st_kind_waitress"
     }
@@ -116413,18 +116530,18 @@
    },
    {
     "type": "jump",
-    "to": "_b24_0",
+    "to": "_b25_0",
     "if": {
      "flag": "st_river_home"
     }
    },
    {
     "type": "jump",
-    "to": "_b24_end"
+    "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b24_0"
+    "name": "_b25_0"
    },
    {
     "type": "goto",
@@ -116440,19 +116557,19 @@
    },
    {
     "type": "jump",
-    "to": "_b24_end"
-   },
-   {
-    "type": "label",
-    "name": "_b24_end"
-   },
-   {
-    "type": "jump",
     "to": "_b25_end"
    },
    {
     "type": "label",
-    "name": "_b25_0"
+    "name": "_b25_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b26_end"
+   },
+   {
+    "type": "label",
+    "name": "_b26_0"
    },
    {
     "type": "dialogue",
@@ -116469,11 +116586,11 @@
    },
    {
     "type": "jump",
-    "to": "_b25_end"
+    "to": "_b26_end"
    },
    {
     "type": "label",
-    "name": "_b25_end"
+    "name": "_b26_end"
    },
    {
     "type": "interact",
@@ -116609,18 +116726,18 @@
    },
    {
     "type": "jump",
-    "to": "_b26_0",
+    "to": "_b27_0",
     "if": {
      "flag": "st_touched_horn"
     }
    },
    {
     "type": "jump",
-    "to": "_b26_end"
+    "to": "_b27_end"
    },
    {
     "type": "label",
-    "name": "_b26_0"
+    "name": "_b27_0"
    },
    {
     "type": "dialogue",
@@ -116637,11 +116754,11 @@
    },
    {
     "type": "jump",
-    "to": "_b26_end"
+    "to": "_b27_end"
    },
    {
     "type": "label",
-    "name": "_b26_end"
+    "name": "_b27_end"
    }
   ],
   "rewards": {
@@ -116846,14 +116963,14 @@
    },
    {
     "type": "jump",
-    "to": "_b27_0",
+    "to": "_b28_0",
     "if": {
      "flag": "st_jury_true"
     }
    },
    {
     "type": "jump",
-    "to": "_b27_1",
+    "to": "_b28_1",
     "if": {
      "flag": "st_jury_lied"
     }
@@ -116869,11 +116986,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_0"
+    "name": "_b28_0"
    },
    {
     "type": "dialogue",
@@ -116890,11 +117007,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_1"
+    "name": "_b28_1"
    },
    {
     "type": "dialogue",
@@ -116907,11 +117024,11 @@
    },
    {
     "type": "jump",
-    "to": "_b27_end"
+    "to": "_b28_end"
    },
    {
     "type": "label",
-    "name": "_b27_end"
+    "name": "_b28_end"
    },
    {
     "type": "goto",
@@ -117086,7 +117203,7 @@
      "lemons",
      "jug"
     ],
-    "objective": "Get lemons from the neighbour and the big jug from the kitchen",
+    "objective": "Get lemons from the neighbor and the big jug from the kitchen",
     "spawn": [
      {
       "key": "lemons",
@@ -117186,7 +117303,7 @@
      "ws3",
      "ws4"
     ],
-    "objective": "Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbour",
+    "objective": "Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbor",
     "spawn": [
      {
       "key": "ws1",
@@ -117287,20 +117404,52 @@
     ]
    },
    {
-    "type": "interact",
-    "at": {
-     "x": -698,
-     "z": 708,
-     "ref": [
-      "back",
-      "parker_house",
-      -7,
-      15
-     ]
-    },
-    "prompt": "Peg out the second line",
-    "objective": "Hang up more sheets, nearer to the house. Clyde is walking along behind them",
-    "hold": 2,
+    "type": "collect",
+    "keys": [
+     "wind_a",
+     "wind_b"
+    ],
+    "timeLimit": 40,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him",
+    "failMessage": "The policemen have seen Clyde behind the line.",
+    "spawn": [
+     {
+      "key": "wind_a",
+      "type": "pickup",
+      "item": "bandage",
+      "at": {
+       "x": -702,
+       "z": 704,
+       "ref": [
+        "back",
+        "parker_house",
+        -3,
+        19
+       ]
+      },
+      "label": "A sheet in the grass",
+      "quest": true
+     },
+     {
+      "key": "wind_b",
+      "type": "pickup",
+      "item": "bandage",
+      "at": {
+       "x": -696,
+       "z": 712,
+       "ref": [
+        "back",
+        "parker_house",
+        -9,
+        11
+       ]
+      },
+      "label": "A sheet by the fence",
+      "quest": true
+     }
+    ],
     "say": [
      [
       "clyde",
@@ -117353,18 +117502,18 @@
    },
    {
     "type": "jump",
-    "to": "_b28_0",
+    "to": "_b29_0",
     "if": {
      "flag": "st_beans_again"
     }
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_0"
+    "name": "_b29_0"
    },
    {
     "type": "dialogue",
@@ -117403,11 +117552,11 @@
    },
    {
     "type": "jump",
-    "to": "_b28_end"
+    "to": "_b29_end"
    },
    {
     "type": "label",
-    "name": "_b28_end"
+    "name": "_b29_end"
    },
    {
     "type": "cutscene",
@@ -117726,9 +117875,9 @@
    {
     "type": "interact",
     "key": "vera",
-    "prompt": "Ask her to dance",
-    "objective": "Dance with somebody, so that you do not look out of place",
-    "hold": 1
+    "prompt": "Dance with her",
+    "objective": "Ask Vera, the woman beside the band, to dance, so that you do not look out of place",
+    "hold": 4
    },
    {
     "type": "dialogue",
@@ -118146,6 +118295,7 @@
     "vehicle": "dance_car",
     "objective": "You and Raymond have shot the deputy and the sheriff. Run to the car",
     "timeLimit": 60,
+    "failMessage": "The men from the dance have caught you.",
     "heat": 3,
     "music": "shootout"
    },
@@ -118156,10 +118306,11 @@
      "z": -445,
      "snap": "road"
     },
-    "objective": "Drive!",
+    "objective": "Drive away from the dance",
     "radius": 14,
     "inVehicle": true,
-    "timeLimit": 60
+    "timeLimit": 60,
+    "failMessage": "The men from the dance have caught you."
    },
    {
     "type": "cutscene",
@@ -118284,6 +118435,7 @@
     "radius": 16,
     "inVehicle": true,
     "music": "chase",
+    "arriveLate": true,
     "timeLimit": 62,
     "checkpoint": true,
     "onFail": {
@@ -118327,7 +118479,7 @@
    },
    {
     "type": "jump",
-    "to": "_b29_0",
+    "to": "_b30_0",
     "if": {
      "flag": "st_line_shut"
     }
@@ -118347,11 +118499,11 @@
    },
    {
     "type": "jump",
-    "to": "_b29_end"
+    "to": "_b30_end"
    },
    {
     "type": "label",
-    "name": "_b29_0"
+    "name": "_b30_0"
    },
    {
     "type": "dialogue",
@@ -118394,15 +118546,16 @@
     "rivals": [],
     "inVehicle": true,
     "timeLimit": 60,
+    "failMessage": "The police have closed the road behind the wagon.",
     "objective": "Drive round the wagon on the right, through the melon field, and back onto the road"
    },
    {
     "type": "jump",
-    "to": "_b29_end"
+    "to": "_b30_end"
    },
    {
     "type": "label",
-    "name": "_b29_end"
+    "name": "_b30_end"
    },
    {
     "type": "dialogue",
@@ -118765,7 +118918,7 @@
    ],
    "afterDay": 166
   },
-  "blurb": "Clyde and Bonnie need a place to rest. Bonnie's aunt Nettie has a farm far from Dallas, and she does not know that they are wanted.",
+  "blurb": "Clyde and Bonnie need a place to rest. Bonnie's aunt Dora has a farm far from Dallas, and she does not know that they are wanted.",
   "setup": {
    "hour": 9,
    "weather": "heat",
@@ -118870,7 +119023,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Aunt Nettie",
+      "name": "Aunt Dora",
       "essential": true
      },
      {
@@ -118958,9 +119111,10 @@
    {
     "type": "goto",
     "at": "dust_farm",
-    "objective": "Bring the ice to Aunt Nettie's farm",
+    "objective": "Bring the ice to Aunt Dora's farm",
     "radius": 14,
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 150,
     "checkpoint": true,
     "onFail": {
@@ -118981,18 +119135,18 @@
    },
    {
     "type": "jump",
-    "to": "_b30_0",
+    "to": "_b31_0",
     "if": {
      "flag": "st_ice_melted"
     }
    },
    {
     "type": "jump",
-    "to": "_b30_end"
+    "to": "_b31_end"
    },
    {
     "type": "label",
-    "name": "_b30_0"
+    "name": "_b31_0"
    },
    {
     "type": "dialogue",
@@ -119009,11 +119163,11 @@
    },
    {
     "type": "jump",
-    "to": "_b30_end"
+    "to": "_b31_end"
    },
    {
     "type": "label",
-    "name": "_b30_end"
+    "name": "_b31_end"
    },
    {
     "type": "minigame",
@@ -119113,7 +119267,7 @@
     "options": [
      {
       "id": "flirt",
-      "text": "Tease him about his moustache",
+      "text": "Tease him about his mustache",
       "effects": {
        "flags": {
         "st_nance_teased": true
@@ -119165,7 +119319,7 @@
      ],
      [
       "bonnie",
-      "I'm sorry, Aunt Nettie. I should have told you the truth."
+      "I'm sorry, Aunt Dora. I should have told you the truth."
      ],
      [
       "nettie",
@@ -119604,6 +119758,7 @@
     "detectors": [
      "brown"
     ],
+    "failMessage": "The shop assistant has seen you.",
     "objective": "Get into the office behind the store",
     "spawn": [
      {
@@ -119622,7 +119777,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Mr. Brown",
+      "name": "Shop assistant",
       "essential": true
      },
      {
@@ -119644,6 +119799,9 @@
      }
     ],
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "kills": 1
      }
@@ -119929,14 +120087,14 @@
    },
    {
     "type": "jump",
-    "to": "_b31_0",
+    "to": "_b32_0",
     "if": {
      "flag": "st_vivian"
     }
    },
    {
     "type": "jump",
-    "to": "_b31_1",
+    "to": "_b32_1",
     "if": {
      "flag": "st_honeymoon"
     }
@@ -119972,11 +120130,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_0"
+    "name": "_b32_0"
    },
    {
     "type": "dialogue",
@@ -120011,11 +120169,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_1"
+    "name": "_b32_1"
    },
    {
     "type": "dialogue",
@@ -120066,11 +120224,11 @@
    },
    {
     "type": "jump",
-    "to": "_b31_end"
+    "to": "_b32_end"
    },
    {
     "type": "label",
-    "name": "_b31_end"
+    "name": "_b32_end"
    },
    {
     "type": "jump",
@@ -120190,7 +120348,7 @@
    },
    {
     "type": "jump",
-    "to": "_b32_0",
+    "to": "_b33_0",
     "if": {
      "flag": "st_robe_run"
     }
@@ -120206,11 +120364,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_0"
+    "name": "_b33_0"
    },
    {
     "type": "dialogue",
@@ -120233,11 +120391,11 @@
    },
    {
     "type": "jump",
-    "to": "_b32_end"
+    "to": "_b33_end"
    },
    {
     "type": "label",
-    "name": "_b32_end"
+    "name": "_b33_end"
    },
    {
     "type": "label",
@@ -120247,7 +120405,7 @@
     "type": "escort",
     "key": "clyde",
     "at": "stringtown_dance",
-    "objective": "Clyde wants to stop at one more place",
+    "objective": "Clyde wants to stop at one more place. Drive to the dance platform at Stringtown",
     "inVehicle": true,
     "checkpoint": true,
     "say": [
@@ -120575,7 +120733,7 @@
      "z": 1878,
      "snap": "road"
     },
-    "objective": "This time, do not turn round",
+    "objective": "Drive to the fence of the prison farm. This time, do not turn round",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true
@@ -120904,18 +121062,18 @@
    },
    {
     "type": "jump",
-    "to": "_b33_0",
+    "to": "_b34_0",
     "if": {
      "flag": "st_took_the_bat"
     }
    },
    {
     "type": "jump",
-    "to": "_b33_end"
+    "to": "_b34_end"
    },
    {
     "type": "label",
-    "name": "_b33_0"
+    "name": "_b34_0"
    },
    {
     "type": "cutscene",
@@ -120987,11 +121145,11 @@
    },
    {
     "type": "jump",
-    "to": "_b33_end"
+    "to": "_b34_end"
    },
    {
     "type": "label",
-    "name": "_b33_end"
+    "name": "_b34_end"
    },
    {
     "type": "jump",
@@ -121106,6 +121264,13 @@
      "tank_guard"
     ],
     "objective": "It is night, and the man who hurts Clyde is in the washroom. Cross the yard to him without being seen",
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guard has sent Clyde back to his bunk.",
     "spawn": [
      {
       "key": "tank_guard",
@@ -121262,7 +121427,7 @@
      "rider_0",
      "rider_1"
     ],
-    "objective": "If Clyde wants to free the prisoners, he must know how the prison is guarded. Bonnie: watch the guards, and find out where the prisoners cross the ditch on their way to work",
+    "objective": "Clyde must know how the prison is guarded. Bonnie: go to the ditch that the prisoners cross on their way to work, and do not let the riders see you",
     "music": "tension",
     "spawn": [
      {
@@ -121302,7 +121467,7 @@
    {
     "type": "goto",
     "at": "huntsville_diner",
-    "objective": "Go back to the diner before the guards change",
+    "objective": "Drive back to the diner in Huntsville",
     "radius": 14,
     "inVehicle": true
    },
@@ -121570,14 +121735,14 @@
    },
    {
     "type": "jump",
-    "to": "_b34_0",
+    "to": "_b35_0",
     "if": {
      "flag": "st_note_plain"
     }
    },
    {
     "type": "jump",
-    "to": "_b34_1",
+    "to": "_b35_1",
     "if": {
      "flag": "st_note_hymn"
     }
@@ -121597,11 +121762,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_0"
+    "name": "_b35_0"
    },
    {
     "type": "dialogue",
@@ -121618,11 +121783,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_1"
+    "name": "_b35_1"
    },
    {
     "type": "dialogue",
@@ -121639,11 +121804,11 @@
    },
    {
     "type": "jump",
-    "to": "_b34_end"
+    "to": "_b35_end"
    },
    {
     "type": "label",
-    "name": "_b34_end"
+    "name": "_b35_end"
    },
    {
     "type": "lose",
@@ -121986,7 +122151,7 @@
    {
     "type": "hold_up",
     "key": "poacher",
-    "objective": "A man with a lantern is standing between the trees. Go and see who he is",
+    "objective": "A man with a lantern is standing between the trees. Point your gun at him and find out who he is",
     "music": "tension",
     "spawn": [
      {
@@ -122713,7 +122878,7 @@
      ]
     },
     "prompt": "Put it on the doorstep",
-    "objective": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them",
+    "objective": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep",
     "hold": 2,
     "music": "sorrow",
     "spawn": [
@@ -123002,7 +123167,18 @@
     "detectors": [
      "yard_man"
     ],
-    "objective": "Go to the back of the house quietly",
+    "objective": "Go to the back of the house without the policeman in the yard seeing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "onFail": {
+     "flags": {
+      "st_lamp_alley": false
+     }
+    },
+    "failGoto": "trap",
     "spawn": [
      {
       "key": "yard_man",
@@ -123171,7 +123347,7 @@
    },
    {
     "type": "jump",
-    "to": "_b35_0",
+    "to": "_b36_0",
     "if": {
      "flag": "st_lamp_alley"
     }
@@ -123211,11 +123387,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_0"
+    "name": "_b36_0"
    },
    {
     "type": "survive",
@@ -123230,11 +123406,11 @@
    },
    {
     "type": "jump",
-    "to": "_b35_end"
+    "to": "_b36_end"
    },
    {
     "type": "label",
-    "name": "_b35_end"
+    "name": "_b36_end"
    },
    {
     "type": "sneak",
@@ -123351,6 +123527,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 190,
     "objective": "The headlights must stay off, and in the fog Bonnie cannot see the road. W.D. is lying on the side of the car and tells her where the road ends. Drive to the river",
     "music": "tension",
@@ -123382,18 +123559,18 @@
    },
    {
     "type": "jump",
-    "to": "_b36_0",
+    "to": "_b37_0",
     "if": {
      "flag": "st_fog_slow"
     }
    },
    {
     "type": "jump",
-    "to": "_b36_end"
+    "to": "_b37_end"
    },
    {
     "type": "label",
-    "name": "_b36_0"
+    "name": "_b37_0"
    },
    {
     "type": "dialogue",
@@ -123414,11 +123591,11 @@
    },
    {
     "type": "jump",
-    "to": "_b36_end"
+    "to": "_b37_end"
    },
    {
     "type": "label",
-    "name": "_b36_end"
+    "name": "_b37_end"
    },
    {
     "type": "cutscene",
@@ -123857,8 +124034,11 @@
     ]
    },
    {
-    "type": "dialogue",
-    "lines": [
+    "type": "enter",
+    "vehicle": "clyde_ford",
+    "objective": "Get into your Ford. Buck wants a race",
+    "checkpoint": true,
+    "say": [
      [
       "buck",
       "Is that your Ford, Clyde? Mine is faster."
@@ -123940,6 +124120,7 @@
     "rivals": [
      "ford_v8_sedan"
     ],
+    "arriveLate": true,
     "timeLimit": 260,
     "objective": "Race Buck to the ghost town. The loser cooks supper",
     "inVehicle": true,
@@ -123953,7 +124134,7 @@
    },
    {
     "type": "jump",
-    "to": "_b37_0",
+    "to": "_b38_0",
     "if": {
      "flag": "st_buck_won"
     }
@@ -123969,11 +124150,11 @@
    },
    {
     "type": "jump",
-    "to": "_b37_end"
+    "to": "_b38_end"
    },
    {
     "type": "label",
-    "name": "_b37_0"
+    "name": "_b38_0"
    },
    {
     "type": "dialogue",
@@ -123986,11 +124167,11 @@
    },
    {
     "type": "jump",
-    "to": "_b37_end"
+    "to": "_b38_end"
    },
    {
     "type": "label",
-    "name": "_b37_end"
+    "name": "_b38_end"
    },
    {
     "type": "cutscene",
@@ -124446,7 +124627,7 @@
    },
    {
     "type": "jump",
-    "to": "_b38_0",
+    "to": "_b39_0",
     "if": {
      "flag": "st_plates_counted"
     }
@@ -124462,11 +124643,11 @@
    },
    {
     "type": "jump",
-    "to": "_b38_end"
+    "to": "_b39_end"
    },
    {
     "type": "label",
-    "name": "_b38_0"
+    "name": "_b39_0"
    },
    {
     "type": "dialogue",
@@ -124491,11 +124672,11 @@
    },
    {
     "type": "jump",
-    "to": "_b38_end"
+    "to": "_b39_end"
    },
    {
     "type": "label",
-    "name": "_b38_end"
+    "name": "_b39_end"
    },
    {
     "type": "jump",
@@ -124545,7 +124726,7 @@
    },
    {
     "type": "jump",
-    "to": "_b39_0",
+    "to": "_b40_0",
     "if": {
      "flag": "st_plate_noted"
     }
@@ -124561,11 +124742,11 @@
    },
    {
     "type": "jump",
-    "to": "_b39_end"
+    "to": "_b40_end"
    },
    {
     "type": "label",
-    "name": "_b39_0"
+    "name": "_b40_0"
    },
    {
     "type": "dialogue",
@@ -124582,11 +124763,11 @@
    },
    {
     "type": "jump",
-    "to": "_b39_end"
+    "to": "_b40_end"
    },
    {
     "type": "label",
-    "name": "_b39_end"
+    "name": "_b40_end"
    },
    {
     "type": "label",
@@ -124948,7 +125129,7 @@
       "st_shirts_counted": true
      }
     },
-    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbour, comes down the stairs. She must not see how many people live here",
+    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. She must not see how many people live here",
     "spawn": [
      {
       "key": "w1",
@@ -125002,7 +125183,7 @@
    },
    {
     "type": "jump",
-    "to": "_b40_0",
+    "to": "_b41_0",
     "if": {
      "flag": "st_shirts_counted"
     }
@@ -125023,11 +125204,11 @@
    },
    {
     "type": "jump",
-    "to": "_b40_end"
+    "to": "_b41_end"
    },
    {
     "type": "label",
-    "name": "_b40_0"
+    "name": "_b41_0"
    },
    {
     "type": "dialogue",
@@ -125045,11 +125226,11 @@
    },
    {
     "type": "jump",
-    "to": "_b40_end"
+    "to": "_b41_end"
    },
    {
     "type": "label",
-    "name": "_b40_end"
+    "name": "_b41_end"
    },
    {
     "type": "choice",
@@ -125806,7 +125987,7 @@
     "checkpoint": true
    },
    {
-    "type": "goto",
+    "type": "sneak",
     "at": {
      "x": 1261,
      "z": -1349,
@@ -125818,10 +125999,22 @@
       -1
      ]
     },
+    "detectors": [
+     "ring_clerk"
+    ],
+    "noise": {
+     "loud": 7,
+     "quiet": 5
+    },
+    "failMessage": "The jeweler heard your steps.",
     "objective": "The jeweler is eating in the next room and listening to baseball on the radio. Go to the safe, and only move when the crowd on the radio is loud",
-    "radius": 4,
     "onFoot": true,
+    "radius": 3,
+    "checkpoint": true,
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "kills": 1
      }
@@ -126277,23 +126470,24 @@
    {
     "type": "enter",
     "vehicle": "photo_ford",
+    "failMessage": "The rock came down on you.",
     "objective": "Hide behind something",
     "timeLimit": 25
    },
    {
     "type": "jump",
-    "to": "_b41_0",
+    "to": "_b42_0",
     "if": {
      "flag": "st_picnic_buried"
     }
    },
    {
     "type": "jump",
-    "to": "_b41_end"
+    "to": "_b42_end"
    },
    {
     "type": "label",
-    "name": "_b41_0"
+    "name": "_b42_0"
    },
    {
     "type": "dialogue",
@@ -126306,11 +126500,11 @@
    },
    {
     "type": "jump",
-    "to": "_b41_end"
+    "to": "_b42_end"
    },
    {
     "type": "label",
-    "name": "_b41_end"
+    "name": "_b42_end"
    },
    {
     "type": "cutscene",
@@ -126442,18 +126636,18 @@
    },
    {
     "type": "jump",
-    "to": "_b42_0",
+    "to": "_b43_0",
     "if": {
      "flag": "st_last_blurred"
     }
    },
    {
     "type": "jump",
-    "to": "_b42_end"
+    "to": "_b43_end"
    },
    {
     "type": "label",
-    "name": "_b42_0"
+    "name": "_b43_0"
    },
    {
     "type": "dialogue",
@@ -126466,11 +126660,11 @@
    },
    {
     "type": "jump",
-    "to": "_b42_end"
+    "to": "_b43_end"
    },
    {
     "type": "label",
-    "name": "_b42_end"
+    "name": "_b43_end"
    },
    {
     "type": "dialogue",
@@ -127005,6 +127199,7 @@
      "snap": "road"
     },
     "objective": "A police car is blocking the driveway. Take off its brake, and push it down the hill",
+    "arriveLate": true,
     "timeLimit": 50,
     "onFail": {
      "heat": 4
@@ -127049,7 +127244,7 @@
      },
      {
       "id": "blanche_bag",
-      "text": "Blanche's Bible, with her marriage licence inside",
+      "text": "Blanche's Bible, with her marriage license inside",
       "effects": {
        "flags": {
         "st_saved_blanche_bag": true
@@ -127061,6 +127256,7 @@
    {
     "type": "enter",
     "vehicle": "getaway",
+    "failMessage": "The police have come round the back of the house.",
     "objective": "Get in the car",
     "timeLimit": 45
    },
@@ -127241,25 +127437,25 @@
    },
    {
     "type": "jump",
-    "to": "_b43_0",
+    "to": "_b44_0",
     "if": {
      "flag": "st_plate_noted"
     }
    },
    {
     "type": "jump",
-    "to": "_b43_1",
+    "to": "_b44_1",
     "if": {
      "flag": "st_danced_maddox"
     }
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_0"
+    "name": "_b44_0"
    },
    {
     "type": "dialogue",
@@ -127280,11 +127476,11 @@
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_1"
+    "name": "_b44_1"
    },
    {
     "type": "dialogue",
@@ -127305,11 +127501,11 @@
    },
    {
     "type": "jump",
-    "to": "_b43_end"
+    "to": "_b44_end"
    },
    {
     "type": "label",
-    "name": "_b43_end"
+    "name": "_b44_end"
    },
    {
     "type": "jump",
@@ -127708,7 +127904,7 @@
     "grade": "color",
     "disarm": true,
     "music": "tension",
-    "objective": "The cinema has put up five big pictures of Bonnie. Take them all down before the film ends, and do not let the usher see you",
+    "objective": "The cinema has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on",
     "onFail": {
      "flags": {
       "st_seen_palace": true
@@ -127827,7 +128023,7 @@
    },
    {
     "type": "jump",
-    "to": "_b44_0",
+    "to": "_b45_0",
     "if": {
      "flag": "st_seen_palace"
     }
@@ -127847,11 +128043,11 @@
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_0"
+    "name": "_b45_0"
    },
    {
     "type": "dialogue",
@@ -127888,11 +128084,11 @@
    },
    {
     "type": "jump",
-    "to": "_b44_end"
+    "to": "_b45_end"
    },
    {
     "type": "label",
-    "name": "_b44_end"
+    "name": "_b45_end"
    },
    {
     "type": "goto",
@@ -128104,14 +128300,14 @@
    },
    {
     "type": "jump",
-    "to": "_b45_0",
+    "to": "_b46_0",
     "if": {
      "flag": "st_pose_rose"
     }
    },
    {
     "type": "jump",
-    "to": "_b45_1",
+    "to": "_b46_1",
     "if": {
      "flag": "st_pose_laugh"
     }
@@ -128131,11 +128327,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_0"
+    "name": "_b46_0"
    },
    {
     "type": "dialogue",
@@ -128152,11 +128348,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_1"
+    "name": "_b46_1"
    },
    {
     "type": "dialogue",
@@ -128173,11 +128369,11 @@
    },
    {
     "type": "jump",
-    "to": "_b45_end"
+    "to": "_b46_end"
    },
    {
     "type": "label",
-    "name": "_b45_end"
+    "name": "_b46_end"
    },
    {
     "type": "dialogue",
@@ -128491,7 +128687,7 @@
    },
    {
     "type": "jump",
-    "to": "_b46_0",
+    "to": "_b47_0",
     "if": {
      "flag": "st_dock_seen"
     }
@@ -128507,11 +128703,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_0"
+    "name": "_b47_0"
    },
    {
     "type": "dialogue",
@@ -128528,11 +128724,11 @@
    },
    {
     "type": "jump",
-    "to": "_b46_end"
+    "to": "_b47_end"
    },
    {
     "type": "label",
-    "name": "_b46_end"
+    "name": "_b47_end"
    },
    {
     "type": "enter",
@@ -129487,6 +129683,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 200,
+    "failMessage": "It is too late. Buck did not wait.",
     "objective": "You are late. Drive to the Wellington bridge",
     "inVehicle": true,
     "music": "explore",
@@ -129637,7 +129834,7 @@
    {
     "type": "wait",
     "seconds": 5,
-    "objective": "Stand up",
+    "objective": "You are hurt. Wait until you can stand",
     "music": "sorrow",
     "say": [
      [
@@ -129652,6 +129849,7 @@
     "prompt": "Lift the door off Bonnie",
     "objective": "The battery has broken, and its acid is burning Bonnie's leg. Pull her out",
     "hold": 5,
+    "failMessage": "The car has caught fire.",
     "timeLimit": 60,
     "spawn": [
      {
@@ -129895,79 +130093,32 @@
      "soda",
      "cloth"
     ],
+    "failMessage": "The burn has become too bad for a bandage.",
     "objective": "Get baking soda, and tear a sheet into bandages",
     "timeLimit": 120
    },
    {
-    "type": "collect",
-    "keys": [
-     "bn_soda",
-     "bn_strip",
-     "bn_salve"
-    ],
-    "timeLimit": 70,
-    "objective": "Clean and bandage Bonnie's leg. The others hold the lamp, hold Bonnie and hand you what you need",
+    "type": "interact",
+    "at": {
+     "x": -839.8,
+     "z": -41,
+     "indoor": true,
+     "ref": [
+      "in",
+      "pritchard_farm",
+      0.8,
+      0
+     ]
+    },
+    "prompt": "Clean and bandage the burn",
+    "objective": "Clean and bandage Bonnie's leg. Hold on, even when it hurts her",
+    "hold": 8,
+    "timeLimit": 45,
     "onFail": {
      "flags": {
       "st_hands_shook": true
      }
     },
-    "spawn": [
-     {
-      "key": "bn_soda",
-      "type": "pickup",
-      "item": "baking_soda",
-      "at": {
-       "x": -841,
-       "z": -40,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        2,
-        1
-       ]
-      },
-      "label": "Bowl of baking soda and water",
-      "quest": true
-     },
-     {
-      "key": "bn_strip",
-      "type": "pickup",
-      "item": "bandage_roll",
-      "at": {
-       "x": -837,
-       "z": -39,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        -2,
-        2
-       ]
-      },
-      "label": "Bandages",
-      "quest": true
-     },
-     {
-      "key": "bn_salve",
-      "type": "pickup",
-      "item": "salve",
-      "at": {
-       "x": -836,
-       "z": -44,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        -3,
-        -3
-       ]
-      },
-      "label": "Mrs. Hollister's salve",
-      "quest": true
-     }
-    ],
     "say": [
      [
       "bonnie",
@@ -130354,9 +130505,14 @@
     "checkpoint": true,
     "failIf": [
      {
+      "fragile": "their_car",
+      "label": "Pain"
+     },
+     {
       "vehicleDestroyed": "their_car"
      }
     ],
+    "failMessage": "Bonnie cannot bear such a drive.",
     "music": "tension",
     "say": [
      [
@@ -130843,7 +130999,7 @@
    },
    {
     "type": "jump",
-    "to": "_b47_0",
+    "to": "_b48_0",
     "if": {
      "flag": "st_fever_word_lost"
     }
@@ -130859,11 +131015,11 @@
    },
    {
     "type": "jump",
-    "to": "_b47_end"
+    "to": "_b48_end"
    },
    {
     "type": "label",
-    "name": "_b47_0"
+    "name": "_b48_0"
    },
    {
     "type": "dialogue",
@@ -130880,11 +131036,11 @@
    },
    {
     "type": "jump",
-    "to": "_b47_end"
+    "to": "_b48_end"
    },
    {
     "type": "label",
-    "name": "_b47_end"
+    "name": "_b48_end"
    },
    {
     "type": "interact",
@@ -131026,7 +131182,14 @@
     "detectors": [
      "beat"
     ],
-    "objective": "Go into the drugstore without the policeman recognising you"
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The policeman has recognized you.",
+    "objective": "Go into the drugstore without the policeman recognizing you"
    },
    {
     "type": "dialogue",
@@ -131072,7 +131235,7 @@
    },
    {
     "type": "jump",
-    "to": "_b48_0",
+    "to": "_b49_0",
     "if": {
      "flag": "st_seen_at_finch"
     }
@@ -131098,11 +131261,11 @@
    },
    {
     "type": "jump",
-    "to": "_b48_end"
+    "to": "_b49_end"
    },
    {
     "type": "label",
-    "name": "_b48_0"
+    "name": "_b49_0"
    },
    {
     "type": "dialogue",
@@ -131147,11 +131310,11 @@
    },
    {
     "type": "jump",
-    "to": "_b48_end"
+    "to": "_b49_end"
    },
    {
     "type": "label",
-    "name": "_b48_end"
+    "name": "_b49_end"
    },
    {
     "type": "escort",
@@ -131160,12 +131323,18 @@
     "objective": "Bring the doctor to the cabin quickly. But if you drive too wildly, his heart will suffer",
     "inVehicle": true,
     "checkpoint": true,
+    "arriveLate": true,
     "timeLimit": 190,
     "failIf": [
+     {
+      "fragile": "finch",
+      "label": "His heart"
+     },
      {
       "dead": "finch"
      }
     ],
+    "failMessage": "The drive was too wild for the doctor. He cannot go on.",
     "onFail": {
      "flags": {
       "st_help_late": true
@@ -131265,7 +131434,14 @@
     "detectors": [
      "watch"
     ],
-    "objective": "The police are watching the front of the house. Go in through the backyards"
+    "objective": "The police are watching the front of the house. Go in through the backyards",
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The police in front of the house have seen you."
    },
    {
     "type": "dialogue",
@@ -131304,6 +131480,7 @@
     "objective": "Drive Billie to the cabin as fast as you can",
     "inVehicle": true,
     "checkpoint": true,
+    "arriveLate": true,
     "timeLimit": 330,
     "failIf": [
      {
@@ -131332,18 +131509,18 @@
    },
    {
     "type": "jump",
-    "to": "_b49_0",
+    "to": "_b50_0",
     "if": {
      "flag": "st_help_late"
     }
    },
    {
     "type": "jump",
-    "to": "_b49_end"
+    "to": "_b50_end"
    },
    {
     "type": "label",
-    "name": "_b49_0"
+    "name": "_b50_0"
    },
    {
     "type": "dialogue",
@@ -131356,11 +131533,11 @@
    },
    {
     "type": "jump",
-    "to": "_b49_end"
+    "to": "_b50_end"
    },
    {
     "type": "label",
-    "name": "_b49_end"
+    "name": "_b50_end"
    },
    {
     "type": "jump",
@@ -131431,7 +131608,7 @@
    },
    {
     "type": "jump",
-    "to": "_b50_0",
+    "to": "_b51_0",
     "if": {
      "flag": "st_returned_rattle"
     }
@@ -131447,11 +131624,11 @@
    },
    {
     "type": "jump",
-    "to": "_b50_end"
+    "to": "_b51_end"
    },
    {
     "type": "label",
-    "name": "_b50_0"
+    "name": "_b51_0"
    },
    {
     "type": "dialogue",
@@ -131468,11 +131645,11 @@
    },
    {
     "type": "jump",
-    "to": "_b50_end"
+    "to": "_b51_end"
    },
    {
     "type": "label",
-    "name": "_b50_end"
+    "name": "_b51_end"
    },
    {
     "type": "defend",
@@ -131514,6 +131691,7 @@
      "snap": "road"
     },
     "timeLimit": 90,
+    "failMessage": "The police have reached the cabin.",
     "objective": "One of you carries Bonnie to the car on her mattress. The others keep the police away",
     "spawn": [
      {
@@ -131597,7 +131775,7 @@
      "bend_a",
      "bend_b"
     ],
-    "objective": "Let the car roll down the mountain without engine or lights. The brakes make a noise, so use them as little as you can",
+    "objective": "Let the car roll down the mountain without engine or lights. Keep away from the policemen at the bends",
     "checkpoint": true,
     "failIf": [
      {
@@ -132085,6 +132263,7 @@
      "ammo2",
      "glasses"
     ],
+    "failMessage": "The guards have changed, and the new ones are awake.",
     "objective": "Load the weapons. The sergeant is holding the door open",
     "timeLimit": 150,
     "checkpoint": true,
@@ -132232,6 +132411,7 @@
      "g1",
      "g2"
     ],
+    "failMessage": "The soldier from the gate is here.",
     "objective": "Load the last two boxes",
     "timeLimit": 45,
     "spawn": [
@@ -133144,7 +133324,7 @@
    },
    {
     "type": "jump",
-    "to": "_b51_0",
+    "to": "_b52_0",
     "if": {
      "flag": "st_warned_crown"
     }
@@ -133307,11 +133487,11 @@
    },
    {
     "type": "jump",
-    "to": "_b51_end"
+    "to": "_b52_end"
    },
    {
     "type": "label",
-    "name": "_b51_0"
+    "name": "_b52_0"
    },
    {
     "type": "defend",
@@ -133360,11 +133540,11 @@
    },
    {
     "type": "jump",
-    "to": "_b51_end"
+    "to": "_b52_end"
    },
    {
     "type": "label",
-    "name": "_b51_end"
+    "name": "_b52_end"
    },
    {
     "type": "cutscene",
@@ -133467,6 +133647,7 @@
      "z": -1626,
      "snap": "road"
     },
+    "failMessage": "The police have closed the way to the car.",
     "objective": "Buck is badly hurt. Help Blanche to carry him to the car",
     "timeLimit": 75,
     "checkpoint": true
@@ -133533,9 +133714,10 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 170,
     "checkpoint": true,
-    "objective": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek",
+    "objective": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek",
     "weather": "rain",
     "failIf": [
      {
@@ -133566,7 +133748,7 @@
    },
    {
     "type": "jump",
-    "to": "_b52_0",
+    "to": "_b53_0",
     "if": {
      "flag": "st_sparks_seen"
     }
@@ -133586,11 +133768,11 @@
    },
    {
     "type": "jump",
-    "to": "_b52_end"
+    "to": "_b53_end"
    },
    {
     "type": "label",
-    "name": "_b52_0"
+    "name": "_b53_0"
    },
    {
     "type": "dialogue",
@@ -133607,11 +133789,11 @@
    },
    {
     "type": "jump",
-    "to": "_b52_end"
+    "to": "_b53_end"
    },
    {
     "type": "label",
-    "name": "_b52_end"
+    "name": "_b53_end"
    },
    {
     "type": "cutscene",
@@ -134122,7 +134304,7 @@
    },
    {
     "type": "jump",
-    "to": "_b53_0",
+    "to": "_b54_0",
     "if": {
      "flag": "st_plates_rang"
     }
@@ -134147,11 +134329,11 @@
    },
    {
     "type": "jump",
-    "to": "_b53_end"
+    "to": "_b54_end"
    },
    {
     "type": "label",
-    "name": "_b53_0"
+    "name": "_b54_0"
    },
    {
     "type": "dialogue",
@@ -134169,11 +134351,11 @@
    },
    {
     "type": "jump",
-    "to": "_b53_end"
+    "to": "_b54_end"
    },
    {
     "type": "label",
-    "name": "_b53_end"
+    "name": "_b54_end"
    },
    {
     "type": "dialogue",
@@ -134266,7 +134448,7 @@
    },
    {
     "type": "jump",
-    "to": "_b54_0",
+    "to": "_b55_0",
     "if": {
      "flag": "st_ring_woke"
     }
@@ -134402,11 +134584,11 @@
    },
    {
     "type": "jump",
-    "to": "_b54_end"
+    "to": "_b55_end"
    },
    {
     "type": "label",
-    "name": "_b54_0"
+    "name": "_b55_0"
    },
    {
     "type": "cutscene",
@@ -134524,11 +134706,11 @@
    },
    {
     "type": "jump",
-    "to": "_b54_end"
+    "to": "_b55_end"
    },
    {
     "type": "label",
-    "name": "_b54_end"
+    "name": "_b55_end"
    },
    {
     "type": "destroy",
@@ -134596,6 +134778,7 @@
     },
     "objective": "Go back to Buck",
     "radius": 5,
+    "failMessage": "The posse has reached Buck first.",
     "onFoot": true,
     "timeLimit": 40
    },
@@ -134635,6 +134818,7 @@
     },
     "objective": "Carry Bonnie across the river, and through the cornfield to Mr. Kettler's farm",
     "checkpoint": true,
+    "failMessage": "The posse has caught up with you.",
     "timeLimit": 260,
     "onFoot": true,
     "weather": "fog",
@@ -135195,6 +135379,7 @@
     "inVehicle": true,
     "checkpoint": true,
     "music": "tension",
+    "arriveLate": true,
     "timeLimit": 105,
     "onFail": {
      "flags": {
@@ -135211,7 +135396,7 @@
    },
    {
     "type": "jump",
-    "to": "_b55_0",
+    "to": "_b56_0",
     "if": {
      "flag": "st_nine_minutes_up"
     }
@@ -135227,11 +135412,11 @@
    },
    {
     "type": "jump",
-    "to": "_b55_end"
+    "to": "_b56_end"
    },
    {
     "type": "label",
-    "name": "_b55_0"
+    "name": "_b56_0"
    },
    {
     "type": "dialogue",
@@ -135280,11 +135465,11 @@
    },
    {
     "type": "jump",
-    "to": "_b55_end"
+    "to": "_b56_end"
    },
    {
     "type": "label",
-    "name": "_b55_end"
+    "name": "_b56_end"
    },
    {
     "type": "goto",
@@ -135468,7 +135653,7 @@
    },
    {
     "type": "jump",
-    "to": "_b56_0",
+    "to": "_b57_0",
     "if": {
      "flag": "st_candle_out"
     }
@@ -135484,11 +135669,11 @@
    },
    {
     "type": "jump",
-    "to": "_b56_end"
+    "to": "_b57_end"
    },
    {
     "type": "label",
-    "name": "_b56_0"
+    "name": "_b57_0"
    },
    {
     "type": "dialogue",
@@ -135505,11 +135690,11 @@
    },
    {
     "type": "jump",
-    "to": "_b56_end"
+    "to": "_b57_end"
    },
    {
     "type": "label",
-    "name": "_b56_end"
+    "name": "_b57_end"
    },
    {
     "type": "interact",
@@ -135530,7 +135715,7 @@
    },
    {
     "type": "jump",
-    "to": "_b57_0",
+    "to": "_b58_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -135560,11 +135745,11 @@
    },
    {
     "type": "jump",
-    "to": "_b57_end"
+    "to": "_b58_end"
    },
    {
     "type": "label",
-    "name": "_b57_0"
+    "name": "_b58_0"
    },
    {
     "type": "dialogue",
@@ -135600,11 +135785,11 @@
    },
    {
     "type": "jump",
-    "to": "_b57_end"
+    "to": "_b58_end"
    },
    {
     "type": "label",
-    "name": "_b57_end"
+    "name": "_b58_end"
    },
    {
     "type": "jump",
@@ -135963,7 +136148,7 @@
      "z": 1342,
      "snap": "road"
     },
-    "objective": "Drive",
+    "objective": "Drive on to the cotton gin, where Cumie is waiting",
     "radius": 12,
     "inVehicle": true
    },
@@ -136143,6 +136328,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 190,
     "checkpoint": true,
     "music": "chase",
@@ -136542,15 +136728,27 @@
     ]
    },
    {
-    "type": "lose",
-    "key": "rider",
-    "distance": 60,
-    "objective": "Go back to the car while the guard is looking the other way",
+    "type": "sneak",
+    "at": {
+     "x": 91,
+     "z": 1700,
+     "snap": "road"
+    },
+    "radius": 7,
+    "onFoot": true,
+    "limp": true,
+    "checkpoint": true,
+    "detectors": [
+     "rider",
+     "kennel"
+    ],
+    "objective": "Go back to the car without the guard on the horse seeing you",
     "failIf": [
      {
       "detected": true
      }
-    ]
+    ],
+    "failMessage": "The guard on the horse has seen Bonnie."
    },
    {
     "type": "switch",
@@ -136633,7 +136831,14 @@
     "detectors": [
      "kennel"
     ],
-    "objective": "Hide the sedan near the prison farm. Then practise the escape route twice"
+    "objective": "Hide the sedan near the prison farm. Stay away from the man with the dogs",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The man with the dogs has seen the car.",
+    "checkpoint": true
    },
    {
     "type": "race",
@@ -136697,7 +136902,9 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 120,
-    "objective": "Drive the escape route in the dark in less than one hundred and twenty seconds",
+    "checkpoint": true,
+    "failMessage": "Too slow. On the day itself the guards would have closed the road.",
+    "objective": "Practise the escape route in the dark, before the time is up",
     "inVehicle": true
    },
    {
@@ -136921,7 +137128,13 @@
      "line_guard_0",
      "line_guard_1"
     ],
-    "objective": "Crawl to the ditch before the prisoners come to work",
+    "objective": "Crawl to the ditch without the guards seeing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen Clyde.",
     "spawn": [
      {
       "key": "line_guard",
@@ -137180,25 +137393,25 @@
    },
    {
     "type": "jump",
-    "to": "_b58_0",
+    "to": "_b59_0",
     "if": {
      "flag": "st_gave_water"
     }
    },
    {
     "type": "jump",
-    "to": "_b58_1",
+    "to": "_b59_1",
     "if": {
      "flag": "st_gave_cotton"
     }
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_0"
+    "name": "_b59_0"
    },
    {
     "type": "dialogue",
@@ -137211,11 +137424,11 @@
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_1"
+    "name": "_b59_1"
    },
    {
     "type": "dialogue",
@@ -137228,11 +137441,11 @@
    },
    {
     "type": "jump",
-    "to": "_b58_end"
+    "to": "_b59_end"
    },
    {
     "type": "label",
-    "name": "_b58_end"
+    "name": "_b59_end"
    },
    {
     "type": "switch",
@@ -137390,6 +137603,7 @@
    {
     "type": "enter",
     "vehicle": "raid_ford",
+    "failMessage": "The guards have reached the car.",
     "objective": "Get in the car, all of you",
     "timeLimit": 45
    },
@@ -137454,6 +137668,7 @@
     ],
     "laps": 1,
     "rivals": [],
+    "arriveLate": true,
     "timeLimit": 230,
     "objective": "Drive the route that you practised. Two men are lying in the trunk. The guards are driving towards the horn",
     "inVehicle": true,
@@ -137473,7 +137688,7 @@
    },
    {
     "type": "jump",
-    "to": "_b59_0",
+    "to": "_b60_0",
     "if": {
      "flag": "st_road_forgotten"
     }
@@ -137489,11 +137704,11 @@
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_0"
+    "name": "_b60_0"
    },
    {
     "type": "dialogue",
@@ -137510,11 +137725,11 @@
    },
    {
     "type": "jump",
-    "to": "_b59_end"
+    "to": "_b60_end"
    },
    {
     "type": "label",
-    "name": "_b59_end"
+    "name": "_b60_end"
    },
    {
     "type": "buy",
@@ -138259,6 +138474,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 85,
     "checkpoint": true,
     "objective": "The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car",
@@ -138561,25 +138777,25 @@
    },
    {
     "type": "jump",
-    "to": "_b60_0",
+    "to": "_b61_0",
     "if": {
      "flag": "st_cory_gentle"
     }
    },
    {
     "type": "jump",
-    "to": "_b60_1",
+    "to": "_b61_1",
     "if": {
      "flag": "st_cory_wire"
     }
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_0"
+    "name": "_b61_0"
    },
    {
     "type": "dialogue",
@@ -138596,11 +138812,11 @@
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_1"
+    "name": "_b61_1"
    },
    {
     "type": "dialogue",
@@ -138617,11 +138833,11 @@
    },
    {
     "type": "jump",
-    "to": "_b60_end"
+    "to": "_b61_end"
    },
    {
     "type": "label",
-    "name": "_b60_end"
+    "name": "_b61_end"
    },
    {
     "type": "photograph",
@@ -138843,6 +139059,12 @@
      "hamer_w"
     ],
     "objective": "He has got out to look at an old car that you left behind. Go to his car while he is away",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Hamer has come back to his car.",
     "spawn": [
      {
       "key": "hamer_w",
@@ -138886,18 +139108,18 @@
    },
    {
     "type": "jump",
-    "to": "_b61_0",
+    "to": "_b62_0",
     "if": {
      "flag": "st_hamer_knew"
     }
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_0"
+    "name": "_b62_0"
    },
    {
     "type": "dialogue",
@@ -138918,11 +139140,11 @@
    },
    {
     "type": "jump",
-    "to": "_b61_end"
+    "to": "_b62_end"
    },
    {
     "type": "label",
-    "name": "_b61_end"
+    "name": "_b62_end"
    },
    {
     "type": "dialogue",
@@ -139040,7 +139262,7 @@
       4
      ]
     },
-    "objective": "Leave a map and some food at Aunt Nettie's old farm, so that it looks as if you were living there"
+    "objective": "Leave a map and some food at Aunt Dora's old farm, so that it looks as if you were living there"
    },
    {
     "type": "jump",
@@ -139486,14 +139708,14 @@
    },
    {
     "type": "jump",
-    "to": "_b62_0",
+    "to": "_b63_0",
     "if": {
      "flag": "st_went_in"
     }
    },
    {
     "type": "jump",
-    "to": "_b62_1",
+    "to": "_b63_1",
     "if": {
      "flag": "st_touched_horn"
     }
@@ -139509,11 +139731,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_0"
+    "name": "_b63_0"
    },
    {
     "type": "dialogue",
@@ -139530,11 +139752,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_1"
+    "name": "_b63_1"
    },
    {
     "type": "dialogue",
@@ -139551,11 +139773,11 @@
    },
    {
     "type": "jump",
-    "to": "_b62_end"
+    "to": "_b63_end"
    },
    {
     "type": "label",
-    "name": "_b62_end"
+    "name": "_b63_end"
    },
    {
     "type": "dialogue",
@@ -139677,66 +139899,20 @@
     ]
    },
    {
-    "type": "collect",
-    "keys": [
-     "hat_lid",
-     "lettuce_leaf",
-     "sonny_loose"
-    ],
-    "objective": "The rabbit has jumped out of his box. Catch him together",
-    "spawn": [
-     {
-      "key": "hat_lid",
-      "type": "pickup",
-      "item": "cloche",
-      "at": {
-       "x": -519,
-       "z": -48,
-       "ref": [
-        "front",
-        "grapevine_road",
-        -3,
-        7
-       ]
-      },
-      "label": "Lid of the box",
-      "quest": true
-     },
-     {
-      "key": "lettuce_leaf",
-      "type": "pickup",
-      "item": "groceries",
-      "at": {
-       "x": -524,
-       "z": -45,
-       "ref": [
-        "front",
-        "grapevine_road",
-        2,
-        10
-       ]
-      },
-      "label": "Lettuce",
-      "quest": true
-     },
-     {
-      "key": "sonny_loose",
-      "type": "pickup",
-      "item": "rabbits",
-      "at": {
-       "x": -502,
-       "z": -31,
-       "ref": [
-        "front",
-        "grapevine_road",
-        -20,
-        24
-       ]
-      },
-      "label": "Sonny Boy, the rabbit",
-      "quest": true
-     }
-    ],
+    "type": "interact",
+    "at": {
+     "x": -508,
+     "z": -39,
+     "ref": [
+      "front",
+      "grapevine_road",
+      -14,
+      16
+     ]
+    },
+    "prompt": "Hold out a leaf of lettuce",
+    "objective": "The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes",
+    "hold": 7,
     "say": [
      [
       "henry_methvin",
@@ -140020,6 +140196,7 @@
    {
     "type": "enter",
     "vehicle": "easter_ford",
+    "failMessage": "More policemen have come.",
     "objective": "Get Bonnie into the car",
     "heat": 4,
     "music": "chase",
@@ -140041,6 +140218,7 @@
     "objective": "Emma is on her way to the picnic on this road. Stop her before she sees the dead policemen",
     "radius": 18,
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 80,
     "onFail": {
      "flags": {
@@ -140050,7 +140228,7 @@
    },
    {
     "type": "jump",
-    "to": "_b63_0",
+    "to": "_b64_0",
     "if": {
      "flag": "st_emma_saw_road"
     }
@@ -140086,11 +140264,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_0"
+    "name": "_b64_0"
    },
    {
     "type": "dialogue",
@@ -140123,11 +140301,11 @@
    },
    {
     "type": "jump",
-    "to": "_b63_end"
+    "to": "_b64_end"
    },
    {
     "type": "label",
-    "name": "_b63_end"
+    "name": "_b64_end"
    },
    {
     "type": "follow",
@@ -141008,6 +141186,7 @@
     "rivals": [],
     "inVehicle": true,
     "timeLimit": 45,
+    "failMessage": "The miners have closed the road.",
     "objective": "The miners are throwing stones at you. Drive on, and do not hit anybody",
     "music": "chase",
     "failIf": [
@@ -141282,18 +141461,18 @@
    },
    {
     "type": "jump",
-    "to": "_b64_0",
+    "to": "_b65_0",
     "if": {
      "flag": "st_read_boyle_twice"
     }
    },
    {
     "type": "jump",
-    "to": "_b64_end"
+    "to": "_b65_end"
    },
    {
     "type": "label",
-    "name": "_b64_0"
+    "name": "_b65_0"
    },
    {
     "type": "dialogue",
@@ -141311,11 +141490,11 @@
    },
    {
     "type": "jump",
-    "to": "_b64_end"
+    "to": "_b65_end"
    },
    {
     "type": "label",
-    "name": "_b64_end"
+    "name": "_b65_end"
    },
    {
     "type": "dialogue",
@@ -141669,25 +141848,25 @@
    },
    {
     "type": "jump",
-    "to": "_b65_0",
+    "to": "_b66_0",
     "if": {
      "flag": "st_trail_west"
     }
    },
    {
     "type": "jump",
-    "to": "_b65_1",
+    "to": "_b66_1",
     "if": {
      "flag": "st_trail_north"
     }
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_0"
+    "name": "_b66_0"
    },
    {
     "type": "dialogue",
@@ -141700,11 +141879,11 @@
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_1"
+    "name": "_b66_1"
    },
    {
     "type": "dialogue",
@@ -141717,33 +141896,33 @@
    },
    {
     "type": "jump",
-    "to": "_b65_end"
+    "to": "_b66_end"
    },
    {
     "type": "label",
-    "name": "_b65_end"
+    "name": "_b66_end"
    },
    {
     "type": "jump",
-    "to": "_b66_0",
+    "to": "_b67_0",
     "if": {
      "flag": "st_ray_confronted"
     }
    },
    {
     "type": "jump",
-    "to": "_b66_1",
+    "to": "_b67_1",
     "if": {
      "flag": "st_ray_let_go"
     }
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_0"
+    "name": "_b67_0"
    },
    {
     "type": "dialogue",
@@ -141764,11 +141943,11 @@
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_1"
+    "name": "_b67_1"
    },
    {
     "type": "dialogue",
@@ -141781,11 +141960,11 @@
    },
    {
     "type": "jump",
-    "to": "_b66_end"
+    "to": "_b67_end"
    },
    {
     "type": "label",
-    "name": "_b66_end"
+    "name": "_b67_end"
    },
    {
     "type": "dialogue",
@@ -142212,18 +142391,18 @@
    },
    {
     "type": "jump",
-    "to": "_b67_0",
+    "to": "_b68_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_0"
+    "name": "_b68_0"
    },
    {
     "type": "dialogue",
@@ -142236,26 +142415,26 @@
    },
    {
     "type": "jump",
-    "to": "_b67_end"
+    "to": "_b68_end"
    },
    {
     "type": "label",
-    "name": "_b67_end"
+    "name": "_b68_end"
    },
    {
     "type": "jump",
-    "to": "_b68_0",
+    "to": "_b69_0",
     "if": {
      "flag": "st_farmer_fed"
     }
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_0"
+    "name": "_b69_0"
    },
    {
     "type": "dialogue",
@@ -142276,11 +142455,11 @@
    },
    {
     "type": "jump",
-    "to": "_b68_end"
+    "to": "_b69_end"
    },
    {
     "type": "label",
-    "name": "_b68_end"
+    "name": "_b69_end"
    },
    {
     "type": "photograph",
@@ -142426,18 +142605,18 @@
    },
    {
     "type": "jump",
-    "to": "_b70_0",
+    "to": "_b71_0",
     "if": {
      "flag": "st_lied_emma"
     }
    },
    {
     "type": "jump",
-    "to": "_b70_end"
+    "to": "_b71_end"
    },
    {
     "type": "label",
-    "name": "_b70_0"
+    "name": "_b71_0"
    },
    {
     "type": "choice",
@@ -142466,18 +142645,18 @@
    },
    {
     "type": "jump",
-    "to": "_b69_0",
+    "to": "_b70_0",
     "if": {
      "flag": "st_emma_truth"
     }
    },
    {
     "type": "jump",
-    "to": "_b69_end"
+    "to": "_b70_end"
    },
    {
     "type": "label",
-    "name": "_b69_0"
+    "name": "_b70_0"
    },
    {
     "type": "dialogue",
@@ -142506,19 +142685,19 @@
    },
    {
     "type": "jump",
-    "to": "_b69_end"
-   },
-   {
-    "type": "label",
-    "name": "_b69_end"
-   },
-   {
-    "type": "jump",
     "to": "_b70_end"
    },
    {
     "type": "label",
     "name": "_b70_end"
+   },
+   {
+    "type": "jump",
+    "to": "_b71_end"
+   },
+   {
+    "type": "label",
+    "name": "_b71_end"
    },
    {
     "type": "interact",
@@ -142615,7 +142794,7 @@
    },
    {
     "type": "jump",
-    "to": "_b71_0",
+    "to": "_b72_0",
     "if": {
      "flag": "st_emma_truth"
     }
@@ -142632,11 +142811,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b71_0"
+    "name": "_b72_0"
    },
    {
     "type": "dialogue",
@@ -142653,11 +142832,11 @@
    },
    {
     "type": "jump",
-    "to": "_b71_end"
+    "to": "_b72_end"
    },
    {
     "type": "label",
-    "name": "_b71_end"
+    "name": "_b72_end"
    },
    {
     "type": "goto",
@@ -142746,7 +142925,7 @@
   "theme": "story",
   "date": "21 May 1934",
   "giver": {
-   "name": "John Cole",
+   "name": "John Averill",
    "preset": "farmer",
    "location": "gibsland_store",
    "resident": "john_cole"
@@ -143114,7 +143293,7 @@
    },
    {
     "type": "jump",
-    "to": "_b72_0",
+    "to": "_b73_0",
     "if": {
      "flag": "st_wheel_swam"
     }
@@ -143130,11 +143309,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b72_0"
+    "name": "_b73_0"
    },
    {
     "type": "dialogue",
@@ -143151,11 +143330,11 @@
    },
    {
     "type": "jump",
-    "to": "_b72_end"
+    "to": "_b73_end"
    },
    {
     "type": "label",
-    "name": "_b72_end"
+    "name": "_b73_end"
    },
    {
     "type": "switch",
@@ -143252,7 +143431,7 @@
    },
    {
     "type": "jump",
-    "to": "_b73_0",
+    "to": "_b74_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -143276,11 +143455,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b73_0"
+    "name": "_b74_0"
    },
    {
     "type": "collect",
@@ -143402,11 +143581,11 @@
    },
    {
     "type": "jump",
-    "to": "_b73_end"
+    "to": "_b74_end"
    },
    {
     "type": "label",
-    "name": "_b73_end"
+    "name": "_b74_end"
    },
    {
     "type": "goto",
@@ -143433,7 +143612,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "resident": "rosa_canfield",
       "essential": true
      },
@@ -143467,7 +143646,7 @@
     "say": [
      [
       "rosa",
-      "Good morning! You two live in the old Cole house, don't you? The coffee is fresh."
+      "Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh."
      ]
     ]
    },
@@ -143640,42 +143819,8 @@
     "music": "town"
    },
    {
-    "type": "follow",
-    "key": "henry_w",
-    "path": [
-     {
-      "x": 1287,
-      "z": 1315,
-      "ref": [
-       "front",
-       "shreveport_docks",
-       -8,
-       8
-      ]
-     },
-     {
-      "x": 1301,
-      "z": 1321,
-      "ref": [
-       "front",
-       "shreveport_docks",
-       -22,
-       14
-      ]
-     },
-     {
-      "x": 1319,
-      "z": 1327,
-      "ref": [
-       "front",
-       "shreveport_docks",
-       -40,
-       20
-      ]
-     }
-    ],
-    "min": 3,
-    "max": 45,
+    "type": "wait",
+    "seconds": 9,
     "objective": "Henry has gone into the shop to buy sandwiches. Wait for him",
     "spawn": [
      {
@@ -143771,7 +143916,7 @@
    },
    {
     "type": "jump",
-    "to": "_b74_0",
+    "to": "_b75_0",
     "if": {
      "flag": "st_henry_welcomed"
     }
@@ -143788,11 +143933,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b74_0"
+    "name": "_b75_0"
    },
    {
     "type": "dialogue",
@@ -143806,11 +143951,11 @@
    },
    {
     "type": "jump",
-    "to": "_b74_end"
+    "to": "_b75_end"
    },
    {
     "type": "label",
-    "name": "_b74_end"
+    "name": "_b75_end"
    },
    {
     "type": "race",
@@ -143839,6 +143984,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 75,
     "remove": [
      "henry_w"
@@ -143931,7 +144077,7 @@
    },
    {
     "type": "jump",
-    "to": "_b75_0",
+    "to": "_b76_0",
     "if": {
      "flag": "st_back_for_buck"
     }
@@ -143956,11 +144102,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b75_0"
+    "name": "_b76_0"
    },
    {
     "type": "dialogue",
@@ -143982,11 +144128,11 @@
    },
    {
     "type": "jump",
-    "to": "_b75_end"
+    "to": "_b76_end"
    },
    {
     "type": "label",
-    "name": "_b75_end"
+    "name": "_b76_end"
    },
    {
     "type": "label",
@@ -144141,18 +144287,18 @@
    },
    {
     "type": "jump",
-    "to": "_b76_0",
+    "to": "_b77_0",
     "if": {
      "flag": "st_took_decoy"
     }
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b76_0"
+    "name": "_b77_0"
    },
    {
     "type": "dialogue",
@@ -144173,11 +144319,11 @@
    },
    {
     "type": "jump",
-    "to": "_b76_end"
+    "to": "_b77_end"
    },
    {
     "type": "label",
-    "name": "_b76_end"
+    "name": "_b77_end"
    },
    {
     "type": "interact",
@@ -144244,7 +144390,7 @@
    },
    {
     "type": "jump",
-    "to": "_b77_0",
+    "to": "_b78_0",
     "if": {
      "flag": "st_roof_leaks"
     }
@@ -144264,11 +144410,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b78_end"
    },
    {
     "type": "label",
-    "name": "_b77_0"
+    "name": "_b78_0"
    },
    {
     "type": "dialogue",
@@ -144281,11 +144427,11 @@
    },
    {
     "type": "jump",
-    "to": "_b77_end"
+    "to": "_b78_end"
    },
    {
     "type": "label",
-    "name": "_b77_end"
+    "name": "_b78_end"
    },
    {
     "type": "jump",
@@ -144632,7 +144778,7 @@
    },
    {
     "type": "jump",
-    "to": "_b78_0",
+    "to": "_b79_0",
     "if": {
      "flag": "st_way_out"
     }
@@ -144656,11 +144802,11 @@
    },
    {
     "type": "jump",
-    "to": "_b78_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b78_0"
+    "name": "_b79_0"
    },
    {
     "type": "dialogue",
@@ -144698,11 +144844,11 @@
    },
    {
     "type": "jump",
-    "to": "_b78_end"
+    "to": "_b79_end"
    },
    {
     "type": "label",
-    "name": "_b78_end"
+    "name": "_b79_end"
    },
    {
     "type": "label",
@@ -145112,7 +145258,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "resident": "rosa_canfield",
       "essential": true
      },
@@ -145322,25 +145468,25 @@
    },
    {
     "type": "jump",
-    "to": "_b79_0",
+    "to": "_b80_0",
     "if": {
      "flag": "st_kept_quiet"
     }
    },
    {
     "type": "jump",
-    "to": "_b79_1",
+    "to": "_b80_1",
     "if": {
      "flag": "st_warned_clyde"
     }
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_0"
+    "name": "_b80_0"
    },
    {
     "type": "dialogue",
@@ -145369,11 +145515,11 @@
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_1"
+    "name": "_b80_1"
    },
    {
     "type": "dialogue",
@@ -145398,26 +145544,26 @@
    },
    {
     "type": "jump",
-    "to": "_b79_end"
+    "to": "_b80_end"
    },
    {
     "type": "label",
-    "name": "_b79_end"
+    "name": "_b80_end"
    },
    {
     "type": "jump",
-    "to": "_b80_0",
+    "to": "_b81_0",
     "if": {
      "flag": "st_ava_came"
     }
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_0"
+    "name": "_b81_0"
    },
    {
     "type": "dialogue",
@@ -145434,11 +145580,11 @@
    },
    {
     "type": "jump",
-    "to": "_b80_end"
+    "to": "_b81_end"
    },
    {
     "type": "label",
-    "name": "_b80_end"
+    "name": "_b81_end"
    },
    {
     "type": "jump",
@@ -145725,7 +145871,7 @@
      "z": 1947,
      "snap": "road"
     },
-    "objective": "",
+    "objective": "Drive to the truck",
     "radius": 12,
     "inVehicle": true
    },
@@ -145960,25 +146106,25 @@
    },
    {
     "type": "jump",
-    "to": "_b81_0",
+    "to": "_b82_0",
     "if": {
      "flag": "st_wore_red"
     }
    },
    {
     "type": "jump",
-    "to": "_b81_1",
+    "to": "_b82_1",
     "if": {
      "flag": "st_wore_blue"
     }
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_0"
+    "name": "_b82_0"
    },
    {
     "type": "dialogue",
@@ -145991,11 +146137,11 @@
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_1"
+    "name": "_b82_1"
    },
    {
     "type": "dialogue",
@@ -146008,11 +146154,11 @@
    },
    {
     "type": "jump",
-    "to": "_b81_end"
+    "to": "_b82_end"
    },
    {
     "type": "label",
-    "name": "_b81_end"
+    "name": "_b82_end"
    },
    {
     "type": "jump",
@@ -146123,32 +146269,32 @@
    },
    {
     "type": "jump",
-    "to": "_b82_0",
+    "to": "_b83_0",
     "if": {
      "flag": "st_tell_laugh"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_1",
+    "to": "_b83_1",
     "if": {
      "flag": "st_tell_mother"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_2",
+    "to": "_b83_2",
     "if": {
      "flag": "st_tell_cigar"
     }
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_0"
+    "name": "_b83_0"
    },
    {
     "type": "dialogue",
@@ -146161,11 +146307,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_1"
+    "name": "_b83_1"
    },
    {
     "type": "dialogue",
@@ -146186,11 +146332,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_2"
+    "name": "_b83_2"
    },
    {
     "type": "dialogue",
@@ -146203,11 +146349,11 @@
    },
    {
     "type": "jump",
-    "to": "_b82_end"
+    "to": "_b83_end"
    },
    {
     "type": "label",
-    "name": "_b82_end"
+    "name": "_b83_end"
    },
    {
     "type": "jump",
@@ -146631,7 +146777,7 @@
    },
    {
     "type": "jump",
-    "to": "_b83_0",
+    "to": "_b84_0",
     "if": {
      "flag": "st_ava_came"
     }
@@ -146652,11 +146798,11 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_0"
+    "name": "_b84_0"
    },
    {
     "type": "dialogue",
@@ -146674,11 +146820,345 @@
    },
    {
     "type": "jump",
-    "to": "_b83_end"
+    "to": "_b84_end"
    },
    {
     "type": "label",
-    "name": "_b83_end"
+    "name": "_b84_end"
+   },
+   {
+    "type": "jump",
+    "to": "nine_1",
+    "if": {
+     "flag": "st_kind_waitress"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "A man who travels on freight trains told this newspaper: \"I could have helped them to get away. But that waitress let a policeman take me for a slice of pie.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_1"
+   },
+   {
+    "type": "jump",
+    "to": "nine_2",
+    "if": {
+     "flag": "st_told_emma"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_2",
+    "if": {
+     "flag": "st_emma_truth"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Emma Parker told this newspaper: \"She lied to me about Houston. If she had told me the truth, I might have helped her.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_2"
+   },
+   {
+    "type": "jump",
+    "to": "nine_3",
+    "if": {
+     "flag": "st_returned_rattle"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Jessup, a widow, told this newspaper: \"They took my husband and my baby's rattle. They never even brought back the rattle.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_3"
+   },
+   {
+    "type": "jump",
+    "to": "nine_4",
+    "if": {
+     "flag": "st_blanche_told"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_4",
+    "if": {
+     "flag": "st_read_blanche"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Blanche Barrow told this newspaper: \"Bonnie never told me the truth, so I told the police everything that I knew.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_4"
+   },
+   {
+    "type": "jump",
+    "to": "nine_5",
+    "if": {
+     "flag": "st_burned_negatives"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Captain Frank Hamer told this newspaper: \"Everybody in the country knew her face from the pictures. With a face like that you can't disappear.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_5"
+   },
+   {
+    "type": "jump",
+    "to": "nine_6",
+    "if": {
+     "flag": "st_undertaker_paid"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mr. Dell Purvis, undertaker, told this newspaper: \"They left us on a bridge in the rain. I didn't owe them a favor.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_6"
+   },
+   {
+    "type": "jump",
+    "to": "nine_7",
+    "if": {
+     "flag": "st_cory_gentle"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Sheriff Cory told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_7"
+   },
+   {
+    "type": "jump",
+    "to": "nine_8",
+    "if": {
+     "flag": "st_henry_welcomed"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Mrs. Ava Methvin told this newspaper: \"My son had to beg them to take him along. If they had been kinder to him, I would have knocked.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_8"
+   },
+   {
+    "type": "jump",
+    "to": "said_9",
+    "if": {
+     "flag": "st_hamer_knew"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_9"
+   },
+   {
+    "type": "label",
+    "name": "said_9"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Captain Frank Hamer told this newspaper: \"In March they followed me, and I saw them. After that I expected tricks.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_9"
+   },
+   {
+    "type": "jump",
+    "to": "said_10",
+    "if": {
+     "flag": "st_took_decoy"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "nine_10"
+   },
+   {
+    "type": "label",
+    "name": "said_10"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Captain Frank Hamer told this newspaper: \"They drove that tan Ford past seven police cars. After that I knew which car to look for.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_10"
+   },
+   {
+    "type": "jump",
+    "to": "nine_11",
+    "if": {
+     "flag": "st_hat_off"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "The foreman of the miners told this newspaper: \"They drove straight through us on the day that our friend was killed. So we told the police which way they went.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_11"
+   },
+   {
+    "type": "jump",
+    "to": "nine_12",
+    "if": {
+     "flag": "st_warned_clyde"
+    }
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Newspaper, page nine",
+      "Sister Odessa told this newspaper: \"I warned that girl about the four strangers. I don't think she ever told her husband.\""
+     ]
+    ],
+    "music": null
+   },
+   {
+    "type": "jump",
+    "to": "nine_end"
+   },
+   {
+    "type": "label",
+    "name": "nine_12"
+   },
+   {
+    "type": "label",
+    "name": "nine_end"
    }
   ],
   "rewards": {
@@ -146699,7 +147179,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "The story is over. You can keep exploring in any year before this one.",
+  "epilogue": "The story is over. The map stays open, with every job that you have not done yet.",
   "news": {
    "headline": "BARROW AND PARKER SLAIN IN LOUISIANA",
    "body": "Six policemen waited in the woods near Sailes for two nights. Thirteen people had been killed in two years. A half-eaten sandwich was found on the car seat."
@@ -146990,18 +147470,18 @@
    },
    {
     "type": "jump",
-    "to": "_b84_0",
+    "to": "_b85_0",
     "if": {
      "flag": "st_lamp_up"
     }
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_0"
+    "name": "_b85_0"
    },
    {
     "type": "dialogue",
@@ -147042,11 +147522,11 @@
    },
    {
     "type": "jump",
-    "to": "_b84_end"
+    "to": "_b85_end"
    },
    {
     "type": "label",
-    "name": "_b84_end"
+    "name": "_b85_end"
    },
    {
     "type": "jump",
@@ -147089,7 +147569,26 @@
      [
       "purvis_n",
       "I won't bury somebody else under your names. I'd never do that."
-     ],
+     ]
+    ],
+    "with": "purvis_n"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1524,
+     "z": 1460,
+     "ref": [
+      "back",
+      "gibsland_store",
+      6,
+      4
+     ]
+    },
+    "prompt": "Lift the lid",
+    "objective": "Two empty coffins are standing in the shed. Help Mr. Purvis to close them",
+    "hold": 4,
+    "say": [
      [
       "bonnie",
       "You don't have to. The coffins will be empty. Nobody is going to die."
@@ -147110,8 +147609,7 @@
       "purvis_n",
       "Ruth never wanted to spend it."
      ]
-    ],
-    "with": "purvis_n"
+    ]
    },
    {
     "type": "goto",
@@ -147315,7 +147813,8 @@
     "timeLimit": 75,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Walk along the road in the ditch without being seen, and find out where the car would roll without a driver",
+    "objective": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver",
+    "failMessage": "The watch has changed, and a man with a lamp is coming along the ditch.",
     "say": [
      [
       "clyde",
@@ -147352,7 +147851,7 @@
    },
    {
     "type": "jump",
-    "to": "_b85_0",
+    "to": "_b86_0",
     "if": {
      "flag": "st_count_wrong"
     }
@@ -147372,11 +147871,11 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_0"
+    "name": "_b86_0"
    },
    {
     "type": "dialogue",
@@ -147393,16 +147892,16 @@
    },
    {
     "type": "jump",
-    "to": "_b85_end"
+    "to": "_b86_end"
    },
    {
     "type": "label",
-    "name": "_b85_end"
+    "name": "_b86_end"
    },
    {
     "type": "goto",
     "at": "cole_house",
-    "objective": "Drive home to the Cole house",
+    "objective": "Drive home to the Averill house",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true
@@ -147516,7 +148015,7 @@
    },
    {
     "type": "jump",
-    "to": "_b86_0",
+    "to": "_b87_0",
     "if": {
      "flag": "st_gift_shoes"
     }
@@ -147540,11 +148039,11 @@
    },
    {
     "type": "jump",
-    "to": "_b86_end"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "_b86_0"
+    "name": "_b87_0"
    },
    {
     "type": "dialogue",
@@ -147565,11 +148064,11 @@
    },
    {
     "type": "jump",
-    "to": "_b86_end"
+    "to": "_b87_end"
    },
    {
     "type": "label",
-    "name": "_b86_end"
+    "name": "_b87_end"
    },
    {
     "type": "choice",
@@ -147745,7 +148244,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "You have left almost nothing in the Cole house. Only the shelf and the coffee can with the flowers are still there."
+  "epilogue": "You have left almost nothing in the Averill house. Only the shelf and the coffee can with the flowers are still there."
  },
  {
   "id": "st_35_sixteen_seconds",
@@ -147921,18 +148420,18 @@
    },
    {
     "type": "jump",
-    "to": "_b87_0",
+    "to": "_b88_0",
     "if": {
      "flag": "st_straw_late"
     }
    },
    {
     "type": "jump",
-    "to": "_b87_end"
+    "to": "_b88_end"
    },
    {
     "type": "label",
-    "name": "_b87_0"
+    "name": "_b88_0"
    },
    {
     "type": "dialogue",
@@ -147949,11 +148448,11 @@
    },
    {
     "type": "jump",
-    "to": "_b87_end"
+    "to": "_b88_end"
    },
    {
     "type": "label",
-    "name": "_b87_end"
+    "name": "_b88_end"
    },
    {
     "type": "dialogue",
@@ -147997,7 +148496,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Rosa Canfield",
+      "name": "Rosa Pomeroy",
       "resident": "rosa_canfield",
       "essential": true
      },
@@ -148171,6 +148670,10 @@
     "checkpoint": true,
     "music": "tension",
     "objective": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+    "noise": {
+     "loud": 9,
+     "quiet": 6
+    },
     "failIf": [
      {
       "detected": true
@@ -148256,18 +148759,18 @@
    },
    {
     "type": "jump",
-    "to": "_b88_0",
+    "to": "_b89_0",
     "if": {
      "flag": "st_hill_heard"
     }
    },
    {
     "type": "jump",
-    "to": "_b88_end"
+    "to": "_b89_end"
    },
    {
     "type": "label",
-    "name": "_b88_0"
+    "name": "_b89_0"
    },
    {
     "type": "dialogue",
@@ -148311,11 +148814,11 @@
    },
    {
     "type": "jump",
-    "to": "_b88_end"
+    "to": "_b89_end"
    },
    {
     "type": "label",
-    "name": "_b88_end"
+    "name": "_b89_end"
    },
    {
     "type": "jump",
@@ -148469,12 +148972,50 @@
       0.66
      ]
     },
-    "prompt": "Tie the steering wheel, set the gas, and light the rag",
-    "hold": 4,
-    "timeLimit": 16,
+    "prompt": "Tie the steering wheel",
+    "hold": 2,
+    "timeLimit": 8,
     "music": null,
-    "objective": "Bonnie has whistled. Do three things in the right order: tie the steering wheel, set the gas, and light the rag",
-    "failMessage": "The car rolled away before the steering wheel was tied.",
+    "objective": "Bonnie has whistled. First, tie the steering wheel",
+    "failMessage": "The truck on the road has gone, and the chance with it."
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1672.1,
+     "z": 1755.7,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.66
+     ]
+    },
+    "prompt": "Set the gas",
+    "hold": 1.2,
+    "timeLimit": 5,
+    "objective": "Now set the gas",
+    "failMessage": "The car stood still for too long."
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1672.1,
+     "z": 1755.7,
+     "snap": "road",
+     "ref": [
+      "way",
+      "gibsland_cafe",
+      "ambush_site",
+      0.66
+     ]
+    },
+    "prompt": "Light the rag",
+    "hold": 1.2,
+    "timeLimit": 5,
+    "objective": "Now light the rag",
+    "failMessage": "The car rolled away before the rag was burning.",
     "say": [
      [
       "clyde",
@@ -149247,8 +149788,21 @@
     ]
    },
    {
-    "type": "dialogue",
-    "lines": [
+    "type": "goto",
+    "at": {
+     "x": -496,
+     "z": 1040,
+     "ref": [
+      "front",
+      "hoover_camp",
+      16,
+      16
+     ]
+    },
+    "objective": "Walk with the man to the edge of the camp",
+    "radius": 5,
+    "onFoot": true,
+    "say": [
      [
       "clyde",
       "Can we go past the cement works, instead of past Bonnie's house?"
@@ -149260,7 +149814,12 @@
      [
       "pie_man",
       "But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more."
-     ],
+     ]
+    ]
+   },
+   {
+    "type": "dialogue",
+    "lines": [
      [
       "bonnie",
       "Hamer will be there, Clyde. He'll be sitting in his gray car and waiting. He wrote on that card that we always go home."
@@ -149268,7 +149827,16 @@
      [
       "clyde",
       "Then we won't go into the house. We'll walk past it, and we won't stop."
-     ],
+     ]
+    ]
+   },
+   {
+    "type": "collect",
+    "keys": [
+     "beans_pot"
+    ],
+    "objective": "Neighbors are bringing food to Emma's house today. Go back and take the pot of beans",
+    "say": [
      [
       "bonnie",
       "But Mama thinks I'm dead! She has to know we're alive."
@@ -149278,13 +149846,6 @@
       "If I put a pot of red beans at her door, she'll understand. That was our signal."
      ]
     ]
-   },
-   {
-    "type": "collect",
-    "keys": [
-     "beans_pot"
-    ],
-    "objective": "Neighbours are bringing food to Emma's house today. Take the pot of beans"
    },
    {
     "type": "sneak",
@@ -149444,26 +150005,27 @@
     "objective": "Put the pot down quietly on the step"
    },
    {
-    "type": "race",
-    "checkpoints": [
-     {
-      "x": -661,
-      "z": 758,
-      "snap": "road"
-     },
-     {
-      "x": -681,
-      "z": 759,
-      "snap": "road"
-     }
-    ],
-    "laps": 1,
-    "rivals": [],
+    "type": "sneak",
+    "at": {
+     "x": -681,
+     "z": 759,
+     "snap": "road"
+    },
+    "radius": 5,
     "onFoot": true,
     "limp": false,
+    "amongPeople": true,
+    "detectors": [
+     "hamer"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
     "timeLimit": 80,
     "checkpoint": true,
-    "objective": "Walk into the street among the people. Hamer is looking for a couple, and for a woman who limps. So walk apart from each other, and do not limp",
+    "objective": "Walk into the street among the people. Hamer is looking for two people who hurry away, and for a woman who limps. Walk calmly past the house",
     "failMessage": "Hamer has recognised you, and he is getting out of his car.",
     "spawn": [
      {
@@ -150553,6 +151115,6 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "The story is over. You can keep exploring in any year before this one."
+  "epilogue": "The story is over. The map stays open, with every job that you have not done yet."
  }
 ]

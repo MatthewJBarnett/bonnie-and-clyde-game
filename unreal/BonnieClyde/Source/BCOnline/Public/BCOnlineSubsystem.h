@@ -97,6 +97,8 @@ private:
 	void TickRecovery();
 	void TickLine();
 	void TickVoice();
+	/** Tells the host once when this guest has finished with the page of the characters. */
+	void TickChoosing();
 	void TickAnnouncement();
 	void After(double Seconds, TFunction<void()> What);
 
@@ -192,6 +194,8 @@ private:
 	EBCJoinAccess LastAccess = EBCJoinAccess::Invited;
 	double JoinedSince = 0.0;
 	bool bToldWeak = false;
+	bool bToldChosen = false;
+	bool bSawCastPage = false;
 
 	// Repairing
 	ERecovery Recovery = ERecovery::None;

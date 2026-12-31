@@ -356,7 +356,7 @@ const costs={
    clyde: No, I don't, because you're not a judge. This is Ezekiel Strait. He won the election, and here is his certificate.
      > any
      > as: smith`}),
-  st('escort','Judge Strait has to say his whole oath in front of the people. Walk him to the crowd at the cotton scale and protect him from the gin riders',{key:'strait',at:open('cotton_gin',26,18),timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
+  st('escort','Judge Strait has to say his whole oath in front of the people. Walk him to the crowd at the cotton scale and protect him from the gin riders',{key:'strait',at:open('cotton_gin',26,18),arriveLate:true,timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
    spawn:[ped('pickers','farmer','Mr. Smith, picker',open('cotton_gin',28,20),'idle',{count:7,spread:6}),cop('rider_a','Gin rider',open('cotton_gin',40,34),'lever_rifle'),cop('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')],
    say:`strait: "I, Ezekiel Strait, do solemnly swear..."
    henry_barrow: Read faster, Judge! There are riders coming with guns!
@@ -825,7 +825,7 @@ const everybody={
   cut('Long distance',[
    shot('joplin_saloon',[7,3,14],'joplin_saloon',5,`Ruby Lamar: You want me to dress up as Bonnie Parker, here in Joplin? Sure, honey. I'll make certain the police see me.`,{to:[-2,0,-2]}),
    shot('boise_store',[7,2.5,13],'boise_store',6,`Hattie Yoder: Clyde, I'm fifty-three years old. Nobody will believe I'm Bonnie. But if it helps her, I'll do it. What does she wear?`,{fov:36}),
-   shot('gibsland_cafe',[-6,2.5,12],'gibsland_cafe',5,`Rosa Canfield: I'll tell the police that Bonnie Parker ate at my cafe in Gibsland, and that she drove north.`,{fov:36}),
+   shot('gibsland_cafe',[-6,2.5,12],'gibsland_cafe',5,`Rosa Pomeroy: I'll tell the police that Bonnie Parker ate at my cafe in Gibsland, and that she drove north.`,{fov:36}),
    shot('platte_store',[6,3,15],'platte_store',5,`Slim Dawkins: I can find you a Bonnie Parker too, for the usual price. My wife's cousin will do it.`)]),
   go(back('dallas_jazz',2,4),7,'Pick up Lila Fontaine at the stage door of the Jazz Hall. She will play Bonnie in Dallas',{checkpoint:true,spawn:[who('lila_fontaine','Lila Fontaine','woman_town',back('dallas_jazz',2,4),{outfit:'bonnie_coat'})]}),
   talk('lila_fontaine',`lila_fontaine: I've got the beret, the cigarette and a toy gun from the theater. Do I look like Bonnie Parker?
@@ -1058,7 +1058,7 @@ const stories={
   'Somebody told the sheriff where Bonnie would meet her mother, and he ambushed them. Only three friends of the family knew the place.',{missions:['st_24b_no_dogs']}),
  setup:{hour:17,weather:'cloudy'},
  stages:[
-  talk('emma_parker',`emma_parker: The sheriff was waiting for us the other night, when we met on the Sowers road. There are four bullet holes in my coat. Somebody told him where we'd be.
+  talk('emma_parker',`emma_parker: The sheriff was waiting for us the other night, when we met on the Sowers road. There are bullet holes in the door of our car, right beside my seat. Somebody told him where we'd be.
    bonnie: Who knew about it, Mama?
      > any: Who knew about it, Mrs. Parker?
      > bonnie: Who knew about it, Mama?
@@ -1250,7 +1250,7 @@ const stories={
  rewards:{money:50,sympathy:4,fame:3,items:{pie:2},unlock:{flags:{law_stories_done:true}}},
  medals:[medal('thursday','Finish in under 17 minutes','time<1020'),medal('health','Take no damage','noDamage'),medal('aim','Kill nobody','noKills')],
  news:{headline:'SHERIFF RAIDS THREE PLACES, FINDS NOBODY',body:'Deputies looking for Bonnie Parker and Clyde Barrow surrounded White Rock Lake, Love Field and the cement works at nine last night. They found a courting couple, a pilot asleep and a dog.'},
- epilogue:'Emma Parker mended the bullet holes in her coat and went on wearing it.'};
+ epilogue:'Emma Parker hung a blanket over the bullet holes in the car door.'};
 
 // 9. The sheriff of Gibsland has a broken leg, a prisoner, and a spare badge.
 const badge={
@@ -1301,7 +1301,7 @@ const badge={
      > any
    reese: I told Deputy Landry. He said that if I repeated it, I'd be sorry. The next morning he arrested me.`),
   go(road('gibsland_cafe',20,2),9,'Walk through town as the sheriff. Somebody is calling for help at Rosa\'s Cafe',{onFoot:true,checkpoint:true,
-   spawn:[who('rosa_canfield','Rosa Canfield','waitress',front('gibsland_cafe',1,3)),who('remy_thibodeaux','Remy Thibodeaux','moonshiner',front('gibsland_cafe',-3,4)),ped('pig','man_town','Remy\'s cousin, holding a pig',front('gibsland_cafe',-5,4),'idle',{essential:true})]}),
+   spawn:[who('rosa_canfield','Rosa Pomeroy','waitress',front('gibsland_cafe',1,3)),who('remy_thibodeaux','Remy Thibodeaux','moonshiner',front('gibsland_cafe',-3,4)),ped('pig','man_town','Remy\'s cousin, holding a pig',front('gibsland_cafe',-5,4),'idle',{essential:true})]}),
   talk('rosa_canfield',`rosa_canfield: Sheriff! Remy's pig got into my kitchen and ate fourteen biscuits, and he won't pay. Wait a minute. Clyde Barrow? Why are you wearing a badge?
      > any: Sheriff! Remy's pig got into my kitchen and ate fourteen biscuits, and he won't pay. Wait a minute. {full}? Why are you wearing a badge?
      > as: sheriff
@@ -1695,8 +1695,8 @@ const pins={
      > any
      > as: pie`,{checkpoint:true,music:'tension'}),
   {type:'switch',to:'clyde'},
-  st('interact','Hamer will come out in two minutes. Let the air out of his tyres, so that he cannot follow you',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tyres',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tyres are flat, he can't come after us.
-     > dillinger: This is Hamer's car, and he's left a tyre pump on the back seat. He expected this. I don't like that. But if all four tyres are flat, he can't come after us right away.
+  st('interact','Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tires',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tires are flat, he can't come after us.
+     > dillinger: This is Hamer's car, and he's left a tire pump on the back seat. He expected this. I don't like that. But if all four tires are flat, he can't come after us right away.
      > any
      > as: window`}),
   st('lose','Collect Bonnie and get away from Hamer\'s partner',{key:'partner_car',distance:320,heat:2,music:'chase',
@@ -1727,7 +1727,7 @@ const pins={
   label('done')],
  rewards:{money:80,sympathy:2,fame:7,items:{road_map:1,pie:1},unlock:{flags:{law_pins_done:true}}},
  medals:[medal('pie','Finish in under 14 minutes','time<840'),medal('ribbon','Kill nobody','noKills'),medal('window','Finish without being detected','stealth')],
- news:{headline:'FRANK HAMER SEEN IN MISSOURI',body:'Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tyres. Asked if he was looking for the Barrow gang, he said that he was, and would say no more.'},
+ news:{headline:'FRANK HAMER SEEN IN MISSOURI',body:'Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tires. Asked if he was looking for the Barrow gang, he said that he was, and would say no more.'},
  epilogue:'The red pin on Hamer\'s map was on the Sailes Road, south of Gibsland.'};
 
 // Which crews may play, Bonnie's limp after the burn, and what other crews read. See "Any crew" in docs/ARCHITECTURE.md.

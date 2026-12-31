@@ -241,9 +241,9 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
   {cam:{at:{spawn:'pearl_washington'},from:[-2.2,1.7,3],look:{spawn:'pearl_washington'},fov:36},dur:6,lines:L(`pearl_washington: Look at that. The banker's dancing with my cook.`)}],
   {...cp,spawn:[soul('ruthanne2','woman_town','Ruthanne Poole',inn('juke_joint',0,-1)),who('pearl_washington',inn('juke_joint',2,1))]}),
  talk('ruthanne2',`ruthanne2: A man from New York just telephoned. He wants me to sing in forty cities, and my name would be on all the posters.
-  ruthanne2: But he says that there'd be a rope in most of the halls. You're famous. What's it like? Should I do it?`,{music:'sorrow'}),
+  ruthanne2: But he says that there'd be a rope in most of the halls. You've seen more of the country than I have. Should I do it?`,{music:'sorrow'}),
  pick('Ruthanne wants honest advice.',[
-  ['truth','"Everybody knows your face, and you can\'t live at home any more. I\'d stay here."','truth','show_ruth_stays',{sympathy:2}],
+  ['truth','"Everybody would know your face, and you could never live here in peace again. I\'d stay."','truth','show_ruth_stays',{sympathy:2}],
   ['go','"Do it. It\'s hard, but in forty cities they would have to print your real name."','go','show_ruth_goes',{sympathy:2}],
   ['ask','"Don\'t ask us. Ask yourself what you want, and make them agree to it."','ask','show_ruth_terms',{sympathy:3}]]),
  lab('truth'),end('truth','She stayed. She is a schoolteacher again, and she sings at Pearl\'s on Saturdays. People come from as far away as Memphis to hear her.'),jump('done'),

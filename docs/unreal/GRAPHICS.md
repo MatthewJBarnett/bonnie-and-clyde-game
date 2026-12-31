@@ -189,6 +189,26 @@ Now (`BCTitleShot.cpp`, numbers in `Content/Data/Look/title.json`, off with `bc.
 **Cost:** less than play: a lens of 44 degrees sees half as many houses as the game's 82. The player's body waits unseen behind the camera. It runs only alone and only on this computer; the world behind the title is thrown away when a game begins.
 **Look at first:** does the door open towards the person; does the car keep its lane; is the south side really lit, or do trees shade it.
 
+## Twelve views after every build
+`BC.Look <round> twelve_ quit` on the whole map (Grapevine alone knows only number 4). About five minutes. Send the folder `shots/look/<round>`; its `look.json` holds the frame times. `views.json` says for each what a photograph of the place would show; score with the table under "Scores", the lowest number counts. Cameras never move again.
+
+| | Morning | Midday | Evening |
+|---|---|---|---|
+| Towns | 01 Elm Street, 04 Grapevine (the title shot), 07 Gibsland | 03 West Dallas, 05 Joplin, 09 Boise City | 02 Commerce Street at dusk, 06 the house in Joplin |
+| Country | 11 bridge over the Red River | 12 oil field near Kilgore | 08 the road near Gibsland, 10 farm in the dust |
+
+The positions were checked against the building plan: no camera stands in a house. Trees, parked cars and the ground are not in that check. If one blocks a view in the first round, move the camera once, then never again.
+
+## Pictures for waiting
+Ten photographs of our own houses, cars and trees: `assets-src/postcards/cards.py` sets the scenes in Blender, `printing.py` prints them. Orthochromatic film (red turns dark, skies white), light that bleeds, grain, dust on the negative, warm black. `Content/Data/UI/still_<place>.png` with captions and one line of help in `stills.json`; the page is the interface's (`ui.md`, "Pictures while a map opens"). No cost while playing. New ones: add a function to `cards.py`, then
+`BC_THREADS=2 tools/blender.sh assets-src/postcards/cards.py <id>` and `python3 assets-src/postcards/printing.py <id>`. Set `BC_ART_ROOT` when SourceArt is in another checkout.
+
+## Two signs that wait for SourceArt
+Both are drawn or renamed here, but the pictures they end in lie in `SourceArt`, which this checkout does not have. Once, where SourceArt is, after this branch is merged:
+1. **WORSTED & SONS** (was TITCHE TAILORS): `/opt/blender/bin/python assets-src/buildings/paint_signs.py`, then the pieces of `signs.py` through `assets-src/buildings/build.py`. Until then the shop has no painted sign.
+2. **The Blue Eagle** (`art/blue_eagle_card.jpg`, our own drawing): `python assets-src/brands/print.py windowcards` (needs `skia-python`), then `python3 tools/worldgen/brands.py`. It hangs in 85 of 100 shop windows from 1 August 1933; half of them take it down on 1 May 1934. Until then nothing hangs there.
+Then import again: `import_art` (buildings), `brands`, `world_buildings`.
+
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
 

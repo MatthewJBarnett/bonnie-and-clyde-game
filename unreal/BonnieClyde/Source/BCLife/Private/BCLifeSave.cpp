@@ -324,7 +324,7 @@ FString UBCLifeSubsystem::ExportSave() const
 			const TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
 			Json->SetStringField(TEXT("id"), Pair.Key.ToString());
 			Json->SetStringField(TEXT("by"), One.Key.ToString());
-			Json->SetNumberField(TEXT("f"), RoundShort(One.Value));
+			Json->SetNumberField(TEXT("f"), FMath::RoundToDouble(One.Value * 100.0) / 100.0);
 			Prices.Add(MakeShared<FJsonValueObject>(Json));
 		}
 	}

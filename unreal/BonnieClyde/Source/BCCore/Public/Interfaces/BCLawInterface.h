@@ -502,6 +502,8 @@ public:
 	virtual void SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who = nullptr) {}
 	/** Agency: marshal, deputy, state, ranger, posse or guard. They hunt whoever is wanted and leave afterwards. */
 	virtual void SpawnPolice(FName Agency, const FVector& Near, int32 Cars) {}
+	/** Somebody who lies there and is not helped in time. True: the police were near and have taken them to a cell, alive. */
+	virtual bool CarryToCell(APawn* Helpless) { return false; }
 	virtual FString ExportSave() const { return FString(); }
 	virtual bool ImportSave(const FString& Json) { return false; }
 

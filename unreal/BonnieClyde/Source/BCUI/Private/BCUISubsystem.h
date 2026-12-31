@@ -155,6 +155,12 @@ struct FBCHudData
 	float Heat = 0.f;
 	int32 Hunter = 0;
 	bool bWanted = false;
+	/** 0 nobody is after them, 1 the police see them, 2 they search close by, 3 they search somewhere else. */
+	int32 Hunt = 0;
+	/** 0 to 1: how nearly the police have given up. */
+	float HuntOver = 0.f;
+	/** They sit in the car that the police are looking for. */
+	bool bCarKnown = false;
 
 	FVector Place = FVector::ZeroVector;
 	/** Of the camera. */
@@ -210,6 +216,19 @@ struct FBCHudData
 };
 
 /** The interface of one person at this machine. Lives as long as they do, across worlds. */
+/** A printed photograph for the time a map needs to open: Content/Data/UI/stills.json, written by the look director. */
+struct FBCStill
+{
+	/** As BCStyle::Brush finds it: T_UI_<name> or Data/UI/<name>.png. None: words on black. */
+	FName Picture;
+	FString Caption;
+	/** One line of help, with keys in braces. */
+	FString Help;
+	/** Where the words stand. */
+	bool bRight = false;
+	bool bTop = false;
+};
+
 UCLASS()
 class UBCUISubsystem : public UBCUIServiceBase
 {
@@ -277,7 +296,9 @@ public:
 	/** Leaves the title page for good and starts playing here. */
 	void EnterGame();
 	/** Dark until there is something to see: a body in the world, and in a new story the first scene. */
-	void DrawCurtain() { Curtain = 45.f; CurtainSeen = 0.f; CurtainWorld = GetPlayWorld(); }
+	void DrawCurtain();
+	/** The photograph over the curtain while a map opens. Null when none is shown. */
+	const FBCStill* GetStill() const { return bStill ? &Still : nullptr; }
 	/** Leaves the game with others and comes back to the title page. */
 	void LeaveGame();
 	/** The person has chosen a character, or keeps the one they have. */
@@ -362,9 +383,20 @@ private:
 		int32 Lines = 0;
 		/** Jobs that were pointed out in this world. */
 		TSet<FName> Jobs;
+		/** Seconds until the next idea of what else there is to do. Not Rest: news that matters does not wait for it. */
+		float NextIdea = 0.f;
 	};
 	FFirstSteps First;
+	FBCStill Still;
+	bool bStill = false;
+	FName LastStill;
 	void GatherRoute();
+	/** Sets the flag for a hint. */
+	void Point(const FVector& Position);
+	/** At the wheel, wanted, with a gun in the hand or just hurt: nothing opens by itself now. */
+	bool AreHandsFull() const;
+	/** Another photograph than the last time. BCUIStill.cpp */
+	void PickStill();
 	/** The small game, when nothing goes on: what else can be done here. True when something was said. */
 	bool SayWhatElse();
 	void AddSign(const FVector& World, FName Icon, const FString& Text, const FString& Sub, const FLinearColor& Colour, bool bEdge, float Alpha, float Bar);
@@ -443,6 +475,10 @@ private:
 	FName MissionShown;
 	uint8 MissionShownPhase = 0;
 	FName MissionTold;
+	/** A question that waits until the hands are free, and has been announced. */
+	FName ChoiceTold;
+	/** The flag on the map was set by a hint and not by the player: it gives way to a task. */
+	bool bOurFlag = false;
 	FName ChoiceShown;
 	float ChoiceAgain = 0.f;
 	FName ShopShown;

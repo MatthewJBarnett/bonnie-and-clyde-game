@@ -2,13 +2,14 @@ import {items} from './_kit.js';
 // gift: how much a gift raises the opinion of a person who would like it. likes: whose weakness it is.
 export default [...items('gift',`
 cigarettes|Pack of cigarettes|.15|.05|.04|10|focus=.2 gift=4 bribe=.5|smoke shape=small_box|They calm you down. Bonnie smokes this brand.
-cigar|Cigar|.10|.03|.02|10|focus=.1 gift=4|smoke shape=small_box|Bonnie held one for a photograph as a joke. She does not smoke them.
+cigar|Cigar|.10|.03|.02|10|focus=.1 gift=4|smoke shape=small_box|A cheap cigar. Give it to somebody who smokes them.
+> 1933-04-20 | Bonnie held one for a photograph as a joke. She does not smoke them.
 cigar_box|Box of Tampa cigars|3.75|1.60|.6|2|gift=14 bribe=6|smoke|Fifty good cigars. A present for an important man, or a bribe.
 tobacco_sack|Sack of tobacco|.05|.01|.03|12|focus=.15 gift=2|smoke shape=sack|Tobacco and papers for rolling your own cigarettes.
 pipe_tobacco|Tin of pipe tobacco|.12|.03|.08|8|focus=.15 gift=5|smoke|A present for somebody who smokes a pipe.
 snuff|Tin of snuff|.10|.02|.04|6|focus=.1 gift=4|smoke|Powdered tobacco. Some older ladies like it.
 matches|Box of matches|.05|.01|.03|10|light=1 fire=1|counter shape=small_box|For lighting a lamp, a fuse or a fire.
-lighter|Petrol lighter|1.95|.70|.06|1|light=1 fire=1 gift=9|counter shape=trinket|Makes fire even in the wind. A good present.
+lighter|Cigarette lighter|1.95|.70|.06|1|light=1 fire=1 gift=9|counter shape=trinket|Makes fire even in the wind. A good present.
 flowers|Bunch of wildflowers|.20|0|.2|3|gift=6 spoils=2|shape=bunch|A small present. You can also put them on a grave.
 roses|Dozen roses|2.50|.40|.7|1|gift=14 spoils=3|shape=bunch|Twelve red roses in a box.
 chocolates|Box of chocolates|.80|.30|.5|3|heal=12 gift=9|shape=box|A present that almost everybody likes.

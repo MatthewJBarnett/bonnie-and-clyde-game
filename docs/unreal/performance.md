@@ -145,6 +145,8 @@ About 40 KB/s for each guest in a chase, 200 KB/s for five. The processor is the
 | Copy of the world for guests | read 1 ms at a time, written to disk on another thread, 5 KB/s for five guests: `network-review.md`, fourth round |
 | Cars with players | sent to all guests at any distance: at most six, about 30 updates a second each |
 
+**Counted again for branch `next`, 31 December 2026 (estimates, nothing measured).** Bytes: nothing new that is sent every second; 33,000 B/s for each guest and 165 KB/s up stay. Processor of the host with six players in Dallas: the new faces, steps and glances of townspeople are worked out only near the host's own camera (22 m, faces 12 m), the choice of steps for all 110 people costs about 0.1 ms, the calendar and the openings less than 0.05 ms once a second. A guest pays the same near their own camera. `Scripts/net_soak.py` prints bytes and the longest frame of each player.
+
 ## 7. Measuring, ten minutes
 Needs `BC_World`, built with the new buildings. Use a `-game` window or a packaged build: the editor costs several ms and keeps its own graphics settings.
 1. Start alone as host. Charger in, other programs closed, window as large as the screen.
@@ -353,6 +355,93 @@ The numbers in the last column are estimates. What saves more than half a millis
 - Crowd by instances: exists since the first version (`UInstancedSkinnedMeshComponent`). 5.9 moves its levels of detail to the render thread and lets the clips of such people blend; both without work from us.
 - Merging small props: things of one mesh and one material are one component for each 64 or 128 m already. Only meshes that the new list shows with many sections are worth merging.
 - 5.9 also makes the page work of virtual shadows cheaper and Lumen's rays need less of the processor. Medium and Low get faster, softer sun shadows by themselves.
+
+## 14. What everything new on `next` costs in Grapevine, 31 December 2026 (estimates, nothing compiled or measured)
+M5 Max, Ultra, 2560x1440. Milliseconds a frame at the place where it is felt most. Counted from the files: houses, doors, meetings, size of the recordings. The rest is read from the code. The three times run beside each other, so the largest one counts and not the sum of a row.
+
+| New | Game thread | Render thread | Chip | Memory | Levels |
+|---|---|---|---|---|---|
+| 36 more lots (237 instead of 201): 59 of 306 buildings, 212 of 1,456 doors, 16 more pieces of ground | 0 to 0.1 | 0.1 to 0.4 | 0.2 to 0.8 in Dallas and West Dallas, about 0 on Main Street | 20 to 60 MB | all, they are part of the map |
+| Contact shade | 0 | 0 | 0.1 to 0.25 | 0 | High and up |
+| Age of walls | 0 | 0 | 0.05 | 0 | High and up |
+| Pores | 0 | 0 | 0.05 in a portrait | 0 | High and up |
+| Wear of rooms | 0 | 0 | 0.05 indoors | 0 | High and up |
+| Places: soot, moss, drifts, air | below 0.05 | 0 | 0.05 | 0 | all |
+| Dust over the ground, dust in beams | 0 | 0 | about 0, the fog is there anyway | 0 | all |
+| Lamp over the dials | below 0.02 | below 0.05 | 0.05 to 0.1 beside a car at night | 0 | High and up |
+| People who look, lean, blink, start | 0.2 to 0.6 at full distance, about half at 0.7 | 0 to 0.2 | 0 to 0.2 for faces | below 5 MB | nearer on low levels |
+| 16 meetings, one at a time: two to six people, a car | 0.3 to 1.0 while one goes on | 0.2 to 0.6 | 0.2 to 0.5 | what the people wear is loaded already | all, they are the game |
+| Voices | below 0.05 | 0 | 0 | 5 to 10 MB for the running mission, streamed; 340 MB of recordings before they are packed | all |
+| Title shot | nothing while playing; behind the title less than a street in play | | | 0 | all |
+| **Together, a bad moment in Dallas** | **0.7 to 1.8** | **0.5 to 1.7** | **1.0 to 2.3** | **50 to 100 MB** | |
+| **Together, Main Street at noon** | **0.2 to 0.6** | **0 to 0.3** | **0.3 to 0.6** | the same | |
+
+**Proposal, and set so in `DefaultScalability.ini`, `EffectsQuality`**, until it has been measured:
+
+| | Low | Medium (MacBook with a base M5) | High, Ultra (Ultra: MacBook with an M5 Max) | Cinematic |
+|---|---|---|---|---|
+| `bc.Look.Contact`, `.WallAge`, `.RoomWear`, `.Pores`, `bc.DashLight` | off | off | on | on |
+| `bc.AI.Life`, part of 22 m and of 12 m for faces | 0.4 | 0.5 | **0.7: 15 m and 8 m** | 1 |
+| `bc.AI.FullRadius`, full bodies for passers-by | 0.6 | 0.7 | 1 | 1 |
+
+Why so: on the M5 Max the processor was behind (37 ms a frame, 17.5 of the chip), so there only what costs the processor is shortened; the surfaces are what makes the picture look real and cost the chip half a millisecond together. The base M5 has a quarter of the graphics cores or so, there they would be two.
+**One thing the switch does not save:** the materials ask how near the next surface is before they look at `Contact`. What that question costs cannot be seen by switching. If `new 1` saves next to nothing and the ground pass is still dear, the material has to be built without it for the low levels.
+
+**Measuring all of it: `Scripts/measure_new.sh`**, one command, about 15 minutes, ends by itself after 19 at the latest. Six places (noon, sunset, bank, West Dallas, Dallas, a lit car at night), each new thing switched off once, houses hidden once; then the title. Send **`Saved/Profiling/BCPerf/new_send_back.txt`**. In a running game: `BC.Perf.Passes west dallas new`. The 36 lots cannot be hidden alone, because pieces of neighbours share a component: "all houses hidden" in Dallas and West Dallas is the upper limit, and about a fifth of the buildings are new. Voices and meetings are not switched: meetings show in `Scripts/soak.sh`.
+
+## 15. Long evenings: four hours, six players (31 December 2026; read and reckoned, minds measured, nothing run in Unreal)
+A minute of play is an hour of the game, so four hours are ten days. Everything that can pile up, and what ends it. **New** means that it had no end before.
+
+| What | Limit by number | by age | by distance | Where |
+|---|---|---|---|---|
+| **Burnt cars. New** | 10 | 8 min | 150 m, and nobody looks that way within 400 m | `UBCVehicleSubsystem::TidyUp`, Project Settings BC Vehicles, Tidying |
+| **Cars somebody has left behind. New**: until now every stolen car and every car of a dead driver stood there for ever, 40 parts each | 24, and the last 2 of each player. The crew's own always stay | 15 min | 250 m, as above. Never one with a sack in it or one of a mission | the same |
+| **Sacks on the ground. New** | 40, the poorest goes first (a saved game takes 60) | none | 200 m | `UBCInteractionSubsystem::TidyBags` |
+| **Small things that did not fit into a pocket. New** | | 30 min | | `SpawnPickup` |
+| Guns on the ground | **60, new** | 5 min, 10 for one left on purpose | | `BCWeaponPickup.cpp` |
+| The dead | all people together 110 | 4 min, or 1 when all have gone | 25 m, 60 m | `UBCPeopleSubsystem` |
+| What a mission leaves | | `CleanSeconds` | `CleanDistance` | `UpdateLeftovers` |
+| Police: men, cars | 26, 14 | 2 min, 4 min after they are done | | `BCLawDirector` |
+| Parts of cars, bullet holes, dents | 128 holes, 6 dents a car | 60 s for parts | | `BCVehicles` |
+| Marks and blood, fires, gas, blasts, broken things | 260, 48, 12, 24, 400 | seconds to minutes | | `BCCombat` |
+| Felled plants | 800 | | | `BCFoliageManager` |
+| Facts people talk about | **400, new** (could reach 1,000 and more, 400 hours each) | 192 to 400 hours | | `UBCLifeSubsystem::Forget` |
+| Stories in the papers, sent to all | 24 | 192 hours | | `Press` |
+| The dead of the legend, sent to all | **60, new** | | | `FBCLegend` |
+| Tales, notes of the police, deeds in the record | 24, 110, 80 | days | | `BCLegend`, `BCWord`, `BCRecordComponent` |
+| Ripples kept | only deeds somebody still feels: at most one for each place, owner and town | | | `FBCRippleWeb` |
+| Shares of old robberies | **24, new in memory**, was so in the save | | | `NewJob` |
+| Film: rolls, negatives on disk | 24, 400 | | | `BCMinigames` |
+| Sounds that go on, notes on the screen, hints waiting | 96, 8, 4 | | | `BCAudio`, `BCUI` |
+| Pieces of the map that were left | | next round of garbage | | below |
+
+**Memory of the host.** Pieces of the map that nobody is near any more leave memory only with the next round of garbage. That waited until the host's player stood still, 5 minutes at the longest. In 5 minutes at 100 km/h a car goes 8 km: more than once across the map, and a host does it for every guest. **New:** a round also comes when 2 GB have been added since the last one (0.8 GB with 18 GB of memory or less), 75 s apart at least. It costs one longer frame while driving; `soak.txt` names it. After that there is nothing left in the list above that grows without end, so over a long day the memory should stay within 1 GB of what it was after the first hour (estimate).
+
+**Saving.** Modules are read about 1 ms at a time, but one module in one piece: life, the minds and the law are the largest. The slowest is now written to the log and into the report. Packing a guest's copy took some milliseconds in the middle of a frame, for two guests every ten seconds: **now on another thread.** The minute's file was there already.
+
+**What happens when there are very many**
+| | 100 | 300 | 1,000 | |
+|---|---|---|---|---|
+| Minds of strangers players have talked to (besides the 157 of the content) | 1.7 us a turn, save 11 KB | 2.8 us, 12 KB | 4.1 us, 12 KB; a whole day costs 2.6 ms | **measured** with the real C++ (`tools/minds-check`, on our Linux computer). Only 40 stay awake. With 3,000 one turn in a thousand takes 0.4 ms |
+| Writing their text, once an hour | 0.9 ms | 1.2 | 1.7 | measured |
+| Notes of the police, with 400 facts | 0.1 ms each time the papers look | 0.4 | 1.2 | measured with a stand-in of the same size. The game stops at 110 |
+| Facts, with 110 notes | 0.03 ms | 0.1 | 0.4 | the same. Stops at 400 |
+| Ripples | | | | cannot happen: at most one for each of 69 places, their owners and the towns |
+
+**Proof:** `python3 Scripts/net_soak.py --players 6 --only join,long --long 240` (with 2 players and `--long 60` first). Robots walk about, the host steals and leaves a car every four minutes and is wanted in between. Twelve lines tell memory, objects, actors, cars, size of the save, its slowest part. It fails above 0.5 GB, 5,000 objects or 150 KB of save an hour, or with more than 60 cars.
+
+### Across the whole map at 100 km/h
+28 m a second. The map is 5 km wide and has 63 km of roads. Reckoned from `network.json` and `buildings.json` for every second of every road:
+
+| What | Loaded within | Seconds before the car is there | New in one second: usual, 95 of 100, worst |
+|---|---|---|---|
+| Ground, roads in pieces of 160 m, bridges, houses outside | 600 m | 21 | houses: 0, 20, 42 (camp and cement works in West Dallas) |
+| Rooms | 200 m | 7 | houses: 0, 15, 34 |
+| Trees near by; plants that stop a car | 450 m; 130 m | 16; 4.7 | |
+| Real parked cars | 90 m | 3.2 | one in a tenth of a second |
+
+**Is the road there before the car?** Yes, by reckoning: in Dallas about 170 parts of houses a second must be registered, 8 to 17 ms of work; 2 ms of each frame are allowed, 60 to 120 a second, so there are at least three to seven times as much. If the disk stands still, the engine waits with the whole picture as soon as something is missing within 150 m (`wp.Runtime.BlockOnSlowStreaming`), and a car without ground under it is held, or put back on the road (`WatchGround`). On a host that waiting stops all six, also when it is for a guest.
+**A guest far from the host** costs the host (estimate): 1.4 ms of the game thread, 0.3 GB in the country to 1 GB in Dallas, nothing of the graphics chip, 33 KB/s. The engine loads the surroundings of every player on the host (`wp.Runtime.EnableServerStreaming`) and lets them go again (`...StreamingOut`). Both are on; without them the host would hold the whole map.
 
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

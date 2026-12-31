@@ -53,7 +53,7 @@ Thanks. I didn't think you'd get to me in time.
 This is a robbery. It's the bank's money, so don't get shot for it.
 Put your hands on the counter. We'll be gone in two minutes.
 > paid
-That will pay for tyres and gas. I'm giving some to my mother.
+That will pay for tires and gas. I'm giving some to my mother.
 > escaped
 They stopped following us at the bridge. We're safe for now.
 I can't hear any cars behind us. We lost them.
@@ -72,7 +72,7 @@ Joplin's good for us. We can be in Kansas or Oklahoma in ten minutes.
 > arrive town:gibsland
 It's quiet here. We'd hear a police car long before we saw it.
 > rain
-The rain's good for us. It will wash away our tyre tracks.
+The rain's good for us. It will wash away our tire tracks.
 > dust
 I can't see the road, but I remember it. Keep talking to me.
 > special

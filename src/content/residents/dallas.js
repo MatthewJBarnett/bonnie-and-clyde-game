@@ -2,7 +2,7 @@
 import {residents} from './_kit.js';
 export default residents(`
 marco_bellini|Marco Bellini|man_town|47|m|home:dallas:north|dallas_cafe|kind gossip brave
-@ Broad, bald, flour to the elbows, a waxed moustache, apron over a good waistcoat.
+@ Broad, bald, flour to the elbows, a waxed mustache, apron over a good waistcoat.
 ~ .92 1.1 Warm Italian-Texan baritone. Always cooking while he talks.
 # Came from Italy through Galveston in 1907. Runs the cafe where policemen, criminals and office clerks all eat. He allows no guns at the tables.
 * 0-5 home sleep; 5-6 dallas_market shop; 6-15 work cook; 15-16 dallas_barber talk; 16-21 work serve; 21-22 dallas_boxing watch; 22-24 home sleep; 9-12 dallas_barber play sun; 21-23 dallas_jazz listen fri
@@ -187,7 +187,7 @@ q I tell customers that the third chair is broken. It isn't. I just don't want a
 > roy_teller Captain Teller talks a lot while I shave him. He says he's going to buy a third house.
 > sol_adler Sol Adler cheats at chess. He moves the pieces when he thinks I'm not looking, but I can see him in the window.
 > pearl_washington I nearly married Pearl Washington in 1899, before I met Bessie. Bessie still gets angry about it.
-! robbery dallas_bank trust:40 | A man from the Merchants Bank told me something while I shaved him. The armoured car comes on Mondays, and the vault stays open for an hour while they count the money.
+! robbery dallas_bank trust:40 | A man from the Merchants Bank told me something while I shaved him. The armored car comes on Mondays, and the vault stays open for an hour while they count the money.
 ! lore search:dallas_barber | Under the third chair: a list of twenty-nine names with train times. For eleven years Moses has helped people get out of town before a lynch mob or a false arrest could reach them. All of them got away.
 ? money 12 | I have to pay the bank twelve dollars by Friday, or I lose my shop. I don't want to ask my friend Sol, because he can't afford it. Can you help me? | Thank you. I can keep the shop open another month. You can always hide here.
 
@@ -371,7 +371,7 @@ t Somebody left us bandages and money. I know it was you, and I'm not going to a
 k I operated on the man you shot for forty minutes, and I couldn't save him.
 p Go to ward three, lie down in the last bed and pull the sheet over your head. I'll say you're infectious.
 q June Hadley, whom I trained, works in the relief camp near Boise City. She writes that she's fine, and I don't believe her. I think she's ill.
-+ sm_moonshine_jake Nine men were paralysed by that poisoned whiskey. Two of them can feel their feet again.
++ sm_moonshine_jake No new men with jake leg have come in since you found out where that poisoned ginger was made.
 > mick_dolan Mick Dolan, the foreman at the cement plant, says the dust is harmless. He has a bad cough himself.
 > hollis_finch Doc Finch in Joplin treats outlaws in secret. When a wound is too bad for him, he sends the patient to me.
 ! lore trust:45 | I signed a death certificate for a miner who's still alive. The company was going to send him back down the mine, and it would have killed him. I've done that ten times now.
@@ -440,7 +440,7 @@ g Stand still and turn round, please. Who made this suit? It does not fit you.
 g You wear a forty, but you need a thirty-eight.
 w I sewed a hidden pocket into your jacket. The police will not find it.
 c I have no time for you. I am busy until autumn.
-m Come in the morning for a fitting. I need daylight to see the colours.
+m Come in the morning for a fitting. I need daylight to see the colors.
 n I am sewing mourning clothes tonight. They need them by tomorrow.
 o Please do not move, or I will stick the pin in you.
 r You should not wear good wool in the rain. It will shrink.
@@ -550,14 +550,14 @@ r It's always full when it rains. People come in to get dry.
 h It's twenty degrees cooler inside, so come in, even if you don't like the film.
 x You robbed the box office, and now my boss thinks I helped you.
 t I put you on the free list as Mr. and Mrs. Smith. You can come any time.
-k People in the queue were talking about that shooting as if it were a film. I had to go outside.
+k People in the line were talking about that shooting as if it were a film. I had to go outside.
 p You're in the newsreel tonight, right after the swimming contest. Leave now, before somebody recognises you.
 q A young man comes every Tuesday, and he never watches the film. He looks at me. I've started to dress up on Tuesdays.
 b You always watch the actresses so closely. Did you ever want to be in the pictures?
 > lonnie_tate Lonnie Tate, the barber's nephew, comes every Tuesday. He hums along with the music, and he's a good singer.
 > knuckles_doyle My uncle Knuckles paid for my piano lessons. He says the money came from raffles, but I know it was his.
 ! lore overhear:dallas_theatre | A cinema in Chicago that still shows silent films has offered Hazel a job as a pianist. The letter came a month ago. She hasn't answered it, because she doesn't want to leave Lonnie Tate.
-? item camera_film 1 | They're going to sell the old theatre organ for scrap. I found a camera, but I need a roll of film to take a picture of it first. | It's a good picture. I'll hang it over the piano.
+? item camera_film 1 | They're going to sell the old theater organ for scrap. I found a camera, but I need a roll of film to take a picture of it first. | It's a good picture. I'll hang it over the piano.
 
 otto_brandt|Otto Brandt|worker|41|m|home:dallas:west|dallas_garage|honest poor secretive stubborn
 @ Square, oily to the hairline, one brown eye and one glass eye, a St. Christopher medal on his cap.

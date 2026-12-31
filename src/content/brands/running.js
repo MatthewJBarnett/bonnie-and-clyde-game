@@ -134,7 +134,7 @@ export default running(`
 == sure_pane | You'll See It Coming | A glass firm which sends thank-you notes.
 [-] window_card @ dallas_garage : SURE-PANE CAR WINDOWS. YOU'LL SEE IT COMING.
 [deed=robbery count=3] window_card @ dallas_garage : SO MANY BROKEN CAR WINDOWS! WE HIRED A SECOND MAN.
-[deed=robbery count=10] window_card @ dallas_garage : SURE-PANE CAR WINDOWS THANKS BONNIE AND CLYDE FOR THEIR SUPPORT.
+[from=1933-04-20 deed=robbery count=10] window_card @ dallas_garage : SURE-PANE CAR WINDOWS THANKS BONNIE AND CLYDE FOR THEIR SUPPORT.
 [from=1934-04-02] window_card @ dallas_garage : SURE-PANE. CAR WINDOWS.
 == chain | Do Not Break It | A chain letter eats a parish.
 [-] mailbox @ gibsland_store : POST OFFICE. Quiet this week.

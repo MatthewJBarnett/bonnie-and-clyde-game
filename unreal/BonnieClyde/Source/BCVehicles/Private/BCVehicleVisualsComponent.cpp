@@ -30,7 +30,7 @@
 namespace
 {
 	TAutoConsoleVariable<float> CVarBeamDust(TEXT("bc.BeamDust"), 1.f, TEXT("How plainly the beams of headlights show in the dust that wheels throw up. 0: only in fog."), ECVF_Default);
-	TAutoConsoleVariable<float> CVarDashLight(TEXT("bc.DashLight"), 1.f, TEXT("The small lamp over the dials, which shows the driver's face at night. 0: off."), ECVF_Default);
+	TAutoConsoleVariable<float> CVarDashLight(TEXT("bc.DashLight"), 1.f, TEXT("The small lamp over the dials, which shows the driver's face at night. 0: off."), ECVF_Scalability);
 
 	/** Custom primitive data. 0 to 9 are shared by all master materials (CPD in bc/materials.py); the dents are read by the bent masters of bc/vehicles.py. */
 	namespace Slot

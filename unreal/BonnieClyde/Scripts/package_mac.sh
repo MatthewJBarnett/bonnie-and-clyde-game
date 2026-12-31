@@ -76,6 +76,7 @@ rm -rf "$OLD"
 if ! find "$APP" "$(dirname "$APP")" \( -name '*.utoc' -o -name '*.pak' \) -size +1M 2>/dev/null | grep -q .; then
 	stop "$APP was made, but the game data is not in it."
 fi
+find "$APP" \( -name '*.utoc' -o -name '*.pak' \) -size +1M 2>/dev/null | grep -q . || echo "NOTE: the game data lies beside the app and not in it. Give away the whole folder $(dirname "$APP"), never the app alone."
 BINARY="$(find "$APP/Contents/MacOS" -type f -perm -u+x | head -1)"
 lipo -archs "$BINARY" 2>/dev/null | grep -q arm64 || stop "$BINARY is not for Apple chips."
 # Apple chips start only signed programs. "-" signs for nobody: no account, no certificate.

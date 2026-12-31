@@ -3,7 +3,7 @@ Asked for by Matthew: Bonnie and Clyde can live past 23 May 1934, and it is hard
 Files: `story_7_the_other_road.js`, the hidden check near the end of `st_32_black_lake`. Tool: `node tools/secret-ending.mjs` reads the conditions out of the missions, lists where each is set, and plays random games. `lint-missions.mjs` fails if no road leads there or if 2% of random games get in.
 
 ## What happens
-On Monday night Ava Methvin, Henry's mother, walks through the rain to the Cole house and says that she would not come on Wednesday. If they stay away, Ivy hangs for warning them. So they send what Hamer always asks about: the car. Two straw people in their clothes roll down the Sailes road. The guns on the back seat go off in the fire, so nobody goes near until it is under the bayou. The dead are two sacks of chaff.
+On Monday night Ava Methvin, Henry's mother, walks through the rain to the Averill house and says that she would not come on Wednesday. If they stay away, Ivy hangs for warning them. So they send what Hamer always asks about: the car. Two straw people in their clothes roll down the Sailes road. The guns on the back seat go off in the fire, so nobody goes near until it is under the bayou. The dead are two sacks of chaff.
 **What it costs:** the Ford, the guns, the saxophone, every poem, their names, being asked about, and both mothers. On Saturday they walk past Emma's gate through the crowd that has come to see their own funeral, hear Cumie shout across the street that she is putting on some RED BEANS, and may not turn their heads. Thirteen years later Bonnie pours coffee for a policeman while a man tells her that Bonnie Parker smoked cigars. She may not correct him.
 **What people believe:** the papers: shot, burned, drowned, two shut coffins. Mr. Purvis says once, truthfully, "Not fit to be seen, and the families want it closed." No body is ever claimed, and nobody dies for them.
 **Hamer:** two laced shoes by the pedals, and Barrow drove in his socks. He says nothing. He sits outside Emma's gate, because they always go home, and they do not come. "That's how I'll know." He was hired to make it stop, and it stopped. Years later there is a head of lettuce on the gatepost.
@@ -34,14 +34,14 @@ Then, at the door: give Ava a chair and ask her nothing.
 | Chapter | Hard because | If it goes wrong |
 |---|---|---|
 | `st_34_the_wheel` 22 May | a town full of strangers, counting six men in the dark, walking the grade; then everything loved goes in the car. Being seen once leaves a last, shorter chance. Keeping one poem back, twice, ends it | back to `st_33_sailes_road`: "It might be only a wheel" |
-| `st_35_sixteen_seconds` 23 May | behind six rifles on one leg; not whistling while a child is on the road (if nobody answers, she whistles too soon); three things in sixteen seconds | heard on the hill twice, or whistling too soon: back to `st_33`. From the burning rag on: the checkpoint |
+| `st_35_sixteen_seconds` 23 May | behind six rifles on one leg; not whistling while a child is on the road (if nobody answers, she whistles too soon); three things one after the other, each with its own few seconds | heard on the hill twice, or whistling too soon: back to `st_33`. From the burning rag on: the checkpoint |
 | `st_36_red_beans_again` 26 May | Emma's back step, a street with Hamer in it, and one choice that turns her head if nobody answers | turning round is a fifth, short, sad ending, `the_porch`: tried and executed. Death again, one year later |
 | `st_37_two_cups` outside the calendar | nothing. It is a morning | |
 
 There is no fight in them, and no way to win one: everybody is disarmed. Any party can play: whoever is not Clyde or Bonnie carries, watches, counts and distracts, and the characters nobody plays are played by the computer. The lines are written for the two, like the rest of the story.
 
 ## What a normal player may notice
-After the ordinary ending, page nine of the newspaper: Mrs. Ava Methvin had walked as far as their gate on the Monday night, in the rain, stood there some time, and gone home again. She was not asked why.
+After the ordinary ending, page nine of the newspaper: Mrs. Ava Methvin had gone to their house on the Monday night and had turned round at the gate. Then one person says one sentence: whoever stands for the first of the twelve conditions that was missing ("They left us on a bridge in the rain. I didn't owe them a favor."). That is the only place that says what it was, it comes afterwards, and it never says that there is another ending. A second game can therefore be played better; no menu, trophy, list or journal entry knows of it. If all twelve were right and something went wrong later, nobody says anything.
 
 ## Numbers (30 December 2026, `node tools/secret-ending.mjs`)
 | Player | Door opens | Ending | Within two games |

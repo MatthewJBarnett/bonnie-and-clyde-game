@@ -59,7 +59,7 @@ b Sit here by me, Bonnie. There are no other young women around here to talk to.
 > silas_crane I taught Silas Crane to read when he was a boy. He was kind then. Now he takes our neighbors' farms.
 > clem_yoder My husband Clem's hiding something from me. He's praised my cooking three days running, and he never does that.
 ! robbery boise_bank trust:30 | Mr. Crane keeps all the mortgage papers in the bank safe, with the cash. If somebody burned those papers, half the farmers in this county would be free of their debts.
-! lore search:boise_store | In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written "too thin".
+! lore search:boise_store | In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written "too thin".
 ? item buttermilk 2 | There are nine small children at the relief camp, and the cow has stopped giving milk. Could you bring me two bottles of buttermilk? | They drank it all. Thank you. That will do them good.
 
 silas_crane|Mr. Silas Crane|banker|58|m|boise_hotel|boise_bank|greedy lawful proud bitter|wealth=1
@@ -141,7 +141,7 @@ k I once shouted at a sick man about hell, and he died terrified. I thought I wa
 p There is a ring in the floor under the third pew. Lift it and climb down. The people in the cellar will not betray you.
 q Everyone in this county wears patched shoes, but Mr. Crane sits in my front pew with new ones. I wonder who paid for them.
 + sm_dustbowl_pike I feed people upstairs now, and I need not hide them any more. The soup is still bad.
-+ sm_moonshine_dry That new organ was full of whiskey bottles. We sent it back, so I must lead the singing myself.
++ sm_moonshine_dry That new organ was full of whiskey bottles. I sold it, so I must lead the singing myself.
 > silas_crane Mr. Crane sings in my church every Sunday, and on Monday he puts families out of their homes.
 > wes_tolliver Wes Tolliver flew his airplane over my church upside down during the sermon. Everybody ran outside to look.
 ! lore overhear:boise_church | At three in the morning there are voices under the tabernacle floor. A woman says, "You have put sugar in the soup again, Brother Pike."

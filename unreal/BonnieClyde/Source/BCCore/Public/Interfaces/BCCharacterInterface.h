@@ -7,6 +7,7 @@
 class AActor;
 class AController;
 class APawn;
+class APlayerState;
 class UPrimitiveComponent;
 class USceneComponent;
 class USkeletalMeshComponent;
@@ -161,6 +162,11 @@ public:
 	virtual void SetMovementLocked(FName Source, bool bLocked) = 0;
 	/** Plays a clip from the animation set for everyone, late joiners included if it loops. */
 	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) = 0;
+	/**
+	 * The hands go to At in the world: the knob of a door, a drawer, a dial, somebody's hand. With the clip of that name where there is one, and by itself where
+	 * there is none; "reach" is only a hand that goes there and back. A loop goes on until StopClip.
+	 */
+	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) { PlayClip(Clip, true, bLoop, 1.f); }
 	/** As PlayClip, with a root motion clip that is warped so that it ends at Target. The clip needs a Motion Warping window called "Target". */
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
 	virtual void StopClip(FName Clip) = 0;
@@ -219,6 +225,8 @@ public:
 	virtual void RequestCast(FName CastId) = 0;
 	/** Asks the server to swap with the partner. */
 	virtual void RequestSwitchCharacter() = 0;
+	/** Server, for missions: the story decides who is played, also with stars on the head, and nobody has to ask. Not in handcuffs or a cell. bPartner: into the body of the partner. */
+	virtual void ChangeForStory(FName CastId, bool bPartner) = 0;
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
@@ -254,6 +262,8 @@ public:
 	virtual void GetParty(TArray<APawn*>& Out) const = 0;
 	/** The computer-controlled partner, or null. */
 	virtual APawn* GetPartner() const = 0;
+	/** Any machine: why this player may not become somebody else now, in a sentence for them. Empty when they may. The law files people by their name in the cast. */
+	virtual FString GetSwitchProblem(const APlayerState* Player, bool bStory = false) const { return FString(); }
 	/** Healthy again at the nearest doctor, or at the nearest police station after an arrest. */
 	virtual void Respawn(APawn* Person, bool bCustody) = 0;
 	/**

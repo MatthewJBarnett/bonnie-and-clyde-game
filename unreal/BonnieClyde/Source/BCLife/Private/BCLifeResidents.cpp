@@ -1,5 +1,6 @@
 // Where the residents are: their day, their ways through the map, and the one body each of them has while a player is near.
 
+#include "BCCarYears.h"
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLegendBook.h"
@@ -558,7 +559,8 @@ void UBCLifeSubsystem::Embody(FBCResidentState& Resident)
 	{
 		FTransform Road;
 		const bool bPoor = Person.Traits.Need > 0.4f;
-		const FName Model = Person.bRich ? FName(TEXT("packard")) : bPoor ? FName(TEXT("ford_model_t")) : Person.Preset == TEXT("farmer") || Person.Preset == TEXT("worker") ? FName(TEXT("truck_flatbed")) : FName(TEXT("ford_model_a"));
+		const ABCGameState* Dates = GetWorld() ? GetWorld()->GetGameState<ABCGameState>() : nullptr;
+		const FName Model = Person.bRich ? BCCarYears::Fit(TEXT("packard"), Dates ? Dates->GetDateDay() : 0) : bPoor ? FName(TEXT("ford_model_t")) : Person.Preset == TEXT("farmer") || Person.Preset == TEXT("worker") ? FName(TEXT("truck_flatbed")) : FName(TEXT("ford_model_a"));
 		if (!Minds->FindRoadPoint(Resident.Position, 4000.f, Road) || IsWatched(Road.GetLocation(), 6000.f))
 		{
 			return;

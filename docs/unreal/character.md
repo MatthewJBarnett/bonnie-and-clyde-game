@@ -106,6 +106,17 @@ Bleeding out 45 s, reviving 4 s, waiting for a lost player 30 s: `DefaultBCChara
 6. Python: names of the Interchange pipeline properties, `override_pipelines`, `use_custom_primitive_data`, `MSM_CLOTH`. Each unknown property logs a warning and the script goes on.
 7. The sign of mouse Y and `MouseSensitivity` (2 degrees for each unit), and which way fingers curl.
 
+## Steps, voices and bangs (31 December 2026, written, not compiled)
+- **Steps** (`FBCLocomotionNode`): steps per second follow from the ground that the mixture of clips shown now covers, with the size of the body and the direction. Slow walking means shorter steps. From standing one foot stays and the other goes first. New clips start in phase (they always started at 0).
+- **Feet** (`FBCBodyNode::Rest`): below 190 cm/s in a stop, and standing, a foot holds and then takes one small step to its place instead of gliding. A foot that swings low is no longer taken for one that stands.
+- Stand-in simulation, slide in cm before / after, with acceleration 900 and braking 1000 cm/s2: walk start 63 / 10, stop 3 / 2 (stops: see below); run start 32 / 18; sprint start 30 / 16. Walking steadily at 150 cm/s: 24 / 6 cm per metre.
+- **Stops** (`FindStop`, `Rest`): with the input gone and the brakes on, the way that is left follows from braking and friction. The front foot lands where it will stand, the other lets go of the ground heel first when it trails by 36 cm and lands beside it a tenth of a second later. Any input ends it in the same frame. On other people's machines a stop is guessed from hard braking.
+- Stops now, mean over ten phases of the step: walk 0.2 cm, run 3.5 (was 24), sprint 5 (was 31, single phases up to 13), run sideways 4, run back 5.4, walking and aiming in all directions under 3.5. Steady sideways and backward steps, aiming too: 0.3 to 1.1 cm per metre; running sideways 14. New input in the middle of a stop: 20 to 45 cm until the new run is under way, no jump of a foot.
+- **Changing character**: not in handcuffs or a cell, and not with a star or more; the player is told why (`GetSwitchProblem`). Missions use `ChangeForStory`, which ignores stars but not custody.
+- **Face**: mouth by `FBCLipSync` (BCCore), the same as for townspeople; loudness by `SetVoiceLevel`.
+- `NoticeVoice`: head and eyes turn to whoever speaks beside them, unless they aim, run or have another gaze target. `NoticeBang`: a start at shots, explosions and horns, only with empty hands.
+- Test: walk, run and sprint, stop each, from the side at 5 m; walk sideways and back; turn on the spot; stand on stairs. Then let a partner speak, and fire beside an unarmed player.
+
 ## Test first (30 December 2026)
 Build C++, run `tools/blender.sh assets-src/cast/anim.py build`, delete `Content/Generated/Characters` and `Saved/bc_characters.json` once, then `materials`, `characters`.
 1. Log of `characters.py`: vertices for each level, no "no clips for", no "no skin material".

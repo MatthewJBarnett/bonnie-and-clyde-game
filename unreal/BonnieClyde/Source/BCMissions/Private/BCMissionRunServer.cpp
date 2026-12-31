@@ -267,6 +267,9 @@ void ABCMissionRun::OpenStage(int32 Index)
 	StageKills = 0;
 	bSeenNow = false;
 	FarFor = 0.f;
+	LoadStrain = 0.f;
+	bLoadKnown = false;
+	bLate = false;
 	LookReach = 0.f;
 	NobodyFor = 0.f;
 	bWasNear = false;
@@ -830,7 +833,11 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		CloseStage(NAME_None);
 		return;
 	}
-	if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f)
+	if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f && Stage->bArriveLate)
+	{
+		BeLate(*Stage);
+	}
+	else if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f)
 	{
 		if (Stage->bGoesOnWhenLost)
 		{
@@ -1027,6 +1034,29 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 				return FailWith(TEXT("Nobody was supposed to die."));
 			}
 			break;
+		case EBCFailKind::Fragile:
+			if (const FBCMissionSlot* Slot = FindSlot(Condition.Key); Slot && Slot->Actor.IsValid() && DeltaSeconds > 0.f)
+			{
+				// A person suffers what the car does that they sit in.
+				const AActor* Ride = BCMissionWorld::VehicleOf(Slot->Actor.Get());
+				const FVector Velocity = Ride ? Ride->GetVelocity() : Slot->Actor->GetVelocity();
+				// A guest's car stands still to the bit when their packets stay away, and goes on at full speed with the next one. That is the line and not the driver.
+				const bool bLineHeld = Velocity.IsZero() != LoadVelocity.IsZero() && FMath::Max(Velocity.SizeSquared2D(), LoadVelocity.SizeSquared2D()) > FMath::Square(200.f);
+				if (bLoadKnown && !bLineHeld)
+				{
+					// Sharp turns, hard brakes and blows. What an easy driver does, up to 600 cm/s2, costs nothing.
+					const float Force = static_cast<float>((Velocity - LoadVelocity).Size2D()) / DeltaSeconds;
+					LoadStrain = FMath::Max(0.f, LoadStrain + (FMath::Clamp((Force - 600.f) / 600.f, 0.f, 12.f) * 0.5f - 0.02f) * DeltaSeconds);
+				}
+				LoadVelocity = Velocity;
+				bLoadKnown = true;
+				SetMeter(FMath::Min(LoadStrain, 1.f), Condition.Label.IsEmpty() ? TEXT("Slipping") : *Condition.Label);
+				if (LoadStrain >= 1.f)
+				{
+					return FailWith(TEXT("The load is broken."));
+				}
+			}
+			break;
 		case EBCFailKind::Everybody:
 			// The rule above covers it.
 			break;
@@ -1118,6 +1148,18 @@ void ABCMissionRun::LoseStage()
 	GoTo(Target != INDEX_NONE ? Target : Index + 1);
 }
 
+void ABCMissionRun::BeLate(const FBCStageDef& Stage)
+{
+	if (bLate)
+	{
+		return;
+	}
+	bLate = true;
+	SetTimer(0.f);
+	AddEffects(Stage.OnFail);
+	Dirty();
+}
+
 void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 {
 	if (Phase != EBCRunPhase::Playing || bStageLost)
@@ -1125,7 +1167,7 @@ void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 		return;
 	}
 	const FBCStageDef* Lost = GetStage();
-	if (!bFinal && Lost && Lost->bGoesOnWhenLost)
+	if (!bFinal && Lost && Lost->bGoesOnWhenLost && !Lost->bArriveLate)
 	{
 		// Left at the end of this tick: whoever called still works on this stage.
 		bStageLost = true;
@@ -1748,7 +1790,7 @@ bool ABCMissionRun::AddMember(APlayerState* Player)
 	return true;
 }
 
-void ABCMissionRun::RemoveMember(APlayerState* Player)
+void ABCMissionRun::RemoveMember(APlayerState* Player, bool bWished)
 {
 	const int32 Index = Members.IndexOfByKey(Player);
 	if (Index == INDEX_NONE)
@@ -1759,7 +1801,14 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 	const FName Who = Gone && !Gone->CastId.IsNone() ? Gone->CastId : CastOf.FindRef(Player);
 	if (!Who.IsNone())
 	{
-		LostMembers.Add(Who);
+		if (bWished)
+		{
+			LostMembers.Remove(Who);
+		}
+		else
+		{
+			LostMembers.Add(Who);
+		}
 		ReturnWeapons(Who);
 	}
 	if (APawn* Person = BCMissionWorld::PersonOf(Player))
@@ -1768,6 +1817,11 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 		{
 			Character->SetMovementLocked(LockSource, false);
 			Character->SetSpeedScale(LockSource, 1.f);
+			if (Slowed.Remove(Person) > 0)
+			{
+				Character->SetSpeedScale(TEXT("mission"), 1.f);
+				Character->SetEmotion(EBCEmotion::Neutral);
+			}
 		}
 		if (IBCCombatantInterface* Combatant = Locked.Contains(Person) ? IBCCombatantInterface::Get(Person) : nullptr)
 		{
@@ -2072,14 +2126,14 @@ void ABCMissionRun::TrySwitch()
 			Combatant->Revive(60.f);
 		}
 	}
-	// Both are server requests; made here they run at once.
+	// The story may do it where a player may not.
 	if (Next)
 	{
-		Asking->RequestSwitchCharacter();
+		Asking->ChangeForStory(Character, true);
 	}
 	else
 	{
-		Asking->RequestCast(Character);
+		Asking->ChangeForStory(Character, false);
 	}
 	if (!IsThem())
 	{
@@ -2210,15 +2264,26 @@ void ABCMissionRun::SetLimping(bool bOn)
 		return;
 	}
 	bLimping = bOn;
-	TArray<APawn*> People;
-	GetPeople(People, false);
-	for (APawn* Person : People)
+	if (bOn)
 	{
-		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		TArray<APawn*> People;
+		GetPeople(People, false);
+		for (APawn* Person : People)
+		{
+			Slowed.AddUnique(Person);
+		}
+	}
+	for (const TWeakObjectPtr<APawn>& Person : Slowed)
+	{
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person.Get()))
 		{
 			Character->SetSpeedScale(TEXT("mission"), bOn ? 0.55f : 1.f);
 			Character->SetEmotion(bOn ? EBCEmotion::Pain : EBCEmotion::Neutral);
 		}
+	}
+	if (!bOn)
+	{
+		Slowed.Reset();
 	}
 }
 

@@ -277,12 +277,12 @@ FString FBCWord::Explain(const FVector& Where, FName CastId) const
 		BCLegend::Put(Line, TEXT("{who}"), Best->Who.IsEmpty() ? FString(TEXT("Somebody")) : Best->Who);
 		BCLegend::Put(Line, TEXT("{from}"), NameOf(Holder->From));
 		BCLegend::Put(Line, TEXT("{to}"), NameOf(At));
-		BCLegend::Put(Line, TEXT("{time}"), BCLegend::TimeText(this, Holder->Hours));
+		BCLegend::Put(Line, TEXT("{time}"), BCLegend::TimeText(&Life, Holder->Hours));
 		Steps.Insert(Line, 0);
 		At = Holder->From;
 	}
 	const FString Place = BCLife::PlaceName(&Life, Best->Place);
-	FString Text = (Place.IsEmpty() ? FString(TEXT("On the road")) : Place) + TEXT(", ") + BCLegend::TimeText(this, Best->Hours) + TEXT(". ");
+	FString Text = (Place.IsEmpty() ? FString(TEXT("On the road")) : Place) + TEXT(", ") + BCLegend::TimeText(&Life, Best->Hours) + TEXT(". ");
 	Text += FString::Join(Steps, TEXT(" "));
 	if (!Best->Look.Plate.IsNone())
 	{
@@ -699,10 +699,16 @@ void FBCWord::WriteUp(const FBCWordBooking& Booking)
 	{
 		Base.Names = { Booking.CastId };
 	}
+	// These two stay in the drawer for good, so a new one takes the place of the old one. Otherwise a few arrests would push out every other paper: Clean.
+	const auto Replace = [this, &Booking](const FBCWordNote& New)
+	{
+		Notes.RemoveAll([&Booking, &New](const FBCWordNote& Old) { return Old.Kind == New.Kind && Old.Truth.Contains(Booking.CastId) && (Old.Names.IsEmpty() || !New.Names.IsEmpty()); });
+	};
 	if (Booking.bPhotograph)
 	{
 		FBCWordNote Picture = Base;
 		Picture.Kind = EBCWordKind::Photograph;
+		Replace(Picture);
 		Learn(Picture, Office, EBCWordChannel::Seen);
 	}
 	if (Booking.bPrints)
@@ -724,6 +730,7 @@ void FBCWord::WriteUp(const FBCWordBooking& Booking)
 				}
 			}
 		}
+		Replace(Card);
 		Learn(Card, Office, EBCWordChannel::Seen);
 	}
 	if (!Booking.FoundPlace.IsNone())
@@ -1677,7 +1684,7 @@ void FBCWord::DeskChoices(FName Node, TArray<FBCLifeOption>& Out) const
 		{
 			const FString Place = BCLife::PlaceName(&Life, Note.Place);
 			const TCHAR* What = Note.Kind == EBCWordKind::Photograph ? TEXT("the photograph") : Note.Kind == EBCWordKind::Prints ? TEXT("the fingerprints") : Note.Kind == EBCWordKind::Statement ? TEXT("the statement") : TEXT("the page");
-			Add(FString::Printf(TEXT("take_%d"), Note.Id), FString::Printf(TEXT("%s: %s, %s"), *Book.Pick(TEXT("desk/take"), 0), What, Place.IsEmpty() ? *BCLegend::TimeText(this, Note.Hours) : *Place));
+			Add(FString::Printf(TEXT("take_%d"), Note.Id), FString::Printf(TEXT("%s: %s, %s"), *Book.Pick(TEXT("desk/take"), 0), What, Place.IsEmpty() ? *BCLegend::TimeText(&Life, Note.Hours) : *Place));
 		}
 	}
 	if (bCar)

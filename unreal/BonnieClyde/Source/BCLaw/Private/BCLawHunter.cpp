@@ -1197,4 +1197,9 @@ void FBCLawHunter::Load(const FJsonObject& Root)
 		}
 	}
 	Restage();
+	if (bOn)
+	{
+		// The book on his bed is not saved by itself.
+		WriteNotebook();
+	}
 }

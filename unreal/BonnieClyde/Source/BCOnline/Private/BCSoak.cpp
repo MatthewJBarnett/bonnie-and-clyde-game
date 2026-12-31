@@ -3,15 +3,18 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCOnlineGameMode.h"
 #include "BCOnlineSubsystem.h"
 #include "BCWorldSave.h"
 #include "Engine/Engine.h"
 #include "Engine/NetConnection.h"
 #include "Engine/NetDriver.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GenericPlatform/GenericPlatformMisc.h"
+#include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLawInterface.h"
@@ -21,6 +24,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "UObject/UObjectArray.h"
 
 TSharedPtr<FBCSoak> FBCSoak::Create(UBCOnlineSubsystem& Online)
 {
@@ -198,7 +202,7 @@ bool FBCSoak::CarryOut(const FString& Order)
 	UWorld* World = Online.GetWorld();
 	APlayerController* Player = World && World->GetNetMode() != NM_Client ? World->GetFirstPlayerController() : nullptr;
 	APawn* Person = Player ? BCSave::GetPerson(Player->PlayerState) : nullptr;
-	if (Order == TEXT("wheel"))
+	if (Order == TEXT("wheel") || Order == TEXT("steal"))
 	{
 		UBCVehicleServiceBase* Service = Person ? UBCVehicleServiceBase::Get(World) : nullptr;
 		if (Service)
@@ -206,7 +210,8 @@ bool FBCSoak::CarryOut(const FString& Order)
 			FBCVehicleSpawn Own;
 			Own.Model = TEXT("ford_v8_b400");
 			Own.Transform = FTransform(FRotator(0.0, Person->GetActorRotation().Yaw, 0.0), Person->GetActorLocation() + Person->GetActorRightVector() * 350.0);
-			Own.Owner = TEXT("player");
+			// Somebody else's, so that a long test leaves cars behind as players do.
+			Own.Owner = Order == TEXT("steal") ? TEXT("civilian") : TEXT("player");
 			Own.bKeys = true;
 			Own.Fuel = 1.f;
 			Car = Service->SpawnVehicle(Own);
@@ -229,6 +234,26 @@ bool FBCSoak::CarryOut(const FString& Order)
 		if (IBCVehicleInterface* Machine = Person ? Cast<IBCVehicleInterface>(Car.Get()) : nullptr)
 		{
 			Machine->TryExit(Person, true);
+		}
+		return true;
+	}
+	if (Order == TEXT("arrest"))
+	{
+		UBCEventSubsystem* Events = Person ? UBCEventSubsystem::Get(World) : nullptr;
+		if (Events)
+		{
+			// As from an officer of the AI module.
+			Events->Broadcast(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.AI.Arrest"), false), Person, Person, Person->GetActorLocation());
+		}
+		return true;
+	}
+	if (Order == TEXT("payfine"))
+	{
+		ABCPlayerState* Payer = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+		if (IBCLawPlayerInterface* File = Payer ? IBCLawPlayerInterface::Get(Payer) : nullptr)
+		{
+			Payer->SetMoney(Payer->Money + 100000);
+			File->RequestJailChoice(EBCJailChoice::PayFine);
 		}
 		return true;
 	}
@@ -334,13 +359,39 @@ void FBCSoak::Report()
 			Above = (Mine->GetActorLocation().Z - Friend->GetActorLocation().Z) / 100.0;
 		}
 	}
+	const IBCLawInterface* Law = IBCLawInterface::Get(World);
+	const int32 Custody = Law && State ? static_cast<int32>(Law->GetCustody(State)) : 0;
 	const ABCGameState* Shared = World ? World->GetGameState<ABCGameState>() : nullptr;
 	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
 	FBCMissionView View;
 	const bool bScene = Missions && State && Missions->GetMissionView(State, View) && View.bInCutscene;
+	// What grows in a long evening.
+	int32 Actors = 0;
+	if (World)
+	{
+		for (TActorIterator<AActor> Each(World); Each; ++Each)
+		{
+			++Actors;
+		}
+	}
+	TArray<APawn*> Cars;
+	if (const UBCVehicleServiceBase* Service = World ? UBCVehicleServiceBase::Get(World) : nullptr)
+	{
+		Service->GetVehicles(Cars);
+	}
+	int64 SaveBytes = 0;
+	if (const ABCOnlineGameMode* Mode = World ? World->GetAuthGameMode<ABCOnlineGameMode>() : nullptr)
+	{
+		for (const TPair<FName, FBCSaveSection>& Section : Mode->GetSave().Sections)
+		{
+			SaveBytes += Section.Value.Text.Len();
+		}
+	}
+	const FString Growing = FString::Printf(TEXT("\"objects\":%d,\"actors\":%d,\"gb\":%.3f,\"cars\":%d,\"save\":%lld,\"slowsave\":%.4f"), GUObjectArray.GetObjectArrayNumMinusAvailable(), Actors,
+		static_cast<double>(FPlatformMemory::GetStats().UsedPhysical) / 1073741824.0, Cars.Num(), SaveBytes, BCSave::GetSlowestPart());
 	const FString Trouble = Online.GetError().Replace(TEXT("\""), TEXT("'"));
-	UE_LOG(LogBC, Display, TEXT("BCSOAK2 {\"t\":%.1f,\"worlds\":%d,\"horns\":%d,\"date\":%d,\"hour\":%.2f,\"seated\":%d,\"scene\":%d,\"near\":%.1f,\"above\":%.1f,\"error\":\"%s\",\"doing\":\"%s\"}"),
-		Time, Worlds, *Horns, Shared ? Shared->GetDateDay() : -1, Shared ? Shared->Hour : 0.f, Body && Body->GetSeat().Vehicle ? 1 : 0, bScene ? 1 : 0, Near, Above, *Trouble, *Online.GetStatusText().Replace(TEXT("\""), TEXT("'")));
+	UE_LOG(LogBC, Display, TEXT("BCSOAK2 {\"t\":%.1f,\"worlds\":%d,\"horns\":%d,\"date\":%d,\"hour\":%.2f,\"seated\":%d,\"scene\":%d,\"near\":%.1f,\"above\":%.1f,\"custody\":%d,%s,\"error\":\"%s\",\"doing\":\"%s\"}"),
+		Time, Worlds, *Horns, Shared ? Shared->GetDateDay() : -1, Shared ? Shared->Hour : 0.f, Body && Body->GetSeat().Vehicle ? 1 : 0, bScene ? 1 : 0, Near, Above, Custody, *Growing, *Trouble, *Online.GetStatusText().Replace(TEXT("\""), TEXT("'")));
 	UE_LOG(LogBC, Display, TEXT("BCSOAK {\"t\":%.1f,\"state\":%d,\"code\":\"%s\",\"generation\":%d,\"crew\":%d,\"away\":%d,\"bodies\":%d,\"ping\":%.0f,\"in\":%d,\"out\":%d,\"silence\":%.2f,\"jumps\":%d,\"longest\":%.0f,\"worstframe\":%.3f,\"copy\":%d,\"cast\":\"%s\",\"money\":%lld,\"x\":%.0f,\"y\":%.0f,\"z\":%.0f}"),
 		Time, static_cast<int32>(Online.GetState()), *Online.GetCode(), Online.GetTicket().Generation, Crew.Num(), Away, Bodies, State ? State->GetPingInMilliseconds() : 0.f, In, Out, Online.GetSilence(),
 		Jumps, Longest, WorstFrame, Online.GetCopySections(), State ? *State->CastId.ToString() : TEXT(""), State ? State->Money : 0LL, Location.X, Location.Y, Location.Z);

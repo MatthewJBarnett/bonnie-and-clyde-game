@@ -7,11 +7,25 @@ Hosting, joining, reconnecting, changing hosts, saving. **Written, not compiled.
 - **Who may come in:** `EBCJoinAccess`: Solo, Invited (code), Friends (EOS presence, or code), Local (anyone on the network). Checked by the host in `PreLogin`, with version, bans and wrong guesses.
 - **Names.** A name is sent only when the player typed one (`BCName`). Everybody else is called like the character, in every list, message and log, and the name changes with the character (`NameByCast`). `UBCLocalPlayer` keeps back what the engine would send instead: the name of the computer, which without an account is both the nickname and part of the player id. Never write `GetPlayerName()` of a state that `ABCOnlineGameMode` has not named yet.
 - **Identity.** Each player has a secret key per game, kept in `Saved/Online/profile.json`. The host stores only its hash. A key opens the place, the character and the record; a name does not.
-- **The line drops.** 2.5 s of silence: "bad connection". 8 s: the place is marked away and kept for 60 s; character and cast id stay reserved. The guest tries the old host for 5 s, then looks for a new one. BCCharacter keeps the body (`IBCPartyInterface::Reclaim`); after that body is gone the player is rebuilt from the record: place, clothes, weapons, ammunition, money, seat. Sacks stay where they were dropped, so money never doubles.
+- **The line drops.** 2.5 s of silence: "bad connection". A break of ten seconds is survived in the same world. 14 s: the place is marked away and kept for 60 s, and coming back means loading the map; character and cast id stay reserved. The guest tries the old host for 5 s, then looks for a new one. BCCharacter keeps the body (`IBCPartyInterface::Reclaim`); after that body is gone the player is rebuilt from the record: place, clothes, weapons, ammunition, money, seat. Sacks stay where they were dropped, so money never doubles.
 - **The host goes.** Every guest holds a copy of the world: compressed sections of text, checked each 10 s, only changed ones sent. What people know, plan and tell each other (`life legend minds ripples`) goes with every third copy, and guests behind the first two heirs get a copy once a minute. The guest who joined first takes over; the next one waits 8 s per rank for a sign of life. The heir adds what it saw until the end (positions, money, clock, cars), opens the world with the same code and a higher *generation* number, and says "I am loading, wait" from the beacon thread meanwhile. The others find that number and follow, each into their own place. A host who leaves by the menu sends a last full copy first.
-- **Time a change of host takes:** detection (0 s after a goodbye, about 15 s after a crash) plus one loading of the map. The map is loaded again because the engine cannot turn a client's world into a server's. "Within seconds" therefore depends on the loading time of `BC_World`; measure it with `net_soak.py`.
-- **Joining late:** all state is replicated properties, no multicasts here. The newcomer appears beside the calmest friend, on dry ground in the same room; if everybody is being shot at, 22 to 40 m away and out of sight.
+- **Time a change of host takes:** detection (0 s after a goodbye, about 25 s after a crash: 14 of silence, 5 for the old host, 6 of patience) plus one loading of the map. The map is loaded again because the engine cannot turn a client's world into a server's. "Within seconds" therefore depends on the loading time of `BC_World`; measure it with `net_soak.py`.
+- **Joining late:** all state is replicated properties, no multicasts here. The newcomer appears beside the calmest friend, on dry ground in the same room; if everybody is being shot at, is arrested or watches a scene, 15 to 40 m away at the edge of a street and out of sight. Never in a cell or on a roof.
 - **Saves** belong to the host: `Saved/Online/Games/<id>.bcsave`, every minute, when leaving, and the previous one as `.old`. The minute's file is packed and written on another thread, and the modules are read about 1 ms at a time; clock, players, cars, sacks, `economy film missions minigames` are always read in the same moment. Written beside the old file first. Players' records are inside, by hashed key. A guest who took over, or gave up waiting, has the game too.
+
+### What a guest sees
+| Moment | On the screen |
+|---|---|
+| Page "Join a friend" | the list of games at home, asked for once a second as long as the page is open. No network, or not allowed by macOS: the reason and where to change it |
+| Code typed, host still loading | "X is still opening the game. You join as soon as it is ready." No time limit while the host says so |
+| Host busy (changing worlds, saving for the last time) | "The host is busy. Trying again by itself", every 2 s, 15 times |
+| Different versions | at once, before connecting: whose copy is older and which way to copy it. Unreal 5.8 and 5.9 count as different |
+| Let in | the page stands still while the map loads, then black with one line, until there is a body to stand in |
+| Bad line 2.5 s, lost line 14 s | "The connection to the host is bad. Hold on.", then "The connection was lost. Trying to get back" |
+| Host leaves | "The host left. Another player takes over", and for the first guest "You are the host now." The map loads once |
+
+### Two computers in one house
+The question goes to everybody, to each network this computer is in (cable and Wi-Fi), and to where friends were found before. The host's notice names an address to type if all that fails. **macOS 15 and later** ask each person once whether the game may use the local network; without a yes neither questions nor answers leave the Mac, and the host's Mac has to say yes too. So the host's game calls out once when it opens, while somebody sits there. The text of that question is in `Build/Mac/Resources/Info.Template.plist`. The app is signed for nobody, so a new build may be asked again (Apple, TN3179).
 
 ## Files
 | File | Contents |
@@ -47,7 +61,7 @@ The world behind the title screen has no plan and is never saved.
 | Up to 25 people within 160 m | 11,000 |
 | 6 moving cars | 7,000 |
 | Law, combat, doors, props | 4,000 |
-| World copy | the first two heirs 1,400, the others 650 on average, 8,000 peak (estimate, late game). The first whole copy: 54 KB packed, 7 s |
+| World copy (unchanged on `next`) | the first two heirs 1,400, the others 650 on average, 8,000 peak (estimate, late game). The first whole copy: 54 KB packed, 7 s |
 | **Total** | **33,000; alarm at 40,000** |
 
 Host upload: about 165 KB/s (1.3 Mbit/s) for five guests. `ConfiguredInternetSpeed` (200,000) leaves room for joining. These are estimates from field sizes; `BC.Online.Crew` on the host and `net_soak.py` show the truth.
@@ -103,15 +117,17 @@ Written from memory of the API; Epic's documentation site could not be reached f
 - EOS net driver class name: three known names are tried in `UseNetDriver`.
 - `IOnlineSession::UpdateSession` with EOS changing custom attributes; search by custom attribute.
 - Voice channel together with Iris.
-- `FUdpSocketBuilder::WithBroadcast`. macOS asks once for permission to use the local network.
+- `FUdpSocketBuilder::WithBroadcast`, `ISocketSubsystem::GetLocalAdapterAddresses`. Whether a refused broadcast really makes `SendTo` fail on macOS: only then the help text appears.
+- `FPacketSimulationSettings::PktIncomingLoss`, `FWorldContext::PendingNetGame`.
+- Ten seconds without a word on one connection: the engine must accept the jump in packet numbers. `net_soak.py --only join,short` shows it. If not, `LostSeconds=8.0` brings the old way back.
 - Behaviour: engine failures order travel to `?closed`; `StopReturnToTitle` cancels that before the next frame. If the title screen flashes up during a change of host, look there first.
 - `net.*` and `p.*` names in `DefaultBCOnline.ini`: unknown ones are named in the log.
 
 ## Test plan
-1. `python3 Scripts/net_soak.py --players 2 --only join`, then all six with everything (join, late, drop, leave, crash, takeover). It fails on more than 3 unexplained jumps a minute, more than 40,000 B/s, a missing body, two hosts, lost money or character.
+1. `python3 Scripts/net_soak.py --players 2 --only join`, then `--players 2`, then without anything for six. Fifteen scenarios, by itself, and a long evening with `--only join,long --long 240`; the result is in `Saved/Logs/net_soak_send_back.txt`. It fails on more than 3 unexplained jumps a minute, more than 40,000 B/s, a missing body, two hosts, lost money or character.
 2. By hand: guest drives with the host as passenger, host pulls the plug. The guest hosts, both sit in the car again.
 3. Guest with a sack and a wounded partner drops for 20 s, for 45 s and for 3 minutes.
-4. Join by code from a second computer; wrong code eleven times; wrong version (change `Protocol`); seventh player.
+4. Join by code and from the list on a second computer, with macOS asking about the local network on both; wrong code eleven times; seventh player.
 5. Host loads another save with guests inside: all follow, new records for a new game.
 6. Fill the disk or make the folder read-only: one message, the game goes on. Cut a save file in half: the `.old` one opens.
 7. Six real players on home lines with EOS, one behind mobile data.

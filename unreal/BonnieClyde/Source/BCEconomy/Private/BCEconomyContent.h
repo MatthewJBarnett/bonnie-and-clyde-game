@@ -28,6 +28,24 @@ struct FBCLootTable
 	void Roll(int32 Count, FRandomStream& Random, TArray<FBCItemStack>& Out, int64* OutCents) const;
 };
 
+/** What makes one hold-up in a shop different from the next: src/content/shops/twists.js. */
+struct FBCShopTwist
+{
+	/** twist:<id> */
+	FName Id;
+	/** friend box gun visitor ring dog known */
+	FName Kind;
+	/** Only these shops, and always there. Empty: anywhere, in turn. */
+	TArray<FName> Places;
+	TArray<FName> Uses;
+	/** What the clerk says, what a player tells the clerk, the two answers, and the line on the screen. */
+	FString Say;
+	FString Ask;
+	FString Good;
+	FString Bad;
+	FString Tell;
+};
+
 /** What the writers put into Content/Data/items.json and shops.json (docs/unreal/content-items.md), turned into the tables of this module. Read once. */
 struct FBCEconomyContent
 {
@@ -42,6 +60,8 @@ struct FBCEconomyContent
 	TArray<FBCDatedEvent> Events;
 	TArray<FBCCause> Causes;
 	TArray<FBCOutfitOffer> Outfits;
+	/** In the order in which a crew meets them. */
+	TArray<FBCShopTwist> Twists;
 	/** Buildings without a record of their own use that of another. */
 	TMap<FName, FName> Alias;
 	/** Places with a record, so that an empty one is not replaced by the general one. */

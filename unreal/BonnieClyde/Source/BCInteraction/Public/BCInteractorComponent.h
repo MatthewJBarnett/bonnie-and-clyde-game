@@ -67,7 +67,9 @@ private:
 	void ServerTick(float DeltaTime);
 	bool FindValid(const FBCInteractTarget& Target, FName Action, int32 Payload, float Slack, FBCInteractOption& Out, FText& OutRefusal) const;
 	void Finish(bool bWorked, const FText& Message);
-	void StartClip(FName Clip, bool bLoop) const;
+	void StartClip(const FBCInteractTarget& Target, const FBCInteractOption& Option) const;
+	/** What the hands take hold of there. False for things that are not used with the hands. */
+	bool FindHandPoint(const FBCInteractTarget& Target, FVector& Out) const;
 	void StopClip(FName Clip) const;
 
 	APlayerController* GetController() const;

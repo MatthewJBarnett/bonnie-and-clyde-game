@@ -168,13 +168,15 @@ struct FBCOptionDef
 	FBCEffectsDef Effects;
 };
 
-enum class EBCFailKind : uint8 { Dead, VehicleDestroyed, HeatAbove, Distance, Detected, Kills, Everybody };
+enum class EBCFailKind : uint8 { Dead, VehicleDestroyed, HeatAbove, Distance, Detected, Kills, Everybody, Fragile };
 
 struct FBCFailDef
 {
 	EBCFailKind Kind = EBCFailKind::Dead;
 	FName Key;
 	float Value = 0.f;
+	/** Fragile: what the bar is called. Empty: Slipping. */
+	FString Label;
 };
 
 struct FBCWaveDef
@@ -204,6 +206,11 @@ struct FBCStageDef
 	FBCEffectsDef OnFail;
 	FName FailGoto;
 	bool bGoesOnWhenLost = false;
+	/** On a way with a time limit: when the time is up onFail happens, but the way still has to be gone to its end. */
+	bool bArriveLate = false;
+	/** On sneak: seconds in which something loud covers every step, and seconds of quiet in between. They are heard then, not seen. */
+	float NoiseLoud = 0.f;
+	float NoiseQuiet = 0.f;
 	FString FailMessage;
 	FBCPlaceDef Teleport;
 	FName Music;
@@ -220,6 +227,8 @@ struct FBCStageDef
 	bool bOptional = false;
 	bool bOnFoot = false;
 	bool bInVehicle = false;
+	/** On sneak: being seen is harmless, hurrying is not. */
+	bool bAmongPeople = false;
 	bool bLimp = false;
 	bool bDisarm = false;
 	/** "<place>/<kind of door>" to open, shut, locked or unlocked. Put back when the mission is over and nobody is near. */

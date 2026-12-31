@@ -4,9 +4,13 @@
 #   Scripts/soak.sh 60             longer
 #   MAP=/Game/Generated/World/BC_World Scripts/soak.sh 60      the whole map
 #   APP=/path/BonnieClyde.app Scripts/soak.sh 30               the packaged app, with the map that is in it
+#   Scripts/soak.sh together 2                                 two players on this computer who join, lose the line and change the host (or 6); see net_soak.py
 # Hands off, window in front, charger in. In a running game: BC.Perf.Soak 30, and BC.Perf.Soak stop.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+if [ "${1:-}" = together ]; then
+	exec python3 Scripts/net_soak.py --players "${2:-2}"
+fi
 MINUTES="${1:-30}"
 OUT="$PWD/Saved/Profiling/BCPerf/soak_send_back.txt"; LOG="$PWD/Saved/Logs/Soak.log"
 mkdir -p Saved/Logs Saved/Profiling/BCPerf

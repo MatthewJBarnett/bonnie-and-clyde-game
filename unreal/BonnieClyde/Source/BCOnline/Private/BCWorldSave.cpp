@@ -653,6 +653,16 @@ void BCSave::CaptureWorld(UWorld* World, const TArray<FBCVehicleRecord>& Waiting
 	CaptureThings(World, Waiting, InOut);
 }
 
+namespace
+{
+	double SlowestPart = 0.0;
+}
+
+double BCSave::GetSlowestPart()
+{
+	return SlowestPart;
+}
+
 bool BCSave::CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, double Seconds)
 {
 	TArray<TFunction<void()>> Parts;
@@ -702,7 +712,14 @@ bool BCSave::CaptureModules(UWorld* World, FBCWorldSave& InOut, int32& Next, dou
 	const double Stop = FPlatformTime::Seconds() + Seconds;
 	while (Next < Parts.Num())
 	{
+		const double Begin = FPlatformTime::Seconds();
 		Parts[Next++]();
+		if (const double Took = FPlatformTime::Seconds() - Begin; Took > SlowestPart)
+		{
+			// One part is one module, and cannot be stopped in the middle. The slowest so far goes into the log, and into the report of Scripts/net_soak.py.
+			SlowestPart = Took;
+			UE_CLOG(Took > 0.003, LogBC, Log, TEXT("Saving: part %d of %d took %.1f ms."), Next, Parts.Num(), Took * 1000.0);
+		}
 		if (FPlatformTime::Seconds() >= Stop)
 		{
 			break;

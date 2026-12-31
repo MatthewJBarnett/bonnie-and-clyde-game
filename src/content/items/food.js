@@ -2,7 +2,7 @@ import {items} from './_kit.js';
 // heal: points of 100. focus and stamina: 0 to 1. hot: only good at the counter, never goes into a pocket. spoils: days.
 export default [...items('food',`
 sandwich|Baloney sandwich|.10|.02|.2|6|heal=14 spoils=2|counter shape=parcel|Bread and sausage in wax paper. Easy to eat while you drive.
-bologna_bacon|Bologna and bacon sandwich|.15|.03|.25|6|heal=18 spoils=2|counter as=sandwich shape=parcel|Rosa Canfield makes these at her cafe. Bigger than an ordinary sandwich.
+bologna_bacon|Bologna and bacon sandwich|.15|.03|.25|6|heal=18 spoils=2|counter as=sandwich shape=parcel|Rosa Pomeroy makes these at her cafe. Bigger than an ordinary sandwich.
 canned_beans|Can of beans|.08|.02|.5|12|heal=18|staple|You can eat them cold. They keep for years.
 canned_peaches|Can of peaches|.14|.04|.6|8|heal=16 focus=.05|staple|Sweet peaches in syrup.
 canned_tomatoes|Can of tomatoes|.07|.02|.5|12|heal=11|staple|Good in hot weather, because there is a lot of juice in the can.
@@ -74,10 +74,11 @@ orange_drink|Orange drink|.05|.01|.55|6|heal=5 stamina=.1|counter|A sweet orange
 lemonade|Glass of lemonade|.05|0|.3|1|heal=5 stamina=.25|hot counter season=summer shape=cup|Sold in summer. It gives you new strength.
 spring_water|Jug of spring water|.05|0|3.8|1|heal=4 stamina=.4 portions=4 radiator=1|shape=jar|For you or for your radiator.
 near_beer|Bottle of near beer|.10|.02|.65|6|heal=4 focus=.02|counter until=1933-04-07|Beer without alcohol. It is the only beer that is legal.
-beer_legal|Bottle of 3.2 beer|.10|.03|.65|12|heal=6 drunk=.06 focus=.05|bar from=1933-04-07|Weak beer. It has been legal again since April 1933.
+beer_legal|Bottle of 3.2 beer|.10|.03|.65|12|heal=6 drunk=.06 focus=.05|bar from=1933-04-07|Weak beer. It is legal again in Missouri and Louisiana, but not yet in Texas.
+> 1933-09-15 | Weak beer. It is legal again, in Texas too.
 beer_wildcat|Quart of home brew|.25|.08|1.1|6|heal=6 drunk=.15|bar quiet|Homemade beer. It is strong, and the bottle can explode if you shake it.
 whiskey|Pint of rye|2.50|1.20|.6|6|heal=15 drunk=.4 focus=-.1|bar liquor trade quiet|Doctors may prescribe it, and some doctors sell the prescriptions. Illegal without one.
-> 1933-12-06 price=1.60 sell=.60 | A pint of whiskey with a tax stamp. It is legal now, and cheaper.
+> 1933-12-06 price=1.60 sell=.60 | A pint of whiskey with a tax stamp. It is cheaper now that Prohibition is over, but still illegal in Texas and Oklahoma.
 whiskey_canadian|Fifth of Canadian rye|5.50|2.80|1.2|4|heal=22 drunk=.5 gift=12|bar liquor trade quiet|Real whiskey, smuggled over the border from Canada. A good present.
 > 1933-12-06 price=3.20 sell=1.40
 scotch|Fifth of Scotch|7.50|3.60|1.2|4|heal=22 drunk=.5 gift=18 bribe=10|bar liquor trade quiet|The most expensive whiskey. You can bribe people with it.
@@ -87,7 +88,7 @@ champagne|Bottle of champagne|9.00|4.00|1.5|3|heal=10 drunk=.3 focus=.2 gift=24|
 > 1933-12-06 price=6.00 sell=2.50
 wine_jug|Jug of red wine|1.00|.35|4.2|2|heal=10 drunk=.3 portions=4|bar quiet shape=jar|Homemade wine. Marco serves it in coffee cups, so that the police do not notice.
 moonshine|Jar of moonshine|.80|1.40|1|24|heal=10 drunk=.7 fuel=.02|liquor trade illegal shape=jar|Homemade corn whiskey from the hills. You pay eighty cents for it here and can sell it for much more in Dallas. Illegal.
-> 1933-12-06 price=.60 sell=.95 | Homemade corn whiskey. Other whiskey is legal now, so people pay less for this. It is still illegal, because nobody pays tax on it.
+> 1933-12-06 price=.60 sell=.95 | Homemade corn whiskey. Prohibition is over, so people pay less for this. It is still illegal, because nobody pays tax on it.
 moonshine_aged|Granny's charred oak|2.20|3.10|1|12|heal=18 drunk=.6 focus=.1 gift=10|liquor trade illegal shape=jar|Granny's best whiskey, kept in an oak barrel for two years. She only sells it to people she likes.
 jake|Bottle of Jamaica ginger|.35|.05|.1|4|drunk=.5 poison=1|quiet|Cheap alcohol sold as medicine. Do not drink it. It is poisoned, and many people can no longer walk after drinking it.
 `)];

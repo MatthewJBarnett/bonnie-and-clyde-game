@@ -4,7 +4,8 @@ export default items('medical',`
 bandage|Gauze and iodine|.60|.20|.15|8|heal=40 bleed=1 time=4|drug|Stops the bleeding and heals some of the wound. Always carry one.
 bandage_roll|Roll of cotton bandage|.15|.04|.1|10|heal=16 bleed=1 time=4|drug shape=roll|Clean cotton. Stops the bleeding, but heals less than gauze and iodine.
 sticking_plaster|Tin of sticking plaster|.10|.03|.05|6|heal=8 bleed=.5 time=2|drug shape=small_box|For small cuts and scratches.
-salve|Burn salve|.90|.25|.1|8|heal=30 burn=1 time=4|drug shape=small_box|Cools a burn and helps it heal. Bonnie needs it for her leg.
+salve|Burn salve|.90|.25|.1|8|heal=30 burn=1 time=4|drug shape=small_box|Cools a burn and helps it heal.
+> 1933-06-11 | Cools a burn and helps it heal. Bonnie needs it for her leg.
 petroleum_jelly|Jar of petroleum jelly|.10|.02|.15|6|heal=6 burn=.3 dust=1|drug shape=jar|Put it in your nose before a dust storm, and you will breathe in less dust.
 boric_acid|Box of boric acid|.15|.04|.2|4|heal=8 burn=.3|drug|Mixed with water, it cleans sore eyes and small burns.
 baking_soda|Box of baking soda|.08|.02|.45|4|heal=8 burn=.5|staple|For baking. Mixed with water, it also cools a burn.

@@ -99,6 +99,26 @@ void FBCLawCustody::Release(FBCOutlaw& Outlaw)
 	SetState(Outlaw, EBCCustody::Free);
 }
 
+bool FBCLawCustody::Carry(FBCOutlaw& Outlaw)
+{
+	const APawn* Pawn = Outlaw.Pawn.Get();
+	if (!Pawn || !Outlaw.bPlayer || Outlaw.Custody != EBCCustody::Free || Outlaw.Shown < 1.f || Outlaw.IsAway())
+	{
+		return false;
+	}
+	if (!Law.Director().OfficersNear(Pawn->GetActorLocation(), 120.f) || NearestJail(Outlaw).IsNone())
+	{
+		return false;
+	}
+	UBCLawSubsystem::PutOutOfCar(Outlaw);
+	Outlaw.ArrestProgress = 0.f;
+	Outlaw.HeldSince = Law.Now();
+	Outlaw.LastSeen = Pawn->GetActorLocation();
+	Law.Raise(TEXT("BC.Event.Law.Arrested"), nullptr, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
+	SendToJail(Outlaw);
+	return true;
+}
+
 void FBCLawCustody::Surrender(FBCOutlaw& Outlaw)
 {
 	if (Outlaw.Custody == EBCCustody::Free && Outlaw.Shown >= 1.f && !UBCLawSubsystem::CarOf(Outlaw))
@@ -129,6 +149,7 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 				Officer->Say(TEXT("Funny, my eyes ain't what they were. Be over the county line by supper."));
 				Release(Outlaw);
 				Outlaw.SafeUntil = Law.Now() + 6.0;
+				Outlaw.SettledUntilDay = Law.Day() + 0.25;
 				Law.ClearOutlaw(Outlaw, false, false);
 				return;
 			}
@@ -193,6 +214,7 @@ bool FBCLawCustody::Bribe(FBCOutlaw& Outlaw, FBCLawMan* Officer)
 	{
 		Officer->Say(TEXT("I never saw this motor car. Go on."));
 		Outlaw.SafeUntil = Time + 6.0;
+		Outlaw.SettledUntilDay = Law.Day() + 0.25;
 		Law.ClearOutlaw(Outlaw, false, false);
 	}
 	else
@@ -356,18 +378,25 @@ FBCOutlaw* FBCLawCustody::PrisonerBehind(uint32 Door) const
 	return nullptr;
 }
 
-void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
+bool FBCLawCustody::Judge(const FBCOutlaw& Outlaw, FName& OutJail, float& OutSentence, int32& OutFine) const
 {
 	const UBCLawSettings* Settings = GetDefault<UBCLawSettings>();
-	Outlaw.JailId = NearestJail(Outlaw);
-	++Outlaw.Arrests;
+	OutJail = NearestJail(Outlaw);
 	// The court of rumour sits on the bench too: a town that loves them lets them off lightly, a town that hates them does not.
 	const float Opinion = Law.Courts().LocalOpinion(Outlaw.Id, Outlaw.LastSeen);
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	const float Verdict = 1.f - Opinion * 0.35f;
-	Outlaw.SentenceLeft = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, Settings->MaxSentence);
-	const float Dollars = FMath::Clamp((25.f + Outlaw.Arrests * 20.f + Stars * 35.f) * Verdict, 25.f, 400.f);
-	Outlaw.Fine += FMath::RoundToInt32(Dollars / 5.f) * 500;
+	OutSentence = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, Settings->MaxSentence);
+	const float Dollars = FMath::Clamp((25.f + (Outlaw.Arrests + 1) * 20.f + Stars * 35.f) * Verdict, 25.f, 400.f);
+	OutFine = Outlaw.Fine + FMath::RoundToInt32(Dollars / 5.f) * 500;
+	return !OutJail.IsNone();
+}
+
+void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
+{
+	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
+	Judge(Outlaw, Outlaw.JailId, Outlaw.SentenceLeft, Outlaw.Fine);
+	++Outlaw.Arrests;
 	Outlaw.PinsSet = 0;
 	Outlaw.PinProgress = 0.f;
 	Outlaw.bPicking = false;
@@ -381,6 +410,7 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	SetState(Outlaw, EBCCustody::Jailed);
 	Outlaw.Captor = nullptr;
 	Law.ClearOutlaw(Outlaw, false, false);
+	Law.Witnesses().Settle(Outlaw.Id);
 	Outlaw.Memory.Remove(Outlaw.Region);
 	Law.Courts().Spread(Outlaw.Id, TEXT("arrest"), 0.05f, 0.4f + Stars * 0.2f, Outlaw.LastSeen);
 	Law.Raise(TEXT("BC.Event.Law.Jailed"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, Outlaw.Id, Outlaw.SentenceLeft);
@@ -423,6 +453,8 @@ void FBCLawCustody::Reattach(FBCOutlaw& Outlaw)
 	if (Outlaw.Custody == EBCCustody::Jailed)
 	{
 		SetState(Outlaw, EBCCustody::Jailed);
+		// They are far from the cell until the ground there has loaded: that is no escape.
+		Outlaw.HeldSince = Law.Now();
 		PutInCell(Outlaw);
 	}
 }
@@ -450,6 +482,8 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	Outlaw.Peak = 0.f;
 	Release(Outlaw);
 	Outlaw.SafeUntil = Law.Now() + (bEscaped ? 3.0 : 20.0);
+	// The papers of the arrest lie in this very house. Without a day of grace the first officer at the door would take them back inside.
+	Outlaw.SettledUntilDay = bEscaped ? -1.0 : Law.Day() + 1.0;
 	Law.Say(bEscaped ? FString() : FString(TEXT("Turnkey")), Words, Outlaw.Id);
 	APawn* Pawn = Outlaw.Pawn.Get();
 	if (!Pawn)
@@ -641,6 +675,12 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 {
 	if (Outlaw.IsAway())
 	{
+		if (Outlaw.SuppressedBy.IsEmpty() && !Outlaw.Pawn.IsValid())
+		{
+			// Gone for good: their place has been cleared. Leaving is no way out of handcuffs; they come back to the cell.
+			SendToJail(Outlaw);
+			return;
+		}
 		// The clock waits for somebody whose connection is lost.
 		Outlaw.HeldSince += DeltaTime;
 		return;
@@ -665,7 +705,9 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 	{
 		Outlaw.bChoiceMade = true;
 	}
-	if (Held > GetDefault<UBCLawSettings>()->HeldSeconds)
+	// Friends get a little longer: they have to understand it, turn round and come.
+	const AGameStateBase* Everybody = Law.GetWorld()->GetGameState();
+	if (Held > GetDefault<UBCLawSettings>()->HeldSeconds + (Everybody && Everybody->PlayerArray.Num() > 1 ? 10.0 : 0.0))
 	{
 		SendToJail(Outlaw);
 	}

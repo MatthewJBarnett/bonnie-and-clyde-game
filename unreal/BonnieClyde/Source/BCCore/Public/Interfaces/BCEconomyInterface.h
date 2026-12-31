@@ -158,6 +158,10 @@ struct BCCORE_API FBCRobberyView
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") bool bLineCut = false;
 	/** The mortgage books have not been burnt yet. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") bool bBooks = false;
+	/** What is different about this hold-up while it waits for an answer: twist:<id> of shops.json, or none. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy") FName Twist;
+	/** Somebody of the crew has closed the door and turned the sign. */
+	UPROPERTY(BlueprintReadOnly, Category = "Economy") bool bDoorShut = false;
 	/** What the first drawer is called when it is not a drawer. */
 	UPROPERTY(BlueprintReadOnly, Category = "Economy") FString Till;
 	/** Cents taken so far. */

@@ -103,11 +103,16 @@ bool UBCMindPlayerComponent::GetUIChoice(const APlayerController* Player, FBCUIC
 
 bool UBCMindPlayerComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
 {
-	if (!Player || Player != GetLocalController() || Action != TEXT("choice.pick") || Id != TEXT("mind_talk"))
+	if (!Player || Player != GetLocalController() || Id != TEXT("mind_talk") || (Action != TEXT("choice.pick") && Action != TEXT("choice.leave")))
 	{
 		return false;
 	}
-	if (!Talk.Options.IsValidIndex(Amount))
+	if (!Talk.bOpen)
+	{
+		return true;
+	}
+	// Putting the page away ends the conversation, or it would open again by itself.
+	if (Action == TEXT("choice.leave") || !Talk.Options.IsValidIndex(Amount))
 	{
 		ServerChoose(NAME_None, Talk.Serial);
 	}

@@ -134,6 +134,8 @@ struct FBCLawBooking
 	bool bBlade = false;
 	bool bWindow = false;
 	double LastCall = -1.0e9;
+	/** Locked up while they were not here: the pockets are emptied when they are. */
+	bool bSearchDue = false;
 };
 
 /** Everything the law knows about one person. Server only. Belongs to the outlaw, not the connection, so it survives a reconnect. */
@@ -169,6 +171,11 @@ struct FBCOutlaw
 	double PursuitStart = 0.0;
 	double DispatchAt = 0.0;
 	double NextUnitAt = 0.0;
+	/** The police come in waves: how many cars this one has, and how many of them are still to be sent. 0 cars: no wave yet. */
+	int32 WaveSize = 0;
+	int32 WaveLeft = 0;
+	/** At least one car of this wave has really come. */
+	bool bWaveCame = false;
 	double NextBlockAt = 0.0;
 	double LastShot = -1.0e9;
 
@@ -199,6 +206,8 @@ struct FBCOutlaw
 	/** Seconds with the hands up and an officer near who does nothing: he cannot get here. */
 	float StandOff = 0.f;
 	double SafeUntil = 0.0;
+	/** Sentence served, fine or bribe paid: until this day nobody takes them in for the old papers alone. A new crime ends it. */
+	double SettledUntilDay = -1.0;
 	/** When an officer last let them off with a word. */
 	double WarnedAt = -1.0e9;
 

@@ -65,6 +65,9 @@ struct FBCAnimFrame
 	bool bSprinting = false;
 	bool bLowCover = false;
 	bool bMoving = false;
+	/** Nobody pushes any more and the brakes are on: the ground that is still covered before the person stands, cm. */
+	bool bStops = false;
+	float StopDistance = 0.f;
 	bool bUseMatching = false;
 	/** Within 40 m of the camera: everything. Within 120 m: gait, leaning and turning on the spot. Beyond: only the movement. */
 	bool bNear = false;
@@ -94,6 +97,12 @@ struct FBCAnimFrame
 	bool bHandTarget[2] = { false, false };
 	FVector HandTarget[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bOnWheel = false;
+	/** The targets are something that is used, with this palm: 0 a handle, 1 down on it, 2 up, an open hand. A clip does not take these hands away. */
+	bool bReaching = false;
+	int32 ReachPalm = 0;
+	/** Degrees the back bends to get there, and how far the knees take the hips down, cm. */
+	float ReachBend = 0.f;
+	float ReachDrop = 0.f;
 	/** Knob of the gear lever and how much the right hand is there, 0 to 1. */
 	FVector GearKnob = FVector::ZeroVector;
 	float GearWeight = 0.f;
@@ -175,6 +184,9 @@ struct FBCBones
 	/** Of the resting body, component space. */
 	FVector HipsRest = FVector(0.0, 0.0, 94.1);
 	FQuat HipsRestTurn = FQuat::Identity;
+	FQuat FootRest[2] = { FQuat::Identity, FQuat::Identity };
+	/** The ball of the foot, seen from the ankle, in the space of the foot. */
+	FVector ToeRest[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	/** What the hips of a clip have to be multiplied by for this person. 1 when the skeleton asset already does it (Animation Scaled). */
 	double HipScale = 1.0;
 
@@ -344,8 +356,8 @@ private:
 	void HoldGun(FBCPoseEdit& Edit);
 	void HoldTargets(FBCPoseEdit& Edit);
 	/** Standing and in the last part of a stop: the foot stays, or takes one step to where it belongs. */
-	void Rest(int32 Side, FVector (&FootAt)[2], const FTransform& ComponentToWorld);
-	void Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], const FQuat (&FootTurn)[2], const FTransform& ComponentToWorld);
+	void Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], const FTransform& ComponentToWorld);
+	void Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2], const FTransform& ComponentToWorld);
 	void GetUp(FCompactPose& Pose);
 
 	float AimWeight = 0.f;
@@ -371,6 +383,9 @@ private:
 	float TargetWeight[2] = { 0.f, 0.f };
 	FVector TargetAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bWheelTarget = false;
+	int32 PalmNow = 0;
+	float ReachBend = 0.f;
+	float ReachDrop = 0.f;
 	/** Turning on the spot: degrees each foot is behind the body, and the step that is under way. */
 	float FootYaw[2] = { 0.f, 0.f };
 	float FootLift[2] = { 0.f, 0.f };
@@ -381,6 +396,22 @@ private:
 	/** A foot on its way to where it belongs after a stop: 0 to 1, below zero on the ground. */
 	float RestStep[2] = { -1.f, -1.f };
 	FVector RestFrom[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	float RestSeconds[2] = { 0.28f, 0.28f };
+	/** Where a standing foot really is with its heel up, in component space. */
+	FTransform Rolled[2];
+	bool bRolled[2] = { false, false };
+	/** Turn of the foot when it left the ground, in the world. */
+	FQuat RestTurn[2] = { FQuat::Identity, FQuat::Identity };
+	/** Where the feet are in component space when this person stands, seen the last time they did. */
+	FVector StandAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	FQuat StandTurn[2] = { FQuat::Identity, FQuat::Identity };
+	bool bStandKnown = false;
+	float Stood = 0.f;
+	/** 1 while a stop decides about height and turn of the feet instead of the clip. */
+	float StopWeight = 0.f;
+	/** Seconds since the last stop, and how far the knees have given in it. */
+	float SinceStop = 10.f;
+	float StopSink = 0.f;
 	bool bStopping = false;
 	/** Where the clip had the feet a frame ago, in the world. */
 	FVector ClipFootAt[2] = { FVector::ZeroVector, FVector::ZeroVector };

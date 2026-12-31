@@ -126,7 +126,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Bonnie saw it in the window at Titche's and wants it very much. People remember it."
+  "desc": "Bonnie saw it in the window at Worsted's and wants it very much. People remember it."
  },
  {
   "id": "dress_evening",
@@ -691,7 +691,13 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "hat",
-  "desc": "A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now."
+  "desc": "A soft wool hat. Bonnie likes to wear one.",
+  "later": [
+   {
+    "from": "1933-04-20",
+    "desc": "A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now."
+   }
+  ]
  },
  {
   "id": "cloche",
@@ -1165,7 +1171,7 @@
   "as": "sandwich",
   "icon": "i_food",
   "shape": "parcel",
-  "desc": "Rosa Canfield makes these at her cafe. Bigger than an ordinary sandwich."
+  "desc": "Rosa Pomeroy makes these at her cafe. Bigger than an ordinary sandwich."
  },
  {
   "id": "canned_beans",
@@ -2597,7 +2603,13 @@
   "from": "1933-04-07",
   "icon": "i_drink",
   "shape": "bottle",
-  "desc": "Weak beer. It has been legal again since April 1933."
+  "desc": "Weak beer. It is legal again in Missouri and Louisiana, but not yet in Texas.",
+  "later": [
+   {
+    "from": "1933-09-15",
+    "desc": "Weak beer. It is legal again, in Texas too."
+   }
+  ]
  },
  {
   "id": "beer_wildcat",
@@ -2646,7 +2658,7 @@
     "from": "1933-12-06",
     "price": 1.6,
     "sell": 0.6,
-    "desc": "A pint of whiskey with a tax stamp. It is legal now, and cheaper."
+    "desc": "A pint of whiskey with a tax stamp. It is cheaper now that Prohibition is over, but still illegal in Texas and Oklahoma."
    }
   ]
  },
@@ -2810,7 +2822,7 @@
     "from": "1933-12-06",
     "price": 0.6,
     "sell": 0.95,
-    "desc": "Homemade corn whiskey. Other whiskey is legal now, so people pay less for this. It is still illegal, because nobody pays tax on it."
+    "desc": "Homemade corn whiskey. Prohibition is over, so people pay less for this. It is still illegal, because nobody pays tax on it."
    }
   ]
  },
@@ -2894,7 +2906,13 @@
   "legal": "open",
   "icon": "i_gift",
   "shape": "small_box",
-  "desc": "Bonnie held one for a photograph as a joke. She does not smoke them."
+  "desc": "A cheap cigar. Give it to somebody who smokes them.",
+  "later": [
+   {
+    "from": "1933-04-20",
+    "desc": "Bonnie held one for a photograph as a joke. She does not smoke them."
+   }
+  ]
  },
  {
   "id": "cigar_box",
@@ -2998,7 +3016,7 @@
  },
  {
   "id": "lighter",
-  "name": "Petrol lighter",
+  "name": "Cigarette lighter",
   "kind": "gift",
   "price": 1.95,
   "sell": 0.7,
@@ -4254,7 +4272,13 @@
   "legal": "open",
   "icon": "i_doctor",
   "shape": "small_box",
-  "desc": "Cools a burn and helps it heal. Bonnie needs it for her leg."
+  "desc": "Cools a burn and helps it heal.",
+  "later": [
+   {
+    "from": "1933-06-11",
+    "desc": "Cools a burn and helps it heal. Bonnie needs it for her leg."
+   }
+  ]
  },
  {
   "id": "petroleum_jelly",
@@ -4750,7 +4774,7 @@
  },
  {
   "id": "tyre_kit",
-  "name": "Tyre patch kit",
+  "name": "Tire patch kit",
   "kind": "part",
   "price": 0.65,
   "sell": 0.2,
@@ -4766,7 +4790,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "small_box",
-  "desc": "Repairs a flat tyre. It takes a little time."
+  "desc": "Repairs a flat tire. It takes a little time."
  },
  {
   "id": "inner_tube",
@@ -4786,11 +4810,11 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "Repairs a flat tyre faster than a patch."
+  "desc": "Repairs a flat tire faster than a patch."
  },
  {
   "id": "tyre_new",
-  "name": "New tyre",
+  "name": "New tire",
   "kind": "part",
   "price": 5.6,
   "sell": 2.2,
@@ -4808,7 +4832,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "A strong new tyre with a good grip."
+  "desc": "A strong new tire with a good grip."
  },
  {
   "id": "tyre_retread",
@@ -4829,11 +4853,11 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "An old tyre with new rubber on it. Cheaper than a new one, but it slips more easily."
+  "desc": "An old tire with new rubber on it. Cheaper than a new one, but it slips more easily."
  },
  {
   "id": "tyre_mud",
-  "name": "Mud tyre",
+  "name": "Mud tire",
   "kind": "part",
   "price": 7.4,
   "sell": 2.9,
@@ -4855,7 +4879,7 @@
  },
  {
   "id": "tyre_pump",
-  "name": "Tyre pump",
+  "name": "Tire pump",
   "kind": "part",
   "price": 1.35,
   "sell": 0.45,
@@ -4870,7 +4894,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "For pumping up tyres by hand."
+  "desc": "For pumping up tires by hand."
  },
  {
   "id": "car_jack",
@@ -4995,7 +5019,7 @@
  },
  {
   "id": "carburettor",
-  "name": "Downdraft carburettor",
+  "name": "Downdraft carburetor",
   "kind": "part",
   "price": 8.5,
   "sell": 3.4,
@@ -5016,7 +5040,7 @@
  },
  {
   "id": "heads_aluminium",
-  "name": "Aluminium cylinder heads",
+  "name": "Aluminum cylinder heads",
   "kind": "part",
   "price": 24,
   "sell": 9.5,
@@ -5232,7 +5256,7 @@
  },
  {
   "id": "windscreen",
-  "name": "Pane of windscreen glass",
+  "name": "Pane of windshield glass",
   "kind": "part",
   "price": 4.4,
   "sell": 1.2,
@@ -5248,7 +5272,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "plate",
-  "desc": "Replaces a broken windscreen."
+  "desc": "Replaces a broken windshield."
  },
  {
   "id": "door_ford",
@@ -5272,7 +5296,7 @@
  },
  {
   "id": "spare_plates",
-  "name": "Stolen licence plates",
+  "name": "Stolen license plates",
   "kind": "part",
   "price": 2.5,
   "sell": 1,
@@ -5370,7 +5394,7 @@
  },
  {
   "id": "snow_chains",
-  "name": "Pair of tyre chains",
+  "name": "Pair of tire chains",
   "kind": "part",
   "price": 2.7,
   "sell": 0.9,
@@ -10284,7 +10308,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "Throw them out of the car, and the police cars behind you will get flat tyres."
+  "desc": "Throw them out of the car, and the police cars behind you will get flat tires."
  },
  {
   "id": "tack_board",
@@ -10303,7 +10327,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Lay it across the road to give a car flat tyres."
+  "desc": "Lay it across the road to give a car flat tires."
  },
  {
   "id": "shovel",
@@ -10427,7 +10451,7 @@
  },
  {
   "id": "false_moustache",
-  "name": "False moustache",
+  "name": "False mustache",
   "kind": "tool",
   "price": 0.75,
   "sell": 0.1,
@@ -11663,7 +11687,7 @@
  },
  {
   "id": "crate_tyres",
-  "name": "Set of truck tyres",
+  "name": "Set of truck tires",
   "kind": "trade",
   "price": 42,
   "sell": 19,
@@ -11677,7 +11701,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "Four new truck tyres, stolen."
+  "desc": "Four new truck tires, stolen."
  },
  {
   "id": "crate_shoes",
@@ -13087,7 +13111,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "gun",
-  "desc": "A shotgun with a short barrel. It fits under a coat. Illegal and very loud."
+  "desc": "A shotgun with a short barrel. It fits under a coat. Very loud, and no honest person carries one."
  },
  {
   "id": "rifle",
@@ -13152,7 +13176,13 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "Fires fifty shots without reloading. Illegal, and hard to aim when you hold the trigger down."
+  "desc": "Fires fifty shots without reloading. Hard to aim when you hold the trigger down. Mostly police and gangsters have one.",
+  "later": [
+   {
+    "from": "1934-02-01",
+    "desc": "Fires fifty shots without reloading. Hard to aim when you hold the trigger down. A new law in Texas sends people to prison for owning one."
+   }
+  ]
  },
  {
   "id": "bar",
@@ -13175,7 +13205,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "long_gun",
-  "desc": "An army machine gun that shoots through cars. Heavy and illegal. You can only steal it from an armory."
+  "desc": "An army machine gun that shoots through cars. Very heavy. You can only steal it from an armory."
  },
  {
   "id": "dynamite",
@@ -13196,7 +13226,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "roll",
-  "desc": "Blows open a safe, or anything else. Light it, throw it, and get away. Illegal."
+  "desc": "Blows open a safe, or anything else. Light it, throw it, and get away."
  },
  {
   "id": "molotov",
@@ -13214,7 +13244,7 @@
   "legal": "illegal",
   "icon": "i_gun",
   "shape": "bottle",
-  "desc": "Throw it to start a fire. It burns whatever it hits, so stand back. Illegal."
+  "desc": "Throw it to start a fire. It burns whatever it hits, so stand back."
  },
  {
   "id": "tear_gas",

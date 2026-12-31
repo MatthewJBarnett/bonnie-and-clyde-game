@@ -38,7 +38,7 @@ w You look like two people I'm supposed to be looking for. I'm not going to say 
 c Stand still, please. I don't want to shoot anybody.
 m I had to practise shooting this morning. I didn't like it.
 n I telephone my wife at eight every night, so I can hear the twins. It costs ninety cents.
-o Mr. Hamer stops the car, looks at a tyre track and gets back in. He never tells me what he saw.
+o Mr. Hamer stops the car, looks at a tire track and gets back in. He never tells me what he saw.
 r I've been standing on this road since noon, and you're the first car.
 h This uniform is made of wool. I'm boiling in it.
 x There's a lady crying in there because of that robbery. I told her we'd get her money back, but I don't think we will.

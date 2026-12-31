@@ -343,14 +343,23 @@ FString UBCGangSubsystem::WriteSave() const
 	for (const FName Id : Ids)
 	{
 		Text += FString::Printf(TEXT("%s|%d"), *Id.ToString(), FMath::RoundToInt32(GetLoyalty(Id)));
+		bool bWritten = false;
 		for (const FMember& Member : Members)
 		{
 			const ABCNPCCharacter* Person = Member.Person.Get();
-			if (Person && Person->GetPersonId() == Id)
+			// Whoever rides along for one job has a life of their own, see BCMindBody.cpp.
+			if (Person && Person->GetPersonId() == Id && Person->GetAIRole() == EBCAIRole::Companion)
 			{
 				Text += FString::Printf(TEXT("|%s|%s|%d|%s|%s"), *Person->GetIdentity().Look.ToString(), *Person->GetSpawn().Weapon.ToString(), Person->GetIdentity().Seed,
 					*Member.LeaderCast.ToString(), *Person->GetPersonName());
+				bWritten = true;
 			}
+		}
+		// Loaded and not back yet: they are still of the gang.
+		const FSaved* Late = bWritten ? nullptr : Waiting.FindByPredicate([Id](const FSaved& Saved) { return Saved.Id == Id; });
+		if (Late)
+		{
+			Text += FString::Printf(TEXT("|%s|%s|%d|%s|%s"), *Late->Look.ToString(), *Late->Weapon.ToString(), Late->Seed, *Late->LeaderCast.ToString(), *Late->Name);
 		}
 		Text += TEXT("\n");
 	}

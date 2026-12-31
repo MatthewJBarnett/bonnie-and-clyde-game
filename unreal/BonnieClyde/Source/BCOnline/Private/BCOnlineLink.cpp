@@ -1,5 +1,6 @@
 #include "BCOnlineLink.h"
 
+#include "Async/Async.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCOnlineGameMode.h"
@@ -58,26 +59,42 @@ void ABCOnlineLink::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void ABCOnlineLink::SendSave(const FBCWorldSave& Now, bool bTalk)
 {
-	if (!HasAuthority() || Outgoing.Num() > 0)
+	if (!HasAuthority() || IsSendingSave())
 	{
 		return;
 	}
 	FBCWorldSave Patch;
-	if (!BCSave::MakePatch(Now, GuestHas, Patch, GuestWillHave, bTalk) || !BCSave::Pack(Patch, Outgoing))
+	if (!BCSave::MakePatch(Now, GuestHas, Patch, GuestWillHave, bTalk))
 	{
-		Outgoing.Reset();
 		return;
 	}
-	++OutgoingId;
-	NextChunk = 0;
-	AckedChunk = 0;
-	Allowance = 0.0;
-	ClientSaveStart(OutgoingId, Outgoing.Num());
+	Packing = Async(EAsyncExecution::ThreadPool, [Patch = MoveTemp(Patch)]()
+	{
+		TArray<uint8> Packed;
+		if (!BCSave::Pack(Patch, Packed))
+		{
+			Packed.Reset();
+		}
+		return Packed;
+	});
 }
 
 void ABCOnlineLink::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (Packing.IsValid() && Packing.IsReady())
+	{
+		Outgoing = Packing.Get();
+		Packing.Reset();
+		if (Outgoing.Num() > 0)
+		{
+			++OutgoingId;
+			NextChunk = 0;
+			AckedChunk = 0;
+			Allowance = 0.0;
+			ClientSaveStart(OutgoingId, Outgoing.Num());
+		}
+	}
 	if (Outgoing.IsEmpty())
 	{
 		return;
@@ -200,6 +217,11 @@ void ABCOnlineLink::ServerChooseCast_Implementation(FName CastId)
 void ABCOnlineLink::ServerSetTalking_Implementation(bool bNewTalking)
 {
 	bTalking = bNewTalking;
+}
+
+void ABCOnlineLink::ServerHasChosen_Implementation()
+{
+	bChoosing = false;
 }
 
 void ABCOnlineLink::ServerGoodbye_Implementation()

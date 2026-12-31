@@ -121,3 +121,11 @@ With 2 and 6 clients, `Net PktLag=100 PktLoss=2`:
 7. Pull the cable of a wanted player for 20 s: officers lose interest in the body, stars are back after reconnecting.
 8. `bHunterFromStart`, sleep three nights at the Barrow station: a sedan appears, then a raid. Change place and car: closeness falls.
 9. `stat net` in the five-star chase against the estimate above.
+
+## Waves, getting away, and being shot down
+Written on 31 December 2026, not compiled and not played.
+- **Waves.** A pursuit sends as many cars as the stars ask for (`GetResponse`), one after the other. When all of them are beaten or left behind, the next wave waits 30 seconds at one star, 22 at three, 14 at five; 1.6 times as long when the telephone line is cut. A worse crime calls the missing cars at once. Before, a new car came every four to eight seconds without end. `FBCOutlaw::WaveSize`, `WaveLeft`; people who are together share one wave.
+- **What the player sees.** Under the stars stands one of four sentences: the police can see you; they know this car, take another one; they are searching close to you, get further away; they have lost you, stay out of sight. The bar fills up until the police give up.
+- **Shot down.** Whoever is not helped in time and has officers within 120 metres wakes up in the cell (`IBCLawInterface::CarryToCell`), and a job waits instead of failing. With no police near it is the doctor, as before, and alone the job has failed.
+- **A friend in handcuffs** can be freed for 24 seconds instead of 14 when more than one person plays. Hints say how to free a friend from handcuffs and from a cell.
+- **To measure:** alone after the bank, three stars: how many cars in five minutes (by calculation at most 48 before and 22 now, if every car is beaten at once), and whether 22 seconds are enough to reach a car.

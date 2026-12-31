@@ -53,7 +53,7 @@ $ Friend, would you like to buy a share in an oil well? You can have one for ten
 
 kilgore_saloon|speakeasy|dixie_rowe|14-4|-|1.5
 $ It's ten cents a dance, honey. The house keeps five and I keep five.
-+ whiskey*14 gin_bathtub*14 beer_wildcat*24 beer_legal*48@1933-04-07 coca_cola*18 steak_dinner*10 barbecue_plate*16 chili_bowl*20 cigarettes*18 cigar*12 matches*14 playing_cards*4 kewpie*6
++ whiskey*14 gin_bathtub*14 beer_wildcat*24 beer_legal*48@1933-09-15 coca_cola*18 steak_dinner*10 barbecue_plate*16 chili_bowl*20 cigarettes*18 cigar*12 matches*14 playing_cards*4 kewpie*6
 < moonshine,moonshine_aged,case_moonshine 1.5 200
 < whiskey,gin_bathtub,case_whiskey,keg_beer,barrel_rum 1.1 260
 * dance_ticket rumour dice_corner cards_table phone_long room_night=1.50
@@ -88,7 +88,7 @@ $ Speak up! I've worked beside a kiln since 1903, and I'm half deaf!
 
 juke_joint|speakeasy|pearl_washington|18-5|-|.9
 $ Come in. Leave your gun with me at the bar, and you'll get it back when you go.
-+ catfish_plate*30 fried_chicken_box*10 gumbo*12 pie*14 beer_wildcat*20 beer_legal*24@1933-04-07 whiskey*8 moonshine*8=1.50 coca_cola*18 cigarettes*12
++ catfish_plate*30 fried_chicken_box*10 gumbo*12 pie*14 beer_wildcat*20 beer_legal*24@1933-09-15 whiskey*8 moonshine*8=1.50 coca_cola*18 cigarettes*12
 < moonshine,moonshine_aged,case_moonshine 1.15 70
 < fish,hen,hog 1.1 20
 * rumour dance_night=.15 cot_night dice_corner
@@ -119,7 +119,7 @@ $ WHAT did you say? You must speak LOUDER, dear. I am DEAF.
 
 stringtown_dance|dancehall|zeke_malloy|17-24|sun,mon,tue,wed,thu|1
 $ Good evening! The dance is on Saturday. Do you two dance?
-+ lemonade*24 watermelon*4 whole_pie*4 hamburger*14 barbecue_plate*16 beer_wildcat*8 beer_legal*24@1933-04-07 moonshine*4=1.20 cigarettes*6
++ lemonade*24 watermelon*4 whole_pie*4 hamburger*14 barbecue_plate*16 beer_wildcat*8 beer_legal*24@1933-09-15 moonshine*4=1.20 cigarettes*6
 * dance_night
 ! till=9-26 alarm=140 guards=0 customers=20 armed=.4 hard=1 cooldown=14 severity=1.3 fame=2 bounty=10 sympathy=-8
 

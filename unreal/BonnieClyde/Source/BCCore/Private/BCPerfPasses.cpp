@@ -20,12 +20,16 @@
 #include "Engine/SkinnedAsset.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "Misc/App.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -49,6 +53,8 @@ namespace BCPerfPasses
 		float Angle;
 		bool bInside;
 		const TCHAR* Time;
+		/** Somebody sits in a car that comes towards the camera with its lamps lit. */
+		bool bCar = false;
 	};
 
 	const FPlace Places[] = {
@@ -56,6 +62,10 @@ namespace BCPerfPasses
 		{ TEXT("sunset"), FVector2D(-6760.0, -62200.0), FVector2D(-6700.0, -70500.0), 165.0, 200.0, 50.f, false, TEXT("BC.Time 18.8 75") },
 		{ TEXT("bank"), FVector2D(-5547.0, -70976.0), FVector2D(-4907.0, -71708.0), 6198.0, 6150.0, 68.f, true, TEXT("BC.Time 11 75") },
 		{ TEXT("night"), FVector2D(-6720.0, -73900.0), FVector2D(-5300.0, -71300.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 21.2 75") },
+		// Where the houses stand that are new on the map of Grapevine, and one place for the lamps of a car. The last one, because the player stays in the car.
+		{ TEXT("west"), FVector2D(-60480.0, -83600.0), FVector2D(-59950.0, -74800.0), 160.0, 170.0, 56.f, false, TEXT("BC.Time 13 75") },
+		{ TEXT("dallas"), FVector2D(-66950.0, 22400.0), FVector2D(-66250.0, 9000.0), 165.0, 420.0, 52.f, false, TEXT("BC.Time 13 75") },
+		{ TEXT("lamps"), FVector2D(-6720.0, -73900.0), FVector2D(-5300.0, -71300.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 21.2 75"), true },
 	};
 
 	struct FTest
@@ -118,12 +128,30 @@ namespace BCPerfPasses
 		{ TEXT("next 13: Nanite pieces of 1.4 pixels"), TEXT("r.Nanite.MaxPixelsPerEdge=1.4") },
 		{ TEXT("next 14 (5.9): sun shadows at 70 percent"), TEXT("r.Shadow.Virtual.ProjectionResolutionScale=0.7") },
 		{ TEXT("next 15 (5.9): sun shadows beside the picture"), TEXT("r.Shadow.Virtual.AsyncProjection=1") },
+		// What came on the branch next, each switched off. docs/unreal/performance.md, section 14. Only "BC.Perf.Passes new" measures these.
+		{ TEXT("new 1: no soil and shade where things meet"), TEXT("bc.Look.Contact=0") },
+		{ TEXT("new 2: walls without age"), TEXT("bc.Look.WallAge=0") },
+		{ TEXT("new 3: rooms without wear"), TEXT("bc.Look.RoomWear=0") },
+		{ TEXT("new 4: skin without the second relief"), TEXT("bc.Look.Pores=0") },
+		{ TEXT("new 5: every town with the same dirt and air"), TEXT("bc.Places=0") },
+		{ TEXT("new 6: no dust low over the ground"), TEXT("bc.GroundDust=0") },
+		{ TEXT("new 7: no dust in the beams"), TEXT("bc.BeamDust=0") },
+		{ TEXT("new 8: no lamp over the dials"), TEXT("bc.DashLight=0") },
+		{ TEXT("new 9: people do not look, lean, blink"), TEXT("bc.AI.Life=0") },
+		{ TEXT("new 9: people do so to the full distance"), TEXT("bc.AI.Life=1") },
+		{ TEXT("new 1 to 9 off together"), TEXT("bc.Look.Contact=0|bc.Look.WallAge=0|bc.Look.RoomWear=0|bc.Look.Pores=0|bc.Places=0|bc.GroundDust=0|bc.BeamDust=0|bc.DashLight=0|bc.AI.Life=0") },
+		{ TEXT("new 10: houses beyond 250 m hidden"), TEXT("houses=250"), 4.0 },
+		{ TEXT("new 10: all houses hidden"), TEXT("houses=0"), 4.0 },
 	};
 	constexpr int32 NumTests = UE_ARRAY_COUNT(Tests);
 
 	bool IsNext(const FTest& Test)
 	{
 		return FCString::Strncmp(Test.Name, TEXT("next"), 4) == 0;
+	}
+	bool IsNew(const FTest& Test)
+	{
+		return FCString::Strncmp(Test.Name, TEXT("new "), 4) == 0;
 	}
 	constexpr double SettleTest = 1.5;
 	constexpr double MeasureTest = 2.0;
@@ -164,6 +192,9 @@ namespace BCPerfPasses
 		bool bQuit = false;
 		bool bTestsToo = true;
 		bool bOnlyNext = false;
+		bool bOnlyNew = false;
+		/** Houses that a test has hidden. */
+		TArray<TWeakObjectPtr<AActor>> Hidden;
 		bool bUnit = false;
 	};
 
@@ -290,10 +321,44 @@ namespace BCPerfPasses
 			Assign(Run.Old[Index].Key, Run.Old[Index].Value);
 		}
 		Run.Old.Reset();
+		for (const TWeakObjectPtr<AActor>& House : Run.Hidden)
+		{
+			if (AActor* Actor = House.Get())
+			{
+				Actor->SetActorHiddenInGame(false);
+			}
+		}
+		Run.Hidden.Reset();
 		if (World && Run.Stops.IsValidIndex(Run.Stop) && Run.Stops[Run.Stop] != INDEX_NONE)
 		{
 			Execute(World, TEXT("BC.TimeScale 0"));
 			Execute(World, Places[Run.Stops[Run.Stop]].Time);
+		}
+	}
+
+	/** Everything of the houses whose middle is further from the camera than that. Pieces of several houses share an actor for each 128 m, so single houses cannot be told apart. */
+	void HideHouses(FRun& Run, UWorld* World, double Beyond)
+	{
+		const ACameraActor* Camera = Run.Camera.Get();
+		if (!World || !Camera)
+		{
+			return;
+		}
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			// Its module lies above this one.
+			if (It->IsHidden() || !It->GetClass()->GetName().StartsWith(TEXT("BCBuildingPart")))
+			{
+				continue;
+			}
+			FVector Middle;
+			FVector Half;
+			It->GetActorBounds(false, Middle, Half);
+			if (FVector::Dist2D(Middle, Camera->GetActorLocation()) >= Beyond)
+			{
+				It->SetActorHiddenInGame(true);
+				Run.Hidden.Add(*It);
+			}
 		}
 	}
 
@@ -309,6 +374,11 @@ namespace BCPerfPasses
 			if (!Part.Split(TEXT("="), &Name, &Value))
 			{
 				Execute(World, *Part);
+				continue;
+			}
+			if (Name == TEXT("houses"))
+			{
+				HideHouses(Run, World, FCString::Atod(*Value) * 100.0);
 				continue;
 			}
 			FString Before;
@@ -395,6 +465,33 @@ namespace BCPerfPasses
 		Run.Gpu.Reset();
 	}
 
+	void PlaceCar(FRun& Run, UWorld* World, APawn* Person, const FVector& Eye, const FVector& Aim)
+	{
+		UBCVehicleServiceBase* Service = UBCVehicleServiceBase::Get(World);
+		const FVector Way = (Aim - Eye).GetSafeNormal2D();
+		const FVector Where = Eye + Way * 900.0;
+		FHitResult Ground;
+		if (!Service || !Person || !World->LineTraceSingleByChannel(Ground, Where + FVector(0.0, 0.0, 300.0), Where - FVector(0.0, 0.0, 800.0), ECC_WorldStatic, FCollisionQueryParams(SCENE_QUERY_STAT(BCPerfCar), false)))
+		{
+			Tell(Run, TEXT("lamps: no car could be made, the tests 7 and 8 say nothing"));
+			return;
+		}
+		FBCVehicleSpawn Own;
+		Own.Model = TEXT("ford_v8_b400");
+		// Nearly towards the camera, so that the beams are in the picture and the driver behind the glass.
+		Own.Transform = FTransform(FRotator(0.0, Way.Rotation().Yaw + 160.0, 0.0), Ground.ImpactPoint);
+		Own.Owner = TEXT("player");
+		APawn* Car = Service->SpawnVehicle(Own);
+		IBCLawVehicleInterface* Seats = Car ? BCLaw::Find<IBCLawVehicleInterface>(Car) : nullptr;
+		IBCVehicleInterface* Machine = Cast<IBCVehicleInterface>(Car);
+		const bool bSeated = Seats && Seats->SeatLawPawn(Person, 0);
+		if (Machine)
+		{
+			Machine->SetLights(true);
+		}
+		Tell(Run, FString::Printf(TEXT("lamps: a car %s, driver %s"), Car ? TEXT("is there") : TEXT("is missing"), bSeated ? TEXT("in it") : TEXT("missing")));
+	}
+
 	void NextStop(FRun& Run, UWorld* World, APlayerController& Player, ACameraActor& Camera)
 	{
 		for (++Run.Stop; Run.Stops.IsValidIndex(Run.Stop); ++Run.Stop)
@@ -434,6 +531,10 @@ namespace BCPerfPasses
 			Execute(World, TEXT("BC.TimeScale 0"));
 			Execute(World, Place.Time);
 			Execute(World, TEXT("BC.Weather Clear 0 now"));
+			if (Place.bCar)
+			{
+				PlaceCar(Run, World, Player.GetPawn(), Eye, Aim);
+			}
 			Enter(Run, EStage::Arrive);
 			return;
 		}
@@ -533,7 +634,7 @@ namespace BCPerfPasses
 		const TCHAR* Name = Run.Stops[Run.Stop] == INDEX_NONE ? TEXT("here") : Places[Run.Stops[Run.Stop]].Name;
 		const auto Next = [&Run, World, Player, Camera]()
 		{
-			while (Run.bOnlyNext && Run.Test < NumTests && !IsNext(Tests[Run.Test]))
+			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test])))
 			{
 				++Run.Test;
 			}
@@ -567,6 +668,7 @@ namespace BCPerfPasses
 				Tell(Run, FString::Printf(TEXT("== %s: frame %.1f ms, GPU %.1f, slowest frame %.0f, %d frames"), Name, Median(Run.Frames), Median(Run.Gpu), Sorted.Num() ? Sorted.Last() : 0.f, Sorted.Num()));
 				const FCost Threads = Read(Run);
 				Tell(Run, FString::Printf(TEXT("threads: game %.1f ms, render %.1f, RHI %.1f"), Threads.Game, Threads.Render, Threads.Rhi));
+				Tell(Run, FString::Printf(TEXT("memory: %.2f GB, at most %.2f"), FPlatformMemory::GetStats().UsedPhysical / 1073741824.0, FPlatformMemory::GetStats().PeakUsedPhysical / 1073741824.0));
 				TellDraws(Run, World);
 				UE_LOG(LogBC, Display, TEXT("BC.Perf: PROFILE BEGIN %s"), Name);
 				Execute(World, TEXT("ProfileGPU"));
@@ -646,6 +748,7 @@ namespace BCPerfPasses
 				Active->bTestsToo = false;
 			}
 			Active->bOnlyNext |= Word == TEXT("next");
+			Active->bOnlyNew |= Word == TEXT("new");
 			if (Word == TEXT("here"))
 			{
 				Active->Stops.Add(INDEX_NONE);
@@ -666,7 +769,7 @@ namespace BCPerfPasses
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 	}
 
-	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night here> <quick or next> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
+	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next or new> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 }
 
 #endif

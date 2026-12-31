@@ -34,6 +34,8 @@ private:
 	void PaintCards(FBCPainter& P, const FVector2f& Size) const;
 	void PaintWheel(FBCPainter& P, const FVector2f& Size) const;
 	void PaintSubtitles(FBCPainter& P, const FVector2f& Size) const;
+	/** Over the curtain, while a map opens. */
+	void PaintStill(FBCPainter& P, const FVector2f& Size, const struct FBCStill& Still) const;
 	void PaintConnection(FBCPainter& P, const FVector2f& Size) const;
 	/** Dark plate for people who need strong contrast. */
 	void Plate(FBCPainter& P, const FVector2f& Position, const FVector2f& Size) const;

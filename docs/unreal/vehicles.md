@@ -39,7 +39,7 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 - **"Floor It"**: `Boost(1.35f, 1.25f, 8.f)` on the server.
 
 ### Events
-`Config/Tags/vehicles.ini`. `BC.Event.Vehicle.*` and `BC.Event.Train.*` are raised on the server only, except `Train.Whistle`. `BC.Event.VehicleFX.*` are raised on every machine, for sound. Engine, horn, siren and skid sounds should read `GetReadout` each frame, which also works for late joiners.
+`Config/Tags/vehicles.ini`. `BC.Event.Vehicle.*` and `BC.Event.Train.*` are raised on the server only, except `Train.Whistle`. `BC.Event.VehicleFX.*` are raised on every machine, for sound and for heads that turn (`VehicleFX.Horn`; `Vehicle.Horn` is the server's). Engine, horn, siren and skid sounds should read `GetReadout` each frame, which also works for late joiners.
 
 ## Network
 | What | How |

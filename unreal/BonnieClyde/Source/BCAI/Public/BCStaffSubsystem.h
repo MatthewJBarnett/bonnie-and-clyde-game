@@ -33,6 +33,8 @@ private:
 		FName Building;
 		FName Marker;
 		bool bGuest = false;
+		int32 Tries = 0;
+		float After = 0.f;
 	};
 
 	void Plan(const FBCBuildingInfo& Building);

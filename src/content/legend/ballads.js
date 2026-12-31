@@ -256,7 +256,7 @@ Tell me how fast and tell me how far.
 Dallas, Joplin, Boise City,
 You're all caught, and isn't it a pity.
 
-Cigar, cigar, who's got the cigar?
+Motor car, motor car, who's in the car?
 Stand by the bumper, look like a star.
 Click goes the camera, bang goes the gun,
 Now you be the bandit, and I'll be the one.

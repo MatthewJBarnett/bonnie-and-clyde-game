@@ -55,6 +55,7 @@ public:
 	virtual void SetHeat(const APlayerState* Player, float Stars) override;
 	virtual void ClearHeat(const APlayerState* Player) override;
 	virtual void SetSuppressed(FName Reason, bool bSuppressed, const APlayerState* Who = nullptr) override;
+	virtual bool CarryToCell(APawn* Helpless) override;
 	virtual void SpawnPolice(FName Agency, const FVector& Near, int32 Cars) override;
 	virtual FString ExportSave() const override;
 	virtual bool ImportSave(const FString& Json) override;

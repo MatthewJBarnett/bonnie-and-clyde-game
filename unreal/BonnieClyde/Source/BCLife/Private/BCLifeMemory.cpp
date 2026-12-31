@@ -949,6 +949,30 @@ void UBCLifeSubsystem::Forget()
 			It.RemoveCurrent();
 		}
 	}
+	// Six people who make trouble for hours: each hour every paper looks at every fact, so there is an end to it.
+	constexpr int32 MostFacts = 400;
+	if (Facts.Num() > MostFacts)
+	{
+		TArray<TPair<float, int32>> Worth;
+		for (const TPair<int32, FBCLifeFact>& Pair : Facts)
+		{
+			Worth.Emplace(Pair.Value.Public.Importance - 0.2f * (Time - Pair.Value.Public.Hours), Pair.Key);
+		}
+		Worth.Sort([](const TPair<float, int32>& A, const TPair<float, int32>& B) { return A.Key < B.Key; });
+		TSet<int32> Gone;
+		for (int32 Index = 0; Index < Facts.Num() - MostFacts; ++Index)
+		{
+			Gone.Add(Worth[Index].Value);
+		}
+		for (const TSharedPtr<FBCResidentState>& Entry : People)
+		{
+			Entry->Known.RemoveAll([&Gone](const FBCKnownFact& Known) { return Gone.Contains(Known.Fact); });
+		}
+		for (const int32 Id : Gone)
+		{
+			Facts.Remove(Id);
+		}
+	}
 }
 
 // ---------------------------------------------------------------- betrayal

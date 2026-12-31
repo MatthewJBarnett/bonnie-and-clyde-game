@@ -24,6 +24,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "MotionWarpingComponent.h"
@@ -528,6 +529,11 @@ void ABCCharacter::GiveUp()
 {
 	if (!HasAuthority() || Condition != EBCCondition::Down)
 	{
+		return;
+	}
+	if (IBCLawInterface* Law = IBCLawInterface::Get(GetWorld()); Law && bPlayerSide && Law->CarryToCell(this))
+	{
+		// A cell to break out of, instead of a death and the same thing once more.
 		return;
 	}
 	RaiseEvent(BCCharacterTags::BledOut, nullptr, this, Look.CastId, 0.f);
@@ -1252,6 +1258,29 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 {
 	const UBCAnimSet* Set = Appearance->GetAnimSet();
 	const FBCClip* Found = Set ? Set->Find(Clip) : nullptr;
+	if (!Found && Set)
+	{
+		// The game asks for more than has been made. The nearest one we have; the hands go where they belong by themselves, see PlayReach.
+		struct FStandIn
+		{
+			const TCHAR* Asked;
+			const TCHAR* Has;
+			bool bWholeBody;
+		};
+		static const FStandIn StandIns[] = {
+			{ TEXT("kick_door"), TEXT("kick"), true }, { TEXT("grab_money"), TEXT("search"), false }, { TEXT("crack_safe"), TEXT("use"), false }, { TEXT("pick_lock"), TEXT("use"), false },
+			{ TEXT("pry"), TEXT("repair"), false }, { TEXT("work"), TEXT("repair"), false }, { TEXT("plant"), TEXT("pickup"), false }, { TEXT("shout"), TEXT("talk_2"), false }, { TEXT("give"), TEXT("serve"), false }
+		};
+		for (const FStandIn& Entry : StandIns)
+		{
+			if (Clip == Entry.Asked)
+			{
+				Found = Set->Find(Entry.Has);
+				bUpperBody = bUpperBody && !Entry.bWholeBody;
+				break;
+			}
+		}
+	}
 	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
 	if (!Found || !Anim)
 	{
@@ -1311,6 +1340,7 @@ void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
 	ClipRep.bUpperBody = bUpperBody;
 	ClipRep.bLoop = bLoop;
 	ClipRep.bWarp = false;
+	ClipRep.bReach = false;
 	ClipRep.Vehicle = nullptr;
 	if (IsBoardClip(Clip))
 	{
@@ -1321,6 +1351,48 @@ void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)
 	ClipRep.StartTime = GetServerTime();
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
 	PlayClipLocal(true);
+}
+
+void ABCCharacter::PlayReach(FName Clip, bool bLoop, const FVector& At)
+{
+	if (!HasAuthority())
+	{
+		if (IsLocallyControlled())
+		{
+			StartReach(Clip, bLoop, At, 0.f);
+			PlayClip(Clip, true, bLoop, 1.f);
+		}
+		return;
+	}
+	ClipRep.Clip = Clip;
+	++ClipRep.Serial;
+	ClipRep.Serial = ClipRep.Serial == 0 ? 1 : ClipRep.Serial;
+	ClipRep.bUpperBody = true;
+	ClipRep.bLoop = bLoop;
+	ClipRep.bWarp = false;
+	ClipRep.bReach = true;
+	ClipRep.Vehicle = nullptr;
+	ClipRep.WarpLocation = At;
+	ClipRep.Rate = 1.f;
+	ClipRep.StartTime = GetServerTime();
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, ClipRep, this);
+	PlayClipLocal(true);
+}
+
+void ABCCharacter::StartReach(FName Clip, bool bLoop, const FVector& At, float Age)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Reach.bActive && Reach.Clip == Clip && Now - Reach.Start < 1.0 && IsLocallyControlled())
+	{
+		// Begun here before the server knew: the same one comes back now.
+		Reach.At = At;
+		return;
+	}
+	Reach.bActive = bLoop || Age < 1.f;
+	Reach.bLoop = bLoop;
+	Reach.Clip = Clip;
+	Reach.At = At;
+	Reach.Start = Now - Age;
 }
 
 void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Rate)
@@ -1335,6 +1407,7 @@ void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Ra
 	ClipRep.bUpperBody = false;
 	ClipRep.bLoop = false;
 	ClipRep.bWarp = true;
+	ClipRep.bReach = false;
 	ClipRep.Vehicle = nullptr;
 	if (IsBoardClip(Clip))
 	{
@@ -1362,6 +1435,10 @@ void ABCCharacter::PlayWarpedClip(FName Clip, const FTransform& Target, float Ra
 
 void ABCCharacter::StopClip(FName Clip)
 {
+	if (Reach.Clip == Clip)
+	{
+		Reach.bActive = false;
+	}
 	if (HasAuthority() && ClipRep.Clip == Clip)
 	{
 		ClipRep.Clip = NAME_None;
@@ -1387,6 +1464,14 @@ void ABCCharacter::OnRep_ClipRep()
 
 void ABCCharacter::PlayClipLocal(bool bFresh)
 {
+	if (ClipRep.bReach && !ClipRep.Clip.IsNone())
+	{
+		StartReach(ClipRep.Clip, ClipRep.bLoop, ClipRep.WarpLocation, bFresh ? 0.f : FMath::Max(0.f, GetServerTime() - ClipRep.StartTime));
+	}
+	else
+	{
+		Reach.bActive = false;
+	}
 	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
 	if (!Anim)
 	{
@@ -1699,6 +1784,11 @@ void ABCCharacter::SetCast(FName CastId)
 	if (!HasAuthority() || Look.CastId == CastId)
 	{
 		return;
+	}
+	if (SpecialEnds > 0.0)
+	{
+		// While the old name still says which one it was.
+		EndSpecial();
 	}
 	const bool bMaskOn = Look.bMaskOn;
 	Look = FBCLook();

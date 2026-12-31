@@ -412,8 +412,14 @@ void UBCMindSubsystem::Choose(ABCPlayerState* Asker, FName Option, uint8 Serial)
 	FBCMindTalk* Talk = Found ? Talks.Find(Found->CastId) : nullptr;
 	const BCMind::FMind* Mind = Talk ? Core.Find(Talk->Mind) : nullptr;
 	const FBCLifeOption* Offered = Talk ? Talk->Options.FindByPredicate([Option](const FBCLifeOption& Item) { return Item.Id == Option; }) : nullptr;
-	// Only what was offered, to somebody who is still there.
-	if (!Mind || Talk->Serial != Serial || !Offered || !Offered->bEnabled || !Talk->Person.IsValid() || FVector::DistSquared(Talk->Person->GetActorLocation(), Found->Position) > FMath::Square(550.0))
+	if (Found && (!Mind || !Talk->Person.IsValid() || FVector::DistSquared(Talk->Person->GetActorLocation(), Found->Position) > FMath::Square(550.0)))
+	{
+		// They have run off, or it was another character who talked to them: the page must not stay.
+		EndTalk(Found->CastId);
+		return;
+	}
+	// Only what was offered.
+	if (!Mind || Talk->Serial != Serial || !Offered || !Offered->bEnabled)
 	{
 		return;
 	}

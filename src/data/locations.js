@@ -24,7 +24,7 @@ export const LOCATIONS = [
   L('dallas_police','Dallas Police Headquarters','police',325,563), L('dallas_hotel','Hotel Adolphus Annex','hotel',250,738),
   L('dallas_cafe',"Marco's Cafe",'cafe',63,588), L('dallas_paper','Dallas Dispatch Office','newspaper',100,763),
   L('dallas_theatre','Palace Movie House','theatre',288,825), L('dallas_guns','Elm Street Hardware & Guns','gunsmith',0,688),
-  L('dallas_tailor','Titche Tailors','clothing',175,850), L('dallas_garage','Commerce Street Garage','garage',413,725),
+  L('dallas_tailor','Worsted & Sons Tailors','clothing',175,850), L('dallas_garage','Commerce Street Garage','garage',413,725),
   L('dallas_speakeasy','The Blue Lantern','speakeasy',-137,663), L('dallas_pawn','Deep Ellum Pawn','fence',475,638),
   L('dallas_armory','State Guard Armory','armory',500,900), L('dallas_hospital','Parkland Hospital','hospital',-37,475),
   L('dallas_court','County Courthouse','courthouse',150,513), L('dallas_jazz','Elm Street Jazz Hall','dancehall',563,688),
@@ -43,7 +43,7 @@ export const LOCATIONS = [
   // Louisiana
   L('gibsland_cafe',"Rosa's Cafe",'cafe',1581,1427), L('gibsland_bank','Bienville Parish Bank','bank',1627,1467),
   L('gibsland_store','Gibsland Feed & Mercantile','store',1530,1473), L('gibsland_church','Mount Zion Church','church',1512,1369),
-  L('cole_house','John Cole House','safehouse',1458,1705), L('methvin_farm','Methvin Farm','house',1843,1705),
+  L('cole_house','John Averill House','safehouse',1458,1705), L('methvin_farm','Methvin Farm','house',1843,1705),
   L('ambush_site','Sailes Road','roadside',1719,1925), L('shreveport_docks','Red River Docks','docks',1279,1293),
   L('shreveport_fence','Bayou Salvage','fence',1238,1526), L('bayou_camp','Trapper Camp','camp',1966,1320),
   // Red River and Arkansas

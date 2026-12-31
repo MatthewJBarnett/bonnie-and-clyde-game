@@ -25,7 +25,28 @@ def handbill(r):
     im = c.im()
     if k in ('double_reward', 'double_reply'): d = C(74, 100, 560); d.line('30,22 48,26', '#2a3a8a', .8); im.alpha_composite(d.im()) if 0 else None
     return print_wear(im, k, paper=('#efe4c8', '#e9d9a8', '#e8c9b4', '#d8dcc6')[seed(k) % 4], fade=.12, folds=seed(k) % 3, stain=.4)
+def blue_eagle():
+    """The card of the National Recovery Administration, August 1933. An eagle of our own, from the side, about to fly up: not the flat bird of the government's print, whose
+    gear and lightning are left out. It is the sign of a real program, so nothing on it is a joke. Two inks on white card."""
+    B, W_, X = '#1f4f97', 'white', 'vermilion'; c = C(96, 64, 1500, W_); D_ = mix(B, W_, .30)
+    def quill(x, y, a, n, w, col, tip=.16): # one feather from its root: narrow, widest at two thirds, a blunt slanting tip
+        u, v = math.sin(math.radians(a)), -math.cos(math.radians(a)); q = lambda l, o: f'{x + u * l - v * o:.2f},{y + v * l + u * o:.2f}'
+        p = sp(f'{q(0, -w * .3)} {q(n * .62, -w * .5)} {q(n * (1 - tip * .5), -w * .40)}! {q(n, w * .06)}! {q(n * (1 - tip), w * .46)}! {q(n * .55, w * .5)} {q(0, w * .3)}'); c.fill(p, col); c.line(p, W_, .42, closed=True); c.line(f'{q(n * .30, 0)}! {q(n * .90, w * .04)}!', W_, .26)
+    for k in range(6): quill(37.4 - k * .5, 31 - k * .3, -34 + k * 9.5, 20 - abs(k - 2) * .9, 3.9, D_)                                            # the far wing
+    for k in range(6): quill(55 + k * .3, 41.4 + k * .6, 103 + k * 6.5, 17.5 - k * .8, 3.6, B)                                                  # tail
+    for k in range(10): quill(42 + k * 1.15, 33.4 + k * .32, -7 + k * 8.4, 27.5 - k * 1.25, 4.6, B)                                           # near wing, long feathers
+    for k in range(8): quill(40.6 + k * 1.45, 34 + k * .42, -2 + k * 9.5, 13.6 - k * .45, 4.1, B, .3)
+    for k in range(6): quill(40.2 + k * 1.9, 35 + k * .5, 4 + k * 11, 7.2, 3.8, B, .45)
+    body = sp('29.2,24.6! 33.6,26.4 37.6,31.4 43,34.8 51,37.6 57.4,41.2 58.6,44.6 54.6,47 47,47.8 40.4,46.2 35.2,42 31.6,35.6 28.8,30.4!'); c.fill(body, B)
+    for r_, n in enumerate((5, 6, 5, 3)):
+        for k in range(n): x, y = 34.6 + k * 3.5 + r_ * 1.5, 33.8 + r_ * 3.1 + k * 1.15; meet(ell(x + 1, y + 1, .4), body).isEmpty() or c.line(f'{x},{y} {x + .9},{y + 1.5} {x + 2.3},{y + 1.1}', W_, .38)
+    head = sp('28.8,30.4! 26.4,29.4 24.9,27.2 25.3,24.4 27.6,22.4 30.6,22.4 33,24.2 34.6,27.6! 33,27.7! 33.7,30! 32,29.7! 32.2,32.2! 30.6,31.2!'); c.fill(head, W_); c.line(head, B, .62, closed=True)
+    beak = sp('25.5,24.3! 22.9,24.4 21.2,26 20.9,28.9! 22.6,27.4 25,27.5!'); c.fill(beak, B); c.line('22.6,26.4 24,26 25.4,26.1', W_, .25); c.line('25.9,24.2! 29.3,24.9!', B, .85, cap=False); c.fill(ell(27.7, 25.6, .62), B)
+    for x in (44.6, 50): c.fill(poly(f'{x - 2.2},45.6 {x + 2.2},45.6 {x + .8},50.2 {x - .5},50.2'), B); [c.line(f'{x},50.4! {x + q},51.9 {x + q * 1.12},52.7!', B, .8) for q in (-2.6, -.2, 2.1)]
+    c.txt('N.R.A.', 81.4, 12.6, 21, 11, 'gothic', X); c.txt('MEMBER', 81.4, 23.8, 20, 4.8, 'gothic', B); c.line('71.4,28.6! 91.4,28.6!', X, .6); c.txt('U.S.', 81.4, 33.6, 11, 4.8, 'gothic', B); c.txt('WE DO OUR PART', 48, 58.6, 86, 7.2, 'gothic', X)
+    return print_wear(c.im(), 'blue_eagle', paper='#f3eee0', fade=.04, stain=.05, crease=.12, edge=.2, miss=0)
 def window_card(r):
+    if r['id'] == 'window_card:blue_eagle': return blue_eagle()
     k = r['id'].split(':')[1]; t = r['text'].replace(' (chalk).', ' ').replace(' (that was', ': (that was'); s = seed(k); G, I, A = [('white', 'soot', 'vermilion'), ('cream', 'navy', 'vermilion'), ('soot', 'white', 'lemon'), ('white', 'bottle', 'oxblood'), ('mustard', 'soot', 'oxblood'), ('navy', 'white', 'orange')][s % 6]; c = C(96, 64, 640, G); m = re.search(r'(?<!Mr)(?<!Dr)[.:?!] ', t[:46]); q = m.start() + 1 if m else 0; a, b = (t[:q].strip(), t[q:].strip()) if q else (t, ''); a = a[:-1] if b.startswith('(that') else a; up = a.upper() == a; f = ('showcard', 'brush', 'hand', 'card', 'erica')[s // 6 % 5]; f = 'card' if up and f in ('showcard', 'brush', 'erica') else f
     c.frame(2.2, A, .7, kind='line'); y = 6
     if b: y = c.block(a, 48, 6, 82, 30 if len(b) > 24 else 36, f, I, maxh=15, stretch=1.05) + 3; c.line(f'{20},{y} 40,{y - 1.6} 58,{y + .6} 76,{y - 1}', A, 1.1); c.fitpara(b, 8, y + 4, 80, 56 - y - 4, ('hand', 'mill', 'hand2')[s // 30 % 3], A if G == 'white' and len(b) < 40 else I, 6, align='c', lead=.75)

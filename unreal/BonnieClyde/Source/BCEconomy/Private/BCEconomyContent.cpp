@@ -310,6 +310,20 @@ void FBCEconomyContent::Load(UBCDataSubsystem& Data)
 				Recipes.Add(MoveTemp(Recipe));
 			}
 		}
+		else if (Record == TEXT("twist"))
+		{
+			FBCShopTwist Twist;
+			Twist.Id = Id;
+			Twist.Kind = JName(Row, TEXT("kind"));
+			JNames(Row, TEXT("places"), Twist.Places);
+			JNames(Row, TEXT("uses"), Twist.Uses);
+			Twist.Say = JText(Row, TEXT("say"));
+			Twist.Ask = JText(Row, TEXT("ask"));
+			Twist.Good = JText(Row, TEXT("good"));
+			Twist.Bad = JText(Row, TEXT("bad"));
+			Twist.Tell = JText(Row, TEXT("tell"));
+			Twists.Add(MoveTemp(Twist));
+		}
 		else if (Record == TEXT("balance") && Id == TEXT("buildings"))
 		{
 			if (const FJsonObject* Names = JChild(Row, TEXT("alias")))

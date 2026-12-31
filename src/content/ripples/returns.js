@@ -297,7 +297,7 @@ back('gun_boy','object','grim',3,'trace:gun:2',160,'The Wrong Man',['drive_diner
 back('coat_son','object','warm',3,'trace:coat:2',180,"His Father's Coat",['dallas_station','drive_diner','grapevine_store','joplin_station'],{},
  [ped('tim','drifter','Tim Alder')],[
  go('tim','Talk to the young man who is waiting for a lift'),
- say("tim: Could you give me a lift north? I have a job planting trees in a government camp. It's a dollar a day for six months.","tim: This is my father's coat. He was sleeping outdoors last winter, and a stranger took off his own coat and gave it to him. My father says it saved his life. Now he's given it to me, because it's cold where I'm going."),
+ say("tim: Could you give me a lift north? I have a job cutting timber in the north. It's a dollar a day.","tim: This is my father's coat. He was sleeping outdoors last winter, and a stranger took off his own coat and gave it to him. My father says it saved his life. Now he's given it to me, because it's cold where I'm going."),
  ...fork('It is the coat that you gave away.',
   ['ride','Give him a lift',{sympathy:3},[talk(take('tim','state_line_store','Drive Tim Alder to the state line'),"tim: There was a ticket for a Dallas movie theater in the pocket. We always wondered who the man was.","tim: When I don't need the coat any more, I'm going to give it to somebody else who's cold. I promised my father.")]],
   ['gloves','Give him ten dollars',{money:-10,sympathy:3},[say("tim: Ten dollars? Thank you! You're as kind as the man who gave us this coat.","tim: You keep looking at it. Was it you?")]]),stay(1)],
@@ -441,7 +441,7 @@ back('knock_twice','blood','mixed',2,'blood:any',20,'Locked Out',['dallas_barber
 back('last_train','blood','grim',2,'blood:any',60,'Leaving Town',['dallas_station','joplin_station','boise_hotel','state_line_store','kilgore_field'],{},
  [ped('w','woman_town','Mrs. Lorna Teasley'),prop('t','crate',n('w',1,0))],[
  go('w','Talk to the woman who is sitting on a trunk'),
- say("w: I'm waiting for my ride. I'm leaving this town and I'm not coming back.","w: The Coles lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."),
+ say("w: I'm waiting for my ride. I'm leaving this town and I'm not coming back.","w: The Abbeys lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."),
  ...fork('You killed her neighbors.',
   ['lift','Help her with the trunk',{sympathy:3},[act('t','Lift the trunk','Lift the trunk for her',4),say("w: Thank you. You're the only person who has helped me today. Get out of this town yourselves, while you can.")]],
   ['stay','Ask her to stay',{sympathy:1},[say("w: No. Whoever killed them is still out there. I won't wait until he comes to my house.")]]),stay(1)],

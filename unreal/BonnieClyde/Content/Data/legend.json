@@ -552,7 +552,7 @@
   "kind": "rhyme",
   "mood": "famous",
   "lines": [
-   "Cigar, cigar, who's got the cigar?",
+   "Motor car, motor car, who's in the car?",
    "Stand by the bumper, look like a star.",
    "Click goes the camera, bang goes the gun,",
    "Now you be the bandit, and I'll be the one."
@@ -2022,7 +2022,7 @@
   "group": "mercy",
   "stage": 3,
   "twist": "kind",
-  "text": "I heard that {o} drove the hostage all the way home and apologised to his mother."
+  "text": "I heard that {o} drove the hostage all the way home and apologized to his mother."
  },
  {
   "id": "rumour_mercy_3_cruel_1",

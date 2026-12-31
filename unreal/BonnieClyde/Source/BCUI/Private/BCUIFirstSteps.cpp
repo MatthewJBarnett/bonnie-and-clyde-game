@@ -19,6 +19,7 @@
 void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 {
 	First.Rest -= DeltaTime;
+	First.NextIdea -= DeltaTime;
 	if (!Hud.bPlaying || Curtain > 0.f || Hud.Custody != EBCCustody::Free || Hud.bHidden || bChoice || !Pages.IsEmpty() || Hud.Condition != EBCCondition::Able)
 	{
 		First.Still = 0.f;
@@ -36,7 +37,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (First.Rest > 0.f || Hud.HintLife > 0.f)
+	if (Hud.HintLife > 0.f && Hud.HintAge < 3.5f)
 	{
 		return;
 	}
@@ -68,6 +69,25 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 			}
 		}
 	}
+	for (const FBCCrewView& Friend : Hud.Crew)
+	{
+		if (!Friend.bLocal && Friend.Condition == EBCCondition::Down && FVector::Dist(Friend.Place, Hud.Place) < 3000.0 && Teach(TEXT("friend_down"), TEXT("Your friend is badly hurt. Go to them and hold {Interact} to help them up before their time runs out.")))
+		{
+			return;
+		}
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Held && Teach(TEXT("friend_held"), TEXT("The police have put handcuffs on your friend. You have about twenty seconds. Go to your friend and hold {Interact} to free them.")))
+		{
+			return;
+		}
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Jailed && Teach(TEXT("friend_jailed"), TEXT("Your friend is in jail. You can break them out: go into the police station and open the door of the cell. The way is marked.")))
+		{
+			if (Friend.bHasPlace)
+			{
+				SetWaypoint(Friend.Place);
+			}
+			return;
+		}
+	}
 	const bool bWanted = File && File->GetStars() >= 1.f;
 	if (bWanted && Teach(TEXT("word_wanted"), TEXT("The police are looking for you where they last saw you. Get out of sight and change your car, because they know the old one.")))
 	{
@@ -75,7 +95,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		return;
 	}
 	First.bWasWanted |= bWanted;
-	if (IsBusy())
+	if (First.Rest > 0.f || IsBusy())
 	{
 		// Everything from here on can wait until the words before it are read.
 		return;
@@ -134,20 +154,13 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (First.Free > 20.f && First.Lines >= 2 && SayWhatElse())
+	if (First.Free > 20.f && First.NextIdea <= 0.f && First.Lines >= 2 && SayWhatElse())
 	{
 		return;
 	}
 	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots and {Holster} puts the gun away. Most people do what you want if you only aim at them.")))
 	{
 		return;
-	}
-	for (const FBCCrewView& Friend : Hud.Crew)
-	{
-		if (!Friend.bLocal && Friend.Condition == EBCCondition::Down && FVector::Dist(Friend.Place, Hud.Place) < 3000.0 && Teach(TEXT("friend_down"), TEXT("Your friend is badly hurt. Go to them and hold {Interact} to help them up before their time runs out.")))
-		{
-			return;
-		}
 	}
 }
 
@@ -164,6 +177,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		First.Lines = 0;
 		First.Played = 0.f;
 		First.Jobs.Reset();
+		First.NextIdea = 0.f;
 	}
 	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
 	const bool bOpened = Work && Work->IsMissionDone(TEXT("gv_opening"));
@@ -181,13 +195,14 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		const FBCUIMarker* Offer = Hud.Markers.FindByPredicate([Job](const FBCUIMarker& Item) { return Item.Id == Job; });
 		if (!Offer)
 		{
-			// Not known here yet, or done long ago.
+			// Not known here yet, or done long ago: then there is nothing to say about it.
+			First.Lines = Work && Work->IsMissionDone(Job) ? 2 : 0;
 			return false;
 		}
 		FVector Flag;
 		if (!GetWaypoint(Flag))
 		{
-			SetWaypoint(Offer->Position);
+			Point(Offer->Position);
 		}
 		// Whoever comes back to a saved game elsewhere needs no introduction to the bank.
 		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
@@ -228,7 +243,7 @@ bool UBCUISubsystem::SayWhatElse()
 		}
 		PutHint(Id, Text, 9.f);
 		// The next one after they have had time to do something about this one.
-		First.Rest = 45.f;
+		First.NextIdea = 45.f;
 		return true;
 	};
 	const auto Flag = [this, Data](const TCHAR* Place)
@@ -237,7 +252,7 @@ bool UBCUISubsystem::SayWhatElse()
 		const FBCLocation* Spot = Data->FindLocation(Place);
 		if (Spot && !GetWaypoint(Already))
 		{
-			SetWaypoint(Spot->Position);
+			Point(Spot->Position);
 		}
 	};
 	if (FVector::Dist2D(Bank->Position, Hud.Place) < 15000.0)
@@ -246,8 +261,12 @@ bool UBCUISubsystem::SayWhatElse()
 		{
 			return true;
 		}
+		if (Tell(TEXT("gv_marshal"), TEXT("Marshal Tom Ledbetter walks up and down Main Street all day and always stops at the same places. Before you rob anybody, look where he is. He spends the longest time at the cafe called Eat.")))
+		{
+			return true;
+		}
 		const bool bFriendHere = Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) < 8000.0; });
-		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a shop faster. One of you points a gun at the clerk while the other empties the till. The one at the door sees the police first.")))
+		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a shop faster. One of you points a gun at the clerk while the other empties the till. The one at the door can close it, so that nobody comes in or runs out.")))
 		{
 			return true;
 		}
@@ -296,10 +315,10 @@ bool UBCUISubsystem::SayWhatElse()
 			FVector Already;
 			if (!GetWaypoint(Already))
 			{
-				SetWaypoint(Job.Position);
+				Point(Job.Position);
 			}
 			PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It is called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
-			First.Rest = 90.f;
+			First.NextIdea = 90.f;
 			return true;
 		}
 	}

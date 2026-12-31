@@ -39,6 +39,10 @@ DEFINE_LOG_CATEGORY(LogBCInteraction);
 namespace
 {
 	constexpr double CellSize = 5000.0;
+	/** Sacks lying about in the world. A saved game takes 60. */
+	constexpr int32 MostLooseSacks = 40;
+	/** Seconds that something small lies on the ground when somebody's pockets were full. */
+	constexpr float DroppedThingSeconds = 1800.f;
 	/** Fixture number: building + 1, then one bit for a door, then the index. */
 	constexpr uint32 IndexBits = 11;
 	constexpr uint32 DoorFlag = 1u << IndexBits;
@@ -716,6 +720,18 @@ bool UBCInteractionSubsystem::CanUse(const APawn* By) const
 	return !Law || !Player || Law->GetCustody(Player) != EBCCustody::Held;
 }
 
+bool UBCInteractionSubsystem::FindHandle(uint32 Fixture, const FVector& From, FVector& Out) const
+{
+	const FBCDoorInfo* Door = FindDoor(Fixture);
+	const IBCDoorInterface* Leaf = Door ? Cast<IBCDoorInterface>(FindDoorActor(*Door)) : nullptr;
+	if (!Leaf)
+	{
+		return false;
+	}
+	Out = Leaf->GetHandlePosition(From);
+	return true;
+}
+
 bool UBCInteractionSubsystem::DescribeTarget(const FBCInteractTarget& Target, const APawn* By, FVector& OutLocation, FText& OutName) const
 {
 	OutName = FText::GetEmpty();
@@ -982,7 +998,7 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 				Option.Payload = static_cast<int32>(&Entry - Known);
 				Option.bCrime = Entry.bCrime;
 				Option.Range = 210.f;
-				Option.Clip = Entry.Hold > 0.f ? FName(TEXT("search")) : NAME_None;
+				Option.Clip = FName(Entry.Id) == TEXT("give") ? FName(TEXT("give")) : Entry.Hold > 0.f ? FName(TEXT("search")) : NAME_None;
 			}
 		}
 	}
@@ -1291,6 +1307,11 @@ AActor* UBCInteractionSubsystem::SpawnPickup(FName Id, FName Item, int32 Count, 
 	{
 		Pickup->Setup(Id, Item, Count, Label);
 		Pickup->FinishSpawning(Where);
+		if (Id.IsNone())
+		{
+			// Those with a name belong to somebody who asks for them again.
+			Pickup->SetLifeSpan(DroppedThingSeconds);
+		}
 	}
 	return Pickup;
 }
@@ -1298,6 +1319,39 @@ AActor* UBCInteractionSubsystem::SpawnPickup(FName Id, FName Item, int32 Count, 
 void UBCInteractionSubsystem::AddBag(ABCBag* Bag)
 {
 	Bags.AddUnique(Bag);
+	if (IsServer() && Bags.Num() > MostLooseSacks)
+	{
+		TidyBags();
+	}
+}
+
+void UBCInteractionSubsystem::TidyBags()
+{
+	int32 Loose = 0;
+	ABCBag* Least = nullptr;
+	for (ABCBag* Bag : Bags)
+	{
+		if (!IsValid(Bag) || Bag->GetBagHolder())
+		{
+			continue;
+		}
+		++Loose;
+		bool bNear = false;
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			const APlayerController* Player = It->Get();
+			const APawn* Pawn = Player ? ToRawPtr(Player->GetPawn()) : nullptr;
+			bNear |= Pawn && FVector::DistSquared(Pawn->GetActorLocation(), Bag->GetActorLocation()) < FMath::Square(20000.0);
+		}
+		if (!bNear && (!Least || Bag->GetBagContents().Cents < Least->GetBagContents().Cents))
+		{
+			Least = Bag;
+		}
+	}
+	if (Loose > MostLooseSacks && Least)
+	{
+		Least->Destroy();
+	}
 }
 
 void UBCInteractionSubsystem::RemoveBag(ABCBag* Bag)

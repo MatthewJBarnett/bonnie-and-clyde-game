@@ -482,7 +482,7 @@ void UBCInteractorComponent::Begin(int32 Index)
 	if (!GetOwner()->HasAuthority())
 	{
 		ShownClip = Option.Clip;
-		StartClip(Option.Clip, Option.Hold > 0.f);
+		StartClip(View.Target, Option);
 	}
 	ServerUse(View.Target, Option.Action, Option.Payload, Pending);
 }
@@ -692,11 +692,63 @@ bool UBCInteractorComponent::FindValid(const FBCInteractTarget& Target, FName Ac
 	return true;
 }
 
-void UBCInteractorComponent::StartClip(FName Clip, bool bLoop) const
+bool UBCInteractorComponent::FindHandPoint(const FBCInteractTarget& Target, FVector& Out) const
 {
-	if (IBCCharacterInterface* Person = Clip.IsNone() ? nullptr : Cast<IBCCharacterInterface>(GetPerson()))
+	const UBCInteractionSubsystem* Service = GetService();
+	const APawn* Person = GetPerson();
+	if (!Service || !Person)
 	{
-		Person->PlayClip(Clip, true, bLoop, 1.f);
+		return false;
+	}
+	if (const FBCMark* Mark = Target.Fixture != 0 ? Service->FindMark(Target.Fixture) : nullptr)
+	{
+		// The mark is the spot on the floor in front of the thing.
+		const FName Kind = Mark->Kind;
+		const double Height = Kind == TEXT("phone") || Kind == TEXT("alarm") ? 135.0 : Kind == TEXT("register") ? 106.0 : Kind == TEXT("stash") || Kind == TEXT("bed") ? 62.0 : Kind == TEXT("wardrobe") ? 112.0 : 94.0;
+		Out = Mark->Location + FRotator(0.0, Mark->Yaw, 0.0).Vector() * 48.0 + FVector(0.0, 0.0, Height);
+		return true;
+	}
+	if (Target.Fixture != 0)
+	{
+		return Service->FindHandle(Target.Fixture, Person->GetActorLocation(), Out);
+	}
+	const AActor* Thing = Target.Actor;
+	if (!Thing)
+	{
+		return false;
+	}
+	if (Thing->IsA<APawn>() && !Cast<IBCVehicleInterface>(Thing))
+	{
+		// Before their chest, not in it; somebody on the ground is reached there.
+		const FVector Towards = (Person->GetActorLocation() - Thing->GetActorLocation()).GetSafeNormal2D();
+		Out = Thing->GetActorLocation() + Towards * 28.0 + FVector(0.0, 0.0, 18.0);
+		return true;
+	}
+	FText Unused;
+	return Service->DescribeTarget(Target, Person, Out, Unused);
+}
+
+void UBCInteractorComponent::StartClip(const FBCInteractTarget& Target, const FBCInteractOption& Option) const
+{
+	IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(GetPerson());
+	if (!Person)
+	{
+		return;
+	}
+	const bool bDoor = Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door");
+	const FName Clip = bDoor && Option.Clip.IsNone() ? FName(TEXT("reach")) : Option.Clip;
+	FVector At;
+	if (Clip.IsNone())
+	{
+		return;
+	}
+	if (FindHandPoint(Target, At))
+	{
+		Person->PlayReach(Clip, Option.Hold > 0.f, At);
+	}
+	else if (!bDoor)
+	{
+		Person->PlayClip(Clip, true, Option.Hold > 0.f, 1.f);
 	}
 }
 
@@ -746,11 +798,11 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 		HoldSerial = Serial;
 		HoldTime = 0.f;
 		HoldCheck = 0.f;
-		StartClip(Option.Clip, true);
+		StartClip(Target, Option);
 		Service->HoldChanged(Target, GetPerson(), Action, true);
 		return;
 	}
-	StartClip(Option.Clip, false);
+	StartClip(Target, Option);
 	const bool bWorked = Service->Run(Target, GetPerson(), Option, Message);
 	ClientDone(Serial, bWorked, Message);
 }

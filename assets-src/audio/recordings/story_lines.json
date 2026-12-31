@@ -1,7 +1,1043 @@
 {
- "lines": 1476,
- "characters": 95246,
+ "lines": 1644,
+ "characters": 104963,
  "missions": [
+  {
+   "mission": "bk_grapevine",
+   "title": "Lunch",
+   "characters": 8562,
+   "lines": [
+    {
+     "file": "vo_043821ff.wav",
+     "who": "knuckles",
+     "text": "I've got a bank for you two. Have you ever robbed one?",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_787635ac.wav",
+     "who": "clyde",
+     "text": "No. Filling stations and one grocery.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_1a5ff5b4.wav",
+     "who": "dillinger",
+     "text": "Not since the grocery store that got me nine years in prison.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_aab7ab81.wav",
+     "who": "nelson",
+     "text": "A few. Mostly I steal cars. Why do you ask?",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_ec067b8e.wav",
+     "who": "kelly",
+     "text": "Sure. Plenty of them. Ask anybody.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_11627650.wav",
+     "who": "ma_barker",
+     "text": "No. My boys have. I know how it's done.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_061bd649.wav",
+     "who": "st_clair",
+     "text": "No. I ran a numbers bank in Harlem, so I know how money is kept.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_b4c97998.wav",
+     "who": "floyd",
+     "text": "A payroll in St. Louis. I got caught.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_50d8ff10.wav",
+     "who": "knuckles",
+     "text": "Then start with that one across the street, the Home Bank of Grapevine. It has one clerk, one old guard, and a safe that's older than the town.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_2cd5ed78.wav",
+     "who": "clyde",
+     "text": "That sounds too easy. What's the trouble with it?",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_4b94a55d.wav",
+     "who": "st_clair",
+     "text": "Then why are you selling it to us? What is wrong with it?",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_4ae3c6c0.wav",
+     "who": "ma_barker",
+     "text": "If it's that easy, why hasn't somebody done it? What's wrong with it?",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_f15db96f.wav",
+     "who": "knuckles",
+     "text": "There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_320e4ec7.wav",
+     "who": "knuckles",
+     "text": "So look at the bank first. If you do it, bring me ten percent. I'll be at my gym in Dallas.",
+     "scene": "Hear about the bank from Knuckles Doyle"
+    },
+    {
+     "file": "vo_f56d5889.wav",
+     "who": "bonnie",
+     "text": "Is that the whole bank? It's just one room.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_072843e9.wav",
+     "who": "st_clair",
+     "text": "Is that the whole bank? It is one room.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_f5408d5a.wav",
+     "who": "kelly",
+     "text": "That's it? I figured it'd be bigger.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_69d97d2c.wav",
+     "who": "blanche",
+     "text": "Is that the whole bank? Our Sunday school was bigger.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_4121242e.wav",
+     "who": "dillinger",
+     "text": "Is that the whole bank? That's good. One room, one counter, one door.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_29b6f840.wav",
+     "who": "clyde",
+     "text": "Leave your gun in the car. Today we only look around.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_64963b91.wav",
+     "who": "ma_barker",
+     "text": "Leave the guns in the car. Today we only look around.",
+     "scene": "Stop near the bank and look at it"
+    },
+    {
+     "file": "vo_094c9f76.wav",
+     "who": "frye",
+     "text": "Good morning. We don't get many new customers.",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_825d1de0.wav",
+     "who": "bonnie",
+     "text": "Is my money safe here, Mr. Frye?",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_ced1b5b5.wav",
+     "who": "ma_barker",
+     "text": "Is my money safe here, young man?",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_e710bb22.wav",
+     "who": "st_clair",
+     "text": "Is my money safe here, Mr. Frye? I have lost money in a bank before.",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_adcb631a.wav",
+     "who": "nelson",
+     "text": "Is it safe in here? It don't look safe.",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_c7bde10d.wav",
+     "who": "floyd",
+     "text": "Is it safe here, Mr. Frye? My daddy's bank said it was, and then it closed.",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_7e87af97.wav",
+     "who": "frye",
+     "text": "Perfectly safe. I bring the money over from Kilgore myself every morning, and nobody knows how I carry it.",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_6e7a7072.wav",
+     "who": "clyde",
+     "text": "Is that your lunch in that pail?",
+     "scene": "Go in as a customer and open an account",
+     "also": "ma_barker"
+    },
+    {
+     "file": "vo_5d2f5402.wav",
+     "who": "frye",
+     "text": "Yes. My lunch. It says \"lunch\" on the lid.",
+     "scene": "Go in as a customer and open an account"
+    },
+    {
+     "file": "vo_53fd9344.wav",
+     "who": "bonnie",
+     "text": "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
+     "scene": "Get a good look at the safe behind the counter"
+    },
+    {
+     "file": "vo_fe0f7ccf.wav",
+     "who": "loomis",
+     "text": "Mr. Frye kicks it. It won't open unless he hits the third rivet from the bottom.",
+     "scene": "Get a good look at the safe behind the counter"
+    },
+    {
+     "file": "vo_b4f6b6b7.wav",
+     "who": "askew",
+     "text": "I'm awake. I was only resting my eyes.",
+     "scene": "Find out about the guard"
+    },
+    {
+     "file": "vo_df8c264e.wav",
+     "who": "clyde",
+     "text": "Are you here all day?",
+     "scene": "Find out about the guard"
+    },
+    {
+     "file": "vo_95567af4.wav",
+     "who": "askew",
+     "text": "All day and all night. I sleep from one to two. After dark I walk around the building with a lantern.",
+     "scene": "Find out about the guard"
+    },
+    {
+     "file": "vo_97096c90.wav",
+     "who": "clyde",
+     "text": "Here's the back door. That's a cheap lock. I could open it.",
+     "scene": "Go round the back and see what is there"
+    },
+    {
+     "file": "vo_8784f5ac.wav",
+     "who": "dillinger",
+     "text": "Here's the back door. That's a cheap lock. I could open it in a minute.",
+     "scene": "Go round the back and see what is there"
+    },
+    {
+     "file": "vo_512bd079.wav",
+     "who": "bonnie",
+     "text": "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
+     "scene": "Go round the back and see what is there"
+    },
+    {
+     "file": "vo_011d077e.wav",
+     "who": "clyde",
+     "text": "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
+     "scene": "Go round the back and see what is there"
+    },
+    {
+     "file": "vo_fa6234f9.wav",
+     "who": "bonnie",
+     "text": "What if somebody in town needs a doctor, and can't call one?",
+     "scene": "Cut the telephone wire behind the bank",
+     "also": "blanche"
+    },
+    {
+     "file": "vo_ad491442.wav",
+     "who": "nelson",
+     "text": "Hurry up. Somebody's going to see you up there.",
+     "scene": "Cut the telephone wire behind the bank"
+    },
+    {
+     "file": "vo_7357904f.wav",
+     "who": "clyde",
+     "text": "Then let's be quick, so they can mend it soon.",
+     "scene": "Cut the telephone wire behind the bank"
+    },
+    {
+     "file": "vo_ac615a88.wav",
+     "who": "abner",
+     "text": "(from across the road) Hello? Cora? The telephone's gone dead!",
+     "scene": "Cut the telephone wire behind the bank"
+    },
+    {
+     "file": "vo_623fc0e2.wav",
+     "who": "clyde",
+     "text": "I'll drive this one. You follow me in our car.",
+     "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road"
+    },
+    {
+     "file": "vo_affc4275.wav",
+     "who": "bonnie",
+     "text": "There are brooms all over the back seat.",
+     "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road"
+    },
+    {
+     "file": "vo_ea332473.wav",
+     "who": "clyde",
+     "text": "It belongs to a broom salesman. Good. Nobody will think it's ours.",
+     "scene": "Take the broom salesman's Chevrolet and leave it at Dove Road"
+    },
+    {
+     "file": "vo_2ae89524.wav",
+     "who": "bonnie",
+     "text": "Do you know how to drive a mule?",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_0e7278f9.wav",
+     "who": "floyd",
+     "text": "I'll take the mule. I grew up behind one of these.",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_7786de78.wav",
+     "who": "st_clair",
+     "text": "I do not know how to drive a mule. You will have to.",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_66965613.wav",
+     "who": "clyde",
+     "text": "No. Do you?",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_79f847b8.wav",
+     "who": "floyd",
+     "text": "Since I was six. Get in.",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_bb2ea19f.wav",
+     "who": "ma_barker",
+     "text": "My husband kept two. Get in.",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_6f5f93a4.wav",
+     "who": "bonnie",
+     "text": "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
+     "scene": "Drive the hay wagon to the narrow part of the road and leave a gap to get by"
+    },
+    {
+     "file": "vo_2bf81d73.wav",
+     "who": "clyde",
+     "text": "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
+     "scene": "Walk up to the front door"
+    },
+    {
+     "file": "vo_40c58c6e.wav",
+     "who": "dillinger",
+     "text": "We take two minutes, no more. I'm going over the counter. You watch the door and the lady.",
+     "scene": "Walk up to the front door"
+    },
+    {
+     "file": "vo_26ae2120.wav",
+     "who": "nelson",
+     "text": "Two minutes. If anybody reaches for a gun, I shoot.",
+     "scene": "Walk up to the front door"
+    },
+    {
+     "file": "vo_ab180843.wav",
+     "who": "ma_barker",
+     "text": "Two minutes, no more. I'll talk to the clerk. You watch the door, and be polite to that lady.",
+     "scene": "Walk up to the front door"
+    },
+    {
+     "file": "vo_465e38a9.wav",
+     "who": "bonnie",
+     "text": "All right. And don't frighten her.",
+     "scene": "Walk up to the front door"
+    },
+    {
+     "file": "vo_dadcf4b8.wav",
+     "who": "nelson",
+     "text": "Nobody has to get shot. They're old.",
+     "scene": "Walk up to the front door"
+    },
+    {
+     "file": "vo_7591c63d.wav",
+     "who": "floyd",
+     "text": "Yes, ma'am.",
+     "scene": "Walk up to the front door",
+     "also": "boy"
+    },
+    {
+     "file": "vo_1236194d.wav",
+     "who": "clyde",
+     "text": "Morning. Put your gun on the floor.",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_5bf86c78.wav",
+     "who": "ma_barker",
+     "text": "Put your gun on the floor, please, before somebody gets hurt.",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_9cbef711.wav",
+     "who": "kelly",
+     "text": "This is a stickup! Put your gun on the floor!",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_20daa54e.wav",
+     "who": "st_clair",
+     "text": "Good morning. This is a robbery. Put your gun on the floor, please.",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_02d64fe7.wav",
+     "who": "askew",
+     "text": "It's on the floor already. I take it off when I sit down.",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_24488252.wav",
+     "who": "loomis",
+     "text": "Leland, is this a robbery?",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_3e1f1265.wav",
+     "who": "frye",
+     "text": "Yes, Mrs. Loomis. Sit still and they won't hurt you. I've been through it before.",
+     "scene": "Aim your gun at the guard before he stands up"
+    },
+    {
+     "file": "vo_4b2f3398.wav",
+     "who": "clyde",
+     "text": "Mr. Frye, give me the lunch pail.",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_6234dbf6.wav",
+     "who": "ma_barker",
+     "text": "Mr. Frye, give me the lunch pail, please.",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_635e9da2.wav",
+     "who": "st_clair",
+     "text": "Mr. Frye, I would like the lunch pail, please.",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_2e482e8e.wav",
+     "who": "nelson",
+     "text": "The pail. Give me the lunch pail.",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_a4d8e816.wav",
+     "who": "frye",
+     "text": "How did you know the money was in there?",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_273c37a2.wav",
+     "who": "bonnie",
+     "text": "Clyde, there's a sandwich in here with the money.",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_873db00b.wav",
+     "who": "bonnie",
+     "text": "{other}, there's a sandwich in here with the money.",
+     "scene": "Take the money out of the lunch pail",
+     "placeholder": true
+    },
+    {
+     "file": "vo_92546239.wav",
+     "who": "ma_barker",
+     "text": "{other}, there's a sandwich in here with the money. Give it back to him. He has to eat.",
+     "scene": "Take the money out of the lunch pail",
+     "placeholder": true
+    },
+    {
+     "file": "vo_de05b68d.wav",
+     "who": "frye",
+     "text": "That one really is my lunch.",
+     "scene": "Take the money out of the lunch pail"
+    },
+    {
+     "file": "vo_0a6d2fb3.wav",
+     "who": "frye",
+     "text": "You have to kick the third rivet from the bottom. Harder than that.",
+     "scene": "Open the safe. It sticks"
+    },
+    {
+     "file": "vo_2b1881cb.wav",
+     "who": "loomis",
+     "text": "I always say sorry to it. It's only a habit.",
+     "scene": "Open the safe. It sticks"
+    },
+    {
+     "file": "vo_6c97be15.wav",
+     "who": "clyde",
+     "text": "I'm not going to say sorry to a safe.",
+     "scene": "Open the safe. It sticks",
+     "also": "nelson"
+    },
+    {
+     "file": "vo_d17f687c.wav",
+     "who": "dillinger",
+     "text": "Let me try. I've opened worse than this.",
+     "scene": "Open the safe. It sticks"
+    },
+    {
+     "file": "vo_ee17b3f2.wav",
+     "who": "floyd",
+     "text": "Let me try. My daddy's stove was the same.",
+     "scene": "Open the safe. It sticks"
+    },
+    {
+     "file": "vo_10386c02.wav",
+     "who": "frye",
+     "text": "There. It's open.",
+     "scene": "Open the safe. It sticks"
+    },
+    {
+     "file": "vo_4d1f3374.wav",
+     "who": "bonnie",
+     "text": "Goodbye, Mr. Frye. I'm sorry for the trouble.",
+     "scene": "Get out of the bank"
+    },
+    {
+     "file": "vo_90d014a9.wav",
+     "who": "frye",
+     "text": "Goodbye! You're the second ones who ever said goodbye to me.",
+     "scene": "Get out of the bank"
+    },
+    {
+     "file": "vo_673e16d0.wav",
+     "who": "bonnie",
+     "text": "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
+     "scene": "Tell Mr. Frye you are from the state"
+    },
+    {
+     "file": "vo_35751d11.wav",
+     "who": "frye",
+     "text": "Today? But nobody told me!",
+     "scene": "Tell Mr. Frye you are from the state"
+    },
+    {
+     "file": "vo_8b52fec0.wav",
+     "who": "clyde",
+     "text": "Hm.",
+     "scene": "Tell Mr. Frye you are from the state"
+    },
+    {
+     "file": "vo_8c5a5699.wav",
+     "who": "frye",
+     "text": "But you were in here before, and opened an account. Oh, I see. You were testing me.",
+     "scene": "Tell Mr. Frye you are from the state"
+    },
+    {
+     "file": "vo_d0f38d29.wav",
+     "who": "frye",
+     "text": "There is a new form?",
+     "scene": "Keep him from thinking about it"
+    },
+    {
+     "file": "vo_2b045ce4.wav",
+     "who": "bonnie",
+     "text": "Yes. It came out on Thursday.",
+     "scene": "Keep him from thinking about it"
+    },
+    {
+     "file": "vo_71c4d1a3.wav",
+     "who": "frye",
+     "text": "That's odd. My friend Miss Tuttle works at a bank in Oklahoma. She writes to me about every new form, and she hasn't said a word.",
+     "scene": "Keep him from thinking about it"
+    },
+    {
+     "file": "vo_dfb7b8b4.wav",
+     "who": "frye",
+     "text": "I'll write and ask her about it afterwards.",
+     "scene": "Keep him from thinking about it"
+    },
+    {
+     "file": "vo_103a36d4.wav",
+     "who": "frye",
+     "text": "The safe sticks, and it's embarrassing how I open it. Would you both turn around, please?",
+     "scene": "Turn around, and do not look back"
+    },
+    {
+     "file": "vo_cc41d877.wav",
+     "who": "clyde",
+     "text": "(turning around) Hm.",
+     "scene": "Turn around, and do not look back"
+    },
+    {
+     "file": "vo_1f1bfe20.wav",
+     "who": "loomis",
+     "text": "Leland, why does the sign on the door say Closed? It's never closed at this time. Who are these people?",
+     "scene": "Turn around, and do not look back"
+    },
+    {
+     "file": "vo_dfb601b9.wav",
+     "who": "loomis",
+     "text": "Good. It's time somebody checked. There should be four hundred and eleven pennies in there. I'll wait.",
+     "scene": "Keep it going"
+    },
+    {
+     "file": "vo_f51b11e0.wav",
+     "who": "frye",
+     "text": "(to the safe, quietly) Three turns to the left. Come on.",
+     "scene": "Keep it going"
+    },
+    {
+     "file": "vo_2495dd7e.wav",
+     "who": "bonnie",
+     "text": "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
+     "scene": "Keep it going"
+    },
+    {
+     "file": "vo_50e47873.wav",
+     "who": "loomis",
+     "text": "Closed? In the middle of the day? I'm going across to ask Abner what's going on here.",
+     "scene": "That went badly"
+    },
+    {
+     "file": "vo_39d66c5b.wav",
+     "who": "bonnie",
+     "text": "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
+     "scene": "That went badly"
+    },
+    {
+     "file": "vo_700dbb6c.wav",
+     "who": "frye",
+     "text": "There. With the drawer and the pail, that's everything in the bank. Six hundred and ten dollars.",
+     "scene": "Mr. Frye has got it open"
+    },
+    {
+     "file": "vo_37ee20ab.wav",
+     "who": "bonnie",
+     "text": "Mr. Penhallow will take it to Dallas and count it there.",
+     "scene": "Mr. Frye has got it open"
+    },
+    {
+     "file": "vo_e9645bd0.wav",
+     "who": "frye",
+     "text": "All of it? Well, if the state says so.",
+     "scene": "Mr. Frye has got it open"
+    },
+    {
+     "file": "vo_34681fc6.wav",
+     "who": "frye",
+     "text": "Would you sign a receipt for it, please? I need one for my books.",
+     "scene": "Sign Mr. Frye's receipt"
+    },
+    {
+     "file": "vo_d3cdf506.wav",
+     "who": "frye",
+     "text": "Thank you. That's very clear. \"Clyde Barrow.\"",
+     "scene": "Let him read it"
+    },
+    {
+     "file": "vo_b1f45ac5.wav",
+     "who": "frye",
+     "text": "Thank you. That's very clear. \"{full}.\"",
+     "scene": "Let him read it",
+     "placeholder": true
+    },
+    {
+     "file": "vo_45717c2a.wav",
+     "who": "frye",
+     "text": "Oh. I know that name from the newspaper. You aren't from the state.",
+     "scene": "Let him read it"
+    },
+    {
+     "file": "vo_c0635e44.wav",
+     "who": "frye",
+     "text": "You're robbing me. But you did sign for it, and nobody ever has. Now I can show my directors where the money went.",
+     "scene": "Let him read it"
+    },
+    {
+     "file": "vo_fd740239.wav",
+     "who": "bonnie",
+     "text": "Good afternoon, Mr. Frye. Please stay inside for ten minutes.",
+     "scene": "Let him read it"
+    },
+    {
+     "file": "vo_af494d94.wav",
+     "who": "bonnie",
+     "text": "The guard's going around the side with his lantern. Now he's stopped.",
+     "scene": "Wait for night, down the road with the lamps off"
+    },
+    {
+     "file": "vo_79c36e84.wav",
+     "who": "clyde",
+     "text": "What's he doing?",
+     "scene": "Wait for night, down the road with the lamps off"
+    },
+    {
+     "file": "vo_0276723d.wav",
+     "who": "bonnie",
+     "text": "He's talking to himself. We go when he walks on.",
+     "scene": "Wait for night, down the road with the lamps off"
+    },
+    {
+     "file": "vo_9c7dfaa5.wav",
+     "who": "askew",
+     "text": "(to himself) Four robberies in four years. I ought to ask for more money.",
+     "scene": "Reach the back door while the guard walks round the front"
+    },
+    {
+     "file": "vo_ffd31330.wav",
+     "who": "clyde",
+     "text": "Don't kick it like Frye does. The guard will hear.",
+     "scene": "Open the safe quietly"
+    },
+    {
+     "file": "vo_09b63413.wav",
+     "who": "bonnie",
+     "text": "Then how do we open it?",
+     "scene": "Open the safe quietly"
+    },
+    {
+     "file": "vo_63f65787.wav",
+     "who": "clyde",
+     "text": "Slowly. Turn it, and listen for the click.",
+     "scene": "Open the safe quietly"
+    },
+    {
+     "file": "vo_5dfa4c2a.wav",
+     "who": "dillinger",
+     "text": "Slowly. Three turns to the left, and listen for the click.",
+     "scene": "Open the safe quietly"
+    },
+    {
+     "file": "vo_26beb57c.wav",
+     "who": "bonnie",
+     "text": "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
+     "scene": "Empty the safe"
+    },
+    {
+     "file": "vo_60d040b0.wav",
+     "who": "clyde",
+     "text": "Footprints? What for?",
+     "scene": "Empty the safe"
+    },
+    {
+     "file": "vo_c297cc5e.wav",
+     "who": "bonnie",
+     "text": "He's learning to dance the waltz. Put it back.",
+     "scene": "Empty the safe"
+    },
+    {
+     "file": "vo_1e65a4f3.wav",
+     "who": "bonnie",
+     "text": "Those people have been saving a long time for that roof.",
+     "scene": "Close the lid"
+    },
+    {
+     "file": "vo_dfe61e81.wav",
+     "who": "clyde",
+     "text": "Then leave it to them. Come on, let's go.",
+     "scene": "Close the lid"
+    },
+    {
+     "file": "vo_47d62101.wav",
+     "who": "bonnie",
+     "text": "That money belongs to the church.",
+     "scene": "Pick up the box"
+    },
+    {
+     "file": "vo_26a71132.wav",
+     "who": "clyde",
+     "text": "It's sixty-one dollars. We need it.",
+     "scene": "Pick up the box"
+    },
+    {
+     "file": "vo_991c5d2f.wav",
+     "who": "nelson",
+     "text": "It's money. We came here for money.",
+     "scene": "Pick up the box"
+    },
+    {
+     "file": "vo_7756fe70.wav",
+     "who": "st_clair",
+     "text": "It is sixty-one dollars, and forty people gave it. I collected money that way for years.",
+     "scene": "Pick up the box"
+    },
+    {
+     "file": "vo_481ad700.wav",
+     "who": "bonnie",
+     "text": "They need it to mend their roof, Clyde.",
+     "scene": "Pick up the box"
+    },
+    {
+     "file": "vo_470bbd1b.wav",
+     "who": "bonnie",
+     "text": "They need it to mend their roof, {other}.",
+     "scene": "Pick up the box",
+     "placeholder": true
+    },
+    {
+     "file": "vo_79cca40c.wav",
+     "who": "blanche",
+     "text": "They need it to mend their roof. My father's church kept a box just like that.",
+     "scene": "Pick up the box"
+    },
+    {
+     "file": "vo_e2f898d4.wav",
+     "who": "clyde",
+     "text": "Drive through the gap, slowly. Don't scrape the car.",
+     "scene": "Get past the hay wagon"
+    },
+    {
+     "file": "vo_ed9181c3.wav",
+     "who": "bonnie",
+     "text": "Come on, mule, pull!",
+     "scene": "Close the road behind you"
+    },
+    {
+     "file": "vo_5d9b1ff9.wav",
+     "who": "clyde",
+     "text": "That blocks the road. They'll have to find the farmer to move it.",
+     "scene": "Close the road behind you"
+    },
+    {
+     "file": "vo_def7cfd5.wav",
+     "who": "clyde",
+     "text": "We're coming to Dove Road. This is where the police stopped the last men.",
+     "scene": "Take the road out of Grapevine. It is the only one"
+    },
+    {
+     "file": "vo_70267d8f.wav",
+     "who": "bonnie",
+     "text": "I don't see anybody.",
+     "scene": "Take the road out of Grapevine. It is the only one"
+    },
+    {
+     "file": "vo_9e88d46d.wav",
+     "who": "clyde",
+     "text": "Because nobody could call them.",
+     "scene": "Take the road out of Grapevine. It is the only one"
+    },
+    {
+     "file": "vo_3202ebb3.wav",
+     "who": "bonnie",
+     "text": "They've got our plate number by now.",
+     "scene": "Get to the car you left at Dove Road"
+    },
+    {
+     "file": "vo_12f60361.wav",
+     "who": "clyde",
+     "text": "That's why we have the other car.",
+     "scene": "Get to the car you left at Dove Road"
+    },
+    {
+     "file": "vo_57c5ae1a.wav",
+     "who": "kelly",
+     "text": "That's why we have the other car. Did they get my name too?",
+     "scene": "Get to the car you left at Dove Road"
+    },
+    {
+     "file": "vo_05f88adb.wav",
+     "who": "bonnie",
+     "text": "Move those brooms so I can get in.",
+     "scene": "Change cars"
+    },
+    {
+     "file": "vo_25190899.wav",
+     "who": "ma_barker",
+     "text": "Move those brooms so I can get in, please.",
+     "scene": "Change cars"
+    },
+    {
+     "file": "vo_9303a255.wav",
+     "who": "st_clair",
+     "text": "Please move those brooms, so I can get in.",
+     "scene": "Change cars"
+    },
+    {
+     "file": "vo_1aa5c0ca.wav",
+     "who": "clyde",
+     "text": "There's no room to put them anywhere.",
+     "scene": "Change cars"
+    },
+    {
+     "file": "vo_19648a72.wav",
+     "who": "bonnie",
+     "text": "Then hold them in your lap.",
+     "scene": "Change cars"
+    },
+    {
+     "file": "vo_00a1836f.wav",
+     "who": "bonnie",
+     "text": "Mr. Frye must have checked up on that new form.",
+     "scene": "Mr. Frye has found out you were lying. Hold off the first police car"
+    },
+    {
+     "file": "vo_daf1a31e.wav",
+     "who": "clyde",
+     "text": "He did. There's a police car behind us.",
+     "scene": "Mr. Frye has found out you were lying. Hold off the first police car"
+    },
+    {
+     "file": "vo_114768d4.wav",
+     "who": "knuckles",
+     "text": "I heard about it on the police radio. They say it was five men with a machine gun.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_f851d637.wav",
+     "who": "bonnie",
+     "text": "It was just the two of us.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_0eea5774.wav",
+     "who": "knuckles",
+     "text": "The next time, they'll say ten. It makes people scared of you, and that's good for business.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_29250503.wav",
+     "who": "knuckles",
+     "text": "You're telling me Frye opened the safe for you himself?",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_0301c59a.wav",
+     "who": "bonnie",
+     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_13c7e063.wav",
+     "who": "knuckles",
+     "text": "And nobody fired a shot. I've been in this business thirty years, and I never thought of that.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_501adeaf.wav",
+     "who": "knuckles",
+     "text": "A hundred and twelve dollars? That's all?",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_e2b2310f.wav",
+     "who": "bonnie",
+     "text": "Nobody woke up. That was the idea.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_084de884.wav",
+     "who": "knuckles",
+     "text": "He takes the money home with him every evening, in the lunch pail. You went there at night, so you missed it.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_c9c1f38a.wav",
+     "who": "clyde",
+     "text": "Nobody got hurt, either.",
+     "scene": "Split the money"
+    },
+    {
+     "file": "vo_14810474.wav",
+     "who": "knuckles",
+     "text": "Fine. Then my ten percent is eleven dollars.",
+     "scene": "Split the money"
+    }
+   ]
+  },
+  {
+   "mission": "gv_opening",
+   "title": "Grapevine, Texas",
+   "characters": 1167,
+   "lines": [
+    {
+     "file": "vo_0f701065.wav",
+     "who": "Radio announcer",
+     "text": "Good morning, everybody in Grapevine, Texas. It's Monday, May 29th, 1933. One in four American workers has no job.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_3642ff9c.wav",
+     "who": "clyde",
+     "text": "I'm Clyde Barrow. In April we shot two policemen in Missouri, so now we have to hide.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_3df18ad2.wav",
+     "who": "bonnie",
+     "text": "I'm Bonnie Parker. I left my job as a waitress to be with Clyde, and now the police want us both.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_7e47d19e.wav",
+     "who": "buck",
+     "text": "I'm Buck Barrow. I came out of prison in March, but now the police want me again, like my brother.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_0cb20775.wav",
+     "who": "blanche",
+     "text": "I'm Blanche Barrow. My husband Buck is wanted, and since April my picture is in the papers too.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_1a53d26e.wav",
+     "who": "dillinger",
+     "text": "I'm John Dillinger. I was in prison for nine years, and they let me out a week ago.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_2471c68b.wav",
+     "who": "floyd",
+     "text": "I'm Charley Floyd. I grew up on a poor farm in Oklahoma, and I started to steal.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_315b186b.wav",
+     "who": "nelson",
+     "text": "I'm George Nelson. I escaped from prison last year, and now I want to make real money.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_54b62157.wav",
+     "who": "kelly",
+     "text": "People call me Machine Gun Kelly. I sold whiskey in Memphis, but banks pay better.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_e135f377.wav",
+     "who": "ma_barker",
+     "text": "I'm Kate Barker. The police are looking for my sons, and I need money to hide them.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_610a1d0d.wav",
+     "who": "st_clair",
+     "text": "I'm Stephanie St. Clair. I ran an illegal lottery in Harlem until gangsters took it from me.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_28d9be5a.wav",
+     "who": "clyde",
+     "text": "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.",
+     "scene": "Grapevine, Texas"
+    },
+    {
+     "file": "vo_73c81bfc.wav",
+     "who": "bonnie",
+     "text": "Knuckles is waiting for us in front of the store. Let's go and hear what he wants.",
+     "scene": "Grapevine, Texas"
+    }
+   ]
+  },
   {
    "mission": "st_01_hot_chocolate",
    "title": "Hot Chocolate",
@@ -25,14 +1061,14 @@
      "file": "vo_0d06d50c.wav",
      "who": "bonnie",
      "text": "A lot of people here have lost their jobs. On Fridays they line up at the chapel, because the chapel gives out free bread.",
-     "scene": "Hot Chocolate",
+     "scene": "You are Bonnie. Walk past the chapel and along the road",
      "over": true
     },
     {
      "file": "vo_0be5061d.wav",
      "who": "bonnie",
      "text": "That's the Barrow family's gas station. I walk past it every day, but I've never met them.",
-     "scene": "Hot Chocolate",
+     "scene": "Walk on to the gas station",
      "over": true
     },
     {
@@ -70,21 +1106,21 @@
      "file": "vo_b40b4ccd.wav",
      "who": "bonnie",
      "text": "I work here, at Marco's Cafe. I'm a waitress.",
-     "scene": "Hot Chocolate",
+     "scene": "You have come to work. Put on your apron at the counter",
      "over": true
     },
     {
      "file": "vo_9ce333b8.wav",
      "who": "bonnie",
      "text": "My husband left me a year ago, so my mother and I have to live on what I earn.",
-     "scene": "Hot Chocolate",
+     "scene": "You have come to work. Put on your apron at the counter",
      "over": true
     },
     {
      "file": "vo_dfdb7ae4.wav",
      "who": "marco",
      "text": "Bonnie! The customer by the window is waiting for his coffee.",
-     "scene": "Hot Chocolate"
+     "scene": "You have come to work. Put on your apron at the counter"
     },
     {
      "file": "vo_ea939c01.wav",
@@ -102,13 +1138,13 @@
      "file": "vo_4671c513.wav",
      "who": "marco",
      "text": "That man has no money and nowhere to go, Bonnie. Give him some coffee. I won't charge him for it.",
-     "scene": "Take coffee to the man at the window table"
+     "scene": "Take the coffee to the man at the window table"
     },
     {
      "file": "vo_4fd3d64c.wav",
      "who": "laidoff",
      "text": "Thank you, miss. I came here on a freight train to look for work, but nobody is hiring. I'll remember that you were kind to me.",
-     "scene": "Take coffee to the man at the window table"
+     "scene": "Take the coffee to the man at the window table"
     },
     {
      "file": "vo_1dd9c7a5.wav",
@@ -723,13 +1759,13 @@
      "file": "vo_fd7cdc8b.wav",
      "who": "bonnie",
      "text": "What was prison like, Clyde? You never talk about it.",
-     "scene": "Drive the glass across the bridge. Slowly, so that it does not break"
+     "scene": "Drive the glass across the bridge to downtown Dallas"
     },
     {
      "file": "vo_f4a80619.wav",
      "who": "clyde",
      "text": "They beat us, and they made us work until men fell down. I'll never go back there, Bonnie. I'd rather die.",
-     "scene": "Drive the glass across the bridge. Slowly, so that it does not break"
+     "scene": "Drive the glass across the bridge to downtown Dallas"
     },
     {
      "file": "vo_c510db18.wav",
@@ -747,7 +1783,7 @@
      "file": "vo_8779c203.wav",
      "who": "bonnie",
      "text": "The glass is sliding off, Clyde! I'll climb in the back and hold it!",
-     "scene": "He has cut the rope, and the glass is coming loose. Drive to Commerce Street, and turn gently"
+     "scene": "He has cut the rope, and the glass is slipping. Drive to Commerce Street without sharp turns and hard braking"
     },
     {
      "file": "vo_403b7a3c.wav",
@@ -952,7 +1988,7 @@
      "file": "vo_2e0878ae.wav",
      "who": "raymond",
      "text": "I bought these shoes yesterday. If they get dirty, one of you is paying for them.",
-     "scene": "Reach the back door without the watchman hearing you"
+     "scene": "Reach the back door without the watchman noticing you"
     },
     {
      "file": "vo_7ca20dc3.wav",
@@ -1446,13 +2482,13 @@
      "file": "vo_345a1253.wav",
      "who": "clyde",
      "text": "Bonnie, it's me.",
-     "scene": "Hang up more sheets, nearer to the house. Clyde is walking along behind them"
+     "scene": "The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him"
     },
     {
      "file": "vo_52f7a7d0.wav",
      "who": "bonnie",
      "text": "Keep your head down, and stay behind the sheets.",
-     "scene": "Hang up more sheets, nearer to the house. Clyde is walking along behind them"
+     "scene": "The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him"
     },
     {
      "file": "vo_6f5047dc.wav",
@@ -1748,7 +2784,7 @@
   {
    "mission": "st_07_aunt_nettie",
    "title": "Peach Ice Cream",
-   "characters": 1963,
+   "characters": 1961,
    "lines": [
     {
      "file": "vo_80b00d18.wav",
@@ -1772,13 +2808,13 @@
      "file": "vo_e3acd11d.wav",
      "who": "clyde",
      "text": "Why did you tell your aunt that we're married?",
-     "scene": "Bring the ice to Aunt Nettie's farm"
+     "scene": "Bring the ice to Aunt Dora's farm"
     },
     {
      "file": "vo_35387060.wav",
      "who": "bonnie",
      "text": "Because she wouldn't let us sleep in her house if we weren't.",
-     "scene": "Bring the ice to Aunt Nettie's farm"
+     "scene": "Bring the ice to Aunt Dora's farm"
     },
     {
      "file": "vo_666eb30a.wav",
@@ -1823,9 +2859,9 @@
      "scene": "Peach Ice Cream"
     },
     {
-     "file": "vo_0a378164.wav",
+     "file": "vo_e9e672f1.wav",
      "who": "bonnie",
-     "text": "I'm sorry, Aunt Nettie. I should have told you the truth.",
+     "text": "I'm sorry, Aunt Dora. I should have told you the truth.",
      "scene": "Peach Ice Cream"
     },
     {
@@ -2091,25 +3127,25 @@
      "file": "vo_28b1db3b.wav",
      "who": "clyde",
      "text": "I was at a dance here in August, and I wished you were with me. I wanted to give you your present here. But I keep thinking about that deputy.",
-     "scene": "Clyde wants to stop at one more place"
+     "scene": "Clyde wants to stop at one more place. Drive to the dance platform at Stringtown"
     },
     {
      "file": "vo_d457fbf3.wav",
      "who": "bonnie",
      "text": "Is this where you and Raymond shot him?",
-     "scene": "Clyde wants to stop at one more place"
+     "scene": "Clyde wants to stop at one more place. Drive to the dance platform at Stringtown"
     },
     {
      "file": "vo_fd371ac9.wav",
      "who": "clyde",
      "text": "Yes. He was just saying good night to us.",
-     "scene": "Clyde wants to stop at one more place"
+     "scene": "Clyde wants to stop at one more place. Drive to the dance platform at Stringtown"
     },
     {
      "file": "vo_33bb0d09.wav",
      "who": "bonnie",
      "text": "Then let's stop for a minute and think of him. You can give me my present afterwards.",
-     "scene": "Clyde wants to stop at one more place"
+     "scene": "Clyde wants to stop at one more place. Drive to the dance platform at Stringtown"
     },
     {
      "file": "vo_5425f6b1.wav",
@@ -2604,31 +3640,31 @@
      "file": "vo_e94348b7.wav",
      "who": "mourner_0",
      "text": "Did you work with Dale?",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_d6e5bdb6.wav",
      "who": "clyde",
      "text": "No, ma'am. I found this on the road.",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_55df15bd.wav",
      "who": "mourner_1",
      "text": "That's the rattle for the baby! Dale bought it yesterday!",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_47f06886.wav",
      "who": "mourner_0",
      "text": "Did you see the men who shot him?",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_adbf7088.wav",
      "who": "clyde",
      "text": "Yes, ma'am. One of them was still a boy. He was crying.",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_5e654166.wav",
@@ -4889,19 +5925,19 @@
      "file": "vo_67951a89.wav",
      "who": "wd_jones",
      "text": "The wheels are making sparks, Clyde! They can see us from miles away!",
-     "scene": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
+     "scene": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
     },
     {
      "file": "vo_3e88a043.wav",
      "who": "bonnie",
      "text": "Drive into the creek! The water will stop it!",
-     "scene": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
+     "scene": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
     },
     {
      "file": "vo_9f837236.wav",
      "who": "blanche",
      "text": "Hold his head, Bonnie! Please hold his head still!",
-     "scene": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
+     "scene": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
     },
     {
      "file": "vo_b297edc4.wav",
@@ -7012,7 +8048,7 @@
   {
    "mission": "st_32_black_lake",
    "title": "A House with a Porch",
-   "characters": 5503,
+   "characters": 5504,
    "lines": [
     {
      "file": "vo_b1eedefd.wav",
@@ -7135,9 +8171,9 @@
      "scene": "A House with a Porch"
     },
     {
-     "file": "vo_7b31f3ef.wav",
+     "file": "vo_528e60d2.wav",
      "who": "rosa",
-     "text": "Good morning! You two live in the old Cole house, don't you? The coffee is fresh.",
+     "text": "Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh.",
      "scene": "Buy two coffees"
     },
     {
@@ -8919,7 +9955,7 @@
   {
    "mission": "st_37_two_cups",
    "title": "Two Cups",
-   "characters": 2131,
+   "characters": 2120,
    "lines": [
     {
      "file": "vo_edc2e9f6.wav",
@@ -9039,12 +10075,6 @@
      "file": "vo_772629a3.wav",
      "who": "bonnie",
      "text": "Do you have a mother who's waiting for you?",
-     "scene": "Two Cups"
-    },
-    {
-     "file": "vo_7591c63d.wav",
-     "who": "boy",
-     "text": "Yes, ma'am.",
      "scene": "Two Cups"
     },
     {

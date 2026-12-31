@@ -272,7 +272,7 @@
     "lines": [
      [
       "hazel",
-      "The theatre is closed, but you can sit down if you like."
+      "The theater is closed, but you can sit down if you like."
      ],
      [
       "hazel",
@@ -280,7 +280,7 @@
      ],
      [
       "hazel",
-      "A theatre in Chicago still wants a pianist. They wrote to me a month ago, and I haven't answered."
+      "A theater in Chicago still wants a pianist. They wrote to me a month ago, and I haven't answered."
      ]
     ]
    },
@@ -362,7 +362,7 @@
      ],
      [
       "hazel",
-      "This theatre makes black people sit in the balcony, so he sits up there. When I play in the lobby on Tuesdays I play louder, so that he can hear me from the street."
+      "This theater makes black people sit in the balcony, so he sits up there. When I play in the lobby on Tuesdays I play louder, so that he can hear me from the street."
      ],
      [
       "hazel",
@@ -2333,6 +2333,9 @@
    "night": false
   },
   "cooldownHours": 300,
+  "requires": {
+   "afterDay": 60
+  },
   "spawn": [
    {
     "key": "jeb",
@@ -3415,7 +3418,7 @@
      ],
      [
       "wiley",
-      "I don't want to steal anything. Two winters ago I stole four sacks of coal from the railroad, because my family was cold. I want to pay for them. It's eleven dollars."
+      "I don't want to steal anything. I once stole four sacks of coal from the railroad, because my family was cold. I want to pay for them. It's eleven dollars."
      ],
      [
       "wiley",
@@ -3596,7 +3599,7 @@
    {
     "key": "blue",
     "type": "vehicle",
-    "model": "ford_v8_sedan",
+    "model": "ford_model_a",
     "at": {
      "spawn": "tully",
      "dx": 1,
@@ -3984,7 +3987,7 @@
   },
   "cooldownHours": 400,
   "requires": {
-   "afterDay": 30
+   "afterDay": 166
   },
   "spawn": [
    {
@@ -4505,7 +4508,7 @@
     "key": "rosa",
     "type": "ped",
     "preset": "waitress",
-    "name": "Rosa Canfield",
+    "name": "Rosa Pomeroy",
     "behavior": "idle",
     "faction": "civilian",
     "resident": "rosa_canfield",
@@ -4926,6 +4929,9 @@
    "night": false
   },
   "cooldownHours": 900,
+  "requires": {
+   "afterDay": 60
+  },
   "spawn": [
    {
     "key": "axel",
@@ -5090,6 +5096,9 @@
    "night": false
   },
   "cooldownHours": 72,
+  "requires": {
+   "afterDay": 167
+  },
   "once": true,
   "spawn": [
    {
@@ -5196,7 +5205,7 @@
     "lines": [
      [
       "della",
-      "Is this really your name? You're the ones from the newspaper."
+      "Is this really your name? I've read it in the newspaper."
      ],
      [
       "della",
@@ -5251,7 +5260,7 @@
      ],
      [
       "della",
-      "I knew who you were from the newspaper. You were right not to sign, and thank you for finding these two."
+      "I can guess who you are. You were right not to sign, and thank you for finding these two."
      ]
     ]
    },
@@ -5398,6 +5407,9 @@
    "night": false
   },
   "cooldownHours": 72,
+  "requires": {
+   "afterDay": 60
+  },
   "once": true,
   "spawn": [
    {
@@ -5541,7 +5553,7 @@
     "lines": [
      [
       "kern",
-      "Thank you, folks. Your faces look familiar, and I'll soon remember where I've seen them. You had better be gone by then."
+      "Thank you, folks. I have a letter from Dallas on my desk about strangers in a fast car, and I haven't read it to the end. You had better be gone when I do."
      ]
     ]
    },
@@ -5642,7 +5654,8 @@
   "cooldownHours": 72,
   "once": true,
   "requires": {
-   "afterDay": 153
+   "afterDay": 153,
+   "beforeDay": 305
   },
   "spawn": [
    {
@@ -5844,7 +5857,7 @@
  },
  {
   "id": "enc_cole_truck",
-  "title": "John Cole's Warning",
+  "title": "John Averill's Warning",
   "weight": 7,
   "where": {
    "kind": "road",
@@ -5876,7 +5889,7 @@
     "key": "cole",
     "type": "ped",
     "preset": "farmer",
-    "name": "John Cole",
+    "name": "John Averill",
     "behavior": "idle",
     "faction": "civilian",
     "resident": "john_cole",
@@ -5902,7 +5915,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to John Cole, who has stopped beside the road"
+    "objective": "Talk to John Averill, who has stopped beside the road"
    },
    {
     "type": "dialogue",
@@ -5923,7 +5936,7 @@
    },
    {
     "type": "choice",
-    "prompt": "John Cole looks at the dog, not at you.",
+    "prompt": "John Averill looks at the dog, not at you.",
     "options": [
      {
       "id": "ask",
@@ -6015,7 +6028,7 @@
     "type": "interact",
     "key": "truck",
     "prompt": "Turn the crank",
-    "objective": "Start John Cole's truck",
+    "objective": "Start John Averill's truck",
     "hold": 3
    },
    {
@@ -6799,6 +6812,9 @@
    "night": false
   },
   "cooldownHours": 72,
+  "requires": {
+   "afterDay": 60
+  },
   "once": true,
   "spawn": [
    {
@@ -6978,7 +6994,7 @@
      ],
      [
       "kid",
-      "You're Bonnie and Clyde's bunch! You rob stores all the time!"
+      "I know what you are! You rob stores yourselves!"
      ]
     ]
    },
@@ -7796,6 +7812,10 @@
     7,
     17
    ],
+   "months": [
+    12,
+    1
+   ],
    "weather": [
     "snow",
     "rain",
@@ -7804,6 +7824,10 @@
    "night": false
   },
   "cooldownHours": 900,
+  "requires": {
+   "afterDay": 284,
+   "beforeDay": 337
+  },
   "spawn": [
    {
     "key": "maddox",
@@ -7919,7 +7943,7 @@
    },
    {
     "type": "choice",
-    "prompt": "There is a wanted poster of you on the wall behind the Chief.",
+    "prompt": "The Chief takes out his notebook and waits for an answer.",
     "options": [
      {
       "id": "name",
@@ -7968,7 +7992,7 @@
     "lines": [
      [
       "maddox",
-      "Bonnie and Clyde's gang? That's a good one! They'd have stolen my car, not stopped it!"
+      "The ones who rob stores down in Texas? That's a good one! They'd have stolen my car, not stopped it!"
      ],
      [
       "maddox",
@@ -10849,7 +10873,7 @@
      ],
      [
       "nora",
-      "My husband drove a mail truck. Two years ago he disappeared, with a railroad payroll in the truck. I ring the garage at Amarillo to ask if the truck has been found."
+      "My husband drove a mail truck. He disappeared in November 1931, with a railroad payroll in the truck. I ring the garage at Amarillo to ask if the truck has been found."
      ]
     ]
    },
@@ -10943,7 +10967,7 @@
      ],
      [
       "nora",
-      "If you do go, look under the sand drifts. The wind has blown from the west for two years, so the truck may be buried."
+      "If you do go, look under the sand drifts. The wind has blown from the west ever since, so the truck may be buried."
      ]
     ]
    },
@@ -11132,7 +11156,7 @@
     "lines": [
      [
       "wilbur",
-      "She died in March, two weeks after I lost my farm. I tell people about the farm, but I hadn't told anybody about her until now."
+      "She died two years ago, two weeks after I lost my farm. I tell people about the farm, but I hadn't told anybody about her until now."
      ]
     ]
    },
@@ -17154,7 +17178,7 @@
     "lines": [
      [
       "tim",
-      "Could you give me a lift north? I have a job planting trees in a government camp. It's a dollar a day for six months."
+      "Could you give me a lift north? I have a job cutting timber in the north. It's a dollar a day."
      ],
      [
       "tim",
@@ -19895,7 +19919,7 @@
      ],
      [
       "w",
-      "The Coles lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."
+      "The Abbeys lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."
      ]
     ]
    },
@@ -20925,7 +20949,7 @@
     "lines": [
      [
       "bride",
-      "My tire is flat, and I'm supposed to be getting married at the hour."
+      "My tire is flat, and I'm supposed to be getting married in half an hour."
      ],
      [
       "bride",
@@ -21186,8 +21210,6 @@
     "heat"
    ],
    "months": [
-    5,
-    6,
     7,
     8,
     9
@@ -21490,11 +21512,11 @@
     "lines": [
      [
       "ruth",
-      "The police stopped us at the California line. They only let you in if you can show them fifty dollars, and we didn't have it."
+      "There are ten people for every job in California. The growers only take you if you have your own tent and tools. That costs fifty dollars, and we didn't have it."
      ],
      [
       "ames",
-      "We got in by another road and picked peas for a while. The pay was too low to live on, so we've come back."
+      "We picked peas by the day for a while. The pay was too low to live on, so we've come back."
      ],
      [
       "ruth",
@@ -21561,7 +21583,7 @@
      },
      {
       "id": "fifty",
-      "text": "Give them the fifty dollars they need to enter California",
+      "text": "Give them fifty dollars for a tent and tools, so that they can work in California",
       "goto": "fifty_102",
       "effects": {
        "money": -50,
@@ -21632,7 +21654,7 @@
      ],
      [
       "ruth",
-      "That was because we couldn't get past the police, Ames. With fifty dollars we can. Turn the car round!"
+      "That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car round!"
      ]
     ]
    },
@@ -23647,7 +23669,7 @@
     "key": "prof",
     "type": "ped",
     "preset": "man_town",
-    "name": "Professor Lucius Vane",
+    "name": "Professor Alonzo Dent",
     "behavior": "idle",
     "faction": "civilian"
    },
@@ -23847,6 +23869,9 @@
    ]
   },
   "cooldownHours": 72,
+  "requires": {
+   "afterDay": 60
+  },
   "once": true,
   "spawn": [
    {
@@ -24423,7 +24448,7 @@
      ],
      [
       "runner",
-      "I've run away from Eastham. They locked a boy in the iron box, in this heat, and I tried to let him out. A guard saw me, so I had to run. I had only nineteen days left."
+      "I've run away from Eastham. They locked a boy in the iron box for two days, and I tried to let him out. A guard saw me, so I had to run. I had only nineteen days left."
      ]
     ]
    },
@@ -25339,13 +25364,16 @@
    "night": false
   },
   "cooldownHours": 72,
+  "requires": {
+   "afterDay": 215
+  },
   "once": true,
   "spawn": [
    {
     "key": "taker",
     "type": "ped",
     "preset": "man_town",
-    "name": "Mr. Elwin Post, census taker",
+    "name": "Mr. Elwin Post, county clerk",
     "behavior": "idle",
     "faction": "civilian"
    },
@@ -25376,7 +25404,7 @@
     "lines": [
      [
       "taker",
-      "At last, some people! I'm from the census. I have to count everybody who lives in Old Calico. Washington thinks there are four hundred, and I've found one lady and a lion."
+      "At last, some people! I work for the county, and I have to count everybody who lives in Old Calico. The map says four hundred, and I've found one lady and a lion."
      ],
      [
       "taker",
@@ -25572,7 +25600,7 @@
     "lines": [
      [
       "augusta",
-      "You have mail! Since the census man wrote you down, the post office delivers here again. We've had no mail since 1909!"
+      "You have mail! Since the county clerk wrote you down, the post office delivers here again. We've had no mail since 1909!"
      ],
      [
       "augusta",
@@ -25678,6 +25706,9 @@
    "night": true
   },
   "cooldownHours": 72,
+  "requires": {
+   "afterDay": 215
+  },
   "once": true,
   "spawn": [
    {
@@ -26828,7 +26859,7 @@
      ],
      [
       "frye",
-      "Oh, no. You're Bonnie and Clyde's gang, aren't you?"
+      "Oh, no. You're robbers, aren't you? I know that look by now."
      ],
      [
       "frye",

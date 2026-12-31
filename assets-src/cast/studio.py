@@ -12,7 +12,7 @@ def setup(s, back=(.42, .41, .39), expo=0):
     bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.60, .68, .80, 1); bg.inputs[1].default_value = .16
     def area(n, loc, to, size, watts, col):
         d = bpy.data.lights.new(n, 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = size; d.energy = watts; d.color = col; o = bpy.data.objects.new(n, d); s.collection.objects.link(o); o.location = loc; o.rotation_euler = (V(to) - V(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
-    area('key', (1.5, -2.2, 2.55), (0, 0, 1.35), (.9, 1.3), 95, (1, .93, .84)); area('fill', (-2.6, -1.9, 1.5), (0, 0, 1.1), (1.8, 2.2), 26, (.80, .89, 1)); area('rim', (-1.5, 2.1, 2.4), (0, 0, 1.4), (.6, 1.6), 42, (1, .95, .88))
+    area('key', (1.5, -2.2, 2.55), (0, 0, 1.35), (.9, 1.3), 95, (1, .93, .84)); area('fill', (-2.6, -1.9, 1.5), (0, 0, 1.1), (1.8, 2.2), 26, (.80, .89, 1)); area('rim', (-1.5, 2.1, 2.4), (0, 0, 1.4), (.6, 1.6), 20, (1, .95, .88))
     m = kit.material('studio_back', back, .95); n, prof = 96, [(0, 0), (5, 0), (6, .15), (6.7, .6), (7, 1.4), (7, 9)]
     kit.mesh('studio_back', [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z) for r, z in prof for k in range(n)], [(a * n + k, a * n + (k + 1) % n, (a + 1) * n + (k + 1) % n, (a + 1) * n + k) for a in range(len(prof) - 1) for k in range(n)], m)
 

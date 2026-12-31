@@ -8,7 +8,7 @@ Files `src/systems/interiors/small_<town id>.js`, `small_country.js`, `small_roa
 
     export default [{
       loc:'gibsland_cafe',                  // a LOCATION id. For any other building: id:'gib_smith', near:'gibsland_cafe', zone:'residential'|'commercial', plaque:'A. SMITH'
-      name:"Rosa's Cafe", owner:'Rosa Canfield', hours:[6,21],   // locked outside hours; omit hours = never locked; hours:[0,0] = always locked
+      name:"Rosa's Cafe", owner:'Rosa Pomeroy', hours:[6,21],   // locked outside hours; omit hours = never locked; hours:[0,0] = always locked
       size:[9,11,3.2],                      // width, depth, height; only used when the towns system gives no real room
       look:{floor:['wp',C.pine],wall:['pl',C.cream],wains:['ww',C.green,1],trim:C.white,curtain:C.red},
       build(k,R){                           // R = the whole floor
@@ -20,7 +20,7 @@ Files `src/systems/interiors/small_<town id>.js`, `small_country.js`, `small_roa
         k.letter('gib_rosa_letter',front.L+.5,1,0,'A letter','Dear Rosa, ...',{fact:'rosa_knows'});
       },
       levels:{up:{name:'Upstairs',size:[8,9,2.7],look:{},build(k,R){k.link('ground','Go downstairs',0,R.F-.6)}}, cellar:{dark:true,...}, roof:{roof:true,build(k,R){}}},
-      people:[{name:'Rosa Canfield',preset:'waitress',spot:'cook',level:'ground',resident:'rosa_canfield'}],
+      people:[{name:'Rosa Pomeroy',preset:'waitress',spot:'cook',level:'ground',resident:'rosa_canfield'}],
     }]
 `import {C} from './kit.js'` for colours. The same `build` runs dry (no geometry) to answer layout queries, so it must be deterministic: use `k.r()`, never `Math.random`.
 

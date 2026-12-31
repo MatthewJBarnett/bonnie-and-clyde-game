@@ -15,6 +15,7 @@
 #include "GameFramework/PlayerState.h"
 #include "EngineUtils.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 UBCPartyComponent::UBCPartyComponent()
@@ -184,7 +185,34 @@ FName UBCPartyComponent::FreeCast(FName Wish, FName Not) const
 	return NAME_None;
 }
 
-void UBCPartyComponent::ChangeCast(ABCPlayerController* Player, FName CastId)
+FString UBCPartyComponent::GetSwitchProblem(const APlayerState* Player, bool bStory) const
+{
+	const IBCLawPlayerInterface* Law = IBCLawPlayerInterface::Get(Player);
+	if (!Law)
+	{
+		return FString();
+	}
+	// Their file, their stars and their handcuffs belong to the name. Under another name the cuffs would stay for ever and the stars would be gone.
+	switch (Law->GetCustodyState())
+	{
+	case EBCCustody::Held: return TEXT("You are in handcuffs. You cannot become somebody else now.");
+	case EBCCustody::Jailed: return TEXT("You are in a cell. You cannot become somebody else until you are out.");
+	default: break;
+	}
+	return !bStory && Law->GetStars() >= 1.f ? FString(TEXT("The police are looking for you. Lose them first, then you can become somebody else.")) : FString();
+}
+
+bool UBCPartyComponent::MaySwitch(ABCPlayerController* Player, bool bStory) const
+{
+	const FString Problem = Player ? GetSwitchProblem(Player->PlayerState, bStory) : FString();
+	if (!Problem.IsEmpty() && !bStory)
+	{
+		Player->ClientTell(Problem);
+	}
+	return Problem.IsEmpty();
+}
+
+void UBCPartyComponent::ChangeCast(ABCPlayerController* Player, FName CastId, bool bStory)
 {
 	ABCGameMode* Mode = GetWorld()->GetAuthGameMode<ABCGameMode>();
 	ABCCharacter* Person = Player ? Player->GetHomeCharacter() : nullptr;
@@ -195,10 +223,10 @@ void UBCPartyComponent::ChangeCast(ABCPlayerController* Player, FName CastId)
 	}
 	if (Partner && Partner->GetLook().CastId == CastId)
 	{
-		SwitchToPartner(Player);
+		SwitchToPartner(Player, bStory);
 		return;
 	}
-	if (Mode->RequestCast(State, CastId))
+	if (MaySwitch(Player, bStory) && Mode->RequestCast(State, CastId))
 	{
 		Person->SetCast(CastId);
 	}
@@ -296,13 +324,13 @@ void UBCPartyComponent::Dismiss(ABCCharacter* Person)
 	Person->Destroy();
 }
 
-void UBCPartyComponent::SwitchToPartner(ABCPlayerController* Player)
+void UBCPartyComponent::SwitchToPartner(ABCPlayerController* Player, bool bStory)
 {
 	ABCCharacter* Old = Player ? Player->GetHomeCharacter() : nullptr;
 	ABCCharacter* New = Partner;
 	ABCPlayerState* State = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
 	if (!Old || !New || !State || New->GetCondition() != EBCCondition::Able || Old->IsHeldForGround() || New->IsHeldForGround()
-		|| Old->GetCondition() == EBCCondition::Dead || Old->IsDrivingVehicle() || New->IsDrivingVehicle())
+		|| Old->GetCondition() == EBCCondition::Dead || Old->IsDrivingVehicle() || New->IsDrivingVehicle() || !MaySwitch(Player, bStory))
 	{
 		return;
 	}

@@ -102,6 +102,8 @@ void UBCBrainComponent::SetPerson(ABCNPCCharacter* InPerson)
 {
 	if (!InPerson)
 	{
+		bOnChair = false;
+		RiseAge = -1.f;
 		LeaveSeat();
 		if (CommandDone)
 		{
@@ -930,7 +932,11 @@ void UBCBrainComponent::LeaveSeat()
 	bHasSeat = false;
 	if (Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy() && Person->GetCharacterMovement()->MovementMode == MOVE_None && Person->IsAliveAndUp())
 	{
-		if (bOnChair && !bGetsUp)
+		if (RiseAge >= 0.f)
+		{
+			return;
+		}
+		if (bOnChair)
 		{
 			// How, is decided when it is known what comes next: TickRise.
 			bGetsUp = true;
@@ -1363,10 +1369,6 @@ void UBCBrainComponent::TickRise(float DeltaTime)
 			return;
 		}
 		const EBCAIBehavior Next = Effective();
-		if (Next == EBCAIBehavior::Sit && Current != EBCAIBehavior::Sit)
-		{
-			return;
-		}
 		const bool bHands = Next == EBCAIBehavior::Surrender || Next == EBCAIBehavior::Held;
 		const bool bDown = Next == EBCAIBehavior::Cower;
 		const FVector Here = Person->GetActorLocation();
@@ -1400,10 +1402,17 @@ void UBCBrainComponent::TickRise(float DeltaTime)
 		const BCNPCActs::FStaged* Staged = BCNPCActs::FindStaged(Word);
 		RiseAge = 0.f;
 		RiseRate = Staged ? Staged->Rate : 1.f;
+		RiseWord = Word;
 		RiseFrom = Here;
 		RiseTo = Here + Ahead * RiseWay;
 		ActBefore = Person->GetAct();
 		Person->ShowAct(Word);
+	}
+	// Whoever gives them another order clears what they show, but not the chair.
+	const FName Shows = bSeatFear ? FName(TEXT("seat_fear")) : RiseAge >= 0.f ? RiseWord : FName();
+	if (!Shows.IsNone() && Person->GetAct() != Shows)
+	{
+		Person->ShowAct(Shows);
 	}
 	if (RiseAge < 0.f)
 	{

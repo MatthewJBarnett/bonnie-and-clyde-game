@@ -221,6 +221,7 @@ private:
 	/** Seconds since they began to get up; negative: not now. */
 	float RiseAge = -1.f;
 	float RiseRate = 1.f;
+	FName RiseWord;
 	FVector RiseFrom = FVector::ZeroVector;
 	FVector RiseTo = FVector::ZeroVector;
 	/** Hands up, and a step away from the gun. */

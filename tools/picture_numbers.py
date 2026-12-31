@@ -64,7 +64,7 @@ def scene_of(code):
     for _ in range(25):
         f = screen(np.exp(p)) - code
         j = np.stack([(screen(np.exp(p + np.eye(3)[i] * 1e-3)) - screen(np.exp(p))) / 1e-3 for i in range(3)], -1)
-        p = p - np.clip(np.linalg.solve(j + np.eye(3) * .05, f), -.7, .7)
+        p = p - np.clip(np.linalg.solve(j + np.eye(3) * .05, f[..., None])[..., 0], -.7, .7)
         if np.abs(f).max() < .3:
             break
     return np.exp(p)

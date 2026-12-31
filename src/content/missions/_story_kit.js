@@ -1,6 +1,7 @@
 import {ALIKE,TURN} from './_alike.js';
 import HISTORY from './_story_history.js';
 import friendsOf from './_friends.js';
+import twoOf from './_two.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -103,7 +104,12 @@ export function crewLine([who,text,crew],party,mem={},here=[]){const n=mem.n||={
 // Every other text a mission shows (objective, prompt, option, card, news, epilogue) for such a party.
 export const crewText=(m,text,party)=>party.length===2&&party.includes('clyde')&&party.includes('bonnie')?text:m.crew?.text?.[text]??text;
 // Bottom of a file: withCrew(missions,{sm_id:{cast:['clyde'],limp:true,text:{'the start of a text':'what other crews read'}}}). cast: the mission needs one of these in the party.
-export const withCrew=(list,table)=>{for(const m of list){if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
+// Side missions with friends: _two.js.
+let TWO;const begins=(s,start)=>start[0]==='"'?s.lines?.[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start);
+const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(start,x)=>{const n=m.stages.findIndex(s=>begins(s,start));if(n<0)bad(`for two: "${start}" is no objective of ${m.id}`);else x(n)};
+ for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
+ for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
+export const withCrew=(list,table)=>{for(const m of list){withTwo(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
  if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};
   for(const [k,v] of Object.entries(t.text)){const f=[...new Set(all.filter(x=>x.startsWith(k)))];if(f.length!==1)bad(`crew text "${k}" matches ${f.length} texts in ${m.id}`);else out[f[0]]=v}m.crew={text:out}}}
  for(const k in table)if(!list.some(m=>m.id===k))bad('crew table: no mission '+k);return list};

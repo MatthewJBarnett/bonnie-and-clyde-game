@@ -1,6 +1,6 @@
 // Walks every branch of every mission the way a player could, then checks that the missions agree with each other.
 //   node tools/lint-missions.mjs [filter] [--warn] [--stats]
-// filter: part of a file name or mission id. Errors exit 1. --warn also prints matters of taste (repeats, dull runs). --stats prints one line per mission.
+// filter: part of a file name or mission id. Errors exit 1. --warn also prints matters of taste (repeats, dull runs, the same surname, one player who answers himself). --stats prints one line per mission.
 // Side missions are also read by ten crews (solo pair, lone players, mixed fours and sixes): docs/ARCHITECTURE.md, "Any crew". --crew=nelson,kelly prints what that crew hears.
 // Replaces the scratch walkers of the story, law, people and dust bowl authors. tools/check-content.mjs still checks the basic format.
 import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC} from '../src/data/locations.js';import {IDS} from '../src/content/residents/_ids.js';import {NAMES,crewLine,crewText} from '../src/content/missions/_story_kit.js';
@@ -26,7 +26,7 @@ const FREE={bonnie:[[-800,48],[108,999]],buck:[[386,508]],blanche:[[386,508]],wd
 // Missions in which Bonnie cannot be played may lie in the weeks when she is in jail.
 const ALONE=m=>{const c=m.cast||m.requires?.cast;return Array.isArray(c)&&c.length>0&&!c.includes('bonnie')};
 const setBy=new Map(),readBy=new Map(),put=(M,k,id)=>M.set(k,(M.get(k)||new Set()).add(id));
-for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.type==='minigame')put(setBy,`${m.id}_lost_${s.game}`,m.id);for(const s of m.stages)if(s.desk)for(const k of['file_left','file_took','file_changed','file_planted','file_empty'])put(setBy,k,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
+for(const[,m]of all){for(const e of effects(m))for(const k in e.flags||{})put(setBy,k,m.id);for(const k in m.requires?.flags||{})put(readBy,k,m.id);for(const s of m.stages)if(s.type==='minigame')put(setBy,`${m.id}_lost_${s.game}`,m.id);for(const s of m.stages)for(const j of s.friends||[])for(const k in j.onDone?.flags||{})put(setBy,k,'a friend');for(const s of m.stages)if(s.desk)for(const k of['file_left','file_took','file_changed','file_planted','file_empty'])put(setBy,k,m.id);for(const s of m.stages)if(s.if?.flag)put(readBy,s.if.flag,m.id)}
 
 for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set(),warns=new Set(),lab=new Map();
  S.forEach((s,i)=>{if(s.type==='label'){if(lab.has(s.name))errs.add('duplicate label '+s.name);lab.set(s.name,i)}});
@@ -84,7 +84,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  for(const s of S)if(s.if?.flag&&!setBy.has(s.if.flag)&&!/^cast_/.test(s.if.flag))errs.add('reads a flag nobody sets: '+s.if.flag);for(const k in m.requires?.flags||{})if(!setBy.has(k))errs.add('requires a flag nobody sets: '+k);
  // calendar
  const R=range(m.date),a=m.requires?.afterDay,b=m.requires?.beforeDay;
- if(m.kind==='side'){if(!R)warns.add('no date it can read: '+m.date);else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
+ if(m.kind==='side'){if(!R){if(m.date||!m.quiet)warns.add('no date it can read: '+m.date)}else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
    if(b!=null&&b<R[0])errs.add(`beforeDay ${b} is before its own date`);
    if(R[1]<=48||R[0]>=108||a>=108||ALONE(m));else errs.add('Bonnie is in Kaufman county jail from 19 April to 17 June 1932');
    for(const c of new Set([...(m.setup?.companions||[]),...spawns(m).filter(q=>FREE[q.preset]).map(q=>q.preset)]))if(FREE[c]&&!FREE[c].some(([x,y])=>R[1]>=x&&R[0]<=y))errs.add(`${c} cannot be here in ${m.date}`);
@@ -129,6 +129,8 @@ for(const[f,m]of all){const T=[...m.stages.flatMap(s=>lines(s).map(l=>l[1])),m.n
  for(const q of spawns(m))if(q.type==='ped'&&!q.resident&&/^[A-Z]\w+ [A-Z]\w+$/.test((q.name||'').replace(/^(Mr|Mrs|Miss|Deputy|Constable|Detective|Sheriff|Marshal|Patrolman|Captain|Colonel|Guard|Corporal)\.? /,'')))put(people,q.name.split(' ').at(-1),q.name.replace(/^(Mr|Mrs|Miss|Deputy|Constable|Detective|Sheriff|Marshal|Patrolman|Captain|Colonel|Guard|Corporal)\.? /,''))}
 const done=new Set();for(const[g,ids]of grams)if(ids.size>1){const k=[...ids].sort().join(' + ');if(done.has(k))continue;done.add(k);if([...ids].some(i=>want('',byId.get(i))))warnings.push(`same words in ${k}: "${g}"`)}
 if(!filter){for(const[s,n]of people){const r=Object.values(IDS).filter(v=>v[0].endsWith(' '+s)).map(v=>v[0]);if(n.size>1||r.length)warnings.push(`surname ${s}: ${[...n,...r].join(', ')}`)}warnings.push('numbers: '+Object.entries(numbers).map(([k,v])=>k+' '+v).join(', '))}
-if(WARN)for(const w of warnings)console.log('warn ',w);for(const e of errors)console.log('ERR  ',e);
+// Matters of taste would hide the few that somebody ought to look at.
+const TASTE=/^(same words in|surname) |  (three \w+ stages in a row|.*answers himself at)/,taste=warnings.filter(w=>TASTE.test(w)),real=warnings.filter(w=>!TASTE.test(w));
+if(WARN)for(const w of taste)console.log('taste',w);for(const w of real)console.log('warn ',w);for(const e of errors)console.log('ERR  ',e);
 console.log(`${read} readings by ${CREWS.length} crews, ${tuned} lines for any crew, ${variants} character variants`);
-console.log(`${all.filter(([f,m])=>want(f,m)).length} missions walked: ${errors.length} errors, ${warnings.length} warnings${WARN?'':' (--warn shows them)'}`);process.exit(errors.length?1:0);
+console.log(`${all.filter(([f,m])=>want(f,m)).length} missions walked: ${errors.length} errors, ${real.length} warnings, ${taste.length} matters of taste${WARN?'':' (--warn shows them)'}`);process.exit(errors.length?1:0);

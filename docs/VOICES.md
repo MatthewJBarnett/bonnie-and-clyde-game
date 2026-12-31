@@ -328,6 +328,9 @@ Sixteen recorded lines of the story say "turn round" or "round the block". Recor
 
 Only the spelling is British in 9 more (neighbour, practised, licence, afterwards, towards). The voice is right; it shows in the subtitles.
 
+### Grapevine bank: British wording, only listed
+`bk_grapevine` is recorded, so nothing was changed there. Said aloud: "so they can mend it soon", "They need it to mend their roof" (Bonnie twice, Blanche once): fix; "I'll write and ask her about it afterwards": afterward. Only on screen, free to change: "Go round the back" (around back), "Turn round now" (around), "with the lamps off" (headlights), "while the guard walks round the front" (around).
+
 ## Night list: not recorded yet
 The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, and the police file. Not part of the final list of 50 or of any other list.
 | Mission | Who | Text |

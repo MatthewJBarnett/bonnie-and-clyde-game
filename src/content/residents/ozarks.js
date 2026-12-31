@@ -223,7 +223,7 @@ q Two people I know talk on the telephone every Friday, and they both use false 
 + sm_gang_wd_thursday I didn't find work in Kansas City, so now I'm an operator at the Adolphus Hotel in Dallas. I sit next to Mabel. We talked on the line for nine years before we ever met.
 ^ sm_gang_wd_thursday | dallas_hotel | dallas_hotel | 0-6 work talk; 6-7 dallas_cafe eat; 7-14 home sleep; 14-16 dallas_market shop; 16-18 dallas walk; 18-20 dallas_theatre watch; 20-22 home read; 22-24 work talk; 9-12 home sleep sun
 > ada_pruitt Miss Ada Pruitt listens to her neighbours' telephone calls. I can hear her breathing on the line.
-> nora_lyle Nora Lyle's husband disappeared two years ago. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
+> nora_lyle Nora Lyle's husband disappeared in November 1931. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
 ! blackmail about:harlan_whitlock trust:40 | Mr. Clore, the jeweller here, calls a Mr. Whitlock in Dallas every month. They agree on a date and which jewels will be there. On that date one of them gets robbed. They're cheating the insurance.
 ? item camera_film 1 | My cousin is getting married in Neosho, but I have to work that day. If you bring me a roll of film, she can take pictures for me. | The pictures came out well. I can see the whole family.
 
@@ -418,10 +418,10 @@ k Was the man you killed married? Somebody will have to tell his wife. I know wh
 p Two highway policemen are sitting in the back booth. Go out past the wood pile.
 q Everybody here says that my husband stole that payroll. They have no proof, and I know he did not.
 b You love your man where everybody can see it. I used to be like that.
-+ sm_dustbowl_forty They found my husband. He died in the storm, in his truck. He never ran away.
++ sm_dustbowl_forty They found my husband. He got lost in a dust storm and died. He never ran away.
 > dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so that I cannot give it back.
 > dot_kimball Dot is learning shorthand from a book, so that she can work in an office. She practises on what the customers say.
-! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has made it a hundred times.
+! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
 ? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here any more.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind

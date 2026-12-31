@@ -39,6 +39,12 @@ namespace
 	TAutoConsoleVariable<float> CVarGroundDust(TEXT("bc.GroundDust"), 1.f, TEXT("Dust that wheels, hooves and wind keep in the lowest metres over dry ground, so that a street gets depth. 0: none."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarShelterDry(TEXT("bc.Shelter.Dry"), 1, TEXT("1: while nothing falls and nothing is wet the map of the roofs is made anew after 55 m and not after 35."), ECVF_Default);
 
+	// How much of the finer surfaces is worked out: DefaultScalability.ini, EffectsQuality. The names are those of MPC_BC_World.
+	TAutoConsoleVariable<float> CVarContact(TEXT("bc.Look.Contact"), 1.f, TEXT("Soil and shade where things meet, 0 to 1."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarWallAge(TEXT("bc.Look.WallAge"), 1.f, TEXT("Rain and sun of forty years on walls, 0 to 1."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarRoomWear(TEXT("bc.Look.RoomWear"), 1.f, TEXT("Traces of people in rooms, 0 to 1."), ECVF_Scalability);
+	TAutoConsoleVariable<float> CVarPores(TEXT("bc.Look.Pores"), 1.f, TEXT("The second, larger relief of the skin, 0 to 1."), ECVF_Scalability);
+
 	/** Keeps a light where it is until it is a step behind. Low in the sky shadows are long and run fast, so there the steps are smaller. True when it has to be turned. */
 	bool TurnLight(FVector& Held, const FVector& Wanted, bool bCut)
 	{
@@ -559,6 +565,19 @@ void ABCEnvironmentRig::Draw(const FScene& Scene)
 
 	if (UMaterialParameterCollectionInstance* Collection = Surfaces && GetWorld() ? GetWorld()->GetParameterCollectionInstance(Surfaces) : nullptr)
 	{
+		const TPair<const TCHAR*, float> Looks[] = {
+			TPair<const TCHAR*, float>(TEXT("Contact"), CVarContact.GetValueOnGameThread()), TPair<const TCHAR*, float>(TEXT("WallAge"), CVarWallAge.GetValueOnGameThread()),
+			TPair<const TCHAR*, float>(TEXT("RoomWear"), CVarRoomWear.GetValueOnGameThread()), TPair<const TCHAR*, float>(TEXT("Pores"), CVarPores.GetValueOnGameThread()) };
+		static_assert(UE_ARRAY_COUNT(Looks) == UE_ARRAY_COUNT(LooksTold), "One memory for each");
+		for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(Looks)); ++Index)
+		{
+			// Only when it changes, so that BC.Look.Set can still try something else.
+			if (LooksTold[Index] != Looks[Index].Value)
+			{
+				LooksTold[Index] = Looks[Index].Value;
+				Collection->SetScalarParameterValue(FName(Looks[Index].Key), LooksTold[Index]);
+			}
+		}
 		const double Wind = Air[EBCAir::Wind];
 		Collection->SetScalarParameterValue(TEXT("Wetness"), static_cast<float>(FMath::Max(Scene.Wet, PlaceNow.NightDamp * Night * (1.0 - Scene.Snow))));
 		Collection->SetVectorParameterValue(TEXT("DustColor"), PlaceNow.Soil);

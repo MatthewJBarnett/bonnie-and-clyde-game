@@ -371,7 +371,7 @@ t Somebody left us bandages and money. I know it was you, and I'm not going to a
 k I operated on the man you shot for forty minutes, and I couldn't save him.
 p Go to ward three, lie down in the last bed and pull the sheet over your head. I'll say you're infectious.
 q June Hadley, whom I trained, works in the relief camp near Boise City. She writes that she's fine, and I don't believe her. I think she's ill.
-+ sm_moonshine_jake Nine men were paralysed by that poisoned whiskey. Two of them can feel their feet again.
++ sm_moonshine_jake No new men with jake leg have come in since you found out where that poisoned ginger was made.
 > mick_dolan Mick Dolan, the foreman at the cement plant, says the dust is harmless. He has a bad cough himself.
 > hollis_finch Doc Finch in Joplin treats outlaws in secret. When a wound is too bad for him, he sends the patient to me.
 ! lore trust:45 | I signed a death certificate for a miner who's still alive. The company was going to send him back down the mine, and it would have killed him. I've done that ten times now.

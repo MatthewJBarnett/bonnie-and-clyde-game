@@ -711,8 +711,9 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	const double Away = bCamera ? FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), GetActorLocation()) : MAX_dbl;
 	// Some slack, so that nobody flickers between two ways of standing.
 	const bool bDrawn = Away < FMath::Square(3000.0) && GetMesh()->WasRecentlyRendered(0.3f);
-	bSeenNear = bDrawn && Away < FMath::Square(bSeenNear ? 2500.0 : 2200.0);
-	bSeenFace = bDrawn && Away < FMath::Square(bSeenFace ? 1400.0 : 1200.0);
+	const double Share = UBCAISettings::GetLifeShare();
+	bSeenNear = bDrawn && Away < FMath::Square((bSeenNear ? 2500.0 : 2200.0) * Share);
+	bSeenFace = bDrawn && Away < FMath::Square((bSeenFace ? 1400.0 : 1200.0) * Share);
 	Life->Tick(*this, *Anim, DeltaSeconds, bSeenNear, bSeenFace);
 
 	const FVector Going = GetVelocity();

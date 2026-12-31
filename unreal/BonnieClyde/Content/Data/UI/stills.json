@@ -38,7 +38,7 @@
   {
    "picture": "still_grapevine",
    "caption": "Main Street in Grapevine, Texas, 1933.",
-   "help": "Press {Interact} to do what the line on the screen says. If it is red, it is a crime.",
+   "help": "Press {Interact} to do what the line on the screen says. Where it says crime, it is against the law.",
    "right": true,
    "top": true
   },

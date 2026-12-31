@@ -3315,7 +3315,7 @@
     "June Hadley, whom I trained, works in the relief camp near Boise City. She writes that she's fine, and I don't believe her. I think she's ill."
    ],
    "done:sm_moonshine_jake": [
-    "Nine men were paralysed by that poisoned whiskey. Two of them can feel their feet again."
+    "No new men with jake leg have come in since you found out where that poisoned ginger was made."
    ]
   },
   "rumours": [
@@ -6431,7 +6431,7 @@
    {
     "id": "hattie_yoder_secret_2",
     "kind": "lore",
-    "text": "In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written \"too thin\".",
+    "text": "In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written \"too thin\".",
     "find": {
      "by": "search",
      "at": "boise_store"
@@ -7296,7 +7296,7 @@
     "I feed people upstairs now, and I need not hide them any more. The soup is still bad."
    ],
    "done:sm_moonshine_dry": [
-    "That new organ was full of whiskey bottles. We sent it back, so I must lead the singing myself."
+    "That new organ was full of whiskey bottles. I sold it, so I must lead the singing myself."
    ]
   },
   "rumours": [
@@ -14930,7 +14930,7 @@
    },
    {
     "about": "nora_lyle",
-    "text": "Nora Lyle's husband disappeared two years ago. Every Tuesday at ten she calls the garage in Amarillo where he was last seen."
+    "text": "Nora Lyle's husband disappeared in November 1931. Every Tuesday at ten she calls the garage in Amarillo where he was last seen."
    }
   ],
   "secrets": [
@@ -16580,7 +16580,7 @@
     "You love your man where everybody can see it. I used to be like that."
    ],
    "done:sm_dustbowl_forty": [
-    "They found my husband. He died in the storm, in his truck. He never ran away."
+    "They found my husband. He got lost in a dust storm and died. He never ran away."
    ]
   },
   "rumours": [
@@ -16597,7 +16597,7 @@
    {
     "id": "nora_lyle_secret",
     "kind": "lore",
-    "text": "Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has made it a hundred times.",
+    "text": "Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.",
     "find": {
      "by": "overhear",
      "at": "joplin_station"
@@ -23211,7 +23211,7 @@
     "Clyde Barrow, I want you to bring my daughter home to me alive."
    ],
    "done:sm_people_widow": [
-    "The widow let me sit with her that afternoon and hold her hand. I think about her every day."
+    "Bonnie went to see that widow for me. I think about her every day, and I still haven't had the courage to go myself."
    ]
   },
   "rumours": [
@@ -23454,7 +23454,7 @@
     "Bonnie, please look after Clyde's bad foot. He won't tell you when it hurts."
    ],
    "done:sm_people_visiting": [
-    "The prison guards cut my pie to pieces, looking for a file. There was no file in it. I only wanted my boy to have a pie."
+    "Ola Grady still comes with us on the bus every month, although her son is dead. She wants to help the other mothers."
    ]
   },
   "rumours": [
@@ -25657,7 +25657,7 @@
     "My husband Jeb has come home without any work for three weeks. He won't look at me when he says it. He's hiding something."
    ],
    "done:sm_people_hooverville": [
-    "We moved the whole camp in thirty minutes, before the police came to burn it. All we lost was the piano crate we lived in."
+    "We were all out of the camp in thirty minutes, before they could burn it with us inside. All we lost was the piano crate we lived in."
    ]
   },
   "rumours": [
@@ -25869,7 +25869,7 @@
     "I go to the station every day to meet the 10:05 train. I am waiting for my daughter."
    ],
    "done:sm_people_hooverville": [
-    "We moved this camp and three hundred people in thirty minutes, before the police arrived. I am proud of every one of them."
+    "We got all sixty people out of this camp in thirty minutes. I am proud of every one of them."
    ]
   },
   "rumours": [
@@ -25886,7 +25886,7 @@
    {
     "id": "cap_purdy_secret",
     "kind": "lore",
-    "text": "Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1919, during the influenza, and she never arrived.",
+    "text": "Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.",
     "find": {
      "by": "overhear",
      "at": "dallas_station"
@@ -25898,7 +25898,7 @@
    "kind": "item",
    "item": "flashlight",
    "count": 1,
-   "text": "Three hundred people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight?",
+   "text": "Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight?",
    "thanks": "Thank you. Now he can signal us: one long flash and two short ones when all is well."
   }
  },

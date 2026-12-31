@@ -141,7 +141,7 @@ k I once shouted at a sick man about hell, and he died terrified. I thought I wa
 p There is a ring in the floor under the third pew. Lift it and climb down. The people in the cellar will not betray you.
 q Everyone in this county wears patched shoes, but Mr. Crane sits in my front pew with new ones. I wonder who paid for them.
 + sm_dustbowl_pike I feed people upstairs now, and I need not hide them any more. The soup is still bad.
-+ sm_moonshine_dry That new organ was full of whiskey bottles. We sent it back, so I must lead the singing myself.
++ sm_moonshine_dry That new organ was full of whiskey bottles. I sold it, so I must lead the singing myself.
 > silas_crane Mr. Crane sings in my church every Sunday, and on Monday he puts families out of their homes.
 > wes_tolliver Wes Tolliver flew his airplane over my church upside down during the sermon. Everybody ran outside to look.
 ! lore overhear:boise_church | At three in the morning there are voices under the tabernacle floor. A woman says, "You have put sugar in the soup again, Brother Pike."

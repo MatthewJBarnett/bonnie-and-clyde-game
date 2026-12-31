@@ -114,6 +114,8 @@ public:
 	static float GetShare();
 	/** 1, or part of the distance within which passers-by are full characters: bc.AI.FullRadius. */
 	static float GetFullRadius();
+	/** Part of the distance within which townspeople look about, lean and blink, 0 to 1: bc.AI.Life. */
+	static float GetLifeShare();
 
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UBCPopulationAsset> Population = TSoftObjectPtr<UBCPopulationAsset>(FSoftObjectPath(TEXT("/Game/Generated/AI/DA_Population.DA_Population")));
 	/** Folder of the trees ST_Civilian, ST_Clerk, ST_Guard, ST_Police, ST_Gunman and ST_Companion. Without them the same rules run in code. */

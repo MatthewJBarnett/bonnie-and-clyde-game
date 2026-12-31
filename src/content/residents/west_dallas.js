@@ -23,7 +23,7 @@ p The police are coming here for you. Go out the back door and through the Teagu
 q There is a loose slat in the wall behind Bonnie's bed. She kept something there. I have never looked.
 b Bonnie, come here and let me look at you. You have lost weight.
 y Clyde Barrow, I want you to bring my daughter home to me alive.
-+ sm_people_widow The widow let me sit with her that afternoon and hold her hand. I think about her every day.
++ sm_people_widow Bonnie went to see that widow for me. I think about her every day, and I still haven't had the courage to go myself.
 > cumie_barrow Mrs. Barrow and I both have a child the police are hunting. She is the only person I can talk to about it.
 > roy_teller Captain Teller came into my house and used my telephone without asking. I think the police listen to it now.
 ! lore search:parker_house | Behind the slat are Bonnie's school copybook, first prize for spelling, Cement City 1922, and every letter she has sent home. Somebody has cut off the postmarks so that no one can trace them.
@@ -51,7 +51,7 @@ p Take the creek bed behind the station and follow it to the railroad tracks. Th
 q When it's safe to visit, I lay a quilt over the gas pump. My boys look for it from the road.
 y Clyde, get in this house before somebody sees you.
 b Bonnie, please look after Clyde's bad foot. He won't tell you when it hurts.
-+ sm_people_visiting The prison guards cut my pie to pieces, looking for a file. There was no file in it. I only wanted my boy to have a pie.
++ sm_people_visiting Ola Grady still comes with us on the bus every month, although her son is dead. She wants to help the other mothers.
 > cole_sutter Warden Sutter runs the prison farm at Eastham. They hurt my son Clyde there, and I can't forgive the warden for it.
 > henry_barrow My husband Henry doesn't talk about our sons. But some nights I find him standing by their empty bed.
 ! lore search:barrow_station | In Cumie's Bible are a bandage, a bill of sale for a mule, and a copy of her letter to the Governor. Clyde had two toes cut off to get out of prison work. Her letter got him paroled six days later.
@@ -317,7 +317,7 @@ t I was going to beg the relief office for help tomorrow. Now I don't have to. T
 k I washed the body of the man you killed. He had a ticket in his pocket for a show that night.
 p Get under that cot. Everybody else, start coughing, so the police think we have a fever here.
 q My husband Jeb has come home without any work for three weeks. He won't look at me when he says it. He's hiding something.
-+ sm_people_hooverville We moved the whole camp in thirty minutes, before the police came to burn it. All we lost was the piano crate we lived in.
++ sm_people_hooverville We were all out of the camp in thirty minutes, before they could burn it with us inside. All we lost was the piano crate we lived in.
 > jeb_moon My husband Jeb was a wonderful radio salesman. He hasn't been the same since he lost that job.
 > alma_reed Alma Reed cooks for a rich family on Swiss Avenue. She wraps up good ham, says she's throwing it out, and gives it to us.
 ! lore trust:35 | A nursing school in Kansas City has accepted me. It takes a year, and I'd have to leave this camp and my husband. I got the letter in June, and I haven't told anybody.
@@ -342,11 +342,11 @@ t The camp committee has voted to thank you. We would like you to eat with us to
 k We buried the man you killed. The whole camp stood at his grave.
 p The police are on the riverbank! Everybody start singing, and he can slip out by the laundry!
 q I go to the station every day to meet the 10:05 train. I am waiting for my daughter.
-+ sm_people_hooverville We moved this camp and three hundred people in thirty minutes, before the police arrived. I am proud of every one of them.
++ sm_people_hooverville We got all sixty people out of this camp in thirty minutes. I am proud of every one of them.
 > jeb_moon Jeb Moon has no job, but he always has money for tobacco. I believe somebody is paying him, and I would like to know for what.
 > gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so that our people can climb on.
-! lore overhear:dallas_station | Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1919, during the influenza, and she never arrived.
-? item flashlight 1 | Three hundred people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
+! lore overhear:dallas_station | Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.
+? item flashlight 1 | Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
 
 mags_holloway|Mags "Magpie" Holloway|woman_town|33|f|hoover_camp|white_rock|proud brave stubborn kind
 @ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a spanner she points with.

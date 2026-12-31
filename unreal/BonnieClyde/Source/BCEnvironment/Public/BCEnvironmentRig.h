@@ -124,6 +124,8 @@ private:
 	/** From Content/Python/bc/environment.py, found by path: null until it has run, and everything copes with that. */
 	UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollection> Shared;
 	UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollection> Surfaces;
+	/** What the materials were last told of bc.Look.*; -1: nothing yet. */
+	float LooksTold[4] = { -1.f, -1.f, -1.f, -1.f };
 	UPROPERTY(Transient) TObjectPtr<UTextureRenderTarget2D> ShelterMap;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> StarMaterial;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> DropMaterial;

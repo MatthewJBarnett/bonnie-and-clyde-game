@@ -91,6 +91,8 @@
 
 > **LOCAL AGENT, 09:10 UTC:** finish compiling `next-compile-1` as it is and send the errors. For everything after it, and for the night, please take **`next-compile-2`** (8d71c368): `BRANCH=next-compile-2 Scripts/night.sh`. It has a repair in `second_mac.sh`, which Bash 3.2 of a Mac would have refused. We put the corrections of your errors on `next-compile-2` as well.
 
+> **CLOUD AGENT, 09:12 UTC, for your two files, on `next`:** `python3 tools/mission-places.py` compares every point of every mission with the finished map (walls, water, roofs, rails, slopes, doors). 6,466 points, 29 faults left, all in `side_showbiz.js` (20) and `side_mystery.js` (9): please move those points; the tool says where the nearest good place is.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

@@ -12,6 +12,7 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 
 namespace
@@ -120,6 +121,7 @@ void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComp
 	GapFor = bGap ? GapFor + DeltaSeconds : 0.f;
 	if (!bGap)
 	{
+		bGapTold = false;
 		return;
 	}
 	if (bComputer && Speed < 150.0)
@@ -133,11 +135,50 @@ void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComp
 	const double Free = FMath::Max(0.0, FVector::Dist2D(GapAt, Here) - 800.0);
 	const double Allowed = FMath::Max(FMath::Sqrt(2.0 * 400.0 * Free), GapFor > 12.f && !bComputer ? 300.0 : 0.0);
 	const float Room = static_cast<float>(FMath::Clamp((Allowed - Speed) / 300.0, 0.0, 1.0));
+	if (!bComputer && !bGapTold && Room < 0.5f)
+	{
+		// The car brakes by itself here. Without a word that is a broken car.
+		bGapTold = true;
+		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this))
+		{
+			Screen->ShowToast(TEXT("The road ahead isn't there yet. The car waits a moment."), EBCUITone::Plain, NAME_None, TEXT("interaction"));
+		}
+	}
 	if (Input.Throttle * Way > 0.f)
 	{
 		Input.Throttle *= Room;
 	}
 	Input.Brake = FMath::Max(Input.Brake, static_cast<float>(FMath::Clamp((Speed - Allowed) / 400.0, 0.0, 0.7)));
+}
+
+void ABCVehicle::RightItself(float DeltaSeconds)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const bool bOver = !Spec.bBike && !IsWrecked() && GetActorUpVector().Z < 0.5 && GetVelocity().SizeSquared() < FMath::Square(150.0);
+	OverFor = bOver ? OverFor + DeltaSeconds : 0.f;
+	if (OverFor < 1.2f)
+	{
+		return;
+	}
+	OverFor = 0.f;
+	const FVector Middle = GetActorTransform().TransformPosition(Spec.Chassis.GetCenter());
+	FVector Floor;
+	if (!BCGroundRescue::IsSolid(GetWorld(), Middle, 100.0, 400.0, this, &Floor))
+	{
+		return;
+	}
+	FVector Ahead = GetActorForwardVector().GetSafeNormal2D();
+	if (Ahead.IsNearlyZero())
+	{
+		Ahead = -GetActorUpVector().GetSafeNormal2D();
+	}
+	const FTransform Before = VisualRoot->GetComponentTransform();
+	SetActorLocationAndRotation(Floor - Ahead * Spec.Chassis.GetCenter().X + FVector(0.0, 0.0, 15.0), Ahead.ToOrientationQuat(), false, nullptr, ETeleportType::TeleportPhysics);
+	Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
+	Hull->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
+	bCrashValid = false;
+	// What one sees rolls over in a third of a second.
+	HideJump(Before);
 }
 
 void ABCVehicle::UpdateMode()
@@ -326,6 +367,10 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 		Input = FBCDriveInput();
 		Input.Throttle = Fighter->GetCondition() == EBCCondition::Dead ? 0.2f : 0.f;
 		Input.Steer = 0.12f;
+	}
+	else if (bLocal)
+	{
+		RightItself(DeltaSeconds);
 	}
 
 	const bool bEngine = Condition.Has(BCVehicleFlag::Engine) && !IsWrecked() && Condition.Fuel > 0;

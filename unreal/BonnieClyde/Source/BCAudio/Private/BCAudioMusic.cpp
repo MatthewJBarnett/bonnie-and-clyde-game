@@ -52,6 +52,11 @@ FName FBCAudioMusic::Choose(UBCAudioSubsystem& Audio, float DeltaTime)
 	{
 		return Local == TEXT("silence") ? FName() : Local;
 	}
+	if (!UBCAudioSettings::Get().bScore)
+	{
+		// In the world music comes from somewhere: FBCAudioRadio, FBCAudioAmbience.
+		return bScene && FromMission != TEXT("silence") ? FromMission : FName();
+	}
 	AskedFor = FromMission == Asked ? AskedFor + DeltaTime : 0.f;
 	Asked = FromMission;
 	// A job used to have music from its first to its last step. Outside of scenes, chases and shootouts a piece now has 45 seconds.

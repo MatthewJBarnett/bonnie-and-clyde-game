@@ -124,6 +124,13 @@ def neckerchief(G, B, kind=1, size=1.):
     P = [grid(np.stack(R), 41, 9, kind, name='scarf')]; q = r[0]
     P.append(patch(G, -.11 * size, .11 * size, q[2] - .15 * size, q[2] + .012, kind, off=.006, nu=15, nv=11, shape=lambda u, v: ((.5 - u) * .22 * size * (1 - v) * .95, 0 * u), name='scarf', bag=.006)); return P
 SPREAD = .15; import os as _o; SLV = float(_o.environ.get("SLV", .155))
+def skirted(B, J):
+    """skirts, coat tails, aprons: one cloth round both legs. It follows left and right in a smooth change across the whole front, never two legs meeting at a line"""
+    nm = rig.names(); k = B.k; X = J.P; q = ss(B.hip - .01 * k, B.hip - .13 * k, X[:, 2]) * (np.abs(X[:, 0]) < .32 * k)
+    if (q > .5).sum() > 40:
+        left = ss(-SPREAD, SPREAD, X[:, 0] / k); low_ = ss(B.pl['lower_leg_l'][2] + .10 * k, B.pl['lower_leg_l'][2] - .22 * k, X[:, 2]); leg_ = .90 * ss(B.hip + .05 * k, B.hip - .22 * k, X[:, 2]); V = np.zeros_like(J.W); V[:, nm.index('hips')] = 1 - leg_
+        for s_, w_ in (('_l', left), ('_r', 1 - left)): l_ = .50 * low_ * ss(.55, .95, w_); V[:, nm.index('upper_leg' + s_)] = leg_ * w_ * (1 - l_); V[:, nm.index('lower_leg' + s_)] = leg_ * w_ * l_ # never five bones at a point: the fifth would be cut off and the cloth would jump
+        J.W = np.array(J.W) * (1 - q)[:, None] + V * q[:, None]; J.skirt = q
 def finish(B, main, *more, turn=True, mode='top'):
     """hem, grain and all parts together, fastened to the average body"""
     if 'st' not in main: grain(B, main, mode)
@@ -143,12 +150,7 @@ def finish(B, main, *more, turn=True, mode='top'):
         nm = rig.names(); X = J.P; top_ = B.pl['upper_arm_l'][2]; d_ = armhole(B, .02)(X); k_ = ss(.0, .095, d_) * ss(top_ + .02, top_ - .06, X[:, 2]) * ss(.045, .075, arm(B, X)[2]); J.W = np.array(J.W); ia = [nm.index(n) for n in nm if n[:9] in ('upper_arm', 'lower_arm')]; it = [nm.index(n) for n in ('chest', 'spine', 'hips')]; took = J.W[:, ia].sum(1) * k_; J.W[:, ia] *= (1 - k_)[:, None]; rest = J.W[:, it].sum(1); to = took * np.where(rest > .02, .85, 0)
         for n in it: J.W[:, n] += to * J.W[:, n] / np.maximum(rest, 1e-6)
         for s_, m_ in (('_l', X[:, 0] > 0), ('_r', X[:, 0] <= 0)): J.W[:, nm.index('shoulder' + s_)] += (took - to) * m_
-    if mode == 'top': # skirts and coat tails: one cloth round both legs. It follows left and right in a smooth change across the whole front, never two legs meeting at a line
-        nm = rig.names(); k = B.k; X = J.P; q = ss(B.hip - .01 * k, B.hip - .13 * k, X[:, 2]) * (np.abs(X[:, 0]) < .32 * k)
-        if (q > .5).sum() > 40:
-            left = ss(-SPREAD, SPREAD, X[:, 0] / k); low_ = ss(B.pl['lower_leg_l'][2] + .10 * k, B.pl['lower_leg_l'][2] - .22 * k, X[:, 2]); leg_ = .90 * ss(B.hip + .05 * k, B.hip - .22 * k, X[:, 2]); V = np.zeros_like(J.W); V[:, nm.index('hips')] = 1 - leg_
-            for s_, w_ in (('_l', left), ('_r', 1 - left)): l_ = .50 * low_ * ss(.55, .95, w_); V[:, nm.index('upper_leg' + s_)] = leg_ * w_ * (1 - l_); V[:, nm.index('lower_leg' + s_)] = leg_ * w_ * l_ # never five bones at a point: the fifth would be cut off and the cloth would jump
-            J.W = np.array(J.W) * (1 - q)[:, None] + V * q[:, None]; J.skirt = q
+    if mode == 'top': skirted(B, J)
     if main.get('noarm'): # a waistcoat hangs on the chest; the arm moves in its hole and does not take it along
         nm = rig.names(); J.W = np.array(J.W)
         for s_ in ('_l', '_r'):
@@ -349,7 +351,7 @@ def apron(sex='female', bib=True, long_=.50, kind='house', half=False):
     ps.append(patch(S, .03 * k, .15 * k, zw - .24 * k, zw - .11 * k, 0, off=.0135, name='pocket', bag=.005)); q = [Bag(M)] + ps
     for x in (1, -1): cc, nn = path_on(S, [face_on(S, [x * .01], [zw], 0, True)[0], face_on(S, [x * .035], [zw - .10], 0, True)[0], face_on(S, [x * .045], [zw - .30], 0, True)[0]], .012, 14); q.append(ribbon(cc, nn, np.linspace(.014, .032, 14), 4, 0, .0015, name='strings')) 
     for g in q: g.setdefault('part', np.full(len(g.F), 9))
-    J = join(orient(B, q)); J.sex = sex; return fasten(B, J)
+    J = join(orient(B, q)); J.sex = sex; fasten(B, J); skirted(B, J); return J
 @once
 def suspenders(sex='male'):
     B = ref(sex); S = _smooth_front(sex); q = straps(S, B, B.waist + .035 * B.k, B.waist + .03 * B.k, .078 * B.k, .06 * B.k, .030, 0, True, .0045); J = join(orient(B, q)); J.sex = sex; return fasten(B, J)

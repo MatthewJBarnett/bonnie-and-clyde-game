@@ -705,6 +705,9 @@ private:
 	float ProviderWait = 0.f;
 	float PollWait = 0.f;
 	float RouteWait = 0.f;
+	/** Where the player and the goal were when the route was made. */
+	FVector RouteFrom = FVector::ZeroVector;
+	FVector RouteTo = FVector::ZeroVector;
 	float PlaceWait = 0.f;
 	FName LastTown;
 	FString LastStreet;

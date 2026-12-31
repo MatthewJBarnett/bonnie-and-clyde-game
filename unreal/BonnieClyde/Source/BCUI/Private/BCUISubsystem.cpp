@@ -2244,9 +2244,16 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	Hud.Saving = Keeper ? Keeper->GetSavingShown() : 0.f;
 	ShareScreen(DeltaTime);
 	RouteWait -= DeltaTime;
+	if (FVector::Dist2D(Hud.Place, RouteFrom) > 1500.0 || FVector::Dist2D(Hud.Way3, RouteTo) > 300.0)
+	{
+		// After a jump, or with another goal, the old line would lead from where one was.
+		RouteWait = 0.f;
+	}
 	if (RouteWait <= 0.f)
 	{
 		RouteWait = 1.f;
+		RouteFrom = Hud.Place;
+		RouteTo = Hud.Way3;
 		GatherRoute();
 	}
 	UpdatePlaceName(DeltaTime);

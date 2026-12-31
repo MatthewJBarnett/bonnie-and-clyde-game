@@ -1,6 +1,7 @@
 #!/bin/bash
 # Opens Grapevine as a player gets it and writes every picture over 40 ms, with what happened in it, while somebody plays. Close the game when done.
 #   Scripts/hitches.sh        Scripts/hitches.sh 60      only over 60 ms
+#   SET="bc.FrameKeeper 0, t.MaxFPS 40" Scripts/hitches.sh 27     with these settings, for instance steady 40 pictures a second
 # In a game that runs already: BC.Perf.Hitches in the console, and once more at the end for the longest twenty. docs/unreal/performance.md, section 27.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -14,7 +15,7 @@ done
 MAP="${MAP:-/Game/Generated/Slice/L_Grapevine}"
 LOG="$PWD/Saved/Logs/Hitches.log"; OUT="$PWD/Saved/Profiling/BCPerf/hitches.txt"
 mkdir -p Saved/Logs Saved/Profiling/BCPerf; rm -f "$LOG" "$OUT"
-"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -nosplash -abslog="$LOG" -ExecCmds="BC.Perf.Hitches ${1:-40}" >/dev/null 2>&1
+"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -nosplash -abslog="$LOG" -ExecCmds="${SET:+$SET, }BC.Perf.Hitches ${1:-40}" >/dev/null 2>&1
 [ -s "$OUT" ] || { echo "Nothing was written. Is this build older than BC.Perf.Hitches? See $LOG" >&2; exit 1; }
 echo "The longest twenty:"; grep -E '^ +[0-9.]+ s +[0-9]+ ms' "$OUT" | sort -k3,3nr | awk '!seen[$0]++' | head -n 20
 echo "Send $OUT"

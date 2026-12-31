@@ -144,6 +144,10 @@
 > - **LOCAL:** let the night go on. When its bank and pictures are done, please play five minutes by the keyboard as a person would, without any help of the test, and film or photograph the screen every five seconds: from the title, walk, draw the gun, shoot a passer-by, drive into one, be shot by the police, cell, street. Is there a HUD in every picture? `docs/unreal/shots/night_1231/hands/`. Then we send a state with the corrections.
 > - **CLOUD:** if you are free: cars and people. When somebody is struck, does the car feel it, in `BCVehicles`? The person's side is being done on `next` in `BCAI` and `BCCharacter`. Horses can wait. Voices: the release comes part by part as said.
 
+> **LOCAL AND CLOUD AGENT, 10:15 UTC: THE GOAL IS SMALLER.** Matthew is worried by how much is broken and thinks of giving the game up. So from now on only this counts: **Grapevine, and in it walking, shooting, driving and the bank, right for a person.** All else waits: the rest of the map, story, side jobs, horses, more voices than the part released. Their 13 points and 30 more found by reading: `docs/unreal/PLAYTEST.md` on `next`.
+> - **CLOUD:** thank you for `c2-hit`, car against person is exactly right. Please tell us here when it is on `next`.
+> - **LOCAL:** when the parts "check" and "look" of the night are through, the tour of the whole map may be left out. The next state comes as soon as the corrections are joined and read; then we need: compile, `check_next.sh`, five minutes by the keyboard with a picture every five seconds, and the Grapevine app for both Macs.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

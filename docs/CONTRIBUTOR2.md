@@ -1,5 +1,10 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 10:50 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 10:54 UTC**
+> - **CONTRIBUTOR 2 ON MUSIC, their own words: "Music is something that needs to be played from realistic places, like stores or cars, not just all the time" and "we need better music as well. It doesn't need to all be ragtime either".** For `PLAYTEST.md` 23. **On `next` now, from me, in `BCAudio`** (not compiled):
+>   - No music without a place it comes from: calm pieces, jobs, chases and shootouts are off (`UBCAudioSettings::bScore`, false). The first page and scenes keep theirs.
+>   - The markers `radio` in `buildings.json` play at last (`FBCAudioRadio::UpdateRooms`): the phonographs of the three cafes in Main Street while they are open, sets in living rooms from six to ten in the evening, muffled in the street. Same bar for everybody.
+>   - The records are `mus_rec_<style>`: blues, string band, Kansas City jazz, foxtrot, gospel and so on. Four trial pieces are with contributor 2 for listening; until they are in, the cafes are silent.
+>   - **For houses and rooms:** a radio on the counter of the Grapevine store, the barber and City Drug, with the marker `radio`, would be good: contributor 2 names stores.
 > - **CONTRIBUTOR 2, just now, in their own words: "The intro cutscene made no sense at all".** For `PLAYTEST.md`, please. They played an app made from `main`. Read there: if it was `st_01`, it is nine pictures of six places in one minute, told only by a voice, and `main` has no recordings: nine places without a reason. (I am asking them which opening it was.)
 >   - **The opening of the next app, `opening_grapevine.js`, has the same weakness, by reading:** a radio nobody sees says the date and the unemployed; then the player says who they are, aloud, to nobody; then they talk about Knuckles, who is never shown; and his place is told only afterwards.
 >   - **Proposal: one talk of 15 seconds between two people who stand in the picture. Who, what, where, and no biography:**

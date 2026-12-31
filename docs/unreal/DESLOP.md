@@ -1,4 +1,19 @@
 # Tonight's order
+
+## Until noon in Hawaii (22:00 UTC, 31 December)
+Matthew, 01:17: "Keep working at least until noon today (in ~11 hours). I want to wake up to something pretty good."
+**Pretty good means: a small Grapevine that one starts with a double click, in which walking, shooting, driving, the bank, a store and the street feel right. Not more things: fewer faults.** At every moment there is one newest version that is known to run; a new one replaces it only when it is better.
+
+| Hawaii | UTC | |
+|---|---|---|
+| 02:00 | 12:00 | `next-app-1` closes. Compile, import, checks by real key presses, pictures |
+| about 05:00 | 15:00 | `next-app-2`: only what the first one showed to be broken, worst first |
+| about 08:00 | 18:00 | `next-app-3`: the same, plus looks that are proved by pictures (people, coats, fire, intro) |
+| 10:00 | 20:00 | Last closing. After it only faults that stop somebody from playing |
+| 11:30 | 21:30 | The best version that passed stands ready for both, `docs/MORNING.md` says honestly what was seen and what was not |
+
+The times move with the compiler; the order does not. After each version: look at the pictures first, then choose the ten worst things a player would meet, one owner each. Nothing new is begun after 08:00.
+
 Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all night de-sloppifying everything. That's a top priority after you fix the bugs that I've already mentioned."
 
 **First** the open points of `PLAYTEST.md`, section 1. **Then**, all night, everything in Grapevine that is sloppy. No new features, missions, places or models. When in doubt, take it out.

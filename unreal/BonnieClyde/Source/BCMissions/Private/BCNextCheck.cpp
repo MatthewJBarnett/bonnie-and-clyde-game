@@ -174,7 +174,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 260.0;
 	}
-	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("runover") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
+	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("runover") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course

@@ -67,6 +67,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 59 | "Will robbing people be intuitive or have you not planned that yet?" | robbing | open: like a store, `GTA.md` row 30 |
 | 60 | "I'm so worried about game mechanics that aren't intuitive. EVERYTHING should be intuitive and just work naturally and seamlessly. I am also worried about parts of the game that are way too wordy" | all | open: every mechanic one by one in `INTUITIVE.md`, every word in `WORDS.md` |
 | 61 | "Make sure the sentences are not being made shorter by simply making them choppier and less natural writing. They should be clear sentences. Just not very wordy" | words | open: every shortened talk is read again; whole lines go, none is clipped |
+| 62 | "Keep working at least until noon today (in ~11 hours). I want to wake up to something pretty good" | all | plan with times in `DESLOP.md` |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

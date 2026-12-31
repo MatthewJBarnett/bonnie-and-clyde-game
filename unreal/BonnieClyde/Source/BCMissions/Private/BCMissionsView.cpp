@@ -387,8 +387,11 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 		{
 			FBCUIPrompt& Threat = Out.AddDefaulted_GetRef();
 			Threat.InputAction = BCInput::Aim;
-			Threat.bHold = true;
-			Threat.Text = TEXT("Aim at ") + (Run->Markers[0].Label.IsEmpty() ? FString(TEXT("them")) : Run->Markers[0].Label);
+			// Without a mouse the key is tapped, and stays.
+			const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player);
+			Threat.bHold = !Screen || Screen->GetSetting(TEXT("input.aim_toggle"), 0.f) < 0.5f;
+			// The mark and the goal say at whom.
+			Threat.Text = Run->Markers[0].Label.IsEmpty() ? FString(TEXT("Aim")) : TEXT("Aim at ") + Run->Markers[0].Label;
 			Threat.Priority = 5;
 		}
 	}

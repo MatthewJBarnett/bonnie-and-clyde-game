@@ -120,8 +120,25 @@ namespace
 
 		static const TArray<FString>& TabNames()
 		{
-			static const TArray<FString> Names = { TEXT("Picture"), TEXT("Sound"), TEXT("Controls"), TEXT("Keys"), TEXT("Screen"), TEXT("Reading and seeing") };
+			static const TArray<FString> Names = { TEXT("Most used"), TEXT("Picture"), TEXT("Sound"), TEXT("Controls"), TEXT("Keys"), TEXT("Screen"), TEXT("Reading and seeing") };
 			return Names;
+		}
+
+		/** What nearly everybody looks for, on the first tab. */
+		static const TArray<FName>& MostUsed()
+		{
+			static const TArray<FName> Keys = { FName(TEXT("input.play")), FName(TEXT("audio.master")), FName(TEXT("camera.sensitivity")), FName(TEXT("text.size")), FName(TEXT("subtitles.on")), FName(TEXT("picture.brightness")) };
+			return Keys;
+		}
+
+		/** Only where the name is not enough. */
+		static FString HelpFor(FName Key)
+		{
+			static const TMap<FName, FString> Words = {
+				{ FName(TEXT("gfx.preset")), TEXT("Is the game slow? Choose a lower one.") }, { FName(TEXT("gfx.scale")), TEXT("Lower is faster.") },
+				{ FName(TEXT("access.flash")), TEXT("Turn this down if flashes hurt your eyes.") }, { FName(TEXT("input.aim_assist")), TEXT("Not for the mouse.") }, { FName(TEXT("audio.mono")), TEXT("If you hear with one ear.") } };
+			const FString* Found = Words.Find(Key);
+			return Found ? *Found : FString();
 		}
 
 		void Revert()
@@ -302,12 +319,12 @@ namespace
 			const TSharedRef<SScrollBox> Lines = KeepScroll();
 			for (const FBCSettingDef& Def : UBCUISettings::Defs())
 			{
-				if (TabNames()[Tab] != Def.Tab)
+				if (Tab == 0 ? !MostUsed().Contains(FName(Def.Key)) : TabNames()[Tab] != Def.Tab)
 				{
 					continue;
 				}
 				const FName Key(Def.Key);
-				const FString About = Def.Help;
+				const FString About = HelpFor(Key);
 				const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Def.Label, EFace::Bold, 16.f) ];
 				if (!Def.Options && Key != TEXT("gfx.size"))
@@ -385,7 +402,7 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const bool bKeys = TabNames()[Tab] == TEXT("Keys");
-			const bool bPicture = Tab == 0;
+			const bool bPicture = TabNames()[Tab] == TEXT("Picture");
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[ SNew(SBox).MinDesiredHeight(150.f)[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? Help : FString(); }, EFace::Text, 15.f, Ink, ETextJustify::Left, true) ] ];
 			if (Confirm > 0.f)
@@ -407,13 +424,6 @@ namespace
 			}
 			if (bPicture)
 			{
-				if (const UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
-				{
-					// What the computer can do decides these; they cannot be chosen.
-					const FString Facts = FString::Printf(TEXT("What this computer can do:\nRealistic light and reflections: %s.\nLots of lights at night: %s.\nDetailed hair: %s."), Graphics->UsesHardwareRayTracing() ? TEXT("yes") : TEXT("no"),
-						Graphics->UsesMegaLights() ? TEXT("yes") : TEXT("no"), Graphics->UsesStrandHair() ? TEXT("yes") : TEXT("no"));
-					Side->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Words(Facts, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
-				}
 				// For setting the brightness: a star just above black
 				Side->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 6.f)
 				[
@@ -426,35 +436,38 @@ namespace
 				Side->AddSlot().AutoHeight()[ TextButton(TEXT("device"), bPadKeys ? TEXT("Show keyboard and mouse") : TEXT("Show the gamepad"), [this]() { bPadKeys = !bPadKeys; List.Reset(); Capturing = INDEX_NONE; RebuildLater(); }) ];
 			}
 			Side->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
-			Side->AddSlot().AutoHeight()
-			[
-				TextButton(TEXT("reset"), bReset ? TEXT("Press again to reset") : TEXT("Reset this page"), [this, bKeys]()
-				{
-					if (!bReset)
+			if (Tab > 0)
+			{
+				Side->AddSlot().AutoHeight()
+				[
+					TextButton(TEXT("reset"), bReset ? TEXT("Sure?") : TEXT("Reset"), [this, bKeys]()
 					{
-						bReset = true;
-					}
-					else
-					{
-						bReset = false;
-						if (bKeys)
+						if (!bReset)
 						{
-							if (UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController()))
-							{
-								Keys->ResetKeys();
-							}
+							bReset = true;
 						}
 						else
 						{
-							UBCUISettings::Get()->ResetTab(TabNames()[Tab]);
+							bReset = false;
+							if (bKeys)
+							{
+								if (UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController()))
+								{
+									Keys->ResetKeys();
+								}
+							}
+							else
+							{
+								UBCUISettings::Get()->ResetTab(TabNames()[Tab]);
+							}
+							UI()->SettingsChanged();
 						}
-						UI()->SettingsChanged();
-					}
-					RebuildLater();
-				}, true, EBCButton::Line, 14.f)
-			];
+						RebuildLater();
+					}, true, EBCButton::Line, 14.f)
+				];
+			}
 
-			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), bKeys ? FString(TEXT("Click a line, then press the new key.")) : FString(),
+			return Sheet(1260.f, 860.f, TEXT("Settings"), bKeys ? FString(TEXT("Click a line, then press the new key.")) : FString(),
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TabNames(), Tab, [this](int32 Index) { Step(Index - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)

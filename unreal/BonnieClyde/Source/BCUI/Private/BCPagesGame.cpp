@@ -373,6 +373,13 @@ namespace
 						}, Id == Shown)
 				];
 			}
+			const bool bTown = BCTestMap::IsTownGame(UI()->GetPlayWorld());
+			if (bJobs && bTown && !Entries.ContainsByPredicate([](const FBCUIJournalEntry& Entry) { return Entry.Kind != EBCUIJournalKind::Person && Entry.Kind != EBCUIJournalKind::Paper && Entry.State != EBCUIJournalState::Done; }))
+			{
+				// After the bank: no list that looks broken, but what there is to do.
+				List->AddSlot().Padding(0.f, 14.f, 12.f, 0.f)[ Words(TEXT("Nobody has another job for you. Rob a store, steal a car, or play the bank again."), EFace::Text, 15.f, Ink, ETextJustify::Left, true) ];
+				++Count;
+			}
 			if (Count == 0)
 			{
 				static const TCHAR* Empty[] = { TEXT("The story hasn't started yet."), TEXT("Nobody has offered you a job yet. Talk to people in cafes, barber shops and garages."), TEXT("You haven't met anybody important yet."), TEXT("You haven't found anything worth keeping yet."), TEXT("There's nothing to count yet.") };
@@ -1145,10 +1152,9 @@ namespace
 			for (const FBCCrewView& Member : Hud.Crew)
 			{
 				const int32 PlayerId = Member.PlayerId;
-				const FString Condition = Member.bAway ? FString::Printf(TEXT("Connection lost. Their spot is saved for %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Badly hurt and needs help"))
-					: Member.Custody == EBCCustody::Jailed ? FString(TEXT("In jail")) : Member.Custody == EBCCustody::Held ? FString(TEXT("In handcuffs")) : FString::Printf(TEXT("Health %d%%"), FMath::RoundToInt32(Member.Health * 100.f));
-				const FString Where = Member.bLocal || Member.bAway ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
-				const FString Line = Member.bLocal || Member.bAway || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
+				const FString Condition = Member.bAway ? TEXT("Connection lost, ") + Clock(Member.AwayLeft) : Member.Condition == EBCCondition::Down ? FString(TEXT("Needs help"))
+					: Member.Custody == EBCCustody::Jailed ? FString(TEXT("In jail")) : Member.Custody == EBCCustody::Held ? FString(TEXT("In handcuffs")) : FString();
+				const FString Where = Member.bLocal || Member.bAway ? FString() : Member.bHasPlace ? Distance(FVector::Dist(Member.Place, Hud.Place)) : FString();
 				TSharedPtr<SVerticalBox> About;
 				const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Picture(HasPicture(FName(*(TEXT("p_") + Member.CastId.ToString()))) ? FName(*(TEXT("p_") + Member.CastId.ToString())) : FName(TEXT("i_person")), 64.f, 80.f, Member.bAway ? FLinearColor(0.5f, 0.5f, 0.5f) : FLinearColor::White) ]
@@ -1159,9 +1165,8 @@ namespace
 					+ SHorizontalBox::Slot().FillWidth(1.f)
 					[
 						SAssignNew(About, SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Member.Name + (Member.bLocal ? TEXT(" (you)") : TEXT("")) + (Member.bHost ? TEXT(", host") : TEXT("")), EFace::Bold, 17.f) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(UI()->GetCastName(Member.CastId) + TEXT(".  ") + Condition + Where + Line, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Money(Member.Money) + (Member.Heat > 0.1f ? FString::Printf(TEXT(",  wanted by the police: %d of 5"), FMath::CeilToInt32(Member.Heat)) : FString()), EFace::Text, 13.f) ]
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Member.Name + (Member.bLocal ? TEXT(" (you)") : TEXT("")), EFace::Bold, 17.f) ]
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Condition.IsEmpty() || Where.IsEmpty() ? Condition + Where : Condition + TEXT(", ") + Where, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
 					];
 				if (!Member.bLocal && Online)
 				{
@@ -1171,7 +1176,7 @@ namespace
 					{
 						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
-							TextButton(FName(TEXT("goto"), PlayerId + 1), TEXT("Go to this friend"), [Weak, PlayerId]()
+							TextButton(FName(TEXT("goto"), PlayerId + 1), TEXT("Go there"), [Weak, PlayerId]()
 							{
 								if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 								{
@@ -1186,7 +1191,7 @@ namespace
 						const bool bMuted = Online->IsMuted(PlayerId);
 						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
-							TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Turn voice on") : TEXT("Turn voice off"), [this, Weak, PlayerId, bMuted]()
+							TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Voice on") : TEXT("Voice off"), [this, Weak, PlayerId, bMuted]()
 							{
 								if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 								{
@@ -1200,7 +1205,7 @@ namespace
 					{
 						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
-							TextButton(FName(TEXT("kick"), PlayerId + 1), Sending == PlayerId ? TEXT("Press again to remove") : TEXT("Remove from the game"), [this, Weak, PlayerId]()
+							TextButton(FName(TEXT("kick"), PlayerId + 1), Sending == PlayerId ? TEXT("Sure?") : TEXT("Remove"), [this, Weak, PlayerId]()
 							{
 								UBCOnlineServiceBase* Service = Weak->GetOnline();
 								if (Sending == PlayerId && Service)
@@ -1220,22 +1225,18 @@ namespace
 				}
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)[ Row ];
 			}
-			if (const int32 Free = 6 - Hud.Crew.Num(); Free > 0)
-			{
-				List->AddSlot().Padding(0.f, 4.f, 0.f, 0.f)[ Words(Free == 1 ? FString(TEXT("One more friend can join.")) : FString::Printf(TEXT("%d more friends can join."), Free), EFace::Text, 13.f, Faded) ];
-			}
 
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
 			if (Online)
 			{
 				const FString Code = Online->GetCode();
-				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : Online->GetAccess() == EBCJoinAccess::Local ? TEXT("At home, your friends choose Join a friend and pick your game from the list. They can also type this code:") : TEXT("Your friends choose Join a friend and type this code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join now") : TEXT("Code for your friends"), EFace::Bold, 16.f) ];
 				if (!Code.IsEmpty())
 				{
 					Side->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 44.f) ];
 					Side->AddSlot().AutoHeight().Padding(0.f, 6.f)
 					[
-						TextButton(TEXT("copy"), bCopied ? TEXT("Copied. Now paste it into a message") : TEXT("Copy an invitation to send"), [this, Weak]()
+						TextButton(TEXT("copy"), bCopied ? TEXT("Copied") : TEXT("Copy"), [this, Weak]()
 						{
 							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 							{
@@ -1269,12 +1270,12 @@ namespace
 					};
 					if (!AtHome.IsEmpty())
 					{
-						Side->AddSlot().AutoHeight()[ Words(TEXT("If their computer can't find your game, they type this instead of the code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+						Side->AddSlot().AutoHeight()[ Words(TEXT("On the home network"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 						AddLine(TEXT("line"), AtHome, false);
 					}
 					if (!Between.IsEmpty())
 					{
-						Side->AddSlot().AutoHeight()[ Words(TEXT("From another house, over a private network that you both use:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+						Side->AddSlot().AutoHeight()[ Words(TEXT("From another house"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 						AddLine(TEXT("line_private"), Between, true);
 					}
 					// The list of friends belongs to a game over the internet, and these lines to one without.
@@ -1282,7 +1283,7 @@ namespace
 					{
 						Side->AddSlot().AutoHeight()
 						[
-							TextButton(TEXT("invite"), TEXT("Invite from the friends list"), [Weak]()
+							TextButton(TEXT("invite"), TEXT("Invite"), [Weak]()
 							{
 								UBCOnlineServiceBase* Service = Weak->GetOnline();
 								if (!Service || !Service->OpenInviteWindow())
@@ -1296,9 +1297,9 @@ namespace
 				}
 				if (bHost || Online->GetState() == EBCOnlineState::Offline)
 				{
-					static const TCHAR* Doors[] = { TEXT("Nobody"), TEXT("People with the code"), TEXT("My friends"), TEXT("Everybody on this home network") };
+					static const TCHAR* Doors[] = { TEXT("Nobody"), TEXT("Friends with the code"), TEXT("My friends"), TEXT("Home network") };
 					const int32 Access = FMath::Clamp(static_cast<int32>(Online->GetAccess()), 0, 3);
-					Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Who can join (click to change)"), EFace::Text, 13.f, Faded) ];
+					Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Who can join?"), EFace::Bold, 16.f) ];
 					Side->AddSlot().AutoHeight()
 					[
 						TextButton(TEXT("door"), Doors[Access], [this, Weak, Access]()
@@ -1313,7 +1314,6 @@ namespace
 					if (const IBCCombatWorldInterface* Rules = IBCCombatWorldInterface::Get(Weak->GetWorld()))
 					{
 						const bool bHurts = Rules->GetFriendlyFire();
-						Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Friendly fire (click to change)"), EFace::Text, 13.f, Faded) ];
 						Side->AddSlot().AutoHeight()
 						[
 							TextButton(TEXT("friendlyfire"), bHurts ? TEXT("Friends can hurt each other") : TEXT("Friends can't hurt each other"), [this, Weak, bHurts]()
@@ -1329,27 +1329,9 @@ namespace
 				}
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
-			Side->AddSlot().AutoHeight()[ TextButton(TEXT("cast"), TEXT("Play as another character"), [Weak]() { Weak->OpenPage(EBCUIPage::Cast); }, true, EBCButton::Line, 16.f) ];
-			const TSharedRef<SUniformGridPanel> Lines = SNew(SUniformGridPanel);
-			for (int32 Index = 0; Index < 10; ++Index)
-			{
-				// The others are for the car, on the wheel.
-				Lines->AddSlot(Index % 3, Index / 3)
-				[
-					TextButton(FName(TEXT("say"), Index + 1), UBCCrewComponent::Lines()[Index], [Weak, Index]()
-					{
-						Weak->Shout(static_cast<uint8>(Index));
-						Weak->ClosePage(EBCUIPage::None);
-					}, true, EBCButton::Line, 13.f)
-				];
-			}
-			// Below the friends it is for. The other column is full when it shows the lines to type.
-			const TSharedRef<SVerticalBox> Left = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().FillHeight(1.f)[ List ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 4.f)[ Words(TEXT("Say something to all your friends"), EFace::Text, 13.f, Faded) ]
-				+ SVerticalBox::Slot().AutoHeight()[ Lines ];
+			Side->AddSlot().AutoHeight()[ TextButton(TEXT("cast"), TEXT("Change character"), [Weak]() { Weak->OpenPage(EBCUIPage::Cast); }, true, EBCButton::Line, 16.f) ];
 			SetFirst(TEXT("copy"));
-			return Sheet(1240.f, 890.f, TEXT("FRIENDS IN THIS GAME"), FString(), Columns(Left, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1060.f, 780.f, TEXT("Friends"), FString(), Columns(List, Side, 0.56f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:

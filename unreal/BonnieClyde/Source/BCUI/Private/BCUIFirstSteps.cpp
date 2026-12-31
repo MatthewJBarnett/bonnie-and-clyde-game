@@ -69,7 +69,8 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	const APlayerState* Me = GetLocalState();
 	const IBCLawInterface* Law = IBCLawInterface::Get(GetPlayWorld());
 	const IBCLawPlayerInterface* File = Me ? IBCLawPlayerInterface::Get(Me) : nullptr;
-	if (Law && Controller)
+	// In the middle of a job there is one voice: its goal. Whoever has to get to the car is not sent after a witness.
+	if (Law && Controller && !Hud.bObjective)
 	{
 		// Somebody walks to a telephone, and until they get there nobody else knows.
 		for (const FBCLawCall& Call : Law->GetCalls())
@@ -82,11 +83,11 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	}
 	for (const FBCCrewView& Friend : Hud.Crew)
 	{
-		if (!Friend.bLocal && Friend.Condition == EBCCondition::Down && FVector::Dist(Friend.Place, Hud.Place) < 3000.0 && Teach(TEXT("friend_down"), TEXT("Hold {Interact} at your friend to help them up.")))
+		if (!Friend.bLocal && Friend.Condition == EBCCondition::Down && FVector::Dist(Friend.Place, Hud.Place) < 3000.0 && Teach(TEXT("friend_down"), TEXT("Press {Interact} at your friend to help them up.")))
 		{
 			return;
 		}
-		if (!Friend.bLocal && Friend.Custody == EBCCustody::Held && Teach(TEXT("friend_held"), TEXT("Hold {Interact} at your friend to free them.")))
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Held && Teach(TEXT("friend_held"), TEXT("Press {Interact} at your friend to free them.")))
 		{
 			return;
 		}
@@ -100,7 +101,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 	}
 	const bool bWanted = File && File->GetStars() >= 1.f;
-	if (bWanted && Teach(TEXT("word_wanted"), TEXT("Get out of sight. A different car helps.")))
+	if (bWanted && (!Hud.bObjective || Hud.bDriving) && Teach(TEXT("word_wanted"), TEXT("Get out of sight. A different car helps.")))
 	{
 		First.bWasWanted = true;
 		return;
@@ -132,7 +133,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 	}
 
-	if (!bWanted && First.Played > 100.f && Teach(TEXT("tell_us"), TEXT("Something wrong? Press {TellUs} and tell us.")))
+	if (!bWanted && !Hud.bObjective && First.Played > 100.f && Teach(TEXT("tell_us"), TEXT("Something wrong? Press {TellUs} and tell us.")))
 	{
 		return;
 	}
@@ -186,7 +187,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		Teach(TEXT("ride_care"), TEXT("{Handbrake} to bandage somebody. {ChangeSeat} to change seats."));
+		Teach(TEXT("ride_care"), TEXT("{ChangeSeat} to change seats."));
 		return;
 	}
 	if (First.Still > 4.f && Teach(TEXT("walk"), bGamepad ? TEXT("{Move} to walk, {Look} to look, {Sprint} to run.") : bAimStays ? TEXT("{Move.Forward} {Move.Left} {Move.Back} {Move.Right} to walk, {Sprint} to run.")
@@ -194,15 +195,17 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("Press {Interact}. If it says hold, keep it down.")))
+	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("Press {Interact} to do what the button says.")))
 	{
 		return;
 	}
-	if (First.AtPrompt > 0.8f && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("Red means crime. Don't let anybody see you.")))
+	if (First.AtPrompt > 0.8f && !Hud.bObjective && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("Red means crime. Don't let anybody see you.")))
 	{
 		return;
 	}
-	if (First.Free > 30.f && IsTownOpen() && Teach(TEXT("free"), TEXT("You are free now. {Journal} shows all jobs.")))
+	// Soon after the job: there is no goal and no mark any more, and in the small game no other job either.
+	const bool bTownGame = BCTestMap::IsTownGame(GetPlayWorld());
+	if (First.Free > (bTownGame ? 6.f : 30.f) && IsTownOpen() && Teach(TEXT("free"), bTownGame ? TEXT("The town is yours. Rob a store or steal a car.") : TEXT("You are free now. {Journal} shows all jobs.")))
 	{
 		return;
 	}
@@ -300,24 +303,13 @@ bool UBCUISubsystem::SayWhereWorkIs()
 			First.Lines = Work && Work->IsMissionDone(Job) ? 2 : 0;
 			return false;
 		}
-		// Whoever comes back to a saved game elsewhere needs no introduction to the car.
-		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
-		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
-		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
-		First.Lines = bAtBank ? 1 : 2;
-		// Who and where stands under NOW all the time. Here only how one gets there.
-		PutHint(TEXT("town_work"), TEXT("Follow the red line to the star."), 9.f);
-	}
-	else
-	{
+		// One thing at a time: the Ford has its mark as soon as the job needs it, so nobody is told of it on the way to Knuckles Doyle.
 		First.Lines = 2;
-		if (Hud.bInCar)
-		{
-			return false;
-		}
-		PutHint(TEXT("town_car"), TEXT("The Ford at the curb is yours."), 8.f);
+		// Who and where stands under NOW all the time. Here only how one gets there.
+		PutHint(TEXT("town_work"), TEXT("Follow the red line to the star."), 6.f);
 	}
-	First.Rest = 12.f;
+	// Whoever still stands there then is told the keys for walking.
+	First.Rest = 6.f;
 	return true;
 }
 
@@ -411,7 +403,8 @@ bool UBCUISubsystem::SayWhatElse()
 		First.NextIdea = 90.f;
 		return true;
 	}
-	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("You can sleep at the Barrow filling station."));
+	// No word of the bed: it stands in West Dallas, and nothing here needs it (docs/unreal/INTUITIVE.md, 125).
+	return false;
 }
 
 bool UBCUISubsystem::IsWithinSenses(const AActor* Friend, double Earshot) const

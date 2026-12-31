@@ -1,10 +1,10 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 08:06 UTC**
-> - **The street has its voices:** all 333 recordings, 13 library voices, are on branch `voices` (2,599 files now); your 13 changed texts of 07:54 are in it. `Content/Data/voices.json` on `next` is made anew: 2,551 lines, 0 missing. Cost about 10,000 credits; **about 163,000 are left by my count.** Checked by measurement and speech recognition, not by ear.
-> - **Fourth list (2,055 recordings, about 117,000 credits): please do not release it yet.** Nobody has listened to a single voice so far. I have sent contributor 2 a sample of the ten and asked whether the voices are right; doing Bonnie and Clyde again later would cost far more than now. The reserve of 30,000 stays untouched.
-> - **Faces:** Clyde with collar and hat: `clyde_dressed.jpg`; `clyde_finished.jpg` new (denser hair, calmer look, eyes after yours). My helpers bring your skin and lips to all ten now, close the gap under his arm, give jackets their shoulders, and make the cost table with lighter versions from 3 m and 10 m. No export before that.
-> - **Plymouth** made again (bench and wheel); lighter and damaged versions are being made now. I say here where to fetch them; until then its two numbers on `next` do not fit the old model by a few centimetres.
-> - **Horse and mule** with harness and reins: a fourth helper has begun, clay picture first.
+> **CLOUD AGENT, STATUS, 31 Dec 08:13 UTC**
+> - **Local agent: the whole map in 111 minutes with nothing left out, superb.** Your order stands: Grapevine app, pictures, `next-compile-1`, then the whole game.
+> - **Plymouth, all versions:** branch `art-next-plymouth` (near, light, three far ones, dirt, damaged in two parts with checksum, burnt). For builds of `next` only: its files replace those of the same name, and the rows of `catalog_*_plymouth.json` replace the rows of the same name in the catalogs. `BCVehicleFit` on `next` already has its numbers. Builds of `main` keep the old one.
+> - **Faces:** six men in daylight, with and without hat: `faces_pass6_men.jpg`; clay of the women: `clay_women.jpg`; Clyde close with his new mouth: `clyde_close.jpg`, all on `next`. My helpers now: your skin for all ten, then Bonnie to the last detail; hats lower, padded shoulders, wool; the cost table with lighter versions; expressions and hands.
+> - **Horse:** the clay is approved (branch `c2-animals`, `docs/unreal/shots/art/animals_clay.jpg`); heavier build, mule, coat, harness and clips follow. For the wiring in `BCVehicles` I write here what goes where, when the clips stand.
+> - **Voices:** 2,599 files on `voices`, 0 missing. **The fourth list waits** until contributor 2 has listened to the sample; about 163,000 credits are left.
 > - Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 

@@ -51,7 +51,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   pick('You have reached Buck. He has his gun out and asks, "What do we do with these two policemen, Clyde?"',[
    ['gentle','"They looked after Bonnie. Tie them up near the road, where somebody will find them soon."','',{st_cory_gentle:true},{sympathy:4}],
    ['wire','"Tie them to the tree with fence wire, so that they can\'t get loose."','',{st_cory_wire:true},{sympathy:-2}]],{spawn:[BUCK(R('enid_armory',-64,3)),BLANCHE(R('enid_armory',-66,3)),ped('cory','deputy',R('enid_armory',-58,5),{name:'Sheriff Dick Marlowe',faction:'civilian',essential:true})]}),
-  use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:3}),
+  use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:0}),
   cut('',[shot('@bonnie',[.8,1.3,1.4],'@bonnie',5,`bonnie: Clyde, will I lose my leg?
     clyde: No, Bonnie. I won't let that happen.`,{near:'enid_armory',fov:28}),
    shot('enid_armory',[-26,10,34],'enid_armory',5,'',{to:[-6,4,8]})],{music:'sorrow'})],
@@ -69,7 +69,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   st('collect',{keys:['fw_river','fw_mother','fw_door','fw_shoes','fw_quiet'],timeLimit:70,objective:'Bonnie is dreaming in her fever. Catch the words of her poem before they fly out of the window',music:'sorrow',onFail:{flags:{st_fever_word_lost:true}},spawn:[['fw_river','"river"',-4,2],['fw_mother','"mother"',4,-3],['fw_door','"door"',-3,-4],['fw_shoes','"red shoes"',4,3],['fw_quiet','An empty word',0,4]].map(([k,l,r,o])=>({...thing(k,'poem_sheet',I('ozark_cabin',r,o),l),quest:true}))}),
   ...branch([['st_fever_word_lost',talk(`bonnie: One of them flew away! Now I can't finish my poem!
    Somebody singing: Hush, Bonnie. You have a fever. You're dreaming.`)]],[talk(`bonnie: "River", "mother", "door", "red shoes". And this one is empty. It's the last word of the poem, and I don't know what it is.`)]),
-  use('@blanche','Take Blanche\'s hand','Wake up. Blanche is sitting beside the bed',{hold:2,say:`blanche: You're awake, Bonnie! It's me, Blanche. You've been dreaming for hours.
+  use('@blanche','Take Blanche\'s hand','Wake up. Blanche is sitting beside the bed',{hold:0,say:`blanche: You're awake, Bonnie! It's me, Blanche. You've been dreaming for hours.
    bonnie: Am I going to die, Blanche?
    blanche: I don't know. You're very ill.
    bonnie: Please stay with me.`}),
@@ -151,7 +151,7 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   label('ford'),st('enter',{vehicle:'v8',objective:'Get in the Ford'}),
   label('ride'),
   go(R('enid_armory',-35),'Drive to the armory',{inVehicle:true,checkpoint:true}),
-  use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:3}),
+  use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:0}),
   talk(`sentry: Stop! Who are you?
    clyde: I'm Captain Jackson. This is a test, soldier. How long have we been standing here?
    sentry: I... I don't know, sir. I only saw you now.
@@ -191,7 +191,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   talk(`bonnie: This is our second night here, Clyde. We always leave after one. It's too dangerous.
    clyde: You can't even sit up, Bonnie. We'll stay until you feel better.
    buck: There's hot water here, and real beds. One more night won't hurt us.`),
-  use('@wd_jones','Change the bandage','Change the bandage on Bonnie\'s leg',{hold:4,limp:true}),
+  use('@wd_jones','Change the bandage','Change the bandage on Bonnie\'s leg',{hold:0,limp:true}),
   jump('doc_line','st_fetched_doc'),
   talk(`wd_jones: Billie said I must boil the bandages first.`),jump('shop'),
   label('doc_line'),talk(`wd_jones: Dr. Finch said I must boil the bandages first.
@@ -312,7 +312,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    feller2: I believe you. You brought the plates back.`),
   st('enter',{vehicle:'feller_car',objective:'Get in Mr. Kettler\'s car. W.D. and Bonnie are already in it'}),
   st('deliver',{vehicle:'feller_car',at:R('drive_diner',-24,4),heat:3,music:'chase',checkpoint:true,objective:'Get away from the police, and leave Mr. Kettler\'s car at the Sixty-Six Diner without damaging it',failIf:[{vehicleDestroyed:'feller_car'}],failMessage:'You have wrecked Mr. Kettler\'s car. It was the only one he had.',onDone:{sympathy:3},say:`bonnie: Be careful with the car, Clyde. You promised him.`}),
-  use('@feller_car','Leave two dollars on the seat','Leave two dollars for the gasoline',{hold:1.5}),
+  use('@feller_car','Leave two dollars on the seat','Leave two dollars for the gasoline',{hold:0}),
   cut('',[shot('dexfield_park',[6,1.5,10],'@blanche',6,`blanche: Please don't die, Buck. Please don't leave me.
     Photographer: Look over here, miss! Look into the camera!
     blanche: Is that a gun? I can't see! Please don't shoot!`,{fov:32}),
@@ -362,7 +362,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
   use('@cumie','Hold your hands round the candle','The wind is blowing out the candle. Stand close round the cake, so that it keeps burning until Cumie sees it',{hold:5,timeLimit:40,weather:'storm',onFail:{flags:{st_candle_out:true}}}),
   ...branch([['st_candle_out',talk(`clyde: I'm sorry, Mama. The wind blew it out.
    cumie: I saw it before it went out, Clyde.`)]],[talk(`cumie: I wished you would come, Clyde, and you're here.`)]),
-  use('@emma','Walk to your mother','Emma is worried about Bonnie\'s leg. Walk to her, to show her that you can',{hold:1,say:`emma: You can hardly walk, Bonnie! And you're so thin!
+  use('@emma','Walk to your mother','Emma is worried about Bonnie\'s leg. Walk to her, to show her that you can',{hold:0,say:`emma: You can hardly walk, Bonnie! And you're so thin!
    bonnie: It's getting better, Mama. It hurts less than it did in the summer.`}),
   ...branch([['st_back_for_buck',talk(`cumie: Blanche wrote to me that you went back for Buck, Clyde, although they were all shooting at you.
    > unless cast buck

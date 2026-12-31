@@ -19,7 +19,7 @@ tell() {
 		more=$(grep 'Moving output files for package: /Game/Generated/Characters/' "$log" | sed -E 's/.*Characters\/([^\/]*)\/.*/\1/' | uniq | awk '{n++; if (seen[$0]++) twice++} END {print n + 0, twice + 0, $0}')
 		set -- $more; if [ "$2" -gt 0 ]; then left=", second round, person $2 of $total ($3)"; else left=", person $1 of $total ($3)"; fi
 	fi
-	quiet=$(($(date +%s) - $(stat -f %m "$log" 2>/dev/null || stat -c %Y "$log")))
+	quiet=$(($(date +%s) - $(date -r "$log" +%s)))
 	if [ -z "$now" ]; then echo "$(date +%H:%M)  The import is finished."
 	elif [ "$quiet" -gt 600 ]; then echo "$(date +%H:%M)  Step $((done + 1)) of 18: $now$left. No sign of life for $((quiet / 60)) minutes. Please tell Claude."
 	else echo "$(date +%H:%M)  Step $((done + 1)) of 18: $now$left. It is working (last sign of life $quiet seconds ago)."; fi

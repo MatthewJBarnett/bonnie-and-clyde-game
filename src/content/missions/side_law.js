@@ -90,7 +90,7 @@ const alibi={
    bonnie: What was Mr. Bligh doing when he was shot?
      > any
    sprague: Walking his round, same as every night. He had to turn a key at nine stations to show he'd been there. His clock's still on the north dock.`),
-  st('interact','Find the watchman\'s clock on the north dock',{at:open('dallas_market',-18,-14,{layer:'back'}),prompt:'Open the watchman\'s clock and take the paper disc',hold:2.5,checkpoint:true,
+  st('interact','Find the watchman\'s clock on the north dock',{at:open('dallas_market',-18,-14,{layer:'back'}),prompt:'Open the watchman\'s clock and take the paper disc',hold:0,checkpoint:true,
    say:`clyde: A watchman carries this clock with him. There's a key chained up at every station, and when he turns it, the clock pricks the time into this paper disc.
      > any
    bonnie: So the disc shows where Mr. Bligh was all night, and when. Let's walk his round and compare the times.
@@ -371,7 +371,7 @@ const costs={
   ending('strait','Judge Strait released the twelve prisoners that morning. Homer Tibbs worked his forty days at the gin.'),
   jump('done'),
   label('burn'),
-  st('interact','Burn the court records',{at:open('cotton_gin',7,-7,{layer:'back'}),prompt:'Burn Tibbs\'s court records',hold:2,onDone:{places:{cotton_gin:{guarded:true}}},say:`clyde: These are the records of every man Tibbs sentenced. Without them he can't make anybody stay.
+  st('interact','Burn the court records',{at:open('cotton_gin',7,-7,{layer:'back'}),prompt:'Burn Tibbs\'s court records',hold:0,onDone:{places:{cotton_gin:{guarded:true}}},say:`clyde: These are the records of every man Tibbs sentenced. Without them he can't make anybody stay.
      > floyd: These are the records of every man Tibbs sentenced. When I rob a bank I burn the mortgage papers too, so the bank can't take those folks' farms.
      > any`}),
   st('steal','Drive the twelve men to Sharecropper Row in the cotton truck',{vehicle:'gin_truck',deliver:'sharecropper_row',music:'chase',spawn:[car('gin_truck','truck_flatbed','cotton_gin',8,{locked:false})],failIf:[{vehicleDestroyed:'gin_truck'}],
@@ -566,7 +566,7 @@ const penny={
      > any
      > nelson: I can stop him. I'll turn the signpost on the Enid road, so that he drives the wrong way.`,
    {spawn:[who('clem_yoder','Clem Yoder','man_town',front('boise_store',2,3))],checkpoint:true,music:'explore'}),
-  st('interact','Turn the signpost on the Enid road',{at:road('enid_armory',-60,7),prompt:'Turn the sign the wrong way',hold:3,spawn:[prop('sign','fence_post',road('enid_armory',-60,7))],
+  st('interact','Turn the signpost on the Enid road',{at:road('enid_armory',-60,7),prompt:'Turn the sign the wrong way',hold:0,spawn:[prop('sign','fence_post',road('enid_armory',-60,7))],
    say:`clyde: Now the sign for Boise City points north, and there's no town up there for miles.
      > any
      > floyd: Now the sign for Boise City points north. There ain't no town up there for miles.
@@ -737,7 +737,7 @@ const dime={
    say:`stubbs: In this room Bonnie Parker smoked her cigars, two at a time.
    bonnie: Did you ever meet her?
    stubbs: Yes, ma'am. She was an ugly woman, and mean. Over here you can buy her own garters, for fifty cents.`}),
-  st('interact','Read the poem in the glass case',{at:inn('joplin_hideout',2,-3),prompt:'Read "The Story of Suicide Sal, by B. Parker"',hold:2,say:`bonnie: "...And as she lay there full of lead, 'I wish I was a lady,' she said."
+  st('interact','Read the poem in the glass case',{at:inn('joplin_hideout',2,-3),prompt:'Read "The Story of Suicide Sal, by B. Parker"',hold:0,say:`bonnie: "...And as she lay there full of lead, 'I wish I was a lady,' she said."
    clyde: Is that your poem?
      > ma_barker: Is that your poem, dear?
      > any
@@ -821,7 +821,7 @@ const everybody={
      > any
    irene_voss: Do it. When the police cars leave to look for them, come and get me.`,
    {spawn:[who('irene_voss','Dr. Irene Voss','doctor',back('dallas_hospital',3,4))],checkpoint:true,music:'tension'}),
-  st('interact','Telephone your friends from Union Terminal, and ask them to dress up as Bonnie',{at:front('dallas_station',8,4),prompt:'Telephone your friends',hold:3,spawn:[prop('booth','telephone_booth',front('dallas_station',8,4))]}),
+  st('interact','Telephone your friends from Union Terminal, and ask them to dress up as Bonnie',{at:front('dallas_station',8,4),prompt:'Telephone your friends',hold:0,spawn:[prop('booth','telephone_booth',front('dallas_station',8,4))]}),
   cut('Long distance',[
    shot('joplin_saloon',[7,3,14],'joplin_saloon',5,`Ruby Lamar: You want me to dress up as Bonnie Parker, here in Joplin? Sure, honey. I'll make certain the police see me.`,{to:[-2,0,-2]}),
    shot('boise_store',[7,2.5,13],'boise_store',6,`Hattie Yoder: Clyde, I'm fifty-three years old. Nobody will believe I'm Bonnie. But if it helps her, I'll do it. What does she wear?`,{fov:36}),
@@ -870,10 +870,10 @@ const everybody={
   st('hold_up','Disarm Sergeant Dunning',{key:'walt_dunning',say:`walt_dunning: Go ahead and tie me up. I won't fight you while she's in there. But this is a mistake.`}),
   jump('table'),
   label('lamp'),
-  st('interact','Give him the lamp',{key:'walt_dunning',prompt:'Hand the lamp to Sergeant Dunning',hold:1.5,say:`walt_dunning: I'll hold the lamp until the doctor has finished. After that I'm a policeman again, and you're wanted men.
+  st('interact','Give him the lamp',{key:'walt_dunning',prompt:'Hand the lamp to Sergeant Dunning',hold:0,say:`walt_dunning: I'll hold the lamp until the doctor has finished. After that I'm a policeman again, and you're wanted men.
      > any: I'll hold the lamp until the doctor has finished. After that I'm a policeman again, and you're still wanted.`}),
   label('table'),
-  st('interact','Bring hot water from the stove',{at:inn('ozark_cabin',2,-2),prompt:'Carry the kettle',hold:2,checkpoint:true,spawn:[ped('nurse','blanche','Blanche Barrow',inn('ozark_cabin',-1,1),'work',{essential:true}),ped('bonnie','bonnie','Bonnie Parker',inn('ozark_cabin',0,1),'scripted',{essential:true}),prop('lantern','lantern',inn('ozark_cabin',1,1))],
+  st('interact','Bring hot water from the stove',{at:inn('ozark_cabin',2,-2),prompt:'Carry the kettle',hold:0,checkpoint:true,spawn:[ped('nurse','blanche','Blanche Barrow',inn('ozark_cabin',-1,1),'work',{essential:true}),ped('bonnie','bonnie','Bonnie Parker',inn('ozark_cabin',0,1),'scripted',{essential:true}),prop('lantern','lantern',inn('ozark_cabin',1,1))],
    say:`irene_voss: I can't give her much for the pain, because she's breathing badly. Talk to her, Mr. Barrow. She has to stay awake.
      > any: I can't give her much for the pain, because she's breathing badly. Talk to her, {name}. She has to stay awake.`}),
   st('interact','A police patrol has stopped at the foot of the road. Cover the lantern before they see the light',{at:inn('ozark_cabin',1,1),prompt:'Put your coat over the light',hold:2,timeLimit:35,failGoto:'patrol_up',music:null,
@@ -1006,7 +1006,7 @@ const picture={
   st('wait','Wait at the peanut stand across the road until the showing starts at eight o\'clock',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
    bonnie: Then they'll all be in their seats when the picture starts. We can get to the projection room from the fire escape.
      > any`}),
-  st('interact','The picture has started. Go up the fire escape to the projection room of the Palace',{at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:2.5,checkpoint:true,
+  st('interact','The picture has started. Go up the fire escape to the projection room of the Palace',{at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:0,checkpoint:true,
    spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',0,5,{layer:'roof'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
    say:`clyde: The projection room is through this door. The film of us must be in there.
      > kelly: The captain bought the whole front row for his friends. I should do that. The projection room is through this door, and the film of us must be in there.
@@ -1023,7 +1023,7 @@ const picture={
    ['burn','Burn all of it, so that the police can never use it','burn',{flags:{law_reel_burned:true},sympathy:1}],
    ['keep','Keep the twelve seconds where you laugh, and burn the rest','keep',{flags:{law_reel_kept:true},sympathy:2}]],{checkpoint:true}),
   label('burn'),
-  st('interact','Burn the reel on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Light it',hold:1.5,say:`bonnie: Did I look all right in it?
+  st('interact','Burn the reel on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Light it',hold:0,say:`bonnie: Did I look all right in it?
      > kelly: Tell me the truth. Did I look all right in it?
      > any
    clyde: You looked happy. I wish we could keep it.
@@ -1031,7 +1031,7 @@ const picture={
      > if party 2`}),
   jump('out'),
   label('keep'),
-  st('interact','Cut out twelve seconds of the film, and burn the rest on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Cut, then light it',hold:3,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
+  st('interact','Cut out twelve seconds of the film, and burn the rest on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Cut, then light it',hold:0,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
      > any
    bonnie: That's all right. I only want to know that they exist.
      > any
@@ -1277,7 +1277,7 @@ const badge={
      > as: sheriff
    amos_kern: Yes. I don't like it either, but there's nobody else. Raise your right hand and swear.`,
    {spawn:[who('amos_kern','Sheriff Amos Kern','deputy',inn('gibsland_store',1,1),{behavior:'sit'}),ped('reese','worker','Calvin Reese',inn('gibsland_store',-2,-4,{layer:'back'}),'sit',{essential:true})],checkpoint:true,music:'tension'}),
-  st('interact','Put on the sheriff\'s badge',{at:inn('gibsland_store',2,1),prompt:'Put on the sheriff\'s star',hold:2,onDone:{flags:{law_wore_badge:true}},say:`bonnie: I never thought I'd see you with a badge on. Take it off as soon as this is over.
+  st('interact','Put on the sheriff\'s badge',{at:inn('gibsland_store',2,1),prompt:'Put on the sheriff\'s star',hold:0,onDone:{flags:{law_wore_badge:true}},say:`bonnie: I never thought I'd see you with a badge on. Take it off as soon as this is over.
      > ma_barker: Stand up straight. If you're going to wear a badge, wear it properly.
      > any
      > if party 2
@@ -1487,7 +1487,7 @@ const line={
    {checkpoint:true,music:'speakeasy',spawn:[ped('whipple','man_town','Mr. Clarence Whipple',open('cement_works',4,-10,{layer:'cellar'}),'sit',{essential:true,outfit:'cardigan'}),prop('machine','crate',open('cement_works',2,-11,{layer:'cellar'}))]}),
   label('whip'),
   ...recall('teller','rob_teller_exposed','whipple',`whipple: At least Captain Teller doesn't come here any more. Since he got into trouble over the rifles, he has left me alone.`),
-  st('interact','Read Mr. Whipple\'s notes of the calls',{at:open('cement_works',2,-10,{layer:'cellar'}),prompt:'Read thirty-three days of telephone calls',hold:3,
+  st('interact','Read Mr. Whipple\'s notes of the calls',{at:open('cement_works',2,-10,{layer:'cellar'}),prompt:'Read thirty-three days of telephone calls',hold:0,
    say:`clyde: "Mrs. Barrow called Mrs. Parker. Nothing of interest." It says that on every page.
      > any
    bonnie: Our mothers talk about us all the time. Why did you write that there was nothing, Mr. Whipple?
@@ -1651,20 +1651,20 @@ const pins={
    ['false','Leave the red pin, and move an unimportant one where he will notice it','false',{flags:{law_pin_false:true}}],
    ['none','Do not touch any of them','none',{flags:{law_pin_none:true}}]],{checkpoint:true}),
   label('red'),
-  st('interact','Move the red pin',{at:inn('red_crown',4,-2),prompt:'Put it in Arkansas',hold:2,say:`clyde: I'm putting it in Arkansas. He can wait for us there.
+  st('interact','Move the red pin',{at:inn('red_crown',4,-2),prompt:'Put it in Arkansas',hold:0,say:`clyde: I'm putting it in Arkansas. He can wait for us there.
      > nelson: I'm putting it in Arkansas. He can go sit there, and see how he likes it.
      > any: I'm putting it in Arkansas. He can go and wait there.
      > clyde: I'm putting it in Arkansas. He can wait for us there.
      > as: window`}),
   jump('note'),
   label('false'),
-  st('interact','Move the pin at the County Fairground',{at:inn('red_crown',4,-2),prompt:'Put it on the Ozark cave',hold:2,say:`clyde: He'll think we're hiding in the Ozark cave. We haven't been there in months.
+  st('interact','Move the pin at the County Fairground',{at:inn('red_crown',4,-2),prompt:'Put it on the Ozark cave',hold:0,say:`clyde: He'll think we're hiding in the Ozark cave. We haven't been there in months.
      > any: He'll think they're hiding in the Ozark cave. They haven't been there in months.
      > clyde: He'll think we're hiding in the Ozark cave. We haven't been there in months.
      > as: window`}),
   jump('note'),
   label('none'),
-  st('interact','A corner of the map has come loose. Look behind it',{at:inn('red_crown',4,-2),prompt:'Lift the corner',hold:2}),
+  st('interact','A corner of the map has come loose. Look behind it',{at:inn('red_crown',4,-2),prompt:'Lift the corner',hold:0}),
   label('note'),
   talk(null,`clyde: There's a note behind the map, and it has my name on it.
      > any: There's a note behind the map, and it has Clyde Barrow's name on it.

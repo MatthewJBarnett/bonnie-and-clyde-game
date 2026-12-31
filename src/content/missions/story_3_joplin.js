@@ -28,7 +28,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
     buck: I won't rob anybody with you, Clyde.`,{to:[8,0,-6],lookUp:3})]),
 
   swap('bonnie',{objective:'Bonnie: look for Blanche'}),
-  use('@blanche','Sit down beside Blanche','Blanche is sitting alone on the steps of the church',{hold:1}),
+  use('@blanche','Sit down beside Blanche','Blanche is sitting alone on the steps of the church',{hold:0}),
   talk(`blanche: Buck once escaped from prison, and I asked him to go back and finish his sentence, so that we could live without hiding.
     blanche: He did it for me. He knocked at the prison gate, at Christmas.
    blanche: But he loves his brother too, and I'm afraid he'll do whatever Clyde asks.
@@ -119,7 +119,7 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
   st('collect',{keys:['case1'],objective:'Take the case of beer'}),
   go('joplin_hideout','Bring the beer home',{}),
   swap('clyde',{checkpoint:true}),
-  use(I('joplin_hideout',-3,2),'Clean the rifle','Clean Clyde\'s new rifle at the table',{hold:3}),
+  use(I('joplin_hideout',-3,2),'Clean the rifle','Clean Clyde\'s new rifle at the table',{hold:0}),
   cut('',[shot('joplin_hideout',[-8,1.8,14],'joplin_hideout',2.5,'',{lookUp:4,fov:40}),
    shot('@blanche',[.7,1.5,1.5],'@blanche',4,`blanche: I said no guns on my tablecloth, Clyde! You've shot eight holes in the ceiling!
     clyde: I'm sorry, Blanche. I didn't know it was loaded.`,{near:'joplin_hideout',fov:32})],{flash:'gunburst'}),
@@ -148,7 +148,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
    buck: I won't rob anybody, Clyde, I promised Blanche.
     buck: But I noticed that the jeweler in Neosho closes for lunch every day and eats it in the back room.
    blanche: Buck! You're helping him!`,{spawn:[BUCK(F('joplin_hideout',2,5)),BLANCHE(F('joplin_hideout',4,5))]}),
-  use('@ring_clerk','Try on a ring','Bonnie: go into the jewelry store in Neosho as a customer and find out where the owner keeps his keys',{hold:2,spawn:[who('ring_clerk','Septimus Clore','banker',I('joplin_jeweler',0,-2),'septimus_clore',{behavior:'work'}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
+  use('@ring_clerk','Try on a ring','Bonnie: go into the jewelry store in Neosho as a customer and find out where the owner keeps his keys',{hold:0,spawn:[who('ring_clerk','Septimus Clore','banker',I('joplin_jeweler',0,-2),'septimus_clore',{behavior:'work'}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
   talk(`ring_clerk: Good morning, miss. Are you looking for an engagement ring?
    bonnie: Yes, please. My boyfriend hasn't asked me yet, but I want to know what they cost.
    ring_clerk: Then I'll show you our small diamonds. They're in the safe. One moment, please.`,{with:'ring_clerk'}),
@@ -186,7 +186,7 @@ cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the best one, Bo
     bonnie: Let's take a picture of all of us like this, before we wash!`,{fov:40}),
    shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: The camera has a timer. I'll set it, and then I'll run and stand with you.
     blanche: Take it without me, please. If the police ever find that picture, I want to be able to say that I wasn't there.`,{to:[0,4,6]})],{flash:'gunburst',grade:'newsreel',music:'romance'}),
-  use(R('joplin_quarry',6,3),'Set the timer','Set the timer of the camera, and then run',{hold:1}),
+  use(R('joplin_quarry',6,3),'Set the timer','Set the timer of the camera, and then run',{hold:0}),
   go(F('joplin_quarry',-3,10),'You have ten seconds. Stand with the others',{onFoot:true,radius:3,timeLimit:10,onFail:{flags:{st_last_blurred:true}}}),
   ...branch([['st_last_blurred',talk(`wd_jones: You moved, Clyde! We'll only see four people and a gray cloud.`)]]),
     talk(`bonnie: What shall we do with the pictures?

@@ -81,7 +81,7 @@ const deadOnly={
   {type:'choice',prompt:'It is four minutes to eleven. How will you save the three men?',options:[{id:'quiet',text:'Sneak to the bank door and send the men away',goto:'quiet'},{id:'loud',text:'Attack the deputies',goto:'loud'},{id:'clock',text:'Climb up to the bank clock and stop it before it strikes eleven',goto:'clock'}]},
   label('quiet'),
   {type:'sneak',at:at('grapevine_bank',3,17),detectors:['rent_a','rent_b','rent_c'],timeLimit:240,objective:'Reach Finn before the clock strikes, without the deputies seeing you',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
-  {type:'interact',key:'finn',prompt:'Take the soap pistol out of his hand',hold:1.5,say:L(`bonnie: That man brought you here to be shot. Give me the pistol, take your friends, and go home.
+  {type:'interact',key:'finn',prompt:'Take the soap pistol out of his hand',hold:0,say:L(`bonnie: That man brought you here to be shot. Give me the pistol, take your friends, and go home.
      > floyd: Easy, son. That man brought you here to be shot. Give me the pistol, take your friends, and go on home.
      > ma_barker: Give me that pistol, dear. That man brought you here to be shot. Take your friends, go home, and write to your mother.
      > any
@@ -220,7 +220,7 @@ const receipts={
   {type:'eliminate',keys:['stair_man'],timeLimit:70,onFail:{heat:1.5},objective:'Gentry won, so his man is still on the fire escape. Put him to sleep with your fists before he calls down',checkpoint:true,music:'tension',
    spawn:[foe('stair_man','Gentry\'s man on the stairs',at('dallas_hotel',-3,-17,'back'),'bat')],say:L(`stair_man: Mr. Gentry said somebody would come up here tonight. Get back down!`)},
   label('climb'),
-  {type:'interact',at:at('dallas_hotel',0,-16,'roof'),prompt:'Force the service window off the fire escape',hold:2.5,objective:'Climb the fire escape behind the Annex and force the window',checkpoint:true},
+  {type:'interact',at:at('dallas_hotel',0,-16,'roof'),prompt:'Force the service window off the fire escape',hold:0,objective:'Climb the fire escape behind the Annex and force the window',checkpoint:true},
   {type:'minigame',game:'safecrack',opts:{difficulty:3,time:75},objective:'Open Gentry\'s wall safe',say:L(`clyde: Here's the safe, behind the picture. Gentry will only stay at the card table for a few minutes.
      > blanche: He folds his clothes just like I do. That frightens me. Here's the safe, behind the picture. Gentry will only stay at the card table for a few minutes.
      > any
@@ -340,7 +340,7 @@ const paidInFull={
   label('swap'),
   {type:'sneak',at:at('ghost_town',8,-7,'back'),radius:4,detectors:['gun_a','gun_b','gun_c','gun_d'],objective:'Get into the back of the assay office, where Teddy and Mae are being dressed',checkpoint:true,music:'tension',failIf:[{detected:true}],failGoto:'street',
    spawn:[ped('teddy','drifter','Teddy Wicks',at('ghost_town',9,-4),'sit',{essential:true}),ped('mae','waitress','Mae Dobbs',at('ghost_town',11,-4),'sit',{essential:true})]},
-  {type:'interact',key:'teddy',prompt:'Change clothes with Teddy Wicks',hold:3,objective:'Send Teddy and Mae out of the window, and put on their clothes',say:L(`clyde: Give me your coat, Teddy, and climb out of the window with Mae. I'll stand out there instead of you.
+  {type:'interact',key:'teddy',prompt:'Change clothes with Teddy Wicks',hold:0,objective:'Send Teddy and Mae out of the window, and put on their clothes',say:L(`clyde: Give me your coat, Teddy, and climb out of the window with Mae. I'll stand out there instead of you.
      > kelly: Give me your coat, Teddy, and climb out of the window with Mae. I can act, so I'll stand out there instead of you.
      > ma_barker: Give me your coat, dear, and climb out of the window with Mae. I'll stand out there instead of you.
      > any
@@ -381,7 +381,7 @@ const paidInFull={
    clyde: You won't start again.
      > st_clair: I've read your accounts, Mr. Gentry. You won't start again.
      > any`)),
-  {type:'interact',at:at('ghost_town',14,10),prompt:'Telephone Frank Hamer',hold:2,objective:'Use the telephone at the assay office to call Frank Hamer, who used to be a Texas Ranger',spawn:[prop('phone','telephone_booth',at('ghost_town',14,11))]},
+  {type:'interact',at:at('ghost_town',14,10),prompt:'Telephone Frank Hamer',hold:0,objective:'Use the telephone at the assay office to call Frank Hamer, who used to be a Texas Ranger',spawn:[prop('phone','telephone_booth',at('ghost_town',14,11))]},
   talk(L(`Frank Hamer: Hamer speaking.
    bonnie: Captain Hamer, this is Bonnie Parker. We've caught Ambrose Gentry. He's been having innocent men killed for the bank reward.
      > dillinger: Captain Hamer, this is John Dillinger. We've caught Ambrose Gentry for you. He's been having innocent men killed for the bank reward.
@@ -396,7 +396,7 @@ const paidInFull={
    {id:'camp',text:'Give him to Teddy and the men of the Hooverville',goto:'camp',effects:{flags:{bounty_gentry_worked:true},sympathy:5}},
    {id:'shoot',text:'Shoot him for the hundred and six men he had killed',goto:'shoot',effects:{flags:{bounty_gentry_dead:true},sympathy:-5}}]},
   label('hamer'),
-  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:2.5,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
+  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:0,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
      > any
    gentry: They'll hang me.
    bonnie: That's for a judge to decide.
@@ -481,7 +481,7 @@ const theCount={
      > dillinger: It smells like the prison in Michigan City. The guards walk along both sides of the ditch. Stay low, Reuben, and don't talk.
      > any
    reuben: The light has gone past. Go now!`)},
-  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:3,objective:'Open the crawl space under the laundry'},
+  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:0,objective:'Open the crawl space under the laundry'},
   {type:'wait',seconds:10,objective:'Keep still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
    say:L(`grady: Is that you down there, Tate? I counted your squad at midnight, and there were only eighteen men. I counted twice.
    grady: I didn't report it, because I heard that your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
@@ -627,7 +627,7 @@ const dollarPosse={
    clyde: I'm a member of the posse, number two hundred and eleven. Here's my badge.
      > any
    mast_a: All right, members can watch the show. Go in, and be quiet, because he's on the air.`)},
-  {type:'interact',at:at('radio_mast',-3,-3),prompt:'Open the studio door, softly',hold:1.5,objective:'Go into the studio'},
+  {type:'interact',at:at('radio_mast',-3,-3),prompt:'Open the studio door, softly',hold:0,objective:'Go into the studio'},
   {type:'choice',prompt:'Colonel Tarrant is speaking on the radio, and four hundred possemen are listening. What will you do?',options:[
    {id:'air',text:'Bonnie takes the microphone and reads out the list of houses he plans to rob',goto:'air',effects:{flags:{bounty_colonel_exposed:true},sympathy:7,opinions:{hattie_yoder:15,clem_yoder:15}}},
    {id:'trunk',text:'Let him go on, but take his trunk of money',goto:'trunk',effects:{flags:{bounty_colonel_squeezed:true},money:380,sympathy:-6}}]},
@@ -858,7 +858,7 @@ const blueCypress={
      > blanche: That poor woman waited three years. Why didn't you tell her?
      > any
    linus: I was ashamed. But I have bad lungs, and the doctor gives me a month. She should know who did it before I die. Rafferty gave me her husband's cigarette case to keep quiet, and I pawned it at Sol Adler's.`),{with:'linus'}),
-  {type:'interact',at:'dallas_pawn',prompt:'Ask Sol Adler for the cigarette case',hold:1.5,objective:'Get the cigarette case from Sol Adler\'s pawnshop',spawn:[who('sol_adler','man_town','Sol Adler','dallas_pawn')],
+  {type:'interact',at:'dallas_pawn',prompt:'Ask Sol Adler for the cigarette case',hold:0,objective:'Get the cigarette case from Sol Adler\'s pawnshop',spawn:[who('sol_adler','man_town','Sol Adler','dallas_pawn')],
    say:L(`sol_adler: This one? Silver, and inside it says "C.F., from L." Three years I've had it in my window. It belonged to Lila Fontaine's husband? I didn't know!
    sol_adler: Take it to her. I don't want any money for it.`)},
   {type:'goto',at:'dallas_jazz',radius:9,objective:'Bring Lila the cigarette case, and tell her who killed her husband',checkpoint:true},
@@ -949,7 +949,7 @@ const bayouKeeps={
      > nelson: Remy sent us, the man with the dogs. The Tolberts are coming here tonight with them. We want to help the soldier.
      > any: Remy Thibodeaux sent us. The Tolberts are coming here tonight with his dogs. We want to help the soldier.
    sister_odessa: Then come in, quickly. He is down in the cellar. He is a good boy, and he never stole anything.`),{with:'sister_odessa'}),
-  {type:'interact',at:at('gibsland_church',2,-3,'cellar'),prompt:'Go down to the church cellar',hold:1.5,objective:'Find the soldier in the cellar',spawn:[ped('nate','worker','Nate Broussard',at('gibsland_church',3,-4),'cower',{essential:true})]},
+  {type:'interact',at:at('gibsland_church',2,-3,'cellar'),prompt:'Go down to the church cellar',hold:0,objective:'Find the soldier in the cellar',spawn:[ped('nate','worker','Nate Broussard',at('gibsland_church',3,-4),'cower',{essential:true})]},
   talk(L(`nate: I'm Nate Broussard. It's true that I ran away from the army. But I didn't steal any machine gun. All I took with me is this army blanket.
    clyde: We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
      > kelly: I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
@@ -969,7 +969,7 @@ const bayouKeeps={
      > nelson: I hate dogs! Keep dragging the coat, or they'll lose the smell and go back to the church!
      > floyd: I've hunted with dogs like these. Keep dragging the coat, or they'll lose the smell and go back to the church!
      > any`)},
-  {type:'interact',at:at('shreveport_fence',13,14),prompt:'Hang the coat in the shed',hold:2,objective:'Hang the coat in the Tolberts\' shed, and hide',spawn:[prop('army_crate','crate',at('shreveport_fence',13,15))],
+  {type:'interact',at:at('shreveport_fence',13,14),prompt:'Hang the coat in the shed',hold:0,objective:'Hang the coat in the Tolberts\' shed, and hide',spawn:[prop('army_crate','crate',at('shreveport_fence',13,15))],
    say:L(`clyde: Here's the stolen machine gun! It says "Property U.S. Army", and there's a price on it. The Tolberts stole it themselves.
      > st_clair: Here's the stolen machine gun! It says "Property U.S. Army", and there's a price on it. It's too cheap. The Tolberts stole it themselves.
      > any
@@ -1076,7 +1076,7 @@ const wrongMan={
   ...recall('granny','ms_granny_friend',L(`granny_fitch: You were fair with me about my barrels, so I know I can trust you.`),null),
   {type:'goto',at:'stringtown_dance',radius:22,objective:'Drive to the dance platform at Stringtown, across from the jail',checkpoint:true,spawn:[ped('jailer','deputy','Jailer Orval Stubbs',at('stringtown_jail',-2,1),'sit',{weapon:'revolver',faction:'police',essential:true,resident:'orval_stubbs'}),ped('night_dep','deputy','Night deputy',at('stringtown_jail',18,15),'wander',{weapon:'shotgun',faction:'police'}),
     ped('crade','drifter','The prisoner',at('stringtown_jail',2,-3),'sit',{health:180})]},
-  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:2.5,objective:'Cut the telephone line behind the jail, so that nobody can call for help'},
+  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:0,objective:'Cut the telephone line behind the jail, so that nobody can call for help'},
   {type:'interact',key:'night_dep',prompt:'Take his ladder away',hold:3,checkpoint:true,failIf:[{kills:1}],objective:'The night deputy is climbing up to repair the line. Take his ladder away while he is up there',
    say:L(`night_dep: Hello down there! The telephone is dead. Hold the ladder for me, will you?
    clyde: Sure. Go on up.
@@ -1128,8 +1128,8 @@ const wrongMan={
    crade: The boy did me a favor. And Orrie Dace owes me money.`)},
   jump('quarry'),
   label('tie'),
-  {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:2.5,say:L(`crade: You're making a mistake. I'll remember it.`)},
-  {type:'interact',at:at('state_line_store',4,3),prompt:'Ask about the Dace gang',hold:1.5,objective:'Ask the man in the store if he has seen the Dace gang',spawn:[ped('pump_man','worker','Counter man',at('state_line_store',4,1),'work')],
+  {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:0,say:L(`crade: You're making a mistake. I'll remember it.`)},
+  {type:'interact',at:at('state_line_store',4,3),prompt:'Ask about the Dace gang',hold:0,objective:'Ask the man in the store if he has seen the Dace gang',spawn:[ped('pump_man','worker','Counter man',at('state_line_store',4,1),'work')],
    say:L(`pump_man: The Daces? Yes, they were here an hour ago, three of them, with a young man in a cardigan. He told me he was a famous killer. They bought rope, and asked the way to the Reddings Mill quarry.
    clyde: That was Hob. He's still pretending to be Crade. We have to get to that quarry.
      > any
@@ -1145,7 +1145,7 @@ const wrongMan={
    {id:'fire',text:'Fight the Dace gang yourselves',goto:'fire'},
    {id:'give',text:'Let Crade out of the car',goto:'give'}]},
   label('give'),
-  {type:'interact',key:'crade',prompt:'Open the car door',hold:1.5,objective:'Let Crade out of the car',checkpoint:true,music:'tension',say:L(`crade: The Daces wanted Eulis Crade. I'll go and introduce myself. Get the boy when the light goes out.
+  {type:'interact',key:'crade',prompt:'Open the car door',hold:0,objective:'Let Crade out of the car',checkpoint:true,music:'tension',say:L(`crade: The Daces wanted Eulis Crade. I'll go and introduce myself. Get the boy when the light goes out.
    bonnie: You haven't got a gun.
      > any
    crade: I'll take one of theirs.`)},
@@ -1242,7 +1242,7 @@ const belleRive={
    clyde: That must be the detective. Who can go in and out of the pantry without being noticed?
      > any
      > if party 2`)},
-  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:2,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon round it.
+  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon round it.
      > any
    bonnie: There's a police report with it. "Louisa Varner, maid. Last seen in the house of A. Rook, Natchez, 1930." The detective thinks Rook killed her.
      > any

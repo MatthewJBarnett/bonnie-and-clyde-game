@@ -45,6 +45,8 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - **Shape before skin**: `clay.py <name> <ids>` shows heads in grey clay without hair, front and side, and lists who looks like whom. `clay.py apart 3.1` compares all grown people and gives whoever is nearer than 3.1 mm (mean over the face) to somebody else other bones; the result is `bones.json`, which must be committed. Run it again after any change in `faces.py`.
 - `faces.character()` has the last word: a kind of nose by origin (`NOSES`, `WHOSE`), a kind of mouth, a resting face (friendly, bored, curious ..) and a head of real size (22 to 24.5 cm; the base varies from 20 to 26).
 - `faces.skull()` holds the crown in check. `forehead-nubian` and `forehead-scale-vert` move it by centimetres and make eggs.
+- `byhand.py` has the last hand on people too important for chance (Knuckles Doyle).
+- Shoulders: the base is 53 cm wide over the deltoids, real men about 48; `faces.character()` narrows them.
 - `BC_PEOPLE_OUT=characters_next build.py ..` writes to another folder and leaves the clips alone. Limits per part (`BUDGET`, `PARTS`) and picture sizes follow section 16 of `performance.md`: face 2048, body, hair and large clothes 1024, eyes, shoes, belts and hats 512.
 
 ### Clips
@@ -61,7 +63,7 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - **For the importer:** every row of `anim/clips.json` has `hips`, the hip height in cm of the man the clip was made for (94.1); every person in `catalog.json` has `hips`, their own. The way of the bone `hips` in a clip must be multiplied by person / clip. Without it short people float, by up to 13 cm.
 - `death_front`, `death_back`, `down` and `sleep` go through `clips.grounded`: the trunk rests on the ground, feet, knees and hands are lifted one by one.
 - All 204 people were built at 1024 on 30 December without a failure, 53,000 to 60,000 triangles. Only a part of them was looked at. The full set at 2048 has not been run.
-- Skirts stretch and open badly when a woman lies with bent knees (death clips).
+- Skirts hold in walk, run, sit and the death clips; the thighs under them are cut away. Coats still tear a little under fully raised arms (`stretch.py hands_up banker`).
 - Weak spots: single locks at the front hairline look cut out from close by; tight curls; women in their forties still look a little young; a thin dark line inside open jacket fronts; stripes bend and break up at the shoulder; vests and hems in extreme poses.
 - `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
 

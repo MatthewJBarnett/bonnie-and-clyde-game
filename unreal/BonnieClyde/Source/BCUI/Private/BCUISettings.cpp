@@ -66,7 +66,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("gfx.preset"), TEXT("Picture"), TEXT("Quality"), TEXT("Low: for old computers and small laptops. Medium: for newer laptops. High: for a good gaming computer. Ultra: for a very fast one. Cinematic: looks the best, but slow. If the game doesn't run smoothly, choose a lower one."), 0, 4, 1, 2, TEXT("Low, fastest|Medium|High, looks great|Ultra, very fast PC|Cinematic, slow") },
 		{ TEXT("gfx.window"), TEXT("Picture"), TEXT("Full screen or window"), TEXT("Borderless also fills the screen, and lets you switch quickly to other programs."), 0, 2, 1, 1, TEXT("Full screen|Borderless|Window") },
 		{ TEXT("gfx.size"), TEXT("Picture"), TEXT("Screen size"), TEXT("Used for full screen and for a window."), 0, 0, 1, 0, nullptr },
-		{ TEXT("gfx.scale"), TEXT("Picture"), TEXT("Sharpness of the picture"), TEXT("The world is drawn at this percentage of the screen size and then enlarged. Lower is faster, but less sharp."), 40, 100, 5, 67, nullptr },
+		{ TEXT("gfx.scale"), TEXT("Picture"), TEXT("Sharpness of the picture"), TEXT("Higher looks sharper, lower runs faster."), 40, 100, 5, 56, nullptr },
 		{ TEXT("gfx.dynamic"), TEXT("Picture"), TEXT("Adjust sharpness automatically"), TEXT("Makes the picture a little less sharp for a moment when there's a lot to draw, so the game stays smooth."), 0, 1, 1, 1, OffOn },
 		{ TEXT("gfx.limit"), TEXT("Picture"), TEXT("Pictures per second, at most"), TEXT("More pictures per second look smoother. Fewer keep the computer cooler and quieter."), 0, 4, 1, 1, TEXT("30|60|90|120|None") },
 		{ TEXT("gfx.vsync"), TEXT("Picture"), TEXT("No torn pictures (VSync)"), TEXT("Turn this on if you see lines running across the picture. The mouse will respond a little more slowly."), 0, 1, 1, 0, OffOn },
@@ -184,9 +184,7 @@ float UBCUISettings::GetValue(FName Key, float Default) const
 		}
 		if (Key == ScaleKey)
 		{
-			float Normalized = 0.f, Value = 0.f, Low = 0.f, High = 0.f;
-			Graphics->GetResolutionScaleInformationEx(Normalized, Value, Low, High);
-			return Value;
+			return Graphics->GetSharpness();
 		}
 	}
 	const FBCUIValue* Found = Values.FindByPredicate([Key](const FBCUIValue& Item) { return Item.Key == Key; });
@@ -226,7 +224,7 @@ void UBCUISettings::SetValue(FName Key, float Value)
 		if (Key == VSyncKey) { Graphics->SetVSyncEnabled(Whole > 0); }
 		if (Key == DynamicKey) { Graphics->SetDynamicResolutionEnabled(Whole > 0); }
 		if (Key == LimitKey) { Graphics->SetFrameRateLimit(FrameLimits[FMath::Clamp(Whole, 0, 4)]); }
-		if (Key == ScaleKey) { Graphics->SetResolutionScaleValueEx(Value); }
+		if (Key == ScaleKey) { Graphics->SetSharpness(Value); }
 		Graphics->ApplyNonResolutionSettings();
 		Graphics->SaveSettings();
 		return;

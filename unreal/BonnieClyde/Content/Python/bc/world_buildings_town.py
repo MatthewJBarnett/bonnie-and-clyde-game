@@ -87,7 +87,10 @@ def gutters(streets):
                 if rnd.random() < 0.42 * busy:
                     lay('mark_oil', x, y, z, dx, dy, side, e['half'] - rnd.uniform(0.9, 1.7), rnd.uniform(-40, 40) + rnd.choice((0, 180)), rnd.uniform(0.55, 1.2))
                 if horses and rnd.random() < 0.17 * busy:
-                    lay('horse_dung' if rnd.random() < 0.35 else 'horse_dung_old', x, y, z - 0.03, dx, dy, side, rnd.uniform(0.5, e['half'] - 0.7), rnd.uniform(0, 360))
+                    # Fresh ones were black lumps on the pale road, right in the first picture. The dice are thrown as before, so that nothing else moves.
+                    fresh, off, turn = rnd.random() < 0.35, rnd.uniform(0.5, e['half'] - 0.7), rnd.uniform(0, 360)
+                    if not fresh:
+                        lay('horse_dung_old', x, y, z - 0.03, dx, dy, side, off, turn)
         for x, y, z, dx, dy in walk(e['pts'], 13.0, 6.0):
             side = rnd.choice((-1, 1))
             if rnd.random() < 0.5:

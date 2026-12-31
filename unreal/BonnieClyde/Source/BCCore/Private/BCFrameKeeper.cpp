@@ -42,7 +42,6 @@ namespace BCFrameKeeper
 		{ 2, TEXT("r.Lumen.Reflections.DownsampleFactor"), 2.f, false },
 		{ 2, TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), -0.5f, false },
 		{ 2, TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving"), -0.5f, false },
-		{ 2, TEXT("r.ScreenPercentage"), 56.f, true },
 		{ 3, TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"), 32.f, false },
 		{ 3, TEXT("r.Nanite.MaxPixelsPerEdge"), 1.5f, false },
 		{ 3, TEXT("bc.GroundCover.Distance"), 90.f, true },
@@ -53,7 +52,7 @@ namespace BCFrameKeeper
 		{ 4, TEXT("r.ScreenPercentage"), 45.f, true },
 	};
 	constexpr int32 PictureSteps = 4;
-	/** For 60 pictures a second: rays, fog, shadows and reflections a little coarser, 56 percent drawn. What is behind that is seen and only helps against 30. */
+	/** For 60 pictures a second: rays, fog, shadows and reflections a little coarser. What is behind that is seen and only helps against 30. The sharpness is not touched for it: 56 percent is usual, and whoever chose more in the menu wants more. */
 	constexpr int32 WishPictureSteps = 2;
 
 	/** When the processor is. bc.AI.Share: part of the usual cars, passers-by and distance to the last of them. */
@@ -163,8 +162,15 @@ namespace BCFrameKeeper
 
 	void Remember(TConstArrayView<FRule> Rules)
 	{
+		const UBCGameUserSettings* Chosen = UBCGameUserSettings::Get();
+		const bool bMaySharpness = !Chosen || Chosen->IsDynamicResolutionEnabled();
 		for (const FRule& Rule : Rules)
 		{
+			if (!bMaySharpness && FCString::Strcmp(Rule.Name, TEXT("r.ScreenPercentage")) == 0)
+			{
+				// "Adjust sharpness automatically" is off in the menu.
+				continue;
+			}
 			if (const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Rule.Name))
 			{
 				State.Base.Add(FString(Rule.Name), Variable->GetFloat());

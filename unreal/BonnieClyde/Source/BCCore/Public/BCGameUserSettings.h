@@ -40,6 +40,11 @@ public:
 	/** A sensible preset for this computer. */
 	EBCGraphicsPreset DetectPreset() const;
 
+	/** Percent of the width and height that are really drawn; TSR makes the rest. The engine's own number is no use for it: it can be 0, "as the engine likes". */
+	float GetSharpness() const { return Sharpness; }
+	/** Without applying it. */
+	void SetSharpness(float Percent);
+
 	/** For telling the player, and for bug reports. */
 	bool UsesHardwareRayTracing() const;
 	bool UsesMegaLights() const;
@@ -68,4 +73,6 @@ private:
 	UPROPERTY(Config) EBCGraphicsPreset Preset = EBCGraphicsPreset::High;
 	/** False until the first start has chosen a preset. */
 	UPROPERTY(Config) bool bPresetChosen = false;
+	/** 0 in a file from before there was this line: ApplyNonResolutionSettings fills it in. */
+	UPROPERTY(Config) float Sharpness = 0.f;
 };

@@ -138,6 +138,26 @@ bool UBCGameUserSettings::UsesStrandHair() const
 	return Preset >= (PLATFORM_MAC ? EBCGraphicsPreset::Ultra : EBCGraphicsPreset::High);
 }
 
+namespace
+{
+	/** The picture is drawn smaller and rebuilt by TSR. Dynamic resolution moves inside the limits of the device profile. The engine does not
+	 * support it on a Mac, so there this share is what counts, and it has to hold in the worst street.
+	 * Ultra on a Mac was 62 and in truth about 68. Measured on 31 December 2026, noon on Main Street, M5 Max: 25 ms so, 20 ms with 56. */
+	float UsualSharpness(EBCGraphicsPreset Level)
+	{
+		constexpr float WindowsScale[] = { 50.f, 58.f, 67.f, 75.f, 100.f };
+		constexpr float MacScale[] = { 45.f, 52.f, 55.f, 56.f, 75.f };
+		const int32 Index = FMath::Clamp(static_cast<int32>(Level), 0, 4);
+		return PLATFORM_MAC ? MacScale[Index] : WindowsScale[Index];
+	}
+}
+
+void UBCGameUserSettings::SetSharpness(float Percent)
+{
+	Sharpness = FMath::Clamp(Percent, 40.f, 100.f);
+	SetResolutionScaleValueEx(Sharpness);
+}
+
 void UBCGameUserSettings::StorePreset(EBCGraphicsPreset NewPreset)
 {
 	Preset = NewPreset;
@@ -155,11 +175,7 @@ void UBCGameUserSettings::StorePreset(EBCGraphicsPreset NewPreset)
 	}
 #endif
 
-	// The picture is drawn smaller and rebuilt by TSR. Dynamic resolution moves inside the limits of the device profile. The engine does not
-	// support it on a Mac, so there the share below is what counts, and it has to hold in the worst street.
-	constexpr float WindowsScale[] = { 50.f, 58.f, 67.f, 75.f, 100.f };
-	constexpr float MacScale[] = { 45.f, 52.f, 55.f, 62.f, 75.f };
-	SetResolutionScaleValueEx(PLATFORM_MAC ? MacScale[Level] : WindowsScale[Level]);
+	SetSharpness(UsualSharpness(NewPreset));
 	SetFrameRateLimit(NewPreset == EBCGraphicsPreset::Cinematic ? 30.f : 60.f);
 	SetDynamicResolutionEnabled(NewPreset != EBCGraphicsPreset::Cinematic);
 }
@@ -175,6 +191,7 @@ void UBCGameUserSettings::SetToDefaults()
 	Super::SetToDefaults();
 	Preset = EBCGraphicsPreset::High;
 	bPresetChosen = false;
+	Sharpness = 0.f;
 	KeyOverrides.Reset();
 }
 
@@ -183,6 +200,14 @@ void UBCGameUserSettings::ApplyNonResolutionSettings()
 	if (!bPresetChosen && FApp::CanEverRender() && !GIsEditor)
 	{
 		StorePreset(DetectPreset());
+	}
+	if (FApp::CanEverRender() && !GIsEditor)
+	{
+		// The engine changes its own number by itself, for instance with the size of the window. Ours is what the menu shows and what is drawn.
+		// A file from before: what somebody has chosen with the slider stays. 0, the engine's 100 and the 62 of Ultra nobody has chosen.
+		const float Before = ScalabilityQuality.ResolutionQuality;
+		const bool bOwn = Before >= 40.f && Before < 99.5f && !(PLATFORM_MAC && Preset == EBCGraphicsPreset::Ultra && FMath::IsNearlyEqual(Before, 62.f, 0.5f));
+		SetSharpness(Sharpness > 0.f ? Sharpness : bOwn ? Before : UsualSharpness(Preset));
 	}
 	BCFrameKeeper::Release();
 	Super::ApplyNonResolutionSettings();
@@ -236,6 +261,8 @@ void UBCGameUserSettings::ApplyFeatures() const
 	{
 		SetConsoleVariable(TEXT("bc.Sun.Step"), 0.f);
 	}
+	// Said here once more: with 0 the engine drew about 68 percent whatever the menu said, and BCFrameKeeper, which only makes a number smaller, could not take any pixels away.
+	SetConsoleVariable(TEXT("r.ScreenPercentage"), Sharpness);
 	SetConsoleVariable(TEXT("r.MegaLights.Allowed"), UsesMegaLights() ? 1.f : 0.f, TEXT("r.MegaLights.Allow"));
 	SetConsoleVariable(TEXT("r.HairStrands.Strands"), UsesStrandHair() ? 1.f : 0.f);
 	ApplyMacPools();

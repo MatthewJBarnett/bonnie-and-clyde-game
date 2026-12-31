@@ -144,20 +144,49 @@ PLAYTEST 28. Calculated, not measured on a screen. Height of a capital letter (0
 **Contrast.** `SBCInstruments::Plate` is always there, darker with "Strong contrast". The dark edge of 2 grows with the scale.
 
 ## Messages
-The short notes that come by themselves (`ShowToast`, `Notify`, `SendReceipt`, `Law.Say` without a speaker). Eight words at most, and none that tells what one sees anyway. 31 December 2026: 77 places in the code that write one; how often is read from the code, not measured.
+`UBCUISubsystem::ShowToast` lets only these ten through in the Grapevine game (`ShortenForTown`), five words at most. Everything else goes to the log and the tests; one that says no makes the sound `ui_error`. The big game still shows them all. 31 December 2026, not compiled.
 
-| Kind | How often in an hour of Grapevine |
-|---|---|
-| Wanted, got away | once for each time one is hunted: about 2 to 10 |
-| The police are coming (a robbery) | once for each robbery |
-| Under arrest, fine, things at the station, driven back | up to four for each arrest |
-| Bought, given, share, doctor | once for each time |
-| No more ammunition for this gun | at R without rounds; the same words only stay longer |
-| A friend joined, left, hit you | once for each time |
-| The job goes on, start this job over | after loading or an arrest |
-| Note or report saved | when one writes one |
-| Drugstore sells the newspaper | once in all |
-| Rent, federal agents, state line, replay, the day the story continues, filming, Hamer | never in Grapevine, or almost never |
+| | Words | Why nothing else says it | How often in an hour (from the code, not measured) |
+|---|---|---|---|
+| 1 | Wanted: you stole a car | the stars don't say what for | once a chase, 2 to 10 |
+| 2 | Silent alarm! | nobody hears it | once a robbery at most |
+| 3 | Not enough money | the reason for a no | when one tries |
+| 4 | The police have your things | they are gone | once an arrest at most |
+| 5 | A friend can free you | only with friends | once an arrest |
+| 6 | Sam joined, Sam left | only with friends | once each |
+| 7 | Sam: Come to me. | a friend calls | when they call |
+| 8 | Waiting for your friend | nothing moves | at the start |
+| 9 | A question is waiting: [Esc] | one has put it away | rarely |
+| 10 | Saved on your desktop, Not saved | a note or a report | when one writes one |
 
-Still longer than eight words, in files of contributor 2 or switched off in Grapevine: two in `BCVehicles` (running board, the road ahead), one in `BCMinigames` (money from the table), eight about filming, the letter from the cell and Hamer.
+Out, and what says it instead: got away (stars go), fine, doctor, share, gifts, sold (the money number), a full or an empty gun (its number), the job goes on, new job (goal and mark), police coming (stars, siren), under arrest (one sees it), dispatcher and operator, rent, sleep, trunk, plan (nothing: nobody missed them), all of filming, Hamer, state lines, the paper.
 
+## Words of the pages
+For whoever builds them. No introduction, no explaining sentence; labels of one to three words; the first line is marked and E takes it. What is not here goes.
+
+| Page | Title | Lines, in this order |
+|---|---|---|
+| How do you play | How do you play? | Mouse, Trackpad, Gamepad |
+| First page | (name of the game) | Continue (only with a saved game), New game, Load game, Join a friend, Settings, Quit |
+| Who can join | Who can join? | Nobody, Friends with the code, Home network |
+| Character | Choose your character | Play; per person: name, one skill in three words |
+| Esc | Paused | Continue, Map, Jobs, Friends, Settings, Save and quit; in a job also Stop this job. "More" holds: What you carry, Newspaper, Keys, More keys, Tell us |
+| Esc, in a cell | Jail | Pay, Wait, More |
+| Jobs | Jobs | per job: title, who, pay ("$100 to $560"); button: Go there. Closed: "Bank job first" |
+| Map | (none) | Go here, Remove flag. Marks: Job, Bed, Bank, Shop, Garage, Doctor, Police |
+| Shop | (name of the shop) | picture, name, price; Buy, Sell, Leave. Grey price: not enough money |
+| What you carry | Your things | per thing: Use, Give |
+| Failed | (the reason, six words) | Try again, Skip this part (after three), Stop |
+| Job done | (name of the job) | the money; goes by itself after two seconds |
+| Dead | (no page) | "You died", then Grapevine |
+| Arrested | (no page) | "Arrested", then Grapevine |
+| Friends | Friends | the code, large; Copy; per friend: name, Go there, Remove; Who can join |
+| Join a friend | Join a friend | Code: ____, Join; below, games at home by name |
+| Settings, first tab | Settings | How you play, Volume, Looking speed, Size of letters, Subtitles, Brightness; then More |
+| Settings, More | More | Picture, Sound, Controls, Keys, Screen, Seeing and hearing, Reset |
+| Anything that cannot be undone | (the same line) | Sure? |
+
+A line in Settings has no help text beside it, except these five, where the name is not enough: Quality ("Slow? Choose lower."), Sharpness ("Lower is faster."), Bright flashes ("Turn down if flashes hurt."), Aiming help ("Not for the mouse."), Same sound in both ears ("For one good ear.").
+
+## Buttons at things
+One verb for one kind of thing: **Talk** people, **Open** doors, drawers, trunks, safes, **Close**, **Get in** all cars, wagons and motorcycles (also somebody else's: no "steal"), **Hop on** the running board, **Take** what lies there, also money and sacks, **Buy** and **Sell** at counters, **Search** drawers and shelves, **Cut wire**, **Kick in**, **Pick the lock**, **Sleep**, **Sit down**, **Carry**, **Help up**, **Give**, **Pay**, **Bribe**. Grey, without a key: Locked, Closed, Boarded up.

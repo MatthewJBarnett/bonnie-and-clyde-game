@@ -1,5 +1,6 @@
 # What is on the screen while one plays
 Matthew, 31 December 2026: "I just saw a HUD preview and it looked pretty wordy and not as intuitive as I'd like. I want everything to be as simple and intuitive as possible. Take that very seriously."
+**Approved by Matthew, 01:00 in Hawaii: "Yes, those pictures looked quite good."** Nothing is added to it without asking them.
 **The picture to match: `shots/art/hud_goal.jpg`** (a drawing over pictures of the game; its map and bearings are examples). What is not in this list is not on the screen. Whoever wants more takes something else away.
 
 | | Where | When | Words |

@@ -788,7 +788,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			}
 			if (IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get()))
 			{
-				Motor->TryExit(Me());
+				Motor->TryExit(Me(), true);
 			}
 			Note = FString::Printf(TEXT("%d of %d run over, %d got away%s%s"), static_cast<int32>(Before), Count, static_cast<int32>(Measured[2]), RunFaults.IsEmpty() ? TEXT("") : TEXT(". WRONG: "), *RunFaults);
 			return RunFaults.IsEmpty() && Before >= Count / 3 ? EResult::Yes : EResult::No;
@@ -1515,6 +1515,11 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 		{
 			Count = Turn;
 			AllUp();
+			if (Screen->GetPage() == EBCUIPage::Choice)
+			{
+				Note = TEXT("a page opened by itself in the cell");
+				return EResult::No;
+			}
 			Key(Turn % 4 == 0 ? EKeys::W : Turn % 4 == 1 ? EKeys::S : Turn % 4 == 2 ? EKeys::A : EKeys::D, true);
 		}
 		// The place itself is reached a moment after the word.
@@ -1526,7 +1531,6 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 		{
 			AllUp();
 			Measured[0] = T();
-			Note = TEXT("the question does not come");
 			Next();
 		}
 		else if (T() > 12.0)
@@ -1536,11 +1540,19 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 	}
 	else if (Part == 4)
 	{
-		if (Screen->GetPage() == EBCUIPage::Choice && T() > 1.0)
+		// Nothing opens by itself. Then the page is fetched by hand.
+		if (Screen->GetPage() == EBCUIPage::Choice)
 		{
-			Note = TEXT("Esc does not answer the question");
+			Note = TEXT("a page opened by itself in the cell");
+			return EResult::No;
+		}
+		if (T() > 8.0)
+		{
+			Screen->OpenPage(EBCUIPage::Choice);
 			Measured[1] = T();
+			Note = TEXT("Esc does not close the page of the cell");
 			Next();
+			Count = 0;
 		}
 	}
 	else if (Part == 5)
@@ -1556,11 +1568,11 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 		}
 		if (Count == -1 && T() > 3.0)
 		{
-			if (Screen->GetPage() == EBCUIPage::Choice || File->GetJail().Step == EBCBookStep::Question)
+			if (Screen->GetPage() == EBCUIPage::Choice)
 			{
 				return EResult::No;
 			}
-			Note = TEXT("a page came back after the answer, or the time in the cell does not end");
+			Note = TEXT("the page came back after Esc, or the time in the cell does not end");
 			Next();
 			Count = 0;
 		}
@@ -1598,7 +1610,7 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 			Law->ClearHeat(Mine);
 			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
 			const double Whole = Measured[0] + Measured[1] + Measured[2] + 3.0;
-			Note = FString::Printf(TEXT("shot, walked in the cell after %.0f s, the question came %.0f s later and Esc answered it, and in the street %.0f s after waking up"), Measured[0], Measured[1], Whole);
+			Note = FString::Printf(TEXT("shot, walked in the cell after %.0f s, no page for %.0f s, Esc closed the one that was fetched, and in the street %.0f s after waking up"), Measured[0], Measured[1], Whole);
 			return Whole < 60.0 ? EResult::Yes : EResult::No;
 		}
 	}

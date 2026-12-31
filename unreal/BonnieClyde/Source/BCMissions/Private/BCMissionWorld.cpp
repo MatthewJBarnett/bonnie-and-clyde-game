@@ -2,6 +2,7 @@
 
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCSight.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -715,36 +716,10 @@ FVector BCMissionWorld::FreeSpot(const UWorld* World, const FVector& Ground, con
 
 bool BCMissionWorld::IsSeen(const UWorld* World, const FVector& Location)
 {
-	if (!World)
-	{
-		return false;
-	}
-	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
-	{
-		const APlayerController* Player = It->Get();
-		if (!Player)
-		{
-			continue;
-		}
-		FVector Eye;
-		FRotator View;
-		Player->GetPlayerViewPoint(Eye, View);
-		const FVector To = Location + FVector(0.0, 0.0, 100.0) - Eye;
-		const double Distance = To.Size();
-		if (Distance < 1500.0)
-		{
-			return true;
-		}
-		if (Distance < 25000.0 && FVector::DotProduct(View.Vector(), To / Distance) > 0.5)
-		{
-			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCMissionSeen), false, Player->GetPawn());
-			if (!World->LineTraceTestByChannel(Eye, Location + FVector(0.0, 0.0, 100.0), ECC_WorldStatic, Query))
-			{
-				return true;
-			}
-		}
-	}
-	return false;
+	BCSight::FAsk Ask;
+	Ask.Range = 25000.0;
+	Ask.Never = 1500.0;
+	return BCSight::IsSeen(World, Location, Ask);
 }
 
 double BCMissionWorld::DistanceToPlayers(const UWorld* World, const FVector& Location)

@@ -9,6 +9,7 @@
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPopulationBubble.h"
+#include "BCSight.h"
 #include "BCTrafficSubsystem.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -349,6 +350,12 @@ void UBCPeopleSubsystem::Register(ABCNPCCharacter* Person)
 void UBCPeopleSubsystem::Unregister(ABCNPCCharacter* Person)
 {
 	People.RemoveSwap(Person);
+	if (Person != HandedOver && Person->IsActorBeingDestroyed() && GetWorld()->GetNetMode() != NM_Client)
+	{
+		BCSight::FAsk Ask;
+		Ask.Ignore = Person;
+		BCSight::Note(GetWorld(), *FString::Printf(TEXT("person (%s)"), *Person->GetSpawn().Look.ToString()), Person->GetActorLocation() - FVector(0.0, 0.0, 92.0), false, Ask);
+	}
 	const TWeakObjectPtr<ABCNPCCharacter>* Found = ByPerson.Find(Person->GetCrowdPerson());
 	if (Found && (Found->Get() == Person || !Found->IsValid()))
 	{
@@ -580,6 +587,12 @@ ABCNPCCharacter* UBCPeopleSubsystem::SpawnFromCrowd(const FBCAISpawn& Spawn, int
 	{
 		Brain->Start(Spawn);
 	}
+	if (CrowdPerson == INDEX_NONE)
+	{
+		BCSight::FAsk Ask;
+		Ask.Ignore = Person;
+		BCSight::Note(GetWorld(), *FString::Printf(TEXT("person (%s)"), *Spawn.Look.ToString()), Spawn.Transform.GetLocation(), true, Ask);
+	}
 	if (Spawn.Role == EBCAIRole::Companion)
 	{
 		if (UBCGangSubsystem* Gang = GetWorld()->GetSubsystem<UBCGangSubsystem>())
@@ -739,6 +752,12 @@ void UBCPeopleSubsystem::Tidy()
 	const UBCAISettings& Settings = UBCAISettings::Get();
 	UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
 	TArray<ABCNPCCharacter*> Leaving;
+	const auto IsSeen = [this](const ABCNPCCharacter* Person)
+	{
+		BCSight::FAsk Ask;
+		Ask.Ignore = Person;
+		return BCSight::IsSeen(GetWorld(), Person->GetActorLocation() - FVector(0.0, 0.0, 92.0), Ask);
+	};
 	for (int32 Index = People.Num() - 1; Index >= 0; --Index)
 	{
 		ABCNPCCharacter* Person = People[Index].Get();
@@ -760,14 +779,14 @@ void UBCPeopleSubsystem::Tidy()
 		{
 			// The dead lie where they fell for a while: four minutes, or one once everybody has gone.
 			const float Age = Person->GetBehaviorAge();
-			if ((Age > 240.f && Nearest > 2500.0) || (Age > 60.f && Nearest > 6000.0))
+			if (((Age > 240.f && Nearest > 2500.0) || (Age > 60.f && Nearest > 6000.0)) && !IsSeen(Person))
 			{
 				Leaving.Add(Person);
 			}
 			continue;
 		}
 		Person->WatchGround();
-		if (Person->GetSpawn().bPersistent || Person->GetHeldBy() || Person->GetRide() || Condition != EBCCondition::Able)
+		if (Person->GetSpawn().bPersistent || Person->GetHeldBy() || Person->GetRide() || Condition != EBCCondition::Able || Person->IsFallen())
 		{
 			continue;
 		}
@@ -777,10 +796,14 @@ void UBCPeopleSubsystem::Tidy()
 		{
 			if ((bCalm && Nearest > Settings.DemoteRadius * UBCAISettings::GetFullRadius()) || Nearest > 11000.0 || (Brain && Brain->HasGoneInside()))
 			{
-				Leaving.Add(Person);
+				// A passer-by who walks on from the same spot in the same clothes is no change that anybody sees. All others stay real until nobody looks.
+				if ((bCalm && Crowd->CanHandOver(Person)) || !IsSeen(Person))
+				{
+					Leaving.Add(Person);
+				}
 			}
 		}
-		else if (Nearest > (bCalm ? 9000.0 : 16000.0))
+		else if (Nearest > (bCalm ? 9000.0 : 16000.0) && !IsSeen(Person))
 		{
 			Leaving.Add(Person);
 		}

@@ -429,7 +429,8 @@ const UBCLawPlayerComponent* UBCLawStateComponent::PrisonerNear(const FVector& W
 void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const
 {
 	const UBCLawPlayerComponent* Mine = FindPlayer(By);
-	if (!Mine || Mine->Custody != EBCCustody::Free)
+	const bool bMyCell = Mine && Mine->Custody == EBCCustody::Jailed && Target.Fixture != 0 && Target.Fixture == Mine->CellDoor;
+	if (!Mine || (Mine->Custody != EBCCustody::Free && !bMyCell))
 	{
 		return;
 	}
@@ -444,6 +445,19 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 	};
 	const auto Dollars = [](int32 Cents) { return FText::AsNumber(Cents / 100); };
 	const ABCPlayerState* Purse = Cast<ABCPlayerState>(Mine->GetOwner());
+	if (bMyCell)
+	{
+		// At the door of the own cell: what costs nothing first.
+		if (Mine->Jail.Step == EBCBookStep::Cell)
+		{
+			Add(TEXT("law_cell_lock"), Mine->Jail.bPicking ? LOCTEXT("StopLock", "Stop picking the lock") : LOCTEXT("PickLock", "Pick the lock"), 0.3f, !Mine->Jail.bPicking).Order = -6;
+		}
+		if (Purse && Mine->Jail.Fine > 0 && Purse->Money >= Mine->Jail.Fine)
+		{
+			Add(TEXT("law_cell_pay"), FText::Format(LOCTEXT("PayMine", "Pay the fine of ${0} and go"), Dollars(Mine->Jail.Fine)), 0.8f, false).Order = -5;
+		}
+		return;
+	}
 
 	if (Target.Actor)
 	{
@@ -519,7 +533,8 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 
 bool UBCLawStateComponent::RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked)
 {
-	const bool bMine = Action == TEXT("law_free") || Action == TEXT("law_bribe") || Action == TEXT("law_open_cell") || Action == TEXT("law_grease") || Action == TEXT("law_pay_for") || Action == TEXT("law_pie");
+	const bool bMine = Action == TEXT("law_free") || Action == TEXT("law_bribe") || Action == TEXT("law_open_cell") || Action == TEXT("law_grease") || Action == TEXT("law_pay_for") || Action == TEXT("law_pie")
+		|| Action == TEXT("law_cell_lock") || Action == TEXT("law_cell_pay");
 	UBCLawSubsystem* Law = bMine ? GetServer() : nullptr;
 	bOutWorked = false;
 	FBCOutlaw* Me = Law ? Law->OutlawOf(By) : nullptr;
@@ -527,7 +542,15 @@ bool UBCLawStateComponent::RunAction(const FBCInteractTarget& Target, APawn* By,
 	{
 		return bMine;
 	}
-	if (Action == TEXT("law_free"))
+	if (Action == TEXT("law_cell_lock") || Action == TEXT("law_cell_pay"))
+	{
+		bOutWorked = Me->Custody == EBCCustody::Jailed && Target.Fixture != 0 && Target.Fixture == Me->CellDoor;
+		if (bOutWorked)
+		{
+			Law->Custody().JailChoice(*Me, Action == TEXT("law_cell_pay") ? EBCJailChoice::PayFine : Me->bPicking ? EBCJailChoice::StopPicking : EBCJailChoice::StartPicking);
+		}
+	}
+	else if (Action == TEXT("law_free"))
 	{
 		FBCOutlaw* Friend = Law->OutlawOf(Target.Actor);
 		bOutWorked = Friend && Friend->Custody == EBCCustody::Held && Law->Custody().Free(*Me, *Friend);

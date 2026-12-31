@@ -6,6 +6,7 @@
 #include "BCEventSubsystem.h"
 #include "BCVehicleHullComponent.h"
 #include "BCVehicleSubsystem.h"
+#include "BCVehicleUserComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -568,6 +569,11 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 	if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
 	{
 		Person->PlayClip(UBCVehicleSettings::Get().HotWireClip, true, true, 1.f);
+	}
+	UBCVehicleUserComponent* User = Pawn && Pawn->GetController() ? Pawn->GetController()->FindComponentByClass<UBCVehicleUserComponent>() : nullptr;
+	if (User)
+	{
+		User->ClientNoKey(HotWireSeconds, Condition.Has(BCVehicleFlag::Stolen));
 	}
 }
 

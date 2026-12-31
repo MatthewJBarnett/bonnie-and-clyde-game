@@ -5,6 +5,7 @@
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCSight.h"
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
@@ -62,21 +63,10 @@ TStatId UBCStaffSubsystem::GetStatId() const
 
 bool UBCStaffSubsystem::IsWatched(const FVector& Position) const
 {
-	TArray<FBCAIPlayer> Players;
-	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
-	for (const FBCAIPlayer& Player : Players)
-	{
-		if (FVector::DistSquared(Player.Eye, Position) > FMath::Square(FillRadius * 1.3))
-		{
-			continue;
-		}
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCStaff), true, Player.Character);
-		if (!GetWorld()->LineTraceTestByChannel(Player.Eye, Position + FVector(0.0, 0.0, 120.0), ECC_Visibility, Params))
-		{
-			return true;
-		}
-	}
-	return false;
+	// Behind a counter one is looked at from the whole room, whichever way the player happens to face.
+	BCSight::FAsk Ask;
+	Ask.Around = FillRadius * 1.3;
+	return BCSight::IsSeen(GetWorld(), Position, Ask);
 }
 
 void UBCStaffSubsystem::Plan(const FBCBuildingInfo& Building)
@@ -288,7 +278,7 @@ void UBCStaffSubsystem::Tick(float DeltaTime)
 			for (const TWeakObjectPtr<ABCNPCCharacter>& Person : It.Value().People)
 			{
 				// The dead stay for their own time; the calm go home.
-				if (Person.IsValid() && Person->GetCondition() == EBCCondition::Able && !Person->GetHeldBy() && FVector::Dist2D(Person->GetActorLocation(), Building ? Building->Transform.GetLocation() : Person->GetActorLocation()) < 4000.0)
+				if (Person.IsValid() && Person->GetCondition() == EBCCondition::Able && !Person->GetHeldBy() && !BCSight::IsSeen(GetWorld(), Person->GetActorLocation() - FVector(0.0, 0.0, 92.0)) && FVector::Dist2D(Person->GetActorLocation(), Building ? Building->Transform.GetLocation() : Person->GetActorLocation()) < 4000.0)
 				{
 					Person->Destroy();
 				}

@@ -15,6 +15,7 @@
 #include "BCLifeStateComponent.h"
 #include "BCRecordComponent.h"
 #include "BCWord.h"
+#include "BCSight.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -385,34 +386,10 @@ float UBCLifeSubsystem::NearestPlayer(const FVector& Where) const
 
 bool UBCLifeSubsystem::IsWatched(const FVector& Where, float MinimumDistance) const
 {
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-	{
-		const APlayerController* Controller = It->Get();
-		if (!Controller || !Controller->GetPawnOrSpectator())
-		{
-			continue;
-		}
-		FVector Eye;
-		FRotator View;
-		Controller->GetPlayerViewPoint(Eye, View);
-		const FVector To = Where + FVector(0.0, 0.0, 100.0) - Eye;
-		const double Distance = To.Size();
-		if (Distance < MinimumDistance)
-		{
-			return true;
-		}
-		// The network keeps the direction of a guest's camera a little behind, so the cone is wider than the screen.
-		if (Distance > 16000.0 || FVector::DotProduct(To / Distance, View.Vector()) < 0.5)
-		{
-			continue;
-		}
-		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLifeWatched), false, Controller->GetPawn());
-		if (!GetWorld()->LineTraceTestByChannel(Eye, Where + FVector(0.0, 0.0, 100.0), ECC_Visibility, Query))
-		{
-			return true;
-		}
-	}
-	return false;
+	BCSight::FAsk Ask;
+	Ask.Range = 16000.0;
+	Ask.Never = MinimumDistance;
+	return BCSight::IsSeen(GetWorld(), Where, Ask);
 }
 
 bool UBCLifeSubsystem::Ground(FVector& InOut) const

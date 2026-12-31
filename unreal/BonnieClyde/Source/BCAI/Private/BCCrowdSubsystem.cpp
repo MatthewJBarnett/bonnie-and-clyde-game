@@ -988,6 +988,11 @@ bool UBCCrowdSubsystem::HasFriends() const
 
 void UBCCrowdSubsystem::MindEyes(int32 Person, bool bWasVisible, const FVector& Before, float YawBefore, FBCCrowdSample& Sample)
 {
+	if (!bWasVisible && !Sample.bVisible)
+	{
+		Veiled[Person] = false;
+		return;
+	}
 	const float Now = GetTime();
 	const auto IsDue = [this, Person, Now]()
 	{
@@ -1001,10 +1006,12 @@ void UBCCrowdSubsystem::MindEyes(int32 Person, bool bWasVisible, const FVector& 
 	const bool bStarting = !bFirstRound || BCSight::IsStarting(GetWorld());
 	if (bWasVisible && !Veiled[Person])
 	{
-		// Through the door in the next step, or the plan has them somewhere else altogether.
-		const bool bGoes = !Sample.bVisible || (Sample.Speed > 0.f && Sample.ToEnd < Sample.Speed * 0.4f) || FVector::DistSquared2D(Before, Sample.Position) > FMath::Square(900.0);
+		// Gone in this step, or the plan has them somewhere else altogether.
+		const bool bGoes = !Sample.bVisible || FVector::DistSquared2D(Before, Sample.Position) > FMath::Square(900.0);
+		// Two steps before the door, where everybody still has a place of their own.
+		const bool bAtDoor = Sample.Speed > 0.f && Sample.ToEnd < 170.f;
 		const bool bStood = Lingering.Contains(Person);
-		if (bGoes && !bStarting && (bStood && !IsDue() ? true : BCSight::IsSeen(GetWorld(), Before)))
+		if ((bGoes || bAtDoor) && !bStarting && (bStood && !IsDue() ? true : BCSight::IsSeen(GetWorld(), Before)))
 		{
 			// Somebody is looking: they stop, turn to the street and wait.
 			Sample.Yaw = bStood ? Lingering[Person] : Lingering.Add(Person, FRotator::NormalizeAxis(YawBefore + 180.f));
@@ -1029,7 +1036,6 @@ void UBCCrowdSubsystem::MindEyes(int32 Person, bool bWasVisible, const FVector& 
 	{
 		Lingering.Remove(Person);
 		Veiled[Person] = !bStarting;
-		NextLook[Person] = Veiled[Person] && BCSight::IsSeen(GetWorld(), Sample.Position) ? Now + 0.25f : 0.f;
 	}
 	if (!Sample.bVisible)
 	{
@@ -1068,6 +1074,7 @@ void UBCCrowdSubsystem::RefreshHidden()
 		}
 		if (Exception.State == EBCCrowdState::Away)
 		{
+			RealAt.Remove(Person);
 			Hidden[Person] = GetTime() < Exception.Until;
 			continue;
 		}
@@ -1294,6 +1301,7 @@ void UBCCrowdSubsystem::Demote(ABCNPCCharacter* Character)
 {
 	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const int32 Person = Character->GetCrowdPerson();
+	const bool bSame = CanHandOver(Character);
 	if (Shared && Residents.IsValidIndex(Person))
 	{
 		FBCCrowdSample Sample;
@@ -1308,7 +1316,10 @@ void UBCCrowdSubsystem::Demote(ABCNPCCharacter* Character)
 			Shared->SetException(Person, EBCCrowdState::Away, GetTripEnd(Person));
 		}
 	}
+	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	People->HandedOver = bSame ? Character : nullptr;
 	Character->Destroy();
+	People->HandedOver = nullptr;
 }
 
 void UBCCrowdSubsystem::SendAway(int32 Person, float Seconds)

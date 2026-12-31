@@ -10,6 +10,7 @@
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
 #include "BCLawWitnesses.h"
+#include "BCTestMap.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -135,6 +136,13 @@ void FBCLawCustody::StartBooking(FBCOutlaw& Outlaw)
 	if (!Desk.bSearchDue)
 	{
 		Search(Outlaw);
+		if (BCTestMap::IsTownGame(Law.GetWorld()))
+		{
+			// The small game has no photograph, no fingers and no questions: at once in the cell, with everything that can be done there.
+			Desk.Step = EBCBookStep::Cell;
+			Desk.Left = 0.f;
+			Desk.Words = Desk.Taken;
+		}
 	}
 }
 
@@ -488,6 +496,12 @@ void FBCLawCustody::TickBooking(FBCOutlaw& Outlaw, float DeltaTime)
 			Desk.bSearchDue = false;
 			Desk.Look = UBCLawSubsystem::LookOf(Outlaw);
 			Search(Outlaw);
+		}
+		if (BCTestMap::IsTownGame(Law.GetWorld()))
+		{
+			Desk.Step = EBCBookStep::Cell;
+			Desk.Words = Desk.Taken;
+			break;
 		}
 		if (const IBCWordInterface* Word = Outlaw.Arrests > 1 ? IBCWordInterface::Get(Law.GetWorld()) : nullptr)
 		{

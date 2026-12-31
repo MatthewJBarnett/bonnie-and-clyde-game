@@ -245,7 +245,7 @@ void SBCInstruments::PaintReticle(FBCPainter& P, const FVector2f& Size) const
 	const float Kind = Owner->GetSetting(TEXT("hud.reticle"), 1.f);
 	if (Hud.bAiming && !Hud.bHolstered && Kind > 0.5f && Hud.Condition == EBCCondition::Able)
 	{
-		const FLinearColor Line(0.95f, 0.90f, 0.78f, 0.92f);
+		const FLinearColor Line = Hud.bOnPerson ? FLinearColor(0.95f, 0.22f, 0.08f, 0.95f) : FLinearColor(0.95f, 0.90f, 0.78f, 0.92f);
 		if (Kind > 1.5f)
 		{
 			P.Box(C - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), Shade);
@@ -390,11 +390,18 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	else if (Hud.Custody == EBCCustody::Jailed)
 	{
 		P.Text(FString::Printf(TEXT("You're in jail. You're free in %d seconds."), FMath::CeilToInt32(Hud.JailLeft)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
-		P.Text(FString::Printf(TEXT("To pay $%d and go now, or to pick the lock, press [%s] and choose Ways out of jail."), Hud.JailFine / 100, *Owner->GetKeyLabel(BCInput::Menu)), C + FVector2f(0.f, 28.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
+		if (Owner->HasChoice())
+		{
+			P.Text(FString::Printf(TEXT("To pay $%d and go now, or to pick the lock, press [%s] and choose Ways out of jail."), Hud.JailFine / 100, *Owner->GetKeyLabel(BCInput::Menu)), C + FVector2f(0.f, 28.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
+		}
 	}
 	else if (Hud.bBeingHeld)
 	{
 		P.Text(FString::Printf(TEXT("Somebody is holding you. Press [%s] to hit them and break free."), *Owner->GetKeyLabel(BCInput::Melee)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
+	}
+	else if (Hud.Condition == EBCCondition::Surrendered)
+	{
+		P.Text(FString::Printf(TEXT("Your hands are up, so you can't move. Press [%s] to take them down."), *Owner->GetKeyLabel(BCInput::HandsUp)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
 	}
 }
 

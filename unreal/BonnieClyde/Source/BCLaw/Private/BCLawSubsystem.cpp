@@ -15,6 +15,7 @@
 #include "BCLawSettings.h"
 #include "BCLawStateComponent.h"
 #include "BCLawWitnesses.h"
+#include "BCSight.h"
 #include "CollisionQueryParams.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -1418,34 +1419,10 @@ float UBCLawSubsystem::NearestPlayer(const FVector& Where) const
 
 bool UBCLawSubsystem::IsUnseen(const FVector& Where, float MinimumMetres) const
 {
-	const FVector Head = Where + FVector(0.0, 0.0, 160.0);
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-	{
-		const APlayerController* Controller = It->Get();
-		if (!Controller || !Controller->GetPawn())
-		{
-			continue;
-		}
-		FVector Eye;
-		FRotator Look;
-		Controller->GetPlayerViewPoint(Eye, Look);
-		const double Metres = FVector::Dist(Eye, Head) / 100.0;
-		if (Metres < MinimumMetres || FVector::Dist(Controller->GetPawn()->GetActorLocation(), Where) < MinimumMetres * 100.0)
-		{
-			return false;
-		}
-		if (Metres > 300.0 || FVector::DotProduct(Look.Vector(), (Head - Eye).GetSafeNormal()) < 0.35)
-		{
-			continue;
-		}
-		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLawUnseen), false, Controller->GetPawn());
-		FHitResult Hit;
-		if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Head, BCCollision::Sight, Query))
-		{
-			return false;
-		}
-	}
-	return true;
+	BCSight::FAsk Ask;
+	Ask.Range = 30000.0;
+	Ask.Never = MinimumMetres * 100.0;
+	return !BCSight::IsSeen(GetWorld(), Where, Ask);
 }
 
 bool UBCLawSubsystem::FindGround(FVector& InOutPoint) const

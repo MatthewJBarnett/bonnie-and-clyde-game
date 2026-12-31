@@ -63,6 +63,8 @@ public:
 	// Any machine.
 	void Register(ABCNPCCharacter* Person);
 	void Unregister(ABCNPCCharacter* Person);
+	/** Becomes a passer-by again on the same spot in this moment: nobody disappears. */
+	const ABCNPCCharacter* HandedOver = nullptr;
 	const TArray<TWeakObjectPtr<ABCNPCCharacter>>& GetPeople() const { return People; }
 	ABCNPCCharacter* FindByPerson(int32 CrowdPerson) const;
 	ABCNPCCharacter* FindById(FName Id) const;

@@ -348,7 +348,7 @@ private:
 	float CrankSeconds = 0.f;
 	/** Server. */
 	FName LastDriver;
-	float HotWireSeconds = 6.5f;
+	float HotWireSeconds = 3.f;
 	double BoostEnds = 0.0;
 	bool bProtected = false;
 	FName OwnerKind;

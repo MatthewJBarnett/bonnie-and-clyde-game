@@ -12,6 +12,7 @@
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPopulationBubble.h"
+#include "BCSight.h"
 #include "BCTrafficVisual.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/PrimitiveComponent.h"
@@ -201,6 +202,16 @@ float UBCTrafficSubsystem::GetDensity(const FVector& Position) const
 	return Place * Time * Day * (1.f - 0.35f * Wet) * (1.f - 0.85f * Soil);
 }
 
+/** BCSight's rule for something as big as a car. */
+static bool IsCarSeen(const UWorld* World, const FVector& Place, const AActor* Ignore = nullptr)
+{
+	BCSight::FAsk Ask;
+	Ask.Radius = 200.0;
+	Ask.Height = 160.0;
+	Ask.Ignore = Ignore;
+	return BCSight::IsSeen(World, Place, Ask);
+}
+
 bool UBCTrafficSubsystem::AddCar(int32 Lane, float Distance)
 {
 	const UBCLaneGraphSubsystem* Graph = GetGraph();
@@ -268,7 +279,7 @@ void UBCTrafficSubsystem::Populate(const TArray<FBCAIPlayer>& Players)
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Position));
 		}
 		// Whoever is stuck for a minute gives up when nobody watches.
-		if (Nearest > Settings.CarForget || (Cars[Index].StoppedFor > 60.f && Cars[Index].Mode == EMode::Drive && Nearest > 12000.0))
+		if (Nearest > Settings.CarForget || (Cars[Index].StoppedFor > 60.f && Cars[Index].Mode == EMode::Drive && Nearest > 12000.0 && !IsCarSeen(GetWorld(), Position)))
 		{
 			RemoveCar(Index);
 		}
@@ -325,6 +336,8 @@ void UBCTrafficSubsystem::Populate(const TArray<FBCAIPlayer>& Players)
 				const bool bAhead = FVector::DotProduct((Position - Other.Eye).GetSafeNormal2D(), Other.AimDirection.GetSafeNormal2D()) > 0.3;
 				bGood &= Away > (bFirstFill ? 2500.0 : bAhead ? Settings.CarSpawnMin * 1.35 : Settings.CarSpawnMin * 0.75);
 			}
+			// Neither straight ahead nor in the mirror.
+			bGood = bGood && (bFirstFill || !IsCarSeen(GetWorld(), Position));
 			if (bGood && AddCar(Lane, Distance))
 			{
 				++Near;
@@ -1213,7 +1226,7 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 		{
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Place));
 		}
-		if (Nearest < 6000.0)
+		if (Nearest < 6000.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
 		{
 			continue;
 		}
@@ -1296,6 +1309,12 @@ APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Tr
 	{
 		Car->SetEngineOn(true);
 	}
+	BCSight::FAsk Ask;
+	Ask.Radius = 200.0;
+	Ask.Height = 160.0;
+	Ask.Ignore = Vehicle;
+	Ask.IgnoreToo = Person;
+	BCSight::Note(GetWorld(), TEXT("car with a driver"), Transform.GetLocation(), true, Ask);
 	FDriver& Entry = Drivers.AddDefaulted_GetRef();
 	Entry.Vehicle = Vehicle;
 	Entry.Person = Person;
@@ -1400,10 +1419,17 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 			if (Nearest > (State.Health > 0.97f ? 9000.0 : 35000.0))
 			{
 				// Back to being a few numbers, on the same spot.
+				bool bStays = false;
 				float Along = 0.f;
 				const FVector Facing = Forward;
 				const int32 Lane = Graph->FindNearestLane(Position, 700.f, Along, &Facing);
-				if (Lane != INDEX_NONE && AddCar(Lane, Along))
+				const bool bFits = Lane != INDEX_NONE && AddCar(Lane, Along);
+				if (!bFits && IsCarSeen(GetWorld(), Position, Vehicle))
+				{
+					// No room for the picture beside another car: go on as a real one until nobody looks.
+					bStays = true;
+				}
+				else if (bFits)
 				{
 					FCar& Fresh = Cars.Last();
 					Fresh.Speed = FMath::Max(Speed, 0.f);
@@ -1423,10 +1449,15 @@ void UBCTrafficSubsystem::UpdateDrivers(float DeltaTime)
 						}
 					}
 				}
-				Person->Destroy();
-				Vehicle->Destroy();
-				Drivers.RemoveAtSwap(Index);
-				continue;
+				if (!bStays)
+				{
+					GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->HandedOver = Person;
+					Person->Destroy();
+					GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->HandedOver = nullptr;
+					Vehicle->Destroy();
+					Drivers.RemoveAtSwap(Index);
+					continue;
+				}
 			}
 		}
 

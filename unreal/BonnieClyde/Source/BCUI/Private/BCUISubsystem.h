@@ -155,6 +155,8 @@ struct FBCHudData
 	FName Weapon;
 	bool bHolstered = true;
 	bool bAiming = false;
+	/** Somebody who stands and breathes is under the cross. */
+	bool bOnPerson = false;
 	bool bReloading = false;
 	int32 Clip = 0;
 	int32 Reserve = 0;

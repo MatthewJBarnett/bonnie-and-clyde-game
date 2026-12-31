@@ -89,7 +89,7 @@ All in DefaultGame.ini under `[/Script/BCVehicles.BCVehicleSettings]`.
 |---|---|---|---|
 | Power of all engines | `TorqueScale` | 1 | 0.8 to 1.4 |
 | Damage to cars | `DamageScale` | 1 | 0.5 to 1.5 |
-| Starting without a key | `HotWireSeconds` | 14 s | 5 to 20 s |
+| Starting without a key | `HotWireSeconds` | 3 s | 5 to 20 s |
 | Getting in, getting out | `EnterSeconds`, `LeaveSeconds` | 1.2 s, 1 s | 0.7 to 1.8 s |
 | Fuel, how much faster than in life | `FuelScale` | 22 | 8 to 40 |
 | Shaking on dirt roads | `RoadShake` | 1 | 0.3 to 1.3 |

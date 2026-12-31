@@ -573,7 +573,11 @@ void FBCLawCustody::JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		}
 		break;
 	case EBCJailChoice::BribeTurnkey:
-		if (Law.Now() - Outlaw.LastBribe > 15.0)
+		if (Law.Now() - Outlaw.LastBribe <= 15.0)
+		{
+			Law.Say(TEXT("Jailer"), TEXT("Not now. Ask me again in a moment."), Outlaw.Id);
+		}
+		else
 		{
 			FBCJailState State;
 			FillJail(Outlaw, State);
@@ -590,6 +594,10 @@ void FBCLawCustody::JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 				{
 					Law.Say(TEXT("Jailer"), TEXT("Thank you. I won't tell anybody that you paid me."), Outlaw.Id);
 				}
+			}
+			else
+			{
+				Law.Say(TEXT("Jailer"), TEXT("You don't have that much money."), Outlaw.Id);
 			}
 		}
 		break;

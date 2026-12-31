@@ -15,8 +15,8 @@ public:
 	UPROPERTY(config, EditAnywhere, Category = "Classes", meta = (MetaClass = "/Script/Engine.WorldSubsystem"))
 	FSoftClassPath WaterProviderClass;
 
-	/** Starts the wires by itself when a player sits in a car without keys. */
-	UPROPERTY(config, EditAnywhere, Category = "Play") bool bAutoHotWire = true;
+	/** Opens the game with the wires by itself when a player sits in a car without keys. Off: the first person who played had no idea what it wanted. The car starts by itself instead. */
+	UPROPERTY(config, EditAnywhere, Category = "Play") bool bAutoHotWire = false;
 	/** Reads the Interact key for spots and tables. Turn it off when BCInteraction calls the service instead. */
 	UPROPERTY(config, EditAnywhere, Category = "Play") bool bOwnInteractKey = true;
 	/** Centimetres a player may move away before leaving the game. Races have no limit. */

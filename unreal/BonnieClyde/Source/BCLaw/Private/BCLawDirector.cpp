@@ -748,7 +748,6 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 		const double First = FMath::FRandRange(0.0, UE_DOUBLE_TWO_PI);
 		for (int32 Try = 0; Try < 48 && !bFound; ++Try)
 		{
-			// Two rounds out of sight, and if there is no such place, the last round wherever they can stand.
 			const double Angle = First + Try * UE_DOUBLE_TWO_PI / 8.0;
 			const double Away = 6500.0 - 1000.0 * (Try / 8 % 4);
 			FVector Point = Where + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0) * Away;
@@ -760,7 +759,8 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 			{
 				continue;
 			}
-			bFound = Try >= 32 || Law.IsUnseen(Floor.ImpactPoint, 30.f);
+			// No hidden place, nobody comes: again in a few seconds, when the player has moved or looked away.
+			bFound = Law.IsUnseen(Floor.ImpactPoint, 30.f);
 			Best = Floor.ImpactPoint;
 		}
 		if (!bFound)

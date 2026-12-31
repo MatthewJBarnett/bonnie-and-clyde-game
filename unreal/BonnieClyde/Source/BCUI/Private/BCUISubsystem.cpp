@@ -4,6 +4,7 @@
 #include "BCDates.h"
 #include "BCTestMap.h"
 
+#include "BCCollision.h"
 #include "BCCoreTags.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -968,7 +969,7 @@ void UBCUISubsystem::PollPages()
 	}
 	else if (!bChoiceOpen && Pages.IsEmpty() && bTitleDone)
 	{
-		// A new question opens by itself. One that was put away comes back after a while. A list of what one may do waits until somebody asks for it.
+		// A new question opens by itself, once. One that was put away does not come back: it waits in the menu, and a line says so. A list of what one may do waits there from the start.
 		// A friend who wants to wait for the evening does not take the wheel out of anybody's hands. Questions of a task and of a policeman do not wait.
 		if (Choice.bOnlyAsked)
 		{
@@ -982,7 +983,16 @@ void UBCUISubsystem::PollPages()
 				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
 			}
 		}
-		else if (ChoicePutAway != Choice.Id || (ChoiceAgain <= 0.f && !Choice.bAdvice))
+		else if (ChoicePutAway == Choice.Id)
+		{
+			// Not at once: most questions are gone a moment after they were put away.
+			if (ChoiceAgain <= 0.f && ChoiceTold != Choice.Id && !Choice.bAdvice)
+			{
+				ChoiceTold = Choice.Id;
+				ShowToast(TEXT("There is still a question for you. Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, NAME_None, TEXT("wait"));
+			}
+		}
+		else
 		{
 			ChoiceShown = Choice.Id;
 			ChoicePutAway = NAME_None;
@@ -991,7 +1001,7 @@ void UBCUISubsystem::PollPages()
 	}
 	else if (bChoiceOpen && Choice.bOnlyAsked && ChoiceShown != Choice.Id)
 	{
-		// The question is answered, and only the list is left: the page goes, and the feet are free.
+		// A question opened this page, and it is answered: the page goes, and the feet are free.
 		ChoiceShown = NAME_None;
 		ClosePage(EBCUIPage::Choice);
 	}
@@ -1346,7 +1356,8 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 		RunAction(TEXT("choice.leave"), Choice.Id);
 		if (Choice.Id != TEXT("interact"))
 		{
-			ChoiceAgain = 20.f;
+			ChoiceAgain = 2.f;
+			ChoiceTold = NAME_None;
 			ChoicePutAway = Choice.Id;
 		}
 		break;
@@ -1939,6 +1950,18 @@ void UBCUISubsystem::Gather(float DeltaTime)
 				LastClip = Hud.Clip;
 				SinceWeaponChange = 0.f;
 			}
+		}
+	}
+
+	Hud.bOnPerson = false;
+	if (Hud.bAiming && !Hud.bHolstered)
+	{
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCCross), false, Person);
+		FHitResult Under;
+		if (World->LineTraceSingleByChannel(Under, ViewPlace, ViewPlace + View.Vector() * 12000.0, BCCollision::Weapon, Query))
+		{
+			const IBCCombatantInterface* Them = IBCCombatantInterface::Get(Under.GetActor());
+			Hud.bOnPerson = Them && Them->GetCondition() == EBCCondition::Able;
 		}
 	}
 

@@ -50,6 +50,8 @@ public:
 	UFUNCTION(Client, Reliable) void ClientLeftCar(FVector_NetQuantize Where);
 	/** The door stayed shut, and why. */
 	UFUNCTION(Client, Reliable) void ClientRefused(const FString& Why);
+	/** Sat down in a car without its key: what happens now, and how long it takes. */
+	UFUNCTION(Client, Reliable) void ClientNoKey(float Seconds, bool bStolen);
 	UFUNCTION(Server, Reliable) void ServerTrain(ABCTrain* Train, int8 Regulator, bool bWhistle);
 
 private:

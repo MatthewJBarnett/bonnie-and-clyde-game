@@ -133,7 +133,7 @@ private:
 	void UpdateGrid();
 	void UpdatePromotions();
 	void RefreshHidden();
-	/** BCSight's rule for one person: who would step out of nothing waits until nobody looks, who would vanish stands at the door until then. bEnd: is on the way in. */
+	/** BCSight's rule for one person: who would step out of nothing waits until nobody looks, who would vanish stands at the door until then. */
 	void MindEyes(int32 Person, bool bWasVisible, const FVector& Before, float YawBefore, FBCCrowdSample& Sample);
 	/** A friend's computer shows somebody whom the host may not show to its own player. */
 	bool HasFriends() const;

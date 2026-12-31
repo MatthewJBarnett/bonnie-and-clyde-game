@@ -14,8 +14,6 @@ namespace
 {
 	const FName ArrestQuestion = TEXT("law_arrest");
 	const FName JailQuestion = TEXT("law_jail");
-	/** Not a question: what one may do in the cell. It is there for whoever asks for it, and in nobody's way. */
-	const FName CellList = TEXT("law_cell");
 
 	const UBCLawPlayerComponent* LawOf(const APlayerController* Player)
 	{
@@ -205,8 +203,9 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 		}
 		TArray<EBCJailChoice> Rows;
 		JailRows(*Mine, Rows, Out.Options);
-		Out.Id = Cell.Step == EBCBookStep::Cell ? CellList : JailQuestion;
-		Out.bOnlyAsked = Cell.Step == EBCBookStep::Cell;
+		Out.Id = JailQuestion;
+		// In the cell one walks about. The page is there for whoever opens it, and in nobody's way: not answering is an answer too.
+		Out.bOnlyAsked = true;
 		const int32 Steps = FMath::Max(0, FMath::CeilToInt32(Cell.NextRound - Now));
 		Out.TimeLeft = FMath::Max(0.f, Cell.ReleaseTime - Now);
 		if (Cell.Step != EBCBookStep::Cell)
@@ -230,7 +229,7 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 bool UBCLawStateComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
 {
 	const bool bLeave = Action == TEXT("choice.leave");
-	if ((!bLeave && Action != TEXT("choice.pick")) || (Id != ArrestQuestion && Id != JailQuestion && Id != CellList))
+	if ((!bLeave && Action != TEXT("choice.pick")) || (Id != ArrestQuestion && Id != JailQuestion))
 	{
 		return false;
 	}
@@ -246,20 +245,15 @@ bool UBCLawStateComponent::RunUIAction(APlayerController* Player, FName Action, 
 		{
 			Mine->RequestArrestChoice(EBCArrestChoice::GoQuietly);
 		}
-		else if (Id == JailQuestion && Mine->Jail.Step == EBCBookStep::Question)
+		else if (Mine->Jail.Step == EBCBookStep::Question)
 		{
 			Mine->RequestJailChoice(EBCJailChoice::KeepSilent);
 		}
-		else if (Id == CellList && Mine->Jail.bWindow)
+		else if (Mine->Jail.Step == EBCBookStep::Cell && Mine->Jail.bWindow)
 		{
 			// Down from the window, or they would walk about without seeing where.
 			Mine->RequestJailChoice(EBCJailChoice::Window);
 		}
-		return true;
-	}
-	if ((Id == JailQuestion && Mine->Jail.Step != EBCBookStep::Question) || (Id == CellList && Mine->Jail.Step != EBCBookStep::Cell))
-	{
-		// Meant for the page before this one.
 		return true;
 	}
 	TArray<FString> Texts;

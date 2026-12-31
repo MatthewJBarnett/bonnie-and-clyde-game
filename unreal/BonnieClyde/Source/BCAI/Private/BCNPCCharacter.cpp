@@ -749,6 +749,9 @@ void ABCNPCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
 		return;
 	}
 	SetHeldBy(nullptr);
+	// Out of any scene, chair or pose.
+	SceneHold = 0.0;
+	ShowAct(NAME_None);
 	const double Now = GetWorld()->GetTimeSeconds();
 	KnockUntil = Now + FMath::Clamp(Seconds, 0.8f, 10.f);
 	// A person of 70 kg; newton seconds to cm/s.

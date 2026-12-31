@@ -13,6 +13,7 @@
 #include "BCMindUtil.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCSight.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -347,41 +348,12 @@ double UBCMindSubsystem::NearestPlayer(const FVector& Where) const
 
 bool UBCMindSubsystem::IsWatched(const FVector& Where, float MinimumDistance, const AActor* Somebody, const AActor* Car) const
 {
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-	{
-		const APlayerController* Controller = It->Get();
-		if (!Controller || !Controller->GetPawnOrSpectator())
-		{
-			continue;
-		}
-		FVector Eye;
-		FRotator View;
-		Controller->GetPlayerViewPoint(Eye, View);
-		const FVector To = Where + FVector(0.0, 0.0, 100.0) - Eye;
-		const double Distance = To.Size();
-		if (Distance < MinimumDistance)
-		{
-			return true;
-		}
-		if (Distance > (Somebody ? 30000.0 : 16000.0) || FVector::DotProduct(To / Distance, View.Vector()) < 0.5)
-		{
-			continue;
-		}
-		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCMindWatched), false, Controller->GetPawn());
-		if (Somebody)
-		{
-			Query.AddIgnoredActor(Somebody);
-		}
-		if (Car)
-		{
-			Query.AddIgnoredActor(Car);
-		}
-		if (!GetWorld()->LineTraceTestByChannel(Eye, Where + FVector(0.0, 0.0, 100.0), ECC_Visibility, Query))
-		{
-			return true;
-		}
-	}
-	return false;
+	BCSight::FAsk Ask;
+	Ask.Range = Somebody ? 30000.0 : 16000.0;
+	Ask.Never = MinimumDistance;
+	Ask.Ignore = Somebody;
+	Ask.IgnoreToo = Car;
+	return BCSight::IsSeen(GetWorld(), Where, Ask);
 }
 
 FVector UBCMindSubsystem::PlacePosition(int32 Place) const

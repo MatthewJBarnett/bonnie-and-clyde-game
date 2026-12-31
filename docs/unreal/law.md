@@ -152,8 +152,10 @@ Written on 31 December 2026, not compiled and not played.
 
 ## In the cell nobody is held by a page, 31 December 2026 (by code; not compiled)
 **The likely cause of what the first player met:** the list of the cell counted as a question. It opened by itself, took the feet and the view, stayed after every answer, and came back 20 s after Esc, until the sentence was over.
-- Now only two things are questions: the officer's (8 s) and "Where is your hideout?" (15 s). Esc gives the harmless answer: go along, say nothing. Search, photograph and prints open no page.
-- The list of the cell (`law_cell`, `FBCUIChoice::bOnlyAsked`) opens only from the menu, "Ways out of jail". Its last line closes it. The screen says how long it still takes and what it costs.
+- Now no page opens by itself in the cell. The list, and on the whole map "Where is your hideout?" (15 s, silence is an answer), are in one page that the player opens: menu, "Ways out of jail" (`FBCUIChoice::bOnlyAsked`). Its last line closes it. At the door of the cell E picks the lock, and pays the fine for whoever has the money. The screen says how long it still takes and what it costs.
+- The officer's question in handcuffs (8 s) still opens by itself. Esc means: go along.
+- Any question that is put away with Esc stays away. A line says that it waits in the menu.
+- The small game has no search page, photograph, prints or hideout question.
 - In the small game a sentence is 35 s at most (`LongestSentence`).
 - **The guard for everything**, `ABCPlayerController::WatchStuck`: whoever blocks the keys says so in every frame; after about 10 s without that, or with locked feet and no reason, all is let go. The log says `Stuck: ...` and by whom.
 - Test: `Scripts/check_next.sh shot`.

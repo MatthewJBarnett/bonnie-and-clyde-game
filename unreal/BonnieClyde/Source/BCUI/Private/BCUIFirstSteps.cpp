@@ -17,6 +17,7 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "SBCHud.h"
 
 void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 {
@@ -35,14 +36,6 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	First.AtWheel = Hud.bDriving ? First.AtWheel + DeltaTime : 0.f;
 	First.Played += DeltaTime;
 	First.Free = Hud.bObjective || bMission || Hud.Heat > 0.05f ? 0.f : First.Free + DeltaTime;
-	if (Hud.HintLife <= 0.f && SayWhereWorkIs())
-	{
-		return;
-	}
-	if (Hud.HintLife > 0.f && Hud.HintAge < 3.5f)
-	{
-		return;
-	}
 	// One at a time. The settings keep those that have been seen.
 	const auto Teach = [this](const TCHAR* Id, const TCHAR* Text)
 	{
@@ -54,6 +47,22 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		First.Rest = 16.f;
 		return true;
 	};
+	// Whoever holds a gun needs its keys now: before the job, in trouble, and while others speak.
+	const bool bGun = !Hud.bHolstered && !Hud.bInCar && BCWeapons::HasRounds(Hud.Weapon);
+	const bool bAimStays = !bGamepad && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1;
+	if (bGun && (Hud.HintLife <= 0.f || Hud.HintAge >= 1.5f) && Teach(TEXT("gun"), bAimStays ? TEXT("Press {Aim} to start aiming, then {Fire} to shoot. Press {Aim} again to stop aiming. {Reload} reloads and {Holster} puts the gun away.")
+		: TEXT("Hold {Aim} to aim and press {Fire} to shoot. {Reload} reloads and {Holster} puts the gun away.")))
+	{
+		return;
+	}
+	if (Hud.HintLife <= 0.f && SayWhereWorkIs())
+	{
+		return;
+	}
+	if (Hud.HintLife > 0.f && Hud.HintAge < 3.5f)
+	{
+		return;
+	}
 
 	// ---- what somebody does to you comes first
 	const APlayerController* Controller = GetController();
@@ -180,7 +189,8 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		Teach(TEXT("ride_care"), TEXT("If somebody in the car is hurt, {Handbrake} puts a bandage on them. If the driver is shot, {ChangeSeat} gives you the wheel."));
 		return;
 	}
-	if (First.Still > 4.f && Teach(TEXT("walk"), bGamepad ? TEXT("Walk with {Move} and look around with {Look}. Hold {Sprint} to run.") : TEXT("Walk with {Move.Forward} {Move.Left} {Move.Back} {Move.Right} and look around with the mouse. Hold {Sprint} to run.")))
+	if (First.Still > 4.f && Teach(TEXT("walk"), bGamepad ? TEXT("Walk with {Move} and look around with {Look}. Hold {Sprint} to run.") : bAimStays ? TEXT("Walk with {Move.Forward} {Move.Left} {Move.Back} {Move.Right} and look around with the trackpad or the arrow keys. Hold {Sprint} to run.")
+		: TEXT("Walk with {Move.Forward} {Move.Left} {Move.Back} {Move.Right} and look around with the mouse. Hold {Sprint} to run.")))
 	{
 		return;
 	}
@@ -233,10 +243,6 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 	}
 	if (First.Free > 20.f && First.NextIdea <= 0.f && First.Lines >= 2 && SayWhatElse())
-	{
-		return;
-	}
-	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots and {Holster} puts the gun away. Most people will do what you want if you just aim at them.")))
 	{
 		return;
 	}
@@ -385,6 +391,12 @@ bool UBCUISubsystem::SayWhatElse()
 			}
 		}
 	}
+	// Until the bank is done nothing sends anybody to Dallas (docs/unreal/PLAYTEST.md): the goal is Main Street and its bank.
+	const FName Big = BCTestMap::GetSliceMission(World);
+	if (!Work->IsMissionDone(Big))
+	{
+		return false;
+	}
 	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(GetLocalState());
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
 	static const TArray<FBCItemStack> Nothing;
@@ -397,26 +409,22 @@ bool UBCUISubsystem::SayWhatElse()
 			return true;
 		}
 	}
-	// One job after the other, the big one first. Said once in each game, also to those who know all the rest.
-	const FName Big = BCTestMap::GetSliceMission(World);
-	if (First.Free > 60.f || Work->IsMissionDone(Big))
+	// One job after the other. Said once in each game, also to those who know all the rest.
+	for (const FBCUIMarker& Job : Hud.Markers)
 	{
-		for (const FBCUIMarker& Job : Hud.Markers)
+		if (Job.Kind != TEXT("mission_side") || Job.Id == Big || Job.Label.IsEmpty() || First.Jobs.Contains(Job.Id))
 		{
-			if (Job.Kind != TEXT("mission_side") || Job.Id == Big || Job.Label.IsEmpty() || First.Jobs.Contains(Job.Id))
-			{
-				continue;
-			}
-			First.Jobs.Add(Job.Id);
-			FVector Already;
-			if (!GetWaypoint(Already))
-			{
-				Point(Job.Position);
-			}
-			PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It's called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
-			First.NextIdea = 90.f;
-			return true;
+			continue;
 		}
+		First.Jobs.Add(Job.Id);
+		FVector Already;
+		if (!GetWaypoint(Already))
+		{
+			Point(Job.Position);
+		}
+		PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It's called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
+		First.NextIdea = 90.f;
+		return true;
 	}
 	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("The back room of the Barrow filling station in West Dallas belongs to you. You can sleep there, change clothes and stash your money."));
 }

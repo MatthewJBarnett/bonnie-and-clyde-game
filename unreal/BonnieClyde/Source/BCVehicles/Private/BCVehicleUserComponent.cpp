@@ -244,6 +244,15 @@ void UBCVehicleUserComponent::ServerEnter_Implementation(ABCVehicle* Vehicle, ui
 	}
 }
 
+void UBCVehicleUserComponent::ClientNoKey_Implementation(float Seconds, bool bStolen)
+{
+	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(GetPlayer()))
+	{
+		const FString Words = FString::Printf(TEXT("No key. The engine starts by itself in %d seconds.%s"), FMath::Max(1, FMath::RoundToInt32(Seconds)), bStolen ? TEXT(" This car is stolen.") : TEXT(""));
+		Screen->ShowToast(Words, EBCUITone::Plain, NAME_None, TEXT("interaction"));
+	}
+}
+
 void UBCVehicleUserComponent::ClientRefused_Implementation(const FString& Why)
 {
 	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(GetPlayer()))

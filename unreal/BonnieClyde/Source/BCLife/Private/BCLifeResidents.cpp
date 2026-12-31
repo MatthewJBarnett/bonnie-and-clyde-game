@@ -443,7 +443,7 @@ void UBCLifeSubsystem::StepPeople(float DeltaTime)
 			// Somebody else's now.
 			Entry->Car.Reset();
 		}
-		else if (NearestPlayer(Car->GetActorLocation()) > Settings.ReleaseRadius)
+		else if (NearestPlayer(Car->GetActorLocation()) > Settings.ReleaseRadius && !IsWatched(Car->GetActorLocation(), 5000.f))
 		{
 			Car->Destroy();
 			Entry->Car.Reset();
@@ -463,7 +463,7 @@ void UBCLifeSubsystem::StepPeople(float DeltaTime)
 		{
 			break;
 		}
-		if (Wish.Distance < 9000.f && IsWatched(Wish.Resident->Position, 1200.f))
+		if (IsWatched(Wish.Resident->Position, 1200.f))
 		{
 			continue;
 		}

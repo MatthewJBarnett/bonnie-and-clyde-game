@@ -51,7 +51,7 @@ private:
 	EResult Screen();
 	/** Everything that must stand on the screen is there. Else says what is missing. bGun: with rounds; bCar: with the dial. */
 	bool HudShows(bool bGun, bool bCar, FString& OutMissing) const;
-	/** Shot down beside the police: the cell, where one can walk; the question, which Esc answers; and the street within a minute. Nothing is paid and nothing chosen. */
+	/** Shot down beside the police: the cell, where one can walk and no page opens by itself; the page fetched by hand, which Esc closes for good; and the street within a minute. Nothing is paid and nothing chosen. */
 	EResult Shot();
 	EResult Save();
 	EResult Load();

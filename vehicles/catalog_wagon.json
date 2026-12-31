@@ -1,0 +1,410 @@
+[
+ {
+  "name": "wagon",
+  "file": "vehicles/wagon.glb",
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tris": 107940,
+  "mb": 25.1,
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "nodes": [
+   "body",
+   "chains",
+   "tongue",
+   "trunk",
+   "wheel_fl",
+   "wheel_rl",
+   "wheel_fr",
+   "wheel_rr"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "build": "tools/blender.sh assets-src/vehicles/trucks.py wagon final",
+  "notes": "Two-horse farm wagon; tongue node swings, chains = its loose trace chains, hidden under a team, hitch_l / hitch_r mark the singletrees. trunk = tailboard."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_far1",
+  "file": "vehicles/wagon_far1.glb",
+  "tris": 57794,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 1 for the distance."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_far2",
+  "file": "vehicles/wagon_far2.glb",
+  "tris": 17999,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 2 for the distance."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_far3",
+  "file": "vehicles/wagon_far3.glb",
+  "tris": 4998,
+  "nodes": [
+   "body",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "Level 3 for the distance."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "size": [
+   1.939,
+   6.061,
+   2.04
+  ],
+  "tags": [
+   "wagon",
+   "horse",
+   "farm"
+  ],
+  "sockets": {
+   "seat_0": [
+    0.24,
+    -1.05,
+    1.795
+   ],
+   "seat_1": [
+    -0.24,
+    -1.05,
+    1.795
+   ],
+   "hitch_l": [
+    0.56,
+    -2.0,
+    0.7
+   ],
+   "hitch_r": [
+    -0.56,
+    -2.0,
+    0.7
+   ]
+  },
+  "wheels": {
+   "wheel_fl": [
+    0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rl": [
+    0.76,
+    0.98,
+    0.66
+   ],
+   "wheel_fr": [
+    -0.76,
+    -1.02,
+    0.56
+   ],
+   "wheel_rr": [
+    -0.76,
+    0.98,
+    0.66
+   ]
+  },
+  "dirt": "vehicles/wagon_dirt.png",
+  "build": "tools/blender.sh assets-src/vehicles/lods.py wagon",
+  "name": "wagon_lite",
+  "file": "vehicles/wagon_lite.glb",
+  "tris": 107940,
+  "nodes": [
+   "UCX_body_01",
+   "UCX_body_02",
+   "UCX_body_03",
+   "UCX_body_04",
+   "UCX_body_05",
+   "body",
+   "chains",
+   "tongue",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "notes": "The car of the game. Leave out `interior` and `engine` beyond 40 m."
+ },
+ {
+  "name": "wagon_burnt",
+  "file": "vehicles/wagon_burnt.glb",
+  "tris": 110044,
+  "nodes": [
+   "body",
+   "chains",
+   "tongue",
+   "trunk",
+   "wheel_fl",
+   "wheel_fr",
+   "wheel_rl",
+   "wheel_rr"
+  ],
+  "tags": [
+   "damage"
+  ],
+  "build": "tools/blender.sh assets-src/vehicles/damage.py wagon",
+  "notes": "Burnt-out wreck, complete, stands on its rims."
+ },
+ {
+  "mask": "vehicles/wagon_mask.png",
+  "name": "wagon_damage",
+  "file": "vehicles/wagon_damage.glb",
+  "tris": 292880,
+  "nodes": [
+   "body_d1",
+   "body_d2",
+   "wheel_fl_d1",
+   "wheel_fl_d1r",
+   "wheel_fl_d2",
+   "wheel_fr_d1",
+   "wheel_fr_d1r",
+   "wheel_fr_d2",
+   "wheel_rl_d1",
+   "wheel_rl_d1r",
+   "wheel_rl_d2",
+   "wheel_rr_d1",
+   "wheel_rr_d1r",
+   "wheel_rr_d2"
+  ],
+  "tags": [
+   "damage"
+  ],
+  "build": "tools/blender.sh assets-src/vehicles/damage.py wagon",
+  "notes": "<part>_d1 hurt, <part>_d2 ruined; swap the mesh of <part>. wheel_*_d1 stands on its rim, wheel_*_d1r is for a turning wheel. bumper_*_d1 left end bent, _d1r right end."
+ }
+]

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCGroundRescue.h"
+#include "BCFall.h"
 #include "CoreMinimal.h"
 #include "BCCharacterMovement.h"
 #include "BCPlayStyle.h"
@@ -514,7 +515,7 @@ private:
 	FVector LastBlow = FVector::ZeroVector;
 	double LastBlowTime = -100.0;
 	EBCBodyPart LastPart = EBCBodyPart::Torso;
-	FBCFallState Fall;
+	FBCFallState FallState;
 	float LiftIn = 0.f;
 	/** Started here before the server said so. */
 	FName PredictedClip;

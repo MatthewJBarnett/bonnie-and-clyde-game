@@ -82,16 +82,7 @@ void UBCUISubsystem::SayNow()
 		Hud.Now = Hud.bCarKnown ? TEXT("Change *cars*.") : TEXT("Lose the *police*.");
 		return;
 	}
-	const FBCUIMarker* Work = nullptr;
-	for (const FBCUIMarker& Marker : Hud.Markers)
-	{
-		// The one that was chosen, then whatever is nearest.
-		if (!Marker.Card.Title.IsEmpty() && (!Work || (Marker.bEdge && !Work->bEdge)
-			|| (Marker.bEdge == Work->bEdge && FVector::DistSquared2D(Marker.Position, Hud.Place) < FVector::DistSquared2D(Work->Position, Hud.Place))))
-		{
-			Work = &Marker;
-		}
-	}
+	const FBCUIMarker* Work = Hud.Markers.IsValidIndex(Hud.JobOf) ? &Hud.Markers[Hud.JobOf] : nullptr;
 	if (Work)
 	{
 		const FString Who = Work->Card.Giver.IsEmpty() ? FString(TEXT("the mark")) : Work->Card.Giver;

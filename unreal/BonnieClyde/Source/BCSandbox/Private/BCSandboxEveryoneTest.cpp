@@ -2,6 +2,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && __has_include("BCCharacter.h") && __has_include("BCNPCCharacter.h")
 
 #include "BCCharacter.h"
+#include "BCFall.h"
 #include "BCCrowdSubsystem.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
@@ -197,6 +198,18 @@ bool FBCSandboxEveryoneTest::RunTest(const FString&)
 					Body ? *UEnum::GetValueAsString(Body->GetCondition()) : TEXT("gone"));
 				if (bGood) { AddInfo(Line); } else { AddError(Line); }
 			});
+			Step(4., nullptr, [this, State, &Kind]
+			{
+				// Whoever is dead or out cold lies, and lies still.
+				const IBCCombatantInterface* Body = Arms(State->Target.Get());
+				const bool bLimp = Body && (Body->GetCondition() == EBCCondition::Dead || Body->GetCondition() == EBCCondition::KnockedOut);
+				const USkeletalMeshComponent* Mesh = State->Target.IsValid() ? State->Target->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
+				if (!bLimp || !Mesh) { return true; }
+				const double Hips = Mesh->GetBoneLocation(FName(TEXT("hips"))).Z - Mesh->GetBoneLocation(FName(TEXT("foot_l"))).Z;
+				const bool bLies = Mesh->IsSimulatingPhysics() && FMath::Abs(Hips) < 45.0 && Mesh->GetPhysicsLinearVelocity(FName(TEXT("hips"))).Size() < 12.0;
+				if (bLies) { AddInfo(FString::Printf(TEXT("SHOOT %s lies still, %.1f m from where they stood"), Kind.Name, BCFall::GetLast().Metres)); }
+				return bLies;
+			}, TEXT("whoever was shot dead lies still within 4 s"));
 		}
 	}
 	Step(0., [this, State]

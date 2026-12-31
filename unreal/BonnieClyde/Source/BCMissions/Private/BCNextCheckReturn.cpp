@@ -85,7 +85,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 		}
 		if (Step == TEXT("caught") && !HasJob())
 		{
-			Note = FString::Printf(TEXT("%s was running before the arrest and is not running after the cell"), *Job.ToString());
+			Note = FString::Printf(TEXT("%s was running before the arrest and is not running after the arrest"), *Job.ToString());
 			return EResult::No;
 		}
 		if (Step == TEXT("job") && !HasJob())
@@ -100,7 +100,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			return EResult::Going;
 		}
 		Note = Step == TEXT("twice") ? TEXT("two new games, one after the other") : Step == TEXT("leave") ? TEXT("out to the first page and back into the saved game")
-			: Step == TEXT("die") ? TEXT("died five times, stood up and walked each time") : Step == TEXT("caught") ? TEXT("arrested in the middle of the job, out of the cell, and the job goes on") : TEXT("the job goes on after loading");
+			: Step == TEXT("die") ? TEXT("died five times, stood up and walked each time") : Step == TEXT("caught") ? TEXT("arrested in the middle of the job, let go, and the job goes on") : TEXT("the job goes on after loading");
 		Note += FString::Printf(TEXT(", %d parts answer and none says no"), Lines.Num());
 		return EResult::Yes;
 	}
@@ -266,10 +266,10 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			Count = 1;
 			Hands->RequestSurrender(true);
 		}
-		else if (Part == 3 && Custody == EBCCustody::Jailed)
+		else if (Part == 3 && Custody != EBCCustody::Free)
 		{
 			Count = 0;
-			Note = TEXT("in the cell, and the time there does not end");
+			Note = TEXT("in handcuffs, and never let go");
 			Next();
 		}
 		else if (Part == 4 && Custody == EBCCustody::Free && T() > 1.0)

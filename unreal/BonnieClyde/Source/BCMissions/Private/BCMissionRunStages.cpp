@@ -42,7 +42,7 @@ namespace
 void ABCMissionRun::ClearMarkers()
 {
 	Markers.Reset();
-	Behind = NAME_None;
+	LeftBehind = NAME_None;
 	BehindUntil = 0.f;
 	bBehindMarked = false;
 }

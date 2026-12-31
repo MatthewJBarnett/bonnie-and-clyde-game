@@ -18,6 +18,7 @@
 #include "BCPartyComponent.h"
 #include "BCPlayerCameraManager.h"
 #include "BCPlayerController.h"
+#include "BCTestMap.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -222,8 +223,8 @@ void ABCCharacter::Tick(float DeltaSeconds)
 		&& (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut || GetServerTime() < Knock.Until || GetWorld()->GetTimeSeconds() < LimpUntil);
 	if (bWantRagdoll && !bRagdoll)
 	{
-		// The way they ran, and the way the last blow went.
 		const bool bBlow = GetWorld()->GetTimeSeconds() - LastBlowTime < 0.6;
+		// The way they ran, and the way the last blow went.
 		StartRagdoll(GetVelocity(), bBlow ? LastBlow * 120.0 : FVector::ZeroVector, BCFall::PlaceOf(*GetMesh(), bBlow ? LastPart : EBCBodyPart::Torso, LastBlow), EBCFallHow::Bullet);
 	}
 	else if (!bWantRagdoll && bRagdoll)
@@ -482,16 +483,19 @@ void ABCCharacter::WatchCondition()
 		Down = FBCDownRep();
 		Down.Start = Now;
 		// Alone nobody can come and help: then it is a short wait.
+		const bool bTown = BCTestMap::IsTownGame(GetWorld());
 		int32 Helpers = 0;
 		for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
 		{
-			Helpers += *It != this && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
+			const bool bCanCome = !bTown || FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) < FMath::Square(6000.0);
+			Helpers += *It != this && bCanCome && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
 		}
-		Down.End = Now + (Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
+		// In Grapevine nobody lies there waiting: with a friend close by 20 s, alone it is over at once, and five seconds later they stand at the doctor's.
+		Down.End = Now + (bTown ? (Helpers > 0 ? 20.f : 0.f) : Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
 		SetEmotion(EBCEmotion::Pain);
 		ResetHelpless();
 		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
-		if (Things)
+		if (Things && (!bTown || Helpers > 0))
 		{
 			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You are badly hurt. You can still crawl, and shoot with a pistol"), false);
 		}
@@ -522,7 +526,7 @@ void ABCCharacter::TickDown()
 	if (Condition == EBCCondition::Dead && bPlayerSide && !bRespawnAsked)
 	{
 		DeadTime += GetWorld()->GetDeltaSeconds();
-		if (DeadTime > 4.f)
+		if (DeadTime > 5.f)
 		{
 			bRespawnAsked = true;
 			if (UBCPartyComponent* Party = UBCPartyComponent::Get(this))
@@ -1023,7 +1027,7 @@ void ABCCharacter::OnRep_Knock()
 	}
 	else
 	{
-		BCFall::Strike(*GetMesh(), Fall, Speed, Knock.At, static_cast<EBCFallHow>(Knock.How));
+		BCFall::Strike(*GetMesh(), FallState, Speed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 	}
 }
 
@@ -1040,8 +1044,8 @@ void ABCCharacter::StartRagdoll(const FVector& Going, const FVector& Speed, cons
 	BCMovement->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	LiftIn = 0.15f;
-	BCFall::Begin(*Body, Fall, Going);
-	BCFall::Strike(*Body, Fall, Speed, At, How);
+	BCFall::Begin(*Body, FallState, How == EBCFallHow::Plain ? FVector::ZeroVector : Going);
+	BCFall::Strike(*Body, FallState, Speed, At, How);
 }
 
 void ABCCharacter::LiftOutOfGround(float DeltaSeconds)
@@ -1077,7 +1081,7 @@ void ABCCharacter::TickRagdoll(float DeltaSeconds)
 {
 	LiftOutOfGround(DeltaSeconds);
 	USkeletalMeshComponent* Body = GetMesh();
-	BCFall::Tick(*Body, Fall, DeltaSeconds, Condition != EBCCondition::Dead && Condition != EBCCondition::KnockedOut);
+	BCFall::Tick(*Body, FallState, DeltaSeconds, Condition != EBCCondition::Dead && Condition != EBCCondition::KnockedOut);
 	const FVector Hips = Body->GetBoneLocation(HipsBone);
 	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	if (HasAuthority())
@@ -1149,7 +1153,7 @@ void ABCCharacter::PutBodyBack()
 	USkeletalMeshComponent* Body = GetMesh();
 	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
 	HitPhysicsTime = 0.f;
-	BCFall::End(*Body, Fall);
+	BCFall::End(*Body, FallState);
 	Body->SetSimulatePhysics(false);
 	Body->SetAllBodiesSimulatePhysics(false);
 	Body->SetPhysicsBlendWeight(0.f);

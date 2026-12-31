@@ -3,9 +3,11 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BCGameFramework.h"
+#include "BCTestMap.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCMissionWorld.h"
+#include "BCFall.h"
 #include "BCReady.h"
 #include "BCMoveStrip.h"
 #include "Engine/Engine.h"
@@ -1039,6 +1041,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
 		Hull->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 		bRunHit = bRunInside = false;
+		RunFalls = BCFall::GetLast().Falls;
 		Measured[0] = Measured[1] = 0.0;
 		if (MaxFPS)
 		{
@@ -1101,7 +1104,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 				Measured[1] = FMath::Max(Measured[1], Person->GetVelocity().Size2D());
 			}
 		}
-		if (T() > 1400.0 / Speed + 2.0)
+		if (T() > 1400.0 / Speed + 5.0)
 		{
 			const FString Who = FString::Printf(TEXT("%s at %.0f km/h: "), BCNextCheck::RunKinds[Kind], Speed * 0.036);
 			if (Kind == 3 && !Clerk.IsValid())
@@ -1116,13 +1119,23 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			{
 				RunFaults += Who + FString::Printf(TEXT("jumped aside at %.1f m/s; "), Measured[1] * 0.01);
 			}
+			// Fallen by physics, and still again within four seconds.
+			const FBCFallReport& Last = BCFall::GetLast();
+			if (bRunHit && FApp::CanEverRender() && Last.Falls == RunFalls)
+			{
+				RunFaults += Who + TEXT("does not come to rest; ");
+			}
+			else if (bRunHit && Last.RestAfter > 4.0)
+			{
+				RunFaults += Who + FString::Printf(TEXT("came to rest only after %.1f s; "), Last.RestAfter);
+			}
 			if (bRunHit && Speed > 1000.0 && Measured[0] < 150.0)
 			{
 				RunFaults += Who + FString::Printf(TEXT("thrown only %.1f m; "), Measured[0] * 0.01);
 			}
 			Before += bRunHit ? 1 : 0;
 			Measured[2] += bRunHit ? 0.0 : 1.0;
-			Write(FString::Printf(TEXT("  %s%s, thrown %.1f m, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), Measured[0] * 0.01, Measured[1] * 0.01));
+			Write(FString::Printf(TEXT("  %s%s, thrown %.1f m, at rest after %.1f s, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), Measured[0] * 0.01, Last.Falls == RunFalls ? -1.0 : Last.RestAfter, Measured[1] * 0.01));
 			Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
 			if (Kind != 3 && Clerk.IsValid())
 			{
@@ -1556,6 +1569,15 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 			Count = 1;
 			File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
 		}
+		if (BCTestMap::IsTownGame(World()) && Custody == EBCCustody::Free)
+		{
+			// No cell in Grapevine: out in the street after five seconds.
+			Measured[1] = Measured[3] = T();
+			Note = TEXT("let go, but cannot walk");
+			Part = 4;
+			Next();
+			return EResult::Going;
+		}
 		if (Custody == EBCCustody::Jailed)
 		{
 			Measured[1] = T();
@@ -1622,6 +1644,11 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 		}
 		Law->ClearHeat(Mine);
 		Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+		if (BCTestMap::IsTownGame(World()))
+		{
+			Note = FString::Printf(TEXT("hands up, handcuffs after %.0f s, in the street again %.0f s later, and walks"), Measured[0], Measured[1]);
+			return Measured[1] < 12.0 ? EResult::Yes : EResult::No;
+		}
 		Note = FString::Printf(TEXT("nobody helped and nothing was paid: hands up, taken after %.0f s, in the cell %.0f s later, out after %.0f s, and walks in the street again after %.0f s in all"),
 			Measured[0], Measured[1], Measured[3], FPlatformTime::Seconds() - StepSince);
 		return EResult::Yes;
@@ -1672,12 +1699,24 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 			Blow.Amount = 500.f;
 			Blow.Location = Me()->GetActorLocation();
 			Combat->DealDamage(Me(), Blow);
-			Note = TEXT("shot, but not in a cell");
+			Note = BCTestMap::IsTownGame(World()) ? TEXT("shot, but not at the doctor's, or still wanted there") : TEXT("shot, but not in a cell");
 			Next();
 		}
 	}
 	else if (Part == 2)
 	{
+		if (BCTestMap::IsTownGame(World()) && Body->GetCondition() == EBCCondition::Able && T() > 3.0 && Law->GetHeat(Mine) < 1.f)
+		{
+			AllUp();
+			Measured[0] = T();
+			Measured[1] = Measured[2] = 0.0;
+			Note = TEXT("at the doctor's, but cannot walk");
+			Count = 0;
+			Part = 6;
+			Next();
+			From = Me()->GetActorLocation();
+			return EResult::Going;
+		}
 		// As the page of the bleeding says: hold E.
 		if (Body->GetCondition() == EBCCondition::Down && T() > 1.5 && Count == 0)
 		{
@@ -1796,6 +1835,11 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 			Law->ClearHeat(Mine);
 			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
 			const double Whole = Measured[0] + Measured[1] + Measured[2] + 3.0;
+			if (BCTestMap::IsTownGame(World()))
+			{
+				Note = FString::Printf(TEXT("shot, at the doctor's after %.0f s, no stars, and walks"), Measured[0]);
+				return Measured[0] < 15.0 ? EResult::Yes : EResult::No;
+			}
 			Note = FString::Printf(TEXT("shot, walked in the cell after %.0f s, no page for %.0f s, Esc closed the one that was fetched, and in the street %.0f s after waking up"), Measured[0], Measured[1], Whole);
 			return Whole < 60.0 ? EResult::Yes : EResult::No;
 		}

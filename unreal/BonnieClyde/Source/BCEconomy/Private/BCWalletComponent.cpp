@@ -613,7 +613,7 @@ void UBCWalletComponent::GetUIMarkers(const APlayerController* Player, TArray<FB
 		Things->GetPlacesNear(Self->GetActorLocation(), 12000.f, Near);
 		for (const FBCPlace* House : Near)
 		{
-			if (House->bEnter && !House->bBoarded && House->LocationId.IsNone() && House->Use != TEXT("privy") && House->Use != TEXT("shed") && House->MainDoor())
+			if (House->bEnter && !House->bBoarded && !House->bHasHours && House->LocationId.IsNone() && House->Use != TEXT("privy") && House->Use != TEXT("shed") && House->MainDoor())
 			{
 				Add(House->BuildingId, TEXT("door"), House->GetDoorLocation(), FString());
 			}

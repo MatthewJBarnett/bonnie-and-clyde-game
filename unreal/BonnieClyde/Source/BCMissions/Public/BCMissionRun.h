@@ -189,7 +189,7 @@ public:
 	UPROPERTY(Replicated) uint8 Meter = 255;
 	UPROPERTY(Replicated) FString MeterLabel;
 	/** Somebody has been left behind: the goal is to get back to them, and until when (server time). None: nobody. */
-	UPROPERTY(Replicated) FName Behind;
+	UPROPERTY(Replicated) FName LeftBehind;
 	UPROPERTY(Replicated) float BehindUntil = 0.f;
 	/** Says so, with a mark, before it fails. Seconds: what is left. */
 	void WarnBehind(FName Key, bool bFar, float Seconds);

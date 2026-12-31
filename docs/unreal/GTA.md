@@ -28,10 +28,10 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | 10 | Leaving somebody behind: "Go back to Knuckles", with a mark, before it fails | failing without knowing why | a021 | changed: "Go back to *X*", mark and clock for 11 to 45 seconds (`WarnBehind`) |
 | **Health and death** | | | | |
 | 11 | Health comes back by itself to half when nobody has hit one for a few seconds; food or a bandage for the rest | dying at once, looking for a doctor | a021 | changed: after 5 seconds, 8 points a second, up to half (`UBCCombatComponent::ServerStep`) |
-| 12 | Dead: the picture goes grey, a word, five seconds, one stands in front of the nearest doctor in Grapevine, a small sum less, weapons kept | waiting, Dallas, a cell nobody understands | a286 | |
-| 13 | Arrested: a word, five seconds, one stands before the marshal's office, a small sum less. The cell as a place only when a job wants it | the jail trap | a286 | |
+| 12 | Dead: the picture goes grey, a word, five seconds, one stands in front of the nearest doctor in Grapevine, a small sum less, weapons kept | waiting, Dallas, a cell nobody understands | a286 | changed. City Drug (`AfterDeath` in DefaultGame.ini). Grey and the word: ad8c |
+| 13 | Arrested: a word, five seconds, one stands before the marshal's office, a small sum less. The cell as a place only when a job wants it | the jail trap | a286 | changed. No marshal's office on the map: the Telephone Office (`AfterArrest`). The word: ad8c |
 | **Police** | | | | |
-| 14 | One to five stars, each does something one can see: 1 arrest, 2 they shoot, 3 road blocks, 4 and 5 more and better armed | "why are they shooting?" | a286 | |
+| 14 | One to five stars, each does something one can see: 1 arrest, 2 they shoot, 3 road blocks, 4 and 5 more and better armed | "why are they shooting?" | a286 | changed: 1 arrest, 2 fire. **have**: 3 road blocks (only against a car), state police; 4 and 5 rangers, armed citizens |
 | 15 | Out of sight the stars blink, on the small map one sees the officers and the area in which they look; stay out until the stars are gone | how to get away | a286, ad8c | |
 | 16 | A new coat, another car or a paint job out of sight ends the search | the same | a286 | |
 | **Shooting** | | | | |

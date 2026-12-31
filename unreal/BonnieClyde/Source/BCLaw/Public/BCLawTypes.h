@@ -192,7 +192,7 @@ struct FBCOutlaw
 	/** World time: fired while officers were near. */
 	double FiredAtLaw = -1.0e9;
 	/** One star means orders and handcuffs. Officers fire from two stars on, or at somebody who has just been firing near them. */
-	bool MayBeShot(double Time) const { return bLethal && Shown >= 1.f && (Shown >= 2.f || Time - FiredAtLaw < 60.0); }
+	bool MayBeShot(double Time) const { return Shown >= 2.f || (bLethal && Shown >= 1.f && Time - FiredAtLaw < 60.0); }
 	TMap<FName, int32> Tally;
 
 	FBCLawBulletin Bulletin;

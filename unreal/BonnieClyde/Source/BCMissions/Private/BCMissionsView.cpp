@@ -453,7 +453,7 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	Out.Text = Text;
 	Out.Count = Run->Count;
 	Out.Needed = Run->Needed;
-	Out.TimeLeft = Run->Behind.IsNone() ? Run->GetTimeLeft() : FMath::Max(0.f, Run->BehindUntil - Run->GetServerTime());
+	Out.TimeLeft = Run->LeftBehind.IsNone() ? Run->GetTimeLeft() : FMath::Max(0.f, Run->BehindUntil - Run->GetServerTime());
 	if (Run->Meter <= 200)
 	{
 		Out.Meter = Run->Meter / 200.f;

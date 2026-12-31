@@ -4,10 +4,17 @@ cd "$(dirname "$0")/unreal/BonnieClyde" || exit 1
 UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -x "$EDITOR" ] || { echo "Unreal was not found."; exit 1; }
-if [ ! -f Content/Generated/Slice/L_Grapevine.umap ] || ! grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null; then
-	echo; echo "Not ready yet: your Mac is still importing the art. Please try again a little later."
-	echo "Finished so far: $(ls Content/Generated 2>/dev/null | tr '\n' ' ')"; exit 1
-fi
+MAP=Content/Generated/Slice/L_Grapevine.umap
+if [ ! -f "$MAP" ]; then echo; echo "The town is not built yet. I will wait and start the game as soon as it is there. You can leave this window open."; fi
+while [ ! -f "$MAP" ]; do sleep 10; done
+# The town first, then the ten main characters. After twenty minutes without them it starts all the same, with plain figures.
+FIRST=1
+for _ in $(seq 120); do
+	ls Content/Generated/Characters/DA_Body_clyde* >/dev/null 2>&1 && break
+	[ "$FIRST" = 1 ] && { FIRST=0; echo "The town stands. Waiting for Bonnie and Clyde..."; }
+	sleep 10
+done
+if ! grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null; then echo; echo "DEMO: your Mac is still importing, so some people, cars or sounds can be missing or plain."; fi
 mkdir -p Saved/Logs
 echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first."
 "$EDITOR" "$PWD/BonnieClyde.uproject" -game -windowed -ResX=1920 -ResY=1080 -nosplash -SaveToUserDir -abslog="$PWD/Saved/Logs/play.log" >/dev/null 2>&1

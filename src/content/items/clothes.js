@@ -2,7 +2,7 @@ import {items} from './_kit.js';
 // outfit: id for SetOutfit. style: what people take you for: poor plain work rich law church staff. mask: hides the face. carry: extra kilograms of loot. armor: points soaked.
 // who: clyde-sized things fit any man, bonnie-sized any woman; 'm', 'w' or nothing for both.
 export default items('wear',`
-suit|Three-piece suit|24.00|9.00|2.4|2|outfit=suit style=rich|tailor who_m shape=cloth|Grey wool, made by a tailor. People in banks and hotels take you for a rich man.
+suit|Three-piece suit|24.00|9.00|2.4|2|outfit=suit style=rich|tailor who_m shape=cloth|Gray wool, made by a tailor. People in banks and hotels take you for a rich man.
 suit_chalk|Chalk-stripe suit|40.00|14.00|2.5|1|outfit=suit_chalk style=rich fame=.05|tailor who_m shape=cloth|A gangster's suit with white stripes. People remember it, so witnesses can describe you.
 suit_ready|Ready-made suit|14.75|4.50|2.3|2|outfit=suit_ready style=plain|dry who_m shape=cloth|A cheap suit from a store. It does not fit well, but you look respectable.
 suit_salesman|Salesman's brown suit|11.00|3.00|2.2|1|outfit=salesman style=plain disguise=salesman|dry who_m shape=cloth|A worn brown suit. You look like a traveling salesman, and nobody remembers you.
@@ -33,7 +33,7 @@ leather_jacket|Leather jacket|11.50|4.20|2|1|outfit=leather_jacket style=work ar
 trousers_riding|Riding breeches and boots|13.00|4.50|2.4|1|outfit=riding style=rich|tailor shape=cloth|Riding clothes. You look like somebody who owns horses.
 swimsuit|Wool bathing suit|1.95|.40|.4|1|outfit=swimsuit|dry shape=cloth|For swimming at White Rock or in the hot springs.
 fedora|Felt hat|3.50|1.10|.15|2|hat=fedora|tailor dry shape=hat|An ordinary man's hat. Pull it down, and it hides part of your face.
-hat_grey|Grey Stetson|9.50|3.50|.2|1|hat=stetson style=law|tailor shape=hat|A sheriff's kind of hat. From a distance people take you for a lawman.
+hat_grey|Gray Stetson|9.50|3.50|.2|1|hat=stetson style=law|tailor shape=hat|A sheriff's kind of hat. From a distance people take you for a lawman.
 beret|Knitted beret|.89|.25|.06|2|hat=beret gift=7 fame=.03|dry who_w shape=hat|A soft wool hat. Bonnie likes to wear one.
 > 1933-04-20 | A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now.
 cloche|Cloche hat|2.45|.70|.1|1|hat=cloche mask=.2|dry who_w shape=hat|A small hat that comes down to the eyebrows and hides part of your face.

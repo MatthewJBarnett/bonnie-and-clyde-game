@@ -26,7 +26,7 @@ $ This is the hotel switchboard. Do you want to make a call?
 * room_good suite_night phone_local phone_long telegram shoeshine letter
 ! till=60-160 casino=220-520 loads=2 load_s=8 alarm=70 guards=2 customers=7 armed=1 hard=3 cooldown=14 severity=2.1 fame=5 bounty=90 sympathy=2 table=hotel items=2-3 tips=marco_bellini_secret
 ? room_412|140-260 bonds*1|any|pick=2|marco_bellini_secret|Mr. Whitlock's secret room, number 412. There is cash in an envelope, and the bank's real account books.
-~ Real rooms are two dollars here and the guests are taxed forty per cent for the carpet. Factor 1.4 applies to goods, not to room prices.
+~ Real rooms are two dollars here and the guests are taxed forty percent for the carpet. Factor 1.4 applies to goods, not to room prices.
 
 dallas_cafe|cafe|marco_bellini|6-23|-|1
 $ Sit down. You look hungry. What can I get you?
@@ -57,7 +57,7 @@ $ I sell nails, rope, lamp oil and guns. What do you need?
 ~ The back lock froze four winters ago and was never fixed. After hours it opens to a shoulder (power 0).
 
 dallas_tailor|tailor|anton_lindqvist|9-18|sun|1.1
-$ Stand still and turn round, please. Who made this suit? It does not fit you.
+$ Stand still and turn around, please. Who made this suit? It does not fit you.
 + suit*3 suit_chalk*1 evening_clothes*1 dress_evening*2 suit_ladies*2 dress_red*1 fur_collar_coat*2 overcoat*3 leather_jacket*1 trousers_riding*1 fedora*4 hat_grey*1 cloche*3 gloves*4 silk_stockings*6 cufflinks*2 spectacles*2
 * alterations press_suit mend_clothes
 ! till=22-60 office=70-190 loads=1 load_s=8 alarm=85 guards=0 customers=2 armed=0 hard=2 cooldown=9 severity=1.4 fame=2 bounty=20 sympathy=-2 table=tailor items=1-3

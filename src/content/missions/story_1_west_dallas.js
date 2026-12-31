@@ -134,7 +134,7 @@ mission(C,'st_01b_good_cup','The Cup on the Drainer','12 February 1930','st_01_h
   go({spawn:'teller'},'The policemen are getting out of the car. Meet them at the road, before they reach the door',{onFoot:true,radius:4,timeLimit:60,onFail:{flags:{st_teller_at_door:true}}}),
   ...branch([['st_teller_at_door',talk(`teller: Good morning, Mrs. Parker. I'm Captain Teller. I'm looking for a car thief called Clyde Barrow.
    emma: He isn't here, Captain.`)]],[talk(`teller: Good morning, Miss Parker. I'm Captain Teller. I'm looking for a car thief called Clyde Barrow. Is he in your house?`)]),
-  pick('Captain Teller is walking towards the house, and Clyde is still inside.',[
+  pick('Captain Teller is walking toward the house, and Clyde is still inside.',[
    ['lie','"There\'s nobody here but Mama and me, Captain."','',{st_lied_teller:true}],
    ['stall','Ask to see his search warrant, and read all of it out loud, to give Clyde time','',{st_read_warrant:true}],
    ['shout','Shout, "Clyde, run!"','',{st_shouted:true}]]),
@@ -351,7 +351,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
   st('wait',{seconds:14,hour:22,objective:'Wait until ten o\'clock and watch the window',say:`clyde: The lamp in the bedroom is on. Mr. Priddy has gone up to bed.
    clyde: Raymond and Frankie are knocking at the door. Now Mr. Priddy is coming down with the lamp.`}),
   pick('A policeman is coming up the street and trying the door of every shop. The Priddys\' store is the fifth.',[
-   ['quiet','Do nothing, and hope that he turns round','',{st_sat_still:true}],
+   ['quiet','Do nothing, and hope that he turns around','',{st_sat_still:true}],
    ['horn','Sound the horn once, to warn Raymond and Frankie','',{st_touched_horn:true}],
    ['lead','Drive past him with one headlight off, so that he comes after you','lead',{st_led_constable:true}]],{timeLimit:15,spawn:[ped('nightman','deputy',R('grapevine_store',34,4),{name:'Night constable',behavior:'wander',faction:'civilian',essential:true})]}),
   jump('shot'),

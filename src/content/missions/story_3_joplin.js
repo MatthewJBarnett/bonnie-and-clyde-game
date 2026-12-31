@@ -215,7 +215,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
    ['poem','The poem','',{st_saved_poem:true}],
    ['film','The film with the photographs','',{st_saved_wrong_roll:true}],
    ['blanche_bag','Blanche\'s Bible, with her marriage license inside','',{st_saved_blanche_bag:true}]]),
-  st('enter',{vehicle:'getaway',failMessage:'The police have come round the back of the house.',objective:'Get in the car',timeLimit:45}),
+  st('enter',{vehicle:'getaway',failMessage:'The police have come around the back of the house.',objective:'Get in the car',timeLimit:45}),
   cut('',[shot('@blanche',[-5,1.6,-7],'@blanche',4,`blanche: Snowball! Where are you? Come back!
     buck: Blanche! Leave the dog! Get in the car!`,{near:'joplin_hideout',fov:40,to:[2,0,2]})],{place:[act('blanche',R('joplin_hideout',55),null,'run')]}),
   swap('clyde'),

@@ -4,8 +4,8 @@ const TX=['texas'];
 export default [
 // The Blue Lantern was robbed, or another house that rings no police. The amount is not in here: the economy knows what is owed and takes it when enc_mob_paid is set (BCEconomyTrunks.cpp).
 enc('green_packard','The Debt Collector',W('town',['texas','missouri','louisiana','oklahoma']),
- [ped('grey_gloves','gangster','Man in grey gloves',undefined,{faction:'criminal'}),ped('young_man','gangster','Young man with a toothpick',n('grey_gloves',2,1),{faction:'criminal'}),car('packard','packard',n('grey_gloves',5,3,{snap:'road'}))],[
- go('grey_gloves','Talk to the man in grey gloves beside the green Packard',{radius:6}),
+ [ped('grey_gloves','gangster','Man in gray gloves',undefined,{faction:'criminal'}),ped('young_man','gangster','Young man with a toothpick',n('grey_gloves',2,1),{faction:'criminal'}),car('packard','packard',n('grey_gloves',5,3,{snap:'road'}))],[
+ go('grey_gloves','Talk to the man in gray gloves beside the green Packard',{radius:6}),
  say('grey_gloves: You robbed one of our places. My employers want sixty cents back out of every dollar you took.','grey_gloves: We never call the police. If you pay me now, the matter is closed. If you refuse, the two men in my car will see to it.'),
  ...fork('He hands you a typed card with the amount you owe.',
   ['pay','Pay the amount on the card',{flags:{enc_mob_paid:true}},[say('grey_gloves: Thank you. That settles it. Nobody of ours will trouble you about this robbery again.')]],
@@ -13,7 +13,7 @@ enc('green_packard','The Debt Collector',W('town',['texas','missouri','louisiana
   ['no','Refuse to pay',{},[say('young_man: Do I call the others?','grey_gloves: Yes. They refuse to pay.'),st('eliminate',{keys:['heavy_a','heavy_b'],objective:'Fight the two men from the Packard',spawn:[foe('heavy_a','gangster','Man from the back seat',n('packard',-2,1),'colt45'),foe('heavy_b','gangster','Man from the back seat',n('packard',2,2),'revolver')]}),say('grey_gloves: You still owe the money. I will be back for it with more men.')]])],{weight:14,cooldownHours:96,requires:{flags:{enc_mob_hunt:true}}}),
 enc('hazel_lobby','The Lobby Piano',W('town',TX,{near:['dallas_theatre'],hours:[0,1]}),
  [res('hazel','woman_town','Hazel Quinn','hazel_quinn',undefined,{behavior:'sit'}),prop('piano','pump_organ',n('hazel',0,1))],[
- go('hazel','Find out who is playing the piano in the closed picture house',{onFoot:true}),
+ go('hazel','Find out who is playing the piano in the closed picture show',{onFoot:true}),
  say('hazel: The theater is closed, but you can sit down if you like.','hazel: I used to play the piano here for the silent pictures. Now the pictures have sound, so they only keep me for the lobby.','hazel: A theater in Chicago still wants a pianist. They wrote to me a month ago, and I haven\'t answered.'),
  ...fork('What do you say to Hazel?',
   ['go','Tell her to go to Chicago',{opinion:{hazel_quinn:6},flags:{enc_hazel_go:true}},[say('hazel: It would be steady work. But there\'s a man in Dallas I\'d have to leave, and we have never even dared to talk to each other.','hazel: You\'re right, though. I\'ll write to Chicago tonight and take the train.')]],
@@ -30,9 +30,9 @@ enc('hazel_train','The 1:10 to Chicago',W('town',TX,{near:['dallas_station'],hou
 enc('dunning_watch','One Minute\'s Start',W('town',TX,{near:['dallas_market','dallas_cafe','dallas_police'],hours:[7,11]}),
  [res('dunning','deputy','Sgt. Walt Dunning','walt_dunning')],[
  go('dunning','Talk to the policeman at the shop window',{radius:5,onFoot:true}),
- say('dunning: I know who you are, so don\'t turn round. My name is Sergeant Dunning, and I ought to arrest you.','dunning: But I don\'t want any shooting in a street full of people. I\'m going to wind my watch, and that takes a minute. If you\'re still here when I\'m done, I\'ll arrest you.'),
+ say('dunning: I know who you are, so don\'t turn around. My name is Sergeant Dunning, and I ought to arrest you.','dunning: But I don\'t want any shooting in a street full of people. I\'m going to wind my watch, and that takes a minute. If you\'re still here when I\'m done, I\'ll arrest you.'),
  ...fork('Sergeant Dunning is winding his watch.',
-  ['thanks','Leave quietly',{heat:-1,opinion:{walt_dunning:4}},[st('goto',{at:n('dunning',70,40),radius:18,timeLimit:60,failMessage:'You were still in the street when Sergeant Dunning turned round.',objective:'Leave the street within one minute'})]],
+  ['thanks','Leave quietly',{heat:-1,opinion:{walt_dunning:4}},[st('goto',{at:n('dunning',70,40),radius:18,timeLimit:60,failMessage:'You were still in the street when Sergeant Dunning turned around.',objective:'Leave the street within one minute'})]],
   ['name','Tell him about a local boy who has started stealing',{opinion:{walt_dunning:10},sympathy:2,heat:-1},[say('dunning: I know that boy\'s mother. I\'ll go and talk to him tonight, before he does something I have to arrest him for.','dunning: Thank you for telling me. Leave by the side street. There\'s no policeman on it.')]],
   ['price','Offer him a bribe',{opinion:{walt_dunning:-15},heat:1},[say('dunning: I\'ve been a policeman for twenty-six years, and I\'ve never taken a bribe.','dunning: I gave you a chance and you insulted me. You\'re under arrest.'),st('escape',{heatBelow:1,objective:'Get away from Sergeant Dunning'})]])],{weight:4,cooldownHours:240,requires:{afterDay:20}}),
 enc('ten_oh_five','The 10:05',W('town',TX,{near:['dallas_station'],hours:[9,11]}),
@@ -64,7 +64,7 @@ enc('phone_rings','The Ringing Telephone',W('town',TX,{near:['dallas_hotel','dal
  [prop('booth','telephone_booth')],[
  go('booth','Go to the ringing telephone booth',{radius:5,onFoot:true}),
  act('booth','Answer the telephone','Answer the telephone',1),
- say('Mabel, on the line: Don\'t say your name, because someone may be listening. I\'m a telephone operator, and I know who you are.','Mabel, on the line: The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They\'re looking for a grey Ford.','Mabel, on the line: Don\'t drive over the viaduct tonight. Cross the river on foot, by the Hooverville camp.'),
+ say('Mabel, on the line: Don\'t say your name, because someone may be listening. I\'m a telephone operator, and I know who you are.','Mabel, on the line: The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They\'re looking for a gray Ford.','Mabel, on the line: Don\'t drive over the viaduct tonight. Cross the river on foot, by the Hooverville camp.'),
  ...fork('The operator is still on the line.',
   ['heed','Do as she says and keep off the viaduct',{heat:-1},[to('hoover_camp','Cross the river on foot by the camp',{onFoot:true,radius:40})]],
   ['why','Ask why she is helping you',{opinion:{mabel_dunning:8}},[say('Mabel, on the line: I\'ve worked here for nineteen years. I put through the calls when the police set a trap, and then I read in the paper who was killed.','Mabel, on the line: I don\'t want to read that again tomorrow, about you or about them. Please stay away from the viaduct.')]])],{weight:5,cooldownHours:160,requires:{afterDay:60}}),
@@ -164,7 +164,7 @@ enc('baby_blue','Curtis\'s Car',W('town',TX,{near:['west_dallas_scrap'],hours:[1
  ...fork('The other door is open.',
   ['sit','Sit with him and say nothing',{opinion:{tully_banks:16}},[talk(st('survive',{seconds:35,objective:'Sit with him'}),'tully: You hear that knock? It\'s the number three cylinder. Curtis always meant to fix it, so I\'ve left it the way it was.','tully: I sit here for an hour or so, and then I go in to dinner. It\'s easier with somebody here.')]],
   ['tune','Offer to repair the number three cylinder',{opinion:{tully_banks:-4}},[say('tully: No! Don\'t touch it. The engine sounded like that when Curtis drove it, and I want it left that way.')]],
-  ['drive','Ask him to drive the car round the yard',{opinion:{tully_banks:22},flags:{enc_tully_drove:true}},[talk(st('follow',{key:'tully',path:[n('tully',20,0),n('tully',20,16),n('tully',0,16)],min:0,max:30,objective:'Walk beside the car'}),'tully: I\'ve never driven it since he died. It still goes into second gear!'),say('tully: That\'s enough for this year. I\'m glad you made me do it. Do you want some turkey? There\'s plenty.')]])],{weight:7,once:true}),
+  ['drive','Ask him to drive the car around the yard',{opinion:{tully_banks:22},flags:{enc_tully_drove:true}},[talk(st('follow',{key:'tully',path:[n('tully',20,0),n('tully',20,16),n('tully',0,16)],min:0,max:30,objective:'Walk beside the car'}),'tully: I\'ve never driven it since he died. It still goes into second gear!'),say('tully: That\'s enough for this year. I\'m glad you made me do it. Do you want some turkey? There\'s plenty.')]])],{weight:7,once:true}),
 enc('river_rising','The Flood',W('camp',TX,{near:['wd_camp','hoover_camp'],weather:['storm','rain'],months:[3,4,5,6,10]}),
  [res('lupe','woman_town','Lupe Ortega','lupe_ortega'),ped('grandma','woman_town','Doña Chavela',n('lupe',14,18),{behavior:'sit'}),ped('sleeper','hobo','Man asleep in a crate',n('lupe',-10,20),{behavior:'cower'}),pick('bag_a','sandbag','A sandbag',n('lupe',-5,-5)),pick('bag_b','sandbag','A sandbag',n('lupe',-6,-6)),pick('bag_c','sandbag','A sandbag',n('lupe',-7,-4)),prop('gap','sandbags',n('lupe',4,13))],[
  go('lupe','Talk to Lupe Ortega at the flooded shacks'),

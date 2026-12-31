@@ -121,7 +121,7 @@ tell I need to work eight weeks without missing a shift. Then the job's permanen
 win got a permanent job on the night shift
 lose lost the job on the night shift
 
-boss|.9 crook|office respectable quiet_end|crew:3 two_men;tally:favours:5 favours;cash:60000 war_chest
+boss|.9 crook|office respectable quiet_end|crew:3 two_men;tally:favours:5 favors;cash:60000 war_chest
 say If you have a problem in this town, you can come to me.
 tell I want everybody in this town to ask me before they do anything.
 win became the most powerful crook in town

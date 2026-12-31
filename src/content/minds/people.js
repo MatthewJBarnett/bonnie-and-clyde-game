@@ -115,13 +115,13 @@ nan_talley|Nan Talley|woman_town|33|f|relief_camp|relief_camp|citizen|6 2 7 8 6 
 # Ben's wife. Every night she counts how much money they have left.
 
 grady_fenn|Grady Fenn|worker|40|m|home:west_dallas:east|west_dallas_store|citizen|5 4 5 5 6 3 5|4 4 5 4|1|keep_house|mouths=3
-# He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so that the neighbours will not find out.
+# He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so that the neighbors will not find out.
 
 lottie_gray|Lottie Gray|woman_town|24|f|home:gibsland:east|gibsland_church|citizen|5 3 6 6 5 5 6|3 1 4 7|8|marathon|job=gibsland_cafe
 # A waitress who wants to win the dance marathon and see the Pacific.
 
 simon_ackley|Simon Ackley|man_town|56|m|home:boise_city:north|boise_store|citizen|3 3 8 6 4 8 3|5 1 3 4|18|settle_up|job=kansas_grain
-# He signed for a neighbour's loan. The neighbour left for Oregon, and now Simon has to pay it.
+# He signed for a neighbor's loan. The neighbor left for Oregon, and now Simon has to pay it.
 
 frieda_moss|Frieda Moss|woman_town|48|f|home:joplin:west|joplin_station|citizen|6 2 8 8 4 7 5|3 1 2 6|14|feed_street|job=joplin_station
 # She sells coffee at the station. If a man has no money, she gives it to him for nothing.

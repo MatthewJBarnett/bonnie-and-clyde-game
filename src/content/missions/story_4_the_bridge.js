@@ -359,7 +359,7 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
     > unless cast buck
     henry_b: "Gone but not forgotten."
     > unless cast buck`,{near:'cotton_gin',fov:30})],{music:'romance',spawn:[who('cumie','Cumie Barrow','woman_town',R('cotton_gin',-3,4),'cumie_barrow'),who('henry_b','Henry Barrow','farmer',R('cotton_gin',-5,4),'henry_barrow'),who('emma','Emma Parker','woman_town',R('cotton_gin',-1,5),'emma_parker'),parked('fam','ford_model_a','cotton_gin',-12)],place:[act('clyde',R('cotton_gin',0,2),'cumie')]}),
-  use('@cumie','Hold your hands round the candle','The wind is blowing out the candle. Stand close round the cake, so that it keeps burning until Cumie sees it',{hold:5,timeLimit:40,weather:'storm',onFail:{flags:{st_candle_out:true}}}),
+  use('@cumie','Hold your hands around the candle','The wind is blowing out the candle. Stand close around the cake, so that it keeps burning until Cumie sees it',{hold:5,timeLimit:40,weather:'storm',onFail:{flags:{st_candle_out:true}}}),
   ...branch([['st_candle_out',talk(`clyde: I'm sorry, Mama. The wind blew it out.
    cumie: I saw it before it went out, Clyde.`)]],[talk(`cumie: I wished you would come, Clyde, and you're here.`)]),
   use('@emma','Walk to your mother','Emma is worried about Bonnie\'s leg. Walk to her, to show her that you can',{hold:0,say:`emma: You can hardly walk, Bonnie! And you're so thin!

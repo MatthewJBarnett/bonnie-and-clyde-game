@@ -10,7 +10,7 @@ The Ford V-8 is the best car I've ever driven.
 Don't sit with your back to the window. Somebody could shoot you from the street.
 I used to play the saxophone. I'd like to get another one.
 > idle mood:hunted
-I've seen that grey Plymouth twice now. It's following us, so let's go.
+I've seen that gray Plymouth twice now. It's following us, so let's go.
 We've stayed here too long. Pack your things.
 > idle mood:broke
 We only have four dollars left. We need to rob something soon.
@@ -58,7 +58,7 @@ They shot me in the leg! I can still walk!
 I can't get up! Take the car keys and go!
 I'm bleeding badly. Somebody help me up!
 > revive
-I'm not leaving you here. Put your arm round my neck.
+I'm not leaving you here. Put your arm around my neck.
 Get up. I'll help you to the car.
 > revived
 Thanks. I didn't think you'd get to me in time.

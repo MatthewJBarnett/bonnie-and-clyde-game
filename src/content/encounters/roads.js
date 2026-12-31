@@ -117,8 +117,8 @@ enc('felled_tree','The Tree Across the Road',W('road',['louisiana','arkansas','m
 enc('lamp_man','The Old Man\'s Warning',W('road',['louisiana','arkansas','missouri'],{night:true}),
  [ped('caller','farmer','Man with a lantern'),prop('lamp','lantern',n('caller',1,0))],[
  go('caller','Talk to the old man with the lantern. You have met him before'),
- say('caller: Turn round! There\'s a roadblock behind the bend, with eight policemen and a chain across the road!','caller: They made me come and hold the lantern for them. I said I had to fetch some oil, so that I could warn you.','caller: You let me go that night at the tree, and now we\'re even. Turn off your lights and go back.'),
- on(to(n('caller',-160,120),'Turn round and drive back without lights',{radius:60}),{sympathy:1})],{once:true,requires:{flags:{enc_lamp_man:true},afterDay:day(1933,3,1)}}),
+ say('caller: Turn around! There\'s a roadblock behind the bend, with eight policemen and a chain across the road!','caller: They made me come and hold the lantern for them. I said I had to fetch some oil, so that I could warn you.','caller: You let me go that night at the tree, and now we\'re even. Turn off your lights and go back.'),
+ on(to(n('caller',-160,120),'Turn around and drive back without lights',{radius:60}),{sympathy:1})],{once:true,requires:{flags:{enc_lamp_man:true},afterDay:day(1933,3,1)}}),
 // 13: Hamer
 enc('cold_camp','Hamer\'s Camp',W('wild',['texas','louisiana','oklahoma','missouri','arkansas'],{hours:[4,7]}),
  [prop('fire','campfire'),prop('seat','crate',n('fire',2,0)),pick('cup','tin_cup','Tin cup',n('fire',2,1))],[
@@ -135,7 +135,7 @@ enc('hamer_change','Hamer\'s Answer',W('road',['texas','louisiana'],{hours:[6,20
  [prop('post','fence_post'),pick('coin','silver_coins','Quarter',n('post',0,0.4))],[
  go('post','Look at the coin on the fence post',{radius:5}),
  on(get(['coin'],'Take the quarter'),{money:0.25}),
- act('post','Read the paper that was wrapped round it','Read the note. It says: THE STATE OF TEXAS PAYS FOR MY COFFEE. F. HAMER',2)],{once:true,requires:{flags:{enc_hamer_note:true}}}),
+ act('post','Read the paper that was wrapped around it','Read the note. It says: THE STATE OF TEXAS PAYS FOR MY COFFEE. F. HAMER',2)],{once:true,requires:{flags:{enc_hamer_note:true}}}),
 // 14
 enc('wrong_medicine','The Medicine Show',W('camp',['oklahoma','texas'],{hours:[17,22],weather:DRY}),
  [ped('prof','man_town','Professor Alonzo Dent'),prop('drum','barrel',n('prof',2,0)),ped('listener','farmer','Man in the crowd',n('prof',0,5),{count:4,spread:5}),ped('wife','woman_town','Woman with an empty bottle',n('prof',5,4))],[

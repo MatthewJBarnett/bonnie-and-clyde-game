@@ -195,7 +195,7 @@ Shut the door, please. I'm trying to keep the store warm.
 We're selling a lot of blankets this week.
 > gossip
 The bank wants its loan back, but my customers can't pay me what they owe.
-A man came in asking about a couple in a grey car. I think he was a policeman.
+A man came in asking about a couple in a gray car. I think he was a policeman.
 The rent's gone up, and I have fewer customers every month.
 People used to buy a pound of coffee. Now they buy a quarter of a pound.
 I had a boy working here, but I can't afford to pay him now.

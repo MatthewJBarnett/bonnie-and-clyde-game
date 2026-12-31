@@ -28,7 +28,7 @@ q I go to the Blue Lantern every Friday to hear Miss Fontaine sing. I have never
 ? item flowers 1 | Miss Fontaine sings tonight, and I want to give her flowers. Please bring me wild ones. She likes them better than flowers from a shop. | They are beautiful. I will give them to her after the first song.
 
 opal_reeves|Opal Reeves|woman_town|31|f|dallas_hotel|dallas_paper|nosy brave proud secretive
-@ Sharp bob, ink on two fingers, a man's wristwatch, a grey suit she can run in.
+@ Sharp bob, ink on two fingers, a man's wristwatch, a gray suit she can run in.
 ~ 1.02 1.2 Fast, dry, educated.
 # Reporter for the Dallas Dispatch. She was hired to write about weddings and now writes about bribery. She is collecting proof against Captain Teller of the police.
 * 0-1 home write; 1-7 home sleep; 7-8 dallas_cafe eat; 8-12 work write; 12-13 dallas_cafe eat; 13-15 dallas_court write; 15-19 work write; 19-22 dallas_jazz listen; 22-24 work write; 10-13 dallas_mansion talk sun
@@ -56,7 +56,7 @@ b [1933-04] When we print one of your poems, we sell six thousand more papers. D
 ? letter walt_dunning | Sergeant Dunning can't be seen talking to a reporter, so he won't take my calls. Please give him this letter, and nobody else. | He read it? Good. I asked him to help me prove that his captain takes bribes.
 
 walt_dunning|Sgt. Walt Dunning|deputy|52|m|home:dallas:west|dallas_police|lawful honest brave loyal
-@ Heavy, grey, tired-eyed, uniform brushed thin, a pocket watch.
+@ Heavy, gray, tired-eyed, uniform brushed thin, a pocket watch.
 ~ .85 .85 Slow and level. Never raises his voice.
 # Twenty-six years with the Dallas police. He was passed over for promotion five times, because he won't take bribes. He knew Clyde as a boy in West Dallas.
 * 0-6 home sleep; 6-7 dallas_cafe eat; 7-11 dallas walk; 11-12 dallas_market walk; 12-13 dallas_cafe eat; 13-17 work write; 17-18 dallas_boxing watch mon; 17-18 dallas_barber sit; 18-21 home porch; 21-24 home sleep; 17-18 dallas_pawn drink tue; 9-12 west_dallas_church pray sun
@@ -123,7 +123,7 @@ o Give me the count again, boys. We're starting too slow.
 r Hardly anybody comes out in the rain. The house will be half empty tonight.
 h I sang two shows in this heat last night, and I nearly fainted.
 x Whoever robbed this place, the boss took the money out of the band's pay. Was it you?
-t You did me a favour and you never asked for anything back. I won't forget it.
+t You did me a favor and you never asked for anything back. I won't forget it.
 k I knew somebody who worked with the man you killed. I'm singing for him tonight, so please don't stay.
 p Get up on the stage with the chorus. The police never look at the back row.
 q My song says things about the men who run this place. They come every week, and not one of them has noticed.
@@ -146,7 +146,7 @@ g Good day, brother, sister. Mind that case, please. My horn's in it.
 g I play at the church in the morning and at the jazz hall at night. Come to either one.
 w Sit down by me. I'll play you something I wrote myself.
 c I forgive you, because I have to. I still don't want you near me.
-m I practise hymns at this hour. The jazz can wait until tonight.
+m I practice hymns at this hour. The jazz can wait until tonight.
 n We start at midnight. It's a dollar for the table.
 o Let me finish this tune, and then we can talk.
 r Wet weather's bad for my horn. The pads swell up and the notes come out wrong.
@@ -263,7 +263,7 @@ k That watch belonged to the man you killed. I won't buy it. Take it off my coun
 p Sergeant Dunning is in my shop, drinking coffee. Come back in half an hour, or go out through the coal chute.
 q That ring in the case belonged to my wife. The tag says forty dollars, but I never sell it.
 + sm_robbery_paste The pearls we found in Joplin were glass. My wife's real pearls are with Mr. Whitlock, the banker.
-> septimus_clore Septimus Clore, the jeweller in Joplin, sells glass and calls it pearls. He also has himself robbed, for the insurance.
+> septimus_clore Septimus Clore, the jeweler in Joplin, sells glass and calls it pearls. He also has himself robbed, for the insurance.
 > constance_whitlock Mrs. Whitlock, the banker's wife, sells me her silver. She comes in by the alley and wears a veil, so that nobody knows.
 ! robbery joplin_jeweler trust:35 | Neosho Jewelers in Joplin has a new load of stones, insured for twice what they are worth. The owner won't be sorry if you rob him.
 ! lore search:dallas_pawn | The second ledger lists the wedding rings he has taken in. Next to forty-four of them he has written in red: "Returned. Told her she had already paid."
@@ -325,12 +325,12 @@ q Some Sundays I go to a chapel across the river, in West Dallas. There's a man 
 ^ sm_robbery_express | home:west_dallas:south | west_dallas_church | 0-7 home sleep; 7-9 home cook; 9-12 work write; 12-13 west_dallas_store eat; 13-16 work talk; 16-18 home porch; 18-19 home eat; 19-22 home read; 22-24 home sleep; 10-12 work sing sun
 
 alma_reed|Alma Reed|woman_town|46|f|dallas_mansion|dallas_mansion|loyal kind proud secretive
-@ Black, tall, starched grey uniform, burn scars on both forearms, reading glasses in the apron.
+@ Black, tall, starched gray uniform, burn scars on both forearms, reading glasses in the apron.
 ~ .9 .95 Short and flat upstairs, warm in the kitchen.
 # The Whitlocks' cook for nine years. She gives the leftovers from their dinners to hungry people in the alley.
 * 0-5 home sleep; 5-6 home pray; 6-9 work cook; 9-10 dallas_market shop; 10-14 work cook; 14-15 home write; 15-20 work cook; 20-21 home wash; 21-22 home read; 22-24 home sleep; 9-15 west_dallas_church sing sun; 14-18 dallas_barber talk thu
 & constance_whitlock feels sorry for her 40; harlan_whitlock cooks for him, dislikes him -25; bessie_tate best friend 75; marco_bellini he wants her biscuit recipe 35; moses_tate thinks well of him 60; ida_moon lets her in at the kitchen door 45; mae_caldwell cousin 60; eli_greer sings in his choir 55
-g The kitchen door's round the side. What do you want here?
+g The kitchen door's around the side. What do you want here?
 g You must be cold. Come and stand by the stove.
 w I kept a plate for you, under that bowl. Eat it before anybody comes down.
 c The Whitlocks aren't at home, and I'm not allowed to let you in.
@@ -378,13 +378,13 @@ q June Hadley, whom I trained, works in the relief camp near Boise City. She wri
 ? item bandage 3 | The county has cut my supplies in half. Three packs of bandages would be enough for the river camp this week. Can you get them? | Thank you. That's enough until Sunday.
 
 knuckles_doyle|Knuckles Doyle|gangster|50|m|dallas_boxing|dallas_boxing|brave greedy loyal crooked
-@ Broken nose, cauliflower ears, cardigan, a towel round his neck.
+@ Broken nose, cauliflower ears, cardigan, a towel around his neck.
 ~ .75 1 Gravelly, a little Irish.
 # Runs the boxing gym in Dallas. He takes bets, lends money at high interest and trains poor boys for nothing. Former boxer who lost his big fight in 1911.
 * 0-7 home sleep; 7-8 work eat; 8-13 work train; 13-14 dallas_cafe eat; 14-19 work train; 19-20 dallas_speakeasy talk; 20-24 dallas_speakeasy drink; 9-11 home sleep sun; 13-18 kansas_racetrack watch sat
 & marco_bellini friend 45; tiny_mazur trained him as a boxer 40; lonnie_tate Lonnie owes him money -5; roy_teller sells him information 5; mags_holloway bets against her 30; roscoe_finn shares the money from fights at the fair 30; sol_adler pawns his trophies there 15; hazel_quinn niece 70; irene_voss patches up his boxers 45
 g I'm Knuckles Doyle, and this is my gym. Do you want to box or to bet?
-g If you need money, I can lend you some. It's twenty per cent a week.
+g If you need money, I can lend you some. It's twenty percent a week.
 w You can train here whenever you like. You don't have to pay.
 c You owe me money. Until I get it, stay out of my gym.
 m Those boys run five miles every morning before they get breakfast here.
@@ -393,7 +393,7 @@ o Keep your left hand up! Watch his feet!
 r My nose hurts. I broke it six times, and it always hurts before rain.
 h Drink some water between rounds, or you'll fall over in this heat.
 x You robbed my gym? I use that money to feed those boys!
-t I owe you a favour for that, and I always pay what I owe.
+t I owe you a favor for that, and I always pay what I owe.
 k I've seen two men die in the ring, and that was an accident. What you did was murder.
 p There's a drain behind the building, and it's big enough to walk in. It comes out by the river.
 q Don't touch the big trophy on the second shelf. I didn't win it. I keep something in it.
@@ -431,12 +431,12 @@ q If you want to know who has money in this town, watch what gets shipped at nig
 ? item coffee 1 | I've been working since five, and the canteen's closed. Could you get me some coffee? | Thank you. I'll tell you something. If you see a trunk with a brand-new lock on it, there's money inside.
 
 anton_lindqvist|Anton Lindqvist|man_town|63|m|home:dallas:east|dallas_tailor|proud secretive honest
-@ Very thin, tape measure round his neck, white eyebrows, three-piece suit in any weather.
+@ Very thin, tape measure around his neck, white eyebrows, three-piece suit in any weather.
 ~ 1.02 .85 Swedish accent, precise. Fussy about clothes.
 # Tailor to judges and to criminals. He never tells one about the other. He has not spoken to his brother Axel since 1909.
 * 0-6 home sleep; 6-7 home eat; 7-12 work sew; 12-13 work eat; 13-18 work sew; 18-19 dallas_hotel drink; 19-23 home sew; 23-24 home sleep; 10-13 white_rock sit sun; 19-23 dallas_jazz listen sat
 & lila_fontaine makes her stage dresses 65; constance_whitlock alters her old gowns in secret 45; harlan_whitlock owes him for three suits -10; amory_sloane let out his robe twice 10; axel_larsen his brother, no contact since 1909 -30; cecil_monroe made his coat 40; mabel_dunning buys buttons, tells him the news 45
-g Stand still and turn round, please. Who made this suit? It does not fit you.
+g Stand still and turn around, please. Who made this suit? It does not fit you.
 g You wear a forty, but you need a thirty-eight.
 w I sewed a hidden pocket into your jacket. The police will not find it.
 c I have no time for you. I am busy until autumn.
@@ -457,7 +457,7 @@ y I made the coat longer, so your shotgun does not show under it. Try it on.
 ? letter axel_larsen | Please take this letter to Axel at the lumber mill. He is my brother. If he says that he cannot read, do not believe him. I taught him myself. | He read it? And he has kept my old letters all this time? Then I will write to him again.
 
 mabel_dunning|Mabel Dunning|woman_town|55|f|dallas_hotel|dallas_hotel|nosy lawful brave loyal
-@ Stout, cardigan, marks of a headset in her grey hair, knitting, a shotgun in an umbrella case.
+@ Stout, cardigan, marks of a headset in her gray hair, knitting, a shotgun in an umbrella case.
 ~ .98 1.05 Bright switchboard voice, firm underneath.
 # Night telephone operator at the Adolphus Annex and Sergeant Dunning's older sister. She has hidden four witnesses in her room.
 * 0-6 work talk; 6-7 dallas_cafe eat; 7-14 home sleep; 14-17 home sew; 17-18 dallas_market shop; 18-22 home sew; 22-24 work talk; 9-12 west_dallas_church pray sun
@@ -594,7 +594,7 @@ amory_sloane|Judge Amory Sloane|banker|66|m|home:dallas:north|dallas_court|proud
 & harlan_whitlock owns his mortgage and tells him how to rule -20; roy_teller plays golf with him -5; walt_dunning ashamed in front of him 30; opal_reeves reads what she writes about him 25; cole_sutter sends him prisoners, asks no questions 5; cecil_monroe never tips him 15; emma_parker sent her daughter's husband to prison 20; isaiah_booker threw out his case -10
 g I'm Judge Sloane. If you have a case, speak to the clerk first.
 g The court is closed for lunch. Come back at two.
-w Sit down. You're almost the only people who don't want a favour from me.
+w Sit down. You're almost the only people who don't want a favor from me.
 c I could give you thirty days in jail for talking to me like that.
 m I have sixteen cases today, and most of them are drunks.
 n I don't sleep well. I keep thinking about some of my decisions.

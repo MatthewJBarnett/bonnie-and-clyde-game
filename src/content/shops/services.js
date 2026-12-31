@@ -57,7 +57,7 @@ rumour|Stand somebody a drink|.50|.3|rumour=1 opinion=1|Buy somebody a drink, an
 target_range|Twenty-five shots|.25|.3|practice=.05|Twenty-five shots at a target. You learn to aim better.
 fair_game|Three balls, one bottle|.10|.05|game=1|Throw three balls and win a prize. The bottle is hard to knock over.
 bet_window|Two-dollar window|2.00|.3|bet=1|Bet two dollars on a horse or a car.
-plane_hop|Once round the field|1.50|.3|focus=.4 fly=1|A short flight over the county, just for fun.
+plane_hop|Once around the field|1.50|.3|focus=.4 fly=1|A short flight over the county, just for fun.
 plane_out|Out, tonight, low|35.00|2|travel=air heat=-1|A night flight to any other airfield. The police cannot follow you.
 parachute_leaflets|Leaflets dropped|6.00|1|false_trail=.4 fame=2|A pilot drops four hundred leaflets over a town. You can use them to mislead the police.
 newspaper_ad|Notice in the paper|1.50|.2|false_trail=.35 message=1|Send a secret message to your friends, or mislead the police.

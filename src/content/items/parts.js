@@ -28,7 +28,7 @@ car_curtains|Side curtains|2.40|.60|2|1|cover=.4 rain=1|garage shape=cloth|They 
 spotlight|Cowl spotlight|7.20|2.80|2|1|light=1.6|garage shape=machine|A strong lamp on the car. It helps you to find house numbers at night.
 siren|Hand-crank siren|11.50|4.00|3|1|siren=1 disguise=police|quiet hot shape=machine|People think that you are the police and get out of the way.
 car_horn_musical|Three-note horn|3.90|1.30|1.2|1|horn=1|garage shape=machine|A horn that plays three notes.
-headlamp|Headlamp|2.60|.80|1.6|2|repair=.05 light=1|garage shape=machine|Replaces a broken headlamp.
+headlamp|Headlamp|2.60|.80|1.6|2|repair=.05 light=1|garage shape=machine|Replaces a broken headlight.
 windscreen|Pane of windshield glass|4.40|1.20|7|1|repair=.08 glass=1|garage shape=plate|Replaces a broken windshield.
 door_ford|Ford door|6.50|2.40|16|1|repair=.12|garage hot shape=machine|Replaces a damaged door. It comes from a wrecked Ford, and the color does not match.
 spare_plates|Stolen license plates|2.50|1.00|.4|6|plate=1|quiet hot shape=plate|Change your license plates, and the police will look for the wrong car.

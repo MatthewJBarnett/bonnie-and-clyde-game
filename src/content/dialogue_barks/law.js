@@ -22,7 +22,7 @@ Stand still and show me your hands.
 What are you doing here?
 Stay where you are, please. What's your name?
 You there! Come here a minute!
-You aren't allowed in here. Turn round and leave.
+You aren't allowed in here. Turn around and leave.
 Don't take another step!
 I've got some questions for you. Stand still.
 Stop! What have you got in that bag?
@@ -75,11 +75,11 @@ Keep them busy while I load!
 My gun's empty!
 Give me a few seconds! I'm loading!
 > flank
-Go round the side and get behind them!
+Go around the side and get behind them!
 I'll go round to the left!
-I'm going round the back!
+I'm going around the back!
 You keep them here! I'll go behind them!
-Two of you, go round the other side!
+Two of you, go around the other side!
 > cover
 Get down! Get behind something!
 Get behind the car!
@@ -196,9 +196,9 @@ Who's there? Come out where I can see you.
 Check that lock. Somebody left it open last night.
 > fog
 I can hear a motor, but I can't see a car in this fog.
-Turn your headlamps on, please. Nobody can see you in this fog.
+Turn your headlights on, please. Nobody can see you in this fog.
 > recognise
-Don't look round. {o} is sitting at the counter.
+Don't look around. {o} is sitting at the counter.
 > greet time:morning
 Good morning. Is everything all right here?
 Good morning. I've just come on duty.

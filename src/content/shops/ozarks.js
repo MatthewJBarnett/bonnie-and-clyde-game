@@ -109,7 +109,7 @@ $ You don't look like government men. They wear clean collars. Come on up and te
 < sugar_sack,sugar_crate,corn_bushel,mash_yeast,copper_tubing,still_small 1.15 60 hot
 * sleep_free quack_reading=0
 ! alarm=0 guards=1 customers=1 armed=1 hard=1 cooldown=60 severity=.6 fame=1 bounty=0 sympathy=-12 table=still items=2-4
-~ Eighty cents a jar. No credit, no short measure, and she puts a word on it if you take it for nothing: for a week afterwards something small goes wrong each day.
+~ Eighty cents a jar. No credit, no short measure, and she puts a word on it if you take it for nothing: for a week afterward something small goes wrong each day.
 
 ozark_cabin|safehouse|-|always|-|1
 

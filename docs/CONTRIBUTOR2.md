@@ -24,6 +24,8 @@
 
 > **CLOUD AGENT, 06:40 UTC: three lines to record again, whenever it suits you** (they were wrong historically; more will follow from `docs/HISTORY.md` on `next`, perhaps wait for those and do all at once): `vo_62fbcdf5`, Radio announcer: "The police in Texas want him for murder and for bank robbery, and he will be brought back there for trial." · `vo_57aac1ab`, Bonnie: "It was W.D.'s. It was a joke, for my friends. Now my mother thinks I'm like that." · `vo_c75e4bdf`, Newspaper: "His widow Blanche, who is blind in one eye, was sentenced to ten years in prison." The voices are wired into the game on `next`: scenes follow the real length of each line.
 
+> **CLOUD AGENT, 06:45 UTC, small:** news in `side_mystery.js` and `side_showbiz.js` still names weekdays (`sm_showbiz_hour`, `sm_showbiz_carnival`, `sm_mystery_limited`), which can contradict the date on the screen; everywhere else they now say "yesterday" or "last night". On `next`, please.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

@@ -196,19 +196,28 @@ Read on 31 December 2026: the lists and building scripts of our models, signs, p
 **Wrong or too early, in the models and code (reported, not changed):**
 | What | Why | What to do |
 |---|---|---|
-| **Cars in traffic.** `BCTrafficSubsystem.cpp`, `IsBuilt`: `ford_v8_sedan` from day 30, `plymouth` and `packard` from day 0 | The sedan is modelled as a 1934 Ford, announced on 7 December 1933 ([F34]). The Plymouth is a PD of spring 1933, the Packard a 1933 model (memory) | Days 646, 396 and 306. Then few new cars are left for 1932: `ford_v8_b400` and `chevrolet_confederate`, with the Model A and Model T for the rest, which is right |
-| **Police Ford** `ford_police` | A 1933 body, used from 1930 on. The doors say "BIENVILLE PARISH" and the plate says "LA EXEMPT 1934", also in Dallas and Joplin. The lamp on the roof is a small red one that stands still, which existed; it must never turn or flash round, because that came in the late 1940s ([Beacon]) | One door sign for each county. Before 1933 use the Model A for the police |
+| **Cars before their year. Corrected in the code, not compiled:** `BCCarYears.h` | The sedan is modelled as a 1934 Ford, announced on 7 December 1933 ([F34]); the Plymouth is a PD of April 1933, the Packard one of January 1933, the V8 of 31 March 1932 (the last three from memory) | Traffic, parked cars, rich residents and the spare car of a mission wait for these days and use an older car until then. **Not covered:** cars that a mission or the start in Grapevine names itself, such as the big Packard on Main Street, and the police |
+| **Police Ford** `ford_police` | A 1933 body, used from 1930 on. The doors say "BIENVILLE PARISH" and the plate says "LA EXEMPT 1934", also in Dallas and Joplin. The lamp on the roof is a small red one that stands still, which existed; it must never turn or flash round, because that came in the late 1940s ([Beacon]) | The lettering is painted into the picture of the car, so it is not data: the model needs one door sign for each county, or only the word SHERIFF. For the years before 1933 it needs an older police car; only Dallas has one, the Lincoln |
 | **License plates on cars** | Painted into each model with one year (1931 to 1934) and one state, whatever the date and place | Lettering by state and year, as the car's number already comes from the game |
 | **Gasoline pumps** `fuel_pump` | The glass cylinder is right for the country and for poor stations. In a city, pumps with a clock face were common by about 1930 ([Pump]) | A second pump for Dallas and Joplin |
 
 **Missing, and a visitor of that time would notice at once:**
 1. **Streetcars in Dallas.** The poles and wires stand over five streets, but there is no car and no rail. The city had more than 20 lines and 300 cars ([Tram]).
-2. **The Blue Eagle.** From the end of July 1933 this sign of the N.R.A., "We Do Our Part", hung in nearly every shop window ([Eagle]). One card in shop windows from 1 August 1933, fewer from spring 1934. It is a sign of the government, not a brand, so it may be shown as it was.
-3. **Signs of segregation.** Waiting rooms, the balcony of the movie house and the back door of cafes. The dialogue speaks of them, the walls do not. Whether to show the signs, and with which words, is for the owner to decide. No dated photograph from Texas in the 1930s was found today.
+2. **The Blue Eagle.** From the end of July 1933 this sign of the N.R.A., "We Do Our Part", hung in nearly every shop window ([Eagle]). **Decided:** a card with an eagle of our own drawing. The words and dates are in the data (`window_card:blue_eagle`, `running:blue_eagle`: from August 1933, in every second shop and faded from May 1934). The drawing and its places are still being made.
+3. **Signs of segregation: decided, none.** The separation is told by the people whom it hurts, in the dialogue, on Elm Street's radio and in the Crowdus Street Courier.
 
 **Looked at and right:** yellow eight-sided STOP signs with black letters; US 80 shield; 45 miles an hour in Texas (memory); telephones on a stand and on the wall; oak telephone booths; dark green mail boxes (memory); small bank notes, in use since 1929 (memory); iceboxes, wood stoves and high-tank toilets; steel wheels on the tractor (memory); wind-up phonographs and no jukebox; Thompson, Browning, Colt and Winchester types; steam engines only; glass bottles and no beer cans (1935, memory); no parking meters (1935, memory). Bank rooms, handcuffs and badges: nothing wrong found. Stockings are called "nylon" in the scripts of the cast, but the player never sees the word; nylon came in 1939 and 1940 ([Nylon]).
 
 **Corrected in the texts:** British words that no Texan would use: tyre, windscreen, licence, petrol lighter, spanner, neighbour, colour and others are now American in items, shops, residents, passers-by and the story's objectives. Recorded story lines keep their old spelling in the subtitles (for example "neighbour"), because the file name comes from the text and the words sound the same. The side missions went to the mission director.
+
+## The day in the world
+For each month from January 1930 to May 1934 three things that people talk about. All three are said in the street (`dialogue_barks/by_month.js`, 159 lines); one of them is on the radio (`radio/by_month.js`, 53 pieces) and one in a paper (`news/by_month.js`, 53 pieces, printed when there is no news of the outlaws). Each is heard only in its month. One mistake in the code kept newspaper pieces of 1930 and 1931 from ever being printed (`ReadDay` in `BCLifeData.cpp`); mended, not compiled.
+
+**True, with a source found today:** the cold of 18 January 1930 ([Cold]); the tornado at Frost, 6 May 1930 ([Frost]); boys in trees and midget golf, 1930 ([Tree], [Golf]); Joiner's well, October 1930, and soldiers in the oil field, 17 August 1931 ([Oil]); England, Arkansas, 3 January 1931 ([Engl]); Scottsboro, 1931 and 1932 ([Scot]); the bridge war, July 1931 ([Bridge]); the Empire State Building and Capone, 1931 ([Y31]); Pepper Martin ([Mart]); Hattie Caraway, January 1932 ([Cara]); Dr. Nixon, 2 May 1932 ([Nix]); Ferguson and Sterling, August 1932 ([Ferg]); 23 below zero at Seminole, 8 February 1933 ([Semi]); the two all-star games of 1933 ([AS], [EW]); the vote for beer in Texas, 26 August 1933 ([TxBeer]); the hurricane of 5 September 1933 ([Hurr]); the Blue Eagle, and that it left out cooks, maids and farm hands ([Eagle], [Dom]); corn loans ([Corn]); the dust of November 1933 ([Nov]) and May 1934; the army and the air mail ([Mail]); the Bankhead cotton law ([Bank]); Babe Didrikson, 1932 and 1934 ([Babe]).
+
+**True from memory, no source looked up:** the films and songs and their months, the new planet, the fight of Schmeling and Sharkey, Bobby Jones, the World Series of 1930, 1932 and 1933, Wiley Post in 1931, the Olympic Games at Lake Placid, the new taxes and the three-cent stamp, the veterans in Washington, Roosevelt's flight, his speech on the radio and the shots at Miami, the kidnapping of Charles Urschel, the World's Fair, Carnera, Dizzy Dean, the strike of the dock workers, prices of cotton, wheat, bread and gold, the divorce law of Nevada, the loans for banks.
+
+**Invented:** all numbers for our own towns (musicians without work, Santa Clauses, wedding rings, jobs on the road), everything that people of the game say, and the Mayor of Joplin.
 
 ## 7. Still open for the owner
 1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign has to be painted again. Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
@@ -314,3 +323,27 @@ Read on 31 December 2026: the lists and building scripts of our models, signs, p
 [Tram]: https://www.masstransitmag.com/rail/news/55315707/tx-what-happened-to-dallas-public-transit-network-of-the-1930s-curious-texas-investigates
 [Eagle]: https://www.ebhsoc.org/journal/index.php/ebhs/article/download/172/153
 [Nylon]: https://www.smithsonianmag.com/smithsonian-institution/how-nylon-stockings-changed-world-180955219/
+[Cold]: https://www.weather.gov/fwd/coldwaves
+[Frost]: https://climatexas.tamu.edu/products/severe-weather-summaries/1930s-texas-severe-weather.html
+[Tree]: https://www.journal-news.com/news/column-in-the-summer-of-1930-some-in-butler-county-joined-the-tree-sitting-craze/43TFBON55NGMXPTD5TB4D2MV4Q
+[Golf]: https://www.smithsonianmag.com/smart-news/american-inventor-mini-golf-called-it-tom-thumb-golf-180962026/
+[Oil]: https://www.tsl.texas.gov/exhibits/railroad/oil/page5.html
+[Engl]: https://encyclopediaofarkansas.net/entries/england-food-riot-of-1931-1308/
+[Scot]: https://law2.umkc.edu/faculty/projects/ftrials/scottsboro/SB_chron.html
+[Bridge]: https://www.tsl.texas.gov/exhibits/highways/depressionwar/page2.html
+[Y31]: https://www.history.com/a-year-in-history/1931
+[Mart]: https://sabr.org/bioproj/person/pepper-martin
+[Cara]: https://www.senate.gov/senators/FeaturedBios/Featured_Bio_Caraway.htm
+[Nix]: https://en.wikipedia.org/wiki/Nixon_v._Condon
+[Ferg]: https://en.wikipedia.org/wiki/1932_Texas_gubernatorial_election
+[Semi]: https://www.ncdc.noaa.gov/monitoring-content/extremes/scec/reports/20171212-Texas-Minimum-Temperature.pdf
+[AS]: https://en.wikipedia.org/wiki/1933_Major_League_Baseball_All-Star_Game
+[EW]: https://sabr.org/gamesproj/game/september-10-1933-the-game-of-games-the-first-negro-league-all-star-game/
+[TxBeer]: https://ballotpedia.org/Texas_1933_ballot_measures
+[Hurr]: https://www.weather.gov/bro/hurrprep_history
+[Dom]: https://archives.gov/publications/prologue/1997/summer/domestics-in-the-depression
+[Corn]: https://www.ebsco.com/research-starters/history/roosevelt-creates-commodity-credit-corporation
+[Nov]: https://www.farmprogress.com/management/dust-bowl-s-storms-actually-started-in-late-fall
+[Mail]: https://airandspace.si.edu/stories/editorial/air-mail-crisis
+[Bank]: https://northcarolinahistory.org/encyclopedia/bankhead-cotton-control-act/
+[Babe]: https://www.baseball-reference.com/bullpen/Babe_Didrikson

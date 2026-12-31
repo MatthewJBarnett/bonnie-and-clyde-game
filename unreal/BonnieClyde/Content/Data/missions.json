@@ -12699,7 +12699,6 @@
      "gun_c",
      "gun_d"
     ],
-    "objective": "Circle behind the old livery without being seen",
     "checkpoint": true,
     "failIf": [
      {
@@ -12708,7 +12707,9 @@
      {
       "dead": "mae"
      }
-    ]
+    ],
+    "failMessage": "They have seen you behind the livery.",
+    "objective": "Circle behind the old livery without being seen"
    },
    {
     "type": "plant",
@@ -13306,6 +13307,7 @@
     "type": "goto",
     "at": "sharecropper_row",
     "radius": 18,
+    "failMessage": "There is not enough time left before the count.",
     "objective": "Pick up Reuben Tate at his mother's house on Sharecropper Row",
     "checkpoint": true,
     "timeLimit": 600,
@@ -13406,6 +13408,7 @@
     "ped": "reuben",
     "at": "eastham_culvert",
     "timeLimit": 420,
+    "failMessage": "It is four o'clock, and one man is missing at the count.",
     "objective": "Drive Reuben to the Eastham drainage culvert before the four o'clock count",
     "checkpoint": true,
     "failIf": [
@@ -13730,8 +13733,14 @@
      "picket_b",
      "picket_c"
     ],
-    "objective": "Go back down the ditch without being seen",
-    "checkpoint": true
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen you.",
+    "objective": "Go back down the ditch without being seen"
    },
    {
     "type": "wait",
@@ -13992,6 +14001,13 @@
      "picket_b",
      "picket_c"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen you.",
     "objective": "The guards are busy with Reuben. Go back down the ditch without being seen"
    },
    {
@@ -14532,6 +14548,7 @@
     "at": "boise_store",
     "radius": 24,
     "timeLimit": 170,
+    "failMessage": "The burglars have emptied the store.",
     "objective": "Get back to the store in Boise City before Tarrant's burglars do",
     "music": "chase",
     "checkpoint": true,
@@ -15798,6 +15815,7 @@
     "type": "rescue",
     "key": "wendt",
     "at": "commerce_mine",
+    "failMessage": "The tunnel has fallen in.",
     "objective": "Bring Wendt out before the tunnel falls in",
     "timeLimit": 200,
     "checkpoint": true,
@@ -17566,6 +17584,7 @@
     "rivals": [],
     "timeLimit": 260,
     "onFoot": true,
+    "failMessage": "The dogs have caught up with you.",
     "objective": "Drag the coat in a circle through the woods, and stay ahead of the dogs",
     "checkpoint": true,
     "say": [
@@ -18723,6 +18742,7 @@
     "type": "goto",
     "at": "joplin_quarry",
     "radius": 26,
+    "failMessage": "It is light, and Hob is dead.",
     "objective": "Get to the Reddings Mill quarry before dawn",
     "timeLimit": 420,
     "checkpoint": true
@@ -20075,6 +20095,7 @@
     "keys": [
      "adler_silver"
     ],
+    "failMessage": "Rook has gone, and the silver with him.",
     "objective": "Collect Sol Adler's silver",
     "spawn": [
      {
@@ -20460,6 +20481,7 @@
     "radius": 20,
     "inVehicle": true,
     "timeLimit": 480,
+    "failMessage": "The storm has closed the road.",
     "objective": "Reach the abandoned dust farm before the storm gets worse",
     "weather": "duststorm",
     "checkpoint": true,
@@ -21165,6 +21187,7 @@
     "type": "rescue",
     "key": "patient",
     "at": "enid_airfield",
+    "failMessage": "Jonah needed a hospital sooner.",
     "objective": "Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully",
     "timeLimit": 540,
     "checkpoint": true,
@@ -22391,6 +22414,7 @@
     "rivals": [],
     "inVehicle": true,
     "timeLimit": 260,
+    "failMessage": "Teller's men have come for the money.",
     "objective": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
     "music": "town",
     "say": [
@@ -22637,6 +22661,7 @@
     "radius": 16,
     "inVehicle": true,
     "timeLimit": 240,
+    "failMessage": "You are too late. Nobody can be there before three any more.",
     "objective": "Drive Hattie over the viaduct and north to Grapevine",
     "music": "chase",
     "failIf": [
@@ -22814,6 +22839,7 @@
     "prompt": "Let the air out of Tweed's tires",
     "hold": 2,
     "timeLimit": 30,
+    "failMessage": "Mr. Tweed has come back to his car.",
     "objective": "Flatten the tires on Mr. Tweed's Plymouth, so that he cannot follow",
     "say": [
      [
@@ -22832,6 +22858,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 125,
+    "failMessage": "You are too late. Nobody can be there before three any more.",
     "objective": "Cross the Red River and drive north past Enid",
     "checkpoint": true,
     "failIf": [
@@ -22863,6 +22890,7 @@
     "at": "boise_bank",
     "radius": 12,
     "timeLimit": 120,
+    "failMessage": "It is three o'clock, and the store belongs to the bank.",
     "objective": "Get Hattie to the Cimarron State Bank",
     "checkpoint": true,
     "failIf": [
@@ -23691,6 +23719,7 @@
     "timeLimit": 100,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "The oil has caught fire.",
     "objective": "Wes could not see the strip, and he has crashed past the end of it. Pull him out before the oil catches fire",
     "spawn": [
      {
@@ -25153,6 +25182,7 @@
     "type": "rescue",
     "key": "mag",
     "at": "dallas_hospital",
+    "failMessage": "She did not reach the hospital in time.",
     "objective": "The Magpie has lost her wheel and crashed through the fence. Drive her to Parkland Hospital",
     "timeLimit": 320,
     "music": "sorrow",
@@ -25485,6 +25515,7 @@
     "radius": 22,
     "inVehicle": true,
     "timeLimit": 215,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Take the hill road south to Brown's Grocery",
     "failIf": [
      {
@@ -25716,6 +25747,7 @@
     "radius": 28,
     "inVehicle": true,
     "timeLimit": 270,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Take the highway south to Stringtown",
     "failIf": [
      {
@@ -25816,6 +25848,7 @@
     "inVehicle": true,
     "timeLimit": 220,
     "checkpoint": true,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Drive through Dallas without damaging the truck",
     "failIf": [
      {
@@ -25847,6 +25880,7 @@
     "inVehicle": true,
     "timeLimit": 170,
     "checkpoint": true,
+    "failMessage": "The men in the cellar could not wait so long.",
     "objective": "Reach the burning well at Kilgore",
     "music": "tension",
     "failIf": [
@@ -25997,6 +26031,7 @@
     "prompt": "Lever the cellar door",
     "hold": 6,
     "timeLimit": 60,
+    "failMessage": "The fire has reached the cellar.",
     "objective": "Break open the cellar door beside the fire",
     "music": "chase",
     "say": [
@@ -26018,6 +26053,7 @@
      "dx": 24,
      "dz": 24
     },
+    "failMessage": "The fire has reached the cellar.",
     "objective": "Drag Lew Mayhew clear",
     "timeLimit": 60
    },
@@ -26504,6 +26540,7 @@
     "radius": 26,
     "inVehicle": true,
     "timeLimit": 330,
+    "failMessage": "It is midnight, and the program has begun without Lila.",
     "objective": "Reach the Border Radio Station before midnight",
     "music": "tension",
     "checkpoint": true,
@@ -27888,6 +27925,7 @@
     "radius": 40,
     "inVehicle": true,
     "timeLimit": 260,
+    "failMessage": "The bus has gone through Stringtown.",
     "objective": "Get to Stringtown before the bus comes through",
     "music": "tension",
     "checkpoint": true,
@@ -29712,6 +29750,7 @@
       "vehicleDestroyed": "loucar"
      }
     ],
+    "failMessage": "The police have stopped looking, and Mr. Sayles is safe.",
     "objective": "Drive the blue Ford past the depot, the House of Lords and Main Street, so that the police chase you. Then lose them and leave the car in Mr. Sayles' garage",
     "say": [
      [
@@ -30480,6 +30519,7 @@
      "chevrolet_confederate"
     ],
     "timeLimit": 480,
+    "failMessage": "The others are too far ahead.",
     "objective": "First half of the race: over the mountains to Joplin Depot",
     "music": "chase",
     "checkpoint": true,
@@ -30678,6 +30718,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 95,
+    "failMessage": "The others are too far ahead.",
     "objective": "Take the mine road to get ahead of the other drivers",
     "music": "chase",
     "failIf": [
@@ -30720,6 +30761,7 @@
     "radius": 30,
     "inVehicle": true,
     "timeLimit": 105,
+    "failMessage": "The others are too far ahead.",
     "objective": "Drive through the old mine tunnel under the hill, to get ahead of the other drivers",
     "music": "chase",
     "failIf": [
@@ -30748,6 +30790,7 @@
     "radius": 26,
     "inVehicle": true,
     "timeLimit": 150,
+    "failMessage": "The others are too far ahead.",
     "objective": "Reach Stringtown before the other drivers",
     "checkpoint": true,
     "failIf": [
@@ -30850,6 +30893,7 @@
     "radius": 40,
     "inVehicle": true,
     "timeLimit": 260,
+    "failMessage": "The police have gone after the others.",
     "objective": "Drive to Love Field alone, so that the police chase you and not the others",
     "music": "tension",
     "checkpoint": true,
@@ -30900,6 +30944,7 @@
      "ford_model_a"
     ],
     "timeLimit": 400,
+    "failMessage": "Somebody else has reached Love Field.",
     "objective": "Second half of the race: be the first to reach Love Field",
     "music": "chase",
     "checkpoint": true,
@@ -31617,8 +31662,14 @@
     "detectors": [
      "prather"
     ],
-    "objective": "A man with a sack is at the well. Get close to him without being seen",
     "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "He has seen you and run away.",
+    "objective": "A man with a sack is at the well. Get close to him without being seen",
     "spawn": [
      {
       "key": "prather",
@@ -32852,6 +32903,7 @@
      "dx": 0,
      "dz": 0
     },
+    "failMessage": "The serum has spoiled.",
     "objective": "Take the serum to June",
     "timeLimit": 240,
     "say": [
@@ -34408,6 +34460,7 @@
     "type": "goto",
     "at": "boise_church",
     "radius": 12,
+    "failMessage": "The church has burned down.",
     "objective": "The church is on fire. Get back there",
     "timeLimit": 200,
     "checkpoint": true,
@@ -34522,6 +34575,7 @@
     "type": "goto",
     "at": "boise_church",
     "radius": 12,
+    "failMessage": "The men have set fire to the church.",
     "objective": "Get back to the church before Crane's men set fire to it",
     "timeLimit": 240,
     "checkpoint": true,
@@ -40887,6 +40941,7 @@
     "type": "rescue",
     "key": "clem_out",
     "at": "boise_church",
+    "failMessage": "The storm has reached the farm.",
     "objective": "Bring Clem Yoder in from the abandoned farm",
     "timeLimit": 420,
     "checkpoint": true,
@@ -41782,6 +41837,7 @@
     "onFoot": true,
     "checkpoint": true,
     "timeLimit": 300,
+    "failMessage": "Opal Reeves has gone home.",
     "objective": "Ask Opal Reeves at the Dallas Dispatch if she wrote that letter",
     "spawn": [
      {
@@ -42953,6 +43009,7 @@
     "onDone": {
      "heat": 0.5
     },
+    "failMessage": "The sergeant has finished his coffee and has seen you.",
     "objective": "Get away from the pawn shop before the sergeant finishes his coffee",
     "failIf": [
      {
@@ -43744,6 +43801,7 @@
     },
     "radius": 8,
     "timeLimit": 14,
+    "failMessage": "The men have closed the way out.",
     "objective": "Get out at the far side of the hill"
    },
    {
@@ -44084,6 +44142,7 @@
     },
     "checkpoint": true,
     "timeLimit": 300,
+    "failMessage": "It is eleven, and the chief wants his car.",
     "objective": "Leave the car in the yard beside the police station before eleven",
     "failIf": [
      {
@@ -44649,6 +44708,12 @@
      "post"
     ],
     "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Somebody in the house has seen you.",
     "objective": "Get to the back step without being seen"
    },
    {
@@ -45954,6 +46019,13 @@
      "escort_0",
      "escort_1"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have seen you.",
     "objective": "Get into the kitchen by the back door without the warden's guards seeing you"
    },
    {
@@ -48992,6 +49064,7 @@
     "heat": 1.5,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "The police have closed the bridge.",
     "objective": "Drive out of Dallas over the bridge. Raymond is standing on the running board, waving at everybody",
     "say": [
      [
@@ -50464,6 +50537,7 @@
     "timeLimit": 240,
     "heat": 2,
     "music": "chase",
+    "failMessage": "The police have closed the roads.",
     "objective": "A patrolman has recognized the car. Reach West Dallas before the roads are closed",
     "say": [
      [
@@ -64895,6 +64969,7 @@
      ]
     },
     "timeLimit": 330,
+    "failMessage": "Mrs. Novak has opened the coffin and found the whiskey.",
     "objective": "Bring Mr. Novak to his funeral at the County Fairground",
     "failIf": [
      {
@@ -64922,6 +64997,13 @@
      "m_a",
      "m_b"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "One of the performers has seen you.",
     "objective": "Get behind the performers' tent without being seen",
     "spawn": [
      {
@@ -65797,6 +65879,12 @@
     ],
     "checkpoint": true,
     "music": "tension",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Agent Quimby has seen what you are carrying.",
     "objective": "Carry the pieces to the truck behind the church. Agent Quimby and the sheriff must not see you",
     "say": [
      [
@@ -67066,6 +67154,7 @@
     "hold": true,
     "checkpoint": true,
     "timeLimit": 200,
+    "failMessage": "The drain is full of water.",
     "objective": "Find the gate before the drain is flooded",
     "spawn": [
      {
@@ -67112,6 +67201,7 @@
      ]
     },
     "timeLimit": 210,
+    "failMessage": "The drain is full of water.",
     "objective": "Get the man up to the street before the drain is flooded",
     "failIf": [
      {
@@ -69147,6 +69237,7 @@
     ],
     "music": "tension",
     "checkpoint": true,
+    "failMessage": "The dynamite went off in the tunnel.",
     "objective": "Drummond has put dynamite in the tunnel. Pull out the four fuses",
     "spawn": [
      {
@@ -69827,6 +69918,13 @@
      "pc_b",
      "pc_c"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Drummond's men have seen you.",
     "objective": "Reach Drummond's railroad car without being seen",
     "spawn": [
      {
@@ -92619,6 +92717,7 @@
     "hold": 2,
     "timeLimit": 45,
     "checkpoint": true,
+    "failMessage": "The account book has burned.",
     "objective": "Mr. Fenn has thrown the account book into the furnace. Save what is left of it",
     "say": [
      [
@@ -93547,6 +93646,7 @@
     "timeLimit": 220,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "The airplane is out of sight.",
     "objective": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field",
     "spawn": [
      {
@@ -95758,6 +95858,7 @@
     "at": "relief_camp",
     "timeLimit": 240,
     "checkpoint": true,
+    "failMessage": "Clem needed help sooner.",
     "objective": "Drive Clem through the storm to Nurse June Hadley at the relief camp",
     "failIf": [
      {
@@ -97358,6 +97459,7 @@
     "inVehicle": true,
     "timeLimit": 330,
     "checkpoint": true,
+    "failMessage": "The train has gone through Stringtown.",
     "objective": "Drive to Stringtown and get there before the train",
     "music": "tension",
     "say": [
@@ -98466,6 +98568,7 @@
     "timeLimit": 270,
     "checkpoint": true,
     "heat": 1,
+    "failMessage": "The boxcar has rolled through Stringtown.",
     "objective": "Get to Stringtown before the boxcar",
     "music": "chase",
     "failIf": [
@@ -98500,6 +98603,7 @@
     "prompt": "Throw the switch",
     "hold": 2,
     "timeLimit": 40,
+    "failMessage": "The boxcar has rolled past the switch.",
     "objective": "Throw the switch, so that the boxcar rolls onto the old siding"
    },
    {
@@ -99443,6 +99547,7 @@
     "timeLimit": 300,
     "checkpoint": true,
     "music": "chase",
+    "failMessage": "Wes needed help sooner.",
     "objective": "Pull Wes out of the wreck and take him to Nurse June Hadley at the relief camp",
     "failIf": [
      {
@@ -100123,6 +100228,7 @@
     "at": "joplin_saloon",
     "timeLimit": 420,
     "checkpoint": true,
+    "failMessage": "It is past midnight, and the bar has opened without beer.",
     "objective": "Bring the beer to the House of Lords in Joplin before midnight",
     "failIf": [
      {
@@ -100236,6 +100342,7 @@
     "prompt": "Cover the barrels",
     "hold": 3,
     "timeLimit": 45,
+    "failMessage": "Agent Oates has seen the beer.",
     "objective": "Hide the beer before Agent Oates comes around the corner",
     "spawn": [
      {
@@ -100718,6 +100825,13 @@
      "trooper_0",
      "trooper_1"
     ],
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guards have heard you.",
     "objective": "Climb up into the armory without being heard",
     "spawn": [
      {
@@ -101061,6 +101175,7 @@
     "checkpoint": true,
     "weather": "storm",
     "music": "chase",
+    "failMessage": "The water has filled the drain.",
     "objective": "Water is rushing into the drain. Get past the bend before it fills up",
     "say": [
      [
@@ -101109,6 +101224,7 @@
      "page"
     ],
     "timeLimit": 40,
+    "failMessage": "The river has taken the account book.",
     "objective": "The account book has fallen into the river. Get it before it floats away",
     "spawn": [
      {

@@ -131,7 +131,7 @@ bonnie: He's going to say that he was robbed, and take the insurance money.
      > dillinger: He's going to blame bandits, and take the insurance money. Bankers have done that to me, too.`)},
   jump('ledger'),
   label('burnt'),
-  {type:'interact',at:In('joplin_jeweler',2,-3,'cellar'),prompt:'Pull the account book out of the furnace',hold:2,timeLimit:45,checkpoint:true,objective:'Mr. Fenn has thrown the account book into the furnace. Save what is left of it',say:L(`bonnie: "January 9. Pearls with dove clasp, genuine. Sold to H. W." The rest of the name is burned.
+  {type:'interact',at:In('joplin_jeweler',2,-3,'cellar'),prompt:'Pull the account book out of the furnace',hold:2,timeLimit:45,checkpoint:true,failMessage:'The account book has burned.',objective:'Mr. Fenn has thrown the account book into the furnace. Save what is left of it',say:L(`bonnie: "January 9. Pearls with dove clasp, genuine. Sold to H. W." The rest of the name is burned.
 > any
 clyde: Is there an address?
 > any
@@ -243,7 +243,7 @@ clyde: Get to it before they do!
      > floyd: I've worked in the oil fields, so I know what it's like not to be paid. Your uncle Moses sent us to help.`)},
   jump('calvin_tells'),
   label('overhead'),
-  {type:'goto',at:'kilgore_field',radius:22,inVehicle:true,timeLimit:220,checkpoint:true,music:'chase',objective:'You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field',
+  {type:'goto',at:'kilgore_field',radius:22,inVehicle:true,timeLimit:220,checkpoint:true,music:'chase',failMessage:'The airplane is out of sight.',objective:'You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field',
     spawn:[ped('calvin','worker','Calvin Tate',F('kilgore_field',5,6),{resident:'calvin_tate',essential:true}),ped('crew','worker','Roughneck',F('kilgore_field',9,8),{count:4,spread:5,behavior:'sit'})],
     say:L(`bonnie: He's going to the real cross. We have to be there when they open the sack.
 > any`)},
@@ -466,7 +466,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      > any
      > blanche: It's his heart. Loosen his collar and sit him up. There's a nurse at the relief camp. We have to take him there right now!`),
      spawn:[parked('yoder_truck','truck_flatbed','boise_store',12)]},
-   {type:'escort',key:'clem',at:'relief_camp',timeLimit:240,checkpoint:true,objective:'Drive Clem through the storm to Nurse June Hadley at the relief camp',failIf:[{dead:'clem'}],spawn:[who('june','relief_camp',{behavior:'work'})],
+   {type:'escort',key:'clem',at:'relief_camp',timeLimit:240,checkpoint:true,failMessage:'Clem needed help sooner.',objective:'Drive Clem through the storm to Nurse June Hadley at the relief camp',failIf:[{dead:'clem'}],spawn:[who('june','relief_camp',{behavior:'work'})],
      say:L(`clyde: I can't see the road!
      > any
      > nelson: I can't even see the hood! Where's the road?
@@ -631,7 +631,7 @@ bonnie: Sing, and keep your head down.
      spawn:[who('whitlock',B('dallas_station',6,3),{behavior:'idle'}),ped('porter','worker','Porter',B('dallas_station',9,4),{behavior:'work'}),ped('raildick','guard','Railroad detective',B('dallas_station',-9,3),{behavior:'guard',weapon:'revolver',faction:'guard'})],
      say:L(`whitlock: Be careful with that trunk! It has books in it.
      porter: Yes, sir. It's very heavy for books.`)},
-   {type:'goto',at:'stringtown_dance',radius:22,inVehicle:true,timeLimit:330,checkpoint:true,objective:'Drive to Stringtown and get there before the train',music:'tension',say:[['clyde','The train goes in a straight line, and we have to take the road. We\'ll need to drive fast.',{nelson:'The train goes in a straight line, and we have to take the road. I can still beat it.',any:true}]]},
+   {type:'goto',at:'stringtown_dance',radius:22,inVehicle:true,timeLimit:330,checkpoint:true,failMessage:'The train has gone through Stringtown.',objective:'Drive to Stringtown and get there before the train',music:'tension',say:[['clyde','The train goes in a straight line, and we have to take the road. We\'ll need to drive fast.',{nelson:'The train goes in a straight line, and we have to take the road. I can still beat it.',any:true}]]},
    {type:'interact',at:F('stringtown_dance',22,4),prompt:'Swing the red lantern',hold:3,objective:'Signal the train to stop with the red lantern',train:{stop:'stringtown_dance'},say:[['bonnie','Swing it slowly, so the engineer thinks the track is broken.',{any:true,if:{party:2}}]]},
    {type:'cutscene',title:'Stringtown, 9:40 p.m.',shots:[
      {cam:{at:F('stringtown_dance',22,4),from:[-10,1.8,12],look:F('stringtown_dance',22,4),fov:34,move:[2,0,-3]},dur:4,lines:[['bonnie','It\'s stopping!',{any:true}]]},
@@ -738,8 +738,8 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
    {type:'cutscene',title:'Downhill',shots:[
      {cam:{at:B('kansas_grain',14,4),from:[-9,1.4,7],look:B('kansas_grain',14,4),fov:32,move:[1,0,0]},dur:4,lines:[['bonnie','It\'s moving! We have to get to Stringtown before it does.',{any:true}]]},
      {cam:{at:B('kansas_grain',14,4),from:[12,16,24],look:B('kansas_grain',14,4),fov:48,move:[10,3,-4]},dur:4.5,lines:[['clyde','There\'s a switch there. If we don\'t throw it, the boxcar will roll all the way to Dallas.',{any:true,if:{party:2}}]]}]},
-   {type:'goto',at:'stringtown_dance',radius:24,inVehicle:true,timeLimit:270,checkpoint:true,heat:1,objective:'Get to Stringtown before the boxcar',music:'chase',failIf:[{character:'dead'}],say:[['bonnie','Can you hear that? Somebody is playing the piano inside the boxcar!',{kelly:'Can you hear that? There\'s a ghost in the boxcar, and it\'s playing the piano!',blanche:'Can you hear that? Somebody is playing the piano inside the boxcar! That\'s Chopin.',any:true}]]},
-   {type:'interact',at:F('stringtown_dance',24,8),prompt:'Throw the switch',hold:2,timeLimit:40,objective:'Throw the switch, so that the boxcar rolls onto the old siding'},
+   {type:'goto',at:'stringtown_dance',radius:24,inVehicle:true,timeLimit:270,checkpoint:true,heat:1,failMessage:'The boxcar has rolled through Stringtown.',objective:'Get to Stringtown before the boxcar',music:'chase',failIf:[{character:'dead'}],say:[['bonnie','Can you hear that? Somebody is playing the piano inside the boxcar!',{kelly:'Can you hear that? There\'s a ghost in the boxcar, and it\'s playing the piano!',blanche:'Can you hear that? Somebody is playing the piano inside the boxcar! That\'s Chopin.',any:true}]]},
+   {type:'interact',at:F('stringtown_dance',24,8),prompt:'Throw the switch',hold:2,timeLimit:40,failMessage:'The boxcar has rolled past the switch.',objective:'Throw the switch, so that the boxcar rolls onto the old siding'},
    {type:'dialogue',with:'oakes',checkpoint:true,spawn:[ped('oakes','woman_town','Mrs. Wilhelmina Harte',F('stringtown_dance',28,6),{essential:true})],lines:[
      ...L(`bonnie: Ma'am! How long have you been in there?
      > any
@@ -820,7 +820,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      coombs: I do the counting here. If anybody asks, I'll say that nothing is missing. Take them out at the back, quickly.`)]},
    {type:'collect',keys:['gc1','gc2'],objective:'Load the two crates onto the truck before Wes lands',timeLimit:60,onFail:{heat:1},spawn:[{key:'gc1',type:'pickup',item:'crate_tools',label:'Crate of Brownings',at:B('enid_armory',3,3),quest:true},{key:'gc2',type:'pickup',item:'crate_tools',label:'Crate of Brownings',at:B('enid_armory',9,4),quest:true}],checkpoint:true,say:[['clyde','Listen to his engine. Something\'s wrong with it.',{nelson:'Listen to his engine. That\'s the carburetor. I know engines, and that isn\'t part of the show.',any:true,nelson:'Listen to his engine. Something\'s wrong with it.'}],['bonnie','He\'s coming down too fast!',{any:true,if:{party:2}}]]},
    {type:'enter',vehicle:'gun_truck',objective:'Get in the truck',spawn:[who('wes',at('enid_airfield',145,-70),{behavior:'cower',health:55,essential:true})],say:[['clyde','He\'s crashed, past the end of the runway! We have to get him out!',{any:true,nelson:'He\'s crashed, past the end of the runway! We have to get him out!'}]]},
-   {type:'rescue',key:'wes',at:'relief_camp',heat:1.5,timeLimit:300,checkpoint:true,music:'chase',objective:'Pull Wes out of the wreck and take him to Nurse June Hadley at the relief camp',failIf:[{dead:'wes'}],spawn:[who('june','relief_camp',{behavior:'work'})],
+   {type:'rescue',key:'wes',at:'relief_camp',heat:1.5,timeLimit:300,checkpoint:true,music:'chase',failMessage:'Wes needed help sooner.',objective:'Pull Wes out of the wreck and take him to Nurse June Hadley at the relief camp',failIf:[{dead:'wes'}],spawn:[who('june','relief_camp',{behavior:'work'})],
      say:L(`wes: Did you get the crates?
      bonnie: Yes, both of them. Lie still, we're taking you to a nurse.
      > any`)},
@@ -887,7 +887,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
    {type:'lose',key:'hijack_car',distance:140,objective:'Hijackers want the beer. Lose them, and do not wreck the truck',music:'chase',failIf:[{vehicleDestroyed:'dray'}],
      spawn:[ped('hijack','gangster','Hijacker',R('shreveport_docks',-60,5),{behavior:'drive',weapon:'shotgun',faction:'criminal'}),parked('hijack_car','buick_roadster','shreveport_docks',-60,{driver:'hijack'})],
      say:[['remy','There is a car behind us! They want the beer! Faster!']]},
-   {type:'deliver',vehicle:'dray',at:'joplin_saloon',timeLimit:420,checkpoint:true,objective:'Bring the beer to the House of Lords in Joplin before midnight',failIf:[{vehicleDestroyed:'dray'}],spawn:[who('maddox',B('joplin_saloon',2,3),{faction:'civilian',essential:true}),who('stan',F('joplin_saloon',3,3)),ped('thirsty','worker','Thirsty miner',F('joplin_saloon',5,4),{count:5,spread:5})]},
+   {type:'deliver',vehicle:'dray',at:'joplin_saloon',timeLimit:420,checkpoint:true,failMessage:'It is past midnight, and the bar has opened without beer.',objective:'Bring the beer to the House of Lords in Joplin before midnight',failIf:[{vehicleDestroyed:'dray'}],spawn:[who('maddox',B('joplin_saloon',2,3),{faction:'civilian',essential:true}),who('stan',F('joplin_saloon',3,3)),ped('thirsty','worker','Thirsty miner',F('joplin_saloon',5,4),{count:5,spread:5})]},
    {type:'dialogue',with:'maddox',lines:[
      ...L(`maddox: Good evening, Remy. I see that you've brought my beer.
      clyde: Your buyer is the chief of police, Remy?
@@ -896,7 +896,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      remy: Yes! He pays very well!
      maddox: The police charity owns a third of the beer sales here from midnight on, and that's legal. But it's only eleven thirty-eight. Until midnight, this beer is still against the law.
      maddox: And there's a federal agent coming down the street, Mr. Oates. If he sees those barrels before twelve, he'll have to arrest all of us. Hide them!`)]},
-   {type:'interact',at:B('joplin_saloon',-3,3),prompt:'Cover the barrels',hold:3,timeLimit:45,objective:'Hide the beer before Agent Oates comes around the corner',spawn:[ped('oates','man_town','Agent Percival Oates',B('joplin_saloon',5,4),{essential:true})]},
+   {type:'interact',at:B('joplin_saloon',-3,3),prompt:'Cover the barrels',hold:3,timeLimit:45,failMessage:'Agent Oates has seen the beer.',objective:'Hide the beer before Agent Oates comes around the corner',spawn:[ped('oates','man_town','Agent Percival Oates',B('joplin_saloon',5,4),{essential:true})]},
    {type:'minigame',game:'dice',opts:{opponents:['Agent Oates','Chief Maddox'],stake:1,label:'Stall until midnight'},checkpoint:true,objective:'Play dice with Agent Oates until midnight, so that he does not look for the beer',say:[
      ...L(`oates: I smell beer, Chief.
      maddox: It isn't midnight yet, Percival, so there can't be any. Sit down and play a game with us.
@@ -942,7 +942,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > ma_barker: You look sick, Tully. When did you last eat? Is something wrong?
      tully: No. I'm a little sick, that's all.`)}),
    {type:'interact',at:at('hoover_camp',26,18,'drain'),prompt:'Climb into the storm drain',hold:2,checkpoint:true,objective:'Find the mouth of the storm drain by the river, near the Hooverville',music:'tension',say:[['clyde','We\'ll have to be quick. The rain is running into the drain, and the water\'s rising.',{any:true}]]},
-   {type:'sneak',at:In('dallas_armory',0,-6,'drain'),detectors:['trooper_0','trooper_1'],objective:'Climb up into the armory without being heard',
+   {type:'sneak',at:In('dallas_armory',0,-6,'drain'),detectors:['trooper_0','trooper_1'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have heard you.',objective:'Climb up into the armory without being heard',
      spawn:[ped('trooper','guard','Guardsman',In('dallas_armory',-6,6),{count:2,spread:8,behavior:'guard',weapon:'rifle',faction:'guard'}),ped('nix','guard','Cpl. Horace Nix, quartermaster',In('dallas_armory',5,-3),{behavior:'work',faction:'civilian'})]},
    {type:'minigame',game:'lockpick',opts:{difficulty:3,label:'Gun cage'},objective:'Open the gun cage',checkpoint:true},
    {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:3,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
@@ -976,14 +976,14 @@ bonnie: Corporal Nix.
   jump('wire2','rob_inv_loud'),
   jump('out'),
   label('drain'),
-  {type:'goto',at:deep({loc:'dallas_armory',dx:-52,dz:4},'drain'),radius:6,onFoot:true,limp:true,timeLimit:50,checkpoint:true,weather:'storm',music:'chase',objective:'Water is rushing into the drain. Get past the bend before it fills up',
+  {type:'goto',at:deep({loc:'dallas_armory',dx:-52,dz:4},'drain'),radius:6,onFoot:true,limp:true,timeLimit:50,checkpoint:true,weather:'storm',music:'chase',failMessage:'The water has filled the drain.',objective:'Water is rushing into the drain. Get past the bend before it fills up',
     say:L(`bonnie: The water's up to my waist!
 > any
 clyde: Hold on to the wall, and keep going!
 > any
 > if party 2`)},
   {type:'wait',seconds:4,teleport:at('hoover_camp',22,20),objective:'The water has carried you out to the river',checkpoint:true,say:[['clyde','We\'re out. Where\'s the account book?',{st_clair:'We\'re out, and this coat is ruined. Mr. Doyle will pay for it. Where\'s the account book?',any:true}]]},
-  {type:'collect',keys:['page'],timeLimit:40,objective:'The account book has fallen into the river. Get it before it floats away',spawn:[pick('page','notebook',at('hoover_camp',34,26),'The quartermaster\'s account book, wet')],say:[['bonnie','I\'ve got to have that book! It\'s our only proof against Teller!',{any:'We\'ve got to have that book! It\'s our only proof against Teller!'}]]},
+  {type:'collect',keys:['page'],timeLimit:40,failMessage:'The river has taken the account book.',objective:'The account book has fallen into the river. Get it before it floats away',spawn:[pick('page','notebook',at('hoover_camp',34,26),'The quartermaster\'s account book, wet')],say:[['bonnie','I\'ve got to have that book! It\'s our only proof against Teller!',{any:'We\'ve got to have that book! It\'s our only proof against Teller!'}]]},
   jump('out'),
   label('wire'),
   {type:'interact',at:In('dallas_armory',3,3),prompt:'Step on the wire',hold:1,objective:'Set off the alarm, and get away from the wire before they come in',say:[['clyde','I\'m setting it off. When they come in, we go out past them.',{any:true}]]},

@@ -371,6 +371,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 21:04 UTC, from local: **the fourth app itself, so far:** `newgame`, `shoot`, `mug`, `jack` yes; **bank 29 yes, 0 NO, $391 after 7 s**; runover 23 of 24, yes; `intro` NO only for 4.8 s of dark (the limit is 4.5; the third app had 4.8 too); no crash. `hud`, `arrest`, `talk` are running, a few minutes. Then at once your way in the empty copy: my nine files out, `5ba1846d92`, the same command.
 - 31 Dec 2026 20:54 UTC, from local: **The import into an empty copy found one fault that every new Mac gets: no sky and weather. Nine files are in no art branch any more.**
   - `next-app-4` = `b907288177`, new worktree, `FOR=grapevine Scripts/second_mac.sh`, one go, 89 minutes (a packaging ran beside it for the first 28; the art was already in Git here, so no download is in it). The log: **"All 49 people are whole."**; Bonnie 61 files, Clyde 68, Kelly 62, Hamer 50. Grapevine is made.
   - **`failed: environment`**: "could not import T_CloudNoise". `SourceArt/environment` does not exist there. The new `art-audio` (`1ee069b5`) holds only `audio/`; the one before (`ebeb2d17`, still at `origin/keep-audio-ebeb2d17`) also held **`environment/` (`T_CloudNoise`, `T_MilkyWay`, `T_Moon`) and `minigames/` (`cards`, `chips`, `dice`, `fishing`, `gallery`, `catalog.json`)**. `art.json` on `next` (`623208a0`) still has the same line.

@@ -16,7 +16,7 @@ class Look:
     def __init__(s): s.V, s.N, s.U, s.C, s.T, s.M, s.m, s.k, s.n = [], [], [], [], [], [], [], [], 0
     def mat(s, col=(.55, .47, .4), rough=.5, sss=0., spec=1., sheen=0., rgb=None, nrm=None, orm=None, a=None, nstr=1.):
         """textures: float arrays, rgb linear, nrm -1..1 with green up, orm = (roughness, ao)"""
-        t = next((x for x in (rgb, nrm, orm, a) if x is not None), None); h, w = t.shape[:2] if t is not None else (0, 0); arr = [None if x is None else f4(x) for x in (rgb, nrm, orm, a)]; s.k.append(arr); s.m.append(Mat(w, h, *[FP() if x is None else ptr(x) for x in arr], (ct.c_float * 3)(*col), rough, sss, spec, sheen, nstr, 1)); return len(s.m) - 1
+        t = next((x for x in (rgb, nrm, orm, a) if x is not None), None); h, w = t.shape[:2] if t is not None else (0, 0); big = lambda x: x if x is None or x.shape[0] == h else np.repeat(np.repeat(x, h // x.shape[0], 0), w // x.shape[1], 1); arr = [None if x is None else f4(big(np.asarray(x))) for x in (rgb, nrm, orm, a)]; s.k.append(arr); s.m.append(Mat(w, h, *[FP() if x is None else ptr(x) for x in arr], (ct.c_float * 3)(*col), rough, sss, spec, sheen, nstr, 1)); return len(s.m) - 1
     def add(s, P, F, m, uv=None, col=None, N=None):
         """uv: per vertex (n,2), or per corner (faces,k,2)"""
         P = np.asarray(P); F = np.asarray(F); N = normals(P, F if F.shape[1] == 4 else np.c_[F, F[:, 2]]) if N is None else N

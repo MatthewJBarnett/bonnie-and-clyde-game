@@ -354,9 +354,9 @@ def _give(t, take, turn, look, bow):
     D = _mixD(_mixD(_mixD(_mixD(_up_turn('_r', -1), easy, sm(t / .16)), C @ grip('_r', *turn), sm((t - .22) / .18)), C @ grip('_r', A(.1, -1, -.05), A(.9, 0, .45)), w2), easy, sm((t - .98) / .16)); D = _mixD(D, _up_turn('_r', -1), sm((t - 1.26) / .22))
     return p.hand('_r', at, pole, D=D, curl=key(t, (0, 5), (.38, 22), (.55, 52), (.88, 52), (.96, 8), (1.5, 5)))
 @clip(1.5, False)
-def throw_wallet(t, T): return _give(t, (.035, -.225, .045), (A(.80, .50, .38), A(-.2, -.4, .9)), 24, 3)
+def throw_wallet(t, T): return _give(t, (-.288, -.140, -.225), (A(.22, .06, -1), A(.35, -1, 0)), 28, 4) # the pocket of the coat or of the trousers, at the hip: a closed coat lets no hand in at the breast
 @clip(1.5, False)
-def throw_purse(t, T): return _give(t, (-.235, -.085, -.215), (A(.15, .0, -1), A(.2, -1, 0)), 30, 5)
+def throw_purse(t, T): return _give(t, (-.262, -.100, -.205), (A(.15, .0, -1), A(.2, -1, 0)), 30, 5)
 APART = .75 # m between the two of an arrest; both start in the same moment, face to face. The handcuffs click at 2.35 s
 def _taken(t):
     """who is arrested: hands up, turned round to the left by one arm, both hands behind the back"""

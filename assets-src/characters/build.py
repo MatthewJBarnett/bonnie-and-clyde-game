@@ -18,12 +18,13 @@ def ids():
 def _by_use():
     """residents, those the missions need most first"""
     import glob, re; t = ' '.join(open(f, encoding='utf8').read() for f in glob.glob(os.path.join(ROOT, 'src', 'content', 'missions', '*.js'))); return sorted(story.records(), key=lambda r: -len(re.findall(r'\b' + r + r'\b', t)))
-def describe(i):
+def _describe(i):
     if i in story.GANG: return story.gang(i)
     if i == 'hamer': D = story.resident('frank_hamer'); D['id'] = i; return D
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
-LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
+def describe(i): import byhand; return byhand.finish(story.character(story.other_bones(_describe(i))))
+LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=1, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.40, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
 def _share(L, node, mat):
     if node.startswith('outfit'): return L['shoes' if 'shoes' in node or 'gunbelt' in node else 'hat' if node.endswith('hat') else 'cloth']
     if node == 'body': return L['body']
@@ -31,10 +32,16 @@ def _share(L, node, mat):
     for k, w in (('skin_head', 'head'), ('eye_', 'eye'), ('teeth', 'teeth'), ('gum', 'gum'), ('tongue', 'tongue'), ('lash', 'lash'), ('brow', 'brow')):
         if mat.startswith(k): return L[w]
     return L['other']
-BUDGET = (59500, 22000, 6500) # triangles for a whole person
+BUDGET = (59500, 20000, 6000) # triangles for a whole person close by, to 17 m, beyond (docs/unreal/performance.md, section 16)
+PARTS = dict(hair=(10000, 3000, 1000), face=(20000, 7000, 2000), fine=(5000, 1200, 0)) # and for its parts: hair with beard; head, eyes and mouth; brows and lashes as hairs
 def _fit(L, lv, ready):
-    """shares for one person: hair may use a quarter of the budget, then everything shrinks together until it fits"""
-    s = {(k, m['name']): (_share(L, k, m['name']), len(x[2])) for k, pr in ready.items() for m, x in pr}; hair = sum(a * n for (k, _), (a, n) in s.items() if k == 'hair'); f = min(1, BUDGET[lv] * .25 / max(hair, 1)); s = {q: (a * f if q[0] == 'hair' else a, n) for q, (a, n) in s.items()}; fixed = sum(a * n for (k, m), (a, n) in s.items() if m.startswith('eye')); rest = sum(a * n for a, n in s.values()) - fixed; f = min(1, (BUDGET[lv] - fixed) / max(rest, 1)); return {q: a if q[1].startswith('eye') else a * f for q, (a, n) in s.items()}
+    """shares for one person: every part within its own limit, then everything but the eyes shrinks together until the whole fits"""
+    s = {(k, m['name']): [_share(L, k, m['name']), len(x[2])] for k, pr in ready.items() for m, x in pr}; kind = lambda q: 'hair' if q[0] == 'hair' else 'fine' if q[1].startswith(('lash', 'brow')) else 'face' if q[0] == 'head' else ''
+    for p, lim in PARTS.items():
+        t = sum(a * n for q, (a, n) in s.items() if kind(q) == p); f = min(1, lim[lv] / max(t, 1))
+        for q in s:
+            if kind(q) == p: s[q][0] *= f
+    eye = lambda q: q[1].startswith('eye'); fixed = sum(a * n for q, (a, n) in s.items() if eye(q)); rest = sum(a * n for a, n in s.values()) - fixed; f = min(1, (BUDGET[lv] - fixed) / max(rest, 1)); return {q: a if eye(q) else a * f for q, (a, n) in s.items()}
 def _care(node, mat, P, eyes):
     """where a triangle matters most: round eyes and mouth, at the hands"""
     if not mat.startswith('skin_head'): return None
@@ -60,7 +67,7 @@ def write(i, size=1024, d=None):
             mk = tuple(MORPHS) if lv < 2 and (k == 'head' or k == 'hair' and any(q['name'] == 'beard' for q in g[k])) else ()
             if o: tr[k] = G.mesh(k, o, mk, sk)
         f = os.path.join(OUT, i, 'body.glb') if lv == 0 else os.path.join(OUT + '_lod', i, f'lod{lv}.glb'); kb = G.save(f) // 1024; sizes[lv] = (tr, kb)
-    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), hips=round(float(p.bones['hips'][1][2]) * 100, 1), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
+    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), head=round(D.get('head_cm', 0), 1), nose=D.get('nose'), rest=D.get('rest'), hips=round(float(p.bones['hips'][1][2]) * 100, 1), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
 def _merge(pr):
     """parts with the same material become one"""
     o = {}
@@ -82,7 +89,11 @@ if __name__ == '__main__':
     if n > 1 and len(jobs) > 1:
         outfit(describe('farmer'), 256, False) # fills the shared caches before the others start
         import multiprocessing as mp
-        with mp.get_context('spawn').Pool(min(n, len(jobs)), maxtasksperchild=12) as pool: rows = list(pool.imap_unordered(one, jobs))
+        with mp.get_context('spawn').Pool(min(n, len(jobs)), maxtasksperchild=12) as pool: 
+            rows = []; it = pool.imap_unordered(one, jobs)
+            while len(rows) < len(jobs):
+                try: rows.append(it.next(timeout=1500)); catalog(rows[-1:]) # written as people finish; a worker killed for lack of memory never answers
+                except mp.TimeoutError: got = {r['id'] for r in rows}; rows += [dict(id=i, failed='no answer, probably out of memory: build again') for i, _ in jobs if i not in got]; pool.terminate()
     else: rows = [one(j) for j in jobs]
     catalog(rows); bad = [r['id'] for r in rows if r.get('failed')]; print('done', len(rows) - len(bad), 'failed', bad)
     if a == ['all'] and 'BC_PEOPLE_OUT' not in os.environ: import clips; clips.main()

@@ -7,9 +7,9 @@ def neckline(B, drop=0., scoop=0.):
 def above_z(z): return lambda P: P[:, 2] - z
 def below_z(z): return lambda P: z - P[:, 2]
 def sleeve_to(B, t0): return lambda P: np.where(np.abs(P[:, 0]) > .19 * B.k, (t0 - arm(B, P)[0]) * .5, .1)
-def armhole(B, t0=-.030):
+def armhole(B, t0=-.030, deep=.098):
     """a round hole: just inside the point of the shoulder, down to a little below the armpit; the side of the body stays"""
-    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - .098 * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, np.maximum(u, v) + np.maximum(.03 - np.abs(u - v), 0) ** 2 / .12, .1)
+    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - deep * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, np.maximum(u, v) + np.maximum(.03 - np.abs(u - v), 0) ** 2 / .12, .1)
     return f
 def wool(L): return (.95, .45, L)
 def slack(B, arms=1.03, body=1.02):
@@ -20,7 +20,7 @@ def panel(sex, sleeve=.985, bottom=None, full=.016, arms=.013, drop=0., scoop=0.
     """neck, two arms, body; ends in a ring at height `bottom`, from which a skirt of rows can hang"""
     B = ref(sex); k = B.k; z0 = B.hip if bottom is None else bottom
     def ease(P): t, a, r, L = arm(B, P); f = ss(.02, .22, t) * (np.abs(P[:, 0]) > .15 * k); w = ga((P[:, 2] - B.waist) / (.10 * k), 1); sh = B.pl['upper_arm_l']; pd = pad * ga(np.sqrt((np.abs(P[:, 0]) - sh[0] + .01) ** 2 + ((P[:, 2] - sh[2] - .05 * k) * 1.2) ** 2 + (P[:, 1] - sh[1]) ** 2) / (.055 * k), 1); nk = ss(B.neck[2] - .07 * k, B.neck[2] + .01 * k, P[:, 2]); return pd + mix(mix(full * (1 + (.6 - fit) * w), arms * (1 + .3 * ss(.3, .7, t) - .3 * ss(.86, 1, t)), f), .006, nk)
-    G = shell(B, [neckline(B, drop, scoop), above_z(z0), armhole(B) if sleeveless else sleeve_to(B, sleeve)], ease, smooth)
+    G = shell(B, [neckline(B, drop, scoop), above_z(z0), armhole(B, -.080, .118) if sleeveless else sleeve_to(B, sleeve)], ease, smooth)
     if rows:
         l = min((q for q in loops(G.F) if G.P[q, 2].mean() < z0 + .03 and abs(G.P[q, 0].mean()) < .03), key=lambda q: G.P[q, 2].mean()); lo = G.uv.reshape(-1, 2).min(0); G.rows = skirt_rows(G, l, rows, step, flare or (lambda d: .10 * d), (lo[0], lo[1] - 2.))
     return B, G
@@ -50,7 +50,7 @@ def _hang(B, G, z1, pressed):
     G.P = mix(G.P, S, ((.94 if pressed else .86) * ss(.05 * k, .11 * k, zz))[:, None]); a, r = leg(B, G.P); zz = G.P[:, 2]; fr = np.clip(np.cos(a), 0, 1) ** 1.5; one = ss(.30 * k, .22 * k, zz)
     G.P[:, 1] += one * fr * (.012 * np.exp(-((zz - .118 * k) / (.016 * k)) ** 2) - .007 * np.exp(-((zz - .158 * k) / (.024 * k)) ** 2))
     if pressed: v = ss(B.hip + .02 * k, B.crotch - .02 * k, zz) * ss(.045, .10 * k, zz); d = np.abs(a) * r; e = (np.pi - np.abs(a)) * r; G.P[:, 1] += -.0085 * np.exp(-(d / .013) ** 1.3) * v + .0065 * np.exp(-(e / .013) ** 1.3) * v
-def collar(G, B, stand=.030, fall=.044, point=.072, gap=.10, spread=.020, m=44, kind=0, lean=.10, thick=.0016, out=.004, wide_end=None, lie=0., snug=.0085):
+def collar(G, B, stand=.030, fall=.044, point=.072, gap=.10, spread=.020, m=44, kind=0, lean=.10, thick=.0016, out=.004, wide_end=None, lie=0., snug=.0070):
     """band and turned-down fall; point = length in front"""
     ring, c = neck_ring(G, B); f = np.linspace(gap, 2 * np.pi - gap, m); r = ring(np.where(f > np.pi, f - 2 * np.pi, f)); L = lap(G.F, 1) if False else None; r = np.stack([np.convolve(np.pad(r[:, i], 3, 'edge'), np.ones(7) / 7, 'valid') for i in range(3)], 1); o = r - c; o[:, 2] = 0; o = nrm(o); up = nrm(A(0, -.22, .97)); k = B.k; fr = np.abs(np.cos(f / 2)) ** 5; P = []; h = stand * k * (1 - .25 * fr)
     def neck(Q, v): # the band follows the neck, which narrows upwards
@@ -106,10 +106,14 @@ def straps(G, B, z_front, z_back, xf=.075, xb=.045, w=.034, kind=0, cross=True, 
         if clip: P += [Bag(b) for b in _clip(c[1], n[1], clip, w)]
     return P
 def _clip(c, n, kind, w): x = nrm(np.cross(n, A(0, 0, 1))); y = np.cross(n, x); u = np.linspace(-.5, .5, 4); X, Y = np.meshgrid(u, u[::-1]); return [grid(c + n * .004 + X[..., None] * x * (w + .006) + Y[..., None] * y * .028, 4, 4, kind, thick=.003, name='clip', flip=False)]
-def necktie(G, B, z_end, w=.080, kind=1, front=None):
-    ring, c = neck_ring(G, B); k = B.k; q = ring(np.array([0.]))[0] + A(0, -.004, .012); P = []; th = np.linspace(0, 2 * np.pi, 15); R = []
+def necktie(G, B, z_end, w=.080, kind=1, front=None, loose=0.):
+    ring, c = neck_ring(G, B); k = B.k; q = ring(np.array([0.]))[0] + A(0, -.004, .012); P = []; sides_ = []
+    if loose: # pulled down: the knot lies on the chest, both ends run up under the collar
+        z_ = q[2] - loose * k; q = face_on(G, [0.], [z_], .006)[0]
+        for s_ in (1, -1): r_ = ring(np.array([s_ * .62]))[0]; c_, n_ = path_on(G, [q + A(s_ * .010, 0, .004), (q + r_) / 2 + A(s_ * .012, 0, .004), r_ + A(s_ * .002, 0, .004)], .0045, 12); sides_.append(ribbon(c_, n_, .019, 3, kind, .002)); sides_[-1].name = 'tie'
+    th = np.linspace(0, 2 * np.pi, 15); R = []
     for v in np.linspace(0, 1, 6): R.append(q + A(0, -.010 - .006 * v, .014 - .040 * v) + np.stack([np.cos(th) * mix(.021, .013, v), -np.sin(th) * mix(.010, .009, v) - .002 * np.sin(v * np.pi), 0 * th], 1))
-    P.append(grid(np.stack(R), 15, 6, kind, thick=0, name='knot', flip=True)); z = np.linspace(q[2] - .022, z_end, 30); v = (z - z[0]) / (z[-1] - z[0]); W = np.interp(v, [0, .06, .85, .93, 1], [.026, .034, w, w * .92, .004]); u = np.linspace(-.5, .5, 7); X = u[None] * W[:, None]; Y = np.repeat(z[:, None], 7, 1); P.append(grid(face_on(G, X, Y, (.004 + .004 * (1 - (2 * u) ** 2) + .007 * ga(v, .12)[:, None]).ravel()), 7, 30, kind, thick=.002, name='tie')); return P
+    P.append(grid(np.stack(R), 15, 6, kind, thick=0, name='knot', flip=True)); z = np.linspace(q[2] - .022, z_end, 30); v = (z - z[0]) / (z[-1] - z[0]); W = np.interp(v, [0, .06, .85, .93, 1], [.026, .034, w, w * .92, .004]); u = np.linspace(-.5, .5, 7); X = u[None] * W[:, None]; Y = np.repeat(z[:, None], 7, 1); P.append(grid(face_on(G, X, Y, (.004 + .004 * (1 - (2 * u) ** 2) + .007 * ga(v, .12)[:, None]).ravel()), 7, 30, kind, thick=.002, name='tie')); return P + sides_
 def bowtie(G, B, kind=1):
     ring, c = neck_ring(G, B); q = ring(np.array([0.]))[0] + A(0, -.016, .014); P = []
     for s in (1, -1): u, v = np.meshgrid(np.linspace(0, 1, 9), np.linspace(1, -1, 7)); h = np.interp(u, [0, .35, .8, 1], [.007, .013, .021, .019]); P.append(grid(np.stack([q[0] + s * (.004 + .052 * u), q[1] - .006 * np.sin(u * 3) * (1 - v ** 2) - .003 * np.cos(v * 6) * (1 - u) + .010 * u, q[2] + v * h - .003 * u], -1), 9, 7, kind, thick=.004, name='bow', flip=s < 0))
@@ -119,6 +123,7 @@ def neckerchief(G, B, kind=1, size=1.):
     for a in np.linspace(0, 2 * np.pi, 9): rr = .012 * (1 + .25 * np.sin(f * 7 + a * 2)); R.append(r + o * (.004 + rr * np.cos(a))[:, None] + A(0, 0, 1) * (.018 + rr * 1.3 * np.sin(a))[:, None])
     P = [grid(np.stack(R), 41, 9, kind, name='scarf')]; q = r[0]
     P.append(patch(G, -.11 * size, .11 * size, q[2] - .15 * size, q[2] + .012, kind, off=.006, nu=15, nv=11, shape=lambda u, v: ((.5 - u) * .22 * size * (1 - v) * .95, 0 * u), name='scarf', bag=.006)); return P
+SPREAD = .15; import os as _o; SLV = float(_o.environ.get("SLV", .155))
 def finish(B, main, *more, turn=True, mode='top'):
     """hem, grain and all parts together, fastened to the average body"""
     if 'st' not in main: grain(B, main, mode)
@@ -126,7 +131,7 @@ def finish(B, main, *more, turn=True, mode='top'):
     if turn: turned(main)
     elif 'hem' not in main: main.hem = edge_cm(main.P, main.F)
     for m in more: ps += m if isinstance(m, list) else [m]
-    J = join([main] + orient(B, ps)); J.sex = B.sex; fasten(B, J, legs=mode == 'leg')
+    J = join([main] + orient(B, ps)); J.sex = B.sex; fasten(B, J, legs=mode == 'leg'); W00 = np.array(J.W)
     if mode == 'top': # the cloth under the arm shares its movement softly between chest and sleeve, or it folds into a flap when the arm hangs
         from scipy.spatial import cKDTree
         j = B.pl['upper_arm_l']; k = B.k; X = J.P; w = np.exp(-((np.abs(X[:, 0]) - j[0] - .005) / (.055 * k)) ** 2 - ((X[:, 2] - j[2] + .085 * k) / (.075 * k)) ** 2); i = np.where(w > .02)[0]
@@ -134,10 +139,36 @@ def finish(B, main, *more, turn=True, mode='top'):
             q, _ = cKDTree(X[i]).query(X[i], 13)[1], 0; V = np.array(J.W)[i]; V0 = V.copy()
             for _ in range(9): V = V[q].mean(1)
             J.W = np.array(J.W); J.W[i] = mix(V0, V, np.minimum(w[i] * 1.5, 1)[:, None]); J.W = rig.limit(J.W)
+    if mode == 'top': # a raised arm takes the cloth with it at the seam and nothing any more a hand's breadth below (as off_arm in assets-src/cast/wardrobe.py)
+        nm = rig.names(); X = J.P; top_ = B.pl['upper_arm_l'][2]; d_ = armhole(B, .02)(X); k_ = ss(.0, .095, d_) * ss(top_ + .02, top_ - .06, X[:, 2]) * ss(.045, .075, arm(B, X)[2]); J.W = np.array(J.W); ia = [nm.index(n) for n in nm if n[:9] in ('upper_arm', 'lower_arm')]; it = [nm.index(n) for n in ('chest', 'spine', 'hips')]; took = J.W[:, ia].sum(1) * k_; J.W[:, ia] *= (1 - k_)[:, None]; rest = J.W[:, it].sum(1); to = took * np.where(rest > .02, .85, 0)
+        for n in it: J.W[:, n] += to * J.W[:, n] / np.maximum(rest, 1e-6)
+        for s_, m_ in (('_l', X[:, 0] > 0), ('_r', X[:, 0] <= 0)): J.W[:, nm.index('shoulder' + s_)] += (took - to) * m_
+    if mode == 'top': # skirts and coat tails: one cloth round both legs. It follows left and right in a smooth change across the whole front, never two legs meeting at a line
+        nm = rig.names(); k = B.k; X = J.P; q = ss(B.hip - .01 * k, B.hip - .13 * k, X[:, 2]) * (np.abs(X[:, 0]) < .32 * k)
+        if (q > .5).sum() > 40:
+            left = ss(-SPREAD, SPREAD, X[:, 0] / k); low_ = ss(B.pl['lower_leg_l'][2] + .10 * k, B.pl['lower_leg_l'][2] - .22 * k, X[:, 2]); leg_ = .90 * ss(B.hip + .05 * k, B.hip - .22 * k, X[:, 2]); V = np.zeros_like(J.W); V[:, nm.index('hips')] = 1 - leg_
+            for s_, w_ in (('_l', left), ('_r', 1 - left)): l_ = .50 * low_ * ss(.55, .95, w_); V[:, nm.index('upper_leg' + s_)] = leg_ * w_ * (1 - l_); V[:, nm.index('lower_leg' + s_)] = leg_ * w_ * l_ # never five bones at a point: the fifth would be cut off and the cloth would jump
+            J.W = np.array(J.W) * (1 - q)[:, None] + V * q[:, None]; J.skirt = q
+    if main.get('noarm'): # a waistcoat hangs on the chest; the arm moves in its hole and does not take it along
+        nm = rig.names(); J.W = np.array(J.W)
+        for s_ in ('_l', '_r'):
+            for n_, to, q in (('upper_arm', 'chest', .85), ('lower_arm', 'chest', 1.)): a_, b_ = nm.index(n_ + s_), nm.index(to); mv = J.W[:, a_] * q; J.W[:, a_] -= mv; J.W[:, b_] += mv
     if 'pad' in main:
         nm = rig.names(); m = np.zeros(len(J.P)); q = np.resize(main.pad, len(main.pad)); m[:len(q)] = q; J.W = np.array(J.W)
         if len(main.P) > len(q): pass
         for s_ in ('_l', '_r'): u_, h_, c_ = nm.index('upper_arm' + s_), nm.index('shoulder' + s_), nm.index('chest'); mv = J.W[:, u_] * m * .92; J.W[:, u_] -= mv; J.W[:, h_] += mv; mv = J.W[:, h_] * m * .70; J.W[:, h_] -= mv; J.W[:, c_] += mv
+    if mode == 'top': # last: under the arm the weights change slowly along the cloth itself; what is sewn on does as the cloth below it
+        from scipy.spatial import cKDTree
+        j = B.pl['upper_arm_l']; k = B.k; X = J.P; n0 = len(main.P) if J.get('nmain', 0) else 0
+        if n0 and not main.get('noarm'):
+            from scipy.sparse.linalg import factorized
+            X0 = X[:n0]; t_, a_, r_, La = arm(B, X0); along = t_ * La; ax = np.abs(X0[:, 0]); W0 = W00[:n0]; V = np.array(J.W)[:n0]
+            dz_ = nrm(B.pl['lower_arm_l'] - j)[2]; below_ = ss(.0, .8, (j[2] + dz_ * np.clip(along, 0, None) - X0[:, 2]) / np.maximum(r_, .01)); b_ = np.unique(bound(J.F[(J.F < n0).all(1)], 0)); b_ = b_[ax[b_] > j[0]]; end_ = np.percentile(along[b_], 20) if len(b_) else 1.; from_ = np.minimum(SLV * k + .065 * k * below_, end_ - .038 * k); sleeve_ = (along > from_) & (r_ < .17 * k) & (ax > j[0]); free = (X0[:, 2] < j[2] + .012 * k) & (X0[:, 2] > j[2] - .27 * k) & (ax > .115 * k) & ~sleeve_ & (ax < j[0] + .26 * k); V[sleeve_] = W0[sleeve_]
+            fa = J.F[(J.F < n0).all(1)]; e = adj(fa, n0); ln = np.maximum(np.linalg.norm(X0[e[:, 0]] - X0[e[:, 1]], axis=1), .003); C_ = sp.coo_matrix((np.r_[1 / ln, 1 / ln], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n0, n0)).tocsr(); K_ = sp.diags(np.asarray(C_.sum(1)).ravel() + 1e-6) - C_; f_ = np.where(free)[0]; o_ = np.where(~free)[0]
+            solve = factorized(K_[f_][:, f_].tocsc()); rhs = -(K_[f_][:, o_] @ V[o_]); cols = np.where(np.abs(rhs).sum(0) > 0)[0]; N_ = np.zeros((len(f_), V.shape[1]))
+            for c_ in cols: N_[:, c_] = solve(rhs[:, c_]) # as even as the cloth allows between sleeve, shoulder and waist
+            V[f_] = np.clip(N_, 0, None); V = V / np.maximum(V.sum(1, keepdims=True), 1e-9); J.W = np.array(J.W); J.W[:n0] = rig.limit(V); near = (np.abs(X[n0:, 0]) > .10 * k) & (np.abs(X[n0:, 0]) < j[0] + .24 * k); q = np.where(near & (X[n0:, 2] > j[2] - .27 * k))[0] + n0
+            if len(q): J.W[q] = J.W[cKDTree(X0).query(X[q])[1]]
     return J
 # ---- garments
 @once
@@ -150,7 +181,7 @@ def shirt(sex='male', sleeve='long', pockets=1, collar_='point', full=.009, unif
     if pockets: ps.append(pocket(G, .085 * k, zp, flap=f, k=k))
     if pockets > 1: ps.append(pocket(G, -.085 * k, zp, flap=f, k=k))
     if uniform: sh = B.pl['upper_arm_l']; ps += [_epaulette(G, B, s) for s in (1, -1)]
-    if tie == 'tie': ps.append(necktie(G, B, B.waist + .02 * k))
+    if tie in ('tie', 'loose'): ps.append(necktie(G, B, B.waist + (.02 if tie == 'tie' else -.005) * k, loose=0. if tie == 'tie' else .058))
     if tie == 'bow': ps.append(bowtie(G, B))
     if tie == 'scarf': ps.append(neckerchief(G, B))
     return finish(B, G, *ps, turn=False)
@@ -215,10 +246,17 @@ def _tailor(B, G, strong=1.):
     """what canvas, wadding and the iron do: a straight padded shoulder, a sleeve that hangs clean, a marked waist"""
     k = B.k; P = G.P; L = lap(G.F, len(P)); b = np.zeros(len(P), bool); b[np.unique(bound(G.F, 0))] = True; t, an, r, La = arm(B, P); x = np.abs(P[:, 0]); on_arm = ss(.10, .22, t) * (x > .20 * k) * (r < .13) * ~b
     for _ in range(int(14 * strong)): P = P + (L @ P - P) * (.6 * on_arm)[:, None]
-    j = B.pl['upper_arm_l']; xt, zt = j[0] + .034 * k, j[2] + .074 * k; xn, zn = .062 * k, zt + .030 * k; f = np.clip((x - xn) / (xt - xn), 0, 1); line = zn + (zt - zn) * f - 1.9 * np.clip(np.abs(P[:, 1] - j[1] - .004) - .018, 0, None) ** 2 / k * 4; past = np.clip(x - xt, 0, None); line = line - past * 2.2 - 14 * past ** 2; m = (x > xn - .004) & (x < xt + .05 * k) & (np.abs(P[:, 1] - j[1]) < .085 * k) & (P[:, 2] > j[2] - .02) & ~b; up = np.where(m, np.maximum(line - P[:, 2], 0), 0) * ss(xn - .004, xn + .03, x) * strong
+    j = B.pl['upper_arm_l']; xt, zt = j[0] + .030 * k, j[2] + .066 * k; xn, zn = .062 * k, zt + .036 * k; f = np.clip((x - xn) / (xt - xn), 0, 1); line = zn + (zt - zn) * f - 1.9 * np.clip(np.abs(P[:, 1] - j[1] - .004) - .018, 0, None) ** 2 / k * 4; past = np.clip(x - xt, 0, None); line = line - past * 1.2 - 10 * past ** 2; m = (x > xn - .004) & (x < xt + .05 * k) & (np.abs(P[:, 1] - j[1]) < .085 * k) & (P[:, 2] > j[2] - .02) & ~b; up = np.where(m, np.maximum(line - P[:, 2], 0), 0) * ss(xn - .004, xn + .03, x) * strong
     for _ in range(2): up = np.maximum(up * .8, (L @ up))
     P[:, 2] += np.where(b, 0, up); w = ga((P[:, 2] - B.waist - .012) / (.075 * k), 1) * (x < .26 * k) * (1 - on_arm); c = A(0, P[np.abs(P[:, 2] - B.waist) < .03][:, 1].mean()); P[:, 0] *= 1 - .070 * strong * w; P[:, 1] += (c[1] - P[:, 1]) * .035 * strong * w; h = ga((P[:, 2] - B.hip - .01) / (.07 * k), 1) * (x < .30 * k) * (1 - on_arm); P[:, 0] *= 1 + .018 * strong * h; mid = (~b) * (.35 + 0 * t)
     P = P + (L @ P - P) * mid[:, None]
+    G.P = P
+def _narrow(B, G):
+    """a narrow sleeve that falls straight: a finger's breadth off the arm, a little more at the elbow"""
+    P = G.P; L = lap(G.F, len(P)); x = np.abs(P[:, 0]); k = B.k
+    f_, u_, c_, d_ = B.tree.near(P, .16); ok = f_ >= 0; n_ = np.zeros_like(P); n_[ok] = nrm((B.N[B.tree.T[f_[ok]]] * u_[ok][..., None]).sum(1)); sd = ((P - c_) * n_).sum(1); t, an, r, La = arm(B, P); q = ss(.02, .16, t) * (x > .19 * k) * (r < .14); room = .0085 + .0045 * ga(t - .58, .20) + .004 * ss(.85, 1., t); mv = np.where(ok, np.minimum(room - sd, 0), 0) * q
+    for _ in range(3): mv = .5 * mv + .5 * (L @ mv)
+    P = P + n_ * mv[:, None]
     G.P = P
 @once
 def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=None):
@@ -230,13 +268,17 @@ def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=Non
     G.cutP = G.P.copy(); G.gap = .010; settle(B, G, w, slack(B, 1.012, 1.004), gap=.011 if not vest else .007, steps=90, K=(.95, .5, .28 if kind != 'cardigan' else .12))
     if sex == 'female': _bodice(B, G, B.waist - .03, .016)
     if kind in ('suit', 'double', 'coat', 'tails', 'uniform', 'lab'): _tailor(B, G, dict(lab=.5, uniform=.8).get(kind, 1.) * (.75 if sex == 'female' else 1))
+    if kind in ('cardigan', 'work', 'leather'): _tailor(B, G, .45)
+    if not vest: _narrow(B, G)
     _iron(B, G, B.hip - .02 * k)
+    if vest: _lie(B, G, lambda P: P[:, 2] > B.waist + .06 * k, .0085, 6)
     _lie(B, G, lambda P: (np.abs(P[:, 0]) < .17 * k) & (P[:, 2] > (min(stance, B.neck[2] - .14 * k) + .012)) & ~is_cuff(B)(P), .0125 if not vest else .009)
+    _lie(B, G, is_neck(B), .0065, 6)
     grain(B, G, 'top'); ps = []; bs = lambda xs, zs, r=.0095, kd=2, o=.0042: [button(*[q[0] for q in on(G, face_on(G, [x], [zz], 0), o)], r, kd) for x in xs for zz in zs]
-    if kind in ('suit', 'double', 'coat', 'tails', 'lab'): ps += lapels(G, B, stance, vee, .080 if kind != 'coat' else .095, 0, peak=kind in ('double', 'tails')); ps += collar(G, B, lie=.9, snug=.0155, stand=.016, fall=.046, point=.040, gap=.52, spread=.045, thick=.0025, out=.004)
-    if kind == 'work': ps += collar(G, B, lie=.9, snug=.0155, stand=.020, fall=.062, point=.075, gap=.16, spread=.03, thick=.0028)
-    if kind == 'leather': ps += collar(G, B, lie=.9, snug=.0155, stand=.016, fall=.070, point=.095, gap=.36, spread=.05, thick=.004)
-    if kind == 'uniform': ps += collar(G, B, lie=.9, snug=.0155, stand=.034, fall=.045, point=.062, gap=.10, spread=.022, thick=.003); ps += [x for s in (1, -1) for x in _epaulette(G, B, s)]
+    if kind in ('suit', 'double', 'coat', 'tails', 'lab'): ps += lapels(G, B, stance, vee, .080 if kind != 'coat' else .095, 0, peak=kind in ('double', 'tails')); ps += collar(G, B, lie=.9, snug=.0135, stand=.016, fall=.046, point=.040, gap=.52, spread=.045, thick=.0025, out=.004)
+    if kind == 'work': ps += collar(G, B, lie=.9, snug=.0135, stand=.020, fall=.062, point=.075, gap=.16, spread=.03, thick=.0028)
+    if kind == 'leather': ps += collar(G, B, lie=.9, snug=.0135, stand=.016, fall=.070, point=.095, gap=.36, spread=.05, thick=.004)
+    if kind == 'uniform': ps += collar(G, B, lie=.9, snug=.0135, stand=.034, fall=.045, point=.062, gap=.10, spread=.022, thick=.003); ps += [x for s in (1, -1) for x in _epaulette(G, B, s)]
     top_ = min(stance, neck_ring(G, B)[0](np.array([.12]))[0][2]) - .012; bot = bottom - (L if kind in ('coat', 'lab', 'work', 'cardigan', 'leather') else .02 * k) + .01; n = dict(suit=2, waistcoat=5, cardigan=6, work=5, uniform=5, coat=4, lab=4, leather=1, double=1, tails=2)[kind]
     if kind != 'double': ps += placket(G, B, bot if kind != 'suit' else zl + .0, top_, .030 if kind != 'cardigan' else .038, 0 if kind != 'cardigan' else 1, x0=-.004, n=24, off=.0045, buttons=0); ps += bs([-.004], np.linspace(top_ - .012, zl + (.02 if kind not in ('coat', 'lab') else -.12), n), .009 if kind not in ('waistcoat', 'cardigan') else .0065, 3 if kind == 'uniform' else 2, .0062)
     else: ps += placket(G, B, bot - .10, top_, .11, 0, x0=-.03, n=24, off=.005, buttons=0); ps += bs([-.075, .055], [B.waist + .015, B.waist - .075, B.waist + .10], .010, 2, .007)
@@ -248,6 +290,7 @@ def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=Non
     if kind == 'cardigan': ps += cuffs(G, B, .93, 1.0, .002, 1, btn=False); zh = np.percentile(G.P[G.P[:, 2] < B.hip, 2], 3); ps.append(band(G, B, zh - .004, zh + .050, .003, 1, name='rib'))
     if kind in ('suit', 'double', 'coat', 'tails', 'uniform', 'lab', 'work'): ps += _armseams(G, B)
     if kind not in ('cardigan', 'waistcoat', 'leather'): ps += [button(q, d, .0065, 3 if kind == 'uniform' else 2) for q, d in _sleeve_buttons(G, B)]
+    if vest: G.noarm = True
     return finish(B, G, *ps)
 def _sleeve_buttons(G, B):
     o = []
@@ -261,7 +304,7 @@ def _armseams(G, B):
     for s in (1, -1):
         f = np.linspace(np.radians(-8), np.radians(188), 30); d = np.stack([0 * f, -np.cos(f), np.sin(f)], 1); x = (j[0] + .026 * k - .030 * k * (1 - np.sin(np.clip(f, 0, np.pi))) - .012 * k * np.clip(-np.sin(f), 0, 1)) * s; O = np.stack([x, 0 * f + j[1] + .004, 0 * f + j[2] + .010], 1) + d * .22; t, g, uv = T.ray(O, -d, .22); ok = g >= 0
         if ok.sum() < 20: continue
-        r = np.interp(np.arange(len(f)), np.where(ok)[0], (.22 - t)[ok]); r = np.convolve(np.pad(r, 2, 'edge'), np.ones(5) / 5, 'valid'); C = O - d * .22 + d * (r + .0012)[:, None]; N = nrm(d + A(s * .55, 0, 0)); o.append(ribbon(C, N, .0075, 3, 0, .0016)); o[-1].name = 'seam'
+        r = np.interp(np.arange(len(f)), np.where(ok)[0], (.22 - t)[ok]); r = np.convolve(np.pad(r, 2, 'edge'), np.ones(5) / 5, 'valid'); C = O - d * .22 + d * (r + .0003)[:, None]; N = nrm(d + A(s * .55, 0, 0)); o.append(ribbon(C, N, .0045, 3, 0, .0007)); o[-1].name = 'seam'
     return o
 def _press(G, zw):
     """a skirt spans the gap between the legs instead of diving into it"""

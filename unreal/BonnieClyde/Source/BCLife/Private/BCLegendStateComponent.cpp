@@ -130,6 +130,22 @@ UBCLifeSubsystem* UBCLegendStateComponent::GetServer() const
 	return Life && Life->IsReady() ? Life : nullptr;
 }
 
+bool UBCLegendStateComponent::GetDeskPlace(FName Office, FVector& Out) const
+{
+	const UBCLifeSubsystem* Life = GetServer();
+	return Life && const_cast<UBCLifeSubsystem*>(Life)->Word().GetDeskPlace(Office, Out);
+}
+
+FString UBCLegendStateComponent::GetDeskText(int32 Most) const
+{
+	FString Text;
+	for (int32 Index = 0; Index < FMath::Min(Most, Desk.Notes.Num()); ++Index)
+	{
+		Text += (Text.IsEmpty() ? TEXT("") : TEXT("\n\n")) + NoteText(Desk.Notes[Index]);
+	}
+	return Text.IsEmpty() ? GetBook().Pick(TEXT("desk/empty"), 0) : Text;
+}
+
 // ---------------------------------------------------------------- replicated state
 
 void UBCLegendStateComponent::SetLegend(const TArray<FBCLegendStanding>& NewStandings, const TArray<FBCLegendTale>& NewTales, const TArray<FBCLegendTruth>& NewTruth, const TArray<FBCLegendDead>& NewDead)

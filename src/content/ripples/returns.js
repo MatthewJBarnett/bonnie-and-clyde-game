@@ -98,7 +98,7 @@ back('unger_truck','savings','grim',2,'house:unger:owing|gone',160,'The Organ St
 back('kessler_buttons','savings','mixed',2,'house:kessler:short|owing',100,'Four Hundred Buttons',['dallas_tailor','dallas_station'],DAY,
  [ped('edna','woman_town','Edna Kessler')],[
  go('edna','Talk to the woman who is sewing on a bench'),
- say("edna: I sew on buttons, a nickel each. I'm a seamstress, but the tailor can't pay me this month.","edna: I had two hundred and six dollars in the bank, and it was robbed. All I have left to sell is a box of four hundred buttons.","edna: You have a loose button, there on the left. Shall I sew it on for you?"),
+ say("edna: I sew on buttons, a nickel each. I'm a seamstress, but the tailor can't pay me this month.","edna: I had two hundred and six dollars in the bank, and it was robbed. All I have left to sell is a box of four hundred buttons.","edna: You have a loose button, there on the left. Do you want me to sew it on for you?"),
  ...fork('She has her needle ready. Your gun is under that side of your coat.',
   ['sew','Let her sew on the button',{money:-.05,sympathy:2},[act('edna','Hold still','Hold still while she sews the button on',5),say("edna: That's strong thread. It won't come off again.","edna: I felt the gun under your coat. I won't ask about it, but please be careful with it.")]],
   ['all','Buy all four hundred buttons',{money:-20,sympathy:3,flags:MEND},[say("edna: Twenty dollars for buttons? You don't need them. You only want to help me.","edna: Thank you. That pays my rent for two months.")]])],
@@ -380,7 +380,7 @@ back('owner_joplin','renewal','mixed',2,'owner:joplin',100,"Bertha Nagle's Shop"
 back('insurance_man','renewal','mixed',2,'fear:any',60,'Robbery Insurance',['drive_diner','state_line_store','grapevine_store','joplin','dallas_hotel','gibsland_store','boise_hotel','kilgore_bank'],DAY,
  [ped('agent','man_town','Mr. J. Alvah Prine'),car('c','essex_coach',n('agent',4,0,{snap:'road'}))],[
  go('agent','Talk to the man who is changing a tire'),
- say("agent: Good day! I'm J. Alvah Prine, and I sell insurance against robbery. It costs forty cents a week. Would you like some?","agent: There's a gang robbing shops all over this county, so everybody wants to be insured. I've sold eleven policies today.","agent: I've drawn a chart of their robberies. If they go on like this until June, I'll have enough money to get married."),
+ say("agent: Hello! I'm J. Alvah Prine, and I sell insurance against robbery. It costs forty cents a week. Would you like some?","agent: There's a gang robbing shops all over this county, so everybody wants to be insured. I've sold eleven policies today.","agent: I've drawn a chart of their robberies. If they go on like this until June, I'll have enough money to get married."),
  ...fork('All the robberies on the chart are yours, except the third one.',
   ['buy','Buy a week of insurance',{money:-.4,sympathy:1},[say("agent: What name shall I write? Smith? I've sold to four people called Smith today.")]],
   ['chart','Tell him that the gang did not do the third one',{sympathy:1,fame:1},[say("agent: The feed store was somebody else? How do you know that?","agent: Then there are two gangs, and I can sell twice as much insurance! Thank you!")]]),stay(1)],

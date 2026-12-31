@@ -29,6 +29,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCWordInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 
 /** Takes a person out of a mission without taking the ground away from under them: they still stand on the world, but nobody sees, touches or hits them. */
@@ -1130,6 +1131,19 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 			{
 				UseDone = 1;
 			}
+		}
+		else if (Tag == TEXT("BC.Event.Life.FileDone") && Stage->Type == EBCStageType::Interact && bOurs && !Stage->Desk.IsNone() && Event.Name == Stage->Desk && UseDone != 1)
+		{
+			static const FName What[] = { TEXT("file_left"), TEXT("file_took"), TEXT("file_changed"), TEXT("file_planted") };
+			const IBCWordInterface* Word = IBCWordInterface::Get(this);
+			FBCEffectsDef Read;
+			Read.Flags.Add(What[FMath::Clamp(FMath::RoundToInt32(Event.Amount), 0, 3)], TEXT("true"));
+			if (Word && Word->GetDesk().Notes.IsEmpty())
+			{
+				Read.Flags.Add(TEXT("file_empty"), TEXT("true"));
+			}
+			AddEffects(Read);
+			UseDone = 1;
 		}
 		else if (Tag == TEXT("BC.Event.Interaction.BagTaken") && Stage->Type == EBCStageType::Rob && bOurs && Event.Name == Stage->At.Id)
 		{

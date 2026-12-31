@@ -167,6 +167,7 @@ void UBCMissionsComponent::BeginPlay()
 	Listen(TEXT("BC.Event.Economy.Slept"));
 	Listen(TEXT("BC.Event.Law.Cleared"));
 	Listen(TEXT("BC.Event.Law.Custody"));
+	Listen(TEXT("BC.Event.Life.FileDone"));
 }
 
 void UBCMissionsComponent::EndPlay(const EEndPlayReason::Type Reason)

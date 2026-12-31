@@ -19,8 +19,8 @@ for(const [group,ids] of Object.entries(GROUPS))for(const id of ids.split(' '))(
 // The order goes from quiet to loud and from sad to funny, and brings something new each time. Shown by the quarter of an hour in docs/unreal/first-hour.md, checked by tools/first-hours.mjs.
 const FIRST=`driving_01 dustbowl_lion robbery_yoder people_burial robbery_paste bounty_dead_only robbery_manna moonshine_corn dustbowl_sins
  driving_02 bk_grapevine law_alibi driving_04
- gang_ray_suit dustbowl_rain people_general_delivery bk_gibsland moonshine_jake
- law_costs bounty_bayou_keeps dustbowl_scarecrow robbery_payday showbiz_five_dollars driving_03 mystery_pond bounty_blue_cypress
+ gang_letter gang_wheel gang_third_floor gang_ray_suit dustbowl_rain people_general_delivery bk_gibsland moonshine_jake
+ law_file law_costs bounty_bayou_keeps dustbowl_scarecrow robbery_payday showbiz_five_dollars driving_03 mystery_pond bounty_blue_cypress
  moonshine_hearse bk_boise dustbowl_witch showbiz_picture mystery_limited bounty_receipts driving_05 moonshine_sugar mystery_vim people_breadline driving_06 showbiz_box law_prints gang_wd_nickel`;
 export const TURN={};
 FIRST.split(/\s+/).forEach((id,i)=>{TURN[id.startsWith('bk_')?id:'sm_'+id]=i+1});

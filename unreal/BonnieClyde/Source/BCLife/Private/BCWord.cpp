@@ -1708,6 +1708,17 @@ void FBCWord::RemoveFrom(int32 Id, FName Node)
 	Under.RemoveAll([&](const FSent& Sent) { return Sent.Note == Id && Sent.From == Node && (Sent.Left > Time || Sent.Channel == EBCWordChannel::Paper || Sent.Channel == EBCWordChannel::Call); });
 }
 
+bool FBCWord::GetDeskPlace(FName Office, FVector& Out) const
+{
+	const TWeakObjectPtr<AActor>* Prompt = Prompts.Find(Office);
+	if (!Prompt || !Prompt->IsValid())
+	{
+		return false;
+	}
+	Out = (*Prompt)->GetActorLocation();
+	return true;
+}
+
 void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 {
 	if (Node == PouchName)
@@ -1716,6 +1727,12 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 		return;
 	}
 	const FNode* Here = Book.FindNode(Node);
+	if (Here)
+	{
+		// For whoever waits for it: a mission.
+		const float What = Choice.ToString().StartsWith(TEXT("take_")) ? 1.f : Choice == TEXT("change") ? 2.f : Choice == TEXT("plant") ? 3.f : 0.f;
+		Life.Raise(TEXT("BC.Event.Life.FileDone"), Player.Pawn, nullptr, Player.Position, Node, What);
+	}
 	if (!Here || Choice == TEXT("back"))
 	{
 		return;

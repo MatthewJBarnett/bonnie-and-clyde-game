@@ -100,7 +100,7 @@ I'm writing a poem about us. Do you know a word that rhymes with Oklahoma?
 When I was little, I wanted to be an actress in New York.
 I'd pay forty dollars for a hot bath right now.
 Mama will ask if I'm eating properly, so I'd better have some supper.
-I love wearing this hat, but people remember it. I should change it.
+I love wearing this hat, but people remember it. I ought to change it.
 > idle from:1933-05
 Do I look like my picture in the newspaper? I think I'm prettier.
 > idle mood:hunted

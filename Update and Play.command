@@ -34,7 +34,8 @@ tell() {
 }
 
 # This process and everything it has started.
-stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; }
+STOPPED=""
+stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"; }
 
 wait_for_others() {
 	local answer
@@ -50,7 +51,10 @@ wait_for_others() {
 			while busy; do
 				if read -r -t 10 answer; then
 					for one in $(pgrep -f "$BUILDERS"); do stop_tree "$one"; done
-					RESUME=1; sleep "${PAUSE:-20}"; break
+					RESUME=1; sleep "${PAUSE:-20}"
+					# An Unreal without a window that does not end by itself: nobody could close it by hand.
+					for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
+					break
 				fi
 				[ -t 0 ] || sleep 5
 				tell
@@ -68,7 +72,7 @@ aside() { mkdir -p "$ASIDE/$(dirname "$1")" && cp -p "$1" "$ASIDE/$1" && KEPT=$(
 
 # Makes the files of the project those of commit $1. HEAD moves last, so that an interruption does no harm: the next run does it all again.
 take() {
-	local new="$1" list stamp file
+	local new="$1" list stamp file one
 	list="$(mktemp -d)" || return 1
 	stamp="$(date +%Y-%m-%d_%H-%M-%S)"; ASIDE="$GAME/Saved/Put aside/$stamp"; KEPT=0
 	export GIT_LFS_SKIP_SMUDGE=1
@@ -81,6 +85,13 @@ take() {
 	git diff --name-only HEAD | grep -v "^$GAME/Content/Generated/" > "$list/changed"
 	LC_ALL=C comm -13 "$list/was" "$list/will" >> "$list/changed"
 	while IFS= read -r file; do
+		# A folder of somebody's own where the new version has a file, or the other way round: Git would remove it. Then nothing is done at all.
+		if [ -d "$file" ] && [ ! -L "$file" ]; then return 1; fi
+		one="$(dirname "$file")"
+		while [ "$one" != . ]; do
+			if [ -e "$one" ] && [ ! -d "$one" ] && ! grep -qxF -- "$one" "$list/was"; then return 1; fi
+			one="$(dirname "$one")"
+		done
 		[ -f "$file" ] || [ -L "$file" ] || continue
 		# The same as in the new version: nothing is lost.
 		[ "$(git hash-object -- "$file")" = "$(git rev-parse -q --verify "$new:$file" 2>/dev/null)" ] || aside "$file" || return 1
@@ -103,14 +114,16 @@ take() {
 }
 
 update() {
-	local new free here
+	local new free here depth="--depth 1"
 	git --version >/dev/null 2>&1 || finish "Apple's tools need your consent: please open Xcode once, agree to what it asks, and then double-click this file again." 1
 	here="$(git symbolic-ref -q --short HEAD)"
 	[ "$here" = "$BRANCH" ] || play_old "This copy of the game is on \"${here:-no branch}\" and not on \"$BRANCH\", so I leave its files alone." "If you did not expect that, please tell Claude this sentence."
 	free=$(df -g . 2>/dev/null | awk 'NR==2 {print $4}')
 	[ "${free:-0}" -ge 30 ] || play_old "The disk has only ${free:-0} GB left and an update needs 30." "Please empty the Trash or delete something large, and then double-click this file again."
 	say "Looking for a newer version."
-	if ! git fetch -q --depth 1 origin "$BRANCH" 2>"$GAME/$LOG.git"; then
+	# A copy with the whole history keeps it. Cut short, the next `git pull` of a contributor would not find what both sides have in common.
+	[ "$(git rev-list --count HEAD 2>/dev/null || echo 0)" -gt 100 ] && depth=""
+	if ! git fetch -q $depth origin "$BRANCH" 2>"$GAME/$LOG.git"; then
 		play_old "I could not reach GitHub." "To get the newest version, please check the internet connection and double-click this file again."
 	fi
 	new="$(git rev-parse FETCH_HEAD)"

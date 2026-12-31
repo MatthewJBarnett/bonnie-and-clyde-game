@@ -3,7 +3,7 @@
   "id": "col_clippings_01",
   "set": "clippings",
   "title": "1. Blue Hat",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"WILL the gentleman who sat by the window on the 12:15 from Dallas, 4 May, kindly write to BLUE HAT, this paper. You left your spectacles. I have been reading with them.\"\n\nLining a drawer in the parcels office. The drawer has nothing else in it.",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"WILL the gentleman who sat next to me on the 12:15 train from Dallas on 4 May please write to BLUE HAT, care of this newspaper. You left your spectacles on the seat, and I have them.\"\n\nIt was lining a drawer in the parcels office.",
   "at": {
    "loc": "joplin_station",
    "dx": -2.9,
@@ -18,7 +18,7 @@
   "id": "col_clippings_02",
   "set": "clippings",
   "title": "2. Twelve-Fifteen",
-  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. You were on the 12:15, 4 May. You ate an orange, and gave me half, and got down at some town while I was asleep. I had not meant to be asleep. TWELVE-FIFTEEN, this paper.\"\n\nStuffed into the crack of a ticket window to stop the draught.",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. We sat together on the 12:15 train from Dallas on 4 May, and you gave me half of your orange. I fell asleep, and when I woke up you had left the train. Please write to TWELVE-FIFTEEN, care of this newspaper.\"\n\nSomebody had pushed it into a crack in the ticket window to keep the draught out.",
   "at": {
    "loc": "dallas_station",
    "dx": 20.9,
@@ -33,7 +33,7 @@
   "id": "col_clippings_03",
   "set": "clippings",
   "title": "3. No Reply",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. Perhaps you do not take the Ledger. Perhaps you cannot see to read it. In that case I am sorry, and it is my fault. BLUE HAT.\"\n\nFolded small, under the short leg of the caller's stool.",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. You have not answered me. Perhaps you do not read this newspaper. Or perhaps you cannot read it, because I have your spectacles. BLUE HAT.\"\n\nIt was folded up under the short leg of a stool.",
   "at": {
    "loc": "stringtown_dance",
    "dx": -16,
@@ -47,7 +47,7 @@
   "id": "col_clippings_04",
   "set": "clippings",
   "title": "4. Can Not Read the Small Print",
-  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I have looked for you in this column every day. I hold it at arm's length. I seem to have lost my spectacles. TWELVE-FIFTEEN.\"\n\nIt wrapped a thermometer. Somebody has written across it in pencil: 101.",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I look for a message from you in this newspaper every day. I have lost my spectacles, so I read slowly. TWELVE-FIFTEEN.\"\n\nIt was wrapped round a thermometer. She advertises in the Joplin paper, and he advertises in the Dallas one.",
   "at": {
    "loc": "dallas_hospital",
    "dx": 8.4,
@@ -62,7 +62,7 @@
   "id": "col_clippings_05",
   "set": "clippings",
   "title": "5. Wrapping a Fish",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. You said you were in the seed line. I have written to eleven seed companies. One has sent me a turnip. BLUE HAT.\"\n\nIt has been round a fish, and will never forget it.",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. You told me that you sell seeds. I have written to eleven seed companies to ask for you, but none of them knows you. BLUE HAT.\"\n\nIt was wrapped round a fish.",
   "at": {
    "loc": "shreveport_docks",
    "dx": 18,
@@ -76,7 +76,7 @@
   "id": "col_clippings_06",
   "set": "clippings",
   "title": "6. Shop Rules",
-  "text": "Not from a newspaper. A printed card, much thumbed, from the wall of a composing room:\n\"COMPOSITORS will set COPY as it is GIVEN. They will not alter, answer, advise nor ADD. This firm sets type for the Dispatch AND for four out-of-town papers. What is seen in one tray is NOT to be mentioned in another.\"\n\nUnderneath, in pencil: \"Even when it is the same orange? Albert Finch-Hatton Bly, night shift.\"",
+  "text": "A printed card from the wall of a newspaper's typesetting room:\n\"TYPESETTERS must print every advertisement exactly as it is written. This firm prints the Dallas Dispatch and also the Joplin Morning Ledger. You must NOT tell a customer of one paper what you have read in the other.\"\n\nUnderneath, in pencil: \"But I print both of their messages every night, and neither of them knows that the other is looking! Albert Bly, night shift.\"",
   "at": {
    "loc": "dallas_paper",
    "dx": 12.4,
@@ -91,7 +91,7 @@
   "id": "col_clippings_07",
   "set": "clippings",
   "title": "7. Fourteen Words for a Dollar",
-  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. They charge by the word. I do not care. I do not care. I do not care. TWELVE-FIFTEEN.\"\n\nPasted into a gin ledger, between two lies about weight.",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. This newspaper charges me for every word, and I am not a rich man. But I will put a message here every week until you answer. TWELVE-FIFTEEN.\"\n\nIt was glued into the account book of the cotton gin.",
   "at": {
    "loc": "cotton_gin",
    "dx": -5.6,
@@ -109,7 +109,7 @@
   "id": "col_clippings_08",
   "set": "clippings",
   "title": "8. The Orange",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. It was not my orange. It was my sister's. I was to bring her six. I have never told her why there were five. BLUE HAT.\"\n\nBlown against the beehives, and kept there with a stone by somebody tidy.",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. The orange that we shared belonged to my sister. She had asked me for six, and I came home with five. I never told her about you. BLUE HAT.\"\n\nIt had blown against the beehives, and somebody had put a stone on it.",
   "at": {
    "loc": "fayetteville_store",
    "dx": 22,
@@ -123,7 +123,7 @@
   "id": "col_clippings_09",
   "set": "clippings",
   "title": "9. A Name Would Help",
-  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I did not ask your name because I thought there was plenty of time. That is all that is the matter with me, I believe. I have always thought so. TWELVE-FIFTEEN.\"\n\nIn the visor of the spare suit of armour, which stands in the kitchen. It is reading matter, for whoever is in there.",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I should have asked you for your name, but I thought that we had plenty of time. I am sorry that I fell asleep. TWELVE-FIFTEEN.\"\n\nIt was stuck inside the helmet of the suit of armour in the kitchen.",
   "at": {
    "loc": "platte_store",
    "dx": 1.2,
@@ -138,7 +138,7 @@
   "id": "col_clippings_10",
   "set": "clippings",
   "title": "10. From the Tray",
-  "text": "A galley proof on yellow paper, never printed:\n\"I have the two of you on my stone tonight, side by side. I could reach out and touch you both. She is in 6-point and he is in 7. If I turned one stick of type around you would be on the same page. I have a wife with a chest, and this is a good job, and there are forty men outside for it. I have put you back in your trays. A.B.\"",
+  "text": "A sheet of yellow paper with a message that was never printed:\n\"To BLUE HAT and TWELVE-FIFTEEN. You are looking for each other in two different newspapers. I print them both, but I am not allowed to tell you. If I do, I will lose my job, and my wife is ill and needs medicine. I am sorry. A. Bly.\"",
   "at": {
    "loc": "dallas_paper",
    "dx": 0,
@@ -156,7 +156,7 @@
   "id": "col_clippings_11",
   "set": "clippings",
   "title": "11. Last Insertion",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"12:15. This is my last, as I am to be married in the spring to a gentleman in the hardware business. He is very kind. He does not eat fruit. I only want to give you back your spectacles. BLUE HAT.\"\n\nOn the spike in the kitchen, under a cheque that bounced.",
+  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. This is my last message. I am going to marry a Mr. Loomis in the spring. He keeps a hardware store, and he is kind. I would still like to give you back your spectacles. BLUE HAT.\"\n\nIt was on a nail in the kitchen, under an unpaid check.",
   "at": {
    "loc": "drive_diner",
    "dx": -1.2,
@@ -174,7 +174,7 @@
   "id": "col_clippings_12",
   "set": "clippings",
   "title": "12. Next Insertion",
-  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I have taken a room in Dallas so as to be near the station. I meet the 12:15. I meet it in case. TWELVE-FIFTEEN.\"\n\nThe back of it has been used for a sum. The sum is wrong.",
+  "text": "DALLAS DISPATCH, Personal\n\"BLUE HAT. I have moved to Dallas and taken a room near the station. I meet the 12:15 train every day, in case you are on it. TWELVE-FIFTEEN.\"\n\nSomebody has done a sum on the back of it.",
   "at": {
    "loc": "grapevine_bank",
    "dx": -4.6,
@@ -189,7 +189,7 @@
   "id": "col_clippings_13",
   "set": "clippings",
   "title": "13. Weather, and Others",
-  "text": "DALLAS DISPATCH, Personal\n\"WANTED, a boy for deliveries. LOST, one mule, answers to Herbert. FOUND, one mule, will not answer. BLUE HAT. It rained today and I thought, she will want the hat covered. TWELVE-FIFTEEN.\"\n\nChocked under the wheel of something that has flown away.",
+  "text": "DALLAS DISPATCH, Personal\n\"WANTED, a boy for deliveries. LOST, a mule called Herbert. BLUE HAT. It rained today, and I hoped that you had an umbrella for your hat. TWELVE-FIFTEEN.\"\n\nIt lay under a wooden block at the edge of the airfield.",
   "at": {
    "loc": "love_field",
    "dx": 26,
@@ -203,7 +203,7 @@
   "id": "col_clippings_14",
   "set": "clippings",
   "title": "14. Banns",
-  "text": "From a parish magazine, Joplin:\n\"The marriage arranged for the 9th of April between Miss Clara Whitcomb and Mr. T. Loomis (Hardware) will not now take place until the 23rd, the organ being in pieces.\"\n\nIn pencil: \"Fourteen days. Thank you, Lord, for woodworm. A.B.\"",
+  "text": "From a church newsletter, Joplin:\n\"The wedding of Miss Clara Whitcomb and Mr. T. Loomis will not be on the 9th of April, because the organ is being repaired. It will be on the 23rd.\"\n\nIn pencil: \"I have two weeks to do something about it. A. Bly.\"",
   "at": {
    "loc": "gibsland_church",
    "dx": 3.3,
@@ -218,7 +218,7 @@
   "id": "col_clippings_15",
   "set": "clippings",
   "title": "15. An Error",
-  "text": "DALLAS DISPATCH, Personal, 13 April 1931\n\"BLUE HAT to 12:15. I have your spectacles. Clara Whitcomb, 40 Moffet Street, Joplin, Mo.\"\n\nThe two lines above it and the two below are upside down, as though a tray had been dropped and picked up in a great hurry by a man who had never before dropped one.",
+  "text": "DALLAS DISPATCH, Personal, 13 April 1931\n\"BLUE HAT to TWELVE-FIFTEEN. I have your spectacles. Clara Whitcomb, 40 Moffet Street, Joplin.\"\n\nShe sent this message to the Joplin paper. Somebody has printed it in the Dallas paper, where he will see it.",
   "at": {
    "x": -215,
    "z": 690,
@@ -232,7 +232,7 @@
   "id": "col_clippings_16",
   "set": "clippings",
   "title": "16. The Dispatch Regrets",
-  "text": "DALLAS DISPATCH, page 2:\n\"In Monday's paper an announcement properly belonging to the Joplin Morning Ledger was printed in our columns through the carelessness of a workman, together with a recipe for chutney. The Dispatch regrets the error. The workman has been dismissed.\"\n\nIt was filed under Miscellaneous. It has been taken out and read more than once.",
+  "text": "DALLAS DISPATCH, page 2:\n\"On Monday a message that was meant for the Joplin Morning Ledger appeared in this newspaper by mistake. The typesetter, A. Bly, has been dismissed.\"",
   "at": {
    "loc": "dallas_court",
    "dx": -9.8,
@@ -247,7 +247,7 @@
   "id": "col_clippings_17",
   "set": "clippings",
   "title": "17. Moffet Street",
-  "text": "JOPLIN MORNING LEDGER, page 5:\n\"A STRANGER walked into the porch rail of No. 40 Moffet Street on Wednesday, and then into the door. He explained that he had lost his spectacles. A lady of the house was able to supply him with a pair which, by a singular chance, fitted.\"",
+  "text": "JOPLIN MORNING LEDGER, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there was able to give them back to him. They had never expected to see each other again.\"",
   "at": {
    "loc": "joplin",
    "dx": 26,
@@ -261,7 +261,7 @@
   "id": "col_clippings_18",
   "set": "clippings",
   "title": "18. Situations Wanted",
-  "text": "JOPLIN MORNING LEDGER, Situations, May 1931:\n\"COMPOSITOR, thirty years' experience, one error. Apply A. Bly, Dallas.\"\n\nPinned to it is a letter in two different hands, one large and one small: \"Dear Mr. Bly, my uncle prints seed catalogues at Neosho and says that he can overlook the one. There is a house with it, and the air is good for chests. We are told it was you. We think of you whenever anybody peels an orange. C. and W.\"\n\nHe carried it a while. It was in a jacket at the mouth of the drain, with a train ticket, used.",
+  "text": "JOPLIN MORNING LEDGER, May 1931:\n\"TYPESETTER, thirty years' experience, looks for work. Made one mistake. Write to A. Bly, Dallas.\"\n\nA letter is pinned to it: \"Dear Mr. Bly, we know that it was you who printed our message in the right newspaper. Thank you. My uncle has a printing shop in Neosho, and he will give you a job and a house. The air there will be good for your wife. Yours, C. and W.\"\n\nThe letter was in an old jacket at the mouth of the drain, with a used train ticket.",
   "at": {
    "x": -448,
    "z": 710,
@@ -1528,7 +1528,7 @@
   "id": "col_records_01",
   "set": "records",
   "title": "1. Levee Hymn and Reel",
-  "text": "MERIDIAN 5001. Deacon Shaw, saxophone\n\nA hymn, played twice. The second time it has had a drink.\n\nIn the run-out, after the music: \"Was that five dollars, sir? The last man gave me nine.\" \"The last man was a fool.\" A woman, a good way from the horn, is humming the second part, and she has it right.",
+  "text": "MERIDIAN 5001. Deacon Shaw, saxophone\n\nA hymn, played twice on the saxophone, first slowly and then fast.\n\nIn the run-out, after the music: \"Are you really going to pay me five dollars, sir?\" \"Yes, Mr. Shaw. That is what I pay everybody.\" In the background a woman is humming the tune, and she hums it perfectly.",
   "at": {
    "loc": "dallas_jazz",
    "dx": -10,
@@ -1546,7 +1546,7 @@
   "id": "col_records_02",
   "set": "records",
   "title": "2. Sugar in the Gourd",
-  "text": "MERIDIAN 5004. Zeke Malloy, fiddle, with feet\n\nThree minutes at a gallop. You can hear the platform give.\n\nIn the run-out, after the music: \"WAS THAT ALL RIGHT?\" \"Mr. Malloy, it was perfect.\" \"WHAT?\" Then a woman laughs, and hums the last eight bars to herself, slowly, as if she were folding them up.",
+  "text": "MERIDIAN 5004. Zeke Malloy, fiddle, with feet\n\nA very fast dance tune on the fiddle. You can hear him stamping his feet.\n\nIn the run-out, after the music: \"WAS THAT ALL RIGHT?\" \"It was perfect, Mr. Malloy.\" \"WHAT?\" A woman laughs. Then she hums the end of the tune.",
   "at": {
    "loc": "stringtown_dance",
    "dx": 18,
@@ -1563,7 +1563,7 @@
   "id": "col_records_03",
   "set": "records",
   "title": "3. Pearl's Kitchen Blues",
-  "text": "MERIDIAN 5007. Lily Washington, vocal; piano by herself\n\nShe is not trying. There is a pot lid somewhere about. It is the best thing on the label.\n\nIn the run-out, after the music: \"What name shall I put?\" \"Put Lila. Lila something. Something with a fountain in it.\" A chair scrapes. The humming starts under the talk, a third below, and Lily says, \"Who's THAT?\"",
+  "text": "MERIDIAN 5007. Lily Washington, vocal; piano by herself\n\nA slow blues, sung in a kitchen while something is cooking. It is the best song that this company ever recorded.\n\nIn the run-out, after the music: \"What name shall I print on the label?\" \"Print Lila, not Lily. Lila sounds better, and I'll think of a new last name too.\" Somebody begins to hum along. \"Who's that singing?\" asks Lily.",
   "at": {
    "loc": "juke_joint",
    "dx": 5.7,
@@ -1582,7 +1582,7 @@
   "id": "col_records_04",
   "set": "records",
   "title": "4. Number Two Hoe Squad",
-  "text": "MERIDIAN 5010. Convict Group\n\nAxes, thirty of them, coming down together on the fourth beat. One man calls and the rest carry him.\n\nIn the run-out, after the music: \"Names?\" says the engineer. \"They don't have names,\" says somebody else. There is a silence, and then a woman's voice, quite near: \"Aldous Rae. Sim Porter. Thomas Lee Banks. I asked them, Mr. Quist. I wrote it on my cuff.\"",
+  "text": "MERIDIAN 5010. Convict Group\n\nThirty prisoners are chopping wood. One man sings a line, and the others answer him.\n\nIn the run-out, after the music: \"What are the singers' names?\" \"They're only convicts. Don't write anything.\" Then a woman says: \"Aldous Rae, Sim Porter and Thomas Lee Banks. I asked them, Mr. Quist, and I wrote it down.\"",
   "at": {
    "loc": "eastham_farm",
    "dx": 30,
@@ -1599,7 +1599,7 @@
   "id": "col_records_05",
   "set": "records",
   "title": "5. Were You There",
-  "text": "MERIDIAN 5012. Mount Zion Choir, Gibsland; Sister Odessa, leader\n\nIt begins with one voice and ends with a building.\n\nIn the run-out, after the music: \"Sister, the wax is only three minutes.\" \"Then the Lord will have to talk fast.\" Someone hums on after the Amen. \"Who is that by the door? You, child, with the boxes. You come up front.\"",
+  "text": "MERIDIAN 5012. Mount Zion Choir, Gibsland; Sister Odessa, leader\n\nA hymn that begins with one voice and ends with the whole choir.\n\nIn the run-out, after the music: \"Sister, a record only lasts for three minutes.\" \"Then we'll sing it faster.\" After the hymn a woman goes on humming. \"You there, by the door, with the boxes! You have a fine voice. Come and sing with us.\"",
   "at": {
    "loc": "gibsland_church",
    "dx": 3.3,
@@ -1617,7 +1617,7 @@
   "id": "col_records_06",
   "set": "records",
   "title": "6. Jolie, Ferme la Porte",
-  "text": "MERIDIAN 5015. Remy Thibodeaux, accordeon\n\nA waltz with a limp. A dog is singing, or it may be Remy.\n\nIn the run-out, after the music: \"She is about a door,\" says Remy. \"Everybody is always leaving it open.\" The woman asks him something, in good French, and he answers, for some time, much more quietly.",
+  "text": "MERIDIAN 5015. Remy Thibodeaux, accordeon\n\nA slow waltz on the accordion. A dog howls along with it.\n\nIn the run-out, after the music: \"This song, she is about a man who always leaves the door open for his girl,\" says Remy. \"She doesn't come back.\" A woman asks him something in good French, and he answers her quietly.",
   "at": {
    "loc": "shreveport_fence",
    "dx": -9,
@@ -1635,7 +1635,7 @@
   "id": "col_records_07",
   "set": "records",
   "title": "7. The Stations of the Limited",
-  "text": "MERIDIAN 5018. Capt. A. Purdy, late of the railroad. Recitation\n\nHe calls every stop from Dallas to Kansas City, without a breath, like a man telling beads. At the end he calls one that does not exist.\n\nIn the run-out, after the music: \"What was that last?\" \"That is where I live, madam.\" She hums the bell.",
+  "text": "MERIDIAN 5018. Capt. A. Purdy, late of the railroad. Recitation\n\nThe old conductor calls out every station from Dallas to Kansas City without taking a breath. At the end he calls one that is not on the map.\n\nIn the run-out, after the music: \"What was that last station, Captain?\" \"That is where I live, madam.\" The woman hums the sound of the train bell.",
   "at": {
    "loc": "dallas_station",
    "dx": 0,
@@ -1653,7 +1653,7 @@
   "id": "col_records_08",
   "set": "records",
   "title": "8. Vengeance Is Mine (Part One)",
-  "text": "MERIDIAN 5020. Rev. Josiah Pike and Congregation\n\nA sermon against jazz, with a tambourine. By the end of the side it is swinging.\n\nIn the run-out, after the music: \"Part Two will be on the reverse.\" \"There is a reverse? You mean it has got a devil on the other side?\" The woman is trying so hard not to laugh that she is humming through it.",
+  "text": "MERIDIAN 5020. Rev. Josiah Pike and Congregation\n\nA sermon against jazz music, with a tambourine. By the end the whole church is clapping, and it sounds very much like jazz.\n\nIn the run-out, after the music: \"We'll put Part Two on the other side, Reverend.\" \"I did not know that it had another side.\" A woman is trying not to laugh.",
   "at": {
    "loc": "boise_church",
    "dx": -24,
@@ -1670,7 +1670,7 @@
   "id": "col_records_09",
   "set": "records",
   "title": "9. Yard Blues",
-  "text": "MERIDIAN 5022. G. Halloran, mouth harp\n\nA train leaves. It is only a man with a harmonica, but people have been known to step back.\n\nIn the run-out, after the music: \"How d'you do the whistle?\" \"You think about somebody that was on it.\" Four notes, hummed. \"Yes, ma'am. That's it. That's the 9:40.\"",
+  "text": "MERIDIAN 5022. G. Halloran, mouth harp\n\nA man imitates a train leaving a station, on a harmonica. It sounds like a real one.\n\nIn the run-out, after the music: \"How do you make the sound of the whistle?\" asks a woman. \"I think of somebody who left on that train.\" She hums four notes. \"Yes, ma'am. That's exactly how it goes.\"",
   "at": {
    "loc": "dallas_station",
    "dx": -20.8,
@@ -1688,7 +1688,7 @@
   "id": "col_records_10",
   "set": "records",
   "title": "10. Something for the Chase",
-  "text": "MERIDIAN 5025. Miss H. Quinn, piano, formerly of the Palace\n\nHorses. A cliff. A pause. More horses.\n\nIn the run-out, after the music: \"They do not need you any more, then?\" says Mr. Quist, not unkindly. \"No, sir. They've a disc.\" \"Ah. Well. So shall you.\" Neither of them says anything for eleven seconds, and in the eleventh the humming begins.",
+  "text": "MERIDIAN 5025. Miss H. Quinn, piano, formerly of the Palace\n\nFast piano music for a chase in a silent movie, with horses.\n\nIn the run-out, after the music: \"Doesn't the theater need a pianist any more?\" \"No, sir. The movies have sound now.\" \"I'm sorry, Miss Quinn.\" Nobody speaks for a while, and then a woman begins to hum the tune.",
   "at": {
    "loc": "dallas_theatre",
    "dx": 7.1,
@@ -1706,7 +1706,7 @@
   "id": "col_records_11",
   "set": "records",
   "title": "11. The Goose (Humorous Story)",
-  "text": "MERIDIAN 5027. H. Fitch, Comedian\n\nHe is not a comedian. He came in to deliver the ice. There are two geese in it, then five. It has no end; the wax ran out.\n\nIn the run-out, after the music: \"...and THAT was the first goose.\" Then the sound of three people who cannot stand up.",
+  "text": "MERIDIAN 5027. H. Fitch, Comedian\n\nHob Fitch only came to deliver the ice, and they asked him to tell a story. It is about two geese. The record ends before the story does.\n\nIn the run-out, after the music: \"And THAT was only the first goose!\" Then you can hear three people laughing.",
   "at": {
    "loc": "ozark_cabin",
    "dx": 14,
@@ -1723,7 +1723,7 @@
   "id": "col_records_12",
   "set": "records",
   "title": "12. Belfast Dan's Farewell",
-  "text": "MERIDIAN 5030. M. Dolan, tin whistle\n\nA slow air. He stops in the middle to cough, and goes back and takes it again from the turn.\n\nIn the run-out, after the music: \"Will I do it over? I spoiled it.\" \"No,\" says the woman. \"Leave it. That's where the tune breathes.\" \"It is where I don't,\" says he.",
+  "text": "MERIDIAN 5030. M. Dolan, tin whistle\n\nA slow Irish tune on the tin whistle. The player stops in the middle to cough, and then goes on.\n\nIn the run-out, after the music: \"Shall I play it again? I spoiled it with my cough.\" \"No, Mr. Dolan,\" says a woman. \"It was beautiful. Leave it as it is.\"",
   "at": {
    "loc": "cement_works",
    "dx": -4.6,
@@ -1741,7 +1741,7 @@
   "id": "col_records_13",
   "set": "records",
   "title": "13. Habanera, with Dishes",
-  "text": "MERIDIAN 5033. Mme. L. Ostrander, contralto\n\nVery large, very fine, and slightly behind the piano, which is slightly behind her.\n\nIn the run-out, after the music: \"Did it shake the chandelier?\" \"A little, Madam.\" \"It ought to have shaken it a great deal.\" The woman sings the last phrase back to her, barely aloud. Madam says: \"Where did you train?\" \"I carry the boxes, ma'am.\"",
+  "text": "MERIDIAN 5033. Mme. L. Ostrander, contralto\n\nAn opera song. The singer is very loud and a little too slow. Somebody is washing dishes next door.\n\nIn the run-out, after the music: \"That was very good, Madam.\" A woman sings the last line again, softly. \"You have a fine voice, girl,\" says Madam. \"Where did you learn to sing?\" \"I didn't, ma'am. I only carry the boxes.\"",
   "at": {
    "loc": "boise_hotel",
    "dx": -0.1,
@@ -1759,7 +1759,7 @@
   "id": "col_records_14",
   "set": "records",
   "title": "14. A Reading from Mr. Douglass",
-  "text": "MERIDIAN 5036. I. Booker, Lay Reader\n\nThree minutes, and no music. He reads it as though it had come in that morning's post.\n\nIn the run-out, after the music: \"Chicago will not release that, I am afraid.\" \"No,\" says Isaiah Booker, \"but you have heard it now, and so has she.\" The needle runs quiet for a long time. She does not hum.",
+  "text": "MERIDIAN 5036. I. Booker, Lay Reader\n\nThere is no music on this record. Isaiah Booker reads for three minutes from a speech by Frederick Douglass against slavery.\n\nIn the run-out, after the music: \"I'm afraid that the company won't sell this one, Mr. Booker.\" \"I know,\" says Isaiah Booker. \"But you've heard it now, and so has she.\" This time nobody hums.",
   "at": {
    "loc": "sharecropper_row",
    "dx": -12.3,
@@ -1777,7 +1777,7 @@
   "id": "col_records_15",
   "set": "records",
   "title": "15. Ein Lied vom Brot",
-  "text": "MERIDIAN 5038. Frau O. Feller, 78 years\n\nA song about bread, in a voice like a gate. The clock behind her strikes thirteen.\n\nIn the run-out, after the music: \"What does it mean?\" \"It means the bread is ready, stupid, and sit down.\" Plates. The woman has picked up the tune by the second plate.",
+  "text": "MERIDIAN 5038. Frau O. Feller, 78 years\n\nAn old lady sings a German song about bread. You can hear a clock behind her.\n\nIn the run-out, after the music: \"What do the words mean?\" \"They mean that the bread is ready, so sit down and eat.\" You can hear plates. The woman who hums has learned the tune already.",
   "at": {
    "loc": "iowa_farm",
    "dx": 10.1,
@@ -1795,7 +1795,7 @@
   "id": "col_records_16",
   "set": "records",
   "title": "16. Test. One, Two",
-  "text": "MERIDIAN A test pressing, no number. The label is in pencil\n\nNo music. \"You drop that once more, Marguerite, and I'll take it out of your wages.\" \"You'd have to pay me some first, Mr. Quist.\" \"What is that you're always humming?\" \"Everything. I'm just keeping it for when they lose the discs.\"\n\nIn the run-out, after the music: A laugh that might be anyone's.",
+  "text": "MERIDIAN A test pressing, no number. The label is in pencil\n\nThere is no music on this record. \"If you drop that box once more, Marguerite, I'll take it out of your wages.\" \"You haven't paid me any wages yet, Mr. Quist.\"\n\nIn the run-out, after the music: \"What are you always humming?\" \"All the songs that we've recorded. I'm learning them by heart, in case the records get lost.\"",
   "at": {
    "loc": "radio_mast",
    "dx": 0,
@@ -1813,7 +1813,7 @@
   "id": "col_records_17",
   "set": "records",
   "title": "17. Invoice",
-  "text": "Not a record, but the sleeve of one, used for a letter. It was in a tin trunk with a broken strap, on a ledge above the water.\n\n\"Mr. Quist. They have shut the office, and there are nine hundred discs in the hotel yard, going for scrap at a cent a pound. I have bought as many as I had cents. I am walking back the way we came and leaving each one where the person lives, or near by. Somebody ought to. I have kept the machine in place of wages. There is one blank left. M. Dell.\"",
+  "text": "A letter, written on the paper sleeve of a record. It was in a trunk on a ledge above the water.\n\n\"Dear Mr. Quist, the company is bankrupt, and they are selling nine hundred of our records as scrap, at one cent a pound. I have bought as many as I could pay for. I am walking back the way we came, and I am leaving each record near the person who sang it. You never paid me, so I have kept the recording machine. I have one empty record left. M. Dell.\"",
   "at": {
    "x": 1370,
    "z": -1372,
@@ -1827,7 +1827,7 @@
   "id": "col_records_18",
   "set": "records",
   "title": "18. The Last Blank",
-  "text": "MERIDIAN No number. No printed label. In white ink: Marguerite Dell. All the parts.\n\nShe has let it run, and she does not announce herself. It starts as the hymn. Then the fiddle's last eight bars, slow. Then the axes, on the fourth beat, with her palm on the lid of the box. The goose is in it. So is the whistle, and the place where it breathes. It is all of them, one after another and then all at once, in one voice, in a cave, where the echo is so long that she can sing with herself.\n\nIn the run-out, after the music: \"There,\" she says. \"That's five dollars.\" And she lifts the needle.",
+  "text": "MERIDIAN No number. No printed label. In white ink: Marguerite Dell. All the parts.\n\nMarguerite sings all the songs that she heard on the journey: the hymn, the fiddle tune, the prisoners' song and the others. She recorded them alone in this cave, and the echo makes her sound like a whole choir.\n\nIn the run-out, after the music: \"There,\" she says. \"That's five dollars, Mr. Quist.\" Then the record stops.",
   "at": {
    "x": 2035,
    "z": -1345,

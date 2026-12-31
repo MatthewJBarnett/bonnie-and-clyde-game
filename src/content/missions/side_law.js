@@ -1564,7 +1564,7 @@ const line={
   jump('done'),
   label('open'),
   go(front('west_dallas_store',5,3),5,'Go back to Nell\'s telephone',{onFoot:true,spawn:[who('cumie_barrow','Cumie Barrow','woman_town',front('west_dallas_store',7,4)),who('emma_parker','Emma Parker','woman_town',front('west_dallas_store',3,4))]}),
-  st('minigame','Make a false telephone call for the police to hear',{game:'poem',opts:{difficulty:3,title:'A Private Conversation',lines:['Hello, is that you? It is me on the line','We are up in Nebraska, the weather is fine','Clyde has a beard now, and Mama is deaf','And do not tell a soul that there is only one of us left']},
+  st('minigame','Make a false telephone call for the police to hear',{game:'poem',opts:{difficulty:3,title:'A Private Conversation',lines:['Hello, is that you? It is me on the line','We are up in Nebraska, the weather is fine','We are renting a farm, and we mean to stay here','So do not expect us in Dallas this year']},
    say:`cumie_barrow: Hello, dear. Did you say you're in Nebraska?
    bonnie: Good, Mrs. Barrow, but speak slower. They have to write it down.
      > kelly: Louder, Mrs. Barrow! They have to hear every word! No, wait, not that loud.

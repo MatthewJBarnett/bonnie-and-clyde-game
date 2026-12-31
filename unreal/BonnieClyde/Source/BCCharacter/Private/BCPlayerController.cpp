@@ -600,13 +600,14 @@ void ABCPlayerController::PressAgain()
 	}
 	// Only what one holds. A shot, a jump or a door is a press of its own: nothing that was meant for a page may fire.
 	static const FName OnFoot[] = { TEXT("Aim"), TEXT("Aim.Key"), TEXT("Sprint"), TEXT("Walk"), TEXT("Move.Forward"), TEXT("Move.Back"), TEXT("Move.Left"), TEXT("Move.Right") };
-	static const FName AtWheel[] = { TEXT("Aim"), TEXT("Aim.Key"), TEXT("Throttle"), TEXT("Brake"), TEXT("Steer.Left"), TEXT("Steer.Right"), TEXT("Handbrake") };
+	// Not the handbrake: Space and A close pages, and beside the driver they shoot (OnHandbrakeStart).
+	static const FName AtWheel[] = { TEXT("Aim"), TEXT("Aim.Key"), TEXT("Throttle"), TEXT("Brake"), TEXT("Steer.Left"), TEXT("Steer.Right") };
 	const TConstArrayView<FName> Wanted = bVehicleContext ? TConstArrayView<FName>(AtWheel) : TConstArrayView<FName>(OnFoot);
 	const bool bOpen = !IsInputBlocked() && GetWorld() && !GetWorld()->IsPaused();
 	for (TPair<FKey, int32>& Pair : HeldKeys->Down)
 	{
 		const FKey Key = Pair.Key;
-		Pair.Value = bOpen && !IsInputKeyDown(Key) ? Pair.Value + 1 : 0;
+		Pair.Value = bOpen && Key.IsValid() && !IsInputKeyDown(Key) ? Pair.Value + 1 : 0;
 		// Three pictures: the ordinary way comes first.
 		if (Pair.Value > 3 && Wanted.ContainsByPredicate([Keys, &Key](FName Name) { return Keys->GetKey(Name, false) == Key || Keys->GetKey(Name, true) == Key; }))
 		{

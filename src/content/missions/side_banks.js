@@ -7,7 +7,7 @@ const BANK='grapevine_bank',STORE='grapevine_store';
 const ROAD=on(STORE,'west_dallas',.3);
 // a question against the clock: options [id, text, good?]. A poor answer, or none in time, goes to <name>_bad; both roads meet again at <name>_on
 const quiz=(name,seconds,prompt,options,good,bad,badDone,goodDone={})=>[pick(prompt,options.map(([id,text,ok])=>[id,text,name+(ok?'_good':'_bad')]),{timeLimit:seconds,failGoto:name+'_bad'}),
- label(name+'_good'),talk(good,{objective:'That was the right answer. Go on',onDone:goodDone}),jump(name+'_on'),label(name+'_bad'),talk(bad,{objective:'That was the wrong answer. Listen',onDone:badDone}),label(name+'_on')];
+ label(name+'_good'),talk(good,{objective:'Keep it going',onDone:goodDone}),jump(name+'_on'),label(name+'_bad'),talk(bad,{objective:'That went badly',onDone:badDone}),label(name+'_on')];
 const folk=(key,preset,name,at,x={})=>ped(key,preset,at,{name,faction:'civilian',...x});
 // A use point of the building instead of a distance from its middle: safe, work:teller, seat:customer, guard... docs/unreal/missions.md
 const on_=(at,mark)=>({...at,mark});
@@ -866,7 +866,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
       > kelly: I'm not alone. There are two hundred men outside, and they want their wages. Look.`,onDone:{heat:.5,sympathy:5,flags:{kb_paid:true}}}),
   jump('k_window'),
   label('k_rush'),
-  st('hold_up',{key:'overcoat_0',objective:'They know that you do not work here. Point your guns at them before they reach the window',music:'shootout',timeLimit:25,onFail:{heat:1.5},failIf:[{dead:'frye'}],say:`overcoat_0: Get away from that drawer! That's our money!
+  st('hold_up',{key:'overcoat_0',objective:'They know that you do not work here. Get the drop on them before they reach the window',music:'shootout',timeLimit:25,onFail:{heat:1.5},failIf:[{dead:'frye'}],say:`overcoat_0: Get away from that drawer! That's our money!
     calvin_line: Boys, he says your wages belong to him!
     calvin_line: Whose money? Say that again!`,onDone:{heat:1}}),
   st('wait',{seconds:1,objective:'Pay the rest of the line',onDone:{sympathy:5,flags:{kb_paid:true}}}),
@@ -1133,7 +1133,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
       > bonnie: (quietly) {other}, they aren't taking money out. They're all bringing it in.
       > any: (quietly) {other}, they aren't taking money out. They're all bringing it in.
       > dillinger: (quietly) They aren't taking money out. They're all bringing it in. I've never seen that before.`}),
-  st('hold_up',{key:'dguard_0',objective:'Get control of the lobby before the guards notice you',music:'shootout',failIf:[{dead:'line_0'},{dead:'line_1'}],say:`clyde: This is a holdup! Everybody sit down on the floor, and nobody gets hurt!
+  st('hold_up',{key:'dguard_0',objective:'Take the lobby before the guards know it is taken',music:'shootout',failIf:[{dead:'line_0'},{dead:'line_1'}],say:`clyde: This is a holdup! Everybody sit down on the floor, and nobody gets hurt!
       > any
       > ma_barker: This is a holdup! Everybody sit down on the floor, please, and nobody gets hurt!
       > dillinger: (from the top of the counter) This is a holdup! Everybody sit down on the floor, and nobody gets hurt!
@@ -1247,7 +1247,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
   talk(`moses: These are people's farms. I know some of these names.
    clyde: Won't Whitlock have copies?
       > any
-   moses: Copies aren't worth anything without the signed ones. Burn them.`,{with:'moses',objective:'Burn the papers in the stove'}),jump('d_talk'),
+   moses: Copies aren't worth anything without the signed ones. Burn them.`,{with:'moses',objective:'Feed the stove'}),jump('d_talk'),
   label('d_sell'),
   talk(`moses: It's your box. You can sell it if you want to.
    bonnie: But you don't think we should.

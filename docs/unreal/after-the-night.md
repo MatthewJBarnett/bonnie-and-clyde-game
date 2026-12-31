@@ -123,7 +123,7 @@ The 53 that nobody had read as a reader, read on 31 December. One voice; every f
 - `sm_mystery_aboard`, 25 March 1933: Crewe says "these people are wanted in six states". That is too early, and he could hardly know them by sight before the Joplin pictures.
 - `sm_showbiz_hour`, April 1933: the writer's first ending is the ambush of May 1934, almost exactly. She may guess it, but it reads as if she knew.
 - `sm_mystery_short` and `sm_robbery_express` both have a Mr. Loomis.
-- `side_banks.js`: points 53 to 55 above were changed there on 31 December before this rule was given. They are objectives only. Contributor 2 should look at them and may take them back.
+- `side_banks.js`: points 53 to 55 above were changed there and have been taken back, because the file is contributor 2's. The new words are a proposal: `docs/unreal/side-banks-words.patch`.
 
 ## What the world says about the player
 Read on 31 December: newspapers (`src/content/news`), gossip, later headlines, letters and posters (`src/content/legend`), Hamer's notebook, and the forms for papers, radio and gossip in `BCLifePress.cpp` and `BCLifeTalk.cpp`. The radio files themselves say nothing about the player's deeds; the announcer reads the forms.

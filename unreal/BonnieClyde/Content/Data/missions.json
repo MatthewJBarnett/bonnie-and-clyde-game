@@ -1363,7 +1363,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {}
    },
    {
@@ -1390,7 +1390,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "heat": 1
     }
@@ -3176,7 +3176,7 @@
       "You have a lovely voice, miss. It worked."
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {}
    },
    {
@@ -3207,7 +3207,7 @@
       "(through the wall) All right. Then keep the noise down."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "heat": 0.5
     }
@@ -4849,7 +4849,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {}
    },
    {
@@ -4879,7 +4879,7 @@
       "I'll have to report this. But I didn't see your faces."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "heat": 1
     }
@@ -6010,7 +6010,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "sympathy": 2
     }
@@ -6046,7 +6046,7 @@
       "Hey. Who is that at the window? That isn't Frye."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6107,7 +6107,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "sympathy": 3
     }
@@ -6143,7 +6143,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6204,7 +6204,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "sympathy": 4
     }
@@ -6233,7 +6233,7 @@
       }
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "flags": {
       "kb_slow": true
@@ -6295,7 +6295,7 @@
    {
     "type": "hold_up",
     "key": "overcoat_0",
-    "objective": "They know that you do not work here. Point your guns at them before they reach the window",
+    "objective": "They know that you do not work here. Get the drop on them before they reach the window",
     "music": "shootout",
     "timeLimit": 25,
     "onFail": {
@@ -7509,7 +7509,7 @@
       "No. They never even told us what killed him. My sister Effie has worked in this bank ever since."
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "money": 205
     }
@@ -7534,7 +7534,7 @@
       "A gentleman with a great many pennies, Orrin. Eat your lunch."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "money": 90,
      "heat": 0.5
@@ -7593,7 +7593,7 @@
       "He works for the state now. Collecting taxes."
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "money": 205
     }
@@ -7625,7 +7625,7 @@
       "Why does he keep his back to me?"
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "money": 90,
      "heat": 0.5
@@ -7691,7 +7691,7 @@
       }
      ]
     ],
-    "objective": "That was the right answer. Go on",
+    "objective": "Keep it going",
     "onDone": {
      "money": 200
     }
@@ -7723,7 +7723,7 @@
       "You've got a bad cough there. You should see a doctor."
      ]
     ],
-    "objective": "That was the wrong answer. Listen",
+    "objective": "That went badly",
     "onDone": {
      "money": 90,
      "heat": 1
@@ -8774,7 +8774,7 @@
    {
     "type": "hold_up",
     "key": "dguard_0",
-    "objective": "Get control of the lobby before the guards notice you",
+    "objective": "Take the lobby before the guards know it is taken",
     "music": "shootout",
     "failIf": [
      {
@@ -9897,7 +9897,7 @@
      ]
     ],
     "with": "moses",
-    "objective": "Burn the papers in the stove"
+    "objective": "Feed the stove"
    },
    {
     "type": "jump",

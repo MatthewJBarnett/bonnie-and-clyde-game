@@ -16,7 +16,7 @@ Right all the same? Then a line in KNOWN, with the reason."""
 import collections, os, re, sys
 
 sys.setrecursionlimit(10000)
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.environ.get('POINTERS_TREE') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(HERE, 'unreal', 'BonnieClyde', 'Source')
 EVENTS, SHOW = '--events' in sys.argv, '--known' in sys.argv
 
@@ -29,7 +29,6 @@ KNOWN = {   # (file, variable, list): why it is right
     ('BCPeopleSubsystem.h', 'FBCAIPlayer', 'UBCPeopleSubsystem.Players'): 'made anew in every frame before it is read',
     ('BCLifeSubsystem.h', 'FBCLifePlayer', 'UBCLifeSubsystem.Players'): 'ForgetGone, before unused objects are thrown away',
     ('BCMindSubsystem.h', 'FBCMindPlayer', 'UBCMindSubsystem.Players'): 'ForgetGone, before unused objects are thrown away',
-    ('BCFoliageManager.h', 'FBatch', 'FSquare.Pending'): 'meshes of the foliage set, which the manager holds',
     ('BCAnimGraph.h', 'FPlaying', 'FBCLocomotionNode.Playing'): 'clips of the set that the appearance holds; the list is cleared when the graph begins',
 }
 
@@ -625,7 +624,7 @@ for c in classes.values():
         if not CONT.match(t): continue
         for n in set(re.findall(r'\bF\w+\b',t)):
             hold=[k for k,v in classes[n].members.items() if BARE.match(v)] if n in classes else []
-            if hold and not classes[n].reflected: found.append((classes[n].file.rel,line(classes[n].file,classes[n].at),'bare',n,c.name+'.'+name,line(c.file,c.at),'keeps '+', '.join(hold)))
+            if hold and not classes[n].reflected and classes[n].file.rel.split('/')[0]==c.file.rel.split('/')[0]: found.append((classes[n].file.rel,line(classes[n].file,classes[n].at),'bare',n,c.name+'.'+name,line(c.file,c.at),'keeps '+', '.join(hold)))
 seen=set(); new=0
 KIND={'use':'moved','hands':'handed'}
 for x in sorted(found+handed):

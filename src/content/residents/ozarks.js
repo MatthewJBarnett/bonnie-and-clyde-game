@@ -534,7 +534,7 @@ y [1932-08] You were here the night the deputy was killed. I recognise you. I wo
 > cricket_malloy My daughter Cricket drives much too fast. I worry every time she goes out in that van.
 > orval_stubbs Orval, the jailer, opens the jail window when I play. So I play the slow ones on that side, for him and the prisoners.
 ! lore trust:35 | I'm going deaf. I can't hear any of the high notes, and I've been playing from memory for two years. I haven't told anybody, not even my daughter.
-? letter cora_pritchard | Would you take this letter to Cora Pritchard, the widow by the Wellington bridge? I danced with her once, in 1910. I only want to know if she remembers me. | She remembers the tune we danced to? Then I'll go and see her on Sunday.
+? letter cora_pritchard | Would you take this letter to Cora Hollister, the widow by the Wellington bridge? I danced with her once, in 1910. I only want to know if she remembers me. | She remembers the tune we danced to? Then I'll go and see her on Sunday.
 k I'm not having a dance this Saturday. I don't feel like playing after what you did.
 w Stand on my right side. I can't hear you on the left.
 
@@ -565,7 +565,7 @@ q Warden Sutter's truck comes on the first of the month to take prisoners away t
 ? item pie 1 | It's my prisoner's birthday today. He only stole a hog. Could you bring me a pie for him? | We used a match for a candle. He was very pleased.
 k If you did that here, I would have to lock you up, and I'd have to do it properly.
 
-otto_feller|Otto Feller|farmer|46|m|iowa_farm|iowa_farm|proud stubborn poor honest
+otto_feller|Otto Kettler|farmer|46|m|iowa_farm|iowa_farm|proud stubborn poor honest
 @ Straw-blond gone white, braces, a carpenter's pencil behind each ear.
 ~ .84 .8 German accent, low and serious. Thinks before he speaks.
 # Corn farmer. The loan company has a mortgage on his field, but forgot to write down the house, which he built himself. His son Jakob has left home and not come back.
@@ -594,7 +594,7 @@ q The house is not fixed to the ground. A strong truck could pull it away. I thi
 ? item rope 2 | I need two long, strong ropes. I want to pull something very heavy. I can't tell you yet what it is. | Good. These will hold twenty tons.
 ^ sm_people_house | state_line_store | state_line_store | 0-5 home sleep; 5-6 home eat; 6-12 work weld; 12-13 home eat; 13-18 work sell; 18-21 home porch; 21-24 home sleep; 13-16 platte_store talk sat
 
-oma_feller|Oma Feller|woman_town|81|f|iowa_farm|iowa_farm|stubborn proud kind talkative
+oma_feller|Oma Kettler|woman_town|81|f|iowa_farm|iowa_farm|stubborn proud kind talkative
 @ Tiny, black shawl, usually in her rocking chair, knitting something very long.
 ~ 1.18 .75 German accent. Bossy and sharp.
 # Otto's mother. Came from Germany in 1873 with a clock and a recipe for rye bread. She is eighty-one and does not intend to leave the house.
@@ -626,11 +626,11 @@ b You love that man and you are afraid for him. I was the same with my husband. 
 wilbur_teague|Wilbur Teague|farmer|60|m|iowa_farm|iowa_farm|poor kind lawful cautious
 @ Stooped, white stubble, coat fastened with a horseshoe nail, always puts out a spare chair.
 ~ .9 .75 Slow, polite Iowa voice. Lonely.
-# Rents a field from the Fellers. Lost his farm and his wife in the same March. He talks about the farm and not about her.
+# Rents a field from the Kettlers. Lost his farm and his wife in the same March. He talks about the farm and not about her.
 * 0-5 home sleep; 5-12 work plow; 12-13 home eat; 13-16 work plow; 16-17 drive_diner eat; 17-19 work plow; 19-21 home porch; 21-24 home sleep; 9-12 dexfield_park walk sun
 & otto_feller landlord, shares the plough 65; oma_feller wants him to marry again 50; nora_lyle serves him pie at four 45; hiram_stokes his wife's cousin 35; viola_crabtree Oma wants him to marry her 25
 g Sit down, there's a chair. I don't get many visitors.
-g I used to have my own farm. The bank took it, so now I rent this field from Otto Feller.
+g I used to have my own farm. The bank took it, so now I rent this field from Otto Kettler.
 w I'm glad you came. It's very quiet here since my wife died.
 c I'd like you to leave, please.
 m I still make two cups of coffee every morning. My wife's been dead two years, and I forget.
@@ -642,10 +642,10 @@ s I've shovelled the path twice today, and it's covered again.
 x You can take what's in the house, but please leave my wife's things.
 t Thank you. Not many people have been good to me since I lost the farm.
 k [1933-07] I heard the shooting in the park while I was milking. It went on a long time. Was anybody killed?
-p There were men with guns at the Fellers' gate. I told them I hadn't seen anybody.
+p There were men with guns at the Kettlers' gate. I told them I hadn't seen anybody.
 q My wife had a blue bowl. It was sold with everything else, and I'd give a lot to have it back.
 > nora_lyle Mrs. Lyle at the diner gives me pie and won't let me pay. She acts cross, so I won't thank her.
-> oma_feller Old Mrs. Feller wants me to marry Viola Crabtree from the Red Crown. She's already told Viola.
+> oma_feller Old Mrs. Kettler wants me to marry Viola Crabtree from the Red Crown. She's already told Viola.
 ! lore overhear:drive_diner | Wilbur's blue bowl was sold when he lost his farm. Nora Lyle bought it for a penny. She wants to give it back, but she's afraid he will cry in front of the customers.
 ? item flowers 1 | Today would have been our thirty-fifth anniversary, and I have nothing to put on my wife's grave. Could you bring me some flowers? | Those are lovely. She'd have liked them.
 k I saw them bring that man's body past here. I took my hat off.

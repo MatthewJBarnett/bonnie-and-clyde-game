@@ -26,7 +26,7 @@ b [1933-04] I read your poem in the newspaper. I liked it, but it made me sad.
 + sm_moonshine_sugar You found that sugar for us. I can bake pies again.
 > lucille_broussard Lucille Broussard won the pie contest, and she says she uses shortening. That's a lie.
 > ivy_methvin [1934-03] Ivy Methvin never has any money, but he paid me with a five-dollar bill last week. Who gave it to him?
-! lore overhear:gibsland_cafe | [1934-03] Six men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.
+! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.
 ? item apple 4 | I want to bake a better pie than Lucille Broussard. Could you bring me four good apples? | This is the best one I've made. I'm taking it to the church supper, so Lucille has to taste it.
 q If a family starts buying more sandwiches than they can eat, I know they're hiding somebody.
 ! lore trust:35 | Lucille's own mother gave me the recipe that won the pie contest. It says butter. Lucille has told everybody it's shortening for six years. I can't say so, because then she'd know who told me.
@@ -131,12 +131,12 @@ f You can't see ten yards in this fog. Drive slowly, or you'll end up in the bay
 x The people you robbed have nobody but me to protect them. I'm going to find you.
 t I heard what you did. I won't put it in a report.
 k I have to go and tell that man's wife tonight. You ought to have to come with me.
-p [1934-03] There are six policemen from Texas in my parish. I can't tell you why they're here, but you should leave.
+p [1934-03] There are four policemen from Texas in my parish. I can't tell you why they're here, but you should leave.
 q [1934-03] I've been asked to help with something. It's legal, and I still don't think it's right.
 + sm_moonshine_sugar That federal man searched the church cellar and found nothing. I knew he wouldn't.
 > frank_hamer [1934-03] Frank Hamer never talks about arresting them. He talks about stopping them. I noticed that the first day.
 > remy_thibodeaux Remy says he fishes for catfish at night, in January. I know he's smuggling whiskey.
-! lore trust:55 | [1934-03] I told the men from Texas that they have to call out a warning before they shoot. They said they would. I don't believe them.
+! lore trust:55 | [1934-03] I asked the men from Texas if they'll call out a warning before they shoot. They couldn't agree about it.
 ? item cigar 1 | [1934-03] I gave up cigars for my wife. She's dead now, and I'm about to do a job I hate. Could you bring me one? | Thank you. I'll keep it until that job is over.
 p There's a car I don't know on the Arcadia road. I'm going there now, and I'll drive slowly.
 q On Sundays I stand outside Mount Zion and sing along. White people here don't go into a Black church, and I've never had the courage to do it.
@@ -271,7 +271,7 @@ h It is far too hot for a collar, but a banker must wear one.
 x You robbed my bank very politely, but I have been shaking ever since.
 t I am in your debt. I did not expect that, and I am grateful.
 k That man asked me for a loan of forty dollars, so that he could move to Shreveport. I refused. He would still be alive.
-p [1934-03] Six men from Texas have been here for weeks. They are not here on business, because they have not opened an account.
+p [1934-03] Four men from Texas have been here for weeks. They are not here on business, because they have not opened an account.
 q [1934-03] The State of Texas has bought the debts of two farmers here, John Cole and Ivy Methvin. I cannot think why.
 > john_cole [1934-03] Somebody told me not to ask John Cole for his money in May. In thirty years I have never had such an order.
 > lucille_broussard Somebody gave Madame Broussard chocolates. I was jealous. Then I saw the receipt, and she had bought them herself.

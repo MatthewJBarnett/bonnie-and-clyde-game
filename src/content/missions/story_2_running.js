@@ -20,7 +20,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   st('minigame',{game:'arm_wrestle',opts:{opponent:'The ice cream freezer',difficulty:1},objective:'Turn the handle until the ice cream is ready'}),
   cut('',[shot('@nance',[-3,1.6,6],'@nance',4,`nance: Good morning. I'm Deputy Nance. Who does that Ford belong to? The police in Dallas are looking for one just like it.`,{near:'dust_farm',fov:36,to:[1.4,0,-1.5]}),
    shot('@bonnie',[.7,1.5,1.5],'@bonnie',4,`bonnie: It's my husband's, Deputy. He's getting dressed. Would you like some ice cream while you wait for him?`,{near:'dust_farm',fov:30})],
-   {music:'tension',spawn:[ped('nance','deputy',F('dust_farm',-5,12),{name:'Deputy Joe Nance',faction:'civilian',essential:true})]}),
+   {music:'tension',spawn:[ped('nance','deputy',F('dust_farm',-5,12),{name:'Deputy Carl Nance',faction:'civilian',essential:true})]}),
   swap('bonnie',{objective:'Talk to the deputy, so that Clyde can leave the house by the back door'}),
   pick('Deputy Nance is waiting for Clyde. What does Bonnie talk to him about?',[
    ['flirt','Tease him about his moustache','',{st_nance_teased:true}],
@@ -37,7 +37,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   talk(`nance: Turn right at the church. You could have left me out there in the storm, Barrow. Why didn't you?
    clyde: You would have died.
    Radio announcer: We have sad news from Boise City.
-    Radio announcer: Deputy Joe Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road.
+    Radio announcer: Deputy Carl Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road.
    nance: But I'm alive! My wife Dorothy will hear that!
    bonnie: Clyde, we have to find a telephone, so that he can call her.`),
   pick('Deputy Nance wants to tell his wife that he is alive. How do you let him go?',[
@@ -55,7 +55,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
     clyde: Your aunt will never let us come back.
     bonnie: I know. I shouldn't have lied to her.`,{to:[6,0,-4]})],{music:'explore'})],
  rewards:{money:0,sympathy:3,fame:8,items:{sandwich:2},unlock:{flags:{st_aunt:true}}},medals:[{id:'softly',text:'Nobody hurt',test:'noKills'},{id:'car',text:'Do not damage the Ford',test:'vehicleHealth>70'}],
- news:{headline:'DEPUTY BACK FROM THE DEAD',body:'Deputy Joe Nance, who had been reported murdered, telephoned his wife on Sunday. He said that Clyde Barrow and Bonnie Parker had treated him well.'}}),
+ news:{headline:'DEPUTY BACK FROM THE DEAD',body:'Deputy Carl Nance, who had been reported murdered, telephoned his wife on Sunday. He said that Clyde Barrow and Bonnie Parker had treated him well.'}}),
 
 mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
  blurb:'Today Bonnie is twenty-two. She and Clyde have been sleeping in the car for weeks, and Clyde wants to give her a good day.',
@@ -91,8 +91,8 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
    ['honest','"It doesn\'t matter who I am. I need a bath, and I can pay for it."','',{st_paid_bath:true},{sympathy:2,money:-1}]]),
   st('wait',{seconds:12,objective:'Enjoy the hot bath',music:'romance'}),
   st('minigame',{game:'poker',opts:{stake:5,opponent:'Colonel Hale',difficulty:1},objective:'Colonel Hale thinks that women cannot play poker. Beat him'}),
-  talk(`colonel: You've won all my money, young lady! You look a little like that Bonnie Parker in the newspapers.
-   bonnie: People tell me that. But I'm told that she's taller.`,{with:'colonel'}),
+  talk(`colonel: You've won all my money, young lady! Where did you learn to play poker like that?
+   bonnie: My husband and I spend a lot of nights in the car, Colonel. There's nothing else to do.`,{with:'colonel'}),
   ...branch([['st_vivian',[talk(`matron: Miss Lamarr! I told the other guests that you're here. They're all in the music room, and they want you to perform!
    bonnie: Clyde, you have to help me! You play the saxophone, and I'll recite one of my poems.`),
   st('minigame',{game:'sax',opts:{song:'sheets_and_sky',tempo:66},objective:'Play the saxophone while Bonnie recites for the guests'}),
@@ -106,7 +106,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   jump('dressed','st_paid_bath'),
   cut('',[shot('@matron',[.8,1.5,1.7],'@matron',5,`bonnie: Where is my dress?
     matron: It was very dirty, madam, so we're washing it.
-    bonnie: Clyde, look at the man at the desk! He's holding a wanted poster with our picture on it!`,{near:'hot_springs',fov:32})],{music:'tension',spawn:[ped('teasdale','guard',I('hot_springs',2,5),{name:'Mr. Teasdale, house detective',behavior:'wander',faction:'civilian'})]}),
+    bonnie: Clyde, look at the man at the desk! He's reading a police notice with the number of our car on it!`,{near:'hot_springs',fov:32})],{music:'tension',spawn:[ped('teasdale','guard',I('hot_springs',2,5),{name:'Mr. Teasdale, house detective',behavior:'wander',faction:'civilian'})]}),
   st('collect',{keys:['wet_dress'],objective:'The police are coming, and you are both wearing bathrobes. Get Bonnie\'s dress from the washing line behind the hotel',checkpoint:true,spawn:[{...thing('wet_dress','bandana',B('hot_springs',6,8),'Bonnie\'s dress'),quest:true}]}),
   st('sneak',{at:R('hot_springs',14,4),detectors:['teasdale'],radius:8,objective:'Run to the car',failIf:[{detected:true}],onFail:{flags:{st_robe_run:true},heat:1}}),
   ...branch([['st_robe_run',[talk(`teasdale: Stop! You haven't paid, and those are our bathrobes!`),st('enter',{vehicle:'any',timeLimit:30,objective:'Get away in a car. Any car will do',music:'chase',onFail:{fame:3}})]]],[talk(`clyde: Nobody saw us. You can put your dress on in the car.`)]),
@@ -204,7 +204,7 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
   use('@emma','Sit with Mama','Talk to your mother',{hold:1}),
   jump('knows','st_told_emma'),
   talk(`emma: You told me you were selling cosmetics in Houston, Bonnie.
-   emma: I called that company in Houston. It doesn't exist. Then I saw your picture in the newspaper, next to Clyde's.
+   emma: I called that company in Houston. It doesn't exist. Then I saw your name in the newspaper, next to Clyde's.
    bonnie: I lied because I didn't want you to worry.
    emma: I worry much more when I don't know the truth. Whatever you do from now on, please tell me, even if it's bad.
    emma: It's never too late for that. You're my child.`),jump('ask'),
@@ -218,7 +218,7 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
    ['happy','"I don\'t want to, Mama. I\'m happy with him."','',{st_emma_happy:true}]]),
   st('photograph',{key:'emma',objective:'Billie, Bonnie\'s sister, has brought a camera. Take a picture of your mother'}),
   st('hold_up',{key:'poacher',objective:'A man with a lantern is standing between the trees. Go and see who he is',music:'tension',spawn:[ped('poacher','farmer',B('sharecropper_row',10,20),{name:'Man in the trees',behavior:'idle'})],failIf:[{dead:'poacher'}]}),
-  pick('He is a poor farmer with four children, and he has a gun. There is a reward for Clyde and Bonnie, and he has recognised them.',[
+  pick('He is a poor farmer with four children, and he has a gun. There is a reward for Clyde and Bonnie, and he has guessed who they are.',[
    ['pay','Give him twenty dollars, and invite him to supper','',{st_farmer_fed:true},{money:-20,sympathy:6}],
    ['scare','Take the bullets out of his gun, and send him home','',{},{sympathy:-1}]]),
   go(R('sharecropper_row',70),'It is time to leave. Drive away',{inVehicle:true,music:'sorrow'}),
@@ -247,7 +247,7 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
    wd_jones: Please don't send me home! I'll do everything you say!`),
   label('ride'),
   go('west_dallas_store','Bring your friend Nell her Christmas present',{inVehicle:true,checkpoint:true}),
-  st('deliver',{item:'chocolates',at:'west_dallas_store',objective:'Put the peppermints on Nell\'s doorstep',spawn:[thing('parcel','chocolates',R('west_dallas_store',-4,3),'Present for Nell')],say:`wd_jones: Everybody in Dallas talks about you, Bonnie. What's it like to be famous?
+  st('deliver',{item:'chocolates',at:'west_dallas_store',objective:'Put the peppermints on Nell\'s doorstep',spawn:[thing('parcel','chocolates',R('west_dallas_store',-4,3),'Present for Nell')],say:`wd_jones: Everybody in Dallas talks about you, Bonnie. What's it like to live with him on the road?
    bonnie: It isn't nice, W.D. We sleep in the car, and I can't see my mother at Christmas.`}),
   st('minigame',{game:'shooting_gallery',opts:{difficulty:1,targets:'bottles'},objective:'W.D. wants to see how well Clyde can shoot. Hit the bottles on the fence'}),
   cut('',[

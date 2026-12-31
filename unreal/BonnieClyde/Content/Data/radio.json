@@ -266,7 +266,8 @@
    "hours": [
     6,
     14
-   ]
+   ],
+   "before": "1933-06"
   }
  },
  {
@@ -524,7 +525,7 @@
   "lines": [
    [
     "Lucille Broussard",
-    "They're back, and they aren't hurt! The Barrow gang stole Miss Sophie Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here!"
+    "They're back, and they aren't hurt! The Barrow gang stole Miss Ruth Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here!"
    ],
    [
     "Lucille Broussard",
@@ -1644,7 +1645,7 @@
   "lines": [
    [
     "Lucius Bright",
-    "This hour is paid for by the Crowdus Street Barber. A shave's fifteen cents, and a haircut's a quarter."
+    "This hour is paid for by the Crowdus Street Barber. A shave's fifteen cents, and a haircut's thirty-five."
    ],
    [
     "Moses Tate",
@@ -1745,11 +1746,11 @@
   "lines": [
    [
     "Lucius Bright",
-    "You've heard that Governor Roosevelt won. But on my mother's street, twenty-two people went to vote, and not one of them was allowed to. One of them, a schoolteacher, waited for four hours."
+    "You've heard that Governor Roosevelt won. But on my mother's street, almost nobody could vote for him. In Texas you have to pay a poll tax of a dollar and seventy-five cents before you may vote, and most families there don't have it."
    ],
    [
     "Lucius Bright",
-    "They told her that her papers were wrong. They weren't. She says that she'll go back next time, and take her neighbors with her."
+    "One neighbor, a schoolteacher, paid the tax and went to the Democratic primary in July. They sent her away, because the primary is for white people only. She says that she'll go back next time, and take her neighbors with her."
    ]
   ],
   "when": {
@@ -2424,15 +2425,15 @@
   "station": "lead",
   "kind": "bulletin",
   "genre": "news",
-  "title": "Constable Cal Abbott",
+  "title": "Constable Ned Abbott",
   "lines": [
    [
     "Hap Purdom",
-    "Constable Cal Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car."
+    "Constable Ned Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car."
    ],
    [
     "Hap Purdom",
-    "Cal was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him."
+    "Ned was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him."
    ]
   ],
   "when": {
@@ -4023,7 +4024,7 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Orval Maxey is badly wounded. They had asked two young men to put away a jar of liquor."
+    "Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Lloyd Tranter is badly wounded. They had asked two young men to put away a jar of liquor."
    ],
    [
     "Prentiss Vane",

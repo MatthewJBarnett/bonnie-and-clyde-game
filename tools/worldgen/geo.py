@@ -37,7 +37,7 @@ LAKES = [  # standing water: ellipse, water level
     dict(id='white_rock', name='White Rock Lake', x=856, z=276, rx=94, rz=80, rot=.35, level=46.6, depth=4, color='brown'),
     dict(id='bayou_swamp', name='Trapper Slough', x=2090, z=1250, rx=175, rz=135, rot=.5, level=24.3, depth=1.1, color='bayou', swamp=1),
     dict(id='methvin_slough', name='Methvin Slough', x=2060, z=1900, rx=120, rz=95, rot=-.3, level=22.7, depth=1, color='bayou', swamp=1),
-    dict(id='feller_pond', name='Feller Pond', x=-185, z=-1800, rx=34, rz=24, rot=.4, level=100.5, depth=2.4, color='green'),
+    dict(id='feller_pond', name='Kettler Pond', x=-185, z=-1800, rx=34, rz=24, rot=.4, level=100.5, depth=2.4, color='green'),
     dict(id='ranch_tank', name='Double R Stock Tank', x=-1475, z=135, rx=36, rz=26, rot=0, level=73, depth=2, color='red'),
     dict(id='quarry_pool', name='Quarry Pool', x=1590, z=-1622, rx=26, rz=17, rot=.6, level=112.5, depth=7, color='green', quarry=1),
     dict(id='beaver_pool', name='Beaver Pool', x=2090, z=-1015, rx=60, rz=34, rot=.2, level=121.4, depth=3, color='green'),

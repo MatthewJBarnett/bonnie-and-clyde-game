@@ -50023,7 +50023,7 @@
     "lines": [
      [
       "clara",
-      "Thank you for the flowers. I'm Marie Tolland. Howard Lusk and I were going to be married on the thirteenth. Did you know him?"
+      "Thank you for the flowers. I'm Ellen Tolland. Howard Lusk and I were going to be married on the thirteenth. Did you know him?"
      ],
      [
       "henry",
@@ -50053,7 +50053,7 @@
       "key": "clara",
       "type": "ped",
       "preset": "woman_town",
-      "name": "Marie Tolland",
+      "name": "Ellen Tolland",
       "at": {
        "x": -528,
        "z": -60
@@ -50630,7 +50630,7 @@
   ],
   "news": {
    "headline": "FLOWERS ON DOVE ROAD",
-   "body": "A bunch of wildflowers with no card was left on Dove Road near Grapevine, where Patrolmen Tom Weldon and Howard Lusk were killed on Easter Sunday. Miss Marie Tolland, who was to have married Patrolman Lusk, asks that nobody move them."
+   "body": "A bunch of wildflowers with no card was left on Dove Road near Grapevine, where Patrolmen Tom Weldon and Howard Lusk were killed on Easter Sunday. Miss Ellen Tolland, who was to have married Patrolman Lusk, asks that nobody move them."
   },
   "epilogue": "The officers and Miss Tolland have invented names here. The two men who really died were twenty-six and twenty-two. The farmer's story was printed everywhere, and later it was shown that he could not have seen it."
  },
@@ -83874,7 +83874,7 @@
    "resident": "slim_dawkins"
   },
   "date": "20 January 1933",
-  "blurb": "A loan company is taking the Fellers' farm at sunrise. The mortgage covers the land, but it does not mention the house. So the Fellers want to move the house tonight.",
+  "blurb": "A loan company is taking the Kettlers' farm at sunrise. The mortgage covers the land, but it does not mention the house. So the Kettlers want to move the house tonight.",
   "requires": {
    "missions": [],
    "flags": {},
@@ -83892,7 +83892,7 @@
     "lines": [
      [
       "slim_dawkins",
-      "This is Otto Feller. He mortgaged his farm, and at sunrise the loan company is going to take it. I read the contract. It says \"the land, the well and the fences.\" What's missing?"
+      "This is Otto Kettler. He mortgaged his farm, and at sunrise the loan company is going to take it. I read the contract. It says \"the land, the well and the fences.\" What's missing?"
      ],
      [
       "clyde",
@@ -83943,7 +83943,7 @@
       "key": "otto",
       "type": "ped",
       "preset": "farmer",
-      "name": "Otto Feller",
+      "name": "Otto Kettler",
       "at": {
        "x": 657,
        "z": -1689,
@@ -83975,14 +83975,14 @@
      "dz": 16
     },
     "radius": 12,
-    "objective": "Drive to the Feller farm",
+    "objective": "Drive to the Kettler farm",
     "checkpoint": true,
     "spawn": [
      {
       "key": "otto_farm",
       "type": "ped",
       "preset": "farmer",
-      "name": "Otto Feller",
+      "name": "Otto Kettler",
       "at": {
        "loc": "iowa_farm",
        "dx": 16,
@@ -84012,7 +84012,7 @@
       "key": "oma",
       "type": "ped",
       "preset": "woman_town",
-      "name": "Oma Feller",
+      "name": "Oma Kettler",
       "at": {
        "loc": "iowa_farm",
        "dx": 0,
@@ -84179,7 +84179,7 @@
      "dx": 27,
      "dz": 17
     },
-    "objective": "Walk Oma Feller to the truck",
+    "objective": "Walk Oma Kettler to the truck",
     "failIf": [
      {
       "dead": "oma"
@@ -84227,7 +84227,7 @@
      ],
      [
       "clyde",
-      "How much do the Fellers owe the loan company?",
+      "How much do the Kettlers owe the loan company?",
       {
        "any": true,
        "nelson": "How much do they owe that loan company?",
@@ -84258,10 +84258,10 @@
      ],
      [
       "bonnie",
-      "Mr. Feller, you had enough money to pay them. Why didn't you?",
+      "Mr. Kettler, you had enough money to pay them. Why didn't you?",
       {
        "any": true,
-       "floyd": "Mr. Feller, you had enough to pay them off. Why didn't you?"
+       "floyd": "Mr. Kettler, you had enough to pay them off. Why didn't you?"
       }
      ],
      [
@@ -84552,7 +84552,7 @@
       "key": "otto_new",
       "type": "ped",
       "preset": "farmer",
-      "name": "Otto Feller",
+      "name": "Otto Kettler",
       "at": {
        "x": 352,
        "z": -209,
@@ -84567,7 +84567,7 @@
       "key": "oma_new",
       "type": "ped",
       "preset": "woman_town",
-      "name": "Oma Feller",
+      "name": "Oma Kettler",
       "at": {
        "x": 360,
        "z": -209,
@@ -84640,7 +84640,7 @@
       "It fell off the truck, Otto. We couldn't get it back.",
       {
        "any": true,
-       "blanche": "It fell off the truck, Mr. Feller. I'm sorry. We couldn't get it back."
+       "blanche": "It fell off the truck, Mr. Kettler. I'm sorry. We couldn't get it back."
       }
      ],
      [
@@ -84720,14 +84720,14 @@
      ],
      [
       "constable",
-      "Then there's nothing I can do, Mr. Tolley. I have no power in Missouri. The Fellers can stay."
+      "Then there's nothing I can do, Mr. Tolley. I have no power in Missouri. The Kettlers can stay."
      ]
     ]
    },
    {
     "type": "ending",
     "id": "moved",
-    "text": "The Fellers live in a house that stands in three states. The loan company got the land, the well and the fences."
+    "text": "The Kettlers live in a house that stands in three states. The loan company got the land, the well and the fences."
    },
    {
     "type": "jump",
@@ -84805,7 +84805,7 @@
      ],
      [
       "lusk_office",
-      "There will be no fees. Sign here. The farm is yours, Mr. Feller."
+      "There will be no fees. Sign here. The farm is yours, Mr. Kettler."
      ],
      [
       "otto_farm",
@@ -84942,9 +84942,9 @@
   ],
   "news": {
    "headline": "MORTGAGE DOES NOT MENTION HOUSE",
-   "body": "The Prairie Mutual Loan Company has found that its mortgage on the Feller farm covers the land, the well and the fences, but does not mention the seven-room farmhouse. A lawyer told this paper that the company has no claim to the house."
+   "body": "The Prairie Mutual Loan Company has found that its mortgage on the Kettler farm covers the land, the well and the fences, but does not mention the seven-room farmhouse. A lawyer told this paper that the company has no claim to the house."
   },
-  "epilogue": "A cousin, Marvin Feller, farms on that road now. His mortgage lists the house, the barn and the pump, and he made the company read it to him."
+  "epilogue": "A cousin, Marvin Kettler, farms on that road now. His mortgage lists the house, the barn and the pump, and he made the company read it to him."
  },
  {
   "id": "sm_people_dust_card",
@@ -89709,10 +89709,10 @@
      ],
      [
       "bonnie",
-      "You're Jakob Feller! We helped him move that house. He wants you to come home, Jakob. When we've got these people out, go to the State Line Filling Station.",
+      "You're Jakob Kettler! We helped him move that house. He wants you to come home, Jakob. When we've got these people out, go to the State Line Filling Station.",
       {
-       "any": "You're Jakob Feller! Your father moved the house, and he's waiting for you. When we've got these people out, go to the State Line Filling Station.",
-       "ma_barker": "You're Jakob Feller! Your father moved the house, and he's waiting for you. When we've got these people out, you go straight to the State Line Filling Station."
+       "any": "You're Jakob Kettler! Your father moved the house, and he's waiting for you. When we've got these people out, go to the State Line Filling Station.",
+       "ma_barker": "You're Jakob Kettler! Your father moved the house, and he's waiting for you. When we've got these people out, you go straight to the State Line Filling Station."
       }
      ]
     ],
@@ -89721,7 +89721,7 @@
       "key": "jakob",
       "type": "ped",
       "preset": "drifter",
-      "name": "Jakob Feller",
+      "name": "Jakob Kettler",
       "at": {
        "loc": "hoover_camp",
        "dx": 16,
@@ -116144,7 +116144,7 @@
        ],
        [
         "raymond",
-        "The gun went off by itself! I didn't mean to shoot him!"
+        "The gun went off by itself! We didn't mean to shoot him!"
        ],
        [
         "clyde",
@@ -116208,7 +116208,7 @@
     "lines": [
      [
       "raymond",
-      "Drive, Clyde! The gun went off by itself! I didn't mean to shoot him!"
+      "Drive, Clyde! The gun went off by itself! We didn't mean to shoot him!"
      ],
      [
       "clyde",
@@ -116324,7 +116324,7 @@
     "lines": [
      [
       "raymond",
-      "Why did you sound the horn? Mr. Priddy jumped, and I jumped, and the gun went off in my hand!"
+      "Why did you sound the horn? Everybody jumped, and the gun went off!"
      ],
      [
       "clyde",
@@ -116654,7 +116654,7 @@
     "lines": [
      [
       "clyde",
-      "And I sounded the horn, Mama, to warn Raymond. That frightened him, and he shot."
+      "And I sounded the horn, Mama, to warn them. Everybody jumped, and the gun went off."
      ],
      [
       "cumie",
@@ -117851,7 +117851,7 @@
        "snap": "road"
       },
       "behavior": "idle",
-      "name": "Sheriff Orval Maxey",
+      "name": "Sheriff Lloyd Tranter",
       "faction": "civilian",
       "essential": true
      },
@@ -118773,7 +118773,7 @@
   ],
   "news": {
    "headline": "DEPUTY KILLED AT COUNTRY DANCE",
-   "body": "Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. Both of them drew guns and fired. Cobb was killed, and Sheriff Orval Maxey is badly wounded. Cobb leaves a wife and three children."
+   "body": "Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. Both of them drew guns and fired. Cobb was killed, and Sheriff Lloyd Tranter is badly wounded. Cobb leaves a wife and three children."
   },
   "epilogue": "Clyde and Raymond had both fired, and nobody could say whose bullet killed Deputy Cobb. His wife Edna had to bring up three children alone."
  },
@@ -119123,7 +119123,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Deputy Joe Nance",
+      "name": "Deputy Carl Nance",
       "faction": "civilian",
       "essential": true
      }
@@ -119257,7 +119257,7 @@
      ],
      [
       "Radio announcer",
-      "Deputy Joe Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road."
+      "Deputy Carl Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road."
      ],
      [
       "nance",
@@ -119446,7 +119446,7 @@
   ],
   "news": {
    "headline": "DEPUTY BACK FROM THE DEAD",
-   "body": "Deputy Joe Nance, who had been reported murdered, telephoned his wife on Sunday. He said that Clyde Barrow and Bonnie Parker had treated him well."
+   "body": "Deputy Carl Nance, who had been reported murdered, telephoned his wife on Sunday. He said that Clyde Barrow and Bonnie Parker had treated him well."
   }
  },
  {
@@ -119945,11 +119945,11 @@
     "lines": [
      [
       "colonel",
-      "You've won all my money, young lady! You look a little like that Bonnie Parker in the newspapers."
+      "You've won all my money, young lady! Where did you learn to play poker like that?"
      ],
      [
       "bonnie",
-      "People tell me that. But I'm told that she's taller."
+      "My husband and I spend a lot of nights in the car, Colonel. There's nothing else to do."
      ]
     ],
     "with": "colonel"
@@ -120136,7 +120136,7 @@
        ],
        [
         "bonnie",
-        "Clyde, look at the man at the desk! He's holding a wanted poster with our picture on it!"
+        "Clyde, look at the man at the desk! He's reading a police notice with the number of our car on it!"
        ]
       ]
      }
@@ -121932,7 +121932,7 @@
      ],
      [
       "emma",
-      "I called that company in Houston. It doesn't exist. Then I saw your picture in the newspaper, next to Clyde's."
+      "I called that company in Houston. It doesn't exist. Then I saw your name in the newspaper, next to Clyde's."
      ],
      [
       "bonnie",
@@ -122042,7 +122042,7 @@
    },
    {
     "type": "choice",
-    "prompt": "He is a poor farmer with four children, and he has a gun. There is a reward for Clyde and Bonnie, and he has recognised them.",
+    "prompt": "He is a poor farmer with four children, and he has a gun. There is a reward for Clyde and Bonnie, and he has guessed who they are.",
     "options": [
      {
       "id": "pay",
@@ -122373,7 +122373,7 @@
     "say": [
      [
       "wd_jones",
-      "Everybody in Dallas talks about you, Bonnie. What's it like to be famous?"
+      "Everybody in Dallas talks about you, Bonnie. What's it like to live with him on the road?"
      ],
      [
       "bonnie",
@@ -128924,7 +128924,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Sophie Lane",
+      "name": "Ruth Lane",
       "essential": true
      }
     ],
@@ -129022,9 +129022,9 @@
     "game": "dice",
     "opts": {
      "stake": 0,
-     "opponent": "Sophie Lane"
+     "opponent": "Ruth Lane"
     },
-    "objective": "Sophie has dice with her. Play against her"
+    "objective": "Ruth has dice with her. Play against her"
    },
    {
     "type": "goto",
@@ -129170,7 +129170,7 @@
    },
    {
     "type": "choice",
-    "prompt": "It is late, and Clyde wants to let Dell and Sophie go. Where does he leave them?",
+    "prompt": "It is late, and Clyde wants to let Dell and Ruth go. Where does he leave them?",
     "options": [
      {
       "id": "money",
@@ -129397,7 +129397,7 @@
   ],
   "news": {
    "headline": "GIBSLAND COUPLE TAKEN FOR A RIDE",
-   "body": "Mr. Dell Purvis, an undertaker, and Miss Sophie Lane were kidnapped by the Barrow gang on Thursday and set free the same night. They say that they were not harmed."
+   "body": "Mr. Dell Purvis, an undertaker, and Miss Ruth Lane were kidnapped by the Barrow gang on Thursday and set free the same night. They say that they were not harmed."
   }
  },
  {
@@ -129713,7 +129713,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Tom Pritchard",
+      "name": "Tom Hollister",
       "essential": true
      },
      {
@@ -129859,7 +129859,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Cora Pritchard",
+      "name": "Cora Hollister",
       "resident": "cora_pritchard",
       "essential": true
      },
@@ -129991,7 +129991,7 @@
         -3
        ]
       },
-      "label": "Mrs. Pritchard's salve",
+      "label": "Mrs. Hollister's salve",
       "quest": true
      }
     ],
@@ -130142,7 +130142,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Sheriff Dick Cory",
+      "name": "Sheriff Dick Marlowe",
       "faction": "civilian"
      },
      {
@@ -130160,7 +130160,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Marshal Paul Hardin",
+      "name": "Marshal Ben Crocker",
       "faction": "civilian"
      }
     ],
@@ -130235,8 +130235,8 @@
         "You've shot my daughter in the hand!"
        ],
        [
-        "wd_jones",
-        "I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her!"
+        "clyde",
+        "One of us shot at the tires of your truck, so that nobody could follow us. It was dark, and we didn't see her."
        ],
        [
         "mrs_pritch",
@@ -130279,7 +130279,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "The Pritchards' daughter",
+      "name": "The Hollisters' daughter",
       "essential": true
      }
     ],
@@ -130318,17 +130318,17 @@
      {
       "key": "wd_jones",
       "at": {
-       "x": -841,
-       "z": -18,
+       "x": -842,
+       "z": -17,
        "ref": [
         "front",
         "pritchard_farm",
-        2,
-        9
+        3,
+        10
        ]
       },
       "face": {
-       "spawn": "pritch_daughter"
+       "spawn": "clyde"
       }
      },
      {
@@ -130472,7 +130472,7 @@
        "snap": "road"
       },
       "behavior": "idle",
-      "name": "Sheriff Dick Cory",
+      "name": "Sheriff Dick Marlowe",
       "faction": "civilian",
       "essential": true
      }
@@ -130581,7 +130581,7 @@
     "test": "time<780"
    }
   ],
-  "epilogue": "Bonnie's leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her. The Pritchards had taken them in, and their daughter was shot in the hand for it."
+  "epilogue": "Bonnie's leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her. The Hollisters had taken them in, and their daughter was shot in the hand for it."
  },
  {
   "id": "st_20_burn_salve",
@@ -132642,7 +132642,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Mr. Houser, the manager",
+      "name": "Mr. Lindley, the manager",
       "essential": true
      },
      {
@@ -132828,7 +132828,7 @@
        ]
       },
       "behavior": "sit",
-      "name": "Captain Baxter Coyle, Highway Patrol",
+      "name": "Captain Walter Drexel, Highway Patrol",
       "faction": "civilian",
       "essential": true
      },
@@ -133151,7 +133151,7 @@
        "snap": "road"
       },
       "behavior": "scripted",
-      "name": "Captain Baxter Coyle",
+      "name": "Captain Walter Drexel",
       "faction": "police",
       "essential": true
      },
@@ -134142,7 +134142,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Marvin Feller, with a milk pail",
+      "name": "Marvin Kettler, with a milk pail",
       "essential": true
      }
     ]
@@ -134189,7 +134189,7 @@
      ],
      [
       "clyde",
-      "I promised you that I would, Mr. Feller."
+      "I promised you that I would, Mr. Kettler."
      ]
     ],
     "with": "farm_dog_man"
@@ -134660,7 +134660,7 @@
       20
      ]
     },
-    "objective": "Carry Bonnie across the river, and through the cornfield to Mr. Feller's farm",
+    "objective": "Carry Bonnie across the river, and through the cornfield to Mr. Kettler's farm",
     "checkpoint": true,
     "timeLimit": 260,
     "onFoot": true,
@@ -134673,7 +134673,7 @@
     "remove": [
      "farm_dog_man"
     ],
-    "objective": "Ask Mr. Feller for his car. Clyde's pistol is wet and cannot shoot",
+    "objective": "Ask Mr. Kettler for his car. Clyde's pistol is wet and cannot shoot",
     "spawn": [
      {
       "key": "feller2",
@@ -134690,7 +134690,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Marvin Feller"
+      "name": "Marvin Kettler"
      },
      {
       "key": "feller_car",
@@ -134719,7 +134719,7 @@
      ],
      [
       "clyde",
-      "I'm sorry, Mr. Feller. She's been shot. I need your car."
+      "I'm sorry, Mr. Kettler. She's been shot. I need your car."
      ],
      [
       "feller2",
@@ -134738,7 +134738,7 @@
    {
     "type": "enter",
     "vehicle": "feller_car",
-    "objective": "Get in Mr. Feller's car. W.D. and Bonnie are already in it"
+    "objective": "Get in Mr. Kettler's car. W.D. and Bonnie are already in it"
    },
    {
     "type": "deliver",
@@ -134751,13 +134751,13 @@
     "heat": 3,
     "music": "chase",
     "checkpoint": true,
-    "objective": "Get away from the police, and leave Mr. Feller's car at the Sixty-Six Diner without damaging it",
+    "objective": "Get away from the police, and leave Mr. Kettler's car at the Sixty-Six Diner without damaging it",
     "failIf": [
      {
       "vehicleDestroyed": "feller_car"
      }
     ],
-    "failMessage": "You have wrecked Mr. Feller's car. It was the only one he had.",
+    "failMessage": "You have wrecked Mr. Kettler's car. It was the only one he had.",
     "onDone": {
      "sympathy": 3
     },
@@ -137595,7 +137595,7 @@
        ],
        [
         "raymond",
-        "Palmer shot him. Rudd used to whip him every week."
+        "Palmer shot him. He says that Rudd used to whip him."
        ],
        [
         "henry_methvin",
@@ -138613,7 +138613,7 @@
     "lines": [
      [
       "sutter",
-      "They kidnapped Sheriff Cory last year. He says they treated him well, and now he feels sorry for them."
+      "They kidnapped Sheriff Marlowe last year. He says they treated him well, and now he feels sorry for them."
      ],
      [
       "hamer",
@@ -138634,7 +138634,7 @@
     "lines": [
      [
       "sutter",
-      "They kidnapped Sheriff Cory last year, and tied him to a tree with fence wire. But he says they didn't hurt him."
+      "They kidnapped Sheriff Marlowe last year, and tied him to a tree with fence wire. But he says they didn't hurt him."
      ],
      [
       "hamer",
@@ -139530,7 +139530,7 @@
     "lines": [
      [
       "clyde",
-      "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while Raymond shot her husband."
+      "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot."
      ]
     ]
    },
@@ -139547,7 +139547,7 @@
     "lines": [
      [
       "clyde",
-      "I'll wait in the car, Bonnie. This is the Priddys' store. Raymond shot her husband here."
+      "I'll wait in the car, Bonnie. This is the Priddys' store, where her husband was shot."
      ],
      [
       "clyde",
@@ -139568,11 +139568,11 @@
     "lines": [
      [
       "clyde",
-      "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while Raymond shot her husband."
+      "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot."
      ],
      [
       "clyde",
-      "I sounded the horn that night, and Raymond got frightened and shot. I think about it every day."
+      "I sounded the horn that night, and the gun went off. I think about it every day."
      ]
     ]
    },
@@ -140006,6 +140006,10 @@
        [
         "bonnie",
         "They're both dead, Clyde! The young one's gun wasn't even loaded. He had the bullets in his pocket."
+       ],
+       [
+        "bonnie",
+        "It went so fast that I don't know who fired."
        ]
       ]
      }
@@ -140328,7 +140332,7 @@
        ],
        [
         "henry_methvin",
-        "I didn't know that. I thought you wanted me to shoot them."
+        "I didn't know that. I thought you wanted us to shoot them."
        ]
       ]
      },
@@ -140725,7 +140729,7 @@
       "lines": [
        [
         "abbott",
-        "That's Clyde Barrow, Percy!"
+        "That's Clyde Barrow, Warren!"
        ]
       ]
      }
@@ -140741,7 +140745,7 @@
        "snap": "road"
       },
       "behavior": "scripted",
-      "name": "Constable Cal Abbott",
+      "name": "Constable Ned Abbott",
       "faction": "civilian",
       "essential": true
      },
@@ -140755,7 +140759,7 @@
        "snap": "road"
       },
       "behavior": "scripted",
-      "name": "Chief Percy Boyle",
+      "name": "Chief Warren Ingram",
       "faction": "civilian",
       "essential": true
      }
@@ -140763,7 +140767,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Two policemen have arrived. The older one, Constable Abbott, is reaching for his gun, and Henry is aiming at him.",
+    "prompt": "Two policemen have arrived. The older one, Constable Abbott, is reaching for his gun, and Henry and Clyde have guns in their hands.",
     "options": [
      {
       "id": "call",
@@ -140841,7 +140845,7 @@
       "lines": [
        [
         "boyle",
-        "You've killed Cal! He was sixty years old, and his son has nobody else!"
+        "You've killed Ned! He was sixty years old, and his son has nobody else!"
        ]
       ]
      }
@@ -140874,7 +140878,7 @@
    {
     "type": "enter",
     "vehicle": "mud_ford",
-    "objective": "The car is free. Put the police chief, Percy Boyle, in the back seat, and drive away",
+    "objective": "The car is free. Put the police chief, Warren Ingram, in the back seat, and drive away",
     "spawn": [
      {
       "key": "boyle",
@@ -140886,7 +140890,7 @@
        "snap": "road"
       },
       "behavior": "follow",
-      "name": "Chief Percy Boyle",
+      "name": "Chief Warren Ingram",
       "faction": "civilian",
       "essential": true
      }
@@ -140943,7 +140947,7 @@
     "say": [
      [
       "boyle",
-      "They've come for Cal. He was their policeman for ten years. He knew every one of their children by name."
+      "They've come for Ned. He was their policeman for ten years. He knew every one of their children by name."
      ],
      [
       "bonnie",
@@ -141001,7 +141005,7 @@
      ],
      [
       "foreman",
-      "I don't want to hear that from you. Let them through, everybody. They stopped for Cal, so let them go."
+      "I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go."
      ]
     ]
    },
@@ -141064,7 +141068,7 @@
      ]
     },
     "inVehicle": true,
-    "objective": "Police Chief Boyle has a small wound on his head. Drive away from the mine with him",
+    "objective": "Police Chief Ingram has a small wound on his head. Drive away from the mine with him",
     "checkpoint": true,
     "failIf": [
      {
@@ -141393,7 +141397,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Chief Boyle asks Bonnie, \"And you, Miss Parker? What shall I tell the newspapers from you?\"",
+    "prompt": "Chief Ingram asks Bonnie, \"And you, Miss Parker? What shall I tell the newspapers from you?\"",
     "options": [
      {
       "id": "cigar",
@@ -141489,7 +141493,7 @@
        "snap": "road"
       },
       "behavior": "idle",
-      "name": "Chief Percy Boyle",
+      "name": "Chief Warren Ingram",
       "faction": "civilian",
       "essential": true
      }
@@ -141521,7 +141525,7 @@
   ],
   "news": {
    "headline": "CHIEF FREED, CONSTABLE BURIED",
-   "body": "Constable Cal Abbott, 60, was shot dead by the Barrow gang on Friday. Police Chief Percy Boyle was kidnapped and set free the same day. He has brought a message from Bonnie Parker."
+   "body": "Constable Ned Abbott, 60, was shot dead by the Barrow gang on Friday. Police Chief Warren Ingram was kidnapped and set free the same day. He has brought a message from Bonnie Parker."
   }
  },
  {
@@ -146178,7 +146182,7 @@
     "lines": [
      [
       "Newspaper",
-      "Police Chief Percy Boyle was once kidnapped by the pair. He told this newspaper: \"Bonnie Parker did not laugh when the two policemen died.\""
+      "Police Chief Warren Ingram was once kidnapped by the pair. He told this newspaper: \"Bonnie Parker did not laugh when the two policemen died.\""
      ]
     ]
    },
@@ -146195,7 +146199,7 @@
     "lines": [
      [
       "Emma Parker",
-      "Police Chief Boyle telephoned me today."
+      "Police Chief Ingram telephoned me today."
      ],
      [
       "Emma Parker",
@@ -146220,7 +146224,7 @@
     "lines": [
      [
       "Newspaper",
-      "Police Chief Percy Boyle, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars."
+      "Police Chief Warren Ingram, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars."
      ]
     ]
    },
@@ -146595,7 +146599,7 @@
      ],
      [
       "Telegram",
-      "I AM VERY SORRY. JOE NANCE, DEPUTY."
+      "I AM VERY SORRY. CARL NANCE, DEPUTY."
      ]
     ]
    },
@@ -147131,7 +147135,7 @@
      ],
      [
       "purvis_n",
-      "Sophie never wanted to spend it."
+      "Ruth never wanted to spend it."
      ]
     ],
     "with": "purvis_n"

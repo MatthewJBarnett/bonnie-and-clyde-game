@@ -5046,7 +5046,7 @@
      ],
      [
       "ivy",
-      "I believe I've seen your faces in the newspaper. If the sheriff asks, I'll say I didn't know who you were."
+      "I believe I know who you are. If the sheriff asks, I'll say I didn't know who you were."
      ]
     ]
    },
@@ -8883,7 +8883,7 @@
   "cooldownHours": 72,
   "once": true,
   "requires": {
-   "afterDay": 120
+   "afterDay": 426
   },
   "spawn": [
    {
@@ -26104,7 +26104,7 @@
     "key": "cora",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Cora Pritchard",
+    "name": "Cora Hollister",
     "behavior": "idle",
     "faction": "civilian",
     "resident": "cora_pritchard",

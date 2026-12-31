@@ -36,7 +36,7 @@ enc('log_truck','The Runaway Log Truck',W('road',LA,{near:['lumber_mill','gibsla
  talk(st('chase',{key:'logs',distance:8,path:['lumber_mill','gibsland','gibsland_store'],objective:'Catch the log truck before it reaches Gibsland',music:'chase',failIf:[{vehicleDestroyed:'logs'}]}),'ivy: I\'m pumping the brake and nothing happens! I can\'t stop!'),
  act('logs','Pull the hand brake','Jump on the truck and pull the hand brake',3,{spawn:[ped('axel','worker','Axel Larsen',n('logs',9,4),{resident:'axel_larsen',essential:true})]}),
  talk(st('wait',{seconds:4}),'ivy: Steer for the mud on the left! It\'ll slow us down!'),
- say('ivy: We\'ve stopped. I\'m not hurt, and the load\'s still on. Thank you.','ivy: I believe I\'ve seen your faces in the newspaper. If the sheriff asks, I\'ll say I didn\'t know who you were.'),
+ say('ivy: We\'ve stopped. I\'m not hurt, and the load\'s still on. Thank you.','ivy: I believe I know who you are. If the sheriff asks, I\'ll say I didn\'t know who you were.'),
  on(say('axel: I told the company a month ago that truck needed new brakes. They said it cost too much. Take this fifteen dollars. It\'s from me.'),{money:15,sympathy:2,opinion:{axel_larsen:10,ivy_methvin:6}})],{weight:4,cooldownHours:900}),
 enc('petition','Della\'s Petition',W('town',LA,{near:['gibsland_church','gibsland_cafe'],hours:[12,15]}),
  [res('della','woman_town','Della Bright','della_bright'),prop('book','crate',n('della',1,0))],[

@@ -7,7 +7,7 @@ Armed robbers took {amount} from the {place} on {day}. The manager says that the
 
 == disp_bank_names bank_robbery dispatch known:true min:2
 TELLER RECOGNISED {place} ROBBERS
-Police have named the robbers of the {place}: {o}. They took {amount} on {day}. A teller had seen their pictures in this newspaper and knew their faces at once.
+Police have named the robbers of the {place}: {o}. They took {amount} on {day}. The police showed photographs from their files to a teller, who knew the faces at once.
 
 == disp_bank_crowd bank_robbery dispatch min:4
 {n} ROBBERS HOLD UP {place}

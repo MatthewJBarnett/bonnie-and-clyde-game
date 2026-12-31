@@ -28,7 +28,7 @@ export const LAKES=[
  {id:'grapevine_lake',name:'Denton Creek Lake',x:-1250,z:520,rx:140,rz:85,rot:-.4,color:'green'},
  {id:'ozark_lake',name:'Beaver Pool',x:2700,z:-780,rx:110,rz:70,rot:.9,color:'green'},
  {id:'cheyenne',name:'Cheyenne Bottoms',x:-1500,z:-2050,rx:170,rz:90,rot:.2,color:'green'},
- {id:'iowa_pond',name:'Feller Pond',x:-420,z:-2660,rx:42,rz:28,rot:.4,color:'green'},
+ {id:'iowa_pond',name:'Kettler Pond',x:-420,z:-2660,rx:42,rz:28,rot:.4,color:'green'},
  {id:'stock_tank',name:'Stock Tank',x:-1700,z:900,rx:38,rz:28,rot:0,color:'red'},
  {id:'quarry_pond',name:'Quarry Pool',x:1468,z:-1318,rx:30,rz:20,rot:.6,color:'green',inQuarry:true},
 ];

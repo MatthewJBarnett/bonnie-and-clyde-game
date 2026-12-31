@@ -113,7 +113,7 @@ This looks like where I grew up in Chicago. I hated that too.
 @kelly
 > idle about:nelson
 I'm standing over here because Nelson's in a bad mood.
-> idle about:clyde
+> idle about:clyde from:1933-05
 Barrow, you should give the newspapers a better photograph of yourself.
 > idle about:st_clair
 Madame St. Clair, would you like to hire a famous bodyguard?

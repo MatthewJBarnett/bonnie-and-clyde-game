@@ -92,7 +92,7 @@ photo_shotgun|Shotgun, unloaded|long_gun|3.4|st_15_the_cigar/prop_gun|There are 
 evening_paper_joplin|The evening paper|paper|.2|st_17_developed/paper|Bonnie's photograph is on page one.
 envelope_negatives|Envelope of negatives|envelope|.05|st_17_developed/negs|The film of the photographs that the newspaper printed. Without it nobody can print them again.
 soda_for_burn|Baking soda|box|.5|st_19_wellington/soda|Baking soda, to put on Bonnie's burned leg.
-clean_sheets|Clean sheets|cloth|1.5|st_19_wellington/cloth|Mrs. Pritchard gives them to you, to make bandages.
+clean_sheets|Clean sheets|cloth|1.5|st_19_wellington/cloth|Mrs. Hollister gives them to you, to make bandages.
 armory_pistols|Crate of forty-six pistols|crate|52|st_21_enid_armory/colts|Forty-six army pistols, stolen from the armory at Enid.
 armory_ammunition|Crate of ammunition|crate|28|st_21_enid_armory/ammo1,st_21_enid_armory/ammo2|A heavy box of army bullets.
 armory_glasses|Field glasses|case|.9|st_21_enid_armory/glasses|Army field glasses, stolen from the armory.

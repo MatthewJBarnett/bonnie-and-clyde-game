@@ -1805,10 +1805,10 @@
   "record": "standin",
   "key": "otto_feller",
   "resident": "otto_feller",
-  "name": "Hans Feller",
+  "name": "Hans Kettler",
   "gender": "m",
   "kin": "his brother",
-  "line": "I'm Hans Feller. My brother Otto is dead, and I look after his buildings now. He built all of this himself."
+  "line": "I'm Hans Kettler. My brother Otto is dead, and I look after his buildings now. He built all of this himself."
  },
  {
   "id": "standin:oma_feller",
@@ -1818,7 +1818,7 @@
   "name": "Tante Grete",
   "gender": "f",
   "kin": "her sister",
-  "line": "I'm Tante Grete, Oma Feller's sister. She is dead, and I cook here now. Sit down and eat something."
+  "line": "I'm Tante Grete, Oma Kettler's sister. She is dead, and I cook here now. Sit down and eat something."
  },
  {
   "id": "standin:wilbur_teague",
@@ -1955,10 +1955,10 @@
   "record": "standin",
   "key": "cora_pritchard",
   "resident": "cora_pritchard",
-  "name": "Nell Pritchard",
+  "name": "Nell Hollister",
   "gender": "f",
   "kin": "her daughter-in-law",
-  "line": "I'm Nell, Cora Pritchard's daughter-in-law. She's dead, and I farm here now. The bridge is still out, so don't drive across."
+  "line": "I'm Nell, Cora Hollister's daughter-in-law. She's dead, and I farm here now. The bridge is still out, so don't drive across."
  },
  {
   "id": "standin:hank_dillard",

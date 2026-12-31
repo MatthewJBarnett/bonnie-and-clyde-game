@@ -10,7 +10,7 @@ const RULES=[
  ['cigar',/smok\w* cigars?|cigar.{0,20}(girl|picture|photograph)/i,'1933-04-15',null,'the picture with the cigar was printed in April 1933'],
  ['hamer',/\bHamer\b/,'1934-02-01',null,'Hamer was hired in February 1934'],
  ['methvin',/Henry Methvin/,'1934-01-16',null,'Henry Methvin came with the raid of January 1934'],
- ['easter',/Dove Road.{0,60}(killed|shot|policem|patrolm)|(killed|shot).{0,60}Dove Road|Easter Sunday|Marie Tolland|Howard Lusk/i,'1934-04-01',null,'the shooting on Dove Road was at Easter 1934'],
+ ['easter',/Dove Road.{0,60}(killed|shot|policem|patrolm)|(killed|shot).{0,60}Dove Road|Easter Sunday|Ellen Tolland|Howard Lusk/i,'1934-04-01',null,'the shooting on Dove Road was at Easter 1934'],
  ['raid',/(raid|break|broke).{0,30}Eastham|Eastham.{0,30}(raid|break|freed)/i,'1934-01-16',null,'the prisoners were freed on 16 January 1934'],
  ['fifth_amendment',/repeal(ed)?\b/i,'1933-02-20',null,'repeal was voted by Congress in February 1933'],
  ['legal_whiskey',/(whiskey|liquor|alcohol|drink(ing)?) is legal/i,'1933-12-05',null,'repeal came into force on 5 December 1933'],

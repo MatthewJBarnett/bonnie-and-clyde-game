@@ -1,11 +1,11 @@
 # Voices for the main story
 Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first, with the ElevenLabs credits contributor 2 already has. **No money, no upgrade, no more credits.** Recorded by contributor 2's cloud agent, who made the radio voices.
 
-**The list:** `assets-src/audio/recordings/story_lines.json`, made by `node assets-src/audio/story-lines.mjs`: 40 missions in the order of the story, 1475 different lines, 95169 characters. Each line has its file name, speaker, text and what is going on. The name comes from the exact text, so never change a word; a changed line needs a new recording. Run the script again to see what is `done`.
+**The list:** `assets-src/audio/recordings/story_lines.json`, made by `node assets-src/audio/story-lines.mjs`: 40 missions in the order of the story, 1476 different lines, 95246 characters. Each line has its file name, speaker, text and what is going on. The name comes from the exact text, so never change a word; a changed line needs a new recording. Run the script again to see what is `done`.
 
 **Order.** Look at the credits first and write the number down. Then one mission after the other from `st_01_hot_chocolate`, each one whole, so that nobody murmurs in the middle of a scene. If the credits do not reach the end: missions 1 to 6, then `st_33` to `st_37`, then on from 7. One take a line; a second only when the first is wrong. **Stop when 10% of the credits that are there now are left**, unless contributor 2 has set another limit.
 
-**The text is final (31 December, 01:10 UTC).** Run `story-lines.mjs` once before you begin. Recording waits only for contributor 2's word on the credits.
+**The text was corrected for history on 31 December, see "To record again".** Run `story-lines.mjs` once before you begin. Recording waits only for contributor 2's word on the credits.
 
 **Begin with `st_01_hot_chocolate`**, its first lines are the voice-over that opens the game. The speaker `Bonnie Parker` is `bonnie` telling, close to the microphone, dry, not performing; `Clyde Barrow`, `Henry` and `Cumie` in the same way are the persons of those names. Nobody in this story knows the future, so nobody may sound as if they did.
 
@@ -31,29 +31,64 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 **Where they go.** Too heavy for `main` (about 700 MB when complete): push them to a branch of their own, `voices`, as `recordings/vo_*.wav`, after every few missions. The swarm renders them into the game's audio and imports them. Until then those lines are murmured.
 
 ## To record again
-Changed on 31 December 2026 to keep to history (`docs/HISTORY.md`). Every file name here is new, and `story_lines.json` already has the story lines. The recordings below the table belong to lines that are no longer said.
-| Mission | Who | File | Text |
+**Final for history as of 31 December 2026** (`docs/HISTORY.md`): the historical adviser changes no more spoken lines of the story or the radio. All of these can be recorded in one go together with the rest. `story_lines.json` already has the story lines; the radio lines are only here. If anybody changes a line later, run `story-lines.mjs` and add it here.
+| Mission or radio script | Who | File | Text |
 |---|---|---|---|
 | `st_03_two_toes_short` | clyde | `vo_79f2f879.wav` | There's a new Buick parked outside. It has eight cylinders. |
 | `st_03_two_toes_short` | Motorcycle officer | `vo_0e58a3ce.wav` | IS THAT THE NEW BUICK? |
 | `st_03_two_toes_short` | clyde | `vo_b1453039.wav` | The police don't have a car this fast. In a car like this, nobody could catch me. |
+| `st_05_guitar_strings` | raymond | `vo_cef732b8.wav` | The gun went off by itself! We didn't mean to shoot him! |
+| `st_05_guitar_strings` | raymond | `vo_d79a7ec0.wav` | Drive, Clyde! The gun went off by itself! We didn't mean to shoot him! |
+| `st_05_guitar_strings` | raymond | `vo_98a2c49f.wav` | Why did you sound the horn? Everybody jumped, and the gun went off! |
+| `st_05_guitar_strings` | clyde | `vo_e6616607.wav` | And I sounded the horn, Mama, to warn them. Everybody jumped, and the gun went off. |
 | `st_06_stringtown` | clyde | `vo_f976bfa9.wav` | The sheriff has his gun out, Raymond! Keep shooting! |
 | `st_06_stringtown` | raymond | `vo_d6bcffe4.wav` | Then why did you shoot too? |
 | `st_06_stringtown` | clyde | `vo_ac9c101d.wav` | Because I was afraid of the sheriff. I don't know which of us killed the deputy. He had a wife, and we shot him for nothing. |
 | `st_06_stringtown` | clyde | `vo_1b05cc1a.wav` | Did you hear the radio? It's true, Bonnie. Raymond and I both shot, and a man is dead. You should stay with your mother. |
+| `st_07_aunt_nettie` | Radio announcer | `vo_2f27fba6.wav` | Deputy Carl Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road. |
+| `st_08_birthday` | colonel | `vo_7c8bb862.wav` | You've won all my money, young lady! Where did you learn to play poker like that? |
+| `st_08_birthday` | bonnie | `vo_3bc61442.wav` | My husband and I spend a lot of nights in the car, Colonel. There's nothing else to do. |
+| `st_08_birthday` | bonnie | `vo_5097ef9d.wav` | Clyde, look at the man at the desk! He's reading a police notice with the number of our car on it! |
 | `st_08_birthday` | bonnie | `vo_d457fbf3.wav` | Is this where you and Raymond shot him? |
 | `st_09_cotton_rows` | Radio announcer | `vo_62fbcdf5.wav` | The police in Texas want him for murder and for bank robbery, and he will be brought back there for trial. |
+| `st_10_red_beans` | emma | `vo_12a6fb8d.wav` | I called that company in Houston. It doesn't exist. Then I saw your name in the newspaper, next to Clyde's. |
+| `st_11_christmas_boy` | wd_jones | `vo_dcbab5c2.wav` | Everybody in Dallas talks about you, Bonnie. What's it like to live with him on the road? |
 | `st_12_red_lamp` | clyde | `vo_c1a80eda.wav` | Yes. In Stringtown Raymond and I both fired. This time it was only me. |
 | `st_17_developed` | bonnie | `vo_57aac1ab.wav` | It was W.D.'s. It was a joke, for my friends. Now my mother thinks I'm like that. |
 | `st_19_wellington` | mrs_pritch | `vo_4e932122.wav` | You've shot my daughter in the hand! |
-| `st_19_wellington` | wd_jones | `vo_da5aa5ad.wav` | I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her! |
+| `st_19_wellington` | clyde | `vo_5329e95b.wav` | One of us shot at the tires of your truck, so that nobody could follow us. It was dark, and we didn't see her. |
 | `st_19_wellington` | mrs_pritch | `vo_b42a1c2d.wav` | We took you in and bandaged that girl's leg, and now you've done this to us. |
 | `st_19_wellington` | clyde | `vo_434d7010.wav` | You were good to us, ma'am. I'm sorry. |
+| `st_23_dexfield_park` | clyde | `vo_9c2de31d.wav` | I promised you that I would, Mr. Kettler. |
+| `st_23_dexfield_park` | clyde | `vo_5a62a6db.wav` | I'm sorry, Mr. Kettler. She's been shot. I need your car. |
 | `st_23_dexfield_park` | Newspaper | `vo_c75e4bdf.wav` | His widow Blanche, who is blind in one eye, was sentenced to ten years in prison. |
+| `st_26_the_door` | raymond | `vo_1721414d.wav` | Palmer shot him. He says that Rudd used to whip him. |
 | `st_27_shares` | henry_methvin | `vo_4d35e263.wav` | There are police cars on the lake road, Mr. Barrow! Somebody must have recognised us! |
 | `st_27_shares` | raymond | `vo_8dfa7592.wav` | Let me in, Clyde! Please! Don't leave me here! |
 | `st_27_shares` | raymond | `vo_a02234d7.wav` | Then I'll tell you something too. The man at the boathouse recognised us and ran to his telephone. Take the road to the east, because the police will come from the west. |
-| `sm_law_dime` (side mission) | bonnie | `vo_1d5453ea.wav` | It was W.D.'s cigar. I only held it for the photograph, as a joke, and now everybody thinks I smoke them. |
-| radio WDT, last news | Prentiss Vane | `vo_904239d8.wav` | Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-four years old, and she was twenty-three. |
+| `st_28_the_quiet_man` | sutter | `vo_9e99c02f.wav` | They kidnapped Sheriff Marlowe last year. He says they treated him well, and now he feels sorry for them. |
+| `st_28_the_quiet_man` | sutter | `vo_2a70df4a.wav` | They kidnapped Sheriff Marlowe last year, and tied him to a tree with fence wire. But he says they didn't hurt him. |
+| `st_29_easter` | clyde | `vo_cb8bab6d.wav` | I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot. |
+| `st_29_easter` | clyde | `vo_70c7f6c3.wav` | I'll wait in the car, Bonnie. This is the Priddys' store, where her husband was shot. |
+| `st_29_easter` | clyde | `vo_591d4d14.wav` | I sounded the horn that night, and the gun went off. I think about it every day. |
+| `st_29_easter` | bonnie | `vo_8cff0239.wav` | It went so fast that I don't know who fired. |
+| `st_29_easter` | henry_methvin | `vo_c30cff76.wav` | I didn't know that. I thought you wanted us to shoot them. |
+| `st_30_mud` | abbott | `vo_4b30d19c.wav` | That's Clyde Barrow, Warren! |
+| `st_30_mud` | boyle | `vo_0b3a7e21.wav` | You've killed Ned! He was sixty years old, and his son has nobody else! |
+| `st_30_mud` | boyle | `vo_96c569fa.wav` | They've come for Ned. He was their policeman for ten years. He knew every one of their children by name. |
+| `st_30_mud` | foreman | `vo_f6a67ad8.wav` | I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go. |
+| `st_33_sailes_road` | Newspaper | `vo_4fdd10ae.wav` | Police Chief Warren Ingram was once kidnapped by the pair. He told this newspaper: "Bonnie Parker did not laugh when the two policemen died." |
+| `st_33_sailes_road` | Emma Parker | `vo_14a70789.wav` | Police Chief Ingram telephoned me today. |
+| `st_33_sailes_road` | Newspaper | `vo_bf62d59c.wav` | Police Chief Warren Ingram, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars. |
+| `st_33_sailes_road` | Telegram | `vo_c28e74a5.wav` | I AM VERY SORRY. CARL NANCE, DEPUTY. |
+| `st_34_the_wheel` | purvis_n | `vo_f4e3388b.wav` | Ruth never wanted to spend it. |
+| `radio_bayou_purvis_news` | Lucille Broussard | `vo_cdd287ff.wav` | They're back, and they aren't hurt! The Barrow gang stole Miss Ruth Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here! |
+| `radio_elm_tate_ad` | Lucius Bright | `vo_b8172315.wav` | This hour is paid for by the Crowdus Street Barber. A shave's fifteen cents, and a haircut's thirty-five. |
+| `radio_elm_vote` | Lucius Bright | `vo_031659a1.wav` | You've heard that Governor Roosevelt won. But on my mother's street, almost nobody could vote for him. In Texas you have to pay a poll tax of a dollar and seventy-five cents before you may vote, and most families there don't have it. |
+| `radio_elm_vote` | Lucius Bright | `vo_36a14cda.wav` | One neighbor, a schoolteacher, paid the tax and went to the Democratic primary in July. They sent her away, because the primary is for white people only. She says that she'll go back next time, and take her neighbors with her. |
+| `radio_lead_commerce` | Hap Purdom | `vo_48f5e4d7.wav` | Constable Ned Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car. |
+| `radio_lead_commerce` | Hap Purdom | `vo_9f8d0a82.wav` | Ned was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him. |
+| `radio_wdt_stringtown` | Prentiss Vane | `vo_14d10938.wav` | Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Lloyd Tranter is badly wounded. They had asked two young men to put away a jar of liquor. |
+| `radio_wdt_last_news` | Prentiss Vane | `vo_904239d8.wav` | Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-four years old, and she was twenty-three. |
 
-No longer used: `vo_9ee82ca5.wav`, `vo_1b2ad6dd.wav`, `vo_8357941c.wav`, `vo_2d1a0027.wav`, `vo_bf661541.wav`, `vo_ba499d82.wav`, `vo_ac24fa9f.wav`, `vo_b1f4ff91.wav`, `vo_9c895579.wav`, `vo_f7a97767.wav`, `vo_2dacaa13.wav`, `vo_5dace4b2.wav`, `vo_8d1162db.wav`, `vo_ec40155c.wav`, `vo_ea0defaa.wav`.
+No longer said: `vo_9ee82ca5.wav`, `vo_1b2ad6dd.wav`, `vo_8357941c.wav`, `vo_c58daba7.wav`, `vo_1eec932f.wav`, `vo_f14f47ac.wav`, `vo_c7b21f49.wav`, `vo_2d1a0027.wav`, `vo_bf661541.wav`, `vo_ba499d82.wav`, `vo_ac24fa9f.wav`, `vo_45b94806.wav`, `vo_b6129949.wav`, `vo_41ef2f68.wav`, `vo_2b6f88a3.wav`, `vo_b1f4ff91.wav`, `vo_9c895579.wav`, `vo_31e27d96.wav`, `vo_ccac5bc8.wav`, `vo_f7a97767.wav`, `vo_2dacaa13.wav`, `vo_62441786.wav`, `vo_9668b630.wav`, `vo_5dace4b2.wav`, `vo_2930669e.wav`, `vo_8d1162db.wav`, `vo_ec40155c.wav`, `vo_ea0defaa.wav`, `vo_071012c5.wav`, `vo_834bd0e0.wav`, `vo_51e763c2.wav`, `vo_f796d2e1.wav`, `vo_82a58293.wav`, `vo_c21666a0.wav`, `vo_b0e3e86c.wav`, `vo_e881d2f2.wav`, `vo_c2dc455d.wav`, `vo_07740f51.wav`, `vo_93a8e277.wav`, `vo_b7701d2a.wav`, `vo_1ecd557d.wav`, `vo_fa11774b.wav`, `vo_eb515b8a.wav`, `vo_b7758e2c.wav`, `vo_529fe1b5.wav`, `vo_3a3fee97.wav`, `vo_c754a5d4.wav`, `vo_35aa1fa6.wav`, `vo_519d1bdd.wav`, `vo_36ff98f4.wav`, `vo_6c55c0dc.wav`.

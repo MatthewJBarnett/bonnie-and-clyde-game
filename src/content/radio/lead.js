@@ -110,9 +110,9 @@ Hap Purdom: There was a gun battle last night at the Red Crown Tourist Court. Th
 Hap Purdom: Police think that Buck Barrow and his wife are both badly hurt. If anybody comes to your door asking for bandages, telephone the sheriff.
 
 == commerce bulletin news after:st_30_mud before:1934-04-20
-Constable Cal Abbott
-Hap Purdom: Constable Cal Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car.
-Hap Purdom: Cal was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him.
+Constable Ned Abbott
+Hap Purdom: Constable Ned Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car.
+Hap Purdom: Ned was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him.
 
 == strike bulletin news from:1933-08 before:1934-03
 Pickets at the Gate

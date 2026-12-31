@@ -1,6 +1,6 @@
 {
- "lines": 1475,
- "characters": 95169,
+ "lines": 1476,
+ "characters": 95246,
  "missions": [
   {
    "mission": "st_01_hot_chocolate",
@@ -1079,7 +1079,7 @@
   {
    "mission": "st_05_guitar_strings",
    "title": "A Set of Guitar Strings",
-   "characters": 2660,
+   "characters": 2639,
    "lines": [
     {
      "file": "vo_18d80e24.wav",
@@ -1178,9 +1178,9 @@
      "scene": "A Set of Guitar Strings"
     },
     {
-     "file": "vo_c58daba7.wav",
+     "file": "vo_cef732b8.wav",
      "who": "raymond",
-     "text": "The gun went off by itself! I didn't mean to shoot him!",
+     "text": "The gun went off by itself! We didn't mean to shoot him!",
      "scene": "A Set of Guitar Strings"
     },
     {
@@ -1196,9 +1196,9 @@
      "scene": "A Set of Guitar Strings"
     },
     {
-     "file": "vo_1eec932f.wav",
+     "file": "vo_d79a7ec0.wav",
      "who": "raymond",
-     "text": "Drive, Clyde! The gun went off by itself! I didn't mean to shoot him!",
+     "text": "Drive, Clyde! The gun went off by itself! We didn't mean to shoot him!",
      "scene": "A Set of Guitar Strings"
     },
     {
@@ -1226,9 +1226,9 @@
      "scene": "Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so that nobody suspects you"
     },
     {
-     "file": "vo_f14f47ac.wav",
+     "file": "vo_98a2c49f.wav",
      "who": "raymond",
-     "text": "Why did you sound the horn? Mr. Priddy jumped, and I jumped, and the gun went off in my hand!",
+     "text": "Why did you sound the horn? Everybody jumped, and the gun went off!",
      "scene": "A Set of Guitar Strings"
     },
     {
@@ -1304,9 +1304,9 @@
      "scene": "A Set of Guitar Strings"
     },
     {
-     "file": "vo_c7b21f49.wav",
+     "file": "vo_e6616607.wav",
      "who": "clyde",
-     "text": "And I sounded the horn, Mama, to warn Raymond. That frightened him, and he shot.",
+     "text": "And I sounded the horn, Mama, to warn them. Everybody jumped, and the gun went off.",
      "scene": "A Set of Guitar Strings"
     },
     {
@@ -1748,7 +1748,7 @@
   {
    "mission": "st_07_aunt_nettie",
    "title": "Peach Ice Cream",
-   "characters": 1962,
+   "characters": 1963,
    "lines": [
     {
      "file": "vo_80b00d18.wav",
@@ -1865,9 +1865,9 @@
      "scene": "Peach Ice Cream"
     },
     {
-     "file": "vo_45b94806.wav",
+     "file": "vo_2f27fba6.wav",
      "who": "Radio announcer",
-     "text": "Deputy Joe Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road.",
+     "text": "Deputy Carl Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road.",
      "scene": "Peach Ice Cream"
     },
     {
@@ -1935,7 +1935,7 @@
   {
    "mission": "st_08_birthday",
    "title": "Twenty-Two",
-   "characters": 2002,
+   "characters": 2031,
    "lines": [
     {
      "file": "vo_19b101ff.wav",
@@ -2004,15 +2004,15 @@
      "scene": "Twenty-Two"
     },
     {
-     "file": "vo_b6129949.wav",
+     "file": "vo_7c8bb862.wav",
      "who": "colonel",
-     "text": "You've won all my money, young lady! You look a little like that Bonnie Parker in the newspapers.",
+     "text": "You've won all my money, young lady! Where did you learn to play poker like that?",
      "scene": "Twenty-Two"
     },
     {
-     "file": "vo_41ef2f68.wav",
+     "file": "vo_3bc61442.wav",
      "who": "bonnie",
-     "text": "People tell me that. But I'm told that she's taller.",
+     "text": "My husband and I spend a lot of nights in the car, Colonel. There's nothing else to do.",
      "scene": "Twenty-Two"
     },
     {
@@ -2070,9 +2070,9 @@
      "scene": "Twenty-Two"
     },
     {
-     "file": "vo_2b6f88a3.wav",
+     "file": "vo_5097ef9d.wav",
      "who": "bonnie",
-     "text": "Clyde, look at the man at the desk! He's holding a wanted poster with our picture on it!",
+     "text": "Clyde, look at the man at the desk! He's reading a police notice with the number of our car on it!",
      "scene": "Twenty-Two"
     },
     {
@@ -2309,7 +2309,7 @@
   {
    "mission": "st_10_red_beans",
    "title": "Red Beans",
-   "characters": 1793,
+   "characters": 1790,
    "lines": [
     {
      "file": "vo_dc63e210.wav",
@@ -2402,9 +2402,9 @@
      "scene": "Red Beans"
     },
     {
-     "file": "vo_31e27d96.wav",
+     "file": "vo_12a6fb8d.wav",
      "who": "emma",
-     "text": "I called that company in Houston. It doesn't exist. Then I saw your picture in the newspaper, next to Clyde's.",
+     "text": "I called that company in Houston. It doesn't exist. Then I saw your name in the newspaper, next to Clyde's.",
      "scene": "Red Beans"
     },
     {
@@ -2466,7 +2466,7 @@
   {
    "mission": "st_11_christmas_boy",
    "title": "The Boy Who Came for Christmas",
-   "characters": 1878,
+   "characters": 1894,
    "lines": [
     {
      "file": "vo_eefbb911.wav",
@@ -2511,9 +2511,9 @@
      "scene": "The Boy Who Came for Christmas"
     },
     {
-     "file": "vo_ccac5bc8.wav",
+     "file": "vo_dcbab5c2.wav",
      "who": "wd_jones",
-     "text": "Everybody in Dallas talks about you, Bonnie. What's it like to be famous?",
+     "text": "Everybody in Dallas talks about you, Bonnie. What's it like to live with him on the road?",
      "scene": "Put the peppermints on Nell's doorstep"
     },
     {
@@ -4130,7 +4130,7 @@
   {
    "mission": "st_19_wellington",
    "title": "The Bridge That Wasn't There",
-   "characters": 1594,
+   "characters": 1612,
    "lines": [
     {
      "file": "vo_7a42049c.wav",
@@ -4235,9 +4235,9 @@
      "scene": "The Bridge That Wasn't There"
     },
     {
-     "file": "vo_da5aa5ad.wav",
-     "who": "wd_jones",
-     "text": "I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her!",
+     "file": "vo_5329e95b.wav",
+     "who": "clyde",
+     "text": "One of us shot at the tires of your truck, so that nobody could follow us. It was dark, and we didn't see her.",
      "scene": "The Bridge That Wasn't There"
     },
     {
@@ -4962,7 +4962,7 @@
   {
    "mission": "st_23_dexfield_park",
    "title": "Dexfield Park",
-   "characters": 3091,
+   "characters": 3093,
    "lines": [
     {
      "file": "vo_bcd2a60d.wav",
@@ -5079,9 +5079,9 @@
      "scene": "Dexfield Park"
     },
     {
-     "file": "vo_62441786.wav",
+     "file": "vo_9c2de31d.wav",
      "who": "clyde",
-     "text": "I promised you that I would, Mr. Feller.",
+     "text": "I promised you that I would, Mr. Kettler.",
      "scene": "Dexfield Park"
     },
     {
@@ -5211,9 +5211,9 @@
      "scene": "Dexfield Park"
     },
     {
-     "file": "vo_9668b630.wav",
+     "file": "vo_5a62a6db.wav",
      "who": "clyde",
-     "text": "I'm sorry, Mr. Feller. She's been shot. I need your car.",
+     "text": "I'm sorry, Mr. Kettler. She's been shot. I need your car.",
      "scene": "Dexfield Park"
     },
     {
@@ -5238,7 +5238,7 @@
      "file": "vo_162c5cea.wav",
      "who": "bonnie",
      "text": "Be careful with the car, Clyde. You promised him.",
-     "scene": "Get away from the police, and leave Mr. Feller's car at the Sixty-Six Diner without damaging it"
+     "scene": "Get away from the police, and leave Mr. Kettler's car at the Sixty-Six Diner without damaging it"
     },
     {
      "file": "vo_b701c50d.wav",
@@ -5734,7 +5734,7 @@
   {
    "mission": "st_26_the_door",
    "title": "That Door",
-   "characters": 2075,
+   "characters": 2077,
    "lines": [
     {
      "file": "vo_37853be5.wav",
@@ -5881,9 +5881,9 @@
      "scene": "That Door"
     },
     {
-     "file": "vo_2930669e.wav",
+     "file": "vo_1721414d.wav",
      "who": "raymond",
-     "text": "Palmer shot him. Rudd used to whip him every week.",
+     "text": "Palmer shot him. He says that Rudd used to whip him.",
      "scene": "That Door"
     },
     {
@@ -6090,7 +6090,7 @@
   {
    "mission": "st_28_the_quiet_man",
    "title": "The Quiet Man",
-   "characters": 2353,
+   "characters": 2359,
    "lines": [
     {
      "file": "vo_b7721c00.wav",
@@ -6129,9 +6129,9 @@
      "scene": "The Quiet Man"
     },
     {
-     "file": "vo_071012c5.wav",
+     "file": "vo_9e99c02f.wav",
      "who": "sutter",
-     "text": "They kidnapped Sheriff Cory last year. He says they treated him well, and now he feels sorry for them.",
+     "text": "They kidnapped Sheriff Marlowe last year. He says they treated him well, and now he feels sorry for them.",
      "scene": "The Quiet Man"
     },
     {
@@ -6141,9 +6141,9 @@
      "scene": "The Quiet Man"
     },
     {
-     "file": "vo_834bd0e0.wav",
+     "file": "vo_2a70df4a.wav",
      "who": "sutter",
-     "text": "They kidnapped Sheriff Cory last year, and tied him to a tree with fence wire. But he says they didn't hurt him.",
+     "text": "They kidnapped Sheriff Marlowe last year, and tied him to a tree with fence wire. But he says they didn't hurt him.",
      "scene": "The Quiet Man"
     },
     {
@@ -6283,7 +6283,7 @@
   {
    "mission": "st_29_easter",
    "title": "Easter Sunday",
-   "characters": 2193,
+   "characters": 2215,
    "lines": [
     {
      "file": "vo_a99bb22b.wav",
@@ -6292,15 +6292,15 @@
      "scene": "Easter Sunday"
     },
     {
-     "file": "vo_51e763c2.wav",
+     "file": "vo_cb8bab6d.wav",
      "who": "clyde",
-     "text": "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while Raymond shot her husband.",
+     "text": "I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.",
      "scene": "Easter Sunday"
     },
     {
-     "file": "vo_f796d2e1.wav",
+     "file": "vo_70c7f6c3.wav",
      "who": "clyde",
-     "text": "I'll wait in the car, Bonnie. This is the Priddys' store. Raymond shot her husband here.",
+     "text": "I'll wait in the car, Bonnie. This is the Priddys' store, where her husband was shot.",
      "scene": "Easter Sunday"
     },
     {
@@ -6310,9 +6310,9 @@
      "scene": "Easter Sunday"
     },
     {
-     "file": "vo_82a58293.wav",
+     "file": "vo_591d4d14.wav",
      "who": "clyde",
-     "text": "I sounded the horn that night, and Raymond got frightened and shot. I think about it every day.",
+     "text": "I sounded the horn that night, and the gun went off. I think about it every day.",
      "scene": "Easter Sunday"
     },
     {
@@ -6388,6 +6388,12 @@
      "scene": "Easter Sunday"
     },
     {
+     "file": "vo_8cff0239.wav",
+     "who": "bonnie",
+     "text": "It went so fast that I don't know who fired.",
+     "scene": "Easter Sunday"
+    },
+    {
      "file": "vo_1e3580ed.wav",
      "who": "emma",
      "text": "Why are you waving at me, Bonnie? What has happened?",
@@ -6442,9 +6448,9 @@
      "scene": "Easter Sunday"
     },
     {
-     "file": "vo_c21666a0.wav",
+     "file": "vo_c30cff76.wav",
      "who": "henry_methvin",
-     "text": "I didn't know that. I thought you wanted me to shoot them.",
+     "text": "I didn't know that. I thought you wanted us to shoot them.",
      "scene": "Easter Sunday"
     },
     {
@@ -6476,7 +6482,7 @@
   {
    "mission": "st_30_mud",
    "title": "Tell the Public",
-   "characters": 2295,
+   "characters": 2296,
    "lines": [
     {
      "file": "vo_5f5c5539.wav",
@@ -6509,21 +6515,21 @@
      "scene": "The wheels are stuck in the mud"
     },
     {
-     "file": "vo_b0e3e86c.wav",
+     "file": "vo_4b30d19c.wav",
      "who": "abbott",
-     "text": "That's Clyde Barrow, Percy!",
+     "text": "That's Clyde Barrow, Warren!",
      "scene": "Tell the Public"
     },
     {
-     "file": "vo_e881d2f2.wav",
+     "file": "vo_0b3a7e21.wav",
      "who": "boyle",
-     "text": "You've killed Cal! He was sixty years old, and his son has nobody else!",
+     "text": "You've killed Ned! He was sixty years old, and his son has nobody else!",
      "scene": "Tell the Public"
     },
     {
-     "file": "vo_c2dc455d.wav",
+     "file": "vo_96c569fa.wav",
      "who": "boyle",
-     "text": "They've come for Cal. He was their policeman for ten years. He knew every one of their children by name.",
+     "text": "They've come for Ned. He was their policeman for ten years. He knew every one of their children by name.",
      "scene": "The miners have heard that Constable Abbott is dead. They have come out of the mine and are standing on the road"
     },
     {
@@ -6551,9 +6557,9 @@
      "scene": "Tell the Public"
     },
     {
-     "file": "vo_07740f51.wav",
+     "file": "vo_f6a67ad8.wav",
      "who": "foreman",
-     "text": "I don't want to hear that from you. Let them through, everybody. They stopped for Cal, so let them go.",
+     "text": "I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go.",
      "scene": "Tell the Public"
     },
     {
@@ -7535,7 +7541,7 @@
   {
    "mission": "st_33_sailes_road",
    "title": "Sailes Road",
-   "characters": 4858,
+   "characters": 4864,
    "lines": [
     {
      "file": "vo_1cd0adbd.wav",
@@ -7880,15 +7886,15 @@
      "scene": "Sailes Road"
     },
     {
-     "file": "vo_93a8e277.wav",
+     "file": "vo_4fdd10ae.wav",
      "who": "Newspaper",
-     "text": "Police Chief Percy Boyle was once kidnapped by the pair. He told this newspaper: \"Bonnie Parker did not laugh when the two policemen died.\"",
+     "text": "Police Chief Warren Ingram was once kidnapped by the pair. He told this newspaper: \"Bonnie Parker did not laugh when the two policemen died.\"",
      "scene": "Sailes Road"
     },
     {
-     "file": "vo_b7701d2a.wav",
+     "file": "vo_14a70789.wav",
      "who": "Emma Parker",
-     "text": "Police Chief Boyle telephoned me today.",
+     "text": "Police Chief Ingram telephoned me today.",
      "scene": "Sailes Road"
     },
     {
@@ -7904,9 +7910,9 @@
      "scene": "Sailes Road"
     },
     {
-     "file": "vo_1ecd557d.wav",
+     "file": "vo_bf62d59c.wav",
      "who": "Newspaper",
-     "text": "Police Chief Percy Boyle, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars.",
+     "text": "Police Chief Warren Ingram, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars.",
      "scene": "Sailes Road"
     },
     {
@@ -7964,9 +7970,9 @@
      "scene": "Sailes Road"
     },
     {
-     "file": "vo_fa11774b.wav",
+     "file": "vo_c28e74a5.wav",
      "who": "Telegram",
-     "text": "I AM VERY SORRY. JOE NANCE, DEPUTY.",
+     "text": "I AM VERY SORRY. CARL NANCE, DEPUTY.",
      "scene": "Sailes Road"
     },
     {
@@ -7998,7 +8004,7 @@
   {
    "mission": "st_34_the_wheel",
    "title": "What They Drive",
-   "characters": 3302,
+   "characters": 3300,
    "lines": [
     {
      "file": "vo_315e19ba.wav",
@@ -8097,9 +8103,9 @@
      "scene": "What They Drive"
     },
     {
-     "file": "vo_eb515b8a.wav",
+     "file": "vo_f4e3388b.wav",
      "who": "purvis_n",
-     "text": "Sophie never wanted to spend it.",
+     "text": "Ruth never wanted to spend it.",
      "scene": "What They Drive"
     },
     {

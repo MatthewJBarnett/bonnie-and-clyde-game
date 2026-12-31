@@ -112,7 +112,7 @@ Prentiss Vane: The robbers had come to the door after closing time and asked to 
 
 == stringtown bulletin news after:st_06_stringtown before:1932-09
 Six O'Clock News: Stringtown
-Prentiss Vane: Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Orval Maxey is badly wounded. They had asked two young men to put away a jar of liquor.
+Prentiss Vane: Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Lloyd Tranter is badly wounded. They had asked two young men to put away a jar of liquor.
 Prentiss Vane: Police are looking for Clyde Barrow, twenty-two, of West Dallas. He is armed.
 
 == joplin_news bulletin news after:st_16_thirteenth_of_april before:1933-05

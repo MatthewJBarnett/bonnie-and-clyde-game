@@ -1297,13 +1297,13 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
       watch: A lot of people have. Howard Lusk was a friend of mine. He was going to be married on the thirteenth. Go ahead.`)] },
    { type:'interact', at:near('grapevine_road',-3,3), prompt:'Wait while Henry lays down the flowers', hold:5, objective:'Stay with Henry',
      say:[['henry','Patrolman Tom Weldon. Patrolman Howard Lusk. I can\'t read much, so I had somebody read me the newspaper until I knew their names.']] },
-   talk(L(`clara: Thank you for the flowers. I'm Marie Tolland. Howard Lusk and I were going to be married on the thirteenth. Did you know him?
+   talk(L(`clara: Thank you for the flowers. I'm Ellen Tolland. Howard Lusk and I were going to be married on the thirteenth. Did you know him?
     henry: No, ma'am. I only met him once.
     clara: The paper says that the Parker girl laughed when she shot him. I lie awake at night and think about that. How could anybody laugh?
     bonnie: Nobody laughed, Miss Tolland.
     > any
      > blanche: Nobody laughed, honey. I promise you that.
-    clara: How would you know that?`),{with:'clara',checkpoint:true,spawn:[ped('clara','woman_town','Marie Tolland',near('grapevine_road',6,9),'idle',{essential:true})]}),
+    clara: How would you know that?`),{with:'clara',checkpoint:true,spawn:[ped('clara','woman_town','Ellen Tolland',near('grapevine_road',6,9),'idle',{essential:true})]}),
    { type:'chase', key:'henry', distance:4, path:['grapevine_road','grapevine_store','grapevine_bank'], checkpoint:true, objective:'Henry is running away. Catch up with him' },
    talk(L(`henry: I killed the man she was going to marry! She thanked me for the flowers!
     clyde: I know, Henry. Get your breath.
@@ -1403,7 +1403,7 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
   ],
   rewards:{money:0,sympathy:2,fame:0,items:{coffee:1},unlock:{flags:{loyal_henry_methvin:true}}},
   medals:[clean,unseen,quick(16)],
-  news:{headline:'FLOWERS ON DOVE ROAD',body:'A bunch of wildflowers with no card was left on Dove Road near Grapevine, where Patrolmen Tom Weldon and Howard Lusk were killed on Easter Sunday. Miss Marie Tolland, who was to have married Patrolman Lusk, asks that nobody move them.'},
+  news:{headline:'FLOWERS ON DOVE ROAD',body:'A bunch of wildflowers with no card was left on Dove Road near Grapevine, where Patrolmen Tom Weldon and Howard Lusk were killed on Easter Sunday. Miss Ellen Tolland, who was to have married Patrolman Lusk, asks that nobody move them.'},
   epilogue:'The officers and Miss Tolland have invented names here. The two men who really died were twenty-six and twenty-two. The farmer\'s story was printed everywhere, and later it was shown that he could not have seen it.' },
 
 ],{

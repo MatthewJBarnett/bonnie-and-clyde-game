@@ -83,11 +83,12 @@ That woman knows who we are. Walk to the car, and don't run.
 @bonnie
 > idle
 I'm writing a poem about us. Do you know a word that rhymes with Oklahoma?
-Do I look like my picture in the newspaper? I think I'm prettier.
 When I was little, I wanted to be an actress in New York.
 I'd pay forty dollars for a hot bath right now.
 Mama will ask if I'm eating properly, so I'd better have some supper.
 I love wearing this hat, but people remember it. I should change it.
+> idle from:1933-05
+Do I look like my picture in the newspaper? I think I'm prettier.
 > idle mood:hunted
 I think somebody's watching us. Let's pay and leave, but don't run.
 > idle mood:hurt

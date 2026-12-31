@@ -193,7 +193,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "TELLER RECOGNISED {place} ROBBERS",
-  "body": "Police have named the robbers of the {place}: {o}. They took {amount} on {day}. A teller had seen their pictures in this newspaper and knew their faces at once.",
+  "body": "Police have named the robbers of the {place}: {o}. They took {amount} on {day}. The police showed photographs from their files to a teller, who knew the faces at once.",
   "needs": [
    "place",
    "o",

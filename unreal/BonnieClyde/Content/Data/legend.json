@@ -2732,7 +2732,7 @@
   "id": "greet_famous_1",
   "kind": "greet",
   "mood": "famous",
-  "text": "Aren't you {o}? I've seen your picture in the newspaper!"
+  "text": "Aren't you {o}? I've read about you in the newspaper!"
  },
  {
   "id": "greet_famous_2",
@@ -2762,7 +2762,7 @@
   "id": "greet_famous_6",
   "kind": "greet",
   "mood": "famous",
-  "text": "You look just like your picture. You should wear a different hat, or the police will know you."
+  "text": "You look just the way people describe you. You should wear a different hat, or the police will know you."
  },
  {
   "id": "greet_ghost_1",

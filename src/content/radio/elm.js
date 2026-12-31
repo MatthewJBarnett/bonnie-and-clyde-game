@@ -79,7 +79,7 @@ Lucius Bright: He forgot to sign it, miss, but I think you know who he is. This 
 
 == tate_ad ad advert
 Crowdus Street Barber
-Lucius Bright: This hour is paid for by the Crowdus Street Barber. A shave's fifteen cents, and a haircut's a quarter.
+Lucius Bright: This hour is paid for by the Crowdus Street Barber. A shave's fifteen cents, and a haircut's thirty-five.
 Moses Tate: We open at seven. If you're going to a funeral, or to ask for a job, tell me, and I'll cut your hair for free.
 
 == juke_ad ad advert hours:22-3
@@ -104,8 +104,8 @@ Lucius Bright: They're all at the downtown jail. Bring them a coat, and take som
 
 == vote bulletin news from:1932-11-08 before:1932-11-12
 After the Votes Were Counted
-Lucius Bright: You've heard that Governor Roosevelt won. But on my mother's street, twenty-two people went to vote, and not one of them was allowed to. One of them, a schoolteacher, waited for four hours.
-Lucius Bright: They told her that her papers were wrong. They weren't. She says that she'll go back next time, and take her neighbors with her.
+Lucius Bright: You've heard that Governor Roosevelt won. But on my mother's street, almost nobody could vote for him. In Texas you have to pay a poll tax of a dollar and seventy-five cents before you may vote, and most families there don't have it.
+Lucius Bright: One neighbor, a schoolteacher, paid the tax and went to the Democratic primary in July. They sent her away, because the primary is for white people only. She says that she'll go back next time, and take her neighbors with her.
 
 == scotts bulletin news from:1933-06
 From the Courts

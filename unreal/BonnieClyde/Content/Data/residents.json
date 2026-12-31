@@ -4807,7 +4807,7 @@
     "Everybody's gone home, so I can play the piano for a while. You can stay and listen."
    ],
    "work": [
-    "Two tickets for the balcony. That's fifty cents."
+    "Two tickets for the balcony. That's thirty cents."
    ],
    "rain": [
     "It's always full when it rains. People come in to get dry."
@@ -6431,7 +6431,7 @@
    {
     "id": "hattie_yoder_secret_2",
     "kind": "lore",
-    "text": "In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside one photograph she has written \"too thin\".",
+    "text": "In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written \"too thin\".",
     "find": {
      "by": "search",
      "at": "boise_store"
@@ -8209,11 +8209,11 @@
     "I got a telegram that tells me to stop you. I'll write back and ask how, and that'll take a week. Go now."
    ],
    "hint": [
-    "I know who you are. I have a poster of you in my pocket. I haven't told anybody."
+    "I know who you are. I have a notice about you in my pocket. I haven't told anybody."
    ],
    "done:sm_dustbowl_serum": [
     "My wife Mary's sitting up in bed. This morning she asked for an egg. You saved her life.",
-    "I had a wanted poster with your picture on it. I've thrown it away. If anybody asks, the wind took it."
+    "I had a wanted notice that describes you both. I've thrown it away. If anybody asks, the wind took it."
    ]
   },
   "rumours": [
@@ -10654,7 +10654,7 @@
    {
     "id": "rosa_canfield_secret",
     "kind": "lore",
-    "text": "Six men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.",
+    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.",
     "from": "1934-03",
     "find": {
      "by": "overhear",
@@ -11578,7 +11578,7 @@
    {
     "id": "amos_kern_secret",
     "kind": "lore",
-    "text": "I told the men from Texas that they have to call out a warning before they shoot. They said they would. I don't believe them.",
+    "text": "I asked the men from Texas if they'll call out a warning before they shoot. They couldn't agree about it.",
     "from": "1934-03",
     "find": {
      "by": "trust",
@@ -11598,7 +11598,7 @@
   "later": [
    {
     "event": "wanted",
-    "text": "There are six policemen from Texas in my parish. I can't tell you why they're here, but you should leave.",
+    "text": "There are four policemen from Texas in my parish. I can't tell you why they're here, but you should leave.",
     "from": "1934-03"
    },
    {
@@ -12781,7 +12781,7 @@
   "later": [
    {
     "event": "wanted",
-    "text": "Six men from Texas have been here for weeks. They are not here on business, because they have not opened an account.",
+    "text": "Four men from Texas have been here for weeks. They are not here on business, because they have not opened an account.",
     "from": "1934-03"
    },
    {
@@ -17613,7 +17613,7 @@
   "favour": {
    "kind": "letter",
    "to": "cora_pritchard",
-   "text": "Would you take this letter to Cora Pritchard, the widow by the Wellington bridge? I danced with her once, in 1910. I only want to know if she remembers me.",
+   "text": "Would you take this letter to Cora Hollister, the widow by the Wellington bridge? I danced with her once, in 1910. I only want to know if she remembers me.",
    "thanks": "She remembers the tune we danced to? Then I'll go and see her on Sunday."
   }
  },
@@ -17835,7 +17835,7 @@
  },
  {
   "id": "otto_feller",
-  "name": "Otto Feller",
+  "name": "Otto Kettler",
   "preset": "farmer",
   "age": 46,
   "gender": "m",
@@ -18138,7 +18138,7 @@
  },
  {
   "id": "oma_feller",
-  "name": "Oma Feller",
+  "name": "Oma Kettler",
   "preset": "woman_town",
   "age": 81,
   "gender": "f",
@@ -18461,7 +18461,7 @@
    "rate": 0.75,
    "note": "Slow, polite Iowa voice. Lonely."
   },
-  "bio": "Rents a field from the Fellers. Lost his farm and his wife in the same March. He talks about the farm and not about her.",
+  "bio": "Rents a field from the Kettlers. Lost his farm and his wife in the same March. He talks about the farm and not about her.",
   "routine": [
    {
     "from": 0,
@@ -18555,7 +18555,7 @@
   "barks": {
    "greet": [
     "Sit down, there's a chair. I don't get many visitors.",
-    "I used to have my own farm. The bank took it, so now I rent this field from Otto Feller."
+    "I used to have my own farm. The bank took it, so now I rent this field from Otto Kettler."
    ],
    "warm": [
     "I'm glad you came. It's very quiet here since my wife died."
@@ -18588,7 +18588,7 @@
     "Thank you. Not many people have been good to me since I lost the farm."
    ],
    "wanted": [
-    "There were men with guns at the Fellers' gate. I told them I hadn't seen anybody."
+    "There were men with guns at the Kettlers' gate. I told them I hadn't seen anybody."
    ],
    "hint": [
     "My wife had a blue bowl. It was sold with everything else, and I'd give a lot to have it back."
@@ -18604,7 +18604,7 @@
    },
    {
     "about": "oma_feller",
-    "text": "Old Mrs. Feller wants me to marry Viola Crabtree from the Red Crown. She's already told Viola."
+    "text": "Old Mrs. Kettler wants me to marry Viola Crabtree from the Red Crown. She's already told Viola."
    }
   ],
   "secrets": [
@@ -21443,7 +21443,7 @@
    },
    {
     "about": "cora_pritchard",
-    "text": "Cora Pritchard brings me her eggs herself, when she could send the boy. I hope that means she likes me."
+    "text": "Cora Hollister brings me her eggs herself, when she could send the boy. I hope that means she likes me."
    }
   ],
   "secrets": [
@@ -21486,7 +21486,7 @@
  },
  {
   "id": "cora_pritchard",
-  "name": "Cora Pritchard",
+  "name": "Cora Hollister",
   "preset": "woman_town",
   "age": 43,
   "gender": "f",

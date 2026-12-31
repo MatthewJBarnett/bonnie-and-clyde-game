@@ -323,7 +323,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    buck: If we lose him, he won't know where to find us!`}),
   talk(`bonnie: Clyde, there's a car behind us, and the driver keeps sounding his horn.
    bonnie: It's a man and a woman. I think it's their car that we stole!`),
-  st('lose',{key:'purvis_car',distance:140,objective:'The owner of the car is chasing you. Get away from him',spawn:[carOn('purvis_car','ford_model_a','gibsland_store','shreveport_docks',.3,{driver:'purvis'}),ped('purvis','banker',on('gibsland_store','shreveport_docks',.28),{name:'Dell Purvis',behavior:'drive',faction:'civilian',essential:true}),ped('sophie','woman_town',on('gibsland_store','shreveport_docks',.29),{name:'Sophie Lane',essential:true})],failIf:[{dead:'purvis'},{dead:'sophie'}]}),
+  st('lose',{key:'purvis_car',distance:140,objective:'The owner of the car is chasing you. Get away from him',spawn:[carOn('purvis_car','ford_model_a','gibsland_store','shreveport_docks',.3,{driver:'purvis'}),ped('purvis','banker',on('gibsland_store','shreveport_docks',.28),{name:'Dell Purvis',behavior:'drive',faction:'civilian',essential:true}),ped('sophie','woman_town',on('gibsland_store','shreveport_docks',.29),{name:'Ruth Lane',essential:true})],failIf:[{dead:'purvis'},{dead:'sophie'}]}),
   st('hold_up',{key:'purvis',objective:'The owner\'s second car has broken down. If he reaches a telephone, he will call the police. Go back, and take him and his girlfriend with you',checkpoint:true,failIf:[{dead:'purvis'},{dead:'sophie'}]}),
   st('escort',{key:'purvis',at:on('shreveport_docks','kilgore_field',.5),inVehicle:true,objective:'Drive on with all six people in the car',weather:'cloudy',failIf:[{vehicleDestroyed:'gang_ford'}],say:`sophie: It's very crowded in here. Who are you people?
    bonnie: I'm Bonnie Parker, and this is Clyde Barrow.
@@ -334,7 +334,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    bonnie: If you do, Mr. Purvis, will you make me look pretty?
    purvis: I'd do my best, Miss Parker.
     purvis: And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that.`),
-  st('minigame',{game:'dice',opts:{stake:0,opponent:'Sophie Lane'},objective:'Sophie has dice with her. Play against her'}),
+  st('minigame',{game:'dice',opts:{stake:0,opponent:'Ruth Lane'},objective:'Ruth has dice with her. Play against her'}),
   go(R('kilgore_field',-60),'A policeman with a lantern is standing in the road. Stop the car, and behave like an ordinary family',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),
   pick('The policeman lifts his lantern and asks, "Why are there six of you in this car?" Clyde has a pistol under his hat.',[
    ['funeral','"We\'re going to a funeral, Officer. This gentleman is the undertaker."','funeral',{st_purvis_covered:true}],
@@ -349,7 +349,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
   label('gun'),st('hold_up',{key:'constable',objective:'Take the policeman\'s pistol and lantern, and do not hurt him',failIf:[{dead:'constable'}]}),
   talk(`sophie: You didn't have to point a gun at him! Dell could have talked to him!`),
   label('waved'),
-  pick('It is late, and Clyde wants to let Dell and Sophie go. Where does he leave them?',[
+  pick('It is late, and Clyde wants to let Dell and Ruth go. Where does he leave them?',[
    ['money','At a farmhouse where somebody is at home, with five dollars for the journey back','kind',{st_undertaker_paid:true},{money:-5,sympathy:5}],
    ['walk','On a bridge in the rain, far from any house','cold',{st_undertaker_walked:true},{sympathy:-2}]]),
   label('kind'),st('deliver',{ped:'purvis',at:R('kilgore_field',-20,3),objective:'Drive to a house with a light in the window, and let them out'}),
@@ -363,5 +363,5 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
   cut('',[shot('kilgore_saloon',[-14,3,20],'kilgore_saloon',5,'',{to:[5,0,-4],lookUp:3}),
    shot('@bonnie',[.8,1.4,1.5],'@bonnie',6,`bonnie: Did you see how that undertaker looked at us when he got out? I think he was wondering what we'd look like dead.`,{near:'kilgore_saloon',fov:28,to:[0,0,-.2]})],{music:'blues'})],
  rewards:{money:12,sympathy:3,fame:8,items:{},unlock:{flags:{st_undertaker:true}}},medals:[{id:'manners',text:'Harm nobody',test:'noKills'},{id:'tourer',text:'Do not wreck the car',test:'vehicleHealth>70'}],
- news:{headline:'GIBSLAND COUPLE TAKEN FOR A RIDE',body:'Mr. Dell Purvis, an undertaker, and Miss Sophie Lane were kidnapped by the Barrow gang on Thursday and set free the same night. They say that they were not harmed.'}}),
+ news:{headline:'GIBSLAND COUPLE TAKEN FOR A RIDE',body:'Mr. Dell Purvis, an undertaker, and Miss Ruth Lane were kidnapped by the Barrow gang on Thursday and set free the same night. They say that they were not harmed.'}}),
 ];

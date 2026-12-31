@@ -87,7 +87,7 @@ enc('drift_fence','Cattle in the Snow',W('wild',TX,{near:['cattle_ranch'],weathe
   ['turn','Drive the cattle to the gate',{sympathy:2,opinion:{hank_dillard:20}},[talk(st('survive',{seconds:45,objective:'Drive the cattle toward the gate',music:'tension'}),'hank: Watch out for the red one! She kicks!'),act('gate','Hold the gate open','Hold the gate open against the wind',5),say('hank: Sixty-one, sixty-two. That\'s all of them.','hank: I used to have nine hundred. I can\'t afford to lose even one now.')]]),
  on(say('hank: Come in and get warm. I think I know who you are, but I won\'t ask. Take some coffee and dried beef with you.'),{items:{coffee:1,jerky:1}})],{weight:8,cooldownHours:700}),
 enc('bridge_sign','The Missing Bridge Sign',W('road',['texas','oklahoma'],{near:['red_river_bridge'],hours:[18,21]}),
- [res('cora','woman_town','Cora Pritchard','cora_pritchard'),prop('sign','fence_post',n('cora',3,1)),prop('ditch','fence',n('cora',-6,6))],[
+ [res('cora','woman_town','Cora Hollister','cora_pritchard'),prop('sign','fence_post',n('cora',3,1)),prop('ditch','fence',n('cora',-6,6))],[
  go('cora','Talk to the woman who is putting up a BRIDGE OUT sign'),
  say('cora: The bridge is gone, and this is the fifth sign I\'ve put up. Somebody keeps taking them down.','cora: I watched on Thursday night, and I saw him. He has a tow truck. He takes the sign away, so that cars drive into the river, and then he charges eight dollars to pull them out.','cora: He\'ll be back tonight. I want to catch him, and I don\'t want to do it by myself.'),
  act('ditch','Hide in the ditch','Hide in the ditch and wait for the man',3),

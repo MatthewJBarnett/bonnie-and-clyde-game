@@ -59,7 +59,7 @@ b Sit here by me, Bonnie. There are no other young women around here to talk to.
 > silas_crane I taught Silas Crane to read when he was a boy. He was kind then. Now he takes our neighbors' farms.
 > clem_yoder My husband Clem's hiding something from me. He's praised my cooking three days running, and he never does that.
 ! robbery boise_bank trust:30 | Mr. Crane keeps all the mortgage papers in the bank safe, with the cash. If somebody burned those papers, half the farmers in this county would be free of their debts.
-! lore search:boise_store | In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside one photograph she has written "too thin".
+! lore search:boise_store | In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde since 1932. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written "too thin".
 ? item buttermilk 2 | There are nine small children at the relief camp, and the cow has stopped giving milk. Could you bring me two bottles of buttermilk? | They drank it all. Thank you. That will do them good.
 
 silas_crane|Mr. Silas Crane|banker|58|m|boise_hotel|boise_bank|greedy lawful proud bitter|wealth=1
@@ -252,9 +252,9 @@ x You robbed somebody in my county. I'm the only deputy here, so now I have to c
 t You did a good thing for this town. I wish you weren't criminals.
 k You killed a man here. I have to tell his family tonight.
 p I got a telegram that tells me to stop you. I'll write back and ask how, and that'll take a week. Go now.
-q I know who you are. I have a poster of you in my pocket. I haven't told anybody.
+q I know who you are. I have a notice about you in my pocket. I haven't told anybody.
 + sm_dustbowl_serum My wife Mary's sitting up in bed. This morning she asked for an egg. You saved her life.
-+ sm_dustbowl_serum I had a wanted poster with your picture on it. I've thrown it away. If anybody asks, the wind took it.
++ sm_dustbowl_serum I had a wanted notice that describes you both. I've thrown it away. If anybody asks, the wind took it.
 > mary_beecham My wife Mary has dust pneumonia. She was the schoolteacher here until the school filled up with sand.
 > silas_crane I've had to put eight families out of their homes for Mr. Crane. I helped them load their furniture, and I still feel ashamed.
 ! lore trust:40 | The county hasn't paid me since April. I told my wife that it did. I've been selling my own things to buy her medicine.

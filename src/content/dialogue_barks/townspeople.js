@@ -16,6 +16,7 @@ If you want a train, the station's closed until morning.
 If you're ever hungry, I leave a plate of food on my back step at night.
 My husband doesn't approve of you, but I do.
 I know it was you who paid that lady's rent. That was kind.
+> greet_warm from:1933-05
 I cut your picture out of the newspaper and kept it.
 > greet_cold
 I knew one of the officers you shot. He was a good man.
@@ -103,6 +104,10 @@ The police all left an hour ago. They were chasing a blue Ford.
 {place}? It's {dir} of here.
 You're looking for {place}? Go {dir}, and you'll see it.
 > recognise
+I know who you are. I heard about you on the radio.
+The police were here and asked about a car like yours.
+Go into the house, Edith. I think those are the robbers.
+> recognise from:1933-05
 I've seen your face before. Were you in the newsreel?
 You look just like that couple in the newspaper.
 Go into the house, Edith. Those are the people from the newspaper.
@@ -255,7 +260,7 @@ They've closed the dress shop. My mother always went there.
 Please take your hat off. There's a funeral going past.
 > burnt_place
 That building burned down. You can still smell the smoke when it rains.
-> newsreel
+> newsreel from:1933-05
 That woman in the newsreel isn't Bonnie Parker. It's an actress.
 Half the people in the movie house clapped for Bonnie and Clyde.
 `);

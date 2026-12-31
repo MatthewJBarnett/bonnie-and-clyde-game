@@ -16,12 +16,12 @@ We don't want any trouble here. Please leave.
 You're {o}. Please keep your hands where I can see them.
 I'll serve you, but I don't want to talk to you.
 == famous
-Aren't you {o}? I've seen your picture in the newspaper!
+Aren't you {o}? I've read about you in the newspaper!
 Would you sign your name for me, please? You can write it on this flour sack.
 I thought that you'd be taller.
 A man came in on Tuesday and said that he was you. He left without paying.
 My husband told me that you were dead!
-You look just like your picture. You should wear a different hat, or the police will know you.
+You look just the way people describe you. You should wear a different hat, or the police will know you.
 == ghost
 There have been some robberies near here, and nobody knows who did them. Have you seen anybody?
 Somebody has been stealing money around here at night. Can I help you?

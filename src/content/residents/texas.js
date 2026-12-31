@@ -208,12 +208,12 @@ k The man you killed used to sit on that barrel and talk to me. Nobody wants to 
 p Go down to the cellar. There's a tunnel to the well house. It isn't finished, but you can crawl through.
 q A man leaves a flour sack with me every October and says it's flour. I can hear coins in it.
 > royce_caldwell Royce Caldwell used to buy cigars from me by the box. Now he buys one at a time. He's running out of money.
-> cora_pritchard Cora Pritchard brings me her eggs herself, when she could send the boy. I hope that means she likes me.
+> cora_pritchard Cora Hollister brings me her eggs herself, when she could send the boy. I hope that means she likes me.
 ! robbery grapevine_store search:grapevine_store | One flour sack on the bottom shelf has a red stitch. It holds the season's money from the Caldwell gin, in silver.
 ! lore overhear:grapevine_store | [1934-04] The two patrolmen killed at Easter had stopped at Abner's for soda pop, twenty minutes before they were shot on Dove Road. He has kept their empty bottles on the high shelf.
 ? item coca_cola 2 | [1934-04] The two patrolmen who were killed at Easter drank their last sodas here, and I still have the bottles. I don't want to see them. Could you bring me two Coca-Colas to put in front? | Thank you. I can't see the old bottles now.
 
-cora_pritchard|Cora Pritchard|woman_town|43|f|pritchard_farm|pritchard_farm|brave honest poor stubborn
+cora_pritchard|Cora Hollister|woman_town|43|f|pritchard_farm|pritchard_farm|brave honest poor stubborn
 @ Rawboned, man's boots, a bandaged-looking garden hat, left hand scarred from a stove door.
 ~ .94 .95 Red River plain-speaking, will not be hurried.
 # Widow on a farm beside a bridge that has been out since the spring. Has pulled five cars and a preacher out of the river with one mule.

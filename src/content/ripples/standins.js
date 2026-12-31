@@ -76,8 +76,8 @@ fern_ottley|Ivy Ottley|f|her sister|I'm Ivy, Fern Ottley's sister. She's dead, a
 cricket_malloy|Skeeter Malloy|m|her brother|I'm Skeeter Malloy. My sister Cricket is dead, and I drive her deliveries now. I'm not as fast as she was.
 zeke_malloy|Tab Malloy|m|his nephew|I'm Tab Malloy. My uncle Zeke is dead, so I play the fiddle and call the dances now.
 orval_stubbs|Wendell Stubbs|m|his brother|I'm Wendell Stubbs. My brother Orval is dead, and I run this jail now. There are two cells, and both are empty. Don't make me use them.
-otto_feller|Hans Feller|m|his brother|I'm Hans Feller. My brother Otto is dead, and I look after his buildings now. He built all of this himself.
-oma_feller|Tante Grete|f|her sister|I'm Tante Grete, Oma Feller's sister. She is dead, and I cook here now. Sit down and eat something.
+otto_feller|Hans Kettler|m|his brother|I'm Hans Kettler. My brother Otto is dead, and I look after his buildings now. He built all of this himself.
+oma_feller|Tante Grete|f|her sister|I'm Tante Grete, Oma Kettler's sister. She is dead, and I cook here now. Sit down and eat something.
 wilbur_teague|Orville Teague|m|his brother|I'm Orville Teague. My brother Wilbur is dead, and I farm his land now. The birds eat most of the seed.
 grace_brown|Alice Brown|f|her husband's sister|I'm Alice Brown. My brother's wife Grace is dead, so I run this store now. Two people have been killed at this counter. Keep your hands where I can see them.
 ola_benton|Viney Benton|f|her sister|I'm Viney, Ola Benton's sister. She's dead, and I run the bathhouse now. The water's hot. Go on in.
@@ -91,7 +91,7 @@ calvin_tate|Joshua Tate|m|his cousin|I'm Joshua Tate. My cousin Calvin is dead, 
 dixie_rowe|Trixie Rowe|f|her roommate|I'm Trixie. Dixie Rowe and I shared a room. She's dead, and I dance here in her place now. It's ten cents a dance.
 leland_frye|Harold Frye|m|his brother|I'm Harold Frye. My brother Leland is dead, and I run this bank now. I've never worked in a bank before.
 abner_hobbs|Silas Hobbs|m|his son|I'm Silas Hobbs. My father Abner is dead, and the store is mine now. Which road did you come in on?
-cora_pritchard|Nell Pritchard|f|her daughter-in-law|I'm Nell, Cora Pritchard's daughter-in-law. She's dead, and I farm here now. The bridge is still out, so don't drive across.
+cora_pritchard|Nell Hollister|f|her daughter-in-law|I'm Nell, Cora Hollister's daughter-in-law. She's dead, and I farm here now. The bridge is still out, so don't drive across.
 hank_dillard|Buster Dillard|m|his son|I'm Buster Dillard. My father Hank is dead, and the ranch is mine now. Shut the gate behind you.
 augusta_bell|Phineas Bell|m|her brother, who had the lions|I'm Phineas Bell. My sister Augusta is dead, and I look after her lion now. Please don't go near the cage without me.
 cole_sutter|Warden Mace Trumbull|m|who had the east camp|I'm Warden Trumbull. Warden Sutter is dead, and I run this prison farm now. The rules are the same.

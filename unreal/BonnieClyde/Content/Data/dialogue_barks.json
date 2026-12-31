@@ -1511,11 +1511,21 @@
   "event": "idle",
   "lines": [
    "I'm writing a poem about us. Do you know a word that rhymes with Oklahoma?",
-   "Do I look like my picture in the newspaper? I think I'm prettier.",
    "When I was little, I wanted to be an actress in New York.",
    "I'd pay forty dollars for a hot bath right now.",
    "Mama will ask if I'm eating properly, so I'd better have some supper.",
    "I love wearing this hat, but people remember it. I should change it."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "idle.1933-05",
+  "base": "idle",
+  "when": {
+   "from": "1933-05"
+  },
+  "lines": [
+   "Do I look like my picture in the newspaper? I think I'm prettier."
   ]
  },
  {
@@ -4093,10 +4103,11 @@
  },
  {
   "role": "kelly",
-  "event": "idle.clyde",
+  "event": "idle.clyde.1933-05",
   "base": "idle",
   "when": {
-   "about": "clyde"
+   "about": "clyde",
+   "from": "1933-05"
   },
   "lines": [
    "Barrow, you should give the newspapers a better photograph of yourself."
@@ -4303,7 +4314,17 @@
   "lines": [
    "If you're ever hungry, I leave a plate of food on my back step at night.",
    "My husband doesn't approve of you, but I do.",
-   "I know it was you who paid that lady's rent. That was kind.",
+   "I know it was you who paid that lady's rent. That was kind."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "greet_warm.1933-05",
+  "base": "greet_warm",
+  "when": {
+   "from": "1933-05"
+  },
+  "lines": [
    "I cut your picture out of the newspaper and kept it."
   ]
  },
@@ -4582,6 +4603,19 @@
  {
   "role": "civilian",
   "event": "recognise",
+  "lines": [
+   "I know who you are. I heard about you on the radio.",
+   "The police were here and asked about a car like yours.",
+   "Go into the house, Edith. I think those are the robbers."
+  ]
+ },
+ {
+  "role": "civilian",
+  "event": "recognise.1933-05",
+  "base": "recognise",
+  "when": {
+   "from": "1933-05"
+  },
   "lines": [
    "I've seen your face before. Were you in the newsreel?",
    "You look just like that couple in the newspaper.",
@@ -4997,7 +5031,11 @@
  },
  {
   "role": "civilian",
-  "event": "newsreel",
+  "event": "newsreel.1933-05",
+  "base": "newsreel",
+  "when": {
+   "from": "1933-05"
+  },
   "lines": [
    "That woman in the newsreel isn't Bonnie Parker. It's an actress.",
    "Half the people in the movie house clapped for Bonnie and Clyde."

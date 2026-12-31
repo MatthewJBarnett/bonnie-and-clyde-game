@@ -7,8 +7,8 @@ sys.path[:0] = [os.path.join(ROOT, 'assets-src', 'buildings'), os.path.join(ROOT
 os.chdir(ROOT)
 import bpy
 from mathutils import Euler, Matrix, Vector
-import assemble as A
-ART = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt'); RAW = os.path.join(REPO, '.tmp', 'postcards'); os.makedirs(RAW, exist_ok=True)
+import assemble as A, bk
+ART = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt'); RAW = os.path.join(REPO, '.tmp', 'postcards'); os.makedirs(RAW, exist_ok=True); bk.SHOTS = RAW
 SIZE = (1536, 1024)
 _models = {}
 
@@ -122,8 +122,8 @@ def shoot(f, quick):
 
 
 if __name__ == '__main__':
-    import printing
     want = [a for a in sys.argv[1:] if a != 'quick']; quick = 'quick' in sys.argv
     for f in CARDS:
         if want and f.__name__ not in want: continue
         print(f.__name__, round(shoot(f, quick)), 's', flush=True)
+    # Printing needs no Blender: python3 assets-src/postcards/printing.py

@@ -17,16 +17,16 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
    shot('@bridge_ford',[-6,2,-9],'@bridge_ford',2.6,'',{near:'red_river_bridge',to:[2,-1,3]}),
    shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:-3})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
   st('wait',{seconds:5,objective:'Stand up',music:'sorrow',say:`wd_jones: Clyde! Bonnie is still in the car! She can't get out!`}),
-  use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Pritchard',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
+  use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-8,14),{name:'Tom Hollister',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-10,15),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
    clyde: I can't lift it alone! W.D., pull with me!
    pritch: I live at the farm up there, and I heard the crash! I'll lift this side!`}),
   st('rescue',{key:'bonnie',at:'pritchard_farm',objective:'Carry Bonnie to the farmhouse',checkpoint:true,onFoot:true,weather:'clear',say:`clyde: Stay awake, Bonnie. We're almost at the house.`}),
   cut('',[shot('pritchard_farm',[-9,2,13],'pritchard_farm',4,`mrs_pritch: Put her on the bed. Oh, dear Lord. The acid has burned her leg down to the bone.`,{to:[3,0,-4]}),
    shot('@mrs_pritch',[.8,1.5,1.6],'@mrs_pritch',5,`mrs_pritch: I can clean it with baking soda and put some salve on it. But this girl needs a doctor.
     clyde: No doctor, ma'am. He would call the police.
-    mrs_pritch: Then you'll have to help me.`,{near:'pritchard_farm',fov:32})],{spawn:[who('mrs_pritch','Cora Pritchard','woman_town',I('pritchard_farm',1,-1),'cora_pritchard'),thing('soda','salve',I('pritchard_farm',-4,-3),'Baking soda'),thing('cloth','bandage',B('pritchard_farm',3,5),'Sheets for bandages')],place:[act('bonnie',I('pritchard_farm',0,0),null,'sleep')]}),
+    mrs_pritch: Then you'll have to help me.`,{near:'pritchard_farm',fov:32})],{spawn:[who('mrs_pritch','Cora Hollister','woman_town',I('pritchard_farm',1,-1),'cora_pritchard'),thing('soda','salve',I('pritchard_farm',-4,-3),'Baking soda'),thing('cloth','bandage',B('pritchard_farm',3,5),'Sheets for bandages')],place:[act('bonnie',I('pritchard_farm',0,0),null,'sleep')]}),
   st('collect',{keys:['soda','cloth'],objective:'Get baking soda, and tear a sheet into bandages',timeLimit:120}),
-  st('collect',{keys:['bn_soda','bn_strip','bn_salve'],timeLimit:70,objective:'Clean and bandage Bonnie\'s leg. The others hold the lamp, hold Bonnie and hand you what you need',onFail:{flags:{st_hands_shook:true}},spawn:[{...thing('bn_soda','baking_soda',I('pritchard_farm',2,1),'Bowl of baking soda and water'),quest:true},{...thing('bn_strip','bandage_roll',I('pritchard_farm',-2,2),'Bandages'),quest:true},{...thing('bn_salve','salve',I('pritchard_farm',-3,-3),'Mrs. Pritchard\'s salve'),quest:true}],say:`bonnie: Is it bad, Clyde? You look so frightened.
+  st('collect',{keys:['bn_soda','bn_strip','bn_salve'],timeLimit:70,objective:'Clean and bandage Bonnie\'s leg. The others hold the lamp, hold Bonnie and hand you what you need',onFail:{flags:{st_hands_shook:true}},spawn:[{...thing('bn_soda','baking_soda',I('pritchard_farm',2,1),'Bowl of baking soda and water'),quest:true},{...thing('bn_strip','bandage_roll',I('pritchard_farm',-2,2),'Bandages'),quest:true},{...thing('bn_salve','salve',I('pritchard_farm',-3,-3),'Mrs. Hollister\'s salve'),quest:true}],say:`bonnie: Is it bad, Clyde? You look so frightened.
    clyde: It's almost done, Bonnie.`}),
   talk(`wd_jones: Clyde, the farmer's son-in-law has climbed out of the window and taken his car! He's gone to call the police!`),
   pick('A police car is coming up to the house. The policemen think that there has been an ordinary accident, and do not know who you are.',[
@@ -35,13 +35,13 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   label('bluff'),go(F('pritchard_farm',0,8),'Go out to meet them',{onFoot:true,spawn:[parked('law_car','ford_police','pritchard_farm',14)]}),jump('take'),
   label('hide'),go(F('pritchard_farm',12,10),'Hide behind the smokehouse before their headlights reach you',{onFoot:true,radius:4,timeLimit:22,onFail:{flags:{st_lamps_caught:true}},spawn:[parked('law_car2','ford_police','pritchard_farm',14)]}),
   label('take'),
-  st('hold_up',{key:'sheriff_cory',objective:'Take the policemen\'s guns, and do not hurt them',checkpoint:true,spawn:[ped('sheriff_cory','deputy',F('pritchard_farm',4,14),{name:'Sheriff Dick Cory',faction:'civilian'}),ped('marshal_hardin','deputy',F('pritchard_farm',7,15),{name:'Marshal Paul Hardin',faction:'civilian'})],failIf:[{dead:'sheriff_cory'},{dead:'marshal_hardin'}]}),
-  // The gang did shoot a daughter of the family that had helped them. Who fired is not certain (docs/HISTORY.md).
+  st('hold_up',{key:'sheriff_cory',objective:'Take the policemen\'s guns, and do not hurt them',checkpoint:true,spawn:[ped('sheriff_cory','deputy',F('pritchard_farm',4,14),{name:'Sheriff Dick Marlowe',faction:'civilian'}),ped('marshal_hardin','deputy',F('pritchard_farm',7,15),{name:'Marshal Ben Crocker',faction:'civilian'})],failIf:[{dead:'sheriff_cory'},{dead:'marshal_hardin'}]}),
+  // The gang did shoot a daughter of the family that had helped them. Sources disagree about who fired, so nobody is named (docs/HISTORY.md).
   cut('',[shot('pritchard_farm',[-9,2,15],'pritchard_farm',3,'',{to:[2,0,-3]}),
    shot('@mrs_pritch',[.9,1.5,2.2],'@pritch_daughter',7,`mrs_pritch: You've shot my daughter in the hand!
-    wd_jones: I was shooting at the tires of your truck, so that nobody could follow us! I didn't see her!
+    clyde: One of us shot at the tires of your truck, so that nobody could follow us. It was dark, and we didn't see her.
     mrs_pritch: We took you in and bandaged that girl's leg, and now you've done this to us.
-    clyde: You were good to us, ma'am. I'm sorry.`,{near:'pritchard_farm',fov:36})],{flash:'gunshot',music:'sorrow',spawn:[parked('farm_truck','truck_flatbed','pritchard_farm',-10,{locked:true}),ped('pritch_daughter','woman_town',F('pritchard_farm',-4,6),{name:'The Pritchards\' daughter',essential:true})],place:[act('pritch_daughter',F('pritchard_farm',-4,6),null,'cower'),act('mrs_pritch',F('pritchard_farm',-3,5),'pritch_daughter'),act('wd_jones',F('pritchard_farm',2,9),'pritch_daughter'),act('clyde',F('pritchard_farm',0,9),'mrs_pritch')]}),
+    clyde: You were good to us, ma'am. I'm sorry.`,{near:'pritchard_farm',fov:36})],{flash:'gunshot',music:'sorrow',spawn:[parked('farm_truck','truck_flatbed','pritchard_farm',-10,{locked:true}),ped('pritch_daughter','woman_town',F('pritchard_farm',-4,6),{name:'The Hollisters\' daughter',essential:true})],place:[act('pritch_daughter',F('pritchard_farm',-4,6),null,'cower'),act('mrs_pritch',F('pritchard_farm',-3,5),'pritch_daughter'),act('wd_jones',F('pritchard_farm',3,10),'clyde'),act('clyde',F('pritchard_farm',0,9),'mrs_pritch')]}),
   st('steal',{vehicle:'their_car',objective:'Put Bonnie in the back of the police car, between the two policemen',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})]}),
   go(R('enid_armory',-60),'Drive north to Buck. Drive gently, because every bump hurts Bonnie',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'their_car'}],music:'tension',say:`sheriff_cory: She has a high fever, Barrow. She needs a hospital.
    clyde: I know that, Sheriff. But if I take her to a hospital, they'll arrest her and put her in the electric chair.
@@ -50,13 +50,13 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
    marshal_hardin: Neither do I. We're not the kind who make things up in court.`}),
   pick('You have reached Buck. He has his gun out and asks, "What do we do with these two policemen, Clyde?"',[
    ['gentle','"They looked after Bonnie. Tie them up near the road, where somebody will find them soon."','',{st_cory_gentle:true},{sympathy:4}],
-   ['wire','"Tie them to the tree with fence wire, so that they can\'t get loose."','',{st_cory_wire:true},{sympathy:-2}]],{spawn:[BUCK(R('enid_armory',-64,3)),BLANCHE(R('enid_armory',-66,3)),ped('cory','deputy',R('enid_armory',-58,5),{name:'Sheriff Dick Cory',faction:'civilian',essential:true})]}),
+   ['wire','"Tie them to the tree with fence wire, so that they can\'t get loose."','',{st_cory_wire:true},{sympathy:-2}]],{spawn:[BUCK(R('enid_armory',-64,3)),BLANCHE(R('enid_armory',-66,3)),ped('cory','deputy',R('enid_armory',-58,5),{name:'Sheriff Dick Marlowe',faction:'civilian',essential:true})]}),
   use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:3}),
   cut('',[shot('@bonnie',[.8,1.3,1.4],'@bonnie',5,`bonnie: Clyde, will I lose my leg?
     clyde: No, Bonnie. I won't let that happen.`,{near:'enid_armory',fov:28}),
    shot('enid_armory',[-26,10,34],'enid_armory',5,'',{to:[-6,4,8]})],{music:'sorrow'})],
  rewards:{money:0,sympathy:0,fame:12,items:{salve:1},unlock:{flags:{st_bonnie_burned:true}}},medals:[{id:'mercy',text:'Kill nobody',test:'noKills'},{id:'hurry',text:'Reach Buck in under thirteen minutes',test:'time<780'}],
- epilogue:'Bonnie\'s leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her. The Pritchards had taken them in, and their daughter was shot in the hand for it.'}),
+ epilogue:'Bonnie\'s leg was burned to the bone. She could never walk properly again, and Clyde often had to carry her. The Hollisters had taken them in, and their daughter was shot in the hand for it.'}),
 
 mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
  blurb:'Bonnie has had a high fever for five days because of her burned leg. You are hiding in a cabin in Arkansas, and she needs help.',
@@ -187,7 +187,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   cut('19 July 1933',[
    shot('red_crown',[-20,4,28],'red_crown',5,`blanche: I'd like to pay for one more night, please. There are three of us.`,{to:[8,0,-8],lookUp:2}),
    shot('@blanche',[.8,1.5,1.5],'@blanche',4,`blanche: I told the manager that there are three of us, and then I ordered five suppers. He looked at me very strangely, Buck.`,{near:'red_crown',fov:30})],
-   {music:'tension',spawn:[ped('clerk','man_town',F('red_crown',12,4),{name:'Mr. Houser, the manager',behavior:'work',essential:true}),BLANCHE(F('red_crown',3,6)),BUCK(I('red_crown',3,0),{behavior:'sit'}),WD(I('red_crown',-3,-1),{behavior:'idle'}),parked('rc_ford','ford_v8_sedan','red_crown',4)]}),
+   {music:'tension',spawn:[ped('clerk','man_town',F('red_crown',12,4),{name:'Mr. Lindley, the manager',behavior:'work',essential:true}),BLANCHE(F('red_crown',3,6)),BUCK(I('red_crown',3,0),{behavior:'sit'}),WD(I('red_crown',-3,-1),{behavior:'idle'}),parked('rc_ford','ford_v8_sedan','red_crown',4)]}),
   talk(`bonnie: This is our second night here, Clyde. We always leave after one. It's too dangerous.
    clyde: You can't even sit up, Bonnie. We'll stay until you feel better.
    buck: There's hot water here, and real beds. One more night won't hurt us.`),
@@ -197,7 +197,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   label('doc_line'),talk(`wd_jones: Dr. Finch said I must boil the bandages first.
    bonnie: He also said I must stay in one place for three months. It's been five weeks, and we've been in nine places.`),
   label('shop'),
-  go('platte_store','Bonnie needs new bandages. Walk slowly across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Baxter Coyle, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
+  go('platte_store','Bonnie needs new bandages. Walk slowly across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
   st('collect',{keys:['gauze','salve2'],objective:'Take bandages and burn salve'}),
   talk(`slim: Has somebody been hurt, miss?
    bonnie: Yes, I spilled hot coffee on my leg.`,{with:'slim'}),
@@ -223,7 +223,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
    shot('red_crown',[-26,8,34],'red_crown',4,'',{to:[6,-3,-6],lookUp:1}),
    shot('@coyle',[.8,1.6,1.8],'@coyle',4,`coyle: This is the police! Come out! We want to talk to the men!
     blanche: The men aren't here! Wait a minute, I have to get dressed!`,{near:'red_crown',fov:34})],
-   {music:'tension',spawn:[ped('coyle','ranger',R('red_crown',-10,4),{name:'Captain Baxter Coyle',faction:'police',behavior:'scripted',essential:true}),parked('armored','bank_car','red_crown',14,{locked:true})]}),
+   {music:'tension',spawn:[ped('coyle','ranger',R('red_crown',-10,4),{name:'Captain Walter Drexel',faction:'police',behavior:'scripted',essential:true}),parked('armored','bank_car','red_crown',14,{locked:true})]}),
   ...branch([['st_warned_crown',st('defend',{at:F('red_crown',0,2),seconds:36,heat:4,music:'shootout',objective:'The police have brought an armored car, and it is blocking the driveway. You are ready to leave. Shoot at the armored car with the rifle until it moves away',waves:[{delay:1,spawn:[law('rc_w',R('red_crown',-20,5),{count:3,spread:7,weapon:'thompson'})]}],say:`wd_jones: I've got my boots on, Clyde! The car is ready!`})]],
    [st('collect',{keys:['rc_boots','rc_keys','rc_crutch'],timeLimit:30,onFail:{flags:{st_no_boots:true}},objective:'The police are shooting, and nobody is ready to leave. Find the boots, the car keys and Bonnie\'s crutch, and stay away from the windows',heat:4,music:'shootout',spawn:[{...thing('rc_boots','work_boots',I('red_crown',-4,2),'Boots'),quest:true},{...thing('rc_keys','skeleton_keys',I('red_crown',4,-2),'Car keys'),quest:true},{...thing('rc_crutch','crutch',I('red_crown',-2,-3),'Bonnie\'s crutch'),quest:true},law('rc_early',R('red_crown',-16,5),{count:2,spread:5,weapon:'thompson'})],say:`buck: Where are my shoes, Blanche? I can't find my shoes!
    clyde: Bonnie told me a man was watching her! I should have listened to her!`}),
@@ -271,9 +271,9 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    bonnie: Then we'll take him home, Clyde. Today.
    clyde: As soon as it's light. But first I'll take the farmer's plates back. I promised him that, and he was good to us.`),
   st('collect',{keys:['supper'],objective:'Take the five plates',music:'romance'}),
-  st('sneak',{at:F('iowa_farm',2,3),radius:3.5,onFoot:true,detectors:['farm_dog_man'],objective:'Cross the river at the shallow place, and put the plates in front of the farmer\'s door. Walk carefully, so that they do not make a noise',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{st_plates_rang:true}},spawn:[ped('farm_dog_man','farmer',F('iowa_farm',9,9),{name:'Marvin Feller, with a milk pail',behavior:'work',essential:true})]}),
+  st('sneak',{at:F('iowa_farm',2,3),radius:3.5,onFoot:true,detectors:['farm_dog_man'],objective:'Cross the river at the shallow place, and put the plates in front of the farmer\'s door. Walk carefully, so that they do not make a noise',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{st_plates_rang:true}},spawn:[ped('farm_dog_man','farmer',F('iowa_farm',9,9),{name:'Marvin Kettler, with a milk pail',behavior:'work',essential:true})]}),
   ...branch([['st_plates_rang',talk(`farm_dog_man: Good morning. I was awake. So you brought my plates back.
-   clyde: I promised you that I would, Mr. Feller.`,{with:'farm_dog_man'})]],[talk(`farm_dog_man: Good morning. I was awake. So you brought my plates back.
+   clyde: I promised you that I would, Mr. Kettler.`,{with:'farm_dog_man'})]],[talk(`farm_dog_man: Good morning. I was awake. So you brought my plates back.
    clyde: I didn't want to wake your family.
    farm_dog_man: Nobody here could sleep tonight, son.`,{with:'farm_dog_man'})]),
   talk(`farm_dog_man: About a hundred men came here in the night and asked for water. They've got guns. They asked me if I had seen strangers.
@@ -303,15 +303,15 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    buck: You can't carry me, Clyde. Take Bonnie and run.
    buck: Tell Mama that I'm sorry.`),
   label('river'),
-  st('rescue',{key:'bonnie',at:F('iowa_farm',-10,20),objective:'Carry Bonnie across the river, and through the cornfield to Mr. Feller\'s farm',checkpoint:true,timeLimit:260,onFoot:true,weather:'fog',music:'chase'}),
-  st('hold_up',{key:'feller2',remove:['farm_dog_man'],objective:'Ask Mr. Feller for his car. Clyde\'s pistol is wet and cannot shoot',spawn:[ped('feller2','farmer',F('iowa_farm',0,8),{name:'Marvin Feller',behavior:'idle'}),parked('feller_car','plymouth','iowa_farm',6)],failIf:[{dead:'feller2'}]}),
+  st('rescue',{key:'bonnie',at:F('iowa_farm',-10,20),objective:'Carry Bonnie across the river, and through the cornfield to Mr. Kettler\'s farm',checkpoint:true,timeLimit:260,onFoot:true,weather:'fog',music:'chase'}),
+  st('hold_up',{key:'feller2',remove:['farm_dog_man'],objective:'Ask Mr. Kettler for his car. Clyde\'s pistol is wet and cannot shoot',spawn:[ped('feller2','farmer',F('iowa_farm',0,8),{name:'Marvin Kettler',behavior:'idle'}),parked('feller_car','plymouth','iowa_farm',6)],failIf:[{dead:'feller2'}]}),
   talk(`feller2: You don't have to point that at me, son. I can see it's wet.
-   clyde: I'm sorry, Mr. Feller. She's been shot. I need your car.
+   clyde: I'm sorry, Mr. Kettler. She's been shot. I need your car.
    feller2: Take it, then. But it's the only one we have.
    clyde: I'll leave it at the diner on the highway, where you can fetch it. I promise.
    feller2: I believe you. You brought the plates back.`),
-  st('enter',{vehicle:'feller_car',objective:'Get in Mr. Feller\'s car. W.D. and Bonnie are already in it'}),
-  st('deliver',{vehicle:'feller_car',at:R('drive_diner',-24,4),heat:3,music:'chase',checkpoint:true,objective:'Get away from the police, and leave Mr. Feller\'s car at the Sixty-Six Diner without damaging it',failIf:[{vehicleDestroyed:'feller_car'}],failMessage:'You have wrecked Mr. Feller\'s car. It was the only one he had.',onDone:{sympathy:3},say:`bonnie: Be careful with the car, Clyde. You promised him.`}),
+  st('enter',{vehicle:'feller_car',objective:'Get in Mr. Kettler\'s car. W.D. and Bonnie are already in it'}),
+  st('deliver',{vehicle:'feller_car',at:R('drive_diner',-24,4),heat:3,music:'chase',checkpoint:true,objective:'Get away from the police, and leave Mr. Kettler\'s car at the Sixty-Six Diner without damaging it',failIf:[{vehicleDestroyed:'feller_car'}],failMessage:'You have wrecked Mr. Kettler\'s car. It was the only one he had.',onDone:{sympathy:3},say:`bonnie: Be careful with the car, Clyde. You promised him.`}),
   use('@feller_car','Leave two dollars on the seat','Leave two dollars for the gasoline',{hold:1.5}),
   cut('',[shot('dexfield_park',[6,1.5,10],'@blanche',6,`blanche: Please don't die, Buck. Please don't leave me.
     Photographer: Look over here, miss! Look into the camera!

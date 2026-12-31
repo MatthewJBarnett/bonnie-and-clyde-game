@@ -17,14 +17,14 @@ mission(C,'st_30_mud','Tell the Public','6 April 1934','st_29_easter',{
   st('collect',{keys:['p1','p2'],objective:'Look for a cable at the mine',checkpoint:true}),
   st('hold_up',{key:'trucker',objective:'A truck is coming. Stop it, and make the driver pull your car out of the mud',spawn:[ped('trucker','worker',R('commerce_mine',12,3),{name:'Mine trucker',behavior:'idle'}),parked('ore_truck','truck_flatbed','commerce_mine',16)],failIf:[{dead:'trucker'}]}),
   use('@mud_ford','Fasten the cable to the bumper','Fasten the cable to your car',{hold:3}),
-  cut('',[shot('commerce_mine',[-12,1.7,16],'@boyle',4,`abbott: That's Clyde Barrow, Percy!`,{fov:34})],{spawn:[ped('abbott','deputy',R('commerce_mine',-48,4),{name:'Constable Cal Abbott',faction:'civilian',essential:true,behavior:'scripted'}),ped('boyle','deputy',R('commerce_mine',-50,5),{name:'Chief Percy Boyle',faction:'civilian',essential:true,behavior:'scripted'})]}),
+  cut('',[shot('commerce_mine',[-12,1.7,16],'@boyle',4,`abbott: That's Clyde Barrow, Warren!`,{fov:34})],{spawn:[ped('abbott','deputy',R('commerce_mine',-48,4),{name:'Constable Ned Abbott',faction:'civilian',essential:true,behavior:'scripted'}),ped('boyle','deputy',R('commerce_mine',-50,5),{name:'Chief Warren Ingram',faction:'civilian',essential:true,behavior:'scripted'})]}),
   pick('Two policemen have arrived. The older one, Constable Abbott, is reaching for his gun, and Henry and Clyde have guns in their hands.',[
    ['call','Shout, "Mister, don\'t! Leave your gun!"','',{st_abbott_warned:true},{sympathy:1}],
    ['duck','Stand in front of Bonnie, to protect her','',{st_abbott_shielded:true}]]),
   cut('',[shot('commerce_mine',[-26,8,30],'commerce_mine',3,'',{lookUp:2}),
-   shot('@boyle',[.8,1.4,1.5],'@boyle',4,`boyle: You've killed Cal! He was sixty years old, and his son has nobody else!`,{near:'commerce_mine',fov:28})],{flash:'gunburst',music:'sorrow',place:[act('abbott',R('commerce_mine',-46,4),null,'die_back'),act('boyle',R('commerce_mine',-49,5),null,'hands_up')]}),
-st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief, Percy Boyle, in the back seat, and drive away',spawn:[ped('boyle','deputy',R('commerce_mine',-46,4),{name:'Chief Percy Boyle',faction:'civilian',essential:true,behavior:'follow'})]}),
-    go(R('commerce_mine',45),'The miners have heard that Constable Abbott is dead. They have come out of the mine and are standing on the road',{inVehicle:true,radius:12,checkpoint:true,music:null,failIf:[{kills:1}],spawn:[ped('miner','worker',R('commerce_mine',50,3),{name:'Miner',count:6,spread:9,behavior:'idle',faction:'civilian'}),ped('foreman','worker',R('commerce_mine',47,1),{name:'Shift boss',behavior:'idle',faction:'civilian',essential:true})],say:`boyle: They've come for Cal. He was their policeman for ten years. He knew every one of their children by name.
+   shot('@boyle',[.8,1.4,1.5],'@boyle',4,`boyle: You've killed Ned! He was sixty years old, and his son has nobody else!`,{near:'commerce_mine',fov:28})],{flash:'gunburst',music:'sorrow',place:[act('abbott',R('commerce_mine',-46,4),null,'die_back'),act('boyle',R('commerce_mine',-49,5),null,'hands_up')]}),
+st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief, Warren Ingram, in the back seat, and drive away',spawn:[ped('boyle','deputy',R('commerce_mine',-46,4),{name:'Chief Warren Ingram',faction:'civilian',essential:true,behavior:'follow'})]}),
+    go(R('commerce_mine',45),'The miners have heard that Constable Abbott is dead. They have come out of the mine and are standing on the road',{inVehicle:true,radius:12,checkpoint:true,music:null,failIf:[{kills:1}],spawn:[ped('miner','worker',R('commerce_mine',50,3),{name:'Miner',count:6,spread:9,behavior:'idle',faction:'civilian'}),ped('foreman','worker',R('commerce_mine',47,1),{name:'Shift boss',behavior:'idle',faction:'civilian',essential:true})],say:`boyle: They've come for Ned. He was their policeman for ten years. He knew every one of their children by name.
    bonnie: Drive more slowly, Clyde. They're mourning for him. Even slower, please.`}),
   pick('The foreman of the miners is standing in front of the car. He has seen the police chief in the back seat. The police are not far behind you.',[
    ['hats','Stop, take off your hat, and wait until they let you through, although it costs you time','hats',{st_hat_off:true},{sympathy:3}],
@@ -32,10 +32,10 @@ st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief,
   label('hats'),talk(`boyle: Only a little, Tom. Let them through. I don't want anybody else to be shot today.
    foreman: You killed a good man, Barrow.
    clyde: I know, sir. I'm sorry.
-   foreman: I don't want to hear that from you. Let them through, everybody. They stopped for Cal, so let them go.`),jump('lane'),
+   foreman: I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go.`),jump('lane'),
   label('through'),st('race',{checkpoints:[R('commerce_mine',75),R('commerce_mine',110)],laps:1,rivals:[],inVehicle:true,timeLimit:45,objective:'The miners are throwing stones at you. Drive on, and do not hit anybody',music:'chase',failIf:[{kills:1}],say:`boyle: Why didn't you stop? They only wanted to say goodbye to him!`}),
   label('lane'),
-  st('escort',{key:'boyle',at:on('commerce_mine','drive_diner',.35),inVehicle:true,objective:'Police Chief Boyle has a small wound on his head. Drive away from the mine with him',checkpoint:true,failIf:[{dead:'boyle'},{vehicleDestroyed:'mud_ford'}],heat:2,music:'chase'}),
+  st('escort',{key:'boyle',at:on('commerce_mine','drive_diner',.35),inVehicle:true,objective:'Police Chief Ingram has a small wound on his head. Drive away from the mine with him',checkpoint:true,failIf:[{dead:'boyle'},{vehicleDestroyed:'mud_ford'}],heat:2,music:'chase'}),
   talk(`clyde: There will be police on the roads by now. Where are they waiting for us, Chief?
    boyle: I won't tell you that, Barrow.
    bonnie: Watch his face, Clyde. He can't lie. When he's nervous, his neck goes red.`),
@@ -64,15 +64,15 @@ st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief,
   talk(`boyle: When you let me go, the newspapers will ask me about you. What shall I tell them?
    clyde: Tell them that we're sorry about Constable Abbott. I know it doesn't help anybody now.`,{with:'boyle'}),
   swap('bonnie'),
-  pick('Chief Boyle asks Bonnie, "And you, Miss Parker? What shall I tell the newspapers from you?"',[
+  pick('Chief Ingram asks Bonnie, "And you, Miss Parker? What shall I tell the newspapers from you?"',[
    ['cigar','"Tell them that I don\'t smoke cigars."','',{st_tell_cigar:true},{sympathy:3}],
    ['laugh','"Tell them that I didn\'t laugh when those two policemen died."','',{st_tell_laugh:true},{sympathy:4}],
    ['mother','"Tell my mother that I\'m all right, and that I\'m eating well."','',{st_tell_mother:true},{sympathy:3}]]),
   st('deliver',{ped:'boyle',at:R('stringtown_dance',-30,3),objective:'Let the chief out near the station. Give him a clean shirt and money for the bus',onDone:{money:-10}}),
   cut('',[shot('stringtown_dance',[-15,3,20],'@boyle2',6,`boyle2: Give yourselves up, Miss Parker. If you go on like this, they'll kill you both.
-    bonnie: If Clyde gives himself up, they'll put him in the electric chair. So I'm staying with him. Goodbye, Chief.`,{fov:34})],{spawn:[ped('boyle2','deputy',R('stringtown_dance',-32,4),{name:'Chief Percy Boyle',faction:'civilian',essential:true})]})],
+    bonnie: If Clyde gives himself up, they'll put him in the electric chair. So I'm staying with him. Goodbye, Chief.`,{fov:34})],{spawn:[ped('boyle2','deputy',R('stringtown_dance',-32,4),{name:'Chief Warren Ingram',faction:'civilian',essential:true})]})],
  rewards:{money:0,sympathy:-6,fame:14,items:{},unlock:{flags:{st_boyle:true}}},medals:[{id:'chief',text:'Do not let the chief be hurt, and kill nobody',test:'noKills'},{id:'mud',text:'Finish in under fifteen minutes',test:'time<900'}],
- news:{headline:'CHIEF FREED, CONSTABLE BURIED',body:'Constable Cal Abbott, 60, was shot dead by the Barrow gang on Friday. Police Chief Percy Boyle was kidnapped and set free the same day. He has brought a message from Bonnie Parker.'}}),
+ news:{headline:'CHIEF FREED, CONSTABLE BURIED',body:'Constable Ned Abbott, 60, was shot dead by the Barrow gang on Friday. Police Chief Warren Ingram was kidnapped and set free the same day. He has brought a message from Bonnie Parker.'}}),
 
 mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
  giver:giver('Emma Parker','woman_town','parker_house','emma_parker'),
@@ -386,9 +386,9 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
     hamer_e: I hated to shoot at a woman.
     Reporter: Is that all you want to say?
     hamer_e: Yes. I had read her poems.`,{fov:30,to:[1,0,-2]})],{grade:'noir',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
-  ...branch([['st_tell_laugh',talk(`Newspaper: Police Chief Percy Boyle was once kidnapped by the pair. He told this newspaper: "Bonnie Parker did not laugh when the two policemen died."`)],['st_tell_mother',talk(`Emma Parker: Police Chief Boyle telephoned me today.
+  ...branch([['st_tell_laugh',talk(`Newspaper: Police Chief Warren Ingram was once kidnapped by the pair. He told this newspaper: "Bonnie Parker did not laugh when the two policemen died."`)],['st_tell_mother',talk(`Emma Parker: Police Chief Ingram telephoned me today.
     Emma Parker: In April my daughter had asked him to tell me she was all right, and that she was eating well.
-    Emma Parker: He said he was sorry he hadn't called me sooner.`)],['st_tell_cigar',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars.`)]]),
+    Emma Parker: He said he was sorry he hadn't called me sooner.`)],['st_tell_cigar',talk(`Newspaper: Police Chief Warren Ingram, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars.`)]]),
   jump('b_together','st_burial_together'),jump('b_joke','st_burial_joke'),
   cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie wanted to be buried somewhere near me. There's a cemetery a mile and a quarter from this house.
     emma: I walked there today. I can go there every Sunday.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
@@ -401,7 +401,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
    shot('eastham_farm',[-30,6,40],'eastham_farm',7,`Letter: Dear Mother Barrow. I heard about Clyde and Bonnie on the prison radio. I cried for both of them. She was my friend. Blanche.`,{to:[10,0,-8],lookUp:4})],{music:'sorrow',teleport:'barrow_station',spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,3),'cumie_barrow')]}),
   jump('dep','st_deputy_home'),jump('last'),
   label('dep'),talk(`Telegram: TO MRS EMMA PARKER, WEST DALLAS. YOUR DAUGHTER ONCE STOPPED THE CAR SO THAT I COULD TELEPHONE MY WIFE AND TELL HER THAT I WAS ALIVE.
-    Telegram: I AM VERY SORRY. JOE NANCE, DEPUTY.`),
+    Telegram: I AM VERY SORRY. CARL NANCE, DEPUTY.`),
   label('last'),
   jump('e_poem','st_opal_poem'),jump('e_photo','st_burned_negatives'),
   st('ending',{id:'the_road',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, who all had families too. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed her interview with Bonnie on the first page.'}),jump('fin'),

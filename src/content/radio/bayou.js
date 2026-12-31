@@ -47,7 +47,7 @@ Sister Odessa on Thirty Pieces
 Sister Odessa: Judas betrayed Jesus for thirty pieces of silver. We all say that we'd never do such a thing. But suppose that Judas had a son in prison. Suppose somebody told him, "Give us this man, and your son can come home."
 Sister Odessa: I don't say that it would be right. I say that any father in this church would be tempted. So don't be too quick to judge.
 
-== farm show farm hours:6-14
+== farm show farm hours:6-14 before:1933-06
 Mr. Hale's Crop Notes
 Harmon Hale: This is Harmon Hale, your farm agent. Cotton is selling at five and three-quarter cents a pound. It costs you seven cents to grow it. So if you grow more cotton this year, you will only lose more money.
 Harmon Hale: Plant vegetables instead, so that you can eat. The boll weevil has been seen at the Benton place.
@@ -111,7 +111,7 @@ Sheriff Kern: If your house is flooded, go to the church. It's dry there. Sister
 
 == purvis_news bulletin news after:st_18_undertaker before:1933-06
 Mr. Purvis and Miss Lane Return
-Lucille Broussard: They're back, and they aren't hurt! The Barrow gang stole Miss Sophie Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here!
+Lucille Broussard: They're back, and they aren't hurt! The Barrow gang stole Miss Ruth Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here!
 Lucille Broussard: Mr. Purvis told Bonnie Parker that he was an undertaker. She laughed, and she asked him to do her funeral when the time came. He says that it gave him a chill.
 
 == quiet_couple bulletin notice from:1934-05 before:1934-05-23 hours:9-19

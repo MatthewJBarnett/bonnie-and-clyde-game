@@ -545,7 +545,7 @@ w Go up to the balcony. The light's broken there, so nobody will see your faces.
 c You'll have to pay full price, and please don't talk during the film.
 m We don't open until noon. I worked late last night.
 n Everybody's gone home, so I can play the piano for a while. You can stay and listen.
-o Two tickets for the balcony. That's fifty cents.
+o Two tickets for the balcony. That's thirty cents.
 r It's always full when it rains. People come in to get dry.
 h It's twenty degrees cooler inside, so come in, even if you don't like the film.
 x You robbed the box office, and now my boss thinks I helped you.

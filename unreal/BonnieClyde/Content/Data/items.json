@@ -7969,7 +7969,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "Mrs. Pritchard gives them to you, to make bandages.",
+  "desc": "Mrs. Hollister gives them to you, to make bandages.",
   "pickups": [
    {
     "mission": "st_19_wellington",

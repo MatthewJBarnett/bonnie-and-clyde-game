@@ -64,7 +64,7 @@ export const LOCATIONS = [
   L('commerce_garage','Commerce Motor Co.','garage',1109,-1234), L('platte_doctor','Main Street Drugs','doctor',1217,-1414),
   L('joplin_quarry','Reddings Mill Quarry','quarry',1554,-1595), L('commerce_mine','Lead & Zinc Mine','mine',825,-1017),
   L('red_crown','Red Crown Tourist Court','motel',578,-1650), L('platte_store',"Slim's Castle",'store',660,-1705),
-  L('dexfield_park','Dexfield Park','camp',151,-1884), L('iowa_farm','Feller Farm','house',-82,-1732),
+  L('dexfield_park','Dexfield Park','camp',151,-1884), L('iowa_farm','Kettler Farm','house',-82,-1732),
   // More countryside
   L('grapevine_bank','Home Bank of Grapevine','bank',-715,43), L('kilgore_bank','Kilgore Drillers Bank','bank',990,781),
   L('love_field','Love Field Aerodrome','airfield',-150,60), L('white_rock','White Rock Lake Boathouse','lake',760,330),

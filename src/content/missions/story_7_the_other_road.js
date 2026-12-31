@@ -32,7 +32,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    purvis_n: Then I can tell them, "What we found isn't fit to be seen, and the families want the coffins closed."
     purvis_n: That's true. I'll say it once, and nobody will ask again.
    purvis_n: You gave us five dollars that night, so that we could get home.
-    purvis_n: Sophie never wanted to spend it.`,{with:'purvis_n'}),
+    purvis_n: Ruth never wanted to spend it.`,{with:'purvis_n'}),
   go('gibsland_church','Drive to the church. Sister Odessa, the old woman who warned Bonnie, can help you to get away',{checkpoint:true,spawn:[who('odessa','Sister Odessa','woman_town',F('gibsland_church',3,4),'sister_odessa'),parked('choir_truck','truck_flatbed','gibsland_church',12,{color:0x2f4a3a,locked:true})]}),
   talk(`odessa: Here are some old clothes, one suit and one dress. Nobody will look at you twice in these.
    odessa: On Wednesday at ten my truck drives to Shreveport with the choir's robes, and it'll stop at the camp by the lake.

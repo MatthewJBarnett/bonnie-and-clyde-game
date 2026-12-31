@@ -98,7 +98,7 @@ export const STEPS={
   // Off in [TownGame] of DefaultGame.ini until somebody has compiled and played it. Open: they speak of eleven o'clock, so it keeps its hour, and at another hour Opal Reeves asks whether to wait.
   town:{info:{minutes:10},epilogue:'',stages:({S,without})=>[S('"The police have shot three men'),S('Find *Cap Purdy*'),S('"I\'m the mayor of this camp.'),S('Photograph *Mr. Crisp*'),S('Follow the *Hudson*'),
    S('"Hold these pistols.'),S('Photograph the *deputies*'),S('Stop the *deputies*'),{...S('Take the proof to *Opal Reeves*'),checkpoint:true},without(S('"This is what I needed.'),'What will happen to Gentry?','Nothing yet, because'),
-   S('"The Dispatch ran')]}},
+   S('#print')]}},
  sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...','Now you\'ve frightened him...','She\'s never acted before...'],info:{minutes:15},steps:{
   'Get to the studio on the roof, past the captain\'s men in the lobby':'Sneak to the *studio*',
   'Three people see the script before the show. Search their desks':'Search the *desks*',

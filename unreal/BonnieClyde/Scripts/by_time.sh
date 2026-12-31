@@ -23,7 +23,10 @@ say "compiled, $(left) minutes left"
 
 if [ "$STEPS" != none ]; then
 	rm -f Saved/BCImport/result.txt
-	BC_STEPS="$STEPS" "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/by_time_steps.log" -ExecCmds="py build_steps.py" >/dev/null 2>&1
+	BC_STEPS="$STEPS" "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/by_time_steps.log" -ExecCmds="py build_steps.py" >/dev/null 2>&1 &
+	E=$!; END=$(($(date +%s) + 35 * 60))
+	while kill -0 "$E" 2>/dev/null; do sleep 5; if [ "$(date +%s)" -gt "$END" ]; then say "the assets take longer than 35 minutes, stopped"; kill -9 "$E" 2>/dev/null; fi; done
+	wait "$E" 2>/dev/null
 	say "assets: $(tr '\n' ' ' <Saved/BCImport/result.txt 2>/dev/null || echo 'the editor stopped, see Saved/Logs/by_time_steps.log')"
 fi
 
@@ -33,7 +36,17 @@ first_app() {
 }
 # The last cooking needs time of its own; the shaders of the first one are kept.
 export BC_WORLD_UNTIL=$((UNTIL - 80 * 60))
-the_map() { say "the whole map, no new step after $(date -r "$BC_WORLD_UNTIL" +%H:%M 2>/dev/null)"; Scripts/world.sh everything >Saved/Logs/by_time_world.log 2>&1; say "map: $(tr '\n' ' ' <Content/Data/world_ready.txt 2>/dev/null || echo 'cannot be played yet, see Saved/BCImport/world_report.txt'), $(left) minutes left"; }
+the_map() { say "the whole map, no new step after $(date -r "$BC_WORLD_UNTIL" +%H:%M 2>/dev/null)"; 
+	Scripts/world.sh everything >Saved/Logs/by_time_world.log 2>&1 & W=$!
+	while kill -0 "$W" 2>/dev/null; do
+		sleep 10
+		if [ "$(date +%s)" -gt $((UNTIL - 70 * 60)) ]; then
+			# One step does not end. The script first, or it would start the editor again.
+			say "the map is stopped in the middle of a step"; K="$(pgrep -P "$W" UnrealEditor)"; kill "$W" 2>/dev/null; [ -n "$K" ] && kill -9 $K 2>/dev/null; break
+		fi
+	done
+	wait "$W" 2>/dev/null
+	say "map: $(tr '\n' ' ' <Content/Data/world_ready.txt 2>/dev/null || echo 'cannot be played yet, see Saved/BCImport/world_report.txt'), $(left) minutes left"; }
 
 MEMORY=$(($(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824))
 if [ "${TOGETHER:-1}" != 0 ] && [ "$MEMORY" -ge 64 ]; then
@@ -43,7 +56,8 @@ if [ "${TOGETHER:-1}" != 0 ] && [ "$MEMORY" -ge 64 ]; then
 else
 	first_app; the_map
 fi
-[ -n "$(find Saved/Package/Grapevine -name '*.app' -type d 2>/dev/null | head -1)" ] || [ -f Content/Data/world_ready.txt ] || { say "app 1 once more"; first_app; }
+has_first() { [ -n "$(find Saved/Package/Grapevine/Mac -name '*.app' -type d 2>/dev/null | head -1)" ]; }
+has_first || [ -f Content/Data/world_ready.txt ] || { say "app 1 once more"; first_app; }
 
 if [ -f Content/Data/world_ready.txt ]; then
 	if OUT="$PWD/Saved/Package/Whole" SKIP_BUILD=1 Scripts/package_mac.sh >Saved/Logs/by_time_app2.log 2>&1; then
@@ -53,6 +67,6 @@ if [ -f Content/Data/world_ready.txt ]; then
 		for _ in $(seq 72); do sleep 5; kill -0 "$P" 2>/dev/null || break; done
 		kill -0 "$P" 2>/dev/null && { say "the app still runs after the tour's time, closed"; kill "$P" 2>/dev/null; }
 		grep -E 'TOUR|Fatal error|Assertion failed|usage flag' Saved/Logs/by_time_tour.log 2>/dev/null | cut -c1-220 | sort -u | head -40 | tee -a "$NOTE"
-	else say "app 2 failed, app 1 stays the game:"; tail -n 30 Saved/Logs/by_time_app2.log | tee -a "$NOTE"; fi
+	else say "app 2 failed, app 1 stays the game:"; tail -n 30 Saved/Logs/by_time_app2.log | tee -a "$NOTE"; has_first || { say "app 1 once more"; first_app; }; fi
 fi
 say "==== end, $(left) minutes left"

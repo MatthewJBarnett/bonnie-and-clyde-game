@@ -35,6 +35,8 @@ done
 
 stage() { # name, town: starts the editor until the stage says that it is through
 	local tries=0 last=""
+	# Scripts/by_time.sh says until when: do not open the editor for nothing.
+	if [ -n "${BC_WORLD_UNTIL:-}" ] && [ "$(date +%s)" -gt "$BC_WORLD_UNTIL" ]; then echo "the time is up before $1 ${2:-}"; return 1; fi
 	rm -f "$WORK/world_result.txt"
 	echo "== $1 ${2:-}. Progress: tail -f $WORK/world_report.txt"
 	while [ ! -f "$WORK/world_result.txt" ]; do

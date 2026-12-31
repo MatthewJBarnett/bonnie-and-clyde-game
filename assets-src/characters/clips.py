@@ -99,7 +99,7 @@ def _gait(t, T, speed, duty, lift, yaw=0., low=0., bob=.018, sway=.022, lean=3.,
     ph = (t / T) % 1; tr = speed * T * duty; d = rz(yaw) @ FWD; q = {}; 
     for (k, m), o in zip(S2, (0., .5)):
         a, air, u, g = _path((ph + o) % 1, duty, tr); x = A(width * m, -.01, 0) + d * a
-        if not air: pit = key(g, (0, -strike), (.14, 0), (.55, 0), (1., off * 90)) if not back else key(g, (0, off * (42 if low > .2 else 70)), (.25, 0), (.8, 0), (1, -strike * .5)); z = 0
+        if not air: pit = key(g, (0, -strike), (.14, 0), (.45 if low > .2 else .55, 9 if low > .2 else 0), (1., off * 90)) if not back else key(g, (0, off * (42 if low > .2 else 70)), (.25, 12 if low > .2 else 0), (.8, 8 if low > .2 else 0), (1, -strike * .5)); z = 0
         else: e0, e1 = (off * 90, -strike) if not back else (-strike * .5, off * (42 if low > .2 else 70)); pit = key(u, (0, e0), (.30, e0 * (.9 if duty > .5 else 1.35)), (.75, -6), (1, e1)); z = lift * math.sin(math.pi * u) ** 1.15 * (1 + (.9 if duty < .5 else 0) * (1 - u) * u * 2) * (1.0 if duty > .5 else 1.)
         q[k] = (x, pit, z)
     c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph); st = duty * .5; b2 = math.cos(4 * math.pi * (ph - (duty * .5 if duty > .5 else duty * .5))); hz = bob * b2 * (1 if duty > .5 else -1) - low - (.018 if duty > .5 else .035); sw = sway * math.cos(2 * math.pi * (ph - st)); L = rz(turn) ; p = Pose((sw, 0, hz), L @ rz(twist * c1 * (-1 if not back else 1)) @ rx(lean * .45) @ ry(-2.6 * math.cos(2 * math.pi * (ph - st)))); sp = twist * 1.0 * c1 * (1 if not back else -1); p.trunk(rx(lean * .35 + (low * 40)) @ rz(sp), rx(lean * .3 + low * 45) @ rz(sp), look=rz(turn * .3) @ rx(1.5 + (lean * .2)))
@@ -219,6 +219,7 @@ class Baked:
     def __init__(s, o, h): s.o, s.at = o, h
     def done(s): return s.o, s.at
     def local(s): X = axes(); return {n: (X[n] if q is None else X[q].T @ X[n]).T @ s.o[n] for n, q in table()}, s.at - body().o['hips']
+def _raised(b, z): b.at = b.at + A(0, 0, z); return b
 def chain(t, *ks):
     """poses at times, eased; ks = (time, pose, power)"""
     for a, b in zip(ks[:-1], ks[1:]):
@@ -229,7 +230,7 @@ def _seat(): p = Pose((.03, .34, -.62), rz(8) @ rx(-32)); p.trunk(rx(4), rx(10),
 @clip(1.9, False)
 def death_front(t, T): return chain(t, (0, _idle(0, 6)), (.14, hit(.09, .55)), (.62, _knees(), 1.6), (1.12, _corpse(_lie(-1), -1), 1.5), (1.24, _corpse(_lie(-1, b=-3), -1)), (1.9, _corpse(_lie(-1), -1)))
 @clip(1.9, False)
-def death_back(t, T): return chain(t, (0, _idle(0, 6)), (.16, stagger(.2, 1.1)), (.60, _seat(), 1.5), (1.05, _corpse(_lie(1), 1), 2.), (1.18, _corpse(_lie(1, b=4), 1)), (1.9, _corpse(_lie(1), 1)))
+def death_back(t, T): return chain(t, (0, _idle(0, 6)), (.16, stagger(.2, 1.1)), (.60, _seat(), 1.5), (.86, _raised(_blend(_seat(), _corpse(_lie(1), 1), .36), .018)), (1.05, _corpse(_lie(1), 1), 1.2), (1.18, _corpse(_lie(1, b=4), 1)), (1.9, _corpse(_lie(1), 1)))
 @clip(4.)
 def down(t, T): b = breathe(t, T, 2) * 2.2; p = _corpse(_lie(1, b=b), 1); p.hand('_r', p.P['spine'] + A(-.02, -.10, .155 + .004 * b), (-1, .2, .5), D=grip('_r', A(1, .3, -.1), A(0, .3, 1)), curl=22); return p
 @clip(6.)
@@ -308,8 +309,8 @@ def ladder(t, T):
 @clip(1.3, False, root=True)
 def climb(t, T):
     """up a wall of 2 m: hang, pull, one knee over, stand"""
-    u = t / T; z = key(u, (0, 0), (.15, .22), (.55, 1.10), (.80, 1.55), (1, 1.988)); y = key(u, (0, 0), (.15, .02), (.55, -.12), (.80, -.42), (1, -.55)); b = key(u, (0, 0), (.3, 8), (.6, 42), (.8, 34), (1, 2)); p = Pose((0, y, z), rx(b)); p.trunk(rx(b * .35), rx(b * .2), look=rx(key(u, (0, -28), (.5, 5), (.8, 18), (1, 2)))); w = key(u, (0, 0), (.12, 1), (.86, 1), (1, 0))
-    for k, m in S2: e = A(.32 * m, -.40, 2.03); sh = p._pos('upper_arm' + k); r = sh + A(.08 * m, -.10, -.52); p.hand(k, r + (e - r) * w, (.8 * m, .9, .35 * b / 40), D=_mixD(p.D['chest'], grip(k, A(-.1 * m, -1, -.05), A(-m, 0, .1)), w), curl=20 + 20 * w)
+    u = t / T; z = key(u, (0, 0), (.15, .22), (.55, 1.10), (.80, 1.55), (1, 1.988)); y = key(u, (0, 0), (.15, .02), (.55, -.12), (.80, -.42), (1, -.55)); b = key(u, (0, 0), (.3, 8), (.6, 42), (.8, 34), (1, 2)); p = Pose((0, y, z), rx(b)); p.trunk(rx(b * .35), rx(b * .2), look=rx(key(u, (0, -28), (.5, 5), (.8, 18), (1, 2)))); w = key(u, (0, 0), (.12, 1), (.80, 1), (.96, 0), (1, 0)); o_ = key(u, (0, 0), (.42, 0), (.62, 1), (1, 1)) # over the hands: they press with the heel on the edge
+    for k, m in S2: e = A(.32 * m, -.40, 2.03 + .035 * o_); sh = p._pos('upper_arm' + k); r = sh + A(.08 * m, -.10, -.52); p.hand(k, r + (e - r) * w, (.8 * m, .9, .35 * b / 40), D=_mixD(p.D['chest'], grip(k, nrm(A(-.35 * m * o_, -1, -.05 - .55 * o_)), A(-m, 0, .1)), w), curl=20 + 20 * w)
     a = key(u, (0, 0), (.50, 0), (.72, 1), (1, 1)); c = key(u, (0, 0), (.70, 0), (.96, 1), (1, 1)); h = p.P['hips']; f0 = h + A(.12, .05, -.80); f1 = A(.115, -.50, 2.0 + .095); p.leg('_l', f0 + (f1 - f0) * a + A(0, .10, .10) * math.sin(math.pi * a), rx(24 * (1 - a)), pole=(.3, -1, .6)); f0 = h + A(-.12, .10, -.78); f1 = A(-.115, -.48, 2.0 + .095); return p.leg('_r', f0 + (f1 - f0) * c + A(0, .12, .12) * math.sin(math.pi * c), rx(30 * (1 - c)), pole=(-.3, -1, .4))
 @clip(.9, False, root=True)
 def vault(t, T): u = t / T; z = key(u, (0, -.01), (.2, -.10), (.45, .52), (.62, .50), (.88, -.08), (1, -.012)); y = -1.7 * u; p = Pose((-.10 * math.sin(math.pi * u), y, z), ry(-24 * math.sin(math.pi * u)) @ rx(16 * math.sin(math.pi * u))); p.trunk(rx(6), rx(6), look=rx(8)); h = p.P['hips']; pl = A(.24, -.80, 1.02); w = key(u, (0, 0), (.25, 1), (.62, 1), (.8, 0), (1, 0)); s = p._pos('upper_arm_l'); r = s + A(.10, -.12, -.48); p.hand('_l', r + (pl - r) * w, (1, .6, -.1), curl=16); hang(p, '_r', -.10, .16, .3); g = lambda v: max(v, .095); lift = math.sin(math.pi * np.clip(u * 1.15, 0, 1)); p.leg('_l', A(h[0] + .12 - .25 * lift, h[1] - .10 - .25 * lift, g(h[2] - .80 + .42 * lift)), rx(-6), pole=(.3, -1, .3)); return p.leg('_r', A(h[0] - .12 - .22 * lift, h[1] + .06 - .10 * lift, g(h[2] - .78 + .48 * lift)), rx(14 * lift), pole=(-.3, -1, .3))

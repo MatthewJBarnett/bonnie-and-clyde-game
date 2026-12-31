@@ -133,7 +133,7 @@
   "id": "boise_city_main_street_003",
   "surface": "sign",
   "text": "NOAH & CO. UMBRELLAS",
-  "sub": "IT WILL RAIN ONE DAY",
+  "sub": "IT WILL RAIN SOMEDAY",
   "brand": "noah_umbrellas"
  },
  {
@@ -449,7 +449,7 @@
  {
   "id": "boise_city_tabernacle_street_004",
   "surface": "sign",
-  "text": "SHORT BACK & SORRY",
+  "text": "A LITTLE TOO SHORT",
   "sub": "BARBER"
  },
  {
@@ -1297,7 +1297,7 @@
  {
   "id": "dallas_akard_street_009.garage",
   "surface": "door",
-  "text": "WASHING",
+  "text": "WASH DAY",
   "sub": "TUESDAYS"
  },
  {
@@ -2748,7 +2748,7 @@
  {
   "id": "dallas_ervay_street_001.garage",
   "surface": "door",
-  "text": "THIS WILL BE A CAR ONE DAY"
+  "text": "THIS WILL BE A CAR SOMEDAY"
  },
  {
   "id": "dallas_ervay_street_002",
@@ -3284,7 +3284,7 @@
   "id": "dallas_good_street_054",
   "surface": "sign",
   "text": "BANANAS",
-  "sub": "MIND THE SPIDER"
+  "sub": "WATCH FOR THE SPIDER"
  },
  {
   "id": "dallas_good_street_055",
@@ -3442,7 +3442,7 @@
  {
   "id": "dallas_griffin_street_020",
   "surface": "sign",
-  "text": "TROUSERS SWAPPED",
+  "text": "PANTS SWAPPED",
   "sub": "BRING YOURS"
  },
  {
@@ -3547,7 +3547,7 @@
   "id": "dallas_griffin_street_040",
   "surface": "sign",
   "text": "HOTEL NEARLY READY",
-  "sub": "MIND THE PAINT"
+  "sub": "WET PAINT"
  },
  {
   "id": "dallas_griffin_street_041",
@@ -3565,7 +3565,7 @@
   "id": "dallas_hall_street_001",
   "surface": "mailbox",
   "text": "V. O. BIGELOW",
-  "gate": "IF YOU ARE FROM THE CHURCH, WE WERE ILL."
+  "gate": "IF YOU ARE FROM THE CHURCH, WE WERE SICK."
  },
  {
   "id": "dallas_hall_street_002",
@@ -4647,7 +4647,7 @@
   "id": "dallas_swiss_avenue_001",
   "surface": "mailbox",
   "text": "B. M. POPEJOY",
-  "gate": "NO LIQUOR HERE. DELIVERIES AT THE BACK."
+  "gate": "NO LIQUOR HERE. DELIVERIES IN THE BACK."
  },
  {
   "id": "dallas_swiss_avenue_001.garage",
@@ -5685,7 +5685,7 @@
   "id": "joplin_depot_street_023",
   "surface": "mailbox",
   "text": "V. V. UMPHRESS",
-  "gate": "WASHING DONE. GOSSIP INCLUDED."
+  "gate": "LAUNDRY DONE. GOSSIP INCLUDED."
  },
  {
   "id": "joplin_depot_street_023.garage",
@@ -6070,7 +6070,7 @@
   "id": "joplin_main_cross_015",
   "surface": "sign",
   "text": "THE LOWER HOUSE BAR",
-  "sub": "MIND THE STEPS"
+  "sub": "WATCH THE STEPS"
  },
  {
   "id": "joplin_main_cross_016",
@@ -6176,7 +6176,7 @@
   "id": "joplin_main_street_003",
   "surface": "sign",
   "text": "ROCK CAKES",
-  "sub": "MIND YOUR TEETH"
+  "sub": "WATCH YOUR TEETH"
  },
  {
   "id": "joplin_main_street_004",
@@ -6941,7 +6941,7 @@
   "id": "kilgore_main_street_001",
   "surface": "sign",
   "text": "TENT NO. 6 HOTEL",
-  "sub": "MIND THE COW"
+  "sub": "WATCH FOR THE COW"
  },
  {
   "id": "kilgore_main_street_002",
@@ -7121,7 +7121,7 @@
   "id": "stringtown_atoka_street_002",
   "surface": "mailbox",
   "text": "V. G. STANDIFER",
-  "gate": "MIND THE STEP. HE NEVER FIXED IT."
+  "gate": "WATCH THE STEP. HE NEVER FIXED IT."
  },
  {
   "id": "stringtown_atoka_street_003",
@@ -7216,7 +7216,7 @@
  {
   "id": "stringtown_highway_69_015",
   "surface": "sign",
-  "text": "FORMS FILLED IN",
+  "text": "FORMS FILLED OUT",
   "sub": "BADLY"
  },
  {

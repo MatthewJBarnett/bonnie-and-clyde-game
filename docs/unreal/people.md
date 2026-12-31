@@ -48,6 +48,8 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - `byhand.py` has the last hand on people too important for chance (Knuckles Doyle).
 - Shoulders: the base is 53 cm wide over the deltoids, real men about 48; `faces.character()` narrows them.
 - `BC_PEOPLE_OUT=characters_next build.py ..` writes to another folder and leaves the clips alone. Limits per part (`BUDGET`, `PARTS`) and picture sizes follow section 16 of `performance.md`: face 2048, body, hair and large clothes 1024, eyes, shoes, belts and hats 512.
+- Named residents are made from `assets-src/characters/looks.json`, a frozen copy of their descriptions. New wording in `src/content/residents` changes nobody; to change a person, change that file. `python assets-src/characters/same.py` tells whether anybody, kinds included, would come out different; run it before a build.
+- `tails.py` measures trousers coming through coat tails, `stretch.py` torn cloth, both over many clips. Known faults of finished people: `assets-src/characters/KNOWN.md`.
 
 ### Clips
 `clips.py`: rules, not recordings. Feet are planted by calculation: on the ground they move at exactly the speed in `clips.json`, so walking at that speed does not slide. `clips.py sheet walk` shows a strip of frames. The names are those of `character.md` and `ai.md`; additions, with `loop` given for each in `clips.json`: `fire_pistol fire_rifle fire_auto reload_rifle reload_shotgun death_front death_back idle_2 idle_3 sit_talk carry_walk drink smoke sax piano write phone crank dance sleep beg_`.
@@ -63,7 +65,7 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - **For the importer:** every row of `anim/clips.json` has `hips`, the hip height in cm of the man the clip was made for (94.1); every person in `catalog.json` has `hips`, their own. The way of the bone `hips` in a clip must be multiplied by person / clip. Without it short people float, by up to 13 cm.
 - `death_front`, `death_back`, `down` and `sleep` go through `clips.grounded`: the trunk rests on the ground, feet, knees and hands are lifted one by one.
 - All 204 people were built at 1024 on 30 December without a failure, 53,000 to 60,000 triangles. Only a part of them was looked at. The full set at 2048 has not been run.
-- Skirts hold in walk, run, sit and the death clips; the thighs under them are cut away. Coats still tear a little under fully raised arms (`stretch.py hands_up banker`).
+- Skirts and coats hold in walk, run, sit, aim, hands up and the death clips. What lies under them is cut away.
 - Weak spots: single locks at the front hairline look cut out from close by; tight curls; women in their forties still look a little young; a thin dark line inside open jacket fronts; stripes bend and break up at the shoulder; vests and hems in extreme poses.
 - `LOOPS` in `bc/characters.py` goes by name. It should use `loop` from `clips.json`: `sweep dig hammer wipe cover_ears` and others are not in its list.
 

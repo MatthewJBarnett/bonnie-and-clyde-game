@@ -183,12 +183,12 @@ def clear(Y, L, body, under, gap=.0035, rounds=3, far=.055, cap=.022):
         Y = Y + n * q[:, None]
         if need.max() < .001: break
     return Y
-def hug(X, body, under, gap=.0035, far=.07):
+def hug(X, body, under, gap=.0035, far=.07, most=.045):
     """aprons, braces and belts are drawn against what is worn below them; their own thickness is kept"""
     from scipy.spatial import cKDTree
     t, N = body[:2]; f, w, c, d = t.near(X, .2); ok = f >= 0; n = np.zeros_like(X); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); k = cKDTree(X).query(X, 24)[1]; n = nrm(n[k].mean(1) + 1e-9); d = np.full(len(X), -9.)
     for u, UN in under: h, g, uv = u.ray(X + n * far, -n, far * 2); m = (g >= 0) & ((UN[u.T[np.maximum(g, 0)]].mean(1) * n).sum(1) > .15); d = np.maximum(d, np.where(m, far - h + gap, -9.))
-    none = d < -8; d[none] = 0; d = np.maximum(d, -.045); q = d[k].max(1)
+    none = d < -8; d[none] = 0; d = np.maximum(d, -most); q = d[k].max(1)
     for _ in range(3): q = q[k].mean(1)
     return X + n * np.maximum(q, np.where(none, -9., d - .002))[:, None]
 def dress(G, B, p, body, gap=.003, under=(), reach=.06, cap=.022):

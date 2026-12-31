@@ -124,17 +124,24 @@ def describe(id, preset='man_town', sex=None, age=None, seed=None, **k):
     if preset in ('boy', 'girl'): D = child(seed or id, 'male' if preset == 'boy' else 'female', age); D['id'] = id; D['preset'] = preset; PRESETS[preset](rng_of(str(seed or id) + 'clothes'), D); return D
     sex = sex or ('female' if preset in WOMEN else 'male'); lo, hi = AGES.get(preset, (20, 78)); age = age or int(np.clip(rng_of(str(seed or id) + 'age').normal((lo + hi) / 2, (hi - lo) / 4), lo, hi)); D = stranger(seed or id, sex, age, **k); D['id'] = id; D['preset'] = preset; PRESETS[preset](rng_of(str(seed or id) + 'clothes'), D); return D
 # ---- the named ones
+import json
+def british(t):
+    """the residents' texts are spelled the American way since 31 December; the words looked for here are not. A person must not change with the spelling"""
+    for a, b in (('gray', 'grey'), ('Gray', 'Grey'), ('mustache', 'moustache'), ('around', 'round'), ('color', 'colour'), ('plow', 'plough'), ('mold', 'mould')): t = re.sub(r'\b' + a, b, t)
+    return t
 def records():
     o = {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'src', 'content', 'residents', '*.js'))):
         if os.path.basename(f)[0] == '_': continue
-        for m in re.finditer(r'^([a-z0-9_]+)\|([^|\n]+)\|([a-z_]+)\|(\d+)\|([mf])\|[^\n]*\n(?:@ ([^\n]*))?', open(f, encoding='utf8').read(), re.M): o[m[1]] = dict(id=m[1], name=m[2], preset=m[3], age=int(m[4]), sex='male' if m[5] == 'm' else 'female', text=m[6] or '')
+        for m in re.finditer(r'^([a-z0-9_]+)\|([^|\n]+)\|([a-z_]+)\|(\d+)\|([mf])\|[^\n]*\n(?:@ ([^\n]*))?', open(f, encoding='utf8').read(), re.M): o[m[1]] = dict(id=m[1], name=m[2], preset=m[3], age=int(m[4]), sex='male' if m[5] == 'm' else 'female', text=british(m[6] or ''))
+    was = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'looks.json'), encoding='utf8')) # what everybody was made from. A new wording in the game's texts must not give anybody another beard: to change a person, change it here
+    for i, r in was.items(): o[i] = dict(r, id=i, name=o.get(i, r)['name'], born=r['name'])
     return o
 SURN = dict(italian='Bellini', mexican='Ortega Delgado', german='Brandt Feller Vogel Yoder', nordic='Lindqvist Larsen', slavic='Kowalski Nowak Mazur', jewish='Adler', cajun='Thibodeaux Broussard Lemoine', irish='Dolan Halloran Doyle Malone Finn Quinn Malloy')
 FEET = dict(four=1.93, three=1.905, six=1.98)
 def resident(id):
     """a named person, from the line that starts with @"""
-    q = records()[id]; t = q['text'].lower(); has = lambda *w: any(re.search(r'\b' + x + (r'(s|d|ed)?\b' if x[-1].isalpha() else ''), t) for x in w); org = 'black' if re.match(r'black,', t) else next((k for k, v in SURN.items() if q['name'].split()[-1] in v.split()), None) or str(rng_of(id + 'o').choice(['british', 'british', 'irish', 'german']))
+    q = records()[id]; t = q['text'].lower(); has = lambda *w: any(re.search(r'\b' + x + (r'(s|d|ed)?\b' if x[-1].isalpha() else ''), t) for x in w); org = 'black' if re.match(r'black,', t) else next((k for k, v in SURN.items() if q.get('born', q['name']).split()[-1] in v.split()), None) or str(rng_of(id + 'o').choice(['british', 'british', 'irish', 'german']))
     W = M_ = None; T = None
     if has('heavy', 'broad', 'stout', 'round', 'vast', 'thick', 'pear', 'plump', 'cracker-barrel', 'barrel', 'square', 'enormous', 'gone soft', 'corseted', 'statuesque'): W = .84 if has('vast', 'pear', 'stout', 'enormous', 'cracker', 'round,', 'round and') else .72
     if has('thin', 'lean', 'gaunt', 'wiry', 'wire-thin', 'pin-thin', 'hollow', 'skinny', 'slight', 'spare', 'bird-boned', 'gangling', 'rangy', 'lanky', 'bent', 'tiny', 'rawboned', 'long,', 'thin as'): W = .20 if has('gaunt', 'pin-thin', 'wire-thin', 'hollow', 'skinny', 'lath', 'bird-boned') else .30

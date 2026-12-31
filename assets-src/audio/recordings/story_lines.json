@@ -1,11 +1,11 @@
 {
  "lines": 2218,
- "characters": 134183,
+ "characters": 134153,
  "missions": [
   {
    "mission": "bk_grapevine",
    "title": "Lunch",
-   "characters": 34380,
+   "characters": 34350,
    "lines": [
     {
      "file": "vo_043821ff.wav",
@@ -5286,11 +5286,10 @@
      "done": true
     },
     {
-     "file": "vo_0301c59a.wav",
+     "file": "vo_c7030ed9.wav",
      "who": "bonnie",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "done": true,
      "others": [
       "clyde",
       "buck",
@@ -5304,67 +5303,67 @@
      ]
     },
     {
-     "file": "vo_0301c59a_clyde.wav",
+     "file": "vo_c7030ed9_clyde.wav",
      "who": "clyde",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_buck.wav",
+     "file": "vo_c7030ed9_buck.wav",
      "who": "buck",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_blanche.wav",
+     "file": "vo_c7030ed9_blanche.wav",
      "who": "blanche",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_dillinger.wav",
+     "file": "vo_c7030ed9_dillinger.wav",
      "who": "dillinger",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_floyd.wav",
+     "file": "vo_c7030ed9_floyd.wav",
      "who": "floyd",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_nelson.wav",
+     "file": "vo_c7030ed9_nelson.wav",
      "who": "nelson",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_kelly.wav",
+     "file": "vo_c7030ed9_kelly.wav",
      "who": "kelly",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_ma_barker.wav",
+     "file": "vo_c7030ed9_ma_barker.wav",
      "who": "ma_barker",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
-     "file": "vo_0301c59a_st_clair.wav",
+     "file": "vo_c7030ed9_st_clair.wav",
      "who": "st_clair",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money",
-     "like": "vo_0301c59a.wav"
+     "like": "vo_c7030ed9.wav"
     },
     {
      "file": "vo_13c7e063.wav",
@@ -12757,21 +12756,21 @@
      "file": "vo_c5a028b2.wav",
      "who": "raymond",
      "text": "Two for you, and one for me. I'm only counting it, Clyde!",
-     "scene": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror",
+     "scene": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror. An angry Raymond could tell the police a lot",
      "done": true
     },
     {
      "file": "vo_5c4d4433.wav",
      "who": "bonnie",
      "text": "Then why is your other hand inside your coat, Raymond?",
-     "scene": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror",
+     "scene": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror. An angry Raymond could tell the police a lot",
      "done": true
     },
     {
      "file": "vo_4fa8c2b9.wav",
      "who": "raymond",
      "text": "Because my hand is cold!",
-     "scene": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror",
+     "scene": "Escape through the oil field. Raymond is counting the money in the back seat, so watch him in the mirror. An angry Raymond could tell the police a lot",
      "done": true
     },
     {

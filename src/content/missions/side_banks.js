@@ -323,7 +323,7 @@ const grapevine={ id:'bk_grapevine', title:'Lunch', kind:'side', theme:'bank', g
    ['bk_grapevine_con',[talk(`knuckles: You're telling me Frye opened the safe for you himself?
      clyde: Hm.
       > any
-     bonnie: Yes. He thought Clyde was a bank examiner from the state.
+     bonnie: Yes. He thought we were bank examiners from the state.
       > any
      knuckles: And nobody fired a shot. I've been in this business thirty years, and I never thought of that.`,{with:'knuckles',objective:'Split the money',onDone:{money:-61}})]],
    ['bk_grapevine_dark',[talk(`knuckles: A hundred and twelve dollars? That's all?

@@ -1412,7 +1412,7 @@ const blackBlizzard={
    kid: Is my brother going to live, miss?
    june_hadley: Yes, if we get him to a hospital. And after that he has to go to court, because he killed a man.`),{with:'june_hadley'}),
   {type:'plant',item:'molotov',at:at('dust_farm',-52,-30),fuse:4,objective:'Set the haystack on fire, so that Wes can see you from his plane',weather:'cloudy',checkpoint:true,spawn:[item('molotov',at('dust_farm',-12,-15),'Lamp oil and a rag'),prop('hay','haystack',at('dust_farm',-52,-31))]},
-  {type:'rescue',key:'patient',at:'enid_airfield',failMessage:'Jonah needed a hospital sooner.',objective:'Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully',timeLimit:540,checkpoint:true,failIf:[{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
+  {type:'rescue',key:'patient',at:'enid_airfield',failMessage:'Jonah needed a hospital sooner.',objective:'Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive gently, or his wound will open',timeLimit:540,checkpoint:true,failIf:[{fragile:'patient',label:'Pain',message:'Jonah\'s wound has opened.'},{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
    Wes Tolliver: (Shouting from the plane.) I can't land here! Follow me to the airfield!`)},
   talk(L(`wes_tolliver: I can take both of them. We'll be at the hospital in an hour.
    june_hadley: Thank you for your help. If you're ever hurt, come to the relief camp. I won't ask you for your names.

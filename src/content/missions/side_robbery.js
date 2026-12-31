@@ -453,14 +453,35 @@ miners_0: First dollars I get from this mine in a year.`)},
      > any
      clem: The number is Hattie's birthday. I'm so nervous that I can't remember it!`)},
    {type:'minigame',game:'safecrack',opts:{difficulty:1,label:'Mercantile safe'},objective:'Open the safe yourself. Clem cannot remember the number',say:[['clem','I know that it\'s in the spring. It might be April.']]},
-   {type:'defend',key:'clem',seconds:80,checkpoint:true,music:'shootout',objective:'Rooker and his men have come to rob the store. Protect Clem',failIf:[{dead:'clem'}],
-     waves:[{delay:2,spawn:[ped('rook_a','drifter','Fairground tough',F('boise_store',16,4),{count:2,spread:4,behavior:'hostile',weapon:'bat',faction:'criminal'})]},
-            {delay:28,spawn:[ped('rook_b','gangster','Fairground tough',F('boise_store',-16,4),{count:2,spread:4,behavior:'hostile',weapon:'revolver',faction:'criminal'})]},
-            {delay:52,spawn:[ped('rooker','gangster','Dell Rooker',F('boise_store',4,12),{behavior:'hostile',weapon:'shotgun',faction:'criminal',health:140})]}],
+   {type:'dialogue',weather:'duststorm',checkpoint:true,music:'tension',objective:'The dust storm has reached the store, and it is as dark as night in here',spawn:[ped('rooker','gangster','Dell Rooker',F('boise_store',4,7),{behavior:'guard',weapon:'shotgun',faction:'criminal',health:140}),ped('rook_a','drifter','Fairground tough',F('boise_store',9,5),{count:2,spread:3,behavior:'guard',weapon:'bat',faction:'criminal'})],lines:L(`clem: (Whispers.) That's Mr. Rooker at the door! But the dust has put out my lamp, so he can't see us.
+     rooker: Yoder! Where are you, you old fool? Light a lamp! Boys, can anybody see anything?
+     clem: (Whispers.) I've swept this floor every night for twenty years. I know where everything is, and they don't.`)},
+   {type:'choice',timeLimit:16,prompt:'It is completely dark. One of the men calls: "Boss? Which way is the safe?" What do you do?',options:[
+     {id:'voice',text:'Answer in Rooker\'s voice: "On the left! Down the cellar steps!"',goto:'rook_stairs'},
+     {id:'shoot',text:'Shoot at the voice',goto:'rook_fight'}]},
+   label('rook_stairs'),
+   {type:'dialogue',lines:L(`rook_a_0: On the left. All right, bo-- (There is a long crash.)
+     rook_a_1: Shorty? Shorty! There aren't any steps, boss!
+     clem: (Whispers.) There were, until March. I've been meaning to mend them.
+     rooker: I never said anything about steps! Who said that?`)},
+   {type:'choice',timeLimit:16,prompt:'Rooker is feeling his way along the counter toward you. "Who\'s there? Is that you, Shorty?"',options:[
+     {id:'sheriff',text:'"Boss, the sheriff\'s at the front door! Get out at the back!"',goto:'rook_flour'},
+     {id:'hands',text:'"Put your hands up, Rooker!"',goto:'rook_fight'}]},
+   label('rook_flour'),
+   {type:'dialogue',lines:L(`rooker: The sheriff? Which way is the back?
+     clem: (Loudly.) Straight on, boss, and pull the big handle!
+     rooker: I've got the handle. It's-- (Two hundred pounds of flour come down.)
+     clem: That's the flour bin, Mr. Rooker. And I'd like my ten dollars back.`)},
+   {type:'hold_up',key:'rooker',objective:'Rooker is sitting in the flour and cannot see. Take his shotgun, and send him and his men out into the storm'},
+   jump('rook_gone'),
+   label('rook_fight'),
+   {type:'defend',key:'clem',seconds:45,checkpoint:true,music:'shootout',objective:'Now Rooker\'s men know where you are. Protect Clem',failIf:[{dead:'clem'}],
+     waves:[{delay:2,spawn:[ped('rook_b','gangster','Fairground tough',F('boise_store',-12,4),{count:3,spread:4,behavior:'hostile',weapon:'revolver',faction:'criminal'})]}],
      say:L(`clem: That's Mr. Rooker! He's got a gun!
      clyde: Get down behind the flour sacks, Mr. Yoder!
      > any
      > ma_barker: Get down behind the flour sacks, Mr. Yoder, and stay there until I tell you!`)},
+   label('rook_gone'),
    {type:'enter',vehicle:'any',objective:'Clem is having heart trouble. Get him to a car',say:L(`clem: My chest hurts. I have to sit down.
      bonnie: It's his heart. There's a nurse at the relief camp. We have to take him there right now!
      > any
@@ -747,9 +768,19 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > nelson: Lady! How long have you been in there? You could have been killed!
      oakes: Since Tuesday. I am Wilhelmina Harte. That is my piano, and I paid for it for twelve years. I told Mr. Stang that he could not have it without me, and he did not believe me.
      oakes: Look behind the piano. Mr. Stang hid a heavy box there. He told his man that it was sheet music, but it is not.`)]},
-   {type:'defend',key:'oakes',seconds:55,objective:'Stang\'s men have followed the boxcar. Protect Mrs. Harte',music:'shootout',failIf:[{dead:'oakes'}],
-     waves:[{delay:3,spawn:[ped('coll_a','gangster','Stang\'s collector',R('stringtown_dance',-45,2),{count:2,spread:4,behavior:'hostile',weapon:'revolver',faction:'criminal'})]},{delay:28,spawn:[ped('coll_b','gangster','Stang\'s collector',R('stringtown_dance',50,2),{count:2,spread:4,behavior:'hostile',weapon:'shotgun',faction:'criminal'})]}],
+   {type:'sneak',at:R('stringtown_dance',-28,6),radius:4,onFoot:true,detectors:['coll_a','coll_b'],noise:{loud:10,quiet:5},checkpoint:true,music:null,objective:'Stang\'s men have followed the boxcar. Mrs. Harte is playing the piano as loudly as she can. Get behind them while she plays, and stand still whenever she turns a page',failIf:[{detected:true}],failGoto:'house_fight',
+     spawn:[ped('coll_a','gangster','Stang\'s collector',R('stringtown_dance',-20,3),{behavior:'guard',weapon:'revolver',faction:'criminal'}),ped('coll_b','gangster','Stang\'s collector',R('stringtown_dance',-15,8),{behavior:'guard',weapon:'shotgun',faction:'criminal'})],
+     say:L(`oakes: I will play Sousa. It is loud. When I turn the page, do not move a foot!
+     coll_a: Who is playing a piano in a boxcar?
+     coll_b: It's the old lady. Stang said that she'd get off at Guymon.`)},
+   {type:'hold_up',key:'coll_a',objective:'Hold up Stang\'s collectors from behind',say:L(`coll_a: Don't shoot! We only came for the sheet music!
+     oakes: Young man, you have never read a note in your life. Put down those guns and go home.`)},
+   jump('house_box'),
+   label('house_fight'),
+   {type:'defend',key:'oakes',seconds:45,objective:'Stang\'s men have heard you. Protect Mrs. Harte',music:'shootout',checkpoint:true,failIf:[{dead:'oakes'}],
+     waves:[{delay:3,spawn:[ped('coll_c','gangster','Stang\'s collector',R('stringtown_dance',50,2),{count:3,spread:4,behavior:'hostile',weapon:'revolver',faction:'criminal'})]}],
      say:[['oakes','Do not shoot toward the piano!']]},
+   label('house_box'),
    {type:'collect',keys:['gold'],objective:'Open the box behind the piano',spawn:[pick('gold','gold_coins',F('stringtown_dance',30,8),'Stang\'s strongbox')]},
    {type:'dialogue',with:'oakes',lines:[
      ...L(`clyde: These are gold coins. There must be a thousand dollars here.
@@ -805,7 +836,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
    {type:'cutscene',title:'Family Day',shots:[
      {cam:{at:F('enid_armory',-14,10),from:[-8,1.7,14],look:F('enid_armory',-14,10),fov:40,move:[2,0,0]},dur:4,lines:[['Announcer','Ladies and gentlemen, Mr. Wes Tolliver! Please keep your children behind the rope!']]},
      {cam:{at:'enid_airfield',from:[0,34,40],look:'enid_armory',fov:50,move:[24,4,-20]},dur:5,lines:[['bonnie','He\'s flying upside down!',{blanche:'He\'s flying upside down! I can\'t look!',any:true}],['clyde','And they\'re all watching him. Let\'s go.',{any:true,if:{party:2}}]]}]},
-   {type:'goto',at:B('enid_armory',6,2),radius:5,onFoot:true,timeLimit:100,checkpoint:true,music:'tension',objective:'Everybody is watching the airplane, and so are the sentries. Walk through the crowd to the loading door',failIf:[{kills:1}],onFail:{heat:1},say:L(`sentry_0: He's going to hit the water tower!
+   {type:'sneak',at:B('enid_armory',6,2),radius:5,onFoot:true,detectors:['sentry_0','sentry_1'],noise:{loud:9,quiet:6},checkpoint:true,music:'tension',objective:'The sentries are watching the airplane, but they can still hear you on the gravel. Walk to the loading door only while the engine is loud, and stand still when Wes is gliding',failIf:[{detected:true},{kills:1}],failMessage:'The sentries have heard you.',say:L(`sentry_0: He's going to hit the water tower!
      sentry_1: No, he's flying under it!`)},
    {type:'minigame',game:'lockpick',opts:{difficulty:3,label:'Armory loading door'},objective:'Pick the loading door'},
    {type:'dialogue',objective:'There is a soldier inside',spawn:[ped('coombs','ranger','Sgt. Luke Coombs',In('enid_armory',2,2),{behavior:'sit',faction:'civilian'})],lines:[
@@ -828,9 +859,25 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      wes: Please get rid of those rifles for me, so nobody can use them.`)},
    {type:'choice',prompt:'What do you do with the two crates of machine rifles?',options:[
      {id:'river',text:'Sink them in the Red River, as Wes asked',goto:'river',effects:{opinions:{wes_tolliver:15,stan_kowalski:15},flags:{rob_guns_drowned:true},sympathy:8}},
+     {id:'tools',text:'The label says "Farm tools". So send the company farm tools',goto:'tools',effects:{opinions:{wes_tolliver:20,stan_kowalski:20},flags:{rob_guns_drowned:true},sympathy:10}},
      {id:'keep',text:'Sell one crate to Tully Banks in West Dallas',goto:'sell',effects:{opinions:{tully_banks:10,wes_tolliver:-20},flags:{rob_guns_sold:true},money:340,sympathy:-5}}]},
    label('river'),
    {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:3,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
+   jump('close'),
+   label('tools'),
+   {type:'goto',at:'boise_store',radius:8,checkpoint:true,objective:'Ask Clem Yoder at the Cimarron Mercantile for old farm tools',spawn:[who('clem',In('boise_store',0,2))]},
+   {type:'dialogue',with:'clem',lines:L(`clem: You want every broken hoe I have? What for?
+     clyde: For a mining company, Mr. Yoder. They told the railroad that these crates are full of farm tools, and we don't want them to be liars.
+     > any
+     clem: And what do I do with the things that are in the crates now?
+     bonnie: Your old well is dry, isn't it? Drop them in, and fill it up.
+     > any`)},
+   {type:'deliver',vehicle:'gun_truck',at:'joplin_station',objective:'Take the two crates to Joplin Depot, where the company is waiting for them',spawn:[ped('mine_agent','gangster','The company\'s man',F('joplin_station',6,6),{faction:'civilian',essential:true}),who('stan',F('joplin_station',-8,9)),ped('dep_folk','worker','Miner',F('joplin_station',-12,11),{count:4,spread:5})]},
+   {type:'dialogue',with:'mine_agent',lines:L(`mine_agent: At last! Put them down there. Gentlemen, now you will see what happens to strikers. Open the first one!
+     mine_agent: Hoes? These are hoes! And this one hasn't even got a handle!
+     stan: It says "Farm tools" on the crate, mister. What did you think was in there?
+     mine_agent: Nothing. Farm tools. Of course.
+     stan: Then you can leave them here. We have a garden behind the soup kitchen, and thirty men with nothing to do.`)},
    jump('close'),
    label('sell'),
    {type:'goto',at:'west_dallas_scrap',radius:12,objective:'Take one crate to Tully Banks at the scrapyard',spawn:[who('tully','west_dallas_scrap')]},
@@ -951,7 +998,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      clyde: What do you mean, supposed to? Who told you that we were coming?
      > any
      > dillinger: Slow down, Corporal. Who told you that we were coming?
-     nix: Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming tomorrow, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you.`)]},
+     nix: Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you.`)]},
    {type:'collect',keys:['q_ledger'],objective:'Take the quartermaster\'s account book. It shows who sold the rifles',checkpoint:true,spawn:[pick('q_ledger','notebook',In('dallas_armory',5,-3),'The quartermaster\'s account book')],say:L(`bonnie: Is it written down anywhere, Corporal?
      > any
      > st_clair: Somebody always writes it down, Corporal. Is it in that book?
@@ -1004,25 +1051,25 @@ teller: Stop them! Shut the gate!`)},
      > any
      tully: I was scared to. But I can help you now. Twenty of the rifles haven't been sold yet. They're here, under the Studebaker. With those and the book, you can prove what he did.`)]},
    {type:'choice',prompt:'You have twenty stolen rifles, and the book with Captain Teller\'s signature in it. What do you do with them?',options:[
-     {id:'dunning',text:'Give them to Sergeant Dunning, who is honest',goto:'dunning',effects:{opinions:{walt_dunning:25,roy_teller:-40,tully_banks:20},flags:{rob_teller_exposed:true},sympathy:10}},
+     {id:'dunning',text:'Send the rifles back, and put the book on the inspector\'s table before he has finished counting',goto:'dunning',effects:{opinions:{walt_dunning:25,roy_teller:-40,tully_banks:20},flags:{rob_teller_exposed:true},sympathy:10}},
      {id:'teller',text:'Sell them back to Captain Teller for five hundred dollars and Tully\'s son',goto:'teller',effects:{opinions:{walt_dunning:-10,roy_teller:-25,tully_banks:15},flags:{rob_teller_paid:true},money:500,sympathy:-3}}]},
    label('dunning'),
-   {type:'goto',at:'dallas_court',radius:10,onFoot:true,objective:'Meet Sergeant Dunning on the courthouse steps',spawn:[who('dunning','dallas_court',{faction:'civilian',essential:true})]},
-  jump('pose','rob_inv_portrait'),
-  jump('report'),
-  label('pose'),
-  {type:'dialogue',with:'dunning',lines:L(`dunning: I saw your picture in the early edition. It says that you are Corporal Nix. The army will be surprised.`)},
-  label('report'),
-   {type:'dialogue',with:'dunning',lines:[
-     ...L(`dunning: You know that I am a policeman, and that you are wanted. What are you doing here?
-     bonnie: Captain Teller has stolen sixty rifles from the State Guard. Here's the account book, with his signature. We know where twenty of the rifles are.
-     > any
-     > dillinger: I'm here to report a crime, Sergeant, and it isn't one of mine. Captain Teller has stolen sixty rifles from the State Guard. Here's the account book, with his signature. We know where twenty of the rifles are.
-     dunning: I have worked with that man for nine years. I will take this to the inspector tonight, and I will write that I found it on the courthouse steps.
-     clyde: He's locked up Tully Banks's son for no reason. The boy's name is Jimmy.
-     > any
-     > ma_barker: He's locked up Tully Banks's son for no reason. The boy's name is Jimmy, and his father is sick with worry.
-     dunning: He will be home by morning. Now go, before I have to arrest you.`)]},
+   {type:'sneak',at:In('dallas_armory',5,-3),radius:3,onFoot:true,detectors:['inv_teller','inv_insp'],noise:{loud:7,quiet:6},checkpoint:true,music:'tension',failIf:[{detected:true}],failMessage:'Captain Teller has turned round and recognized you.',
+    objective:'Go back to the armory. The inspector\'s men are breaking open the crates with hammers. Walk to his table behind Captain Teller\'s back while they hammer, and stand still when they stop',
+    spawn:[ped('inv_teller','banker','Capt. Roy Teller',In('dallas_armory',-2,2),{behavior:'guard',faction:'civilian',essential:true,resident:'roy_teller'}),ped('inv_insp','ranger','The State inspector',In('dallas_armory',-4,3),{behavior:'guard',faction:'civilian',essential:true}),who('dunning',In('dallas_armory',3,-1),{essential:true})],
+    say:L(`inv_insp: There are brake drums in this one, Captain, and in that one too.
+     inv_teller: The Barrow gang did that, sir. They took sixty rifles tonight. I saw them myself.`)},
+   {type:'interact',at:In('dallas_armory',5,-3),prompt:'Lay the open book on the inspector\'s papers',hold:1.5,objective:'Put the account book on top of the inspector\'s papers'},
+   jump('pose','rob_inv_portrait'),jump('report'),label('pose'),
+   {type:'dialogue',with:'dunning',lines:L(`dunning: (Quietly.) They are printing your picture as Corporal Nix. The real Nix has a mustache.`)},
+   label('report'),
+   {type:'dialogue',with:'inv_insp',lines:L(`inv_insp: A man called Banks has just brought back twenty rifles in a scrap truck. How many did you say were taken tonight?
+     inv_teller: Sixty, sir.
+     inv_insp: I have not finished counting yet. How did you know that number, Captain? And what is this book? "Thirty rifles, May. Thirty rifles, October. R. Teller." Is that your signature?
+     dunning: It is his signature, sir. I have worked with him for nine years.
+     inv_teller: Somebody put that book there!
+     inv_insp: Yes, and I would like to thank him.
+     dunning: (Quietly.) Soldier, those are not army shoes. Go home. The Banks boy will be out of jail tonight.`)},
    jump('close'),
    label('teller'),
    {type:'goto',at:'dallas_garage',radius:12,objective:'Meet Captain Teller at the Commerce Street Garage',spawn:[who('teller','dallas_garage',{faction:'civilian',essential:true})]},

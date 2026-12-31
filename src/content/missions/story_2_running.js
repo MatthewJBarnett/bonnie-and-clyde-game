@@ -12,7 +12,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
     nettie: But I need sugar and a block of ice from the store. Would you get them for me, Clyde?`,{near:'dust_farm',fov:34})],
    {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Dora','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
   st('buy',{teleport:'boise_store',item:'groceries',count:1,at:'boise_store',objective:'Buy sugar and ice at the store in Boise City',spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')]}),
-  st('enter',{vehicle:'aunt_car',objective:'Drive back quickly, before the ice melts'}),
+  st('enter',{vehicle:'aunt_car',objective:'Get in the car with the ice'}),
   go('dust_farm','Bring the ice to Aunt Dora\'s farm',{inVehicle:true,arriveLate:true,timeLimit:150,checkpoint:true,onFail:{flags:{st_ice_melted:true}},say:`clyde: Why did you tell your aunt that we're married?
    bonnie: Because she wouldn't let us sleep in her house if we weren't.`}),
   ...branch([['st_ice_melted',talk(`nettie: Most of this ice has melted, Clyde! But there's enough left if you're quick.
@@ -138,7 +138,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
    shot('eastham_farm',[-50,9,60],'eastham_farm',5,`clyde: They woke us before it was light, and we had to run two miles to the cotton field. The guards rode behind us on horses, with whips.`,{to:[20,-4,-10],lookUp:2}),
    shot('@capn',[1.4,2,3],'@capn',4,`capn: Every man picks two hundred pounds of cotton today! If you pick less, Barrow, you'll be whipped!`,{near:'eastham_farm',fov:36})],
    {grade:'sepia',weather:'fog',teleport:'eastham_farm',outfit:{clyde:'convict'},spawn:[ped('capn','guard',F('eastham_farm',10,34),{name:'Captain of the line',faction:'civilian',essential:true}),ped('con','worker',F('eastham_farm',-6,46),{name:'Convict',count:4,spread:16,behavior:'work',essential:true}),ped('old_aubrey','worker',F('eastham_farm',2,50),{name:'Aubrey, a lifer',essential:true}),ped('fell_boy','drifter',F('eastham_farm',-14,58),{name:'New boy',behavior:'cower',essential:true}),thing('sack','satchel',F('eastham_farm',-18,40),'Full cotton sack'),thing('sack2','satchel',F('eastham_farm',0,62),'Full cotton sack'),thing('sack3','satchel',F('eastham_farm',16,54),'Full cotton sack'),thing('water','coca_cola',F('eastham_farm',22,36),'Tin cup of water')]}),
-  st('collect',{keys:['sack','sack2','sack3'],objective:'Fill your sacks with cotton before the whistle blows',timeLimit:150,disarm:true}),
+  st('collect',{keys:['sack','sack2','sack3'],objective:'Fill your sacks with cotton before the whistle blows',timeLimit:150,disarm:true,failMessage:'The whistle has blown, and the sacks are not full.'}),
   talk(`old_aubrey: Never look the captain in the face, son. Look at his hat. If you look at his face, he hits you.
    clyde: How long have you been here, Aubrey?
    old_aubrey: I've stopped counting. I'm in for life, so I'll never get out of here.`,{with:'old_aubrey'}),
@@ -303,11 +303,11 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
    shot('west_dallas_store',[-10,2,12],'west_dallas_store',3,'',{fov:40})],{flash:'gunshot',music:'shootout',spawn:[who('nell','Nell Ortega','woman_town',I('west_dallas_store',1,2),'nell_ortega',{behavior:'cower'}),law('trap',F('west_dallas_store',10,8),{count:3,spread:6,name:'Deputy'})]}),
   ...branch([['st_lamp_alley',st('survive',{seconds:18,objective:'It is a trap, but you are behind the policemen. Fight your way to the river',heat:3,failIf:[{dead:'nell'}]})]],
    [st('survive',{seconds:38,objective:'It is a trap, and the policemen are shooting at you. Fight your way to the river',heat:3,failIf:[{dead:'nell'}],spawn:[law('porch_law',F('west_dallas_store',-10,10),{count:2,spread:4,weapon:'shotgun'})]})]),
-  st('sneak',{at:F('parker_house',10,18),detectors:['trap_0','trap_1','trap_2'],objective:'Escape into the fog between the houses',checkpoint:true}),
+  st('sneak',{at:F('parker_house',10,18),detectors:['trap_0','trap_1','trap_2'],objective:'Escape into the fog between the houses without the policemen seeing you',failIf:[{detected:true}],failMessage:'The policemen have seen you.',checkpoint:true}),
   swap('bonnie',{objective:'Bonnie has heard the shots. She has to find Clyde'}),
   st('enter',{vehicle:'block_car',objective:'Bonnie, take the steering wheel',teleport:'west_dallas_church',say:`wd_jones: Clyde told us to keep driving round the block!
    bonnie: That was before the shooting! We're going to get him!`}),
-  st('rescue',{key:'clyde',at:R('parker_house',20),objective:'Drive into the fog and find Clyde before the police do',timeLimit:150,music:'chase'}),
+  st('rescue',{key:'clyde',at:R('parker_house',20),objective:'Drive into the fog and find Clyde before the police do',timeLimit:150,failMessage:'The police have found Clyde first.',music:'chase'}),
   st('race',{checkpoints:way('parker_house','grapevine_road',[.12,.24,.36,.48,.6]),laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:190,objective:'The headlights must stay off, and in the fog Bonnie cannot see the road. W.D. is lying on the side of the car and tells her where the road ends. Drive to the river',music:'tension',failIf:[{vehicleDestroyed:'block_car'}],onFail:{heat:2,flags:{st_fog_slow:true}},say:`wd_jones: You're too far to the right, Bonnie! That's grass! Go left!
    wd_jones: That's better! But there's a policeman with a lamp in front of us!
    bonnie: Then be quiet. I'll turn off the engine and roll past him.`}),

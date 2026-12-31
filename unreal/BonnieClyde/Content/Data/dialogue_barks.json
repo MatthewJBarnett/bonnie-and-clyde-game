@@ -745,26 +745,40 @@
   "role": "clerk",
   "event": "greet",
   "lines": [
-   "Good morning. What would you like?",
-   "Come in, and please shut the door. The dust gets in.",
-   "Have a look around. Ask me if you need anything.",
-   "Good day. If you can't see what you want, I may have it in the back."
+   "Good day. What would you like?",
+   "Come in. Have a look around, and ask me if you need anything.",
+   "If you can't see what you want, I may have it in the back.",
+   "Hello. I'll be with you in a minute.",
+   "Hello. How can I help you today?",
+   "Come in. You're my first customer this hour.",
+   "Take your time. I'm not busy.",
+   "Is there anything special you're looking for?",
+   "Hello. Are you paying cash, or shall I write it down?",
+   "Hello. Tell me if you can't reach something.",
+   "The prices are on the labels. Ask me if you can't read them.",
+   "Come in, please. It's nice to have a customer."
   ]
  },
  {
   "role": "clerk",
   "event": "greet_night",
   "lines": [
-   "We're closed. Well, all right, come in. What do you need?",
-   "You're my last customer tonight. What can I get you?"
+   "Good evening. What can I get you?",
+   "Come in. I'm open a little longer tonight.",
+   "You may be my last customer today. What do you need?",
+   "Good evening. I'm nearly finished here, but come in.",
+   "Good evening. You're out late.",
+   "I didn't expect anybody else tonight. Come in."
   ]
  },
  {
   "role": "clerk",
   "event": "greet_warm",
   "lines": [
-   "You can have it for free. You've been good to people here.",
-   "I put something aside for you. Don't tell anybody that you got it here."
+   "You can have it for half price today. Don't tell anybody.",
+   "I'm glad you've come in. Take whatever you need, and pay me later.",
+   "You're always welcome in here.",
+   "If the police come in, there's a door at the back."
   ]
  },
  {
@@ -772,7 +786,11 @@
   "event": "greet_cold",
   "lines": [
    "I'll sell you what you need, but then I want you to leave.",
-   "We've been robbed before, so I keep my hand next to the alarm bell."
+   "We've been robbed before, so I keep my hand next to the alarm bell.",
+   "Buy something or leave, please.",
+   "I don't want any trouble in here.",
+   "I'm watching you, so don't put anything in your pocket.",
+   "Keep your hands out of your coat, please."
   ]
  },
  {
@@ -830,7 +848,13 @@
   "lines": [
    "Take the money, but please leave the account book! It shows who owes me!",
    "There's only eleven dollars in the till. That's all we've made today.",
-   "I'm trying to open it! The drawer's stuck!"
+   "I'm trying to open it! The drawer's stuck!",
+   "Please don't hurt me! It's in the drawer!",
+   "Take it all! I won't try to stop you!",
+   "I'm opening it! Please point that gun somewhere else!",
+   "I only work here! It isn't my money!",
+   "My hands are shaking! Give me a second!",
+   "There isn't any more! That's everything!"
   ]
  },
  {
@@ -838,7 +862,10 @@
   "event": "robbed",
   "lines": [
    "They took everything in the till! Call the police!",
-   "That's the third time we've been robbed since spring."
+   "That's the third time we've been robbed since spring.",
+   "Why did you have to rob us? We're poor too.",
+   "I'll have to pay for this out of my own wages.",
+   "We'll have to close the store if this happens again."
   ]
  },
  {
@@ -894,7 +921,12 @@
   "lines": [
    "Good morning. Are you here to make a deposit?",
    "The manager will be with you in a moment. Please take a seat.",
-   "This window's closed. Please go to the next one."
+   "This window's closed. Please go to the next one.",
+   "Good day. Do you have an account with us?",
+   "Do you want to put money in, or take some out?",
+   "Please wait your turn. There's a line.",
+   "Please fill in this form first.",
+   "You'll have to see the manager about a loan."
   ]
  },
  {
@@ -918,7 +950,8 @@
   },
   "lines": [
    "We have fresh bread today, and canned beans for a nickel.",
-   "There's a story about you in today's newspaper. It's there on the counter."
+   "Flour's cheaper this week, if you buy a big sack.",
+   "The milk's fresh. It came in this morning."
   ]
  },
  {
@@ -931,7 +964,12 @@
   "lines": [
    "Sit anywhere you like. I'll bring you a menu.",
    "Would you like some coffee? I've just made it.",
-   "We have apple pie today. The peach is all gone."
+   "We have apple pie today. The peach is all gone.",
+   "Sit down. The special today is meat loaf, for a quarter.",
+   "Hello. Is it only you, or are you waiting for somebody?",
+   "We've run out of ham, but I can make you eggs.",
+   "The coffee's a nickel, and I'll fill your cup again for free.",
+   "Do you want your pie warm?"
   ]
  },
  {
@@ -955,7 +993,11 @@
   "lines": [
    "Good evening. What name should I write down?",
    "A room's a dollar fifty. With a bath, it's two dollars.",
-   "Would you both sign the book, please?"
+   "Would you both sign the book, please?",
+   "Good day. Do you want a room?",
+   "How many nights will you be staying?",
+   "The bathroom's at the end of the hall.",
+   "Breakfast's from seven to nine."
   ]
  },
  {
@@ -966,8 +1008,10 @@
    "place_type": "motel"
   },
   "lines": [
-   "You can lock the garage from the inside, if you don't want people to see your car.",
-   "You always pay me in small coins. Where do you get them all?"
+   "You can lock the garage from the inside, if you want to.",
+   "Good day. A cabin's a dollar a night.",
+   "There's hot water until ten.",
+   "The cabin at the end is the quietest."
   ]
  },
  {
@@ -978,8 +1022,10 @@
    "place_type": "garage"
   },
   "lines": [
-   "What happened to your car? It looks like you drove through a hedge.",
-   "I can fix the glass and the fender. Those look like bullet holes."
+   "What can I do for you? Is something wrong with your car?",
+   "Hello. Do you need gas?",
+   "I can check your tires and oil while you wait.",
+   "I'm working on another car, but I can look at yours after that."
   ]
  },
  {
@@ -990,7 +1036,10 @@
    "place_type": "gunsmith"
   },
   "lines": [
-   "What do you need the gun for? Are you hunting rabbits, or something bigger?"
+   "Are you hunting rabbits, or something bigger?",
+   "Hello. Please don't touch the guns until I've checked that they're empty.",
+   "Do you need a gun, or only shells?",
+   "I clean guns too, if you've brought one with you."
   ]
  },
  {
@@ -1001,8 +1050,10 @@
    "place_type": "doctor"
   },
   "lines": [
-   "You say you fell on a nail, but this looks like a bullet wound.",
-   "Go through the curtain and lie down. I'll be with you in a minute."
+   "Good day. What's wrong with you?",
+   "Sit down, please. Where does it hurt?",
+   "Go through the curtain and lie down. I'll be with you in a minute.",
+   "How long have you felt ill?"
   ]
  },
  {
@@ -1014,7 +1065,9 @@
   },
   "lines": [
    "Do you need a new outfit? I can make you look like a different person.",
-   "What size do you wear? I can alter anything by tomorrow."
+   "What size do you wear? I can alter anything by tomorrow.",
+   "Would you like to try something on? There's a mirror at the back.",
+   "We have good work shoes for two dollars."
   ]
  },
  {
@@ -1026,7 +1079,9 @@
   },
   "lines": [
    "Shut the door behind you. Now show me what you want to sell.",
-   "This watch has a name on the back, so I can't pay you full price."
+   "This watch has a name on the back, so I can't pay you full price.",
+   "I don't ask where things come from. What have you got?",
+   "I pay in cash, but I don't pay much."
   ]
  },
  {
@@ -1037,7 +1092,10 @@
    "place_type": "speakeasy"
   },
   "lines": [
-   "Would you like tea, or the other kind of tea? The other kind's whiskey."
+   "Come in, and close the door quickly. What are you drinking?",
+   "Hello. Who told you about this place?",
+   "If somebody asks, you were only drinking tea here.",
+   "There's music later tonight, if you want to stay."
   ]
  },
  {
@@ -1049,7 +1107,9 @@
   },
   "lines": [
    "One ticket's a dime. The movie starts in five minutes.",
-   "There's a story about you in the newsreel. You might want to come in late."
+   "Would you like to sit upstairs or downstairs?",
+   "The main movie hasn't started yet. The newsreel's on now.",
+   "Please take your hat off, so the people behind you can see."
   ]
  },
  {
@@ -1060,7 +1120,9 @@
    "place_type": "train_station"
   },
   "lines": [
-   "Where would you like to go? The next train leaves for Fort Worth."
+   "Where would you like to go? The next train leaves for Fort Worth.",
+   "Do you want a single ticket, or a return?",
+   "The next train's twenty minutes late."
   ]
  },
  {
@@ -1112,44 +1174,270 @@
   "event": "dust",
   "lines": [
    "Cover the food, quickly! The dust's coming in!",
-   "You should wait in here until the storm's over."
+   "You should wait in here until the storm's over.",
+   "I have to wipe the counter every ten minutes in this dust.",
+   "Shut the door, please! The dust's coming in!"
   ]
  },
  {
   "role": "clerk",
   "event": "rain",
   "lines": [
-   "You're soaking wet. I'll put your shopping in a dry sack."
+   "You're soaking wet. I'll put your shopping in a dry sack.",
+   "Come in out of the rain. You can leave your umbrella by the door.",
+   "Hardly anybody comes in when it rains."
   ]
  },
  {
   "role": "clerk",
   "event": "heat",
   "lines": [
-   "I have one cold Coca-Cola left. Would you like it?"
+   "I have one cold Coca-Cola left. Would you like it?",
+   "I have the fan on, but it doesn't help much in this heat.",
+   "The butter's melting. I have to sell it today."
   ]
  },
  {
   "role": "clerk",
   "event": "cold",
   "lines": [
-   "Come and stand by the stove. It's freezing outside."
+   "Come and stand by the stove. It's freezing outside.",
+   "Shut the door, please. I'm trying to keep the store warm.",
+   "We're selling a lot of blankets this week."
   ]
  },
  {
   "role": "clerk",
   "event": "gossip",
   "lines": [
-   "The newspaper says that you were seen in Kansas.",
    "The bank wants its loan back, but my customers can't pay me what they owe.",
-   "A man came in asking about a couple in a grey car. I think he was a policeman."
+   "A man came in asking about a couple in a grey car. I think he was a policeman.",
+   "The rent's gone up, and I have fewer customers every month.",
+   "People used to buy a pound of coffee. Now they buy a quarter of a pound.",
+   "I had a boy working here, but I can't afford to pay him now.",
+   "A man tried to pay me with a false dollar bill this morning.",
+   "Half the town owes me money, and I know they can't pay."
   ]
  },
  {
   "role": "clerk",
   "event": "bye",
   "lines": [
-   "Thank you. Please come again."
+   "Thank you. Please come again.",
+   "Goodbye. Come back soon.",
+   "Goodbye, and thank you for coming in.",
+   "Is that everything? Goodbye, then."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.morning",
+  "base": "greet",
+  "when": {
+   "time": "morning"
+  },
+  "lines": [
+   "Good morning. I've just opened.",
+   "Good morning. What can I get you?"
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "storm",
+  "lines": [
+   "Stay in here until the lightning stops.",
+   "If the lights go out, I have candles."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "fog",
+  "lines": [
+   "I haven't had many customers today, because of the fog."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "greet",
+  "lines": [
+   "What do you want?",
+   "This is our place. You'd better leave.",
+   "I don't know you, so I'm not talking to you.",
+   "Are you looking for somebody?",
+   "Go away. We're busy.",
+   "Are you from the police? You look like it."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "greet_night",
+  "lines": [
+   "What are you doing here at this time of night?",
+   "Go home. This isn't a safe street at night."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "challenge",
+  "lines": [
+   "Stop! You're not allowed in here.",
+   "Who sent you? Answer me!",
+   "Turn round and go back the way you came.",
+   "Don't come any closer. I have a gun.",
+   "You've come to the wrong place. Leave now."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "spotted",
+  "lines": [
+   "There they are! Shoot!",
+   "Somebody's here! Get your guns!",
+   "It's them! Don't let them leave!",
+   "They're here! Wake the others!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "lost",
+  "lines": [
+   "Where did they go? I can't see them!",
+   "Did they run away?",
+   "I think they've gone. Keep looking."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "search",
+  "lines": [
+   "Look behind the building.",
+   "Come out! We'll find you anyway!",
+   "I heard somebody. Go and look."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "reload",
+  "lines": [
+   "Wait! I'm loading!",
+   "I've got no bullets left in this one!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "flank",
+  "lines": [
+   "I'll go round behind them!",
+   "You go left! I'll go right!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "cover",
+  "lines": [
+   "Get down! They can shoot!",
+   "Get behind something, you fool!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "suppress",
+  "lines": [
+   "Don't let them come out!",
+   "Keep shooting! They're stuck in there!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "hurt",
+  "lines": [
+   "I'm hit! I'm bleeding!",
+   "They got me in the leg!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "mandown",
+  "lines": [
+   "They've killed {victim}!",
+   "{victim}'s down! Somebody help him!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "retreat",
+  "lines": [
+   "Let's get out of here! They'll kill us all!",
+   "Run! It isn't worth it!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "surrender",
+  "lines": [
+   "Stop! I give up!",
+   "Don't shoot! You can have the money!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "hostage",
+  "lines": [
+   "Come any closer, and I'll shoot this one!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "down",
+  "lines": [
+   "They're down. Take their money.",
+   "Leave them. Let's go."
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "kill",
+  "lines": [
+   "He's dead. Let's get out of here.",
+   "I got one of them!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "plead",
+  "lines": [
+   "Take the money and go!",
+   "All right, take it! Don't shoot!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "robbed",
+  "lines": [
+   "You'll be sorry that you robbed us!",
+   "I'll remember your face!"
+  ]
+ },
+ {
+  "role": "criminal",
+  "event": "gawk",
+  "lines": [
+   "Were those shots?",
+   "Go and see what that noise was."
+  ]
+ },
+ {
+  "role": "driver",
+  "event": "scared",
+  "lines": [
+   "Don't shoot! Take the car!",
+   "All right! I'm getting out!",
+   "Please don't hurt me! The key's in it!",
+   "Take it! Just let me go!",
+   "Don't shoot! I'll walk home!",
+   "I haven't finished paying for this car! All right, take it!",
+   "Oh, Lord! Please put the gun down!",
+   "I'm stopping! I'm stopping!"
   ]
  },
  {
@@ -1158,21 +1446,28 @@
   "lines": [
    "I'll watch the street from this window.",
    "We've been parked here too long. Somebody will notice the car.",
-   "That dog keeps barking at us. Let's move the car."
+   "That dog keeps barking at us. Let's move the car.",
+   "Has anybody checked the oil today?",
+   "I'm hungry. When did we last eat?",
+   "I don't like it when it's this quiet."
   ]
  },
  {
   "role": "gang",
   "event": "drive",
   "lines": [
-   "I'm watching the mirror. Nobody's following us."
+   "I'm watching the mirror. Nobody's following us.",
+   "Is everybody in? Then let's go.",
+   "I'll sit in the back."
   ]
  },
  {
   "role": "gang",
   "event": "spotted",
   "lines": [
-   "Police! They're at both ends of the street!"
+   "Police! They're at both ends of the street!",
+   "They've seen us!",
+   "Look out! They've got guns!"
   ]
  },
  {
@@ -1243,7 +1538,8 @@
   "role": "gang",
   "event": "revived",
   "lines": [
-   "Thanks. I can walk now."
+   "Thanks. I can walk now.",
+   "Thank you. I thought I was going to die."
   ]
  },
  {
@@ -1257,7 +1553,148 @@
   "role": "gang",
   "event": "hold",
   "lines": [
-   "Go on. I'll wait here and watch the street."
+   "Go on. I'll wait here and watch the street.",
+   "I'll stay here.",
+   "All right. I'll be here when you come back."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "join",
+  "lines": [
+   "I'm coming with you."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "follow",
+  "lines": [
+   "I'm right behind you.",
+   "All right, I'll follow you."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "attack",
+  "lines": [
+   "I'll take care of them!",
+   "I'm going in!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "cover",
+  "lines": [
+   "I'm getting behind this!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "regroup",
+  "lines": [
+   "I'm coming back to you!",
+   "Wait there! I'm on my way!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "getin",
+  "lines": [
+   "I'm getting in! Go!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "kill",
+  "lines": [
+   "I got him!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "reload",
+  "lines": [
+   "I have to load! Keep them busy!",
+   "My gun's empty! Wait!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "hurt",
+  "lines": [
+   "I've been hit!",
+   "They shot me in the side!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "down",
+  "lines": [
+   "I can't get up! Don't leave me here!",
+   "Help me! I can't stand!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "cover_fire",
+  "lines": [
+   "Go! I'll shoot while you run!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "flank",
+  "lines": [
+   "I'm going round behind them!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "lost",
+  "lines": [
+   "I don't know where they went."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "search",
+  "lines": [
+   "They're still here somewhere."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "retreat",
+  "lines": [
+   "There are too many! Let's go!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "suppress",
+  "lines": [
+   "You move! I'll keep shooting!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "hostage",
+  "lines": [
+   "I've got somebody here! They won't shoot now!"
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "desert",
+  "lines": [
+   "I'm leaving. Don't come after me."
+  ]
+ },
+ {
+  "role": "gang",
+  "event": "surrender",
+  "lines": [
+   "All right, don't shoot! I give up!"
   ]
  },
  {
@@ -1275,21 +1712,24 @@
   "role": "wd_jones",
   "event": "drive",
   "lines": [
-   "The motor's running rough, Mr. Clyde. I can fix it if we stop."
+   "The motor's running rough, Mr. Clyde. I can fix it if we stop.",
+   "I've filled the tank and checked the tires."
   ]
  },
  {
   "role": "wd_jones",
   "event": "spotted",
   "lines": [
-   "Mr. Clyde, that man's a policeman! I can see his badge!"
+   "Mr. Clyde, that man's a policeman! I can see his badge!",
+   "They've seen us, Mr. Clyde! What do I do?"
   ]
  },
  {
   "role": "wd_jones",
   "event": "attack",
   "lines": [
-   "I'm coming to help you, Mr. Clyde!"
+   "I'm coming to help you, Mr. Clyde!",
+   "I can do it! Watch me!"
   ]
  },
  {
@@ -1389,6 +1829,48 @@
   ]
  },
  {
+  "role": "wd_jones",
+  "event": "join",
+  "lines": [
+   "I want to come with you, Mr. Clyde."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "follow",
+  "lines": [
+   "Yes, sir. I'm coming."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "regroup",
+  "lines": [
+   "Wait for me, Mr. Clyde!"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "getin",
+  "lines": [
+   "Can I sit by the window?"
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "kill",
+  "lines": [
+   "I think I hit him. He fell down."
+  ]
+ },
+ {
+  "role": "wd_jones",
+  "event": "desert",
+  "lines": [
+   "I'm going home to my mama. I'm sorry, Mr. Clyde."
+  ]
+ },
+ {
   "role": "raymond",
   "event": "idle",
   "lines": [
@@ -1402,21 +1884,24 @@
   "role": "raymond",
   "event": "drive",
   "lines": [
-   "Next time, let's steal a Packard. I'm tired of Fords."
+   "Next time, let's steal a Packard. I'm tired of Fords.",
+   "I'll sit in front. The back seat ruins my coat."
   ]
  },
  {
   "role": "raymond",
   "event": "spotted",
   "lines": [
-   "Police! They've seen us!"
+   "Police! They've seen us!",
+   "There they are! I'll take the one on the left!"
   ]
  },
  {
   "role": "raymond",
   "event": "attack",
   "lines": [
-   "Get out of my way! I'll handle them!"
+   "Get out of my way! I'll handle them!",
+   "I'll show you how to do it!"
   ]
  },
  {
@@ -1516,6 +2001,41 @@
   ]
  },
  {
+  "role": "raymond",
+  "event": "join",
+  "lines": [
+   "All right, I'll come. But I want an equal share."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "follow",
+  "lines": [
+   "All right, I'm coming. But I'm not carrying the bags."
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "regroup",
+  "lines": [
+   "Why are we leaving? I was winning!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "kill",
+  "lines": [
+   "Did you see that? I got him!"
+  ]
+ },
+ {
+  "role": "raymond",
+  "event": "desert",
+  "lines": [
+   "I'm starting my own gang. I don't need you."
+  ]
+ },
+ {
   "role": "henry_methvin",
   "event": "idle",
   "lines": [
@@ -1529,21 +2049,24 @@
   "role": "henry_methvin",
   "event": "drive",
   "lines": [
-   "The bridge down there is out, sir. I know another way across."
+   "The bridge down there is out, sir. I know another way across.",
+   "I'll look out of the back window, sir."
   ]
  },
  {
   "role": "henry_methvin",
   "event": "spotted",
   "lines": [
-   "There are men hiding in those trees, sir. Five or six of them."
+   "There are men hiding in those trees, sir. Five or six of them.",
+   "Police, sir! On the road!"
   ]
  },
  {
   "role": "henry_methvin",
   "event": "attack",
   "lines": [
-   "I'll shoot them, sir. You stay back."
+   "I'll shoot them, sir. You stay back.",
+   "Yes, sir. I'll do it."
   ]
  },
  {
@@ -1642,12 +2165,56 @@
   ]
  },
  {
+  "role": "henry_methvin",
+  "event": "join",
+  "lines": [
+   "You got me out of prison, sir. I'll come with you."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "follow",
+  "lines": [
+   "Yes, sir. I'm behind you."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "regroup",
+  "lines": [
+   "I'm coming, sir."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "kill",
+  "lines": [
+   "He's dead, sir."
+  ]
+ },
+ {
+  "role": "henry_methvin",
+  "event": "desert",
+  "lines": [
+   "I'm going home to my daddy, sir. Please don't follow me."
+  ]
+ },
+ {
   "role": "police",
   "event": "greet",
   "lines": [
-   "Good morning. Is that your car?",
-   "Drive slowly through town, please. There's a school on this street.",
-   "Are you folks just passing through?"
+   "Good day. Are you folks just passing through?",
+   "Drive slowly through town, please. There's a school here.",
+   "Good day. Is everything all right?",
+   "Hello. If you see anything strange, tell me about it.",
+   "Don't leave your car unlocked. We've had three stolen this month.",
+   "Do you live here, or are you visiting?",
+   "Please keep moving. Don't block the sidewalk.",
+   "Hello. I'm on duty until ten tonight.",
+   "We've had some trouble with thieves, so watch your wallet.",
+   "You can't park in front of the bank any more. It's a new rule.",
+   "Can I help you with something?",
+   "Good day. Where are you staying?"
   ]
  },
  {
@@ -1655,17 +2222,35 @@
   "event": "challenge",
   "lines": [
    "Stop there. Take your hand out of your coat, slowly.",
-   "Turn your engine off, please, and stay in the car.",
-   "You look like a man we're searching for. Stand still while I check."
+   "Stop! I want to talk to you.",
+   "Stand still and show me your hands.",
+   "What are you doing here?",
+   "Stay where you are, please. What's your name?",
+   "You there! Come here a minute!",
+   "You aren't allowed in here. Turn round and leave.",
+   "Don't take another step!",
+   "I've got some questions for you. Stand still.",
+   "Stop! What have you got in that bag?",
+   "Keep your hands where I can see them.",
+   "I think I've seen your face before. Wait there."
   ]
  },
  {
   "role": "police",
   "event": "spotted",
   "lines": [
-   "That's the Ford we're looking for! It's them!",
+   "It's them! Call for help!",
    "{o}! You're under arrest!",
-   "That's {o}! Call the station and get more men!"
+   "That's {o}! Call the station and get more men!",
+   "Police! Put your hands up!",
+   "Police! Drop your gun!",
+   "Stop right there, or I'll shoot!",
+   "There they are! Don't let them get away!",
+   "They have guns! Be careful!",
+   "This is the police! Give yourselves up!",
+   "You can't get away! Throw your guns down!",
+   "I can see them! They're over here!",
+   "Get down on the ground! Now!"
   ]
  },
  {
@@ -1674,16 +2259,34 @@
   "lines": [
    "They were here a minute ago. Search the street!",
    "Did anybody see which way they went?",
-   "We've lost them, Sergeant. Their car's faster than ours."
+   "We've lost them, Sergeant.",
+   "I can't see them any more!",
+   "Where did they go?",
+   "They can't have gone far. Spread out!",
+   "Which way did they go? Did you see?",
+   "Stop shooting! They've gone!",
+   "Block the road, before they get out of town!",
+   "They must be hiding somewhere near here.",
+   "Has anybody still got them in sight?",
+   "I've lost them. Ask the people in the stores."
   ]
  },
  {
   "role": "police",
   "event": "search",
   "lines": [
-   "You look in the loft. I'll hold the ladder.",
-   "This stove's still warm, so they haven't been gone long.",
-   "Try that door, but stand to one side of it. They have guns."
+   "Look behind that wall.",
+   "Try that door, but stand to one side of it. They have guns.",
+   "Look inside the cars too.",
+   "Come out with your hands up! We know you're here!",
+   "Look down that alley.",
+   "I'll take this side of the street. You take the other.",
+   "I heard something over there.",
+   "Stay close to me. They could be anywhere.",
+   "There's nobody here. Let's try the next one.",
+   "Go slowly. Don't walk into a trap.",
+   "Have you looked upstairs?",
+   "Ask that woman if she's seen anybody."
   ]
  },
  {
@@ -1691,14 +2294,22 @@
   "event": "reload",
   "lines": [
    "I'm loading! Cover me!",
-   "I'm out of bullets! Wait for me!"
+   "I'm out of bullets! Wait for me!",
+   "I have to reload!",
+   "Keep them busy while I load!",
+   "My gun's empty!",
+   "Give me a few seconds! I'm loading!"
   ]
  },
  {
   "role": "police",
   "event": "flank",
   "lines": [
-   "Go round the side and get behind them!"
+   "Go round the side and get behind them!",
+   "I'll go round to the left!",
+   "I'm going round the back!",
+   "You keep them here! I'll go behind them!",
+   "Two of you, go round the other side!"
   ]
  },
  {
@@ -1706,14 +2317,22 @@
   "event": "cover",
   "lines": [
    "Get down! Get behind something!",
-   "Get behind that trough, Eddie!"
+   "Get behind the car!",
+   "Stay down! They can see us!",
+   "Don't stand in the open!",
+   "Get your head down!",
+   "I'm staying behind this wall!"
   ]
  },
  {
   "role": "police",
   "event": "suppress",
   "lines": [
-   "Keep shooting so they can't move!"
+   "Keep shooting so they can't move!",
+   "Shoot at that corner! They're behind it!",
+   "Don't let them get up!",
+   "I'll keep them down! You move closer!",
+   "Keep firing!"
   ]
  },
  {
@@ -1721,7 +2340,11 @@
   "event": "hurt",
   "lines": [
    "They shot me in the hand!",
-   "I'm hit! Somebody help me!"
+   "I'm hit! Somebody help me!",
+   "I've been shot!",
+   "My arm! I can't lift it!",
+   "I'm bleeding! I need help!",
+   "It's my leg! I can't walk on it!"
   ]
  },
  {
@@ -1729,21 +2352,31 @@
   "event": "mandown",
   "lines": [
    "{victim}'s been shot! Bring a car over here!",
-   "There's an officer down! Get a doctor!"
+   "There's an officer down! Get a doctor!",
+   "They've shot {victim}!",
+   "{victim}'s hurt! Somebody pull him back!",
+   "We've lost a man! Get more help!"
   ]
  },
  {
   "role": "police",
   "event": "retreat",
   "lines": [
-   "There are too many of them! Get back to the cars!"
+   "There are too many of them! Get back to the cars!",
+   "Get back! We need more men!",
+   "We can't stay here! Get back!",
+   "I'm not dying here! Fall back!"
   ]
  },
  {
   "role": "police",
   "event": "surrender",
   "lines": [
-   "Don't shoot! I'm putting my gun down."
+   "Don't shoot! I'm putting my gun down.",
+   "I give up! Don't shoot!",
+   "All right! You win! Don't shoot me!",
+   "My gun's on the ground! Please don't shoot!",
+   "I have children! I'm putting it down!"
   ]
  },
  {
@@ -1751,42 +2384,59 @@
   "event": "hostage",
   "lines": [
    "Stop shooting! They've got a hostage!",
-   "All right, we'll let you leave. Just let the hostage go."
+   "All right, we'll let you leave. Just let the hostage go.",
+   "Let that person go! We can talk about this!",
+   "Don't shoot! You'll hit the hostage!",
+   "Nobody has to get hurt! Let them go!"
   ]
  },
  {
   "role": "police",
   "event": "down",
   "lines": [
-   "They're down. Don't go near them until I say so."
+   "They're down. Don't go near them until I say so.",
+   "Is that the last one? Take their guns.",
+   "Stay on the ground!",
+   "Keep your gun on them. I'll get the handcuffs."
   ]
  },
  {
   "role": "police",
   "event": "kill",
   "lines": [
-   "I've never shot anybody before."
+   "I've never shot anybody before.",
+   "Is he dead? I think he's dead.",
+   "I had to shoot. You all saw it.",
+   "It's over. Call the undertaker."
   ]
  },
  {
   "role": "police",
   "event": "plead",
   "lines": [
-   "Please don't shoot me. I've got a wife. You can have my gun."
+   "Please don't shoot me. I've got a wife. You can have my gun.",
+   "I'm only doing my job! Please don't kill me!",
+   "Take my gun. Just let me live."
   ]
  },
  {
   "role": "police",
   "event": "robbed",
   "lines": [
-   "They took my pistol. The city will make me pay for it."
+   "They took my pistol. The city will make me pay for it.",
+   "You're robbing a policeman? You'll go to prison for that."
   ]
  },
  {
   "role": "police",
   "event": "gawk",
   "lines": [
-   "Those shots came from the bank!"
+   "Those shots came from over there!",
+   "Did you hear that? Come with me!",
+   "Was that a gun? I'm going to look.",
+   "Something's wrong over there.",
+   "Stay here, everybody. I'll go and see.",
+   "Those were shots! Call the station!"
   ]
  },
  {
@@ -1917,21 +2567,28 @@
   "role": "police",
   "event": "rain",
   "lines": [
-   "I have to stand in this rain for eight hours, and my coat leaks."
+   "I have to stand in this rain for eight hours, and my coat leaks.",
+   "Drive slowly in this rain. The brakes don't work well when they're wet.",
+   "We've had two car accidents today because of the rain.",
+   "Go inside. There's no need for both of us to get wet."
   ]
  },
  {
   "role": "police",
   "event": "dust",
   "lines": [
-   "I can't see across the street in this dust. Stay near the car."
+   "I can't see across the street in this dust. Stay near the car.",
+   "Get indoors, please! It isn't safe out here in this dust!",
+   "Don't drive in this. You won't see the road."
   ]
  },
  {
   "role": "police",
   "event": "cold",
   "lines": [
-   "I'm freezing. Is there any coffee left?"
+   "I'm freezing. Is there any coffee left?",
+   "Be careful how you drive. There's ice on the road.",
+   "I have to stand out here all day in this cold."
   ]
  },
  {
@@ -1946,7 +2603,8 @@
   "role": "police",
   "event": "fog",
   "lines": [
-   "I can hear a motor, but I can't see a car in this fog."
+   "I can hear a motor, but I can't see a car in this fog.",
+   "Turn your headlamps on, please. Nobody can see you in this fog."
   ]
  },
  {
@@ -1957,34 +2615,90 @@
   ]
  },
  {
+  "role": "police",
+  "event": "greet.morning",
+  "base": "greet",
+  "when": {
+   "time": "morning"
+  },
+  "lines": [
+   "Good morning. Is everything all right here?",
+   "Good morning. I've just come on duty."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "greet_night",
+  "lines": [
+   "Good evening. What are you doing out so late?",
+   "Go home, please. It's late.",
+   "Good evening. I'm checking that all the doors are locked.",
+   "Good evening. Are you on your way home?",
+   "Everything's closed now. You should go home.",
+   "Good evening. Have you seen anybody near those stores?"
+  ]
+ },
+ {
+  "role": "police",
+  "event": "heat",
+  "lines": [
+   "This uniform's made of wool. It's terrible in this heat.",
+   "Drink some water, and stay out of the sun."
+  ]
+ },
+ {
+  "role": "police",
+  "event": "storm",
+  "lines": [
+   "Get indoors, please. There's lightning.",
+   "There's a tree down on the road out of town. Go the other way."
+  ]
+ },
+ {
   "role": "guard",
   "event": "greet",
   "lines": [
-   "Can I help you? The manager's at his desk.",
-   "Be careful on the floor. It's just been waxed."
+   "Good day. Can I help you?",
+   "Good day. Please don't stand in front of the door.",
+   "The manager's at his desk, if you want to see him.",
+   "Good day. The line starts over there.",
+   "Please put your cigarette out before you go in.",
+   "Are you here on business?",
+   "Hello. I have to ask everybody what they're here for.",
+   "If you're carrying a gun, leave it with me, please."
   ]
  },
  {
   "role": "guard",
   "event": "challenge",
   "lines": [
-   "Stop there. Customers aren't allowed past that line.",
-   "Stand still and show me your hands."
+   "Stop there. Customers aren't allowed past here.",
+   "This is private property. You have to leave.",
+   "Nobody's allowed in here without permission.",
+   "You can't go in there. It's only for people who work here.",
+   "What are you looking for? Tell me, or leave.",
+   "Stop! I'll call the police!"
   ]
  },
  {
   "role": "guard",
   "event": "spotted",
   "lines": [
-   "They've got a machine gun! Call the police!"
+   "They've got guns! Call the police!",
+   "Robbers! Ring the alarm!",
+   "Stop! Don't move, or I'll shoot!",
+   "Everybody get down! I'm going to shoot!",
+   "Drop it! I'm armed too!"
   ]
  },
  {
   "role": "guard",
   "event": "gawk",
   "lines": [
-   "Who's down there? Is that you, Albert?",
-   "I heard something. I'm coming down to look!"
+   "Who's there? Is that you, Albert?",
+   "I heard something. I'm coming to look!",
+   "Is somebody there? Answer me!",
+   "What was that noise?"
   ]
  },
  {
@@ -2000,14 +2714,17 @@
   "role": "guard",
   "event": "surrender",
   "lines": [
-   "Don't shoot! It isn't my money. You can go in!"
+   "Don't shoot! It isn't my money!",
+   "I'm not dying for eighteen dollars a week! Take it!",
+   "All right! I've dropped my gun!"
   ]
  },
  {
   "role": "guard",
   "event": "plead",
   "lines": [
-   "My gun isn't loaded! The bank never gave me any bullets!"
+   "Please don't kill me! They only pay me to stand here!",
+   "My gun's on the floor! Please let me go!"
   ]
  },
  {
@@ -2074,7 +2791,9 @@
   "role": "clyde",
   "event": "follow",
   "lines": [
-   "You go first. I'll watch behind us."
+   "You go first. I'll watch behind us.",
+   "I'm behind you. Keep to the wall.",
+   "All right, you lead. I'll watch the street."
   ]
  },
  {
@@ -2082,7 +2801,9 @@
   "event": "hold",
   "lines": [
    "I'll wait in the car with the motor running.",
-   "If you're not back in two minutes, I'm coming in after you."
+   "If you're not back in two minutes, I'm coming in after you.",
+   "All right. I'll stay here and watch the road.",
+   "Don't be long. I don't like standing still."
   ]
  },
  {
@@ -2090,14 +2811,20 @@
   "event": "drive",
   "lines": [
    "Get in. There's broken glass on that seat, so be careful.",
-   "Get in and hold on tight. I'm going to drive fast."
+   "Get in and hold on tight. I'm going to drive fast.",
+   "Is everybody in? Shut that door properly.",
+   "I filled her up last night, so we can go a long way.",
+   "I know a back road out of here.",
+   "Let me listen to the motor for a second. All right, she's fine."
   ]
  },
  {
   "role": "clyde",
   "event": "cover",
   "lines": [
-   "Get behind the engine! Bullets go straight through the doors!"
+   "Get behind the engine! Bullets go straight through the doors!",
+   "Stay down! I'll tell you when to move!",
+   "Get down and wait until they reload!"
   ]
  },
  {
@@ -2122,14 +2849,17 @@
   "role": "clyde",
   "event": "hurt",
   "lines": [
-   "They got me in the arm! I can still drive!"
+   "They got me in the arm! I can still drive!",
+   "I'm hit! It isn't bad! Keep going!",
+   "They shot me in the leg! I can still walk!"
   ]
  },
  {
   "role": "clyde",
   "event": "down",
   "lines": [
-   "I can't get up! Take the car keys and go!"
+   "I can't get up! Take the car keys and go!",
+   "I'm bleeding badly. Somebody help me up!"
   ]
  },
  {
@@ -2159,7 +2889,8 @@
   "role": "clyde",
   "event": "paid",
   "lines": [
-   "That will pay for tires and gas. I'm giving some to my mother."
+   "That will pay for tires and gas. I'm giving some to my mother.",
+   "Split it evenly. Everybody took the same risk."
   ]
  },
  {
@@ -2334,7 +3065,9 @@
   "role": "bonnie",
   "event": "follow",
   "lines": [
-   "You lead, honey. I'm right behind you."
+   "You lead, honey. I'm right behind you.",
+   "I'm coming, honey. Not so fast in these heels!",
+   "All right, where are we going?"
   ]
  },
  {
@@ -2342,21 +3075,29 @@
   "event": "hold",
   "lines": [
    "I'll wait here and pretend I'm looking in the shop window.",
-   "If the police come, I'll start singing so that you hear me."
+   "If the police come, I'll start singing so that you hear me.",
+   "I'll be right here, honey. Please be careful.",
+   "All right, but don't leave me here too long."
   ]
  },
  {
   "role": "bonnie",
   "event": "drive",
   "lines": [
-   "Get in, I'm driving! And yes, I know which one's the brake!"
+   "Get in, I'm driving! And yes, I know which one's the brake!",
+   "Has anybody seen my notebook? I put it on the seat.",
+   "Mind my hat, honey! You're sitting on it!",
+   "Where are we going? No, don't tell me. Surprise me.",
+   "I'll read the map. I'm better at it than you are."
   ]
  },
  {
   "role": "bonnie",
   "event": "cover",
   "lines": [
-   "Get down behind this, quick!"
+   "Get down behind this, quick!",
+   "Get your head down, honey!",
+   "Come over here! There's room behind this for two!"
   ]
  },
  {
@@ -2380,7 +3121,9 @@
   "role": "bonnie",
   "event": "hurt",
   "lines": [
-   "Oh! They shot me! It hurts!"
+   "Oh! They shot me! It hurts!",
+   "I'm hit! There's blood on my dress!",
+   "My arm! Oh, it hurts!"
   ]
  },
  {
@@ -2419,7 +3162,8 @@
   "role": "bonnie",
   "event": "paid",
   "lines": [
-   "Count my share again, please. I like watching you do it."
+   "Count my share again, please. I like watching you do it.",
+   "That's enough for a hotel with a real bathtub!"
   ]
  },
  {
@@ -2583,28 +3327,38 @@
   "role": "buck",
   "event": "follow",
   "lines": [
-   "You go ahead, and I'll be right behind you."
+   "You go ahead, and I'll be right behind you.",
+   "I'm coming, I'm coming!",
+   "You know the way, so you lead."
   ]
  },
  {
   "role": "buck",
   "event": "hold",
   "lines": [
-   "I'll wait here. I need to sit down anyway."
+   "I'll wait here. I need to sit down anyway.",
+   "I'll stay here. Shout if you need me.",
+   "Take your time. I'm not going anywhere."
   ]
  },
  {
   "role": "buck",
   "event": "drive",
   "lines": [
-   "Everybody get in! I'm driving!"
+   "Everybody get in! I'm driving!",
+   "Move over, everybody! I need more room than that!",
+   "Did anybody bring something to eat?",
+   "Is Blanche in? Then we can go.",
+   "Hold on to your hats!"
   ]
  },
  {
   "role": "buck",
   "event": "cover",
   "lines": [
-   "Get behind me! I'll keep them off you!"
+   "Get behind me! I'll keep them off you!",
+   "Everybody down! Now!",
+   "Stay behind me and keep low!"
   ]
  },
  {
@@ -2628,7 +3382,9 @@
   "role": "buck",
   "event": "hurt",
   "lines": [
-   "Ow! They got me in the side!"
+   "Ow! They got me in the side!",
+   "They hit me! I'm still on my feet!",
+   "That one got my shoulder!"
   ]
  },
  {
@@ -2666,7 +3422,8 @@
   "role": "buck",
   "event": "paid",
   "lines": [
-   "That's more money than I made in a year of honest work."
+   "That's more money than I made in a year of honest work.",
+   "I'm buying Blanche something nice with this."
   ]
  },
  {
@@ -2803,28 +3560,38 @@
   "role": "blanche",
   "event": "follow",
   "lines": [
-   "I'm coming. Please don't walk so fast."
+   "I'm coming. Please don't walk so fast.",
+   "All right. Please tell me where we're going.",
+   "I'm right behind you. Don't lose me."
   ]
  },
  {
   "role": "blanche",
   "event": "hold",
   "lines": [
-   "I'll stay here and keep watch. I'll call you if I see the police."
+   "I'll stay here and keep watch. I'll call you if I see the police.",
+   "Please come back quickly. I don't like being alone here.",
+   "All right, I'll wait. Please be careful."
   ]
  },
  {
   "role": "blanche",
   "event": "drive",
   "lines": [
-   "I'll drive. Buck taught me, and I'm quite good at it."
+   "I'll drive. Buck taught me, and I'm quite good at it.",
+   "Has everybody got their coat?",
+   "Please drive carefully. I felt sick last time.",
+   "Move that gun off the seat, please, so that I can sit down.",
+   "How long will we be driving?"
   ]
  },
  {
   "role": "blanche",
   "event": "cover",
   "lines": [
-   "Get down here! Mind the broken glass!"
+   "Get down here! Mind the broken glass!",
+   "Get down! Please, get down!",
+   "Stay behind this wall with me!"
   ]
  },
  {
@@ -2848,7 +3615,9 @@
   "role": "blanche",
   "event": "hurt",
   "lines": [
-   "I've been shot! Buck, I'm bleeding!"
+   "I've been shot! Buck, I'm bleeding!",
+   "Oh! I've been hit!",
+   "My hand! They shot my hand!"
   ]
  },
  {
@@ -2887,14 +3656,16 @@
   "role": "blanche",
   "event": "paid",
   "lines": [
-   "I don't like where this money came from, but we need it for food."
+   "I don't like where this money came from, but we need it for food.",
+   "Let's put some of this away, so we can stop doing this."
   ]
  },
  {
   "role": "blanche",
   "event": "escaped",
   "lines": [
-   "Is everybody here? Is anybody hurt?"
+   "Is everybody here? Is anybody hurt?",
+   "Thank God. I thought we were all going to die."
   ]
  },
  {
@@ -3023,28 +3794,38 @@
   "role": "dillinger",
   "event": "follow",
   "lines": [
-   "Lead the way. I'm right behind you."
+   "Lead the way. I'm right behind you.",
+   "All right, pal. You know the way.",
+   "I'm with you. Walk slowly, and nobody will look at us."
   ]
  },
  {
   "role": "dillinger",
   "event": "hold",
   "lines": [
-   "I'll wait here and read the paper. Come and get me when you're ready."
+   "I'll wait here and read the paper. Come and get me when you're ready.",
+   "I'll stay here. Two minutes, no more.",
+   "All right. I'll whistle if I see any police."
   ]
  },
  {
   "role": "dillinger",
   "event": "drive",
   "lines": [
-   "Everybody in! Two of you can stand on the running board!"
+   "Everybody in! Two of you can stand on the running board!",
+   "Get in. I've already planned the way out.",
+   "Everybody comfortable? Good. Let's go.",
+   "Keep the windows down, in case we have to shoot.",
+   "Somebody sit in the back and watch the road behind us."
   ]
  },
  {
   "role": "dillinger",
   "event": "cover",
   "lines": [
-   "Heads down! Get away from that window!"
+   "Heads down! Get away from that window!",
+   "Stay low! They're aiming too high!",
+   "Get behind that car, everybody!"
   ]
  },
  {
@@ -3067,7 +3848,9 @@
   "role": "dillinger",
   "event": "hurt",
   "lines": [
-   "They got me in the shoulder! I can still shoot!"
+   "They got me in the shoulder! I can still shoot!",
+   "I'm hit! Keep moving!",
+   "That one got my arm! I'm all right!"
   ]
  },
  {
@@ -3113,7 +3896,8 @@
   "role": "dillinger",
   "event": "paid",
   "lines": [
-   "Good work, everybody. Now don't spend it all in one town."
+   "Good work, everybody. Now don't spend it all in one town.",
+   "Everybody gets the same share. That's how I do it."
   ]
  },
  {
@@ -3242,28 +4026,38 @@
   "role": "floyd",
   "event": "follow",
   "lines": [
-   "Go ahead. I'll shut the gate behind us."
+   "Go ahead. I'll shut the gate behind us.",
+   "I'm coming, neighbor.",
+   "You lead. I'll keep my eyes open."
   ]
  },
  {
   "role": "floyd",
   "event": "hold",
   "lines": [
-   "I'll sit here on the step until you get back."
+   "I'll sit here on the step until you get back.",
+   "I'll wait here. Nobody looks twice at a farmer.",
+   "All right. Call me if there's trouble."
   ]
  },
  {
   "role": "floyd",
   "event": "drive",
   "lines": [
-   "Get in, folks. This car's old, but she runs fine."
+   "Get in, folks. This car's old, but she runs fine.",
+   "Is everybody in? Then I'll take the farm road.",
+   "Mind the eggs on the back seat. A lady gave them to us.",
+   "Let's go. I want to be out of town before dark.",
+   "Close the door hard, or it opens on the corners."
   ]
  },
  {
   "role": "floyd",
   "event": "cover",
   "lines": [
-   "Get down behind that trough!"
+   "Get down behind that trough!",
+   "Keep down, neighbor! They're still shooting!",
+   "Get behind that wall and stay there!"
   ]
  },
  {
@@ -3286,7 +4080,9 @@
   "role": "floyd",
   "event": "hurt",
   "lines": [
-   "They got me in the ankle! I can still walk!"
+   "They got me in the ankle! I can still walk!",
+   "I'm shot, but I can keep going!",
+   "They hit me in the arm!"
   ]
  },
  {
@@ -3332,7 +4128,8 @@
   "role": "floyd",
   "event": "paid",
   "lines": [
-   "I'm giving half of mine to the folks who hid us."
+   "I'm giving half of mine to the folks who hid us.",
+   "That's three years' wages for a farm hand."
   ]
  },
  {
@@ -3468,28 +4265,38 @@
   "role": "nelson",
   "event": "follow",
   "lines": [
-   "All right, I'm coming! Walk faster!"
+   "All right, I'm coming! Walk faster!",
+   "Fine, you lead. Don't get us lost.",
+   "I'm behind you! Go!"
   ]
  },
  {
   "role": "nelson",
   "event": "hold",
   "lines": [
-   "You want me to wait here? Fine, but hurry up!"
+   "You want me to wait here? Fine, but hurry up!",
+   "I hate waiting. Be quick!",
+   "All right, but I'm not staying here all day!"
   ]
  },
  {
   "role": "nelson",
   "event": "drive",
   "lines": [
-   "Get in! Come on, get in! I'm leaving!"
+   "Get in! Come on, get in! I'm leaving!",
+   "Shut the door! We should've left already!",
+   "I'm driving, so nobody tell me how to do it!",
+   "Hold tight! I don't slow down for anybody!",
+   "Who left mud on this seat?"
   ]
  },
  {
   "role": "nelson",
   "event": "cover",
   "lines": [
-   "Get down, or you'll get shot!"
+   "Get down, or you'll get shot!",
+   "Get your head down, stupid!",
+   "Get over here! You're standing in the open!"
   ]
  },
  {
@@ -3513,7 +4320,9 @@
   "role": "nelson",
   "event": "hurt",
   "lines": [
-   "You shot me! I'll kill you for that!"
+   "You shot me! I'll kill you for that!",
+   "They hit me! I'll get them for that!",
+   "It's only my arm! Keep shooting!"
   ]
  },
  {
@@ -3559,7 +4368,8 @@
   "role": "nelson",
   "event": "paid",
   "lines": [
-   "Count it again. I think my share's short."
+   "Count it again. I think my share's short.",
+   "That's better. I'm sending some of this to Helen."
   ]
  },
  {
@@ -3695,28 +4505,38 @@
   "role": "kelly",
   "event": "follow",
   "lines": [
-   "You go first, and I'll follow with the machine gun."
+   "You go first, and I'll follow with the machine gun.",
+   "I'm right behind you. You first, please.",
+   "All right. Are you sure it's safe?"
   ]
  },
  {
   "role": "kelly",
   "event": "hold",
   "lines": [
-   "I'll guard this spot. Shout if you need me."
+   "I'll guard this spot. Shout if you need me.",
+   "Me? Alone? All right, but hurry back.",
+   "I'll stay here and look dangerous."
   ]
  },
  {
   "role": "kelly",
   "event": "drive",
   "lines": [
-   "All aboard! Be careful of the machine gun!"
+   "All aboard! Be careful of the machine gun!",
+   "Make some room, please. This gun case is big.",
+   "Can we go now? I think that man's looking at us.",
+   "I'll sit in the back with the machine gun.",
+   "Does anybody else feel sick in this car?"
   ]
  },
  {
   "role": "kelly",
   "event": "cover",
   "lines": [
-   "Come over here! They can't hit us behind this!"
+   "Come over here! They can't hit us behind this!",
+   "Get down! They're really shooting!",
+   "Is there room behind there for me too?"
   ]
  },
  {
@@ -3740,7 +4560,9 @@
   "role": "kelly",
   "event": "hurt",
   "lines": [
-   "They shot me! They really shot me!"
+   "They shot me! They really shot me!",
+   "I'm hit! Is it deep? I can't look!",
+   "Ow! They shot my arm!"
   ]
  },
  {
@@ -3785,7 +4607,8 @@
   "role": "kelly",
   "event": "paid",
   "lines": [
-   "I'll take two shares. One's for me, and one's for Kathryn."
+   "I'll take two shares. One's for me, and one's for Kathryn.",
+   "Kathryn's going to be very happy with this."
   ]
  },
  {
@@ -3921,28 +4744,38 @@
   "role": "ma_barker",
   "event": "follow",
   "lines": [
-   "I'm coming, but don't go too fast. My knees hurt."
+   "I'm coming, but don't go too fast. My knees hurt.",
+   "Wait for me, dear. I'm not as young as you.",
+   "All right, I'm behind you."
   ]
  },
  {
   "role": "ma_barker",
   "event": "hold",
   "lines": [
-   "I'll sit here and knit. Nobody will suspect an old woman."
+   "I'll sit here and knit. Nobody will suspect an old woman.",
+   "I'll wait here, dear. Be careful.",
+   "All right. I'll watch the street for you."
   ]
  },
  {
   "role": "ma_barker",
   "event": "drive",
   "lines": [
-   "Wipe your feet and get in the car."
+   "Wipe your feet and get in the car.",
+   "Has everybody been to the bathroom? Then we can go.",
+   "Put that gun on the floor, dear, not on my lap.",
+   "I'll sit in front. My back hurts.",
+   "Count the bags before we leave, please."
   ]
  },
  {
   "role": "ma_barker",
   "event": "cover",
   "lines": [
-   "Get down behind the stove! It's iron, so it'll stop bullets!"
+   "Get down behind the stove! It's iron, so it'll stop bullets!",
+   "Heads down, all of you!",
+   "Stay behind that wall, dear, and don't be brave!"
   ]
  },
  {
@@ -3966,7 +4799,9 @@
   "role": "ma_barker",
   "event": "hurt",
   "lines": [
-   "They shot me in the hip!"
+   "They shot me in the hip!",
+   "They shot me! At my age!",
+   "My arm! Somebody bring me a clean cloth!"
   ]
  },
  {
@@ -4012,7 +4847,8 @@
   "role": "ma_barker",
   "event": "paid",
   "lines": [
-   "Everybody gets the same. I'm keeping one dollar for groceries."
+   "Everybody gets the same. I'm keeping one dollar for groceries.",
+   "Don't waste it. Put half of it away for the winter."
   ]
  },
  {
@@ -4148,28 +4984,38 @@
   "role": "st_clair",
   "event": "follow",
   "lines": [
-   "You go first, please. I will watch who follows us."
+   "You go first, please. I will watch who follows us.",
+   "Very well. I am behind you.",
+   "I am coming. Do not run, please. It draws attention."
   ]
  },
  {
   "role": "st_clair",
   "event": "hold",
   "lines": [
-   "I shall wait here. Please do not be late."
+   "I shall wait here. Please do not be late.",
+   "Very well. I will stay here and watch the door.",
+   "I will give you five minutes. Then I shall come myself."
   ]
  },
  {
   "role": "st_clair",
   "event": "drive",
   "lines": [
-   "Drive carefully, please. I do not want blood on this coat."
+   "Drive carefully, please. I do not want blood on this coat.",
+   "Please open the door for me. Thank you.",
+   "I will sit in the back. You may drive.",
+   "We are late. Let us go, please.",
+   "Is there a blanket? This seat is not clean."
   ]
  },
  {
   "role": "st_clair",
   "event": "cover",
   "lines": [
-   "Get behind the marble! Bullets go through wood!"
+   "Get behind the marble! Bullets go through wood!",
+   "Keep your head down, please!",
+   "Come behind this wall, quickly!"
   ]
  },
  {
@@ -4193,7 +5039,9 @@
   "role": "st_clair",
   "event": "hurt",
   "lines": [
-   "Mon Dieu! They have shot me in the arm!"
+   "Mon Dieu! They have shot me in the arm!",
+   "They have hit me! It is only my shoulder.",
+   "I am bleeding! Give me your handkerchief!"
   ]
  },
  {
@@ -4239,7 +5087,8 @@
   "role": "st_clair",
   "event": "paid",
   "lines": [
-   "I have written down every dollar, so that nobody can say I cheated."
+   "I have written down every dollar, so that nobody can say I cheated.",
+   "Good. I shall keep the accounts, so that everybody gets a fair share."
   ]
  },
  {
@@ -5047,19 +5896,16 @@
    "Hello. I haven't seen you in town before.",
    "Hello there. Are you staying in town or passing through?",
    "Hello. Are you looking for somebody?",
-   "Watch out for that step. It's broken.",
    "Excuse me, do you know what time it is?",
    "Hello. Nice to see a new face here.",
    "Do you need directions? I've lived here all my life.",
    "Hello. The cafe has good pie, if you're hungry.",
    "Hello. How are you today?",
    "If you're looking for work, there isn't any here. I've asked everywhere.",
-   "Is that your car? You don't see many like that here.",
    "Hello. You can sit down here, if you like. I don't mind company.",
    "I'm sorry, I thought you were somebody I know.",
    "Have you come far?",
-   "Hello. Somebody dropped a glove here. Is it yours?",
-   "There's a water pump round the corner, if you're thirsty."
+   "Hello. Can I help you?"
   ]
  },
  {
@@ -5068,18 +5914,28 @@
   "lines": [
    "Good evening.",
    "Good evening. It's late to be out walking.",
-   "I couldn't sleep, so I came out for a walk.",
+   "I always take a walk after supper.",
    "If you want a train, the station's closed until morning.",
    "Good evening. I'm just locking up.",
    "Oh! You frightened me. I didn't see you there.",
    "Good evening. Do you know if the cafe's still open?",
    "I'm on my way home from work. I work late on weekdays.",
-   "Good evening. The street lamp on this corner has been out all week.",
+   "Good evening. Do you live near here?",
    "I'm looking for my cat. She's black, so it isn't easy.",
    "Good night. I'm going home to bed.",
    "Listen. You can hear the train from here at night.",
    "Good evening. Can you smell bread? The baker starts work at night.",
-   "I only came out to post a letter."
+   "I only came out to post a letter.",
+   "Good evening. Did you enjoy your day?",
+   "I'm waiting for the last bus.",
+   "Good evening. Can I walk with you? I don't like going alone.",
+   "My brother works at night. I just took him his supper.",
+   "It's so quiet at this hour.",
+   "Good evening. Be careful. There aren't many lamps on this street.",
+   "I had supper with my sister, and we talked too long.",
+   "Good evening. I hope you have somewhere to sleep.",
+   "I can't stay out. I have to get up at five.",
+   "Good evening. Is there still music at the dance hall?"
   ]
  },
  {
@@ -5383,7 +6239,7 @@
    "If you're trying to avoid the police, stay away from the {dir} side of town.",
    "I just saw {n} policemen {dir} of here.",
    "There are police {dir} of here. They're stopping cars.",
-   "{n} officers went {dir} a few minutes ago. They looked like they were in a hurry."
+   "I saw {n} officers go {dir} a few minutes ago. They were in a hurry."
   ]
  },
  {
@@ -5391,12 +6247,11 @@
   "event": "tip_clear",
   "lines": [
    "I haven't seen any police today.",
-   "There aren't any police here now. They usually come by at noon.",
-   "The street's quiet. I haven't seen a police car all morning.",
-   "I think the police are all at lunch.",
+   "There aren't any police here now, but they do come by.",
+   "It's quiet. I haven't seen a police car for hours.",
+   "I don't think there are any police near here.",
    "No, there's nobody from the police here.",
-   "There was a deputy here earlier, but he went home.",
-   "You won't meet any police on this street. They never come here.",
+   "There was a deputy here earlier, but he's gone.",
    "I saw a policeman yesterday, but not today."
   ]
  },
@@ -5460,7 +6315,7 @@
    "The police are {dir} of here. Go the other way!",
    "Stop! Don't go {dir}! The police are there!",
    "You have to leave! I can see police {dir} of here!",
-   "Be careful! {n} policemen are coming from the {dir}!",
+   "Be careful! I saw {n} policemen {dir} of here!",
    "Turn round! There's a police car {dir} of here!"
   ]
  },
@@ -5703,14 +6558,14 @@
   "role": "civilian",
   "event": "body",
   "lines": [
-   "Somebody bring a blanket and cover him.",
-   "Has anybody told his family yet?",
-   "There's somebody lying there! Is he dead?",
-   "He isn't breathing. We need a doctor!",
+   "Somebody bring a blanket. We can't leave a body like that.",
+   "Does anybody know the family? Somebody has to tell them.",
+   "There's somebody lying there! Are they dead?",
+   "We need a doctor! Quickly!",
    "Oh, no. There's so much blood.",
    "Don't let the children see this.",
    "Who did this? Did anybody see it?",
-   "We can't leave him lying in the street."
+   "Did you know the person who's lying there?"
   ]
  },
  {
@@ -5810,7 +6665,7 @@
   "role": "civilian",
   "event": "cold",
   "lines": [
-   "There's a fire burning in a barrel by the station. You can warm your hands there.",
+   "I can see my own breath.",
    "I can't feel my fingers.",
    "We're all sleeping in the kitchen, because of the stove.",
    "Have you got gloves? You'll need them today.",
@@ -6049,15 +6904,17 @@
    "Good morning. Did you sleep well?",
    "Good morning. You're up early.",
    "Good morning. If you're selling something, I don't need it.",
-   "Good morning. The stores don't open until eight.",
+   "Good morning. It's been quiet here so far.",
    "Good morning. I'm on my way to work."
   ]
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.man",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "man"
+  },
   "lines": [
    "I've walked all over town today, and nobody needs a carpenter.",
    "Would you have a match? Mine are wet.",
@@ -6068,9 +6925,11 @@
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.woman",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "woman"
+  },
   "lines": [
    "I'm waiting for my sister. Have you seen a lady in a green hat?",
    "Hello. I only came out to buy thread, and now I've bought soap too.",
@@ -6081,9 +6940,11 @@
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.farmer",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "farmer"
+  },
   "lines": [
    "Hello. I've driven in to sell my eggs.",
    "I came to town for nails, and they've gone up again.",
@@ -6093,9 +6954,11 @@
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.worker",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "worker"
+  },
   "lines": [
    "I just finished my shift. I'm going home to sleep.",
    "They've cut our hours again, so I'm only working three days a week.",
@@ -6105,9 +6968,11 @@
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.banker",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "banker"
+  },
   "lines": [
    "Good day. I'm sorry, I'm late for a meeting.",
    "People here won't say hello to me any more. I work at a bank.",
@@ -6116,20 +6981,24 @@
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.waitress",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "waitress"
+  },
   "lines": [
-   "I've been on my feet since six this morning.",
+   "My feet hurt. I have to stand all day in this job.",
    "I get off work at nine, and then I have to walk home.",
    "Come into the cafe sometime. The soup's a nickel."
   ]
  },
  {
   "role": "civilian",
-  "event": "greet.",
+  "event": "greet.woman_country",
   "base": "greet",
-  "when": {},
+  "when": {
+   "who": "woman_country"
+  },
   "lines": [
    "Hello. Would you like to buy some butter? I made it yesterday.",
    "I only come to town once a month. It's noisy, isn't it?",
@@ -6217,14 +7086,16 @@
   },
   "lines": [
    "Hello. Are you from the city? We don't see many visitors here.",
-   "Hello. Don't drink from that well. It isn't clean."
+   "Hello. We're used to seeing the same people here every day."
   ]
  },
  {
   "role": "civilian",
-  "event": "greet_warm.",
+  "event": "greet_warm.woman",
   "base": "greet_warm",
-  "when": {},
+  "when": {
+   "who": "woman"
+  },
   "lines": [
    "My husband doesn't approve of you, but I do."
   ]
@@ -6244,9 +7115,11 @@
  },
  {
   "role": "civilian",
-  "event": "rain.",
+  "event": "rain.farmer",
   "base": "rain",
-  "when": {},
+  "when": {
+   "who": "farmer"
+  },
   "lines": [
    "I hope it rains all week. My field needs it."
   ]

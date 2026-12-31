@@ -1,0 +1,237 @@
+"""What each step of build_all.py is made from: its scripts, the data they read and the art. A step whose sources are the same as last time is left out.
+Plain Python without Unreal. Saved/BCImport/steps.json keeps what was built from what.
+
+A computer that built everything before this file existed has no such list. from_history() then makes it from the editor's log, which says when each step ran, and from git,
+which knows which commit was checked out at that hour. Where anything is in doubt the step runs again."""
+import ast
+import calendar
+import glob
+import hashlib
+import json
+import os
+import re
+import subprocess
+import time
+
+PYTHON, DATA = 'Content/Python', 'Content/Data'
+# Folders of SourceArt a step reads or depends on. import_art: everything except these.
+NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference', 'people'}
+ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
+           combat=['weapons'], interaction=['weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
+           stage=['nature', 'materials'], import_art=None)
+# art-<name> of GitHub -> its folders, where they are not the same.
+BRANCH = {'surfaces': ['materials'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}
+# What proves that a step has left something. Without it the step runs, whatever the list says.
+MADE = dict(slice='Slice/L_Grapevine.umap', characters='Characters/DA_AnimSet.uasset', ai='AI', audio='Audio', environment='Environment', materials='Materials', import_art='Art')
+
+
+def step_name(step):
+    return step.split('.')[0]
+
+
+def modules(step, read):
+    """The step's own script and all of bc/ that it uses: name -> text."""
+    found, todo = {}, [step_name(step)]
+    while todo:
+        name = todo.pop()
+        if name in found:
+            continue
+        text = read(f'{PYTHON}/bc/{name}.py')
+        if text is None:
+            continue
+        found[name] = text.decode('utf-8', 'replace')
+        for line in re.findall(r'^\s*from bc import (.+)$', found[name], re.M):
+            todo += [part.split(' as ')[0].strip(' ();') for part in line.split('#')[0].split(';')[0].split(',')]
+    return found
+
+
+def plain(text):
+    """A script without comments, layout and descriptions, so that a better sentence does not build a town."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return text
+    for node in ast.walk(tree):
+        body = getattr(node, 'body', None)
+        if isinstance(body, list) and body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], 'value', None), ast.Constant) and isinstance(body[0].value.value, str):
+            body[0].value = ast.Constant(value='')
+    return ast.dump(tree)
+
+
+def data_files(texts, listed):
+    """Every file of Content/Data whose name stands in one of the scripts, with or without its ending. listed: all paths below Content/Data."""
+    words = {w for text in texts for w in re.findall(r"""['"]([\w./-]+)['"]""", text)}
+    words |= {w.rsplit('/', 1)[-1] for w in words}
+    out = []
+    for path in listed:
+        name = path.rsplit('/', 1)[-1]
+        stem, _, end = name.rpartition('.')
+        # A bare word counts only for the lists of the map: 'missions' or 'radio' are words of their own.
+        if end in ('json', 'bcz') and (name in words or ('/World/' in path and stem in words)):
+            out.append(path)
+    return sorted(out)
+
+
+def art_of(step, project):
+    """Names and sizes of the art, and which delivery of GitHub it is."""
+    name = step_name(step)
+    if name not in ART:
+        return ''
+    root, wanted = os.path.join(project, 'SourceArt'), ART[name]
+    if not os.path.isdir(root):
+        return ''
+    folders = [d for d in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root, d)) and (d in wanted if wanted is not None else d not in NOT_ART and not d.startswith('.'))]
+    rows = []
+    for folder in folders:
+        for here, dirs, files in os.walk(os.path.join(root, folder)):
+            dirs.sort()
+            rows += ['%s %d' % (os.path.relpath(os.path.join(here, f), root), os.path.getsize(os.path.join(here, f))) for f in sorted(files) if not f.startswith('.')]
+    for mark in marks(project, folders):
+        with open(mark) as f:
+            rows.append(os.path.basename(mark) + ' ' + f.read().strip())
+    return '\n'.join(rows)
+
+
+def marks(project, folders):
+    out = []
+    for mark in sorted(glob.glob(os.path.join(project, 'SourceArt', '.fetched-*'))):
+        name = os.path.basename(mark)[len('.fetched-'):]
+        if set(BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))) & set(folders):
+            out.append(mark)
+    return out
+
+
+def key(step, read, listed, project):
+    texts = modules(step, read)
+    h = hashlib.sha1(art_of(step, project).encode())
+    for name in sorted(texts):
+        h.update((name + plain(texts[name])).encode())
+    for path in data_files(texts.values(), listed):
+        h.update(path.encode() + hashlib.sha1(read(path) or b'').digest())
+    return h.hexdigest()
+
+
+# ================================================================ now
+def reader(project):
+    def read(path):
+        try:
+            with open(os.path.join(project, path), 'rb') as f:
+                return f.read()
+        except OSError:
+            return None
+    return read
+
+
+def listing(project):
+    out = []
+    for here, _, files in os.walk(os.path.join(project, DATA)):
+        out += [os.path.relpath(os.path.join(here, f), project).replace(os.sep, '/') for f in files]
+    return sorted(out)
+
+
+def now(step, project):
+    return key(step, reader(project), listing(project), project)
+
+
+def there(step, project):
+    made = MADE.get(step_name(step))
+    return made is None or os.path.exists(os.path.join(project, 'Content', 'Generated', made))
+
+
+def path_of(project):
+    return os.path.join(project, 'Saved', 'BCImport', 'steps.json')
+
+
+def load(project):
+    try:
+        with open(path_of(project), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def save(project, steps):
+    os.makedirs(os.path.dirname(path_of(project)), exist_ok=True)
+    with open(path_of(project) + '.new', 'w', encoding='utf-8') as f:
+        json.dump(steps, f, indent=0, sort_keys=True)
+    os.replace(path_of(project) + '.new', path_of(project))
+
+
+# ================================================================ how a person is dressed
+# These functions decide what a person looks like. As long as they stay the same nobody is dressed again, whatever else changes in the two files.
+DRESS = dict(characters=['kind_of', 'slot_of', 'colour_of', 'colour_in_file', 'allow_on_people', 'instance_for', 'living', 'dress', 'ready_hat', 'steps_of', 'import_levels', 'thin_out', 'part_name', 'build_body',
+                         'FACES', 'PERSON', 'PERSON_SCREEN', 'SCREEN', 'ONE_MESH'],
+             materials=['person', 'face_place'])
+
+
+def dress_key(read):
+    h = hashlib.sha1()
+    for name, wanted in DRESS.items():
+        text = (read(f'{PYTHON}/bc/{name}.py') or b'').decode('utf-8', 'replace')
+        # How something is saved does not change how it looks.
+        text = re.sub(r'(LIB\.save_loaded_asset|keep\.later)\(', 'SAVE(', text)
+        for node in ast.parse(text).body:
+            names = [node.name] if isinstance(node, ast.FunctionDef) else [t.id for t in node.targets if isinstance(t, ast.Name)] if isinstance(node, ast.Assign) else []
+            if set(names) & set(wanted):
+                h.update(plain(ast.unparse(node)).encode())
+    return h.hexdigest()[:16]
+
+
+# ================================================================ before there was a list
+def git(project, *words):
+    r = subprocess.run(['git', '-C', project, *words], capture_output=True, timeout=60)
+    return r.stdout if r.returncode == 0 else None
+
+
+def runs(project):
+    """step -> (start, end) in seconds since 1970, of the last time it ended well."""
+    out = {}
+    for log in glob.glob(os.path.join(project, 'Saved', 'Logs', 'bc_assets*.log')) + glob.glob(os.path.join(project, 'Saved', 'Logs', 'by_time_steps*.log')):
+        with open(log, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                m = re.match(r'\[(\d{4})\.(\d\d)\.(\d\d)-(\d\d)\.(\d\d)\.(\d\d).*build_all: finished ([\w.]+) (\d+) s', line)
+                if m:
+                    end = calendar.timegm(tuple(int(v) for v in m.groups()[:6]))
+                    if end > out.get(m.group(7), (0, 0))[1]:
+                        out[m.group(7)] = (end - int(m.group(8)) - 1, end)
+    return out
+
+
+def from_history(project):
+    """The list for a computer that has none. Empty when git or the logs do not say enough."""
+    past = []
+    for line in (git(project, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
+        m = re.match(r'(\w+) .*@\{(\d+)\}', line)
+        if m:
+            past.append((int(m.group(2)), m.group(1)))
+    top = (git(project, 'rev-parse', '--show-prefix') or b'').decode().strip()
+    steps, seen = {}, {}
+
+    def commit(when):
+        return next((c for t, c in past if t <= when), None)
+
+    def look(c):
+        """Reads from that commit; asks git once for each file."""
+        if c not in seen:
+            kept = {}
+
+            def read(path):
+                if path not in kept:
+                    kept[path] = git(project, 'show', f'{c}:{top}{path}')
+                return kept[path]
+            names = (git(project, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
+            seen[c] = read, sorted(names)
+        return seen[c]
+    for step, (start, end) in runs(project).items():
+        first, last = commit(start), commit(end)
+        folders = ART.get(step, [])
+        folders = [d for d in os.listdir(os.path.join(project, 'SourceArt'))] if folders is None and os.path.isdir(os.path.join(project, 'SourceArt')) else folders or []
+        if not first or any(os.path.getmtime(m) > start for m in marks(project, folders)):
+            continue
+        made = key(step, *look(first), project)
+        if first != last and key(step, *look(last), project) != made:
+            continue
+        steps[step] = made
+        if step == 'characters':
+            steps['dress'] = dress_key(look(first)[0])
+    return steps

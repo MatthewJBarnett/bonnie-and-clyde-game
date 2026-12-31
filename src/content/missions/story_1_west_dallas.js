@@ -126,7 +126,7 @@ mission(C,'st_01b_good_cup','The Cup on the Drainer','12 February 1930','st_01_h
    shot('parker_house',[8,1.8,12],'parker_house',4,`emma: Clyde fell asleep on my sofa after supper last night, Bonnie. I didn't have the heart to wake him.`,{to:[-3,0,-3]}),
    shot('@emma',[.8,1.5,1.7],'@emma',4,`emma: But there's been a police car at the corner since five o'clock this morning. What do the police want from him?`,{near:'parker_house',fov:34})],
    {music:'tension',spawn:[who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker'),ped('clyde_guest','clyde',I('parker_house',-2,1),{name:'Clyde Barrow',behavior:'sit',essential:true}),who('teller','Capt. Roy Teller','deputy',R('parker_house',30),'roy_teller',{faction:'civilian'}),ped('detective','deputy',R('parker_house',33),{name:'Detective',faction:'civilian',essential:true}),parked('police_car','ford_police','parker_house',34)],place:[act('bonnie',I('parker_house',2,2),'emma')]}),
-  use('@clyde_guest','Shake Clyde awake','Wake Clyde quietly, so that the police do not hear you',{hold:1.2,say:`bonnie: Clyde, wake up. There are two policemen outside in a car.
+  use('@clyde_guest','Shake Clyde awake','Wake Clyde',{hold:1.2,say:`bonnie: Clyde, wake up. There are two policemen outside in a car.
    clyde: They want me for some cars I stole last year. I'll climb out of the back window.
    emma: They'd see you. And first get those tools and keys out of my kitchen, or they'll arrest all three of us!`}),
   st('collect',{keys:['gd_iron','gd_key','gd_plate'],timeLimit:55,checkpoint:true,objective:'Clyde has left things here that car thieves use. Hide all three before the police come to the door',onFail:{flags:{st_tools_found:true}},
@@ -192,7 +192,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   ...branch([['st_gun_pie',talk(`turnkey: The pistol was in the pie! I ate a slice of it!
    clyde: I don't want to hurt you, Mr. Aldous. Just give me the keys.`)]],[talk(`turnkey: Your girl was shaking when I searched her. I should have known that she was hiding a gun.
    clyde: I don't want to hurt you, Mr. Aldous. Just give me the keys.`)]),
-  st('sneak',{at:B('dallas_court',4,8),detectors:['night_guard_0','night_guard_1'],objective:'Leave through the back of the jail, past the guards',spawn:[ped('night_guard','guard',I('dallas_court',-4,3),{behavior:'guard',count:2,spread:9})],failIf:[{kills:1}]}),
+  st('sneak',{at:B('dallas_court',4,8),detectors:['night_guard_0','night_guard_1'],checkpoint:true,failMessage:'The guards have seen you.',objective:'Leave through the back of the jail without the guards seeing you',spawn:[ped('night_guard','guard',I('dallas_court',-4,3),{behavior:'guard',count:2,spread:9})],failIf:[{detected:true},{kills:1}]}),
   st('steal',{vehicle:'green_ford',objective:'Steal the green Ford in the side street',spawn:[parked('green_ford','ford_model_a','dallas_court',45,{color:0x2f4a38,locked:false})],onDone:{places:{dallas_court:{guarded:true}}}}),
   st('race',{checkpoints:[R('dallas_cafe',0),R('dallas_bank',0),R('dallas_police',0),R('dallas_court',-15)],laps:1,rivals:[],timeLimit:130,failMessage:'The police have found the stolen Ford.',inVehicle:true,objective:'Drive out of downtown. It is dark, and in this rain every street looks the same',heat:1,music:'chase',checkpoint:true,say:`Cellmate: We need to get to the freight yard and jump on a train! Turn left!
    clyde: I can't see the street signs. I thought the yard was the other way.
@@ -337,7 +337,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    clyde: I don't want anybody to get hurt.
    raymond: Nobody will. He's an old man. He'll open the safe, and we'll leave.`,{spawn:[ped('frankie','drifter',F('wd_camp',3,4),{name:'Frankie Pell',essential:true}),parked('wait_car','ford_v8_b400','wd_camp',14)]}),
   st('enter',{vehicle:'wait_car',objective:'Get behind the wheel'}),
-  go('grapevine_store','Drive to Grapevine and look at the store before it closes',{checkpoint:true,inVehicle:true}),
+  go('grapevine_store','Drive to Grapevine and look at the store while it is still open',{checkpoint:true,inVehicle:true}),
   use('@priddy','Buy guitar strings','Go in as a customer and find out where the safe is',{hold:1,spawn:[ped('priddy','man_town',I('grapevine_store',2,-2),{name:'Walter Priddy',behavior:'work',essential:true}),ped('mrs_priddy','woman_town',I('grapevine_store',-2,-3),{name:'Ada May Priddy',behavior:'work',essential:true})]}),
   talk(`priddy: Good afternoon. I know you, you're Buck Barrow's brother. How is he?
    clyde: He's in prison, Mr. Priddy.
@@ -355,7 +355,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    ['horn','Sound the horn once, to warn Raymond and Frankie','',{st_touched_horn:true}],
    ['lead','Drive past him with one headlight off, so that he comes after you','lead',{st_led_constable:true}]],{timeLimit:15,spawn:[ped('nightman','deputy',R('grapevine_store',34,4),{name:'Night constable',behavior:'wander',faction:'civilian',essential:true})]}),
   jump('shot'),
-  label('lead'),go(R('grapevine_store',-60),'Drive slowly, so that the policeman follows you',{inVehicle:true,say:`nightman: Stop, please, son. Your left headlight is broken.
+  label('lead'),go(R('grapevine_store',-60),'Drive away from the store, so that the policeman follows you',{inVehicle:true,say:`nightman: Stop, please, son. Your left headlight is broken.
    clyde: Thank you, Officer. It's my brother's car. I'll tell him to repair it.`}),
   label('shot'),
   cut('',[shot('grapevine_store',[-13,1.6,20],'grapevine_store',4,'',{lookUp:3,fov:36}),
@@ -431,7 +431,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
   st('collect',{keys:['wind_a','wind_b'],timeLimit:40,checkpoint:true,music:'tension',objective:'The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him',failMessage:'The policemen have seen Clyde behind the line.',spawn:[{...thing('wind_a','bandage',B('parker_house',-3,19),'A sheet in the grass'),quest:true},{...thing('wind_b','bandage',B('parker_house',-9,11),'A sheet by the fence'),quest:true}],say:`clyde: Bonnie, it's me.
    bonnie: Keep your head down, and stay behind the sheets.`}),
   label('cross'),
-  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
+  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',arriveLate:true,onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
    bonnie: Not now, Clyde. Go inside.`}),
   ...branch([['st_beans_again',[talk(`post_c: There's a hat in that bean field! Is there somebody in there?
    emma: That's only the scarecrow, Officer!`),go(B('parker_house',-15,32),'Clyde is hiding in the beans again. Take the basket and go to him, as if you were picking beans',{onFoot:true,radius:4,say:`bonnie: I'm only picking beans for supper, Officer!`})]]]),
@@ -470,7 +470,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    clyde: Raymond, he's leaving us alone. Take your hand off the gun.`}),jump('said'),
   label('charm'),talk(`deputy_cobb: My wife Edna baked the peach pie. She's over there, in the blue dress. You should try some.
    clyde: Thank you, Officer, we will. Raymond, he's only being friendly. Take your hand off the gun.`),jump('said'),
-  label('walk'),go(R('stringtown_dance',24),'Walk to the car, and do not run',{onFoot:true,radius:5,say:`clyde: We were just leaving, Officer.
+  label('walk'),go(R('stringtown_dance',24),'Walk to the car',{onFoot:true,radius:5,say:`clyde: We were just leaving, Officer.
    deputy_cobb: Then drive carefully. The road is bad after the bend.
    clyde: Come on, Raymond. Now.`}),
   label('said'),

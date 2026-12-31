@@ -836,13 +836,13 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    { type:'eliminate', keys:['bath_0','bath_1'], objective:'Vail\'s deputies have heard you. Knock them out', say:[['blanche','Don\'t shoot them, Clyde! Use your fists!',{any:'Don\'t shoot them! Use your fists!'}]] },
 
    label('storm'),
-   { type:'survive', seconds:45, weather:'duststorm', checkpoint:true, music:'tension', objective:'A dust storm has hit the town. Take shelter until the worst has passed',
+   { type:'dialogue', with:'june', weather:'duststorm', checkpoint:true, music:'tension', objective:'A dust storm has hit the town. Somebody is calling for help beside the church',
      spawn:[who('june',near('boise_church',16,2),'idle')],
-     say:L(`june: Help! I'm a nurse! I have a truck full of milk for the children at the relief camp, and I can't see to drive!
+     lines:L(`june: Help! I'm a nurse! I have a truck full of milk for the children at the relief camp, and I can't see to drive!
       blanche: We'll drive it for you. Clyde can follow the fence posts, and I'll count them for him.
       > any: We'll drive it for you. We can follow the fence posts, and I'll count them.`) },
    { type:'enter', vehicle:'milk', checkpoint:true, objective:"Get into June Hadley's milk truck and drive", spawn:[car('milk','truck_flatbed','boise_church',18,{color:'#8c8f86'})] },
-   { type:'deliver', vehicle:'milk', at:'relief_camp', objective:'Bring the milk to the Migrant Relief Camp through the dust', failIf:[{vehicleDestroyed:'milk'}],
+   { type:'deliver', vehicle:'milk', at:'relief_camp', objective:'Bring the milk to the Migrant Relief Camp through the dust. The cans have no lids, so drive gently', failIf:[{fragile:'milk',label:'Spilled milk',message:'The milk is all over the truck.'},{vehicleDestroyed:'milk'}],
      say:L(`june: I know your face from the newspapers. You're Blanche Barrow.
       blanche: Yes. Nineteen posts, twenty. Keep to the right, there's a cow in the road!`), onDone:{sympathy:2} },
    talk(L(`june: Thank you. The children will have milk tonight. Is there anything I can do for you?
@@ -889,15 +889,12 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
    { type:'goto', at:road('dallas_police',34), radius:12, checkpoint:true, objective:'Find the truck with Eddie\'s piano outside Dallas Police Headquarters',
      spawn:[who('dunning',inside('dallas_police',2,3),'work',{weapon:'revolver',faction:'police'}),car('piano','truck_flatbed','dallas_police',14,{color:'#5a2a22',locked:true}),ped('minder','deputy','Officer minding a piano',near('dallas_police',9,2),'guard',{weapon:'revolver',faction:'police'})] },
    { type:'choice', prompt:'One officer is guarding the truck with the piano. Sergeant Dunning is at the desk inside. How do you get it?', options:[
-     {id:'pay',text:'Bonnie goes in and pays the fine to Sergeant Dunning, who is honest. Twenty-five dollars',goto:'pay',effects:{money:-25,opinions:{walt_dunning:5}}},
+     {id:'pay',text:'Lila Fontaine goes in and pays the fine to Sergeant Dunning, who is honest. Twenty-five dollars',goto:'pay',effects:{money:-25,opinions:{walt_dunning:5}}},
      {id:'steal',text:'Steal the truck',goto:'steal',effects:{heat:.5}} ]},
    label('pay'),
-   { type:'interact', key:'dunning', prompt:'Pay the fine at the desk', hold:2, checkpoint:true, objective:'Pay Sergeant Dunning at the desk inside headquarters' },
-   talk(L(`bonnie: I'd like to pay the fine for Mr. Poole's piano, please. Here's twenty-five dollars. May I have a receipt?
-    > any
-     > st_clair: I'd like to pay the fine for Mr. Poole's piano, please. Here's twenty-five dollars. I want a receipt, Sergeant, with the date on it.
+   { type:'interact', key:'dunning', prompt:'Pay the fine at the desk', hold:2, checkpoint:true, objective:'Take Lila to Sergeant Dunning at the desk inside headquarters' },
+   talk(L(`lila: I'd like to pay the fine for Mr. Poole's piano, please. Here's twenty-five dollars. May I have a receipt?
     dunning: Yes, miss. Captain Teller never writes receipts for the money he takes. I do. Here are the keys to the truck.
-    > any: Yes. Captain Teller never writes receipts for the money he takes. I do. Here are the keys to the truck.
     dunning: I'll tell you something else. The florist told the captain about a party at White Rock Lake. He'll be there by ten o'clock.`),{with:'dunning'}),
    jump('piano'),
    label('steal'),
@@ -1415,8 +1412,7 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
  sm_gang_buck_supper:{cast:['clyde','bonnie']},
  sm_gang_blanche_testimony:{cast:['clyde','bonnie'],text:{
   'Wind and dust closed':'Wind and dust closed every road at Boise City last night. Nurse June Hadley reports that some people who gave no names drove the relief milk through to the camp in the worst of it.'}},
- sm_gang_third_july:{cast:['clyde','bonnie'],limp:true,text:{
-  'Bonnie goes in':'Go in and pay the fine to Sergeant Dunning, who is honest. Twenty-five dollars'}},
+ sm_gang_third_july:{cast:['clyde','bonnie'],limp:true,text:{}},
  sm_gang_ray_marker:{cast:['clyde','bonnie'],limp:true},
  sm_gang_henry_fish:{cast:['clyde','bonnie'],limp:true},
  sm_gang_henry_dove:{cast:['clyde','bonnie'],limp:true},

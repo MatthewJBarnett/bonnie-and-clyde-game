@@ -289,14 +289,26 @@ I'm renting a market stall next to the water pump, because everybody stops there
 > say:work
 I work nine hours a day for two dollars. I'm saving to start my own business.
 I'm at work. I'm lucky to have a job at all.
+I have two more hours to work today.
+My boss says he may have to let two of us go.
+It's hard work, but it pays the rent.
+They cut my pay in the spring, but I still have the job.
+I can't talk long. My boss is watching.
 > say:odd_jobs
 They hire ten men at the gate every morning. I hope they pick me today.
+I've carried coal all morning for a dollar.
+Do you have any work for me? I can paint, and I can dig.
+I've asked at six places today. They all said no.
 > say:soup_line
 I'm waiting for free soup. I give my own food to the children.
+The line's long today. I hope there's some left when it's my turn.
+The soup's thin, but it's hot.
 > say:borrow
 I need to ask somebody for a loan, and I'm ashamed to do it.
+Do you know anybody who'd lend me ten dollars?
 > say:dice
 I'm going to play dice. I think I'll win tonight.
+I lost four dollars at dice last night. I want to win it back.
 > say:envelope
 That bar sells whiskey, so the owner pays me to keep quiet about it.
 > say:take_envelope
@@ -321,6 +333,7 @@ I'm writing to the newspaper about my robberies. How do you spell "desperado"?
 I'm writing a letter to my aunt.
 > say:call_on
 I'm going to visit somebody I like very much. Do I look all right?
+I've bought some flowers for somebody. Do you think that's too much?
 > say:ask_singer
 I'm looking for singers for the church choir. Can you sing?
 > say:practise
@@ -484,10 +497,13 @@ The police think that I robbed {p}, but it was you, wasn't it?
 I spent days planning to rob {p}, and then you robbed it first!
 > say:thanks
 I never thanked you for helping me, so thank you.
+You helped me when I needed it. Thank you.
 > say:afraid
 Please leave me alone. I don't want any trouble.
+Please go away. You frighten me.
 > say:grudge
 I haven't forgotten what you did to me. You'd better leave.
+I don't want to talk to you, after what you did.
 > say:robbed
 Take the money, then. I was saving it.
 > say:warned_you
@@ -586,6 +602,8 @@ Watch your wallet when {a} is around.
 {a} was in here with a lot of money, and showed it to everybody.
 > say:news_none
 I haven't heard any news. It's been very quiet here.
+No, I haven't heard anything new today.
+I haven't spoken to anybody yet today, so I don't know.
 > say:take
 Thank you. I need it, and I won't forget it.
 > say:lean
@@ -594,6 +612,8 @@ All right, take it! I was saving that money.
 No! I'm not giving you anything!
 > say:bye
 Goodbye. Drive safely.
+Goodbye. I have to go.
+It was good to see you. Goodbye.
 > say:share_ok
 Thank you. I trust you, so I won't count it.
 > say:share_late
@@ -608,16 +628,24 @@ Stop right there! I know that you're carrying money. Give it to me!
 > small:grocery
 to see how much eggs cost today / a string bag
 for a pound of coffee / a string bag
+to buy flour and sugar / a string bag
+to pay what I owe them / a store bill
 > small:cafe
 for a piece of pie / a newspaper
 to have lunch with a friend / a hat
+for a cup of coffee / a newspaper
+to meet my brother / a hat
 > small:bank
 to ask for another month to pay my loan / a folded letter
 to put four dollars in my account / four dollars in an envelope
+to pay back a part of my loan / a folded letter
 > small:church
 to help put out the chairs / a covered dish
+to bring some food for the poor / a covered dish
+to practise with the choir / a hymn book
 > small:hotel
 to ask for a job in the laundry / a clean apron
+to clean the rooms / a clean apron
 > small:police
 to visit my brother-in-law in jail / a paper bag with a sandwich
 > small:doctor
@@ -626,19 +654,30 @@ to get something for my cough / an empty bottle
 because my feet hurt / a loaf
 to cook supper / kindling
 to eat my supper / a covered dish
+to feed the chickens / a loaf
+to look after my mother / a covered dish
 > small:work
 to ask for a job / a lunch pail
 for the late shift / a lunch pail
+to start my shift / a lunch pail
 > small:shop
 to look at a coat / a purse with a mended clasp
 to return a pair of shoes that leak / shoes in newspaper
+to buy a birthday present / a purse with a mended clasp
 > small:barber
 for a shave before the dance / a collar in tissue paper
 > small:any
 to meet a friend / an umbrella
 to mail a letter / a letter
 for a walk / a handbag
+to visit a friend / an umbrella
+to look for work / a handbag
 > small:line
 I've come from {f}. My next stop is {t}, {y}.
 I was at {f}, and now I'm on my way to {t}, {y}.
+I'm going to {t}, {y}.
+I've just been at {f}. Now I'm going to {t}, {y}.
+I can't stay long. I'm going to {t}, {y}.
+I'm on my way from {f} to {t}, {y}.
+Do you know {t}? I'm going there {y}.
 `)];

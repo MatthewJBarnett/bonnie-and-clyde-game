@@ -16,11 +16,14 @@ def ground(b, m, rx, ry, top, seed, sink=.16, n=40):
         z = top * (1 - d ** 4) - sink * d ** 5 + sum(h * math.exp(-((x - a) ** 2 + (y - c) ** 2) / s ** 2) for a, c, s, h in q) * (1 - d ** 3) + .018 * math.sin(x * 7.3 + y * 2.1) * math.sin(y * 5.7) * (1 - d)
         return x, y, z
     b.mat(m).grid(lambda u, v: f(u, 1 - v), n * 2, n // 2, wu=6.28 * max(rx, ry), wv=max(rx, ry))
+    def height(x, y):
+        t = math.atan2(y / ry, x / rx) % (2 * pi); edge = 1 + sum(a * math.sin(k * t + p) for p, a, k in ph); return f(t / 2 / pi, min(1, math.hypot(x / rx, y / ry) / edge))[2]
+    return height
 
 def mud_ground(b):
     """Ground after two years of oil: mud with wheel ruts, and pools of crude."""
-    ground(b, 'mud', 6.2, 7.4, .07, 5); r = random.Random(8)
-    for x, y, s in ((-2.6, 3.1, 1.3), (3.3, -1.8, 1.0), (1.2, 4.9, .8), (-3.5, -4.0, 1.1)): ph = [(r.uniform(0, 6.28), r.uniform(.08, .2), k) for k in (2, 3, 4)]; b.mat('mirror_black').prism([(math.cos(t) * s * (1 + sum(a * math.sin(k * t + p) for p, a, k in ph)), math.sin(t) * s * .7 * (1 + sum(a * math.sin(k * t + p) for p, a, k in ph))) for t in [2 * pi * i / 36 for i in range(36)]], (x, y, .066), X, Y, .02)
+    height = ground(b, 'mud', 6.2, 7.4, .07, 5); r = random.Random(8)
+    for x, y, s in ((-2.3, 2.6, 1.1), (2.6, -1.6, .9), (1.6, 3.6, .7), (-2.6, -2.9, .9), (3.4, 1.4, .5)): ph = [(r.uniform(0, 6.28), r.uniform(.08, .2), k) for k in (2, 3, 4)]; b.mat('mirror_black').prism([(math.cos(t) * s * (1 + sum(a * math.sin(k * t + p) for p, a, k in ph)), math.sin(t) * s * .7 * (1 + sum(a * math.sin(k * t + p) for p, a, k in ph))) for t in [2 * pi * i / 36 for i in range(36)]], (x, y, sum(height(x + s * .5 * math.cos(q), y + s * .35 * math.sin(q)) for q in range(6)) / 6 - .004), X, Y, .02)
     for x in (-.75, .75): [b.mat('floorwood').box((x + b.r.uniform(-.1, .1), -6.4 + i * .62, .09), (b.r.uniform(1.0, 1.35), .24, .05), rot=b.r.uniform(-.12, .12)) for i in range(9)]      # a plank road to the well
 
 def pipe_stack(b):
@@ -52,7 +55,7 @@ def oil_tank_wood(b):
     b.mat('grey_iron').lathe([(.30, 3.88), (.30, 4.05), (.33, 4.06), (.0, 4.12)], (.9, -.9, 0), Z, seg=16); b.mat('rusty').tube([(0, -2.4, .5), (0, -2.9, .5), (.3, -3.3, .3), (1.4, -3.9, .08)], .05); b.mat('grey_iron').box((0, -2.62, .5), (.24, .2, .24), ch=.03); b.lathe([(.13, -.012), (.15, 0), (.13, .012), (.115, 0), (.13, -.012)], (0, -2.62, .84), Z, seg=16)
     for i in range(13): z = .3 + i * .28; a = -.5 + i * .012; T(b, turn(2.52, a, z) + V((0, -.25, 0)), turn(2.52, a, z) + V((0, .25, 0)), .04, .05, 'oldwood')
     for s in (-1, 1): T(b, turn(2.52, -.5) + V((0, s * .25, 0)), turn(2.52, -.35) + V((0, s * .25, 4.0)), .05, .08, 'oldwood')
-    b.mat('mirror_black'); [b.box(turn(2.425, t, 3.6 - h / 2), (.012, w, h), rot=t) for t, w, h in ((-1.9, .20, 2.4), (-1.78, .10, 1.7), (1.1, .16, 2.9), (2.4, .12, 1.4))]; [b.col((0, 0, 1.95), (3.4, 4.6, 3.9)), b.col((0, 0, 1.95), (4.6, 3.4, 3.9))]
+    b.mat('mirror_black'); [b.prism([(-w / 2, 0), (w / 2, 0), (w * .42, -h * .3), (w * .16, -h * .55), (w * .10, -h), (-w * .02, -h * .96), (-w * .12, -h * .6), (-w * .40, -h * .25)], turn(2.415, t, 3.74), (-math.sin(t), math.cos(t), 0), Z, .012) for t, w, h in ((-1.95, .22, 2.4), (-1.82, .10, 1.5), (-1.70, .16, 3.1), (-1.60, .07, .9), (1.1, .16, 2.9), (1.2, .09, 1.6), (2.4, .12, 1.4))]; [b.col((0, 0, 1.95), (3.4, 4.6, 3.9)), b.col((0, 0, 1.95), (4.6, 3.4, 3.9))]
 
 def boiler_steam(b):
     """The steam boiler that drives a rig, on skids, with its stack and firebox door."""

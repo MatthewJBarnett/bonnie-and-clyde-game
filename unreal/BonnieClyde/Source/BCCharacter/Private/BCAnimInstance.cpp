@@ -361,7 +361,8 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 	}
 	if (Person.IsDrivingVehicle())
 	{
-		if (const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get()))
+		const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get());
+		if (Vehicle && !TurnWheel(Person, FMath::Max(0.001f, GetDeltaSeconds())))
 		{
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
@@ -581,6 +582,90 @@ void UBCAnimInstance::FindIdle(const ABCCharacter& Person, float DeltaSeconds)
 	F.StillTime = bStill ? F.StillTime + DeltaSeconds : 0.f;
 }
 
+bool UBCAnimInstance::TurnWheel(const ABCCharacter& Person, float DeltaSeconds)
+{
+	FBCAnimFrame& F = *Frame;
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Person.GetSeat().Vehicle.Get());
+	FTransform Hub;
+	float Radius = 0.f;
+	float Degrees = 0.f;
+	F.HornWeight = F.SillWeight = 0.f;
+	if (!Vehicle || F.SeatPose != EBCSeatPose::Drive || !Vehicle->GetSteeringWheel(Hub, Radius, Degrees) || FVector::DistSquared(Hub.GetLocation(), Person.GetActorLocation()) > FMath::Square(140.0))
+	{
+		return false;
+	}
+	// Ten to two. Every hand keeps to its own half and never goes so low that it meets a thigh.
+	static const float Home[2] = { 168.f, 12.f };
+	static const float Low[2] = { 100.f, -20.f };
+	static const float High[2] = { 200.f, 80.f };
+	constexpr float RegripSeconds = 0.2f;
+	if (!bRimKnown)
+	{
+		bRimKnown = true;
+		LastWheel = Degrees;
+		WheelRate = WheelQuiet = Cruising = 0.f;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Rim[Side] = FRimHand();
+			Rim[Side].At = Home[Side];
+		}
+	}
+	// To the right is with the clock, and the angle gets smaller.
+	const float Moved = LastWheel - Degrees;
+	LastWheel = Degrees;
+	WheelRate = FMath::FInterpTo(WheelRate, Moved / DeltaSeconds, DeltaSeconds, 12.f);
+	WheelQuiet = FMath::Abs(WheelRate) < 25.f ? WheelQuiet + DeltaSeconds : 0.f;
+	Cruising = F.LocalVelocity.IsZero() && Person.GetSeat().Vehicle->GetVelocity().SizeSquared() > FMath::Square(900.0) && FMath::Abs(Degrees) < 22.f && WheelQuiet > 0.5f && GearTime < 0.f ? Cruising + DeltaSeconds : 0.f;
+
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FRimHand& Hand = Rim[Side];
+		const FRimHand& Other = Rim[1 - Side];
+		if (Hand.Moves >= 0.f)
+		{
+			Hand.Moves += DeltaSeconds / RegripSeconds;
+			Hand.At = FMath::Lerp(Hand.From, Hand.To, FMath::SmoothStep(0.f, 1.f, FMath::Min(1.f, Hand.Moves)));
+			Hand.Moves = Hand.Moves >= 1.f ? -1.f : Hand.Moves;
+			continue;
+		}
+		Hand.At += Moved;
+		const bool bOut = Hand.At < Low[Side] || Hand.At > High[Side];
+		// Quiet again: back to where they rest, one after the other.
+		const bool bBack = WheelQuiet > 0.45f + 0.3f * Side && FMath::Abs(Hand.At - Home[Side]) > 14.f;
+		if ((bOut || bBack) && Other.Moves < 0.f)
+		{
+			Hand.From = Hand.At;
+			Hand.To = !bOut ? Home[Side] : Hand.At < Low[Side] ? High[Side] - 8.f : Low[Side] + 8.f;
+			Hand.Moves = 0.f;
+		}
+		else if (bOut)
+		{
+			// The other hand is in the air: the rim runs through this one.
+			Hand.At = FMath::Clamp(Hand.At, Low[Side], High[Side]);
+		}
+	}
+
+	const FTransform& ToWorld = GetSkelMeshComponent()->GetComponentTransform();
+	const FVector Driver = Hub.GetRotation().GetAxisX() * -1.0;
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const double Angle = FMath::DegreesToRadians(static_cast<double>(Rim[Side].At));
+		const double Lift = Rim[Side].Moves >= 0.f ? FMath::Sin(Rim[Side].Moves * UE_PI) * 5.0 : 0.0;
+		const FVector Place = Hub.TransformPositionNoScale(FVector(0.0, FMath::Cos(Angle), FMath::Sin(Angle)) * (Radius + Lift * 0.4)) + Driver * Lift;
+		F.bHandTarget[Side] = true;
+		F.HandTarget[Side] = ToWorld.InverseTransformPosition(Place);
+		F.RimTurn[Side] = Rim[Side].At - Home[Side];
+	}
+	F.bOnWheel = true;
+	F.WheelDegrees = Degrees;
+	F.HornAt = ToWorld.InverseTransformPosition(Hub.GetLocation() + Driver * 3.0);
+	F.HornWeight = bHornNow && GearTime < 0.f ? 1.f : 0.f;
+	// A long straight road: the left arm goes into the window. Some do it soon, some hardly ever.
+	F.SillWeight = Cruising > 5.f + F.Seed * 1.3f && !F.bAiming ? 1.f : 0.f;
+	F.SillAt = F.SeatPoint + F.Forward * 24.0 - F.Right * 30.0 + FVector(0.0, 0.0, 41.0);
+	return true;
+}
+
 void UBCAnimInstance::WatchGears(const ABCCharacter& Person, float DeltaSeconds)
 {
 	FBCAnimFrame& F = *Frame;
@@ -590,6 +675,8 @@ void UBCAnimInstance::WatchGears(const ABCCharacter& Person, float DeltaSeconds)
 	{
 		LastGear = 0;
 		GearTime = -1.f;
+		bHornNow = false;
+		bRimKnown = false;
 		return;
 	}
 	NextGearLook -= DeltaSeconds;
@@ -598,6 +685,7 @@ void UBCAnimInstance::WatchGears(const ABCCharacter& Person, float DeltaSeconds)
 		NextGearLook = 0.12f;
 		FBCVehicleReadout Readout;
 		Vehicle->GetReadout(Readout);
+		bHornNow = Readout.bHorn;
 		if (Readout.Gear != LastGear && Readout.Gear != 0 && LastGear != 0 && GearTime < 0.f)
 		{
 			GearTime = 0.f;

@@ -1066,6 +1066,10 @@ void FBCBodyNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		}
 		TargetWeight[Side] = Ease(TargetWeight[Side], Frame->bHandTarget[Side] ? 1.f : 0.f, DeltaTime, 12.f);
 	}
+	HornNow = Ease(HornNow, Frame->HornWeight, DeltaTime, 15.f);
+	SillNow = Ease(SillNow, Frame->SillWeight, DeltaTime, Frame->SillWeight > 0.5f ? 2.6f : 8.f);
+	RimNow[0] = Frame->RimTurn[0];
+	RimNow[1] = Frame->RimTurn[1];
 	ReachBend = Ease(ReachBend, Frame->bReaching ? Frame->ReachBend : 0.f, DeltaTime, 6.f);
 	ReachDrop = Ease(ReachDrop, Frame->bReaching ? Frame->ReachDrop : 0.f, DeltaTime, 6.f);
 	BreathClock = FMath::Fmod(BreathClock + DeltaTime * FMath::Lerp(1.5f, 4.6f, Frame->Exertion), 2.f * UE_PI);
@@ -1203,7 +1207,9 @@ void FBCBodyNode::Riding(FBCPoseEdit& Edit)
 	// A curve presses people outwards, the brake throws them forward, and the head follows a little more.
 	const float Side = FMath::Clamp(static_cast<float>(Frame->Acceleration.Y) * 0.008f, -8.f, 8.f);
 	const float Nod = FMath::Clamp(static_cast<float>(-Frame->Acceleration.X) * 0.007f, -4.f, 8.f);
-	const FQuat Lean = Around(Frame->Forward, Side * 0.5f) * Around(Frame->Right, Nod * 0.5f);
+	// Shoulders go with a wheel that is turned far.
+	const float Shoulders = Frame->bOnWheel ? FMath::Clamp(Frame->WheelDegrees * 0.05f, -9.f, 9.f) : 0.f;
+	const FQuat Lean = Around(UpAxis, Shoulders * 0.5f) * Around(Frame->Forward, Side * 0.5f) * Around(Frame->Right, Nod * 0.5f);
 	Edit.Turn(BCBone::Spine, Lean);
 	Edit.Turn(BCBone::Chest, Lean);
 	Edit.Turn(BCBone::Neck, Around(Frame->Forward, Side * -0.6f) * Around(Frame->Right, Nod * 0.5f));
@@ -1459,15 +1465,9 @@ void FBCBodyNode::HoldTargets(FBCPoseEdit& Edit)
 		Edit.Turn(BCBone::Chest, Around(R, ReachBend * 0.45f));
 		Edit.Turn(BCBone::Neck, Around(R, ReachBend * -0.45f));
 	}
-	// How far the wheel is turned, seen from the driver. Its rim leans away from him.
+	// The rim leans away from the driver. A hand turns with the place it holds, though a wrist does not follow all the way.
 	const FVector RimUp = F * 0.53 + UpAxis * 0.85;
-	float Steer = 0.f;
-	if (bWheelTarget && TargetWeight[0] > 0.01f && TargetWeight[1] > 0.01f)
-	{
-		const FVector Across = TargetAt[1] - TargetAt[0];
-		Steer = FMath::RadiansToDegrees(FMath::Atan2(static_cast<float>(FVector::DotProduct(Across, RimUp)), static_cast<float>(FVector::DotProduct(Across, R))));
-	}
-	const FQuat Turned = Around(FVector::CrossProduct(R, RimUp), FMath::Clamp(Steer, -80.f, 80.f));
+	const FVector RimAxis = FVector::CrossProduct(R, RimUp).GetSafeNormal();
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const float Out = Side == 0 ? -1.f : 1.f;
@@ -1478,8 +1478,10 @@ void FBCBodyNode::HoldTargets(FBCPoseEdit& Edit)
 		}
 		FVector At = TargetAt[Side];
 		FQuat Turn;
+		float OutElbow = 0.45f;
 		if (bWheelTarget)
 		{
+			const FQuat Turned = Around(RimAxis, FMath::Clamp(RimNow[Side] * 0.72f, -70.f, 70.f));
 			Turn = Frame->Hands.Turn(Side, Turned.RotateVector(F * 0.75 - R * (0.35 * Out) + UpAxis * 0.5), Turned.RotateVector(F * 0.45 - R * (0.75 * Out) - UpAxis * 0.35));
 		}
 		else if (Frame->Mode == EBCPoseMode::Seat)
@@ -1500,6 +1502,20 @@ void FBCBodyNode::HoldTargets(FBCPoseEdit& Edit)
 			// A handle or something carried: palms towards each other and up
 			Turn = Frame->Hands.Turn(Side, F - UpAxis * 0.2, R * (-0.8 * Out) + UpAxis * 0.4);
 		}
+		if (bWheelTarget && Side == 1 && HornNow > 0.001f)
+		{
+			// The ball of the hand on the button in the middle
+			At = FMath::Lerp(At, Frame->HornAt, HornNow);
+			Turn = FQuat::Slerp(Turn, Frame->Hands.Turn(1, UpAxis * 0.8 + F * 0.35 - R * 0.35, F * 0.8 - UpAxis * 0.5), HornNow);
+		}
+		if (bWheelTarget && Side == 0 && SillNow > 0.001f)
+		{
+			// Forearm along the sill, the hand hangs over its end
+			const float Share = FMath::SmoothStep(0.f, 1.f, SillNow);
+			At = FMath::Lerp(At, Frame->SillAt, Share);
+			Turn = FQuat::Slerp(Turn, Frame->Hands.Turn(0, F * 0.95 - UpAxis * 0.25, -UpAxis - R * 0.15), Share);
+			OutElbow = FMath::Lerp(0.45f, 1.9f, Share);
+		}
 		if (Side == 1 && Frame->GearWeight > 0.001f)
 		{
 			// Across to the lever, palm on the knob, and back
@@ -1507,7 +1523,7 @@ void FBCBodyNode::HoldTargets(FBCPoseEdit& Edit)
 			At = FMath::Lerp(At, Frame->GearKnob, Share) + UpAxis * (FMath::Sin(Share * UE_PI) * 3.f);
 			Turn = FQuat::Slerp(Turn, Frame->Hands.Turn(1, F * 0.9 - UpAxis * 0.35, -UpAxis - F * 0.3), Share);
 		}
-		Edit.ReachArm(Side, Frame->Hands.Wrist(Side, At, Turn), Elbow + R * (0.45f * Out), Weight);
+		Edit.ReachArm(Side, Frame->Hands.Wrist(Side, At, Turn), Elbow + R * (OutElbow * Out), Weight);
 		Edit.TurnHand(Side, Turn, Weight);
 	}
 }

@@ -47,7 +47,7 @@ Written, not compiled. Only the fracture code (`BCFracture.cpp`) has been run, i
 | What | How | Who |
 |---|---|---|
 | Shot | `ServerFire`: id, origin, direction, cone, time seen. No claimed hits | shooter to server, reliable |
-| Hit | Server scatters the pellets inside the same cone with a secret random number and traces them against bodies and cars as they were then, at most 250 ms back | server |
+| Hit | Server scatters the pellets inside the same cone with a secret random number and traces them against bodies and cars as they were then, at most 350 ms back, cars and who sits in them 50 ms further | server |
 | Rounds in the gun | Server's count minus shots not yet acknowledged; a refused shot is acknowledged too, so the count corrects itself | owner |
 | Shots of others | A counter and the last end point; every machine draws its own impacts | all but owner |
 | Reload, swing, throw | `ActionState` with start time, so a newcomer joins halfway; old ones are not replayed | all but owner |
@@ -87,7 +87,7 @@ Still open:
 
 ## Test plan
 Two and six clients, `Net PktLag=100`, `Net PktLoss=2`.
-1. Shoot a running man at 40 m, and the driver of a passing car: hits land where they were seen. Repeat with lag 300: hits need a lead (250 ms limit).
+1. Shoot a running man at 40 m, and the driver of a passing car: hits land where they were seen. Repeat with lag 300: hits need a lead (350 ms limit).
 2. Empty the Thompson: the count never jumps, and reloading ends without a pause.
 3. Join while a building burns, a window is half broken, someone lies knocked out and someone reloads: all of it is there, no old blast is replayed.
 4. Break one window from two clients at once: the same hole on all screens, also after walking 500 m away and back.

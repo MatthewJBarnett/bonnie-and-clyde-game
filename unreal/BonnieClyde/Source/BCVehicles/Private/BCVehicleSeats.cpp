@@ -229,6 +229,21 @@ bool ABCVehicle::HasHighSeat() const
 	return GetSpec().bHighSeat;
 }
 
+bool ABCVehicle::GetSteeringWheel(FTransform& OutHub, float& OutRadius, float& OutDegrees) const
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	if (Spec.bBike || Spec.bHorse)
+	{
+		return false;
+	}
+	const double Tilt = FMath::DegreesToRadians(static_cast<double>(Spec.SteerTilt));
+	const FVector Hub = Spec.SteerHub.IsZero() ? Spec.Seats[0].Hip + FVector(41.0, 0.0, 25.0) : Spec.SteerHub;
+	OutHub = FTransform(FRotationMatrix::MakeFromYZ(FVector::RightVector, FVector(FMath::Cos(Tilt), 0.0, FMath::Sin(Tilt))).ToQuat(), Hub) * GetActorTransform();
+	OutRadius = Spec.SteerRim;
+	OutDegrees = ShownSteer * WheelTurns;
+	return true;
+}
+
 FTransform ABCVehicle::GetWheelGrip(bool bLeft) const
 {
 	const FBCVehicleSpec& Spec = GetSpec();

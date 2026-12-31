@@ -4,7 +4,7 @@ Hosting, joining, reconnecting, changing hosts, saving. **Written, not compiled.
 ## How it works
 - The host's game is the server (a listen server; a dedicated server works too, without a host to replace). Solo is the same thing with the door shut.
 - **Codes.** Five letters without I, L, O. A small UDP beacon on its own thread answers "who has KDRMP?" on the local network and at known addresses; Epic Online Services (EOS) answers over the internet. `KDRMP@203.0.113.5` works with a forwarded port and no account.
-- **Who may come in:** `EBCJoinAccess`: Solo, Invited (code), Friends (EOS presence, or code), Local (anyone on the network). Checked by the host in `PreLogin`, with version, bans and wrong guesses.
+- **Who may come in:** `EBCJoinAccess`: Solo, Invited (code), Friends (shown to friends at Epic, with the code), Local (anyone at home; from elsewhere with the code). Checked by the host in `PreLogin`, with version, bans and wrong guesses.
 - **Names.** A name is sent only when the player typed one (`BCName`). Everybody else is called like the character, in every list, message and log, and the name changes with the character (`NameByCast`). `UBCLocalPlayer` keeps back what the engine would send instead: the name of the computer, which without an account is both the nickname and part of the player id. Never write `GetPlayerName()` of a state that `ABCOnlineGameMode` has not named yet.
 - **Identity.** Each player has a secret key per game, kept in `Saved/Online/profile.json`. The host stores only its hash. A key opens the place, the character and the record; a name does not.
 - **The line drops.** 2.5 s of silence: "bad connection". A break of ten seconds is survived in the same world. 14 s: the place is marked away and kept for 60 s, and coming back means loading the map; character and cast id stay reserved. The guest tries the old host for 5 s, then looks for a new one. BCCharacter keeps the body (`IBCPartyInterface::Reclaim`); after that body is gone the player is rebuilt from the record: place, clothes, weapons, ammunition, money, seat. Sacks stay where they were dropped, so money never doubles.
@@ -92,18 +92,71 @@ bHasVoiceEnabled=true
 **Friends get quieter with distance** with the engine's own voice component and fading, when `BC_ENGINE_VOICE` in `BCOnlineSubsystem.cpp` is 1. It is 0 now, so that nothing about voice can stop a build. Not tried with Iris.
 Push to talk uses the engine's voice channel; mouths move for whoever talks. Better voice (positional, noise suppression) can replace `SetTalking` and `SetMuted` alone.
 
-### Internet play with EOS
-1. Create a product at dev.epicgames.com/portal, with a client of type Peer2Peer. Contributor 2 or Matthew has to do this.
-2. Enable the plugin `OnlineSubsystemEOS` in the `.uproject` (the project now enables only `OnlineServicesEOS`, a different interface).
-3. Settings. **Never commit the ids and secrets: this repository is public.** Put them in `unreal/BonnieClyde/Config/UserEngine.ini` and add that file to `.gitignore` first:
+### Two brothers in two houses
+Read in the code and in Epic's documentation on 31 December 2026; nothing tried on a real line yet. Three ways, all over the same page "Join a friend". The host always starts with **"People I give the code to"**. Best for a start: **A**.
+
+| | A. Private network between the Macs | B. A port opened in the router | C. Epic Online Services |
+|---|---|---|---|
+| Works today | yes, nothing to change in our code | yes | written up to the ids, never run |
+| Needs | a small program on both Macs (for example Tailscale or ZeroTier) and an account with its maker. Look at the maker's prices and terms; they could not be checked from here | access to the host's router, and an internet line with a public address. Lines without one cannot do it | an Epic account for each, and once some work on Epic's website |
+| Who can knock | only the Macs of that network | the whole internet; the code and ten tries stand in between | players of this product; they need the code too |
+| On the way | encrypted by the program | not encrypted | over Epic's peer-to-peer connection |
+| Address of your home | the program shows the other Mac its private address | known to everybody you give it to | Epic warns that player addresses can be visible in peer-to-peer sessions |
+
+**A, in five steps**
+1. Both install the same program from its maker's website and sign in there. One invites the other into their network.
+2. In the program, each Mac now has a private address, with Tailscale one that begins with 100. The host copies theirs.
+3. The host starts the game with "People I give the code to". When macOS asks about incoming connections: Allow.
+4. The host sends code, @ and address, such as `KDRMP@100.101.2.3`. The code is under Esc, Friends and game code. For addresses that begin with 100 a message in the game shows the whole line.
+5. The other one chooses Join a friend, types exactly that and joins.
+
+**B, in five steps**
+1. The host opens the settings page of the router and looks for "Port forwarding".
+2. New rule: **UDP**, port **7777**, to the host's Mac. Nothing else, and never "all ports" or "DMZ".
+3. The host reads the internet address ("WAN") on the same page. If it begins with 10, 192.168, 172.16 to 172.31 or 100.64 to 100.127, nobody can reach it from outside: take A.
+4. The host starts the game with "People I give the code to" and sends code@address, such as `KDRMP@203.0.113.5`, to the friend only.
+5. After playing, the host deletes the rule. The address can change, so look it up again next time.
+
+**C, once on the website** (dev.epicgames.com/portal). Epic calls these services free, and the guides we read ask for no payment.
+1. Sign in with an Epic Games account and create the organization the page asks for.
+2. Organization, Members: invite the other player's Epic account. **Needed**: until Epic has reviewed the brand, only members of the organization can sign in to the game.
+3. Create a product. Then add a client policy of the type **Peer2Peer** and a client that uses it. Never "TrustedServer".
+4. Epic Account Services: create the application of the product, with Basic Profile, Online Presence and Friends, and link the client of step 3. The brand settings may stay empty.
+5. Copy the five values of the product into a text file on **both** Macs, `Library/Application Support/BonnieClyde/Internet.ini` in the home folder:
 ```
-[OnlineSubsystemEOS]
-bEnabled=true
-[/Script/OnlineSubsystemEOS.EOSSettings]
-DefaultArtifactName=BonnieClyde
-+Artifacts=(ArtifactName="BonnieClyde",ClientId="",ClientSecret="",ProductId="",SandboxId="",DeploymentId="",EncryptionKey="")
+[Internet]
+ProductId=
+SandboxId=
+DeploymentId=
+ClientId=
+ClientSecret=
 ```
-The module then changes the net driver by itself for internet games and back for plain ones. Without these lines everything else works. Opening a solo game to the internet saves and loads the world once, because the driver is chosen when the world opens.
+A game for "People I give the code to" then goes over Epic: a browser asks each player to sign in the first time, and after that the code alone is enough. **The file never goes into git**: this repository is public. For the editor `unreal/BonnieClyde/Config/UserEngine.ini`, which git ignores, takes the same lines. The log names the file and how many ids it holds, never a value.
+
+**What was missing until 31 December** (`BCSessionService.cpp`): the plugin `OnlineSubsystemEOS` was not switched on in the project (now, as optional); `bUseEAS` and `bUseEOSConnect` were not set; the key was called `EncryptionKey`, which packaged games remove, and is `ClientEncryptionKey` (engine reference of 5.9, not seen for 5.8); a packaged app had no place for the ids.
+**Only real ids can show:** whether the network driver works although Epic is not the first service of the project (`DefaultPlatformService=Null`), and whether Epic's list accepts our own attributes. The driver is `NetDriverEOSBase`, as in the documentation of 5.8 and 5.9. A and B do not depend on any of it. Opening a solo game to the internet saves and loads the world once, because the driver is chosen when the world opens.
+
+### Who gets in, and what others learn
+- Without the code nobody gets in, except at home when the host has chosen "Everybody on this home network". That now really means home: before, with an open port, anybody on the internet could have walked in there. After ten wrong codes an address is refused.
+- Epic's list shows a scrambled code (`HashCode`), so reading the list does not open the door. It also shows the name the host has typed and the version. An invitation through Epic does not carry the code; who joins for the first time has to be told it.
+- Addresses: guests receive only home and private addresses of the others, which they need when the host leaves; internet addresses are no longer passed on. So over B the game cannot move to another host by itself. The log writes "the internet" instead of an address. The two ends of a direct connection always know each other's address.
+- Names: only what somebody has typed, never the name of the computer.
+
+### Over a real line: 60 to 120 ms, 2 of 100 packets lost, one on Wi-Fi
+From the code, not measured. "Waits" means one way to the host and back.
+| | At once | Waits | Mended on 31 December |
+|---|---|---|---|
+| Walking, cover, own car, doors, own gun | yes | only corrections | |
+| Hitting somebody | own shot, flash and recoil | who is hit, judged by where they stood on the shooter's screen | the host looks back 0.35 s instead of 0.25, because a shot that is sent again was judged too late |
+| Two shots shortly after each other, one packet lost | | | both arrive together, and the second was refused. Two are now allowed at once |
+| Shooting at a moving car or its driver | | | cars are shown 0.05 s later than people, and the host did not count that: 1.2 m at 90 km/h |
+| In a friend's car | the hand reaches for the door | the seat; the car is shown a little in the past | on an uneven line the car is shown up to 0.1 s later still, so that it does not jerk |
+| Scenes, voices | start 0.15 s ahead, together for both | | |
+| Trades, talking, taking sacks | the hand moves for sacks | the rest; a lost packet makes it longer. A second click does not buy twice | |
+
+A longer look back has a price: somebody may be hit up to 0.35 s after reaching cover, on a very bad line only.
+A cable is worth more than any setting; else 5 GHz Wi-Fi near the router and no large downloads meanwhile.
+**Test on one computer:** `python3 Scripts/net_soak.py --players 2 --lag 120 --loss 2 --jitter 30`.
 
 ## Console
 `BC.Online.Host <0-3> <save>`, `.Open <0-3>`, `.Join <code|address|code@address>`, `.Rejoin`, `.Leave`, `.Cast <id>`, `.Kick <id> <1=ban>`, `.Mute <id>`, `.Save`, `.Saves`, `.Crew`. Bad line: `BC.Net 50 2 10`.

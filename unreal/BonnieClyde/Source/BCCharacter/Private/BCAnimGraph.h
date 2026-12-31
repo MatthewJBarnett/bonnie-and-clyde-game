@@ -97,6 +97,15 @@ struct FBCAnimFrame
 	bool bHandTarget[2] = { false, false };
 	FVector HandTarget[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bOnWheel = false;
+	/** How far round the rim each hand is from where it rests, degrees against the clock. */
+	float RimTurn[2] = { 0.f, 0.f };
+	/** The right hand on the button of the horn, the left on the sill of the open window, 0 to 1. */
+	float HornWeight = 0.f;
+	FVector HornAt = FVector::ZeroVector;
+	float SillWeight = 0.f;
+	FVector SillAt = FVector::ZeroVector;
+	/** Degrees the wheel is turned to the right: the shoulders go along. */
+	float WheelDegrees = 0.f;
 	/** The targets are something that is used, with this palm: 0 a handle, 1 down on it, 2 up, an open hand. A clip does not take these hands away. */
 	bool bReaching = false;
 	int32 ReachPalm = 0;
@@ -388,6 +397,9 @@ private:
 	FVector TargetAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	bool bWheelTarget = false;
 	int32 PalmNow = 0;
+	float HornNow = 0.f;
+	float SillNow = 0.f;
+	float RimNow[2] = { 0.f, 0.f };
 	float ReachBend = 0.f;
 	float ReachDrop = 0.f;
 	/** Turning on the spot: degrees each foot is behind the body, and the step that is under way. */

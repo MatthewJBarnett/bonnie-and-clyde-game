@@ -57,6 +57,8 @@ private:
 	void FindBoard(const ABCCharacter& Person);
 	void FindIdle(const ABCCharacter& Person, float DeltaSeconds);
 	void WatchGears(const ABCCharacter& Person, float DeltaSeconds);
+	/** Hands that hold the rim, go with it, let go and take hold again further round. False without a wheel. */
+	bool TurnWheel(const ABCCharacter& Person, float DeltaSeconds);
 	void ReportSteps(ABCCharacter& Person);
 
 	TSharedPtr<FBCAnimFrame> Frame;
@@ -96,4 +98,20 @@ private:
 	int32 LastGear = 0;
 	float NextGearLook = 0.f;
 	float GearTime = -1.f;
+	/** A hand on the rim: where, seen from the driver, degrees against the clock from the right; and on its way to a new hold, 0 to 1. */
+	struct FRimHand
+	{
+		float At = 0.f;
+		float From = 0.f;
+		float To = 0.f;
+		float Moves = -1.f;
+	};
+	FRimHand Rim[2];
+	float LastWheel = 0.f;
+	float WheelRate = 0.f;
+	/** Seconds the wheel has been quiet, and nearly straight at speed. */
+	float WheelQuiet = 0.f;
+	float Cruising = 0.f;
+	bool bRimKnown = false;
+	bool bHornNow = false;
 };

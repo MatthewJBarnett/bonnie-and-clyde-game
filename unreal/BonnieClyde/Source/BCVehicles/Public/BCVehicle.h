@@ -71,6 +71,9 @@ public:
 	virtual bool GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) const override;
 	virtual bool HasHighSeat() const override;
 	virtual FTransform GetWheelGrip(bool bLeft) const override;
+	virtual bool GetSteeringWheel(FTransform& OutHub, float& OutRadius, float& OutDegrees) const override;
+	/** Turn of the steering wheel at full lock. */
+	static constexpr float WheelTurns = 210.f;
 	virtual FTransform GetTransformAt(double WorldSeconds) const override;
 	virtual bool TryEnter(APawn* Pawn, int32 Seat) override;
 	virtual bool TryExit(APawn* Pawn, bool bForce) override;

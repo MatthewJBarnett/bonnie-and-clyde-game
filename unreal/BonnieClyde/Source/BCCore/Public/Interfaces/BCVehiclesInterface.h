@@ -165,6 +165,8 @@ public:
 	virtual bool HasHighSeat() const { return false; }
 	/** Where the driver's hands go. World space. */
 	virtual FTransform GetWheelGrip(bool bLeft) const = 0;
+	/** The steering wheel as it is drawn now, world space: the hub, Y to the right of the driver, Z to the upper edge of the rim; how far it is turned to the right. False for handlebars. */
+	virtual bool GetSteeringWheel(FTransform& OutHub, float& OutRadius, float& OutDegrees) const { return false; }
 	/** Where the vehicle was on this machine at an earlier world time, up to half a second back. For rewinding shots on the server. */
 	virtual FTransform GetTransformAt(double WorldSeconds) const = 0;
 

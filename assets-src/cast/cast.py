@@ -3,7 +3,7 @@ tools/blender.sh assets-src/cast/cast.py <id|all> final          textures, skele
 Views: studio.py. Settings: BARE=1 (head only), HAT=0, MORPH=smile, SIZE=460x560, SAMPLES=20, OUT=name, TEX=.25 (quick, small textures)."""
 import sys, os, copy, numpy as np, bpy, kit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import base, figure as fig, studio, looks
+import base, figure as fig, studio, looks, hands
 from figure import ss, nrm
 A = np.array; NECK = 1.4210  # height of Clyde's neck joint: clothes are cut at his size and scaled to the wearer
 
@@ -128,7 +128,7 @@ def body(p, K, bare=None):
     for s in 'lr':
         for q in ['thumb3_' + s] + [f'finger{i}_3_{s}' for i in (1, 2, 3, 4)]:
             _, h, t = p.bones[q]; d = nrm(t - h); up = p.co[p.weights[q] > .5]; sx = 1 if s == 'l' else -1; bk = A([.6 * sx, 0, .8]) if q[0] == 'f' else A([.2 * sx, -.85, .5]); bk = nrm(bk - d * (bk @ d)); sd = np.cross(d, bk); L = ((up - h) @ d).max(); v = p.co - h; a = (v @ d - L + .0065 * hs) / (.0062 * hs); b = (v @ sd) / (.0056 * hs); nail = np.maximum(nail, ss(1.15, .75, np.hypot(a, b)) * ss(.0010, .0030, v @ bk) * (p.weights[q] > .5))
-    M[:, 1] = kn; M[:, 3] = nail; return fig.piece('body', p, [F[i] for i in ids], [TF[i] for i in ids], fig.skin('skin_hands', K['tone'], beard=0, sun=K.get('sun', .35), face=False), 1, None, dict(mA=M, mB=np.zeros((len(p.co), 4))))
+    M[:, 1] = kn; M[:, 3] = nail; o = fig.piece('body', p, [F[i] for i in ids], [TF[i] for i in ids], fig.skin('skin_hands', K['tone'], beard=0, sun=K.get('sun', .35), face=False), 2, None, dict(mA=M, mB=np.zeros((len(p.co), 4))), relief=lambda o, rest: hands.relief(p, o, rest, K.get('hands', (1. if K['beard'] else .4) + .022 * max(0, K['build']['age'] - 25)))); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .42; kit.apply_modifiers(o); o.data.shade_smooth(); return o
 
 def at_size(p, k):
     q = copy.copy(p); q.co = p.co / k; q.height = p.height / k; q.k = p.k / k; q.bones = {n: (a, h / k, t / k) for n, (a, h, t) in p.bones.items()}; q.L = {n: v / k for n, v in p.L.items()}; q.eartop = p.eartop / k; return q

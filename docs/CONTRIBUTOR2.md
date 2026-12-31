@@ -374,6 +374,20 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 21:32 UTC, from local: **Speed of `next-app-4`: only `sixty` helps.** Noon, Main Street, 2560 x 1440, nothing else running, charger in; `now` and `sixty` a second time in the other order. Everything is in `docs/unreal/speed_app4/`.
+
+  | setting | picture | chip | slowest | pictures a second |
+  |---|---|---|---|---|
+  | `now` | 25.0 and 25.7 ms | 21.6, 21.7 | 34, 38 | 39 to 40 |
+  | `queue` | 25.8 | 22.3 | 34 | 39 |
+  | `both` | 26.9 | 24.2 | 37 | 37 |
+  | **`sixty`** | **20.6 and 19.7** | 17.5, 18.4 | 26, 26 | **49 to 51** |
+
+  - `queue` and `both` are no gain here (one run each). So what helps in `sixty` is what it has more than `both`: 56 percent drawn, no mirror in panes. Which of the two, I have not measured apart.
+  - **Looks:** I compared the two pictures at full size (`street_noon_now.jpg`, `street_noon_sixty.jpg`; smaller here). Bricks, wires and signs look the same to me; the shop windows show less of a mirror. A still picture only: nothing about flicker while moving. A car drives through `now` close to the camera and not through `sixty`, so a part of the chip's gain there may be the car; the runs without pictures say the same, though. **I would take `sixty`**, once somebody has looked at it moving. It is still under 60.
+  - **Not done:** `hitches.sh` with steady 40; it needs somebody playing for a minute.
+  - The clouds: both my copies have `8ee77061ce42`, so it is the weather.
+  - Now: compiling the fifth state, `297eaced89`.
 - 31 Dec 2026 21:23 UTC, from local: **contributor 2 has the fourth app** (`b907288177`; the sky was never missing on this computer). Copied, signature good, opened from its place: `newgame`, `hud` yes. The third one is removed.
   - **Saving in the app:** `save` yes, five saves written. `Load` NO, 2 of 22 parts: `.partnerBody.health` 52.0 became 60.0, and `vehicles[Y75-639]` stands about 8 m on ("No room for chevrolet_confederate where it stood: 8 m on, at the kerb"; "cannot stand where it stood: BCVehicle_... (Hull) is in the way"). Money right, no opening. In the same long game `runover` 22 of 24: one got away, once "no room for of the crowd at 40 km/h"; in a fresh game 23 of 24.
   - **An old saved game from an earlier app opens in this one** (tried on a copy): $12.00, no opening. The first time one part differed, `missions`: `runs[bk_grapevine].slots[abner]` is missing now; opened again, 21 as they were, 0 different. I did not play that robbery on from there.

@@ -1,0 +1,749 @@
+# BC.Perf.Passes, 2026-12-31 21:27 UTC, map /Game/Generated/Slice/L_Grapevine
+2026.12.31-11.27.24, map L_Grapevine, level 3, hardware rays 1, window 2560 x 1440, r.ScreenPercentage 0, Apple M5 Max
+alone, 1 players in the game
+noon: quiet after 25 s
+== noon: frame 26.9 ms, GPU 24.2, slowest frame 37, 146 frames
+threads: game 8.9 ms, render 10.6, RHI 19.4
+memory: 26.16 GB, at most 27.70
+SLOWEST: graphics chip, 24.2 ms of a frame of 26.9 (game 8.9, render 18.5, RHI 19.4, chip 24.2); 2.6 ms belong to none of them; 14 percent of the frames in step with a screen of 120 Hz: THEY WAIT FOR EACH OTHER
+busy: 37 full people (5 within 12 m, 11 to 30, 15 to 60, 6 beyond), 30 of them in the picture; 11 real cars, 8 of them in every frame
+ticks: 225 in every frame, 100 now and then. Every frame: SkeletalMeshComponent 60, BCBrainComponent 31, BCNPCCharacter 23, BCNPCController 22, PathFollowingComponent 22, InstancedSkinnedMeshComponent 11, BCVehicle 8, CharacterMovementComponent 8, BCVehicleMovementComponent 5, BCCombatComponent 4, BCTrain 3, BCFaceComponent 2, PhysicalAnimationComponent 2, BCPlayerCharacter 2
+drawn: 4332 components with Nanite; without: 292 components, 647 sections, 3182 instances, 83 with shadows
+     264 sections in   30 components,      30 instances,     0.00 million triangles at full detail,   30 with shadows: body, level 0
+     104 sections in    9 components,       9 instances,     0.00 million triangles at full detail,    9 with shadows: body, level 2
+      11 sections in    1 components,       1 instances,     0.00 million triangles at full detail,    1 with shadows: body, level 1
+      10 sections in    2 components,       2 instances,     0.00 million triangles at full detail,    2 with shadows: head_7608c6518140471a3627219e7b7c8521, level 0
+       9 sections in    9 components,       9 instances,     0.00 million triangles at full detail,    9 with shadows: SM_shop36_entry_door_l_glass
+       8 sections in    8 components,     327 instances,     0.02 million triangles at full detail,    1 with shadows: Cube
+       8 sections in    2 components,      13 instances,     0.07 million triangles at full detail,    0 with shadows: SM_clutter_desk_glass
+       8 sections in    8 components,       8 instances,     0.00 million triangles at full detail,    8 with shadows: SM_shopfront_entry_door_l_glass
+       6 sections in    2 components,      18 instances,     0.32 million triangles at full detail,    0 with shadows: SM_cabinet_medicine_body_glass
+       5 sections in    5 components,       5 instances,     0.00 million triangles at full detail,    5 with shadows: SM_door_d1_office_door_l_glass
+       4 sections in    4 components,      10 instances,     0.02 million triangles at full detail,    0 with shadows: SM_shop36_win_wood_window_shop
+       4 sections in    1 components,       7 instances,     0.41 million triangles at full detail,    0 with shadows: SM_back_bar_glass
+       3 sections in    3 components,       7 instances,     0.00 million triangles at full detail,    0 with shadows: SM_shopfront_entry_window_l
+       3 sections in    3 components,       5 instances,     0.00 million triangles at full detail,    0 with shadows: SM_shop36_entry_window_l
+       3 sections in    3 components,       8 instances,     0.00 million triangles at full detail,    0 with shadows: SM_shop36_win_wood_window_t2
+       3 sections in    3 components,       8 instances,     0.00 million triangles at full detail,    0 with shadows: SM_win_w3_three_window_t1
+       3 sections in    3 components,      67 instances,     0.02 million triangles at full detail,    0 with shadows: SM_win_w4_seg_window_low
+       3 sections in    3 components,       8 instances,     0.00 million triangles at full detail,    0 with shadows: SM_shop36_win_wood_window_t1
+finished
+written to Saved/Profiling/BCPerf/passes_2026.12.31-11.27.56.txt. Restart the game before playing on.
+
+# Graphics settings
+Graphics: 64 GB of memory, processor Apple M5 Max
+Graphics: preset 3 on Apple M5 Max, hardware ray tracing 1, MegaLights 1, strand hair 1
+
+# Place 1 in the order above, medians in ms (Profile(20261231_112749).csv)
+     26.86  FrameTime
+     24.23  GPUTime
+     21.12  RHIThreadTime
+     19.01  RenderThreadTime_CriticalPath
+     10.80  RenderThreadTime
+      9.11  GameThreadTime_CriticalPath
+      9.11  GameThreadTime
+      8.03  RenderThreadIdle/CriticalPath
+      7.91  RenderThreadIdle/NonCriticalPath
+     17.80  Exclusive/GameThread/EventWait
+     16.11  Exclusive/RenderThread/EventWait
+      5.38  GPU/LumenScreenProbeGather
+      2.81  Exclusive/AllWorkers/Physics
+      2.65  Exclusive/GameThread/EventWait/EndPhysics
+      2.33  Exclusive/RenderThread/RDG
+      2.18  Exclusive/RenderThread/RenderOther
+      2.00  GPU/VolumetricCloud
+      1.74  GPU/ShadowDepths
+      1.72  GPU/Postprocessing
+      1.55  Exclusive/GameThread/TickActors
+      1.51  GPU/NaniteVisBuffer
+      1.39  GPU/Unaccounted
+      1.34  GPU/LumenSceneLighting
+      1.31  GPU/Translucency
+      1.30  Exclusive/RenderThread/EventWait/Visibility
+      1.29  GPU/VolumetricCloudShadow
+      1.26  GPU/NaniteBasePass
+      0.92  GPU/RayTracingScene
+      0.77  GPU/MegaLights
+      0.75  GPU/LumenReflections
+      0.74  Exclusive/RenderThread/RenderLighting
+      0.74  Exclusive/GameThread/CharacterMovement
+      0.67  Exclusive/GameThread/Animation
+      0.63  Exclusive/GameThread/EndOfFrameUpdates
+      0.60  Exclusive/GameThread/SyncBodies
+      0.55  GPU/FrontLayerTranslucencyGBuffer
+      0.50  Exclusive/GameThread/Tickables
+      0.50  Exclusive/RenderThread/RenderThreadOther
+      0.45  Exclusive/AllWorkers/FPrimitiveSceneInfo_CacheNaniteMaterialBins
+      0.37  Exclusive/AllWorkers/Slate
+      0.35  Exclusive/AllWorkers/RenderShadows
+      0.35  Exclusive/RenderThread/RayTracing_FinishGatherInstances
+      0.29  GPU/ShadowProjection
+      0.29  BC/GameThread/CarEach
+      0.28  GPU/RenderDeferredLighting
+      0.28  Exclusive/RenderThread/PrepareDistanceFieldScene
+      0.27  Exclusive/AllWorkers/Audio
+      0.26  GPU/LumenSceneUpdate
+      0.26  GPU/VolumetricFog
+      0.25  Exclusive/RenderThread/RenderShadows
+      0.25  Exclusive/AllWorkers/RenderLighting
+      0.24  GPU/BuildRenderingCommandsDeferred
+      0.24  Exclusive/GameThread/RenderAssetStreaming
+      0.24  GPU/MegaLightsFrontLayerTranslucency
+      0.22  GPU/GlobalDistanceFieldUpdate
+      0.22  GPU/Lights
+      0.22  Exclusive/GameThread/UI
+      0.19  GPU/Substrate
+      0.19  Exclusive/GameThread/DeferredTickTime
+      0.18  Exclusive/AllWorkers/ShadowInitDynamic
+      0.17  GPU/SubsurfaceScattering
+      0.17  Exclusive/RenderThread/RenderTranslucency
+      0.15  Exclusive/RenderThread/UpdatePrimitiveTransform
+      0.15  Exclusive/RenderThread/RDG_Execute
+      0.15  BC/GameThread/Traffic
+      0.12  BC/GameThread/Sound
+      0.10  BC/GameThread/Interface
+      0.07  BC/GameThread/PersonEach
+      0.06  BC/GameThread/Crowd
+    501.97  RayTracingGeometry/TotalResidentSizeMB
+    453.07  RayTracingGeometry/RequestedSizeMB
+    347.64  RayTracingGeometry/TotalAlwaysResidentSizeMB
+    204.75  RayTracingGeometry/ReferencedSizeMB
+      0.00  RayTracing/DynamicGeometrySharedVertexBufferMB
+      0.00  RHI/PrimitivesDrawn
+      0.00  RHI/DrawCalls
+
+# ProfileGPU and what ticks
+LogBC: Display: BC.Perf: PROFILE BEGIN noon
+LogCsvProfiler: Display: CSVEvent "Cmd: ProfileGPU" [Frame 146]
+LogCsvProfiler: Display: CSVEvent "Cmd: dumpticks enabled grouped" [Frame 146]
+
+============================ Tick Functions (Enabled) ============================
+FNiagaraWorldManagerTickFunction::Tick(TG_PrePhysics), Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_PrePhysics)
+FNiagaraWorldManagerTickFunction::Tick(TG_StartPhysics), Enabled, ActualStartTickGroup: TG_StartPhysics, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_StartPhysics)
+FNiagaraWorldManagerTickFunction::Tick(TG_DuringPhysics), Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_DuringPhysics)
+FNiagaraWorldManagerTickFunction::Tick(TG_EndPhysics), Enabled, ActualStartTickGroup: TG_EndPhysics, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_EndPhysics)
+FNiagaraWorldManagerTickFunction::Tick(TG_PostPhysics), Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_PostPhysics)
+FNiagaraWorldManagerTickFunction::Tick(TG_PostUpdateWork), Enabled, ActualStartTickGroup: TG_PostUpdateWork, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_PostUpdateWork)
+FNiagaraWorldManagerTickFunction::Tick(TG_LastDemotable), Enabled, ActualStartTickGroup: TG_LastDemotable, Prerequesities: 1
+    NiagaraComponentPool /Engine/Transient.NiagaraComponentPool_1, FNiagaraWorldManagerTickFunction::Tick(TG_LastDemotable)
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_9[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+FParticleSystemManager::Tick(TG_PrePhysics), Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+FParticleSystemManager::Tick(TG_StartPhysics), Enabled, ActualStartTickGroup: TG_StartPhysics, Prerequesities: 0
+FParticleSystemManager::Tick(TG_DuringPhysics), Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+FParticleSystemManager::Tick(TG_EndPhysics), Enabled, ActualStartTickGroup: TG_EndPhysics, Prerequesities: 0
+FParticleSystemManager::Tick(TG_PostPhysics), Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+FParticleSystemManager::Tick(TG_PostUpdateWork), Enabled, ActualStartTickGroup: TG_PostUpdateWork, Prerequesities: 0
+FParticleSystemManager::Tick(TG_LastDemotable), Enabled, ActualStartTickGroup: TG_LastDemotable, Prerequesities: 0
+LineBatchComponent /Engine/Transient.LineBatchComponent_4[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+LineBatchComponent /Engine/Transient.LineBatchComponent_5[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+LineBatchComponent /Engine/Transient.LineBatchComponent_6[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+LineBatchComponent /Engine/Transient.LineBatchComponent_7[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PhysicsFieldComponent /Engine/Transient.PhysicsFieldComponent_1[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCGameState /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+FGameThreadAudioCommandQueue, Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCPlayerController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+MassSimulationSubsystem_0_MassProcessingPhaseManager[ProcessingPhaseTick], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+MassSimulationSubsystem_0_MassProcessingPhaseManager[ProcessingPhaseTick], Enabled, ActualStartTickGroup: TG_StartPhysics, Prerequesities: 0
+MassSimulationSubsystem_0_MassProcessingPhaseManager[ProcessingPhaseTick], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+MassSimulationSubsystem_0_MassProcessingPhaseManager[ProcessingPhaseTick], Enabled, ActualStartTickGroup: TG_EndPhysics, Prerequesities: 0
+MassSimulationSubsystem_0_MassProcessingPhaseManager[ProcessingPhaseTick], Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+MassSimulationSubsystem_0_MassProcessingPhaseManager[ProcessingPhaseTick], Enabled, ActualStartTickGroup: TG_LastDemotable, Prerequesities: 0
+ChaosDebugDrawComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.ChaosDebugDrawActor.ChaosDebugDrawComponent_0[TickComponent], Enabled, ActualStartTickGroup: TG_PostUpdateWork, Prerequesities: 0
+BCFoliageManager /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCFoliageManager_0[TickActor], Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCPartyComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCPartyComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.CharMoveComp[TickComponent]
+BCFaceComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.Face[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCEnvironmentComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCEnvironmentComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCEnvironmentRig /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCEnvironmentRig_0[TickActor], Enabled, ActualStartTickGroup: TG_PostUpdateWork, Prerequesities: 0
+SceneCaptureComponent2D /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCEnvironmentRig_0.ShelterView[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharMoveComp, BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.CharMoveComp[TickComponent]
+BCCombatWorldComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCCombatWorld[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+AbstractNavData /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.AbstractNavData-Default[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+RecastNavMesh /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.RecastNavMesh-Default[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCInteractorComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0.Interactor[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+HUD /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.HUD_0[TickActor], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCPlayerCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharMoveComp, BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharMoveComp[TickComponent]
+BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCPlayerController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0, BCPlayerController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0[TickActor]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharMoveComp, BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharMoveComp[TickComponent]
+BCVehicleUserComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0.VehicleUser[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCFaceComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.Face[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PhysicalAnimationComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.PhysicalAnimation[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+BCVehicleEffects /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicleEffects_0[TickActor], Enabled, ActualStartTickGroup: TG_PostUpdateWork, Prerequesities: 0
+BCTrain /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrain_0[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCTrain /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrain_1[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCTrain /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrain_2[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+FStartPhysicsTickFunction, Enabled, ActualStartTickGroup: TG_StartPhysics, Prerequesities: 0
+FEndPhysicsTickFunction, Enabled, ActualStartTickGroup: TG_EndPhysics, Prerequesities: 1
+    World /Game/Generated/Slice/L_Grapevine.L_Grapevine, FStartPhysicsTickFunction
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.BCCombat[TickComponent], Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCPartnerController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPartnerController_0, BCPartnerController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPartnerController_0[TickActor]
+BCPlayerCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharMoveComp, BCCharacterMovement /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharMoveComp[TickComponent]
+PhysicalAnimationComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.PhysicalAnimation[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+BCMinigamePlayerComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0.Minigames[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+CameraComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.CameraActor_1.CameraComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCPartnerController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPartnerController_0[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCFilmPlayerComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0.Film[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_29.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_6[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_6.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_6.Movement[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.CharMoveComp[TickComponent]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.BCCombat[TickComponent], Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_3[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_7[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_5[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_5.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_5.Movement[TickComponent]
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_4[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_4.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_4.Movement[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_8[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_2[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_11[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_10[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_10.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_10.Movement[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_4[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_7[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_6[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_5[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_5[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_4[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_3[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_2[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_1[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_8[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.SkeletalMeshComponent_0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_1[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_2[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_3[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_4[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_5[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_6[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.SkeletalMeshComponent_7[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0, SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.CharacterMesh0[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_12[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_14[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_9.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.CharMoveComp[TickComponent]
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_1[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrafficVisual_10.Driver[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_13[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrafficVisual_13.Driver[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_10[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrafficVisual_12.Driver[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.CharMoveComp[TickComponent]
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_4[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrafficVisual_15.Driver[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrafficVisual_11.Driver[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCTrafficVisual_14.Driver[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.CharMoveComp[TickComponent]
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_5[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_17[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.CharMoveComp[TickComponent]
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_6[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_19[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_15[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.CharMoveComp[TickComponent]
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_7[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_8[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_16[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_9[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_8[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_8.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_8.Movement[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_18[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_26.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+InstancedSkinnedMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.Actor_2.InstancedSkinnedMeshComponent_10[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_20[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.CharMoveComp[TickComponent]
+BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_7.Movement[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_21[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.CharMoveComp[TickComponent]
+BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_9.Movement[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_7[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_7.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_7.Movement[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.CharMoveComp[TickComponent]
+BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_4.Movement[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_8.Movement[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_23.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.CharMoveComp[TickComponent]
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_25.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_20.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.CharMoveComp[TickComponent]
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_21.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.CharMoveComp[TickComponent]
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_31.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.CharMoveComp[TickComponent]
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_9[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_9.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_9.Movement[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.CharMoveComp[TickComponent]
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_14.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_7.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_17.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_13.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_12.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_16.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_24.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_10.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_11.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_8.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_5.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.CharMoveComp[TickComponent]
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_1.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_35[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_28.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_10.Movement[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_27.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_32.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_4.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.CharMoveComp[TickComponent]
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.CharMoveComp[TickComponent]
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_33.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_18.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_34.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+PathFollowingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_30.PathFollowingComponent[TickComponent], Enabled, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_35.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+SkeletalMeshComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.CharacterMesh0[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.CharMoveComp[TickComponent]
+BCBuildingDoor /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCBuildingDoor_1008[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.CharMoveComp[TickComponent]
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_1.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_3[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_3.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_3.Movement[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_23[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.BCCombat[TickComponent], Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.CharMoveComp[TickComponent]
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_25.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_5.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_21.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_20.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_13.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_19.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_8.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_7.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_17.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_14.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_15.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_16.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_24.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_10.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_12.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_11.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_18.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_4.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_26.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_27.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_28.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_29.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_21, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_21[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.BCCombat[TickComponent], Enabled, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_13, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_13[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_17, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_17[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_14, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_14[TickActor]
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_30.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_4, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_4[TickActor]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_31[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_32[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_0.Brain[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_16, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_16[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_10, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_10[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_11, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_11[TickActor]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_24[TickActor], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_24.CharMoveComp[TickComponent], Enabled, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_24, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_24[TickActor]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_34[TickActor], Cooling Down for 0.001276 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_33[TickActor], Cooling Down for 0.001276 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.BCCombat[TickComponent], Cooling Down for 0.002089 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_7.CharMoveComp[TickComponent], Cooling Down for 0.002094 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_7, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_7[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.CharMoveComp[TickComponent], Cooling Down for 0.002886 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_1, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_1[TickActor]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_30[TickActor], Cooling Down for 0.003363 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_28[TickActor], Cooling Down for 0.003363 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_29[TickActor], Cooling Down for 0.003363 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_11.BCCombat[TickComponent], Cooling Down for 0.003858 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCMissionsComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCMissionsComponent[TickComponent], Cooling Down for 0.003894 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCAppearanceComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_0.Appearance[TickComponent], Cooling Down for 0.003894 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCMinigameServiceComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCMinigameServiceComponent[TickComponent], Cooling Down for 0.003894 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCAppearanceComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerCharacter_1.Appearance[TickComponent], Cooling Down for 0.003894 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCEarsInputComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0.EarsInput[TickComponent], Cooling Down for 0.003895 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.BCCombat[TickComponent], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.BCCombat[TickComponent], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2[TickActor], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_2[TickActor], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.CharMoveComp[TickComponent], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_2, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_2[TickActor]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0[TickActor], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_0[TickActor], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_0.CharMoveComp[TickComponent], Cooling Down for 0.003896 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_0, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_0[TickActor]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34[TickActor], Cooling Down for 0.004283 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33[TickActor], Cooling Down for 0.004284 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.CharMoveComp[TickComponent]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_14.BCCombat[TickComponent], Cooling Down for 0.004892 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.BCCombat[TickComponent], Cooling Down for 0.006898 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_2[TickActor], Cooling Down for 0.01217 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_2.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_2.Movement[TickComponent]
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_1[TickActor], Cooling Down for 0.01217 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_1.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_1.Movement[TickComponent]
+BCVehicle /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_0[TickActor], Cooling Down for 0.01217 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_0.Movement, BCVehicleMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCVehicle_0.Movement[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29[TickActor], Cooling Down for 0.01279 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.CharMoveComp[TickComponent]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.CharMoveComp[TickComponent], Cooling Down for 0.01294 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_26, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_26[TickActor]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_27[TickActor], Cooling Down for 0.01456 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_25[TickActor], Cooling Down for 0.01456 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_26[TickActor], Cooling Down for 0.01456 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27[TickActor], Cooling Down for 0.0155 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.CharMoveComp[TickComponent]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.BCCombat[TickComponent], Cooling Down for 0.01757 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_4.BCCombat[TickComponent], Cooling Down for 0.01757 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_21.BCCombat[TickComponent], Cooling Down for 0.01781 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25[TickActor], Cooling Down for 0.0179 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.CharMoveComp[TickComponent]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.CharMoveComp[TickComponent], Cooling Down for 0.01863 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_28, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_28[TickActor]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30[TickActor], Cooling Down for 0.01882 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.CharMoveComp[TickComponent]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.CharMoveComp[TickComponent], Cooling Down for 0.01914 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_31, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_31[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_31.BCCombat[TickComponent], Cooling Down for 0.01914 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.CharMoveComp[TickComponent], Cooling Down for 0.0202 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_23, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_23[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_23.BCCombat[TickComponent], Cooling Down for 0.0202 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_22.CharMoveComp[TickComponent], Cooling Down for 0.02299 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_13.BCCombat[TickComponent], Cooling Down for 0.02414 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_2.BCCombat[TickComponent], Cooling Down for 0.02499 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.CharMoveComp[TickComponent], Cooling Down for 0.02551 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_27, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_27[TickActor]
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_2.Brain[TickComponent], Cooling Down for 0.02686 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26[TickActor], Cooling Down for 0.02695 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.CharMoveComp[TickComponent]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28[TickActor], Cooling Down for 0.02762 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.CharMoveComp[TickComponent]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.BCCombat[TickComponent], Cooling Down for 0.02769 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCBrainComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_6.Brain[TickComponent], Cooling Down for 0.02769 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1[TickActor], Cooling Down for 0.02789 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_1.CharMoveComp[TickComponent]
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_1[TickActor], Cooling Down for 0.03298 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.CharMoveComp[TickComponent], Cooling Down for 0.033 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_19, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_19[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_19.BCCombat[TickComponent], Cooling Down for 0.033 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.BCCombat[TickComponent], Cooling Down for 0.03382 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.CharMoveComp[TickComponent], Cooling Down for 0.03904 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_8, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_8[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.BCCombat[TickComponent], Cooling Down for 0.03904 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_8.BCCombat[TickComponent], Cooling Down for 0.03904 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_9.CharMoveComp[TickComponent], Cooling Down for 0.03905 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_9, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_9[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.BCCombat[TickComponent], Cooling Down for 0.04011 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_6[TickActor], Cooling Down for 0.04353 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_26.BCCombat[TickComponent], Cooling Down for 0.04895 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.CharMoveComp[TickComponent], Cooling Down for 0.04931 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_18, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_18[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_18.BCCombat[TickComponent], Cooling Down for 0.04931 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.BCCombat[TickComponent], Cooling Down for 0.04999 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_15.CharMoveComp[TickComponent], Cooling Down for 0.04999 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_15, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_15[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.CharMoveComp[TickComponent], Cooling Down for 0.05505 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_32, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_32[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_32.BCCombat[TickComponent], Cooling Down for 0.05505 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_16.BCCombat[TickComponent], Cooling Down for 0.05882 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_25.CharMoveComp[TickComponent], Cooling Down for 0.0669 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_25, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_25[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_5.CharMoveComp[TickComponent], Cooling Down for 0.06756 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_5, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_5[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_27.BCCombat[TickComponent], Cooling Down for 0.0705 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.CharMoveComp[TickComponent], Cooling Down for 0.07516 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_20, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_20[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_28.BCCombat[TickComponent], Cooling Down for 0.07662 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.CharMoveComp[TickComponent], Cooling Down for 0.07768 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_6, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_6[TickActor]
+BCNPCCharacter /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6[TickActor], Cooling Down for 0.07768 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.CharMoveComp, CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_6.CharMoveComp[TickComponent]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.BCCombat[TickComponent], Cooling Down for 0.07828 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.CharMoveComp[TickComponent], Cooling Down for 0.07828 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_33, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_33[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_33.BCCombat[TickComponent], Cooling Down for 0.07828 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_34.CharMoveComp[TickComponent], Cooling Down for 0.07828 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_34, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_34[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_10.BCCombat[TickComponent], Cooling Down for 0.0843 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.BCCombat[TickComponent], Cooling Down for 0.08614 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_12.CharMoveComp[TickComponent], Cooling Down for 0.08614 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_12, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_12[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_30.CharMoveComp[TickComponent], Cooling Down for 0.08883 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_30, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_30[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_35.CharMoveComp[TickComponent], Cooling Down for 0.0901 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_35, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_35[TickActor]
+CharacterMovementComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.CharMoveComp[TickComponent], Cooling Down for 0.09078 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 1
+    BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_29, BCNPCController /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCController_29[TickActor]
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_20.BCCombat[TickComponent], Cooling Down for 0.09334 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_29.BCCombat[TickComponent], Cooling Down for 0.09478 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCCombatComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCNPCCharacter_17.BCCombat[TickComponent], Cooling Down for 0.09964 seconds, ActualStartTickGroup: TG_PostPhysics, Prerequesities: 0
+BCAudioWorldComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCAudioWorldComponent[TickComponent], Cooling Down for 0.2039 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCFilmComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCFilmComponent[TickComponent], Cooling Down for 0.2039 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCAudioPlayerComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCPlayerController_0.BCAudioPlayer[TickComponent], Cooling Down for 0.2039 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+BCHearingComponent /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.BCGameState_0.BCHearingComponent[TickComponent], Cooling Down for 0.2039 seconds, ActualStartTickGroup: TG_DuringPhysics, Prerequesities: 0
+GameplayDebuggerPlayerManager /Game/Generated/Slice/L_Grapevine.L_Grapevine:PersistentLevel.GameplayDebuggerPlayerManager_0[TickActor], Cooling Down for 0.2039 seconds, ActualStartTickGroup: TG_PrePhysics, Prerequesities: 0
+
+Total registered tick functions: 2069, enabled: 353, disabled: 1716.
+
+LogCsvProfiler: Display: Capture Stop requested
+LogStreaming: Display: Dumping async load requests & callstacks to Saved/Profiling/AsyncLoadRequests_2026.12.31-11.27.53.log
+LogCsvProfiler: Display: Capture Ending
+LogCsvProfiler: Display: Capture Ended. Writing CSV to file : Saved/Profiling/CSV/Profile(20261231_112749).csv
+LogCsvProfiler: Display:   Frames : 147
+LogCsvProfiler: Display:   Peak memory usage  : 1.13MB
+LogCsvProfiler: Display:   CSV finalize time : 0.006 seconds
+LogRHI: Display: 
+LogRHI: Display: GPU Profile for Frame 1029 - Graphics pipeline 0 - GPU 0
+LogRHI: Display: 
+LogRHI: Display:     - Frame Time                    : 25.28ms
+LogRHI: Display:     - r.ProfileGPU.Root             : "*"
+LogRHI: Display:     - r.ProfileGPU.ThresholdPercent : 0.70%
+LogRHI: Display:     - r.ProfileGPU.ShowLeafEvents   : true
+LogRHI: Display: 
+LogRHI: Display:     ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+LogRHI: Display:     ┃                         Exclusive                         ┃                          Inclusive                           ┃                                                                                                  ┃
+LogRHI: Display:     ┠───────┬────────┬──────┬──────┬─────────────────┬──────────╂───────┬────────┬──────┬──────┬───────────────────┬───────────┨                                              Events                                              ┃
+LogRHI: Display:     ┃ Draws │ Dsptch │ Prim │ Vert │     Percent     │   Time   ┃ Draws │ Dsptch │ Prim │ Vert │      Percent      │   Time    ┃                                                                                                  ┃
+LogRHI: Display:     ┠───────┼────────┼──────┼──────┼─────────────────┼──────────╂───────┼────────┼──────┼──────┼───────────────────┼───────────╂──────────────────────────────────────────────────────────────────────────────────────────────────┨
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │ 100.0% ┊ ████████ │ 25.277 ms ┃ <root>                                                                                           ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │ 100.0% ┊ ████████ │ 25.277 ms ┃    Frame 1029 (CsvFrame 148)                                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.5% ┊          │ 0.371 ms ┃     0 │      0 │    0 │    0 │ 100.0% ┊ ███████▉ │ 25.277 ms ┃       SceneRender - ViewFamilies                                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.2% ┊          │ 0.049 ms ┃     0 │      0 │    0 │    0 │  98.5% ┊ ███████▉ │ 24.906 ms ┃          RenderGraphExecute - /ViewFamilies                                                      ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.0% ┊          │  0.264 ms ┃             "DistanceFields"                                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.199 ms ┃                "GlobalDistanceFieldUpdate"                                                       ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.199 ms ┃                   UpdateGlobalDistanceField                                                      ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.199 ms ┃                      Update Movable                                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.8% ┊          │ 0.197 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.197 ms ┃                         20 Other Children                                                        ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 3.3% ┊ ▎        │ 0.843 ms ┃     0 │      0 │    0 │    0 │  97.1% ┊ ███████▊ │ 24.554 ms ┃             Scene                                                                                ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │  12.1% ┊ ▉        │  3.068 ms ┃                Nanite::VisBuffer                                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │  12.1% ┊ ▉        │  3.068 ms ┃                   Nanite::DrawGeometry                                                           ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.003 ms ┃     0 │      0 │    0 │    0 │   9.0% ┊ ▋        │  2.278 ms ┃                      MainPass                                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.204 ms ┃                         InstanceCulling                                                          ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.8% ┊          │ 0.204 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.204 ms ┃                            HierarchyChunkCull                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 7.9% ┊ ▋        │ 2.000 ms ┃     0 │      0 │    0 │    0 │   7.9% ┊ ▋        │  2.000 ms ┃                         HW Rasterize (Triangles)                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.290 ms ┃                      BuildPreviousOccluderHZB                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.290 ms ┃                         BuildHZB                                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.1% ┊          │ 0.290 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.290 ms ┃                            ReduceHZB(mips=[0;3] Furthest) 1024x512                               ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   1.9% ┊ ▏        │  0.492 ms ┃                      PostPass                                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.7% ┊ ▏        │ 0.431 ms ┃     0 │      0 │    0 │    0 │   1.7% ┊ ▏        │  0.431 ms ┃                         HW Rasterize (Triangles)                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.190 ms ┃                MegaLightsLightPowerDelta                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.8% ┊          │ 0.190 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.190 ms ┃                   ComputeLightPowerDelta                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   3.8% ┊ ▎        │  0.961 ms ┃                VolumetricCloudShadow                                                             ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 3.0% ┊ ▏        │ 0.765 ms ┃     0 │      0 │    0 │    0 │   3.0% ┊ ▏        │  0.765 ms ┃                   CloudShadow                                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.8% ┊          │ 0.197 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.197 ms ┃                   3 Other Children                                                               ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.2% ┊          │  0.310 ms ┃                CaptureConvolveSkyEnvMap                                                          ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.2% ┊          │  0.310 ms ┃                   RenderCloud StartFace=4 EndFace=6                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.290 ms ┃                      Capture Volumetric Cloud Face=4                                             ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.1% ┊          │ 0.288 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.288 ms ┃                         CloudView (PS) 64x64                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   0.9% ┊          │  0.240 ms ┃                LumenSceneUpdate: 37 card captures 0.002M texels                                  ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.1% ┊          │ 0.021 ms ┃     0 │      0 │    0 │    0 │   0.9% ┊          │  0.238 ms ┃                   10 Other Children                                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 3.4% ┊ ▎        │ 0.848 ms ┃     0 │      0 │    0 │    0 │   3.4% ┊ ▎        │  0.866 ms ┃                RayTracingScene                                                                   ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   4.9% ┊ ▍        │  1.234 ms ┃                LumenSceneLighting                                                                ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   2.5% ┊ ▏        │  0.632 ms ┃                   DirectLighting                                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   2.0% ┊ ▏        │  0.513 ms ┃                      Light Attenuation ShadowMask                                                ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 2.0% ┊ ▏        │ 0.513 ms ┃     0 │      0 │    0 │    0 │   2.0% ┊ ▏        │  0.513 ms ┃                         ShadowMaskFromLightAttenuationPass()                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   2.2% ┊ ▏        │  0.562 ms ┃                   Radiosity                                                                      ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 2.2% ┊ ▏        │ 0.559 ms ┃     0 │      0 │    0 │    0 │   2.2% ┊ ▏        │  0.559 ms ┃                      BuildRadiosityTiles                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.188 ms ┃                LumenScreenProbeGather                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.7% ┊          │ 0.188 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.188 ms ┃                   TranslucentSurfacesMarkPass                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   4.6% ┊ ▎        │  1.167 ms ┃                BasePass                                                                          ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   4.3% ┊ ▎        │  1.077 ms ┃                   NaniteBasePass                                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   4.3% ┊ ▎        │  1.077 ms ┃                      Nanite::BasePass                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 4.0% ┊ ▎        │ 1.023 ms ┃     0 │      0 │    0 │    0 │   4.0% ┊ ▎        │  1.023 ms ┃                         ShadeGBufferCS                                                           ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.5% ┊          │  0.373 ms ┃                Substrate                                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.5% ┊          │  0.373 ms ┃                   Substrate::MaterialClassification                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.5% ┊          │ 0.373 ms ┃     0 │      0 │    0 │    0 │   1.5% ┊          │  0.373 ms ┃                      Substrate::MaterialTileClassification(Wave)                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   5.2% ┊ ▍        │  1.307 ms ┃                ShadowDepths                                                                      ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.180 ms ┃                   BuildRenderingCommandsDeferred(Culling=On)                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.7% ┊          │ 0.179 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.179 ms ┃                      6 Other Children                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   3.5% ┊ ▎        │  0.896 ms ┃                   RenderVirtualShadowMaps(Nanite)                                                ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   3.4% ┊ ▎        │  0.860 ms ┃                      Nanite::DrawGeometry                                                        ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.003 ms ┃     0 │      0 │    0 │    0 │   2.7% ┊ ▏        │  0.686 ms ┃                         MainPass                                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.4% ┊          │ 0.359 ms ┃     0 │      0 │    0 │    0 │   1.4% ┊          │  0.359 ms ┃                            HW Rasterize (Triangles)                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.3% ┊          │ 0.065 ms ┃     0 │      0 │    0 │    0 │   1.3% ┊          │  0.324 ms ┃                            24 Other Children                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.9% ┊          │  0.222 ms ┃                   RenderVirtualShadowMaps(Non-Nanite)                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.008 ms ┃     0 │      0 │    0 │    0 │   0.9% ┊          │  0.222 ms ┃                      Batched                                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.6% ┊          │ 0.146 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.213 ms ┃                         2 Other Children                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │  26.7% ┊ ██▏      │  6.754 ms ┃                RenderDeferredLighting                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │  19.5% ┊ █▌       │  4.937 ms ┃                   DiffuseIndirectAndAO                                                           ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │  18.0% ┊ █▍       │  4.546 ms ┃                      LumenScreenProbeGather                                                      ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   9.6% ┊ ▊        │  2.419 ms ┃                         UpdateWorldRadianceCaches                                                ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 9.6% ┊ ▊        │ 2.419 ms ┃     0 │      0 │    0 │    0 │   9.6% ┊ ▊        │  2.419 ms ┃                            ClearRadianceCacheUpdateResources                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 7.9% ┊ ▋        │ 1.986 ms ┃     0 │      0 │    0 │    0 │   7.9% ┊ ▋        │  1.986 ms ┃                         SetupCompactedTracesIndirectArgs                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.271 ms ┃                      LumenReflections                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.1% ┊          │ 0.271 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.271 ms ┃                         GenerateRays MaxRoughnessToTrace:0.40                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   2.4% ┊ ▏        │  0.595 ms ┃                   Lights                                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.003 ms ┃     0 │      0 │    0 │    0 │   2.4% ┊ ▏        │  0.595 ms ┃                      DirectLighting                                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   2.1% ┊ ▏        │  0.524 ms ┃                         UnbatchedLights                                                          ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.005 ms ┃     0 │      0 │    0 │    0 │   2.1% ┊ ▏        │  0.524 ms ┃                            L_Grapevine.BCEnvironmentRig_0                                        ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   1.4% ┊          │  0.354 ms ┃                               ShadowProjectionOnOpaque                                           ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.1% ┊          │ 0.276 ms ┃     0 │      0 │    0 │    0 │   1.1% ┊          │  0.276 ms ┃                                  VirtualShadowMapProjection(Input:Substrate)                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   4.0% ┊ ▎        │  1.000 ms ┃                   MegaLights                                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.8% ┊          │ 0.193 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.193 ms ┃                      ClearResolvedLighting                                                       ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 2.7% ┊ ▏        │ 0.678 ms ┃     0 │      0 │    0 │    0 │   2.7% ┊ ▏        │  0.678 ms ┃                      Temporal Filter                                                             ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.212 ms ┃                   TranslucencyLightingVolume                                                     ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.8% ┊          │  0.211 ms ┃                      2 Other Children                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   3.3% ┊ ▎        │  0.829 ms ┃                FrontLayerTranslucency                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.008 ms ┃     0 │      0 │    0 │    0 │   2.4% ┊ ▏        │  0.595 ms ┃                   FrontLayerTranslucencyGBuffer                                                  ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 2.2% ┊ ▏        │ 0.563 ms ┃     0 │      0 │    0 │    0 │   2.2% ┊ ▏        │  0.563 ms ┃                      TranslucencyGBuffer                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.003 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.189 ms ┃                   MegaLightsFrontLayerTranslucency                                               ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.7% ┊          │ 0.186 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.186 ms ┃                      20 Other Children                                                           ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.186 ms ┃                RenderDeferredLighting                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.178 ms ┃                   SubsurfaceScattering(ViewId=0)                                                 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   0.7% ┊          │  0.178 ms ┃                      SubsurfaceScattering                                                        ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.0% ┊          │  0.255 ms ┃                ComputeVolumetricFog                                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.0% ┊          │  0.255 ms ┃                   VolumetricFog                                                                  ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.0% ┊          │  0.255 ms ┃                      VolumetricFog::ConservativeDepth                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.0% ┊          │ 0.255 ms ┃     0 │      0 │    0 │    0 │   1.0% ┊          │  0.255 ms ┃                         GenerateConservativeDepthBuffer                                          ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   7.4% ┊ ▌        │  1.871 ms ┃                VolumetricCloud                                                                   ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 7.4% ┊ ▌        │ 1.871 ms ┃     0 │      0 │    0 │    0 │   7.4% ┊ ▌        │  1.871 ms ┃                   CloudView (PS) 356x200                                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.002 ms ┃     0 │      0 │    0 │    0 │   5.9% ┊ ▍        │  1.494 ms ┃                Translucency                                                                      ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.3% ┊          │  0.323 ms ┃                   LumenFrontLayerTranslucencyReflections                                         ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.000 ms ┃     0 │      0 │    0 │    0 │   1.3% ┊          │  0.323 ms ┃                      LumenReflections                                                            ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 1.3% ┊          │ 0.323 ms ┃     0 │      0 │    0 │    0 │   1.3% ┊          │  0.323 ms ┃                         ClearTextureFloat(Lumen.Reflections.ReflectionDownsampledDepth) 1424x800 ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.006 ms ┃     0 │      0 │    0 │    0 │   4.6% ┊ ▎        │  1.169 ms ┃                   RenderTranslucency                                                             ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 4.6% ┊ ▎        │ 1.157 ms ┃     0 │      0 │    0 │    0 │   4.6% ┊ ▎        │  1.157 ms ┃                      Translucency(AfterDOF Parallel) 1422x800                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 4.5% ┊ ▎        │ 1.148 ms ┃     0 │      0 │    0 │    0 │   4.5% ┊ ▎        │  1.148 ms ┃                VSM Log Stats And Status                                                          ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.0% ┊          │ 0.001 ms ┃     0 │      0 │    0 │    0 │   1.9% ┊ ▏        │  0.471 ms ┃                PostProcessing                                                                    ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.6% ┊          │ 0.147 ms ┃     0 │      0 │    0 │    0 │   1.9% ┊ ▏        │  0.470 ms ┃                   13 Other Children                                                              ┃
+LogRHI: Display:     ┃     0 │      0 │    0 │    0 │ 0.2% ┊          │ 0.050 ms ┃     0 │      0 │    0 │    0 │   3.2% ┊ ▎        │  0.800 ms ┃                54 Other Children                                                                 ┃
+LogRHI: Display:     ┗━━━━━━━┷━━━━━━━━┷━━━━━━┷━━━━━━┷━━━━━━━━━━━━━━━━━┷━━━━━━━━━━┻━━━━━━━┷━━━━━━━━┷━━━━━━┷━━━━━━┷━━━━━━━━━━━━━━━━━━━┷━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+LogRHI: Display: 
+LogBC: Display: BC.Perf: PROFILE END noon

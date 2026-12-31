@@ -160,9 +160,9 @@ void UBCCrewVoice::OnEvent(const FBCEvent& Event)
 		ABCNPCCharacter* Seller = nullptr;
 		TArray<ABCNPCCharacter*> Near;
 		const APawn* Buyer = Cast<APawn>(Event.Instigator.Get());
-		if (const UBCPeopleSubsystem* People = Buyer ? GetWorld()->GetSubsystem<UBCPeopleSubsystem>() : nullptr)
+		if (const UBCPeopleSubsystem* Street = Buyer ? GetWorld()->GetSubsystem<UBCPeopleSubsystem>() : nullptr)
 		{
-			People->FindNear(Buyer->GetActorLocation(), 600.f, Near);
+			Street->FindNear(Buyer->GetActorLocation(), 600.f, Near);
 		}
 		for (ABCNPCCharacter* Person : Near)
 		{

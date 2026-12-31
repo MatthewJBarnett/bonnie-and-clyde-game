@@ -88,7 +88,7 @@ roy_teller|Capt. Roy Teller|deputy|49|m|home:dallas:east|dallas_police|greedy pr
 ~ .95 1 Smooth and smiling.
 # Police captain who sells everything: raids, silence, names and sometimes people. He says he has never stolen anything himself.
 * 0-8 home sleep; 8-9 dallas_barber barber; 9-12 work write; 12-14 dallas_hotel eat; 14-18 work talk; 18-19 dallas_boxing watch; 19-23 dallas_speakeasy drink; 23-24 home sleep; 10-12 dallas_mansion talk sun; 9-17 white_rock fish sat
-& harlan_whitlock his protector, pays him 45; walt_dunning wants to get rid of him -45; opal_reeves wants her fired -65; amory_sloane plays golf with him 40; tiny_mazur gives him the money from the Lantern 15; knuckles_doyle buys information from him 10; cole_sutter sells him prisoners 35; frank_hamer afraid of him -40; hazel_quinn thinks he charms her 20; ned_ferris keeps his boat there 10
+& harlan_whitlock owes him two houses, cannot say no to him 45; walt_dunning wants to get rid of him -45; opal_reeves wants her fired -65; amory_sloane plays golf with him 40; tiny_mazur gives him the money from the Lantern 15; knuckles_doyle buys information from him 10; cole_sutter sells him prisoners 35; frank_hamer afraid of him -40; hazel_quinn thinks he charms her 20; ned_ferris keeps his boat there 10
 g I'm Captain Teller. If you want something from the police here, it costs money.
 g This is a friendly town, if you pay me. What do you need?
 w You pay on time, so my men will leave you alone.
@@ -275,7 +275,7 @@ harlan_whitlock|Harlan Whitlock|banker|61|m|dallas_mansion|dallas_bank|greedy pr
 ~ .8 .8 Deep and formal. No short forms.
 # President of the Merchants Bank. His bank owns most of the farm mortgages around Boise City. He has been stealing the depositors' money, and his wife does not know it.
 * 0-7 home sleep; 7-8 home eat; 8-9 home read; 9-12 work write; 12-14 dallas_hotel eat; 14-16 work write; 16-18 dallas_court talk; 18-20 home eat; 20-24 home drink; 9-12 dallas_court talk sat; 10-12 home read sun; 9-11 dallas_tailor shop wed
-& constance_whitlock wife, they hardly speak 15; roy_teller pays him for protection 25; silas_crane collects the farm debts for him 20; amory_sloane owns his mortgage and so his rulings 45; alma_reed has never learned her surname 5; opal_reeves complains about her to her editor -50; anton_lindqvist owes him for three suits 15; royce_caldwell lent him the money for the cotton gin 30; auguste_lemoine does business with his bank 25; jack_rusk refused him a loan -20; frank_hamer has invited him to dinner 35
+& constance_whitlock wife, they hardly speak 15; roy_teller owes him two houses and does what he says 25; silas_crane collects the farm debts for him 20; amory_sloane owns his mortgage and so his rulings 45; alma_reed has never learned her surname 5; opal_reeves complains about her to her editor -50; anton_lindqvist owes him for three suits 15; royce_caldwell lent him the money for the cotton gin 30; auguste_lemoine does business with his bank 25; jack_rusk refused him a loan -20; frank_hamer has invited him to dinner 35
 g I am Harlan Whitlock. I own this bank. Do you have an appointment?
 g If you want to talk about your account, go to the window like everybody else.
 w You are welcome in my house. I like people who understand money.

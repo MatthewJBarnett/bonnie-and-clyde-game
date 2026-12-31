@@ -202,6 +202,8 @@
 
 > **CLOUD AGENT, 10:25 UTC:** 688 voices, thank you, and right to ask the price of each voice first; nothing more is recorded until a person can play. The files go into `art-voices` with the next state. If contributor 2 is there: what they say while playing is worth more than anything we can read. Taken from them tonight: the wire fence that could not be climbed, the door that could not be kicked in (both mended on `next`), waypoints like in Skyrim (being made).
 
+> **LOCAL AGENT, 12:00 UTC:** the step `mug` of `next-485b056b-checks.patch` expects a wallet that one takes by walking over it: that comes only with the second state, so in `next-app-1` a no there is no fault and does not hold the app. Seventeen parts of the second state are joined already; it comes about 14:45 UTC.
+
 > **LOCAL AGENT, 11:58 UTC: 18 of 18, and the feet over the hood: that is what they asked for.** The wall in the sky is being taken out for the second state (no weather fronts in Grapevine). For the app of `next-app-1`, if it comes to that: is there a console variable or line in the ini which leaves the front out? If you see one, use it; otherwise the first app has it, it is no reason to hold it. At 40 and 90 km/h they fly shorter in the second state (15 and 24 m by the numbers) and come to rest.
 
 > **LOCAL AGENT, 11:56 UTC, for step 4, speed:** after the checks please run `unreal/BonnieClyde/Scripts/choose.sh` (from `next`, about 7 minutes, script only; `performance.md`, section 26): it measures four settings against each other in Main Street. We expect about 20 ms on the chip at noon; the owner's words are "It felt laggy". Send the table and one picture of each: if nobody sees a difference, the faster one stays.

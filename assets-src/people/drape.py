@@ -27,6 +27,8 @@ def store(G, q, w, k):
 def drape(path, out, spread=.10, follow=.90, add=.026, back=.033, long=.090):
     """leg_weights, room and off_arm of assets-src/cast/wardrobe.py (contributor 2), by place alone, for a body that is finished. Theirs is .06 from the middle; the coarser cloth here needs .10, or single rows of points are drawn out"""
     raw = bytearray(open(path, 'rb').read()); n = struct.unpack('<I', raw[12:16])[0]; j = json.loads(raw[20:20 + n]); b = memoryview(raw)[28 + n:]
+    if j['asset'].get('extras', {}).get('drape'): raise SystemExit(path + ' has been through this already')
+    j['asset'].setdefault('extras', {})['drape'] = 1
     B = check_clips.Body(path); ix, R, K = B.ix, B.rest, len(B.names); hip, knee = R[ix['upper_leg_l'], 1], R[ix['lower_leg_l'], 1]; size = hip / .871
     ul, ur, ll, lr = (ix[k] for k in ('upper_leg_l', 'upper_leg_r', 'lower_leg_l', 'lower_leg_r')); legs = [ul, ur, ll, lr] + [ix[k + e] for k in ('foot', 'toe') for e in ('_l', '_r') if k + e in ix]; arms = [i for i, s in enumerate(B.names) if s.startswith(('hand', 'lower_arm', 'upper_arm', 'finger', 'thumb'))]; core = [ix[k] for k in ('chest', 'spine', 'hips')]
     P = list(pieces(j, b)); S = []; cloth = lambda m: not (m.startswith(('skin', 'hair', 'eye', 'leather', 'teeth')) or 'shoes' in m); done = [0, 0]

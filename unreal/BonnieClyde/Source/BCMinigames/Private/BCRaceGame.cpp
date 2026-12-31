@@ -140,7 +140,7 @@ bool ABCRaceGame::Setup()
 		const AActor* Runner = GetRunner(Seat);
 		Last[Seat] = Runner ? Runner->GetActorLocation() : From;
 	}
-	Say(State.bBlind ? TEXT("Listen for the posts. Keep her straight.") : State.bOnFoot ? TEXT("On your marks.") : TEXT("Engines."));
+	Say(State.bBlind ? TEXT("Keep the car straight.") : State.bOnFoot ? TEXT("On your marks.") : TEXT("Engines."));
 	return true;
 }
 

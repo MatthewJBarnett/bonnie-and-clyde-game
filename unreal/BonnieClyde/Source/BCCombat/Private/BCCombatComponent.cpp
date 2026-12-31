@@ -1544,8 +1544,8 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 				FriendShotFirst = Time;
 				if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
 				{
-					Things->Notify(Cast<APawn>(Info.Instigator), FText::FromString(TEXT("Careful! You have hit your friend.")), true);
-					Things->Notify(Cast<APawn>(GetOwner()), FText::FromString(TEXT("One of your friends has hit you.")), true);
+					Things->Notify(Cast<APawn>(Info.Instigator), FText::FromString(TEXT("Careful! You hit your friend.")), true);
+					Things->Notify(Cast<APawn>(GetOwner()), FText::FromString(TEXT("One of your friends hit you.")), true);
 				}
 			}
 			FriendShotLast = Time;

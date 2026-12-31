@@ -11,7 +11,7 @@ next_rich|58|{n} had money now, and new plans for it. {w}
 next_poor|58|{n} had no money left and had to start again. {w} / {n} needed money badly and took what work there was. {w}
 quiet|22|Nothing much happened to {n} for a season
 changed|64|{n} gave up {his} old plans from one day to the next
-trouble|74|The bank demanded its loan back from {n} within thirty days / {n} was ill for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured
+trouble|74|The bank demanded its loan back from {n} within thirty days / {n} was sick for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured
 fined|60|{n} was arrested, but the jail was full. {He} paid a fine of {m} and was sent home
 came_back|84|{n} came home from California, because there was no work there / {n} came home from California. {He} had seen the ocean, but {he} had not found a job
 widowed|90|{a} died, and {n} was left alone
@@ -56,7 +56,7 @@ bought_tools|30|{n} bought a drill at {p}
 bought_car|40|{n} bought an old car for {m}
 bought_motor|70|{n} bought a new car at {p} and paid {m} in cash
 bought_truck|60|{n} bought a truck to carry whiskey in
-bought_still|45|{n} bought a whiskey still and told people that it was a boiler
+bought_still|45|{n} bought a whiskey still and told people it was a boiler
 bought_ring|60|{n} bought a wedding ring at {p}
 bought_stall|60|{n} rented a market stall at {p}
 bought_store|80|{n} rented a store of {his} own. {He} signed the lease at {p} and paid {m}
@@ -197,7 +197,7 @@ I'll be in and out of that store in one minute.
 > cover:stick_up
 I'm on my way home.
 > say:hold_up
-I'm robbing a store tonight, and I'll tell them my name so that it's in the papers.
+I'm robbing a store tonight, and I'll tell them my name so it's in the papers.
 > cover:hold_up
 I have a date tonight.
 > say:rob_bank
@@ -260,7 +260,7 @@ I'm only talking to people.
 > say:lie_low
 The police are looking for me, so I'm staying indoors for a few days.
 > cover:lie_low
-I'm ill. Please go away.
+I'm sick. Please go away.
 > say:out_of_town
 The police know my face here, so I'm leaving town for a few days.
 > cover:out_of_town
@@ -275,7 +275,7 @@ I'm only looking at the cars.
 > say:buy_old_car
 I'm buying an old car. It isn't pretty, but it runs.
 > say:buy_tools
-I'm buying a drill, so that I can open a safe.
+I'm buying a drill, so I can open a safe.
 > say:buy_truck
 I need a plain truck that nobody will remember.
 > say:buy_still
@@ -361,7 +361,7 @@ I'm repairing the front step. After that I have to do the door and the roof.
 > say:leave_for_good
 We're moving to California on Thursday. You can have our stove if you want it.
 > say:send_money
-I'm sending fifteen dollars home to my sister. She's ill.
+I'm sending fifteen dollars home to my sister. She's sick.
 > say:train_horse
 I'm training this mare for the race at the county fair.
 > say:run_race
@@ -377,7 +377,7 @@ I'm building my own house. Could you hold this board for me?
 > say:stitch
 I'm sewing a shirt for the baby.
 > say:dig_garden
-I'm digging a garden, so that we can grow our own vegetables.
+I'm digging a garden, so we can grow our own vegetables.
 > say:keep_bees
 I keep bees now, and I sell the honey. Stand still and they won't sting you.
 > say:cut_letters
@@ -476,13 +476,13 @@ Are you doing anything on Thursday? / Why do you ask? / I'm robbing a store, and
 > hear:buy_car
 How much money have you saved for the car? / About half of what it costs. / Then let's buy it together.
 > hear:call_on
-Did you tell her that you love her? / No. I told her that it looked like rain. / You have to tell her someday!
+Did you tell her that you love her? / No. I told her it looked like rain. / You have to tell her someday!
 > hear:brother
 Are you still asking who killed your brother? / Yes, and I won't stop. / Then find out who suddenly had money that week.
 > hear:shake_hands
 Are you going to vote for him? / No, but I'm eating his free supper.
 > hear:any
-Did you hear that somebody robbed {p}? / Yes. People say that it was {a}. / I heard that it was four men and a woman.
+Did you hear that somebody robbed {p}? / Yes. People say it was {a}. / I heard it was four men and a woman.
 > say:join_yes
 All right, let's rob {p} together. Do what I say until we've got away.
 > say:join_no
@@ -492,7 +492,7 @@ So there's money at {p}? If that's true, I owe you a favor.
 > say:hired_you
 I've read about you in the papers. I'm planning a robbery, and I need a partner. Will you help me?
 > say:not_you
-The police think that I robbed {p}, but it was you, wasn't it?
+The police think I robbed {p}, but it was you, wasn't it?
 > say:rival
 I spent days planning to rob {p}, and then you robbed it first!
 > say:thanks
@@ -590,12 +590,12 @@ Hand over the share: {m}
 > talk:bye
 Goodbye
 > say:news_job
-Somebody robbed {p}. I heard that it was {a}.
+Somebody robbed {p}. I heard it was {a}.
 {p} was robbed, and people say that {a} did it.
 > say:news_job_unknown
 Somebody robbed {p}, but nobody knows who.
 > say:news_till
-People say that there's {m} in the till at {p}.
+People say there's {m} in the till at {p}.
 > say:news_crook
 Watch your wallet when {a} is around.
 > say:news_rich
@@ -624,7 +624,7 @@ Hands up, everybody!
 > say:run
 We've got the money! Run!
 > say:ambush
-Stop right there! I know that you're carrying money. Give it to me!
+Stop right there! I know you're carrying money. Give it to me!
 > small:grocery
 to see how much eggs cost today / a string bag
 for a pound of coffee / a string bag

@@ -75,6 +75,8 @@ public:
 	virtual FBCLawNoticeAdded& OnLawNotice() override { return OnNotice; }
 
 	// ---- IBCInteractionProviderInterface: money for officers, cuffs and cell doors for friends, the desk sergeant
+	/** Whose fine is paid at this desk. */
+	const UBCLawPlayerComponent* PrisonerNear(const FVector& Where, const UBCLawPlayerComponent* Except) const;
 	virtual void AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual bool RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked) override;
 

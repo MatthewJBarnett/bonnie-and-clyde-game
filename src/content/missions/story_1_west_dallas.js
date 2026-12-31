@@ -45,7 +45,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
    laidoff: Thank you, miss. I came here on a freight train to look for work, but nobody is hiring. I'll remember that you were kind to me.`}),
   pick('The man at the window has hidden a slice of pie in his coat because he cannot pay for it. Sergeant Dunning, the policeman, has noticed.',[
    ['pay','"I bought him that pie, Sergeant."','paid_pie',{st_kind_waitress:true},{money:-0.15,sympathy:2}],
-   ['spill','Spill coffee on the sergeant, so that the man can run away','spilled',{st_kind_waitress:true,st_spilled_coffee:true},{sympathy:2}],
+   ['spill','Spill coffee on the sergeant, so the man can run away','spilled',{st_kind_waitress:true,st_spilled_coffee:true},{sympathy:2}],
    ['write','Say nothing, and write about it on your order pad','wrote',{st_order_pad:true},{sympathy:-1}]]),
   label('paid_pie'),use('@dunning','Pour the sergeant\'s coffee','Take Sergeant Dunning his coffee',{hold:0,say:`dunning: That was good of you, Miss Parker. I know you don't earn much.
    dunning: Please go home before dark tonight. Two girls were robbed on the bridge this week.`}),jump('shift'),
@@ -96,7 +96,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
    shot('@bonnie',[1.4,1.4,1.4],'@clyde_guest',5,`bonnie: I'd like to live over there, in an apartment on the top floor, with a telephone.
     clyde: I'd like to have my own garage. Then I could repair cars and work for myself.
     bonnie: Then you should do that, Clyde, and stop stealing them.`,{near:'cement_works',fov:34})]),
-  pick('Clyde has not said that he stole the car, but Bonnie knows it now.',[
+  pick('Clyde has not said he stole the car, but Bonnie knows it now.',[
 ['press','"You stole this car. We\'re going to take it back, tonight."','back',{st_took_car_back:true}],
    ['shrug','"I don\'t want to know about the car. But I\'d like to see you again."','weeks',{st_looked_away:true}]]),
   label('back'),st('sneak',{at:R('dallas_mansion',14,4),inVehicle:true,radius:9,detectors:['owner'],objective:'Put the car back in the driveway on Swiss Avenue without the owner stopping you. He is sitting on his porch',checkpoint:true,music:'tension',failIf:[{detected:true}],onFail:{flags:{st_returned_loud:true},heat:1},spawn:[ped('owner','banker',F('dallas_mansion',-3,3),{name:'Man on the porch',behavior:'idle',essential:true})],say:`clyde: I've never brought a car back before.
@@ -154,7 +154,7 @@ mission(C,'st_01b_good_cup','The Cup on the Drainer','12 February 1930','st_01_h
  epilogue:'Clyde was put in jail to stand trial for stealing cars. Bonnie visited him every day.'}),
 
 mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_good_cup',{
- blurb:'Clyde has been sentenced to two years. He asks Bonnie to bring a pistol into the jail, so that he can escape.',
+ blurb:'Clyde has been sentenced to two years. He asks Bonnie to bring a pistol into the jail, so he can escape.',
  setup:{hour:17,weather:'rain',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
  stages:[
   cut('March 1930',[
@@ -317,8 +317,8 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    bonnie: I'm waiting for somebody. He said he would come back for me.
    Deacon's wife: If you come out with me now, I'll make sure nobody hurts you.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
   pick('The men are searching the field. If Clyde comes back for you now, they will catch him too.',[
-   ['wait','Go with the woman, and hope that Clyde sees it from the field','',{st_looked_back:true}],
-   ['call','Shout, "Go home!", as if you were calling a dog, so that Clyde knows he must not come','',{st_called_him_off:true},{sympathy:1}]]),
+   ['wait','Go with the woman, and hope Clyde sees it from the field','',{st_looked_back:true}],
+   ['call','Shout, "Go home!", as if you were calling a dog, so Clyde knows he must not come','',{st_called_him_off:true},{sympathy:1}]]),
   ...branch([['st_called_him_off',talk(`lantern_1: Who are you shouting at?
    bonnie: At a dog. It followed me here.`)]],[talk(`lantern_1: What are you doing in this field at night, miss?
    bonnie: I lost my way, sir.`)])],
@@ -351,11 +351,11 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
   st('wait',{seconds:14,hour:22,objective:'Wait until ten o\'clock and watch the window',say:`clyde: The lamp in the bedroom is on. Mr. Priddy has gone up to bed.
    clyde: Raymond and Frankie are knocking at the door. Now Mr. Priddy is coming down with the lamp.`}),
   pick('A policeman is coming up the street and trying the door of every shop. The Priddys\' store is the fifth.',[
-   ['quiet','Do nothing, and hope that he turns around','',{st_sat_still:true}],
+   ['quiet','Do nothing, and hope he turns around','',{st_sat_still:true}],
    ['horn','Sound the horn once, to warn Raymond and Frankie','',{st_touched_horn:true}],
-   ['lead','Drive past him with one headlight off, so that he comes after you','lead',{st_led_constable:true}]],{timeLimit:15,spawn:[ped('nightman','deputy',R('grapevine_store',34,4),{name:'Night constable',behavior:'wander',faction:'civilian',essential:true})]}),
+   ['lead','Drive past him with one headlight off, so he comes after you','lead',{st_led_constable:true}]],{timeLimit:15,spawn:[ped('nightman','deputy',R('grapevine_store',34,4),{name:'Night constable',behavior:'wander',faction:'civilian',essential:true})]}),
   jump('shot'),
-  label('lead'),go(R('grapevine_store',-60),'Drive away from the store, so that the policeman follows you',{inVehicle:true,say:`nightman: Stop, please, son. Your left headlight is broken.
+  label('lead'),go(R('grapevine_store',-60),'Drive away from the store, so the policeman follows you',{inVehicle:true,say:`nightman: Stop, please, son. Your left headlight is broken.
    clyde: Thank you, Officer. It's my brother's car. I'll tell him to repair it.`}),
   label('shot'),
   cut('',[shot('grapevine_store',[-13,1.6,20],'grapevine_store',4,'',{lookUp:3,fov:36}),
@@ -372,7 +372,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    clyde: Is Mr. Priddy dead?
    raymond: I think so! Drive!`),
   label('leave'),
-  st('sneak',{at:R('grapevine_store',-150),inVehicle:true,amongPeople:true,radius:14,detectors:['porch_a','porch_b','porch_c'],objective:'Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so that nobody suspects you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3,flags:{st_porches_saw:true}},spawn:[ped('porch_a','man_town',R('grapevine_store',-60,9),{name:'Man in a nightshirt',behavior:'guard',essential:true}),ped('porch_b','woman_town',R('grapevine_store',-95,-9),{name:'Woman with a lamp',behavior:'guard',essential:true}),ped('porch_c','farmer',R('grapevine_store',-125,9),{name:'Volunteer fireman',behavior:'guard',essential:true})],say:`raymond: Why are you driving so slowly?
+  st('sneak',{at:R('grapevine_store',-150),inVehicle:true,amongPeople:true,radius:14,detectors:['porch_a','porch_b','porch_c'],objective:'Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so nobody suspects you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3,flags:{st_porches_saw:true}},spawn:[ped('porch_a','man_town',R('grapevine_store',-60,9),{name:'Man in a nightshirt',behavior:'guard',essential:true}),ped('porch_b','woman_town',R('grapevine_store',-95,-9),{name:'Woman with a lamp',behavior:'guard',essential:true}),ped('porch_c','farmer',R('grapevine_store',-125,9),{name:'Volunteer fireman',behavior:'guard',essential:true})],say:`raymond: Why are you driving so slowly?
    clyde: Because they're looking for somebody who's in a hurry. Take your hat off, and look tired.`}),
   ...branch([['st_touched_horn',talk(`raymond: Why did you sound the horn? Everybody jumped, and the gun went off!
    clyde: There was a policeman coming! I wanted to warn you!
@@ -415,8 +415,8 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
    emma: He is here already. He came last night, and he's lying in our neighbour's bean field. I can see his hat from the kitchen window.
    bonnie: They'll shoot him if they find him, Mama!`,{with:'emma'}),
   pick('Clyde has to cross forty yards of open yard from the bean field to the back door, and fourteen policemen are watching it.',[
-   ['lemonade','Bring the policemen lemonade, so that they look at their glasses and not at the yard','lemonade',{st_lemonade:true},{sympathy:2}],
-   ['sheets','Hang up sheets between the bean field and the house, so that Clyde can walk behind them','sheets',{st_sheets:true}]]),
+   ['lemonade','Bring the policemen lemonade, so they look at their glasses and not at the yard','lemonade',{st_lemonade:true},{sympathy:2}],
+   ['sheets','Hang up sheets between the bean field and the house, so Clyde can walk behind them','sheets',{st_sheets:true}]]),
   label('lemonade'),
   st('collect',{keys:['lemons','jug'],objective:'Get lemons from the neighbor and the big jug from the kitchen',spawn:[{...thing('lemons','groceries',F('parker_house',-15,5),'A bag of lemons'),quest:true},{...thing('jug','lemonade',I('parker_house',2,-3),'The jug for church picnics'),quest:true}]}),
   use('@post_a','Fill his glass','Bring the first policeman a glass of lemonade',{hold:0,say:`post_a: I'm here to watch you, miss. I'm not supposed to talk to you.
@@ -453,7 +453,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    shot('@raymond',[1.2,1.5,2],'@raymond',5,`raymond: Listen, they're having a dance! Let's stop for an hour. Nobody knows us here.
     clyde: Five minutes, Raymond. The police of two states are looking for us.`,{near:'stringtown_dance',fov:34})],
    {music:'town',spawn:[parked('dance_car','ford_v8_sedan','stringtown_dance',26),ped('dancer','woman_town',F('stringtown_dance',-5,6),{count:3,spread:6,behavior:'wander'}),ped('dancer_m','farmer',F('stringtown_dance',5,8),{count:3,spread:6,behavior:'wander'}),ped('fiddler','farmer',F('stringtown_dance',0,-2),{name:'Fiddler',behavior:'work',essential:true}),ped('vera','woman_town',F('stringtown_dance',3,4),{name:'Vera Lusby',essential:true})]}),
-  use('@vera','Dance with her','Ask Vera, the woman beside the band, to dance, so that you do not look out of place',{hold:4}),
+  use('@vera','Dance with her','Ask Vera, the woman beside the band, to dance, so you do not look out of place',{hold:4}),
   talk(`vera: You dance well, but you keep looking at the road. Are you waiting for somebody?
    clyde: No, ma'am. I just want to get home tonight. My girl is waiting for me in Dallas.
    vera: Then finish this dance, and drive home to her.`,{with:'vera'}),
@@ -466,7 +466,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
 ['pour','Pour the whiskey out, slowly','pour',{st_poured_jar:true}],
    ['charm','Talk to him: "Of course, Officer. Which of these ladies made the pies?"','charm',{st_charmed_cobb:true}],
    ['car','Walk back to the car at once','walk',{st_walked_away:true}]],{timeLimit:20}),
-  label('pour'),use(F('stringtown_dance',1,15),'Pour it out','Walk to the deputy slowly, so that he can see your hands',{hold:0,say:`deputy_cobb: Thank you. That's all I wanted. Have a good evening.
+  label('pour'),use(F('stringtown_dance',1,15),'Pour it out','Walk to the deputy slowly, so he can see your hands',{hold:0,say:`deputy_cobb: Thank you. That's all I wanted. Have a good evening.
    clyde: Raymond, he's leaving us alone. Take your hand off the gun.`}),jump('said'),
   label('charm'),talk(`deputy_cobb: My wife Edna baked the peach pie. She's over there, in the blue dress. You should try some.
    clyde: Thank you, Officer, we will. Raymond, he's only being friendly. Take your hand off the gun.`),jump('said'),

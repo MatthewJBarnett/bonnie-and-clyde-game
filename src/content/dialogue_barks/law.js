@@ -3,9 +3,9 @@ import {barks} from './_kit.js';
 export default barks(`
 @police
 > greet
-Good day. Are you folks just passing through?
+Are you folks just passing through?
 Drive slowly through town, please. There's a school here.
-Good day. Is everything all right?
+Is everything all right here?
 Hello. If you see anything strange, tell me about it.
 Don't leave your car unlocked. We've had three stolen this month.
 Do you live here, or are you visiting?
@@ -14,7 +14,7 @@ Hello. I'm on duty until ten tonight.
 We've had some trouble with thieves, so watch your wallet.
 You can't park in front of the bank any more. It's a new rule.
 Can I help you with something?
-Good day. Where are you staying?
+Where are you folks staying?
 > challenge
 Stop there. Take your hand out of your coat, slowly.
 Stop! I want to talk to you.
@@ -217,10 +217,10 @@ Get indoors, please. There's lightning.
 There's a tree down on the road out of town. Go the other way.
 @guard
 > greet
-Good day. Can I help you?
-Good day. Please don't stand in front of the door.
+Can I help you?
+Please don't stand in front of the door.
 The manager's at his desk, if you want to see him.
-Good day. The line starts over there.
+The line starts over there.
 Please put your cigarette out before you go in.
 Are you here on business?
 Hello. I have to ask everybody what they're here for.

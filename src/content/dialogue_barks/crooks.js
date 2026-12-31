@@ -67,7 +67,7 @@ I got one of them!
 Take the money and go!
 All right, take it! Don't shoot!
 > robbed
-You'll be sorry that you robbed us!
+You'll be sorry you robbed us!
 I'll remember your face!
 > gawk
 Were those shots?

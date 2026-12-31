@@ -46,6 +46,12 @@ struct FBCSignPicture
 	bool bStrip = false;
 };
 
+class UInstancedStaticMeshComponent;
+class USceneComponent;
+
+/** Names on things that move: `fleet` in brand_placements.json. */
+enum class EBCLettering : uint8 { VanDoor, Train, Boxcar };
+
 /** The signs of this machine. Implemented by BCWorldGen. */
 UCLASS(Abstract)
 class BCCORE_API UBCSignServiceBase : public UTickableWorldSubsystem
@@ -61,5 +67,11 @@ public:
 
 	/** What the edition of this day carries besides the news. Paper: its name as printed, "The Dallas Dispatch". The same day gives the same page. */
 	virtual void GetPress(const FString& Paper, int32 Day, int32 MaxAds, TArray<FBCSignPicture>& Out) const PURE_VIRTUAL(UBCSignServiceBase::GetPress, );
+	/**
+	 * Paints a name on a part of a vehicle. The same Seed gives the same name on every machine. Middle: the place on the metal relative to Parent, X away from it, Z up.
+	 * Room: the largest width and height in centimetres; the lettering keeps its shape. It appears when its page is loaded, or never when that was not made on this computer.
+	 * The component belongs to Parent's actor; its owner shows, hides and destroys it.
+	 */
+	virtual UInstancedStaticMeshComponent* AddLettering(USceneComponent& Parent, const FTransform& Middle, const FVector2D& Room, EBCLettering Kind, int32 Seed) PURE_VIRTUAL(UBCSignServiceBase::AddLettering, return nullptr;);
 	virtual TStatId GetStatId() const override PURE_VIRTUAL(UBCSignServiceBase::GetStatId, return TStatId(););
 };

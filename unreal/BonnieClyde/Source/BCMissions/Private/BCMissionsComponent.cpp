@@ -167,6 +167,7 @@ void UBCMissionsComponent::BeginPlay()
 	Listen(TEXT("BC.Event.Economy.Slept"));
 	Listen(TEXT("BC.Event.Law.Cleared"));
 	Listen(TEXT("BC.Event.Law.Custody"));
+	Listen(TEXT("BC.Event.Life.FileDone"));
 }
 
 void UBCMissionsComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -851,7 +852,7 @@ void UBCMissionsComponent::TellBegunAgain()
 		{
 			for (const FString& Title : BegunAgain)
 			{
-				Things->Notify(Person, FText::FromString(FString::Printf(TEXT("\"%s\" has changed since you saved. You will have to begin it again"), *Title)), false);
+				Things->Notify(Person, FText::FromString(FString::Printf(TEXT("\"%s\" has changed since you saved. You'll have to start it over"), *Title)), false);
 			}
 			bTold = true;
 		}
@@ -1021,7 +1022,7 @@ void UBCMissionsComponent::UpdateReplay()
 	{
 		for (const APlayerState* Player : Free)
 		{
-			Things->Notify(BCMissionWorld::PersonOf(Player), FText::FromString(TEXT("You are playing this again. Nothing you do here changes your story. Only new medals count")), false);
+			Things->Notify(BCMissionWorld::PersonOf(Player), FText::FromString(TEXT("You're replaying this. Nothing you do here will change your story. You only keep new medals")), false);
 		}
 	}
 }
@@ -1148,6 +1149,16 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	// The date stops there, so nobody can lie low until something that comes later.
 	const FBCMissionDef* Chapter = BCTestMap::HasStory(GetWorld()) ? FindNextChapter() : nullptr;
 	const int32 Limit = Chapter ? Chapter->AfterDay : MAX_int32;
+	int32 SinceChapter = 0;
+	for (int32 Index = Done.Num() - 1; Index >= 0; --Index)
+	{
+		const FBCMissionDef* Last = GetLibrary().Find(Done[Index].Id);
+		if (Last && Last->bStory)
+		{
+			break;
+		}
+		++SinceChapter;
+	}
 	int32 Jobs = 0;
 	for (const FBCMissionOffer& Offer : Offers)
 	{
@@ -1158,8 +1169,8 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	{
 		// Also a job that is tied to its day, such as the last night before beer is legal: whoever lies low hears of it in time.
 		const bool bLapses = Def->BeforeDay >= 0 && Def->bHasGiver && !IsStillHere(*Def) && BCTestMap::IsPlaceHere(GetWorld(), Def->GiverAt.Id) && !BCTestMap::IsTownGame(GetWorld());
-		// Nobody has work for them now: a new job is news as well. Otherwise they would sleep from June to August and find eleven of them.
-		const bool bWork = Jobs == 0 && Def->bHasGiver && !Def->bQuiet;
+		// Nobody has work for them now: a new job is news as well, but after four jobs the story is. Otherwise they would sleep from June to August and find eleven of them.
+		const bool bWork = Jobs == 0 && SinceChapter < 4 && Def->bHasGiver && !Def->bQuiet;
 		if (State && (Def->bStory || bLapses || bWork) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && Def->AfterDay <= Limit && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
 		{
 			Best = Def->AfterDay;
@@ -1326,11 +1337,11 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 	}
 	if (!bWanted)
 	{
-		OutRefusal = FString::Printf(TEXT("This is a matter for %s."), *BCMissionWorld::NiceName(Def.NeedCast[0]));
+		OutRefusal = FString::Printf(TEXT("Only %s can do this."), *BCMissionWorld::NiceName(Def.NeedCast[0]));
 	}
 	else if (Def.HeatMax >= 0.f && Heat > Def.HeatMax)
 	{
-		OutRefusal = TEXT("Not with the law on your heels.");
+		OutRefusal = TEXT("You can't do this while the police are after you.");
 	}
 	else if (!Def.NeedCharacter.IsNone() && Players == 1 && For)
 	{
@@ -1496,7 +1507,7 @@ void UBCMissionsComponent::UpdateOffers()
 		}
 		FBCMissionOffer& Offer = New.AddDefaulted_GetRef();
 		Offer.Id = Def->Id;
-		Offer.Refusal = Refusal.IsEmpty() && IsTooAlike(*Def) ? FString(TEXT("Come back tomorrow. This can wait a day.")) : Refusal;
+		Offer.Refusal = Refusal.IsEmpty() && IsTooAlike(*Def) ? FString(TEXT("Come back tomorrow.")) : Refusal;
 		Offer.Giver = FindGiver(Def->Id);
 		Offer.Position = Offer.Giver ? Offer.Giver->GetActorLocation() : GiverPlace(*Def);
 	}
@@ -1762,8 +1773,8 @@ FString UBCMissionsComponent::GetDateNote() const
 	}
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	const FBCLocation* Where = Chapter->bHasGiver && Data ? Data->FindLocation(Chapter->GiverAt.Id) : nullptr;
-	const FString Start = Where ? FString::Printf(TEXT("Talk to %s at %s to start it."), *Chapter->GiverName, *Where->Name) : FString(TEXT("It begins by itself when the police are not after you."));
-	return FString::Printf(TEXT("The story continues with \"%s\". The date will not move on until you have played it. %s"), *Chapter->Title, *Start);
+	const FString Start = Where ? FString::Printf(TEXT("Talk to %s at %s to start it."), *Chapter->GiverName, *Where->Name) : FString(TEXT("It starts by itself when the police aren't after you."));
+	return FString::Printf(TEXT("The story continues with \"%s\". The date won't change until you've played it. %s"), *Chapter->Title, *Start);
 }
 
 void UBCMissionsComponent::UpdateOpening()
@@ -1982,7 +1993,7 @@ void UBCMissionsComponent::UpdateChapter()
 				{
 					if (APawn* Person = Things && Player && !Player->IsInactive() ? BCMissionWorld::PersonOf(Player) : nullptr)
 					{
-						Things->Notify(Person, FText::FromString(FString::Printf(TEXT("The story goes on around %s. Until then your time is your own"), *BCMissionWorld::HourText(Def->Setup.Hour))), false);
+						Things->Notify(Person, FText::FromString(FString::Printf(TEXT("The story continues around %s. Until then you can do whatever you want"), *BCMissionWorld::HourText(Def->Setup.Hour))), false);
 					}
 				}
 			}

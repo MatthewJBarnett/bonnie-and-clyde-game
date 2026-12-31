@@ -49,7 +49,7 @@ $ You want to cross the water? I got a boat, and nobody can follow your tracks o
 ? rum_money|760-1240|sat 20-24|sneak=1|remy_thibodeaux_secret|On Saturday nights the rum money waits on the docks for the boat. Only one man guards it, and he drinks.
 
 shreveport_fence|fence|-|10-24|-|1
-$ Put it under the lamp, please, so that I can look at it.
+$ Put it under the lamp, please, so I can look at it.
 $ I buy jewelry, and I don't ask where it comes from.
 + lockpick_fine*1 stethoscope*1 bank_sack*2 vest_light*1 uniform*1 uniform_bellhop*1 morphine_syrette*4 draft_blank*1 headphones_wire*1 safe_drill*1 cutting_torch*1 nitro_vial*2 blasting_cap*2 detonator*1 tear_gas*3 thompson*1 sawed_off*1 ammo_45*8 police_whistle*2 plates_official*1 money_belt*2 marked_cards*1 vest*1
 < diamonds,diamond_ring,sapphire_pin,necklace,gold_watch,wristwatch,gold_dust,gold_coins 1.18 900 hot

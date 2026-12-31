@@ -590,6 +590,11 @@ void UBCBrainComponent::SmallLife()
 			LeanUntil = 0.f;
 			Person->ShowAct(NAME_None);
 		}
+		else if (!bMoving && !bArrived)
+		{
+			// Something stood in the way: nobody leans on air.
+			LeanUntil = 0.f;
+		}
 		else if (!bMoving)
 		{
 			TurnTo(LeanYaw, 0.1f);

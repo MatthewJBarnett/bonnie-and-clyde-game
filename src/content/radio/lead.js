@@ -101,7 +101,7 @@ Hap Purdom: He's put iron bars on the windows since the last robbery. He'd also 
 
 == repeal_beer bulletin news from:1933-04-06 before:1933-04-08
 Beer at Midnight
-Hap Purdom: At one minute past midnight tonight, beer will be legal again in Missouri! It will be weak beer, three and two-tenths per cent. The mayor asks you to stand in line and not to push.
+Hap Purdom: At one minute past midnight tonight, beer will be legal again in Missouri! It will be weak beer, three and two-tenths percent. The mayor asks you to stand in line and not to push.
 Hap Purdom: The first brewery trucks have already left Saint Louis, and they'll be in Joplin by morning.
 
 == platte bulletin news after:st_22_red_crown before:1933-08

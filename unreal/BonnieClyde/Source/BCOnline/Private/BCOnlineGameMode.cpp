@@ -329,7 +329,7 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 	const FString Version = UGameplayStatics::ParseOption(Options, TEXT("BCVer"));
 	if (IsBanned(Id, Address))
 	{
-		ErrorMessage = TEXT("The host does not want you in this game.");
+		ErrorMessage = TEXT("The host doesn't want you in this game.");
 		return;
 	}
 	if (!Version.IsEmpty() && Version != BCOnline::GetVersion())
@@ -363,7 +363,7 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 		if (bNeedsCode && BCOnline::CleanCode(UGameplayStatics::ParseOption(Options, TEXT("BCCode"))) != Game.Code)
 		{
 			int32& Wrong = WrongCodes.FindOrAdd(Address);
-			ErrorMessage = ++Wrong > MaxWrongCodes ? TEXT("Too many wrong codes. Ask the host for a new game code.") : TEXT("That is not the code of this game. Ask the host for it.");
+			ErrorMessage = ++Wrong > MaxWrongCodes ? TEXT("Too many wrong codes. Ask the host for a new game code.") : TEXT("That isn't the code for this game. Ask the host for it.");
 			return;
 		}
 		if (const int32* Wrong = WrongCodes.Find(Address); Wrong && *Wrong > MaxWrongCodes)
@@ -417,7 +417,7 @@ FString ABCOnlineGameMode::InitNewPlayer(APlayerController* NewPlayerController,
 		const FString Account = UniqueId.ToString();
 		if (Places.ContainsByPredicate([&Account](const FBCCrewPlace& Place) { return Place.bAway && Place.PartyKey == Account; }))
 		{
-			return TEXT("The place of this computer is still being kept from before. Try again in a minute.");
+			return TEXT("Your old spot is still being saved. Try again in a minute.");
 		}
 	}
 	if (Index != INDEX_NONE)
@@ -1299,7 +1299,7 @@ bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FStr
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	if (!State || !Data || !Data->GetCastIds().Contains(CastId))
 	{
-		OutProblem = TEXT("There is no such character.");
+		OutProblem = TEXT("That character doesn't exist.");
 		return false;
 	}
 	if (State->CastId == CastId)
@@ -1308,7 +1308,7 @@ bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FStr
 	}
 	if (!IsCastFree(CastId, State))
 	{
-		OutProblem = TEXT("Somebody in the crew already plays that character.");
+		OutProblem = TEXT("Somebody else is already playing that character.");
 		return false;
 	}
 	const IBCPartyInterface* Party = GetParty(GetWorld());
@@ -1328,7 +1328,7 @@ bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FStr
 	}
 	if (State->CastId != CastId)
 	{
-		OutProblem = TEXT("Not now. Try again when you are back on your feet.");
+		OutProblem = TEXT("Not now. Try again when you're back on your feet.");
 		return false;
 	}
 	PublishCrew();
@@ -1345,14 +1345,14 @@ bool ABCOnlineGameMode::GoToFriend(APlayerController* Player, int32 PlayerId, FS
 	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
 	if (!Body || !Friend)
 	{
-		OutProblem = TEXT("Your friend is not here now.");
+		OutProblem = TEXT("Your friend isn't here right now.");
 		return false;
 	}
 	const IBCLawInterface* Law = IBCLawInterface::Get(GetWorld());
 	const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Person);
 	if (Law && (Law->GetHeat(Player->PlayerState) >= 1.f || Law->GetCustody(Player->PlayerState) != EBCCustody::Free))
 	{
-		OutProblem = TEXT("You cannot do that while the police are looking for you.");
+		OutProblem = TEXT("You can't do that while the police are looking for you.");
 		return false;
 	}
 	if (Law && Law->GetCustody(Other->PlayerState) != EBCCustody::Free)
@@ -1362,12 +1362,12 @@ bool ABCOnlineGameMode::GoToFriend(APlayerController* Player, int32 PlayerId, FS
 	}
 	if (!Fighter || Fighter->GetCondition() != EBCCondition::Able || Body->GetSeat().Vehicle)
 	{
-		OutProblem = Body->GetSeat().Vehicle ? TEXT("Get out of the car first.") : TEXT("You cannot do that now.");
+		OutProblem = Body->GetSeat().Vehicle ? TEXT("Get out of the car first.") : TEXT("You can't do that now.");
 		return false;
 	}
 	if (Now() < Places[Mine].NextVisit)
 	{
-		OutProblem = TEXT("You can do that only once a minute.");
+		OutProblem = TEXT("You can only do that once a minute.");
 		return false;
 	}
 	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
@@ -1378,13 +1378,13 @@ bool ABCOnlineGameMode::GoToFriend(APlayerController* Player, int32 PlayerId, FS
 	}
 	if (Carried.Num() > 0)
 	{
-		OutProblem = TEXT("Put down what you are carrying first.");
+		OutProblem = TEXT("Put down what you're carrying first.");
 		return false;
 	}
 	FTransform Spot;
 	if (!FindSafePlace(Player, Spot, Friend))
 	{
-		OutProblem = TEXT("There is no room beside your friend. Try again in a moment.");
+		OutProblem = TEXT("There's no room next to your friend. Try again in a moment.");
 		return false;
 	}
 	Places[Mine].NextVisit = Now() + 60.0;

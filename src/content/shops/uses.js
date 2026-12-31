@@ -70,7 +70,7 @@ $ Nobody buys seed any more. It hasn't rained for months.
 
 garage|garage|-|7-20|-|1
 $ What's wrong with the car? Is it burning oil?
-$ Is that a Ford V-8? Drive it in slowly, so that I can listen to the engine.
+$ Is that a Ford V-8? Drive it in slowly, so I can listen to the engine.
 $ I can do it today, but it'll cost you more.
 + jerrycan*6 motor_oil*12 radiator_water*10 antifreeze*6 tyre_kit*6 inner_tube*6 tyre_retread*4 tyre_new*4 spark_plugs*4 fan_belt*4 battery*2 headlamp*3 windscreen*2 tyre_pump*2 car_jack*2 wrench_set*1 tow_chain*1 goggles*2 boiler_suit*1 road_map*8 car_curtains*2 seat_covers*2
 < part 1 40

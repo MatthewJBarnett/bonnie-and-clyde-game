@@ -213,7 +213,7 @@ void ABCSaxGame::Conclude()
 		bAny = bAny || Who.bWon;
 		Best = FMath::Max(Best, Who.Score);
 	}
-	Say(Best > 0.9f ? TEXT("Nobody claps. Nobody wants to break it.") : Best > 0.7f ? TEXT("The room comes back to itself and claps.") : bAny ? TEXT("Rough, but it swung.") : TEXT("Somebody coughs. Somebody asks for the radio."));
+	Say(Best > 0.9f ? TEXT("That was beautiful. Everybody is silent.") : Best > 0.7f ? TEXT("That was good. Everybody claps.") : bAny ? TEXT("You missed some notes, but people liked it.") : TEXT("People didn't like it. Somebody asks for the radio."));
 	Finish(bAny);
 }
 

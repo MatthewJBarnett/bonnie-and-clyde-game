@@ -7,7 +7,7 @@ const open=(after,date,flags)=>({requires:{missions:[after],flags,afterDay:dayOf
 export default [
 // ---------------------------------------------------------------- Tuesday
 mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{...open('st_32_black_lake','22 May 1934',{st_way_out:true}),
- blurb:'Ava Methvin has warned you about the trap. If you do not come on Wednesday, the police will know that she talked, and her son Henry will die for it. If you come, they will shoot you. Bonnie has an idea.',
+ blurb:'Ava Methvin has warned you about the trap. If you do not come on Wednesday, the police will know she talked, and her son Henry will die for it. If you come, they will shoot you. Bonnie has an idea.',
  setup:{hour:21,weather:'cloudy',heat:0,character:'bonnie',disarm:true,teleport:'cole_house'},
  stages:[
   cut('22 May 1934',[
@@ -57,7 +57,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    clyde: That's Hamer.`)]),
   go('cole_house','Drive home to the Averill house',{inVehicle:true,checkpoint:true}),
   swap('bonnie'),
-  st('collect',{keys:['lv_sax','lv_poems','lv_guns','lv_hat','lv_camera'],objective:'Hamer knows everything that you own. If something is missing from the car, he will not believe that you are dead. Put everything into the car',music:'sorrow',spawn:[q('lv_sax','saxophone_alto',I('cole_house',-3,-2),'Saxophone'),q('lv_poems','notebook',I('cole_house',3,-1),'All the poems'),q('lv_guns','bar',I('cole_house',-4,3),'The guns'),q('lv_hat','fedora',F('cole_house',2,2),'Clyde\'s hat, with Bonnie\'s birthday written inside'),q('lv_camera','camera',I('cole_house',2,3),'The Kodak')]}),
+  st('collect',{keys:['lv_sax','lv_poems','lv_guns','lv_hat','lv_camera'],objective:'Hamer knows everything that you own. If something is missing from the car, he will not believe you are dead. Put everything into the car',music:'sorrow',spawn:[q('lv_sax','saxophone_alto',I('cole_house',-3,-2),'Saxophone'),q('lv_poems','notebook',I('cole_house',3,-1),'All the poems'),q('lv_guns','bar',I('cole_house',-4,3),'The guns'),q('lv_hat','fedora',F('cole_house',2,2),'Clyde\'s hat, with Bonnie\'s birthday written inside'),q('lv_camera','camera',I('cole_house',2,3),'The Kodak')]}),
   ...branch([['st_gift_shoes',talk(`bonnie: The red shoes have to go into the car too. Everybody knows Bonnie Parker would never leave them behind.
    clyde: You talk about her as if she were somebody else.
    bonnie: From tomorrow on she is.`)]],[talk(`bonnie: The typewriter has to go into the car too. Everybody knows Bonnie Parker would never leave it behind.
@@ -99,7 +99,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
   talk(`bonnie: She looks like me, Clyde. It's strange to see that.
    clyde: From a distance nobody will notice that they're made of straw.
    bonnie: Goodbye, Bonnie Parker.`),
-  go('gibsland_cafe','Cover the dolls with a blanket, and drive to Rosa\'s cafe, so that people see you alive this morning',{inVehicle:true,checkpoint:true,weather:'clear',spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('counter_man','man_town',I('gibsland_cafe',-3,2),{name:'Man with a new fishing pole',behavior:'sit',essential:true})]}),
+  go('gibsland_cafe','Cover the dolls with a blanket, and drive to Rosa\'s cafe, so people see you alive this morning',{inVehicle:true,checkpoint:true,weather:'clear',spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('counter_man','man_town',I('gibsland_cafe',-3,2),{name:'Man with a new fishing pole',behavior:'sit',essential:true})]}),
   st('buy',{item:'sandwich',count:2,at:'gibsland_cafe',objective:'Buy two sandwiches. A man at the counter works for the police. Let him see you',say:`rosa: Good morning! Two sandwiches to take with you? You're early today.
    bonnie: Yes, please. We're going to meet a friend.
    rosa: Will I see you again tomorrow?`}),

@@ -439,12 +439,12 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		{
 			if (IBCMinigameService::Get(this))
 			{
-				AddRob(Out, TEXT("rob_crack_game"), TEXT("Open the safe by the dial"), 0.f, -5).Range = 170.f;
+				AddRob(Out, TEXT("rob_crack_game"), TEXT("Open the safe with the dial"), 0.f, -5).Range = 170.f;
 			}
 			else
 			{
 				const bool bListen = !UBCEconomySubsystem::WalletOf(By) ? false : !UBCEconomySubsystem::WalletOf(By)->FindTool(TEXT("listen")).IsNone();
-				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open the safe by the dial"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
+				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open the safe with the dial"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
 				Crack.Clip = TEXT("crack_safe");
 				Crack.Range = 170.f;
 			}
@@ -464,7 +464,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	{
 		if (View->LoadsLeft > 0)
 		{
-			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Take what is inside"), Profile->LoadSeconds / Deft, -7);
+			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Take what's inside"), Profile->LoadSeconds / Deft, -7);
 			Load.Clip = TEXT("grab_money");
 			Load.Range = 180.f;
 		}
@@ -523,7 +523,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		State->MarkPlan();
 		TickPlan();
 		Economy->RefreshPlace(NAME_None);
-		OutMessage = FText::FromString(Action == TEXT("plan_fast") ? TEXT("Everybody knows which car to run for") : TEXT("Marked on the plan"));
+		OutMessage = FText::FromString(Action == TEXT("plan_fast") ? TEXT("Now everybody knows which car to run to") : TEXT("Marked on the plan"));
 		bOutWorked = true;
 		return true;
 	}
@@ -598,7 +598,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 			{
 				Fires->StartFire(By->GetActorLocation() + By->GetActorForwardVector() * 90.f - FVector(0.f, 0.f, 80.f), 45.f, 14.f, By);
 			}
-			OutMessage = FText::FromString(TEXT("The mortgage books are burning. The bank cannot take these people's farms now."));
+			OutMessage = FText::FromString(TEXT("The mortgage books are burning. The bank can't take these people's farms now."));
 			bOutWorked = true;
 		}
 	}
@@ -646,7 +646,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		{
 			if (Person->Fear < 32.f || Robbery->DrawersLeft <= 0)
 			{
-				OutMessage = FText::FromString(TEXT("They are not frightened enough to help you"));
+				OutMessage = FText::FromString(TEXT("They aren't scared enough to help you"));
 				return true;
 			}
 			Person->Work = TEXT("till");
@@ -1010,7 +1010,7 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	const FBCPlaceNote* Note = State->FindNote(Place->Id);
 	if (!Profile || (!bForced && Note && Note->ClosedUntil > Economy->GetGameHours()))
 	{
-		OutMessage = FText::FromString(TEXT("There is nothing here worth taking"));
+		OutMessage = FText::FromString(TEXT("There's nothing here worth taking"));
 		return 0;
 	}
 
@@ -1057,7 +1057,7 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	Vault = R.Loads > 0 ? Vault : 0.0;
 	if (R.Drawers == 0 && R.Loads == 0 && MinimumCents <= 0)
 	{
-		OutMessage = FText::FromString(TEXT("There is nothing here worth taking"));
+		OutMessage = FText::FromString(TEXT("There's nothing here worth taking"));
 		return 0;
 	}
 	R.Job = Economy->NewJob(TArray<FBCShare>());
@@ -1635,7 +1635,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			else if (Person.Role != EBCAIRole::Guard)
 			{
 				Obey(Robbery, Person, EBCRobbedMood::Running, Closest);
-				Say(Pawn, TEXT("Help! They are robbing the place!"));
+				Say(Pawn, TEXT("Help! We're being robbed!"));
 			}
 		}
 	}
@@ -1800,7 +1800,7 @@ void UBCRobberySubsystem::TickTwist(FBCRobbery& Robbery, float DeltaTime)
 			FBCRobbedPerson* Guest = Robbery.People.FindByPredicate([&Robbery](const FBCRobbedPerson& P) { return P.Pawn.IsValid() && P.Pawn == Robbery.TwistWho; });
 			if (Guest && Guest->Mood == EBCRobbedMood::Up && Guest->Time > 3.f)
 			{
-				Say(Guest->Pawn.Get(), TEXT("Help! They are robbing the shop!"));
+				Say(Guest->Pawn.Get(), TEXT("Help! Somebody's robbing the store!"));
 				Obey(Robbery, *Guest, EBCRobbedMood::Running, Robbery.Leader.Get());
 			}
 		}
@@ -1818,7 +1818,7 @@ void UBCRobberySubsystem::TickTwist(FBCRobbery& Robbery, float DeltaTime)
 		if (Robbery.TwistTime > (bRing ? 15.f : 24.f))
 		{
 			Robbery.TwistStep = 2;
-			TellCrew(Robbery, bRing ? TEXT("Nobody answered the telephone, so the operator is sending somebody to look.") : TEXT("The neighbours have heard the dog and are calling the police."), true);
+			TellCrew(Robbery, bRing ? TEXT("Nobody answered the telephone, so the operator is sending somebody to look.") : TEXT("The neighbors heard the dog and are calling the police."), true);
 			Raise(Robbery, bRing ? EBCAlarm::Silent : EBCAlarm::Heard);
 			bDirty = true;
 		}
@@ -1847,7 +1847,7 @@ bool UBCRobberySubsystem::AnswerTwist(FBCRobbery& Robbery, FBCRobbedPerson& Cler
 	{
 		Robbery.TwistStep = 2;
 		Raise(Robbery, EBCAlarm::Silent);
-		TellCrew(Robbery, TEXT("The clerk was too frightened to speak calmly. The operator is calling the police."), true);
+		TellCrew(Robbery, TEXT("The clerk was too scared to speak calmly. The operator is calling the police."), true);
 		return true;
 	}
 	if (!bDoes)
@@ -1956,7 +1956,7 @@ void UBCRobberySubsystem::TickQuiet(FBCRobbery& Robbery, float DeltaTime)
 		if (Person.Time > 1.1f || Robbery.Noise >= 1.f)
 		{
 			Robbery.Mode = EBCRobberyMode::HoldUp;
-			Say(Pawn, TEXT("Who is there? Stop right there!"));
+			Say(Pawn, TEXT("Who's there? Stop right there!"));
 			Raise(Robbery, EBCAlarm::Bell);
 			Fight(Robbery, Person);
 			return;
@@ -2289,7 +2289,7 @@ bool UBCRobberySubsystem::TakeLoad(FBCRobbery& Robbery, APawn* By, FText& OutMes
 	const FBCTakeProfile& Profile = *Robbery.Profile;
 	if (Profile.bSacks && !HasRoom(By, Robbery.Job, LoadWeight))
 	{
-		OutMessage = FText::FromString(TEXT("You cannot carry any more"));
+		OutMessage = FText::FromString(TEXT("You can't carry any more"));
 		return false;
 	}
 	--Robbery.LoadsLeft;

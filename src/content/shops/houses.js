@@ -20,15 +20,15 @@ floor|False floor|45|stash=1 search=-.9|Hide money and guns under the floor. The
 bench|Reloading bench|60|ammo=.5 bench=1|Make your own ammunition for half the price.
 garage|Covered garage|85|repair=1 plates=1 cars=2|Repair and paint your cars and change their plates, where nobody can see you.
 lookout|A lookout and a good dog|55|warning=45|A man and a dog warn you forty-five seconds before the police arrive.
-radio|Police-band radio|70|heat=-.3 warning=20|Listen to the police, so that you know where they are searching.
-backdoor|A second way out|38|exit=1|A window and a path through the trees, so that you can escape from the back.
+radio|Police-band radio|70|heat=-.3 warning=20|Listen to the police, so you know where they are searching.
+backdoor|A second way out|38|exit=1|A window and a path through the trees, so you can escape from the back.
 telephone|Telephone, under another name|26|call=1|Call your families and friends from the house.
 piano|Upright piano|40|focus=.5 music=2|Play music in the evening. Everybody feels better.
 curtains|Curtains|9|raid=-.05|People outside cannot see who is in the house.
 `);
 // steps: what is given each time, in dollars. total: when it is finished. done: the lasting change (flag set, place state, or what people do).
 const causes=rows('cause','cause:',['id','place','who','name:text','step','total','sympathy','opinion','done:text','desc:text'],`
-yoder_note|boise_store|clem_yoder|The debt on the Mercantile|40|360|.8|6|The Yoders keep their store. Hattie feeds anybody who says that you sent them.|The Yoders owe the bank money for their store. If they do not pay, they will lose it.
+yoder_note|boise_store|clem_yoder|The debt on the Mercantile|40|360|.8|6|The Yoders keep their store. Hattie feeds anybody who says you sent them.|The Yoders owe the bank money for their store. If they do not pay, they will lose it.
 farms_back|kansas_grain|adele_winslow|Farms bought back|60|2580|1|1|Farmers move back to their farms, one after another, until all forty-three have their land again.|The bank sells farms at the courthouse for sixty dollars each. Buy them and give them back to the families.
 relief_ward|relief_camp|june_hadley|A hospital for the camp|75|900|1|8|The camp gets a wooden hospital instead of four tents, and fewer people cough at night.|Sixty sick families live in tents. June Hadley needs a real building for them.
 river_clinic|hoover_camp|irene_voss|A clinic by the river|50|600|1|8|Dr. Voss opens a clinic at the camp on Tuesdays. She treats the poor for nothing and writes down no names.|Dr. Voss treats the people at the river camp in her free time. She needs bandages and medicine.

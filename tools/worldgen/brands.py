@@ -1824,7 +1824,11 @@ def fleet(m):
     doors = [dict(a=a, brand=a.partition(':')[2], region=m.brand[a.partition(':')[2]].get('region', 'all'), **({'town': m.brand[a.partition(':')[2]]['town']} if m.brand[a.partition(':')[2]].get('town') else {})) for a in m.art.names('door:')]
     trains = [dict(a=r['id'], name=r['name'], station=r['at'][0]) for r in m.bible.values() if r['record'] == 'place_name' and r['kind'] == 'train']
     cars = [dict(a=a, brand=a.partition(':')[2]) for a in m.art.names('painted:') if a.partition(':')[2] in m.brand and m.brand[a.partition(':')[2]]['kind'] in ('railroad', 'railway', 'soda', 'beer', 'food', 'tinned', 'farm', 'coal', 'flour')]
-    return dict(doors=doors, trains=trains, boxcars=cars or [dict(a=a, brand=a.partition(':')[2]) for a in m.art.names('painted:') if a.partition(':')[2] in m.brand][:24])
+    boxcars = cars or [dict(a=a, brand=a.partition(':')[2]) for a in m.art.names('painted:') if a.partition(':')[2] in m.brand][:24]
+    for r in doors + trains + boxcars:  # centimetres, as drawn
+        if r['a'] in m.art.all:
+            r.update(w=round(m.art[r['a']]['m'][0] * 100), h=round(m.art[r['a']]['m'][1] * 100))
+    return dict(doors=doors, trains=trains, boxcars=boxcars)
 
 
 def write(m):

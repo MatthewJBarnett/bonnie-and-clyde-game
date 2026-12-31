@@ -219,7 +219,7 @@ void ABCPoemGame::Conclude()
 	const FString Text = FString::Join(State.Written, TEXT("\n"));
 	Request.Title = State.Title.IsEmpty() ? Text : State.Title + TEXT("\n") + Text;
 	RaiseEvent(TEXT("BC.Event.Minigame.Poem"), Seat, this, Theme, Score);
-	Say(Score > 0.85f ? TEXT("Read it again. No, slower.") : Score > 0.6f ? TEXT("It holds together. It might even last.") : Shared.Seats[Seat].bWon ? TEXT("It limps, but it gets there.") : TEXT("Folded small and put away."));
+	Say(Score > 0.85f ? TEXT("It's a very good poem.") : Score > 0.6f ? TEXT("It's a good poem.") : Shared.Seats[Seat].bWon ? TEXT("It's all right, but some lines don't fit.") : TEXT("You put the poem away."));
 	Finish(Shared.Seats[Seat].bWon);
 }
 

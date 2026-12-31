@@ -8,6 +8,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/AssetManager.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -85,6 +86,13 @@ struct FBCSignBook
 	TArray<FName> Months;
 	int32 FirstMonth = 0;
 	TArray<FPress> Press;
+	/** By EBCLettering: what is painted, and its size in centimetres. */
+	struct FFleetName
+	{
+		FName Art;
+		FVector2D Size = FVector2D(100.0, 50.0);
+	};
+	TArray<FFleetName> Fleet[3];
 };
 
 namespace BCSigns
@@ -318,6 +326,26 @@ namespace BCSigns
 				});
 				Used.Append(Press.Ads);
 				Used.Append(Press.Comics);
+			}
+		}
+		if (Root->TryGetObjectField(TEXT("fleet"), Part))
+		{
+			static const TCHAR* const Kinds[] = { TEXT("doors"), TEXT("trains"), TEXT("boxcars") };
+			for (int32 Kind = 0; Kind < 3; ++Kind)
+			{
+				ForRows(**Part, Kinds[Kind], [&](const FJsonObject& Row)
+				{
+					// A van drives anywhere, and whoever joins later must read the same name on it: so no names that belong to one far state.
+					const FName Region = NameOf(Row, TEXT("region"));
+					if (Kind == 0 && Region != TEXT("all") && Region != TEXT("texas"))
+					{
+						return;
+					}
+					FBCSignBook::FFleetName& Name = Book->Fleet[Kind].AddDefaulted_GetRef();
+					Name.Art = NameOf(Row, TEXT("a"));
+					Name.Size = FVector2D(FMath::Max(1.f, NumberOf(Row, TEXT("w"), 100.f)), FMath::Max(1.f, NumberOf(Row, TEXT("h"), 50.f)));
+					Used.Add(Name.Art);
+				});
 			}
 		}
 		if (Root->TryGetObjectField(TEXT("art"), Part))
@@ -572,6 +600,14 @@ void UBCSignSubsystem::Tick(float DeltaTime)
 			Read(*Part);
 		}
 	}
+	for (int32 Turn = 0; Turn < 4 && Letters.Num() > 0; ++Turn)
+	{
+		LetterCursor = LetterCursor + 1 < Letters.Num() ? LetterCursor + 1 : 0;
+		if (Paint(Letters[LetterCursor]))
+		{
+			Letters.RemoveAtSwap(LetterCursor);
+		}
+	}
 	FVector Eye;
 	FRotator View;
 	Player->GetPlayerViewPoint(Eye, View);
@@ -681,6 +717,73 @@ void UBCSignSubsystem::Flicker(const FVector& Eye)
 			Piece->SetCustomPrimitiveDataFloat(BCSigns::DataLight, bBright ? 1.f : 0.f);
 		}
 	}
+}
+
+// ---------------------------------------------------------------- names on vehicles
+
+UInstancedStaticMeshComponent* UBCSignSubsystem::AddLettering(USceneComponent& Parent, const FTransform& Middle, const FVector2D& Room, EBCLettering Kind, int32 Seed)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (!Cube || !Parent.GetOwner())
+	{
+		return nullptr;
+	}
+	UInstancedStaticMeshComponent* Piece = NewObject<UInstancedStaticMeshComponent>(Parent.GetOwner(), NAME_None, RF_Transient);
+	Piece->SetMobility(EComponentMobility::Movable);
+	Piece->SetStaticMesh(Cube);
+	Piece->SetNumCustomDataFloats(5);
+	Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Piece->SetCastShadow(false);
+	Piece->SetReceivesDecals(false);
+	Piece->SetCanEverAffectNavigation(false);
+	Piece->SetCullDistances(0, Kind == EBCLettering::VanDoor ? 8000 : 25000);
+	Piece->SetupAttachment(&Parent);
+	Piece->SetRelativeTransform(Middle);
+	Piece->RegisterComponent();
+	FLetter& Letter = Letters.AddDefaulted_GetRef();
+	Letter.Piece = Piece;
+	Letter.Room = Room;
+	Letter.Kind = Kind;
+	Letter.Seed = Seed;
+	return Piece;
+}
+
+bool UBCSignSubsystem::Paint(const FLetter& Letter)
+{
+	UInstancedStaticMeshComponent* Piece = Letter.Piece.Get();
+	const TArray<FBCSignBook::FFleetName>& Names = Book->Fleet[static_cast<int32>(Letter.Kind)];
+	if (!Piece || Names.IsEmpty())
+	{
+		return true;
+	}
+	const FBCSignBook::FFleetName& Name = Names[GetTypeHash(Letter.Seed) % static_cast<uint32>(Names.Num())];
+	const FBCSignBook::FArt* Art = Book->Arts.Find(Name.Art);
+	if (!Art)
+	{
+		return true;
+	}
+	const FString Page = Art->Page.ToString() + TEXT("_Moving");
+	const FName Key(*Page);
+	const FSoftObjectPath Path(FString::Printf(TEXT("/Game/Generated/World/Buildings/Materials/MI_Signs_%s.MI_Signs_%s"), *Page, *Page));
+	UMaterialInterface* Material = Cast<UMaterialInterface>(Path.ResolveObject());
+	if (!Material)
+	{
+		const TSharedPtr<FStreamableHandle>* Asked = Pages.Find(Key);
+		if (!Asked)
+		{
+			Pages.Add(Key, UAssetManager::GetStreamableManager().RequestAsyncLoad(Path));
+			return false;
+		}
+		return !Asked->IsValid() || (*Asked)->HasLoadCompleted();
+	}
+	const double Fit = FMath::Min(Letter.Room.X / Name.Size.X, Letter.Room.Y / Name.Size.Y);
+	Piece->SetMaterial(0, Material);
+	// Half a centimetre before the metal: nearer, the two would flicker in the distance.
+	Piece->AddInstance(FTransform(FQuat::Identity, FVector(0.4, 0.0, 0.0), FVector(0.002, Name.Size.X * Fit * 0.01, Name.Size.Y * Fit * 0.01)));
+	const float Data[5] = { 0.f, Art->Rect.X, Art->Rect.Y, Art->Rect.Z, Art->Rect.W };
+	Piece->SetCustomData(0, MakeArrayView(Data, 5), true);
+	Pages.Remove(Key);
+	return true;
 }
 
 // ---------------------------------------------------------------- the paper

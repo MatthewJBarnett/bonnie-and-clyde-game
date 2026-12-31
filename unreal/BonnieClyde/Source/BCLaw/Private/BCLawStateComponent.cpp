@@ -16,6 +16,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCEconomyInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -402,6 +403,29 @@ const UBCLawPlayerComponent* UBCLawStateComponent::FindPlayer(const AActor* Char
 	return nullptr;
 }
 
+const UBCLawPlayerComponent* UBCLawStateComponent::PrisonerNear(const FVector& Where, const UBCLawPlayerComponent* Except) const
+{
+	const AGameStateBase* Game = GetWorld() ? GetWorld()->GetGameState() : nullptr;
+	const UBCLawPlayerComponent* Best = nullptr;
+	int32 BestNumber = MAX_int32;
+	if (!Game)
+	{
+		return nullptr;
+	}
+	for (const APlayerState* Player : Game->PlayerArray)
+	{
+		const UBCLawPlayerComponent* Theirs = Player ? Player->FindComponentByClass<UBCLawPlayerComponent>() : nullptr;
+		const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+		// The lowest number, so that the text on every machine and the deed on the server mean the same person.
+		if (Theirs && Theirs != Except && Theirs->Custody == EBCCustody::Jailed && Theirs->Bail > 0 && Pawn && FVector::Dist2D(Pawn->GetActorLocation(), Where) < 6000.0 && Player->GetPlayerId() < BestNumber)
+		{
+			Best = Theirs;
+			BestNumber = Player->GetPlayerId();
+		}
+	}
+	return Best;
+}
+
 void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APawn* By, TArray<FBCInteractOption>& Out) const
 {
 	const UBCLawPlayerComponent* Mine = FindPlayer(By);
@@ -461,9 +485,29 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 			}
 		}
 	}
-	const UBCInteractionServiceBase* Houses = Mine->GreasePrice > 0 && Mine->Heat10 < 10 ? UBCInteractionServiceBase::Get(this) : nullptr;
+	const UBCInteractionServiceBase* Houses = Mine->Heat10 < 10 ? UBCInteractionServiceBase::Get(this) : nullptr;
 	const FBCMark* Mark = Houses ? Houses->FindMark(Target.Fixture) : nullptr;
-	if (Mark && Mark->Role == TEXT("desk_sergeant"))
+	if (!Mark || Mark->Role != TEXT("desk_sergeant"))
+	{
+		return;
+	}
+	if (const UBCLawPlayerComponent* Theirs = PrisonerNear(Mark->Location, Mine))
+	{
+		const APlayerState* Friend = Cast<APlayerState>(Theirs->GetOwner());
+		const FText Who = FText::FromString(Friend ? Friend->GetPlayerName() : FString());
+		FBCInteractOption& Pay = Add(TEXT("law_pay_for"), FText::Format(LOCTEXT("PayFor", "Pay the fine of ${0} for {1}"), Dollars(Theirs->Bail), Who), 0.8f, false);
+		Pay.Order = -5;
+		if (Purse && Purse->Money < Theirs->Bail)
+		{
+			Pay.Refusal = LOCTEXT("Poor", "Not enough money");
+		}
+		const IBCWalletInterface* Wallet = IBCWalletInterface::Get(Purse);
+		if (Wallet && Wallet->CountItem(TEXT("whole_pie")) > 0 && Wallet->CountItem(TEXT("hacksaw")) > 0)
+		{
+			Add(TEXT("law_pie"), FText::Format(LOCTEXT("Pie", "Hand in a pie for {0} with the hacksaw in it"), Who), 1.2f, true).Order = -4;
+		}
+	}
+	if (Mine->GreasePrice > 0)
 	{
 		FBCInteractOption& Option = Add(TEXT("law_grease"), FText::Format(LOCTEXT("Grease", "Have your file lost for ${0}"), Dollars(Mine->GreasePrice)), 0.8f, true);
 		if (Purse && Purse->Money < Mine->GreasePrice)
@@ -475,7 +519,7 @@ void UBCLawStateComponent::AddOptions(const FBCInteractTarget& Target, const APa
 
 bool UBCLawStateComponent::RunAction(const FBCInteractTarget& Target, APawn* By, FName Action, int32 Payload, FText& OutMessage, bool& bOutWorked)
 {
-	const bool bMine = Action == TEXT("law_free") || Action == TEXT("law_bribe") || Action == TEXT("law_open_cell") || Action == TEXT("law_grease");
+	const bool bMine = Action == TEXT("law_free") || Action == TEXT("law_bribe") || Action == TEXT("law_open_cell") || Action == TEXT("law_grease") || Action == TEXT("law_pay_for") || Action == TEXT("law_pie");
 	UBCLawSubsystem* Law = bMine ? GetServer() : nullptr;
 	bOutWorked = false;
 	FBCOutlaw* Me = Law ? Law->OutlawOf(By) : nullptr;
@@ -502,6 +546,14 @@ bool UBCLawStateComponent::RunAction(const FBCInteractTarget& Target, APawn* By,
 		{
 			OutMessage = LOCTEXT("NotForSale", "He looks straight through you.");
 		}
+	}
+	else if (Action == TEXT("law_pay_for") || Action == TEXT("law_pie"))
+	{
+		const UBCInteractionServiceBase* Service = UBCInteractionServiceBase::Get(this);
+		const FBCMark* Counter = Service ? Service->FindMark(Target.Fixture) : nullptr;
+		const UBCLawPlayerComponent* Theirs = Counter && Counter->Role == TEXT("desk_sergeant") ? PrisonerNear(Counter->Location, FindPlayer(By)) : nullptr;
+		FBCOutlaw* Prisoner = Theirs ? Law->OutlawOfPlayer(Cast<APlayerState>(Theirs->GetOwner())) : nullptr;
+		bOutWorked = Prisoner && (Action == TEXT("law_pie") ? Law->Custody().HandInPie(*Me, *Prisoner) : Law->Custody().PayFor(*Me, *Prisoner));
 	}
 	else
 	{

@@ -36,7 +36,7 @@ john_cole|John Averill|farmer|48|m|cole_house|cole_house|loyal poor cautious hon
 ~ .85 .8 Murmurs. Talks to his dog, Senator.
 # Farmer near Gibsland. He rents an empty house to people who pay in advance and want to stay hidden. He worries about it at night.
 * 0-5 home sleep; 5-6 home eat; 6-12 home plow; 12-13 gibsland_cafe eat; 13-18 home plow; 18-21 home porch; 21-24 home sleep; 9-12 gibsland_church sit sun; 10-12 lumber_mill haul sat
-& rosa_canfield gives him free pie 45; ivy_methvin neighbour, doesn't trust him 5; amos_kern thinks the sheriff is hiding something 10; axel_larsen sells him timber 35; della_bright mends his clothes, he brings her wood 45; auguste_lemoine owes him money, due in May 0; remy_thibodeaux trades him ducks for tobacco 35
+& rosa_canfield gives him free pie 45; ivy_methvin neighbor, doesn't trust him 5; amos_kern thinks the sheriff is hiding something 10; axel_larsen sells him timber 35; della_bright mends his clothes, he brings her wood 45; auguste_lemoine owes him money, due in May 0; remy_thibodeaux trades him ducks for tobacco 35
 g Nobody comes down this road unless they're lost. Are you lost?
 g That's my dog, Senator. He doesn't bite.
 w The key to the house is where you left it. I won't tell anybody you're here.
@@ -62,7 +62,7 @@ ivy_methvin|Ivy Methvin|farmer|50|m|methvin_farm|methvin_farm|poor greedy nosy l
 ~ .88 .9 Whining. Talks about his family when he is thinking about money.
 # Henry Methvin's father. He drives a log truck. He has made a secret deal with the Texas police: he will help them catch Clyde and Bonnie, and his son will be pardoned.
 * 0-5 home sleep; 5-10 lumber_mill haul; 10-12 gibsland_store shop; 12-13 gibsland_cafe eat; 13-18 home haul; 18-22 home drink; 22-24 home sleep; 21-23 ambush_site sit mon; 9-12 gibsland_church sit sun
-& ava_methvin wife 60; amos_kern has a secret deal with him 15; john_cole neighbour 10; frank_hamer has a written promise from him 0; axel_larsen fired him and hired him again 5; remy_thibodeaux stole his boat -30; auguste_lemoine owes him money, wants it forgotten 5
+& ava_methvin wife 60; amos_kern has a secret deal with him 15; john_cole neighbor 10; frank_hamer has a written promise from him 0; axel_larsen fired him and hired him again 5; remy_thibodeaux stole his boat -30; auguste_lemoine owes him money, wants it forgotten 5
 g Have you seen my boy Henry? Is he getting enough to eat?
 g A man has to look after his own family first. Don't you think so?
 w [1934-03] Are you two staying the night? Which night are you coming back?
@@ -77,7 +77,7 @@ t [1934-03] You shouldn't be so good to me. I mean it. I don't deserve it.
 k My boy Henry wasn't there when that man was killed. If anybody asks you, you tell them that.
 p [1934-03] Some policemen came to the house. They were very polite, and they asked about Henry.
 q [1934-03] Do you always take the same road here? You ought to change it sometimes. I'm only saying.
-> frank_hamer [1934-03] A man in a grey hat came to see me. He said he wanted to buy a hog. He only asked about Henry.
+> frank_hamer [1934-03] A man in a gray hat came to see me. He said he wanted to buy a hog. He only asked about Henry.
 > ava_methvin My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbors don't start asking why.
 ! blackmail about:ivy_methvin search:methvin_farm | [1934-03] A letter hidden in a boot, with the seal of the State of Texas: "In return for the father's help, the State will look favourably on a pardon for the son." The space for the date is empty.
 ? money 10 | Could you lend me ten dollars? It's for Ava's teeth. | Thank you. Be careful on the road, both of you.
@@ -91,7 +91,7 @@ t That was good of you. Nobody gives us anything as a rule.
 ava_methvin|Ava Methvin|woman_town|47|f|methvin_farm|methvin_farm|poor pious kind loyal|essential
 @ Worn feed-sack dress with a cornflower print, barefoot, wrings her apron when a car passes.
 ~ 1 .8 Nearly a whisper, slow.
-# Henry Methvin's mother. She knows that her husband has made a deal with the police, and she is afraid to tell anybody.
+# Henry Methvin's mother. She knows her husband has made a deal with the police, and she is afraid to tell anybody.
 * 0-5 home sleep; 5-9 home cook; 9-15 home wash; 15-17 home cook; 17-19 home sew; 19-21 home porch; 21-24 home sleep; 9-12 gibsland_church pray sun; 10-11 gibsland_store shop sat
 & ivy_methvin husband 50; sister_odessa prays with her, asks nothing 60; della_bright understands her, lost a brother 45; rosa_canfield sends her pie 35; cumie_barrow wants to write to her, can't finish the letter 40; lucille_broussard feels watched by her -10
 g Henry never cried when he was a baby. I should have worried about that.
@@ -221,11 +221,11 @@ t I know what you did, and I won't tell anybody. For once I mean it.
 k I love to talk about other people, but I can't talk about that killing. It made me sick.
 p A man gave me a telephone number to call if I saw you. I'll say I lost it. Go quickly.
 q My nephew Nate? He's in the army. I haven't heard from him lately. Why do you ask?
-+ sm_bounty_bayou_keeps The newspaper says that nobody called Broussard was ever found in the bayou. I've framed it.
++ sm_bounty_bayou_keeps The newspaper says nobody called Broussard was ever found in the bayou. I've framed it.
 > ivy_methvin [1934-03] Ivy Methvin gets letters from the State of Texas. I only looked at the envelope, but I'd like to know why.
 > axel_larsen Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he's never posted a letter.
-! lore trust:35 | The soldier they're looking for in the bayou is my nephew Nate. I gossip about everybody else, so that nobody asks about my own family.
-? item chocolates 1 | I'd like Mr. Lemoine at the bank to think that somebody's courting me. Could you bring me a box of chocolates with a ribbon? | I opened it right in front of the bank, and he looked. Thank you. You can have a stamp for free.
+! lore trust:35 | The soldier they're looking for in the bayou is my nephew Nate. I gossip about everybody else, so nobody asks about my own family.
+? item chocolates 1 | I'd like Mr. Lemoine at the bank to think somebody's courting me. Could you bring me a box of chocolates with a ribbon? | I opened it right in front of the bank, and he looked. Thank you. You can have a stamp for free.
 
 della_bright|Della Bright|woman_town|37|f|home:gibsland:south|gibsland|brave proud honest stubborn
 @ Black, tall, yellow dress with a mourning band, a scrapbook under her arm.
@@ -246,8 +246,8 @@ x You stole the money I was saving for my brother's gravestone.
 t You helped me. I wrote it in my book, but I didn't use your names.
 k I keep a list of people who died because nobody cared. I have to add that man to it.
 p Get under this wedding dress and keep still. I'll tell the police I'm in the middle of a fitting.
-q I have the names of forty-one miners who died from the dust in Joplin. The company knew they were ill, and it said nothing.
-+ sm_people_dust_card The newspaper has printed it now. The company knew that the miners were sick, and it never told them.
+q I have the names of forty-one miners who died from the dust in Joplin. The company knew they were sick, and it said nothing.
++ sm_people_dust_card The newspaper has printed it now. The company knew the miners were sick, and it never told them.
 > stan_kowalski Mr. Kowalski sends me the name of every miner who dies in Joplin. He's never forgotten one.
 > auguste_lemoine I asked Mr. Lemoine at the bank for a loan, to take the mining company to court. He refused.
 ! lore trust:40 | The company offered me eight hundred dollars to sign a paper saying that my brother died of a weak heart. I need the money to keep my house. I haven't signed it.
@@ -270,7 +270,7 @@ r Was that thunder? I am afraid of thunder. I shall have to lie down.
 h It is far too hot for a collar, but a banker must wear one.
 x You robbed my bank very politely, but I have been shaking ever since.
 t I am in your debt. I did not expect that, and I am grateful.
-k That man asked me for a loan of forty dollars, so that he could move to Shreveport. I refused. He would still be alive.
+k That man asked me for a loan of forty dollars, so he could move to Shreveport. I refused. He would still be alive.
 p [1934-03] Four men from Texas have been here for weeks. They are not here on business, because they have not opened an account.
 q [1934-03] The State of Texas has bought the debts of two farmers here, John Averill and Ivy Methvin. I cannot think why.
 > john_cole [1934-03] Somebody told me not to ask John Averill for his money in May. In thirty years I have never had such an order.

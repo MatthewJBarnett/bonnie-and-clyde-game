@@ -56,4 +56,4 @@ done
 echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first. What your Mac finishes later appears when you start the game again."
 "$EDITOR" "$PWD/BonnieClyde.uproject" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$PWD/Saved/Logs/play.log" >/dev/null 2>&1
 echo; echo "The game has ended."
-grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log | head -5
+grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log 2>/dev/null | head -5

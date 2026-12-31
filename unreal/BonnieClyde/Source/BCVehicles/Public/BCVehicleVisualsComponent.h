@@ -109,6 +109,8 @@ private:
 	const FBCModelPart* FindBroken(const FPiece& Piece, const FString& Suffix) const;
 	void PushDents();
 	void RefreshStains();
+	/** A firm's name on the doors of vans that carry none in their model. */
+	void RefreshLetters();
 	/** Whole model near, one mesh and wheels far away. */
 	void UpdateDetail(float Distance);
 	void ShowFar(int32 Level);
@@ -153,6 +155,12 @@ private:
 
 	TArray<TSharedPtr<FStreamableHandle>> Fetching;
 	TArray<FStain> Stains;
+	struct FLetter
+	{
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Paint;
+		int32 Host = INDEX_NONE;
+	};
+	TArray<FLetter> Letters;
 	FTransform FarRest[5];
 	int32 FarLevel = 0;
 	/** Within 40 m: seats, engine, steering wheel, plate and bullet holes. */

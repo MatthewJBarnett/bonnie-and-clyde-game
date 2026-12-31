@@ -3,7 +3,7 @@ import {barks} from './_kit.js';
 export default barks(`
 @clerk
 > greet
-Good day. What would you like?
+Hello. What would you like?
 Come in. Have a look around, and ask me if you need anything.
 If you can't see what you want, I may have it in the back.
 Hello. I'll be with you in a minute.
@@ -11,7 +11,7 @@ Hello. How can I help you today?
 Come in. You're my first customer this hour.
 Take your time. I'm not busy.
 Is there anything special you're looking for?
-Hello. Are you paying cash, or shall I write it down?
+Hello. Are you paying cash, or do you want credit?
 Hello. Tell me if you can't reach something.
 The prices are on the labels. Ask me if you can't read them.
 Come in, please. It's nice to have a customer.
@@ -93,7 +93,7 @@ I think this is stolen, but I'll give you eight dollars for it.
 Good morning. Are you here to make a deposit?
 The manager will be with you in a moment. Please take a seat.
 This window's closed. Please go to the next one.
-Good day. Do you have an account with us?
+Do you have an account with us?
 Do you want to put money in, or take some out?
 Please wait your turn. There's a line.
 Please fill in this form first.
@@ -120,13 +120,13 @@ Thank you. Your food will be ready in a minute.
 Good evening. What name should I write down?
 A room's a dollar fifty. With a bath, it's two dollars.
 Would you both sign the book, please?
-Good day. Do you want a room?
+Hello. Do you want a room?
 How many nights will you be staying?
 The bathroom's at the end of the hall.
 Breakfast's from seven to nine.
 > greet place_type:motel
 You can lock the garage from the inside, if you want to.
-Good day. A cabin's a dollar a night.
+A cabin's a dollar a night.
 There's hot water until ten.
 The cabin at the end is the quietest.
 > greet place_type:garage
@@ -140,10 +140,10 @@ Hello. Please don't touch the guns until I've checked that they're empty.
 Do you need a gun, or only shells?
 I clean guns too, if you've brought one with you.
 > greet place_type:doctor
-Good day. What's wrong with you?
+Come in. What's the matter?
 Sit down, please. Where does it hurt?
 Go through the curtain and lie down. I'll be with you in a minute.
-How long have you felt ill?
+How long have you felt sick?
 > greet place_type:clothing
 Do you need a new outfit? I can make you look like a different person.
 What size do you wear? I can alter anything by tomorrow.
@@ -166,7 +166,7 @@ The main movie hasn't started yet. The newsreel's on now.
 Please take your hat off, so the people behind you can see.
 > greet place_type:train_station
 Where would you like to go? The next train leaves for Fort Worth.
-Do you want a single ticket, or a return?
+Do you want a one-way ticket, or a round trip?
 The next train's twenty minutes late.
 > sale place_type:clothing
 Hold still, please. I'll cut the jacket wider on that side, so your gun doesn't show.
@@ -182,7 +182,7 @@ You should wait in here until the storm's over.
 I have to wipe the counter every ten minutes in this dust.
 Shut the door, please! The dust's coming in!
 > rain
-You're soaking wet. I'll put your shopping in a dry sack.
+You're soaking wet. I'll put your things in a dry sack.
 Come in out of the rain. You can leave your umbrella by the door.
 Hardly anybody comes in when it rains.
 > heat

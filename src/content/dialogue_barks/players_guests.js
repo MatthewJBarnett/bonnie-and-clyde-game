@@ -488,8 +488,8 @@ You may put your hands down, my dear. I will not hurt you.
 > vault
 The manager has written the combination under his desk blotter. They often do that.
 > paid
-I have written down every dollar, so that nobody can say I cheated.
-Good. I shall keep the accounts, so that everybody gets a fair share.
+I have written down every dollar, so nobody can say I cheated.
+Good. I shall keep the accounts, so everybody gets a fair share.
 > escaped
 I paid that policeman to look the other way, and he did.
 We have lost them. Please slow down now.

@@ -36,7 +36,7 @@ enc('haskell_back','The Haskells Come Back',W('road',['oklahoma'],{hours:[7,19],
  ...fork('The Haskells have no work and nowhere to live.',
   ['camp','Take them to June Hadley\'s relief camp',{sympathy:3,flags:{enc_haskell_camp:true}},[talk(to('relief_camp','Lead the Haskells to the relief camp'),'ames: You drive ahead. We\'ll follow your tail light.'),say('ruth: They\'ve given us a tent with a wooden floor, and there\'s soup. We can stay until Ames finds work.')]],
   ['nora','Send them to Nora Lyle\'s diner, which needs a dishwasher',{sympathy:2,opinion:{nora_lyle:6},flags:{enc_haskell_diner:true}},[say('ruth: I\'ll take it. I can start tonight. Thank you!')]],
-  ['fifty','Give them fifty dollars for a tent and tools, so that they can work in California',{money:-50,sympathy:6,flags:{enc_haskell_fifty:true}},[say('ames: I said I\'d never go back there.','ruth: That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car round!')]])],{weight:5,once:true,requires:{flags:{enc_haskell_met:true}}}),
+  ['fifty','Give them fifty dollars for a tent and tools, so they can work in California',{money:-50,sympathy:6,flags:{enc_haskell_fifty:true}},[say('ames: I said I\'d never go back there.','ruth: That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car round!')]])],{weight:5,once:true,requires:{flags:{enc_haskell_met:true}}}),
 enc('haskell_letter','A Postcard from the Haskells',W('road',['oklahoma','texas','arkansas'],{near:['state_line_store','drive_diner'],hours:[7,18]}),
  [res('earl','worker','Earl Dunaway','earl_dunaway')],[
  go('earl','Talk to Earl Dunaway, who is running after you'),
@@ -48,7 +48,7 @@ enc('sign_painter','The Sign Painter',W('road',['texas','oklahoma','missouri'],{
  go('percy','Talk to the man who is painting signs along the road'),
  say('percy: I paint advertising rhymes, one line on each board, so that drivers can read them as they go by. I have four lines, and I can\'t think of the last one.','percy: It\'s for Dr. Bogle\'s Liniment. "HIS BACK WAS BENT / HIS HEAD WAS SORE / HE TRIED OUR OIL / HE\'S BENT NO MORE." Now I need an ending. Can you help me?'),
  ...fork('The fifth board is still blank.',
-  ['write','Write the last line for him',{flags:{enc_sign_verse:true}},[st('minigame',{game:'poem',opts:{difficulty:1,title:'The Fifth Board',lines:['He rubbed it in and danced a mile','He\'s danced since then, and with a smile']},objective:'Finish the rhyme'}),say('percy: That\'s it! That\'s better than my four. I\'ll put it up at once.')]],
+  ['write','Write the last line for him',{flags:{enc_sign_verse:true}},[st('minigame',{game:'poem',opts:{difficulty:1,title:'The Fifth Board',lines:['He rubbed it in and danced a mile','He\'s danced since then, and with a smile']},objective:'Finish the rhyme'}),say('percy: That\'s it! That\'s better than my four. I\'ll put it up right away.')]],
   ['truth','Tell him to paint what is really in the bottle',{flags:{enc_sign_truth:true}},[say('percy: It\'s only turpentine and lamp oil. It doesn\'t cure anything.','percy: You\'re right. People ought to know that before they pay for it. I\'ll write "TURPENTINE AND LAMP OIL."','percy: The company will dismiss me for it, but I don\'t care. I\'m tired of lying for them.')]]),
  act('post_c','Hold the board','Hold the last board while he nails it to the post',4),
  on(say('percy: I get paid a dollar a board. Here are four dollars. I\'d never have finished without you.'),{money:4,sympathy:1})],{weight:3,once:true}),
@@ -61,14 +61,14 @@ enc('sign_honest','The Honest Sign Painter',W('road',['texas','oklahoma','missou
  [ped('percy','man_town','Percy Lark'),car('van','truck_flatbed',n('percy',5,1))],[
  go('percy','Talk to Percy Lark, the sign painter'),
  say('percy: The liniment company dismissed me because of that sign. But then a turpentine company saw it, and they hired me for more money!','percy: Now I only paint signs that are true. A dentist in Joplin has just ordered one that says IT WILL HURT, BUT NOT FOR LONG.'),
- on(act('van','Take the parcel','Take the parcel from Percy\'s van. It is a present for you',1),{money:10,items:{tyre_kit:1}})],{once:true,requires:{flags:{enc_sign_truth:true}}}),
+ on(act('van','Take the parcel','Take the package from Percy\'s van. It is a present for you',1),{money:10,items:{tyre_kit:1}})],{once:true,requires:{flags:{enc_sign_truth:true}}}),
 // 8: hens
 enc('hob_hens','Hob\'s Lost Hens',W('road',['missouri','arkansas'],{near:['ozark_still','ozark_cabin','fayetteville_store','joplin'],hours:[7,17],weather:DRY}),
  [res('hob','farmer','Hob Fitch','hob_fitch'),car('truck','truck_moonshine',n('hob',5,1)),pick('hen_a','hen','A hen',n('hob',10,6)),pick('hen_b','hen','A hen',n('hob',-9,8)),pick('hen_c','hen','A hen',n('hob',14,-7)),pick('hen_d','hen','A hen',n('hob',-13,-6)),pick('hen_e','hen','A hen',n('hob',4,18)),pick('hen_f','hen','A hen',n('hob',2,3))],[
  go('hob','Talk to Hob Fitch. There are hens all over the road'),
  say('hob: A goose ran in front of me, and I had to swerve. The crates fell off, and now the hens are out.','hob: There were forty of them. They belong to my grandmother, and she\'ll skin me if I come home without them. Will you help me catch them?'),
  talk(get(['hen_a','hen_b','hen_c','hen_d','hen_e','hen_f'],'Catch six hens before a car hits them'),'hob: Go slowly! They run away if you chase them!'),
- say('hob: Thirty-eight, thirty-nine. There\'s one missing.','hob: And please don\'t look under the crates. All right, it\'s moonshine. Granny puts the hens on top so that the police don\'t search the truck.'),
+ say('hob: Thirty-eight, thirty-nine. There\'s one missing.','hob: And please don\'t look under the crates. All right, it\'s moonshine. Granny puts the hens on top so the police don\'t search the truck.'),
  ...fork('Hob is afraid to go home with one hen missing.',
   ['jar','Ask for some moonshine as payment',{items:{moonshine:2}},[say('hob: Take two jars. She\'ll be angry with me anyway.')]],
   ['story','Go with him and tell Granny Fitch that it was not his fault',{opinion:{hob_fitch:10,granny_fitch:4},sympathy:1},[talk(take('hob','ozark_still','Take Hob home to Granny Fitch'),'hob: Don\'t say it was a goose. I\'ve blamed a goose twice already. Say it was a fox.'),say('hob: She believed you! She gave me supper, and she never even shouted. Thank you!')]])],{weight:4}),
@@ -92,7 +92,7 @@ enc('eugene_loose','Eugene Has Been Shot',W('road',['texas','louisiana','oklahom
  say('dolly: The police thought we were you, and they shot at us.','dolly: Eugene was hit. He\'s in the hospital at Shreveport, with a policeman at the door. They say he\'ll live.','dolly: He\'s twenty years old. We only wanted people to be afraid of us for once.'),
  ...fork('Dolly is alone and has no money.',
   ['fare','Give her the money to get home',{money:-25,sympathy:1},[say('dolly: Thank you. I wish you\'d told us to stop, that day on the road. I think we would have listened to you.')]],
-  ['drive','Drive her to her uncle',{sympathy:2},[talk(take('dolly','shreveport_docks','Drive Dolly to her uncle at the Red River docks'),'dolly: I used to practice walking like you, in my mother\'s kitchen. I thought your life was exciting.'),say('dolly: That\'s my uncle\'s boat. Don\'t get out, please. He reads the newspaper, and he\'d know you.')]])],{once:true,requires:{flags:{enc_eugene_loose:true}},news:{headline:'MAN SHOT AT ROADBLOCK WAS NOT BARROW BUT HAT SALESMAN',body:'The man shot by officers near the state line as Clyde Barrow is Mr. Eugene Platt, 20, a hat salesman. He is expected to live. Officers said that Mr. Platt had told people he was Barrow.'}}),
+  ['drive','Drive her to her uncle',{sympathy:2},[talk(take('dolly','shreveport_docks','Drive Dolly to her uncle at the Red River docks'),'dolly: I used to practice walking like you, in my mother\'s kitchen. I thought your life was exciting.'),say('dolly: That\'s my uncle\'s boat. Don\'t get out, please. He reads the newspaper, and he\'d know you.')]])],{once:true,requires:{flags:{enc_eugene_loose:true}},news:{headline:'MAN SHOT AT ROADBLOCK WAS NOT BARROW BUT HAT SALESMAN',body:'The man shot by officers near the state line as Clyde Barrow is Mr. Eugene Platt, 20, a hat salesman. He is expected to live. Officers said Mr. Platt had told people he was Barrow.'}}),
 // 11: relics
 enc('relic_man','The Souvenir Seller',W('road',['texas','oklahoma','missouri','arkansas','louisiana'],{hours:[8,18],weather:DRY}),
  [ped('col_dade','man_town','Colonel Thaddeus Dade'),car('van','ford_model_t',n('col_dade',4,1)),ped('buyer','farmer','Customer',n('col_dade',1,3))],[
@@ -117,7 +117,7 @@ enc('felled_tree','The Tree Across the Road',W('road',['louisiana','arkansas','m
 enc('lamp_man','The Old Man\'s Warning',W('road',['louisiana','arkansas','missouri'],{night:true}),
  [ped('caller','farmer','Man with a lantern'),prop('lamp','lantern',n('caller',1,0))],[
  go('caller','Talk to the old man with the lantern. You have met him before'),
- say('caller: Turn around! There\'s a roadblock behind the bend, with eight policemen and a chain across the road!','caller: They made me come and hold the lantern for them. I said I had to fetch some oil, so that I could warn you.','caller: You let me go that night at the tree, and now we\'re even. Turn off your lights and go back.'),
+ say('caller: Turn around! There\'s a roadblock behind the bend, with eight policemen and a chain across the road!','caller: They made me come and hold the lantern for them. I said I had to fetch some oil, so I could warn you.','caller: You let me go that night at the tree, and now we\'re even. Turn off your lights and go back.'),
  on(to(n('caller',-160,120),'Turn around and drive back without lights',{radius:60}),{sympathy:1})],{once:true,requires:{flags:{enc_lamp_man:true},afterDay:day(1933,3,1)}}),
 // 13: Hamer
 enc('cold_camp','Hamer\'s Camp',W('wild',['texas','louisiana','oklahoma','missouri','arkansas'],{hours:[4,7]}),
@@ -128,8 +128,8 @@ enc('cold_camp','Hamer\'s Camp',W('wild',['texas','louisiana','oklahoma','missou
  get(['cup'],'Pick up the cup'),
  act('seat','Look under the crate','Pick up what lies under the crate. It is a cigarette end of yours, from your last camp',2),
  ...fork('Frank Hamer was here last night. You slept just over that hill, and he is following you.',
-  ['leave','Put the cup back, so that he does not know you were here',{flags:{enc_hamer_cup:true}},[act('seat','Set the cup down','Put the cup back where it was',1)]],
-  ['note','Leave a quarter in the cup, so that he knows you were here',{fame:1,flags:{enc_hamer_note:true}},[act('seat','Put a quarter in the cup','Leave the quarter for Hamer',1)]],
+  ['leave','Put the cup back, so he does not know you were here',{flags:{enc_hamer_cup:true}},[act('seat','Set the cup down','Put the cup back where it was',1)]],
+  ['note','Leave a quarter in the cup, so he knows you were here',{fame:1,flags:{enc_hamer_note:true}},[act('seat','Put a quarter in the cup','Leave the quarter for Hamer',1)]],
   ['trail','Wipe out your tracks',{heat:-1},[act('fire','Wipe out your tracks','Sweep away your tracks with a branch',4)]])],{weight:5,once:true,requires:{afterDay:day(1934,2,14)}}),
 enc('hamer_change','Hamer\'s Answer',W('road',['texas','louisiana'],{hours:[6,20]}),
  [prop('post','fence_post'),pick('coin','silver_coins','Quarter',n('post',0,0.4))],[
@@ -142,7 +142,7 @@ enc('wrong_medicine','The Medicine Show',W('camp',['oklahoma','texas'],{hours:[1
  go('prof','Talk to the man who is selling medicine'),
  say('prof: Are you tired in the morning? Does your back hurt? My Nerve Tonic will cure you for only forty cents!','wife: It\'s poison! I poured it on my geraniums, and they died!','prof: Madam, it is made for people, not for flowers!'),
  ...fork('Many people here are spending their last forty cents on this.',
-  ['test','Make him drink a bottle himself',{sympathy:2,flags:{enc_vane_drank:true}},[st('hold_up',{key:'prof',objective:'Make the Professor drink his own medicine'}),say('prof: I would rather not. It is only for people who are ill. Oh, very well.','prof: It burns! Take your money back, all of you, and don\'t drink it!','listener_0: He\'s giving the money back! Get in line!')]],
+  ['test','Make him drink a bottle himself',{sympathy:2,flags:{enc_vane_drank:true}},[st('hold_up',{key:'prof',objective:'Make the Professor drink his own medicine'}),say('prof: I would rather not. It is only for people who are sick. Oh, very well.','prof: It burns! Take your money back, all of you, and don\'t drink it!','listener_0: He\'s giving the money back! Get in line!')]],
   ['pitch','Help him sell it for a share of the money',{money:18,sympathy:-2},[act('drum','Beat the drum','Beat the drum to bring in more customers',4),say('prof: We sold ninety bottles! Your half comes to eighteen dollars. We should leave before they drink it.')]],
   ['walk','Give the woman a dollar for her bottle',{money:-1,sympathy:1},[say('wife: A dollar? I only paid forty cents. Thank you! I can buy new geraniums.')]])],{weight:3}),
 // 15

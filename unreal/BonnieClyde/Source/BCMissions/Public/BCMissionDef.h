@@ -287,6 +287,8 @@ struct FBCStageDef
 	/** The opts object, for the minigames module. May be null. */
 	TSharedPtr<FJsonObject> GameOptions;
 	float Hold = 1.5f;
+	/** On interact: the office whose file has to be read (IBCWordInterface). Done when the reader has chosen what to do with it; sets file_took, file_changed, file_planted or file_left, and file_empty. */
+	FName Desk;
 	float Fuse = 0.f;
 	/** Character of a switch, label of a jump, name of a label. */
 	FName To;

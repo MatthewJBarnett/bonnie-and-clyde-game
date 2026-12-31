@@ -1181,7 +1181,7 @@ void FBCWord::PouchChoose(const FBCLifePlayer& Player, FName Choice)
 	if (Choice == TEXT("keep"))
 	{
 		Lose(Car);
-		Life.TellPlayer(Player, TEXT("They will wait for this. By tomorrow somebody will ask"), false);
+		Life.TellPlayer(Player, TEXT("People are waiting for this. By tomorrow somebody will ask about it"), false);
 		return;
 	}
 	if (Choice == TEXT("change"))
@@ -1197,7 +1197,7 @@ void FBCWord::PouchChoose(const FBCLifePlayer& Player, FName Choice)
 				Notes.Add(MoveTemp(Copy));
 			}
 		}
-		Life.TellPlayer(Player, TEXT("He saw nothing. He says so twice"), false);
+		Life.TellPlayer(Player, TEXT("He promises that he didn't see anything"), false);
 	}
 	LetGo(Car);
 }
@@ -1708,6 +1708,17 @@ void FBCWord::RemoveFrom(int32 Id, FName Node)
 	Under.RemoveAll([&](const FSent& Sent) { return Sent.Note == Id && Sent.From == Node && (Sent.Left > Time || Sent.Channel == EBCWordChannel::Paper || Sent.Channel == EBCWordChannel::Call); });
 }
 
+bool FBCWord::GetDeskPlace(FName Office, FVector& Out) const
+{
+	const TWeakObjectPtr<AActor>* Prompt = Prompts.Find(Office);
+	if (!Prompt || !Prompt->IsValid())
+	{
+		return false;
+	}
+	Out = (*Prompt)->GetActorLocation();
+	return true;
+}
+
 void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 {
 	if (Node == PouchName)
@@ -1716,6 +1727,12 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 		return;
 	}
 	const FNode* Here = Book.FindNode(Node);
+	if (Here)
+	{
+		// For whoever waits for it: a mission.
+		const float What = Choice.ToString().StartsWith(TEXT("take_")) ? 1.f : Choice == TEXT("change") ? 2.f : Choice == TEXT("plant") ? 3.f : 0.f;
+		Life.Raise(TEXT("BC.Event.Life.FileDone"), Player.Pawn, nullptr, Player.Position, Node, What);
+	}
 	if (!Here || Choice == TEXT("back"))
 	{
 		return;
@@ -1730,7 +1747,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			RemoveFrom(Id, Node);
 			// Somebody misses it, sooner or later, and asks those who had a copy.
 			Gaps.Add(FGap{ Node, Id, Now() + Book.Rule(TEXT("word.missing"), 30.f) });
-			Life.TellPlayer(Player, TEXT("The page is in your coat"), false);
+			Life.TellPlayer(Player, TEXT("You put the page in your coat"), false);
 		}
 	}
 	else if (Choice == TEXT("change"))
@@ -1755,7 +1772,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			}
 			Notes.Add(Copy);
 		}
-		Life.TellPlayer(Player, TEXT("They are looking for a different car now"), false);
+		Life.TellPlayer(Player, TEXT("The police are looking for a different car now"), false);
 	}
 	else if (Choice == TEXT("plant"))
 	{
@@ -1777,7 +1794,7 @@ void FBCWord::DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice)
 			{
 				Law->Misdirect(Player.CastId, Town->Position, 0.8f);
 			}
-			Life.TellPlayer(Player, TEXT("It looks as if it had always been there"), false);
+			Life.TellPlayer(Player, TEXT("Nobody will notice that you changed it"), false);
 		}
 	}
 }

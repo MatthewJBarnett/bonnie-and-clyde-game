@@ -24,6 +24,7 @@
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCSignInterface.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 
@@ -141,6 +142,14 @@ void UBCVehicleVisualsComponent::ClearParts()
 		}
 	}
 	HoleMeshes.Reset();
+	for (const FLetter& Letter : Letters)
+	{
+		if (UInstancedStaticMeshComponent* Paint = Letter.Paint.Get())
+		{
+			Paint->DestroyComponent();
+		}
+	}
+	Letters.Reset();
 	if (PlateText)
 	{
 		PlateText->DestroyComponent();
@@ -446,6 +455,7 @@ void UBCVehicleVisualsComponent::Refresh()
 		PlateText->SetText(FText::FromString(Vehicle->GetLook().Plate));
 		PlateText->SetTextRenderColor(FColor(226, 214, 170));
 	}
+	RefreshLetters();
 	bLive = true;
 }
 
@@ -1026,6 +1036,34 @@ void UBCVehicleVisualsComponent::RefreshStains()
 	}
 }
 
+void UBCVehicleVisualsComponent::RefreshLetters()
+{
+	// The other vans and trucks have a name in their model. The whiskey truck has the best reason of all to look like somebody's delivery van.
+	const ABCVehicle* Vehicle = GetVehicle();
+	UBCSignServiceBase* Signs = GetNetMode() == NM_DedicatedServer || !Art || bBurnt || Letters.Num() > 0 || LoadedModel != TEXT("truck_moonshine") ? nullptr : UBCSignServiceBase::Get(this);
+	if (!Signs)
+	{
+		return;
+	}
+	const int32 Seed = static_cast<int32>(FCrc::StrCrc32(*Vehicle->GetLook().Plate));
+	for (int32 Host = 0; Host < Pieces.Num(); ++Host)
+	{
+		const FPiece& Piece = Pieces[Host];
+		if (!Piece.Mesh.IsValid() || (Piece.Name != TEXT("door_fl") && Piece.Name != TEXT("door_fr")))
+		{
+			continue;
+		}
+		// The flat of the door below its window, in the space of the car: measured in the model.
+		const double Side = Piece.Box.GetCenter().Y < 0.0 ? -1.0 : 1.0;
+		const FTransform Middle(FRotator(0.0, 90.0 * Side, 0.0), FVector(20.0, 70.2 * Side, 104.0));
+		FLetter Letter;
+		Letter.Host = Host;
+		Letter.Paint = Signs->AddLettering(*Piece.Mesh, Middle.GetRelativeTransform(Piece.InCar), FVector2D(42.0, 30.0), EBCLettering::VanDoor, Seed);
+		Letters.Add(Letter);
+	}
+	ApplyVisibility();
+}
+
 void UBCVehicleVisualsComponent::UpdateDetail(float Distance)
 {
 	if (!bFarAsked && Distance > 6000.f)
@@ -1121,6 +1159,11 @@ void UBCVehicleVisualsComponent::ApplyVisibility()
 	for (const FStain& Stain : Stains)
 	{
 		Show(Stain.Mesh.Get(), bParts && Pieces.IsValidIndex(Stain.Host) && Pieces[Stain.Host].bShown && Pieces[Stain.Host].Broken != TEXT("d2"));
+	}
+	for (const FLetter& Letter : Letters)
+	{
+		// A door that is badly bent has lost its flat, and the paint on it.
+		Show(Letter.Paint.Get(), bParts && Pieces.IsValidIndex(Letter.Host) && Pieces[Letter.Host].bShown && Pieces[Letter.Host].Step == 0);
 	}
 	for (const TObjectPtr<UStaticMeshComponent>& Far : FarMeshes)
 	{

@@ -26,7 +26,7 @@ cass_wetherby|Cass Wetherby|man_town|49|m|shreveport_docks|shreveport_docks|fenc
 # He buys and sells stolen goods. He wants to own an honest shop on a good street.
 
 leona_marsh|Leona Marsh|woman_town|44|f|home:dallas:east|dallas_barber|crook|6 6 5 6 7 7 4|3 1 2 8|35|numbers|mouths=2
-# A widow who runs an illegal numbers lottery. She remembers four hundred bets a day, so that the police never find anything in writing.
+# A widow who runs an illegal numbers lottery. She remembers four hundred bets a day, so the police never find anything in writing.
 
 hollis_quade|Hollis Quade|gangster|34|m|home:joplin:west|joplin_saloon|crook|9 7 1 2 6 3 3|3 9 5 2|25|big_job|has=gun wing
 # A gunman. He came back to Joplin with a lot of money and does not say where he got it.
@@ -50,7 +50,7 @@ amos_dray|Amos Dray|hobo|58|m|hoover_camp|dallas_market|crook|3 3 5 6 2 7 7|7 1 
 # The oldest pickpocket in Texas. His hands have begun to shake, so he wants to stop.
 
 willa_strand|Willa Strand|woman_town|35|f|boise_hotel|boise_store|crook|6 5 4 5 6 6 3|7 3 5 5|9|homestead|has=tools feel=silas_crane:-60
-# The bank took her farm and put a picture of it on its calendar. She is learning to open safes from a library book, so that she can buy the farm back.
+# The bank took her farm and put a picture of it on its calendar. She is learning to open safes from a library book, so she can buy the farm back.
 
 // ---- they come later, when there is room
 pike_lomax|Pike Lomax|gangster|33|m|joplin_station|joplin_saloon|crook|8 8 1 2 7 2 7|2 8 6 4|30|big_job|has=gun day=18 wing
@@ -115,7 +115,7 @@ nan_talley|Nan Talley|woman_town|33|f|relief_camp|relief_camp|citizen|6 2 7 8 6 
 # Ben's wife. Every night she counts how much money they have left.
 
 grady_fenn|Grady Fenn|worker|40|m|home:west_dallas:east|west_dallas_store|citizen|5 4 5 5 6 3 5|4 4 5 4|1|keep_house|mouths=3
-# He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so that the neighbors will not find out.
+# He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so the neighbors will not find out.
 
 lottie_gray|Lottie Gray|woman_town|24|f|home:gibsland:east|gibsland_church|citizen|5 3 6 6 5 5 6|3 1 4 7|8|marathon|job=gibsland_cafe
 # A waitress who wants to win the dance marathon and see the Pacific.

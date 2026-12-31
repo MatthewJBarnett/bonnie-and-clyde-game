@@ -367,8 +367,8 @@ namespace
 			}
 			Notes->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)
 			[
-				Words(UI()->IsGamepad() ? TEXT("Sticks move and turn, triggers go up and down, shoulders tilt. Cross of keys changes the lines. A takes the picture, Y hides this, B goes back.")
-					: TEXT("W A S D, Q and E move. Hold the right button to turn, wheel for the lens, Z and C tilt. Arrow keys change the lines. Enter takes the picture, H hides this, Esc goes back."), EFace::Text, 12.f, Cream, ETextJustify::Left, true)
+				Words(UI()->IsGamepad() ? TEXT("Sticks move and turn, triggers go up and down, bumpers tilt. The D-pad changes the lines. A takes the picture, Y hides this, B goes back.")
+					: TEXT("W A S D, Q and E move. Hold the right mouse button to turn, use the wheel to zoom, Z and C tilt. Arrow keys change the lines. Enter takes the picture, H hides this, Esc goes back."), EFace::Text, 12.f, Cream, ETextJustify::Left, true)
 			];
 			Notes->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 			[

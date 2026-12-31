@@ -126,7 +126,9 @@ Bleeding out 45 s, reviving 4 s, waiting for a lost player 30 s: `DefaultBCChara
 - **Blows**: `FBCHitCode` puts body part and direction into the `Variant` of `HitReact`. Head, arm, leg and trunk react differently, players and townspeople. Thrown at a wall within 85 cm, a free hand goes to it.
 - **Falls** keep the speed of the runner and follow the last blow; bodies use CCD, and hips or neck under a floor are lifted out four times a second.
 - Test: open doors of both hinges, empty a till, search the stash; shoot somebody in each limb from the left and from behind; shoot a runner on stairs; revive a friend and watch from both screens; stand near townspeople in the evening until one lights up.
-- Not done: hands on the wheel turn 38 degrees at most as before; companions of BCAI and people without the clips get up as before.
+- **Steering wheel** (`TurnWheel`): each hand holds the drawn rim and goes with it, lets go at the end of its half and takes hold further round, up to 210 degrees at full lock; never both at once. Horn: right hand on the hub. After 5 to 18 s of straight cruising the left arm goes to the window; height and distance of the sill are one guess for all cars (`SillAt`).
+- **Getting up hand in hand** (`BCPair::StandUp`): players, partners and companions in any mixture. People without the clips get up as before.
+- Test: full lock both ways at a standstill and in a bend, horn, gear change in a bend, a long straight road, every kind of car once for the sill.
 
 ## Test first (30 December 2026)
 Build C++, run `tools/blender.sh assets-src/cast/anim.py build`, delete `Content/Generated/Characters` and `Saved/bc_characters.json` once, then `materials`, `characters`.

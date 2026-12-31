@@ -45,6 +45,7 @@ public:
 	bool OnPrompt(const FBCLifePlayer& Player, const FString& Name);
 	/** What can be done with the file that lies open: "back", "take_<note>", "change", "plant". */
 	void DeskChoices(FName Node, TArray<FBCLifeOption>& Out) const;
+	bool GetDeskPlace(FName Office, FVector& Out) const;
 	void DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice);
 
 	void SetNotebook(const TArray<FBCWordLine>& NewLines, FName NewLodging);

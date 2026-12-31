@@ -9967,7 +9967,7 @@
   "rivals": [
    "goodnight_ladies"
   ],
-  "joke": "\"Second-hand names\" are ones the family changed its mind about. Any Hortense gets forty per cent off."
+  "joke": "\"Second-hand names\" are ones the family changed its mind about. Any Hortense gets forty percent off."
  },
  {
   "id": "fishing_lure",
@@ -10830,7 +10830,7 @@
   ],
   "when": {},
   "text": "WHEN IT RAINS, FROM THE RIVER",
-  "note": "with the same arrow turned round"
+  "note": "with the same arrow turned around"
  },
  {
   "id": "mark:find_drain_sing_a",
@@ -11475,7 +11475,7 @@
   "id": "running:react_fire",
   "record": "running",
   "title": "After the Fire",
-  "about": "What a burnt shop paints on its own boards.",
+  "about": "What a burned shop paints on its own boards.",
   "steps": [
    {
     "when": {},
@@ -17914,7 +17914,7 @@
  {
   "id": "running:senator_cat",
   "record": "running",
-  "title": "Senator, a Grey Cat",
+  "title": "Senator, a Gray Cat",
   "about": "A missing cat whose posters are answered by other people, and which is seen, asleep, in the window of nearly every shop in Dallas.",
   "steps": [
    {
@@ -19082,7 +19082,7 @@
   "id": "running:impregna",
   "record": "running",
   "title": "Model Discontinued",
-  "about": "A safe company's brass plates follow the players round the map.",
+  "about": "A safe company's brass plates follow the players around the map.",
   "steps": [
    {
     "when": {},
@@ -21565,7 +21565,7 @@
    "nice_and_clean"
   ],
   "joke": "The name was a triumph until the sky turned black in 1932. Then sales doubled out of spite.",
-  "fate": "1933-11: the painted sheet has been repainted grey \"for accuracy\"."
+  "fate": "1933-11: the painted sheet has been repainted gray \"for accuracy\"."
  },
  {
   "id": "sharpish",
@@ -23457,7 +23457,7 @@
   "rivals": [
    "snowdrift_no"
   ],
-  "joke": "The mill changed to flowered sacks when it learnt half the county was wearing the brand name across the seat."
+  "joke": "The mill changed to flowered sacks when it learned half the county was wearing the brand name across the seat."
  },
  {
   "id": "snowdrift_no",
@@ -24170,7 +24170,7 @@
    "colonel_buttrick"
   ],
   "joke": "Eighty proof, and dry counties buy the most. The Senator on the label was never elected to anything.",
-  "fate": "1933-12: Repeal ruins it. Sold afterwards as furniture polish, same label, better reviews."
+  "fate": "1933-12: Repeal ruins it. Sold afterward as furniture polish, same label, better reviews."
  },
  {
   "id": "colonel_buttrick",

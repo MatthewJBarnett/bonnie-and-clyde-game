@@ -26,6 +26,11 @@ Now, in this order (`FIRST` and `REST` in `Content/Python/build_all.py`):
 
 Assets are written without a picture for the content browser (`UBCEditorLibrary::SaveQuietly`; that picture took about 0.3 s for every small material), about fifty at a time, and a person's mesh is changed and saved once instead of up to three times. A crash costs at most the last group.
 
+### Without typing: `Update and Play.command`
+Double-click it in the top folder: it fetches the newest `main`, builds what is new and starts Grapevine. `Play Grapevine.command` only plays. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
+A Mac whose copy is older than this file gets it once by pasting: `cd ~/bonnie-and-clyde-game && git fetch --depth 1 origin main && git checkout FETCH_HEAD -- "Update and Play.command"`.
+When the newest version does not compile, the errors are on the clipboard for Claude, and the game cannot be started until that is mended.
+
 ### After a `git pull`
 `second_mac.sh` again. A step whose scripts, data and art are the same is left out (`Content/Python/build_inputs.py`, `Saved/BCImport/steps.json`). Files are known by what is in them, not by their date, so neither a checkout nor new art in a branch brings back what has not changed. A Mac that built everything with the older scripts keeps it too: the editor's log and git's own log say what was built from what. Everything once more: `ASSETS=again unreal/BonnieClyde/Scripts/second_mac.sh`.
 

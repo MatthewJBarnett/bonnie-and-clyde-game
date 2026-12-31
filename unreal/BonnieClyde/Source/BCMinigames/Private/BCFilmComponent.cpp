@@ -289,7 +289,7 @@ bool UBCFilmComponent::Give(ABCPlayerState* Player, FName Item, int32 Count) con
 	// Full pockets. It lies at their feet, and nothing is lost.
 	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
 	const APawn* Person = UBCMinigamePlayerComponent::GetPerson(Player);
-	return Things && Person && Things->SpawnPickup(TEXT("film_dropped"), Item, Count, Person->GetActorLocation() - FVector(0.0, 0.0, 70.0), FText::FromString(TEXT("Something for your pocket"))) != nullptr;
+	return Things && Person && Things->SpawnPickup(TEXT("film_dropped"), Item, Count, Person->GetActorLocation() - FVector(0.0, 0.0, 70.0), FText::FromString(TEXT("Something to put in your pocket"))) != nullptr;
 }
 
 bool UBCFilmComponent::Take(ABCPlayerState* Player, FName Item, int32 Count) const
@@ -333,7 +333,7 @@ int32 UBCFilmComponent::LoadCamera(ABCPlayerState* Player, FString& OutWhy)
 	}
 	if (Wallet->CountItem(TEXT("camera")) + Wallet->CountItem(TEXT("camera_folding")) <= 0)
 	{
-		OutWhy = TEXT("You have no camera. Drugstores and pawnshops do");
+		OutWhy = TEXT("You don't have a camera. You can buy one at a drugstore or pawnshop");
 		return 0;
 	}
 	for (const FBCItemStack& Stack : Wallet->GetItems())
@@ -346,7 +346,7 @@ int32 UBCFilmComponent::LoadCamera(ABCPlayerState* Player, FString& OutWhy)
 	}
 	if (!Take(Player, TEXT("camera_film"), 1))
 	{
-		OutWhy = TEXT("There is no film in the camera, and none in your pocket");
+		OutWhy = TEXT("You don't have any film");
 		return 0;
 	}
 	const int32 Id = NewRoll(Player->CastId);
@@ -618,12 +618,12 @@ FString UBCFilmComponent::Describe(FName Item) const
 	}
 	if (Base == FilmItem)
 	{
-		return TEXT("Wound tight in its paper. What is on it nobody knows, and light would take it.");
+		return TEXT("A roll of film that has been used. Don't open it in the light, or the pictures will be ruined.");
 	}
 	const FBCFilmRoll* Roll = FindRoll(Base == PrintItem ? Number / 10 : Number);
 	if (!Roll)
 	{
-		return TEXT("Faded. There may have been people on it.");
+		return TEXT("The picture has faded. You can't see anything on it any more.");
 	}
 	if (Base == NegativeItem)
 	{
@@ -632,12 +632,12 @@ FString UBCFilmComponent::Describe(FName Item) const
 		{
 			Good += Roll->Prints(Frame) ? 1 : 0;
 		}
-		return Roll->Frames.IsEmpty() ? FString(TEXT("A strip as clear as window glass. Nobody pressed anything.")) : FString::Printf(TEXT("%d pictures, %d of them fit to print. %s."), Roll->Frames.Num(), Good, *When(GetWorld(), Roll->Frames[0].Hours));
+		return Roll->Frames.IsEmpty() ? FString(TEXT("There are no pictures on this film.")) : FString::Printf(TEXT("%d pictures. %d of them are good enough to print. %s."), Roll->Frames.Num(), Good, *When(GetWorld(), Roll->Frames[0].Hours));
 	}
 	const int32 Frame = Number % 10;
 	if (!Roll->Frames.IsValidIndex(Frame))
 	{
-		return TEXT("Faded. There may have been people on it.");
+		return TEXT("The picture has faded. You can't see anything on it any more.");
 	}
 	const FBCFilmFrame& Shot = Roll->Frames[Frame];
 	TArray<FString> Who;
@@ -665,20 +665,20 @@ FString UBCFilmComponent::Describe(FName Item) const
 	}
 	if (Backs > 0)
 	{
-		Who.Add(Backs == 1 ? FString(TEXT("somebody whose face one cannot see")) : FString::Printf(TEXT("%d whose faces one cannot see"), Backs));
+		Who.Add(Backs == 1 ? FString(TEXT("somebody whose face one cannot see")) : FString::Printf(TEXT("%d people whose faces you can't see"), Backs));
 	}
 	FString Text = Join(Who);
 	Text = Text.IsEmpty() ? FString(Shot.CarModel.IsNone() ? TEXT("Nobody. Only weather.") : TEXT("Nobody.")) : Text.Left(1).ToUpper() + Text.Mid(1) + TEXT(".");
 	if (!Shot.CarModel.IsNone())
 	{
 		Text += FString::Printf(TEXT(" A %s"), *FName::NameToDisplayString(Shot.CarModel.ToString(), false));
-		Text += Shot.Plate.IsNone() ? FString(TEXT(".")) : FString::Printf(TEXT(", and one can read the plate: %s."), *Shot.Plate.ToString());
+		Text += Shot.Plate.IsNone() ? FString(TEXT(".")) : FString::Printf(TEXT(", and you can read the license plate: %s."), *Shot.Plate.ToString());
 	}
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
 	const FBCLocation* Location = Data ? Data->FindLocation(Shot.Place) : nullptr;
 	Text += FString::Printf(TEXT(" %s, %s."), Location ? *Location->Name : TEXT("Somewhere on the road"), *When(GetWorld(), Shot.Hours));
 	const int32 Quality = Roll->Quality(Frame);
-	Text += Quality < 30 ? TEXT(" It is mostly fog.") : Quality < 50 ? TEXT(" A little soft.") : Quality > 84 ? TEXT(" Sharp enough to count buttons.") : TEXT("");
+	Text += Quality < 30 ? TEXT(" It's very blurry.") : Quality < 50 ? TEXT(" A little soft.") : Quality > 84 ? TEXT(" It's very sharp.") : TEXT("");
 	return Text;
 }
 

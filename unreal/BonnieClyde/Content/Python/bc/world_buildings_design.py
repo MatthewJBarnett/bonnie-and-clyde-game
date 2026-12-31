@@ -285,7 +285,7 @@ def connor(lot):
 
 
 def small_depot(name):
-    return depot(10, 12.5, name, wall='clap', tint='yellow_old', roof='gable', plinth=0.5, wear=0.45)
+    return depot(10, 12.5, name, wall='clap', tint='yellow_old', roof='gable', plinth=0.8, wear=0.45)
 
 
 def cotton_belt(lot):

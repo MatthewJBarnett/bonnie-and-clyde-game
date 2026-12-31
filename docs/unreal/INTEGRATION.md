@@ -2,34 +2,34 @@
 Things one module needs from another, gathered from the authors' reports. Fix them once the module's author has finished; tick with the commit.
 
 ## Still open, sorted on 30 December 2026, 23:45 UTC
-All open boxes of this page were checked against `main` and stand only here now. What is not here is done or no longer wanted.
+All open boxes of this page were checked and stand only here now. What is not here is done or no longer wanted. Looked through again on 31 December 2026, 07:50 UTC, against `next`: **nothing of it has been compiled or seen in the editor yet.** The owner stands in brackets.
 
 **1. A player of the Grapevine game meets it in the first hour**
 - [x] No hideout: only the story gives the back room at the Star, and the town game has no story, so nobody could sleep, store or change there. It is theirs from the start now (`UBCEconomySubsystem::ServerPlayers`). Not compiled.
 - [x] Whoever died as Clyde, Bonnie, Blanche, Buck or St. Clair woke up inside the walls of the Dallas hospital, which is larger than the circle around its middle. Now before its front door (`UBCPartyComponent::Respawn`). Not compiled.
 - [ ] Build computer: `slice` again. The floor then rises to the road, so that moving cars stand on it, and the new start on Main Street has its ground.
-- [ ] Build computer: the 14 named people who live or work here, if `characters` has not made them yet: `abner_hobbs cecil_monroe cumie_barrow frank_hamer henry_barrow irene_voss knuckles_doyle lila_fontaine mabel_dunning nell_ortega opal_reeves roy_teller wade_corley walt_dunning`. Knuckles gives the first job, Abner keeps the store.
-- [ ] Look once, in a picture or by hand: signs readable and not mirrored on all sides of a house (the front of the bank is right), on roofs and flat on tables; people pass goods on the walk and do not get stuck; doors of safes and wardrobes do not let anybody through.
-- [ ] Slice engineer: walks and streets are painted on the ground, without kerbs. Only looks.
-- [ ] Contributor 2, `world_report.txt`, line "water": please send it with a picture of the river, which was black.
+- [ ] (Build computer) `characters` again: the models of the 14 named people who live or work here are on the art branches now. If a person or clip cannot be made, the step counts as failed, the log names them, and only they are tried again next time.
+- [ ] (Whoever plays first) Look once: signs, people who pass goods on the walk, doors of safes and wardrobes. Read in the scripts so far: all walls use the same turn as the front of the bank, which is right, and safes and wardrobes are furniture with a collision of their own, not doors.
+- [ ] (Slice engineer, later) Walks and streets are painted on the ground, without kerbs. Not only wiring: the ground is a grid of squares, so a kerb needs a mesh along the edge of each road. Only looks.
+- [ ] (Water and materials, agent a477e4c9) The river was black in a picture: line "water" in `world_report.txt`, and a new picture.
 
 **2. The whole map or the story needs it**
-- [ ] BCWorldGen `StepNear`: `bc.Building.NearBudgetMs` 0.7 instead of 1.5, before Dallas is measured.
+- [x] BCWorldGen `StepNear`: `bc.Building.NearBudgetMs` is 0.7 instead of 1.5. An estimate, not measured; look at it when Dallas is measured.
 - [x] (600 m it is) `bc/world.py`: `LOADING_RANGE` is 60000 (600 m); section 10 of `performance.md` calculates with 800 m and says "left at 800". One of the two is wrong: world integrator and performance engineer.
-- [ ] After `Scripts/perf_passes.sh`, `DefaultBCEnvironment.ini`, Ultra: `GatherQuality`, `SceneLightingQuality`, `SceneDetail` 1.5 to 1.0, `ReflectionBounces` 2 to 1, `r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2`. About 1 ms.
+- [ ] (Performance engineer, only after `Scripts/perf_passes.sh` has run; no measurement is known yet) `DefaultBCEnvironment.ini`, Ultra: `GatherQuality`, `SceneLightingQuality`, `SceneDetail` 1.5 to 1.0, `ReflectionBounces` 2 to 1, `r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame=2`. About 1 ms.
 - [ ] Measure: 178 pages of signs up to 4096 (22 MB each at full size), 4900 components. If memory is short, `max_size=2048` in `brands.material` for `print` pages.
-- [ ] Mules or horses: `st_04` has two to lead (today a run on foot, which works), `wagon` needs two at its tongue, and its driver a clip with reins.
+- [ ] (Contributor 2) Mules or horses: `st_04` has two to lead (today a run on foot, which works), `wagon` needs two at its tongue, with reins, and its driver a clip for them.
 - [ ] Seats of `bus` and `wagon`: from the sockets, never looked at.
-- [ ] Named townspeople of the other towns: 103 of 117.
+- [x] Named townspeople of the other towns: all 114 residents have a body on the art branches.
 
 **3. Later**
-- [ ] Voice between friends (`BC_ENGINE_VOICE`), off until tried on two computers. Then `SetSpeakerMix` muffles for the deafened.
-- [ ] Vehicle materials: torn paint. Alpha of the vertex colour, 1 = sound: `torn = saturate((1 - A) * 1.25 - 0.55 * noise - 0.16)`, primer first, then bare steel (roughness 0.42, metal), in `CarPaint` and `Surface`.
-- [ ] Vehicle art: the bench of `plymouth` (`cars_specs.py`, .25) is 15 cm too near to the wheel: about .40, then `Front` in `BCVehicleFit.inl` from -45.5 to -50.5.
-- [ ] BCVehicles: names on the doors of vans and trucks (`fleet.doors`), on train cabs (`fleet.trains`) and boxcars.
+- [ ] (Nobody now) Voice between friends (`BC_ENGINE_VOICE`) stays switched off; calls and pings do. Before it is switched on: try it on two computers, then `SetSpeakerMix` muffles for the deafened.
+- [ ] (Water and materials, agent a477e4c9) Vehicle materials: torn paint. Alpha of the vertex colour, 1 = sound: `torn = saturate((1 - A) * 1.25 - 0.55 * noise - 0.16)`, primer first, then bare steel (roughness 0.42, metal), in `CarPaint` and `Surface`.
+- [ ] (Contributor 2) Vehicle art: the bench of `plymouth` (`cars_specs.py`, .25) is 15 cm too near to the wheel: about .40, then `Front` in `BCVehicleFit.inl` from -45.5 to -50.5.
+- [ ] (Agent a477e4c9) BCVehicles: names on the doors of vans and trucks (`fleet.doors`), on train cabs (`fleet.trains`) and boxcars.
 - [ ] BCCharacter: the hat id `none` is Unreal's empty name and gives the default hat. Nothing asks for a bare head yet; use the word `bare` when it does.
 - [ ] BCAudio: a loop for the ringing ears, a graded filter for `concussed`.
-- [ ] Clips: `count`, `sketch`, `lean`, `cover_ears`, `ears_ring`, `cuffed_walk`, `cuffed_sit`, reading and writing at a desk. Until then others stand in.
+- [ ] (Animation engineer, agent aa184a9a) Clips for `cuffed`, `cuffed_sit`, `count` and `sketch`: the code asks for them, the clips are being made. `lean_wall`, `cover_ears`, `ears_ring`, `read` and `write` are there.
 - [ ] Models: `photo_print`, `film_exposed`, `darkroom_outfit`, a file, a black notebook; wreath, reward bill, lamp (`assets-src/life/build.py` has never run); what `python3 world_buildings_pieces.py` still lists as boxes, `roof_None` and two signs of the kit.
 - [ ] Art review: vault, teller cage, coats, food, bottles; places of boat names, letter boxes and crate ends (`YARD`); seasonal and fallen trees; cut-down BAR, rifle telescope, horse harness, stone eagle, hip caps.
 

@@ -26,8 +26,8 @@ namespace
 
 	const TCHAR* Standing(int32 Opinion)
 	{
-		return Opinion >= 70 ? TEXT("Would go to prison for you.") : Opinion >= 38 ? TEXT("A friend. There is a place to hide behind that door.") : Opinion >= 20 ? TEXT("Glad to see you.") : Opinion > -15 ? TEXT("Has not made up their mind about you.")
-			: Opinion > -45 ? TEXT("Does not want you near.") : TEXT("Hates you, and has reasons.");
+		return Opinion >= 70 ? TEXT("Would go to prison for you.") : Opinion >= 38 ? TEXT("A friend. You can hide at their house.") : Opinion >= 20 ? TEXT("Glad to see you.") : Opinion > -15 ? TEXT("Hasn't decided what to think of you.")
+			: Opinion > -45 ? TEXT("Doesn't want you around.") : TEXT("Hates you.");
 	}
 }
 
@@ -297,7 +297,7 @@ void UBCLifePlayerComponent::GetUIJournal(const APlayerController* Player, TArra
 		}
 		if (Friend.bInformer && !Friend.bDead)
 		{
-			Text += TEXT("\nHas been talking to the law.");
+			Text += TEXT("\nHas been talking to the police.");
 		}
 		if (Friend.bFavourOpen && !Friend.bDead)
 		{

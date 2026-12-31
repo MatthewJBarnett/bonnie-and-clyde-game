@@ -5088,7 +5088,8 @@
       "ivy",
       "I believe I know who you are. If the sheriff asks, I'll say I didn't know who you were."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "dialogue",
@@ -6286,7 +6287,8 @@
        "money": 40
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -23321,7 +23323,8 @@
        "sympathy": -1
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",

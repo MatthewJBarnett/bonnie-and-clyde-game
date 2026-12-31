@@ -124,6 +124,7 @@ public:
 	virtual bool HoldsPlace(FName Place) const override;
 	virtual bool KeepsOpen(FName Place) const override;
 	virtual bool WantsRobbery(FName Place) const override;
+	virtual bool IsHushed(const FVector& Where) const override;
 	virtual bool StartMission(FName MissionId, APlayerState* By) override;
 	virtual void AddFame(float Points) override;
 	virtual void AddSympathy(float Points) override;
@@ -259,6 +260,9 @@ private:
 	bool bPostponedForHour = false;
 	/** No chapter begins by itself before this. */
 	double QuietUntil = 0.0;
+	/** The run that ended here was sad: its minute goes on. On the server only. */
+	double HushedUntil = 0.0;
+	FVector HushedAt = FVector::ZeroVector;
 	/** They have been told when it goes on. */
 	FName ToldHourOf;
 	void CallWait(FName Mission, APlayerState* By);

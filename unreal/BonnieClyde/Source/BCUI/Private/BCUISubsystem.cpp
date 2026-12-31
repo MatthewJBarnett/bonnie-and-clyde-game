@@ -1134,7 +1134,9 @@ bool UBCUISubsystem::IsInTitle() const
 
 bool UBCUISubsystem::IsBusy() const
 {
-	return Curtain > 0.f || Hud.TitleLife > 0.f || Hud.HintLife > 0.f || Hud.bHidden
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(GetPlayWorld());
+	const APawn* Me = GetPerson();
+	return Curtain > 0.f || Hud.TitleLife > 0.f || Hud.HintLife > 0.f || Hud.bHidden || (Missions && Me && Missions->IsHushed(Me->GetActorLocation()))
 		|| Subtitles.ContainsByPredicate([](const FBCSubtitleLine& Line) { return !Line.bAmbient; })
 		|| Toasts.ContainsByPredicate([](const FBCToast& Toast) { return Toast.Age < 2.5f; });
 }

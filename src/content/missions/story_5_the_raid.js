@@ -213,8 +213,8 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   st('collect',{keys:['rabbit'],objective:'Put the rabbit back in his box'}),
   st('buy',{item:'flowers',count:1,at:'grapevine_store',objective:'Buy flowers for your mother at the store in Grapevine',spawn:[ped('mrs_priddy','woman_town',I('grapevine_store',0,-2),{name:'Mrs. Priddy',behavior:'work',essential:true})]}),
   ...branch([['st_went_in',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store, where her husband was shot.
-   clyde: It's the only store that's open today. But I can't look her in the face.`)],['st_touched_horn',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.
-   clyde: I sounded the horn that night, and the gun went off. I think about it every day.`)]],[talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.`)]),
+   clyde: It's the only store that's open today. But I can't look her in the face.`,{music:'sorrow'})],['st_touched_horn',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.
+   clyde: I sounded the horn that night, and the gun went off. I think about it every day.`,{music:'sorrow'})]],[talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.`,{music:'sorrow'})]),
   talk(`mrs_priddy: Good morning, dear. I look after the store alone since my husband died. The lilies are fifteen cents.
    bonnie: They're beautiful. They're for my mother.
    mrs_priddy: That's nice. Do you have far to go?`,{with:'mrs_priddy'}),
@@ -222,7 +222,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    ['tell','"I\'m sorry about your husband, Mrs. Priddy."','',{st_priddy_sorry:true},{sympathy:2}],
    ['overpay','Secretly leave twenty dollars for her on the counter','',{st_priddy_paid:true},{money:-20,sympathy:2}],
    ['go','"No, it isn\'t far. Goodbye, ma\'am."','',{}]]),
-  go('grapevine_road','Drive to Dove Road, where you will meet your families at four o\'clock',{inVehicle:true,checkpoint:true}),
+  go('grapevine_road','Drive to Dove Road, where you will meet your families at four o\'clock',{inVehicle:true,checkpoint:true,music:'romance'}),
   st('collect',{keys:['b1','b2','b3'],objective:'You are early. Pick flowers for the picnic while you wait',spawn:[thing('b1','apple',F('grapevine_road',-10,14),'Bluebonnets'),thing('b2','apple',F('grapevine_road',4,18),'Bluebonnets'),thing('b3','apple',F('grapevine_road',-14,5),'Bluebonnets')]}),
   use(F('grapevine_road',-14,16),'Hold out a leaf of lettuce','The rabbit has jumped out of his box and is sitting in the grass. Hold out a leaf of lettuce, and keep still until he comes',{hold:7,say:`henry_methvin: I've got him! No, that's only a stone!
    bonnie: You're laughing, Henry! I've never seen you laugh before!`}),

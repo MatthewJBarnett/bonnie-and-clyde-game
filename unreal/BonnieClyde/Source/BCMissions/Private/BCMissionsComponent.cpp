@@ -483,8 +483,39 @@ void UBCMissionsComponent::OnCheckpoint(ABCMissionRun* Run)
 	UE_LOG(LogBC, Verbose, TEXT("%s: checkpoint at stage %d"), *Run->MissionId.ToString(), Run->GetCheckpoint().Stage);
 }
 
+bool UBCMissionsComponent::IsHushed(const FVector& Where) const
+{
+	constexpr double Reach = 6000.0;
+	if (GetWorld()->GetTimeSeconds() < HushedUntil && FVector::DistSquared(Where, HushedAt) < FMath::Square(Reach))
+	{
+		return true;
+	}
+	for (const ABCMissionRun* Run : Runs)
+	{
+		if (!IsValid(Run) || !Run->IsHushed())
+		{
+			continue;
+		}
+		for (const APlayerState* Player : Run->Members)
+		{
+			const APawn* Person = Player ? BCMissionWorld::PersonOf(Player) : nullptr;
+			if (Person && FVector::DistSquared(Where, Person->GetActorLocation()) < FMath::Square(Reach))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 {
+	const APawn* Mourner = Run->IsHushed() && Run->Members.Num() > 0 && Run->Members[0] ? BCMissionWorld::PersonOf(Run->Members[0]) : nullptr;
+	if (Mourner)
+	{
+		HushedUntil = GetWorld()->GetTimeSeconds() + 60.0;
+		HushedAt = Mourner->GetActorLocation();
+	}
 	if (IsReplay())
 	{
 		// Finished or given up: back to the game itself.

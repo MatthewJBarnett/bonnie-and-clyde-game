@@ -1053,7 +1053,8 @@
        }
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -3809,7 +3810,8 @@
      "flags": {
       "bk_gibsland_done": true
      }
-    }
+    },
+    "music": null
    },
    {
     "type": "jump",
@@ -3888,7 +3890,8 @@
      "flags": {
       "bk_gibsland_done": true
      }
-    }
+    },
+    "music": null
    },
    {
     "type": "jump",
@@ -5155,7 +5158,8 @@
        "sympathy": -10
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -6353,7 +6357,8 @@
     "objective": "Close the window",
     "onDone": {
      "money": 410
-    }
+    },
+    "music": null
    },
    {
     "type": "jump",
@@ -6497,7 +6502,8 @@
        }
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -11079,7 +11085,8 @@
        ]
       ]
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -12166,7 +12173,8 @@
        }
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -13046,7 +13054,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -13066,7 +13075,8 @@
        "any": "Somebody gave my book to Sergeant Dunning, and it cost me everything I had. I needed two bodies to start again."
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -14123,7 +14133,8 @@
    {
     "type": "ending",
     "id": "free",
-    "text": "Reuben Tate went north under another name, and mailed his list to the Dispatch. The guards punished his whole squad for his escape, and two men had to go to the hospital."
+    "text": "Reuben Tate went north under another name, and mailed his list to the Dispatch. The guards punished his whole squad for his escape, and two men had to go to the hospital.",
+    "music": null
    },
    {
     "type": "jump",
@@ -15012,7 +15023,8 @@
       "mast_a",
       "All right, members can watch the show. Go in, and be quiet, because he's on the air."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "interact",
@@ -16325,7 +16337,8 @@
        }
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -17274,7 +17287,8 @@
       "Then I'm arresting you for murder. The rest of you had better go, before I arrest you too."
      ]
     ],
-    "with": "walt_dunning"
+    "with": "walt_dunning",
+    "music": null
    },
    {
     "type": "ending",
@@ -17956,7 +17970,8 @@
       "sister_odessa": 20,
       "remy_thibodeaux": 15
      }
-    }
+    },
+    "music": null
    },
    {
     "type": "jump",
@@ -18529,7 +18544,8 @@
        "guarded": false
       }
      }
-    }
+    },
+    "music": null
    },
    {
     "type": "goto",
@@ -18623,7 +18639,8 @@
       "Until they stop looking. I bring you food, and you help me with the traps."
      ]
     ],
-    "with": "remy_thibodeaux"
+    "with": "remy_thibodeaux",
+    "music": null
    },
    {
     "type": "ending",
@@ -19063,7 +19080,8 @@
        ]
       ]
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -19650,7 +19668,8 @@
       "All right. I'll walk. I won't forget that you got me out of that jail."
      ]
     ],
-    "with": "crade"
+    "with": "crade",
+    "music": null
    },
    {
     "type": "jump",
@@ -20735,7 +20754,8 @@
       "Nate and me, we saw the police cars go to Belle Rive, and we thought of you. So I put a big log across the road behind you. Nobody can follow you now."
      ]
     ],
-    "with": "remy_thibodeaux"
+    "with": "remy_thibodeaux",
+    "music": null
    },
    {
     "type": "label",
@@ -20778,7 +20798,8 @@
        "priceFactor": 0.85
       }
      }
-    }
+    },
+    "music": null
    }
   ],
   "rewards": {
@@ -21652,7 +21673,8 @@
       "june_hadley",
       "The light went out, so I had to do the last part in the dark. He'll live, but the scar will hurt him."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -21674,7 +21696,8 @@
       "Yes, if we get him to a hospital. And after that he has to go to court, because he killed a man."
      ]
     ],
-    "with": "june_hadley"
+    "with": "june_hadley",
+    "music": null
    },
    {
     "type": "plant",
@@ -22726,7 +22749,8 @@
       "arlo",
       "There's one thing I never understood. Every Tuesday at ten he puts half of it into a brown envelope, and writes two letters on it: H.W. Then he mails it. He looks sick when he does that."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -23835,7 +23859,8 @@
       "sparks",
       "Silas Crane took my uncle's farm. I'll do it. Hold this wire for me while I switch off the music."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "minigame",
@@ -23962,7 +23987,8 @@
       "hattie",
       "That's not honest, but neither is he. Go ahead."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -25570,7 +25596,8 @@
       "crowd_0",
       "If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -27874,7 +27901,8 @@
       "lila",
       "Betty Vance doesn't exist. That was me, and they'll never know it."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -28594,7 +28622,8 @@
       "odessa",
       "Get on the boat now, before Mr. Rourke finds us. God bless you."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -29083,7 +29112,8 @@
        "sympathy": 10
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -30744,7 +30774,8 @@
        "sympathy": -3
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -33735,7 +33766,8 @@
       "clem_yoder": 10,
       "silas_crane": -15
      }
-    }
+    },
+    "music": null
    }
   ],
   "rewards": {
@@ -35266,7 +35298,8 @@
       "vane",
       "Because nobody would pay me for the truth. I tried that first."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -36368,7 +36401,8 @@
       "wes",
       "I can take Miss Winslow tonight, and I won't tell anybody. Where does she want to go?"
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -37060,7 +37094,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -38141,7 +38176,8 @@
       "june",
       "Then I'll tell him myself. Please drive to the airfield with me."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "goto",
@@ -38219,7 +38255,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "interact",
@@ -38997,7 +39034,8 @@
       "enoch",
       "I had a wife and four children in there. I was afraid the dust would come in and kill them. In the morning I found him, and I couldn't stay in that house anymore. I still dream about it."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -40032,7 +40070,8 @@
       "hank_dillard": 15,
       "augusta_bell": 20
      }
-    }
+    },
+    "music": null
    },
    {
     "type": "choice",
@@ -42241,7 +42280,8 @@
        }
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "goto",
@@ -44282,7 +44322,8 @@
       "That's the part I would like to print."
      ]
     ],
-    "with": "opal"
+    "with": "opal",
+    "music": null
    },
    {
     "type": "choice",
@@ -45963,7 +46004,8 @@
        }
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -46658,7 +46700,8 @@
       "Thank you, Chief."
      ]
     ],
-    "with": "maddox"
+    "with": "maddox",
+    "music": null
    },
    {
     "type": "jump",
@@ -46880,7 +46923,8 @@
       "Then you did right. Next time you buy a car, take me with you."
      ]
     ],
-    "with": "blanche"
+    "with": "blanche",
+    "music": null
    }
   ],
   "rewards": {
@@ -47858,7 +47902,8 @@
       "The newspapers said I screamed, and I hadn't. So this time I did it on purpose."
      ]
     ],
-    "with": "blanche"
+    "with": "blanche",
+    "music": null
    },
    {
     "type": "label",
@@ -47891,7 +47936,8 @@
       "Yes. But he has a warm room and nobody shoots at him there. Would you write down what really happened that day? I wasn't running away. I was calling my dog."
      ]
     ],
-    "with": "blanche"
+    "with": "blanche",
+    "music": null
    },
    {
     "type": "jump",
@@ -47920,7 +47966,8 @@
       "I hope so. I'm so glad I have him back."
      ]
     ],
-    "with": "blanche"
+    "with": "blanche",
+    "music": null
    },
    {
     "type": "label",
@@ -48422,7 +48469,8 @@
       "I know. Listen, and do exactly what I say."
      ]
     ],
-    "with": "voss"
+    "with": "voss",
+    "music": null
    },
    {
     "type": "goto",
@@ -48976,7 +49024,8 @@
       "When I'm well, I'll look for work. I hear Pearl needs a cook for her place down past the bottoms. Come by, and I'll make you some that's better than yours."
      ]
     ],
-    "with": "otis"
+    "with": "otis",
+    "music": null
    }
   ],
   "rewards": {
@@ -51414,7 +51463,8 @@
       "I know. I kept thinking that I'd win it back before you noticed. I'm sorry."
      ]
     ],
-    "with": "ray"
+    "with": "ray",
+    "music": null
    },
    {
     "type": "jump",
@@ -54906,7 +54956,8 @@
    {
     "type": "ending",
     "id": "dunning",
-    "text": "Gil Sprague was sentenced to ninety-nine years for the murder of Emmett Bligh. The police cleared Clyde Barrow of the murder and charged him with the robbery in Kilgore."
+    "text": "Gil Sprague was sentenced to ninety-nine years for the murder of Emmett Bligh. The police cleared Clyde Barrow of the murder and charged him with the robbery in Kilgore.",
+    "music": null
    },
    {
     "type": "jump",
@@ -54982,7 +55033,8 @@
    {
     "type": "ending",
     "id": "print",
-    "text": "The Dispatch sold thirty thousand copies. The police found Sprague tied to a street lamp and charged him with the murder. Jack Rusk's insurance company also read the story, and refused to pay him."
+    "text": "The Dispatch sold thirty thousand copies. The police found Sprague tied to a street lamp and charged him with the murder. Jack Rusk's insurance company also read the story, and refused to pay him.",
+    "music": null
    },
    {
     "type": "label",
@@ -56207,7 +56259,8 @@
    {
     "type": "ending",
     "id": "burn",
-    "text": "Without his records Tibbs could not hold anybody. The gin had to hire its pickers that season and pay them."
+    "text": "Without his records Tibbs could not hold anybody. The gin had to hire its pickers that season and pay them.",
+    "music": null
    },
    {
     "type": "label",
@@ -58798,7 +58851,8 @@
       "stroud_lost",
       "I will. You have my word."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "ending",
@@ -58835,7 +58889,8 @@
    {
     "type": "ending",
     "id": "leave",
-    "text": "Anders Nygaard kept his farm. Sheriff Haskett left his car in the dust, walked to Kansas and never came back."
+    "text": "Anders Nygaard kept his farm. Sheriff Haskett left his car in the dust, walked to Kansas and never came back.",
+    "music": null
    },
    {
     "type": "label",
@@ -62050,7 +62105,8 @@
    {
     "type": "ending",
     "id": "burn",
-    "text": "The picture was shown for one night only. The audience took it for a comedy. The film of Bonnie and Clyde at lunch was burned."
+    "text": "The picture was shown for one night only. The audience took it for a comedy. The film of Bonnie and Clyde at lunch was burned.",
+    "music": null
    },
    {
     "type": "jump",
@@ -62063,7 +62119,8 @@
    {
     "type": "ending",
     "id": "keep",
-    "text": "Dooley, the projectionist, kept the twelve seconds of film in a tobacco tin. Sometimes he watches them alone, after the last show. Bonnie turns around and laughs."
+    "text": "Dooley, the projectionist, kept the twelve seconds of film in a tobacco tin. Sometimes he watches them alone, after the last show. Bonnie turns around and laughs.",
+    "music": null
    },
    {
     "type": "label",
@@ -63259,7 +63316,8 @@
       }
      }
     ],
-    "checkpoint": true
+    "checkpoint": true,
+    "music": null
    },
    {
     "type": "label",
@@ -66937,7 +66995,8 @@
    {
     "type": "ending",
     "id": "none",
-    "text": "Hamer saw in the morning that nobody had moved a pin. He took them all out of the map, except the red one."
+    "text": "Hamer saw in the morning that nobody had moved a pin. He took them all out of the map, except the red one.",
+    "music": null
    },
    {
     "type": "jump",
@@ -66950,7 +67009,8 @@
    {
     "type": "ending",
     "id": "red",
-    "text": "In the morning Hamer found the red pin in Arkansas. Now he was sure the road near Gibsland mattered, and he put the pin back there."
+    "text": "In the morning Hamer found the red pin in Arkansas. Now he was sure the road near Gibsland mattered, and he put the pin back there.",
+    "music": null
    },
    {
     "type": "jump",
@@ -66963,7 +67023,8 @@
    {
     "type": "ending",
     "id": "false",
-    "text": "Hamer lost four days watching the Ozark cave. Then he noticed that nobody had touched the red pin, and he went back to Louisiana."
+    "text": "Hamer lost four days watching the Ozark cave. Then he noticed that nobody had touched the red pin, and he went back to Louisiana.",
+    "music": null
    },
    {
     "type": "label",
@@ -69892,7 +69953,8 @@
       "ruby_lamar": 10,
       "orrin_maddox": 5
      }
-    }
+    },
+    "music": null
    }
   ],
   "rewards": {
@@ -70805,7 +70867,8 @@
       "rosa_canfield": 10,
       "amos_kern": -5
      }
-    }
+    },
+    "music": null
    }
   ],
   "rewards": {
@@ -71375,7 +71438,8 @@
     ],
     "onDone": {
      "money": 180
-    }
+    },
+    "music": null
    },
    {
     "type": "jump",
@@ -72587,7 +72651,8 @@
      ]
     ],
     "objective": "Go back to Opal at the Dispatch",
-    "checkpoint": true
+    "checkpoint": true,
+    "music": null
    },
    {
     "type": "jump",
@@ -72611,7 +72676,8 @@
      ]
     ],
     "objective": "Go back to Opal at the Dispatch",
-    "checkpoint": true
+    "checkpoint": true,
+    "music": null
    },
    {
     "type": "label",
@@ -73547,7 +73613,8 @@
       "josiah_pike": 25,
       "harlan_whitlock": -15
      }
-    }
+    },
+    "music": null
    },
    {
     "type": "jump",
@@ -74513,7 +74580,8 @@
        "sympathy": 2
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -75735,7 +75803,8 @@
        "sympathy": 4
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "goto",
@@ -76879,7 +76948,8 @@
       "moses_tate": 35,
       "knuckles_doyle": 10
      }
-    }
+    },
+    "music": null
    }
   ],
   "rewards": {
@@ -79724,7 +79794,8 @@
    {
     "type": "ending",
     "id": "witness",
-    "text": "Merritt Gaunt stays hidden at the chapel until Crewe can be accused. He works in the pastor's garden."
+    "text": "Merritt Gaunt stays hidden at the chapel until Crewe can be accused. He works in the pastor's garden.",
+    "music": null
    },
    {
     "type": "jump",
@@ -79763,7 +79834,8 @@
    {
     "type": "ending",
     "id": "ledger",
-    "text": "Merritt Gaunt left Hot Springs on foot that night. Nobody knows where he went. But you have his ledger."
+    "text": "Merritt Gaunt left Hot Springs on foot that night. Nobody knows where he went. But you have his ledger.",
+    "music": null
    },
    {
     "type": "label",
@@ -80662,7 +80734,8 @@
        "money": 260
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -81553,7 +81626,8 @@
    {
     "type": "ending",
     "id": "quiet",
-    "text": "She told him everything. Then he poured his own bottles down the sink. He wrote to all sixty Life Members by hand to warn them. He died in the spring."
+    "text": "She told him everything. Then he poured his own bottles down the sink. He wrote to all sixty Life Members by hand to warn them. He died in the spring.",
+    "music": null
    },
    {
     "type": "label",
@@ -82305,7 +82379,8 @@
    {
     "type": "ending",
     "id": "keep",
-    "text": "You keep the nine hundred dollars. Slim never got his money back."
+    "text": "You keep the nine hundred dollars. Slim never got his money back.",
+    "music": null
    },
    {
     "type": "label",
@@ -83899,7 +83974,8 @@
    {
     "type": "ending",
     "id": "bury",
-    "text": "Four hundred miners came to the funeral on Sunday. Doc Finch wrote the death certificate himself. It says the company closed the mine while four men were alive inside."
+    "text": "Four hundred miners came to the funeral on Sunday. Doc Finch wrote the death certificate himself. It says the company closed the mine while four men were alive inside.",
+    "music": null
    },
    {
     "type": "jump",
@@ -87096,7 +87172,8 @@
       "cross",
       "Twenty-two years, and now he knows where I live. I don't blame you. But I need to sit down."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -88488,7 +88565,8 @@
    {
     "type": "ending",
     "id": "called",
-    "text": "She heard somebody shout in the alley. Nobody told her who it was."
+    "text": "She heard somebody shout in the alley. Nobody told her who it was.",
+    "music": null
    },
    {
     "type": "jump",
@@ -90971,7 +91049,8 @@
       "walt_dunning",
       "I need a witness. Tell me who drives this truck for them, and I can get a warrant."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -93215,7 +93294,8 @@
       "opal_reeves",
       "Yes. It'll be in the paper tomorrow, before the company can talk to my editor."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "goto",
@@ -95182,7 +95262,8 @@
       "opal_reeves",
       "Then I'll put his name in the headline."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "goto",
@@ -98054,7 +98135,8 @@
        }
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -100810,7 +100892,8 @@
        }
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -100860,7 +100943,8 @@
        "any": "He let me keep the ring to show it to the family. It says \"Forever\" on the inside."
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -100948,7 +101032,8 @@
       "sol",
       "\"H. W., Swiss Avenue.\" I know who that is. Harlan Whitlock. He owns the bank that lent me the money."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -100989,7 +101074,8 @@
       "sol",
       "This picture shows Mr. Fenn breaking his own window. I will mail it to his insurance company."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -101776,7 +101862,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -101801,7 +101888,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -103586,7 +103674,8 @@
       "stan",
       "I know. We collect money for her every month. He never told us it was not enough. Here is your share. The men thank you."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -104155,7 +104244,8 @@
       "clem",
       "One of you robs me, and the other one takes care of me. I never had such good customers."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -104378,7 +104468,8 @@
        "money": 212
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -105526,7 +105617,8 @@
       "sol",
       "That is good to know. I will ask my friends at the station to tell me when he buys a ticket."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -105578,7 +105670,8 @@
       "sol",
       "Then I will ask my friends at the station to tell me when he buys a ticket."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -106285,7 +106378,8 @@
       "wire_dep",
       "It looks real. All right, go ahead."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -106335,7 +106429,8 @@
       "wire_dep",
       "No, thanks. I'm on duty. There's nothing here. Drive on."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -106421,7 +106516,8 @@
        "sympathy": -8
       }
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -107280,7 +107376,8 @@
       "oakes",
       "No. I taught piano to boys for fifty years."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -108124,7 +108221,8 @@
       "wes",
       "Please get rid of those rifles for me, so nobody can use them."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "choice",
@@ -109253,7 +109351,8 @@
       "stan",
       "You robbed Ruby? Then I don't drink any more of it."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -111533,7 +111632,8 @@
       "delphine",
       "Thank you. Please tell Sister Odessa that nobody owes Mrs. Thorne anything. Every Sunday I gave her a hymn number, and it was always the amount that was still unpaid. She will understand."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "label",
@@ -112318,7 +112418,8 @@
    {
     "type": "ending",
     "id": "wax",
-    "text": "Regent Records can sell the records that it has already made, but it can't make any new ones. The masters are kept in the ice house behind the Jazz Hall."
+    "text": "Regent Records can sell the records that it has already made, but it can't make any new ones. The masters are kept in the ice house behind the Jazz Hall.",
+    "music": null
    },
    {
     "type": "jump",
@@ -112331,7 +112432,8 @@
    {
     "type": "ending",
     "id": "paper",
-    "text": "Mr. Baines has the contract now, and the page of music with the date on it. He will take Mr. Stroop to court."
+    "text": "Mr. Baines has the contract now, and the page of music with the date on it. He will take Mr. Stroop to court.",
+    "music": null
    },
    {
     "type": "label",
@@ -112926,7 +113028,8 @@
    {
     "type": "ending",
     "id": "finish",
-    "text": "All nine thousand records have Ruthanne's name on them. The Deacon's song still has the wrong name. He kept one of the records."
+    "text": "All nine thousand records have Ruthanne's name on them. The Deacon's song still has the wrong name. He kept one of the records.",
+    "music": null
    },
    {
     "type": "jump",
@@ -112939,7 +113042,8 @@
    {
     "type": "ending",
     "id": "deacon",
-    "text": "In January a bandleader from St. Louis wrote to \"Mr. R. Shaw\" and asked about a wrong note in bar nine. It was the first letter that the Deacon ever got about his song."
+    "text": "In January a bandleader from St. Louis wrote to \"Mr. R. Shaw\" and asked about a wrong note in bar nine. It was the first letter that the Deacon ever got about his song.",
+    "music": null
    },
    {
     "type": "label",
@@ -114233,7 +114337,8 @@
    {
     "type": "ending",
     "id": "stop",
-    "text": "The oil workers got their wages. The newspaper printed a photograph of the sheriff holding the door open for the robbers. Dixie Rowe was paid her five dollars."
+    "text": "The oil workers got their wages. The newspaper printed a photograph of the sheriff holding the door open for the robbers. Dixie Rowe was paid her five dollars.",
+    "music": null
    },
    {
     "type": "jump",
@@ -114246,7 +114351,8 @@
    {
     "type": "ending",
     "id": "film",
-    "text": "The four bandits were recognized from the film and arrested. The film itself was shown at the Kilgore dance hall for three weeks. Dixie Rowe screams in it."
+    "text": "The four bandits were recognized from the film and arrested. The film itself was shown at the Kilgore dance hall for three weeks. Dixie Rowe screams in it.",
+    "music": null
    },
    {
     "type": "label",
@@ -114306,7 +114412,8 @@
    {
     "type": "ending",
     "id": "steal",
-    "text": "The oil workers had to wait nine days for their wages. Nobody in Kilgore could describe the robbers, because everybody had thought they were actors."
+    "text": "The oil workers had to wait nine days for their wages. Nobody in Kilgore could describe the robbers, because everybody had thought they were actors.",
+    "music": null
    },
    {
     "type": "label",
@@ -118254,7 +118361,8 @@
    {
     "type": "ending",
     "id": "plate",
-    "text": "Joe Delk is free, and works as a plasterer again. Nobody ever heard about the other ten photographs. Opal Reeves keeps them in her desk, and it troubles her."
+    "text": "Joe Delk is free, and works as a plasterer again. Nobody ever heard about the other ten photographs. Opal Reeves keeps them in her desk, and it troubles her.",
+    "music": null
    },
    {
     "type": "jump",
@@ -118267,7 +118375,8 @@
    {
     "type": "ending",
     "id": "all",
-    "text": "All eleven cases were opened again. Three innocent men went home. Four guilty ones were set free as well, and one of them killed again in August. Opal Reeves printed all of it."
+    "text": "All eleven cases were opened again. Three innocent men went home. Four guilty ones were set free as well, and one of them killed again in August. Opal Reeves printed all of it.",
+    "music": null
    },
    {
     "type": "label",
@@ -123196,7 +123305,8 @@
       "clyde",
       "This train goes north. Nobody knows us in Ohio."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -123217,7 +123327,8 @@
       "clyde",
       "We'll hide here. There's another one at midnight."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -124429,7 +124540,8 @@
       "clyde",
       "No, sir. I'm trying it out before I buy one."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -125876,7 +125988,8 @@
      }
     ],
     "music": "sorrow",
-    "flash": "gunshot"
+    "flash": "gunshot",
+    "hush": true
    },
    {
     "type": "choice",
@@ -126051,7 +126164,8 @@
        "spawn": "mrs_priddy"
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -128378,7 +128492,8 @@
       },
       "clip": "point"
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "enter",
@@ -133850,7 +133965,8 @@
        "spawn": "jessup"
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "escape",
@@ -134528,7 +134644,8 @@
       "spread": 6,
       "name": "Deputy"
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -135414,7 +135531,8 @@
       "buck",
       "All right, you won. That Ford is fast. I'll cook supper."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -135499,7 +135617,8 @@
        ]
       ]
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "switch",
@@ -138278,7 +138397,8 @@
       "wd_jones",
       "I saved the camera and the guns, Bonnie. But our lunch is under the rocks."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -138946,7 +139066,8 @@
       "face": null,
       "clip": "die_back"
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "defend",
@@ -140889,7 +141010,8 @@
       "dock_boss",
       "Well done, boy. You're coming with the truck. Drop one bundle at the boxing gym and one at the station."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -142053,7 +142175,8 @@
       "face": null,
       "clip": "die_back"
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "wait",
@@ -142854,7 +142977,8 @@
        "spawn": "mrs_pritch"
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "steal",
@@ -146568,7 +146692,8 @@
       },
       "clip": "cower"
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "rescue",
@@ -146716,7 +146841,8 @@
       "clyde",
       "They've seen us. They'll follow the creek. We have to keep driving."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -148053,7 +148179,8 @@
       "feller2",
       "I believe you. You brought the plates back."
      ]
-    ]
+    ],
+    "music": null
    },
    {
     "type": "enter",
@@ -150813,7 +150940,8 @@
        "spawn": "palmer"
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -152332,7 +152460,8 @@
       "henry_methvin",
       "Thank you. My father has a house in Louisiana, in the woods. Nobody ever goes there. We could rest there."
      ]
-    ]
+    ],
+    "music": null
    }
   ],
   "rewards": {
@@ -154235,7 +154364,8 @@
        "z": -22.4
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "switch",
@@ -154310,7 +154440,8 @@
       "resident": "emma_parker",
       "essential": true
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -154347,7 +154478,8 @@
       "resident": "emma_parker",
       "essential": true
      }
-    ]
+    ],
+    "music": null
    },
    {
     "type": "jump",
@@ -155134,7 +155266,8 @@
       "face": null,
       "clip": "hands_up"
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "enter",
@@ -155618,7 +155751,8 @@
       "From your face, Chief. When I was a waitress, I learned to see what people are thinking."
      ]
     ],
-    "heat": 0
+    "heat": 0,
+    "music": null
    },
    {
     "type": "jump",

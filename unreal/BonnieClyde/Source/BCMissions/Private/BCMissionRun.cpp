@@ -48,6 +48,7 @@ void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(ABCMissionRun, SkipVotes);
 	DOREPLIFETIME(ABCMissionRun, SkipSerial);
 	DOREPLIFETIME(ABCMissionRun, Music);
+	DOREPLIFETIME(ABCMissionRun, HushUntil);
 	DOREPLIFETIME(ABCMissionRun, Grade);
 	DOREPLIFETIME(ABCMissionRun, Result);
 }

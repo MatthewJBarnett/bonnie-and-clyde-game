@@ -148,6 +148,7 @@ public:
 	/** A text of this mission as this party reads it. */
 	FString Words(const FString& Text) const;
 	float GetServerTime() const;
+	bool IsHushed() const { return HushUntil > 0.f && GetServerTime() < HushUntil; }
 	float GetTimeLeft() const { return TimerEnd > 0.f && !bHeld ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
 	/** Any machine: this second task is open for this player. The one whose part it is has enough to do. */
@@ -192,6 +193,8 @@ public:
 	UPROPERTY(Replicated) TArray<TObjectPtr<APlayerState>> SkipVotes;
 	UPROPERTY(Replicated) uint16 SkipSerial = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Music) FName Music;
+	/** Server time. Somebody has died, or it is sad: until then nobody near them chats, and no advice appears. */
+	UPROPERTY(Replicated) float HushUntil = 0.f;
 	/** color, sepia, newsreel, noir or none. */
 	UPROPERTY(Replicated) FName Grade;
 	UPROPERTY(Replicated) FBCMissionResult Result;

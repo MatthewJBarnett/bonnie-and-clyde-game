@@ -687,6 +687,7 @@ namespace
 		Stage.Ambient = Reader.Name(TEXT("ambient"));
 		Stage.Fade = Reader.Name(TEXT("fade"));
 		Stage.bSilence = Reader.Bool(TEXT("silence"));
+		Stage.bHush = Reader.Bool(TEXT("hush"));
 		Stage.With = Reader.Name(TEXT("with"));
 		Stage.Lines = ReadLines(Reader, TEXT("lines"));
 		Stage.Prompt = Reader.String(TEXT("prompt"));

@@ -8,4 +8,5 @@ write('world',[{sizeMetres:WORLD_SIZE,regions:REGIONS.map(({id,name})=>({id,name
 const {ROSTER}=await import('../src/systems/cast/roster.js');write('cast',ROSTER);
 const C=path.join(root,'src/content'),walk=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.js')&&e.name[0]!=='_'?[path.join(d,e.name)]:[]):[];
 const buckets={};for(const f of walk(C)){const b=path.relative(C,f).split(path.sep)[0].replace(/\.js$/,'');(buckets[b]||=[]).push(...[].concat((await import(pathToFileURL(f))).default))}
+const {settle}=await import('../src/content/missions/_mood.js');for(const b of ['missions','encounters'])if(buckets[b])buckets[b]=buckets[b].map(settle);
 for(const [b,d] of Object.entries(buckets))write(b,d);

@@ -24,7 +24,8 @@ st_01_hot_chocolate:[
  ['Get away from Swiss']],
 st_01b_good_cup:[
  ['Clyde has left things',job('Sit down at the table and look as if you lived here',[I('parker_house',-1,1),'Sit down and read the newspaper',3],like('emma_parker'))],
- ['The policemen are getting out',job('Emma is frightened. Stay with her',['emma','Pour Emma some coffee',2],like('emma_parker'))]],
+ ['The policemen are getting out',job('Emma is frightened. Stay with her',['emma','Pour Emma some coffee',2],like('emma_parker'))],
+ ['"Clyde Barrow, you\'re under arrest']],
 st_02_borrowed_pistol:[
  ['Follow Clyde',job('You are in jail. Get ready for tonight',[I('dallas_court',6,-5),'Put your shoes on under the blanket',2],[I('dallas_court',4,-4),'Listen to the guard\'s keys',4],[I('dallas_court',6,-5),'Lie down as if you were asleep',4],{who:'clyde'}),watch('Stand at the corner of the garden and watch the house',F('dallas_swiss_avenue_003',-9,14),5)],
  ['Go back to the jail',job('You are in jail. Wait for Bonnie by the bars',[I('dallas_court',6,-4),'Wait by the bars',4],{who:'clyde'})],
@@ -40,6 +41,7 @@ st_03_two_toes_short:[
  ['Take the Buick']],
 st_04_mule_escape:[
  ['Reach the back door',watch('Stand at the corner of the store and watch the watchman',F('grapevine_main_street_004',-8,7),4),noise('Get the watchman to look the other way',F('grapevine_main_street_004',10,13),'Throw a stone at the sign',{party:3})],
+ ['"Hey! Who\'s there?'],
  ['The car is stuck'],
  ['Crawl along the ditch',noise('Get the men with the lanterns to look away from the ditch',F('grapevine_road',24,-12),'Throw a stone into the bushes'),watch('Stay down behind the fence and watch the lanterns',F('grapevine_road',14,22),4,{party:3})]],
 st_05_guitar_strings:[
@@ -48,6 +50,7 @@ st_05_guitar_strings:[
  ['Get rid of the pistols',job('Wipe the fingerprints off the car',[R('west_dallas_scrap',4,4),'Wipe the steering wheel and the doors',4])]],
 st_05b_no_bill:[
  ['^',job('Sit with Emma until the jury comes back',['emma','Hold Emma\'s hand',4],like('emma_parker')),watch('You are free, and policemen are standing around the Parkers\' house. Go into the bean field behind it, and stay down until Bonnie comes',B('parker_house',-15,32),9,{who:'clyde'})],
+ ['You are free'],
  ['Get lemons',job('Bring a glass to Mr. Lusby, the neighbor',[I('parker_house',2,-3),'Fill a glass',1.5],[F('parker_house',-14,5),'Put the glass on his fence',1]),watch('Stay down in the beans until Bonnie comes for you',B('parker_house',-15,32),9,{who:'clyde'})],
  ['Collect the sheets',job('Ask Emma for more clothespins',['emma','Ask for clothespins',1],[B('parker_house',-13,24),'Put the clothespins on the line',2]),watch('Stay down in the beans until Bonnie comes for you',B('parker_house',-15,32),9,{who:'clyde'})],
  ['Lead Clyde to the back door',job('Keep the policeman at the road talking',['post_b','Ask them how long they have to stay',2],{time:12})]],
@@ -153,7 +156,8 @@ st_19_wellington:[
  ['Get baking soda',job('Get clean water from the pump',[B('pritchard_farm',4,6),'Fill the bucket',2],[I('pritchard_farm',1,1),'Put the bucket beside the bed',1],{not:'bonnie'}),job('You are the one who is hurt. Lie down',[I('pritchard_farm',0,0),'Lie still',5],{who:'bonnie'})],
  ['Clean and bandage',job('Hold the lamp for the others',[I('pritchard_farm',2,1),'Hold the lamp still',7],{time:15,not:'bonnie'}),job('You are the one who is hurt. Hold on to the bed',[I('pritchard_farm',0,0),'Hold on',5],{who:'bonnie'}),watch('Stand at the window and look out for headlights',I('pritchard_farm',-2,3),3,{party:3})],
  ['Take the policemen'],
- ['Tie the policemen',job('Leave the policemen some water',['cory','Put a canteen beside them',1.5],{onDone:{sympathy:1}})]],
+ ['Tie the policemen',job('Leave the policemen some water',['cory','Put a canteen beside them',1.5],{onDone:{sympathy:1}})],
+ ['"Clyde, will I lose']],
 st_20_burn_salve:[
  ['Wake up. Blanche',job('Bring cold water for Bonnie',[B('ozark_cabin',6,9),'Fill the bowl at the spring',2],[I('ozark_cabin',1,0),'Change the wet cloth',2])],
  ['Drive to Dr. Finch',job('You are the one who is sick. Stay in bed',[I('ozark_cabin',0,-1),'Try to sleep',5],[I('ozark_cabin',0,-1),'Drink some water',3],[I('ozark_cabin',0,-1),'Ask Blanche to read to you',6],{who:'bonnie'}),job('If you stay in the cabin, cut wood for the night',[B('ozark_cabin',5,7),'Cut some wood',5],[I('ozark_cabin',2,1),'Put wood in the stove',1.5],{party:3})],
@@ -211,6 +215,7 @@ st_25_inner_tube:[
  ['Practice the escape']],
 st_26_the_door:[
  ['Crawl to the ditch',watch('Stay by the road and watch the guards',F('eastham_culvert',-28,24),5),noise('Get the guards to look the other way',F('eastham_culvert',34,14),'Throw a stone into the fog',{party:3})],
+ ['"You whipped me'],
  ['Keep the guards from'],
  ['Go back into the fog',job('Sound the horn, so the others find the way back',['raid_ford','Sound the horn',1.5],['raid_ford','Sound the horn again',1.5],{time:20})],
  ['Get in the car, all'],
@@ -301,5 +306,6 @@ st_37_two_cups:[
  ['Serve the policeman',job('Look after the other customers',['salesman','Fill his cup',1.5],['boy','Ask the boy what he would like',1.5],[I('state_line_store',-3,-4),'Wash the cups',4])],
  ['Every Friday you',job('Sweep the floor after breakfast',[I('state_line_store',2,2),'Sweep the floor',4])],
  ['Bring Clyde his',job('You are Clyde. You are repairing a car',[F('state_line_store',13,8),'Tighten the wheel',4],[F('state_line_store',14,9),'Wipe your hands',1.5],{who:'clyde'})],
+ ['Somebody has put'],
  ['It is raining. Make',job('Put the chairs in their places, and leave the two of them alone',[I('state_line_store',3,2),'Move the chairs',3],[I('state_line_store',-3,3),'Clear the table by the window',2],{not:'clyde'})]],
 }};

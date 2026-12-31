@@ -113,6 +113,12 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 	{
 		return false;
 	}
+	// Chance words wait while somebody lies dead. What a friend needs to hear is still said.
+	static const TSet<FName> Needed = { TEXT("down"), TEXT("revived"), TEXT("hurt"), TEXT("recognised"), TEXT("combat"), TEXT("cover"), TEXT("follow"), TEXT("hold"), TEXT("heat") };
+	if (Missions && !Needed.Contains(Event) && Missions->IsHushed(Person->GetActorLocation()))
+	{
+		return false;
+	}
 	const FString Line = BCBarks::PickCast(Person, Character->GetCastId(), Event);
 	if (Line.IsEmpty())
 	{

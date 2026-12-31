@@ -310,6 +310,11 @@ void ABCMissionRun::OpenStage(int32 Index)
 		Music = Stage.Music;
 		OnRep_Music();
 	}
+	if (Stage.bHush || Music == TEXT("sorrow"))
+	{
+		// Each sad stage begins the minute again. A chase right after a death does not end it.
+		HushUntil = GetServerTime() + 60.f;
+	}
 	if (!Stage.Grade.IsNone())
 	{
 		Grade = Stage.Grade;

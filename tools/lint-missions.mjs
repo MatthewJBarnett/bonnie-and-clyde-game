@@ -75,13 +75,16 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
   if(s.type==='choice'&&s.options.length<2)errs.add(`[${i}] a choice needs two options`)});
  // people and places
  // Second tasks of friends, read in the order of the stages: faults that were found by reading on 31 December (docs/unreal/after-the-night.md).
- {const at={},follow=new Set(m.setup?.companions||[]),TEN={bonnie:'Bonnie',clyde:'Clyde',buck:'Buck',blanche:'Blanche'},far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);let near=where(m.setup?.teleport||m.giver?.location),open=[];
+ {const at={},follow=new Set(m.setup?.companions||[]),TEN={bonnie:'Bonnie',clyde:'Clyde',buck:'Buck',blanche:'Blanche'},far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);let near=where(m.setup?.teleport||m.giver?.location),open=[],tune,opened;
   const put=q=>{const p=q.at?.spawn?at[q.at.spawn]:where(q.at);if(p&&Number.isFinite(p.x))at[q.key]=p;if(q.type!=='ped'||['follow','drive'].includes(q.behavior))follow.add(q.key);if(q.count)for(let n=0;n<q.count;n++)at[q.key+'_'+n]=p};(m.spawn||[]).forEach(put);
   for(const s of S){
-   if(s.teleport)near=where(s.teleport)||near;(s.spawn||[]).forEach(put);for(const p of s.place||[]){const w=p.at&&where(p.at);if(w&&Number.isFinite(w.x))at[p.key]=w}
-   if(s.friends||s.teleport)open=(s.friends||[]).filter(j=>!j.watch&&!j.distract);
+   if('music'in s)tune=s.music;if(s.teleport)near=where(s.teleport)||near;(s.spawn||[]).forEach(put);for(const p of s.place||[]){const w=p.at&&where(p.at);if(w&&Number.isFinite(w.x))at[p.key]=w}
+   if(s.friends||s.teleport)open=(s.friends||[]).filter(j=>!j.watch);if(s.friends)opened=tune;
    // Who dies in front of them must not share the screen with "If you have time: Spread the blanket".
-   if(/^gun/.test(s.flash||'')&&open.length)errs.add(`second task "${open[0].task}" is still open when somebody is shot: close it with an entry in _friends.js`);
+   if(/^gun/.test(s.flash||'')&&open.some(j=>!j.distract))errs.add(`second task "${open[0].task}" is still open when somebody is shot: close it with an entry in _friends.js`);
+   // The scene turns: a farewell, a silence, a chase. What a friend was asked to do before it no longer fits. A distraction may outlast a silence.
+   if('music'in s&&!s.friends&&s.music!==opened&&!['chase','shootout'].includes(opened)){const loud=['chase','shootout'].includes(s.music),still=open.filter(j=>loud||(!j.distract&&(s.music===null||s.music==='sorrow')));
+    if(still.length&&(loud||s.music===null||s.music==='sorrow'))errs.add(`second task "${still[0].task}" is still open when the music turns from ${opened} to ${s.music}: close it before`)}
    const here=[near,where(s.at),...[s.key,s.with,s.vehicle,...(s.keys||[])].map(k=>k&&at[k])].filter(p=>p&&Number.isFinite(p.x));
    for(const j of s.friends||[]){const words=[j.task,...j.steps.map(t=>t.prompt||'')].join(' ');
     if(/only the scenes|\b(two|three|four|five|six) people at\b/i.test(words))errs.add(`second task "${j.task}" speaks about the machinery, or counts the players`);

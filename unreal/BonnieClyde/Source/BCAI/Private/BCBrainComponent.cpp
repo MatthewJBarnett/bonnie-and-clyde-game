@@ -21,6 +21,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCHearingInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "NavigationSystem.h"
 #include "SmartObjectRequestTypes.h"
@@ -512,6 +513,17 @@ void UBCBrainComponent::TurnTo(float Yaw, float DeltaTime)
 
 bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FString>& Words)
 {
+	// Small talk of the street and of companions; everything else has a reason to be said at once.
+	static const TSet<FName> Idle = { TEXT("idle"), TEXT("greet"), TEXT("greet_night"), TEXT("greet_warm"), TEXT("rain"), TEXT("storm"), TEXT("cold"), TEXT("heat"), TEXT("fog"), TEXT("dust"), TEXT("preach"), TEXT("vendor"),
+		TEXT("beg"), TEXT("sale"), TEXT("cheer"), TEXT("kill"), TEXT("calm") };
+	if (Idle.Contains(Event) && Person.IsValid())
+	{
+		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+		if (Missions && Missions->IsHushed(Person->GetActorLocation()))
+		{
+			return false;
+		}
+	}
 	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get()))
 	{
 		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);

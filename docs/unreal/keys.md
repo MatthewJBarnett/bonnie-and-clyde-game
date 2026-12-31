@@ -41,6 +41,8 @@ Read from the code on 31 December 2026, not played. Keys and buttons stand in `B
 | change of character | interactor, providers, prompts | the hold ends with "not in reach"; the new person is found within a second |
 | card table left without a word | `EndPlay` of the player component | everything is given back |
 
+`docs/unreal/keys-first-hour.patch` has these corrections for `next-compile-2`, without the counter, the card table and the texts.
+
 ## Still open
 - **A list of E and a question of the mission at the same moment:** both use one page and the mission comes first, so a number pressed in that instant answers the mission. Rare; it needs a queue of questions.
 - **A chair beside a card table:** E stands up and joins the game at once.

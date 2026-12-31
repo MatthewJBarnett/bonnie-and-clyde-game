@@ -286,6 +286,8 @@ struct FBCStageDef
 	FName Ambient;
 	FName Fade;
 	bool bSilence = false;
+	/** Somebody dies here: see ABCMissionRun::HushUntil. */
+	bool bHush = false;
 	FName With;
 	TArray<FBCLineDef> Lines;
 	FString Prompt;

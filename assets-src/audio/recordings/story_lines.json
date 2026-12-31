@@ -1,11 +1,11 @@
 {
- "lines": 1656,
- "characters": 106540,
+ "lines": 1658,
+ "characters": 106803,
  "missions": [
   {
    "mission": "bk_grapevine",
    "title": "Lunch",
-   "characters": 8562,
+   "characters": 8559,
    "lines": [
     {
      "file": "vo_043821ff.wav",
@@ -910,9 +910,9 @@
      "scene": "Split the money"
     },
     {
-     "file": "vo_0301c59a.wav",
+     "file": "vo_c7030ed9.wav",
      "who": "bonnie",
-     "text": "Yes. He thought Clyde was a bank examiner from the state.",
+     "text": "Yes. He thought we were bank examiners from the state.",
      "scene": "Split the money"
     },
     {
@@ -8577,7 +8577,7 @@
   {
    "mission": "st_33_sailes_road",
    "title": "Sailes Road",
-   "characters": 6441,
+   "characters": 6707,
    "lines": [
     {
      "file": "vo_1cd0adbd.wav",
@@ -9072,9 +9072,9 @@
      "scene": "Sailes Road"
     },
     {
-     "file": "vo_ad262546.wav",
+     "file": "vo_b9aa0d31.wav",
      "who": "Newspaper, page nine",
-     "text": "Sheriff Cory told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\"",
+     "text": "Sheriff Dick Marlowe told this newspaper: \"They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen.\"",
      "scene": "Sailes Road"
     },
     {
@@ -9105,6 +9105,18 @@
      "file": "vo_c6d78bda.wav",
      "who": "Newspaper, page nine",
      "text": "Sister Odessa told this newspaper: \"I warned that girl about the four strangers. I don't think she ever told her husband.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_c46db08e.wav",
+     "who": "Newspaper, page nine",
+     "text": "A doctor in Joplin told this newspaper: \"Help came too late for her leg. She couldn't have run away from anybody.\"",
+     "scene": "Sailes Road"
+    },
+    {
+     "file": "vo_88ac3de4.wav",
+     "who": "Newspaper, page nine",
+     "text": "Raymond Hamilton told this newspaper from his cell: \"Clyde took the money back from me, so I told the police how he thinks, and where he hides.\"",
      "scene": "Sailes Road"
     }
    ]
@@ -9280,25 +9292,25 @@
      "file": "vo_f493dbec.wav",
      "who": "clyde",
      "text": "The road is straight from the big pine tree down to the truck.",
-     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver. On Wednesday you will have only one chance"
     },
     {
      "file": "vo_24c9f4e5.wav",
      "who": "clyde",
      "text": "After that it goes down to the lake. The car would roll into the water by itself.",
-     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver. On Wednesday you will have only one chance"
     },
     {
      "file": "vo_df5873c4.wav",
      "who": "bonnie",
      "text": "Is the lake deep enough?",
-     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver. On Wednesday you will have only one chance"
     },
     {
      "file": "vo_0ad1077e.wav",
      "who": "clyde",
      "text": "Yes. Nobody will get that car out in less than a day.",
-     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver"
+     "scene": "Walk along the ditch beside the road before the watch changes, and find out where the car would roll without a driver. On Wednesday you will have only one chance"
     },
     {
      "file": "vo_758a89d6.wav",

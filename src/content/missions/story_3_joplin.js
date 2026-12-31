@@ -42,7 +42,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   label('told'),talk(`blanche: Thank you for telling me the truth, Bonnie. Nobody else has.
    blanche: But Buck wants to go with his brother, and I won't leave Buck. So I'm coming too.`),
   label('go'),
-  cut('',[shot('ghost_town',[-26,6,30],'@tuttle',5,`wd_jones: Clyde! A man in a Model T is coming! He has something big with three legs on the back seat!
+  cut('',[shot('ghost_town',[-17,5,28],'@tuttle',5,`wd_jones: Clyde! A man in a Model T is coming! He has something big with three legs on the back seat!
     tuttle: Buck Barrow? I'm Lemuel Tuttle, from the Cimarron Sentinel.
     tuttle: The Governor wants a photograph in the newspaper of a prisoner whom she has pardoned.`,{lookUp:2,fov:36}),
    shot('@buck',[.8,1.5,1.6],'@buck',5,`buck: That's me. Where do you want me to stand?
@@ -163,7 +163,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   label('front'),st('rob',{at:'joplin_jeweler',min:40,timeLimit:90,objective:'Take the money for the rent and leave before he can telephone the police. Do not hurt him',onFail:{heat:1.5},failIf:[{kills:1}],checkpoint:true,onDone:{places:{joplin_jeweler:{guarded:true}},opinions:{septimus_clore:-15}}}),
   label('out'),
   go('joplin_quarry','Drive to the quarry for a picnic with the others',{inVehicle:true,checkpoint:true,music:'romance'}),
-  cut('',[shot('joplin_quarry',[-14,2.4,20],'joplin_quarry',5,`wd_jones: This camera was in the car, Bonnie. There are eight pictures left in it.
+  cut('',[shot('joplin_quarry',[10,3,17],'joplin_quarry',5,`wd_jones: This camera was in the car, Bonnie. There are eight pictures left in it.
     bonnie: Then let's take some, W.D.! I want pictures of all of us together.`,{to:[6,0,-5]})],{spawn:[parked('photo_ford','ford_v8_b400','joplin_quarry',6),thing('cigar','cigar',F('joplin_quarry',4,8),'W.D.\'s cigar'),thing('prop_gun','shotgun',F('joplin_quarry',6,9),'Shotgun, not loaded')],place:[act('wd_jones',F('joplin_quarry',-3,10),'bonnie')]}),
   st('photograph',{key:'clyde',objective:'First picture: Clyde with his car'}),
   st('collect',{keys:['prop_gun'],objective:'Second picture: take the shotgun, and pretend that you are robbing Clyde'}),
@@ -176,15 +176,15 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   st('minigame',{game:'photo',opts:{subject:'bonnie',difficulty:1},objective:'Hold still for the picture'}),
 cut('',[shot('@bonnie',[-2,1.3,4],'@bonnie',4,`wd_jones: That's the best one, Bonnie! You look like a real gangster!
     bonnie: Don't show it to anybody, W.D.! My mother would be horrified!`,{near:'joplin_quarry',fov:36}),
-   shot('joplin_quarry',[-30,10,38],'joplin_quarry',5,`blanche: Did you hear that whistle? What does it mean?
-    buck: This is a quarry, honey. They blow a whistle before... Everybody run! They're going to blow up the rock!`,{lookUp:6,fov:40})],{music:'tension',spawn:[BUCK(F('joplin_quarry',-6,12)),BLANCHE(F('joplin_quarry',-8,12))]}),
+   shot('joplin_quarry',[-15,9,26],'joplin_quarry',5,`blanche: Did you hear that whistle? What does it mean?
+    buck: This is a quarry, honey. They blow a whistle before... Everybody run! They're going to blow up the rock!`,{lookUp:6,fov:40})],{music:'tension',spawn:[BUCK(F('joplin_quarry',-4,10)),BLANCHE(F('joplin_quarry',-6,10))]}),
   st('collect',{keys:['the_camera','gun_bag','hamper'],timeLimit:35,checkpoint:true,music:'chase',objective:'The workers are going to blow up the rock behind you. Take the camera and the guns, and run',onFail:{flags:{st_picnic_buried:true}},spawn:[{...thing('the_camera','camera_film',F('joplin_quarry',-3,10),'The camera'),quest:true},{...thing('gun_bag','satchel',F('joplin_quarry',12,16),'Bag of guns'),quest:true},{...thing('hamper','sandwich',F('joplin_quarry',-9,15),'Lunch'),quest:true}],say:`bonnie: I need the camera!
    clyde: Leave it! Take the guns!`}),
   st('enter',{vehicle:'photo_ford',failMessage:'The rock came down on you.',objective:'Hide behind something',timeLimit:25}),
   ...branch([['st_picnic_buried',talk(`wd_jones: I saved the camera and the guns, Bonnie. But our lunch is under the rocks.`)]]),
   cut('',[shot('joplin_quarry',[10,3,14],'joplin_quarry',4,`buck: Clyde, you're white from head to foot!
     bonnie: Let's take a picture of all of us like this, before we wash!`,{fov:40}),
-   shot('joplin_quarry',[-24,7,30],'joplin_quarry',6,`clyde: The camera has a timer. I'll set it, and then I'll run and stand with you.
+   shot('joplin_quarry',[0,6,30],'joplin_quarry',6,`clyde: The camera has a timer. I'll set it, and then I'll run and stand with you.
     blanche: Take it without me, please. If the police ever find that picture, I want to be able to say that I wasn't there.`,{to:[0,4,6]})],{flash:'gunburst',grade:'newsreel',music:'romance'}),
   use(R('joplin_quarry',6,3),'Set the timer','Set the timer of the camera, and then run',{hold:0}),
   go(F('joplin_quarry',-3,10),'You have ten seconds. Stand with the others',{onFoot:true,radius:3,timeLimit:10,onFail:{flags:{st_last_blurred:true}}}),

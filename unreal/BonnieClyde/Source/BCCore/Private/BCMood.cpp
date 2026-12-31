@@ -7,7 +7,6 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
-#include "Interfaces/BCCharacterInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -120,9 +119,9 @@ bool BCMood::IsAimedAt(const APawn& Who)
 		{
 			continue;
 		}
-		const IBCCharacterInterface* Player = Cast<IBCCharacterInterface>(Other);
-		const IBCAIPerson* Someone = Player ? nullptr : Cast<IBCAIPerson>(Other);
-		if (((Player && Player->IsAimingNow()) || (Someone && Someone->IsAiming())) && FVector::DotProduct(Other->GetBaseAimRotation().Vector(), Way) > 0.98 * FMath::Sqrt(Away))
+		// Players and townspeople alike.
+		const IBCAITarget* Someone = Cast<IBCAITarget>(Other);
+		if (Someone && Someone->IsAiming() && FVector::DotProduct(Other->GetBaseAimRotation().Vector(), Way) > 0.98 * FMath::Sqrt(Away))
 		{
 			return true;
 		}

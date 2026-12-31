@@ -626,6 +626,7 @@ void UBCLawSubsystem::RefreshHeat()
 		if (Before < 1.f && Heat >= 1.f)
 		{
 			Outlaw.PursuitStart = Now();
+			Outlaw.SettledUntilDay = -1.0;
 			if (Outlaw.DispatchAt < Now())
 			{
 				Outlaw.DispatchAt = Now() + 4.0;
@@ -1016,6 +1017,10 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 			if (Heat < 1.f && !bHunting && !bArmed && (Word ? Filed <= 0.f : !Remembered && Outlaw->Bounty <= 0.f))
 			{
 				// Nothing against them: nobody looks twice.
+				continue;
+			}
+			if (Heat < 1.f && !bHunting && !bArmed && Day() < Outlaw->SettledUntilDay)
+			{
 				continue;
 			}
 			SightBudget -= 1.f;

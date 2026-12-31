@@ -204,6 +204,8 @@ struct FBCOutlaw
 	/** Seconds with the hands up and an officer near who does nothing: he cannot get here. */
 	float StandOff = 0.f;
 	double SafeUntil = 0.0;
+	/** Sentence served, fine or bribe paid: until this day nobody takes them in for the old papers alone. A new crime ends it. */
+	double SettledUntilDay = -1.0;
 	/** When an officer last let them off with a word. */
 	double WarnedAt = -1.0e9;
 

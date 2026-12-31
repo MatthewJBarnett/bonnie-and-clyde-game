@@ -149,6 +149,7 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 				Officer->Say(TEXT("Funny, my eyes ain't what they were. Be over the county line by supper."));
 				Release(Outlaw);
 				Outlaw.SafeUntil = Law.Now() + 6.0;
+				Outlaw.SettledUntilDay = Law.Day() + 0.25;
 				Law.ClearOutlaw(Outlaw, false, false);
 				return;
 			}
@@ -213,6 +214,7 @@ bool FBCLawCustody::Bribe(FBCOutlaw& Outlaw, FBCLawMan* Officer)
 	{
 		Officer->Say(TEXT("I never saw this motor car. Go on."));
 		Outlaw.SafeUntil = Time + 6.0;
+		Outlaw.SettledUntilDay = Law.Day() + 0.25;
 		Law.ClearOutlaw(Outlaw, false, false);
 	}
 	else
@@ -473,6 +475,8 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	Outlaw.Peak = 0.f;
 	Release(Outlaw);
 	Outlaw.SafeUntil = Law.Now() + (bEscaped ? 3.0 : 20.0);
+	// The papers of the arrest lie in this very house. Without a day of grace the first officer at the door would take them back inside.
+	Outlaw.SettledUntilDay = bEscaped ? -1.0 : Law.Day() + 1.0;
 	Law.Say(bEscaped ? FString() : FString(TEXT("Turnkey")), Words, Outlaw.Id);
 	APawn* Pawn = Outlaw.Pawn.Get();
 	if (!Pawn)

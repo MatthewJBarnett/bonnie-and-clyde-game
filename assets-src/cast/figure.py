@@ -198,7 +198,7 @@ def keys(o, rest, shapes):
         k = o.shape_key_add(name=n); k.data.foreach_set('co', np.asarray(c, 'f4').ravel()); k.value = 0
 
 # ---------------------------------------------------------------- eyes
-IRIS = dict(brown=((.105, .046, .019), (.21, .100, .038)), dark=((.036, .017, .010), (.075, .036, .018)), blue=((.075, .12, .17), (.20, .24, .265)), grey=((.105, .13, .14), (.22, .23, .22)), green=((.10, .125, .055), (.26, .20, .075)), hazel=((.105, .078, .034), (.24, .125, .042)))
+IRIS = dict(brown=((.062, .026, .011), (.140, .062, .022)), dark=((.024, .012, .008), (.054, .025, .013)), blue=((.040, .062, .086), (.128, .158, .175)), grey=((.047, .063, .070), (.130, .145, .145)), green=((.047, .062, .028), (.160, .130, .046)), hazel=((.055, .047, .018), (.150, .070, .021)))
 def eye_rough(size=256):
     """dull iris under the clear cornea, wet white: otherwise the iris mirrors every lamp and eyes look blind from afar"""
     g = (np.arange(size) + .5) / size * 2 - 1; u, v = np.meshgrid(g, g); k = np.hypot(u, v) / .29; a = np.ones((size, size, 3), 'f4'); a[..., 1] = .85 - .67 * ss(.98, 1.10, k); a[..., 2] = 0; return a
@@ -207,9 +207,9 @@ def eyeball_tex(col, size=1024, seed=3):
     g = (np.arange(size) + .5) / size * 2 - 1; u, v = np.meshgrid(g, g); r = np.hypot(u, v); a = np.arctan2(v, u); rng = np.random.default_rng(seed); k = r / .29; outer, inner = map(np.array, IRIS[col])
     def ring_noise(n, amp=1.):  # noise that runs along the radius
         t = rng.normal(size=(9, n)); t = np.concatenate([t, t[:, :1]], 1); x = (a / (2 * np.pi) + .5) * n; y = np.clip(k, 0, 1) * 7.99; i, j = x.astype(int), y.astype(int); f, h = x - i, y - j; return amp * ((t[j, i] * (1 - f) + t[j, i + 1] * f) * (1 - h) + (t[j + 1, i] * (1 - f) + t[j + 1, i + 1] * f) * h)
-    fib = .5 + .22 * ring_noise(150) + .16 * ring_noise(60) + .12 * ring_noise(320); C = inner + (outer - inner) * ss(.35, .80, k + .05 * ring_noise(40))[..., None]; C = C * np.clip(.45 + 1.1 * fib, .15, 2)[..., None]; C *= (1 + .45 * np.exp(-((k - .47 - .02 * ring_noise(30)) / .05) ** 2))[..., None]
-    C *= .80 * (1 - .92 * ss(.74, .96, k))[..., None]; C *= ss(.31, .36, k + .008 * ring_noise(90))[..., None] * .985 + .004
-    W = np.ones((size, size, 3)) * np.array([.43, .375, .325]); W = W * (1 - .13 * ss(.45, 1., r))[..., None]; vein = np.zeros((size, size))
+    wide = ring_noise(38); fib = .5 + .20 * ring_noise(150) + .22 * ring_noise(72) + .10 * ring_noise(320) + .10 * wide; C = inner + (outer - inner) * ss(.42, .80, k + .08 * wide)[..., None]; C = C * np.clip(.34 + 1.35 * fib, .10, 2.2)[..., None]; C *= (1 - .55 * ss(.16, .02, np.abs(ring_noise(26))) * ss(.45, .60, k) * ss(.95, .80, k))[..., None]; C *= (1 + .75 * ss(.02, -.24, v) * ss(.96, .55, k))[..., None]; C *= (1 + .45 * np.exp(-((k - .47 - .02 * ring_noise(30)) / .05) ** 2))[..., None]
+    C *= (1 - .88 * ss(.76, .99, k + .04 * wide))[..., None]; C *= ss(.31, .36, k + .008 * ring_noise(90))[..., None] * .985 + .004
+    W = np.ones((size, size, 3)) * np.array([.43, .375, .325]); W = W * (1 - .13 * ss(.45, 1., r))[..., None]; W = W * (1 - ss(.34, .72, r)[..., None] * np.array([.06, .22, .25])); vein = np.zeros((size, size))
     for _ in range(46):
         b = rng.choice([0, np.pi]) + rng.normal(0, .55); q = 1.0; w = rng.uniform(.6, 1.5)
         while q > rng.uniform(.36, .62):

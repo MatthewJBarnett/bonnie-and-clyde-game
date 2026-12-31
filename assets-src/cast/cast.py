@@ -66,7 +66,7 @@ class Cut:
         if s.knots: on, _, _, turn = s.inknot(S, True); on = on[:, None]; f = nrm(f) * (1 - on) + turn * on  # coiled
         off = (ss(.024, .004, fig.hairline(s.p, S)) * ss(s.L['ear'][1] - s.free, s.L['ear'][1] - s.free - .028, S[:, 1]))[:, None]; f = nrm(f) * (1 - off) + np.stack([sg * (.85 - .5 * d), 1.5 + z, .25 - .35 * d], 1) * off * 1.6  # off the forehead and the cheeks
         f -= N * (f * N).sum(1, keepdims=True); f = nrm(f); w = (1 - off[:, 0]) ** 2 * s.amp * np.sin(2 * np.pi * s.along(S) / s.step) * ss(.0, .02, np.abs(S[:, 0] - s.part) + .05 * d); return f + np.cross(N, f) * (w * sg)[:, None]
-    LOCKS = ((.012, .0085), (-.012, .0050))  # middle and half width, for a head of 1.68 m
+    LOCKS = ((.012, .0058), (-.012, .0034))  # middle and half width, for a head of 1.68 m
     def astray(s, R):
         """1 for the locks that have fallen on the forehead of a man who does not comb himself often"""
         if s.kind != 'loose': return np.zeros(len(R))
@@ -93,7 +93,7 @@ class Cut:
             w = np.sin(S[:, 2] * {'bob': 150, 'waves': 170, 'curls': 330, 'pinned': 210}[s.kind] + 1.3 * np.sin(S[:, 1] * 40) + S[:, 0] * 25)[:, None] * s.wave; return nrm(f) + w * np.stack([-N[:, 1], N[:, 0], 0 * N[:, 0]], 1)
         over = A([-1., .62, .15]) * (1 - back) + A([-.30, .75, -.75]) * back; down = A([0, .85, -.62]) * (1 - back) + A([0, .15, -1.]) * back; lf = A([.75, .75, -.25]) * (1 - d) + down * d; rf = over * (1 - d) + down * d
         if s.kind == 'slick': rf = A([-.32, 1., .05]) * (1 - d) + down * d; lf = A([.30, 1., -.05]) * (1 - d) + down * d
-        f = np.where(left, lf, rf); burn = (ss(s.L['ear'][1] + .004, s.L['ear'][1] - .006, R[:, 1]) * ss(s.p.eartop + .016, s.p.eartop + .004, R[:, 2]))[:, None]; f = nrm(f) * (1 - burn) + A([0, -.10, -1.]) * burn; fm = (ss(.014, .001, fig.hairline(s.p, S)) * ss(-.050, -.085, S[:, 1]) * ss(.072, .056, np.abs(S[:, 0])))[:, None]; f = nrm(f) * (1 - fm) + np.concatenate([np.where(left, .4, -.4), 1. + 0 * fm, .9 + 0 * fm], 1) * fm * 1.4; wave = np.sin(S[:, 1] * 95 + S[:, 0] * 60)[:, None] * s.wave; f = nrm(f)
+        f = np.where(left, lf, rf); burn = (ss(s.L['ear'][1] + .004, s.L['ear'][1] - .006, R[:, 1]) * ss(s.p.eartop + .016, s.p.eartop + .004, R[:, 2]))[:, None]; f = nrm(f) * (1 - burn) + A([0, -.10, -1.]) * burn; fm = (ss(.014, .001, fig.hairline(s.p, S)) * ss(-.050, -.085, S[:, 1]) * ss(.072, .056, np.abs(S[:, 0])))[:, None]; f = nrm(f) * (1 - fm) + np.concatenate([np.where(left, .4, -.4), 1. + 0 * fm, .9 + 0 * fm], 1) * fm * 1.4; wave = np.sin(S[:, 1] * 95 + S[:, 0] * 60)[:, None] * s.wave; f = nrm(f); by = .80 * np.exp(-((S[:, :1] - s.part) / .0065) ** 2) * (1 - d) * (1 - back); f = f * (1 - by) + np.concatenate([sg * .12, 1. + 0 * sg, 0 * sg], 1) * by  # beside the parting the hair first runs along it, then turns off
         if s.kind == 'wavy': f = f - N * (f * N).sum(1, keepdims=True); return nrm(f) + np.cross(N, nrm(f)) * (1.05 * (1 - .6 * d) * np.where(left, 1., -1.) * np.sin(2 * np.pi * s.along(S) / .036)[:, None] * (1 - .7 * fm))
         a = s.astray(R)[:, None]; c = np.array([x * s.k for x, _ in s.LOCKS]); c = c[np.abs(R[:, :1] - c).argmin(1)] - .030 * s.k * t ** 1.4; pull = np.clip((c - S[:, 0]) / (.010 * s.k), -1.2, 1.2) * (.4 + 1.1 * t); return (f + wave * A([.4, .1, .5])) * (1 - a) + a * np.stack([pull - .55 * t, -.5 + 0 * pull, -1. + .25 * t + 0 * pull], 1)
 
@@ -107,14 +107,14 @@ def head(p, K, final=False):
     if 'top' in WEARS[p.who]: hd = np.where(np.isin(np.arange(len(F)), hd) | (zc < nz + .036 * k) & (np.array([p.isle[i] for i in range(len(F))]) != p.isl['mouth_id']) & ((xc < .118 * k) & (zc > nz - .115 * k) | (xc < .172 * k) & (zc > nz - .066 * k)))[0]  # an open neck belongs to the head, all of it: no seam of the skin is seen
     p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
-    root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5), blotch=K.get('blotch'), freckles=K.get('freckles', 0.), age=(K.get('sculpt') or {}).get('age', 0.)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
+    root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * (.95 if K['beard'] else 1.5)), blotch=K.get('blotch'), freckles=K.get('freckles', 0.), age=(K.get('sculpt') or {}).get('age', 0.)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
     if os.environ.get('CLAY'): return o + fig.mouth(p)  # the bones alone
     surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .80 + A(tip) * .44) if K['beard'] else tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
     line = K.get('browline') or [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick), soft=.0 if not K['beard'] else 1.)))
     if K.get('moustache'): u = K['moustache']; o.append(fig.moustache(p, surf, fig.plain('hair_brow_lip', u.get('tone', tuple(A(root) * .6 + A(tip) * .6)), .7), **{n: v for n, v in u.items() if n != 'tone'}))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: hs = cut.surface(sel)  # long hair passes over the ears
-    o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=cut.n, wild=cut.wild + .02, width=.0017 if cut.long else .0014, steps=9 if cut.long else 5)); return o
+    o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=int(cut.n * (1. if cut.long else 1.2)), wild=cut.wild + .02, width=.0017 if cut.long else .0014, steps=9 if cut.long else 5)); return o
 
 def body(p, K, bare=None):
     """what the clothes leave bare. None: hands. Otherwise hands, neck and collarbones, and the arms from `bare` onwards (0 shoulder, 1 wrist)"""

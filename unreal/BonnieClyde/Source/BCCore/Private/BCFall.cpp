@@ -270,7 +270,7 @@ namespace
 	}
 
 	/**
-	 * Whoever lies half in a car when it hits them is pushed out by the solver, and sixteen parts that hold on to each other made 240 m/s of that (31 December).
+	 * A car pushes whoever lies half in it, and at 90 km/h they went on for 50 m without coming to rest (31 December).
 	 * To the sides and up no part is faster than what sent them over, a third more for the arms; and a body that slides on a road loses at least 5 m/s every second. Down it falls as it likes.
 	 */
 	void Brake(USkeletalMeshComponent& Body, const FBCFallState& State)
@@ -366,11 +366,6 @@ void BCFall::Begin(USkeletalMeshComponent& Body, FBCFallState& State, const FVec
 	Body.SetAllBodiesSimulatePhysics(true);
 	Body.SetSimulatePhysics(true);
 	Body.SetPhysicsBlendWeight(1.f);
-	if (Body.GetAttachParent())
-	{
-		// The person follows the body (TickThrown). A body that hung on the person as well would be carried on twice each frame.
-		Body.DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
-	}
 	for (FBodyInstance* One : Body.Bodies)
 	{
 		if (One)

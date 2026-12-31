@@ -1093,7 +1093,8 @@ void ABCCharacter::TickRagdoll(float DeltaSeconds)
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRagdoll), false, this);
 		const bool bGround = GetWorld()->LineTraceSingleByChannel(Ground, Hips + FVector(0.f, 0.f, 30.f), Hips - FVector(0.f, 0.f, 150.f), ECC_WorldStatic, Params);
 		const FVector Goal = bGround ? FVector(Hips.X, Hips.Y, Ground.ImpactPoint.Z + Half + 2.f) : Hips;
-		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Goal, DeltaSeconds, 10.f), false, nullptr, ETeleportType::TeleportPhysics);
+		// No teleport: that would carry the falling body along, which is still attached to the capsule.
+		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Goal, DeltaSeconds, 10.f), false, nullptr, ETeleportType::None);
 	}
 	else
 	{

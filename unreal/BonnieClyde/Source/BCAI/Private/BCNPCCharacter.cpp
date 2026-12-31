@@ -844,7 +844,8 @@ void ABCNPCCharacter::TickThrown(float DeltaSeconds)
 		FHitResult Wall;
 		if (bFalls || !GetWorld()->LineTraceSingleByChannel(Wall, Here, Goal, ECC_WorldStatic, Params))
 		{
-			SetActorLocation(FVector(Goal.X, Goal.Y, bFloor ? Floor.ImpactPoint.Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Here.Z), false, nullptr, ETeleportType::TeleportPhysics);
+			// No teleport: the body stays attached to the capsule while it falls, and a teleport would carry it along by the same distance in every frame, faster and faster.
+			SetActorLocation(FVector(Goal.X, Goal.Y, bFloor ? Floor.ImpactPoint.Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Here.Z), false, nullptr, ETeleportType::None);
 		}
 	}
 	if (!bThrown)

@@ -178,6 +178,9 @@
    ],
    "done:sm_moonshine_drain": [
     "Nobody knocks inside my cellar wall anymore. I hung a curtain over the hole, so I can still use the tunnel."
+   ],
+   "done:enc_lonnie_said": [
+    "Hazel Quinn from the Palace took a job in Chicago. I made her six sandwiches for the train."
    ]
   },
   "rumours": [
@@ -411,6 +414,9 @@
    ],
    "done:sm_robbery_express": [
     "The story about Whitlock's trunk was on the front page. It's the best thing I've written."
+   ],
+   "done:enc_opal_envelope": [
+    "My editor found the paper you pushed under the door. We printed it on the front page."
    ]
   },
   "rumours": [
@@ -672,6 +678,9 @@
    ],
    "done:sm_bounty_receipts": [
     "Captain Teller had threatened me. Then you found that receipt book with his signature in it, and now he leaves me alone. I slept nine hours last night."
+   ],
+   "done:enc_lake_trunk": [
+    "Ned Ferris says you got that trunk out of the lake for him. Thank you. That badge belonged to somebody I knew."
    ]
   },
   "rumours": [
@@ -1331,6 +1340,12 @@
    ],
    "done:sm_driving_06": [
     "The police had to let me go and give me back my horn. I went out and played on the courthouse steps for an hour."
+   ],
+   "done:enc_deacon_played": [
+    "I still think about the night we played my song together. You kept to my time."
+   ],
+   "done:enc_deacon_bought": [
+    "I play that song as my own now, and I tell people whose nine dollars bought it back."
    ]
   },
   "rumours": [
@@ -2024,6 +2039,9 @@
    ],
    "done:sm_moonshine_table": [
     "I lost my uncle's shop in a card game. You got it back, and now I have to sweep it for a year."
+   ],
+   "done:enc_lonnie_said": [
+    "Hazel wrote to me from Chicago! She's playing the piano every night. I've already saved four dollars for the train."
    ]
   },
   "rumours": [
@@ -2257,7 +2275,7 @@
    {
     "id": "sol_adler_secret",
     "kind": "robbery",
-    "text": "Neosho Jewelers in Joplin has a new load of stones, insured for twice what they are worth. The owner won't be sorry if you rob him.",
+    "text": "Neosho Milling Jewelers in Joplin has a new load of stones, insured for twice what they are worth. The owner won't be sorry if you rob him.",
     "find": {
      "by": "trust",
      "min": 35
@@ -2736,6 +2754,12 @@
    ],
    "done:sm_robbery_express": [
     "I've left my husband. I walked out the front door in the middle of the afternoon."
+   ],
+   "done:enc_connie_safe": [
+    "You helped me that night with the baby carriage. Please don't mention it here. Everybody at this house listens."
+   ],
+   "done:enc_connie_robbed": [
+    "You took my silver. I can't even call the police, because then I'd have to say why I was carrying it."
    ]
   },
   "rumours": [
@@ -3067,6 +3091,12 @@
    ],
    "hint": [
     "I write down all the food they throw away here. I've done it for nine years. A newspaper might like to see that."
+   ],
+   "done:enc_connie_safe": [
+    "Mrs. Whitlock paid me what she owed me. She says somebody helped her in the street one night, and I think it was you."
+   ],
+   "done:enc_connie_robbed": [
+    "Mrs. Whitlock can't pay me this month. Somebody robbed her in the street."
    ]
   },
   "rumours": [
@@ -4386,6 +4416,12 @@
    ],
    "hint": [
     "Every evening I write down who came to this hotel, and whom they met. I have done it for nineteen years."
+   ],
+   "done:enc_raines_lake": [
+    "Mr. Raines had to walk home from the lake. He hasn't been drunk at my door since."
+   ],
+   "done:enc_raines_sorry": [
+    "I told my wife that Mr. Raines apologized to me. She made me tell it twice."
    ]
   },
   "rumours": [
@@ -4832,6 +4868,9 @@
    ],
    "bonnie": [
     "You always watch the actresses so closely. Did you ever want to be in the pictures?"
+   ],
+   "done:enc_hazel_stay": [
+    "You're the one I told about Lonnie. I still play louder on Tuesdays."
    ]
   },
   "rumours": [
@@ -4862,6 +4901,24 @@
    "count": 1,
    "text": "They're going to sell the old theater organ for scrap. I found a camera, but I need a roll of film to take a picture of it first.",
    "thanks": "It's a good picture. I'll hang it over the piano."
+  },
+  "after": {
+   "enc_lonnie_said": {
+    "home": "home:dallas:south",
+    "work": "dallas_theatre",
+    "homeAt": {
+     "loc": "dallas",
+     "dx": 4,
+     "dz": 285
+    },
+    "workAt": {
+     "loc": "dallas_theatre",
+     "dx": 0,
+     "dz": 0
+    },
+    "offstage": true,
+    "routine": []
+   }
   }
  },
  {
@@ -5533,7 +5590,7 @@
    "rate": 0.8,
    "note": "Whispers, so as not to scare the fish."
   },
-  "bio": "Rents out rowing boats at White Rock Lake in Dallas. He has pulled ten strange things out of the lake, and reported seven of them to the police.",
+  "bio": "Rents out rowboats at White Rock Lake in Dallas. He has pulled ten strange things out of the lake, and reported seven of them to the police.",
   "routine": [
    {
     "from": 0,
@@ -5661,6 +5718,12 @@
    ],
    "hint": [
     "Captain Teller goes out fishing every Saturday, and he never buys bait. So what's he doing out there?"
+   ],
+   "done:enc_lake_trunk": [
+    "Sergeant Dunning came for that trunk. He's checking the number on the badge."
+   ],
+   "done:enc_trunk_sold": [
+    "Captain Teller sits by the lake on Saturdays now and watches me. I wish you hadn't told him about that trunk."
    ]
   },
   "rumours": [
@@ -9560,6 +9623,9 @@
    ],
    "hint": [
     "Mr. Crane in room six orders his dinner under a cover, so nobody can see it. It's always just soup."
+   ],
+   "done:enc_armory_kept": [
+    "Sergeant Stiles tells me that you watched the armory so he could read me his poem. It rhymed almost everywhere."
    ]
   },
   "rumours": [
@@ -10414,6 +10480,12 @@
    ],
    "hint": [
     "The lock on that loading door is no good. I've told the army so in writing, and they never answered."
+   ],
+   "done:enc_armory_kept": [
+    "Halt! Oh, it is you. I had dinner with Miss Ostrander on Sunday, and I am writing her another poem."
+   ],
+   "done:enc_armory_robbed": [
+    "You robbed me while I was reading a poem to a lady. The Colonel has cut my pay in half."
    ]
   },
   "rumours": [
@@ -10866,6 +10938,9 @@
    ],
    "hint": [
     "The sheriff asked me how much rent I charge for the empty house. I said nobody lives there, and he wrote that down."
+   ],
+   "done:enc_cole_dog": [
+    "I still talk to my dog about you folks. He says you should stay off the mill road."
    ]
   },
   "rumours": [
@@ -11806,6 +11881,12 @@
    ],
    "done:sm_bounty_bayou_keeps": [
     "They paid me to find that soldier. I told them I looked everywhere. He's safe on the far side of the water."
+   ],
+   "done:enc_nate_safe": [
+    "The boy got across, thanks to your lamp. If you ever need a boat, you come to me."
+   ],
+   "done:enc_nate_sold": [
+    "I know what you did to that boy. My boat isn't for you."
    ]
   },
   "rumours": [
@@ -12070,6 +12151,15 @@
    ],
    "done:sm_robbery_ledger": [
     "Thirty-one families were told every year that they still owed money. We have the real accounts now, and they never owed a cent."
+   ],
+   "done:enc_odessa_line": [
+    "You stood behind me at the registrar's office. I went back last Thursday, and he turned me away again. I'm going back."
+   ],
+   "done:enc_registrar_list": [
+    "What you wrote down is in Della's book now. She has eleven names, and she wants to show them to a judge."
+   ],
+   "done:enc_odessa_gun": [
+    "You meant well with that pistol, but now the registrar has a policeman at his door. Next time, stand beside me and put it away."
    ]
   },
   "rumours": [
@@ -12302,6 +12392,15 @@
    ],
    "done:sm_bounty_bayou_keeps": [
     "The newspaper says nobody named Broussard was ever found in the bayou. I've framed it."
+   ],
+   "done:enc_nate_safe": [
+    "Remy told me who held the lamp for my nephew. He's safe, and I won't forget it."
+   ],
+   "done:enc_nate_mill": [
+    "My nephew Nate has work at the lumber mill, and a bed. They tell me you drove him there."
+   ],
+   "done:enc_nate_sold": [
+    "You sold my nephew to the army for fifty dollars. I'll sell you what's on the shelf, but don't talk to me."
    ]
   },
   "rumours": [
@@ -12526,6 +12625,9 @@
    ],
    "done:sm_people_dust_card": [
     "The newspaper has printed it now. The company knew the miners were sick, and it never told them."
+   ],
+   "done:enc_registrar_list": [
+    "Sister Odessa brought me the page you wrote at the registrar's office. Thank you for putting the date on it."
    ]
   },
   "rumours": [
@@ -12742,6 +12844,12 @@
    ],
    "hint": [
     "When there is a storm, I am not at my desk. I would rather not say where I am."
+   ],
+   "done:enc_lemoine_song": [
+    "You are the one who sang to me during the storm. I would know that voice anywhere. Please don't tell my customers."
+   ],
+   "done:enc_lemoine_robbed": [
+    "You robbed me while I was sitting in my own vault! I stay at my desk now, even when it thunders."
    ]
   },
   "rumours": [
@@ -12979,6 +13087,9 @@
    ],
    "hint": [
     "I buy a stamp every Saturday to write to my brother. I never know how to begin."
+   ],
+   "done:enc_nate_mill": [
+    "That young man you brought me counts well. I still haven't asked his name."
    ]
   },
   "rumours": [
@@ -13455,6 +13566,9 @@
    ],
    "done:sm_robbery_payday": [
     "This week we were paid in real dollars, because of you. We can buy food in any store now."
+   ],
+   "done:enc_bus_company": [
+    "I told the union what you asked me about the bus. A mechanic looked at the axle, and it had been sawed."
    ]
   },
   "rumours": [
@@ -13682,6 +13796,9 @@
    ],
    "done:sm_driving_05": [
     "The bank gave me the loan, so I have my own small bakery now. I bake before work, and I still drive for the quarry by day."
+   ],
+   "done:enc_josef_stones": [
+    "My friends with the stones! I still have both hands, thanks to you."
    ]
   },
   "rumours": [
@@ -14270,7 +14387,7 @@
   "favour": {
    "kind": "letter",
    "to": "mabel_dunning",
-   "text": "Please take this letter to Mabel Dunning, the telephone operator at the Adolphus Hotel in Dallas. I can't telephone her, because other people would hear.",
+   "text": "Please take this letter to Mabel Dunning, the telephone operator at the Adolphus Annex in Dallas. I can't telephone her, because other people would hear.",
    "thanks": "Mabel sent me a pair of knitted cuffs. Her answer is in the pattern. Nobody else would ever see it."
   }
  },
@@ -14536,7 +14653,7 @@
    "rate": 0.9,
    "note": "Bedside murmur. Polite and tired."
   },
-  "bio": "Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The mine company sends him whiskey, and he writes \"bronchitis\" when a miner dies of dust disease.",
+  "bio": "Runs Main Street Drugs. Lost his license as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The mine company sends him whiskey, and he writes \"bronchitis\" when a miner dies of dust disease.",
   "routine": [
    {
     "from": 0,
@@ -14920,7 +15037,7 @@
     "Two people I know talk on the telephone every Friday, and they both use false names. I think they're planning robberies."
    ],
    "done:sm_gang_wd_thursday": [
-    "I didn't find work in Kansas City, so now I'm an operator at the Adolphus Hotel in Dallas. I sit next to Mabel. We talked on the line for nine years before we ever met."
+    "I didn't find work in Kansas City, so now I'm an operator at the Adolphus Annex in Dallas. I sit next to Mabel. We talked on the line for nine years before we ever met."
    ]
   },
   "rumours": [
@@ -16581,6 +16698,12 @@
    ],
    "done:sm_dustbowl_forty": [
     "They found my husband. He got lost in a dust storm and died. He never ran away."
+   ],
+   "done:enc_nora_called": [
+    "You paid for my telephone call. I still owe you a slice of pie."
+   ],
+   "done:enc_nora_look": [
+    "You said you'd look for my husband's truck. If you're ever on the old road, look under the sand."
    ]
   },
   "rumours": [
@@ -17570,6 +17693,12 @@
    ],
    "warm": [
     "Stand on my right side. I can't hear you on the left."
+   ],
+   "done:enc_zeke_secret": [
+    "You stamped the beat for me on the road! You haven't told Cricket about my ears, have you?"
+   ],
+   "done:enc_zeke_danced": [
+    "You're the folks who danced in the road! That was the best practice I ever had."
    ]
   },
   "rumours": [
@@ -18663,7 +18792,7 @@
    "rate": 0.9,
    "note": "Soft Arkansas voice. Polite and very firm."
   },
-  "bio": "Owns Brown's Grocery, the only store on the mountain road, and keeps bees. Her husband was killed there in a hold-up.",
+  "bio": "Owns Brown's Grocery, the only store on the mountain road, and keeps bees. Her husband was killed there in a holdup.",
   "routine": [
    {
     "from": 0,
@@ -19033,6 +19162,9 @@
    ],
    "hint": [
     "The guests talk in front of me as if I weren't there. I've heard a lot of secrets that way."
+   ],
+   "done:enc_ola_swam": [
+    "I'm the one who went swimming. Mr. Teasdale still wonders what splashed."
    ]
   },
   "rumours": [
@@ -19652,6 +19784,15 @@
    ],
    "killed": [
     "When that man died, I put my coat over him, as they taught us. I didn't know what to do after that."
+   ],
+   "done:enc_wade_keys": [
+    "I never told anybody who opened my car that day. Please don't make me sorry for it."
+   ],
+   "done:enc_wade_papers": [
+    "You read the Captain's map. If he finds out, I'll lose my job, so I never saw you."
+   ],
+   "done:enc_wade_gun": [
+    "They took nineteen dollars out of my pay for that gun you threw away."
    ]
   },
   "rumours": [
@@ -20557,6 +20698,12 @@
    ],
    "done:sm_driving_05": [
     "The fire burned nine hours, and two men got out of that cellar alive because of you. I won't forget it."
+   ],
+   "done:enc_rusk_faced": [
+    "The farmers let me go on drilling. We meet every Friday now, and I show them every bill."
+   ],
+   "done:enc_own_sixteenth": [
+    "Good morning, partner! Your sixteenth of the well is just as dry as everybody else's, but we're only getting started."
    ]
   },
   "rumours": [
@@ -20788,6 +20935,9 @@
    ],
    "done:sm_robbery_manna": [
     "A lady paid me my wages to the penny and spelled my name right. That never happened to me before."
+   ],
+   "done:enc_rusk_faced": [
+    "Mr. Rusk told the farmers the truth, and they didn't hang him. He even paid us for a week."
    ]
   },
   "rumours": [
@@ -20990,6 +21140,9 @@
    ],
    "hint": [
     "The men talk to me while we dance, and they forget I'm listening. Buy a ticket and I'll tell you what I heard."
+   ],
+   "done:enc_dixie_home": [
+    "Here are my cousins again! That man came back the next day and brought me a flower. He was very polite."
    ]
   },
   "rumours": [
@@ -21217,6 +21370,15 @@
    ],
    "hint": [
     "On Thursdays I have fourteen thousand dollars in here for the oil field wages. There's only me to guard it, and one small lock."
+   ],
+   "done:enc_frye_lift": [
+    "You drove me to my own bank and didn't rob me. Nobody believes a word of it."
+   ],
+   "done:enc_frye_robbed": [
+    "You let me keep the sandwich. I told the police that you were polite, and nothing else."
+   ],
+   "done:enc_frye_pail": [
+    "I bought a plain lunch pail, as you told me to, and nobody has robbed it since."
    ]
   },
   "rumours": [
@@ -21669,6 +21831,9 @@
    ],
    "hint": [
     "The county says it has no money for a sign at the bridge. But somebody keeps taking down the ones I paint."
+   ],
+   "done:enc_tow_watch": [
+    "He's still sitting there with his red lamp every night. Nobody has driven into the river since."
    ]
   },
   "rumours": [
@@ -22583,6 +22748,18 @@
    ],
    "done:sm_gang_buck_supper": [
     "Warden Sutter signed a man's parole right there in my front booth. You people made him do it, and I kept the pen."
+   ],
+   "done:enc_mapes_quit": [
+    "A prison guard and his wife came in with all their furniture on a truck. He said that you told him to quit. I gave them pie."
+   ],
+   "done:enc_mapes_water": [
+    "Men who get out of Eastham tell me that one of the guards brings water to the field now. They say he's been punished twice for it."
+   ],
+   "done:enc_released_job": [
+    "That man you sent to the brickyard came by. He paid for his own dinner, and he opened the door himself."
+   ],
+   "done:enc_hoglot_name": [
+    "I've got Aldous Rae on my list, thanks to you. A reporter from Dallas has asked to see it."
    ]
   },
   "rumours": [
@@ -22992,6 +23169,9 @@
    ],
    "done:sm_dustbowl_sins": [
     "Everybody knows now that I can hear. Nobody has told me a secret in weeks."
+   ],
+   "done:enc_vesper_wink": [
+    "Good evening, dear. I can't hear a word, as you know."
    ]
   },
   "rumours": [
@@ -24818,6 +24998,9 @@
    ],
    "hint": [
     "I've got a blue Ford back there, and I tell buyers the axle's broken. It isn't. I just don't want to sell it."
+   ],
+   "done:enc_tully_drove": [
+    "I drove Curtis's car again on Sunday, once around the yard. It's easier now."
    ]
   },
   "rumours": [
@@ -25304,7 +25487,7 @@
    "rate": 1.1,
    "note": "Salesman's patter worn down to begging, and he can hear it himself."
   },
-  "bio": "Sold radios on instalments until his customers stopped paying. Sells names to the police for two dollars each.",
+  "bio": "Sold radios on installments until his customers stopped paying. Sells names to the police for two dollars each.",
   "routine": [
    {
     "from": 0,
@@ -25443,6 +25626,9 @@
    ],
    "hint": [
     "Captain Teller pays for names. I've sold him some. I'm not proud of it."
+   ],
+   "done:enc_jeb_sold": [
+    "You listened to my sales talk to the end! Nobody has done that in two years. I still haven't reported you."
    ]
   },
   "rumours": [

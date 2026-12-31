@@ -1414,6 +1414,7 @@ def sheets(m):
         when = m.art[a].get('when') or {}
         if when:
             m.spot('wall_%s_%s' % (b.id, a[5:]), [({}, None), (when, a)], at, w, h, 'wall', INSIDE, town, b, d=0.3)
+            m.by_art[a].append((at[0], at[1]))
         else:
             m.put(a, at, w, h, 'wall', INSIDE, town, b, d=0.3, apart=0)
         pad = m.art[a].get('pad')
@@ -1422,7 +1423,6 @@ def sheets(m):
             c, s = turned(yaw)
             v, up = ((pad[0] + pad[2]) / 2 - 0.5) * w, (0.5 - (pad[1] + pad[3]) / 2) * h
             m.months.append(dict(x=x + c * 0.005 + s * v, y=y + s * 0.005 - c * v, z=z_ + up, yaw=yaw, w=(pad[2] - pad[0]) * w, h=(pad[3] - pad[1]) * h, t=town, b=b.id))
-        m.by_art[a].append((at[0], at[1]))
         return True
     for b in sorted(m.w.data['buildings'], key=lambda b: b.id):
         if not b.enter or m.grave(b.x, b.y) or b.spec.get('lamps') == 'off':
@@ -1879,7 +1879,7 @@ def make():
     names_as_signs(m)
     stage('streets', fill_streets)
     stage('country', fill_roads)
-    stage('rooms', interiors)
+    stage('rooms', interiors, sheets)
     return m
 
 

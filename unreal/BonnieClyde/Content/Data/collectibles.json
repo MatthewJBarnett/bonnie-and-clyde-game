@@ -3,7 +3,7 @@
   "id": "col_clippings_01",
   "set": "clippings",
   "title": "1. Blue Hat",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"WILL the gentleman who sat next to me on the 12:15 train from Dallas on 4 May please write to BLUE HAT, care of this newspaper. You left your spectacles on the seat, and I have them.\"\n\nIt was lining a drawer in the parcels office.",
+  "text": "JOPLIN MORNING ARGUS, Personal\n\"WILL the gentleman who sat next to me on the 12:15 train from Dallas on 4 May please write to BLUE HAT, care of this newspaper. You left your spectacles on the seat, and I have them.\"\n\nIt was lining a drawer in the parcels office.",
   "at": {
    "loc": "joplin_station",
    "dx": -2.9,
@@ -33,7 +33,7 @@
   "id": "col_clippings_03",
   "set": "clippings",
   "title": "3. No Reply",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. You have not answered me. Perhaps you do not read this newspaper. Or perhaps you cannot read it, because I have your spectacles. BLUE HAT.\"\n\nIt was folded up under the short leg of a stool.",
+  "text": "JOPLIN MORNING ARGUS, Personal\n\"TWELVE-FIFTEEN. You have not answered me. Perhaps you do not read this newspaper. Or perhaps you cannot read it, because I have your spectacles. BLUE HAT.\"\n\nIt was folded up under the short leg of a stool.",
   "at": {
    "loc": "stringtown_dance",
    "dx": -16,
@@ -62,7 +62,7 @@
   "id": "col_clippings_05",
   "set": "clippings",
   "title": "5. Wrapping a Fish",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. You told me that you sell seeds. I have written to eleven seed companies to ask for you, but none of them knows you. BLUE HAT.\"\n\nIt was wrapped round a fish.",
+  "text": "JOPLIN MORNING ARGUS, Personal\n\"TWELVE-FIFTEEN. You told me that you sell seeds. I have written to eleven seed companies to ask for you, but none of them knows you. BLUE HAT.\"\n\nIt was wrapped round a fish.",
   "at": {
    "loc": "shreveport_docks",
    "dx": 18,
@@ -76,7 +76,7 @@
   "id": "col_clippings_06",
   "set": "clippings",
   "title": "6. Shop Rules",
-  "text": "A printed card from the wall of a newspaper's typesetting room:\n\"TYPESETTERS must print every advertisement exactly as it is written. This firm prints the Dallas Dispatch and also the Joplin Morning Ledger. You must NOT tell a customer of one paper what you have read in the other.\"\n\nUnderneath, in pencil: \"But I print both of their messages every night, and neither of them knows that the other is looking! Albert Bly, night shift.\"",
+  "text": "A printed card from the wall of a newspaper's typesetting room:\n\"TYPESETTERS must print every advertisement exactly as it is written. This firm prints the Dallas Dispatch and also the Joplin Morning Argus. You must NOT tell a customer of one paper what you have read in the other.\"\n\nUnderneath, in pencil: \"But I print both of their messages every night, and neither of them knows that the other is looking! Albert Bly, night shift.\"",
   "at": {
    "loc": "dallas_paper",
    "dx": 12.4,
@@ -109,7 +109,7 @@
   "id": "col_clippings_08",
   "set": "clippings",
   "title": "8. The Orange",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. The orange that we shared belonged to my sister. She had asked me for six, and I came home with five. I never told her about you. BLUE HAT.\"\n\nIt had blown against the beehives, and somebody had put a stone on it.",
+  "text": "JOPLIN MORNING ARGUS, Personal\n\"TWELVE-FIFTEEN. The orange that we shared belonged to my sister. She had asked me for six, and I came home with five. I never told her about you. BLUE HAT.\"\n\nIt had blown against the beehives, and somebody had put a stone on it.",
   "at": {
    "loc": "fayetteville_store",
    "dx": 22,
@@ -156,7 +156,7 @@
   "id": "col_clippings_11",
   "set": "clippings",
   "title": "11. Last Insertion",
-  "text": "JOPLIN MORNING LEDGER, Personal\n\"TWELVE-FIFTEEN. This is my last message. I am going to marry a Mr. Loomis in the spring. He keeps a hardware store, and he is kind. I would still like to give you back your spectacles. BLUE HAT.\"\n\nIt was on a nail in the kitchen, under an unpaid check.",
+  "text": "JOPLIN MORNING ARGUS, Personal\n\"TWELVE-FIFTEEN. This is my last message. I am going to marry a Mr. Loomis in the spring. He keeps a hardware store, and he is kind. I would still like to give you back your spectacles. BLUE HAT.\"\n\nIt was on a nail in the kitchen, under an unpaid check.",
   "at": {
    "loc": "drive_diner",
    "dx": -1.2,
@@ -232,7 +232,7 @@
   "id": "col_clippings_16",
   "set": "clippings",
   "title": "16. The Dispatch Regrets",
-  "text": "DALLAS DISPATCH, page 2:\n\"On Monday a message that was meant for the Joplin Morning Ledger appeared in this newspaper by mistake. The typesetter, A. Bly, has been dismissed.\"",
+  "text": "DALLAS DISPATCH, page 2:\n\"On Monday a message that was meant for the Joplin Morning Argus appeared in this newspaper by mistake. The typesetter, A. Bly, has been dismissed.\"",
   "at": {
    "loc": "dallas_court",
    "dx": -9.8,
@@ -247,7 +247,7 @@
   "id": "col_clippings_17",
   "set": "clippings",
   "title": "17. Moffet Street",
-  "text": "JOPLIN MORNING LEDGER, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there had found them on a train last year, and she gave them back to him.\"",
+  "text": "JOPLIN MORNING ARGUS, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there had found them on a train last year, and she gave them back to him.\"",
   "at": {
    "loc": "joplin",
    "dx": 28.5,
@@ -261,7 +261,7 @@
   "id": "col_clippings_18",
   "set": "clippings",
   "title": "18. Situations Wanted",
-  "text": "JOPLIN MORNING LEDGER, May 1931:\n\"TYPESETTER, thirty years' experience, looks for work. Made one mistake. Write to A. Bly, Dallas.\"\n\nA letter is pinned to it: \"Dear Mr. Bly, we know that it was you who printed our message in the right newspaper. Thank you. My uncle has a printing shop in Neosho, and he will give you a job and a house. The air there will be good for your wife. Yours, C. and W.\"\n\nThe letter was in an old jacket at the mouth of the drain, with a used train ticket.",
+  "text": "JOPLIN MORNING ARGUS, May 1931:\n\"TYPESETTER, thirty years' experience, looks for work. Made one mistake. Write to A. Bly, Dallas.\"\n\nA letter is pinned to it: \"Dear Mr. Bly, we know that it was you who printed our message in the right newspaper. Thank you. My uncle has a printing shop in Neosho, and he will give you a job and a house. The air there will be good for your wife. Yours, C. and W.\"\n\nThe letter was in an old jacket at the mouth of the drain, with a used train ticket.",
   "at": {
    "x": -385,
    "z": 804,
@@ -1281,7 +1281,7 @@
   "id": "col_poems_06",
   "set": "poems",
   "title": "6. Things I Would Like",
-  "text": "A hat I can't afford. A dog\nOf no especial kind.\nA road that goes on being a road.\nA man who'll change his mind.\nA bed with four good legs to it.\nA town where I'm not known.\nTo be looked at by everyone\nAnd also left alone.\n\nOn the front of the slip: Party of 6. Lemonade. They all wanted different ice.\nIn pencil, another hand: I slept in a rowing boat. The old man who owns it saw me and brought me a blanket. J.R.",
+  "text": "A hat I can't afford. A dog\nOf no especial kind.\nA road that goes on being a road.\nA man who'll change his mind.\nA bed with four good legs to it.\nA town where I'm not known.\nTo be looked at by everyone\nAnd also left alone.\n\nOn the front of the slip: Party of 6. Lemonade. They all wanted different ice.\nIn pencil, another hand: I slept in a rowboat. The old man who owns it saw me and brought me a blanket. J.R.",
   "at": {
    "loc": "white_rock",
    "dx": -2.1,

@@ -219,6 +219,7 @@ q I've got a blue Ford back there, and I tell buyers the axle's broken. It isn't
 ! stash west_dallas_scrap+-9,7 $34 trust:30 | I don't trust banks, so I bury my money. It's in a coffee can in the back corner of the yard, under the dead Hudson.
 ! lore overhear:barrow_station | The car Tully will not sell is a light blue Ford that belonged to his brother. The brother died in it in Oklahoma. Tully starts the engine every Christmas.
 ? item wire_cutters 1 | I steal scrap from the cement works at night, and they've put up a new wire fence. Get me a good pair of wire cutters. | These will go right through that fence. Thanks.
++ enc_tully_drove I drove Curtis's car again on Sunday, once around the yard. It's easier now.
 
 wiley_tubbs|Wiley Tubbs|worker|57|m|home:west_dallas:south|cement_works|honest timid pious poor
 @ Gray all over with cement, thin coat, knotted handkerchief, looks at the ground as if he had dropped something.
@@ -274,7 +275,7 @@ q That Dr. Voss wants to listen to my lungs. If she asks for me, tell her you ha
 jeb_moon|Jeb Moon|drifter|36|m|hoover_camp|dallas_station|poor greedy gossip bitter
 @ Hollow-cheeked, good shoes gone through, an auctioneer's smile with nothing left to sell.
 ~ 1.02 1.1 Salesman's patter worn down to begging, and he can hear it himself.
-# Sold radios on instalments until his customers stopped paying. Sells names to the police for two dollars each.
+# Sold radios on installments until his customers stopped paying. Sells names to the police for two dollars each.
 * 0-6 home sleep; 6-7 home eat; 7-10 work beg; 10-14 dallas_market beg; 14-16 dallas walk; 16-20 home sit; 20-22 home sing; 22-24 home sleep; 9-12 west_dallas_church sit sun
 & ida_moon wife 55; cap_purdy camp law 20; henry_barrow lets him in the lean-to 35; roy_teller sells him names -10; gus_halloran moves him along 5; tully_banks buys his copper 15; opal_reeves nickel a story 20
 g Can you spare a nickel? I can tell you some news for it.
@@ -295,6 +296,7 @@ q Captain Teller pays for names. I've sold him some. I'm not proud of it.
 > cap_purdy Captain Purdy makes the rules in this camp. He doesn't trust me, because I have tobacco and no job.
 ! blackmail about:jeb_moon overhear:hoover_camp | Somebody at the Riverbank camp sells names to Captain Teller for two dollars each. It is Jeb Moon. He keeps the money in a sock, eight dollars for four names, and has not spent any of it.
 ? money 5 | If you lend me five dollars, I can buy a case of samples and work as a salesman again. I was good at it. Will you? | Thank you. I bought sixty brushes. I'm going to start selling them on Friday.
++ enc_jeb_sold You listened to my sales talk to the end! Nobody has done that in two years. I still haven't reported you.
 
 ida_moon|Ida Moon|woman_town|34|f|hoover_camp|hoover_camp|poor kind brave honest
 @ Freckled, rope belt, sleeves of a good silk blouse cut off and hemmed, a wedding ring on a string.

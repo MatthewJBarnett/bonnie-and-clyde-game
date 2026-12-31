@@ -478,7 +478,10 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	}
 	const FBCResidentFavour& Favour = Person.Favour;
 	const bool bItemFavour = Favour.Kind == TEXT("item");
-	if (!Favour.Kind.IsNone() && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
+	// Nobody writes to the Palace when she has gone to Chicago.
+	const FBCResidentState* Reader = Favour.Kind == TEXT("letter") ? Find(Favour.To) : nullptr;
+	const bool bReader = Favour.Kind != TEXT("letter") || Resident.Favour != EBCFavourStage::None || (Reader && Reader->IsAlive() && IsHere(*Reader));
+	if (!Favour.Kind.IsNone() && bReader && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
 	{
 		if (Resident.Favour == EBCFavourStage::None && Opinion > -10.f)
 		{

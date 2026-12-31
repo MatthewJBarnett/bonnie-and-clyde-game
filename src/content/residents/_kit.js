@@ -26,7 +26,8 @@
 //  @ appearance   ~ pitch rate note   # bio   * routine rows ; ...   & id kind words feel ; ...
 //  ! kind [loc[+dx,dz]] [$n] [about:id] find | text      find = trust:40 | overhear:place | search:place
 //  ? item name n | text | thanks       ? letter id | text | thanks       ? money n | text | thanks
-//  > about_id text      ^ missionId | home | work | routine
+//  > about_id text      ^ missionId | home | work | routine      ^ missionId | gone
+//  Where a missionId stands, a flag of a chance meeting does too (enc_...): the game tells BCLife of both. "+ enc_ola_swam text" is what somebody says, once, when you meet again.
 //  any text may start with [1933-04] or [missionId], see 'later'
 //  g greet  w warm  c cold  m morning  n night  o work  r rain  d duststorm  h heat  s snow  f fog  x robbed  t helped  k killed  p wanted  q hint  y clyde  b bonnie  + missionId text
 import {LOC} from '../../data/locations.js';
@@ -49,7 +50,7 @@ function one(block){const lines=block.split('\n').map(l=>l.trim()).filter(Boolea
   else if(c==='&')for(const x of t.split(';')){const m=/^\s*(\S+) (.+) (-?\d+)\s*$/.exec(x);if(!m)throw Error(id+': relation '+x);r.relations[m[1]]={kind:m[2],feel:+m[3]}}
   else if(c==='>'){const i=t.indexOf(' ');const g=gate(t.slice(i+1));r.rumours.push({about:t.slice(0,i),text:g.text,...g.when})}
   else if(c==='+'){const i=t.indexOf(' ');(r.barks['done:'+t.slice(0,i)]||=[]).push(t.slice(i+1))}
-  else if(c==='^'){const[m,h,w,rt]=t.split('|').map(x=>x.trim());(r.after||={})[m]={home:h,work:w,homeAt:spot(h,id),workAt:spot(w,id),offstage:false,routine:routine(rt,id)}}
+  else if(c==='^'){const[m,h,w,rt]=t.split('|').map(x=>x.trim());if(h==='gone'){(r.after||={})[m]={home,work,homeAt:spot(home,id),workAt:spot(work,id),offstage:true,routine:[]};continue}(r.after||={})[m]={home:h,work:w,homeAt:spot(h,id),workAt:spot(w,id),offstage:false,routine:routine(rt,id)}}
   else if(c==='?'){const[a,text,thanks]=t.split('|').map(x=>x.trim()),[k,v,n]=a.split(' ');const g=gate(text);r.favour={kind:k,...(k==='item'?{item:v,count:+(n||1)}:k==='letter'?{to:v}:{amount:+v}),text:g.text,thanks,...g.when}}
   else if(c==='!'){const i=t.indexOf('|'),a=t.slice(0,i).trim().split(' '),g=gate(t.slice(i+1).trim()),s={id:id+(r.secrets.length?'_secret_'+(r.secrets.length+1):'_secret'),kind:a[0],text:g.text,...g.when,find:find(a.at(-1))};
    for(const x of a.slice(1,-1))if(x[0]==='$')s.money=+x.slice(1);else if(x.startsWith('about:'))s.about=x.slice(6);else{const[p,q]=x.split('+');s.loc=p;if(q)[s.dx,s.dz]=q.split(',').map(Number)}r.secrets.push(s)}

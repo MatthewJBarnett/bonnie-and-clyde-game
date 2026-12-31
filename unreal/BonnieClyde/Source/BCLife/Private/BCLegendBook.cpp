@@ -161,6 +161,7 @@ void FBCLegendBook::Load(UBCDataSubsystem& Files)
 			FDead& Somebody = Dead.AddDefaulted_GetRef();
 			Somebody.Name = ReadString(Json, TEXT("name"));
 			Somebody.Trade = ReadString(Json, TEXT("trade"));
+			Somebody.bFamily = ReadFlag(Json, TEXT("family"));
 		}
 		else if (Kind == TEXT("rumour"))
 		{

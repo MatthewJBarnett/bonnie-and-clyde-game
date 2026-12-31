@@ -422,6 +422,7 @@ q Mr. Crane in room six orders his dinner under a cover, so nobody can see it. I
 > jack_rusk Jack Rusk stayed here for nine nights and paid me with a share in his oil well. It's worthless.
 ! lore trust:30 | The crystals in my chandelier are only glass. My third husband sold the real ones in 1928. I wash them every Friday, so nobody will suspect it.
 ? item dress_cloth 1 | My parlor curtains have fallen to pieces. Could you bring me a bolt of cloth? Any color except brown. | It's lovely. The parlor looks like a hotel again.
++ enc_armory_kept Sergeant Stiles tells me that you watched the armory so he could read me his poem. It rhymed almost everywhere.
 
 sparks_delgado|Sparks Delgado|worker|28|m|radio_mast|radio_mast|nosy brave honest talkative
 @ Mexican-American, lanky, headphones around his neck like a collar, singed fingertips, shirt pocket full of valves.
@@ -528,4 +529,6 @@ q The lock on that loading door is no good. I've told the army so in writing, an
 ! robbery enid_armory trust:35 | On Saturday evenings all the soldiers go to watch the flying, and I'm alone here with the keys. Somebody could walk right in. It worries me.
 ! lore search:enid_armory | Nobody stole the missing rifles. Homer lent them to four farmers, to keep coyotes off their hens. They paid him in potatoes, and he gave the potatoes to the relief camp.
 ? letter lena_ostrander | Would you take this letter to Lena Ostrander at the Crystal Hotel? It's a love poem. I haven't signed it, so don't tell her who it's from. | She read it out loud and smiled? Then I'll write her another one.
++ enc_armory_kept Halt! Oh, it is you. I had dinner with Miss Ostrander on Sunday, and I am writing her another poem.
++ enc_armory_robbed You robbed me while I was reading a poem to a lady. The Colonel has cut my pay in half.
 `);

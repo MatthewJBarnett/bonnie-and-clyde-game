@@ -129,6 +129,13 @@ The waits are a model: choices, games and single tasks in a row, on the road of 
 - Players who sit in a car stay in it: such scenes are left out, and so are banks, *Showbiz* and *Mystery*. Not known: seated people, bystanders, the real furniture meshes.
 - When a scene begins, `KeepParkingFree` takes ambient parked cars away around each lens and what it looks at. A car somebody has moved, damaged or sat in stays.
 
+## Tasks done with E
+`python3 tools/mission-hands.py` stands a person on every square of 20 cm around each thing that is used, taken or planted: is there a way in, a free line from the eyes, and does the key do this and not the door, the car or the stash beside it? `--words` lists objective, prompt and seconds of all of them for reading. Exit code 1 only for faults outside the banks, *Showbiz* and *Mystery*.
+- `level:'top'` is the highest storey inside. `layer:'roof'` is the roof itself, and **nobody can get up there**: a player climbs 2.6 m, and fire escapes end below it.
+- Something heavy, tied or dug takes 1.5 to 5 seconds of holding; talking, reading and handing over are one press.
+- Second tasks and tasks for two find their stage by its first words, or better by `step:'key'` on the stage and `#key` in the table. One that finds nothing is dropped and reported by `lint-missions`; it no longer stops the mission from loading.
+- Still open, contributor 2: `sm_mystery_glove`, `sm_mystery_short`, `sm_showbiz_carnival`, `sm_showbiz_hat`, `sm_showbiz_hour`, `sm_showbiz_other_side` (things on roofs), `sm_showbiz_box` (a ticket among the seats). `bk_grapevine` at the safe is reported because the point lies in the wall of the vault; the real safe has its own prompt.
+
 ## Side missions with friends
 The twenty that are offered first (without the banks and the two quiet nights for Clyde alone). Data only: `_two.js`. In each a friend can do something that leads to one line and one decision; it takes no time from the clock of the medals, which stands still during talk and choices. Read, not played.
 | Mission | What only a friend can do | What you then agree on |

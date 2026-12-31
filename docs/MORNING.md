@@ -1,51 +1,45 @@
 # Good morning
-December 31, 2026. Where the game stands. Facts are as of 10:45 p.m. Hawaii time last night. *(from the night)* marks a result that was still missing then.
+December 31, 2026. For both of you. True as of 11:55 p.m. Hawaii time last night. *(from the night)* marks what we did not know yet.
 
-**In short:** Grapevine is one app, and it starts. Nobody has played that app yet. Much more was made last night. Most of it is ready to run, but it has not run.
+**The most important thing: as far as we know, nobody has finished a single job in the game yet.** A test program gets most of the way through the bank job, and then fails. Twenty minutes of your play today help more than another night of our work.
 
-How sure we are: ✅ it ran on a Mac. 🔧 Unreal accepted the code, but nobody has seen it run. ✏️ It is finished, but it has not been in Unreal.
+"The build Mac" is the one that makes the apps.
 
-## 1. What you can play today
-**Grapevine**, alone. It is one small town with a bank, and the police now come in groups with a pause between them.
-- **On your Mac:** double-click **Play Grapevine** in the game's folder. If your Mac is still importing, the window says how far it is. State of your Mac: *(from the night)*
-- **As an app:** it is on your brother's Mac, 12 GB, and can come to you by AirDrop. The first time, macOS blocks it: open System Settings, Privacy & Security, and click **Open Anyway**.
-- **Together:** a test program finished the bank job for two players on one Mac, in an earlier version. Two Macs have never been tried. You both need the same app, because your Unreal is newer than your brother's.
-- **The new version from last night:** ready to play or not? *(from the night)* Its guide is [Your first evening](HANDBOOK.md).
-
-## 2. What is new
-| | | |
+## What you can play today
+| | How | What to expect |
 |---|---|---|
-| **Police** | They come in groups with 14 to 30 seconds of quiet, and keep coming until you get away. This is in the app; the chase itself has not been played | 🔧 |
-| **Friends** | The main story and 20 side jobs give everybody something to do; help each other up | 🔧 |
-| **Jail** | Being arrested is no longer the end. Pay, wait, or let a friend get you out | 🔧 |
-| **Story** | One calendar from 1930 to 1934, checked against history. Every line rewritten in plain words | 🔧 |
-| **Voices** | The main story, the Grapevine job and 200 street lines are recorded. Nobody has heard them in the game | 🔧 |
-| **Faces** | All ten characters have new faces, skin, hands and nine expressions. So far only in test pictures: *(from the night)* | ✏️ |
-| **Places** | The whole map was built in 111 minutes without a failure. Nobody has walked through it | ✅ |
-| **Look** | Texts for bare walls; better noon light and sidewalks | ✏️ |
-| **Speed** | The app shows about 35 to 45 pictures a second in six test views on your brother's Mac. The goal is 60: *(from the night)* | ✅ |
-| **Comfort** | Keys for a MacBook, a note to us with one key (**I**), and an update by double click | 🔧 |
+| **Grapevine**, one town with a bank, alone | Double-click **Play Grapevine** in the game's folder, on either Mac | An older version. The bank job may stop where you have to hold E. Everything else is worth trying: walk, drive, rob a store, get away. Ready on the other Mac: *(from the night)* |
+| **The whole game**, five towns, alone | On the build Mac, in the game's folder: `unreal/BonnieClyde/Saved/Package/Whole/Mac/BonnieClyde.app` | A test app, 14 GB. Nobody has started a new game in it by hand. The bank job will probably fail near the end |
+| **Together on two Macs** | Not yet | It needs a new Grapevine app: *(from the night)*. Then follow [Two Macs, one bank](unreal/two-macs.md) |
 
-## 3. What is known to be broken
-Seen in the first pictures from the app:
-- Noon is too dark, and one man's feet are in the sidewalk. Both have a correction that has not run yet.
-- Cars can be gray boxes for minutes when the Mac is busy.
-- The walls inside the bank are bare.
+- **Please do not use the first Grapevine app (12 GB).** It was made before we found a fault that crashes the game shortly after a robbery begins.
+- **Update and Play** has nothing new to fetch yet.
+- The keys are in [Your first evening](HANDBOOK.md). Some of what it describes is missing in your version.
+- When something is wrong, write down where you were and what the screen said.
 
-Never tried: half an hour without a break, two Macs together, play over the internet.
-New from the tests: *(from the night)*
+## What we know
+- **The whole game is an app.** It was made twice. A test visited 49 places in it without a crash.
+- **The crash after a robbery is mended.** The test program played past that point in the new app.
+- **The bank job, alone:** steps 1 to 22 work in the app. Then the second drawer could not be emptied, and the test player was shot. In earlier runs the bank guard died, and that ended the job. The drawer and the guard are mended, but not tested: *(from the night)*
+- **Speed:** 32 to 50 pictures a second in five test views of the whole game. More people have been added since.
+- **Known faults:** noon is too dark, cars can be gray boxes for minutes while the Mac is busy, and there is a step across one country road.
+- **Never tried:** two real Macs together, two hours without a break. In the story, the first chapter failed in a test, and the others have never run. The voices are recorded, but nobody has heard them in the game.
 
-## 4. What you two have to decide
-1. **The voices of Clyde and Bonnie.** The next recordings, for side jobs, cost about 117,000 of the 163,000 credits left on your brother's account. *Our advice: first listen together to one scene of the story in the game. If you like the voices, say yes. If not, change them now, while it is cheap.*
-2. **One app for both.** *Our advice: both play the app from your brother's Mac until you use the same Unreal.*
-3. **Internet play.** It needs a free Epic account, made by one of you. *Our advice: wait. Play at home first. From two houses, try a private network app; the guide explains it.*
-4. **Licenses.** *Our advice: nothing to do while only you two play. Before you give the game to strangers, go through the seven questions in [ASSETS.md](ASSETS.md), "For a person to decide".*
+## What the night is doing
+A newer version compiled without errors and has been running its tests since 11:45 p.m.
+- Did it finish? *(from the night)*
+- Bank job: *(from the night)*
+- New faces in the game: *(from the night)*
+- Speed: *(from the night)*
+- Pictures: *(from the night)*
 
-## 5. What happens next
-1. The new version is tested, and photographed, without anybody at the keyboard: *(from the night)*
-2. Errors are corrected. When it runs, it becomes the version you both play.
-3. The new faces go into the game.
-4. **We need you:** play for twenty minutes and tell us what is wrong or boring. That helps more than another night of work.
-5. After that: two Macs together, then the whole map as one app.
+Everything we made after that version is only written. It has not been compiled.
 
-Pictures: [the street at sunset](https://github.com/MatthewJBarnett/bonnie-and-clyde-game/blob/main/docs/unreal/shots/app1_street_sunset.jpg), [the bank](https://github.com/MatthewJBarnett/bonnie-and-clyde-game/blob/main/docs/unreal/shots/app1_bank_inside.jpg). New ones: *(from the night)*
+## What you have to decide
+1. **The voices of Clyde and Bonnie.** May we record the side jobs with them? That costs about 117,000 of the 163,000 credits that are left, and it cannot be undone. *Our advice: first listen together to one scene of the main story. If you don't like a voice, change it before we record more.*
+2. **Playing from two houses.** Must it work in version 1.0, or can it come in 1.1? One of you would have to set up a free Epic account, or both would install a private network program. *Our advice: 1.1. First the game has to work on two Macs at home.*
+
+## What happens next
+1. We read the results of the night and mend what failed.
+2. We make a new Grapevine app from the version that passed.
+3. You play it, first alone, then together.

@@ -88,7 +88,7 @@ what the game's own rule gives on average; signs, goods and people are those tha
 | West Dallas | 400 | 10 | 30 | 2.5 | 76 | 7.5 | 15 | 0.0 | 0.0 | 56 | 10 | 2.8 | 35 | 3 | 3.0 | 1.0 | **74** | 66 |
 | Gibsland | 843 | 8.4 | 6.5 | 1.2 | 19 | 9.1 | 7.1 | 2.4 | 5.2 | 23 | 12 | 1.2 | 34 | 5 | 0.4 | 0.2 | **62** | 41 |
 
-**What was done**, by data only and without a new model: 38 plain houses, sheds and empty lots became shops (`KIND_OF`), houses of Dallas and shops of Boise City that had been locked can be entered (`OPENED`), and weak streets got more on the
+**What was done**, by data only and without a new model: 38 plain houses, warehouses and empty lots became shops (`KIND_OF`), houses of Dallas and shops of Boise City that had been locked can be entered (`OPENED`), and weak streets got more on the
 pavement and in the gaps between the houses (`LIVELIER`), all in `world_buildings_lots.py`. Names: `building_names.js`; whoever had a name keeps it, except five garages in Dallas (`WAS` in `_assign.mjs`).
 
 | Stretch | Points | Houses to enter | Goods in windows | Things on the walk | People at work | % empty |

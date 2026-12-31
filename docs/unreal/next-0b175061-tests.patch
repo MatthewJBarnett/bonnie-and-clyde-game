@@ -1,0 +1,45 @@
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+index 9a332067..9ea9b6be 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+@@ -1421,6 +1421,11 @@ void FBCSliceBot::PlayHoldUp(const ABCMissionRun& Now, const FBCStageDef& Def)
+ 	if (T > 4.0 && Gun && !Gun->IsAimingWeapon())
+ 	{
+ 		Doubt = TEXT("the right button does not aim a gun");
++		if (FMath::Fmod(T, 4.0) < 0.3)
++		{
++			// As a person would: let go and press it again.
++			Release(EKeys::RightMouseButton);
++		}
+ 	}
+ }
+ 
+@@ -1456,6 +1461,13 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
+ 		if (T > 1.0)
+ 		{
+ 			Press(EKeys::RightMouseButton);
++			const IBCCombatantInterface* Gun = IBCCombatantInterface::Get(Mine());
++			if (T > 4.0 && Gun && !Gun->IsAimingWeapon() && FMath::Fmod(T, 4.0) < 0.3)
++			{
++				// As a person would: let go and press it again.
++				UE_LOG(LogBC, Display, TEXT("SLICE note: the right button is held and nobody aims, %.0f s"), T);
++				Release(EKeys::RightMouseButton);
++			}
+ 		}
+ 		const bool bFilled = Robbery && Robbery->Taken > 0 && Robbery->Taken >= FMath::RoundToInt64(Def.MinMoney * 100.0);
+ 		if (bFilled || T > 40.0)
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+index 0ae2a9b7..ea33766f 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+@@ -1917,7 +1917,9 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
+ 		{
+ 			const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
+ 			// The keeper is a person with a name, and is no clerk by trade when he got his body at another hour.
+-			if (Person && Person->IsAliveAndUp() && (Person->GetAIRole() == EBCAIRole::Clerk || Person->GetPersonId() == TEXT("abner_hobbs")) && Place->Contains(It->GetActorLocation(), 0.f))
++			if (Person && Person->IsAliveAndUp() && (Person->GetAIRole() == EBCAIRole::Clerk || Person->GetPersonId() == TEXT("abner_hobbs")) && Place->Contains(It->GetActorLocation(), 0.f)
++				// There are offices over the store, with clerks of their own: only whoever stands on the floor of the counter.
++				&& !Place->Marks.ContainsByPredicate([&It](const FBCMark& Mark) { return Mark.Kind == TEXT("counter") && FMath::Abs(Mark.Location.Z - It->GetActorLocation().Z) > 200.0; }))
+ 			{
+ 				Clerk = *It;
+ 			}

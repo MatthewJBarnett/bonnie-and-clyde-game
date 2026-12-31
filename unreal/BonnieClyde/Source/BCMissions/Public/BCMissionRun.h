@@ -143,6 +143,8 @@ public:
 	bool IsInScene(const APlayerState* Player) const;
 	/** What to do now, with a default for stages without a text. */
 	FString GetObjectiveText() const;
+	/** Takes out the two stars round the word that the instruments paint yellow, for a button or a list. Checked by tools/goal-stars.py. */
+	static FString NoStars(const FString& Goal) { return Goal.Replace(TEXT("*"), TEXT("")); }
 	/** Any machine: cast ids of everybody who plays along, in the order they joined, the computer's partner last. */
 	void GetParty(TArray<FName>& Out) const;
 	/** A text of this mission as this party reads it. */

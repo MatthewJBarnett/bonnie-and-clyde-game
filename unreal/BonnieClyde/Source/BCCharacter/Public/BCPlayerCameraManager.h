@@ -71,6 +71,9 @@ private:
 	FVector Pivot = FVector::ZeroVector;
 	/** Height of the feet as the eyes in the head take it. */
 	double FeetZ = 0.0;
+	void HideWhatWeAreIn(const ABCCharacter& Person, const FVector& Eye);
+	/** Hidden for this eye in this frame, because it is inside of them. */
+	TArray<TWeakObjectPtr<AActor>> InsideOf;
 	/** From the hips to the metal of the car they sit in; 0: high enough. */
 	TWeakObjectPtr<const AActor> RoofOf;
 	float Roof = 0.f;

@@ -2218,7 +2218,7 @@ void ABCMissionRun::StartGame(const FBCStageDef& Stage)
 	}
 	FBCMinigameRequest Request;
 	Request.Players.Add(First);
-	Request.Label = Words(Stage.Objective);
+	Request.Label = NoStars(Words(Stage.Objective));
 	if (!Games->ReadOptions(Stage.Game.ToString(), Stage.GameOptions, Request))
 	{
 		return;
@@ -2346,7 +2346,7 @@ bool ABCMissionRun::TickMinigame(const FBCStageDef& Stage, float DeltaSeconds)
 		if (Clock > 1.f && !IsValid(UsePoint))
 		{
 			MarkPlace(Goal, 0.f, EBCMarkerKind::Goal, FString());
-			OfferUse(NAME_None, Goal, GameState == 2 ? FString(TEXT("Try again")) : (Stage.Objective.IsEmpty() ? FString(TEXT("Begin")) : Words(Stage.Objective)), GameState == 2 ? 0.4f : 5.f, 320.f);
+			OfferUse(NAME_None, Goal, GameState == 2 ? FString(TEXT("Try again")) : (Stage.Objective.IsEmpty() ? FString(TEXT("Begin")) : NoStars(Words(Stage.Objective))), GameState == 2 ? 0.4f : 5.f, 320.f);
 		}
 		return false;
 

@@ -1,0 +1,25 @@
+# What is on the screen while one plays
+Matthew, 31 December 2026: "I just saw a HUD preview and it looked pretty wordy and not as intuitive as I'd like. I want everything to be as simple and intuitive as possible. Take that very seriously."
+**The picture to match: `shots/art/hud_goal.jpg`** (a drawing over pictures of the game; its map and bearings are examples). What is not in this list is not on the screen. Whoever wants more takes something else away.
+
+| | Where | When | Words |
+|---|---|---|---|
+| Small map with route, goal, police; N | bottom left | always | none |
+| Health, one thin bar | under the map | always | none |
+| Compass: a thin line with N, NE ..., the mark of the goal | top middle | always | letters only |
+| Mark over the goal | in the world | while there is a goal | "120 yd" |
+| Goal | bottom middle | five seconds when new, again on H or after 60 s without progress | two to six |
+| Button | at the thing itself | within 3 m, looking at it; one at a time | E and one to three |
+| Dot, cross while aiming | middle | gun in the hand | none |
+| Gun, "6 / 30" | top right | gun in the hand | numbers |
+| Money, "+ $20" | top right under it | three seconds when it changes; while in a shop | numbers |
+| Stars | top right | while wanted; blink out of sight | none |
+| Speed, damage of the car | nothing; smoke and sound say it | | none |
+| Help box | top left | once in a game for each thing, five seconds | at most ten |
+| Subtitles | above the goal, the goal hides | while somebody speaks | what is said; name only when one cannot see who speaks |
+| Friends | name over the head, small arrow at the edge | with friends | name |
+
+**Never**: two sentences; a list of keys; a sentence that tells where or how; titles over things ("OBJECTIVE", "HEALTH"); the place, date or weather; explanations; percentages; more than one button; more than three pieces of text at once; anything in the middle of the picture except dot and button.
+**Letters**: goal 38, button 27, numbers 30, small ones 21 at 900 lines, with a dark edge of 3. **Colours**: goal yellow, danger red, friends blue, all else cream.
+**The pages** (map, jobs, shop, settings, Esc) follow the same: one glance, one thing to do, the likely answer first and marked, no introduction.
+**Test**: somebody looks at a picture for two seconds and can say what to do.

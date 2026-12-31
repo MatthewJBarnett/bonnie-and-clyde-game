@@ -132,7 +132,7 @@ bool UBCMissionsComponent::GetMissionView(const APlayerState* Player, FBCMission
 	Out.Title = Run->Words(Def->Title);
 	Out.StageType = Stage ? FBCStageDef::TypeName(Stage->Type) : NAME_None;
 	// The stars around a word are for the instruments, which make it yellow.
-	Out.Objective = Run->GetObjectiveText().Replace(TEXT("*"), TEXT(""));
+	Out.Objective = ABCMissionRun::NoStars(Run->GetObjectiveText());
 	Out.Music = Run->Music;
 	Out.bStory = Def->bStory;
 	Out.bEncounter = Def->bEncounter;

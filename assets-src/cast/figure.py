@@ -6,14 +6,16 @@ from mathutils.bvhtree import BVHTree
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 nrm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 X = 'expression/units/caucasian/'
-MORPHS = {  # the nine shapes BCFaceComponent uses
+MORPHS = {  # the first nine are those BCFaceComponent uses; the last four are for fear and grief, a real smile or distrust, irony
  'blink': {X + 'eye-left-closure': 1, X + 'eye-right-closure': 1}, 'smile': {X + 'mouth-corner-puller': .85, X + 'mouth-elevation': .12, X + 'eye-left-slit': .25, X + 'eye-right-slit': .25},
  'frown': {X + 'mouth-depression': .8, X + 'eyebrows-left-inner-up': .25, X + 'eyebrows-right-inner-up': .25}, 'brow_up': {X + 'eyebrows-left-up': .7, X + 'eyebrows-right-up': .7},
  'brow_down': {X + 'eyebrows-left-down': .7, X + 'eyebrows-right-down': .7, X + 'nose-compression': .3}, 'eyes_wide': {X + 'eye-left-opened-up': .9, X + 'eye-right-opened-up': .9},
- 'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4}}
+ 'jaw_open': {X + 'mouth-open': .72}, 'lips_round': {X + 'mouth-pursing': .7, X + 'mouth-protusion': .4}, 'lips_wide': {X + 'mouth-retraction': .8, X + 'mouth-part-later': .4},
+ 'brow_sad': {X + 'eyebrows-left-inner-up': .9, X + 'eyebrows-right-inner-up': .9, X + 'eyebrows-left-down': .12, X + 'eyebrows-right-down': .12}, 'lids_narrow': {X + 'eye-left-slit|rise': .95, X + 'eye-right-slit|rise': .95, X + 'eye-left-slit': .10, X + 'eye-right-slit': .10},
+ 'mouth_corner_l': {X + 'mouth-corner-puller|l': .75, X + 'eye-left-slit': .12}, 'mouth_corner_r': {X + 'mouth-corner-puller|r': .75, X + 'eye-right-slit': .12}}  # name|l or |r: that side of the face alone; |rise: only what goes up, here the lower lids
 
 def linear_delta(p, names):
-    d = sum(base.target(n) * w for n, w in names.items()) * p.k; d = np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1); return d + shut(p, d) if names is MORPHS['blink'] and hasattr(p, 'lidring') else d
+    side = lambda n: (base.target(n.split('|')[0])[:, 1:2] > 0) * 1. if n.endswith('|rise') else ss(-.10, .16, base.base()[0][:, 0] * (1 if n.endswith('|l') else -1))[:, None] if '|' in n else 1.; d = sum(base.target(n.split('|')[0]) * side(n) * w for n, w in names.items()) * p.k; d = np.stack([d[:, 0], -d[:, 2], d[:, 1]], 1); return d + shut(p, d) if names is MORPHS['blink'] and hasattr(p, 'lidring') else d
 
 def shut(p, d):
     """larger eyes do not close all the way with the common blink: what is missing between the edges of the lids, three parts from above, one from below"""
@@ -150,8 +152,8 @@ def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun
     if not face: c = s.mix(s.mul(lid, .9), c, t(1.22, 1.02, .98))
     fk = s.mul(s.ramp(s.voro(300), .20, .08), s.ramp(s.noise(35, 2), .50, .66)); c = s.mix(M_(M_(fk, skin_), sun * .8), c, t(.66, .48, .36))
     if freckles: f2 = s.add(s.mul(s.ramp(s.voro(330), .34, .20), s.ramp(s.noise(60, 2), .40, .54)), s.mul(s.ramp(s.voro(520), .30, .16), s.ramp(s.noise(80, 2), .42, .56))); where = s.n('Clamp', 0, Value=P_(M_(nz, .75), M_(chk, 1.05)), Min=0., Max=1.); c = s.mix(M_(M_(f2, where), freckles), c, t(.56, .37, .26))
-    mole = s.mul(s.ramp(s.voro(38), .055, .035), s.ramp(s.noise(17, 1), .60, .64)); c = s.mix(s.mul(mole, .75), c, t(.30, .18, .14))
-    spot = s.mul(s.ramp(s.voro(75), .10, .05), s.ramp(s.noise(23, 1), .57, .61)); c = s.mix(s.mul(spot, .45), c, t(1.0, .52, .44))  # a few small blemishes
+    mole = s.mul(s.ramp(s.voro(38), .055, .035), s.ramp(s.noise(17, 1), .60, .64)); c = s.mix(M_(M_(mole, skin_), .75), c, t(.30, .18, .14))
+    spot = s.mul(s.ramp(s.voro(75), .10, .05), s.ramp(s.noise(23, 1), .57, .61)); c = s.mix(M_(M_(spot, skin_), .45), c, t(1.0, .52, .44))  # a few small blemishes
     hs = s.voro(2350, rnd=1.); hair = s.mul(s.ramp(hs, .42, .12), s.ramp(s.noise(700, 3, .7), .34, .62)); sb = s.mul(brd, beard); c = s.mix(s.mul(sb, .44), c, t(.72, .74, .78)); c = s.mix(s.mul(s.mul(sb, hair), .85), c, stubble)  # the shade of a shaved beard is hardly a colour: single hairs under the skin
     c = s.mix(s.mul(s.ramp(P_(sc, dev(n3, .85)), .30, 1.15), .86), c, tuple(np.array(hairc or stubble) * .8)); crack = s.ramp(s.math('ABSOLUTE', P_(s.noise(620, 2, .5, (1., .10, .12), .4), -.5)), .055, .0)
     if lips: pig = s.ramp(P_(lip, dev(n3, .8)), .25, 1.); c = s.mix(M_(M_(pig, P_(.72, P_(dev(n2, .5), M_(crack, -.14)))), .85), c, tuple(np.array(lips) * 1.12))

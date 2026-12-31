@@ -2,8 +2,8 @@
 Writes SourceArt/cast/<id>/body.glb (body, head, hair, clothes, one skeleton) and SourceArt/cast/<id>/hat_<name>.glb (rigid, in the space of the `hat` bone). Contract: docs/unreal/character.md and people.md. Lighter versions: levels.py."""
 import bpy, math, os, sys, time, json, numpy as np, kit
 from mathutils import Matrix
-OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
-SIZE = {'head': 4096, 'body': 2048, 'jacket': 4096, 'trousers': 4096, 'waistcoat': 2048, 'shirt': 1024, 'tie': 1024, 'shoes': 2048, 'boots': 2048, 'hat': 2048, 'top': 2048, 'skirt': 4096, 'breeches': 2048, 'belt': 512, 'scarf': 1024, 'stockings': 512}
+OUT = os.environ.get('CAST_OUT') or os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')  # CAST_OUT: another folder, for a trial
+SIZE = {'head': 4096, 'body': 2048, 'jacket': 2048, 'trousers': 2048, 'waistcoat': 2048, 'shirt': 1024, 'tie': 1024, 'shoes': 1024, 'boots': 1024, 'hat': 1024, 'top': 2048, 'skirt': 2048, 'breeches': 2048, 'belt': 512, 'scarf': 1024, 'stockings': 512}
 
 def axes():
     """how each bone is turned, the same for everybody: assets-src/characters/axes.json (docs/unreal/people.md)"""
@@ -65,7 +65,7 @@ def relief_of(high, low, size):
 
 def bake(o, matname, size, folder, sss=None, spec=.4, low=None):
     """replaces the painted materials of o by one with textures"""
-    t0 = time.time(); c = picture(o, 'color', size, 2); r = picture(o, 'rough', size, 2)[..., 0]; n = relief_of(o, low, size) if low else picture(o, 'normal', size, 2); orm = np.ones((size, size, 4), 'f4'); orm[..., 1] = r; orm[..., 2] = 0
+    t0 = time.time(); c = picture(o, 'color', size, 2); q = min(size, 2048); r = picture(o, 'rough', q, 2)[..., 0]; n = relief_of(o, low, size) if low else picture(o, 'normal', size, 2); orm = np.ones((q, q, 4), 'f4'); orm[..., 1] = r; orm[..., 2] = 0
     base = o.name.replace('.', '_'); C, N, M = keep(base + '_color', c, folder, True), keep(base + '_normal', n, folder, False, 96), keep(base + '_orm', orm, folder, False); old = bpy.data.materials.get(matname)
     if old: old.name = matname + '_painted'  # or the new one would be called .001
     if low: q = o.name; bpy.data.objects.remove(o); o = low; o.name = o.data.name = q
@@ -111,7 +111,7 @@ def export(who, p, parts, hats, scale=1.):
         if n != 'head': unwrap(o, n == 'body')
         parts[n] = bake(o, {'head': 'skin_head', 'body': 'skin_hands', 'shirt': 'cotton_shirt', 'tie': 'silk_tie', 'shoes': 'leather_shoes', 'boots': 'leather_boots', 'belt': 'leather_belt', 'top': 'cloth_top', 'skirt': 'cloth_skirt', 'scarf': 'silk_scarf', 'stockings': 'nylon_stockings'}.get(k, 'wool_' + k), max(256, int(SIZE.get(k, 1024) * scale)), folder, skin if k in ('head', 'body') else None, low=near if n == 'head' else None)
     light = levels.lighter(parts, extra, far)
-    parts['head'] = join_keyed('head', [parts['head'], *extra])
+    every = extra + [o for L in light for o in L['head']]; levels.palette(every, 'teeth', lambda m, o: m.startswith(('teeth', 'tongue'))); levels.palette(every, 'hair_brow', lambda m, o: m.startswith(('hair_', 'lash'))); parts['head'] = join_keyed('head', [parts['head'], *extra])
     for n, o in parts.items():
         o.parent = arm; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = arm; limit_weights(o)
     f = os.path.join(dst, 'body.glb'); kit.select([arm, *parts.values()]); arg = dict(export_format='GLB', use_selection=True, export_yup=True, export_image_format='AUTO', export_cameras=False, export_lights=False)

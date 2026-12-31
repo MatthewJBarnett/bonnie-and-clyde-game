@@ -73,6 +73,11 @@ protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
+	/** Ground a car can stand on, not a porch, and nobody and nothing where it would be. */
+	bool IsFreePlace(const FTransform& Place, FName Model, FVector& OutFloor) const;
+	/** Where a car comes back out of a saved game: where it stood, or the nearest place at the kerb if that is taken. */
+	FTransform FindFreePlace(const FTransform& Wanted, FName Model) const;
+
 	struct FMover
 	{
 		FVector Location;

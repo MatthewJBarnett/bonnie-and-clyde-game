@@ -1,0 +1,2306 @@
+{
+ "released": true,
+ "note": "What the first player did not hear: answers of people with a name, the police, the ten under fire, telephones, the bride. tools/voice-check.mjs --record, 31 December 2026",
+ "lines": [
+  {
+   "file": "vo_32ac15d4_man.wav",
+   "kind": "man",
+   "text": "You've robbed this store before! I remember your face!"
+  },
+  {
+   "file": "vo_1a6fc93d_man.wav",
+   "kind": "man",
+   "text": "Leave them alone, or I'll hit you!"
+  },
+  {
+   "file": "vo_be6043cb_man.wav",
+   "kind": "man",
+   "text": "You won't get my wallet!"
+  },
+  {
+   "file": "vo_0f1ad205_man.wav",
+   "kind": "man",
+   "text": "Get out of my town!"
+  },
+  {
+   "file": "vo_ed91935d_man.wav",
+   "kind": "man",
+   "text": "I was a soldier! I'm not afraid of you!"
+  },
+  {
+   "file": "vo_d7ddfe66_man.wav",
+   "kind": "man",
+   "text": "Drop that gun!"
+  },
+  {
+   "file": "vo_b51c5b50_man.wav",
+   "kind": "man",
+   "text": "Somebody has to stop you!"
+  },
+  {
+   "file": "vo_ef727f4e_man.wav",
+   "kind": "man",
+   "text": "You're up early. The stores don't open until eight."
+  },
+  {
+   "file": "vo_626d6a47_man.wav",
+   "kind": "man",
+   "text": "Good day. Are you staying at the hotel?"
+  },
+  {
+   "file": "vo_5014e949_man.wav",
+   "kind": "man",
+   "text": "Watch your step, please. The restaurant is on your right."
+  },
+  {
+   "file": "vo_ed3225a0_man.wav",
+   "kind": "man",
+   "text": "I am sorry, but the hotel is full."
+  },
+  {
+   "file": "vo_3978f788_man.wav",
+   "kind": "man",
+   "text": "I polish the brass before the guests come down."
+  },
+  {
+   "file": "vo_b8f8e412_man.wav",
+   "kind": "man",
+   "text": "Good evening. Please leave your coats and guns with me."
+  },
+  {
+   "file": "vo_924dbe78_man.wav",
+   "kind": "man",
+   "text": "Is everything all right here?"
+  },
+  {
+   "file": "vo_3e58bfd5_man.wav",
+   "kind": "man",
+   "text": "The telephone isn't working. Somebody's cut the line."
+  },
+  {
+   "file": "vo_9e95314d_man.wav",
+   "kind": "man",
+   "text": "Hello? Operator? There's no answer!"
+  },
+  {
+   "file": "vo_4487f8d2_man.wav",
+   "kind": "man",
+   "text": "The line's dead. We can't call for help!"
+  },
+  {
+   "file": "vo_d84f0bd7_man.wav",
+   "kind": "man",
+   "text": "I haven't seen any police today."
+  },
+  {
+   "file": "vo_53bd6ad2_man.wav",
+   "kind": "man",
+   "text": "It's quiet. I haven't seen a police car for hours."
+  },
+  {
+   "file": "vo_075be3bc_man.wav",
+   "kind": "man",
+   "text": "I don't think there are any police near here."
+  },
+  {
+   "file": "vo_b5e7230e_man.wav",
+   "kind": "man",
+   "text": "No, there's nobody from the police here."
+  },
+  {
+   "file": "vo_4494e0ff_man.wav",
+   "kind": "man",
+   "text": "There was a deputy here earlier, but he's gone."
+  },
+  {
+   "file": "vo_2099aedf_man.wav",
+   "kind": "man",
+   "text": "I saw a policeman yesterday, but not today."
+  },
+  {
+   "file": "vo_2fd730e2_man.wav",
+   "kind": "man",
+   "text": "Oh, my goodness. I think I know who that is."
+  },
+  {
+   "file": "vo_cb80b608_man.wav",
+   "kind": "man",
+   "text": "Don't stare at them. They might be armed."
+  },
+  {
+   "file": "vo_3b5c3ca2_man.wav",
+   "kind": "man",
+   "text": "We should tell somebody about this."
+  },
+  {
+   "file": "vo_41388852_man.wav",
+   "kind": "man",
+   "text": "I've seen your face before. Were you in the newsreel?"
+  },
+  {
+   "file": "vo_ad756a8e_man.wav",
+   "kind": "man",
+   "text": "You look just like that couple in the newspaper."
+  },
+  {
+   "file": "vo_6a2a366d_man.wav",
+   "kind": "man",
+   "text": "Operator, get me the police! It's an emergency!"
+  },
+  {
+   "file": "vo_5f7c8007_man.wav",
+   "kind": "man",
+   "text": "Where's the nearest telephone? Quickly!"
+  },
+  {
+   "file": "vo_3b2c2a43_man.wav",
+   "kind": "man",
+   "text": "I'm going to call the police!"
+  },
+  {
+   "file": "vo_5ec7120c_man.wav",
+   "kind": "man",
+   "text": "Stay here! I'll find a telephone!"
+  },
+  {
+   "file": "vo_2ee4f6eb_man.wav",
+   "kind": "man",
+   "text": "They've gone, everybody. You can get up now."
+  },
+  {
+   "file": "vo_173b42c1_man.wav",
+   "kind": "man",
+   "text": "Does anybody know the family? Somebody has to tell them."
+  },
+  {
+   "file": "vo_2df2a9b8_man.wav",
+   "kind": "man",
+   "text": "There's somebody lying there! Are they dead?"
+  },
+  {
+   "file": "vo_b9052e81_man.wav",
+   "kind": "man",
+   "text": "We need a doctor! Quickly!"
+  },
+  {
+   "file": "vo_56541344_man.wav",
+   "kind": "man",
+   "text": "Oh, no. There's so much blood."
+  },
+  {
+   "file": "vo_546300d1_man.wav",
+   "kind": "man",
+   "text": "Who did this? Did anybody see it?"
+  },
+  {
+   "file": "vo_7b93ef32_man.wav",
+   "kind": "man",
+   "text": "Did you know the person who's lying there?"
+  },
+  {
+   "file": "vo_49922259_man.wav",
+   "kind": "man",
+   "text": "I've rung the alarm! The police are on their way!"
+  },
+  {
+   "file": "vo_291ee289_man.wav",
+   "kind": "man",
+   "text": "Yes, they have guns! Please send somebody quickly!"
+  },
+  {
+   "file": "vo_f675a3d0_man.wav",
+   "kind": "man",
+   "text": "Is that the police? They're still here! Hurry!"
+  },
+  {
+   "file": "vo_c59dd027_man.wav",
+   "kind": "man",
+   "text": "How long will it take you? We need help now!"
+  },
+  {
+   "file": "vo_32ac15d4_woman.wav",
+   "kind": "woman",
+   "text": "You've robbed this store before! I remember your face!"
+  },
+  {
+   "file": "vo_1a6fc93d_woman.wav",
+   "kind": "woman",
+   "text": "Leave them alone, or I'll hit you!"
+  },
+  {
+   "file": "vo_be6043cb_woman.wav",
+   "kind": "woman",
+   "text": "You won't get my wallet!"
+  },
+  {
+   "file": "vo_0f1ad205_woman.wav",
+   "kind": "woman",
+   "text": "Get out of my town!"
+  },
+  {
+   "file": "vo_ed91935d_woman.wav",
+   "kind": "woman",
+   "text": "I was a soldier! I'm not afraid of you!"
+  },
+  {
+   "file": "vo_d7ddfe66_woman.wav",
+   "kind": "woman",
+   "text": "Drop that gun!"
+  },
+  {
+   "file": "vo_b51c5b50_woman.wav",
+   "kind": "woman",
+   "text": "Somebody has to stop you!"
+  },
+  {
+   "file": "vo_2d4fa3ee_woman.wav",
+   "kind": "woman",
+   "text": "Thank you. Please come again."
+  },
+  {
+   "file": "vo_27abacca_woman.wav",
+   "kind": "woman",
+   "text": "Goodbye. Come back soon."
+  },
+  {
+   "file": "vo_d0ed5347_woman.wav",
+   "kind": "woman",
+   "text": "Goodbye, and thank you for coming in."
+  },
+  {
+   "file": "vo_7bba775a_woman.wav",
+   "kind": "woman",
+   "text": "Is that everything? Goodbye, then."
+  },
+  {
+   "file": "vo_ef727f4e_woman.wav",
+   "kind": "woman",
+   "text": "You're up early. The stores don't open until eight."
+  },
+  {
+   "file": "vo_e5481495_woman.wav",
+   "kind": "woman",
+   "text": "I'm writing the death notices. Give me ten minutes."
+  },
+  {
+   "file": "vo_3a6844df_woman.wav",
+   "kind": "woman",
+   "text": "How did you hurt that, and when?"
+  },
+  {
+   "file": "vo_1a660fdb_woman.wav",
+   "kind": "woman",
+   "text": "I treat everybody, and that includes you. Sit down."
+  },
+  {
+   "file": "vo_d125cf61_woman.wav",
+   "kind": "woman",
+   "text": "I've been working since yesterday morning, so please be quick."
+  },
+  {
+   "file": "vo_243f27e2_woman.wav",
+   "kind": "woman",
+   "text": "Please speak quietly. Forty people are trying to sleep here."
+  },
+  {
+   "file": "vo_9dda586b_woman.wav",
+   "kind": "woman",
+   "text": "I've worked all night, dear, and I'm going to bed."
+  },
+  {
+   "file": "vo_2a51ab1f_woman.wav",
+   "kind": "woman",
+   "text": "I know you're a thief. Buy something or leave."
+  },
+  {
+   "file": "vo_fe62e0a3_woman.wav",
+   "kind": "woman",
+   "text": "Take a piece of ice for your neck. It's free."
+  },
+  {
+   "file": "vo_924dbe78_woman.wav",
+   "kind": "woman",
+   "text": "Is everything all right here?"
+  },
+  {
+   "file": "vo_3e58bfd5_woman.wav",
+   "kind": "woman",
+   "text": "The telephone isn't working. Somebody's cut the line."
+  },
+  {
+   "file": "vo_9e95314d_woman.wav",
+   "kind": "woman",
+   "text": "Hello? Operator? There's no answer!"
+  },
+  {
+   "file": "vo_4487f8d2_woman.wav",
+   "kind": "woman",
+   "text": "The line's dead. We can't call for help!"
+  },
+  {
+   "file": "vo_d84f0bd7_woman.wav",
+   "kind": "woman",
+   "text": "I haven't seen any police today."
+  },
+  {
+   "file": "vo_53bd6ad2_woman.wav",
+   "kind": "woman",
+   "text": "It's quiet. I haven't seen a police car for hours."
+  },
+  {
+   "file": "vo_075be3bc_woman.wav",
+   "kind": "woman",
+   "text": "I don't think there are any police near here."
+  },
+  {
+   "file": "vo_b5e7230e_woman.wav",
+   "kind": "woman",
+   "text": "No, there's nobody from the police here."
+  },
+  {
+   "file": "vo_4494e0ff_woman.wav",
+   "kind": "woman",
+   "text": "There was a deputy here earlier, but he's gone."
+  },
+  {
+   "file": "vo_2099aedf_woman.wav",
+   "kind": "woman",
+   "text": "I saw a policeman yesterday, but not today."
+  },
+  {
+   "file": "vo_2fd730e2_woman.wav",
+   "kind": "woman",
+   "text": "Oh, my goodness. I think I know who that is."
+  },
+  {
+   "file": "vo_cb80b608_woman.wav",
+   "kind": "woman",
+   "text": "Don't stare at them. They might be armed."
+  },
+  {
+   "file": "vo_3b5c3ca2_woman.wav",
+   "kind": "woman",
+   "text": "We should tell somebody about this."
+  },
+  {
+   "file": "vo_41388852_woman.wav",
+   "kind": "woman",
+   "text": "I've seen your face before. Were you in the newsreel?"
+  },
+  {
+   "file": "vo_ad756a8e_woman.wav",
+   "kind": "woman",
+   "text": "You look just like that couple in the newspaper."
+  },
+  {
+   "file": "vo_6a2a366d_woman.wav",
+   "kind": "woman",
+   "text": "Operator, get me the police! It's an emergency!"
+  },
+  {
+   "file": "vo_5f7c8007_woman.wav",
+   "kind": "woman",
+   "text": "Where's the nearest telephone? Quickly!"
+  },
+  {
+   "file": "vo_3b2c2a43_woman.wav",
+   "kind": "woman",
+   "text": "I'm going to call the police!"
+  },
+  {
+   "file": "vo_5ec7120c_woman.wav",
+   "kind": "woman",
+   "text": "Stay here! I'll find a telephone!"
+  },
+  {
+   "file": "vo_2ee4f6eb_woman.wav",
+   "kind": "woman",
+   "text": "They've gone, everybody. You can get up now."
+  },
+  {
+   "file": "vo_7263aeff_woman.wav",
+   "kind": "woman",
+   "text": "They took everything in the till! Call the police!"
+  },
+  {
+   "file": "vo_2b47b446_woman.wav",
+   "kind": "woman",
+   "text": "Why did you have to rob us? We're poor too."
+  },
+  {
+   "file": "vo_416902d7_woman.wav",
+   "kind": "woman",
+   "text": "We'll have to close the store if this happens again."
+  },
+  {
+   "file": "vo_b0569de6_woman.wav",
+   "kind": "woman",
+   "text": "It's all gone."
+  },
+  {
+   "file": "vo_bc92dd4c_woman.wav",
+   "kind": "woman",
+   "text": "Oh, Lord. The till's empty."
+  },
+  {
+   "file": "vo_7c3b79aa_woman.wav",
+   "kind": "woman",
+   "text": "Somebody get the marshal."
+  },
+  {
+   "file": "vo_173b42c1_woman.wav",
+   "kind": "woman",
+   "text": "Does anybody know the family? Somebody has to tell them."
+  },
+  {
+   "file": "vo_2df2a9b8_woman.wav",
+   "kind": "woman",
+   "text": "There's somebody lying there! Are they dead?"
+  },
+  {
+   "file": "vo_b9052e81_woman.wav",
+   "kind": "woman",
+   "text": "We need a doctor! Quickly!"
+  },
+  {
+   "file": "vo_56541344_woman.wav",
+   "kind": "woman",
+   "text": "Oh, no. There's so much blood."
+  },
+  {
+   "file": "vo_546300d1_woman.wav",
+   "kind": "woman",
+   "text": "Who did this? Did anybody see it?"
+  },
+  {
+   "file": "vo_7b93ef32_woman.wav",
+   "kind": "woman",
+   "text": "Did you know the person who's lying there?"
+  },
+  {
+   "file": "vo_49922259_woman.wav",
+   "kind": "woman",
+   "text": "I've rung the alarm! The police are on their way!"
+  },
+  {
+   "file": "vo_291ee289_woman.wav",
+   "kind": "woman",
+   "text": "Yes, they have guns! Please send somebody quickly!"
+  },
+  {
+   "file": "vo_f675a3d0_woman.wav",
+   "kind": "woman",
+   "text": "Is that the police? They're still here! Hurry!"
+  },
+  {
+   "file": "vo_c59dd027_woman.wav",
+   "kind": "woman",
+   "text": "How long will it take you? We need help now!"
+  },
+  {
+   "file": "vo_0c634cde_deputy.wav",
+   "kind": "deputy",
+   "text": "Those shots came from over there!"
+  },
+  {
+   "file": "vo_85054f98_deputy.wav",
+   "kind": "deputy",
+   "text": "Did you hear that? Come with me!"
+  },
+  {
+   "file": "vo_2126a09c_deputy.wav",
+   "kind": "deputy",
+   "text": "Was that a gun? I'm going to look."
+  },
+  {
+   "file": "vo_5400a3fa_deputy.wav",
+   "kind": "deputy",
+   "text": "Something's wrong over there."
+  },
+  {
+   "file": "vo_21d41795_deputy.wav",
+   "kind": "deputy",
+   "text": "Stay here, everybody. I'll go and see."
+  },
+  {
+   "file": "vo_e2cbb567_deputy.wav",
+   "kind": "deputy",
+   "text": "Those were shots! Call the station!"
+  },
+  {
+   "file": "vo_6bcfee09_deputy.wav",
+   "kind": "deputy",
+   "text": "You're robbing a policeman? You'll go to prison for that."
+  },
+  {
+   "file": "vo_d48a951e_deputy.wav",
+   "kind": "deputy",
+   "text": "They got away, but I'm sure I hit their car."
+  },
+  {
+   "file": "vo_364a0203_deputy.wav",
+   "kind": "deputy",
+   "text": "Good morning. Is everything all right?"
+  },
+  {
+   "file": "vo_4f8f2084_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep your hands where I can see them."
+  },
+  {
+   "file": "vo_7862b1ab_deputy.wav",
+   "kind": "deputy",
+   "text": "It's late to be out. What are you carrying?"
+  },
+  {
+   "file": "vo_c9425c29_deputy.wav",
+   "kind": "deputy",
+   "text": "Leave now, before I decide to arrest you."
+  },
+  {
+   "file": "vo_5da76779_deputy.wav",
+   "kind": "deputy",
+   "text": "What were they wearing? Try to remember."
+  },
+  {
+   "file": "vo_5d8f2d0c_deputy.wav",
+   "kind": "deputy",
+   "text": "Did they take anything?"
+  },
+  {
+   "file": "vo_375127e4_deputy.wav",
+   "kind": "deputy",
+   "text": "Please stay back, everybody."
+  },
+  {
+   "file": "vo_9ff851c9_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep looking."
+  },
+  {
+   "file": "vo_1e9014f5_deputy.wav",
+   "kind": "deputy",
+   "text": "Somebody go back and watch the road."
+  },
+  {
+   "file": "vo_1efe971c_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep your hands up."
+  },
+  {
+   "file": "vo_cdd44b94_deputy.wav",
+   "kind": "deputy",
+   "text": "Put the handcuffs on them."
+  },
+  {
+   "file": "vo_821c4096_deputy.wav",
+   "kind": "deputy",
+   "text": "Kneel down, slowly."
+  },
+  {
+   "file": "vo_e1441db6_deputy.wav",
+   "kind": "deputy",
+   "text": "Does anybody else have a gun? Tell me now."
+  },
+  {
+   "file": "vo_be59bca0_deputy.wav",
+   "kind": "deputy",
+   "text": "Don't move."
+  },
+  {
+   "file": "vo_f090a897_deputy.wav",
+   "kind": "deputy",
+   "text": "Turn around."
+  },
+  {
+   "file": "vo_bbfe3cfb_deputy.wav",
+   "kind": "deputy",
+   "text": "Look at me."
+  },
+  {
+   "file": "vo_cf256aa1_deputy.wav",
+   "kind": "deputy",
+   "text": "That's better. Don't move."
+  },
+  {
+   "file": "vo_2e5c5af5_deputy.wav",
+   "kind": "deputy",
+   "text": "We've been looking for you for a long time. Turn around."
+  },
+  {
+   "file": "vo_1d341de8_deputy.wav",
+   "kind": "deputy",
+   "text": "Put that gun down, slowly!"
+  },
+  {
+   "file": "vo_4d68edbd_deputy.wav",
+   "kind": "deputy",
+   "text": "No guns in the street!"
+  },
+  {
+   "file": "vo_4fec0ef7_deputy.wav",
+   "kind": "deputy",
+   "text": "Don't shoot! I'm putting my gun down."
+  },
+  {
+   "file": "vo_980b39e7_deputy.wav",
+   "kind": "deputy",
+   "text": "I give up! Don't shoot!"
+  },
+  {
+   "file": "vo_9f274cbf_deputy.wav",
+   "kind": "deputy",
+   "text": "All right! You win! Don't shoot me!"
+  },
+  {
+   "file": "vo_a0a6b8a7_deputy.wav",
+   "kind": "deputy",
+   "text": "My gun's on the ground! Please don't shoot!"
+  },
+  {
+   "file": "vo_8023d5f0_deputy.wav",
+   "kind": "deputy",
+   "text": "Don't shoot! I have a family!"
+  },
+  {
+   "file": "vo_f9d13465_deputy.wav",
+   "kind": "deputy",
+   "text": "I'm putting my hands up! Don't shoot!"
+  },
+  {
+   "file": "vo_5a329aec_deputy.wav",
+   "kind": "deputy",
+   "text": "I'm only doing my job! Please don't kill me!"
+  },
+  {
+   "file": "vo_17c344af_deputy.wav",
+   "kind": "deputy",
+   "text": "Take my gun. Just let me live."
+  },
+  {
+   "file": "vo_a03bad76_deputy.wav",
+   "kind": "deputy",
+   "text": "My gun's on the floor! Please let me go!"
+  },
+  {
+   "file": "vo_814b615d_deputy.wav",
+   "kind": "deputy",
+   "text": "They're down. Don't go near them until I say so."
+  },
+  {
+   "file": "vo_dc550f04_deputy.wav",
+   "kind": "deputy",
+   "text": "Is that the last one? Take their guns."
+  },
+  {
+   "file": "vo_ef73a68c_deputy.wav",
+   "kind": "deputy",
+   "text": "Stay on the ground!"
+  },
+  {
+   "file": "vo_ba33040f_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep your gun on them. I'll get the handcuffs."
+  },
+  {
+   "file": "vo_1ecc7917_deputy.wav",
+   "kind": "deputy",
+   "text": "I've never shot anybody before."
+  },
+  {
+   "file": "vo_5473bed1_deputy.wav",
+   "kind": "deputy",
+   "text": "Is he dead? I think he's dead."
+  },
+  {
+   "file": "vo_166c95f5_deputy.wav",
+   "kind": "deputy",
+   "text": "I had to shoot. You all saw it."
+  },
+  {
+   "file": "vo_e7ffa224_deputy.wav",
+   "kind": "deputy",
+   "text": "It's over. Call the undertaker."
+  },
+  {
+   "file": "vo_886ccff3_deputy.wav",
+   "kind": "deputy",
+   "text": "Get down! Get behind something!"
+  },
+  {
+   "file": "vo_b9418435_deputy.wav",
+   "kind": "deputy",
+   "text": "Stay down! They can see us!"
+  },
+  {
+   "file": "vo_2088de04_deputy.wav",
+   "kind": "deputy",
+   "text": "Don't stand in the open!"
+  },
+  {
+   "file": "vo_51a3805f_deputy.wav",
+   "kind": "deputy",
+   "text": "Get your head down!"
+  },
+  {
+   "file": "vo_904c5d40_deputy.wav",
+   "kind": "deputy",
+   "text": "Go around the side and get behind them!"
+  },
+  {
+   "file": "vo_c5954704_deputy.wav",
+   "kind": "deputy",
+   "text": "I'll go around to the left!"
+  },
+  {
+   "file": "vo_ea41c992_deputy.wav",
+   "kind": "deputy",
+   "text": "I'm going around the back!"
+  },
+  {
+   "file": "vo_b81f37c3_deputy.wav",
+   "kind": "deputy",
+   "text": "You keep them here! I'll go behind them!"
+  },
+  {
+   "file": "vo_6cd0f520_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep shooting so they can't move!"
+  },
+  {
+   "file": "vo_729e7806_deputy.wav",
+   "kind": "deputy",
+   "text": "Don't let them get up!"
+  },
+  {
+   "file": "vo_99de6d58_deputy.wav",
+   "kind": "deputy",
+   "text": "I'll keep them down! You move closer!"
+  },
+  {
+   "file": "vo_fa9de67a_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep firing!"
+  },
+  {
+   "file": "vo_48e823e0_deputy.wav",
+   "kind": "deputy",
+   "text": "Drive faster! They're getting away!"
+  },
+  {
+   "file": "vo_8c15f860_deputy.wav",
+   "kind": "deputy",
+   "text": "Our motor's overheating! We'll have to stop!"
+  },
+  {
+   "file": "vo_dd5263a9_deputy.wav",
+   "kind": "deputy",
+   "text": "I'm loading! Cover me!"
+  },
+  {
+   "file": "vo_830248d6_deputy.wav",
+   "kind": "deputy",
+   "text": "I'm out of bullets! Wait for me!"
+  },
+  {
+   "file": "vo_117f242b_deputy.wav",
+   "kind": "deputy",
+   "text": "I have to reload!"
+  },
+  {
+   "file": "vo_8bd705b2_deputy.wav",
+   "kind": "deputy",
+   "text": "Keep them busy while I load!"
+  },
+  {
+   "file": "vo_134fe441_deputy.wav",
+   "kind": "deputy",
+   "text": "My gun's empty!"
+  },
+  {
+   "file": "vo_785f2539_deputy.wav",
+   "kind": "deputy",
+   "text": "Give me a few seconds! I'm loading!"
+  },
+  {
+   "file": "vo_1fd49529_deputy.wav",
+   "kind": "deputy",
+   "text": "Get back! We need more men!"
+  },
+  {
+   "file": "vo_293293c2_deputy.wav",
+   "kind": "deputy",
+   "text": "We can't stay here! Get back!"
+  },
+  {
+   "file": "vo_b9509d40_deputy.wav",
+   "kind": "deputy",
+   "text": "I'm not dying here! Fall back!"
+  },
+  {
+   "file": "vo_c6863b59_deputy.wav",
+   "kind": "deputy",
+   "text": "Stop! Police!"
+  },
+  {
+   "file": "vo_7546091b_deputy.wav",
+   "kind": "deputy",
+   "text": "Put your hands up!"
+  },
+  {
+   "file": "vo_d5a274db_deputy.wav",
+   "kind": "deputy",
+   "text": "Stay right there!"
+  },
+  {
+   "file": "vo_499a70e4_deputy.wav",
+   "kind": "deputy",
+   "text": "Give yourselves up, and nobody gets shot!"
+  },
+  {
+   "file": "vo_620e8bb0_deputy.wav",
+   "kind": "deputy",
+   "text": "This is your last chance to give up!"
+  },
+  {
+   "file": "vo_6d8392e6_deputy.wav",
+   "kind": "deputy",
+   "text": "Stand still. We won't shoot if you don't move."
+  },
+  {
+   "file": "vo_90247420_deputy.wav",
+   "kind": "deputy",
+   "text": "Stop! Stay right there!"
+  },
+  {
+   "file": "vo_0996e102_deputy.wav",
+   "kind": "deputy",
+   "text": "Turn around, and let me see your hands!"
+  },
+  {
+   "file": "vo_ecd0a11e_deputy.wav",
+   "kind": "deputy",
+   "text": "Drop your gun, now!"
+  },
+  {
+   "file": "vo_cae2f915_deputy.wav",
+   "kind": "deputy",
+   "text": "Stop that! If you do it again, I'll arrest you."
+  },
+  {
+   "file": "vo_c08a26e6_deputy.wav",
+   "kind": "deputy",
+   "text": "I saw that! Stop right there!"
+  },
+  {
+   "file": "vo_5fe4073f_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Yes, I'm Bonnie Parker."
+  },
+  {
+   "file": "vo_d20b4f6f_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Somebody knows us."
+  },
+  {
+   "file": "vo_02034a9c_bonnie.wav",
+   "kind": "bonnie",
+   "text": "They're staring at us."
+  },
+  {
+   "file": "vo_d2f8d42b_bonnie.wav",
+   "kind": "bonnie",
+   "text": "You lead, honey. I'm right behind you."
+  },
+  {
+   "file": "vo_d91d1037_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm coming, honey. Not so fast in these heels!"
+  },
+  {
+   "file": "vo_06d1bf2c_bonnie.wav",
+   "kind": "bonnie",
+   "text": "All right, where are we going?"
+  },
+  {
+   "file": "vo_25dbd8d2_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm coming!"
+  },
+  {
+   "file": "vo_f3adee45_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Not so fast!"
+  },
+  {
+   "file": "vo_bec5f9c4_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'll be right here, honey. Please be careful."
+  },
+  {
+   "file": "vo_8c1948a2_bonnie.wav",
+   "kind": "bonnie",
+   "text": "All right, but don't leave me here too long."
+  },
+  {
+   "file": "vo_81c5301e_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Hurry back."
+  },
+  {
+   "file": "vo_1ac4401a_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'll watch the street."
+  },
+  {
+   "file": "vo_84815a53_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Get down behind this, quick!"
+  },
+  {
+   "file": "vo_9aedd2f2_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Get your head down, honey!"
+  },
+  {
+   "file": "vo_01e0ba79_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Come over here! There's room behind this for two!"
+  },
+  {
+   "file": "vo_b5869831_bonnie.wav",
+   "kind": "bonnie",
+   "text": "They're trying to get around behind us!"
+  },
+  {
+   "file": "vo_fac541e1_bonnie.wav",
+   "kind": "bonnie",
+   "text": "They nearly hit me! Shoot back!"
+  },
+  {
+   "file": "vo_35b22f8a_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm scared, but I'm all right! Keep going!"
+  },
+  {
+   "file": "vo_86d3e484_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Oh! They shot me! It hurts!"
+  },
+  {
+   "file": "vo_4d9dba01_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm hit! There's blood on my dress!"
+  },
+  {
+   "file": "vo_81ce8e2f_bonnie.wav",
+   "kind": "bonnie",
+   "text": "My arm! Oh, it hurts!"
+  },
+  {
+   "file": "vo_c3a5ed6c_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm hurt!"
+  },
+  {
+   "file": "vo_00454eed_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Honey, I'm hit!"
+  },
+  {
+   "file": "vo_4ec8ce91_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I've been shot and I can't stand up! Help me!"
+  },
+  {
+   "file": "vo_3531fb05_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Please come here quickly. I don't want to die."
+  },
+  {
+   "file": "vo_d325c842_clyde.wav",
+   "kind": "clyde",
+   "text": "Thanks. I didn't think you'd get to me in time."
+  },
+  {
+   "file": "vo_9a16af27_clyde.wav",
+   "kind": "clyde",
+   "text": "They know us. Let's go."
+  },
+  {
+   "file": "vo_ce311d2b_clyde.wav",
+   "kind": "clyde",
+   "text": "That man knows my face."
+  },
+  {
+   "file": "vo_ff498d09_clyde.wav",
+   "kind": "clyde",
+   "text": "You go first. I'll watch behind us."
+  },
+  {
+   "file": "vo_ab89b14c_clyde.wav",
+   "kind": "clyde",
+   "text": "I'm behind you. Keep to the wall."
+  },
+  {
+   "file": "vo_4e2dff04_clyde.wav",
+   "kind": "clyde",
+   "text": "All right, you lead. I'll watch the street."
+  },
+  {
+   "file": "vo_25d5d487_clyde.wav",
+   "kind": "clyde",
+   "text": "I'm behind you."
+  },
+  {
+   "file": "vo_20f7a6ec_clyde.wav",
+   "kind": "clyde",
+   "text": "After you."
+  },
+  {
+   "file": "vo_9782c344_clyde.wav",
+   "kind": "clyde",
+   "text": "All right. I'll stay here and watch the road."
+  },
+  {
+   "file": "vo_dd1da116_clyde.wav",
+   "kind": "clyde",
+   "text": "Don't be long. I don't like standing still."
+  },
+  {
+   "file": "vo_be725993_clyde.wav",
+   "kind": "clyde",
+   "text": "I'm staying here."
+  },
+  {
+   "file": "vo_f906ee74_clyde.wav",
+   "kind": "clyde",
+   "text": "Go on. I'm watching."
+  },
+  {
+   "file": "vo_5344f326_clyde.wav",
+   "kind": "clyde",
+   "text": "Stay down! I'll tell you when to move!"
+  },
+  {
+   "file": "vo_1d9a3a01_clyde.wav",
+   "kind": "clyde",
+   "text": "Get down and wait until they reload!"
+  },
+  {
+   "file": "vo_fb7db645_clyde.wav",
+   "kind": "clyde",
+   "text": "Get your heads down! They're shooting at us!"
+  },
+  {
+   "file": "vo_b8e8d319_clyde.wav",
+   "kind": "clyde",
+   "text": "Everybody get to the car! We can't win this!"
+  },
+  {
+   "file": "vo_832f9312_clyde.wav",
+   "kind": "clyde",
+   "text": "They got me in the arm! I can still drive!"
+  },
+  {
+   "file": "vo_bf0c25d0_clyde.wav",
+   "kind": "clyde",
+   "text": "I'm hit! It isn't bad! Keep going!"
+  },
+  {
+   "file": "vo_9e59cf0d_clyde.wav",
+   "kind": "clyde",
+   "text": "They shot me in the leg! I can still walk!"
+  },
+  {
+   "file": "vo_f3362b5c_clyde.wav",
+   "kind": "clyde",
+   "text": "That hurt!"
+  },
+  {
+   "file": "vo_14cde7f3_clyde.wav",
+   "kind": "clyde",
+   "text": "It's only my arm!"
+  },
+  {
+   "file": "vo_7ceac817_clyde.wav",
+   "kind": "clyde",
+   "text": "I can't get up! Take the car keys and go!"
+  },
+  {
+   "file": "vo_84130eb1_clyde.wav",
+   "kind": "clyde",
+   "text": "I'm bleeding badly. Somebody help me up!"
+  },
+  {
+   "file": "vo_a367bc2b_buck.wav",
+   "kind": "buck",
+   "text": "Yes, ma'am, I'm Buck Barrow. Clyde's my little brother."
+  },
+  {
+   "file": "vo_39dffb30_buck.wav",
+   "kind": "buck",
+   "text": "You go ahead, and I'll be right behind you."
+  },
+  {
+   "file": "vo_cfdc97d0_buck.wav",
+   "kind": "buck",
+   "text": "I'm coming, I'm coming!"
+  },
+  {
+   "file": "vo_dd4213b6_buck.wav",
+   "kind": "buck",
+   "text": "You know the way, so you lead."
+  },
+  {
+   "file": "vo_9a16cb8d_buck.wav",
+   "kind": "buck",
+   "text": "I'll wait here. I need to sit down anyway."
+  },
+  {
+   "file": "vo_11722e5f_buck.wav",
+   "kind": "buck",
+   "text": "I'll stay here. Shout if you need me."
+  },
+  {
+   "file": "vo_478b7c9d_buck.wav",
+   "kind": "buck",
+   "text": "Take your time. I'm not going anywhere."
+  },
+  {
+   "file": "vo_35eb0636_buck.wav",
+   "kind": "buck",
+   "text": "Get behind me! I'll keep them off you!"
+  },
+  {
+   "file": "vo_5b32b3f2_buck.wav",
+   "kind": "buck",
+   "text": "Everybody down! Now!"
+  },
+  {
+   "file": "vo_f0fd0ad1_buck.wav",
+   "kind": "buck",
+   "text": "Stay behind me and keep low!"
+  },
+  {
+   "file": "vo_359bcd83_buck.wav",
+   "kind": "buck",
+   "text": "Come on, boys! I'm over here! Shoot at me!"
+  },
+  {
+   "file": "vo_c33c24b8_buck.wav",
+   "kind": "buck",
+   "text": "I've got this side! You watch the other one!"
+  },
+  {
+   "file": "vo_1440ccfa_buck.wav",
+   "kind": "buck",
+   "text": "You all go! I'll hold them here!"
+  },
+  {
+   "file": "vo_66434242_buck.wav",
+   "kind": "buck",
+   "text": "Ow! They got me in the side!"
+  },
+  {
+   "file": "vo_6d456ad4_buck.wav",
+   "kind": "buck",
+   "text": "They hit me! I'm still on my feet!"
+  },
+  {
+   "file": "vo_08f5c97f_buck.wav",
+   "kind": "buck",
+   "text": "That one got my shoulder!"
+  },
+  {
+   "file": "vo_9d6d5700_buck.wav",
+   "kind": "buck",
+   "text": "I'm roasting. Pass me that water, please."
+  },
+  {
+   "file": "vo_793cb009_buck.wav",
+   "kind": "buck",
+   "text": "I'm shot, and my legs won't hold me up."
+  },
+  {
+   "file": "vo_cec4ddd0_blanche.wav",
+   "kind": "blanche",
+   "text": "Thank you. Is everybody else all right?"
+  },
+  {
+   "file": "vo_e4ede2b8_blanche.wav",
+   "kind": "blanche",
+   "text": "You're mistaken. I'm just a housewife, visiting my sister."
+  },
+  {
+   "file": "vo_09317010_blanche.wav",
+   "kind": "blanche",
+   "text": "I'm coming. Please don't walk so fast."
+  },
+  {
+   "file": "vo_44623752_blanche.wav",
+   "kind": "blanche",
+   "text": "All right. Please tell me where we're going."
+  },
+  {
+   "file": "vo_6ceddcac_blanche.wav",
+   "kind": "blanche",
+   "text": "I'm right behind you. Don't lose me."
+  },
+  {
+   "file": "vo_75a60066_blanche.wav",
+   "kind": "blanche",
+   "text": "Please come back quickly. I don't like being alone here."
+  },
+  {
+   "file": "vo_96b6c00a_blanche.wav",
+   "kind": "blanche",
+   "text": "All right, I'll wait. Please be careful."
+  },
+  {
+   "file": "vo_c42ac6e7_blanche.wav",
+   "kind": "blanche",
+   "text": "Get down here! Watch out for the broken glass!"
+  },
+  {
+   "file": "vo_7ecb15bd_blanche.wav",
+   "kind": "blanche",
+   "text": "Get down! Please, get down!"
+  },
+  {
+   "file": "vo_015d93d9_blanche.wav",
+   "kind": "blanche",
+   "text": "Stay behind this wall with me!"
+  },
+  {
+   "file": "vo_13607738_blanche.wav",
+   "kind": "blanche",
+   "text": "Oh, Lord, they're shooting at us again!"
+  },
+  {
+   "file": "vo_4b3a7ce1_blanche.wav",
+   "kind": "blanche",
+   "text": "Please stop shooting! There are families living here!"
+  },
+  {
+   "file": "vo_e43de016_blanche.wav",
+   "kind": "blanche",
+   "text": "I can't shoot anybody! I'll watch the door for you!"
+  },
+  {
+   "file": "vo_8d8a3d44_blanche.wav",
+   "kind": "blanche",
+   "text": "I've been shot! Buck, I'm bleeding!"
+  },
+  {
+   "file": "vo_5ec96eb4_blanche.wav",
+   "kind": "blanche",
+   "text": "Oh! I've been hit!"
+  },
+  {
+   "file": "vo_994ed99d_blanche.wav",
+   "kind": "blanche",
+   "text": "My hand! They shot my hand!"
+  },
+  {
+   "file": "vo_0492c99f_blanche.wav",
+   "kind": "blanche",
+   "text": "I feel faint. Could we please stop in the shade?"
+  },
+  {
+   "file": "vo_82c94408_blanche.wav",
+   "kind": "blanche",
+   "text": "Buck, please help me! I can't get up!"
+  },
+  {
+   "file": "vo_07115422_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Thanks, pal. I owe you one for that."
+  },
+  {
+   "file": "vo_96e146ce_dillinger.wav",
+   "kind": "dillinger",
+   "text": "That's right, I'm John Dillinger. How do you do?"
+  },
+  {
+   "file": "vo_860e6d51_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Lead the way. I'm right behind you."
+  },
+  {
+   "file": "vo_26e0806f_dillinger.wav",
+   "kind": "dillinger",
+   "text": "All right, pal. You know the way."
+  },
+  {
+   "file": "vo_250b55e7_dillinger.wav",
+   "kind": "dillinger",
+   "text": "I'll stay here. Two minutes, no more."
+  },
+  {
+   "file": "vo_f1f0d6db_dillinger.wav",
+   "kind": "dillinger",
+   "text": "All right. I'll whistle if I see any police."
+  },
+  {
+   "file": "vo_0d291f67_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Stay low! They're aiming too high!"
+  },
+  {
+   "file": "vo_27522b07_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Keep moving! It's harder for them to hit you!"
+  },
+  {
+   "file": "vo_0ef86213_dillinger.wav",
+   "kind": "dillinger",
+   "text": "They got me in the shoulder! I can still shoot!"
+  },
+  {
+   "file": "vo_b355207c_dillinger.wav",
+   "kind": "dillinger",
+   "text": "I'm hit! Keep moving!"
+  },
+  {
+   "file": "vo_a4463da2_dillinger.wav",
+   "kind": "dillinger",
+   "text": "That one got my arm! I'm all right!"
+  },
+  {
+   "file": "vo_8a10c7ec_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Let's go to a movie. The theater has cold air."
+  },
+  {
+   "file": "vo_965fcf8c_dillinger.wav",
+   "kind": "dillinger",
+   "text": "I'm hit, and I can't get up!"
+  },
+  {
+   "file": "vo_0a660c29_floyd.wav",
+   "kind": "floyd",
+   "text": "I'm coming, neighbor."
+  },
+  {
+   "file": "vo_ec771cd7_floyd.wav",
+   "kind": "floyd",
+   "text": "You lead. I'll keep my eyes open."
+  },
+  {
+   "file": "vo_25b6be35_floyd.wav",
+   "kind": "floyd",
+   "text": "I'll sit here on the step until you get back."
+  },
+  {
+   "file": "vo_f7f7aade_floyd.wav",
+   "kind": "floyd",
+   "text": "I'll wait here. Nobody looks twice at a farmer."
+  },
+  {
+   "file": "vo_5e9384b0_floyd.wav",
+   "kind": "floyd",
+   "text": "All right. Call me if there's trouble."
+  },
+  {
+   "file": "vo_666038fd_floyd.wav",
+   "kind": "floyd",
+   "text": "Keep down, neighbor! They're still shooting!"
+  },
+  {
+   "file": "vo_f37eacc5_floyd.wav",
+   "kind": "floyd",
+   "text": "Get behind that wall and stay there!"
+  },
+  {
+   "file": "vo_d3ba3ffd_floyd.wav",
+   "kind": "floyd",
+   "text": "Go home, boys! I don't want to shoot you!"
+  },
+  {
+   "file": "vo_9cda8015_floyd.wav",
+   "kind": "floyd",
+   "text": "Don't shoot toward that house! There's a family inside!"
+  },
+  {
+   "file": "vo_e5479b60_floyd.wav",
+   "kind": "floyd",
+   "text": "They got me in the ankle! I can still walk!"
+  },
+  {
+   "file": "vo_a0ce1b34_floyd.wav",
+   "kind": "floyd",
+   "text": "I'm shot, but I can keep going!"
+  },
+  {
+   "file": "vo_ce1410d1_floyd.wav",
+   "kind": "floyd",
+   "text": "They hit me in the arm!"
+  },
+  {
+   "file": "vo_1ec9868c_floyd.wav",
+   "kind": "floyd",
+   "text": "I'm hit! I can't stand on this leg!"
+  },
+  {
+   "file": "vo_3018118c_nelson.wav",
+   "kind": "nelson",
+   "text": "Okay, I'm up. Don't tell anybody that I needed help."
+  },
+  {
+   "file": "vo_1e60a960_nelson.wav",
+   "kind": "nelson",
+   "text": "All right, I'm coming! Walk faster!"
+  },
+  {
+   "file": "vo_40f9ac6e_nelson.wav",
+   "kind": "nelson",
+   "text": "Fine, you lead. Don't get us lost."
+  },
+  {
+   "file": "vo_a74a06c3_nelson.wav",
+   "kind": "nelson",
+   "text": "I'm behind you! Go!"
+  },
+  {
+   "file": "vo_1f99e80c_nelson.wav",
+   "kind": "nelson",
+   "text": "You want me to wait here? Fine, but hurry up!"
+  },
+  {
+   "file": "vo_e2d8a202_nelson.wav",
+   "kind": "nelson",
+   "text": "I hate waiting. Be quick!"
+  },
+  {
+   "file": "vo_ba7a2ca6_nelson.wav",
+   "kind": "nelson",
+   "text": "All right, but I'm not staying here all day!"
+  },
+  {
+   "file": "vo_e1afab6b_nelson.wav",
+   "kind": "nelson",
+   "text": "Get down, or you'll get shot!"
+  },
+  {
+   "file": "vo_db37d6a2_nelson.wav",
+   "kind": "nelson",
+   "text": "Get your head down, stupid!"
+  },
+  {
+   "file": "vo_947f19f4_nelson.wav",
+   "kind": "nelson",
+   "text": "Get over here! You're standing in the open!"
+  },
+  {
+   "file": "vo_137c1add_nelson.wav",
+   "kind": "nelson",
+   "text": "Come on! Come out and fight me!"
+  },
+  {
+   "file": "vo_777c16e1_nelson.wav",
+   "kind": "nelson",
+   "text": "You shot me! I'll kill you for that!"
+  },
+  {
+   "file": "vo_2b642d82_nelson.wav",
+   "kind": "nelson",
+   "text": "They hit me! I'll get them for that!"
+  },
+  {
+   "file": "vo_d5d7a22c_nelson.wav",
+   "kind": "nelson",
+   "text": "It's only my arm! Keep shooting!"
+  },
+  {
+   "file": "vo_897f003d_nelson.wav",
+   "kind": "nelson",
+   "text": "It's hot, and somebody's humming. Stop humming!"
+  },
+  {
+   "file": "vo_e2122902_nelson.wav",
+   "kind": "nelson",
+   "text": "I'm hit! Somebody get over here and help me up!"
+  },
+  {
+   "file": "vo_8ff068e9_nelson.wav",
+   "kind": "nelson",
+   "text": "Tell Helen I'm sorry!"
+  },
+  {
+   "file": "vo_cc72624b_kelly.wav",
+   "kind": "kelly",
+   "text": "Yes, I'm Machine Gun Kelly! Would you like my autograph?"
+  },
+  {
+   "file": "vo_b3eb4710_kelly.wav",
+   "kind": "kelly",
+   "text": "I'm right behind you. You first, please."
+  },
+  {
+   "file": "vo_610f4233_kelly.wav",
+   "kind": "kelly",
+   "text": "All right. Are you sure it's safe?"
+  },
+  {
+   "file": "vo_fcc9547b_kelly.wav",
+   "kind": "kelly",
+   "text": "I'll guard this spot. Shout if you need me."
+  },
+  {
+   "file": "vo_9181c1b5_kelly.wav",
+   "kind": "kelly",
+   "text": "Me? Alone? All right, but hurry back."
+  },
+  {
+   "file": "vo_401b561a_kelly.wav",
+   "kind": "kelly",
+   "text": "I'll stay here and look dangerous."
+  },
+  {
+   "file": "vo_8f979739_kelly.wav",
+   "kind": "kelly",
+   "text": "Come over here! They can't hit us behind this!"
+  },
+  {
+   "file": "vo_4c88b9c9_kelly.wav",
+   "kind": "kelly",
+   "text": "Get down! They're really shooting!"
+  },
+  {
+   "file": "vo_5bea1c3a_kelly.wav",
+   "kind": "kelly",
+   "text": "Is there room behind there for me too?"
+  },
+  {
+   "file": "vo_73322394_kelly.wav",
+   "kind": "kelly",
+   "text": "I'm Machine Gun Kelly! You should give up now!"
+  },
+  {
+   "file": "vo_d6ac6fd9_kelly.wav",
+   "kind": "kelly",
+   "text": "I'll keep them busy! You find us a way out!"
+  },
+  {
+   "file": "vo_635c753e_kelly.wav",
+   "kind": "kelly",
+   "text": "They're still coming! Why aren't they scared of me?"
+  },
+  {
+   "file": "vo_7e3afd71_kelly.wav",
+   "kind": "kelly",
+   "text": "Stay behind me! I can't aim this thing very well!"
+  },
+  {
+   "file": "vo_78c5e7c6_kelly.wav",
+   "kind": "kelly",
+   "text": "They shot me! They really shot me!"
+  },
+  {
+   "file": "vo_9ec9cab6_kelly.wav",
+   "kind": "kelly",
+   "text": "I'm hit! Is it deep? I can't look!"
+  },
+  {
+   "file": "vo_69ae3293_kelly.wav",
+   "kind": "kelly",
+   "text": "Ow! They shot my arm!"
+  },
+  {
+   "file": "vo_c1277152_kelly.wav",
+   "kind": "kelly",
+   "text": "I'm shot! I need some help over here!"
+  },
+  {
+   "file": "vo_27af5da1_kelly.wav",
+   "kind": "kelly",
+   "text": "Is it bad? Don't let Kathryn see me like this!"
+  },
+  {
+   "file": "vo_69663685_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Thank you, dear. Now fetch my bag for me."
+  },
+  {
+   "file": "vo_92050c09_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "You must be mistaken, officer. I'm only a grandmother."
+  },
+  {
+   "file": "vo_b278f77b_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "I'm coming, but don't go too fast. My knees hurt."
+  },
+  {
+   "file": "vo_3f56e728_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Wait for me, dear. I'm not as young as you."
+  },
+  {
+   "file": "vo_2bbd8ed2_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "All right, I'm behind you."
+  },
+  {
+   "file": "vo_9f36061f_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "I'll wait here, dear. Be careful."
+  },
+  {
+   "file": "vo_0e20f263_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "All right. I'll watch the street for you."
+  },
+  {
+   "file": "vo_f8861302_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Heads down, all of you!"
+  },
+  {
+   "file": "vo_a52dcc0c_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Stay behind that wall, dear, and don't be brave!"
+  },
+  {
+   "file": "vo_260f093a_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "You should be ashamed, shooting at a woman my age!"
+  },
+  {
+   "file": "vo_48e58919_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "They shot me in the hip!"
+  },
+  {
+   "file": "vo_17edcf2d_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "They shot me! At my age!"
+  },
+  {
+   "file": "vo_14c2d03f_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "My arm! Somebody bring me a clean cloth!"
+  },
+  {
+   "file": "vo_463225f6_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "I've fallen, and I can't get up on my own!"
+  },
+  {
+   "file": "vo_7d45bc93_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Look after the others first! Then come and help me!"
+  },
+  {
+   "file": "vo_31674bee_st_clair.wav",
+   "kind": "st_clair",
+   "text": "You go first, please. I will watch who follows us."
+  },
+  {
+   "file": "vo_38d3d661_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Very well. I am behind you."
+  },
+  {
+   "file": "vo_d904af7c_st_clair.wav",
+   "kind": "st_clair",
+   "text": "I am coming. Do not run, please. It draws attention."
+  },
+  {
+   "file": "vo_3d4d1970_st_clair.wav",
+   "kind": "st_clair",
+   "text": "I shall wait here. Please do not be late."
+  },
+  {
+   "file": "vo_a267c812_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Very well. I will stay here and watch the door."
+  },
+  {
+   "file": "vo_0a580682_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Keep your head down, please!"
+  },
+  {
+   "file": "vo_30d24e74_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Come behind this wall, quickly!"
+  },
+  {
+   "file": "vo_4b918638_st_clair.wav",
+   "kind": "st_clair",
+   "text": "You there! Stop shooting at us at once!"
+  },
+  {
+   "file": "vo_6ca73022_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Mon Dieu! They have shot me in the arm!"
+  },
+  {
+   "file": "vo_0458a1b6_st_clair.wav",
+   "kind": "st_clair",
+   "text": "They have hit me! It is only my shoulder."
+  },
+  {
+   "file": "vo_3bf3083a_st_clair.wav",
+   "kind": "st_clair",
+   "text": "I am bleeding! Give me your handkerchief!"
+  },
+  {
+   "file": "vo_a96f151d_st_clair.wav",
+   "kind": "st_clair",
+   "text": "I am hurt. Please help me to stand."
+  },
+  {
+   "file": "vo_f302c85c_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Do not leave me here! I will pay you well!"
+  },
+  {
+   "file": "vo_ec6b2c0c_old_man.wav",
+   "kind": "old_man",
+   "text": "I won't sell you anything. Please leave my store."
+  },
+  {
+   "file": "vo_f856078d_old_man.wav",
+   "kind": "old_man",
+   "text": "Keep your bullets dry, or they won't fire."
+  },
+  {
+   "file": "vo_eee3bf7c_old_man.wav",
+   "kind": "old_man",
+   "text": "Are you driving to Dallas? There's only one road."
+  },
+  {
+   "file": "vo_1287d35e_worker.wav",
+   "kind": "worker",
+   "text": "Careful, there's a baggage cart coming behind you."
+  },
+  {
+   "file": "vo_2f109485_worker.wav",
+   "kind": "worker",
+   "text": "You can't be here without a ticket."
+  },
+  {
+   "file": "vo_9cbd5abf_worker.wav",
+   "kind": "worker",
+   "text": "I've been loading trunks since five this morning."
+  },
+  {
+   "file": "vo_58ea67f9_worker.wav",
+   "kind": "worker",
+   "text": "These crates are twice as heavy when they're wet."
+  },
+  {
+   "file": "vo_b55bfa48_young_woman.wav",
+   "kind": "young_woman",
+   "text": "I sang until three this morning. Please talk quietly."
+  },
+  {
+   "file": "vo_818fd102_young_woman.wav",
+   "kind": "young_woman",
+   "text": "We don't open until noon. I worked late last night."
+  },
+  {
+   "file": "vo_d5158e61_young_woman.wav",
+   "kind": "young_woman",
+   "text": "I'm working. Please leave me alone."
+  },
+  {
+   "file": "vo_5a280406_bride.wav",
+   "who": "bride",
+   "text": "My tire is flat, and I'm supposed to be getting married in half an hour."
+  },
+  {
+   "file": "vo_d960a8ae_bride.wav",
+   "who": "bride",
+   "text": "There are a hundred and ten people waiting for me in the church. Can you look at the wheel?"
+  },
+  {
+   "file": "vo_919d6c0c_bride.wav",
+   "who": "bride",
+   "text": "And please tell me it will take an hour to repair. Two would be better."
+  },
+  {
+   "file": "vo_fadae901_bride.wav",
+   "who": "bride",
+   "text": "You won't find a nail in it. I have it here in my glove. I made the hole myself, because I don't want to get to the church."
+  },
+  {
+   "file": "vo_51dd0962_bride.wav",
+   "who": "bride",
+   "text": "He isn't a bad man. He owns two feed stores, and my father chose him. But I don't love him."
+  },
+  {
+   "file": "vo_fc971b42_bride.wav",
+   "who": "bride",
+   "text": "Perhaps you're right, and I'm only nervous. I'll go to the church."
+  },
+  {
+   "file": "vo_a382d248_bride.wav",
+   "who": "bride",
+   "text": "Thank you. If I'd stayed here because of a tire, I would never have been sure what I wanted."
+  },
+  {
+   "file": "vo_b247c1d8_bride.wav",
+   "who": "bride",
+   "text": "I'm really doing it! I've never even been to Dallas by myself."
+  },
+  {
+   "file": "vo_6733d1a8_bride.wav",
+   "who": "bride",
+   "text": "I'll send him a letter tonight. He ought to know why I didn't come."
+  },
+  {
+   "file": "vo_8d6dac6f_bride.wav",
+   "who": "bride",
+   "text": "I can go anywhere I want! I think I'll stay here in Dallas and look for work."
+  },
+  {
+   "file": "vo_421a8b2e_bride.wav",
+   "who": "bride",
+   "text": "Nobody has let me decide anything for a year. My father did, and then my fiance did."
+  },
+  {
+   "file": "vo_5080bc0b_bride.wav",
+   "who": "bride",
+   "text": "Then I've decided. I'm not getting married. Show me how to put this wheel on, and I'll drive myself to Dallas."
+  },
+  {
+   "file": "vo_44673435_man.wav",
+   "kind": "man",
+   "text": "I'm Knuckles Doyle. I run the gym in Dallas."
+  },
+  {
+   "file": "vo_2e7d4263_man.wav",
+   "kind": "man",
+   "text": "Call the police, somebody!"
+  },
+  {
+   "file": "vo_cc5f8811_man.wav",
+   "kind": "man",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_man.wav",
+   "kind": "man",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_man.wav",
+   "kind": "man",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_425b6482_man.wav",
+   "kind": "man",
+   "text": "Run! Get inside!"
+  },
+  {
+   "file": "vo_1e2ede43_man.wav",
+   "kind": "man",
+   "text": "Don't stop! Keep running!"
+  },
+  {
+   "file": "vo_ea4452e3_man.wav",
+   "kind": "man",
+   "text": "Oh, Lord! Is that thing loaded?"
+  },
+  {
+   "file": "vo_2f4bbf62_man.wav",
+   "kind": "man",
+   "text": "Please, I haven't done anything to you!"
+  },
+  {
+   "file": "vo_9351a585_man.wav",
+   "kind": "man",
+   "text": "Is this a robbery? Take what you want!"
+  },
+  {
+   "file": "vo_b04b7e80_man.wav",
+   "kind": "man",
+   "text": "I'm lying down! I'm not looking at you!"
+  },
+  {
+   "file": "vo_e34867b0_man.wav",
+   "kind": "man",
+   "text": "Stay down! Don't lift your head!"
+  },
+  {
+   "file": "vo_5abfb835_man.wav",
+   "kind": "man",
+   "text": "When will the police get here?"
+  },
+  {
+   "file": "vo_5d521a38_man.wav",
+   "kind": "man",
+   "text": "Use your brakes!"
+  },
+  {
+   "file": "vo_5e366f77_man.wav",
+   "kind": "man",
+   "text": "Stop! Stop!"
+  },
+  {
+   "file": "vo_cc5f8811_young_man.wav",
+   "kind": "young_man",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_young_man.wav",
+   "kind": "young_man",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_young_man.wav",
+   "kind": "young_man",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_1e2ede43_young_man.wav",
+   "kind": "young_man",
+   "text": "Don't stop! Keep running!"
+  },
+  {
+   "file": "vo_8e37a8a4_young_man.wav",
+   "kind": "young_man",
+   "text": "Don't shoot! I'll keep my hands where you can see them!"
+  },
+  {
+   "file": "vo_11706c19_young_man.wav",
+   "kind": "young_man",
+   "text": "Be careful with that! Somebody could get killed!"
+  },
+  {
+   "file": "vo_bc99a89a_young_man.wav",
+   "kind": "young_man",
+   "text": "Please stop shooting! Please stop!"
+  },
+  {
+   "file": "vo_50ef8aee_young_man.wav",
+   "kind": "young_man",
+   "text": "Somebody help us! Please!"
+  },
+  {
+   "file": "vo_ab1359af_young_man.wav",
+   "kind": "young_man",
+   "text": "I can't move! I'm too scared!"
+  },
+  {
+   "file": "vo_022b4824_young_man.wav",
+   "kind": "young_man",
+   "text": "Look at the road when you drive!"
+  },
+  {
+   "file": "vo_d129d752_young_man.wav",
+   "kind": "young_man",
+   "text": "Hey! Slow down!"
+  },
+  {
+   "file": "vo_0d36a212_young_man.wav",
+   "kind": "young_man",
+   "text": "Can you see anything from there?"
+  },
+  {
+   "file": "vo_2e7d4263_farmer.wav",
+   "kind": "farmer",
+   "text": "Call the police, somebody!"
+  },
+  {
+   "file": "vo_cc5f8811_farmer.wav",
+   "kind": "farmer",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_farmer.wav",
+   "kind": "farmer",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_farmer.wav",
+   "kind": "farmer",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_425b6482_farmer.wav",
+   "kind": "farmer",
+   "text": "Run! Get inside!"
+  },
+  {
+   "file": "vo_1e2ede43_farmer.wav",
+   "kind": "farmer",
+   "text": "Don't stop! Keep running!"
+  },
+  {
+   "file": "vo_ea4452e3_farmer.wav",
+   "kind": "farmer",
+   "text": "Oh, Lord! Is that thing loaded?"
+  },
+  {
+   "file": "vo_2f4bbf62_farmer.wav",
+   "kind": "farmer",
+   "text": "Please, I haven't done anything to you!"
+  },
+  {
+   "file": "vo_9351a585_farmer.wav",
+   "kind": "farmer",
+   "text": "Is this a robbery? Take what you want!"
+  },
+  {
+   "file": "vo_b04b7e80_farmer.wav",
+   "kind": "farmer",
+   "text": "I'm lying down! I'm not looking at you!"
+  },
+  {
+   "file": "vo_e34867b0_farmer.wav",
+   "kind": "farmer",
+   "text": "Stay down! Don't lift your head!"
+  },
+  {
+   "file": "vo_5abfb835_farmer.wav",
+   "kind": "farmer",
+   "text": "When will the police get here?"
+  },
+  {
+   "file": "vo_c4df658d_farmer.wav",
+   "kind": "farmer",
+   "text": "You nearly broke my leg!"
+  },
+  {
+   "file": "vo_c8969fd0_farmer.wav",
+   "kind": "farmer",
+   "text": "Are you crazy?"
+  },
+  {
+   "file": "vo_cc5f8811_worker.wav",
+   "kind": "worker",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_worker.wav",
+   "kind": "worker",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_worker.wav",
+   "kind": "worker",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_425b6482_worker.wav",
+   "kind": "worker",
+   "text": "Run! Get inside!"
+  },
+  {
+   "file": "vo_1e2ede43_worker.wav",
+   "kind": "worker",
+   "text": "Don't stop! Keep running!"
+  },
+  {
+   "file": "vo_8e37a8a4_worker.wav",
+   "kind": "worker",
+   "text": "Don't shoot! I'll keep my hands where you can see them!"
+  },
+  {
+   "file": "vo_11706c19_worker.wav",
+   "kind": "worker",
+   "text": "Be careful with that! Somebody could get killed!"
+  },
+  {
+   "file": "vo_bc99a89a_worker.wav",
+   "kind": "worker",
+   "text": "Please stop shooting! Please stop!"
+  },
+  {
+   "file": "vo_50ef8aee_worker.wav",
+   "kind": "worker",
+   "text": "Somebody help us! Please!"
+  },
+  {
+   "file": "vo_ab1359af_worker.wav",
+   "kind": "worker",
+   "text": "I can't move! I'm too scared!"
+  },
+  {
+   "file": "vo_44854617_worker.wav",
+   "kind": "worker",
+   "text": "Who taught you to drive?"
+  },
+  {
+   "file": "vo_4d2c1cd7_worker.wav",
+   "kind": "worker",
+   "text": "Look out, there!"
+  },
+  {
+   "file": "vo_2e7d4263_woman.wav",
+   "kind": "woman",
+   "text": "Call the police, somebody!"
+  },
+  {
+   "file": "vo_cc5f8811_woman.wav",
+   "kind": "woman",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_woman.wav",
+   "kind": "woman",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_woman.wav",
+   "kind": "woman",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_425b6482_woman.wav",
+   "kind": "woman",
+   "text": "Run! Get inside!"
+  },
+  {
+   "file": "vo_ea4452e3_woman.wav",
+   "kind": "woman",
+   "text": "Oh, Lord! Is that thing loaded?"
+  },
+  {
+   "file": "vo_11706c19_woman.wav",
+   "kind": "woman",
+   "text": "Be careful with that! Somebody could get killed!"
+  },
+  {
+   "file": "vo_b04b7e80_woman.wav",
+   "kind": "woman",
+   "text": "I'm lying down! I'm not looking at you!"
+  },
+  {
+   "file": "vo_ab1359af_woman.wav",
+   "kind": "woman",
+   "text": "I can't move! I'm too scared!"
+  },
+  {
+   "file": "vo_c4df658d_woman.wav",
+   "kind": "woman",
+   "text": "You nearly broke my leg!"
+  },
+  {
+   "file": "vo_d129d752_woman.wav",
+   "kind": "woman",
+   "text": "Hey! Slow down!"
+  },
+  {
+   "file": "vo_5e366f77_woman.wav",
+   "kind": "woman",
+   "text": "Stop! Stop!"
+  },
+  {
+   "file": "vo_cc5f8811_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_young_woman.wav",
+   "kind": "young_woman",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_425b6482_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Run! Get inside!"
+  },
+  {
+   "file": "vo_1e2ede43_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Don't stop! Keep running!"
+  },
+  {
+   "file": "vo_8e37a8a4_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Don't shoot! I'll keep my hands where you can see them!"
+  },
+  {
+   "file": "vo_9351a585_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Is this a robbery? Take what you want!"
+  },
+  {
+   "file": "vo_50ef8aee_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Somebody help us! Please!"
+  },
+  {
+   "file": "vo_5abfb835_young_woman.wav",
+   "kind": "young_woman",
+   "text": "When will the police get here?"
+  },
+  {
+   "file": "vo_44854617_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Who taught you to drive?"
+  },
+  {
+   "file": "vo_c8969fd0_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Are you crazy?"
+  },
+  {
+   "file": "vo_0d36a212_young_woman.wav",
+   "kind": "young_woman",
+   "text": "Can you see anything from there?"
+  },
+  {
+   "file": "vo_cc5f8811_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Run!"
+  },
+  {
+   "file": "vo_d232675f_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Get inside! Now!"
+  },
+  {
+   "file": "vo_a76dfe56_country_woman.wav",
+   "kind": "country_woman",
+   "text": "This way! Hurry!"
+  },
+  {
+   "file": "vo_1e2ede43_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Don't stop! Keep running!"
+  },
+  {
+   "file": "vo_2f4bbf62_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Please, I haven't done anything to you!"
+  },
+  {
+   "file": "vo_bc99a89a_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Please stop shooting! Please stop!"
+  },
+  {
+   "file": "vo_e34867b0_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Stay down! Don't lift your head!"
+  },
+  {
+   "file": "vo_022b4824_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Look at the road when you drive!"
+  },
+  {
+   "file": "vo_5d521a38_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Use your brakes!"
+  },
+  {
+   "file": "vo_4d2c1cd7_country_woman.wav",
+   "kind": "country_woman",
+   "text": "Look out, there!"
+  }
+ ]
+}

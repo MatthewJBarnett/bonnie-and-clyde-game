@@ -603,9 +603,7 @@ bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FStri
 	const bool bCry = Person.IsValid() && Person->GetFaction() == EBCAIFaction::Civilian && Fear.Contains(Event);
 	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get(), Idle.Contains(Event), bCry))
 	{
-		// The words at a telephone and beside the dead have no recording: "Somebody call the police!" has one.
-		const FName Heard = !bCry || !BCTestMap::IsTownGame(GetWorld()) ? Event : Event == TEXT("phone") ? FName(TEXT("flee")) : Event == TEXT("body") ? FName(TEXT("gawk")) : Event;
-		const FString Line = BCBarks::Pick(Person.Get(), Heard, Words);
+		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);
 		if (bCry)
 		{
 			Person->CryOut(Line);

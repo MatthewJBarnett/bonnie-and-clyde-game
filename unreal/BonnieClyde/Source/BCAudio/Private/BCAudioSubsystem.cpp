@@ -986,7 +986,8 @@ void UBCAudioSubsystem::Murmur(AActor* Speaker, const FString& Line, FName Speak
 		const FName Sound(*FString::Printf(TEXT("syl_%s_%d"), Kind, Syllable.Vowel));
 		if (Speaker)
 		{
-			Emit(Sound, Where, Syllable.Volume, Tone * Syllable.Pitch, Syllable.Time + 0.04f, Speaker);
+			// As loud as a recorded voice (measured: 6 dB softer before). Who only murmurs is still somebody who speaks.
+			Emit(Sound, Where, Syllable.Volume * 1.9f, Tone * Syllable.Pitch, Syllable.Time + 0.04f, Speaker);
 		}
 		else
 		{

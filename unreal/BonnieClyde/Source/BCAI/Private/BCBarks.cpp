@@ -42,7 +42,7 @@ namespace
 		static const TSet<FName> ChatEvents = { TEXT("idle"), TEXT("drive_idle"), TEXT("greet"), TEXT("greet_night"), TEXT("greet_warm"), TEXT("greet_cold"), TEXT("gossip"), TEXT("browse"), TEXT("arrive"), TEXT("night"), TEXT("preach"), TEXT("vendor"),
 			TEXT("beg"), TEXT("cheer"), TEXT("rain"), TEXT("storm"), TEXT("cold"), TEXT("heat"), TEXT("fog"), TEXT("dust") };
 		static const TSet<FName> WordEvents = { TEXT("sale"), TEXT("bye"), TEXT("thanks"), TEXT("calm"), TEXT("bump"), TEXT("horn"), TEXT("tip_clear"), TEXT("drive"), TEXT("switch"), TEXT("robbery"), TEXT("vault"), TEXT("paid"), TEXT("escaped"), TEXT("special"), TEXT("recognised") };
-		static const TSet<FName> FearEvents = { TEXT("flee"), TEXT("cower"), TEXT("gawk"), TEXT("scared_gun") };
+		static const TSet<FName> FearEvents = { TEXT("flee"), TEXT("cower"), TEXT("gawk"), TEXT("scared_gun"), TEXT("phone"), TEXT("body"), TEXT("nearmiss") };
 		return FearEvents.Contains(Event) ? ERest::Fear : ChatEvents.Contains(Event) ? ERest::Chat : WordEvents.Contains(Event) ? ERest::Word : ERest::Urgent;
 	}
 

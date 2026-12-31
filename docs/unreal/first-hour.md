@@ -22,7 +22,7 @@ The app of `V1.md` opens this one. It has no story: steps 1 to 4 and 16 of the n
 |---|---|---|---|
 | 1 to 4 | Start a game, Begin a new story, choose somebody | Main Street in Grapevine across from the bank, Monday, 29 May 1933, a quarter past nine, $12, a revolver, two cars of your own at the curb. About three seconds after the character page closes a scene of half a minute: the date (29 May 1933), who you are, the bank, Knuckles in front of the store; it can be skipped. Then two lines: go to Knuckles; the Ford. The flag on the map leads to the store. A saved game shows no scene | `FindTownStart`, `UpdateOpening`, `opening_grapevine.js`, `SayWhereWorkIs` |
 | | Go to Knuckles, now or later | He stands in front of the store in Grapevine and has the bank job at any hour | `side_banks.js` |
-| 5 | Walk about | Encounters only of the kind that needs no other town. Three more jobs in Dallas: at the newspaper in the morning, at the hotel in the afternoon, at the theatre in the evening | `[TownGame]`, `Offers` |
+| 5 | Walk about | No meetings and no other jobs until the bank job is done or turned down. Then five meetings, each with a reason one can see (`makes-sense.md`). Three more jobs in Dallas: at the newspaper in the morning, at the hotel in the afternoon, at the theatre in the evening | `[TownGame]`, `Offers` |
 | 6 | Buy something | Grapevine General Store, six to nine in the evening; Nell's in West Dallas the same | `shops.json` |
 | 7 | Take a car that is not yours | Not one of the two at the start: those are yours and never red | |
 | 10 to 11 | Let them call, get away | Only telephones of places that are on this map ring | `IsPlaceHere` |
@@ -38,8 +38,8 @@ Worked out from code and data on 31 December 2026 for a new game that begins on 
 | | Before | Now |
 |---|---|---|
 | Jobs that can really be had | 2: the bank, "The Outlaw Hour" (14 to 20 o'clock). "One Short" was listed, but it opens in November | 4: also "Five Thousand Dead" (Opal Reeves, 7 to 13 o'clock) and "The Woman in the Box" (Hazel Quinn at the theatre, 16 to 22) |
-| Meetings that can happen by themselves | 6 of 20 listed. The others need a later date, another state, or something that could not happen here | 16, and 6 that follow from them |
-| Meetings that answer what the players did (`rip_`) | 1 | 27 |
+| Meetings that can happen by themselves | 6 of 20 listed. The others need a later date, another state, or something that could not happen here | 5: the lunch pail, the bride with a flat tire, the sign painter and two that follow from him. The other 44 are off (`makes-sense.md`) |
+| Meetings that answer what the players did (`rip_`) | 1 | off |
 | Shops with a till and a clerk on Main Street | 25, and nobody said so | 25, and a hint says how |
 | Somebody who buys stolen things | nobody | Tully Banks, scrap yard, West Dallas |
 | Guns to buy | a revolver in the store, a rifle at the hardware shops | also the gunsmith in Dallas |

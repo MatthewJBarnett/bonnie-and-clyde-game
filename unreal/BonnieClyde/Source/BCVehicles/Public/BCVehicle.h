@@ -371,7 +371,8 @@ private:
 	bool bLightsByHand = false;
 	double BoostEnds = 0.0;
 	bool bProtected = false;
-	FName OwnerKind;
+	/** civilian, police or player. Guests need it too: the button says whether getting in is theft. */
+	UPROPERTY(Replicated) FName OwnerKind;
 	/** Who is to blame when it burns or blows up. Forgotten after a minute, unless it already burns because of them. */
 	TWeakObjectPtr<AActor> LastAttacker;
 	double AttackedAt = -1000.0;

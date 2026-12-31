@@ -645,7 +645,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Prepare one thing first.",
+    "prompt": "Prepare one thing",
     "options": [
      {
       "id": "wire",
@@ -669,7 +669,7 @@
      },
      {
       "id": "hay",
-      "text": "Block the road behind you",
+      "text": "Block the road",
       "goto": "p_hay",
       "effects": {
        "flags": {
@@ -842,11 +842,11 @@
    },
    {
     "type": "choice",
-    "prompt": "How do you rob the bank?",
+    "prompt": "How do you go in?",
     "options": [
      {
       "id": "door",
-      "text": "Go in with guns",
+      "text": "With guns",
       "goto": "door",
       "effects": {
        "flags": {
@@ -856,7 +856,7 @@
      },
      {
       "id": "con",
-      "text": "Pretend to be bank inspectors",
+      "text": "As bank examiners",
       "goto": "con",
       "effects": {
        "flags": {
@@ -866,7 +866,7 @@
      },
      {
       "id": "dark",
-      "text": "Break in at night, for less money",
+      "text": "Tonight, by the back",
       "goto": "dark",
       "effects": {
        "flags": {
@@ -1009,11 +1009,11 @@
    },
    {
     "type": "choice",
-    "prompt": "The safe is still shut. The police are coming.",
+    "prompt": "The alarm bell rings",
     "options": [
      {
       "id": "safe",
-      "text": "Open the safe too",
+      "text": "Open the safe",
       "goto": "door_safe",
       "effects": {}
      },
@@ -1025,7 +1025,7 @@
      },
      {
       "id": "bye",
-      "text": "Say goodbye and leave",
+      "text": "Say goodbye, then leave",
       "goto": "bye",
       "effects": {
        "flags": {
@@ -1058,7 +1058,7 @@
      ],
      "mark": "safe"
     },
-    "prompt": "Kick it open",
+    "prompt": "Kick safe",
     "objective": "Kick open the *safe*",
     "hold": 7,
     "failIf": [
@@ -1146,7 +1146,7 @@
    {
     "type": "interact",
     "key": "frye",
-    "prompt": "Say hello",
+    "prompt": "Talk",
     "objective": "Talk to *Mr. Frye*",
     "hold": 2,
     "onFoot": true,
@@ -1180,23 +1180,23 @@
    },
    {
     "type": "choice",
-    "prompt": "Mr. Frye picks up a pencil. \"Which form will you need, Mr. Penhallow, the short one or the long one?\"",
+    "prompt": "Which form?",
     "options": [
      {
       "id": "quiet",
-      "text": "Say nothing and take notes",
+      "text": "Say nothing",
       "goto": "con_ok",
       "effects": {}
      },
      {
       "id": "long",
-      "text": "\"The long form, Mr. Frye.\"",
+      "text": "\"The long form\"",
       "goto": "con_ok",
       "effects": {}
      },
      {
       "id": "smart",
-      "text": "\"The new form, from Austin.\"",
+      "text": "\"The new form\"",
       "goto": "con_doubt",
       "effects": {
        "flags": {
@@ -1299,23 +1299,23 @@
    },
    {
     "type": "choice",
-    "prompt": "Mrs. Loomis wants to pay in her pennies.",
+    "prompt": "Mrs. Loomis asks who you are",
     "options": [
      {
       "id": "count",
-      "text": "\"May we count yours too, ma'am?\"",
+      "text": "Count her pennies",
       "goto": "con_jar_good",
       "effects": {}
      },
      {
       "id": "shush",
-      "text": "Point at the safe and whisper",
+      "text": "Point at the safe",
       "goto": "con_jar_good",
       "effects": {}
      },
      {
       "id": "out",
-      "text": "\"The bank is closed. Come back tomorrow\"",
+      "text": "\"The bank is closed\"",
       "goto": "con_jar_bad",
       "effects": {}
      }
@@ -1397,7 +1397,7 @@
      ],
      "mark": "safe"
     },
-    "prompt": "Take the money",
+    "prompt": "Take money",
     "objective": "Take the *money*",
     "hold": 2,
     "failIf": [
@@ -1442,17 +1442,17 @@
    },
    {
     "type": "choice",
-    "prompt": "How do you sign?",
+    "prompt": "Which name?",
     "options": [
      {
       "id": "name",
-      "text": "Sign it \"H. Penhallow, Examiner\"",
+      "text": "A false name",
       "goto": "con_out",
       "effects": {}
      },
      {
       "id": "true",
-      "text": "Sign it \"Clyde Barrow\"",
+      "text": "Your own name",
       "goto": "con_true",
       "effects": {
        "flags": {
@@ -1602,7 +1602,7 @@
       "detected": true
      }
     ],
-    "failMessage": "The guard saw you",
+    "failMessage": "The guard saw you.",
     "say": [
      [
       "askew",
@@ -1717,11 +1717,11 @@
    },
    {
     "type": "choice",
-    "prompt": "A box says: \"Church roof, $61.40, please.\"",
+    "prompt": "$61 for the church roof",
     "options": [
      {
       "id": "leave",
-      "text": "Leave it there",
+      "text": "Leave it",
       "effects": {
        "flags": {
         "gv_roof_left": true
@@ -1751,7 +1751,7 @@
      },
      {
       "id": "add",
-      "text": "Leave it and add five dollars",
+      "text": "Add five dollars",
       "effects": {
        "flags": {
         "gv_roof_left": true
@@ -1893,7 +1893,7 @@
       0.3
      ]
     },
-    "prompt": "Pull it across",
+    "prompt": "Block road",
     "objective": "Block the road with the *wagon*",
     "hold": 4,
     "onFoot": true,
@@ -2374,9 +2374,7 @@
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
   "turn": 14,
   "crew": {
-   "text": {
-    "Sign it \"Clyde Barrow\"": "Sign it with your own name"
-   }
+   "text": {}
   },
   "info": {
    "minutes": 15,
@@ -115191,7 +115189,7 @@
    },
    {
     "type": "goto",
-    "objective": "Go behind the stage and look at the box",
+    "objective": "Look at the *box*",
     "at": {
      "loc": "dallas_theatre",
      "dx": 0,
@@ -115318,7 +115316,7 @@
    },
    {
     "type": "collect",
-    "objective": "Go down through the trap door. Search below the stage, and the seats",
+    "objective": "Search the *theater*",
     "keys": [
      "dress",
      "notebook",
@@ -115354,11 +115352,11 @@
    },
    {
     "type": "choice",
-    "prompt": "Lottie hung up her dress. The grating was oiled beforehand. And somebody sat in her favorite seat on Tuesday, three days after she disappeared. What happened to her?",
+    "prompt": "What happened to Lottie?",
     "options": [
      {
       "id": "orsini",
-      "text": "Orsini killed her. He shouted at her, and he does not know where she is",
+      "text": "Orsini killed her",
       "goto": "orsini",
       "effects": {
        "flags": {
@@ -115369,13 +115367,13 @@
      },
      {
       "id": "stage",
-      "text": "Mulvey, the stagehand, killed her. He knows the cellar, and he hates Orsini",
+      "text": "Mulvey killed her",
       "goto": "stage",
       "effects": {}
      },
      {
       "id": "walked",
-      "text": "Nobody killed her. She left on her own, and came back to watch the show",
+      "text": "She left on her own",
       "goto": "walked",
       "effects": {
        "flags": {
@@ -115450,7 +115448,7 @@
    },
    {
     "type": "hold_up",
-    "objective": "Ask Mulvey about the grating",
+    "objective": "Aim at *Mulvey*",
     "key": "stage",
     "say": [
      [
@@ -115495,7 +115493,7 @@
    },
    {
     "type": "minigame",
-    "objective": "You are in the box. Find the catch before the music stops",
+    "objective": "Get out of the *box*",
     "game": "lockpick",
     "opts": {
      "difficulty": 3,
@@ -115514,7 +115512,7 @@
    },
    {
     "type": "goto",
-    "objective": "Go through the trap door and up the back stairs to the balcony. A woman in a black veil is sitting there",
+    "objective": "Go up to the *balcony*",
     "at": {
      "loc": "dallas_theatre",
      "dx": 3,
@@ -115524,7 +115522,7 @@
     "radius": 5,
     "onFoot": true,
     "timeLimit": 80,
-    "failMessage": "The woman in the black veil has left the balcony.",
+    "failMessage": "Lottie has left the balcony",
     "music": "tension",
     "spawn": [
      {
@@ -115580,11 +115578,11 @@
    },
    {
     "type": "choice",
-    "prompt": "On the stage Orsini does not know what to do next. He has opened the empty box and is looking for her inside.",
+    "prompt": "What should Lottie do?",
     "options": [
      {
       "id": "bill",
-      "text": "\"Go down there, and make him tell everybody that the tricks are yours.\"",
+      "text": "\"Make him tell the truth.\"",
       "goto": "bill",
       "effects": {
        "flags": {
@@ -115595,7 +115593,7 @@
      },
      {
       "id": "his",
-      "text": "\"Go down there, and do the show yourself. Put him in the box.\"",
+      "text": "\"Do the show yourself.\"",
       "goto": "his",
       "effects": {
        "flags": {
@@ -115607,7 +115605,7 @@
      },
      {
       "id": "leave",
-      "text": "\"Don't go back. There's a train tonight. Start over somewhere else.\"",
+      "text": "\"Leave tonight, by train.\"",
       "goto": "leave",
       "effects": {
        "flags": {
@@ -115625,7 +115623,7 @@
    },
    {
     "type": "wait",
-    "objective": "Watch from the balcony",
+    "objective": "Watch the *show*",
     "seconds": 8,
     "say": [
      [
@@ -115653,7 +115651,7 @@
    },
    {
     "type": "wait",
-    "objective": "Watch from the balcony",
+    "objective": "Watch the *show*",
     "seconds": 8,
     "say": [
      [
@@ -115681,7 +115679,7 @@
    },
    {
     "type": "escort",
-    "objective": "Take her through the storm drain to Union Terminal without being seen",
+    "objective": "Take *Lottie* to the station",
     "key": "lottie",
     "at": {
      "loc": "dallas_station",
@@ -115699,7 +115697,10 @@
     "type": "label",
     "name": "done"
    }
-  ]
+  ],
+  "info": {
+   "minutes": 15
+  }
  },
  {
   "id": "sm_showbiz_river",
@@ -116613,7 +116614,7 @@
    },
    {
     "type": "sneak",
-    "objective": "Get to the studio on the roof, past the captain's men in the lobby",
+    "objective": "Sneak to the *studio*",
     "at": {
      "loc": "dallas_hotel",
      "dx": 0,
@@ -116709,7 +116710,7 @@
    },
    {
     "type": "collect",
-    "objective": "Three people see the script before the show. Search their desks",
+    "objective": "Search the *desks*",
     "keys": [
      "map_e",
      "phone_b",
@@ -116775,11 +116776,11 @@
    },
    {
     "type": "choice",
-    "prompt": "Who has been working out where you will go next?",
+    "prompt": "Who knew where you would hide?",
     "options": [
      {
       "id": "mackey",
-      "text": "Mackey, the announcer. He owes money, and the police pay informers",
+      "text": "Mackey, the announcer",
       "goto": "wrong",
       "effects": {
        "flags": {
@@ -116789,7 +116790,7 @@
      },
      {
       "id": "bunce",
-      "text": "Bunce, who makes the sound effects",
+      "text": "Bunce, the sound man",
       "goto": "wrong",
       "effects": {
        "flags": {
@@ -116799,7 +116800,7 @@
      },
      {
       "id": "pym",
-      "text": "Miss Pym, who writes the script. She keeps the receipts",
+      "text": "Miss Pym, the writer",
       "goto": "pym",
       "effects": {
        "flags": {
@@ -116881,11 +116882,11 @@
    },
    {
     "type": "choice",
-    "prompt": "The show starts in eighteen minutes, and Captain Teller has arrested the actors. What do you do?",
+    "prompt": "The actors are in jail. Who plays?",
     "options": [
      {
       "id": "selves",
-      "text": "Change the script and play the parts yourselves. In the show the gang goes to Love Field",
+      "text": "You play the parts",
       "goto": "selves",
       "effects": {
        "flags": {
@@ -116895,7 +116896,7 @@
      },
      {
       "id": "eudora",
-      "text": "Miss Pym plays all the parts, and you make the sound effects. In the show the gang goes to Love Field",
+      "text": "Miss Pym plays, you make sounds",
       "goto": "eudora",
       "effects": {
        "flags": {
@@ -116911,7 +116912,7 @@
    },
    {
     "type": "minigame",
-    "objective": "You are on the air. Read your part",
+    "objective": "Read your *part*",
     "game": "poem",
     "opts": {
      "difficulty": 2,
@@ -116952,7 +116953,7 @@
    },
    {
     "type": "minigame",
-    "objective": "You are on the air. Make the sounds of the horses, the rain and the gunfight",
+    "objective": "Make the *sounds*",
     "game": "dice",
     "opts": {
      "difficulty": 2,
@@ -116977,7 +116978,7 @@
    },
    {
     "type": "defend",
-    "objective": "Two policemen heard the voices are different, and they are coming up. Keep them away until the show is over",
+    "objective": "Hold off the *police*",
     "at": {
      "loc": "dallas_hotel",
      "dx": 0,
@@ -117067,11 +117068,11 @@
    },
    {
     "type": "choice",
-    "prompt": "Miss Pym wants you to choose the ending.",
+    "prompt": "How does the show end?",
     "options": [
      {
       "id": "road",
-      "text": "\"Use the first one. Maybe somebody will learn from it.\"",
+      "text": "The gang is caught",
       "goto": "road",
       "effects": {
        "flags": {
@@ -117082,7 +117083,7 @@
      },
      {
       "id": "lose",
-      "text": "\"Use the second one. Let us get away.\"",
+      "text": "The gang gets away",
       "goto": "lose",
       "effects": {
        "flags": {
@@ -117099,14 +117100,14 @@
    },
    {
     "type": "interact",
-    "objective": "Read the ending",
+    "objective": "Read the *ending*",
     "at": {
      "loc": "dallas_hotel",
      "dx": -2,
      "dz": -3,
      "layer": "roof"
     },
-    "prompt": "Read the last page",
+    "prompt": "Read",
     "hold": 4,
     "music": "sorrow",
     "say": [
@@ -117143,7 +117144,7 @@
    },
    {
     "type": "escape",
-    "objective": "Captain Teller is back from Love Field, and he is angry. Leave by the fire escape",
+    "objective": "Lose the *police*",
     "heatBelow": 1,
     "heat": 2.5,
     "music": "chase",
@@ -117154,7 +117155,10 @@
      ]
     ]
    }
-  ]
+  ],
+  "info": {
+   "minutes": 15
+  }
  },
  {
   "id": "sm_showbiz_autograph",

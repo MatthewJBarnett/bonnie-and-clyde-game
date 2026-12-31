@@ -5,7 +5,7 @@ import twoOf from './_two.js';
 import {HOUSES,TUNNELS,ROADS} from './_ground.js';
 import {CAMERAS} from './_cameras.js';
 import {STAGING} from './_staging.js';
-import {STEPS} from './_steps.js';
+import {STEPS} from './_steps.js';import {WORDS} from './_buttons.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -150,13 +150,15 @@ const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(s
  for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
  for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
 // Short goals, buttons and answers (_steps.js). Last of all: everything else finds its stage by the author's own words.
-const stepped=m=>{const t=STEPS[m.id];if(!t)return;if(t.info)m.info=t.info;if(t.news)m.news=t.news;
+// side_showbiz.js does not come through withCrew: tools/export-data.mjs and lint-missions.mjs call this for every mission, and it works only once.
+const STEPPED=new Set();
+export const stepped=m=>{const t=STEPS[m.id];if(!t||STEPPED.has(m))return m;STEPPED.add(m);if(t.info)m.info=t.info;if(t.news)m.news=t.news;
  if(t.town){const {title,leaveOut=[],stages}=t.town;m.town={title};for(const start of leaveOut){const s=m.stages.find(s=>s.lines?.some(l=>l[1].startsWith(start)));if(!s)lost(`steps: nobody says "${start}" in ${m.id}`);else s.town={...s.town,lines:s.lines.filter(l=>!l[1].startsWith(start))}}
   for(const [was,{knuckles,...x}] of Object.entries(stages?.(B)||{})){const s=m.stages.find(s=>s.objective===was);if(!s)lost(`steps: "${was}" is no objective of ${m.id}`);else s.town={...s.town,...x,...(knuckles?{spawn:s.spawn.map(q=>q.key==='knuckles'?{...q,at:knuckles}:q)}:{})}}}
  const found=Object.entries(t.steps||{}).map(([was,now])=>{const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);return[hit,now]});for(const [hit,now] of found)for(const s of hit)s.objective=now;
- for(const [was,now] of Object.entries(t.words||{})){let n=0;for(const s of m.stages){for(const k of['prompt','failMessage'])if(s[k]===was){s[k]=now;n++}for(const o of s.options||[])if(o.text===was){o.text=now;n++}}if(!n)lost(`steps: "${was}" is no button, question or answer of ${m.id}`)}
+ for(const [was,now] of Object.entries({...t.words,...WORDS[m.id]})){let n=0;for(const s of m.stages){for(const k of['prompt','failMessage'])if(s[k]===was){s[k]=now;n++}for(const o of s.options||[])if(o.text===was){o.text=now;n++}}if(!n)lost(`steps: "${was}" is no button, question or answer of ${m.id}`);if(m.crew?.text)delete m.crew.text[was]}
  // Spoken lines that ask for something nobody can do. The recording stays, nobody says it.
- for(const text of t.unsaid||[]){let n=0;for(const s of m.stages)for(const k of['say','lines'])if(s[k])s[k]=s[k].filter(l=>l[1]!==text||!++n);if(!n)lost(`steps: nobody says "${text}" in ${m.id}`)}};
+ for(const text of t.unsaid||[]){let n=0;for(const s of m.stages)for(const k of['say','lines'])if(s[k])s[k]=s[k].filter(l=>l[1]!==text||!++n);if(!n)lost(`steps: nobody says "${text}" in ${m.id}`)}return m};
 export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
  if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};
   for(const [k,v] of Object.entries(t.text)){const f=[...new Set(all.filter(x=>x.startsWith(k)))];if(f.length!==1)bad(`crew text "${k}" matches ${f.length} texts in ${m.id}`);else out[f[0]]=v}m.crew={text:out}}}

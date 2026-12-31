@@ -99,6 +99,7 @@ void ABCVehicle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Holes, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, Dents, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, BoostFactors, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCVehicle, OwnerKind, Params);
 }
 
 void ABCVehicle::PostInitializeComponents()
@@ -159,6 +160,7 @@ void ABCVehicle::InitVehicle(const FBCVehicleSpawn& Spawn)
 	ChooseLook(Spawn.Model, Seed, Spawn.Paint, Spawn.Plate);
 
 	OwnerKind = Spawn.Owner;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, OwnerKind, this);
 	Fuel = FMath::Clamp(Spawn.Fuel, 0.f, 1.f);
 	Dirt = FMath::Clamp(Spawn.Dirt, 0.f, 1.f);
 	const float Worn = FMath::Clamp(Spawn.Damage, 0.f, 1.f);
@@ -193,6 +195,7 @@ void ABCVehicle::InitFromRecord(const FBCVehicleRecord& Record)
 	ChooseLook(Record.Model, Record.Seed != 0 ? Record.Seed : 1, FColor(Record.Paint.R, Record.Paint.G, Record.Paint.B, 255), Record.Plate);
 	Look.Fender = Record.Fender;
 	OwnerKind = Record.Owner;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, OwnerKind, this);
 	LastDriver = Record.LastDriver;
 	Fuel = FMath::Clamp(Record.Fuel, 0.f, 1.f);
 	Health = FMath::Clamp(Record.Health, 0.02f, 1.f) * 100.f;

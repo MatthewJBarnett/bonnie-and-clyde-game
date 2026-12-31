@@ -1,7 +1,7 @@
 // The goals on the screen, clear like in GTA (docs/unreal/DESLOP.md, "Clear like GTA, not with more words"): two to six words, verb first, and between two stars the thing that is painted yellow.
 // No key, no place, no second sentence. If a goal then is not clear, the mark or the button is wrong, not the goal.
 // steps: the key is the objective as its author wrote it, so nobody's file has to change. An entry that finds nothing is reported and lint-missions.mjs fails on it.
-// words: the same for buttons (one to three words), questions, their answers and the reason for failing (six words).
+// words: buttons (one to three words), questions, answers and reasons for failing (six words) of the three jobs in Dallas. Those of the bank are in _buttons.js.
 // Not the words "any car" in an objective: ABCMissionRun::EnsureCar then brings none.
 // news: what the paper prints instead of the author's words.
 // unsaid: lines of the author that are left out, word for word.
@@ -51,21 +51,6 @@ export const STEPS={
   'Lose the law before you go back to Dallas':'Lose the *police*',
   'Take Knuckles Doyle his ten percent':'Bring *Knuckles* his share',
   'Split the money':'Listen to *Knuckles*'},
-  words:{
-  'Open an account with one dollar':'Open account','Talk to the guard':'Talk','Cut the wire':'Cut wire','Kick the safe where he shows you':'Kick it open','Introduce yourselves':'Say hello','Turn round now':'Take the money','Sign for it':'Sign','Pull the wagon across':'Pull it across',
-  'There is only one road out of Grapevine, and that is where the police stop people. You have time to prepare one thing before you go in.':'Prepare one thing first.',
-  'Cut the telephone wire, so nobody can call the police':'Cut the phone wire','Leave a second car at Dove Road, so you can change cars':'Hide a second car','Move the hay wagon to where the road is narrow, to block it behind you':'Block the road behind you',
-  'How do you want to do it?':'How do you rob the bank?',
-  'Go in the front door with guns. It is quick, but the guard is awake':'Go in with guns','Pretend to be the state bank examiner. It is slow, but nobody gets hurt':'Pretend to be bank inspectors','Come back tonight. The bank is empty, but most of the money goes home with Mr. Frye in the evening':'Break in at night, for less money',
-  'You have the money from the drawer and the pail. The old safe is still shut, and somebody across the road is ringing a bell.':'The safe is still shut. The police are coming.',
-  'Stay and open the safe':'Open the safe too','Leave now with what you have':'Leave now','Leave now, and say goodbye to Mr. Frye':'Say goodbye and leave',
-  'Say nothing and write something down':'Say nothing and take notes',
-  'Behind you, Mr. Frye is opening the safe. In front of you, Mrs. Loomis is holding a jar of pennies and waiting for an answer.':'Mrs. Loomis wants to pay in her pennies.',
-  '"We are counting all the money today, ma\'am. May we count yours?"':'"May we count yours too, ma\'am?"','Put a finger to your lips and point at the safe':'Point at the safe and whisper',
-  'He turns the receipt book around and gives you the pen.':'How do you sign?',
-  'At the back of the safe is a cigar box. A label on the lid says "Methodist Church roof, $61.40, please."':'A box says: "Church roof, $61.40, please."',
-  'Leave it, and put in five dollars':'Leave it and add five dollars',
-  'The guard saw you and called for help':'The guard saw you'},
   town:{title:'The Grapevine bank',leaveOut:['So look at the bank first. If you do it, bring me ten percent.'],
    stages:B=>({'Take Knuckles Doyle his ten percent':{at:B('grapevine_store',0,6),objective:'Bring *Knuckles* his share',knuckles:B('grapevine_store',1,4)}})}},
  sm_bounty_dead_only:{info:{minutes:20},steps:{

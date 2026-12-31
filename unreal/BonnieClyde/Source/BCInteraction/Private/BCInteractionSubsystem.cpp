@@ -1116,7 +1116,12 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	if (Seat != INDEX_NONE)
 	{
 		const EBCSeatRole Role = Car->GetSeatRole(Seat);
-		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), Role == EBCSeatRole::RunningBoard ? TEXT("Stand on the running board") : TEXT("Get in"), 0.f, -5);
+		// Behind somebody else's wheel it is theft, and one has to know that before. Not bCrime: then a tap would open the list where there is more than one thing to do.
+		FBCVehicleRecord Papers;
+		Car->WriteRecord(Papers);
+		const bool bTheft = Role == EBCSeatRole::Driver && !Papers.bStolen && (Papers.Owner == TEXT("civilian") || Papers.Owner == TEXT("police"));
+		const TCHAR* const Theft = Readout.Engine == TEXT("team") ? TEXT("Steal this wagon") : Readout.Engine == TEXT("twin") ? TEXT("Steal this motorcycle") : TEXT("Steal this car");
+		FBCInteractOption& Enter = Add(Out, TEXT("enter_vehicle"), bTheft ? Theft : Role == EBCSeatRole::RunningBoard ? TEXT("Stand on the running board") : TEXT("Get in"), 0.f, -5);
 		Enter.Payload = Seat;
 		Enter.Range = 260.f;
 	}

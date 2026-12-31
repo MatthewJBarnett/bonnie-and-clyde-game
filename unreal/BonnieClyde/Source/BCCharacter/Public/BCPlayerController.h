@@ -55,6 +55,9 @@ public:
 	// APlayerController
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void PlayerTick(float DeltaTime) override;
+	// The older form of the engine stays visible beside it.
+	using Super::InputKey;
+	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 	virtual void PawnLeavingGame() override;
 	virtual void OnRep_Pawn() override;
 
@@ -158,6 +161,18 @@ private:
 
 	/** Who keeps the keys from the body, and the seconds since they last said so. */
 	TMap<FName, float> InputBlocks;
+	/**
+	 * Keys that went down while a page was closing or the game stood still, with the time. What a page uses itself, like the click that closes it, never arrives here.
+	 * When the page has gone they count at once if they are still down, or if they were pressed less than a third of a second ago.
+	 */
+	TMap<FKey, double> EarlyKeys;
+	/** Those of them that count as down now, until they are let go. */
+	TArray<FKey> LateKeys;
+	/** Pictures since nothing blocks the keys any more. */
+	int32 OpenPictures = 0;
+	double OpenSince = 0.0;
+	double FireHeard = 0.0;
+	void HearEarlyKeys();
 	/** The one guard for all: whoever cannot move or look for ten seconds without a scene, a page, a game or handcuffs as the reason is let go, and the log says by whom they were held. */
 	void WatchStuck(float DeltaTime);
 	/** The keys for walking, driving and shooting are asked for once; if they are lost, or came before the player did, they are turned on again. */

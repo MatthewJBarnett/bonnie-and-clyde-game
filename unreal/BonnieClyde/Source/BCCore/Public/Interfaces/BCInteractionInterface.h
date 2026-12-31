@@ -307,6 +307,10 @@ public:
 	virtual void GetCarried(TArray<AActor*>& Out) const = 0;
 	/** Asks the server to put down (or throw) the last thing picked up. */
 	virtual void RequestDrop(bool bThrow) = 0;
+	/** The key for everything went down while a page was closing and nobody heard it: as if it went down now. False: nothing is in front of the player yet, ask again. */
+	virtual bool PressLate(bool bStillDown) { return true; }
+	/** That key has been let go. */
+	virtual void ReleaseLate() {}
 };
 
 UCLASS(Abstract)

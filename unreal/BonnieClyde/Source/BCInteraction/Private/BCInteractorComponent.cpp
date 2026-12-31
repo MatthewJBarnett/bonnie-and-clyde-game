@@ -3,6 +3,7 @@
 #include "BCCarryActors.h"
 #include "BCCollision.h"
 #include "BCInputSubsystem.h"
+#include "HAL/PlatformTime.h"
 #include "BCInteractionSubsystem.h"
 #include "BCTestMap.h"
 #include "Engine/OverlapResult.h"
@@ -210,8 +211,28 @@ bool UBCInteractorComponent::HasList() const
 	return Count > 2 || (Count == 2 && (View.Options[0].Hold > 0.f) == (View.Options[1].Hold > 0.f));
 }
 
+bool UBCInteractorComponent::PressLate(bool bStillDown)
+{
+	if ((bKeyDown && !bKeyUnheard) || FPlatformTime::Seconds() - HeardAt < 0.3)
+	{
+		// It has been heard after all.
+		return true;
+	}
+	if (View.Options.IsEmpty())
+	{
+		return false;
+	}
+	OnPress();
+	if (!bStillDown)
+	{
+		OnRelease();
+	}
+	return true;
+}
+
 void UBCInteractorComponent::OnPress()
 {
+	bKeyUnheard = false;
 	bKeyDown = true;
 	bKeySpent = false;
 	KeyTime = 0.f;
@@ -219,8 +240,11 @@ void UBCInteractorComponent::OnPress()
 	if (View.bListOpen || (Controls && Controls->IsInputBlocked()))
 	{
 		bKeySpent = true; // the page, the scene or the game at the table has the word
+		bKeyUnheard = !View.bListOpen;
+		return;
 	}
-	else if (IsOnChair())
+	HeardAt = FPlatformTime::Seconds();
+	if (IsOnChair())
 	{
 		bKeySpent = true;
 		ServerStandUp();

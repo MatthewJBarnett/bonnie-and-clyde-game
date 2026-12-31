@@ -689,3 +689,9 @@ The owner played with `-game` from the editor's program. What makes such a start
 
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.
+
+## 25. How many real cars, 31 December 2026 (by reckoning; the price of one car has never been measured)
+A picture of a car becomes a real one when a player comes within 60 m. The limit was a guess of 30, now it is **15** (`RealCarsMost`, `RealCarRadius` in `BCAISettings.h`).
+Measured is only the whole frame: 25.0 ms at noon on Main Street on an M5 Max, which is just 40 pictures a second. Section 18 reckoned with 15 cars there and 1 to 2 ms for them. Thirty would cost about as much again, and there is no room for it.
+When the processor is behind, `BCFrameKeeper` lowers `bc.AI.Share` to 0.75, 0.5 and 0.35: then 11, 8 and 5 cars, within 45, 30 and 25 m. Within 25 m every car becomes real, whatever the number, because nobody may drive through a picture. Real cars at the kerb go back when they are 15 m further off and nobody looks; moving ones at 90 m, as before.
+**To measure:** `BC.Perf.Passes noon`, `cpu 4`: fewer cars and passers-by.

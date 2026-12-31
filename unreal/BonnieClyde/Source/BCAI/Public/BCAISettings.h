@@ -115,6 +115,9 @@ public:
 	static const UBCAISettings& Get() { return *GetDefault<UBCAISettings>(); }
 	/** 1, or less while this computer is too slow: part of the usual traffic and passers-by. bc.AI.Share, set by BCFrameKeeper. */
 	static float GetShare();
+	/** RealCarsMost and RealCarRadius, less while this computer is too slow. */
+	static int32 GetRealCarsMost();
+	static double GetRealCarRadius();
 	/** 1, or part of the distance within which passers-by are full characters: bc.AI.FullRadius. */
 	static float GetFullRadius();
 	/** Part of the distance within which townspeople look about, lean and blink, 0 to 1: bc.AI.Life. */
@@ -146,8 +149,8 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 PromotedTotal = 66;
 	/** Cars of the traffic and at the kerb are real ones this near to a player, cm. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") float RealCarRadius = 6000.f;
-	/** When there are this many of them, only those within 25 m become real as well: nobody may touch a picture. */
-	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 RealCarsMost = 30;
+	/** When there are this many of them, only those within 25 m become real as well: nobody may touch a picture. 15 is the number reckoned with for noon on Main Street, where an M5 Max needed 25 ms a frame. */
+	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 RealCarsMost = 15;
 	/** Characters of every kind the server will run before it refuses optional ones. */
 	UPROPERTY(Config, EditAnywhere, Category = "Budget") int32 CharactersTotal = 110;
 	/** The same limit for one player alone, who needs fewer in one place; every friend adds the second number. */

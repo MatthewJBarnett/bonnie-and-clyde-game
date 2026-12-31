@@ -345,6 +345,10 @@ bool UBCMindSubsystem::TalkTo(ABCNPCCharacter* Person, APawn* By, int32 Times)
 	Talk.Line = bProposal ? Line(TEXT("say:hired_you"), Mind->Rolls) : Share ? Line(TEXT("say:share_late"), Mind->Rolls) : Feel < -30.0 ? Line(Mind->T[BCMind::Nerve] > .5 ? TEXT("say:grudge") : TEXT("say:afraid"), Mind->Rolls)
 		: Last == TEXT("beaten") || Last == TEXT("credit") ? Fill(Line(Last == TEXT("credit") ? TEXT("say:not_you") : TEXT("say:rival"), Mind->Rolls), Mind, LastPlace, NAME_None, 0)
 		: Last == TEXT("kindness") ? Line(TEXT("say:thanks"), Mind->Rolls) : WhatDoing(*Mind, Trusts(*Mind, Player->CastId, 0.0));
+	if (Talk.Line.IsEmpty())
+	{
+		Talk.Line = TEXT("Hello. What do you want?");
+	}
 	if (Body)
 	{
 		Body->Phase = FBCMindBody::EPhase::Talking;

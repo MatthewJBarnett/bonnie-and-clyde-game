@@ -23,6 +23,16 @@ float UBCAISettings::GetShare()
 	return FMath::Clamp(CVarBCAIShare.GetValueOnGameThread(), 0.2f, 1.f);
 }
 
+int32 UBCAISettings::GetRealCarsMost()
+{
+	return FMath::Max(4, FMath::RoundToInt32(Get().RealCarsMost * GetShare()));
+}
+
+double UBCAISettings::GetRealCarRadius()
+{
+	return FMath::Max(2500.0, static_cast<double>(Get().RealCarRadius * GetShare()));
+}
+
 static TAutoConsoleVariable<float> CVarBCAIFullRadius(TEXT("bc.AI.FullRadius"), 1.f, TEXT("Part of the usual distance within which passers-by are full characters, 0.3 to 1. Further away they are instances of the crowd."), ECVF_Scalability);
 static TAutoConsoleVariable<float> CVarBCAILife(TEXT("bc.AI.Life"), 1.f, TEXT("Part of 22 m within which townspeople look about, lean and shift their weight, and of 12 m within which their faces move, 0 to 1."), ECVF_Scalability);
 

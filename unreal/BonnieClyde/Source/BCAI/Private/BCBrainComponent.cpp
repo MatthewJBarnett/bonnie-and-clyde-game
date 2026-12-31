@@ -1072,7 +1072,7 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	const float Warm = GetSympathy();
 	if (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk)
 	{
-		Person->Say(BCBarks::Pick(Person.Get(), Role == EBCAIRole::Companion ? TEXT("idle") : TEXT("greet"), Words, true));
+		Person->Say(BCBarks::Answer(Person.Get(), Role == EBCAIRole::Companion ? TEXT("idle") : TEXT("greet"), Words));
 		return;
 	}
 	FName Event = TEXT("gossip");
@@ -1097,7 +1097,7 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 		Event = TEXT("bye");
 		TalkUntil = Now() + 1.5f;
 	}
-	Person->Say(BCBarks::Pick(Person.Get(), Event, Words, true));
+	Person->Say(BCBarks::Answer(Person.Get(), Event, Words));
 }
 
 void UBCBrainComponent::TickTalk(float DeltaTime)

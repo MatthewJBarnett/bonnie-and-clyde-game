@@ -4,6 +4,7 @@
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCTestMap.h"
+#include "BCVoiceLines.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/GameInstance.h"
@@ -216,7 +217,19 @@ namespace
 			*bOutHas = bPlain || Fitting.Num() > 0;
 		}
 		FString Line;
-		if (Fitting.Num() > 0 && (!bPlain || FMath::FRand() < 0.67f))
+		if (const ABCNPCCharacter* Asked = bAnswer ? Cast<ABCNPCCharacter>(Person) : nullptr)
+		{
+			// Whoever is spoken to answers aloud, if one of the recorded lines has rested.
+			const FName Voice = Asked->GetVoiceKind();
+			const auto Recorded = [Voice](const FString& Text) { return BCVoiceLines::FindKind(Text, Voice) != nullptr; };
+			TArray<FString> Aloud = Fitting.FilterByPredicate(Recorded);
+			if (bPlain)
+			{
+				Aloud.Append(Plain->FilterByPredicate(Recorded));
+			}
+			Line = FreshBark(Aloud, Rest, false);
+		}
+		if (Line.IsEmpty() && Fitting.Num() > 0 && (!bPlain || FMath::FRand() < 0.67f))
 		{
 			Line = FreshBark(Fitting, Rest, false);
 		}
@@ -384,6 +397,20 @@ FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FSt
 FString BCBarks::Driver(const APawn* Person, FName Event)
 {
 	return Person ? PickRole(Person, TEXT("driver"), Event, Look(Person), false) : FString();
+}
+
+FString BCBarks::Answer(const ABCNPCCharacter* Person, FName Event, const TMap<FString, FString>& Words)
+{
+	// Not every kind of person has lines for every moment: a gang has no greeting, a crook no gossip.
+	for (const FName Moment : { Event, FName(TEXT("greet")), FName(TEXT("idle")) })
+	{
+		const FString Line = Pick(Person, Moment, Words, true);
+		if (!Line.IsEmpty())
+		{
+			return Line;
+		}
+	}
+	return Fresh({ TEXT("Hello. Can I help you?"), TEXT("Hello. How are you today?"), TEXT("Is everything all right here?") }, false, true);
 }
 
 FString BCBarks::Fresh(const TArray<FString>& Lines, bool bUrgent, bool bAnswer)

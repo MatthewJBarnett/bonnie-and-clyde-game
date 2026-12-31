@@ -34,6 +34,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 26 | "It's not clear what's enterable and what isn't enterable" | world, interface | open |
 | 27 | "Doors should have interact buttons so you know what's interactable and what isn't. Look up the controls for GTA-6 for inspiration [...] the controls on everything in this entire game are nonobvious, such as how to talk to people. I have no idea how to do that, and there's no HUD. [...] It's very difficult to do anything right now" | controls | open |
 | 28 | "The text should be more clearly drawn on the screen, and in some cases bigger" | interface | partly mended on `next`, not compiled: everything a quarter bigger by default. Open: sharpness on a MacBook, and the smallest letters |
+| 29 | "It's not clear what you're supposed to do. There's like a hundred missions but I have no idea how to find them or how to do them. These things should be much clearer." | jobs | open. The Grapevine game offers the bank and three jobs with givers at Dallas addresses; 49 meetings come without a word |
 
 **Until these are closed: no new features, no new missions, no new places.**
 

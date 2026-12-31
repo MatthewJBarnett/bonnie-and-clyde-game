@@ -97,6 +97,8 @@ public:
 	double GetServerSeconds() const;
 	double GetHours() const;
 	double GetTimeScale() const;
+	/** Another number each time that a weather is ordered at once; 0 when the last one came by itself or slowly. */
+	int32 GetInstantWeather() const { return Forced.bInstant ? Forced.Number : 0; }
 
 	/** The ground is remembered on a grid over the map. */
 	static constexpr int32 GridSize = 12;
@@ -124,6 +126,8 @@ private:
 
 	void TickGround(float DeltaTime);
 	void TickServer();
+	/** At sunrise and dusk the clock goes slower, or the light would halve every few seconds. */
+	void PaceClock();
 	void TickLightning();
 	void Flash(const FBCLightningStrike& Strike);
 	void TickLocal();

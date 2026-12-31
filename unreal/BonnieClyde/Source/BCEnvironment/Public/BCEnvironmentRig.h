@@ -23,6 +23,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class UTextureRenderTarget2D;
 class UVolumetricCloudComponent;
+class APlayerController;
 
 /**
  * Everything you see of sky and weather, on one machine. Never replicated: it draws what UBCEnvironmentComponent says.
@@ -54,6 +55,10 @@ public:
 	/** Photo mode and cutscenes: stops added to the exposure. */
 	UFUNCTION(BlueprintCallable, Category = "Environment")
 	void SetExposureOffset(float Stops) { ExposureOffset = Stops; }
+	/** Lux of sun and sky on level ground as drawn now, without the shadows of single clouds. For the test BC.Look.Light. */
+	double GetDaylight() const { return DaylightNow; }
+	/** The clock has jumped, and it is dark until the new light is there. */
+	bool IsChangingInTheDark() const { return DarkSince > 0.0; }
 
 private:
 	/** All that one frame of weather needs. */
@@ -146,6 +151,16 @@ private:
 	double SmoothDust = 0.0;
 	FVector LastCamera = FVector::ZeroVector;
 	bool bFirst = true;
+	/** Keeps the old light until the screen is black when the clock or the weather jumps. True: draw nothing new in this frame. */
+	bool WaitForBlack(const UBCEnvironmentComponent& Environment, const APlayerController& Player, bool& bOutCut);
+	void SayTime(double Before, double After) const;
+	double HoursShown = 0.0;
+	int32 InstantShown = 0;
+	/** Seconds of the real clock. DarkSince 0: no black going on. */
+	double DarkSince = 0.0;
+	bool bDarkCut = false;
+	bool bOwnFade = false;
+	double DaylightNow = 0.0;
 	/** Where the lights stand now: bc.Sun.Step. */
 	FVector HeldSun = FVector::ZeroVector;
 	FVector HeldMoon = FVector::ZeroVector;

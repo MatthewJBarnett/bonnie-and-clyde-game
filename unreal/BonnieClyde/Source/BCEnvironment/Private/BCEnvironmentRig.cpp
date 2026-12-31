@@ -150,7 +150,7 @@ ABCEnvironmentRig::ABCEnvironmentRig()
 	SunLight->LightSourceAngle = 0.533f;
 	SunLight->bCastCloudShadows = true;
 	SunLight->CloudShadowStrength = 1.f;
-	SunLight->CloudShadowOnSurfaceStrength = 1.f;
+	SunLight->CloudShadowOnSurfaceStrength = 0.75f;
 	SunLight->CloudShadowOnAtmosphereStrength = 1.f;
 	SunLight->CloudShadowExtent = 12.f;
 	SunLight->bCastVolumetricShadow = true;
@@ -510,10 +510,21 @@ void ABCEnvironmentRig::Tick(float DeltaSeconds)
 	Environment->SampleGround(Scene.Camera, Scene.Wet, Scene.Snow, Scene.Dust);
 
 	Scene.bCut = bFirst || FVector::DistSquared(Scene.Camera, LastCamera) > FMath::Square(8000.0);
+	if (WaitForBlack(*Environment, *Player, Scene.bCut))
+	{
+		return;
+	}
 	bFirst = false;
 	LastCamera = Scene.Camera;
 	const double Follow = Scene.bCut ? 1.0 : 1.0 - FMath::Exp(-DeltaSeconds * 2.2);
-	Smoothed.Mix(Scene.Weather.Air, Follow);
+	// What dims the sun comes and goes over half a minute, whatever the weather does. Rain, snow, wind and cold may be quick.
+	FBCAir Quick = Smoothed;
+	Quick.Mix(Scene.Weather.Air, Follow);
+	Smoothed.Mix(Scene.Weather.Air, Scene.bCut ? 1.0 : 1.0 - FMath::Exp(-DeltaSeconds * 0.05));
+	for (const EBCAir Part : { EBCAir::Rain, EBCAir::Snowfall, EBCAir::Wind, EBCAir::Temperature })
+	{
+		Smoothed[Part] = Quick[Part];
+	}
 	Scene.Weather.Air = Smoothed;
 	// The ground is sent in steps every two seconds: spread them.
 	const double Slow = Scene.bCut ? 1.0 : 1.0 - FMath::Exp(-DeltaSeconds * 0.5);
@@ -538,6 +549,86 @@ void ABCEnvironmentRig::Tick(float DeltaSeconds)
 	Draw(Scene);
 }
 
+bool ABCEnvironmentRig::WaitForBlack(const UBCEnvironmentComponent& Environment, const APlayerController& Player, bool& bOutCut)
+{
+	constexpr double Falls = 0.5;
+	constexpr double Stays = 0.9;
+	const double Hours = Environment.GetHours();
+	const int32 Instant = Environment.GetInstantWeather();
+	const double Clock = FPlatformTime::Seconds();
+	APlayerCameraManager* Lens = Player.PlayerCameraManager;
+	if (bFirst)
+	{
+		HoursShown = Hours;
+		InstantShown = Instant;
+		return false;
+	}
+	const bool bJumped = FMath::Abs(Hours - HoursShown) > 1.0 / 6.0 || (Instant != InstantShown && Instant != 0);
+	if (DarkSince <= 0.0)
+	{
+		if (!bJumped)
+		{
+			HoursShown = Hours;
+			InstantShown = Instant;
+			return false;
+		}
+		DarkSince = Clock;
+		bDarkCut = false;
+		// Somebody else may hold the screen black already: the end of a life, a place that is still loading, a scene.
+		bOwnFade = !(Lens->bEnableFading && Lens->FadeAmount > 0.9f);
+		if (bOwnFade)
+		{
+			Lens->StartCameraFade(0.f, 1.f, static_cast<float>(Falls), FLinearColor::Black, false, true);
+		}
+		else
+		{
+			DarkSince -= Falls;
+		}
+	}
+	const double Dark = Clock - DarkSince;
+	if (Dark < Falls + 0.05 && bOwnFade)
+	{
+		return true;
+	}
+	if (!bDarkCut || bJumped)
+	{
+		bDarkCut = true;
+		bOutCut = true;
+		if (FMath::Abs(Hours - HoursShown) > 1.0 / 6.0)
+		{
+			SayTime(HoursShown, Hours);
+		}
+	}
+	HoursShown = Hours;
+	InstantShown = Instant;
+	if (Dark > Falls + Stays)
+	{
+		DarkSince = 0.0;
+		if (bOwnFade)
+		{
+			Lens->StartCameraFade(1.f, 0.f, static_cast<float>(Falls), FLinearColor::Black, false, false);
+		}
+	}
+	return false;
+}
+
+void ABCEnvironmentRig::SayTime(double Before, double After) const
+{
+	UBCUIServiceBase* Page = UBCUIServiceBase::Get(this);
+	if (!Page)
+	{
+		return;
+	}
+	const int32 Days = FMath::FloorToInt32(After / 24.0) - FMath::FloorToInt32(Before / 24.0);
+	const double Hour = After - FMath::FloorToDouble(After / 24.0) * 24.0;
+	const TCHAR* Part = Hour < 4.5 || Hour >= 21.0 ? TEXT("night") : Hour < 12.0 ? TEXT("morning") : Hour < 17.0 ? TEXT("afternoon") : TEXT("evening");
+	const FString Line = Days > 1 ? FString::Printf(TEXT("%d days later"), Days) : Days == 1 && Hour >= 4.5 ? FString::Printf(TEXT("The next %s"), Part) : Days < 0 ? FString() : FString::Printf(TEXT("That %s"), Part);
+	if (!Line.IsEmpty())
+	{
+		Page->ShowTitleCard(Line, FString(), 1.8f);
+	}
+}
+
 void ABCEnvironmentRig::Draw(const FScene& Scene)
 {
 	PlaceNow = CVarPlaces.GetValueOnGameThread() != 0 ? GetDefault<UBCEnvironmentSettings>()->PlaceAt(Scene.Camera.X / 100.0, Scene.Camera.Y / 100.0) : FBCPlaceLook();
@@ -552,8 +643,9 @@ void ABCEnvironmentRig::Draw(const FScene& Scene)
 	const FBCAir& Air = Scene.Weather.Air;
 	SetVector(TEXT("Wind"), FLinearColor(static_cast<float>(Scene.Weather.WindX), static_cast<float>(Scene.Weather.WindY), static_cast<float>(Air[EBCAir::Wind]), 0.f));
 	SetScalar(TEXT("Seconds"), FMath::Fmod(Scene.Seconds, 3600.0));
+	// Slowly: the edge of a cloud is some eighty metres deep, and its shadow needs twenty seconds to come over a street. At eleven metres a second it was like a switch.
 	// Clouds drift by the server's clock, so everybody sees the same one. 9600 m is the size of the largest pattern: wrapping there cannot be seen.
-	SetVector(TEXT("CloudDrift"), FLinearColor(static_cast<float>(FMath::Fmod(-3.0 * Scene.Seconds, 9600.0)), static_cast<float>(FMath::Fmod(-11.0 * Scene.Seconds, 9600.0)), static_cast<float>(FMath::Fmod(Scene.Seconds / 700.0, 1.0)), 0.f));
+	SetVector(TEXT("CloudDrift"), FLinearColor(static_cast<float>(FMath::Fmod(-1.0 * Scene.Seconds, 9600.0)), static_cast<float>(FMath::Fmod(-3.8 * Scene.Seconds, 9600.0)), static_cast<float>(FMath::Fmod(Scene.Seconds / 700.0, 1.0)), 0.f));
 	SetScalar(TEXT("CloudBase"), GetDefault<UBCEnvironmentSettings>()->CloudBase);
 	SetScalar(TEXT("Wetness"), Scene.Wet);
 	SetScalar(TEXT("Puddles"), Smooth(0.35, 0.95, Scene.Wet));
@@ -801,6 +893,7 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	const double SunPart = FMath::Max(0.0, BCAlmanac::DaylightLux(Sky.SunAltitude) - SkyPart);
 	const double Lux = (SunPart * Left.Beam + (SkyPart + MoonLux) * Left.Sky) * BCClimate::LightThrough(Clean) + NightFill() * Smooth(-3.0, -7.0, Sky.SunAltitude) + 0.0006;
 	OutdoorEV = FMath::LogX(2.0, Lux / 2.5);
+	DaylightNow = Lux;
 	const float Night = static_cast<float>(Smooth(5.0, -1.0, OutdoorEV));
 
 	FPostProcessSettings& Settings = Picture->Settings;

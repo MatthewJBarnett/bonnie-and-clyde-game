@@ -87,12 +87,19 @@ namespace
 			// Asked once, before anything else: the keys, the help for the aim and all hints follow the answer. Not when a gamepad is in the hands, or when a machine plays.
 			static const FName Asked(TEXT("how_you_play"));
 			const FString& Lacking = BCComplete::Missing();
-			if (!Lacking.IsEmpty() && !FApp::IsUnattended())
+			// Until the program ends: whoever chose to play anyway is not asked again.
+			static bool bPlayAnyway = false;
+			if (!Lacking.IsEmpty() && !bPlayAnyway && !FApp::IsUnattended())
 			{
-				// Half a game looks like a broken one, so nobody gets into it.
+				// Half a game looks like a broken one, so it is said first. The list may be wrong, so nobody is kept out.
 				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("THIS COPY IS NOT COMPLETE"), EFace::Head, 25.f, Red) ];
 				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("Missing: ") + Lacking + TEXT("."), EFace::Bold, 16.f, Ink, ETextJustify::Left, true) ];
 				List->AddSlot().Padding(8.f, 0.f, 12.f, 12.f)[ Words(TEXT("Quit the game, then double-click Update and Play in the folder of the game. It makes what is missing and starts the game again."), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+				Line(TEXT("anyway"), TEXT("Play anyway"), TEXT("Some of these things may not be there, or may look or sound wrong."), [this]()
+				{
+					bPlayAnyway = true;
+					RebuildLater();
+				});
 				Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
 				SetFirst(TEXT("quit"));
 			}

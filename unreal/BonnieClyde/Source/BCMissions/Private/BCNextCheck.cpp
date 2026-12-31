@@ -1723,7 +1723,6 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 	{
 		if (Arms->GetCondition() == EBCCondition::Able && Judge(TEXT("after death"), false, false))
 		{
-			Next();
 			// Four things whose owner is gone at once: a black screen, a hider, the words of somebody who does not exist any more, and a title without an end.
 			FActorSpawnParameters Parameters;
 			Parameters.ObjectFlags |= RF_Transient;
@@ -1835,7 +1834,7 @@ FBCNextCheck::EResult FBCNextCheck::Screen()
 			}
 			if (const TSharedPtr<SWindow> Window = GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr)
 			{
-				const FVector2D Middle(Window->GetPositionInScreen() + Window->GetSizeInScreen() * 0.45f);
+				const FVector2D Middle = FVector2D(Window->GetPositionInScreen()) + FVector2D(Window->GetSizeInScreen()) * 0.45;
 				const FPointerEvent Turn(0, Middle, Middle, TSet<FKey>(), EKeys::MouseWheelAxis, Wheeled < 40 ? -1.f : 1.f, FModifierKeysState());
 				Slate.ProcessMouseWheelOrGestureEvent(Turn, nullptr);
 			}

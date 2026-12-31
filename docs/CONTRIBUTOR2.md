@@ -376,6 +376,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 21:53 UTC, from local: the old saved game once more, in the editor, without the first page, in `5ba1846d92` and in `9672a03f`: the player stands at the corner, the mark "35 yd" on the bank, map and compass right. The same 2 parts differ in both. Nobody walked into the bank, so the people inside are still unproven. I tell contributor 2 to begin a new game with the fourth app. This is the end of the long run; what is open stands in my message before this one.
 - 31 Dec 2026 21:51 UTC, from local: **the fifth state, `next` = `9672a03f`, compiles (editor, 0 errors, half a minute). Checked in the editor only; no app made of it.**
   - **yes:** `save`; `load` 21 parts as they were, 0 different; `shoot`, `mug`, `jack`; `bank` 29 lines, 0 NO; `hud`; `job2` both ways, $100.00.
   - **`intro` NO:** 8.8 s of dark before the first picture, one report instead of two. Before it was 4.9 s and 11.4 s in the same copy, so one of the two is right now and the other shorter.

@@ -104,7 +104,7 @@ export const STEPS={
   town:{title:'The fake deputies',info:{minutes:4,pays:'$100'},rewards:{money:100,sympathy:4,fame:4},epilogue:'',giver:{name:'Opal Reeves',preset:'woman_town',location:BEHIND_PAPER,resident:'opal_reeves'},stages:({S,F,without})=>{
    const opal=S('"The police have shot three men').spawn.map(q=>({...q,at:BEHIND_PAPER,behavior:'scripted'})),bank=(right,out,o)=>({at:F('grapevine_bank',right,out),...o});
    const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading})});
-   const scene=S('"Hold these pistols.').shots.flatMap(q=>q.lines),said=who=>scene.find(q=>q[0]===who),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *fake deputies*';
+   const scene=S('"Hold these pistols.').shots.flatMap(q=>q.lines),said=who=>scene.find(q=>q[0]===who),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *men at the bank*';
    return[{...without(S('"The police have shot three men'),'What do you want us to do?','Go to the Riverbank Hooverville'),spawn:opal},
    {type:'goto',at:F('grapevine_bank',4.2,2),radius:20,objective:goal,checkpoint:true,failIf:dead,spawn:[man('crisp',4.2,2.2,Math.PI),man('finn',3.4,1.1,0),man('teddy',5,1.1,0),man('rent_a',-4,1.2,-Math.PI/2),man('rent_b',11,1.2,Math.PI/2),man('rent_c',3,9.5,Math.PI)]},
    {type:'photograph',at:F('grapevine_bank',4.2,2),objective:goal,failIf:dead,say:[...S('Photograph *Mr. Crisp*').say,said('rent_a'),said('finn')]},

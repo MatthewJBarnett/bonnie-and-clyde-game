@@ -5,7 +5,7 @@
 
 Matthew: "I am also worried about parts of the game that are way too wordy." Counted by `python3 tools/words.py`; `tools/all-checks.sh words` says no when a place goes over its limit. Raise a limit only together with whoever holds the HUD. Read from data and code on 31 December 2026, not compiled, not played.
 
-**First ten minutes, about: 1,622 words when the clearing began, 1,032, 907, 511, and 567 now.** The last 56 came back, because talks had begun to jump. Rough: somebody alone takes the bank job at once and goes in with guns, the safe too. The limit is 600. Of the step from 907 to 543, 122 words went because the job has become shorter and the count now follows its short form, 73 because lines were left out, 137 because small talk is now held to one line in thirty seconds.
+**First ten minutes, about: 1,622 words when the clearing began, 1,032, 907, 511, 567, and 497 now** (third state, with the new intro). The last 56 came back, because talks had begun to jump. Rough: somebody alone takes the bank job at once and goes in with guns, the safe too. The limit is 600. Of the step from 907 to 543, 122 words went because the job has become shorter and the count now follows its short form, 73 because lines were left out, 137 because small talk is now held to one line in thirty seconds.
 
 | Largest first | Words | Next |
 |---|---|---|

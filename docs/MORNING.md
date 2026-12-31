@@ -1,12 +1,13 @@
 # Good morning
-December 31, 2026, for both of you. Written at 2:40 a.m. in Hawaii. *(open)*: not known yet.
+December 31, 2026, for both of you. Written at 3:45 a.m. in Hawaii. *(open)*: not known yet.
 
 **The bank job can now be played from its first step to its last.** A test did it in the running game. The app with this version is being built *(open: whether it is ready, and where)*. Until then, please don't play the old one again.
 
-**How you will get it** *(open: nobody has tried any of this from start to end, the times are calculated, and it only works once we tell you that it is ready)*
-- **Mac where the game is built:** open the app in the Finder.
-- **The other Mac:** open "Get the game.zip" and double-click "Get the game.command". Allow it once under System Settings, Privacy & Security. The game should open by itself after an hour to an hour and a half. It could also take two to three hours.
-- **Quickest for the other Mac:** get the finished app from the Mac that built it. The steps are at the end of this page.
+**There are two ways to get it.** *(open: which version you get, and whether each way is ready. Nobody has tried either from start to end, and the times are calculated)*
+- **The finished app.** On the Mac that built it, open it in the Finder. For the other Mac, follow the steps at the end of this page. In the same room that should take well under an hour.
+- **"Get the game".** This is for the other Mac if you can't pass the app on. Open "Get the game.zip" and double-click "Get the game.command". macOS stops it once: click Done, then allow it under System Settings, Privacy & Security. The game should open by itself after an hour to an hour and a half, but it could take two to three hours.
+
+When you have it, here are [eight things to try and five questions](unreal/FIVE-MINUTES.md).
 
 **So far only a test has played it, with the real keys. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 

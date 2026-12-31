@@ -11591,7 +11591,7 @@
       ]
      },
      "radius": 20,
-     "objective": "Photograph the *fake deputies*",
+     "objective": "Photograph the *men at the bank*",
      "checkpoint": true,
      "failIf": [
       {
@@ -11735,7 +11735,7 @@
        2
       ]
      },
-     "objective": "Photograph the *fake deputies*",
+     "objective": "Photograph the *men at the bank*",
      "failIf": [
       {
        "dead": "finn"

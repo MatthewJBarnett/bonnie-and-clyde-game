@@ -178,7 +178,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		if (Teach(TEXT("ride_map"), TEXT("Set a flag on the {Map} map for the driver.")))
+		if (Teach(TEXT("ride_map"), TEXT("Press {Map} and set a flag for the driver.")))
 		{
 			return;
 		}
@@ -359,12 +359,7 @@ bool UBCUISubsystem::SayWhatElse()
 		{
 			return true;
 		}
-		if (Tell(TEXT("gv_marshal"), TEXT("Look where the marshal is before you rob anybody.")))
-		{
-			return true;
-		}
-		const bool bFriendHere = Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) < 8000.0; });
-		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("One aims at the clerk, one empties the register.")))
+		if (Tell(TEXT("gv_marshal"), TEXT("Check where the marshal is before you rob anybody.")))
 		{
 			return true;
 		}

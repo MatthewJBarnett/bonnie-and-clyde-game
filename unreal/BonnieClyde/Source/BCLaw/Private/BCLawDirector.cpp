@@ -425,6 +425,21 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 	{
 		return;
 	}
+	// A car that found no road out of sight has not come, and is not missing from its wave either.
+	const auto Count = [this, &Unit](bool bCame)
+	{
+		const FBCOutlaw* Target = Unit.TargetId.IsNone() ? nullptr : Law.FindOutlaw(Unit.TargetId);
+		const APawn* Body = Target ? Target->Pawn.Get() : nullptr;
+		for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+		{
+			const APawn* Other = Pair.Value->Pawn.Get();
+			if (Body && Other && Pair.Value->WaveSize > 0 && BCLawDispatch::Metres(Body->GetActorLocation(), Other->GetActorLocation()) < 220.0)
+			{
+				Pair.Value->bWaveCame |= bCame;
+				Pair.Value->WaveLeft = FMath::Min(Pair.Value->WaveSize, Pair.Value->WaveLeft + (bCame ? 0 : 1));
+			}
+		}
+	};
 	FVector Around = Unit.Post;
 	FVector Heading = FVector::ZeroVector;
 	float Metres = 150.f;
@@ -460,6 +475,7 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 		if (Law.Now() - Unit.Born > 45.0)
 		{
 			Unit.State = EBCUnitState::Leave;
+			Count(false);
 		}
 		return;
 	}
@@ -473,10 +489,12 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 	Unit.State = Order.State;
 	Unit.InState = 0.f;
 	Unit.Until = 0.0;
-	if (!Populate(Unit, Order))
+	const bool bCame = Populate(Unit, Order);
+	if (!bCame)
 	{
 		Unit.State = EBCUnitState::Leave;
 	}
+	Count(bCame);
 }
 
 // ---- Who is needed
@@ -557,6 +575,93 @@ void FBCLawDirector::Staff()
 			// Nobody can ring the next town for help.
 			Wanted.SetNum(FMath::Max(1, FMath::DivideAndRoundUp(Wanted.Num(), 2)));
 		}
+		// One wave at a time. Whoever has beaten it, or got away from it, has a moment to breathe before the next: time to load, to help a friend up, to be gone.
+		// The file of one of them speaks for all who are here.
+		for (const FBCOutlaw* Outlaw : Cluster.People)
+		{
+			if (Outlaw->WaveSize > Lead.WaveSize)
+			{
+				Lead.WaveSize = Outlaw->WaveSize;
+				Lead.WaveLeft = Outlaw->WaveLeft;
+			}
+			Lead.WavesToCome = FMath::Max(Lead.WavesToCome, Outlaw->WavesToCome);
+			Lead.bWaveCame |= Outlaw->bWaveCame;
+		}
+		// Two friends can come with different files: whether it is over follows from the waves that are left.
+		if (Lead.WavesToCome > 0)
+		{
+			Lead.WavesOverAt = -1.0;
+		}
+		else if (Lead.WaveSize > 0 && Lead.WavesOverAt < 0.0)
+		{
+			Lead.WavesOverAt = Time;
+		}
+		const auto Share = [&Cluster, &Lead]()
+		{
+			for (FBCOutlaw* Outlaw : Cluster.People)
+			{
+				Outlaw->WaveSize = Lead.WaveSize;
+				Outlaw->WaveLeft = Lead.WaveLeft;
+				Outlaw->WavesToCome = Lead.WavesToCome;
+				Outlaw->WavesOverAt = Lead.WavesOverAt;
+				Outlaw->NextUnitAt = FMath::Max(Outlaw->NextUnitAt, Lead.NextUnitAt);
+			}
+		};
+		if (Wanted.Num() > Lead.WaveSize)
+		{
+			// The first, or a worse crime: the men who are missing come at once.
+			// One wave for the town marshal, two for two and three stars, three for the worst. A star more makes the wave bigger, it does not begin the count again.
+			Lead.WavesToCome = Lead.WaveSize == 0 ? (Stars >= 4 ? 3 : Stars >= 2 ? 2 : 1) : FMath::Max(Lead.WavesToCome, 1);
+			Lead.WaveLeft += Wanted.Num() - Lead.WaveSize;
+			Lead.WaveSize = Wanted.Num();
+			Lead.WavesOverAt = -1.0;
+			Share();
+		}
+		if (Lead.WaveLeft <= 0)
+		{
+			if (Cluster.Have > 0)
+			{
+				Lead.NextUnitAt = Time + 2.0;
+				continue;
+			}
+			if (Lead.WavesToCome <= 0)
+			{
+				// All of them were sent already.
+				Lead.NextUnitAt = Time + 2.0;
+				Share();
+				continue;
+			}
+			if (Lead.bWaveCame && --Lead.WavesToCome <= 0)
+			{
+				Lead.WavesOverAt = Time;
+				Lead.NextUnitAt = Time + 2.0;
+				Share();
+				for (FBCOutlaw* Outlaw : Cluster.People)
+				{
+					Outlaw->bWaveCame = false;
+					if (Outlaw->bPlayer)
+					{
+						Law.Say(FString(), TEXT("No more police are coming. Get out of sight until they stop looking for you."), Outlaw->Id);
+					}
+				}
+				continue;
+			}
+			Lead.WaveLeft = Lead.WaveSize;
+			Lead.NextUnitAt = Time + (Lead.bWaveCame ? (34.0 - 4.0 * Stars) * (bCut ? 1.6 : 1.0) : 2.0);
+			Share();
+			for (const FBCOutlaw* Outlaw : Cluster.People)
+			{
+				if (Outlaw->bPlayer && Lead.bWaveCame)
+				{
+					Law.Say(FString(), TEXT("No police are near you now, but more are on the way. Use the time to get away."), Outlaw->Id);
+				}
+			}
+			for (FBCOutlaw* Outlaw : Cluster.People)
+			{
+				Outlaw->bWaveCame = false;
+			}
+			continue;
+		}
 		if (Cluster.Have >= Wanted.Num() || CountCars() >= CarLimit || CountMen() >= Settings->MaxOfficers - 1)
 		{
 			Lead.NextUnitAt = Time + 2.0;
@@ -603,6 +708,8 @@ void FBCLawDirector::Staff()
 		Unit->ArriveAt = Time + FMath::Clamp(Station / 60.0, 0.5, 12.0) * (bCut ? 2.4 : 1.0);
 		Units.Add(Unit);
 		Lead.NextUnitAt = Time + (9.5 - Stars * 1.1) * (bCut ? 2.4 : 1.0);
+		--Lead.WaveLeft;
+		Share();
 	}
 }
 
@@ -652,7 +759,7 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 		}
 		const IBCWordInterface* Word = IBCWordInterface::Get(World);
 		const bool bTold = Outlaw->bGaveUp || !Word || Word->OfficeStars(Word->OfficeAt(Where), Id) > 0.f;
-		Outlaw->WaitsFor = bThere || !bTold || (!Outlaw->bGaveUp && Time - Outlaw->PursuitStart > 150.0) ? 0.f : Outlaw->WaitsFor + DeltaTime;
+		Outlaw->WaitsFor = bThere || !bTold || (!Outlaw->bGaveUp && (Time - Outlaw->PursuitStart > 150.0 || Outlaw->WavesOverAt >= 0.0)) ? 0.f : Outlaw->WaitsFor + DeltaTime;
 		if (Outlaw->WaitsFor < (Outlaw->bGaveUp ? 25.f : 70.f) || CountMen() > GetDefault<UBCLawSettings>()->MaxOfficers + 2)
 		{
 			continue;
@@ -780,7 +887,7 @@ void FBCLawDirector::PlanRoadblocks()
 	{
 		FBCOutlaw& Outlaw = *Pair.Value;
 		const AActor* Car = Outlaw.Shown >= 3.f && Outlaw.Custody == EBCCustody::Free ? UBCLawSubsystem::CarOf(Outlaw) : nullptr;
-		if (!Car || Time < Outlaw.NextBlockAt || Time - Outlaw.SeenTime > 9.0)
+		if (!Car || Outlaw.WavesOverAt >= 0.0 || Time < Outlaw.NextBlockAt || Time - Outlaw.SeenTime > 9.0)
 		{
 			continue;
 		}

@@ -206,7 +206,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
  setup:{hour:9,weather:'cloudy',heat:0,character:'bonnie',companions:['henry_methvin'],teleport:'cole_house'},
  stages:[
   cut('21 May 1934',[
-   shot('cole_house',[-15,3,21],'cole_house',6,`bonnie: It had stood empty since John Cole's people died in it. I put bluebonnets in a coffee can. You never saw a man look at a coffee can the way he looked at that one.`,{to:[6,0,-6],lookUp:2}),
+   shot('cole_house',[-15,3,21],'cole_house',6,`bonnie: It's stood empty since John Cole's people died in it. I've put bluebonnets in a coffee can. Look at him. You never saw a man look at a coffee can like that.`,{to:[6,0,-6],lookUp:2}),
    shot('@clyde',[1,1.5,2],'@clyde',5,`clyde: There's daylight coming through that roof.
     bonnie: It's pretty.
     clyde: There's rain coming over that lake.
@@ -273,8 +273,8 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   go(R('shreveport_docks',-20),'Drive Henry to the docks for sandwiches and a clean shirt',{inVehicle:true,checkpoint:true,music:'town'}),
   st('follow',{key:'henry_w',path:[F('shreveport_docks',-8,8),F('shreveport_docks',-22,14),F('shreveport_docks',-40,20)],min:3,max:45,objective:'Henry has gone in for the sandwiches. Watch him',spawn:[ped('henry_w','henry_methvin',F('shreveport_docks',0,6),{name:'Henry Methvin',faction:'gang',behavior:'scripted',essential:true}),parked('patrol','ford_police','shreveport_docks',12)]}),
   cut('',[shot('shreveport_docks',[-12,2.4,17],'@henry_w',4,`clyde: Police car. Go round the block, he'll wait.`,{fov:36}),
-   shot('@henry_w',[.8,1.5,1.5],'@henry_w',5,`henry_w: Mr. Barrow never did look back for me but the once. I counted on it. I counted on him looking.`,{near:'shreveport_docks',fov:28})],{music:'sorrow'}),
-  ...branch([['st_henry_welcomed',talk(`henry_w: He'd said, everybody goes. In the fog. He never even asked my name first.`,{with:'henry_w'})]],[talk(`henry_w: He'd said I owed him. Well. I expect this is me not paying.`,{with:'henry_w'})]),
+   shot('@henry_w',[.8,1.5,1.5],'@henry_w',5,`henry_w: That's right, Mr. Barrow. You go on round. ...Don't look back. You only ever look back the once.`,{near:'shreveport_docks',fov:28})],{music:'sorrow'}),
+  ...branch([['st_henry_welcomed',talk(`henry_w: Everybody goes, he said. In the fog. He never even asked my name.`,{with:'henry_w'})]],[talk(`henry_w: He says I owe him. Well. I expect this is me not paying.`,{with:'henry_w'})]),
   st('race',{checkpoints:[R('shreveport_docks',60),R('shreveport_docks',90),R('shreveport_docks',40),R('shreveport_docks',4)],laps:1,rivals:[],inVehicle:true,timeLimit:75,remove:['henry_w'],objective:'Once round the block, like people with nowhere to be, and back at the door before he comes out of it',music:'tension',onFail:{flags:{st_block_slow:true}}}),
   talk(`bonnie: He's gone. The sandwiches are on the counter. He'd paid.
    clyde: He knows where to go. If we're split up, we meet at his daddy's. Wednesday morning, on the Sailes road.`),

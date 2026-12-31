@@ -68,7 +68,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
  stages:[
   cut('15 June 1933',[
    shot('ozark_cabin',[-13,2.4,18],'ozark_cabin',4,'',{to:[5,0,-4]}),
-   shot('@bonnie',[.5,1.6,1.1],'@bonnie',5,`bonnie: The ceiling had fourteen boards. Then it had water in it. Then there was somebody up there writing.`,{near:'ozark_cabin',fov:34,to:[0,.5,0]})],
+   shot('@bonnie',[.5,1.6,1.1],'@bonnie',5,`bonnie: That ceiling has fourteen boards. Now it's got water in it. Now there's somebody up there, writing.`,{near:'ozark_cabin',fov:34,to:[0,.5,0]})],
    {grade:'sepia',music:'sorrow',spawn:[BUCK(F('ozark_cabin',-4,5)),BLANCHE(I('ozark_cabin',2,0),{behavior:'work'}),WD(F('ozark_cabin',4,5))],place:[act('bonnie',I('ozark_cabin',0,-1),null,'sleep')]}),
   st('collect',{keys:['fw_river','fw_mother','fw_door','fw_shoes','fw_quiet'],timeLimit:70,objective:'Somebody has let the words out. They are up under the roof with the lamp smoke. Catch them, and put them back in order before they get out of the window',music:'sorrow',onFail:{flags:{st_fever_word_lost:true}},spawn:[['fw_river','"river"',-4,2],['fw_mother','"mother"',4,-3],['fw_door','"door"',-3,-4],['fw_shoes','"red shoes"',4,3],['fw_quiet','A word with no letters in it',0,4]].map(([k,l,r,o])=>({...thing(k,'poem_sheet',I('ozark_cabin',r,o),l),quest:true})),say:`bonnie: That one's mine. I had that one when I was nine.
    Somebody singing: Shall we gather at the-
@@ -291,7 +291,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
  setup:{hour:4,weather:'clear',heat:0,character:'clyde',teleport:'dexfield_park',weapons:{bar:100,colt45:42}},
  stages:[
   cut('24 July 1933',[
-   shot('dexfield_park',[-24,5,30],'dexfield_park',5,`clyde: There was a dance floor once, and a Ferris wheel. You could still see where the horses went round.`,{to:[9,0,-7]}),
+   shot('dexfield_park',[-24,5,30],'dexfield_park',5,`clyde: There was a dance floor here once, and a Ferris wheel. You can still see where the horses went round.`,{to:[9,0,-7]}),
    shot('@buck',[.8,1.2,1.5],'@blanche',5,`buck: Baby, did I leave my boots at the prison?
     blanche: They're on your feet, Daddy.
     buck: Well, that's good service.`,{near:'dexfield_park',fov:30})],

@@ -1,18 +1,52 @@
 // Chapter 1, West Dallas. January 1930 to August 1932.
 import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,jump,swap,ped,who,car,parked,thing,prop,law,mission,giver} from './_story_kit.js';
-const C='1. West Dallas';
+const C='1. West Dallas',WAIT=B('west_dallas_store',0,5);
 export default [
 mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
  blurb:'Before the headlines there was a waitress with nineteen years behind her and a boy with wet hair in somebody else\'s kitchen.',
- setup:{hour:16.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_cafe'},
+ setup:{hour:16.5,weather:'cloudy',heat:0,character:'bonnie',solo:true,disarm:true,teleport:WAIT},
  stages:[
+  // The opening: one January afternoon on both sides of the river. Nobody in it knows what is coming, Bonnie least of all: she talks about today.
+  // "Bonnie Parker" as a speaker is her voice without a body, heard at the same loudness wherever the camera is. "bonnie" is the woman in the picture.
+  // Everything of the first part lies within 230 m of the back of the grocery, where the players wait out of sight: people only exist near players.
   cut('January 1930',[
-   shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',5,`bonnie: Three months since Wall Street fell down, and in Dallas the only thing anybody ordered was coffee.
-    bonnie: You can sit a long time over one cup, if you're ashamed to go home.`,{to:[6,0,-3]}),
-   shot('@marco',[1.2,1.6,2.2],'@bonnie',4,`marco: Bonnie! Table by the window. And smile, it's the only thing in here I'm not charged for.
+   shot(on('west_dallas_store','dallas_cafe',.29),[34,9,42],on('west_dallas_store','dallas_cafe',.4),8.5,`Bonnie Parker: This is the side of the river they don't put on the postcard.
+    Bonnie Parker: I live here. You get used to it. That's the trouble with it.`,{lookUp:6,to:[-8,2,-6],fov:46}),
+   shot(on('barrow_station','dallas_cafe',.04),[0,1.2,5],on('barrow_station','dallas_cafe',.12),6,`Bonnie Parker: When the wind comes off the cement works, you dust the plate before you put the supper on.`,{lookUp:2,to:[0,.5,0],fov:34}),
+   shot('west_dallas_church',[-9,2.4,15],'west_dallas_church',6,`Bonnie Parker: Fridays, the chapel gives out bread.
+    Bonnie Parker: I know half that line. We look at our shoes, so as to be polite.`,{to:[5,-.4,0],lookUp:1.2,fov:40}),
+   shot('@bread_mother',[1.4,1.5,2.6],'@bread_mother',3.5,'',{near:'west_dallas_church',fov:32,to:[-.5,0,-.3]}),
+   shot('barrow_station',[9,2.2,19],'barrow_station',6,`cumie: Clyde Barrow! Supper! I'm not going to call you twice, and this is the third time!`,{to:[-3,-.3,-4],lookUp:1.6,fov:40}),
+   shot('@clyde_home',[-2.4,1.3,2.6],'@clyde_home',5.5,`clyde: One minute, Mama! She's just about to tell me what's wrong with her!
+    henry_b: It's a car, son.`,{near:'barrow_station',fov:36,to:[.6,.1,-.5]}),
+   shot('@clyde_home',[.7,1.55,1.5],'@clyde_home',6,`clyde: Hear that, Pop? That little tick? Nobody's been listening to her, that's all that is.`,{near:'barrow_station',fov:30,to:[-.2,0,-.2]}),
+   shot('@cumie',[.9,1.5,1.9],'@cumie',5,`cumie: And leave Buck's plate where it is. The county's feeding him, but it's still his plate.`,{near:'barrow_station',fov:32,to:[-.3,0,-.2]}),
+   shot('@hamer',[-3.4,1.7,4.2],'@hamer',5,`dep_road: They sent you all the way up from Austin for one car thief, Captain Hamer?`,{near:'west_dallas_church',fov:38,to:[1.2,0,-.8]}),
+   shot('@hamer',[.8,1.6,1.7],'@hamer',4,`hamer: What does he drive?`,{near:'west_dallas_church',fov:28,to:[-.1,0,-.2]})],
+   {music:'town',teleport:WAIT,spawn:[
+    ...['man_town','worker','worker','man_town','worker'].map((look,i)=>ped('bread_'+i,look,F('west_dallas_church',-2.6-1.2*i,2.4),{name:'Man in the bread line'})),ped('bread_mother','woman_town',F('west_dallas_church',-1.2,2.4),{name:'Woman in the bread line'}),
+    who('cumie','Cumie Barrow','woman_town',F('barrow_station',.6,1.6),'cumie_barrow'),
+    who('henry_b','Henry Barrow','worker',F('barrow_station',2.6,6.2),'henry_barrow'),
+    ped('clyde_home','clyde',F('barrow_station',-5.5,6.4),{name:'Clyde Barrow',essential:true}),
+    car('home_car','ford_model_t',F('barrow_station',-6,9),RH('barrow_station')),
+    ped('hamer','hamer',{x:-722,z:432},{name:'Frank Hamer',faction:'civilian',essential:true}),
+    ped('dep_road','deputy',{x:-719.6,z:433},{name:'Deputy',faction:'civilian',essential:true}),
+    car('road_car','ford_model_a',{x:-725.5,z:435},.6)],
+    place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home'),
+     act('hamer',{x:-722,z:432},'dep_road'),act('dep_road',{x:-719.6,z:433},'hamer','talk')]}),
+  cut('',[
+   shot('dallas_bank',[-8,2,15],'dallas_bank',7,`Bonnie Parker: Over the bridge, the bank has shut. There's a card in the door. People read it twice, in case it changes its mind.`,{to:[4,-.2,-3],lookUp:2,fov:40}),
+   shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',5,`Bonnie Parker: Three months since Wall Street fell down, and in Dallas the only thing anybody orders is coffee.`,{to:[6,0,-3]}),
+   shot('@bonnie',[-.9,1.55,2],'@bonnie',7,`Bonnie Parker: That's me, with the pot. Bonnie Parker. I'm nineteen, I write poems, and my feet hurt.
+    Bonnie Parker: Nothing ever happens in Dallas in January.`,{near:'dallas_cafe',fov:34,to:[.4,0,-.4]}),
+   shot('@marco',[.3,1.55,2.3],'@marco',4,`marco: Bonnie! Table by the window. And smile, it's the only thing in here I'm not charged for.
     bonnie: Then I'll owe you one, Marco. Put it on my bill.`,{near:'dallas_cafe',fov:36})],
-   {music:'town',spawn:[who('marco','Marco Bellini','man_town',I('dallas_cafe',-2,-3),'marco_bellini',{behavior:'work'}),who('dunning','Sgt. Walt Dunning','deputy',I('dallas_cafe',3,2),'walt_dunning',{behavior:'sit',faction:'civilian'}),ped('laidoff','worker',I('dallas_cafe',-3,3),{name:'Man by the window',behavior:'sit',essential:true}),thing('pot','coffee',I('dallas_cafe',-1,-2),'Coffee pot')],place:[act('bonnie',I('dallas_cafe',0,-1),'marco','talk')]}),
-  st('collect',{keys:['pot','plate'],objective:'The five o\'clock rush, and one waitress. Get the pot, and clear every plate before Marco counts to sixty',timeLimit:60,onFail:{flags:{st_slow_plates:true}},onDone:{opinions:{marco_bellini:4}},
+   {teleport:'dallas_cafe',remove:['bread_0','bread_1','bread_2','bread_3','bread_4','bread_mother','cumie','henry_b','clyde_home','home_car','hamer','dep_road','road_car'],
+    spawn:[ped('bank_man','man_town',F('dallas_bank',-.8,1.6),{name:'Man at the bank',essential:true}),ped('bank_lady','woman_town',F('dallas_bank',.9,2),{name:'Woman at the bank',essential:true}),
+     who('marco','Marco Bellini','man_town',I('dallas_cafe',-2,-3),'marco_bellini',{behavior:'work'}),who('dunning','Sgt. Walt Dunning','deputy',I('dallas_cafe',3,2),'walt_dunning',{behavior:'sit',faction:'civilian'}),ped('laidoff','worker',I('dallas_cafe',-3,3),{name:'Man by the window',behavior:'sit',essential:true}),thing('pot','coffee',I('dallas_cafe',-1,-2),'Coffee pot')],
+    place:[act('bonnie',I('dallas_cafe',0,-1),'marco','talk'),act('bank_man',F('dallas_bank',-.8,1.6),I('dallas_bank',0,0)),act('bank_lady',F('dallas_bank',.9,2),I('dallas_bank',0,0))]}),
+  // From here on somebody who fails, or opens a saved game, does not see the opening again.
+  st('collect',{checkpoint:true,remove:['bank_man','bank_lady'],keys:['pot','plate'],objective:'The five o\'clock rush, and one waitress. Get the pot, and clear every plate before Marco counts to sixty',timeLimit:60,onFail:{flags:{st_slow_plates:true}},onDone:{opinions:{marco_bellini:4}},
    spawn:[{...thing('plate','blue_plate',I('dallas_cafe',0,1),'Somebody\'s lunch'),count:5,spread:5,quest:true}],say:`marco: ONE! Table four is cold! TWO! Table two is colder!
    bonnie: I've only got two arms, Marco!
    marco: THREE! I'm paying for four!`}),

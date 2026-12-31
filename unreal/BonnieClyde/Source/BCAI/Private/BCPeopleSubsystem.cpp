@@ -732,6 +732,7 @@ void UBCPeopleSubsystem::Tidy()
 			}
 			continue;
 		}
+		Person->WatchGround();
 		if (Person->GetSpawn().bPersistent || Person->GetHeldBy() || Person->GetRide() || Condition != EBCCondition::Able)
 		{
 			continue;

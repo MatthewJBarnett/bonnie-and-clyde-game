@@ -627,5 +627,26 @@ Smaller: voices are streamed on each computer for itself; what is sent, about 33
 | Cars parked / moving | 90 nearest are drawn / 24, as before |
 | Anything that ticks, or is sent to guests | none |
 
+## 22. The ground: nobody falls out of the world, 31 December 2026 (by code; not compiled, not played)
+**The rule**, in one place, `BCGroundRescue` in BCCore: nobody is let go before the ground answers, a car slows down before a road that is not there, and whoever falls all the same is put back. Switch: `bc.Ground.Wait 0` takes the waiting away, never the rescue.
+
+**The likely cause at step 19, not proven:** a waiting car asked whether anything solid lay between 1.2 m over and 4 m under it. A road *above* its wheels counted as well. A car that was set down a little below the road was let go there and dropped through. The question also found things that stop nobody, because it asked by kind of object. Now the car is lifted onto the road first, up to 60 cm, and only what stops a body counts.
+
+| Who | Before | Now |
+|---|---|---|
+| A player who is placed: start, save, jail, mission, friend | waited for any ground: the land under a room, or a roof, was enough | waits until the pieces of the map at that place are there. After 8 s any ground will do, after 12 s without any the road |
+| Getting out of a car | nothing | waits in the same way when the piece is missing, if the car is slow |
+| A parked or loaded car, a car somebody gets into | any ground, see above | the pieces too, at most 6 s; then any ground |
+| The car of a guest whose line went quiet, taken over by the host | let go at once | stands until the host has the piece |
+| A person of the story in a room or on a bridge that is not there | fell onto the land and stayed under the floor | stays in place until it is there |
+| A car faster than the map | drove on: a hand lower on the bare land, or into the river where a bridge was missing | the computer of the driver looks 200 m ahead four times a second, and brakes gently (4 m/s2) so that it would stop 8 m before the gap. After 12 s it goes on at a walk |
+| Cars driven by the computer | drive on the bare land, which is always there | the same, or they would never arrive. A missing bridge can still stop or drop them |
+
+**Whoever still falls**, 2 m below the land: a person is looked at every 0.15 s, a car every 0.25 s, other people every 0.5 s. By reckoning that is about 1 s for player and car, 1.5 s for the others. Player and car go back to where they last stood well, at least a second earlier (at most 30 m away on foot, 100 m by car). If that place failed within the last 20 s, to the road. Everybody stays in the car; no damage is dealt and neither money nor job is touched. The engine's own end of the world, which removes the body, now does the same.
+
+**The log**: `Fell through the ground: who, where, put back where. Why: ...` The reasons are: the piece is not there yet; the piece is there but has a hole; the ground is solid, so it went through or started below it; no map data. Then the last good ground and the longest frame since.
+
+**To try in the app:** `BC.Perf.Tour` drives the whole map and must name no fall; the chapter `Opening` past step 25; then the same with a guest. If cars brake on open road for no reason, `bc.Ground.Wait 0` tells whether it is this.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

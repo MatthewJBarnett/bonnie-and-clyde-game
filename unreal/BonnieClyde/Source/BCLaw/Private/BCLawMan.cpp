@@ -390,7 +390,7 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 	}
 	else
 	{
-		Shout({ TEXT("Stop! Stay right there!"), TEXT("Put your hands up!"), TEXT("Drop your gun, now!"), TEXT("Stop running!"), TEXT("You're under arrest!"), TEXT("Stand still, or I'll shoot!"), TEXT("Turn round, and let me see your hands!"), TEXT("Don't try to run!") }, Time, 7.0);
+		Shout({ TEXT("Stop! Stay right there!"), TEXT("Put your hands up!"), TEXT("Drop your gun, now!"), TEXT("Stop running!"), TEXT("You're under arrest!"), TEXT("Stand still, or I'll shoot!"), TEXT("Turn around, and let me see your hands!"), TEXT("Don't try to run!") }, Time, 7.0);
 	}
 	if (IBCCombatantInterface* Combatant = GetCombatant())
 	{

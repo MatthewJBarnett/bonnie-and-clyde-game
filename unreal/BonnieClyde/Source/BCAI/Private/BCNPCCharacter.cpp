@@ -11,6 +11,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCGangSubsystem.h"
+#include "BCGroundRescue.h"
 #include "BCMindSubsystem.h"
 #include "BCNPCAnimInstance.h"
 #include "BCNPCController.h"
@@ -32,6 +33,7 @@
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "NavigationInvokerComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -139,6 +141,52 @@ void ABCNPCCharacter::BeginPlay()
 	if (HasAuthority() || Identity.Seed != 0)
 	{
 		ApplyLook();
+	}
+	if (HasAuthority() && Spawned.bPersistent && !BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()))
+	{
+		// On the land they may walk, it is there everywhere. A hand above it there is a floor or a bridge.
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
+		const FVector Feet = GetActorLocation() - FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+		if (Map && Map->IsReady() && Feet.Z > Map->GetGroundHeight(Feet.X, Feet.Y) + 35.0)
+		{
+			bWaitsForGround = true;
+			GetCharacterMovement()->DisableMovement();
+		}
+	}
+}
+
+void ABCNPCCharacter::WatchGround()
+{
+	if (!HasAuthority() || GetRide() || GetHeldBy() || bRagdoll || GetCondition() != EBCCondition::Able)
+	{
+		return;
+	}
+	const FVector Here = GetActorLocation();
+	if (bWaitsForGround)
+	{
+		if (BCGroundRescue::IsLoaded(GetWorld(), Here))
+		{
+			bWaitsForGround = false;
+			if (GetCharacterMovement()->MovementMode == MOVE_None)
+			{
+				GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+			}
+		}
+		return;
+	}
+	if (GetAttachParentActor() || !BCGroundRescue::IsLost(GetWorld(), Here))
+	{
+		return;
+	}
+	FBCGoodGround Unknown;
+	FTransform Place;
+	const TCHAR* Where = TEXT("");
+	if (BCGroundRescue::FindPlace(GetWorld(), Here, Unknown, 0.0, false, Place, Where))
+	{
+		const FVector Spot = Place.GetLocation() + FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 5.0);
+		GetCharacterMovement()->StopMovementImmediately();
+		SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+		BCGroundRescue::Report(GetWorld(), GetName(), Here, Spot, Where, Unknown);
 	}
 }
 

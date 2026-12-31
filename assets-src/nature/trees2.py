@@ -28,7 +28,10 @@ def oak(rng, v):
     H, R, fork, n, reach, lean, count = dict(crooked=(9., .27, 2.1, 5, 3.9, 1.0, 2000), spreading=(9.5, .40, 2.0, 6, 5.2, .35, 3000), thin=(8.8, .17, 2.6, 5, 2.3, .8, 1150))[v]
     a = rng.random() * 6.28; top = np.array([math.cos(a) * lean, math.sin(a) * lean, fork]); tr = [(trunkline(rng, (0, 0, -.3), top, 9, .16), -1)]
     lead = trunkline(rng, top, top * [1.6, 1.6, 0] + [rng.normal(0, .5), rng.normal(0, .5), H * .82], 20, .5)[1:]; tr.append((lead, 8)); L = limbs(rng, top, n, .85, H * (.5 if v != 'thin' else .62), reach, a); tr += [(c, 8 - (i % 3)) for i, c in enumerate(L)]
-    ends = [c[-1] for c in L] + [c[7] + Z * .5 for c in L] + [lead[-1], lead[-7] + rng.normal(0, .5, 3), lead[-12] + rng.normal(0, .8, 3)]; A = masses(rng, ends, 70, dict(crooked=.85, spreading=1., thin=.62)[v], .6, 1, 1.35 if v != 'thin' else .9); A = A[A[:, 2] > 1.7]
+    if v == 'thin':
+        # Two poor limbs low on the trunk, one each way: without them it is a ball on a stick.
+        for k, q in ((3, 1.5), (5, 1.1)): c = limbs(rng, tr[0][0][k], 1, .8, 1.1, 1.9 * q, a + 2.6 * k, 10, .1, .5)[0]; L.append(c); tr.append((c, k))
+    ends = [c[-1] for c in L] + [c[7] + Z * .5 for c in L] + [lead[-1], lead[-7] + rng.normal(0, .5, 3), lead[-12] + rng.normal(0, .8, 3)]; A = masses(rng, ends, 70, dict(crooked=.85, spreading=1., thin=.62)[v], .6, 1, 1.35 if v != 'thin' else .9); A = A[A[:, 2] > (1.7 if v != 'thin' else 1.1)]
     pos, par = tree(rng, tr, A, .28, 2.6, .42, (0, 0, -.02), .55); S = finish(pos, par, .006, R, 2.1, 1, .34, .9, rng, .55); hb = height('bark_post_oak'); w = skin(S, .024, .8, hb, .03, rootflare(.4, .35, 5), .03)
     LV = [leafmesh(SH['post_oak'], (.32, .42, .60, .76, .88), True, .12, rng.uniform(0, .2), cell=c, W=.78) for c in range(4)]; L2 = [fan(SH['post_oak'], .78, c, .12, .12, (.42, .64)) for c in range(4)]; T = [spray(rng, LV + L2 * 2, .30, 13, (.10, .17), (30, 85), .15, .45, 2, r=.0032, cluster=2.4) for _ in range(12)]
     D = [dia(.72, c, .62, .1, .12) for c in range(4)] + L2; far = [spray(rng, D, .32, 17, (.12, .19), (30, 85), .15, .45, 2, r=.0032, cluster=2., lite=True) for _ in range(14)]
@@ -45,7 +48,7 @@ def mesquite2(rng, v):
     T = [on_twig(rng, cm, .30, 6, droop=.45, r=.0024) for _ in range(10)]; f, q = foliate(rng, S, T_(T), .0068, count, (1., 1.5), .4, -.1); return join([w, f]), ['bark_mesquite', 'young_red', 'leaf_mesquite'], S, 'thorny dry plains multistem'
 
 
-def plume(rng, L=.26, n=9):
+def plume(rng, L=.19, n=9):
     """Cedar twig: scale leaves lie so close that a branchlet is one solid green finger. One folded blade of two triangles for each, not one triangle for each scale."""
     c = twigline(rng, L, .08, 4, .5); out = [sliver(c[0], c[-1], .0022)]; B = [dia(.30, k, .38, .30, .12) for k in range(3)]
     for i in range(n):
@@ -57,7 +60,7 @@ def plume(rng, L=.26, n=9):
 
 def cedar(rng, v):
     """Ashe juniper and red cedar: black-green, dense, green down to the grass, never quite a cone."""
-    H, W, R, ns, count = dict(a=(5.6, 1.6, .13, 3, 2900), b=(3.4, 1.7, .10, 4, 2400))[v]; tr = []
+    H, W, R, ns, count = dict(a=(5.6, 1.6, .13, 3, 5200), b=(3.4, 1.7, .10, 4, 4200))[v]; tr = []
     for i in range(ns): a = i / ns * 6.283 + rng.normal(0, .3); d = np.array([math.cos(a), math.sin(a), 0]); tr.append((trunkline(rng, d * R * .5 * (i > 0) - Z * .2, d * W * (.18 if v == 'a' else .4) + Z * H * (.93 if i == 0 else rng.uniform(.6, .85)), 16, .14), -1 if i == 0 else 0))
     n = 2600; t = rng.random(n) ** .8; a = rng.random(n) * 6.283; edge = 1 + .26 * np.sin(a * 2 + t * 6 + rng.random() * 6) + .20 * np.sin(a * 3 - t * 13) + .10 * np.sin(a * 7 + t * 21); r = W * np.clip((1 - t) ** (.52 if v == 'a' else .4), .06, 1) * np.minimum(1, .55 + t * 3) * edge * np.sqrt(rng.uniform(.35, 1, n)); A = np.c_[np.cos(a) * r, np.sin(a) * r, .25 + t * (H - .3)]
     pos, par = tree(rng, tr, A, .19, 2., .24, (0, 0, .10), .3); S = finish(pos, par, .0035, R, 2.2, 1, .1, 1., rng, .12); hb = height('bark_cypress'); w = skin(S, .02, .7, hb, .012, rootflare(.35, .25, 5), .02, dr=.05)

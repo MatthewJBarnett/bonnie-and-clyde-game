@@ -287,7 +287,7 @@ void UBCEconomySubsystem::GoodsRows(const FBCPlace& Place, const FBCTrade& Trade
 		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Entry.Weapon);
 		if (Gun && !Gun->bEach)
 		{
-			Offer(Entry.Weapon, 1, TEXT("sellgun"), TEXT("Including the bullets in it."));
+			Offer(Entry.Weapon, 1, TEXT("sellgun"), TEXT("With all its ammunition."));
 		}
 	}
 }
@@ -335,7 +335,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			}
 			if (Mine && Gun->BoxPrice > 0)
 			{
-				FBCCounterRow& Row = NewRow(Out, TEXT("ammo"), Shelf.Item, TEXT("Guns"), FString::Printf(TEXT("Cartridges, %s"), Gun->Name), FString::Printf(TEXT("A box of %d."), Gun->BoxRounds), Priced(static_cast<float>(Gun->BoxPrice)));
+				FBCCounterRow& Row = NewRow(Out, TEXT("ammo"), Shelf.Item, TEXT("Guns"), FString::Printf(TEXT("Ammunition, %s"), Gun->Name), FString::Printf(TEXT("A box of %d."), Gun->BoxRounds), Priced(static_cast<float>(Gun->BoxPrice)));
 				Row.Picture = Shelf.Item;
 				Row.Owned = Mine->Reserve;
 				CheckMoney(Row, Player);
@@ -440,7 +440,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			// By the gallon in the books, by the tank at the pump.
 			const float Tank = Offer.Price >= 0 && Offer.Amount > 0.f ? Offer.Price / Offer.Amount : 252.f;
 			Price = Priced(FMath::Max(1.f, (1.f - Readout.Fuel) * Tank));
-			Refusal = Readout.Fuel > 0.97f ? TEXT("She is full") : TEXT("");
+			Refusal = Readout.Fuel > 0.97f ? TEXT("The tank is full") : TEXT("");
 		}
 		else if (Verb == TEXT("fix"))
 		{
@@ -449,7 +449,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		}
 		else if (Verb == TEXT("wash_car"))
 		{
-			Refusal = Readout.Dirt < 0.1f ? TEXT("It is clean") : TEXT("");
+			Refusal = Readout.Dirt < 0.1f ? TEXT("The car is clean") : TEXT("");
 		}
 		else if (Verb == TEXT("sell_car"))
 		{
@@ -457,7 +457,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			TArray<AActor*> Sacks;
 			GetThings()->GetCarried(CarPawn, Sacks);
 			Price = -FMath::Max(100, FMath::RoundToInt32(Worth * Offer.Amount * FMath::Max(0.1f, Condition) * Style(By, TEXT("fencePrice"))));
-			Refusal = !Theirs.IsEmpty() ? *Theirs : Story && Story->IsMissionActor(CarPawn) ? TEXT("You need it") : !Sacks.IsEmpty() ? TEXT("There's a sack in it") : TEXT("");
+			Refusal = !Theirs.IsEmpty() ? *Theirs : Story && Story->IsMissionActor(CarPawn) ? TEXT("You need it for the job") : !Sacks.IsEmpty() ? TEXT("There's a sack in it") : TEXT("");
 		}
 		FBCCounterRow& Row = NewRow(Out, TEXT("svc"), Offer.Id, bForCar ? TEXT("Car") : TEXT("Services"), bForCar ? FString::Printf(TEXT("%s: %s"), *Readout.Name, *Offer.Name) : Offer.Name, Offer.Text, Price);
 		Row.Picture = bForCar ? Readout.Model : NAME_None;
@@ -795,7 +795,7 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 	}
 	for (const FBCLoadoutEntry& Gun : Stash.Guns)
 	{
-		FBCCounterRow& Row = NewRow(Out, TEXT("takegun"), Gun.Weapon, TEXT("Stash"), BCEconomyTables::GetName(this, Gun.Weapon), FString::Printf(TEXT("%d rounds with it."), Gun.Clip + Gun.Reserve), 0);
+		FBCCounterRow& Row = NewRow(Out, TEXT("takegun"), Gun.Weapon, TEXT("Stash"), BCEconomyTables::GetName(this, Gun.Weapon), FString::Printf(TEXT("Ammunition: %d."), Gun.Clip + Gun.Reserve), 0);
 		Row.Picture = Gun.Weapon;
 		Row.Stock = 1;
 	}
@@ -829,7 +829,7 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 		}
 		if (Offer && Offer->BoxPrice > 0 && (House->Upgrades & BCHideoutBits::Bench))
 		{
-			FBCCounterRow& Row = NewRow(Out, TEXT("load"), Gun.Weapon, TEXT("Bench"), FString::Printf(TEXT("Load cartridges, %s"), Offer->Name), FString::Printf(TEXT("%d bullets at half price."), Offer->BoxRounds), Offer->BoxPrice / 2);
+			FBCCounterRow& Row = NewRow(Out, TEXT("load"), Gun.Weapon, TEXT("Bench"), FString::Printf(TEXT("Load ammunition, %s"), Offer->Name), FString::Printf(TEXT("A box of %d at half price."), Offer->BoxRounds), Offer->BoxPrice / 2);
 			Row.Picture = Gun.Weapon;
 			Row.Owned = Gun.Reserve;
 			CheckMoney(Row, Player);
@@ -862,7 +862,7 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 		}
 		else if (Story && Story->IsMissionActor(CarPawn))
 		{
-			Row.Refusal = TEXT("You need it now");
+			Row.Refusal = TEXT("You need it for the job");
 		}
 		else
 		{
@@ -1226,7 +1226,7 @@ void UBCEconomySubsystem::TakeCar(UBCWalletComponent& Wallet, FName Place, APawn
 		House->Cars = static_cast<uint8>(FMath::Min(255, Stash.Cars.Num()));
 		GetState()->MarkSafehouses();
 	}
-	OutText = TEXT("It stands outside");
+	OutText = TEXT("The car is outside");
 	bOutWorked = true;
 }
 

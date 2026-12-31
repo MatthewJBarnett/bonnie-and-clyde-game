@@ -19,7 +19,7 @@ For two people who want to rob a bank together. You are in Grapevine, Texas, in 
 Nobody has tried this yet, so do it on an evening when you have time.
 1. Both of you install the same private network app, for example Tailscale, and sign in. One of you invites the other. It makes two houses look like one home. Check its price first.
 2. The app shows an address for each computer. The host needs their own.
-3. The host starts a game with **People I give the code to**.
+3. The host starts a game with **People with the code**.
 4. The host sends the other one the code, the sign @ and the address, all in one piece, like this: `KDRMP@100.101.2.3`
 5. The other one chooses **Join a friend** and types exactly that.
 

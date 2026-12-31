@@ -395,7 +395,7 @@ void FBCLawCustody::Answer(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		Papers.Answer = EBCWordAnswer::Truth;
 		Papers.SaidPlace = Desk.TruePlace;
 		Time = 0.5f;
-		Desk.Words = TEXT("He wrote it down and read it back to you. \"That will be remembered in your favour.\"");
+		Desk.Words = TEXT("He wrote it down and read it back to you. \"That will be remembered in your favor.\"");
 		break;
 	case EBCJailChoice::TellLie:
 		if (Desk.FalsePlace.IsNone())
@@ -1045,7 +1045,7 @@ void FBCLawCustody::TalkToNeighbour(FBCOutlaw& Outlaw)
 			}
 			if (Yours > 0)
 			{
-				Tell(FString::Printf(TEXT("They have %d %s about you%s. The turnkey reads out loud from the file when he is bored."), Yours, Yours == 1 ? TEXT("page") : TEXT("pages"), Where.IsEmpty() ? TEXT("") : *(TEXT(", the last about ") + Where)));
+				Tell(FString::Printf(TEXT("They have %d %s about you%s. The jailer sometimes reads it out loud."), Yours, Yours == 1 ? TEXT("page") : TEXT("pages"), Where.IsEmpty() ? TEXT("") : *(TEXT(", the last about ") + Where)));
 				return;
 			}
 		}
@@ -1115,7 +1115,7 @@ void FBCLawCustody::CallOut(FBCOutlaw& Outlaw)
 			Voice->Notify(Other.Pawn.Get(), FText::FromString(FString::Printf(TEXT("%s calls from a barred window at the foot of the wall"), *Me)), false);
 		}
 	}
-	Desk.Words = Near ? FString(TEXT("The note is gone between the bars. With somebody keeping watch the lock goes faster."))
+	Desk.Words = Near ? FString(TEXT("Your friend has the note. While somebody keeps watch, you can open the lock faster."))
 		: (Heard.IsEmpty() ? FString(TEXT("A dog looks up. Nobody you know is in the street.")) : Heard + TEXT(" has heard you."));
 }
 
@@ -1143,7 +1143,7 @@ bool FBCLawCustody::CellChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 			{
 				Desk.bBlade = true;
 				Desk.bOffer = false;
-				Desk.Words = TEXT("It comes along the floor in a sock. One pin less to feel for.");
+				Desk.Words = TEXT("He pushes a sock across the floor. The saw blade is in it. Now the lock has one pin fewer.");
 				Outlaw.PinProgress = 0.f;
 				SetPin(Outlaw);
 			}
@@ -1157,7 +1157,7 @@ bool FBCLawCustody::CellChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		if (Desk.Step == EBCBookStep::Cell)
 		{
 			Desk.bWindow = !Desk.bWindow;
-			Desk.Words = Desk.bWindow ? TEXT("Standing on the bunk you see the street.") : TEXT("The corridor again.");
+			Desk.Words = Desk.bWindow ? TEXT("You stand on the bunk. You can see the street.") : TEXT("You climb down again.");
 		}
 		return true;
 	case EBCJailChoice::CallOut:

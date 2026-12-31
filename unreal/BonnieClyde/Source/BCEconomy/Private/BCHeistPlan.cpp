@@ -31,7 +31,7 @@ namespace
 		{ BCHeistFact::Safe, TEXT("safe"), TEXT("The vault"), TEXT("You know who made the lock, so it's easier to open. You also know if it has a time lock."), TEXT("Find a way to see the vault door.") },
 		{ BCHeistFact::Hours, TEXT("hours"), TEXT("The busy hours"), TEXT(""), TEXT("Watch the counter.") },
 		{ BCHeistFact::BackDoor, TEXT("back"), TEXT("The back door"), TEXT("It will be unlocked on the day of the robbery."), TEXT("Find the back door, from the inside or from the alley.") },
-		{ BCHeistFact::PhoneLine, TEXT("line"), TEXT("The wire"), TEXT("You'll know right away if somebody uses the telephone."), TEXT("Look for the telephone.") },
+		{ BCHeistFact::PhoneLine, TEXT("line"), TEXT("The telephone"), TEXT("You'll know right away if somebody uses the telephone."), TEXT("Look for the telephone.") },
 		{ BCHeistFact::Manager, TEXT("manager"), TEXT("The manager"), TEXT("He's nervous and has a family. He'll open the vault for you."), TEXT("See the manager in his office.") }
 	};
 
@@ -66,7 +66,7 @@ namespace
 		{ EBCHeistRole::Crowd, TEXT("crowd"), TEXT("Crowd"), TEXT("Keeps people calm and on the floor. They obey a little better.") },
 		{ EBCHeistRole::Door, TEXT("door"), TEXT("Door"), TEXT("Holds off the first police who come.") },
 		{ EBCHeistRole::Lookout, TEXT("lookout"), TEXT("Lookout"), TEXT("Knows right away if there's a silent alarm, and how much time is left.") },
-		{ EBCHeistRole::Fixer, TEXT("fixer"), TEXT("Fixer"), TEXT("Wires, disguises, the manager, bribes.") }
+		{ EBCHeistRole::Fixer, TEXT("fixer"), TEXT("Fixer"), TEXT("Takes care of the telephone line, disguises, the manager and bribes.") }
 	};
 
 	FBCCounterRow& PlanRow(FBCCounterView& Out, const FString& Id, const TCHAR* Tab, const FString& Name, const FString& Text)
@@ -553,7 +553,7 @@ void UBCRobberySubsystem::PlanRows(const UBCWalletComponent& Wallet, FBCCounterV
 		{
 			Role = Entry.Role == Member.Role ? &Entry : Role;
 		}
-		PlanRow(Out, FString(TEXT("member:")) + Member.CastId.ToString(), TEXT("Crew"), Member.Player ? Member.Player->GetPlayerName() : Member.CastId.ToString(), FString::Printf(TEXT("%s, %d%% of the take."), Role ? Role->Name : TEXT("No job yet"), static_cast<int32>(Member.Share))).Refusal = Member.bAgreed ? TEXT("Agreed") : TEXT("Thinking");
+		PlanRow(Out, FString(TEXT("member:")) + Member.CastId.ToString(), TEXT("Crew"), Member.Player ? Member.Player->GetPlayerName() : Member.CastId.ToString(), FString::Printf(TEXT("%s, %d%% of the money."), Role ? Role->Name : TEXT("No job yet"), static_cast<int32>(Member.Share))).Refusal = Member.bAgreed ? TEXT("Agreed") : TEXT("Thinking");
 	}
 	if (!Mine)
 	{
@@ -637,7 +637,7 @@ bool UBCRobberySubsystem::RunPlanRow(UBCWalletComponent& Wallet, const FString& 
 	}
 	if (Mine == INDEX_NONE)
 	{
-		OutText = TEXT("Say you're in first");
+		OutText = TEXT("First choose Count me in");
 		return false;
 	}
 	if (Verb == TEXT("me") && What == TEXT("agree"))

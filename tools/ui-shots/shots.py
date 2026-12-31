@@ -257,7 +257,7 @@ def arrest(g):
     g.hud.Custody = 'Jailed'
     g.page = 'Choice'
     rows = ['Pick the lock of the cell', ask('EBCJailChoice::Talk'), 'Climb down from the window', ask('EBCJailChoice::CallOut'), ask('EBCJailChoice::TieRope'), 'Bribe the jailer with $57', 'Pay the fine of $95 and go free']
-    g.choice = S(Id='law_jail', Speaker='At the window', Question='Standing on the bunk you see the street.\nThe lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, TimeLeft=74., Revision=1)
+    g.choice = S(Id='law_jail', Speaker='At the window', Question='You stand on the bunk. You can see the street.\nThe lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, TimeLeft=74., Revision=1)
 
 
 def title(g):

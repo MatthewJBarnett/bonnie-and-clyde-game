@@ -866,7 +866,7 @@ void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, cons
 			if (Train->FindCarOf(By) == 0)
 			{
 				const bool bMoving = FMath::Abs(Train->GetTrainSpeed()) > 30.f;
-				Add(Out, TEXT("train"), bMoving ? TEXT("Brake") : TEXT("Open the regulator")).Payload = bMoving ? -1 : 1;
+				Add(Out, TEXT("train"), bMoving ? TEXT("Brake") : TEXT("Speed up")).Payload = bMoving ? -1 : 1;
 				Add(Out, TEXT("train_whistle"), TEXT("Whistle"), 0.3f, 1);
 			}
 		}

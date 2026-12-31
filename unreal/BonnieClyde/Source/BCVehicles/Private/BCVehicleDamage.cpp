@@ -1087,6 +1087,7 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 		}
 	}
 
+	GoodGround.Watch(DeltaSeconds);
 	GroundTimer += DeltaSeconds;
 	if (GroundTimer > 0.25f)
 	{
@@ -1123,24 +1124,45 @@ void ABCVehicle::WatchGround()
 	else if ((!HasOccupants() && GetLastDriver().IsNone()) || !BCGroundRescue::IsLost(GetWorld(), GetActorLocation()))
 	{
 		NoGroundFor = 0.f;
+		if (HasOccupants() && GetActorUpVector().Z > 0.8 && BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 40.0, 80.0, this))
+		{
+			GoodGround.Note(GetActorTransform(), GetWorld()->GetTimeSeconds());
+		}
 		return;
 	}
 	NoGroundFor = 0.f;
+	PutBack();
+}
+
+bool ABCVehicle::PutBack()
+{
 	const FVector From = GetActorLocation();
 	const FVector FromVelocity = GetVelocity();
 	const float FromMode = ModeTimer;
 	const EBCVehicleMode WasMode = Mode;
-	FTransform Road;
-	if (!BCGroundRescue::FindRoad(GetWorld(), From, Road))
+	FTransform Place;
+	const TCHAR* Where = TEXT("");
+	if (!BCGroundRescue::FindPlace(GetWorld(), From, GoodGround, 10000.0, true, Place, Where))
 	{
-		return;
+		return false;
 	}
-	SetActorLocationAndRotation(Road.GetLocation() + FVector(0.0, 0.0, 40.0), Road.GetRotation(), false, nullptr, ETeleportType::ResetPhysics);
+	SetActorLocationAndRotation(Place.GetLocation() + FVector(0.0, 0.0, 40.0), Place.GetRotation(), false, nullptr, ETeleportType::ResetPhysics);
 	FillMove(NetState);
 	// A new epoch: the machine of the driver takes this place as well.
 	Impose(FVector::ZeroVector);
-	UE_LOG(LogBCVehicles, Warning, TEXT("Fell through the ground: %s at %s, put back on the road at %s. Mode %d for %.1f s, speed %s, driver %s."), *Look.Model.ToString(), *From.ToCompactString(), *Road.GetLocation().ToCompactString(),
-		static_cast<int32>(WasMode), FromMode, *FromVelocity.ToCompactString(), *GetNameSafe(GetOccupant(0)));
+	BCGroundRescue::Report(GetWorld(), FString::Printf(TEXT("%s (mode %d for %.1f s, speed %s, driver %s)"), *Look.Model.ToString(), static_cast<int32>(WasMode), FromMode, *FromVelocity.ToCompactString(), *GetNameSafe(GetOccupant(0))),
+		From, Place.GetLocation(), Where, GoodGround);
+	return true;
+}
+
+void ABCVehicle::FellOutOfWorld(const UDamageType& DamageType)
+{
+	// The engine would remove the car, with whoever sits in it.
+	if (HasAuthority() && (HasOccupants() || !GetLastDriver().IsNone()) && PutBack())
+	{
+		return;
+	}
+	Super::FellOutOfWorld(DamageType);
 }
 
 void ABCVehicle::TickUpkeep(float DeltaSeconds)

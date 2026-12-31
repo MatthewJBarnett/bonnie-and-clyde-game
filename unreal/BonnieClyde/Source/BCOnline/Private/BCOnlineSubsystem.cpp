@@ -616,7 +616,7 @@ void UBCOnlineSubsystem::OpenWorld(FBCHostPlan&& NewPlan)
 	Recovery = ERecovery::None;
 	bConnecting = false;
 	SearchCode.Reset();
-	SetState(Plan.bTakeover ? EBCOnlineState::Migrating : EBCOnlineState::Opening, Plan.bTakeover ? TEXT("You are the new host. The others will follow.") : TEXT("Opening the world"));
+	SetState(Plan.bTakeover ? EBCOnlineState::Migrating : EBCOnlineState::Opening, Plan.bTakeover ? TEXT("You are the new host: the game now runs on your computer. The others will follow.") : TEXT("Opening the world"));
 
 	if (Plan.Access != EBCJoinAccess::Solo && Beacon.IsValid())
 	{
@@ -1553,7 +1553,7 @@ void UBCOnlineSubsystem::TakeOver()
 	}
 	BCSave::WriteFile(GetSavePath(Next.Save.GameId), Next.Save);
 	SavedCacheAt = -1000.0;
-	OnNotice.Broadcast(TEXT("You are the host now."), false);
+	OnNotice.Broadcast(TEXT("You are the host now. The game runs on your computer."), false);
 	OldTicket = Ticket;
 	OldAddress = CurrentAddress;
 	bBlindTakeover = bHostLost;
@@ -1853,7 +1853,7 @@ bool UBCOnlineSubsystem::SaveGame()
 	}
 	if (int32 Crew = 0; !GetReplay(Crew).IsNone())
 	{
-		OnNotice.Broadcast(TEXT("Replayed missions aren't saved. Your own game is safe."), false);
+		OnNotice.Broadcast(TEXT("The game isn't saved while you replay something. Your own game is safe."), false);
 		return false;
 	}
 	Mode->Capture();
@@ -1886,7 +1886,7 @@ bool UBCOnlineSubsystem::StartReplay(FName Mission)
 	Mode->Capture();
 	if (!Mode->SaveToDisk())
 	{
-		OnNotice.Broadcast(TEXT("Your game couldn't be saved, so you can't replay the mission right now."), true);
+		OnNotice.Broadcast(TEXT("Your game couldn't be saved, so you can't replay anything right now."), true);
 		return false;
 	}
 	SavedCacheAt = -1000.0;

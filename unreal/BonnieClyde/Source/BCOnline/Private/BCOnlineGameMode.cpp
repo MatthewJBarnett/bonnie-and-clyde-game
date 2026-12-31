@@ -3,6 +3,7 @@
 #include "Async/Async.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
+#include "BCGroundRescue.h"
 #include "BCLog.h"
 #include "BCOnlineLink.h"
 #include "BCOnlineSettings.h"
@@ -793,7 +794,7 @@ void ABCOnlineGameMode::BringVehicles()
 			return Person && FVector::DistSquared2D(Person->GetActorLocation(), Location) < FMath::Square(25000.0);
 		});
 		FHitResult Ground;
-		if (bNear && World->LineTraceSingleByChannel(Ground, Location + FVector(0.0, 0.0, 200.0), Location - FVector(0.0, 0.0, 400.0), ECC_WorldStatic))
+		if (bNear && BCGroundRescue::IsLoaded(World, Location) && World->LineTraceSingleByChannel(Ground, Location + FVector(0.0, 0.0, 200.0), Location - FVector(0.0, 0.0, 400.0), ECC_WorldStatic))
 		{
 			const FBCVehicleRecord Record = WaitingVehicles[Index];
 			WaitingVehicles.RemoveAt(Index);

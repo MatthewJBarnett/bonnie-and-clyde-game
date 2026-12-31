@@ -326,7 +326,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 			const FBCPlace* Bank = Things->FindPlace(Plan.Place);
 			if ((Plan.Chosen & BCHeistSetup::HiddenCar) && Plan.HiddenCar != Actor && Plan.FastCar != Actor && Bank)
 			{
-				FBCInteractOption& Hide = AddRob(Out, TEXT("plan_hide"), TEXT("Leave it here for the switch"), 1.f, 16);
+				FBCInteractOption& Hide = AddRob(Out, TEXT("plan_hide"), TEXT("Leave it here, to change cars later"), 1.f, 16);
 				Hide.Range = 280.f;
 				Hide.bCrime = false;
 				const double Away = FVector::Dist2D(Bank->GetDoorLocation(), Actor->GetActorLocation());
@@ -1570,6 +1570,10 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			{
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
 			}
+			else if (IBCAIPerson* Clerk = Cast<IBCAIPerson>(Pawn))
+			{
+				Clerk->ShowAct(TEXT("counter_bag"));
+			}
 			continue;
 		}
 
@@ -1986,6 +1990,7 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 	{
 		return;
 	}
+	Other->ShowAct(NAME_None); // what the hands did belonged to the mood before
 	switch (Mood)
 	{
 	case EBCRobbedMood::Quiet:
@@ -1994,6 +1999,7 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 		break;
 	case EBCRobbedMood::Reaching:
 		Other->CommandBehavior(EBCAIBehavior::Work, Focus);
+		Other->ShowAct(TEXT("counter_alarm")); // 3.2 s, as long as it takes them here
 		break;
 	case EBCRobbedMood::Running:
 		Other->CommandBehavior(EBCAIBehavior::Flee, Focus);
@@ -2006,7 +2012,16 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 			const FBCMark* Till = Place->Marks.FindByPredicate([this, Place](const FBCMark& Mark) { return IsTillMark(Mark, *Place) && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied); });
 			Goal = Till ? Till->Location : Person.Pawn->GetActorLocation();
 		}
-		Other->CommandMove(Goal, false, [](bool) {});
+		const bool bTill = Person.Work == TEXT("till");
+		Other->CommandMove(Goal, false, [Body = Person.Pawn, Boss = TWeakObjectPtr<AActor>(Focus), bTill](bool bThere)
+		{
+			IBCAIPerson* Clerk = Cast<IBCAIPerson>(Body.Get());
+			if (Clerk && bThere && bTill)
+			{
+				Clerk->CommandBehavior(EBCAIBehavior::Work, Boss.Get());
+				Clerk->ShowAct(TEXT("counter_drawer"));
+			}
+		});
 		break;
 	}
 	default:

@@ -27,8 +27,8 @@ namespace BCWeapons
 			{ TEXT("revolver"), { TEXT(".38 revolver"), 1, 1 } }, { TEXT("colt45"), { TEXT("Colt .45 automatic"), 1, 1 } },
 			{ TEXT("sawed_off"), { TEXT("Sawed-off shotgun"), 2, 1 } }, { TEXT("shotgun"), { TEXT("Pump shotgun"), 2, 1 } },
 			{ TEXT("rifle"), { TEXT("Springfield rifle"), 3, 1 } }, { TEXT("lever_rifle"), { TEXT("Lever-action carbine"), 3, 1 } }, { TEXT("bar"), { TEXT("Browning automatic rifle"), 4, 1 } },
-			{ TEXT("thompson"), { TEXT("Thompson gun"), 5, 1 } }, { TEXT("dynamite"), { TEXT("Dynamite"), 6, 2 } },
-			{ TEXT("molotov"), { TEXT("Bottle of gasoline"), 7, 2 } }, { TEXT("tear_gas"), { TEXT("Tear gas"), 7, 2 } } };
+			{ TEXT("thompson"), { TEXT("Thompson gun"), 5, 1 } }, { TEXT("dynamite"), { TEXT("Stick of dynamite"), 6, 2 } },
+			{ TEXT("molotov"), { TEXT("Bottle of gasoline"), 7, 2 } }, { TEXT("tear_gas"), { TEXT("Tear-gas bomb"), 7, 2 } } };
 		return Table.Find(Weapon);
 	}
 
@@ -369,7 +369,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Condition == EBCCondition::Dead)
 	{
-		P.Text(TEXT("You died. A doctor nearby will patch you up."), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
+		P.Text(TEXT("You passed out. A doctor nearby will treat you."), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
 	}
 	else if (Owner->GetPage() == EBCUIPage::Choice)
 	{
@@ -416,7 +416,7 @@ void SBCInstruments::PaintWeapon(FBCPainter& P, const FVector2f& Size) const
 		}
 		else if (Hud.Clip == 0 && Hud.Reserve == 0)
 		{
-			P.Text(TEXT("No bullets left"), Right + FVector2f(0.f, 34.f), Font(EFace::Bold, 13.f), Cream, 1.f, true);
+			P.Text(TEXT("Out of ammunition"), Right + FVector2f(0.f, 34.f), Font(EFace::Bold, 13.f), Cream, 1.f, true);
 		}
 	}
 	else if (BCWeapons::IsThrown(Hud.Weapon))
@@ -464,7 +464,7 @@ void SBCInstruments::PaintCar(FBCPainter& P, const FVector2f& Size) const
 	const float Whole = FMath::Min(Hud.Car.Health, Hud.Car.EngineHealth);
 	P.Image(Brush(TEXT("i_garage")), Left + FVector2f(-24.f, -1.f), FVector2f(17.f, 17.f), Whole < 0.3f ? FLinearColor(0.92f, 0.25f, 0.08f) : Cream);
 	P.Bar(Left + FVector2f(0.f, 5.f), FVector2f(120.f, 6.f), Whole, Whole < 0.3f ? FLinearColor(0.85f, 0.15f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
-	const TCHAR* Warning = Hud.Car.bBurning ? TEXT("The car is on fire. Get out!") : Whole < 0.3f ? TEXT("The car is nearly wrecked") : Hud.Car.Heat > 0.85f ? TEXT("The engine is too hot") : Hud.Car.Fuel <= 0.f ? TEXT("Out of gasoline") : Hud.Car.Fuel < 0.12f ? TEXT("Almost out of gas") : TEXT("");
+	const TCHAR* Warning = Hud.Car.bBurning ? TEXT("The car is on fire. Get out!") : Whole < 0.3f ? TEXT("The car is nearly wrecked") : Hud.Car.Heat > 0.85f ? TEXT("The engine is too hot") : Hud.Car.Fuel <= 0.f ? TEXT("Out of gasoline") : Hud.Car.Fuel < 0.12f ? TEXT("Almost out of gasoline") : TEXT("");
 	P.Text(Warning, Left + FVector2f(120.f, -92.f), Font(EFace::Bold, 13.f), FLinearColor(0.95f, 0.35f, 0.12f), 1.f, true);
 }
 

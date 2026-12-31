@@ -641,7 +641,7 @@ void UBCMinigameServiceComponent::AddOptions(const FBCInteractTarget& Target, co
 	const ABCPlayerState* Purse = Cast<ABCPlayerState>(UBCMinigamePlayerComponent::GetPlayerOf(By));
 	FBCInteractOption& Option = Out.AddDefaulted_GetRef();
 	Option.Action = TEXT("minigame.sit");
-	Option.Label = FText::FromString(FString::Printf(TEXT("Sit in at cards, $%lld"), Stake / 100));
+	Option.Label = FText::FromString(FString::Printf(TEXT("Play cards, $%lld"), Stake / 100));
 	Option.Range = 260.f;
 	if (!Purse || Purse->Money < Stake)
 	{

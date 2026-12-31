@@ -149,6 +149,33 @@ The rule now: the first report says only what the deed itself proves: what, wher
 | 78 | Gossip | "I was standing in line" after a robbery at night; "It wasn't in the newspaper", though it was; every hostage is a man | Outside the bank; "I read"; he, she or they |
 | 79 | Hamer's notebook | "Eighty miles away", "four counties": numbers that nobody counted | "Far away", "other counties" |
 
+## What a new player reads before any mission
+Read on 31 December in the order in which it comes, as somebody who has never played such a game: title, new game, who can join, choice of character, first hints, settings, keys, prompts, death, arrest, failure, connection, friends, map, journal, shop, garage, pockets. Most of it is clear. Neither "heat" nor "legend", "slice" or "beat" is ever shown. All changes are words in C++; not compiled.
+
+| | Place | Fault | Now |
+|---|---|---|---|
+| 80 | Who can join | "People I give the code to" at the start, "People with the code" later | "People with the code" |
+| 81 | A new host | Does not say what a host is | "The game now runs on your computer" |
+| 82 | Playing something again | "Mission" here, "job", "chapter" and "story" everywhere else | "While you replay something" |
+| 83 | After too long on the ground | "You died. A doctor nearby will patch you up." | "You passed out. A doctor nearby will treat you." |
+| 84 | Ammunition | Bullets, cartridges, rounds and ammunition for one thing | Ammunition |
+| 85 | Weapons | Tear gas, grenade or bomb; Bowie or hunting knife; ash or baseball bat; petrol | The names in `items.json` |
+| 86 | Garage, pump | "She is full", "It is clean", "It stands outside" | "The tank is full", "The car is clean", "The car is outside" |
+| 87 | Plan of a robbery | "The wire", "of the take", "Leave it here for the switch", "Say you're in first" | "The telephone", "of the money", "to change cars later", "First choose Count me in" |
+| 88 | Locomotive | "Open the regulator" | "Speed up" |
+| 89 | Cards, dice, wires, race | "stands pat", "makes it", "gets up lighter", "craps", "She catches", "is in" | Plain words |
+| 90 | Jail | "The corridor again", "It comes along the floor in a sock", "The turnkey" | Who does what, and what it is good for |
+| 91 | Hamer | "The Governor has called in an old Ranger. He works alone": the prison system hired him, and he did not work alone | Texas has hired him; what he does, so that one can act on it |
+| 92 | British words | tyres, licence, travelling, grey, armoury, favour, turn round, railway | American |
+
+**For contributor 2, only listed:** the characters' own texts (`src/systems/cast/roster.js`), the first thing a new player reads about each person.
+- "Floor It: A burst of speed and grip in any car": better "Any car you drive is faster and holds the road better for 8 seconds". The same for the others: say what it does and for how long.
+- Blanche: "within 150 m". Everywhere else the game counts in yards.
+- Idioms: "Soaks up punishment", "cannot take a beating", "short of stature and shorter of temper", "before the clock is a problem", "The people's outlaw".
+- Bonnie: "she made sure of the photographs". The film was left behind in Joplin and printed against her will.
+
+**Left open, more than words:** the camera and the fishing line show meters, the map yards and the photograph page feet.
+
 ## What the lint now looks for
 `node tools/lint-missions.mjs` stops at a second task that
 - is still open when a scene with a shot begins (a watch may stay),

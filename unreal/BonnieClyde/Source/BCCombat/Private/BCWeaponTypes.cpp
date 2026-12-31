@@ -121,11 +121,11 @@ namespace
 			W.Muzzle = FVector(45.3f, 0.f, 7.2f); W.Eject = FVector(12.8f, 1.8f, 8.f); W.LeftHand = FVector(26.8f, 0.f, 1.f);
 			T.Add(W);
 		}
-		T.Add(Thrown(TEXT("dynamite"), TEXT("Dynamite"), 4.2f, 850.f, 260.f, 0.f, 1500.f, 0.26f, 12));
+		T.Add(Thrown(TEXT("dynamite"), TEXT("Stick of dynamite"), 4.2f, 850.f, 260.f, 0.f, 1500.f, 0.26f, 12));
 		T.Last().Noise = 420.f;
-		T.Add(Thrown(TEXT("molotov"), TEXT("Bottle of petrol"), 9.f, 340.f, 16.f, 15.f, 1600.f, 0.f, 12));
+		T.Add(Thrown(TEXT("molotov"), TEXT("Bottle of gasoline"), 9.f, 340.f, 16.f, 15.f, 1600.f, 0.f, 12));
 		T.Last().bImpact = true;
-		T.Add(Thrown(TEXT("tear_gas"), TEXT("Tear gas bomb"), 1.7f, 650.f, 0.f, 17.f, 1600.f, 0.34f, 8));
+		T.Add(Thrown(TEXT("tear_gas"), TEXT("Tear-gas bomb"), 1.7f, 650.f, 0.f, 17.f, 1600.f, 0.34f, 8));
 		{
 			// Every farmhouse has one. Fed through the gate in its side, one round at a time.
 			FBCWeaponDef W = Gun(TEXT("lever_rifle"), TEXT("Lever-action carbine"), EBCAmmo::Cal3030, EBCReloadStyle::Rounds, 64.f, 0.95f, 6, 3.7f);

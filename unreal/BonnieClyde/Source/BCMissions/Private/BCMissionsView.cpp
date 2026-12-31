@@ -878,7 +878,7 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 		}
 		if (!IsServer())
 		{
-			Online->OnNotice.Broadcast(TEXT("Only the host can start a mission again. Everybody plays it together."), false);
+			Online->OnNotice.Broadcast(TEXT("Only the host can start this again. Everybody plays it together."), false);
 			return true;
 		}
 		for (const APlayerState* Friend : GetWorld()->GetGameState()->PlayerArray)

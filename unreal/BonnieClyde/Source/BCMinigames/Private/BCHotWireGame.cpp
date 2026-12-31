@@ -157,7 +157,7 @@ void ABCHotWireGame::Crank(int32 Seat, float Pulled)
 	const float Off = Pulled - Choke;
 	if (FMath::Abs(Off) <= Width)
 	{
-		Answer(EBCWireResult::Running, TEXT("She catches."));
+		Answer(EBCWireResult::Running, TEXT("The engine starts."));
 		Complete(Seat);
 		return;
 	}

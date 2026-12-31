@@ -251,7 +251,7 @@ namespace
 			struct FSign { const TCHAR* Icon; const TCHAR* Text; };
 			static const FSign Signs[] = {
 				{ TEXT("i_mission_story"), TEXT("Main story") }, { TEXT("i_mission_side"), TEXT("Job on offer") }, { TEXT("i_safehouse"), TEXT("Hideout or place to sleep") }, { TEXT("i_bank"), TEXT("Bank") },
-				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys stolen goods") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Railway station") } };
+				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys stolen goods") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Railroad station") } };
 			for (const FSign& Sign : Signs)
 			{
 				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)

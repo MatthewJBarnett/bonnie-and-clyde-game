@@ -206,7 +206,7 @@ void FBCLawHunter::Restage()
 	if (New > Stage && New == 1)
 	{
 		// That much was in the papers. How close he is stands in his notebook, and nowhere else.
-		Law.Say(FString(), TEXT("The Governor has called in an old Ranger, Frank Hamer. He works alone and he does not hurry."));
+		Law.Say(FString(), TEXT("Texas has hired Frank Hamer, who used to be a Texas Ranger, to find you. He learns where you sleep and which roads you take."));
 	}
 	Stage = New;
 	Law.Raise(TEXT("BC.Event.Law.Hunter"), nullptr, nullptr, FVector::ZeroVector, GetExpectedPlace(), static_cast<float>(Stage));

@@ -1164,6 +1164,7 @@ bool ABCCharacter::IsUnderGround(const FVector& Point) const
 void ABCCharacter::WatchFooting(float DeltaSeconds)
 {
 	FootingTime += DeltaSeconds;
+	GoodGround.Watch(DeltaSeconds);
 	// Somebody who falls is ten metres down after a second and a half, so they are looked at more often.
 	if (FootingTime < (BCMovement->IsFalling() || bRagdoll ? 0.15f : 0.4f))
 	{
@@ -1220,52 +1221,48 @@ void ABCCharacter::WatchFooting(float DeltaSeconds)
 	}
 	else if (!bLost && BCMovement->IsMovingOnGround() && Condition == EBCCondition::Able)
 	{
-		SafePlace = Here;
-		bSafeKnown = true;
+		GoodGround.Note(GetActorTransform(), GetWorld()->GetTimeSeconds());
 	}
 }
 
-void ABCCharacter::RescueFromBelow()
+bool ABCCharacter::RescueFromBelow()
 {
 	const FVector From = GetActorLocation();
 	const double Time = GetWorld()->GetTimeSeconds();
 	const double Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRescue), false, this);
-	FHitResult Floor;
-	FTransform Road;
+	FTransform Found;
 	FVector Place;
 	float Yaw = static_cast<float>(GetActorRotation().Yaw);
-	const TCHAR* Where = TEXT("where they stood last");
-	// Not twice to the same place: the hole may be right there.
-	if (bSafeKnown && Time - LastRescue > 20.0 && FVector::DistSquared2D(SafePlace, From) < FMath::Square(3000.0) && !BCGroundRescue::IsLost(GetWorld(), SafePlace)
-		&& GetWorld()->LineTraceSingleByChannel(Floor, SafePlace, SafePlace - FVector(0.0, 0.0, Half + 150.0), ECC_Pawn, Params))
+	const TCHAR* Where = TEXT("on the ground above");
+	if (BCGroundRescue::FindPlace(GetWorld(), From, GoodGround, 3000.0, false, Found, Where))
 	{
-		Place = SafePlace;
+		Place = Found.GetLocation() + FVector(0.0, 0.0, Half + 5.0);
+		Yaw = static_cast<float>(Found.Rotator().Yaw);
 	}
-	else if (BCGroundRescue::FindRoad(GetWorld(), From, Road))
-	{
-		Place = Road.GetLocation() + FVector(0.0, 0.0, Half + 5.0);
-		Yaw = static_cast<float>(Road.Rotator().Yaw);
-		Where = TEXT("on the road");
-	}
-	else if (IsUnderGround(From) && FindGround(From + FVector(0.0, 0.0, 30000.0), Place))
-	{
-		Where = TEXT("on the ground above");
-	}
-	else
+	else if (!IsUnderGround(From) || !FindGround(From + FVector(0.0, 0.0, 30000.0), Place))
 	{
 		// A test yard of its own height, or a town that is not there yet.
 		NoRescueUntil = Time + 5.0;
-		return;
+		return false;
 	}
-	LastRescue = Time;
 	if (Helpless.Dragger)
 	{
 		SetDraggedBy(Helpless.Dragger, false);
 	}
-	UE_LOG(LogBC, Warning, TEXT("Fell through the ground: %s at %s, put back %s at %s. Movement %d, limp %d, left a car: %s."), *Look.CastId.ToString(), *From.ToCompactString(), Where, *Place.ToCompactString(),
-		static_cast<int32>(BCMovement->MovementMode), bRagdoll ? 1 : 0, *GetNameSafe(LeftVehicle.Get()));
+	BCGroundRescue::Report(GetWorld(), FString::Printf(TEXT("%s (movement %d, limp %d, left a car: %s)"), *Look.CastId.ToString(), static_cast<int32>(BCMovement->MovementMode), bRagdoll ? 1 : 0, *GetNameSafe(LeftVehicle.Get())),
+		From, Place, Where, GoodGround);
 	TeleportCharacter(Place, FRotator(0.f, Yaw, 0.f));
+	return true;
+}
+
+void ABCCharacter::FellOutOfWorld(const UDamageType& DamageType)
+{
+	// The engine would remove the body, and the player with it.
+	if (HasAuthority() && (ActiveSeat.Vehicle || RescueFromBelow()))
+	{
+		return;
+	}
+	Super::FellOutOfWorld(DamageType);
 }
 
 void ABCCharacter::ReactToHit(const FVector& From, float Amount, EBCBodyPart Part)
@@ -1865,6 +1862,10 @@ void ABCCharacter::LeaveSeat(const FVector& Location, const FRotator& Rotation)
 	{
 		KnockDown(CarVelocity * BCMovement->Mass * 0.01f, 1.5f + static_cast<float>(CarVelocity.Size()) * 0.0006f);
 	}
+	else if (!BCGroundRescue::IsLoaded(World, Spot))
+	{
+		HoldForGround();
+	}
 }
 
 void ABCCharacter::OnRep_Seat()
@@ -2165,6 +2166,11 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 			Player->ClientSetRotation(FRotator(0.f, Rotation.Yaw, 0.f));
 		}
 	}
+	HoldForGround();
+}
+
+void ABCCharacter::HoldForGround()
+{
 	bOwnerHasGround = false;
 	GroundHoldTime = 0.f;
 	bHoldForGround = true;
@@ -2225,7 +2231,8 @@ void ABCCharacter::TickGroundHold()
 		return;
 	}
 	FVector Ground;
-	const bool bHere = FindGround(GetActorLocation(), Ground);
+	// What is found before the pieces are there may be the land under a room, or a roof. After eight seconds any ground will do.
+	const bool bHere = (GroundHoldTime > 8.f || BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation())) && FindGround(GetActorLocation(), Ground);
 
 	ABCPlayerController* Player = Cast<ABCPlayerController>(GetController());
 	if (!HasAuthority())
@@ -2253,6 +2260,11 @@ void ABCCharacter::TickGroundHold()
 			{
 				SetActorLocation(FVector(Here.X, Here.Y, Height), false, nullptr, ETeleportType::TeleportPhysics);
 			}
+		}
+		if (GroundHoldTime > 12.f && GetWorld()->GetTimeSeconds() >= NoRescueUntil)
+		{
+			// It will not come: a hole.
+			RescueFromBelow();
 		}
 		return;
 	}

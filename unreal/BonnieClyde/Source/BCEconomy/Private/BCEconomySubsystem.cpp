@@ -2000,7 +2000,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			Car->WriteRecord(Record);
 			if (Record.FlatTyres != 0)
 			{
-				FBCInteractOption& Tyre = Add(Out, TEXT("eco_tyre"), TEXT("Patch the tyres"), 5.f / Style(By, TEXT("repairSpeed")), 11);
+				FBCInteractOption& Tyre = Add(Out, TEXT("eco_tyre"), TEXT("Patch the tires"), 5.f / Style(By, TEXT("repairSpeed")), 11);
 				Tyre.Range = 280.f;
 				Tyre.Clip = TEXT("fix_wheel");
 			}
@@ -2118,7 +2118,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 		const int64 Price = FMath::Max<int64>(1, FMath::RoundToInt64(Part * Full));
 		if (Part < 0.02f || !Player->AddMoney(-Price))
 		{
-			OutMessage = FText::FromString(Readout.Fuel > 0.97f ? TEXT("She is full") : TEXT("You can't afford it"));
+			OutMessage = FText::FromString(Readout.Fuel > 0.97f ? TEXT("The tank is full") : TEXT("You can't afford it"));
 			return false;
 		}
 		Vehicle->AddFuel(Part);

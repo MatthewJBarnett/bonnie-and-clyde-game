@@ -26,7 +26,7 @@ using namespace BCStyle;
 
 namespace
 {
-	const TCHAR* const AccessNames[] = { TEXT("Nobody. I'm playing alone"), TEXT("People I give the code to"), TEXT("My friends"), TEXT("Everybody on this home network") };
+	const TCHAR* const AccessNames[] = { TEXT("Nobody. I'm playing alone"), TEXT("People with the code"), TEXT("My friends"), TEXT("Everybody on this home network") };
 	const TCHAR* const AccessHelp[] = {
 		TEXT("You can change this later, while you play."),
 		TEXT("You get a short code. Anyone who types it in can join you, up to five people."),

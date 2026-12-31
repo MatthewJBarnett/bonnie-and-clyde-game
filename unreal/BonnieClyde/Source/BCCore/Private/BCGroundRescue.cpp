@@ -1,10 +1,146 @@
 #include "BCGroundRescue.h"
 
+#include "BCLog.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Interfaces/BCWorldGenInterface.h"
+#include "WorldPartition/WorldPartitionRuntimeCell.h"
+#include "WorldPartition/WorldPartitionStreamingSource.h"
+#include "WorldPartition/WorldPartitionSubsystem.h"
+
+namespace
+{
+	TAutoConsoleVariable<int32> CVarGroundWait(TEXT("bc.Ground.Wait"), 1,
+		TEXT("People and cars wait until the pieces of the map are there, and a car slows down before a road that is not there yet. 0: as before."));
+
+	/** Room for a car, a little above the ground. */
+	bool HasRoomForCar(const UWorld* World, const FTransform& Place)
+	{
+		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCGroundRescueRoom), false);
+		return !World->OverlapAnyTestByObjectType(Place.GetLocation() + FVector(0.0, 0.0, 120.0), Place.GetRotation(), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects), FCollisionShape::MakeBox(FVector(260.0, 100.0, 70.0)), Query);
+	}
+}
+
+void FBCGoodGround::Note(const FTransform& Here, double Time)
+{
+	if (!bKnown)
+	{
+		Place = Here;
+		bKnown = true;
+	}
+	else if (Time - NewestAt < 1.0)
+	{
+		return;
+	}
+	else
+	{
+		Place = Newest;
+	}
+	Newest = Here;
+	NewestAt = Time;
+	Slowest = 0.f;
+}
+
+bool BCGroundRescue::IsLoaded(const UWorld* World, const FVector& Location)
+{
+	if (!World || CVarGroundWait.GetValueOnGameThread() == 0 || !World->GetWorldPartition())
+	{
+		return true;
+	}
+	const UWorldPartitionSubsystem* Partition = World->GetSubsystem<UWorldPartitionSubsystem>();
+	if (!Partition)
+	{
+		return true;
+	}
+	FWorldPartitionStreamingQuerySource Query;
+	Query.Location = Location;
+	Query.Radius = 50.f;
+	Query.bUseGridLoadingRange = false;
+	Query.bDataLayersOnly = false;
+	Query.bSpatialQuery = true;
+	return Partition->IsStreamingCompleted(EWorldPartitionRuntimeCellState::Activated, { Query }, false);
+}
+
+bool BCGroundRescue::IsSolid(const UWorld* World, const FVector& Location, double Above, double Below, const AActor* Without, FVector* OutFloor)
+{
+	// By channel and against the simple shapes: only what really stops a body. A search by kind of object also finds things that nothing can stand on.
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCGroundSolid), false, Without);
+	FHitResult Hit;
+	if (!World || !World->LineTraceSingleByChannel(Hit, Location + FVector(0.0, 0.0, Above), Location - FVector(0.0, 0.0, Below), ECC_WorldStatic, Query))
+	{
+		return false;
+	}
+	if (OutFloor)
+	{
+		*OutFloor = Hit.ImpactPoint;
+	}
+	return true;
+}
+
+bool BCGroundRescue::FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, FVector& OutGap)
+{
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	FBCRoadPoint Road;
+	if (CVarGroundWait.GetValueOnGameThread() == 0 || !Map || !Map->IsReady() || !Map->FindNearestRoad(Location, 1500.f, Road) || FMath::Abs(Road.Position.Z - Location.Z) > 400.0)
+	{
+		return false;
+	}
+	const FVector Along = Direction.GetSafeNormal2D();
+	for (const double Metres : { 8.0, 25.0, 50.0, 100.0, 150.0, 200.0 })
+	{
+		if (!Map->FindNearestRoad(Location + Along * Metres * 100.0, 2000.f, Road))
+		{
+			continue;
+		}
+		// No bridge there. Or only the land, a hand below the road: then the road counts as missing when its piece is known to be on its way.
+		FVector Floor;
+		if (!IsSolid(World, Road.Position, 300.0, 300.0, Without, &Floor) || (Floor.Z < Road.Position.Z - 12.0 && !IsLoaded(World, Road.Position)))
+		{
+			OutGap = Road.Position;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool BCGroundRescue::FindPlace(const UWorld* World, const FVector& From, FBCGoodGround& Good, double Reach, bool bCar, FTransform& Out, const TCHAR*& OutWhere)
+{
+	const double Time = World->GetTimeSeconds();
+	FVector Floor;
+	// Not twice to the same place: the hole may be right there.
+	if (Good.bKnown && Time - Good.LastRescue > 20.0 && FVector::DistSquared2D(Good.Place.GetLocation(), From) < FMath::Square(Reach) && !IsLost(World, Good.Place.GetLocation())
+		&& IsLoaded(World, Good.Place.GetLocation()) && IsSolid(World, Good.Place.GetLocation(), 60.0, 250.0, nullptr, &Floor))
+	{
+		Out = FTransform(FRotator(0.0, Good.Place.Rotator().Yaw, 0.0), Floor);
+		if (!bCar || HasRoomForCar(World, Out))
+		{
+			Good.LastRescue = Time;
+			OutWhere = TEXT("where they stood last");
+			return true;
+		}
+	}
+	if (FindRoad(World, From, Out))
+	{
+		Good.LastRescue = Time;
+		OutWhere = TEXT("on the road");
+		return true;
+	}
+	return false;
+}
+
+void BCGroundRescue::Report(const UWorld* World, const FString& Who, const FVector& From, const FVector& To, const TCHAR* Where, const FBCGoodGround& Good)
+{
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	const bool bMap = Map && Map->IsReady();
+	const FVector Land(From.X, From.Y, bMap ? Map->GetGroundHeight(From.X, From.Y) : From.Z);
+	const TCHAR* Why = !IsLoaded(World, From) ? TEXT("the piece of the map is not there yet") : !bMap ? TEXT("no map data")
+		: IsSolid(World, Land, 300.0, 300.0, nullptr) ? TEXT("the ground is there and solid, so it went through or started below it") : TEXT("the piece is there but has a hole");
+	UE_LOG(LogBC, Warning, TEXT("Fell through the ground: %s at %s, put back %s at %s. Why: %s. Good ground %.1f s before at %s, longest frame since %.0f ms."), *Who, *From.ToCompactString(), Where, *To.ToCompactString(), Why,
+		Good.bKnown ? World->GetTimeSeconds() - Good.NewestAt : -1.0, *Good.Newest.GetLocation().ToCompactString(), Good.Slowest * 1000.f);
+}
 
 bool BCGroundRescue::IsLost(const UWorld* World, const FVector& Location)
 {
@@ -55,12 +191,6 @@ bool BCGroundRescue::FindRoad(const UWorld* World, const FVector& Location, FTra
 		Point = Floor;
 		return true;
 	};
-	// Room for a car, a little above the road.
-	const auto IsFree = [World](const FTransform& Place)
-	{
-		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCGroundRescueRoom), false);
-		return !World->OverlapAnyTestByObjectType(Place.GetLocation() + FVector(0.0, 0.0, 120.0), Place.GetRotation(), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects), FCollisionShape::MakeBox(FVector(260.0, 100.0, 70.0)), Query);
-	};
 	// Better a tight place than none.
 	bool bTight = false;
 	FBCRoadPoint Road;
@@ -79,7 +209,7 @@ bool BCGroundRescue::FindRoad(const UWorld* World, const FVector& Location, FTra
 			if (Stands(Point))
 			{
 				const FTransform Place(FRotator(0.0, There.Direction.Rotation().Yaw, 0.0), Point);
-				if (IsFree(Place))
+				if (HasRoomForCar(World, Place))
 				{
 					Out = Place;
 					return true;

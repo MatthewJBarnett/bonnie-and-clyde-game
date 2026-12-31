@@ -16,11 +16,13 @@ import time
 PYTHON, DATA = 'Content/Python', 'Content/Data'
 # Folders of SourceArt a step reads or depends on. import_art: everything except these.
 NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference', 'people'}
-ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
+ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
            combat=['weapons'], interaction=['weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)
 # art-<name> of GitHub -> its folders, where they are not the same.
 BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}
+# Lists that a script puts together from pieces of names, so that data_files() does not see them.
+ALSO = dict(missions=['items.json', 'missions.json', 'encounters.json'], life=['residents.json'])
 # What proves that a step has left something. Without it the step runs, whatever the list says.
 MADE = dict(slice='Slice/L_Grapevine.umap', characters='Characters/DA_AnimSet.uasset', ai='AI', audio='Audio', environment='Environment', materials='Materials', import_art='Art')
 
@@ -78,7 +80,7 @@ def data_files(texts, listed, step=''):
         # A bare word counts only for the lists of the map: 'missions' or 'radio' are words of their own.
         if end in ('json', 'bcz') and (name in words or ('/World/' in path and stem in words)):
             out.append(path)
-        elif step == 'ui' and '/UI/' in path:
+        elif step == 'ui' and '/UI/' in path or name in ALSO.get(step, ()):
             out.append(path)
     return sorted(out)
 

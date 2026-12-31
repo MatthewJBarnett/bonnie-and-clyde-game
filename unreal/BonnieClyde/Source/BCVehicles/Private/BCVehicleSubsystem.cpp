@@ -621,7 +621,12 @@ bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVec
 			OutStreetCars->AddUnique(Car);
 			continue;
 		}
-		UE_CLOG(OutStreetCars != nullptr, LogBCVehicles, Log, TEXT("%s cannot stand where it stood: %s (%s) is in the way"), *Model.ToString(), *GetNameSafe(There), *GetNameSafe(One.GetComponent()));
+		if (OutStreetCars)
+		{
+			const FString Which = Car ? FString::Printf(TEXT(", %s of %s, %s, last driven by %s, %.0f cm/s"), *Car->GetLook().Model.ToString(), *Car->GetOwnerKind().ToString(),
+				Car->HasOccupants() ? TEXT("with people in it") : TEXT("empty"), *Car->GetLastDriver().ToString(), Car->GetVelocity().Size()) : FString();
+			UE_LOG(LogBCVehicles, Log, TEXT("%s cannot stand where it stood: %s (%s%s) is in the way"), *Model.ToString(), *GetNameSafe(There), *GetNameSafe(One.GetComponent()), *Which);
+		}
 		return false;
 	}
 	return true;

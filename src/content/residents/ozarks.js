@@ -14,7 +14,7 @@ c My cousin is the chief of police. I can telephone him from my kitchen.
 m I heard you come home at four this morning. Who buys insurance at four in the morning?
 n I heard a gun being loaded upstairs last night. I haven't told my cousin. Please don't make me.
 o One of my lodgers kicked a hole in this wall. I'm charging him a dollar for it.
-r If the roof leaks upstairs, tell me and I'll send a man. Don't mend it yourselves.
+r If the roof leaks upstairs, tell me and I'll send a man. Don't fix it yourselves.
 h I left lemonade for you on the stairs. It's ten cents, and I've put it on your bill.
 s I put salt on the steps because they're icy. Hold on to the rail.
 x People say it was a couple who robbed that place, and that she was well dressed. I didn't tell them who I thought of.
@@ -65,7 +65,7 @@ josef_nowak|Little Josef Nowak|worker|38|m|joplin_quarry|joplin_quarry|kind brav
 ~ 1.15 .8 High, soft, careful.
 # Hauls nitroglycerin for quarries and burning wells. Has never dropped any. Wants to open a bakery.
 * 0-4 home sleep; 4-6 home cook; 6-12 work haul; 12-13 work eat; 13-17 work haul; 17-19 joplin_saloon drink; 19-21 home cook; 21-24 home sleep; 9-12 home cook sun; 12-15 red_crown sell sun
-& stan_kowalski cousin 75; tomas_ortega shares a stove 60; ruby_lamar buys his rolls for the free lunch 50; hiram_stokes mends the springs of the truck 45; viola_crabtree orders forty on Sundays 45; oma_feller taught him the rye 50; jack_rusk orders by the crate, pays late 15; hob_fitch keeps him away from the shed 5
+& stan_kowalski cousin 75; tomas_ortega shares a stove 60; ruby_lamar buys his rolls for the free lunch 50; hiram_stokes fixes the springs of the truck 45; viola_crabtree orders forty on Sundays 45; oma_feller taught him the rye 50; jack_rusk orders by the crate, pays late 15; hob_fitch keeps him away from the shed 5
 g Please walk slowly here. This truck is full of explosives.
 g Please put out your cigarette. I have dynamite in the shed.
 w You drove the explosives with me, so I trust you. You may come into the shed.
@@ -73,7 +73,7 @@ c If you are angry, please go and be angry by the road. It is dangerous to fight
 m I get up at four to bake bread. At six I start driving explosives. I like the bread better.
 n Please don't stamp your feet near the shed at night. Shaking can set off the explosives.
 o Please stand back. If I sneeze while I carry this, we both die.
-r If lightning comes close, we must get away from the shed. It could blow up.
+r If lightning comes close, we have to get away from the shed. It could blow up.
 h When it is over ninety degrees, the nitroglycerin is too dangerous to move. I wait until evening.
 x Somebody stole a box of my explosives. They are old and can go off by themselves. Tell whoever has them not to touch the box.
 t I baked you a raisin roll, to thank you.
@@ -82,7 +82,7 @@ p You can hide in my truck. The police never search it, because the sign on it s
 q There is an empty shop on Main Street with an oven in it. I want to rent it and be a baker.
 + sm_driving_05 The bank gave me the loan, so I have my own small bakery now. I bake before work, and I still drive for the quarry by day.
 q [sm_driving_05] I rented the empty shop on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.
-> stan_kowalski Stan is my cousin. He has dust in his lungs, and now he must stop twice to rest on the hill to the saloon.
+> stan_kowalski Stan is my cousin. He has dust in his lungs, and now he has to stop twice to rest on the hill to the saloon.
 > hob_fitch Keep Hob Fitch away from my shed. Last week he picked up a bottle of nitroglycerin to look at it.
 ! robbery joplin_quarry search:joplin_quarry | The spare key to the powder shed hangs on a nail behind the thermometer. Josef put it there so that anybody who takes it sees how hot it is.
 ? item buttermilk 2 | I need two bottles of buttermilk to bake rolls. The guards at the gate stop me when I carry bottles, because they think it is nitroglycerin. | Thank you. Now I can bake for Sunday.
@@ -164,7 +164,7 @@ k We held the funeral supper here for the man you killed. I had to sit with his 
 p Chief Maddox is outside my front door. Go out through the back, now.
 q You see that bottle on the third shelf? I bought it for my wedding. There wasn't a wedding, and I've never opened it.
 + sm_moonshine_hearse The hearse with my whiskey in it arrived safely. We drank all of it in a week.
-+ sm_moonshine_lastcall Whiskey is legal now, and I have a real license on the wall. I don't have to hide any more.
++ sm_moonshine_lastcall Whiskey is legal now, and I have a real license on the wall. I don't have to hide anymore.
 > remy_thibodeaux I nearly married a riverboat man once, Remy Thibodeaux. He went back to Louisiana. I don't want to talk about it.
 > stan_kowalski Stan Kowalski is coughing blood. He hides it from the other miners, but I've seen it.
 ! robbery joplin_station trust:35 | A Kansas City gangster called Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.
@@ -259,7 +259,7 @@ hiram_stokes|Hiram Stokes|worker|46|m|commerce_garage|commerce_garage|honest stu
 ~ .82 .8 Slow and grave.
 # Commerce Motor Company. Has sold two hundred and six Fords and checked up on every one. Knows them by serial number.
 * 0-6 home sleep; 6-7 home eat; 7-12 work wrench; 12-13 joplin_saloon eat; 13-18 work wrench; 18-20 home read; 20-22 home write; 22-24 home sleep; 9-12 home sit sun; 12-16 dexfield_park drive sun
-& orrin_maddox services the Plymouth 35; tully_banks finds his customers' cars in that yard -20; otto_brandt writes to him about carburettors 50; ellis_grover brother-in-law 35; josef_nowak mends the springs of his truck 50; ada_pruitt brings him cars that make a noise 30; cricket_malloy crashed one of his cars off a bridge 35; slim_dawkins sells bad oil -10
+& orrin_maddox services the Plymouth 35; tully_banks finds his customers' cars in that yard -20; otto_brandt writes to him about carburettors 50; ellis_grover brother-in-law 35; josef_nowak fixes the springs of his truck 50; ada_pruitt brings him cars that make a noise 30; cricket_malloy crashed one of his cars off a bridge 35; slim_dawkins sells bad oil -10
 g That engine sounds rough. When did you last change the oil?
 g I sold that car to a dentist. How did you come to have it?
 w Bring your car in. I'll fix the bullet holes, and I won't tell anybody.
@@ -422,7 +422,7 @@ b You love your man where everybody can see it. I used to be like that.
 > dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so I cannot give it back.
 > dot_kimball Dot is learning shorthand from a book, so she can work in an office. She practices on what the customers say.
 ! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
-? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here any more.
+? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here anymore.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind
 @ Ponytail, chewing gum, two pencils, notes in shorthand on her cuff.
@@ -443,7 +443,7 @@ d That's a bad one. One of our chickens just blew across the road.
 s Fourteen people slept in here last night because of the snow. We've run out of forks.
 x When you robbed us I hid under the counter, and I wrote down everything you said. I won't show it to the police if you pay Nora back.
 t Nora smiled today because of what you did. I haven't seen her smile in a year.
-k I was writing down what you said, and then you shot him. I couldn't write any more.
+k I was writing down what you said, and then you shot him. I couldn't write anymore.
 p Two highway policemen at the pump just said they'll stop you at the cotton gin. Don't go that way.
 q I've written down what people said in here since June. Two men talked about a murder, and I've got every word.
 > cricket_malloy Cricket drives from Texas to Missouri every day, and she's never been late. I want a job like that.
@@ -529,7 +529,7 @@ x Somebody stole the money out of my hat. That was all my pay for the night.
 t I wrote a tune for you two. I'll play it on Saturday.
 k [1932-08] The deputy only came over to tell some boys to put their whiskey away. Then somebody shot him, right there by the lemonade.
 p The police are coming! Get up here on the stage and blow into this jug. They'll think you're in the band.
-q I can't hear the high notes any more. I play them from memory, and I hope I've got them right.
+q I can't hear the high notes anymore. I play them from memory, and I hope I've got them right.
 y [1932-08] You were here the night the deputy was killed. I recognise you. I won't tell anybody, but I know.
 > cricket_malloy My daughter Cricket drives much too fast. I worry every time she goes out in that van.
 > orval_stubbs Orval, the jailer, opens the jail window when I play. So I play the slow ones on that side, for him and the prisoners.
@@ -570,14 +570,14 @@ otto_feller|Otto Kettler|farmer|46|m|iowa_farm|iowa_farm|proud stubborn poor hon
 ~ .84 .8 German accent, low and serious. Thinks before he speaks.
 # Corn farmer. The loan company has a mortgage on his field, but forgot to write down the house, which he built himself. His son Jakob has left home and not come back.
 * 0-4 home sleep; 4-5 home eat; 5-12 work plow; 12-13 home eat; 13-18 work plow; 18-19 dexfield_park walk; 19-21 home porch; 21-24 home sleep; 9-12 home read sun; 13-16 platte_store talk sat
-& oma_feller mother 90; wilbur_teague neighbor, shares the plow 60; slim_dawkins cards on Saturdays, cheats badly 45; hiram_stokes mends the tractor, does not send a bill 45; hank_dillard met at an auction where neither would bid 35; silas_crane knows what he does to farmers -30; lena_ostrander cousins 30
+& oma_feller mother 90; wilbur_teague neighbor, shares the plow 60; slim_dawkins cards on Saturdays, cheats badly 45; hiram_stokes fixes the tractor, does not send a bill 45; hank_dillard met at an auction where neither would bid 35; silas_crane knows what he does to farmers -30; lena_ostrander cousins 30
 g Are you from the loan company? If you are, I have nothing to say to you.
 g They pay me ten cents for a bushel of corn, and coal costs more than that. So we burn the corn to keep warm.
 w You can sleep in the loft tonight. Nobody can see it from the road.
 c The company can take my field. My porch is still mine, so get off it.
 m There was frost this morning. I have been up since four to look at the corn.
 n Be careful on the third stair. It is loud, and my mother is asleep.
-o I must plow the first row straight, because all the others follow it.
+o I have to plow the first row straight, because all the others follow it.
 r This rain is good. The corn needed it.
 h If there is no rain this week, I lose half the corn.
 d That dust comes from the farms in Oklahoma. There the wind has taken all the soil.
@@ -725,6 +725,6 @@ k I used to think it would be exciting to see a shooting. It was horrible.
 p The police have blocked the road on the Texas side. Drive round by the Arkansas side.
 q The boss only picks up the money on the last day of the month. I don't like having it here.
 > cricket_malloy Miss Malloy buys her gas here. I always plan what to say to her, and then she drives off before I've said it.
-! robbery state_line_store trust:25 | A whole month's money is in a biscuit tin under the dog by the door. The dog's a rug. It only looks real from the road.
+! robbery state_line_store trust:25 | A whole month's money is in a coffee can under the dog by the door. The dog's a rug. It only looks real from the road.
 ? letter cricket_malloy | Could you give this to Cricket Malloy? It's her gas bill. I wrote her a note on the back, but don't tell her I'm nervous about it. | She read the note? What did she say?
 `);

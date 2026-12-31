@@ -257,7 +257,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
  setup:{hour:9,weather:'clear'},
  rewards:{money:120,sympathy:2,fame:7,items:{camera_film:2,movie_magazine:1},unlock:{flags:{show_picture_done:true}}},
  medals:[{id:'cut',text:'Done quickly: under 14 minutes',test:'time<840'},{id:'extras',text:'Nobody in the crowd dies: no killing',test:'noKills'}],
- epilogue:'The Kilgore Drillers Bank does not allow cameras inside any more.'},[
+ epilogue:'The Kilgore Drillers Bank does not allow cameras inside anymore.'},[
  talk('dixie_rowe',`dixie_rowe: I'm going to be in a picture! They're filming at the bank today. I get to scream and faint.
   dixie_rowe: It's called "Oil and Bullets", and it's about a bank robbery. The sheriff has closed the street for them, and everybody in town is going to watch.
   clyde: They're filming a robbery in a real bank?
@@ -330,7 +330,7 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
  setup:{hour:12,weather:'clear'},heatMax:3,
  rewards:{money:60,sympathy:4,fame:5,items:{grease_paint:1,false_moustache:1},unlock:{flags:{show_under_done:true}}},
  medals:[{id:'cast',text:'None of the actors dies: no killing',test:'noKills'},{id:'show',text:'In time: under 15 minutes',test:'time<900'}],
- epilogue:'The Dove Players have a new play, and they do not use real names in it any more.'},[
+ epilogue:'The Dove Players have a new play, and they do not use real names in it anymore.'},[
  talk('nora_lyle',`nora_lyle: I know you from the newspaper. But somebody was here yesterday who said the same name, and it wasn't you.
   clyde: We weren't here yesterday.
   > any: I wasn't here yesterday.
@@ -446,7 +446,7 @@ const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas
  pick('On the stage Orsini does not know what to do next. He has opened the empty box and is looking for her inside.',[
   ['bill','"Go down there, and make him tell everybody that the tricks are yours."','bill','show_box_equal',{sympathy:3}],
   ['his','"Go down there, and do the show yourself. Put him in the box."','his','show_box_hers',{sympathy:3,fame:2}],
-  ['leave','"Don\'t go back. There\'s a train tonight. Start again somewhere else."','leave','show_box_gone',{money:-20,sympathy:2}]]),
+  ['leave','"Don\'t go back. There\'s a train tonight. Start over somewhere else."','leave','show_box_gone',{money:-20,sympathy:2}]]),
  lab('bill'),
  st('wait','Watch from the balcony',{seconds:8,say:`orsini: Ladies and gentlemen, I have to tell you something. I'm a fraud. All these tricks were invented by Miss Lottie Bascombe. I called her clumsy, and that was a lie. I wish she would come back.
   lottie: I'm here, Otis. You're standing on the trap door.`}),
@@ -744,7 +744,7 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   cole_sutter: There's no hat.
   clyde: No, sir. The photographer put it there afterward. Joe Delk is innocent.
   > any
-  cole_sutter: Then I can't do this tonight. Stop everything, and mend that telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
+  cole_sutter: Then I can't do this tonight. Stop everything, and fix that telephone! I need to speak to the governor!`,{...cp,spawn:[who('cole_sutter',road('eastham_farm',2,4))]}),
  st('survive','Wait for the governor\'s answer',{seconds:20,at:road('eastham_farm',-20),say:`opal_reeves: What if nobody answers?
   > any
   Guard: It's midnight, sir.
@@ -771,7 +771,7 @@ const circus=mission('carnival','One Night Only',[1933,8,19],'augusta_bell','gho
   > kelly: Who do you need?
   augusta_bell: Three people. Magda, the wire walker, who washes windows in Dallas now. Ivan the Terrible, the strong man, who works in a quarry. And Roscoe Finn at the fairground, who has my organ.`,{...cp,spawn:[who('augusta_bell',open('ghost_town',4,14))]}),
  use(roof('dallas_hotel',-4,3),'Lean over the edge and call her','Magda is washing the ninth-floor windows of the Adolphus Annex. Talk to her from the roof',{hold:3,...cp,spawn:[soul('magda','woman_town','Magda Kuhn',roof('dallas_hotel',-5,4),'work')],
-  say:`magda: Augusta sent you? No. I don't walk on the wire any more. I fell once. I'm a window cleaner now.
+  say:`magda: Augusta sent you? No. I don't walk on the wire anymore. I fell once. I'm a window cleaner now.
   bonnie: But you're nine floors up, standing on a plank.
   > any
   > ma_barker: But you're nine floors up, young lady, standing on a plank.
@@ -798,7 +798,7 @@ const circus=mission('carnival','One Night Only',[1933,8,19],'augusta_bell','gho
  talk('bannerman',`bannerman: Good evening, Augusta. I'm still your partner, so half of tonight's money is mine. And half of the organ. I've brought a deputy with me.
   augusta_bell: Clarence Bannerman! You stole the wages of forty people in Amarillo!
   bannerman: Not all of them. Tell your friends what's in that tub, Augusta. It says "gold paint". It's the money from our last show. She hid it, and she never told anybody.
-  augusta_bell: It's true. It wasn't enough to pay everybody, and I didn't know whom to pay first. So I hid it and said nothing. I'm ashamed of it.`,{...cp,music:'sorrow',spawn:[soul('bannerman','banker','Clarence Bannerman',open('relief_camp',44,22)),cop('b_sheriff','Hired deputy',open('relief_camp',47,22),{essential:true})]}),
+  augusta_bell: It's true. It wasn't enough to pay everybody, and I didn't know who to pay first. So I hid it and said nothing. I'm ashamed of it.`,{...cp,music:'sorrow',spawn:[soul('bannerman','banker','Clarence Bannerman',open('relief_camp',44,22)),cop('b_sheriff','Hired deputy',open('relief_camp',47,22),{essential:true})]}),
  pick('Magda and Ivan have heard it. They never got their wages, and Augusta had money all the time. The show starts in one minute.',[
   ['pay','"Open the tub, and pay them now, in front of everybody. Then start the show."','pay','show_carnival_paid',{sympathy:3}],
   ['banner','"She kept hers, but he spent his. Take Bannerman\'s wallet, and throw him out."','banner','show_carnival_bannerman',{money:120,sympathy:1}]]),

@@ -46,3 +46,21 @@ Fewer lines, not shorter sense. Where clarity needs words, use them.
 ## Do not break
 **Variants for the ten playable characters stay**, where somebody says something different because of who they are; rewrite them clearly, cut only those which were just another quip. **Numbers, names and places which a player can use** (safe numbers, plates, hours, hiding places) stay.
 Keys, ids, flags, conditions, placeholders in braces, order of choices, who speaks, facts and hints the player needs, the calendar, the hints to the secret ending (`docs/STORY_SECRET.md`), minimum numbers which `tools/check-content.mjs` asks for. A line that is said in two places must stay the same in both.
+
+## An American ear
+The owner's people are from Texas, and so are the players' ears. A line can be clear and still sound translated. Speech: somebody born near Dallas in 1905. Menus and hints: plain American of today. Read it aloud; if nobody you know would say it, say it again in your own words. No dialect spelling for all that.
+| Sounds translated | Say |
+|---|---|
+| Don't turn round. He's just round the corner. | Don't turn around. He's just around the corner. |
+| Do you think that he has recognized me? | Do you think he recognized me? |
+| I hid it so that he could not find it. | I hid it so he couldn't find it. |
+| We must be quick, because the truck leaves at two. | We have to hurry, because the truck leaves at two. |
+| He must not find bricks. | We can't let him find bricks. |
+| My wife is ill, and the mill will dismiss me. | My wife's sick, and the mill's going to fire me. |
+| Good day. Have you got any water? | Hello. Do you have any water? |
+| Slow down in the corners. The fish are sliding about. | Slow down on the curves. The fish are sliding around. |
+| You can do what you like now. Go into shops or rob a till. | You can do whatever you want now. Go into stores or rob a cash register. |
+| Most pictures in a second / Help for colour blindness | Frame rate limit / Color blind mode |
+
+Also: mail (post), store (shop), sick (ill), gray, neighbor, headlights, right away (at once), anymore, toward, afterward. Leave out "that" after think, say, know, hope. People who speak formally on purpose (Cecil Monroe, Stephanie St. Clair, Isaiah Booker, Pastor Greer) keep "do not" and "I am"; everybody else contracts. "He must be hiding" (a guess) is right; "you must go" (an order) is "you have to go".
+Careful with "can't" for "must not": "they can't see you" says that you are invisible.

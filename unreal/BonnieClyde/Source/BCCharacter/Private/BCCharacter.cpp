@@ -1386,7 +1386,7 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 			bool bWholeBody;
 		};
 		static const FStandIn StandIns[] = {
-			{ TEXT("kick_door"), TEXT("kick"), true }, { TEXT("grab_money"), TEXT("search"), false }, { TEXT("crack_safe"), TEXT("use"), false }, { TEXT("pick_lock"), TEXT("use"), false },
+			{ TEXT("fix_wheel"), TEXT("repair"), false }, { TEXT("kick_door"), TEXT("kick"), true }, { TEXT("grab_money"), TEXT("search"), false }, { TEXT("crack_safe"), TEXT("use"), false }, { TEXT("pick_lock"), TEXT("use"), false },
 			{ TEXT("pry"), TEXT("repair"), false }, { TEXT("work"), TEXT("repair"), false }, { TEXT("plant"), TEXT("pickup"), false }, { TEXT("shout"), TEXT("talk_2"), false }, { TEXT("give"), TEXT("serve"), false }
 		};
 		for (const FStandIn& Entry : StandIns)
@@ -1399,6 +1399,8 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 			}
 		}
 	}
+	// On one knee: that is no matter of the arms alone.
+	bUpperBody = bUpperBody && !(Clip == TEXT("fix_wheel") && Set && Set->Find(Clip));
 	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
 	if (!Found || !Anim)
 	{

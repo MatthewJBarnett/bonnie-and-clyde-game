@@ -46,6 +46,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerEngine(bool bOn);
 	/** The handbrake key of everybody but the driver: help whoever is down in the same car as long as it is held, or put a bandage on somebody who is hurt. */
 	UFUNCTION(Server, Reliable) void ServerCare(bool bOn);
+	/** After loading: where the car stands that this player drove last. */
+	UFUNCTION(Client, Reliable) void ClientLeftCar(FVector_NetQuantize Where);
 	UFUNCTION(Server, Reliable) void ServerTrain(ABCTrain* Train, int8 Regulator, bool bWhistle);
 
 private:
@@ -71,6 +73,10 @@ private:
 	TWeakObjectPtr<const ABCVehicle> LeftCar;
 	FVector LeftAt = FVector::ZeroVector;
 	bool bLeftCar = false;
+	/** Server: this player knows where the car is, or has sat in one since. */
+	bool bToldCar = false;
+	double NextCarLook = 0.0;
+	void TellCar();
 	bool bHornHeld = false;
 	bool bCareHeld = false;
 	/** Server: who is being helped up. */

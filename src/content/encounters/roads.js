@@ -49,7 +49,7 @@ enc('sign_painter','The Sign Painter',W('road',['texas','oklahoma','missouri'],{
  say('percy: I paint advertising rhymes, one line on each board, so that drivers can read them as they go by. I have four lines, and I can\'t think of the last one.','percy: It\'s for Dr. Bogle\'s Liniment. "HIS BACK WAS BENT / HIS HEAD WAS SORE / HE TRIED OUR OIL / HE\'S BENT NO MORE." Now I need an ending. Can you help me?'),
  ...fork('The fifth board is still blank.',
   ['write','Write the last line for him',{flags:{enc_sign_verse:true}},[st('minigame',{game:'poem',opts:{difficulty:1,title:'The Fifth Board',lines:['He rubbed it in and danced a mile','He\'s danced since then, and with a smile']},objective:'Finish the rhyme'}),say('percy: That\'s it! That\'s better than my four. I\'ll put it up right away.')]],
-  ['truth','Tell him to paint what is really in the bottle',{flags:{enc_sign_truth:true}},[say('percy: It\'s only turpentine and lamp oil. It doesn\'t cure anything.','percy: You\'re right. People ought to know that before they pay for it. I\'ll write "TURPENTINE AND LAMP OIL."','percy: The company will dismiss me for it, but I don\'t care. I\'m tired of lying for them.')]]),
+  ['truth','Tell him to paint what is really in the bottle',{flags:{enc_sign_truth:true}},[say('percy: It\'s only turpentine and lamp oil. It doesn\'t cure anything.','percy: You\'re right. People ought to know that before they pay for it. I\'ll write "TURPENTINE AND LAMP OIL."','percy: The company will fire me for it, but I don\'t care. I\'m tired of lying for them.')]]),
  act('post_c','Hold the board','Hold the last board while he nails it to the post',4),
  on(say('percy: I get paid a dollar a board. Here are four dollars. I\'d never have finished without you.'),{money:4,sympathy:1})],{weight:3,once:true}),
 enc('sign_after','The Sign by the Road',W('road',['texas','oklahoma','missouri'],{hours:[8,18]}),
@@ -60,7 +60,7 @@ enc('sign_after','The Sign by the Road',W('road',['texas','oklahoma','missouri']
 enc('sign_honest','The Honest Sign Painter',W('road',['texas','oklahoma','missouri'],{hours:[8,18]}),
  [ped('percy','man_town','Percy Lark'),car('van','truck_flatbed',n('percy',5,1))],[
  go('percy','Talk to Percy Lark, the sign painter'),
- say('percy: The liniment company dismissed me because of that sign. But then a turpentine company saw it, and they hired me for more money!','percy: Now I only paint signs that are true. A dentist in Joplin has just ordered one that says IT WILL HURT, BUT NOT FOR LONG.'),
+ say('percy: The liniment company fired me because of that sign. But then a turpentine company saw it, and they hired me for more money!','percy: Now I only paint signs that are true. A dentist in Joplin has just ordered one that says IT WILL HURT, BUT NOT FOR LONG.'),
  on(act('van','Take the parcel','Take the package from Percy\'s van. It is a present for you',1),{money:10,items:{tyre_kit:1}})],{once:true,requires:{flags:{enc_sign_truth:true}}}),
 // 8: hens
 enc('hob_hens','Hob\'s Lost Hens',W('road',['missouri','arkansas'],{near:['ozark_still','ozark_cabin','fayetteville_store','joplin'],hours:[7,17],weather:DRY}),
@@ -79,7 +79,7 @@ enc('false_gang','The False Bonnie and Clyde',W('road',['texas','oklahoma','arka
  say('floyd_p: This is a stick-up! We\'re Clyde Barrow and Bonnie Parker!','dolly: Tell them to put their hands up, Eugene.','floyd_p: Hands up! Why aren\'t you putting your hands up?','dolly: Eugene, look at their faces. They\'re in the newspaper. It\'s really them!'),
  ...fork('Eugene\'s hand is shaking.',
   ['home','Take his pistol and send them home',{sympathy:3,flags:{enc_eugene_home:true}},[st('hold_up',{key:'floyd_p',objective:'Take Eugene\'s pistol'}),say('floyd_p: We only wanted to do it once. I needed money for a ring.','dolly: What ring?','floyd_p: A wedding ring, Dolly. I wanted to ask you to marry me.')]],
-  ['lesson','Tell them how you really live',{sympathy:2,flags:{enc_eugene_home:true}},[act('dolly','Sit down with Dolly','Tell them about sleeping in the car and being shot at',5),say('dolly: You sleep in the car, and you wash in a ditch? And you can never go home?','floyd_p: The newspapers never write about that.','dolly: Take me home, Eugene. I don\'t want to do this any more.')]],
+  ['lesson','Tell them how you really live',{sympathy:2,flags:{enc_eugene_home:true}},[act('dolly','Sit down with Dolly','Tell them about sleeping in the car and being shot at',5),say('dolly: You sleep in the car, and you wash in a ditch? And you can never go home?','floyd_p: The newspapers never write about that.','dolly: Take me home, Eugene. I don\'t want to do this anymore.')]],
   ['name','Let them go on using your names',{fame:2,heat:-1,flags:{enc_eugene_loose:true}},[say('floyd_p: You don\'t mind? We can go on saying that we\'re you?','dolly: The police will be looking for us as well, then. Are you sure about this, Eugene?')]])],{weight:4,once:true,requires:{afterDay:day(1933,4,20)}}),
 enc('eugene_home','Eugene and Dolly Are Married',W('town',['texas','louisiana','oklahoma'],{hours:[9,18]}),
  [ped('dolly','woman_town','Dolly Platt'),ped('floyd_p','man_town','Eugene Platt',n('dolly',1.5,0))],[
@@ -142,7 +142,7 @@ enc('wrong_medicine','The Medicine Show',W('camp',['oklahoma','texas'],{hours:[1
  go('prof','Talk to the man who is selling medicine'),
  say('prof: Are you tired in the morning? Does your back hurt? My Nerve Tonic will cure you for only forty cents!','wife: It\'s poison! I poured it on my geraniums, and they died!','prof: Madam, it is made for people, not for flowers!'),
  ...fork('Many people here are spending their last forty cents on this.',
-  ['test','Make him drink a bottle himself',{sympathy:2,flags:{enc_vane_drank:true}},[st('hold_up',{key:'prof',objective:'Make the Professor drink his own medicine'}),say('prof: I would rather not. It is only for people who are sick. Oh, very well.','prof: It burns! Take your money back, all of you, and don\'t drink it!','listener_0: He\'s giving the money back! Get in line!')]],
+  ['test','Make him drink a bottle himself',{sympathy:2,flags:{enc_vane_drank:true}},[st('hold_up',{key:'prof',objective:'Make the Professor drink his own medicine'}),say('prof: I\'d rather not. It\'s only for people who are sick. Oh, very well.','prof: It burns! Take your money back, all of you, and don\'t drink it!','listener_0: He\'s giving the money back! Get in line!')]],
   ['pitch','Help him sell it for a share of the money',{money:18,sympathy:-2},[act('drum','Beat the drum','Beat the drum to bring in more customers',4),say('prof: We sold ninety bottles! Your half comes to eighteen dollars. We should leave before they drink it.')]],
   ['walk','Give the woman a dollar for her bottle',{money:-1,sympathy:1},[say('wife: A dollar? I only paid forty cents. Thank you! I can buy new geraniums.')]])],{weight:3}),
 // 15

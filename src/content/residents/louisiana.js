@@ -48,7 +48,7 @@ r This road's going to be all mud. You can't drive out today, but nobody can dri
 h It's too hot to work the mule, so I'm waiting until evening.
 f You'll be safe today. Nobody can see the house in this fog.
 x I'm poor, and I let you hide in my house, and you robbed me anyway.
-t You mended the roof on that house. It doesn't leak any more. Thank you.
+t You fixed the roof on that house. It doesn't leak anymore. Thank you.
 k I heard about that killing. You have to leave my house by dark. I can't hide you after that.
 p I saw a strange car at the turn an hour ago. There were men in it, watching this road.
 q The sheriff asked me how much rent I charge for the empty house. I said nobody lives there, and he wrote that down.
@@ -155,12 +155,12 @@ c I got no room in my boat for you.
 m I worked all night. Me, I'm going to bed.
 n Put out the lamp and don't talk. The sheriff's men are on the bank.
 o This is a muskrat skin. In town they give me a dollar for it.
-r The water, she's rising. We must tie up the boat well.
+r The water, she's rising. We have to tie up the boat well.
 h Don't swim here. The alligators lie in the shade, and you don't see them.
 f This fog is good for smuggling. Tonight I can go right past the sheriff.
 x You steal from my hiding place? Then you find your own way out of this swamp.
 t For what you did, I take you across for free. Any night.
-k Don't put that man in my bayou. You must bury him, with a prayer.
+k Don't put that man in my bayou. You have to bury him, with a prayer.
 p There's a little boat under the moss, by the dead tree. Take it. If I stop singing, the police are here.
 q The sheriff counts my lanterns every night. So I hang up an extra one, and he looks in the wrong place.
 + sm_bounty_bayou_keeps They paid me to find that soldier. I told them I looked everywhere. He's safe on the far side of the water.
@@ -196,7 +196,7 @@ b [1933-04] I read your poem in the newspaper. You think a lot about dying. Come
 + sm_robbery_ledger Thirty-one families were told every year that they still owed money. We have the real accounts now, and they never owed a cent.
 > pearl_washington My sister Pearl runs a bar in Texas. I don't like it, but she's a good woman.
 > remy_thibodeaux Remy brings people across the bayou to me at night. He smuggles whiskey, too, and I'm going to make him stop.
-> ivy_methvin [1934-03] Ivy Methvin can't look me in the eye any more. He's done something he's ashamed of.
+> ivy_methvin [1934-03] Ivy Methvin can't look me in the eye anymore. He's done something he's ashamed of.
 ! lore search:gibsland_church | [1934-03] A letter from Ava Methvin, inside hymnal number 214: "They are going to do it on the Sailes road. I am too afraid to warn them, and I cannot live with keeping quiet."
 ? item candlesticks 1 | Somebody stole the silver candlesticks from our altar. Could you find us another pair? I won't ask where you got them. | They're beautiful. We'll light them on Sunday.
 ! lore trust:40 | I've walked to Shreveport nine times to vote. Each time they ask me a question nobody can answer, such as how many bubbles are in a bar of soap, because I'm Black. I'm going back again.
@@ -262,7 +262,7 @@ auguste_lemoine|Auguste Lemoine|banker|59|m|home:gibsland:west|gibsland_bank|pro
 g Good day. I am sorry, but the bank is not lending any money at present.
 g You are not here to rob me, I hope?
 w I leave the side door of the bank unlocked. You may use it if you need to hide.
-c I must tell you that the sheriff's office is on the other side of this wall.
+c I have to tell you that the sheriff's office is on the other side of this wall.
 m I open the bank at nine. Please come back then.
 n Who is that on the porch? You frightened me.
 o Please sign here, and then here.

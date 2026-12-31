@@ -17,6 +17,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 namespace
 {
@@ -185,6 +186,56 @@ void FBCNPCLife::Converse(ABCNPCCharacter& Me)
 	}
 }
 
+FName FBCNPCLife::FitToPlace(const ABCNPCCharacter& Me, FName Word)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Word == FitWord && Now < FitUntil)
+	{
+		return Fitted;
+	}
+	FitWord = Fitted = Word;
+	FitUntil = Now + 240.0;
+	const FVector Ahead = Me.GetActorForwardVector();
+	const FVector Side = Me.GetActorRightVector();
+	const FVector Chest = Me.GetActorLocation() + FVector(0.0, 0.0, 40.0);
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCActPlace), false, &Me);
+	const auto Blocked = [&Me, &Query](const FVector& From, const FVector& To)
+	{
+		FHitResult Hit;
+		return Me.GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_WorldStatic, Query);
+	};
+	if (Word == TEXT("wash"))
+	{
+		// Under the open sky with three metres to spare the washing goes on the line, every other time.
+		const uint32 Turn = static_cast<uint32>(Now / 240.0);
+		const FVector Line = Chest + Ahead * 25.0;
+		if (((Turn + Seed) & 1) && !Blocked(Chest, Chest + FVector(0.0, 0.0, 900.0)) && !Blocked(Chest, Chest + Ahead * 90.0) && !Blocked(Line, Line + Side * 165.0) && !Blocked(Line, Line - Side * 165.0))
+		{
+			Fitted = TEXT("hang");
+		}
+	}
+	else if (Word == TEXT("wrench"))
+	{
+		const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(&Me);
+		const APawn* Car = Vehicles ? Vehicles->FindVehicle(Me.GetActorLocation() + Ahead * 60.0, 230.f) : nullptr;
+		if (const IBCVehicleInterface* Metal = Cast<IBCVehicleInterface>(Car))
+		{
+			FBCVehicleRecord Record;
+			Metal->WriteRecord(Record);
+			Fitted = Record.FlatTyres != 0 || (Seed & 1) ? TEXT("tyre") : TEXT("wrench");
+		}
+	}
+	else if (Word == TEXT("play"))
+	{
+		// Dominoes want a table before the knees; at the piano or without one they just sit.
+		const FVector Over = Me.GetActorLocation() + Ahead * 55.0;
+		FHitResult Top;
+		const bool bTable = Me.GetWorld()->LineTraceSingleByChannel(Top, Over + FVector(0.0, 0.0, 15.0), Over - FVector(0.0, 0.0, 30.0), ECC_Visibility, Query);
+		Fitted = bTable ? Word : FName(TEXT("sit"));
+	}
+	return Fitted;
+}
+
 FName FBCNPCLife::ChooseAct(const ABCNPCCharacter& Me, bool bSits)
 {
 	const auto ClipOf = [bSits](const FBCActForm* Form) { return Form ? FName(bSits ? Form->Sit : Form->Stand) : FName(); };
@@ -192,7 +243,7 @@ FName FBCNPCLife::ChooseAct(const ABCNPCCharacter& Me, bool bSits)
 	{
 		// A child that plays on its feet has a rope.
 		const FName Word = Me.GetAct() == TEXT("play") && Years < 14.f && !bSits ? FName(TEXT("skip")) : Me.GetAct();
-		const FName Clip = ClipOf(BCNPCActs::Find(Word));
+		const FName Clip = ClipOf(BCNPCActs::Find(FitToPlace(Me, Word)));
 		if (!Clip.IsNone())
 		{
 			return Clip;

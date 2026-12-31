@@ -14,16 +14,16 @@ enum class EBCActHold : uint8
 	Stick,
 	/** Between the palms, its face to the eyes: a newspaper. */
 	Page,
-	/** Between the palms, hanging down: a wet shirt. */
-	Hanging,
 	/** Between the palms, upright: a crate. */
 	Box,
 	/** In the right fist, along it. */
 	Fist,
 	/** Lies over the left hand. */
 	Lap,
-	/** Stands on the ground half a metre ahead. */
+	/** Stands on the ground half a metre ahead, and stays there when they go. */
 	Ground,
+	/** The same, a washing line to reach up to. */
+	Line,
 	/** From palm to palm and round: once for every turn of the clip's half. */
 	Rope
 };
@@ -58,5 +58,8 @@ struct FBCNPCProp
 
 private:
 	TWeakObjectPtr<UStaticMeshComponent> Thing;
+	/** A tub does not vanish because somebody has looked up: it waits here until nobody sees it. */
+	TWeakObjectPtr<UStaticMeshComponent> Waits;
+	const FBCActForm* WaitsFor = nullptr;
 	const FBCActForm* Held = nullptr;
 };

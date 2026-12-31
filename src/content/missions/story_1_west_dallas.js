@@ -318,7 +318,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    Deacon's wife: If you come out with me now, I'll make sure nobody hurts you.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
   pick('The men are searching the field. If Clyde comes back for you now, they will catch him too.',[
    ['wait','Go with the woman, and hope Clyde sees it from the field','',{st_looked_back:true}],
-   ['call','Shout, "Go home!", as if you were calling a dog, so Clyde knows he must not come','',{st_called_him_off:true},{sympathy:1}]]),
+   ['call','Shout, "Go home!", as if you were calling a dog, so Clyde knows not to come','',{st_called_him_off:true},{sympathy:1}]]),
   ...branch([['st_called_him_off',talk(`lantern_1: Who are you shouting at?
    bonnie: At a dog. It followed me here.`)]],[talk(`lantern_1: What are you doing in this field at night, miss?
    bonnie: I lost my way, sir.`)])],
@@ -393,7 +393,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
  news:{headline:'GRAPEVINE MERCHANT SLAIN AT HIS SAFE',body:'Walter Priddy, 61, was shot dead in his store late on Saturday. His widow has identified Clyde Barrow and Raymond Hamilton from photographs. There is a reward.'}}),
 
 mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strings',{
- blurb:'Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she must stand trial.',
+ blurb:'Bonnie has been in jail for eight weeks because of the hardware store. Today a jury decides whether she has to stand trial.',
  setup:{hour:15,weather:'heat',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
  stages:[
   cut('17 June 1932',[

@@ -2,6 +2,7 @@
 
 #include "BCLawTypes.h"
 
+class ABCLawBars;
 class UBCLawSubsystem;
 struct FBCLawMan;
 
@@ -82,10 +83,24 @@ private:
 	void TieRope(FBCOutlaw& Outlaw);
 	/** The car drives off with the rope tied. True when the prisoner is out. */
 	bool TickRope(FBCOutlaw& Outlaw);
+	/** The window of this station as everybody sees it. Made on the first call. */
+	ABCLawBars* BarsOf(const FBCOutlaw& Outlaw);
+	/** Two pins of four. True when that opened the door. */
+	bool CutPins(FBCOutlaw& Prisoner);
+
+	// ---- Nobody to play with outside: the partner, a companion or somebody who owes a favour comes of their own accord
+	/** True when the prisoner is out. */
+	bool TickHelp(FBCOutlaw& Outlaw, float DeltaTime);
+	void OfferHelp(FBCOutlaw& Outlaw);
+	bool TickTruck(FBCOutlaw& Outlaw, float DeltaTime);
+	/** The hired truck goes home when nobody is near it. */
+	void ClearTruck(FBCOutlaw& Outlaw) const;
 	FName NearestJail(const FBCOutlaw& Outlaw) const;
 	/** The cell itself, its door and the street in front of the station. */
 	bool FindCell(FBCOutlaw& Outlaw) const;
 	static void Move(const FBCOutlaw& Outlaw, const FVector& Ground, double Yaw);
 
 	UBCLawSubsystem& Law;
+	/** By station. */
+	TMap<FName, TWeakObjectPtr<ABCLawBars>> Bars;
 };

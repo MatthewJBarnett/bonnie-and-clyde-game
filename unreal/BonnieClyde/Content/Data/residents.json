@@ -177,7 +177,7 @@
     "I go to the Blue Lantern every Friday to hear Miss Fontaine sing. I have never told her why."
    ],
    "done:sm_moonshine_drain": [
-    "Nobody knocks inside my cellar wall any more. I hung a curtain over the hole, so I can still use the tunnel."
+    "Nobody knocks inside my cellar wall anymore. I hung a curtain over the hole, so I can still use the tunnel."
    ]
   },
   "rumours": [
@@ -2496,7 +2496,7 @@
     "The bankers offer five thousand dollars for you, dead or alive. I proposed it myself."
    ],
    "hint": [
-    "I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she must not find out what I keep in it."
+    "I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she can't find out what I keep in it."
    ],
    "done:sm_robbery_express": [
     "I have nothing to say about the trunk. I was travelling to visit my sister."
@@ -3570,7 +3570,7 @@
    "kind": "letter",
    "to": "hazel_quinn",
    "text": "Give this to my niece Hazel at the Palace. There's nine dollars in it. Tell her she won it in a church raffle, because she won't take money from me.",
-   "thanks": "She doesn't believe in the raffle any more? She's a smart girl. At least she kept the money."
+   "thanks": "She doesn't believe in the raffle anymore? She's a smart girl. At least she kept the money."
   }
  },
  {
@@ -3969,7 +3969,7 @@
     "The man you killed ordered a suit from me. It is finished, and they will bury him in it."
    ],
    "wanted": [
-    "The police came and described your clothes to me. You must change them before you go out."
+    "The police came and described your clothes to me. You have to change them before you go out."
    ],
    "hint": [
     "I have a brother at a lumber mill in Louisiana. I have not spoken to him for more than twenty years."
@@ -4848,7 +4848,7 @@
    {
     "id": "hazel_quinn_secret",
     "kind": "lore",
-    "text": "A cinema in Chicago that still shows silent films has offered Hazel a job as a pianist. The letter came a month ago. She hasn't answered it, because she doesn't want to leave Lonnie Tate.",
+    "text": "A movie house in Chicago that still shows silent films has offered Hazel a job as a pianist. The letter came a month ago. She hasn't answered it, because she doesn't want to leave Lonnie Tate.",
     "find": {
      "by": "overhear",
      "at": "dallas_theatre"
@@ -5500,7 +5500,7 @@
    "item": "chocolates",
    "count": 1,
    "text": "It is my mother's name day, and I have to work tonight. Could you buy some chocolates for her? Soft ones, please, because she has bad teeth.",
-   "thanks": "She was very happy. She says you must come to dinner."
+   "thanks": "She was very happy. She says you have to come to dinner."
   }
  },
  {
@@ -5828,7 +5828,7 @@
     "I used to write down money that was paid for killings. I never saw one. You've done it yourself, and I can't talk to you."
    ],
    "wanted": [
-    "Miss Dunning's at the window, and she has her shotgun. She says the police are coming, so you must go."
+    "Miss Dunning's at the window, and she has her shotgun. She says the police are coming, so you have to go."
    ],
    "hint": [
     "Every month I had to write \"sundries, forty dollars\" in the accounts. It was really a bribe for Captain Teller."
@@ -6173,7 +6173,7 @@
   "later": [
    {
     "event": "killed",
-    "text": "I bought a tin badge and went out to arrest you, because I thought it would be exciting. Now a man's dead, and I don't want the badge any more.",
+    "text": "I bought a tin badge and went out to arrest you, because I thought it would be exciting. Now a man's dead, and I don't want the badge anymore.",
     "after": "sm_bounty_dollar_posse"
    }
   ],
@@ -7254,7 +7254,7 @@
     "Come to the service on Sunday! I shall preach against whiskey!"
    ],
    "warm": [
-    "Come down to the cellar and have some soup. I made it, so I must warn you that it is not very good."
+    "Come down to the cellar and have some soup. I made it, so I have to warn you that it is not very good."
    ],
    "cold": [
     "I will pray for you, but I do not want you in my church."
@@ -7263,7 +7263,7 @@
     "Another half inch of sand on the pews this morning. Take a broom, there are three behind the door."
    ],
    "night": [
-    "I must go now. There are people in my cellar who have not eaten today."
+    "I have to go now. There are people in my cellar who have not eaten today."
    ],
    "work": [
     "Woman in the third row, your child is eating the hymn book!"
@@ -7293,10 +7293,10 @@
     "Everyone in this county wears patched shoes, but Mr. Crane sits in my front pew with new ones. I wonder who paid for them."
    ],
    "done:sm_dustbowl_pike": [
-    "I feed people upstairs now, and I need not hide them any more. The soup is still bad."
+    "I feed people upstairs now, and I need not hide them anymore. The soup is still bad."
    ],
    "done:sm_moonshine_dry": [
-    "That new organ was full of whiskey bottles. I sold it, so I must lead the singing myself."
+    "That new organ was full of whiskey bottles. I sold it, so I have to lead the singing myself."
    ]
   },
   "rumours": [
@@ -7496,7 +7496,7 @@
     "I don't like you being here, but that cut needs cleaning. Sit down."
    ],
    "morning": [
-    "I go round every tent at dawn to make sure everybody is still breathing."
+    "I go around every tent at dawn to make sure everybody is still breathing."
    ],
    "night": [
     "The man in tent four has stopped coughing. Come with me, I have to check on him."
@@ -8009,7 +8009,7 @@
    "kind": "item",
    "item": "canned_beans",
    "count": 4,
-   "text": "I haven't got any food left. I don't like to ask, but could you bring me four cans of beans? I'll work for them.",
+   "text": "I don't have any food left. I don't like to ask, but could you bring me four cans of beans? I'll work for them.",
    "thanks": "I'm obliged to you. That'll last me two weeks."
   }
  },
@@ -8444,7 +8444,7 @@
   "favour": {
    "kind": "letter",
    "to": "lon_beecham",
-   "text": "Would you take this letter to my husband Lon at the jail? I can't walk that far any more, and I want to tell him that I'm proud of him.",
+   "text": "Would you take this letter to my husband Lon at the jail? I can't walk that far anymore, and I want to tell him that I'm proud of him.",
    "thanks": "He put it in his pocket with his badge? I'm glad. Thank you."
   }
  },
@@ -8637,7 +8637,7 @@
     "I have no money to thank you with. Take this bread."
    ],
    "killed": [
-    "It is hard work to dig a grave in this ground. I dug my husband's. Now somebody must dig one for the man you killed."
+    "It is hard work to dig a grave in this ground. I dug my husband's. Now somebody has to dig one for the man you killed."
    ],
    "wanted": [
     "Hide in the well house. If the police ask me, I will speak only German."
@@ -9050,7 +9050,7 @@
     "If I had to hide a ledger, I should put it where nobody would open it, and file it under its proper letter. W, for instance."
    ],
    "done:sm_dustbowl_pike": [
-    "I can walk about in the open now. I keep the books at Nell Ortega's grocery, and on some afternoons I work at the newspaper."
+    "I can walk around in the open now. I keep the books at Nell Ortega's grocery, and on some afternoons I work at the newspaper."
    ]
   },
   "rumours": [
@@ -9060,7 +9060,7 @@
    },
    {
     "about": "prudence_tuttle",
-    "text": "Miss Tuttle has my old job at the bank. I trained her, and she is clever, so she will soon see that the figures are false."
+    "text": "Miss Tuttle has my old job at the bank. I trained her, and she's smart, so she'll soon see that the figures are false."
    }
   ],
   "secrets": [
@@ -10856,7 +10856,7 @@
     "I'm poor, and I let you hide in my house, and you robbed me anyway."
    ],
    "helped": [
-    "You mended the roof on that house. It doesn't leak any more. Thank you."
+    "You fixed the roof on that house. It doesn't leak anymore. Thank you."
    ],
    "killed": [
     "I heard about that killing. You have to leave my house by dark. I can't hide you after that."
@@ -11781,7 +11781,7 @@
     "This is a muskrat skin. In town they give me a dollar for it."
    ],
    "rain": [
-    "The water, she's rising. We must tie up the boat well."
+    "The water, she's rising. We have to tie up the boat well."
    ],
    "heat": [
     "Don't swim here. The alligators lie in the shade, and you don't see them."
@@ -11796,7 +11796,7 @@
     "For what you did, I take you across for free. Any night."
    ],
    "killed": [
-    "Don't put that man in my bayou. You must bury him, with a prayer."
+    "Don't put that man in my bayou. You have to bury him, with a prayer."
    ],
    "wanted": [
     "There's a little boat under the moss, by the dead tree. Take it. If I stop singing, the police are here."
@@ -12083,7 +12083,7 @@
    },
    {
     "about": "ivy_methvin",
-    "text": "Ivy Methvin can't look me in the eye any more. He's done something he's ashamed of.",
+    "text": "Ivy Methvin can't look me in the eye anymore. He's done something he's ashamed of.",
     "from": "1934-03"
    }
   ],
@@ -12711,7 +12711,7 @@
     "I leave the side door of the bank unlocked. You may use it if you need to hide."
    ],
    "cold": [
-    "I must tell you that the sheriff's office is on the other side of this wall."
+    "I have to tell you that the sheriff's office is on the other side of this wall."
    ],
    "morning": [
     "I open the bank at nine. Please come back then."
@@ -13182,7 +13182,7 @@
     "One of my lodgers kicked a hole in this wall. I'm charging him a dollar for it."
    ],
    "rain": [
-    "If the roof leaks upstairs, tell me and I'll send a man. Don't mend it yourselves."
+    "If the roof leaks upstairs, tell me and I'll send a man. Don't fix it yourselves."
    ],
    "heat": [
     "I left lemonade for you on the stairs. It's ten cents, and I've put it on your bill."
@@ -13619,7 +13619,7 @@
     "feel": 50
    },
    "hiram_stokes": {
-    "kind": "mends the springs of the truck",
+    "kind": "fixes the springs of the truck",
     "feel": 45
    },
    "viola_crabtree": {
@@ -13660,7 +13660,7 @@
     "Please stand back. If I sneeze while I carry this, we both die."
    ],
    "rain": [
-    "If lightning comes close, we must get away from the shed. It could blow up."
+    "If lightning comes close, we have to get away from the shed. It could blow up."
    ],
    "heat": [
     "When it is over ninety degrees, the nitroglycerin is too dangerous to move. I wait until evening."
@@ -13687,7 +13687,7 @@
   "rumours": [
    {
     "about": "stan_kowalski",
-    "text": "Stan is my cousin. He has dust in his lungs, and now he must stop twice to rest on the hill to the saloon."
+    "text": "Stan is my cousin. He has dust in his lungs, and now he has to stop twice to rest on the hill to the saloon."
    },
    {
     "about": "hob_fitch",
@@ -14463,7 +14463,7 @@
     "The hearse with my whiskey in it arrived safely. We drank all of it in a week."
    ],
    "done:sm_moonshine_lastcall": [
-    "Whiskey is legal now, and I have a real license on the wall. I don't have to hide any more."
+    "Whiskey is legal now, and I have a real license on the wall. I don't have to hide anymore."
    ]
   },
   "rumours": [
@@ -15381,7 +15381,7 @@
     "feel": 35
    },
    "josef_nowak": {
-    "kind": "mends the springs of his truck",
+    "kind": "fixes the springs of his truck",
     "feel": 50
    },
    "ada_pruitt": {
@@ -16610,7 +16610,7 @@
    "item": "coffee",
    "count": 2,
    "text": "We have run out of coffee. If you pass a store, could you bring me two tins?",
-   "thanks": "Thank you. You will not pay for coffee here any more."
+   "thanks": "Thank you. You will not pay for coffee here anymore."
   }
  },
  {
@@ -16784,7 +16784,7 @@
     "Nora smiled today because of what you did. I haven't seen her smile in a year."
    ],
    "killed": [
-    "I was writing down what you said, and then you shot him. I couldn't write any more."
+    "I was writing down what you said, and then you shot him. I couldn't write anymore."
    ],
    "wanted": [
     "Two highway policemen at the pump just said they'll stop you at the cotton gin. Don't go that way."
@@ -17563,7 +17563,7 @@
     "The police are coming! Get up here on the stage and blow into this jug. They'll think you're in the band."
    ],
    "hint": [
-    "I can't hear the high notes any more. I play them from memory, and I hope I've got them right."
+    "I can't hear the high notes anymore. I play them from memory, and I hope I've got them right."
    ],
    "killed": [
     "I'm not having a dance this Saturday. I don't feel like playing after what you did."
@@ -17956,7 +17956,7 @@
     "feel": 45
    },
    "hiram_stokes": {
-    "kind": "mends the tractor, does not send a bill",
+    "kind": "fixes the tractor, does not send a bill",
     "feel": 45
    },
    "hank_dillard": {
@@ -17990,7 +17990,7 @@
     "Be careful on the third stair. It is loud, and my mother is asleep."
    ],
    "work": [
-    "I must plow the first row straight, because all the others follow it."
+    "I have to plow the first row straight, because all the others follow it."
    ],
    "rain": [
     "This rain is good. The corn needed it."
@@ -19262,7 +19262,7 @@
    {
     "id": "earl_dunaway_secret",
     "kind": "robbery",
-    "text": "A whole month's money is in a biscuit tin under the dog by the door. The dog's a rug. It only looks real from the road.",
+    "text": "A whole month's money is in a coffee can under the dog by the door. The dog's a rug. It only looks real from the road.",
     "find": {
      "by": "trust",
      "min": 25
@@ -20085,7 +20085,7 @@
     "Please step off that part of the floor. I just swept it."
    ],
    "warm": [
-    "Come round to the back door next time too. Nobody in the office can see you there."
+    "Come around to the back door next time too. Nobody in the office can see you there."
    ],
    "cold": [
     "I don't know you, and I don't want to be seen talking to you."
@@ -22127,7 +22127,7 @@
     "Up, Duchess! Up on the box! She is twenty-two, so she takes her time."
    ],
    "rain": [
-    "Put out every bucket and every hat! We have no well here, so we must catch the rain!"
+    "Put out every bucket and every hat! We have no well here, so we have to catch the rain!"
    ],
    "heat": [
     "Duchess lies in the old bank vault when it is hot. Do not go in there without me."
@@ -22954,7 +22954,7 @@
   },
   "barks": {
    "greet": [
-    "WHAT did you say? You must speak LOUDER, dear. I am DEAF.",
+    "WHAT did you say? You have to speak LOUDER, dear. I am DEAF.",
     "Do speak into the trumpet, dear. I can't hear you otherwise."
    ],
    "warm": [
@@ -23184,7 +23184,7 @@
     "I sew overalls for forty cents a dozen. It pays for the coal and not much more."
    ],
    "rain": [
-    "My roof leaks over Bonnie's old room. I need somebody to mend it before the winter."
+    "My roof leaks over Bonnie's old room. I need somebody to fix it before the winter."
    ],
    "heat": [
     "There is a jar of cold tea in the well behind the house. Help yourself."
@@ -23646,7 +23646,7 @@
     "Somebody robbed a neighbor of mine. These people have no money to lose."
    ],
    "helped": [
-    "Somebody mended my fence. If it was you, I'm grateful."
+    "Somebody fixed my fence. If it was you, I'm grateful."
    ],
    "killed": [
     "I knew the man you killed. He bought two dollars' worth of gas from me every Friday."

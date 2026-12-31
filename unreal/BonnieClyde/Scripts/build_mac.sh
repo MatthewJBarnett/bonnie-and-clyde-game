@@ -31,5 +31,8 @@ if [ "$RESULT" -ne 0 ] && [ "$TARGET" = BonnieClyde ] && grep -q "Failed to fina
 	[ "$RESULT" -eq 0 ] || cat "$LOG"
 fi
 
+# Which version this is, for the first page and for whoever wants to join: time and first letters of the commit. The same commit gives the same on every Mac.
+MARK="$(git -C "$PROJECT" log -1 --format='%ct %H' 2>/dev/null | cut -c1-17)"
+[ "$RESULT" -eq 0 ] && [ -n "$MARK" ] && echo "$MARK" > "$PROJECT/Content/Data/build.txt"
 [ "$RESULT" -eq 0 ] && echo "$TARGET: BUILT" || echo "$TARGET: FAILED ($RESULT)"
 exit "$RESULT"

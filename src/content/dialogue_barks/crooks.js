@@ -35,7 +35,7 @@ I heard somebody. Go and look.
 Wait! I'm loading!
 I've got no bullets left in this one!
 > flank
-I'll go round behind them!
+I'll go around behind them!
 You go left! I'll go right!
 > cover
 Get down! They can shoot!

@@ -86,7 +86,7 @@ Worked out from code and data on 31 December 2026 for a new game that begins on 
 ## The first ten hours of the big game
 Made by `node tools/first-hours.mjs --hours=10 --md` on 31 December 2026: a model, not a play. It takes each chapter when it calls, up to three jobs in between, four to six minutes of streets and shops after each, and sleeps when nothing is left. Speech is timed as in the game, ways by their length, the rest is a guess. Whoever drives badly, robs shops or looks at everything needs half as long again. Minutes 20 to 60 are described more closely above. "On the map besides" is what else is offered at that moment; "for the first time" is a list by hand in the tool. The money is without robberies and without anything bought.
 
-| Minute | Date | Chapter or job, where, minutes | On the map besides | For the first time | Money |
+| Minute | Date | Chapter or job, where, minutes | On the map besides | New | Money |
 |---|---|---|---|---|---|
 | 0 to 15 | 10 Jan 1930 | **Hot Chocolate** (`st_01_hot_chocolate`, by itself, 13, $3); **The Cup on the Drainer** (`st_01b_good_cup`, by itself, 3) | 0 | wait at tables, a chase on foot; the police at the door | $15 |
 | 15 to 30 | 11 Mar 1930 | **The Borrowed Pistol** (`st_02_borrowed_pistol`, by itself, 10) | 0 | a jail break | $15 |
@@ -98,36 +98,36 @@ Made by `node tools/first-hours.mjs --hours=10 --md` on 31 December 2026: a mode
 | 105 to 120 | 20 Apr 1932 | Please Rob Us Quietly (`sm_robbery_yoder`, boise_church, 5, $20) | 5 | a dust storm, a bluff in the dark, a safe | $320 |
 | 120 to 135 | 21 Apr 1932 | The Broken Barrels (`sm_moonshine_corn`, ozark_still, 6, $45) | 4 | moonshine, a watch at night | $365 |
 | 135 to 150 | 21 Apr 1932 | The Man at His Own Funeral (`sm_people_burial`, bayou_camp, 8, $50) | 3 | a disguise, a funeral | $415 |
-| 150 to 165 | 22 Apr 1932 | **A Set of Guitar Strings** (`st_05_guitar_strings`, wd_camp, 9, $13); lie low | 3 | a killing that cannot be undone | $428 |
-| 165 to 180 | 01 May 1932 | Five Thousand Dead (`sm_bounty_dead_only`, dallas_paper, 10, $60) | 2 | stop a clock, follow a car | $488 |
-| 180 to 195 | 02 May 1932 | Manna (`sm_robbery_manna`, dallas_barber, 10, $60) | 1 | an airplane, fist fights, cards for money | $488 |
-| 195 to 210 | 02 May 1932 | The Book of Sins (`sm_dustbowl_sins`, west_dallas_church, 10, $45) | 0 | eavesdropping, a poem in public | $548 |
-| 210 to 225 | 04 May 1932 | on the road, shops |  |  | $593 |
-| 225 to 240 | 04 May 1932 | **Fourteen Glasses** (`st_05b_no_bill`, by itself, 4); lie low | 0 | hide somebody under the eyes of the police | $593 |
-| 240 to 255 | 20 Jun 1932 | Three O'Clock at Crane's (`sm_driving_02`, dallas_pawn, 10, $25) | 0 | a race against a clock, the radio station | $618 |
-| 255 to 270 | 21 Jun 1932 | Lunch (`bk_grapevine`, grapevine_store, 8); lie low | 1 | a bank | $618 |
-| 270 to 285 | 01 Jul 1932 | Somewhere Else at the Time (`sm_law_alibi`, dallas_paper, 11, $75) | 1 | a detective's work, poker | $618 |
-| 285 to 300 | 02 Jul 1932 | The Magpie (`sm_driving_04`, dallas_boxing, 6, $30) | 0 | the race track | $723 |
-| 300 to 315 | 03 Jul 1932 | An Unidentified Youth (`sm_gang_ray_suit`, wd_camp, 9, $45); lie low | 3 | a cinema, clothes exchanged | $723 |
-| 315 to 330 | 01 Aug 1932 | The Rainmaker (`sm_dustbowl_rain`, boise_store, 8, $25) | 2 | dynamite, balloons to shoot, rain | $768 |
-| 330 to 345 | 02 Aug 1932 | on the road, shops |  |  | $793 |
-| 345 to 360 | 03 Aug 1932 | Thunder (`bk_gibsland`, gibsland_store, 7) | 1 | a bank in a thunderstorm | $793 |
-| 360 to 375 | 04 Aug 1932 | **The Last Dance at Stringtown** (`st_06_stringtown`, by itself, 10, $10); lie low | 1 | a dance, the first dead policeman | $803 |
-| 375 to 390 | 06 Aug 1932 | General Delivery (`sm_people_general_delivery`, dallas_barber, 9) | 1 | calm a frightened man | $803 |
-| 390 to 405 | 07 Aug 1932 | **Peach Ice Cream** (`st_07_aunt_nettie`, by itself, 9); lie low | 1 | a policeman as a hostage | $803 |
-| 405 to 420 | 14 Aug 1932 | The Poisoned Ginger (`sm_moonshine_jake`, dallas_hospital, 9, $20) | 0 | a hospital ward, a chemist | $823 |
-| 420 to 435 | 15 Aug 1932 | Payday, Less Deductions (`sm_robbery_payday`, joplin_saloon, 8, $110); lie low | 0 | a mine, a tunnel | $933 |
-| 435 to 450 | 02 Sep 1932 | **Twenty-Two** (`st_08_birthday`, by itself, 12, $6); lie low | 6 of 10 open | fishing, a birthday | $933 |
-| 450 to 465 | 01 Oct 1932 | What the Bayou Keeps (`sm_bounty_bayou_keeps`, bayou_camp, 7, $15) | 5 of 10 open | dogs on your trail, church bells | $954 |
-| 465 to 480 | 02 Oct 1932 | Fourteen Dollars and Costs (`sm_law_costs`, barrow_station, 7, $60) | 5 of 9 open | let yourself be arrested, work in the cotton | $1014 |
-| 480 to 495 | 03 Oct 1932 | Flare Path (`sm_driving_03`, enid_airfield, 9, $35) | 5 of 8 open | light an airfield at night | $1049 |
-| 495 to 510 | 03 Oct 1932 | **The Cotton Rows** (`st_09_cotton_rows`, by itself, 10); lie low | 6 of 17 open | pick cotton, a look back in brown | $1049 |
-| 510 to 525 | 09 Dec 1932 | The Scarecrows of Sharecropper Row (`sm_dustbowl_scarecrow`, sharecropper_row, 11, $55) | 5 of 17 open | an army of straw | $1104 |
-| 525 to 540 | 10 Dec 1932 | **Red Beans** (`st_10_red_beans`, west_dallas_church, 7) | 6 of 16 open | the family meeting | $1104 |
-| 540 to 555 | 10 Dec 1932 | Blue Cypress (`sm_bounty_blue_cypress`, dallas_jazz, 9, $90) | 5 of 16 open | a song as a trap | $1194 |
-| 555 to 570 | 11 Dec 1932 | The Whiskey Funeral (`sm_moonshine_hearse`, joplin_saloon, 8, $120) | 5 of 16 open | a hearse, a cannon | $1314 |
-| 570 to 585 | 12 Dec 1932 | Forty Thousand Dollars (`bk_boise`, boise_store, 7) | 5 of 15 open | a bank in a dust storm | $1314 |
-| 585 to 600 | 12 Dec 1932 | **The Boy Who Came for Christmas** (`st_11_christmas_boy`, by itself, 8); The Water Witch (`sm_dustbowl_witch`, boise_store, 11, $35); lie low | 5 of 14 open | W.D., Christmas; a water witch, a well | $1314 |
+| 150 to 165 | 22 Apr 1932 | **A Set of Guitar Strings** (`st_05_guitar_strings`, wd_camp, 9, $13); lie low | 4 | a killing that cannot be undone | $428 |
+| 165 to 180 | 01 May 1932 | Two Cents (`sm_gang_letter`, barrow_station, 3) | 5 | write a letter that cannot be sent | $428 |
+| 180 to 195 | 01 May 1932 | Nobody at the Wheel (`sm_gang_wheel`, west_dallas_scrap, 8, $11) | 4 | a robbery alone, without the second one | $439 |
+| 195 to 210 | 02 May 1932 | Five Thousand Dead (`sm_bounty_dead_only`, dallas_paper, 10, $60) | 3 | stop a clock, follow a car | $499 |
+| 210 to 225 | 03 May 1932 | **Fourteen Glasses** (`st_05b_no_bill`, by itself, 4); Manna (`sm_robbery_manna`, dallas_barber, 10, $60); lie low | 1 | hide somebody under the eyes of the police; an airplane, fist fights, cards for money | $499 |
+| 225 to 240 | 18 Jun 1932 | on the road, shops |  |  | $559 |
+| 240 to 255 | 18 Jun 1932 | The Book of Sins (`sm_dustbowl_sins`, west_dallas_church, 10, $45) | 0 | eavesdropping, a poem in public | $604 |
+| 255 to 270 | 19 Jun 1932 | Three O'Clock at Crane's (`sm_driving_02`, dallas_pawn, 10, $25); lie low | 0 | a race against a clock, the radio station | $604 |
+| 270 to 285 | 20 Jun 1932 | Lunch (`bk_grapevine`, grapevine_store, 8); lie low | 1 | a bank | $629 |
+| 285 to 300 | 01 Jul 1932 | Somewhere Else at the Time (`sm_law_alibi`, dallas_paper, 11, $75) | 1 | a detective's work, poker | $629 |
+| 300 to 315 | 02 Jul 1932 | The Magpie (`sm_driving_04`, dallas_boxing, 6, $30) | 0 | the race track | $704 |
+| 315 to 330 | 02 Jul 1932 | An Unidentified Youth (`sm_gang_ray_suit`, wd_camp, 9, $45); lie low | 3 | a cinema, clothes exchanged | $734 |
+| 330 to 345 | 01 Aug 1932 | on the road, shops |  |  | $779 |
+| 345 to 360 | 02 Aug 1932 | The Rainmaker (`sm_dustbowl_rain`, boise_store, 8, $25) | 2 | dynamite, balloons to shoot, rain | $804 |
+| 360 to 375 | 03 Aug 1932 | Thunder (`bk_gibsland`, gibsland_store, 7) | 1 | a bank in a thunderstorm | $804 |
+| 375 to 390 | 04 Aug 1932 | **The Last Dance at Stringtown** (`st_06_stringtown`, by itself, 10, $10); lie low | 1 | a dance, the first dead policeman | $804 |
+| 390 to 405 | 06 Aug 1932 | General Delivery (`sm_people_general_delivery`, dallas_barber, 9) | 1 | calm a frightened man | $814 |
+| 405 to 420 | 06 Aug 1932 | **Peach Ice Cream** (`st_07_aunt_nettie`, by itself, 9); lie low | 1 | a policeman as a hostage | $814 |
+| 420 to 435 | 14 Aug 1932 | The Poisoned Ginger (`sm_moonshine_jake`, dallas_hospital, 9, $20) | 0 | a hospital ward, a chemist | $814 |
+| 435 to 450 | 15 Aug 1932 | Payday, Less Deductions (`sm_robbery_payday`, joplin_saloon, 8, $110); lie low | 0 | a mine, a tunnel | $834 |
+| 450 to 465 | 01 Sep 1932 | **Twenty-Two** (`st_08_birthday`, by itself, 12, $6); lie low | 6 of 10 open | fishing, a birthday | $944 |
+| 465 to 480 | 01 Oct 1932 | What the Bayou Keeps (`sm_bounty_bayou_keeps`, bayou_camp, 7, $15) | 5 of 10 open | dogs on your trail, church bells | $950 |
+| 480 to 495 | 02 Oct 1932 | Fourteen Dollars and Costs (`sm_law_costs`, barrow_station, 7, $60) | 5 of 10 open | let yourself be arrested, work in the cotton | $965 |
+| 495 to 510 | 02 Oct 1932 | What They Have on You (`sm_law_file`, dallas_hotel, 5) | 5 of 9 open | the police file on this player | $1025 |
+| 510 to 525 | 03 Oct 1932 | **The Cotton Rows** (`st_09_cotton_rows`, by itself, 10); The Scarecrows of Sharecropper Row (`sm_dustbowl_scarecrow`, sharecropper_row, 11, $55); lie low | 5 of 18 open | pick cotton, a look back in brown; an army of straw | $1025 |
+| 525 to 540 | 10 Dec 1932 | on the road, shops |  |  | $1080 |
+| 540 to 555 | 10 Dec 1932 | **Red Beans** (`st_10_red_beans`, west_dallas_church, 7) | 6 of 17 open | the family meeting | $1080 |
+| 555 to 570 | 10 Dec 1932 | Flare Path (`sm_driving_03`, enid_airfield, 9, $35) | 5 of 17 open | light an airfield at night | $1115 |
+| 570 to 585 | 11 Dec 1932 | The Whiskey Funeral (`sm_moonshine_hearse`, joplin_saloon, 8, $120) | 5 of 17 open | a hearse, a cannon | $1235 |
+| 585 to 600 | 12 Dec 1932 | Forty Thousand Dollars (`bk_boise`, boise_store, 7) | 5 of 16 open | a bank in a dust storm | $1235 |
 
 **What was changed for this**
 | Before | Now |
@@ -143,7 +143,7 @@ Made by `node tools/first-hours.mjs --hours=10 --md` on 31 December 2026: a mode
 |---|---|---|
 | the first shop | word travels (`docs/LEGEND.md`) | somebody runs to a telephone; the next morning the plate is in the paper; in the next town a barber has heard of it |
 | about 20 minutes after the first robbery | ripples (`docs/RIPPLES.md`) | tills kept empty, talk in the street; days later a person who pays for it or lives better |
-| any police office, whenever somebody dares | the investigator's desk | hold the key 2.5 s: what they know, and the pins on the map for three days. No job leads there, so many will never see it |
+| any police office, whenever somebody dares | the investigator's desk | hold the key 2.5 s: what they know, and the pins on the map for three days. `sm_law_file` leads there from October 1932 |
 
 **Is there something to save for?**
 | Hour | In the pocket | Next wish |

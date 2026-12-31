@@ -70,7 +70,7 @@ export default withCrew([
      > any
      > as: buyer
      > kelly: Hold them up to the light, my good man. I want a picture for my wife.
-     > ma_barker: Hold them up higher, young man. I haven't got my good glasses.`)},
+     > ma_barker: Hold them up higher, young man. I don't have my good glasses.`)},
   {type:'interact',key:'fenn',prompt:'Ask to try them on',hold:1.5,checkpoint:true,objective:'Ask Mr. Fenn if you can try on the pearls',failIf:[{kills:1}],say:L(`fenn: Certainly. They cost nine thousand dollars, so our guard will go with you. The mirror is at the far end of the shop.`)},
   {type:'sneak',at:In('joplin_jeweler',-4,2),radius:2.5,timeLimit:50,detectors:['floorman'],objective:'Go to the far mirror and exchange the pearls for Sol\'s copy while the guard is looking away',failIf:[{detected:true}],onFail:{flags:{rob_fenn_leaned:true,rob_fenn_two:true},heat:.5},
     say:L(`clyde: Excuse me, mister. How much is that big clock behind you?
@@ -201,7 +201,7 @@ clyde: Then walk to the car. Don't run, or they'll look at us.
    {type:'dialogue',with:'moses',objective:'Sit down in Moses Tate\'s barber chair',spawn:[who('moses',In('dallas_barber',0,-2),{behavior:'work'})],lines:L(`moses: Sit down. My nephew Calvin works on an oil well at Kilgore, for a man named Jack Rusk. Rusk has not paid his men in five weeks.
      clyde: Why not? Has he run out of money?
      > any
-     moses: He says not. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money.
+     moses: He says he has the money. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money.
      bonnie: So if we make a cross of our own, he'll drop the sack to us.
      > any
      moses: Yes. I want you to open that sack before Rusk gets it. If there is money in it, it belongs to those men.`)},
@@ -243,7 +243,7 @@ clyde: Get to it before they do!
      > floyd: I've worked in the oil fields, so I know what it's like not to be paid. Your uncle Moses sent us to help.`)},
   jump('calvin_tells'),
   label('overhead'),
-  {type:'goto',at:'kilgore_field',radius:22,inVehicle:true,timeLimit:220,checkpoint:true,music:'chase',failMessage:'The airplane is out of sight.',objective:'You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field',
+  {type:'goto',at:'kilgore_field',radius:22,inVehicle:true,timeLimit:220,checkpoint:true,music:'chase',failMessage:'The airplane is out of sight.',objective:'You were too late with the fires, so the pilot has flown past. Follow the airplane to the oil field',
     spawn:[ped('calvin','worker','Calvin Tate',F('kilgore_field',5,6),{resident:'calvin_tate',essential:true}),ped('crew','worker','Roughneck',F('kilgore_field',9,8),{count:4,spread:5,behavior:'sit'})],
     say:L(`bonnie: He's going to the real cross. We have to be there when they open the sack.
 > any`)},
@@ -330,14 +330,14 @@ calvin: It isn't your money, Mr. Rusk. It's ours.`)},
      spawn:[ped('stroud','banker','Virgil Odom',F('joplin_bank',4,3),{essential:true}),parked('paycar','bank_car','joplin_bank',0,{driver:'stroud',locked:true})],
      say:[['bonnie','That\'s Virgil Odom, the paymaster, with the money box on his lap.',{any:true}]]},
    {type:'follow',key:'paycar',path:['joplin_station','commerce_mine'],min:18,max:130,objective:'Follow the payroll car, but not too close',checkpoint:true,onFail:{flags:{rob_payday_loud:true}},
-     say:L(`clyde: He's stopped at the depot, and the guard has gotten out. Now he's driving on alone.
+     say:L(`clyde: He's stopped at the depot, and the guard has gotten out. Now he's going on by himself.
      > any
      bonnie: So nobody will see what he does with the money.
      > any
      > if party 2`)},
   jump('barred','rob_payday_loud'),
    {type:'sneak',at:F('commerce_mine',22,6),detectors:['mineguard_0','mineguard_1'],objective:'Get to the pay shack behind the mine tower without being seen',checkpoint:true,failIf:[{detected:true}],onFail:{flags:{rob_payday_loud:true},heat:1},music:'tension',
-     spawn:[ped('mineguard','guard','Company guard',F('commerce_mine',0,5),{count:2,spread:9,behavior:'guard',weapon:'shotgun',faction:'guard'})],say:[['clyde','There are two guards with shotguns. Keep behind the tower.',{floyd:'There are two guards with shotguns. The miners haven\'t got a dollar, and the company is still scared of them. I\'ve seen that before.',any:true}]]},
+     spawn:[ped('mineguard','guard','Company guard',F('commerce_mine',0,5),{count:2,spread:9,behavior:'guard',weapon:'shotgun',faction:'guard'})],say:[['clyde','There are two guards with shotguns. Keep behind the tower.',{floyd:'There are two guards with shotguns. The miners don\'t have a dollar, and the company is still scared of them. I\'ve seen that before.',any:true}]]},
   jump('barred','rob_payday_loud'),
   jump('odom'),
   label('barred'),
@@ -357,7 +357,7 @@ calvin: It isn't your money, Mr. Rusk. It's ours.`)},
    {type:'plant',item:'dynamite',at:deep(B('commerce_mine',-10,4),'mine'),fuse:9,objective:'Blow the lock off Kell\'s cage with dynamite, and stand well back'},
    {type:'dialogue',with:'leo',objective:'A man was sitting beside the cage. Talk to him',spawn:[ped('leo','worker','Leo Marsh',deep(B('commerce_mine',-16,6),'mine'),{behavior:'surrender',essential:true}),
        ...[0,1,2].map(i=>pick('cash_'+i,'silver_coins',deep(B('commerce_mine',-9-i*2,5),'mine'),'Sack of wages'))],lines:[
-     ...L(`leo: Don't shoot! I haven't got a gun!
+     ...L(`leo: Don't shoot! I don't have a gun!
      clyde: I saw you with Stan this morning. You were collecting money for the strike.
      > any
      leo: I'm Leo Marsh. I'm the treasurer of Stan's union. Kell pays me eighteen dollars a week to guard this cage, and to tell him what Stan is planning.
@@ -407,7 +407,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      {with:'stan',lines:L(`stan: All three sacks! Now every man gets his pay. Who was guarding the cage?
      clyde: We didn't see anybody.
      > any
-     stan: You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I mended them.
+     stan: You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I fixed them.
      bonnie: He did it to pay for his daughter's hospital, Stan.
      > any
      stan: He should have asked us. On Sunday he comes to my house for supper, and I will let him tell me himself.`)},
@@ -462,14 +462,14 @@ miners_0: First dollars I get from this mine in a year.`)},
    label('rook_stairs'),
    {type:'dialogue',lines:L(`rook_a_0: On the left. All right, bo-- (There is a long crash.)
      rook_a_1: Shorty? Shorty! There aren't any steps, boss!
-     clem: (Whispers.) There were, until March. I've been meaning to mend them.
+     clem: (Whispers.) There were, until March. I've been meaning to fix them.
      rooker: I never said anything about steps! Who said that?`)},
    {type:'choice',timeLimit:16,prompt:'Rooker is feeling his way along the counter toward you. "Who\'s there? Is that you, Shorty?"',options:[
-     {id:'sheriff',text:'"Boss, the sheriff\'s at the front door! Get out at the back!"',goto:'rook_flour'},
+     {id:'sheriff',text:'"Boss, the sheriff\'s at the front door! Get out the back way!"',goto:'rook_flour'},
      {id:'hands',text:'"Put your hands up, Rooker!"',goto:'rook_fight'}]},
    label('rook_flour'),
    {type:'dialogue',lines:L(`rooker: The sheriff? Which way is the back?
-     clem: (Loudly.) Straight on, boss, and pull the big handle!
+     clem: (Loudly.) Straight ahead, boss, and pull the big handle!
      rooker: I've got the handle. It's-- (Two hundred pounds of flour come down.)
      clem: That's the flour bin, Mr. Rooker. And I'd like my ten dollars back.`)},
    {type:'hold_up',key:'rooker',objective:'Rooker is sitting in the flour and cannot see. Take his shotgun, and send him and his men out into the storm'},

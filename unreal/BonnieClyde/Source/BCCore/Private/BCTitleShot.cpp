@@ -324,6 +324,9 @@ void UBCTitleShot::TickKeeper()
 		}
 		else if (FVector::Dist2D(Shopkeeper->GetActorLocation(), Step) < 110.0)
 		{
+			// The clip takes the key out, turns it at two seconds and pushes the door.
+			Shopkeeper->SetActorRotation(In.Rotation());
+			Person->ShowAct(TEXT("unlock"));
 			Next(EKeeper::AtDoor);
 		}
 		else if (Waited > 60.0)

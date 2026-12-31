@@ -951,8 +951,8 @@ const bayouKeeps={
    sister_odessa: Then come in, quickly. He is down in the cellar. He is a good boy, and he never stole anything.`),{with:'sister_odessa'}),
   {type:'interact',at:at('gibsland_church',2,-3,'cellar'),prompt:'Go down to the church cellar',hold:0,objective:'Find the soldier in the cellar',spawn:[ped('nate','worker','Nate Broussard',at('gibsland_church',3,-4),'cower',{essential:true})]},
   talk(L(`nate: I'm Nate Broussard. It's true that I ran away from the army. But I didn't steal any machine gun. All I took with me is this army blanket.
-   clyde: We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
-     > kelly: I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
+   clyde: We believe you. The Tolberts are coming with dogs, and the dogs know your scent.
+     > kelly: I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your scent.
      > any
    bonnie: Give us your coat, Nate. We'll drag it through the swamp, so the dogs follow us and not you.
      > ma_barker: Give me your coat, dear, you'll get it back. We'll drag it through the swamp, so the dogs follow us and not you.
@@ -965,9 +965,9 @@ const bayouKeeps={
   {type:'race',checkpoints:[at('gibsland_church',-60,20),at('gibsland_church',-120,64),at('gibsland_church',-190,104),at('shreveport_fence',34,-16),at('shreveport_fence',13,13)],laps:1,rivals:[],timeLimit:150,onFoot:true,failGoto:'treed',objective:'Run to Bayou Salvage with the coat, and stay ahead of the dogs',checkpoint:true,music:'chase',
    say:L(`bonnie: The dogs are right behind us!
      > any
-   clyde: Keep dragging the coat, or they'll lose the smell and go back to the church!
-     > nelson: I hate dogs! Keep dragging the coat, or they'll lose the smell and go back to the church!
-     > floyd: I've hunted with dogs like these. Keep dragging the coat, or they'll lose the smell and go back to the church!
+   clyde: Keep dragging the coat, or they'll lose the scent and go back to the church!
+     > nelson: I hate dogs! Keep dragging the coat, or they'll lose the scent and go back to the church!
+     > floyd: I've hunted with dogs like these. Keep dragging the coat, or they\'ll lose the scent and go back to the church!
      > any`)},
   {type:'interact',at:at('shreveport_fence',13,14),prompt:'Hang the coat in the shed',hold:0,objective:'Hang the coat in the Tolberts\' shed, and hide',spawn:[prop('army_crate','crate',at('shreveport_fence',13,15))],
    say:L(`clyde: Here's the stolen machine gun! It says "Property U.S. Army", and there's a price on it. The Tolberts stole it themselves.
@@ -1021,7 +1021,7 @@ const bayouKeeps={
   jump('bell_late','bounty_bell_late'),
   talk(L(`sister_odessa: Look behind you, Earl. All your neighbors are here, and your grandmother too.
    Earl Tolbert: What do they want?
-   sister_odessa: They want to know why you came to a church with a shotgun. Will you tell them, or shall I?
+   sister_odessa: They want to know why you came to a church with a shotgun. Will you tell them, or should I?
    Earl Tolbert: Put the guns down, boys. We're going home.`)),
   jump('bell_end'),
   label('bell_late'),
@@ -1146,7 +1146,7 @@ const wrongMan={
    {id:'give',text:'Let Crade out of the car',goto:'give'}]},
   label('give'),
   {type:'interact',key:'crade',prompt:'Open the car door',hold:0,objective:'Let Crade out of the car',checkpoint:true,music:'tension',say:L(`crade: The Daces wanted Eulis Crade. I'll go and introduce myself. Get the boy when the light goes out.
-   bonnie: You haven't got a gun.
+   bonnie: You don't have a gun.
      > any
    crade: I'll take one of theirs.`)},
   {type:'rescue',key:'hob',at:at('joplin_quarry',30,34),timeLimit:110,failGoto:'fire',objective:'Crade has put out the lantern. Find Hob in the dark and get him away',music:null,weather:'fog',
@@ -1345,7 +1345,7 @@ const blackBlizzard={
      > any: The storm is almost here. Drive carefully.`),L(`Hattie Yoder: Laudanum is two dollars and twenty cents. Is it for June Hadley? Then hurry. The storm is almost here.`)),
   {type:'goto',at:'dust_farm',radius:20,inVehicle:true,timeLimit:480,failMessage:'The storm has closed the road.',objective:'Reach the abandoned dust farm before the storm gets worse',weather:'duststorm',checkpoint:true,
    spawn:[who('june_hadley','woman_town','June Hadley',at('dust_farm',2,1)),ped('patient','man_town','The patient',at('dust_farm',-1,-1),'sit',{essential:true,health:60}),ped('kid','drifter','The brother',at('dust_farm',5,4),'guard',{weapon:'rifle',faction:'criminal',essential:true})],
-   say:L(`clyde: I can't see the road any more!
+   say:L(`clyde: I can't see the road anymore!
      > any
    bonnie: Look for the tops of the fence posts, and follow them. They run beside the road.
      > any

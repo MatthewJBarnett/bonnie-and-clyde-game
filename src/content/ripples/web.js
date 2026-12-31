@@ -48,42 +48,42 @@ watch|mug rob:joplin_jeweler rob:dallas_pawn|40 90 260|A pocket watch engraved E
 gun|kill sold:gun|70 150|A revolver with a chipped grip
 coat|gift:wear|96 200|An overcoat
 car|car|30 60|A doctor's Ford
-medicine|rob:dallas_hospital rob:platte_doctor|36|What was in the medicine cupboard
-bills|bank|48|Bank notes with the numbers in a list
-plate|rob:gibsland_church rob:west_dallas_church rob:boise_church rob:revival_tent|40|The collection
-ledger|books|72|A ledger that is not there any more
-hostage|free|48|A story about being let go
-basket|gift:food|40|A pie plate
-guard|guard|200|A man hired to stand at a door
+medicine|rob:dallas_hospital rob:platte_doctor|36|Stolen medicine
+bills|bank|48|Stolen bank bills whose numbers are on a list
+plate|rob:gibsland_church rob:west_dallas_church rob:boise_church rob:revival_tent|40|A stolen church collection
+ledger|books|72|A burned bank ledger
+hostage|free|48|A hostage who was let go
+basket|gift:food|40|A plate that held a gift of food
+guard|guard|200|A guard who was hired after the robberies
 `);
 const SITUATIONS=situations(`
-kitchen_dallas|need:dallas|200|SOUP KITCHEN OPENS ON ELM STREET|The churches of the city, which agree on nothing else, have agreed on soup. It is ladled from eleven until it is gone.
-kitchen_west|need:west_dallas|200|EAGLE FORD CHAPEL FEEDS ALL COMERS|Flour came by wagon from three congregations. The pastor asks that the wagons be returned.
-kitchen_joplin|need:joplin|200|UNION LOCAL OPENS ITS KITCHEN|Beans, bread and coffee at the hall for any family short of a pay envelope. Bosses may come too, if they bring a spoon.
-kitchen_gibsland|need:gibsland|200|A SECOND POT AT MOUNT ZION|The burial club has voted to feed people first and bury them after.
-kitchen_boise|need:boise_city|200|RED CROSS CAR REACHES CIMARRON COUNTY|One boxcar of flour, one of coal, and a nurse with a list. Families may sign or make a mark.
-kitchen_kilgore|need:kilgore|200|OIL MEN PASS THE HAT|Eleven hundred dollars was raised between two shifts for families in trouble. Four hundred of it was in shares, and has been returned with thanks.
-kitchen_roads|need:roads|200|STORES ALONG THE LINE GIVE A WEEK ON THE BOOK|Three keepers will let any known customer eat until the first. Nobody has asked them what known means.
-fear_city|fear:dallas|220|MERCHANTS SHARE COST OF NIGHT WATCHMEN|Eleven stores have clubbed together. The men are paid to the end of the month, and the committee hopes it will not need another.
-fear_joplin|fear:joplin|220|CITIZENS DRILL WITH SHOTGUNS|Twenty-six members of the committee paraded behind the depot. One window was broken, by the committee.
-fear_country|fear:gibsland|220|LANTERNS ORDERED FOR PARISH ROADS|Householders are asked to show a light until midnight. The feed store has lamp oil at cost.
-fear_plains|fear:boise_city|220|COUNTY SWEARS IN SIX MORE|They have one badge between them, and wear it by turns.
-mail_order|owner:any|300|MAIL ORDER HOUSE DOUBLES ITS WAGONS|Where a store has had to close, the catalogue comes to the door on Tuesdays. Everything from hinges to hats, cash with order.
-blood_dallas|blood:dallas|140|STREETS EMPTY BY EIGHT|The picture houses report half their seats unsold after dark. Lamp oil, padlocks and dogs are in short supply. The coroner has asked the county for a second clerk.
-blood_joplin|blood:joplin|140|NO MAN WALKS HOME ALONE|The shifts now go down the hill together with a lamp in front. The undertakers of three towns have pooled their lumber.
-blood_gibsland|blood:gibsland|140|CHURCHES OPEN ALL NIGHT|So that nobody need sit up by themselves. Bring a blanket and, if you have one, a dog.
-blood_boise|blood:boise_city|140|FARMS ON ONE LINE TO RING EACH OTHER AT NINE|A bell not answered means that somebody goes over with a lantern. Two bells were not answered this week.
-blood_west|blood:west_dallas|140|COFFINS ON CREDIT AT EAGLE FORD|The scrapyard has given the nails. The pastor asks for planks of any length.
-blood_kilgore|blood:kilgore|140|NIGHT SHIFT ASKS FOR LIGHTS|Drillers will not cross the yard in the dark. Forty lamps have been ordered from Dallas, and a priest.
-blood_roads|blood:roads|140|TRUCKERS TRAVEL IN PAIRS|Two diners have taken the stools away from the window. The coffee is brought to the back.
-care_dallas|care:dallas|170|DALLAS LEARNS TO WRITE A CHEQUE|Shops on Elm Street no longer keep more than an hour's takings. The Merchants Bank sends its cash away at noon, by a different door each day.
-care_joplin|care:joplin|170|MINE TO PAY BY CHEQUE|The union says a cheque cannot be eaten. The company says neither can it be carried off by four men with shotguns.
-care_gibsland|care:gibsland|170|STORE TILLS TO HOLD TEN DOLLARS|The rest goes to Shreveport with the egg man, who has been sworn in.
-care_boise|care:boise_city|170|TRADE GOES BACK TO EGGS|There is so little coin left in the county that the barber has taken a goat.
-care_west|care:west_dallas|170|GRAPEVINE KEEPS ITS MONEY ELSEWHERE|Nobody will say where. Several people have been seen digging.
-care_kilgore|care:kilgore|170|PAY WAGON CHANGES ITS DAY|It came on a Tuesday, then on a Saturday, and once as a laundry van. The numbers of all large notes are now written down.
-care_roads|care:roads|170|EXACT CHANGE ONLY, SAY PUMPS|Stations along the line empty the till at every meal. A sign at one of them asks robbers to come after lunch.
-insurance|fear:any|400|ROBBERY INSURANCE NOW SOLD BY THE WEEK|A Kansas City firm offers small merchants cover at forty cents. Its agent has had a good season and is not ashamed of it.
+kitchen_dallas|need:dallas|200|FREE SOUP ON ELM STREET|The churches of the city have opened a kitchen together. Soup is served from eleven o'clock until it is gone.
+kitchen_west|need:west_dallas|200|EAGLE FORD CHAPEL FEEDS ALL COMERS|Three congregations have sent flour by wagon. Bread is given out every day at noon.
+kitchen_joplin|need:joplin|200|UNION LOCAL OPENS ITS KITCHEN|Any family that has lost its wages can have beans, bread and coffee at the union hall.
+kitchen_gibsland|need:gibsland|200|BURIAL CLUB OPENS A KITCHEN|The burial club at Mount Zion has voted to spend its savings on food for families without work.
+kitchen_boise|need:boise_city|200|RED CROSS CAR REACHES CIMARRON COUNTY|One boxcar of flour and one of coal have arrived with a nurse. Families in need can sign for a share at the depot.
+kitchen_kilgore|need:kilgore|200|OIL MEN PASS THE HAT|Workers on two shifts have raised seven hundred dollars for families in trouble.
+kitchen_roads|need:roads|200|STORES GIVE A WEEK'S CREDIT|Three stores along the state line will let any known customer buy food on credit until the first of the month.
+fear_city|fear:dallas|220|MERCHANTS HIRE NIGHT WATCHMEN|Eleven stores have hired watchmen together after the recent crimes. The men are paid to the end of the month.
+fear_joplin|fear:joplin|220|CITIZENS DRILL WITH SHOTGUNS|Twenty-six men of the citizens' committee drilled behind the depot last night. They will patrol the streets after dark.
+fear_country|fear:gibsland|220|LANTERNS ORDERED FOR PARISH ROADS|Householders are asked to keep a light burning until midnight. The feed store is selling lamp oil at cost.
+fear_plains|fear:boise_city|220|COUNTY SWEARS IN SIX DEPUTIES|Six more deputies will patrol the county after the recent crimes. They have one badge between them.
+mail_order|owner:any|300|MAIL ORDER HOUSE DOUBLES ITS WAGONS|Where a store has closed, the wagon now brings catalogue goods to the door on Tuesdays. Cash with order.
+blood_dallas|blood:dallas|140|STREETS EMPTY BY EIGHT|People are staying home after dark because of the killings. Picture houses report half their seats unsold, and the coroner has asked for a second clerk.
+blood_joplin|blood:joplin|140|NO MAN WALKS HOME ALONE|After the killings, the shifts at the mine walk home together with a lamp. The undertakers of three towns are sharing their lumber.
+blood_gibsland|blood:gibsland|140|CHURCHES OPEN ALL NIGHT|Anyone who is afraid to sleep alone may spend the night in a church. Bring a blanket.
+blood_boise|blood:boise_city|140|FARMS TO RING EACH OTHER AT NINE|Every farm on the line will ring its neighbor at nine each night. If nobody answers, somebody will go over. Two farms did not answer this week.
+blood_west|blood:west_dallas|140|COFFINS ON CREDIT AT EAGLE FORD|So many people have been killed that the chapel is building coffins itself. The pastor asks for planks of any length.
+blood_kilgore|blood:kilgore|140|NIGHT SHIFT ASKS FOR LIGHTS|After the killings, drillers refuse to cross the yard in the dark. Forty lamps have been ordered from Dallas.
+blood_roads|blood:roads|140|TRUCKERS TRAVEL IN PAIRS|Drivers no longer travel alone since the killings. Two diners have moved their stools away from the windows.
+care_dallas|care:dallas|170|DALLAS SHOPS KEEP LESS CASH|Because of the robberies, shops on Elm Street keep only an hour's takings. The Merchants Bank sends its cash away at noon, by a different door each day.
+care_joplin|care:joplin|170|MINE TO PAY BY CHECK|The company will keep no more cash at the mine after the robberies. The union complains that stores will not take checks.
+care_gibsland|care:gibsland|170|STORE TILLS TO HOLD TEN DOLLARS|After the robberies, shopkeepers are sending the rest of their money to Shreveport every day with the egg man.
+care_boise|care:boise_city|170|TRADE GOES BACK TO EGGS|There is so little cash left in the county that people pay with eggs. The barber has accepted a goat.
+care_west|care:west_dallas|170|GRAPEVINE SHOPS HIDE THEIR MONEY|After the robberies, shopkeepers no longer keep cash in the till. They will not say where it is.
+care_kilgore|care:kilgore|170|PAY WAGON CHANGES ITS DAY|The oil field payroll now comes on a different day each week. The numbers of all large bills are written down before they are paid out.
+care_roads|care:roads|170|EXACT CHANGE ONLY AT GAS STATIONS|Stations along the state line empty their tills three times a day because of the robberies.
+insurance|fear:any|400|ROBBERY INSURANCE NOW SOLD BY THE WEEK|A Kansas City firm offers small merchants insurance against robbery at forty cents a week. Its agent says that he has never sold so much.
 `);
 export default [rec('tuning','web',{
  // places: share of the missing money that comes back in a day, plain and insured; days on the floor before somebody else takes over
@@ -102,8 +102,8 @@ export default [rec('tuning','web',{
  // share of a district that may be shut at once, and the hours a door stays shut before that counts
  floorHours:3,people:3,standMin:72,standMax:144,standFast:3,robEvery:60,robAfter:36,darkMost:0.5,darkHours:12,priceCap:125}),
 // What people say within earshot, by what the district is known for. They know what has happened, never who. Short: they are passing.
-rec('voice','blood',{lines:['Bar it, and put the chair under it.','That\'s the third wreath on this street. I have stopped taking my hat off, my arm was tired.','Don\'t stand at the window. Mr. Yancey stood at the window.','I walked home behind a stranger last night. He ran. I ran. We were both so ashamed.','Say good night properly. Say it.','They\'ve run out of black ribbon at the store. They are dyeing it.','I count them when they come home. I count them twice.','My dog looks at the door now before he looks at me.','I used to know who lived in every one of those houses.','Nobody laughs in the cafe. Someone dropped a cup, and four men were under the tables.']}),
-rec('voice','care',{lines:['No, ma\'am, I can\'t break a five. Nobody can break a five.','I write it down now. It\'s in the book. They can\'t steal the book.','He pays me on a Monday, or a Thursday, he won\'t say. He whispers it.','I keep it in my shoe. I am a dollar taller on that side.','They read the numbers off a list before they\'ll take a bill. For a pie!','The bank closed its curtain at noon, and a hearse drove off with the money. I saw it. Nobody took their hat off.','There\'s a sign on the till. "Empty." There\'s a lock on it, too.','My brother-in-law is a guard now. He guards the other guard.','I\'ll take eggs. I\'ll take anything that clucks.','Used to be you could rob a man here in an afternoon. Now he has to go and fetch it.']}),
-rec('voice','need',{lines:['They put the soup on at eleven. Go at half past ten, and don\'t look as if you hurried.','She sold the bed. She says the floor is better for the back.','We could take the boy in. We\'ve taken in two, and it\'s the same soup.','It isn\'t charity, it\'s only too much bread. That\'s what I told her, and she let me lie.','He goes off to work every morning. There isn\'t any work. He goes off to it.','The Fridays are the worst. You still listen for the whistle.']}),
-rec('voice','glad',{lines:['She\'s got a sign up. With her NAME on it.','Somebody gave them the money. Just gave it. Walked off before it was counted.','I heard singing out of that house. I stood there like a fool.','Three families are eating off that one good turn, if you follow it round.','You do somebody a kindness and it goes off down the road like a loose wheel.']}),
+rec('voice','blood',{lines:["Lock the door, and put a chair under the handle. They still haven't caught the killers.","That's the third funeral on this street this month.","Don't stand at the window. Mr. Yancey was shot through his.","Walk home with me, please. I don't want to be out here alone.","The store has run out of black ribbon. There have been too many funerals.","I make my children come home before dark now.","We bought a dog, so that we'd hear if somebody came to the house.","Two of those houses are empty. The people in them were killed.","Somebody dropped a cup in the cafe today, and everybody got under the tables."]}),
+rec('voice','care',{lines:["I can't change a five, ma'am. We don't keep cash here since the robberies.","He pays us on a different day every week now, so that the robbers can't plan for it.","I keep my money in my shoe since the robberies.","They checked the number on my five-dollar bill against a list of stolen ones.","The bank sends its money to Dallas at noon now. They hid it in a hearse today.","There's a sign on the till that says it's empty. They got tired of being robbed.","My brother-in-law got a job as a guard at the store. They've hired two.","You can pay me in eggs, if you have no cash.","There's no use robbing a shop here now. They all send their money away by noon."]}),
+rec('voice','need',{lines:["They give out free soup at eleven. Go at half past ten, or it'll be gone.","She had to sell her bed to buy food.","We could take their boy in for a while. They can't feed him.","I told her that I'd baked too much bread. She wouldn't have taken it otherwise.","He lost his job, and he hasn't told his wife. He leaves the house every morning as if he were going to work.","They haven't been paid since the robbery, and the store won't give them more credit."]}),
+rec('voice','glad',{lines:["She's opened her own shop. Somebody gave her the money for it.","A stranger gave them money and walked off before they could say thank you.","They've paid off everything they owed at the store. Somebody helped them.","Somebody helped that family, and now they're giving food to their neighbors."]}),
 ...AREAS,...PLACES,...HOUSES,...TRACES,...SITUATIONS];

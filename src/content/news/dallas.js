@@ -2,190 +2,190 @@
 import {stories} from './_kit.js';
 export default stories(`
 == disp_bank_clock bank_robbery dispatch
-{amount} GONE BEFORE THE COFFEE WAS POURED
-The {place} was relieved of {amount} on {day}. The manager says no depositor will lose a penny. Depositors who lost all of theirs in the last failure, with no robbers present, have asked him to define "lose".
+{place} ROBBED OF {amount}
+Armed robbers took {amount} from the {place} on {day}. The manager says that the bank will pay every customer back in full. Some customers lost their savings in another bank last year, and they told this paper that they will believe it when they see the money.
 
 == disp_bank_names bank_robbery dispatch known:true min:2
-IT WAS THEM AGAIN, SAYS TELLER WHO KEPT HIS HEAD
-Police have put a name to the {day} call at the {place}: {o}. The take was {amount}. The teller was told to breathe through his nose, tried it, and recommends it.
+TELLER RECOGNISED {place} ROBBERS
+Police have named the robbers of the {place}: {o}. They took {amount} on {day}. A teller had seen their pictures in this newspaper and knew their faces at once.
 
 == disp_bank_crowd bank_robbery dispatch min:4
-PARTY OF {n} FILLS BANK; QUEUE NOT RESPECTED
-So many persons came to rob the {place} on {day} that a Mrs. Lottie Crewe, there to pay a gas bill, took them for a tour. She was given a chair. {amount} left by the front door.
+{n} ROBBERS HOLD UP {place}
+A gang of {n} robbed the {place} on {day} and took {amount}. Mrs. Lottie Crewe had come in to pay a gas bill. "There were so many of them that I thought they were waiting in line," she said. Nobody asked her for her money.
 
 == disp_store_sign robbery dispatch
-"PAY WHEN YOU CAN" SIGN TAKEN LITERALLY
-Somebody held up {place} on {day} and left with {amount}. That is a week's flour for nine families who were buying it on credit. This paper likes a good outlaw as well as anyone and did not enjoy setting this one in type.
+{place} HELD UP; {amount} STOLEN
+{place} was robbed on {day}, and {amount} was taken. The owner sells food on credit to nine families who are out of work. He says that he can no longer afford to. This paper has printed kind words about outlaws, and it has none for these.
 
 == disp_store_known robbery dispatch known:true
-FROM BANKS TO BISCUITS
-{o} took {amount} from {place} on {day}. When the big banks are guarded, it seems, the small tills will do. The owner's mother offered to fight for it. She is eighty-one. She was turned down politely.
+OUTLAWS ROB {place}
+{o} robbed {place} on {day} and took {amount}. The banks now have more guards, and police think that the gang will rob small stores instead. The owner's mother, who is eighty-one, was behind the counter. She was not hurt.
 
 == disp_mugging mugging dispatch
-MAN STOPPED, SEARCHED, FOUND TO BE BROKE
-A citizen was robbed on foot near {town} on {day} and gave up {amount}. "I told them they were a day early," he said. "Payday was the next day." Police ask for witnesses. He asks for work.
+MAN ROBBED IN THE STREET NEAR {town}
+A man was robbed on foot near {town} on {day} and lost {amount}. He told police that it was all he had, and that he has been out of work since the spring. Police ask any witness to come forward.
 
 == disp_murder_victim murder dispatch
-{victim} IS DEAD
-There is no funny way to print this and we have not looked for one. {victim} was killed on {day} at {town}. There was a light on at home, and somebody waiting under it, and our reporter was the one who had to knock.
+{victim} SHOT DEAD
+{victim} was killed on {day} at {town}. The family learned of it from our reporter, who had come to ask for a photograph. Police ask anybody who saw the shooting to come forward.
 
 == disp_murder_known murder dispatch known:true
-READERS, WE WERE WRONG ABOUT THEM
-Last month this paper printed a song about the outlaws. On {day}, at {town}, {victim} was shot dead, and witnesses name {o}. The song had four verses. We would like all four of them back.
+{victim} KILLED; WITNESSES NAME OUTLAWS
+{victim} was shot dead on {day} at {town}. Witnesses say that the killers were {o}. Last month this paper printed a song in praise of the outlaws. We should not have done it, and we apologize to the family of {victim}.
 
 == disp_officer officer_killed dispatch
-HE HAD TWO MORE HOURS ON SHIFT
-An officer was killed on {day} at {town}. He had traded his Sunday off so that another man could go to a christening. The other man brought his lunch pail to the station and could not say why.
+POLICE OFFICER KILLED AT {town}
+A police officer was shot dead on {day} at {town}. It was his day off. He had changed places with another officer, who wanted to go to a christening. He leaves a wife. The police fund is collecting money for her.
 
 == disp_arson arson dispatch
-{place} BURNS; NEIGHBORS FORM A LINE
-Fire took {place} on {day}. Forty people passed buckets from the nearest pump, among them two who had not spoken since 1928. They have gone back to not speaking. The cause was a match, and the match was not an accident.
+{place} DESTROYED BY FIRE
+{place} burned down on {day}. Forty neighbors passed buckets of water from the nearest pump, but they could not save it. The fire chief found a can of gasoline and says that somebody set the fire on purpose.
 
 == disp_explosion explosion dispatch
-WINDOWS OUT FOR THREE BLOCKS
-A blast shook {town} on {day}. Police say dynamite. A glazier on the next street says it is the first good news he has had since Mr. Hoover was elected, and wishes to state that he was at his sister's.
+EXPLOSION BREAKS WINDOWS IN {town}
+An explosion shook {town} on {day} and broke windows for three blocks around. Police say that it was dynamite, and that they do not know who set it off. Anybody who has sold dynamite this month is asked to telephone them.
 
 == disp_runover run_over dispatch
-CAR DID NOT STOP
-{victim} was struck by a motor car on {day} at {town}. It did not slow before and it did not stop after. There are two kinds of driver in this county, and one kind goes back.
+DRIVER HIT {victim} AND DROVE ON
+{victim} was hit by a car on {day} at {town}. The driver was going fast and did not stop. Police are looking for a car with a damaged front fender.
 
 == disp_hostage hostage_taken dispatch
-GUNMEN TAKE A PASSENGER THEY DID NOT PAY FOR
-{victim} was taken from {place} on {day} at the point of a gun. The family have left the porch light burning and ask the other side to notice it.
+{victim} KIDNAPED AT GUNPOINT
+{victim} was taken from {place} on {day} by armed robbers, who are using their prisoner as a shield. The family ask the robbers to let {victim} go. The police have been told not to shoot at the car.
 
 == disp_freed hostage_freed dispatch known:true
-HOME BY SUPPER, WITH CAB FARE
-{victim}, missing since {day}, walked in unhurt. {o} had let the captive out near a diner, with a dollar and an apology about the driving. The dollar has been framed. The apology is being considered.
+{victim} FREED AND UNHURT
+{victim}, who was kidnaped on {day}, is home and unhurt. {o} stopped near a diner, let the prisoner out, and gave {victim} a dollar for the bus fare.
 
 == disp_kindness kindness dispatch
-ENVELOPE UNDER DOOR; NO CARD
-{victim} of {town} found {amount} in a plain envelope on {day}. Police have asked if it could be stolen money. {victim} has asked if the police could be shown the last three rent notices first.
+{victim} FINDS {amount} AT DOOR
+{victim}, of {town}, found an envelope with {amount} under the door on {day}. There was no name on it. Police think that it may be stolen money. {victim} was about to lose the house, and has already paid the rent with it.
 
 == disp_assault assault dispatch
-BLACK EYE GIVEN, NOT RETURNED
-A man was knocked down at {town} on {day}. He does not know who did it. He does know why, he says, and asks that it be left at that, and that his wife be told it was a door.
+MAN BEATEN AT {town}
+A man was knocked down in the street at {town} on {day}. He has a black eye and a broken tooth. He told police that he did not know who did it, and that he did not want them to look.
 
 == disp_lost gang_member_lost dispatch
-ONE FEWER IN THE BACK SEAT
-One of the outlaw band is dead. The body was claimed by a mother who had come on the bus with a clean shirt in a paper sack. She asked our photographer to put the camera down, and he has asked us to say that he did.
+MEMBER OF OUTLAW GANG DEAD
+A member of the outlaw gang has died. The mother came by bus to collect the body and brought a clean shirt for the burial. She asked our photographer not to take her picture, and he did not.
 
 == disp_escape escape dispatch known:true
-NINE POLICE CARS CHASE ONE FORD; FORD WINS
-{o} got clear of officers at {town} on {day}. Of nine cars that gave chase, two met each other, one met a hay wagon, and one was found at a diner, resting.
+OUTLAWS ESCAPE FROM NINE POLICE CARS
+{o} got away from the police at {town} on {day}. Nine police cars chased one Ford. Two of them crashed into each other, and a third hit a hay wagon. The Ford was too fast for the rest.
 
 == disp_arrest arrest dispatch known:true
-CAUGHT
-{o} came quietly on {day} at {town}, if you do not count the last four miles. A crowd of three hundred gathered at the jail. Some came to cheer the police. This paper counted, and they went home early.
+{o} CAUGHT
+Police arrested {o} on {day} at {town}, after a chase of four miles. Three hundred people came to the jail to look. Some of them cheered the police, and some of them shouted for the prisoner to be let go.
 
 == disp_car car_theft dispatch
-FORD AGENT PRAISES THIEVES' TASTE
-Another V-8 was gone from its kerb in {town} on {day}. The owner had left the key in it, as he had every night for a year, to show that he trusted people. He now trusts most people.
+ANOTHER FORD V-8 STOLEN
+A Ford V-8 was stolen from a street in {town} on {day}. The owner had left the key in it. Police advise drivers to take the key with them, because the outlaws prefer this car to any other.
 
 == disp_train train_robbery dispatch
-EXPRESS HELD UP; NO. 9 LATE FOR ANOTHER REASON
-Robbers opened the express car on {day} and took {amount}. The railroad wishes it known that the robbery cost eleven minutes, and that the other two hours were a cow.
+TRAIN ROBBED OF {amount}
+Robbers broke into the express car of the No. 9 train on {day} and took {amount}. The train arrived two hours late. The railroad says that the robbery took eleven minutes, and that a cow on the track caused the rest of the delay.
 
 == disp_sighting sighting dispatch known:true
-SEEN IN SIX TOWNS BY SUPPERTIME
-Readers have reported {o} in {town}, in five other towns, and in one lady's pantry. To be in all of them on {day} would need an airplane and a great liking for preserves.
+OUTLAWS SEEN IN SIX TOWNS IN ONE DAY
+Readers have told us that they saw {o} in {town} on {day}. Other readers saw the outlaws in five other towns on the same day. They cannot all be right. Police ask callers to note the time and the license plate.
 
 == disp_reward reward dispatch known:true
-PRICE GOES UP; PRICE OF COTTON DOES NOT
-The sum offered for {o} is now {amount}. A farmer at the market did the figures on a sack. It would take him six years, he said, or one telephone call, and he put the pencil away.
+REWARD FOR {o} NOW {amount}
+The reward for the capture of {o} has been raised to {amount}. A farmer at the market told us that he would have to work six years for as much money. He said that he would still not telephone the police.
 
 == disp_quiet quiet dispatch
-NOTHING HAPPENED
-No bank was robbed in the state this week. No car was taken that was not returned. Captain Teller gives the credit to his men. His men give it to the rain.
+NO ROBBERIES THIS WEEK
+No bank in the state was robbed this week, and no car was stolen in Dallas. Captain Teller says that this is due to his men. It also rained for five days.
 
 == ledg_bank bank_robbery ledger
-CONFIDENCE UNSHAKEN AS {place} IS ROBBED
-{amount} was stolen from the {place} on {day}. The directors met, and found the bank sound. This newspaper deplores the habit of cheering from the sidewalk, which it had thought confined to baseball and France.
+{place} ROBBED; BANK REMAINS SOUND
+Armed robbers stole {amount} from the {place} on {day}. The directors met the same evening and declared that the bank can pay all its customers. Some people in the street cheered the robbers. This newspaper finds that disgraceful.
 
 == ledg_bank_dallas bank_robbery ledger town:dallas
-OUTRAGE ON OUR OWN DOORSTEP
-Gunmen took {amount} from the {place} in broad daylight on {day}. Mr. Harlan Whitlock, a gentleman known for his composure, said that he was composed. He said so four times. The vault has been called impregnable since 1924, chiefly by us.
+ROBBERS TAKE {amount} FROM DALLAS BANK
+Gunmen robbed the {place} in broad daylight on {day} and took {amount}. The banker Mr. Harlan Whitlock called for more police in the business district. The bank had told its customers that its vault could not be robbed.
 
 == ledg_robbery robbery ledger
-THE TRUE COST OF SENTIMENT
-Hoodlums robbed {place} on {day}. We are told these people are the product of hard times. So are we all. The Ledger's elevator boy has a wife, a cough and nine dollars a week, and has yet to hold up a grocer.
+{place} ROBBED BY ARMED GANG
+Robbers held up {place} on {day}. We are told that such people steal because times are hard. Most men in this city have had hard times and have never stolen anything. The robbers deserve prison, and no sympathy.
 
 == ledg_vault vault_blown ledger
-DYNAMITE USED ON DEPOSITORS' MONEY
-The vault of the {place} was opened with explosive on {day}. Of the notes inside, a part was stolen, a part was burned, and a part is being picked out of a chestnut tree by boys who have been asked, and asked again, to come down.
+VAULT OF {place} BLOWN OPEN
+Robbers used dynamite to open the vault of the {place} on {day}. Some of the money was stolen, and some was burned in the explosion. Boys have been picking up bank notes in the street. The bank asks their parents to return them.
 
 == ledg_officer officer_killed ledger known:true
-HOW MANY MORE?
-One more officer lies dead at {town}, and {o} still at large. We ask those who hum the ballads to attend the burial. It is on a working day. The pews at the back will be empty, as they always are.
+OFFICER KILLED; {o} STILL FREE
+A police officer was killed at {town}, and {o} escaped. Some people in this city sing songs in praise of these outlaws. We ask them to come to the officer's funeral and to look at his children.
 
 == ledg_murder murder ledger known:false
-CITIZEN SLAIN; POLICE HAVE NO NAME
-{victim}, a person of regular habits, was killed on {day} at {town}. No description has been given. Those who saw it and are afraid may write to this newspaper, which has a slot in the door and does not look up.
+{victim} MURDERED; POLICE HAVE NO SUSPECT
+{victim} was killed on {day} at {town}. Nobody has been able to describe the killer. Witnesses who are afraid to go to the police may write to this newspaper. We will not print their names.
 
 == ledg_threat threat ledger known:true
-BUSINESS MEN MENACED
-Several respectable parties at {town} report threats made to their faces by {o}. Asked what was said, one replied that it was mostly the tone. He has engaged a night watchman, who has engaged a dog.
+OUTLAWS THREATEN BUSINESS MEN
+Several business men at {town} say that {o} threatened them. They have asked the police for protection. One of them has hired a night watchman and bought a dog.
 
 == ledg_escape escape ledger
-PURSUIT ENDS AT COUNTY LINE, AS USUAL
-Bandits crossed into another jurisdiction on {day} while officers stood at the painted line and watched the dust settle. The Ledger has long urged a national police. It would also accept a longer line.
+ROBBERS ESCAPE ACROSS COUNTY LINE
+Robbers escaped into the next county on {day}, and the police had to stop at the line, because the law does not allow them to go farther. The Ledger again asks for a national police force that can follow criminals anywhere.
 
 == ledg_arrest arrest ledger known:true
-LAW TRIUMPHS
-{o} in custody at {town}. Let it be noted that no regiment was needed, no new tax and no committee, only firm men. Captain R. Teller appears in our photograph, centre, with his better side to the lens.
+{o} ARRESTED
+Police have arrested {o} at {town}. Captain R. Teller is shown in our photograph with his men. This newspaper congratulates them and asks the court for a severe sentence.
 
 == ledg_mortgage mortgages_burned ledger
-PAPERS BURNED AT {place}; DEBTS REMAIN, SAY LAWYERS
-Notes and deeds were set alight in the stove during the robbery of {day}. Counsel advises that a debt is not smoke. Counsel was then asked how he meant to prove any of them, and has gone away to look something up.
+ROBBERS BURN MORTGAGES AT {place}
+During the robbery on {day}, the robbers burned the bank's mortgages in the stove. The bank's lawyers say that the farmers still owe the money. They admit that this will be hard to prove without the papers.
 
 == ledg_hostage hostage_taken ledger
-CAPTIVE SEIZED IN DAYLIGHT
-{victim} was carried off from {place} on {day}. The public is asked to report any motor car travelling at high speed. The public is asked not to report every motor car travelling at high speed. The switchboard has made this request in tears.
+{victim} TAKEN HOSTAGE
+Robbers carried off {victim} from {place} on {day}. If you see a car driving very fast, note the license plate and telephone the police. Do not try to stop the car yourself.
 
 == ledg_reward reward ledger known:true
 REWARD RAISED TO {amount}
-Subscribers have increased the sum offered for {o}. The Bankers Association reminds claimants that conviction is not required. This paper printed that sentence once, read it over, and will not be printing it again.
+The Bankers Association has raised the reward for {o} to {amount}. It will be paid whether the outlaws are brought in alive or dead. Some readers have written to us that this is wrong.
 
 == cour_bank bank_robbery courier
-ROBBERS WHITE, SAY ALL WITNESSES; THREE OF OUR YOUNG MEN HELD
-The {place} was robbed on {day}. Every witness described the robbers. By evening police had stopped three men from Crowdus Street who match nothing in the description but the word "man". All three were home by midnight. One will need a new coat.
+THREE INNOCENT MEN ARRESTED AFTER BANK ROBBERY
+The {place} was robbed on {day}. All the witnesses said that the robbers were white. Even so, the police arrested three men from Crowdus Street. They were let go at midnight, and one of them had been beaten.
 
 == cour_bank_two bank_robbery courier place_type:bank
-WHOSE BANK?
-{amount} was taken from the {place} on {day}. It is a bank that will hold our savings and will not lend on them. Our sympathy is with the tellers, who were frightened. We looked for some for the directors, and will look again next week.
+ROBBED BANK DOES NOT LEND TO US
+Robbers took {amount} from the {place} on {day}. That bank takes the savings of people on our street, but it refuses to lend them money. We are sorry for the tellers, who were frightened, and glad that nobody was hurt.
 
 == cour_murder murder courier town:dallas
-{victim} REMEMBERED
-The daily papers gave {victim} two lines. {victim} owed nobody, sang in tune, and was known on our street by first name. Those who wish to sit with the family may come to the side door. Bring a dish if you have one, and come if you have not.
+FRIENDS MOURN {victim}
+{victim} was killed this week. The daily papers gave it only two lines. {victim} sang in the choir and was well liked on our street. The family is at home to visitors, and gifts of food are welcome.
 
 == cour_officer officer_killed courier
-PRAYERS SAID ON CROWDUS STREET FOR DEAD OFFICER
-An officer was killed at {town} on {day}. Prayers were said for his children here as elsewhere. It was also prayed that nobody on this street be made to answer for it. Both prayers were sincere, and the second was longer.
+PRAYERS FOR DEAD OFFICER ON CROWDUS STREET
+A police officer was killed at {town} on {day}. Our churches prayed for his children on Sunday. We also prayed that the police will not come and arrest innocent people from this street for it, as they have done before.
 
 == cour_kindness kindness courier
-SCHOOL STOVE LIT; NO QUESTIONS ENTERTAINED
-{amount} came to {victim} on {day} by way of a barber's chair, wrapped in a hot towel. Our reporter asked where it was from. The barber said that a man talks when his face is covered in soap, and that his own face was dry.
+UNKNOWN GIVER SENDS {amount}
+{victim} received {amount} on {day}. The money was left at the barber's on Crowdus Street, wrapped in a towel. The barber says that he knows who left it, and that he promised not to tell. It will pay for coal for the school stove.
 
 == cour_explosion explosion courier
-CITY WILL MEND ONE SIDE OF STREET
-Following the blast of {day} at {town}, men with glass and putty have been sent to those premises north of the tracks. South of the tracks the Ladies' Burial Society has hung quilts. The quilts are better looking.
+CITY REPAIRS WINDOWS NORTH OF THE TRACKS ONLY
+After the explosion on {day} at {town}, the city sent men to replace the broken windows north of the railroad tracks. South of the tracks nobody came. The Ladies' Burial Society has hung quilts over our windows and will write to the mayor.
 
 == cour_escape escape courier known:true
-FOUR CARS, FORTY OFFICERS, NO BANDIT
-{o} left {town} on {day} by the one road where nobody had been posted. An elderly gentleman of our acquaintance had told the police about that road. He was told to move along, and he did, and so did the bandits.
+{o} ESCAPED BY UNGUARDED ROAD
+Forty officers tried to stop {o} at {town} on {day}, but they left one road open. An old man from our street had told them about that road. They told him to go home, and the outlaws escaped by it.
 
 == cour_freed hostage_freed courier
-"THEY SAID MA'AM," SAYS FREED CAPTIVE
-{victim} is home. Asked what the bandits were like, {victim} said that they were tired, that they were young, and that one of them had said please to a waitress. Asked if that excused it, {victim} said no, and that it was noticed all the same.
+{victim} FREED BY ROBBERS
+{victim} is home again and is not hurt. "They were young, and they were very tired," {victim} told us. "They were polite to me. But they pointed a gun at me for two days, and I won't forget that."
 
 == cour_betrayal betrayal courier
-A WORD ABOUT REWARDS
-Somebody told the law where to look at {town} on {day}. We know that a reward is money and that money is supper. We also remember how many were fetched to the wrong door on somebody's word. Think of whose door it is.
+SOMEBODY SOLD INFORMATION TO THE POLICE
+Somebody told the police where to look at {town} on {day}, for the reward. We know that people here need money. But the police have arrested innocent people on such information before, so be sure of what you say.
 
 == cour_arrest arrest courier known:true
-{o} HELD; BREAKFAST SERVED
-It was eggs. We know because the woman who cooks for the jail at {town} reads this paper. She reports that word was sent back to ask who had made them, and to say thank you, which in eleven years at that stove is a first.
+{o} IN JAIL AT {town}
+{o} is being held in the jail at {town}. The jail's cook is a reader of this paper. She told us that the prisoner ate breakfast, thanked her for it, and asked for paper to write a letter home.
 
 == cour_quiet quiet courier
-A GOOD WEEK
-Nobody known to us was robbed, struck, or invited downtown. Mrs. Bessie Tate's peach stand sold out by ten. Deacon Shaw played a wedding and two encores. We had set aside a column for trouble and are pleased to fill it with this.
+A GOOD WEEK ON OUR STREET
+Nobody on our street was robbed or arrested this week. Mrs. Bessie Tate sold all her peaches by ten o'clock on Saturday. Deacon Shaw played the saxophone at a wedding, and the guests danced until morning.
 `);

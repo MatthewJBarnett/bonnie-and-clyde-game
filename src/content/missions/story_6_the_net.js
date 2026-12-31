@@ -463,9 +463,9 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
     hamer_e: I hated to shoot at a woman.
     Reporter: Is that all that you want to say?
     hamer_e: Yes. I had read her poems.`,{fov:30,to:[1,0,-2]})],{grade:'noir',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
-  ...branch([['st_tell_laugh',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, told this newspaper again: "Bonnie Parker told me that she did not laugh when the two policemen died. I believe her."`)],['st_tell_mother',talk(`Emma Parker: Police Chief Boyle telephoned me today.
+  ...branch([['st_tell_laugh',talk(`Newspaper: Police Chief Percy Boyle was once kidnapped by the pair. He told this newspaper: "Bonnie Parker did not laugh when the two policemen died."`)],['st_tell_mother',talk(`Emma Parker: Police Chief Boyle telephoned me today.
     Emma Parker: In April my daughter had asked him to tell me that she was all right, and that she was eating well.
-    Emma Parker: He said he was sorry that he hadn't called me sooner.`)],['st_tell_cigar',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, asks this newspaper to write once more that Bonnie Parker did not smoke cigars.`)]]),
+    Emma Parker: He said he was sorry that he hadn't called me sooner.`)],['st_tell_cigar',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars.`)]]),
   jump('b_together','st_burial_together'),jump('b_joke','st_burial_joke'),
   cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie wanted to be buried somewhere near me. There's a cemetery a mile and a quarter from this house.
     emma: I walked there today. I can go there every Sunday.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),

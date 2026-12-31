@@ -1,7 +1,7 @@
 # Ripples: what you did goes on without you
 Written, not compiled. The arithmetic runs in node, and the C++ of it, built against small stand-ins for the engine's containers, gives the same numbers to the last digit ("Proof").
 
-**The rule for the player:** everything the crew does has true consequences for people, money and things. Nobody explains it. Now and then one of them comes back and stands in front of you, and does not know who you are.
+**The rule for the player:** everything the crew does has true consequences for people, money and things. No message announces it. Now and then one of them comes back and stands in front of you, and does not know who you are.
 **The hard rule:** the world stays playable for ever. Consequences hurt a little and mean a lot. Damage makes the world different, never empty.
 
 Beside it, `docs/LEGEND.md` decides what people *know and say*. Ripples is what really *happened*. It reads the record of deeds and never tells anybody in the world who did it.
@@ -54,7 +54,7 @@ None of the killer's signs appeared in any world of the gentle or the normal cre
 - **A budget.** One at a time. The first after half an hour of *play*, then 50 to 100 minutes apart. Sleeping for a week does not bring four strangers to the door.
 - **Which.** Only what is true now, whose time has come (20 hours to 17 days after the deed, by return), not older than 45 days, near where a player is. Then the plainest link wins; people before things; what the county is living through, killings or robberies, before the rest; not the same kind twice running; the same deed or the same tone twice only when there is nothing else; kinds seen often fall back.
 - **How.** The chosen return raises one flag, `rip_<id>`. Its scene is an ordinary encounter that waits for this flag, so weather, hour, calm and distance are the encounter director's work. Not met within 12 game hours: withdrawn, another gets a turn.
-- **Never explained.** The scene has one thing only you can recognise: which drawer, the chip in the grip, "thank you". No message, no journal entry, no "they will remember that". At the very end of the story the last page lists what came of it, a sentence each (`GetEpilogue`).
+- **Clear (31 December, `docs/DIALOGUE.md`):** the person says in whole sentences what happened to them and what they want now, and the choice names what you did. They need not know that it was you. No message of the game and no journal entry is needed for it. The scene also has one thing which only you can recognise: which drawer, the chip in the grip, "thank you". No message, no journal entry, no "they will remember that". At the very end of the story the last page lists what came of it, a sentence each (`GetEpilogue`).
 
 ## What players can do about it
 - **Before**: gifts of money or goods count for the family at whose door they are given, else for whoever in the district needs it most. Burning the mortgage books helps everybody who owed. Take the bank and leave the pay box. Rob the insured.

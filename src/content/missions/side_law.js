@@ -64,6 +64,8 @@ const alibi={
    clyde: Who do they say I killed?
    opal_reeves: Emmett Bligh, the night watchman at the Farmers Market. He was shot on Tuesday at ten past ten. The night foreman, Gil Sprague, says he saw you do it.
    bonnie: Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game.
+     > dillinger: Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game. I'd told him to stick to banks.
+     > st_clair: Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game. I counted the money myself, and it was thirty-eight dollars.
      > any: Clyde Barrow was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game.
      > clyde: I was in Kilgore on Tuesday night. At ten past ten I was robbing an oil man called Jack Rusk at a card game.
    opal_reeves: Then Mr. Rusk is your alibi. If he swears to that in front of me, I can print that you're innocent. I need him here by midnight, because that's when the paper goes to press.
@@ -77,10 +79,12 @@ const alibi={
      > if party 2`}),
   talk('sprague',`sprague: The market's closed. What do you want?
    bonnie: We're from the Dispatch. Are you the man who saw the murder?
+     > kelly: I'm the crime reporter from the Dispatch. Are you the man who saw the murder?
      > any
      > ma_barker: I'm from the Dispatch, dear. Are you the man who saw the murder?
    sprague: Yes. It was Clyde Barrow. I saw him as plain as I see you. He's a great big man with big ears.
    bonnie: Was he bigger than my photographer here?
+     > ma_barker: Was he bigger than this boy here?
      > any: Was he bigger than me?
    sprague: Oh, a lot bigger. I heard the shot at ten past ten, and I ran straight to the telephone and called the police.
    bonnie: What was Mr. Bligh doing when he was shot?
@@ -120,6 +124,7 @@ const alibi={
      > any: Will Rusk want to help the man who robbed him?
      > if party 2
    clyde: I don't know. I was polite to him.
+     > nelson: He'd better. I'll make him want to.
      > any: I don't know. We'll have to ask him politely.
      > if party 2`}),
   talk('jack_rusk',`jack_rusk: Sit down, friends. I'm Jack Rusk, of Rusk Petroleum. Wait. You're the man who robbed me!
@@ -130,13 +135,14 @@ const alibi={
      > clyde: Yes, sir. The police think I was killing a man in Dallas that night. I need you to tell a newspaper that I was here, robbing you.
    jack_rusk: I can't do that. I told the insurance company that six men took four thousand dollars from me.
    bonnie: It was one man, and he took thirty-eight dollars and a ham sandwich.
+     > blanche: It was one man, and he took thirty-eight dollars and a ham sandwich. He confessed it to me.
      > any
    jack_rusk: Please keep your voice down! I owe money to half the men in this room. If they hear I only had thirty-eight dollars, I'm finished.`),
   pick('How will you get Jack Rusk to come to Dallas?',[
    ['cards','"Let\'s play poker. If I win, you come to Dallas."','cards',{opinions:{jack_rusk:10}}],
    ['shout','Shout it, so that his creditors hear. "You only had thirty-eight dollars, Mr. Rusk!"','shout',{opinions:{jack_rusk:-15}}]]),
   label('cards'),
-  st('minigame','Clean Jack Rusk out at poker',{game:'poker',opts:{stake:10,opponents:['Jack Rusk','Tool-pusher','Lease man'],target:'bust'},music:'speakeasy',say:`jack_rusk: That's all the money I have, and my watch. All right, you won. I'll come to Dallas and tell the newspaper.`}),
+  st('minigame','Beat Jack Rusk at poker',{game:'poker',opts:{stake:10,opponents:['Jack Rusk','Tool-pusher','Lease man'],target:'bust'},music:'speakeasy',say:`jack_rusk: That's all the money I have, and my watch. All right, you won. I'll come to Dallas and tell the newspaper.`}),
   jump('ride'),
   label('shout'),
   st('rescue','Rusk\'s creditors are after him. Get him out the back',{key:'jack_rusk',at:back('kilgore_saloon',4,5),music:'chase',
@@ -155,6 +161,7 @@ const alibi={
   talk('opal_reeves',`opal_reeves: Mr. Rusk, do you swear that Clyde Barrow robbed you in Kilgore on Tuesday at ten past ten?
    jack_rusk: I swear it. He took thirty-eight dollars and my sandwich.
    bonnie: This is the disc from the watchman's clock. Mr. Bligh turned his last key at ten forty-one, half an hour after Sprague reported him dead.
+     > st_clair: I have checked every time on this disc. Mr. Bligh turned his last key at ten forty-one, half an hour after Sprague reported him dead.
      > any
    opal_reeves: Then Sprague is lying. But why would he want Emmett Bligh dead?`,{checkpoint:true}),
   ...recall('crates','law_market_photo','opal_reeves',`opal_reeves: Your photograph answers that. Sprague was hiding stolen army rifles at the market, and Mr. Bligh found them.`,`opal_reeves: You say he's hiding something behind the cabbages, but you have no photograph of it. All we have is the disc.`),
@@ -170,6 +177,7 @@ const alibi={
      > any: Clyde Barrow didn't kill Emmett Bligh, Sergeant. He was in Kilgore, robbing a man called Jack Rusk. Rusk has sworn to it at the Dispatch.
      > clyde: I didn't kill Emmett Bligh, Sergeant. I was in Kilgore, robbing a man called Jack Rusk. He's sworn to it at the Dispatch.
    bonnie: And this is the disc from Mr. Bligh's clock. He turned his last key half an hour after Sprague told you he was dead.
+     > blanche: It's the truth, Sergeant, and I don't lie. This disc is from Mr. Bligh's clock. He turned his last key half an hour after Sprague told you he was dead.
      > any
    walt_dunning: Bligh and I walked the same beat for six years. He never missed a key. All right, I believe you. I'm going to the market to arrest Sprague.`),
   jump('four_men','law_market_photo'),
@@ -187,7 +195,7 @@ const alibi={
   st('chase','Catch Sprague\'s truck before he reaches the river',{key:'sprague_car',distance:14,path:['dallas_market','dallas_station','dallas_speakeasy','hoover_camp'],music:'chase',
    spawn:[car('sprague_car','truck_flatbed','dallas_market',12,{driver:'sprague'})],failIf:[{dead:'sprague'}],say:`clyde: Sprague has read the paper, and he's running. That's his truck.
      > any`}),
-  st('hold_up','Persuade Sprague to wait for the police',{key:'sprague',say:`sprague: Who are you? What do you want from me?
+  st('hold_up','Hold Sprague at gunpoint until the police come',{key:'sprague',say:`sprague: Who are you? What do you want from me?
    clyde: I'm Clyde Barrow. You told the police you saw me kill Bligh. We're going to wait here for them together.
      > any: You told the police that Clyde Barrow killed Bligh. We're going to wait here for them together.
      > clyde: I'm Clyde Barrow. You told the police you saw me kill Bligh. We're going to wait here for them together.`,onDone:{heat:1}}),
@@ -207,11 +215,13 @@ const costs={
   talk('cumie_barrow',`cumie_barrow: Henry went to Caldwell on Tuesday to buy scrap iron. This morning the mule came home without him.
      > any
    clyde: Did he send any word, Mama?
+     > floyd: Did he send any word, ma'am?
      > any: Did he send any word, Mrs. Barrow?
      > clyde: Did he send any word, Mama?
      > buck: Did Daddy send any word, Mama?
    cumie_barrow: This paper was tied to the mule's collar. Read it out loud.
    bonnie: "Henry Barrow. Vagrancy. Fourteen dollars and costs, or forty days' labor at the cotton gin. Signed, Homer Tibbs, Justice of the Peace."
+     > st_clair: "Henry Barrow. Vagrancy. Fourteen dollars and costs, or forty days' labor at the cotton gin. Signed, Homer Tibbs, Justice of the Peace." I know the law, and this isn't legal.
      > any
    cumie_barrow: He's no vagrant. He's fifty-eight years old and he owns a filling station. Go and bring him home, Clyde. And don't shoot anybody there. Those are poor people.
      > any: He's no vagrant. He's fifty-eight years old and he owns a filling station. Go and bring him home. And don't shoot anybody there. Those are poor people.`,
@@ -219,6 +229,7 @@ const costs={
   go(open('cotton_gin',34,30),14,'Drive to the crossroads by the Caldwell gin',{inVehicle:true,
    say:`bonnie: Why would they arrest your father for vagrancy? He has a home and a business.
      > any: Why would they arrest Henry Barrow for vagrancy? He has a home and a business.
+     > if party 2
    clyde: It's cotton season, and the gin needs workers. So the deputy arrests men on the road, and the judge makes them work for nothing.
      > any
      > floyd: It's cotton season, and the gin needs workers. So the deputy arrests men on the road, and the judge makes them work for nothing. They do it in Oklahoma too.
@@ -226,6 +237,7 @@ const costs={
      > any
      > if party 2
    clyde: I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.
+     > dillinger: I'll let them arrest me, so I can find him. I've been in jail before, so I know how to behave. Then you come in as a rich farmer who needs workers, and buy us out.
      > any: I'll let them arrest me, so I can find him. Then you come in as a rich farmer who needs workers, and buy us out.
      > clyde: I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.
      > if party 2`}),
@@ -241,6 +253,8 @@ const costs={
      > as: smith
    renfro: Then you're a vagrant, and you're under arrest. What's your name?
    clyde: Smith.
+     > dillinger: Smith. John Smith, sir.
+     > kelly: Machine... I mean Smith. My name is Smith.
      > any
      > nelson: Smith. You want to make something of it?
      > as: smith
@@ -254,7 +268,7 @@ const costs={
    tibbs: Then I'd fine you nineteen, for lying to my deputy.`,{near:'cotton_gin',fov:32})],
    {spawn:[ped('tibbs','banker','Homer Tibbs, J.P.',open('cotton_gin',4,16),'sit',{essential:true}),prop('scale','cotton_scale',open('cotton_gin',2,18)),cop('gin_a','Gin guard',open('cotton_gin',-14,12),'shotgun'),cop('gin_b','Gin guard',open('cotton_gin',12,-14),'rifle'),
      who('henry_barrow','Henry Barrow','worker',open('cotton_gin',-20,-14),{behavior:'work'}),ped('strait','drifter','Ezekiel Strait',open('cotton_gin',-23,-12),'work',{essential:true}),{...ped('hands','drifter','Forty-day man',open('cotton_gin',-26,-16),'work'),count:5,spread:6}]}),
-  st('race','Drag cotton sacks from the scale to the seed house and back, slowly enough to be a poor worker, until you are beside Henry Barrow',{checkpoints:[open('cotton_gin',2,16),open('cotton_gin',-16,-8),open('cotton_gin',2,16),open('cotton_gin',-18,-12)],laps:1,rivals:[],onFoot:true,say:`renfro: Get to work, Smith! Take that sack to the seed house!`}),
+  st('race','Drag cotton sacks between the scale and the seed house until you reach Henry Barrow',{checkpoints:[open('cotton_gin',2,16),open('cotton_gin',-16,-8),open('cotton_gin',2,16),open('cotton_gin',-18,-12)],laps:1,rivals:[],onFoot:true,say:`renfro: Get to work, Smith! Take that sack to the seed house!`}),
   talk('henry_barrow',`henry_barrow: Clyde! What are you doing here? If they find out who you are, they'll send you to prison.
      > any: Do I know you? Did my wife send you?
      > clyde: Clyde! What are you doing here? If they find out who you are, they'll send you to prison.
@@ -268,10 +282,12 @@ const costs={
    henry_barrow: There are a dozen other men here, and at night they chain us up in that shed. This man says he's the real judge.
    strait: I am. My name is Ezekiel Strait. I beat Homer Tibbs in the election of 1930 by thirty-one votes. He had me arrested for vagrancy on the way to my swearing-in.
    clyde: That was two years ago. Couldn't you prove you won?
+     > floyd: You've been picking cotton for him for two years, Judge? Couldn't you prove you won?
      > any
    strait: There is a certificate of election with my name on it, but Tibbs took it. I believe he keeps it in the cash box in his office.`,{checkpoint:true}),
   {type:'switch',to:'bonnie'},
-  go(open('cotton_gin',6,20),6,'Noon. Widow Hargrove has come to hire some labour',{onFoot:true,say:`bonnie: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
+  go(open('cotton_gin',6,20),6,'Noon. Walk up to Judge Tibbs as Widow Hargrove, a rich farm owner',{onFoot:true,say:`bonnie: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
+     > kelly: I own a big farm, and I need workers. I went to college, so I can talk like a rich man. All right, here I go.
      > any: I own a big farm, and I need workers. All right, here I go.
      > ma_barker: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
      > st_clair: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
@@ -282,6 +298,7 @@ const costs={
    tibbs: That's right, ma'am. Which one would you like?
      > any: That's right. Which one would you like?
    bonnie: That one over there. The one called Smith.
+     > ma_barker: That one over there, Smith. I raised four boys, and I can make that one work.
      > any
      > as: widow
    tibbs: Smith? I have to tell you, he limps. He has two toes missing.
@@ -308,12 +325,13 @@ const costs={
      > as: smith`),
   label('night'),
   {type:'switch',to:'clyde'},
-  st('wait','Haul sacks with the other Smiths until the lamps go out in the gin office',{seconds:12,hour:20.8,music:'sorrow',say:`Mr. Smith, picker: Don't fill your sack to the top. If you do, they give you a bigger one tomorrow.
+  st('wait','Haul sacks with the other prisoners until the lamps go out in the office',{seconds:12,hour:20.8,music:'sorrow',say:`Mr. Smith, picker: Don't fill your sack to the top. If you do, they give you a bigger one tomorrow.
    clyde: How long have you been here?
      > any
      > as: smith
    Mr. Smith, picker: Since March. Every time I finish my forty days, they arrest me again at the gate.`}),
-  st('collect','The last sacks of the day go on the scale outside Tibbs\'s office, by lantern, and the guards count them in. Nobody counts what is under a sack. Three more, Smith, and stay on the dark side of the scale',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack. Somebody has written "Smith" on it','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
+  st('collect','Bring the last three sacks to the scale beside Tibbs\'s office, and keep out of the guards\' sight',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
+     > st_clair: I'm here, by the scale. The guards think I've come to collect you. You owe me nine dollars, and I'll want it back.
      > any
      > as: widow
      > if party 2
@@ -324,15 +342,17 @@ const costs={
   st('minigame','Open the cash box',{game:'lockpick',opts:{difficulty:2,label:'Tibbs\'s cash box'}}),
   st('collect','Take Judge Strait\'s certificate',{keys:['certificate'],spawn:[thing('certificate',open('cotton_gin',7,-7,{layer:'back'}),'Certificate of Election, 1930: Ezekiel Strait, Justice of the Peace')],
    say:`clyde: Here it is. "Certificate of Election, 1930: Ezekiel Strait." The judge was telling the truth.
+     > dillinger: Here it is. "Certificate of Election, 1930: Ezekiel Strait." Tibbs kept it for two years. I would have burned it.
      > any
    bonnie: We could wait for court in the morning and have him sworn in. Or we burn the records and get everybody out tonight.
+     > st_clair: I have beaten crooked judges in court, and I'd like to wait for the morning and have him sworn in. Or we burn the records and get everybody out tonight.
      > any
      > if party 2`}),
   pick('Twelve men are chained in the shed, and court opens again at eight. What will you do?',[
    ['swear','Wait for court, and have Judge Strait sworn in in front of everybody','swear',{flags:{law_strait_judge:true},sympathy:7}],
    ['burn','Burn the court records and drive all the men out tonight','burn',{flags:{law_tibbs_burned:true},heat:2,sympathy:4}]],{checkpoint:true}),
   label('swear'),
-  st('hold_up','Interrupt the session',{key:'tibbs',say:`tibbs: Smith! You still have thirty-nine days to work!
+  st('hold_up','Stop Tibbs at gunpoint in the middle of court',{key:'tibbs',say:`tibbs: Smith! You still have thirty-nine days to work!
    clyde: No, I don't, because you're not a judge. This is Ezekiel Strait. He won the election, and here is his certificate.
      > any
      > as: smith`}),
@@ -351,7 +371,8 @@ const costs={
   ending('strait','Judge Strait released the twelve prisoners that morning. Homer Tibbs worked his forty days at the gin.'),
   jump('done'),
   label('burn'),
-  st('interact','Burn the docket',{at:open('cotton_gin',7,-7,{layer:'back'}),prompt:'Put a match to Tibbs\'s docket',hold:2,onDone:{places:{cotton_gin:{guarded:true}}},say:`clyde: These are the records of every man Tibbs sentenced. Without them he can't make anybody stay.
+  st('interact','Burn the court records',{at:open('cotton_gin',7,-7,{layer:'back'}),prompt:'Burn Tibbs\'s court records',hold:2,onDone:{places:{cotton_gin:{guarded:true}}},say:`clyde: These are the records of every man Tibbs sentenced. Without them he can't make anybody stay.
+     > floyd: These are the records of every man Tibbs sentenced. When I rob a bank I burn the mortgage papers too, so the bank can't take those folks' farms.
      > any`}),
   st('steal','Drive the twelve men to Sharecropper Row in the cotton truck',{vehicle:'gin_truck',deliver:'sharecropper_row',music:'chase',spawn:[car('gin_truck','truck_flatbed','cotton_gin',8,{locked:false})],failIf:[{vehicleDestroyed:'gin_truck'}],
    say:`henry_barrow: All twelve men are in the back, Judge Strait too. Drive to Sharecropper Row. The farmers there will hide us.`}),
@@ -377,11 +398,13 @@ const prints={
      > any: A fingerprint man has come from Washington. He has made a card with Clyde Barrow's fingerprints, and it goes to Washington tonight on the nine-forty train.
      > clyde: A fingerprint man has come from Washington. He has made a card with your fingerprints, and it goes to Washington tonight on the nine-forty train.
    clyde: The police in Waco took my fingerprints in 1930. Why does another card matter?
+     > dillinger: They took mine in Indiana. The police in Waco took his in 1930. Why does another card matter?
      > any: The police in Waco took his fingerprints in 1930. Why does another card matter?
      > clyde: The police in Waco took my fingerprints in 1930. Why does another card matter?
    marco_bellini: Because Washington sends copies to every state. You can call yourself Smith in Kansas, and they will take your thumb and know you are Barrow.
      > any: Because Washington sends copies to every state. He can call himself Smith in Kansas, and they will take his thumb and know he is Barrow.
    bonnie: Can we stop the card?
+     > st_clair: I've had police captains on my payroll in Harlem, and any card can be lost. Can we stop this one?
      > any
    marco_bellini: Better. We change it. Captain Teller has eaten here for three years, and he never pays. I kept his glass from today, with his thumb on it. Put the captain's fingerprints on Barrow's card!
    bonnie: Then the police would arrest their own captain. We'll need all ten of his fingers, and the man from Washington has to help us.
@@ -391,20 +414,26 @@ const prints={
   st('follow','Follow Mr. Whipple, the fingerprint man, without being noticed',{key:'whipple',path:[road('dallas_guns',-20,6),front('dallas_speakeasy',2,4)],min:6,max:45,
    spawn:[ped('whipple','man_town','Mr. Clarence Whipple',front('dallas_guns',0,4),'follow',{essential:true,outfit:'raincoat'})],
    say:`clyde: That's Whipple, the fingerprint man. The satchel he's carrying must have my card in it.
+     > dillinger: That's Whipple, the fingerprint man. He looked both ways before he crossed the sidewalk. He's a federal man, all right. The satchel he's carrying must have Clyde's card in it.
      > any: That's Whipple, the fingerprint man. The satchel he's carrying must have Clyde's card in it.
      > clyde: That's Whipple, the fingerprint man. The satchel he's carrying must have my card in it.
    bonnie: He's going into that bar alone. I'll sit down next to him and talk to him.
+     > blanche: He's going into that bar alone, and he looks so unhappy. I'll sit down next to him and talk to him.
      > any
      > if party 2`}),
   talk('whipple',`bonnie: Is this seat free? You look worried, sir.
+     > floyd: Is this seat took, mister? You look mighty worried.
+     > ma_barker: You haven't touched your soup, dear. What's worrying you?
      > any
      > as: friend
    whipple: I am worried. My name is Clarence Whipple. I work for the Identification Division in Washington, and I found something today that I wasn't supposed to find.
    bonnie: What did you find?
+     > ma_barker: You can tell me, dear. What did you find?
      > any
      > as: friend
    whipple: Six envelopes at the police station, with bail money missing from all of them. The fingerprints inside are Captain Teller's. He is stealing the money. I told him so, and he laughed at me.
    bonnie: What if somebody put Captain Teller's fingerprints on Clyde Barrow's card? Then the police would arrest him.
+     > st_clair: I have paid enough captains like that one, Mr. Whipple. What if somebody put Captain Teller's fingerprints on Clyde Barrow's card? Then the police would arrest him.
      > any
      > as: friend
    whipple: I can't falsify a federal record! But if you brought me all ten of his fingerprints, I could look the other way for a minute. (He sneezes.) Excuse me. I always sneeze when I'm nervous.`,{checkpoint:true,music:'speakeasy'}),
@@ -413,24 +442,26 @@ const prints={
    say:`roy_teller: (Under the towel.) Who just came in?
    moses_tate: Nobody, Captain. The wind opened the door. Please keep still, I am shaving your throat.
    clyde: (Whispers.) Moses is helping us. Take the things by the handle, so we don't spoil the fingerprints.
+     > dillinger: (Whispers.) I've stolen wallets and cars, but never a man's fingerprints. Take the things by the handle, so we don't spoil them.
      > any`}),
   jump('mugged'),
   label('towel'),
-  st('collect','The towel is coming off. Take what you came for, and go',{keys:['mug','case','bottle'],heat:1.5,music:'chase',say:`roy_teller: Somebody's stealing my things! Moses, take this towel off my face!
+  st('collect','The captain has noticed you. Take his things and get out',{keys:['mug','case','bottle'],heat:1.5,music:'chase',say:`roy_teller: Somebody's stealing my things! Moses, take this towel off my face!
    moses_tate: One moment, Captain. The knot is stuck.`}),
   label('mugged'),
   st('escort','Walk Mr. Whipple to the back of Union Terminal',{key:'whipple',at:back('dallas_station',6,5),failIf:[{dead:'whipple'}],
    spawn:[cop('mail_a','Railway guard',inn('dallas_station',-6,-2)),cop('mail_b','Railway guard',back('dallas_station',-9,6),'shotgun',{behavior:'wander'})]}),
   talk('whipple',`whipple: I've copied the captain's fingerprints onto a new card, and written Clyde Barrow's name on it. The train takes one card to Washington, and drops copies at the towns on the way.
    clyde: Captain Teller is a foot taller than Clyde Barrow. Won't they notice?
+     > nelson: Captain Teller is a foot taller than Clyde Barrow. I notice how tall people are. Won't they?
      > any
      > clyde: Captain Teller is a lot bigger than I am. Won't they notice?
    whipple: They go by the fingerprints. The old card is in the mail room now. I can't go in there, so you'll have to exchange it.`),
-  st('collect','The nine-forty is loading, and the railway men are throwing sacks as fast as they can catch them. Take off your coat, and catch. In at the mail room door with the third one, and stay in',{keys:['rm_a','rm_b','rm_c'],timeLimit:120,checkpoint:true,music:'tension',onFail:{heat:1},spawn:[thing('rm_a',back('dallas_station',4,6),'Mail sack, ST. LOUIS'),thing('rm_b',back('dallas_station',-2,7),'Mail sack, CHICAGO'),thing('rm_c',inn('dallas_station',-8,-5,{layer:'back'}),'Mail sack, WASHINGTON')],say:`mail_a: Who are you? Where's Eddie?
+  st('collect','Help the railway men load the mail sacks, so that you can get into the mail room',{keys:['rm_a','rm_b','rm_c'],timeLimit:120,checkpoint:true,music:'tension',onFail:{heat:1},spawn:[thing('rm_a',back('dallas_station',4,6),'Mail sack, ST. LOUIS'),thing('rm_b',back('dallas_station',-2,7),'Mail sack, CHICAGO'),thing('rm_c',inn('dallas_station',-8,-5,{layer:'back'}),'Mail sack, WASHINGTON')],say:`mail_a: Who are you? Where's Eddie?
    clyde: Eddie's sick. They sent me to load the mail for him.
      > any
    mail_a: All right. Take those sacks to the mail room, and hurry. The train leaves at nine-forty.`}),
-  st('interact','Swap the envelopes before the nine-forty leaves',{at:inn('dallas_station',-8,-5,{layer:'back'}),prompt:'Change one card for another',hold:3,say:`clyde: That's done. Now Captain Teller's fingerprints are on the card with my name.
+  st('interact','Exchange the fingerprint cards before the train leaves',{at:inn('dallas_station',-8,-5,{layer:'back'}),prompt:'Exchange the cards',hold:3,say:`clyde: That's done. Now Captain Teller's fingerprints are on the card with my name.
      > any: That's done. Now Captain Teller's fingerprints are on the card with Clyde Barrow's name.
      > clyde: That's done. Now Captain Teller's fingerprints are on the card with my name.`}),
   cut('Hot Springs',[
@@ -440,6 +471,7 @@ const prints={
      > any
      > if party 2
    bonnie: No, with another woman. So he gave a false name.
+     > ma_barker: No, with another woman, and he's a married man. So he gave a false name.
      > any
      > if party 2`,{to:[-5,0,-3]}),
    shot('hot_springs',[5,2,12],'hot_springs',5,`bonnie: He signed in as John Smith. If we take his uniform and his papers, he can't prove who he is.
@@ -448,11 +480,14 @@ const prints={
    bonnie: Where is Mr. Smith's uniform?
      > any
    attendant: In the back, on the shelf. It's the one with the gold badge.`,{objective:'Go into the bathhouse as new workers',checkpoint:true,music:'town',spawn:[cop('attendant','Bath attendant',inn('hot_springs',1,2),undefined,{preset:'man_town',faction:'guard',behavior:'wander'}),who('roy_teller','Captain Roy Teller','deputy',inn('hot_springs',-3,-3),{outfit:'towel',behavior:'sit'}),thing('trousers',inn('hot_springs',5,-4),'A captain\'s uniform, folded','uniform'),thing('shield',inn('hot_springs',6,-3),'Badge and papers of Captain R. Teller')]}),
-  st('collect','Leave him nothing that says who he is',{keys:['trousers','shield'],say:`clyde: Without these he's only a man in a towel. Now we call the police and tell them he's Clyde Barrow.
+  st('collect','Take Captain Teller\'s uniform and his papers',{keys:['trousers','shield'],say:`clyde: Without these he's only a man in a towel. Now we call the police and tell them he's Clyde Barrow.
+     > kelly: Without these he's only a man in a towel. He's got his name sewn into his drawers, but nobody will look there. Now we call the police and tell them he's Clyde Barrow.
      > any`}),
   go(front('hot_springs',9,4),7,'Reach the telephone outside the bathhouse',{checkpoint:true,
    spawn:[prop('booth','telephone_booth',front('hot_springs',9,4)),cop('farris','Constable Dub Farris',front('hot_springs',-9,4),'revolver',{essential:true})]}),
   talk(null,`bonnie: Is that Constable Farris? There's a man in the bathhouse who calls himself Smith. I think he's Clyde Barrow. He'll say he's a policeman, but don't believe him.
+     > kelly: Is that Constable Farris? I can't tell you my name, but I'm frightened. There's a man in the bathhouse who calls himself Smith. I think he's Clyde Barrow. He'll say he's a policeman, but don't believe him.
+     > ma_barker: Is that Constable Farris? I'm an old woman, and I'm frightened. There's a man in the bathhouse who calls himself Smith. I think he's Clyde Barrow. He'll say he's a policeman, but don't believe him.
      > any
    clyde: Tell him to check the fingerprints.
      > any
@@ -463,6 +498,7 @@ const prints={
    spawn:[who('roy_teller','Captain Roy Teller','deputy',front('hot_springs',2,3),{outfit:'towel'})],
    say:`roy_teller: Stop! They've stolen my uniform! I'm a captain of police!
    clyde: Constable, there he is! That's Clyde Barrow!
+     > nelson: Hey, Constable! Barrow's running away! Get him!
      > any
    farris: (Blowing a whistle.) Stop right there, Barrow!`}),
   st('photograph','Photograph the arrest of the notorious Clyde Barrow',{key:'roy_teller',
@@ -475,6 +511,7 @@ const prints={
      > any
    marco_bellini: He will lose his job, maybe go to prison. He told them nothing about you.
    clyde: Could we prove that it wasn't him?
+     > nelson: So who says it was him? Could we prove that it wasn't?
      > any
    marco_bellini: Yes, if you write to them that you did it, with your real fingerprints on the letter. But then Washington has your card, and all this was for nothing.
      > any: Yes, if Clyde writes to them that he did it, with his real fingerprints on the letter. But then Washington has his card, and all this was for nothing.
@@ -495,6 +532,7 @@ const prints={
   jump('done'),
   label('clean'),
   talk(null,`bonnie: Mr. Whipple helped us, and we're letting him take the blame.
+     > ma_barker: That poor man has a mother. He helped us, and we're letting him take the blame.
      > any
      > as: friend
    clyde: I know. But if I write that letter, every policeman in the country can identify me.
@@ -516,12 +554,15 @@ const penny={
  stages:[
   talk('clem_yoder',`clem_yoder: The bank is taking Anders Nygaard's farm, because he owes nine hundred dollars. Sheriff Haskett is selling it at auction today at noon.
    clyde: What do you want us to do about it?
+     > floyd: The banks do that back home in Oklahoma, too. What do you want us to do about it?
      > any
    clem_yoder: All of us neighbors are going to bid one cent for each thing, and nobody will bid more. Then we give it all back to Anders.
    bonnie: Does the sheriff know about your plan?
+     > nelson: So you've got a plan. What do you need me for?
      > any
    clem_yoder: Yes. He gets a tenth of the price, so he's hired a bidder from Amarillo called Prentiss Gage. Gage is coming up the Enid road in a Packard at about eleven. We need you to stop him from getting here by noon.
    bonnie: We can do that. We'll turn the signpost on the Enid road, so that he drives the wrong way.
+     > dillinger: I've made trains late, Mr. Yoder, so I can make one car late. I'll turn the signpost on the Enid road, so that he drives the wrong way.
      > any
      > nelson: I can stop him. I'll turn the signpost on the Enid road, so that he drives the wrong way.`,
    {spawn:[who('clem_yoder','Clem Yoder','man_town',front('boise_store',2,3))],checkpoint:true,music:'explore'}),
@@ -530,17 +571,23 @@ const penny={
      > any
      > floyd: Now the sign for Boise City points north. There ain't no town up there for miles.
    bonnie: Good. Let's wait here in case he stops to ask the way.
+     > nelson: What's out there? Nothing? Good. Let's wait here in case he stops to ask the way.
      > any
      > if party 2`}),
   st('wait','Wait beside the road for Prentiss Gage',{seconds:12,spawn:[ped('gage','banker','Prentiss Gage',road('enid_armory',-90,3),'drive',{essential:true}),car('gage_car','packard','enid_armory',-90,{driver:'gage',color:0x1b1f2a})],
    say:`bonnie: That's the Packard. If he asks, we're farmers from around here.
+     > floyd: That's the Packard. If he asks, we're farmers from around here. I am one, so let me do the talking.
+     > kelly: That's the Packard. If he asks, we're farmers from around here. I studied farming at college for a while, so I know some of the words.
      > any
      > if party 2`}),
   talk('gage',`gage: You there! This sign says Boise City is to the north. My map says it's straight ahead. Which is right?
    clyde: The sign is right, mister. Your map must be an old one.
+     > floyd: The sign's right, mister. I farm just over yonder, and I drive this road every day.
      > any
    gage: I have to be there by noon. I'm paid to bid at farm sales. I bought nine farms for the banks last month.
    bonnie: Don't you feel sorry for the families?
+     > ma_barker: There are children on those farms, mister. Don't you feel sorry for them?
+     > st_clair: I have made a lot of money, sir, but never from people who were losing their homes. Don't you feel sorry for them?
      > any
    gage: No. It's my job. If I didn't do it, the bank would hire somebody else.`),
   pick('Gage has fifty minutes to reach the auction. How will you stop him?',[
@@ -554,8 +601,9 @@ const penny={
      > any`}),
   jump('sale'),
   label('take'),
-  st('steal','Take the bidder\'s Packard into Boise City',{vehicle:'gage_car',deliver:road('boise_hotel',8,4),say:`gage: Stop! That's my car! My money is in it!
+  st('steal','Drive Gage\'s Packard to Boise City',{vehicle:'gage_car',deliver:road('boise_hotel',8,4),say:`gage: Stop! That's my car! My money is in it!
    clyde: You'll get the car back after the auction, Mr. Gage!
+     > dillinger: I'll take good care of it, Mr. Gage! You'll get it back after the auction!
      > any`}),
   label('sale'),
   go(front('boise_bank',-5,9),8,'Stand with the crowd outside the bank before noon',{onFoot:true,checkpoint:true,
@@ -563,8 +611,10 @@ const penny={
     {...ped('neighbors','farmer','Neighbor',front('boise_bank',4,11),'idle'),count:9,spread:7},cop('tough_a','Special deputy',front('boise_bank',6,3),'bat'),cop('tough_b','Special deputy',front('boise_bank',9,4),'shotgun'),
     prop('stove','crate',front('boise_bank',-11,5)),prop('trough','water_trough',front('boise_bank',-14,7)),{key:'tractor',type:'vehicle',model:'tractor',at:front('boise_bank',12,9),heading:0,locked:true}],
    say:`bonnie: They've carried all of Mr. Nygaard's furniture out into the street to sell it. Even his bed.
+     > blanche: They've carried all of Mr. Nygaard's furniture out into the street to sell it. Look, somebody made his bed this morning, and now it's standing out here.
      > any
    clyde: Mrs. Yoder, why is there a rope on that lamp post?
+     > nelson: Hey, lady, what's the rope on that lamp post for? I like it.
      > any
    hattie_yoder: I hung it there. I want the sheriff's bidders to think about what the people here might do to them.`}),
   ...recall('vogel','dust_vogel_saved','hattie_yoder',`hattie_yoder: Minna Vogel is here too. She nearly lost her own farm last fall, so she walked six miles to help Anders keep his.`),
@@ -572,6 +622,8 @@ const penny={
    spawn:[ped('boots_a','man_town','Man with clean boots',front('boise_bank',14,14),'idle',{essential:true}),ped('boots_b','man_town','Another man with clean boots',front('boise_bank',-18,13),'idle',{essential:true})],
    say:`boots_a: Who are you? The sheriff is paying me to bid.
    clyde: Then I'm telling you not to. Keep your hands in your pockets until the sale is over.
+     > nelson: And I'm telling you to shut up. Keep your hands in your pockets until the sale is over.
+     > ma_barker: You ought to be ashamed, dear. Keep your hands in your pockets until the sale is over.
      > any`}),
   st('interact','Find the second man with clean boots before he bids',{key:'boots_b',prompt:'Hold his arm down',hold:1.5,timeLimit:50,failGoto:'boots_bid',
    say:`boots_b: Let go of my arm! I have a right to bid!
@@ -594,6 +646,7 @@ const penny={
    hattie_yoder: Anders! We're buying them for you! Don't bid against us!`),
   talk('lindqvist',`lindqvist: I can't let you give me my farm for pennies, Hattie. That's charity, and I don't take charity.
    bonnie: Mr. Nygaard, do you have five dollars?
+     > st_clair: I'm a businesswoman, Mr. Nygaard, so I have to ask. Do you have five dollars?
      > any
    lindqvist: No.
    stroud: I have a bid of five dollars! Does anybody bid six?`),
@@ -615,13 +668,16 @@ const penny={
   st('eliminate','Knock down Haskett\'s two special deputies with your fists. Do not kill anybody',{keys:['tough_a','tough_b'],heat:1,music:'chase',failIf:[{kills:1}],
    say:`tough_a: You heard the sheriff! The sale is off! Everybody go home!
    clyde: The sale is finished, and Mr. Nygaard has his farm. You go home.
+     > ma_barker: The sale is finished, and Mr. Nygaard has his farm. Now you go home, before I take that bat away from you.
      > any`}),
   st('deliver','Take the bill of sale to the county clerk at the Crystal Hotel before he closes at one o\'clock, so that the sale is legal',{item:'bill',at:inn('boise_hotel',0,1),timeLimit:180,spawn:[thing('bill',front('boise_bank',-5,8),'Bill of sale: one farm, eleven cents'),ped('clerk','banker','County clerk',inn('boise_hotel',0,-1),'work',{essential:true})]}),
   talk('clerk',`clerk: One hundred and sixty acres, with house, barn, tractor and livestock, for eleven. Eleven hundred dollars?
    bonnie: No, eleven cents.
+     > st_clair: No, eleven cents. Please write it out in full, so that nobody can change it later.
      > any
    clerk: I've stamped the papers for thirty-one farm sales in two years. This is the first time the family is keeping the farm. There, it's legal now.`),
-  cut('The wind gets up',[shot('boise_hotel',[10,4,20],'boise_hotel',5,`clyde: Is that a rain cloud?
+  cut('A dust storm',[shot('boise_hotel',[10,4,20],'boise_hotel',5,`clyde: Is that a rain cloud?
+     > floyd: That ain't a rain cloud, is it? I've seen that color back home.
      > any
    clem_yoder: No, that's a dust storm. It'll be here in a few minutes.`,{to:[-3,1,0]}),
    shot('boise_hotel',[3,2,14],'boise_hotel',5,`clem_yoder: Sheriff Haskett has driven out to Anders's farm. He means to burn the house down, and now he's heading straight into that storm in an open car.`)],{weather:'duststorm'}),
@@ -633,6 +689,7 @@ const penny={
   st('goto','Follow the fence posts north and find the sheriff\'s car',{at:road('dust_farm',-50,0),radius:16,inVehicle:true,spawn:[car('stroud_car','ford_model_a','dust_farm',-46,{locked:true}),ped('stroud_lost','deputy','Sheriff Virgil Haskett',road('dust_farm',-50,2),'cower',{essential:true,faction:'police'})],
    say:`lindqvist: Stay close to the fence posts! They go all the way to my farm. If we lose them, we'll be lost too!
    clyde: The sheriff wanted to burn your house, Mr. Nygaard. Why are you helping him?
+     > nelson: That sheriff wanted to burn your house down! Why the hell are we saving him?
      > any
    lindqvist: Because he will die out here if I don't.`}),
   st('rescue','Bring the sheriff back to the hotel',{key:'stroud_lost',at:'boise_hotel',timeLimit:420}),
@@ -682,6 +739,7 @@ const dime={
    stubbs: Yes, ma'am. She was an ugly woman, and mean. Over here you can buy her own garters, for fifty cents.`}),
   st('interact','Read the poem in the glass case',{at:inn('joplin_hideout',2,-3),prompt:'Read "The Story of Suicide Sal, by B. Parker"',hold:2,say:`bonnie: "...And as she lay there full of lead, 'I wish I was a lady,' she said."
    clyde: Is that your poem?
+     > ma_barker: Is that your poem, dear?
      > any
      > if party 2
    bonnie: It was. I never wrote those last two lines. Crouch made them up and put my name on them.`}),
@@ -695,11 +753,12 @@ const dime={
    bonnie: I will. I'll bring it to you tonight. Where will you be?
    edna: On the bench outside the police station. And don't tell me again that you're sorry.`),
   {type:'switch',to:'clyde'},
-  st('survive','Closing time. The last tour is at the foot of the drive, and you are standing between two wax policemen, with the light behind you. Be wax',{seconds:16,checkpoint:true,music:'tension',weather:'fog',failIf:[{distance:{key:'night_a',m:40}}],spawn:[cop('night_a','Night deputy',front('joplin_hideout',6,5),'shotgun'),cop('night_b','Night deputy',back('joplin_hideout',10,8),'revolver',{behavior:'wander'})],say:`night_a: Look, there are new wax figures. This must be Bonnie and Clyde.
+  st('survive','Closing time. Hide among the wax figures and stand still until the night deputies have gone',{seconds:16,checkpoint:true,music:'tension',weather:'fog',failIf:[{distance:{key:'night_a',m:40}}],spawn:[cop('night_a','Night deputy',front('joplin_hideout',6,5),'shotgun'),cop('night_b','Night deputy',back('joplin_hideout',10,8),'revolver',{behavior:'wander'})],say:`night_a: Look, there are new wax figures. This must be Bonnie and Clyde.
    night_b: They don't look much like them. The real Bonnie is taller.
    night_a: I don't like it in here. Let's lock up and go outside.`}),
   st('photograph','Somebody is drilling in the front room. Photograph him through the kitchen door',{key:'stubbs_night',spawn:[ped('stubbs_night','deputy','Deputy Wendell Crouch',inn('joplin_hideout',-3,3),'work',{faction:'police',essential:true})],
    say:`clyde: That's Deputy Crouch. He's drilling new bullet holes in the wall, so he can say there are more of them.
+     > dillinger: That's Deputy Crouch. He's drilling new bullet holes in the wall, so he can say there are more of them. That man is a worse crook than I am.
      > any
    stubbs_night: A hundred and thirteen. A hundred and fourteen.`}),
   st('minigame','Pick the lock on the glass case',{game:'lockpick',opts:{difficulty:2,label:'Exhibit case'}}),
@@ -713,9 +772,9 @@ const dime={
    ['maddox','Telephone Chief Maddox of the Joplin police, and hold Crouch until he comes','maddox',{flags:{law_stubbs_jailed:true},sympathy:4,opinions:{orrin_maddox:12}}],
    ['run','Take the ticket money and chase Crouch out of town','run',{flags:{law_stubbs_ran:true},money:62,opinions:{ada_pruitt:8}}]],{checkpoint:true}),
   label('maddox'),
-  st('hold_up','Hold Crouch at the turnstile',{key:'stubbs_night',say:`stubbs_night: We're closed! Wait. You're really Bonnie Parker!
+  st('hold_up','Hold Crouch at gunpoint',{key:'stubbs_night',say:`stubbs_night: We're closed! Wait. You're really Bonnie Parker!
    bonnie: Yes. Sit down, Deputy. Chief Maddox is on his way, and you're going to show him what you've done here.`}),
-  st('wait','Wait for the chief',{seconds:18,spawn:[who('orrin_maddox','Chief Orrin Maddox','deputy',front('joplin_hideout',2,4),{faction:'police'})],say:`stubbs_night: Please let me go. I'll give you half the ticket money.
+  st('wait','Wait for Chief Maddox',{seconds:18,spawn:[who('orrin_maddox','Chief Orrin Maddox','deputy',front('joplin_hideout',2,4),{faction:'police'})],say:`stubbs_night: Please let me go. I'll give you half the ticket money.
    bonnie: No. Two men were killed here. One of them has a widow, and you sold her a ticket.`}),
   ...recall('maddox','gang_maddox_square','orrin_maddox',`orrin_maddox: Buck Barrow did me a favor once, and I've paid him back for it. I don't owe you anything now. I came because of what you told me on the telephone.`,`orrin_maddox: I should arrest you. But you told me on the telephone what Crouch is doing here, and I want to see it first.`),
   talk('orrin_maddox',`orrin_maddox: Two of my men died in that driveway, Wendell. I helped carry Wiley Dunmore's coffin, and you're selling his hat.
@@ -723,11 +782,11 @@ const dime={
    orrin_maddox: Take off your badge and give it to me. You're fired, and I'm charging you with theft.
    orrin_maddox: You two, I'm not going to arrest you tonight. Help me pull down his signs, and then get out of Joplin.
      > any: You, I'm not going to arrest you tonight. Help me pull down his signs, and then get out of Joplin.`,{onDone:{places:{joplin_hideout:{guarded:false,boarded:true}}}}),
-  st('destroy','Pull down the sign, the turnstile and the rope. Edna Dunmore\'s neighbors have been standing across the road for a month, and now they have come over to help',{keys:['ds_sign','ds_rope'],music:'sorrow',spawn:[prop('ds_sign','crate',front('joplin_hideout',-4,6)),prop('ds_rope','fence',front('joplin_hideout',4,7)),ped('nb','woman_town','Neighbor from across the road',road('joplin_hideout',10,6),'idle',{count:5,spread:7})],say:`nb_0: We've wanted this museum gone ever since he opened it. Can we help?
+  st('destroy','Pull down the sign and the rope. The neighbors have come to help',{keys:['ds_sign','ds_rope'],music:'sorrow',spawn:[prop('ds_sign','crate',front('joplin_hideout',-4,6)),prop('ds_rope','fence',front('joplin_hideout',4,7)),ped('nb','woman_town','Neighbor from across the road',road('joplin_hideout',10,6),'idle',{count:5,spread:7})],say:`nb_0: We've wanted this museum gone ever since he opened it. Can we help?
    nb_1: Give me that crowbar. I'll take down the sign.`,heat:0}),
   jump('hat'),
   label('run'),
-  st('hold_up','Announce that the museum is closing',{key:'stubbs_night',say:`clyde: Your museum is closed, Deputy. Give me the ticket money, and get out of Joplin.
+  st('hold_up','Hold Crouch at gunpoint and take the ticket money',{key:'stubbs_night',say:`clyde: Your museum is closed, Deputy. Give me the ticket money, and get out of Joplin.
      > any
    stubbs_night: Take it! Take all of it! I'm going!`}),
   st('chase','Chase Crouch out of the county',{key:'stubbs_car',distance:12,path:['joplin_hideout','joplin_station','commerce_mine','drive_diner'],music:'chase',spawn:[car('stubbs_car','ford_police','joplin_hideout',10,{driver:'stubbs_night'})],
@@ -752,6 +811,7 @@ const everybody={
  stages:[
   talk('irene_voss',`irene_voss: You say Bonnie Parker was burned in a car crash two weeks ago, and now the burn is infected. How have you treated it?
    clyde: With baking soda. A farmer's wife told us to.
+     > blanche: With baking soda. A farmer's wife told us to. I've changed the bandage every two hours.
      > any
    irene_voss: That helped, but it isn't enough now. She could lose the leg, or die. I'll come to your cabin and operate tonight. The trouble is the police.
    clyde: Are they watching you?
@@ -779,6 +839,7 @@ const everybody={
   st('race','Drive Lila past the policemen of Dallas, so that they all follow you',{checkpoints:[road('dallas_police',10),road('dallas_theatre',0),road('dallas_station',10),road('dallas_boxing',0),road('dallas_guns',10)],laps:1,rivals:[],timeLimit:210,heat:3,music:'chase',checkpoint:true,failGoto:'parade_over',
    say:`lila_fontaine: Go slower! They have to see me, or they won't follow us!
    clyde: They can see you! They're shooting at us!
+     > kelly: They're shooting at us! I didn't know they would shoot! Can't they shoot at somebody else?
      > any`}),
   label('parade_over'),
   st('escape','All the police are following you, and nobody is watching the hospital. Lose them',{heatBelow:1,checkpoint:true,failIf:[{dead:'lila_fontaine'}],
@@ -788,6 +849,7 @@ const everybody={
   st('escort','Pick up Dr. Voss and drive her to the Ozark cabin',{key:'irene_voss',at:'ozark_cabin',music:'tension',failIf:[{dead:'irene_voss'},{heatAbove:3}],
    say:`irene_voss: It worked. All three police cars left to look for Bonnie Parker.
    clyde: One car is still behind us. It's been there since the river. It doesn't come closer, and it doesn't drop back.
+     > nelson: One car is still behind us, a Chevrolet. It's been there since the river. It doesn't come closer, and it doesn't drop back. I don't like that guy.
      > any
    irene_voss: Can you lose it?
    clyde: I've tried twice. Whoever is driving is very good. We can't stop now, because Bonnie needs you.
@@ -873,9 +935,11 @@ const picture={
      > any: A film company rented this Ford from me to use as Clyde Barrow's car in a picture. It has to be in Old Calico by three o'clock today. Will you drive it there for me?
      > clyde: A film company rented this Ford from me to use as your car in a picture. It has to be in Old Calico by three o'clock today. Will you drive it there for me?
    clyde: Why don't you take it yourself?
+     > ma_barker: Why don't you take it yourself, dear?
      > any
    tully_banks: Because Captain Teller of the Dallas police is out there with some of his men. He's acting in the picture, and I still owe him for a stolen radio.
    bonnie: What's the picture about?
+     > kelly: A picture? Is it about anybody I know?
      > any
    tully_banks: It's called "The Capture of Bonnie and Clyde".
    bonnie: I want to see that. Nobody there will expect the real ones, so let's take them the car.
@@ -886,6 +950,7 @@ const picture={
    spawn:[ped('vane','man_town','Lazlo Farago, director',open('ghost_town',6,20),'work',{essential:true}),ped('dolores','woman_town','Miss Dolores Day',open('ghost_town',2,16),'idle',{essential:true}),ped('camera','worker','Cameraman',open('ghost_town',9,18),'work',{essential:true}),
     who('roy_teller','Captain Roy Teller','deputy',open('ghost_town',-8,14),{faction:'police'}),{...cop('extras','Policeman, on overtime',open('ghost_town',-14,12)),count:4,spread:6}],
    say:`clyde: These bullet holes are wrong. Tully shot them from inside the car.
+     > nelson: These bullet holes are wrong. Tully shot them from inside the car. I know what a shot-up car looks like.
      > any
      > as: double
    bonnie: I hope the film people don't look too closely at them, or at us.
@@ -899,6 +964,9 @@ const picture={
    vane: I'll pay you. And you, miss, read this line for me. You're Bonnie Parker, you've just shot a man, and you laugh.
      > any: I'll pay you. And you, read this line for me. You're Bonnie Parker, you've just shot a man, and you laugh.
    bonnie: Ha. Would she really laugh at that?
+     > nelson: Ha. That's what it says here. What else do you want?
+     > kelly: Ha ha ha! Was that too loud? I've always wanted to be in a picture.
+     > ma_barker: Ha. I don't think a girl would laugh at that, dear.
      > any
      > as: reader
    vane: No, no! You're much too kind to play Bonnie Parker! Miss Day, show her how to do it.
@@ -906,6 +974,7 @@ const picture={
    dolores: Ha ha ha ha!`,{checkpoint:true}),
   ...recall('hotsprings','law_prints_done','roy_teller',`roy_teller: I know Barrow better than anybody, Farago. In Hot Springs they mistook me for him and kept me in jail for three days.
    clyde: What does Barrow look like, Captain?
+     > kelly: I'm a famous man too, Captain. What does Barrow look like?
      > any
    roy_teller: He's a short man. You'd never pick him out in a crowd.`),
   ...recall('press','ms_teller_press','vane',`vane: The captain is paying for half of this picture. The Dispatch wrote in May that he takes bribes, and he wants people to think well of him again.`),
@@ -919,28 +988,32 @@ const picture={
      > any
      > as: double
    roy_teller: That's good. Now look at the ground.`,{to:[-4,0,-4]})]),
-  st('collect','Lunch. There is a plate for the director, a plate for Miss Day, and a third that nobody will own up to. Take the tray round. Whose is it?',{keys:['pl_a','pl_b','pl_c'],checkpoint:true,music:'town',spawn:[thing('pl_a',open('ghost_town',4,18),'Plate for Mr. Farago','blue_plate'),thing('pl_b',open('ghost_town',2,14),'Plate for Miss Day, no onion','blue_plate'),thing('pl_c',open('ghost_town',-22,-14,{layer:'back'}),'"Behind the livery stable. Do not tell the captain."','blue_plate')],say:`dolores: Hurry up with those plates, please! I have to be back on the set at two.`}),
+  st('collect','Lunch. Collect the three plates and find out who the third one is for',{keys:['pl_a','pl_b','pl_c'],checkpoint:true,music:'town',spawn:[thing('pl_a',open('ghost_town',4,18),'Plate for Mr. Farago','blue_plate'),thing('pl_b',open('ghost_town',2,14),'Plate for Miss Day, no onion','blue_plate'),thing('pl_c',open('ghost_town',-22,-14,{layer:'back'}),'Plate marked "Behind the stable. Do not tell the captain"','blue_plate')],say:`dolores: Hurry up with those plates, please! I have to be back on the set at two.`}),
   talk('vane',`vane: So you've found my second camera. I hid it behind the stable, so that the captain wouldn't see it.
    bonnie: It's pointing at the table where we ate. Have you been filming us?
      > any
    vane: Yes. I used to make newsreels, Miss Parker, and I knew you both as soon as you got out of the car. I have three minutes of you eating lunch.
      > any: Yes. I used to make newsreels, and I knew who you were as soon as you got out of the car. I have three minutes of you eating lunch.
    clyde: If the police see that film, they'll know exactly what we look like now. We have to destroy it.
+     > dillinger: The police have my picture already. If they see that film, they'll know how we walk, too. We have to destroy it.
      > any
    vane: I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Theater.
    bonnie: When will anybody look at it?
+     > nelson: Who's going to look at it, and when? Tell me!
      > any
    vane: Tonight at eight. The captain has invited people to a first showing at the Palace.`),
   go(road('dallas_theatre',-24,4),8,'Drive to the Palace Theater in Dallas, where the film will be shown at eight',{checkpoint:true}),
-  st('wait','Wait in the peanut stand across the road until eight o\'clock, and count the policemen going in with their wives',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
+  st('wait','Wait at the peanut stand across the road until the showing starts at eight o\'clock',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
    bonnie: Then they'll all be in their seats when the picture starts. We can get to the projection room from the fire escape.
      > any`}),
   st('interact','The picture has started. Go up the fire escape to the projection room of the Palace',{at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:2.5,checkpoint:true,
    spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',0,5,{layer:'roof'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
    say:`clyde: The projection room is through this door. The film of us must be in there.
+     > kelly: The captain bought the whole front row for his friends. I should do that. The projection room is through this door, and the film of us must be in there.
      > any`}),
-  st('hold_up','Have a word with the projectionist',{key:'dooley',say:`dooley: Don't shoot! You're the people in the lunch film! It's in this can. Nobody has seen it but me.
+  st('hold_up','Make the projectionist give you the film',{key:'dooley',say:`dooley: Don't shoot! You're the people in the lunch film! It's in this can. Nobody has seen it but me.
    bonnie: Good. Give it to us, and don't tell anybody you ever saw it.
+     > kelly: So I'm in a picture? Did I look all right? Give it to us, and don't tell anybody you ever saw it.
      > any
    dooley: I won't. You should see the captain's film too. He forgets his words, and Farago kept every mistake. Shall I show those to the audience?`}),
   st('minigame','Put Captain Teller\'s mistakes into the film',{game:'photo',opts:{difficulty:2,label:'Splice the captain\'s rehearsals into the feature'},music:'speakeasy',
@@ -951,19 +1024,20 @@ const picture={
    ['keep','Keep the twelve seconds where you laugh, and burn the rest','keep',{flags:{law_reel_kept:true},sympathy:2}]],{checkpoint:true}),
   label('burn'),
   st('interact','Burn the reel on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Light it',hold:1.5,say:`bonnie: Did I look all right in it?
+     > kelly: Tell me the truth. Did I look all right in it?
      > any
    clyde: You looked happy. I wish we could keep it.
      > any
      > if party 2`}),
   jump('out'),
   label('keep'),
-  st('interact','Cut out twelve seconds, and burn the rest on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Cut, then light it',hold:3,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
+  st('interact','Cut out twelve seconds of the film, and burn the rest on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Cut, then light it',hold:3,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
      > any
    bonnie: That's all right. I only want to know that they exist.
      > any
      > if party 2`}),
   label('out'),
-  st('interact','The captain has worked out where the projection box is, and he is coming up the aisle in the dark. Swing the lamp round and put him in the light. Six hundred people would like his autograph',{at:inn('dallas_theatre',1,5,{layer:'roof'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the circle: Look, there's Captain Teller! He's the man in the picture!
+  st('interact','Captain Teller is coming to the projection room. Turn the projector on him, so that the crowd stops him',{at:inn('dallas_theatre',1,5,{layer:'roof'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the circle: Look, there's Captain Teller! He's the man in the picture!
    roy_teller: Get out of my way, madam! Somebody is in the projection room!
    Woman in the circle: Captain, will you sign my program?`}),
   go(back('dallas_theatre',4,6),6,'Get away down the fire escape',{onFoot:true}),
@@ -990,6 +1064,7 @@ const stories={
      > bonnie: Who knew about it, Mama?
    emma_parker: Only three people. Moses Tate drove the car, Knuckles Doyle lent it, and Nell Ortega looked after my house. They're all old friends. One of them must have told him.
    clyde: Then we'll tell each of them a different meeting place for tonight. We'll watch where the police go, and then we'll know who told them.
+     > st_clair: I once had a thief in my own bank, and I caught him like this. We'll tell each of them a different meeting place for tonight. We'll watch where the police go, and then we'll know who told them.
      > any
    emma_parker: I don't want it to be any of them. But I have to know. Do it.`,
    {spawn:[who('emma_parker','Emma Parker','woman_town',front('parker_house',1,3))],checkpoint:true,music:'tension'}),
@@ -1000,6 +1075,7 @@ const stories={
      > bonnie: Moses, we're meeting Mama tonight at nine, at White Rock Lake. Will you tell her?
    moses_tate: White Rock Lake, at nine. I will tell her. Now please excuse me. I have to close the shop.
    clyde: It's only five o'clock. You're always open until six.
+     > nelson: It's only five o'clock. What's so special about tonight?
      > any
    moses_tate: Not on Thursdays. I have something to do on Thursdays, and I would rather not talk about it.`),
   go(front('dallas_boxing',1,3),6,'Tell Knuckles Doyle that you will meet at Love Field at nine',{spawn:[who('knuckles_doyle','Knuckles Doyle','man_town',inn('dallas_boxing',1,0)),ped('peck','banker','Man with a little book',inn('dallas_boxing',4,2),'sit',{essential:true})]}),
@@ -1010,6 +1086,7 @@ const stories={
      > clyde: Knuckles, we're meeting our mothers tonight at nine, at Love Field. Can they have your car again?
    knuckles_doyle: Love Field at nine. Sure, they can have it.
    bonnie: That's a new suit. And you've got a new roof on the gym. Where did the money come from?
+     > kelly: That's a good suit, Mr. Doyle, and I know about suits. And you've got a new roof on the gym. Where did the money come from?
      > any
    knuckles_doyle: That's my own business. I don't ask you where you get yours.`),
   go(front('west_dallas_store',1,3),6,'Tell Nell Ortega that you will meet at the cement works at nine',{spawn:[who('nell_ortega','Nell Ortega','woman_town',inn('west_dallas_store',1,1)),ped('peck','banker','Man with a little book',front('west_dallas_store',3,3),'idle',{essential:true})]}),
@@ -1019,13 +1096,16 @@ const stories={
      > bonnie: Nell, we're meeting Mama tonight at nine, at the cement works. Can you mind her house again?
    nell_ortega: At the cement works. Yes, I will do it. Now please go.
    clyde: Why are you cooking such a big pot of beans? You live alone.
+     > floyd: That's a lot of beans, ma'am. There were nine of us at home, and we never had a pot that big. Who are they for?
      > any
    nell_ortega: I am a grocer. I sell them. Please go, I am busy.`),
   go(road('dallas_police',40,6),10,'Park across from Police Headquarters and see which place the police go to',{inVehicle:true,checkpoint:true,
    spawn:[car('raid_a','ford_police','dallas_police',6,{driver:'raider_a'}),cop('raider_a','Raiding party',road('dallas_police',6,3),'shotgun',{behavior:'drive'}),car('raid_b','hudson_police','dallas_police',-8,{driver:'raider_b'}),cop('raider_b','Raiding party',road('dallas_police',-8,3),'rifle',{behavior:'drive'})],
    say:`clyde: If they turn left, they're going to White Rock Lake, and it was Moses. If they turn right, it's Love Field, and it was Knuckles. Straight on is the cement works, and it was Nell.
+     > nelson: If they turn left, they're going to White Rock Lake, and it was Moses. If they turn right, it's Love Field, and it was Knuckles. Straight on is the cement works, and it was Nell. Come on, move!
      > any
    bonnie: I've known all three of them for years. I hope the police don't move at all.
+     > blanche: They're all old friends of the family. I've been praying that the police don't move at all.
      > any: They're all old friends of the family. I hope the police don't move at all.
      > bonnie: I've known all three of them for years. I hope the police don't move at all.
      > if party 2`}),
@@ -1036,6 +1116,7 @@ const stories={
      > any
      > if party 2
    bonnie: Then the police heard all three stories. It can't be just one of our friends.
+     > st_clair: Then the police heard all three stories. So look for one person who goes to all three places.
      > any`}),
   pick('The police know all three meeting places. Who told them?',[
    ['moses','Ask Moses Tate why he closes early on Thursdays','moses',{flags:{law_accused_moses:true},opinions:{moses_tate:-10}}],
@@ -1049,6 +1130,7 @@ const stories={
      > any
    moses_tate: Yes, every Thursday. They are grown men, and they are ashamed that they cannot do it, so I do not talk about it. Why did you come?
    clyde: Somebody told the police where we were meeting. We thought it could be you. I'm sorry, Moses.
+     > blanche: Somebody told the police about the meeting. I thought it could be you, Mr. Tate, and I'm ashamed of it. I'm sorry.
      > any: Somebody told the police about the meeting. We thought it could be you. I'm sorry, Moses.
      > clyde: Somebody told the police where we were meeting. We thought it could be you. I'm sorry, Moses.
    moses_tate: It was not me. But somebody else heard you say it. Mr. Peck, the burial insurance man, was sitting right there, waiting for his dime.`),
@@ -1058,9 +1140,11 @@ const stories={
   talk('knuckles_doyle',`knuckles_doyle: You think I sold you out for a suit? I bought it for a funeral. Benny, one of my boxers, died on Sunday.
      > any: You think I sold them out for a suit? I bought it for a funeral. Benny, one of my boxers, died on Sunday.
    bonnie: I'm sorry, Mr. Doyle. And the roof?
+     > ma_barker: Oh, you poor man. I'm sorry. And the roof?
      > any
    knuckles_doyle: Benny had burial insurance, and it paid. I fixed the roof so that his mother can live upstairs.
    clyde: Then who else knew about Love Field?
+     > nelson: Then who else knew about Love Field? Give me a name.
      > any
    knuckles_doyle: The insurance man, Mr. Peck. He comes for his dimes every Thursday. He was sitting right there when you told me.`),
   jump('clue'),
@@ -1071,6 +1155,7 @@ const stories={
      > any
    nell_ortega: Because I was afraid. And you thought I was the one who talked to the police?
    clyde: Yes. I'm sorry, Nell. But if it wasn't you, who else heard about the cement works?
+     > floyd: Yes, ma'am, and I'm sorry. But if it wasn't you, who else heard about the cement works?
      > any
    nell_ortega: Mr. Peck, the burial insurance man! He comes every Thursday for his dime. He was standing beside you when you told me.`),
   jump('clue'),
@@ -1078,12 +1163,15 @@ const stories={
   talk(null,`bonnie: The man with the little book was at the barber's, at the gym and at Nell's store. Every time, he heard where we were going to meet.
      > any
    clyde: Who is he?
+     > nelson: That guy? I walked right past him! Who is he?
      > any
      > if party 2
    bonnie: Mr. Peck, from the burial insurance. He walks round West Dallas every Thursday and collects a dime from each family.
+     > st_clair: Mr. Peck, from the burial insurance. He walks round West Dallas every Thursday and collects a dime from each family. I had collectors like that in Harlem, and nobody notices them.
      > any`,{music:'tension'}),
   label('clue'),
   talk(null,`clyde: So Peck told the police all three stories. And he goes to your mother's house every week, so he could have heard about Sowers there.
+     > buck: So Peck told the police all three stories. He's come to our house for dimes since I was nine. He goes to Mrs. Parker's house too, so he could have heard about Sowers there.
      > any: So Peck told the police all three stories. And he goes to Mrs. Parker's house every week, so he could have heard about Sowers there.
      > clyde: So Peck told the police all three stories. And he goes to your mother's house every week, so he could have heard about Sowers there.
      > if party 2
@@ -1105,11 +1193,13 @@ const stories={
      > clyde: He promised me he would only arrest you! I told him that nobody must be hurt!
      > bonnie: He promised me he would only arrest you! I told him that nobody must be hurt!
    clyde: Why do you care if we get hurt?
+     > nelson: You're a snitch. Why do you care if they get hurt?
      > any: Why do you care if they get hurt?
      > clyde: Why do you care if we get hurt?
    peck: Your mothers insured your lives with me, for five hundred dollars each. But I never sent their dimes to the company. I kept them. If you two die, I have to pay a thousand dollars, and I haven't got it.
      > any: Their mothers insured Clyde and Bonnie with me, for five hundred dollars each. But I never sent the dimes to the company. I kept them. If those two die, I have to pay a thousand dollars, and I haven't got it.
    bonnie: How many families have you cheated like this?
+     > st_clair: I ran a numbers bank for ten years, Mr. Peck, and I always paid. How many families have you cheated like this?
      > any
    peck: Four hundred and nine. For thirteen years.`,{checkpoint:true}),
   st('follow','Peck had already called the police, and they are here. He knows a way out through the back yards. Keep up with him',{key:'peck',path:[back('barrow_station',4,6),open('barrow_station',34,-26),open('barrow_station',62,-44)],min:1,max:22,heat:2,music:'chase',failIf:[{dead:'peck'}],
@@ -1124,7 +1214,7 @@ const stories={
    ['works','Let him go on, but he has to tell the sheriff whatever you say','works',{flags:{law_peck_works:true},sympathy:-2}],
    ['refund','Make him give every family its money back tonight','refund',{flags:{law_peck_gone:true},sympathy:9,opinions:{emma_parker:15,nell_ortega:15,moses_tate:10}}]],{checkpoint:true}),
   label('refund'),
-  st('collect','Dig up Mr. Peck\'s savings behind the chapel',{keys:['dimes'],spawn:[thing('dimes',back('west_dallas_church',4,5),'Nineteen coffee cans of dimes','silver_coins')],say:`peck: It's all in these coffee cans. I never spent any of it.`}),
+  st('collect','Dig up Mr. Peck\'s money behind the chapel',{keys:['dimes'],spawn:[thing('dimes',back('west_dallas_church',4,5),'Nineteen coffee cans of dimes','silver_coins')],say:`peck: It's all in these coffee cans. I never spent any of it.`}),
   st('race','Leave the money at the families\' doors, and keep away from the sheriff\'s car',{checkpoints:[road('west_dallas_church',0,3),road('west_dallas_scrap',0,3),road('barrow_station',0,3),road('west_dallas_store',0,3),road('parker_house',0,3)],laps:1,rivals:[],checkpoint:true,music:'tension',
    spawn:[car('prowl','ford_police','barrow_station',-60,{driver:'prowler'}),cop('prowler','Sheriff\'s man',road('barrow_station',-60,3),'revolver',{behavior:'drive'})],
    say:`peck: The first one is Mrs. Dorsey. I owe her thirteen dollars and ten cents.
@@ -1143,6 +1233,7 @@ const stories={
   jump('done'),
   label('works'),
   talk('peck',`clyde: From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that we're hiding in Kansas.
+     > nelson: From now on you work for me, Peck. Next Thursday you'll tell the sheriff that Clyde and Bonnie are hiding in Kansas. Say it. Kansas.
      > any: From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that Clyde and Bonnie are hiding in Kansas.
      > clyde: From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that we're hiding in Kansas.
    peck: And if he finds out that it isn't true?
@@ -1170,22 +1261,29 @@ const badge={
   talk('amos_kern',`amos_kern: Come in, Mr. Barrow. I'm the sheriff here, but I'm not going to arrest you. I broke my leg on Sunday, and I need your help.
      > any: Come in, {name}. I'm the sheriff here, but I'm not going to arrest you. I broke my leg on Sunday, and I need your help.
    clyde: What kind of help does a sheriff want from me?
+     > dillinger: I thought this was an arrest, Sheriff. What kind of help do you want from me?
      > any
      > as: sheriff
    amos_kern: I have a prisoner called Calvin Reese. He sweeps the bank. Nine hundred dollars is missing, and the cashier says Calvin took it. Thirty men at the lumber mill are planning to come here tonight and hang him, before the judge can hear the case.
    bonnie: You have a deputy. Why can't he stop them?
+     > st_clair: The county pays you for a deputy. Why can't he stop them?
      > any
    amos_kern: Because Deputy Landry is on their side. He's buying them whisky. I need somebody they're afraid of to guard Calvin until the judge comes at six in the morning. I want to make you acting sheriff for one night.
    clyde: You want to give me a badge?
+     > dillinger: You want to give me a badge, Sheriff? I've robbed police stations.
+     > kelly: You want to give me a badge? Will there be a photograph of it?
      > any
      > nelson: A badge? You want ME to wear a badge?
      > as: sheriff
    amos_kern: Yes. I don't like it either, but there's nobody else. Raise your right hand and swear.`,
    {spawn:[who('amos_kern','Sheriff Amos Kern','deputy',inn('gibsland_store',1,1),{behavior:'sit'}),ped('reese','worker','Calvin Reese',inn('gibsland_store',-2,-4,{layer:'back'}),'sit',{essential:true})],checkpoint:true,music:'tension'}),
-  st('interact','Pin it on',{at:inn('gibsland_store',2,1),prompt:'Put on the sheriff\'s star',hold:2,onDone:{flags:{law_wore_badge:true}},say:`bonnie: I never thought I'd see you with a badge on. Take it off as soon as this is over.
+  st('interact','Put on the sheriff\'s badge',{at:inn('gibsland_store',2,1),prompt:'Put on the sheriff\'s star',hold:2,onDone:{flags:{law_wore_badge:true}},say:`bonnie: I never thought I'd see you with a badge on. Take it off as soon as this is over.
+     > ma_barker: Stand up straight. If you're going to wear a badge, wear it properly.
      > any
      > if party 2
    clyde: I will. Let's talk to the prisoner first.
+     > nelson: I hate this thing already. Let's talk to the prisoner first.
+     > kelly: I think it suits me. Let's talk to the prisoner first.
      > any
      > as: sheriff`}),
   talk('reese',`reese: Good evening. You're Clyde Barrow. I've seen your picture on the wall of the post office.
@@ -1195,6 +1293,7 @@ const badge={
      > any
      > as: sheriff
    bonnie: Did you take the money, Mr. Reese?
+     > blanche: Did you take the money, Mr. Reese? If you say no, I'll believe you.
      > any
    reese: No, ma'am. I think the cashier took it, Mr. Wynn. On Friday I saw him leave with his lunch pail after lunch, and it was heavy. It should have been empty.
      > any: No. I think the cashier took it, Mr. Wynn. On Friday I saw him leave with his lunch pail after lunch, and it was heavy. It should have been empty.
@@ -1207,6 +1306,7 @@ const badge={
      > any: Sheriff! Remy's pig got into my kitchen and ate fourteen biscuits, and he won't pay. Wait a minute. {full}? Why are you wearing a badge?
      > as: sheriff
    clyde: Sheriff Kern broke his leg, so I'm doing his job tonight. Remy, is that your pig?
+     > ma_barker: Sheriff Kern broke his leg, so I'm doing his job tonight. Remy, is that your pig? Then pay the girl.
      > any
      > as: sheriff
    remy_thibodeaux: Maybe she is mine, maybe not. I don't pay a bank robber for biscuits!
@@ -1218,12 +1318,16 @@ const badge={
   st('chase','A car is racing out of town with its lights off. It is Wynn, the cashier. Stop him',{key:'wynn_car',distance:12,path:['gibsland_bank','gibsland_store','shreveport_docks','kilgore_field'],music:'chase',checkpoint:true,
    spawn:[ped('wynn','banker','Ellis Wynn, cashier',road('gibsland_bank',10,3),'drive',{essential:true}),car('wynn_car','chevrolet_confederate','gibsland_bank',10,{driver:'wynn'}),car('sheriff_car','ford_model_a','gibsland_cafe',26,{color:0x2b2b2b})],failIf:[{dead:'wynn'}],
    say:`clyde: Stop the car, Wynn! I'm the sheriff!
+     > dillinger: Stop the car, Wynn! I'm the sheriff! I've always wanted to say that!
+     > nelson: Stop the car, you idiot! I'm the sheriff!
      > any
      > as: sheriff
    bonnie: He's leaving town in the middle of the night. He must have the bank's money with him.
      > any
      > if party 2`}),
-  st('hold_up','Pull him over',{key:'wynn',say:`clyde: Where are you going in such a hurry, Mr. Wynn?
+  st('hold_up','Hold Wynn at gunpoint',{key:'wynn',say:`clyde: Where are you going in such a hurry, Mr. Wynn?
+     > nelson: You were doing sixty-one, Wynn, I can hear it. Where are you going in such a hurry?
+     > ma_barker: Where are you going in such a hurry, young man?
      > any
      > as: sheriff
    wynn: To see my aunt, Sheriff. She's very sick.
@@ -1231,8 +1335,12 @@ const badge={
      > any`}),
   st('collect','Look in the lunch pail',{keys:['pail'],spawn:[thing('pail',road('gibsland_bank',30,5),'Lunch pail with nine hundred dollars in it')],failIf:[{dead:'wynn'}]}),
   talk(null,`bonnie: Here's the nine hundred dollars. We could keep it, and nobody would ever know.
+     > kelly: Here's the nine hundred dollars. That's a lot of money. We could keep it, and nobody would ever know.
      > any
    clyde: No. Those men won't let Calvin go unless they see it. We're taking the money and Wynn back to the sheriff.
+     > blanche: No. I swore an oath, and those men won't let Calvin go unless they see it. We're taking the money and Wynn back to the sheriff.
+     > floyd: No. The old sheriff trusted me, and those men won't let Calvin go unless they see it. We're taking the money and Wynn back to him.
+     > nelson: No! I can't believe I'm saying this, but those men won't let Calvin go unless they see it. We're taking the money and Wynn back to the sheriff.
      > any
      > as: sheriff`),
   cut('The men from the mill',[
@@ -1251,6 +1359,7 @@ const badge={
    ['name','Take the badge off and tell them your real name, so that they are afraid','name',{flags:{law_badge_name:true},fame:8,heat:1.5,opinions:{amos_kern:5}}]]),
   label('star'),
   talk('landry',`clyde: Calvin Reese is innocent. This is the bank's money, and I found it in the cashier's car. Mr. Wynn, tell them what you did.
+     > ma_barker: You boys ought to be ashamed. Calvin Reese is innocent. This is the bank's money, and I found it in the cashier's car. Mr. Wynn, tell them what you did, and speak up.
      > any
      > as: sheriff
    wynn: I took it. Calvin had nothing to do with it.
@@ -1263,37 +1372,48 @@ const badge={
   jump('landry_end'),
   label('name'),
   talk('landry',`clyde: I'm not really the sheriff. I'm Clyde Barrow, and that's Bonnie Parker up there with a rifle. The first man who comes near this door gets shot.
+     > dillinger: I'm not really the sheriff. I'm John Dillinger. I don't want to hurt anybody, but the first man who comes near this door gets shot.
+     > floyd: I'm not really the sheriff. I'm Charley Floyd. I've picked cotton with men like you, and I'm ashamed of you. The first man who comes near this door gets shot.
+     > nelson: I'm not really the sheriff. I'm George Nelson. If anybody here wants to call me Baby Face, step up. The first man who comes near this door gets shot.
+     > kelly: I'm not really the sheriff. I'm Machine Gun Kelly. Yes, the famous one, and this is the machine gun. The first man who comes near this door gets shot.
+     > ma_barker: I'm not really the sheriff. I'm Kate Barker, and I've raised four boys bigger than you. The first man who comes near this door gets shot.
      > any: I'm not really the sheriff. I'm {me}. You've read about me in the papers. The first man who comes near this door gets shot.
      > as: sheriff
    bonnie: He means it! And I can see all of you from up here!
      > any: That's true! And I can see all of you from up here!
      > if party 2
    clyde: Wynn stole the bank's money, and we've got it here. Calvin Reese is innocent. I'll count to five, and then I want you all gone.
+     > st_clair: Wynn stole the bank's money, all nine hundred dollars, and I've counted it. Calvin Reese is innocent. I'll count to five, and then I want you all gone.
      > any
      > as: sheriff`),
-  st('wait','Count',{seconds:6,say:`clyde: One. Two. Three.
+  st('wait','Count to five',{seconds:6,say:`clyde: One. Two. Three.
      > any
      > as: sheriff`}),
   label('landry_end'),
   st('eliminate','Two of Landry\'s friends are breaking in at the back. Knock them down with your fists before they reach Calvin',{keys:['landry_a','landry_b'],music:'shootout',failIf:[{dead:'reese'}],checkpoint:true,
    spawn:[foe('landry_a','Landry\'s friend',back('gibsland_store',6,6),'bat'),foe('landry_b','Landry\'s friend',back('gibsland_store',-5,7),'bat')],say:`landry: Get in through the back door! Reese is in there!`}),
-  st('hold_up','Take the key off Deputy Landry',{key:'landry',say:`landry: You can't arrest me! You're Clyde Barrow! You're a wanted man!
+  st('hold_up','Arrest Deputy Landry',{key:'landry',say:`landry: You can't arrest me! You're Clyde Barrow! You're a wanted man!
      > any: You can't arrest me! You're {full}! You're wanted yourself!
      > as: sheriff
    clyde: Tonight I'm the sheriff. Get into the cell.
+     > nelson: I know I'm wanted! Tonight I'm the sheriff, so get into the cell!
      > any
      > as: sheriff`}),
   talk('amos_kern',`amos_kern: The judge comes at six. Wynn and Landry are in the cell, and Calvin is safe. Thank you. I need the badge back now.
    clyde: Here it is.
+     > kelly: Couldn't I keep it, as a souvenir? No? Here it is.
      > any
      > as: sheriff
    amos_kern: There's something you should know. If a Texas officer ever comes here and asks me about you, Mr. Barrow, I'll tell him everything I know.
      > any: There's something you should know. If another officer ever comes here and asks me about you, I'll tell him everything I know.
    bonnie: Even after what we did for you tonight?
+     > blanche: But we saved a man's life tonight. You'd still do that?
      > any
    amos_kern: Yes, Miss Parker. You've killed people. Tonight doesn't change that, and I won't lie for you.
      > any: Yes. Tonight doesn't change what you've done before, and I won't lie for you.
    clyde: I'm glad you told me to my face, Sheriff.
+     > floyd: Yes, sir. I'd do the same in your place. I'm glad you told me to my face.
+     > nelson: Most cops talk behind my back. I'm glad you told me to my face.
      > any
      > as: sheriff`,{music:'sorrow'}),
   jump('named','law_badge_name'),
@@ -1315,19 +1435,23 @@ const line={
  stages:[
   talk('nell_ortega',`nell_ortega: Somebody is listening on my telephone. I hear him breathing. On Friday he sneezed. I said "God bless you", and he said "Thank you" and hung up.
    clyde: Then the police have tapped the line. My mother and Mrs. Parker both use your telephone to arrange where we meet.
+     > st_clair: Then the police have tapped the line. They did the same to me in New York. Mrs. Barrow and Mrs. Parker both use your telephone to arrange where they meet Clyde and Bonnie.
      > any: Then the police have tapped the line. Mrs. Barrow and Mrs. Parker both use your telephone to arrange where they meet Clyde and Bonnie.
      > clyde: Then the police have tapped the line. My mother and Mrs. Parker both use your telephone to arrange where we meet.
    nell_ortega: Yes, and they talked about it on Tuesday. Please find out who he is, and how much he knows.
    bonnie: A policeman who sneezes and says thank you. That sounds like Mr. Whipple, the fingerprint man from Washington.
+     > ma_barker: A polite boy who sneezes. That sounds like Mr. Whipple, the fingerprint man from Washington.
      > any
      > if party 2`,
    {spawn:[who('nell_ortega','Nell Ortega','woman_town',inn('west_dallas_store',1,1)),prop('phone','telephone_booth',front('west_dallas_store',5,3))],checkpoint:true,music:'explore'}),
   ...recall('accused','law_accused_nell','nell_ortega',`nell_ortega: In November you thought I was the one who talked to the police. I am glad that this time you came to ask me first.`),
-  go(back('west_dallas_store',4,4),5,'Find where the wire leaves the grocery',{onFoot:true,say:`clyde: There should be two wires here, and there are three. The new one must go to whoever is listening.
+  go(back('west_dallas_store',4,4),5,'Find the telephone wire behind the grocery',{onFoot:true,say:`clyde: There should be two wires here, and there are three. The new one must go to whoever is listening.
+     > nelson: There should be two wires here, and there are three. Whoever put that one in knows his job. It must go to whoever is listening.
      > any`}),
   st('race','Follow the third wire from pole to pole',{checkpoints:[back('west_dallas_church',3,5),road('west_dallas_scrap',-20,4),road('cement_works',-40,6)],laps:1,rivals:[],checkpoint:true,
    spawn:[cop('tap_a','Plain-clothes man',open('cement_works',-14,16),'shotgun'),cop('tap_b','Plain-clothes man',open('cement_works',18,8),'revolver',{behavior:'wander'}),cop('tap_c','Plain-clothes man',open('cement_works',6,-18))],
    say:`clyde: The wire goes down into the cement works, under the kiln house. There are policemen in plain clothes at the door.
+     > blanche: The police fixed their wire to the church roof! That's a sin. It goes down into the cement works, under the kiln house. There are policemen in plain clothes at the door.
      > any`}),
   pick('Three plain-clothes policemen are guarding the cellar steps. What do you tell them?',[
    ['fault','"We\'re from the telephone company. Your wire has a fault."','tap_ok',{}],
@@ -1367,12 +1491,14 @@ const line={
    say:`clyde: "Mrs. Barrow called Mrs. Parker. Nothing of interest." It says that on every page.
      > any
    bonnie: Our mothers talk about us all the time. Why did you write that there was nothing, Mr. Whipple?
+     > ma_barker: Those two talk about their children all the time. I would, too. Why did you write that there was nothing, Mr. Whipple?
      > any: Those two talk about their children all the time. Why did you write that there was nothing, Mr. Whipple?
      > bonnie: Our mothers talk about us all the time. Why did you write that there was nothing, Mr. Whipple?
    whipple: Because they are two worried mothers, and I didn't want to give them away. Mrs. Barrow told Mrs. Parker that she has high blood pressure. Did you know that?`}),
   talk('whipple',`whipple: But another man listens at night, Mr. Voight, and he writes down everything. On Tuesday your mothers agreed to meet you at the Riverbank camp tonight at eight. He told the police, and they're going to raid it.
      > any: But another man listens at night, Mr. Voight, and he writes down everything. On Tuesday the mothers agreed to meet at the Riverbank camp tonight at eight. He told the police, and they're going to raid it.
    bonnie: What time is it now?
+     > nelson: When's the raid? What time is it now?
      > any
    whipple: Twenty minutes to eight.`),
   pick('The police will raid the camp in twenty minutes, and both mothers are there. Mr. Whipple also has a telegraph to police headquarters. What will you do?',[
@@ -1389,7 +1515,7 @@ const line={
    whipple: I'd like that very much. But if I leave the machine, Mr. Voight will notice. Go without me.`,{onDone:{flags:{law_line_supper:true}}}),
   go(open('hoover_camp',8,10),7,'Have supper with Cumie and Emma at the Riverbank camp',{checkpoint:true,music:'romance',
    spawn:[who('cumie_barrow','Cumie Barrow','woman_town',open('hoover_camp',6,6),{behavior:'sit'}),who('emma_parker','Emma Parker','woman_town',open('hoover_camp',9,5),{behavior:'sit'}),prop('fire','campfire',open('hoover_camp',7,3))]}),
-  st('wait','For once, sit down',{seconds:16,say:`cumie_barrow: Sit down and eat. I've made beans. How long can you stay?
+  st('wait','Sit down and eat with them',{seconds:16,say:`cumie_barrow: Sit down and eat. I've made beans. How long can you stay?
    clyde: As long as you like, Mama. The police have gone to White Rock Lake, so nobody is coming here tonight.
      > any: As long as you like. The police have gone to White Rock Lake, so nobody is coming here tonight.
      > clyde: As long as you like, Mama. The police have gone to White Rock Lake, so nobody is coming here tonight.
@@ -1401,6 +1527,7 @@ const line={
   st('escort','Take both mothers out through the storm drain',{key:'cumie_barrow',at:open('hoover_camp',34,-20,{layer:'drain'}),checkpoint:true,failIf:[{dead:'cumie_barrow'},{dead:'emma_parker'}],
    spawn:[cop('raid_a','Raiding party',open('hoover_camp',-38,30),'rifle',{behavior:'hostile'}),cop('raid_b','Raiding party',open('hoover_camp',-44,22),'shotgun',{behavior:'hostile'}),cop('raid_c','Raiding party',open('hoover_camp',-34,38),'revolver',{behavior:'hostile'})],
    say:`clyde: The police are coming, Mama! Leave everything here and come with us!
+     > ma_barker: The police are coming, Mrs. Barrow! Give me the pot, and run!
      > any: The police are coming, Mrs. Barrow! Leave everything here and come with us!
      > clyde: The police are coming, Mama! Leave everything here and come with us!
      > buck: The police are coming, Mama! Leave everything here and come with us!
@@ -1414,7 +1541,7 @@ const line={
   st('chase','You are too late. The police have arrested Cumie and Emma. Catch the police car',{key:'raid_car',distance:13,path:[road('barrow_station',40),'west_dallas','dallas_station'],music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'raid_car'}],
    spawn:[cop('raid_d','Raiding party',open('hoover_camp',-30,-20),'revolver',{behavior:'drive',essential:true}),car('raid_car','ford_police','barrow_station',30,{driver:'raid_d'})],
    say:`Radio car: This is car six. We have Barrow's mother and Parker's mother, and we're bringing them to headquarters.`}),
-  st('hold_up','Open the back door, politely',{key:'raid_d',onDone:{flags:{law_mothers_ride:true}},say:`raid_d: Don't shoot! You can have them! They're in the back, and nobody has hurt them!`}),
+  st('hold_up','Make the policeman let Cumie and Emma go',{key:'raid_d',onDone:{flags:{law_mothers_ride:true}},say:`raid_d: Don't shoot! You can have them! They're in the back, and nobody has hurt them!`}),
   st('goto','Take Cumie and Emma home by the back roads',{at:front('parker_house',2,6),radius:12,spawn:[who('cumie_barrow','Cumie Barrow','woman_town',front('parker_house',3,3)),who('emma_parker','Emma Parker','woman_town',front('parker_house',1,3))],
    say:`cumie_barrow: How did the police know where we were?`}),
   label('told'),
@@ -1437,9 +1564,10 @@ const line={
   jump('done'),
   label('open'),
   go(front('west_dallas_store',5,3),5,'Go back to Nell\'s telephone',{onFoot:true,spawn:[who('cumie_barrow','Cumie Barrow','woman_town',front('west_dallas_store',7,4)),who('emma_parker','Emma Parker','woman_town',front('west_dallas_store',3,4))]}),
-  st('minigame','Make a false telephone call for the police to hear',{game:'poem',opts:{difficulty:3,title:'A Private Conversation',lines:['Hello, is that you? It is me on the line','We are up in Nebraska, the weather is fine','Clyde has a beard now, and Mama is deaf','And do not tell a soul that there is only one of us left']},
+  st('minigame','Make a false telephone call for the police to hear',{game:'poem',opts:{difficulty:3,title:'A Private Conversation',lines:['Hello, is that you? It is me on the line','We are up in Nebraska, the weather is fine','We are renting a farm, and we mean to stay here','So do not expect us in Dallas this year']},
    say:`cumie_barrow: Hello, dear. Did you say you're in Nebraska?
    bonnie: Good, Mrs. Barrow, but speak slower. They have to write it down.
+     > kelly: Louder, Mrs. Barrow! They have to hear every word! No, wait, not that loud.
      > any
    emma_parker: Give me the telephone, Cumie. Is it cold in Nebraska, dear?`}),
   ending('open','The police believed the call. In the morning four cars full of policemen left for Nebraska. Mr. Whipple told nobody that it was false.'),
@@ -1458,6 +1586,7 @@ const pins={
   talk('slim_dawkins',`slim_dawkins: Frank Hamer is in town. The state of Texas has hired him to catch you, and he's been here for three days.
      > any: Frank Hamer is in town. The state of Texas has hired him to catch Bonnie and Clyde, and he's been here for three days.
    clyde: What is he doing here?
+     > nelson: Hamer? What's he want here?
      > any
    slim_dawkins: He has a cabin at the Red Crown. My cousin cleans there, and she says he has a map on the wall with pins in it, for every place you've slept.
      > any: He has a cabin at the Red Crown. My cousin cleans there, and she says he has a map on the wall with pins in it, for every place Bonnie and Clyde have slept.
@@ -1486,11 +1615,14 @@ const pins={
    spawn:[ped('frank_hamer','hamer','Frank Hamer',inn('platte_store',-4,0),'sit',{resident:'frank_hamer',essential:true,faction:'ranger',weapon:'colt45'}),{...ped('supper','man_town','Supper customer',inn('platte_store',2,-2),'sit'),count:6,spread:4},car('hamer_car','ford_v8_sedan','red_crown',14,{locked:true,color:0x1a1a1a})]}),
   talk('frank_hamer',`frank_hamer: The apple pie is good here.
    bonnie: Thank you. I'll have the pecan. Are you here on business, sir?
+     > dillinger: Thanks, but I like the pecan. Are you here on business, sir?
+     > ma_barker: I'll have the pecan, though I bake a better one myself. Are you here on business, sir?
      > any
      > as: pie
    frank_hamer: Yes, ma'am. I'm looking for a young man who has killed several policemen.
      > any: Yes. I'm looking for a young man who has killed several policemen.
    bonnie: Do you know where he is?
+     > floyd: Maybe he can't go home, and he'd like to. Do you know where he is?
      > any
      > as: pie
    frank_hamer: I know where he goes. He drives from Dallas to Joplin to Louisiana and back again, because he wants to see his family. So I don't have to chase him. I can wait for him.`),
@@ -1500,6 +1632,7 @@ const pins={
   st('minigame','Open the window of cabin nine',{game:'lockpick',opts:{difficulty:3,label:'Window catch, stiff'}}),
   st('photograph','Photograph Hamer\'s map',{at:inn('red_crown',4,-2),spawn:[prop('lamp','lantern',inn('red_crown',3,-2))],
    say:`clyde: He knows every place we ever slept. The white pins are for our families.
+     > dillinger: He knows every place Clyde and Bonnie ever slept. The white pins are for their families. No policeman ever did that much work on me.
      > any: He knows every place Clyde and Bonnie ever slept. The white pins are for their families.
      > clyde: He knows every place we ever slept. The white pins are for our families.
      > bonnie: He knows every place we ever slept. The white pins are for our families.
@@ -1519,6 +1652,7 @@ const pins={
    ['none','Do not touch any of them','none',{flags:{law_pin_none:true}}]],{checkpoint:true}),
   label('red'),
   st('interact','Move the red pin',{at:inn('red_crown',4,-2),prompt:'Put it in Arkansas',hold:2,say:`clyde: I'm putting it in Arkansas. He can wait for us there.
+     > nelson: I'm putting it in Arkansas. He can go sit there, and see how he likes it.
      > any: I'm putting it in Arkansas. He can go and wait there.
      > clyde: I'm putting it in Arkansas. He can wait for us there.
      > as: window`}),
@@ -1552,6 +1686,7 @@ const pins={
      > as: pie
    frank_hamer: For tonight. I'll finish my pie, and that will take me two minutes. Then I'll go out to my car and come after you.
    bonnie: Why did you want us to come here at all?
+     > ma_barker: Then why did you want us to come here at all, if you won't shoot?
      > any
      > as: pie
    frank_hamer: I wanted to hear you speak, Miss Parker. I'm going to have to shoot you, unless you give up. Will you give up?
@@ -1560,12 +1695,14 @@ const pins={
      > any
      > as: pie`,{checkpoint:true,music:'tension'}),
   {type:'switch',to:'clyde'},
-  st('interact','You have two minutes. See to his car',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tyres',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tyres are flat, he can't come after us.
+  st('interact','Hamer will come out in two minutes. Let the air out of his tyres, so that he cannot follow you',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tyres',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tyres are flat, he can't come after us.
+     > dillinger: This is Hamer's car, and he's left a tyre pump on the back seat. He expected this. I don't like that. But if all four tyres are flat, he can't come after us right away.
      > any
      > as: window`}),
   st('lose','Collect Bonnie and get away from Hamer\'s partner',{key:'partner_car',distance:320,heat:2,music:'chase',
    spawn:[car('partner_car','ford_v8_b400','red_crown',-20,{driver:'partner'}),cop('partner','Hamer\'s partner',road('red_crown',-20,3),'rifle',{behavior:'drive',faction:'ranger',preset:'ranger'})],
    say:`bonnie: Hamer knew who I was, Clyde. He knew you were in his cabin, too.
+     > ma_barker: Hamer knew who I was, and I never told him my name. He knew somebody was in his cabin, too.
      > any: Hamer knew who I was. He knew somebody was in his cabin, too.
      > bonnie: Hamer knew who I was, {other}. He knew you were in his cabin, too.
      > as: pie
@@ -1573,7 +1710,8 @@ const pins={
      > any: He left a note there. He wanted us to come. There's his partner behind us, so hold on!
      > clyde: He left me a note. He wanted us to come. There's his partner behind us, so hold on!
      > if party 2`}),
-  st('goto','Stop at the Dexfield crossroads. One road goes home, and one does not',{at:road('dexfield_park',-30,0),radius:16,checkpoint:true,say:`bonnie: Hamer is waiting for you to go home. We could turn left here, drive west, and never go back.
+  st('goto','Stop at the Dexfield crossroads',{at:road('dexfield_park',-30,0),radius:16,checkpoint:true,say:`bonnie: Hamer is waiting for you to go home. We could turn left here, drive west, and never go back.
+     > dillinger: Hamer is waiting for Clyde and Bonnie to go home. If I were them, I'd turn left here, drive to California, and never go back.
      > any: Hamer is waiting for Clyde and Bonnie to go home. They could drive west from here, and never go back.
      > bonnie: Hamer is waiting for you to go home. We could turn left here, drive west, and never go back.
    clyde: It's Mother's Day in three weeks. I promised Mama I'd come.

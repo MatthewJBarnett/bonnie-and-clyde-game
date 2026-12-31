@@ -91,7 +91,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   label('doc'),
   go('platte_doctor','Drive to Dr. Finch\'s drugstore in Joplin',{checkpoint:true,spawn:[who('finch','Doc Hollis Finch','doctor',I('platte_doctor',1,-2),'hollis_finch'),ped('beat','deputy',R('platte_doctor',14,4),{name:'Patrolman',behavior:'wander',faction:'police'})]}),
   st('sneak',{at:I('platte_doctor',0,-1),detectors:['beat'],objective:'Go into the drugstore without the policeman recognising you'}),
-  talk(`finch: Is the burn as large as my hand? Larger? And she has had a fever for five days? Then she could die of it, son.
+  talk(`finch: So your girl has a burn that's larger than my hand, and she has had a fever for five days? Then she could die of it, son.
    clyde: That's why I'm here. Please come with me, Doctor.
    finch: I have a weak heart, and it's a long way. But I'll come. Wait, there's a policeman at the door! Hide behind that curtain!`,{with:'finch'}),
   go(I('platte_doctor',-5,-5),'A policeman is coming in. Hide behind the curtain',{onFoot:true,radius:3,timeLimit:12,onFail:{flags:{st_seen_at_finch:true}},music:'tension'}),

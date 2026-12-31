@@ -6,8 +6,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "SENATE HOPEFUL ENTERS THIRD DAY OF REMARKS",
-  "body": "Mr. W. Ambrose Gassaway began to speak at the court house on {day} and has not finished. A doctor says that he is in excellent health. The audience is not.",
+  "headline": "CANDIDATE SPEAKS FOR THREE DAYS",
+  "body": "Mr. W. Ambrose Gassaway, who wants to be a senator, began a speech at the court house on {day}. Three days later he is still speaking. Four people are still listening, and two of them are asleep.",
   "needs": [
    "day"
   ],
@@ -23,8 +23,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "HAMBURGER NOW THREE CENTS, AND FALLING",
-  "body": "The brothers Ott, who sell hamburgers beside each other and have not spoken since 1927, have each cut the price again. A reader asks what will happen when it reaches nothing. This paper has cleared the front page for it.",
+  "headline": "HAMBURGER PRICE WAR: NOW THREE CENTS",
+  "body": "The brothers Ott sell hamburgers next door to each other and have not spoken since 1927. Each of them has cut his price again this week. A hamburger now costs three cents at either stand.",
   "needs": [],
   "when": {
    "before": "1934-02"
@@ -38,8 +38,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "CIGARETTE FIRM MISLAYS A THROAT",
-  "body": "The boards on the Joplin road used to say that nine out of ten throats like Throatsman cigarettes. Now they say eight. We asked the company what became of the other throat. The man who answered could only whisper.",
+  "headline": "CIGARETTE FIRM CHANGES ITS CLAIM",
+  "body": "Billboards on the Joplin road used to say that nine out of ten throats like Throatsman cigarettes. Now they say eight. We telephoned the company to ask why. The man who answered had lost his voice.",
   "needs": [],
   "when": {
    "from": "1933-06",
@@ -54,8 +54,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "LAST NATIONAL REPORTS A SOUND YEAR",
-  "body": "The Last National Bank, a valued advertiser in these columns, reports that its position is sound. Our reporter asked what kind of sound. The cashier said that it was a sort of creak.",
+  "headline": "LAST NATIONAL BANK REPORTS A GOOD YEAR",
+  "body": "The Last National Bank, which advertises in this newspaper, says that its business is sound. Our reporter asked to see the vault. The cashier said that the key had been mislaid.",
   "needs": [],
   "when": {
    "before": "1933-03-04"
@@ -69,8 +69,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "CANDIDATE EXPLAINS HIS NAME",
-  "body": "Mr. Elmer P. Swindell, who is running for State Treasurer, says that his name is only a coincidence. He shook hands with our reporter, who would like his watch back.",
+  "headline": "CANDIDATE SWINDELL SAYS THAT HE IS HONEST",
+  "body": "Mr. Elmer P. Swindell, who is running for State Treasurer, says that voters should not judge him by his name. He shook hands with our reporter, whose watch has been missing since.",
   "needs": [],
   "when": {
    "before": "1932-08"
@@ -84,8 +84,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "NO HOLE, SAYS MAYOR, FROM EDGE",
-  "body": "Mayor Clodfelter wishes to correct a rumor that there is a hole in Virginia Avenue. The Argus, which carries his advertisements, sent a man to confirm this. We should be glad to hear from him.",
+  "headline": "MAYOR DENIES HOLE IN VIRGINIA AVENUE",
+  "body": "Mayor Clodfelter says that there is no hole in Virginia Avenue. The Argus sent a reporter to look. He fell into it, and is resting at home with a broken ankle.",
   "needs": [],
   "when": {
    "from": "1932-09"
@@ -99,8 +99,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "SECOND LARGEST BALL OF STRING GROWS AN INCH",
-  "body": "Mr. D. Frame, of the highway, reports another inch on the world's second largest ball of string. The owner of the largest, up the road, says that he does not care, and has bought more string.",
+  "headline": "SECOND LARGEST BALL OF STRING GROWS",
+  "body": "Mr. D. Frame has added another inch to his ball of string, which is the second largest in the world. The owner of the largest, up the same road, has bought more string.",
   "needs": [],
   "when": {
    "before": "1934-03"
@@ -114,8 +114,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "UMBRELLA SHOP HOLDS CLOSING SALE",
-  "body": "Noah and Company, umbrellas, are closing down. They closed down last year also, and did so well at it that they have taken on a boy. The boy has asked what an umbrella is for.",
+  "headline": "UMBRELLA STORE CLOSING AGAIN",
+  "body": "Noah and Company, umbrellas, are having a closing sale. They also had one last year. It has not rained since then, and they still have all the umbrellas.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -127,8 +127,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "TOPSOILS TAKE THE FIELD; WIND TAKES IT BACK",
-  "body": "The Boise City ball club led in the sixth on {day} when second base left for Kansas. The umpire told the runner to go after it. He has sent a postcard from Garden City.",
+  "headline": "BALL GAME STOPPED BY WIND",
+  "body": "The Boise City Topsoils were leading in the sixth inning on {day} when the wind blew second base away. Neither team could find it. The game will be finished next week, if the base comes back.",
   "needs": [
    "day"
   ],
@@ -144,8 +144,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "TEN CENTS",
-  "body": "It has been worked out by Deacon Hale that everybody in this parish now owes everybody in this parish a dime. He suggests that we all call it even, on Sunday, and bring a dish.",
+  "headline": "EVERYBODY OWES EVERYBODY TEN CENTS",
+  "body": "Deacon Hale has worked out that, because of the chain letters, everybody in this parish owes everybody else a dime. He suggests that we forget about it and come to the church supper on Sunday instead.",
   "needs": [],
   "when": {
    "from": "1933-05",
@@ -160,8 +160,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "A CORRECTION FROM THE DENTIST",
-  "body": "Painless Purdy, of Elm Street, writes that the noise reported from his rooms on {day} was a band. Gentle Gustafson, who has the rooms above him, writes that he knows of no band. We print both letters and have moved our own appointment.",
+  "headline": "DENTIST EXPLAINS NOISE",
+  "body": "Neighbors heard shouting from the rooms of the dentist Painless Purdy, of Elm Street, on {day}. He writes that it was only a band. The dentist upstairs, Gentle Gustafson, writes that there was no band.",
   "needs": [
    "day"
   ],
@@ -175,11 +175,11 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "{amount} GONE BEFORE THE COFFEE WAS POURED",
-  "body": "The {place} was relieved of {amount} on {day}. The manager says no depositor will lose a penny. Depositors who lost all of theirs in the last failure, with no robbers present, have asked him to define \"lose\".",
+  "headline": "{place} ROBBED OF {amount}",
+  "body": "Armed robbers took {amount} from the {place} on {day}. The manager says that the bank will pay every customer back in full. Some customers lost their savings in another bank last year, and they told this paper that they will believe it when they see the money.",
   "needs": [
-   "amount",
    "place",
+   "amount",
    "day"
   ],
   "when": {},
@@ -192,13 +192,13 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "IT WAS THEM AGAIN, SAYS TELLER WHO KEPT HIS HEAD",
-  "body": "Police have put a name to the {day} call at the {place}: {o}. The take was {amount}. The teller was told to breathe through his nose, tried it, and recommends it.",
+  "headline": "TELLER RECOGNISED {place} ROBBERS",
+  "body": "Police have named the robbers of the {place}: {o}. They took {amount} on {day}. A teller had seen their pictures in this newspaper and knew their faces at once.",
   "needs": [
-   "day",
    "place",
    "o",
-   "amount"
+   "amount",
+   "day"
   ],
   "when": {
    "known": true,
@@ -213,8 +213,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "PARTY OF {n} FILLS BANK; QUEUE NOT RESPECTED",
-  "body": "So many persons came to rob the {place} on {day} that a Mrs. Lottie Crewe, there to pay a gas bill, took them for a tour. She was given a chair. {amount} left by the front door.",
+  "headline": "{n} ROBBERS HOLD UP {place}",
+  "body": "A gang of {n} robbed the {place} on {day} and took {amount}. Mrs. Lottie Crewe had come in to pay a gas bill. \"There were so many of them that I thought they were waiting in line,\" she said. Nobody asked her for her money.",
   "needs": [
    "n",
    "place",
@@ -233,12 +233,12 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "\"PAY WHEN YOU CAN\" SIGN TAKEN LITERALLY",
-  "body": "Somebody held up {place} on {day} and left with {amount}. That is a week's flour for nine families who were buying it on credit. This paper likes a good outlaw as well as anyone and did not enjoy setting this one in type.",
+  "headline": "{place} HELD UP; {amount} STOLEN",
+  "body": "{place} was robbed on {day}, and {amount} was taken. The owner sells food on credit to nine families who are out of work. He says that he can no longer afford to. This paper has printed kind words about outlaws, and it has none for these.",
   "needs": [
    "place",
-   "day",
-   "amount"
+   "amount",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -250,13 +250,13 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "FROM BANKS TO BISCUITS",
-  "body": "{o} took {amount} from {place} on {day}. When the big banks are guarded, it seems, the small tills will do. The owner's mother offered to fight for it. She is eighty-one. She was turned down politely.",
+  "headline": "OUTLAWS ROB {place}",
+  "body": "{o} robbed {place} on {day} and took {amount}. The banks now have more guards, and police think that the gang will rob small stores instead. The owner's mother, who is eighty-one, was behind the counter. She was not hurt.",
   "needs": [
-   "o",
-   "amount",
    "place",
-   "day"
+   "o",
+   "day",
+   "amount"
   ],
   "when": {
    "known": true
@@ -270,8 +270,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "MAN STOPPED, SEARCHED, FOUND TO BE BROKE",
-  "body": "A citizen was robbed on foot near {town} on {day} and gave up {amount}. \"I told them they were a day early,\" he said. \"Payday was the next day.\" Police ask for witnesses. He asks for work.",
+  "headline": "MAN ROBBED IN THE STREET NEAR {town}",
+  "body": "A man was robbed on foot near {town} on {day} and lost {amount}. He told police that it was all he had, and that he has been out of work since the spring. Police ask any witness to come forward.",
   "needs": [
    "town",
    "day",
@@ -287,8 +287,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "{victim} IS DEAD",
-  "body": "There is no funny way to print this and we have not looked for one. {victim} was killed on {day} at {town}. There was a light on at home, and somebody waiting under it, and our reporter was the one who had to knock.",
+  "headline": "{victim} SHOT DEAD",
+  "body": "{victim} was killed on {day} at {town}. The family learned of it from our reporter, who had come to ask for a photograph. Police ask anybody who saw the shooting to come forward.",
   "needs": [
    "victim",
    "day",
@@ -304,12 +304,12 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "READERS, WE WERE WRONG ABOUT THEM",
-  "body": "Last month this paper printed a song about the outlaws. On {day}, at {town}, {victim} was shot dead, and witnesses name {o}. The song had four verses. We would like all four of them back.",
+  "headline": "{victim} KILLED; WITNESSES NAME OUTLAWS",
+  "body": "{victim} was shot dead on {day} at {town}. Witnesses say that the killers were {o}. Last month this paper printed a song in praise of the outlaws. We should not have done it, and we apologize to the family of {victim}.",
   "needs": [
+   "victim",
    "day",
    "town",
-   "victim",
    "o"
   ],
   "when": {
@@ -324,11 +324,11 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "HE HAD TWO MORE HOURS ON SHIFT",
-  "body": "An officer was killed on {day} at {town}. He had traded his Sunday off so that another man could go to a christening. The other man brought his lunch pail to the station and could not say why.",
+  "headline": "POLICE OFFICER KILLED AT {town}",
+  "body": "A police officer was shot dead on {day} at {town}. It was his day off. He had changed places with another officer, who wanted to go to a christening. He leaves a wife. The police fund is collecting money for her.",
   "needs": [
-   "day",
-   "town"
+   "town",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -340,8 +340,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "{place} BURNS; NEIGHBORS FORM A LINE",
-  "body": "Fire took {place} on {day}. Forty people passed buckets from the nearest pump, among them two who had not spoken since 1928. They have gone back to not speaking. The cause was a match, and the match was not an accident.",
+  "headline": "{place} DESTROYED BY FIRE",
+  "body": "{place} burned down on {day}. Forty neighbors passed buckets of water from the nearest pump, but they could not save it. The fire chief found a can of gasoline and says that somebody set the fire on purpose.",
   "needs": [
    "place",
    "day"
@@ -356,8 +356,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "WINDOWS OUT FOR THREE BLOCKS",
-  "body": "A blast shook {town} on {day}. Police say dynamite. A glazier on the next street says it is the first good news he has had since Mr. Hoover was elected, and wishes to state that he was at his sister's.",
+  "headline": "EXPLOSION BREAKS WINDOWS IN {town}",
+  "body": "An explosion shook {town} on {day} and broke windows for three blocks around. Police say that it was dynamite, and that they do not know who set it off. Anybody who has sold dynamite this month is asked to telephone them.",
   "needs": [
    "town",
    "day"
@@ -372,8 +372,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "CAR DID NOT STOP",
-  "body": "{victim} was struck by a motor car on {day} at {town}. It did not slow before and it did not stop after. There are two kinds of driver in this county, and one kind goes back.",
+  "headline": "DRIVER HIT {victim} AND DROVE ON",
+  "body": "{victim} was hit by a car on {day} at {town}. The driver was going fast and did not stop. Police are looking for a car with a damaged front fender.",
   "needs": [
    "victim",
    "day",
@@ -389,8 +389,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "GUNMEN TAKE A PASSENGER THEY DID NOT PAY FOR",
-  "body": "{victim} was taken from {place} on {day} at the point of a gun. The family have left the porch light burning and ask the other side to notice it.",
+  "headline": "{victim} KIDNAPED AT GUNPOINT",
+  "body": "{victim} was taken from {place} on {day} by armed robbers, who are using their prisoner as a shield. The family ask the robbers to let {victim} go. The police have been told not to shoot at the car.",
   "needs": [
    "victim",
    "place",
@@ -406,8 +406,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "HOME BY SUPPER, WITH CAB FARE",
-  "body": "{victim}, missing since {day}, walked in unhurt. {o} had let the captive out near a diner, with a dollar and an apology about the driving. The dollar has been framed. The apology is being considered.",
+  "headline": "{victim} FREED AND UNHURT",
+  "body": "{victim}, who was kidnaped on {day}, is home and unhurt. {o} stopped near a diner, let the prisoner out, and gave {victim} a dollar for the bus fare.",
   "needs": [
    "victim",
    "day",
@@ -425,12 +425,12 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "ENVELOPE UNDER DOOR; NO CARD",
-  "body": "{victim} of {town} found {amount} in a plain envelope on {day}. Police have asked if it could be stolen money. {victim} has asked if the police could be shown the last three rent notices first.",
+  "headline": "{victim} FINDS {amount} AT DOOR",
+  "body": "{victim}, of {town}, found an envelope with {amount} under the door on {day}. There was no name on it. Police think that it may be stolen money. {victim} was about to lose the house, and has already paid the rent with it.",
   "needs": [
    "victim",
-   "town",
    "amount",
+   "town",
    "day"
   ],
   "when": {},
@@ -443,8 +443,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "BLACK EYE GIVEN, NOT RETURNED",
-  "body": "A man was knocked down at {town} on {day}. He does not know who did it. He does know why, he says, and asks that it be left at that, and that his wife be told it was a door.",
+  "headline": "MAN BEATEN AT {town}",
+  "body": "A man was knocked down in the street at {town} on {day}. He has a black eye and a broken tooth. He told police that he did not know who did it, and that he did not want them to look.",
   "needs": [
    "town",
    "day"
@@ -459,8 +459,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "ONE FEWER IN THE BACK SEAT",
-  "body": "One of the outlaw band is dead. The body was claimed by a mother who had come on the bus with a clean shirt in a paper sack. She asked our photographer to put the camera down, and he has asked us to say that he did.",
+  "headline": "MEMBER OF OUTLAW GANG DEAD",
+  "body": "A member of the outlaw gang has died. The mother came by bus to collect the body and brought a clean shirt for the burial. She asked our photographer not to take her picture, and he did not.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -472,8 +472,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "NINE POLICE CARS CHASE ONE FORD; FORD WINS",
-  "body": "{o} got clear of officers at {town} on {day}. Of nine cars that gave chase, two met each other, one met a hay wagon, and one was found at a diner, resting.",
+  "headline": "OUTLAWS ESCAPE FROM NINE POLICE CARS",
+  "body": "{o} got away from the police at {town} on {day}. Nine police cars chased one Ford. Two of them crashed into each other, and a third hit a hay wagon. The Ford was too fast for the rest.",
   "needs": [
    "o",
    "town",
@@ -491,8 +491,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "CAUGHT",
-  "body": "{o} came quietly on {day} at {town}, if you do not count the last four miles. A crowd of three hundred gathered at the jail. Some came to cheer the police. This paper counted, and they went home early.",
+  "headline": "{o} CAUGHT",
+  "body": "Police arrested {o} on {day} at {town}, after a chase of four miles. Three hundred people came to the jail to look. Some of them cheered the police, and some of them shouted for the prisoner to be let go.",
   "needs": [
    "o",
    "day",
@@ -510,8 +510,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "FORD AGENT PRAISES THIEVES' TASTE",
-  "body": "Another V-8 was gone from its kerb in {town} on {day}. The owner had left the key in it, as he had every night for a year, to show that he trusted people. He now trusts most people.",
+  "headline": "ANOTHER FORD V-8 STOLEN",
+  "body": "A Ford V-8 was stolen from a street in {town} on {day}. The owner had left the key in it. Police advise drivers to take the key with them, because the outlaws prefer this car to any other.",
   "needs": [
    "town",
    "day"
@@ -526,11 +526,11 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "EXPRESS HELD UP; NO. 9 LATE FOR ANOTHER REASON",
-  "body": "Robbers opened the express car on {day} and took {amount}. The railroad wishes it known that the robbery cost eleven minutes, and that the other two hours were a cow.",
+  "headline": "TRAIN ROBBED OF {amount}",
+  "body": "Robbers broke into the express car of the No. 9 train on {day} and took {amount}. The train arrived two hours late. The railroad says that the robbery took eleven minutes, and that a cow on the track caused the rest of the delay.",
   "needs": [
-   "day",
-   "amount"
+   "amount",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -542,8 +542,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "SEEN IN SIX TOWNS BY SUPPERTIME",
-  "body": "Readers have reported {o} in {town}, in five other towns, and in one lady's pantry. To be in all of them on {day} would need an airplane and a great liking for preserves.",
+  "headline": "OUTLAWS SEEN IN SIX TOWNS IN ONE DAY",
+  "body": "Readers have told us that they saw {o} in {town} on {day}. Other readers saw the outlaws in five other towns on the same day. They cannot all be right. Police ask callers to note the time and the license plate.",
   "needs": [
    "o",
    "town",
@@ -561,8 +561,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "PRICE GOES UP; PRICE OF COTTON DOES NOT",
-  "body": "The sum offered for {o} is now {amount}. A farmer at the market did the figures on a sack. It would take him six years, he said, or one telephone call, and he put the pencil away.",
+  "headline": "REWARD FOR {o} NOW {amount}",
+  "body": "The reward for the capture of {o} has been raised to {amount}. A farmer at the market told us that he would have to work six years for as much money. He said that he would still not telephone the police.",
   "needs": [
    "o",
    "amount"
@@ -579,8 +579,8 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "NOTHING HAPPENED",
-  "body": "No bank was robbed in the state this week. No car was taken that was not returned. Captain Teller gives the credit to his men. His men give it to the rain.",
+  "headline": "NO ROBBERIES THIS WEEK",
+  "body": "No bank in the state was robbed this week, and no car was stolen in Dallas. Captain Teller says that this is due to his men. It also rained for five days.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -592,8 +592,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "CONFIDENCE UNSHAKEN AS {place} IS ROBBED",
-  "body": "{amount} was stolen from the {place} on {day}. The directors met, and found the bank sound. This newspaper deplores the habit of cheering from the sidewalk, which it had thought confined to baseball and France.",
+  "headline": "{place} ROBBED; BANK REMAINS SOUND",
+  "body": "Armed robbers stole {amount} from the {place} on {day}. The directors met the same evening and declared that the bank can pay all its customers. Some people in the street cheered the robbers. This newspaper finds that disgraceful.",
   "needs": [
    "place",
    "amount",
@@ -609,8 +609,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "OUTRAGE ON OUR OWN DOORSTEP",
-  "body": "Gunmen took {amount} from the {place} in broad daylight on {day}. Mr. Harlan Whitlock, a gentleman known for his composure, said that he was composed. He said so four times. The vault has been called impregnable since 1924, chiefly by us.",
+  "headline": "ROBBERS TAKE {amount} FROM DALLAS BANK",
+  "body": "Gunmen robbed the {place} in broad daylight on {day} and took {amount}. The banker Mr. Harlan Whitlock called for more police in the business district. The bank had told its customers that its vault could not be robbed.",
   "needs": [
    "amount",
    "place",
@@ -628,8 +628,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "THE TRUE COST OF SENTIMENT",
-  "body": "Hoodlums robbed {place} on {day}. We are told these people are the product of hard times. So are we all. The Ledger's elevator boy has a wife, a cough and nine dollars a week, and has yet to hold up a grocer.",
+  "headline": "{place} ROBBED BY ARMED GANG",
+  "body": "Robbers held up {place} on {day}. We are told that such people steal because times are hard. Most men in this city have had hard times and have never stolen anything. The robbers deserve prison, and no sympathy.",
   "needs": [
    "place",
    "day"
@@ -644,8 +644,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "DYNAMITE USED ON DEPOSITORS' MONEY",
-  "body": "The vault of the {place} was opened with explosive on {day}. Of the notes inside, a part was stolen, a part was burned, and a part is being picked out of a chestnut tree by boys who have been asked, and asked again, to come down.",
+  "headline": "VAULT OF {place} BLOWN OPEN",
+  "body": "Robbers used dynamite to open the vault of the {place} on {day}. Some of the money was stolen, and some was burned in the explosion. Boys have been picking up bank notes in the street. The bank asks their parents to return them.",
   "needs": [
    "place",
    "day"
@@ -660,11 +660,11 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "HOW MANY MORE?",
-  "body": "One more officer lies dead at {town}, and {o} still at large. We ask those who hum the ballads to attend the burial. It is on a working day. The pews at the back will be empty, as they always are.",
+  "headline": "OFFICER KILLED; {o} STILL FREE",
+  "body": "A police officer was killed at {town}, and {o} escaped. Some people in this city sing songs in praise of these outlaws. We ask them to come to the officer's funeral and to look at his children.",
   "needs": [
-   "town",
-   "o"
+   "o",
+   "town"
   ],
   "when": {
    "known": true
@@ -678,8 +678,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "CITIZEN SLAIN; POLICE HAVE NO NAME",
-  "body": "{victim}, a person of regular habits, was killed on {day} at {town}. No description has been given. Those who saw it and are afraid may write to this newspaper, which has a slot in the door and does not look up.",
+  "headline": "{victim} MURDERED; POLICE HAVE NO SUSPECT",
+  "body": "{victim} was killed on {day} at {town}. Nobody has been able to describe the killer. Witnesses who are afraid to go to the police may write to this newspaper. We will not print their names.",
   "needs": [
    "victim",
    "day",
@@ -697,8 +697,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "BUSINESS MEN MENACED",
-  "body": "Several respectable parties at {town} report threats made to their faces by {o}. Asked what was said, one replied that it was mostly the tone. He has engaged a night watchman, who has engaged a dog.",
+  "headline": "OUTLAWS THREATEN BUSINESS MEN",
+  "body": "Several business men at {town} say that {o} threatened them. They have asked the police for protection. One of them has hired a night watchman and bought a dog.",
   "needs": [
    "town",
    "o"
@@ -715,8 +715,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "PURSUIT ENDS AT COUNTY LINE, AS USUAL",
-  "body": "Bandits crossed into another jurisdiction on {day} while officers stood at the painted line and watched the dust settle. The Ledger has long urged a national police. It would also accept a longer line.",
+  "headline": "ROBBERS ESCAPE ACROSS COUNTY LINE",
+  "body": "Robbers escaped into the next county on {day}, and the police had to stop at the line, because the law does not allow them to go farther. The Ledger again asks for a national police force that can follow criminals anywhere.",
   "needs": [
    "day"
   ],
@@ -730,8 +730,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "LAW TRIUMPHS",
-  "body": "{o} in custody at {town}. Let it be noted that no regiment was needed, no new tax and no committee, only firm men. Captain R. Teller appears in our photograph, centre, with his better side to the lens.",
+  "headline": "{o} ARRESTED",
+  "body": "Police have arrested {o} at {town}. Captain R. Teller is shown in our photograph with his men. This newspaper congratulates them and asks the court for a severe sentence.",
   "needs": [
    "o",
    "town"
@@ -748,8 +748,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "PAPERS BURNED AT {place}; DEBTS REMAIN, SAY LAWYERS",
-  "body": "Notes and deeds were set alight in the stove during the robbery of {day}. Counsel advises that a debt is not smoke. Counsel was then asked how he meant to prove any of them, and has gone away to look something up.",
+  "headline": "ROBBERS BURN MORTGAGES AT {place}",
+  "body": "During the robbery on {day}, the robbers burned the bank's mortgages in the stove. The bank's lawyers say that the farmers still owe the money. They admit that this will be hard to prove without the papers.",
   "needs": [
    "place",
    "day"
@@ -764,8 +764,8 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "CAPTIVE SEIZED IN DAYLIGHT",
-  "body": "{victim} was carried off from {place} on {day}. The public is asked to report any motor car travelling at high speed. The public is asked not to report every motor car travelling at high speed. The switchboard has made this request in tears.",
+  "headline": "{victim} TAKEN HOSTAGE",
+  "body": "Robbers carried off {victim} from {place} on {day}. If you see a car driving very fast, note the license plate and telephone the police. Do not try to stop the car yourself.",
   "needs": [
    "victim",
    "place",
@@ -782,7 +782,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "REWARD RAISED TO {amount}",
-  "body": "Subscribers have increased the sum offered for {o}. The Bankers Association reminds claimants that conviction is not required. This paper printed that sentence once, read it over, and will not be printing it again.",
+  "body": "The Bankers Association has raised the reward for {o} to {amount}. It will be paid whether the outlaws are brought in alive or dead. Some readers have written to us that this is wrong.",
   "needs": [
    "amount",
    "o"
@@ -799,8 +799,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "ROBBERS WHITE, SAY ALL WITNESSES; THREE OF OUR YOUNG MEN HELD",
-  "body": "The {place} was robbed on {day}. Every witness described the robbers. By evening police had stopped three men from Crowdus Street who match nothing in the description but the word \"man\". All three were home by midnight. One will need a new coat.",
+  "headline": "THREE INNOCENT MEN ARRESTED AFTER BANK ROBBERY",
+  "body": "The {place} was robbed on {day}. All the witnesses said that the robbers were white. Even so, the police arrested three men from Crowdus Street. They were let go at midnight, and one of them had been beaten.",
   "needs": [
    "place",
    "day"
@@ -815,8 +815,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "WHOSE BANK?",
-  "body": "{amount} was taken from the {place} on {day}. It is a bank that will hold our savings and will not lend on them. Our sympathy is with the tellers, who were frightened. We looked for some for the directors, and will look again next week.",
+  "headline": "ROBBED BANK DOES NOT LEND TO US",
+  "body": "Robbers took {amount} from the {place} on {day}. That bank takes the savings of people on our street, but it refuses to lend them money. We are sorry for the tellers, who were frightened, and glad that nobody was hurt.",
   "needs": [
    "amount",
    "place",
@@ -834,8 +834,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "{victim} REMEMBERED",
-  "body": "The daily papers gave {victim} two lines. {victim} owed nobody, sang in tune, and was known on our street by first name. Those who wish to sit with the family may come to the side door. Bring a dish if you have one, and come if you have not.",
+  "headline": "FRIENDS MOURN {victim}",
+  "body": "{victim} was killed this week. The daily papers gave it only two lines. {victim} sang in the choir and was well liked on our street. The family is at home to visitors, and gifts of food are welcome.",
   "needs": [
    "victim"
   ],
@@ -851,8 +851,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "PRAYERS SAID ON CROWDUS STREET FOR DEAD OFFICER",
-  "body": "An officer was killed at {town} on {day}. Prayers were said for his children here as elsewhere. It was also prayed that nobody on this street be made to answer for it. Both prayers were sincere, and the second was longer.",
+  "headline": "PRAYERS FOR DEAD OFFICER ON CROWDUS STREET",
+  "body": "A police officer was killed at {town} on {day}. Our churches prayed for his children on Sunday. We also prayed that the police will not come and arrest innocent people from this street for it, as they have done before.",
   "needs": [
    "town",
    "day"
@@ -867,8 +867,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "SCHOOL STOVE LIT; NO QUESTIONS ENTERTAINED",
-  "body": "{amount} came to {victim} on {day} by way of a barber's chair, wrapped in a hot towel. Our reporter asked where it was from. The barber said that a man talks when his face is covered in soap, and that his own face was dry.",
+  "headline": "UNKNOWN GIVER SENDS {amount}",
+  "body": "{victim} received {amount} on {day}. The money was left at the barber's on Crowdus Street, wrapped in a towel. The barber says that he knows who left it, and that he promised not to tell. It will pay for coal for the school stove.",
   "needs": [
    "amount",
    "victim",
@@ -884,8 +884,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "CITY WILL MEND ONE SIDE OF STREET",
-  "body": "Following the blast of {day} at {town}, men with glass and putty have been sent to those premises north of the tracks. South of the tracks the Ladies' Burial Society has hung quilts. The quilts are better looking.",
+  "headline": "CITY REPAIRS WINDOWS NORTH OF THE TRACKS ONLY",
+  "body": "After the explosion on {day} at {town}, the city sent men to replace the broken windows north of the railroad tracks. South of the tracks nobody came. The Ladies' Burial Society has hung quilts over our windows and will write to the mayor.",
   "needs": [
    "day",
    "town"
@@ -900,8 +900,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "FOUR CARS, FORTY OFFICERS, NO BANDIT",
-  "body": "{o} left {town} on {day} by the one road where nobody had been posted. An elderly gentleman of our acquaintance had told the police about that road. He was told to move along, and he did, and so did the bandits.",
+  "headline": "{o} ESCAPED BY UNGUARDED ROAD",
+  "body": "Forty officers tried to stop {o} at {town} on {day}, but they left one road open. An old man from our street had told them about that road. They told him to go home, and the outlaws escaped by it.",
   "needs": [
    "o",
    "town",
@@ -919,8 +919,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "\"THEY SAID MA'AM,\" SAYS FREED CAPTIVE",
-  "body": "{victim} is home. Asked what the bandits were like, {victim} said that they were tired, that they were young, and that one of them had said please to a waitress. Asked if that excused it, {victim} said no, and that it was noticed all the same.",
+  "headline": "{victim} FREED BY ROBBERS",
+  "body": "{victim} is home again and is not hurt. \"They were young, and they were very tired,\" {victim} told us. \"They were polite to me. But they pointed a gun at me for two days, and I won't forget that.\"",
   "needs": [
    "victim"
   ],
@@ -934,8 +934,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "A WORD ABOUT REWARDS",
-  "body": "Somebody told the law where to look at {town} on {day}. We know that a reward is money and that money is supper. We also remember how many were fetched to the wrong door on somebody's word. Think of whose door it is.",
+  "headline": "SOMEBODY SOLD INFORMATION TO THE POLICE",
+  "body": "Somebody told the police where to look at {town} on {day}, for the reward. We know that people here need money. But the police have arrested innocent people on such information before, so be sure of what you say.",
   "needs": [
    "town",
    "day"
@@ -950,8 +950,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "{o} HELD; BREAKFAST SERVED",
-  "body": "It was eggs. We know because the woman who cooks for the jail at {town} reads this paper. She reports that word was sent back to ask who had made them, and to say thank you, which in eleven years at that stove is a first.",
+  "headline": "{o} IN JAIL AT {town}",
+  "body": "{o} is being held in the jail at {town}. The jail's cook is a reader of this paper. She told us that the prisoner ate breakfast, thanked her for it, and asked for paper to write a letter home.",
   "needs": [
    "o",
    "town"
@@ -968,8 +968,8 @@
   "paper": "crowdus_courier",
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
-  "headline": "A GOOD WEEK",
-  "body": "Nobody known to us was robbed, struck, or invited downtown. Mrs. Bessie Tate's peach stand sold out by ten. Deacon Shaw played a wedding and two encores. We had set aside a column for trouble and are pleased to fill it with this.",
+  "headline": "A GOOD WEEK ON OUR STREET",
+  "body": "Nobody on our street was robbed or arrested this week. Mrs. Bessie Tate sold all her peaches by ten o'clock on Saturday. Deacon Shaw played the saxophone at a wedding, and the guests danced until morning.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -981,8 +981,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "BANK VISITED; BUSINESS OTHERWISE BRISK",
-  "body": "The {place} was the scene of an irregular withdrawal of {amount} on {day}. The Commercial Club reminds visitors that Joplin has nineteen churches, a new viaduct, and on every other day of the week, a perfectly quiet bank.",
+  "headline": "{place} ROBBED; NO ONE HURT",
+  "body": "Robbers took {amount} from the {place} on {day}. The Commercial Club asks visitors not to be frightened. It says that Joplin is a safe city with nineteen churches, and that the bank is open again.",
   "needs": [
    "place",
    "amount",
@@ -998,8 +998,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "CHIEF MADDOX \"NOT SURPRISED\" BY ROBBERY OPPOSITE STATION",
-  "body": "{o} robbed the {place} on {day}, within sight of police headquarters. Chief Maddox says that he had been expecting something of the kind, anyways, and had gone to lunch so as to be fresh for it.",
+  "headline": "BANK ROBBED ACROSS FROM POLICE STATION",
+  "body": "{o} robbed the {place} on {day}. The police station is across the street. Chief Maddox says that he expected a robbery there sooner or later, but that he was at lunch when it happened.",
   "needs": [
    "o",
    "place",
@@ -1018,8 +1018,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "{place} ROBBED; STOCK SLIGHTLY REDUCED",
-  "body": "{amount} was taken on {day}. The proprietor describes the loss as trifling and the insurance as excellent. The words used by one customer, on being told to lie down on the floor in her good coat, are not for publication.",
+  "headline": "{place} ROBBED OF {amount}",
+  "body": "Robbers took {amount} from {place} on {day}. The owner says that he is insured and will open as usual tomorrow. The customers had to lie down on the floor, but none of them was hurt.",
   "needs": [
    "place",
    "amount",
@@ -1035,8 +1035,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "VISITOR LOSES PURSE, NOT GOOD OPINION OF CITY",
-  "body": "A traveller was robbed of {amount} on {day}. The Argus has bought him a dinner. He says that it is the first time he was ever robbed in a town with such level sidewalks.",
+  "headline": "VISITOR ROBBED OF {amount}",
+  "body": "A traveler was robbed of {amount} on {day}. The Argus bought him a dinner and a ticket home. He says that everybody in the city was very kind to him, except for the robber.",
   "needs": [
    "amount",
    "day"
@@ -1051,8 +1051,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "DISAGREEMENT AT {town}",
-  "body": "A person was struck on {day} by another person. There has been some of this lately. The Argus puts it down to the heat, or to the cold, and asks both parties to consider bowling.",
+  "headline": "MAN HURT IN FIGHT AT {town}",
+  "body": "A man was beaten on {day} at {town} and was taken to the doctor. It is the third fight this month. Chief Maddox says that he will send another officer to walk that street at night.",
   "needs": [
    "town",
    "day"
@@ -1067,12 +1067,12 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "DEATH OF {victim}",
-  "body": "The Argus prefers cheerful news and today has none. {victim} was killed on {day} at {town}. The shops on that side of the street closed for an hour without being asked. It was very quiet. One could hear the mill.",
+  "headline": "{victim} KILLED AT {town}",
+  "body": "{victim} was killed on {day} at {town}. The stores on the street closed for an hour out of respect. The police have no arrest to report yet.",
   "needs": [
    "victim",
-   "day",
-   "town"
+   "town",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -1084,8 +1084,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "CHIEF WALKS TO WIDOW'S DOOR",
-  "body": "Another of our policemen is dead. Chief Maddox would not take the car. He went on foot, eleven blocks, uphill, with his hat in his hand, and those who like to laugh at the Chief stood on their porches and did not.",
+  "headline": "JOPLIN POLICEMAN KILLED",
+  "body": "Another of our policemen has been killed. Chief Maddox walked eleven blocks to tell the widow himself. The funeral will be paid for by the city, and the stores will close that morning.",
   "needs": [],
   "when": {
    "town": "joplin"
@@ -1099,8 +1099,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "LOUD REPORT WAS NOT THE MINE, SAYS MINE",
-  "body": "Residents of {town} were startled on {day} by an explosion. The company says that all its explosions are accounted for. It would welcome news of the owner of this one.",
+  "headline": "EXPLOSION AT {town}",
+  "body": "People in {town} were frightened by an explosion on {day}. The mine company says that it was not one of theirs. The police are looking for the person who set it off.",
   "needs": [
    "town",
    "day"
@@ -1115,8 +1115,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "FIREMEN PRAISED AT {place}",
-  "body": "The building is a loss, but Engine Company No. 2 arrived in under nine minutes with nearly all of its hose. A collection has begun for the rest of the hose. The burned-out are at the Methodist hall and would be glad of blankets.",
+  "headline": "{place} BURNS DOWN",
+  "body": "The building could not be saved, although the firemen arrived in nine minutes. The people who lost their homes are staying at the Methodist hall. They need blankets.",
   "needs": [
    "place"
   ],
@@ -1130,8 +1130,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "{victim} RETURNED IN GOOD ORDER",
-  "body": "{victim}, carried off by gunmen on {day}, is back at {town} and has eaten. The Argus is asked to say that the outlaws' motor car rides very hard at the rear, and that nobody should ever take the middle seat.",
+  "headline": "{victim} HOME SAFE",
+  "body": "{victim}, who was carried off by gunmen on {day}, is back at {town} and unhurt. {victim} says that the outlaws drove for ten hours without stopping and shared their sandwiches.",
   "needs": [
    "victim",
    "day",
@@ -1147,8 +1147,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "DEPARTURE OF {o}; COMMERCIAL CLUB RELIEVED",
-  "body": "Officers pursued the fugitives to the state line on {day} and there wished them well. Kansas has been informed. Kansas has asked whether it was quite necessary to inform it so fast.",
+  "headline": "{o} ESCAPED ACROSS STATE LINE",
+  "body": "Police chased {o} to the state line on {day}, but they had to stop there, because they have no right to make arrests in Kansas. They have telephoned the Kansas police.",
   "needs": [
    "o",
    "day"
@@ -1165,8 +1165,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "CELL READY SINCE SPRING IS FILLED AT LAST",
-  "body": "{o} went into the lockup at {town} on {day}. Chief Maddox showed the press the new lock, then the key to the new lock, and then, after some minutes, where he had put it down.",
+  "headline": "{o} IN JAIL AT {town}",
+  "body": "Police locked up {o} at {town} on {day}. Chief Maddox showed reporters the new lock on the cell. He then had to ask them to help him look for the key, which was in his hat.",
   "needs": [
    "o",
    "town",
@@ -1184,8 +1184,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "HAVE YOU SEEN THIS PLYMOUTH?",
-  "body": "Motor cars continue to leave {town} without their owners. The Argus advises: take the key, shut the window, and if you must leave a coat on the seat, do not leave the good one.",
+  "headline": "MORE CARS STOLEN IN {town}",
+  "body": "Another car was stolen in {town} this week. The Argus advises its readers to lock the doors, to take the key with them, and not to leave anything on the seat.",
   "needs": [
    "town"
   ],
@@ -1199,8 +1199,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "{place} CLOSES FOR \"REDECORATION\"",
-  "body": "{place} is boarded and dark after its recent trouble. A card in the door says that it will reopen better than ever. The Argus is an optimist by policy, and hopes that the card is too.",
+  "headline": "{place} CLOSED AFTER ATTACK",
+  "body": "{place} is closed after its recent trouble, and the windows are boarded up. A card on the door says that it will open again. The owner did not say when.",
   "needs": [
    "place"
   ],
@@ -1214,8 +1214,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "BANDITS ADMIRE OUR VIADUCT",
-  "body": "Word comes of {o} at {town} on {day}. If true, it shows that even the criminal element now goes out of its way to see the Ozarks. Rooms may be had by the week.",
+  "headline": "{o} REPORTED AT {town}",
+  "body": "A reader says that he saw {o} at {town} on {day}. Chief Maddox asks the public to stay calm, and to telephone him at any hour if they see the outlaws.",
   "needs": [
    "o",
    "town",
@@ -1233,8 +1233,8 @@
   "paper": "joplin_argus",
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
-  "headline": "CRIME FALLS TO NOTHING",
-  "body": "There being no robbery this week, the Argus is able to give its whole front page to the Lead and Zinc Company's picnic. The sack race was won by management. It was a very close sack race.",
+  "headline": "NO CRIME TO REPORT THIS WEEK",
+  "body": "There was no robbery in Joplin this week. The Lead and Zinc Company held its yearly picnic for the workers and their families. The managers won the sack race.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -1246,11 +1246,11 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "{amount} STOLEN. NOW ASK WHERE IT WAS GOING",
-  "body": "The {place} lost {amount} on {day}. A shoveler at the going rate would have to dig two lifetimes to see that sum, and he has got lungs for half of one. We do not say that robbery is right. We say that we know what it looks like.",
+  "headline": "{place} ROBBED OF {amount}",
+  "body": "Robbers took {amount} from the {place} on {day}. A miner earns two dollars and fifty cents a day, and would have to work all his life for such a sum. We do not say that robbery is right. We say that our wages are wrong.",
   "needs": [
-   "amount",
    "place",
+   "amount",
    "day"
   ],
   "when": {},
@@ -1263,11 +1263,11 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "OUTLAWS TAKE IN NINE MINUTES WHAT COMPANY TAKES IN A WEEK",
-  "body": "{o} got {amount} from the {place}. The company got the same this month in short weights and store prices. For {o} there are bloodhounds. For the company there was a testimonial supper, with fish.",
+  "headline": "ROBBERS TOOK {amount}. THE COMPANY TAKES MORE",
+  "body": "{o} took {amount} from the {place}. The mine company took as much from us this month, by weighing our ore wrong and by charging high prices at the company store. The police are hunting for {o}. Nobody is hunting for the company.",
   "needs": [
-   "o",
    "amount",
+   "o",
    "place"
   ],
   "when": {
@@ -1282,8 +1282,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "NOT FROM SHOPKEEPERS, IF YOU PLEASE",
-  "body": "{place} was robbed of {amount} on {day}. That store carried forty of our families through the strike and never sent a bill till spring. Whoever did it should be told. If you know them, tell them.",
+  "headline": "DO NOT ROB OUR STORES",
+  "body": "{place} was robbed of {amount} on {day}. During the strike this store gave food to forty of our families and waited until spring for the money. If you know who robbed it, tell them to give it back.",
   "needs": [
    "place",
    "amount",
@@ -1299,8 +1299,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "SICK FUND UP BY {amount}",
-  "body": "A sum was left on {day} in the hat by the door. Treasurer S. Kowalski says: \"I count it two times. I ask nobody. I say to the hat, thank you.\" Nine families will have a doctor this month. The hat is by the door again.",
+  "headline": "UNKNOWN GIVER PUTS {amount} IN SICK FUND",
+  "body": "Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: \"I count it two times. I do not know who gave it, but thank you.\" It will pay a doctor for nine families this month.",
   "needs": [
    "amount",
    "day"
@@ -1315,8 +1315,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "ANOTHER ONE OF OURS, WHOEVER HE WORKED FOR",
-  "body": "{victim} was killed by gunmen on {day}. When rock does it we know how to be angry. When it is a poor man's bullet and a poor man's body, we take off our caps and do not know what to do with our hands.",
+  "headline": "{victim} KILLED BY GUNMEN",
+  "body": "{victim} was killed by gunmen on {day}. When a miner dies underground, we collect money for his family. We will do the same for the family of {victim}. The hat is at the union hall.",
   "needs": [
    "victim",
    "day"
@@ -1331,8 +1331,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "SIX BEARERS WANTED",
-  "body": "A policeman was killed at {town} on {day}. He once broke our picket. He once, also, looked the other way while bread went in over a fence. The local will send six bearers in clean shirts. Anyone who cannot do it civilly may stay home.",
+  "headline": "UNION TO HELP CARRY DEAD POLICEMAN'S COFFIN",
+  "body": "A policeman was killed at {town} on {day}. He once broke up our picket line, but during the strike he also let us bring in bread. The union will send six men to carry his coffin. Please wear a clean shirt.",
   "needs": [
    "town",
    "day"
@@ -1349,11 +1349,11 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "ROBBED ON FRIDAY, WHICH IS TO SAY ROBBED TWICE",
-  "body": "A man coming off shift was stopped on {day} and lost {amount}. Friday is when the company takes out for the house, the doctor and the powder. Thieves are advised to come Monday, and to bring something.",
+  "headline": "MINER ROBBED OF HIS WAGES",
+  "body": "A miner was robbed of {amount} on {day}, on his way home from work. It was Friday, and he had just been paid. We advise all men to walk home in groups on Fridays.",
   "needs": [
-   "day",
-   "amount"
+   "amount",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -1365,8 +1365,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "SHIFT WALKING HOME; CAR CAME FAST",
-  "body": "{victim} was run down on {day} on a road with no walkway, which the county was asked to build in 1929. The driver is to blame. The county is asked again.",
+  "headline": "{victim} HIT BY CAR ON WAY HOME",
+  "body": "{victim} was hit by a car on {day}. The driver was going too fast. There is no sidewalk on that road, although we asked the county for one in 1929. We are asking again.",
   "needs": [
    "victim",
    "day"
@@ -1381,8 +1381,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "PAYROLL TAKEN FROM TRAIN; MEN PAID IN PAPER ANYWAY",
-  "body": "Robbers had {amount} out of the express on {day}. The company regrets that wages will therefore be in store coupons. Last month there was no robbery, and wages were in store coupons. We merely print the two facts side by side.",
+  "headline": "MINE PAYROLL STOLEN FROM TRAIN",
+  "body": "Robbers took {amount} from the express train on {day}. The company says that it must therefore pay us in store coupons this month. It also paid us in store coupons last month, and there was no robbery then.",
   "needs": [
    "amount",
    "day"
@@ -1397,8 +1397,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "A FAST TRIAL, FOR ONCE",
-  "body": "{o} will be before a judge within the week. The widow Marsh has waited three years for hers against the company. She asks what caliber she ought to have used.",
+  "headline": "{o} TO BE TRIED THIS WEEK",
+  "body": "{o} will go before a judge this week. Mrs. Marsh's husband was killed in the mine three years ago, and the court has still not heard her case against the company. We ask why some trials are so fast and others so slow.",
   "needs": [
    "o"
   ],
@@ -1414,8 +1414,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "{amount} FOR A MAN DEAD",
-  "body": "That is the figure now offered for {o}. For one of us dead in the Number Four drift the figure was one hundred and sixty dollars, less the price of the lamp. We hope the outlaws appreciate the compliment.",
+  "headline": "{amount} OFFERED FOR {o}",
+  "body": "The reward for {o} is now {amount}. When a miner is killed in Number Four shaft, the company pays his widow one hundred and sixty dollars, and it takes off the price of his lamp.",
   "needs": [
    "amount",
    "o"
@@ -1432,8 +1432,8 @@
   "paper": "pick_and_lamp",
   "paperName": "The Pick and Lamp",
   "town": "joplin",
-  "headline": "SMOKE OVER {place}",
-  "body": "On {day} a stove was fed with other people's debts. Farmers came out to watch the chimney as though it were a new Pope. No one was hurt. Let the lawyers weep, they are paid by the hour for it.",
+  "headline": "FARMERS' DEBTS BURNED AT {place}",
+  "body": "During the robbery on {day}, the robbers burned the mortgages in a stove. Farmers stood outside and watched the smoke. Many of them can keep their farms now. Nobody was hurt.",
   "needs": [
    "place",
    "day"
@@ -1525,8 +1525,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "BANK ROBBED. BY PERSONS FROM OUTSIDE IT, THIS TIME",
-  "body": "The {place} lost {amount} on {day}. Your editor has been asked to express shock. Your editor has had that request filed with the others, under the leak.",
+  "headline": "{place} ROBBED OF {amount}",
+  "body": "Robbers took {amount} from the {place} on {day}. The bank asked your editor to write how sad this is. The same bank has taken eleven farms in this county since January, and your editor wrote about that too.",
   "needs": [
    "place",
    "amount",
@@ -1542,11 +1542,12 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "THAT WAS YOUR WHEAT MONEY",
-  "body": "They took {amount} from the {place}, and some will cheer. Before you do: Mr. Crane is insured, and you are not. What was in that drawer was egg money, seed money and one burial fund. If the ones who did it can read, they know where to send it.",
+  "headline": "ROBBERS TOOK OUR SAVINGS",
+  "body": "Robbers took {amount} from the {place} on {day}. Do not cheer. The banker is insured, but the money was ours. Some of it was for seed, and some of it was for a funeral. We ask the robbers to send it back.",
   "needs": [
    "amount",
-   "place"
+   "place",
+   "day"
   ],
   "when": {
    "town": "boise_city"
@@ -1560,12 +1561,12 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "HARD WORK, FINDING {amount} IN THIS COUNTY",
-  "body": "{place} was held up on {day}. Your editor did not think there was {amount} left between here and Kansas. The sheriff has a description: hats, neckerchiefs over the face. That is everyone. It was blowing.",
+  "headline": "{place} ROBBED DURING DUST STORM",
+  "body": "{place} was robbed on {day}, and {amount} was taken. The robbers had handkerchiefs over their faces. So had everybody else in town, because of the dust, and the sheriff has no description.",
   "needs": [
-   "amount",
    "place",
-   "day"
+   "day",
+   "amount"
   ],
   "when": {},
   "weight": 1
@@ -1577,12 +1578,12 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "{victim} FINDS MONEY; PRESS FINDS NOTHING TO COMPLAIN OF",
-  "body": "On {day} {victim} came into {amount}, giver unknown. The relief office wishes to know if it should be deducted. It should not. This is an editorial.",
+  "headline": "{victim} GIVEN {amount}",
+  "body": "Somebody gave {victim} {amount} on {day} and did not leave a name. The relief office wants to take the same sum off the family's relief money. Your editor thinks that this would be shameful.",
   "needs": [
    "victim",
-   "day",
-   "amount"
+   "amount",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -1594,8 +1595,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "IT SNOWED ON {day}, AND IT WAS BLACK, AND PEOPLE STOOD IN IT",
-  "body": "That was ash. It was mortgages. It came down over {place} for some twenty minutes, and old Mr. Pell caught a piece on his sleeve with a signature on it. He says that it was his own. He has gone home to plow something.",
+  "headline": "MORTGAGES BURNED ON {day}",
+  "body": "The robbers burned the bank's mortgages at {place}, and pieces of burned paper fell on the street for twenty minutes. Mr. Horace Pell caught one with his own name on it. He says that he can keep his farm now.",
   "needs": [
    "day",
    "place"
@@ -1610,8 +1611,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "{victim}",
-  "body": "Killed at {town} on {day}. There are few enough of us left out here that one is a great many. The bell was rung by hand, because the rope is new and the sexton wished to do it properly.",
+  "headline": "{victim} KILLED",
+  "body": "{victim} was killed at {town} on {day}. There are few people left in this county, and everybody knew {victim}. The funeral will be at the Prairie Tabernacle. The bell will ring at ten.",
   "needs": [
    "victim",
    "town",
@@ -1627,11 +1628,11 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "DEPUTY'S HAT",
-  "body": "An officer was killed on {day} at {town}. His hat came home before he did. We have printed hard words here about the law and what it does with a foreclosure paper. He was sent with the paper. He never wrote one.",
+  "headline": "OFFICER KILLED AT {town}",
+  "body": "An officer was killed on {day} at {town}. Many of you were angry with him, because he brought you the bank's letters when you lost your farms. He did not write those letters. He was a decent man, and he leaves a family.",
   "needs": [
-   "day",
-   "town"
+   "town",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -1643,8 +1644,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "DUST HIDES {o}; WOULD HIDE CHICAGO",
-  "body": "Officers lost the fugitives on {day} within four hundred feet, then the road, then each other. Mrs. Yoder of the Mercantile found all of them by beating a pan, and fed them. The fugitives are believed to have had to buy their own supper.",
+  "headline": "{o} ESCAPED IN DUST STORM",
+  "body": "Officers were four hundred feet behind {o} on {day} when the dust came. They lost the road, and then they lost each other. Mrs. Yoder, of the Mercantile, found all of them by beating a pan, and she gave them supper.",
   "needs": [
    "o",
    "day"
@@ -1663,8 +1664,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "TRUCK STOLEN; THIEF PUSHED IT FIRST",
-  "body": "A flatbed is gone from {town} since {day}. The owner says it had no brakes, no second gear and a hen in the cab. He would like the hen back.",
+  "headline": "TRUCK STOLEN",
+  "body": "A flatbed truck was stolen in {town} on {day}. It has no brakes and no second gear. The owner's best hen was asleep in the cab, and he would like to have her back.",
   "needs": [
    "town",
    "day"
@@ -1679,8 +1680,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "BANKER SPOKEN TO",
-  "body": "A man of business at {town} says that he was threatened on {day}. He is asked to describe the experience in his own words: letter in hand, knees gone, thirty days. Several hundred subscribers could have written it for him.",
+  "headline": "BANKER SAYS THAT HE WAS THREATENED",
+  "body": "A banker at {town} says that somebody threatened him on {day}. He has asked the sheriff for protection. Several farmers told your editor that the banker had threatened them first, with a letter that gave them thirty days to leave.",
   "needs": [
    "town",
    "day"
@@ -1695,8 +1696,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "{o} IN JAIL, WHERE THERE IS A ROOF AND SOUP",
-  "body": "So ends the chase. Your editor is not sorry that the shooting has stopped. He notes only that the same week put eleven families on the road, with less notice and no photographer.",
+  "headline": "{o} ARRESTED",
+  "body": "{o} is in jail. Your editor is glad that the shooting is over. In the same week eleven families lost their farms and left this county, and no other newspaper wrote about them.",
   "needs": [
    "o"
   ],
@@ -1712,8 +1713,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "ANOTHER ONE DARK",
-  "body": "{place} has shut. After the last trouble nobody could insure it, and after that nobody could heat it. That makes nineteen. Your editor walks the length of Main Street each evening, to be seen doing it.",
+  "headline": "{place} HAS CLOSED",
+  "body": "{place} has closed for good, because nobody will insure it after the last robbery. It is the nineteenth place on Main Street to close.",
   "needs": [
    "place"
   ],
@@ -1727,8 +1728,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "{o} SEEN AT {town}, POSSIBLY",
-  "body": "Mr. Harker saw them pass at a distance on {day}. Pressed for details, Mr. Harker allows that it might have been the Lutherans. They were going fast for Lutherans.",
+  "headline": "{o} MAY HAVE BEEN SEEN AT {town}",
+  "body": "Mr. Harker thinks that he saw {o} drive past on {day}. He was a long way off, and he says that it may also have been the Lutheran minister.",
   "needs": [
    "o",
    "town",
@@ -1746,8 +1747,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "{victim} STRUCK ON {day}",
-  "body": "It was noon and dark as a cellar. The driver could not have seen, but could have stopped, and could have got down, and called out. We have all learned to call out. A person who will not call out in the dust is no neighbor.",
+  "headline": "{victim} HIT BY CAR IN DUST STORM",
+  "body": "{victim} was hit by a car on {day}, at noon, when the dust made it as dark as night. The driver could not see, but he should have stopped to help. When you drive in the dust, go slowly and sound your horn.",
   "needs": [
    "victim",
    "day"
@@ -1764,8 +1765,8 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "WEEK'S NEWS",
-  "body": "Wind, Monday to Saturday. Sunday it stopped, and several people fell over.",
+  "headline": "NEWS OF THE WEEK",
+  "body": "There was dust from Monday to Saturday. On Sunday the wind stopped. There was no rain.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -1777,8 +1778,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "UNEXPECTED CALLERS AT {place}",
-  "body": "Strangers called at the {place} on {day}, staying some six minutes and leaving with {amount}. They did not remove their hats. Mrs. L. Broussard, who had only stopped for stamps, was able to furnish this newspaper with eleven separate descriptions.",
+  "headline": "{place} ROBBED ON {day}",
+  "body": "Robbers were in the {place} for six minutes on {day} and left with {amount}. They did not take off their hats. Mrs. L. Broussard, who had come in for stamps, has given the sheriff a very full description.",
   "needs": [
    "place",
    "day",
@@ -1794,8 +1795,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "SHOOTING ON MAIN STREET; CHOIR PRACTICE MOVED TO FRIDAY",
-  "body": "When the bank bell went on {day}, nineteen gentlemen of Gibsland came out of nineteen doors with nineteen guns. They hit the depot, the feed sign, and Mr. Lemoine's automobile twice. The robbers were not inconvenienced. The sign may be read from either side.",
+  "headline": "BANK ROBBED; TOWN SHOOTS BACK",
+  "body": "When the bank bell rang on {day}, nineteen men of Gibsland ran out with their guns and fired at the robbers. They hit the depot, the feed store sign and Mr. Lemoine's car. The robbers were not hit. Choir practice was moved to Friday.",
   "needs": [
    "day"
   ],
@@ -1811,12 +1812,12 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "{place} THANKS CUSTOMERS FOR THEIR KIND WORDS",
-  "body": "Following its sad experience of {day}, when {amount} was taken, the store has received two hams and a sampler reading THOU SHALT NOT. The sampler hangs over the till, facing out.",
+  "headline": "{place} ROBBED; NEIGHBORS HELP",
+  "body": "{place} was robbed of {amount} on {day}. Neighbors have brought the owners two hams, and the church is collecting money for them. The store is open as usual.",
   "needs": [
    "place",
-   "day",
-   "amount"
+   "amount",
+   "day"
   ],
   "when": {},
   "weight": 1
@@ -1828,8 +1829,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "BLESSING ON {victim}",
-  "body": "{victim} is richer by {amount} and does not know whom to thank. The Messenger knows, or thinks that it does, and has decided that it does not.",
+  "headline": "{victim} RECEIVES A GIFT",
+  "body": "{victim} has received {amount} from somebody who did not leave a name. {victim} thanks the giver with all of us. The money will be used for the doctor and for shoes.",
   "needs": [
    "victim",
    "amount"
@@ -1844,8 +1845,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "A FALL",
-  "body": "A gentleman fell down at {town} on {day}. He fell several times. The person who was assisting him to fall has not come forward. Doctor's orders are broth.",
+  "headline": "MAN BEATEN AT {town}",
+  "body": "A man was beaten at {town} on {day}. The doctor says that he must rest for a week. If you know who did it, please speak to the sheriff.",
   "needs": [
    "town",
    "day"
@@ -1860,8 +1861,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "{place} NOT OPEN AT PRESENT",
-  "body": "The shutters are up at {place}. Neighbors have been leaving covered dishes on the step, and the dishes have been coming back washed, so there is somebody in there, and there is hope.",
+  "headline": "{place} CLOSED FOR THE PRESENT",
+  "body": "{place} is closed after its recent trouble. Neighbors have been taking meals to the owners, who send their thanks and hope to open again soon.",
   "needs": [
    "place"
   ],
@@ -1875,8 +1876,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "FOR ANY MOTHER",
-  "body": "We hear that one of the outlaws is dead. We were not acquainted. A place was left for him in the prayers on Sunday between the sick and the traveling, as nobody was certain where he belonged.",
+  "headline": "ONE OF THE OUTLAWS IS DEAD",
+  "body": "We hear that one of the outlaws has died. We did not know him. We prayed for his mother in church on Sunday.",
   "needs": [],
   "when": {},
   "weight": 1
@@ -1888,8 +1889,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "IN SORROW",
-  "body": "{victim} died by violence on {day} at {town}. There will be singing Saturday, and dinner on the ground after. The family have asked for no hard words from the pulpit, and Sister Odessa says that she will do her best.",
+  "headline": "{victim} KILLED",
+  "body": "{victim} was killed on {day} at {town}. The funeral is on Saturday, and there will be dinner at the church afterward. The family has asked us not to speak of revenge.",
   "needs": [
    "victim",
    "day",
@@ -1905,8 +1906,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "THE PORCH LAMPS WERE LIT",
-  "body": "For the officer killed on {day} at {town}, every porch from the church to the depot burned a lamp till morning. No one had arranged it. One was lit on a porch where we should not have looked for it, and we have said nothing of whose.",
+  "headline": "LAMPS LIT FOR DEAD OFFICER",
+  "body": "An officer was killed on {day} at {town}. That night every house between the church and the depot put a lamp on the porch for him. The church is collecting money for his family.",
   "needs": [
    "day",
    "town"
@@ -1921,8 +1922,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "{victim} CALLED AWAY",
-  "body": "{victim} left {place} suddenly on {day} in the company of armed persons, and will be unable to pour at the Eastern Star tea. Mrs. Pettigrew has kindly offered.",
+  "headline": "{victim} TAKEN BY ROBBERS",
+  "body": "Armed robbers took {victim} away from {place} on {day}. We are praying for a safe return. Mrs. Pettigrew will pour the tea at the Eastern Star meeting instead.",
   "needs": [
    "victim",
    "place",
@@ -1938,8 +1939,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "AN INTERESTING MOTOR TRIP",
-  "body": "{victim} has returned from a tour of three parishes as the guest of {o}. {victim} reports the roads fair, the driving sinful, and the conversation better than some we get at home.",
+  "headline": "{victim} IS HOME",
+  "body": "{o} let {victim} go, and {victim} is home and well. {victim} says that they drove through three parishes, much too fast, and that everybody in the car was polite.",
   "needs": [
    "victim",
    "o"
@@ -1956,8 +1957,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "HARSH WORDS",
-  "body": "A gentleman was spoken to roughly on {day} at {town}, and shown a pistol. We trust that whoever did it was raised better, and that she is reading this.",
+  "headline": "MAN THREATENED WITH PISTOL",
+  "body": "Somebody threatened a man with a pistol on {day} at {town}. Nobody was hurt. The sheriff would like to speak to anybody who saw it.",
   "needs": [
    "day",
    "town"
@@ -1972,8 +1973,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "BUGGY-RIDING BACK IN FASHION",
-  "body": "Following the loss of a second motor car from {town} on {day}, Deacon Hale has gone back to the mare. He says that she also has been stolen before, but that she came home on her own and was not repainted.",
+  "headline": "SECOND CAR STOLEN IN {town}",
+  "body": "A second car has been stolen in {town}, on {day}. It belonged to Deacon Hale. He has gone back to driving his horse and buggy, and says that he should never have stopped.",
   "needs": [
    "town",
    "day"
@@ -1988,8 +1989,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "VISITORS",
-  "body": "Several persons claim to have seen {o} near {town} on {day}, buying soap. We do not know that it proves anything, but we were glad to hear about the soap.",
+  "headline": "{o} SEEN NEAR {town}",
+  "body": "Several people say that they saw {o} near {town} on {day}. The visitors were buying soap and gave no trouble. The sheriff asks to be told if they come back.",
   "needs": [
    "o",
    "town",
@@ -2007,8 +2008,8 @@
   "paper": "bienville_messenger",
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
-  "headline": "A QUIET WEEK AT CHURCH",
-  "body": "Officers seemed to know just where to wait at {town} on {day}. It is not for us to say who told them. There was one empty place in the fourth pew on Sunday, and everyone was careful to look at the hymn board.",
+  "headline": "SOMEBODY TOLD THE OFFICERS",
+  "body": "The officers knew where to wait at {town} on {day}, so somebody must have told them. We do not know who it was. We ask our readers not to accuse their neighbors.",
   "needs": [
    "town",
    "day"
@@ -2024,7 +2025,7 @@
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
   "headline": "PERSONALS",
-  "body": "Miss Della Bright has a new calf. Mr. R. Thibodeaux visited the sheriff, not socially. Mrs. Broussard wishes it known that she was only closing the curtain.",
+  "body": "Miss Della Bright has a new calf. Mr. R. Thibodeaux was arrested for fishing without a license and is home again. Mrs. Broussard visited her sister on Sunday.",
   "needs": [],
   "when": {},
   "weight": 1

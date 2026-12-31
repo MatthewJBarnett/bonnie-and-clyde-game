@@ -220,7 +220,7 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
     pie_man: But the street in front of the house is full of people who came to see the funeral. Nobody will notice two more.
    bonnie: Hamer will be there, Clyde. He'll be sitting in his gray car and waiting. He wrote on that card that we always go home.
    clyde: Then we won't go into the house. We'll walk past it, and we won't stop.
-   bonnie: But Mama thinks that I'm dead! I promised her that I'd always let her know.
+   bonnie: But Mama thinks that I'm dead! She has to know that we're alive.
     bonnie: If I put a pot of red beans at her door, she'll understand. That was our signal.`),
   st('collect',{keys:['beans_pot'],objective:'Neighbours are bringing food to Emma\'s house today. Take the pot of beans'}),
   st('sneak',{at:B('parker_house',3,5),radius:3.5,onFoot:true,detectors:['st_det','st_opal','st_teller'],timeLimit:260,checkpoint:true,music:'tension',objective:'Put the pot on the back step of Emma\'s house without being seen. Do not knock, and do not look through the window',failIf:[{detected:true}],failMessage:'Somebody has recognised the way you walk.',

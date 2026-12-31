@@ -41,6 +41,9 @@ private:
 	EResult Moves();
 	/** A car at 15, 40 and 90 km/h into somebody who stands, sits, is in a scene or is only a picture of the crowd. Nobody may stand in a car, or jump faster than a person. */
 	EResult RunOver();
+	/** Over barbed wire, split rails and a half buried fence with W and Space; not over an iron fence and not over a single post. Nobody may stand in the wire. */
+	EResult Fences();
+	TArray<TWeakObjectPtr<AActor>> FenceParts;
 	void BeginMove(int32 Move);
 	void GoOnMove(int32 Move, double Time);
 	EResult Shop();

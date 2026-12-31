@@ -1350,7 +1350,17 @@ void ABCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float Se
 		break;
 	case EBCCombatAction::Reload: Try(TEXT("reload_") + WeaponName, TEXT("reload"), true); break;
 	case EBCCombatAction::ReloadRound: Try(TEXT("reload_round_") + WeaponName, TEXT("reload_round"), true); break;
-	case EBCCombatAction::Equip: Try(TEXT("equip_") + WeaponName, TEXT("equip"), true); break;
+	case EBCCombatAction::Equip:
+	{
+		// Variant 1 puts it away: the way back, not the same movement once more with an empty hand.
+		const TCHAR* Way = Variant == 1 ? TEXT("holster") : TEXT("equip");
+		const bool bLong = StanceOf(Weapon) == EBCHoldStance::LongGun;
+		if (!PlayLocal(FName(FString::Printf(TEXT("%s_%s"), Way, *WeaponName)), true, false, 1.f, 0.f, Seconds) && !(bLong && PlayLocal(FName(FString(Way) + TEXT("_long")), true, false, 1.f, 0.f, Seconds)) && !PlayLocal(FName(Way), true, false, 1.f, 0.f, Seconds) && Variant != 1)
+		{
+			PlayLocal(TEXT("equip"), true, false, 1.f, 0.f, Seconds);
+		}
+		break;
+	}
 	case EBCCombatAction::MeleeSwing: Try(FString::Printf(TEXT("melee_%d"), Variant), TEXT("melee"), bMoving); break;
 	case EBCCombatAction::MeleeHeavy: Try(TEXT("melee_heavy"), TEXT("melee"), bMoving); break;
 	case EBCCombatAction::Takedown: Try(TEXT("takedown"), TEXT("melee"), false); break;

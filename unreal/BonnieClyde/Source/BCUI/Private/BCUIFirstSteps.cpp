@@ -202,7 +202,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (First.Free > 30.f && Teach(TEXT("free"), TEXT("You can do whatever you want now. Go into stores, talk to people, take a car or rob a cash register. {Journal} shows the jobs you've started.")))
+	if (First.Free > 30.f && IsTownOpen() && Teach(TEXT("free"), TEXT("You can do whatever you want now. Go into stores, talk to people, take a car or rob a cash register. {Journal} shows all jobs, where they are and what they pay.")))
 	{
 		return;
 	}
@@ -210,7 +210,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The orange mark shows where you need to go. {Map} opens the map.")))
+	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The yellow mark shows where you need to go. {Map} opens the map.")))
 	{
 		return;
 	}
@@ -222,7 +222,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	}
 	if (Players > 1 && Hud.bObjective && Hud.Heat < 0.05f)
 	{
-		if (Teach(TEXT("pair"), TEXT("Only one of you has to go to the orange mark or do what is written there. The others can watch the street, wait at the wheel or keep a gun on the guard.")))
+		if (Teach(TEXT("pair"), TEXT("Only one of you has to go to the yellow mark or do what is written there. The others can watch the street, wait at the wheel or keep a gun on the guard.")))
 		{
 			return;
 		}
@@ -300,18 +300,13 @@ bool UBCUISubsystem::SayWhereWorkIs()
 			First.Lines = Work && Work->IsMissionDone(Job) ? 2 : 0;
 			return false;
 		}
-		FVector Flag;
-		if (!GetWaypoint(Flag))
-		{
-			Point(Offer->Position);
-		}
-		// Whoever comes back to a saved game elsewhere needs no introduction to the bank.
+		// Whoever comes back to a saved game elsewhere needs no introduction to the car.
 		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
 		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
 		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
 		First.Lines = bAtBank ? 1 : 2;
-		PutHint(TEXT("town_work"), bAtBank ? TEXT("Knuckles Doyle has a plan to rob the bank. He's waiting in front of the store in Grapevine. The way there is marked.")
-			: TEXT("Knuckles Doyle has a job for you. He's waiting in front of the store in Grapevine. The way there is marked."), 9.f);
+		// Who and where stands under NOW all the time. Here only how one gets there.
+		PutHint(TEXT("town_work"), TEXT("The red line on the small map leads to the gold star. That is where the story begins. Walk up to the person under the star and press {Interact}."), 9.f);
 	}
 	else
 	{
@@ -332,7 +327,7 @@ bool UBCUISubsystem::SayWhatElse()
 	const UBCDataSubsystem* Data = BCTestMap::IsTownGame(World) && !GIsAutomationTesting ? UBCDataSubsystem::Get(World) : nullptr;
 	const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
 	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
-	if (!Bank || !Work || GetSetting(TEXT("hud.hints"), 1.f) < 0.5f)
+	if (!Bank || !Work || !IsTownOpen() || GetSetting(TEXT("hud.hints"), 1.f) < 0.5f)
 	{
 		return false;
 	}
@@ -391,12 +386,7 @@ bool UBCUISubsystem::SayWhatElse()
 			}
 		}
 	}
-	// Until the bank is done nothing sends anybody to Dallas (docs/unreal/PLAYTEST.md): the goal is Main Street and its bank.
 	const FName Big = BCTestMap::GetSliceMission(World);
-	if (!Work->IsMissionDone(Big))
-	{
-		return false;
-	}
 	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(GetLocalState());
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
 	static const TArray<FBCItemStack> Nothing;
@@ -412,17 +402,12 @@ bool UBCUISubsystem::SayWhatElse()
 	// One job after the other. Said once in each game, also to those who know all the rest.
 	for (const FBCUIMarker& Job : Hud.Markers)
 	{
-		if (Job.Kind != TEXT("mission_side") || Job.Id == Big || Job.Label.IsEmpty() || First.Jobs.Contains(Job.Id))
+		if (Job.Card.Title.IsEmpty() || Job.Id == Big || !Job.bEdge || First.Jobs.Contains(Job.Id))
 		{
 			continue;
 		}
 		First.Jobs.Add(Job.Id);
-		FVector Already;
-		if (!GetWaypoint(Already))
-		{
-			Point(Job.Position);
-		}
-		PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It's called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
+		PutHint(TEXT("gv_next"), FString::Printf(TEXT("%s has a side job for you: \"%s\". {Journal} shows all jobs. Choose one there, and the red line on the map leads to it."), *Job.Card.Giver, *Job.Card.Title), 9.f);
 		First.NextIdea = 90.f;
 		return true;
 	}

@@ -589,6 +589,11 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		{
 			Entry.Time = Frame->TraverseAlpha * Length * 0.999f;
 		}
+		else if (Entry.Mode == EBCPoseMode::Traverse)
+		{
+			// Over it: the end stays while the walk comes in. Begun again it would be seen crouching for a moment.
+			Entry.Time = FMath::Clamp(Entry.Time, 0.f, Length * 0.999f);
+		}
 		else if (Entry.Clip->Speed > 0.f)
 		{
 			// All walking clips share one phase, whichever foot is where.
@@ -640,6 +645,11 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 	{
 		// Made with the hips where they are when standing; here they belong on the seat.
 		Now.SetLocation(Frame->SeatPoint + (Raw - FVector(0.0, 0.0, ClipHips)) * Size);
+	}
+	else if (Entry.Mode == EBCPoseMode::Traverse)
+	{
+		// These clips carry the body over the wall, and here the capsule does that already: both together went twice as far and as high, and then back in one frame.
+		Now.SetLocation(FVector(Raw.X, 0.0, FMath::Min(Raw.Z, static_cast<double>(ClipHips))) * Size);
 	}
 	else
 	{

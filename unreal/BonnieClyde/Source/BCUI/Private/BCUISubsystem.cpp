@@ -895,6 +895,7 @@ void UBCUISubsystem::Poll()
 
 	FBCUIObjective Objective;
 	Hud.bObjective = VisitProviders([Controller, &Objective](IBCUIProvider& Provider) { return Provider.GetUIObjective(Controller, Objective); });
+	Objective.Text = FillKeys(Objective.Text);
 	if (Hud.bObjective && Objective.Text != LastObjective)
 	{
 		LastObjective = Objective.Text;
@@ -928,7 +929,8 @@ void UBCUISubsystem::AskChoice()
 	const FName LifeTalk(TEXT("life_talk"));
 	const FName MindTalk(TEXT("mind_talk"));
 	bool bWaiting = false;
-	bChoice = VisitProviders([this, Controller, &NewChoice, &Waiting, &bWaiting, &Talk, LifeTalk, MindTalk](IBCUIProvider& Provider)
+	bool bLeaving = false;
+	bChoice = VisitProviders([this, Controller, &NewChoice, &Waiting, &bWaiting, &bLeaving, &Talk, LifeTalk, MindTalk](IBCUIProvider& Provider)
 	{
 		FBCUIChoice One;
 		if (!Provider.GetUIChoice(Controller, One))
@@ -938,7 +940,12 @@ void UBCUISubsystem::AskChoice()
 		if (One.Id == LifeTalk || One.Id == MindTalk)
 		{
 			// Small talk makes room for a question of the job or of an officer.
-			if (Talk.Id.IsNone() && One.Id != ChoicePutAway)
+			if (One.Id == ChoicePutAway)
+			{
+				// The goodbye is on its way to the host.
+				bLeaving = true;
+			}
+			else if (Talk.Id.IsNone())
 			{
 				Talk = MoveTemp(One);
 			}
@@ -970,7 +977,7 @@ void UBCUISubsystem::AskChoice()
 		bChoice = true;
 		NewChoice = MoveTemp(Waiting);
 	}
-	else if (!bChoice)
+	else if (!bChoice && !bLeaving)
 	{
 		ChoicePutAway = NAME_None;
 	}
@@ -2562,6 +2569,14 @@ void UBCUISubsystem::GatherRoute()
 		if (const FBCUIMarker* Marker = Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.Kind == TEXT("objective"); }))
 		{
 			Goal = Marker->Position;
+			bGoal = true;
+		}
+		// Whatever the running job points at, a person or a car too; without one, the job that was chosen.
+		const FBCUIMarker* Chosen = bGoal ? nullptr : Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.bEdge && Item.Kind != TEXT("danger") && Item.Id.ToString().StartsWith(TEXT("run")); });
+		Chosen = !bGoal && !Chosen && !Hud.bObjective ? Hud.Markers.FindByPredicate([](const FBCUIMarker& Item) { return Item.bEdge && !Item.Card.Title.IsEmpty(); }) : Chosen;
+		if (Chosen)
+		{
+			Goal = Chosen->Position;
 			bGoal = true;
 		}
 	}

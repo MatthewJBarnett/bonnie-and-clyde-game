@@ -6,12 +6,14 @@
 #include "BCInteractionSettings.h"
 #include "BCInteractionSubsystem.h"
 #include "BCInteractionTags.h"
+#include "AnimationRuntime.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -331,9 +333,24 @@ void ABCBag::ApplyHolder()
 				Socket = Wanted;
 				Offset = FTransform(FVector(0.f, 0.f, 26.f * FMath::Max(0, Slot - 1)));
 			}
-			else if (Slot > 0)
+			else
 			{
-				Offset = FTransform(FRotator(0.f, 90.f, 0.f), FVector(38.f, 0.f, 5.f + 26.f * (Slot - 1)));
+				if (Slot > 0)
+				{
+					Offset = FTransform(FRotator(0.f, 90.f, 0.f), FVector(38.f, 0.f, 5.f + 26.f * (Slot - 1)));
+				}
+				// On the body, not on the capsule: it goes along with the back when they run and bend.
+				const USkeletalMeshComponent* Body = Character->GetMesh();
+				const USkeletalMesh* Asset = Body ? Body->GetSkeletalMeshAsset() : nullptr;
+				static const FName ChestBone(TEXT("chest"));
+				const int32 Bone = Asset ? Asset->GetRefSkeleton().FindBoneIndex(ChestBone) : INDEX_NONE;
+				if (Bone != INDEX_NONE)
+				{
+					const FTransform Stands(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset());
+					Offset = (Offset * Stands.Inverse()).GetRelativeTransform(FAnimationRuntime::GetComponentSpaceTransformRefPose(Asset->GetRefSkeleton(), Bone));
+					Parent = Character->GetMesh();
+					Socket = ChestBone;
+				}
 			}
 		}
 		if (Parent)

@@ -204,6 +204,8 @@ private:
 		bool bLadder = false;
 		FVector To = FVector::ZeroVector;
 		FVector Normal = FVector::ZeroVector;
+		/** Where a thin fence stands; zero for everything else. */
+		FVector Over = FVector::ZeroVector;
 		float PeakZ = 0.f;
 		float Duration = 0.f;
 		float ExitSpeed = 0.f;

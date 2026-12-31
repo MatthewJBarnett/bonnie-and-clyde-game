@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Misc/App.h"
 #include "SBCHud.h"
 
@@ -78,7 +79,6 @@ void UBCUISubsystem::SayNow()
 	Hud.Way.Reset();
 	const FBCUIMarker* Goal = nullptr;
 	const FBCUIMarker* Work = nullptr;
-	const FName Big = BCTestMap::GetSliceMission(GetPlayWorld());
 	const FVector Here = Hud.Place;
 	const auto IsNearer = [Here](const FBCUIMarker& A, const FBCUIMarker& B) { return FVector::DistSquared2D(A.Position, Here) < FVector::DistSquared2D(B.Position, Here); };
 	for (const FBCUIMarker& Marker : Hud.Markers)
@@ -87,9 +87,8 @@ void UBCUISubsystem::SayNow()
 		{
 			Goal = &Marker;
 		}
-		const bool bWork = Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side");
-		// The bank before everything else, then whatever is nearest.
-		if (bWork && (!Work || Marker.Id == Big || (Work->Id != Big && IsNearer(Marker, *Work))))
+		// The one that was chosen, then whatever is nearest.
+		if (!Marker.Card.Title.IsEmpty() && (!Work || (Marker.bEdge && !Work->bEdge) || (Marker.bEdge == Work->bEdge && IsNearer(Marker, *Work))))
 		{
 			Work = &Marker;
 		}
@@ -124,14 +123,39 @@ void UBCUISubsystem::SayNow()
 	}
 	else if (Work)
 	{
-		const FString Way = WayTo(Here, Hud.ViewYaw, Work->Position);
-		Hud.Now = Work->Id == Big ? FString::Printf(TEXT("Go to Knuckles Doyle in front of the store, %s. He wants to rob the bank with you."), *Way)
-			: FString::Printf(TEXT("Somebody has a job for you. It's called \"%s\", and it is %s. The map shows the way."), *Work->Label, *Way);
+		const FBCUIJobCard& Card = Work->Card;
+		const double Near = FVector::Dist2D(Work->Position, Here);
+		const FString Who = Card.Giver.IsEmpty() ? FString(TEXT("the mark")) : Card.Where.IsEmpty() ? Card.Giver : Card.Giver + TEXT(" ") + Card.Where;
+		Hud.Now = FString::Printf(TEXT("Go to %s. %s (%s)"), *Who, Card.Giver == TEXT("Knuckles Doyle") ? TEXT("He has a job for you.") : TEXT("There is a job for you."), *WayTo(Here, Hud.ViewYaw, Work->Position));
+		if (NowJob != Work->Id || Near < NowNear - 500.0)
+		{
+			NowJob = Work->Id;
+			NowNear = Near;
+			NowSince = Hud.Time;
+		}
+		if (Hud.Time - NowSince > 30.0)
+		{
+			Hud.Now += TEXT("\n") + (Near < 600.0 ? FillKeys(Card.How) : FString(TEXT("Follow the red line on the small map. It leads to the mark.")));
+		}
 	}
 	else
 	{
 		Hud.Now = FString::Printf(TEXT("Do what you like: walk about, take a car, or rob a store. [%s] opens the map."), *GetKeyLabel(BCInput::Map));
 	}
+}
+
+bool UBCUISubsystem::IsTownOpen() const
+{
+	const UWorld* World = GetPlayWorld();
+	if (!BCTestMap::IsTownGame(World))
+	{
+		return true;
+	}
+	const FName Big = BCTestMap::GetSliceMission(World);
+	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
+	// The host knows that it was turned down; a guest sees the other jobs on the map.
+	return (Work && (Work->IsMissionDone(Big) || !Work->GetFlag(TEXT("town_open")).IsEmpty()))
+		|| Hud.Markers.ContainsByPredicate([Big](const FBCUIMarker& Item) { return Item.Id != Big && !Item.Card.Title.IsEmpty(); });
 }
 
 // ---------------------------------------------------------------- the keys

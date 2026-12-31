@@ -12,6 +12,10 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/HitResult.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "CollisionShape.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -312,6 +316,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("runover"))
 	{
 		return RunOver();
+	}
+	if (Step == TEXT("fences"))
+	{
+		return Fences();
 	}
 	if (Step == TEXT("shop"))
 	{
@@ -733,6 +741,151 @@ namespace BCNextCheck
 		const UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Person.GetRootComponent());
 		return !Body || Body->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore;
 	}
+}
+
+namespace BCNextCheck
+{
+	struct FFence
+	{
+		const TCHAR* Name;
+		double Strands[3];
+		double Thick;
+		bool bCross;
+	};
+	/** The heights of UBCWorldBuilder::BuildFences. */
+	const FFence FenceList[] = {
+		{ TEXT("barbed wire"), { 53.0, 84.0, 116.0 }, 0.44, true }, { TEXT("split rails"), { 40.0, 79.0, 118.0 }, 9.0, true }, { TEXT("a half buried fence"), { 20.0, 43.0, 68.0 }, 0.44, true },
+		{ TEXT("an iron fence"), { 40.0, 100.0, 158.0 }, 3.0, false }, { TEXT("a single post"), { 0.0, 0.0, 0.0 }, 12.0, false }
+	};
+}
+
+FBCNextCheck::EResult FBCNextCheck::Fences()
+{
+	constexpr int32 Num = UE_ARRAY_COUNT(BCNextCheck::FenceList);
+	constexpr double Away = 230.0;
+	const auto Clear = [this]()
+	{
+		for (const TWeakObjectPtr<AActor>& One : FenceParts)
+		{
+			if (AActor* Thing = One.Get())
+			{
+				Thing->Destroy();
+			}
+		}
+		FenceParts.Reset();
+	};
+	if (Part == 0)
+	{
+		// Six free metres over flat ground
+		RunFaults.Reset();
+		const FVector Here = Me()->GetActorLocation();
+		for (int32 Turn = 0; Turn < 96; ++Turn)
+		{
+			const FVector Way = FRotator(0.0, Turn * 15.0, 0.0).Vector();
+			FVector Start = Here + FRotator(0.0, Turn * 47.0, 0.0).Vector() * (Turn / 24 * 700.0);
+			FVector End = Start + Way * 600.0;
+			FHitResult Hit;
+			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCFenceCheck), false, Me());
+			if (BCMissionWorld::HasFloor(World(), Start) && BCMissionWorld::HasFloor(World(), End) && FMath::Abs(Start.Z - End.Z) < 12.0
+				&& !World()->SweepSingleByChannel(Hit, Start + FVector(0.0, 0.0, 95.0), End + FVector(0.0, 0.0, 95.0), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(70.f), Query))
+			{
+				RunSpot = Start;
+				RunWay = Way;
+				Next();
+				return EResult::Going;
+			}
+		}
+		Note = TEXT("no free place for a fence");
+		return EResult::No;
+	}
+	if (Part == 1)
+	{
+		Clear();
+		if (Count >= Num)
+		{
+			Note = RunFaults.IsEmpty() ? FString(TEXT("over wire, rails and a buried fence, and not over an iron fence or a post")) : TEXT("WRONG: ") + RunFaults;
+			return RunFaults.IsEmpty() ? EResult::Yes : EResult::No;
+		}
+		const BCNextCheck::FFence& Fence = BCNextCheck::FenceList[Count];
+		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+		const FVector Foot = RunSpot + RunWay * Away;
+		const FVector Side(-RunWay.Y, RunWay.X, 0.0);
+		const auto Beam = [this, Cube, &Foot](const FVector& Middle, const FVector& Size)
+		{
+			AStaticMeshActor* Thing = World()->SpawnActor<AStaticMeshActor>(Foot + Middle, RunWay.Rotation());
+			if (Thing && Cube)
+			{
+				Thing->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+				Thing->GetStaticMeshComponent()->SetStaticMesh(Cube);
+				Thing->GetStaticMeshComponent()->SetCollisionProfileName(TEXT("BCBuilding"));
+				Thing->SetActorScale3D(Size * 0.01);
+				FenceParts.Add(Thing);
+			}
+		};
+		if (Fence.Strands[2] <= 0.0)
+		{
+			Beam(FVector(0.0, 0.0, 60.0), FVector(Fence.Thick, Fence.Thick, 120.0));
+		}
+		else
+		{
+			for (const double Height : Fence.Strands)
+			{
+				Beam(FVector(0.0, 0.0, Height), FVector(Fence.Thick, 400.0, Fence.Thick));
+			}
+			for (const double End : { -200.0, 200.0 })
+			{
+				Beam(Side * End + FVector(0.0, 0.0, Fence.Strands[2] * 0.5 + 5.0), FVector(12.0, 12.0, Fence.Strands[2] + 10.0));
+			}
+		}
+		Put(RunSpot, RunSpot + RunWay * 500.0);
+		LookAt(RunSpot + RunWay * 800.0 + FVector(0.0, 0.0, 100.0));
+		Next();
+	}
+	else if (Part == 2 && T() > 0.8)
+	{
+		Key(EKeys::W, true);
+		Next();
+	}
+	else if (Part == 3)
+	{
+		const double Along = FVector::DotProduct(Me()->GetActorLocation() - RunSpot, RunWay);
+		if (Along > Away - 85.0 || T() > 2.0)
+		{
+			Key(EKeys::SpaceBar, true);
+			Next();
+		}
+	}
+	else if (Part == 4)
+	{
+		if (T() > 0.12)
+		{
+			Key(EKeys::SpaceBar, false);
+		}
+		if (T() > 0.6)
+		{
+			Key(EKeys::W, false);
+		}
+		if (T() > 2.0)
+		{
+			const BCNextCheck::FFence& Fence = BCNextCheck::FenceList[Count];
+			const double Beyond = FVector::DotProduct(Me()->GetActorLocation() - RunSpot, RunWay) - Away;
+			const bool bAcross = Beyond > 25.0 && FMath::Abs(FVector::DotProduct(Me()->GetActorLocation() - RunSpot, FVector(-RunWay.Y, RunWay.X, 0.0))) < 190.0;
+			// A single post is walked round, which is as it should be.
+			if (Fence.bCross != bAcross && Fence.Strands[2] > 0.0)
+			{
+				RunFaults += FString::Printf(TEXT("%s: %s, %.0f cm beyond it; "), Fence.Name, Fence.bCross ? TEXT("not over it") : TEXT("over it"), Beyond);
+			}
+			else if (FMath::Abs(Beyond) < 24.0)
+			{
+				RunFaults += FString::Printf(TEXT("%s: stands in it; "), Fence.Name);
+			}
+			AllUp();
+			++Count;
+			Part = 1;
+			PartSince = FPlatformTime::Seconds();
+		}
+	}
+	return EResult::Going;
 }
 
 FBCNextCheck::EResult FBCNextCheck::RunOver()

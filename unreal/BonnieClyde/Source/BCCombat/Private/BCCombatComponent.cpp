@@ -1946,7 +1946,23 @@ void UBCCombatComponent::UpdateModels()
 	const uint8 InHand = EquippedIndex();
 	const bool bOut = !IsHolstered() && InHand != FBCWeapons::Fists && Condition != EBCCondition::Dead;
 	const bool bLong = FBCWeapons::Get(InHand).bLong;
-	UpdateModel(HandModel, HandParts, HandShown, bOut ? InHand : 0, true);
+	const uint8 Wanted = bOut ? InHand : 0;
+	if (Wanted == HandShown || !HandModel || Condition != EBCCondition::Able || Now() < StartedAt + 1.0)
+	{
+		HandComing = Wanted;
+		HandComes = 0.0;
+	}
+	else if (Wanted != HandComing || HandComes <= 0.0)
+	{
+		// The gun comes and goes when the hand is at the holster, a third of the way through the movement, not when the key is pressed.
+		HandComing = Wanted;
+		HandComes = Now() + (HandShown == 0 ? 0.12 : Wanted == 0 ? 0.22 : 0.17);
+	}
+	if (Now() < HandComes)
+	{
+		return;
+	}
+	UpdateModel(HandModel, HandParts, HandShown, Wanted, true);
 	UpdateModel(BackModel, BackParts, BackShown, !bOut && bLong && Condition != EBCCondition::Dead ? InHand : Stowed, false);
 }
 

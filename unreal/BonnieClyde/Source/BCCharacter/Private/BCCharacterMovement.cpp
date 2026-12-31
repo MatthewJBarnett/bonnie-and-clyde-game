@@ -616,7 +616,8 @@ bool UBCCharacterMovement::FindThinVault(const FVector& Forward, float Reach, FT
 	{
 		FHitResult Hit;
 		const FVector Start = Feet + Up * Height;
-		if (GetWorld()->SweepSingleByChannel(Hit, Start, Start + Forward * Reach, FQuat::Identity, BCCollision::Climb, Ball, Params) && !Hit.bStartPenetrating && !Cast<APawn>(Hit.GetActor()))
+		if (GetWorld()->SweepSingleByChannel(Hit, Start, Start + Forward * Reach, FQuat::Identity, BCCollision::Climb, Ball, Params) && !Hit.bStartPenetrating && !Cast<APawn>(Hit.GetActor())
+			&& !(Hit.GetActor() && Hit.GetActor()->GetVelocity().SizeSquared() > FMath::Square(100.f)))
 		{
 			Highest = Height + 13.f;
 			if (!bFound || Hit.Distance < Wire.Distance)
@@ -630,10 +631,38 @@ bool UBCCharacterMovement::FindThinVault(const FVector& Forward, float Reach, FT
 	{
 		return false;
 	}
-	// Nothing over it, up to where the body goes across.
 	FHitResult Ignored;
+	const FVector Sideways = FVector::CrossProduct(Up, Forward);
+	const auto Hits = [this, &Feet, &Up, &Forward, &Ball, &Params, Reach](const FVector& Aside, float Height)
+	{
+		FHitResult Hit;
+		const FVector Start = Feet + Up * Height + Aside;
+		return GetWorld()->SweepSingleByChannel(Hit, Start, Start + Forward * (Reach + 20.f), FQuat::Identity, BCCollision::Climb, Ball, Params) && !Cast<APawn>(Hit.GetActor());
+	};
+	// A fence goes on to the left or to the right. A post, the back of a chair or the stem of a bush does not: one walks round those.
+	const float Low = FMath::Min(Highest - 13.f, 86.f);
+	if (!Hits(Sideways * 42.f, Low) && !Hits(Sideways * -42.f, Low))
+	{
+		return false;
+	}
+	if (Highest > 100.f)
+	{
+		// A top rail may be a little higher than the last ball. What goes up further, an iron fence or a grille, is no fence to climb.
+		Highest = Hits(FVector::ZeroVector, 136.f) ? 133.f : Highest;
+		if (Hits(FVector::ZeroVector, 149.f))
+		{
+			return false;
+		}
+	}
+	// Whoever comes at an angle has further to go, or they would stand in the wire on the other side.
+	const float Straight = FMath::Abs(static_cast<float>(FVector::DotProduct(Wire.ImpactNormal.GetSafeNormal2D(), Forward)));
+	if (Straight > 0.f && Straight < 0.4f)
+	{
+		return false;
+	}
+	// Nothing over it, up to where the body goes across.
 	const FVector Over = Feet + Up * (VaultHeight + 40.f);
-	const float Across = Wire.Distance + 13.f + Radius + 60.f;
+	const float Across = Wire.Distance + 13.f + (Radius + 60.f) / (Straight > 0.f ? FMath::Max(Straight, 0.5f) : 1.f);
 	if (TraceSolid(UpdatedComponent->GetComponentLocation(), Over, Ignored) || GetWorld()->SweepSingleByChannel(Ignored, Over, Over + Forward * Across, FQuat::Identity, BCCollision::Climb, Ball, Params))
 	{
 		return false;
@@ -653,6 +682,7 @@ bool UBCCharacterMovement::FindThinVault(const FVector& Forward, float Reach, FT
 	Out.Kind = EBCTraverse::Vault;
 	Out.Normal = -Forward;
 	Out.To = To;
+	Out.Over = Feet + Forward * (Wire.Distance + 13.f);
 	Out.PeakZ = Feet.Z + Highest + Half * 0.55f + 10.f;
 	// Slower than over a wall: one takes care of the barbs.
 	Out.Duration = bFreeVault ? 0.6f : 1.1f;
@@ -806,6 +836,8 @@ void UBCCharacterMovement::StartTraverse(const FTraversePlan& Plan)
 		return;
 	}
 	State.Traverse = Plan.Kind;
+	// Not used for cover while they are in the air: where the wire is.
+	State.CoverOrigin = Plan.Over;
 	State.From = UpdatedComponent->GetComponentLocation();
 	State.To = Plan.To;
 	State.PeakZ = static_cast<float>(FMath::Max3(static_cast<double>(Plan.PeakZ), State.From.Z, State.To.Z));
@@ -831,6 +863,16 @@ FVector UBCCharacterMovement::TraversePoint(float Alpha) const
 		const float Over = FMath::SmoothStep(0.6f, 1.f, A);
 		FVector Point = FMath::Lerp(State.From, State.To, Over);
 		Point.Z = FMath::Lerp(State.From.Z, PeakZ, Rise);
+		return Point;
+	}
+	if (State.Traverse == EBCTraverse::Vault && !State.CoverOrigin.IsZero())
+	{
+		// Over a wire: first up, across at the highest point, and down only when the legs are over as well.
+		const FVector Way = State.To - State.From;
+		const float There = FMath::Clamp(static_cast<float>(FVector::DotProduct(State.CoverOrigin - State.From, Way.GetSafeNormal2D()) / FMath::Max(1.0, Way.Size2D())), 0.15f, 0.85f);
+		const float Share = A < 0.5f ? There * FMath::Pow(A * 2.f, 1.6f) : FMath::Lerp(There, 1.f, A * 2.f - 1.f);
+		FVector Point = FMath::Lerp(State.From, State.To, Share);
+		Point.Z = A < 0.62f ? FMath::Lerp(State.From.Z, PeakZ, FMath::SmoothStep(0.f, 0.3f, A)) : FMath::Lerp(PeakZ, State.To.Z, FMath::Square((A - 0.62f) / 0.38f));
 		return Point;
 	}
 	FVector Point = FMath::Lerp(State.From, State.To, FMath::Lerp(A, FMath::SmoothStep(0.f, 1.f, A), 0.35f));

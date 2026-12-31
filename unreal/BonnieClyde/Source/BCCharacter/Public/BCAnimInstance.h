@@ -73,6 +73,8 @@ private:
 	FVector LastVelocity = FVector::ZeroVector;
 	double LastFloorZ = 0.0;
 	bool bFloorKnown = false;
+	bool bSackOnBack = false;
+	float NextSackLook = 0.f;
 	/** Seconds without ground: down from a porch is a step, not a fall. */
 	float FallFor = 0.f;
 	FName FootSurface[2];

@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 
@@ -380,6 +381,22 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 	{
 		F.bHandTarget[0] = true;
 		F.HandTarget[0] = ToWorld.InverseTransformPosition(Grip->GetSocketLocation(Socket));
+	}
+	if ((NextSackLook -= GetDeltaSeconds()) <= 0.f)
+	{
+		NextSackLook = 0.4f;
+		bSackOnBack = false;
+		Person.ForEachAttachedActors([this](AActor* Thing)
+		{
+			bSackOnBack |= Cast<IBCBagInterface>(Thing) != nullptr;
+			return !bSackOnBack;
+		});
+	}
+	if (bSackOnBack && F.bNear && F.Mode == EBCPoseMode::Ground && !F.bAiming && !F.bHandTarget[0] && F.Stance != EBCHoldStance::LongGun && F.Stance != EBCHoldStance::Carry)
+	{
+		// The left hand has the neck of the sack, over the shoulder.
+		F.bHandTarget[0] = true;
+		F.HandTarget[0] = F.Forward * 15.0 - F.Right * 17.0 + FVector(0.0, 0.0, 134.0 - (F.bCrouched ? 34.0 : 0.0));
 	}
 	if (Person.IsDrivingVehicle())
 	{

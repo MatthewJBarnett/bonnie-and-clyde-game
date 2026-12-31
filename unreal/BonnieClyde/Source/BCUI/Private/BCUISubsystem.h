@@ -560,6 +560,12 @@ private:
 	// BCUINow.cpp
 	/** What to do now and where, in one sentence. */
 	void SayNow();
+	/** False in the small game until its first job is done or turned down: until then nothing else is suggested. */
+	bool IsTownOpen() const;
+	/** How near the player has come to the job, and since when nothing has changed. */
+	FName NowJob;
+	double NowNear = 0.0;
+	double NowSince = 0.0;
 	/** Which keys stand at the side: those that count now and that the player has not used yet. */
 	void ListKeys();
 	void WatchKeys(float DeltaTime);

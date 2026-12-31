@@ -725,6 +725,7 @@ def work(stage, town=None, only=None, ticking=False):
     yield 20
     steps = list_steps()
     keep = bool(os.environ.get('KEEP_DONE'))
+    until = float(os.environ.get('BC_WORLD_UNTIL') or 0)  # seconds since 1970: no step begins later than that
     for number, step in enumerate(steps, 1):
         again = bool(only) and step.name in only
         # GROUND and WATER may ask for another way than the one that was used.
@@ -732,6 +733,10 @@ def work(stage, town=None, only=None, ticking=False):
             if step.name == 'distant towns':
                 set_far(journal.way(level, step.name))
             continue
+        if until and time.time() > until:
+            # Everything so far is saved. The same command goes on from here another time.
+            report(f'the time is up before step {number} of {len(steps)}: {step.name}', True)
+            break
         before, listener, used = time.time(), Listener(), None
         result = None
         tried = any(f'{level.rsplit("/", 1)[1]}: {step.name} by {way}' in journal.data['tried'] for way, _ in step.ways)

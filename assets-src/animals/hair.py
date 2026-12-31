@@ -8,7 +8,7 @@ def strands(col, size=1024, cols=4, seed=5, tip=1.):
     R = np.random.default_rng(seed); w = size // cols; al = np.zeros((size, size), 'f4'); sh = np.ones((size, size), 'f4'); nx = np.zeros((size, size), 'f4'); v = np.arange(size) / size; top = np.full((size, size), -1., 'f4')
     for c in range(cols):
         for k in range(110):
-            x0 = (.10 + .80 * R.random()); x1 = np.clip(x0 + R.normal(0, .10), .05, .95); wob = .025 * R.normal() * np.sin(v * R.uniform(3, 9) + R.uniform(0, 6)); L = np.clip(R.beta(5, 1.6) * tip, .3, 1.0); x = (x0 + (x1 - x0) * v + wob * v) * w + c * w; r = R.uniform(1.0, 2.2) * np.clip((L - v) / .35, 0, 1) ** .6; s = R.uniform(.55, 1.45); dep = R.random()
+            x0 = (.10 + .80 * R.random()); x1 = np.clip(x0 + R.normal(0, .10), .05, .95); wob = .025 * R.normal() * np.sin(v * R.uniform(3, 9) + R.uniform(0, 6)); L = np.clip(R.beta(3.2, 1.5) * tip, .3, 1.0); x = (x0 + (x1 - x0) * v + wob * v) * w + c * w; r = R.uniform(1.0, 2.2) * np.clip((L - v) / .35, 0, 1) ** .6; s = R.uniform(.55, 1.45); dep = R.random()
             for o in range(-4, 5):
                 j = np.round(x).astype(int) + o; d = (j - x) / np.maximum(r, .05); m = (np.abs(d) < 1) & (r > .25) & (v < L) & (j >= c * w) & (j < (c + 1) * w); i = np.where(m)[0]; q = j[m]; ok = top[i, q] < dep; i, q, dd = i[ok], q[ok], d[m][ok]; top[i, q] = dep; al[i, q] = np.maximum(al[i, q], np.clip((1 - np.abs(dd)) * 2.2 + .25, 0, 1)); sh[i, q] = s * (.55 + .45 * dep) * (1 - .3 * np.abs(dd)); nx[i, q] = dd * .6
     sh = np.where(al > 0, sh, .8); sh *= (.75 + .35 * v[:, None]); n = np.stack([nx, 0 * nx, np.sqrt(1 - nx ** 2)], -1); return dict(rgb=np.clip(A(col) * sh[..., None], .002, .9).astype('f4'), alpha=al, rough=np.full((size, size), .50, 'f4'), nrm=n)
@@ -33,11 +33,11 @@ def horse(seed=3, density=1., thin=False, sock=False):
     """mane on the right side, forelock, tail: returns {part: (P, N, F, uv)} on the horse"""
     R = np.random.default_rng(seed); at = surface(); out = {}; seg = 4 if thin else 7; k = lambda n: max(4, int(n * density)); cards = []
     for i in range(k(230)): # layers from below to above, so that the crest is covered
-        f0 = .56 + (1.10 - .56) * (i * .6180339 % 1); lay = i / k(230); L = R.uniform(.24, .36) * (.75 + .25 * np.sin((f0 - .5) * 5.)) * (1 - .25 * lay); s = np.linspace(0, 1, seg) ** 1.15 * L; z0 = crest(f0) + .004; drift = R.normal(-.03, .035) ; turn = -1
+        f0 = .56 + (1.10 - .56) * (i * .6180339 % 1); lay = i / k(230); L = R.uniform(.24, .50) * (.80 + .20 * np.sin((f0 - .5) * 5.)) * (1 - .20 * lay) * (1.15 if R.random() < .2 else 1); s = np.linspace(0, 1, seg) ** 1.15 * L; z0 = crest(f0) + .004; drift = R.normal(-.03, .035) ; turn = 1 if R.random() < (.30 if .62 < f0 < .86 else .08) else -1
         f = f0 + .10 * s + drift * (s / L) ** 1.5; x = np.zeros(seg); z = np.zeros(seg); x[0], z[0] = -.008 - .010 * R.random(), z0 - .017 - .006 * R.random(); x[1], z[1] = .010, z0 + .001 + .005 * lay; off = .005 + .016 * lay
         for j in range(2, seg): # a step of fixed length along the neck, never out into the air
             ds = s[j] - s[j - 1]; dz = np.linspace(.12, 1, 16) * ds; xs = at(np.full(16, f[j]), z[j - 1] - dz) + off; q = np.abs(np.hypot(xs - x[j - 1], dz) - ds).argmin(); x[j] = np.clip(xs[q], x[j - 1] - .3 * ds, x[j - 1] + .9 * ds); z[j] = z[j - 1] - dz[q]
-        p = np.stack([f, turn * x, z], 1); T = np.gradient(p, axis=0); sl = (crest(f0 + .02) - crest(f0 - .02)) / .04; tw = np.linspace(0, 1, seg)[:, None]; sd = A([1., 0, sl]) * (1 - tw) + A([1., 0, .25 + .25 * R.normal()]) * tw; sd -= T * (sd * T).sum(1, keepdims=True) / (T * T).sum(1, keepdims=True); sd /= np.linalg.norm(sd, axis=1, keepdims=True); c = ribbon(p, sd, R.uniform(.045, .075), R.integers(4), R); n = c[1]; n = np.where((n[:, 1] * turn < 0)[:, None], -n, n); cards.append((c[0], n * .6 + A([0, turn * .4, .25]), *c[2:]))
+        x = np.where(np.arange(seg) == 0, x, np.maximum(x, .0)); p = np.stack([f, turn * x, z], 1); T = np.gradient(p, axis=0); sl = (crest(f0 + .02) - crest(f0 - .02)) / .04; tw = np.linspace(0, 1, seg)[:, None]; sd = A([1., 0, sl]) * (1 - tw) + A([1., 0, .25 + .25 * R.normal()]) * tw; sd -= T * (sd * T).sum(1, keepdims=True) / (T * T).sum(1, keepdims=True); sd /= np.linalg.norm(sd, axis=1, keepdims=True); c = ribbon(p, sd, R.uniform(.040, .072), R.integers(4), R, flare=.35); n = c[1]; n = np.where((n[:, 1] * turn < 0)[:, None], -n, n); cards.append((c[0], n * .6 + A([0, turn * .4, .25]), *c[2:]))
     out['mane'] = join(cards); cards = []
     for i in range(k(26)):
         a = R.normal(0, .5); L = R.uniform(.17, .28); t = np.linspace(0, 1, seg); s = .02 + (-.045 + .03 * R.random()) + t * L; q = np.interp(s, [-.03, .02, .06, .11, .17, .25, .3], [.036, .002, -.014, -.024, -.025, -.020, -.011]) - .003 - .008 * (i / k(26)) + 2.2 * (a * .035 + a * .05 * t) ** 2; x = a * .035 + a * .05 * t; g = shape.POLL + np.outer(s, shape.U) + np.outer(q, shape.W); cards.append(ribbon(np.stack([g[:, 0], x, g[:, 1]], 1), np.tile(A([0, 1., 0]), (seg, 1)), R.uniform(.035, .055), R.integers(4), R)); c = cards[-1]; n = c[1] * np.sign(c[1][:, :1] + 1e-9); cards[-1] = (c[0], n, *c[2:])
@@ -49,8 +49,8 @@ def horse(seed=3, density=1., thin=False, sock=False):
     for f0, z0 in ((.452, .175), (-.803, .175)): # feather
         for m in (1, -1):
             if sock and m > 0 and f0 < 0: continue # white hair there, dark tufts would be wrong
-            for i in range(k(16)):
-                a = R.uniform(-1.3, 1.3); o = A([-np.cos(a), np.sin(a), 0]); base = A([f0 + .050, m * .160, z0 + R.uniform(-.045, .05)]) + o * A([.048, .042, 0]); t = np.linspace(0, 1, seg)[:, None]; p = base + o * t * .022 - A([0, 0, 1.]) * t * R.uniform(.05, .085); sd = np.tile(np.cross(o, [0, 0, 1.]), (seg, 1)); c = ribbon(p, sd, .034, R.integers(4), R); cards.append((c[0], np.concatenate([np.tile(o, (seg, 1))] * 2), *c[2:]))
+            for i in range(k(30)):
+                a = R.uniform(-1.5, 1.5); o = A([-np.cos(a), np.sin(a), 0]); base = A([f0 + .050, m * .160, z0 + R.uniform(-.045, .05)]) + o * A([.048, .042, 0]); t = np.linspace(0, 1, seg)[:, None]; p = base + o * t * .022 - A([0, 0, 1.]) * t * R.uniform(.055, .10); sd = np.tile(np.cross(o, [0, 0, 1.]), (seg, 1)); c = ribbon(p, sd, .034, R.integers(4), R); cards.append((c[0], np.concatenate([np.tile(o, (seg, 1))] * 2), *c[2:]))
     out['feather'] = join(cards); return out
 def mule(seed=4, density=1., thin=False):
     """on the horse's shape, reshaped afterwards: short upright mane, tail bare at the root with a tuft"""

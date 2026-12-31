@@ -85,6 +85,7 @@ namespace BCLawTables
 	{
 		const TCHAR* Id;
 		const TCHAR* Title;
+		const TCHAR* Did;
 		float Cap;
 		float Add;
 		float Floor;
@@ -100,34 +101,34 @@ namespace BCLawTables
 	const FBCCrimeSpec& GetCrime(FName Id)
 	{
 		static const FCrimeRow Rows[] = {
-			{ TEXT("suspicion"), TEXT("Suspicious persons"), 1.5f, 0.4f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
-			{ TEXT("trespass"), TEXT("Trespass"), 1.5f, 0.3f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
-			{ TEXT("speeding"), TEXT("Reckless driving"), 1.5f, 0.2f, 0.f, 35.f, false, 0.f, 0, 0.f, false, 0.f },
-			{ TEXT("vandalism"), TEXT("Destruction of property"), 2.f, 0.4f, 0.f, 35.f, false, 0.f, 0, 0.f, false, -0.1f },
-			{ TEXT("brandish"), TEXT("Brandishing a weapon"), 1.8f, 0.5f, 0.f, 26.f, false, 0.f, 0, 0.f, false, -0.05f },
-			{ TEXT("sabotage"), TEXT("Cutting telephone lines"), 2.f, 0.6f, 0.f, 24.f, false, 0.f, 0, 0.f, false, 0.f },
-			{ TEXT("moonshine"), TEXT("Violation of the Volstead Act"), 2.f, 0.6f, 0.f, 20.f, false, 0.f, 0, 1.f, false, 0.1f },
-			{ TEXT("theft"), TEXT("Petty theft"), 1.6f, 0.5f, 0.f, 24.f, false, 0.f, 0, 0.f, false, -0.1f },
-			{ TEXT("mugging"), TEXT("Robbery on the street"), 2.2f, 0.8f, 0.f, 28.f, false, 0.f, 15, 0.f, false, -0.3f },
-			{ TEXT("burglary"), TEXT("Burglary"), 2.5f, 0.9f, 0.f, 30.f, false, 0.f, 10, 0.f, false, -0.1f },
-			{ TEXT("bribery"), TEXT("Offering a bribe"), 1.8f, 0.5f, 0.f, 8.f, false, 0.f, 0, 0.f, false, 0.f },
-			{ TEXT("assault"), TEXT("Assault"), 2.4f, 0.8f, 0.f, 32.f, false, 0.f, 0, 0.f, false, -0.25f },
-			{ TEXT("gunfire"), TEXT("Shots fired"), 2.6f, 0.6f, 0.f, 95.f, true, 0.f, 0, 0.f, false, -0.05f },
-			{ TEXT("car_theft"), TEXT("Automobile theft"), 2.4f, 0.8f, 0.f, 34.f, false, 0.f, 10, 0.f, false, -0.1f },
-			{ TEXT("carjack"), TEXT("Automobile taken by force"), 2.8f, 1.1f, 0.f, 38.f, false, 0.f, 20, 0.f, false, -0.2f },
-			{ TEXT("hit_and_run"), TEXT("Hit and run"), 2.8f, 1.f, 0.f, 42.f, false, 0.f, 0, 0.f, false, -0.35f },
-			{ TEXT("arson"), TEXT("Arson"), 3.f, 1.2f, 0.f, 90.f, true, 0.f, 40, 0.f, true, -0.3f },
-			{ TEXT("explosion"), TEXT("Dynamiting"), 4.2f, 1.6f, 0.f, 220.f, true, 0.f, 60, 0.f, true, -0.15f },
-			{ TEXT("robbery"), TEXT("Armed robbery"), 3.4f, 1.6f, 1.6f, 34.f, false, 14.f, 75, 0.f, false, -0.2f },
-			{ TEXT("bank_robbery"), TEXT("Bank robbery"), 4.4f, 2.2f, 3.f, 45.f, false, 8.f, 300, 9.f, false, 0.15f },
-			{ TEXT("train_robbery"), TEXT("Train robbery"), 4.6f, 2.4f, 3.f, 60.f, false, 30.f, 350, 14.f, false, 0.05f },
-			{ TEXT("armory"), TEXT("Raid on an armory"), 4.6f, 2.4f, 3.f, 60.f, false, 10.f, 400, 12.f, false, 0.f },
-			{ TEXT("kidnap"), TEXT("Kidnapping"), 4.f, 1.6f, 2.f, 40.f, false, 0.f, 200, 15.f, true, -0.5f },
-			{ TEXT("resisting"), TEXT("Resisting arrest"), 2.6f, 0.6f, 1.5f, 30.f, false, 0.f, 10, 0.f, false, 0.05f },
-			{ TEXT("murder"), TEXT("Murder"), 4.f, 1.6f, 2.f, 45.f, false, 0.f, 250, 2.f, true, -0.8f },
-			{ TEXT("murder_cop"), TEXT("Killing of an officer"), 5.f, 1.2f, 3.f, 70.f, false, 0.f, 500, 7.f, true, -0.6f },
-			{ TEXT("assault_cop"), TEXT("Assault on an officer"), 3.2f, 0.9f, 2.f, 40.f, false, 0.f, 60, 0.f, true, -0.1f },
-			{ TEXT("jailbreak"), TEXT("Prison break"), 4.5f, 2.5f, 3.f, 90.f, false, 6.f, 400, 6.f, false, 0.2f }
+			{ TEXT("suspicion"), TEXT("Suspicious persons"), TEXT("act suspiciously"), 1.5f, 0.4f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
+			{ TEXT("trespass"), TEXT("Trespass"), TEXT("go where nobody is allowed"), 1.5f, 0.3f, 0.f, 20.f, false, 0.f, 0, 0.f, false, 0.f },
+			{ TEXT("speeding"), TEXT("Reckless driving"), TEXT("drive dangerously"), 1.5f, 0.2f, 0.f, 35.f, false, 0.f, 0, 0.f, false, 0.f },
+			{ TEXT("vandalism"), TEXT("Destruction of property"), TEXT("break something"), 2.f, 0.4f, 0.f, 35.f, false, 0.f, 0, 0.f, false, -0.1f },
+			{ TEXT("brandish"), TEXT("Brandishing a weapon"), TEXT("with a gun in your hand"), 1.8f, 0.5f, 0.f, 26.f, false, 0.f, 0, 0.f, false, -0.05f },
+			{ TEXT("sabotage"), TEXT("Cutting telephone lines"), TEXT("cut a telephone line"), 2.f, 0.6f, 0.f, 24.f, false, 0.f, 0, 0.f, false, 0.f },
+			{ TEXT("moonshine"), TEXT("Violation of the Volstead Act"), TEXT("with illegal whiskey"), 2.f, 0.6f, 0.f, 20.f, false, 0.f, 0, 1.f, false, 0.1f },
+			{ TEXT("theft"), TEXT("Petty theft"), TEXT("steal something"), 1.6f, 0.5f, 0.f, 24.f, false, 0.f, 0, 0.f, false, -0.1f },
+			{ TEXT("mugging"), TEXT("Robbery on the street"), TEXT("rob a person"), 2.2f, 0.8f, 0.f, 28.f, false, 0.f, 15, 0.f, false, -0.3f },
+			{ TEXT("burglary"), TEXT("Burglary"), TEXT("break into a building"), 2.5f, 0.9f, 0.f, 30.f, false, 0.f, 10, 0.f, false, -0.1f },
+			{ TEXT("bribery"), TEXT("Offering a bribe"), TEXT("offer a bribe"), 1.8f, 0.5f, 0.f, 8.f, false, 0.f, 0, 0.f, false, 0.f },
+			{ TEXT("assault"), TEXT("Assault"), TEXT("hurt a person"), 2.4f, 0.8f, 0.f, 32.f, false, 0.f, 0, 0.f, false, -0.25f },
+			{ TEXT("gunfire"), TEXT("Shots fired"), TEXT("fire a gun"), 2.6f, 0.6f, 0.f, 95.f, true, 0.f, 0, 0.f, false, -0.05f },
+			{ TEXT("car_theft"), TEXT("Automobile theft"), TEXT("steal a car"), 2.4f, 0.8f, 0.f, 34.f, false, 0.f, 10, 0.f, false, -0.1f },
+			{ TEXT("carjack"), TEXT("Automobile taken by force"), TEXT("take a car from its driver"), 2.8f, 1.1f, 0.f, 38.f, false, 0.f, 20, 0.f, false, -0.2f },
+			{ TEXT("hit_and_run"), TEXT("Hit and run"), TEXT("run over a person"), 2.8f, 1.f, 0.f, 42.f, false, 0.f, 0, 0.f, false, -0.35f },
+			{ TEXT("arson"), TEXT("Arson"), TEXT("start a fire"), 3.f, 1.2f, 0.f, 90.f, true, 0.f, 40, 0.f, true, -0.3f },
+			{ TEXT("explosion"), TEXT("Dynamiting"), TEXT("set off an explosion"), 4.2f, 1.6f, 0.f, 220.f, true, 0.f, 60, 0.f, true, -0.15f },
+			{ TEXT("robbery"), TEXT("Armed robbery"), TEXT("rob a store"), 3.4f, 1.6f, 1.6f, 34.f, false, 14.f, 75, 0.f, false, -0.2f },
+			{ TEXT("bank_robbery"), TEXT("Bank robbery"), TEXT("rob the bank"), 4.4f, 2.2f, 3.f, 45.f, false, 8.f, 300, 9.f, false, 0.15f },
+			{ TEXT("train_robbery"), TEXT("Train robbery"), TEXT("rob a train"), 4.6f, 2.4f, 3.f, 60.f, false, 30.f, 350, 14.f, false, 0.05f },
+			{ TEXT("armory"), TEXT("Raid on an armory"), TEXT("rob an armory"), 4.6f, 2.4f, 3.f, 60.f, false, 10.f, 400, 12.f, false, 0.f },
+			{ TEXT("kidnap"), TEXT("Kidnapping"), TEXT("kidnap a person"), 4.f, 1.6f, 2.f, 40.f, false, 0.f, 200, 15.f, true, -0.5f },
+			{ TEXT("resisting"), TEXT("Resisting arrest"), TEXT("run away from an arrest"), 2.6f, 0.6f, 1.5f, 30.f, false, 0.f, 10, 0.f, false, 0.05f },
+			{ TEXT("murder"), TEXT("Murder"), TEXT("kill a person"), 4.f, 1.6f, 2.f, 45.f, false, 0.f, 250, 2.f, true, -0.8f },
+			{ TEXT("murder_cop"), TEXT("Killing of an officer"), TEXT("kill a policeman"), 5.f, 1.2f, 3.f, 70.f, false, 0.f, 500, 7.f, true, -0.6f },
+			{ TEXT("assault_cop"), TEXT("Assault on an officer"), TEXT("attack a policeman"), 3.2f, 0.9f, 2.f, 40.f, false, 0.f, 60, 0.f, true, -0.1f },
+			{ TEXT("jailbreak"), TEXT("Prison break"), TEXT("break out of jail"), 4.5f, 2.5f, 3.f, 90.f, false, 6.f, 400, 6.f, false, 0.2f }
 		};
 		static const TMap<FName, FBCCrimeSpec> Table = []()
 		{
@@ -137,6 +138,7 @@ namespace BCLawTables
 				FBCCrimeSpec Spec;
 				Spec.Id = FName(Row.Id);
 				Spec.Title = Row.Title;
+				Spec.Did = Row.Did;
 				Spec.Cap = Row.Cap;
 				Spec.Add = Row.Add;
 				Spec.Floor = Row.Floor;

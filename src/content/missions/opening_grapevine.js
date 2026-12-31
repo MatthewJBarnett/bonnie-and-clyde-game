@@ -1,5 +1,6 @@
 // The first half minute of the small game of Grapevine (docs/unreal/V1.md). UBCMissionsComponent::UpdateOpening starts it once in a new game, after a character is chosen.
 // It has no giver and is not auto, so the big map never offers it. quiet: no result page and no line in the journal.
+// Where Knuckles waits is not said here: the task on the screen says it as soon as the scene ends.
 // Everything is told in the present: the day is the one the small game begins on ([TownGame] FirstDay in DefaultGame.ini),
 // between st_18 (27 April) and st_19 (10 June) of the big story, and what each of the ten says is true on it there too.
 // afterDay is that day. If the calendar ever begins on another one the scene stays away and does not name a wrong date: change both.
@@ -27,8 +28,6 @@ export default [{id:'gv_opening',title:'Grapevine, Texas',kind:'side',theme:'ope
    shot('@player',[4.2,1.5,.6],'@player',4,say('clyde'),{near:BANK,to:[-.5,0,-.1],fov:46}),
    shot('@player',[3.6,1.65,-2.4],'@player',3,say('bonnie','\n > if party 2'),{near:BANK,to:[-.3,0,.4],fov:46}),
    shot(BANK,[-7,1.9,14],BANK,5,`clyde: That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help.
-     > any`,{to:[4,-.2,-4],lookUp:2,fov:40}),
-   shot('grapevine_store',[-6,1.9,9],'grapevine_store',4,`bonnie: Knuckles is waiting for us in front of the store. Let's go and hear what he wants.
-     > any`,{to:[3,-.2,-2],lookUp:1.6,fov:42})],
+     > any`,{to:[4,-.2,-4],lookUp:2,fov:40})],
    {music:'town',place:[act('player',{spawn:'player'},{spawn:'player',dx:-5}),act('partner',{spawn:'player',dz:-.95},{spawn:'player',dx:-5})]})],
  rewards:{money:0}}];

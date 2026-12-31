@@ -596,7 +596,7 @@ void SBCInstruments::PaintCar(FBCPainter& P, const FVector2f& Size) const
 	const float Whole = FMath::Min(Hud.Car.Health, Hud.Car.EngineHealth);
 	P.Image(Brush(TEXT("i_garage")), Left + FVector2f(-24.f, -1.f), FVector2f(17.f, 17.f), Whole < 0.3f ? FLinearColor(0.92f, 0.25f, 0.08f) : Cream);
 	P.Bar(Left + FVector2f(0.f, 5.f), FVector2f(120.f, 6.f), Whole, Whole < 0.3f ? FLinearColor(0.85f, 0.15f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
-	const TCHAR* Warning = Hud.Car.bBurning ? TEXT("The car is on fire. Get out!") : Whole < 0.3f ? TEXT("The car is nearly wrecked") : Hud.Car.Heat > 0.85f ? TEXT("The engine is too hot") : Hud.Car.Fuel <= 0.f ? TEXT("Out of gasoline") : bFuel && Hud.Car.Fuel < 0.12f ? TEXT("Almost out of gasoline") : TEXT("");
+	const TCHAR* Warning = Hud.Car.bBurning ? TEXT("Your car is on fire. Get out!") : Whole < 0.3f ? TEXT("The car is nearly wrecked") : Hud.Car.Heat > 0.85f ? TEXT("The engine is too hot") : Hud.Car.Fuel <= 0.f ? TEXT("Out of gasoline") : bFuel && Hud.Car.Fuel < 0.12f ? TEXT("Almost out of gasoline") : TEXT("");
 	P.Text(Warning, Left + FVector2f(120.f, -94.f), Font(EFace::Bold, 16.f), FLinearColor(0.95f, 0.35f, 0.12f), 1.f, true);
 }
 

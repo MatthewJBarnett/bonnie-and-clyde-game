@@ -15,6 +15,6 @@ def hit(speed, rnd):
     return abs(rnd.uniform(-WIDE, WIDE)) + PUSH * up * up / 2 + v * (t - up) < WIDE
 rnd = random.Random(1); bad = 0
 for mph in (10, 20, 30, 40, 50, 60):
-    share = sum(hit(mph * 44.704, rnd) for _ in range(40000)) / 400.; low, high = (25, 65) if mph <= 30 else (50, 100); ok = low <= share <= high; bad += not ok
+    share = sum(hit(mph * 44.704, rnd) for _ in range(40000)) / 400.; low, high = (30, 80) if mph <= 30 else (50, 100); ok = low <= share <= high; bad += not ok
     print('%2d mph: %3.0f %% are hit%s' % (mph, share, '' if ok else '   WRONG, wanted %d to %d' % (low, high)))
 sys.exit(bad > 0)

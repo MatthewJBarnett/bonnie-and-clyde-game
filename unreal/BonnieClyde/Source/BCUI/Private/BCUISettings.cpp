@@ -73,6 +73,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("audio.radio"), TEXT("Sound"), TEXT("Radio"), TEXT("The radio in a car. Its key is off at first: turn it on in the menu, under More keys."), 0, 100, 5, 80, nullptr },
 		{ TEXT("audio.friends"), TEXT("Sound"), TEXT("Voice chat"), TEXT("How loud the other players are when they talk to you."), 0, 100, 5, 100, nullptr },
 		{ TEXT("audio.ringing"), TEXT("Sound"), TEXT("Ringing ears"), TEXT("The ringing after explosions and shots close to your head. 0 turns it off; everything else stays the same."), 0, 100, 10, 40, nullptr },
+		{ TEXT("access.deafness"), TEXT("Sound"), TEXT("Deafness after shots"), TEXT("Loud bangs muffle the world for a while and leave gaps in the subtitles. 0 turns both off for you. People in the game still can't hear well."), 0, 100, 10, 100, nullptr },
 		{ TEXT("audio.mono"), TEXT("Sound"), TEXT("Same sound in both ears"), TEXT("For players who hear with one ear."), 0, 1, 1, 0, OffOn },
 
 		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. One key starts and stops aiming, and the jump key shoots while you aim. The menu has a list of the keys."), 0, 2, 1, 0, TEXT("Mouse|Trackpad or keys only|Gamepad") },
@@ -112,7 +113,6 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("access.contrast"), TEXT("Reading and seeing"), TEXT("Strong contrast"), TEXT("Puts a dark background behind all text and icons on the screen."), 0, 1, 1, 0, OffOn },
 		{ TEXT("camera.shake"), TEXT("Reading and seeing"), TEXT("Camera shake"), TEXT("How much the picture shakes in explosions, crashes and shooting."), 0, 100, 10, 100, nullptr },
 		{ TEXT("access.flash"), TEXT("Reading and seeing"), TEXT("Bright flashes"), TEXT("Muzzle flashes, lightning, camera flashes. Turn this down if flashing lights are dangerous for you."), 0, 100, 10, 100, nullptr },
-		{ TEXT("access.deafness"), TEXT("Reading and seeing"), TEXT("Deafness after shots"), TEXT("Loud bangs muffle the world for a while and leave gaps in the subtitles. 0 turns both off for you. People in the game still can't hear well."), 0, 100, 10, 100, nullptr },
 		{ TEXT("access.sound_signs"), TEXT("Reading and seeing"), TEXT("Signs for sounds"), TEXT("Shots and explosions are shown at the edge of the screen on the side they come from."), 0, 1, 1, 0, OffOn }
 	};
 	return Table;

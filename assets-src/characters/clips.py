@@ -345,8 +345,9 @@ def _give(t, take, turn, look, bow):
     """one hand stays up, the other takes something out and throws it before the feet of who stands there. In the hand from .55 s, out of it at .92 s"""
     q = key(t, (0, 0), (.40, 1), (.60, 1), (1.05, 0)); th = key(t, (0, 0), (.60, 0), (.90, 1), (1.05, .8), (1.5, 0)); p = Pose((0, .01 - .02 * th, -.014 - .02 * th), rx(-1 + 3 * th)); p.trunk(rx(-1 + bow * q + 6 * th), rx(-2 + bow * q + 7 * th) @ rz(8 * q - 8 * th), look=rx(3 + look * q + 14 * th) @ rz(10 * q)); feet(p); p.hand('_l', _up_hand(p, '_l', 1), (1, .25, -.55), D=_up_turn('_l', 1), curl=(5, 6, 3))
     C = p.D['chest']; u = _up_hand(p, '_r', -1); g = p.P['chest'] + C @ A(take); f = p.P['chest'] + C @ A(-.15, -.47, -.12); back = p.P['chest'] + C @ A(-.27, -.26, -.14); at = _bez(u, (u + g) / 2 + C @ A(-.06, -.14, -.02), g, sm(t / .40)) if t < .60 else _bez(g, back, f, sm((t - .60) / .30)) if t < .90 else _bez(f, (u + f) / 2 + C @ A(-.10, -.06, 0), u, sm((t - .98) / .50))
-    w1, w2, w3 = sm((t - .13) / .28), sm((t - .60) / .28), sm((t - 1.0) / .45); D = _mixD(_mixD(_mixD(_up_turn('_r', -1), C @ grip('_r', *turn), w1), C @ grip('_r', A(.1, -1, -.05), A(.9, 0, .45)), w2), _up_turn('_r', -1), w3)
-    return p.hand('_r', at, A(-1, .25, -.55) * (1 - w1) + A(-.8, .5, -.9) * w1 if t < .9 else A(-.8, .5, -.9) * (1 - w3) + A(-1, .25, -.55) * w3, D=D, curl=key(t, (0, 5), (.38, 22), (.55, 52), (.88, 52), (.96, 8), (1.5, 5)))
+    w1, w2, w3 = sm((t - .13) / .28), sm((t - .60) / .28), sm((t - 1.0) / .45); pole = A(-1, .25, -.55) * (1 - w1) + A(-.8, .5, -.9) * w1 if t < .9 else A(-.8, .5, -.9) * (1 - w3) + A(-1, .25, -.55) * w3; p.hand('_r', at, pole); easy = p.D['hand_r'] # on the way the hand simply follows the forearm
+    D = _mixD(_mixD(_mixD(_mixD(_up_turn('_r', -1), easy, sm(t / .16)), C @ grip('_r', *turn), sm((t - .22) / .18)), C @ grip('_r', A(.1, -1, -.05), A(.9, 0, .45)), w2), easy, sm((t - .98) / .16)); D = _mixD(D, _up_turn('_r', -1), sm((t - 1.26) / .22))
+    return p.hand('_r', at, pole, D=D, curl=key(t, (0, 5), (.38, 22), (.55, 52), (.88, 52), (.96, 8), (1.5, 5)))
 @clip(1.5, False)
 def throw_wallet(t, T): return _give(t, (.035, -.225, .045), (A(.80, .50, .38), A(-.2, -.4, .9)), 24, 3)
 @clip(1.5, False)
@@ -366,10 +367,11 @@ def arrested(t, T): return _taken(t)
 @clip(3., False)
 def arrest(t, T):
     s = _taken(t); arm = lambda e, f: _across(s.P['hand' + e] * (1 - f) + s.P['lower_arm' + e] * f); r, l = arm('_r', .22), arm('_l', .22); sh = _across(s.P['upper_arm_r'] + A(0, 0, -.05)); near = key(t, (0, 0), (.45, 1), (2.6, 1), (3., .9)); low = key(t, (0, 0), (1.5, 0), (2.2, 1), (3, 1))
-    p = Pose((0, -.05 * near, -.035 - .03 * low), rx(3 * near)); p.trunk(rx(3 + 4 * low), rx(4 + 5 * low) @ rz(key(t, (0, 0), (.45, 8), (1.3, -4), (3, 0))), look=rx(4 + 16 * low)); p.foot('_l', (.125, -.015 - .13 * near), 0, 6, .05 * math.sin(math.pi * np.clip(t / .4, 0, 1))); p.foot('_r', (-.13, .06), 10 * near, -16)
-    def on(k, m, at, w, idle): # the palm lies round the arm: the wrist a hand's breadth before it
-        d = nrm(at - p.P['upper_arm' + k]); g = at - d * .085; p.hand(k, idle * (1 - w) + g * w, (.8 * m, .7, -.8), D=_mixD(p.D['chest'], grip(k, d, A(-.35 * m, 0, 1)), w), curl=20 + 26 * w)
-    rest_ = {k: p.P['upper_arm' + k] + A(.107 * m, -.05, -.53) for k, m in S2}; on('_r', -1, r, sm((t - .12) / .34), rest_['_r']); x = sm((t - 1.18) / .42); on('_l', 1, sh * (1 - x) + l * x, sm((t - .28) / .34), rest_['_l']); return p
+    back = .45 * (1 - sm(t / .42)) # the last step: the officer comes from half a metre further back, where the game had them
+    p = Pose((0, back - .05 * near, -.035 - .03 * low), rx(3 * near + 8 * back)); p.trunk(rx(3 + 4 * low), rx(4 + 5 * low) @ rz(key(t, (0, 0), (.45, 8), (1.3, -4), (3, 0))), look=rx(4 + 16 * low)); f1, f2 = np.clip(t / .24, 0, 1), np.clip((t - .16) / .28, 0, 1); p.foot('_l', (.125, .26 - .405 * sm(f1)), 0, 6, .07 * math.sin(math.pi * f1)); p.foot('_r', (-.13, .62 - .56 * sm(f2)), 24 * (1 - f2) + 10 * near * f2, -16, .07 * math.sin(math.pi * f2))
+    def on(k, m, at, w, idle, deep=0.): # the palm lies round the arm: the wrist a hand's breadth before it
+        d = nrm(at - p.P['upper_arm' + k]); g = at - d * (.055 + deep); p.hand(k, idle * (1 - w) + g * w, (.8 * m, .7, -.8), D=_mixD(p.D['chest'], grip(k, d, A(-.35 * m, 0, 1)), w), curl=20 + 26 * w)
+    rest_ = {k: p.P['upper_arm' + k] + A(.107 * m, -.05, -.53) for k, m in S2}; on('_r', -1, r, .25 + .75 * sm(t / .42), rest_['_r']); x = sm((t - 1.18) / .42); on('_l', 1, sh * (1 - x) + l * x + A(.03, .16, 0) * math.sin(math.pi * x), sm((t - .28) / .34), rest_['_l'], .14 * (1 - x)); return p
 @clip(4.)
 def cuffed(t, T): return _idle(t, T, bow=7, look=-6, arms=lambda p, t, b: [p.hand(k, p.P['hips'] + A(.045 * m, .165, .02), (m, .6, -.1), D=grip(k, A(-.2 * m, .1, -1), A(0, .9, .1)), curl=26) for k, m in S2])
 @clip(3.6)

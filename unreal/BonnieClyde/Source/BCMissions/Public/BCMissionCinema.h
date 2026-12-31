@@ -7,6 +7,7 @@ class ABCMissionRun;
 class ACineCameraActor;
 class APlayerController;
 class APostProcessVolume;
+class USpotLightComponent;
 struct FBCMissionShot;
 
 /**
@@ -37,12 +38,19 @@ private:
 	FVector StandPoint(const FBCMissionShot& Shot) const;
 
 	UPROPERTY(Transient) TObjectPtr<ACineCameraActor> Camera;
+	/** Hangs under the lens, as a white board on the road would: it reaches under the brim of a hat. */
+	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> Board;
 	UPROPERTY(Transient) TObjectPtr<APostProcessVolume> Print;
 
 	/** Serial of the scene on the screen; 0 for none. */
 	int32 Showing = 0;
 	int32 ShowingRun = 0;
 	int32 ShotIndex = INDEX_NONE;
+	/** The first scene of a game: soft light on faces near the camera, and the camera goes back slowly. */
+	bool bQuietOne = false;
+	bool bLastShot = false;
+	/** How long it has been dark before the first scene of a game: once, and never for long. */
+	float DueFor = 0.f;
 	/** The weapon keys are off: they walk about beside a scene. */
 	bool bUnarmed = false;
 	bool bBlack = false;

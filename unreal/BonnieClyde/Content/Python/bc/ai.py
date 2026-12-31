@@ -54,6 +54,8 @@ CLIPS = {
     # What people do in the street and at work, see BCNPCActs.cpp
     **{act: [act] for act in ('count', 'sketch', 'cuffed', 'cuffed_sit', 'sweep', 'read', 'read_sit', 'fan_sit', 'doze_sit', 'play_sit', 'sew_sit', 'wash_board', 'hang_line', 'fix_wheel', 'repair', 'crank', 'stir', 'skip_rope', 'lean_wall', 'unlock', 'wipe', 'eat', 'drink', 'pray', 'talk_2', 'sax', 'dance', 'dig', 'beg_', 'wipe_brow', 'tip_hat', 'nod', 'shrug', 'laugh')},
     'help_up': ['help_up'], 'helped_up': ['helped_up'],
+    # Robbed (from hands_up and back to it) and arrested
+    **{act: [act] for act in ('throw_wallet', 'throw_purse', 'arrest', 'arrested')},
     # Beside the words: 'gestures' in Content/Data/faces.json
     **{move: [move] for move in ('say_open', 'say_left', 'say_both', 'say_down', 'say_near', 'say_away', 'refuse', 'point')},
     # Fear: BCNPCLife.cpp, ChooseFear

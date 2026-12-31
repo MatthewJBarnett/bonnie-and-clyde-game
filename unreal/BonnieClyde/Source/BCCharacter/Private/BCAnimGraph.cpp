@@ -1431,8 +1431,11 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	/** And the other hand holds nearer, in the line of the barrel. */
 	float Slide = 0.f;
 	// Through the sights the comb lies at the cheek. From behind one sees whether the butt is in the hollow of the shoulder or goes through the collar.
-	const double ButtAhead = Frame->bFirstPerson ? 3.0 : 9.0;
+	const double ButtAhead = Frame->bFirstPerson ? 3.0 : 6.0;
+	// High up it moves outwards, off the neck and the hat.
+	const double Steep = Frame->bFirstPerson ? 0.0 : FMath::Clamp(FVector::DotProduct(Frame->AimDirection.GetSafeNormal(UE_SMALL_NUMBER, F), UpAxis), 0.0, 1.0);
 	const double ButtUp = Frame->bFirstPerson ? 11.0 : 5.5;
+	const double ButtIn = Frame->bFirstPerson ? 5.0 : -5.0 * Steep;
 
 	const FVector Aim = Frame->AimDirection.GetSafeNormal(UE_SMALL_NUMBER, F);
 	const FVector AimRight = FVector::CrossProduct(UpAxis, Aim).GetSafeNormal(UE_SMALL_NUMBER, R);
@@ -1450,7 +1453,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		Edit.Turn(Head, Around(UpAxis, More * -0.5f));
 		// Where the other hand belongs may still be too far for a short arm: round a little more, until it is there and not beside the wood.
 		const FVector Hold = (bLong ? Frame->ForeGrip : Grip.Fore) - FVector(Grip.ForeBack, 0.0, 0.0);
-		const FVector ForeAt = Edit.At(UpperArmR) - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock + Hold.X) + AimUp * (ButtUp + Hold.Z);
+		const FVector ForeAt = Edit.At(UpperArmR) - AimRight * ButtIn + Aim * (ButtAhead + Grip.Stock + Hold.X) + AimUp * (ButtUp + Hold.Z);
 		const double Arm = FVector::Dist(Edit.At(UpperArmL), Edit.At(LowerArmL)) + FVector::Dist(Edit.At(LowerArmL), Edit.At(HandL));
 		const float Short = static_cast<float>(FVector::Dist(Edit.At(UpperArmL), ForeAt) - Arm * 0.97 - 5.0);
 		const float Extra = FMath::Clamp(Short * 2.f, 0.f, 34.f) * AimWeight * HoldWeight * Free;
@@ -1471,7 +1474,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	FVector Aimed;
 	if (Grip.Stock > 0.f)
 	{
-		Aimed = Shoulder - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock - Back - FMath::Min(Kick * 4.5, 2.5)) + AimUp * ButtUp;
+		Aimed = Shoulder - AimRight * ButtIn + Aim * (ButtAhead + Grip.Stock - Back - FMath::Min(Kick * 4.5, 2.5)) + AimUp * ButtUp;
 	}
 	else if (bLong)
 	{
@@ -1490,7 +1493,10 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		Aimed = Eye + Aim * (ArmLength * (0.80 - 0.24 * High) - Kick * 6.0) + F * (16.0 * High) + AimRight * (Frame->bFirstPerson ? 2.0 : 11.0 - 4.0 * High) - AimUp * ((Frame->bFirstPerson ? 6.0 : 10.0) - Kick * 3.0);
 	}
 	// Ready: across the body, muzzle low and to the left. A pistol simply hangs from the arm.
-	const FVector Ready = Edit.At(Spine) + F * 20.0 + R * 13.0 + UpAxis * 13.0;
+	const double Reach = FMath::Clamp(ArmLength / 53.0, 0.7, 1.15);
+	// Before the chest, also when it bends forward in a crouch. Seen from the own eyes it stays where it was.
+	const FVector Ready = Edit.At(Spine) + (Frame->bFirstPerson ? F * 20.0 + R * 13.0 + UpAxis * 13.0
+		: F * (26.0 * Reach + FMath::Max(0.0, FVector::DotProduct(Edit.At(Chest) - Edit.At(Spine), F))) + R * (20.0 * Reach) + UpAxis * (10.0 * Reach));
 	const FVector ReadyWay = (F * 0.75 - R * 0.62 - UpAxis * 0.12).GetSafeNormal();
 	const FVector AimedWay = (Aim + AimUp * (Kick * (Grip.Stock > 0.f ? 0.07 : 0.2))).GetSafeNormal();
 	const float Up = bLong ? AimWeight : 1.f;
@@ -1520,8 +1526,9 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		// The mark lies on the underside of the wood; the middle of the hand is a little above the skin of the palm.
 		const FVector At = Held.TransformPosition((bLong ? Frame->ForeGrip : Grip.Fore) + FVector(-Grip.ForeBack - Slide, 0.0, bUnder ? 1.6 : 0.0));
 		// Under the fore-end, fingers up on the far side; or closed round the front grip, or round the fist that holds the pistol.
-		const FQuat Turn = bLong && Grip.bFrontGrip ? Frame->Hands.Turn(0, X * 0.85 + Y * 0.5, Y * 0.85 - X * 0.5)
-			: bLong ? Frame->Hands.Turn(0, X * 0.5 + Y * 0.75 + Z * 0.35, Z - Y * 0.25) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);
+		// The wrist stays below and beside the gun, so that the forearm goes neither through the drum nor through the tube.
+		const FQuat Turn = bLong && Grip.bFrontGrip ? Frame->Hands.Turn(0, X * 0.2 + Y * 0.5 + Z, Y * 0.2 - X * 0.5)
+			: bLong ? Frame->Hands.Turn(0, X * (0.5 - 0.5 * Up) + Y * (0.75 - 0.25 * Up) + Z * (0.35 + 0.5 * Up), Z * (1.0 - 0.5 * Up) - Y * (0.25 + 0.6 * Up)) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);
 		Edit.ReachArm(0, Frame->Hands.Wrist(0, At, Turn), Elbow - R * 0.5f, LeftWeight);
 		Edit.TurnHand(0, Turn, LeftWeight);
 	}

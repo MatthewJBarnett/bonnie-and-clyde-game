@@ -2776,6 +2776,14 @@ void ABCMissionRun::LockViewers(bool bOn)
 			}
 			Locked.AddUnique(Person);
 		}
+		// The partner of somebody who plays alone stands still as well, instead of walking to their place behind the player.
+		APawn* Partner = Def->bQuiet ? Cast<APawn>(FindActor(TEXT("partner"))) : nullptr;
+		IBCCharacterInterface* Beside = Cast<IBCCharacterInterface>(Partner);
+		if (Beside && !BCMissionWorld::PlayerOf(Partner) && !BCMissionWorld::VehicleOf(Partner))
+		{
+			Beside->SetMovementLocked(LockSource, true);
+			Locked.AddUnique(Partner);
+		}
 		return;
 	}
 	for (const TWeakObjectPtr<APawn>& Weak : Locked)
@@ -3042,6 +3050,19 @@ void ABCMissionRun::Speak(const FBCLineDef& Line)
 					Character->SetGazeTarget(Speaker);
 				}
 			}
+			if (bScene && Def->bQuiet && Scene.Shots.IsValidIndex(SceneShot))
+			{
+				// Who speaks looks at the other, who looks ahead: one whole face in the picture at any time. In the picture of somebody else both look at that one.
+				AActor* Shown = Scene.Shots[SceneShot].Look;
+				AActor* Two[] = { FindActor(TEXT("player")), FindActor(TEXT("partner")) };
+				for (int32 Index = 0; Index < 2; ++Index)
+				{
+					if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Two[Index]))
+					{
+						Character->SetGazeTarget(Shown && Shown != Two[0] && Shown != Two[1] ? Shown : Two[Index] == Speaker ? Two[1 - Index] : nullptr);
+					}
+				}
+			}
 		}
 	}
 	Dirty();
@@ -3089,6 +3110,11 @@ void ABCMissionRun::Gesture(AActor* Actor, FName Clip, AActor* Facing)
 	}
 	if (IBCAIPerson* Mind = Cast<IBCAIPerson>(Actor))
 	{
+		if (Clip == TEXT("nod"))
+		{
+			Mind->PlayPairClip(Clip, static_cast<float>(Actor->GetActorRotation().Yaw), true);
+			return;
+		}
 		EBCAIBehavior Behavior = EBCAIBehavior::Idle;
 		if (Clip == TEXT("talk") || Clip == TEXT("wave") || Clip == TEXT("point")) { Behavior = EBCAIBehavior::Talk; }
 		else if (Clip == TEXT("hands_up")) { Behavior = EBCAIBehavior::Surrender; }

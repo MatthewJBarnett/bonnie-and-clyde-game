@@ -15,6 +15,7 @@ import itertools
 import json
 import math
 import os
+import random
 import struct
 import sys
 import zlib
@@ -327,12 +328,14 @@ class Sheet:
     """Triangles by material, written as a GLB. Unreal X north, Y east, Z up in centimetres is glTF Z, -X, Y in metres."""
 
     def __init__(self, x, y, z):
-        self.at, self.slots = (x, y, z), {}
+        self.at, self.slots, self.colours = (x, y, z), {}, {}
 
     def slot(self, name):
         return self.slots.setdefault(name, (array.array('f'), array.array('f'), array.array('I'), array.array('f')))
 
-    def vertex(self, name, x, y, z, normal, uv=FAR):
+    def vertex(self, name, x, y, z, normal, uv=FAR, grown=(1.0, 1.0)):
+        # grown: how much bare soil and how much dry grass lies here, for the layers B and C of the ground (class Grown).
+        self.colours.setdefault(name, array.array('f')).extend((*grown, 1.0, 1.0))
         points, normals, _, places = self.slot(name)
         # Two sets of texture coordinates. The first counts metres of ground, two to a unit: no material reads it, but the engine reckons from it how sharp a picture has to be.
         # The second is the place on the road; when that stood first, every street got the smallest pictures there are.
@@ -353,7 +356,7 @@ class Sheet:
         for n, name in enumerate(names):
             points, normals, index, places = self.slots[name]
             low, high = [min(points[k::3]) for k in range(3)], [max(points[k::3]) for k in range(3)]
-            primitives.append(dict(attributes=dict(POSITION=add(points, 34962, 5126, 'VEC3', len(points) // 3, min=low, max=high), NORMAL=add(normals, 34962, 5126, 'VEC3', len(normals) // 3), TEXCOORD_0=add(array.array('f', (v / 2 + (points[i + 1] / 2 if i % 3 == 0 else 0) for i, v in enumerate(points) if i % 3 != 1)), 34962, 5126, 'VEC2', len(points) // 3), TEXCOORD_1=add(places, 34962, 5126, 'VEC2', len(places) // 2)),
+            primitives.append(dict(attributes=dict(POSITION=add(points, 34962, 5126, 'VEC3', len(points) // 3, min=low, max=high), NORMAL=add(normals, 34962, 5126, 'VEC3', len(normals) // 3), COLOR_0=add(self.colours[name], 34962, 5126, 'VEC4', len(points) // 3), TEXCOORD_0=add(array.array('f', (v / 2 + (points[i + 1] / 2 if i % 3 == 0 else 0) for i, v in enumerate(points) if i % 3 != 1)), 34962, 5126, 'VEC2', len(points) // 3), TEXCOORD_1=add(places, 34962, 5126, 'VEC2', len(places) // 2)),
                                    indices=add(index, 34963, 5125, 'SCALAR', len(index)), material=n))
         doc = dict(asset=dict(version='2.0', generator='bc/slice.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name='body', mesh=0)], meshes=[dict(name='body', primitives=primitives)],
                    materials=[dict(name=name) for name in names], buffers=[dict(byteLength=len(blob))], bufferViews=views, accessors=accessors)
@@ -363,7 +366,120 @@ class Sheet:
             f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(text) + 8 + len(blob)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
 
-def ground(heights, painted, tx, ty, step=STEP, lines=None):
+class Grown:
+    """What the painted map says about each metre of ground: soil, dry grass, green grass. Until 31 December the ground of a slice knew nothing of it and was a third dry grass and two thirds
+    soil everywhere. At the end of May, after rain, new grass comes up in patches between the stalks of last year, with bare earth between, on paths, at walls and under trees."""
+    BARE = dict(Packed=1.0, Soil_Red=.8, Soil_Brown=.8, Sand=1.0, Gravel=1.0, Mud=.8, Field=.75)
+    # What stands against them in the material: the 'A Amount' of MI_Ground (bc/stage.py).
+    GREEN = .6
+
+    def __init__(self):
+        self.maps = {name: self.read(name) for name in ('Grass_Lush', 'Grass_Dry', *self.BARE)}
+        self.known, self.shade = {}, {}
+        try:
+            self.trees()
+        except Exception as e:
+            warn(f'no bare earth under the trees: {e}')
+
+    @staticmethod
+    def read(name):
+        with open(os.path.join(DATA, 'World', f'weight_{name}.bcz'), 'rb') as f:
+            data = f.read()
+        width, height, size, delta, raw, packed = struct.unpack('<6i', data[4:28])
+        if data[:4] != b'BCZ1' or size != 1 or width != GRID:
+            raise RuntimeError(f'weight_{name}.bcz is not what it was')
+        return zlib.decompress(data[28:28 + packed]), delta == 1, {}
+
+    def trees(self):
+        """Metres round each trunk where little grows: more under an old tree."""
+        trunk = [p.get('trunk', 0) for p in read('World', 'scatter.json')['plants']]
+        with open(os.path.join(DATA, 'World', 'trees.bin'), 'rb') as f:
+            data = f.read()
+        count, _, tiles = struct.unpack('<3i', data[4:16])
+        for x, y, _, kind, _, _, scale, _, _ in struct.iter_unpack('<ffHBBBBBB', data[16 + 4 * (tiles * tiles + 1):]):
+            if kind >= len(trunk) or trunk[kind] < 14:
+                continue
+            reach = .9 + trunk[kind] * scale / 100 * .045
+            cx, cy = (x - ORIGIN) / 100, (y - ORIGIN) / 100
+            for ix in range(int(cx - reach), int(cx + reach) + 2):
+                for iy in range(int(cy - reach), int(cy + reach) + 2):
+                    bare = .85 * min(max(1.5 * (1 - math.hypot(ix - cx, iy - cy) / reach), 0), 1)
+                    if bare > self.shade.get((ix, iy), 0):
+                        self.shade[ix, iy] = bare
+
+    def value(self, name, ix, iy):
+        raw, delta, rows = self.maps[name]
+        if iy not in rows:
+            row = raw[iy * GRID:(iy + 1) * GRID]
+            rows[iy] = bytes(v & 255 for v in itertools.accumulate(row)) if delta else row
+        return rows[iy][ix] / 255.0
+
+    @staticmethod
+    def patches(x, y):
+        """0 to 1, soft, the same on every computer."""
+        def dice(i, j):
+            v = (i * 73856093 ^ j * 19349663) & 0xffffffff
+            v = (v ^ v >> 13) * 0x5bd1e995 & 0xffffffff
+            return ((v ^ v >> 15) & 0xffff) / 65535
+        i, j = math.floor(x), math.floor(y)
+        a, b = x - i, y - j
+        a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+        return (dice(i, j) * (1 - a) + dice(i + 1, j) * a) * (1 - b) + (dice(i, j + 1) * (1 - a) + dice(i + 1, j + 1) * a) * b
+
+    def at(self, ix, iy):
+        ix, iy = min(max(ix, 0), GRID - 1), min(max(iy, 0), GRID - 1)
+        if (ix, iy) not in self.known:
+            lush, dry = self.value('Grass_Lush', ix, iy), self.value('Grass_Dry', ix, iy)
+            bare = min(sum(self.value(name, ix, iy) * share for name, share in self.BARE.items()), .97)
+            # Of what grows, so much is green: from next to nothing to three quarters, in patches of 5 and 17 metres. The rest is a third soil and two thirds last year's grass.
+            wet = .42 * lush / max(lush + dry, .001) + 1.5 * (.62 * self.patches(ix / 17, iy / 17) + .38 * self.patches(ix / 5 + 7, iy / 5) - .5)
+            share, grows = min(max(.40 + wet, .04), .78), (lush + dry) * (1 - self.shade.get((ix, iy), 0))
+            bare = min(bare + (lush + dry - grows) + grows * (1 - share) * .34, .97)
+            green = max(grows * share, .02)
+            # The material takes the third power of its amounts.
+            self.known[ix, iy] = tuple(min(self.GREEN * (part / green) ** (1 / 3), 1.0) for part in (bare, grows * (1 - share) * .66))
+        return self.known[ix, iy]
+
+
+def weeds(plan, posts=()):
+    """What nobody pulls out: in the joints and along both edges of pavements, at the foot of posts and fences. Name of a model -> [(x, y, z, yaw, size)] in centimetres.
+    posts: (x, y, z). The plan of the town already puts weeds at the walls."""
+    dice, out = random.Random(29), {}
+
+    def grow(x, y, z, small, large, kinds):
+        out.setdefault(dice.choice(kinds), []).append((x, y, z, dice.uniform(0, 360), dice.uniform(small, large)))
+    low, tall = ('grass_dust', 'weed_pigweed', 'grass_short_a'), ('grass_bluestem_b', 'grass_bluestem_b', 'grass_bluestem_a', 'weed_dock')
+    for name, sheet in walks(plan):
+        points, normals, _, places = sheet.slots['Walk']
+        # Rows of a pavement, seven points each: 3 is the inner end of the kerb, 4 the edge towards the houses (walks()).
+        for k in range(0, len(points) // 3):
+            # Only what looks up; the faces of the kerb go down into the ground.
+            if normals[3 * k + 1] < .9:
+                continue
+            across, half = places[2 * k], places[2 * k + 1]
+            # Sheet turns the axes; this is the way back.
+            x, y, z = points[3 * k + 2] * 100 + sheet.at[0], -points[3 * k] * 100 + sheet.at[1], points[3 * k + 1] * 100 + sheet.at[2]
+            kerb, edge = abs(abs(across) - half - .03) < .004, abs(across) - half > 1.2
+            clump = Grown.patches(x / 420, y / 420)
+            if kerb and clump > .62 and dice.random() < .30:
+                # The slabs of the picture are 120 cm wide and lie on the grid of the world. The next point is the edge of the same row.
+                t = dice.uniform(.3, .7)
+                x, y = x + ((points[3 * k + 5] - points[3 * k + 2]) * 100) * t, y - ((points[3 * k + 3] - points[3 * k]) * 100) * t
+                if dice.random() < .5:
+                    x = round(x / 120) * 120.0
+                else:
+                    y = round(y / 120) * 120.0
+                grow(x, y, z - 1, .12, .28, low)
+            elif edge and clump > .35 and dice.random() < .32:
+                grow(x + dice.uniform(-14, 14), y + dice.uniform(-14, 14), z - 4, .25, .55, low + tall[:1])
+    for x, y, z in posts:
+        for _ in range(dice.choice((0, 1, 2, 2, 3))):
+            way = dice.uniform(0, 6.283)
+            grow(x + 17 * math.cos(way), y + 17 * math.sin(way), z - 2, .35, .75, tall)
+    return out
+
+
+def ground(heights, painted, tx, ty, step=STEP, lines=None, grown=None):
     """One tile. Vertices are shared inside a material and repeated between two."""
     x, y = ORIGIN + (tx + TILE / 2) * 100, ORIGIN + (ty + TILE / 2) * 100
     sheet, known = Sheet(x, y, round(heights.near(x, y))), {}
@@ -383,7 +499,7 @@ def ground(heights, painted, tx, ty, step=STEP, lines=None):
         if key not in known:
             gx, gy = at(ix - 1, iy) - at(ix + 1, iy), at(ix, iy - 1) - at(ix, iy + 1)
             size = math.sqrt(gx * gx + gy * gy + 40000.0)
-            known[key] = sheet.vertex(name, ORIGIN + ix * 100, ORIGIN + iy * 100, height(ix, iy), (gx / size, gy / size, 200.0 / size), lines.get((ix, iy), FAR))
+            known[key] = sheet.vertex(name, ORIGIN + ix * 100, ORIGIN + iy * 100, height(ix, iy), (gx / size, gy / size, 200.0 / size), lines.get((ix, iy), FAR), grown.at(ix, iy) if grown and name == 'Ground' else (1.0, 1.0))
         return known[key]
     for ix in range(tx, tx + TILE, step):
         for iy in range(ty, ty + TILE, step):
@@ -464,7 +580,7 @@ def walks(plan):
             def close(end, way):
                 """The face at the end of a pavement, where a street comes in."""
                 (x0, y0), (x1, y1), z, (dx, dy) = end
-                q = [sheet.vertex('Walk', x, y, h, (dx * way, dy * way, 0), (side * u / 100, half / 100)) for x, y, h, u in ((x0, y0, z - 42, half), (x0, y0, z, half), (x1, y1, z, wide), (x1, y1, z - 42, wide))]
+                q = [sheet.vertex('Walk', x, y, h, (dx * way, dy * way, 0), (side * u / 100, half / 100), (1.0, float(u == wide))) for x, y, h, u in ((x0, y0, z - 42, half), (x0, y0, z, half), (x1, y1, z, wide), (x1, y1, z - 42, wide))]
                 sheet.slot('Walk')[2].extend((q[0], q[1], q[2], q[0], q[2], q[3]) if side * way > 0 else (q[0], q[2], q[1], q[0], q[3], q[2]))
             for k, p in enumerate(line):
                 a, b = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
@@ -480,7 +596,7 @@ def walks(plan):
                 top = p[2] + KERB + 0.35 * (n % 4)
                 # Face of the kerb, its round edge, the walk with a fall of two centimetres to the street, and the edge towards the house.
                 rows = [(half, top - 42, (-nx, -ny, 0)), (half, top - 3, (-nx, -ny, 0)), (half, top - 3, (-nx * .8, -ny * .8, .6)), (half + 3, top - .4, (-nx * .2, -ny * .2, .98)), (wide, top + 2, (0, 0, 1.0)), (wide, top + 2, (nx, ny, 0)), (wide, top - 60, (nx, ny, 0))]
-                now = [sheet.vertex('Walk', *at(off), z, normal, (side * off / 100, half / 100)) for off, z, normal in rows]
+                now = [sheet.vertex('Walk', *at(off), z, normal, (side * off / 100, half / 100), (1.0, float(off == wide))) for off, z, normal in rows]
                 if before:
                     index = sheet.slot('Walk')[2]
                     for i in (0, 2, 3, 5):
@@ -587,6 +703,11 @@ def terrace(heights, painted, tx, ty, spawn, slots):
 def lay_ground(plan, heights, spawn, slots):
     """Sheets, and boxes for every sheet that fails. After three failures in a row the importer is not asked again."""
     painted, closely, sheets, terraces, failures = {}, None, 0, 0, 0
+    grown = None
+    try:
+        grown = Grown()
+    except Exception as e:
+        warn(f'the ground is the same everywhere: {e}')
     lines, finely = {}, {}
     try:
         os.makedirs(WORK, exist_ok=True)
@@ -607,7 +728,7 @@ def lay_ground(plan, heights, spawn, slots):
             if failures < 3:
                 try:
                     fine = closely is not None and (tx, ty) in plan.fine
-                    sheet = ground(heights, closely if fine else painted, tx, ty, 1 if fine else STEP, finely if fine else lines)
+                    sheet = ground(heights, closely if fine else painted, tx, ty, 1 if fine else STEP, finely if fine else lines, grown)
                     put(spawn, name, sheet, import_sheet(name, sheet, slots, plan.folder))
                     sheets, failures = sheets + 1, 0
                     if sheets % 40 == 0:

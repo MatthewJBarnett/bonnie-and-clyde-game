@@ -27,6 +27,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -34,6 +35,7 @@
 #include "MotionWarpingComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 
@@ -658,7 +660,7 @@ bool ABCCharacter::PlayPairClip(FName Clip, float Yaw, bool bPlay)
 {
 	const UBCAnimSet* Set = Appearance->GetAnimSet();
 	const IBCCombatantInterface* Combatant = GetCombatant();
-	if (!HasAuthority() || !Set || !Set->Find(Clip) || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Seat.Vehicle || (Clip == HelpUp && !CanAct()))
+	if (!HasAuthority() || !Set || !Set->Find(Clip) || !Combatant || (Combatant->GetCondition() != EBCCondition::Able && !(Clip == TEXT("arrested") && Combatant->GetCondition() == EBCCondition::Surrendered)) || Seat.Vehicle || (Clip == HelpUp && !CanAct()))
 	{
 		return false;
 	}
@@ -917,6 +919,12 @@ void ABCCharacter::OnTraverseStarted(EBCTraverse Kind)
 		return;
 	}
 	TraverseStart = GetWorld()->GetTimeSeconds();
+	if (UBCAudioServiceBase* Audio = Kind == EBCTraverse::Vault || Kind == EBCTraverse::Climb ? UBCAudioServiceBase::Get(this) : nullptr)
+	{
+		// Hands and coat on the fence.
+		Audio->PlayAt(TEXT("cloth"), GetActorLocation(), 1.6f);
+		Audio->PlayAt(TEXT("scuff"), GetActorLocation(), 2.f, 0.9f);
+	}
 	if (HasAuthority())
 	{
 		RaiseEvent(BCCharacterTags::Traverse, nullptr, this, FName(TraverseName(Kind)), 0.f);
@@ -1812,12 +1820,12 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 	{
 		return;
 	}
-	const bool bPair = ClipRep.Clip == HelpUp || ClipRep.Clip == HelpedUp;
+	const bool bPair = ClipRep.Clip == HelpUp || ClipRep.Clip == HelpedUp || IsBeingArrested();
 	if (bPair && (bFresh || GetServerTime() - ClipRep.StartTime < 1.f))
 	{
 		// Every machine turns them, also that of the player who is turned.
 		SetActorRotation(FRotator(0.0, ClipRep.WarpRotation.Yaw, 0.0));
-		PairUntil = GetWorld()->GetTimeSeconds() + 1.45;
+		PairUntil = GetWorld()->GetTimeSeconds() + (IsBeingArrested() ? 3.0 : 1.45);
 	}
 	if (ClipRep.bWarp)
 	{
@@ -1826,6 +1834,19 @@ void ABCCharacter::PlayClipLocal(bool bFresh)
 	// The latency itself is not worth skipping frames for; a late joiner starts where the clip is now.
 	const float Age = bFresh ? 0.f : GetServerTime() - ClipRep.StartTime;
 	PlayLocal(ClipRep.Clip, ClipRep.bUpperBody, ClipRep.bLoop, ClipRep.Rate, Age > 0.5f ? Age : 0.f);
+	const bool bGrip = ClipRep.Clip == TEXT("arrested");
+	if (Age <= 0.5f && (bGrip || ClipRep.Clip == TEXT("cuffed")))
+	{
+		// With the officer's grip they click when both hands are behind the back.
+		GetWorldTimerManager().SetTimer(CuffTimer, FTimerDelegate::CreateWeakLambda(this, [this, Clip = ClipRep.Clip]()
+		{
+			UBCAudioServiceBase* Audio = ClipRep.Clip == Clip ? UBCAudioServiceBase::Get(this) : nullptr;
+			if (Audio)
+			{
+				Audio->PlayAt(TEXT("handcuffs"), GetActorLocation());
+			}
+		}), bGrip ? 2.35f : 0.25f, false);
+	}
 }
 
 // ---------------------------------------------------------------- between door and seat
@@ -2681,6 +2702,7 @@ void ABCCharacter::OnCustodyChanged(EBCCustody Custody)
 	else
 	{
 		StopClip(TEXT("cuffed"));
+		StopClip(TEXT("arrested"));
 	}
 }
 

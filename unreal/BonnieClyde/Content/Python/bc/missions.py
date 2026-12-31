@@ -97,7 +97,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
         for s in group or []:
             made.add(s.get('key'))
             made.update(f"{s.get('key')}_{n}" for n in range(s.get('count') or 0))
-    is_key = lambda k: k is None or k in made or k in cast or k in companions or k in ('player', 'partner')
+    is_key = lambda k: k is None or k in made or k in cast or k in companions or k in ('player', 'partner') or str(k).startswith('giver_')   # giver_<job>: whoever waits there already
 
     def place(i, at):
         if at is None:

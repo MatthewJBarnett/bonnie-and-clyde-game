@@ -844,7 +844,8 @@ void ABCPlayerController::UpdateFade()
 	const IBCLawInterface* Law = BCTestMap::IsTownGame(GetWorld()) ? IBCLawInterface::Get(GetWorld()) : nullptr;
 	const bool bCuffed = Law && PlayerState && Law->GetCustody(PlayerState) == EBCCustody::Held;
 	CuffedFor = bCuffed ? CuffedFor + FMath::Min(GetWorld()->GetDeltaSeconds(), 0.1f) : 0.f;
-	const bool bJail = CuffedFor > 4.4f;
+	// With an officer who takes hold of them it is over sooner: dark as soon as the handcuffs have clicked.
+	const bool bJail = CuffedFor > (HomeCharacter->IsBeingArrested() ? 2.6f : 4.4f);
 	const bool bWant = HomeCharacter->GetCondition() == EBCCondition::Dead || HomeCharacter->IsHeldForGround() || bJail;
 	if (bWant != bFaded)
 	{

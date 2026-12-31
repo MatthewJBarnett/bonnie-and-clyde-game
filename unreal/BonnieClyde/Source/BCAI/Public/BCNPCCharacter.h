@@ -147,7 +147,12 @@ public:
 	/** Any machine. Their money is gone; nobody is robbed twice. */
 	bool IsRobbed() const { return (Taken & 1) != 0; }
 	/** Server. Held at gunpoint: the wallet falls on the ground, and whoever walks over it has it. */
-	bool ThrowWallet(APawn* By);
+	bool ThrowWallet(APawn* By, bool bFromHand = false);
+	/** Server. The clip before it: one hand stays up, the other takes the money out. ThrowWallet with bFromHand is due after WalletInHand seconds. False: no clip, or they cannot now. */
+	bool BeginThrow(const APawn* By);
+	/** Server. The gun looks elsewhere before the money is in the hand. */
+	void StopThrow();
+	static constexpr float WalletInHand = 0.55f;
 	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const override;
 	virtual bool DoAction(FName Action, APawn* By) override;
 	virtual void Say(const FString& Line) override;
@@ -255,6 +260,9 @@ private:
 	bool bWaitsForGround = false;
 	void MarkTaken(uint8 Bits);
 	int32 PurseCents() const;
+	bool MayThrowWallet(const APawn* By) const;
+	/** On the ground, a metre before whoever holds the gun when they are close; never behind a wall, on a roof, on a counter or under a car. */
+	FVector WalletPlace(const APawn* By) const;
 	bool MayAct(const APawn* By) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "AI") TObjectPtr<UStaticMeshComponent> StandIn;

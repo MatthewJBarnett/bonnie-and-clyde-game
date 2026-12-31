@@ -23,6 +23,7 @@ const RULES = [
   [/^amb_/, { v: .5, b: 'ambience', r: 12, m: 130, p: 0, pr: 7 }], [/^applause/, { v: .4, b: 'ambience', r: 12, m: 130 }], [/^thunder/, { v: 1.3, b: 'ambience', r: 400, m: 9000, pr: 9 }], [/^thunder_far/, { v: .8, pr: 7 }], [/^tornado/, { v: 1.2, b: 'ambience', r: 60, m: 900, pr: 9 }],
   [/^ui_/, { v: .32, b: 'interface', p: .02, pr: 9, cd: .03, m: 0 }], [/^ui_hover/, { v: .12 }], [/^ui_star/, { v: .5 }], [/^(radio_|record_)/, { v: .16, r: 3, m: 25, b: 'radio' }], [/^say_/, { v: .8, r: 3, m: 25, p: 0, b: 'radio', pr: 7 }],
   [/^heartbeat/, { v: .55, p: 0, m: 0, pr: 8 }], [/^breath$/, { v: .3, r: 3, m: 25 }], [/^focus_/, { v: .5, m: 0, pr: 9 }], [/^tinnitus/, { v: .12, p: 0, m: 0, pr: 9 }], [/^mus_/, { v: .7, p: 0, pr: 10, b: 'music', m: 0, cd: 0 }], [/^sting_/, { v: .75, p: 0, pr: 10, b: 'music', m: 0, cd: .5 }],
+  [/^wallet_drop/, { v: .32, r: 3, m: 60, p: .07, pr: 5, lim: 4 }], [/^gun_drop/, { v: .42, r: 3, m: 60, p: .07, pr: 5, lim: 4 }], [/^camera_press/, { v: .55, r: 4, m: 60, pr: 6, lim: 2 }],
 ];
 /** Falloff shapes, metres. A sound uses the one whose range is nearest to its own; m 0 is not placed in the world at all. */
 export const SHAPES = [

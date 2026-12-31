@@ -220,6 +220,9 @@ private:
 	TWeakObjectPtr<APawn> Robber;
 	float TellAt = 0.f;
 	float RunAt = 0.f;
+	/** Since when the hand is on its way to the money; 0: it is not. */
+	float ThrowSince = 0.f;
+	void StopThrow();
 	/** Told a player to drop the gun. Then putting it away ends the fight. */
 	bool bToldGun = false;
 	bool bStarted = false;

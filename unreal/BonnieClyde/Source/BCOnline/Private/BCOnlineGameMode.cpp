@@ -239,7 +239,8 @@ void ABCOnlineGameMode::ParkTestCars()
 	if (Bank && Game.Sections.IsEmpty() && FindTownStart(Begin) && Map->FindNearestRoad(Bank->Position, 6000.f, Street))
 	{
 		const FVector Ahead = Street.Direction.GetSafeNormal2D();
-		Street.Position += Ahead * FVector::DotProduct(Begin.GetLocation() - Street.Position, Ahead);
+		// Always from the same point, also when the start itself had to move a step: the first scene (opening_grapevine.js) is written around the Ford.
+		Street.Position += Ahead * (FVector::DotProduct(Begin.GetLocation() - Street.Position, Ahead) < 0.0 ? -3000.0 : 3000.0);
 		// At the kerb of this street and not in the mouth of another.
 		const auto IsHere = [Map, &Street](const FVector& Curb)
 		{
@@ -251,7 +252,7 @@ void ABCOnlineGameMode::ParkTestCars()
 		const FVector Right(-Along.Y, Along.X, 0.0);
 		const double Side = FVector::DotProduct(Begin.GetLocation() - Street.Position, Right) >= 0.0 ? 1.0 : -1.0;
 		int32 Parked = 0;
-		for (const double Way : { 450.0, -450.0, 1100.0, -1100.0, 1750.0, -1750.0, 2400.0 })
+		for (const double Way : { 450.0, 1750.0, -1100.0, 1100.0, -1750.0, 2400.0 })
 		{
 			const FVector Curb = Street.Position + Along * Way + Right * Side * FMath::Max(0.0, Street.HalfWidth - 110.0);
 			const FQuat Turn = (Along * Side).ToOrientationQuat();

@@ -19,6 +19,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -504,7 +505,9 @@ bool ABCBag::OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessag
 ABCPickup::ABCPickup()
 {
 	bReplicates = true;
-	PrimaryActorTick.bCanEverTick = false;
+	// Only while it flies.
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 	SetNetUpdateFrequency(2.f);
 	SetNetCullDistanceSquared(FMath::Square(6000.f));
 	NetDormancy = DORM_DormantAll;
@@ -524,6 +527,62 @@ void ABCPickup::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetim
 	DOREPLIFETIME(ABCPickup, Item);
 	DOREPLIFETIME(ABCPickup, Count);
 	DOREPLIFETIME(ABCPickup, Label);
+	DOREPLIFETIME(ABCPickup, ThrownAt);
+	DOREPLIFETIME(ABCPickup, Thrower);
+}
+
+namespace BCThrown
+{
+	/** Seconds of the clips throw_wallet and throw_purse from the thing in the hand (0.55) to the open hand (0.92), and of the flight. */
+	constexpr float InHand = 0.37f;
+	constexpr float Flight = 0.33f;
+	/** Then it lies there for a moment before anybody can have it. */
+	constexpr float Lies = 0.15f;
+}
+
+void ABCPickup::ThrowFrom(AActor* InThrower)
+{
+	Thrower = InThrower;
+	ThrownAt = ServerTime(InThrower);
+}
+
+bool ABCPickup::IsInTheAir() const
+{
+	return ServerTime(this) - ThrownAt < BCThrown::InHand + BCThrown::Flight;
+}
+
+void ABCPickup::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const float Age = ServerTime(this) - ThrownAt;
+	if (Age >= BCThrown::InHand + BCThrown::Flight)
+	{
+		Body->SetRelativeLocation(BodyRest);
+		SetActorTickEnabled(false);
+		if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+		{
+			Audio->PlayAt(TEXT("wallet_drop"), GetActorLocation());
+		}
+		return;
+	}
+	if (Age < BCThrown::InHand || HandPlace.IsZero())
+	{
+		const ACharacter* Person = Cast<ACharacter>(Thrower.Get());
+		const USkeletalMeshComponent* Mesh = Person ? Person->GetMesh() : nullptr;
+		if (Mesh && Mesh->DoesSocketExist(TEXT("hand_r")))
+		{
+			// In the palm: half the way to the middle finger.
+			const FVector Hand = Mesh->GetSocketLocation(TEXT("hand_r"));
+			HandPlace = Mesh->DoesSocketExist(TEXT("finger2_r")) ? (Hand + Mesh->GetSocketLocation(TEXT("finger2_r"))) * 0.5 : Hand;
+		}
+		else if (HandPlace.IsZero())
+		{
+			HandPlace = Person ? Person->GetActorLocation() + Person->GetActorForwardVector() * 45.0 : GetActorLocation();
+		}
+	}
+	const double Share = FMath::Clamp((Age - BCThrown::InHand) / BCThrown::Flight, 0.f, 1.f);
+	const FVector Place = FMath::Lerp(HandPlace, GetActorLocation(), Share) + FVector(0.0, 0.0, FMath::Sin(Share * UE_DOUBLE_PI) * 22.0);
+	Body->SetWorldLocation(Place + BodyRest);
 }
 
 void ABCPickup::Setup(FName InId, FName InItem, int32 InCount, const FText& InLabel)
@@ -538,10 +597,22 @@ void ABCPickup::BeginPlay()
 {
 	Super::BeginPlay();
 	OnRep_Item();
+	const bool bFlies = IsInTheAir();
+	if (bFlies)
+	{
+		BodyRest = Body->GetRelativeLocation();
+		SetActorTickEnabled(true);
+		Tick(0.f);
+	}
+	if (UBCAudioServiceBase* Audio = !bFlies && Item.IsNone() && PickupId.IsNone() && GetWorld()->GetTimeSeconds() > 5.0 ? UBCAudioServiceBase::Get(this) : nullptr)
+	{
+		// Somebody has thrown it down. What lies there since before is too far away to be heard when it appears.
+		Audio->PlayAt(TEXT("wallet_drop"), GetActorLocation());
+	}
 	if (HasAuthority() && PickupId.IsNone())
 	{
 		// A moment on the ground first, so that one sees it fall.
-		GetWorldTimerManager().SetTimer(TouchTimer, this, &ABCPickup::LetTouch, 0.5f, false);
+		GetWorldTimerManager().SetTimer(TouchTimer, this, &ABCPickup::LetTouch, bFlies ? BCThrown::InHand + BCThrown::Flight + BCThrown::Lies : 0.5f, false);
 	}
 }
 
@@ -576,6 +647,10 @@ void ABCPickup::OnRep_Item()
 
 void ABCPickup::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const
 {
+	if (IsInTheAir())
+	{
+		return;
+	}
 	FBCInteractOption& Take = Out.AddDefaulted_GetRef();
 	Take.Action = TEXT("take");
 	Take.Label = FText::FromString(TEXT("Take"));
@@ -585,7 +660,7 @@ void ABCPickup::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& O
 
 bool ABCPickup::OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage)
 {
-	if (bTaken || !By)
+	if (bTaken || !By || IsInTheAir())
 	{
 		return false;
 	}

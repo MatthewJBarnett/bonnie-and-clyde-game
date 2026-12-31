@@ -10,7 +10,9 @@
 #include "Camera/PlayerCameraManager.h"
 #include "CineCameraActor.h"
 #include "CineCameraComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/PostProcessVolume.h"
 #include "Engine/World.h"
@@ -21,6 +23,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "UObject/UObjectIterator.h"
 
 namespace
 {
@@ -69,6 +72,7 @@ TStatId UBCMissionCinema::GetStatId() const
 void UBCMissionCinema::Deinitialize()
 {
 	Camera = nullptr;
+	Board = nullptr;
 	Print = nullptr;
 	Super::Deinitialize();
 }
@@ -132,7 +136,13 @@ void UBCMissionCinema::Tick(float DeltaTime)
 
 	// Between two places the screen is dark until the scene is ready, but never for long.
 	const FBCStageDef* Stage = Run ? Run->GetStage() : nullptr;
-	const bool bWaiting = Stage && Stage->Type == EBCStageType::Cutscene && Stage->Teleport.IsSet() && Run->Scene.Serial == 0 && Run->Phase == EBCRunPhase::Playing;
+	const bool bQuiet = Run && Run->GetDef() && Run->GetDef()->bQuiet;
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player);
+	// A new game: dark from the page of the characters to the first picture, not a second of play in between.
+	const bool bDue = DueFor < 14.f && !Run && Missions && Missions->IsOpeningDue() && Screen && !Screen->IsInTitle() && Screen->GetPage() == EBCUIPage::None;
+	DueFor += bDue ? DeltaTime : 0.f;
+	const bool bWaiting = bDue || (Stage && Stage->Type == EBCStageType::Cutscene && Run->Phase == EBCRunPhase::Playing
+		&& (((Stage->Teleport.IsSet() || bQuiet) && Run->Scene.Serial == 0) || (bQuiet && Run->GetServerTime() < Run->Scene.Start)));
 	BlackFor = bWaiting ? BlackFor + DeltaTime : 0.f;
 	const bool bWantBlack = bWaiting && BlackFor < 14.f;
 	if (bWantBlack != bBlack)
@@ -184,6 +194,8 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 	}
 	Showing = Run.Scene.Serial;
 	ShowingRun = Run.Serial;
+	bQuietOne = Run.GetDef() && Run.GetDef()->bQuiet;
+	bLastShot = false;
 	ShotIndex = INDEX_NONE;
 
 	if (IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(&Player))
@@ -204,7 +216,11 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 		UI->SetHudHidden(Source, true, true);
 		const bool bJustBegun = Run.GetServerTime() - Run.Scene.Start < 3.f;
 		// The first scene opens under the name of the chapter, which has the date with it: one card, not two.
-		if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty() && !BCTestMap::IsTownGame(World))
+		if (bJustBegun && bQuietOne)
+		{
+			UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS 1933"), FString(), 4.f);
+		}
+		else if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty() && !BCTestMap::IsTownGame(World))
 		{
 			UI->ShowTitleCard(Run.Scene.Title, FString(), 3.5f);
 		}
@@ -237,15 +253,26 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 
 void UBCMissionCinema::Close(APlayerController* Player)
 {
+	// The first scene of a game lets go softly after its last picture. Skipped before that, the camera would fly through the houses: a cut out of the dark.
+	const bool bSlowly = bQuietOne && bLastShot;
+	const bool bSkipped = bQuietOne && !bLastShot;
+	if (bSkipped && Player && Player->PlayerCameraManager)
+	{
+		Player->PlayerCameraManager->StartCameraFade(1.f, 0.f, 0.5f, FLinearColor::Black, false, false);
+	}
 	Showing = 0;
 	ShotIndex = INDEX_NONE;
+	if (IsValid(Board))
+	{
+		Board->SetIntensity(0.f);
+	}
 	if (!Player)
 	{
 		return;
 	}
 	if (IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player))
 	{
-		Controls->SetCameraOverride(nullptr, 0.55f);
+		Controls->SetCameraOverride(nullptr, bSkipped ? 0.f : bSlowly ? 1.1f : 0.55f);
 		Controls->SetInputBlocked(Source, false);
 	}
 	else if (APawn* Pawn = Player->GetPawn())
@@ -285,7 +312,7 @@ FVector UBCMissionCinema::LookPoint(const FBCMissionShot& Shot) const
 	const AActor* Actor = Shot.Look;
 	if (!IsValid(Actor))
 	{
-		return FVector(Shot.LookPosition) + FVector(0.0, 0.0, FMath::IsNearlyZero(Shot.LookUp) ? 130.0 : 20.0);
+		return FVector(Shot.LookPosition) + FVector(0.0, 0.0, FMath::IsNearlyZero(Shot.LookUp) ? 130.0 : 20.0 + Shot.LookUp);
 	}
 	if (const ACharacter* Person = Cast<ACharacter>(Actor))
 	{
@@ -322,6 +349,7 @@ void UBCMissionCinema::Film(APlayerController& Player, const ABCMissionRun& Run,
 	}
 	const FBCMissionShot& Shot = Scene.Shots[Index];
 	const bool bCut = Index != ShotIndex;
+	bLastShot = Index == Scene.Shots.Num() - 1;
 	ShotIndex = Index;
 
 	const FVector StandNow = StandPoint(Shot);
@@ -367,6 +395,33 @@ void UBCMissionCinema::Film(APlayerController& Player, const ABCMissionRun& Run,
 			Focal = FMath::Clamp(Base * Pull, 14.f, 135.f);
 		}
 		Focus = static_cast<float>(Distance * Pull);
+		const double Near = Distance * Pull;
+		const bool bLit = bQuietOne && Near < 500.0 && !BCMissionWorld::IsNight(GetWorld());
+		if (bLit && !IsValid(Board))
+		{
+			Board = NewObject<USpotLightComponent>(Camera, NAME_None, RF_Transient);
+			Board->SetMobility(EComponentMobility::Movable);
+			Board->SetupAttachment(Camera->GetRootComponent());
+			Board->SetIntensityUnits(ELightUnits::Candelas);
+			Board->SetAttenuationRadius(700.f);
+			Board->SetInnerConeAngle(20.f);
+			Board->SetOuterConeAngle(42.f);
+			Board->SetSourceRadius(45.f);
+			Board->SetCastShadows(false);
+			Board->RegisterComponent();
+		}
+		if (IsValid(Board))
+		{
+			float Sun = 0.f;
+			for (TObjectIterator<UDirectionalLightComponent> Light; Light; ++Light)
+			{
+				Sun = Light->GetWorld() == GetWorld() && Light->IsVisible() ? FMath::Max(Sun, Light->Intensity) : Sun;
+			}
+			// A quarter of the sun at the faces, whatever the weather makes of it. Candelas: lux times metres squared.
+			const float Metres = static_cast<float>(Near / 100.0);
+			Board->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -60.0), FRotator(FMath::RadiansToDegrees(FMath::Atan2(60.0, Near)), 0.0, 0.0));
+			Board->SetIntensity(bLit ? 0.25f * Sun * FMath::Square(Metres) : 0.f);
+		}
 		if (Player.PlayerCameraManager)
 		{
 			// Nothing of the last picture may be blended into this one.

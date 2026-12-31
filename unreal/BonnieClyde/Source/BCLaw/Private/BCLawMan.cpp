@@ -412,6 +412,8 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 		Combatant->SetHolstered(Target.bGaveUp && Metres < 4.0);
 	}
 	const double Reach = Ride ? 2.8 : 2.0;
+	// On foot they come close enough to take hold of them, see BCPair::Arrest. Whoever cannot get there arrests from where they are, as before.
+	const double Near = Ride ? Reach : 1.2;
 	if (!Ride && Metres < 14.0 && Time - Target.ArrestTouched < 1.5 && Target.Captor.IsValid() && Target.Captor.Get() != Pawn.Get())
 	{
 		// One has hold of them, and two do not cuff faster: the others stand round at a few steps instead of all on one spot.
@@ -426,7 +428,7 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 		}
 		return;
 	}
-	if (Metres > Reach)
+	if (Metres > Near)
 	{
 		const double Lead = Ride ? 0.0 : FMath::Clamp(Metres / 6.0, 0.0, 1.2);
 		Order(Metres > 5.0 ? EBCManTask::Run : EBCManTask::Walk, Quarry->GetActorLocation() + Velocity * Lead, nullptr);

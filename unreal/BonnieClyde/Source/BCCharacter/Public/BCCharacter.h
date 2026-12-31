@@ -208,6 +208,8 @@ public:
 	bool CanAct() const;
 	bool IsRagdoll() const { return bRagdoll; }
 	virtual bool IsHeldForGround() const override { return bHoldForGround; }
+	/** An officer has hold of them: BCPair::Arrest. On every machine. */
+	bool IsBeingArrested() const { return ClipRep.Clip == TEXT("arrested"); }
 	/** Product of all speed factors, wounds included. */
 	float GetSpeedScale() const;
 	bool HasFreeVault() const { return bFreeVault; }
@@ -518,6 +520,8 @@ private:
 	FBCReach Reach;
 	/** Hand in hand with somebody until then: nobody walks away with the arm of the other. */
 	double PairUntil = 0.0;
+	/** The click of the handcuffs, on every machine. */
+	FTimerHandle CuffTimer;
 	/** The last blow, as this machine knows it: gives a fall its direction. */
 	FVector LastBlow = FVector::ZeroVector;
 	double LastBlowTime = -100.0;

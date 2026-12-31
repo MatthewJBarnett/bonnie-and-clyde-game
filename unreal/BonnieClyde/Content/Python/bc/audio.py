@@ -321,6 +321,12 @@ def _build(missions):
     source = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'SourceArt', 'audio')
     with open(os.path.join(source, 'manifest.json'), encoding='utf-8') as file:
         manifest = json.load(file)
+    # Our own few sounds come from another branch, with a list of their own: manifest_*.json.
+    for name in sorted(os.listdir(source)):
+        if name.startswith('manifest_') and name.endswith('.json'):
+            with open(os.path.join(source, name), encoding='utf-8') as file:
+                known = {sound['id'] for sound in manifest['sounds']}
+                manifest['sounds'] += [sound for sound in json.load(file)['sounds'] if sound['id'] not in known]
     waves, stamps = import_waves(source, manifest)
     classes, shapes, spaces = build_classes(), build_shapes(manifest), build_spaces()
     lost = None

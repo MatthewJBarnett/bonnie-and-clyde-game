@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Net/UnrealNetwork.h"
 
@@ -179,6 +180,10 @@ void ABCWeaponPickup::BeginPlay()
 {
 	Super::BeginPlay();
 	ShowModel();
+	if (UBCAudioServiceBase* Audio = GetWorld()->GetTimeSeconds() > 5.0 ? UBCAudioServiceBase::Get(this) : nullptr)
+	{
+		Audio->PlayAt(TEXT("gun_drop"), GetActorLocation());
+	}
 	if (HasAuthority())
 	{
 		Touch->OnComponentBeginOverlap.AddDynamic(this, &ABCWeaponPickup::OnTouched);

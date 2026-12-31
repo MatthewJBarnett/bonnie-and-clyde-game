@@ -1410,6 +1410,24 @@ AActor* UBCInteractionSubsystem::SpawnBag(const FBCBagContents& Contents, const 
 	return Bag;
 }
 
+AActor* UBCInteractionSubsystem::SpawnThrownMoney(AActor* Thrower, int32 Cents, const FVector& Landing, const FText& Label)
+{
+	if (!IsServer() || !Thrower)
+	{
+		return nullptr;
+	}
+	const FTransform Where(Landing);
+	ABCPickup* Pickup = GetWorld()->SpawnActorDeferred<ABCPickup>(ABCPickup::StaticClass(), Where, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (Pickup)
+	{
+		Pickup->Setup(NAME_None, NAME_None, Cents, Label);
+		Pickup->ThrowFrom(Thrower);
+		Pickup->FinishSpawning(Where);
+		Pickup->SetLifeSpan(DroppedThingSeconds);
+	}
+	return Pickup;
+}
+
 AActor* UBCInteractionSubsystem::SpawnPickup(FName Id, FName Item, int32 Count, const FVector& Location, const FText& Label)
 {
 	if (!IsServer())

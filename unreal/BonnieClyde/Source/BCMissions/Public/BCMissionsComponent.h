@@ -94,6 +94,10 @@ public:
 	void OweWeapons(const FBCOwedWeapons& Weapons);
 	/** Cleaned up when nobody is near. */
 	void AddLeftover(AActor* Actor);
+	/** Whoever waits somewhere with this job, or null while they are not there. */
+	AActor* FindGiver(FName Mission) const;
+	/** Server: a new game of the town is about to begin with its first scene. The screen stays dark until then. */
+	bool IsOpeningDue() const;
 	/** The giver of a job that has just begun, if they are who the job wants there: the same body goes on. */
 	APawn* TakeGiver(FName Mission, const FBCAISpawn& Wanted);
 	ABCMissionRun* StartRun(const FBCMissionDef& Def, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& Anchor, const FBCMissionCheckpoint* Saved = nullptr);
@@ -134,6 +138,7 @@ public:
 	virtual bool IsMissionActor(const AActor* Actor) const override;
 	virtual bool IsGiver(const AActor* Actor) const override;
 	virtual bool HoldsPlace(FName Place) const override;
+	virtual bool IsFightingCrooks(const AActor* Shooter) const override;
 	virtual bool KeepsOpen(FName Place) const override;
 	virtual bool WantsRobbery(FName Place) const override;
 	virtual bool IsHushed(const FVector& Where) const override;
@@ -236,7 +241,6 @@ private:
 	void SendMood();
 	void ReleaseGiver(FGiver& Giver);
 	void ReleaseGivers(FName Mission);
-	AActor* FindGiver(FName Mission) const;
 	FVector GiverPlace(const FBCMissionDef& Def) const;
 	bool IsFlagOn(FName Flag, const FString& Wanted) const;
 	bool IsRunning(FName Mission) const;

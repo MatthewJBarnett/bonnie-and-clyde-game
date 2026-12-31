@@ -774,6 +774,12 @@ namespace
 				Shot.Move = ReadAxes(Camera, TEXT("move"));
 				Shot.Fov = FMath::Clamp(Camera.Float(TEXT("fov"), 40.f), 5.f, 90.f);
 			}
+			if (const TSharedPtr<FJsonObject> ActObject = ShotReader.Child(TEXT("act")))
+			{
+				FReader Act(ActObject, ShotReader.Where + TEXT(".act"), Problems);
+				Shot.ActKey = Act.Name(TEXT("key"));
+				Shot.ActClip = Act.Name(TEXT("clip"));
+			}
 			if (!Shot.Look.IsSet())
 			{
 				Shot.Look = Shot.At;
@@ -918,6 +924,8 @@ namespace
 			Def->GiverPreset = Inner.Name(TEXT("preset"));
 			Def->GiverResident = Inner.Name(TEXT("resident"));
 			Def->GiverAt = ReadPlace(Inner, TEXT("location"));
+			Def->bGiverYaw = Inner.Has(TEXT("heading"));
+			Def->GiverYaw = static_cast<float>(BCCoordinates::YawFromData(Inner.Number(TEXT("heading"), 0.0)));
 		}
 		if (const TSharedPtr<FJsonObject> Requires = Reader.Child(TEXT("requires")))
 		{
@@ -1303,7 +1311,7 @@ void FBCMissionDef::Check(const TSet<FName>& Locations, const TSet<FName>& Cast,
 
 	auto IsKey = [&](FName Key)
 	{
-		return Key.IsNone() || Key == TEXT("player") || Key == TEXT("partner") || Setup.Companions.Contains(Key) || FindSpawn(Key) != nullptr || Cast.Contains(Key);
+		return Key.IsNone() || Key == TEXT("player") || Key == TEXT("partner") || Key.ToString().StartsWith(TEXT("giver_")) || Setup.Companions.Contains(Key) || FindSpawn(Key) != nullptr || Cast.Contains(Key);
 	};
 	auto CheckPlace = [&](int32 Index, const FBCPlaceDef& Place)
 	{

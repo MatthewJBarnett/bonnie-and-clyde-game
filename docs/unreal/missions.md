@@ -281,3 +281,45 @@ Each mission stands alone, and each tells one thing that was not known before.
 - **Deaths that are only told** (a letter, a newspaper, a telephone call): `TOLD` in `_mood.js` names the mission or meeting and the words of the line; the export sets `hush` there, too. It stops when nobody says those words anymore.
 - **Killings in the street:** whoever is within 30 m and can see it makes no small talk for 20 seconds (`BCCrewVoice.cpp`, on `BC.Event.Combat.Death`; `UBCBrainComponent::Shock`). The rest of the town goes on.
 - **Titles:** the card with a new date, and a next chapter that starts by itself, wait until the quiet is over (`BCUISubsystem.cpp`, `BCMissionsComponent.cpp`).
+
+## Shots that have never been looked at with the right height
+Until 31 December the game lost the height that the data gives the point looked at (`lookUp` in the mission files): the camera looked at the ground there. `UBCMissionCinema::LookPoint` keeps it now. These 37 shots therefore show something else than before. Nobody has seen them since: look at each once when its mission is played.
+| Mission | Stage | Shots, with the height |
+|---|---|---|
+| `st_02_borrowed_pistol` | 0 | 1 (6 m) |
+| `st_02_borrowed_pistol` | 16 | 2 (4 m) |
+| `st_05_guitar_strings` | 15 | 1 (3 m) |
+| `st_06_stringtown` | 0 | 1 (2 m) |
+| `st_08_birthday` | 16 | 1 (4 m) |
+| `st_09_cotton_rows` | 3 | 1 (2 m) |
+| `st_11_christmas_boy` | 12 | 3 (1 m) |
+| `st_13_full_pardon` | 11 | 1 (3 m) |
+| `st_13_full_pardon` | 51 | 1 (4 m) |
+| `st_14_house_rules` | 0 | 1 (4 m) |
+| `st_14_house_rules` | 27 | 1 (4 m) |
+| `st_15_the_cigar` | 21 | 2 (6 m) |
+| `st_16_thirteenth_of_april` | 1 | 1 (3 m) |
+| `st_17_developed` | 3 | 1 (5 m) |
+| `st_18_undertaker` | 30 | 1 (3 m) |
+| `st_19_wellington` | 2 | 3 (1 m) |
+| `st_21_enid_armory` | 23 | 1 (3 m) |
+| `st_22_red_crown` | 0 | 1 (2 m) |
+| `st_22_red_crown` | 27 | 1 (1 m) |
+| `st_23_dexfield_park` | 44 | 2 (5 m) |
+| `st_25_inner_tube` | 14 | 1 (3 m) |
+| `st_26_the_door` | 3 | 2 (1 m) |
+| `st_28_the_quiet_man` | 0 | 1 (5 m) |
+| `st_29_easter` | 23 | 1 (1 m) |
+| `st_30_mud` | 0 | 1 (3 m) |
+| `st_30_mud` | 8 | 1 (2 m) |
+| `st_32_black_lake` | 0 | 1 (2 m) |
+| `st_32_black_lake` | 16 | 1 (3 m) |
+| `st_32_black_lake` | 126 | 1 (2 m) |
+| `st_33_sailes_road` | 0 | 1 (2 m) |
+| `st_33_sailes_road` | 65 | 3 (16 m) |
+| `st_33_sailes_road` | 66 | 1 (30 m) |
+| `st_33_sailes_road` | 109 | 2 (4 m) |
+| `st_34_the_wheel` | 0 | 1 (2 m) |
+| `st_35_sixteen_seconds` | 40 | 2 (16 m) |
+| `st_35_sixteen_seconds` | 41 | 1 (30 m) |
+| `st_37_two_cups` | 14 | 2 (2 m) |

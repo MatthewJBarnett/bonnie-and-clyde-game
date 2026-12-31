@@ -83,7 +83,7 @@ def _paint(H, look, G, size, F):
     if ag > .4: q1, q2, gid = worley(Q * 1.0 + .45 * n2[..., None], s + 12); m += (.4 + bt) * (ag - .35) * (.35 + .5 * sun) * ss(.40, .20, q1 / (.35 + gid)) * (gid > .62) * np.clip(out, 0, 1) * (1 - lips)
     mo1, _, mid = worley(Q * .42, s + 13); mole = ss(.060, .042, mo1) * (mid > 1 - .30 * L['moles']) * fr * (1 - lips); m += mole * 1.5
     lh = (.15 + .27 * fe + .10 * n2 + .08 * n3) * (1 - .35 * dk) * (1 - .30 * ag); h += lh * lips; m += lips * (.05 + .05 * (1 - fe) + dk * .12 + .05 * n1)
-    C = A(.665, .535, .430) * np.exp(-m[..., None] * mix(A(.50, .82, 1.12), A(.60, .79, .93), dk) - h[..., None] * A(.10, .68, .56) * .95); C *= mix(np.ones(3), A(.90, .90, .97), (np.clip(under * (.35 + .8 * L['bags']) + .25 * orbit, 0, 1) * (1 - .6 * dk))[..., None])
+    C = A(.735, .595, .480) * np.exp(-m[..., None] * mix(A(.50, .82, 1.12), A(.60, .79, .93), dk) - h[..., None] * A(.10, .68, .56) * .95); C *= mix(np.ones(3), A(.90, .90, .97), (np.clip(under * (.35 + .8 * L['bags']) + .25 * orbit, 0, 1) * (1 - .6 * dk))[..., None])
     C = mix(C, C.mean(-1, keepdims=True) * A(1.10, 1.0, .88), (.12 * lips * (1 - wet) * ss(.25, .0, crack) * ss(.0, .5, n2))[..., None]) # dry flakes on lips
     # ---- hair in the skin
     hc = A(L['hair']); th = np.arctan2(x, y); by, bh = brow_line(x, H); rc = H.get('recede', 0); hz = edge(P, rc, fe); st0_ = noise3(np.stack([X * 6, y * 6, z * 4], -1), 46); bare = ss(-3.0, 1.4, z - 4.1 + 1.7 * ss(-1, 8, y + 6.2) + 1.1 * n1 + .7 * n2 + .6 * st0_) * (L['bald'] > .5); st0 = .6 * noise3(np.stack([X * 9, y * 9, z * 5], -1), 44) + .4 * noise3(np.stack([X * 19, y * 19, z * 11], -1), 45); scalp = ss(-1.0 - .5 * min(rc, 1.2), 1.9 + .9 * min(rc, 1.2), z - hz + .55 * st0) * (1 - ear) * (1 - bare)

@@ -79,7 +79,7 @@ def men(style, seed=1, recede=0., lift=1., long=1., mess=0.):
         P, a = roots(n, seed + layer, lo, 99 if layer != 4 else .9, recede, both(wh, w0) if wh else w0)
         if not len(P): continue
         sd = side(P); clump = (np.sin(P[:, 0] * 3.1 + seed) + np.sin(P[:, 1] * 2.7 + 1.3) + np.sin(P[:, 2] * 2.9 + 2.1)) / 3; L = mix(T[0], T[1], sd) * long * r.uniform(.72, 1.10, len(P)) * mix(.45, 1, ss(-.2, 1.6, a)); H = lift * mix(1.0, .30, sd) * (ss(-.2, 2.2, a) * .8 + .20) * r.uniform(.45, 1.15, len(P)); lay = h * r.uniform(.5, 1.2, len(P))
-        if style == 'bald': th_ = ss(1.6, -3.2, P[:, 2] - lim(P)); L = L * mix(.28, 1, th_); H = H * mix(.25, 1, th_); w = w * mix(.35, 1, th_)
+        if style == 'bald': th_ = ss(1.6, -3.2, P[:, 2] - lim(P)) * ss(-.6, 2.6, a); L = L * mix(.30, .85, th_); H = H * mix(.15, .8, th_); w = w * mix(.22, .85, th_)
         def off(t, P, H=H, lay=lay): return .025 + H * (lay + .60 * (1 - np.exp(-t * 3.2)) * (.55 + lay)) * (1 - .40 * t ** 2)
         def flow(P, t, n, c=clump): d = nrm(fl(P, t, n)); return d + (.20 + mess * .8) * c[:, None] * np.cross(n, d)
         out.append((lines(P, flow, L, seg, off, r, .10 + mess), w * r.uniform(.65, 1.3, len(P)) * np.clip(L / 3., .5, 1.) * mix(.34, 1, ss(-.3, 1.7, a)), r.integers(*cell, len(P))))

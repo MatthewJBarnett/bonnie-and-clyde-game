@@ -119,6 +119,7 @@ def neckerchief(G, B, kind=1, size=1.):
     for a in np.linspace(0, 2 * np.pi, 9): rr = .012 * (1 + .25 * np.sin(f * 7 + a * 2)); R.append(r + o * (.004 + rr * np.cos(a))[:, None] + A(0, 0, 1) * (.018 + rr * 1.3 * np.sin(a))[:, None])
     P = [grid(np.stack(R), 41, 9, kind, name='scarf')]; q = r[0]
     P.append(patch(G, -.11 * size, .11 * size, q[2] - .15 * size, q[2] + .012, kind, off=.006, nu=15, nv=11, shape=lambda u, v: ((.5 - u) * .22 * size * (1 - v) * .95, 0 * u), name='scarf', bag=.006)); return P
+SPREAD = .10
 def finish(B, main, *more, turn=True, mode='top'):
     """hem, grain and all parts together, fastened to the average body"""
     if 'st' not in main: grain(B, main, mode)
@@ -134,6 +135,16 @@ def finish(B, main, *more, turn=True, mode='top'):
             q, _ = cKDTree(X[i]).query(X[i], 13)[1], 0; V = np.array(J.W)[i]; V0 = V.copy()
             for _ in range(9): V = V[q].mean(1)
             J.W = np.array(J.W); J.W[i] = mix(V0, V, np.minimum(w[i] * 1.5, 1)[:, None]); J.W = rig.limit(J.W)
+    if mode == 'top': # a raised arm takes the cloth with it at the seam and nothing any more a hand's breadth below (as off_arm in assets-src/cast/wardrobe.py)
+        nm = rig.names(); X = J.P; top_ = B.pl['upper_arm_l'][2]; d_ = armhole(B, .02)(X); k_ = ss(.0, .095, d_) * ss(top_ + .02, top_ - .06, X[:, 2]) * (arm(B, X)[2] > .05); J.W = np.array(J.W); ia = [nm.index(n) for n in nm if n[:9] in ('upper_arm', 'lower_arm')]; it = [nm.index(n) for n in ('chest', 'spine', 'hips')]; took = J.W[:, ia].sum(1) * k_; J.W[:, ia] *= (1 - k_)[:, None]; rest = J.W[:, it].sum(1); to = took * np.where(rest > .02, .85, 0)
+        for n in it: J.W[:, n] += to * J.W[:, n] / np.maximum(rest, 1e-6)
+        for s_, m_ in (('_l', X[:, 0] > 0), ('_r', X[:, 0] <= 0)): J.W[:, nm.index('shoulder' + s_)] += (took - to) * m_
+    if mode == 'top': # skirts and coat tails: one cloth round both legs. It follows left and right in a smooth change across the whole front, never two legs meeting at a line
+        nm = rig.names(); k = B.k; X = J.P; q = ss(B.hip - .01 * k, B.hip - .13 * k, X[:, 2]) * (np.abs(X[:, 0]) < .32 * k)
+        if (q > .5).sum() > 40:
+            left = ss(-SPREAD, SPREAD, X[:, 0] / k); low_ = ss(B.pl['lower_leg_l'][2] + .10 * k, B.pl['lower_leg_l'][2] - .22 * k, X[:, 2]); leg_ = .90 * ss(B.hip + .05 * k, B.hip - .22 * k, X[:, 2]); V = np.zeros_like(J.W); V[:, nm.index('hips')] = 1 - leg_
+            for s_, w_ in (('_l', left), ('_r', 1 - left)): V[:, nm.index('upper_leg' + s_)] = leg_ * w_ * (1 - .50 * low_); V[:, nm.index('lower_leg' + s_)] = leg_ * w_ * .50 * low_
+            J.W = np.array(J.W) * (1 - q)[:, None] + V * q[:, None]
     if main.get('noarm'): # a waistcoat hangs on the chest; the arm moves in its hole and does not take it along
         nm = rig.names(); J.W = np.array(J.W)
         for s_ in ('_l', '_r'):

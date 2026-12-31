@@ -1,5 +1,6 @@
 // ABCVehicle: getting in and out, keys and wires.
 #include "BCVehicle.h"
+#include "BCTestMap.h"
 #include "BCFall.h"
 
 #include "CollisionQueryParams.h"
@@ -125,13 +126,14 @@ int32 ABCVehicle::FindFreeSeat(bool bDriver) const
 
 int32 ABCVehicle::FindSeatNear(const FVector& Location, bool bWantDriver) const
 {
+	const bool bNoBoards = BCTestMap::IsLeftOut(GetWorld(), TEXT("running_board"));
 	int32 Best = INDEX_NONE;
 	float BestDistance = TNumericLimits<float>::Max();
 	for (int32 i = 0; i < Seats.Num(); ++i)
 	{
 		// The wheel of a computer driver can be taken by force.
 		const bool bTakeOver = i == 0 && bWantDriver && Seats[i].Occupant && !IsHuman(Seats[i].Occupant);
-		if (Seats[i].Phase != EBCSeatPhase::Free && !bTakeOver)
+		if ((Seats[i].Phase != EBCSeatPhase::Free && !bTakeOver) || (GetSeatRole(i) == EBCSeatRole::RunningBoard && bNoBoards))
 		{
 			continue;
 		}
@@ -839,6 +841,10 @@ bool ABCVehicle::TrySwitchSeat(APawn* Pawn, int32 Seat)
 		return true;
 	}
 	if (From == INDEX_NONE || !Seats.IsValidIndex(Seat) || Seat == From || Seats[Seat].Phase != EBCSeatPhase::Free || Seats[From].Phase != EBCSeatPhase::Seated || !CanUse(Pawn))
+	{
+		return false;
+	}
+	if (GetSeatRole(Seat) == EBCSeatRole::RunningBoard && BCTestMap::IsLeftOut(GetWorld(), TEXT("running_board")))
 	{
 		return false;
 	}

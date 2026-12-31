@@ -234,29 +234,32 @@ bool FBCSandboxCrowdTest::RunTest(const FString&)
 		Key(EKeys::RightMouseButton, true);
 	}, [] { return !Arms(Mine())->IsHolstered(); }, TEXT("the gun in the hand"));
 	Step(0.3, [] { Key(EKeys::RightMouseButton, false); });
-	for (int32 Round = 0; Round < 6; ++Round)
+	// Six shots are wanted. A round without anybody in sight fires none and does not count, so there are more rounds than six.
+	for (int32 Round = 0; Round < 12; ++Round)
 	{
-		// Somebody who is still a figure, with nothing between them and the camera.
-		Step(25., [State] { State->Figure = INDEX_NONE; }, [State]
+		// The nearest who is still a figure, with nothing between them and the camera. Closer than about 17 m everybody is real already, so it begins just behind that.
+		Step(12., [State] { State->Figure = INDEX_NONE; }, [State, Round]
 		{
+			if (State->Good + State->Bad >= 6) { return true; }
 			const UBCCrowdSubsystem* Crowd = World()->GetSubsystem<UBCCrowdSubsystem>();
 			TArray<int32> Near;
-			if (Crowd) { Crowd->FindNear(Mine()->GetActorLocation(), 6000.f, Near); }
+			if (Crowd) { Crowd->FindNear(Mine()->GetActorLocation(), Round < 4 ? 2500.f : 4000.f, Near); }
 			const FVector Eye = Player()->PlayerCameraManager->GetCameraLocation();
+			double Closest = TNumericLimits<double>::Max();
 			for (const int32 One : Near)
 			{
 				FVector Feet;
 				FVector Going;
 				FHitResult Wall;
-				if (Crowd->GetMotion(One, Feet, Going) && FVector::Dist2D(Feet, Eye) > 600.0
+				if (Crowd->GetMotion(One, Feet, Going) && FVector::Dist2D(Feet, Eye) > 600.0 && FVector::Dist2D(Feet, Eye) < Closest
 					&& !World()->LineTraceSingleByChannel(Wall, Eye, Feet + FVector(0.0, 0.0, 120.0), ECC_Visibility, FCollisionQueryParams(NAME_None, false, Mine())))
 				{
 					State->Figure = One;
-					return true;
+					Closest = FVector::Dist2D(Feet, Eye);
 				}
 			}
-			return false;
-		}, TEXT("a figure of the crowd in sight"));
+			return State->Figure != INDEX_NONE;
+		});
 		// The camera moves with the look, so twice.
 		for (int32 Look = 0; Look < 2; ++Look)
 		{
@@ -265,7 +268,7 @@ bool FBCSandboxCrowdTest::RunTest(const FString&)
 				const UBCCrowdSubsystem* Crowd = World()->GetSubsystem<UBCCrowdSubsystem>();
 				FVector Feet;
 				FVector Going;
-				if (Crowd && Crowd->GetMotion(State->Figure, Feet, Going))
+				if (Crowd && State->Figure != INDEX_NONE && Crowd->GetMotion(State->Figure, Feet, Going))
 				{
 					State->Aim = Feet + FVector(0.0, 0.0, 120.0) + Going * 0.06;
 					LookAt(State->Aim);
@@ -274,12 +277,14 @@ bool FBCSandboxCrowdTest::RunTest(const FString&)
 		}
 		Step(0.35, [State]
 		{
+			if (State->Figure == INDEX_NONE) { return; }
 			State->Clip = Arms(Mine())->GetClip();
 			Key(EKeys::LeftMouseButton, true);
 		});
 		Step(0.05, [] { Key(EKeys::LeftMouseButton, false); });
 		Step(1.5, [this, State]
 		{
+			if (State->Figure == INDEX_NONE) { return; }
 			// A third of a second after the bullet: what the next frame has healed again counts as nothing.
 			const UBCPeopleSubsystem* People = World()->GetSubsystem<UBCPeopleSubsystem>();
 			const ABCNPCCharacter* Real = People ? People->FindByPerson(State->Figure) : nullptr;
@@ -293,7 +298,9 @@ bool FBCSandboxCrowdTest::RunTest(const FString&)
 	Step(0., [this, State]
 	{
 		// From the hip not every bullet hits.
-		if (State->Good < 2) { AddError(FString::Printf(TEXT("SHOOT only %d of 6 passers-by showed a hit"), State->Good)); }
+		const int32 Shots = State->Good + State->Bad;
+		if (Shots < 3) { AddError(FString::Printf(TEXT("SHOOT passers-by were in sight for only %d shots: too few to judge"), Shots)); }
+		else if (State->Good * 3 < Shots) { AddError(FString::Printf(TEXT("SHOOT only %d of %d passers-by showed a hit"), State->Good, Shots)); }
 	});
 	return true;
 }

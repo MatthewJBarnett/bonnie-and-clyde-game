@@ -17,7 +17,7 @@ def compare(H):
     X = np.array(X); return np.array([[np.linalg.norm(a - b, axis=1).mean() for b in X] for a in X])
 if __name__ == '__main__':
     if sys.argv[1] == 'apart': # everybody, men and women by themselves: whoever is nearer than so many mm to somebody gets other bones, until all are apart
-        import faces; least = float(sys.argv[2]); everyone = [i for i in ids() if i.rsplit('_', 1)[0] not in ('boy', 'girl') and i not in ('boy', 'girl')]; sx = {}; R_ = {}
+        import faces; faces.BONES.clear(); least = float(sys.argv[2]); everyone = [i for i in ids() if i.rsplit('_', 1)[0] not in ('boy', 'girl') and i not in ('boy', 'girl')]; sx = {}; R_ = {}
         for i in everyone: D, R = bones(i); sx[i] = D['build']['sex']; R_[i] = R[::3]
         for s_ in ('male', 'female'):
             w = [i for i in everyone if sx[i] == s_]

@@ -59,9 +59,9 @@ def character(D):
     for k in [q for q in sh if q.startswith('mouth/') and 'laugh' not in q and 'dimple' not in q]: sh[k] = sh[k] * .55
     old = 1 - .5 * ss(45, 70, age)
     for k, v in MOUTHS[m][1].items(): sh[k] = float(np.clip(sh.get(k, 0) + v * old * r.uniform(.75, 1.2), -.95, .95))
-    e = pick_(r, {k: v[0] for k, v in RESTS.items()}) if not told else dict(wd_jones='curious', raymond='wry', henry_methvin='bored', hamer='stern', emma_parker='calm', cumie_barrow='thoughtful')[D['id']]; D['rest'] = e; sh['mouth/mouth-angles'] = float(np.clip(sh.get('mouth/mouth-angles', 0) * .5 + RESTS[e][2] + r.normal(0, .06), -.4, .5))
+    e = pick_(r, {k: v[0] for k, v in RESTS.items()}) if not told else dict(wd_jones='curious', raymond='wry', henry_methvin='bored', hamer='stern', emma_parker='calm', cumie_barrow='thoughtful')[D['id']]; D['rest'] = e; sh['mouth/mouth-angles'] = float(np.clip(sh.get('mouth/mouth-angles', 0) * .5 + RESTS[e][2] + (.0 if fem else .07) + r.normal(0, .06), -.4, .5))
     if e == 'wry' or r.random() < .3: sh[f'asym/asym-mouth-{r.integers(1, 3)}-{r.choice(["l", "r"])}'] = float(r.uniform(.35, .7))
-    lean = 0. if D['build']['weight'] > .7 else .15; sh['armslegs/{}-upperarm-shoulder-muscle'] = -.62 if not fem else -.40; sh['armslegs/{}-upperarm-muscle'] = -.45 if not fem else -.2; sh['armslegs/{}-upperarm-fat'] = -.30 - lean; D['build']['muscle'] = float(.16 + .66 * D['build']['muscle']) # people who work and eat little, not athletes
+    lean = 0. if D['build']['weight'] > .7 else .15; sh['armslegs/{}-upperarm-shoulder-muscle'] = -.85 if not fem else -.45; sh['armslegs/{}-upperarm-muscle'] = -.45 if not fem else -.2; sh['armslegs/{}-upperarm-fat'] = -.30 - lean; D['build']['muscle'] = float(.16 + .66 * D['build']['muscle']) # people who work and eat little, not athletes
     D['head_cm'] = float((22.1 if fem else 23.5) + np.clip(r.normal(0, .55), -1, 1) + .035 * (D['tall'] * 100 - (163 if fem else 175))); w = {k: v * float(r.uniform(.8, 1.2)) for k, v in RESTS[e][1].items()}; D['edit'] = lambda co, t=D['tall'], h=D['head_cm'], w=w: _fit(co, t, h, w); return D
 def _fit(co, tall, cm, rest):
     """base points in decimetres, y up: the resting face, then the head enlarged or reduced from the neck up until it measures cm from chin to crown"""

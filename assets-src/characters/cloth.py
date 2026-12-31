@@ -200,7 +200,7 @@ def dress(G, B, p, body, gap=.003, under=(), reach=.06, cap=.022):
         for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)
         Y = Y + q
     if under and gap > 0:
-        Y = clear(Y, L, body, under, cap=cap); e = m - G.get('nlin', 0)
+        Y = clear(Y, L, body, under, cap=cap, gap=.0035 if cap < .03 else .0065); e = m - G.get('nlin', 0)
         if e < m: j = cKDTree(G.P[:e]).query(G.P[e:m])[1]; Y[e:] = X[e:m] + (Y - X[:m])[j] # the turned-in edge goes where its edge goes
     if m == len(X): return Y
     d, i = cKDTree(G.P[:m]).query(G.P[m:], 4); w = 1 / (d + .002); w /= w.sum(1, keepdims=True); Z_ = X[m:] + ((Y - X[:m])[i] * w[..., None]).sum(1)

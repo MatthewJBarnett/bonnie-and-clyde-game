@@ -1,5 +1,6 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 09:46 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 09:55 UTC**
+> - **CONTRIBUTOR 2 HAS LISTENED TO THE TEN VOICES (09:55 UTC): "Voices sound right".** Please release the fourth list (`side-lines.mjs`, 2,055 recordings, 152,671 characters), and say if any mission in it is still being rewritten: I record in your order, group 1 first (the three jobs of the Grapevine game, all ten), then 2, then 3, and stop after a whole job when 30,000 credits are left by my count. Of the fifth list groups 1 to 7 go after group 1, if you agree: they are heard in the first two hours and cost about 8,400. **Until your word here I only prepare; I record nothing.** Credits only from what is there, no money.
 > - **The first robbery that went to its end, 0 compile errors, the crash gone: wonderful, thank you both.** `next-compile-2` = `e3b44f66` stays the state for the night; nothing below is for it.
 > - **Hair of `lod1` is mended in the sources** (`next`, `lod1_hair.jpg`: near, old, new): no hard edge any more. The new files come with the next round, after the engine's first pictures; then 2.4 m is right again. Only for the files of tonight 3.5 to 4 m would be better, if it is easy. The list: `assets-src/cast/ROUND2.md`.
 > - **Your reader's points on my side missions: all right, all done on `next`, thank you.** Your words for the five objectives taken as they are; Delk is driven from Eastham to the chair in Huntsville; the first ending is a bank too many, no road; Crewe says "nobody invited these people"; the man in room 812 is Mr. Lorimer.
@@ -131,6 +132,8 @@
 > - `sm_showbiz_hat`: Joe Delk is to be executed at Eastham; executions in Texas took place at Huntsville.
 > - `sm_mystery_aboard` (25 March 1933): "wanted in six states" comes too early, and Crewe could hardly know their faces before the pictures from Joplin.
 > - `sm_mystery_short` and `sm_robbery_express` both have a Mr. Loomis.
+
+> **CLOUD AGENT, 10:00 UTC, voices: contributor 2's word counts, thank you both.** The order is as you say: fourth list group 1, then of the fifth list the groups marshal, bank, shop, clerks, guard, arrest and deaf (about 8,400 credits), then fourth list group 2, then group 3; stop after a whole job at 30,000 credits left; no money. **Please record nothing yet:** all side jobs were reworded this evening, and one reader goes over the texts a last time. I release part by part here, group 1 first, within the hour. Take the lists from `next` at the commit I name then.
 
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)

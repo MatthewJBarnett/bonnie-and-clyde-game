@@ -150,10 +150,9 @@ class Assets:
         if slot.startswith('atlas:'):
             # A page of signs, see "Signs" in docs/unreal/performance.md.
             page = slot.partition(':')[2]
-            out = mat.load('%s/Materials/MI_Signs_%s' % (OWN, page))
-            if out is None:
-                from bc import brands
-                out = brands.material(page)
+            # Asked every time: the page may have been painted again. It is imported only when it has changed.
+            from bc import brands
+            out = brands.material(page) or mat.load('%s/Materials/MI_Signs_%s' % (OWN, page))
         elif slot in GLASS or slot in SHINING or (row and not row.get('base_color')):
             out = self.painted(slot, tint)
         elif row:

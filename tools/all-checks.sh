@@ -46,6 +46,7 @@ for n in names:
     except FileNotFoundError: pass
     except (SyntaxError, ValueError) as e: bad += 1; print(n, e)
 print(len(names), 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
+c_pictures() { python3 tools/changed-pictures-check.py; }        # a picture painted again under its old name is imported again, also in the short import of Grapevine
 c_scripts() {
 	local n=0 bad=0 file
 	while IFS= read -r file; do
@@ -81,7 +82,7 @@ c_menu() { python3 tools/menu-check.py; }                    # nothing in the Es
 c_weeds() { python3 tools/worldgen/weeds.py; }               # no weeds before doors, on steps or in a roadway
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors pierce weeds words towns places shaders data json art complete python scripts merge"
+ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors pierce weeds words towns places shaders data json art complete pictures python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

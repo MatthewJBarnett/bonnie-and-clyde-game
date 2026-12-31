@@ -575,8 +575,10 @@ def build_surface(name, d):
 
 
 def build_surfaces(first=False):
-    """first: only the ones that the ground, the roads and the horizon take. Those of models come with their model."""
-    failed, names = [], sorted(set(surfaces()) & ground_names() if first else surfaces())
+    """first: only the ones that the ground, the roads and the horizon take, and those that are there from an earlier import, because their pictures may have been painted again.
+    The others come with their model."""
+    ground = ground_names() if first else ()
+    failed, names = [], sorted(name for name in surfaces() if not first or name in ground or mat.load(f'{SURFACES}/MI_{safe(name)}'))
     far = keep.Progress('Surfaces', len(names))
     for name in names:
         try:
@@ -685,9 +687,10 @@ def whole_table(area):
 
 def refresh_materials(area, row, file):
     """The model is as it was, but the shared pictures beside it may have been painted again."""
-    glb = Glb(file)
-    if any(im.get('uri') for im in glb.list('images')):
-        for g in glb.list('materials'):
+    glb, table = Glb(file), area.table(row)
+    beside = any(im.get('uri') for im in glb.list('images')) or any((row or {}).get(k) for k in ('mask', 'paint_mask', 'translucency'))
+    for g in glb.list('materials'):
+        if beside or known_slots(table, re.sub(r'\.\d{3}$', '', g.get('name') or 'default'))[0]:
             material(area, glb, g, row)
 
 
@@ -971,10 +974,10 @@ def _build(only, first):
                 have = mat.stamps()[key] = mark
             (stay if not only and exists and have == mark else todo).append((area, row, file, name, key, mark))
     # Pictures that several models share may have been painted again although no model has changed.
-    # That belongs to the whole round, not to the hurried first one.
-    looks = {} if only or first is not None else {area.name: pictures(area) for area in places}
+    # The first round looks through the models of Grapevine and writes that down under a name of its own: with BC_PART=town no other round follows.
+    looks, noted = {} if only else {area.name: pictures(area) for area in places}, 'pictures/' if first is None else 'pictures of the first round/'
     looked = parts.was_seen()
-    again = [item for item in stay if item[0].name in looks and looks[item[0].name] != mat.stamps().get('pictures/' + item[0].name) and item[4] not in looked]
+    again = [item for item in stay if item[0].name in looks and looks[item[0].name] not in (mat.stamps().get('pictures/' + item[0].name), mat.stamps().get(noted + item[0].name)) and item[4] not in looked]
     log(f'{len(todo)} of {total} models are new or changed, {len(again)} are looked through for changed pictures')
     done, far = 0, parts.Progress('Buildings, cars and things' if not only else only, len(todo))
     with unreal.ScopedSlowTask(max(len(todo) + len(again), 1), 'Importing models') as task:
@@ -1008,7 +1011,7 @@ def _build(only, first):
         if area.name == 'buildings' and not (only and '/' in only):
             failed += whole_table(area)
         if area.name in looks and not failed:
-            mat.note('pictures/' + area.name, looks[area.name])
+            mat.note(noted + area.name, looks[area.name])
     log(f'{done} of {total} models imported, the others had not changed')
     if failed:
         raise RuntimeError(f'{len(failed)} failed: ' + ' | '.join(failed[:20]))

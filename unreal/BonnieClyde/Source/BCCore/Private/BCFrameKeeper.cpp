@@ -9,8 +9,11 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/CoreDelegates.h"
@@ -80,6 +83,14 @@ namespace BCFrameKeeper
 	constexpr double LongestWait = 600.0;
 	/** Room that has to be there before a step comes back. A step is worth up to a sixth of a frame. */
 	constexpr float RoomShare = 0.72f;
+	/** A step that turned out to be too early is not tried again for so long. */
+	constexpr double WrongWait = 180.0;
+	/** What is given up below the limit comes back when the frame would, by calculation, stay below this share of it. */
+	constexpr float BackShare = 0.9f;
+	/** Part of the chip's time that goes with the number of pixels, rather too much: 0.3 to 0.5 at 45 to 68 percent drawn (docs/unreal/speed_app4). */
+	constexpr float PixelShare = 0.6f;
+	/** What the other settings of a step cost together, in milliseconds. */
+	constexpr float StepMs = 1.5f;
 
 	struct FState
 	{
@@ -109,6 +120,9 @@ namespace BCFrameKeeper
 		/** How long they may wait: not long where the game is really slow. */
 		double PendingMost = 30.0;
 		FRotator Sight = FRotator::ZeroRotator;
+		/** A page is open or a scene is played, and when that was asked last. */
+		bool bElsewhere = false;
+		double AskedAt = 0.0;
 	};
 	FState State;
 
@@ -242,6 +256,34 @@ namespace BCFrameKeeper
 		return Turned > 90.0 * FMath::Max(Seconds, 0.001) || World->IsPaused() || (Lens->bEnableFading && Lens->FadeAmount > 0.9f);
 	}
 
+	/** How long a frame would take with one step of the picture less, by calculation. */
+	float FrameAbove(float Frame, float Gpu)
+	{
+		const FString Drawn(TEXT("r.ScreenPercentage"));
+		TMap<FString, float> Here = State.Base;
+		TMap<FString, float> Above = State.Base;
+		Gather(Picture, State.PictureStep, Here);
+		Gather(Picture, State.PictureStep - 1, Above);
+		const float* Less = Here.Find(Drawn);
+		const float* More = Above.Find(Drawn);
+		const float Pixels = Less && More && *Less > 1.f ? FMath::Square(*More / *Less) : 1.f;
+		return Frame + (Gpu > 0.1f ? Gpu : Frame) * PixelShare * (Pixels - 1.f) + StepMs;
+	}
+
+	/** Neither the pages nor the scenes say how fast the game is that one plays. */
+	bool IsElsewhere(const UWorld* World)
+	{
+		const APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
+		const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player);
+		if (Screen && (Screen->IsInTitle() || Screen->IsPreparing() || Screen->GetPage() != EBCUIPage::None))
+		{
+			return true;
+		}
+		const IBCMissionsInterface* Story = Player && Player->PlayerState ? IBCMissionsInterface::Get(World) : nullptr;
+		FBCMissionView View;
+		return Story && Story->GetMissionView(Player->PlayerState, View) && View.bInCutscene;
+	}
+
 	void Judge(double Now)
 	{
 		const float Frame = Middle(State.Frames);
@@ -263,20 +305,26 @@ namespace BCFrameKeeper
 				Settings->OnPictureLowered.Broadcast();
 			}
 		}
-		if (bBad || (State.Wish > 0.f && Frame > State.Wish))
+		const bool bWished = State.Wish > 0.f && Frame > State.Wish;
+		// Steps that only the limit may ask for come back by calculation: at 56 percent the chip never has the room that the wish asks for, and the picture would stay soft for the rest of the game.
+		const bool bPictureDeep = State.PictureStep > (State.Wish > 0.f ? WishPictureSteps : 0);
+		const bool bProcessorDeep = State.ProcessorStep > (State.Wish > 0.f ? WishProcessorSteps : 0);
+		const float Above = bPictureDeep ? FrameAbove(Frame, Gpu) : Frame * 1.15f;
+		// At a fixed 30 pictures a second only the chip can tell whether there is room.
+		const bool bUsual = !bWished && (State.Wish > 0.f ? Gpu > 0.1f && Gpu < State.Wish * RoomShare : Frame < State.Limit * RoomShare || (State.Limit > 34.f && Frame < 34.5f && Gpu > 0.1f && Gpu < State.Limit * RoomShare));
+		const bool bRoom = !bBad && State.PictureStep + State.ProcessorStep > 0 && (bUsual || ((bPictureDeep || bProcessorDeep) && Above < State.Limit * BackShare));
+		State.RoomSince = !bRoom ? 0.0 : State.RoomSince > 0.0 ? State.RoomSince : Now;
+		State.Slow = bBad || bWished ? State.Slow + 1 : 0;
+		int32& Other = bPicture ? State.ProcessorStep : State.PictureStep;
+		const int32 OtherLast = bPicture ? LastProcessor : LastPicture;
+		// For the wish only the slow side gives something up: the other one would lose for nothing.
+		int32* Down = !bBad && !bWished ? nullptr : Step < Last ? &Step : bBad && Other < OtherLast ? &Other : nullptr;
+		const bool bSeen = State.Wish > 0.f && (Step >= (bPicture ? WishPictureSteps : WishProcessorSteps) || Down != &Step);
+		// Below the limit only what was below it counts: an hour at 20 ms is no reason to jump at the first slow moment.
+		const int32 Windows = bBad ? FMath::Min(State.Slow, State.Bad) : State.Slow;
+		if (Down && Windows >= (bSeen ? BadWindows : SlowWindows))
 		{
-			State.RoomSince = 0.0;
-			++State.Slow;
-			int32& Other = bPicture ? State.ProcessorStep : State.PictureStep;
-			const int32 OtherLast = bPicture ? LastProcessor : LastPicture;
-			// For the wish only the slow side gives something up: the other one would lose for nothing.
-			int32* Down = Step < Last ? &Step : bBad && Other < OtherLast ? &Other : nullptr;
-			const bool bSeen = State.Wish > 0.f && (Step >= (bPicture ? WishPictureSteps : WishProcessorSteps) || Down != &Step);
-			if (State.Slow < (bSeen ? BadWindows : SlowWindows) || !Down)
-			{
-				return;
-			}
-			State.Wait = State.bLastWasUp && Now - State.LastChange < 60.0 ? FMath::Min(State.Wait * 2.0, LongestWait) : State.Wait;
+			State.Wait = State.bLastWasUp && Now - State.LastChange < 60.0 ? FMath::Clamp(State.Wait * 2.0, WrongWait, LongestWait) : State.Wait;
 			if (State.PictureStep + State.ProcessorStep == 0)
 			{
 				// Only now: other modules register their settings after the first level was applied.
@@ -287,24 +335,15 @@ namespace BCFrameKeeper
 			++*Down;
 			State.bLastWasUp = false;
 		}
+		else if (bRoom && Now - State.RoomSince >= State.Wait)
+		{
+			// What costs the most to look at comes back first.
+			--(bPictureDeep ? State.PictureStep : bProcessorDeep ? State.ProcessorStep : State.PictureStep > 0 ? State.PictureStep : State.ProcessorStep);
+			State.bLastWasUp = true;
+		}
 		else
 		{
-			State.Slow = 0;
-			// At a fixed 30 pictures a second only the chip can tell whether there is room.
-			const bool bRoom = State.Wish > 0.f ? Gpu > 0.1f && Gpu < State.Wish * RoomShare : Frame < State.Limit * RoomShare || (State.Limit > 34.f && Frame < 34.5f && Gpu > 0.1f && Gpu < State.Limit * RoomShare);
-			if (State.PictureStep + State.ProcessorStep == 0 || !bRoom)
-			{
-				State.RoomSince = 0.0;
-				return;
-			}
-			State.RoomSince = State.RoomSince > 0.0 ? State.RoomSince : Now;
-			if (Now - State.RoomSince < State.Wait)
-			{
-				return;
-			}
-			// What costs the most to look at comes back first.
-			--(State.PictureStep > 0 ? State.PictureStep : State.ProcessorStep);
-			State.bLastWasUp = true;
+			return;
 		}
 		State.Slow = 0;
 		State.RoomSince = 0.0;
@@ -374,6 +413,18 @@ namespace BCFrameKeeper
 			// From here on it is judged whether the step was right.
 			State.LastChange = Now;
 			Apply();
+			Forget(Now);
+			return true;
+		}
+		if (Now - State.AskedAt > 0.25)
+		{
+			State.AskedAt = Now;
+			State.bElsewhere = IsElsewhere(World);
+		}
+		if (State.bElsewhere)
+		{
+			State.Slow = 0;
+			State.Bad = 0;
 			Forget(Now);
 			return true;
 		}

@@ -553,6 +553,10 @@ def surface(name='Surface', masked=False, two_sided=False, skinned=False):
     base = g.switch('VertexTint', painted, base)
     rough = g.one('Saturate', g.math('Multiply', (orm, 'G'), g.scalar('RoughnessScale', 1.)))
     metal = g.one('Saturate', g.math('Multiply', (orm, 'B'), g.scalar('MetalScale', 1.)))
+    # TornPaint: bent metal of cars (bc/vehicles.py switches it on). The alpha of the vertex colour is 1 where the paint is sound.
+    t = g.code('Torn', Base=base, RoughIn=rough, MetalIn=metal, Sound=g.one('ComponentMask', vc, r=False, g=False, b=False, a=True), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'],
+               Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'))
+    base, rough, metal = g.switch('TornPaint', t, base), g.switch('TornPaint', (t, 'OutRough'), rough), g.switch('TornPaint', (t, 'OutMetal'), metal)
     w = weather(g, s, base, rough, metal, (orm, 'R'), n)
     off = g.constant((0, 0, 0))
     light = g.switch('Glows', glow(g, uv), off)
@@ -670,7 +674,8 @@ def car_paint():
                RoughIn=(orm, 'G'), AO=(orm, 'R'), N=n, Mask=g.sample('Mask', 'WhiteMask', 'masks', uv), P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'],
                Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Masks2=g.texture('Masks2', 'Masks2', 'masks', 'Shared'), PeelN=g.texture('PeelNormal', 'PeelN', 'normal', 'Shared'),
                Fade=g.scalar('SunFade', .35, 'Paint'), Scratches=g.scalar('Scratches', .25, 'Paint'), Damage=g.data('Damage'), Peel=g.scalar('OrangePeel', .35, 'Paint'),
-               RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'))
+               RustColor=g.vector('RustColor', (.17, .055, .018), 'Paint'), PrimerColor=g.vector('PrimerColor', (.16, .11, .09), 'Paint'), Gloss=g.scalar('Gloss', .85, 'Paint'),
+               Sound=g.switch('TornPaint', g.one('ComponentMask', vertex_color(g), r=False, g=False, b=False, a=True), g.constant(1.)))
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (orm, 'R'), (k, 'OutN'), Grime=.3, Streaks=.15, Dust=.12, Splash=0., Porous=.15, Macro=.12)
     # Pigment gives the broad first highlight, the gloss of the binder the sharp second one. Dust and mud hide the gloss: the more the first got rougher, the less is left.
     clean = g.one('Saturate', g.math('Subtract', 1.75, g.math('Multiply', (w, 'OutRough'), 1.9)))

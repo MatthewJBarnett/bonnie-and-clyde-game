@@ -36,8 +36,8 @@ static TAutoConsoleVariable<float> CVarBCNearBodies(
 
 static TAutoConsoleVariable<float> CVarBCNearBudget(
 	TEXT("bc.Building.NearBudgetMs"),
-	1.5f,
-	TEXT("Milliseconds for giving bodies to pieces, twenty times a second."));
+	0.7f,
+	TEXT("Milliseconds for giving bodies to pieces, twenty times a second. An estimate, not measured."));
 
 namespace
 {

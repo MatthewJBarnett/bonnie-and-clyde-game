@@ -2091,6 +2091,12 @@ FString UBCLawSubsystem::ExportSave() const
 			}
 			Entry->SetArrayField(TEXT("property"), Property);
 		}
+		const FVector SackAt = Outlaw.Evidence.IsValid() ? Outlaw.Evidence->GetActorLocation() : Outlaw.EvidenceAt;
+		if (!SackAt.IsZero())
+		{
+			Entry->SetNumberField(TEXT("sackX"), Fine(SackAt.X));
+			Entry->SetNumberField(TEXT("sackY"), Fine(SackAt.Y));
+		}
 		const TSharedRef<FJsonObject> Memory = MakeShared<FJsonObject>();
 		for (const TPair<FName, FVector2D>& Region : Outlaw.Memory)
 		{
@@ -2170,11 +2176,14 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 					Outlaw.Memory.Add(FName(*Pair.Key), FVector2D(Pair.Value->AsNumber(), Day()));
 				}
 			}
+			double SackY = 0.0;
+			Outlaw.Evidence = nullptr;
+			Outlaw.EvidenceAt = Entry->TryGetNumberField(TEXT("sackX"), Number) && Entry->TryGetNumberField(TEXT("sackY"), SackY) ? FVector(Number, SackY, 0.0) : FVector::ZeroVector;
 			FString JailId;
 			if (Entry->TryGetStringField(TEXT("jail"), JailId))
 			{
 				Outlaw.JailId = FName(*JailId);
-				Outlaw.SentenceLeft = Entry->TryGetNumberField(TEXT("sentence"), Number) ? static_cast<float>(Number) : 30.f;
+				Outlaw.SentenceLeft = Entry->TryGetNumberField(TEXT("sentence"), Number) ? FMath::Min(static_cast<float>(Number), GetDefault<UBCLawSettings>()->MaxSentence) : 30.f;
 				Outlaw.Fine = Entry->TryGetNumberField(TEXT("fine"), Number) ? static_cast<int32>(Number) : 2500;
 				Outlaw.Booking = FBCLawBooking();
 				const TArray<TSharedPtr<FJsonValue>>* Property = nullptr;

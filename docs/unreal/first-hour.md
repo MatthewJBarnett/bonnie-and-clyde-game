@@ -83,51 +83,81 @@ Worked out from code and data on 31 December 2026 for a new game that begins on 
 | 15 | Sleep in a hideout | Morning at seven, healed, the headline. Nobody knocks within half a minute, not even a raid | BCEconomy |
 | 16 | Go on living | Something you did comes back as a person: at the earliest 45 seconds after trouble, never in the middle of it | Ripples, BCMissions |
 
-## The first five hours of the big game
-Made by `node tools/first-hours.mjs --md` on 31 December 2026: a model, not a play. It takes each chapter when it calls, up to three jobs in between, four to six minutes of streets and shops after each, and sleeps when nothing is left. Speech is timed as in the game, ways by their length, the rest is a guess. Whoever drives badly, robs shops or looks at everything needs half as long again. Minutes 20 to 60 are described more closely above. "On the map besides" is what else is offered at that moment.
+## The first ten hours of the big game
+Made by `node tools/first-hours.mjs --hours=10 --md` on 31 December 2026: a model, not a play. It takes each chapter when it calls, up to three jobs in between, four to six minutes of streets and shops after each, and sleeps when nothing is left. Speech is timed as in the game, ways by their length, the rest is a guess. Whoever drives badly, robs shops or looks at everything needs half as long again. Minutes 20 to 60 are described more closely above. "On the map besides" is what else is offered at that moment; "for the first time" is a list by hand in the tool. The money is without robberies and without anything bought.
 
-| Minute | Date | Chapter or job, where, minutes | On the map besides | New | Money |
+| Minute | Date | Chapter or job, where, minutes | On the map besides | For the first time | Money |
 |---|---|---|---|---|---|
-| 0 to 15 | 10 Jan 1930 | **Hot Chocolate** (`st_01_hot_chocolate`, by itself, 13, $3); **The Cup on the Drainer** (`st_01b_good_cup`, by itself, 3) | 0 | interact, collect, enter, race, lose, sneak | $15 |
-| 15 to 30 | 11 Mar 1930 | **The Borrowed Pistol** (`st_02_borrowed_pistol`, by itself, 10) | 0 | hold_up, steal | $15 |
-| 30 to 45 | 01 Mar 1932 | **Two Toes Short** (`st_03_two_toes_short`, by itself, 9, $8); Tully's Shopping List (`sm_driving_01`, west_dallas_scrap, 15, $140) | 0 | deliver, minigame: sax, minigame: hotwire, escort | $23 |
+| 0 to 15 | 10 Jan 1930 | **Hot Chocolate** (`st_01_hot_chocolate`, by itself, 13, $3); **The Cup on the Drainer** (`st_01b_good_cup`, by itself, 3) | 0 | wait at tables, a chase on foot; the police at the door | $15 |
+| 15 to 30 | 11 Mar 1930 | **The Borrowed Pistol** (`st_02_borrowed_pistol`, by itself, 10) | 0 | a jail break | $15 |
+| 30 to 45 | 01 Mar 1932 | **Two Toes Short** (`st_03_two_toes_short`, by itself, 9, $8); Tully's Shopping List (`sm_driving_01`, west_dallas_scrap, 15, $140) | 0 | the filling station, the saxophone; the captain's round in his own car, somebody hidden in it | $23 |
 | 45 to 60 | 02 Mar 1932 | on the road, shops |  |  | $163 |
-| 60 to 75 | 02 Mar 1932 | Paste (`sm_robbery_paste`, dallas_pawn, 10, $85) | 0 | photograph, chase | $248 |
-| 75 to 90 | 03 Mar 1932 | Five Thousand Dead (`sm_bounty_dead_only`, dallas_paper, 10, $60); lie low | 0 | follow | $248 |
-| 90 to 105 | 04 Mar 1932 | The Man at His Own Funeral (`sm_people_burial`, bayou_camp, 8, $50); lie low | 0 | buy | $308 |
-| 105 to 120 | 15 Mar 1932 | on the road, shops; lie low |  |  | $358 |
-| 120 to 135 | 29 Mar 1932 | Please Rob Us Quietly (`sm_robbery_yoder`, boise_church, 5, $20); **A Pair of Mules** (`st_04_mule_escape`, barrow_station, 7, $2); lie low | 0 | minigame: safecrack, minigame: lockpick | $378 |
-| 135 to 150 | 20 Apr 1932 | **A Set of Guitar Strings** (`st_05_guitar_strings`, wd_camp, 9, $13); lie low | 0 |  | $380 |
-| 150 to 165 | 01 May 1932 | on the road, shops; lie low |  |  | $393 |
-| 165 to 180 | 17 Jun 1932 | **Fourteen Glasses** (`st_05b_no_bill`, by itself, 4); lie low | 0 | minigame: poem | $393 |
-| 180 to 195 | 20 Jun 1932 | Three O'Clock at Crane's (`sm_driving_02`, dallas_pawn, 10, $25) | 0 |  | $418 |
-| 195 to 210 | 21 Jun 1932 | Lunch (`bk_grapevine`, grapevine_store, 8); lie low | 2 | rob, escape | $418 |
-| 210 to 225 | 01 Jul 1932 | The Broken Barrels (`sm_moonshine_corn`, ozark_still, 6, $45) | 1 | destroy | $463 |
-| 225 to 240 | 02 Jul 1932 | The Book of Sins (`sm_dustbowl_sins`, west_dallas_church, 10, $45) | 0 |  | $463 |
-| 240 to 255 | 03 Jul 1932 | Somewhere Else at the Time (`sm_law_alibi`, dallas_paper, 11, $75); lie low | 0 | minigame: poker, eliminate | $508 |
-| 255 to 270 | 05 Jul 1932 | on the road, shops; lie low |  |  | $583 |
-| 270 to 285 | 29 Jul 1932 | The Magpie (`sm_driving_04`, dallas_boxing, 6, $30); lie low | 0 |  | $613 |
-| 285 to 300 | 01 Aug 1932 | An Unidentified Youth (`sm_gang_ray_suit`, wd_camp, 9, $45) | 4 |  | $658 |
+| 60 to 75 | 02 Mar 1932 | Paste (`sm_robbery_paste`, dallas_pawn, 10, $85) | 2 | a false customer, a necklace swapped | $248 |
+| 75 to 90 | 03 Mar 1932 | The Lion of Old Calico (`sm_dustbowl_lion`, ghost_town, 8, $50) | 1 | a lion, tracks, a fragile load | $298 |
+| 90 to 105 | 04 Mar 1932 | **A Pair of Mules** (`st_04_mule_escape`, barrow_station, 7, $2); lie low | 6 | mules, prison for Bonnie | $300 |
+| 105 to 120 | 20 Apr 1932 | Please Rob Us Quietly (`sm_robbery_yoder`, boise_church, 5, $20) | 5 | a dust storm, a bluff in the dark, a safe | $320 |
+| 120 to 135 | 21 Apr 1932 | The Broken Barrels (`sm_moonshine_corn`, ozark_still, 6, $45) | 4 | moonshine, a watch at night | $365 |
+| 135 to 150 | 21 Apr 1932 | The Man at His Own Funeral (`sm_people_burial`, bayou_camp, 8, $50) | 3 | a disguise, a funeral | $415 |
+| 150 to 165 | 22 Apr 1932 | **A Set of Guitar Strings** (`st_05_guitar_strings`, wd_camp, 9, $13); lie low | 3 | a killing that cannot be undone | $428 |
+| 165 to 180 | 01 May 1932 | Five Thousand Dead (`sm_bounty_dead_only`, dallas_paper, 10, $60) | 2 | stop a clock, follow a car | $488 |
+| 180 to 195 | 02 May 1932 | Manna (`sm_robbery_manna`, dallas_barber, 10, $60) | 1 | an airplane, fist fights, cards for money | $488 |
+| 195 to 210 | 02 May 1932 | The Book of Sins (`sm_dustbowl_sins`, west_dallas_church, 10, $45) | 0 | eavesdropping, a poem in public | $548 |
+| 210 to 225 | 04 May 1932 | on the road, shops |  |  | $593 |
+| 225 to 240 | 04 May 1932 | **Fourteen Glasses** (`st_05b_no_bill`, by itself, 4); lie low | 0 | hide somebody under the eyes of the police | $593 |
+| 240 to 255 | 20 Jun 1932 | Three O'Clock at Crane's (`sm_driving_02`, dallas_pawn, 10, $25) | 0 | a race against a clock, the radio station | $618 |
+| 255 to 270 | 21 Jun 1932 | Lunch (`bk_grapevine`, grapevine_store, 8); lie low | 1 | a bank | $618 |
+| 270 to 285 | 01 Jul 1932 | Somewhere Else at the Time (`sm_law_alibi`, dallas_paper, 11, $75) | 1 | a detective's work, poker | $618 |
+| 285 to 300 | 02 Jul 1932 | The Magpie (`sm_driving_04`, dallas_boxing, 6, $30) | 0 | the race track | $723 |
+| 300 to 315 | 03 Jul 1932 | An Unidentified Youth (`sm_gang_ray_suit`, wd_camp, 9, $45); lie low | 3 | a cinema, clothes exchanged | $723 |
+| 315 to 330 | 01 Aug 1932 | The Rainmaker (`sm_dustbowl_rain`, boise_store, 8, $25) | 2 | dynamite, balloons to shoot, rain | $768 |
+| 330 to 345 | 02 Aug 1932 | on the road, shops |  |  | $793 |
+| 345 to 360 | 03 Aug 1932 | Thunder (`bk_gibsland`, gibsland_store, 7) | 1 | a bank in a thunderstorm | $793 |
+| 360 to 375 | 04 Aug 1932 | **The Last Dance at Stringtown** (`st_06_stringtown`, by itself, 10, $10); lie low | 1 | a dance, the first dead policeman | $803 |
+| 375 to 390 | 06 Aug 1932 | General Delivery (`sm_people_general_delivery`, dallas_barber, 9) | 1 | calm a frightened man | $803 |
+| 390 to 405 | 07 Aug 1932 | **Peach Ice Cream** (`st_07_aunt_nettie`, by itself, 9); lie low | 1 | a policeman as a hostage | $803 |
+| 405 to 420 | 14 Aug 1932 | The Poisoned Ginger (`sm_moonshine_jake`, dallas_hospital, 9, $20) | 0 | a hospital ward, a chemist | $823 |
+| 420 to 435 | 15 Aug 1932 | Payday, Less Deductions (`sm_robbery_payday`, joplin_saloon, 8, $110); lie low | 0 | a mine, a tunnel | $933 |
+| 435 to 450 | 02 Sep 1932 | **Twenty-Two** (`st_08_birthday`, by itself, 12, $6); lie low | 6 of 10 open | fishing, a birthday | $933 |
+| 450 to 465 | 01 Oct 1932 | What the Bayou Keeps (`sm_bounty_bayou_keeps`, bayou_camp, 7, $15) | 5 of 10 open | dogs on your trail, church bells | $954 |
+| 465 to 480 | 02 Oct 1932 | Fourteen Dollars and Costs (`sm_law_costs`, barrow_station, 7, $60) | 5 of 9 open | let yourself be arrested, work in the cotton | $1014 |
+| 480 to 495 | 03 Oct 1932 | Flare Path (`sm_driving_03`, enid_airfield, 9, $35) | 5 of 8 open | light an airfield at night | $1049 |
+| 495 to 510 | 03 Oct 1932 | **The Cotton Rows** (`st_09_cotton_rows`, by itself, 10); lie low | 6 of 17 open | pick cotton, a look back in brown | $1049 |
+| 510 to 525 | 09 Dec 1932 | The Scarecrows of Sharecropper Row (`sm_dustbowl_scarecrow`, sharecropper_row, 11, $55) | 5 of 17 open | an army of straw | $1104 |
+| 525 to 540 | 10 Dec 1932 | **Red Beans** (`st_10_red_beans`, west_dallas_church, 7) | 6 of 16 open | the family meeting | $1104 |
+| 540 to 555 | 10 Dec 1932 | Blue Cypress (`sm_bounty_blue_cypress`, dallas_jazz, 9, $90) | 5 of 16 open | a song as a trap | $1194 |
+| 555 to 570 | 11 Dec 1932 | The Whiskey Funeral (`sm_moonshine_hearse`, joplin_saloon, 8, $120) | 5 of 16 open | a hearse, a cannon | $1314 |
+| 570 to 585 | 12 Dec 1932 | Forty Thousand Dollars (`bk_boise`, boise_store, 7) | 5 of 15 open | a bank in a dust storm | $1314 |
+| 585 to 600 | 12 Dec 1932 | **The Boy Who Came for Christmas** (`st_11_christmas_boy`, by itself, 8); The Water Witch (`sm_dustbowl_witch`, boise_store, 11, $35); lie low | 5 of 14 open | W.D., Christmas; a water witch, a well | $1314 |
 
 **What was changed for this**
 | Before | Now |
 |---|---|
-| Eleven to twenty jobs on the map at once from August 1932 | at most six (`MaxOffers`), in the order of `src/content/missions/_alike.js`. One that nobody has taken for three lived days makes room and comes back later |
-| No job between 4 March and 19 June; then sleep until August past all of them | *The Man at His Own Funeral* on 15 March and *Please Rob Us Quietly* on 29 March. "Until there is news" also wakes for a new job when nobody has work for you |
-| After each chapter of 1930, up to ten minutes of waiting for the hour of the next | the clock goes with the calendar when it jumps over weeks or years |
-| *Tully's Shopping List* on 21 March | on 1 March, a Tuesday, close to the Barrow station |
-| *The Scarecrows of Sharecropper Row* in September 1933 | September 1932, the cotton harvest, after hour five |
+| Eleven to twenty jobs at once from August 1932 | at most six (`MaxOffers`), in the order of `src/content/missions/_alike.js`. One that nobody has taken for three lived days makes room and comes back later |
+| Three jobs in March, one at a time, then none until June | nine: also the lion, the broken barrels, the Yoders' robbery, the funeral, the book of sins and the payroll from the airplane. After `st_04` six are on the map |
+| *The Magpie* on 29 July, *Somewhere Else at the Time* on 4 July | both on 1 July, with the bank in Grapevine: a choice of three |
+| "Until there is news" slept past all jobs | it also wakes for a new job when nobody has work for you. After four jobs since the last chapter the next chapter is the news |
+| Up to ten minutes of waiting between the chapters of 1930 | the clock goes with the calendar when it jumps over weeks or years |
 
-**Order.** Loud or sad is followed by something light: the bankers' murders by the funeral with the fish and the robbery that everybody wants; the first death (`st_05`) by fourteen glasses of lemonade. Groups in `_alike.js` (`sad`, `loud`, `storm`, `teller`, `worker`, `chase`) wait a day after one of their own.
+**What shows itself without a mission**
+| From | What | How a player notices it |
+|---|---|---|
+| the first shop | word travels (`docs/LEGEND.md`) | somebody runs to a telephone; the next morning the plate is in the paper; in the next town a barber has heard of it |
+| about 20 minutes after the first robbery | ripples (`docs/RIPPLES.md`) | tills kept empty, talk in the street; days later a person who pays for it or lives better |
+| any police office, whenever somebody dares | the investigator's desk | hold the key 2.5 s: what they know, and the pins on the map for three days. No job leads there, so many will never see it |
 
-**Money**, from chapters and jobs alone, without robberies: $12 at the start, about $20 after four chapters, $300 after ninety minutes, $600 to $700 after five hours. To buy with it: a suit 14.75, a shotgun 32, a vest 45, improvements of the hideout 9 to 85 each ($498 in all), a Thompson 225.
+**Is there something to save for?**
+| Hour | In the pocket | Next wish |
+|---|---|---|
+| 1 | $20 to $160 | a suit 14.75, a shotgun 32, a vest 45 |
+| 2 to 3 | $250 to $500 | the back room of the Barrow station: beds 22, false floor 45, second way out 38, garage 85; a Thompson 225 |
+| 4 to 6 | $500 to $900 | a Ford V8 with papers 430, a new one 650; the debts in Nell's book 420, new pumps for Henry Barrow 360 |
+| 7 to 10 | $900 to $1,300, more with banks | Emma's house 1,150, a hospital for the relief camp 900, farms at 60 each |
 
-**Meetings.** One every 5 to 11 minutes; about 80 are possible in Texas in these months.
+**A robbery.** The bank in Grapevine brings about $690 alone, as much as eight jobs. New: when a share is paid out, the line says what it is now enough for, for example "Your share: $340. Now you have enough for a Thompson" (`NowEnoughFor`, `BCEconomySubsystem.cpp`). A shop's till stays small on purpose.
 
 **Still thin**
-- Until June there is mostly one job at a time, so little to choose from. Between 19 April and 17 June there are only three chapters: Bonnie is in jail.
-- *A Nickel a Month* cannot come earlier than W.D., January 1933, long after hour five.
-- Hours three to five have fewer new kinds of play than the first two.
+- Between 19 April and 17 June there is no new job: Bonnie is in jail. What was left over from March fills it.
+- *A Nickel a Month* needs W.D., so it comes after hour ten.
 
 ## A pair
 Play 1 to 16 again, and look at these:

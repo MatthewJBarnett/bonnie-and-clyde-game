@@ -252,7 +252,7 @@ g This is a pawnshop. Do you want to sell something or borrow money on it?
 g If it's stolen, don't tell me. I will still give you a price.
 w For you I pay more than for the others. Put it on the counter.
 c I'm not buying anything from you. Please go.
-m Every morning people come in to pawn their things, so that they can eat. I'd rather sell you something.
+m Every morning people come in to pawn their things, so they can eat. I'd rather sell you something.
 n I'm closed. If it's urgent, go to the back door and knock once.
 o Sit down. I'm weighing a gold brooch, and then I'm free.
 r I have umbrellas, thirty cents each.
@@ -264,7 +264,7 @@ p Sergeant Dunning is in my shop, drinking coffee. Come back in half an hour, or
 q That ring in the case belonged to my wife. The tag says forty dollars, but I never sell it.
 + sm_robbery_paste The pearls we found in Joplin were glass. My wife's real pearls are with Mr. Whitlock, the banker.
 > septimus_clore Septimus Clore, the jeweler in Joplin, sells glass and calls it pearls. He also has himself robbed, for the insurance.
-> constance_whitlock Mrs. Whitlock, the banker's wife, sells me her silver. She comes in by the alley and wears a veil, so that nobody knows.
+> constance_whitlock Mrs. Whitlock, the banker's wife, sells me her silver. She comes in by the alley and wears a veil, so nobody knows.
 ! robbery joplin_jeweler trust:35 | Neosho Jewelers in Joplin has a new load of stones, insured for twice what they are worth. The owner won't be sorry if you rob him.
 ! lore search:dallas_pawn | The second ledger lists the wedding rings he has taken in. Next to forty-four of them he has written in red: "Returned. Told her she had already paid."
 ? item pocket_watch 1 | A boy is coming on Saturday for his dead father's watch, and I sold it by mistake. Can you bring me another pocket watch? I don't want to tell him. | He said it sounded different, but he was happy. Thank you.
@@ -293,14 +293,14 @@ p The bankers offer five thousand dollars for you, dead or alive. I proposed it 
 q I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she must not find out what I keep in it.
 + sm_robbery_express I have nothing to say about the trunk. I was travelling to visit my sister.
 > silas_crane Mr. Crane collects the farmers' debts for me in Boise City. He is very good at it, and nobody likes him.
-> jack_rusk Mr. Rusk wanted forty thousand dollars from me to drill for oil. I refused. I do not believe that there is any oil.
+> jack_rusk Mr. Rusk wanted forty thousand dollars from me to drill for oil. I refused. I do not believe there is any oil.
 ! blackmail about:harlan_whitlock search:dallas_hotel | Room 412 at the Annex: a cot, two packed suitcases and nine years of the bank's real accounts. They show that Whitlock has been stealing the depositors' money.
 ! robbery dallas_mansion trust:70 | I would never keep my own valuables in a bank. They are in a safe in my study, behind the painting of the cows.
 
 constance_whitlock|Constance Whitlock|woman_town|44|f|dallas_mansion|dallas_mansion|proud nosy secretive|wealth=1
 @ Fair, pearls that may be glass, gloves at all hours, very straight back.
 ~ 1.08 .9 Finishing-school voice. Polite and precise.
-# Wife of the banker Harlan Whitlock. She grew up poor in Waco as Connie Tubbs, and hides it. She knows that the money is nearly gone and is secretly selling the silver.
+# Wife of the banker Harlan Whitlock. She grew up poor in Waco as Connie Tubbs, and hides it. She knows the money is nearly gone and is secretly selling the silver.
 * 0-9 home sleep; 9-10 home eat; 10-12 home write; 12-13 dallas_hotel eat; 13-15 dallas_tailor shop; 15-18 home read; 15-16 dallas_pawn sell thu; 18-20 home eat; 20-22 home play; 22-24 home sleep; 14-17 dallas_theatre watch wed; 10-12 west_dallas_church sit sun
 & harlan_whitlock husband, they hardly speak 10; alma_reed owes her nine weeks' wages 50; wiley_tubbs her brother, hasn't spoken to him in 25 years 40; sol_adler buys her silver 25; lila_fontaine hires her to sing at parties 25; anton_lindqvist alters her old gowns 40; irene_voss on the board of her hospital 30; mabel_dunning thinks Mabel suspects 15
 g Deliveries go to the side door, please. Oh, you aren't delivering anything. What do you want?
@@ -316,9 +316,9 @@ t That was kind of you. Very few people do anything for me without wanting money
 k I knew that man's mother. I have to write to her, and I don't know what to say.
 p The police asked us to let the dogs loose. I haven't done it yet, so go now.
 q Some Sundays I go to a chapel across the river, in West Dallas. There's a man there I used to know. I don't speak to him.
-> harlan_whitlock My husband says that his bank is safe. I've read his papers, and it isn't true.
+> harlan_whitlock My husband says his bank is safe. I've read his papers, and it isn't true.
 > wiley_tubbs There's a workman at the cement plant called Tubbs. He has no winter coat. Could somebody see that he gets one?
-! lore overhear:west_dallas_church | Wiley Tubbs, who works at the cement plant in West Dallas, is Constance Whitlock's brother. When he looks thin, she puts ten dollars in the collection plate for him. He doesn't know that it is from her.
+! lore overhear:west_dallas_church | Wiley Tubbs, who works at the cement plant in West Dallas, is Constance Whitlock's brother. When he looks thin, she puts ten dollars in the collection plate for him. He doesn't know it is from her.
 ! blackmail about:constance_whitlock trust:45 | I've sold thirty-one pieces of our silver and put plated copies in their place. My husband is going to run away, and I want to pay the servants before he does. Please don't steal what's left.
 ? letter wiley_tubbs | Please take this letter to a man called Wiley Tubbs at the cement plant. He is my brother, but my husband doesn't know that. Don't tell anybody. | He read it? Thank you. Was he wearing a warm coat?
 + sm_robbery_express I've left my husband. I walked out of the front door in the middle of the afternoon.
@@ -370,7 +370,7 @@ x You robbed a hospital. People may die here because of what you took.
 t Somebody left us bandages and money. I know it was you, and I'm not going to ask questions.
 k I operated on the man you shot for forty minutes, and I couldn't save him.
 p Go to ward three, lie down in the last bed and pull the sheet over your head. I'll say you're infectious.
-q June Hadley, whom I trained, works in the relief camp near Boise City. She writes that she's fine, and I don't believe her. I think she's ill.
+q June Hadley, whom I trained, works in the relief camp near Boise City. She writes that she's fine, and I don't believe her. I think she's sick.
 + sm_moonshine_jake No new men with jake leg have come in since you found out where that poisoned ginger was made.
 > mick_dolan Mick Dolan, the foreman at the cement plant, says the dust is harmless. He has a bad cough himself.
 > hollis_finch Doc Finch in Joplin treats outlaws in secret. When a wound is too bad for him, he sends the patient to me.
@@ -453,8 +453,8 @@ q I have a brother at a lumber mill in Louisiana. I have not spoken to him for m
 y I made the coat longer, so your shotgun does not show under it. Try it on.
 > harlan_whitlock Mr. Whitlock, the banker, has not paid me for three suits. I think he is planning to leave town.
 > axel_larsen There is a man called Axel at the lumber mill who wears my father's watch. He is my brother, and he never writes.
-! lore overhear:dallas_hotel | In 1909 the brothers Anton and Axel Lindqvist both loved a girl named Signe. Somebody told her about it, and she married a dentist. Each brother thinks that the other one told her. They have not spoken since.
-? letter axel_larsen | Please take this letter to Axel at the lumber mill. He is my brother. If he says that he cannot read, do not believe him. I taught him myself. | He read it? And he has kept my old letters all this time? Then I will write to him again.
+! lore overhear:dallas_hotel | In 1909 the brothers Anton and Axel Lindqvist both loved a girl named Signe. Somebody told her about it, and she married a dentist. Each brother thinks the other one told her. They have not spoken since.
+? letter axel_larsen | Please take this letter to Axel at the lumber mill. He is my brother. If he says he cannot read, do not believe him. I taught him myself. | He read it? And he has kept my old letters all this time? Then I will write to him again.
 
 mabel_dunning|Mabel Dunning|woman_town|55|f|dallas_hotel|dallas_hotel|nosy lawful brave loyal
 @ Stout, cardigan, marks of a headset in her gray hair, knitting, a shotgun in an umbrella case.
@@ -471,7 +471,7 @@ n Most of the secret calls are between two and three in the morning. I hear all 
 r The telephone line is bad when it rains. You'll have to speak up.
 h I know it's hot, but I'm knitting a scarf. It'll be winter again.
 x You robbed the hotel while I was working. I had to connect four hundred calls about it.
-t My brother Walter told me that somebody helped him. I knew he meant you. Thank you, dear.
+t My brother Walter told me somebody helped him. I knew he meant you. Thank you, dear.
 k I had to connect the call that told that man's wife he was dead.
 p Every policeman in Dallas is talking about you on my switchboard. They're coming here. Take the service stairs.
 q The man in room 412 orders supper for one and never makes a call. The room's paid for in cash. I think he's hiding something in there.
@@ -491,11 +491,11 @@ g Mind the step, please. The restaurant is on your right.
 w I leave the side door unlocked at six every evening. You may use it.
 c I am sorry, but the hotel is full.
 m I polish the brass before the guests come down.
-n Many of our guests do not want their wives to know that they are here. I do not mention it.
+n Many of our guests do not want their wives to know they are here. I do not mention it.
 o Shall I call you a taxi, sir?
 r I have only one umbrella, so I walk the guests to their cars one at a time.
 h This coat weighs nineteen pounds, and I have to wear it even in summer.
-x The police asked me to describe the people who robbed the hotel. I said that I had not seen their faces.
+x The police asked me to describe the people who robbed the hotel. I said I had not seen their faces.
 t I heard what you did. If you ever need to get out of this hotel quickly, come to me.
 k A man died on this sidewalk because of you. I held his hand until the doctor came.
 p Two detectives are waiting for you in the lobby. Do not go in.
@@ -578,7 +578,7 @@ d Change your oil after this storm. The dust will ruin the engine.
 x You stole my tools. I can't work without them.
 t I put new spark plugs in your car. You don't have to pay.
 k I had to wash the blood out of that car seat. I saw enough blood in the war.
-p The police brought me three cars and asked me to make them faster, so that they can catch you. I'll take a week over it.
+p The police brought me three cars and asked me to make them faster, so they can catch you. I'll take a week over it.
 q People hear my accent, and they ask me why I fought for the Germans. I didn't. I was in the American army.
 y You brake late and change gear early. I can see it from the wear. Change gear a little later, and she'll last longer.
 > mags_holloway Mags Holloway is the best racing driver in Texas. I built her engine.
@@ -608,7 +608,7 @@ p There's a warrant for you on my desk. I won't sign it before noon, so leave th
 q Four years ago I took money for a decision, for the first time. It was the ninth of October. I've done it many times since.
 b I sentenced your husband to five years, Miss Parker. He looked at you the whole time. I'm sorry for you.
 > harlan_whitlock I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases as he wants, he'll take my house.
-> walt_dunning Sergeant Dunning is an honest man. He knows that I take money, and he still stands up when I come in.
+> walt_dunning Sergeant Dunning is an honest man. He knows I take money, and he still stands up when I come in.
 ! blackmail about:harlan_whitlock trust:50 | In my office, inside the second volume of Blackstone, is a letter from Whitlock. He tells me how to decide a case. It proves that he bribed me.
 ? item whiskey 1 | A man is accused of selling whiskey, and somebody drank the bottle that was the evidence. I need another one before two o'clock. | Thank you. Now I can hold the trial.
 

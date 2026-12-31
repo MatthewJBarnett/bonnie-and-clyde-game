@@ -80,7 +80,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		if (!Friend.bLocal && Friend.Custody == EBCCustody::Jailed && Teach(TEXT("friend_jailed"), TEXT("Your friend is in jail. You can break them out: go into the police station and open the door of the cell. The way is marked.")))
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Jailed && Teach(TEXT("friend_jailed"), TEXT("Your friend is in jail. Go to the police station, where the way is marked. You can pay the fine at the desk, open the cell door, or park at the barred window with a rope and pull out the bars.")))
 		{
 			if (Friend.bHasPlace)
 			{
@@ -245,7 +245,7 @@ bool UBCUISubsystem::SayWhenStoryGoesOn()
 	}
 	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 	const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
-	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do what you like. If you do not want to wait, go to bed in a hideout and choose to stay hidden until the story continues."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
+	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do what you like. If you do not want to wait, go to bed in a hideout and choose to stay hidden until there is news."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
 	First.Rest = 20.f;
 	return true;
 }

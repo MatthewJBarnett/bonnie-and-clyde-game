@@ -143,7 +143,7 @@ const deadOnly={
   {type:'deliver',item:'blank_warrant',at:'dallas_paper',objective:'Bring the photograph and the warrant to the Dispatch'},
   talk(L(`opal_reeves: This is what I needed. It shows Crisp, the deputies and the soap pistols. It'll be on the front page tomorrow.
    bonnie: What will happen to Gentry?
-     > kelly: Will the paper say that I helped? And what will happen to Gentry?
+     > kelly: Will the paper say I helped? And what will happen to Gentry?
      > any
    opal_reeves: Nothing yet, because he isn't in the picture. But he'll lose a lot of money, and he knows who did it. Be careful.`),{with:'opal_reeves'}),
   ending('print','The Dispatch ran the photograph over four columns. The bankers changed the reward to "dead or alive". Finn and Teddy Wicks went home to the camp.'),
@@ -159,7 +159,7 @@ const deadOnly={
   label('done')],
  rewards:{money:60,sympathy:4,fame:4,items:{camera_film:2}},
  medals:[{id:'unused',text:'Kill nobody',test:'noKills'},{id:'soap',text:'Finish unhurt',test:'noDamage'},{id:'eleven',text:'Finish in under 11 minutes',test:'time<660'}],
- news:{headline:'BANK "BANDITS" CARRIED PISTOLS OF SOAP',body:'Three men found outside the Home Bank of Grapevine were carrying pistols carved from laundry soap. A man had hired them to stand there. The Bankers Association says that it will go on paying its reward for dead robbers.'},
+ news:{headline:'BANK "BANDITS" CARRIED PISTOLS OF SOAP',body:'Three men found outside the Home Bank of Grapevine were carrying pistols carved from laundry soap. A man had hired them to stand there. The Bankers Association says it will go on paying its reward for dead robbers.'},
  epilogue:'Ambrose Gentry was not arrested. He went on hiring men.'};
 
 const receipts={
@@ -261,7 +261,7 @@ const receipts={
    clyde: Gentry's men are coming along the levee, Cap. They want that book back.
      > floyd: Gentry's men are coming along the levee, friend. They want that book back. We'll keep them off you folks.
      > any: Gentry's men are coming along the levee. They want that book back.
-   cap_purdy: They can't have it yet. We're going to read every name in it first, so that we know what happened to our friends.`,{checkpoint:true,music:'sorrow',spawn:[who('cap_purdy','hobo','Cap Purdy',at('hoover_camp',6,5)),{...ped('reader','hobo','Man at the bean line',at('hoover_camp',2,9),'idle'),count:5,spread:5},prop('drying','campfire',at('hoover_camp',4,8))]}),
+   cap_purdy: They can't have it yet. We're going to read every name in it first, so we know what happened to our friends.`,{checkpoint:true,music:'sorrow',spawn:[who('cap_purdy','hobo','Cap Purdy',at('hoover_camp',6,5)),{...ped('reader','hobo','Man at the bean line',at('hoover_camp',2,9),'idle'),count:5,spread:5},prop('drying','campfire',at('hoover_camp',4,8))]}),
   {type:'defend',at:'hoover_camp',seconds:60,objective:'Hold off Gentry\'s men until the people of the camp have read every name',music:'shootout',onDone:{flags:{bounty_book_read:true},sympathy:3},
    waves:[{delay:4,spawn:[foe('bank_a','Gentry\'s man',at('hoover_camp',50,-34),'shotgun',{behavior:'hostile'}),foe('bank_b','Gentry\'s man',at('hoover_camp',56,-14),'revolver',{behavior:'hostile'})]},{delay:28,spawn:[foe('bank_c','Gentry\'s man',at('hoover_camp',-40,34),'revolver',{behavior:'hostile'})]}],
    say:L(`cap_purdy: Page thirty-one! "One man, gray coat, Fort Worth." Does anybody know him?
@@ -269,7 +269,7 @@ const receipts={
    cap_purdy: Page thirty-two! Keep your heads down, all of you!`)},
   label('names'),
   {type:'choice',prompt:'The book proves which policemen worked for Gentry. What will you do with it?',options:[
-   {id:'judge',text:'Give the book to Sergeant Dunning, so that he can take it to court',goto:'judge',effects:{flags:{bounty_book_judge:true},sympathy:7,opinions:{walt_dunning:25,roy_teller:-40},places:{dallas_police:{guarded:true}}}},
+   {id:'judge',text:'Give the book to Sergeant Dunning, so he can take it to court',goto:'judge',effects:{flags:{bounty_book_judge:true},sympathy:7,opinions:{walt_dunning:25,roy_teller:-40},places:{dallas_police:{guarded:true}}}},
    {id:'leash',text:'Keep the book, and blackmail Captain Teller with it',goto:'leash',effects:{flags:{bounty_book_leash:true},money:350,sympathy:-4,opinions:{walt_dunning:-25,roy_teller:-20}}}]},
   label('judge'),
   {type:'deliver',item:'receipt_book',at:'dallas_court',objective:'Bring the book to Sergeant Dunning on the courthouse steps'},
@@ -303,11 +303,11 @@ const paidInFull={
  id:'sm_bounty_paid_in_full',title:'Paid in Full',kind:'side',theme:'bounty',date:'Old Calico, May 1933',
  giver:{name:'Pastor Eli Greer',preset:'preacher',location:'west_dallas_church',resident:'eli_greer'},
  requires:{missions:['sm_bounty_receipts'],flags:{},heatMax:2,afterDay:430},
- blurb:'Somebody nailed a receipt to the chapel door. It says that Bonnie and Clyde are dead, and that their bodies will be shown on Saturday.',
+ blurb:'Somebody nailed a receipt to the chapel door. It says Bonnie and Clyde are dead, and that their bodies will be shown on Saturday.',
  setup:{hour:16,weather:'heat'},
  stages:[
-  talk(L(`eli_greer: This was nailed to my church door this morning. It's a receipt from Ambrose Gentry, and it says that you two are dead.
-     > any: This was nailed to my church door this morning. It's a receipt from Ambrose Gentry, and it says that Bonnie Parker and Clyde Barrow are dead.
+  talk(L(`eli_greer: This was nailed to my church door this morning. It's a receipt from Ambrose Gentry, and it says you two are dead.
+     > any: This was nailed to my church door this morning. It's a receipt from Ambrose Gentry, and it says Bonnie Parker and Clyde Barrow are dead.
    bonnie: "Two outlaws, received at Old Calico. Bodies to be shown Saturday, admission ten cents."
      > any
    clyde: But we're alive. Whose bodies is he going to show?
@@ -317,9 +317,9 @@ const paidInFull={
      > bonnie: But I'm alive. Whose bodies is he going to show?
    eli_greer: I'm afraid I know. Teddy Wicks, who sweeps my church, is missing since Thursday, and so is Mae Dobbs from the lunch counter. Teddy is as tall as Clyde Barrow, and Mae looks like Bonnie Parker. Gentry must have taken them to Old Calico.`),
    {with:'eli_greer',spawn:[who('eli_greer','preacher','Pastor Eli Greer','west_dallas_church')]}),
-  {type:'goto',at:'cattle_ranch',radius:25,inVehicle:true,objective:'Drive to Old Calico, west past the Double R Ranch',checkpoint:true,say:L(`bonnie: Gentry is going to kill Teddy and Mae, and say that they're us.
-     > floyd: Teddy's only a farm boy who sweeps a church. Gentry is going to kill him and Mae, and say that they're Bonnie and Clyde.
-     > any: Gentry is going to kill Teddy and Mae, and say that they're Bonnie and Clyde.
+  {type:'goto',at:'cattle_ranch',radius:25,inVehicle:true,objective:'Drive to Old Calico, west past the Double R Ranch',checkpoint:true,say:L(`bonnie: Gentry is going to kill Teddy and Mae, and say they're us.
+     > floyd: Teddy's only a farm boy who sweeps a church. Gentry is going to kill him and Mae, and say they're Bonnie and Clyde.
+     > any: Gentry is going to kill Teddy and Mae, and say they're Bonnie and Clyde.
    clyde: Then he'll collect the reward for us, and charge people ten cents to see the bodies. We have to get there first.
      > any: Then he'll collect the reward, and charge people ten cents to see the bodies. We have to get there first.
      > if party 2`)},
@@ -419,10 +419,10 @@ const paidInFull={
      > any`)),
   label('leave'),
   {type:'enter',vehicle:'any',objective:'Get in a car before Hamer comes'},
-  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,amongPeople:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so that he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
+  {type:'sneak',at:on('ghost_town','cattle_ranch',.55),inVehicle:true,amongPeople:true,radius:16,detectors:['hamer_road'],objective:'Hamer is coming the other way in a gray Ford. Drive past him slowly, like an ordinary farmer, so he does not notice you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3},spawn:[ped('hamer_road','hamer','Frank Hamer',on('ghost_town','cattle_ranch',.42),'drive',{faction:'civilian',essential:true}),car('hamer_gray','ford_v8_sedan',on('ghost_town','cattle_ranch',.43),0,{driver:'hamer_road',color:0x6d7072})],say:L(`bonnie: That gray Ford is Hamer! He said twenty minutes, and it's only been eighteen!
      > nelson: That gray Ford is Hamer! That cop lied to me! He said twenty minutes, and it's only been eighteen!
      > any
-   clyde: Don't turn round. If we drive past him slowly, he'll think we're farmers.
+   clyde: Don't turn around. If we drive past him slowly, he'll think we're farmers.
      > any
      > if party 2`)},
   {type:'goto',at:'west_dallas_church',radius:14,objective:'Go back to Pastor Greer'},
@@ -484,7 +484,7 @@ const theCount={
   {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:0,objective:'Open the crawl space under the laundry'},
   {type:'wait',seconds:10,objective:'Keep still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
    say:L(`grady: Is that you down there, Tate? I counted your squad at midnight, and there were only eighteen men. I counted twice.
-   grady: I didn't report it, because I heard that your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
+   grady: I didn't report it, because I heard your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
   {type:'cutscene',title:'Reuben\'s list',shots:[near('reuben',[1.5,1.2,1.9],8,L(`reuben: There's one more thing. I have a list of nine prisoners. The guards killed them and buried them under the levee, past the cotton gin. The prison books say they were released.
    clyde: How do you know where they are?
      > blanche: God have mercy on them. How do you know where they are?
@@ -523,7 +523,7 @@ const theCount={
   {type:'escort',key:'reuben',at:'dallas_barber',objective:'Take Reuben to his brother'},
   talk(L(`moses_tate: Reuben! You were supposed to go back! What happened?
    reuben: They wouldn't let me, Mo. The guards know by now. They'll be beating Willie.
-   moses_tate: I know. I am glad that you are free, and I am ashamed that I am glad. Come in, before somebody sees you.`),{with:'moses_tate',onDone:{places:{eastham_farm:{guarded:true}}}}),
+   moses_tate: I know. I am glad you are free, and I am ashamed that I am glad. Come in, before somebody sees you.`),{with:'moses_tate',onDone:{places:{eastham_farm:{guarded:true}}}}),
   ending('free','Reuben Tate went north under another name, and mailed his list to the Dispatch. The guards punished his whole squad for his escape, and two men had to go to the hospital.'),
   jump('done'),
   label('light'),
@@ -561,7 +561,7 @@ const dollarPosse={
  setup:{hour:14,weather:'cloudy'},
  stages:[
   talk(L(`hattie_yoder: You're Bonnie and Clyde, aren't you? I need your help. My husband Clem has gone out to arrest you.
-     > any: People say that you're an outlaw. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find.
+     > any: People say you're an outlaw. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find.
    clyde: Is he a policeman?
      > nelson: He wants to arrest me? Is he a cop?
      > kelly: So people talk about me? Is your husband a policeman?
@@ -658,7 +658,7 @@ const dollarPosse={
   {type:'goto',at:'boise_store',radius:12,objective:'Bring Hattie her teapot',heat:1},
   jump('photo'),
   label('trunk'),
-  talk(L(`tarrant: Let's be partners! I'll give you thirty per cent of everything!
+  talk(L(`tarrant: Let's be partners! I'll give you thirty percent of everything!
    clyde: No. We're taking the whole trunk. And you'll never rob anybody in Boise City again.
      > st_clair: I don't need a partner like you. I'm taking the whole trunk. And you'll never rob anybody in Boise City again.
      > any
@@ -682,7 +682,7 @@ const dollarPosse={
    hattie_yoder: Thank you for bringing him home. Now all of you come in and eat.`),{with:'hattie_yoder'})],
  rewards:{money:60,sympathy:4,fame:6,items:{pie:2,coffee:2}},
  medals:[{id:'six',text:'Finish in under 15 minutes',test:'time<900'},{id:'badge',text:'Finish unhurt',test:'noDamage'},{id:'teapot',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'FOUR HUNDRED DEPUTISED BY RADIO; NONE BY LAW',body:'The sheriff of Cimarron County says that a tin badge from the Manhunt Hour radio show gives nobody the right to arrest anybody. Several members were robbed at home while they were guarding a grain elevator.'},
+ news:{headline:'FOUR HUNDRED DEPUTISED BY RADIO; NONE BY LAW',body:'The sheriff of Cimarron County says a tin badge from the Manhunt Hour radio show gives nobody the right to arrest anybody. Several members were robbed at home while they were guarding a grain elevator.'},
  epilogue:'The photograph hangs by the till at the Cimarron Mercantile. It shows Clem arresting Clyde Barrow. Both of them are smiling.'};
 
 const nobodyDown={
@@ -817,7 +817,7 @@ const nobodyDown={
   label('done')],
  rewards:{money:110,sympathy:4,fame:4,items:{whiskey:1},unlock:{weapons:['dynamite']}},
  medals:[{id:'shift',text:'Finish in under 14 minutes',test:'time<840'},{id:'hardhat',text:'Finish unhurt',test:'noDamage'},{id:'steady',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said that nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
+ news:{headline:'EXPLOSION AT "EMPTY" MINE; CHIEF MADDOX SURPRISED',body:'A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said nobody was in the mine. He had shouted into it that morning, and nobody had answered.'},
  epilogue:'The miners kept their strike fund, and their children had milk.'};
 
 const blueCypress={
@@ -836,7 +836,7 @@ const blueCypress={
      > any
    lila_fontaine: That's what I think. Tonight I'm going to sing it. Play it for me, so I can watch who listens.`),{with:'lila_fontaine',spawn:[who('lila_fontaine','woman_town','Lila Fontaine','dallas_jazz')]}),
   {type:'switch',to:'clyde',objective:'Play the saxophone while Lila watches the audience'},
-  {type:'minigame',game:'sax',opts:{song:'blue_cypress',tempo:72},objective:'Play Blue Cypress so that Lila can watch the room',music:'romance',checkpoint:true,say:L(`lila_fontaine: Play it slowly. That's how he hummed it.`)},
+  {type:'minigame',game:'sax',opts:{song:'blue_cypress',tempo:72},objective:'Play Blue Cypress so Lila can watch the room',music:'romance',checkpoint:true,say:L(`lila_fontaine: Play it slowly. That's how he hummed it.`)},
   {type:'cutscene',title:'The man at table nine',spawn:[ped('linus','drifter','Linus Ott',at('dallas_jazz',4,5),'sit',{essential:true})],
    shots:[near('lila_fontaine',[1.8,1.6,2.4],5,L(`lila_fontaine: (Quietly.) The old man at table nine knows the song. He's humming along.`),{fov:32,move:[-.5,0,0]}),near('linus',[-1.8,1.4,2.2],4,L(`linus: That's it. That's the song he hummed.
    bonnie: He's leaving through the alley. Let's go after him.
@@ -934,7 +934,7 @@ const bayouKeeps={
  blurb:'The Tolbert cousins have hired Remy and his dogs to hunt down a young soldier who ran away from the army. Remy does not want to find him, and he asks you for help.',
  setup:{hour:17,weather:'fog'},
  stages:[
-  talk(L(`remy_thibodeaux: The Tolbert cousins, they pay me thirty dollars. They want me and my dogs to find a soldier, Nate Broussard. He is the nephew of Lucille at the store. But I don't want them to catch him. He is a good boy.
+  talk(L(`remy_thibodeaux: The Tolbert cousins, they pay me thirty dollars. They want me and my dogs to find a soldier, Nate Broussard. He's the nephew of Lucille at the store. But I don't want them to catch him. He's a good boy.
    clyde: Why are they looking for him?
      > nelson: So where's the problem? Why are they looking for him?
      > any
@@ -1008,7 +1008,7 @@ const bayouKeeps={
    spawn:[prop('army_crate','crate',at('shreveport_fence',13,15)),foe('yard_hand','Salvage hand',at('shreveport_fence',18,20),'bat',{behavior:'work'})],say:L(`clyde: Here's the stolen machine gun! It says "Property U.S. Army", and there's a price on it. The Tolberts stole it themselves.
      > st_clair: Here's the stolen machine gun! It says "Property U.S. Army", and there's a price on it. It's too cheap. The Tolberts stole it themselves.
      > any
-   bonnie: Then they blamed Nate, so that nobody would look here. We need proof for the sheriff.
+   bonnie: Then they blamed Nate, so nobody would look here. We need proof for the sheriff.
      > any`)},
   {type:'collect',keys:['bill_of_sale'],objective:'Take the bill of sale from the salvage yard',spawn:[item('bill_of_sale',at('shreveport_fence',14,18),'Bill of sale for one Browning machine gun, signed by Earl Tolbert')]},
   label('bells'),
@@ -1053,7 +1053,7 @@ const bayouKeeps={
   label('done')],
  rewards:{money:15,sympathy:4,fame:3,items:{jerky:4,moonshine:2}},
  medals:[{id:'scent',text:'Finish in under 14 minutes',test:'time<840'},{id:'deacon',text:'Finish unhurt',test:'noDamage'},{id:'windows',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT',body:'A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said that he could not explain it.'},
+ news:{headline:'BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT',body:'A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said he could not explain it.'},
  epilogue:'Remy paid you fifteen dollars, as he had promised.'};
 
 const wrongMan={
@@ -1076,7 +1076,7 @@ const wrongMan={
   ...recall('granny','ms_granny_friend',L(`granny_fitch: You were fair with me about my barrels, so I know I can trust you.`),null),
   {type:'goto',at:'stringtown_dance',radius:22,objective:'Drive to the dance platform at Stringtown, across from the jail',checkpoint:true,spawn:[ped('jailer','deputy','Jailer Orval Stubbs',at('stringtown_jail',-2,1),'sit',{weapon:'revolver',faction:'police',essential:true,resident:'orval_stubbs'}),ped('night_dep','deputy','Night deputy',at('stringtown_jail',18,15),'wander',{weapon:'shotgun',faction:'police'}),
     ped('crade','drifter','The prisoner',at('stringtown_jail',2,-3),'sit',{health:180})]},
-  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:0,objective:'Cut the telephone line behind the jail, so that nobody can call for help'},
+  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:0,objective:'Cut the telephone line behind the jail, so nobody can call for help'},
   {type:'interact',key:'night_dep',prompt:'Take his ladder away',hold:3,checkpoint:true,failIf:[{kills:1}],objective:'The night deputy is climbing up to repair the line. Take his ladder away while he is up there',
    say:L(`night_dep: Hello down there! The telephone is dead. Hold the ladder for me, will you?
    clyde: Sure. Go on up.
@@ -1110,14 +1110,14 @@ const wrongMan={
    bonnie: Then where's Hob?
      > any
      > blanche: God help us. Then where is that poor boy?`),{fov:34}),
-    near('crade',[-1.5,1.6,1.7],8,L(`crade: On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we exchanged names, and they took him instead. They think he is me. When they find out who he is, they will shoot him.`),{fov:29,move:[.3,0,-.3]})]},
+    near('crade',[-1.5,1.6,1.7],8,L(`crade: On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we exchanged names, and they took him instead. They think he's me. When they find out who he is, they'll shoot him.`),{fov:29,move:[.3,0,-.3]})]},
   ...recall('remember','bounty_reuben_inside',L(`clyde: I once took a man back into a prison because he asked me to. I'd like to take this one back too, but we have to find Hob first.
      > any`),L(`clyde: I've broken out of jail myself, and I never wanted to put a man back before. But we have to find Hob first.
      > any: I'd like to take you straight back to that jail. But we have to find Hob first.
      > clyde: I've broken out of jail myself, and I never wanted to put a man back before. But we have to find Hob first.
      > dillinger: I've got friends in prison I'd like to break out, and I never wanted to put a man back in before. But we have to find Hob first.`)),
   {type:'choice',prompt:'Crade offers to show you where the Dace gang has taken Hob. Do you trust him?',options:[
-   {id:'use',text:'Take him with you, so that he can show you the way',goto:'use',effects:{flags:{bounty_crade_tied:false}}},
+   {id:'use',text:'Take him with you, so he can show you the way',goto:'use',effects:{flags:{bounty_crade_tied:false}}},
    {id:'tie',text:'Tie him to the gas pump, and find Hob yourselves',goto:'tie'}]},
   label('use'),
   {type:'escort',key:'crade',at:'joplin_quarry',objective:'Drive Crade to the Reddings Mill quarry',checkpoint:true,failIf:[{dead:'crade'}],say:L(`crade: The Daces take people to the Reddings Mill quarry when they want to talk to them alone. "Vengeance is mine, saith the Lord." I help Him with it.
@@ -1223,10 +1223,10 @@ const belleRive={
     foe('house_a','Rook\'s footman',at('plantation_house',18,20),'shotgun'),foe('house_b','Rook\'s footman',at('plantation_house',-19,17),'revolver'),
     car('guest_a','packard',at('plantation_house',26,26),0),car('guest_b','buick_roadster',at('plantation_house',32,28),0)]},
   {type:'cutscene',title:'The guests',shots:[shot('plantation_house',[20,7,28],'plantation_house',4,L(`rook: Welcome to Belle Rive! I'm Baron Rook. Please leave your pistols at the door, and sit down.`),{move:[-6,-1,-4]}),
-    near('dutch_annie',[2,1.4,2.2],5,L(`dutch_annie: I'm Annie Kehoe. I blow open safes. You'll have to speak up, because I'm deaf in this ear.`),{fov:33}),near('doc_quarles',[-1.8,1.4,2],5,L(`doc_quarles: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. If you ever need a new one, come to me.
-     > dillinger: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. I could take away that dimple in your chin, Mr. Dillinger.
-     > nelson: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. I could make you look ten years older, Mr. Nelson.
-     > kelly: I'm Dr. Quarles. I change people's faces, so that the police don't recognize them. But you have a good jaw, Mr. Kelly. I'd leave that.`),{fov:33}),
+    near('dutch_annie',[2,1.4,2.2],5,L(`dutch_annie: I'm Annie Kehoe. I blow open safes. You'll have to speak up, because I'm deaf in this ear.`),{fov:33}),near('doc_quarles',[-1.8,1.4,2],5,L(`doc_quarles: I'm Dr. Quarles. I change people's faces, so the police don't recognize them. If you ever need a new one, come to me.
+     > dillinger: I'm Dr. Quarles. I change people's faces, so the police don't recognize them. I could take away that dimple in your chin, Mr. Dillinger.
+     > nelson: I'm Dr. Quarles. I change people's faces, so the police don't recognize them. I could make you look ten years older, Mr. Nelson.
+     > kelly: I'm Dr. Quarles. I change people's faces, so the police don't recognize them. But you have a good jaw, Mr. Kelly. I'd leave that.`),{fov:33}),
     near('sweet',[1.8,1.4,2.1],5,L(`sweet: Lou Marchetti, from Kansas City. I don't want to talk about business until we've eaten.`),{fov:33})]},
   ...recall('colonel','bounty_colonel_exposed',L(`rook: Colonel Tarrant can't join us tonight. Somebody read out his list of victims on the radio, and he's been arrested.
    bonnie: I heard about that.
@@ -1238,11 +1238,11 @@ const belleRive={
   {type:'collect',keys:['clue_glass','clue_case','clue_book'],objective:'Search the house before supper is served, and find out who the detective is',timeLimit:200,failGoto:'toast',checkpoint:true,spawn:[item('clue_glass',at('plantation_house',-4,-3),'Six wine glasses in the pantry, dusted for fingerprints. Each one has a label with a guest\'s name'),item('clue_case',at('plantation_house',4,3),'Lou Marchetti\'s cigarette case, with a photograph of his three daughters and a bus ticket home'),item('clue_book',at('plantation_house',-3,3),'Guest book. Dr. Quarles has signed it with his left hand, very badly')],
    say:L(`bonnie: Somebody has taken fingerprints from our wine glasses, here in the pantry.
      > any
-     > st_clair: There is powder on these glasses. Somebody has taken our fingerprints. The New York police used to do that to me.
+     > st_clair: There's powder on these glasses. Somebody has taken our fingerprints. The New York police used to do that to me.
    clyde: That must be the detective. Who can go in and out of the pantry without being noticed?
      > any
      > if party 2`)},
-  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon round it.
+  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon around it.
      > any
    bonnie: There's a police report with it. "Louisa Varner, maid. Last seen in the house of A. Rook, Natchez, 1930." The detective thinks Rook killed her.
      > any
@@ -1411,7 +1411,7 @@ const blackBlizzard={
   talk(L(`june_hadley: I've finished. That took me forty-one minutes.
    kid: Is my brother going to live, miss?
    june_hadley: Yes, if we get him to a hospital. And after that he has to go to court, because he killed a man.`),{with:'june_hadley'}),
-  {type:'plant',item:'molotov',at:at('dust_farm',-52,-30),fuse:4,objective:'Set the haystack on fire, so that Wes can see you from his plane',weather:'cloudy',checkpoint:true,spawn:[item('molotov',at('dust_farm',-12,-15),'Lamp oil and a rag'),prop('hay','haystack',at('dust_farm',-52,-31))]},
+  {type:'plant',item:'molotov',at:at('dust_farm',-52,-30),fuse:4,objective:'Set the haystack on fire, so Wes can see you from his plane',weather:'cloudy',checkpoint:true,spawn:[item('molotov',at('dust_farm',-12,-15),'Lamp oil and a rag'),prop('hay','haystack',at('dust_farm',-52,-31))]},
   {type:'rescue',key:'patient',at:'enid_airfield',failMessage:'Jonah needed a hospital sooner.',objective:'Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive gently, or his wound will open',timeLimit:540,checkpoint:true,failIf:[{fragile:'patient',label:'Pain',message:'Jonah\'s wound has opened.'},{dead:'patient'}],say:L(`june_hadley: Please drive slowly over the bumps, or his wound will open.
    Wes Tolliver: (Shouting from the plane.) I can't land here! Follow me to the airfield!`)},
   talk(L(`wes_tolliver: I can take both of them. We'll be at the hospital in an hour.
@@ -1428,11 +1428,11 @@ const blackBlizzard={
    bonnie: He had killed somebody, Miss Hadley.
      > any
    june_hadley: Then he should have gone before a judge. Now let me go in, I have sixty patients waiting. Don't come back here.`),{with:'june_hadley'}),
-  ending('trade','Coy Latham collected five hundred dollars for Jonah Harbin\'s body. He said that Harbin had tried to fight. June Hadley wrote to the newspaper that this was a lie.'),
+  ending('trade','Coy Latham collected five hundred dollars for Jonah Harbin\'s body. He said Harbin had tried to fight. June Hadley wrote to the newspaper that this was a lie.'),
   label('done')],
  rewards:{money:75,sympathy:3,fame:4,items:{doctor_bag:1,bandage:3}},
  medals:[{id:'gentle',text:'Keep the car above 70%',test:'vehicleHealth>70'},{id:'forty',text:'Finish in under 18 minutes',test:'time<1080'},{id:'sterile',text:'Finish unhurt',test:'noDamage'}],
- news:{headline:'NURSE "KIDNAPPED" IN BLACK BLIZZARD RETURNS TO SHIFT',body:'Miss June Hadley of the Migrant Relief Camp was missing for most of a day, in the worst dust of the year. She said that she had been treating a wounded man, and would not say where.'},
+ news:{headline:'NURSE "KIDNAPPED" IN BLACK BLIZZARD RETURNS TO SHIFT',body:'Miss June Hadley of the Migrant Relief Camp was missing for most of a day, in the worst dust of the year. She said she had been treating a wounded man, and would not say where.'},
  epilogue:'Abe Harbin, the younger brother, went home to his mother.'};
 
 // Which crews may play, Bonnie's limp after the burn, and what other crews read. See "Any crew" in docs/ARCHITECTURE.md.

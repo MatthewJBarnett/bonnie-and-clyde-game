@@ -768,6 +768,11 @@ void ABCVehicle::TickBoards()
 		const int32 Board = GetSpec().Seats[i].Side > 0 ? 1 : 0;
 		if (!Person)
 		{
+			if (GetSeatRole(i) == EBCSeatRole::RunningBoard)
+			{
+				// Whoever steps on next begins with a firm hold.
+				BoardStrain[Board] = 0.f;
+			}
 			continue;
 		}
 		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Person);

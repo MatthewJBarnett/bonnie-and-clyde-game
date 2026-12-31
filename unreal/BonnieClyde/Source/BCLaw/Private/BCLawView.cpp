@@ -76,6 +76,10 @@ namespace
 			{
 				Add(EBCJailChoice::CallOut, TEXT("Call to a friend outside, or pass a note"));
 			}
+			if (Jail.bCar)
+			{
+				Add(EBCJailChoice::TieRope, TEXT("Tie the bars to your friend's car with a rope"));
+			}
 			Add(EBCJailChoice::BribeTurnkey, FString::Printf(TEXT("Bribe the jailer with %s"), *LawDollars(Jail.TurnkeyPrice)));
 		}
 		// The front door is always there for whoever can pay.
@@ -137,6 +141,14 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 		Marker.Position = Theirs->Zone.Centre;
 		Marker.Radius = Theirs->Zone.RadiusMetres() * 100.f;
 		Marker.Label = Theirs == Mine ? FString(TEXT("They are looking for you here")) : FString::Printf(TEXT("They are looking for %s here"), *Someone->GetPlayerName());
+	}
+	if (!Mine->Kept.IsZero())
+	{
+		FBCUIMarker& Marker = Out.AddDefaulted_GetRef();
+		Marker.Id = TEXT("law_evidence");
+		Marker.Kind = TEXT("loot");
+		Marker.Position = Mine->Kept;
+		Marker.Label = TEXT("What the police took from you");
 	}
 	// Whoever is no friend of the law's customers does not care who telephones.
 	for (const FBCLawCall& Call : Calls)

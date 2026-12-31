@@ -9,7 +9,7 @@ chevrolet_confederate|Chevrolet Confederate|475|310|52|240|.1|Quieter than a For
 plymouth|Plymouth|510|330|55|250|.1|A comfortable family car.
 buick_roadster|Buick roadster|1050|640|110|160|.4|A fast car with two seats. People notice it.
 packard|Packard|2400|1350|205|380|.7|A big, expensive car for rich people. Everybody notices it.
-hudson_police|Police Hudson|-|-|64|280|2|A very fast police car. The police will look for it at once.
+hudson_police|Police Hudson|-|-|64|280|2|A very fast police car. The police will look for it right away.
 ford_police|Police Ford|-|-|60|280|2|The same Ford V-8 that you drive, but with a siren.
 truck_flatbed|Flatbed truck|520|290|46|1500|.1|Carries a ton of goods.
 truck_moonshine|Delivery truck|560|320|58|900|.3|A plain truck with strong springs, good for carrying whiskey.

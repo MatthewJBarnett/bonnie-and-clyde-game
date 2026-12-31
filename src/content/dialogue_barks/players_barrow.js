@@ -122,7 +122,7 @@ I'm coming, honey. Not so fast in these heels!
 All right, where are we going?
 > hold
 I'll wait here and pretend I'm looking in the shop window.
-If the police come, I'll start singing so that you hear me.
+If the police come, I'll start singing so you hear me.
 I'll be right here, honey. Please be careful.
 All right, but don't leave me here too long.
 > drive
@@ -303,7 +303,7 @@ All right, I'll wait. Please be careful.
 I'll drive. Buck taught me, and I'm quite good at it.
 Has everybody got their coat?
 Please drive carefully. I felt sick last time.
-Move that gun off the seat, please, so that I can sit down.
+Move that gun off the seat, please, so I can sit down.
 How long will we be driving?
 > cover
 Get down here! Mind the broken glass!

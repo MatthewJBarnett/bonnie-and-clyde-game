@@ -8,6 +8,7 @@
 #include "BCLawMan.h"
 #include "BCLawSettings.h"
 #include "BCLawSubsystem.h"
+#include "BCLawWitnesses.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -32,6 +33,10 @@ namespace BCLawDesk
 	/** How far somebody hears a call from the window, and how near they must stand to be handed a note or keep watch. */
 	constexpr double CallReach = 6000.0;
 	constexpr double WatchReach = 800.0;
+	/** How near a car must stand to be tied to the bars, how long the rope is, and how fast the car must be going when it pulls tight. */
+	constexpr double RopeReach = 900.0;
+	constexpr double RopeLength = 1500.0;
+	constexpr double PullSpeed = 400.0;
 
 	/** What a policeman keeps when he finds it in a pocket. From the word "legal" in items.json. */
 	bool IsContraband(UBCDataSubsystem* Data, FName Item)
@@ -145,6 +150,8 @@ void FBCLawCustody::Search(FBCOutlaw& Outlaw)
 	FBCLawBooking& Desk = Outlaw.Booking;
 	FVector Shelf = BCLawDesk::EvidenceAt(*Station, Desk.Room) + FVector(0.0, 0.0, 40.0);
 	TArray<FString> Taken;
+	Outlaw.Evidence = nullptr;
+	Outlaw.EvidenceAt = FVector::ZeroVector;
 
 	// Sacks go to the station as they are: their shares still count for whoever steals them back.
 	TArray<AActor*> Sacks;
@@ -155,7 +162,7 @@ void FBCLawCustody::Search(FBCOutlaw& Outlaw)
 		FBCBagContents Contents;
 		if (Bag && Bag->TakeBag(Contents))
 		{
-			Houses->SpawnBag(Contents, Shelf, nullptr);
+			Outlaw.Evidence = Houses->SpawnBag(Contents, Shelf, nullptr);
 			Shelf += FVector(0.0, 0.0, 30.0);
 			Taken.Add(TEXT("a sack"));
 		}
@@ -224,14 +231,14 @@ void FBCLawCustody::Search(FBCOutlaw& Outlaw)
 	}
 	if (Evidence.Items.Num() > 0)
 	{
-		Houses->SpawnBag(Evidence, Shelf, nullptr);
+		Outlaw.Evidence = Houses->SpawnBag(Evidence, Shelf, nullptr);
 	}
 	FString List;
 	for (int32 Index = 0; Index < FMath::Min(Taken.Num(), 4); ++Index)
 	{
 		List += (Index == 0 ? TEXT("") : TEXT(", ")) + Taken[Index];
 	}
-	Desk.Taken = Taken.IsEmpty() ? FString(TEXT("They found nothing.")) : FString::Printf(TEXT("They took %s."), *List);
+	Desk.Taken = Taken.IsEmpty() ? FString(TEXT("They found nothing.")) : FString::Printf(TEXT("They took %s and carried everything to %s."), *List, *Desk.Room);
 	if (!Desk.FoundPlace.IsNone())
 	{
 		Desk.Taken += TEXT(" He looked at the map for a long time.");
@@ -266,7 +273,11 @@ void FBCLawCustody::ReturnProperty(FBCOutlaw& Outlaw, bool bAtTheDesk)
 		Left.Source = Station->Id;
 		Left.Weight = 4.f;
 		Left.Items = Things;
-		Houses->SpawnBag(Left, BCLawDesk::EvidenceAt(*Station, Room) + FVector(0.0, 0.0, 70.0), nullptr);
+		AActor* Sack = Houses->SpawnBag(Left, BCLawDesk::EvidenceAt(*Station, Room) + FVector(0.0, 0.0, 70.0), nullptr);
+		if (!Outlaw.Evidence.IsValid())
+		{
+			Outlaw.Evidence = Sack;
+		}
 	}
 }
 
@@ -298,6 +309,17 @@ void FBCLawCustody::AskQuestion(FBCOutlaw& Outlaw)
 		}
 	}
 	Desk.Words += About;
+	// Whoever sent them to an empty house once is not believed the next time.
+	for (int32 Index = File.Num() - 1; Index >= 0 && !Desk.bCaughtLying; --Index)
+	{
+		const FBCWordNote& Note = File[Index];
+		const FString Empty = Note.bExposed && Note.Kind == EBCWordKind::Statement && Note.Truth.Contains(Outlaw.Id) ? BCLawDesk::PlaceName(Law, Note.Place) : FString();
+		if (!Empty.IsEmpty())
+		{
+			Desk.bCaughtLying = true;
+			Desk.Words += FString::Printf(TEXT("Last time you sent us to %s, and nobody was there. "), *Empty);
+		}
+	}
 	if (!Desk.FoundPlace.IsNone())
 	{
 		Desk.Words += FString::Printf(TEXT("Your map has a cross at %s. What is there? "), *BCLawDesk::PlaceName(Law, Desk.FoundPlace));
@@ -378,8 +400,10 @@ void FBCLawCustody::Answer(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 			Papers.Answer = EBCWordAnswer::Lie;
 			Papers.SaidPlace = Desk.FalsePlace;
 			Papers.bFalseName = !Desk.bKnown;
-			Time = 0.75f;
-			Desk.Words = FString::Printf(TEXT("\"%s,\" he wrote. Somebody will drive out there. Be gone when he comes back."), *BCLawDesk::PlaceName(Law, Desk.FalsePlace));
+			// They still have to drive out and look, but nobody gets time off for it twice.
+			Time = Desk.bCaughtLying ? 1.f : 0.75f;
+			Desk.Words = Desk.bCaughtLying ? FString::Printf(TEXT("\"%s,\" he wrote. \"We'll look. You stay here until we know.\""), *BCLawDesk::PlaceName(Law, Desk.FalsePlace))
+				: FString::Printf(TEXT("\"%s,\" he wrote. Somebody will drive out there. Be gone when he comes back."), *BCLawDesk::PlaceName(Law, Desk.FalsePlace));
 		}
 		break;
 	case EBCJailChoice::NameSomebody:
@@ -452,6 +476,20 @@ void FBCLawCustody::TickBooking(FBCOutlaw& Outlaw, float DeltaTime)
 			Desk.Look = UBCLawSubsystem::LookOf(Outlaw);
 			Search(Outlaw);
 		}
+		if (const IBCWordInterface* Word = Outlaw.Arrests > 1 ? IBCWordInterface::Get(Law.GetWorld()) : nullptr)
+		{
+			TArray<FBCWordNote> File;
+			Word->GetFile(Word->OfficeAt(Outlaw.CellPlace), File);
+			if (File.ContainsByPredicate([&Outlaw](const FBCWordNote& Note) { return Note.Kind == EBCWordKind::Prints && Note.Names.Contains(Outlaw.Id); }))
+			{
+				// They have been here before: the picture and the fingers are in the drawer.
+				Desk.Step = EBCBookStep::Question;
+				Desk.Left = BCLawDesk::QuestionSeconds;
+				AskQuestion(Outlaw);
+				Desk.Words = Desk.Taken + TEXT(" \"You know how this works.\" ") + Desk.Words;
+				break;
+			}
+		}
 		Desk.Step = EBCBookStep::Photograph;
 		Desk.Left = BCLawDesk::PhotoSeconds;
 		Desk.Words = Desk.Taken + TEXT(" \"Chin up. Look at the box. Now to the left.\"");
@@ -509,6 +547,147 @@ const APlayerState* FBCLawCustody::FriendAt(const FBCOutlaw& Outlaw, double Reac
 	return nullptr;
 }
 
+bool FBCLawCustody::HelpIsNear(const FBCOutlaw& Outlaw) const
+{
+	const APawn* Pawn = Outlaw.Pawn.Get();
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	{
+		const FBCOutlaw& Other = *Pair.Value;
+		if (Pawn && &Other != &Outlaw && Other.bPlayer && Other.Custody == EBCCustody::Free && !Other.IsAway() && Other.Pawn.IsValid() && FVector::Dist2D(Other.Pawn->GetActorLocation(), Pawn->GetActorLocation()) < 50000.0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+AActor* FBCLawCustody::CarAtWindow(const FBCOutlaw& Outlaw, FBCOutlaw*& OutDriver) const
+{
+	OutDriver = nullptr;
+	FVector Window;
+	float Yaw = 0.f;
+	if (!WindowOf(Outlaw, Window, Yaw))
+	{
+		return nullptr;
+	}
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	{
+		FBCOutlaw& Other = *Pair.Value;
+		AActor* Car = &Other != &Outlaw && Other.bPlayer && Other.Custody == EBCCustody::Free && !Other.IsAway() ? UBCLawSubsystem::CarOf(Other) : nullptr;
+		if (Car && FVector::Dist2D(Car->GetActorLocation(), Window) < BCLawDesk::RopeReach)
+		{
+			OutDriver = &Other;
+			return Car;
+		}
+	}
+	return nullptr;
+}
+
+void FBCLawCustody::TieRope(FBCOutlaw& Outlaw)
+{
+	FBCLawBooking& Desk = Outlaw.Booking;
+	FBCOutlaw* Driver = nullptr;
+	AActor* Car = Desk.RopeCar.IsValid() ? nullptr : CarAtWindow(Outlaw, Driver);
+	UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld());
+	if (!Car || !Driver || !Houses)
+	{
+		return;
+	}
+	APlayerState* Player = Driver->PlayerState.Get();
+	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(Player);
+	IBCEconomyInterface* Economy = IBCEconomyInterface::Get(Law.GetWorld());
+	const FName Line = Wallet && Wallet->CountItem(TEXT("tow_chain")) > 0 ? FName(TEXT("tow_chain")) : FName(TEXT("rope"));
+	// It is lost either way: nobody goes back for it.
+	if (!Wallet || !Economy || Wallet->CountItem(Line) <= 0 || !Economy->TakeItem(Player, Line, 1))
+	{
+		Desk.Words = TEXT("Your friend has no rope. Hardware stores sell it.");
+		Houses->Notify(Driver->Pawn.Get(), FText::FromString(TEXT("You need a rope or a tow chain to pull out the bars. Hardware stores sell them.")), true);
+		return;
+	}
+	Desk.RopeCar = Car;
+	Desk.Words = TEXT("The rope is tied to the bars and to the car. Your friend has to drive away fast.");
+	Houses->Notify(Driver->Pawn.Get(), FText::FromString(TEXT("Your car is tied to the bars of the window. Drive away from the wall as fast as you can.")), false);
+}
+
+bool FBCLawCustody::TickRope(FBCOutlaw& Outlaw)
+{
+	FBCLawBooking& Desk = Outlaw.Booking;
+	const AActor* Car = Desk.RopeCar.Get();
+	FVector Window;
+	float Yaw = 0.f;
+	if (!Car || !WindowOf(Outlaw, Window, Yaw) || FVector::Dist2D(Car->GetActorLocation(), Window) < BCLawDesk::RopeLength)
+	{
+		return false;
+	}
+	Desk.RopeCar = nullptr;
+	if (Car->GetVelocity().Size2D() < BCLawDesk::PullSpeed)
+	{
+		Desk.Words = TEXT("The rope came loose, and the bars are still there. The car was too slow.");
+		return false;
+	}
+	for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+	{
+		FBCOutlaw& Other = *Pair.Value;
+		if (&Other != &Outlaw && Other.bPlayer && Other.Custody == EBCCustody::Free && Other.Pawn.IsValid() && UBCLawSubsystem::CarOf(Other) == Car)
+		{
+			Law.Witnesses().RecordHelp(Other, Outlaw, 0.9f, Window);
+		}
+	}
+	WalkOut(Outlaw, true, TEXT("The bars are gone, and you are in the street. Run to the car!"));
+	Move(Outlaw, Window + FRotator(0.0, Yaw, 0.0).Vector() * 120.0 - FVector(0.0, 0.0, 55.0), Yaw);
+	return true;
+}
+
+bool FBCLawCustody::PayFor(FBCOutlaw& Payer, FBCOutlaw& Prisoner)
+{
+	if (&Payer == &Prisoner || Payer.Custody != EBCCustody::Free || Payer.Shown >= 1.f || Prisoner.Custody != EBCCustody::Jailed || !Law.TakeMoney(Payer, Prisoner.Fine, TEXT("fine")))
+	{
+		return false;
+	}
+	Law.Say(TEXT("Desk sergeant"), TEXT("The fine is paid. Your friend is outside, in front of the door."), Payer.Id);
+	WalkOut(Prisoner, false, TEXT("A friend paid your fine. You can go."));
+	return true;
+}
+
+bool FBCLawCustody::HandInPie(FBCOutlaw& Bringer, FBCOutlaw& Prisoner)
+{
+	APlayerState* Player = Bringer.PlayerState.Get();
+	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(Player);
+	IBCEconomyInterface* Economy = IBCEconomyInterface::Get(Law.GetWorld());
+	FBCLawBooking& Desk = Prisoner.Booking;
+	const APawn* Pawn = Bringer.Pawn.Get();
+	if (&Bringer == &Prisoner || !Pawn || !Wallet || !Economy || Bringer.Custody != EBCCustody::Free || Bringer.Shown >= 1.f || Prisoner.Custody != EBCCustody::Jailed
+		|| Wallet->CountItem(TEXT("whole_pie")) <= 0 || Wallet->CountItem(TEXT("hacksaw")) <= 0)
+	{
+		return false;
+	}
+	if (Desk.Step != EBCBookStep::Cell)
+	{
+		Law.Say(TEXT("Desk sergeant"), TEXT("We're still asking questions. Come back in a minute."), Bringer.Id);
+		return false;
+	}
+	Economy->TakeItem(Player, TEXT("whole_pie"), 1);
+	Economy->TakeItem(Player, TEXT("hacksaw"), 1);
+	// He cuts the pie of somebody whose name is in his drawer much more often than one from a stranger.
+	const IBCWordInterface* Word = IBCWordInterface::Get(Law.GetWorld());
+	const bool bNamed = Word && Word->OfficeNames(Word->OfficeAt(Prisoner.CellPlace), Bringer.Id);
+	if (FMath::FRand() < (bNamed ? 0.6f : 0.2f))
+	{
+		Law.Say(TEXT("Desk sergeant"), TEXT("I always cut the pie first. That's a saw. Stay right where you are!"), Bringer.Id);
+		Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("resisting")), Bringer, nullptr, Pawn->GetActorLocation(), 1.f, Prisoner.JailId);
+		return true;
+	}
+	Law.Say(TEXT("Desk sergeant"), TEXT("That smells good. I'll take it back to the cell."), Bringer.Id);
+	Desk.Words = TEXT("A friend sent you a pie, and there is a hacksaw in it. Two pins of the lock are cut already.");
+	Prisoner.PinProgress = 0.f;
+	SetPin(Prisoner);
+	if (Prisoner.Custody == EBCCustody::Jailed)
+	{
+		SetPin(Prisoner);
+	}
+	return true;
+}
+
 void FBCLawCustody::TalkToNeighbour(FBCOutlaw& Outlaw)
 {
 	FBCLawBooking& Desk = Outlaw.Booking;
@@ -523,7 +702,7 @@ void FBCLawCustody::TalkToNeighbour(FBCOutlaw& Outlaw)
 		const int32 Subject = Desk.Talks++;
 		if (Subject == 0 && !Desk.Room.IsEmpty())
 		{
-			Tell(FString::Printf(TEXT("I heard where they carried your things. %s. They never lock it at noon."), *Desk.Room));
+			Tell(FString::Printf(TEXT("Your things are in %s. If you break out, get them on your way. If you pay, they keep everything that's against the law."), *Desk.Room));
 			return;
 		}
 		if (Subject == 1)
@@ -667,6 +846,12 @@ bool FBCLawCustody::CellChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		if (Desk.Step == EBCBookStep::Cell && Desk.bWindow)
 		{
 			CallOut(Outlaw);
+		}
+		return true;
+	case EBCJailChoice::TieRope:
+		if (Desk.Step == EBCBookStep::Cell && Desk.bWindow)
+		{
+			TieRope(Outlaw);
 		}
 		return true;
 	default:

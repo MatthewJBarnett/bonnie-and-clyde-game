@@ -47,12 +47,12 @@ back('fontenot_saw','wages','grim',2,'house:fontenot:short|owing',90,'The Second
  say("alcide: I lost a finger in that saw yesterday.","alcide: Two men are supposed to work it, and one watches the other's sleeves. But the mill was robbed, and the owner fired my partner Batiste to save money. So nobody was watching when my sleeve got caught."),
  ...fork('The bandage is dirty. The mill is still running with one man at the saw.',
   ['doc','Pay for a doctor',{money:-8,sympathy:3,flags:MEND},[say("alcide: Thank you. The foreman sewed it up himself, with thread for flour sacks, and now it's swelling. I'll go to the doctor today.")]],
-  ['mill','Tell the foreman to hire Batiste back',{sympathy:2,flags:MEND},[actAt(n('alcide',-9,4),'Speak to the foreman through the door','Talk to the foreman at the mill door',4),say("alcide: What did you say to him? He's afraid of you.","alcide: He says that Batiste can start again tomorrow.")]]),stay(1)],
+  ['mill','Tell the foreman to hire Batiste back',{sympathy:2,flags:MEND},[actAt(n('alcide',-9,4),'Speak to the foreman through the door','Talk to the foreman at the mill door',4),say("alcide: What did you say to him? He's afraid of you.","alcide: He says Batiste can start again tomorrow.")]]),stay(1)],
  'After the mill was robbed, it kept one man at the saw instead of two. Alcide Fontenot lost a finger.');
 back('hruska_settled','wages','warm',2,'house:hruska:settled',400,'A New House',['kilgore_field','kilgore_saloon','lumber_mill'],DAY,
  [ped('anton','worker','Anton Hruska'),ped('vera','woman_town','Vera Hruska',n('anton',2,1))],[
  go('anton','Talk to the couple who are building a house'),
- say("anton: Good day! We are building our own house. We came here from Joplin.","vera: Robbers took his wages at the mine there, and we lost our home. We thought that we were finished.","anton: But I have work with wood here, and there is no lead dust in the air. My cough is almost gone.","anton: Could you hold this door straight for me? I must put in the last hinge."),
+ say("anton: Good day! We are building our own house. We came here from Joplin.","vera: Robbers took his wages at the mine there, and we lost our home. We thought we were finished.","anton: But I have work with wood here, and there is no lead dust in the air. My cough is almost gone.","anton: Could you hold this door straight for me? I must put in the last hinge."),
  on(act('anton','Hold the door straight','Hold the door while Anton puts in the last hinge',5),{sympathy:3,items:{pie:1}}),
  say("vera: Thank you. Please take this pie. I baked two.")],
  'Anton and Vera Hruska built a new house, and he stopped coughing.');
@@ -61,9 +61,9 @@ back('hruska_settled','wages','warm',2,'house:hruska:settled',400,'A New House',
 back('ashlock_auction','savings','mixed',3,'house:ashlock:owing|gone',140,'The Penny Auction',['grapevine_store','grapevine_bank','cattle_ranch'],DAY,
  [ped('clerk','man_town','Mr. Loomis, auctioneer'),ped('dwight','farmer','Dwight Ashlock',n('clerk',5,0)),ped('one','farmer','A neighbor with a rope',n('clerk',4,4)),ped('two','farmer','A neighbor with folded arms',n('clerk',6,4)),ped('buyer','banker','A man from the city',n('clerk',9,2)),prop('plough','crate',n('clerk',1,2))],[
  go('clerk','Go to the farm auction by the road'),
- say("clerk: The bank is selling Dwight Ashlock's farm. It was robbed, so it wants all its loans paid back at once, and Mr. Ashlock can't pay. What am I bid for the plow and the mules?","one: One cent. And nobody else here is going to bid, because we're giving it all back to Dwight.","clerk: I have a bid of one cent. Does anybody offer more?","buyer: I'll give fifteen dollars."),
+ say("clerk: The bank is selling Dwight Ashlock's farm. It was robbed, so it wants all its loans paid back right away, and Mr. Ashlock can't pay. What am I bid for the plow and the mules?","one: One cent. And nobody else here is going to bid, because we're giving it all back to Dwight.","clerk: I have a bid of one cent. Does anybody offer more?","buyer: I'll give fifteen dollars."),
  ...fork('The neighbors turn around and look at the man from the city. One of them is holding a rope.',
-  ['stand','Stand close to the man from the city, so that he stops bidding',{sympathy:4,fame:1,flags:MEND},[act('buyer','Stand beside him','Stand beside the man from the city',3),say("buyer: I take back my bid. I don't want any trouble.","clerk: Then it's sold for one cent, and the house for two.","dwight: Thank you, neighbors. I thought I'd be sleeping in the road tonight. Come in, all of you.")]],
+  ['stand','Stand close to the man from the city, so he stops bidding',{sympathy:4,fame:1,flags:MEND},[act('buyer','Stand beside him','Stand beside the man from the city',3),say("buyer: I take back my bid. I don't want any trouble.","clerk: Then it's sold for one cent, and the house for two.","dwight: Thank you, neighbors. I thought I'd be sleeping in the road tonight. Come in, all of you.")]],
   ['bid','Buy it for two hundred dollars and give it back to Ashlock',{money:-200,sympathy:6,fame:1,flags:MEND},[say("clerk: Two hundred dollars! Sold!","dwight: You're giving me my own farm back? But I don't know you.","dwight: I had nineteen years of savings in that bank, and the robbers took it all. I never thought a stranger would help me. Thank you.")]],
   ['leave','Walk on',{sympathy:-1},[say("buyer: Fifteen dollars. If nobody bids more, the farm equipment is mine.")]]),stay(2)],
  "Dwight Ashlock's farm was auctioned after the Grapevine bank was robbed.");
@@ -79,9 +79,9 @@ back('haskew_jar','savings','mixed',2,'house:haskew:short|owing',70,'The Buried 
 back('vance_apples','savings','grim',3,'house:vance:short|owing|gone',120,'The Bank Teller',['dallas_court','dallas_bank','dallas_cafe'],{hours:[9,17]},
  [ped('ted','man_town','Theodore Vance'),prop('box','crate',n('ted',1,0))],[
  go('ted','Talk to the man in a good suit who is selling apples'),
- say("ted: Apples, five cents each. Would you like one?","ted: I was a teller at the Merchants Bank for fourteen years. A robber pointed a gun at me and I gave him the money, as the bank's rules say I must.","ted: Afterward the bank said that I'd handed it over too quickly, and that I must have been helping him. So they fired me."),
+ say("ted: Apples, five cents each. Would you like one?","ted: I was a teller at the Merchants Bank for fourteen years. A robber pointed a gun at me and I gave him the money, as the bank's rules say I must.","ted: Afterward the bank said I'd handed it over too quickly, and that I must have been helping him. So they fired me."),
  ...fork('Theodore Vance did nothing wrong. You were there.',
-  ['letter','Write to the bank that he had nothing to do with it, and sign it',{sympathy:3,flags:MEND},[actAt(n('ted',1,.5),'Write the letter on the crate','Write a letter to the Merchants Bank',5),say("ted: This says that you were the robbers. Is that your real name?","ted: I ought to call the police. But this letter will get me my job back. Take an apple, and go before I change my mind.")]],
+  ['letter','Write to the bank that he had nothing to do with it, and sign it',{sympathy:3,flags:MEND},[actAt(n('ted',1,.5),'Write the letter on the crate','Write a letter to the Merchants Bank',5),say("ted: This says you were the robbers. Is that your real name?","ted: I ought to call the police. But this letter will get me my job back. Take an apple, and go before I change my mind.")]],
   ['buy','Buy the whole crate',{money:-3,sympathy:2,items:{apple:3},flags:MEND},[say("ted: All of them? That's sixty-one apples, so three dollars and five cents. Three dollars will do. Thank you.")]],
   ['go','Take an apple and go',{items:{apple:1}},[say("ted: Good day. Come back tomorrow, if you like them.")]])],
  'Theodore Vance obeyed the rules during the robbery, and the bank fired him for it.');
@@ -108,7 +108,7 @@ back('kessler_buttons','savings','mixed',2,'house:kessler:short|owing',100,'Four
 back('strand_watched','docked','mixed',3,'house:strand:short|owing',110,'The Suspect',['joplin_jeweler','joplin_police','joplin_bank'],DAY,
  [ped('ida','woman_town','Ida Strand'),ped('cop','deputy','Officer Beal',n('ida',14,3))],[
  go('ida','Talk to the woman who is being followed by a policeman'),
- say("ida: Please don't look around. Is that policeman still behind me?","ida: I keep the books at the jeweler's. It was robbed, and the robbers knew which drawer the diamonds were in. So the police think that I told them.","ida: I didn't tell anybody. But he follows me everywhere, and my boss has cut my pay."),
+ say("ida: Please don't look around. Is that policeman still behind me?","ida: I keep the books at the jeweler's. It was robbed, and the robbers knew which drawer the diamonds were in. So the police think I told them.","ida: I didn't tell anybody. But he follows me everywhere, and my boss has cut my pay."),
  ...fork('Nobody told you which drawer it was. You saw it through the shop window.',
   ['tell','Tell the policeman how the robbers knew, as if you had heard it somewhere',{sympathy:2,heat:.5,flags:MEND},[go('cop','Go to Officer Beal'),act('cop','Talk to Officer Beal','Tell him that the drawer can be seen from the street',4),say("cop: You can see that drawer through the window, in the mirror? Then Miss Strand had nothing to do with it. I'll stop following her.","cop: How do you know that, by the way?"),go('ida','Go back to Ida Strand'),say("ida: He's leaving! He even tipped his hat to me. Thank you.")]],
   ['walk','Walk with her',{sympathy:1},[talk(take('ida','platte_doctor','Walk Ida Strand to the drugstore',{onFoot:true}),"ida: Thank you for walking with me. The neighbors have stopped talking to me since that policeman started following me.")]],
@@ -128,7 +128,7 @@ back('landry_guard','docked','mixed',2,'house:landry:short|owing',90,'The New Gu
  go('theo','Talk to the dock worker'),
  say("theo: Do you see that man asleep in the chair? That's Mr. Tibbs, the guard. The boss hired him after the robbery.","theo: He costs three dollars a day, so the boss sent two of us home to pay for him. I only get work every other day now, and he sleeps through every shift."),
  ...fork("Mr. Tibbs is fast asleep. His shotgun is leaning against the wall.",
-  ['prank','Unload his shotgun, so that the boss sees how useless he is',{sympathy:3,fame:1,flags:MEND},[act('guard','Empty the shotgun','Take out the shells without waking Mr. Tibbs',5),say("guard: What? Who's there? I wasn't asleep!","theo: Somebody has emptied your gun, Mr. Tibbs. If you don't want the boss to hear about it, tell him that you don't need to be here every day. Then he can hire us back.")]],
+  ['prank','Unload his shotgun, so the boss sees how useless he is',{sympathy:3,fame:1,flags:MEND},[act('guard','Empty the shotgun','Take out the shells without waking Mr. Tibbs',5),say("guard: What? Who's there? I wasn't asleep!","theo: Somebody has emptied your gun, Mr. Tibbs. If you don't want the boss to hear about it, tell him that you don't need to be here every day. Then he can hire us back.")]],
   ['work','Work for an hour in the place of a missing man',{money:1,sympathy:2},[actAt(n('theo',-6,3),'Lift sacks','Carry sacks beside Theo Landry',8),say("theo: Thank you. We would have been here until dark without you. Here's your dollar.")]]),stay(1)],
  'The docks hired a guard after the robbery, and sent two men home to pay for him.');
 back('tolbert_plate','docked','mixed',2,'house:tolbert:short|owing',70,'Paid in Eggs',['drive_diner','state_line_store'],{},
@@ -209,7 +209,7 @@ back('whitcomb_keys','death','grim',2,'house:whitcomb:bereaved|kin',120,'Forty K
  say("nan: I'm the new porter at the Crystal Hotel, and I don't know which key opens which door. There are forty of them.","nan: My husband Edgar was the porter before me. Somebody fired a gun in the street, and the bullet hit him. He was the only one who knew the keys, and he never wrote it down.","guest: Ma'am, please. My shoes are locked in that room."),
  ...fork('You fired the shot that killed Edgar Whitcomb. One of his keys has a red thread tied to it.',
   ['try','Help her to try the keys',{sympathy:3},[act('nan','Try the next key','Go through the keys with her',7),say("nan: That one's the cellar, and that one's the linen closet. The one with the red thread doesn't fit anything here.","nan: Oh, I know what it is. It's the key to our own house.")]],
-  ['pay','Give her twenty-five dollars, and say that you owed it to Edgar',{money:-25,sympathy:2,flags:MEND},[say("nan: Edgar never had twenty-five dollars to lend to anybody.","nan: But I need it, so I won't argue. Thank you.")]])],
+  ['pay','Give her twenty-five dollars, and say you owed it to Edgar',{money:-25,sympathy:2,flags:MEND},[say("nan: Edgar never had twenty-five dollars to lend to anybody.","nan: But I need it, so I won't argue. Thank you.")]])],
  "Nan Whitcomb took over her husband's job at the hotel after he was killed by a stray bullet.");
 
 // ------------------------------------------------------------ what a kindness did next
@@ -279,7 +279,7 @@ back('watch_wrist','object','mixed',3,'trace:watch:2',90,'The Gold Watch',['dall
 back('watch_owner','object','grim',2,'trace:watch:3',300,'Two Men and One Watch',['dallas_station','joplin_station','drive_diner','dallas_pawn'],DAY,
  [ped('emil','worker','Emil Wendt'),ped('sport','gangster','The man with the watch',n('emil',1.2,0))],[
  go('emil','Talk to the two men who are fighting over a watch'),
- say("emil: This is my watch! My initials are inside the lid, E.W., Emil Wendt. The railroad gave it to me for thirty years of work, and a robber took it from me!","sport: I paid eleven dollars for it in a pawnshop. How do I know that you're telling the truth?"),
+ say("emil: This is my watch! My initials are inside the lid, E.W., Emil Wendt. The railroad gave it to me for thirty years of work, and a robber took it from me!","sport: I paid eleven dollars for it in a pawnshop. How do I know you're telling the truth?"),
  ...fork('Emil Wendt is telling the truth. You are the ones who robbed him.',
   ['emil','Say that you know it is his',{sympathy:3},[say("sport: How would you know that? Oh. I think I understand. I don't want any trouble with you. Take it, old man.","emil: My watch! Thank you. It runs slow now, but I can have that repaired.")]],
   ['pay','Pay the other man the eleven dollars',{money:-11,sympathy:3},[say("sport: Then I've lost nothing. Here's your watch, mister.","emil: Thank you. I never thought I would see it again.")]],
@@ -288,7 +288,7 @@ back('watch_owner','object','grim',2,'trace:watch:3',300,'Two Men and One Watch'
 back('gun_boy','object','grim',3,'trace:gun:2',160,'The Wrong Man',['drive_diner','stringtown_jail','grapevine_store','joplin_police'],{},
  [ped('dep','deputy','Deputy Ransome'),ped('boy','drifter','Arlen Moody',n('dep',2,0),{behavior:'surrender'}),car('d','ford_police',n('dep',5,0,{snap:'road'}))],[
  go('dep','Talk to the deputy who is arresting a young man'),
- say("dep: This revolver has a chip out of the grip. It's the gun from a murder, son, and I found it on you.","boy: I didn't kill anybody! I bought it from a man at a dance for three dollars, because I wanted to look tough!","dep: Everybody says that they bought it at a dance."),
+ say("dep: This revolver has a chip out of the grip. It's the gun from a murder, son, and I found it on you.","boy: I didn't kill anybody! I bought it from a man at a dance for three dollars, because I wanted to look tough!","dep: Everybody says they bought it at a dance."),
  ...fork('It is your old gun. You did the killing, and the young man is telling the truth.',
   ['swap','Tell the deputy that the young man was somewhere else that day',{sympathy:3,heat:.5,flags:SAID},[act('dep','Talk to the deputy','Say where the young man was',4),say("dep: Would you swear to that in court and give your name? No, I didn't think so.","dep: I believe you, though. I'm going to look at my tires for a minute. If he's gone when I turn around, I won't go after him.","boy: Thank you! I'm never buying a gun again!")]],
   ['draw','Point your gun at the deputy and free the young man',{sympathy:1,heat:2,fame:1},[st('hold_up',{key:'dep',objective:'Disarm the deputy'}),say("boy: Thank you! Who are you?","boy: No, don't tell me. They'd only ask me about it.")]],
@@ -339,14 +339,14 @@ back('plate_bell','object','mixed',2,'trace:plate:1',60,'Money for a Bell',['gib
 back('ledger_mailbox','object','warm',3,'trace:ledger:1',90,'A Name on the Mailbox',['boise_city','kansas_grain','boise_bank','grapevine_bank','gibsland_bank','joplin_bank','kilgore_bank'],DAY,
  [ped('old','farmer','A farmer with a paint pot'),ped('wife','woman_town','His wife',n('old',2,0))],[
  go('old','Talk to the farmer who is painting his mailbox'),
- say("old: I'm painting our name on the mailbox, because this farm's ours again.","wife: The bank was going to take it from us, but somebody burned the bank's books. Now they can't prove that we owe them anything.","wife: A man from the bank came and asked us how much we owed. My husband told him that we couldn't remember."),
+ say("old: I'm painting our name on the mailbox, because this farm's ours again.","wife: The bank was going to take it from us, but somebody burned the bank's books. Now they can't prove that we owe them anything.","wife: A man from the bank came and asked us how much we owed. My husband told him we couldn't remember."),
  on(act('old','Look at the name with him','Tell him whether the name is straight',4),{sympathy:4,items:{pie:1}}),
  say("old: It's straight? Good. My wife baked a pie to celebrate. Take it with you.")],
  'After the bank\'s books were burned, forty-three families kept their farms.');
 back('hostage_tale','object','warm',2,'trace:hostage:1',60,"The Hostage's Story",['dallas_barber','dallas_cafe','joplin_saloon','grapevine_store','gibsland_cafe','drive_diner','kilgore_saloon'],{hours:[9,22]},
  [ped('ern','man_town','Ernest Pickard'),ped('a','man_town','A listener',n('ern',2,1)),ped('b','worker','Another listener',n('ern',2,-1)),ped('c','farmer','A third listener',n('ern',3,0))],[
  go('ern','Listen to the man who is telling a story'),
- say("ern: So the bandits took me hostage, and I told them, \"You'll have to kill me first!\"","a: Last week you said that you gave them cigarettes.","ern: That was later! Then they let me go, gave me a dollar for the bus and told me that I was a brave man."),
+ say("ern: So the bandits took me hostage, and I told them, \"You'll have to kill me first!\"","a: Last week you said you gave them cigarettes.","ern: That was later! Then they let me go, gave me a dollar for the bus and told me I was a brave man."),
  ...fork('You were the bandits. Ernest Pickard has just recognized you, and he has gone pale.',
   ['yes','Say that you heard it happened just as he says',{sympathy:4,fame:1},[say("b: They heard about it too! So it's true!","ern: Yes! It's all true. And the bandits were very polite people. I want everybody to know that.")]],
   ['wink','Ask him what he did with the dollar',{sympathy:3},[say("ern: I had it framed. I'll never spend it.","c: That's true. It hangs over his stove.")]]),stay(1)],
@@ -364,7 +364,7 @@ back('basket_plate','object','warm',2,'trace:basket:1',40,'The Pie Plate',['hoov
 back('owner_dallas','renewal','warm',2,'owner:dallas',100,'The New Owner',['dallas_market','dallas_cafe','dallas_guns','dallas_garage'],DAY,
  [ped('new','man_town','Leopold Fisk')],[
  go('new','Talk to the man who is painting a shop window'),
- say("new: Good morning! I'm Leopold Fisk. I've just bought this shop. It was very cheap, because the last owner was robbed and wanted to get out of Dallas.","new: My wife's afraid that the robbers will come back. I told her that they never rob the same place twice. That's right, isn't it?"),
+ say("new: Good morning! I'm Leopold Fisk. I've just bought this shop. It was very cheap, because the last owner was robbed and wanted to get out of Dallas.","new: My wife's afraid the robbers will come back. I told her they never rob the same place twice. That's right, isn't it?"),
  ...fork('You are the ones who robbed the last owner.',
   ['luck','Promise him that they will not come back',{sympathy:3,fame:1},[say("new: You sound very sure. Thank you, I'll tell my wife. She'll sleep better.")]],
   ['advice','Tell him where robbers never look for money',{sympathy:2},[say("new: In the flour barrel? I'd never have thought of that. You must have worked in a shop yourself.")]])],
@@ -388,19 +388,19 @@ back('insurance_man','renewal','mixed',2,'fear:any',60,'Robbery Insurance',['dri
 back('guard_laidoff','renewal','mixed',2,'trace:guard:1',200,'A Guard Without Work',['dallas_hotel','joplin_station','gibsland_store','boise_store','kilgore_saloon','grapevine_store','drive_diner'],DAY,
  [ped('g','drifter','Virgil Amos')],[
  go('g','Talk to the man sitting on a suitcase'),
- say("g: I was a guard outside a store until this morning. After all those shootings they hired six of us.","g: Then the bandits stopped coming, so the owner said that he didn't need us any more. Now I have no job and no place to sleep.","g: It's a terrible thing to say, but I wish somebody would rob a store. Then they'd hire me back."),
- ...fork('He does not know that he is talking to the bandits.',
+ say("g: I was a guard outside a store until this morning. After all those shootings they hired six of us.","g: Then the bandits stopped coming, so the owner said he didn't need us any more. Now I have no job and no place to sleep.","g: It's a terrible thing to say, but I wish somebody would rob a store. Then they'd hire me back."),
+ ...fork('He does not know he is talking to the bandits.',
   ['job','Tell him that the ice plant needs a night watchman',{sympathy:3},[say("g: They're hiring? I'll go there right now. Thank you!")]],
-  ['dollar','Give him five dollars, and say that it is from his old boss',{money:-5,sympathy:2},[say("g: He sent me five dollars? That's a week's rent. Tell him thank you.")]])],
+  ['dollar','Give him five dollars, and say it is from his old boss',{money:-5,sympathy:2},[say("g: He sent me five dollars? That's a week's rent. Tell him thank you.")]])],
  'Virgil Amos lost his job as a guard when the robberies stopped.');
 back('committee','renewal','mixed',2,'fear:joplin',40,'The Citizens\' Committee',['joplin_station','joplin_police','commerce_garage','platte_doctor'],EVE,
  [ped('cap','banker','Captain Orville Trask, notary'),ped('m1','man_town','Milton, a dentist',n('cap',3,1),{weapon:'shotgun'}),ped('m2','man_town','A pastry cook',n('cap',4,1),{weapon:'shotgun'}),ped('m3','farmer','A man in slippers',n('cap',5,1))],[
  go('cap','Talk to the four men with shotguns'),
  say("cap: Halt! Who goes there?","m1: Good evening. We're the citizens' committee. There have been so many robberies that we patrol the town ourselves now. Have you seen the bandits?","m2: What do we do if we find them, Orville? You never told us.","cap: We form a line across the road! Like this!","m3: I have to be home by ten."),
- ...fork('They are standing across the only road out of town, and they do not know that you are the bandits.',
+ ...fork('They are standing across the only road out of town, and they do not know you are the bandits.',
   ['inspect','Pretend that the Governor sent you to inspect them',{sympathy:3,fame:1},[act('cap','Walk down the line','Look at each man slowly',5),say("cap: The Governor sent you? Nobody told me! Stand up straight, everybody! Let them through!","m2: That went well, didn't it?")]],
   ['cakes','Suggest that the pastry cook brings cakes next time',{sympathy:2},[say("m2: That's a good idea. It's a long night, and we all get hungry. Let them through, Orville.")]],
-  ['home','Tell them to go home before somebody shoots them',{sympathy:2},[say("m1: My wife says the same thing. She doesn't think that we could stop real bandits.","cap: She may be right. All right, everybody, go home.")]])],
+  ['home','Tell them to go home before somebody shoots them',{sympathy:2},[say("m1: My wife says the same thing. She doesn't think we could stop real bandits.","cap: She may be right. All right, everybody, go home.")]])],
  'The citizens\' committee of Joplin never caught anybody.');
 // ------------------------------------------------------------ a county where people are being killed
 back('undertaker','blood','grim',3,'blood:any',20,'The Undertaker',['dallas_market','joplin_station','gibsland_store','boise_store','kilgore_saloon','grapevine_store','drive_diner'],DAY,
@@ -432,11 +432,11 @@ back('name_list','blood','grim',3,'blood:any',40,'The Names of the Dead',['west_
 back('knock_twice','blood','mixed',2,'blood:any',20,'Locked Out',['dallas_barber','joplin_saloon','platte_doctor','boise_hotel','gibsland_cafe','huntsville_diner'],{hours:[10,20]},
  [ped('voice','man_town','Leonard, behind the door'),ped('cus','man_town','Arthur, half shaved',n('voice',2,1))],[
  go('voice','Talk to the man with half a beard'),
- say("cus: Leonard was shaving me when he heard a car stop. He thought it was the killers, so he pushed me out and locked the door!","voice: Who's there? How do I know that you're not the killers?","cus: It's Arthur, Leonard! You've known me for twenty years!"),
+ say("cus: Leonard was shaving me when he heard a car stop. He thought it was the killers, so he pushed me out and locked the door!","voice: Who's there? How do I know you're not the killers?","cus: It's Arthur, Leonard! You've known me for twenty years!"),
  ...fork('Leonard is looking at you through the keyhole.',
   ['song','Tell Arthur to say something that only he could know',{sympathy:3},[say("cus: You still owe me two dollars for the canary, Leonard.","voice: That is Arthur. Come in, quickly. But those strangers stay outside!")]],
   ['pay','Finish the shave yourself',{sympathy:2,fame:1},[act('cus','Shave him','Take the razor and finish the shave',7),say("cus: That's a good shave. Thank you. Leonard, it's safe to come out!","voice: Not until those strangers have gone!")]],
-  ['away','Walk away, so that Leonard can see you leave',{sympathy:1},[say("voice: They've gone. All right, Arthur, you can come back in.")]])],
+  ['away','Walk away, so Leonard can see you leave',{sympathy:1},[say("voice: They've gone. All right, Arthur, you can come back in.")]])],
  'Leonard was so afraid of the killers that he locked his own customer out.');
 back('last_train','blood','grim',2,'blood:any',60,'Leaving Town',['dallas_station','joplin_station','boise_hotel','state_line_store','kilgore_field'],{},
  [ped('w','woman_town','Mrs. Lorna Teasley'),prop('t','crate',n('w',1,0))],[
@@ -452,7 +452,7 @@ back('postcards','blood','mixed',2,'blood:any',40,'The Bullet Hole',['dallas_hot
  say("m: Ladies and gentlemen, a man was murdered here! This is the bullet hole! You can touch it for ten cents, or buy a postcard of it for five!","l: Did he suffer?","m: Oh, terribly, ma'am. I can tell you all about it for fifteen cents."),
  ...fork('He is lying. You shot the man on the other side of the street.',
   ['right','Tell him that it was on the other side',{},[say("m: No, it was here. I've had the postcards printed.","m: How do you know that? You were there! I'll give you a dollar if you'll tell it to my customers!")]],
-  ['stop','Buy all the postcards, so that he stops',{money:-15,sympathy:3},[say("m: All sixty? Did you know the man?","m: I'm sorry. I didn't think about his family. I'll go home.")]],
+  ['stop','Buy all the postcards, so he stops',{money:-15,sympathy:3},[say("m: All sixty? Did you know the man?","m: I'm sorry. I didn't think about his family. I'll go home.")]],
   ['pose','Pay ten cents and pose with the bullet hole',{money:-.1,sympathy:-2,fame:1},[say("m: Put your finger in it and smile! Thank you, that'll be a fine picture.")]])],
  'Cyril Stope sold postcards of a bullet hole. It was in the wrong wall.');
 
@@ -481,7 +481,7 @@ back('heavy_piano','care','mixed',3,'care:any',60,'The Heavy Organ',['dallas_ban
  ...fork('They are bankers in new overalls. The organ is full of money, which they are hiding from robbers like you.',
   ['help','Help them lift it onto the truck',{sympathy:4,fame:1},[act('piano','Lift','Take the heavy end',6),say("one: Thank you. You're very kind. We were told not to trust anybody on this road.")]],
   ['play','Ask them to play a tune on it',{sympathy:2},[say("two: I can play \"Abide with Me\", Mr. Osgood.","one: No, you can't, Lyle! The money's in the pipes! I mean, it's broken.")]],
-  ['open','Open the organ and take the money',{money:280,heat:2.5,sympathy:-1,flags:WORSE},[act('piano','Open it','Open the organ',5),say("two: They found it, Mr. Osgood! I told you that we should have left it in the safe!")]])],
+  ['open','Open the organ and take the money',{money:280,heat:2.5,sympathy:-1,flags:WORSE},[act('piano','Open it','Open the organ',5),say("two: They found it, Mr. Osgood! I told you we should have left it in the safe!")]])],
  'After the robberies, the banks hid their cash in a church organ and sent it to Dallas.');
 back('safe_sleeper','care','mixed',2,'care:any',30,'Locked Out of the Bank',['kilgore_bank','grapevine_bank','dallas_pawn','joplin_jeweler','boise_bank'],{hours:[20,24]},
  [ped('c','man_town','Eugene Tarrant'),prop('lamp','lantern',n('c',1,0))],[

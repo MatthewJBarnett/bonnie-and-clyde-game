@@ -346,7 +346,7 @@ Please don't push me.
 Please be careful! I'm carrying eggs!
 Watch your step, please.
 Ouch! That was my foot!
-You could say that you're sorry.
+You could say you're sorry.
 I dropped my change! Help me pick it up, please.
 Why are you in such a hurry?
 Stop pushing, please.

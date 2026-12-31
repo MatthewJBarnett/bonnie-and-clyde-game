@@ -122,7 +122,9 @@ enum class EBCJailChoice : uint8
 	BuyBlade,
 	/** To the window, and away from it. */
 	Window,
-	CallOut
+	CallOut,
+	/** At the window: a rope from the bars to a friend's car. */
+	TieRope
 };
 
 /** How far the papers of an arrest have come. */
@@ -230,6 +232,8 @@ struct BCCORE_API FBCJailState
 	UPROPERTY(BlueprintReadOnly, Category = "Law") float WindowYaw = 0.f;
 	/** A friend stands outside and keeps watch: the lock goes faster. */
 	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bWatched = false;
+	/** At the window, with a friend's car close enough for a rope. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") bool bCar = false;
 };
 
 /** A telephone line that is down, and when the lineman comes. */

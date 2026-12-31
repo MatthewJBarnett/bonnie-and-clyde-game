@@ -24,11 +24,11 @@ mission(C,'st_30_mud','Tell the Public','6 April 1934','st_29_easter',{
   cut('',[shot('commerce_mine',[-26,8,30],'commerce_mine',3,'',{lookUp:2}),
    shot('@boyle',[.8,1.4,1.5],'@boyle',4,`boyle: You've killed Ned! He was sixty years old, and his son has nobody else!`,{near:'commerce_mine',fov:28})],{flash:'gunburst',music:'sorrow',place:[act('abbott',R('commerce_mine',-46,4),null,'die_back'),act('boyle',R('commerce_mine',-49,5),null,'hands_up')]}),
 st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief, Warren Ingram, in the back seat, and drive away',spawn:[ped('boyle','deputy',R('commerce_mine',-46,4),{name:'Chief Warren Ingram',faction:'civilian',essential:true,behavior:'follow'})]}),
-    go(R('commerce_mine',45),'The miners have heard that Constable Abbott is dead. They have come out of the mine and are standing on the road',{inVehicle:true,radius:12,checkpoint:true,music:null,failIf:[{kills:1}],spawn:[ped('miner','worker',R('commerce_mine',50,3),{name:'Miner',count:6,spread:9,behavior:'idle',faction:'civilian'}),ped('foreman','worker',R('commerce_mine',47,1),{name:'Shift boss',behavior:'idle',faction:'civilian',essential:true})],say:`boyle: They've come for Ned. He was their policeman for ten years. He knew every one of their children by name.
+    go(R('commerce_mine',45),'The miners have heard Constable Abbott is dead. They have come out of the mine and are standing on the road',{inVehicle:true,radius:12,checkpoint:true,music:null,failIf:[{kills:1}],spawn:[ped('miner','worker',R('commerce_mine',50,3),{name:'Miner',count:6,spread:9,behavior:'idle',faction:'civilian'}),ped('foreman','worker',R('commerce_mine',47,1),{name:'Shift boss',behavior:'idle',faction:'civilian',essential:true})],say:`boyle: They've come for Ned. He was their policeman for ten years. He knew every one of their children by name.
    bonnie: Drive more slowly, Clyde. They're mourning for him. Even slower, please.`}),
   pick('The foreman of the miners is standing in front of the car. He has seen the police chief in the back seat. The police are not far behind you.',[
    ['hats','Stop, take off your hat, and wait until they let you through, although it costs you time','hats',{st_hat_off:true},{sympathy:3}],
-   ['through','Keep driving, so that they have to jump out of the way','through',{st_drove_through:true},{sympathy:-5,heat:2}]]),
+   ['through','Keep driving, so they have to jump out of the way','through',{st_drove_through:true},{sympathy:-5,heat:2}]]),
   label('hats'),talk(`boyle: Only a little, Tom. Let them through. I don't want anybody else to be shot today.
    foreman: You killed a good man, Barrow.
    clyde: I know, sir. I'm sorry.
@@ -104,9 +104,9 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
   pick('Nell will bring the mothers out in her laundry van. But the van may be stopped. Which way do you drive to the meeting place?',[
    ['river','Take the river road','river',{st_took_river:true}],
    ['long','Take the long way past the cement works','rows',{st_took_long:true}],
-   ['decoy','Drive past your mother\'s house in the tan Ford, so that the police chase you and the mothers can leave safely. Then the police will know this car','decoy',{st_took_decoy:true}]]),
+   ['decoy','Drive past your mother\'s house in the tan Ford, so the police chase you and the mothers can leave safely. Then the police will know this car','decoy',{st_took_decoy:true}]]),
   label('decoy'),
-  go(R('parker_house',-10),'Drive past Emma\'s house, and sound the horn, so that the police see you',{inVehicle:true,music:'tension',checkpoint:true,spawn:[parked('watch_car','ford_police','parker_house',-45,{driver:'watch_man'}),ped('watch_man','deputy',R('parker_house',-47,4),{name:'Deputy',behavior:'drive',faction:'police'})],say:`bonnie: There's Mama at the window, Clyde! She's already wearing her hat!
+  go(R('parker_house',-10),'Drive past Emma\'s house, and sound the horn, so the police see you',{inVehicle:true,music:'tension',checkpoint:true,spawn:[parked('watch_car','ford_police','parker_house',-45,{driver:'watch_man'}),ped('watch_man','deputy',R('parker_house',-47,4),{name:'Deputy',behavior:'drive',faction:'police'})],say:`bonnie: There's Mama at the window, Clyde! She's already wearing her hat!
    clyde: Good. When all the police are behind us, she can leave the house.`}),
   st('lose',{key:'watch_car',distance:220,heat:3,music:'chase',objective:'All seven police cars are following you. Lead them out of West Dallas, and then get away from them',failIf:[{vehicleDestroyed:'tan_ford'}],say:`clyde: They've all seen the new car now, Bonnie. We'll have to be very fast!`}),
   jump('field'),
@@ -134,7 +134,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
   st('minigame',{game:'poem',opts:{theme:'last_page',lines:4,words:['supper','both','gate','remember']},objective:'Finish the poem with the five words, and then give it to your mother'}),
   ...branch([['st_lied_emma',[pick('Two years ago Bonnie told her mother that she was selling cosmetics in Houston. They have never talked about that lie since. Should she talk about it tonight?',[
    ['leave_it','Say nothing about it, and give her the poem','',{st_houston_left:true}],
-   ['truth_now','"I lied to you about Houston, Mama. I knew that I was going away with Clyde, and that it was dangerous. I\'m sorry."','',{st_emma_truth:true},{sympathy:-3}]]),
+   ['truth_now','"I lied to you about Houston, Mama. I knew I was going away with Clyde, and that it was dangerous. I\'m sorry."','',{st_emma_truth:true},{sympathy:-3}]]),
    ...branch([['st_emma_truth',talk(`emma: Why are you telling me that tonight, Bonnie? It was such a nice evening.
    bonnie: Because I don't want there to be a lie between us.
    emma: I telephoned for a whole week to find you. I thought that something terrible had happened to you.
@@ -148,7 +148,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
     bonnie: Bring me home, and let me lie in our front room for one night, with you and Billie beside me.`),
   pick('Emma asks, "And where do you want to be buried, Bonnie?"',[
    ['together','"Next to Clyde, Mama."','',{st_burial_together:true}],
-   ['home','"Somewhere near you, Mama, so that you can walk there."','',{st_burial_home:true}],
+   ['home','"Somewhere near you, Mama, so you can walk there."','',{st_burial_home:true}],
    ['joke','"I don\'t mind, Mama. Next to a gas station, if you like. Then Clyde will feel at home."','',{st_burial_joke:true}]]),
   swap('clyde'),
   use('@cumie','Sit with your mother','Sit down with your mother',{hold:0}),
@@ -202,7 +202,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
     odessa: I think that they're policemen. Tell your husband about it. Don't keep it to yourself.`,{with:'odessa',objective:'An old woman, Odessa, wants to talk to Bonnie. Sit down next to her'}),
   pick('Four strangers in Arcadia may be policemen who are looking for you. Clyde is across the street, buying screws for Bonnie\'s shelf. He is happy. Does she tell him?',[
    ['tell','Tell Clyde about the four strangers now','told',{st_warned_clyde:true}],
-   ['shelf','Say nothing today, so that he can enjoy the day','shelf',{st_kept_quiet:true}]]),
+   ['shelf','Say nothing today, so he can enjoy the day','shelf',{st_kept_quiet:true}]]),
   label('told'),
   use('@fisher','Ask the man if he has caught any fish','One of the strangers is standing at the bridge on your way home. Talk to him',{hold:0,music:'tension',checkpoint:true,spawn:[ped('fisher','man_town',on('gibsland_cafe','cole_house',.5),{name:'Man with a new fishing pole',behavior:'sit',essential:true})],say:`fisher: Fish? No, ma'am. I haven't caught any.
    bonnie: There's no hook on your line, sir.
@@ -252,7 +252,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   pick('What does Bonnie put on the shelf?',[
    ['can','The coffee can with the flowers','',{st_shelf_flowers:true}],
    ['poem','The poems','',{st_shelf_poems:true}],
-   ['gun','Clyde\'s pistol, so that he does not have to wear it tonight','',{st_shelf_pistol:true}]]),
+   ['gun','Clyde\'s pistol, so he does not have to wear it tonight','',{st_shelf_pistol:true}]]),
   ...branch([['st_roof_leaks',talk(`clyde: Tomorrow I'll repair the rest of the roof. I can buy shingles in Gibsland.`)]],[talk(`clyde: The roof doesn't leak any more! Not one drop came in!
    bonnie: You could do that for a living, Clyde. You could repair roofs.`)]),
   jump('gate_1','st_kind_waitress'),jump('no_knock'),label('gate_1'),

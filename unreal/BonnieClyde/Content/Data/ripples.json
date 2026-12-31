@@ -1488,7 +1488,7 @@
   "name": "Opaline Ketchum",
   "gender": "f",
   "kin": "her niece",
-  "line": "I'm Opaline, Maud's niece. She died, so I read the recipes on the radio now. The listeners think that I'm her."
+  "line": "I'm Opaline, Maud's niece. She died, so I read the recipes on the radio now. The listeners think I'm her."
  },
  {
   "id": "standin:roscoe_finn",
@@ -2319,7 +2319,7 @@
    "Walk home with me, please. I don't want to be out here alone.",
    "The store has run out of black ribbon. There have been too many funerals.",
    "I make my children come home before dark now.",
-   "We bought a dog, so that we'd hear if somebody came to the house.",
+   "We bought a dog, so we'd hear if somebody came to the house.",
    "Two of those houses are empty. The people in them were killed.",
    "Somebody dropped a cup in the cafe today, and everybody got under the tables.",
    "I heard shots again last night. I didn't sleep.",
@@ -2333,7 +2333,7 @@
   "key": "care",
   "lines": [
    "I can't change a five, ma'am. We don't keep cash here since the robberies.",
-   "He pays us on a different day every week now, so that the robbers can't plan for it.",
+   "He pays us on a different day every week now, so the robbers can't plan for it.",
    "I keep my money in my shoe since the robberies.",
    "They checked the number on my five-dollar bill against a list of stolen ones.",
    "The bank sends its money to Dallas at noon now. They hid it in a hearse today.",
@@ -2341,7 +2341,7 @@
    "My brother-in-law got a job as a guard at the store. They've hired two.",
    "You can pay me in eggs, if you have no cash.",
    "There's no use robbing a shop here now. They all send their money away by noon.",
-   "The store closes at five now, so that the owner isn't there alone after dark.",
+   "The store closes at five now, so the owner isn't there alone after dark.",
    "They've put iron bars on the drugstore window.",
    "I don't carry any money with me now. It isn't safe."
   ]
@@ -2354,7 +2354,7 @@
    "They give out free soup at eleven. Go at half past ten, or it'll be gone.",
    "She had to sell her bed to buy food.",
    "We could take their boy in for a while. They can't feed him.",
-   "I told her that I'd baked too much bread. She wouldn't have taken it otherwise.",
+   "I told her I'd baked too much bread. She wouldn't have taken it otherwise.",
    "He lost his job, and he hasn't told his wife. He leaves the house every morning as if he were going to work.",
    "They haven't been paid since the robbery, and the store won't give them more credit.",
    "They're eating once a day, and the children go first.",
@@ -4210,6 +4210,6 @@
   "when": "fear:any",
   "hours": 400,
   "headline": "ROBBERY INSURANCE NOW SOLD BY THE WEEK",
-  "body": "A Kansas City firm offers small merchants insurance against robbery at forty cents a week. Its agent says that he has never sold so much."
+  "body": "A Kansas City firm offers small merchants insurance against robbery at forty cents a week. Its agent says he has never sold so much."
  }
 ]

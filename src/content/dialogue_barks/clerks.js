@@ -143,7 +143,7 @@ I clean guns too, if you've brought one with you.
 Good day. What's wrong with you?
 Sit down, please. Where does it hurt?
 Go through the curtain and lie down. I'll be with you in a minute.
-How long have you felt ill?
+How long have you felt sick?
 > greet place_type:clothing
 Do you need a new outfit? I can make you look like a different person.
 What size do you wear? I can alter anything by tomorrow.

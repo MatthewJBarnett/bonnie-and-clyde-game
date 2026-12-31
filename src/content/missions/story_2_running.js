@@ -3,7 +3,7 @@ import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,ju
 const C='2. Running';
 export default [
 mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringtown',{
- blurb:'Clyde and Bonnie need a place to rest. Bonnie\'s aunt Dora has a farm far from Dallas, and she does not know that they are wanted.',
+ blurb:'Clyde and Bonnie need a place to rest. Bonnie\'s aunt Dora has a farm far from Dallas, and she does not know they are wanted.',
  setup:{hour:9,weather:'heat',heat:0,character:'clyde',teleport:'boise_store',weapons:{shotgun:12,revolver:18}},
  stages:[
   cut('14 August 1932',[
@@ -21,7 +21,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   cut('',[shot('@nance',[-3,1.6,6],'@nance',4,`nance: Good morning. I'm Deputy Nance. Who does that Ford belong to? The police in Dallas are looking for one just like it.`,{near:'dust_farm',fov:36,to:[1.4,0,-1.5]}),
    shot('@bonnie',[.7,1.5,1.5],'@bonnie',4,`bonnie: It's my husband's, Deputy. He's getting dressed. Would you like some ice cream while you wait for him?`,{near:'dust_farm',fov:30})],
    {music:'tension',spawn:[ped('nance','deputy',F('dust_farm',-5,12),{name:'Deputy Carl Nance',faction:'civilian',essential:true})]}),
-  swap('bonnie',{objective:'Talk to the deputy, so that Clyde can leave the house by the back door'}),
+  swap('bonnie',{objective:'Talk to the deputy, so Clyde can leave the house by the back door'}),
   pick('Deputy Nance is waiting for Clyde. What does Bonnie talk to him about?',[
    ['flirt','Tease him about his mustache','',{st_nance_teased:true}],
    ['peaches','Ask him how the farmers here live with the drought','',{st_nance_listened:true},{sympathy:1}]]),
@@ -31,7 +31,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   talk(`nettie: Clyde Barrow! Is that who you've brought into my house, Bonnie?
    bonnie: I'm sorry, Aunt Dora. I should have told you the truth.
    nettie: Get out, both of you! And don't you hurt that man!`),
-  st('escort',{key:'nance',at:R('boise_church',0,2),objective:'Take the deputy with you, so that he cannot call for help. Put him in the car',inVehicle:true,checkpoint:true,weather:'duststorm',failIf:[{dead:'nance'},{vehicleDestroyed:'aunt_car'}],say:`nance: That's a dust storm coming. In a minute you won't be able to see the road.
+  st('escort',{key:'nance',at:R('boise_church',0,2),objective:'Take the deputy with you, so he cannot call for help. Put him in the car',inVehicle:true,checkpoint:true,weather:'duststorm',failIf:[{dead:'nance'},{vehicleDestroyed:'aunt_car'}],say:`nance: That's a dust storm coming. In a minute you won't be able to see the road.
    nance: Follow the fence on your left, one post after the other. It runs along the road.`}),
   st('minigame',{game:'race',opts:{mode:'blind',difficulty:1},objective:'Follow the fence posts through the storm'}),
   talk(`nance: Turn right at the church. You could have left me out there in the storm, Barrow. Why didn't you?
@@ -55,7 +55,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
     clyde: Your aunt will never let us come back.
     bonnie: I know. I shouldn't have lied to her.`,{to:[6,0,-4]})],{music:'explore'})],
  rewards:{money:0,sympathy:3,fame:8,items:{sandwich:2},unlock:{flags:{st_aunt:true}}},medals:[{id:'softly',text:'Nobody hurt',test:'noKills'},{id:'car',text:'Do not damage the Ford',test:'vehicleHealth>70'}],
- news:{headline:'DEPUTY BACK FROM THE DEAD',body:'Deputy Carl Nance, who had been reported murdered, telephoned his wife on Sunday. He said that Clyde Barrow and Bonnie Parker had treated him well.'}}),
+ news:{headline:'DEPUTY BACK FROM THE DEAD',body:'Deputy Carl Nance, who had been reported murdered, telephoned his wife on Sunday. He said Clyde Barrow and Bonnie Parker had treated him well.'}}),
 
 mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
  blurb:'Today Bonnie is twenty-two. She and Clyde have been sleeping in the car for weeks, and Clyde wants to give her a good day.',
@@ -99,7 +99,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   talk(`colonel: Wonderful! I saw you in "The Desert Bride", Miss Lamarr!`)]],
    ['st_honeymoon',[talk(`Hotel photographer: Please smile, Mr. and Mrs. Sale! This picture is for our wedding page!
    Hotel photographer: It will be in the newspaper on Saturday, sir! All your friends will see it!`),
-  st('collect',{keys:['plate_glass'],objective:'If that photograph is printed, the police will know that you were here. Take the photographic plate from his desk',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate'),quest:true}]})]]],
+  st('collect',{keys:['plate_glass'],objective:'If that photograph is printed, the police will know you were here. Take the photographic plate from his desk',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate'),quest:true}]})]]],
    [talk(`Laundress: Sit down, dear. I've washed and dried your dress. I didn't ask who you are, and I won't.
    Laundress: But a detective is outside, looking at your car. Leave by the back door, through the coal cellar.`),
   go(B('hot_springs',-6,8),'Leave the hotel through the coal cellar',{onFoot:true})]),
@@ -144,7 +144,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
    old_aubrey: I've stopped counting. I'm in for life, so I'll never get out of here.`,{with:'old_aubrey'}),
   pick('A new prisoner, still a boy, has collapsed in the heat. Only the captain has water, and he does not allow anybody to help.',[
    ['water','Bring the boy some water','water',{st_gave_water:true}],
-   ['sack','Put some of your own cotton in the boy\'s sack, so that he is not whipped','cotton',{st_gave_cotton:true}]]),
+   ['sack','Put some of your own cotton in the boy\'s sack, so he is not whipped','cotton',{st_gave_cotton:true}]]),
   label('water'),st('collect',{keys:['water'],objective:'Take the captain\'s cup of water'}),
   st('sneak',{at:{spawn:'fell_boy'},detectors:['capn'],objective:'Bring the water to the boy without being seen',failIf:[{detected:true}],onFail:{flags:{st_took_the_bat:true}}}),
   use('@fell_boy','Hold his head up','Give the boy the water',{hold:0,say:`fell_boy: They'll whip you if they see you helping me.
@@ -270,7 +270,7 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
    clyde: It's dangerous, W.D. The police are at the house. But I'd like to do it.`),
   pick('What do you do with the rattle?',[
    ['return','Drive back, and leave it where the man\'s wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
-   ['keep','Leave it in the car, and burn the car so that nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
+   ['keep','Leave it in the car, and burn the car so nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
   label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the dead man\'s house. Walk up to them and put the rattle on the doorstep',{hold:0,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbor',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
    clyde: No, ma'am. I found this on the road.
    mourner_1: That's the rattle for the baby! Dale bought it yesterday!

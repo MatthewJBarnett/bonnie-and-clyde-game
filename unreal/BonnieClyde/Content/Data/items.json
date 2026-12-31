@@ -18,7 +18,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Grey wool, made by a tailor. People in banks and hotels take you for a rich man."
+  "desc": "Gray wool, made by a tailor. People in banks and hotels take you for a rich man."
  },
  {
   "id": "suit_chalk",
@@ -653,7 +653,7 @@
  },
  {
   "id": "hat_grey",
-  "name": "Grey Stetson",
+  "name": "Gray Stetson",
   "kind": "wear",
   "price": 9.5,
   "sell": 3.5,
@@ -5252,7 +5252,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "Replaces a broken headlamp."
+  "desc": "Replaces a broken headlight."
  },
  {
   "id": "windscreen",

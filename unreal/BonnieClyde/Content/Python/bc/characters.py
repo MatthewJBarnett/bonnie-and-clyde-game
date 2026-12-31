@@ -1008,20 +1008,23 @@ def _build(first):
     far, made = keep.Progress('People', len(order)), 0
     for number, person in enumerate(order, 1):
         folder, files = ROOT + '/' + person, everybody[person]
-        if person in fresh:
-            forget_old(files, folder)
-            for path in files:
-                import_file(path, folder, skeleton, cast=person in cast)
-            if skeleton is None:
-                meshes = assets_in(folder, unreal.SkeletalMesh)
-                if meshes:
-                    skeleton = meshes[0].get_editor_property('skeleton')
-        STAMPS.pop('dressed|' + person, None)
-        if build_body(person, folder, shared, masters, {'id': person, 'files': files, 'cast': person in cast}):
-            made += 1
-            note('dressed|' + person, look)
-        # Everything the importer made: skeletons, physics assets, textures and untouched materials too. Without them people have no skeleton after a restart.
-        keep.later_folder(folder)
+        try:
+            if person in fresh:
+                forget_old(files, folder)
+                for path in files:
+                    import_file(path, folder, skeleton, cast=person in cast)
+                if skeleton is None:
+                    meshes = assets_in(folder, unreal.SkeletalMesh)
+                    if meshes:
+                        skeleton = meshes[0].get_editor_property('skeleton')
+            STAMPS.pop('dressed|' + person, None)
+            if build_body(person, folder, shared, masters, {'id': person, 'files': files, 'cast': person in cast}):
+                made += 1
+                note('dressed|' + person, look)
+            # Everything the importer made: skeletons, physics assets, textures and untouched materials too. Without them people have no skeleton after a restart.
+            keep.later_folder(folder)
+        except Exception as error:  # noqa: BLE001  one person must not cost all the others their bodies
+            unreal.log_error('characters: %s: %s' % (person, error))
         if number % GROUP == 0:
             keep.flush()
             save_stamps()
@@ -1062,3 +1065,9 @@ def _build(first):
             keep.later(LIB.load_asset(ROOT + '/DA_Body_default'))
     keep.later_folder(ROOT, light=True)
     log('%d people, %d of them new or changed, %d new clips' % (len(everybody), made, new))
+    keep.flush()
+    failed = [person for person, files in everybody.items() if STAMPS.get('dressed|' + person) != look or not all(is_done(ROOT + '/' + person, path) for path in files)]
+    failed += [name for name, path in {os.path.basename(path): path for path in todo}.items() if not is_done(clips, path)]
+    if failed:
+        # Said aloud, or build_all.py would take the step for done and never try them again.
+        raise RuntimeError('%d people or movements were not made: %s' % (len(failed), ', '.join(failed[:20])))

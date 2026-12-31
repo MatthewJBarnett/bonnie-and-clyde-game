@@ -44,7 +44,7 @@ adele_winslow|Ruth Winslow|f|her sister|I'm Ruth Winslow. My sister Adele is dea
 horace_pell|Virgil Pell|m|his brother|I'm Virgil Pell, Horace's brother. He's dead. The bank used him to buy up farms. I won't do that for them.
 lena_ostrander|Hedda Ostrander|f|her daughter|I'm Hedda Ostrander. My mother Lena is dead, and I run the hotel now. A room is still a dollar.
 sparks_delgado|Nina Delgado|f|his sister|I'm Nina Delgado. My brother Sparks is dead, and I run the transmitter now. Please don't touch any of the wires.
-maud_ketchum|Opaline Ketchum|f|her niece|I'm Opaline, Maud's niece. She died, so I read the recipes on the radio now. The listeners think that I'm her.
+maud_ketchum|Opaline Ketchum|f|her niece|I'm Opaline, Maud's niece. She died, so I read the recipes on the radio now. The listeners think I'm her.
 roscoe_finn|Lorna Finn|f|his wife|I'm Lorna Finn, Roscoe's wife. He's dead, so I run the fairground now. The rides are still a dime.
 homer_stiles|Cpl. Abe Trent|m|who had the night count|I'm Corporal Trent. Sergeant Stiles is dead, and I guard the armory now. Some of the rifles are missing. Do you know anything about that?
 rosa_canfield|Lula Pomeroy|f|her sister|I'm Lula Pomeroy. My sister Rosa's dead, and I run the diner now. Everybody still asks me for her pie.

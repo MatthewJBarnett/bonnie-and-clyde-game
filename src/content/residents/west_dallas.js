@@ -92,7 +92,7 @@ eli_greer|Pastor Eli Greer|preacher|51|m|west_dallas_church|west_dallas_church|p
 * 0-5 home sleep; 5-6 home pray; 6-8 work sweep; 8-12 wd_camp talk; 12-13 parker_house eat; 13-15 hoover_camp heal; 15-17 home write; 17-19 west_dallas walk; 19-22 home read; 22-24 home sleep; 8-13 work preach sun; 13-16 barrow_station eat sun
 & cumie_barrow parishioner and general 65; nell_ortega co-conspirator in flour 70; emma_parker parishioner 60; walt_dunning friend 50; deacon_shaw music 60; wiley_tubbs listens to him properly 50; sister_odessa old choir-mates, argue by post 65; ida_moon counts on her 50; isaiah_booker the Row meets under his roof 65; josiah_pike debated him once, enjoyed it 30; mick_dolan wants his wall fixed 15; alma_reed alto 50
 g The chapel door has no lock. Anybody who needs a place to sleep may come in.
-g I bury the people nobody claims, so that they have a name on their grave. I had two this week.
+g I bury the people nobody claims, so they have a name on their grave. I had two this week.
 w I am glad to see you again. There is soup on the stove in the back.
 c You may come into the church. But I am angry with you, and I would rather not talk.
 m I sweep the chapel early, before I go down to the river camp. You can walk there with me.
@@ -102,7 +102,7 @@ r Leave that bucket where it is. It is catching the water from the roof.
 h Take some water before you go. Two people fainted in the service last Sunday.
 d Come inside and shut the door. The dust makes people sick here too.
 x You took four dollars out of my collection plate. It was given by people who have almost nothing.
-t I know that you helped that family. Thank you for doing it.
+t I know you helped that family. Thank you for doing it.
 k I had to dig a grave today for the man you killed. I would like you to come and look at it.
 p Go into the vestry and put on the choir robe that hangs there. The police will not look twice at a singer.
 q The county's book does not list everybody who is buried here. I keep a second book with the real names.
@@ -123,7 +123,7 @@ nell_ortega|Nell Ortega|woman_town|42|f|west_dallas_store|west_dallas_store|kind
 g If you can't pay today, I'll write it down and you can pay me later. Most people do.
 g I have beans, flour and lard today. The bread comes on Fridays.
 w You don't have to pay today. The money you gave me covered my customers' debts for a month.
-c I know that you're a thief. Buy something or leave.
+c I know you're a thief. Buy something or leave.
 m The bread man came today. He brought a whole tray, so take some before it's gone.
 n I sleep upstairs. If you need me at night, knock softly, or you'll wake the whole street.
 o Seis, siete, ocho... Please wait. I'm counting the cans, and if I stop I have to start again.
@@ -159,7 +159,7 @@ h The sheets dry in an hour today. I can wash twice as many.
 d The dust got on six dozen clean sheets. Now I have to wash them all again.
 x Nobody in this camp has any money, and you still stole from us.
 t You helped my family. Thank you. My children know about it, and they'll remember it.
-k I heard that you killed a man. Don't ask me to wash the blood out of your shirt.
+k I heard you killed a man. Don't ask me to wash the blood out of your shirt.
 p The police are coming. Get into the big laundry basket, and I'll cover you with sheets.
 q A policeman sends me his shirts every Saturday with blood on the cuffs. He says it's from fishing. I don't believe him.
 + sm_driving_08 My husband Tomás came home from that deportation bus with no warning. I was so surprised I threw a wet sheet at him.
@@ -240,7 +240,7 @@ t Nobody ever stood up for me before you did. Thank you.
 k Did the man you killed have a family? Somebody should tell them.
 p There's an empty cement hopper with a ladder inside it. They don't fill it on Tuesdays. Hide in there.
 q I had a sister with yellow hair. She went to Dallas and married a rich man, and I never heard from her again.
-+ sm_dustbowl_sins Somebody left a sack of coal on my step, with a ribbon on it. They must know that I once stole some, and they forgive me.
++ sm_dustbowl_sins Somebody left a sack of coal on my step, with a ribbon on it. They must know I once stole some, and they forgive me.
 > constance_whitlock I saw a rich lady at the chapel in a gray veil. Her cough sounded like our mother's. I think she may be my sister.
 > mick_dolan Mr. Dolan, our foreman, is sick. He coughs worse than any of us, and he hides it.
 ! lore trust:30 | I stole four sacks of coal from the railroad last winter, because we were freezing. I went to the depot to pay for them, but nobody there knew how to take my money.
@@ -344,7 +344,7 @@ p The police are on the riverbank! Everybody start singing, and he can slip out 
 q I go to the station every day to meet the 10:05 train. I am waiting for my daughter.
 + sm_people_hooverville We got all sixty people out of this camp in thirty minutes. I am proud of every one of them.
 > jeb_moon Jeb Moon has no job, but he always has money for tobacco. I believe somebody is paying him, and I would like to know for what.
-> gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so that our people can climb on.
+> gus_halloran Gus Halloran guards the rail yard. When a freight train comes in, he turns his back for fifteen seconds so our people can climb on.
 ! lore overhear:dallas_station | Cap Purdy meets the 10:05 because his daughter wrote that she would be on it. That was in 1918, during the influenza, and she never arrived.
 ? item flashlight 1 | Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
 

@@ -1148,6 +1148,16 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	// The date stops there, so nobody can lie low until something that comes later.
 	const FBCMissionDef* Chapter = BCTestMap::HasStory(GetWorld()) ? FindNextChapter() : nullptr;
 	const int32 Limit = Chapter ? Chapter->AfterDay : MAX_int32;
+	int32 SinceChapter = 0;
+	for (int32 Index = Done.Num() - 1; Index >= 0; --Index)
+	{
+		const FBCMissionDef* Last = GetLibrary().Find(Done[Index].Id);
+		if (Last && Last->bStory)
+		{
+			break;
+		}
+		++SinceChapter;
+	}
 	int32 Jobs = 0;
 	for (const FBCMissionOffer& Offer : Offers)
 	{
@@ -1158,8 +1168,8 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	{
 		// Also a job that is tied to its day, such as the last night before beer is legal: whoever lies low hears of it in time.
 		const bool bLapses = Def->BeforeDay >= 0 && Def->bHasGiver && !IsStillHere(*Def) && BCTestMap::IsPlaceHere(GetWorld(), Def->GiverAt.Id) && !BCTestMap::IsTownGame(GetWorld());
-		// Nobody has work for them now: a new job is news as well. Otherwise they would sleep from June to August and find eleven of them.
-		const bool bWork = Jobs == 0 && Def->bHasGiver && !Def->bQuiet;
+		// Nobody has work for them now: a new job is news as well, but after four jobs the story is. Otherwise they would sleep from June to August and find eleven of them.
+		const bool bWork = Jobs == 0 && SinceChapter < 4 && Def->bHasGiver && !Def->bQuiet;
 		if (State && (Def->bStory || bLapses || bWork) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && Def->AfterDay <= Limit && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
 		{
 			Best = Def->AfterDay;

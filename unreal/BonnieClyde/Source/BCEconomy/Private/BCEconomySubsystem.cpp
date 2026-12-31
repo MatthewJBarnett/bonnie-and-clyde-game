@@ -1642,6 +1642,25 @@ void UBCEconomySubsystem::SetJobShares(int32 Job, const TArray<FBCShare>& Shares
 	}
 }
 
+namespace
+{
+	/** What the money in the pocket is enough for now and was not enough for before. The prices of shops/balance.js, "ladder", and of shops/houses.js. */
+	FString NowEnoughFor(int64 Before, int64 After)
+	{
+		static const TPair<int64, const TCHAR*> Steps[] = {
+			{ 260000, TEXT("forty-three farms, bought back") }, { 115000, TEXT("Emma's house, paid off") }, { 65000, TEXT("a new Ford V8") }, { 22500, TEXT("a Thompson") },
+			{ 8500, TEXT("a covered garage for a hideout") }, { 4500, TEXT("a bulletproof vest") }, { 2500, TEXT("a new color for your car") }, { 1475, TEXT("a good suit") } };
+		for (const TPair<int64, const TCHAR*>& Step : Steps)
+		{
+			if (After >= Step.Key)
+			{
+				return Before < Step.Key ? FString::Printf(TEXT(". Now you have enough for %s"), Step.Value) : FString();
+			}
+		}
+		return FString();
+	}
+}
+
 void UBCEconomySubsystem::Pay(FName CastId, int64 Cents, const FString& Why)
 {
 	if (Cents <= 0 || CastId.IsNone())
@@ -1653,10 +1672,11 @@ void UBCEconomySubsystem::Pay(FName CastId, int64 Cents, const FString& Why)
 		ABCPlayerState* Player = Cast<ABCPlayerState>(Entry);
 		if (Player && !Player->IsInactive() && Player->CastId == CastId)
 		{
+			const int64 Before = Player->Money;
 			Player->AddMoney(Cents);
 			if (UBCWalletComponent* Wallet = WalletOf(Player))
 			{
-				Wallet->SendReceipt(TEXT("share"), true, FString::Printf(TEXT("%s: %s"), *Why, *BCEconomyTables::Money(Cents)), Cents);
+				Wallet->SendReceipt(TEXT("share"), true, FString::Printf(TEXT("%s: %s%s"), *Why, *BCEconomyTables::Money(Cents), *NowEnoughFor(Before, Before + Cents)), Cents);
 			}
 			return;
 		}

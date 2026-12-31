@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 
@@ -33,6 +34,7 @@ void UBCLawPlayerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Custody, Everyone);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Bounty, Everyone);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, CellDoor, Everyone);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Bail, Everyone);
 
 	FDoRepLifetimeParams Owner;
 	Owner.bIsPushBased = true;
@@ -48,6 +50,7 @@ void UBCLawPlayerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, LawBearing, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, BribePrice, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, GreasePrice, Owner);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Kept, Owner);
 }
 
 UBCLawSubsystem* UBCLawPlayerComponent::GetLaw() const
@@ -199,6 +202,10 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	BCLAW_PUBLISH(BribePrice, Law.Custody().BribePrice(Outlaw));
 	BCLAW_PUBLISH(GreasePrice, Law.Custody().GreasePrice(Outlaw));
 	BCLAW_PUBLISH(CellDoor, Outlaw.CellDoor);
+	BCLAW_PUBLISH(Bail, Outlaw.Custody == EBCCustody::Jailed ? Outlaw.Fine : 0);
+	const IBCBagInterface* Sack = Cast<IBCBagInterface>(Outlaw.Evidence.Get());
+	const FVector SackAt = Sack && !Sack->GetBagHolder() ? Outlaw.Evidence->GetActorLocation().GridSnap(10.0) : FVector::ZeroVector;
+	BCLAW_PUBLISH(Kept, FVector_NetQuantize(SackAt));
 	BCLAW_PUBLISH(Custody, Outlaw.Custody);
 	if (Custody != EBCCustody::Jailed)
 	{
@@ -271,7 +278,7 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	Law.Custody().FillJail(Outlaw, NewJail);
 	const bool bJailSame = NewJail.JailId == Jail.JailId && NewJail.Fine == Jail.Fine && NewJail.TurnkeyPrice == Jail.TurnkeyPrice && NewJail.PinsSet == Jail.PinsSet && NewJail.PinProgress == Jail.PinProgress
 		&& NewJail.Step == Jail.Step && NewJail.Words == Jail.Words && NewJail.Truth == Jail.Truth && NewJail.Lie == Jail.Lie && NewJail.Friend == Jail.Friend && NewJail.bOffer == Jail.bOffer && NewJail.bWindow == Jail.bWindow
-		&& NewJail.bWatched == Jail.bWatched && NewJail.bPicking == Jail.bPicking && FMath::Abs(NewJail.ReleaseTime - Jail.ReleaseTime) < 0.5f && FMath::Abs(NewJail.NextRound - Jail.NextRound) < 0.5f;
+		&& NewJail.bWatched == Jail.bWatched && NewJail.bCar == Jail.bCar && NewJail.bPicking == Jail.bPicking && FMath::Abs(NewJail.ReleaseTime - Jail.ReleaseTime) < 0.5f && FMath::Abs(NewJail.NextRound - Jail.NextRound) < 0.5f;
 	if (!bJailSame)
 	{
 		Jail = NewJail;

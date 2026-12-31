@@ -31,9 +31,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") int32 MaxOfficers = 26;
 	/** Line-of-sight traces per second for the whole law system. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") int32 SightTracesPerSecond = 320;
-	/** Seconds in a cell for the lightest charge. Doubles at three stars, never more than MaxSentence. */
+	/** Seconds in a cell for the lightest charge. Doubles at three stars, never more than MaxSentence: nobody waits longer than two minutes. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float BaseSentence = 45.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float MaxSentence = 180.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float MaxSentence = 120.f;
 	/** Seconds in handcuffs before the car takes a prisoner away: the time a crew has for a rescue. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float HeldSeconds = 14.f;
 	/** Kilometres per game hour at which gossip travels by road. */

@@ -14,11 +14,11 @@ mission(C,'st_25_inner_tube','The Inner Tube','14 January 1934','st_24b_no_dogs'
     dolan: Raymond pays me a thousand dollars if I help you. But I'm afraid of the guard dogs.
    bonnie: Then we'll take some meat for the dogs.`,{spawn:[ped('dolan','drifter',F('huntsville_diner',3,5),{name:'Mace Kittredge',essential:true}),parked('fog_ford','ford_v8_b400','huntsville_diner',10),thing('meat','sandwich',I('huntsville_diner',-2,-3),'Liver for the dogs'),thing('tube','tyre_kit',F('huntsville_diner',-7,6),'Bicycle tube')]}),
   st('collect',{keys:['meat','tube'],objective:'Get liver from the diner, and a bicycle tube from the scrapyard'}),
-  pick('The two pistols go into the bicycle tube, so that they stay dry. Does Bonnie put in a letter as well?',[
-   ['note','Put in a note for Raymond, so that he knows the day and the place','',{st_note_in_tube:true}],
+  pick('The two pistols go into the bicycle tube, so they stay dry. Does Bonnie put in a letter as well?',[
+   ['note','Put in a note for Raymond, so he knows the day and the place','',{st_note_in_tube:true}],
    ['plain','Put in no note. If the guards find it, they must not learn anything','',{}]]),
   go(R('eastham_culvert',-60),'Drive to the prison farm with your lights off',{inVehicle:true,checkpoint:true,music:'tension'}),
-  use(R('eastham_culvert',-38,7),'Throw the liver to the dogs','Two guard dogs are tied to a long wire. Give them the meat, so that they do not bark',{hold:0,spawn:[ped('kennel','guard',F('eastham_culvert',16,14),{name:'Dog sergeant',behavior:'wander'})]}),
+  use(R('eastham_culvert',-38,7),'Throw the liver to the dogs','Two guard dogs are tied to a long wire. Give them the meat, so they do not bark',{hold:0,spawn:[ped('kennel','guard',F('eastham_culvert',16,14),{name:'Dog sergeant',behavior:'wander'})]}),
   st('sneak',{at:'eastham_culvert',detectors:['kennel'],objective:'Bonnie: crawl to the small bridge over the ditch without being seen',failIf:[{detected:true}],limp:true}),
   st('plant',{item:'tyre_kit',at:F('eastham_culvert',0,2),objective:'Hide the tube with the pistols under the bridge, on the left side'}),
   use(F('eastham_culvert',4,10),'Lie flat','Hide, a guard on a horse is coming',{hold:5,music:null,say:`rider: Is somebody there? No, it's only the fog.`,spawn:[ped('rider','guard',R('eastham_culvert',18,2),{name:'Rider',behavior:'wander',faction:'civilian',essential:true})]}),
@@ -57,7 +57,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
   st('defend',{at:F('eastham_culvert',-14,16),seconds:30,heat:3,objective:'Keep the guards from shooting while the prisoners run',waves:[{delay:4,spawn:[ped('tower','guard',R('eastham_culvert',70,4),{count:3,spread:10,weapon:'rifle',behavior:'hostile'})]}]}),
   ...branch([['st_gave_water',talk(`Voice in the fog: Is that you, Barrow? You once gave me water in the field! I can't come with you, but I'll hold the guards up! Run!`)],['st_gave_cotton',talk(`Voice in the fog: Is that you, Barrow? You once gave me your cotton, so that they wouldn't whip me! I can't come with you, but I'll hold the guards up! Run!`)]]),
   swap('bonnie',{checkpoint:true,objective:'Bonnie: sound the horn'}),
-  use('@raid_ford','Lean on the horn','Sound the horn, so that the prisoners find the car',{hold:8,teleport:R('eastham_culvert',-52,3),say:`raymond: Bonnie! Keep sounding the horn! We can't see you!`}),
+  use('@raid_ford','Lean on the horn','Sound the horn, so the prisoners find the car',{hold:8,teleport:R('eastham_culvert',-52,3),say:`raymond: Bonnie! Keep sounding the horn! We can't see you!`}),
   swap('clyde'),
   talk(`raymond: There are four of us! There was a fifth one, but he fell into the ditch. I don't even know him. Leave him, and drive!
    Voice in the fog: Help! Please wait for me! I can't find the car!
@@ -104,7 +104,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    ['hinge','"We break the old door open. It takes four minutes, but it\'s loud."','loud',{st_kilgore_loud:true}],
    ['quiet','"I\'ll distract the guard while you go in quietly. It takes ten minutes."','quiet',{st_kilgore_quiet:true}]]),
   label('quiet'),
-  use('@bguard','Drop your purse','At twelve o\'clock most customers leave. Drop your purse with all the coins in it, so that the guard helps you to pick them up',{hold:0,checkpoint:true,music:'tension'}),
+  use('@bguard','Drop your purse','At twelve o\'clock most customers leave. Drop your purse with all the coins in it, so the guard helps you to pick them up',{hold:0,checkpoint:true,music:'tension'}),
   swap('clyde'),
   st('sneak',{at:I('kilgore_bank',0,-5),detectors:['teller'],radius:3,objective:'Go into the vault while the guard and the customers are picking up coins',failIf:[{detected:true}],failGoto:'drawers'}),
   st('minigame',{game:'safecrack',opts:{difficulty:2},objective:'Open the vault door without making a noise',onDone:{money:600}}),
@@ -146,7 +146,7 @@ raymond: I'll start my own gang! You'll read about me in the newspapers!
    bonnie: No, Henry. You can stay with us.
    henry_methvin: Thank you. My father has a house in Louisiana, in the woods. Nobody ever goes there. We could rest there.`)],
  rewards:{money:420,sympathy:-1,fame:12,items:{},unlock:{flags:{gang_raymond:false,st_henry_offer:true}}},medals:[{id:'clock',text:'Finish in under fourteen minutes',test:'time<840'},{id:'clean',text:'Do not kill anybody',test:'noKills'}],
- news:{headline:'KILGORE PAYROLL TAKEN',body:'The Barrow gang robbed the bank in Kilgore yesterday and took the wages of the oil workers. Mr. Jack Rusk says that he had told a young lady how weak the vault door was.'}}),
+ news:{headline:'KILGORE PAYROLL TAKEN',body:'The Barrow gang robbed the bank in Kilgore yesterday and took the wages of the oil workers. Mr. Jack Rusk says he had told a young lady how weak the vault door was.'}}),
 
 mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
  blurb:'The State of Texas has hired Frank Hamer, a former Texas Ranger, to find Bonnie and Clyde. He has been following them for weeks, and they have just noticed it.',
@@ -180,17 +180,17 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
     clyde: He has written down every date when we were there. We always drive in the same circle, and I never noticed.
    bonnie: Then he can work out where we'll be next.
    clyde: Not if he thinks we've gone somewhere else.`),
-  pick('You want to lead the hunter to the wrong place. Where will he think that you have gone?',[
+  pick('You want to lead the hunter to the wrong place. Where will he think you have gone?',[
    ['west','To Boise City, in the west','west',{st_trail_west:true}],
    ['north','To the Ozark mountains. Granny Fitch, who makes whiskey there, will lie for you','north',{st_trail_north:true}]]),
   label('west'),go('boise_store','Drive to Boise City',{inVehicle:true,weather:'duststorm',checkpoint:true}),
   use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you',{hold:0,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
    bonnie: Yes. We like it here. We're going to stay for the whole spring.
    hattie: If a policeman asks me, I'll have to tell him that.`}),
-  st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Dora\'s old farm, so that it looks as if you were living there'}),jump('laid'),
+  st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Dora\'s old farm, so it looks as if you were living there'}),jump('laid'),
   label('north'),go('ozark_still','Drive up to Granny Fitch\'s still',{inVehicle:true,checkpoint:true}),
   st('buy',{item:'moonshine',count:1,at:'ozark_still',objective:'Buy a jar of whiskey from Granny Fitch, and ask her to lie for you',spawn:[who('fitch','Granny Fitch','moonshiner',F('ozark_still',2,4),'granny_fitch',{faction:'civilian'})],say:`fitch: If a policeman comes, I'll tell him you've gone up to the cave. He'll believe an old woman.`}),
-  st('plant',{item:'road_map',at:F('ozark_mine_cave',0,4),objective:'Make a camp at the cave, so that it looks as if you were living there'}),
+  st('plant',{item:'road_map',at:F('ozark_mine_cave',0,4),objective:'Make a camp at the cave, so it looks as if you were living there'}),
   label('laid'),
   swap('bonnie'),
   st('minigame',{game:'poem',opts:{theme:'to_a_lawman',lines:2},objective:'Leave things in the camp for the hunter to find',music:'blues'}),
@@ -245,7 +245,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   ...branch([['st_emma_saw_road',talk(`emma: I saw them, Bonnie. I saw two policemen lying on the ground.
    bonnie: Please turn round, Mama. Go home, quickly.`,{spawn:[who('emma','Emma Parker','woman_town',R('grapevine_road',70,4),'emma_parker')]})]],[talk(`emma: Why are you waving at me, Bonnie? What has happened?
    bonnie: Something terrible, Mama. We can't have the picnic. Please go home, and don't tell anybody that you were here.`,{spawn:[who('emma','Emma Parker','woman_town',R('grapevine_store',-30,4),'emma_parker')]})]),
-  st('follow',{key:'church_car',path:way('grapevine_store','red_river_bridge',[.15,.35,.55,.75,.95]),min:6,max:45,inVehicle:true,heat:0,music:null,checkpoint:true,objective:'People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so that nobody notices you',onFail:{heat:3,flags:{st_left_the_line:true}},spawn:[carOn('church_car','ford_model_a','grapevine_store','red_river_bridge',.06,{driver:'church_man'}),ped('church_man','farmer',on('grapevine_store','red_river_bridge',.05),{name:'Man in his Easter tie',behavior:'drive',essential:true}),ped('kid_wave','woman_town',on('grapevine_store','red_river_bridge',.055),{name:'Girl in the back window',essential:true})],say:`henry_methvin: There's a child in that car, waving at us.
+  st('follow',{key:'church_car',path:way('grapevine_store','red_river_bridge',[.15,.35,.55,.75,.95]),min:6,max:45,inVehicle:true,heat:0,music:null,checkpoint:true,objective:'People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so nobody notices you',onFail:{heat:3,flags:{st_left_the_line:true}},spawn:[carOn('church_car','ford_model_a','grapevine_store','red_river_bridge',.06,{driver:'church_man'}),ped('church_man','farmer',on('grapevine_store','red_river_bridge',.05),{name:'Man in his Easter tie',behavior:'drive',essential:true}),ped('kid_wave','woman_town',on('grapevine_store','red_river_bridge',.055),{name:'Girl in the back window',essential:true})],say:`henry_methvin: There's a child in that car, waving at us.
    clyde: Then wave back, Henry, or they'll wonder what's wrong with us.
    henry_methvin: I can't, Mr. Barrow. My hand won't stop shaking.`}),
   cut('',[shot('@henry_methvin',[.8,1.5,1.5],'@henry_methvin',5,`henry_methvin: You said we should take them, Mr. Barrow.

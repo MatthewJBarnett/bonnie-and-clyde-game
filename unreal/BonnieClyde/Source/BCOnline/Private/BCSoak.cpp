@@ -32,7 +32,7 @@ TSharedPtr<FBCSoak> FBCSoak::Create(UBCOnlineSubsystem& Online)
 	return nullptr;
 #else
 	const TCHAR* Line = FCommandLine::Get();
-	if (GIsEditor || !(FParse::Param(Line, TEXT("BCHost")) || FCString::Stristr(Line, TEXT("-BCHost=")) || FCString::Stristr(Line, TEXT("-BCJoin=")) || FParse::Param(Line, TEXT("BCBot"))))
+	if (GIsEditor || !(FParse::Param(Line, TEXT("BCHost")) || FCString::Stristr(Line, TEXT("-BCHost=")) || FCString::Stristr(Line, TEXT("-BCJoin=")) || FCString::Stristr(Line, TEXT("-BCOrders=")) || FParse::Param(Line, TEXT("BCBot"))))
 	{
 		return nullptr;
 	}

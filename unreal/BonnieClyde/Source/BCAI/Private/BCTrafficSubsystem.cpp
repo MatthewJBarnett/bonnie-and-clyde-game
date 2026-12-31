@@ -535,7 +535,8 @@ float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direc
 	const FVector Right(-Forward.Y, Forward.X, 0.0);
 	for (const FObstacle& Obstacle : Obstacles)
 	{
-		if (Self && (Obstacle.Actor == Self || (Obstacle.Actor && Obstacle.Actor->GetAttachParentActor() == Self)))
+		const AActor* Thing = Self ? Obstacle.Actor.Get() : nullptr;
+		if (Thing && (Thing == Self || Thing->GetAttachParentActor() == Self))
 		{
 			continue;
 		}
@@ -568,7 +569,7 @@ float UBCTrafficSubsystem::FindGap(const FVector& Position, const FVector& Direc
 
 float UBCTrafficSubsystem::PatienceWith(const FObstacle& Thing, const FVector& Forward) const
 {
-	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Thing.Actor);
+	const IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(Thing.Actor.Get());
 	if (!Vehicle || Thing.Velocity.SizeSquared2D() > FMath::Square(60.0))
 	{
 		return -1.f;
@@ -595,7 +596,7 @@ bool UBCTrafficSubsystem::IsWayFree(const FVector& Position, const FVector& Forw
 	{
 		const double Long = Thing.Radius + FMath::Abs(FVector::DotProduct(Thing.Axis, Forward));
 		const double Wide = Thing.Radius + FMath::Abs(FVector::DotProduct(Thing.Axis, Right));
-		if ((!Self || Thing.Actor != Self) && Blocks(Thing.Position, Long, Wide, Thing.Velocity.SizeSquared2D() > 2500.0))
+		if ((!Self || Thing.Actor.Get() != Self) && Blocks(Thing.Position, Long, Wide, Thing.Velocity.SizeSquared2D() > 2500.0))
 		{
 			return false;
 		}

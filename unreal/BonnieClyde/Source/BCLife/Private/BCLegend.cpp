@@ -710,6 +710,9 @@ void FBCLegend::SendLetter(const FBCLifePlayer& Player, FName What)
 		return;
 	}
 	const float Time = Now();
+	// Both are there before the first is held: a new entry may move the others.
+	Person(Player.CastId);
+	Person(Gang);
 	FPerson& Who = Person(Player.CastId);
 	FPerson& All = Person(Gang);
 	const FName Town = Life.Word().TownAt(Player.Position);

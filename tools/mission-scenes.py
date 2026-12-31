@@ -281,7 +281,7 @@ def main():
     if '--write' in sys.argv:
         old = json.loads(open(OUT, encoding='utf-8').read().split('STAGING=')[1].rstrip().rstrip(';')) if os.path.exists(OUT) else {}; n = [0, 0]
         for s in S:
-            marks, cams = mend(s) if not s.vehicle else ([], [])
+            marks, cams = mend(s) if only or not s.vehicle else ([], [])
             if not marks and not cams: continue
             e = old.setdefault(s.m['id'], {}).setdefault(str(s.i), {'place': [], 'cams': []}); n[0] += len(marks); n[1] += len(cams); have = {q['key'] for q in marks}; e['place'] = [q for q in e['place'] if q['key'] not in have] + marks
             for k, f, g in cams:

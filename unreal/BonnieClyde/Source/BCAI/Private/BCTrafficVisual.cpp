@@ -3,6 +3,7 @@
 #include "Animation/AnimSequence.h"
 #include "BCAISettings.h"
 #include "BCAITypes.h"
+#include "BCCarRoofs.h"
 #include "BCCollision.h"
 #include "BCLaneGraph.h"
 #include "BCModelAsset.h"
@@ -216,7 +217,18 @@ void ABCTrafficVisual::ShowDriver(bool bShow)
 			Driver->PlayAnimation(Sequence, true);
 		}
 		// The seat is the middle of the cushion, on top. The hips belong 10 cm behind that and a little sunk in; the clip has them 94 cm above the origin, as when standing.
-		Driver->SetRelativeLocationAndRotation(Shape.DriverSeat - FVector(10.5, 0.0, 100.0), FRotator(0.0, Look->MeshYaw, 0.0));
+		// Under a low roof they sit deeper, and without a hat.
+		const float Roof = BCCarRoofs::GetHeight(Shape.Id);
+		const double Sinks = Roof > 0.f ? FMath::Clamp(BCCarRoofs::Crown + 1.f - Roof, 0.f, 9.f) : 0.0;
+		Driver->SetRelativeLocationAndRotation(Shape.DriverSeat - FVector(10.5 - Sinks * 0.5, 0.0, 100.0 + Sinks), FRotator(0.0, Look->MeshYaw, 0.0));
+		People->TakeHat(*Driver, Roof > 0.f);
+		for (const TObjectPtr<USkeletalMeshComponent>& Piece : DriverClothes)
+		{
+			if (Piece)
+			{
+				People->TakeHat(*Piece, Roof > 0.f);
+			}
+		}
 	}
 }
 

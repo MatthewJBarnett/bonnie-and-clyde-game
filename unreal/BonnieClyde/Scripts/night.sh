@@ -2,7 +2,7 @@
 # One night on the build computer: compiles a branch, makes what is new, checks, photographs and measures it. In a folder of its own beside this checkout, which stays as it is.
 #   Scripts/night.sh                     everything; started again it goes on where it stopped
 #   BRANCH=next Scripts/night.sh         another branch than next-compile-1
-#   Scripts/night.sh look measure        only these parts, again: get compile game assets import check look measure tour
+#   Scripts/night.sh look measure        only these parts, again: get compile game assets import check look measure friends tour
 #   NIGHT=/Volumes/Disk/night Scripts/night.sh   another folder; it has to be on the same APFS disk as this one
 # Start it when nothing else builds and Unreal is closed. It needs the screen: hands off while it runs. Expected are two to three hours; every part has a limit of its own.
 # The assets of this checkout are borrowed by copy-on-write (cp -c): no space, no time, and nothing done to them there is seen here. It installs nothing and uploads nothing.
@@ -13,14 +13,14 @@ cd "$(dirname "$0")/.." || exit 2
 MAIN="$PWD"; TOP="$(git rev-parse --show-toplevel)" || exit 2
 BRANCH="${BRANCH:-next-compile-1}"; NIGHT="${NIGHT:-$(dirname "$TOP")/bonnie-night}"
 GAME="$NIGHT/repo/unreal/BonnieClyde"; BACK="$NIGHT/send_back"; STATE="$NIGHT/state"; LOGS="$NIGHT/logs"
-PARTS="get compile game assets import check look measure tour"
+PARTS="get compile game assets import check look measure friends tour"
 VIEWS="street_dawn street_noon street_sunset street_night street_dust street_rain bank_inside face hands_gun figure car_close crowd"
 case "$MAIN" in "$NIGHT"/*) echo "Please start this from the ordinary checkout, not from the one of the night."; exit 2 ;; esac
 WANTED="${*:-$PARTS}"
 for part in $WANTED; do case " $PARTS " in *" $part "*) ;; *) echo "There is no part $part. There are: $PARTS"; exit 2 ;; esac; done
 if [ -e "$NIGHT" ] && [ ! -f "$NIGHT/.bonnie-night" ]; then echo "$NIGHT is there already and was not made by this script. Set NIGHT to another folder."; exit 2; fi
 # Only the programs themselves: not a shell in whose text one of these names stands, such as the one that started this.
-OTHERS="$(pgrep -f '^([^ ]*/)?(ba)?sh [^ ]*(second_mac|by_time|world|check_next|measure_new|tour)\.sh|^/[^-]*/UnrealEditor .*BonnieClyde.uproject' | head -n 1)"
+OTHERS="$(pgrep -f '^([^ ]*/)?(ba)?sh [^ ]*(second_mac|by_time|world|check_next|measure_new|measure_friends|tour)\.sh|^/[^-]*/UnrealEditor .*BonnieClyde.uproject' | head -n 1)"
 if [ -n "$OTHERS" ]; then
 	echo "Something still builds, or Unreal is open: $(ps -o command= -p "$OTHERS" | cut -c1-120). Please start this again when it has ended."; exit 2
 fi
@@ -167,6 +167,14 @@ measure() {
 	clean < "$GAME/Saved/Profiling/BCPerf/new_send_back.txt" 2>/dev/null > "$BACK/measure.txt"
 	[ -s "$BACK/measure.txt" ] || { line measure FAILED "no numbers"; return 1; }
 	line measure "$([ "$code" = 0 ] && echo ok || echo "ok, but")" "measure.txt, $(took)"
+}
+# Dallas, and what a friend costs the host.
+friends() {
+	playable friends || return 1
+	limit 26 "$LOGS/friends.txt" env MINUTES=24 bash "$GAME/Scripts/measure_friends.sh"; local code=$?
+	clean < "$GAME/Saved/Profiling/BCPerf/friends_send_back.txt" 2>/dev/null > "$BACK/friends.txt"
+	[ -s "$BACK/friends.txt" ] || { line friends FAILED "no numbers"; return 1; }
+	line friends "$([ "$code" = 0 ] && echo ok || echo "ok, but")" "friends.txt, $(took)"
 }
 # The whole map, when the ordinary checkout has built it: it is borrowed with the other assets, so new places of this branch are not in it.
 tour() {

@@ -379,7 +379,7 @@ def fear_low(t, T):
 @clip(4.)
 def fear_head(t, T): # hands behind the head, elbows wide, eyes on the floor
     b, s = 1.2 * breathe(t, T, 3), _shiver(t, T, 9); p = Pose((.012 + s, .02, -.014), rz(3) @ ry(1.2)); p.trunk(rx(3), rx(4 + b), look=rx(17) @ rz(-6 + 3 * breathe(t, T))); feet(p); H = p.P['head']; q = p.D['head']
-    for k, m in S2: p.hand(k, H + q @ A(.080 * m, .085, .105), (1 * m, -.10, -.15), D=q @ grip(k, A(-.85 * m, .30, .30), A(-.15 * m, -.2, 1)), curl=24)
+    for k, m in S2: p.hand(k, H + q @ A(.095 * m, .100, .050), (1 * m, -.10, -.15), D=q @ grip(k, A(-.85 * m, .30, .30), A(-.15 * m, -.2, 1)), curl=24)
     return p
 @clip(1.1, False)
 def fear_start(t, T): # the start: shoulders up, half a step back, the hands fly up and stop half way
@@ -395,13 +395,14 @@ def _prone(b=0., s=0., face=1):
     return p
 @clip(4.)
 def fear_floor(t, T): return _prone(1.6 * breathe(t, T, 4), _shiver(t, T))
+def _dip(): p = Pose((0, .02, -.20), rx(12)); p.trunk(rx(9), rx(12), look=rx(26)); p.foot('_l', (.12, -.02), 14, 8); p.foot('_r', (-.12, .06), 30, -8); [hang(p, k, .10, .10, .24, curl=22) for k, m in S2]; return p
 @clip(1.7, False)
 def fear_down(t, T): # to the knees, on the hands, flat
-    def fours(): p = Pose((0, .06, -.40), rx(66)); p.trunk(rx(8), rx(6), look=rx(48)); [p.leg(k, A(.12 * m, .52, .085), rx(146), pole=(.1 * m, -1, -.3)) for k, m in S2]; [p.hand(k, A(.19 * m, p.P['chest'][1] - .16, .055), (.5 * m, .9, .1), D=grip(k, A(-.1 * m, -1, 0), A(-m, 0, .1)), curl=12) for k, m in S2]; return p
-    return chain(t, (0, _idle(0, 6)), (.52, _knees()), (.98, fours()), (1.40, _prone()), (1.7, _prone()))
+    def fours(): p = Pose((0, .06, -.40), rx(66)); p.trunk(rx(8), rx(6), look=rx(48)); [p.leg(k, A(.12 * m, .52, .085), rx(146), pole=(.1 * m, -1, -.3)) for k, m in S2]; [p.hand(k, A(.19 * m, p.P['chest'][1] - .16, .055), (.5 * m, .9, .1), D=grip(k, A(-.45 * m, -1, -.45), A(-m, .3, .1)), curl=30) for k, m in S2]; return p
+    return chain(t, (0, _idle(0, 6)), (.24, _dip()), (.52, _knees()), (.98, fours()), (1.40, _prone()), (1.7, _prone()))
 @clip(4.)
 def fear_shock(t, T): # has seen it: a hand before the mouth, the other arm across the body
-    b, s = 1.8 * breathe(t, T, 3), _shiver(t, T, 8); p = Pose((-.012 + s, .035, -.022), rz(4) @ rx(-3)); p.trunk(rx(4), rx(7 + b), look=rx(3 + 2 * breathe(t, T)) @ rz(-4)); _back(p); H = p.P['head']; q = p.D['head']; p.hand('_r', H + q @ A(-.030 + s, -.160, -.020), (-.7, .1, -1), D=q @ grip('_r', A(.62, -.05, .78), A(-.55, -.55, .5)), curl=(12, 16, 8)); C = p.P['chest']; return p.hand('_l', C + A(-.045, -.215, -.115 + .001 * b), (.9, .1, -.7), D=grip('_l', A(-1, -.08, .06), A(0, .15, 1)), curl=22)
+    b, s = 1.8 * breathe(t, T, 3), _shiver(t, T, 8); p = Pose((-.012 + s, .035, -.022), rz(4) @ rx(-3)); p.trunk(rx(4), rx(7 + b), look=rx(3 + 2 * breathe(t, T)) @ rz(-4)); _back(p); H = p.P['head']; q = p.D['head']; p.hand('_r', H + q @ A(-.055 + s, -.165, -.075), (-.7, .1, -1), D=q @ grip('_r', A(.80, -.02, .58), A(-.45, -.50, .65)), curl=(14, 18, 10)); C = p.P['chest']; return p.hand('_l', C + A(-.045, -.215, -.115 + .001 * b), (.9, .1, -.7), D=grip('_l', A(-1, -.08, .06), A(0, .15, 1)), curl=22)
 @clip(6.)
 def fear_hide(t, T): # knows the face and does not want it to show: eyes on the ground, one look, the collar needs a hand
     u = key(t, (0, 0), (1.2, 0), (1.6, 1), (3.7, 1), (4.5, 0), (6, 0)); lk = key(t, (0, -26), (1.6, -30), (2.2, -30), (2.5, 4), (2.9, 2), (3.25, -34), (6, -26)); dn = key(t, (0, 15), (2.2, 17), (2.5, 3), (2.9, 4), (3.3, 19), (6, 15)); w = u
@@ -568,7 +569,7 @@ for a_, b_ in ALIAS.items(): CLIPS.setdefault(a_, CLIPS[b_])
 OUT = os.path.join(os.environ.get('BC_ART_ROOT', ROOT), 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
 def frames(n):
     c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); g = grounded if ALIAS.get(n, n) in ONGROUND else (lambda p: p); return [(i / N * c['sec'], g(c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec']))) for i in range(N + 1)]
-ONGROUND = ('death_front', 'death_back', 'down', 'sleep')
+ONGROUND = ('fear_down', 'fear_floor', 'death_front', 'death_back', 'down', 'sleep')
 def _parts():
     """skin points by what they hang on"""
     r = body(); W = weights(r.p)[r.p.bodyv]; k = np.array(names())[W.argmax(1)]; g = lambda *w: np.isin(k, w) ; o = dict(trunk=g('hips', 'spine', 'chest', 'neck', 'head', 'shoulder_l', 'shoulder_r'))

@@ -13,6 +13,8 @@ struct FBCStageDef;
 /**
  * Plays every story mission in its order, or every side mission, as one player and by the real conditions of each task: goes there, gets in, uses, talks, votes.
  * Long ways are skipped. What does not work is written down as NO with the reason and then done directly, so that one run tells about every stage.
+ * What it cannot do by nature (a game, drawers, a shop, shaking off the police) is written down as HELP and done directly: no fault, but nothing proven either.
+ * One line for each mission begins with CHAPTER: alone, with help, or stopped, at which step and why.
  * Places which this map does not have are written down as PLACE and are no fault. Lines begin with STORY; all of them are in Saved/StoryTest.txt too.
  * Scripts/test_story.sh, or in a running game BC.Story.Test [story|side|part of an id]. Docs: docs/unreal/missions.md.
  */
@@ -82,6 +84,13 @@ private:
 	bool PutActor(AActor* Actor, const FVector& Ground) const;
 	/** True once the player sits in this car, or in any. */
 	bool Sit(APawn* Wanted, const FVector& Near);
+	/** With the car to a far place, which may still have to load: the car hangs over it until there is a road. */
+	void DriveTo(const FVector& Where);
+	/** E at this thing, as a player: prompt, press, let go. True as long as it takes. Afterwards the caller looks whether anything has come of it. */
+	bool TickKey(const AActor& Thing);
+	void KeyUp();
+	/** The step is done directly. Fault: it should have worked. */
+	void Help(const FString& Why, bool bFault);
 	void MoveCar(const FVector& Where) const;
 	void LookAt(const FVector& Target) const;
 	bool Every(double Seconds);
@@ -105,6 +114,7 @@ private:
 	int32 Good = 0;
 	int32 Faults = 0;
 	int32 Elsewhere = 0;
+	int32 Aided = 0;
 	int32 Passed = 0;
 	int32 Begun = 0;
 	TSet<FName> Tried;
@@ -126,6 +136,10 @@ private:
 	int32 TrialStage = INDEX_NONE;
 	bool bRetryTried = false;
 	bool bLoadTried = false;
+	/** Lost by a trial, and begun once more without trials. */
+	bool bAgain = false;
+	/** "05 no prompt appears": where this mission needed a hand. */
+	TArray<FString> HelpedAt;
 
 	// The stage of the moment
 	int32 Stage = INDEX_NONE;
@@ -135,10 +149,18 @@ private:
 	FString Doubt;
 	FString Remark;
 	bool bHelped = false;
+	bool bAided = false;
+	int32 LostSeen = 0;
 	bool bElsewhere = false;
 	bool bGroundSeen = false;
 	int32 Tries = 0;
 	int32 Hand = 0;
+	int32 KeyPart = 0;
+	int32 KeyTries = 0;
+	float KeyHold = 0.f;
+	double KeySince = 0.0;
+	bool bKeyDown = false;
+	TWeakObjectPtr<AActor> KeyThing;
 	double Acted = 0.0;
 	int32 SeatPart = 0;
 	double SeatNext = 0.0;

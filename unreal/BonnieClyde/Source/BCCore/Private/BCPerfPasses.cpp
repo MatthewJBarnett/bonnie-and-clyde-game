@@ -22,7 +22,9 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerState.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
@@ -33,6 +35,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/App.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -68,6 +71,7 @@ namespace BCPerfPasses
 		// Where the houses stand that are new on the map of Grapevine, and one place for the lamps of a car. The last one, because the player stays in the car.
 		{ TEXT("west"), FVector2D(-60480.0, -83600.0), FVector2D(-59950.0, -74800.0), 160.0, 170.0, 56.f, false, TEXT("BC.Time 13 75") },
 		{ TEXT("dallas"), FVector2D(-66950.0, 22400.0), FVector2D(-66250.0, 9000.0), 165.0, 420.0, 52.f, false, TEXT("BC.Time 13 75") },
+		{ TEXT("dallasdusk"), FVector2D(-66950.0, 22400.0), FVector2D(-66250.0, 9000.0), 165.0, 420.0, 52.f, false, TEXT("BC.Time 19.65 75") },
 		// The country road of BC.Look, field_road: only ground and plants, the dearest place of the whole map.
 		{ TEXT("field"), FVector2D(7600.0, -52290.0), FVector2D(5615.0, -52043.0), 150.0, 10.0, 58.f, false, TEXT("BC.Time 17.8 75") },
 		{ TEXT("lamps"), FVector2D(-6720.0, -73900.0), FVector2D(-5300.0, -71300.0), 165.0, 190.0, 58.f, false, TEXT("BC.Time 21.2 75"), true },
@@ -157,6 +161,10 @@ namespace BCPerfPasses
 		{ TEXT("map 6: no hardware rays"), TEXT("r.Lumen.HardwareRayTracing=0") },
 		{ TEXT("map 7, old: grass in squares of 20 m"), TEXT("bc.GroundCover.Cell=20"), 10.0 },
 		{ TEXT("map 8: the world stands still"), TEXT("still=1") },
+		// What a friend costs the host, each limit taken away once. docs/unreal/performance.md, section 21. Only "BC.Perf.Passes host" measures these.
+		{ TEXT("host 1, old: poses of all people are kept"), TEXT("bc.Net.WatchedOnly=0"), 2.0 },
+		{ TEXT("host 2, old: people only a friend sees at full rate"), TEXT("bc.AI.Unseen=0"), 2.0 },
+		{ TEXT("host 3, old: as much of the map round a friend"), TEXT("bc.Net.GuestRange=1"), 12.0 },
 		{ TEXT("cpu 1: the world stands still"), TEXT("still=1") },
 		{ TEXT("cpu 2: nothing is drawn"), TEXT("ShowFlag.Rendering=0") },
 		{ TEXT("cpu 3: people not drawn"), TEXT("ShowFlag.SkeletalMeshes=0") },
@@ -176,6 +184,10 @@ namespace BCPerfPasses
 	};
 	constexpr int32 NumTests = UE_ARRAY_COUNT(Tests);
 
+	bool IsHost(const FTest& Test)
+	{
+		return FCString::Strncmp(Test.Name, TEXT("host "), 5) == 0;
+	}
 	bool IsMap(const FTest& Test)
 	{
 		return FCString::Strncmp(Test.Name, TEXT("map "), 4) == 0;
@@ -240,6 +252,9 @@ namespace BCPerfPasses
 		bool bOnlyNew = false;
 		bool bOnlyCpu = false;
 		bool bOnlyMap = false;
+		bool bOnlyHost = false;
+		/** Where the other players are put before each place. */
+		enum class EFriend : uint8 { Leave, Near, Far } Friend = EFriend::Leave;
 		/** A test has stopped the world. */
 		bool bStill = false;
 		/** Houses that a test has hidden. */
@@ -640,6 +655,48 @@ namespace BCPerfPasses
 		Tell(Run, FString::Printf(TEXT("lamps: a car %s, driver %s"), Car ? TEXT("is there") : TEXT("is missing"), bSeated ? TEXT("in it") : TEXT("missing")));
 	}
 
+	/** Puts everybody else beside the player of this machine, or into another town. */
+	void PlaceFriends(FRun& Run, UWorld* World, const FVector& Beside)
+	{
+		if (Run.Friend == FRun::EFriend::Leave || World->GetNetMode() == NM_Client)
+		{
+			return;
+		}
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+		int32 Moved = 0;
+		FString Where(TEXT("beside the host"));
+		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+		{
+			const APlayerController* Other = It->Get();
+			const IBCPlayerInterface* Ours = Cast<IBCPlayerInterface>(Other);
+			IBCCharacterInterface* Person = Ours && !Other->IsLocalController() ? Cast<IBCCharacterInterface>(Ours->GetPlayerCharacter()) : nullptr;
+			if (!Person)
+			{
+				continue;
+			}
+			FVector Spot = Beside + FVector(150.0 * (Moved + 1), 150.0, 0.0);
+			if (Run.Friend == FRun::EFriend::Far)
+			{
+				// The first that is not here: a kilometre and more away.
+				for (const TCHAR* const Name : { TEXT("dallas_bank"), TEXT("joplin_bank"), TEXT("dallas_boxing") })
+				{
+					const FBCLot* Lot = Map ? Map->FindLot(FName(Name)) : nullptr;
+					// On the whole map the ground comes with the player; a small one has it or never will.
+					const bool bGround = Lot && (World->GetWorldPartition() || World->LineTraceTestByChannel(Lot->Front + FVector(0.0, 0.0, 500.0), Lot->Front - FVector(0.0, 0.0, 3000.0), ECC_WorldStatic));
+					if (bGround && FVector::Dist2D(Lot->Front, Beside) > 80000.0)
+					{
+						Spot = Lot->Front + FVector(150.0 * Moved, 0.0, 120.0);
+						Where = Name;
+						break;
+					}
+				}
+			}
+			Person->TeleportCharacter(Spot, FRotator::ZeroRotator);
+			++Moved;
+		}
+		Tell(Run, Moved > 0 ? FString::Printf(TEXT("friends: %d, %s"), Moved, *Where) : FString(TEXT("friends: NOBODY HAS JOINED, these are the numbers of one player alone")));
+	}
+
 	void NextStop(FRun& Run, UWorld* World, APlayerController& Player, ACameraActor& Camera)
 	{
 		for (++Run.Stop; Run.Stops.IsValidIndex(Run.Stop); ++Run.Stop)
@@ -676,6 +733,7 @@ namespace BCPerfPasses
 			{
 				Person->TeleportCharacter(Eye - (Aim - Eye).GetSafeNormal2D() * (Place.bInside ? 60.0 : 300.0), FRotator::ZeroRotator);
 			}
+			PlaceFriends(Run, World, Eye - (Aim - Eye).GetSafeNormal2D() * (Place.bInside ? 60.0 : 300.0));
 			Execute(World, TEXT("BC.TimeScale 0"));
 			Execute(World, Place.Time);
 			Execute(World, TEXT("BC.Weather Clear 0 now"));
@@ -691,11 +749,13 @@ namespace BCPerfPasses
 
 	bool Begin(FRun& Run)
 	{
+		// A guest can only be measured where they stand: hour, weather and places belong to the host.
+		const bool bGuestToo = Run.Stops.Num() == 1 && Run.Stops[0] == INDEX_NONE;
 		UWorld* World = nullptr;
 		for (const FWorldContext& Context : GEngine->GetWorldContexts())
 		{
 			UWorld* One = Context.World();
-			World = One && (Context.WorldType == EWorldType::Game || Context.WorldType == EWorldType::PIE) && One->GetNetMode() != NM_Client ? One : World;
+			World = One && (Context.WorldType == EWorldType::Game || Context.WorldType == EWorldType::PIE) && (One->GetNetMode() != NM_Client || bGuestToo) ? One : World;
 		}
 		APlayerController* Player = World ? World->GetFirstPlayerController() : nullptr;
 		if (!Player || !Player->GetPawn())
@@ -733,6 +793,7 @@ namespace BCPerfPasses
 		const IConsoleVariable* Share = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 		Tell(Run, FString::Printf(TEXT("%s, map %s, level %d, hardware rays %d, window %d x %d, r.ScreenPercentage %s, %s"), *FDateTime::Now().ToString(), *World->GetMapName(), Settings ? static_cast<int32>(Settings->GetPreset()) : -1,
 			Settings && Settings->UsesHardwareRayTracing() ? 1 : 0, Width, Height, Share ? *Share->GetString() : TEXT("?"), *GRHIAdapterName));
+		Tell(Run, FString::Printf(TEXT("%s, %d players in the game"), World->GetNetMode() == NM_Client ? TEXT("GUEST") : World->GetNumPlayerControllers() > 1 ? TEXT("HOST") : TEXT("alone"), World->GetGameState() ? World->GetGameState()->PlayerArray.Num() : 1));
 		NextStop(Run, World, *Player, *Camera);
 		if (Active.IsValid())
 		{
@@ -782,7 +843,7 @@ namespace BCPerfPasses
 		const TCHAR* Name = Run.Stops[Run.Stop] == INDEX_NONE ? TEXT("here") : Places[Run.Stops[Run.Stop]].Name;
 		const auto Next = [&Run, World, Player, Camera]()
 		{
-			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test]) || Run.bOnlyCpu != IsCpu(Tests[Run.Test]) || Run.bOnlyMap != IsMap(Tests[Run.Test])))
+			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test]) || Run.bOnlyCpu != IsCpu(Tests[Run.Test]) || Run.bOnlyMap != IsMap(Tests[Run.Test]) || Run.bOnlyHost != IsHost(Tests[Run.Test])))
 			{
 				++Run.Test;
 			}
@@ -903,6 +964,8 @@ namespace BCPerfPasses
 			Active->bOnlyNew |= Word == TEXT("new");
 			Active->bOnlyCpu |= Word == TEXT("cpu");
 			Active->bOnlyMap |= Word == TEXT("map");
+			Active->bOnlyHost |= Word == TEXT("host");
+			Active->Friend = Word == TEXT("friendnear") ? FRun::EFriend::Near : Word == TEXT("friendfar") ? FRun::EFriend::Far : Active->Friend;
 			if (Word == TEXT("here"))
 			{
 				Active->Stops.Add(INDEX_NONE);
@@ -923,7 +986,7 @@ namespace BCPerfPasses
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 	}
 
-	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next, new, cpu or map> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
+	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next, new, cpu, map or host> <friendnear or friendfar, for a host> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 }
 
 #endif

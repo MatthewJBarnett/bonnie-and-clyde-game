@@ -1635,7 +1635,9 @@ void UBCMissionsComponent::UpdateGivers()
 		}
 	}
 	int32 Made = 0;
-	for (const FBCMissionOffer& Offer : Offers)
+	// A copy: a giver who appears raises events, and the end of a chance meeting makes the list anew.
+	const TArray<FBCMissionOffer> Known = Offers;
+	for (const FBCMissionOffer& Offer : Known)
 	{
 		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
 		if (Made > 0 || !Def || !Def->bHasGiver || FindGiver(Offer.Id))

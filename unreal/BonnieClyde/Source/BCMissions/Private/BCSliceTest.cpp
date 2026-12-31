@@ -829,6 +829,13 @@ void FBCSliceBot::TickMission()
 void FBCSliceBot::CloseStep()
 {
 	ReleaseAll();
+	if (const ABCMissionRun* Now = Run(); Now && Stage != INDEX_NONE && Now->LostParts > LostSeen)
+	{
+		// The time ran out, and the story went on another way. That is not done.
+		bHelped = true;
+		Doubt += TEXT("lost, and the story goes on without it. ") + Seen;
+	}
+	LostSeen = Run() ? Run()->LostParts : 0;
 	if (Stage != INDEX_NONE && bHelped)
 	{
 		CloseWrongPage();

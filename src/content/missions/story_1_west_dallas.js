@@ -151,7 +151,7 @@ mission(C,'st_01b_good_cup','The Cup on the Drainer','12 February 1930','st_01_h
    shot('@bonnie',[.5,1.5,1.2],'@bonnie',5,`emma: Come inside, Bonnie. It's cold, and there's nothing more you can do.
     bonnie: He could have climbed out of the window, Mama. He stayed so that you wouldn't get into trouble.`,{near:'parker_house',fov:28,to:[0,0,-.3]}),
    shot('@police_car',[-6,1.5,-8],'@police_car',4,'',{to:[0,3,-4]})],
-   {music:'sorrow',place:[act('clyde_guest',F('parker_house',1,7),'teller','hands_up'),act('bonnie',F('parker_house',0,1),'clyde_guest')]}),
+   {music:'sorrow',place:[act('clyde_guest',F('parker_house',1,7),'teller','hands_up'),act('teller',F('parker_house',2.4,7.6),'clyde_guest'),act('emma',F('parker_house',-1.1,.6),'bonnie'),act('bonnie',F('parker_house',0,1),'clyde_guest')]}),
   use(I('parker_house',2,-2),'Put Clyde\'s cup away','Go inside',{hold:0})],
  rewards:{money:0,sympathy:1,fame:0,items:{},unlock:{flags:{st_first_arrest:true}}},medals:[{id:'gentle',text:'Nobody hurt',test:'noKills'}],
  epilogue:'Clyde was put in jail to stand trial for stealing cars. Bonnie visited him every day.'}),

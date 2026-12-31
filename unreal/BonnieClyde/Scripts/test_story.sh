@@ -1,17 +1,18 @@
 #!/bin/bash
-# Plays the whole story by itself, every mission in its order and every stage by its real conditions, and prints one line per stage with yes, NO and the reason,
-# or PLACE when this map does not have the place. Long ways are skipped, half an hour to an hour on BC_World. A crash or a hang costs one mission: the test starts
-# again after it.
+# Plays the whole story by itself, every mission in its order and every stage by its real conditions, and prints one line per stage: yes, NO and the reason,
+# HELP for what it cannot do by nature (games, drawers, shops, the police), or PLACE when this map does not have the place. No stage stops it: what does not
+# work is done by command, and the story goes on. Long ways are skipped; one to three hours on BC_World. A crash or a hang costs one mission: the test starts again
+# after it. At the end one line for each chapter: alone, with help, or stopped, at which step and why. The same in Saved/StoryChapters.txt.
 #   Scripts/test_story.sh                 the story, both roads to its endings
 #   Scripts/test_story.sh side            all side missions, some hours: MINUTES=240
 #   Scripts/test_story.sh sm_robbery_     only those with this in their id; also st_07
 #   MAP=/Game/... Scripts/test_story.sh   another map. Else the first of BC_World, BC_Grapevine and L_Grapevine that has been built
 #   RESUME=1 Scripts/test_story.sh        goes on where the last one stopped
-#   SPEED=2 MINUTES=90 ANSWER=0 SCREEN=1  speed of the clock, longest time, which answer to give at every choice, with a window
+#   SPEED=2 MINUTES=300 ANSWER=0 SCREEN=1  speed of the clock, longest time, which answer to give at every choice, with a window
 # All lines: Saved/StoryTest.txt. The program's own log: Saved/Logs/Story.log. Exit code 0: no NO. 1: some. 2: it could not run.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-WHAT="${1:-story}"; MINUTES="${MINUTES:-90}"; SPEED="${SPEED:-2}"; ANSWER="${ANSWER:-0}"
+WHAT="${1:-story}"; MINUTES="${MINUTES:-300}"; SPEED="${SPEED:-2}"; ANSWER="${ANSWER:-0}"
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -34,7 +35,20 @@ AGAIN=(); if [ -n "${RESUME:-}" ]; then
 	# The last word of the run before is not the last word of this one.
 	AGAIN=(-BCStoryResume); [ -f "$OUT" ] && { grep -v "^result:" "$OUT" >"$OUT.new"; mv -f "$OUT.new" "$OUT"; }
  else rm -f "$OUT" Saved/StoryTest.state; fi
-PID=""; trap '[ -n "$PID" ] && kill "$PID" 2>/dev/null' EXIT; trap 'exit 130' INT TERM
+chapters() { # one line for each chapter, also when this was stopped in the middle
+	[ -f "$OUT" ] || return 0
+	{
+		grep "^CHAPTER " "$OUT" | sed 's/^CHAPTER //'
+		if [ "$WHAT" = story ]; then
+			grep -oE '"id": ?"st_[a-z0-9_]+"' Content/Data/missions.json | sed -E 's/.*"(st_[^"]*)"/\1/' | sort -u | while read -r id; do
+				grep -q "^CHAPTER $id " "$OUT" || printf '%-28s not reached\n' "$id"
+			done
+		fi
+	} >Saved/StoryChapters.txt
+	echo; echo "The chapters"; cat Saved/StoryChapters.txt
+	echo "$(grep -cE "^[a-z0-9_]+ +alone" Saved/StoryChapters.txt) alone, $(grep -cE "^[a-z0-9_]+ +with help" Saved/StoryChapters.txt) with help, $(grep -cE "^[a-z0-9_]+ +stopped" Saved/StoryChapters.txt) stopped, $(grep -c "not reached" Saved/StoryChapters.txt) not reached"
+}
+PID=""; trap '[ -n "$PID" ] && kill "$PID" 2>/dev/null; chapters' EXIT; trap 'exit 130' INT TERM
 END=$((SECONDS + MINUTES * 60 + 300)); SHOWN=0; STARTS=0
 [ -n "${RESUME:-}" ] && [ -f "$OUT" ] && SHOWN=$(wc -l <"$OUT")
 show() { # what is new
@@ -60,7 +74,7 @@ while :; do
 	wait "$PID" 2>/dev/null; PID=""; show
 	finished && break
 	if [ "$SHOWN" -eq "$BEFORE" ]; then echo "It ended without a line. See $LOG" >&2; grep -E "Fatal error|Assertion failed|Ensure condition" "$LOG" 2>/dev/null | head -5 >&2; exit 2; fi
-	if [ "$SECONDS" -gt "$END" ] || [ "$STARTS" -ge 12 ]; then echo "Stopped after $STARTS starts. RESUME=1 goes on." >&2; exit 1; fi
+	if [ "$SECONDS" -gt "$END" ] || [ "$STARTS" -ge 45 ]; then echo "Stopped after $STARTS starts. RESUME=1 goes on." >&2; exit 1; fi
 	echo "-- the program ended in the middle; again, after that mission (start $((STARTS + 1)))"
 	grep -E "Fatal error|Assertion failed" "$LOG" 2>/dev/null | head -3
 	AGAIN=(-BCStoryResume)

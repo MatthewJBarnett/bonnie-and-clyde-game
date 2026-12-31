@@ -393,6 +393,8 @@ private:
 	TWeakObjectPtr<AActor> LastCar;
 	int32 LostStage = INDEX_NONE;
 	int32 LostTimes = 0;
+	/** Tasks that were lost and went on all the same (onFail, failGoto). For the tests: such a task is not one that was done. */
+	int32 LostParts = 0;
 	int32 PassUntil = INDEX_NONE;
 	bool bSpareCars = false;
 	/** With the right height. */

@@ -1,5 +1,6 @@
 #include "BCAnimInstance.h"
 
+#include "BCCarRoofs.h"
 #include "BCAnimGraph.h"
 #include "BCAppearanceComponent.h"
 #include "BCCharacter.h"
@@ -688,17 +689,8 @@ bool UBCAnimInstance::TurnWheel(const ABCCharacter& Person, float DeltaSeconds)
 
 void UBCAnimInstance::FindRoof(ABCCharacter& Person, float DeltaSeconds)
 {
-	struct FRoof
-	{
-		const TCHAR* Model;
-		float Height;
-	};
-	// From the hips to the metal above the head, cm, measured in the models: assets-src/people/check_clips.py --cast. Every other car has room for a hat.
-	static const FRoof LowRoofs[] = { { TEXT("ford_v8_b400"), 70.f }, { TEXT("plymouth"), 72.f }, { TEXT("chevrolet_confederate"), 73.f }, { TEXT("hudson_police"), 74.f },
-		{ TEXT("packard"), 77.f }, { TEXT("ford_police"), 78.f }, { TEXT("ford_v8_sedan"), 78.f }, { TEXT("ford_model_a"), 79.f } };
-	/** From the hips to the crown of the head, the height of a hat above it, and how much ducking saves. */
-	constexpr float Crown = 78.f;
-	constexpr float HatRoom = 5.f;
+	using namespace BCCarRoofs;
+	/** How much ducking saves. */
 	constexpr float DuckSaves = 8.5f;
 
 	FBCAnimFrame& F = *Frame;
@@ -722,10 +714,7 @@ void UBCAnimInstance::FindRoof(ABCCharacter& Person, float DeltaSeconds)
 				// The look of the car has not arrived on this machine yet: asked again.
 				RoofOf = nullptr;
 			}
-			for (const FRoof& Entry : LowRoofs)
-			{
-				Roof = Readout.Model == FName(Entry.Model) ? Entry.Height : Roof;
-			}
+			Roof = GetHeight(Readout.Model);
 		}
 	}
 	const float Wanted = Roof > 0.f ? FMath::Clamp((Crown + HatRoom + 1.f - Roof) / DuckSaves, 0.f, 1.f) : 0.f;

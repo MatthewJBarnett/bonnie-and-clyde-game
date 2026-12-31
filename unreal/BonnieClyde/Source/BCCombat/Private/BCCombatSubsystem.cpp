@@ -15,9 +15,12 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 
 namespace
 {
+	TAutoConsoleVariable<int32> CVarWatchedOnly(TEXT("bc.Net.WatchedOnly"), 1, TEXT("1: with guests in the game the host keeps past poses only of people a guest could shoot at: within 60 m, 150 m for somebody who aims. 0: of everybody, 45 times a second."), ECVF_Default);
+
 	/** Capsules between joints: radius in centimetres. */
 	struct FBCZone
 	{
@@ -88,6 +91,7 @@ void UBCCombatSubsystem::Deinitialize()
 	People.Reset();
 	Waiting.Reset();
 	Rigid.Reset();
+	Watched.Reset();
 	Poses.Reset();
 	Super::Deinitialize();
 }
@@ -230,7 +234,7 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 		for (const TWeakObjectPtr<UBCCombatComponent>& Weak : People)
 		{
 			UBCCombatComponent* Person = Weak.Get();
-			if (!Person)
+			if (!Person || (CVarWatchedOnly.GetValueOnGameThread() != 0 && !Watched.Contains(Weak)))
 			{
 				continue;
 			}
@@ -282,6 +286,9 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 		}
 		// Bones only move on the server for people a player could be shooting at: close by, or further off for somebody who takes aim.
 		TArray<TPair<FVector, double>, TInlineAllocator<8>> Eyes;
+		TArray<TPair<FVector, double>, TInlineAllocator<8>> GuestEyes;
+		const bool bWatchedOnly = CVarWatchedOnly.GetValueOnGameThread() != 0;
+		Watched.Reset();
 		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 		{
 			const APlayerController* Controller = It->Get();
@@ -289,6 +296,10 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 			{
 				const IBCCombatantInterface* Shooter = IBCCombatantInterface::Get(Controller->GetPawn());
 				Eyes.Emplace(Controller->GetPawn()->GetActorLocation(), FMath::Square(Shooter && Shooter->IsAimingWeapon() ? 15000.0 : 6000.0));
+				if (!Controller->IsLocalController())
+				{
+					GuestEyes.Add(Eyes.Last());
+				}
 			}
 		}
 		for (const TWeakObjectPtr<UBCCombatComponent>& Weak : People)
@@ -301,7 +312,18 @@ void UBCCombatSubsystem::Tick(float DeltaTime)
 			}
 			const FVector Location = Character->GetActorLocation();
 			// Without guests only the own screen counts, and there the engine moves whoever is seen. The crew always: their guns fire from their hands.
-			const bool bNear = (bGuests || Weak->IsPlayerSide()) && Eyes.ContainsByPredicate([&Location](const TPair<FVector, double>& Eye) { return FVector::DistSquared(Eye.Key, Location) < Eye.Value; });
+			const auto IsSeenBy = [&Location](const TPair<FVector, double>& Eye) { return FVector::DistSquared(Eye.Key, Location) < Eye.Value; };
+			// The host shoots at what is on the own screen, without any delay: only the eyes of guests ask for bones that nobody sees here, and for looking back.
+			const bool bByGuest = bGuests && GuestEyes.ContainsByPredicate(IsSeenBy);
+			if (bByGuest)
+			{
+				Watched.Add(Weak);
+			}
+			else if (bWatchedOnly)
+			{
+				Poses.Remove(Weak);
+			}
+			const bool bNear = bByGuest || ((Weak->IsPlayerSide() || (bGuests && !bWatchedOnly)) && Eyes.ContainsByPredicate(IsSeenBy));
 			Mesh->VisibilityBasedAnimTickOption = bNear ? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones : EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 		}
 	}

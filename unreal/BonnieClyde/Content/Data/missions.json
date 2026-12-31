@@ -122136,9 +122136,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        0.5,
-        1.5,
-        -1.2
+        -0.4,
+        2.9,
+        -2.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -122204,6 +122204,38 @@
        "spawn": "teller"
       },
       "clip": "hands_up"
+     },
+     {
+      "key": "teller",
+      "at": {
+       "x": -707.4,
+       "z": 753.6,
+       "ref": [
+        "front",
+        "parker_house",
+        2.4,
+        7.6
+       ]
+      },
+      "face": {
+       "spawn": "clyde_guest"
+      }
+     },
+     {
+      "key": "emma",
+      "at": {
+       "x": -703.9,
+       "z": 746.6,
+       "ref": [
+        "front",
+        "parker_house",
+        -1.1,
+        0.6
+       ]
+      },
+      "face": {
+       "spawn": "bonnie"
+      }
      },
      {
       "key": "bonnie",

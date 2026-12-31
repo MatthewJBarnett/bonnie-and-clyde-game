@@ -210,12 +210,14 @@ Now (`BCTitleShot.cpp`, numbers in `Content/Data/Look/title.json`, off with `bc.
 | Seen | Cause | On `next` |
 |---|---|---|
 | Night: green flare, bank front nearly white | `lamp_globe_wall` had the slot of a bare bulb, 9000 nits; 900 lumens in a 25 cm globe make 1500. The street lamp with its weaker glass does not flare. Why the flare is green and not orange is not known | Slot `milk`, 1500 nits; lit blinds 400 to 220 (`SHINE`); night printed 0.25 EV darker (middle 41, wanted 10 to 40; p10 24, wanted 3 to 16) |
-| Night: pale dashes where wall pieces meet | Mortar shows at the edges of the pieces, the rest inferred | **Open.** `r.Nanite.MaxPixelsPerEdge 0.25` for one picture: if they go, it is the simplified brick |
+| Night: pale dashes where wall pieces meet | At full detail the pieces meet without a flaw (measured from the models). Nanite drops small bricks at a distance; the front walls keep their area, the 21 pieces of side walls were left out because their tag is `brickside` | `loose()` in bc/import_art.py takes them too. If the dashes stay: one picture with `r.Nanite.MaxPixelsPerEdge 0.25` |
 | Road: step with a black slit | The road just ends there and floated above the ground | `SinkAt` in BCRoadBuilder.cpp |
 | Road: orange, red to blue 4.1 | The picture of the dirt road | `SoilGain` for `Road_Dirt` as in the streets. `BC.Look.Set RoadSoil 0` compares |
 | Road: blond brushes in May | Straw colour all year | Straw turns 65 % green in spring (`Leaf`). `BC.Look.Set LeafHue 0` compares |
 | Road: board in front of the lens | The mark by the road, 3 m from the view | View moved to 7050, -52221 |
-| Road: trees round and alike, no poles, one flock of clouds | Shape of the few models; mix in `cover.py` has four kinds for lone trees | **Open**, see below |
+| Road: trees round and alike | A few models with round crowns on bare stems; cedars had no model at all | Eight open, crooked forms: assets-src/nature/trees2.py, `nature/catalog_trees_2.json`. Planting: tools/worldgen/scatter.py and cover.py |
+| Road: one flock of clouds | One cover value for the whole sky | `CLOUD`: clear lanes and crowds, heaps of unequal height up to 1.7 km, a level base, about a third less sky covered; one texture read less where the air is empty, the others as before. `CIRRUS`: thin ice clouds on the dome, two texture reads per pixel of sky. A real thunderhead on the horizon needs a cloud layer of 7 km instead of 1.8 and was left out for its cost |
+| Road: no poles | Only towns had any | `country_lines()` in bc/world_buildings_town.py: one line, 46 m apart, on one side of highways and gravel roads, about 500 poles; it leaves out bridges and rails. In towns a street keeps its side over the crossings. `wire_line_24/36/48`: six wires from insulator to insulator, 0.2 to 0.95 m of sag |
 | Cinema, bank: spots like a leopard | Broken places painted into `T_plaster`, rust into the picture under `tin_ceiling`; both repeat | Plaster without them, new `T_tinceiling` |
 | Rooms: yellow clouds on the walls | Patches of 17 and 59 m meant for rain and sun | Quarter strength under a roof. `BC.Look.Set RoomWear 0` compares |
 | Cinema: grey bald patches on seats and floor | The pictures of the wood have none. Inferred: gloss lies round 0.4, where Lumen stops tracing reflections, so patches of cold reflection end sharply | `r.Lumen.Reflections.RoughnessFadeLength 0.3` (default 0.1); quieter `T_oakfloor`. Test: `r.Lumen.Reflections.Allow 0` must remove them |
@@ -225,7 +227,7 @@ Cost: about eight arithmetic steps more in leaves; about ten dim lamps in one ho
 
 What a Texas road in the middle of May shows: bluebonnets have gone to seed; Indian blanket, Mexican hat and prickly pear flower. Grass is green with last year's straw in it. Post oaks are irregular and dark, mesquite is feathery and light, cedars are black-green, in groups with gaps, seldom a round crown on a bare stem. Barbed wire on crooked cedar posts runs along both sides, and one line of poles with glass insulators along the bigger road. Clouds stand on one flat base and grow smaller and closer to the horizon, with clear lanes between.
 
-Next, in this order: a second and third form of post oak and mesquite with low branches; lone trees in groups of two to five (`cover.py`); poles along the numbered roads; more variation in the size of clouds.
+Next: the new trees planted in groups, along fences and creeks.
 
 ## Sheets on the walls of rooms
 Words `src/content/brands/walls.js`, printed by `assets-src/brands/walls.py`, hung by `sheets()` in `tools/worldgen/brands.py`; `art/brands_walls.jpg`. Two pages of 4096: `walls_a` is Grapevine, `walls_b` everybody else, so a room needs one. About 2,400 on the whole map, 110 in Grapevine. No light, no shadow, not drawn beyond 26 m. Photographs are our own townspeople and houses. Calendars carry the leaf of the month from January 1930 on. Not seen in Unreal: look at the bank, at a cafe, and at one calendar on two days of different months.

@@ -591,5 +591,41 @@ First a doubt about the number itself: `BC.Look` gives **means** over three seco
 1. **Standing**: the switches at noon and on the country road, with "map 7, old: grass in squares of 20 m" and "map 8: the world stands still". A negative saving for map 7 is what the change brought.
 2. **Driving**: twenty seconds of each road at speed, median and worst hundredth of each thread and of its ten dearest parts. `BC/Grass` below 1.5, worst below 2.5, is as meant.
 
+## 21. Dallas, and a friend in the game, 31 December 2026 (prepared; nothing measured)
+`V1.md` asks for 30 pictures a second everywhere: 33.3 ms for the slowest thread.
+
+**One night answers it**: `Scripts/measure_friends.sh`, 24 minutes at most, part `friends` of `night.sh`. On the whole map when it is built, else in Grapevine. Result: `Saved/Profiling/BCPerf/friends_send_back.txt`.
+| | Who | Where |
+|---|---|---|
+| A | one player alone | Elm Street in Dallas at noon and at dusk, the bank of Grapevine, Main Street |
+| B | the same with a friend beside them | the same four |
+| C | the friend in Dallas, the host in Grapevine | the bank, and there each of the three limits below taken away once |
+| D | the friend's own numbers | where they stand, near the bank |
+
+Driving through Dallas: `tour.sh`, which now begins its roads there, with twenty seconds of every thread.
+
+**Both games run on one computer. What may be concluded:** in A to C the friend's game has no picture (`-nullrhi`), in D the host's has none. So only one of them ever uses the graphics chip, and the times of the chip, the render thread and the counts are those of a computer of its own. B minus A is what a friend costs the host. **What not:** the two share processor, memory and disk. The game thread can be up to a tenth slower than in a house with two computers, and long frames say nothing. The line between them is perfect: how it feels at 80 ms is another test (`net_soak.py`). And a friend who stands still sends less than one who drives and shoots.
+
+**What grows with each player on the host**, by code. The totals of section 6 hold for six: 110 people, 130 cars, 14 cars and 26 men of the police.
+| | What | A friend costs, estimate | Limit now | With five guests in five places | Switch |
+|---|---|---|---|---|---|
+| 1 | The map round a guest was loaded on the host as for the host: 600 m, pieces that come and go while the guest drives | 1 to 1.5 ms game and render, 0.3 to 1 GB | **360 m**: the host needs ground, walls and doors there, nobody looks at it | 1.8 surroundings instead of 5 | `bc.Net.GuestRange 1` |
+| 2 | Poses of the last moments, 45 times a second, for looking back when a guest shoots: of all people, wherever they are | 0.5 to 1 game | **only of people within 60 m of a guest**, 150 m when they aim; bones that nobody sees move only there too | those near the guests, at most 110 | `bc.Net.WatchedOnly 0` |
+| 3 | People round the guest, in every frame, though the host does not see them | 1 to 2 game | **calm ones 30 times a second**; the guest hears of them 20 times | shared total of 66 from the crowd | `bc.AI.Unseen 0` |
+
+Smaller: voices are streamed on each computer for itself; what is sent, about 33 KB/s for each guest, budget 1.5 ms for all.
+
+**What Dallas may still get** (limits for whoever fills its streets, reckoned from section 10; at the bank 74,000 pieces stand within 120 m, and Epic warns above 100,000 in the rays):
+| | At most |
+|---|---|
+| New pieces within 120 m of any spot, of models that are there already | 8,000 |
+| New pieces within 400 m | 40,000 |
+| New kinds of models in one street / new materials | 30 / 10. Each kind is a component for each 64 or 128 m |
+| Things under 45 cm | not in the rays, gone beyond 80 m |
+| Lamps by night | 6 more within 50 m, one of them with shadow. None by day |
+| People of the crowd in sight / as full characters | 60 / 14 as before |
+| Cars parked / moving | 90 nearest are drawn / 24, as before |
+| Anything that ticks, or is sent to guests | none |
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

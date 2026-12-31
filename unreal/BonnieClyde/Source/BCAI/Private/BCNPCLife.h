@@ -57,6 +57,22 @@ struct FBCNPCLife
 	double FlickUntil = 0.0;
 	double PullUntil = 0.0;
 
+	/** What fear looks like, none two alike: what to play instead of Base, which is what they did before while they have not understood yet. */
+	FName ChooseFear(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips, FName Calm, float& Rate, bool& bLoop, float& Blend);
+	/** The hands of somebody who gives up, also while walking. */
+	FName GetFearHands() const { return FearHands; }
+	/** What lasted before: getting up from the floor takes longer than letting the arms down. */
+	bool bWasAfraid = false;
+	FName FearHands = TEXT("hands_up");
+	FName LastCalm;
+	EBCAIBehavior FearOf = EBCAIBehavior::Idle;
+	double FearSince = -100.0;
+	bool bToFloor = false;
+	/** The roof of the car they sit in. */
+	void FindRoof(ABCNPCCharacter& Me, FBCNPCMotion& Motion);
+	TWeakObjectPtr<const AActor> RoofOf;
+	float Roof = 0.f;
+
 	FBCNPCProp Prop;
 	FBCLipSync Mouth;
 	/** Of the line they are saying. */

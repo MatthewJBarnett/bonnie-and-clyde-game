@@ -1078,8 +1078,9 @@ void FBCWord::StepCouriers()
 		Spawn.Weapon = TEXT("revolver");
 		if (APawn* Car = Minds->SpawnDrivenVehicle(TEXT("ford_police"), Lane, Spawn))
 		{
-			Sent.Car = Car;
-			Sent.bEmbodied = true;
+			// Looked up again: a deputy who appears may be talked about, and that makes the list longer.
+			Under[Index].Car = Car;
+			Under[Index].bEmbodied = true;
 			Minds->DriveTo(Car, To->Position, nullptr, 1500.f, false);
 		}
 	}

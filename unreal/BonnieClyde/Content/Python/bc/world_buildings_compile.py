@@ -244,13 +244,14 @@ def world(progress=None):
             continue
         style = design_.DISTRICTS.get(lot['district'], design_.DISTRICTS['residential'])
         share = 0.0 if lot['district'] == 'swiss_avenue' else style['enter']
-        enter[lot['id']] = lots_.seeded('enter', lot['id']).random() < share or lot['id'] in lots_.OPENED
+        enter[lot['id']] = lots_.seeded('enter', lot['id']).random() < share
         key = lot.get('edge') or (round(lot['yaw']), round((lot['x'] if round(lot['yaw'] / 90) % 2 == 0 else lot['y']) / 14), int((lot['y'] if round(lot['yaw'] / 90) % 2 == 0 else lot['x']) // 110))
         fronts.setdefault(key, []).append(lot)
     for group in fronts.values():
         if group and not any(enter[l['id']] for l in group):
             best = max(group, key=lambda l: (min(l['w'], 14) * min(l['d'], 20), l['id']))
             enter[best['id']] = True
+    enter.update((l, True) for l in lots_.OPENED if l in enter)
 
     def redo(lot):
         try:

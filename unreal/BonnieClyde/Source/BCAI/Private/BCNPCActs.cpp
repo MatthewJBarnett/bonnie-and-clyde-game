@@ -198,7 +198,7 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 		const FVector Up = (Left.At - Right.At).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 		Place = Left.At;
 		Rotation = FRotationMatrix::MakeFromZY(Up, Me.GetActorForwardVector()).ToQuat();
-		Scale.Z = FMath::Clamp((Left.At.Z - Floor) / FMath::Max(0.3, Up.Z) / 131.0, 0.7, 1.2);
+		Scale.Z = FMath::Clamp((Left.At.Z - Floor) / FMath::Max(0.3, Up.Z) / 131.0, 0.7, 1.35);
 		break;
 	}
 	case EBCActHold::Page:
@@ -207,6 +207,9 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 		const FVector Up = FVector::CrossProduct(Across, Eyes - Middle).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 		Rotation = FRotationMatrix::MakeFromXZ(Across, Up.Z < 0.0 ? Up * -1.0 : Up).ToQuat();
 		Place = Middle + Rotation.GetAxisZ() * 9.0;
+		// Opened as wide as the hands are apart; folded small when they are close together.
+		Scale.X = FMath::Clamp(FVector::Dist(Left.At, Right.At) / 43.0, 0.35, 1.1);
+		Scale.Z = Scale.X < 0.65 ? 0.62 : 1.0;
 		break;
 	}
 	case EBCActHold::Box:
@@ -215,7 +218,7 @@ void FBCNPCProp::Show(ABCNPCCharacter& Me, const FBCActForm* Form, float Turn)
 		Rotation = FQuat(FVector::UpVector, FMath::Atan2(Across.Y, Across.X));
 		// The hands hold it a little below its middle.
 		Place = Middle - Rotation.RotateVector(Bounds.Origin) + FVector(0.0, 0.0, Bounds.BoxExtent.Z * 0.3) + Me.GetActorForwardVector() * 4.0;
-		Scale.X = FMath::Clamp(FVector::Dist(Left.At, Right.At) / FMath::Max(1.0, Bounds.BoxExtent.X * 2.0), 0.55, 1.1);
+		Scale.X = FMath::Clamp(FVector::Dist(Left.At, Right.At) / FMath::Max(1.0, Bounds.BoxExtent.X * 2.0), 0.4, 1.1);
 		break;
 	}
 	case EBCActHold::Fist:

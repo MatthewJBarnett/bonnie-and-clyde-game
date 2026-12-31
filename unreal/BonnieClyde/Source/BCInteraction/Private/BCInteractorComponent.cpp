@@ -191,8 +191,8 @@ int32 UBCInteractorComponent::FindOption(bool bHold) const
 	{
 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : 1;
 	}
-	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap or a slip.
-	if (Count > 1 && !View.Options[0].bCrime && View.Options[0].Refusal.IsEmpty())
+	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap; holding the key is no slip.
+	if (Count > 1 && (!View.Options[0].bCrime || (bHold && View.Options[0].Hold > 0.f)) && View.Options[0].Refusal.IsEmpty())
 	{
 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
 	}

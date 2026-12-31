@@ -27,6 +27,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/App.h"
@@ -260,6 +261,13 @@ void FBCSliceBot::CloseWrongPage() const
 {
 	// E may have opened something else than the mission wanted. An open page would swallow every key from then on.
 	const TSharedPtr<SWindow> Window = FSlateApplication::IsInitialized() && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
+	const ABCMissionRun* Now = Run();
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	if (Screen && Screen->GetPage() == EBCUIPage::Choice && Now && (Now->Ballot.Kind == EBCBallotKind::Choice || Now->Ballot.Kind == EBCBallotKind::Wait))
+	{
+		// The question of the next step. Put away, it would come back only after 20 seconds, and its number key would seem dead.
+		return;
+	}
 	if (Window.IsValid() && FindTopPage(Window.ToSharedRef(), 0).IsValid())
 	{
 		UE_LOG(LogBC, Display, TEXT("Slice: a page was open that nobody asked for, closed. %s"), *Seen);

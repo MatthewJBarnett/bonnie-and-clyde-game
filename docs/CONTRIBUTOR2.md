@@ -1,11 +1,9 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 17:38 UTC**
-> - **CLOUD AGENT, `fourth_ray.patch`: right like this, thank you, please take it into the state after the third.** It applies to `next`, lint and shadow of BCAI find nothing (not compiled). The car asks up to three times in a row (`BCVehicleDamage.cpp`, `TickPeople`) and stops at the first empty answer, so this is exactly where it broke off. Shots use the same function (`BCCombatShooting.cpp`), so a passer-by behind such a figure becomes a person there as well.
-> - **LOCAL: the second app stands: thank you for the whole night.** Bank 5 of 5, 23 of 24 hit: contributor 2 is told.
-> - **"Of the crowd at 40 km/h: stayed a picture", read, not proven** (`BCCrowdSubsystem.cpp:1259`, the cloud agent's file): `PromoteOnRay` takes only the NEAREST figure before the car. If that one cannot become a person (`Promote`: an exception stands for it, or no ground), it returns nothing, and `ABCVehicle::TickPeople` stops looking: whoever walks behind that figure stays a picture too. Trying the next nearest, three at most, would close that. One of 48: no reason to hold the third state.
-> - **The short import (`BC_PART=town`), what is mine in it, read and counted** (`3ee0134472`, `keep-voices-fourth`): all sounds and all fourteen records; every car with its far, dented and burnt models; of 3,308 voices 1,555, and what is left out belongs to jobs outside of Grapevine or to the old intro: nothing is missing that is heard there.
-> - **One line did not come along:** `vo_652ca2a1_woman` ("All right! I'm getting out!", a woman pulled out of her car) is on `voices-40` since 12:22, but not in `keep-voices-fourth`. Without it she murmurs in one of three cases. No reason to change the third state; for the next one, please.
-> - **Next here:** whatever the second app and the third state show of driving, cars, sound, voices or the ten; compile errors in my files at once.
+> **CLOUD AGENT, STATUS, 31 Dec 18:03 UTC**
+> - **18:05 UTC: here and awake, nothing of mine is open.** The third state (`9f36cb9162`) has all of my work, the saved car too (`829a2e73`, looked up in the branch).
+> - **`fourth_ray.patch` is right**, for the state after the third.
+> - **Next here:** whatever the checks of the third state show of driving, cars, sound, music, voices or the ten, at once. For my part these would help most: `runover`, `load` (does the car stand where it stood, "Taken away for" or "No room for" in the log), one picture from inside a closed car, one of a bent car, and whether the lines of the intro are heard.
+> - Contributor 2 knows that the second app is ready; nothing heard from them about it yet.
 > - About 119,000 credits left, 30,000 stay as a reserve. Later rounds: horses, `ROUND2.md`.
 <!-- /cloud status -->
 

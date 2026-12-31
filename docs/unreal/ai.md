@@ -60,6 +60,16 @@ Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours
 - **Materials**: cloth of townspeople may read custom primitive data 16 to 19 (full characters) and per-instance custom data 1 to 4 (crowd) as two colours and two free numbers; slot 0 is dirt in both. Usage "instanced skinned meshes" on.
 - **Audio**: `GetTraffic` for engines, horns and the steam of broken cars; `BC.Event.AI.Speech` for voices.
 
+## How people move and look (BCNPCAnimInstance, BCNPCLife)
+Written, not compiled. Everything is worked out on each machine for the eye; nothing is sent, nobody decides anything because of it.
+- **Steps:** a still clip always runs, the walk or run is mixed in by share, and step length times cadence equals the speed over the ground, with the height and hips of the person. Four ways each (ahead, right, back, left); without those clips ahead only.
+- **Feet:** on standing, stopping and turning each foot stays where it is until it takes a step of its own. Uneven ground: two traces per person, eight times a second.
+- **Near (22 m, drawn):** lean, bent backs by age, looks at speakers, players and neighbours, a start at shots, explosions, horns and runners who come too close, other ways to wait. **Face (12 m):** lids, darts of the eyes, brows, mouth by the letters and `GetVoiceLevel`.
+- **Crowd:** everybody walks at the speed of one of four walks (`BCCrowdWalks` = `WALK_RATES` in `ai.py`).
+- Stand-in simulation, slide of the standing foot, before / after: start 15 / 3 cm, stop 19 / 1 cm, turning 120 degrees on the spot 24 / 0 cm, walking at 40 cm/s 53 / 5 cm per metre, running at 390 cm/s 17 / 10 cm per metre. Walking at 80 cm/s and faster was good for a man of average size (3 cm per metre) and is about 4 now; for tall ones 5.4 / 3.7.
+- `bc/ai.py` must run again: new clips, ages, and the rates of the crowd's walk. Until then the crowd slides about as much as before, everything else works.
+- Known gap: horns of players' cars are heard only on the server, so people start at them only there; those of ambient cars everywhere.
+
 ## Check when compiling
 - `UInstancedSkinnedMeshComponent` `AddInstance UpdateInstance SetCustomData SetTransformProvider SetCullDistances`; Python `AnimBank`, `AnimBankData`, `AnimBankItem`, `AnimBankSequence` made without a factory. If this fails on Metal, stand-ins are drawn.
 - Mass: headers `Mass/EntityElementTypes.h`, `Mass/EntityHandle.h`, module `MassCore`; `FMassEntityQuery(Manager.AsShared())`; `CreateExecutionContext`; running a query outside a processor.
@@ -71,6 +81,7 @@ Crowd size `CityPeoplePerKm TownPeoplePerKm CountryPeoplePerKm MaxPeople`; hours
 - `UStaticMeshEditorSubsystem.merge_static_mesh_actors` keeping custom primitive data slots of the car paint.
 
 ## Test plan
+- Movement: walk beside a townsperson who starts, stops and turns; the shoes stay on the ground. Stand on a kerb with one. Speak to one of three who stand together: heads turn. Fire once in the street, then five times: all start, less each time. Look at a face for ten seconds: it blinks, the eyes move. `stat anim` with 30 people near, before and after.
 1. One player, Elm Street at 08:00, 13:00, 21:00 and 03:00: busy, busy, lively near bars, nearly empty. `stat unit`.
 2. Two clients, `Net PktLag=100 PktLoss=2`: photograph the same corner on both; the same people in the same places, also after a client joins late.
 3. Walk towards a passer-by and away again: no blink, no change of clothes. Repeat while the other client watches from 200 m.

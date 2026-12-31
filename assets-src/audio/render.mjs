@@ -27,8 +27,7 @@ function jobs() {
   for (const id of ['menu', 'finale', 'sorrow', 'romance', 'explore', 'town', 'speakeasy', 'blues', 'church', 'newsreel']) list.push({ id: 'mus_' + id, kind: 'music', piece: id, power: .5, cost: 40 });
   for (const [id, [lo, hi]] of Object.entries(TWICE)) { list.push({ id: `mus_${id}_lo`, kind: 'music', piece: id, power: lo, cost: 40 }); list.push({ id: `mus_${id}_hi`, kind: 'music', piece: id, power: hi, cost: 40 }); }
   for (const id of ['passed', 'failed', 'discovery', 'chapter', 'busted', 'star', 'evaded']) list.push({ id: 'sting_' + id, kind: 'sting', piece: id, cost: 3 });
-  // Recorded lines of dialogue, see line-id.mjs
-  if (fs.existsSync(OWN)) for (const f of fs.readdirSync(OWN)) if (/^vo_[0-9a-f]{8}\.wav$/.test(f)) list.push({ id: f.slice(0, -4), kind: 'line', cost: .1 });
+  // Recorded lines of dialogue are made ready by voices.mjs and are not part of the bank.
   return list;
 }
 

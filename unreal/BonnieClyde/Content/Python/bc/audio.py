@@ -4,7 +4,9 @@ import os
 import unreal
 
 ROOT = '/Game/Generated/Audio'
-BUSES = ['music', 'effects', 'ambience', 'voice', 'interface', 'radio']
+BUSES = ['music', 'effects', 'ambience', 'voice', 'interface', 'radio', 'narration']
+# The recorded story: a voice over the pictures is dry, everybody else speaks in the room they stand in.
+DRY = ('music', 'interface', 'narration')
 # decay s, density, diffusion, gain, high-frequency ratio, first echoes, their delay s, late, its delay s, air
 SPACES = {
     'open': (1.1, 0.25, 0.4, 0.10, 0.45, 0.05, 0.090, 0.25, 0.10, 0.990),
@@ -83,6 +85,49 @@ def import_waves(source, manifest):
     return waves, stamps
 
 
+def import_voices(source, classes, shapes):
+    """The recorded lines of the story, SourceArt/audio/voices. Not in the bank, which is always in memory: the game loads those of one mission by their names."""
+    folder, listed = ROOT + '/Voices', os.path.join(source, 'voices', 'voices.json')
+    if not os.path.exists(listed):
+        unreal.log_warning('audio: SourceArt/audio/voices is missing, people murmur. It comes with the art branch or from node assets-src/audio/voices.mjs')
+        return 0
+    with open(listed, encoding='utf-8') as file:
+        lines = json.load(file)['lines']
+    wanted, tasks = [], []
+    for line in lines:
+        path, name = os.path.join(source, 'voices', line['id'] + '.wav'), 'S_' + line['id']
+        if not os.path.exists(path):
+            unreal.log_warning('audio: missing ' + path)
+            continue
+        stamp = 'voice1_%d_%d' % (os.path.getsize(path), int(os.path.getmtime(path)))
+        found = library.load_asset(folder + '/' + name) if library.does_asset_exist(folder + '/' + name) else None
+        if found and library.get_metadata_tag(found, 'BCStamp') == stamp:
+            continue
+        task = unreal.AssetImportTask()
+        put(task, filename=path, destination_path=folder, destination_name=name, automated=True, replace_existing=True, save=False)
+        tasks.append(task)
+        wanted.append((name, stamp, line))
+    bad = 0
+    with unreal.ScopedSlowTask(max(1, len(tasks) // 25 + 1), 'Importing voices') as slow:
+        slow.make_dialog(True)
+        for start in range(0, len(tasks), 25):
+            slow.enter_progress_frame(1)
+            tools.import_asset_tasks(tasks[start:start + 25])
+            for name, stamp, line in wanted[start:start + 25]:
+                wave = library.load_asset(folder + '/' + name)
+                if not wave:
+                    bad += 1
+                    unreal.log_warning('audio: not imported: ' + name)
+                    continue
+                # Only the first moment is loaded with the mission, so that a line starts at once; the rest is streamed.
+                put(wave, looping=False, sound_class_object=classes['narration' if line.get('over') else 'voice'], attenuation_settings=None if line.get('over') else shapes.get('small'),
+                    compression_quality=55, loading_behavior=unreal.SoundWaveLoadingBehavior.PRIME_ON_LOAD, virtualization_mode=unreal.VirtualizationMode.PLAY_WHEN_SILENT)
+                library.set_metadata_tag(wave, 'BCStamp', stamp)
+                save(wave)
+    unreal.log('audio: %d recorded lines, %d imported, %d failed' % (len(lines), len(tasks), bad))
+    return len(lines)
+
+
 def build_classes():
     folder = ROOT + '/Mix'
     master = asset('SC_master', folder, unreal.SoundClass, unreal.SoundClassFactory())
@@ -90,7 +135,7 @@ def build_classes():
     for bus in BUSES:
         sound_class = asset('SC_' + bus, folder, unreal.SoundClass, unreal.SoundClassFactory())
         properties = sound_class.get_editor_property('properties')
-        put(properties, volume=1.0, pitch=1.0, is_ui_sound=bus == 'interface', is_music=bus == 'music', reverb=bus not in ('music', 'interface'))
+        put(properties, volume=1.0, pitch=1.0, is_ui_sound=bus == 'interface', is_music=bus == 'music', reverb=bus not in DRY)
         put(sound_class, properties=properties, parent_class=master)
         classes[bus] = sound_class
     put(master, child_classes=[classes[bus] for bus in BUSES])
@@ -228,6 +273,7 @@ def build():
         manifest = json.load(file)
     waves, stamps = import_waves(source, manifest)
     classes, shapes, spaces = build_classes(), build_shapes(manifest), build_spaces()
+    import_voices(source, classes, shapes)
     fader, states = build_mixes(classes)
 
     entries = []

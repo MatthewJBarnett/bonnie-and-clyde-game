@@ -17,3 +17,5 @@ unreal/BonnieClyde/SourceArt/
 unreal/BonnieClyde/Config/UserEngine.ini
 # Written by Scripts/world.sh when the whole map can be played
 unreal/BonnieClyde/Content/Data/world_ready.txt
+# Recorded lines of the story: branch `voices`. assets-src/audio/voices.mjs makes the files of the game from them.
+assets-src/audio/recordings/vo_*.wav

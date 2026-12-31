@@ -238,6 +238,8 @@ public:
 	virtual float GetSuppression() const = 0;
 	/** Half angle of the cone in degrees, for the reticle. Owner only. */
 	virtual float GetSpreadDegrees() const = 0;
+	/** Owner only. A shot now would hit somebody who is up: worked out as the bullet flies, from the shoulder, with passers-by who are only figures. Asked again after a twentieth of a second. */
+	virtual bool IsPersonInSight() const { return false; }
 	/** Camera field-of-view divisor while aiming. */
 	virtual float GetAimZoom() const = 0;
 	virtual int32 GetClip() const = 0;

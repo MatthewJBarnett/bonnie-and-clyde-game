@@ -7,6 +7,7 @@
 #include "BCCombatComponent.h"
 #include "BCCombatWorldComponent.h"
 #include "CollisionQueryParams.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
@@ -406,6 +407,41 @@ FVector UBCCombatSubsystem::GetChest(const UBCCombatComponent* Person, double Ti
 	FBCPose Pose;
 	FindPose(Person, Time, Pose);
 	return Pose.Center + FVector(Pose.Joints[BCJoint::Chest]);
+}
+
+bool UBCCombatSubsystem::TraceNear(const FVector& Start, const FVector& End, float Extra, const TArray<AActor*>& Ignore, FBCPersonHit& Hit) const
+{
+	double Best = TNumericLimits<double>::Max();
+	for (const TWeakObjectPtr<UBCCombatComponent>& Weak : People)
+	{
+		UBCCombatComponent* Person = Weak.Get();
+		const ACharacter* Body = Person ? Cast<ACharacter>(Person->GetOwner()) : nullptr;
+		const EBCCondition Condition = Person ? Person->GetCondition() : EBCCondition::Dead;
+		if (!Body || Ignore.Contains(Body) || Person->IsInCar() || (Condition != EBCCondition::Able && Condition != EBCCondition::Surrendered))
+		{
+			continue;
+		}
+		const UCapsuleComponent* Capsule = Body->GetCapsuleComponent();
+		const double Radius = Capsule ? Capsule->GetScaledCapsuleRadius() : 34.0;
+		const double Half = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 90.0;
+		const FVector Middle = Body->GetActorLocation();
+		FVector OnRay;
+		FVector OnBody;
+		FMath::SegmentDistToSegmentSafe(Start, End, Middle - FVector(0.0, 0.0, Half - 15.0), Middle + FVector(0.0, 0.0, Half - 15.0), OnRay, OnBody);
+		const double Distance = (OnRay - Start).Size();
+		if (FVector::DistSquared(OnRay, OnBody) < FMath::Square(Radius + Extra) && Distance < Best)
+		{
+			Best = Distance;
+			Hit.Person = Person;
+			Hit.Part = EBCBodyPart::Torso;
+			Hit.Bone = FName(TEXT("chest"));
+			Hit.Distance = static_cast<float>(FMath::Max(0.0, Distance - Radius));
+			// In the chest or the belly, on the side from which it came.
+			const FVector Trunk(Middle.X, Middle.Y, FMath::Clamp(OnBody.Z, Middle.Z - 5.0, Middle.Z + 50.0));
+			Hit.Location = Trunk + (Start - Trunk).GetSafeNormal2D() * 12.0;
+		}
+	}
+	return Best < TNumericLimits<double>::Max();
 }
 
 bool UBCCombatSubsystem::TraceSolid(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FHitResult& Hit, FVector& PathPoint) const

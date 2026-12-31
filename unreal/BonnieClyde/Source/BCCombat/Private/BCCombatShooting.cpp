@@ -191,9 +191,56 @@ FVector UBCCombatComponent::GetAimDirection(FVector& Origin) const
 	{
 		Point = Figure;
 	}
+	bool bPerson = Body.Person != nullptr;
+	if (Player && !bPerson && World->TraceNear(Eye, FVector::DistSquared(Eye, Point) < FMath::Square(600.0) ? Point : Eye + Ahead * 600.0, 8.f, Ignore, Body))
+	{
+		// A few steps away the mark may lie between arm and chest: the person is meant all the same.
+		Point = Body.Location;
+		bPerson = true;
+	}
 	const FVector Line = Point - Origin;
-	// Something right under the muzzle would turn the gun sideways.
+	if (bPerson && Line.SizeSquared() > 100.0 && FVector::DotProduct(Line, Ahead) > 0.0)
+	{
+		// Somebody at arm's length stands under the mark, and half a step beside the line of the shoulder. Straight ahead would go past them.
+		return Line.GetSafeNormal();
+	}
+	// A wall right under the muzzle would turn the gun sideways.
 	return Line.SizeSquared() < FMath::Square(90.0) || FVector::DotProduct(Line.GetSafeNormal(), Ahead) < 0.3 ? Ahead : Line.GetSafeNormal();
+}
+
+bool UBCCombatComponent::IsPersonInSight() const
+{
+	if (Now() - SightTime > 0.05)
+	{
+		SightTime = Now();
+		bPersonInSight = FindSomebodyInSight();
+	}
+	return bPersonInSight;
+}
+
+bool UBCCombatComponent::FindSomebodyInSight() const
+{
+	const UBCCombatSubsystem* World = Sub();
+	if (!World || IsHolstered() || !FBCWeapons::Get(EquippedIndex()).IsGun())
+	{
+		return false;
+	}
+	FVector Origin;
+	const FVector Direction = GetAimDirection(Origin);
+	TArray<AActor*> Ignore;
+	GatherIgnored(Ignore);
+	const FVector Far = Origin + Direction * 12000.0;
+	FHitResult Solid;
+	FVector Stop = Far;
+	const FVector End = World->TraceSolid(Origin, Far, -1.0, Ignore, Solid, Stop) ? Stop : Far;
+	FBCPersonHit Body;
+	if (World->TracePeople(Origin, End, -1.0, Ignore, Body))
+	{
+		return Body.Person && (Body.Person->GetCondition() == EBCCondition::Able || Body.Person->GetCondition() == EBCCondition::Surrendered);
+	}
+	FVector Figure;
+	const IBCAIService* Crowd = IBCAIService::Get(this);
+	return Crowd && Crowd->FindCrowdOnRay(Origin, End, 0.f, Figure);
 }
 
 bool UBCCombatComponent::InFireArc(const FVector& Direction) const
@@ -581,7 +628,7 @@ void UBCCombatComponent::Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, ui
 	Paths.SetNum(Weapon.Pellets);
 	for (FBCBulletPath& Path : Paths)
 	{
-		FBCBallistics::Trace(*World, Origin, FBCBallistics::Scatter(Direction, Spread, Random), Weapon, Time, Ignore, Path);
+		FBCBallistics::Trace(*World, Origin, FBCBallistics::Scatter(Direction, Spread, Random), Weapon, Time, Ignore, Path, GetOwningPlayer() != nullptr);
 	}
 
 	if (!bServer)
@@ -691,6 +738,11 @@ void UBCCombatComponent::DealHits(const FBCWeaponDef& Weapon, const TArray<FBCBu
 			{
 				Amount *= Hit.Part == EBCBodyPart::Head ? (Hit.Person->IsPlayerSide() ? 1.7f : Weapon.HeadMultiplier)
 					: Hit.Part == EBCBodyPart::Arm || Hit.Part == EBCBodyPart::Leg ? Weapon.LimbMultiplier : 1.f;
+			}
+			if (Hit.Person.IsValid() && Hit.Part == EBCBodyPart::Torso && Weapon.Pellets == 1 && GetOwningPlayer() && !Hit.Person->IsPlayerSide())
+			{
+				// Two bullets in the body are enough, whatever the pistol. Far away they lose their force as before.
+				Amount = FMath::Max(Amount, 52.f * Hit.Scale);
 			}
 			// Everything one trigger pull does to one target counts as one wound. Different parts of a car stay apart.
 			FTally* Tally = Tallies.FindByPredicate([&](const FTally& Old) { return Old.Target == Target && (Hit.Person.IsValid() || Old.Component == Component); });

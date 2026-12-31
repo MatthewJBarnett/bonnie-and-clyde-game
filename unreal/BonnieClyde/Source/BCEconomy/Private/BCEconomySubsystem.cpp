@@ -1908,8 +1908,8 @@ namespace
 	bool HoldsGun(const APawn* By)
 	{
 		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(By);
-		const FName Weapon = Arms && !Arms->IsHolstered() ? Arms->GetEquipped() : NAME_None;
-		return !Weapon.IsNone() && BCWeapons::HasRounds(Weapon);
+		const IBCAITarget* Seen = Cast<IBCAITarget>(By);
+		return Arms && Seen && !Arms->IsHolstered() && Seen->IsGunOut();
 	}
 }
 

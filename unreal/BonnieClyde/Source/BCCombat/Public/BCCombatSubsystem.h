@@ -77,6 +77,8 @@ public:
 	double GetServerTime() const;
 
 	/** Time below zero means the present. PathPoint is the hit in the shooter's view of the world; Hit is where that is now. */
+	/** The second net, for a few metres: whoever has their capsule in the line is hit in the body, even if the line passes between arm and chest or the bones are not where they should be. */
+	bool TraceNear(const FVector& Start, const FVector& End, float Extra, const TArray<AActor*>& Ignore, FBCPersonHit& Hit) const;
 	bool TraceSolid(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FHitResult& Hit, FVector& PathPoint) const;
 	/** bFallen: the dead as well. Bullets strike them, eyes and orders pass over them. */
 	bool TracePeople(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FBCPersonHit& Hit, bool bFallen = false) const;

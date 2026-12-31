@@ -32,6 +32,7 @@
 #include "GameFramework/PlayerState.h"
 #include "GameplayEffect.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
@@ -845,7 +846,8 @@ void UBCCombatComponent::SelectWeapon(FName WeaponId)
 		return;
 	}
 	const uint8 Weapon = static_cast<uint8>(Index);
-	Holster(false);
+	// Another gun is drawn below, and that is what is seen and heard.
+	Holster(false, Weapon != EquippedIndex());
 	if (Weapon == EquippedIndex())
 	{
 		return;
@@ -899,14 +901,14 @@ void UBCCombatComponent::OnRep_Equipped()
 	Reload.bActive = Reload.bActive && Reload.Weapon == EquippedIndex();
 }
 
-void UBCCombatComponent::Holster(bool bOn)
+void UBCCombatComponent::Holster(bool bOn, bool bQuiet)
 {
 	if (bOn == HasBit(BCStateBit::Holstered))
 	{
 		return;
 	}
 	SetInputBit(BCStateBit::Holstered, bOn);
-	if (!FBCWeapons::Get(EquippedIndex()).IsMelee() && Condition != EBCCondition::Dead)
+	if (!bQuiet && !FBCWeapons::Get(EquippedIndex()).IsMelee() && Condition != EBCCondition::Dead)
 	{
 		// Drawing and putting away is seen in the arm and heard, at once and by everybody.
 		SetAction(EBCCombatAction::Equip, 0.35f, bOn ? 1 : 0, true);
@@ -1190,9 +1192,12 @@ void UBCCombatComponent::RequestReload()
 	if (GetOwningPlayer() && Weapon.IsGun() && (GetClip() >= Weapon.Clip || GetReserve() <= 0) && !HasEndlessAmmo())
 	{
 		// A key that can do nothing says why. The empty gun has its own words beside the number.
-		ActionEvent.Broadcast(EBCCombatAction::DryFire, Weapon.Id, 0.2f, 0);
-		UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_CombatFX_Action, GetOwner(), nullptr, GetOwner()->GetActorLocation(), Weapon.Id, static_cast<float>(EBCCombatAction::DryFire));
-		if (UBCUIServiceBase* UI = GetClip() > 0 ? UBCUIServiceBase::Get(GetOwningPlayer()) : nullptr)
+		if (GetClip() <= 0)
+		{
+			ActionEvent.Broadcast(EBCCombatAction::DryFire, Weapon.Id, 0.2f, 0);
+			UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_CombatFX_Action, GetOwner(), nullptr, GetOwner()->GetActorLocation(), Weapon.Id, static_cast<float>(EBCCombatAction::DryFire));
+		}
+		else if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetOwningPlayer()))
 		{
 			UI->ShowToast(GetClip() >= Weapon.Clip ? TEXT("The gun is loaded.") : TEXT("You have no more ammunition for this gun."), EBCUITone::Plain, NAME_None, TEXT("reload"));
 		}
@@ -1710,6 +1715,12 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		{
 			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
 		}
+	}
+	if (bBullet && !bFinishes && !bPlayer && Attacker && Attacker->GetOwningPlayer())
+	{
+		// Nobody walks on after a bullet. For a moment they can neither shoot nor run.
+		StaggerUntil = FMath::Max(StaggerUntil, Now() + 0.7);
+		SetWoundBit(BCStateBit::Staggered, true);
 	}
 	if (bBullet && !bFinishes && !bPlayer && !bIsHeld && !GetVehicle())
 	{

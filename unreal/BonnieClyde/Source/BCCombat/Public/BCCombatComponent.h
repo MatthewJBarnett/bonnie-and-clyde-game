@@ -66,6 +66,7 @@ public:
 	virtual float GetMoveScale() const override;
 	virtual float GetSuppression() const override { return SuppressionRep / 255.f; }
 	virtual float GetSpreadDegrees() const override;
+	virtual bool IsPersonInSight() const override;
 	virtual float GetAimZoom() const override;
 	virtual int32 GetClip() const override;
 	virtual int32 GetReserve() const override;
@@ -217,7 +218,8 @@ private:
 	void GatherIgnored(TArray<AActor*>& Out) const;
 	/** False when a car seat cannot shoot that way. */
 	bool InFireArc(const FVector& Direction) const;
-	void Holster(bool bOn);
+	void Holster(bool bOn, bool bQuiet = false);
+	bool FindSomebodyInSight() const;
 	void ApplyHealth(bool bHeal, float Amount);
 	bool HasEndlessAmmo() const { return !IsPlayerSide(); }
 
@@ -358,6 +360,8 @@ private:
 	double SuppressedAt = -100.0;
 	/** The smallest of DamageScales. */
 	float DamageTakenScale = 1.f;
+	mutable double SightTime = -1.0;
+	mutable bool bPersonInSight = false;
 	TMap<FName, float> DamageScales;
 	TWeakObjectPtr<AActor> Burner;
 	double GrabbedAt = 0.0;

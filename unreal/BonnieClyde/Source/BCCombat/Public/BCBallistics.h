@@ -49,5 +49,5 @@ struct BCCOMBAT_API FBCBallistics
 	static int32 ShotSeed(uint16 ShotId, uint8 Weapon) { return static_cast<int32>((static_cast<uint32>(ShotId) * 2654435761u) ^ (static_cast<uint32>(Weapon) * 40503u)); }
 
 	/** Time below zero means the present. */
-	static void Trace(const UBCCombatSubsystem& World, const FVector& Start, const FVector& Direction, const FBCWeaponDef& Weapon, double Time, const TArray<AActor*>& Ignore, FBCBulletPath& Out);
+	static void Trace(const UBCCombatSubsystem& World, const FVector& Start, const FVector& Direction, const FBCWeaponDef& Weapon, double Time, const TArray<AActor*>& Ignore, FBCBulletPath& Out, bool bForgiving = false);
 };

@@ -811,7 +811,21 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.bOverride_AutoExposureMinBrightness = true;
 	// Under soil or a thunderhead the eye may open further than in a cellar: whatever the light is, one has to see the road.
 	const float Gloom = static_cast<float>(FMath::Clamp(FMath::Max(Air[EBCAir::Dust], Air[EBCAir::Storm] * Air[EBCAir::Rain]), 0.0, 1.0));
-	Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(3.2f, 0.f, Gloom), static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
+	// In a room the eye opens further than on a porch, and within a second: rays up and to four sides, five times a second. A porch stops one or two of them, a room all.
+	if (const double Clock = FPlatformTime::Seconds(); Clock > NextRoofLook && GetWorld())
+	{
+		NextRoofLook = Clock + 0.2;
+		static const FVector Ways[] = { FVector(0.0, 0.0, 1.0), FVector(0.8, 0.0, 0.6), FVector(-0.8, 0.0, 0.6), FVector(0.0, 0.8, 0.6), FVector(0.0, -0.8, 0.6) };
+		int32 Stopped = 0;
+		for (const FVector& Way : Ways)
+		{
+			const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCRoofOverEye), false);
+			Stopped += GetWorld()->LineTraceTestByObjectType(Scene.Camera, Scene.Camera + Way * 1100.0, FCollisionObjectQueryParams(ECC_WorldStatic), Query) ? 1 : 0;
+		}
+		Indoors = Stopped >= 4 ? 1.f : 0.f;
+	}
+	const float DayFloor = FMath::Lerp(3.2f, 1.2f, Indoors);
+	Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(DayFloor, 0.f, Gloom), static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
 	Settings.bOverride_AutoExposureMaxBrightness = true;
 	// Lamps at night reach EV 7, a lit shop window 8.
 	// By day the limit is what a light meter held in the sun says: the engine puts 0.18 * 2^EV on middle grey, a grey card in the sun shows 0.18 * Lux / pi, so EV = log2(Lux / pi),
@@ -833,9 +847,9 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.bOverride_AutoExposureHighPercent = true;
 	Settings.AutoExposureHighPercent = FMath::Lerp(92.f, 98.5f, Night);
 	Settings.bOverride_AutoExposureSpeedUp = true;
-	Settings.AutoExposureSpeedUp = 3.f;
+	Settings.AutoExposureSpeedUp = 6.f;
 	Settings.bOverride_AutoExposureSpeedDown = true;
-	Settings.AutoExposureSpeedDown = 1.1f;
+	Settings.AutoExposureSpeedDown = FMath::Lerp(1.1f, 8.f, Indoors);
 	Settings.bOverride_AutoExposureBias = true;
 	// Dusk, storms and night are printed down.
 	Settings.AutoExposureBias = static_cast<float>(-0.25 * (1.0 - HighSun) - 0.70 * Smooth(9.0, 2.0, OutdoorEV) - 0.25 * Smooth(0.0, 0.8, Air[EBCAir::Storm] * Air[EBCAir::Rain])) + ExposureOffset;

@@ -581,7 +581,8 @@ void ABCPlayerController::UpdateIntent()
 	}
 	// Somebody who bleeds still fires a pistol that is in the hand; combat decides about the rest.
 	const bool bLying = !IsInputBlocked() && HomeCharacter->IsDowned() && Held == EBCHoldStance::Pistol && !Combatant->IsHolstered();
-	const bool bFire = (bFree || bLying) && bFireHeld;
+	const bool bFire = (bFree || bLying) && (bFireHeld || bFireTapped);
+	bFireTapped = false;
 	if (bFire != bFireSent)
 	{
 		bFireSent = bFire;

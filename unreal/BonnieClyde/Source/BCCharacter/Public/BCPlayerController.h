@@ -108,7 +108,7 @@ private:
 	void OnSwitchCharacter();
 	/** The settings page belongs to the interface module; its values are read twice a second. */
 	void ReadSettings(float DeltaTime);
-	void OnFireStart() { bFireHeld = true; }
+	void OnFireStart() { bFireHeld = bFireTapped = true; }
 	void OnFireStop() { bFireHeld = false; }
 	/** Space while the left hand aims: see UBCInputSubsystem::SetOneHand. */
 	bool ShootWithSpace();
@@ -161,6 +161,8 @@ private:
 	bool bSprintHeld = false;
 	bool bAimHeld = false;
 	bool bFireHeld = false;
+	/** Pressed since the last look, even if it has been let go already: in a slow frame both happen before anybody asks. */
+	bool bFireTapped = false;
 	bool bFireSent = false;
 	bool bAimSent = false;
 	bool bBlockSent = false;

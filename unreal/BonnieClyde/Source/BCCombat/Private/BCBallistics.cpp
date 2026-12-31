@@ -225,7 +225,7 @@ FVector FBCBallistics::Scatter(const FVector& Direction, float HalfAngle, FRando
 	return (Direction + Right * (FMath::Cos(Turn) * Radius) + Up * (FMath::Sin(Turn) * Radius)).GetSafeNormal();
 }
 
-void FBCBallistics::Trace(const UBCCombatSubsystem& World, const FVector& Start, const FVector& Direction, const FBCWeaponDef& Weapon, double Time, const TArray<AActor*>& IgnoreActors, FBCBulletPath& Out)
+void FBCBallistics::Trace(const UBCCombatSubsystem& World, const FVector& Start, const FVector& Direction, const FBCWeaponDef& Weapon, double Time, const TArray<AActor*>& IgnoreActors, FBCBulletPath& Out, bool bForgiving)
 {
 	Out.Start = Start;
 	Out.Hits.Reset();
@@ -243,7 +243,12 @@ void FBCBallistics::Trace(const UBCCombatSubsystem& World, const FVector& Start,
 		FVector SolidPoint;
 		const bool bSolid = World.TraceSolid(Position, End, Time, Ignore, Solid, SolidPoint);
 		FBCPersonHit Body;
-		const bool bBody = World.TracePeople(Position, bSolid ? SolidPoint : End, Time, Ignore, Body, true);
+		bool bBody = World.TracePeople(Position, bSolid ? SolidPoint : End, Time, Ignore, Body, true);
+		if (!bBody && bForgiving && Segment == 0)
+		{
+			const FVector Close = Position + Direction * FMath::Min(600.f, Left);
+			bBody = World.TraceNear(Position, bSolid && FVector::DistSquared(Position, SolidPoint) < FMath::Square(600.0) ? SolidPoint : Close, 0.f, Ignore, Body);
+		}
 
 		if (bBody)
 		{

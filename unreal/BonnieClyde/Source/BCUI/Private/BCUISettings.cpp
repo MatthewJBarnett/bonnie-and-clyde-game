@@ -321,8 +321,13 @@ void UBCUISettings::Apply(const UObject* WorldContext) const
 
 void UBCUISettings::MarkHintSeen(FName Id)
 {
-	if (!Id.IsNone() && !SeenHints.Contains(Id))
+	if (!Id.IsNone() && !WasHintSeen(Id))
 	{
+		if (HintRound < ThisRound)
+		{
+			SeenHints.Reset();
+			HintRound = ThisRound;
+		}
 		SeenHints.Add(Id);
 		SaveConfig();
 	}

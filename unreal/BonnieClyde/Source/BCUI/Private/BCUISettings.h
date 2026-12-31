@@ -57,7 +57,7 @@ public:
 	/** Everything this module can do by itself: letter size, colours, motion blur, grain, brightness. */
 	void Apply(const UObject* WorldContext) const;
 
-	bool WasHintSeen(FName Id) const { return SeenHints.Contains(Id); }
+	bool WasHintSeen(FName Id) const { return HintRound >= ThisRound && SeenHints.Contains(Id); }
 	void MarkHintSeen(FName Id);
 
 	/** The code typed last, for coming back. */
@@ -66,4 +66,7 @@ public:
 private:
 	UPROPERTY(Config) TArray<FBCUIValue> Values;
 	UPROPERTY(Config) TArray<FName> SeenHints;
+	/** The keys and the words have changed since the game of 30 December: whoever has seen its hints sees the new ones once. One more here, and everybody does again. */
+	static constexpr int32 ThisRound = 1;
+	UPROPERTY(Config) int32 HintRound = 0;
 };

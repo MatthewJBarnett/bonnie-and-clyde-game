@@ -87,6 +87,7 @@ get() {
 compile_target() { # part, target, words
 	mkdir -p "$GAME/Saved/Logs"
 	limit 90 "$LOGS/$1.txt" bash "$GAME/Scripts/build_mac.sh" "$2"; local code=$?
+	aside "$BACK/errors_$1.txt"
 	if [ "$code" = 0 ]; then line "$1" ok "the $3 compiles, $(took), $(grep -c 'warning:' "$LOGS/$1.txt") warnings"; return 0; fi
 	{ echo "$3, $BRANCH ${COMMIT:0:12}, $(basename "$UE_ROOT"), $(xcodebuild -version 2>/dev/null | head -1)"; errors_of "$LOGS/$1.txt"; echo; tail -n 15 "$LOGS/$1.txt"; } | clean | cut -c1-400 > "$BACK/errors_$1.txt"
 	if [ "$code" = 124 ]; then line "$1" "time over" "the $3 was not compiled in 90 minutes"; else line "$1" FAILED "the $3 does not compile, $(errors_of "$LOGS/$1.txt" | grep -c 'error') errors: errors_$1.txt"; fi

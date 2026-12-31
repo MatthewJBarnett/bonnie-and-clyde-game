@@ -54561,7 +54561,7 @@
     "options": [
      {
       "id": "swear",
-      "text": "Wait for court, and have Judge Strait sworn in in front of everybody",
+      "text": "Wait for court, and see Judge Strait take the oath in front of everybody",
       "goto": "swear",
       "effects": {
        "flags": {

@@ -349,7 +349,7 @@ const costs={
      > any
      > if party 2`}),
   pick('Twelve men are chained in the shed, and court opens again at eight. What will you do?',[
-   ['swear','Wait for court, and have Judge Strait sworn in in front of everybody','swear',{flags:{law_strait_judge:true},sympathy:7}],
+   ['swear','Wait for court, and see Judge Strait take the oath in front of everybody','swear',{flags:{law_strait_judge:true},sympathy:7}],
    ['burn','Burn the court records and drive all the men out tonight','burn',{flags:{law_tibbs_burned:true},heat:2,sympathy:4}]],{checkpoint:true}),
   label('swear'),
   st('hold_up','Stop Tibbs at gunpoint in the middle of court',{key:'tibbs',say:`tibbs: Smith! You still have thirty-nine days to work!

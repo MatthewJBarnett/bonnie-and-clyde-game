@@ -1,5 +1,7 @@
 # Bonnie and Clyde
 
+**You just want to play? Read [Your first evening](docs/HANDBOOK.md).**
+
 An open-world crime game set in 1932-1934 America. Play as Bonnie Parker or Clyde Barrow and switch between them at any time.
 Built in Unreal Engine 5.8, for one to six players online. Setup: [docs/UNREAL.md](docs/UNREAL.md). The commands below run the frozen browser prototype and the content checks.
 

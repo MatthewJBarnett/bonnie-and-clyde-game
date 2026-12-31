@@ -165,7 +165,7 @@ d Hang wet sheets over every tent door! And somebody hold the Garrisons' baby!
 h Wet these rags and tie them around your wrists. Do it again every ten minutes.
 s Put two people in every cot tonight, or somebody will freeze.
 x That money was for medicine. People here will die without it.
-t You've no idea how much you helped us. Thank you.
+t You have no idea how much you helped us. Thank you.
 k I spend every day trying to keep people alive, and you killed one. I don't know how to talk to you.
 p Lie down in that cot and cough. The deputy's afraid of catching pneumonia, so he won't come close.
 q Wes Tolliver flies over this camp every evening at six and tips his wings. He says it's an accident. I think he does it for me.

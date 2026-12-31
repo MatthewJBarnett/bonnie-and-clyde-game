@@ -4,7 +4,6 @@
   "core": "c3cc67f27477a224bfc5685bab1af248f30e535d",
   "voices": "918fa78a51db70dc9d6d9dd3994b53af147661a5",
   "people-anim": "c6ec06a98b86563b19934c1bc3da9c3870cb9d36",
-  "places": "81ee7ca4461c726424472d39f6ab6d76dbac5470",
   "surfaces": "133d5cbc9c1133640df98864eae214beaf011b3e",
   "buildings": "2c9253dd6b021a54a54c94d5dff681db9db42239",
   "furniture": "8132fa7a84f01b54e259b35470ce007a13872c23",
@@ -27,6 +26,7 @@
   "vehicles-damage-2": "ad168eeb9be91ceed3a8a8d811f7eda8032ba868",
   "cars-light": "319724d3b008459cfe336d88737f569e44f4daf6",
   "cars-damage-1": "59b05e4e9777732d50681958600178de30edd2d6",
-  "cars-damage-2": "02b795187b510868865c6db6cb76c695c32a4a61"
+  "cars-damage-2": "02b795187b510868865c6db6cb76c695c32a4a61",
+  "places": "0d124168b54157c612af67fe0db72acd04890353"
  }
 }

@@ -751,6 +751,17 @@ void UBCRobberySubsystem::WriteTo(FJsonObject& Root) const
 		List.Add(MakeShared<FJsonValueObject>(Entry));
 	}
 	Root.SetArrayField(TEXT("running"), List);
+	List.Reset();
+	for (const FWary& One : Wary)
+	{
+		const TSharedRef<FJsonObject> Entry = MakeShared<FJsonObject>();
+		Entry->SetStringField(TEXT("p"), One.Place.ToString());
+		Entry->SetStringField(TEXT("who"), One.CastId.ToString());
+		Entry->SetStringField(TEXT("wore"), One.Outfit.ToString());
+		Entry->SetNumberField(TEXT("until"), One.Until);
+		List.Add(MakeShared<FJsonValueObject>(Entry));
+	}
+	Root.SetArrayField(TEXT("wary"), List);
 	// Without these a mission that starts again after a change of host would fill the drawers and leave the old sacks lying about.
 	const TSharedRef<FJsonObject> OfMissions = MakeShared<FJsonObject>();
 	for (const TPair<FName, int32>& Pair : OrderedJobs)
@@ -765,6 +776,26 @@ void UBCRobberySubsystem::ReadFrom(const FJsonObject& Root)
 	Active.Reset();
 	bDirty = true;
 	OrderedJobs.Reset();
+	Wary.Reset();
+	const TArray<TSharedPtr<FJsonValue>>* Remembered = nullptr;
+	if (Root.TryGetArrayField(TEXT("wary"), Remembered))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *Remembered)
+		{
+			const TSharedPtr<FJsonObject>* Entry = nullptr;
+			FString Where;
+			FString Who;
+			FString Wore;
+			if (Value.IsValid() && Value->TryGetObject(Entry) && (*Entry)->TryGetStringField(TEXT("p"), Where) && (*Entry)->TryGetStringField(TEXT("who"), Who) && (*Entry)->TryGetStringField(TEXT("wore"), Wore))
+			{
+				FWary& One = Wary.AddDefaulted_GetRef();
+				One.Place = FName(*Where);
+				One.CastId = FName(*Who);
+				One.Outfit = FName(*Wore);
+				(*Entry)->TryGetNumberField(TEXT("until"), One.Until);
+			}
+		}
+	}
 	const TSharedPtr<FJsonObject>* OfMissions = nullptr;
 	if (Root.TryGetObjectField(TEXT("ordered"), OfMissions))
 	{
@@ -1257,6 +1288,7 @@ void UBCRobberySubsystem::Tick(float DeltaTime)
 		SlowIn = 0.5f;
 		TickCasing(0.5f);
 		TickPlan();
+		TickWary();
 		bDirty |= !Active.IsEmpty();
 	}
 }

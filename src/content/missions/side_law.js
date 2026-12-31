@@ -330,7 +330,7 @@ const costs={
      > any
      > as: smith
    Mr. Smith, picker: Since March. Every time I finish my forty days, they arrest me again at the gate.`}),
-  st('collect','Bring the last three sacks to the scale beside Tibbs\'s office, and keep out of the guards\' sight',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
+  st('collect','Bring the last three sacks to the scale beside Tibbs\'s office',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
      > st_clair: I'm here, by the scale. The guards think I've come to collect you. You owe me the money I paid for you, and I'll want it back.
      > any
      > as: widow

@@ -177,6 +177,8 @@ struct FBCFailDef
 	float Value = 0.f;
 	/** Fragile: what the bar is called. Empty: Slipping. */
 	FString Label;
+	/** Said instead of the failMessage of the stage when it is this that went wrong. */
+	FString Message;
 };
 
 struct FBCWaveDef

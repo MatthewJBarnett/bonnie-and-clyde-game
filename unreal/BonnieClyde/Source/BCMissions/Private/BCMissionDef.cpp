@@ -577,6 +577,7 @@ namespace
 				Def.Kind = EBCFailKind::Fragile;
 				Def.Key = Fail.Name(TEXT("fragile"));
 				Def.Label = Fail.String(TEXT("label"));
+				Def.Message = Fail.String(TEXT("message"));
 			}
 			else if (Fail.Has(TEXT("character")))
 			{

@@ -274,36 +274,52 @@ void UBCEconomySubsystem::CollectRent()
 		{
 			continue;
 		}
-		// From under the boards first, then from whoever has the most.
-		bool bPaid = Stash->Cents >= Offer->Rent;
-		if (bPaid)
+		// Every week that has passed. From under the boards first, then from whoever has the most.
+		const int32 Weeks = 1 + (GetToday() - Stash->PaidUntil) / 7;
+		const int64 Rent = static_cast<int64>(Offer->Rent) * Weeks;
+		TArray<ABCPlayerState*> Payers;
+		int64 There = Stash->Cents;
+		for (APlayerState* Entry : GetWorld()->GetGameState()->PlayerArray)
 		{
-			Stash->Cents -= Offer->Rent;
-		}
-		else
-		{
-			ABCPlayerState* Richest = nullptr;
-			for (APlayerState* Entry : GetWorld()->GetGameState()->PlayerArray)
+			ABCPlayerState* Player = Cast<ABCPlayerState>(Entry);
+			if (Player && !Player->IsInactive() && Player->Money > 0)
 			{
-				ABCPlayerState* Player = Cast<ABCPlayerState>(Entry);
-				Richest = Player && (!Richest || Player->Money > Richest->Money) ? Player : Richest;
+				Payers.Add(Player);
+				There += Player->Money;
 			}
-			bPaid = Richest && Richest->AddMoney(-Offer->Rent);
-			if (bPaid)
+		}
+		// A rest never costs the room: nobody was awake to find the money.
+		if (There >= Rent || bResting)
+		{
+			int64 Left = Rent + Stash->RentOwed;
+			const int64 Boards = FMath::Clamp<int64>(Stash->Cents, 0, Left);
+			Stash->Cents -= Boards;
+			Left -= Boards;
+			Payers.Sort([](const ABCPlayerState& A, const ABCPlayerState& B) { return A.Money > B.Money; });
+			for (ABCPlayerState* Payer : Payers)
 			{
-				if (UBCWalletComponent* Wallet = WalletOf(Richest))
+				const int64 Part = FMath::Min<int64>(Payer->Money, Left);
+				if (Part <= 0 || !Payer->AddMoney(-Part))
 				{
-					Wallet->SendReceipt(TEXT("rent"), true, FString::Printf(TEXT("A week's rent, %s"), *BCEconomyTables::Money(Offer->Rent)), -Offer->Rent);
+					continue;
+				}
+				Left -= Part;
+				if (UBCWalletComponent* Wallet = WalletOf(Payer))
+				{
+					Wallet->SendReceipt(TEXT("rent"), true, FString::Printf(TEXT("Rent for the hideout, %s"), *BCEconomyTables::Money(Part)), -Part);
 				}
 			}
-		}
-		if (bPaid)
-		{
-			Stash->PaidUntil = GetToday() + 7;
+			Stash->RentOwed = Left;
+			Stash->PaidUntil += 7 * Weeks;
+			if (Left > 0)
+			{
+				TellEverybody(FString::Printf(TEXT("We still owe %s in rent. It is due next week."), *BCEconomyTables::Money(Left)), true);
+			}
 			continue;
 		}
 		// The landlord changes the lock. What lies under the boards stays there and is found again by whoever rents the place next: the crew.
 		Stash->PaidUntil = 0;
+		Stash->RentOwed = 0;
 		State->RemoveSafehouse(House.Place);
 		for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
 		{
@@ -719,7 +735,7 @@ void UBCEconomySubsystem::SleepHere(const APawn* Person)
 	}
 }
 
-void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested)
+void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested, bool bGood)
 {
 	APawn* Person = Wallet.GetPerson();
 	Wallet.SetSleep(0.f);
@@ -733,11 +749,20 @@ void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested)
 		return;
 	}
 	const FBCSafehouse* House = GetState()->FindSafehouse(Wallet.RoomPlace);
-	if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+	if (bGood)
+	{
+		Wallet.RestedAt = GetGameHours();
+	}
+	else
+	{
+		Wallet.SendReceipt(TEXT("sleep"), false, TEXT("You have slept not long ago. It does you no more good yet"), 0);
+	}
+	IBCCombatantInterface* Combatant = bGood ? IBCCombatantInterface::Get(Person) : nullptr;
+	if (Combatant)
 	{
 		Combatant->Heal(House && !(House->Upgrades & BCHideoutBits::Beds) ? 60.f : 200.f);
 	}
-	if (House && (House->Upgrades & BCHideoutBits::Pantry))
+	if (bGood && House && (House->Upgrades & BCHideoutBits::Pantry))
 	{
 		Wallet.AddItem(TEXT("red_beans"), 1);
 	}
@@ -748,7 +773,7 @@ void UBCEconomySubsystem::Wake(UBCWalletComponent& Wallet, bool bRested)
 		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
 		{
 			Law->NotifySleep(Wallet.GetPlayer(), Place->LocationId);
-			if (House && (House->Upgrades & BCHideoutBits::Lookout) && Law->GetHeat(Wallet.GetPlayer()) > 0.f)
+			if (bGood && House && (House->Upgrades & BCHideoutBits::Lookout) && Law->GetHeat(Wallet.GetPlayer()) > 0.f)
 			{
 				Law->SetHeat(Wallet.GetPlayer(), FMath::Max(0.f, Law->GetHeat(Wallet.GetPlayer()) - 1.5f));
 			}
@@ -807,6 +832,7 @@ void UBCEconomySubsystem::ServerSleep()
 		}
 		if (Days > 0)
 		{
+			TGuardValue<bool> Resting(bResting, true);
 			Game->SetClock(Game->Day + Days, 7.f);
 			// Nobody searches for a week for people who are nowhere to be seen.
 			if (IBCLawInterface* Law = IBCLawInterface::Get(this))
@@ -819,6 +845,7 @@ void UBCEconomySubsystem::ServerSleep()
 		}
 		else
 		{
+			TGuardValue<bool> Resting(bResting, true);
 			Game->SetClock(Game->Day, Night);
 		}
 	}
@@ -826,7 +853,8 @@ void UBCEconomySubsystem::ServerSleep()
 	{
 		if (bEverybody || Wallet->SleepUntil <= Time)
 		{
-			Wake(*Wallet, true);
+			// Alone in bed no time passes, so it helps once in eight hours. A night that passed for all is always one.
+			Wake(*Wallet, true, bEverybody || GetGameHours() - Wallet->RestedAt >= 8.0);
 		}
 	}
 }
@@ -858,7 +886,7 @@ void UBCEconomySubsystem::OnDamage(const FBCEvent& Event)
 	}
 	if (Wallet->SleepUntil > 0.f)
 	{
-		Wake(*Wallet, false);
+		Wake(*Wallet, false, false);
 	}
 	if (Wallet->Vest > 0.f)
 	{
@@ -2378,6 +2406,7 @@ void UBCEconomySubsystem::WriteTo(FJsonObject& Root) const
 		Entry->SetStringField(TEXT("id"), Pair.Key.ToString());
 		Entry->SetNumberField(TEXT("cents"), static_cast<double>(Pair.Value.Cents));
 		Entry->SetNumberField(TEXT("paid"), Pair.Value.PaidUntil);
+		Entry->SetNumberField(TEXT("rent"), static_cast<double>(Pair.Value.RentOwed));
 		Entry->SetArrayField(TEXT("items"), WriteItems(Pair.Value.Items));
 		Entry->SetArrayField(TEXT("guns"), WriteStructs(Pair.Value.Guns));
 		Entry->SetArrayField(TEXT("cars"), WriteStructs(Pair.Value.Cars));
@@ -2504,6 +2533,7 @@ void UBCEconomySubsystem::ReadFrom(const FJsonObject& Root)
 		FBCStash& Stash = Stashes.FindOrAdd(FName(*TextOf(Entry, TEXT("id"))));
 		Stash.Cents = static_cast<int64>(FMath::Max(0.0, NumberOf(Entry, TEXT("cents"))));
 		Stash.PaidUntil = static_cast<int32>(NumberOf(Entry, TEXT("paid")));
+		Stash.RentOwed = static_cast<int64>(FMath::Max(0.0, NumberOf(Entry, TEXT("rent"))));
 		ReadItems(Entry, TEXT("items"), Stash.Items);
 		ReadStructs(Entry, TEXT("guns"), Stash.Guns);
 		ReadStructs(Entry, TEXT("cars"), Stash.Cars);
@@ -2560,6 +2590,7 @@ void UBCEconomySubsystem::WritePlayer(const ABCPlayerState& Player, FJsonObject&
 	}
 	Root.SetArrayField(TEXT("outfits"), Outfits);
 	Root.SetNumberField(TEXT("vest"), FMath::RoundToInt32(Wallet->Vest));
+	Root.SetNumberField(TEXT("rested"), Wallet->RestedAt);
 	if (!Wallet->RoomPlace.IsNone() && Wallet->RoomUntil > GetGameHours())
 	{
 		Root.SetStringField(TEXT("room"), Wallet->RoomPlace.ToString());
@@ -2596,6 +2627,7 @@ void UBCEconomySubsystem::ReadPlayer(ABCPlayerState& Player, const FJsonObject& 
 		}
 	}
 	Wallet->RestoreItems(Items, Outfits, static_cast<float>(NumberOf(Root, TEXT("vest"))));
+	Root.TryGetNumberField(TEXT("rested"), Wallet->RestedAt);
 	FString Room;
 	if (Root.TryGetStringField(TEXT("room"), Room))
 	{

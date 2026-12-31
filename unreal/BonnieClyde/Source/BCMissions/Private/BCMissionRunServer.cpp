@@ -958,6 +958,12 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 		Fail(Stage->FailMessage.IsEmpty() ? Text : Stage->FailMessage);
 		return true;
 	};
+	// On a stage with a time limit the failMessage is about the time. "Too late" is the wrong thing to say about somebody who was shot.
+	auto FailPlainly = [&](const FString& Text)
+	{
+		Fail(Stage->FailMessage.IsEmpty() || Stage->TimeLimit > 0.f ? Text : Stage->FailMessage);
+		return true;
+	};
 
 	if (Stage->Type != EBCStageType::Cutscene)
 	{
@@ -981,7 +987,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 			{
 				if (!IsSlotFine(*Slot) && !Slot->bPlayed)
 				{
-					return FailWith(SpeakerName(Condition.Key) + TEXT(" is dead."));
+					return FailPlainly(SpeakerName(Condition.Key) + TEXT(" is dead."));
 				}
 			}
 			break;
@@ -991,7 +997,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 			{
 				if (!IsSlotFine(*Slot))
 				{
-					return FailWith(TEXT("The car is wrecked."));
+					return FailPlainly(TEXT("The car is wrecked."));
 				}
 			}
 			break;
@@ -1058,7 +1064,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 				SetMeter(FMath::Min(LoadStrain, 1.f), Condition.Label.IsEmpty() ? TEXT("Slipping") : *Condition.Label);
 				if (LoadStrain >= 1.f)
 				{
-					return FailWith(TEXT("The load is broken."));
+					return Condition.Message.IsEmpty() ? FailWith(TEXT("The load is broken.")) : FailPlainly(Condition.Message);
 				}
 			}
 			break;

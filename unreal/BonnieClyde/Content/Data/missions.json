@@ -10464,6 +10464,13 @@
     ]
    },
    {
+    "type": "photograph",
+    "key": "rent_a",
+    "range": 60,
+    "checkpoint": true,
+    "objective": "Photograph the deputies and the men with the soap pistols. Stay on this side of the street"
+   },
+   {
     "type": "choice",
     "prompt": "It is four minutes to eleven. How will you save the three men?",
     "options": [
@@ -21536,7 +21543,7 @@
      "difficulty": 1,
      "vehicle": "buick"
     },
-    "objective": "Start the roadster before the doorman turns round",
+    "objective": "Start the roadster without a key",
     "onDone": {
      "heat": 0.6
     }
@@ -22792,7 +22799,7 @@
      ],
      [
       "pell",
-      "Yes. Nobody will blame you. Tyres go flat every day."
+      "Yes. Nobody will blame you. Tires go flat every day."
      ]
     ]
    },
@@ -25551,10 +25558,12 @@
     "timeLimit": 95,
     "checkpoint": true,
     "objective": "Drive to Hot Springs. Go gently through the bends",
-    "failMessage": "The nitroglycerin has exploded.",
+    "failMessage": "The men in the cellar could not wait so long.",
     "failIf": [
      {
-      "fragile": "truck"
+      "fragile": "truck",
+      "label": "Shaking",
+      "message": "The nitroglycerin has exploded."
      },
      {
       "vehicleDestroyed": "truck"
@@ -25803,6 +25812,11 @@
     "checkpoint": true,
     "failIf": [
      {
+      "fragile": "truck",
+      "label": "Shaking",
+      "message": "The nitroglycerin has exploded."
+     },
+     {
       "vehicleDestroyed": "truck"
      }
     ]
@@ -25851,8 +25865,13 @@
     "timeLimit": 220,
     "checkpoint": true,
     "failMessage": "The men in the cellar could not wait so long.",
-    "objective": "Drive through Dallas without damaging the truck",
+    "objective": "Drive gently through Dallas. The nitroglycerin must not be shaken",
     "failIf": [
+     {
+      "fragile": "truck",
+      "label": "Shaking",
+      "message": "The nitroglycerin has exploded."
+     },
      {
       "vehicleDestroyed": "truck"
      },
@@ -38404,6 +38423,11 @@
     "objective": "Drive Duchess to the fairground. Do not stop suddenly",
     "failIf": [
      {
+      "fragile": "lion_truck",
+      "label": "Duchess is nervous",
+      "message": "Duchess was thrown about and has hurt herself."
+     },
+     {
       "vehicleDestroyed": "lion_truck"
      }
     ],
@@ -38915,7 +38939,7 @@
     "lines": [
      [
       "clyde",
-      "You were in there for twenty minutes!",
+      "You were in there for a long time!",
       {
        "any": "That took twenty minutes!",
        "if": {
@@ -41886,7 +41910,7 @@
     "prompt": "\"Peppermint, sir?\"",
     "hold": 1.5,
     "checkpoint": true,
-    "objective": "Three of Captain Teller's men are in the lobby, dressed as moviegoers. Put on the usher's cap, take his tray, and sell peppermints until you reach the stairs to the projection room",
+    "objective": "Three of Captain Teller's men are in the lobby, dressed as moviegoers. Put on the usher's cap, take his tray, and offer the man at the stairs a peppermint. You have to get past him to the projection room",
     "spawn": [
      {
       "key": "plain",
@@ -52615,7 +52639,7 @@
    },
    {
     "type": "collect",
-    "objective": "Bring the last three sacks to the scale beside Tibbs's office, and keep out of the guards' sight",
+    "objective": "Bring the last three sacks to the scale beside Tibbs's office",
     "keys": [
      "ls_a",
      "ls_b",
@@ -133973,7 +133997,7 @@
    ],
    "afterDay": 510
   },
-  "history": "On the morning of 24 July 1933 a large crowd of armed men surrounded the camp in Dexfield Park, Iowa. Buck and Blanche were caught. Bonnie, Clyde and W.D. escaped in a farmer's car. Buck died in a hospital five days later. The farmer's plates are invented.",
+  "history": "On the morning of 24 July 1933 a large group of armed men surrounded the camp in Dexfield Park, Iowa. Buck and Blanche were caught. Bonnie, Clyde and W.D. escaped in a farmer's car. Buck died in a hospital five days later. The farmer's plates are invented.",
   "blurb": "Buck has been shot in the head and is dying. The gang is hiding in an empty amusement park in Iowa. A farmer nearby has sold you food on his own plates.",
   "setup": {
    "hour": 4,
@@ -138675,7 +138699,7 @@
    ],
    "afterDay": 739
   },
-  "history": "Frank Hamer had been a captain of the Texas Rangers. Lee Simmons, the head of the Texas prisons, hired him in February 1934 to find Bonnie and Clyde. He noticed that they always drove the same great circle through several states. The scenes between Hamer and Bonnie in this chapter are invented.",
+  "history": "Frank Hamer had been a captain of the Texas Rangers. Lee Simmons, the head of the Texas prisons, hired him in February 1934 to find Bonnie and Clyde. He noticed that they always drove the same great circle through several states. What Hamer says and does in this chapter is invented.",
   "blurb": "The State of Texas has hired Frank Hamer, a former Texas Ranger, to find Bonnie and Clyde. He has been following them for weeks, and they have just noticed it.",
   "setup": {
    "hour": 7,

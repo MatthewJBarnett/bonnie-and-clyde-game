@@ -38,6 +38,8 @@ struct FBCStash
 	int64 Cents = 0;
 	/** Day the rent is due again; 0 when nothing is owed for the place. */
 	int32 PaidUntil = 0;
+	/** Rent of weeks spent in bed that nobody could pay. */
+	int64 RentOwed = 0;
 	TArray<FBCItemStack> Items;
 	TArray<FBCLoadoutEntry> Guns;
 	TArray<FBCVehicleRecord> Cars;
@@ -152,7 +154,10 @@ private:
 	void ServerPlayers();
 	void ServerStaff();
 	void ServerSleep();
-	void Wake(UBCWalletComponent& Wallet, bool bRested);
+	/** bGood: it heals and calms. Not when they have slept a short while ago. */
+	void Wake(UBCWalletComponent& Wallet, bool bRested, bool bGood);
+	/** The clock is being moved by people in bed. */
+	bool bResting = false;
 	void Sleep(UBCWalletComponent& Wallet, FName Place);
 	bool IsBusinessMark(const FBCMark& Mark, const FBCPlace& Place) const;
 	const FBCPlace* PlaceOfMark(int32 Building) const;

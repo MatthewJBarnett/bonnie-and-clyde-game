@@ -237,6 +237,8 @@ private:
 	// Before
 	void TickCasing(float DeltaTime);
 	void TickPlan();
+	/** Suspicion fades after three days, or as soon as the one they looked at wears something else. */
+	void TickWary();
 	/** Everybody has to agree again. */
 	void ChangePlan(const TCHAR* Cue);
 	void EvenShares(int32 Mine, int32 MyShare);
@@ -271,6 +273,15 @@ private:
 	/** A mission has the place for itself and it is not time for the robbery. Any machine. */
 	bool IsBarred(FName Place) const;
 	TMap<TWeakObjectPtr<APawn>, FLook> Looks;
+	/** Whom they looked at, in what clothes, and until which hour of the game they remember it. */
+	struct FWary
+	{
+		FName Place;
+		FName CastId;
+		FName Outfit;
+		double Until = 0.0;
+	};
+	TArray<FWary> Wary;
 	bool bBribed = false;
 	/** The hidden car of the last job: changing into it shakes some of the law off, once. */
 	TWeakObjectPtr<AActor> SwitchCar;

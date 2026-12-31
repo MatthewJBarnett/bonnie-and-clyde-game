@@ -246,6 +246,7 @@ private:
 	void BreakLampsNear(const FVector& Local, float Radius);
 	void DropPart(EBCPart Part);
 	void SetFire(AActor* By);
+	void NoteAttacker(AActor* By);
 	void SetFlag(uint16 Flag, bool bOn);
 	void PushCondition();
 	int32 NearestWheel(const FVector& Local, float MaxDistance) const;
@@ -319,7 +320,9 @@ private:
 	double BoostEnds = 0.0;
 	bool bProtected = false;
 	FName OwnerKind;
+	/** Who is to blame when it burns or blows up. Forgotten after a minute, unless it already burns because of them. */
 	TWeakObjectPtr<AActor> LastAttacker;
+	double AttackedAt = -1000.0;
 	int32 NextHole = 0;
 	int32 NextDent = 0;
 	float UpkeepTimer = 0.f;

@@ -444,10 +444,7 @@ void ABCVehicle::Hurt(float Points, AActor* By, bool bCanKill)
 	{
 		return;
 	}
-	if (By)
-	{
-		LastAttacker = By;
-	}
+	NoteAttacker(By);
 	Points *= UBCVehicleSettings::Get().DamageScale;
 	if (Points >= Health && !bCanKill)
 	{
@@ -465,16 +462,33 @@ void ABCVehicle::Hurt(float Points, AActor* By, bool bCanKill)
 	}
 }
 
+void ABCVehicle::NoteAttacker(AActor* By)
+{
+	constexpr double Remembered = 60.0;
+	if (FireSeconds > 0.f)
+	{
+		// Whoever set it alight stays to blame for what comes of it.
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (By)
+	{
+		LastAttacker = By;
+		AttackedAt = Now;
+	}
+	else if (Now - AttackedAt > Remembered)
+	{
+		LastAttacker = nullptr;
+	}
+}
+
 void ABCVehicle::SetFire(AActor* By)
 {
 	if (bProtected || Condition.Has(BCVehicleFlag::Burning) || IsWrecked())
 	{
 		return;
 	}
-	if (By)
-	{
-		LastAttacker = By;
-	}
+	NoteAttacker(By);
 	FireSeconds = 0.01f;
 	SetFlag(BCVehicleFlag::Burning, true);
 	Announce(TEXT("BC.Event.Vehicle.Fire"), LastAttacker.Get(), this);
@@ -705,6 +719,7 @@ void ABCVehicle::Explode(AActor* By)
 		return;
 	}
 	const FBCVehicleSpec& Spec = GetSpec();
+	NoteAttacker(By);
 	AActor* Blame = By ? By : LastAttacker.Get();
 	Health = 0.f;
 	EngineHealth = 0.f;
@@ -766,7 +781,7 @@ void ABCVehicle::StruckByTrain(const FVector& DeltaVelocity, AActor* Train)
 	{
 		return;
 	}
-	LastAttacker = Train;
+	NoteAttacker(Train);
 	if (Mode == EBCVehicleMode::Follow)
 	{
 		Impose(FVector(NetState.Velocity) + DeltaVelocity + FVector(0, 0, 160));
@@ -1193,7 +1208,7 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	}
 	if (bEngine && EngineHealth < 0.06f && FMath::FRand() < 0.02f)
 	{
-		SetFire(LastAttacker.Get());
+		SetFire(nullptr);
 	}
 
 	// Deep water drowns the engine.

@@ -77,6 +77,9 @@ namespace
 		return Row;
 	}
 
+	/** How long a teller remembers a face that asked too much. */
+	constexpr double WaryHours = 72.0;
+
 	const TCHAR* DayName(int32 Day)
 	{
 		static const TCHAR* const Names[] = { TEXT("Sunday"), TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday") };
@@ -243,8 +246,76 @@ void UBCRobberySubsystem::TickCasing(float DeltaTime)
 		{
 			State->EditNote(Place->Id).Facts |= BCHeistFact::Wary;
 			State->MarkNotes();
+			FBCCharacterRecord Record;
+			Person->WriteRecord(Record);
+			const FName CastId = Person->GetCastId();
+			const FName Here = Place->Id;
+			Wary.RemoveAll([CastId, Here](const FWary& Old) { return Old.Place == Here && Old.CastId == CastId; });
+			FWary& One = Wary.AddDefaulted_GetRef();
+			One.Place = Here;
+			One.CastId = CastId;
+			One.Outfit = Record.Outfit;
+			One.Until = Economy->GetGameHours() + WaryHours;
 			GetThings()->Notify(By, FText::FromString(TEXT("The teller is looking at you. Come back another day")), true);
 		}
+	}
+}
+
+void UBCRobberySubsystem::TickWary()
+{
+	UBCEconomyStateComponent* State = GetState();
+	const double Hours = GetEconomy()->GetGameHours();
+	TArray<FName> Places;
+	for (const FBCPlaceNote& Note : State->GetPlaceNotes())
+	{
+		if (Note.Facts & BCHeistFact::Wary)
+		{
+			Places.Add(Note.Place);
+		}
+	}
+	if (Places.IsEmpty())
+	{
+		Wary.Reset();
+		return;
+	}
+	TMap<FName, FName> Wears;
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		if (const IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(UBCEconomySubsystem::PersonOf(Player)))
+		{
+			FBCCharacterRecord Record;
+			Person->WriteRecord(Record);
+			Wears.Add(Person->GetCastId(), Record.Outfit);
+		}
+	}
+	for (const FName Place : Places)
+	{
+		if (!Wary.ContainsByPredicate([Place](const FWary& One) { return One.Place == Place; }))
+		{
+			// From a game saved before anybody wrote down whom they looked at.
+			FWary& One = Wary.AddDefaulted_GetRef();
+			One.Place = Place;
+			One.Until = Hours + WaryHours;
+		}
+	}
+	Wary.RemoveAll([&Places, &Wears, Hours](const FWary& One)
+	{
+		const FName* Now = One.CastId.IsNone() ? nullptr : Wears.Find(One.CastId);
+		return !Places.Contains(One.Place) || Hours >= One.Until || (Now && *Now != One.Outfit);
+	});
+	bool bChanged = false;
+	for (const FName Place : Places)
+	{
+		if (!Wary.ContainsByPredicate([Place](const FWary& One) { return One.Place == Place; }))
+		{
+			State->EditNote(Place).Facts &= static_cast<uint8>(~BCHeistFact::Wary);
+			bChanged = true;
+		}
+	}
+	if (bChanged)
+	{
+		State->MarkNotes();
+		GetEconomy()->RefreshPlace(NAME_None);
 	}
 }
 

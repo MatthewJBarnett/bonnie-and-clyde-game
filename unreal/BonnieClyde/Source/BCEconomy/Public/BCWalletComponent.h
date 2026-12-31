@@ -93,6 +93,8 @@ public:
 	double RoomUntil = 0.0;
 	/** How long they want to stay in bed: 0 until morning, 1 a week, 2 until there is news. */
 	uint8 RestFor = 0;
+	/** Hour of the game in which sleep last did them good. */
+	double RestedAt = -1000.0;
 	/** The row that was clicked and has no answer yet. */
 	FName WaitingRow;
 	double WaitingSince = -10.0;

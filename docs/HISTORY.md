@@ -133,6 +133,8 @@ The owner has decided that all ten can be played at any date, and that stays. Th
 - *Thirteen killed:* [FBI]. *Nine of them officers:* [Yah], and one page for each man in section 1 where one was found. Other counts exist (eleven, twelve), so the page says whose number it is.
 - *John Bucher, Doyle Johnson:* section 1. *Thirty days for both mothers in 1935:* [Cum], [Hays], [HF].
 
+**One short text after each story chapter** (`src/content/missions/_story_history.js`, field `history`): what is true, what the game changed, what nobody knows for certain. The journal shows it below a finished chapter. It tells nothing that came later, uses the real names of the dead, and leaves out what stands here on memory alone, such as the word about red beans on the telephone.
+
 ## 4. Corrected in the story
 | Mission | Before | Now | Spoken? |
 |---|---|---|---|

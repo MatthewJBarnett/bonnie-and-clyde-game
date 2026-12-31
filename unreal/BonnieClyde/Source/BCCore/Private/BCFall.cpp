@@ -195,7 +195,6 @@ namespace
 			Limits.ProfileInstance.TwistLimit.bSoftConstraint = false;
 			Limits.SetDisableCollision(true);
 			Limits.SetAngularDriveMode(EAngularDriveMode::SLERP);
-			Joint->SetDefaultProfile(Limits);
 			Asset->ConstraintSetup.Add(Joint);
 			Asset->DisableCollision(Body, BodyOf[Before]);
 		}

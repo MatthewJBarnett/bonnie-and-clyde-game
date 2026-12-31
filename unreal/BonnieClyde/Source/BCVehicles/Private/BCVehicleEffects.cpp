@@ -9,6 +9,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCEnvironmentInterface.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 #include "NiagaraFunctionLibrary.h"
@@ -31,8 +32,8 @@ ABCVehicleEffects::ABCVehicleEffects()
 	bReplicates = false;
 	SetCanBeDamaged(false);
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
-	SmokeMesh = MakeComponent(TEXT("Smoke"), 6);
-	FlameMesh = MakeComponent(TEXT("Flame"), 6);
+	SmokeMesh = MakeComponent(TEXT("Smoke"), 8);
+	FlameMesh = MakeComponent(TEXT("Flame"), 8);
 	BitsMesh = MakeComponent(TEXT("Bits"), 4);
 	TrackMesh = MakeComponent(TEXT("Tracks"), 3);
 
@@ -110,7 +111,7 @@ ABCVehicleEffects::FParticle& ABCVehicleEffects::Take(FPool& Pool)
 	return Item;
 }
 
-void ABCVehicleEffects::Smoke(const FVector& Location, const FVector& Velocity, const FLinearColor& Color, float Opacity, float Size, float EndSize, float Life, float Rise)
+void ABCVehicleEffects::Smoke(const FVector& Location, const FVector& Velocity, const FLinearColor& Color, float Opacity, float Size, float EndSize, float Life, float Rise, float Glow)
 {
 	if (SmokePool.Items.IsEmpty())
 	{
@@ -125,23 +126,38 @@ void ABCVehicleEffects::Smoke(const FVector& Location, const FVector& Velocity, 
 	P.EndSize = EndSize;
 	P.Life = FMath::Max(0.05f, Life);
 	P.Rise = Rise;
+	P.Glow = Glow;
 }
 
-void ABCVehicleEffects::Flame(const FVector& Location, const FVector& Velocity, float Size, float Life)
+void ABCVehicleEffects::Flame(const FVector& Root, const FVector& Velocity, float Width, float Life, float Opacity)
 {
 	if (FlamePool.Items.IsEmpty())
 	{
 		return;
 	}
 	FParticle& P = Take(FlamePool);
+	P.Location = Root;
+	P.Velocity = Velocity;
+	P.Opacity = Opacity;
+	P.Size = Width;
+	P.EndSize = Width * FMath::FRandRange(1.7f, 2.4f);
+	P.Life = FMath::Max(0.05f, Life);
+}
+
+void ABCVehicleEffects::Ember(const FVector& Location, const FVector& Velocity, float Size, float Life)
+{
+	if (BitsPool.Items.IsEmpty())
+	{
+		return;
+	}
+	FParticle& P = Take(BitsPool);
 	P.Location = Location;
 	P.Velocity = Velocity;
-	P.Opacity = 1.f;
-	P.Size = Size * 0.55f;
-	P.EndSize = Size;
-	P.Life = FMath::Max(0.05f, Life);
-	P.Rise = 260.f;
-	P.Color = FLinearColor(1.f, FMath::FRandRange(0.24f, 0.42f), 0.05f);
+	P.Color = FLinearColor(1.f, FMath::FRandRange(0.16f, 0.4f), 0.03f);
+	P.Opacity = 12.f;
+	P.Size = Size;
+	P.Life = Life;
+	P.Rise = 90.f;
 }
 
 void ABCVehicleEffects::Bits(const FVector& Location, const FVector& Velocity, float Spread, const FLinearColor& Color, float Size, int32 Count, float Life, float Glow)
@@ -195,7 +211,8 @@ void ABCVehicleEffects::Explosion(const FVector& Location, float Scale)
 	for (int32 i = 0; i < 26; ++i)
 	{
 		const FVector Out = FMath::VRand();
-		Flame(Location + Out * 60.0 * Scale, FVector(Out.X, Out.Y, FMath::Abs(Out.Z)) * 620.0 * Scale, FMath::FRandRange(170.f, 380.f) * Scale, FMath::FRandRange(0.35f, 0.95f));
+		// Balls of burning petrol: fire all through, then smoke with a red belly.
+		Smoke(Location + Out * 60.0 * Scale, FVector(Out.X, Out.Y, FMath::Abs(Out.Z)) * 620.0 * Scale, FLinearColor(0.02f, 0.018f, 0.016f), 0.95f, 110.f * Scale, FMath::FRandRange(260.f, 460.f) * Scale, FMath::FRandRange(0.8f, 1.7f), 120.f, 2.2f);
 	}
 	for (int32 i = 0; i < 24; ++i)
 	{
@@ -224,6 +241,12 @@ void ABCVehicleEffects::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	if (const double Now = GetWorld()->GetTimeSeconds(); Now > NextWind)
+	{
+		NextWind = Now + 0.5;
+		const UBCEnvironmentBase* Weather = UBCEnvironmentBase::Get(this);
+		Wind = Weather ? Weather->GetWeatherAt(Eye).Wind : FVector::ZeroVector;
+	}
 	TickClouds(SmokeMesh, SmokePool, DeltaSeconds, Eye, false);
 	TickClouds(FlameMesh, FlamePool, DeltaSeconds, Eye, true);
 	TickBits(DeltaSeconds);
@@ -236,7 +259,7 @@ void ABCVehicleEffects::TickClouds(UInstancedStaticMeshComponent* Component, FPo
 		return;
 	}
 	Pool.Alive = 0;
-	const float Drag = FMath::Exp(-(bFlame ? 2.4f : 1.3f) * DeltaSeconds);
+	const float Drag = FMath::Exp(-(bFlame ? 0.6f : 1.3f) * DeltaSeconds);
 	for (int32 i = 0; i < Pool.Items.Num(); ++i)
 	{
 		FParticle& P = Pool.Items[i];
@@ -253,18 +276,33 @@ void ABCVehicleEffects::TickClouds(UInstancedStaticMeshComponent* Component, FPo
 			continue;
 		}
 		++Pool.Alive;
-		P.Velocity = P.Velocity * Drag + FVector(0, 0, P.Rise * DeltaSeconds);
+		// Smoke ends up going with the wind; a flame stays on what burns.
+		const FVector Air = bFlame ? P.Velocity : FVector(Wind.X, Wind.Y, 0.0) * 0.8;
+		P.Velocity = Air + (P.Velocity - Air) * Drag + FVector(0, 0, P.Rise * DeltaSeconds);
 		P.Location += P.Velocity * DeltaSeconds;
 
-		const float Size = FMath::Lerp(P.Size, P.EndSize, FMath::Sqrt(T));
-		const FVector ToEye = (Eye - P.Location).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
-		const FQuat Facing = FRotationMatrix::MakeFromZ(ToEye).ToQuat() * FQuat(FVector::UpVector, P.Seed * UE_TWO_PI + T * (P.Seed - 0.5f) * 1.6f);
-		Pool.Poses[i] = FTransform(Facing, P.Location, FVector(Size / 100.0));
-
-		// In quickly, out slowly.
-		const float Fade = FMath::Clamp(T * 9.f, 0.f, 1.f) * FMath::Square(1.f - T);
-		const float Data[6] = { P.Color.R, P.Color.G, P.Color.B, P.Opacity * Fade, P.Seed, T };
-		Component->SetCustomData(i, MakeArrayView(Data, 6), false);
+		const FVector ToEye = (Eye - P.Location).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+		float Fade = 1.f;
+		if (bFlame)
+		{
+			// Up, bent by the wind and by the way of the car. Low at first, then it stretches. The picture has its root at the lower edge.
+			const FVector Up = (FVector(0.0, 0.0, 330.0) + (Wind - P.Velocity).GetClampedToMaxSize(900.0)).GetSafeNormal();
+			const double Tall = P.EndSize * FMath::Lerp(0.55f, 1.f, FMath::SmoothStep(0.f, 0.5f, T));
+			// The card turns round its own upright axis only, or from above one would see it lying down.
+			const FQuat Turn = FRotationMatrix::MakeFromXZ(Up, ToEye).ToQuat();
+			Pool.Poses[i] = FTransform(Turn, P.Location + Up * (Tall * 0.47), FVector(Tall / 100.0, P.Size / 100.0, 1.0));
+		}
+		else
+		{
+			// Upright within twenty degrees: light falls on it from above, and the fire shines on its lower side.
+			const float Size = FMath::Lerp(P.Size, P.EndSize, FMath::Sqrt(T));
+			const FQuat Facing = FRotationMatrix::MakeFromZX(ToEye, FVector(0.0, 0.0, 1.0) + ToEye * 0.01).ToQuat() * FQuat(FVector::UpVector, (P.Seed - 0.5f) * 0.7f + T * (P.Seed - 0.5f) * 0.6f);
+			Pool.Poses[i] = FTransform(Facing, P.Location, FVector(Size / 100.0));
+			// In quickly, out slowly.
+			Fade = FMath::Clamp(T * 9.f, 0.f, 1.f) * FMath::Square(1.f - T);
+		}
+		const float Data[8] = { P.Color.R, P.Color.G, P.Color.B, P.Opacity * Fade, P.Seed, T, P.Age, P.Glow * FMath::Square(1.f - T) };
+		Component->SetCustomData(i, MakeArrayView(Data, 8), false);
 	}
 	Component->BatchUpdateInstancesTransforms(0, Pool.Poses, true, true, true);
 }

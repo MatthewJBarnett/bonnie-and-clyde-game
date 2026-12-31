@@ -20,8 +20,11 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	/** A soft cloud that grows from Size to EndSize (cm across) and fades. Rise is its upward acceleration. */
-	void Smoke(const FVector& Location, const FVector& Velocity, const FLinearColor& Color, float Opacity, float Size, float EndSize, float Life, float Rise);
-	void Flame(const FVector& Location, const FVector& Velocity, float Size, float Life);
+	void Smoke(const FVector& Location, const FVector& Velocity, const FLinearColor& Color, float Opacity, float Size, float EndSize, float Life, float Rise, float Glow = 0.f);
+	/** Tongues of fire that stand on Root and lick upwards, Width cm across and twice as high. They lean with the wind. Velocity is that of what burns. */
+	void Flame(const FVector& Root, const FVector& Velocity, float Width, float Life, float Opacity = 1.f);
+	/** One glowing flake that goes up with the hot air. */
+	void Ember(const FVector& Location, const FVector& Velocity, float Size, float Life);
 	/** Falling solid bits. Glow makes sparks of them. */
 	void Bits(const FVector& Location, const FVector& Velocity, float Spread, const FLinearColor& Color, float Size, int32 Count, float Life, float Glow);
 	/** One stretch of tyre mark from A to B on the ground. */
@@ -46,6 +49,8 @@ private:
 		float Life = 0.f;
 		float Rise = 0.f;
 		float Seed = 0.f;
+		/** Smoke: light of the fire below it. 0 to 1, above 1 the whole ball burns. */
+		float Glow = 0.f;
 		FQuat Spin = FQuat::Identity;
 	};
 
@@ -75,4 +80,6 @@ private:
 	FPool BitsPool;
 	int32 NextTrack = 0;
 	int32 TrackCount = 0;
+	FVector Wind = FVector::ZeroVector;
+	double NextWind = 0.0;
 };

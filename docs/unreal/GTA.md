@@ -32,8 +32,8 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | 13 | Arrested: a word, five seconds, one stands before the marshal's office, a small sum less. The cell as a place only when a job wants it | the jail trap | a286 | changed. No marshal's office on the map: the Telephone Office (`AfterArrest`). The word: ad8c |
 | **Police** | | | | |
 | 14 | One to five stars, each does something one can see: 1 arrest, 2 they shoot, 3 road blocks, 4 and 5 more and better armed | "why are they shooting?" | a286 | changed: 1 arrest, 2 fire. **have**: 3 road blocks (only against a car), state police; 4 and 5 rangers, armed citizens |
-| 15 | Out of sight the stars blink, on the small map one sees the officers and the area in which they look; stay out until the stars are gone | how to get away | a286, ad8c | |
-| 16 | A new coat, another car or a paint job out of sight ends the search | the same | a286 | |
+| 15 | Out of sight the stars blink, on the small map one sees the officers and the area in which they look; stay out until the stars are gone | how to get away | a286, ad8c | changed: the area shows always, the stars blink. **have**: officers on the map; ends when one stays out of the area |
+| 16 | A new coat, another car or a paint job out of sight ends the search | the same | a286 | changed: coat, car or colour, four seconds unseen, no officer within 38 m: over |
 | **Shooting** | | | | |
 | 17 | Right click aims and draws; with trackpad or gamepad it catches the nearest target softly; the head is one flick up | hitting anything | a021 | changed: see DESLOP.md, "Shooting"; help on trackpad and gamepad only, `ApplyAimAssist` |
 | 18 | The wheel of weapons slows time while it is open | dying while choosing | a021 | changed: a quarter of the speed, alone only (`UBCUISubsystem::SlowTime`) |
@@ -43,7 +43,7 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | 21 | Cars forgive: grip, hard brakes, handbrake for sharp turns, they turn upright again when one steers, small bumps cost nothing | driving is work | cloud | |
 | 22 | The camera follows behind by itself, higher and further back at speed; one key looks back | seeing where one drives | cloud, aa18 | |
 | **Town** | | | | |
-| 23 | Rob a store: point the gun at the clerk, he fills the bag, faster when one shoots into the wall; stars when one leaves | how to rob | a286, a021 | open: with a286 |
+| 23 | Rob a store: point the gun at the clerk, he fills the bag, faster when one shoots into the wall; stars when one leaves | how to rob | a286, a021 | changed: gun at the clerk, the drawer goes into the bag by itself; a shot makes it twice as fast. **have**: stars afterwards |
 | 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | |
 | 25 | Talking to anybody: E, one sentence; nothing else has to be known | how to talk | a7b5 | |
 | **Everything** | | | | |

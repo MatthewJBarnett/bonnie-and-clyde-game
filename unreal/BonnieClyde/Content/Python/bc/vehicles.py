@@ -246,12 +246,18 @@ def soft(g, alpha, distance):
 
 
 def smoke():
+    made = fire.smoke(ROOT + '/Materials/M_BC_VehicleSmoke')
+    if made:
+        return made
     g = Graph('M_BC_VehicleSmoke', blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, two_sided=True, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_PER_VERTEX_NON_DIRECTIONAL)
     k = g.shader('Smoke', UV=g.node('TextureCoordinate'), Seed=g.instance(4), Age=g.instance(5), Opacity=g.instance(3))
     return g.done(dict(MP_BASE_COLOR=g.instance_color(), MP_ROUGHNESS=g.constant(1.), MP_OPACITY=soft(g, k, 60.)))
 
 
 def flame():
+    made = fire.flame(ROOT + '/Materials/M_BC_VehicleFlame', seed=4, life=5, opacity=3, seconds=6)
+    if made:
+        return made
     g = Graph('M_BC_VehicleFlame', blend_mode=unreal.BlendMode.BLEND_ADDITIVE, two_sided=True)
     g.set(g.m, shading_model=unreal.MaterialShadingModel.MSM_UNLIT)
     k = g.shader('Flame', UV=g.node('TextureCoordinate'), Seed=g.instance(4), Age=g.instance(5), Opacity=g.instance(3))

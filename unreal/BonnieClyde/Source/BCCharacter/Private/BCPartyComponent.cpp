@@ -18,6 +18,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Misc/ConfigCacheIni.h"
 
 UBCPartyComponent::UBCPartyComponent()
 {

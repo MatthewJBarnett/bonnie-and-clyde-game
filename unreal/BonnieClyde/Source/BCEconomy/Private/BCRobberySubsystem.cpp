@@ -1560,7 +1560,8 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
 				continue;
 			}
-			if (Person.Time < (bTill ? 3.6f : 6.5f))
+			// Twice as fast after a shot into the wall.
+			if (Person.Time < (bTill ? (Person.Fear > 90.f ? 1.8f : 3.6f) : 6.5f))
 			{
 				continue;
 			}
@@ -1595,6 +1596,15 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			continue;
 		}
 
+		if (Person.Mood == EBCRobbedMood::Quiet && Person.Role == EBCAIRole::Clerk && !Robbery.Profile->bBank && Closest && Threat > 0.5f && Robbery.DrawersLeft > 0 && Person.Time > 0.6f
+			&& Place->Marks.ContainsByPredicate([this, Place](const FBCMark& Mark) { return IsTillMark(Mark, *Place) && !(GetThings()->GetMarkBits(Mark.Id) & BCRobBits::Emptied); }))
+		{
+			// The gun points at them: they know what is wanted, and nobody has to press a key for it.
+			Person.Work = TEXT("till");
+			Person.Boss = Closest;
+			Obey(Robbery, Person, EBCRobbedMood::Working, Closest);
+			continue;
+		}
 		const float Nerve = Person.Courage * 46.f;
 		if (Person.Mood == EBCRobbedMood::Up)
 		{

@@ -924,6 +924,8 @@ float UBCLawSubsystem::Match(const FBCOutlaw& Outlaw) const
 			Fit += Car.CarModel == Look.CarModel ? 0.4f : 0.f;
 			Fit += Car.CarColour == Look.CarColour ? 0.3f : 0.f;
 			Fit += Car.Plate == Look.Plate ? 0.45f : 0.f;
+			// Another colour is another car: nobody reads the plate from across the street.
+			Fit = Car.CarColour == Look.CarColour ? Fit : FMath::Min(Fit, 0.44f);
 			Best = FMath::Max(Best, Fit);
 		}
 		return FMath::Min(1.f, Best);
@@ -1247,8 +1249,15 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 	}
 	if (Match(Outlaw) < 0.45f)
 	{
-		// Other clothes, another car: they are looking for somebody else.
+		// Other clothes, another car, new paint: they are looking for somebody else.
 		Rate *= 1.7f;
+		const bool bChanged = CarOf(Outlaw) ? Outlaw.Bulletin.Cars.Num() > 0 : !Outlaw.Bulletin.Outfit.IsNone();
+		if (bChanged && BCTestMap::IsTownGame(GetWorld()) && Time - Outlaw.SeenTime > 4.0 && !Dispatch->OfficersNear(Pawn->GetActorLocation(), 38.f))
+		{
+			// In Grapevine that is the end of it, as soon as nobody has seen them for a moment.
+			ClearOutlaw(Outlaw, true, false);
+			return;
+		}
 	}
 	if (IsNight())
 	{

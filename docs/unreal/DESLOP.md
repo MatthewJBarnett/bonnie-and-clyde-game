@@ -175,6 +175,8 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Police: "I'm unarmed!" from an officer with a gun; sheds, ditches and footprints on Main Street; "We've been looking for you for a long time" a minute after the first crime | Five lines gone; the last one only to somebody who has escaped before | Get away and listen to them | changed |
 | Arrested: choices, a cell, 35 s | Five seconds, a fine of $20 to $60, in front of the Telephone Office, no stars, weapons kept. The cell stays for the big game | One star, hands up; `check_next.sh arrest cell` | changed |
 | Shot: ten seconds on the ground, then a cell or the store, and the police came again | Five seconds, in front of City Drug, a tenth of the money, no stars, weapons kept | `check_next.sh shot` | changed |
+| Getting away: the searched area only showed in a car; a new coat only shortened the wait | The area is always on the map; coat, other car or new paint, four seconds unseen, and it is over | Shoot, run, change the coat | changed |
+| Robbing a store: point the gun, then find the key that orders the clerk to the drawer | He goes by himself | Point the gun at the clerk | changed |
 | Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
 | Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
 | Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, let go, the job goes on | Run it | changed: test written, not run |

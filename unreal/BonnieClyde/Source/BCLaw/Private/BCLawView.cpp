@@ -3,6 +3,7 @@
 #include "BCGameFramework.h"
 #include "BCLawPlayerComponent.h"
 #include "BCLawStateComponent.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
@@ -131,7 +132,7 @@ void UBCLawStateComponent::GetUIMarkers(const APlayerController* Player, TArray<
 	float Metres = 0.f;
 	float Bearing = 0.f;
 	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
-	const bool bTold = (Body && Body->GetSeat().Vehicle != nullptr) || (Mine->GetLawWarning(Metres, Bearing) && Metres < 200.f);
+	const bool bTold = BCTestMap::IsTownGame(GetWorld()) || (Body && Body->GetSeat().Vehicle != nullptr) || (Mine->GetLawWarning(Metres, Bearing) && Metres < 200.f);
 	for (const APlayerState* Someone : Game->PlayerArray)
 	{
 		const UBCLawPlayerComponent* Theirs = Someone && !Someone->IsInactive() ? Someone->FindComponentByClass<UBCLawPlayerComponent>() : nullptr;

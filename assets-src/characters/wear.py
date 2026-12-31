@@ -83,6 +83,9 @@ def outfit(D, size=1024, ao=True):
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))
+    skirts = [o[2][:, 2].min() for o in out if o[6] in ('dress', 'skirt')]
+    if skirts: # no thigh under a skirt: in a stride it would come through the cloth. The legs begin a hand's breadth above the hem
+        zc = p.co[S.F][:, :, 2]; keepb &= ~((S.isl == 2) & (zc.max(1) > min(skirts) + .13 * p.height / 1.75) & (zc.min(1) < p.bones['spine'][1][2]) & (np.abs(p.co[S.F][:, :, 0]).max(1) < .30 * p.height / 1.75))
     alltris = [Tree(X, G.F[k]) for _, G, X, N, k, _, _ in out]; P_ = np.concatenate([p.co] + [X for _, _, X, _, _, _, _ in out] + ([JP] if J else [])); nn = np.cumsum([0, len(p.co)] + [len(X) for _, _, X, _, _, _, _ in out]); F_ = np.concatenate([np.concatenate([S.F[keepb], f[l == 0]])] + [G.F[k] + nn[j + 1] for j, (_, G, _, _, k, _, _) in enumerate(out)] + ([J.F + nn[-1]] if J else [])); scene_ = Tree(P_, F_); op = lambda X, N: scene_.openness(X, N, 22, .10, .0015) if ao else None
     if D.get('extras'): import extras; H_ += extras.make(D, R, p, scene_)
     parts = []; m = dict(paint_flesh(L, size, D.get('grime', .15))); m['name'] = 'skin_body_' + i

@@ -108,7 +108,9 @@ private:
 	void OnSwitchCharacter();
 	/** The settings page belongs to the interface module; its values are read twice a second. */
 	void ReadSettings(float DeltaTime);
-	void OnFireStart() { bFireHeld = bFireTapped = true; }
+	void OnFireStart();
+	/** Somebody of the job is talking: Space and a click go on to the next line (UBCMissionPlayerComponent), and nothing else. */
+	bool IsListening() const;
 	void OnFireStop() { bFireHeld = false; }
 	/** Space while the left hand aims: see UBCInputSubsystem::SetOneHand. */
 	bool ShootWithSpace();

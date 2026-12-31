@@ -62,6 +62,10 @@ void UBCMissionPlayerComponent::BindKeys()
 			Input->BindAction(Found, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnSkip);
 		}
 	}
+	if (const UInputAction* Click = Keys->GetAction(BCInput::Fire))
+	{
+		Input->BindAction(Click, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnClick);
+	}
 	if (const UInputAction* Skip = Keys->GetAction(BCInput::SkipScene))
 	{
 		// Held, so that somebody who only pressed a key once too often does not miss the scene.
@@ -81,12 +85,23 @@ void UBCMissionPlayerComponent::OnSkipHeld(const FInputActionInstance& Key)
 	}
 }
 
+void UBCMissionPlayerComponent::OnClick()
+{
+	// With a gun in the hand a click is a shot.
+	const UBCMissionsComponent* Missions = GetMissions();
+	const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(BCMissionWorld::PersonOf(GetPlayer()));
+	if (Missions && Missions->IsListening(GetPlayer()) && (!Arms || Arms->IsHolstered()))
+	{
+		OnSkip();
+	}
+}
+
 void UBCMissionPlayerComponent::OnSkip()
 {
 	const UBCMissionsComponent* Missions = GetMissions();
 	const ABCMissionRun* Run = Missions ? Missions->FindRunOf(GetPlayer()) : nullptr;
 	const FBCStageDef* Stage = Run ? Run->GetStage() : nullptr;
-	if (!Stage || Run->SkipSerial == 0 || (Stage->Type != EBCStageType::Cutscene && Stage->Type != EBCStageType::Dialogue))
+	if (!Stage || Run->SkipSerial == 0 || (Stage->Type != EBCStageType::Cutscene && !Run->IsListening()))
 	{
 		return;
 	}
@@ -163,6 +178,14 @@ void UBCMissionPlayerComponent::ServerAccept_Implementation(FName MissionId)
 	if (Allow())
 	{
 		GetMissions()->AcceptOffer(GetPlayer(), MissionId);
+	}
+}
+
+void UBCMissionPlayerComponent::ServerRefuse_Implementation(FName MissionId)
+{
+	if (Allow())
+	{
+		GetMissions()->RefuseOffer(MissionId);
 	}
 }
 

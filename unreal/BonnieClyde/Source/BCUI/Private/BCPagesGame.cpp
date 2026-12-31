@@ -185,34 +185,6 @@ namespace
 				Facts->AddSlot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)[ Words(TEXT("Friends type this code to join you"), EFace::Text, 13.f, Faded) ];
 				Facts->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 34.f) ];
 			}
-			// Things to do that need no table: the server says no where they cannot be done.
-			if (IBCMinigameService::Get(UI()->GetPlayWorld()))
-			{
-				Facts->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
-				Facts->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 2.f)[ Words(TEXT("Let time pass, right where you are"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
-				const TSharedRef<SUniformGridPanel> Pastimes = SNew(SUniformGridPanel);
-				const auto Pastime = [this, &Pastimes, Weak](FName Key, const TCHAR* Label, EBCMinigame Game, int32 Place)
-				{
-					Pastimes->AddSlot(Place % 2, Place / 2)
-					[
-						TextButton(Key, Label, [Weak, Game]()
-						{
-							Weak->ClosePage(EBCUIPage::None);
-							const UWorld* World = Weak->GetPlayWorld();
-							IBCMinigameService* Games = IBCMinigameService::Get(World);
-							if (Games && World)
-							{
-								Games->RequestMinigame(World->GetFirstPlayerController(), Game, nullptr);
-							}
-						}, true, EBCButton::Line, 14.f)
-					];
-				};
-				Pastime(TEXT("fishing"), TEXT("Go fishing"), EBCMinigame::Fishing, 0);
-				Pastime(TEXT("sax"), TEXT("Play the saxophone"), EBCMinigame::Sax, 1);
-				Pastime(TEXT("poem"), TEXT("Write a poem"), EBCMinigame::Poem, 2);
-				Pastime(TEXT("dice"), TEXT("Throw dice"), EBCMinigame::Dice, 3);
-				Facts->AddSlot().AutoHeight()[ Pastimes ];
-			}
 			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
 			return Sheet(1020.f, 960.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
 		}

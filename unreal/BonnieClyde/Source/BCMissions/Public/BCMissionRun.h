@@ -148,6 +148,8 @@ public:
 	/** A text of this mission as this party reads it. */
 	FString Words(const FString& Text) const;
 	float GetServerTime() const;
+	/** Any machine: lines are spoken and the job waits for them, so that Space or a click go on to the next one. Not in a scene, which has rules of its own. */
+	bool IsListening() const;
 	bool IsHushed() const { return HushUntil > 0.f && GetServerTime() < HushUntil; }
 	float GetTimeLeft() const { return TimerEnd > 0.f && !bHeld ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
@@ -339,6 +341,10 @@ private:
 	FString SpeakerName(FName Speaker) const;
 	float LineSeconds(const FBCLineDef& Line) const;
 	bool IsSkipped(int32 ForSerial) const;
+	/** One press, one line. True when the last one is over. */
+	bool TickTalk();
+	/** Whoever is dead, down or gone says nothing more. */
+	bool IsSilenced(FName Speaker);
 	void Gesture(AActor* Actor, FName Clip, AActor* Facing);
 
 	// ---- BCMissionRunActors.cpp: people, cars and things

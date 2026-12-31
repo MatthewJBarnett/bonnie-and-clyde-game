@@ -2670,7 +2670,14 @@ void ABCMissionRun::TickSpeech(float Now)
 {
 	if (bTalking && Now < SpeechEnd)
 	{
-		return;
+		if (Scene.Serial != 0 || !IsSilenced(Speech.Speaker))
+		{
+			return;
+		}
+		// Shot in the middle of the sentence. The words go as well.
+		const TArray<FBCLineDef> Rest = Queue;
+		StopSpeech();
+		Queue = Rest;
 	}
 	if (bTalking)
 	{
@@ -2688,10 +2695,24 @@ void ABCMissionRun::TickSpeech(float Now)
 	}
 	if (Queue.Num() > 0 && Phase == EBCRunPhase::Playing)
 	{
-		const FBCLineDef Line = Queue[0];
-		Queue.RemoveAt(0);
-		Speak(Line);
+		while (Scene.Serial == 0 && Queue.Num() > 0 && IsSilenced(Queue[0].Speaker))
+		{
+			Queue.RemoveAt(0);
+		}
+		if (Queue.Num() > 0)
+		{
+			const FBCLineDef Line = Queue[0];
+			Queue.RemoveAt(0);
+			Speak(Line);
+		}
 	}
+}
+
+bool ABCMissionRun::IsSilenced(FName Speaker)
+{
+	const IBCCombatantInterface* Body = Speaker.IsNone() ? nullptr : IBCCombatantInterface::Get(FindActor(Speaker));
+	// Somebody who bleeds can still speak; so can a voice on the telephone, which has no body.
+	return Body && (Body->GetCondition() == EBCCondition::Dead || Body->GetCondition() == EBCCondition::KnockedOut);
 }
 
 void ABCMissionRun::Speak(const FBCLineDef& Line)

@@ -361,7 +361,7 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 		return;
 	}
 	const bool bScene = Stage->Type == EBCStageType::Cutscene && Run->IsViewer(State);
-	const bool bTalk = Stage->Type == EBCStageType::Dialogue;
+	const bool bTalk = Run->IsListening();
 	// In a car the key for "Go on" is the handbrake: nothing is promised there.
 	if (bScene || (bTalk && !BCMissionWorld::VehicleOf(BCMissionWorld::PersonOf(State))))
 	{

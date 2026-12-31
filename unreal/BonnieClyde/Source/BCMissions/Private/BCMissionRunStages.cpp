@@ -16,6 +16,7 @@
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCWordInterface.h"
@@ -537,8 +538,15 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 		break;
 
 	case EBCStageType::Rob:
-		MarkPlace(Goal, 6.f, EBCMarkerKind::Goal, FString());
+	{
+		// At the till itself, and not in the middle of the house.
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+		const FBCPlace* Shop = Things ? Things->FindPlace(Stage.At.Id) : nullptr;
+		const FBCMark* Till = Shop ? Shop->Marks.FindByPredicate([](const FBCMark& Mark) { return Mark.Kind == TEXT("register"); }) : nullptr;
+		Till = Shop && !Till ? Shop->Marks.FindByPredicate([](const FBCMark& Mark) { return Mark.Kind == TEXT("counter"); }) : Till;
+		MarkPlace(Till ? Till->Location : Goal, Till ? 0.f : 6.f, EBCMarkerKind::Goal, FString());
 		break;
+	}
 
 	case EBCStageType::Race:
 		for (int32 Lap = 0; Lap < Stage.Laps; ++Lap)
@@ -1066,9 +1074,40 @@ bool ABCMissionRun::TickAfterUse(const FBCStageDef& Stage)
 		ClearMarkers();
 		TimerEnd = 0.f;
 		QueueLines(Stage.Say);
+		if (!Stage.bOptional && !Stage.Say.IsEmpty())
+		{
+			// The job waits for these words, so they can be hurried like any other talk. An optional stage uses the same number for "leave it".
+			SkipVotes.Reset();
+			SkipSerial = static_cast<uint16>(++LastSerial);
+			Dirty();
+		}
 		return Stage.Say.IsEmpty();
 	}
+	return Stage.bOptional ? Queue.IsEmpty() && !bTalking : TickTalk();
+}
+
+bool ABCMissionRun::TickTalk()
+{
+	if (IsSkipped(SkipSerial))
+	{
+		// One press, one line.
+		SkipVotes.Reset();
+		SkipSerial = static_cast<uint16>(++LastSerial);
+		SpeechEnd = 0.0;
+		if (Queue.IsEmpty())
+		{
+			StopSpeech();
+			return true;
+		}
+		Dirty();
+	}
 	return Queue.IsEmpty() && !bTalking;
+}
+
+bool ABCMissionRun::IsListening() const
+{
+	const FBCStageDef* Stage = GetStage();
+	return Stage && Phase == EBCRunPhase::Playing && SkipSerial != 0 && Scene.Serial == 0 && Stage->Type != EBCStageType::Cutscene && !Stage->bOptional;
 }
 
 bool ABCMissionRun::TickDialogue(const FBCStageDef& Stage)
@@ -1100,20 +1139,7 @@ bool ABCMissionRun::TickDialogue(const FBCStageDef& Stage)
 		Dirty();
 		return Stage.Lines.IsEmpty();
 	}
-	if (IsSkipped(SkipSerial))
-	{
-		// One press, one line.
-		SkipVotes.Reset();
-		SkipSerial = static_cast<uint16>(++LastSerial);
-		SpeechEnd = 0.0;
-		if (Queue.IsEmpty())
-		{
-			StopSpeech();
-			return true;
-		}
-		Dirty();
-	}
-	return Queue.IsEmpty() && !bTalking;
+	return TickTalk();
 }
 
 bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)

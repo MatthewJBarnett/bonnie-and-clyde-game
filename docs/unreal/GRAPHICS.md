@@ -369,7 +369,7 @@ PLAYTEST 31, Grapevine, 31 December. Read from code and settings; nothing of it 
 | Names on vans and wagons | 80 and 250 m | 150 and 400 m | 0 | |
 | Cards on doors | 40 m | **open**: file in other hands | | |
 | Sharpness of pictures | sharper after each turn, and on coming near | nothing gets coarser behind one's back; with more than 36 GB all of them are loaded at full size | memory only, up to 8 GB | `r.Streaming.HiddenPrimitiveScale`, `r.Streaming.FullyLoadUsedTextures` |
-| Quality lowered or raised by itself | shadows, reflections, points drawn: in one picture, whenever it was decided | waits until the view turns fast, the screen is black or the game is paused, 30 s at most | 0 | `bc.FrameKeeper` |
+| Quality lowered or raised by itself | shadows, reflections, points drawn: in one picture, whenever it was decided | waits until the view turns fast, the screen is black or the game is paused, 30 s at most; 3 s below the limit of the level, where slow pictures are worse than a jump | 0 | `bc.FrameKeeper` |
 | Exposure | 1.1 stops a second into the dark, 3 into the light | rooms 8, into the light 6 | 0 | |
 | Sun, clouds, clock | PLAYTEST 25 | | | |
 | Bounced light and reflections after a turn or a door | some tenths of a second, the engine's own; rays meet nothing beyond 120 m | **open**, only to be judged in pictures | | |
@@ -377,5 +377,7 @@ PLAYTEST 31, Grapevine, 31 December. Read from code and settings; nothing of it 
 | Horizon, wires, decals | no steps found | | | |
 
 **The town as a whole**: `L_Grapevine` is not divided, so all of it is loaded and stays. How many GB that takes nobody has measured; the estimate for the whole game is 15 to 16 GB with 48 GB of memory, most of it pools.
+
+**The sum**: by the guesses above 0.5 to 1.3 ms more at noon, on top of the 25.0 ms that were measured there on an M5 Max, which is already the limit for 40 pictures a second. So measure noon and night with `bc.NoPop.Houses` and `bc.NoPop.Grass` at 1 and at 0 before both stay on.
 
 **Test**: `BC.Look.Jumps` (console and automation). The camera goes 60 m on foot and the whole street at 40 km/h; each tile of the picture is looked for in the picture before, a little to all sides. What is found nowhere is a jump. `Saved/Jumps/jumps.txt` and the ten worst as pairs. Somebody who steps out of a door close by, and glass that mirrors, may be counted too: look at the pairs before believing the number.

@@ -529,6 +529,11 @@ void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 		return;
 	}
 	const FBCMissionDef* Def = Run->GetDef();
+	if (Def && !bPassed)
+	{
+		// Given up is turned down.
+		RefuseOffer(Def->Id);
+	}
 	if (Def && Def->bEncounter && Encounters.IsValid())
 	{
 		Encounters->OnOver(*Run, bPassed);
@@ -1523,9 +1528,10 @@ void UBCMissionsComponent::UpdateOffers()
 		// Opal Reeves has one job in the morning and another in the evening. Of two with the same person, the one whose hour it is.
 		Ordered.StableSort([this](const FBCMissionDef& A, const FBCMissionDef& B) { return IsMissionHour(A) && !IsMissionHour(B); });
 	}
+	const bool bOpen = IsWorldOpen();
 	for (const FBCMissionDef* Def : Ordered)
 	{
-		if (!SliceMission.IsNone() && Def->Id != SliceMission && !BCTestMap::IsOfferedHere(GetWorld(), Def->Id))
+		if (!SliceMission.IsNone() && Def->Id != SliceMission && (!bOpen || !BCTestMap::IsOfferedHere(GetWorld(), Def->Id)))
 		{
 			continue;
 		}
@@ -1751,6 +1757,24 @@ bool UBCMissionsComponent::AcceptOffer(APlayerState* Player, FName Id)
 		return true;
 	}
 	return StartMission(Id, Player);
+}
+
+void UBCMissionsComponent::RefuseOffer(FName Id)
+{
+	if (IsServer() && BCTestMap::IsTownGame(GetWorld()) && Id == BCTestMap::GetSliceMission(GetWorld()))
+	{
+		SetFlag(TEXT("town_open"), TEXT("true"));
+	}
+}
+
+bool UBCMissionsComponent::IsWorldOpen() const
+{
+	return !BCTestMap::IsTownGame(GetWorld()) || GIsAutomationTesting || IsMissionDone(BCTestMap::GetSliceMission(GetWorld())) || Flags.Contains(TEXT("town_open"));
+}
+
+bool UBCMissionsComponent::IsMainWork(const FBCMissionDef& Def) const
+{
+	return Def.bStory || (BCTestMap::IsTownGame(GetWorld()) && Def.Id == BCTestMap::GetSliceMission(GetWorld()));
 }
 
 const FBCMissionDef* UBCMissionsComponent::FindNextChapter() const

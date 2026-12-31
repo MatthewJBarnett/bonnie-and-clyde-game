@@ -606,6 +606,7 @@ namespace
 		Reader.Where = Where + TEXT(":") + TypeText;
 
 		Stage.Objective = Reader.String(TEXT("objective"));
+		Stage.Help = Reader.String(TEXT("help"));
 		Stage.Say = ReadLines(Reader, TEXT("say"));
 		ReadFails(Reader, Stage.FailIf);
 		Stage.Spawns = ReadSpawns(Reader.Array(TEXT("spawn")), Reader.Where, Problems);
@@ -889,6 +890,12 @@ namespace
 		Def->Chapter = Reader.String(TEXT("chapter"));
 		Def->Theme = Reader.Name(TEXT("theme"));
 		Def->Blurb = Reader.String(TEXT("blurb"));
+		if (const TSharedPtr<FJsonObject> Info = Reader.Child(TEXT("info")))
+		{
+			FReader Inner(Info, Reader.Where + TEXT(".info"), Problems);
+			Def->Minutes = Inner.Int(TEXT("minutes"), 0);
+			Def->Pays = Inner.String(TEXT("pays"));
+		}
 		Def->Alike = Reader.Names(TEXT("alike"));
 		Def->Turn = Reader.Int(TEXT("turn"), 0);
 		Def->Epilogue = Reader.String(TEXT("epilogue"));

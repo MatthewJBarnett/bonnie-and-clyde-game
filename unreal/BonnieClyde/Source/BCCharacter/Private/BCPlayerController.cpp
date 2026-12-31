@@ -814,6 +814,23 @@ void ABCPlayerController::OnAimStop()
 	bPadAims = false;
 }
 
+bool ABCPlayerController::IsListening() const
+{
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	return Missions && Missions->IsListening(PlayerState);
+}
+
+void ABCPlayerController::OnFireStart()
+{
+	const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(HomeCharacter);
+	if (Arms && Arms->IsHolstered() && IsListening())
+	{
+		// Otherwise "next line" would be a blow in the face of whoever is speaking.
+		return;
+	}
+	bFireHeld = bFireTapped = true;
+}
+
 bool ABCPlayerController::ShootWithSpace()
 {
 	if (!bOneHand || bPadAims || !bAimHeld || IsInputBlocked())
@@ -868,7 +885,7 @@ void ABCPlayerController::OnJump()
 	{
 		return;
 	}
-	if (!IsInputBlocked() && HomeCharacter && GetPawn() == HomeCharacter)
+	if (!IsInputBlocked() && !IsListening() && HomeCharacter && GetPawn() == HomeCharacter)
 	{
 		HomeCharacter->TraverseOrJump();
 	}

@@ -106,6 +106,8 @@ namespace BCFrameKeeper
 		/** Steps that have been decided and wait for a moment in which nobody sees them. */
 		bool bPending = false;
 		double PendingSince = 0.0;
+		/** How long they may wait: not long where the game is really slow. */
+		double PendingMost = 30.0;
 		FRotator Sight = FRotator::ZeroRotator;
 	};
 	FState State;
@@ -299,7 +301,9 @@ namespace BCFrameKeeper
 		State.Slow = 0;
 		State.RoomSince = 0.0;
 		State.LastChange = Now;
-		State.PendingSince = State.bPending ? State.PendingSince : Now;
+		State.PendingSince = Now;
+		// Below the limit somebody plays in slow pictures: seven steps of half a minute would be minutes of that.
+		State.PendingMost = bBad ? 3.0 : 30.0;
 		State.bPending = true;
 		UE_LOG(LogBC, Log, TEXT("Graphics: frame %.1f ms, GPU %.1f: %s"), Frame, Gpu, *Describe());
 	}
@@ -326,6 +330,7 @@ namespace BCFrameKeeper
 				State.ProcessorStep = 0;
 				Apply();
 			}
+			State.bPending = false;
 			Forget(Now);
 			return true;
 		}
@@ -354,10 +359,12 @@ namespace BCFrameKeeper
 			bLogged = true;
 			LogWarnings();
 		}
-		// Never longer than half a minute: a place that is too slow is worse than one jump.
-		if (const bool bUnseen = IsUnseen(World, Ms * 0.001); State.bPending && (bUnseen || Now - State.PendingSince > 30.0))
+		// Never longer than half a minute, and three seconds below the limit: a place that is too slow is worse than one jump.
+		if (const bool bUnseen = IsUnseen(World, Ms * 0.001); State.bPending && (bUnseen || Now - State.PendingSince > State.PendingMost))
 		{
 			State.bPending = false;
+			// From here on it is judged whether the step was right.
+			State.LastChange = Now;
 			Apply();
 			Forget(Now);
 			return true;

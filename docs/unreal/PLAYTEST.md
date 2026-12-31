@@ -43,6 +43,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 35 | "Mission markers for the main story and side missions need to be clearly delineated and how to do them or where they're located and what they are" | jobs | open, with 29 |
 | 36 | "My brother said waypoints can be displayed kind of like Skyrim style" | jobs, interface | open: a strip with N, E, S, W at the top on which the marks of the jobs move, with the distance; near by a mark over the place itself |
 | 37 | "The menu screen has a bunch of button that go off the bottom of the screen that aren't visible initially but you can click them?" | interface | open |
+| 38 | "The saxaphone and dice minigames make no sense as a thing that just appears on the main menu. I'm not saying they shouldn't be in the game at all but wth are they doing in the main menu when you press escape? Why do you even have a saxaphone on you" | interface | mended on `next`, not compiled: fishing, saxophone, poem and dice are gone from the menu. They come back later only where they belong: dice where people play, the horn for somebody who has one, fishing at the water |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

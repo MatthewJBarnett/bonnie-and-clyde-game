@@ -229,6 +229,8 @@ struct FBCStageDef
 
 	// ---- any stage
 	FString Objective;
+	/** Helps more. Shown when nothing has happened for half a minute (_steps.js). Keys are written {Interact}. */
+	FString Help;
 	TArray<FBCLineDef> Say;
 	TArray<FBCFailDef> FailIf;
 	TArray<FBCSpawnDef> Spawns;
@@ -396,6 +398,9 @@ struct FBCMissionDef
 	FString Chapter;
 	FName Theme;
 	FString Blurb;
+	/** For the card of the job: how long it takes, 0 when nobody has said, and the pay in words where one number will not do. */
+	int32 Minutes = 0;
+	FString Pays;
 	FString Epilogue;
 	/** What really happened: for the journal, once the chapter is over, and the same for every character. */
 	FString History;

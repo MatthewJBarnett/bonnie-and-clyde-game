@@ -153,7 +153,7 @@ bool FBCEncounterDirector::IsCalm(const FGroup& Group) const
 bool FBCEncounterDirector::Fits(const FBCMissionDef& Def, const FGroup& Group) const
 {
 	const UWorld* World = Owner.GetWorld();
-	if (BCTestMap::IsSlice(World) && !BCTestMap::IsOfferedHere(World, Def.Id))
+	if (BCTestMap::IsSlice(World) && (!BCTestMap::IsOfferedHere(World, Def.Id) || !Owner.IsWorldOpen()))
 	{
 		return false;
 	}

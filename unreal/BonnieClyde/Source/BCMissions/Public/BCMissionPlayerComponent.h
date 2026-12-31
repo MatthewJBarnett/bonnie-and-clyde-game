@@ -24,6 +24,8 @@ public:
 	/** Out of the camera of a scene, or back into it. */
 	UFUNCTION(Server, Reliable) void ServerStepOut(int32 RunSerial, bool bOut);
 	UFUNCTION(Server, Reliable) void ServerAccept(FName MissionId);
+	/** "Not now" to somebody with work. */
+	UFUNCTION(Server, Reliable) void ServerRefuse(FName MissionId);
 	UFUNCTION(Server, Reliable) void ServerChapter(bool bNow);
 	UFUNCTION(Server, Reliable) void ServerWait(int32 CallSerial, bool bAgree);
 	UFUNCTION(Server, Reliable) void ServerJoin(int32 RunSerial);
@@ -44,6 +46,7 @@ private:
 	void BindKeys();
 	/** The skip key. */
 	void OnSkip();
+	void OnClick();
 	void OnSkipHeld(const FInputActionInstance& Key);
 	float SkipHeld = 0.f;
 

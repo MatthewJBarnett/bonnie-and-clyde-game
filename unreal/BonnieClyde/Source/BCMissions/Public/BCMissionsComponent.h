@@ -103,6 +103,13 @@ public:
 	void Collect(APlayerState* Player, int32 Index);
 	/** Accepting the work of somebody who stands in front of the player. */
 	bool AcceptOffer(APlayerState* Player, FName Id);
+	/** The small game has one job at first. Once it has been turned down there is other work too. */
+	void RefuseOffer(FName Id);
+	/** False in the small game until its big job is done, turned down or given up: until then there is no other work and no meeting. */
+	bool IsWorldOpen() const;
+	/** A chapter, or the big job of the small game: a gold star and the word STORY. */
+	bool IsMainWork(const FBCMissionDef& Def) const;
+	FBCUIJobCard GetCard(const FBCMissionDef& Def) const;
 	/** Within three hours of the hour the mission is written for. Any machine. */
 	bool IsMissionHour(const FBCMissionDef& Def) const;
 	void AnswerWait(APlayerState* Player, int32 Serial, bool bAgree);
@@ -306,6 +313,10 @@ private:
 	// Local
 	FName LocalOffer;
 	FName Tracked;
+	/** Since when nothing has happened in the step the player is at: then its second sentence helps. This machine only. */
+	mutable uint32 StuckAt = 0;
+	mutable double StuckSince = 0.0;
+	mutable double StuckNear = 0.0;
 	TSet<int32> AnsweredInvites;
 	TSet<int32> SeenResults;
 	FName AnsweredChapter;

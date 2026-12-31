@@ -43,7 +43,7 @@ const found=[];let texts=0;
 const own=(o,w)=>{let[a,b]=w;const S=v=>{if(v!=null&&v>a)a=v},E=v=>{if(v!=null&&v<b)b=v};for(const q of[o,o.when,o.requires].filter(q=>q&&typeof q==='object')){if(typeof q.from==='string')S(day(q.from));if(typeof q.since==='string')S(day(q.since));for(const k of['before','until'])if(typeof q[k]==='string')E(day(q[k]));if(typeof q.after==='string'&&missionDay.has(q.after))S(missionDay.get(q.after));S(q.afterDay);S(q.minDay);E(q.beforeDay);for(const m of q.missions||[])S(missionDay.get(m))}return[a,b]};
 const go=(o,w,f,id,key)=>{if(typeof o==='string'){if(o.length<12||key==='id')return;texts++;for(const[name,re,first,last,why]of RULES){if(!re.test(o))continue;const a=first?day(first):null,b=last?day(last):null;if((a!=null&&w[0]<a)||(b!=null&&w[1]>b))found.push([name,f,id,iso(w[0])+'..'+iso(w[1]),o,why])}return}
  if(!o||typeof o!=='object')return;if(Array.isArray(o)){if(o.length>=2&&typeof o[0]==='string'&&/^\w+$/.test(o[0])&&typeof o[1]==='string'){go(o[0]+': '+o[1],w,f,id);o.slice(2).forEach(x=>go(x,w,f,id));return}o.forEach(x=>go(x,w,f,id));return}
- const v=own(o,w);for(const[k,x]of Object.entries(o))if(!['when','requires','key','at'].includes(k))go(x,v,f,o.id&&!id?o.id:id,k)};
+ const v=own(o,w);for(const[k,x]of Object.entries(o))if(!['when','requires','key','at','history'].includes(k)) /* history: told after the chapter, src/content/missions/_story_history.js */ go(x,v,f,o.id&&!id?o.id:id,k)};
 for(const[f,m]of mods)for(const x of[].concat(m))if(!(x?.kind==='story'&&x.stages&&x.requires?.afterDay==null))go(x,[0,9999],f,null);
 const show=found.filter(x=>!right(x)).filter(x=>!filter||x[0]===filter||x[1].startsWith(filter));
 const by={};for(const x of show)(by[x[0]]||=[]).push(x);

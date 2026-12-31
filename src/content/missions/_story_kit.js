@@ -75,7 +75,7 @@ const rememberedDay=t=>{const d=/^\d+ \w+ 1930$/.test(t)?(Date.parse(t+' UTC')-D
 let FRIENDS;
 // Second tasks for friends: _friends.js. Each goes to the first stage from here on whose objective begins with those words.
 const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=0;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>=i&&(start[0]==='"'?s.lines?.[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){bad(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
-export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(m)})};
+export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(Object.assign(m,{id}))})};
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};

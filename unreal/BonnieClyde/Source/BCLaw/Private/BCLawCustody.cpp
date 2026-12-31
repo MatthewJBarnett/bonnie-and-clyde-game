@@ -85,7 +85,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	{
 		Man->Order(EBCManTask::Hold, FVector::ZeroVector, Outlaw.Pawn.Get());
 	}
-	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("You have led us a dance. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
+	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("We've been looking for you for a long time. Turn round.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
 	Law.Say(FString(), Law.GetWorld()->GetGameState() && Law.GetWorld()->GetGameState()->PlayerArray.Num() > 1 ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
 }
@@ -146,14 +146,14 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 			const float Odds = FMath::Clamp(0.78f - Outlaw.OfficersKilled * 0.04f, 0.1f, 0.95f);
 			if (FMath::FRand() < Odds)
 			{
-				Officer->Say(TEXT("Funny, my eyes ain't what they were. Be over the county line by supper."));
+				Officer->Say(TEXT("All right, I'll say that I didn't see you. Leave this county today."));
 				Release(Outlaw);
 				Outlaw.SafeUntil = Law.Now() + 6.0;
 				Outlaw.SettledUntilDay = Law.Day() + 0.25;
 				Law.ClearOutlaw(Outlaw, false, false);
 				return;
 			}
-			Officer->Say(TEXT("You think I'm for sale? That's one more charge, friend."));
+			Officer->Say(TEXT("I don't take bribes. Now you're under arrest for that too."));
 			Outlaw.Fine += 2000;
 		}
 	}
@@ -175,7 +175,7 @@ void FBCLawCustody::Choose(FBCOutlaw& Outlaw, EBCArrestChoice Choice)
 		}
 		if (Officer)
 		{
-			Officer->Say(TEXT("Oh no you don't."));
+			Officer->Say(TEXT("Stop that! You're not getting away."));
 		}
 		Outlaw.Fine += 1000;
 	}
@@ -212,14 +212,14 @@ bool FBCLawCustody::Bribe(FBCOutlaw& Outlaw, FBCLawMan* Officer)
 	++Outlaw.Bribes;
 	if (FMath::FRand() < FMath::Clamp(0.78f - Outlaw.OfficersKilled * 0.04f, 0.1f, 0.95f))
 	{
-		Officer->Say(TEXT("I never saw this motor car. Go on."));
+		Officer->Say(TEXT("All right, I didn't see this car. Drive on."));
 		Outlaw.SafeUntil = Time + 6.0;
 		Outlaw.SettledUntilDay = Law.Day() + 0.25;
 		Law.ClearOutlaw(Outlaw, false, false);
 	}
 	else
 	{
-		Officer->Say(TEXT("You think I'm for sale?"));
+		Officer->Say(TEXT("I don't take bribes."));
 		Law.Witnesses().Record(BCLawTables::GetCrime(TEXT("bribery")), Outlaw, Officer->Pawn.Get(), Pawn->GetActorLocation(), 1.f, NAME_None);
 	}
 	return true;
@@ -244,7 +244,7 @@ bool FBCLawCustody::GreaseDesk(FBCOutlaw& Outlaw, FName StationId)
 	{
 		Outlaw.Memory.Remove(Outlaw.Region);
 		Outlaw.Bulletin = FBCLawBulletin();
-		Law.Say(TEXT("Desk sergeant"), TEXT("That file? Must have fell behind the cabinet."), Outlaw.Id);
+		Law.Say(TEXT("Desk sergeant"), TEXT("I've taken your file out of the cabinet. Nobody will find it."), Outlaw.Id);
 		return true;
 	}
 	Law.Say(FString(), TEXT("Not enough money."), Outlaw.Id);
@@ -484,7 +484,7 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 	Outlaw.SafeUntil = Law.Now() + (bEscaped ? 3.0 : 20.0);
 	// The papers of the arrest lie in this very house. Without a day of grace the first officer at the door would take them back inside.
 	Outlaw.SettledUntilDay = bEscaped ? -1.0 : Law.Day() + 1.0;
-	Law.Say(bEscaped ? FString() : FString(TEXT("Turnkey")), Words, Outlaw.Id);
+	Law.Say(bEscaped ? FString() : FString(TEXT("Jailer")), Words, Outlaw.Id);
 	APawn* Pawn = Outlaw.Pawn.Get();
 	if (!Pawn)
 	{
@@ -531,11 +531,11 @@ void FBCLawCustody::JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 	case EBCJailChoice::PayFine:
 		if (Law.TakeMoney(Outlaw, Outlaw.Fine, TEXT("fine")))
 		{
-			WalkOut(Outlaw, false, TEXT("Paid in full. Mind the step."));
+			WalkOut(Outlaw, false, TEXT("You've paid your fine. You can go."));
 		}
 		else
 		{
-			Law.Say(TEXT("Turnkey"), TEXT("Not enough here to buy you a hot meal."), Outlaw.Id);
+			Law.Say(TEXT("Jailer"), TEXT("That isn't enough money to pay your fine."), Outlaw.Id);
 		}
 		break;
 	case EBCJailChoice::BribeTurnkey:
@@ -550,11 +550,11 @@ void FBCLawCustody::JailChoice(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 				if (FMath::FRand() < 0.7f)
 				{
 					// He forgot to turn the key. It still counts as a break if anyone sees.
-					WalkOut(Outlaw, true, TEXT("The turnkey dropped his keys and went for coffee."));
+					WalkOut(Outlaw, true, TEXT("The jailer has left his keys for you and gone away."));
 				}
 				else
 				{
-					Law.Say(TEXT("Turnkey"), TEXT("Much obliged. What money?"), Outlaw.Id);
+					Law.Say(TEXT("Jailer"), TEXT("Thank you. I won't tell anybody that you paid me."), Outlaw.Id);
 				}
 			}
 		}
@@ -641,7 +641,7 @@ bool FBCLawCustody::Free(FBCOutlaw& Rescuer, FBCOutlaw& Prisoner)
 	Law.Witnesses().RecordHelp(Rescuer, Prisoner, 0.9f, Body->GetActorLocation());
 	if (Prisoner.Custody == EBCCustody::Jailed)
 	{
-		WalkOut(Prisoner, true, TEXT("The door is open. Run."));
+		WalkOut(Prisoner, true, TEXT("The cell door is open. Run!"));
 		return true;
 	}
 	if (FBCLawMan* Officer = Law.Director().FindMan(Prisoner.Captor.Get()))
@@ -665,7 +665,7 @@ void FBCLawCustody::OnBlast(const FVector& Where, float Metres)
 	}
 	for (FBCOutlaw* Outlaw : Out)
 	{
-		WalkOut(*Outlaw, true, TEXT("The wall is down. Run."));
+		WalkOut(*Outlaw, true, TEXT("There is a hole in the wall. Run!"));
 	}
 }
 
@@ -723,14 +723,14 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 	if (Outlaw.CellDoor != 0 && FVector::Dist2D(Outlaw.Pawn->GetActorLocation(), Outlaw.CellPlace) > 900.0 && Law.Now() - Outlaw.HeldSince > GetDefault<UBCLawSettings>()->HeldSeconds + 15.0)
 	{
 		// Somebody forced the lock, and out they went.
-		WalkOut(Outlaw, true, TEXT("Out. Don't look back."));
+		WalkOut(Outlaw, true, TEXT("You are out of the jail. Keep running!"));
 		return;
 	}
 	TickBooking(Outlaw, DeltaTime);
 	Outlaw.SentenceLeft -= DeltaTime;
 	if (Outlaw.SentenceLeft <= 0.f)
 	{
-		WalkOut(Outlaw, false, TEXT("Time served. Try honest work."));
+		WalkOut(Outlaw, false, TEXT("Your time in jail is over. You can go."));
 		return;
 	}
 	Outlaw.RoundIn -= DeltaTime;
@@ -740,7 +740,7 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 		Outlaw.PinsSet = FMath::Max(0, Outlaw.PinsSet - 2);
 		Outlaw.PinProgress = 0.f;
 		Outlaw.SentenceLeft = FMath::Min(Outlaw.SentenceLeft + 15.f, GetDefault<UBCLawSettings>()->MaxSentence);
-		Law.Say(TEXT("Turnkey"), TEXT("What have you got there? Hand it over."), Outlaw.Id);
+		Law.Say(TEXT("Jailer"), TEXT("What's that in your hand? Give it to me."), Outlaw.Id);
 	}
 	if (Outlaw.RoundIn <= -4.f)
 	{
@@ -763,7 +763,7 @@ void FBCLawCustody::SetPin(FBCOutlaw& Outlaw)
 {
 	if (++Outlaw.PinsSet >= BCLawJail::Pins)
 	{
-		WalkOut(Outlaw, true, TEXT("The bolt gives. Walk, don't run."));
+		WalkOut(Outlaw, true, TEXT("You picked the lock. Walk out quietly."));
 	}
 }
 

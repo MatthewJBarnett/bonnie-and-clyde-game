@@ -54,9 +54,9 @@ namespace
 		return Lines[Random.RandHelper(Num)];
 	}
 
-	const TCHAR* const ComplyLines[] = { TEXT("Please. I have a family."), TEXT("Take it, just take it."), TEXT("Do not shoot!"), TEXT("Lord have mercy."), TEXT("All right, all right!") };
-	const TCHAR* const VaultLines[] = { TEXT("I will open it. Keep that thing off me."), TEXT("My hands are shaking. Give me a moment.") };
-	const TCHAR* const RefuseLines[] = { TEXT("Then shoot me. It is not my money to give."), TEXT("I do not know the combination, mister.") };
+	const TCHAR* const ComplyLines[] = { TEXT("Please. I have a family."), TEXT("Take the money. Just don't hurt anybody."), TEXT("Don't shoot! I'm doing what you say."), TEXT("All right! I'm not moving."), TEXT("My hands are up. Please don't shoot.") };
+	const TCHAR* const VaultLines[] = { TEXT("I'll open it. Please point that gun somewhere else."), TEXT("My hands are shaking. Give me a moment.") };
+	const TCHAR* const RefuseLines[] = { TEXT("No. It isn't my money, so I can't give it to you."), TEXT("I don't know the combination. Only the manager knows it.") };
 
 	bool IsAble(const AActor* Actor)
 	{
@@ -439,12 +439,12 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 		{
 			if (IBCMinigameService::Get(this))
 			{
-				AddRob(Out, TEXT("rob_crack_game"), TEXT("Work the dial"), 0.f, -5).Range = 170.f;
+				AddRob(Out, TEXT("rob_crack_game"), TEXT("Open the safe by the dial"), 0.f, -5).Range = 170.f;
 			}
 			else
 			{
 				const bool bListen = !UBCEconomySubsystem::WalletOf(By) ? false : !UBCEconomySubsystem::WalletOf(By)->FindTool(TEXT("listen")).IsNone();
-				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Work the dial"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
+				FBCInteractOption& Crack = AddRob(Out, TEXT("rob_crack"), TEXT("Open the safe by the dial"), (9.f + 4.f * Profile->Hardness) * (bListen ? 0.7f : 1.f) / Deft, -5);
 				Crack.Clip = TEXT("crack_safe");
 				Crack.Range = 170.f;
 			}
@@ -464,7 +464,7 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	{
 		if (View->LoadsLeft > 0)
 		{
-			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Clear it out"), Profile->LoadSeconds / Deft, -7);
+			FBCInteractOption& Load = AddRob(Out, TEXT("rob_load"), Profile->bSacks ? TEXT("Fill a sack") : TEXT("Take what is inside"), Profile->LoadSeconds / Deft, -7);
 			Load.Clip = TEXT("grab_money");
 			Load.Range = 180.f;
 		}
@@ -598,7 +598,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 			{
 				Fires->StartFire(By->GetActorLocation() + By->GetActorForwardVector() * 90.f - FVector(0.f, 0.f, 80.f), 45.f, 14.f, By);
 			}
-			OutMessage = FText::FromString(TEXT("There go the mortgages. Somebody will eat better this winter"));
+			OutMessage = FText::FromString(TEXT("The mortgage books are burning. The bank cannot take these people's farms now."));
 			bOutWorked = true;
 		}
 	}
@@ -658,7 +658,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		}
 		if (Robbery->Safe == EBCSafeState::TimeLocked)
 		{
-			Say(Pawn, TEXT("It is on a time lock! I swear to you, nobody can open it!"));
+			Say(Pawn, TEXT("There's a clock in the lock. Nobody can open the safe before it lets us!"));
 			bOutWorked = true;
 			return true;
 		}
@@ -1928,7 +1928,7 @@ void UBCRobberySubsystem::TickQuiet(FBCRobbery& Robbery, float DeltaTime)
 				Person.Time = 0.f;
 				if (bCaught && Person.bManager)
 				{
-					Say(Person.Pawn.Get(), TEXT("You are no examiner. Guard!"));
+					Say(Person.Pawn.Get(), TEXT("You aren't from the state at all. Guard!"));
 				}
 			}
 			bDirty = true;
@@ -2154,7 +2154,7 @@ void UBCRobberySubsystem::Raise(FBCRobbery& Robbery, EBCAlarm Kind)
 		{
 			if (const APawn* Mate = UBCEconomySubsystem::PersonOf(Member.Player))
 			{
-				GetThings()->Notify(Mate, FText::FromString(bHeard ? TEXT("They know! Move!") : TEXT("Somebody touched the wire. They are coming")), true);
+				GetThings()->Notify(Mate, FText::FromString(bHeard ? TEXT("The alarm is ringing. The police are coming!") : TEXT("Somebody has called the police without a sound. They are coming!")), true);
 			}
 		}
 	}

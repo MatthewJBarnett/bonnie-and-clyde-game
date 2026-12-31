@@ -1262,7 +1262,7 @@ void UBCBrainComponent::RecognisedOutlaw(APawn* Outlaw, float Fame, float Public
 		const int32 Lawmen = Perception->CountLaw(Person->GetActorLocation(), 13000.f, Where);
 		if (Lawmen > 0)
 		{
-			Words.Add(TEXT("{n}"), Lawmen > 1 ? FString::FromInt(Lawmen) : TEXT("A couple of"));
+			Words.Add(TEXT("{n}"), Lawmen > 1 ? FString::FromInt(Lawmen) : TEXT("one or two"));
 			Words.Add(TEXT("{dir}"), UBCPerceptionSubsystem::GetCompass(Person->GetActorLocation(), Where));
 			Say(TEXT("warn"), 1.f, Words);
 		}

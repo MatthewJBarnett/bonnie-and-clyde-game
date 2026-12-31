@@ -569,11 +569,11 @@ void FBCLawCustody::TalkToNeighbour(FBCOutlaw& Outlaw)
 		if (Subject == 3 && !Desk.bBlade)
 		{
 			Desk.bOffer = true;
-			Tell(TEXT("There is half a hacksaw blade in my shoe. Five dollars, and I never saw you."));
+			Tell(TEXT("I have a piece of a saw blade in my shoe. You can have it for five dollars."));
 			return;
 		}
 	}
-	Tell(TEXT("That is all I know, and I have been here since Easter."));
+	Tell(TEXT("That's all I know."));
 }
 
 void FBCLawCustody::CallOut(FBCOutlaw& Outlaw)

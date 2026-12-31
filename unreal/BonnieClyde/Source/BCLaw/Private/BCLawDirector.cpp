@@ -970,7 +970,7 @@ void FBCLawDirector::StateLine(const FBCOutlaw& Outlaw, FName From)
 		{
 			if (Man.IsValid() && Man->IsActive())
 			{
-				Man->Say(FMath::RandBool() ? TEXT("State line! Pull up! He's out of our hands.") : TEXT("Damn it! That's as far as we go."));
+				Man->Say(FMath::RandBool() ? TEXT("That's the state line! We have to stop here!") : TEXT("They've left the state! We can't follow them!"));
 				break;
 			}
 		}

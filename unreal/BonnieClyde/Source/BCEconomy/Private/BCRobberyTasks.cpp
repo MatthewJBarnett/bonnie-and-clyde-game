@@ -293,7 +293,10 @@ void UBCRobberySubsystem::TickPosts(FBCRobbery& Robbery, float DeltaTime)
 		if (Car && Cast<IBCVehicleInterface>(Car) && Cast<IBCVehicleInterface>(Car)->GetOccupant(0) == Pawn && Car->GetVelocity().SizeSquared() < FMath::Square(200.0))
 		{
 			// Fifteen seconds at the wheel, and the oil is thin.
-			Robbery.ReadyCar = Robbery.ReadyCar.IsValid() ? Robbery.ReadyCar : MakeWeakObjectPtr(const_cast<AActor*>(Car));
+			if (!Robbery.ReadyCar.IsValid())
+			{
+				Robbery.ReadyCar = const_cast<AActor*>(Car);
+			}
 			Robbery.WarmFor += Robbery.ReadyCar.Get() == Car ? DeltaTime : 0.f;
 		}
 	}

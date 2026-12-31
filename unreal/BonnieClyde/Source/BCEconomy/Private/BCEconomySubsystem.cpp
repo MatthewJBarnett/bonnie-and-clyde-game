@@ -1914,7 +1914,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			}
 			else if (Law && Law->GetHeat(PlayerOf(By)) >= 1.f && IsKnownHere(By))
 			{
-				Split.Refusal = FText::FromString(TEXT("Not with the law on your heels"));
+				Split.Refusal = FText::FromString(TEXT("Not while the police are looking for you"));
 			}
 		}
 		return;

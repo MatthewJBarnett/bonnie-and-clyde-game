@@ -3,6 +3,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "BCMarshalSubsystem.generated.h"
 
+class APawn;
 struct FBCEvent;
 
 /**

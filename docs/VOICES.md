@@ -75,6 +75,24 @@ Lines that have never been recorded: the marshal, and what happens in shops. **N
 | Marshal Tom Ledbetter | quiet, a small warning | It's a quiet town, and I want to keep it that way. | `BCMarshalSubsystem.cpp` |
 | Marshal Tom Ledbetter | shouting down the street | That's the alarm! Everybody get off the street! | `BCMarshalSubsystem.cpp` |
 | Mrs. Pruitt, a customer | screaming, running out | Help! They are robbing the shop! | `BCRobberySubsystem.cpp` |
+| A farmer | annoyed, then shrugs | Closed again? All right. I'll come back tomorrow. | `posts.js`, farmer |
+| A farmer | sees the guns, shouts | What's going on here? Help! It's a robbery! | `posts.js`, farmer |
+| A customer | whispering | If we both run at the same time, they can't stop us. | `posts.js`, whisper |
+| A customer | caught | All right, all right. I'm quiet. | `posts.js`, whisper |
+| A customer | shouting | Now! Run! | `posts.js`, whisper |
+| A policeman, or Marshal Tom Ledbetter | calm, curious | It's very quiet over there. I'll go and have a look. | `posts.js`, officer |
+| A policeman, or Marshal Tom Ledbetter | friendly | Of course. Show me where it is. | `posts.js`, officer |
+| A policeman, or Marshal Tom Ledbetter | ordering, loud | Drop your guns! This is a robbery! | `posts.js`, officer |
+| A customer, older | short of breath | I can't breathe. Please, I have a weak heart. | `posts.js`, faint |
+| A customer, older | relieved | Thank you. That's better. | `posts.js`, faint |
+| A customer, older | panicking | I have to get out of here! | `posts.js`, faint |
+| A woman from the town | a little disappointed | Oh. Then I'll buy my bread first. | `posts.js`, widow |
+| A woman from the town | screaming | Oh, no! They have guns! Help! | `posts.js`, widow |
+| A customer | half aloud, angry | There are only a few of them. Somebody should do something. | `posts.js`, hero |
+| A customer | gives up | You're right. It isn't my money. | `posts.js`, hero |
+| A customer | shouting, running | I'm going for help! | `posts.js`, hero |
+| A bank clerk | very pleased | With pay? That's never happened before. Thank you! | `posts.js`, clerk_late |
+| A bank clerk | shouting | Oh, no. Robbers! Help! | `posts.js`, clerk_late |
 
 ## To record again
 **RECORDING LIST FINAL: 50 lines** (31 December 2026). All of them are lines of the main story. The list is made from `story_lines.json` and agrees with `voices-check.mjs`. If anybody changes a spoken line of the story later, the list is no longer final: run both scripts and make it again.

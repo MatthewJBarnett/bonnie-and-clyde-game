@@ -1332,11 +1332,12 @@ bool ABCMissionRun::TickEnter(const FBCStageDef& Stage, float DeltaSeconds)
 
 // ---------------------------------------------------------------- scenes
 
-static void BCTurnTo(AActor* Person, const AActor* Shown)
+/** Left: degrees past them to the left, so that whoever is looked at stands clear of the player's own shoulder. */
+static void BCTurnTo(AActor* Person, const AActor* Shown, double Left = 0.0)
 {
 	if (IBCCharacterInterface* Body = Shown ? Cast<IBCCharacterInterface>(Person) : nullptr)
 	{
-		Body->TeleportCharacter(Person->GetActorLocation(), FRotator(0.0, (Shown->GetActorLocation() - Person->GetActorLocation()).Rotation().Yaw, 0.0));
+		Body->TeleportCharacter(Person->GetActorLocation(), FRotator(0.0, (Shown->GetActorLocation() - Person->GetActorLocation()).Rotation().Yaw - Left, 0.0));
 	}
 }
 
@@ -1647,7 +1648,7 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 		{
 			AActor* Shown = FindActor(Stage.Shots[Current].ActKey);
 			// Out of the picture the two turn to whoever it shows: one plays on from there, looking at them.
-			BCTurnTo(FindActor(TEXT("player")), Shown);
+			BCTurnTo(FindActor(TEXT("player")), Shown, 3.0);
 			BCTurnTo(FindActor(TEXT("partner")), Shown);
 			Gesture(Shown, Stage.Shots[Current].ActClip, nullptr);
 		}
@@ -1662,7 +1663,7 @@ void ABCMissionRun::EndScene()
 	{
 		// Skipped before the last picture: they turn all the same.
 		const AActor* Shown = FindActor(Stage->Shots.Last().ActKey);
-		BCTurnTo(FindActor(TEXT("player")), Shown);
+		BCTurnTo(FindActor(TEXT("player")), Shown, 3.0);
 		BCTurnTo(FindActor(TEXT("partner")), Shown);
 	}
 	Scene = FBCMissionScene();

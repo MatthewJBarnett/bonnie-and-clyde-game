@@ -28,6 +28,7 @@
 #include "Engine/StaticMesh.h"
 #include "Camera/PlayerCameraManager.h"
 #include "BCReady.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
@@ -346,6 +347,16 @@ void ABCNPCCharacter::Say(const FString& Line)
 	{
 		// Never two at once: what is only called in the street is not worth it.
 		return;
+	}
+	if (!To && Identity.Faction != EBCAIFaction::Police && BCTestMap::IsTownGame(GetWorld()))
+	{
+		// While the job is told, or the guard and the clerk answer a robbery, nobody cries into their words. The police still give their orders.
+		const IBCMissionsInterface* Jobs = IBCMissionsInterface::Get(this);
+		FBCAIPlayer Near;
+		if (Jobs && GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(GetActorLocation(), Near) && FVector::Dist(Near.Position, GetActorLocation()) < 2500.0 && Jobs->IsListening(Near.State))
+		{
+			return;
+		}
 	}
 	Speech.To = To;
 	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line), To != nullptr) ? Kind : NAME_None;

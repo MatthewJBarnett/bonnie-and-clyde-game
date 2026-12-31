@@ -31,7 +31,7 @@
        "look": {
         "x": -709.6,
         "z": 61.5,
-        "dy": 2.4
+        "dy": 4
        },
        "fov": 36,
        "move": [
@@ -89,9 +89,9 @@
         "spawn": "player"
        },
        "from": [
-        -0.4,
-        1.75,
-        -0.5
+        3.1,
+        1.9,
+        -1.2
        ],
        "look": {
         "spawn": "giver_bk_grapevine"

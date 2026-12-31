@@ -307,6 +307,11 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		}
 		// One thing at a time: the Ford has its mark as soon as the job needs it, so nobody is told of it on the way to Knuckles Doyle.
 		First.Lines = 2;
+		if (FVector::Dist2D(Offer->Position, Hud.Place) < 4000.0)
+		{
+			// The scene has just shown him, and his mark is before one's eyes. The keys for walking are what is needed now.
+			return false;
+		}
 		// Who and where stands under NOW all the time. Here only how one gets there.
 		PutHint(TEXT("town_work"), TEXT("Follow the yellow line on the map."), 6.f);
 	}

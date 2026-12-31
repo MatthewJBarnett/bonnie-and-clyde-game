@@ -193,7 +193,7 @@ void ABCPartnerController::Think()
 	if (!Movement->IsBCMode(EBCMoveMode::Cover))
 	{
 		// Without cover nobody stands upright before a gun.
-		const bool bUnderFire = bFighting && Enemy.IsValid() && FVector::DistSquared(Enemy->GetActorLocation(), Me->GetActorLocation()) > FMath::Square(500.0);
+		const bool bUnderFire = bFighting && !bSteering && Boss->GetVelocity().SizeSquared2D() < FMath::Square(250.0) && Enemy.IsValid() && FVector::DistSquared(Enemy->GetActorLocation(), Me->GetActorLocation()) > FMath::Square(500.0);
 		Movement->bWantsToCrouch = bUnderFire || (Boss->bIsCrouched && !bFighting);
 	}
 
@@ -225,7 +225,9 @@ void ABCPartnerController::Think()
 		{
 			break;
 		}
-		if (bFighting && Distance < 1800.f)
+		// Whoever runs from the police is not left alone by a partner who stays and shoots.
+		const bool bLeaves = Distance > 500.f && Boss->GetVelocity().SizeSquared2D() > FMath::Square(250.0);
+		if (bFighting && !bLeaves && Distance < 1800.f)
 		{
 			Halt();
 			if (!Me->IsInCover() && Movement->CanTakeCover())
@@ -479,6 +481,22 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 {
 	const ABCCharacter* Boss = GetLeaderCharacter();
 	AActor* BossCar = Boss ? Boss->GetSeat().Vehicle.Get() : nullptr;
+	if (const UBCVehicleServiceBase* Service = Boss && !BossCar ? UBCVehicleServiceBase::Get(GetWorld()) : nullptr)
+	{
+		// They count as seated only when the door is shut. By then a player has driven off already.
+		TArray<APawn*> All;
+		Service->GetVehicles(All);
+		for (APawn* One : All)
+		{
+			const IBCVehicleInterface* Car = One && FVector::DistSquared(One->GetActorLocation(), Boss->GetActorLocation()) < FMath::Square(700.0) ? Cast<IBCVehicleInterface>(One) : nullptr;
+			const int32 Theirs = Car ? Car->FindSeatOf(Boss) : INDEX_NONE;
+			if (Theirs != INDEX_NONE && (Car->GetSeatPhase(Theirs) == EBCSeatPhase::Entering || Car->GetSeatPhase(Theirs) == EBCSeatPhase::HotWiring))
+			{
+				BossCar = One;
+				break;
+			}
+		}
+	}
 	AActor* MyCar = Me.GetSeat().Vehicle;
 	if (MyCar)
 	{
@@ -498,6 +516,12 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 		return false;
 	}
 	IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(BossCar);
+	if (Vehicle && Vehicle->FindSeatOf(&Me) != INDEX_NONE)
+	{
+		// Getting in.
+		Halt();
+		return true;
+	}
 	const int32 Seat = Vehicle ? ChooseSeat(Me, *Vehicle) : INDEX_NONE;
 	if (Seat == INDEX_NONE)
 	{
@@ -505,9 +529,15 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 	}
 	Me.SetWantsCover(false);
 	bNoHops = true;
+	// Upright and running, not crouched with the gun up as in the fight a moment ago.
+	EnemyTime = 0.f;
+	HandleEnemy(Me);
+	Me.GetBCMovement()->bWantsToCrouch = false;
 	const FVector Door = Vehicle->GetDoorTransform(Seat).GetLocation();
 	const double Distance = FVector::DistXY(Door, Me.GetActorLocation());
-	if (Distance < 230.0)
+	const FTransform Where = BossCar->GetActorTransform();
+	const bool bSameSide = Where.InverseTransformPosition(Door).Y * Where.InverseTransformPosition(Me.GetActorLocation()).Y >= 0.0;
+	if (Distance < 230.0 && (bSameSide || Distance < 110.0))
 	{
 		Halt();
 		Vehicle->TryEnter(&Me, Seat);
@@ -541,7 +571,8 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 		// The car drives off, or waits far away. Nobody runs after it through the whole town: they stay, and sit in it as soon as nobody sees them go.
 		Halt();
 		IBCLawVehicleInterface* Seats = Cast<IBCLawVehicleInterface>(BossCar);
-		if (Seats && Distance > 1500.0 && !BCSight::IsSeen(GetWorld(), Me.GetActorLocation() - FVector(0.0, 0.0, 92.0)))
+		// Two steps from the door as it sets off: they make it. From farther away only when nobody sees them vanish.
+		if (Seats && (Distance < 250.0 || !BCSight::IsSeen(GetWorld(), Me.GetActorLocation() - FVector(0.0, 0.0, 92.0))))
 		{
 			Seats->SeatLawPawn(&Me, Seat);
 		}
@@ -559,7 +590,7 @@ bool ABCPartnerController::HandleEnemy(ABCCharacter& Me)
 	const bool bGaveUp = Mind && (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held || Mind->GetBehavior() == EBCAIBehavior::Cower || Mind->GetBehavior() == EBCAIBehavior::Flee);
 	const ABCCharacter* Boss = GetLeaderCharacter();
 	const IBCLawInterface* Law = Boss ? IBCLawInterface::Get(GetWorld()) : nullptr;
-	if (Boss && (Boss->GetCondition() == EBCCondition::Surrendered || (Law && Boss->GetPlayerState() && Law->GetCustody(Boss->GetPlayerState()) != EBCCustody::Free)))
+	if (Boss && (Boss->GetCondition() == EBCCondition::Surrendered || Boss->GetCondition() == EBCCondition::Dead || (Law && Boss->GetPlayerState() && Law->GetCustody(Boss->GetPlayerState()) != EBCCustody::Free)))
 	{
 		EnemyTime = 0.f;
 	}

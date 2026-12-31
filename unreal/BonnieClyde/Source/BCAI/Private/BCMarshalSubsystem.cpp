@@ -17,6 +17,7 @@
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 
@@ -207,6 +208,7 @@ void UBCMarshalSubsystem::Greet()
 	IBCAIPerson* Person = Cast<IBCAIPerson>(Marshal.Get());
 	const IBCAIService* Eyes = IBCAIService::Get(this);
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	const IBCMissionsInterface* Jobs = IBCMissionsInterface::Get(this);
 	if (!Person || SaidFor > 0.f || Person->GetEnemyActor())
 	{
 		return;
@@ -215,7 +217,8 @@ void UBCMarshalSubsystem::Greet()
 	{
 		const APawn* Body = Player ? Player->GetPawn() : nullptr;
 		const IBCAITarget* Seen = Cast<IBCAITarget>(Body);
-		if (!Body || !Seen || Seen->IsGunOut() || Seen->IsMasked() || Seen->IsDowned() || (Law && Law->GetHeat(Player) >= 1.f) || FVector::DistSquared(Body->GetActorLocation(), Marshal->GetActorLocation()) > FMath::Square(420.0)
+		// His good morning waits until somebody else has finished talking to them.
+		if (!Body || !Seen || (Jobs && Jobs->IsListening(Player)) || Seen->IsGunOut() || Seen->IsMasked() || Seen->IsDowned() || (Law && Law->GetHeat(Player) >= 1.f) || FVector::DistSquared(Body->GetActorLocation(), Marshal->GetActorLocation()) > FMath::Square(420.0)
 			|| (Eyes && !const_cast<IBCAIService*>(Eyes)->CanSee(Marshal.Get(), Body, 600.f)))
 		{
 			continue;

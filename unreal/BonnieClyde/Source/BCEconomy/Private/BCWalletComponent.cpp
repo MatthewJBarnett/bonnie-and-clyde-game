@@ -7,11 +7,13 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCRobberySubsystem.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -533,6 +535,12 @@ bool UBCWalletComponent::GetUIObjective(const APlayerController* Player, FBCUIOb
 		return false;
 	}
 	const float Time = static_cast<float>(Game->GetServerWorldTimeSeconds());
+	const IBCLawPlayerInterface* File = IBCLawPlayerInterface::Get(Player->PlayerState);
+	if (Mine->Phase == EBCRobberyPhase::Getaway && Mine->LawAt <= Time && BCTestMap::IsTownGame(GetWorld()) && !(File && File->GetStars() >= 1.f))
+	{
+		// Nobody is after them, or no longer: "Get away" would lead nowhere for up to four minutes, and hide the next goal.
+		return false;
+	}
 	Out.Title = Mine->Name;
 	Out.Text = Mine->Phase == EBCRobberyPhase::Getaway ? TEXT("Get *away*")
 		: Mine->Safe == EBCSafeState::Fuse ? TEXT("Get back from the *dynamite*")

@@ -10455,9 +10455,9 @@
       "cam": {
        "at": "grapevine_bank",
        "from": [
-        16,
+        25.9,
         3.2,
-        24
+        12.8
        ],
        "look": "grapevine_bank",
        "fov": 42,
@@ -11668,9 +11668,9 @@
       "cam": {
        "at": "dallas_hotel",
        "from": [
-        9,
+        0.3,
         5,
-        15
+        17.5
        ],
        "look": "dallas_hotel",
        "fov": 38
@@ -11692,9 +11692,9 @@
       "cam": {
        "at": "dallas_hotel",
        "from": [
-        5,
+        1.7,
         2.2,
-        12
+        12.9
        ],
        "look": "dallas_hotel",
        "fov": 30,
@@ -16433,9 +16433,9 @@
         "spawn": "lila_fontaine"
        },
        "from": [
-        1.8,
+        3,
         1.6,
-        2.4
+        0.4
        ],
        "look": {
         "spawn": "lila_fontaine"
@@ -19819,9 +19819,9 @@
       "cam": {
        "at": "plantation_house",
        "from": [
-        20,
+        32.2,
         7,
-        28
+        -12.1
        ],
        "look": "plantation_house",
        "fov": 42,
@@ -19868,9 +19868,9 @@
         "spawn": "doc_quarles"
        },
        "from": [
-        -1.8,
+        -2.6,
         1.4,
-        2
+        0.8
        ],
        "look": {
         "spawn": "doc_quarles"
@@ -19896,9 +19896,9 @@
         "spawn": "sweet"
        },
        "from": [
-        1.8,
+        -0.9,
         1.4,
-        2.1
+        2.6
        ],
        "look": {
         "spawn": "sweet"
@@ -22601,7 +22601,7 @@
     "lines": [
      [
       "opal",
-      "The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?"
+      "The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on January fourteenth?"
      ],
      [
       "arlo",
@@ -22690,7 +22690,7 @@
      ],
      [
       "arlo",
-      "On the ninth of February Captain Teller broke this shop's window himself. Then he made Moses Tate pay him two dollars and a quarter for it."
+      "On February ninth Captain Teller broke this shop's window himself. Then he made Moses Tate pay him two dollars and a quarter for it."
      ],
      [
       "dunning",
@@ -32554,9 +32554,9 @@
       "cam": {
        "at": "boise_city",
        "from": [
-        14,
+        4.1,
         5,
-        16
+        20.9
        ],
        "look": "boise_store",
        "fov": 38,
@@ -34432,9 +34432,9 @@
       "cam": {
        "at": "kansas_grain",
        "from": [
-        10,
+        6.6,
         1.2,
-        12
+        14.2
        ],
        "look": {
         "loc": "kansas_grain",
@@ -40255,9 +40255,9 @@
         "dz": 0
        },
        "from": [
-        7,
+        9.6,
         2,
-        11
+        8.8
        ],
        "look": {
         "loc": "revival_tent",
@@ -42277,9 +42277,9 @@
         "dz": 0
        },
        "from": [
-        7,
+        0.7,
         1.7,
-        6
+        9.2
        ],
        "look": {
         "spawn": "june"
@@ -48800,9 +48800,9 @@
       "cam": {
        "at": "boise_church",
        "from": [
-        24,
+        34.5,
         9,
-        26
+        -7.8
        ],
        "look": "boise_church",
        "fov": 42,
@@ -48826,9 +48826,9 @@
         "spawn": "pike"
        },
        "from": [
-        2.2,
+        3.2,
         1.9,
-        4.2
+        3.5
        ],
        "look": {
         "spawn": "pike"
@@ -54928,9 +54928,9 @@
         ]
        },
        "from": [
-        10.3,
+        20,
         3,
-        22.1
+        14
        ],
        "look": {
         "x": -577,
@@ -59813,9 +59813,9 @@
         ]
        },
        "from": [
-        -16,
+        -14.9,
         3,
-        2.3
+        6.4
        ],
        "look": {
         "x": 660,
@@ -81644,7 +81644,7 @@
     "say": [
      [
       "viola_crabtree",
-      "Mr. Crull took room two on the ninth of June, 1926. There was a terrible storm that night. He told me he had taken Slim's money and was leaving. Then he changed his mind. He said: \"I'll go back and give it to him.\""
+      "Mr. Crull took room two on June ninth, 1926. There was a terrible storm that night. He told me he had taken Slim's money and was leaving. Then he changed his mind. He said: \"I'll go back and give it to him.\""
      ],
      [
       "viola_crabtree",
@@ -84622,7 +84622,7 @@
      ],
      [
       "augusta_bell",
-      "One hundred and sixty people used to live here. On the ninth of May, 1884, they all left in one night, and never came back. Their supper was still on the tables."
+      "One hundred and sixty people used to live here. On May ninth, 1884, they all left in one night, and never came back. Their supper was still on the tables."
      ],
      [
       "clyde",
@@ -84727,7 +84727,7 @@
     "say": [
      [
       "bonnie",
-      "This is the mine's record book. \"May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed.\" And Miss Lowe signed it too.",
+      "This is the mine's record book. \"May seventh. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed.\" And Miss Lowe signed it too.",
       {
        "any": true
       }
@@ -85220,7 +85220,7 @@
    {
     "type": "ending",
     "id": "name",
-    "text": "Calico has a clean well and a school bell again. Every year on the ninth of May the mayor rings it ten times."
+    "text": "Calico has a clean well and a school bell again. Every year on May 9 the mayor rings it ten times."
    },
    {
     "type": "jump",
@@ -98998,7 +98998,7 @@
     "say": [
      [
       "The sheriff, on the line",
-      "Lottie? Get me the Dallas police. A boy at the pump house has seen a Ford V8 with false plates, a mile from your house. I think it's the Barrow gang."
+      "Lottie? Get me the Dallas police. A boy at the pump house has seen a Ford V-8 with false plates, a mile from your house. I think it's the Barrow gang."
      ],
      [
       "The sheriff, on the line",
@@ -103879,7 +103879,7 @@
      ],
      [
       "clem",
-      "April the ninth! That's Hattie's birthday!"
+      "April ninth! That's Hattie's birthday!"
      ]
     ]
    },
@@ -106827,7 +106827,7 @@
      ],
      [
       "bonnie",
-      "It's been against the law to own gold since the first of May. That's why he was hiding it.",
+      "It's been against the law to own gold since May first. That's why he was hiding it.",
       {
        "any": true
       }
@@ -108662,9 +108662,9 @@
         ]
        },
        "from": [
-        7,
+        11.3,
         1.8,
-        9
+        1.4
        ],
        "look": {
         "x": 1128,
@@ -110807,7 +110807,7 @@
     "opts": {
      "difficulty": 2,
      "label": "Copy the hand",
-     "text": "Paid in full, the first of November, and nothing owing."
+     "text": "Paid in full, November 1, and nothing owing."
     },
     "checkpoint": true,
     "timeLimit": 140,
@@ -116458,7 +116458,7 @@
    {
     "type": "ending",
     "id": "road",
-    "text": "It was broadcast on the first of June. Nine thousand people wrote to the station, and nearly all of them wanted a different ending."
+    "text": "It was broadcast on June 1. Nine thousand people wrote to the station, and nearly all of them wanted a different ending."
    },
    {
     "type": "jump",

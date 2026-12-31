@@ -18,6 +18,35 @@ enum class EBCMood : uint8
 	Count
 };
 
+/** One line as it is said: words and recording together, judged beforehand by moods.py. */
+struct FBCSaid
+{
+	EBCMood Mood = EBCMood::Calm;
+	/** 0 tired and soft, 4 as this person always speaks, 9 shouted. */
+	int32 Stress = 4;
+	/** What the words ask of the hands: p point, n shake of the head, y nod, s shrug, l lean in, a turn away. A dot: nothing. */
+	TCHAR Cue = TEXT('.');
+
+	/** How much of the face shows: a soft line does not twist it. */
+	float GetStrength() const { return 0.72f + 0.055f * static_cast<float>(Stress); }
+};
+
+/** Something hands or body do beside the words. */
+struct FBCGesture
+{
+	FName Clip;
+	/** How often in each mood. */
+	float Often[static_cast<int32>(EBCMood::Count)] = {};
+	int32 StressFrom = 0;
+	int32 StressTo = 9;
+	float Seconds = 2.f;
+	/** A way to stand, as long as the line lasts: hand on the hip, arms crossed. */
+	bool bHold = false;
+	/** Of the head alone: also close to a door or a counter. */
+	bool bHead = false;
+	TCHAR Cue = TEXT('.');
+};
+
 /** Weights of the shapes that players, partners and townspeople all have in their heads, and how the head is held. */
 struct FBCMoodFace
 {
@@ -38,8 +67,9 @@ namespace BCMood
 	inline constexpr double Reach = 1200.0;
 
 	BCCORE_API const FBCMoodFace& GetFace(EBCMood Mood);
-	/** The mood in which this line is said; calm for all that are not in the list. */
-	BCCORE_API EBCMood OfLine(const FString& Line);
+	/** How this line is said; calm and as always for all that are not in the list. */
+	BCCORE_API FBCSaid Read(const FString& Line);
+	BCCORE_API const TArray<FBCGesture>& GetGestures();
 	/** Somebody begins a line. Whoever hears it a moment later in NoticeVoice asks for its mood here: a laugh is catching. */
 	BCCORE_API void Say(EBCMood Mood);
 	BCCORE_API EBCMood Heard();

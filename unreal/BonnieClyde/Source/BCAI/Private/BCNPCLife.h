@@ -2,6 +2,7 @@
 
 #include "BCLipSync.h"
 #include "BCMood.h"
+#include "BCTalk.h"
 #include "BCNPCActs.h"
 #include "BCNPCAnimInstance.h"
 #include "Interfaces/BCAIInterface.h"
@@ -51,7 +52,9 @@ struct FBCNPCLife
 	FBCNPCProp Prop;
 	FBCLipSync Mouth;
 	/** Of the line they are saying. */
-	EBCMood LineMood = EBCMood::Calm;
+	FBCSaid Saying;
+	/** Hands and body beside the words. */
+	FBCTalk Hands;
 	double AmusedUntil = -1.0;
 	double HurtUntil = -1.0;
 	FBCNPCHabit Habit;

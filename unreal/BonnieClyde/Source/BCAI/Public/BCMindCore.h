@@ -30,7 +30,7 @@ namespace BCMind
 
 		/** Places first, then people in a fixed order, then FinishSetup. */
 		void Init(uint32 InSeed, const FContent* InContent, double Hours);
-		void AddPlace(FName Id, const FString& Name, FName Type, double X, double Z);
+		void AddPlace(FName Id, const FString& Name, FName Type, double X, double Z, const FString& Said = FString());
 		void PlacesDone();
 		FMind& Add(const FSeed& Seed);
 		void FinishSetup();

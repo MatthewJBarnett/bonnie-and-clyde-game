@@ -1325,14 +1325,14 @@
   "id": "tale:quiet",
   "key": "quiet",
   "weight": 22,
-  "text": "Nothing much happened to {n} for a season"
+  "text": "Nothing much happened to {n} for a few months"
  },
  {
   "kind": "tale",
   "id": "tale:changed",
   "key": "changed",
   "weight": 64,
-  "text": "{n} gave up {his} old plans from one day to the next"
+  "text": "{n} suddenly gave up {his} old plans"
  },
  {
   "kind": "tale",
@@ -1374,7 +1374,7 @@
   "id": "tale:stitched",
   "key": "stitched",
   "weight": 14,
-  "text": "{n} sat up until two, sewing clothes for the baby"
+  "text": "{n} sat up until two in the morning, sewing clothes for the baby"
  },
  {
   "kind": "tale",
@@ -1514,14 +1514,14 @@
   "id": "tale:ribbon_lost",
   "key": "ribbon_lost",
   "weight": 42,
-  "text": "{n} came second in the pie contest at {p}"
+  "text": "{n} came in second in the pie contest at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:members",
   "key": "members",
   "weight": 15,
-  "text": "{a} joined {n}'s co-operative"
+  "text": "{a} joined {n}'s cooperative"
  },
  {
   "kind": "tale",
@@ -1556,7 +1556,7 @@
   "id": "tale:proofs",
   "key": "proofs",
   "weight": 18,
-  "text": "{n} printed another test banknote behind a locked door"
+  "text": "{n} printed another test bill behind a locked door"
  },
  {
   "kind": "tale",
@@ -1689,7 +1689,7 @@
   "id": "tale:cased",
   "key": "cased",
   "weight": 20,
-  "text": "{n} watched {p} for three days and counted the customers / {n} kept buying small things at {p}, so that {he} could look around / {n} found out what time {p} closes for the night"
+  "text": "{n} watched {p} for three days and counted the customers / {n} kept buying small things at {p}, so that {he} could look around / {n} found out what time {p} closed for the night"
  },
  {
   "kind": "tale",
@@ -1892,7 +1892,7 @@
   "id": "tale:split",
   "key": "split",
   "weight": 58,
-  "text": "{n} and {a} quarrelled about the money from {p}"
+  "text": "{n} and {a} quarreled about the money from {p}"
  },
  {
   "kind": "tale",
@@ -1955,7 +1955,7 @@
   "id": "tale:hid",
   "key": "hid",
   "weight": 20,
-  "text": "{n} stayed indoors to hide from the police and told the neighbors {he} was ill"
+  "text": "{n} stayed indoors to hide from the police and told the neighbors {he} was sick"
  },
  {
   "kind": "tale",
@@ -2375,7 +2375,7 @@
   "id": "tale:race_lost",
   "key": "race_lost",
   "weight": 34,
-  "text": "{n}'s mare came fourth in the race"
+  "text": "{n}'s mare came in fourth in the race"
  },
  {
   "kind": "tale",
@@ -3224,7 +3224,7 @@
   "kind": "talk",
   "id": "say:sign_member",
   "lines": [
-   "We're starting a co-operative. If we buy our flour together, it costs less."
+   "We're starting a cooperative. If we buy our flour together, it costs less."
   ]
  },
  {
@@ -3585,7 +3585,7 @@
   "kind": "talk",
   "id": "paper:bank",
   "lines": [
-   "{A} Rob {P} / Armed robbers took {m} yesterday and were gone in four minutes, a clerk said. Police are looking for {a}.",
+   "Gunmen Rob {P} / Armed robbers took {m} yesterday and were gone in four minutes, a clerk said. Police are looking for {a}.",
    "{P} Held Up / Robbers with guns took {m} and left by the front door. Police name {a}."
   ]
  },
@@ -3607,7 +3607,7 @@
   "kind": "talk",
   "id": "paper:robbery_unknown",
   "lines": [
-   "Hold-Up at {P} / A robber took {m}. The owner could not describe him, and police ask witnesses to come forward."
+   "Holdup at {P} / A robber took {m}. The owner could not describe him, and police ask witnesses to come forward."
   ]
  },
  {
@@ -3649,7 +3649,7 @@
   "kind": "talk",
   "id": "paper:shot",
   "lines": [
-   "{a} Shot Dead / {a} was killed in a shooting at {P}."
+   "{a} Shot Dead / {a} was killed in a shooting at {p}."
   ]
  },
  {
@@ -3733,7 +3733,7 @@
   "kind": "talk",
   "id": "gone:love",
   "lines": [
-   "{n} asked {a} to marry, and {a} said no. So {n} left town."
+   "{n} proposed to {a}, and {a} said no. So {n} left town."
   ]
  },
  {
@@ -3942,7 +3942,7 @@
   "kind": "talk",
   "id": "small:grocery",
   "lines": [
-   "to see how much eggs cost today / a string bag",
+   "to see what eggs cost today / a string bag",
    "for a pound of coffee / a string bag",
    "to buy flour and sugar / a string bag",
    "to pay what I owe them / a store bill"
@@ -4040,7 +4040,7 @@
   "lines": [
    "to meet a friend / an umbrella",
    "to mail a letter / a letter",
-   "for a walk / a handbag",
+   "to see somebody / a handbag",
    "to visit a friend / an umbrella",
    "to look for work / a handbag"
   ]
@@ -4055,7 +4055,24 @@
    "I've just been at {f}. Now I'm going to {t}, {y}.",
    "I can't stay long. I'm going to {t}, {y}.",
    "I'm on my way from {f} to {t}, {y}.",
-   "Do you know {t}? I'm going there {y}."
+   "I'm going to {t}, {y}. It isn't far."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:near",
+  "lines": [
+   "I'm going to {t}, {y}.",
+   "I can't stay long. I'm going to {t}, {y}."
+  ]
+ },
+ {
+  "kind": "talk",
+  "id": "small:homeward",
+  "lines": [
+   "I've come from {f}, and I'm going home {y}.",
+   "I was at {f}. Now I'm going home {y}.",
+   "I'm on my way home from {f}, {y}."
   ]
  },
  {

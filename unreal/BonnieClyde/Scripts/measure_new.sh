@@ -41,7 +41,7 @@ play "$FIRST" "BC.Perf.Passes noon sunset bank west dallas lamps new quit" -BCSk
 echo "And the picture behind the title page, about 2 minutes."
 play "$SECOND" "BC.Perf.Passes here quick quit"
 
-lines() { grep -o "BC.Perf: .*" "$1" 2>/dev/null | grep -v "PROFILE\|written to" | sed 's/^BC.Perf: //'; }
+lines() { grep -o "BC.Perf: .*" "$1" 2>/dev/null | grep -vE "PROFILE|written to" | sed 's/^BC.Perf: //'; }
 {
 	echo "# measure_new.sh, $(date -u '+%Y-%m-%d %H:%M') UTC, $(git rev-parse --short HEAD 2>/dev/null), $(basename "${EDITOR%%/Engine/Binaries/*}")"
 	# Of what is drawn only the sums and the five largest kinds.

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "BCLipSync.h"
 #include "BCMood.h"
+#include "BCTalk.h"
 #include "Components/ActorComponent.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "BCFaceComponent.generated.h"
@@ -60,7 +61,9 @@ private:
 	float NextGlance = 1.f;
 	float SpeakClock = 0.f;
 	/** Of the line that is being said. */
-	EBCMood LineMood = EBCMood::Calm;
+	FBCSaid Saying;
+	/** Hands and body beside the words. */
+	FBCTalk Hands;
 	double AmusedUntil = -1.0;
 	double HurtUntil = -1.0;
 	float NextAimCheck = 0.f;

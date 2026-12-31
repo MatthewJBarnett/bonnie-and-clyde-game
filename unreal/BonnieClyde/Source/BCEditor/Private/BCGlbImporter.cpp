@@ -863,6 +863,12 @@ namespace BCGlb
 			FMeshNaniteSettings& Nanite = Mesh->GetNaniteSettings();
 			Nanite.bEnabled = !bTransparent;
 			Nanite.ShapePreservation = Options.bFoliage ? ENaniteShapePreservation::PreserveArea : ENaniteShapePreservation::None;
+			if (Options.MissingCollision == EBCMissingCollision::Mesh && Options.CollisionError > 0.f)
+			{
+				// In per cent of the extent of the mesh, as in BCWorldMeshWriter.cpp.
+				Nanite.FallbackTarget = ENaniteFallbackTarget::RelativeError;
+				Nanite.FallbackRelativeError = static_cast<float>(100.0 * Options.CollisionError / FMath::Max(100.0, Bounds.IsValid ? Bounds.GetExtent().GetMax() : 0.0));
+			}
 
 			AddCollision(*Mesh, PartIndex, Bounds);
 			Mesh->Build(true);

@@ -589,7 +589,7 @@
    ],
    [
     650,
-    "a new Ford V8"
+    "a new Ford V-8"
    ],
    [
     1150,
@@ -13175,7 +13175,7 @@
  {
   "record": "service",
   "id": "service:letter",
-  "name": "Post a letter",
+  "name": "Mail a letter",
   "price": 0.03,
   "hours": 0.05,
   "effect": {
@@ -18752,7 +18752,7 @@
  {
   "record": "vehicle",
   "id": "car:ford_v8_b400",
-  "name": "Ford V8 B-400",
+  "name": "Ford V-8 B-400",
   "new": 650,
   "used": 430,
   "strip": 78,
@@ -18763,7 +18763,7 @@
  {
   "record": "vehicle",
   "id": "car:ford_v8_sedan",
-  "name": "Ford V8 sedan",
+  "name": "Ford V-8 sedan",
   "new": 590,
   "used": 390,
   "strip": 74,

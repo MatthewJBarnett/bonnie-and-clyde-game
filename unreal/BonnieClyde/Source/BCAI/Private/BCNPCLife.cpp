@@ -184,7 +184,12 @@ void FBCNPCLife::Converse(ABCNPCCharacter& Me)
 	{
 		const float Long = static_cast<float>(TurnSeconds) * (0.55f + 0.4f * BCAI::Hash01(Draw, 5));
 		Mouth.Murmur(Long);
-		Gesticulate(Me, (Draw >> 8) & 1 ? TEXT("talk") : TEXT("talk_2"), Long);
+		// Talk without words: mostly calm, now and then a story to laugh about or a grief.
+		Saying = FBCSaid();
+		const float Kind = BCAI::Hash01(Draw, 6);
+		Saying.Mood = Kind < 0.6f ? EBCMood::Calm : Kind < 0.8f ? EBCMood::Amused : Kind < 0.9f ? EBCMood::Tense : EBCMood::Sad;
+		Saying.Stress = 3 + static_cast<int32>(4.f * BCAI::Hash01(Draw, 7));
+		Hands.Say(FString(), Saying, Long, Draw);
 		return;
 	}
 	Notice(Me, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), static_cast<float>(TurnSeconds), 0.f);
@@ -447,9 +452,9 @@ EBCMood FBCNPCLife::ChooseMood(const ABCNPCCharacter& Me, float DeltaSeconds)
 	{
 		return EBCMood::Afraid;
 	}
-	if (Mouth.IsSpeaking() && LineMood != EBCMood::Calm)
+	if (Mouth.IsSpeaking() && Saying.Mood != EBCMood::Calm)
 	{
-		return LineMood;
+		return Saying.Mood;
 	}
 	if (Doing == EBCAIBehavior::Combat || Me.IsAiming())
 	{
@@ -498,9 +503,10 @@ void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 		if (Mood != EBCMood::Calm)
 		{
 			const FBCMoodFace& Worn = BCMood::GetFace(Mood);
+			const float Much = Mouth.IsSpeaking() && Mood == Saying.Mood ? Saying.GetStrength() : 1.f;
 			for (int32 Index = 0; Index < LifeFaces; ++Index)
 			{
-				Goal[Index] = Worn.Shape[Index];
+				Goal[Index] = Worn.Shape[Index] * Much;
 			}
 			if (IsAfraid(Doing))
 			{
@@ -607,6 +613,16 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 			Converse(Me);
 		}
 		const double Now = Me.GetWorld()->GetTimeSeconds();
+		if (bGestures && Hands.IsActive())
+		{
+			float Lasts = 0.f;
+			const EBCAIBehavior Doing = Me.GetBehavior();
+			const bool bFree = !Me.IsGunOut() && !Me.IsAiming() && !Me.GetRide() && !IsAfraid(Doing) && Doing != EBCAIBehavior::Combat && Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Phone && Me.GetVelocity().SizeSquared2D() < 3600.0;
+			if (const FBCGesture* Move = Hands.Tick(Me, DeltaSeconds, bFree, Lasts))
+			{
+				Gesticulate(Me, Move->Clip, Lasts);
+			}
+		}
 		if (bGestures && bHot && Now > NextGesture)
 		{
 			// Work and sun: farmers and workers feel it most.
@@ -630,6 +646,11 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 				Anim.Startle(StartStrength);
 			}
 		}
+	}
+	else
+	{
+		// Nobody sees it: no gesture is made up for later.
+		Hands.Stop();
 	}
 	if (bFace && Has(Faces))
 	{

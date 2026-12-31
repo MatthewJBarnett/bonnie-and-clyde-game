@@ -1,4 +1,6 @@
 // Second half of UBCFilmComponent: who sees the pictures. Counters, the law, the papers, walls and floors, and people who own a camera themselves.
+
+#include "BCDates.h"
 #include "BCFilmComponent.h"
 
 #include "BCDataSubsystem.h"
@@ -340,7 +342,7 @@ bool UBCFilmComponent::HandIn(const FBCPlace& Place, APawn* By, FString& OutText
 	MarkOrders();
 	SayLine(Place, bTrusted ? TEXT("trust") : TEXT("taken"));
 	const FString Ticket = FMath::FloorToInt32(Order.ReadyAt / 24.f) == FMath::FloorToInt32(Now / 24.f) ? TEXT("today") : Order.ReadyAt - Midnight < 48.f ? TEXT("tomorrow") : TEXT("in a few days");
-	OutText = FString::Printf(TEXT("A paper ticket: ready %s at %d o'clock"), *Ticket, FMath::RoundToInt32(FMath::Fmod(Order.ReadyAt, 24.f)));
+	OutText = FString::Printf(TEXT("A paper ticket: ready %s at %s"), *Ticket, *BCDates::TimeText(FMath::RoundToInt32(FMath::Fmod(Order.ReadyAt, 24.f)) % 24, 0));
 	return true;
 }
 

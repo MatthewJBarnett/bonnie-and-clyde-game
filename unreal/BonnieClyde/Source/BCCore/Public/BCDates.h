@@ -11,6 +11,9 @@ namespace BCDates
 	/** "May 29, 1933" */
 	BCCORE_API FString Text(const FDateTime& Date);
 
+	/** "May 29", where the year is clear */
+	BCCORE_API FString ShortText(const FDateTime& Date);
+
 	/** "Monday, May 29, 1933" */
 	BCCORE_API FString LongText(const FDateTime& Date);
 

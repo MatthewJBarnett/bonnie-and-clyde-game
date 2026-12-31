@@ -19,7 +19,7 @@ record)
 	[ -n "$PROGRAM" ] || stop "no program inside $APP"
 	[ -n "${CLEAR:-}" ] && rm -f "$KEEP"/*.rec.upipelinecache
 	touch "$KEEP/.start"; sleep 1
-	LOG="$PROJECT/Saved/Logs/PsoRecord.log"
+	. Scripts/app_box.sh; LOG="$(app_log "$APP" "$PROJECT/Saved/Logs/PsoRecord.log")"; rm -f "$LOG"
 	"$PROGRAM" -logPSO -BCSkipTitle -SaveToUserDir -windowed -ResX=1920 -ResY=1080 -abslog="$LOG" -ExecCmds="BC.Perf.Soak ${2:-30} quit" >/dev/null 2>&1
 	COUNT=0
 	for folder in "$HOME/Library/Application Support/Epic/$NAME" "$HOME/Library/Application Support/$NAME" "$HOME/Library/Containers" "$APP" "$PROJECT/Saved/CollectedPSOs"; do

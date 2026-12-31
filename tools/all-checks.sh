@@ -43,18 +43,8 @@ c_scripts() {
 		# A .command without this right does not open in the Finder.
 		[ -x "$file" ] || { echo "$file may not be executed: chmod +x"; bad=$((bad + 1)); }
 	done < <(git ls-files -co --exclude-standard '*.sh' '*.command')
-	# Bash 3.2, which every Mac has, counts brackets in a command substitution and stumbles over the one after a pattern of case; newer ones do not, so bash -n here says nothing.
-	git ls-files -co --exclude-standard '*.sh' '*.command' | python3 -c '
-import re, sys
-bad = 0
-for name in (l.rstrip("\n") for l in sys.stdin):
-    try: s = open(name, encoding="utf-8").read()
-    except FileNotFoundError: continue
-    for m in re.finditer(r"\$\((?!\()", s):
-        depth, i = 1, m.end()
-        while i < len(s) and depth: depth += (s[i] == "(") - (s[i] == ")"); i += 1
-        if re.search(r"(^|[;&|]|do|then)\s*case\s[^;]*\sin\s", s[m.end():i]): bad += 1; print("%s:%d: case inside of a command substitution" % (name, s.count("\n", 0, m.start()) + 1))
-sys.exit(bool(bad))' || bad=$((bad + 1))
+	# bash -n of a new Bash sees nothing wrong with what the old one of a Mac cannot do.
+	python3 tools/mac-scripts.py || bad=$((bad + 1))
 	echo "$n scripts, $bad with a fault"; [ "$bad" = 0 ]
 }
 # Is Content/Data what tools/export-data.mjs would write now? Tried in a copy, so that nothing here changes.

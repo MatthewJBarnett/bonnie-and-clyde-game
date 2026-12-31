@@ -359,7 +359,7 @@ g Watch where you step. I've got an engine in pieces all over this floor.
 w Sit down, Texas. Not on that chair, the leg's broken.
 c Get out of my shop. This wrench is heavy and I'll use it.
 m Don't start a cold engine and drive straight off. Give it ten minutes, or you'll wreck it.
-n Hear that car out past the gin? It's a Ford V8 with a bad valve. I can tell from here.
+n Hear that car out past the gin? It's a Ford V-8 with a bad valve. I can tell from here.
 o Pass me the seven-sixteenths wrench. No, that's the half-inch. The smaller one.
 r Slow down before the corners in this rain, not in them. That's how people end up in the river.
 h Your fuel boils in this heat and the engine dies. Put a wet rag on the fuel pump and wait.

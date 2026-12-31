@@ -470,5 +470,28 @@ For 60 pictures a second on an M5 Max with thirty people in view, two of them in
 - **Levels:** both workshops can bring their own, names and files at the top of `docs/ASSETS.md`. For the ten without them the engine halves the triangles each time, so 250,000 become about 125,000 at 2.4 m and not 60,000.
 - **Dearest first**, when something has to go: hair cards of Bonnie (159,000), brows and lashes, jackets, hands.
 
+## 17. From 25 to 16.7 ms, 31 December 2026
+**Measured** in the first app (`main` at d38ad1e5, M5 Max, Ultra, 2560x1440, `BC.Look`, frame / chip): noon 25.0 / 19.5, sunset 29.0 / 20.2, bank 20.7 / 19.1, face 27.9 / 21.6, figure 22.9 / 19.5, car close 21.5 / 17.4. **Everything below is an estimate**; nothing of it has run.
+
+Two things in these numbers: outdoors 4 to 9 ms lie between chip and frame, so there the processor (or shaders of a first visit: these are means) has to get faster as well; and `BC.Look` stops the clock. In play the sun moves and all its shadows were drawn anew in each frame: 2 to 5 ms more on the chip than here.
+
+| Order | Switch | Saves | Seen | On `next` |
+|---|---|---|---|---|
+| 1 | `bc.Sun.Step 0.1` | 2 to 5 chip, 1 to 4 render thread, **only in play**, not in the numbers above | no; look for one longer frame in 25 | **on**, Low to Ultra |
+| 2 | sky light in thirds | 0.3 to 0.8 chip | no | **on**, Low to Ultra |
+| 3 | no people, glass, grass in coarse shadow pages; shadows of grass to 60 m (High 40) | 0.5 to 2 render thread, 0.2 to 0.5 chip | hardly | **on** |
+| 4 | first step for 60: rays to 80 m, stored light slower, half the sun rays, fog 16 | 1.0 to 2.0 chip | hardly | **by itself**, only where a place stays over 18 ms |
+| 5 | second step: reflections at half width, shadows half a step coarser, 56 percent drawn | 2.5 to 4 chip | wet streets and paint less sharp | **by itself**, the same |
+| 6 | processor: three quarters of cars and passers-by, wind in trees to 100 m | 1 to 3 frame | emptier streets | **by itself**, only when the processor is behind |
+| 7 | people one level simpler in rays and shadows | 0.5 to 2 | specks on faces at night? look first | off |
+| 8 | `r.Shadow.Virtual.AsyncProjection`, `ProjectionResolutionScale` (5.9) | 0.5 to 1 | softer edges | off, measure |
+
+**What that promises.** 2560x1440 at noon: chip 19.5, less 0.5 to 1.3 for 2 and 3, less 3.5 to 6 for 4 and 5: **12 to 15.5**. So the chip can be there, with step 5; the processor has not been shown to be. **1512x982** (the MacBook's own window) has 40 percent of the pixels. If about half of the work depends on them, the chip needs **about 14 at Ultra** without steps 4 and 5. Then the processor decides: `BC.Perf.Passes noon sunset` in the app names the thread.
+
+**Default on a MacBook with an M5 Max: Ultra, 62 percent, in a window of 1512x982, limit 60.** Not High: the steps give up less, only where it is needed, and come back. If it still stays over 17 ms there, High in the menu is the quick way. A base M5: Medium, as before.
+`BC.Look`, `BC.Perf.Passes` and the flight turn the steps off, so their numbers can be compared with the older ones. Soak and tour leave them on, as in play.
+
+**Cars**: a car nearer than 70 m to the camera gets its model in the same frame, if need be with a hitch, which the log names ("waited ... ms"); further off its boxes are hidden. With more than 18 GB all kinds of cars are loaded once at the start (perhaps 200 to 400 MB), so that this wait should not happen.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

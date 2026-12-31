@@ -3,6 +3,7 @@ Built with the rail kit's pieces, so Nanite gets real parts. Axes as there: Z up
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rail'))
 from rk import *
+from structures import corr_roof, ladder
 import tex
 T = lambda b, p, q, w, h=None, m='oldwood', **k: b.mat(m).beam(p, q, w, h, **k)
 turn = lambda r, t, z=0.: V((math.cos(t) * r, math.sin(t) * r, z))

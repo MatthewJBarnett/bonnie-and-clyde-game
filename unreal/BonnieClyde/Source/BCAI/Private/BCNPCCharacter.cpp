@@ -315,7 +315,9 @@ void ABCNPCCharacter::ShowSpeech()
 	{
 		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, Lasts);
 	}
-	if (Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
+	// Close to the camera the hands follow the words, see BCTalk.h; farther away, or before the new clips are there, one clip does for all.
+	const bool bByWords = bSeenNear && Life.IsValid() && FBCNPCLife::Has(FBCNPCLife::Gestures) && FindClip(TEXT("say_open"));
+	if (!bByWords && Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
 	{
 		ActionClip = TEXT("talk");
 		bActionWholeBody = false;
@@ -977,7 +979,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		// Only with empty hands.
 		const FName Gesture = Life->GetGesture(*this);
 		Upper = Gesture.IsNone() ? nullptr : FindClip(Gesture);
-		bUpperLoop = Gesture == TEXT("talk") || Gesture == TEXT("talk_2");
+		bUpperLoop = Gesture == TEXT("talk") || Gesture == TEXT("talk_2") || Gesture == TEXT("idle_2") || Gesture == TEXT("idle_3");
 	}
 	Anim->SetUpper(Upper, bUpperLoop);
 }
@@ -986,8 +988,9 @@ void ABCNPCCharacter::SpeakLine(const FString& Line, float Seconds)
 {
 	if (Life.IsValid())
 	{
-		Life->LineMood = BCMood::OfLine(Line);
-		BCMood::Say(Life->LineMood);
+		Life->Saying = BCMood::Read(Line);
+		BCMood::Say(Life->Saying.Mood);
+		Life->Hands.Say(Line, Life->Saying, Line.IsEmpty() ? 0.f : Seconds, static_cast<uint32>(Identity.Seed));
 		Life->Mouth.Say(Line, Seconds);
 	}
 }
@@ -997,6 +1000,7 @@ void ABCNPCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
 	if (bSeenNear && Life.IsValid() && Speaker && Speaker != this)
 	{
 		Life->Notice(*this, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), Seconds + 0.5f, 0.f);
+		Life->Hands.Listen(Seconds, static_cast<uint32>(Identity.Seed));
 		if (BCMood::Heard() == EBCMood::Amused)
 		{
 			// A laugh is catching.

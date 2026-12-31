@@ -54,7 +54,7 @@ Harmon Hale: Plant vegetables instead, so that you can eat. The boll weevil has 
 
 == plowup show farm from:1933-07 before:1933-09
 Mr. Hale on Plowing It Under
-Harmon Hale: The government will pay you to plow up one row of cotton in three. There is too much cotton in the country, and that is why the price is so low. You must do it before the first of September.
+Harmon Hale: The government will pay you to plow up one row of cotton in three. There is too much cotton in the country, and that is why the price is so low. You must do it before September first.
 Harmon Hale: Your mules will not want to do it. They have been taught never to step on cotton. You will have to lead them by hand, as I did.
 
 == sheriff show talk hours:16-19

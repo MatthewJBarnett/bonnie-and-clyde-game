@@ -192,7 +192,7 @@ back('sallee_dog','death','grim',2,'house:sallee:bereaved|kin',40,"Irvin Sallee'
  ...fork("You killed Irvin Sallee. His dog is watching you from the grass.",
   ['sit','Sit down and wait for the dog to come',{sympathy:3},[actAt(n('boss',3,3),'Sit down','Sit by the fence post and keep still',9),say("boss: She came right up to you! She hasn't done that with any of us. Maybe she'll let me take her home now.")]],
   ['food','Leave food and five dollars for the dog',{money:-5,sympathy:2,flags:MEND},[say("boss: Thank you. I'll buy her some meat with that, and I'll come by every day.")]]),stay(2)],
- "Irvin Sallee's dog waited at the fork for weeks after he was killed.");
+ "After Irvin Sallee was killed, his dog waited at the fork for weeks.");
 back('boggs_cans','death','grim',2,'house:boggs:bereaved|kin',150,'Six Cans on a Wall',['joplin_quarry','commerce_mine'],DAY,
  [ped('lee','drifter','Lee Boggs',null,{weapon:'revolver'}),prop('wall','crate',n('lee',12,0))],[
  go('lee','Talk to the young man who is shooting at cans',{radius:10}),
@@ -350,7 +350,7 @@ back('hostage_tale','object','warm',2,'trace:hostage:1',60,"The Hostage's Story"
  ...fork('You were the bandits. Ernest Pickard has just recognized you, and he has gone pale.',
   ['yes','Say that you heard it happened just as he says',{sympathy:4,fame:1},[say("b: They heard about it too! So it's true!","ern: Yes! It's all true. And the bandits were very polite people. I want everybody to know that.")]],
   ['wink','Ask him what he did with the dollar',{sympathy:3},[say("ern: I had it framed. I'll never spend it.","c: That's true. It hangs over his stove.")]]),stay(1)],
- 'Ernest Pickard told people for the rest of his life how he had been taken hostage.');
+ 'Ernest Pickard told everybody he met how he had been taken hostage.');
 back('basket_plate','object','warm',2,'trace:basket:1',40,'The Pie Plate',['hoover_camp','west_dallas_store','joplin','boise_store','gibsland_store','huntsville_diner','drive_diner'],DAY,
  [ped('ma','woman_town','Hester Lyle')],[
  go('ma','Talk to the woman with the plate'),

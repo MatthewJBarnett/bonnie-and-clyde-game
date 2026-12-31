@@ -2,7 +2,7 @@
 import {residents} from './_kit.js';
 export default residents(`
 frank_hamer|Frank Hamer|hamer|50|m|dallas_hotel|dallas_police|lawful brave stubborn secretive|essential offstage from=1934-02
-@ Six foot three, gray hat, plain suit, many old wounds. Drives a Ford V8.
+@ Six foot three, gray hat, plain suit, many old wounds. Drives a Ford V-8.
 ~ .74 .75 Very quiet. Short sentences, no threats.
 # Retired Texas Ranger, hired in February 1934 to stop Bonnie and Clyde. He sleeps in his car and studies their habits. He never says "arrest". He only appears in missions and in the manhunt.
 * 0-4 home sleep; 4-12 work read; 12-13 dallas_cafe eat; 13-20 work write; 20-24 home read

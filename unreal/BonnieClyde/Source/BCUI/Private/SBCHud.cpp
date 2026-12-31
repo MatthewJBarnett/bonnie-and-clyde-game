@@ -311,7 +311,7 @@ void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 		}
 		if (!Sign.Sub.IsEmpty())
 		{
-			P.Text(Sign.Sub, FVector2f(Sign.Screen.X, Y), Font(EFace::Text, 13.f), Cream, 0.5f, true);
+			P.Text(Sign.Sub, FVector2f(Sign.Screen.X, Y), Font(EFace::Bold, 13.f), Cream, 0.5f, true);
 		}
 	}
 	P.Opacity = 1.f;
@@ -412,7 +412,7 @@ void SBCInstruments::PaintWeapon(FBCPainter& P, const FVector2f& Size) const
 		P.Text(FString::FromInt(Hud.Clip), Right + FVector2f(-Loose - 7.f, -4.f), Font(EFace::Head, 27.f), Hud.Clip == 0 ? FLinearColor(0.90f, 0.18f, 0.08f) : Cream, 1.f, true);
 		if (Hud.Clip == 0 && Hud.Reserve > 0 && !Hud.bReloading)
 		{
-			P.Text(FString::Printf(TEXT("Press [%s] to reload"), *Owner->GetKeyLabel(BCInput::Reload)), Right + FVector2f(0.f, 34.f), Font(EFace::Text, 13.f), Cream, 1.f, true);
+			P.Text(FString::Printf(TEXT("Press [%s] to reload"), *Owner->GetKeyLabel(BCInput::Reload)), Right + FVector2f(0.f, 34.f), Font(EFace::Bold, 13.f), Cream, 1.f, true);
 		}
 		else if (Hud.Clip == 0 && Hud.Reserve == 0)
 		{
@@ -458,7 +458,7 @@ void SBCInstruments::PaintCar(FBCPainter& P, const FVector2f& Size) const
 
 	const FVector2f Left(C.X - R - 146.f, Size.Y - 62.f);
 	P.Text(Hud.Car.Name, Left + FVector2f(120.f, -48.f), Font(EFace::Bold, 13.f), Cream, 1.f, true);
-	P.Text(Hud.Station, Left + FVector2f(120.f, -68.f), Font(EFace::Text, 13.f), Cream, 1.f, true);
+	P.Text(Hud.Station, Left + FVector2f(120.f, -68.f), Font(EFace::Bold, 13.f), Cream, 1.f, true);
 	P.Image(Brush(TEXT("i_fuel")), Left + FVector2f(-24.f, -21.f), FVector2f(17.f, 17.f), Hud.Car.Fuel < 0.12f ? FLinearColor(0.92f, 0.25f, 0.08f) : Cream);
 	P.Bar(Left + FVector2f(0.f, -15.f), FVector2f(120.f, 6.f), Hud.Car.Fuel, Hud.Car.Fuel < 0.12f ? FLinearColor(0.85f, 0.15f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
 	const float Whole = FMath::Min(Hud.Car.Health, Hud.Car.EngineHealth);
@@ -580,7 +580,7 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 	Y += P.Paragraph(Line, FVector2f(At.X, Y), Width, Font(EFace::Bold, 15.f), Cream, 0.f, true);
 	for (const FString& Extra : Task.Extra)
 	{
-		Y += P.Paragraph(TEXT("\u2013 ") + Owner->FillKeys(Extra), FVector2f(At.X + 4.f, Y + 2.f), Width, Font(EFace::Text, 13.f), Cream, 0.f, true);
+		Y += P.Paragraph(TEXT("\u2013 ") + Owner->FillKeys(Extra), FVector2f(At.X + 4.f, Y + 2.f), Width, Font(EFace::Bold, 13.f), Cream, 0.f, true);
 	}
 	if (Task.TimeLeft >= 0.f)
 	{
@@ -589,7 +589,7 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 	}
 	if (Task.Meter >= 0.f)
 	{
-		P.Text(Task.MeterLabel, FVector2f(At.X, Y + 6.f), Font(EFace::Text, 13.f), Cream, 0.f, true);
+		P.Text(Task.MeterLabel, FVector2f(At.X, Y + 6.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 		P.Bar(FVector2f(At.X, Y + 28.f), FVector2f(220.f, 6.f), Task.Meter, Task.bMeterIsDanger ? FLinearColor(0.80f, 0.12f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
 	}
 	P.Opacity = 1.f;
@@ -610,7 +610,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 	}
 	if (!Hud.PromptName.IsEmpty())
 	{
-		P.Text(Hud.PromptName, At + FVector2f(2.f, -25.f), Font(EFace::Text, 13.f), Cream, 0.f, true);
+		P.Text(Hud.PromptName, At + FVector2f(2.f, -25.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 	}
 	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 4);
 	for (int32 Index = 0; Index < Shown; ++Index)
@@ -626,7 +626,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 		}
 		const FLinearColor Colour = !Prompt.bEnabled ? FLinearColor(0.55f, 0.52f, 0.46f) : Prompt.bCrime ? FLinearColor(0.95f, 0.36f, 0.20f) : Cream;
 		const float Width = P.Text(Prompt.Text + (Prompt.bCrime ? TEXT(" (crime)") : TEXT("")) + (Prompt.bHold && Prompt.Progress < 0.f ? TEXT(" (hold)") : TEXT("")), Place + FVector2f(X, 5.f), Font(EFace::Bold, 15.f), Colour, 0.f, true);
-		P.Text(Prompt.Detail, Place + FVector2f(X + Width + 10.f, 8.f), Font(EFace::Text, 13.f), Colour, 0.f, true);
+		P.Text(Prompt.Detail, Place + FVector2f(X + Width + 10.f, 8.f), Font(EFace::Bold, 13.f), Colour, 0.f, true);
 	}
 }
 
@@ -684,7 +684,7 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 		// Above the subtitles, beside the small map
 		const FVector2f At(326.f, Size.Y - UnderMap - 210.f);
 		P.Text(Hud.PlaceName, At, Font(EFace::Head, 28.f), Cream, 0.f, true);
-		P.Text(Hud.PlaceSub, At + FVector2f(1.f, 42.f), Font(EFace::Text, 13.f), Cream, 0.f, true);
+		P.Text(Hud.PlaceSub, At + FVector2f(1.f, 42.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 		P.Opacity = 1.f;
 	}
 }

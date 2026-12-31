@@ -1,11 +1,34 @@
 """What each spoken line says in the face and hands, for the game: python3 assets-src/people/moods.py [list <mood> | read <number>]
 Writes unreal/BonnieClyde/Content/Data/faces.json: the faces themselves (edit them HERE: weights of the shapes in the models, 0 to 1, chin up and head aside in degrees)
-and the lines by the hash in the name of their recording (vo_<hash>), nine signs each: the hash, and the stress from 0 (tired, soft) over 4 (as always) to 9 (shouted). Calm lines without stress are left out.
+and the lines by the hash in the name of their recording (vo_<hash>), ten signs each: the hash, the stress from 0 (tired, soft) over 4 (as always) to 9 (shouted), and what the words ask of the hands (CUES). Calm lines without stress are left out.
 Words and sound decide together: the words from the three lists in assets-src/audio/recordings, the sound from voice_numbers.json (voice_numbers.py: pitch, effort, pace, tone of each recording),
 always against the usual way of the same speaker. Street lines have their mood from the voice sheet. OWN wins over all."""
 import collections, json, os, random, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); REC = os.path.join(ROOT, 'assets-src', 'audio', 'recordings')
 # brow_up lifts the whole brow and most the outer end: alone it looks haughty. Only frown lifts the inner ends (figure.py, MORPHS), so grief and fear need it.
+# What hands and body do while somebody speaks (BCTalk.cpp). clip; how often in each mood; stress from, to; seconds; hold: goes on with the line; head: also close to a door; cue: comes when the words ask for it
+GESTURES = [
+    dict(clip='say_open', calm=3, tense=1, sad=.8, amused=2, afraid=.8, angry=.6, seconds=1.7),
+    dict(clip='say_left', calm=2.2, tense=1, sad=1, amused=1.6, afraid=.8, angry=.5, seconds=1.9),
+    dict(clip='say_both', calm=.8, tense=1.6, angry=1.6, amused=1.4, afraid=2, stress=[4, 9], seconds=2.0),
+    dict(clip='say_down', tense=2, angry=3, calm=.5, stress=[4, 9], seconds=1.6),
+    dict(clip='point', angry=1.4, tense=.3, stress=[6, 9], seconds=1.8, cue='p'),
+    dict(clip='shrug', calm=.4, sad=.7, amused=.6, stress=[0, 6], seconds=1.8, cue='s'),
+    dict(clip='say_near', tense=1.4, angry=.8, calm=.3, seconds=2.4, cue='l'),
+    dict(clip='say_away', sad=2, afraid=.5, angry=.4, stress=[0, 5], seconds=3.0, cue='a'),
+    dict(clip='idle_2', calm=1, amused=1.2, angry=.6, tense=.4, stress=[0, 6], hold=1),
+    dict(clip='idle_3', calm=.8, tense=1.1, angry=1, stress=[0, 6], hold=1),
+    dict(clip='laugh', amused=.9, stress=[5, 9], seconds=2.3),
+    dict(clip='nod', calm=.7, amused=.5, sad=.5, seconds=1.4, head=1, cue='y'),
+    dict(clip='refuse', angry=.7, sad=.6, afraid=.6, seconds=1.8, head=1, cue='n'),
+]
+CUES = (
+    ('l', r"(\((whispers|quietly)|between (us|you and me)|don't tell|nobody (must|else) know|listen,|keep your voice)"),
+    ('s', r"(i don't know|who knows|what can (i|we|you) do|it doesn't matter|i have no idea|^maybe\b|how should i)"),
+    ('p', r"(over there\b|look at (that|the|him|her|this)|^(get|go|put|stay|you there|there's a|there he|there she|that's (him|her|the))\b|that way\b|behind (you|the)|(that|this) (car|man|house|door|window|bridge|truck)\b)"),
+    ('n', r"^(no\b|never\b|not\b|nobody\b|i (don't|won't|can't|didn't)|we (can't|don't|won't)|it isn't|that isn't)"),
+    ('y', r"^(yes|all right|of course|sure\b|right\b|good[.,]|i know\b|i will\b|thank you|you're right|then )"),
+)
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'Content', 'Data')
 FACES = {
     'calm': {},
@@ -91,6 +114,10 @@ def mood(text, sound=None):
     if breath > 1.1: return 'tense', stress  # half whispered
     if down < -.55 and up > -.4 and hint('amused') and '?' not in text: return 'amused', stress  # quick and lively
     return 'calm', stress
+def cue(text, mood, sound):
+    low = text.lower(); found = next((c for c, words in CUES if re.search(words, low)), '.')
+    if found == '.' and sound and sound[2] > 1.2: return 'l'
+    return 'a' if found == '.' and mood == 'sad' and sound and sound[1] > .7 else found
 def lines():
     street = {s: m for m, list_ in STREET.items() for s in list_.split('|')}; texts, sheet = {}, {}
     for n in ('story', 'side'):
@@ -107,7 +134,7 @@ if __name__ == '__main__':
         random.seed(int(sys.argv[3]) if len(sys.argv) > 3 else 1); [print('%-6s %d  %5.1f %5.1f %5.1f  %s' % (*L[k][:2], *heard[k][:3], L[k][2][:150])) for k in random.sample(sorted(heard), int(sys.argv[2]))]; sys.exit()
     unused = [s for s in OWN if not any(t.startswith(s) for _, _, t in L.values())]
     if unused: print('no such line any more:', unused)
-    by = {m: ' '.join(sorted(k + str(q) for k, (v, q, _) in L.items() if v == m and (m != 'calm' or q not in (3, 4, 5)))) for m in FACES}
+    by = {m: ' '.join(sorted(k + str(q) + cue(L[k][2], v, heard.get(k)) for k, (v, q, _) in L.items() if v == m and (m != 'calm' or q not in (3, 4, 5) or cue(L[k][2], v, heard.get(k)) != '.'))) for m in FACES}
     path = os.path.join(DATA, 'faces.json')
-    with open(path, 'w', newline='\n') as f: json.dump(dict(note='written by assets-src/people/moods.py', faces=FACES, lines=by), f, indent=1); f.write('\n')
+    with open(path, 'w', newline='\n') as f: json.dump(dict(note='written by assets-src/people/moods.py', faces=FACES, gestures=GESTURES, lines=by), f, indent=1); f.write('\n')
     n = len(heard); print({m: sum(v == m for v, _, _ in L.values()) for m in FACES}, 'of the recorded:', {m: '%d%%' % round(100 * sum(L[k][0] == m for k in heard) / n) for m in FACES}, os.path.getsize(path) // 1024, 'KB')

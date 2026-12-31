@@ -903,7 +903,7 @@ const widow={
   {type:'dialogue',lines:[['Dr. Lucas, on the line','Tell him to boil water and to hold her hand. I\'m on my way. Who is this? You\'re not Lottie.']]},
   tag('cord_done'),
   {type:'interact',at:S('grapevine_store',27,18),prompt:'Put in the cord and say "Number, please"',hold:0,objective:'Another light has come on. Answer it',
-   say:[['The sheriff, on the line','Lottie? Get me the Dallas police. A boy at the pump house has seen a Ford V8 with false plates, a mile from your house. I think it\'s the Barrow gang.'],['The sheriff, on the line','Lottie? Are you there?']]},
+   say:[['The sheriff, on the line','Lottie? Get me the Dallas police. A boy at the pump house has seen a Ford V-8 with false plates, a mile from your house. I think it\'s the Barrow gang.'],['The sheriff, on the line','Lottie? Are you there?']]},
   {type:'choice',timeLimit:25,prompt:'The sheriff is waiting. Mrs. Oakes is still in the kitchen.',options:[
    {id:'connect',text:'Connect him to the Dallas police',effects:{heat:1.5,flags:f('people_widow_connected')}},
    {id:'cut',text:'Tell him the line is busy, and pull out the cord',effects:{flags:f('people_widow_cut')}}]},

@@ -108,6 +108,18 @@ struct FBCOffence
 	FName Helped;
 };
 
+/** What somebody the computer plays does for a prisoner who has no friend outside. */
+enum class EBCCellHelp : uint8
+{
+	None,
+	/** The fine, from the money in the hideouts. */
+	Fine,
+	/** A pie with a saw in it. */
+	Pie,
+	/** At night: a hired man with a truck and a rope. */
+	Truck
+};
+
 /** One arrest from the search to the way out. Server only. */
 struct FBCLawBooking
 {
@@ -155,18 +167,6 @@ struct FBCLawBooking
 	FTransform HelpLane;
 	/** Locked up while they were not here: the pockets are emptied when they are. */
 	bool bSearchDue = false;
-};
-
-/** What somebody the computer plays does for a prisoner who has no friend outside. */
-enum class EBCCellHelp : uint8
-{
-	None,
-	/** The fine, from the money in the hideouts. */
-	Fine,
-	/** A pie with a saw in it. */
-	Pie,
-	/** At night: a hired man with a truck and a rope. */
-	Truck
 };
 
 /** Everything the law knows about one person. Server only. Belongs to the outlaw, not the connection, so it survives a reconnect. */

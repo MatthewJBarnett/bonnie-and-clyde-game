@@ -32,6 +32,9 @@ struct FBCNPCLife
 {
 	void Begin(const ABCNPCCharacter& Me, float Age);
 	/** Near: the camera is close enough for bent backs and looks. Face: close enough for lids and lips. */
+	/** The parts that are on, for measuring: bc.AI.LifeParts. */
+	enum EPart : int32 { Feet = 1, Looks = 2, Faces = 4, Things = 8, Gestures = 16 };
+	static bool Has(EPart Part);
 	void Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float DeltaSeconds, bool bNear, bool bFace);
 
 	/** Something worth a look. Of two things the greater wins. */

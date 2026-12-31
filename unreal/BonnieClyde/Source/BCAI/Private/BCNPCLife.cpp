@@ -16,6 +16,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -58,6 +59,13 @@ namespace
 		}
 		return Best;
 	}
+}
+
+static TAutoConsoleVariable<int32> CVarBCAILifeParts(TEXT("bc.AI.LifeParts"), 31, TEXT("What townspeople near the camera do, as a sum, to find out what costs the time: 1 feet on uneven ground and standing still, 2 looks, 4 faces, 8 things in the hands, 16 gestures and silent talks. docs/unreal/animation-cost.md"));
+
+bool FBCNPCLife::Has(EPart Part)
+{
+	return (CVarBCAILifeParts.GetValueOnGameThread() & Part) != 0;
 }
 
 float FBCNPCLife::Random()
@@ -381,7 +389,8 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	{
 		Motion.AimPitch = static_cast<float>(FRotator::NormalizeAxis(Me.GetBaseAimRotation().Pitch));
 	}
-	if (!bNear || !Motion.bOnFeet)
+	Motion.bFeet = Has(Feet);
+	if (!bNear || !Motion.bOnFeet || !Motion.bFeet)
 	{
 		return;
 	}
@@ -554,9 +563,13 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 	FeelWeather(Me);
 	if (bNear)
 	{
-		Converse(Me);
+		const bool bGestures = Has(Gestures);
+		if (bGestures)
+		{
+			Converse(Me);
+		}
 		const double Now = Me.GetWorld()->GetTimeSeconds();
-		if (bHot && Now > NextGesture)
+		if (bGestures && bHot && Now > NextGesture)
 		{
 			// Work and sun: farmers and workers feel it most.
 			const FName Dress = Me.GetIdentity().Look;
@@ -567,7 +580,10 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 			}
 			NextGesture = Now + Between(bToils ? 35.f : 90.f, bToils ? 110.f : 320.f);
 		}
-		Look(Me, Motion, DeltaSeconds);
+		if (Has(Looks))
+		{
+			Look(Me, Motion, DeltaSeconds);
+		}
 		if (StartWaits >= 0.f)
 		{
 			StartWaits -= DeltaSeconds;
@@ -577,7 +593,7 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 			}
 		}
 	}
-	if (bFace)
+	if (bFace && Has(Faces))
 	{
 		Face(Me, DeltaSeconds);
 		Motion.DartYaw = static_cast<float>(Dart.X);

@@ -1,0 +1,32 @@
+{
+ "about": "The art that belongs to this version of the code: branch art-<name> -> commit. Read by unreal/BonnieClyde/Scripts/second_mac.sh, changed with tools/art-list.sh take <name>. One branch a line.",
+ "branches": {
+  "core": "c3cc67f27477a224bfc5685bab1af248f30e535d",
+  "voices": "1456ab10eb3aa76e98fefe6689a9c3248bd7aa0d",
+  "people-anim": "c6ec06a98b86563b19934c1bc3da9c3870cb9d36",
+  "places": "81ee7ca4461c726424472d39f6ab6d76dbac5470",
+  "surfaces": "133d5cbc9c1133640df98864eae214beaf011b3e",
+  "buildings": "2c9253dd6b021a54a54c94d5dff681db9db42239",
+  "furniture": "8132fa7a84f01b54e259b35470ce007a13872c23",
+  "nature": "3a024aa5dd41504dfc8777bbd03f0e556ae31bb0",
+  "props": "79be45068009ed1fe8cb589be45212b909ecec56",
+  "rail": "e29149f34354f0d2f16cedaab6a7c2df50a15241",
+  "brands": "a81f4831780152d905a5b6d04c1c7b8bb478f815",
+  "audio": "ebeb2d174481a131cbc997cce3df13648e9e8151",
+  "weapons": "f8208621dfb58d36e6110357495916b15cfc758e",
+  "vehicles": "a4e4fdf4bc231e9473f90f5619ffd3960e5f0001",
+  "cars-1920s": "dc4bcf3574d8c4ef9c721251accd2620cbae7d8a",
+  "cast": "32882bd08ea5b7bddd42dee51e5287672201fceb",
+  "clips": "973dcb43f0c09445c5ff4e63415c14b331ed2975",
+  "people": "2df4b5672d5c538039be4f84a0a2a2dfa03865ab",
+  "people-2": "c885a307a7416127bdfb3cdf183fc1d71b76228a",
+  "people-3": "d61cfde9b58b3147708358f4a23d8a0a7b0d7c78",
+  "vehicles-light": "896b81e0dcf961dd4161cad8a9f5121d772c2001",
+  "vehicles-burnt": "1a90084e13368665eec0932d02ac1fc0747a6109",
+  "vehicles-damage-1": "349836c82d4fdcedf3f126c2000fafc4f2505ab2",
+  "vehicles-damage-2": "ad168eeb9be91ceed3a8a8d811f7eda8032ba868",
+  "cars-light": "319724d3b008459cfe336d88737f569e44f4daf6",
+  "cars-damage-1": "59b05e4e9777732d50681958600178de30edd2d6",
+  "cars-damage-2": "02b795187b510868865c6db6cb76c695c32a4a61"
+ }
+}

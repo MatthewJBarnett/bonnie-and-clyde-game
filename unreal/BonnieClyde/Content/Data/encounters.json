@@ -2557,7 +2557,7 @@
      ],
      [
       "wade",
-      "I've been stuck here since three o'clock. I'm new, and I'm meant to be out looking for Bonnie and Clyde."
+      "I've been stuck here since three o'clock. I'm new, and I'm supposed to be out looking for Bonnie and Clyde."
      ]
     ]
    },
@@ -4659,7 +4659,7 @@
     "lines": [
      [
       "lucille",
-      "That isn't fair! I've won for seven years! You needn't expect any favors at my store."
+      "That isn't fair! I've won for seven years! Don't expect any favors at my store."
      ],
      [
       "rosa",
@@ -5284,7 +5284,7 @@
     "lines": [
      [
       "della",
-      "You've written \"J. Smith.\" Five other people have done that, and none of them was called Smith."
+      "You've written \"J. Smith.\" Five other people have done that, and none of them was named Smith."
      ],
      [
       "della",
@@ -5507,7 +5507,7 @@
      },
      {
       "id": "inside",
-      "text": "Rob the bank by the back door while everyone is looking at the front",
+      "text": "Rob the bank through the back door while everyone is looking at the front",
       "goto": "inside_23",
       "effects": {
        "money": 95,
@@ -5701,7 +5701,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Go to the man signalling with a lantern"
+    "objective": "Go to the man signaling with a lantern"
    },
    {
     "type": "dialogue",
@@ -7442,7 +7442,7 @@
     "say": [
      [
       "stan",
-      "Not so hard on the brake! Six men are holding on at the back!"
+      "Not so hard on the brake! Six men are holding on in the back!"
      ],
      [
       "miner_1",
@@ -7631,15 +7631,15 @@
     "lines": [
      [
       "finch",
-      "Do you faint at the sight of blood? If not, I should be glad of your help."
+      "Do you faint at the sight of blood? If not, I could use your help."
      ],
      [
       "finch",
-      "A miner is lying on the billiard table in there with an iron bolt through his leg. The company's doctor sent him away, because he could not remember his work number."
+      "A miner is lying on the billiard table in there with an iron bolt through his leg. The company's doctor sent him away, because he couldn't remember his work number."
      ],
      [
       "finch",
-      "I have to operate now, or he will lose the leg. But my left hand shakes, and I need somebody to hold the lamp and help me."
+      "I have to operate now, or he'll lose the leg. But my left hand shakes, and I need somebody to hold the lamp and help me."
      ]
     ]
    },
@@ -7719,7 +7719,7 @@
     "lines": [
      [
       "finch",
-      "That is good work. Those stitches will hold."
+      "That's good work. Those stitches will hold."
      ],
      [
       "hurt",
@@ -7747,7 +7747,7 @@
     "lines": [
      [
       "finch",
-      "You are right. I have been drinking, and I should not drink while I work. Take it. Now I will finish the stitches slowly."
+      "You're right. I've been drinking, and I shouldn't drink while I work. Take it. Now I'll finish the stitches slowly."
      ]
     ]
    },
@@ -7784,7 +7784,7 @@
     "lines": [
      [
       "finch",
-      "He will walk again in a month. I can't pay you, but take these bandages. You may need them."
+      "He'll walk again in a month. I can't pay you, but take these bandages. You may need them."
      ]
     ],
     "onDone": {
@@ -8357,7 +8357,7 @@
      ],
      [
       "ghosts_0",
-      "Then they've told my wife that I'm dead."
+      "Then they've told my wife I'm dead."
      ]
     ]
    },
@@ -8459,7 +8459,7 @@
     "lines": [
      [
       "ghost",
-      "He'd written that we never came to work. The company meant to say there had been no accident."
+      "He'd written that we never came to work. The company was going to say there hadn't been any accident."
      ],
      [
       "ghost",
@@ -8621,7 +8621,7 @@
     "say": [
      [
       "lost_c",
-      "I couldn't breathe, so I sat down. I don't think I'd have got up again."
+      "I couldn't breathe, so I sat down. I don't think I'd have gotten up again."
      ]
     ]
    },
@@ -10037,7 +10037,7 @@
      },
      {
       "id": "read",
-      "text": "Read out the advertisement that is lying on the desk",
+      "text": "Read the advertisement that is lying on the desk",
       "goto": "read_41",
       "effects": {
        "money": 5,
@@ -10236,7 +10236,7 @@
     "lines": [
      [
       "wes",
-      "Morning! My engine stopped, so I had to land on the road. It's running again, but if I shut it off I may not get it started."
+      "Morning! My engine stopped, so I had to land on the road. It's running again, but if I shut it off I might not get it started again."
      ],
      [
       "wes",
@@ -10253,7 +10253,7 @@
     "say": [
      [
       "drover",
-      "I've driven on this road for forty years, and I've never had to make way for an aeroplane. All right, I'll move over."
+      "I've driven on this road for forty years, and I've never had to make way for an airplane. All right, I'll move over."
      ]
     ]
    },
@@ -10769,7 +10769,7 @@
      ],
      [
       "roscoe",
-      "I'm Finn, I run this fair. They think it's a joke, but a policeman is coming over to see what they're laughing at. You'd better leave by the back."
+      "I'm Finn, I run this fair. They think it's a joke, but a policeman is coming over to see what they're laughing at. You'd better leave out the back."
      ]
     ]
    },
@@ -10797,7 +10797,7 @@
      ],
      [
       "roscoe",
-      "That's only two years out, so you win! Here's a box of chocolates."
+      "That's only two years off, so you win! Here's a box of chocolates."
      ]
     ]
    },
@@ -10873,7 +10873,7 @@
      ],
      [
       "nora",
-      "My husband drove a mail truck. He disappeared in November 1931, with a railroad payroll in the truck. I ring the garage at Amarillo to ask if the truck has been found."
+      "My husband drove a mail truck. He disappeared in November 1931, with a railroad payroll in the truck. I call the garage in Amarillo to ask if the truck has been found."
      ]
     ]
    },
@@ -10933,7 +10933,7 @@
     "say": [
      [
       "nora",
-      "Good evening, it's Mrs. Lyle. Have you found the truck? No? Thank you. I'll ring again next week."
+      "Good evening, it's Mrs. Lyle. Have you found the truck? No? Thank you. I'll call again next week."
      ]
     ]
    },
@@ -11147,7 +11147,7 @@
     "say": [
      [
       "wilbur",
-      "She used to whistle while she hung out the washing. I could hear it from the far field, and I'd come in early to be with her."
+      "She used to whistle while she hung out the wash. I could hear it from the far field, and I'd come in early to be with her."
      ]
     ]
    },
@@ -11325,7 +11325,7 @@
      ],
      [
       "hobo",
-      "We'd already got off! He's still hitting us!"
+      "We'd already gotten off! He's still hitting us!"
      ]
     ]
    },
@@ -21408,7 +21408,7 @@
      ],
      [
       "gran",
-      "Then I'll look after it for you, and you can have it back whenever you ask."
+      "Then I'll take care of it for you, and you can have it back whenever you ask."
      ]
     ]
    },
@@ -21654,7 +21654,7 @@
      ],
      [
       "ruth",
-      "That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car round!"
+      "That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car around!"
      ]
     ]
    },
@@ -23368,11 +23368,11 @@
     "lines": [
      [
       "caller",
-      "Turn around! There's a roadblock behind the bend, with eight policemen and a chain across the road!"
+      "Turn around! There's a roadblock around the bend, with eight policemen and a chain across the road!"
      ],
      [
       "caller",
-      "They made me come and hold the lantern for them. I said I had to fetch some oil, so I could warn you."
+      "They made me come and hold the lantern for them. I said I had to go get some oil, so I could warn you."
      ],
      [
       "caller",
@@ -23484,7 +23484,7 @@
     "type": "interact",
     "key": "seat",
     "prompt": "Look under the crate",
-    "objective": "Pick up what lies under the crate. It is a cigarette end of yours, from your last camp",
+    "objective": "Pick up what lies under the crate. It is a cigarette butt of yours, from your last camp",
     "hold": 2
    },
    {
@@ -25436,7 +25436,7 @@
      },
      {
       "id": "travel",
-      "text": "\"Travelling\"",
+      "text": "\"Traveling\"",
       "goto": "travel_117",
       "effects": {
        "flags": {
@@ -25647,7 +25647,7 @@
     "lines": [
      [
       "augusta",
-      "He asks us to look out for Bonnie and Clyde! And he writes on which days he'll come here to search. Now you know when to stay away."
+      "He asks us to look out for Bonnie and Clyde! And he says which days he'll come here to search. Now you know when to stay away."
      ]
     ]
    },
@@ -26182,7 +26182,7 @@
      ],
      [
       "cora",
-      "I watched on Thursday night, and I saw him. He has a tow truck. He takes the sign away, so that cars drive into the river, and then he charges eight dollars to pull them out."
+      "I watched on Thursday night, and I saw him. He has a tow truck. He takes the sign away, so cars drive into the river, and then he charges eight dollars to pull them out."
      ],
      [
       "cora",
@@ -26243,7 +26243,7 @@
     "lines": [
      [
       "tow",
-      "I'm not stealing it! It was falling over, and I was putting it straight!"
+      "I'm not stealing it! It was falling over, and I was straightening it up!"
      ],
      [
       "tow",
@@ -26251,7 +26251,7 @@
      ],
      [
       "cora",
-      "Two people have been killed. A salesman from Tulsa and his sister drowned here last month. I helped to pull them out."
+      "Two people have been killed. A salesman from Tulsa and his sister drowned here last month. I helped pull them out."
      ]
     ]
    },

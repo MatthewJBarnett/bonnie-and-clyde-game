@@ -929,7 +929,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	UAnimSequence* Clip = FindClip(Base);
 	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);
 	// A broom can be seen across the street. The clip has to be well under way, or it would hang in empty hands.
-	const bool bProp = Away < FMath::Square(4200.0 * Share) && Clip && Speed <= 12.f && Anim->Frame.Blend > 0.55f;
+	const bool bProp = FBCNPCLife::Has(FBCNPCLife::Things) && Away < FMath::Square(4200.0 * Share) && Clip && Speed <= 12.f && Anim->Frame.Blend > 0.55f;
 	Life->Prop.Show(*this, bProp ? BCNPCActs::FindByClip(Base) : nullptr, bProp ? Anim->Frame.BaseTime / FMath::Max(0.1f, Clip->GetPlayLength()) : 0.f);
 
 	// Which of the four ways: with some slack at the corners, or somebody who goes at forty-five degrees changes step all the time.

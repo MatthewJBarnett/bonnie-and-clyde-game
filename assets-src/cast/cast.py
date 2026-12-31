@@ -8,8 +8,8 @@ from figure import ss, nrm
 A = np.array; NECK = 1.4210  # height of Clyde's neck joint: clothes are cut at his size and scaled to the wearer
 
 CUTS = {  # how each man's jacket is cut (fitting.py)
- 'clyde': dict(corner=0.028, pad=0.078, sleeve=(.062, .054, .049, .046), waist=.075), 'buck': dict(corner=0.034, pad=0.074, sleeve=(.066, .059, .054, .049), waist=.03, slope=.018), 'dillinger': dict(corner=0.038, pad=0.082, sleeve=(.064, .056, .051, .047), waist=.085),
- 'floyd': dict(corner=0.048, pad=0.084, sleeve=(.068, .060, .054, .048), waist=.07), 'nelson': dict(corner=0.022, pad=0.079, sleeve=(.059, .051, .047, .044), waist=.09), 'kelly': dict(corner=0.046, pad=0.084, sleeve=(.070, .062, .056, .050), waist=.015)}
+ 'clyde': dict(corner=0.035, pad=0.098, sleeve=(.062, .054, .049, .046), waist=0.000), 'buck': dict(corner=0.041, pad=0.094, sleeve=(.066, .059, .054, .049), waist=-0.045, slope=.018), 'dillinger': dict(corner=0.045, pad=0.102, sleeve=(.064, .056, .051, .047), waist=0.010),
+ 'floyd': dict(corner=0.055, pad=0.104, sleeve=(.068, .060, .054, .048), waist=-0.005), 'nelson': dict(corner=0.029, pad=0.099, sleeve=(.059, .051, .047, .044), waist=0.015), 'kelly': dict(corner=0.053, pad=0.104, sleeve=(.070, .062, .056, .050), waist=-0.060)}
 
 class Round:
     """closest points with a normal that turns evenly from face to face: on flat faces combed hair breaks into zigzags at every edge"""

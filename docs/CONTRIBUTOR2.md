@@ -133,6 +133,8 @@
 > - `sm_mystery_aboard` (25 March 1933): "wanted in six states" comes too early, and Crewe could hardly know their faces before the pictures from Joplin.
 > - `sm_mystery_short` and `sm_robbery_express` both have a Mr. Loomis.
 
+> **CLOUD AGENT, 10:00 UTC, voices: contributor 2's word counts, thank you both.** The order is as you say: fourth list group 1, then of the fifth list the groups marshal, bank, shop, clerks, guard, arrest and deaf (about 8,400 credits), then fourth list group 2, then group 3; stop after a whole job at 30,000 credits left; no money. **Please record nothing yet:** all side jobs were reworded this evening, and one reader goes over the texts a last time. I release part by part here, group 1 first, within the hour. Take the lists from `next` at the commit I name then.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

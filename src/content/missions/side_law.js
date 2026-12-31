@@ -57,377 +57,315 @@ const giver=(name,preset,location,resident)=>({name,preset,location,resident});
 // 1. The only man who can prove Clyde did not do it is the man he was robbing at the time.
 const alibi={
  ...side('alibi','Somewhere Else at the Time','Dallas, July 1932',125,giver('Opal Reeves','woman_town','dallas_paper','opal_reeves'),
-  'Clyde Barrow is wanted for a killing he did not do. He can prove it. He was across the county at the time, committing a robbery.'),
+  'The police want Clyde Barrow for a murder he did not commit. At the time he was in Kilgore, robbing an oil man at a card game.'),
  setup:{hour:20.5,weather:'clear'},
  stages:[
-  talk('opal_reeves',`opal_reeves: Good evening, murderer. Sit where I can see your hands. The desk is new.
-   clyde: Who am I supposed to have killed?
-   opal_reeves: Emmett Bligh, night watchman at the Farmers Market. Tuesday, ten past ten. One witness, who saw your ears. The front page locks at midnight, and my editor is fond of ears.
-   bonnie: Tuesday at ten past ten he was in Kilgore, robbing a card game.
-     > any: On Tuesday at ten past ten Clyde Barrow was in Kilgore, robbing a card game.
-     > clyde: Tuesday at ten past ten I was in Kilgore, robbing a card game.
-     > dillinger: Tuesday at ten past ten? He was in Kilgore, sticking up a card game. I told him it was beneath him.
-     > st_clair: On Tuesday at ten past ten he was in Kilgore, robbing a card game. I've seen the takings. It's not a thing one would invent.
-   opal_reeves: I believe you. It's the worst alibi I have ever heard, and it still needs a witness.
-   clyde: The only witness is the fella I robbed.
-   opal_reeves: Then I'd be nice to him. Bring him here by midnight, sworn and sober. I'll settle for one of the two.`,
+  talk('opal_reeves',`opal_reeves: Mr. Barrow, the police say you murdered a man on Tuesday. I write for the Dallas Dispatch, and I want to hear your side before I print theirs.
+   clyde: Who do they say I killed?
+   opal_reeves: Emmett Bligh, the night watchman at the Farmers Market. He was shot on Tuesday at ten past ten. The night foreman, Gil Sprague, says he saw you do it.
+   bonnie: Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game.
+     > any: Clyde Barrow was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game.
+     > clyde: I was in Kilgore on Tuesday night. At ten past ten I was robbing an oil man called Jack Rusk at a card game.
+   opal_reeves: Then Mr. Rusk is your alibi. If he swears to that in front of me, I can print that you're innocent. I need him here by midnight, because that's when the paper goes to press.
+   clyde: We'll go to Kilgore and get him. First I want to see the place where Bligh was killed.
+     > any: We'll go to Kilgore and get him. First we should look at the place where Bligh was killed.`,
    {spawn:[who('opal_reeves','Opal Reeves','woman_town',inn('dallas_paper',1,1))],checkpoint:true,music:'explore'}),
-  go(open('dallas_market',10,8),8,'Look at the Farmers Market, where the watchman died',{onFoot:true,
+  go(open('dallas_market',10,8),8,'Go to the Farmers Market, where the watchman was killed',{onFoot:true,
    spawn:[ped('sprague','worker','Gil Sprague, night foreman',open('dallas_market',13,5),'work',{essential:true}),prop('crates','crate',open('dallas_market',-14,-9)),{...ped('porters','worker','Market porter',open('dallas_market',-8,10),'work'),count:3,spread:5}],
-   say:`clyde: Two days, and they've already hosed it down.
-    bonnie: They have cabbages to sell.
-      > any
-      > if party 2`}),
-  talk('sprague',`sprague: Market is shut. You newspaper?
-   bonnie: The Dispatch. You're the man who saw him?
+   say:`bonnie: That man over there must be Gil Sprague, the foreman who says he saw you. He doesn't know your face, so I'll say we're from the newspaper.
+     > any: That man over there must be Gil Sprague, the foreman who says he saw Clyde Barrow. Let's say we're from the newspaper.
+     > if party 2`}),
+  talk('sprague',`sprague: The market's closed. What do you want?
+   bonnie: We're from the Dispatch. Are you the man who saw the murder?
      > any
-     > kelly: The Dispatch! Crime desk. You're the man who saw him?
-     > ma_barker: I'm from the Dispatch, dear. I do the recipes. You're the man who saw him?
-   sprague: Plain as I see you. Clyde Barrow. Great big fella. Ears like a taxi with both doors open.
-   bonnie: Bigger than my photographer here?
-     > any: Bigger than me?
-     > dillinger: Bigger than my photographer here?
-     > ma_barker: Would you say bigger than this boy here?
-   sprague: Oh, a lot bigger. No offence, son.
-     > any: Oh, a lot bigger. No offence, {son|ma'am}.
-   clyde: None taken.
-   sprague: Ten past ten, I hear the shot, I run straight to the telephone. Poor old Bligh. He'd insist on walking round.`),
+     > ma_barker: I'm from the Dispatch, dear. Are you the man who saw the murder?
+   sprague: Yes. It was Clyde Barrow. I saw him as plain as I see you. He's a great big man with big ears.
+   bonnie: Was he bigger than my photographer here?
+     > any: Was he bigger than me?
+   sprague: Oh, a lot bigger. I heard the shot at ten past ten, and I ran straight to the telephone and called the police.
+   bonnie: What was Mr. Bligh doing when he was shot?
+     > any
+   sprague: Walking his round, same as every night. He had to turn a key at nine stations to show he'd been there. His clock's still on the north dock.`),
   st('interact','Find the watchman\'s clock on the north dock',{at:open('dallas_market',-18,-14,{layer:'back'}),prompt:'Open the watchman\'s clock and take the paper disc',hold:2.5,checkpoint:true,
-   say:`clyde: Watchman carries this round his neck. There's a key chained up at every station. He turns it, and it pricks the time in a paper disc.
-    bonnie: So the boss knows he's not asleep.
-      > any
-      > if party 2
-    clyde: So the boss knows exactly where he is. Come on. Nine stations. Let's go where he went.
-      > any`}),
-  st('race','Walk Emmett Bligh\'s last round. His keys are still hanging at the stations, and Sprague\'s loaders are not pleased to see you',{checkpoints:[open('dallas_market',-24,6),open('dallas_market',-12,24),open('dallas_market',10,30),open('dallas_market',28,14),open('dallas_market',30,-12)],laps:1,rivals:[],onFoot:true,timeLimit:100,failGoto:'late_round',music:'tension',checkpoint:true,
+   say:`clyde: A watchman carries this clock with him. There's a key chained up at every station, and when he turns it, the clock pricks the time into this paper disc.
+     > any
+   bonnie: So the disc shows where Mr. Bligh was all night, and when. Let's walk his round and compare the times.
+     > any`}),
+  st('race','Walk Emmett Bligh\'s last round and check each station. Keep away from Sprague\'s loaders',{checkpoints:[open('dallas_market',-24,6),open('dallas_market',-12,24),open('dallas_market',10,30),open('dallas_market',28,14),open('dallas_market',30,-12)],laps:1,rivals:[],onFoot:true,timeLimit:100,failGoto:'late_round',music:'tension',checkpoint:true,
    spawn:[foe('loader_a','Night loader',open('dallas_market',20,-24),'bat',{preset:'worker',behavior:'wander'}),foe('loader_b','Night loader',open('dallas_market',36,-20),'fists',{preset:'worker',behavior:'wander'})],
-   say:`bonnie: Four. Nine forty, nine fifty. Five, ten o'clock. Six, seven... Clyde, slow down. He turned the last key at ten forty-one.
-     > any: Four. Nine forty, nine fifty. Five, ten o'clock. Six, seven... Slow down. He turned the last key at ten forty-one.
-     > bonnie: Four. Nine forty, nine fifty. Five, ten o'clock. Six, seven... {other}, slow down. He turned the last key at ten forty-one.
-    clyde: That's wrong. He was dead at ten past.
-      > any
-    bonnie: So who was turning the keys?
-      > any
-      > if party 2`}),
-  st('sneak','The ninth key hangs behind a wall of cabbages. Get in behind them without the loaders seeing',{at:open('dallas_market',31,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',33,-28))]}),
-  st('photograph','Photograph what Emmett Bligh saw at his last station',{at:open('dallas_market',33,-28),onDone:{flags:{law_market_photo:true}},
-   say:`bonnie: Clyde. Since when do cabbages come in crates marked STATE GUARD?
-     > any: Well, now. Since when do cabbages come in crates marked STATE GUARD?
-     > bonnie: {other}. Since when do cabbages come in crates marked STATE GUARD?
-    clyde: Since ten forty-one on Tuesday.
-      > any`}),
+   say:`bonnie: The disc says he turned the fifth key at ten o'clock. He turned the last one at ten forty-one.
+     > any
+   clyde: Sprague says Bligh was shot at ten past ten. A dead man can't turn a key half an hour later.
+     > any
+   bonnie: Then Sprague called the police while Mr. Bligh was still alive. Sprague must have planned the murder himself.
+     > any
+     > if party 2`}),
+  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',31,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',33,-28))]}),
+  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',33,-28),onDone:{flags:{law_market_photo:true}},
+   say:`bonnie: These crates under the cabbages say STATE GUARD. Those are army rifles.
+     > any
+   clyde: Sprague is smuggling stolen rifles. Bligh came here to turn his last key and saw them, so Sprague had him shot.
+     > any: Sprague is smuggling stolen rifles. Bligh came here to turn his last key and saw them, so Sprague had him shot.`}),
   jump('to_kilgore'),
   label('late_round'),
   label('seen_market'),
-  talk(null,`clyde: That's torn it. He's on the telephone, and they're nailing a tarpaulin over whatever's behind those cabbages.
+  talk(null,`clyde: The loaders have seen us. They're covering up whatever is behind those cabbages, and Sprague is calling the police.
      > any
-    bonnie: Then somebody will have to believe a piece of paper, with nothing to look at.
+   bonnie: We still have the paper disc with the times on it. Let's get to Kilgore and find Jack Rusk.
      > any`,{onDone:{heat:1}}),
   label('to_kilgore'),
-  go('kilgore_saloon',12,'Find the man you robbed at the Boomtown Dance Hall',{checkpoint:true,
+  go('kilgore_saloon',12,'Find Jack Rusk, the man Clyde robbed, at the Boomtown Dance Hall in Kilgore',{checkpoint:true,
    spawn:[who('jack_rusk','Jack Rusk','man_town',inn('kilgore_saloon',-3,-2,{layer:'back'}),{behavior:'sit'}),ped('pusher','worker','Tool-pusher',inn('kilgore_saloon',-5,-3,{layer:'back'}),'sit'),ped('lease','man_town','Lease man',inn('kilgore_saloon',-1,-4,{layer:'back'}),'sit')],
-   say:`bonnie: How were you, when you robbed him?
-     > any
+   say:`bonnie: Will Rusk want to help you, after you robbed him?
+     > any: Will Rusk want to help the man who robbed him?
      > if party 2
-    clyde: Polite.
-    bonnie: Polite helps.
-      > any
-      > nelson: Polite. That's your problem right there.
-      > if party 2`}),
-  talk('jack_rusk',`jack_rusk: Friends! Pull up a chair, Jack Rusk, Rusk Petrol... no. No! You!
-   clyde: Evening, Mr. Rusk.
-   jack_rusk: This man and five others robbed me on Tuesday of four thousand dollars!
-   bonnie: It was one man. It was thirty-eight dollars and a ham sandwich.
+   clyde: I don't know. I was polite to him.
+     > any: I don't know. We'll have to ask him politely.
+     > if party 2`}),
+  talk('jack_rusk',`jack_rusk: Sit down, friends. I'm Jack Rusk, of Rusk Petroleum. Wait. You're the man who robbed me!
+     > any: Sit down, friend. I'm Jack Rusk, of Rusk Petroleum. Did Clyde Barrow send you? He's the man who robbed me!
+     > clyde: Sit down, friends. I'm Jack Rusk, of Rusk Petroleum. Wait. You're the man who robbed me!
+   clyde: Yes, sir. The police think I was killing a man in Dallas that night. I need you to tell a newspaper that I was here, robbing you.
+     > any: The police think Clyde was killing a man in Dallas that night. We need you to tell a newspaper that he was here, robbing you.
+     > clyde: Yes, sir. The police think I was killing a man in Dallas that night. I need you to tell a newspaper that I was here, robbing you.
+   jack_rusk: I can't do that. I told the insurance company that six men took four thousand dollars from me.
+   bonnie: It was one man, and he took thirty-eight dollars and a ham sandwich.
      > any
-     > blanche: It was one man, and it was thirty-eight dollars and a ham sandwich. He told me when he said grace.
-   jack_rusk: Ma'am, I beg you, lower your voice. There's an insurance company.
-     > any: I beg you, lower your voice. There's an insurance company.
-   clyde: I need you to swear to a newspaper that I robbed you.
-   jack_rusk: For thirty-eight dollars? With my name on it? Son, a man in oil can be crooked and he can be ruined, but he can't be small.
-     > any: For thirty-eight dollars? With my name on it? {Son|Ma'am}, a man in oil can be crooked and he can be ruined, but he can't be small.`),
-  pick('Four men at the next table have stopped talking.',[
-   ['cards','"Deal me in. If I bust you, you ride to Dallas."','cards',{opinions:{jack_rusk:10}}],
-   ['shout','Say it louder. "THIRTY-EIGHT DOLLARS, Mr. Rusk!"','shout',{opinions:{jack_rusk:-15}}]]),
+   jack_rusk: Please keep your voice down! I owe money to half the men in this room. If they hear I only had thirty-eight dollars, I'm finished.`),
+  pick('How will you get Jack Rusk to come to Dallas?',[
+   ['cards','"Let\'s play poker. If I win, you come to Dallas."','cards',{opinions:{jack_rusk:10}}],
+   ['shout','Shout it, so that his creditors hear. "You only had thirty-eight dollars, Mr. Rusk!"','shout',{opinions:{jack_rusk:-15}}]]),
   label('cards'),
-  st('minigame','Clean Jack Rusk out at poker',{game:'poker',opts:{stake:10,opponents:['Jack Rusk','Tool-pusher','Lease man'],target:'bust'},music:'speakeasy',say:`jack_rusk: That's the thirty-eight dollars back, and my watch. Well, I've been to Dallas in worse company. I've been there alone.`}),
+  st('minigame','Clean Jack Rusk out at poker',{game:'poker',opts:{stake:10,opponents:['Jack Rusk','Tool-pusher','Lease man'],target:'bust'},music:'speakeasy',say:`jack_rusk: That's all the money I have, and my watch. All right, you won. I'll come to Dallas and tell the newspaper.`}),
   jump('ride'),
   label('shout'),
-  st('rescue','Rusk\'s creditors want to hear about the four thousand. Get him out the back',{key:'jack_rusk',at:back('kilgore_saloon',4,5),music:'chase',
+  st('rescue','Rusk\'s creditors are after him. Get him out the back',{key:'jack_rusk',at:back('kilgore_saloon',4,5),music:'chase',
    spawn:[foe('debt_a','Creditor',inn('kilgore_saloon',4,3),'bat'),foe('debt_b','Creditor',inn('kilgore_saloon',5,1),'fists'),foe('debt_c','Creditor',front('kilgore_saloon',-3,3),'bat')],failIf:[{dead:'jack_rusk'}],
-   say:`debt_a: Four thousand? You told my brother you were broke!
-    jack_rusk: I AM broke! It's a different four thousand!`}),
+   say:`debt_a: You told my brother you were broke, Rusk! Then you told the insurance you had four thousand dollars!
+   jack_rusk: I am broke! I lied to the insurance! Get me out of here and I'll go to Dallas with you!`}),
   label('ride'),
   st('escort','Drive Jack Rusk to the Dallas Dispatch before midnight',{key:'jack_rusk',at:'dallas_paper',timeLimit:540,checkpoint:true,music:'chase',
    spawn:[car('tail','ford_model_a','kilgore_field',30,{driver:'tail_a'}),foe('tail_a','Sprague\'s cousin',road('kilgore_field',30,3),'shotgun')],failIf:[{dead:'jack_rusk'}],
-   say:`bonnie: Sprague telephoned the police at ten past ten. And the old man turned three more keys.
-      > any
-    jack_rusk: Hold on. The fella reported it half an hour before it happened?
-    bonnie: And the old man just kept walking round.
-      > any
-      > blanche: And that poor man just kept walking round.
-    clyde: There's a car behind us with no lights. Mr. Rusk, get your head down.`}),
-  talk('opal_reeves',`opal_reeves: Mr. Rusk. Do you solemnly swear that this man robbed you?
-   jack_rusk: I do. Thirty-eight dollars. He took the sandwich, but he left me the pickle.
-   opal_reeves: And this disc. Lord. What was Emmett Bligh going to say, that was worth an appointment?
-   bonnie: There's something behind those cabbages, under a tarpaulin. His last key hangs right over it.
+   say:`jack_rusk: If Barrow was here with me, who killed the watchman?
+   bonnie: We think it was Gil Sprague, the foreman. He told the police about the murder at ten past ten, but the watchman was still turning keys at ten forty-one.
      > any
-     > st_clair: There is something behind those cabbages that is not a vegetable. His last key hangs right over it, and Mr. Bligh was a man who looked at things.`,{checkpoint:true}),
-  ...recall('crates','law_market_photo','opal_reeves',`opal_reeves: And you took its picture. STATE GUARD. Those are army rifles, going out with the cabbages. Oh, Emmett. You turned the key anyway.`,`opal_reeves: And nothing to show for it but a paper saucer. I have hung a front page on less. Not much less.`),
-  talk('opal_reeves',`opal_reeves: Eleven fifty-one. I can print it, or somebody can go and arrest him. If I print it first he'll read it.`),
-  pick('The presses are warming up underneath your feet.',[
-   ['dunning','Take the disc to Sergeant Dunning. He will have to write down why he believes you.','dunning',{flags:{law_tull_dunning:true},sympathy:4,opinions:{walt_dunning:12}}],
-   ['print','Print it. Then go and stand where Sprague will run.','print',{flags:{law_tull_print:true},fame:3,opinions:{opal_reeves:15}}]]),
+   jack_rusk: So he reported it half an hour before it happened?
+   clyde: Yes. There's a car behind us with its lights off, and I think Sprague sent it. Keep your head down, Mr. Rusk.
+     > any`}),
+  talk('opal_reeves',`opal_reeves: Mr. Rusk, do you swear that Clyde Barrow robbed you in Kilgore on Tuesday at ten past ten?
+   jack_rusk: I swear it. He took thirty-eight dollars and my sandwich.
+   bonnie: This is the disc from the watchman's clock. Mr. Bligh turned his last key at ten forty-one, half an hour after Sprague reported him dead.
+     > any
+   opal_reeves: Then Sprague is lying. But why would he want Emmett Bligh dead?`,{checkpoint:true}),
+  ...recall('crates','law_market_photo','opal_reeves',`opal_reeves: Your photograph answers that. Sprague was hiding stolen army rifles at the market, and Mr. Bligh found them.`,`opal_reeves: You say he's hiding something behind the cabbages, but you have no photograph of it. All we have is the disc.`),
+  talk('opal_reeves',`opal_reeves: It's nine minutes to midnight. I can print the story now, but then Sprague will read it and run. Or you can take the disc to Sergeant Dunning, and he can arrest Sprague first.`),
+  pick('What will you do with the evidence?',[
+   ['dunning','Take the disc to Sergeant Dunning, so that he can arrest Sprague','dunning',{flags:{law_tull_dunning:true},sympathy:4,opinions:{walt_dunning:12}}],
+   ['print','Print the story, then catch Sprague when he runs','print',{flags:{law_tull_print:true},fame:3,opinions:{opal_reeves:15}}]]),
   label('dunning'),
-  st('sneak','Reach the back step of Police Headquarters without being seen',{at:back('dallas_police',3,5),detectors:['yard_a','yard_b'],
+  st('sneak','Get to the back door of Police Headquarters without being seen',{at:back('dallas_police',3,5),detectors:['yard_a','yard_b'],
    spawn:[cop('yard_a','Yard patrolman',back('dallas_police',-10,9),'revolver',{behavior:'wander'}),cop('yard_b','Desk officer',front('dallas_police',5,3)),who('walt_dunning','Sgt. Walt Dunning','deputy',back('dallas_police',3,3))]}),
-  talk('walt_dunning',`walt_dunning: Put your hands up. No, higher, there is a window.
-   clyde: I didn't kill Emmett Bligh. I was robbing somebody.
-   walt_dunning: "The suspect was elsewhere, committing a different felony." I am going to have to type that. With my own name under it.
-   bonnie: It has the virtue of being true.
+  talk('walt_dunning',`walt_dunning: Clyde Barrow is wanted for murder. Give me one reason not to arrest you.
+   clyde: I didn't kill Emmett Bligh, Sergeant. I was in Kilgore, robbing a man called Jack Rusk. He's sworn to it at the Dispatch.
+     > any: Clyde Barrow didn't kill Emmett Bligh, Sergeant. He was in Kilgore, robbing a man called Jack Rusk. Rusk has sworn to it at the Dispatch.
+     > clyde: I didn't kill Emmett Bligh, Sergeant. I was in Kilgore, robbing a man called Jack Rusk. He's sworn to it at the Dispatch.
+   bonnie: And this is the disc from Mr. Bligh's clock. He turned his last key half an hour after Sprague told you he was dead.
      > any
-     > blanche: It has the virtue of being true. It's about the only one it's got.
-   walt_dunning: Bligh and I walked the same beat for six years. He would go back and turn a key twice if he thought he had done it carelessly. ...Ten forty-one. All right. Stay out of my way until I have finished with him.`),
+   walt_dunning: Bligh and I walked the same beat for six years. He never missed a key. All right, I believe you. I'm going to the market to arrest Sprague.`),
   jump('four_men','law_market_photo'),
-  st('eliminate','He has a paper disc, no picture, and nobody would come with him. Stand by Dunning while the loaders make up their minds. Fists',{keys:['load_a','load_b','load_c'],checkpoint:true,music:'shootout',failIf:[{dead:'walt_dunning'}],spawn:[who('walt_dunning','Sgt. Walt Dunning','deputy',open('dallas_market',11,3),{faction:'police'}),foe('load_a','Night loader',open('dallas_market',20,-6),'bat',{preset:'worker'}),foe('load_b','Night loader',open('dallas_market',22,2),'fists',{preset:'worker'}),foe('load_c','Night loader',open('dallas_market',24,-10),'bat',{preset:'worker'})],
-   say:`walt_dunning: Gentlemen, this is a paper disc. I would like you to put down that hook, and look at the paper disc.`}),
+  st('eliminate','Sprague\'s loaders will not let Dunning arrest him. Help Dunning fight them, with fists',{keys:['load_a','load_b','load_c'],checkpoint:true,music:'shootout',failIf:[{dead:'walt_dunning'}],spawn:[who('walt_dunning','Sgt. Walt Dunning','deputy',open('dallas_market',11,3),{faction:'police'}),foe('load_a','Night loader',open('dallas_market',20,-6),'bat',{preset:'worker'}),foe('load_b','Night loader',open('dallas_market',22,2),'fists',{preset:'worker'}),foe('load_c','Night loader',open('dallas_market',24,-10),'bat',{preset:'worker'})],
+   say:`walt_dunning: Gil Sprague, you're under arrest for the murder of Emmett Bligh. You loaders, stand back and put down those hooks.`}),
   label('four_men'),
-  st('photograph','Photograph the arrest for Opal',{key:'sprague',say:`sprague: It was Barrow, I tell you! I'd know him anywhere!
-    walt_dunning: He is standing behind you, Mr. Sprague. He has a camera.`,
+  st('photograph','Photograph the arrest for Opal',{key:'sprague',say:`sprague: I didn't kill Bligh! It was Clyde Barrow! I'd know him anywhere!
+   walt_dunning: Mr. Sprague, Clyde Barrow is standing right behind you, and you didn't recognize him.
+     > any: Mr. Sprague, Clyde Barrow was in Kilgore that night. You're under arrest.
+     > clyde: Mr. Sprague, Clyde Barrow is standing right behind you, and you didn't recognize him.`,
    spawn:[cop('officer','Officer',open('dallas_market',9,2)),who('walt_dunning','Sgt. Walt Dunning','deputy',open('dallas_market',11,3),{faction:'police'})],onDone:{places:{dallas_market:{guarded:true}}}}),
-  ending('dunning','Gil Sprague got ninety-nine years on the evidence of a piece of paper the size of a saucer. The police report clears Clyde Barrow in one sentence, and accuses him of something else in the next.'),
+  ending('dunning','Gil Sprague was sentenced to ninety-nine years for the murder of Emmett Bligh. The police cleared Clyde Barrow of the murder and charged him with the robbery in Kilgore.'),
   jump('done'),
   label('print'),
-  st('chase','Run Sprague down before he reaches the river',{key:'sprague_car',distance:14,path:['dallas_market','dallas_station','dallas_speakeasy','hoover_camp'],music:'chase',
-   spawn:[car('sprague_car','truck_flatbed','dallas_market',12,{driver:'sprague'})],failIf:[{dead:'sprague'}],say:`clyde: He's read it.
-    bonnie: He moves his lips. I saw him.
-      > any
-      > if party 2`}),
-  st('hold_up','Persuade Sprague to wait for the police',{key:'sprague',say:`sprague: You are... you're not even big!
-    clyde: No, sir. I hear that a lot.`,onDone:{heat:1}}),
-  ending('print','The Dispatch sold thirty thousand copies. Sprague was found tied to a street lamp with one rolled up in his mouth. The insurance company also takes the Dispatch. Jack Rusk has asked for his sandwich back.'),
+  st('chase','Catch Sprague\'s truck before he reaches the river',{key:'sprague_car',distance:14,path:['dallas_market','dallas_station','dallas_speakeasy','hoover_camp'],music:'chase',
+   spawn:[car('sprague_car','truck_flatbed','dallas_market',12,{driver:'sprague'})],failIf:[{dead:'sprague'}],say:`clyde: Sprague has read the paper, and he's running. That's his truck.
+     > any`}),
+  st('hold_up','Persuade Sprague to wait for the police',{key:'sprague',say:`sprague: Who are you? What do you want from me?
+   clyde: I'm Clyde Barrow. You told the police you saw me kill Bligh. We're going to wait here for them together.
+     > any: You told the police that Clyde Barrow killed Bligh. We're going to wait here for them together.
+     > clyde: I'm Clyde Barrow. You told the police you saw me kill Bligh. We're going to wait here for them together.`,onDone:{heat:1}}),
+  ending('print','The Dispatch sold thirty thousand copies. The police found Sprague tied to a street lamp and charged him with the murder. Jack Rusk\'s insurance company also read the story, and refused to pay him.'),
   label('done')],
  rewards:{money:75,sympathy:6,fame:6,items:{camera_film:1},unlock:{flags:{law_alibi_done:true}}},
- medals:[medal('deadline','Hold the front page: under 14 minutes','time<840'),medal('sandwich','A different felony: nobody killed','noKills'),medal('paint','Mr. Rusk arrives in one piece: car above 70%','vehicleHealth>70')],
- news:{headline:'BARROW INNOCENT, WAS ROBBING SOMEBODY ELSE',body:'Clyde Barrow, sought for the murder of watchman Emmett Bligh, was eight miles away at the time, holding up an oil man, who has sworn to it. The night foreman reported the crime thirty-one minutes before it took place.'},
- epilogue:'Emmett Bligh walked nine stations a night for nineteen years. On the last night he had half an hour to live, and he used it to turn three more keys.'};
+ medals:[medal('deadline','Finish in under 14 minutes','time<840'),medal('sandwich','Kill nobody','noKills'),medal('paint','Keep the car above 70%','vehicleHealth>70')],
+ news:{headline:'BARROW CLEARED OF MARKET MURDER',body:'Clyde Barrow, sought for the murder of watchman Emmett Bligh, was in Kilgore at the time, robbing an oil man, who has sworn to it. Night foreman Gil Sprague reported the murder thirty-one minutes before it took place.'},
+ epilogue:'Emmett Bligh was night watchman at the Farmers Market for nineteen years. The times on his clock proved who killed him.'};
 
 // 2. Clyde has himself arrested, Bonnie buys him, and the real judge is on the chain gang.
 const costs={
  ...side('costs','Fourteen Dollars and Costs','Caldwell, September 1932',192,giver('Cumie Barrow','woman_town','barrow_station','cumie_barrow'),
-  'Henry Barrow went down to Caldwell for scrap iron on Tuesday with the mule. On Thursday the mule came back.'),
+  'Clyde\'s father went to Caldwell for scrap iron and has not come home. A crooked judge there arrests travelers and makes them pick cotton.'),
  setup:{hour:11,weather:'heat'},
  stages:[
-  talk('cumie_barrow',`cumie_barrow: He went Tuesday for scrap iron. This morning the mule walked in and stood at the pump like it wanted to tell me something.
-   clyde: Mules don't leave Daddy. Daddy barely leaves mules.
-     > any: Mules don't leave Henry Barrow. Henry Barrow barely leaves mules.
-     > clyde: Mules don't leave Daddy. Daddy barely leaves mules.
-     > buck: That mule wouldn't leave Daddy for a field of oats. I ought to know. I tried to sell it once.
-   cumie_barrow: There was a paper in the collar. Read it to me. I read it already. I want to hear if it's as foolish out loud.
-   bonnie: "Vagrancy. Fourteen dollars and costs, or forty days' labour. H. Tibbs, Justice of the Peace."
+  talk('cumie_barrow',`cumie_barrow: Henry went to Caldwell on Tuesday to buy scrap iron. This morning the mule came home without him.
      > any
-     > st_clair: "Vagrancy. Fourteen dollars and costs, or forty days' labour. H. Tibbs, Justice of the Peace." He's spelled "vagrancy" two ways.
-   cumie_barrow: Vagrancy. He's fifty-eight years old and he owns a filling station. You fetch him, Clyde. And don't shoot anybody at a cotton gin, they're poor people.
-     > any: Vagrancy. He's fifty-eight years old and he owns a filling station. You fetch him home. And don't shoot anybody at a cotton gin, they're poor people.`,
+   clyde: Did he send any word, Mama?
+     > any: Did he send any word, Mrs. Barrow?
+     > clyde: Did he send any word, Mama?
+     > buck: Did Daddy send any word, Mama?
+   cumie_barrow: This paper was tied to the mule's collar. Read it out loud.
+   bonnie: "Henry Barrow. Vagrancy. Fourteen dollars and costs, or forty days' labor at the cotton gin. Signed, Homer Tibbs, Justice of the Peace."
+     > any
+   cumie_barrow: He's no vagrant. He's fifty-eight years old and he owns a filling station. Go and bring him home, Clyde. And don't shoot anybody there. Those are poor people.
+     > any: He's no vagrant. He's fifty-eight years old and he owns a filling station. Go and bring him home. And don't shoot anybody there. Those are poor people.`,
    {spawn:[who('cumie_barrow','Cumie Barrow','woman_town',front('barrow_station',2,3)),prop('trough','water_trough',back('barrow_station',5,4))],checkpoint:true}),
   go(open('cotton_gin',34,30),14,'Drive to the crossroads by the Caldwell gin',{inVehicle:true,
-   say:`bonnie: In August he was a man with a mule. In September he's a vagrant.
+   say:`bonnie: Why would they arrest your father for vagrancy? He has a home and a business.
+     > any: Why would they arrest Henry Barrow for vagrancy? He has a home and a business.
+   clyde: It's cotton season, and the gin needs workers. So the deputy arrests men on the road, and the judge makes them work for nothing.
      > any
-     > floyd: In August he was a man with a mule. In September he's a vagrant. That's just cotton coming in.
-    clyde: Cotton is open. They need hands. So the law goes out and finds some.
-      > any
-      > floyd: Cotton's open, and they're short of hands. I been found that way, back home.
-      > if party 2
-    bonnie: And how do we get in?
-      > any
-      > if party 2
-    clyde: I'm going to be arrested.
-      > any: Somebody's going to be arrested.
-      > clyde: I'm going to be arrested.
-      > dillinger: I'll get arrested. I've got the knack.
-    bonnie: By an idiot, I hope.
-      > any: By an idiot, let's hope.
-      > ma_barker: Then stand up straight, or they'll think you're good for something.
-      > if party 2
-    clyde: I'll hold out for one.
-      > any: Hold out for one.
-      > if party 2`}),
+     > floyd: It's cotton season, and the gin needs workers. So the deputy arrests men on the road, and the judge makes them work for nothing. They do it in Oklahoma too.
+   bonnie: The gin is guarded. How do we get in to him?
+     > any
+     > if party 2
+   clyde: I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.
+     > any: I'll let them arrest me, so I can find him. Then you come in as a rich farmer who needs workers, and buy us out.
+     > clyde: I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.
+     > if party 2`}),
   {type:'switch',to:'clyde'},
-  st('goto','Leave the car and your gun with Bonnie. Loiter',{at:open('cotton_gin',22,24),radius:5,onFoot:true,checkpoint:true,spawn:[cop('renfro','Deputy Cass Renfro',open('cotton_gin',18,20),'shotgun',{essential:true})]}),
-  talk('renfro',`renfro: You there. You got any money?
+  st('goto','Leave the car and your gun with Bonnie. Stand at the crossroads until the deputy arrests you',{at:open('cotton_gin',22,24),radius:5,onFoot:true,checkpoint:true,spawn:[cop('renfro','Deputy Cass Renfro',open('cotton_gin',18,20),'shotgun',{essential:true})]}),
+  talk('renfro',`renfro: You there. Have you got any money?
    clyde: No, sir.
      > any
      > as: smith
-   renfro: You got any work?
+   renfro: Have you got a job?
    clyde: No, sir.
      > any
      > as: smith
-   renfro: You're about to be cured of one of those. What's your name?
+   renfro: Then you're a vagrant, and you're under arrest. What's your name?
    clyde: Smith.
      > any
-     > dillinger: Smith. It's an old family.
      > nelson: Smith. You want to make something of it?
-     > kelly: M... Smith. Just Smith.
      > as: smith
-   renfro: That's nine Smiths this week. Your mama must be a tired woman.`),
+   renfro: You're the ninth Smith this week. Come on, the judge is waiting.`),
   cut('The Honorable Homer Tibbs',[
-   shot('cotton_gin',[14,3,20],'cotton_gin',4,`tibbs: Court is in session. Somebody get that chicken off the scale.`,{to:[-4,0,-3]}),
-   shot('@tibbs',[1.4,1.6,3],'@tibbs',6,`tibbs: Smith. Vagrancy. Fourteen dollars and costs. The costs is the food, and the fourteen dollars is the principle of the thing.
-    clyde: What if I had fourteen dollars?
-      > any
-      > dillinger: And if a fellow had fourteen dollars?
-      > as: smith
-    tibbs: Then you would not be a vagrant, and it would be nineteen, for lying.`,{near:'cotton_gin',fov:32})],
+   shot('cotton_gin',[14,3,20],'cotton_gin',4,`tibbs: This court is in session. Bring me the next vagrant.`,{to:[-4,0,-3]}),
+   shot('@tibbs',[1.4,1.6,3],'@tibbs',6,`tibbs: Smith, you're guilty of vagrancy. The fine is fourteen dollars and costs. If you can't pay, you work at this gin for forty days.
+   clyde: What if I had fourteen dollars?
+     > any
+     > as: smith
+   tibbs: Then I'd fine you nineteen, for lying to my deputy.`,{near:'cotton_gin',fov:32})],
    {spawn:[ped('tibbs','banker','Homer Tibbs, J.P.',open('cotton_gin',4,16),'sit',{essential:true}),prop('scale','cotton_scale',open('cotton_gin',2,18)),cop('gin_a','Gin guard',open('cotton_gin',-14,12),'shotgun'),cop('gin_b','Gin guard',open('cotton_gin',12,-14),'rifle'),
      who('henry_barrow','Henry Barrow','worker',open('cotton_gin',-20,-14),{behavior:'work'}),ped('strait','drifter','Ezekiel Strait',open('cotton_gin',-23,-12),'work',{essential:true}),{...ped('hands','drifter','Forty-day man',open('cotton_gin',-26,-16),'work'),count:5,spread:6}]}),
-  st('race','Drag cotton sacks from the scale to the seed house and back, slowly enough to be a poor worker, until you are beside Henry Barrow',{checkpoints:[open('cotton_gin',2,16),open('cotton_gin',-16,-8),open('cotton_gin',2,16),open('cotton_gin',-18,-12)],laps:1,rivals:[],onFoot:true,say:`renfro: Bend your back, Smith!
-    clyde: Which one of us?
-      > any
-      > nelson: WHICH one?
-      > as: smith`}),
-  talk('henry_barrow',`henry_barrow: Son, you're supposed to be hiding from these people.
-    > any: You're Clyde's friend. He's supposed to be hiding from these people, and so are you.
-    > clyde: Son, you're supposed to be hiding from these people.
-    > bonnie: Bonnie, you're supposed to be hiding from these people.
-    > buck: Son, you're supposed to be hiding from these people.
-   clyde: I came to get you out.
-     > any: Mrs. Barrow sent us to get you out.
-     > clyde: I came to get you out.
-     > buck: Mama sent me. She's got a list. You're on it.
+  st('race','Drag cotton sacks from the scale to the seed house and back, slowly enough to be a poor worker, until you are beside Henry Barrow',{checkpoints:[open('cotton_gin',2,16),open('cotton_gin',-16,-8),open('cotton_gin',2,16),open('cotton_gin',-18,-12)],laps:1,rivals:[],onFoot:true,say:`renfro: Get to work, Smith! Take that sack to the seed house!`}),
+  talk('henry_barrow',`henry_barrow: Clyde! What are you doing here? If they find out who you are, they'll send you to prison.
+     > any: Do I know you? Did my wife send you?
+     > clyde: Clyde! What are you doing here? If they find out who you are, they'll send you to prison.
+     > bonnie: Bonnie! What are you doing here? If they find out who you are, they'll send you to prison.
+     > buck: Buck! What are you doing here? If they find out who you are, they'll send you to prison.
+   clyde: I came to get you out, Daddy. The mule came home with the paper in its collar.
+     > any: Yes. Mrs. Barrow sent us to get you out, Mr. Barrow. The mule came home with the paper in its collar.
+     > clyde: I came to get you out, Daddy. The mule came home with the paper in its collar.
+     > buck: Mama sent me to get you out, Daddy. The mule came home with the paper in its collar.
      > as: smith
-   henry_barrow: That's kind. Did the mule get home?
-   clyde: The mule is fine, Daddy.
-     > any: The mule is fine.
-     > clyde: The mule is fine, Daddy.
-     > buck: The mule's fine, Daddy. She's fatter than Mama lets me say.
-     > as: smith
-   henry_barrow: I can't just walk off. There's a dozen of us chained in that shed at night. And that fella there says he's the judge.
-   strait: I am the judge. Ezekiel Strait. I beat Homer Tibbs in the election of 1930 by thirty-one votes. I was arrested for vagrancy walking to my own swearing-in.
-   clyde: That was two years ago.
+   henry_barrow: There are a dozen other men here, and at night they chain us up in that shed. This man says he's the real judge.
+   strait: I am. My name is Ezekiel Strait. I beat Homer Tibbs in the election of 1930 by thirty-one votes. He had me arrested for vagrancy on the way to my swearing-in.
+   clyde: That was two years ago. Couldn't you prove you won?
      > any
-     > floyd: That's two years ago, Judge.
-   strait: I have appealed to the Justice of the Peace.`,{checkpoint:true}),
+   strait: There is a certificate of election with my name on it, but Tibbs took it. I believe he keeps it in the cash box in his office.`,{checkpoint:true}),
   {type:'switch',to:'bonnie'},
-  go(open('cotton_gin',6,20),6,'Noon. Widow Hargrove has come to hire some labour',{onFoot:true,say:`bonnie: Black hat. Good gloves. Bored to death. All right.
-    > any
-    > kelly: Black hat. Cigar. A man of property. I was BORN for this.
-    > ma_barker: Black hat. My good gloves. I've buried better farmers than this one. All right.
-    > st_clair: Black hat. Good gloves. I don't have to act bored, I've seen the place.
-    > as: widow`}),
-  talk('tibbs',`bonnie: I understand one can take a man off your hands, if one pays the fine.
-    > any: I understand one can take a hand off you, if one pays the fine.
-    > as: widow
-   tibbs: Yes, ma'am! Finest vagrants in the county. What is he for?
-     > any: Yes, indeed! Finest vagrants in the county. What is {he|she} for?
-     > as: smith
-   bonnie: Fences. What about the short one, with the ears?
+  go(open('cotton_gin',6,20),6,'Noon. Widow Hargrove has come to hire some labour',{onFoot:true,say:`bonnie: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
+     > any: I own a big farm, and I need workers. All right, here I go.
+     > ma_barker: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
+     > st_clair: I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.
+     > as: widow`}),
+  talk('tibbs',`bonnie: Judge Tibbs, I need a man to mend fences on my farm. I'm told I can have one of your prisoners if I pay his fine.
      > any
-     > st_clair: Fences. I'll have the short one, with the ears. I'm told they hear better.
      > as: widow
-   tibbs: Smith? I will be honest with you, he walks funny. He is two toes shy of a pair.
-     > any: Smith? I will be honest with you, {he|she} walks funny, and {he|she} looks at you.
-     > clyde: Smith? I will be honest with you, he walks funny. He is two toes shy of a pair.
-     > as: smith
-   clyde: I'm standing right here.
+   tibbs: That's right, ma'am. Which one would you like?
+     > any: That's right. Which one would you like?
+   bonnie: That one over there. The one called Smith.
      > any
-     > as: smith
-   tibbs: And he talks.
-     > any: And {he|she} talks.
+     > as: widow
+   tibbs: Smith? I have to tell you, he limps. He has two toes missing.
+     > any: Smith? {He|She} only came in today. I can't say how well {he|she} works.
+     > clyde: Smith? I have to tell you, he limps. He has two toes missing.
      > as: smith`),
-  pick('Tibbs has opened the cash box. There is an official-looking paper under the change.',[
-   ['one','"Nine dollars. I wouldn\'t go higher for a limp."','one',{money:-9}],
-   ['pair','"Fourteen, and I\'ll take the old man as well. He looks as if he knows mules."','pair',{money:-14,flags:{law_henry_bought:true}}]]),
+  pick('Tibbs opens his cash box. Judge Strait\'s certificate is in it, under the change. What do you offer?',[
+   ['one','"Nine dollars for Smith."','one',{money:-9}],
+   ['pair','"Fourteen dollars for Smith and the old man."','pair',{money:-14,flags:{law_henry_bought:true}}]]),
   label('one'),
-  talk('tibbs',`tibbs: Sold! Nine dollars. He is yours for forty days, and if he dies, that is considered a completed sentence.
-    > any: Sold! Nine dollars. {He|She} is yours for forty days, and if {he|she} dies, that is considered a completed sentence.
-    > as: smith
-   bonnie: Come along, Smith. Don't slouch.
-     > any
-     > ma_barker: Come along, Smith. Pick your feet up. What did I say about slouching?
-     > as: widow
-   clyde: I'm going to hear about this until I'm ninety.
+  talk('tibbs',`tibbs: Sold, for nine dollars! He's yours for forty days. He finishes work here tonight, and you can collect him after dark.
+     > any: Sold, for nine dollars! {He|She} is yours for forty days. {He|She} finishes work here tonight, and you can collect {him|her} after dark.
+     > as: smith
+   clyde: Good. While I'm still in here tonight, I'll break into the office and get the judge's certificate.
      > any
      > as: smith
      > if party 2`),
   jump('night'),
   label('pair'),
-  talk('henry_barrow',`tibbs: Sold! The pair! And I will throw in his hat.
-    > any: Sold! The pair! And I will throw in the old man's hat.
-   henry_barrow: Fourteen dollars. Clyde, that's more than I gave for the truck.
-     > any: Fourteen dollars. That's more than I gave for the truck.
-   bonnie: Hush, Mr. Barrow. You're livestock.
+  talk('henry_barrow',`tibbs: Sold, both of them, for fourteen dollars! They finish work here tonight, and you can collect them after dark.
+   henry_barrow: Thank you. But we can't leave the other men chained up in that shed.
+   clyde: We won't. Tonight I'll break into the office and get the judge's certificate.
      > any
-     > as: widow`),
+     > as: smith`),
   label('night'),
   {type:'switch',to:'clyde'},
-  st('wait','Haul sacks with the other Smiths until the lamps go out in the gin office',{seconds:12,hour:20.8,music:'sorrow',say:`Mr. Smith, picker: Don't fill it so full. They only bring a bigger one.
-    clyde: Which Smith are you?
-      > any
-      > as: smith
-    Mr. Smith, picker: I'm the one from March.`}),
-  st('collect','The last sacks of the day go on the scale outside Tibbs\'s office, by lantern, and the guards count them in. Nobody counts what is under a sack. Three more, Smith, and stay on the dark side of the scale',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack. Somebody has written "Smith" on it','cotton_bale')],say:`bonnie: You owe me money, Smith.
+  st('wait','Haul sacks with the other Smiths until the lamps go out in the gin office',{seconds:12,hour:20.8,music:'sorrow',say:`Mr. Smith, picker: Don't fill your sack to the top. If you do, they give you a bigger one tomorrow.
+   clyde: How long have you been here?
      > any
-     > st_clair: That's nine dollars, Smith. I'll want it back at six per cent.
+     > as: smith
+   Mr. Smith, picker: Since March. Every time I finish my forty days, they arrest me again at the gate.`}),
+  st('collect','The last sacks of the day go on the scale outside Tibbs\'s office, by lantern, and the guards count them in. Nobody counts what is under a sack. Three more, Smith, and stay on the dark side of the scale',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack. Somebody has written "Smith" on it','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
+     > any
      > as: widow
      > if party 2
-    clyde: Hush.
-      > any
-      > as: smith
-      > if party 2
-    bonnie: Fences don't mend themselves, Smith.
-      > any
-      > as: widow
-      > if party 2`}),
-  st('minigame','Open the cash box',{game:'lockpick',opts:{difficulty:2,label:'Tibbs\'s cash box'}}),
-  st('collect','Take the certificate',{keys:['certificate'],spawn:[thing('certificate',open('cotton_gin',7,-7,{layer:'back'}),'Certificate of Election, 1930: Ezekiel Strait, Justice of the Peace')],
-   say:`clyde: He kept it. Two years he's had it under the small change.
+   clyde: Keep watch for me. As soon as these sacks are in, I'll open the cash box.
      > any
-     > dillinger: He kept it. Two years he's had it under the small change. I'd have eaten it.
-    bonnie: Folks always keep the thing that'll hang them. It's flattering.
-      > any
-      > st_clair: They always keep the paper that will hang them. I've never understood it. I've lived on it.
-      > if party 2`}),
-  pick('There are twelve men in the shed, and court sits again at eight.',[
-   ['swear','Wait for court. Swear the judge in, in front of everybody.','swear',{flags:{law_strait_judge:true},sympathy:7}],
-   ['burn','No more court. Burn the docket and drive them all out tonight.','burn',{flags:{law_tibbs_burned:true},heat:2,sympathy:4}]],{checkpoint:true}),
+     > as: smith
+     > if party 2`}),
+  st('minigame','Open the cash box',{game:'lockpick',opts:{difficulty:2,label:'Tibbs\'s cash box'}}),
+  st('collect','Take Judge Strait\'s certificate',{keys:['certificate'],spawn:[thing('certificate',open('cotton_gin',7,-7,{layer:'back'}),'Certificate of Election, 1930: Ezekiel Strait, Justice of the Peace')],
+   say:`clyde: Here it is. "Certificate of Election, 1930: Ezekiel Strait." The judge was telling the truth.
+     > any
+   bonnie: We could wait for court in the morning and have him sworn in. Or we burn the records and get everybody out tonight.
+     > any
+     > if party 2`}),
+  pick('Twelve men are chained in the shed, and court opens again at eight. What will you do?',[
+   ['swear','Wait for court, and have Judge Strait sworn in in front of everybody','swear',{flags:{law_strait_judge:true},sympathy:7}],
+   ['burn','Burn the court records and drive all the men out tonight','burn',{flags:{law_tibbs_burned:true},heat:2,sympathy:4}]],{checkpoint:true}),
   label('swear'),
-  st('hold_up','Interrupt the session',{key:'tibbs',say:`tibbs: Smith! You are not due for thirty-nine days!
-    clyde: I brought you a judge.
-      > any: There's a judge here for you.
-      > clyde: I brought you a judge.
-      > as: smith`}),
-  st('escort','An oath counts when the whole of it has been said, in front of the people. The people are at the cotton scale, forty yards off, and gin riders are coming in with guns. Walk the judge there while he reads, and keep yourselves round him',{key:'strait',at:open('cotton_gin',26,18),timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
+  st('hold_up','Interrupt the session',{key:'tibbs',say:`tibbs: Smith! You still have thirty-nine days to work!
+   clyde: No, I don't, because you're not a judge. This is Ezekiel Strait. He won the election, and here is his certificate.
+     > any
+     > as: smith`}),
+  st('escort','Judge Strait has to say his whole oath in front of the people. Walk him to the crowd at the cotton scale and protect him from the gin riders',{key:'strait',at:open('cotton_gin',26,18),timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
    spawn:[ped('pickers','farmer','Mr. Smith, picker',open('cotton_gin',28,20),'idle',{count:7,spread:6}),cop('rider_a','Gin rider',open('cotton_gin',40,34),'lever_rifle'),cop('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')],
    say:`strait: "I, Ezekiel Strait, do solemnly swear..."
-    henry_barrow: Read faster, Judge!
-    strait: Sir, I have waited two years. I intend to enjoy it! "...the duties of the office..."
-    rider_a: Do we shoot him, or let him finish?
-    pickers_0: Take your hat off, son. That's an oath.`}),
-  talk('strait',`strait: Homer Tibbs. Have you any money?
+   henry_barrow: Read faster, Judge! There are riders coming with guns!
+   strait: "...that I will faithfully execute the duties of the office..."
+   rider_a: Tibbs says to stop him! Do we shoot?
+   pickers_0: Don't you shoot! That man is the real judge, and he's taking his oath!`}),
+  talk('strait',`strait: I am now Justice of the Peace. Homer Tibbs, have you any money on you?
    tibbs: Not on me!
-   strait: Have you any work?
-   tibbs: I... not as of just now.
-   strait: Vagrancy. Fourteen dollars and costs. Mr. Barrow, kindly find him a sack.`),
-  ending('strait','Judge Strait released twelve men before breakfast and fined himself a dollar for wearing prison trousers on the bench. Homer Tibbs picked four hundred pounds in forty days, which the other hands consider poor.'),
+   strait: Have you a job?
+   tibbs: No. You've just taken it.
+   strait: Then you are guilty of vagrancy. Fourteen dollars and costs, or forty days at this gin. Everybody else is free to go.`),
+  ending('strait','Judge Strait released the twelve prisoners that morning. Homer Tibbs worked his forty days at the gin.'),
   jump('done'),
   label('burn'),
-  st('interact','Burn the docket',{at:open('cotton_gin',7,-7,{layer:'back'}),prompt:'Put a match to Tibbs\'s docket',hold:2,onDone:{places:{cotton_gin:{guarded:true}}},say:`clyde: Every Smith in Texas just went free.
-    > any
-    > floyd: That's every Smith in Texas gone free. I'd like to have done that with a bank.`}),
-  st('steal','Take the cotton truck, with twelve men under the tarpaulin',{vehicle:'gin_truck',deliver:'sharecropper_row',music:'chase',spawn:[car('gin_truck','truck_flatbed','cotton_gin',8,{locked:false})],failIf:[{vehicleDestroyed:'gin_truck'}],
-   say:`henry_barrow: Mind the ruts. There's a judge back here.
-    strait: There is not. There is a vagrant. But he has a certificate now.`}),
-  talk(null,`Gin deputy: Pull over! In the name of Judge Tibbs!
-   strait: On what docket?
-   Gin deputy: ...It got burned.
-   strait: Then who is paying you for the night?
-   Gin deputy: ...Well, now. Nobody, I guess.
-   strait: Sharecropper Row is a mile on. They are hiring. Good night.`),
-  ending('burn','With no docket there were no debts, and with no debts there were no hands. The cotton stood in the field until the pickers named a price. Tibbs still calls himself judge, mostly to the chicken.'),
+  st('interact','Burn the docket',{at:open('cotton_gin',7,-7,{layer:'back'}),prompt:'Put a match to Tibbs\'s docket',hold:2,onDone:{places:{cotton_gin:{guarded:true}}},say:`clyde: These are the records of every man Tibbs sentenced. Without them he can't make anybody stay.
+     > any`}),
+  st('steal','Drive the twelve men to Sharecropper Row in the cotton truck',{vehicle:'gin_truck',deliver:'sharecropper_row',music:'chase',spawn:[car('gin_truck','truck_flatbed','cotton_gin',8,{locked:false})],failIf:[{vehicleDestroyed:'gin_truck'}],
+   say:`henry_barrow: All twelve men are in the back, Judge Strait too. Drive to Sharecropper Row. The farmers there will hide us.`}),
+  talk(null,`Gin deputy: Pull over! Those are Judge Tibbs's prisoners!
+   strait: They were. The court records have burned, so you have no proof that any of us was ever sentenced.
+   Gin deputy: Then what am I supposed to do?
+   strait: Go home. Tibbs paid you out of our work, and he won't have any more of it.
+   Gin deputy: All right. I never liked this job. Drive on.`),
+  ending('burn','Without his records Tibbs could not hold anybody. The gin had to hire its pickers that season and pay them.'),
   label('done')],
  rewards:{money:60,sympathy:7,fame:3,items:{red_beans:1},unlock:{flags:{law_costs_done:true}}},
- medals:[medal('smith','Nobody\'s vagrant: under 14 minutes','time<840'),medal('poor','"They are poor people": nobody killed','noKills'),medal('hide','A completed sentence: take no damage','noDamage')],
- news:{headline:'CALDWELL HAS TWO JUDGES, ONE OF THEM PICKING COTTON',body:'A dispute over the 1930 election of a Justice of the Peace was reopened this week. The missing certificate was found in the possession of the losing candidate, beneath seventy cents in change.'},
- epilogue:'Henry Barrow never did get the scrap iron. The mule would not go past the Caldwell turning again as long as it lived.'};
+ medals:[medal('smith','Finish in under 14 minutes','time<840'),medal('poor','Kill nobody','noKills'),medal('hide','Take no damage','noDamage')],
+ news:{headline:'WHO IS JUDGE IN CALDWELL?',body:'A dispute over the 1930 election of a Justice of the Peace was reopened this week. The missing certificate was found in the cash box of the losing candidate, Homer Tibbs.'},
+ epilogue:'Henry Barrow came home without the scrap iron. He never went back to Caldwell.'};
 
 // 3. Clyde's fingerprints are about to be filed in Washington. So are the captain's, if somebody is careless with envelopes.
 const prints={

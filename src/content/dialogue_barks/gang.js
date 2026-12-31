@@ -3,156 +3,156 @@ import {barks} from './_kit.js';
 export default barks(`
 @gang
 > idle
-I'll take the window. You take the coffee.
-We been parked here long enough to get mail.
-I don't mind a wait. I mind a wait with a dog looking at us.
+I'll watch the street from this window.
+We've been parked here too long. Somebody will notice the car.
+That dog keeps barking at us. Let's move the car.
 > drive
-Mirror's clear. Mirror was clear last time, too.
+I'm watching the mirror. Nobody's following us.
 > spotted
-Tin stars! Both ends of the street!
+Police! They're at both ends of the street!
 > robbery
-Easy, folks. We're leaving faster than we came.
-Eyes on the floor. It's a nice floor.
+Stay where you are, folks. We only want the money.
+Everybody look at the floor, not at us!
 > paid
-That's rent till Christmas, if I paid rent.
+Good. Now I can send my sister her rent.
 > civkilled
-That fella never had a gun. Did you see one? I never saw one.
+That man didn't have a gun. You shot him for nothing.
 > escaped
-I think I left my stomach back at that crossing.
+I can't see any police behind us. I think we lost them.
 > night
-Two hours on, two off. Wake me with your foot, not your voice.
+You sleep first. I'll keep watch and wake you at midnight.
 > rain
-Powder's dry. That's all that is.
+Keep the guns and the shells out of the rain.
 > dust
-Hold on to my belt and don't be proud about it.
+I can't see you. Hold on to my belt.
 > cold
-Let's rob a coal yard.
+Are there any more blankets in the car?
 > lowloyalty
-I been doing sums. They don't come out to much.
+I counted my share. You paid me less than the others.
 > revived
-I'll buy you a steak. I'll buy you the cow.
+Thanks. I can walk now.
 > mandown
-They got {victim}! Somebody get his feet!
+They shot {victim}! Help me carry him!
 > hold
-Go on. I'll be the lamp post.
+Go on. I'll wait here and watch the street.
 
 @wd_jones
 > idle
-Mr. Clyde, is it true you can take a V-8 through a barn and out the other side?
-I'm seventeen in May. Don't sing or nothing. I'm just saying it's in May.
-Miss Bonnie's teaching me to spell. I got as far as "accomplice".
-Is it stealing if it's only plates? They got two.
-My brother and me had one pair of shoes. We took it in turns, going to school.
+Mr. Clyde, can I drive the next car?
+My mama thinks I'm away picking cotton.
+Miss Bonnie's teaching me to spell better.
+Mr. Clyde, do you want me to steal us some new license plates?
+My brother and me had one pair of shoes, so we took turns going to school.
 > drive
-I could put a new head on her while you're driving. I'd need a rope.
+The motor's running rough, Mr. Clyde. I can fix it if we stop.
 > spotted
-That's a star! That man there, he's got a star on, I saw it shine!
+Mr. Clyde, that man's a policeman! I can see his badge!
 > attack
-I'm coming, Mr. Clyde! I'm coming, wait for me!
+I'm coming to help you, Mr. Clyde!
 > reload
-How many's it hold again? No, I know, I know!
+I'm out of bullets! I'm loading!
 > hurt
-Ma'am? Miss Bonnie? There's a hole in my shirt.
+Miss Bonnie, I've been shot!
 > down
-I can't get my legs to mind me!
+Mr. Clyde! I'm hurt and I can't get up!
 > revived
-I wasn't scared. I was only calling out so you'd know where I was.
+I'm all right now. I can still carry the bag.
 > robbery
-Put them up! ...You can put them down a little, if they're tired.
-Sorry, mister. Sorry, lady. Sorry.
+Put your hands up, please!
+I'm sorry, mister, but I need the money in that drawer too.
 > paid
-Can I send it to my mama and say I got a job?
+Can I send some of this money to my mama?
 > civkilled
-I keep thinking he'll get up. Why don't he get up?
+I think that man's dead, Mr. Clyde. He's not moving.
 > escaped
-Woo! Did we do it? We did it! Can we stop? I got to go.
+We got away! Can we stop soon? I need to go to the bathroom.
 > night
-You awake? Me neither.
+Are you awake? I think I heard a car outside.
 > arrive town:west_dallas
-That's our old tent place. There's another family's got it now. They got it nice.
+My family lived in a tent just over there when we first came to Dallas.
 > rain
-I had a job once holding a horse in the rain. Horse got paid better.
+The car roof's leaking on the guns, Mr. Clyde.
 > lowloyalty
-I'd like to go home one time. I'd come back. I think I'd come back.
+I miss my mama. Can I go home for a few days?
 > hold
-I'll stay right here. I won't move. What if somebody asks me to move?
+Yes, Mr. Clyde. I'll wait right here until you come back.
 
 @raymond
 > idle
-Do these shoes say "bank robber" or do they say "man of leisure"? Be honest. Don't be too honest.
-I'd have been in pictures. I've got the profile. Look. No, the other side.
-They wrote "accomplice" again. I counted the letters. They could've fit "Hamilton".
-Mary says I'm sensitive. I nearly hit her brother for laughing.
+I paid forty dollars for these shoes. Look at the stitching.
+A girl in Fort Worth told me I should be in pictures.
+The newspaper called me "an accomplice". They should have printed my name.
+My girl Mary wants us to stay in a good hotel for once.
 > drive
-You're driving a stolen Ford in that hat? We've got standards.
+Next time, let's steal a Packard. I'm tired of Fords.
 > spotted
-Ladies and gentlemen, the audience has arrived!
+Police! They've seen us!
 > attack
-Stand back and take notes!
+Get out of my way! I'll handle them!
 > reload
-Nobody move, I'm changing the subject!
+My gun's empty! Cover me while I load!
 > hurt
-Right through the lapel!
+They shot me! There's blood all over my good coat!
 > down
-Somebody with some class pick me up!
+I'm hit! Come back and help me up!
 > revived
-We'll say I tripped.
+Don't tell Mary that I got shot.
 > robbery
-You're being robbed by Raymond Hamilton. H, A, M, I, L. I'll wait.
-Smile, you'll be in the paper! Page one, if I've any say!
+I'm Raymond Hamilton, and this is a robbery! Hands up!
+You, by the window! Get your hands back up!
 > paid
-And Mary's share. What do you mean, what did Mary do? She came!
+Mary was there too, so I want a share for her.
 > civkilled
-Don't look at me. I was looking the other way. I was, though.
+Don't blame me for that. I didn't shoot him.
 > escaped
-I'd like the record to show I wasn't worried.
+We lost them! I told you we would!
 > night
-You know what's wrong with the country? It's got no lobby.
+I'm not sleeping in the car again. Let's find a hotel.
 > rain
-These are suede. THESE ARE SUEDE.
+Park closer to the door. The rain will ruin these shoes.
 > arrive town:dallas
-Finally. Pavement.
+Stop at a barber's while we're in Dallas. I need a shave.
 > lowloyalty
-I had an offer. I'm only mentioning that I had an offer.
+Some fellows in Houston have offered me a bigger share than you give me.
 > hold
-Stand here? In this light? Fine.
+All right, I'll wait here. Don't take more than ten minutes.
 
 @henry_methvin
 > idle
-Yes, sir. No, sir. I was only looking at the road.
-Mama puts up figs this time of year. It don't mean nothing. I just thought of it.
-You asked me something. I heard you. I was thinking how to say it.
-Ten years I had to do. I did three. I still wake up at the bell.
+I've been watching the road, sir. Nobody's come by.
+My mama makes fig preserves. I'd like to go home for some.
+I heard your question, sir. I'm thinking about it.
+They gave me ten years in prison. I still wake up when I hear a bell.
 > drive
-Bridge is out down there. I know another.
+The bridge down there is out, sir. I know another way across.
 > spotted
-Men in them trees. Five, six.
+There are men hiding in those trees, sir. Five or six of them.
 > attack
-I'll do it. Don't watch me.
+I'll shoot them, sir. You stay back.
 > reload
-Shells.
+I need more shells, sir.
 > hurt
-I'm cut. It's all right.
+I've been cut, sir, but it isn't bad.
 > down
-Don't let them take me back there. Do what you got to, but don't let them.
+Please don't let them take me back to prison!
 > revived
-You didn't have to do that, sir. I kind of wish you hadn't done that.
+You could have left me there, sir. Thank you for helping me.
 > robbery
-Do like they say, please.
+Please do what they tell you, and you won't get hurt.
 > paid
-I'll send some to Daddy. He'll ask how much there is.
+I'll send some of this to my daddy. He needs it.
 > civkilled
-I thought you said to. Didn't you say to?
+I thought you wanted me to shoot him, sir.
 > escaped
-Woods is good here. Nobody'd find us, lest they was told.
+The police won't find us in these woods, sir. I grew up in woods like this.
 > night
-I heard you talking in your sleep, Clyde. You said "drive".
+You were talking in your sleep, sir. You said "drive".
 > arrive town:gibsland
-That's our church. I better pull my hat down. They all know my ears.
+My family lives near here, sir. People in this town will know me.
 > rain
-Creek'll be up. Can't nobody get down to the house, then. That's good.
+The creek will flood tonight, so nobody can drive to my daddy's house.
 > lowloyalty
-If there was a paper, sir, that let a man off everything. What would you say it cost?
+Do you think the state would ever give me a pardon, sir?
 > hold
-I'll wait at the cafe. If I ain't here, I went home. If I ain't there, don't come.
+I'll wait here, sir. If the police come, I'll go to my daddy's house.
 `);

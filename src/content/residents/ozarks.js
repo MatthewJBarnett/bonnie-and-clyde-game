@@ -3,282 +3,278 @@ import {residents} from './_kit.js';
 export default residents(`
 ada_pruitt|Ada Pruitt|woman_town|63|f|home:joplin:west|joplin_hideout|nosy gossip proud lawful
 @ Hairnet, housecoat, reading glasses on top of her distance glasses, a rent book on a chain.
-~ 1.1 .95 Vinegar and lavender. Every remark is a clause in a lease.
-# Owns the garage apartment and lets it to quiet couples in the insurance line. Cousin to the chief of police, a fact she mentions in the first minute.
+~ 1.1 .95 Prim. Talks as if she were reading out a lease.
+# Owns the garage apartment and lets it to quiet couples who say they sell insurance. Cousin to the chief of police, and mentions it in the first minute.
 * 0-7 home sleep; 7-9 home sweep; 9-11 platte_doctor shop; 11-13 work sweep; 13-14 work watch; 14-17 home sew; 17-18 joplin_station talk; 18-21 home porch; 21-24 home sleep; 9-12 home pray sun; 14-17 platte_doctor play wed
-& orrin_maddox cousin 40; effie_maddox cousin, the sensible one 50; hollis_finch canasta 50; josie_kemp listens in together 45; ruby_lamar has never set foot in there, knows the wallpaper -25; septimus_clore priced her brooch at nothing -20; viola_crabtree fellow landlady 45; hiram_stokes sends him noises to look at 30
-g Rent is Monday. Quiet is every day.
-g I counted five sorts of licence plate in that garage this week. I expect you are collectors.
-w I told Orrin you were Lutherans. Do try and look like Lutherans.
-c My cousin is the chief of police. I believe I mentioned it.
-m You keep late hours, for insurance.
-n I heard a typewriter at two o'clock. It was going very fast, and it was not a typewriter.
-o Somebody has put a boot through this skirting. I shall say mice. Large ones.
-r If that drip has started again, do not mend it yourselves. The last man used a playing card.
-h I have left lemonade on the stair. It is ten cents. It is on your bill.
-s I salted the step. I shouldn't like you to break something before Monday.
-x I hear it was a couple. I hear she was well dressed. I'm sure I couldn't say.
-t You fixed the gutter. ...No one has fixed a thing of mine since Mr. Pruitt.
-k [1933-04] I scrubbed that landing myself. I've scrubbed it and I've scrubbed it. You're not to tell me what it was.
-p There's a car at the end of the street with two men in it, doing nothing, very badly. I'd use the back.
-q My late husband is in Tulsa.
-b That is a lovely hand you write. Is it verses? Mr. Pruitt wrote me a verse. I keep it with the gas bills.
-+ sm_gang_blanche_snowball That little dog got on my davenport. Yes, I know there are no dogs. I am saying it was a clean one.
-> orrin_maddox Orrin couldn't find his own collar stud. He once deputised me to look for it.
-> ruby_lamar That woman runs a saloon. I know, because there's forty-one go in of an evening and thirty-eight come out, and I do wonder.
-! lore overhear:platte_doctor | Ada tells everyone her husband passed. He is alive and running a shoe shop in Tulsa with a woman named Fay. Ada pays for the headstone's upkeep all the same.
-! robbery joplin_hideout trust:40 | I keep the rents in the piano stool. I tell you because you're the first lodgers who've ever paid, and I would rather be robbed by someone I knew.
-? item chocolates 1 | Wednesday is canasta, and Effie always brings the good box. I should like, just once, to have the better box. | She looked at it for quite some time. She asked where I'd got them. I said, "An admirer in insurance."
-k I have had to tell the Lutheran circle that I never met you. I found I minded.
+& orrin_maddox cousin 40; effie_maddox cousin 50; hollis_finch canasta 50; josie_kemp listens in together 45; ruby_lamar watches the saloon from behind the curtain -25; septimus_clore told her the brooch was glass -20; viola_crabtree fellow landlady 45; hiram_stokes sends him noises to look at 30
+g Your rent is due on Monday. I don't allow dogs, and I don't allow noise after ten.
+g I counted five different licence plates in your garage this week. Why do you have so many?
+w I told my cousin Orrin that you are Lutherans. If the police ask you, say the same.
+c My cousin is the chief of police. I can telephone him from my kitchen.
+m I heard you come home at four this morning. Who buys insurance at four in the morning?
+n I heard a gun being loaded upstairs last night. I haven't told my cousin. Please don't make me.
+o One of my lodgers kicked a hole in this wall. I'm charging him a dollar for it.
+r If the roof leaks upstairs, tell me and I'll send a man. Don't mend it yourselves.
+h I left lemonade for you on the stairs. It's ten cents, and I've put it on your bill.
+s I put salt on the steps because they're icy. Hold on to the rail.
+x People say it was a couple who robbed that place, and that she was well dressed. I didn't tell them who I thought of.
+t You fixed my gutter without being asked. Nobody has done that since my husband left.
+k [1933-04] A policeman died in my driveway. I've washed it four times and I can still see the stain.
+p Two men have been sitting in a car at the end of my street since noon. I think they're police. Use the back door.
+q People here think my husband is dead. He isn't. He's in Tulsa.
+b You have lovely handwriting. Do you write poems? My husband once wrote one for me, and I've kept it.
++ sm_gang_blanche_snowball Your little dog slept on my sofa. I don't allow dogs, so you will pay to have the cover cleaned.
+> orrin_maddox My cousin Orrin walks through town at eleven and again at five. The police station is nearly empty then.
+> ruby_lamar Last night I saw forty-one people go into Ruby's saloon and thirty-eight come out. She must have a second door.
+! lore overhear:platte_doctor | Ada tells everyone that her husband died. He is alive and runs a shoe shop in Tulsa with a woman named Fay. Ada still pays for the upkeep of his headstone.
+! robbery joplin_hideout trust:40 | I keep the rent money in the piano stool. I'm telling you because you always pay on time, and somebody should know in case I fall ill.
+? item chocolates 1 | We play cards every Wednesday, and my cousin Effie always brings the best chocolates. Could you get me a better box than hers? | Effie asked me where I bought them. I told her they were from an admirer.
+k I told the ladies at church that I don't know you. I don't want to be asked about that killing.
 
-stan_kowalski|Big Stan Kowalski|worker|41|m|home:joplin:south|commerce_mine|brave loyal proud poor
-@ Vast, blue-scarred, miner's lamp burn on the forehead, holds a teacup by the whole cup.
-~ .68 .9 Polish-Ozark. Drops articles, never drops a point.
-# Shaft foreman twice, blacklisted once, elected president of the local by a show of black hands. Keeps the union's sick list in his hat.
+s This is not much snow. In Poland we had to dig out the door.
+@ Vast, blue scars, a lamp burn on the forehead, holds a teacup by the whole cup.
+~ .68 .9 Polish-Ozark. Drops small words. Slow and exact.
+# Shaft foreman twice, blacklisted once, elected president of the miners' union by a show of hands. Keeps the union's sick list in his hat.
 * 0-4 home sleep; 4-5 home eat; 5-14 work dig; 14-17 joplin_saloon talk; 17-19 home eat; 19-22 joplin_saloon drink; 22-24 home sleep; 9-12 home sleep sun; 12-18 joplin_quarry talk sun
-& ruby_lamar his bank, his bar, his better judgement 70; orrin_maddox enemy -75; josef_nowak cousin 70; della_bright sends her the names 60; tomas_ortega best man on the shift 65; hollis_finch writes "bronchitis", hates himself 25; isaiah_booker letters about dues 50; mick_dolan threw a chair, then a rope 45; axel_larsen always thinking 35; jack_rusk telephones, does not pay scale 5; effie_maddox she is counting something 30
-g You rob banks. They rob lungs. Sit down.
-g Company sends us calendar. Is very nice. Every day on it is work.
-w You two sit with us. This is not nothing, who sits with us.
-c You are company man? You have company boots.
-m Whistle is in ten minutes. Say what you want in nine.
-n I do not sleep good lying down. So I drink standing up.
-o Down there is only two things: rock, and man beside you. Be nice to both.
-r Rain comes in at the Number Two. We bail. Company says, "natural seepage". I say, is naturally in my boots.
-h Is one good thing about mine. Now I have told you the good thing.
-s In Poland this is not snow. This is dandruff.
-x Is Friday money. You understand what Friday is? Is whole street, Friday.
-t Forty men know what you did. They will not say. You will see it how they stand at a bar.
-k I say this one time. I also have wanted to. I did not. It was very hard to not.
-p Go in with day shift. Put black on face. When you are black, they never look who.
-q They measure dust on Tuesday. On Tuesday they wet the walls. You see? I am not clever, I see it.
-+ sm_bounty_nobody_down_there He says he shouted. We have put this on a sign, now. "WE SHOUTED."
-+ sm_robbery_payday We are paid with real dollar. Some of the boys smelled it.
-> orrin_maddox Maddox was a miner's son. He should know what is a cough. He knows. This is what I cannot forgive.
-> effie_maddox Sister of the chief, she works at bank. She gave me look like a person who is counting.
-! robbery joplin_bank trust:30 | Company payroll goes into the Miners State Bank Friday morning. Our money, before they shave it.
-! lore search:joplin_saloon | In the band of Stan's hat, behind the sick list, his own X-ray, folded in four. Both lungs are snow to the third rib. The date is two years ago.
-? letter ruby_lamar | Ruby holds the strike list. Get this to her and do not let Maddox's boys see you do it. | Then forty men will know by supper. You picked a side today.
+& ruby_lamar friend, keeps the union's money safe 70; orrin_maddox enemy -75; josef_nowak cousin 70; della_bright sends her the names 60; tomas_ortega best man on the shift 65; hollis_finch writes "bronchitis", hates himself 25; isaiah_booker letters about dues 50; mick_dolan threw a chair, then a rope 45; axel_larsen always thinking 35; jack_rusk telephones, does not pay union wages 5; effie_maddox she watches the company's account 30
+g I am Stan. I speak for miners' union here. Sit down, if you are not from the company.
+g We have nineteen men sick from the mine dust. In March it was eleven.
+w Sit with us. The men here know you, and they will not call police.
+c Did the mine company send you? You have company boots.
+m My shift starts in ten minutes. Tell me quickly what you want.
+n When I lie down, I cannot breathe, because of the dust. So I stay here until they close.
+o Be careful under this roof. Stones fall from it every day.
+r Rain is running into mine number two. We work in water, and company will not buy a pump.
+h It is cool in the mine, even in summer. Only the air is bad.
+x That was the miners' pay. Now whole street has no money for food.
+t Forty miners know what you did for us. Not one will tell the police.
+k I hate the bosses too, but I never killed one. You should not have done that.
+p Hide with the day shift. Put coal dust on your face and walk in with us. The guards never look at a miner.
+q Inspectors measure the dust on Tuesdays. So every Tuesday company makes the walls wet, and there is no dust.
++ sm_bounty_nobody_down_there The boss says he shouted a warning down the shaft. I asked every man. Nobody heard him.
++ sm_robbery_payday This week we were paid in real dollars, because of you. We can buy food in any store now.
+> orrin_maddox Chief Maddox's father was a miner and died from the dust. So Maddox knows the mine kills us, and still he helps company.
+> effie_maddox The police chief's sister works at the bank. I think she knows that company is stealing from our pay.
+! robbery joplin_bank trust:30 | On Friday morning the mine company's payroll is in the Miners State Bank, all in cash. By evening it is gone.
+! lore search:joplin_saloon | In the band of Stan's hat, behind the sick list, is an X-ray of his own chest. It shows dust disease in both lungs. The date is two years ago.
+? letter ruby_lamar | This is the list of men who will strike. Please take it to Ruby at the saloon, and don't let the police see it. | Ruby has the list, so forty men will know tonight. Thank you.
 
 josef_nowak|Little Josef Nowak|worker|38|m|joplin_quarry|joplin_quarry|kind brave timid honest
-@ Five foot one, forearms of a giant, no eyebrows left, moves as if everything were asleep.
-~ 1.15 .8 High, soft, soothing. Talks to nitroglycerin like a baby.
-# Hauls soup: nitroglycerin, for quarries and burning wells. Has never dropped a thing. Dreams of a bakery, where if you drop something it is only cake.
+@ Five foot one, big forearms, no eyebrows left, moves as if somebody were asleep in the room.
+~ 1.15 .8 High, soft, careful.
+# Hauls nitroglycerin for quarries and burning wells. Has never dropped any. Wants to open a bakery.
 * 0-4 home sleep; 4-6 home cook; 6-12 work haul; 12-13 work eat; 13-17 work haul; 17-19 joplin_saloon drink; 19-21 home cook; 21-24 home sleep; 9-12 home cook sun; 12-15 red_crown sell sun
-& stan_kowalski cousin 75; tomas_ortega shares a stove 60; ruby_lamar buys his rolls for the free lunch 50; hiram_stokes re-springs the truck 45; viola_crabtree orders forty on Sundays 45; oma_feller taught him the rye 50; jack_rusk orders by the crate, pays late 15; hob_fitch must not be let near the shed 5
-g Slowly, please. Everything here, slowly.
-g Hello! You walk very loud. It is all right. Today it is only dynamite.
-w You drove with me. After that, we do not need to be polite.
-c If you are angry, please be angry over there, by the road.
-m At four I make the bread. At six I make the holes. The bread is better.
-n The shed must be cool and dark, and nobody must sing. I am sorry. It is a good song.
-o Left foot. Right foot. No sneezing. You have a cold? Then goodbye, my friend, from here.
-r When it thunders I go and stand by it. In case it's nervous.
-h Over ninety she sweats, the soup. Then I sweat. We sweat together, very still.
-x They took one box. One! Please. It is not enough to say "careful". It's from Tuesday. It's OLD.
-t I made you a roll. It has raisins. Raisins are for a very big thing.
-k I make a loud noise for a living. I am the one who knows what it is for.
-p Nobody ever searches my truck. They read the side of it, and then they salute.
-q There's a shop, on Main Street, empty. I go and look at the oven, through the window.
-+ sm_driving_05 It is only soup till it is bread. That is what I tell the bank. The bank, it blinks.
-> stan_kowalski Stan is my cousin. He takes all the room in every photograph.
-> hob_fitch Hob Fitch asked me, "Can I hold it?" I said, you are holding it now, Hob. That was in my mind only. I ran.
-! robbery joplin_quarry search:joplin_quarry | The powder shed's spare key hangs on a nail behind the thermometer. Josef keeps it there so that whoever comes to steal will at least look at the temperature.
-? item buttermilk 2 | For the rolls, on Sunday. If I carry it myself they check me at the gate. They think it's the other thing. | Feel this dough! See? She's alive too, but you can hit her!
+& stan_kowalski cousin 75; tomas_ortega shares a stove 60; ruby_lamar buys his rolls for the free lunch 50; hiram_stokes mends the springs of the truck 45; viola_crabtree orders forty on Sundays 45; oma_feller taught him the rye 50; jack_rusk orders by the crate, pays late 15; hob_fitch keeps him away from the shed 5
+g Please walk slowly here. This truck is full of explosives.
+g Please put out your cigarette. I have dynamite in the shed.
+w You drove the explosives with me, so I trust you. You may come into the shed.
+c If you are angry, please go and be angry by the road. It is dangerous to fight here.
+m I get up at four to bake bread. At six I start driving explosives. I like the bread better.
+n Please don't stamp your feet near the shed at night. Shaking can set off the explosives.
+o Please stand back. If I sneeze while I carry this, we both die.
+r If lightning comes close, we must get away from the shed. It could blow up.
+h When it is over ninety degrees, the nitroglycerin is too dangerous to move. I wait until evening.
+x Somebody stole a box of my explosives. They are old and can go off by themselves. Tell whoever has them not to touch the box.
+t I baked you a raisin roll, to thank you.
+k I use explosives only to break rock. I have never hurt a man, and I don't want to help people who kill.
+p You can hide in my truck. The police never search it, because the sign on it says "explosives".
+q There is an empty shop on Main Street with an oven in it. I want to rent it and be a baker.
++ sm_driving_05 The bank gave me the loan, so I have my bakery now. I open at seven.
+> stan_kowalski Stan is my cousin. He has dust in his lungs, and now he must stop twice to rest on the hill to the saloon.
+> hob_fitch Keep Hob Fitch away from my shed. Last week he picked up a bottle of nitroglycerin to look at it.
+! robbery joplin_quarry search:joplin_quarry | The spare key to the powder shed hangs on a nail behind the thermometer. Josef put it there so that anybody who takes it sees how hot it is.
+? item buttermilk 2 | I need two bottles of buttermilk to bake rolls. The guards at the gate stop me when I carry bottles, because they think it is nitroglycerin. | Thank you. Now I can bake for Sunday.
 ^ sm_driving_05 | home:joplin:west | joplin | 0-3 home sleep; 3-7 work cook; 7-13 work serve; 13-14 home eat; 14-17 work serve; 17-19 joplin_saloon drink; 19-24 home sleep; 12-15 red_crown sell sun
 
 orrin_maddox|Chief Orrin Maddox|deputy|54|m|home:joplin:north|joplin_police|lawful greedy proud stubborn|price=60
-@ Thick, buttoned to the chin, moustache dyed a shade too dark, Plymouth polished like a boot.
-~ .83 .95 Says "anyways". Announces what he sees as though he had arranged it.
-# A lead miner's son who got out. Takes the company's Christmas ham and the company's view. Not a thief; has only stopped looking down holes.
+@ Thick, buttoned to the chin, moustache dyed a shade too dark, a polished Plymouth.
+~ .83 .95 Says "anyways". Announces things.
+# Chief of police and a lead miner's son. Takes the company's Christmas ham and signs what the company sends him.
 * 0-6 home sleep; 6-7 home eat; 7-11 work write; 11-12 joplin walk; 12-13 joplin_bank talk; 13-17 work write; 17-18 joplin walk; 18-19 home eat; 19-22 home listen; 22-24 home sleep; 9-12 home read sun; 14-16 commerce_mine walk mon
-& effie_maddox sister 60; stan_kowalski enemy, went to school with him -45; ada_pruitt cousin 40; ruby_lamar raids her on the first Monday, by appointment 20; tomas_ortega put him on a list -25; della_bright writes to him, he does not answer 5; septimus_clore something wrong with that insurance -10; josie_kemp rings his calls 25; lon_beecham answers when he remembers 10; hiram_stokes keeps the Plymouth 40
-g Town is mine until somebody votes otherwise.
-g You're new. I notice new. Anyways.
-w I'll say this for you, you signal when you turn.
-c I will know you next time. I know you this time, anyways.
-m I've been round once already. It was all still there.
-n If that's a bottle, I didn't see it. If it's two bottles, I did.
-r Hill's a chute in this. Third Ford this year's gone through the milliner's.
-h Too hot for crime, I'd have thought. Folks disappoint you.
-s Everybody's tracks go to Ruby's. I could write forty tickets off one snowfall.
-x In my town. In daylight. While I was at the DENTIST.
-t That's irregular. Thank you. Don't do it again.
-k [1933-04] Two of my boys went up that driveway for a liquor complaint. You go ahead and say something to me about it.
-p There are roadblocks at both ends and me in the middle. It's a good plan. It was in a magazine.
-q My daddy had the cough. We said it was his pipe.
-+ sm_bounty_nobody_down_there I've been told I ought to have gone down. I know that. I've been told by experts. Anyways.
-> stan_kowalski Kowalski and me shared a desk. He carried my daddy up out of Number Two. I don't like to be reminded of it, so he doesn't remind me. That's the worst thing about him.
-> effie_maddox Effie keeps asking me what "for deposit" means. She's worked in that bank for twenty years.
-! blackmail about:orrin_maddox search:joplin_police | In his desk: a certificate that the Number Four drift was inspected and safe. Signed by the Chief, countersigned by the company, dated for next month.
-? money 25 | The boys want a proper ambulance, and the council's given me a bucket. I'm collecting. I'm not saying who from. | I'll put you down as "Anonymous". That's two of you, this month. The other one's Ruby.
-k I'll have to go up and see his people. I never know what to do with my hat, anyways.
+& effie_maddox sister 60; stan_kowalski enemy, went to school with him -45; ada_pruitt cousin 40; ruby_lamar raids her on the first Monday of the month, and she knows it 20; tomas_ortega put him on a list -25; della_bright writes to him, he does not answer 5; septimus_clore something wrong with that insurance -10; josie_kemp rings his calls 25; lon_beecham answers when he remembers 10; hiram_stokes services the Plymouth 40
+g I'm Chief Maddox. I haven't seen you in Joplin before. Where are you staying?
+g Is that your car? You can't park it by the hydrant.
+w You always signal when you turn. I wish everybody in this town drove like you.
+c I've seen your face now, and I'll know you next time.
+m I've already driven round the whole town this morning. There was no trouble anywhere.
+n Is that a bottle of whiskey? Put it inside your coat, and I'll say I didn't see it.
+r Drive slowly down the hill. Three cars have slid into the shops there this year.
+h Everybody's hot and angry today. I've already stopped two fights at the ice house.
+s Look at those tracks in the snow. They all go to Ruby's saloon.
+x Somebody committed a robbery in my town in broad daylight, and I was at the dentist.
+t You helped my family, and I'm grateful. Don't tell my men I said so.
+k [1933-04] I sent two of my men to that apartment because of a liquor complaint, and they were shot dead. Don't you say one word to me.
+p I've put roadblocks at both ends of Main Street. If those two are in town, we've got them.
+q My father died from the dust in the mine. We told people it was from smoking.
++ sm_bounty_nobody_down_there Men were trapped in that mine, and I didn't go down to help. I should have.
+> stan_kowalski Stan Kowalski and I went to school together. When my father was hurt in the mine, Stan carried him out.
+> effie_maddox My sister Effie works at the bank. She keeps asking me about the mine company's account, and I wish she'd stop.
+! blackmail about:orrin_maddox search:joplin_police | In his desk: a certificate saying that the Number Four tunnel was inspected and is safe. The Chief and the company have both signed it. It is dated next month, so nobody has inspected anything.
+? money 25 | The town needs an ambulance, and the council won't pay for one, so I'm collecting money. Will you give something? | Thank you. I'll write it down as "Anonymous", so nobody asks.
+k I have to go and tell that man's family he's dead. I hate that part of this job.
 
 effie_maddox|Effie Maddox|woman_town|50|f|home:joplin:north|joplin_bank|lawful honest brave nosy
-@ Her brother's jaw, a grey bob, lace jabot, teller's visor, one eyebrow that does all her talking.
-~ 1 .95 Dry as a ledger, then one word that stings.
-# Head teller, Miners State Bank, twenty years. Has noticed what goes up the hill on Fridays and comes down again on Mondays with a different name.
+@ Her brother's jaw, a grey bob, lace jabot, teller's visor.
+~ 1 .95 Dry, precise, quiet.
+# Head teller, Miners State Bank, twenty years. Sister of the police chief. Has noticed that part of the miners' pay ends up in an account under a dead man's name.
 * 0-6 home sleep; 6-7 home cook; 7-12 work write; 12-13 joplin_station eat; 13-17 work write; 17-18 joplin_police talk; 18-20 home cook; 20-22 home write; 22-24 home sleep; 9-12 home read sun; 14-17 platte_doctor play wed
-& orrin_maddox brother, and a disappointment 55; ada_pruitt cousin, cheats at canasta 45; mabel_dunning pen friends 50; stan_kowalski walked her home once, in 1908 45; hollis_finch canasta 45; septimus_clore counts his cheques twice -25; josie_kemp lunch on the platform 50; viola_crabtree lodge sisters 35
-g Deposit, withdrawal, or loitering?
-g I know that coat. That coat was in the paper.
-w Third window's the slow one. That's me. I can be very slow indeed.
-c My brother is forty yards away. He's generally asleep, but he's forty yards away.
-m I've counted it once. I'll count it twice more. It's the twice more that worries them.
-n My brother is out looking for you. I gave him a sandwich and the wrong street.
-o Twenty, forty, sixty. This one's a forgery. Quite a nice one. Eighty.
-r Wet money. It sticks. You have to talk to it.
-h The vault is the coolest room in Joplin. I lunch there on bad days. I've had a chair put in.
-s Closed early. The manager's afraid of falling. We've all been hoping.
-x You were very quick. You left the scrip and took the dollars. I thought, now there's somebody who can read.
-t Somebody's paid off the Kowalski note. In nickels. I counted them with my glove off.
-k He'd come in to put a dollar by for his girl. I finished writing it in. I thought it should be finished.
-p Orrin has a man on the roof of the feed store. He gets hay fever. You'll hear him.
-q There's a line in Friday's book that says "sundries". I should like to meet Sundries. He does very well.
-+ sm_robbery_payday I was asked to describe the robbers. I said, "Overdue."
-> orrin_maddox Orrin was a sweet, cross little boy who wanted a whistle. They gave him a whistle.
-> septimus_clore Mr. Clore insures his window on Mondays and prays on Tuesdays.
-! blackmail about:orrin_maddox trust:35 | The company pays dollars in and scrip out, and the difference goes to an account in the name of a dead man, and the dead man's mine. It's our father's. Orrin says it's a clerical error. I do the clerking.
-? letter mabel_dunning | It's to a friend at the Adolphus, in Dallas. We've written nine years, and I've never dared put this on the telephone, because she'd be the one listening. | She knitted the reply. It's a code. It's in the cuffs. Oh, she IS good.
+& orrin_maddox brother 55; ada_pruitt cousin, cheats at canasta 45; mabel_dunning pen friends 50; stan_kowalski walked her home once, in 1908 45; hollis_finch canasta 45; septimus_clore counts his cheques twice -25; josie_kemp lunch on the platform 50; viola_crabtree lodge sisters 35
+g Good day. Do you want to put money in or take it out?
+g I read about a coat like yours in the newspaper. The police are looking for the woman who wears it.
+w Come to my window. If the police walk in, I'll keep them talking.
+c My brother is the chief of police, and his station is across the street.
+m I count all the money three times every morning, so I notice when any is missing.
+n My brother is out looking for you. I told him you went towards Neosho, so take another road.
+o Twenty, forty, sixty. This bill is a forgery, so I can't take it.
+r These bills are wet and stuck together. I'll have to count them again.
+h It's so hot today that I'm eating my lunch in the vault. It's the coolest room in the bank.
+s We're closing at noon today, because of the snow.
+x You robbed my bank, but you left the company's scrip and only took dollars. The miners will be glad about that.
+t Somebody has paid the Kowalski family's debt, all in nickels. I think it was you.
+k The man you killed had just come in to save a dollar for his daughter. I had to finish writing it in his book.
+p My brother has put a man with a rifle on the roof of the feed store. Don't walk past it.
+q Every Friday four hundred dollars of the miners' money goes to an account called "sundries". Nobody will tell me whose it is.
++ sm_robbery_payday The police asked me to describe the people who robbed the payroll. I said I couldn't remember.
+> orrin_maddox My brother Orrin signs whatever the mine company sends him. He doesn't even read it.
+> septimus_clore Mr. Clore, the jeweller, has been robbed twice this year. Both times he had raised his insurance the day before.
+! blackmail about:orrin_maddox trust:35 | The mine company steals part of the miners' pay. The money goes to an account in our father's name, and he has been dead since 1919. My brother Orrin knows, and he told me it was a mistake.
+? letter mabel_dunning | Please take this letter to Mabel Dunning, the telephone operator at the Adolphus Hotel in Dallas. I can't telephone her, because other people would hear. | Mabel sent me a pair of knitted cuffs. Her answer is in the pattern. Nobody else would ever see it.
 
-ruby_lamar|Ruby Lamar|woman_town|45|f|joplin_saloon|joplin_saloon|brave loyal gossip proud
+r Hang your wet coat by the stove.
 @ Hennaed, green satin that has been let out twice, a bung mallet for a gavel, reading glasses on a garter clip.
-~ .84 1 Tobacco honey. Every line is thrown away and lands.
-# The House of Lords: thirteen years the best illegal bar in Missouri. Banks for the union, buries for the poor, and once filled in a wedding licence.
+~ .84 1 Low, smoky, offhand.
+# Owner of the House of Lords, for thirteen years the best illegal bar in Missouri. Holds the union's money and pays for poor people's burials. Once filled in a wedding licence and never used it.
 * 0-2 work serve; 2-10 home sleep; 10-12 joplin shop; 12-13 work eat; 13-17 work sweep; 17-24 work serve; 10-13 home sleep sun; 13-16 commerce_mine talk sun
-& stan_kowalski friend, and that's all she'll say 70; remy_thibodeaux ask about the licence, go on 45; orrin_maddox raids by appointment 25; granny_fitch supplier 55; hollis_finch last stool on the left 45; slim_dawkins waters it -5; sol_adler loans in the old days 40; josef_nowak rolls for the free lunch 55; ada_pruitt across the street, behind the curtain 10; zeke_malloy plays Saturdays 40; maud_ketchum has heard the shortbread -10
-g House of Lords. No lords, some house.
-g Whiskey is tea and tea is whiskey, if anybody asks.
-w There's a door behind the ice box. Now you know.
-c Finish that, and then finish being here.
-m Nobody's pretty in here before noon. I include the wallpaper.
-n Mind the fellow on the floor. That's Councilman Bates. We dust him.
-o Who had the rye? You'll all say you had the rye.
-r Rain drives them in and thirst keeps them. I ought to send a card to somebody.
-h Ice is two cents, and looking at the ice is one.
-s They'll sleep here tonight. I've six under the billiard table and a goat I can't account for.
-x You robbed the free lunch jar. There's a circle in hell for that, honey, and I'm the hostess.
-t Your money's no good. It was no good before, but now I'm being nice about it.
-k We had the wake here. His mother asked me what he was like when he laughed. Get out of my light.
-p Maddox is out front straightening his tie. You've got one tie's worth of time.
-q Third shelf, there's a bottle that never gets opened. It's not a good bottle. It was a good night.
-+ sm_moonshine_hearse Poor Horace. He was only with us a week, and everybody loved him.
-+ sm_moonshine_lastcall I've got a licence. It's framed. I hung my hat on it.
-> remy_thibodeaux There was a fellow came up the river with a gap in his teeth. That's the whole story. Quit looking at me.
-> stan_kowalski Stan Kowalski's coughing into his left hand now. He used to use the right.
-! robbery joplin_station trust:35 | Drummond's man comes through on the Friday sleeper with Kansas City's collections, in a hatbox. He thinks nobody looks at a hatbox.
-! lore overhear:joplin_saloon | Ruby bought every man in the local a burial plot, one Christmas, quietly, in a row. She got two for herself. She has never said who the second is for.
-? item moonshine 3 | The county poured my cellar into the gutter. Three jars of corn would see me through Saturday. | The gutter had better taste than the county. Drinks are mine tonight.
+& stan_kowalski friend, and she will not say more 70; remy_thibodeaux nearly married him 45; orrin_maddox raids her on the first Monday, she always knows 25; granny_fitch supplier 55; hollis_finch last stool on the left 45; slim_dawkins waters it -5; sol_adler lent her money in the old days 40; josef_nowak rolls for the free lunch 55; ada_pruitt watches from across the street 10; zeke_malloy plays Saturdays 40; maud_ketchum wants the saloon closed -10
+g I'm Ruby, and this is my saloon. Whiskey is thirty cents and beer is a dime.
+g Selling whiskey is against the law, so if anybody asks, you're drinking tea.
+w There's a secret door behind the ice box. If the police come, use it. It leads to the coal yard.
+c Finish your drink and leave. I don't want you in here.
+m We don't open until noon. If you need me before that, knock at the side door.
+n Mind the man on the floor. That's Councilman Bates, and he's drunk.
+o Who ordered the rye whiskey?
+h Ice costs two cents extra today, because everybody wants it.
+s Nobody can get home in this snow, so I'm letting them sleep here. Six of them are under the billiard table.
+x You stole the money for the free lunches. Miners with no pay eat from that.
+t You helped my friends, so you don't pay for drinks here tonight.
+k We held the funeral supper here for the man you killed. I had to sit with his mother. Get out.
+p Chief Maddox is outside my front door. Go out through the back, now.
+q You see that bottle on the third shelf? I bought it for my wedding. There wasn't a wedding, and I've never opened it.
++ sm_moonshine_hearse The hearse with my whiskey in it arrived safely. We drank all of it in a week.
++ sm_moonshine_lastcall Whiskey is legal now, and I have a real licence on the wall. I don't have to hide any more.
+> remy_thibodeaux I nearly married a riverboat man once, Remy Thibodeaux. He went back to Louisiana. I don't want to talk about it.
+> stan_kowalski Stan Kowalski is coughing blood. He hides it from the other miners, but I've seen it.
+! robbery joplin_station trust:35 | A Kansas City gangster called Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.
+! lore overhear:joplin_saloon | One Christmas Ruby bought a burial plot for every man in the miners' union. She also bought two for herself, and nobody knows who the second one is for.
+? item moonshine 3 | The police poured all my whiskey into the gutter, and I open on Saturday with nothing to sell. Can you bring me three jars of moonshine? | Thank you. That will last me through Saturday. You drink for free tonight.
 
-hollis_finch|Doc Hollis Finch|doctor|57|m|platte_doctor|platte_doctor|kind greedy nosy cautious|heals
+h Drink water and take these salt tablets. The heat has killed two people this week.
 @ Dapper, bow tie, a tremor in the left hand he hides in a pocket, peppermint over something else.
-~ 1.02 .9 Bedside murmur, asks a question by not asking it.
-# Main Street Drugs. Struck off as a surgeon in 1921 and has done his best work since, on a billiard table, after dark. Writes "bronchitis" on dead miners' certificates, and charges himself a drink for each.
+~ 1.02 .9 Bedside murmur. Polite and tired.
+# Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The company pays him to write "bronchitis" when a miner dies of dust disease.
 * 0-7 home sleep; 7-8 home eat; 8-13 work serve; 13-14 joplin_saloon eat; 14-19 work serve; 19-22 joplin_saloon drink; 22-24 home read; 9-12 home read sun; 14-17 work play wed
-& ada_pruitt canasta 50; irene_voss sends her what he can't fix 45; ruby_lamar his stool, his slate 50; stan_kowalski cannot look at him -5; effie_maddox canasta 45; josie_kemp fills her prescription, wonders 45; sparks_delgado chess by short wave 35; della_bright signed her brother's paper -5; granny_fitch she cures what he won't 35
-g Aspirin's on the shelf, everything else is behind me, and nothing is what I ever saw.
-g You're favouring that side. I'm not asking. I'm only observing that you're favouring that side.
-w Back room. Mind the step. The table's been washed.
-c I'm a druggist, sir. I sell corn plasters.
-m The hand's steadiest at about ten. I'd get shot at about ten, if you've any choice.
-n Come round by the coal door. Is it in, or did it go through?
-o One spoonful at night. If you wake up, another.
-r Joints, joints, joints. They come in like a barometer convention.
-h Salt tablets. Shade. And tell that fellow he isn't drunk, he's dying, sit him down.
-s Two broken hips and a sled. There's nobody in Joplin so popular as gravity.
-x You cleaned out the poison cupboard. I do hope you can read Latin.
-t I've torn up your slip. The one with the date on it. You were never here for that.
-k I've got him in the back. No, he isn't. He was dead at the door. I just hadn't told his brother.
-p Two deputies, by the soda fountain. Wear this. It's an eye-patch. Bump into things.
-q I've written a certain word a hundred and six times. I could spell it with this hand, even.
-+ sm_people_dust_card They were in the old X-ray cupboard all the while. I'd put the key where I'd be sure to never look.
-> josie_kemp Josie Kemp has had the same headache powder for four years. It's for her mother. Her mother died in '31.
-> stan_kowalski I could draw you Stan's chest from memory. I wish I couldn't.
-! blackmail about:hollis_finch search:platte_doctor | A second set of death certificates, a hundred and six of them, in Finch's safe behind the leeches jar. Same names, same dates. On these he has written what it really was.
-! lore trust:40 | I was drunk, in 1921. She was twenty-one. I send her people something every month, from "a friend of the hospital". They wrote and asked if they could name a child after him.
-? item bandage 2 | I'm down to my own shirt-tails. Two of gauze, before somebody comes in off that mine road. | Lord, it's got no buttons on. What a luxury.
+& ada_pruitt canasta 50; irene_voss sends her what he can't fix 45; ruby_lamar his stool, his slate 50; stan_kowalski cannot look at him -5; effie_maddox canasta 45; josie_kemp fills her dead mother's prescription 45; sparks_delgado chess by short wave 35; della_bright signed her brother's paper -5; granny_fitch she cures people he won't treat 35
+g You're limping. Are you hurt?
+g The aspirin is on the shelf. If you need anything stronger, ask me when the shop is empty.
+w Come into the back room and I'll look at that wound. I won't tell anybody.
+c I only sell medicine, sir. I don't treat gunshot wounds.
+m If you need an operation, come at about ten. My hands shake less in the morning.
+n Come in by the coal door, so that nobody sees you. Is the bullet still in there?
+o Take one spoonful at night. If you wake up, take another.
+r Everybody comes in with sore joints when it rains. I'm nearly out of liniment.
+s People keep falling on the ice. I've set two broken hips since breakfast.
+x You stole medicine from my shop. Be careful, because half of those bottles are poison.
+t I tore up the paper that says I treated you. If the police ask, you were never here.
+k They brought the man you shot to me. He was already dead, and I had to tell his brother.
+p There are two deputies in the front of my shop. Sit down and roll up your sleeve, and I'll say you're a patient.
+q The mine company pays me to write "bronchitis" when a miner dies. I've written it a hundred and six times, and it was never true.
++ sm_people_dust_card I've given the miners' families the real X-rays. Now they can prove that the mine dust killed those men.
+> josie_kemp Josie Kemp still buys her mother's headache powder every month, but her mother died in 1931. I think Josie takes it herself.
+> stan_kowalski Stan Kowalski has dust disease in both lungs. He made me promise not to tell the other miners.
+! blackmail about:hollis_finch search:platte_doctor | In Finch's safe, behind the leeches jar: a second set of a hundred and six death certificates. The names and dates are the same as on the official ones, but here he has written the true cause, dust disease.
+! lore trust:40 | In 1921 I operated on a woman while I was drunk, and she died. She was twenty-one. I send her family money every month, and they don't know who it comes from.
+? item bandage 2 | I've run out of bandages, and I'm cutting up my own shirts. Could you bring me two rolls? | Thank you. The miners will need these.
 
 josie_kemp|Josie Kemp|woman_town|31|f|home:joplin:east|joplin_station|lawful nosy brave secretive
 @ Headset dent in chestnut hair, sensible shoes, a whistle on a cord for obscene callers.
-~ 1.08 1 "Number please" brightness that drops away to a very level voice.
-# Night operator at the Joplin exchange, over the depot. Knows who rings whom, and has never repeated a word of it. This year she has begun to want to.
+~ 1.08 1 Bright on the telephone; off duty, low and level.
+# Night operator at the Joplin telephone exchange, over the station. Hears everybody's calls and has never repeated one. This year she has begun to want to.
 * 0-6 work talk; 6-7 joplin_station eat; 7-14 home sleep; 14-16 platte_doctor shop; 16-18 joplin walk; 18-22 home read; 22-24 work talk; 12-13 joplin_station eat mon-fri; 9-12 home sleep sun
-& mabel_dunning line-mates, Dallas 65; effie_maddox platform lunches 50; ada_pruitt a very interested neighbour 30; hollis_finch a kind man, she thinks 40; orrin_maddox "anyways" 20; sparks_delgado the voice in Oklahoma 55; gus_halloran telegraph wit 45; nora_lyle puts through her Tuesday call 45
-g Number, please. Sorry. Hello.
-g I'm sorry, that line's engaged. Oh, I am off duty. What is it I say?
-w Pick up any phone in Joplin and say it's raining. I'll do the rest.
-c Your three minutes are up.
-m Goodnight. I do hate the birds.
-n Everybody's asleep but me and the liars.
-o Go ahead, Tulsa. ...Tulsa, she's crying, give her a minute.
-r The wires sing in it. If you've a headset on it's like being inside a harp.
-h I took my shoes off at the board. I was written up for "bare feet on a trunk call".
-s Lines down past the mine. That's all of them up there by themselves, and nobody to ring.
-x You cut my line for that. A woman on the Neosho road was trying to get a doctor.
-t I had a wrong number for the police at just the right moment. I'm often clumsy.
-k I listened to them ring the wife. You can't pull the plug out. You'd think that you could.
-p They've ordered every line held for the State. That's you. The pay phone by the baggage room isn't on the list.
-q There's a call on Fridays between two people I know, and they both pretend to be someone else.
-+ sm_gang_wd_thursday I am on the Adolphus board now, in Dallas. Mabel and I had never met. We sat side by side and neither of us could think how to start without a plug.
+& mabel_dunning operator in Dallas, a friend on the line 65; effie_maddox platform lunches 50; ada_pruitt listens in on the party line 30; hollis_finch a kind man, she thinks 40; orrin_maddox shouts into the telephone 20; sparks_delgado a radio man in Oklahoma, she likes his voice 55; gus_halloran sends the telegrams 45; nora_lyle puts through her Tuesday call 45
+g Number, please. Sorry, I've been at the telephone switchboard all night.
+g If you want to make a call, the pay telephone is next to the baggage room. It costs five cents.
+w If you need to know what the police are saying, ask me. All their calls go through my switchboard.
+c I can't talk to you. I'm working.
+m I've just finished my night shift. I'm going home to sleep.
+n At this hour only the police and the doctor make calls.
+o I'm connecting you to Tulsa now. Please hold the line.
+r The line to Neosho often breaks when it rains. If you need to call there, do it soon.
+h It's so hot at the switchboard that I took my shoes off, and my supervisor wrote me up for it.
+s The snow has broken the telephone line to the mine. If anybody is hurt up there, they can't call a doctor.
+x You cut the telephone line for your robbery. A woman was trying to call a doctor, and I couldn't connect her.
+t The police asked me to connect them, and I gave them a wrong number. That gave you eleven minutes.
+k I had to connect the call that told his wife he was dead. I heard all of it.
+p The police are listening to every line in town. They forgot the pay telephone by the baggage room, so use that one.
+q Two people I know talk on the telephone every Friday, and they both use false names. I think they're planning robberies.
++ sm_gang_wd_thursday I work in Dallas now, at the Adolphus Hotel. I sit next to Mabel. We talked on the line for nine years before we ever met.
 ^ sm_gang_wd_thursday | dallas_hotel | dallas_hotel | 0-6 work talk; 6-7 dallas_cafe eat; 7-14 home sleep; 14-16 dallas_market shop; 16-18 dallas walk; 18-20 dallas_theatre watch; 20-22 home read; 22-24 work talk; 9-12 home sleep sun
-> ada_pruitt Miss Ada picks up on the party line and breathes. I say, "Good evening, Miss Ada." She says, "Wrong number," and doesn't put it down.
-> nora_lyle Every Tuesday Nora Lyle rings a garage in Amarillo, where he was last seen. They know her voice. They're nice about it.
-! blackmail about:harlan_whitlock trust:40 | A Mr. Clore in Joplin and a Mr. Whitlock in Dallas talk every month about stones. Neither one's ever mentioned a stone. They just say sizes, and they say a date.
-? item camera_film 1 | I've a cousin getting married in Neosho, and I'm on the board. If I can't go I'd like to at least have it to look at. | You can see everybody. You can see who isn't talking to who. It's just like work!
+> ada_pruitt Miss Ada Pruitt listens to her neighbours' telephone calls. I can hear her breathing on the line.
+> nora_lyle Nora Lyle's husband disappeared two years ago. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
+! blackmail about:harlan_whitlock trust:40 | Mr. Clore, the jeweller here, calls a Mr. Whitlock in Dallas every month. They agree on a date and which jewels will be there. On that date one of them gets robbed. They're cheating the insurance.
+? item camera_film 1 | My cousin is getting married in Neosho, but I have to work that day. If you bring me a roll of film, she can take pictures for me. | The pictures came out well. I can see the whole family.
 
 septimus_clore|Septimus Clore|banker|52|m|home:joplin:north|joplin_jeweler|greedy crooked timid proud
-@ Damp, dove-grey spats, loupe, hands like something kept under a stone, a flower that is always too big.
+@ Damp, dove-grey spats, loupe, soft white hands, a flower that is always too big.
 ~ 1.12 1 Oily, brittle, laughs a beat early.
-# Bought Neosho Milling Jewelers from a Mr. Fenn who was leaving in a hurry. Sells paste as pearl to the living and pearl as paste to the bereaved. Would dearly love to be robbed.
+# Bought Neosho Milling Jewelers from a Mr. Fenn who was leaving in a hurry. Sells glass as pearls, and tells widows that their real pearls are glass. Wants to be robbed, for the insurance money.
 * 0-7 home sleep; 7-9 home eat; 9-12 work serve; 12-13 joplin_saloon eat; 13-18 work write; 18-20 joplin_saloon drink; 20-22 home write; 22-24 home sleep; 10-13 hot_springs wash sun
-& sol_adler an old quarrel that came with the shop -30; harlan_whitlock buys, sells and shivers 10; effie_maddox she counts them twice -20; orrin_maddox prays he is stupid 5; ruby_lamar owes her since Easter 15; ada_pruitt told her the brooch was glass 5; ola_benton had her cry on him about a locket -10
-g Something for the lady? Something for a different lady?
-g We close at six, the window's quite thin, and I'm a very heavy sleeper. How may I help?
-w To a friend, I'd say, not the second tray. The second tray is for the insurers.
-c I have an alarm, a dog and a brother-in-law, and I exaggerate only one of them.
-m I polish till ten. The eye's kindest in the morning. By four they start to see.
-n Is that glass breaking? Oh. No. Only the cat. What a pity.
-o Observe the fire in it. Don't tilt it. No, don't... please don't breathe on it.
-r Nobody buys a ring in the wet. They think about it too long.
-h Pearls hate this. Real ones. So I'm told.
-x FOUR THOUSAND dollars! Oh, calamity! Would you sign here? As a witness?
-t I never know quite what a kindness is worth. One can't get a glass on it.
-k That wasn't in the policy. That wasn't anywhere in the policy.
-p They're asking about you next door. I could hold them for five minutes with brooches.
-q People say paste as though it were a crime. Has it ever once let them down?
-+ sm_driving_09 "Polite", I told the papers. I should have liked a little more breakage. Next time, do think of the cabinet.
-> sol_adler Adler weeps over every trinket. It's no way to run a shop.
-> harlan_whitlock There's a gentleman in Dallas to whom one sells things twice.
-! robbery joplin_jeweler trust:20 | I say this hypothetically. Thursday, half past four. The insurance man will have been and gone. If one were to use the brick marked X, one wouldn't hurt the mahogany.
-! blackmail about:septimus_clore overhear:hot_springs | Clore sinks into the bath on Sundays and talks to himself. He has been buying back his own stolen stones at ten cents in the dollar and claiming for them again.
-? item brooch 1 | A lady is returning at three for a brooch, and I've mislaid it. Into somebody else. Any cameo. She's very short-sighted. | She said it had improved. They do, you know. With absence.
+& sol_adler an old quarrel over the shop -30; harlan_whitlock his partner in the insurance fraud 10; effie_maddox she counts them twice -20; orrin_maddox hopes the chief never looks closely 5; ruby_lamar owes her since Easter 15; ada_pruitt told her the brooch was glass 5; ola_benton she hears him talking in the bath -10
+g Good day. Are you looking for a ring or a necklace?
+g We close at six, the window is thin, and I sleep very deeply. Can I interest you in anything?
+w Don't take anything from the second tray. Those stones are glass. I only keep them to show the insurance company.
+c I have an alarm and a telephone, and the police station is close by. Please leave.
+m If you have jewels to sell, come in the mornings. I pay in cash.
+n Did somebody break my window? No, it was only the cat. That's a pity.
+o This one is eleven dollars, madam. Please don't look at it through the glass.
+r Nobody buys jewellery when it rains. I haven't sold a thing all day.
+h Pearls don't like the heat, madam. Keep them in a drawer.
+x I've been robbed of four thousand dollars! Would you sign here as a witness for the insurance company?
+t You did that for me? What do you want for it?
+k I wanted a robbery, for the insurance. I never wanted anybody killed.
+p The police are next door, asking about you. I'll keep them busy for five minutes, so go.
+q I've been burgled three times in two years, and I'm richer than before. Doesn't that surprise anybody?
++ sm_driving_09 I told the newspapers that you were very polite robbers. The insurance company has already paid me.
+> sol_adler Sol Adler, the pawnbroker in Dallas, lends poor widows more than their rings are worth. He'll lose his shop that way.
+> harlan_whitlock Harlan Whitlock in Dallas buys stolen jewels. He never asks where they come from.
+! robbery joplin_jeweler trust:20 | I would like you to rob me. Come on Thursday at half past four, when the insurance man has gone. Break the window with the brick marked X, by the door. The insurance company will pay me for everything.
+! blackmail about:septimus_clore overhear:hot_springs | Clore talks to himself in the bath on Sundays. He has his own shop robbed, buys the jewels back cheaply, and makes the insurance company pay for them again and again.
+? item brooch 1 | A lady left her brooch here to be mended, and I sold it by mistake. She's coming back at three. Can you bring me another one? She's very short-sighted. | She didn't notice. She said it looked better than before.
 
-hiram_stokes|Hiram Stokes|worker|46|m|commerce_garage|commerce_garage|honest stubborn proud lawful
-@ Long, solemn, spotless overalls, a square of chamois always over one shoulder, a prayer card on the lift.
-~ .82 .8 Undertaker's gravity, about gaskets.
-# Commerce Motor Company. Has sold two hundred and six Fords and followed up on every one. Reads serial numbers the way other people read faces.
+h Your radiator is boiling. Turn the engine off and wait twenty minutes.
+@ Long, solemn, spotless overalls, a square of chamois over one shoulder, a prayer card on the lift.
+~ .82 .8 Slow and grave.
+# Commerce Motor Company. Has sold two hundred and six Fords and checked up on every one. Knows them by serial number.
 * 0-6 home sleep; 6-7 home eat; 7-12 work wrench; 12-13 joplin_saloon eat; 13-18 work wrench; 18-20 home read; 20-22 home write; 22-24 home sleep; 9-12 home sit sun; 12-16 dexfield_park drive sun
-& orrin_maddox keeps the Plymouth 35; tully_banks finds pieces of his customers there -20; otto_brandt argues carburettors by post 50; ellis_grover brother-in-law 35; josef_nowak re-springs his truck and prays 50; ada_pruitt brings him noises 30; cricket_malloy owes her the truth about a bridge 35; slim_dawkins sells it by the pint, badly -10
-g She's a good car. What have you done to her?
-g I'd know that engine. That's 18-316-114. I sold that to a dentist.
-w Pull her in. I'll not look in the back. I'll not look at the holes either.
-c I service automobiles. I don't service haste.
-m Cold metal tells the truth. Come back at noon and it'll flatter you.
-n I'm only sitting with her. She had a hard day.
-o Quarter-turn. Not a third. They hanged a man in Tulsa over a third.
-r Four inches on the mine road. Somebody will bring me a Chevrolet full of trout.
-h She's boiling because you're shouting at her.
-s Chains, sir. I'll wait while you say you don't need them.
-x You took the '32 in the window. She'd never been in the rain.
-t You brought it back washed. In twenty years, nobody's ever brought it back washed.
-k I got it out of the upholstery. I would rather you hadn't asked me.
-p Up on the lift. Lie down on the seat. I'll put you up at the ceiling and have my lunch.
-q One of my cars went off a bridge once. I said it was driver error.
-y You write to Mr. Ford yet? You should. It's a handsome engine. You could say so without giving an address.
-> tully_banks There's a yard in West Dallas I can't walk through. It's like a battlefield, and I know all the names.
-> cricket_malloy Miss Malloy brings that van in with a wheel off and a smile on. I only ever fix the wheel.
-! lore trust:40 | It was my bolt. It wasn't the driver. I'd left it finger-tight; I was called to supper. He walked away, thank God. I've checked every one three times since. I've never been able to eat a supper.
-? item tyre_kit 1 | There's a midwife stopped outside with two flats, and I've sold my last kit. | She's away. It's a girl. They're considering "Goodyear".
+& orrin_maddox services the Plymouth 35; tully_banks finds his customers' cars in that yard -20; otto_brandt writes to him about carburettors 50; ellis_grover brother-in-law 35; josef_nowak mends the springs of his truck 50; ada_pruitt brings him cars that make a noise 30; cricket_malloy crashed one of his cars off a bridge 35; slim_dawkins sells bad oil -10
+g That engine sounds rough. When did you last change the oil?
+g I sold that car to a dentist. How did you come to have it?
+w Bring your car in. I'll fix the bullet holes, and I won't tell anybody.
+c I don't want to work on your car. Go to another garage.
+m Start the engine while it's cold and let me listen. That's when I can hear what's wrong.
+n I'm closed, but if you've broken down, I'll look at it now.
+o I'm tightening the wheel bolts. If I leave one loose, the wheel comes off.
+r The mine road is flooded. Take the road through Baxter instead.
+s You need snow chains today. They're two dollars a pair.
+x You stole the new Ford out of my window. I'd only had it a week.
+t You borrowed my car, and you brought it back washed. Nobody has done that in twenty years.
+k I cleaned the blood out of that car myself. I don't want you in my garage.
+p Lie down in the car. I'll raise it on the lift, up to the ceiling, and the police won't see you.
+q One of my cars went off a bridge once. I told everybody that it was the driver's fault. That wasn't true.
+y You know the Ford V8 better than I do. Does yours burn oil when you drive fast?
+> tully_banks Tully Banks has a scrap yard in West Dallas. Eleven of the cars in it were stolen from my customers.
+> cricket_malloy Cricket Malloy drives her delivery van so fast that she's lost two wheels this month. I keep fixing it.
+! lore trust:40 | I told everybody that a driver was to blame when his car went off a bridge. In fact I hadn't tightened a bolt. He lived, thank God. Now I check every bolt three times.
+? item tyre_kit 1 | A midwife is stuck outside with two flat tyres, and a woman is waiting for her. I've sold my last repair kit. Can you find me one? | The midwife got there in time. It's a girl.
 
 viola_crabtree|Viola Crabtree|woman_town|49|f|red_crown|red_crown|nosy lawful kind proud
 @ Peach-coloured everything, clipboard, a ring of cabin keys that chimes, spectacles that miss nothing and forgive half.

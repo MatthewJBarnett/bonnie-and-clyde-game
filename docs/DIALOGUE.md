@@ -1,0 +1,47 @@
+# How people talk: every line in the game
+Matthew, 31 December 2026: "Make it sound less AI-generated. I don't like filler useless lines", and then: "Make this true about every line in the game." Earlier: no character knows the future; ads are clear first and only a bit silly.
+
+## Clear before everything (Matthew, 31 December, after the first new lines: "less coherent than I'd like. I want the writing to be as clear and straightforward as possible")
+**This rule wins over every other rule on this page.**
+- **Somebody who has just started the game understands every line at first hearing**: who is speaking to whom, about whom, what they want and why. No guessing, no hints, nothing left hanging because it sounds good.
+- **Whole, ordinary sentences.** Names instead of "he" and "that fella" when it could be anybody. Say the reason: "so", "because".
+- **Each line follows from the one before it.** A question gets an answer. A scene says at its start where we are and what is going on, and at its end what happens next.
+- Cutting must never make it harder to follow. If a line is short and puzzling, make it longer and clear.
+- | Puzzling | Clear |
+  |---|---|
+  | "Whose car is that?" "I'm fixing it for a fella." "What fella?" | "Clyde, is this another stolen car?" "No, Pop. A man is paying me to fix it." |
+  | "Buck's in jail. I want one of my boys at the table." | "Your brother Buck is already in jail for stealing, Clyde. Please don't end up there too." |
+  | "Six Fords since November." "Where does he sleep?" | "Somebody has stolen six Fords in this county since November." "Do you know where he lives?" |
+
+## Every line does a job
+It gives a fact the player needs, asks for something, refuses, lies, threatens, or changes what the other one does. If it can go without loss, it goes. Silence and a picture are better than a remark. No greetings, goodbyes and thanks unless they matter.
+
+## What gives it away
+| Out | Because |
+|---|---|
+| "I live here. You get used to it. That's the trouble with it." | a neat closing sentence |
+| "She's just about to tell me what's wrong with her." "The roof is crying again." | things with feelings |
+| "Nobody's any trouble with a cup in their hand." | a saying nobody says |
+| "in case it changes its mind", "so as to be polite" | a joke stuck to the end of a fact |
+| "It's not a gun, it's a promise." | not X but Y |
+| "cold, hungry and proud" | lists of three |
+| "That's the only advice I give for free." | everybody is witty |
+| "...I expect that was the idea." | the line explains itself |
+| Naming the theme, the mood or the lesson | the scene has shown it |
+Also out: speeches in which each sentence is as long as the last; people calling each other by name in every line; "well", "now", "listen" as a habit; ellipses for effect; echoing the other one's word to be clever; comparisons, unless this person would really make one.
+
+## What is in
+- **The plain thing**, said completely.
+- **Answers.** People may refuse to answer or lie, and then the player can tell that they do.
+- **Sentences of different length**, as people speak, but whole ones. Prices, names, times, roads.
+- **Different people:** trade, county, age, schooling, what they want just now. Most are busy. At most one in a scene is funny, not in every scene, and by being who they are and not by remarks.
+- The words of 1930 to 1934, light on dialect, no slurs.
+
+## Texts nobody speaks
+Objectives, prompts, choices, hints, names of things: what to do, in few words, no remark behind it. Descriptions, notes, letters, newspapers: facts in the manner of their writer. Blurbs and epilogues: one or two plain sentences. Radio, ads and preachers are performances and may show off, but by the same measure: say something, then stop.
+
+## Length
+Fewer lines, not shorter sense. Where clarity needs words, use them.
+
+## Do not break
+Keys, ids, flags, conditions, placeholders in braces, order of choices, who speaks, facts and hints the player needs, the calendar, the hints to the secret ending (`docs/STORY_SECRET.md`), minimum numbers which `tools/check-content.mjs` asks for. A line that is said in two places must stay the same in both.

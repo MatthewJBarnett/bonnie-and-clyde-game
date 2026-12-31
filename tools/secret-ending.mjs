@@ -10,7 +10,7 @@ export function conditions(M){const S=M.find(m=>m.id===CHECK).stages,end=S.findI
 export const holds=(c,F)=>c.need.every(o=>o.some(k=>F[k]))&&!c.never.some(k=>F[k]);
 // What the player has been told, in passing, before the last chance to act on it. Two each at least. The words are looked up, so a hint that is edited away is noticed.
 export const HINTS={
- st_kind_waitress:[['st_01_hot_chocolate','You never know which of them is going to be somebody'],['st_01_hot_chocolate',"I don't forget a cup of coffee"]],
+ st_kind_waitress:[['st_01_hot_chocolate',"I'll remember that you were kind to me"],['st_01_hot_chocolate','because he cannot pay for it']],
  st_told_emma:[['st_10_red_beans',"I'd sooner have it than wonder"],['st_10_red_beans',"It isn't a tap"],['st_31_trails_end','She has never said another word about Houston']],
  st_returned_rattle:[['st_11_christmas_boy',"She'll look in the same drawer every day"],['st_11_christmas_boy','If a thing can go one way it can go the other']],
  st_blanche_told:[['st_13_full_pardon',"I'd owe it to her as long as I lived"],['st_23_dexfield_park','I just want you to know that I remember it'],['st_24_cumies_birthday',"There's a line in it for you, Bonnie"]],

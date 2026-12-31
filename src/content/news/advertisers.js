@@ -2,46 +2,46 @@
 import {stories} from './_kit.js';
 export default stories(`
 == disp_quiet_gassaway quiet dispatch before:1932-11
-SENATE HOPEFUL ENTERS THIRD DAY OF REMARKS
-Mr. W. Ambrose Gassaway began to speak at the court house on {day} and has not finished. A doctor says that he is in excellent health. The audience is not.
+CANDIDATE SPEAKS FOR THREE DAYS
+Mr. W. Ambrose Gassaway, who wants to be a senator, began a speech at the court house on {day}. Three days later he is still speaking. Four people are still listening, and two of them are asleep.
 
 == disp_quiet_otts quiet dispatch before:1934-02
-HAMBURGER NOW THREE CENTS, AND FALLING
-The brothers Ott, who sell hamburgers beside each other and have not spoken since 1927, have each cut the price again. A reader asks what will happen when it reaches nothing. This paper has cleared the front page for it.
+HAMBURGER PRICE WAR: NOW THREE CENTS
+The brothers Ott sell hamburgers next door to each other and have not spoken since 1927. Each of them has cut his price again this week. A hamburger now costs three cents at either stand.
 
 == disp_quiet_throat quiet dispatch from:1933-06 before:1933-09
-CIGARETTE FIRM MISLAYS A THROAT
-The boards on the Joplin road used to say that nine out of ten throats like Throatsman cigarettes. Now they say eight. We asked the company what became of the other throat. The man who answered could only whisper.
+CIGARETTE FIRM CHANGES ITS CLAIM
+Billboards on the Joplin road used to say that nine out of ten throats like Throatsman cigarettes. Now they say eight. We telephoned the company to ask why. The man who answered had lost his voice.
 
 == ledg_quiet_national quiet ledger before:1933-03-04
-LAST NATIONAL REPORTS A SOUND YEAR
-The Last National Bank, a valued advertiser in these columns, reports that its position is sound. Our reporter asked what kind of sound. The cashier said that it was a sort of creak.
+LAST NATIONAL BANK REPORTS A GOOD YEAR
+The Last National Bank, which advertises in this newspaper, says that its business is sound. Our reporter asked to see the vault. The cashier said that the key had been mislaid.
 
 == ledg_quiet_swindell quiet ledger before:1932-08
-CANDIDATE EXPLAINS HIS NAME
-Mr. Elmer P. Swindell, who is running for State Treasurer, says that his name is only a coincidence. He shook hands with our reporter, who would like his watch back.
+CANDIDATE SWINDELL SAYS THAT HE IS HONEST
+Mr. Elmer P. Swindell, who is running for State Treasurer, says that voters should not judge him by his name. He shook hands with our reporter, whose watch has been missing since.
 
 == argu_quiet_hole quiet argus from:1932-09
-NO HOLE, SAYS MAYOR, FROM EDGE
-Mayor Clodfelter wishes to correct a rumor that there is a hole in Virginia Avenue. The Argus, which carries his advertisements, sent a man to confirm this. We should be glad to hear from him.
+MAYOR DENIES HOLE IN VIRGINIA AVENUE
+Mayor Clodfelter says that there is no hole in Virginia Avenue. The Argus sent a reporter to look. He fell into it, and is resting at home with a broken ankle.
 
 == argu_quiet_ball quiet argus before:1934-03
-SECOND LARGEST BALL OF STRING GROWS AN INCH
-Mr. D. Frame, of the highway, reports another inch on the world's second largest ball of string. The owner of the largest, up the road, says that he does not care, and has bought more string.
+SECOND LARGEST BALL OF STRING GROWS
+Mr. D. Frame has added another inch to his ball of string, which is the second largest in the world. The owner of the largest, up the same road, has bought more string.
 
 == plai_quiet_noah quiet plainsman
-UMBRELLA SHOP HOLDS CLOSING SALE
-Noah and Company, umbrellas, are closing down. They closed down last year also, and did so well at it that they have taken on a boy. The boy has asked what an umbrella is for.
+UMBRELLA STORE CLOSING AGAIN
+Noah and Company, umbrellas, are having a closing sale. They also had one last year. It has not rained since then, and they still have all the umbrellas.
 
 == plai_quiet_topsoils quiet plainsman before:1933-09
-TOPSOILS TAKE THE FIELD; WIND TAKES IT BACK
-The Boise City ball club led in the sixth on {day} when second base left for Kansas. The umpire told the runner to go after it. He has sent a postcard from Garden City.
+BALL GAME STOPPED BY WIND
+The Boise City Topsoils were leading in the sixth inning on {day} when the wind blew second base away. Neither team could find it. The game will be finished next week, if the base comes back.
 
 == mess_quiet_chain quiet messenger from:1933-05 before:1934-02
-TEN CENTS
-It has been worked out by Deacon Hale that everybody in this parish now owes everybody in this parish a dime. He suggests that we all call it even, on Sunday, and bring a dish.
+EVERYBODY OWES EVERYBODY TEN CENTS
+Deacon Hale has worked out that, because of the chain letters, everybody in this parish owes everybody else a dime. He suggests that we forget about it and come to the church supper on Sunday instead.
 
 == cour_quiet_purdy quiet courier
-A CORRECTION FROM THE DENTIST
-Painless Purdy, of Elm Street, writes that the noise reported from his rooms on {day} was a band. Gentle Gustafson, who has the rooms above him, writes that he knows of no band. We print both letters and have moved our own appointment.
+DENTIST EXPLAINS NOISE
+Neighbors heard shouting from the rooms of the dentist Painless Purdy, of Elm Street, on {day}. He writes that it was only a band. The dentist upstairs, Gentle Gustafson, writes that there was no band.
 `);

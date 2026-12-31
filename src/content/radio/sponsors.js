@@ -5,11 +5,11 @@ export default [
 ...more('wdt',['Prentiss Vane','Dorothea Hume-Pryor','Ted Mackey'],`
 == throats_nine ad advert before:1933-06
 Throatsman Cigarettes
-Prentiss Vane: Nine out of ten doctors smoke Throatsman cigarettes. We telephoned the tenth doctor to ask why he doesn't. He was coughing too hard to answer.
+Prentiss Vane: Nine out of ten throats say yes to Throatsman cigarettes. We telephoned the tenth man to ask why, but he was coughing too hard to answer.
 
 == throats_eight ad advert from:1933-06 before:1934-02
 Throatsman Cigarettes, a Correction
-Prentiss Vane: Eight out of ten doctors smoke Throatsman cigarettes. Last month we said that it was nine. One of them has died.
+Prentiss Vane: Eight out of ten throats say yes to Throatsman cigarettes. Last month we said nine, but one of them has died.
 
 == last_national ad advert before:1933-03-04
 The Last National Bank
@@ -18,8 +18,8 @@ Prentiss Vane: There's a second page. "Please do not all come to take it out at 
 
 == lem_and_clem ad advert before:1934-03
 Honest Lem and Honester Clem
-Prentiss Vane: Honest Lem sells the cheapest used cars in Dallas. Every one of them has four wheels.
-Prentiss Vane: His cousin Clem, across the street, has paid for the next advertisement. "My cars have brakes too. Ask Lem about his."
+Prentiss Vane: Honest Lem sells the cheapest used cars in Dallas. Every car has most of its wheels.
+Prentiss Vane: His cousin Clem, across the street, has paid for the next advertisement. "My cars have all four wheels, and brakes. Ask Lem about his."
 
 == golden_shirt ad advert
 Golden Acre Flour
@@ -28,13 +28,13 @@ Ted Mackey: I'm wearing one now! It says FORTY-EIGHT POUNDS on the back!`),
 ...more('elm',['Lucius Bright','Lila Fontaine','Mr. Dudley'],`
 == whizz_or_glee ad advert
 Whizzbang Cola, and Glee
-Lucius Bright: This half hour is paid for by Whizzbang Cola, the cola with the most fizz.
-Lucius Bright: It's also paid for by Glee, the cola with nine spoons of sugar in every bottle. Each of them thought that he was the only one.
+Lucius Bright: This half hour is paid for by Whizzbang Cola. One sip and your hat is gone!
+Lucius Bright: It's also paid for by Glee, the cola with nine spoons of sugar in every bottle. Each of them thought that he was our only sponsor.
 
 == slumbereze ad advert hours:22-3
 Slumbereze Mattresses
 Mr. Dudley: Buy a Slumbereze mattress. It's so soft that you'll fall asleep at once. I'm lying on one now, and I can tell you that
-Lucius Bright: Mr. Dudley has fallen asleep. Slumbereze mattresses are nine dollars at Baum's on Elm Street.`),
+Lucius Bright: Mr. Dudley has fallen asleep. Slumbereze mattresses are nine dollars.`),
 ...more('lead',['Hap Purdom','Josie Kemp','Ruby Lamar'],`
 == klopp ad advert
 Ferdie Klopp, the Yodeling Banker
@@ -45,7 +45,7 @@ Hap Purdom: Tickets are ten cents. If you had an account at his bank, you get in
 The World's Second Largest Ball of String
 Josie Kemp: Mr. Frame wants everybody to come and see his ball of string, Hap. He says it's the second largest in the world.
 Hap Purdom: Who has the largest?
-Josie Kemp: Slim does, three miles up the same road.
+Josie Kemp: Slim does, at Slim's Castle. Mr. Frame doesn't like us to mention it.
 
 == almost_beer ad advert before:1933-04-07
 Almost Beer

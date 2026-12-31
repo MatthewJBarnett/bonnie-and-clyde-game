@@ -4,129 +4,128 @@ export default station({id:'bayou',call:'KBVL',name:'Bienville Calling',at:'gibs
  voices:{'Lucille Broussard':{gender:'f',note:'postmistress, breathless'},'Sister Odessa':{gender:'f',note:'alto, a fingertip in your ribs'},'Remy Thibodeaux':{gender:'m',note:'Cajun trapper; everything alive is "she"'},'Rosa Canfield':{gender:'f',note:'cafe, warm, has customers waiting'},'Sheriff Kern':{gender:'m',note:'bass, no hurry in the world'},'Harmon Hale':{gender:'m',note:'deacon and farm agent, precise, mournful'},'Widow Pettigrew':{gender:'f',note:'eighty, deaf, armed with opinions'}}},`
 == morning show talk hours:6-9
 Who Is Up
-Lucille Broussard: Good morning, Bienville Parish, this is your own station, in back of the feed. It is six o'clock and there are eleven lamps lit, and I can tell you whose is not.
-Lucille Broussard: The Methvins had company. I say no more. A grey car, or it may have been blue, went down the Sailes road at ten past four with its lights off. I was closing the curtain. But you didn't hear it from me.
+Lucille Broussard: Good morning, Bienville Parish! This is Lucille Broussard, at the Gibsland store. It's six o'clock, and I can see from my window who's up already and who isn't.
+Lucille Broussard: The Methvins had visitors last night. A car went down the Sailes road at ten past four in the morning, with its lights off! I don't know who it was. If you know, come in and tell me.
 
 == swap show notice hours:9-12
 Swap and Trade
-Lucille Broussard: Mr. Cole has a plow and wants a pig. Mr. Dupree has a pig and wants a set of teeth, uppers. Mrs. Dupree says that he can want.
-Lucille Broussard: Wanted, one wedding dress, to borrow, by Saturday. Do not ask me why Saturday. Offered, one cradle, hardly used, since the last seven.
+Lucille Broussard: Here are today's swaps. Mr. Cole has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones.
+Lucille Broussard: Somebody wants to borrow a wedding dress by Saturday, and she's in a hurry. And there's a cradle to give away. They've had seven children, and they say that's enough.
 
 == funeral show notice hours:9-15
 Announcements
-Harmon Hale: The funeral of Mr. Aristide Fournet will be held at two, and not at one. At one he will still be on the ferry. Those bringing potato salad should speak to one another first. There were nine last time.
-Harmon Hale: The deceased asked that no one say he was a good man. It was in the will. The family request that you say it quietly.
+Harmon Hale: The funeral of Mr. Aristide Fournet is at two o'clock today. It is not at one o'clock, because the ferry with the coffin will be late.
+Harmon Hale: Please do not all bring potato salad. There were nine bowls of it at the last funeral.
 
 == fish show farm hours:6-20
 The River With Remy
-Remy Thibodeaux: The catfish, she is down deep today, in the cool, thinking. You go with the liver, not the worm. The worm insults her.
-Remy Thibodeaux: Red River is up two hands at the docks. The old channel by the cypress, stay out of her at night. I put a stake there. Somebody moves my stakes. Maybe me. And a game warden is sitting in the reeds at the second bend, good morning, Mr. Warden, you have your hat on crooked.
+Remy Thibodeaux: The catfish, she is down deep today, where the water is cool. Use liver to catch her. She doesn't like a worm.
+Remy Thibodeaux: Red River is a foot higher at the docks, so be careful with your boat. And there is a game warden hiding in the reeds at the second bend. Good morning, Mr. Warden! I can see your hat!
 
 == gator show comedy hours:12-20
 Remy and the Piano
-Remy Thibodeaux: People ask, is it true about the piano? I tell it one time. A lady upriver, she wants a piano. The road is out. So, pirogue! Me in the back, the piano in the front, the water like this, to here.
-Remy Thibodeaux: A big gator comes alongside, twelve feet. She looks. I got one hand. So I play. I know one song. She follows me nine miles! I tell you, at the landing I took a bow, and she went away sorry it was finish.
+Remy Thibodeaux: People ask me if the story about the piano is true. It is true! A lady upriver wants a piano, and the road is flooded. So I put the piano in my boat, and I sit behind it.
+Remy Thibodeaux: Then a big alligator comes, twelve feet long. I have no gun, so I play the piano for her! I know only one song, and she follows me for nine miles to hear it!
 
 == gumbo show talk hours:10-13
 Rosa's Kitchen
-Rosa Canfield: Rosa here, I've got five minutes and a counter full. For a gumbo you stir the flour in the fat till it's the colour of an old penny. Not a new penny. If you stop to answer the door, start over.
-Rosa Canfield: If somebody hungry comes to that door, you don't start over, you just let it burn and feed them the bread. I've done it twice this week. It's how come there's no gumbo.
+Rosa Canfield: This is Rosa, from the cafe. To make a good gumbo, cook the flour slowly in the fat, and keep stirring until it's as brown as an old penny. If you stop stirring, it burns, and you have to start again.
+Rosa Canfield: I burned mine twice this week, because hungry people came to the back door and I went to feed them. So there's no gumbo at the cafe today. There's ham.
 
 == choir show sermon hours:15-19
 Choir Practice, Not For Broadcast
-Sister Odessa: Is that thing on? Leave it on. Let them hear what I work with. Basses! You are holding up the house. I don't want to hear about your feet.
-Sister Odessa: Sopranos, that was lovely, and it was also somewhere else. From "was blind". And tenors, He knows you were out last night. He's not told me. I can hear it.
+Sister Odessa: Is that microphone on? Leave it on, then. Basses, you're too slow! Stand up straight and sing!
+Sister Odessa: Sopranos, that was pretty, but it was the wrong tune. Tenors, you were out late last night, and I can hear it. Let's sing it again, everybody, from the beginning.
 
 == sermon show sermon weekday:sun
 Sister Odessa on the Locked Door
-Sister Odessa: It says, knock and it shall be opened. It does not say, knock and give your name. It does not say, knock and we will look you up. I have been a long time finding that out, and I have it on a good authority.
-Sister Odessa: Somebody in this parish is going to hear a knock this week. You'll know the kind. Your heart will go to the bolt before your hand does. Which way it goes, that's the sermon.
+Sister Odessa: The Bible says, "Knock, and it shall be opened unto you." It doesn't say that you have to give your name first. It doesn't say that you have to be a good person.
+Sister Odessa: One night soon, somebody may knock at your door who's hungry and in trouble. You'll be afraid to open it. I'm asking you to open it anyway.
 
 == sermon_two show sermon weekday:sun from:1934-03
 Sister Odessa on Thirty Pieces
-Sister Odessa: Everybody is sure they'd know what to do with thirty pieces of silver. Throw it back! It's easy to say with a full stomach. But I want you to think about him the night before, sitting at the table, passing the bread.
-Sister Odessa: Suppose he had a boy in trouble. Suppose somebody told him, this way your boy comes home. I'm not excusing it. I'm asking you to sit by that man for one minute. Then go home and be gentle with one another.
+Sister Odessa: Judas betrayed Jesus for thirty pieces of silver. We all say that we'd never do such a thing. But suppose that Judas had a son in prison. Suppose somebody told him, "Give us this man, and your son can come home."
+Sister Odessa: I don't say that it would be right. I say that any father in this church would be tempted. So don't be too quick to judge.
 
 == farm show farm hours:6-14
 Mr. Hale's Crop Notes
-Harmon Hale: Cotton, five and three-quarter cents. It costs seven to grow it. If you grow twice as much, you will lose twice as much. I have drawn a chart. It is a short chart, and it goes down.
-Harmon Hale: The boll weevil has been seen at the Benton place. He looked well.
+Harmon Hale: This is Harmon Hale, your farm agent. Cotton is selling at five and three-quarter cents a pound. It costs you seven cents to grow it. So if you grow more cotton this year, you will only lose more money.
+Harmon Hale: Plant vegetables instead, so that you can eat. The boll weevil has been seen at the Benton place.
 
 == plowup show farm from:1933-07 before:1933-09
 Mr. Hale on Plowing It Under
-Harmon Hale: The government will pay you to plow up one row in three. I have read the pamphlet twice. You are to destroy it while it is in bloom.
-Harmon Hale: I should mention the mules. They've been taught all their lives not to step on cotton, and they will not do it. You will have to lead them. I led mine. She looked round at me the whole way.
+Harmon Hale: The government will pay you to plow up one row of cotton in three. There is too much cotton in the country, and that is why the price is so low. You must do it before the first of September.
+Harmon Hale: Your mules will not want to do it. They have been taught never to step on cotton. You will have to lead them by hand, as I did.
 
 == sheriff show talk hours:16-19
 Sheriff Kern Sits Down
-Sheriff Kern: Evening. Nothing much. Somebody has shot the feed sign again. It didn't do anything.
-Sheriff Kern: If you see a stranger, be polite. If you see him twice, feed him. If you see him three times, come by and sit with me a while, and we'll talk about something else, and I'll get the idea.
+Sheriff Kern: Evening. This is Sheriff Kern. It's been a quiet week. Somebody shot holes in the feed store's sign again, and I'd like him to stop.
+Sheriff Kern: If you see strangers around here more than once, come by my office and tell me. Tell me what kind of car they drive.
 
 == pettigrew show talk hours:13-16
 The Widow Pettigrew's Opinion
-Widow Pettigrew: Am I talking? Good. I don't hold with short hair, long cars, or the new hymnal. I am eighty years old. I was kissed by a Confederate colonel, and I didn't hold with that.
-Widow Pettigrew: They say these outlaws are in love. Well! I had four husbands, and I was in love, and none of us ever needed to rob anything. We hadn't the time.
+Widow Pettigrew: Am I on the radio? Good! I'm eighty years old, and I don't like short hair, fast cars or the new hymnal! We sang the old hymns for sixty years, and nobody complained!
+Widow Pettigrew: They say that these outlaws are in love. Well, I had four husbands, and I loved three of them, and we never robbed anybody!
 
 == hymn song intro weekday:sun music:church
 From Mount Zion, With the Windows Open
-Harmon Hale: We are asked for number forty-one, "New Britain". The wire runs from the church to the store by way of the Cole fence, so if you hear a cow, that is why.
-Harmon Hale: The cow has been asked.
+Harmon Hale: We now bring you the hymn "New Britain", from Mount Zion church. The wire from the church runs along Mr. Cole's fence, so you may also hear a cow.
 
 == waltz song intro hours:17-21 music:romance
 Porch Music
-Lucille Broussard: Here's "Star Service Waltz", and it's for a couple who will be fifty years married on Sunday, and who are not speaking. He knows what he did. The whole parish knows what he did. It was the hat.
-Lucille Broussard: Take her hand, Alphonse. We're all listening.
+Lucille Broussard: This is the "Star Service Waltz", for Alphonse and Marie, who'll have been married for fifty years on Sunday. They aren't speaking to each other, because he sat on her new hat.
+Lucille Broussard: Say you're sorry, Alphonse, and ask her to dance. We're all waiting.
 
 == lament song intro hours:17-21 music:sorrow
 Rain on the Bayou
-Remy Thibodeaux: My papa had this one on the accordion, for when somebody went in the water and didn't come up. You play it at the landing, so they know which way is the house.
-Remy Thibodeaux: Don't dance to her. Take off the hat.
+Remy Thibodeaux: My papa played this one on the accordion. When somebody was lost on the bayou at night, he played it at the landing, so they could hear which way was home.
+Remy Thibodeaux: I play it for him now.
 
 == twostep song intro hours:16-21 weekday:sat music:town
 Fais Do-Do at the Docks
-Remy Thibodeaux: Saturday! Put the babies in the back room, all in one bed, and try to go home with the same number! Two fiddles, one accordion, and Jules on the spoons, he found them, they are your spoons!
+Remy Thibodeaux: It's Saturday, and there's a dance at the docks tonight! We have two fiddles, an accordion, and Jules on the spoons! Bring the children. They can all sleep in the back room, and you take the right ones home after!
 
 == feed_ad ad advert
 Gibsland Feed and Mercantile
-Lucille Broussard: This station is brought to you by this store, where I am standing. We have lamp oil, laying mash, and a hat that came by mistake from New Orleans, and that three ladies have separately told me they'd not be seen dead in. All three have been back to look at it.
+Lucille Broussard: This station is paid for by the Gibsland Feed and Mercantile. We have lamp oil, chicken feed and flour. We also have one lady's hat from New Orleans, which came by mistake. Three ladies have told me that it's ugly, and all three have come back to try it on.
 
 == undertaker_ad ad advert
 Purvis, Undertaker
-Harmon Hale: Mr. Dell Purvis, of this parish. Dignity, at a fair price, with a new motor hearse.
-Harmon Hale: The hearse is not to be borrowed for moving stoves. That is on the card. I read it as it is written.
+Harmon Hale: If somebody in your family dies, call Mr. Dell Purvis, the undertaker. His prices are fair, and he has a new motor hearse.
+Harmon Hale: Mr. Purvis asks people to stop borrowing the hearse to move their furniture.
 
 == cafe_ad ad advert
 Rosa's Cafe
-Rosa Canfield: Plate lunch, a quarter. Coffee, a nickel, and the second one's free if you're waiting on somebody. I had a girl in that window seat last week who had three. I didn't charge her for any. She was writing something down.
-Rosa Canfield: Pie's whatever's on the tree.
+Rosa Canfield: Come and eat at Rosa's Cafe. A plate lunch is a quarter, and coffee's a nickel. The second cup's free.
+Rosa Canfield: The pie's fig today, because my neighbor has too many figs.
 
 == lost_dog bulletin notice hours:7-18
 Lost, One Hound
-Lucille Broussard: Lost, one hound, brown, answers to Senator. Last seen going into the marsh after nothing, very loudly. Mr. Dupree offers a dollar for him, and another dollar if you would keep him till Monday.
+Lucille Broussard: Mr. Dupree has lost his dog. It's a brown hound, and his name's Senator. He ran into the marsh, barking at nothing. Mr. Dupree will pay a dollar to the person who finds him.
+Lucille Broussard: Mrs. Dupree will pay two dollars if you keep him.
 
 == flood bulletin weather weather:rain
 High Water
-Sheriff Kern: The creek is over the Sailes road at the low place. It looks to be six inches. It's four feet. Mr. Dupree can show you where, he's sitting on his car.
-Sheriff Kern: Church is open and dry. Bring your chickens, Sister Odessa says, but they're to sit at the back.
+Sheriff Kern: This is Sheriff Kern. The creek has flooded the Sailes road. The water looks shallow, but it's four feet deep, so don't try to drive through it. Mr. Dupree did, and he's sitting on the roof of his car now.
+Sheriff Kern: If your house is flooded, go to the church. It's dry there. Sister Odessa says that you can bring your chickens.
 
 == purvis_news bulletin news after:st_18_undertaker before:1933-06
 Mr. Purvis and Miss Lane Return
-Lucille Broussard: They're back! Mr. Purvis the undertaker, and Miss Sophie Lane, taken by the Barrow gang in Miss Lane's own car, and let out at the far end of nowhere in the dark! They played cards!
-Lucille Broussard: And when he told that girl what he did for a living, do you know what she said? She laughed, and she said when the time came, would he do the work. He told me so himself. He wasn't laughing.
+Lucille Broussard: They're back, and they aren't hurt! The Barrow gang stole Miss Sophie Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a hundred miles from here, and gave them money to get home!
+Lucille Broussard: Mr. Purvis told Bonnie Parker that he was an undertaker. She laughed, and she asked him to do her funeral when the time came. He says that it gave him a chill.
 
 == quiet_couple bulletin notice from:1934-05 before:1934-05-23 hours:9-19
 New People by the Lake
-Lucille Broussard: There's a young couple taken the old place by Black Lake. She bought soap, thread and a magazine. He carried it all, and held the door, and he looked at the street the entire time.
-Lucille Broussard: She said that it was the prettiest place she ever lived. I went to say something about it at the time, and then I found I'd something in my eye. I don't know who they are. I'm sure none of us does.
+Lucille Broussard: A young couple has moved into the old house by Black Lake. She came into the store and bought soap, thread and a magazine. She limps. Her husband carried everything for her, and he kept watching the street.
+Lucille Broussard: She told me that it's the prettiest place she's ever lived. They didn't give their names. If you know who they are, please don't tell the whole parish.
 
 == sailes bulletin news after:st_33_sailes_road
 There Will Be No Swap and Trade Today
-Lucille Broussard: This is Lucille. I have the news, and I'm not going to tell it. You all heard it. You could hear it from the church.
-Lucille Broussard: There's a line of cars from here to the parish line. They've eaten Rosa out of bread. A man offered me a dollar for the pencil that she used. I told him I hadn't got it. I've got it.
-sound: a drawer, shut slowly
+Lucille Broussard: This is Lucille. There'll be no swap and trade today. Bonnie Parker and Clyde Barrow were shot dead on the Sailes road this morning. We could hear the shooting from here.
+Lucille Broussard: Hundreds of people have driven in to look, and Rosa has no bread left. Bonnie bought soap from me only a week ago. A man wanted to buy the pencil that Bonnie had used, and I told him to get out of my store.
 
 == off show talk hours:20-21
 Lamps Out in Bienville
-Sister Odessa: It's nine o'clock, and Mrs. Broussard has gone to look out of her window, so I am closing up. Lord, watch over the ones on the road, and the ones waiting up for them, and the ones waiting up for them with a gun.
-Sister Odessa: And whoever has my second-best pot, He sees you. Goodnight.
+Sister Odessa: It's nine o'clock, and that's all from Bienville for tonight. Lord, watch over everybody who's on the road, and everybody who's waiting up for them.
+Sister Odessa: And would the person who borrowed my cooking pot please bring it back? Good night.
 `);

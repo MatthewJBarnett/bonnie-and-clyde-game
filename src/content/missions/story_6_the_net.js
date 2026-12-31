@@ -68,7 +68,8 @@ st('enter',{vehicle:'mud_ford',objective:'The car is free. Put the police chief,
    bonnie: From your face, Chief. When I was a waitress, I learned to see what people are thinking.`,{heat:0})]]),
   talk(`boyle: You're bleeding, Chief. Hold still, I'll clean it for you.
    bonnie: Thank you, Miss Parker. You've done this before.
-   boyle: I've been a policeman for thirty years. Do you know which criminals we never catch? The ones that nobody talks about. They leave, they never write to anybody, and they live quietly.
+   boyle: I've been a policeman for thirty years. Do you know which criminals we never catch?
+    boyle: The ones that nobody talks about. They leave, they never write to anybody, and they live quietly.
    boyle: We couldn't do that, Chief. I could never leave my mother without a word.
    bonnie: Clyde, he can't go home to his wife in that shirt. Let's give him a clean one.`,{music:'blues'}),
   st('buy',{item:'blue_plate',count:4,at:'drive_diner',objective:'Get breakfast for four at the Sixty-Six Diner'}),
@@ -116,13 +117,15 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    tully: No. He said that it was clever.`)],['st_trail_north',talk(`tully: He came back from the Ozarks. He asked me if I knew anything about a preacher and a goat.
    bonnie: What did you tell him?
    tully: That I don't know any goats.`)]]),
-  ...branch([['st_ray_confronted',talk(`tully: And there's something in the newspaper about you. Raymond Hamilton has written a letter. He says that he's a gentleman, and that you're only a cheap thief, Clyde.
+  ...branch([['st_ray_confronted',talk(`tully: And there's something in the newspaper about you. Raymond Hamilton has written a letter.
+    tully: He says that he's a gentleman, and that you're only a cheap thief, Clyde.
    clyde: I got him out of prison, and this is how he thanks me.
    tully: That's Raymond.`)],['st_ray_let_go',talk(`tully: And they've caught Raymond Hamilton. The newspaper asked him about you, Clyde.
    clyde: What did he say?
    tully: That you always keep your promises.`)]]),
   st('photograph',{at:R('west_dallas_church',0,4),objective:'Climb the church tower, and count the police cars that are watching your families'}),
-  talk(`tully: If you want to see your mothers, wait for them at Sharecropper Row. Nell will bring them out in her laundry van at five o'clock. The policemen know that van, and they never search it.`),
+  talk(`tully: If you want to see your mothers, wait for them at Sharecropper Row.
+    tully: Nell will bring them out in her laundry van at five o'clock. The policemen know that van, and they never search it.`),
   talk(`clyde: I can see four police cars on your mother's street, and three on my mother's street. There are none on the road along the river.
    bonnie: Then we can take the river road.
    clyde: That's what worries me. Why is nobody watching it?`),
@@ -183,7 +186,8 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    emma: Then I can't read it tonight. I'll read it when I'm at home.
    bonnie: Mama, if they kill us...
    emma: Please don't talk about that.
-   bonnie: I have to. If they kill us, don't leave me with strangers. Bring me home, and let me lie in our front room for one night, with you and Billie beside me.`),
+   bonnie: I have to. If they kill us, don't leave me with strangers.
+    bonnie: Bring me home, and let me lie in our front room for one night, with you and Billie beside me.`),
   pick('Emma asks, "And where do you want to be buried, Bonnie?"',[
    ['together','"Next to Clyde, Mama."','',{st_burial_together:true}],
    ['home','"Somewhere near you, Mama, so that you can walk there."','',{st_burial_home:true}],
@@ -247,9 +251,11 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    clyde: I want it too. I've never stayed anywhere long enough to repair something.`)]),
   go('gibsland_cafe','The rain has stopped. Drive to Gibsland for coffee and a newspaper',{limp:true,weather:'clear',checkpoint:true,spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
   st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Buy two coffees',say:`rosa: Good morning! You two live in the old Cole house, don't you? Sit down, the coffee is fresh.`}),
-  talk(`odessa: Sit down, child. I want to tell you something. There are four strangers at the hotel in Arcadia. They say that they're here to fish, but they have no fishing rods.
+  talk(`odessa: Sit down, child. I want to tell you something. There are four strangers at the hotel in Arcadia.
+    odessa: They say that they're here to fish, but they have no fishing rods.
    bonnie: Why are you telling me that?
-   odessa: You carried my basket for me last week, and I don't want anything to happen to you. I think that they're policemen. Tell your husband about it. Don't keep it to yourself.`,{with:'odessa',objective:'An old woman, Odessa, wants to talk to Bonnie. Sit down next to her'}),
+   odessa: You carried my basket for me last week, and I don't want anything to happen to you.
+    odessa: I think that they're policemen. Tell your husband about it. Don't keep it to yourself.`,{with:'odessa',objective:'An old woman, Odessa, wants to talk to Bonnie. Sit down next to her'}),
   pick('Four strangers in Arcadia may be policemen who are looking for you. Clyde is across the street, buying screws for Bonnie\'s shelf. He is happy. Does she tell him?',[
    ['tell','Tell Clyde about the four strangers now','told',{st_warned_clyde:true}],
    ['shelf','Say nothing today, so that he can enjoy the day','shelf',{st_kept_quiet:true}]]),
@@ -277,7 +283,8 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   ...branch([['st_henry_welcomed',talk(`henry_w: Mr. Barrow came back for me in the fog when nobody else would. And now I'm helping the police to catch him.`,{with:'henry_w'})]],[talk(`henry_w: Mr. Barrow said that I'd have to pay him back for getting me out. And now I'm helping the police to catch him.`,{with:'henry_w'})]),
   st('race',{checkpoints:[R('shreveport_docks',60),R('shreveport_docks',90),R('shreveport_docks',40),R('shreveport_docks',4)],laps:1,rivals:[],inVehicle:true,timeLimit:75,remove:['henry_w'],objective:'Drive round the block, and come back for Henry',music:'tension',onFail:{flags:{st_block_slow:true}}}),
   talk(`bonnie: Henry is gone, Clyde. He paid for the sandwiches and left them on the counter.
-   clyde: Maybe he was afraid of the police car. He knows what to do. If we lose each other, we meet at his father's house on Wednesday morning, on the road to Sailes.`),
+   clyde: Maybe he was afraid of the police car. He knows what to do.
+    clyde: If we lose each other, we meet at his father's house on Wednesday morning, on the road to Sailes.`),
   pick('Henry has never paid for anything before, and now he has disappeared. That is strange. What does Bonnie say?',[
    ['say','"Something is wrong, Clyde. He paid for them, and he left them there."','',{st_doubted_henry:true}],
    ['trust','"He\'s young, and he was frightened. We\'ll see him on Wednesday."','',{st_trusted_henry:true}]]),
@@ -290,7 +297,8 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    clyde: Even then. I couldn't live with it a second time.`)]),
   label('eve'),
   cut('At the same time, in a hut in the woods',[
-   shot('gibsland_church',[-9,2,13],'@hamer',5,`kern: Mr. Methvin will help us to catch Bonnie and Clyde, Captain Hamer. But he wants a promise in writing that his son Henry won't go to prison in Texas.
+   shot('gibsland_church',[-9,2,13],'@hamer',5,`kern: Mr. Methvin will help us to catch Bonnie and Clyde, Captain Hamer.
+    kern: But he wants a promise in writing that his son Henry won't go to prison in Texas.
     hamer: The Governor has signed it. Here it is.
     ivy_c: And nobody will find out that we helped you?
     hamer: People will find out, Mr. Methvin. I can't promise you that. But your son will live.`,{fov:34}),
@@ -300,7 +308,8 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
     hamer: On Wednesday morning you'll stand on the Sailes road with that wheel taken off. When he stops to help you, we'll be waiting in the trees.
     ivy_c: I'm only doing this for Henry. He's my son.`,{near:'gibsland_church',fov:28,to:[0,0,-.2]})],{grade:'noir',teleport:'gibsland_church',music:'tension',spawn:[ped('hamer','hamer',F('gibsland_church',0,4),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern','Sheriff Amos Kern','deputy',F('gibsland_church',3,4),'amos_kern',{faction:'civilian'}),who('ivy_c','Ivy Methvin','farmer',F('gibsland_church',-2,5),'ivy_methvin')]}),
   ...branch([['st_took_decoy',talk(`kern: What car are they driving, Captain?
-   hamer: A tan Ford V8 with number plates from Arkansas. They drove it past seven police cars in West Dallas, so that their mothers could leave the house.
+   hamer: A tan Ford V8 with number plates from Arkansas.
+    hamer: They drove it past seven police cars in West Dallas, so that their mothers could leave the house.
    kern: That was a stupid thing to do.
    hamer: No. They did it for their mothers. But now I know the car.`)]]),
   use(I('cole_house',2,-4),'Fasten the shelf to the wall','Go home, and put up Bonnie\'s shelf',{hold:3,grade:'color',teleport:'cole_house',music:'romance',say:`clyde: There. Is it straight?
@@ -326,13 +335,15 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   cut('',[shot('cole_house',[-7,1.7,10],'@ava_n',5,`ava_n: It's only me, Ava Methvin. I can't come in. I can't stay.
     bonnie: Mrs. Methvin! You're wet through! Has something happened?
     ava_n: I've been standing at your gate for an hour. I didn't know if I should tell you.`,{fov:34}),
-   shot('@ava_n',[.7,1.5,1.4],'@ava_n',7,`ava_n: Henry told me what you did in the fog. He told me that you came back for him, and that you said, "Everybody comes with us." You don't know how much that means to me.
+   shot('@ava_n',[.7,1.5,1.4],'@ava_n',7,`ava_n: Henry told me what you did in the fog. He told me that you came back for him, and that you said, "Everybody comes with us."
+    ava_n: You don't know how much that means to me.
     clyde: Is Henry all right, Mrs. Methvin?
     ava_n: Yes. But he's my son, and I have to protect him. Please understand that.`,{near:'cole_house',fov:28,to:[0,0,-.2]})],{music:'tension',weather:'rain',spawn:[who('ava_n','Ava Methvin','woman_town',F('cole_house',0,4),'ava_methvin')],place:[act('ava_n',F('cole_house',0,4),'bonnie'),act('bonnie',F('cole_house',0,1),'ava_n')]}),
   pick('Mrs. Methvin is very frightened. She says, "Please don\'t come to our house on Wednesday."',[
    ['thank','"Thank you for coming, Mrs. Methvin. You should go home and get dry."','',{st_ava_came:true}],
    ['ask','Bring her a chair, and wait until she says why','',{st_ava_came:true,st_way_out:true}]]),
-  ...branch([['st_way_out',talk(`ava_n: Six policemen will be hiding in the trees on the Sailes road. My husband will take a wheel off his truck, so that you stop to help him. And then they'll shoot you both.
+  ...branch([['st_way_out',talk(`ava_n: Six policemen will be hiding in the trees on the Sailes road.
+    ava_n: My husband will take a wheel off his truck, so that you stop to help him. And then they'll shoot you both.
    clyde: And what happens to Henry if we don't come?
    ava_n: Then they'll know that I warned you. Henry goes back to prison, and they'll sentence him to death for those two policemen.
    bonnie: Drink some hot coffee, Mrs. Methvin. And if they get what they want, are you and Henry safe?
@@ -396,7 +407,8 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
    clyde: "Barrow and Wife."
    bonnie: You've never asked me to marry you!
    clyde: You're still married to somebody else, Bonnie. But I'd ask you if you weren't.`}),
-  ...branch([['st_kept_quiet',talk(`bonnie: There's something that I should have told you on Monday. An old woman said that there are four strangers in Arcadia, and that they may be policemen.
+  ...branch([['st_kept_quiet',talk(`bonnie: There's something that I should have told you on Monday.
+    bonnie: An old woman said that there are four strangers in Arcadia, and that they may be policemen.
    clyde: I know. She told me too.
    bonnie: Then why didn't you say anything?
    clyde: You were so happy about the shelf. I didn't want to spoil it.`)],['st_warned_clyde',talk(`bonnie: You said that we'd leave at the end of the week.
@@ -439,7 +451,8 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   cut('',[shot('ambush_site',[0,40,50],'ambush_site',7,'',{lookUp:30,to:[0,22,14]})],{flash:'white',fade:'white',silence:true}),
   // Afterwards
   cut('The same day',[
-   shot('gibsland_store',[-14,3,20],'gibsland_store',6,`Newspaper: Bonnie Parker and Clyde Barrow are dead. Six policemen shot them in their car on Wednesday morning. By noon ten thousand people had come to see it, and many of them took away pieces of the car.`,{to:[6,0,-4]}),
+   shot('gibsland_store',[-14,3,20],'gibsland_store',6,`Newspaper: Bonnie Parker and Clyde Barrow are dead. Six policemen shot them in their car on Wednesday morning.
+    Newspaper: By noon ten thousand people had come to see it, and many of them took away pieces of the car.`,{to:[6,0,-4]}),
    shot('@purvis',[.8,1.5,1.6],'@purvis',6,`purvis: They asked me to help, because there were so many people. I'm an undertaker. I had met Miss Parker last year, when they stole our car.
     purvis: She had asked me to make her look pretty, and I promised her that I would do my best.`,{near:'gibsland_store',fov:28})],{music:'sorrow',grade:'newsreel',teleport:'gibsland_store',spawn:[ped('purvis','banker',F('gibsland_store',2,4),{name:'Dell Purvis, undertaker',essential:true})]}),
   ...branch([['st_wore_red',talk(`purvis: She was wearing a red dress. I washed it, and I did her hair.`)],['st_wore_blue',talk(`purvis: She was wearing an old blue dress. I washed it, and I did her hair.`)]]),
@@ -450,17 +463,22 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
     hamer_e: I hated to shoot at a woman.
     Reporter: Is that all that you want to say?
     hamer_e: Yes. I had read her poems.`,{fov:30,to:[1,0,-2]})],{grade:'noir',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
-  ...branch([['st_tell_laugh',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, told this newspaper again: "Bonnie Parker told me that she did not laugh when the two policemen died. I believe her."`)],['st_tell_mother',talk(`Emma Parker: Police Chief Boyle telephoned me today. In April my daughter had asked him to tell me that she was all right, and that she was eating well. He said he was sorry that he hadn't called me sooner.`)],['st_tell_cigar',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, asks this newspaper to write once more that Bonnie Parker did not smoke cigars.`)]]),
+  ...branch([['st_tell_laugh',talk(`Newspaper: Police Chief Percy Boyle was once kidnapped by the pair. He told this newspaper: "Bonnie Parker did not laugh when the two policemen died."`)],['st_tell_mother',talk(`Emma Parker: Police Chief Boyle telephoned me today.
+    Emma Parker: In April my daughter had asked him to tell me that she was all right, and that she was eating well.
+    Emma Parker: He said he was sorry that he hadn't called me sooner.`)],['st_tell_cigar',talk(`Newspaper: Police Chief Percy Boyle, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars.`)]]),
   jump('b_together','st_burial_together'),jump('b_joke','st_burial_joke'),
-  cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie wanted to be buried somewhere near me. There's a cemetery a mile and a quarter from this house. I walked there today. I can go there every Sunday.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
+  cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie wanted to be buried somewhere near me. There's a cemetery a mile and a quarter from this house.
+    emma: I walked there today. I can go there every Sunday.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
   label('b_together'),cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie asked me to bury her next to Clyde, and I'm not going to do it.
     emma: He had her for two years, and now she's dead. He can't have her any longer.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),jump('blanche'),
-  label('b_joke'),cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie said that I could bury her next to a gas station. I thought that she was joking. There is one right across the road from the cemetery, and when I saw it, I had to sit down.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),
+  label('b_joke'),cut('West Dallas',[shot('parker_house',[-13,3,19],'@emma',8,`emma: Bonnie said that I could bury her next to a gas station. I thought that she was joking.
+    emma: There is one right across the road from the cemetery, and when I saw it, I had to sit down.`,{to:[4,0,-4],fov:34})],{grade:'color',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,3),'emma_parker')]}),
   label('blanche'),
   cut('',[shot('barrow_station',[-11,2.4,16],'@cumie',6,`cumie: We're burying Clyde next to Buck. Henry bought one stone for both of them in November.`,{fov:34}),
    shot('eastham_farm',[-30,6,40],'eastham_farm',7,`Letter: Dear Mother Barrow. I heard about Clyde and Bonnie on the prison radio. I cried for both of them. She was my friend. Blanche.`,{to:[10,0,-8],lookUp:4})],{music:'sorrow',teleport:'barrow_station',spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,3),'cumie_barrow')]}),
   jump('dep','st_deputy_home'),jump('last'),
-  label('dep'),talk(`Telegram: TO MRS EMMA PARKER, WEST DALLAS. YOUR DAUGHTER ONCE STOPPED THE CAR SO THAT I COULD TELEPHONE MY WIFE AND TELL HER THAT I WAS ALIVE. I AM VERY SORRY. JOE NANCE, DEPUTY.`),
+  label('dep'),talk(`Telegram: TO MRS EMMA PARKER, WEST DALLAS. YOUR DAUGHTER ONCE STOPPED THE CAR SO THAT I COULD TELEPHONE MY WIFE AND TELL HER THAT I WAS ALIVE.
+    Telegram: I AM VERY SORRY. JOE NANCE, DEPUTY.`),
   label('last'),
   jump('e_poem','st_opal_poem'),jump('e_photo','st_burned_negatives'),
   st('ending',{id:'the_road',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, who all had families too. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed her interview with Bonnie on the first page.'}),jump('fin'),
@@ -469,7 +487,9 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   label('e_photo'),
   st('ending',{id:'the_photograph',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, and most of their names have been forgotten. Bonnie and Clyde were buried in different cemeteries. The picture of Bonnie with the cigar was printed all over the country.'}),
   label('fin'),
-  ...branch([['st_ava_came',talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had visited Bonnie and Clyde on Monday night, in the rain. The court did not ask her what she had said to them.`,{music:null})]],[talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate. The court did not ask her why.`,{music:null})])],
+  ...branch([['st_ava_came',talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had visited Bonnie and Clyde on Monday night, in the rain.
+    Newspaper, page nine: The court did not ask her what she had said to them.`,{music:null})]],[talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate.
+    Newspaper, page nine: The court did not ask her why.`,{music:null})])],
  rewards:{money:0,sympathy:10,fame:50,items:{},unlock:{flags:{st_story_complete:true}}},medals:[{id:'slowly',text:'Do not hurt anybody else on the last day',test:'noKills'}],
  epilogue:'The story is over. You can keep exploring in any year before this one.',
  news:{headline:'BARROW AND PARKER SLAIN IN LOUISIANA',body:'Six policemen waited in the woods near Sailes for two nights. Thirteen people had been killed in two years. A half-eaten sandwich was found on the car seat.'}}),

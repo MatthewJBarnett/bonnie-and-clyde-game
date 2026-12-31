@@ -15,17 +15,17 @@ On Monday night Ava Methvin, Henry's mother, walks through the rain to the Cole 
 | 1 | `st_kind_waitress` | st_01: cover for the man with the pie | he knows the freight trains, and remembers | he speaks up again in st_05 |
 | 2 | `st_told_emma`, or `st_emma_truth` | st_06: the truth; or late, st_31 | Emma has to understand a pot of beans, and keep it | Houston, in st_10 |
 | 3 | `st_returned_rattle` | st_11: drive back with it | people who can take back what they stole and leave with nothing; W.D. says nothing about Louisiana | he hears the rattle in st_20 |
-| 4 | `st_blanche_told`, or `st_read_blanche` | st_13: "Go home."; or late, st_24: read her letter aloud | Blanche will be asked, and has been told the truth | "I want you to know that I remember it" |
-| 5 | `st_burned_negatives` | st_17: burn them, instead of a poem or an interview | no clear picture of her face, and the first time she chose not to be known | Boyle, st_30: the dull ones got away |
+| 4 | `st_blanche_told`, or `st_read_blanche` | st_13: "Go home."; or late, st_24: read her letter aloud | Blanche will be asked, and has been told the truth | "But I want you to know that I remember it" |
+| 5 | `st_burned_negatives` | st_17: burn them, instead of a poem or an interview | no clear picture of her face, and the first time she chose not to be known | Boyle, st_30: the ones that nobody talks about are never caught |
 | 6 | `st_undertaker_paid` | st_18: a lit farmhouse and five dollars | Purvis keeps the lid down | he says so in the car |
-| 7 | `st_cory_gentle` | st_19: tied where they will be found | lawmen who will not swear to more than they saw | "Then he'll be no help" |
-| 8 | `st_henry_welcomed` | st_26: "Everybody goes." | the reason Ava comes | she quotes it |
+| 7 | `st_cory_gentle` | st_19: tied where they will be found | lawmen who will not swear to more than they saw | "I never swear to more than I saw with my own eyes" |
+| 8 | `st_henry_welcomed` | st_26: "Everybody comes with us." | the reason Ava comes | she quotes it |
 | 9 | not `st_hamer_knew` | st_28: follow the gray car unnoticed (skill) | otherwise he expects tricks | the open car door |
 | 10 | `st_hat_off` | st_30: wait, hat in hand | stopping for the dead when it costs time | the miners |
-| 11 | not `st_took_decoy` | st_31: do **not** lead the seven cars away | the kindest-looking choice shows Hamer the tan Ford | "That was foolish." "No." |
-| 12 | `st_warned_clyde` | st_32: tell him about the four fishermen | they cannot do this with a secret between them | "She told me too", st_33 |
+| 11 | not `st_took_decoy` | st_31: do **not** lead the seven cars away | the kindest-looking choice shows Hamer the tan Ford | Tully, st_31: "As long as nobody sees us in it, he can't find us" |
+| 12 | `st_warned_clyde` | st_32: tell him about the four fishermen | they cannot do this with a secret between them | Odessa: "Tell your husband about it" |
 
-**Hints.** The table names one each. There are at least two for every condition, spoken before the last chance to act; the exact words are in `HINTS` in `tools/secret-ending.mjs`, and the linter fails if one is edited away or moved too late. Two conditions go against plain kindness, so theirs are the clearest: before 5 Opal asks, "Known, or let alone? You'll only get the one"; before 11 the tan Ford is called "one he hasn't got written down", and Tully says that the mothers can come out by the laundry van anyway.
+**Hints.** The table names one each. There are at least two for every condition, spoken before the last chance to act; the exact words are in `HINTS` in `tools/secret-ending.mjs`, and the linter fails if one is edited away or moved too late. Two conditions go against plain kindness, so theirs are the clearest: before 5 Opal asks, "do you want to be famous, or do you want to live somewhere in peace? You can't have both"; before 11 Clyde says of the tan Ford, "As long as nobody sees us in it, he can't find us", and Tully says that the mothers can come out by the laundry van anyway.
 
 Two can be repaired, late, and at a price. 2: Emma's last evening is spoiled and there is no tune. 4: Blanche's letter has to be heard. Everything else closes for good. Always choosing the kindest answer does **not** get in: 5 and 11 go against it.
 Then, at the door: give Ava a chair and ask her nothing.

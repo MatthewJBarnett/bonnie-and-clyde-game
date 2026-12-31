@@ -2,114 +2,114 @@
 import {stories} from './_kit.js';
 export default stories(`
 == argu_bank bank_robbery argus
-BANK VISITED; BUSINESS OTHERWISE BRISK
-The {place} was the scene of an irregular withdrawal of {amount} on {day}. The Commercial Club reminds visitors that Joplin has nineteen churches, a new viaduct, and on every other day of the week, a perfectly quiet bank.
+{place} ROBBED; NO ONE HURT
+Robbers took {amount} from the {place} on {day}. The Commercial Club asks visitors not to be frightened. It says that Joplin is a safe city with nineteen churches, and that the bank is open again.
 
 == argu_bank_joplin bank_robbery argus town:joplin known:true
-CHIEF MADDOX "NOT SURPRISED" BY ROBBERY OPPOSITE STATION
-{o} robbed the {place} on {day}, within sight of police headquarters. Chief Maddox says that he had been expecting something of the kind, anyways, and had gone to lunch so as to be fresh for it.
+BANK ROBBED ACROSS FROM POLICE STATION
+{o} robbed the {place} on {day}. The police station is across the street. Chief Maddox says that he expected a robbery there sooner or later, but that he was at lunch when it happened.
 
 == argu_robbery robbery argus
-{place} ROBBED; STOCK SLIGHTLY REDUCED
-{amount} was taken on {day}. The proprietor describes the loss as trifling and the insurance as excellent. The words used by one customer, on being told to lie down on the floor in her good coat, are not for publication.
+{place} ROBBED OF {amount}
+Robbers took {amount} from {place} on {day}. The owner says that he is insured and will open as usual tomorrow. The customers had to lie down on the floor, but none of them was hurt.
 
 == argu_mugging mugging argus
-VISITOR LOSES PURSE, NOT GOOD OPINION OF CITY
-A traveller was robbed of {amount} on {day}. The Argus has bought him a dinner. He says that it is the first time he was ever robbed in a town with such level sidewalks.
+VISITOR ROBBED OF {amount}
+A traveler was robbed of {amount} on {day}. The Argus bought him a dinner and a ticket home. He says that everybody in the city was very kind to him, except for the robber.
 
 == argu_assault assault argus
-DISAGREEMENT AT {town}
-A person was struck on {day} by another person. There has been some of this lately. The Argus puts it down to the heat, or to the cold, and asks both parties to consider bowling.
+MAN HURT IN FIGHT AT {town}
+A man was beaten on {day} at {town} and was taken to the doctor. It is the third fight this month. Chief Maddox says that he will send another officer to walk that street at night.
 
 == argu_murder murder argus
-DEATH OF {victim}
-The Argus prefers cheerful news and today has none. {victim} was killed on {day} at {town}. The shops on that side of the street closed for an hour without being asked. It was very quiet. One could hear the mill.
+{victim} KILLED AT {town}
+{victim} was killed on {day} at {town}. The stores on the street closed for an hour out of respect. The police have no arrest to report yet.
 
 == argu_officer officer_killed argus town:joplin
-CHIEF WALKS TO WIDOW'S DOOR
-Another of our policemen is dead. Chief Maddox would not take the car. He went on foot, eleven blocks, uphill, with his hat in his hand, and those who like to laugh at the Chief stood on their porches and did not.
+JOPLIN POLICEMAN KILLED
+Another of our policemen has been killed. Chief Maddox walked eleven blocks to tell the widow himself. The funeral will be paid for by the city, and the stores will close that morning.
 
 == argu_explosion explosion argus
-LOUD REPORT WAS NOT THE MINE, SAYS MINE
-Residents of {town} were startled on {day} by an explosion. The company says that all its explosions are accounted for. It would welcome news of the owner of this one.
+EXPLOSION AT {town}
+People in {town} were frightened by an explosion on {day}. The mine company says that it was not one of theirs. The police are looking for the person who set it off.
 
 == argu_arson arson argus
-FIREMEN PRAISED AT {place}
-The building is a loss, but Engine Company No. 2 arrived in under nine minutes with nearly all of its hose. A collection has begun for the rest of the hose. The burned-out are at the Methodist hall and would be glad of blankets.
+{place} BURNS DOWN
+The building could not be saved, although the firemen arrived in nine minutes. The people who lost their homes are staying at the Methodist hall. They need blankets.
 
 == argu_freed hostage_freed argus
-{victim} RETURNED IN GOOD ORDER
-{victim}, carried off by gunmen on {day}, is back at {town} and has eaten. The Argus is asked to say that the outlaws' motor car rides very hard at the rear, and that nobody should ever take the middle seat.
+{victim} HOME SAFE
+{victim}, who was carried off by gunmen on {day}, is back at {town} and unhurt. {victim} says that the outlaws drove for ten hours without stopping and shared their sandwiches.
 
 == argu_escape escape argus known:true
-DEPARTURE OF {o}; COMMERCIAL CLUB RELIEVED
-Officers pursued the fugitives to the state line on {day} and there wished them well. Kansas has been informed. Kansas has asked whether it was quite necessary to inform it so fast.
+{o} ESCAPED ACROSS STATE LINE
+Police chased {o} to the state line on {day}, but they had to stop there, because they have no right to make arrests in Kansas. They have telephoned the Kansas police.
 
 == argu_arrest arrest argus known:true
-CELL READY SINCE SPRING IS FILLED AT LAST
-{o} went into the lockup at {town} on {day}. Chief Maddox showed the press the new lock, then the key to the new lock, and then, after some minutes, where he had put it down.
+{o} IN JAIL AT {town}
+Police locked up {o} at {town} on {day}. Chief Maddox showed reporters the new lock on the cell. He then had to ask them to help him look for the key, which was in his hat.
 
 == argu_car car_theft argus
-HAVE YOU SEEN THIS PLYMOUTH?
-Motor cars continue to leave {town} without their owners. The Argus advises: take the key, shut the window, and if you must leave a coat on the seat, do not leave the good one.
+MORE CARS STOLEN IN {town}
+Another car was stolen in {town} this week. The Argus advises its readers to lock the doors, to take the key with them, and not to leave anything on the seat.
 
 == argu_shut place_shut argus
-{place} CLOSES FOR "REDECORATION"
-{place} is boarded and dark after its recent trouble. A card in the door says that it will reopen better than ever. The Argus is an optimist by policy, and hopes that the card is too.
+{place} CLOSED AFTER ATTACK
+{place} is closed after its recent trouble, and the windows are boarded up. A card on the door says that it will open again. The owner did not say when.
 
 == argu_sighting sighting argus known:true
-BANDITS ADMIRE OUR VIADUCT
-Word comes of {o} at {town} on {day}. If true, it shows that even the criminal element now goes out of its way to see the Ozarks. Rooms may be had by the week.
+{o} REPORTED AT {town}
+A reader says that he saw {o} at {town} on {day}. Chief Maddox asks the public to stay calm, and to telephone him at any hour if they see the outlaws.
 
 == argu_quiet quiet argus
-CRIME FALLS TO NOTHING
-There being no robbery this week, the Argus is able to give its whole front page to the Lead and Zinc Company's picnic. The sack race was won by management. It was a very close sack race.
+NO CRIME TO REPORT THIS WEEK
+There was no robbery in Joplin this week. The Lead and Zinc Company held its yearly picnic for the workers and their families. The managers won the sack race.
 
 == lamp_bank bank_robbery lamp
-{amount} STOLEN. NOW ASK WHERE IT WAS GOING
-The {place} lost {amount} on {day}. A shoveler at the going rate would have to dig two lifetimes to see that sum, and he has got lungs for half of one. We do not say that robbery is right. We say that we know what it looks like.
+{place} ROBBED OF {amount}
+Robbers took {amount} from the {place} on {day}. A miner earns two dollars and fifty cents a day, and would have to work all his life for such a sum. We do not say that robbery is right. We say that our wages are wrong.
 
 == lamp_bank_two bank_robbery lamp known:true
-OUTLAWS TAKE IN NINE MINUTES WHAT COMPANY TAKES IN A WEEK
-{o} got {amount} from the {place}. The company got the same this month in short weights and store prices. For {o} there are bloodhounds. For the company there was a testimonial supper, with fish.
+ROBBERS TOOK {amount}. THE COMPANY TAKES MORE
+{o} took {amount} from the {place}. The mine company took as much from us this month, by weighing our ore wrong and by charging high prices at the company store. The police are hunting for {o}. Nobody is hunting for the company.
 
 == lamp_robbery robbery lamp
-NOT FROM SHOPKEEPERS, IF YOU PLEASE
-{place} was robbed of {amount} on {day}. That store carried forty of our families through the strike and never sent a bill till spring. Whoever did it should be told. If you know them, tell them.
+DO NOT ROB OUR STORES
+{place} was robbed of {amount} on {day}. During the strike this store gave food to forty of our families and waited until spring for the money. If you know who robbed it, tell them to give it back.
 
 == lamp_kindness kindness lamp
-SICK FUND UP BY {amount}
-A sum was left on {day} in the hat by the door. Treasurer S. Kowalski says: "I count it two times. I ask nobody. I say to the hat, thank you." Nine families will have a doctor this month. The hat is by the door again.
+UNKNOWN GIVER PUTS {amount} IN SICK FUND
+Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: "I count it two times. I do not know who gave it, but thank you." It will pay a doctor for nine families this month.
 
 == lamp_murder murder lamp
-ANOTHER ONE OF OURS, WHOEVER HE WORKED FOR
-{victim} was killed by gunmen on {day}. When rock does it we know how to be angry. When it is a poor man's bullet and a poor man's body, we take off our caps and do not know what to do with our hands.
+{victim} KILLED BY GUNMEN
+{victim} was killed by gunmen on {day}. When a miner dies underground, we collect money for his family. We will do the same for the family of {victim}. The hat is at the union hall.
 
 == lamp_officer officer_killed lamp town:joplin
-SIX BEARERS WANTED
-A policeman was killed at {town} on {day}. He once broke our picket. He once, also, looked the other way while bread went in over a fence. The local will send six bearers in clean shirts. Anyone who cannot do it civilly may stay home.
+UNION TO HELP CARRY DEAD POLICEMAN'S COFFIN
+A policeman was killed at {town} on {day}. He once broke up our picket line, but during the strike he also let us bring in bread. The union will send six men to carry his coffin. Please wear a clean shirt.
 
 == lamp_mugging mugging lamp
-ROBBED ON FRIDAY, WHICH IS TO SAY ROBBED TWICE
-A man coming off shift was stopped on {day} and lost {amount}. Friday is when the company takes out for the house, the doctor and the powder. Thieves are advised to come Monday, and to bring something.
+MINER ROBBED OF HIS WAGES
+A miner was robbed of {amount} on {day}, on his way home from work. It was Friday, and he had just been paid. We advise all men to walk home in groups on Fridays.
 
 == lamp_runover run_over lamp
-SHIFT WALKING HOME; CAR CAME FAST
-{victim} was run down on {day} on a road with no walkway, which the county was asked to build in 1929. The driver is to blame. The county is asked again.
+{victim} HIT BY CAR ON WAY HOME
+{victim} was hit by a car on {day}. The driver was going too fast. There is no sidewalk on that road, although we asked the county for one in 1929. We are asking again.
 
 == lamp_train train_robbery lamp
-PAYROLL TAKEN FROM TRAIN; MEN PAID IN PAPER ANYWAY
-Robbers had {amount} out of the express on {day}. The company regrets that wages will therefore be in store coupons. Last month there was no robbery, and wages were in store coupons. We merely print the two facts side by side.
+MINE PAYROLL STOLEN FROM TRAIN
+Robbers took {amount} from the express train on {day}. The company says that it must therefore pay us in store coupons this month. It also paid us in store coupons last month, and there was no robbery then.
 
 == lamp_arrest arrest lamp known:true
-A FAST TRIAL, FOR ONCE
-{o} will be before a judge within the week. The widow Marsh has waited three years for hers against the company. She asks what caliber she ought to have used.
+{o} TO BE TRIED THIS WEEK
+{o} will go before a judge this week. Mrs. Marsh's husband was killed in the mine three years ago, and the court has still not heard her case against the company. We ask why some trials are so fast and others so slow.
 
 == lamp_reward reward lamp known:true
-{amount} FOR A MAN DEAD
-That is the figure now offered for {o}. For one of us dead in the Number Four drift the figure was one hundred and sixty dollars, less the price of the lamp. We hope the outlaws appreciate the compliment.
+{amount} OFFERED FOR {o}
+The reward for {o} is now {amount}. When a miner is killed in Number Four shaft, the company pays his widow one hundred and sixty dollars, and it takes off the price of his lamp.
 
 == lamp_mortgages mortgages_burned lamp
-SMOKE OVER {place}
-On {day} a stove was fed with other people's debts. Farmers came out to watch the chimney as though it were a new Pope. No one was hurt. Let the lawyers weep, they are paid by the hour for it.
+FARMERS' DEBTS BURNED AT {place}
+During the robbery on {day}, the robbers burned the mortgages in a stove. Farmers stood outside and watched the smoke. Many of them can keep their farms now. Nobody was hurt.
 `);

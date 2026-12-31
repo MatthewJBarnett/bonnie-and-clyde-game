@@ -229,6 +229,8 @@ struct FBCStageDef
 
 	// ---- any stage
 	FString Objective;
+	/** A gun in the hand answers for the player: in the house the job is about, or at a question, it goes on at this label and the robbery begins. */
+	FName Gun;
 	TArray<FBCLineDef> Say;
 	TArray<FBCFailDef> FailIf;
 	TArray<FBCSpawnDef> Spawns;

@@ -188,7 +188,8 @@ bool ABCMissionRun::WantsRobbery(FName Place) const
 {
 	const FBCMissionDef* Mission = Phase == EBCRunPhase::Playing ? GetDef() : nullptr;
 	const FBCStageDef* Ahead = Mission ? Mission->FindRobberyAhead(StageIndex) : nullptr;
-	return Ahead && Ahead->At.Id == Place;
+	const FBCStageDef* Now = Mission ? GetStage() : nullptr;
+	return (Ahead && Ahead->At.Id == Place) || (Now && !Now->Gun.IsNone() && Mission->Setup.Holds.Contains(Place));
 }
 
 void ABCMissionRun::GetParty(TArray<FName>& Out) const

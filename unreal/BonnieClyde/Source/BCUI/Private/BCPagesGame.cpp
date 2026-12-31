@@ -229,14 +229,13 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("MAP"), EFace::Head, 26.f) ]
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("You're pointing at"), EFace::Text, 13.f, Faded) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Map"), EFace::Head, 26.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)
 				[
 					SNew(SBox).MinDesiredHeight(48.f)[ LiveWords([Weak = TWeakPtr<SBCMap>(Map)]() { const TSharedPtr<SBCMap> Pinned = Weak.Pin(); return Pinned.IsValid() ? Pinned->GetUnderPointer() : FString(); }, EFace::Bold, 15.f, Ink, ETextJustify::Left, true) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight()[ Rule() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("Jobs you can do now"), EFace::Bold, 15.f) ];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("Jobs"), EFace::Bold, 15.f) ];
 			const TWeakPtr<SBCMap> WeakMap = Map;
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			int32 Jobs = 0;
@@ -259,7 +258,7 @@ namespace
 							+ SHorizontalBox::Slot().FillWidth(1.f)
 							[
 								SNew(SVerticalBox)
-								+ SVerticalBox::Slot().AutoHeight()[ Words((Marker.Card.bStory ? TEXT("STORY: ") : TEXT("SIDE JOB: ")) + Marker.Card.Title, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
+								+ SVerticalBox::Slot().AutoHeight()[ Words(Marker.Card.Title, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
 								+ SVerticalBox::Slot().AutoHeight()[ Words(Marker.Card.Giver + TEXT(", ") + Distance(FVector::Dist2D(Place, UI()->GetHud().Place)), EFace::Text, 13.f, Ink, ETextJustify::Left, true) ]
 							],
 							[WeakMap, Weak, Place, Id]()
@@ -296,9 +295,8 @@ namespace
 				];
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 6.f)[ Rule() ];
-			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[ Words(TEXT("What the marks mean"), EFace::Bold, 15.f) ];
 			struct FJobSign { FName Icon; const TCHAR* Text; };
-			const FJobSign JobSigns[] = { { JobIcon(true), TEXT("STORY: the main story") }, { JobIcon(false), TEXT("SIDE JOB: extra work for money") }, { FName(TEXT("i_goal")), TEXT("Where your job goes on") } };
+			const FJobSign JobSigns[] = { { JobIcon(true), TEXT("Story") }, { JobIcon(false), TEXT("Side job") }, { FName(TEXT("i_goal")), TEXT("Go here") } };
 			for (const FJobSign& Sign : JobSigns)
 			{
 				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
@@ -310,8 +308,8 @@ namespace
 			}
 			struct FSign { const TCHAR* Icon; const TCHAR* Text; };
 			static const FSign Signs[] = {
-				{ TEXT("i_safehouse"), TEXT("Hideout or place to sleep") }, { TEXT("i_bank"), TEXT("Bank") },
-				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys stolen goods") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Railroad station") } };
+				{ TEXT("i_safehouse"), TEXT("Bed") }, { TEXT("i_bank"), TEXT("Bank") },
+				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys anything") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Station") } };
 			for (const FSign& Sign : Signs)
 			{
 				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
@@ -324,8 +322,8 @@ namespace
 			const bool bPad = UI()->IsGamepad();
 			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 12.f)
 			[
-				Words(bPad ? TEXT("Left stick: move the map.\nRight stick: zoom.\nA: put a flag where you want to go. Your friends can see it too.\nX: remove the flag.")
-					: TEXT("Drag: move the map.\nMouse wheel, + or -: zoom.\nClick: put a flag where you want to go. Your friends can see it too. Click the flag to remove it.\nH: show where you are."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
+				Words(bPad ? TEXT("Left stick: move the map.\nRight stick: zoom.\nA: flag.\nX: remove the flag.")
+					: TEXT("Drag: move the map.\nMouse wheel, + or -: zoom.\nClick: flag. Click it to remove it.\nH: show where you are."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
 			];
 			Side->AddSlot().AutoHeight()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ];
 			const TSharedRef<SScrollBox> Legend = Scroll();
@@ -378,6 +376,11 @@ namespace
 
 		virtual void Step(int32 Direction) override
 		{
+			if (BCTestMap::IsTownGame(UI()->GetPlayWorld()))
+			{
+				// One town: the jobs and nothing else.
+				return;
+			}
 			// Story and side jobs are one page with two headings.
 			Tab = 1 + (Tab - 1 + 4 + Direction) % 4;
 			Shown = NAME_None;
@@ -426,7 +429,7 @@ namespace
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(bMain), 28.f, 28.f) ]
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(bMain ? TEXT("STORY") : TEXT("SIDE JOBS"), EFace::Head, 19.f) ]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(bMain ? TEXT("Story") : TEXT("Side jobs"), EFace::Head, 19.f) ]
 					];
 				}
 				++Count;
@@ -442,7 +445,7 @@ namespace
 					Button(Id,
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Mark + Entry.Title, EFace::Bold, 15.f, Entry.State == EBCUIJournalState::Done ? Faded : Ink, ETextJustify::Left, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Entry.State == EBCUIJournalState::Done || Entry.Card.Title.IsEmpty() ? Entry.Date : !Entry.Card.WhyNot.IsEmpty() ? Entry.Card.WhyNot : Entry.bTracked ? FString(TEXT("The red line on the map leads there")) : Entry.Card.Giver, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Entry.State == EBCUIJournalState::Done || Entry.Card.Title.IsEmpty() ? Entry.Date : !Entry.Card.WhyNot.IsEmpty() ? Entry.Card.WhyNot : Entry.Card.Pay.IsEmpty() ? Entry.Card.Giver : Entry.Card.Giver + TEXT(", ") + Entry.Card.Pay, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
 						[this, Id]() { Track(Id); }, true, EBCButton::Line, [this, Id]()
 						{
 							if (Shown != Id)
@@ -466,11 +469,10 @@ namespace
 			{
 				const FName Id = Open->Id;
 				Right->AddSlot()[ Words(Open->Title, EFace::Head, 27.f, Ink, ETextJustify::Left, true) ];
-				Right->AddSlot().Padding(0.f, 2.f, 0.f, 10.f)[ Words(!Open->Card.Title.IsEmpty() ? FString(Open->Card.bStory ? TEXT("STORY") : TEXT("SIDE JOB")) : Open->Date, EFace::Bold, 14.f, Faded) ];
+				Right->AddSlot().Padding(0.f, 2.f, 0.f, 10.f)[ Words(Open->Card.Title.IsEmpty() ? Open->Date : FString(), EFace::Bold, 14.f, Faded) ];
 				if (!Open->Card.Title.IsEmpty())
 				{
 					const FBCUIJobCard& Card = Open->Card;
-					const FVector Giver = FindPlace(Open->LocationId);
 					const auto Fact = [&Right](const TCHAR* Name, const FString& Value, const FLinearColor& Colour = Ink)
 					{
 						if (!Value.IsEmpty())
@@ -484,18 +486,17 @@ namespace
 						}
 					};
 					Fact(TEXT("From"), Card.Giver);
-					Fact(TEXT("Where"), Giver.IsZero() ? Card.Where : Card.Where + TEXT(", ") + Distance(FVector::Dist2D(Giver, UI()->GetHud().Place)) + TEXT(" away"));
-					Fact(TEXT("Takes"), Card.Length);
 					Fact(TEXT("Pays"), Card.Pay);
-					Fact(TEXT("How"), UI()->FillKeys(Card.How));
 					Fact(TEXT("Not now"), Card.WhyNot, Red);
-					Right->AddSlot().Padding(0.f, 6.f, 0.f, 10.f)[ Rule() ];
 				}
 				if (HasPicture(FName(*(TEXT("p_") + Id.ToString()))))
 				{
 					Right->AddSlot().Padding(0.f, 0.f, 0.f, 10.f).HAlign(HAlign_Left)[ Picture(FName(*(TEXT("p_") + Id.ToString())), 160.f, 200.f) ];
 				}
-				Right->AddSlot()[ Words(Open->Body, EFace::Text, 15.f, Ink, ETextJustify::Left, true) ];
+				if (Open->Card.Title.IsEmpty())
+				{
+					Right->AddSlot()[ Words(Open->Body, EFace::Text, 15.f, Ink, ETextJustify::Left, true) ];
+				}
 				if (Open->Medals.Num() > 0)
 				{
 					Right->AddSlot().Padding(0.f, 12.f)[ Rule() ];
@@ -543,27 +544,28 @@ namespace
 				}
 				if (Open->State == EBCUIJournalState::Active && Id != TEXT("legend_look"))
 				{
-					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("You are doing this now. The yellow mark shows where it goes on. To stop it, press \"Stop this job\" in the menu."), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
+					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("You are doing this now"), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
 				}
 				else if (Open->State != EBCUIJournalState::Done && Tab < 2 && Id != TEXT("legend_look") && Open->bTracked)
 				{
-					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("You have chosen this one. The red line on the map leads there."), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
+					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("The yellow line leads there"), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
 				}
 				else if (Open->State != EBCUIJournalState::Done && Tab < 2 && !(Open->Card.WhyNot == TEXT("Finish the bank job first.")))
 				{
 					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f).HAlign(HAlign_Left)
 					[
-						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : TEXT("Show me the way there"), [this, Id]() { Track(Id); })
+						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : TEXT("Go there"), [this, Id]() { Track(Id); })
 					];
 				}
 			}
-			return Sheet(1240.f, 820.f, Tab == 1 ? TEXT("JOBS") : TEXT("JOURNAL"), FString(),
+			const bool bTown = BCTestMap::IsTownGame(UI()->GetPlayWorld());
+			return Sheet(1240.f, 820.f, TEXT("Jobs"), FString(),
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bTown ? SNullWidget::NullWidget : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.38f) ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ bTown ? SNullWidget::NullWidget : KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ bTown ? SNullWidget::NullWidget : KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}
 
@@ -936,7 +938,7 @@ namespace
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Name, EFace::Bold, 15.f, Colour) ]
-							+ SVerticalBox::Slot().AutoHeight()[ One.Owned > 0 || !One.Sub.IsEmpty() ? Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 13.f, Faded) : SNullWidget::NullWidget ]
+							+ SVerticalBox::Slot().AutoHeight()[ !bCan && Index == Row ? Words(!One.bEnabled ? One.Why : FString(TEXT("Not enough money")), EFace::Bold, 13.f, Red, ETextJustify::Left, true) : One.Owned > 0 ? Words(FString::Printf(TEXT("You have %d"), One.Owned), EFace::Text, 13.f, Faded) : SNullWidget::NullWidget ]
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(One.Price != 0 ? (One.Price < 0 ? TEXT("+") : TEXT("")) + Money(FMath::Abs(One.Price)) : One.PriceText, EFace::Bold, 16.f, One.Price < 0 ? Green : Colour) ],
 						[this, Id, bCan]() { Use(Id, bCan); }, true, EBCButton::Line, [this, Index]()
@@ -955,41 +957,24 @@ namespace
 			}
 			SetFirst(TEXT("row_0"));
 
-			const TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
+			// Picture, name, price. The marked line is bought with one press.
+			FString Verb(TEXT("Buy"));
 			if (Rows.IsValidIndex(Row))
 			{
-				const FBCUIShopRow& One = Rows[Row];
-				const FName Id = One.Id;
-				const bool bMoney = One.Price <= 0 || One.Price <= Purse;
-				const bool bCan = One.bEnabled && bMoney;
-				Right->AddSlot().AutoHeight().HAlign(HAlign_Center)
-				[
-					SNew(SBorder).BorderImage(Brush(TEXT("frame"))).BorderBackgroundColor(Ink).Padding(34.f)[ IconBox(One, 128.f, Ink) ]
-				];
-				Right->AddSlot().AutoHeight().Padding(0.f, 12.f, 0.f, 4.f)[ Words(One.Name, EFace::Head, 24.f, Ink, ETextJustify::Center, true) ];
-				Right->AddSlot().AutoHeight()[ Words(One.Description, EFace::Text, 14.f, Ink, ETextJustify::Center, true) ];
-				Right->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
-				if (!bCan)
-				{
-					Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(!One.bEnabled ? One.Why : FString(TEXT("You don't have enough money for this.")), EFace::Bold, 13.f, Red, ETextJustify::Center, true) ];
-				}
-				Right->AddSlot().AutoHeight().HAlign(HAlign_Center)[ TextButton(TEXT("use"), One.Verb.IsEmpty() ? FString(One.Price < 0 ? TEXT("Sell") : TEXT("Buy")) : One.Verb, [this, Id, bCan]() { Use(Id, bCan); }, bCan, EBCButton::Block, 18.f) ];
+				Verb = !Rows[Row].Verb.IsEmpty() ? Rows[Row].Verb : FString(Rows[Row].Price < 0 ? TEXT("Sell") : TEXT("Buy"));
 			}
-
-			return Sheet(1200.f, 830.f, Shop.Title.ToUpper(), Shop.Greeting,
+			return Sheet(760.f, 830.f, Shop.Title, FString(),
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Names.Num() > 1 ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : SNullWidget::NullWidget ]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(TEXT("Your money  "), EFace::Text, 14.f, Faded) ]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(Money(Purse), EFace::Head, 24.f) ]
 				]
-				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.62f) ],
+				+ SVerticalBox::Slot().FillHeight(1.f)[ List ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Shop.Footer, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Buy or sell the selected item")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Leave the shop")) ]);
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), Verb) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Leave")) ]);
 		}
 
 	private:

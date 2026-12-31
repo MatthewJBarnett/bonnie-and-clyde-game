@@ -823,6 +823,10 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	{
 		return;
 	}
+	if (!bTesting && TickGun())
+	{
+		return;
+	}
 	if (!bTesting && StageIndex == 0 && Def->bHasGiver && Def->Stages[0].Type == EBCStageType::Dialogue && Markers.Num() > 0)
 	{
 		// To walk away from the first words is to say no.
@@ -981,6 +985,44 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 	}
 	RefreshMarkers();
 	Dirty();
+	return false;
+}
+
+bool ABCMissionRun::TickGun()
+{
+	const FBCStageDef* Stage = GetStage();
+	const int32 Label = Stage && !Stage->Gun.IsNone() && UseDone != 1 && !Def->Setup.Holds.IsEmpty() ? Def->FindLabel(Stage->Gun) : INDEX_NONE;
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	const FBCPlace* House = Label != INDEX_NONE && Things ? Things->FindPlace(Def->Setup.Holds[0]) : nullptr;
+	if (!House)
+	{
+		return false;
+	}
+	TArray<APawn*> People;
+	GetPeople(People, true);
+	for (APawn* Person : People)
+	{
+		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
+		if (!Combatant || Combatant->IsHolstered() || Combatant->GetClip() + Combatant->GetReserve() <= 0)
+		{
+			continue;
+		}
+		const bool bInside = House->Contains(Person->GetActorLocation(), 0.f);
+		if (!bInside && Stage->Type != EBCStageType::Choice)
+		{
+			continue;
+		}
+		StopTask();
+		StopSpeech();
+		bCheckpointNext = true;
+		GoTo(Label);
+		const FBCStageDef* Robbery = Def->FindRobberyAhead(StageIndex);
+		if (IBCEconomyInterface* Economy = bInside && Robbery ? IBCEconomyInterface::Get(this) : nullptr)
+		{
+			Economy->StartRobbery(Robbery->At.Id, Person, EBCRobberyMode::HoldUp, FMath::RoundToInt64(Robbery->MinMoney * 100.0));
+		}
+		return true;
+	}
 	return false;
 }
 

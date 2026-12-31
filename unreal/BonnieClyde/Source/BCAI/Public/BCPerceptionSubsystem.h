@@ -81,7 +81,8 @@ public:
 	static FString GetCompass(const FVector& From, const FVector& To);
 	float GetHour() const;
 	/** False when somebody close by has just spoken. */
-	bool MaySpeak(const ABCNPCCharacter* Person);
+	/** bChat: small talk that nobody asked for. In the Grapevine game that is one line in thirty seconds, never beside another voice and never while somebody of a job speaks. */
+	bool MaySpeak(const ABCNPCCharacter* Person, bool bChat = false);
 	/** Whether this one can be heard for so long: at most three voices near any player at once. The others can only be read. */
 	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds);
 
@@ -120,6 +121,8 @@ private:
 	TArray<FAttacker> Attackers;
 	TArray<TWeakObjectPtr<UBCBrainComponent>> CoverQueue;
 	TArray<FSpoken> Spoken;
+	/** When a player last heard small talk. */
+	float LastChat = -1000.f;
 	struct FVoice
 	{
 		TWeakObjectPtr<const ABCNPCCharacter> Person;

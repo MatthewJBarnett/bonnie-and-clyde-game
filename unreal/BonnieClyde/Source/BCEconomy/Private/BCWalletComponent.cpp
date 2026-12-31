@@ -534,20 +534,19 @@ bool UBCWalletComponent::GetUIObjective(const APlayerController* Player, FBCUIOb
 	}
 	const float Time = static_cast<float>(Game->GetServerWorldTimeSeconds());
 	Out.Title = Mine->Name;
-	Out.Text = Mine->Phase == EBCRobberyPhase::Getaway ? TEXT("Get away")
-		: Mine->Safe == EBCSafeState::Fuse ? TEXT("Get away from the dynamite")
-		: Mine->Safe == EBCSafeState::Open ? TEXT("Fill the sacks")
-		: Mine->Safe == EBCSafeState::TimeLocked ? TEXT("A clock keeps the safe locked. Wait, or use dynamite")
-		: Mine->Safe == EBCSafeState::Locked ? TEXT("Get the safe open")
-		: Mine->DrawersLeft > 0 ? TEXT("Empty the drawers") : TEXT("You have the money. Leave now");
+	Out.Text = Mine->Phase == EBCRobberyPhase::Getaway ? TEXT("Get *away*")
+		: Mine->Safe == EBCSafeState::Fuse ? TEXT("Get back from the *dynamite*")
+		: Mine->DrawersLeft > 0 ? TEXT("Get the *money*")
+		: Mine->Safe == EBCSafeState::Open ? TEXT("Empty the *safe*")
+		: Mine->Safe == EBCSafeState::Locked ? TEXT("Open the *safe* or leave") : TEXT("Leave with the *money*");
 	const FBCPlace* Here = Around && Person ? Around->FindPlace(Mine->Place) : nullptr;
 	if (Here && Mine->Phase == EBCRobberyPhase::Inside && !Here->Contains(Person->GetActorLocation(), 60.f))
 	{
 		// Out here there are no drawers. What matters is who comes, and that the car is ready.
 		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
-		Out.Text = Mine->Tasks.Num() > 0 ? TEXT("Somebody needs your attention. Look at the mark")
-			: Mine->LawAt > 0.f ? TEXT("The police are coming. Get ready to leave")
-			: Body && Body->GetSeat().Vehicle ? TEXT("Wait in the car with the engine running") : TEXT("Watch the street while your friends are inside");
+		Out.Text = Mine->Tasks.Num() > 0 ? TEXT("Go to the *mark*")
+			: Mine->LawAt > 0.f ? TEXT("The *police* are coming")
+			: Body && Body->GetSeat().Vehicle ? TEXT("Wait in the *car*") : TEXT("Watch the *street*");
 	}
 	if (Mine->Drawers > 0)
 	{
@@ -563,11 +562,6 @@ bool UBCWalletComponent::GetUIObjective(const APlayerController* Player, FBCUIOb
 		Out.Extra.Add(FString::Printf(TEXT("People to watch: %d"), Mine->Fighting + Mine->Restless));
 	}
 	Out.Extra.Add(FString::Printf(TEXT("Taken: %s"), *BCEconomyTables::Money(Mine->Taken)));
-	if (Mine->Mode == EBCRobberyMode::HoldUp && Mine->Phase == EBCRobberyPhase::Inside)
-	{
-		Out.Meter = Mine->Fear / 100.f;
-		Out.MeterLabel = TEXT("Fear in the room");
-	}
 	const float Clock = Mine->Safe == EBCSafeState::Fuse || Mine->Safe == EBCSafeState::TimeLocked ? Mine->SafeAt : Mine->LawAt;
 	Out.TimeLeft = Clock > 0.f ? FMath::Max(0.f, Clock - Time) : -1.f;
 	return true;

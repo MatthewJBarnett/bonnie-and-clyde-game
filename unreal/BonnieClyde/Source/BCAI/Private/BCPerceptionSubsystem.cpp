@@ -11,6 +11,7 @@
 #include "BCLaneGraph.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
+#include "BCTestMap.h"
 #include "BCTrafficSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -24,6 +25,7 @@
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCWordInterface.h"
 
 bool UBCPerceptionSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -1108,14 +1110,15 @@ bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seco
 	return true;
 }
 
-bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person)
+bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person, bool bChat)
 {
+	const bool bQuiet = bChat && BCTestMap::IsTownGame(GetWorld());
 	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
 	const FVector Position = Person->GetActorLocation();
 	for (const FSpoken& Line : Spoken)
 	{
 		// Two voices at once within earshot are a conversation, four are noise.
-		if (Now - Line.Time < 1.6f && FVector::DistSquared(Line.Position, Position) < FMath::Square(1400.0))
+		if (Now - Line.Time < (bQuiet ? 4.f : 1.6f) && FVector::DistSquared(Line.Position, Position) < FMath::Square(1400.0))
 		{
 			return false;
 		}
@@ -1124,6 +1127,15 @@ bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person)
 	if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Position, Player) || FVector::Dist(Player.Position, Position) > 5000.0)
 	{
 		return false;
+	}
+	if (bQuiet)
+	{
+		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+		if (Now - LastChat < 30.f || (Missions && Missions->IsListening(Player.State)))
+		{
+			return false;
+		}
+		LastChat = Now;
 	}
 	Spoken.Add({Position, Now});
 	return true;

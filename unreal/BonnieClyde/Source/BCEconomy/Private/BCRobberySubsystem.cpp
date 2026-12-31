@@ -2645,9 +2645,17 @@ void UBCRobberySubsystem::OnBagTaken(const FBCEvent& Event)
 
 void UBCRobberySubsystem::OnShot(const FBCEvent& Event)
 {
-	const APawn* Shooter = Cast<APawn>(Event.Instigator);
+	APawn* Shooter = Cast<APawn>(Event.Instigator);
 	const FBCPlace* Place = Shooter && GetThings() ? GetThings()->FindPlaceAt(Event.Position, 1200.f) : nullptr;
 	FBCRobbery* Robbery = Place ? Find(Place->Id) : nullptr;
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Shooter);
+	if (Place && !Robbery && Body && Body->IsPlayerSide() && UBCEconomySubsystem::PlayerOf(Shooter) && IsInside(*Place, Shooter) && BCEconomyTables::FindProfile(this, *Place) && !GetEconomy()->IsHideout(Place->Id) && GetEconomy()->IsPlaceOpen(*Place))
+	{
+		// Whoever shoots in a shop robs it, also without having aimed at anybody.
+		FText Unused;
+		Start(Place->Id, Shooter, EBCRobberyMode::HoldUp, 0, false, Unused);
+		Robbery = Find(Place->Id);
+	}
 	if (!Robbery)
 	{
 		return;

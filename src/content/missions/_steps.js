@@ -13,7 +13,9 @@ export const STEPS={
   // Talks of at most about 25 seconds, nothing said twice. A text that ends in ... is the beginning of a line.
   'That sounds too easy...','Good morning. We don\'t get many new customers.','The handle on that safe is bent...','Are you here all day?','All day and all night...','And there\'s the telephone wire...','So that\'s how they do it...',
   'Leave a gap so our car can get by...','We take two minutes, no more...','All right. And don\'t frighten her.','You have to kick the third rivet from the bottom...','That\'s odd. My friend Miss Tuttle...','I\'ll write and ask her about it afterwards.','(turning around) Hm.',
-  'Four hundred and nine...','(quietly) She\'s going to get the storekeeper...','You\'re robbing me. But you did sign for it...','The next time, they\'ll say ten...','And nobody fired a shot...','He takes the money home with him every evening...'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The clerk, Mr. Leland Frye, was not hurt. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
+  'Four hundred and nine...','(quietly) She\'s going to get the storekeeper...','You\'re robbing me. But you did sign for it...','The next time, they\'ll say ten...','And nobody fired a shot...','He takes the money home with him every evening...',
+  // The picture or the goal says it, or a joke too many.
+  'There\'s only one road out of Grapevine...','Is that the whole bank?...','Leland, is this a robbery?','Yes, Mrs. Loomis. Sit still...','I always say sorry to it...','I\'m not going to say sorry to a safe.'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
   'Hear about the bank from Knuckles Doyle':'Listen to *Knuckles*',
   'Stop near the bank and look at it':'Go to the *bank*',
   'Go in as a customer and open an account':'Open an *account*',
@@ -58,27 +60,28 @@ export const STEPS={
   'Split the money':'Listen to *Knuckles*'},
   // The small game has a job of its own out of the author's stages: Knuckles, the bank, one question, the robbery, the car, the police, the share.
   // Account, guard, back door, telephone wire, second car and hay wagon are errands and are left out. The wire can be cut at any time (UBCLawProps).
-  town:{title:'The Grapevine bank',stages:({S,F,B,jump,label,without})=>{
+  town:{title:'The Grapevine bank',epilogue:'',stages:({S,F,B,jump,label,without})=>{
    const [look,how,rob,bell,box,talk]=[S('Go to the *bank*'),S('?How do you go in?'),S('Get the *money*'),S('?The alarm bell rings'),S('?$61 for the church roof'),S('Talk to *Mr. Frye*')];
    const BANK='grapevine_bank',STORE='grapevine_store',here=['frye','askew','abner','loomis'];
-   // Whoever shoots first starts this step again, with everybody alive: a dead clerk in a later checkpoint would never get up.
-   const alive=[{dead:'frye'},{dead:'askew'},{dead:'loomis'}];
+   // Whoever draws a gun first has answered: from any of these steps it goes on at the money. Nobody's death stops it.
+   const free=({failIf,...s},x)=>({...s,...x}),early={gun:'money'};
    const share=S('Bring *Knuckles* his share'),con=S('Take the *money*');
    return[{...without(S('Listen to *Knuckles*'),'So look at the bank first.')},
-    {...look,at:F(BANK,0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),failIf:alive},
-    {...how,checkpoint:true},
-    label('door'),{...S('Aim at the *guard*'),checkpoint:true},without(rob,'Mr. Frye, give me the lunch pail.','How did you know the money was in there?'),
+    {...look,at:F(BANK,0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),...early},
+    {...how,checkpoint:true,...early},
+    label('door'),free(S('Aim at the *guard*'),{checkpoint:true}),label('money'),free(without(rob,'Mr. Frye, give me the lunch pail.','How did you know the money was in there?'),{onDone:{heat:1.5,flags:{bk_grapevine_con:false,bk_grapevine_door:true}}}),
     {...bell,options:bell.options.filter(o=>o.id!=='bye')},
-    label('door_safe'),{...S('Kick open the *safe*'),hold:3},jump('out'),
-    label('con'),{...without(talk,'But you were in here before'),checkpoint:true,failIf:alive},S('Wait for *Mr. Frye*'),
-    S('?Mrs. Loomis asks who you are'),label('con_jar_good'),S('Listen to *Mrs. Loomis*'),jump('con_jar_on'),label('con_jar_bad'),S('Listen to *Mrs. Loomis*',1),label('con_jar_on'),
-    {...con,onDone:{money:610,heat:1}},jump('box'),
+    label('door_safe'),free(S('Kick open the *safe*'),{hold:3}),jump('out'),
+    label('con'),{...without(talk,'But you were in here before'),checkpoint:true,...early},{...S('Wait for *Mr. Frye*'),...early},
+    {...S('?Mrs. Loomis asks who you are'),...early},label('con_jar_good'),{...S('Listen to *Mrs. Loomis*'),...early},jump('con_jar_on'),label('con_jar_bad'),{...S('Listen to *Mrs. Loomis*',1),...early},label('con_jar_on'),
+    free(con,{onDone:{money:610,heat:1},...early}),jump('box'),
     label('dark'),{...S('Park down the *road*'),objective:'Wait down the *road*',inVehicle:undefined,radius:6},{...S('Sneak to the *back door*'),checkpoint:true},S('Open the *safe*'),S('Empty the *safe*'),
     label('box'),{...box,options:box.options.filter(o=>o.id!=='add').map(({goto,...o})=>o)},
     label('out'),S('Get to the *car*'),S('Lose the *police*'),
     {...share,at:B(STORE,0,6),spawn:share.spawn.map(q=>q.key==='knuckles'?{...q,at:B(STORE,1,4)}:q)},
     ...S.after('Bring *Knuckles* his share')]}}},
- sm_bounty_dead_only:{blurb:'Prove that innocent men are being shot.',unsaid:['Cap Purdy is in charge here...','Did you tell the police?','I told four different policemen...','What will happen to Gentry?','Nothing yet, because he isn\'t in the picture...'],info:{minutes:20},steps:{
+ sm_bounty_dead_only:{blurb:'Prove that innocent men are being shot.',unsaid:['Cap Purdy is in charge here...','Did you tell the police?','I told four different policemen...','What will happen to Gentry?','Nothing yet, because he isn\'t in the picture...',
+  'Crisp is driving an old police car...','Teddy and two others are in the back seat...','He gave them pistols made of soap...','Why hasn\'t it struck eleven yet?...','We have to wait for the clock...','I\'m not standing here all day...','There\'s a hearse parked across the road...','Then stop the car. Somebody is waiting for us.','The bankers want dead robbers...'],info:{minutes:20},steps:{
   'Walk into the Riverbank Hooverville and find Cap Purdy':'Find *Cap Purdy*',
   'Photograph Mr. Crisp while he hires Teddy Wicks':'Photograph *Mr. Crisp*',
   'Follow Crisp\'s Hudson toward Grapevine, and do not get too close':'Follow the *Hudson*',
@@ -104,7 +107,7 @@ export const STEPS={
   'Nothing yet. He must not be warned':'Say nothing','"Don\'t take any work from him."':'"Don\'t work for him."',
   'Sneak to the bank door and send the men away':'Send the men away','Climb up to the bank clock and stop it before it strikes eleven':'Stop the bank clock',
   'Give it to Opal Reeves, to print in the Dispatch':'The newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'}},
- sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...'],info:{minutes:15},steps:{
+ sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...','I only do the horses...','Now you\'ve frightened him...','I\'m so sorry about the sawmill...','She\'s never acted before...'],info:{minutes:15},steps:{
   'Get to the studio on the roof, past the captain\'s men in the lobby':'Sneak to the *studio*',
   'Three people see the script before the show. Search their desks':'Search the *desks*',
   'You are on the air. Read your part':'Read your *part*',
@@ -120,7 +123,7 @@ export const STEPS={
   'Miss Pym wants you to choose the ending.':'How does the show end?',
   '"Use the first one. Maybe somebody will learn from it."':'The gang is caught','"Use the second one. Let us get away."':'The gang gets away',
   'Read the last page':'Read'}},
- sm_showbiz_box:{blurb:'Find the magician\'s missing assistant.',info:{minutes:15},steps:{
+ sm_showbiz_box:{blurb:'Find the magician\'s missing assistant.',unsaid:['What do you mean? She was supposed to disappear.','She\'s supposed to come back in through the lobby...','You were nine seconds late...'],info:{minutes:15},steps:{
   'Go behind the stage and look at the box':'Look at the *box*',
   'Go down through the trap door. Search below the stage, and the seats':'Search the *theater*',
   'Ask Mulvey about the grating':'Aim at *Mulvey*',

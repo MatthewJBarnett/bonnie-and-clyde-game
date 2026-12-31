@@ -29,13 +29,7 @@ using namespace BCStyle;
 
 namespace
 {
-	const TCHAR* const AccessNames[] = { TEXT("Nobody. I'm playing alone"), TEXT("People with the code"), TEXT("My friends"), TEXT("Everybody on this home network") };
-	const TCHAR* const AccessHelp[] = {
-		TEXT("You can change this later, while you play."),
-		TEXT("You get a short code. Anyone who types it in can join you, up to five people."),
-		TEXT("Your friends can see that you're playing. They join with the code, like everybody else."),
-		TEXT("Computers on the same home network see this game in their list and don't need a code. Best for playing at home.") };
-
+	const TCHAR* const AccessNames[] = { TEXT("Nobody"), TEXT("Friends with the code"), TEXT("My friends"), TEXT("Home network") };
 	// ---------------------------------------------------------------- title
 
 	class SBCTitlePage : public SBCPage
@@ -240,7 +234,7 @@ namespace
 		{
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const TSharedRef<SVerticalBox> Doors = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(TEXT("First: who can join you?"), EFace::Bold, 17.f) ];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(TEXT("Who can join?"), EFace::Bold, 17.f) ];
 			for (int32 Index = 0; Index < 4; ++Index)
 			{
 				if (Index == 2 && BCTestMap::IsTownGame(Weak->GetPlayWorld()))
@@ -251,9 +245,7 @@ namespace
 				Doors->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 				[
 					Button(FName(TEXT("access"), Index + 1),
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ Words((Index == Access ? TEXT("\u2605 ") : TEXT("")) + FString(AccessNames[Index]), EFace::Bold, 16.f) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(AccessHelp[Index], EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
+						Words((Index == Access ? TEXT("\u2605 ") : TEXT("")) + FString(AccessNames[Index]), EFace::Bold, 16.f),
 						[this, Index]() { Access = Index; RebuildLater(); }, true, EBCButton::Line, nullptr, Index == Access)
 				];
 			}
@@ -285,7 +277,7 @@ namespace
 			];
 			if (Saves.Num() > 0)
 			{
-				List->AddSlot().Padding(0.f, 12.f, 0.f, 4.f)[ Words(TEXT("Or continue a saved game"), EFace::Bold, 17.f) ];
+				List->AddSlot().Padding(0.f, 12.f, 0.f, 4.f)[ Words(TEXT("Saved games"), EFace::Bold, 17.f) ];
 			}
 			for (int32 Index = 0; Index < Saves.Num(); ++Index)
 			{
@@ -321,13 +313,13 @@ namespace
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
-						TextButton(FName(TEXT("delete"), Index + 1), Deleting == Id ? TEXT("Press again to delete") : TEXT("Delete"), [this, Id]() { Delete(Id); }, true, EBCButton::Line, 14.f)
+						TextButton(FName(TEXT("delete"), Index + 1), Deleting == Id ? TEXT("Sure?") : TEXT("Delete"), [this, Id]() { Delete(Id); }, true, EBCButton::Line, 14.f)
 					]
 				];
 			}
 			SetFirst(TEXT("new"));
 
-			return Sheet(1120.f, 760.f, TEXT("NEW OR SAVED GAME"), FString(),
+			return Sheet(1120.f, 760.f, TEXT("New or saved game"), FString(),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.46f).Padding(0.f, 0.f, 34.f, 0.f)[ Doors ]
 				+ SHorizontalBox::Slot().FillWidth(0.54f)[ List ],

@@ -581,7 +581,7 @@ bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FStri
 			return false;
 		}
 	}
-	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get()))
+	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get(), Idle.Contains(Event)))
 	{
 		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);
 		Person->Say(Line);

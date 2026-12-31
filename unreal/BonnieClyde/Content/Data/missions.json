@@ -272,10 +272,6 @@
      ],
      [
       "knuckles",
-      "There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road."
-     ],
-     [
-      "knuckles",
       "So look at the bank first. If you do it, bring me ten percent. I'll be at my gym in Dallas."
      ]
     ],
@@ -425,19 +421,7 @@
       "heading": 1.551
      }
     ],
-    "say": [
-     [
-      "bonnie",
-      "Is that the whole bank? It's just one room.",
-      {
-       "any": true,
-       "st_clair": "Is that the whole bank? It is one room.",
-       "kelly": "That's it? I figured it'd be bigger.",
-       "blanche": "Is that the whole bank? Our Sunday school was bigger.",
-       "dillinger": "Is that the whole bank? That's good. One room, one counter, one door."
-      }
-     ]
-    ]
+    "say": []
    },
    {
     "type": "interact",
@@ -836,14 +820,6 @@
      [
       "askew",
       "It's on the floor already. I take it off when I sit down."
-     ],
-     [
-      "loomis",
-      "Leland, is this a robbery?"
-     ],
-     [
-      "frye",
-      "Yes, Mrs. Loomis. Sit still and they won't hurt you. I've been through it before."
      ]
     ]
    },
@@ -960,20 +936,6 @@
      }
     ],
     "say": [
-     [
-      "loomis",
-      "I always say sorry to it. It's only a habit."
-     ],
-     [
-      "clyde",
-      "I'm not going to say sorry to a safe.",
-      {
-       "any": true,
-       "nelson": "I'm not going to say sorry to a safe.",
-       "dillinger": "Let me try. I've opened worse than this.",
-       "floyd": "Let me try. My daddy's stove was the same."
-      }
-     ],
      [
       "frye",
       "There. It's open."
@@ -2173,7 +2135,7 @@
   ],
   "news": {
    "headline": "GRAPEVINE BANK ROBBED",
-   "body": "The Home Bank of Grapevine has been robbed. The clerk, Mr. Leland Frye, was not hurt. The police ask anybody who saw a strange car in the town to telephone them."
+   "body": "The Home Bank of Grapevine has been robbed. The police ask anybody who saw a strange car in the town to telephone them."
   },
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
   "turn": 14,
@@ -2186,6 +2148,7 @@
   },
   "town": {
    "title": "The Grapevine bank",
+   "epilogue": "",
    "stages": [
     {
      "type": "dialogue",
@@ -2210,10 +2173,6 @@
       [
        "knuckles",
        "Then start with that one across the street, the Home Bank of Grapevine. It has one clerk, one old guard, and a safe that's older than the town."
-      ],
-      [
-       "knuckles",
-       "There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road."
       ]
      ],
      "with": "knuckles",
@@ -2344,30 +2303,8 @@
        "essential": true
       }
      ],
-     "say": [
-      [
-       "bonnie",
-       "Is that the whole bank? It's just one room.",
-       {
-        "any": true,
-        "st_clair": "Is that the whole bank? It is one room.",
-        "kelly": "That's it? I figured it'd be bigger.",
-        "blanche": "Is that the whole bank? Our Sunday school was bigger.",
-        "dillinger": "Is that the whole bank? That's good. One room, one counter, one door."
-       }
-      ]
-     ],
-     "failIf": [
-      {
-       "dead": "frye"
-      },
-      {
-       "dead": "askew"
-      },
-      {
-       "dead": "loomis"
-      }
-     ]
+     "say": [],
+     "gun": "money"
     },
     {
      "type": "choice",
@@ -2404,7 +2341,8 @@
        }
       }
      ],
-     "checkpoint": true
+     "checkpoint": true,
+     "gun": "money"
     },
     {
      "type": "label",
@@ -2414,14 +2352,6 @@
      "type": "hold_up",
      "key": "askew",
      "objective": "Aim at the *guard*",
-     "failIf": [
-      {
-       "dead": "askew"
-      },
-      {
-       "dead": "loomis"
-      }
-     ],
      "music": "shootout",
      "say": [
       [
@@ -2437,17 +2367,13 @@
       [
        "askew",
        "It's on the floor already. I take it off when I sit down."
-      ],
-      [
-       "loomis",
-       "Leland, is this a robbery?"
-      ],
-      [
-       "frye",
-       "Yes, Mrs. Loomis. Sit still and they won't hurt you. I've been through it before."
       ]
      ],
      "checkpoint": true
+    },
+    {
+     "type": "label",
+     "name": "money"
     },
     {
      "type": "rob",
@@ -2455,17 +2381,6 @@
      "min": 340,
      "till": "Take the lunch pail",
      "objective": "Get the *money*",
-     "failIf": [
-      {
-       "dead": "frye"
-      },
-      {
-       "dead": "askew"
-      },
-      {
-       "dead": "loomis"
-      }
-     ],
      "say": [
       [
        "bonnie",
@@ -2482,7 +2397,11 @@
       ]
      ],
      "onDone": {
-      "heat": 1.5
+      "heat": 1.5,
+      "flags": {
+       "bk_grapevine_con": false,
+       "bk_grapevine_door": true
+      }
      }
     },
     {
@@ -2525,29 +2444,7 @@
      "prompt": "Kick safe",
      "objective": "Kick open the *safe*",
      "hold": 3,
-     "failIf": [
-      {
-       "dead": "frye"
-      },
-      {
-       "dead": "loomis"
-      }
-     ],
      "say": [
-      [
-       "loomis",
-       "I always say sorry to it. It's only a habit."
-      ],
-      [
-       "clyde",
-       "I'm not going to say sorry to a safe.",
-       {
-        "any": true,
-        "nelson": "I'm not going to say sorry to a safe.",
-        "dillinger": "Let me try. I've opened worse than this.",
-        "floyd": "Let me try. My daddy's stove was the same."
-       }
-      ],
       [
        "frye",
        "There. It's open."
@@ -2597,17 +2494,7 @@
       ]
      ],
      "checkpoint": true,
-     "failIf": [
-      {
-       "dead": "frye"
-      },
-      {
-       "dead": "askew"
-      },
-      {
-       "dead": "loomis"
-      }
-     ]
+     "gun": "money"
     },
     {
      "type": "dialogue",
@@ -2647,7 +2534,8 @@
         2
        ]
       }
-     }
+     },
+     "gun": "money"
     },
     {
      "type": "choice",
@@ -2673,7 +2561,8 @@
       }
      ],
      "timeLimit": 14,
-     "failGoto": "con_jar_bad"
+     "failGoto": "con_jar_bad",
+     "gun": "money"
     },
     {
      "type": "label",
@@ -2692,7 +2581,8 @@
       ]
      ],
      "objective": "Listen to *Mrs. Loomis*",
-     "onDone": {}
+     "onDone": {},
+     "gun": "money"
     },
     {
      "type": "jump",
@@ -2713,7 +2603,8 @@
      "objective": "Listen to *Mrs. Loomis*",
      "onDone": {
       "heat": 1
-     }
+     },
+     "gun": "money"
     },
     {
      "type": "label",
@@ -2736,14 +2627,6 @@
      "prompt": "Take money",
      "objective": "Take the *money*",
      "hold": 2,
-     "failIf": [
-      {
-       "kills": 1
-      },
-      {
-       "heatAbove": 3
-      }
-     ],
      "say": [
       [
        "frye",
@@ -2765,7 +2648,8 @@
      "onDone": {
       "money": 610,
       "heat": 1
-     }
+     },
+     "gun": "money"
     },
     {
      "type": "jump",

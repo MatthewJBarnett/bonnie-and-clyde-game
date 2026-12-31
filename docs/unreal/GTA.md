@@ -45,7 +45,7 @@ Ways of playing are borrowed, never names, pictures, sounds, words or maps of th
 | **Town** | | | | |
 | 23 | Rob a store: point the gun at the clerk, he fills the bag, faster when one shoots into the wall; stars when one leaves | how to rob | a286, a021 | changed: gun at the clerk is enough, twice as fast when badly frightened; no prompts in shops; the police hear of it when the robbers are out of the door or somebody runs out. In the bank job the clerk does the same (`BCRobberySubsystem.cpp`) |
 | 30 | Rob somebody in the street: point the gun, hands go up, they throw the wallet down, one walks over it | "will robbing people be intuitive?" | a286 | changed: aim within 9 m, hands up, after a second the wallet lies there, walk over it. "Rob" is the one button. Once per person, never children |
-| 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | |
+| 24 | Shops: walk to the counter, E, a short list with pictures and prices, E buys | shopping | ad8c | changed: one list with picture, name, price; Return or a click buys, E still turns the page |
 | 25 | Talking to anybody: E, one sentence; nothing else has to be known | how to talk | a7b5 | |
 | **Everything** | | | | |
 | 26 | Saves by itself after each job and step, a small sign turns for two seconds | losing progress | a04f | changed: saved a few seconds after each checkpoint and each job that is done (`ABCOnlineGameMode::SaveSoon`), as before also every minute; the sign (ad8c) is open |

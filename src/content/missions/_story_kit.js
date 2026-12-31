@@ -161,7 +161,7 @@ export const stepped=m=>{const t=STEPS[m.id];if(!t||STEPPED.has(m))return m;STEP
 export const inTown=m=>{const t=STEPS[m.id]?.town;if(!t||m.town)return m;const find=(name,n=0)=>{const hit=m.stages.map((s,i)=>i).filter(i=>name[0]==='?'?m.stages[i].prompt===name.slice(1)&&m.stages[i].type==='choice':m.stages[i].objective===name);if(hit.length<=n){lost(`town: no step "${name}" in ${m.id}`);return 0}return hit[n]};
  const S=(name,n)=>structuredClone(m.stages[find(name,n)]);S.after=name=>structuredClone(m.stages.slice(find(name)+1));
  const without=(s,...starts)=>{for(const k of['say','lines'])if(s[k])s[k]=s[k].filter(l=>!starts.some(x=>l[1].startsWith(x)));return s};
- m.town={title:t.title,stages:t.stages({S,F,B,jump,label,without}).map(clean)};
+ m.town={title:t.title,...(t.epilogue!=null?{epilogue:t.epilogue}:{}),stages:t.stages({S,F,B,jump,label,without}).map(clean)};
  const names=m.town.stages.filter(s=>s.type==='label').map(s=>s.name);for(const s of m.town.stages)for(const g of[s.to,s.failGoto,...(s.options||[]).map(o=>o.goto)])if(g&&!names.includes(g))lost(`town: "${g}" leads nowhere in ${m.id}`);return m};
 export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
  if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};

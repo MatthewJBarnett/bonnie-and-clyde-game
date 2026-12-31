@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REV = sys.argv[sys.argv.index('--rev') + 1] if '--rev' in sys.argv else None
 DATA, SOURCE = 'unreal/BonnieClyde/Content/Data/', 'unreal/BonnieClyde/Source/'
-MINUTES_LIMIT = 1100  # words in the first ten minutes
+MINUTES_LIMIT = 600  # words in the first ten minutes
 
 
 def read(path):
@@ -51,7 +51,8 @@ def said(stage):
 
 
 def job(name):
-    return MISSIONS.get(name, {'stages': []})
+    found = MISSIONS.get(name, {'stages': []})
+    return {**found, 'stages': (found.get('town') or {}).get('stages') or found['stages']}
 
 
 def in_season(when):
@@ -130,6 +131,9 @@ def first_minutes():
     stages, out = bank['stages'], {}
     names = {s['name']: i for i, s in enumerate(stages) if s['type'] == 'label'}
     way = list(range(0, names.get('p_wire', 0) + 3)) + list(range(names.get('plan', 0), names.get('door', 0) + 1)) + list(range(names.get('door', 0) + 1, names.get('door_safe', 0) + 2))
+    if 'p_wire' not in names:  # the small game has a job of its own: with guns, the safe too, the police, the share
+        ends = [names.get('_b2_0', 0), names.get('_b2_end', 0)]
+        way = [i for i in range(len(stages)) if (i < names.get('con', 0) or i >= names.get('out', 0)) and not ends[0] <= i < ends[1]]
     way = [stages[i] for i in dict.fromkeys(way) if i < len(stages)]
     out['first scene'] = sum(map(words, TABLE['First scene, spoken'][0]))
     out['talks of the bank job'] = sum(words(t) for s in way for t in said(s))
@@ -138,7 +142,8 @@ def first_minutes():
     out['hints'] = sum(words(hints.get(i, '')) for i in ('gun', 'walk', 'use', 'map', 'town_work', 'town_car', 'crime', 'word_wanted'))
     out['six messages'] = round(6 * average(messages))
     out['six talks with townspeople'] = round(6 * average(people))
-    out['forty lines by chance'] = round(40 * average(barks))
+    chance = 20 if 'LastChat' in read(SOURCE + 'BCAI/Private/BCPerceptionSubsystem.cpp') else 40  # one in thirty seconds at most
+    out[f'{chance} lines by chance'] = round(chance * average(barks))
     out['two loading pictures'] = round(2 * average(stills))
     return out
 

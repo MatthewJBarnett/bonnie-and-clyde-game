@@ -7,6 +7,9 @@ Two funny, vain, frightened young people who are kind to individuals and deadly 
 paper prints it. The player cannot prevent the killings history fixed, but chooses what the couple do around them, and those choices are remembered. Nothing the player does "wins". There is one hidden ending in which they live (Matthew, 30 December 2026): very hard to reach, and it costs them nearly everything. Conditions: `docs/STORY_SECRET.md`, spoilers.
 Victims, kidnapped officers and bystanders have invented names. The gang, their families and Frank Hamer keep theirs. All poems, letters and dialogue are original, except a few very short remarks on record ("I hated to bust the cap on a woman").
 
+**No character knows the future** (Matthew, 31 December 2026). People speak from inside their own day: no later dates, no knowledge of their own death, fame or legend, no telling of a scene from after it. Plans, fears, jokes, superstition, guesses that may be wrong, and memories of what is behind them are fine; so are letters and newspapers dated right. The camera, the cards and the texts nobody speaks (blurbs, epilogues) may know more.
+**The opening** (first two stages of `st_01`): one January afternoon in 1930, told by Bonnie that day. She has not met Clyde, so his mother calls him in to supper instead. Buck is in the county jail and is only a plate on the table; he and Blanche come with their own chapter. Frank Hamer is somewhere else in Texas after a car thief, and knows nothing of any of them. The speaker `Bonnie Parker` is her voice without a body: it is as loud as it should be wherever the camera is. `bonnie` is the woman in the picture.
+
 | Voice | How they talk |
 |---|---|
 | Clyde | Short, dry, about engines. Says the important thing once, sideways |

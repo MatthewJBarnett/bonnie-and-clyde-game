@@ -34304,7 +34304,7 @@
     "lines": [
      [
       "vane",
-      "You want these? Nobody has ever wanted these. The second week of May, 1934. I have it underlined. Be somewhere else."
+      "You want these? Nobody has ever wanted these. If it stays dry, and they go on plowing, this whole country will get up and walk. The spring of 1934, by my arithmetic. Be somewhere else."
      ]
     ]
    },
@@ -34593,7 +34593,7 @@
     "lines": [
      [
       "clem",
-      "Colored pencils. May, 1934. I'll put it by the almanac. If he's right, I'll wish I hadn't read it."
+      "Colored pencils. \"Spring, 1934.\" That's a guess with a ruler. I'll put it by the almanac. If he's right, I'll wish I hadn't read it."
      ]
     ]
    },
@@ -41429,7 +41429,7 @@
     "lines": [
      [
       "clem",
-      "Second week of May, 1934. It's underlined. That crooked little man had it right to the week."
+      "\"If it stays dry. Spring, 1934.\" It's underlined. That crooked little man could do sums after all."
      ],
      [
       "clem",
@@ -53315,9 +53315,9 @@
         ]
        },
        "from": [
-        -14,
+        10.3,
         3,
-        20
+        22.1
        ],
        "look": {
         "x": -577,
@@ -53331,9 +53331,9 @@
        },
        "fov": 42,
        "move": [
-        4,
+        -0.6,
         0,
-        -3
+        -5
        ]
       },
       "dur": 4,
@@ -53350,9 +53350,9 @@
         "spawn": "tibbs"
        },
        "from": [
-        -1.4,
+        1.9,
         1.6,
-        3
+        2.7
        ],
        "look": {
         "spawn": "tibbs"
@@ -54854,9 +54854,9 @@
         ]
        },
        "from": [
-        -18,
+        -31.1,
         5,
-        26
+        5.7
        ],
        "look": {
         "x": 1623,
@@ -54870,9 +54870,9 @@
        },
        "fov": 42,
        "move": [
-        5,
+        5.7,
         0,
-        -3
+        1.4
        ]
       },
       "dur": 4,
@@ -54921,9 +54921,9 @@
         ]
        },
        "from": [
-        -5,
+        -12,
         2,
-        12
+        5
        ],
        "look": {
         "x": 1623,
@@ -57809,9 +57809,9 @@
         ]
        },
        "from": [
-        -7,
+        7,
         3,
-        14
+        -14
        ],
        "look": {
         "x": 1133,
@@ -57825,9 +57825,9 @@
        },
        "fov": 42,
        "move": [
-        2,
+        -2,
         0,
-        -2
+        2
        ]
       },
       "dur": 5,
@@ -57851,9 +57851,9 @@
         ]
        },
        "from": [
-        -7,
+        -13,
         2.5,
-        13
+        -7
        ],
        "look": {
         "x": -1570,
@@ -57888,7 +57888,7 @@
         ]
        },
        "from": [
-        6,
+        6.1,
         2.5,
         12
        ],
@@ -57925,9 +57925,9 @@
         ]
        },
        "from": [
-        -6,
+        -16,
         3,
-        15
+        2.3
        ],
        "look": {
         "x": 660,
@@ -59217,9 +59217,9 @@
         "spawn": "roy_teller"
        },
        "from": [
-        -2,
+        4,
         1.6,
-        4
+        2
        ],
        "look": {
         "spawn": "roy_teller"
@@ -59251,9 +59251,9 @@
         ]
        },
        "from": [
-        -12,
+        24,
         2,
-        24
+        12
        ],
        "look": {
         "x": -1700,
@@ -59267,7 +59267,7 @@
        },
        "fov": 42,
        "move": [
-        4,
+        -4,
         0,
         -4
        ]
@@ -61807,9 +61807,9 @@
         ]
        },
        "from": [
-        12,
+        -11.9,
         4,
-        24
+        -24
        ],
        "look": {
         "x": 1530,
@@ -61823,9 +61823,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        4,
         -1,
-        -3
+        3
        ]
       },
       "dur": 5,
@@ -61849,9 +61849,9 @@
         ]
        },
        "from": [
-        -4,
+        4,
         1.8,
-        10
+        -10
        ],
        "look": {
         "x": 1530,
@@ -63760,9 +63760,9 @@
         ]
        },
        "from": [
-        -22,
+        40.4,
         6,
-        34
+        2.1
        ],
        "look": {
         "x": 578,
@@ -63776,9 +63776,9 @@
        },
        "fov": 36,
        "move": [
-        6,
+        -8.2,
         -1,
-        -6
+        -2.2
        ]
       },
       "dur": 5
@@ -63796,9 +63796,9 @@
         ]
        },
        "from": [
-        -5,
+        12,
         1.7,
-        11
+        -1.2
        ],
        "look": {
         "x": 578,
@@ -63846,9 +63846,9 @@
         ]
        },
        "from": [
-        3,
+        6.3,
         1.7,
-        9
+        -7.1
        ],
        "look": {
         "x": 578,
@@ -112728,13 +112728,716 @@
    "character": "bonnie",
    "solo": true,
    "disarm": true,
-   "teleport": "dallas_cafe"
+   "teleport": {
+    "x": -777,
+    "z": 550,
+    "ref": [
+     "back",
+     "west_dallas_store",
+     0,
+     5
+    ]
+   }
   },
   "stages": [
    {
     "type": "cutscene",
     "title": "January 1930",
     "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": -533.4,
+        "z": 571,
+        "snap": "road",
+        "ref": [
+         "way",
+         "west_dallas_store",
+         "dallas_cafe",
+         0.29
+        ]
+       },
+       "from": [
+        -34,
+        9,
+        42
+       ],
+       "look": {
+        "x": -441,
+        "z": 573.6,
+        "snap": "road",
+        "ref": [
+         "way",
+         "west_dallas_store",
+         "dallas_cafe",
+         0.4
+        ],
+        "dy": 6
+       },
+       "fov": 46,
+       "move": [
+        8,
+        2,
+        -6
+       ]
+      },
+      "dur": 8.5,
+      "lines": [
+       [
+        "Bonnie Parker",
+        "This is the side of the river they don't put on the postcard."
+       ],
+       [
+        "Bonnie Parker",
+        "I live here. You get used to it. That's the trouble with it."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "x": -812.5,
+        "z": 622.6,
+        "snap": "road",
+        "ref": [
+         "way",
+         "barrow_station",
+         "dallas_cafe",
+         0.04
+        ]
+       },
+       "from": [
+        0,
+        1.2,
+        5
+       ],
+       "look": {
+        "x": -739.6,
+        "z": 619.7,
+        "snap": "road",
+        "ref": [
+         "way",
+         "barrow_station",
+         "dallas_cafe",
+         0.12
+        ],
+        "dy": 2
+       },
+       "fov": 34,
+       "move": [
+        0,
+        0.5,
+        0
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "Bonnie Parker",
+        "When the wind comes off the cement works, you dust the plate before you put the supper on."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "x": -897,
+        "z": 517,
+        "ref": [
+         "front",
+         "west_dallas_church",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        8.8,
+        2.4,
+        15.1
+       ],
+       "look": {
+        "x": -897,
+        "z": 517,
+        "ref": [
+         "front",
+         "west_dallas_church",
+         0,
+         -1
+        ],
+        "dy": 1.2
+       },
+       "fov": 40,
+       "move": [
+        -5,
+        -0.4,
+        -0.1
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "Bonnie Parker",
+        "Fridays, the chapel gives out bread."
+       ],
+       [
+        "Bonnie Parker",
+        "I know half that line. We look at our shoes, so as to be polite."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "bread_mother"
+       },
+       "from": [
+        -1.4,
+        1.5,
+        2.6
+       ],
+       "look": {
+        "spawn": "bread_mother"
+       },
+       "fov": 32,
+       "move": [
+        0.5,
+        0,
+        -0.3
+       ]
+      },
+      "dur": 3.5,
+      "lines": []
+     },
+     {
+      "cam": {
+       "at": {
+        "x": -849,
+        "z": 637,
+        "ref": [
+         "front",
+         "barrow_station",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        8.4,
+        2.2,
+        -19.3
+       ],
+       "look": {
+        "x": -849,
+        "z": 637,
+        "ref": [
+         "front",
+         "barrow_station",
+         0,
+         -1
+        ],
+        "dy": 1.6
+       },
+       "fov": 40,
+       "move": [
+        -2.9,
+        -0.3,
+        4.1
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "cumie",
+        "Clyde Barrow! Supper! I'm not going to call you twice, and this is the third time!"
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde_home"
+       },
+       "from": [
+        -2.5,
+        1.3,
+        -2.5
+       ],
+       "look": {
+        "spawn": "clyde_home"
+       },
+       "fov": 36,
+       "move": [
+        0.6,
+        0.1,
+        0.5
+       ]
+      },
+      "dur": 5.5,
+      "lines": [
+       [
+        "clyde",
+        "One minute, Mama! She's just about to tell me what's wrong with her!"
+       ],
+       [
+        "henry_b",
+        "It's a car, son."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "clyde_home"
+       },
+       "from": [
+        0.7,
+        1.55,
+        -1.5
+       ],
+       "look": {
+        "spawn": "clyde_home"
+       },
+       "fov": 30,
+       "move": [
+        -0.2,
+        0,
+        0.2
+       ]
+      },
+      "dur": 6,
+      "lines": [
+       [
+        "clyde",
+        "Hear that, Pop? That little tick? Nobody's been listening to her, that's all that is."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "cumie"
+       },
+       "from": [
+        0.8,
+        1.5,
+        -1.9
+       ],
+       "look": {
+        "spawn": "cumie"
+       },
+       "fov": 32,
+       "move": [
+        -0.3,
+        0,
+        0.2
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "cumie",
+        "And leave Buck's plate where it is. The county's feeding him, but it's still his plate."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "hamer"
+       },
+       "from": [
+        3.3,
+        1.7,
+        4.2
+       ],
+       "look": {
+        "spawn": "hamer"
+       },
+       "fov": 38,
+       "move": [
+        -1.2,
+        0,
+        -0.8
+       ]
+      },
+      "dur": 5,
+      "lines": [
+       [
+        "dep_road",
+        "They sent you all the way up from Austin for one car thief, Captain Hamer?"
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "hamer"
+       },
+       "from": [
+        -0.8,
+        1.6,
+        1.7
+       ],
+       "look": {
+        "spawn": "hamer"
+       },
+       "fov": 28,
+       "move": [
+        0.1,
+        0,
+        -0.2
+       ]
+      },
+      "dur": 4,
+      "lines": [
+       [
+        "hamer",
+        "What does he drive?"
+       ]
+      ]
+     }
+    ],
+    "music": "town",
+    "teleport": {
+     "x": -777,
+     "z": 550,
+     "ref": [
+      "back",
+      "west_dallas_store",
+      0,
+      5
+     ]
+    },
+    "spawn": [
+     {
+      "key": "bread_0",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": -894.4,
+       "z": 520.4,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -2.6,
+        2.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man in the bread line"
+     },
+     {
+      "key": "bread_1",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": -893.2,
+       "z": 520.4,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -3.8,
+        2.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man in the bread line"
+     },
+     {
+      "key": "bread_2",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": -892,
+       "z": 520.4,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -5,
+        2.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man in the bread line"
+     },
+     {
+      "key": "bread_3",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": -890.8,
+       "z": 520.4,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -6.199999999999999,
+        2.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man in the bread line"
+     },
+     {
+      "key": "bread_4",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": -889.6,
+       "z": 520.4,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -7.4,
+        2.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man in the bread line"
+     },
+     {
+      "key": "bread_mother",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -895.8,
+       "z": 520.4,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -1.2,
+        2.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Woman in the bread line"
+     },
+     {
+      "key": "cumie",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": -849.6,
+       "z": 639.6,
+       "ref": [
+        "front",
+        "barrow_station",
+        0.6,
+        1.6
+       ]
+      },
+      "behavior": "idle",
+      "name": "Cumie Barrow",
+      "resident": "cumie_barrow",
+      "essential": true
+     },
+     {
+      "key": "henry_b",
+      "type": "ped",
+      "preset": "worker",
+      "at": {
+       "x": -851.6,
+       "z": 644.2,
+       "ref": [
+        "front",
+        "barrow_station",
+        2.6,
+        6.2
+       ]
+      },
+      "behavior": "idle",
+      "name": "Henry Barrow",
+      "resident": "henry_barrow",
+      "essential": true
+     },
+     {
+      "key": "clyde_home",
+      "type": "ped",
+      "preset": "clyde",
+      "at": {
+       "x": -843.5,
+       "z": 644.4,
+       "ref": [
+        "front",
+        "barrow_station",
+        -5.5,
+        6.4
+       ]
+      },
+      "behavior": "idle",
+      "name": "Clyde Barrow",
+      "essential": true
+     },
+     {
+      "key": "home_car",
+      "type": "vehicle",
+      "model": "ford_model_t",
+      "at": {
+       "x": -843,
+       "z": 647,
+       "ref": [
+        "front",
+        "barrow_station",
+        -6,
+        9
+       ]
+      },
+      "heading": 1.571
+     },
+     {
+      "key": "hamer",
+      "type": "ped",
+      "preset": "hamer",
+      "at": {
+       "x": -722,
+       "z": 432
+      },
+      "behavior": "idle",
+      "name": "Frank Hamer",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "dep_road",
+      "type": "ped",
+      "preset": "deputy",
+      "at": {
+       "x": -719.6,
+       "z": 433
+      },
+      "behavior": "idle",
+      "name": "Deputy",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "road_car",
+      "type": "vehicle",
+      "model": "ford_model_a",
+      "at": {
+       "x": -725.5,
+       "z": 435
+      },
+      "heading": 0.6
+     }
+    ],
+    "place": [
+     {
+      "key": "clyde_home",
+      "at": {
+       "x": -843.5,
+       "z": 644.6,
+       "ref": [
+        "front",
+        "barrow_station",
+        -5.5,
+        6.6
+       ]
+      },
+      "face": {
+       "spawn": "home_car"
+      }
+     },
+     {
+      "key": "cumie",
+      "at": {
+       "x": -849.6,
+       "z": 639.6,
+       "ref": [
+        "front",
+        "barrow_station",
+        0.6,
+        1.6
+       ]
+      },
+      "face": {
+       "spawn": "clyde_home"
+      },
+      "clip": "talk"
+     },
+     {
+      "key": "henry_b",
+      "at": {
+       "x": -851.6,
+       "z": 644.2,
+       "ref": [
+        "front",
+        "barrow_station",
+        2.6,
+        6.2
+       ]
+      },
+      "face": {
+       "spawn": "clyde_home"
+      }
+     },
+     {
+      "key": "hamer",
+      "at": {
+       "x": -722,
+       "z": 432
+      },
+      "face": {
+       "spawn": "dep_road"
+      }
+     },
+     {
+      "key": "dep_road",
+      "at": {
+       "x": -719.6,
+       "z": 433
+      },
+      "face": {
+       "spawn": "hamer"
+      },
+      "clip": "talk"
+     }
+    ]
+   },
+   {
+    "type": "cutscene",
+    "shots": [
+     {
+      "cam": {
+       "at": {
+        "x": 188,
+        "z": 651,
+        "ref": [
+         "front",
+         "dallas_bank",
+         0,
+         -1
+        ]
+       },
+       "from": [
+        8,
+        2,
+        15
+       ],
+       "look": {
+        "x": 188,
+        "z": 651,
+        "ref": [
+         "front",
+         "dallas_bank",
+         0,
+         -1
+        ],
+        "dy": 2
+       },
+       "fov": 40,
+       "move": [
+        -4,
+        -0.2,
+        -3
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "Bonnie Parker",
+        "Over the bridge, the bank has shut. There's a card in the door. People read it twice, in case it changes its mind."
+       ]
+      ]
+     },
      {
       "cam": {
        "at": {
@@ -112748,9 +113451,9 @@
         ]
        },
        "from": [
-        9,
+        -13,
         2.2,
-        13
+        9
        ],
        "look": {
         "x": 63,
@@ -112764,20 +113467,48 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        3,
         0,
-        -3
+        -6
        ]
       },
       "dur": 5,
       "lines": [
        [
-        "bonnie",
-        "Three months since Wall Street fell down, and in Dallas the only thing anybody ordered was coffee."
+        "Bonnie Parker",
+        "Three months since Wall Street fell down, and in Dallas the only thing anybody orders is coffee."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "bonnie"
+       },
+       "from": [
+        -2,
+        1.55,
+        0.9
+       ],
+       "look": {
+        "spawn": "bonnie"
+       },
+       "fov": 34,
+       "move": [
+        0.4,
+        0,
+        -0.4
+       ]
+      },
+      "dur": 7,
+      "lines": [
+       [
+        "Bonnie Parker",
+        "That's me, with the pot. Bonnie Parker. I'm nineteen, I write poems, and my feet hurt."
        ],
        [
-        "bonnie",
-        "You can sit a long time over one cup, if you're ashamed to go home."
+        "Bonnie Parker",
+        "Nothing ever happens in Dallas in January."
        ]
       ]
      },
@@ -112787,12 +113518,12 @@
         "spawn": "marco"
        },
        "from": [
-        -1.2,
-        1.6,
-        2.2
+        -2.3,
+        1.55,
+        -0.3
        ],
        "look": {
-        "spawn": "bonnie"
+        "spawn": "marco"
        },
        "fov": 36
       },
@@ -112809,8 +113540,59 @@
       ]
      }
     ],
-    "music": "town",
+    "teleport": "dallas_cafe",
+    "remove": [
+     "bread_0",
+     "bread_1",
+     "bread_2",
+     "bread_3",
+     "bread_4",
+     "bread_mother",
+     "cumie",
+     "henry_b",
+     "clyde_home",
+     "home_car",
+     "hamer",
+     "dep_road",
+     "road_car"
+    ],
     "spawn": [
+     {
+      "key": "bank_man",
+      "type": "ped",
+      "preset": "man_town",
+      "at": {
+       "x": 188.8,
+       "z": 653.6,
+       "ref": [
+        "front",
+        "dallas_bank",
+        -0.8,
+        1.6
+       ]
+      },
+      "behavior": "idle",
+      "name": "Man at the bank",
+      "essential": true
+     },
+     {
+      "key": "bank_lady",
+      "type": "ped",
+      "preset": "woman_town",
+      "at": {
+       "x": 187.1,
+       "z": 654,
+       "ref": [
+        "front",
+        "dallas_bank",
+        0.9,
+        2
+       ]
+      },
+      "behavior": "idle",
+      "name": "Woman at the bank",
+      "essential": true
+     },
      {
       "key": "marco",
       "type": "ped",
@@ -112907,11 +113689,64 @@
        "spawn": "marco"
       },
       "clip": "talk"
+     },
+     {
+      "key": "bank_man",
+      "at": {
+       "x": 188.8,
+       "z": 653.6,
+       "ref": [
+        "front",
+        "dallas_bank",
+        -0.8,
+        1.6
+       ]
+      },
+      "face": {
+       "x": 188,
+       "z": 638,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_bank",
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "key": "bank_lady",
+      "at": {
+       "x": 187.1,
+       "z": 654,
+       "ref": [
+        "front",
+        "dallas_bank",
+        0.9,
+        2
+       ]
+      },
+      "face": {
+       "x": 188,
+       "z": 638,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_bank",
+        0,
+        0
+       ]
+      }
      }
     ]
    },
    {
     "type": "collect",
+    "checkpoint": true,
+    "remove": [
+     "bank_man",
+     "bank_lady"
+    ],
     "keys": [
      "pot",
      "plate"
@@ -113205,9 +114040,9 @@
         ]
        },
        "from": [
-        -6,
+        -6.2,
         1.7,
-        8
+        7.9
        ],
        "look": {
         "x": -777,
@@ -113223,7 +114058,7 @@
        "move": [
         3,
         0,
-        -2
+        -1.9
        ]
       },
       "dur": 4,
@@ -113835,9 +114670,9 @@
         ]
        },
        "from": [
-        -14,
+        26.1,
         5,
-        22
+        1.1
        ],
        "look": {
         "x": -1130,
@@ -113851,9 +114686,9 @@
        },
        "fov": 42,
        "move": [
-        5,
+        -4.2,
         0,
-        -2
+        -3.3
        ]
       },
       "dur": 5,
@@ -113870,9 +114705,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -1.4,
+        1.9,
         1.4,
-        1.4
+        0.5
        ],
        "look": {
         "spawn": "clyde_guest"
@@ -114079,9 +114914,9 @@
         ]
        },
        "from": [
-        -8,
+        8.5,
         1.8,
-        12
+        -11.7
        ],
        "look": {
         "x": -705,
@@ -114095,9 +114930,9 @@
        },
        "fov": 42,
        "move": [
-        3,
+        -3.1,
         0,
-        -3
+        2.9
        ]
       },
       "dur": 4,
@@ -114122,9 +114957,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.5,
+        0.5,
         1.5,
-        1.2
+        -1.2
        ],
        "look": {
         "spawn": "clyde_guest"
@@ -114133,7 +114968,7 @@
        "move": [
         0,
         0,
-        -0.3
+        0.3
        ]
       },
       "dur": 5,
@@ -114288,9 +115123,9 @@
         ]
        },
        "from": [
-        -8,
+        8.5,
         1.8,
-        12
+        -11.7
        ],
        "look": {
         "x": -705,
@@ -114304,9 +115139,9 @@
        },
        "fov": 42,
        "move": [
-        3,
+        -3.1,
         0,
-        -3
+        2.9
        ]
       },
       "dur": 4,
@@ -114327,9 +115162,9 @@
         "spawn": "emma"
        },
        "from": [
-        -0.8,
+        0.9,
         1.5,
-        1.7
+        -1.7
        ],
        "look": {
         "spawn": "emma"
@@ -114802,18 +115637,18 @@
         ]
        },
        "from": [
-        7,
+        -6.6,
         1.6,
-        9
+        -9.3
        ],
        "look": {
         "spawn": "clyde_guest"
        },
        "fov": 42,
        "move": [
-        -2,
+        2,
         0,
-        -1
+        1.1
        ]
       },
       "dur": 4,
@@ -114834,9 +115669,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.5,
+        0.5,
         1.5,
-        1.2
+        -1.2
        ],
        "look": {
         "spawn": "bonnie"
@@ -114845,7 +115680,7 @@
        "move": [
         0,
         0,
-        -0.3
+        0.3
        ]
       },
       "dur": 5,
@@ -115935,9 +116770,9 @@
         ]
        },
        "from": [
-        16,
+        22,
         3,
-        22
+        -16
        ],
        "look": {
         "x": -87,
@@ -115951,9 +116786,9 @@
        },
        "fov": 42,
        "move": [
-        -10,
         0,
-        0
+        0,
+        10
        ]
       },
       "dur": 4,
@@ -115965,9 +116800,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.6,
+        0.7,
         1.5,
-        1.4
+        -1.4
        ],
        "look": {
         "spawn": "bonnie"
@@ -115976,7 +116811,7 @@
        "move": [
         0,
         0,
-        -0.3
+        0.3
        ]
       },
       "dur": 6,
@@ -116115,9 +116950,9 @@
         ]
        },
        "from": [
-        18,
+        -18.8,
         3,
-        26
+        -25.4
        ],
        "look": {
         "x": -849,
@@ -116131,9 +116966,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
+        8.2,
         0,
-        -8
+        7.7
        ]
       },
       "dur": 5,
@@ -116154,9 +116989,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -1,
+        0.9,
         1.5,
-        2.2
+        -2.2
        ],
        "look": {
         "spawn": "clyde"
@@ -116181,18 +117016,18 @@
         "spawn": "bonnie"
        },
        "from": [
-        3,
+        -3.2,
         1.6,
-        5
+        -4.9
        ],
        "look": {
         "spawn": "bonnie"
        },
        "fov": 36,
        "move": [
-        -1,
+        1.1,
         0,
-        -2
+        2
        ]
       },
       "dur": 5,
@@ -116766,9 +117601,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -1.1,
+        1.1,
         1.5,
-        1.7
+        -1.7
        ],
        "look": {
         "spawn": "clyde"
@@ -116797,9 +117632,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.8,
+        -0.8,
         1.5,
-        1.4
+        -1.4
        ],
        "look": {
         "spawn": "clyde"
@@ -116808,7 +117643,7 @@
        "move": [
         0,
         0,
-        -0.3
+        0.3
        ]
       },
       "dur": 6,
@@ -117257,9 +118092,9 @@
         ]
        },
        "from": [
-        -10,
+        -9.9,
         3,
-        14
+        14.1
        ],
        "look": {
         "spawn": "watchman"
@@ -117292,7 +118127,7 @@
         ]
        },
        "from": [
-        4,
+        4.2,
         8,
         22
        ],
@@ -118293,9 +119128,9 @@
         ]
        },
        "from": [
-        13,
+        13.2,
         1.6,
-        20
+        19.9
        ],
        "look": {
         "x": -660,
@@ -118843,18 +119678,18 @@
         ]
        },
        "from": [
-        -4,
+        3.8,
         1.6,
-        7
+        -7.1
        ],
        "look": {
         "spawn": "cumie"
        },
        "fov": 32,
        "move": [
-        1,
+        -1,
         0,
-        -1
+        1
        ]
       },
       "dur": 6,
@@ -118879,9 +119714,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.7,
+        -0.7,
         1.5,
-        1.4
+        -1.4
        ],
        "look": {
         "spawn": "clyde"
@@ -119782,18 +120617,18 @@
         ]
        },
        "from": [
-        -7,
+        7.4,
         1.7,
-        10
+        -9.7
        ],
        "look": {
         "spawn": "bean_clyde"
        },
        "fov": 36,
        "move": [
-        2,
+        -2.1,
         0,
-        -2
+        1.9
        ]
       },
       "dur": 6,
@@ -119944,9 +120779,9 @@
         ]
        },
        "from": [
-        18,
+        -24,
         6,
-        24
+        18
        ],
        "look": {
         "x": 83,
@@ -119961,9 +120796,9 @@
        },
        "fov": 42,
        "move": [
-        -10,
+        6,
         -3,
-        -6
+        -10
        ]
       },
       "dur": 5,
@@ -119975,9 +120810,9 @@
         "spawn": "raymond"
        },
        "from": [
-        -1.2,
+        -2,
         1.5,
-        2
+        -1.2
        ],
        "look": {
         "spawn": "raymond"
@@ -120139,16 +120974,16 @@
         "spawn": "sheriff"
        },
        "from": [
-        2,
+        -4,
         1.6,
-        4
+        2
        ],
        "look": {
         "spawn": "sheriff"
        },
        "fov": 36,
        "move": [
-        -1,
+        1,
         0,
         -1
        ]
@@ -120167,9 +121002,9 @@
         "spawn": "deputy_cobb"
        },
        "from": [
-        -0.8,
+        -1.7,
         1.5,
-        1.7
+        -0.8
        ],
        "look": {
         "spawn": "deputy_cobb"
@@ -120385,9 +121220,9 @@
         "spawn": "deputy_cobb"
        },
        "from": [
-        -0.6,
+        -1.4,
         1.5,
-        1.4
+        -0.6
        ],
        "look": {
         "spawn": "deputy_cobb"
@@ -120415,9 +121250,9 @@
         ]
        },
        "from": [
-        9,
+        -16,
         1.4,
-        16
+        9
        ],
        "look": {
         "spawn": "raymond"
@@ -120442,9 +121277,9 @@
         "spawn": "fiddler"
        },
        "from": [
-        -2,
+        -3,
         1.5,
-        3
+        -2
        ],
        "look": {
         "spawn": "fiddler"
@@ -120794,9 +121629,9 @@
         ]
        },
        "from": [
-        -5,
+        5.3,
         1.6,
-        8
+        -7.8
        ],
        "look": {
         "x": -705,
@@ -120810,9 +121645,9 @@
        },
        "fov": 42,
        "move": [
-        2,
+        -2.1,
         0,
-        -2
+        1.9
        ]
       },
       "dur": 4,
@@ -120829,9 +121664,9 @@
         "spawn": "emma"
        },
        "from": [
-        0.8,
+        -0.7,
         1.5,
-        1.6
+        -1.6
        ],
        "look": {
         "spawn": "bonnie"
@@ -120971,9 +121806,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -1.2,
+        1.3,
         1.5,
-        2.2
+        -2.2
        ],
        "look": {
         "spawn": "clyde"
@@ -121013,18 +121848,18 @@
         ]
        },
        "from": [
-        12,
+        -11.2,
         4,
-        20
+        -20.5
        ],
        "look": {
         "spawn": "emma"
        },
        "fov": 40,
        "move": [
-        4,
+        -3.7,
         3,
-        8
+        -8.2
        ]
       },
       "dur": 6,
@@ -121142,9 +121977,9 @@
         ]
        },
        "from": [
-        24,
+        38.2,
         3,
-        30
+        4.3
        ],
        "look": {
         "x": -1911,
@@ -121158,9 +121993,9 @@
        },
        "fov": 42,
        "move": [
-        -10,
+        -11.3,
         0,
-        -6
+        2.8
        ]
       },
       "dur": 5,
@@ -121177,9 +122012,9 @@
         "spawn": "nettie"
        },
        "from": [
-        -0.8,
+        0.6,
         1.5,
-        1.7
+        1.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -121394,18 +122229,18 @@
         "spawn": "nance"
        },
        "from": [
-        3,
+        6.4,
         1.6,
-        6
+        2.1
        ],
        "look": {
         "spawn": "nance"
        },
        "fov": 36,
        "move": [
-        -1.4,
+        -2.1,
         0,
-        -1.5
+        -0.1
        ]
       },
       "dur": 4,
@@ -121422,9 +122257,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.7,
+        0.6,
         1.5,
-        1.5
+        1.6
        ],
        "look": {
         "spawn": "bonnie"
@@ -121724,9 +122559,9 @@
         ]
        },
        "from": [
-        14,
+        -22,
         5,
-        22
+        14
        ],
        "look": {
         "x": -1570,
@@ -121740,9 +122575,9 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        4,
         0,
-        -4
+        -6
        ]
       },
       "dur": 5,
@@ -121836,9 +122671,9 @@
         ]
        },
        "from": [
-        16,
+        -25.4,
         3,
-        22
+        9.8
        ],
        "look": {
         "x": 1911,
@@ -121852,16 +122687,16 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        6.4,
         0,
-        -5
+        -4.5
        ]
       },
       "dur": 5,
       "lines": [
        [
         "clyde",
-        "We'd slept nineteen nights in that Ford. She never complained but the once, and that was to the Ford."
+        "That's nineteen nights we've slept in this Ford. You only complained the once, and that was to the Ford."
        ]
       ]
      },
@@ -121871,9 +122706,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.6,
+        -1.2,
         1.2,
-        1.4
+        -0.9
        ],
        "look": {
         "spawn": "bonnie"
@@ -122184,9 +123019,9 @@
         ]
        },
        "from": [
-        16,
+        -7.1,
         4,
-        26
+        29.7
        ],
        "look": {
         "x": 1623,
@@ -122201,9 +123036,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
         0,
-        -8
+        0,
+        -11.3
        ]
       },
       "dur": 5,
@@ -122520,9 +123355,9 @@
         "spawn": "matron"
        },
        "from": [
-        -0.8,
+        -1.8,
         1.5,
-        1.7
+        0.6
        ],
        "look": {
         "spawn": "matron"
@@ -122718,9 +123553,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -1.1,
+        -1.7,
         1.4,
-        1.7
+        -1.1
        ],
        "look": {
         "spawn": "clyde"
@@ -122741,18 +123576,18 @@
         "spawn": "bonnie"
        },
        "from": [
-        0.5,
+        -1.3,
         1.45,
-        1.3
+        0.5
        ],
        "look": {
         "spawn": "bonnie"
        },
        "fov": 26,
        "move": [
+        0.2,
         0,
-        0,
-        -0.2
+        0
        ]
       },
       "dur": 5,
@@ -122784,9 +123619,9 @@
         ]
        },
        "from": [
-        26,
+        -34,
         9,
-        34
+        26
        ],
        "look": {
         "x": 83,
@@ -122800,9 +123635,9 @@
        },
        "fov": 42,
        "move": [
-        6,
+        -8,
         4,
-        8
+        6
        ]
       },
       "dur": 6,
@@ -122940,9 +123775,9 @@
         ]
        },
        "from": [
-        9,
+        13,
         2,
-        13
+        -9
        ],
        "look": {
         "x": 83,
@@ -122956,9 +123791,9 @@
        },
        "fov": 42,
        "move": [
-        -3,
+        -2,
         0,
-        -2
+        3
        ]
       },
       "dur": 4,
@@ -122975,9 +123810,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.8,
+        1.5,
         1.4,
-        1.5
+        0.8
        ],
        "look": {
         "spawn": "clyde"
@@ -123054,9 +123889,9 @@
         ]
        },
        "from": [
-        50,
+        -50,
         9,
-        60
+        -60
        ],
        "look": {
         "x": 275,
@@ -123071,9 +123906,9 @@
        },
        "fov": 42,
        "move": [
-        -20,
+        20,
         -4,
-        -10
+        10
        ]
       },
       "dur": 5,
@@ -123090,9 +123925,9 @@
         "spawn": "capn"
        },
        "from": [
-        -1.4,
+        1.4,
         2,
-        3
+        -3
        ],
        "look": {
         "spawn": "capn"
@@ -123383,9 +124218,9 @@
         "spawn": "capn"
        },
        "from": [
-        -1.2,
+        1.2,
         1.6,
-        2.4
+        -2.4
        ],
        "look": {
         "spawn": "capn"
@@ -123413,9 +124248,9 @@
         ]
        },
        "from": [
-        30,
+        -30,
         12,
-        50
+        -50
        ],
        "look": {
         "x": 275,
@@ -123495,18 +124330,18 @@
         ]
        },
        "from": [
-        -5,
+        5,
         1.5,
-        9
+        -9
        ],
        "look": {
         "spawn": "old_aubrey"
        },
        "fov": 30,
        "move": [
-        1,
+        -1,
         0,
-        -2
+        2
        ]
       },
       "dur": 5,
@@ -123527,9 +124362,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.5,
+        0.5,
         1.5,
-        1.2
+        -1.2
        ],
        "look": {
         "spawn": "clyde"
@@ -123602,7 +124437,7 @@
        "from": [
         0,
         16,
-        34
+        -34
        ],
        "look": {
         "x": 275,
@@ -123618,7 +124453,7 @@
        "move": [
         0,
         6,
-        6
+        -6
        ]
       },
       "dur": 4,
@@ -123635,9 +124470,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.7,
+        -0.7,
         1.2,
-        1.6
+        -1.6
        ],
        "look": {
         "spawn": "clyde"
@@ -123646,7 +124481,7 @@
        "move": [
         0,
         0.2,
-        -0.4
+        0.4
        ]
       },
       "dur": 6,
@@ -124179,9 +125014,9 @@
         ]
        },
        "from": [
-        18,
+        -10.7,
         4,
-        26
+        -29.8
        ],
        "look": {
         "x": -852,
@@ -124195,9 +125030,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
+        6.2,
         0,
-        -6
+        7.9
        ]
       },
       "dur": 5,
@@ -124214,9 +125049,9 @@
         "spawn": "emma"
        },
        "from": [
-        -1,
         1.5,
-        2
+        1.5,
+        -1.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -124622,9 +125457,9 @@
         ]
        },
        "from": [
-        15,
+        26.2,
         3,
-        22
+        -4.9
        ],
        "look": {
         "x": -969,
@@ -124638,9 +125473,9 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        -7,
         0,
-        -5
+        3.5
        ]
       },
       "dur": 5,
@@ -124652,9 +125487,9 @@
         "spawn": "wd_jones"
        },
        "from": [
-        -0.9,
+        1.3,
         1.5,
-        1.8
+        1.5
        ],
        "look": {
         "spawn": "wd_jones"
@@ -124874,9 +125709,9 @@
         ]
        },
        "from": [
-        12,
+        -14.3,
         2.4,
-        18
+        16.2
        ],
        "look": {
         "x": -480,
@@ -124890,9 +125725,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        2.8,
         0,
-        -4
+        -4.9
        ]
       },
       "dur": 5,
@@ -124989,9 +125824,9 @@
         ]
        },
        "from": [
-        -10,
+        -16.1,
         1.7,
-        14
+        -6
        ],
        "look": {
         "spawn": "jessup"
@@ -125012,9 +125847,9 @@
         "spawn": "jessup"
        },
        "from": [
-        -1,
+        -2,
         1.5,
-        1.8
+        -0.5
        ],
        "look": {
         "spawn": "jessup"
@@ -125046,9 +125881,9 @@
         ]
        },
        "from": [
-        20,
+        -23.8,
         10,
-        30
+        27.1
        ],
        "look": {
         "x": -480,
@@ -125313,9 +126148,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.8,
+        0.9,
         1.4,
-        1.5
+        1.4
        ],
        "look": {
         "spawn": "bonnie"
@@ -125583,9 +126418,9 @@
         ]
        },
        "from": [
-        -4,
+        -4.2,
         1.6,
-        7
+        6.9
        ],
        "look": {
         "spawn": "nell"
@@ -125618,9 +126453,9 @@
         ]
        },
        "from": [
-        10,
+        9.7,
         2,
-        12
+        12.2
        ],
        "look": {
         "x": -777,
@@ -126217,9 +127052,9 @@
         ]
        },
        "from": [
-        22,
+        32.7,
         3,
-        28
+        -14
        ],
        "look": {
         "x": -1350,
@@ -126233,9 +127068,9 @@
        },
        "fov": 42,
        "move": [
-        -9,
+        -10.1,
         0,
-        -8
+        6.6
        ]
       },
       "dur": 5,
@@ -126260,9 +127095,9 @@
         "spawn": "blanche"
        },
        "from": [
-        -0.8,
+        1.4,
         1.5,
-        1.7
+        1.2
        ],
        "look": {
         "spawn": "blanche"
@@ -126565,9 +127400,9 @@
         ]
        },
        "from": [
-        20,
+        26,
         5,
-        26
+        -20
        ],
        "look": {
         "x": -1700,
@@ -126582,9 +127417,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
+        -6,
         0,
-        -6
+        8
        ]
       },
       "dur": 5,
@@ -126728,9 +127563,9 @@
         ]
        },
        "from": [
-        26,
+        30,
         6,
-        30
+        -26
        ],
        "look": {
         "spawn": "tuttle",
@@ -126756,9 +127591,9 @@
         "spawn": "buck"
        },
        "from": [
-        -0.8,
+        1.6,
         1.5,
-        1.6
+        0.8
        ],
        "look": {
         "spawn": "buck"
@@ -128554,9 +129389,9 @@
         ]
        },
        "from": [
-        14,
+        -10.3,
         2.4,
-        20
+        22.1
        ],
        "look": {
         "x": 1554,
@@ -128570,9 +129405,9 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        1.3,
         0,
-        -5
+        -7.7
        ]
       },
       "dur": 5,
@@ -128740,9 +129575,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        2,
+        -2.5,
         1.3,
-        4
+        3.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -128774,9 +129609,9 @@
         ]
        },
        "from": [
-        30,
+        -17.9,
         10,
-        38
+        45
        ],
        "look": {
         "x": 1554,
@@ -128992,9 +129827,9 @@
         ]
        },
        "from": [
-        -10,
+        -17.1,
         3,
-        14
+        -1.7
        ],
        "look": {
         "x": 1554,
@@ -129037,9 +129872,9 @@
         ]
        },
        "from": [
-        24,
+        -14,
         7,
-        30
+        35.8
        ],
        "look": {
         "x": 1554,
@@ -129053,9 +129888,9 @@
        },
        "fov": 42,
        "move": [
-        0,
+        -5.2,
         4,
-        6
+        3
        ]
       },
       "dur": 6,
@@ -130056,9 +130891,9 @@
         ]
        },
        "from": [
-        10,
+        -8.9,
         2,
-        16
+        16.7
        ],
        "look": {
         "x": 1920,
@@ -130072,9 +130907,9 @@
        },
        "fov": 36,
        "move": [
-        0,
+        -4.3,
         2,
-        5
+        2.5
        ]
       },
       "dur": 6,
@@ -130165,9 +131000,9 @@
         ]
        },
        "from": [
-        12,
+        18,
         2,
-        18
+        -12
        ],
        "look": {
         "x": -87,
@@ -130183,7 +131018,7 @@
        "move": [
         -4,
         0,
-        -4
+        4
        ]
       },
       "dur": 4,
@@ -130200,18 +131035,18 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.5,
+        1.3,
         1.4,
-        1.3
+        0.5
        ],
        "look": {
         "spawn": "bonnie"
        },
        "fov": 28,
        "move": [
+        -0.2,
         0,
-        0,
-        -0.2
+        0
        ]
       },
       "dur": 5,
@@ -130297,9 +131132,9 @@
         ]
        },
        "from": [
-        -5,
+        11,
         3,
-        11
+        5
        ],
        "look": {
         "x": 288,
@@ -130328,9 +131163,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.8,
+        1.5,
         1.3,
-        1.5
+        0.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -130764,9 +131599,9 @@
         "spawn": "opal"
        },
        "from": [
-        -1,
+        1.7,
         1.4,
-        1.7
+        1
        ],
        "look": {
         "spawn": "opal"
@@ -130787,9 +131622,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        0.7,
         1.4,
-        1.4
+        1.4,
+        -0.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -131301,9 +132136,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -1.1,
+        -1.8,
         1.5,
-        1.8
+        -1.1
        ],
        "look": {
         "spawn": "clyde"
@@ -132071,9 +132906,9 @@
         ]
        },
        "from": [
-        14,
+        19.7,
         3,
-        20
+        -14.4
        ],
        "look": {
         "x": 935,
@@ -132088,9 +132923,9 @@
        },
        "fov": 42,
        "move": [
-        -5,
+        -3.9,
         0,
-        -4
+        5.1
        ]
       },
       "dur": 5,
@@ -132102,18 +132937,18 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.8,
+        1.5,
         1.4,
-        1.5
+        0.8
        ],
        "look": {
         "spawn": "bonnie"
        },
        "fov": 28,
        "move": [
+        -0.2,
         0,
-        0,
-        -0.2
+        0
        ]
       },
       "dur": 6,
@@ -132557,9 +133392,9 @@
         ]
        },
        "from": [
-        9,
+        -14.3,
         2,
-        13
+        -6.8
        ],
        "look": {
         "x": -839,
@@ -132573,9 +133408,9 @@
        },
        "fov": 42,
        "move": [
-        -3,
+        4.6,
         0,
-        -4
+        2
        ]
       },
       "dur": 4,
@@ -132592,9 +133427,9 @@
         "spawn": "mrs_pritch"
        },
        "from": [
-        -0.8,
+        -0.1,
         1.5,
-        1.6
+        -1.8
        ],
        "look": {
         "spawn": "mrs_pritch"
@@ -133106,9 +133941,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.8,
+        -1.6,
         1.3,
-        1.4
+        0
        ],
        "look": {
         "spawn": "bonnie"
@@ -133148,9 +133983,9 @@
         ]
        },
        "from": [
-        26,
+        -16.4,
         10,
-        34
+        39.5
        ],
        "look": {
         "x": -1045,
@@ -133164,9 +133999,9 @@
        },
        "fov": 42,
        "move": [
-        6,
+        -3.9,
         4,
-        8
+        9.2
        ]
       },
       "dur": 5,
@@ -133244,9 +134079,9 @@
         ]
        },
        "from": [
-        13,
+        -20.8,
         2.4,
-        18
+        7.9
        ],
        "look": {
         "x": 1911,
@@ -133260,9 +134095,9 @@
        },
        "fov": 42,
        "move": [
-        -5,
+        5.2,
         0,
-        -4
+        -3.8
        ]
       },
       "dur": 4,
@@ -133274,9 +134109,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.5,
+        -0.9,
         1.6,
-        1.1
+        -0.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -133292,7 +134127,7 @@
       "lines": [
        [
         "bonnie",
-        "The ceiling had fourteen boards. Then it had water in it. Then there was somebody up there writing."
+        "That ceiling has fourteen boards. Now it's got water in it. Now there's somebody up there, writing."
        ]
       ]
      }
@@ -134401,9 +135236,9 @@
         ]
        },
        "from": [
-        12,
+        -1.4,
         3,
-        18
+        -21.6
        ],
        "look": {
         "x": 1375,
@@ -134417,9 +135252,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        1.5,
         0,
-        -4
+        5.5
        ]
       },
       "dur": 5,
@@ -134436,9 +135271,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.7,
+        1.3,
         1.4,
-        1.3
+        -0.8
        ],
        "look": {
         "spawn": "bonnie"
@@ -135132,9 +135967,9 @@
         ]
        },
        "from": [
-        14,
+        -10.3,
         3,
-        20
+        22.1
        ],
        "look": {
         "x": -1430,
@@ -135149,9 +135984,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        1.5,
         0,
-        -4
+        -5.5
        ]
       },
       "dur": 5,
@@ -135176,9 +136011,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.8,
+        -1.7,
         1.3,
-        1.5
+        0.1
        ],
        "look": {
         "spawn": "bonnie"
@@ -135321,9 +136156,9 @@
         ]
        },
        "from": [
-        20,
+        14.3,
         4,
-        28
+        -31.3
        ],
        "look": {
         "x": 578,
@@ -135338,9 +136173,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
+        -2.9,
         0,
-        -8
+        10.9
        ]
       },
       "dur": 5,
@@ -135365,9 +136200,9 @@
         "spawn": "blanche"
        },
        "from": [
-        -0.8,
+        1.7,
         1.5,
-        1.5
+        -0.1
        ],
        "look": {
         "spawn": "blanche"
@@ -135868,9 +136703,9 @@
         ]
        },
        "from": [
-        26,
+        16.5,
         8,
-        34
+        -39.5
        ],
        "look": {
         "x": 578,
@@ -135885,9 +136720,9 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        -2.2,
         -3,
-        -6
+        8.2
        ]
       },
       "dur": 4,
@@ -135899,9 +136734,9 @@
         "spawn": "coyle"
        },
        "from": [
-        -0.8,
+        2,
         1.6,
-        1.8
+        -0.2
        ],
        "look": {
         "spawn": "coyle"
@@ -136195,9 +137030,9 @@
         ]
        },
        "from": [
-        -7,
+        13,
         1.5,
-        11
+        0.6
        ],
        "look": {
         "spawn": "buck"
@@ -136218,9 +137053,9 @@
         "spawn": "clyde"
        },
        "from": [
-        0.6,
+        0.8,
         1.5,
-        1.3
+        -1.2
        ],
        "look": {
         "spawn": "clyde"
@@ -136611,7 +137446,7 @@
       "lines": [
        [
         "clyde",
-        "There was a dance floor once, and a Ferris wheel. You could still see where the horses went round."
+        "There was a dance floor here once, and a Ferris wheel. You can still see where the horses went round."
        ]
       ]
      },
@@ -137661,9 +138496,9 @@
         ]
        },
        "from": [
-        14,
+        -14,
         4,
-        22
+        -22
        ],
        "look": {
         "x": -37,
@@ -137678,9 +138513,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        4,
         0,
-        -4
+        4
        ]
       },
       "dur": 6,
@@ -138176,9 +139011,9 @@
         ]
        },
        "from": [
-        13,
+        22.1,
         2.2,
-        18
+        -2.3
        ],
        "look": {
         "spawn": "cumie"
@@ -138207,7 +139042,7 @@
         "spawn": "henry_b"
        },
        "from": [
-        -1,
+        1,
         1.5,
         1.7
        ],
@@ -138815,9 +139650,9 @@
         ]
        },
        "from": [
-        9,
+        16.6,
         1.2,
-        14
+        -0.8
        ],
        "look": {
         "x": -577,
@@ -139022,9 +139857,9 @@
         ]
        },
        "from": [
-        11,
+        7.5,
         2,
-        15
+        -17
        ],
        "look": {
         "x": 620,
@@ -139038,9 +139873,9 @@
        },
        "fov": 36,
        "move": [
-        -3,
+        -1.1,
         0,
-        -3
+        4.1
        ]
       },
       "dur": 5,
@@ -139065,18 +139900,18 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.7,
+        1.5,
         1.4,
-        1.3
+        0
        ],
        "look": {
         "spawn": "clyde"
        },
        "fov": 26,
        "move": [
+        -0.2,
         0,
-        0,
-        -0.2
+        0.1
        ]
       },
       "dur": 5,
@@ -139588,9 +140423,9 @@
         ]
        },
        "from": [
-        34,
+        -34,
         3,
-        44
+        -44
        ],
        "look": {
         "x": 275,
@@ -139605,9 +140440,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
+        8,
         0,
-        -6
+        6
        ]
       },
       "dur": 6,
@@ -140435,9 +141270,9 @@
         ]
        },
        "from": [
-        13,
+        -2.3,
         2.2,
-        18
+        -22.1
        ],
        "look": {
         "x": -240,
@@ -140451,9 +141286,9 @@
        },
        "fov": 38,
        "move": [
-        -4,
+        2,
         0,
-        -3
+        4.6
        ]
       },
       "dur": 5,
@@ -140482,18 +141317,18 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.6,
+        1.1,
         1.5,
-        1.2
+        -0.7
        ],
        "look": {
         "spawn": "clyde"
        },
        "fov": 26,
        "move": [
+        -0.1,
         0,
-        0,
-        -0.2
+        0.2
        ]
       },
       "dur": 6,
@@ -142199,9 +143034,9 @@
         ]
        },
        "from": [
-        24,
+        -15.4,
         4,
-        30
+        -35.2
        ],
        "look": {
         "spawn": "hamer_c"
@@ -142234,18 +143069,18 @@
         "spawn": "hamer_c"
        },
        "from": [
-        -1,
+        1.5,
         1.6,
-        2
+        -1.7
        ],
        "look": {
         "spawn": "hamer_c"
        },
        "fov": 26,
        "move": [
+        -0.1,
         0,
-        0,
-        -0.4
+        0.4
        ]
       },
       "dur": 5,
@@ -142903,12 +143738,12 @@
     "type": "dialogue",
     "lines": [
      [
-      "clyde",
-      "\"Take\" them, he heard. We'd said it a dozen times. Take them for a ride. Take their hats. Give them a scare and five dollars."
+      "bonnie",
+      "Take them for a ride, he means. Take their hats, give them a scare and five dollars."
      ],
      [
       "clyde",
-      "Henry never took anybody for a ride. Nobody'd told him it was a joke."
+      "Henry? ...Bonnie, he's never taken anybody for a ride. Did nobody tell him that's a joke?"
      ]
     ]
    },
@@ -143506,9 +144341,9 @@
         ]
        },
        "from": [
-        20,
+        -30.3,
         5,
-        26
+        12.6
        ],
        "look": {
         "x": 825,
@@ -143523,9 +144358,9 @@
        },
        "fov": 42,
        "move": [
-        -7,
+        7.6,
         0,
-        -6
+        -5.2
        ]
       },
       "dur": 5,
@@ -143542,9 +144377,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.8,
+        -1.2,
         1.4,
-        1.5
+        -1.2
        ],
        "look": {
         "spawn": "clyde"
@@ -143728,9 +144563,9 @@
         ]
        },
        "from": [
-        12,
+        -18.6,
         1.7,
-        16
+        7.4
        ],
        "look": {
         "spawn": "boyle"
@@ -143822,9 +144657,9 @@
         ]
        },
        "from": [
-        26,
+        -35.7,
         8,
-        30
+        17.3
        ],
        "look": {
         "x": 825,
@@ -143848,9 +144683,9 @@
         "spawn": "boyle"
        },
        "from": [
-        -0.8,
+        -1.2,
         1.4,
-        1.5
+        -1.2
        ],
        "look": {
         "spawn": "boyle"
@@ -144512,9 +145347,9 @@
         ]
        },
        "from": [
-        15,
+        -20,
         3,
-        20
+        15
        ],
        "look": {
         "spawn": "boyle2"
@@ -145160,9 +145995,9 @@
         ]
        },
        "from": [
-        20,
+        -12.1,
         4,
-        28
+        -32.2
        ],
        "look": {
         "x": -852,
@@ -145176,9 +146011,9 @@
        },
        "fov": 42,
        "move": [
-        -8,
+        6.2,
         0,
-        -6
+        7.9
        ]
       },
       "dur": 5,
@@ -145190,9 +146025,9 @@
         "spawn": "emma"
        },
        "from": [
-        -1,
         1.4,
-        1.8
+        1.4,
+        -1.5
        ],
        "look": {
         "spawn": "emma"
@@ -145876,18 +146711,18 @@
         ]
        },
        "from": [
-        6,
+        -3.2,
         1.6,
-        10
+        -11.2
        ],
        "look": {
         "spawn": "emma"
        },
        "fov": 32,
        "move": [
-        0,
+        1.6,
         2,
-        6
+        -5.8
        ]
       },
       "dur": 7,
@@ -145975,9 +146810,9 @@
         ]
        },
        "from": [
-        15,
+        -25.7,
         3,
-        21
+        2.5
        ],
        "look": {
         "x": 1458,
@@ -145992,16 +146827,16 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        8.2,
         0,
-        -6
+        -2.2
        ]
       },
       "dur": 6,
       "lines": [
        [
         "bonnie",
-        "It had stood empty since John Cole's people died in it. I put bluebonnets in a coffee can. You never saw a man look at a coffee can the way he looked at that one."
+        "It's stood empty since John Cole's people died in it. I've put bluebonnets in a coffee can. Look at him. You never saw a man look at a coffee can like that."
        ]
       ]
      },
@@ -146011,9 +146846,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -1,
+        -1.2,
         1.5,
-        2
+        -1.9
        ],
        "look": {
         "spawn": "clyde"
@@ -146456,9 +147291,9 @@
         ]
        },
        "from": [
-        9,
+        -15.8,
         2,
-        13
+        1.3
        ],
        "look": {
         "x": 1458,
@@ -146473,9 +147308,9 @@
        },
        "fov": 42,
        "move": [
-        -3,
+        5,
         0,
-        -4
+        -0.6
        ]
       },
       "dur": 4,
@@ -146992,9 +147827,9 @@
         ]
        },
        "from": [
-        12,
+        16,
         2.4,
-        17
+        13.3
        ],
        "look": {
         "spawn": "henry_w"
@@ -147015,9 +147850,9 @@
         "spawn": "henry_w"
        },
        "from": [
-        -0.8,
+        -0.4,
         1.5,
-        1.5
+        1.7
        ],
        "look": {
         "spawn": "henry_w"
@@ -147028,7 +147863,7 @@
       "lines": [
        [
         "henry_w",
-        "Mr. Barrow never did look back for me but the once. I counted on it. I counted on him looking."
+        "That's right, Mr. Barrow. You go on round. ...Don't look back. You only ever look back the once."
        ]
       ]
      }
@@ -147047,7 +147882,7 @@
     "lines": [
      [
       "henry_w",
-      "He'd said I owed him. Well. I expect this is me not paying."
+      "He says I owe him. Well. I expect this is me not paying."
      ]
     ],
     "with": "henry_w"
@@ -147065,7 +147900,7 @@
     "lines": [
      [
       "henry_w",
-      "He'd said, everybody goes. In the fog. He never even asked my name first."
+      "Everybody goes, he said. In the fog. He never even asked my name."
      ]
     ],
     "with": "henry_w"
@@ -147269,9 +148104,9 @@
         ]
        },
        "from": [
-        9,
+        13,
         2,
-        13
+        -9
        ],
        "look": {
         "spawn": "hamer"
@@ -147304,18 +148139,18 @@
         "spawn": "ivy_c"
        },
        "from": [
-        -0.8,
+        1.5,
         1.4,
-        1.5
+        0.8
        ],
        "look": {
         "spawn": "ivy_c"
        },
        "fov": 28,
        "move": [
+        -0.2,
         0,
-        0,
-        -0.2
+        0
        ]
       },
       "dur": 6,
@@ -147757,9 +148592,9 @@
         ]
        },
        "from": [
-        7,
+        -12.2,
         1.7,
-        10
+        1.1
        ],
        "look": {
         "spawn": "ava_n"
@@ -147788,18 +148623,18 @@
         "spawn": "ava_n"
        },
        "from": [
-        -0.7,
+        -0.9,
         1.5,
-        1.4
+        -1.3
        ],
        "look": {
         "spawn": "ava_n"
        },
        "fov": 28,
        "move": [
+        0.2,
         0,
-        0,
-        -0.2
+        0.1
        ]
       },
       "dur": 7,
@@ -147992,9 +148827,9 @@
         ]
        },
        "from": [
-        -5,
+        -4.4,
         1.6,
-        8
+        -8.3
        ],
        "look": {
         "x": 1458,
@@ -148009,9 +148844,9 @@
        },
        "fov": 34,
        "move": [
-        0,
+        -6.9,
         2,
-        8
+        -4
        ]
       },
       "dur": 7,
@@ -148110,9 +148945,9 @@
         ]
        },
        "from": [
-        16,
+        -28.8,
         5,
-        24
+        1.9
        ],
        "look": {
         "x": 1458,
@@ -148127,9 +148962,9 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        8.2,
         -2,
-        -6
+        -2.2
        ]
       },
       "dur": 5,
@@ -148141,9 +148976,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.7,
+        -0.9,
         1.4,
-        1.4
+        -1.3
        ],
        "look": {
         "spawn": "clyde"
@@ -149181,9 +150016,9 @@
         ]
        },
        "from": [
-        14,
+        -13.9,
         3,
-        20
+        -20
        ],
        "look": {
         "x": 1530,
@@ -149197,9 +150032,9 @@
        },
        "fov": 42,
        "move": [
-        -6,
+        6,
         0,
-        -4
+        4
        ]
       },
       "dur": 6,
@@ -149216,9 +150051,9 @@
         "spawn": "purvis"
        },
        "from": [
-        -0.8,
+        0.8,
         1.5,
-        1.6
+        -1.6
        ],
        "look": {
         "spawn": "purvis"
@@ -149536,18 +150371,18 @@
         ]
        },
        "from": [
-        13,
+        -12.2,
         3,
-        19
+        -19.5
        ],
        "look": {
         "spawn": "emma"
        },
        "fov": 34,
        "move": [
-        -4,
+        3.8,
         0,
-        -4
+        4.2
        ]
       },
       "dur": 8,
@@ -149608,18 +150443,18 @@
         ]
        },
        "from": [
-        13,
+        -12.2,
         3,
-        19
+        -19.5
        ],
        "look": {
         "spawn": "emma"
        },
        "fov": 34,
        "move": [
-        -4,
+        3.8,
         0,
-        -4
+        4.2
        ]
       },
       "dur": 8,
@@ -149684,18 +150519,18 @@
         ]
        },
        "from": [
-        13,
+        -12.2,
         3,
-        19
+        -19.5
        ],
        "look": {
         "spawn": "emma"
        },
        "fov": 34,
        "move": [
-        -4,
+        3.8,
         0,
-        -4
+        4.2
        ]
       },
       "dur": 8,
@@ -149751,9 +150586,9 @@
         ]
        },
        "from": [
-        11,
+        -11.5,
         2.4,
-        16
+        -15.6
        ],
        "look": {
         "spawn": "cumie"
@@ -149781,9 +150616,9 @@
         ]
        },
        "from": [
-        30,
+        -30,
         6,
-        40
+        -40
        ],
        "look": {
         "x": 275,
@@ -149798,9 +150633,9 @@
        },
        "fov": 42,
        "move": [
-        -10,
+        10,
         0,
-        -8
+        8
        ]
       },
       "dur": 7,
@@ -150026,9 +150861,9 @@
         ]
        },
        "from": [
-        12,
+        -20.7,
         2.6,
-        17
+        1.9
        ],
        "look": {
         "x": 1458,
@@ -150043,9 +150878,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        5.5,
         0,
-        -4
+        -1.5
        ]
       },
       "dur": 5,
@@ -150066,18 +150901,18 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.7,
+        -0.9,
         1.5,
-        1.4
+        -1.3
        ],
        "look": {
         "spawn": "clyde"
        },
        "fov": 28,
        "move": [
+        0.2,
         0,
-        0,
-        -0.2
+        0.1
        ]
       },
       "dur": 5,
@@ -152458,9 +153293,9 @@
         ]
        },
        "from": [
-        12,
+        -14.3,
         2.4,
-        18
+        16.2
        ],
        "look": {
         "x": -480,
@@ -152474,9 +153309,9 @@
        },
        "fov": 42,
        "move": [
-        -4,
+        2.8,
         0,
-        -4
+        -4.9
        ]
       },
       "dur": 5,
@@ -152493,9 +153328,9 @@
         "spawn": "pie_man"
        },
        "from": [
-        -0.9,
+        -1.9,
         1.5,
-        1.7
+        -0.4
        ],
        "look": {
         "spawn": "pie_man"
@@ -152954,9 +153789,9 @@
         "spawn": "hamer"
        },
        "from": [
-        -1,
+        1.1,
         1.5,
-        1.9
+        -1.9
        ],
        "look": {
         "spawn": "hamer"
@@ -152965,7 +153800,7 @@
        "move": [
         0,
         0,
-        -0.2
+        0.2
        ]
       },
       "dur": 7,
@@ -152990,9 +153825,9 @@
         "spawn": "clyde"
        },
        "from": [
-        -0.7,
+        -1.4,
         1.5,
-        1.4
+        -0.7
        ],
        "look": {
         "spawn": "bonnie"
@@ -153079,9 +153914,9 @@
         ]
        },
        "from": [
-        16,
+        22,
         3,
-        22
+        -16
        ],
        "look": {
         "x": -87,
@@ -153097,7 +153932,7 @@
        "move": [
         10,
         6,
-        10
+        -10
        ]
       },
       "dur": 6,
@@ -153144,9 +153979,9 @@
         "spawn": "emma"
        },
        "from": [
-        -0.7,
+        0.8,
         1.5,
-        1.5
+        -1.5
        ],
        "look": {
         "spawn": "emma"
@@ -153167,9 +154002,9 @@
         "spawn": "hamer"
        },
        "from": [
-        -1,
+        1.1,
         1.6,
-        1.8
+        -1.8
        ],
        "look": {
         "spawn": "hamer"
@@ -153178,7 +154013,7 @@
        "move": [
         0,
         0,
-        -0.2
+        0.2
        ]
       },
       "dur": 7,
@@ -153270,9 +154105,9 @@
         ]
        },
        "from": [
-        14,
+        -8.4,
         3,
-        20
+        -22.9
        ],
        "look": {
         "x": 330,
@@ -153286,9 +154121,9 @@
        },
        "fov": 42,
        "move": [
-        -5,
+        3.5,
         0,
-        -5
+        6.1
        ]
       },
       "dur": 6,
@@ -153305,9 +154140,9 @@
         "spawn": "bonnie"
        },
        "from": [
-        -0.9,
+        1.3,
         1.5,
-        1.7
+        -1.4
        ],
        "look": {
         "spawn": "bonnie"
@@ -153754,18 +154589,18 @@
         "spawn": "clyde"
        },
        "from": [
-        0.4,
+        0.2,
         1.55,
-        2.1
+        -2.1
        ],
        "look": {
         "spawn": "clyde"
        },
        "fov": 32,
        "move": [
+        -0.1,
         0,
-        0,
-        -0.4
+        0.4
        ]
       },
       "dur": 5,
@@ -153797,9 +154632,9 @@
         ]
        },
        "from": [
-        10,
+        -5.8,
         2.4,
-        15
+        -17.1
        ],
        "look": {
         "x": 330,
@@ -153814,9 +154649,9 @@
        },
        "fov": 36,
        "move": [
-        8,
+        -4.6,
         3,
-        12
+        -13.7
        ]
       },
       "dur": 9,

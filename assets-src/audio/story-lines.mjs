@@ -16,7 +16,8 @@ for (const m of read('missions').filter(m => m.id.startsWith('st_')).sort((a, b)
         if (!Array.isArray(l) || typeof l[1] !== 'string') continue;
         const file = lineId(l[1]) + '.wav', text = l[1].trim();
         if (seen.has(file)) { if (seen.get(file).who !== l[0]) seen.get(file).also = l[0]; continue; }
-        const e = { file, who: l[0], text, scene: now || '' }; if (/[{}<>%]/.test(text)) e.placeholder = true;
+        // "Bonnie Parker" is her voice over the pictures of the opening: the same person, close to the microphone, talking to nobody in particular.
+        const over = l[0] === 'Bonnie Parker', e = { file, who: over ? 'bonnie' : l[0], text, scene: now || '' }; if (over) e.over = true; if (/[{}<>%]/.test(text)) e.placeholder = true;
         if (fs.existsSync(path.join(REC, file))) e.done = true; seen.set(file, e); lines.push(e); all++; chars += text.length;
       } else walk(v, now);
     }

@@ -267,8 +267,8 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
     lusk: Yes sir. It's my first Easter on the job. I'm getting married on the thirteenth, did I tell you?
     weldon: Twice since Fort Worth.`,{fov:34}),
    shot('@clyde',[.7,1.3,1.3],'@clyde',4,`clyde: Two of them. They're not even- all right. Let's take them.`,{near:'grapevine_road',fov:28})],{music:'tension',spawn:[ped('weldon','deputy',R('grapevine_road',22,2),{name:'Patrolman Tom Weldon',faction:'civilian',behavior:'scripted',essential:true}),ped('lusk','deputy',R('grapevine_road',26,3),{name:'Patrolman Howard Lusk',faction:'civilian',behavior:'scripted',essential:true}),parked('moto1','motorcycle','grapevine_road',23),parked('moto2','motorcycle','grapevine_road',27)]}),
-  talk(`clyde: "Take" them, he heard. We'd said it a dozen times. Take them for a ride. Take their hats. Give them a scare and five dollars.
-   clyde: Henry never took anybody for a ride. Nobody'd told him it was a joke.`),
+  talk(`bonnie: Take them for a ride, he means. Take their hats, give them a scare and five dollars.
+   clyde: Henry? ...Bonnie, he's never taken anybody for a ride. Did nobody tell him that's a joke?`),
   pick('Henry has the rifle up. There is about one second.',[
    ['shout','"HENRY, NO!"','',{st_easter_shout:true}],
    ['run','Knock the barrel up','',{st_easter_run:true}],

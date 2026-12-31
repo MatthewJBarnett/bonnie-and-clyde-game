@@ -67,7 +67,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
  setup:{hour:8,weather:'fog',heat:0,character:'clyde',teleport:'ozark_cabin'},
  stages:[
   cut('1 October 1932',[
-   shot('ozark_cabin',[-16,3,22],'ozark_cabin',5,`clyde: We'd slept nineteen nights in that Ford. She never complained but the once, and that was to the Ford.`,{to:[6,0,-5]}),
+   shot('ozark_cabin',[-16,3,22],'ozark_cabin',5,`clyde: That's nineteen nights we've slept in this Ford. You only complained the once, and that was to the Ford.`,{to:[6,0,-5]}),
    shot('@bonnie',[.6,1.2,1.4],'@bonnie',4,`bonnie: What's today?
     clyde: Saturday.
     bonnie: That's all it is?

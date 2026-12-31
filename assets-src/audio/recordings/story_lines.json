@@ -1,23 +1,116 @@
 {
- "lines": 1796,
- "characters": 83927,
+ "lines": 1810,
+ "characters": 84812,
  "missions": [
   {
    "mission": "st_01_hot_chocolate",
    "title": "Hot Chocolate",
-   "characters": 3738,
+   "characters": 4653,
    "lines": [
     {
-     "file": "vo_0a78d24e.wav",
+     "file": "vo_02a29dfe.wav",
      "who": "bonnie",
-     "text": "Three months since Wall Street fell down, and in Dallas the only thing anybody ordered was coffee.",
+     "text": "This is the side of the river they don't put on the postcard.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_3a146cfa.wav",
+     "who": "bonnie",
+     "text": "I live here. You get used to it. That's the trouble with it.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_e46af0f5.wav",
+     "who": "bonnie",
+     "text": "When the wind comes off the cement works, you dust the plate before you put the supper on.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_64695a01.wav",
+     "who": "bonnie",
+     "text": "Fridays, the chapel gives out bread.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_8cfe554e.wav",
+     "who": "bonnie",
+     "text": "I know half that line. We look at our shoes, so as to be polite.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_7f81c46d.wav",
+     "who": "cumie",
+     "text": "Clyde Barrow! Supper! I'm not going to call you twice, and this is the third time!",
      "scene": "Hot Chocolate"
     },
     {
-     "file": "vo_382f06d1.wav",
-     "who": "bonnie",
-     "text": "You can sit a long time over one cup, if you're ashamed to go home.",
+     "file": "vo_86545f76.wav",
+     "who": "clyde",
+     "text": "One minute, Mama! She's just about to tell me what's wrong with her!",
      "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_fe0fbc25.wav",
+     "who": "henry_b",
+     "text": "It's a car, son.",
+     "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_fb0192ae.wav",
+     "who": "clyde",
+     "text": "Hear that, Pop? That little tick? Nobody's been listening to her, that's all that is.",
+     "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_0d5ca15b.wav",
+     "who": "cumie",
+     "text": "And leave Buck's plate where it is. The county's feeding him, but it's still his plate.",
+     "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_a386b761.wav",
+     "who": "dep_road",
+     "text": "They sent you all the way up from Austin for one car thief, Captain Hamer?",
+     "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_7f5e8ca0.wav",
+     "who": "hamer",
+     "text": "What does he drive?",
+     "scene": "Hot Chocolate"
+    },
+    {
+     "file": "vo_af4b5296.wav",
+     "who": "bonnie",
+     "text": "Over the bridge, the bank has shut. There's a card in the door. People read it twice, in case it changes its mind.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_a9e6e019.wav",
+     "who": "bonnie",
+     "text": "Three months since Wall Street fell down, and in Dallas the only thing anybody orders is coffee.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_9d268a77.wav",
+     "who": "bonnie",
+     "text": "That's me, with the pot. Bonnie Parker. I'm nineteen, I write poems, and my feet hurt.",
+     "scene": "Hot Chocolate",
+     "over": true
+    },
+    {
+     "file": "vo_293aed48.wav",
+     "who": "bonnie",
+     "text": "Nothing ever happens in Dallas in January.",
+     "scene": "Hot Chocolate",
+     "over": true
     },
     {
      "file": "vo_71452d6e.wav",
@@ -2347,12 +2440,12 @@
   {
    "mission": "st_08_birthday",
    "title": "Twenty-Two",
-   "characters": 1956,
+   "characters": 1959,
    "lines": [
     {
-     "file": "vo_3df84399.wav",
+     "file": "vo_71d08f0e.wav",
      "who": "clyde",
-     "text": "We'd slept nineteen nights in that Ford. She never complained but the once, and that was to the Ford.",
+     "text": "That's nineteen nights we've slept in this Ford. You only complained the once, and that was to the Ford.",
      "scene": "Twenty-Two"
     },
     {
@@ -5302,9 +5395,9 @@
    "characters": 2634,
    "lines": [
     {
-     "file": "vo_6c7c354a.wav",
+     "file": "vo_796c4221.wav",
      "who": "bonnie",
-     "text": "The ceiling had fourteen boards. Then it had water in it. Then there was somebody up there writing.",
+     "text": "That ceiling has fourteen boards. Now it's got water in it. Now there's somebody up there, writing.",
      "scene": "Burn Salve"
     },
     {
@@ -6184,12 +6277,12 @@
   {
    "mission": "st_23_dexfield_park",
    "title": "Dexfield Park",
-   "characters": 2640,
+   "characters": 2643,
    "lines": [
     {
-     "file": "vo_03f54ca6.wav",
+     "file": "vo_c2d7e749.wav",
      "who": "clyde",
-     "text": "There was a dance floor once, and a Ferris wheel. You could still see where the horses went round.",
+     "text": "There was a dance floor here once, and a Ferris wheel. You can still see where the horses went round.",
      "scene": "Dexfield Park"
     },
     {
@@ -7826,7 +7919,7 @@
   {
    "mission": "st_29_easter",
    "title": "Easter Sunday",
-   "characters": 1973,
+   "characters": 1952,
    "lines": [
     {
      "file": "vo_96524f8f.wav",
@@ -7961,15 +8054,15 @@
      "scene": "Easter Sunday"
     },
     {
-     "file": "vo_195260ed.wav",
-     "who": "clyde",
-     "text": "\"Take\" them, he heard. We'd said it a dozen times. Take them for a ride. Take their hats. Give them a scare and five dollars.",
+     "file": "vo_995d79cc.wav",
+     "who": "bonnie",
+     "text": "Take them for a ride, he means. Take their hats, give them a scare and five dollars.",
      "scene": "Easter Sunday"
     },
     {
-     "file": "vo_b205c45d.wav",
+     "file": "vo_3e38bdc2.wav",
      "who": "clyde",
-     "text": "Henry never took anybody for a ride. Nobody'd told him it was a joke.",
+     "text": "Henry? ...Bonnie, he's never taken anybody for a ride. Did nobody tell him that's a joke?",
      "scene": "Easter Sunday"
     },
     {
@@ -8801,12 +8894,12 @@
   {
    "mission": "st_32_black_lake",
    "title": "A House with a Porch",
-   "characters": 4806,
+   "characters": 4791,
    "lines": [
     {
-     "file": "vo_286a1df4.wav",
+     "file": "vo_551eca7c.wav",
      "who": "bonnie",
-     "text": "It had stood empty since John Cole's people died in it. I put bluebonnets in a coffee can. You never saw a man look at a coffee can the way he looked at that one.",
+     "text": "It's stood empty since John Cole's people died in it. I've put bluebonnets in a coffee can. Look at him. You never saw a man look at a coffee can like that.",
      "scene": "A House with a Porch"
     },
     {
@@ -9134,21 +9227,21 @@
      "scene": "A House with a Porch"
     },
     {
-     "file": "vo_a2344c46.wav",
+     "file": "vo_a85e7a7b.wav",
      "who": "henry_w",
-     "text": "Mr. Barrow never did look back for me but the once. I counted on it. I counted on him looking.",
+     "text": "That's right, Mr. Barrow. You go on round. ...Don't look back. You only ever look back the once.",
      "scene": "A House with a Porch"
     },
     {
-     "file": "vo_30f5c10d.wav",
+     "file": "vo_4e439cb9.wav",
      "who": "henry_w",
-     "text": "He'd said I owed him. Well. I expect this is me not paying.",
+     "text": "He says I owe him. Well. I expect this is me not paying.",
      "scene": "A House with a Porch"
     },
     {
-     "file": "vo_abd2d95b.wav",
+     "file": "vo_e44b8d5e.wav",
      "who": "henry_w",
-     "text": "He'd said, everybody goes. In the fog. He never even asked my name first.",
+     "text": "Everybody goes, he said. In the fog. He never even asked my name.",
      "scene": "A House with a Porch"
     },
     {

@@ -45,7 +45,8 @@ export function createExtra(base) {
   R.tyre_brick = [1, 0, (r, h) => { const d = 3, b = h.g(h.bp(h.wn(d, r), 700, .5), .5); h.mix(b, h.lp(h.bn(d, r), 160), 1); for (let i = 0; i < 66; i++) h.mix(b, h.mix(thunk(h, r, r.range(80, 105), 1, .012), h.modal(.06, [[r.range(420, 620), .008, .5]]), 1), r.range(.35, .9), i * d / 66 * .985); return h.loop(b, .3); }, 'l'];
   R.tyre_wet = [1, 0, (r, h) => { const b = h.bp(h.wn(4, r), 4200, .45); h.mix(b, h.bp(h.wn(4, r), 1600, .7), .5); return h.loop(sway(h, r, b, .25), .6); }, 'l'];
   R.gravel_spray = [3, 0, (r, h) => h.fade(h.scatter(.9, 190, r, t => h.g(h.ex(h.bp(h.wn(.02, r), r.range(1500, 5500), 2), .003), (1 - t) * r.range(.2, 1)), h.z(1.1)), 0, .1)];
-  R.hand_crank = [2, 0, (r, h) => { const o = h.z(1.6); for (let i = 0; i < 4; i++) { h.mix(o, hiss(h, r, .3, 700, 1, [[0, 0], [.15, .5], [.3, 0]]), 1, i * .36); h.mix(o, thunk(h, r, 95, .9, .04), 1, i * .36 + .22); h.mix(o, click(h, r, 1100, .5), 1, i * .36 + .25); } return h.fade(o); }];
+  // Nine turns, enough for a sick Model T: the game cuts them off when it catches
+  R.hand_crank = [2, 0, (r, h) => { const o = h.z(3.4); for (let i = 0; i < 9; i++) { h.mix(o, hiss(h, r, .3, 700, 1, [[0, 0], [.15, .5], [.3, 0]]), 1, i * .36); h.mix(o, thunk(h, r, 95, .9, .04), 1, i * .36 + .22); h.mix(o, click(h, r, 1100, .5), 1, i * .36 + .25); } return h.fade(o); }];
   R.wipe_glass = [2, 0, (r, h) => { const b = h.bp(h.osc(.5, t => 700 + 260 * Math.sin(t * 19), 'saw'), 1900, 3); return h.env(b, [[0, 0], [.1, .6], [.4, .4], [.5, 0]]); }];
   R.engine_tick = [1, 0, (r, h) => { const o = h.z(6); let t = .1, gap = .16; while (t < 5.7) { h.mix(o, h.modal(.08, [[r.range(2600, 3600), .012, 1], [r.range(4600, 6200), .007, .5]]), r.range(.3, 1) * Math.exp(-t * .28), t); t += gap * r.range(.6, 1.6); gap *= 1.07; } return h.fade(o, 0, .2); }];
 

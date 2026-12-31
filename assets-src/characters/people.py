@@ -13,7 +13,7 @@ def face(D, size=2048):
         rot_ = lambda X: X * A(1, -1, 1) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]]); o.append(part('eye_' + n, q(P), F, ey, uv[F], rot_(cornea_normals(Re))))
         for j, (P, F, uv, near) in enumerate(lashes(M, C, s, L['seed'], .62 + .42 * fem * (1 - .4 * L['age']))): o.append(part(f'lash_{n}{j}', P, F, la, uv, near=near))
         P, F, near = tearline(M, C, s, c, Re); o.append(part('tear_' + n, P, F, wet, near=near))
-    P, F, uv, bd = brows(int(L['seed']), L['brow'], fem, H); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), L['grey'] * (.8 - .2 * fem)) * (.55 - .10 * fem)), r=.55), uv, bind=bd)); return o
+    P, F, uv, bd = brows(int(L['seed']), L['brow'], fem, H); o.append(part('brow', binder.follow(bd, R), F, dict(name='brow_' + i, col=tuple(mix(hc, A(.42, .40, .38), np.clip(L['grey'] * (1.05 - .3 * fem), 0, 1)) * (.55 - .10 * fem)), r=.55), uv, bind=bd)); return o
 def glance(name, parts, views=((0, 0), (35, 2)), c=None, r=None, size=(560, 680), spp=8, **k):
     """a picture in seconds without Blender. views (degrees round, up[, centre, half height]) in metres"""
     import quick

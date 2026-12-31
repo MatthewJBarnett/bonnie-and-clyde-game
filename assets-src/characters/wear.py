@@ -69,7 +69,9 @@ def outfit(D, size=1024, ao=True):
     if vest and top1 is not None and wr.index(vest[0]) > top1: wr.remove(vest[0]); wr.insert(top1, vest[0]) # a waistcoat goes under the jacket
     for g in wr:
         fn, kw, specs = g[:3]; opt = g[3] if len(g) > 3 else {}; kw = dict(kw, crease=False) if fn == 'trousers' and D.get('wearing', 0) > .62 else kw; G = getattr(gm if hasattr(gm, fn) else sh, fn)(**kw); B = ref(G.sex); under = [(t, n) for _, _, t, n, _, _, f_ in worn if not opt.get('free') and f_ != 'shoes']; X = G.P + G.M @ (p.co - B.p.co)
-        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06)
+        X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06, cap=.036 if fn == 'jacket' else .022)
+        if fn == 'shirt' and any(w_[0] == 'jacket' and w_[1].get('kind') != 'waistcoat' for w_ in wr): # under a jacket a shirt lies flat, or it blows up the sleeves
+            fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); sd = ((X - c) * n).sum(1); on_ = ss(.13, .19, np.abs(X[:, 0]) / (p.height / 1.75)) * ss(p.bones['hand_l'][1][2] - 1, p.bones['hand_l'][1][2] - .9, X[:, 2]); hd_ = ss(.93, .86, arm(B, G.P)[0]); X = X + n * (np.minimum(.0035 - sd, 0) * on_ * hd_)[:, None]
         if fn in ('apron', 'suspenders', 'gunbelt') and under: X = hug(X, (bt, bN), under)
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])
         sho = [w[2] for w in worn if w[6] == 'shoes']

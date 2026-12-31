@@ -6,11 +6,11 @@ ORIGIN = dict(british=(.27, {'caucasian': 1}), german=(.24, {'caucasian': 1}), i
 HAIRC = dict(black=(.012, .009, .008), dark=(.030, .018, .011), brown=(.070, .036, .018), chestnut=(.095, .040, .018), light=(.16, .095, .045), blond=(.30, .19, .085), straw=(.40, .28, .14), red=(.19, .055, .018), auburn=(.12, .034, .014), white=(.52, .50, .47), iron=(.20, .19, .185), henna=(.17, .035, .018), brass=(.36, .20, .06))
 # how much a face may vary: shape -> spread. 'x/{}-y' moves both sides, plus a little of one side alone
 SPREAD = {'head/head-scale-horiz': .35, 'head/head-scale-vert': .35, 'head/head-scale-depth': .25, 'head/head-fat': .35, 'forehead/forehead-scale-vert': .45, 'forehead/forehead-temple': .4, 'forehead/forehead-nubian': .35, 'forehead/forehead-trans': .25, 'eyebrows/eyebrows-trans': .3, 'eyebrows/eyebrows-angle': .45, 'eyes/{}-eye-scale': .28, 'eyes/{}-eye-trans-in': .0, 'eyes/{}-eye-corner1': .4, 'eyes/{}-eye-corner2': .45, 'eyes/{}-eye-height2': .35, 'eyes/{}-eye-eyefold': .5, 'eyes/{}-eye-push1': .3, 'nose/nose-hump': .55, 'nose/nose-scale-vert': .4, 'nose/nose-scale-horiz': .4, 'nose/nose-scale-depth': .4, 'nose/nose-point': .5, 'nose/nose-point-width': .5, 'nose/nose-width1': .4, 'nose/nose-width2': .45, 'nose/nose-width3': .45, 'nose/nose-nostrils-width': .3, 'nose/nose-base': .4, 'nose/nose-curve': .4, 'nose/nose-volume': .4, 'nose/nose-greek': .3, 'mouth/mouth-scale-horiz': .45, 'mouth/mouth-upperlip-height': .45, 'mouth/mouth-lowerlip-height': .45, 'mouth/mouth-upperlip-volume': .4, 'mouth/mouth-lowerlip-volume': .4, 'mouth/mouth-angles': .4, 'mouth/mouth-cupidsbow': .5, 'mouth/mouth-philtrum-volume': .4, 'mouth/mouth-trans-forward': .0, 'mouth/mouth-dimples': .25, 'chin/chin-width': .5, 'chin/chin-height': .4, 'chin/chin-prominent': .4, 'chin/chin-prognathism': .22, 'chin/chin-cleft': .3, 'chin/chin-bones': .4, 'chin/chin-jaw-drop': .35, 'cheek/{}-cheek-volume': .5, 'cheek/{}-cheek-bones': .55, 'cheek/{}-cheek-inner': .35, 'cheek/{}-cheek-trans': .3, 'ears/{}-ear-wing': .45, 'ears/{}-ear-scale': .35, 'ears/{}-ear-lobe': .5, 'ears/{}-ear-scale-vert': .3, 'neck/neck-scale-horiz': .3, 'neck/neck-scale-depth': .25, 'neck/neck-scale-vert': .25}
-MALE = {'mouth/mouth-cupidsbow': -.30, 'mouth/mouth-upperlip-height': -.12, 'mouth/mouth-upperlip-volume': -.22, 'chin/chin-bones': .12, 'neck/neck-scale-horiz': .10}
+MALE = {'mouth/mouth-cupidsbow': -.30, 'mouth/mouth-upperlip-height': -.05, 'mouth/mouth-upperlip-volume': -.10, 'chin/chin-bones': .12, 'neck/neck-scale-horiz': .10}
 FEMALE = {'nose/nose-scale-depth': -.25, 'head/head-rectangular': .22, 'chin/chin-width': -.30, 'chin/chin-bones': -.35, 'chin/chin-height': -.18, 'chin/chin-prominent': -.12, 'forehead/forehead-temple': .15, 'eyebrows/eyebrows-trans': .02, 'eyes/{}-eye-scale': .08, 'eyes/{}-eye-height2': -.10, 'nose/nose-scale-horiz': -.20, 'nose/nose-scale-vert': -.12, 'nose/nose-hump': -.22, 'nose/nose-volume': -.15, 'nose/nose-width3': -.15, 'mouth/mouth-upperlip-height': .20, 'mouth/mouth-lowerlip-height': .20, 'mouth/mouth-upperlip-volume': .18, 'mouth/mouth-lowerlip-volume': .28, 'mouth/mouth-cupidsbow': .2, 'neck/neck-scale-horiz': -.25, 'cheek/{}-cheek-volume': .12}
 WILD = dict(nose=1.5, mouth=1.35, chin=1.4, ears=1.7, cheek=1.3, head=1.25, forehead=1.3, eyes=1.35, eyebrows=1.3, neck=1.2)
 MORE = {'head/head-back-scale-depth': .5, 'eyes/{}-eye-eyefold-angle': .6, 'eyes/{}-eye-height1': .4, 'eyes/{}-eye-height3': .4, 'eyes/{}-eye-push2': .4, 'eyes/{}-eye-trans-in': .25, 'ears/{}-ear-flap': .6, 'ears/{}-ear-rot': .5, 'ears/{}-ear-trans': .4, 'mouth/mouth-scale-vert': .4, 'mouth/mouth-scale-depth': .4, 'mouth/mouth-lowerlip-width': .5, 'mouth/mouth-upperlip-width': .5, 'mouth/mouth-lowerlip-middle': .4, 'mouth/mouth-upperlip-middle': .4, 'mouth/mouth-cupidsbow-width': .5, 'nose/nose-compression': .4, 'nose/nose-flaring': .5, 'nose/nose-nostrils-angle': .5, 'nose/nose-septumangle': .5, 'nose/nose-trans': .3}
-LEAN = {'cheek/{}-cheek-volume': -.30, 'head/head-scale-horiz': -.22, 'chin/chin-width': -.18, 'eyes/{}-eye-height1': -.10, 'eyes/{}-eye-height2': -.10, 'eyes/{}-eye-height3': -.08, 'nose/nose-scale-depth': .22, 'nose/nose-scale-vert': .12, 'nose/nose-volume': .10, 'mouth/mouth-scale-horiz': -.10, 'mouth/mouth-angles': .10}
+LEAN = {'cheek/{}-cheek-volume': -.30, 'head/head-scale-horiz': -.08, 'chin/chin-width': -.18, 'eyes/{}-eye-height1': -.10, 'eyes/{}-eye-height2': -.10, 'eyes/{}-eye-height3': -.08, 'nose/nose-scale-depth': .06, 'mouth/mouth-scale-horiz': -.10, 'mouth/mouth-angles': .10}
 SHAPES = ('oval', 'round', 'rectangular', 'square', 'triangular', 'invertedtriangular', 'diamond'); ASYM = {'brown': 2, 'cheek': 2, 'ear': 4, 'eye': 8, 'jaw': 3, 'mouth': 2, 'nose': 4, 'temple': 2, 'top': 2}
 BONESF = os.path.join(H_, 'bones.json')
 def rng_of(x): return np.random.default_rng(int(hashlib.md5(str(x).encode()).hexdigest()[:12], 16))
@@ -33,6 +33,45 @@ def other_bones(D):
         if abs(sh.get(k, 0)) >= .6 and k.split('/')[0] != 'mouth': continue # said in the description, or already strong
         if _valid(k) and k.split('/')[0] in ('nose', 'mouth', 'chin', 'cheek', 'head', 'eyes', 'eyebrows'): sh[k] = float(np.clip(sh.get(k, 0) * .6 + q, -.95, .95))
     skull(sh); return D
+N_ = lambda **k: {'nose/nose-' + a.replace('_', '-'): v for a, v in k.items()}
+NOSES = dict(straight=N_(hump=.05, curve=0), roman=N_(hump=.55, greek=.25, scale_vert=.18, point=-.22, curve=.45), snub=N_(curve=-.60, point=.55, scale_vert=-.45, hump=-.40, base=.28, scale_depth=-.15), button=N_(scale_vert=-.52, scale_depth=-.32, point_width=.50, volume=.15, hump=-.40, point=.25), broad=N_(width1=.30, width2=.50, width3=.55, scale_depth=-.38, nostrils_width=.45, flaring=.35, hump=-.20, point_width=.40, scale_vert=-.12), beak=N_(hump=.40, scale_depth=.32, point=-.50, scale_horiz=-.30, width2=-.35, scale_vert=.12), bulb=N_(point_width=.70, volume=.50, width3=.35, scale_vert=-.05, hump=-.1), thin=N_(scale_horiz=-.48, width1=-.38, width2=-.38, width3=-.38, point_width=-.40, nostrils_width=-.28, scale_vert=-.08))
+WHOSE = dict(black=dict(broad=5, button=2, straight=2, bulb=1), brown=dict(broad=4, button=2, straight=2, bulb=1, snub=1), mexican=dict(broad=2, roman=2, straight=2, button=1, beak=1, bulb=1), choctaw=dict(broad=2, roman=2, straight=2, beak=1, button=1), chinese=dict(button=3, broad=2, straight=2), italian=dict(roman=3, beak=2, bulb=2, straight=2, thin=1), jewish=dict(roman=2, beak=2, bulb=2, straight=2, thin=1), cajun=dict(roman=2, straight=2, bulb=2, thin=1, snub=1)); NORTH = dict(straight=2, snub=3, button=2.4, thin=2, roman=1.2, beak=1, bulb=1.6)
+M_ = lambda **k: {'mouth/mouth-' + a.replace('_', '-'): v for a, v in k.items()}
+MOUTHS = dict(plain=(2, {}), full=(2.4, M_(upperlip_height=.32, lowerlip_height=.36, upperlip_volume=.35, lowerlip_volume=.42)), low=(1.6, M_(lowerlip_height=.42, lowerlip_volume=.50, upperlip_height=-.12)), wide=(1.5, M_(scale_horiz=.45, upperlip_height=.05, lowerlip_height=.12)), small=(1.4, M_(scale_horiz=-.45, upperlip_height=.22, lowerlip_height=.22, cupidsbow=.3)), bow=(1.2, M_(upperlip_height=.28, cupidsbow=.45, lowerlip_volume=.2)), thin=(1.2, M_(upperlip_height=-.28, lowerlip_height=-.20, lowerlip_volume=-.2)))
+# how a face rests when nobody looks at it: weights of our own expression shapes, and the corners of the mouth
+RESTS = dict(friendly=(3., dict(smile=.24, lips_wide=.05), .22), pleased=(1.3, dict(smile=.36, brow_up=.08), .15), curious=(1.8, dict(brow_up=.30, jaw_open=.045), .10), bored=(2., dict(blink=.08, jaw_open=.055), .0), calm=(2.2, dict(), .10), wry=(1.6, dict(smile=.10), .10), thoughtful=(1.2, dict(brow_down=.12, lips_round=.12), .0), stern=(.9, dict(brow_down=.16, frown=.10), -.08), dreamy=(1., dict(brow_up=.12, jaw_open=.07, smile=.06), .08))
+def pick_(r, d): k = list(d); w = np.array([d[q] if np.isscalar(d[q]) else d[q][0] for q in k], float); return k[int(r.choice(len(k), p=w / w.sum()))]
+@once
+def marks():
+    """crown and chin among the points of the base"""
+    M = head(); q = to_cm(M.P0); f = np.where((np.abs(q[:, 0]) < 1.5) & (q[:, 1] > q[:, 1].max() - 5) & (M.part_v if hasattr(M, 'part_v') else True))[0]; return M.ids[q[:, 2].argmax()], M.ids[f[q[f, 2].argmin()]]
+def character(D):
+    """the last word on a face: a kind of nose, a kind of mouth, what it does at rest, and a head as large as heads are"""
+    if D['preset'] in ('boy', 'girl'): return D
+    r = rng_of(D['id'] + ':character'); sh = D['shape']; fem = D['build']['sex'] == 'female'; age = D['age']; told = D['id'] in ('wd_jones', 'raymond', 'henry_methvin', 'hamer', 'emma_parker', 'cumie_barrow')
+    said = {k: v for k, v in sh.items() if abs(v) >= .7 and k in ('nose/nose-hump', 'nose/nose-width2', 'mouth/mouth-dimples')}
+    if not said.get('nose/nose-hump'):
+        n = pick_(r, WHOSE.get(D['origin'], NORTH)); D['nose'] = n; f = .5 if told else 1.
+        for k in [q for q in sh if q.startswith('nose/')]: sh[k] = sh[k] * (.34 + .3 * (1 - f))
+        for k, v in NOSES[n].items(): sh[k] = float(np.clip(sh.get(k, 0) + v * f * r.uniform(.75, 1.2) * (.85 if fem else 1), -.95, .95))
+        if age > 50: sh['nose/nose-scale-vert'] = sh.get('nose/nose-scale-vert', 0) + .10; sh['nose/nose-volume'] = sh.get('nose/nose-volume', 0) + .12
+    m = pick_(r, MOUTHS); D['mouth'] = m
+    for k in [q for q in sh if q.startswith('mouth/') and 'laugh' not in q and 'dimple' not in q]: sh[k] = sh[k] * .55
+    old = 1 - .5 * ss(45, 70, age)
+    for k, v in MOUTHS[m][1].items(): sh[k] = float(np.clip(sh.get(k, 0) + v * old * r.uniform(.75, 1.2), -.95, .95))
+    e = pick_(r, {k: v[0] for k, v in RESTS.items()}) if not told else dict(wd_jones='curious', raymond='wry', henry_methvin='bored', hamer='stern', emma_parker='calm', cumie_barrow='thoughtful')[D['id']]; D['rest'] = e; sh['mouth/mouth-angles'] = float(np.clip(sh.get('mouth/mouth-angles', 0) * .5 + RESTS[e][2] + r.normal(0, .06), -.4, .5))
+    if e == 'wry' or r.random() < .3: sh[f'asym/asym-mouth-{r.integers(1, 3)}-{r.choice(["l", "r"])}'] = float(r.uniform(.35, .7))
+    lean = 0. if D['build']['weight'] > .7 else .15; sh['armslegs/{}-upperarm-shoulder-muscle'] = -.62 if not fem else -.40; sh['armslegs/{}-upperarm-muscle'] = -.45 if not fem else -.2; sh['armslegs/{}-upperarm-fat'] = -.30 - lean; D['build']['muscle'] = float(.16 + .66 * D['build']['muscle']) # people who work and eat little, not athletes
+    D['head_cm'] = float((22.1 if fem else 23.5) + np.clip(r.normal(0, .55), -1, 1) + .035 * (D['tall'] * 100 - (163 if fem else 175))); w = {k: v * float(r.uniform(.8, 1.2)) for k, v in RESTS[e][1].items()}; D['edit'] = lambda co, t=D['tall'], h=D['head_cm'], w=w: _fit(co, t, h, w); return D
+def _fit(co, tall, cm, rest):
+    """base points in decimetres, y up: the resting face, then the head enlarged or reduced from the neck up until it measures cm from chin to crown"""
+    from wear import MORPHS
+    co = co.copy()
+    for n, w in rest.items():
+        for t, v in MORPHS[n].items(): co += base.target(t) * (v * w)
+    top, chin = marks(); b = np.unique([i for f in base.base()[2]['body'][0] for i in f])
+    for _ in range(3): y = co[:, 1]; k = tall / np.ptp(co[b, 1]) * 100; s = cm / ((y[top] - y[chin]) * k); c = A(0, y[chin] - .15, co[np.abs(y - y[chin] + .35) < .1][:, 2].mean() if False else co[chin, 2] - .75); w = ss(y[chin] - .75, y[chin] - .02, y) * ss(1.25, .85, np.abs(co[:, 0])) ; w = np.where(y > y[chin] + .1, 1, w); co = c + (co - c) * (1 + (s - 1) * w)[:, None]
+    return co
 def stranger(seed, sex='male', age=None, origin=None, weight=None, muscle=None, tall=None, strength=1.):
     """an invented face and build, never the average"""
     r = rng_of(seed); fem = sex == 'female'; age = age or int(np.clip(r.normal(40, 13), 18, 82)); origin = origin or r.choice(['british', 'german', 'irish', 'nordic', 'slavic', 'italian', 'mexican', 'black', 'brown', 'choctaw', 'jewish'], p=[.30, .11, .13, .06, .05, .05, .09, .10, .05, .03, .03]); mel, anc = ORIGIN[origin]
@@ -43,7 +82,7 @@ def stranger(seed, sex='male', age=None, origin=None, weight=None, muscle=None, 
         if _valid(k): sh[k] = float(np.clip(r2.normal(0, .62) * sd, -.9, .9))
     for k, d in LEAN.items():
         if _valid(k): sh[k] = float(np.clip(sh.get(k, 0) + d, -1., 1.)) # the base is a doll: broad, full in the cheeks, small in the nose
-    sh['eyes/{}-eye-scale'] = sh.get('eyes/{}-eye-scale', 0) - (.30 if fem else .42); sh['mouth/mouth-upperlip-height'] = sh.get('mouth/mouth-upperlip-height', 0) - (.08 if fem else .18) * (mel < 1.4); sh['mouth/mouth-lowerlip-height'] = sh.get('mouth/mouth-lowerlip-height', 0) - (.06 if fem else .14) * (mel < 1.4); sh['mouth/mouth-lowerlip-volume'] = sh.get('mouth/mouth-lowerlip-volume', 0) - .25 * (mel < 1.4) # the base has a doll's big eyes and full lips
+    sh['eyes/{}-eye-scale'] = sh.get('eyes/{}-eye-scale', 0) - (.30 if fem else .42); sh['mouth/mouth-upperlip-height'] = sh.get('mouth/mouth-upperlip-height', 0) - (.02 if fem else .06) * (mel < 1.4); sh['mouth/mouth-lowerlip-height'] = sh.get('mouth/mouth-lowerlip-height', 0) - (.02 if fem else .05) * (mel < 1.4); sh['mouth/mouth-lowerlip-volume'] = sh.get('mouth/mouth-lowerlip-volume', 0) - .12 * (mel < 1.4) # the base has a doll's big eyes and full lips
     if not fem:
         for k, d in dict(MALE).items():
             if _valid(k): sh[k] = float(np.clip(sh.get(k, 0) * (.6 if 'cupid' in k else 1) + d, -1, 1))

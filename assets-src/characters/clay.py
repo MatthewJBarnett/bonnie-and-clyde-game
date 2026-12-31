@@ -3,7 +3,7 @@
 import sys; from build import *; import forms
 def bones(i):
     """the finished head of a person: points in mm, middle of the eyes at zero, all heads the same height, so that only shape counts"""
-    D = describe(i); M = head(); p = base.person(D['build'], D.get('shape', {}), D.get('tall')); D['person'] = p; L = dict(L0); L.update(D['look']); R, _ = forms.apply(M.S @ p.co[M.ids], D, L); return D, R
+    D = describe(i); M = head(); p = base.person(D['build'], D.get('shape', {}), D.get('tall'), D.get('edit')); D['person'] = p; L = dict(L0); L.update(D['look']); R, _ = forms.apply(M.S @ p.co[M.ids], D, L); return D, R
 def compare_(H):
     M = head(); N = to_cm(M.S @ M.P0)[::3]; f = (N[:, 1] > 1.5) & (N[:, 2] > -12) & (N[:, 2] < 6); X = []
     for R in H: q = R[f]; q = q - q.mean(0); X.append((q / np.sqrt((q ** 2).sum(1).mean()) * 72).astype('f4'))

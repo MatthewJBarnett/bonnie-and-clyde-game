@@ -23,7 +23,7 @@ def _describe(i):
     if i == 'hamer': D = story.resident('frank_hamer'); D['id'] = i; return D
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
-def describe(i): return story.other_bones(_describe(i))
+def describe(i): return story.character(story.other_bones(_describe(i)))
 LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
 def _share(L, node, mat):
     if node.startswith('outfit'): return L['shoes' if 'shoes' in node or 'gunbelt' in node else 'hat' if node.endswith('hat') else 'cloth']
@@ -67,7 +67,7 @@ def write(i, size=1024, d=None):
             mk = tuple(MORPHS) if lv < 2 and (k == 'head' or k == 'hair' and any(q['name'] == 'beard' for q in g[k])) else ()
             if o: tr[k] = G.mesh(k, o, mk, sk)
         f = os.path.join(OUT, i, 'body.glb') if lv == 0 else os.path.join(OUT + '_lod', i, f'lod{lv}.glb'); kb = G.save(f) // 1024; sizes[lv] = (tr, kb)
-    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), hips=round(float(p.bones['hips'][1][2]) * 100, 1), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
+    tr, kb = sizes[0]; r = dict(id=i, name=D.get('name'), preset=D['preset'], sex=D['sex'], age=D['age'], tall=round(p.height, 3), head=round(D.get('head_cm', 0), 1), nose=D.get('nose'), rest=D.get('rest'), hips=round(float(p.bones['hips'][1][2]) * 100, 1), origin=D['origin'], tris=tr, total=sum(tr.values()), lod1=sum(sizes[1][0].values()), lod2=sum(sizes[2][0].values()), kb=kb, clothes=[w[0] + (':' + w[1]['kind'] if 'kind' in w[1] else '') for w in D['wear']], hat=(D['hat'][1].get('kind') if D.get('hat') else None)); print('BUILT', i, r['total'], r['lod1'], r['lod2'], 'tris', kb, 'KB', round(time.time() - t), 's', flush=True); return r
 def _merge(pr):
     """parts with the same material become one"""
     o = {}

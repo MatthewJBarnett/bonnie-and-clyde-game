@@ -215,10 +215,14 @@ def _tailor(B, G, strong=1.):
     """what canvas, wadding and the iron do: a straight padded shoulder, a sleeve that hangs clean, a marked waist"""
     k = B.k; P = G.P; L = lap(G.F, len(P)); b = np.zeros(len(P), bool); b[np.unique(bound(G.F, 0))] = True; t, an, r, La = arm(B, P); x = np.abs(P[:, 0]); on_arm = ss(.10, .22, t) * (x > .20 * k) * (r < .13) * ~b
     for _ in range(int(14 * strong)): P = P + (L @ P - P) * (.6 * on_arm)[:, None]
-    j = B.pl['upper_arm_l']; xt, zt = j[0] + .034 * k, j[2] + .074 * k; xn, zn = .062 * k, zt + .030 * k; f = np.clip((x - xn) / (xt - xn), 0, 1); line = zn + (zt - zn) * f - 1.9 * np.clip(np.abs(P[:, 1] - j[1] - .004) - .018, 0, None) ** 2 / k * 4; past = np.clip(x - xt, 0, None); line = line - past * 2.2 - 14 * past ** 2; m = (x > xn - .004) & (x < xt + .05 * k) & (np.abs(P[:, 1] - j[1]) < .085 * k) & (P[:, 2] > j[2] - .02) & ~b; up = np.where(m, np.maximum(line - P[:, 2], 0), 0) * ss(xn - .004, xn + .03, x) * strong
+    j = B.pl['upper_arm_l']; xt, zt = j[0] + .040 * k, j[2] + .066 * k; xn, zn = .062 * k, zt + .036 * k; f = np.clip((x - xn) / (xt - xn), 0, 1); line = zn + (zt - zn) * f - 1.9 * np.clip(np.abs(P[:, 1] - j[1] - .004) - .018, 0, None) ** 2 / k * 4; past = np.clip(x - xt, 0, None); line = line - past * 1.2 - 10 * past ** 2; m = (x > xn - .004) & (x < xt + .05 * k) & (np.abs(P[:, 1] - j[1]) < .085 * k) & (P[:, 2] > j[2] - .02) & ~b; up = np.where(m, np.maximum(line - P[:, 2], 0), 0) * ss(xn - .004, xn + .03, x) * strong
     for _ in range(2): up = np.maximum(up * .8, (L @ up))
     P[:, 2] += np.where(b, 0, up); w = ga((P[:, 2] - B.waist - .012) / (.075 * k), 1) * (x < .26 * k) * (1 - on_arm); c = A(0, P[np.abs(P[:, 2] - B.waist) < .03][:, 1].mean()); P[:, 0] *= 1 - .070 * strong * w; P[:, 1] += (c[1] - P[:, 1]) * .035 * strong * w; h = ga((P[:, 2] - B.hip - .01) / (.07 * k), 1) * (x < .30 * k) * (1 - on_arm); P[:, 0] *= 1 + .018 * strong * h; mid = (~b) * (.35 + 0 * t)
     P = P + (L @ P - P) * mid[:, None]
+    # a narrow sleeve that falls straight: a finger's breadth off the arm, a little more at the elbow
+    f_, u_, c_, d_ = B.tree.near(P, .16); ok = f_ >= 0; n_ = np.zeros_like(P); n_[ok] = nrm((B.N[B.tree.T[f_[ok]]] * u_[ok][..., None]).sum(1)); sd = ((P - c_) * n_).sum(1); t, an, r, La = arm(B, P); q = ss(.02, .16, t) * (x > .19 * k) * (r < .14); room = .0085 + .0045 * ga(t - .58, .20) + .004 * ss(.85, 1., t); mv = np.where(ok, np.minimum(room - sd, 0), 0) * q
+    for _ in range(3): mv = .5 * mv + .5 * (L @ mv)
+    P = P + n_ * mv[:, None]
     G.P = P
 @once
 def jacket(sex='male', kind='suit', long_=None, stance=None, full=.024, lap_=None):
@@ -259,9 +263,9 @@ def _armseams(G, B):
     """where the sleeve is set into the shoulder: a narrow raised seam from the front of the armpit over the shoulder point to the back"""
     k = B.k; j = B.pl['upper_arm_l']; o = []; T = surf(G)
     for s in (1, -1):
-        f = np.linspace(np.radians(-8), np.radians(188), 30); d = np.stack([0 * f, -np.cos(f), np.sin(f)], 1); x = (j[0] + .026 * k - .030 * k * (1 - np.sin(np.clip(f, 0, np.pi))) - .012 * k * np.clip(-np.sin(f), 0, 1)) * s; O = np.stack([x, 0 * f + j[1] + .004, 0 * f + j[2] + .010], 1) + d * .22; t, g, uv = T.ray(O, -d, .22); ok = g >= 0
+        f = np.linspace(np.radians(-8), np.radians(188), 30); d = np.stack([0 * f, -np.cos(f), np.sin(f)], 1); x = (j[0] + .034 * k - .030 * k * (1 - np.sin(np.clip(f, 0, np.pi))) - .012 * k * np.clip(-np.sin(f), 0, 1)) * s; O = np.stack([x, 0 * f + j[1] + .004, 0 * f + j[2] + .010], 1) + d * .22; t, g, uv = T.ray(O, -d, .22); ok = g >= 0
         if ok.sum() < 20: continue
-        r = np.interp(np.arange(len(f)), np.where(ok)[0], (.22 - t)[ok]); r = np.convolve(np.pad(r, 2, 'edge'), np.ones(5) / 5, 'valid'); C = O - d * .22 + d * (r + .0012)[:, None]; N = nrm(d + A(s * .55, 0, 0)); o.append(ribbon(C, N, .0075, 3, 0, .0016)); o[-1].name = 'seam'
+        r = np.interp(np.arange(len(f)), np.where(ok)[0], (.22 - t)[ok]); r = np.convolve(np.pad(r, 2, 'edge'), np.ones(5) / 5, 'valid'); C = O - d * .22 + d * (r + .0003)[:, None]; N = nrm(d + A(s * .55, 0, 0)); o.append(ribbon(C, N, .0045, 3, 0, .0007)); o[-1].name = 'seam'
     return o
 def _press(G, zw):
     """a skirt spans the gap between the legs instead of diving into it"""

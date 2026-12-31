@@ -1,0 +1,789 @@
+{
+ "PALMER GROCERY": {
+  "board": "sign_text_palmer_grocery",
+  "painted": "wallsign_palmer_grocery"
+ },
+ "CASH & CARRY": {
+  "board": "sign_text_cash_carry",
+  "painted": "wallsign_cash_carry"
+ },
+ "HOLLIS BROS. GROCERS": {
+  "board": "sign_text_hollis_bros_grocers",
+  "painted": "wallsign_hollis_bros_grocers"
+ },
+ "LONE STAR MARKET": {
+  "board": "sign_text_lone_star_market",
+  "painted": "wallsign_lone_star_market"
+ },
+ "CITY GROCERY": {
+  "board": "sign_text_city_grocery",
+  "painted": "wallsign_city_grocery"
+ },
+ "WEBB & SON": {
+  "board": "sign_text_webb_son",
+  "painted": "wallsign_webb_son"
+ },
+ "PIERCE HARDWARE": {
+  "board": "sign_text_pierce_hardware",
+  "painted": "wallsign_pierce_hardware"
+ },
+ "TRINITY TOOL CO.": {
+  "board": "sign_text_trinity_tool_co",
+  "painted": "wallsign_trinity_tool_co"
+ },
+ "KESSLER HARDWARE": {
+  "board": "sign_text_kessler_hardware",
+  "painted": "wallsign_kessler_hardware"
+ },
+ "CITY DRUG": {
+  "board": "sign_text_city_drug",
+  "painted": "wallsign_city_drug",
+  "blade_neon": "blade_city_drug",
+  "neon": "neon_city_drug"
+ },
+ "SPENCER DRUGS": {
+  "board": "sign_text_spencer_drugs",
+  "painted": "wallsign_spencer_drugs",
+  "blade_neon": "blade_spencer_drugs",
+  "neon": "neon_spencer_drugs"
+ },
+ "PEOPLES PHARMACY": {
+  "board": "sign_text_peoples_pharmacy",
+  "painted": "wallsign_peoples_pharmacy",
+  "blade_neon": "blade_peoples_pharmacy",
+  "neon": "neon_peoples_pharmacy"
+ },
+ "CORNER DRUG STORE": {
+  "board": "sign_text_corner_drug_store",
+  "painted": "wallsign_corner_drug_store",
+  "blade_neon": "blade_corner_drug_store",
+  "neon": "neon_corner_drug_store"
+ },
+ "MODEL DRY GOODS": {
+  "board": "sign_text_model_dry_goods",
+  "painted": "wallsign_model_dry_goods"
+ },
+ "THE FAIR STORE": {
+  "board": "sign_text_the_fair_store",
+  "painted": "wallsign_the_fair_store"
+ },
+ "KAHN DRY GOODS": {
+  "board": "sign_text_kahn_dry_goods",
+  "painted": "wallsign_kahn_dry_goods"
+ },
+ "LADIES EMPORIUM": {
+  "board": "sign_text_ladies_emporium",
+  "painted": "wallsign_ladies_emporium"
+ },
+ "ROSEN TAILOR": {
+  "board": "sign_text_rosen_tailor",
+  "painted": "wallsign_rosen_tailor"
+ },
+ "EUREKA CLEANERS": {
+  "board": "sign_text_eureka_cleaners",
+  "painted": "wallsign_eureka_cleaners"
+ },
+ "VOGEL SHOES": {
+  "board": "sign_text_vogel_shoes",
+  "painted": "wallsign_vogel_shoes"
+ },
+ "SHOE HOSPITAL": {
+  "board": "sign_text_shoe_hospital",
+  "painted": "wallsign_shoe_hospital"
+ },
+ "RED BALL SHOES": {
+  "board": "sign_text_red_ball_shoes",
+  "painted": "wallsign_red_ball_shoes"
+ },
+ "ELLIS JEWELER": {
+  "board": "sign_text_ellis_jeweler",
+  "painted": "wallsign_ellis_jeweler"
+ },
+ "WATCH REPAIR": {
+  "board": "sign_text_watch_repair",
+  "painted": "wallsign_watch_repair"
+ },
+ "EASY LOANS": {
+  "board": "sign_text_easy_loans",
+  "painted": "wallsign_easy_loans",
+  "blade_neon": "blade_easy_loans",
+  "neon": "neon_easy_loans"
+ },
+ "UNCLE JAKE'S PAWN": {
+  "board": "sign_text_uncle_jakes_pawn",
+  "painted": "wallsign_uncle_jakes_pawn"
+ },
+ "CITY MEAT MARKET": {
+  "board": "sign_text_city_meat_market",
+  "painted": "wallsign_city_meat_market"
+ },
+ "FISCHER MEATS": {
+  "board": "sign_text_fischer_meats",
+  "painted": "wallsign_fischer_meats"
+ },
+ "VIENNA BAKERY": {
+  "board": "sign_text_vienna_bakery",
+  "painted": "wallsign_vienna_bakery"
+ },
+ "BUTTER KRISP BREAD": {
+  "board": "sign_text_butter_krisp_bread",
+  "painted": "wallsign_butter_krisp_bread"
+ },
+ "RADIO SALES": {
+  "board": "sign_text_radio_sales",
+  "painted": "wallsign_radio_sales"
+ },
+ "MUSIC & RADIO CO.": {
+  "board": "sign_text_music_radio_co",
+  "painted": "wallsign_music_radio_co"
+ },
+ "SNOW WHITE LAUNDRY": {
+  "board": "sign_text_snow_white_laundry",
+  "painted": "wallsign_snow_white_laundry"
+ },
+ "STEAM LAUNDRY": {
+  "board": "sign_text_steam_laundry",
+  "painted": "wallsign_steam_laundry"
+ },
+ "AUTO PARTS": {
+  "board": "sign_text_auto_parts",
+  "painted": "wallsign_auto_parts"
+ },
+ "TIRES & TUBES": {
+  "board": "sign_text_tires_tubes",
+  "painted": "wallsign_tires_tubes"
+ },
+ "MCKEE FUNERAL HOME": {
+  "board": "sign_text_mckee_funeral_home",
+  "painted": "wallsign_mckee_funeral_home"
+ },
+ "FEED & SEED": {
+  "board": "sign_text_feed_seed",
+  "painted": "wallsign_feed_seed"
+ },
+ "GENERAL STORE": {
+  "board": "sign_text_general_store",
+  "painted": "wallsign_general_store"
+ },
+ "ELITE CAFE": {
+  "board": "sign_text_elite_cafe",
+  "painted": "wallsign_elite_cafe",
+  "blade_neon": "blade_elite_cafe",
+  "neon": "neon_elite_cafe"
+ },
+ "BLUE PLATE LUNCH": {
+  "board": "sign_text_blue_plate_lunch",
+  "painted": "wallsign_blue_plate_lunch",
+  "blade_neon": "blade_blue_plate_lunch",
+  "neon": "neon_blue_plate_lunch"
+ },
+ "COFFEE SHOP": {
+  "board": "sign_text_coffee_shop",
+  "painted": "wallsign_coffee_shop",
+  "blade_neon": "blade_coffee_shop",
+  "neon": "neon_coffee_shop"
+ },
+ "CHILI PARLOR": {
+  "board": "sign_text_chili_parlor",
+  "painted": "wallsign_chili_parlor",
+  "blade_neon": "blade_chili_parlor",
+  "neon": "neon_chili_parlor"
+ },
+ "WAFFLES & COFFEE": {
+  "board": "sign_text_waffles_coffee",
+  "painted": "wallsign_waffles_coffee"
+ },
+ "RECREATION CLUB": {
+  "board": "sign_text_recreation_club",
+  "painted": "wallsign_recreation_club",
+  "blade_neon": "blade_recreation_club",
+  "neon": "neon_recreation_club"
+ },
+ "DOMINO PARLOR": {
+  "board": "sign_text_domino_parlor",
+  "painted": "wallsign_domino_parlor"
+ },
+ "SOFT DRINKS": {
+  "board": "sign_text_soft_drinks",
+  "painted": "wallsign_soft_drinks"
+ },
+ "BILLIARDS": {
+  "board": "sign_text_billiards",
+  "painted": "wallsign_billiards",
+  "blade_neon": "blade_billiards",
+  "neon": "neon_billiards"
+ },
+ "PALACE POOL HALL": {
+  "board": "sign_text_palace_pool_hall",
+  "painted": "wallsign_palace_pool_hall",
+  "blade_neon": "blade_palace_pool_hall",
+  "neon": "neon_palace_pool_hall"
+ },
+ "UNION BARBER SHOP": {
+  "board": "sign_text_union_barber_shop",
+  "painted": "wallsign_union_barber_shop"
+ },
+ "TITLE & ABSTRACT CO.": {
+  "board": "sign_text_title_abstract_co",
+  "painted": "wallsign_title_abstract_co"
+ },
+ "COTTON BROKERS": {
+  "board": "sign_text_cotton_brokers",
+  "painted": "wallsign_cotton_brokers"
+ },
+ "NOTARY PUBLIC": {
+  "board": "sign_text_notary_public",
+  "painted": "wallsign_notary_public"
+ },
+ "EMPLOYMENT OFFICE": {
+  "board": "sign_text_employment_office",
+  "painted": "wallsign_employment_office"
+ },
+ "HOTEL MILAM": {
+  "board": "sign_text_hotel_milam",
+  "painted": "wallsign_hotel_milam",
+  "blade_neon": "blade_hotel_milam",
+  "neon": "neon_hotel_milam"
+ },
+ "COMMERCE HOTEL": {
+  "board": "sign_text_commerce_hotel",
+  "painted": "wallsign_commerce_hotel",
+  "blade_neon": "blade_commerce_hotel",
+  "neon": "neon_commerce_hotel"
+ },
+ "RAILROAD HOTEL": {
+  "board": "sign_text_railroad_hotel",
+  "painted": "wallsign_railroad_hotel",
+  "blade_neon": "blade_railroad_hotel",
+  "neon": "neon_railroad_hotel"
+ },
+ "ELLUM BARBER": {
+  "board": "sign_text_ellum_barber",
+  "painted": "wallsign_ellum_barber"
+ },
+ "STAR BARBER SHOP": {
+  "board": "sign_text_star_barber_shop",
+  "painted": "wallsign_star_barber_shop"
+ },
+ "MAE'S KITCHEN": {
+  "board": "sign_text_maes_kitchen",
+  "painted": "wallsign_maes_kitchen",
+  "blade_neon": "blade_maes_kitchen",
+  "neon": "neon_maes_kitchen"
+ },
+ "GREEN PARROT CAFE": {
+  "board": "sign_text_green_parrot_cafe",
+  "painted": "wallsign_green_parrot_cafe",
+  "blade_neon": "blade_green_parrot_cafe",
+  "neon": "neon_green_parrot_cafe"
+ },
+ "HOT LINKS": {
+  "board": "sign_text_hot_links",
+  "painted": "wallsign_hot_links"
+ },
+ "THE BLUEBIRD CLUB": {
+  "board": "sign_text_the_bluebird_club",
+  "painted": "wallsign_the_bluebird_club",
+  "blade_neon": "blade_the_bluebird_club",
+  "neon": "neon_the_bluebird_club"
+ },
+ "THE HARLEM GRILL": {
+  "board": "sign_text_the_harlem_grill",
+  "painted": "wallsign_the_harlem_grill",
+  "blade_neon": "blade_the_harlem_grill",
+  "neon": "neon_the_harlem_grill"
+ },
+ "PARADISE TEA ROOM": {
+  "board": "sign_text_paradise_tea_room",
+  "painted": "wallsign_paradise_tea_room",
+  "blade_neon": "blade_paradise_tea_room",
+  "neon": "neon_paradise_tea_room"
+ },
+ "ACE TAILORS": {
+  "board": "sign_text_ace_tailors",
+  "painted": "wallsign_ace_tailors"
+ },
+ "ROYAL CLEANERS": {
+  "board": "sign_text_royal_cleaners",
+  "painted": "wallsign_royal_cleaners"
+ },
+ "RECORDS & PHONOGRAPHS": {
+  "board": "sign_text_records_phonographs",
+  "painted": "wallsign_records_phonographs"
+ },
+ "ELM MUSIC SHOP": {
+  "board": "sign_text_elm_music_shop",
+  "painted": "wallsign_elm_music_shop"
+ },
+ "PENN DRUG CO.": {
+  "board": "sign_text_penn_drug_co",
+  "painted": "wallsign_penn_drug_co",
+  "blade_neon": "blade_penn_drug_co",
+  "neon": "neon_penn_drug_co"
+ },
+ "DAY & NIGHT SHOE SHINE": {
+  "board": "sign_text_day_night_shoe_shine",
+  "painted": "wallsign_day_night_shoe_shine"
+ },
+ "ELLUM GROCERY": {
+  "board": "sign_text_ellum_grocery",
+  "painted": "wallsign_ellum_grocery"
+ },
+ "ELLUM WEEKLY NEWS": {
+  "board": "sign_text_ellum_weekly_news",
+  "painted": "wallsign_ellum_weekly_news"
+ },
+ "ATTORNEY AT LAW": {
+  "board": "sign_text_attorney_at_law",
+  "painted": "wallsign_attorney_at_law"
+ },
+ "BOYD HOTEL": {
+  "board": "sign_text_boyd_hotel",
+  "painted": "wallsign_boyd_hotel",
+  "blade_neon": "blade_boyd_hotel",
+  "neon": "neon_boyd_hotel"
+ },
+ "HONEST JOE'S LOANS": {
+  "board": "sign_text_honest_joes_loans",
+  "painted": "wallsign_honest_joes_loans",
+  "blade_neon": "blade_honest_joes_loans",
+  "neon": "neon_honest_joes_loans"
+ },
+ "DISPATCH": {
+  "board": "sign_text_dispatch",
+  "painted": "wallsign_dispatch",
+  "roof": "roofletters_dispatch"
+ },
+ "PALACE": {
+  "board": "sign_text_palace",
+  "painted": "wallsign_palace",
+  "blade_neon": "blade_palace",
+  "neon": "neon_palace",
+  "roof": "roofletters_palace"
+ },
+ "ELM STREET JAZZ HALL": {
+  "board": "sign_text_elm_street_jazz_hall",
+  "painted": "wallsign_elm_street_jazz_hall"
+ },
+ "SALOON": {
+  "board": "sign_text_saloon",
+  "painted": "wallsign_saloon"
+ },
+ "ASSAY": {
+  "board": "sign_text_assay",
+  "painted": "wallsign_assay"
+ },
+ "DRY GOODS": {
+  "board": "sign_text_dry_goods",
+  "painted": "wallsign_dry_goods"
+ },
+ "ON THE AIR": {
+  "board": "sign_text_on_the_air",
+  "painted": "wallsign_on_the_air",
+  "blade_neon": "blade_on_the_air",
+  "neon": "neon_on_the_air",
+  "roof": "roofletters_on_the_air"
+ },
+ "MERCHANTS & OPTIMISTS BANK": {
+  "board": "sign_text_merchants_optimists_bank",
+  "painted": "wallsign_merchants_optimists_bank",
+  "carved": "carved_merchants_optimists_bank"
+ },
+ "UNION TERMINAL": {
+  "board": "sign_text_union_terminal",
+  "painted": "wallsign_union_terminal",
+  "carved": "carved_union_terminal"
+ },
+ "POLICE HEADQUARTERS": {
+  "board": "sign_text_police_headquarters",
+  "painted": "wallsign_police_headquarters",
+  "carved": "carved_police_headquarters"
+ },
+ "HOTEL ADOLPHUS ANNEX": {
+  "board": "sign_text_hotel_adolphus_annex",
+  "painted": "wallsign_hotel_adolphus_annex",
+  "blade_neon": "blade_hotel_adolphus_annex",
+  "neon": "neon_hotel_adolphus_annex"
+ },
+ "MARCO'S CAFE": {
+  "board": "sign_text_marcos_cafe",
+  "painted": "wallsign_marcos_cafe",
+  "blade_neon": "blade_marcos_cafe",
+  "neon": "neon_marcos_cafe"
+ },
+ "THE DALLAS DISPATCH": {
+  "board": "sign_text_the_dallas_dispatch",
+  "painted": "wallsign_the_dallas_dispatch"
+ },
+ "HARDWARE & GUNS": {
+  "board": "sign_text_hardware_guns",
+  "painted": "wallsign_hardware_guns"
+ },
+ "WORSTED & SONS": {
+  "board": "sign_text_worsted_sons",
+  "painted": "wallsign_worsted_sons"
+ },
+ "COMMERCE ST. GARAGE": {
+  "board": "sign_text_commerce_st_garage",
+  "painted": "wallsign_commerce_st_garage"
+ },
+ "WEST END LAUNDRY": {
+  "board": "sign_text_west_end_laundry",
+  "painted": "wallsign_west_end_laundry"
+ },
+ "LOANS": {
+  "board": "sign_text_loans",
+  "painted": "wallsign_loans",
+  "blade_neon": "blade_loans",
+  "neon": "neon_loans"
+ },
+ "PARKLAND HOSPITAL": {
+  "board": "sign_text_parkland_hospital",
+  "painted": "wallsign_parkland_hospital",
+  "carved": "carved_parkland_hospital"
+ },
+ "DALLAS COUNTY COURT HOUSE": {
+  "board": "sign_text_dallas_county_court_house",
+  "painted": "wallsign_dallas_county_court_house",
+  "carved": "carved_dallas_county_court_house"
+ },
+ "JAZZ HALL": {
+  "board": "sign_text_jazz_hall",
+  "painted": "wallsign_jazz_hall",
+  "blade_neon": "blade_jazz_hall",
+  "neon": "neon_jazz_hall"
+ },
+ "TATE BARBER": {
+  "board": "sign_text_tate_barber",
+  "painted": "wallsign_tate_barber"
+ },
+ "FARMERS MARKET": {
+  "board": "sign_text_farmers_market",
+  "painted": "wallsign_farmers_market"
+ },
+ "TRINITY BOXING GYM": {
+  "board": "sign_text_trinity_boxing_gym",
+  "painted": "wallsign_trinity_boxing_gym"
+ },
+ "STAR SERVICE STATION": {
+  "board": "sign_text_star_service_station",
+  "painted": "wallsign_star_service_station"
+ },
+ "HOUSE OF LORDS": {
+  "board": "sign_text_house_of_lords",
+  "painted": "wallsign_house_of_lords",
+  "blade_neon": "blade_house_of_lords",
+  "neon": "neon_house_of_lords"
+ },
+ "EASTHAM STATE FARM": {
+  "board": "sign_text_eastham_state_farm",
+  "painted": "wallsign_eastham_state_farm",
+  "carved": "carved_eastham_state_farm"
+ },
+ "SANTA FE GRAIN": {
+  "board": "sign_text_santa_fe_grain",
+  "painted": "wallsign_santa_fe_grain"
+ },
+ "COMMERCE LEAD & ZINC": {
+  "board": "sign_text_commerce_lead_zinc",
+  "painted": "wallsign_commerce_lead_zinc"
+ },
+ "RED RIVER FREIGHT": {
+  "board": "sign_text_red_river_freight",
+  "painted": "wallsign_red_river_freight"
+ },
+ "PINEY WOODS LUMBER": {
+  "board": "sign_text_piney_woods_lumber",
+  "painted": "wallsign_piney_woods_lumber"
+ },
+ "TRINITY PORTLAND CEMENT": {
+  "board": "sign_text_trinity_portland_cement",
+  "painted": "wallsign_trinity_portland_cement"
+ },
+ "HOT SPRINGS BATHS": {
+  "board": "sign_text_hot_springs_baths",
+  "painted": "wallsign_hot_springs_baths",
+  "carved": "carved_hot_springs_baths"
+ },
+ "COUNTY FAIR": {
+  "board": "sign_text_county_fair",
+  "painted": "wallsign_county_fair"
+ },
+ "BORDER RADIO": {
+  "board": "sign_text_border_radio",
+  "painted": "wallsign_border_radio",
+  "blade_neon": "blade_border_radio",
+  "neon": "neon_border_radio"
+ },
+ "RELIEF OFFICE": {
+  "board": "sign_text_relief_office",
+  "painted": "wallsign_relief_office"
+ },
+ "BOATS & BAIT": {
+  "board": "sign_text_boats_bait",
+  "painted": "wallsign_boats_bait"
+ },
+ "CALDWELL GIN CO.": {
+  "board": "sign_text_caldwell_gin_co",
+  "painted": "wallsign_caldwell_gin_co"
+ },
+ "SLIM'S CASTLE": {
+  "board": "sign_text_slims_castle",
+  "painted": "wallsign_slims_castle",
+  "blade_neon": "blade_slims_castle",
+  "neon": "neon_slims_castle"
+ },
+ "HOTEL": {
+  "board": "sign_text_hotel",
+  "painted": "wallsign_hotel",
+  "blade_neon": "blade_hotel",
+  "neon": "neon_hotel",
+  "roof": "roofletters_hotel"
+ },
+ "RUSK OIL LEASES": {
+  "board": "sign_text_rusk_oil_leases",
+  "painted": "wallsign_rusk_oil_leases"
+ },
+ "EAGLE FORD GROCERY": {
+  "board": "sign_text_eagle_ford_grocery",
+  "painted": "wallsign_eagle_ford_grocery"
+ },
+ "EAGLE FORD CHAPEL": {
+  "board": "sign_text_eagle_ford_chapel",
+  "painted": "wallsign_eagle_ford_chapel"
+ },
+ "DANCE": {
+  "board": "sign_text_dance",
+  "painted": "wallsign_dance",
+  "blade_neon": "blade_dance",
+  "neon": "neon_dance"
+ },
+ "ROSA'S CAFE": {
+  "board": "sign_text_rosas_cafe",
+  "painted": "wallsign_rosas_cafe"
+ },
+ "FEED & MERCANTILE": {
+  "board": "sign_text_feed_mercantile",
+  "painted": "wallsign_feed_mercantile"
+ },
+ "MOUNT ZION CHURCH": {
+  "board": "sign_text_mount_zion_church",
+  "painted": "wallsign_mount_zion_church"
+ },
+ "BROWN'S GROCERY": {
+  "board": "sign_text_browns_grocery",
+  "painted": "wallsign_browns_grocery"
+ },
+ "CIMARRON MERCANTILE": {
+  "board": "sign_text_cimarron_mercantile",
+  "painted": "wallsign_cimarron_mercantile"
+ },
+ "CRYSTAL HOTEL": {
+  "board": "sign_text_crystal_hotel",
+  "painted": "wallsign_crystal_hotel"
+ },
+ "JEWELERS": {
+  "board": "sign_text_jewelers",
+  "painted": "wallsign_jewelers",
+  "blade_neon": "blade_jewelers",
+  "neon": "neon_jewelers"
+ },
+ "COMMERCE MOTOR CO.": {
+  "board": "sign_text_commerce_motor_co",
+  "painted": "wallsign_commerce_motor_co"
+ },
+ "DRUGS": {
+  "board": "sign_text_drugs",
+  "painted": "wallsign_drugs",
+  "blade_neon": "blade_drugs",
+  "neon": "neon_drugs"
+ },
+ "SIXTY-SIX DINER": {
+  "board": "sign_text_sixty_six_diner",
+  "painted": "wallsign_sixty_six_diner",
+  "blade_neon": "blade_sixty_six_diner",
+  "neon": "neon_sixty_six_diner"
+ },
+ "LIVE BAIT": {
+  "board": "sign_text_live_bait",
+  "painted": "wallsign_live_bait"
+ },
+ "PRAIRIE TABERNACLE": {
+  "board": "sign_text_prairie_tabernacle",
+  "painted": "wallsign_prairie_tabernacle"
+ },
+ "COMMISSARY": {
+  "board": "sign_text_commissary",
+  "painted": "wallsign_commissary"
+ },
+ "REDDINGS MILL STONE": {
+  "board": "sign_text_reddings_mill_stone",
+  "painted": "wallsign_reddings_mill_stone"
+ },
+ "DEXFIELD PARK": {
+  "board": "sign_text_dexfield_park",
+  "painted": "wallsign_dexfield_park"
+ },
+ "EATS": {
+  "board": "sign_text_eats",
+  "painted": "wallsign_eats",
+  "blade_neon": "blade_eats",
+  "neon": "neon_eats"
+ },
+ "PEARL'S": {
+  "board": "sign_text_pearls",
+  "painted": "wallsign_pearls"
+ },
+ "MINERS STATE BANK": {
+  "board": "sign_text_miners_state_bank",
+  "painted": "wallsign_miners_state_bank",
+  "carved": "carved_miners_state_bank"
+ },
+ "CIMARRON STATE BANK": {
+  "board": "sign_text_cimarron_state_bank",
+  "painted": "wallsign_cimarron_state_bank",
+  "carved": "carved_cimarron_state_bank"
+ },
+ "BIENVILLE PARISH BANK": {
+  "board": "sign_text_bienville_parish_bank",
+  "painted": "wallsign_bienville_parish_bank",
+  "carved": "carved_bienville_parish_bank"
+ },
+ "HOME BANK OF GRAPEVINE": {
+  "board": "sign_text_home_bank_of_grapevine",
+  "painted": "wallsign_home_bank_of_grapevine",
+  "carved": "carved_home_bank_of_grapevine"
+ },
+ "KILGORE DRILLERS BANK": {
+  "board": "sign_text_kilgore_drillers_bank",
+  "painted": "wallsign_kilgore_drillers_bank",
+  "carved": "carved_kilgore_drillers_bank"
+ },
+ "JOPLIN": {
+  "board": "sign_text_joplin",
+  "painted": "wallsign_joplin",
+  "carved": "carved_joplin"
+ },
+ "JOPLIN POLICE": {
+  "board": "sign_text_joplin_police",
+  "painted": "wallsign_joplin_police",
+  "carved": "carved_joplin_police"
+ },
+ "MAIN STREET DRUGS": {
+  "board": "sign_text_main_street_drugs",
+  "painted": "wallsign_main_street_drugs"
+ },
+ "NEOSHO MILLING JEWELERS": {
+  "board": "sign_text_neosho_milling_jewelers",
+  "painted": "wallsign_neosho_milling_jewelers"
+ },
+ "RED CROWN TOURIST COURT": {
+  "board": "sign_text_red_crown_tourist_court",
+  "painted": "wallsign_red_crown_tourist_court",
+  "blade_neon": "blade_red_crown_tourist_court",
+  "neon": "neon_red_crown_tourist_court"
+ },
+ "OFFICE": {
+  "board": "sign_text_office",
+  "painted": "wallsign_office"
+ },
+ "CAFE": {
+  "board": "sign_text_cafe",
+  "painted": "wallsign_cafe",
+  "blade_neon": "blade_cafe",
+  "neon": "neon_cafe"
+ },
+ "GARAGE": {
+  "board": "sign_text_garage",
+  "painted": "wallsign_garage",
+  "blade_neon": "blade_garage",
+  "neon": "neon_garage"
+ },
+ "POLICE": {
+  "board": "sign_text_police",
+  "painted": "wallsign_police",
+  "carved": "carved_police"
+ },
+ "BUS DEPOT": {
+  "board": "sign_text_bus_depot",
+  "painted": "wallsign_bus_depot",
+  "blade_neon": "blade_bus_depot",
+  "neon": "neon_bus_depot"
+ },
+ "WAITING ROOM": {
+  "board": "sign_text_waiting_room",
+  "painted": "wallsign_waiting_room"
+ },
+ "ROOMS": {
+  "board": "sign_text_rooms",
+  "painted": "wallsign_rooms"
+ },
+ "SHOE SHINE": {
+  "board": "sign_text_shoe_shine",
+  "painted": "wallsign_shoe_shine",
+  "blade_neon": "blade_shoe_shine",
+  "neon": "neon_shoe_shine"
+ },
+ "BARBER SHOP": {
+  "board": "sign_text_barber_shop",
+  "painted": "wallsign_barber_shop",
+  "blade_neon": "blade_barber_shop",
+  "neon": "neon_barber_shop"
+ },
+ "HANGAR TWO": {
+  "board": "sign_text_hangar_two",
+  "painted": "wallsign_hangar_two"
+ },
+ "STATE GUARD ARMORY": {
+  "board": "sign_text_state_guard_armory",
+  "painted": "wallsign_state_guard_armory",
+  "carved": "carved_state_guard_armory"
+ },
+ "CEMENT CITY SCRAPYARD": {
+  "board": "sign_text_cement_city_scrapyard",
+  "painted": "wallsign_cement_city_scrapyard"
+ },
+ "ATOKA COUNTY JAIL": {
+  "board": "sign_text_atoka_county_jail",
+  "painted": "wallsign_atoka_county_jail"
+ },
+ "JOPLIN POLICE STATION": {
+  "board": "sign_text_joplin_police_station",
+  "painted": "wallsign_joplin_police_station"
+ },
+ "JOPLIN DEPOT": {
+  "board": "sign_text_joplin_depot",
+  "painted": "wallsign_joplin_depot"
+ },
+ "BAYOU SALVAGE": {
+  "board": "sign_text_bayou_salvage",
+  "painted": "wallsign_bayou_salvage"
+ },
+ "NATIONAL GUARD ARMORY": {
+  "board": "sign_text_national_guard_armory",
+  "painted": "wallsign_national_guard_armory",
+  "carved": "carved_national_guard_armory"
+ },
+ "ENID AIRFIELD": {
+  "board": "sign_text_enid_airfield",
+  "painted": "wallsign_enid_airfield"
+ },
+ "TOLLIVER HANGAR": {
+  "board": "sign_text_tolliver_hangar",
+  "painted": "wallsign_tolliver_hangar"
+ },
+ "RED CROWN CABINS": {
+  "board": "sign_text_red_crown_cabins",
+  "painted": "wallsign_red_crown_cabins",
+  "blade_neon": "blade_red_crown_cabins",
+  "neon": "neon_red_crown_cabins"
+ },
+ "LOVE FIELD": {
+  "board": "sign_text_love_field",
+  "painted": "wallsign_love_field"
+ },
+ "TATE  BARBER": {
+  "board": "sign_text_tate_barber",
+  "painted": "wallsign_tate_barber"
+ }
+}

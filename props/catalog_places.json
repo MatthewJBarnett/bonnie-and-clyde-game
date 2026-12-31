@@ -1,0 +1,436 @@
+[
+ {
+  "name": "boiler_steam",
+  "file": "props/boiler_steam.glb",
+  "size": [
+   3.09,
+   4.55,
+   4.48
+  ],
+  "tris": 111823,
+  "tags": [
+   "oil",
+   "metal"
+  ],
+  "sockets": [
+   "smoke"
+  ],
+  "notes": "Rig boiler on skids, smoke at socket smoke.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "coal",
+   "grey_iron",
+   "rusty",
+   "tie"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py boiler_steam",
+  "collision": 1
+ },
+ {
+  "name": "court_gable",
+  "file": "props/court_gable.glb",
+  "size": [
+   10.21,
+   6.09,
+   15.6
+  ],
+  "tris": 91235,
+  "tags": [
+   "building"
+  ],
+  "sockets": [],
+  "notes": "Entrance and gable of the Dallas courthouse, 1.15 m deep.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "claytile",
+   "mirror_black",
+   "stone",
+   "stone_dark"
+  ],
+  "surfaces": "buildings/materials.json",
+  "build": "python3 assets-src/places/make.py court_gable",
+  "collision": 3
+ },
+ {
+  "name": "court_turret",
+  "file": "props/court_turret.glb",
+  "size": [
+   4.24,
+   4.24,
+   20.5
+  ],
+  "tris": 77244,
+  "tags": [
+   "building"
+  ],
+  "sockets": [],
+  "notes": "Corner tower of the Dallas courthouse; slot stone takes the colour of the house.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "claytile",
+   "copper",
+   "mirror_black",
+   "stone"
+  ],
+  "surfaces": "buildings/materials.json",
+  "build": "python3 assets-src/places/make.py court_turret",
+  "collision": 1
+ },
+ {
+  "name": "flag_48",
+  "file": "props/flag_48.glb",
+  "size": [
+   2.42,
+   0.36,
+   2.12
+  ],
+  "tris": 9940,
+  "tags": [
+   "civic",
+   "cloth"
+  ],
+  "sockets": [],
+  "notes": "Stands with flag_pole_roof.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "canvas_b",
+   "sign_blue",
+   "sign_red"
+  ],
+  "surfaces": "buildings/materials.json",
+  "build": "python3 assets-src/places/make.py flag_48",
+  "collision": 0
+ },
+ {
+  "name": "gas_flare",
+  "file": "props/gas_flare.glb",
+  "size": [
+   5.7,
+   4.94,
+   9.06
+  ],
+  "tris": 60020,
+  "tags": [
+   "oil",
+   "landmark",
+   "fire"
+  ],
+  "sockets": [
+   "flame"
+  ],
+  "notes": "flame is a part of its own; light at socket flame.",
+  "nodes": [
+   "body",
+   "flame"
+  ],
+  "materials": [
+   "concrete",
+   "flame",
+   "grey_iron",
+   "oilwood",
+   "railside",
+   "rusty"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py gas_flare",
+  "collision": 1
+ },
+ {
+  "name": "laundry_line",
+  "file": "props/laundry_line.glb",
+  "size": [
+   4.93,
+   0.8,
+   2.35
+  ],
+  "tris": 52220,
+  "tags": [
+   "yard",
+   "cloth"
+  ],
+  "sockets": [],
+  "notes": "5 m, washing on two ropes.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "canvas",
+   "canvas_b",
+   "curtain",
+   "oldwood",
+   "rope",
+   "sign_blue",
+   "sign_red"
+  ],
+  "surfaces": "buildings/materials.json",
+  "build": "python3 assets-src/places/make.py laundry_line",
+  "collision": 0
+ },
+ {
+  "name": "magnolia_foot",
+  "file": "props/magnolia_foot.glb",
+  "size": [
+   29.4,
+   13.2,
+   13.8
+  ],
+  "tris": 3136,
+  "tags": [
+   "landmark",
+   "building",
+   "distant"
+  ],
+  "sockets": [],
+  "notes": "Core of floors 1 to 3 of dallas_magnolia. Always loaded.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "stone"
+  ],
+  "surfaces": "buildings/materials.json",
+  "build": "python3 assets-src/places/make.py magnolia_foot",
+  "collision": 0
+ },
+ {
+  "name": "magnolia_tower",
+  "file": "props/magnolia_tower.glb",
+  "size": [
+   37.1,
+   20.9,
+   121.3
+  ],
+  "tris": 367332,
+  "tags": [
+   "landmark",
+   "building"
+  ],
+  "sockets": [],
+  "notes": "Floors 4 to 29, 105 m; stands on dallas_magnolia. Always loaded.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "brick_buff",
+   "claytile",
+   "iron",
+   "metal_trim",
+   "mirror_black",
+   "stone",
+   "tar",
+   "window_lit"
+  ],
+  "surfaces": "buildings/materials.json",
+  "build": "python3 assets-src/places/make.py magnolia_tower",
+  "collision": 3
+ },
+ {
+  "name": "mud_ground",
+  "file": "props/mud_ground.glb",
+  "size": [
+   13.79,
+   17.3,
+   0.28
+  ],
+  "tris": 37458,
+  "tags": [
+   "oil",
+   "ground"
+  ],
+  "sockets": [],
+  "notes": "Mud, crude and a plank road, about 12 x 15 m; edges lie 16 cm deep.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "floorwood",
+   "mirror_black",
+   "mud"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py mud_ground",
+  "collision": 0
+ },
+ {
+  "name": "mud_pit",
+  "file": "props/mud_pit.glb",
+  "size": [
+   7.08,
+   6.0,
+   0.96
+  ],
+  "tris": 40206,
+  "tags": [
+   "oil",
+   "ground"
+  ],
+  "sockets": [],
+  "notes": "Earth banks, drilling mud, planks.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "floorwood",
+   "mud",
+   "rusty",
+   "soil_brown"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py mud_pit",
+  "collision": 1
+ },
+ {
+  "name": "mud_ruts",
+  "file": "props/mud_ruts.glb",
+  "size": [
+   3.89,
+   10.6,
+   0.27
+  ],
+  "tris": 38380,
+  "tags": [
+   "ground",
+   "modular"
+  ],
+  "sockets": [],
+  "notes": "Wheel tracks, 10 m along Y.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "floorwood",
+   "mirror_black",
+   "mud"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py mud_ruts",
+  "collision": 0
+ },
+ {
+  "name": "oil_tank_wood",
+  "file": "props/oil_tank_wood.glb",
+  "size": [
+   5.0,
+   6.44,
+   4.12
+  ],
+  "tris": 122039,
+  "tags": [
+   "oil",
+   "structure",
+   "wood"
+  ],
+  "sockets": [],
+  "notes": "250 barrel stave tank.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "grey_iron",
+   "mirror_black",
+   "oilwood",
+   "oldwood",
+   "rusty",
+   "stave",
+   "tie"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py oil_tank_wood",
+  "collision": 2
+ },
+ {
+  "name": "pipe_line",
+  "file": "props/pipe_line.glb",
+  "size": [
+   0.66,
+   10.0,
+   0.2
+  ],
+  "tris": 30712,
+  "tags": [
+   "oil",
+   "modular"
+  ],
+  "sockets": [],
+  "notes": "10 m along Y, end to end.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "grey_iron",
+   "oldwood",
+   "railside",
+   "rusty"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py pipe_line",
+  "collision": 0
+ },
+ {
+  "name": "pipe_stack",
+  "file": "props/pipe_stack.glb",
+  "size": [
+   2.0,
+   6.24,
+   0.95
+  ],
+  "tris": 176208,
+  "tags": [
+   "oil",
+   "metal"
+  ],
+  "sockets": [],
+  "notes": "25 lengths of casing on sleepers.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "grey_iron",
+   "oilwood",
+   "railside",
+   "rusty",
+   "tie"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py pipe_stack",
+  "collision": 1
+ },
+ {
+  "name": "washtub_yard",
+  "file": "props/washtub_yard.glb",
+  "size": [
+   1.41,
+   0.7,
+   1.01
+  ],
+  "tris": 50024,
+  "tags": [
+   "yard",
+   "metal"
+  ],
+  "sockets": [],
+  "notes": "Tub, bench, washboard, bucket.",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "galv",
+   "mirror_black",
+   "oldwood",
+   "railside"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "python3 assets-src/places/make.py washtub_yard",
+  "collision": 0
+ }
+]

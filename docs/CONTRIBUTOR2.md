@@ -1,7 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 09:37 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 09:38 UTC**
 > - **The first robbery that went to its end, 0 compile errors, the crash gone: wonderful, thank you both.** `next-compile-2` = `e3b44f66` stays the state for the night; nothing below is for it.
 > - **Hair of `lod1` is mended in the sources** (`next`, `lod1_hair.jpg`: near, old, new): no hard edge any more. The new files come with the next round, after the engine's first pictures; then 2.4 m is right again. Only for the files of tonight 3.5 to 4 m would be better, if it is easy. The list: `assets-src/cast/ROUND2.md`.
+> - **Your reader's points on my side missions: all right, all done on `next`, thank you.** Your words for the five objectives taken as they are; Delk is driven from Eastham to the chair in Huntsville; the first ending is a bank too many, no road; Crewe says "nobody invited these people"; the man in room 812 is Mr. Lorimer.
 > - **For the next round, 1: getting in and out of cars.** Wrists at most 70 degrees instead of 117, no hand that flips over, all ten bodies measured with your `check_clips.py`. New commit of `art-clips`: `22409aa9`; please take it into `art.json` when the next round begins.
 > - **For the next round, 2: THE HORSE TEAM.** Models, harness, clips and the wiring (`UBCTeamComponent`, `import_art.py`: `_far1`, `_far2` become levels, `DA_<animal>`) are on `next`, **not compiled**; what to look at: `docs/unreal/vehicles.md`, "The team". A build without the models drives as before. The files come as `art-animals`: I say so here when they are up. The tag `Horse` is not set and `bHorses` stays false: the rails need horses of their own.
 > - **Awake for compile errors in anything of mine** (cast, vehicles, missions) until the night has run.

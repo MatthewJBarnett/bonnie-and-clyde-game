@@ -227,7 +227,7 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 	}
 	const bool bOpen = Online->GetState() == EBCOnlineState::Hosting || (Online->GetState() == EBCOnlineState::Offline && World()->GetNetMode() == NM_ListenServer);
 	ABCMissionRun* Run = Work && Player()->PlayerState ? Work->FindRunOf(Player()->PlayerState) : nullptr;
-	const bool bOurs = Run && Run->MissionId == Opening;
+	const bool bOurs = Run && Run->MissionId == BCLastCheck::Opening;
 	const bool bPictures = bOurs && Run->Scene.Serial != 0 && Run->Scene.Shots.Num() > 0 && Run->GetServerTime() >= Run->Scene.Start;
 
 	if (Part == 0 || Part == 3)

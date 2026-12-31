@@ -203,7 +203,7 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
  setup:{hour:18.5,weather:'clear'},
  rewards:{money:100,sympathy:8,fame:6,items:{harmonica:1},unlock:{flags:{show_side_done:true}}},
  medals:[{id:'air',text:'On the air in time: under 16 minutes',test:'time<960'},{id:'peace',text:'Nobody is hurt at a party: no killing',test:'noKills'}],
- news:{headline:'BROADCAST COMES FROM WRONG ADDRESS',body:'Station WDT\'s Saturday concert did not come from the Elm Street Jazz Hall as planned, but from Pearl\'s, a small place in the country, where nobody was kept apart. The station has received four thousand letters about it, nearly all of them friendly.'}},[
+ news:{headline:'BROADCAST COMES FROM WRONG ADDRESS',body:'Last night\'s concert on Station WDT did not come from the Elm Street Jazz Hall as planned, but from Pearl\'s, a small place in the country, where nobody was kept apart. The station has received four thousand letters about it, nearly all of them friendly.'}},[
  talk('ruthanne',`lila_fontaine: Ruthanne won't come out of her dressing room, and she's on the radio in forty minutes.
   ruthanne: There's a rope across the hall! The white people sit in front of it, and there are four rows of empty chairs. My mother has to stand behind it, next to the kitchen. She came to hear me sing!
   Hall manager: It's the law, miss! If I take the rope away, they'll close the hall!
@@ -542,7 +542,7 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
  setup:{hour:17,weather:'clear'},heatMax:3,
  rewards:{money:90,sympathy:2,fame:7,items:{radio_set:1,notebook:1},unlock:{flags:{show_hour_done:true}}},
  medals:[{id:'live',text:'On the air in time: under 15 minutes',test:'time<900'},{id:'roof',text:'Leave by the roof unhurt',test:'noDamage'}],
- news:{headline:'POLICE SURROUND LOVE FIELD; FIND CROP DUSTER',body:'On Thursday night forty policemen under Captain Roy Teller waited for three hours at Love Field for a gang of outlaws, because a radio play had said that they would be there. Nobody came.'}},[
+ news:{headline:'POLICE SURROUND LOVE FIELD; FIND CROP DUSTER',body:'Last night forty policemen under Captain Roy Teller waited for three hours at Love Field for a gang of outlaws, because a radio play had said that they would be there. Nobody came.'}},[
  talk('opal_reeves',`opal_reeves: Do you listen to the radio? There's a play every Thursday at eight, "Desperate Miles". It's about a gang like yours. Two weeks ago they hid in a sawmill. Where were you the next day?
   clyde: In a sawmill.
   > any
@@ -759,7 +759,7 @@ const circus=mission('carnival','One Night Only',[1933,8,19],'augusta_bell','gho
  setup:{hour:8,weather:'clear'},
  rewards:{money:80,sympathy:8,fame:3,items:{megaphone:1,kewpie:1},unlock:{flags:{show_carnival_done:true}}},
  medals:[{id:'curtain',text:'The show starts at eight: under 20 minutes',test:'time<1200'},{id:'whole',text:'Nobody falls: Magda is not hurt',test:'noDamage'}],
- news:{headline:'BELL AND BANNERMAN PLAYS TO FULL HOUSE',body:'On Saturday four hundred people from the relief camp near Boise City saw a circus free of charge. There was a strong man and a wire walker, and the owner, who is sixty-one, was shot out of a cannon. She was not hurt.'},
+ news:{headline:'BELL AND BANNERMAN PLAYS TO FULL HOUSE',body:'Yesterday four hundred people from the relief camp near Boise City saw a circus free of charge. There was a strong man and a wire walker, and the owner, who is sixty-one, was shot out of a cannon. She was not hurt.'},
  epilogue:'Augusta Bell keeps the tent in Old Calico. She is planning another show.'},[
  talk('augusta_bell',`augusta_bell: Did you see my poster? "Circus, one night only!" The show is tonight at eight. But I don't have a circus yet.
   clyde: Didn't you have one before?

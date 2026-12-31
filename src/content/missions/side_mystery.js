@@ -69,7 +69,7 @@ const limited=mission('limited','Mile Forty-One',[1932,10,14],'cap_purdy','hoove
  setup:{hour:17,weather:'cloudy'},
  rewards:{money:40,sympathy:4,fame:0,items:{lantern:1,pocket_watch:1},unlock:{flags:{mys_limited_done:true}}},
  medals:[{id:'gentle',text:'Nobody else dies of this wreck: no killing',test:'noKills'},{id:'unseen',text:'Read the key book without being seen',test:'stealth'}],
- news:{headline:'TEN YEARS SINCE STRINGTOWN',body:'Friday was the tenth anniversary of the wreck of the Limited. The railroad sent a wreath to the main line. Somebody else left a second wreath on the siding.'},
+ news:{headline:'TEN YEARS SINCE STRINGTOWN',body:'Yesterday was the tenth anniversary of the wreck of the Limited. The railroad sent a wreath to the main line. Somebody else left a second wreath on the siding.'},
  epilogue:'Cap Purdy had the watch repaired. He still carries it.'},[
  talk('cap_purdy',`cap_purdy: Sit down. I won't ask your names. I need somebody to look into something for me, and I can't go to the railroad with it.
   cap_purdy: I was the conductor of a passenger train, the Limited. Ten years ago tonight we hit a freight train head-on at Stringtown, and nine people died. The inquiry said that I had ignored a train order.
@@ -233,7 +233,7 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
  setup:{hour:8,weather:'clear'},
  rewards:{money:150,sympathy:9,fame:6,items:{gold_watch:1},unlock:{flags:{mys_aboard_done:true}}},
  medals:[{id:'proof',text:'On time: under 20 minutes',test:'time<1200'},{id:'nodead',text:'Nine deaths are enough: no killing',test:'noKills'}],
- news:{headline:'CONDUCTOR CLEARED, TEN YEARS LATE',body:'At the unveiling of the Stringtown memorial on Saturday, it was proved that the conductor, Mr. Elias Purdy, 71, was not to blame for the wreck. Mr. T. Crewe, vice-president of the railroad, is accused of causing it. The inscription will be removed.'},
+ news:{headline:'CONDUCTOR CLEARED, TEN YEARS LATE',body:'At the unveiling of the Stringtown memorial yesterday, it was proved that the conductor, Mr. Elias Purdy, 71, was not to blame for the wreck. Mr. T. Crewe, vice-president of the railroad, is accused of causing it. The inscription will be removed.'},
  epilogue:'The railroad paid Cap Purdy his pension for the last ten years. He bought the camp a stove.'},[
  talk('cap_purdy',`cap_purdy: The railroad has invited me to the unveiling of the monument by mistake. It was meant for the families of the nine.
   gus_halloran: I saw the stone when it came through on the train, Cap. There's something written on the back of it. It's about you.

@@ -154,10 +154,10 @@ Why are we still talking about it? Let's go and rob the place!
 > idle mood:hunted
 That man looked at us twice. I'm going to go and ask him why.
 > idle mood:broke
-I made more money than this when I was twelve, stealing tyres.
+I made more money than this when I was twelve, stealing tires.
 > drive_idle
 You're in the wrong gear. Shift down! Down!
-I started out stealing tyres. I could take all four in five minutes.
+I started out stealing tires. I could take all four in five minutes.
 This car's slow. Let's steal a Hudson.
 > switch
 Move! I'll do it myself!

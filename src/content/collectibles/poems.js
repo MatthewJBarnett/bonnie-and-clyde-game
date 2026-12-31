@@ -94,7 +94,7 @@ I've been stood still since I was fifteen
 With a pot in my hand and a pad on my knee.
 Somebody start up that lovely machine.
 I don't care who's driving. As long as it's me.`,'I left this one here because of all the fast cars. J.R.')],
-['The Dress in Titche\'s Window',inn('dallas_tailor',-2.9,0),p('1 lettuce sandwich.',
+['The Dress in Worsted\'s Window',inn('dallas_tailor',-2.9,0),p('1 lettuce sandwich.',
 `It's blue. I've been to see it twice.
 It stands there with no head at all
 And looks a good deal more like me
@@ -159,7 +159,7 @@ Dear You. Dear You. Dear You. Dear You.
 The rest of it came off.`,'I was ill and stayed in this drain for three days. I read all the poems by matchlight, and this one the most. J.R.'),{money:5}],
 ['If I Am Ever in the Paper',roof('dallas_paper'),p('1 fried fish, wrapped in newspaper.',
 `If I am ever in the news
-I hope they get my colour right.
+I hope they get my color right.
 It's strawberry. It isn't "red".
 I hope they use the nicer light.
 I hope they ask somebody kind

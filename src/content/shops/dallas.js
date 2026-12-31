@@ -4,7 +4,7 @@ dallas_bank|bank|harlan_whitlock|9-15|sat,sun|1
 $ If you want to talk about your account, go to the window like everybody else.
 * appraise
 ! till=900-1600 office=300-700 vault=6200-9800 boxes=6 loads=14 load_s=9 alarm=60 guards=3 customers=8 armed=1 hard=5 timelock=10 cooldown=28 severity=3.6 fame=14 bounty=400 sympathy=4 payday=mon payday_vault=18000-26000 table=bank_big items=3-5 tips=moses_tate_secret
-~ Two vault doors, one time lock, opened at ten. Mondays the armoured car comes and the vault stands open for an hour while they count (10-11).
+~ Two vault doors, one time lock, opened at ten. Mondays the armored car comes and the vault stands open for an hour while they count (10-11).
 ~ The brass will not carry it all out: fourteen loads, and no crew of fewer than four has the hands for more than eight.
 
 dallas_station|train_station|gus_halloran|5-24|-|1

@@ -126,7 +126,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Bonnie saw it in the window at Titche's and wants it very much. People remember it."
+  "desc": "Bonnie saw it in the window at Worsted's and wants it very much. People remember it."
  },
  {
   "id": "dress_evening",
@@ -3016,7 +3016,7 @@
  },
  {
   "id": "lighter",
-  "name": "Petrol lighter",
+  "name": "Cigarette lighter",
   "kind": "gift",
   "price": 1.95,
   "sell": 0.7,
@@ -4774,7 +4774,7 @@
  },
  {
   "id": "tyre_kit",
-  "name": "Tyre patch kit",
+  "name": "Tire patch kit",
   "kind": "part",
   "price": 0.65,
   "sell": 0.2,
@@ -4790,7 +4790,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "small_box",
-  "desc": "Repairs a flat tyre. It takes a little time."
+  "desc": "Repairs a flat tire. It takes a little time."
  },
  {
   "id": "inner_tube",
@@ -4810,11 +4810,11 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "coil",
-  "desc": "Repairs a flat tyre faster than a patch."
+  "desc": "Repairs a flat tire faster than a patch."
  },
  {
   "id": "tyre_new",
-  "name": "New tyre",
+  "name": "New tire",
   "kind": "part",
   "price": 5.6,
   "sell": 2.2,
@@ -4832,7 +4832,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "A strong new tyre with a good grip."
+  "desc": "A strong new tire with a good grip."
  },
  {
   "id": "tyre_retread",
@@ -4853,11 +4853,11 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "drum",
-  "desc": "An old tyre with new rubber on it. Cheaper than a new one, but it slips more easily."
+  "desc": "An old tire with new rubber on it. Cheaper than a new one, but it slips more easily."
  },
  {
   "id": "tyre_mud",
-  "name": "Mud tyre",
+  "name": "Mud tire",
   "kind": "part",
   "price": 7.4,
   "sell": 2.9,
@@ -4879,7 +4879,7 @@
  },
  {
   "id": "tyre_pump",
-  "name": "Tyre pump",
+  "name": "Tire pump",
   "kind": "part",
   "price": 1.35,
   "sell": 0.45,
@@ -4894,7 +4894,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "machine",
-  "desc": "For pumping up tyres by hand."
+  "desc": "For pumping up tires by hand."
  },
  {
   "id": "car_jack",
@@ -5019,7 +5019,7 @@
  },
  {
   "id": "carburettor",
-  "name": "Downdraft carburettor",
+  "name": "Downdraft carburetor",
   "kind": "part",
   "price": 8.5,
   "sell": 3.4,
@@ -5040,7 +5040,7 @@
  },
  {
   "id": "heads_aluminium",
-  "name": "Aluminium cylinder heads",
+  "name": "Aluminum cylinder heads",
   "kind": "part",
   "price": 24,
   "sell": 9.5,
@@ -5256,7 +5256,7 @@
  },
  {
   "id": "windscreen",
-  "name": "Pane of windscreen glass",
+  "name": "Pane of windshield glass",
   "kind": "part",
   "price": 4.4,
   "sell": 1.2,
@@ -5272,7 +5272,7 @@
   "legal": "open",
   "icon": "i_part",
   "shape": "plate",
-  "desc": "Replaces a broken windscreen."
+  "desc": "Replaces a broken windshield."
  },
  {
   "id": "door_ford",
@@ -5296,7 +5296,7 @@
  },
  {
   "id": "spare_plates",
-  "name": "Stolen licence plates",
+  "name": "Stolen license plates",
   "kind": "part",
   "price": 2.5,
   "sell": 1,
@@ -5394,7 +5394,7 @@
  },
  {
   "id": "snow_chains",
-  "name": "Pair of tyre chains",
+  "name": "Pair of tire chains",
   "kind": "part",
   "price": 2.7,
   "sell": 0.9,
@@ -10308,7 +10308,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "box",
-  "desc": "Throw them out of the car, and the police cars behind you will get flat tyres."
+  "desc": "Throw them out of the car, and the police cars behind you will get flat tires."
  },
  {
   "id": "tack_board",
@@ -10327,7 +10327,7 @@
   "legal": "open",
   "icon": "i_tool",
   "shape": "long_tool",
-  "desc": "Lay it across the road to give a car flat tyres."
+  "desc": "Lay it across the road to give a car flat tires."
  },
  {
   "id": "shovel",
@@ -10451,7 +10451,7 @@
  },
  {
   "id": "false_moustache",
-  "name": "False moustache",
+  "name": "False mustache",
   "kind": "tool",
   "price": 0.75,
   "sell": 0.1,
@@ -11687,7 +11687,7 @@
  },
  {
   "id": "crate_tyres",
-  "name": "Set of truck tyres",
+  "name": "Set of truck tires",
   "kind": "trade",
   "price": 42,
   "sell": 19,
@@ -11701,7 +11701,7 @@
   "legal": "open",
   "icon": "i_loot",
   "shape": "drum",
-  "desc": "Four new truck tyres, stolen."
+  "desc": "Four new truck tires, stolen."
  },
  {
   "id": "crate_shoes",

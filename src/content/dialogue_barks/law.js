@@ -85,7 +85,7 @@ Whenever I ask a question in West Dallas, people go indoors.
 They have two V-8s and a machine gun. I came to work on a bicycle.
 My little girl wanted to play Bonnie and Clyde in the yard. I told her no.
 > idle from:1934-02
-Frank Hamer came by the station. He asked me what size tyres the Barrow car has.
+Frank Hamer came by the station. He asked me what size tires the Barrow car has.
 > rain
 I have to stand in this rain for eight hours, and my coat leaks.
 > dust

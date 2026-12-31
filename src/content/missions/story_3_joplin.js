@@ -90,7 +90,7 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
     blanche: Third, we close the curtains at night, and nobody tells the neighbours his real name.`,{lookUp:4,to:[-1,0,-1]}),
    shot('@buck',[.8,1.5,1.7],'@buck',4,'',{near:'joplin_hideout',fov:34})],
    {music:'town',spawn:[BUCK(I('joplin_hideout',2,1),{behavior:'sit'}),BLANCHE(I('joplin_hideout',-2,-1),{behavior:'work'}),WD(I('joplin_hideout',0,3),{behavior:'idle'}),who('ada','Ada Pruitt','woman_town',F('joplin_hideout',12,9),'ada_pruitt')]}),
-  st('collect',{keys:['w1','w2','w3'],timeLimit:40,onFail:{flags:{st_shirts_counted:true}},objective:'Take the shirts off the washing line before Mrs. Pruitt, the neighbour, comes down the stairs. She must not see how many people live here',spawn:[thing('w1','bandana',B('joplin_hideout',-4,4),'Shirts'),thing('w2','bandana',B('joplin_hideout',0,5),'Shirts'),thing('w3','bandana',B('joplin_hideout',4,4),'A shirt with bullet holes')]}),
+  st('collect',{keys:['w1','w2','w3'],timeLimit:40,onFail:{flags:{st_shirts_counted:true}},objective:'Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. She must not see how many people live here',spawn:[thing('w1','bandana',B('joplin_hideout',-4,4),'Shirts'),thing('w2','bandana',B('joplin_hideout',0,5),'Shirts'),thing('w3','bandana',B('joplin_hideout',4,4),'A shirt with bullet holes')]}),
   ...branch([['st_shirts_counted',talk(`ada: That's a lot of shirts for one married couple. And what are those holes in this one?
    bonnie: Moths, Mrs. Pruitt. I'll mend them tonight.`,{with:'ada'})]],[talk(`ada: You've taken your washing in already! But why does a young couple need five men's shirts?
    bonnie: My husband works in a garage, Mrs. Pruitt. He needs a clean one every day.`,{with:'ada'})]),
@@ -214,7 +214,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   pick('Bonnie can only carry one thing. What does she take from the table?',[
    ['poem','The poem','',{st_saved_poem:true}],
    ['film','The film with the photographs','',{st_saved_wrong_roll:true}],
-   ['blanche_bag','Blanche\'s Bible, with her marriage licence inside','',{st_saved_blanche_bag:true}]]),
+   ['blanche_bag','Blanche\'s Bible, with her marriage license inside','',{st_saved_blanche_bag:true}]]),
   st('enter',{vehicle:'getaway',objective:'Get in the car',timeLimit:45}),
   cut('',[shot('@blanche',[-5,1.6,-7],'@blanche',4,`blanche: Snowball! Where are you? Come back!
     buck: Blanche! Leave the dog! Get in the car!`,{near:'joplin_hideout',fov:40,to:[2,0,2]})],{place:[act('blanche',R('joplin_hideout',55),null,'run')]}),

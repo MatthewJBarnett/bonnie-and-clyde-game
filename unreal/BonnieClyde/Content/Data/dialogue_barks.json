@@ -1168,7 +1168,7 @@
    "from": "1934-02"
   },
   "lines": [
-   "Frank Hamer came by the station. He asked me what size tyres the Barrow car has."
+   "Frank Hamer came by the station. He asked me what size tires the Barrow car has."
   ]
  },
  {
@@ -1417,7 +1417,7 @@
   "role": "clyde",
   "event": "paid",
   "lines": [
-   "That will pay for tyres and gas. I'm giving some to my mother."
+   "That will pay for tires and gas. I'm giving some to my mother."
   ]
  },
  {
@@ -1492,7 +1492,7 @@
   "role": "clyde",
   "event": "rain",
   "lines": [
-   "The rain's good for us. It will wash away our tyre tracks."
+   "The rain's good for us. It will wash away our tire tracks."
   ]
  },
  {
@@ -2703,7 +2703,7 @@
    "mood": "broke"
   },
   "lines": [
-   "I made more money than this when I was twelve, stealing tyres."
+   "I made more money than this when I was twelve, stealing tires."
   ]
  },
  {
@@ -2711,7 +2711,7 @@
   "event": "drive_idle",
   "lines": [
    "You're in the wrong gear. Shift down! Down!",
-   "I started out stealing tyres. I could take all four in five minutes.",
+   "I started out stealing tires. I could take all four in five minutes.",
    "This car's slow. Let's steal a Hudson."
   ]
  },

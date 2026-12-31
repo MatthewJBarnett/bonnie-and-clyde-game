@@ -45,6 +45,8 @@ protected:
 	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override;
 
 private:
+	/** Does this person come to a stop, and how far away. */
+	void FindStop(const ABCCharacter& Person, const FVector& Change, float DeltaSeconds);
 	void TraceFeet(const ABCCharacter& Person, float DeltaSeconds);
 	void FindHandTargets(const ABCCharacter& Person);
 	void FindGaze(const ABCCharacter& Person, float DeltaSeconds);
@@ -78,6 +80,7 @@ private:
 	/** The mesh whose hands were measured last. */
 	TWeakObjectPtr<const UObject> MeasuredMesh;
 	float LastYaw = 0.f;
+	float SlowFor = 0.f;
 	bool bYawKnown = false;
 	/** Whose idle clip was looked up. */
 	FName IdleOwner;

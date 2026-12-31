@@ -40,15 +40,15 @@ hammer|Claw hammer|.75|.20|.7|1|tool=mend melee=bat|hardware|For nails and small
 handsaw|Handsaw|1.45|.45|.8|1|tool=saw|hardware shape=long_tool|For wood.
 hacksaw|Hacksaw|1.10|.35|.5|1|tool=saw metal=1|hardware shape=long_tool|Cuts metal. You can shorten a gun with it, or cut through a prison bar.
 nails|Pound of nails|.05|.01|.45|8|board=6 tacks=1|hardware shape=sack|For nailing boards over a window or a door.
-roofing_tacks|Box of roofing tacks|.15|.04|.9|4|tacks=3|hardware shape=box|Throw them out of the car, and the police cars behind you will get flat tyres.
-tack_board|Board of nails|.30|.02|2.4|3|tacks=6|hardware shape=long_tool|Lay it across the road to give a car flat tyres.
+roofing_tacks|Box of roofing tacks|.15|.04|.9|4|tacks=3|hardware shape=box|Throw them out of the car, and the police cars behind you will get flat tires.
+tack_board|Board of nails|.30|.02|2.4|3|tacks=6|hardware shape=long_tool|Lay it across the road to give a car flat tires.
 shovel|Shovel|1.10|.30|2.3|1|tool=dig melee=bat|hardware feed shape=long_tool|For digging a hole, or for digging a car out of the sand.
 axe|Felling axe|1.95|.60|2.4|1|tool=chop melee=knife|hardware feed shape=long_tool|Breaks down a door or cuts down a tree.
 pickaxe|Pick|1.35|.40|3.4|1|tool=dig power=1.3|hardware shape=long_tool|For digging in hard ground.
 machete|Cane knife|1.25|.35|.8|1|tool=chop melee=knife|hardware feed shape=blade|A long knife for cutting a way through the swamp.
 oil_can|Oiler|.35|.08|.5|1|tool=oil quiet=1|hardware shape=can|Put oil on a door's hinges, and it will open without a sound.
 grease_paint|Theatrical make-up|2.60|.80|.5|1|disguise=face|shape=box|Changes your face, so that people do not recognize you.
-false_moustache|False moustache|.75|.10|.01|2|disguise=face power=.5|shape=trinket|Makes you harder to recognize. It can fall off.
+false_moustache|False mustache|.75|.10|.01|2|disguise=face power=.5|shape=trinket|Makes you harder to recognize. It can fall off.
 surveyor_kit|Surveyor's level and rod|16.00|6.00|8|1|disguise=surveyor|hot shape=case|Stand by the road with it, and people think that you work for the county.
 salesman_case|Salesman's sample case|5.00|1.60|4|1|disguise=salesman hide=1|shape=case|A case with brushes on top. You can hide something underneath.
 violin_case|Violin case|4.75|1.80|2.2|1|hide=1|shape=case|A Thompson gun fits inside.

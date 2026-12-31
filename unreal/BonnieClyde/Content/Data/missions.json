@@ -21434,7 +21434,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The cream roadster is parked at the kerb. The doorman has the key.",
+    "prompt": "The cream roadster is parked at the curb. The doorman has the key.",
     "checkpoint": true,
     "options": [
      {
@@ -21819,7 +21819,7 @@
       "That policeman keeps saluting us. He must think that the captain is in the car.",
       {
        "any": true,
-       "kelly": "That policeman is saluting us. Do you think that he has recognised me?"
+       "kelly": "That policeman is saluting us. Do you think that he has recognized me?"
       }
      ],
      [
@@ -22756,7 +22756,7 @@
     "lines": [
      [
       "pell",
-      "May I speak to you, while Mrs. Yoder is in the car? I work for Mr. Crane, the banker. He wants her store more than he wants her money. If you get a flat tyre and she comes too late, I'll pay you a hundred dollars."
+      "May I speak to you, while Mrs. Yoder is in the car? I work for Mr. Crane, the banker. He wants her store more than he wants her money. If you get a flat tire and she comes too late, I'll pay you a hundred dollars."
      ],
      [
       "clyde",
@@ -22764,7 +22764,7 @@
       {
        "any": true,
        "nelson": "You want me to lose a race on purpose?",
-       "floyd": "I've seen men like you take farms from my neighbours. So you want us to let her lose her store?"
+       "floyd": "I've seen men like you take farms from my neighbors. So you want us to let her lose her store?"
       }
      ],
      [
@@ -22791,7 +22791,7 @@
      },
      {
       "id": "tyre",
-      "text": "Refuse, and let the air out of his own tyres",
+      "text": "Refuse, and let the air out of his own tires",
       "goto": "tyre",
       "effects": {
        "flags": {
@@ -22815,10 +22815,10 @@
      "dz": 8,
      "snap": "road"
     },
-    "prompt": "Let the air out of Tweed's tyres",
+    "prompt": "Let the air out of Tweed's tires",
     "hold": 2,
     "timeLimit": 30,
-    "objective": "Flatten the tyres on Mr. Tweed's Plymouth, so that he cannot follow",
+    "objective": "Flatten the tires on Mr. Tweed's Plymouth, so that he cannot follow",
     "say": [
      [
       "pell",
@@ -25047,7 +25047,7 @@
     "vehicle": "any",
     "timeLimit": 40,
     "music": "chase",
-    "objective": "Doyle has recognised you. Get into any car and drive out across the field",
+    "objective": "Doyle has recognized you. Get into any car and drive out across the field",
     "onFail": {
      "heat": 1
     }
@@ -25142,7 +25142,7 @@
       {
        "any": "The Magpie just waved at us. She doesn't know what's going to happen.",
        "bonnie": "The Magpie just waved at us, {other}. She doesn't know what's going to happen.",
-       "floyd": "The Magpie just waved at us, like a neighbour. She doesn't know what's going to happen. I don't like this."
+       "floyd": "The Magpie just waved at us, like a neighbor. She doesn't know what's going to happen. I don't like this."
       }
      ]
     ],
@@ -25831,7 +25831,7 @@
     "say": [
      [
       "clyde",
-      "I've never driven through Dallas this slowly. I hope that nobody recognises us.",
+      "I've never driven through Dallas this slowly. I hope that nobody recognizes us.",
       {
        "any": "I've never driven through Dallas this slowly.",
        "nelson": "I've never driven this slowly in my life. A milk wagon just passed me!"
@@ -27634,7 +27634,7 @@
      ],
      [
       "odessa",
-      "Then I have a week to practise."
+      "Then I have a week to practice."
      ]
     ],
     "onDone": {
@@ -27738,7 +27738,7 @@
    "headline": "GIBSLAND CHURCH ACQUIRES MOTOR TRUCK",
    "body": "The Mount Zion church now has a motor truck, driven by one of its own sisters. Sheriff A. Kern met it on the Sailes road. He says that it has knocked down his gatepost, but that he will not complain."
   },
-  "epilogue": "By summer Sister Odessa could change a tyre in six minutes."
+  "epilogue": "By summer Sister Odessa could change a tire in six minutes."
  },
  {
   "id": "sm_driving_08",
@@ -27784,12 +27784,12 @@
     "lines": [
      [
       "nell",
-      "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead.",
+      "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead.",
       {
-       "any": "I need your help. I've sold Cumie Barrow groceries on credit for years, so I hope that a friend of hers will do me a favour.",
-       "clyde": "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead.",
-       "buck": "I need your help, Buck. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead.",
-       "blanche": "I need your help, Blanche. Your mother-in-law owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favour instead."
+       "any": "I need your help. I've sold Cumie Barrow groceries on credit for years, so I hope that a friend of hers will do me a favor.",
+       "clyde": "I need your help, Clyde. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead.",
+       "buck": "I need your help, Buck. Your mother owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead.",
+       "blanche": "I need your help, Blanche. Your mother-in-law owes me four dollars for groceries, and I've never asked her for it. Now I'm asking you for a favor instead."
       }
      ],
      [
@@ -29055,7 +29055,7 @@
      },
      {
       "id": "favour",
-      "text": "No money. She owes you a favour instead",
+      "text": "No money. She owes you a favor instead",
       "goto": "favour",
       "effects": {
        "flags": {
@@ -29134,7 +29134,7 @@
     "lines": [
      [
       "ruby",
-      "All right, I owe you a favour. If the police are after you, come to the cellar door in the alley. I'll always leave it unlocked for you."
+      "All right, I owe you a favor. If the police are after you, come to the cellar door in the alley. I'll always leave it unlocked for you."
      ]
     ],
     "onDone": {
@@ -29324,7 +29324,7 @@
     "lines": [
      [
       "mag",
-      "I need this stick to walk, because of that crash. You knew about my car, and you didn't warn me. You owe me a favour.",
+      "I need this stick to walk, because of that crash. You knew about my car, and you didn't warn me. You owe me a favor.",
       {
        "any": true
       }
@@ -29361,7 +29361,7 @@
      ],
      [
       "mag",
-      "She goes to the Red River Docks every Tuesday night. I can't follow her myself, because she'd recognise the way I drive. Find out what she's doing, and bring her home to me."
+      "She goes to the Red River Docks every Tuesday night. I can't follow her myself, because she'd recognize the way I drive. Find out what she's doing, and bring her home to me."
      ]
     ]
    },
@@ -29418,7 +29418,7 @@
     "lines": [
      [
       "remy",
-      "Every Tuesday night a boat brings six stolen cars here. They get new licence plates, and then young drivers take them to Joplin. Lou Holloway is one of the drivers."
+      "Every Tuesday night a boat brings six stolen cars here. They get new license plates, and then young drivers take them to Joplin. Lou Holloway is one of the drivers."
      ],
      [
       "clyde",
@@ -29623,7 +29623,7 @@
       "He's done it to two other drivers already. They're both in jail.",
       {
        "any": true,
-       "floyd": "A banker was that friendly to my neighbours once, and then he took their farm. Sayles has done this to two other drivers already. They're both in jail."
+       "floyd": "A banker was that friendly to my neighbors once, and then he took their farm. Sayles has done this to two other drivers already. They're both in jail."
       }
      ],
      [
@@ -32334,7 +32334,7 @@
    "headline": "BANKER BUYS DRY HOLE",
    "body": "Mr. Silas Crane of the Cimarron State Bank has bought land that was reported to stand on plenty of water. Neighbours say that there has never been any water on it."
   },
-  "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbours use it."
+  "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbors use it."
  },
  {
   "id": "sm_dustbowl_serum",
@@ -32641,7 +32641,7 @@
    {
     "type": "choice",
     "timeLimit": 25,
-    "prompt": "A deputy sheriff is stranded in the storm. He could die out here. The ice is melting, and he may recognise you.",
+    "prompt": "A deputy sheriff is stranded in the storm. He could die out here. The ice is melting, and he may recognize you.",
     "options": [
      {
       "id": "stop",
@@ -34664,7 +34664,7 @@
     "type": "lose",
     "key": "tail_car",
     "distance": 170,
-    "objective": "Crane's driver is watching for Adele's grey hat. Put it on, let him follow you, and then lose him. Adele waits in the church",
+    "objective": "Crane's driver is watching for Adele's gray hat. Put it on, let him follow you, and then lose him. Adele waits in the church",
     "music": "chase",
     "checkpoint": true,
     "spawn": [
@@ -41691,7 +41691,7 @@
      ],
      [
       "ray",
-      "She only wants an interview. I've ordered a new suit for it at Titche's, thirty-five dollars. Come with me while I pick it up."
+      "She only wants an interview. I've ordered a new suit for it at Worsted's, thirty-five dollars. Come with me while I pick it up."
      ]
     ],
     "with": "ray",
@@ -41716,7 +41716,7 @@
     "key": "ray",
     "at": "dallas_tailor",
     "checkpoint": true,
-    "objective": "Take Raymond to Titche Tailors downtown",
+    "objective": "Take Raymond to Worsted & Sons downtown",
     "spawn": [
      {
       "key": "tailor",
@@ -62659,19 +62659,19 @@
    },
    {
     "type": "interact",
-    "objective": "Hamer will come out in two minutes. Let the air out of his tyres, so that he cannot follow you",
+    "objective": "Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you",
     "at": {
      "spawn": "hamer_car"
     },
-    "prompt": "Let the air out of all four tyres",
+    "prompt": "Let the air out of all four tires",
     "hold": 3,
     "timeLimit": 120,
     "say": [
      [
       "clyde",
-      "This is Hamer's car. If all four tyres are flat, he can't come after us.",
+      "This is Hamer's car. If all four tires are flat, he can't come after us.",
       {
-       "dillinger": "This is Hamer's car, and he's left a tyre pump on the back seat. He expected this. I don't like that. But if all four tyres are flat, he can't come after us right away.",
+       "dillinger": "This is Hamer's car, and he's left a tire pump on the back seat. He expected this. I don't like that. But if all four tires are flat, he can't come after us right away.",
        "any": true,
        "as": "window"
       }
@@ -62857,7 +62857,7 @@
   ],
   "news": {
    "headline": "FRANK HAMER SEEN IN MISSOURI",
-   "body": "Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tyres. Asked if he was looking for the Barrow gang, he said that he was, and would say no more."
+   "body": "Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tires. Asked if he was looking for the Barrow gang, he said that he was, and would say no more."
   },
   "epilogue": "The red pin on Hamer's map was on the Sailes Road, south of Gibsland.",
   "crew": {
@@ -112377,7 +112377,7 @@
         3
        ]
       },
-      "label": "Stolen licence plate, at the back gate",
+      "label": "Stolen license plate, at the back gate",
       "quest": true
      }
     ],
@@ -117132,7 +117132,7 @@
      "lemons",
      "jug"
     ],
-    "objective": "Get lemons from the neighbour and the big jug from the kitchen",
+    "objective": "Get lemons from the neighbor and the big jug from the kitchen",
     "spawn": [
      {
       "key": "lemons",
@@ -117232,7 +117232,7 @@
      "ws3",
      "ws4"
     ],
-    "objective": "Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbour",
+    "objective": "Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbor",
     "spawn": [
      {
       "key": "ws1",
@@ -118814,7 +118814,7 @@
    ],
    "afterDay": 166
   },
-  "blurb": "Clyde and Bonnie need a place to rest. Bonnie's aunt Nettie has a farm far from Dallas, and she does not know that they are wanted.",
+  "blurb": "Clyde and Bonnie need a place to rest. Bonnie's aunt Dora has a farm far from Dallas, and she does not know that they are wanted.",
   "setup": {
    "hour": 9,
    "weather": "heat",
@@ -118919,7 +118919,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Aunt Nettie",
+      "name": "Aunt Dora",
       "essential": true
      },
      {
@@ -119007,7 +119007,7 @@
    {
     "type": "goto",
     "at": "dust_farm",
-    "objective": "Bring the ice to Aunt Nettie's farm",
+    "objective": "Bring the ice to Aunt Dora's farm",
     "radius": 14,
     "inVehicle": true,
     "timeLimit": 150,
@@ -119162,7 +119162,7 @@
     "options": [
      {
       "id": "flirt",
-      "text": "Tease him about his moustache",
+      "text": "Tease him about his mustache",
       "effects": {
        "flags": {
         "st_nance_teased": true
@@ -119214,7 +119214,7 @@
      ],
      [
       "bonnie",
-      "I'm sorry, Aunt Nettie. I should have told you the truth."
+      "I'm sorry, Aunt Dora. I should have told you the truth."
      ],
      [
       "nettie",
@@ -122762,7 +122762,7 @@
      ]
     },
     "prompt": "Put it on the doorstep",
-    "objective": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them",
+    "objective": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them",
     "hold": 2,
     "music": "sorrow",
     "spawn": [
@@ -124997,7 +124997,7 @@
       "st_shirts_counted": true
      }
     },
-    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbour, comes down the stairs. She must not see how many people live here",
+    "objective": "Take the shirts off the washing line before Mrs. Pruitt, the neighbor, comes down the stairs. She must not see how many people live here",
     "spawn": [
      {
       "key": "w1",
@@ -127098,7 +127098,7 @@
      },
      {
       "id": "blanche_bag",
-      "text": "Blanche's Bible, with her marriage licence inside",
+      "text": "Blanche's Bible, with her marriage license inside",
       "effects": {
        "flags": {
         "st_saved_blanche_bag": true
@@ -133584,7 +133584,7 @@
     "inVehicle": true,
     "timeLimit": 170,
     "checkpoint": true,
-    "objective": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek",
+    "objective": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek",
     "weather": "rain",
     "failIf": [
      {
@@ -139089,7 +139089,7 @@
       4
      ]
     },
-    "objective": "Leave a map and some food at Aunt Nettie's old farm, so that it looks as if you were living there"
+    "objective": "Leave a map and some food at Aunt Dora's old farm, so that it looks as if you were living there"
    },
    {
     "type": "jump",
@@ -143516,7 +143516,7 @@
     "say": [
      [
       "rosa",
-      "Good morning! You two live in the old Cole house, don't you? The coffee is fresh."
+      "Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh."
      ]
     ]
    },

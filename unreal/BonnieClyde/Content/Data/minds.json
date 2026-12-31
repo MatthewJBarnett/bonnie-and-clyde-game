@@ -761,9 +761,9 @@
    }
   ],
   "say": "Good evening. Do you live around here?",
-  "tell": "There have been too many burglaries. I want the neighbours to patrol the street at night.",
-  "win": "got the neighbours to patrol the street every night",
-  "lose": "could not find enough neighbours for the night watch"
+  "tell": "There have been too many burglaries. I want the neighbors to patrol the street at night.",
+  "win": "got the neighbors to patrol the street every night",
+  "lose": "could not find enough neighbors for the night watch"
  },
  {
   "kind": "ambition",
@@ -1955,7 +1955,7 @@
   "id": "tale:hid",
   "key": "hid",
   "weight": 20,
-  "text": "{n} stayed indoors to hide from the police and told the neighbours {he} was ill"
+  "text": "{n} stayed indoors to hide from the police and told the neighbors {he} was ill"
  },
  {
   "kind": "tale",
@@ -2973,7 +2973,7 @@
   "kind": "talk",
   "id": "say:ask_neighbour",
   "lines": [
-   "I'm asking the neighbours to walk the streets with me one night a week, to stop burglars."
+   "I'm asking the neighbors to walk the streets with me one night a week, to stop burglars."
   ]
  },
  {

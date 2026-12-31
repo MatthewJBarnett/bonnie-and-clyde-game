@@ -187,7 +187,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you',{hold:2,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
    bonnie: Yes. We like it here. We're going to stay for the whole spring.
    hattie: If a policeman asks me, I'll have to tell him that.`}),
-  st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Nettie\'s old farm, so that it looks as if you were living there'}),jump('laid'),
+  st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Dora\'s old farm, so that it looks as if you were living there'}),jump('laid'),
   label('north'),go('ozark_still','Drive up to Granny Fitch\'s still',{inVehicle:true,checkpoint:true}),
   st('buy',{item:'moonshine',count:1,at:'ozark_still',objective:'Buy a jar of whiskey from Granny Fitch, and ask her to lie for you',spawn:[who('fitch','Granny Fitch','moonshiner',F('ozark_still',2,4),'granny_fitch',{faction:'civilian'})],say:`fitch: If a policeman comes, I'll tell him you've gone up to the cave. He'll believe an old woman.`}),
   st('plant',{item:'road_map',at:F('ozark_mine_cave',0,4),objective:'Make a camp at the cave, so that it looks as if you were living there'}),

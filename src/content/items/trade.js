@@ -50,7 +50,7 @@ case_canadian|Case of Canadian|58.00|48.00|18|2|opens=12|liquor illegal trade sh
 keg_beer|Keg of beer|6.50|8.50|72|1|-|liquor trade bulky shape=drum|A big barrel of beer. You need a truck.
 barrel_rum|Barrel of rum|64.00|52.00|190|1|-|liquor illegal bulky trade shape=drum|Smuggled up the Red River by boat. You need a truck.
 crate_radios|Crate of table radios|96.00|44.00|42|1|opens=6|hot bulky shape=crate|Six new radios, stolen from a train.
-crate_tyres|Set of truck tyres|42.00|19.00|88|1|-|hot bulky shape=drum|Four new truck tyres, stolen.
+crate_tyres|Set of truck tires|42.00|19.00|88|1|-|hot bulky shape=drum|Four new truck tires, stolen.
 crate_shoes|Case of shoes|38.00|14.00|21|1|opens=24|hot bulky shape=crate|Twenty-four pairs of new shoes, stolen from a train.
 crate_cigarettes|Case of cigarettes|62.00|34.00|14|1|opens=500|hot shape=crate|Ten thousand cigarettes. Nobody has paid tax on them, so they are cheap and illegal.
 crate_canned|Case of canned goods|1.90|.85|14|2|opens=24|staple shape=crate|Twenty-four cans without labels. You do not know what is in them.

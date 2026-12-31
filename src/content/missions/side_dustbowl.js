@@ -112,7 +112,7 @@ export default withCrew([
  rewards:{money:35,sympathy:9,fame:1,items:{pie:2},unlock:{flags:{dust_vogel_saved:true}}},
  medals:[{id:'level_hand',text:'Surprise the driller unseen',test:'stealth'},{id:'clean_hands',text:'Nobody killed',test:'noKills'},{id:'sixty_feet',text:'Finish in under 14 minutes',test:'time<840'}],
  news:{headline:'BANKER BUYS DRY HOLE',body:'Mr. Silas Crane of the Cimarron State Bank has bought land that was reported to stand on plenty of water. Neighbours say that there has never been any water on it.'},
- epilogue:'Minna Vogel\'s well gives clean water, and she lets all her neighbours use it.'},
+ epilogue:'Minna Vogel\'s well gives clean water, and she lets all her neighbors use it.'},
 
 //------------------------------------------------------------------ 2 ---
 {id:'sm_dustbowl_serum',title:'Ahead of the Black Wall',kind:'side',theme:'dustbowl',date:'January 1933. Migrant Relief Camp',
@@ -136,7 +136,7 @@ export default withCrew([
   {type:'goto',at:at('radio_mast',34,26),radius:16,objective:'You are in the dust storm. Drive towards the blue light',weather:'duststorm',checkpoint:true,music:'tension',spawn:[BEECHAM(at('radio_mast',34,26),{behavior:'cower'}),car('county_car','ford_police',road('radio_mast',38,30),{locked:true}),prop('wire','fence_post',at('radio_mast',30,22),{count:4,spread:8})],
    say:[['bonnie',"Those are blue sparks on the radio mast! It's the electricity that Doc Finch told us about.",{any:true,blanche:"Those are blue sparks on the radio mast! I'd think that it was a sign from God, if Doc Finch hadn't told us about the electricity."}],['clyde',"There's a police car in the ditch over there.",{any:true,nelson:"There's a police car in the ditch over there. I don't stop for cops."}],
     ['beecham','Help! My car won\'t start, and I can\'t see anything!']]},
-  {type:'choice',timeLimit:25,prompt:'A deputy sheriff is stranded in the storm. He could die out here. The ice is melting, and he may recognise you.',options:[
+  {type:'choice',timeLimit:25,prompt:'A deputy sheriff is stranded in the storm. He could die out here. The ice is melting, and he may recognize you.',options:[
    {id:'stop',text:'Stop and take him with you',effects:{sympathy:3,flags:{dust_beecham_saved:true,dust_beecham_left:false}}},
    {id:'drive',text:'Keep driving, because he is the law',goto:'left',effects:{flags:{dust_beecham_saved:false,dust_beecham_left:true}}}]},
   {type:'rescue',key:'beecham',at:at('relief_camp'),objective:'Get the deputy into the car and drive to the relief camp. You cannot see the road, so listen to him: he is calling out the fence posts',timeLimit:270,failMessage:'You lost the road in the storm.',checkpoint:true,failIf:[{dead:'beecham'}],
@@ -259,7 +259,7 @@ export default withCrew([
      say:[['pike','Is everybody out? I count eleven!'],['adele','That\'s all of us, Brother Pike! Everybody is out!']]},
     {type:'eliminate',keys:['torch_a','torch_c'],objective:'Drive off the rest of Crane\'s men'}]),
   talk(['adele','They\'ll come back for me. Mr. Crane knows that I can prove what he did.'],['pike','Then you have to leave tonight, Adele. Wes Tolliver has an airplane at Enid, and he\'ll fly you to Dallas.']),
-  {type:'lose',key:'tail_car',distance:170,objective:'Crane\'s driver is watching for Adele\'s grey hat. Put it on, let him follow you, and then lose him. Adele waits in the church',music:'chase',checkpoint:true,
+  {type:'lose',key:'tail_car',distance:170,objective:'Crane\'s driver is watching for Adele\'s gray hat. Put it on, let him follow you, and then lose him. Adele waits in the church',music:'chase',checkpoint:true,
    spawn:[ped('tail_man','gangster',"Crane's driver",road('boise_city',-60,0),{behavior:'drive',weapon:'revolver'}),car('tail_car','chevrolet_confederate',road('boise_city',-60,0),{driver:'tail_man'})],
    say:[['adele','Take my hat. He\'ll think that you are me, and he\'ll follow you.'],['clyde',"And when we've lost him, we'll come back for you.",{any:true,kelly:"I think that this hat suits me. When we've lost him, we'll come back for you.",nelson:"If anybody laughs at this hat, I'll shoot him. When we've lost Crane's man, we'll come back for you."}]]},
   {type:'escort',key:'adele',at:'enid_airfield',objective:'Pick up Adele and drive her to Wes Tolliver at Enid Airfield',checkpoint:true,failIf:[{dead:'adele'}],

@@ -7,7 +7,7 @@ suit_chalk|Chalk-stripe suit|40.00|14.00|2.5|1|outfit=suit_chalk style=rich fame
 suit_ready|Ready-made suit|14.75|4.50|2.3|2|outfit=suit_ready style=plain|dry who_m shape=cloth|A cheap suit from a store. It does not fit well, but you look respectable.
 suit_salesman|Salesman's brown suit|11.00|3.00|2.2|1|outfit=salesman style=plain disguise=salesman|dry who_m shape=cloth|A worn brown suit. You look like a traveling salesman, and nobody remembers you.
 dress_day|Cotton day dress|1.98|.60|.5|3|outfit=day_dress style=plain|dry who_w shape=cloth|A simple cotton dress with buttons down the front and deep pockets.
-dress_red|Red knit dress|6.90|2.40|.8|1|outfit=red_dress style=rich fame=.05|dry who_w shape=cloth|Bonnie saw it in the window at Titche's and wants it very much. People remember it.
+dress_red|Red knit dress|6.90|2.40|.8|1|outfit=red_dress style=rich fame=.05|dry who_w shape=cloth|Bonnie saw it in the window at Worsted's and wants it very much. People remember it.
 dress_evening|Evening gown|18.50|7.00|1|1|outfit=fancy style=rich|tailor who_w shape=cloth|A long satin dress for hotels and expensive parties.
 dress_church|Navy church dress|5.40|1.80|.7|1|outfit=church style=church disguise=church|dry who_w shape=cloth|A dark dress with a white collar. You look like a churchgoer.
 suit_ladies|Lady's travelling suit|12.50|4.50|1.5|1|outfit=ladies_suit style=rich disguise=examiner|tailor who_w shape=cloth|A smart suit with a small hat. In a bank, people take you for somebody important.

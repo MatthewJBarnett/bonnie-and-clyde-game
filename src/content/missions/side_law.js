@@ -1695,8 +1695,8 @@ const pins={
      > any
      > as: pie`,{checkpoint:true,music:'tension'}),
   {type:'switch',to:'clyde'},
-  st('interact','Hamer will come out in two minutes. Let the air out of his tyres, so that he cannot follow you',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tyres',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tyres are flat, he can't come after us.
-     > dillinger: This is Hamer's car, and he's left a tyre pump on the back seat. He expected this. I don't like that. But if all four tyres are flat, he can't come after us right away.
+  st('interact','Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tires',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tires are flat, he can't come after us.
+     > dillinger: This is Hamer's car, and he's left a tire pump on the back seat. He expected this. I don't like that. But if all four tires are flat, he can't come after us right away.
      > any
      > as: window`}),
   st('lose','Collect Bonnie and get away from Hamer\'s partner',{key:'partner_car',distance:320,heat:2,music:'chase',
@@ -1727,7 +1727,7 @@ const pins={
   label('done')],
  rewards:{money:80,sympathy:2,fame:7,items:{road_map:1,pie:1},unlock:{flags:{law_pins_done:true}}},
  medals:[medal('pie','Finish in under 14 minutes','time<840'),medal('ribbon','Kill nobody','noKills'),medal('window','Finish without being detected','stealth')],
- news:{headline:'FRANK HAMER SEEN IN MISSOURI',body:'Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tyres. Asked if he was looking for the Barrow gang, he said that he was, and would say no more.'},
+ news:{headline:'FRANK HAMER SEEN IN MISSOURI',body:'Frank Hamer, lately of the Texas Rangers, was seen in Missouri this week with four flat tires. Asked if he was looking for the Barrow gang, he said that he was, and would say no more.'},
  epilogue:'The red pin on Hamer\'s map was on the Sailes Road, south of Gibsland.'};
 
 // Which crews may play, Bonnie's limp after the burn, and what other crews read. See "Any crew" in docs/ARCHITECTURE.md.

@@ -1,6 +1,6 @@
 {
  "lines": 1476,
- "characters": 95246,
+ "characters": 95245,
  "missions": [
   {
    "mission": "st_01_hot_chocolate",
@@ -1748,7 +1748,7 @@
   {
    "mission": "st_07_aunt_nettie",
    "title": "Peach Ice Cream",
-   "characters": 1963,
+   "characters": 1961,
    "lines": [
     {
      "file": "vo_80b00d18.wav",
@@ -1772,13 +1772,13 @@
      "file": "vo_e3acd11d.wav",
      "who": "clyde",
      "text": "Why did you tell your aunt that we're married?",
-     "scene": "Bring the ice to Aunt Nettie's farm"
+     "scene": "Bring the ice to Aunt Dora's farm"
     },
     {
      "file": "vo_35387060.wav",
      "who": "bonnie",
      "text": "Because she wouldn't let us sleep in her house if we weren't.",
-     "scene": "Bring the ice to Aunt Nettie's farm"
+     "scene": "Bring the ice to Aunt Dora's farm"
     },
     {
      "file": "vo_666eb30a.wav",
@@ -1823,9 +1823,9 @@
      "scene": "Peach Ice Cream"
     },
     {
-     "file": "vo_0a378164.wav",
+     "file": "vo_e9e672f1.wav",
      "who": "bonnie",
-     "text": "I'm sorry, Aunt Nettie. I should have told you the truth.",
+     "text": "I'm sorry, Aunt Dora. I should have told you the truth.",
      "scene": "Peach Ice Cream"
     },
     {
@@ -2604,31 +2604,31 @@
      "file": "vo_e94348b7.wav",
      "who": "mourner_0",
      "text": "Did you work with Dale?",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_d6e5bdb6.wav",
      "who": "clyde",
      "text": "No, ma'am. I found this on the road.",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_55df15bd.wav",
      "who": "mourner_1",
      "text": "That's the rattle for the baby! Dale bought it yesterday!",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_47f06886.wav",
      "who": "mourner_0",
      "text": "Did you see the men who shot him?",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_adbf7088.wav",
      "who": "clyde",
      "text": "Yes, ma'am. One of them was still a boy. He was crying.",
-     "scene": "There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
+     "scene": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them"
     },
     {
      "file": "vo_5e654166.wav",
@@ -4889,19 +4889,19 @@
      "file": "vo_67951a89.wav",
      "who": "wd_jones",
      "text": "The wheels are making sparks, Clyde! They can see us from miles away!",
-     "scene": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
+     "scene": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
     },
     {
      "file": "vo_3e88a043.wav",
      "who": "bonnie",
      "text": "Drive into the creek! The water will stop it!",
-     "scene": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
+     "scene": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
     },
     {
      "file": "vo_9f837236.wav",
      "who": "blanche",
      "text": "Hold his head, Bonnie! Please hold his head still!",
-     "scene": "Two tyres have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
+     "scene": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek"
     },
     {
      "file": "vo_b297edc4.wav",
@@ -7012,7 +7012,7 @@
   {
    "mission": "st_32_black_lake",
    "title": "A House with a Porch",
-   "characters": 5503,
+   "characters": 5504,
    "lines": [
     {
      "file": "vo_b1eedefd.wav",
@@ -7135,9 +7135,9 @@
      "scene": "A House with a Porch"
     },
     {
-     "file": "vo_7b31f3ef.wav",
+     "file": "vo_528e60d2.wav",
      "who": "rosa",
-     "text": "Good morning! You two live in the old Cole house, don't you? The coffee is fresh.",
+     "text": "Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh.",
      "scene": "Buy two coffees"
     },
     {

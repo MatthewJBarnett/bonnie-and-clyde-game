@@ -86,7 +86,7 @@ y Your mother's awake, son. Go in and see her. Do your tires need changing?
 ? item tyre_kit 1 | I need a tire repair kit. My neighbors can't pay for new tires, so I patch their old ones. | That'll fix tires for two or three families. Thank you.
 
 eli_greer|Pastor Eli Greer|preacher|51|m|west_dallas_church|west_dallas_church|pious kind brave honest
-@ Black, tall, shiny-elbowed suit, one shoe resoled with tyre rubber, a carpenter's hands.
+@ Black, tall, shiny-elbowed suit, one shoe resoled with tire rubber, a carpenter's hands.
 ~ .8 .85 Quiet out of the pulpit, thunder in it, jokes at funerals.
 # Built Eagle Ford Chapel out of a wrecked grain barge, and took the lock off its door in the first winter. Buries the county's unclaimed dead under their own names. He lets black, white and Mexican families sit together on Sundays, and has had two windows broken for it.
 * 0-5 home sleep; 5-6 home pray; 6-8 work sweep; 8-12 wd_camp talk; 12-13 parker_house eat; 13-15 hoover_camp heal; 15-17 home write; 17-19 west_dallas walk; 19-22 home read; 22-24 home sleep; 8-13 work preach sun; 13-16 barrow_station eat sun
@@ -349,7 +349,7 @@ q I go to the station every day to meet the 10:05 train. I am waiting for my dau
 ? item flashlight 1 | Sixty people sleep in this camp, and our night watchman has only a candle. Could you bring us a flashlight? | Thank you. Now he can signal us: one long flash and two short ones when all is well.
 
 mags_holloway|Mags "Magpie" Holloway|woman_town|33|f|hoover_camp|white_rock|proud brave stubborn kind
-@ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a spanner she points with.
+@ Leather coat, cropped black hair with a white streak, a black feather pinned to her collar, a wrench she points with.
 ~ .88 1.1 Smoke and gravel, calls everyone by the wrong state.
 # Has never lost a race at the County Fairground. Lives in a shack at the river camp and spends her winnings on engines and on her sister Lou, who says she sells brushes.
 * 0-7 home sleep; 7-12 home wrench; 12-13 dallas_cafe eat; 13-17 work wrench; 17-19 west_dallas_scrap wrench; 19-23 home drink; 23-24 home sleep; 10-18 kansas_racetrack wrench sat; 20-24 kilgore_saloon drink fri

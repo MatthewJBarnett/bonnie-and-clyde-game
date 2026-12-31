@@ -143,6 +143,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.LocalVelocity = Seat.Vehicle ? FVector::ZeroVector : Local;
 	F.Speed = static_cast<float>(F.LocalVelocity.Size2D());
 	F.bMoving = F.Speed > 12.f;
+	FindStop(*Person, Change, DeltaSeconds);
 
 	// Mode
 	EBCPoseMode Mode = EBCPoseMode::Ground;
@@ -244,6 +245,31 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	WatchGears(*Person, DeltaSeconds);
 	FindHandTargets(*Person);
 	ReportSteps(*Person);
+}
+
+void UBCAnimInstance::FindStop(const ABCCharacter& Person, const FVector& Change, float DeltaSeconds)
+{
+	FBCAnimFrame& F = *Frame;
+	const UBCCharacterMovement& Movement = *Person.GetBCMovement();
+	const FVector Way = Person.GetVelocity().GetSafeNormal2D();
+	const float Brake = static_cast<float>(-FVector::DotProduct(Change, Way));
+	SlowFor = F.bMoving && Brake > 550.f ? SlowFor + DeltaSeconds : 0.f;
+	F.bStops = false;
+	F.StopDistance = 0.f;
+	if (!F.bMoving || Person.GetSeat().Vehicle || Movement.IsFalling())
+	{
+		return;
+	}
+	// Whoever steers knows it at once. Of the others only the speed is known, which comes in steps: two frames of hard braking are a stop.
+	const bool bKnows = Person.GetLocalRole() != ROLE_SimulatedProxy;
+	F.bStops = bKnows ? Movement.GetCurrentAcceleration().IsNearlyZero(1.0) && Brake > 0.f : SlowFor > 0.03f;
+	if (F.bStops)
+	{
+		// v' = -(b + f v): the way that is left until v is zero.
+		const float Friction = FMath::Max(0.05f, Movement.BrakingFriction * Movement.BrakingFrictionFactor);
+		const float Constant = FMath::Max(100.f, Movement.GetMaxBrakingDeceleration());
+		F.StopDistance = F.Speed / Friction - Constant / FMath::Square(Friction) * FMath::Loge(1.f + Friction * F.Speed / Constant);
+	}
 }
 
 void UBCAnimInstance::TraceFeet(const ABCCharacter& Person, float DeltaSeconds)

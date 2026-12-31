@@ -3,17 +3,17 @@ import {branch,F,I,B,R,RH,way,on,carOn,shot,cut,act,go,talk,pick,use,st,label,ju
 const C='2. Running';
 export default [
 mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringtown',{
- blurb:'Clyde and Bonnie need a place to rest. Bonnie\'s aunt Nettie has a farm far from Dallas, and she does not know that they are wanted.',
+ blurb:'Clyde and Bonnie need a place to rest. Bonnie\'s aunt Dora has a farm far from Dallas, and she does not know that they are wanted.',
  setup:{hour:9,weather:'heat',heat:0,character:'clyde',teleport:'boise_store',weapons:{shotgun:12,revolver:18}},
  stages:[
   cut('14 August 1932',[
    shot('dust_farm',[-24,3,30],'dust_farm',5,`nettie: Bonnie says you two are newly married. Then welcome to the family, Clyde.`,{to:[10,0,-6]}),
    shot('@nettie',[.8,1.5,1.7],'@bonnie',5,`nettie: You look thin, Bonnie. I'll cook you both a proper meal, and there'll be peach ice cream afterwards.
     nettie: But I need sugar and a block of ice from the store. Would you get them for me, Clyde?`,{near:'dust_farm',fov:34})],
-   {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Nettie','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
+   {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Dora','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
   st('buy',{teleport:'boise_store',item:'groceries',count:1,at:'boise_store',objective:'Buy sugar and ice at the store in Boise City',spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')]}),
   st('enter',{vehicle:'aunt_car',objective:'Drive back quickly, before the ice melts'}),
-  go('dust_farm','Bring the ice to Aunt Nettie\'s farm',{inVehicle:true,timeLimit:150,checkpoint:true,onFail:{flags:{st_ice_melted:true}},say:`clyde: Why did you tell your aunt that we're married?
+  go('dust_farm','Bring the ice to Aunt Dora\'s farm',{inVehicle:true,timeLimit:150,checkpoint:true,onFail:{flags:{st_ice_melted:true}},say:`clyde: Why did you tell your aunt that we're married?
    bonnie: Because she wouldn't let us sleep in her house if we weren't.`}),
   ...branch([['st_ice_melted',talk(`nettie: Most of this ice has melted, Clyde! But there's enough left if you're quick.
    nettie: Turn the handle of the ice cream machine until it gets stiff.`)]]),
@@ -23,13 +23,13 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    {music:'tension',spawn:[ped('nance','deputy',F('dust_farm',-5,12),{name:'Deputy Carl Nance',faction:'civilian',essential:true})]}),
   swap('bonnie',{objective:'Talk to the deputy, so that Clyde can leave the house by the back door'}),
   pick('Deputy Nance is waiting for Clyde. What does Bonnie talk to him about?',[
-   ['flirt','Tease him about his moustache','',{st_nance_teased:true}],
+   ['flirt','Tease him about his mustache','',{st_nance_teased:true}],
    ['peaches','Ask him how the farmers here live with the drought','',{st_nance_listened:true},{sympathy:1}]]),
   swap('clyde'),
   st('hold_up',{key:'nance',objective:'Point your gun at the deputy from behind. Do not hurt him',failIf:[{dead:'nance'}],say:`clyde: Put your hands up, please, Deputy, and give me your gun.
    nance: You're Clyde Barrow!`}),
   talk(`nettie: Clyde Barrow! Is that who you've brought into my house, Bonnie?
-   bonnie: I'm sorry, Aunt Nettie. I should have told you the truth.
+   bonnie: I'm sorry, Aunt Dora. I should have told you the truth.
    nettie: Get out, both of you! And don't you hurt that man!`),
   st('escort',{key:'nance',at:R('boise_church',0,2),objective:'Take the deputy with you, so that he cannot call for help. Put him in the car',inVehicle:true,checkpoint:true,weather:'duststorm',failIf:[{dead:'nance'},{vehicleDestroyed:'aunt_car'}],say:`nance: That's a dust storm coming. In a minute you won't be able to see the road.
    nance: Follow the fence on your left, one post after the other. It runs along the road.`}),
@@ -271,7 +271,7 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   pick('What do you do with the rattle?',[
    ['return','Drive back, and leave it where the man\'s wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
    ['keep','Leave it in the car, and burn the car so that nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
-  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbours at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them',{hold:2,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
+  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them',{hold:2,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
    clyde: No, ma'am. I found this on the road.
    mourner_1: That's the rattle for the baby! Dale bought it yesterday!
    mourner_0: Did you see the men who shot him?

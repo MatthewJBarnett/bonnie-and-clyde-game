@@ -3,7 +3,7 @@ import {rows} from './_kit.js';
 export default rows('service','service:',['id','name:text','price','hours','effect:kv','desc:text'],`
 haircut|Haircut|.35|.5|look=barbered recognised=-.15 rumour=.3 days=4|You look different, so people recognize you less easily. The barber may also tell you some news.
 shave|Shave, hot towel|.15|.3|focus=.3 rumour=.2|Relaxes you, and the barber may tell you some news.
-beard_off|Shave it all off|.25|.4|recognised=-.25 days=6|If the police know you with a moustache, people recognize you less easily without one.
+beard_off|Shave it all off|.25|.4|recognised=-.25 days=6|If the police know you with a mustache, people recognize you less easily without one.
 shoeshine|Shoe shine|.05|.1|rumour=.2|The boy sees everybody who walks past and may tell you some news.
 room_night|Room for the night|.50|8|sleep=.7 heal=35|A bed, a bowl and a jug of water. You recover some health.
 room_good|Good room, with bath|2.00|8|sleep=1 heal=60 focus=.5|A better bed and a hot bath. You recover more health.
@@ -41,7 +41,7 @@ wash_car|Car washed|.75|.4|recognised_car=-.1|A clean car is harder to recognize
 repair_light|Bodywork and tuning|6.00|2|repair=.35|Repairs the glass, the body and small faults.
 repair_heavy|Full repair|22.00|7|repair=1|Repairs everything on the car.
 bullet_holes|Holes filled and rubbed down|3.50|2|holes=1 recognised_car=-.2|Fills the bullet holes, so that nobody can see that somebody shot at you.
-tyre_fit|Tyre fitted|.35|.3|tyres=1|Puts a tyre on your car. You have to bring the tyre.
+tyre_fit|Tire fitted|.35|.3|tyres=1|Puts a tire on your car. You have to bring the tire.
 repaint|Repaint|25.00|18|paint=1 recognised_car=-1|A new color. Nobody will recognize the car. It takes until tomorrow.
 repaint_quick|One coat, tonight|11.00|4|paint=1 recognised_car=-.6 days=5|A thin coat of a new color, ready tonight. It lasts five days.
 plates_fitted|Plates changed|3.75|.2|plate=1|Stolen license plates from another state, so that the police look for the wrong car.

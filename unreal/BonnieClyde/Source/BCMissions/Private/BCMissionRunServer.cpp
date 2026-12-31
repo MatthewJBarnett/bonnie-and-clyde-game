@@ -1033,11 +1033,13 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 			if (const FBCMissionSlot* Slot = FindSlot(Condition.Key); Slot && Slot->Actor.IsValid() && DeltaSeconds > 0.f)
 			{
 				const FVector Velocity = Slot->Actor->GetVelocity();
-				if (bLoadKnown)
+				// A guest's car stands still to the bit when their packets stay away, and goes on at full speed with the next one. That is the line and not the driver.
+				const bool bLineHeld = Velocity.IsZero() != LoadVelocity.IsZero() && FMath::Max(Velocity.SizeSquared2D(), LoadVelocity.SizeSquared2D()) > FMath::Square(200.f);
+				if (bLoadKnown && !bLineHeld)
 				{
 					// Sharp turns, hard brakes and blows. What an easy driver does, up to 600 cm/s2, costs nothing.
 					const float Force = static_cast<float>((Velocity - LoadVelocity).Size2D()) / DeltaSeconds;
-					LoadStrain = FMath::Max(0.f, LoadStrain + (FMath::Clamp((Force - 600.f) / 600.f, 0.f, 40.f) * 0.5f - 0.02f) * DeltaSeconds);
+					LoadStrain = FMath::Max(0.f, LoadStrain + (FMath::Clamp((Force - 600.f) / 600.f, 0.f, 12.f) * 0.5f - 0.02f) * DeltaSeconds);
 				}
 				LoadVelocity = Velocity;
 				bLoadKnown = true;

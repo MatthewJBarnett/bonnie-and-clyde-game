@@ -216,7 +216,7 @@ def dallas_guns(lot):
 
 
 def dallas_tailor(lot):
-    return shop(fit(lot['w'], 12.5), fit(lot['d'], 17.5), 'shop:tailor', 3, 'offices', hours=(9, 18), sign=('board', 'TITCHE TAILORS'), wall='brick', brick='brick_buff', awning=True, parapet='cornice_grand')
+    return shop(fit(lot['w'], 12.5), fit(lot['d'], 17.5), 'shop:tailor', 3, 'offices', hours=(9, 18), sign=('board', 'WORSTED & SONS'), wall='brick', brick='brick_buff', awning=True, parapet='cornice_grand')
 
 
 def dallas_garage(lot):

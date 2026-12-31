@@ -27,7 +27,7 @@ const inside=(loc,right=0,out=0)=>({...bare(middle(loc,cap(right,5),cap(out,8)))
 const level=name=>(loc,right=0,out=0)=>({...bare(middle(loc,right,out)),level:name});
 const cellar=level('cellar'),roof=level('top'),drain=level('drain'),mine=level('tunnel'),back=level('back');
 const ped=(key,preset,name,at,behavior='idle',more)=>({key,type:'ped',preset,name,at,behavior,...more});
-// Vehicles stand at the kerb, d metres along the road from the door, facing along it.
+// Vehicles stand at the curb, d metres along the road from the door, facing along it.
 const car=(key,model,loc,d,more)=>({key,type:'vehicle',model,at:onRoad(loc,d,3),heading:roadHeading(loc,d),...more});
 const road=(loc,d,side=0)=>onRoad(loc,d,side);
 const talk=(lines,more)=>({type:'dialogue',lines,...more});
@@ -75,8 +75,8 @@ export default withCrew([
     > any
      > kelly: You wrote to them yourself? My wife does that for me. Did you send a photograph?
      > st_clair: I write to newspapers, too, Raymond. But I never tell them where I am going to be.
-    ray: She only wants an interview. I've ordered a new suit for it at Titche's, thirty-five dollars. Come with me while I pick it up.`),{with:'ray',spawn:[ped('ray','raymond','Raymond Hamilton',near('wd_camp',5,4),'idle',{faction:'gang',essential:true})]}),
-   { type:'escort', key:'ray', at:'dallas_tailor', checkpoint:true, objective:'Take Raymond to Titche Tailors downtown',
+    ray: She only wants an interview. I've ordered a new suit for it at Worsted's, thirty-five dollars. Come with me while I pick it up.`),{with:'ray',spawn:[ped('ray','raymond','Raymond Hamilton',near('wd_camp',5,4),'idle',{faction:'gang',essential:true})]}),
+   { type:'escort', key:'ray', at:'dallas_tailor', checkpoint:true, objective:'Take Raymond to Worsted & Sons downtown',
      spawn:[ped('tailor','man_town','Anton Lindqvist',inside('dallas_tailor',2,-3),'work',{essential:true,resident:'anton_lindqvist'})],
      say:L(`ray: When I was a kid there were five of us, and we had one overcoat. Whoever went to school that day wore it. My day was Thursday.
       clyde: You only went to school on Thursdays?

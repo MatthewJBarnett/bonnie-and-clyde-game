@@ -194,7 +194,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    bonnie: This is the life that I wanted, Clyde.
    clyde: I want it too. I've never stayed anywhere long enough to repair something.`)]),
   go('gibsland_cafe','The rain has stopped. Drive to Gibsland for coffee and a newspaper',{limp:true,weather:'clear',checkpoint:true,spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
-  st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Buy two coffees',say:`rosa: Good morning! You two live in the old Cole house, don't you? The coffee is fresh.`}),
+  st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Buy two coffees',say:`rosa: Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh.`}),
   talk(`odessa: Sit down, child. I want to tell you something. There are four strangers at the hotel in Arcadia.
     odessa: They say they're here to fish, but they have no fishing rods.
    bonnie: Why are you telling me that?

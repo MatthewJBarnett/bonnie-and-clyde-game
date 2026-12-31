@@ -9,7 +9,7 @@ tobacco_sack|Sack of tobacco|.05|.01|.03|12|focus=.15 gift=2|smoke shape=sack|To
 pipe_tobacco|Tin of pipe tobacco|.12|.03|.08|8|focus=.15 gift=5|smoke|A present for somebody who smokes a pipe.
 snuff|Tin of snuff|.10|.02|.04|6|focus=.1 gift=4|smoke|Powdered tobacco. Some older ladies like it.
 matches|Box of matches|.05|.01|.03|10|light=1 fire=1|counter shape=small_box|For lighting a lamp, a fuse or a fire.
-lighter|Petrol lighter|1.95|.70|.06|1|light=1 fire=1 gift=9|counter shape=trinket|Makes fire even in the wind. A good present.
+lighter|Cigarette lighter|1.95|.70|.06|1|light=1 fire=1 gift=9|counter shape=trinket|Makes fire even in the wind. A good present.
 flowers|Bunch of wildflowers|.20|0|.2|3|gift=6 spoils=2|shape=bunch|A small present. You can also put them on a grave.
 roses|Dozen roses|2.50|.40|.7|1|gift=14 spoils=3|shape=bunch|Twelve red roses in a box.
 chocolates|Box of chocolates|.80|.30|.5|3|heal=12 gift=9|shape=box|A present that almost everybody likes.

@@ -6,7 +6,7 @@ throats_doctor|gold_lung|dallas>kilgore_field|MY DOCTOR SMOKES THEM|He is a doct
 wife_whizz|jolt_cola|dallas>stringtown_dance|IT BLOWS YOUR HAT OFF|Whizzbang Cola|A man looking pleased, his hat forty feet up|-
 grin_one|glee_cola|dallas>stringtown_dance|SO SWEET IT HURTS|Glee Cola|A grin eighteen feet wide|[from=1933-05] SO SWEET I LOST A TOOTH (one tooth is black)
 gulp_board|gulp|joplin>commerce_mine|YOU ARE THIRSTY|GULP. A drink.|A bottle. The bottle is all there is|-
-look_tired|night_riders_life|west_dallas>grapevine_store|YOU LOOK TERRIBLE|Sundown Life Insurance. Sign today.|A driver, seen through a windscreen, drawn to look like whoever is looking|-
+look_tired|night_riders_life|west_dallas>grapevine_store|YOU LOOK TERRIBLE|Sundown Life Insurance. Sign today.|A driver, seen through a windshield, drawn to look like whoever is looking|-
 restful_view|goodnight_ladies|dallas>white_rock|SLOW DOWN. WE HAVE ROOM.|Restful Acres Cemetery|A sunset, a lawn, one flag from the golf course|-
 swift_curve|swift_quietly|dallas>huntsville_diner|DRIVE FASTER. WE NEED THE WORK.|Swift & Quigley, Undertakers|A lily, and a road bending out of the frame|-
 last_gas|star_of_nowhere|enid_armory>boise_city|LAST GAS FOR 60 MILES|Last Chance Gas. I checked on foot.|An arrow and a lizard on its back|[from=1933-08] LAST GAS FOR 60 MILES. DON'T BELIEVE THE NEXT SIGN

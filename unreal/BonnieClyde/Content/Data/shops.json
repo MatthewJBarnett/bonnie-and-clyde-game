@@ -491,7 +491,7 @@
      800
     ],
     "feels": "You begin with twelve dollars. At the end you can afford a suit.",
-    "next": "colt45, suit_ready, satchel, a tyre"
+    "next": "colt45, suit_ready, satchel, a tire"
    },
    {
     "id": 2,
@@ -523,7 +523,7 @@
      500,
      2000
     ],
-    "feels": "Most of the money goes on doctors, tyres and gasoline.",
+    "feels": "Most of the money goes on doctors, tires and gasoline.",
     "next": "doctor_bag, bullet_out, car armour, thompson"
    },
    {
@@ -565,7 +565,7 @@
    ],
    [
     2.5,
-    "a pint of whiskey or new licence plates"
+    "a pint of whiskey or new license plates"
    ],
    [
     6,
@@ -911,7 +911,7 @@
   },
   "hidden": [],
   "notes": [
-   "Two vault doors, one time lock, opened at ten. Mondays the armoured car comes and the vault stands open for an hour while they count (10-11).",
+   "Two vault doors, one time lock, opened at ten. Mondays the armored car comes and the vault stands open for an hour while they count (10-11).",
    "The brass will not carry it all out: fourteen loads, and no crew of fewer than four has the hands for more than eight."
   ]
  },
@@ -3176,7 +3176,7 @@
   "beds": 4,
   "raid": 0.2,
   "unlock": "st_13_full_pardon",
-  "desc": "Two rooms over a garage for two cars. The neighbours are curious."
+  "desc": "Two rooms over a garage for two cars. The neighbors are curious."
  },
  {
   "record": "house",
@@ -12776,7 +12776,7 @@
    "recognised": -0.25,
    "days": 6
   },
-  "desc": "If the police know you with a moustache, people recognize you less easily without one."
+  "desc": "If the police know you with a mustache, people recognize you less easily without one."
  },
  {
   "record": "service",
@@ -13228,13 +13228,13 @@
  {
   "record": "service",
   "id": "service:tyre_fit",
-  "name": "Tyre fitted",
+  "name": "Tire fitted",
   "price": 0.35,
   "hours": 0.3,
   "effect": {
    "tyres": 1
   },
-  "desc": "Puts a tyre on your car. You have to bring the tyre."
+  "desc": "Puts a tire on your car. You have to bring the tire."
  },
  {
   "record": "service",
@@ -17438,7 +17438,7 @@
   "factor": 1,
   "greet": [
    "What kind of car do you have, and which part do you need?",
-   "I have tyres, tubes, batteries and lamps."
+   "I have tires, tubes, batteries and lamps."
   ],
   "stock": [
    {
@@ -18617,7 +18617,7 @@
  {
   "record": "vehicle",
   "id": "car:bank_car",
-  "name": "Armoured bank car",
+  "name": "Armored bank car",
   "strip": 90,
   "cargo": 600,
   "heat": 3,

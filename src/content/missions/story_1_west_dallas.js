@@ -128,7 +128,7 @@ mission(C,'st_01b_good_cup','The Cup on the Drainer','12 February 1930','st_01_h
    clyde: They want me for some cars I stole last year. I'll climb out of the back window.
    emma: They'd see you. And first get those tools and keys out of my kitchen, or they'll arrest all three of us!`}),
   st('collect',{keys:['gd_iron','gd_key','gd_plate'],timeLimit:55,checkpoint:true,objective:'Clyde has left things here that car thieves use. Hide all three before the police come to the door',onFail:{flags:{st_tools_found:true}},
-   spawn:[{...thing('gd_iron','crowbar',I('parker_house',-3,2),'Crowbar, under a sofa cushion'),quest:true},{...thing('gd_key','lockpick',I('parker_house',3,-2),'Three stolen car keys, on a hook'),quest:true},{...thing('gd_plate','spare_plates',B('parker_house',2,3),'Stolen licence plate, at the back gate'),quest:true}],say:`bonnie: Put them under your cushion, Mama, and sit on them.`}),
+   spawn:[{...thing('gd_iron','crowbar',I('parker_house',-3,2),'Crowbar, under a sofa cushion'),quest:true},{...thing('gd_key','lockpick',I('parker_house',3,-2),'Three stolen car keys, on a hook'),quest:true},{...thing('gd_plate','spare_plates',B('parker_house',2,3),'Stolen license plate, at the back gate'),quest:true}],say:`bonnie: Put them under your cushion, Mama, and sit on them.`}),
   go({spawn:'teller'},'The policemen are getting out of the car. Meet them at the road, before they reach the door',{onFoot:true,radius:4,timeLimit:60,onFail:{flags:{st_teller_at_door:true}}}),
   ...branch([['st_teller_at_door',talk(`teller: Good morning, Mrs. Parker. I'm Captain Teller. I'm looking for a car thief called Clyde Barrow.
    emma: He isn't here, Captain.`)]],[talk(`teller: Good morning, Miss Parker. I'm Captain Teller. I'm looking for a car thief called Clyde Barrow. Is he in your house?`)]),
@@ -416,14 +416,14 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
    ['lemonade','Bring the policemen lemonade, so that they look at their glasses and not at the yard','lemonade',{st_lemonade:true},{sympathy:2}],
    ['sheets','Hang up sheets between the bean field and the house, so that Clyde can walk behind them','sheets',{st_sheets:true}]]),
   label('lemonade'),
-  st('collect',{keys:['lemons','jug'],objective:'Get lemons from the neighbour and the big jug from the kitchen',spawn:[{...thing('lemons','groceries',F('parker_house',-15,5),'A bag of lemons'),quest:true},{...thing('jug','lemonade',I('parker_house',2,-3),'The jug for church picnics'),quest:true}]}),
+  st('collect',{keys:['lemons','jug'],objective:'Get lemons from the neighbor and the big jug from the kitchen',spawn:[{...thing('lemons','groceries',F('parker_house',-15,5),'A bag of lemons'),quest:true},{...thing('jug','lemonade',I('parker_house',2,-3),'The jug for church picnics'),quest:true}]}),
   use('@post_a','Fill his glass','Bring the first policeman a glass of lemonade',{hold:2,say:`post_a: I'm here to watch you, miss. I'm not supposed to talk to you.
    bonnie: You don't have to talk. It's a hundred degrees, and you've been standing here since six. Have some lemonade.`}),
   talk(`post_b: You were in jail this morning, miss. I shouldn't take anything from you. But it's very hot. Thank you.`,{with:'post_b',objective:'Bring lemonade to the second policeman'}),
   use('@post_c','Fill his glass to the top','The policeman at the hen house has the best view of the bean field. Fill his glass so full that he has to look at it',{hold:3,say:`post_c: That's too much, miss! I'll spill it!
    emma: Then tip your head back, son, and drink it quickly!`}),jump('cross'),
   label('sheets'),
-  st('collect',{keys:['ws1','ws2','ws3','ws4'],objective:'Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbour',spawn:['ws1','ws2','ws3','ws4'].map((k,i)=>({...thing(k,'bandage',i<2?I('parker_house',i*3-2,-3):F('parker_house',-14-i,4),['Bonnie\'s sheet, clean','Emma\'s sheet, clean','Mr. Lusby\'s sheet','Mr. Lusby\'s tablecloth'][i]),quest:true}))}),
+  st('collect',{keys:['ws1','ws2','ws3','ws4'],objective:'Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbor',spawn:['ws1','ws2','ws3','ws4'].map((k,i)=>({...thing(k,'bandage',i<2?I('parker_house',i*3-2,-3):F('parker_house',-14-i,4),['Bonnie\'s sheet, clean','Emma\'s sheet, clean','Mr. Lusby\'s sheet','Mr. Lusby\'s tablecloth'][i]),quest:true}))}),
   use(B('parker_house',-13,26),'Peg out the first line','Hang up the first sheets, next to the bean field',{hold:2,say:`post_c: Why are you washing sheets today, miss?
    bonnie: I slept in a jail for eight weeks. I want clean sheets tonight.`}),
   use(B('parker_house',-7,15),'Peg out the second line','Hang up more sheets, nearer to the house. Clyde is walking along behind them',{hold:2,say:`clyde: Bonnie, it's me.

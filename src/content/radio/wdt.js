@@ -62,9 +62,9 @@ Prentiss Vane: You have three more minutes, Mr. Brandt.
 Otto Brandt: I do not need them. It is the oil.
 
 == titche ad advert
-Titche Tailors
-Dorothea Hume-Pryor: Is your coat worn out? Do not buy a new one. Titche Tailors will take it apart and sew it together again inside out, and it will look like new, for two dollars.
-Dorothea Hume-Pryor: The pockets will then be on the outside. Titche says that this is the fashion.
+Worsted and Sons
+Dorothea Hume-Pryor: Is your coat worn out? Do not buy a new one. Worsted and Sons will take it apart and sew it together again inside out, and it will look like new, for two dollars.
+Dorothea Hume-Pryor: The pockets will then be on the outside. Mr. Worsted says that this is the fashion.
 
 == palace ad advert
 At the Palace
@@ -132,7 +132,7 @@ Prentiss Vane: I have read the news here for five years, and I have never heard 
 
 == priddy bulletin news after:st_05_guitar_strings before:1932-06
 Six O'Clock News: Grapevine
-Prentiss Vane: Mr. Walter Priddy, a storekeeper in Grapevine, was shot dead at his safe on Saturday night. He was sixty-one. His widow has recognised two men in police photographs.
+Prentiss Vane: Mr. Walter Priddy, a storekeeper in Grapevine, was shot dead at his safe on Saturday night. He was sixty-one. His widow has recognized two men in police photographs.
 Prentiss Vane: The robbers had come to the door after closing time and asked to buy a set of guitar strings. Mr. Priddy got out of bed to let them in.
 
 == stringtown bulletin news after:st_06_stringtown before:1932-09

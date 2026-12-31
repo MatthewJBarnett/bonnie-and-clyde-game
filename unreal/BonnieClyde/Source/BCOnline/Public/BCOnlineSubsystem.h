@@ -216,6 +216,11 @@ private:
 	// Took over without a goodbye from the old host: perhaps only our own line was dead.
 	void LookBack();
 	bool bBlindTakeover = false;
+	/** Since when this computer is the host without having heard from the old one. */
+	double TakeoverSince = 0.0;
+	/** The computer has been asked not to go to sleep: friends are in the game. */
+	bool bKeptAwake = false;
+	void KeepAwake(bool bAwake);
 	FBCTicket OldTicket;
 	FString OldAddress;
 	double NextLookBack = 0.0;

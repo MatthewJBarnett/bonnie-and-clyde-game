@@ -145,7 +145,8 @@ namespace
 			});
 			SetFirst(TEXT("resume"));
 
-			const FString Note = UI()->IsAlone() ? (UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f ? FString(TEXT("The game is paused until you go back.")) : FString(TEXT("The game keeps going while you read this page.")))
+			const UWorld* Here = UI()->GetPlayWorld();
+			const FString Note = Here && Here->GetNetMode() == NM_Client ? FString(TEXT("If you leave, your money and your things stay in your friend's game. Join that game again on this computer, and you get them back.")) : UI()->IsAlone() ? (UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f ? FString(TEXT("The game is paused until you go back.")) : FString(TEXT("The game keeps going while you read this page.")))
 				: FString(TEXT("Your friends are still playing. The game keeps going while you read this page, so stand somewhere safe."));
 			const FBCHudData& Hud = UI()->GetHud();
 			const TSharedRef<SVerticalBox> Facts = SNew(SVerticalBox)

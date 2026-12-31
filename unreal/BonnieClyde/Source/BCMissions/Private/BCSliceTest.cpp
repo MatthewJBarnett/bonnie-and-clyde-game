@@ -679,6 +679,7 @@ void FBCSliceBot::TickOffer()
 		}
 		// Part 5: it had to be started directly.
 		Say(Part < 5, Part < 5 ? FString(TEXT("the job is taken with the keys: E, then Enter")) : TEXT("the job is taken with the keys: E, then Enter. At the giver: ") + Seen);
+		SayPaid();
 		if (bTwo)
 		{
 			Say(Taken->Members.Num() > 1, TEXT("the friend beside them is in it too"));
@@ -760,6 +761,10 @@ void FBCSliceBot::TickMission()
 		const bool bPassed = Missions && Missions->IsMissionDone(BCTestMap::GetSliceMission(World()));
 		if (bPassed || !Now || Clock() - StageSince > 60.0)
 		{
+			if (bPassed && Course != EBCSliceWay::Opening && !SayPaid())
+			{
+				return;
+			}
 			CloseStep();
 			Say(bPassed, TEXT("the job is done and paid"));
 			Go(EPhase::End);
@@ -825,6 +830,32 @@ void FBCSliceBot::TickMission()
 		StageSince = Clock();
 		Now->DebugCompleteStage(PickOption(*Def));
 	}
+}
+
+bool FBCSliceBot::SayPaid()
+{
+	const ABCPlayerState* Me = Player() ? Player()->GetPlayerState<ABCPlayerState>() : nullptr;
+	if (!Me)
+	{
+		return true;
+	}
+	if (MoneyBefore < 0)
+	{
+		// The first call, when the job begins, only looks into the pocket.
+		MoneyBefore = Me->Money;
+		return false;
+	}
+	if (DoneAt < 0.0)
+	{
+		DoneAt = Clock();
+	}
+	if (Clock() - DoneAt < 3.0)
+	{
+		// A guest hears of the money a moment after the end.
+		return false;
+	}
+	Say(Me->Money > MoneyBefore, FString::Printf(TEXT("has been paid: $%.2f before the job, $%.2f after it"), MoneyBefore / 100.0, Me->Money / 100.0));
+	return true;
 }
 
 void FBCSliceBot::CloseStep()
@@ -1986,6 +2017,10 @@ void FBCSliceBot::TickWatching()
 	const UBCMissionsComponent* Missions = UBCMissionsComponent::Get(Player());
 	if (Missions && Missions->IsMissionDone(BCTestMap::GetSliceMission(World())))
 	{
+		if (Course != EBCSliceWay::Opening && !SayPaid())
+		{
+			return;
+		}
 		Say(true, TEXT("sees that the job is done"));
 		Go(EPhase::End);
 		return;
@@ -2008,6 +2043,7 @@ void FBCSliceBot::TickWatching()
 	}
 	if (Part == 0)
 	{
+		SayPaid();
 		Say(true, TEXT("is taken along into the mission"));
 		Part = 1;
 	}

@@ -4,6 +4,9 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- A host whose window lies behind another one must not be slowed down: friends are in that game. -->
+	<key>LSAppNapIsDisabled</key>
+	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Bonnie and Clyde looks for the games of your friends on your home network and lets them join yours. Without this you can only play alone.</string>
 </dict>

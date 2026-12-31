@@ -145,7 +145,7 @@ Record these after the story: hellos, weather, people who are frightened, police
 Not in this list: news of the month (heard once), lines with a name in them, the residents' own conversations, the ten playable characters.
 
 ### How often a moment comes, and how soon a line returns
-"Before" is the lines in the data + the old lines in `BCBarks.cpp`, which are gone. "Now" is lines for always + lines for some people, places or months. "Times" is an estimate from the chances and rest times in the code, for two hours on a busy street; nobody has measured it in the game. The game now remembers the last 160 lines and takes one that was not said lately, so a line comes back only when the others have been used. A person who has said hello is quiet for 4 to 7 minutes (before: a new try every 12 to 40 seconds).
+"Before" is the lines in the data + the old lines in `BCBarks.cpp`, which are gone. "Now" is lines for always + lines for some people, places or months. "Times" is an estimate from the chances and rest times in the code, for two hours on a busy street; nobody has measured it in the game. Since 31 December the game remembers when each line was said, see "Sixth list"; the last column is from before that. A person who has said hello is quiet for 4 to 7 minutes (before: a new try every 12 to 40 seconds).
 
 | Moment | Lines | Before | Now | Times in 2 hours | The same line again after about |
 |---|---|---|---|---|---|
@@ -280,6 +280,36 @@ The list is `assets-src/audio/recordings/fifth_lines.json`, made by `node assets
 - Remembered meetings whose meeting is not on the fourth list, and those of people with an accent of their own (Deacon Shaw, Cecil Monroe, Lonnie Tate, Calvin Tate, Tiny Mazur and others): the voice of their kind would be the wrong one.
 - What the game only shows and nobody says: greetings on the page of a shop (`shops.json`), the desk sergeant, the jailer, the dispatcher, the parts of friends (`_friends.js`).
 - Lines of clerks that no code asks for: haggling, no money, closing, a hired guard, stolen goods. Greetings of shops that do not stand in Grapevine. The second telephone call at Ellis Grover's in Dallas.
+
+## Sixth list: short chance remarks (NOT RELEASED, do not record yet)
+The list is `assets-src/audio/recordings/sixth_lines.json`, made by `node assets-src/audio/sixth-lines.mjs` (`count` prints every line), in the form of the fifth. Most lines have two to five words. Until they are recorded, they are murmured like the others of their kind.
+
+**298 recordings, 5,083 characters, about 3,914 credits.** The credits left after the fifth list are not enough: decide first what gives way.
+| Group, in the order of recording | Recordings | Characters | Added up |
+|---|---|---|---|
+| 1. Police: "Stop", shooting, searching, asking | 52 | 770 | 770 |
+| 2. Clyde and Bonnie | 72 | 1491 | 2261 |
+| 3. People in the street and behind counters | 77 | 1029 | 3290 |
+| 4. People who are robbed | 29 | 536 | 3826 |
+| 5. The other eight | 68 | 1257 | 5083 |
+
+**Why.** `node tools/bark-count.mjs` counts how often a sentence comes back in two hours of ordinary play in Grapevine (`--old`: before). It is a model worked out from the code and the data, with guesses about the player; nobody has measured it in the game. Before, 26 sentences came more than five times, all of them shouted by policemen. The first twenty:
+| Times | Moment | Sentences |
+|---|---|---|
+| 12 each | They want to arrest you | Drop your gun, now! Stop! Stay right there! Don't try to run! Stand still, or I'll shoot! Put your hands up! Turn around, and let me see your hands! You're under arrest! Stop running! |
+| 6 to 7 each | They search | Knock on that door, and ask if they've seen anybody. Spread out. They can't be far away. If you see them, don't go near. Call the rest of us. I can see footprints here. Somebody go back and watch the road. Check that parked car. They may have changed their clothes, so look at every face. Where did they go? Keep together. I don't want anybody to be alone. Look under that porch. Look in those sheds. Walk along the ditch, one man on each side. |
+
+After them came the shouts in a gunfight (5 each) and what Clyde and Bonnie say in the car (4 to 5 each).
+
+**The rule now** (`BCBarks.cpp`, for all people together; real minutes):
+- Something urgent: not again for 10 minutes.
+- A word at work, or small talk of up to 24 letters ("Good evening."): not again for 25 minutes.
+- Small talk that is longer, and with it every joke: not again for 3 hours.
+- When everything was said lately, the person is silent. Only somebody who is asked always answers, with what was said longest ago.
+- The shouts of policemen and of people who are robbed stand in C++ and use the same memory (`IBCAIPerson::SayOneOf`). The Marshal says his remark at each stop once in an evening.
+- Clyde, Bonnie and the others make a remark every 4 to 7 minutes instead of every 2 to 5. A policeman calls "Stop" every 10 to 12 seconds instead of every 7 to 9.
+
+In the model no sentence now comes more than five times on average, and none again within ten minutes. Not covered: what is said in missions and meetings, and people with a name who are asked again.
 
 ## To record again, with the next recording: American wording
 Sixteen recorded lines of the story say "turn round" or "round the block". Record them in the new words below, under the new file names. **The text in the game stays the old one until then**, or their scenes would murmur: when the takes lie in `recordings/`, run `node assets-src/audio/reword.mjs apply`, then `export-data.mjs`, `story-lines.mjs`, `voices.mjs` and `voices-check.mjs`. This list is not part of the final 50.

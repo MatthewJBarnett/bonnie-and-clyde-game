@@ -176,12 +176,12 @@ void ABCOnlineGameMode::StartPlay()
 	NextCapture = Now() + 3.0;
 	BCGrowth::Watch(TEXT("saved game KB"), this, 0, [this]
 	{
-		int64 Letters = 0;
+		int64 SavedLength = 0;
 		for (const TPair<FName, FBCSaveSection>& Section : Game.Sections)
 		{
-			Letters += Section.Value.Text.Len();
+			SavedLength += Section.Value.Text.Len();
 		}
-		return static_cast<double>(Letters) / 1024.0;
+		return static_cast<double>(SavedLength) / 1024.0;
 	});
 	NextSnapshot = Now() + 5.0;
 	NextAutosave = Now() + Settings.AutosaveSeconds;

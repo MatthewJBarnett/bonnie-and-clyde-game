@@ -106,7 +106,9 @@ Picture: `shots/art/street_acts.jpg` (rendered in Blender with our people and th
   | Recognises you and calls nobody a friend | turned round and stared for 3 s | eyes on the ground, one look, a hand at the collar (`fear_hide`), no turn |
   | Taken as a shield | hands up | `held`, both hands on the arm |
 
-  Still open: people who sit stand up at once for a gun; clerks have no hands on the counter; nobody helps somebody else down.
+  **Out of the chair** (`TickRise` in `BCBrainComponent.cpp`): 1.3 s, 55 cm ahead, feet on their place: `sit_up` without hurry, `sit_rise` with the hands coming up, `sit_drop` down before it. With a gun within 3.5 m a third stays seated with the hands up (`sit_fear`), farther away two thirds; all of them where a table or the row in front leaves less than 87 cm. In a barber's chair that follows from its footrest.
+  **Behind the counter**: `fear_counter` (hands on it) comes by itself where 75 cm above the floor something stands and at 130 cm nothing; behind bars the hands go up. Words for `ShowAct` with behaviour Work: `counter_alarm` (3.2 s, the time a player has to see it), `counter_drawer`, `counter_bag`, `counter_notes`. Made for a rear edge 40 to 50 cm before the body and a top of 93 cm.
+  Picture: `shots/art/fear_and_counter.jpg` (Blender, not the game). Still open: no bag and no notes in the hands; nobody helps somebody else down.
   Test: aim at five customers at once: no two arms together; walk up to one in the open; shoot outside of a store and look at the faces across the street.
 - **Low cars**: townspeople sit up to 9 cm deeper and without a hat in the eight cars of `BCCarRoofs.h`, as passers-by at the wheel too.
 - **Rails for horses**: `street_spots.json` has 30 rows `hitch` and `horse_pet` at the rails of four towns. Left out until `bHorses` is true in the settings of BCAI; then people act only while an actor with the tag `Horse` stands before them.

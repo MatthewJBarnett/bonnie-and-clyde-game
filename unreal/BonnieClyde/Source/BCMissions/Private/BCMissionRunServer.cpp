@@ -1315,6 +1315,23 @@ void ABCMissionRun::Pass()
 	}
 	else
 	{
+		// The sacks first: whoever gave ten percent has to have something in the pocket, and nobody should carry the money about after "Split the money".
+		if (IBCEconomyInterface* Till = IBCEconomyInterface::Get(this))
+		{
+			TArray<APlayerState*> Crew;
+			for (APlayerState* Player : Members)
+			{
+				Crew.Add(Player);
+			}
+			for (const FBCStageDef& Stage : Def->Stages)
+			{
+				if (Stage.Type == EBCStageType::Rob && !Stage.At.Id.IsNone())
+				{
+					const int64 Shared = Till->ShareSacks(Stage.At.Id, Crew);
+					UE_LOG(LogBC, Display, TEXT("%s: %.2f dollars from %s shared among %d"), *MissionId.ToString(), Shared / 100.0, *Stage.At.Id.ToString(), Crew.Num());
+				}
+			}
+		}
 		Result.Cents = Owning->ApplyEffects(All, Members, Leader);
 		Owning->RecordDone(*Def, Ending, Result.Medals, Seconds, Leader);
 	}

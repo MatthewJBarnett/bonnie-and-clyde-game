@@ -1775,6 +1775,73 @@ bool UBCEconomySubsystem::SplitBag(AActor* BagActor, APawn* By, FString& OutText
 	return true;
 }
 
+int64 UBCEconomySubsystem::ShareSacks(FName Place, const TArray<APlayerState*>& Crew)
+{
+	UBCInteractionServiceBase* Things = GetThings();
+	if (!Things || Place.IsNone())
+	{
+		return 0;
+	}
+	TArray<AActor*> Sacks;
+	Things->GetBags(Sacks);
+	int64 Total = 0;
+	for (AActor* Sack : Sacks)
+	{
+		const IBCBagInterface* Bag = BCInteract::Find<IBCBagInterface>(Sack);
+		if (!Bag || Bag->GetBagContents().Source != Place || Bag->GetBagContents().Job == 0)
+		{
+			continue;
+		}
+		const AActor* Holder = Bag->GetBagHolder();
+		const FVector Where = Holder ? Holder->GetActorLocation() : Sack->GetActorLocation();
+		APawn* Opener = nullptr;
+		double Nearest = FMath::Square(10000.0);
+		for (const APlayerState* Player : Crew)
+		{
+			APawn* Person = PersonOf(Player);
+			const double Distance = Person ? FVector::DistSquared(Person->GetActorLocation(), Where) : Nearest;
+			if (Distance < Nearest)
+			{
+				Nearest = Distance;
+				Opener = Person;
+			}
+		}
+		if (!Opener)
+		{
+			continue;
+		}
+		const int32 Job = Bag->GetBagContents().Job;
+		const int64 Cents = Bag->GetBagContents().Cents;
+		TArray<FBCShare> Shares = Jobs.FindRef(Job);
+		// Everybody of the crew has a part: as large as the average of those who were inside.
+		int32 Percent = 0;
+		for (const FBCShare& Share : Shares)
+		{
+			Percent += Share.Percent;
+		}
+		const int32 Usual = Shares.Num() > 0 ? FMath::Max(1, Percent / Shares.Num()) : 100;
+		for (const APlayerState* Player : Crew)
+		{
+			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+			const FName CastId = Member ? Member->CastId : NAME_None;
+			if (!CastId.IsNone() && !Shares.ContainsByPredicate([CastId](const FBCShare& Share) { return Share.CastId == CastId; }))
+			{
+				FBCShare More;
+				More.CastId = CastId;
+				More.Percent = Usual;
+				Shares.Add(More);
+			}
+		}
+		SetJobShares(Job, Shares);
+		FString Text;
+		if (SplitBag(Sack, Opener, Text))
+		{
+			Total += Cents;
+		}
+	}
+	return Total;
+}
+
 // ---------------------------------------------------------------- prompts
 
 bool UBCEconomySubsystem::IsBusinessMark(const FBCMark& Mark, const FBCPlace& Place) const

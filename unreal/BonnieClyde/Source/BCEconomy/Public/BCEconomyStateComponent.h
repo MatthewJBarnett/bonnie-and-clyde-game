@@ -32,6 +32,7 @@ public:
 	virtual void ClaimStaff(FName Place) override;
 	virtual int64 GetHiddenMoney() const override;
 	virtual bool TakeHiddenMoney(int64 Cents) override;
+	virtual int64 ShareSacks(FName Place, const TArray<APlayerState*>& Crew) override;
 	virtual void ResetRobbery(FName Place) override;
 
 	// ---- IBCSaveable

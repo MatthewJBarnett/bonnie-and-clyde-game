@@ -399,7 +399,7 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 	}
 	else
 	{
-		Shout({ TEXT("Stop! Stay right there!"), TEXT("Put your hands up!"), TEXT("Drop your gun, now!"), TEXT("Stop running!"), TEXT("You're under arrest!"), TEXT("Stand still, or I'll shoot!"), TEXT("Turn around, and let me see your hands!"), TEXT("Don't try to run!"), TEXT("Hands up!"), TEXT("Don't move!"), TEXT("Stop! Police!"), TEXT("Turn around!"), TEXT("On your knees!"), TEXT("Nobody move!"), TEXT("Stand where you are!"), TEXT("Put it down!"), TEXT("Get your hands up!"), TEXT("Don't be stupid! Stop!"), TEXT("Halt!"), TEXT("Stop, or we'll shoot!") }, Time, 7.0);
+		Shout({ TEXT("Stop! Stay right there!"), TEXT("Put your hands up!"), TEXT("Drop your gun, now!"), TEXT("Stop running!"), TEXT("You're under arrest!"), TEXT("Stand still, or I'll shoot!"), TEXT("Turn around, and let me see your hands!"), TEXT("Don't try to run!"), TEXT("Hands up!"), TEXT("Don't move!"), TEXT("Stop! Police!"), TEXT("Turn around!"), TEXT("On your knees!"), TEXT("Nobody move!"), TEXT("Stand where you are!"), TEXT("Put it down!"), TEXT("Get your hands up!"), TEXT("Don't be stupid! Stop!"), TEXT("Halt!"), TEXT("Stop, or we'll shoot!") }, Time, 10.0);
 	}
 	if (IBCCombatantInterface* Combatant = GetCombatant())
 	{

@@ -349,4 +349,9 @@ public:
 	/** Server: the money in all hideouts together, which belongs to the crew, and taking some of it. False when there is not enough: then nothing is taken. */
 	virtual int64 GetHiddenMoney() const { return 0; }
 	virtual bool TakeHiddenMoney(int64 Cents) { return false; }
+	/**
+	 * Server. The job is over: every sack from this place that one of the crew carries or has within 100 metres is opened, and everybody gets their part.
+	 * Whoever of the crew never went inside (the one at the wheel) gets one as well. Returns how much was shared out.
+	 */
+	virtual int64 ShareSacks(FName Place, const TArray<APlayerState*>& Crew) { return 0; }
 };

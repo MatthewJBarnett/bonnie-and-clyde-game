@@ -163,6 +163,7 @@ void UBCOnlineSubsystem::Deinitialize()
 	{
 		Sessions->TakeDown();
 	}
+	KeepAwake(false);
 	Later.Reset();
 	Soak.Reset();
 	Sessions.Reset();
@@ -246,11 +247,22 @@ bool UBCOnlineSubsystem::Tick(float DeltaSeconds)
 	}
 	LookBack();
 	TickAnnouncement();
+	// With friends in the game nobody touches the keyboard for minutes, and somebody plays with a gamepad: that does not count as being there. A Mac that falls asleep takes the game with it.
+	KeepAwake(State == EBCOnlineState::Hosting || State == EBCOnlineState::Joined || State == EBCOnlineState::Reconnecting || State == EBCOnlineState::Migrating);
 	if (Soak.IsValid())
 	{
 		Soak->Tick(DeltaSeconds);
 	}
 	return true;
+}
+
+void UBCOnlineSubsystem::KeepAwake(bool bAwake)
+{
+	if (bAwake != bKeptAwake && !IsRunningCommandlet())
+	{
+		bKeptAwake = bAwake;
+		FPlatformApplicationMisc::ControlScreensaver(bAwake ? FPlatformApplicationMisc::EScreenSaverAction::Disable : FPlatformApplicationMisc::EScreenSaverAction::Enable);
+	}
 }
 
 void UBCOnlineSubsystem::SetState(EBCOnlineState NewState, const FString& NewStatus)
@@ -1107,7 +1119,7 @@ void UBCOnlineSubsystem::TickSearch()
 	if (Clock - SearchSince > SearchSeconds)
 	{
 		Fail(Beacon.IsValid() && Beacon->IsBlocked() ? BCOnline::ExplainBlocked() : Sessions->IsAvailable() ? FString::Printf(TEXT("No game has the code %s. Check it with the host, and that the game is open."), *SearchCode)
-			: FString::Printf(TEXT("No game on this network has the code %s. Check the code, and that both computers use the same Wi-Fi or cable and allow the game to use the local network. You can also type the code and your friend's address: %s@192.168.1.20"), *SearchCode, *SearchCode));
+			: FString::Printf(TEXT("No game on this network has the code %s. Check the code, and that both computers use the same Wi-Fi or cable and allow the game to use the local network (System Settings, Privacy & Security, Local Network). On your friend's Mac the firewall must let the game in, too (Network, Firewall). You can also type the code and your friend's address: %s@192.168.1.20"), *SearchCode, *SearchCode));
 	}
 }
 
@@ -1557,6 +1569,7 @@ void UBCOnlineSubsystem::TakeOver()
 	OldTicket = Ticket;
 	OldAddress = CurrentAddress;
 	bBlindTakeover = bHostLost;
+	TakeoverSince = Clock;
 	NextLookBack = 0.0;
 	OpenWorld(MoveTemp(Next));
 }
@@ -1586,6 +1599,12 @@ void UBCOnlineSubsystem::LookBack()
 	{
 		const FBCFoundGame Game = *Host;
 		bBlindTakeover = false;
+		if (Clock - TakeoverSince > 240.0)
+		{
+			// Played on for minutes: nobody is pulled out of that into an older state of things. They decide it between them.
+			OnNotice.Broadcast(TEXT("Your friend is back, but now there are two games. To play together again, one of you leaves the game and joins the other."), false);
+			return;
+		}
 		Ticket = OldTicket;
 		OnNotice.Broadcast(TEXT("You're back online. Returning to your friends."), false);
 		SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("Joining %s"), *Game.HostName));

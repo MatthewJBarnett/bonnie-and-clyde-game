@@ -117,6 +117,7 @@ public:
 	void SetJobShares(int32 Job, const TArray<FBCShare>& Shares);
 	/** Opens a sack and pays everybody their part, also those who are away. */
 	bool SplitBag(AActor* Bag, APawn* By, FString& OutText);
+	int64 ShareSacks(FName Place, const TArray<APlayerState*>& Crew);
 	void Pay(FName CastId, int64 Cents, const FString& Why);
 
 	void GiveSafehouse(FName Place);

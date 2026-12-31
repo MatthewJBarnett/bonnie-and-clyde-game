@@ -231,6 +231,12 @@ bool UBCEconomyStateComponent::TakeHiddenMoney(int64 Cents)
 	return Economy && GetOwner()->HasAuthority() && Economy->TakeHiddenMoney(Cents);
 }
 
+int64 UBCEconomyStateComponent::ShareSacks(FName Place, const TArray<APlayerState*>& Crew)
+{
+	UBCEconomySubsystem* Economy = GetWorld()->GetSubsystem<UBCEconomySubsystem>();
+	return Economy && GetOwner()->HasAuthority() ? Economy->ShareSacks(Place, Crew) : 0;
+}
+
 // ---------------------------------------------------------------- save
 
 FString UBCEconomyStateComponent::WriteSave() const

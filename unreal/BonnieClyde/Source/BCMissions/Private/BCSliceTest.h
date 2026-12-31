@@ -138,6 +138,11 @@ private:
 	void MeasurePolice();
 	double Moved = 0.0;
 	int32 Tries = 0;
+	/** What this player had when the job began, and since when it is done. */
+	int64 MoneyBefore = -1;
+	double DoneAt = -1.0;
+	/** Says whether this player was paid, a moment after the end. True when it has been said. */
+	bool SayPaid();
 	int32 Drawer = INDEX_NONE;
 	/** ABCMissionRun::LostParts when this step began. */
 	int32 LostSeen = 0;

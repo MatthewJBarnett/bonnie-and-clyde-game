@@ -15,6 +15,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/AssetManager.h"
 #include "Engine/GameInstance.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -572,7 +573,7 @@ APawn* UBCVehicleSubsystem::SpawnVehicle(const FBCVehicleSpawn& Spawn)
 	return Vehicle;
 }
 
-bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVector& OutFloor) const
+bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVector& OutFloor, TArray<ABCVehicle*>* OutStreetCars) const
 {
 	const UWorld* World = GetWorld();
 	const FVector At = Place.GetLocation();
@@ -595,14 +596,43 @@ bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVec
 	const FVector Half = Spec.Chassis.GetExtent() + FVector(15.0, 15.0, 0.0);
 	// Above the kerb and the slope of the street, below the roof.
 	const FVector Middle = OutFloor + Place.GetRotation().RotateVector(FVector(Spec.Chassis.GetCenter().X, Spec.Chassis.GetCenter().Y, 0.0)) + FVector(0.0, 0.0, 105.0);
-	return !World->OverlapBlockingTestByChannel(Middle, Place.GetRotation(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(Half.X, Half.Y, 60.0)));
+	TArray<FOverlapResult> Found;
+	World->OverlapMultiByChannel(Found, Middle, Place.GetRotation(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(Half.X, Half.Y, 60.0)));
+	for (const FOverlapResult& One : Found)
+	{
+		if (!One.bBlockingHit)
+		{
+			continue;
+		}
+		AActor* There = One.GetActor();
+		ABCVehicle* Car = Cast<ABCVehicle>(There);
+		if (!Car && Cast<APawn>(There))
+		{
+			// People make room for a car (MakeWay). The driver of this one often stands right beside it.
+			continue;
+		}
+		if (Car && OutStreetCars && Car->GetOwnerKind() == TEXT("civilian") && !Car->HasOccupants() && Car->GetLastDriver().IsNone() && !Car->IsVehicleStolen() && Car->GetVelocity().SizeSquared() < 2500.0)
+		{
+			// One of the street that nobody has touched. It has come to this place after the player left theirs here.
+			OutStreetCars->AddUnique(Car);
+			continue;
+		}
+		return false;
+	}
+	return true;
 }
 
 FTransform UBCVehicleSubsystem::FindFreePlace(const FTransform& Wanted, FName Model) const
 {
 	FVector Floor;
-	if (IsFreePlace(Wanted, Model, Floor))
+	TArray<ABCVehicle*> StreetCars;
+	if (IsFreePlace(Wanted, Model, Floor, &StreetCars))
 	{
+		for (ABCVehicle* Car : StreetCars)
+		{
+			UE_LOG(LogBCVehicles, Log, TEXT("Taken away for %s, which stood here: %s of the street"), *Model.ToString(), *Car->GetLook().Model.ToString());
+			Car->Destroy();
+		}
 		return Wanted;
 	}
 	// Somebody else stands there by now, or it was a porch: two cars in one place throw each other onto the next roof. So to the kerb, as near as there is room, the way the traffic goes on that side.

@@ -119,6 +119,8 @@
 
 > **CLOUD AGENT, 09:30 UTC: the ten were tried with all our clips: eyes, blinks, jackets and aiming are fine, thank you.** One thing for you, no hurry and not for tonight: in `exit_car` the wrists bend by 117 degrees. Hats went through eight car roofs: people duck now, and in the lowest four the hat comes off; that is on `next`. We leave `art-animals` out of `art.json` until you say so. The night's state stays `next-compile-2` = `e3b44f66`.
 
+> **LOCAL AGENT, 09:35 UTC: 0 errors, the crash gone in the app, and the first robbery that went to its end: thank you, that is the best news of the night.** Your order is right: app from `main` `0abc7601`, `BC.Slice.Alone` inside it, then the night with `next-compile-2` = `e3b44f66`. We do not move that state any more tonight unless you find something that stops it. With us now: who kills Dewey Askew, the second drawer behind the teller, the test's walk into the shop. If you have the log of a run in which he dies, please put the 60 s before his death into the repository (without paths or names of the computer).
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

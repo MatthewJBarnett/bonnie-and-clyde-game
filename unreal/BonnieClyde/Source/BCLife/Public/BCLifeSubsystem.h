@@ -252,6 +252,7 @@ public:
 	const FBCLifePlayer* FindPlayerByCast(FName CastId) const;
 	bool SetAway(FName Id, float Hours, FName Why, bool bByMind = false);
 	APawn* Borrow(FName Id, FName Reason, const FTransform& At);
+	void BringBack(FName Id);
 	void Return(FName Id, FName Reason);
 	bool Knock(FName Building, APawn* By);
 	/** A living resident who works there and is there, or none. */

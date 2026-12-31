@@ -39,7 +39,9 @@ in_words() { echo "$1" | awk -F'|' '{a = a (NR > 1 ? ", " : "") $1; m += $2} END
 stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"; }
 
 # One window and one game.
-mkdir -p Saved/Logs Saved/BCImport
+mkdir -p Saved/Logs Saved/BCImport 2>/dev/null
+# The words of the tools are for Claude, not for this window.
+if : 2>/dev/null >> Saved/Logs/play_tools.txt; then exec 2>> Saved/Logs/play_tools.txt; else exec 2>/dev/null; fi
 ME=Saved/play_window
 if [ -f "$ME" ] && [ "$(cat "$ME")" != "$$" ] && kill -0 "$(cat "$ME")" 2>/dev/null && ps -o command= -p "$(cat "$ME")" | grep -q 'Play Grapevine'; then
 	echo; echo "Another window of Play Grapevine is open already and starts the game as soon as it can. You can close this one."; exit 0

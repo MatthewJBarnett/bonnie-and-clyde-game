@@ -40,6 +40,8 @@ For a Mac that has an old copy of `main` and Unreal. By the files, tried only wi
 5. Then go away for **about an hour, 1 1/2 when the last import was never finished**: an estimate, see the table below. The Mac is plugged in, its lid is open. Unreal opens and closes by itself.
 6. The game opens by itself and prepares the town for some more minutes. If macOS asks about the **local network** or **incoming connections**: Allow.
 
+**Before the branch `play` exists** the window says that the new version isn't ready yet, and changes nothing. **Saves and settings of the old game stay.** Its settings go on, changed keys and seen hints are forgotten once. Its saved games stand under "Load game", not under "Continue", and "New game" comes first; nobody has tried whether an old one still plays well. An import of the old version that still runs is stopped. A second window says that the first one does it already. What Git and the tools say goes to `Saved/Logs/update_tools.txt`.
+
 **What stops it, and what does not:** a closed lid only pauses. Without internet it tries again for ten minutes at the beginning and for about half an hour while it fetches pictures and models. After that, or after a restart, a double click on **Update and Play** goes on. It needs 30 GB of free disk. What was imported before stays; only what has changed is made again. If the first update fails, the old game is not started, because that is the one that did not work.
 
 **The shorter way is the app** ([packaging.md](packaging.md)), because it needs no Unreal, no import and no waiting. But it has to come from the other Mac: by AirDrop or a stick when both are in one place, otherwise over the private network. It needs Open Anyway as well.

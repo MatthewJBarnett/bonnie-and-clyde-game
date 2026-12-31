@@ -40,11 +40,13 @@ namespace
 			{
 				TArray<FBCSavedGame> Saves;
 				Online->GetSavedGames(Saves);
-				if (const FBCSavedGame* Newest = Saves.FindByPredicate([](const FBCSavedGame& Save) { return Save.bCanLoad && Save.bHasMap; }))
+				if (const FBCSavedGame* Newest = Saves.FindByPredicate([](const FBCSavedGame& Save) { return Save.bCanLoad && Save.bHasMap && !Save.bOlderGame; }))
 				{
 					LastSave = *Newest;
 					bSave = true;
 				}
+				// Those of the game before stand in the list, but New game comes first.
+				bAnySave = Saves.ContainsByPredicate([](const FBCSavedGame& Save) { return Save.bCanLoad && Save.bHasMap; });
 				bRejoin = Online->CanRejoin();
 			}
 		}
@@ -137,7 +139,7 @@ namespace
 					Online->StartGame(FString(), EBCJoinAccess::Invited);
 				}
 			});
-			if (bSave)
+			if (bAnySave)
 			{
 				Line(TEXT("load"), TEXT("Load game"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
 			}
@@ -194,6 +196,7 @@ namespace
 		FBCSavedGame LastSave;
 		FString ShownError;
 		bool bSave = false;
+		bool bAnySave = false;
 		bool bRejoin = false;
 	};
 

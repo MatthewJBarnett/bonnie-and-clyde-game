@@ -769,7 +769,14 @@ void ABCPlayerController::UpdateIntent()
 	if (bSendAim != bAimSent)
 	{
 		bAimSent = bSendAim;
+		AimAskedAt = GetWorld()->GetTimeSeconds();
 		Combatant->SetAiming(bSendAim);
+	}
+	else if (bSendAim && !Combatant->IsAimingWeapon() && !Combatant->IsHolstered() && GetWorld()->GetTimeSeconds() - AimAskedAt > 0.2)
+	{
+		// Pressed while a blow still made them stagger: combat refused it, and the camera aimed without the gun.
+		AimAskedAt = GetWorld()->GetTimeSeconds();
+		Combatant->SetAiming(true);
 	}
 	const bool bBlock = bFree && !bArmed && bAimHeld;
 	if (bBlock != bBlockSent)

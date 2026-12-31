@@ -200,6 +200,7 @@ private:
 	bool bFireTapped = false;
 	bool bFireSent = false;
 	bool bAimSent = false;
+	double AimAskedAt = 0.0;
 	bool bBlockSent = false;
 	bool bContextsReady = false;
 	bool bSprintToggles = false;

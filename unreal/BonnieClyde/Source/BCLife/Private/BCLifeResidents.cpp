@@ -1009,6 +1009,21 @@ void UBCLifeSubsystem::StepSingers()
 	}
 }
 
+void UBCLifeSubsystem::BringBack(FName Id)
+{
+	FBCResidentState* Resident = Find(Id);
+	if (Resident && Resident->Fate == EBCFate::Dead)
+	{
+		// The body that lies there is no longer theirs.
+		Resident->Fate = EBCFate::Fine;
+		Resident->FateUntil = 0.f;
+		Resident->BorrowedBy = NAME_None;
+		Resident->Body.Reset();
+		Resident->PlanKey = -1;
+		PublishDead();
+	}
+}
+
 void UBCLifeSubsystem::PublishDead()
 {
 	// Whoever has a successor is still dead.

@@ -283,6 +283,8 @@ private:
 	double QuietUntil = 0.0;
 	/** The run that ended here was sad: its minute goes on. On the server only. */
 	double HushedUntil = 0.0;
+	/** World seconds: from then on the job of the bank begins without the one who gave it, also for somebody who has left it before. */
+	double AloneAfter = 0.0;
 	FVector HushedAt = FVector::ZeroVector;
 	/** They have been told when it goes on. */
 	FName ToldHourOf;

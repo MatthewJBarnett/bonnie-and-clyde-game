@@ -117,6 +117,15 @@ void UBCCombatComponent::GatherIgnored(TArray<AActor*>& Out) const
 	if (AActor* Vehicle = GetVehicle())
 	{
 		Out.Add(Vehicle);
+		// Nobody shoots whoever sits beside them.
+		const IBCVehicleInterface* Seats = Cast<IBCVehicleInterface>(Vehicle);
+		for (int32 Seat = 0; Seats && Seat < Seats->GetNumSeats(); ++Seat)
+		{
+			if (APawn* Beside = Seats->GetOccupant(Seat))
+			{
+				Out.AddUnique(Beside);
+			}
+		}
 	}
 	if (GrapplePartner)
 	{
@@ -303,6 +312,11 @@ bool UBCCombatComponent::InFireArc(const FVector& Direction) const
 	if (!Seats->GetFireArc(Seat, Middle, Half))
 	{
 		return false;
+	}
+	if (GetOwningPlayer())
+	{
+		// Where the mark is, there it goes, also ahead over the hood. At the wheel only the left side answered, and all other clicks did nothing.
+		return true;
 	}
 	const FVector Local = Vehicle->GetActorTransform().InverseTransformVectorNoScale(Direction);
 	return FMath::Abs(FMath::FindDeltaAngleDegrees(Middle, static_cast<float>(Local.Rotation().Yaw))) <= Half + 6.f;

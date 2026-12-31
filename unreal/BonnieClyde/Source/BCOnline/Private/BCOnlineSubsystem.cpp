@@ -1925,6 +1925,7 @@ void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
 				Entry.HoursPlayed = static_cast<float>(Save.Seconds / 3600.0);
 				Entry.Players = Save.Players;
 				Entry.bFromAnotherHost = Save.bFromAnotherHost;
+				Entry.bOlderGame = !Save.Sections.Contains(BCSave::EditionSection);
 				if (const FBCSaveSection* Door = Save.bFromAnotherHost ? nullptr : Save.Sections.Find(BCSave::AccessSection))
 				{
 					Entry.Access = static_cast<EBCJoinAccess>(FMath::Clamp(FCString::Atoi(*Door->Text), 0, 3));

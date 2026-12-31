@@ -87,6 +87,8 @@ struct BCCORE_API FBCSavedGame
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bFromAnotherHost = false;
 	/** False when a newer version of the game wrote it. */
 	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bCanLoad = true;
+	/** Saved by the game of before 31 December 2026, whose jobs and places were others. */
+	UPROPERTY(BlueprintReadOnly, Category = "Online") bool bOlderGame = false;
 	/** "Grapevine only" or "The whole country". */
 	UPROPERTY(BlueprintReadOnly, Category = "Online") FString Place;
 	/** False when this copy of the game was made without the map it was played on. */

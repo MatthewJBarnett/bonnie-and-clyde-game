@@ -236,7 +236,26 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.Exertion = FMath::Clamp(F.Exertion + DeltaSeconds * (F.bSprinting ? 0.14f : F.bMoving && F.Speed > 300.f ? 0.03f : -0.055f), 0.f, 1.f);
 
 	// Aim
-	F.AimDirection = ToWorld.InverseTransformVectorNoScale(Person->GetViewDirection().Vector());
+	FVector AimWay = Person->GetViewDirection().Vector();
+	if (F.bAiming && Mode == EBCPoseMode::Seat && Seat.Pose != EBCSeatPose::Stand)
+	{
+		// The shot goes where the mark is. The arm stays at the window of its own seat, not through the glass in front, the roof or whoever sits beside.
+		const IBCVehicleInterface* Cabin = Cast<IBCVehicleInterface>(Seat.Vehicle.Get());
+		float Window = 0.f;
+		float Half = 180.f;
+		if (Cabin && Cabin->GetFireArc(Seat.Index, Window, Half) && Half < 179.f && FMath::IsNearlyEqual(FMath::Abs(Window), 90.f))
+		{
+			const FTransform CabinPose = Seat.Vehicle->GetActorTransform();
+			FRotator Way = CabinPose.InverseTransformVectorNoScale(AimWay).Rotation();
+			// From the window towards the front, in degrees. Whoever aims over to the other side holds the arm as far forward as it goes.
+			const double Front = (90.0 - FMath::Clamp(Way.Yaw * FMath::Sign(Window), 0.0, 180.0));
+			Way.Yaw = Window - FMath::Sign(Window) * FMath::Clamp(Front, -45.0, 50.0);
+			Way.Pitch = FMath::Clamp(Way.Pitch, -30.0, 20.0);
+			Way.Roll = 0.0;
+			AimWay = CabinPose.TransformVectorNoScale(Way.Vector());
+		}
+	}
+	F.AimDirection = ToWorld.InverseTransformVectorNoScale(AimWay);
 	FindGaze(*Person, DeltaSeconds);
 	F.EyeOffset = Person->GetFace()->GetEyeOffset();
 	F.HeadMood = Person->GetFace()->GetHeadMood();

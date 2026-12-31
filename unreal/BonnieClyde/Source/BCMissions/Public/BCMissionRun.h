@@ -205,6 +205,8 @@ public:
 	bool TickGun();
 	/** The small game. Whoever gives the job has been shot: at the beginning it goes on without them, at the end there is nobody to go back to. */
 	bool GoOnWithoutGiver();
+	/** The one who gave this job is the one who pays for it. With a bank the money is in the bank. */
+	bool IsPaidByGiver() const;
 	/** The money of this job lies where somebody fell, or the police have it: whoever tries again has it on the back. */
 	void BringSack(bool bArrested);
 	/** Sacks of the places that this job is about. */

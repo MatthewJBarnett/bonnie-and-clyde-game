@@ -4,6 +4,8 @@
 PAGE='github\.com[:/][^/ ]*/bonnie-and-clyde-game'; FILE='Update and Play.command'
 end() { echo; echo "$1"; echo; exit "${2:-1}"; }
 ours() { [ -d "$1/.git" ] && git -C "$1" remote -v 2>/dev/null | grep -qi "$PAGE"; }
+# Only sentences for the person stand in this window.
+exec 2>/dev/null
 echo; echo "Looking for the game's folder."
 git --version >/dev/null 2>&1 || end "Please open Xcode once and agree to what it asks. Then double-click this file again."
 HERE=""
@@ -21,7 +23,7 @@ if [ -z "$HERE" ]; then
 	done < <(mdfind "kMDItemFSName == 'Play Grapevine.command'" 2>/dev/null)
 fi
 [ -n "$HERE" ] || end "I did not find the game's folder on this Mac. Please tell Claude this sentence."
-cd "$HERE" || exit 1
+cd "$HERE" || end "macOS did not let me open the folder $HERE. Please double-click this file again and click Allow."
 if [ ! -f "$FILE" ]; then
 	echo "Found it: $HERE. Fetching \"$FILE\"."
 	export GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
@@ -31,7 +33,7 @@ if [ ! -f "$FILE" ]; then
 		REACHED=yes; git cat-file -e "FETCH_HEAD:$FILE" 2>/dev/null && NEW="$(git rev-parse FETCH_HEAD)"
 	elif echo "$said" | grep -q "couldn't find remote ref"; then REACHED=yes; fi
 	[ "$REACHED" = yes ] || end "I could not reach GitHub. Please check the internet connection, and then double-click this file again."
-	[ -n "$NEW" ] || end "The new version has not been released yet. Please tell Claude this sentence."
+	[ -n "$NEW" ] || end "The new version isn't ready yet. Nothing on this Mac was changed. Please tell Claude this sentence, and try again later."
 	# Only this file. It is written beside its place first, so that half of it never stands there.
 	git cat-file blob "$NEW:$FILE" > "$FILE.new" && chmod +x "$FILE.new" && mv "$FILE.new" "$FILE" || { rm -f "$FILE.new"; end "The file could not be written. Please tell Claude this sentence."; }
 fi

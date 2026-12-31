@@ -281,6 +281,8 @@ public:
 	 */
 	virtual APawn* BorrowResident(FName ResidentId, FName Reason, const FTransform& At) = 0;
 	virtual void ReturnResident(FName ResidentId, FName Reason) = 0;
+	/** Server. "Try again": what killed them has not happened. */
+	virtual void BringBack(FName ResidentId) {}
 	virtual float GetOpinion(FName ResidentId, FName CastId) const = 0;
 	/** Delta in points out of 100. */
 	virtual void AddOpinion(FName ResidentId, FName CastId, float Delta) = 0;

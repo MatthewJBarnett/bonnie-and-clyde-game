@@ -61,6 +61,7 @@ public:
 	virtual bool TalkTo(APawn* Person, APawn* By) override;
 	virtual APawn* BorrowResident(FName ResidentId, FName Reason, const FTransform& At) override;
 	virtual void ReturnResident(FName ResidentId, FName Reason) override;
+	virtual void BringBack(FName ResidentId) override;
 	virtual float GetOpinion(FName ResidentId, FName CastId) const override;
 	virtual void AddOpinion(FName ResidentId, FName CastId, float Delta) override;
 	virtual bool SetAway(FName ResidentId, float Hours, FName Why) override;

@@ -405,6 +405,14 @@ FName UBCLifeStateComponent::GetAway(FName ResidentId) const
 	return Resident && Resident->Fate == EBCFate::Away ? Resident->AwayWhy : FName(NAME_None);
 }
 
+void UBCLifeStateComponent::BringBack(FName ResidentId)
+{
+	if (UBCLifeSubsystem* Life = GetServer())
+	{
+		Life->BringBack(ResidentId);
+	}
+}
+
 void UBCLifeStateComponent::ReturnResident(FName ResidentId, FName Reason)
 {
 	if (UBCLifeSubsystem* Life = GetServer())

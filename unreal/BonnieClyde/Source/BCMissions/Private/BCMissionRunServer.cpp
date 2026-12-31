@@ -992,6 +992,11 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 	return false;
 }
 
+bool ABCMissionRun::IsPaidByGiver() const
+{
+	return Def && BCTestMap::IsTownGame(GetWorld()) && !Def->GiverResident.IsNone() && Def->Rewards.Money > 0.0 && Def->Setup.Holds.IsEmpty();
+}
+
 bool ABCMissionRun::GoOnWithoutGiver()
 {
 	const FBCStageDef* Stage = GetStage();
@@ -999,6 +1004,12 @@ bool ABCMissionRun::GoOnWithoutGiver()
 	if (!Stage || !Life || bTesting || Phase != EBCRunPhase::Playing || WaitingStage != INDEX_NONE || !BCTestMap::IsTownGame(GetWorld()) || Def->GiverResident.IsNone() || !Life->IsResidentDead(Def->GiverResident))
 	{
 		return false;
+	}
+	if (IsPaidByGiver())
+	{
+		// Nobody is left who wants the picture or pays for it. "Try again" brings them back, see Restore.
+		Fail(Def->GiverName + TEXT(" is dead."), true);
+		return true;
 	}
 	const FName Dead = Def->GiverResident;
 	for (FBCMissionSlot& Slot : Slots)
@@ -1015,6 +1026,16 @@ bool ABCMissionRun::GoOnWithoutGiver()
 	if (!bTalk && !bToThem)
 	{
 		return false;
+	}
+	// Why nobody waits for them any more.
+	if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this))
+	{
+		TArray<APawn*> People;
+		GetPeople(People, false);
+		for (const APawn* Person : People)
+		{
+			Things->Notify(Person, FText::FromString(Def->GiverName + TEXT(" is dead.")), false);
+		}
 	}
 	if (StageIndex == 0)
 	{
@@ -1769,6 +1790,10 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 
 void ABCMissionRun::Restore()
 {
+	if (IBCLifeInterface* Life = IsPaidByGiver() ? IBCLifeInterface::Get(this) : nullptr; Life && Life->IsResidentDead(Def->GiverResident))
+	{
+		Life->BringBack(Def->GiverResident);
+	}
 	FallenSince.Reset();
 	Hunted.Reset();
 	StopTask();

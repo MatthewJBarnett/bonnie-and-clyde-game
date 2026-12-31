@@ -70,8 +70,24 @@ wait_or_close() {
 	done
 }
 
+# What an update before the first released version has left running: it makes the old game, which nobody waits for any more. Only on the Mac of a player, whose copy is cut short.
+stop_old_work() {
+	local one
+	[ -z "$(ref refs/play/taken)" ] && [ "$(git rev-parse --is-shallow-repository)" = true ] || return 0
+	busy || pgrep -f "$IMPORT" >/dev/null 2>&1 || return 0
+	say "Your Mac is still working on the old version. I stop that, because the new one replaces it."
+	for one in $(pgrep -f "$BUILDERS") $(pgrep -f "$IMPORT"); do stop_tree "$one"; done
+	sleep "${PAUSE:-20}"
+	for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
+	STOPPED=""; sleep 1
+}
+
+# Whole gigabytes that are free.
+room() { df -g . 2>/dev/null | awk 'NR==2 {print $4 + 0}'; }
+
 wait_for_others() {
 	local answer said="" size now still=0
+	stop_old_work
 	RESUME=0; [ -f "$GAME/Saved/BCImport/map_stopped" ] && RESUME=1
 	while busy; do
 		# Only the large map and the apps may be interrupted: they go on afterwards. What Grapevine needs is waited for.
@@ -209,7 +225,7 @@ take() {
 	git update-ref -m "update and play" HEAD "$new" || return 1
 	rm -rf "$list"
 	unset -f git
-	[ "$KEPT" = 0 ] || [ "${2:-}" = quiet ] || say "$KEPT files here were different from the version before; copies of them are in $ASIDE, and you can ignore them."
+	[ "$KEPT" = 0 ] || [ "${2:-}" = quiet ] || echo "$KEPT files here were different from the version before; copies of them are in $ASIDE" >&2
 }
 
 update() {
@@ -319,11 +335,14 @@ build() {
 	for one in 1 2 3 4 5 6; do
 		work grapevine; result=$?
 		# Pictures or models that did not arrive: the connection may come back while nobody sits here.
-		[ "$result" = 3 ] && [ "$one" != 6 ] || break
+		[ "$result" = 3 ] && [ "$one" != 6 ] && [ "$(room)" -ge 5 ] || break
 		say "Some files did not arrive. I try again in five minutes; what is here already is kept."
 		sleep "${AGAIN:-300}"
 	done
 	none="$(lack)"
+	if [ "$result" != 0 ] && [ "$(room)" -lt 5 ]; then
+		finish "The disk is full. Please empty the Trash or delete something large, and then double-click this file again; what is done is kept." 1
+	fi
 	if [ "$result" = 0 ] && [ -z "$none" ]; then
 		echo "$now" > "$GAME/Saved/BCImport/engine"; git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
 		say "Everything is there."
@@ -336,7 +355,7 @@ build() {
 		finish "Everything is up to date, and there is nothing you have to do."
 	fi
 	if [ "$result" = 2 ]; then
-		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /'
+		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /; s/ Or paste: .*$//'
 		old_game && echo "Until then Play Grapevine.command starts the version from before."
 		finish "Please add that, and then double-click this file again." 2
 	fi
@@ -364,12 +383,21 @@ engine() {
 }
 
 main() {
-	cd "$(dirname "$0")" || exit 1
+	local other
+	cd "$(dirname "$0")" 2>/dev/null || finish "I cannot open the game's folder. Please tell Claude this sentence." 1
+	mkdir -p "$GAME/Saved/Logs" 2>/dev/null
+	# What the tools say in their own words is for Claude. In this window stand only sentences for the person.
+	if : 2>/dev/null >> "$GAME/Saved/Logs/update_tools.txt"; then exec 2>> "$GAME/Saved/Logs/update_tools.txt"; else exec 2>/dev/null; fi
 	FOLLOW="${FOLLOW:-play}"; RESUME="${RESUME:-0}"
 	# Git never asks for a name in this window, and gives up a connection that has died, such as one from before the lid was closed.
 	export GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
-	mkdir -p "$GAME/Saved/Logs"
 	if [ "${UPDATED:-}" != 1 ]; then
+		# One window. The number stays the same when this file starts itself anew.
+		other="$(cat "$GAME/Saved/update_window" 2>/dev/null)"
+		if [ -n "$other" ] && [ "$other" != "$$" ] && ps -o command= -p "$other" 2>/dev/null | grep -qE 'Update and Play|Get the game'; then
+			finish "Another window is getting the game already, and it opens the game by itself. You can close this one."
+		fi
+		echo $$ > "$GAME/Saved/update_window"
 		# The Mac stays awake while this window works, as long as its lid is open.
 		command -v caffeinate >/dev/null && { caffeinate -ims -w $$ & }
 		wait_for_others

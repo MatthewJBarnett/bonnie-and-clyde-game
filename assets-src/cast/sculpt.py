@@ -16,7 +16,7 @@ def waves(P, scale, seed, n=14):
 
 def offsets(p, P, N, S=None):
     """P, N: points and normals of the smoothed head, metres. Returns how far each point moves along its normal, metres"""
-    S = dict(dict(fold=1., lid=1., under=1., philtrum=1., chin=1., nose=1., cheek=1., neck=1., brow=1., uneven=1.), **(S or {})); L = p.L; k = p.height / 1.68; h = np.zeros(len(P)); mm = .001 * k; M, E, No, W = L['mouth'], L['eye'], L['nose'], L['mouthw']; front = ss(.02, -.02, P[:, 1] - (E[1] + .045 * k))
+    S = dict(dict(fold=1., lid=1., under=1., philtrum=1., chin=1., nose=1., cheek=1., neck=1., brow=1., uneven=1., age=0.), **(S or {})); L = p.L; k = p.height / 1.68; h = np.zeros(len(P)); mm = .001 * k; M, E, No, W = L['mouth'], L['eye'], L['nose'], L['mouthw']; front = ss(.02, -.02, P[:, 1] - (E[1] + .045 * k))
     Q = P.copy(); fr = np.where((P[:, 1] < E[1] + .03 * k) & (N[:, 1] < .15))[0]; near = lambda x, z: (lambda w: A([x, (P[fr, 1] * w).sum() / w.sum(), z]))(np.exp(-((P[fr, 0] - x) ** 2 + (P[fr, 2] - z) ** 2) / (.0016 * k) ** 2) + 1e-12)  # a place on the front of the face
     lidv = p.co[(p.lidring <= 1) & (p.co[:, 0] > 0)]; ex, ez = E[0], E[2]
     for sg, m in ((1, 1.), (-1, .86)):  # the two sides are never quite equal
@@ -38,5 +38,10 @@ def offsets(p, P, N, S=None):
     for i, z in enumerate((.034, .042, .0505)): w = ez + z * k + .0016 * k * np.sin(x * 95 + i * 2) + .0012 * k * np.sin(x * 260 + i); h -= .22 * mm * S['brow'] * g(P[:, 2] - w, .0009 * k) * ss(.040, .026, np.abs(x)) * front
     for q in (-.0048, .0056): h -= .45 * mm * S['brow'] * g(x - q * k - .06 * (P[:, 2] - ez - .012 * k), .0011 * k) * f(ez + .004 * k, ez + .022 * k) * front  # between the brows
     nb = p.bones['neck'][1]; h += 2.2 * mm * S['neck'] * g(np.linalg.norm((P - A([0, nb[1] - .055 * k, nb[2] + .052 * k])) * A([1, .3, .8]), axis=1), .0085 * k)  # larynx
+    if S['age']:
+        rng = np.random.default_rng(4); top, bot = No[2] - .0125 * k, M[2] + .0062 * k
+        for q in np.arange(-5, 6) * .0044 + rng.uniform(-.0011, .0011, 11):  # creases above the upper lip, fanning out a little
+            if abs(q) < .003: continue
+            zt = bot + (top - bot) * rng.uniform(.45, .95) * (1 - .3 * abs(q) / .022); w = 1 + .22 * (P[:, 2] - bot) / (.012 * k); h -= .85 * mm * S['age'] * rng.uniform(.5, 1.) * g(P[:, 0] - q * k * w, .00085 * k) * ss(bot - .0015 * k, bot + .001 * k, P[:, 2]) * ss(zt, zt - .004 * k, P[:, 2]) * front
     inside = ss(.10, .16, np.clip(p.keep(P), 0, 1)) if hasattr(p, 'keep') else 1.
     h += (.42 * waves(P, .034 * k, 5) + .13 * waves(P, .013 * k, 6) + .045 * waves(P, .0055 * k, 7)) * mm * S['uneven']; return h * inside

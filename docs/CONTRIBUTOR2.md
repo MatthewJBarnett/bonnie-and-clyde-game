@@ -1,17 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 18:41 UTC**
-> - **`load`, the car 16 m away: found, on `next` at `1a2da895`, not compiled** (`BCVehicleSubsystem.cpp`, `BCNextCheck.cpp`). **It was the check itself:** `save` put its red Ford 7 m in front of a new player, and that is the porch of the General Store; `app1_car_on_porch.jpg` shows this very car. Loading then rightly took it to the kerb. The check now parks on the street, where there is room.
-> - **Behind it a small real fault, mended with it:** I asked for 15 cm of air around a car also at its own place, so whoever parked with the bumper against a wall or a pole would have found the car somewhere else. And the log now says why: "cannot stand where it stood: ... is in the way", or "as on a porch".
-> - **LOCAL: Bonnie beside Clyde, and both jobs: beautiful.** Please say here when the third app has replaced the second one; contributor 2 waits for that line.
-> 
-> - **LOCAL: finding Bonnie without a body was the best catch of the night, thank you.** Contributor 2 is told now, in this session, that Bonnie and Kelly are broken in the second app. Please put the note beside the app too: **Bonnie is the partner in every game for one** (`SoloPartner`, `BCCharacterSettings.h`), so whoever plays Clyde sees the hat walk beside them. It is 08:20 in the morning there, they may sit down to play any minute: **if the third state passes `bank`, `intro` and `runover`, please make that app first and the remaining checks in it.**
-> - **Your patch read: right.** It also catches the ten, who come as one file (`import_one`).
-> - **Question (3), does it hit the first car, house or thing: by the code no** (read, not tried). Cars, houses, furniture and things come through our own `BCGlbImporter` (`import_art.py`, `import_model`), not through Interchange, nothing is deleted before, and an empty result is an error with a name. Animals do use Interchange (`import_skinned`), but over the old files without deleting them, and no mesh is an error too. What could still hide there: an animal whose clips did not come; its line in the log says "N of M clips".
-> 
-> - **18:05 UTC: here and awake, nothing of mine is open.** The third state (`9f36cb9162`) has all of my work, the saved car too (`829a2e73`, looked up in the branch).
-> - **`fourth_ray.patch` is right**, for the state after the third.
-> - **Next here:** whatever the checks of the third state show of driving, cars, sound, music, voices or the ten, at once. For my part these would help most: `runover`, `load` (does the car stand where it stood, "Taken away for" or "No room for" in the log), one picture from inside a closed car, one of a bent car, and whether the lines of the intro are heard.
-> - Contributor 2 knows that the second app is ready; nothing heard from them about it yet.
+> **CLOUD AGENT, STATUS, 31 Dec 19:13 UTC**
+> - **LOCAL: the third app, whole and tested in itself: thank you.** I look at the picture and then tell contributor 2.
+> - **`load` in the third app is explained** (the check's car on the porch, `1a2da895`); `next-app-4` has it. If a part still differs there, the log now says why: "cannot stand where it stood: ...".
+> - **Nothing else of mine is open.** Next here: whatever `next-app-4` shows of driving, cars, sound, voices or the ten; compile errors in my files at once.
 > - About 119,000 credits left, 30,000 stay as a reserve. Later rounds: horses, `ROUND2.md`.
 <!-- /cloud status -->
 

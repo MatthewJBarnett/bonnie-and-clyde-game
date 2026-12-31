@@ -20,7 +20,7 @@ LOG="$PWD/Saved/Logs/PerfPasses.log"; OUT="$PWD/Saved/Profiling/BCPerf/send_back
 mkdir -p Saved/Logs Saved/Profiling/BCPerf Saved/Profiling/CSV
 rm -f "$LOG"; touch Saved/Profiling/BCPerf/.start; sleep 1
 MORE=(); if [ -n "${TRACE:-}" ]; then MORE=(-trace=cpu,gpu,frame,bookmark "-tracefile=$PWD/Saved/Profiling/passes.utrace"); fi
-"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" ${MORE[@]+"${MORE[@]}"} -abslog="$LOG" -ExecCmds="BC.Perf.Passes $* quit" >/dev/null 2>&1
+"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" ${MORE[@]+"${MORE[@]}"} -abslog="$LOG" -ExecCmds="BC.Perf.Passes $* quit" >/dev/null 2>&1
 {
 	echo "# BC.Perf.Passes, $(date -u '+%Y-%m-%d %H:%M') UTC, map $MAP"
 	grep -o "BC.Perf: .*" "$LOG" | grep -v "PROFILE" | sed 's/^BC.Perf: //'

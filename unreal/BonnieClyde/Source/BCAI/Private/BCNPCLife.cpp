@@ -2,6 +2,7 @@
 
 #include "Animation/AnimSequence.h"
 #include "BCAITypes.h"
+#include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "CollisionQueryParams.h"
@@ -68,7 +69,7 @@ void FBCNPCLife::Begin(const ABCNPCCharacter& Me, float Age)
 	static_assert(UE_ARRAY_COUNT(LifeMorphs) == LifeFaces && UE_ARRAY_COUNT(Told) == LifeFaces, "One name for each");
 	Seed = static_cast<uint32>(FMath::Max(1, Me.GetIdentity().Seed));
 	// Nobody knows the age of a stranger: most are between twenty-five and fifty-five.
-	const float Years = Age > 0.f ? Age : BCAI::HashRange(Seed, 81, 25.f, 55.f);
+	Years = Age > 0.f ? Age : BCAI::HashRange(Seed, 81, 25.f, 55.f);
 	Old = FMath::Clamp((Years - 20.f) / 60.f, 0.f, 1.f);
 	const float Frail = FMath::Square(Old);
 	Habit.Stoop = -2.f + 15.f * Frail + BCAI::HashRange(Seed, 82, -2.f, 3.f);
@@ -106,6 +107,118 @@ void FBCNPCLife::Notice(const ABCNPCCharacter& Me, EBCNPCGlance Why, AActor* Who
 	LookUntil = LookFrom + Seconds;
 }
 
+void FBCNPCLife::FeelWeather(const ABCNPCCharacter& Me)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Now < NextWeather)
+	{
+		return;
+	}
+	NextWeather = Now + 30.0;
+	const ABCGameState* Game = Me.GetWorld()->GetGameState<ABCGameState>();
+	Hour = Game ? Game->Hour : 12.f;
+	const int32 Month = Game ? Game->GetDate().GetMonth() : 5;
+	bHot = Month >= 5 && Month <= 9 && Hour > 10.5f && Hour < 19.f;
+}
+
+void FBCNPCLife::Gesticulate(const ABCNPCCharacter& Me, FName Clip, float Seconds)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Now > GestureUntil)
+	{
+		Gesture = Clip;
+		GestureFrom = Now;
+		GestureUntil = Now + Seconds;
+	}
+}
+
+FName FBCNPCLife::GetGesture(const ABCNPCCharacter& Me) const
+{
+	return Me.GetWorld()->GetTimeSeconds() < GestureUntil ? Gesture : FName();
+}
+
+void FBCNPCLife::Converse(ABCNPCCharacter& Me)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Me.GetBehavior() != EBCAIBehavior::Talk || Now < NextTurn)
+	{
+		return;
+	}
+	// Whose turn it is follows from the clock and from who stands there, so everybody in the group comes to the same answer without asking.
+	const AGameStateBase* State = Me.GetWorld()->GetGameState();
+	const double Clock = State ? State->GetServerWorldTimeSeconds() : Now;
+	constexpr double TurnSeconds = 3.8;
+	const double Round = FMath::FloorToDouble(Clock / TurnSeconds);
+	NextTurn = Now + (Round + 1.0) * TurnSeconds - Clock + 0.05 + 0.25 * Habit.Phase;
+	const UBCPeopleSubsystem* People = Me.GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
+	TArray<ABCNPCCharacter*> Near;
+	if (People)
+	{
+		People->FindNear(Me.GetActorLocation(), 260.f, Near);
+	}
+	Near.RemoveAll([](const ABCNPCCharacter* Other) { return Other->GetBehavior() != EBCAIBehavior::Talk; });
+	if (Near.Num() < 2 || NearestBody(Me, 260.0))
+	{
+		// Alone, or a player is part of it: then the real lines count.
+		return;
+	}
+	Near.Sort([](const ABCNPCCharacter& A, const ABCNPCCharacter& B) { return A.GetIdentity().Seed < B.GetIdentity().Seed; });
+	uint32 Group = 0;
+	for (const ABCNPCCharacter* Other : Near)
+	{
+		Group = BCAI::Hash(Group, static_cast<uint32>(Other->GetIdentity().Seed));
+	}
+	const uint32 Draw = BCAI::Hash(Group, static_cast<uint32>(static_cast<int64>(Round)));
+	ABCNPCCharacter* Speaker = Near[Draw % static_cast<uint32>(Near.Num())];
+	if (Speaker == &Me)
+	{
+		const float Long = static_cast<float>(TurnSeconds) * (0.55f + 0.4f * BCAI::Hash01(Draw, 5));
+		Mouth.Murmur(Long);
+		Gesticulate(Me, (Draw >> 8) & 1 ? TEXT("talk") : TEXT("talk_2"), Long);
+		return;
+	}
+	Notice(Me, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), static_cast<float>(TurnSeconds), 0.f);
+	const float Answer = BCAI::Hash01(Draw, Seed);
+	if (Answer < 0.42f)
+	{
+		Gesticulate(Me, Answer < 0.24f ? TEXT("nod") : Answer < 0.33f ? TEXT("shrug") : TEXT("laugh"), 1.9f);
+	}
+}
+
+FName FBCNPCLife::ChooseAct(const ABCNPCCharacter& Me, bool bSits)
+{
+	const auto ClipOf = [bSits](const FBCActForm* Form) { return Form ? FName(bSits ? Form->Sit : Form->Stand) : FName(); };
+	if (!Me.GetAct().IsNone())
+	{
+		// A child that plays on its feet has a rope.
+		const FName Word = Me.GetAct() == TEXT("play") && Years < 14.f && !bSits ? FName(TEXT("skip")) : Me.GetAct();
+		const FName Clip = ClipOf(BCNPCActs::Find(Word));
+		if (!Clip.IsNone())
+		{
+			return Clip;
+		}
+	}
+	if (Me.IsOrdered() || !bSits || Me.GetWorld()->GetTimeSeconds() - LastStart < 40.0)
+	{
+		// Somebody else decides what they do, or a shot is still in their ears.
+		return FName();
+	}
+	// On a bench, for two or three minutes at a time. By the clock of the server, so that two players see the same.
+	const AGameStateBase* State = Me.GetWorld()->GetGameState();
+	const uint32 Slot = static_cast<uint32>((State ? State->GetServerWorldTimeSeconds() : 0.0) / 150.0 + Habit.Phase);
+	const float Roll = BCAI::Hash01(Seed, 500u + Slot);
+	if (Years < 14.f)
+	{
+		return FName();
+	}
+	const float Doze = Hour > 12.5f && Hour < 17.f ? 0.06f + 0.42f * Old : Hour > 22.f || Hour < 5.f ? 0.5f : 0.03f;
+	const float Fan = bHot ? (Me.IsFemale() ? 0.34f : 0.07f) : 0.f;
+	const float Read = Hour > 6.f && Hour < 20.f ? (Me.IsFemale() ? 0.12f : 0.3f) : 0.f;
+	const float Sew = Me.IsFemale() && Hour > 8.f && Hour < 18.f ? 0.16f : 0.f;
+	const TCHAR* Word = Roll < Doze ? TEXT("rest") : Roll < Doze + Fan ? TEXT("fan") : Roll < Doze + Fan + Read ? TEXT("read") : Roll < Doze + Fan + Read + Sew ? TEXT("sew") : nullptr;
+	return Word ? ClipOf(BCNPCActs::Find(FName(Word))) : FName();
+}
+
 void FBCNPCLife::Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds)
 {
 	const double Now = Me.GetWorld()->GetTimeSeconds();
@@ -125,6 +238,11 @@ void FBCNPCLife::Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 		if (Player && Chance < (IsAfraid(Doing) ? 0.9f : bMoving ? 0.4f : 0.6f))
 		{
 			Notice(Me, EBCNPCGlance::Person, Player, Player->GetActorLocation(), Between(0.9f, 2.8f), 0.f);
+			if (!Me.IsFemale() && Years > 17.f && Me.GetBehavior() != EBCAIBehavior::Talk && !IsAfraid(Doing) && Random() < 0.16f + 0.25f * Old && FVector::DistSquared(Player->GetActorLocation(), Me.GetActorLocation()) < FMath::Square(420.0))
+			{
+				// Good day.
+				Gesticulate(Me, TEXT("tip_hat"), 1.6f);
+			}
 			NextThought = LookUntil + Between(0.8f, 5.f);
 		}
 		else
@@ -382,8 +500,22 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 	FBCNPCMotion Motion;
 	Motion.bNear = bNear;
 	Feel(Me, Motion, DeltaSeconds, bNear);
+	FeelWeather(Me);
 	if (bNear)
 	{
+		Converse(Me);
+		const double Now = Me.GetWorld()->GetTimeSeconds();
+		if (bHot && Now > NextGesture)
+		{
+			// Work and sun: farmers and workers feel it most.
+			const FName Dress = Me.GetIdentity().Look;
+			const bool bToils = Dress == TEXT("farmer") || Dress == TEXT("worker") || Dress == TEXT("miner") || Me.GetBehavior() == EBCAIBehavior::Work;
+			if (NextGesture > 0.0 && Years > 15.f && Me.GetBehavior() != EBCAIBehavior::Talk && !Me.IsAiming() && !IsAfraid(Me.GetBehavior()) && !Me.GetRide())
+			{
+				Gesticulate(Me, TEXT("wipe_brow"), 3.f);
+			}
+			NextGesture = Now + Between(bToils ? 35.f : 90.f, bToils ? 110.f : 320.f);
+		}
 		Look(Me, Motion, DeltaSeconds);
 		if (StartWaits >= 0.f)
 		{
@@ -513,6 +645,11 @@ void FBCNPCLife::Smoke(ABCNPCCharacter& Me, bool bSeen)
 FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips)
 {
 	const double Now = Me.GetWorld()->GetTimeSeconds();
+	if (Years < 15.f)
+	{
+		// Children wait in the plain way: the others are those of tired feet.
+		return FName();
+	}
 	if (Now < WaitUntil)
 	{
 		if (Wait == LightClip && (Now - LitAt) * Habit.Pace > LightSeconds)

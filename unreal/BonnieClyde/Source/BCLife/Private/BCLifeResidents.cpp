@@ -701,6 +701,11 @@ void UBCLifeSubsystem::SetMode(FBCResidentState& Resident, EBCBodyMode Mode)
 		++Resident.MoveSerial;
 		Resident.bWalking = false;
 	}
+	if (IBCAIPerson* Person = Cast<IBCAIPerson>(Resident.Body.Get()))
+	{
+		// What the day says they do is what one sees them do.
+		Person->ShowAct(Mode == EBCBodyMode::Busy ? Resident.Do : NAME_None);
+	}
 }
 
 void UBCLifeSubsystem::StepBody(FBCResidentState& Resident)

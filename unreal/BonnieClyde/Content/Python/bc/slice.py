@@ -571,6 +571,10 @@ def raise_houses(plan):
     """The real buildings. Second try: only the ones the job needs, whatever the plan's own check says about the rest of the map."""
     from bc import world_buildings
     try:
+        world_buildings.NOT_TAKEN = set(world_buildings.world_buildings_pieces.Catalog().rows) - models(plan.stage)
+    except Exception as e:
+        warn(f'the list of models: {e}')
+    try:
         world_buildings.populate(None, tuple(plan.lots))
         return
     except Exception as e:
@@ -632,11 +636,57 @@ def navigation(plan, spawn):
 
 def build(stage=None):
     """One stage by name, or all of them."""
-    for name in [stage] if stage else list(STAGES):
+    from bc import keep
+    names = [stage] if isinstance(stage, str) else list(stage or STAGES)
+    for number, name in enumerate(names):
+        keep.say(f'Building the map {name[2:]} ({number + 1} of {len(names)}), some minutes')
         try:
-            build_stage(name)
+            with keep.together():
+                build_stage(name)
         except Exception as e:
             warn(f'{name}: {e}')
+
+
+def first():
+    build('L_Grapevine')
+
+
+def rest():
+    build([name for name in STAGES if name != 'L_Grapevine'])
+
+
+_models = {}
+
+
+def models(stage):
+    """Names of all models of SourceArt that the houses and streets of this stage are put together from. Goes the same way as world_buildings.populate(), without making anything."""
+    if stage in _models:
+        return _models[stage]
+    from bc import world_buildings as wb
+    pieces = wb.world_buildings_pieces
+    plan, data, catalog = Plan(stage), wb.plan(), pieces.Catalog()
+    lots, here = tuple(plan.lots), {l['id']: l for l in data['lots']}
+    out, near, cells = set(), {}, {}
+    for l in data['lots']:
+        if l['id'].startswith(lots) and l['town']:
+            near.setdefault((int(l['x'] // 40), int(l['y'] // 40)), []).append((l['x'], l['y']))
+    for b in data['buildings']:
+        if b.lot['id'].startswith(lots):
+            rows, doors = pieces.assemble(b, catalog)
+            out |= {r['m'].partition(':')[2] for r in rows} | {d['model'][0] for d in doors if d['model']} | set(b.spec.get('landmark') or ())
+
+    def beside(p):
+        i, j = int(p['x'] // 40), int(p['y'] // 40)
+        return any(math.hypot(p['x'] - q[0], p['y'] - q[1]) < 38 for di in (-1, 0, 1) for dj in (-1, 0, 1) for q in near.get((i + di, j + dj), ()))
+    street, wires = wb.world_buildings_town.dress(data)
+    for kind, things in ((0, [p for p in data['props'] if here[p['lot']]['id'].startswith(lots)] + [p for p in street if beside(p)]), (1, [w for w in wires if beside(w)])):
+        for p in things:
+            cells.setdefault((int(p['x'] // wb.CELL), int(p['y'] // wb.CELL)), ([], []))[kind].append(p)
+    for key, (props, spans) in sorted(cells.items()):
+        rows, lamps = pieces.outdoors(props, spans, catalog, key)
+        out |= {r['m'].partition(':')[2] for r in rows + lamps if r.get('m')}
+    _models[stage] = out & set(catalog.rows)
+    return _models[stage]
 
 
 def build_stage(stage):

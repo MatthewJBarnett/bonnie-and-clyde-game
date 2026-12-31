@@ -31,7 +31,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "BC")
 	static FLinearColor GetAverageColor(UTexture2D* Texture);
 
-	/** Writes these assets, all of them compiled side by side first, and without rendering a picture of each for the content browser, which took a third of a second for every material.
+	/** Writes these assets without rendering a picture of each for the content browser, which took a third of a second for every material.
 	 * Returns the names of those that could not be written. */
 	UFUNCTION(BlueprintCallable, Category = "BC")
 	static TArray<FString> SaveQuietly(const TArray<UObject*>& Assets);

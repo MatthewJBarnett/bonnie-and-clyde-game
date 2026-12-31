@@ -115,6 +115,7 @@ void ABCNPCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Behavior, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, bAimPose, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Act, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, bOrdered, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Speech, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Ride, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, HeldBy, Params);
@@ -788,6 +789,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	float Blend = 0.24f;
 	bool bLoop = true;
 	bool bLegs = false;
+	FName Doing;
 	if (Ride.Vehicle)
 	{
 		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
@@ -826,8 +828,17 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			case EBCAIBehavior::Cower: Base = TEXT("cower"); bLegs = false; break;
 			case EBCAIBehavior::Surrender:
 			case EBCAIBehavior::Held: Base = TEXT("hands_up"); break;
-			case EBCAIBehavior::Sit: Base = Life->Mouth.IsSpeaking() && FindClip(TEXT("sit_talk")) ? TEXT("sit_talk") : TEXT("sit"); bLegs = false; break;
-			case EBCAIBehavior::Work: Base = TEXT("write"); break;
+			case EBCAIBehavior::Sit:
+				Doing = Life->Mouth.IsSpeaking() ? FName() : Life->ChooseAct(*this, true);
+				Base = FindClip(Doing) ? Doing : Life->Mouth.IsSpeaking() && FindClip(TEXT("sit_talk")) ? FName(TEXT("sit_talk")) : FName(TEXT("sit"));
+				Blend = 0.7f;
+				bLegs = false;
+				break;
+			case EBCAIBehavior::Work:
+				Doing = bCrouch ? FName() : Life->ChooseAct(*this, false);
+				Base = FindClip(Doing) ? Doing : FName(TEXT("write"));
+				Blend = 0.6f;
+				break;
 			case EBCAIBehavior::Phone: Base = TEXT("phone"); break;
 			case EBCAIBehavior::Gawk:
 			case EBCAIBehavior::Watch: Base = TEXT("look"); break;
@@ -835,7 +846,15 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 			case EBCAIBehavior::Stroll:
 			case EBCAIBehavior::Talk:
 			case EBCAIBehavior::Guard:
-				if (bSeenNear && !bCrouch && !bAimPose)
+				Doing = bCrouch || bAimPose || Behavior == EBCAIBehavior::Talk ? FName() : Life->ChooseAct(*this, false);
+				if (FindClip(Doing))
+				{
+					Base = Doing;
+					Blend = 0.6f;
+					// The key turns once; everything else goes on.
+					bLoop = Doing != TEXT("unlock");
+				}
+				else if (bSeenNear && !bCrouch && !bAimPose)
 				{
 					const FName Waits = Life->ChooseWait(*this, Clips);
 					Base = Waits.IsNone() ? Base : Waits;
@@ -849,6 +868,9 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	}
 	UAnimSequence* Clip = FindClip(Base);
 	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);
+	// A broom can be seen across the street. The clip has to be well under way, or it would hang in empty hands.
+	const bool bProp = Away < FMath::Square(4200.0 * Share) && Clip && Speed <= 12.f && Anim->Frame.Blend > 0.55f;
+	Life->Prop.Show(*this, bProp ? BCNPCActs::FindByClip(Base) : nullptr, bProp ? Anim->Frame.BaseTime / FMath::Max(0.1f, Clip->GetPlayLength()) : 0.f);
 
 	// Which of the four ways: with some slack at the corners, or somebody who goes at forty-five degrees changes step all the time.
 	float Direction = 0.f;
@@ -885,6 +907,13 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	else if ((Behavior == EBCAIBehavior::Held || Behavior == EBCAIBehavior::Surrender || Condition == EBCCondition::Surrendered) && Speed > 12.f)
 	{
 		Upper = FindClip(TEXT("hands_up"));
+	}
+	else if (bSeenNear && Condition == EBCCondition::Able && !Ride.Vehicle && !BCNPCActs::FindByClip(Base))
+	{
+		// Only with empty hands.
+		const FName Gesture = Life->GetGesture(*this);
+		Upper = Gesture.IsNone() ? nullptr : FindClip(Gesture);
+		bUpperLoop = Gesture == TEXT("talk") || Gesture == TEXT("talk_2");
 	}
 	Anim->SetUpper(Upper, bUpperLoop);
 }
@@ -923,6 +952,15 @@ void ABCNPCCharacter::ShowAct(FName InAct)
 		Act.bScene = false;
 		++Act.Serial;
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Act, this);
+	}
+}
+
+void ABCNPCCharacter::SetOrdered(bool bNew)
+{
+	if (HasAuthority() && bOrdered != bNew)
+	{
+		bOrdered = bNew;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, bOrdered, this);
 	}
 }
 

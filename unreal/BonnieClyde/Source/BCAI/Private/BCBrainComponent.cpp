@@ -7,6 +7,7 @@
 #include "BCGangSubsystem.h"
 #include "BCLaneGraph.h"
 #include "BCMindSubsystem.h"
+#include "BCNPCActs.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPair.h"
@@ -180,6 +181,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 void UBCBrainComponent::Think(float DeltaTime)
 {
 	GatherFacts();
+	Person->SetOrdered(bCommanded);
 	const EBCAIBehavior Wanted = Choose();
 	if (Wanted != Current)
 	{
@@ -354,6 +356,11 @@ void UBCBrainComponent::BeginBehavior(EBCAIBehavior Next)
 	EndBehavior(Current);
 	Halt();
 	ClearFacing();
+	if (LeanUntil > 0.f)
+	{
+		LeanUntil = 0.f;
+		Person->ShowAct(NAME_None);
+	}
 	Current = Next;
 	BehaviorTime = 0.f;
 	Stage = 0;
@@ -514,8 +521,77 @@ bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FStri
 
 // ---- calm life
 
+bool UBCBrainComponent::FindWall()
+{
+	const FVector Chest = Person->GetActorLocation() + FVector(0.0, 0.0, 35.0);
+	const double First = FMath::FRandRange(0.f, 360.f);
+	for (int32 Side = 0; Side < 5; ++Side)
+	{
+		const FVector Way = FRotator(0.0, First + Side * 72.0, 0.0).Vector();
+		FHitResult Wall;
+		FHitResult Knees;
+		const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCLean), false, Person.Get());
+		if (!GetWorld()->LineTraceSingleByChannel(Wall, Chest, Chest + Way * 450.0, ECC_WorldStatic, Query) || FMath::Abs(Wall.ImpactNormal.Z) > 0.1 || Wall.Distance < 40.f)
+		{
+			continue;
+		}
+		// Straight at the wall and all the way down: no window, no rail.
+		const FVector Low = Wall.ImpactPoint + Wall.ImpactNormal * 40.0 - FVector(0.0, 0.0, 85.0);
+		if (!GetWorld()->LineTraceSingleByChannel(Knees, Low, Low - Wall.ImpactNormal * 55.0, ECC_WorldStatic, Query) || FVector::DotProduct(Knees.ImpactNormal, Wall.ImpactNormal) < 0.95)
+		{
+			continue;
+		}
+		const FVector Spot = Wall.ImpactPoint + Wall.ImpactNormal * 33.0 - FVector(0.0, 0.0, 35.0);
+		if (Go(Spot, 120.f, 8.f))
+		{
+			LeanYaw = static_cast<float>(Wall.ImpactNormal.Rotation().Yaw);
+			LeanUntil = Now() + FMath::FRandRange(45.f, 130.f);
+			return true;
+		}
+	}
+	return false;
+}
+
 void UBCBrainComponent::SmallLife()
 {
+	if (LeanUntil > 0.f)
+	{
+		if (Now() > LeanUntil)
+		{
+			LeanUntil = 0.f;
+			Person->ShowAct(NAME_None);
+		}
+		else if (!bMoving)
+		{
+			TurnTo(LeanYaw, 0.1f);
+			Person->ShowAct(TEXT("lean"));
+		}
+		return;
+	}
+	if (Current == EBCAIBehavior::Idle && !bCommanded)
+	{
+		const FName Act = Person->GetAct();
+		if (!Act.IsNone() && !bHasSeat && Now() > NextWish)
+		{
+			// What is done sitting wants a chair.
+			NextWish = Now() + 12.f;
+			const FBCActForm* Form = BCNPCActs::Find(Act);
+			if (Form && !*Form->Stand && *Form->Sit)
+			{
+				FindSeat(true);
+				return;
+			}
+		}
+		else if (Act.IsNone() && Role == EBCAIRole::Civilian && !Person->IsFemale() && Now() > NextLean)
+		{
+			const bool bFirst = NextLean <= 0.f;
+			NextLean = Now() + FMath::FRandRange(50.f, 260.f);
+			if (!bFirst && Person->GetCrowdPerson() == INDEX_NONE && FindWall())
+			{
+				return;
+			}
+		}
+	}
 	if (Now() < NextSmallLife)
 	{
 		if (Now() > NextSeatSearch)
@@ -682,9 +758,9 @@ void UBCBrainComponent::SitAt(const FTransform& Seat, float Seconds)
 	ThinkTimer = 0.f;
 }
 
-void UBCBrainComponent::FindSeat()
+void UBCBrainComponent::FindSeat(bool bWanted)
 {
-	if (Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || bHasSeat || Nosiness > 0.6f)
+	if (Role != EBCAIRole::Civilian || Person->GetCrowdPerson() != INDEX_NONE || bHasSeat || (Nosiness > 0.6f && !bWanted))
 	{
 		return;
 	}
@@ -697,7 +773,7 @@ void UBCBrainComponent::FindSeat()
 			SeatMarker = Marker.Id;
 			FTransform Place = Marker.Transform;
 			Place.AddToTranslation(FVector(0.0, 0.0, -45.0));	// from the seat to the floor
-			SitAt(Place, 40.f + Nosiness * 100.f);
+			SitAt(Place, bWanted ? 900.f : 40.f + Nosiness * 100.f);
 			return;
 		}
 	}

@@ -1,6 +1,6 @@
 """For all asset scripts: saving many assets together and without pictures for the content browser, knowing files by their content, and one line about how far it is.
 
-    with keep.together():            what is saved in here is written in one go now and then, all textures and models being compiled side by side
+    with keep.together():            what is saved in here is written in one go now and then, while pictures and models are compiled side by side in the background
         keep.later(asset)            to be saved; outside of together() it is saved at once
         keep.later_folder(folder)    everything below it that is new or changed, also what an importer made without telling
         keep.after(function)         runs once all of this is on the disk: for notes such as "this model is done"
@@ -51,6 +51,12 @@ def later(asset):
     _waiting[asset.get_path_name()] = asset
     if not _depth or len(_waiting) >= MOST:
         flush()
+
+
+def now(asset):
+    """At once, whatever else waits."""
+    quiet = _ours('save_quietly')
+    return not quiet([asset]) if quiet else EAL.save_loaded_asset(asset, False)
 
 
 def later_folder(folder):

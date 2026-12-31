@@ -16,7 +16,7 @@ OUT="$PWD/Saved/Profiling/BCPerf/soak_send_back.txt"; LOG="$PWD/Saved/Logs/Soak.
 mkdir -p Saved/Logs Saved/Profiling/BCPerf
 rm -f "$LOG" "$OUT"
 MARK="$PWD/Saved/Profiling/BCPerf/.soak"; touch "$MARK"; sleep 1
-COMMON=(-BCSkipTitle -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" -abslog="$LOG" -ExecCmds="BC.Perf.Soak $MINUTES quit")
+COMMON=(-BCSkipTitle -BCNoOpening -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" -abslog="$LOG" -ExecCmds="BC.Perf.Soak $MINUTES quit")
 if [ -n "${APP:-}" ]; then
 	PROGRAM="$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -perm -u+x 2>/dev/null | head -n 1)"
 	[ -n "$PROGRAM" ] || { echo "No program inside $APP" >&2; exit 2; }

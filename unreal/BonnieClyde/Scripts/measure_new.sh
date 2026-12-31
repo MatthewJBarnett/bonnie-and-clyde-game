@@ -37,7 +37,7 @@ play() {
 }
 FIRST="$PWD/Saved/Logs/MeasureNew.log"; SECOND="$PWD/Saved/Logs/MeasureTitle.log"
 echo "Measuring six places, about 12 minutes. The window opens by itself; please leave it in front."
-play "$FIRST" "BC.Perf.Passes noon sunset bank west dallas lamps new quit" -BCSkipTitle
+play "$FIRST" "BC.Perf.Passes noon sunset bank west dallas lamps new quit" -BCSkipTitle -BCNoOpening
 echo "And the picture behind the title page, about 2 minutes."
 play "$SECOND" "BC.Perf.Passes here quick quit"
 

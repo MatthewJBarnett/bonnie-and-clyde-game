@@ -154,7 +154,7 @@ private:
 	void TickRevive(float DeltaTime);
 	void TickArrest(float DeltaTime);
 	void TickMoveTo(float DeltaTime);
-	void FindSeat();
+	void FindSeat(bool bWanted = false);
 	void LeaveSeat();
 	void SmallLife();
 
@@ -228,6 +228,12 @@ private:
 	float DodgeUntil = 0.f;
 	float CalmSince = 0.f;
 	float NextSmallLife = 0.f;
+	/** Shoulders at a wall for a while. */
+	bool FindWall();
+	float LeanUntil = 0.f;
+	float NextLean = 0.f;
+	float LeanYaw = 0.f;
+	float NextWish = 0.f;
 	/** After a word to a passer-by, quiet until then. */
 	float NextHello = 0.f;
 	float NextThreatRoll = 0.f;

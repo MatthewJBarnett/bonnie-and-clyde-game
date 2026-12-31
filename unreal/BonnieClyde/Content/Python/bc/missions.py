@@ -97,7 +97,7 @@ def check_mission(m, locations, cast, ids, encounter, known=None):
     place('', (m.get('setup') or {}).get('teleport'))
     for held in (m.get('setup') or {}).get('holds') or []:
         place('', held)
-    fields('', 'requires', m.get('requires') or {}, 'missions flags heatMax afterDay beforeDay active cast'.split())
+    fields('', 'requires', m.get('requires') or {}, 'missions flags heatMax afterDay beforeDay rememberedDay active cast'.split())
     effects('', m.get('rewards'))
     spawns('', m.get('spawn'))
 

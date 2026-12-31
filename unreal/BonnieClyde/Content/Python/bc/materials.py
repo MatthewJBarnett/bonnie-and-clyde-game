@@ -12,6 +12,7 @@ import time
 
 import unreal
 
+import build_inputs
 from bc import emptying
 from bc import keep
 from bc import material_hlsl as hlsl
@@ -404,7 +405,7 @@ class Graph:
         errors = MEL.recompile_material(self.m)
         if errors:
             raise RuntimeError(f'{self.name} does not compile: ' + '; '.join(str(e) for e in list(errors)[:4]))
-        EAL.save_loaded_asset(self.m, False)
+        keep.now(self.m)
         unreal.log(f'materials: {self.name}, {self.count} nodes')
         return self.m
 
@@ -1113,7 +1114,7 @@ def _build():
     sources = [os.path.join(here, f) for f in ('materials.py', 'material_hlsl.py')]
     # Rebuilding a master compiles thousands of shaders, so it only happens when this code has changed. Each master is remembered by itself, so a crash loses one and not all.
     # Which one is being made is written down first: if the editor dies on it, the next run leaves it out, says so, and goes on with the rest.
-    code = hashlib.sha1(b''.join(open(f, 'rb').read() for f in sources)).hexdigest()[:12]
+    code = hashlib.sha1(''.join(build_inputs.plain(open(f, encoding='utf-8').read()) for f in sources).encode()).hexdigest()[:12]
     notes, failed = stamps(), []
     if notes.get('master/trying', '').endswith(code):
         name = notes['master/trying'].split('|')[0]

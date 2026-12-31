@@ -34,6 +34,8 @@
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWordInterface.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/Parse.h"
+#include "Misc/CommandLine.h"
 #include "Net/UnrealNetwork.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Serialization/JsonReader.h"
@@ -1653,7 +1655,9 @@ void UBCMissionsComponent::UpdateOpening()
 {
 	static const FName Opening = TEXT("gv_opening");
 	const double Now = GetWorld()->GetTimeSeconds();
-	if (bOpeningSettled || !BCTestMap::IsTownGame(GetWorld()) || GIsAutomationTesting)
+	// Measurements stand at fixed places from the first second and want no scene: -BCNoOpening.
+	static const bool bNoOpening = FParse::Param(FCommandLine::Get(), TEXT("BCNoOpening"));
+	if (bOpeningSettled || bNoOpening || !BCTestMap::IsTownGame(GetWorld()) || GIsAutomationTesting)
 	{
 		return;
 	}

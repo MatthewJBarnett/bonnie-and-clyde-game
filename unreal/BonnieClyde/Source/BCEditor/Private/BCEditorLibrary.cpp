@@ -1,6 +1,5 @@
 #include "BCEditorLibrary.h"
 
-#include "AssetCompilingManager.h"
 #include "Engine/EngineTypes.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
@@ -20,12 +19,7 @@ namespace
 	TArray<FString> WritePackages(const TArray<UPackage*>& Packages)
 	{
 		TArray<FString> Failed;
-		if (Packages.IsEmpty())
-		{
-			return Failed;
-		}
-		// Pictures and models are made ready in the background. Asked one by one, each would be waited for alone.
-		FAssetCompilingManager::Get().FinishAllCompilation();
+		// Pictures and models are made ready in the background, all those of the list at the same time. Writing one waits for that one only.
 		for (UPackage* Package : Packages)
 		{
 			const FString Name = Package->GetName();

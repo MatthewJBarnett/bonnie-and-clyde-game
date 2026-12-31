@@ -1642,8 +1642,8 @@ def outdoors(props, wires, cat, seed):
     for p in props:
         size = compile_.YARD.get(p['n']) or town_.SIZES.get(p['n']) or town_.SMALL.get(p['n']) or (0.6, 0.6, 1.0)
         plant = p['n'] in town_.WEEDS or p['n'] in town_.FLOWERS or any(p['n'] in names for names in town_.WEEDS_OF.values())
-        if plant and p['n'] not in cat.rows:
-            # A box is no weed.
+        if (plant or p['n'] in compile_.UNDER) and p['n'] not in cat.rows:
+            # A box is no weed, and a plate of boards no mud.
             continue
         if p['n'] in ('litter_leaves_sparse', 'straw_scatter'):
             if p['n'] in cat.rows:

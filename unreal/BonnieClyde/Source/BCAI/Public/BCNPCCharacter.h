@@ -128,6 +128,9 @@ public:
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void ShowAct(FName InAct) override;
 	FName GetAct() const { return Act.bScene ? FName() : Act.Name; }
+	/** Any machine: a mission, a robbery or a table of cards tells them what to do. */
+	bool IsOrdered() const { return bOrdered; }
+	void SetOrdered(bool bNew);
 
 	// ---- IBCAITarget
 	virtual bool IsGunOut() const override;
@@ -170,6 +173,7 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Identity) FBCNPCIdentity Identity;
 	UPROPERTY(Replicated) EBCAIBehavior Behavior = EBCAIBehavior::Idle;
 	UPROPERTY(Replicated) bool bAimPose = false;
+	UPROPERTY(Replicated) bool bOrdered = false;
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCNPCSpeech Speech;
 	UPROPERTY(ReplicatedUsing = OnRep_Ride) FBCNPCRide Ride;
 	UPROPERTY(ReplicatedUsing = OnRep_Act) FBCNPCAct Act;

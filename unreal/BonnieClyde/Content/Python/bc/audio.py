@@ -157,6 +157,8 @@ def import_voices(source, classes, shapes, only=None):
                 save(wave)
             far.step(25)
     unreal.log('audio: %d recorded lines, %d imported, %d failed' % (len(lines), len(tasks), bad))
+    if bad:
+        raise RuntimeError('%d of %d were not imported' % (bad, len(tasks)))
     return len(lines)
 
 
@@ -316,10 +318,11 @@ def _build(missions):
         manifest = json.load(file)
     waves, stamps = import_waves(source, manifest)
     classes, shapes, spaces = build_classes(), build_shapes(manifest), build_spaces()
+    lost = None
     try:
         import_voices(source, classes, shapes, words_of(missions) if missions else None)
     except Exception as error:  # noqa: BLE001: without them people murmur, but the bank of all other sounds has to be made
-        unreal.log_error('audio: the recorded voices were not imported: %s' % error)
+        lost = error
     fader, states = build_mixes(classes)
 
     entries = []
@@ -366,3 +369,6 @@ def _build(missions):
     put(bank, sounds=entries, engines=engines, stations=stations, shapes=shapes, classes=classes, spaces=spaces, fader_mix=fader, states=states, engine_source=engine_source)
     save(bank)
     unreal.log('audio: bank with %d sounds' % len(entries))
+    if lost:
+        # At the end, when the bank is there: the step has to count as failed, or it would be left out next time.
+        raise RuntimeError('the recorded voices were not imported: %s' % lost)

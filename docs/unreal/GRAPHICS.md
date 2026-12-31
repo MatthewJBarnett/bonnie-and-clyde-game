@@ -200,7 +200,7 @@ Now (`BCTitleShot.cpp`, numbers in `Content/Data/Look/title.json`, off with `bc.
 The positions were checked against the building plan: no camera stands in a house. Trees, parked cars and the ground are not in that check. If one blocks a view in the first round, move the camera once, then never again.
 
 ## Pictures for waiting
-Ten photographs of our own houses, cars and trees: `assets-src/postcards/cards.py` sets the scenes in Blender, `printing.py` prints them. Orthochromatic film (red turns dark, skies white), light that bleeds, grain, dust on the negative, warm black. `Content/Data/UI/still_<place>.png` with captions and one line of help in `stills.json`; the page is the interface's (`ui.md`, "Pictures while a map opens"). No cost while playing. New ones: add a function to `cards.py`, then
+Ten photographs of our own houses, cars and trees (`art/stills.jpg`, made in Blender, not seen on the loading page): `assets-src/postcards/cards.py` sets the scenes in Blender, `printing.py` prints them. Orthochromatic film (red turns dark, skies white), light that bleeds, grain, dust on the negative, warm black. `Content/Data/UI/still_<place>.png` with captions and one line of help in `stills.json`; the page is the interface's (`ui.md`, "Pictures while a map opens"). No cost while playing. New ones: add a function to `cards.py`, then
 `BC_THREADS=2 tools/blender.sh assets-src/postcards/cards.py <id>` and `python3 assets-src/postcards/printing.py <id>`. Set `BC_ART_ROOT` when SourceArt is in another checkout.
 
 ## Two signs that wait for SourceArt

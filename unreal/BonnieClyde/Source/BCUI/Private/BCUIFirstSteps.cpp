@@ -1,6 +1,7 @@
 // What teaches the game: a line at the moment it is needed, once, and never to somebody who already does it. And the marks of friends who call for help.
 
 #include "BCDataSubsystem.h"
+#include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCTestMap.h"
 #include "BCUISettings.h"
@@ -184,6 +185,10 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
+	if (First.Free > 75.f && SayWhenStoryGoesOn())
+	{
+		return;
+	}
 	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The orange mark shows where you have to go. {Map} opens the map.")))
 	{
 		return;
@@ -224,6 +229,25 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
+}
+
+bool UBCUISubsystem::SayWhenStoryGoesOn()
+{
+	// A day lasts 24 minutes, and the next chapter can be seven weeks away. Somebody has to say that one can sleep until then.
+	const UWorld* World = GetPlayWorld();
+	const IBCMissionsInterface* Work = BCTestMap::HasStory(World) ? IBCMissionsInterface::Get(World) : nullptr;
+	const ABCGameState* Clock = World->GetGameState<ABCGameState>();
+	const int32 Day = Work ? Work->GetNextStoryDay() : INDEX_NONE;
+	const FName Id(TEXT("story_wait"), FMath::Max(0, Day) + 1);
+	if (!Clock || Clock->GetDateDay() < 0 || Day <= Clock->GetDateDay() + 1 || GetSetting(TEXT("hud.hints"), 1.f) < 0.5f || UBCUISettings::Get()->WasHintSeen(Id))
+	{
+		return false;
+	}
+	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+	const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
+	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do what you like. If you do not want to wait, go to bed in a hideout and choose to stay hidden until the story continues."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
+	First.Rest = 20.f;
+	return true;
 }
 
 bool UBCUISubsystem::SayWhereWorkIs()

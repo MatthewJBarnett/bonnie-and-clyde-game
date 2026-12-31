@@ -1809,12 +1809,12 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 		{
 			// The only ways, besides playing, in which days go by. They pass for everybody, so everybody has to lie down.
 			Add(Out, TEXT("eco_sleep"), TEXT("Sleep until morning"), 1.f, -4).Clip = TEXT("use");
-			Add(Out, TEXT("eco_week"), TEXT("Lie low for a week"), 1.5f, -3).Clip = TEXT("use");
-			FBCInteractOption& News = Add(Out, TEXT("eco_news"), TEXT("Lie low until there is news"), 1.5f, -2);
+			Add(Out, TEXT("eco_week"), TEXT("Stay hidden here for a week"), 1.5f, -3).Clip = TEXT("use");
+			FBCInteractOption& News = Add(Out, TEXT("eco_news"), TEXT("Stay hidden here until the story continues"), 1.5f, -2);
 			const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
 			if (!Story || Story->GetNextStoryDay() == INDEX_NONE)
 			{
-				News.Refusal = FText::FromString(TEXT("There is nothing to wait for. The next move is yours"));
+				News.Refusal = FText::FromString(TEXT("The story is not waiting for a later date now"));
 			}
 		}
 		return;

@@ -383,6 +383,8 @@ struct FBCMissionDef
 	int32 BeforeDay = -1;
 	/** Side missions that feel the same when one follows the other share a word here. */
 	TArray<FName> Alike;
+	/** When more side missions are open than are offered at once, the smallest comes first. 0: after those, by the day on which they open. */
+	int32 Turn = 0;
 	/** Chapters of 1930: their day, before the calendar of 1932 begins, so it is negative. 0: none. */
 	int32 RememberedDay = 0;
 	FName NeedCharacter;

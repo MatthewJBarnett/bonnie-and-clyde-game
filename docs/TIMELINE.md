@@ -91,14 +91,15 @@ Read from the code, not played.
 "Open" means that it can be taken at any later time; its card then shows the day on which it is played. A job tied to a day closes after it. "Lie low until there is news" stops on such a day, too, so that nobody sleeps past it.
 | Mission | Opens | Closes | After | Tied to |
 |---|---|---|---|---|
-| `sm_robbery_paste` | 16 Mar 1932 | open |  |  |
-| `sm_bounty_dead_only` | 21 Mar 1932 | open |  |  |
-| `sm_driving_01` | 21 Mar 1932 | open |  |  |
+| `sm_driving_01` | 1 Mar 1932 | open |  | Tuesday, the evening on which Captain Teller collects |
+| `sm_robbery_paste` | 2 Mar 1932 | open |  |  |
+| `sm_bounty_dead_only` | 4 Mar 1932 | open |  |  |
 | `sm_driving_02` | 19 Jun 1932 | open |  |  |
 | `bk_grapevine` (contributor 2) | 1 Jul 1932 | open |  |  |
 | `sm_dustbowl_sins` | 1 Jul 1932 | open |  |  |
 | `sm_moonshine_corn` | 1 Jul 1932 | open |  |  |
 | `sm_law_alibi` | 4 Jul 1932 | open |  |  |
+| `sm_people_burial` | 12 Jul 1932 | open |  |  |
 | `sm_driving_04` | 29 Jul 1932 | open |  |  |
 | `bk_gibsland` (contributor 2) | 1 Aug 1932 | open | `bk_grapevine` |  |
 | `sm_dustbowl_rain` | 1 Aug 1932 | open |  |  |
@@ -110,9 +111,11 @@ Read from the code, not played.
 | `sm_robbery_payday` | 1 Sep 1932 | open |  |  |
 | `sm_bounty_bayou_keeps` | 2 Sep 1932 | open |  |  |
 | `sm_driving_03` | 2 Sep 1932 | open |  |  |
+| `sm_robbery_yoder` | 6 Sep 1932 | open |  |  |
 | `sm_law_costs` | 9 Sep 1932 | open |  |  |
 | `sm_showbiz_five_dollars` (contributor 2) | 12 Sep 1932 | open |  |  |
 | `sm_mystery_pond` (contributor 2) | 17 Sep 1932 | open |  |  |
+| `sm_dustbowl_scarecrow` | 22 Sep 1932 | open |  | the cotton harvest |
 | `sm_bounty_blue_cypress` | 22 Sep 1932 | open |  |  |
 | `bk_boise` (contributor 2) | 1 Oct 1932 | open | `bk_grapevine` |  |
 | `sm_dustbowl_witch` | 1 Oct 1932 | open |  |  |
@@ -123,7 +126,6 @@ Read from the code, not played.
 | `bk_kilgore` (contributor 2) | 1 Nov 1932 | open | `bk_grapevine` |  |
 | `sm_driving_05` | 1 Nov 1932 | open |  |  |
 | `sm_moonshine_sugar` | 1 Nov 1932 | open |  |  |
-| `sm_robbery_yoder` | 1 Nov 1932 | open |  |  |
 | `sm_mystery_vim` (contributor 2) | 3 Nov 1932 | open |  |  |
 | `sm_people_breadline` | 14 Nov 1932 | open |  |  |
 | `sm_driving_06` | 1 Dec 1932 | open |  |  |
@@ -176,7 +178,6 @@ Read from the code, not played.
 | `sm_gang_third_july` | 24 Jun 1933 | 17 Jul 1933 | `sm_gang_blanche_snowball`, `st_19_wellington` | Buck and Blanche are there; ends with `st_23` |
 | `sm_moonshine_dry` | 1 Jul 1933 | 11 Jul 1933 |  | the vote on beer is on 11 July |
 | `sm_showbiz_carnival` (contributor 2) | 19 Aug 1933 | open |  |  |
-| `sm_dustbowl_scarecrow` | 1 Sep 1933 | open |  |  |
 | `sm_moonshine_strike` | 1 Sep 1933 | open |  |  |
 | `sm_people_visiting` | 3 Sep 1933 | open |  |  |
 | `sm_law_picture` | 8 Sep 1933 | 1 Dec 1933 |  | the film is shot then |
@@ -190,7 +191,6 @@ Read from the code, not played.
 | `sm_mystery_short` (contributor 2) | 17 Nov 1933 | open |  |  |
 | `sm_law_stories` | 25 Nov 1933 | open | `st_24b_no_dogs` |  |
 | `sm_moonshine_lastcall` | 5 Dec 1933 | 6 Dec 1933 | `sm_moonshine_corn`, `sm_moonshine_hearse` | the end of Prohibition |
-| `sm_people_burial` | 5 Dec 1933 | open |  |  |
 | `sm_robbery_inventory` | 26 Dec 1933 | open |  |  |
 | `sm_moonshine_table` | 2 Jan 1934 | open |  |  |
 | `sm_law_badge` | 13 Jan 1934 | open |  |  |

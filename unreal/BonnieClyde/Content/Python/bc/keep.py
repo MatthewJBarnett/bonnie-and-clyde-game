@@ -20,6 +20,8 @@ WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.proj
 MOST = 48
 
 _waiting, _folders, _after = {}, {}, []
+# Whatever could not be written since somebody asked for it with trouble().
+_bad = []
 _depth = 0
 
 
@@ -98,11 +100,19 @@ def flush():
         elif EAL.does_directory_exist(folder) and not EAL.save_directory(folder, light, True):
             bad.append(folder)
     if bad:
+        _bad.extend(bad)
         warn('%d could not be saved, they are made again next time: %s' % (len(bad), ', '.join(bad[:8])))
         return False
     for note in notes:
         note()
     return True
+
+
+def trouble():
+    """Names of all that could not be saved since the last time this was asked."""
+    out = list(_bad)
+    _bad.clear()
+    return out
 
 
 # ================================================================ what is in a file

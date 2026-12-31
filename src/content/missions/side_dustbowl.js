@@ -573,9 +573,9 @@ export default withCrew([
  news:{headline:'DEAF ORGANIST CAN HEAR',body:'Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting last night. Several people in the tent say that she can hear. The Reverend Fairweather did not wish to talk about it.'}},
 
 //----------------------------------------------------------------- 10 ---
-{id:'sm_dustbowl_scarecrow',title:'The Scarecrows of Sharecropper Row',kind:'side',theme:'dustbowl',date:'September 1933. Sharecropper Row',
+{id:'sm_dustbowl_scarecrow',title:'The Scarecrows of Sharecropper Row',kind:'side',theme:'dustbowl',date:'September 1932. Sharecropper Row',
  giver:{name:'Isaiah Booker',preset:'farmer',location:'sharecropper_row',resident:'isaiah_booker'},
- requires:{heatMax:2,afterDay:549},
+ requires:{heatMax:2,afterDay:205},
  blurb:'At Sharecropper Row somebody puts up scarecrows at night, dressed like people who live there. A few days later those people\'s houses are burned. Isaiah Booker has just found one that looks like him.',
  setup:{hour:17,weather:'cloudy',weapons:{shotgun:15}},
  stages:[
@@ -629,7 +629,7 @@ export default withCrew([
   {type:'label',name:'scale'},
   {type:'deliver',ped:'boss',at:at('cotton_gin',34,28),objective:'Drive Harlow back to the gin',spawn:[prop('scale','cotton_scale',at('cotton_gin',36,30)),ped('row_folk','farmer','Tenant',at('cotton_gin',42,34),{count:7,spread:6})]},
   {type:'interact',at:at('cotton_gin',36,29),prompt:'Read the scale',hold:0,objective:'Weigh Harlow on his own scale',say:[['bonnie','Get on the scale, Mr. Harlow. What do you weigh?',{any:true,nelson:"Get on the scale, Harlow, or I'll put you on it. What do you weigh?"}],['boss','A hundred and eighty-two pounds.'],['bonnie',"Your scale says a hundred and fifty-two. It's thirty pounds short.",{any:true}],['row_folk_0','So that\'s how he cheated us! Every bale was heavier than he said!'],['row_folk_1','Now you have to pay us what you owe, Mr. Harlow!']]},
-  ...when('law_tibbs_burned','pg',[talk(['clyde','Last year somebody burned the records in this gin because it was cheating people. You should have stopped then, Mr. Harlow.',{any:true}])]),
+  ...when('law_tibbs_burned','pg',[talk(['clyde','A few days ago somebody burned the records in this gin because it was cheating people. You should have stopped then, Mr. Harlow.',{any:true}])]),
   {type:'label',name:'row'},
   {type:'goto',at:at('sharecropper_row',22,20),radius:9,objective:'Go back to Sharecropper Row',checkpoint:true,spawn:[ISAIAH(at('sharecropper_row',22,20)),ped('mae','woman_town','Mae Caldwell',at('sharecropper_row',25,22),{resident:'mae_caldwell',essential:true})]},
   {type:'dialogue',onDone:{opinions:{isaiah_booker:15,mae_caldwell:10}},lines:[['isaiah','We had a meeting. Harlow is gone, and there will be an honest scale. We\'re leaving the scarecrows up, in case those men come back.'],['mae','Isaiah is teaching me to read and write, so that next time I can send him a letter.'],['isaiah','She can already write her name.']]}],

@@ -1372,6 +1372,67 @@ bool UBCMissionsComponent::IsTooAlike(const FBCMissionDef& Def) const
 	return Def.Alike.ContainsByPredicate([Last](const FName Word) { return Last->Alike.Contains(Word); });
 }
 
+void UBCMissionsComponent::LimitOffers(TArray<FBCMissionOffer>& InOut)
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	const UBCMissionSettings& Settings = UBCMissionSettings::Get();
+	if (!State || BCTestMap::IsSlice(GetWorld()) || Settings.MaxOffers <= 0)
+	{
+		return;
+	}
+	TArray<const FBCMissionDef*> Side;
+	for (const FBCMissionOffer& Offer : InOut)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
+		if (Def && !Def->bStory)
+		{
+			Side.Add(Def);
+		}
+	}
+	const double Now = State->GetTotalHours();
+	if (Side.Num() > Settings.MaxOffers)
+	{
+		for (const FBCMissionDef* Def : Side)
+		{
+			const double* Since = OfferedSince.Find(Def->Id);
+			if (Since && Def->BeforeDay < 0 && Now - *Since > Settings.OfferHours)
+			{
+				// It has had its time. To the end of the queue.
+				OfferedSince.Remove(Def->Id);
+				StoodBack.Remove(Def->Id);
+				StoodBack.Add(Def->Id);
+			}
+		}
+	}
+	auto Rank = [this](const FBCMissionDef& Def)
+	{
+		const int32 Back = StoodBack.Find(Def.Id);
+		return Def.BeforeDay >= 0 ? -1 : Back != INDEX_NONE ? 100000 + Back : Def.Turn > 0 ? Def.Turn : 1000 + FMath::Max(Def.AfterDay, 0);
+	};
+	Side.StableSort([&Rank](const FBCMissionDef& A, const FBCMissionDef& B) { return Rank(A) < Rank(B); });
+	// Whatever is offered already stays, or a marker would vanish on the way to it.
+	Side.StableSort([this](const FBCMissionDef& A, const FBCMissionDef& B) { return OfferedSince.Contains(A.Id) && !OfferedSince.Contains(B.Id); });
+	Side.StableSort([](const FBCMissionDef& A, const FBCMissionDef& B) { return A.BeforeDay >= 0 && B.BeforeDay < 0; });
+	TSet<FName> Kept;
+	for (int32 Index = 0; Index < FMath::Min(Side.Num(), Settings.MaxOffers); ++Index)
+	{
+		Kept.Add(Side[Index]->Id);
+		OfferedSince.FindOrAdd(Side[Index]->Id, Now);
+	}
+	InOut.RemoveAll([this, &Kept](const FBCMissionOffer& Offer)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
+		return Def && !Def->bStory && !Kept.Contains(Offer.Id);
+	});
+	for (auto It = OfferedSince.CreateIterator(); It; ++It)
+	{
+		if (!Kept.Contains(It.Key()))
+		{
+			It.RemoveCurrent();
+		}
+	}
+}
+
 void UBCMissionsComponent::UpdateOffers()
 {
 	if (IsReplay())
@@ -1431,6 +1492,7 @@ void UBCMissionsComponent::UpdateOffers()
 		Offer.Giver = FindGiver(Def->Id);
 		Offer.Position = Offer.Giver ? Offer.Giver->GetActorLocation() : GiverPlace(*Def);
 	}
+	LimitOffers(New);
 	bool bSame = New.Num() == Offers.Num();
 	for (int32 Index = 0; bSame && Index < New.Num(); ++Index)
 	{

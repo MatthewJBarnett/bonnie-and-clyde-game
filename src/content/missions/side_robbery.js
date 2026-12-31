@@ -37,7 +37,7 @@ const recall=(id,flag,yes,no)=>[jump(id+'_yes',flag),{type:'dialogue',...no},jum
 // Which crews may play, Bonnie's limp after the burn, and what other crews read. See "Any crew" in docs/ARCHITECTURE.md.
 export default withCrew([
 // ---------------------------------------------------------------- 1. JEWELLER
-{ id:'sm_robbery_paste', title:'Paste', kind:'side', theme:'robbery', giver:giver('sol','dallas_pawn'), requires:{missions:[],flags:{},heatMax:1,afterDay:15}, date:'March 1932',
+{ id:'sm_robbery_paste', title:'Paste', kind:'side', theme:'robbery', giver:giver('sol','dallas_pawn'), requires:{missions:[],flags:{},heatMax:1,afterDay:1}, date:'March 1932',
   blurb:'Pawnbroker Sol Adler wants his late wife\'s pearls back. They are in the window of a jeweler in Joplin.',
   setup:{hour:17,weather:'clear'},
   stages:[
@@ -422,7 +422,7 @@ miners_0: First dollars I get from this mine in a year.`)},
   epilogue:'Superintendent Kell did not come back. The mine now pays its men in dollars.' },
 
 // ---------------------------------------------------------------- 4. STORE
-{ id:'sm_robbery_yoder', title:'Please Rob Us Quietly', kind:'side', theme:'robbery', giver:giver('hattie','boise_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:245}, date:'November 1932',
+{ id:'sm_robbery_yoder', title:'Please Rob Us Quietly', kind:'side', theme:'robbery', giver:giver('hattie','boise_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:189}, date:'September 1932',
   blurb:'Hattie Yoder wants her own store robbed this afternoon, before the bank can take the money in the safe.',
   setup:{hour:14,weather:'cloudy'},
   stages:[
@@ -430,7 +430,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      bonnie: You want us to rob your own store? Why?
      > any
      > floyd: You want me to rob you, ma'am? I only rob banks. Why would you want that?
-     hattie: We owe money to the bank. Tomorrow Silas Crane is coming to take the two hundred and twelve dollars from our safe, and Clem will just hand it to him. If it's been stolen, he can't take it.
+     hattie: Silas Crane has found another paper, and he says that we still owe the bank money. Tomorrow he is coming to take the two hundred and twelve dollars from our safe, and Clem will just hand it to him. If it's been stolen, he can't take it.
      clyde: And then we bring it back to you.
      > any
      hattie: Yes. You may keep fifty dollars. Please be gentle with Clem. He has a weak heart, and he doesn't know that I've asked you.`)},

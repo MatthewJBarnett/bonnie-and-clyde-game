@@ -1059,6 +1059,9 @@ def _build(first):
     if not everybody:
         warn('no people in SourceArt/cast or SourceArt/characters yet; run this again when the models are there')
     cast = people('cast')
+    for person in ('bonnie', 'clyde'):
+        if person not in cast:
+            warn('%s: SourceArt/cast/%s is missing, fetch the branch art-cast. Until then an old light model stands in, with hair like boards' % (person, person))
     if first:
         words = first_words()
         everybody = {person: files for person, files in everybody.items() if is_first(person, cast, words)}

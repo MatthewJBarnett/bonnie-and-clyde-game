@@ -29,8 +29,11 @@ need "$(yes_if test "${FREE:-0}" -ge "$ROOM")" "$ROOM GB of free space (there ar
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
 [ "$WHAT" = check ] && { echo; echo "This Mac can build the game."; exit 0; }
 
-ART="core voices people-anim places surfaces buildings furniture nature props rail brands audio weapons vehicles cars-1920s cast clips people people-2 people-3 vehicles-light vehicles-burnt vehicles-damage-1 vehicles-damage-2 cars-light cars-damage-1 cars-damage-2"
-mkdir -p SourceArt Saved/Logs; NEW=0
+# Which art belongs to this version of the code: name and commit of each branch art-<name> (tools/art-list.sh).
+ART_LIST=../../docs/unreal/art.json
+ART="$(sed -nE 's/^ *"([a-z0-9-]+)": "([0-9a-f]{40})",?$/\1 \2/p' "$ART_LIST" 2>/dev/null)"
+[ -n "$ART" ] || { echo "ART MISSING: $ART_LIST cannot be read"; exit 3; }
+mkdir -p SourceArt Saved/Logs; NEW=0; LOST=""
 # Only files that are really different take the place of the old ones. The others keep their date, and Unreal does not import them again.
 unpack() {
 	local from=SourceArt/.new; rm -rf "$from"; mkdir -p "$from"
@@ -41,14 +44,24 @@ unpack() {
 	done || return 1
 	rm -rf "$from"
 }
-for name in $ART; do
+# For whoever makes art on this computer: SKIP_ART=1 takes what is there.
+[ -z "${SKIP_ART:-}" ] || ART=""
+while read -r name now; do
+	[ -n "$name" ] || continue
 	mark="SourceArt/.fetched-$name"
-	now=$(git ls-remote origin "refs/heads/art-$name" | cut -f1)
-	[ -n "$now" ] || { echo "art-$name is not on GitHub, going on without it"; continue; }
 	[ -f "$mark" ] && [ "$(cat "$mark")" = "$now" ] && continue
 	say "Fetching the art: $name"
-	if git fetch -q --depth 1 origin "refs/heads/art-$name" && unpack; then echo "$now" > "$mark"; NEW=1; else echo "art-$name did not arrive, going on without it" >&2; fi
-done
+	if ! git fetch -q --depth 1 origin "$now" < /dev/null; then
+		# The branch was written over since, or there is no network. Its newest version is better than none.
+		git fetch -q --depth 1 origin "refs/heads/art-$name" < /dev/null || { LOST="$LOST $name"; continue; }
+		echo "The version of art-$name that belongs to this code is not on GitHub any more, so the newest one is taken"
+	fi
+	if unpack < /dev/null; then echo "$now" > "$mark"; NEW=1; else LOST="$LOST $name"; fi
+done <<< "$ART"
+if [ -n "$LOST" ]; then
+	# Code without its art shows boxes and plain people. What has arrived is kept.
+	echo "ART MISSING:$LOST. Please check the internet connection and the free space, then run this again."; exit 3
+fi
 
 # Some files were too large for GitHub and come in pieces.
 for one in SourceArt/vehicles/*.glb.sha256; do [ ! -f "$one" ] || [ -f "${one%.sha256}" ] || NEW=1; done

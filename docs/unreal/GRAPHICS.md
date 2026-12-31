@@ -203,11 +203,13 @@ The positions were checked against the building plan: no camera stands in a hous
 Ten photographs of our own houses, cars and trees (`art/stills.jpg`, made in Blender, not seen on the loading page): `assets-src/postcards/cards.py` sets the scenes in Blender, `printing.py` prints them. Orthochromatic film (red turns dark, skies white), light that bleeds, grain, dust on the negative, warm black. `Content/Data/UI/still_<place>.png` with captions and one line of help in `stills.json`; the page is the interface's (`ui.md`, "Pictures while a map opens"). No cost while playing. New ones: add a function to `cards.py`, then
 `BC_THREADS=2 tools/blender.sh assets-src/postcards/cards.py <id>` and `python3 assets-src/postcards/printing.py <id>`. Set `BC_ART_ROOT` when SourceArt is in another checkout.
 
-## Two signs that wait for SourceArt
-Both are drawn or renamed here, but the pictures they end in lie in `SourceArt`, which this checkout does not have. Once, where SourceArt is, after this branch is merged:
-1. **WORSTED & SONS** (was TITCHE TAILORS): `/opt/blender/bin/python assets-src/buildings/paint_signs.py`, then the pieces of `signs.py` through `assets-src/buildings/build.py`. Until then the shop has no painted sign.
-2. **The Blue Eagle** (`art/blue_eagle_card.jpg`, our own drawing): `python assets-src/brands/print.py windowcards` (needs `skia-python`), then `python3 tools/worldgen/brands.py`. It hangs in 85 of 100 shop windows from 1 August 1933; half of them take it down on 1 May 1934. Until then nothing hangs there.
-Then import again: `import_art` (buildings), `brands`, `world_buildings`.
+## The first minute of the Grapevine game
+`art/first_minute.jpg`: title, waiting, opening and first step in one row. Our models in Blender (`assets-src/postcards/first_minute.py`), the interface drawn over them from its code (`first_sheet.py`). It judges composition, letters and light, not the engine. What a stranger sees, worst first:
+1. **Two drawn faces beside a real street.** The portraits in the newspaper are the only cartoon in the row, and they stand where everybody looks first. When Clyde and Bonnie are finished (contributor 2): one picture of each, head and shoulders, dressed, light from one side, plain wall; then `python3 assets-src/postcards/newsphoto.py <picture> clyde <crop>` prints it for the newspaper. The other eight after them: the page to choose a character shows all ten.
+2. **Black boxes and newsprint.** Hints stand on newsprint, "Loading..." on a black box with sharp corners. *Request, `SBCHud.cpp`, `PaintStill`:* `P.Image(Brush(TEXT("newsprint")), ...)` as for hints, words in `Ink`, "Loading..." in `Red`. Subtitles keep their dark ground: they must be readable on everything.
+3. **The day.** The title was on 29 May 1932, a Sunday, when no shop opens. *Done:* `title.json`, day 454, Monday, 29 May 1933, 6:20: the same morning on which the game begins at a quarter past nine.
+4. **Lamps.** On the sheet the globes at the bank burn at a quarter past nine. That is the piece in Blender; in the game the clock switches them. Look at it once.
+5. Holds together: the same street four times, the sun going round it in the right direction, one family of letters, cream and ink everywhere.
 
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.

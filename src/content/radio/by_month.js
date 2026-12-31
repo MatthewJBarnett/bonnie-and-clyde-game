@@ -6,7 +6,7 @@ export default [
 ...more('wdt',['Prentiss Vane','Dorothea Hume-Pryor','Ted Mackey','Harlan Whitlock'],`
 == m3001 bulletin weather from:1930-01-18 before:1930-01-26
 Dallas Is Frozen
-Prentiss Vane: It is below zero in Dallas this morning. Nobody at this station can remember a colder day. Please bring your animals inside, and leave your taps running a little.
+Prentiss Vane: It is below zero in Dallas this morning. Nobody at this station can remember a colder day. Please bring your animals inside, and leave your faucets running a little.
 
 == m3003 bulletin news from:1930-03-14 before:1930-04
 A New Planet
@@ -135,7 +135,7 @@ Hap Purdom: The best players of the two big leagues met in Chicago on Thursday, 
 
 == m3308 bulletin news from:1933-08 before:1933-09
 The Blue Eagle
-Hap Purdom: You will see a blue eagle in many shop windows now. It means that the owner has promised the government to pay fair wages and to work his people fewer hours.
+Hap Purdom: You will see a blue eagle in many store windows now. It means that the owner has promised the government to pay fair wages and to work his people fewer hours.
 Stan Kowalski: And if you work there, and he does not do it, come and tell me.
 
 == m3312 bulletin news from:1933-12-06 before:1933-12-20

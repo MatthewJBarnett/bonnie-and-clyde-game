@@ -100,7 +100,7 @@ pearl_washington|Minnie Washington|f|her cousin|I'm Minnie, Pearl's cousin. She'
 vesper_tull|Miss Delphine Tull|f|her sister|I'm Delphine Tull. My sister Vesper is dead. She only pretended to be deaf, and she told me everything she heard.
 eli_greer|Pastor Noah Greer|m|his brother|I'm Pastor Noah Greer. My brother Eli is dead, and I preach here now. The church door still has no lock.
 nell_ortega|Rosario Ortega|f|her cousin|I'm Rosario, Nell's cousin. She's dead, and the store is mine now. I'll give you credit, as she did.
-lupe_ortega|Carmen Ortega|f|her sister|I'm Carmen, Lupe's sister. She's dead, and I do her washing now. Mind the clotheslines, please.
+lupe_ortega|Carmen Ortega|f|her sister|I'm Carmen, Lupe's sister. She's dead, and I do her wash now. Watch out for the clotheslines, please.
 tomas_ortega|Felix Ortega|m|his cousin|I'm Felix Ortega. My cousin Tomás is dead, and I have his job at the mine. I ride home on the freight on Sundays, as he did.
 tully_banks|Dub Banks|m|his brother|I'm Dub Banks. My brother Tully is dead, and the scrapyard is mine now. I'll change a stolen car for you, but I'm slower than he was.
 wiley_tubbs|Cletus Tubbs|m|his cousin|I'm Cletus Tubbs. My cousin Wiley is dead, and I load the sacks now. He was the most honest man I ever knew.

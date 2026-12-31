@@ -226,6 +226,40 @@ FString ABCMissionRun::Words(const FString& Text) const
 	return Mission->Words(Text, Party.IsEmpty() || BCMissionCrew::IsPair(Party));
 }
 
+bool ABCMissionRun::IsInScene(const APlayerState* Player) const
+{
+	const ABCPlayerState* Me = Cast<ABCPlayerState>(Player);
+	const FBCStageDef* Stage = GetStage();
+	if (!Me || !Stage || Me->CastId.IsNone())
+	{
+		return false;
+	}
+	const auto IsMe = [&](FName Key)
+	{
+		if (Key.IsNone())
+		{
+			return false;
+		}
+		if (Key == Me->CastId)
+		{
+			return true;
+		}
+		// "The man in the beans" is Clyde, and Clyde may be a player.
+		for (const FBCStageDef& Any : Def->Stages)
+		{
+			if (Any.Spawns.ContainsByPredicate([&](const FBCSpawnDef& Spawn) { return Spawn.Key == Key && Spawn.Type == EBCSpawnType::Person && Spawn.What == Me->CastId; }))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	const auto Speaks = [&](const TArray<FBCLineDef>& Lines) { return Lines.ContainsByPredicate([&](const FBCLineDef& Line) { return IsMe(Line.Speaker); }); };
+	const auto IsActor = [&](const FBCPlaceDef& Place) { return Place.Kind == FBCPlaceDef::EKind::Actor && IsMe(Place.Id); };
+	return Speaks(Stage->Lines) || Stage->Marks.ContainsByPredicate([&](const FBCMarkDef& Mark) { return IsMe(Mark.Key); })
+		|| Stage->Shots.ContainsByPredicate([&](const FBCShotDef& Shot) { return Speaks(Shot.Lines) || IsActor(Shot.At) || IsActor(Shot.Look); });
+}
+
 bool ABCMissionRun::IsFriendJobFor(const FBCMissionFriendJob& Job, const APlayerState* Player) const
 {
 	const ABCPlayerState* Me = Cast<ABCPlayerState>(Player);

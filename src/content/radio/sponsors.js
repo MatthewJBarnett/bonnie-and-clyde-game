@@ -33,7 +33,7 @@ Lucius Bright: It's also paid for by Glee, the cola with nine spoons of sugar in
 
 == slumbereze ad advert hours:22-3
 Slumbereze Mattresses
-Mr. Dudley: Buy a Slumbereze mattress. It's so soft that you'll fall asleep at once. I'm lying on one now, and I can tell you that
+Mr. Dudley: Buy a Slumbereze mattress. It's so soft you'll fall asleep right away. I'm lying on one now, and I can tell you that
 Lucius Bright: Mr. Dudley has fallen asleep. Slumbereze mattresses are nine dollars.`),
 ...more('lead',['Hap Purdom','Josie Kemp','Ruby Lamar'],`
 == klopp ad advert
@@ -85,11 +85,11 @@ Horace Pell: Buy a Boltaway lightning rod, and lightning will never strike your 
 ...more('bayou',['Lucille Broussard','Harmon Hale','Widow Pettigrew'],`
 == hubble_sisters ad advert
 The Singing Hubble Sisters
-Lucille Broussard: The Singing Hubble Sisters are at the schoolhouse on Friday at eight. Tickets are fifteen cents. The three sisters have quarrelled, so they'll sing one after the other.
+Lucille Broussard: The Singing Hubble Sisters are at the schoolhouse on Friday at eight. Tickets are fifteen cents. The three sisters have quarreled, so they'll sing one after the other.
 Widow Pettigrew: The tall one started it!
 
 == box_in_time ad advert
 The Box-in-Time Funeral Plan
 Harmon Hale: With the Box-in-Time plan, you pay for your funeral now, ten cents a week. If you miss a payment, they take back the lid.
-Harmon Hale: I only read these out. I didn't write it.`),
+Harmon Hale: I only read these on the air. I don't write them.`),
 ];

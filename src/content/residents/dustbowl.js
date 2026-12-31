@@ -13,7 +13,7 @@ w I put a jar of plums under the counter for you. Don't tell the other customers
 c I know who you are. I have a shotgun and a wife to protect, so please leave.
 m I sweep fourteen dustpans of dirt out of this store every morning before I open.
 n I can't sleep when the wind blows like this. I'm afraid the roof will go.
-o That's three pounds of flour. I sieved it twice, so there shouldn't be any dust in it.
+o That's three pounds of flour. I sifted it twice, so there shouldn't be any dust in it.
 r Hattie, come outside! It's raining! It's really raining!
 d Get in, get in! Is there anybody behind you? Put this wet rag along the bottom of the door!
 h The hens have stopped laying in this heat, so I have no eggs to sell.
@@ -54,7 +54,7 @@ k I'll give you food, because I feed everybody. But you killed a man, and I won'
 p Get into the coal cellar, quickly! There's another man hiding down there. He won't hurt you.
 q They say Adele Winslow stole four thousand dollars from the bank and ran off to Mexico. I knew her for years, and I don't believe it.
 b Sit here by me, Bonnie. There are no other young women around here to talk to.
-+ sm_robbery_yoder You robbed my store at four o'clock, just as I asked, and you wiped your feet. That's better manners than Mr. Crane has.
++ sm_robbery_yoder You robbed my store at four o'clock, just like I asked, and you wiped your feet. That's better manners than Mr. Crane has.
 + sm_people_breadline I heard somebody brought good flour to the chapel in Dallas. I wish they'd bring some here.
 > silas_crane I taught Silas Crane to read when he was a boy. He was kind then. Now he takes our neighbors' farms.
 > clem_yoder My husband Clem's hiding something from me. He's praised my cooking three days running, and he never does that.
@@ -110,7 +110,7 @@ h Mr. Crane won't let me open the window, because the dust would get in.
 x I have to write something in the book, so I've put it down as a withdrawal.
 t Thank you. Nobody in this town has been so kind to me since Miss Winslow left.
 k The man you killed had an account here. I had to close it this morning.
-p Mr. Crane has gone to fetch the deputy. I've locked the front door to slow them down, so go out the back!
+p Mr. Crane went to get the deputy. I've locked the front door to slow them down, so go out the back!
 q Somebody changed the numbers after Miss Winslow wrote them. Her nines have a straight leg, and these have a curl.
 + sm_dustbowl_crane The bank's closed for good, and the farmers have their land back. I work at the Mercantile now, and the figures there are honest.
 > adele_winslow They say Miss Winslow stole the bank's money and went to Mexico. But she left her good umbrella behind, and her coat.
@@ -165,14 +165,14 @@ d Hang wet sheets over every tent door! And somebody hold the Garrisons' baby!
 h Wet these rags and tie them around your wrists. Do it again every ten minutes.
 s Put two people in every cot tonight, or somebody will freeze.
 x That money was for medicine. People here will die without it.
-t You've no idea how much you helped us. Thank you.
+t You have no idea how much you helped us. Thank you.
 k I spend every day trying to keep people alive, and you killed one. I don't know how to talk to you.
 p Lie down in that cot and cough. The deputy's afraid of catching pneumonia, so he won't come close.
 q Wes Tolliver flies over this camp every evening at six and tips his wings. He says it's an accident. I think he does it for me.
 + sm_dustbowl_serum All nine of them lived. They're well enough to complain about the food now.
 > wes_tolliver Wes Tolliver is a very brave pilot, but he's afraid to tell a girl that he likes her.
 > irene_voss Dr. Voss taught me nursing. In my first week she hit a surgeon with a clipboard, because he hadn't washed his hands.
-! lore trust:40 | I've started coughing in the mornings. I'm sure it's dust pneumonia. If Wes finds out, he'll fly me to a hospital, and then nobody would look after these people.
+! lore trust:40 | I've started coughing in the mornings. I'm sure it's dust pneumonia. If Wes finds out, he'll fly me to a hospital, and then nobody would take care of these people.
 ? item salve 2 | Everybody in this camp has blisters on their feet, and I've run out of salve. Could you bring me two tins? | Two tins for forty feet. I'll make it last. Thank you.
 
 wes_tolliver|Wes Tolliver|worker|32|m|boise_hotel|enid_airfield|brave greedy kind drunk
@@ -226,7 +226,7 @@ t I can't pay you for what you did. If you need something dug, I'll dig it.
 k I took my rifle to shoot Mr. Crane one night in March. I didn't do it. I'm glad now that I didn't.
 p Get in my root cellar. It's full of sand, but there's a pipe you can breathe through.
 q The wind uncovers things out there. I saw a piece of a truck sticking out of a dune.
-+ sm_dustbowl_forty I helped to dig out that mail driver. He died ten steps from a farmhouse door, because he couldn't see it in the dust.
++ sm_dustbowl_forty I helped dig out that mail driver. He died ten steps from a farmhouse door, because he couldn't see it in the dust.
 > silas_crane I sit outside Mr. Crane's bank every day, so he has to look at me. He's started walking home another way.
 > clem_yoder Clem Yoder sells me dented cans cheap. I think he dents them himself, so I can afford them.
 ! lore trust:35 | My wife took our girls to California. She writes and asks me to come. I tell her I'll come when it rains, but I don't want to leave my land.
@@ -280,7 +280,7 @@ s The children built a snowman and gave him a star like my husband's.
 x You stole from sick people. You can't have known that, or I hope you didn't.
 t Lon says somebody helped us. He won't tell me who, but he looked at you when he said it.
 k Lon had to pick up the body of the man you killed. He couldn't eat when he came home.
-p Sit down at the back with the children and hold up a book. The police won't look for you in a school.
+p Sit down in the back with the children and hold up a book. The police won't look for you in a school.
 q My husband says the county's paying him. I taught arithmetic for nine years, and his numbers don't add up.
 + sm_dustbowl_serum The medicine worked. I can take a deep breath again, and I hadn't done that for months.
 > lon_beecham Lon sold his mother's clock to buy my medicine. He told me it was broken. It wasn't.
@@ -403,7 +403,7 @@ lena_ostrander|Lena Ostrander|woman_town|47|f|boise_hotel|boise_hotel|proud nosy
 * 0-6 home sleep; 6-8 home cook; 8-11 work wash; 11-13 work cook; 13-14 boise_store shop; 14-17 work sew; 17-20 work serve; 20-23 work play; 23-24 home sleep; 9-12 boise_church play sun; 14-17 work wash fri
 & silas_crane room six, says he's eaten 20; wes_tolliver room nine, three weeks behind 45; prudence_tuttle room four, walks at night 40; horace_pell cuts him off at ten 35; hattie_yoder choir war 40; josiah_pike sings louder than he preaches 40; jack_rusk room twelve, left by the window -35; viola_crabtree sister-in-law, trade secrets 45
 g Welcome to the Crystal Hotel. A room is one dollar, and supper is thirty cents.
-g We have seventeen empty rooms, so you can choose. The ones at the back get less dust.
+g We have seventeen empty rooms, so you can choose. The ones in the back get less dust.
 w Take room eleven. It has a good lock, and I won't write your names in the book.
 c I'm sorry, the hotel is full. You'll have to go somewhere else.
 m Breakfast is at seven. Wipe your plate first, there will be dust on it.
@@ -442,7 +442,7 @@ h The heat's softened the tar around the mast cables. If she starts to lean, run
 s The signal carries farther when it's cold. Last night I heard Alaska!
 x You stole our battery. There are people out on the farms who have nothing but this station.
 t I played a song for you last night. I said it was for two friends, and I didn't give your names.
-k I had to read it out on the news at six, that you killed a man. I've met you, and I still had to read it.
+k I had to read on the news at six that you killed a man. I've met you, and I still had to read it.
 p The police have a new code word for you. It's "two bluebirds". If you hear that on the radio, they're close.
 q Listen to Aunt Dorcas's recipe program. Some of those recipes aren't recipes. Criminals are listening too.
 + sm_driving_06 People heard Lila Fontaine's song from Canada to Cuba that night. I had letters about it for weeks.
@@ -471,7 +471,7 @@ x You have robbed me, dear. I know some very dangerous men, and I shall tell the
 t How kind of you. I shall tell my friends to leave you alone.
 k Did the man you killed have a wife? You had better leave the state before his friends hear about it.
 p There are gangsters at the front door and policemen at the side. Hide in the big oven, dear. It isn't connected.
-q I read out a recipe for shortbread with eleven eggs. Hundreds of people wrote in to say it was wrong. They were quite right.
+q I read a recipe for shortbread with eleven eggs. Hundreds of people wrote in to say it was wrong. They were quite right.
 > wes_tolliver Mr. Tolliver flies packages for me. He has never asked what is in them, which is sensible of him.
 > josiah_pike Brother Pike wrote to me because his soup always turns out gray. I didn't know what to tell him.
 ! lore search:radio_mast | Her own kitchen notebook has only one recipe in it, "Boiled egg (soft)", tried forty times and crossed out every time. It was her husband's favorite breakfast, and he is dead.
@@ -485,7 +485,7 @@ roscoe_finn|Roscoe Finn|man_town|54|m|kansas_racetrack|kansas_racetrack|greedy t
 & augusta_bell has her band organ, sorry about it 45; knuckles_doyle splits the gate 25; mags_holloway banned her, needs her 30; wes_tolliver pays him to nearly die 40; lon_beecham monthly dice 30; josiah_pike picketed by him, loves it 35; maud_ketchum ribbons 20; tully_banks his bumper cars were real cars once 25; zeke_malloy best fiddler he ever underpaid 35
 g Step right up, folks! Every ride is a dime, and the races start at two!
 g Come and see the two-headed calf! Only a nickel!
-w You ride free today. Don't take the big wheel, there's something wrong with the brake.
+w You ride free today. Don't take the Ferris wheel, there's something wrong with the brake.
 c We're closed. There's nothing here for you.
 m Come back at ten. I haven't slept, and the rides aren't oiled yet.
 n The fair's best at night, folks! We're open until twelve!
@@ -496,9 +496,9 @@ h Lemonade! Ice cold! Only a nickel!
 x You robbed a fairground? I cheat people for a living, and I didn't see you coming!
 t Give these people the biggest prize on the shelf! They've earned it!
 k Turn that music off. A man's been killed, and people are still riding the carousel.
-p Get into the ghost train! I'll send you around until they've gone. It takes four minutes!
+p Get into the spook house ride! I'll send you around until they've gone. It takes four minutes!
 q On race days I don't let anybody go near that calf except me. I have a good reason for it.
-> augusta_bell When Augusta Bell's circus went broke, I bought her organ at the auction, so that a stranger wouldn't get it. She thinks I stole it.
+> augusta_bell When Augusta Bell's circus went broke, I bought her organ at the auction, so a stranger wouldn\'t get it. She thinks I stole it.
 > mags_holloway I banned Mags Holloway for ramming other cars. Then nobody bought tickets, so I had to ask her to come back.
 ! robbery kansas_racetrack trust:25 | On race days I hide the ticket money in the calf's second head. It's made of plaster, and it unscrews.
 ? item groceries 1 | I've invited sixty children from the relief camp on Saturday, and I have nothing to feed them. Can you bring me some groceries? Don't tell people it was my idea. | Hot dogs for sixty! They ate every one of them. Thank you.

@@ -7,9 +7,11 @@
 #include "BCMissionWorld.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -155,6 +157,10 @@ bool FBCNextCheck::Tick()
 		bReady = false;
 		Part = 0;
 		Count = 0;
+		for (double& One : Measured)
+		{
+			One = 0.0;
+		}
 		Note.Reset();
 		StepSince = PartSince = Now;
 		Write(TEXT("begin ") + Step.ToString());
@@ -477,10 +483,21 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
 	}
 	else if (Part == 1 && T() > 1.0)
 	{
+		Measured[1] = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetFOVAngle() : 0.0;
 		Key(EKeys::RightMouseButton, true);
 		Next();
 	}
-	else if (Part == 2 && T() > 1.5)
+	else if (Part == 2 && T() <= 1.5)
+	{
+		// The gun is at the eye when the lens stands still again.
+		const double Lens = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetFOVAngle() : 0.0;
+		if (FMath::Abs(Lens - Measured[1]) > 0.15)
+		{
+			Measured[0] = T();
+		}
+		Measured[1] = Lens;
+	}
+	else if (Part == 2)
 	{
 		if (!Arms->IsAimingWeapon())
 		{
@@ -488,13 +505,20 @@ FBCNextCheck::EResult FBCNextCheck::Shoot()
 			return T() > 5.0 ? EResult::No : EResult::Going;
 		}
 		Before = Arms->GetClip();
+		Measured[1] = Arms->GetSpreadDegrees();
+		Sight = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetCameraRotation() : Player()->GetControlRotation();
 		Key(EKeys::LeftMouseButton, true);
 		Next();
 	}
-	else if (Part == 3 && T() > 0.8)
+	else if (Part == 3 && T() <= 0.8)
+	{
+		const FRotator Eye = Player()->PlayerCameraManager ? Player()->PlayerCameraManager->GetCameraRotation() : Player()->GetControlRotation();
+		Measured[2] = FMath::Max(Measured[2], FMath::FindDeltaAngleDegrees(Sight.Pitch, Eye.Pitch));
+	}
+	else if (Part == 3)
 	{
 		const int32 Clip = Arms->GetClip();
-		Note = FString::Printf(TEXT("aims, and a shot takes the revolver from %d rounds to %d"), static_cast<int32>(Before), Clip);
+		Note = FString::Printf(TEXT("aims, and a shot takes the revolver from %d rounds to %d. The gun is at the eye after %.2f s, the cone is %.2f degrees, the view kicks up by %.1f degrees"), static_cast<int32>(Before), Clip, Measured[0], Measured[1], Measured[2]);
 		if (Clip < Before)
 		{
 			AllUp();
@@ -547,6 +571,7 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 		}
 		if (BCMissionWorld::VehicleOf(Me()) == Car.Get() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
 		{
+			Measured[0] = T();
 			Note = TEXT("sits in the car, but the engine does not start");
 			Next();
 		}
@@ -580,11 +605,23 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 			return EResult::Going;
 		}
 		AllUp();
-		Key(EKeys::SpaceBar, true);
+		// The brake pedal of the way it rolls
+		Key(Count < 10 ? EKeys::S : EKeys::W, true);
 		Before = FMath::RoundToInt64(Way);
+		From = Car->GetActorLocation();
+		Measured[1] = Car->GetVelocity().Size2D();
 		Next();
 	}
-	else if (Part == 5 && T() > 4.0)
+	else if (Part == 5 && T() <= 4.0)
+	{
+		if (Measured[2] <= 0.0 && (Car->GetVelocity().Size2D() < 60.0 || T() > 3.8))
+		{
+			Measured[2] = FMath::Max(1.0, FVector::Dist2D(Car->GetActorLocation(), From));
+			AllUp();
+			Key(EKeys::SpaceBar, true);
+		}
+	}
+	else if (Part == 5)
 	{
 		AllUp();
 		Key(EKeys::E, true);
@@ -597,9 +634,13 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 			Key(EKeys::E, false);
 		}
 		const bool bOut = !BCMissionWorld::VehicleOf(Me());
+		if (bOut && Measured[3] <= 0.0)
+		{
+			Measured[3] = T();
+		}
 		if ((bOut && T() > 2.0) || T() > 8.0)
 		{
-			Note = FString::Printf(TEXT("drives %.0f m in four seconds, %s"), Before * 0.01, bOut ? TEXT("and gets out") : TEXT("but does not get out"));
+			Note = FString::Printf(TEXT("sits at the wheel after %.1f s, drives %.0f m in four seconds, brakes from %.0f km/h in %.0f m, is out after %.1f s, %s"), Measured[0], Before * 0.01, Measured[1] * 0.036, Measured[2] * 0.01, Measured[3], bOut ? TEXT("and gets out") : TEXT("but does not get out"));
 			return bOut && Before >= 200 ? EResult::Yes : EResult::No;
 		}
 	}
@@ -749,7 +790,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		}
 		if (Job && Job->Taken > 0)
 		{
-			Note = FString::Printf(TEXT("holds up the clerk and takes $%.2f out of the till"), Job->Taken / 100.0);
+			Note = FString::Printf(TEXT("holds up the clerk and takes $%.2f out of the till, after %.1f s with the key down"), Job->Taken / 100.0, T() - 1.0);
 			AllUp();
 			Arms->SetHolstered(true);
 			return EResult::Yes;
@@ -804,6 +845,7 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 		}
 		if (Custody != EBCCustody::Free)
 		{
+			Measured[0] = T();
 			Note = TEXT("in handcuffs, but never in a cell");
 			Next();
 		}
@@ -817,6 +859,7 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 		}
 		if (Custody == EBCCustody::Jailed)
 		{
+			Measured[1] = T();
 			Note = TEXT("in the cell, but the fine does not open it");
 			Next();
 			Count = 0;
@@ -824,11 +867,19 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 	}
 	else if (Part == 4)
 	{
+		const FBCJailState& Cell = File->GetJail();
+		const AGameStateBase* Clock = World()->GetGameState();
+		if (Custody == EBCCustody::Jailed && Clock && Cell.Fine > 0)
+		{
+			// What is still to be served, and what has been served already.
+			Measured[2] = Cell.ReleaseTime - Clock->GetServerWorldTimeSeconds() + T();
+			Measured[3] = Cell.Fine / 100.0;
+		}
 		if (Custody == EBCCustody::Free && T() > 1.0)
 		{
 			Law->ClearHeat(Mine);
 			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
-			Note = TEXT("hands up, handcuffs, cell, fine, and free again");
+			Note = FString::Printf(TEXT("hands up, handcuffs after %.0f s, cell %.0f s later, sentence %.0f s, fine $%.0f paid after %.0f s, and free again"), Measured[0], Measured[1], Measured[2], Measured[3], T());
 			return EResult::Yes;
 		}
 		if (T() > 6.0 + 4.0 * Count)

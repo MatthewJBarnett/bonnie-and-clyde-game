@@ -1,5 +1,5 @@
 // Graffiti, chalk, carving, pencil. Some names come back: follow them. id | how | who | at (place, or road a>b) | when | text | note
-// Threads: KILDARE (a hobo going round the map the wrong way), M & J (a courtship), THE COUNTER (somebody counting), O.F. (corrects everybody's spelling), THE BENCH (two strangers playing one game of noughts and crosses).
+// Threads: KILDARE (a hobo going round the map the wrong way), M & J (a courtship), THE COUNTER (somebody counting), O.F. (corrects everybody's spelling), THE BENCH (two strangers playing one game of tic-tac-toe).
 import {marks} from './_kit.js';
 export default marks(`
 kild_one|chalk|Kildare|dallas_station|-|KILDARE. GOING WEST|on a water tank leg, with an arrow pointing east
@@ -27,7 +27,7 @@ of_school|pencil|O.F.|gibsland_store|-|SEPERATE (crossed out) SEPARATE. LEARN TO
 of_bank|pencil|O.F.|gibsland_bank|-|"Closed because of robery." ROBBERY HAS TWO B'S. O.F.|-
 of_threat|pencil|O.F.|bayou_camp|-|"TRESPASERS WILL BE SHOT" TRESPASSERS. PLEASE DON'T SHOOT ME. O.F.|-
 of_self|pencil|O.F.|gibsland_cafe|-|"No parkng." OH NO. I WROTE THIS ONE. O.F.|-
-bench_one|chalk|two strangers|dallas_station|before=1933-01|(noughts and crosses, X in the middle) YOUR TURN, STRANGER|-
+bench_one|chalk|two strangers|dallas_station|before=1933-01|(tic-tac-toe, X in the middle) YOUR TURN, STRANGER|-
 bench_two|chalk|two strangers|dallas_station|from=1933-01 before=1933-09|(the same game, four more moves) TAKE YOUR TIME. MY TRAIN IS LATE|-
 bench_three|chalk|two strangers|dallas_station|from=1933-09|(a draw) IT'S A DRAW. COFFEE?|-
 oblig_marriage|carved|Lester|dexfield_park|-|LESTER LOVES (four names, three crossed out, the last one is Lester)|-
@@ -72,7 +72,7 @@ row_wall_two|charcoal|the same hand|sharecropper_row|from=1933-10|NOW HE WANTS T
 kil_mud|nails|unknown|kilgore_saloon|-|DON'T TAKE THIS HAT. I AM UNDER IT|on a board in the mud
 kil_rig|paint|the night crew|kilgore_field|-|DAYS WITHOUT ACCIDENT: 0|-
 air_hangar|chalk|W. Tolliver|enid_airfield|-|TAKEOFFS 911. LANDINGS 910. I'M STILL UP HERE|-
-air_love|paint|unknown|love_field|-|HELLO UP THERE. MIND THE ROOF|on the hangar roof
+air_love|paint|unknown|love_field|-|HELLO UP THERE. WATCH THE ROOF|on the hangar roof
 river_line|carved|many hands|wd_camp|-|1908 WATER CAME HERE. 1922, HERE. 1932, WE DID|flood marks, each higher than a man
 river_fish|chalk|unknown|wd_camp|-|I CAUGHT THE BIG FISH AGAIN. HE SAYS HELLO|the derby champion
 bridge_swing|paint|unknown|red_river_bridge|-|WELCOME TO TEXAS (the other hand) NO IT ISN'T|on the Oklahoma end

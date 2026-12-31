@@ -78,7 +78,9 @@ Picture: `shots/art/street_acts.jpg` (rendered in Blender with our people and th
 - **Talk in twos and threes:** who speaks follows from the server clock and the group, 3.8 s a turn; the others look at the speaker, nod, shrug, laugh. Not when a player stands with them.
 - **Things in the hands** (`SourceArt/people/act_*.glb`): one static mesh for each acting person within 42 m, placed from the palms in every frame, loaded with the clothes. Gone when the act ends or they fall.
 - **Clips**: `assets-src/people/acts.py`; sheet: `assets-src/people/sheet.py`. After a change: `characters.py`, art import of area `people`, then `ai.py`.
-- **Not done:** two people carrying one crate; nobody calls `unlock`, `tyre` and `hang` yet; dominoes have a tile but no table of their own; lips move without sound in silent talks; `cuffed_walk` is `cuffed` on the arms over the walk.
+- **By the place** (`FitToPlace`): `wash` becomes `hang` every other time under the open sky with room for a line of 3 m (the line is part of the act; the yards have no marks for theirs); `wrench` becomes `tyre` at a car, always when it has a flat; dominoes only where a table stands before the knees. The first to come to work between 5 and 11 turns the key. Tub and line stay until nobody sees them.
+- **Cost and check of the clips:** `animation-cost.md`.
+- **Not done:** two people carrying one crate; lips move without sound in silent talks; `cuffed_walk` is `cuffed` on the arms over the walk.
 - **Look at first:** does the broom reach the floor, does the paper face the reader, does the rope pass under the feet, do seated people meet the chair; `stat anim` and `stat game` in Main Street at noon.
 
 ## Check when compiling

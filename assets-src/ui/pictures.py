@@ -344,4 +344,5 @@ def portrait(name, o):
 if __name__ == '__main__':
     sheets(); keys(); signs(); weapons()
     for n, o in CAST.items():
-        if not WANT or 'p_' + n in WANT: portrait(n, o)
+        # The game has photographs of the real models now (assets-src/postcards/newsphoto.py): drawn only when asked for by name.
+        if 'p_' + n in WANT: portrait(n, o)

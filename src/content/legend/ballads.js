@@ -65,7 +65,7 @@ And they shouted at the ones who prayed
 And they robbed them, one and all.
 
 == deed store plain
-He'd a dollar's worth of licorice
+He had a dollar's worth of licorice
 And a barrel of last year's flour.
 They took the till at {place}
 And he'd only been open an hour.

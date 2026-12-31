@@ -537,7 +537,7 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	Frame.Pain = FMath::Max(0.f, Frame.Pain - DeltaSeconds * 1.5f);
 	Frame.bShape = Motion.bNear;
 	// In a stop the feet hold before the body has come to rest: it swings over them, and the last step puts them together.
-	Frame.bPlant = Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));
+	Frame.bPlant = Motion.bFeet && Motion.bNear && Motion.bOnFeet && (Motion.Speed < 25.f || (Motion.Speed < 110.f && Motion.Acceleration < -200.f));
 	if (!Motion.bNear)
 	{
 		return;

@@ -10,12 +10,12 @@ dress_day|Cotton day dress|1.98|.60|.5|3|outfit=day_dress style=plain|dry who_w 
 dress_red|Red knit dress|6.90|2.40|.8|1|outfit=red_dress style=rich fame=.05|dry who_w shape=cloth|Bonnie saw it in the window at Worsted's and wants it very much. People remember it.
 dress_evening|Evening gown|18.50|7.00|1|1|outfit=fancy style=rich|tailor who_w shape=cloth|A long satin dress for hotels and expensive parties.
 dress_church|Navy church dress|5.40|1.80|.7|1|outfit=church style=church disguise=church|dry who_w shape=cloth|A dark dress with a white collar. You look like a churchgoer.
-suit_ladies|Lady's travelling suit|12.50|4.50|1.5|1|outfit=ladies_suit style=rich disguise=examiner|tailor who_w shape=cloth|A smart suit with a small hat. In a bank, people take you for somebody important.
+suit_ladies|Lady's traveling suit|12.50|4.50|1.5|1|outfit=ladies_suit style=rich disguise=examiner|tailor who_w shape=cloth|A smart suit with a small hat. In a bank, people take you for somebody important.
 evening_clothes|Dinner suit|38.00|14.00|2.5|1|outfit=fancy style=rich|tailor who_m shape=cloth|A black suit for the Blue Lantern and other expensive places.
 tuxedo_waiter|Waiter's jacket|7.50|2.20|1.2|2|outfit=waiter style=staff disguise=waiter|quiet shape=cloth|You can walk into a big house or a hotel, and everybody thinks that you work there.
-work_clothes|Work clothes|4.00|1.00|1.9|2|outfit=work style=work|dry feed shape=cloth|Denim trousers and shirt. You look like every other worker.
+work_clothes|Work clothes|4.00|1.00|1.9|2|outfit=work style=work|dry feed shape=cloth|Denim pants and shirt. You look like every other worker.
 overalls|Pair of overalls|.79|.20|1|3|outfit=overalls style=work|dry feed shape=cloth|Cheap clothes for work. Emma Parker sews them for forty cents a dozen.
-farm_clothes|Farm clothes|3.00|.70|1.6|2|outfit=farm style=poor|dry feed shape=cloth|A straw hat and patched trousers. In the country nobody will notice you.
+farm_clothes|Farm clothes|3.00|.70|1.6|2|outfit=farm style=poor|dry feed shape=cloth|A straw hat and patched pants. In the country nobody will notice you.
 boiler_suit|Mechanic's boiler suit|2.60|.80|1.2|1|outfit=mechanic style=work disguise=mechanic|garage hardware shape=cloth|A mechanic's clothes, with the name EARL on the pocket. You can walk into any garage.
 lineman_kit|Telephone man's outfit|9.50|3.00|2.6|1|outfit=lineman style=work disguise=lineman|quiet shape=cloth|A belt, a cap and a bag of wire. You can climb a telephone pole, and nobody asks why.
 cotton_dress_old|Mended house dress|.60|.10|.5|2|outfit=poor_dress style=poor|dry who_w shape=cloth|An old dress made from flour sacks. You look poor, and the police leave you alone.

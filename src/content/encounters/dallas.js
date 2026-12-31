@@ -112,7 +112,7 @@ enc('jeb_radio','The Radio Salesman',W('town',TX,{near:['dallas_market'],hours:[
 enc('patrol_keys','Locked Out of the Patrol Car',W('road',TX,{near:['love_field'],hours:[15,18]}),
  [res('wade','ranger','Wade Corley','wade_corley'),car('patrol','ford_police',n('wade',3,0),{locked:true})],[
  go('wade','Talk to the highway patrolman beside his car'),
- say('wade: Can you folks help me? I\'ve locked my keys in the car, and my gun\'s in there too, and some papers.','wade: I\'ve been stuck here since three o\'clock. I\'m new, and I\'m meant to be out looking for Bonnie and Clyde.'),
+ say('wade: Can you folks help me? I\'ve locked my keys in the car, and my gun\'s in there too, and some papers.','wade: I\'ve been stuck here since three o\'clock. I\'m new, and I\'m supposed to be out looking for Bonnie and Clyde.'),
  st('minigame',{game:'lockpick',opts:{difficulty:1,label:'Patrol car door'},objective:'Pick the lock of the patrol car'}),
  say('wade: Thank you! You did that very fast.','wade: I\'ve never seen anybody open a car door that fast, except...','wade: You\'re them, aren\'t you? You\'re the people I\'m looking for.'),
  ...fork('His gun is on the seat, and you are closer to it than he is.',

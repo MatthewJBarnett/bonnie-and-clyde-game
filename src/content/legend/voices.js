@@ -31,7 +31,7 @@ Did you just come in? I didn't hear the door.
 I heard the name. One of the robbers shouted it, and another one turned around.
 == face
 The robber wasn't wearing a mask. I saw the whole face, and I'd know it again.
-I'd recognise that face anywhere.
+I'd recognize that face anywhere.
 == plate
 I wrote down the license plate. It was {plate}.
 The plate was {plate}. I remembered it, so that I could tell the police.

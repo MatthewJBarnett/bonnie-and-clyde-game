@@ -27,7 +27,7 @@ bank_calm|dallas|roman|before=1933-03|EVERYTHING IS FINE|Your money is safe. Ple
 bank_calmer|dallas|roman|from=1933-03-06 before=1933-03-16|CLOSED FOR A HOLIDAY|The bank is resting. Your money is resting. Please stop knocking.|The Last National Bank
 scrip_ok|dallas|hand|from=1933-03-06 before=1933-03-20|NO CASH? NO PROBLEM|We take stamps, eggs, promises and one tuba. No more tubas, please.|Under Farquhar's Bargains
 beer_now|joplin|blackletter|from=1933-04-07 before=1933-05|BEER IS LEGAL!|We no longer sell almost beer. We sell beer. Form a line. Bring a bucket.|Kessel Brothers Brewery
-beer_not|dallas|gothic|from=1933-04-07 before=1933-09|NO BEER YET|Beer is legal in other states. Not in Texas. Please stop crying in the shop.|Beer Party, Dallas
+beer_not|dallas|gothic|from=1933-04-07 before=1933-09|NO BEER YET|Beer is legal in other states. Not in Texas. Please stop crying in the store.|Beer Party, Dallas
 double_reward|oklahoma|egyptian|-|$50 REWARD|Somebody keeps changing the numbers on my reward posters. I want his name.|Sheriff Rudge
 double_reply|oklahoma|egyptian|from=1933-01|$75 REWARD|I will pay $75 for the man who offered $50.|Not Sheriff Rudge
 ball_challenge|missouri|hand|from=1933-01|MY BALL OF STRING IS BIGGER|Slim says his is the biggest in the world. Bring it here, Slim. Bring a truck.|D. Frame, Second Largest Ball

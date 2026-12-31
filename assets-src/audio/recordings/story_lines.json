@@ -6824,21 +6824,21 @@
      "file": "vo_19a51008.wav",
      "who": "bonnie",
      "text": "Clyde, wake up. There are two policemen outside in a car.",
-     "scene": "Wake Clyde quietly, so that the police do not hear you",
+     "scene": "Wake Clyde",
      "done": true
     },
     {
      "file": "vo_16b9c45e.wav",
      "who": "clyde",
      "text": "They want me for some cars I stole last year. I'll climb out of the back window.",
-     "scene": "Wake Clyde quietly, so that the police do not hear you",
+     "scene": "Wake Clyde",
      "done": true
     },
     {
      "file": "vo_47cc6c85.wav",
      "who": "emma",
      "text": "They'd see you. And first get those tools and keys out of my kitchen, or they'll arrest all three of us!",
-     "scene": "Wake Clyde quietly, so that the police do not hear you",
+     "scene": "Wake Clyde",
      "done": true
     },
     {
@@ -7706,14 +7706,14 @@
      "file": "vo_dd284550.wav",
      "who": "nightman",
      "text": "Stop, please, son. Your left headlight is broken.",
-     "scene": "Drive slowly, so that the policeman follows you",
+     "scene": "Drive away from the store, so the policeman follows you",
      "done": true
     },
     {
      "file": "vo_513ec90b.wav",
      "who": "clyde",
      "text": "Thank you, Officer. It's my brother's car. I'll tell him to repair it.",
-     "scene": "Drive slowly, so that the policeman follows you",
+     "scene": "Drive away from the store, so the policeman follows you",
      "done": true
     },
     {
@@ -7776,14 +7776,14 @@
      "file": "vo_af913f4c.wav",
      "who": "raymond",
      "text": "Why are you driving so slowly?",
-     "scene": "Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so that nobody suspects you",
+     "scene": "Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so nobody suspects you",
      "done": true
     },
     {
      "file": "vo_cd1c907b.wav",
      "who": "clyde",
      "text": "Because they're looking for somebody who's in a hurry. Take your hat off, and look tired.",
-     "scene": "Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so that nobody suspects you",
+     "scene": "Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so nobody suspects you",
      "done": true
     },
     {
@@ -8189,14 +8189,14 @@
      "file": "vo_b5305cfe.wav",
      "who": "deputy_cobb",
      "text": "Thank you. That's all I wanted. Have a good evening.",
-     "scene": "Walk to the deputy slowly, so that he can see your hands",
+     "scene": "Walk to the deputy slowly, so he can see your hands",
      "done": true
     },
     {
      "file": "vo_6cfce800.wav",
      "who": "clyde",
      "text": "Raymond, he's leaving us alone. Take your hand off the gun.",
-     "scene": "Walk to the deputy slowly, so that he can see your hands",
+     "scene": "Walk to the deputy slowly, so he can see your hands",
      "done": true
     },
     {
@@ -8217,21 +8217,21 @@
      "file": "vo_1af4fa98.wav",
      "who": "clyde",
      "text": "We were just leaving, Officer.",
-     "scene": "Walk to the car, and do not run",
+     "scene": "Walk to the car",
      "done": true
     },
     {
      "file": "vo_fb6d746d.wav",
      "who": "deputy_cobb",
      "text": "Then drive carefully. The road is bad after the bend.",
-     "scene": "Walk to the car, and do not run",
+     "scene": "Walk to the car",
      "done": true
     },
     {
      "file": "vo_d986aeb0.wav",
      "who": "clyde",
      "text": "Come on, Raymond. Now.",
-     "scene": "Walk to the car, and do not run",
+     "scene": "Walk to the car",
      "done": true
     },
     {
@@ -8497,14 +8497,14 @@
      "file": "vo_b429d357.wav",
      "who": "nance",
      "text": "That's a dust storm coming. In a minute you won't be able to see the road.",
-     "scene": "Take the deputy with you, so that he cannot call for help. Put him in the car",
+     "scene": "Take the deputy with you, so he cannot call for help. Put him in the car",
      "done": true
     },
     {
      "file": "vo_96746dff.wav",
      "who": "nance",
      "text": "Follow the fence on your left, one post after the other. It runs along the road.",
-     "scene": "Take the deputy with you, so that he cannot call for help. Put him in the car",
+     "scene": "Take the deputy with you, so he cannot call for help. Put him in the car",
      "done": true
     },
     {
@@ -9946,28 +9946,28 @@
      "file": "vo_95db7757.wav",
      "who": "bonnie",
      "text": "Good afternoon, Officer! We've just moved here, and we're lost. Where is Thirty-Fourth Street, please?",
-     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so that he does not become suspicious",
+     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so he does not become suspicious",
      "done": true
     },
     {
      "file": "vo_a4c14c4b.wav",
      "who": "patrol",
      "text": "It's the second street on the left, after the church. Welcome to Joplin, ma'am.",
-     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so that he does not become suspicious",
+     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so he does not become suspicious",
      "done": true
     },
     {
      "file": "vo_c10844ce.wav",
      "who": "clyde",
      "text": "Bonnie, why did you ask a policeman the way to our hiding place?",
-     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so that he does not become suspicious",
+     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so he does not become suspicious",
      "done": true
     },
     {
      "file": "vo_9f971777.wav",
      "who": "bonnie",
      "text": "Because he was already looking at our cars. Now he thinks we're an ordinary family.",
-     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so that he does not become suspicious",
+     "scene": "A policeman is looking at your two cars from Texas. Stop next to him and ask him the way, so he does not become suspicious",
      "done": true
     },
     {
@@ -10471,14 +10471,14 @@
      "file": "vo_b0d21daf.wav",
      "who": "buck",
      "text": "There she is! Get in, Blanche!",
-     "scene": "Blanche is running down the street after her dog. Drive up to her, so that she can get in",
+     "scene": "Blanche is running down the street after her dog. Drive up to her, so she can get in",
      "done": true
     },
     {
      "file": "vo_fb506aec.wav",
      "who": "blanche",
      "text": "The dog is gone, Buck.",
-     "scene": "Blanche is running down the street after her dog. Drive up to her, so that she can get in",
+     "scene": "Blanche is running down the street after her dog. Drive up to her, so she can get in",
      "done": true
     },
     {
@@ -12326,21 +12326,21 @@
      "file": "vo_28f37b76.wav",
      "who": "buck",
      "text": "Are we going home, Clyde?",
-     "scene": "Bring Buck to the car quietly before the sun comes up. Blanche cannot see, so somebody must lead her",
+     "scene": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody has to lead her",
      "done": true
     },
     {
      "file": "vo_e6ba9c42.wav",
      "who": "clyde",
      "text": "Yes, Buck. I'm taking you home to Mama. Walk with me.",
-     "scene": "Bring Buck to the car quietly before the sun comes up. Blanche cannot see, so somebody must lead her",
+     "scene": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody has to lead her",
      "done": true
     },
     {
      "file": "vo_9585139a.wav",
      "who": "blanche",
      "text": "I can't see the ground. Please tell me when there's a step.",
-     "scene": "Bring Buck to the car quietly before the sun comes up. Blanche cannot see, so somebody must lead her",
+     "scene": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody has to lead her",
      "done": true
     },
     {
@@ -12809,7 +12809,7 @@
      "file": "vo_da21deef.wav",
      "who": "clyde",
      "text": "I can't hear any dogs. Last night they were all barking. Somebody has taken them away.",
-     "scene": "Get out and listen. Last night the dogs on this road were barking",
+     "scene": "Stand still and listen. Last night the dogs on this road were barking",
      "done": true
     },
     {
@@ -13040,14 +13040,14 @@
      "file": "vo_7cdfe506.wav",
      "who": "Guard",
      "text": "Stay together! Nobody leaves the line!",
-     "scene": "Listen for the prisoners",
+     "scene": "Stay in the ditch and listen for the prisoners",
      "done": true
     },
     {
      "file": "vo_ed0a434e.wav",
      "who": "clyde",
      "text": "That's Raymond coughing. It's our signal. They have the pistols.",
-     "scene": "Listen for the prisoners",
+     "scene": "Stay in the ditch and listen for the prisoners",
      "done": true
     },
     {
@@ -13082,7 +13082,7 @@
      "file": "vo_3ee3517e.wav",
      "who": "raymond",
      "text": "Bonnie! Keep sounding the horn! We can't see you!",
-     "scene": "Sound the horn, so that the prisoners find the car",
+     "scene": "Sound the horn, so the prisoners find the car",
      "done": true
     },
     {
@@ -13817,21 +13817,21 @@
      "file": "vo_8365d77d.wav",
      "who": "henry_methvin",
      "text": "There's a child in that car, waving at us.",
-     "scene": "People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so that nobody notices you",
+     "scene": "People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so nobody notices you",
      "done": true
     },
     {
      "file": "vo_260d5918.wav",
      "who": "clyde",
      "text": "Then wave back, Henry, or they'll wonder what's wrong with us.",
-     "scene": "People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so that nobody notices you",
+     "scene": "People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so nobody notices you",
      "done": true
     },
     {
      "file": "vo_e255a8c2.wav",
      "who": "henry_methvin",
      "text": "I can't, Mr. Barrow. My hand won't stop shaking.",
-     "scene": "People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so that nobody notices you",
+     "scene": "People are driving home from church, and the police are looking for a fast car. Drive slowly between the other cars, so nobody notices you",
      "done": true
     },
     {
@@ -13943,14 +13943,14 @@
      "file": "vo_96c569fa.wav",
      "who": "boyle",
      "text": "They've come for Ned. He was their policeman for ten years. He knew every one of their children by name.",
-     "scene": "The miners have heard that Constable Abbott is dead. They have come out of the mine and are standing on the road",
+     "scene": "The miners have heard Constable Abbott is dead. They have come out of the mine and are standing on the road",
      "done": true
     },
     {
      "file": "vo_bc91a417.wav",
      "who": "bonnie",
      "text": "Drive more slowly, Clyde. They're mourning for him. Even slower, please.",
-     "scene": "The miners have heard that Constable Abbott is dead. They have come out of the mine and are standing on the road",
+     "scene": "The miners have heard Constable Abbott is dead. They have come out of the mine and are standing on the road",
      "done": true
     },
     {
@@ -14013,42 +14013,42 @@
      "file": "vo_3a902950.wav",
      "who": "bonnie",
      "text": "I read his face, Clyde, and I got it wrong.",
-     "scene": "The police have closed the smelter road. Turn round",
+     "scene": "The police have closed the smelter road. Turn around",
      "done": true
     },
     {
      "file": "vo_b6a8d390.wav",
      "who": "ladies_0",
      "text": "Good morning! Have you had breakfast? We've made enough for everybody.",
-     "scene": "Forty armed men are having breakfast at the church. They are looking for you, but they do not recognise you. A woman is offering you food",
+     "scene": "Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food",
      "done": true
     },
     {
      "file": "vo_b29d5760.wav",
      "who": "bonnie",
      "text": "No, ma'am. That's very kind of you.",
-     "scene": "Forty armed men are having breakfast at the church. They are looking for you, but they do not recognise you. A woman is offering you food",
+     "scene": "Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food",
      "done": true
     },
     {
      "file": "vo_02e4bd84.wav",
      "who": "posse_cook",
      "text": "We're looking for a black Ford with two men and a woman in it. Have you seen it?",
-     "scene": "Forty armed men are having breakfast at the church. They are looking for you, but they do not recognise you. A woman is offering you food",
+     "scene": "Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food",
      "done": true
     },
     {
      "file": "vo_843bf923.wav",
      "who": "clyde",
      "text": "No, sir, we haven't.",
-     "scene": "Forty armed men are having breakfast at the church. They are looking for you, but they do not recognise you. A woman is offering you food",
+     "scene": "Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food",
      "done": true
     },
     {
      "file": "vo_1781ac9f.wav",
      "who": "boyle",
      "text": "I could have told them who you are. But then you'd have started shooting, and there were women and children there.",
-     "scene": "Forty armed men are having breakfast at the church. They are looking for you, but they do not recognise you. A woman is offering you food",
+     "scene": "Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food",
      "done": true
     },
     {
@@ -14286,14 +14286,14 @@
      "file": "vo_ebfdf353.wav",
      "who": "bonnie",
      "text": "There's Mama at the window, Clyde! She's already wearing her hat!",
-     "scene": "Drive past Emma's house slowly, and sound the horn, so that the police see you",
+     "scene": "Drive past Emma's house, and sound the horn, so the police see you",
      "done": true
     },
     {
      "file": "vo_d6868a1c.wav",
      "who": "clyde",
      "text": "Good. When all the police are behind us, she can leave the house.",
-     "scene": "Drive past Emma's house slowly, and sound the horn, so that the police see you",
+     "scene": "Drive past Emma's house, and sound the horn, so the police see you",
      "done": true
     },
     {
@@ -16218,21 +16218,21 @@
      "file": "vo_ef67914a.wav",
      "who": "bank_2",
      "text": "What was that noise?",
-     "scene": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+     "scene": "Go around behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
      "done": true
     },
     {
      "file": "vo_438e2285.wav",
      "who": "hamer",
      "text": "An animal. Probably an armadillo.",
-     "scene": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+     "scene": "Go around behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
      "done": true
     },
     {
      "file": "vo_92dabd03.wav",
      "who": "hamer",
      "text": "Stay where you are, and watch the road.",
-     "scene": "Go round behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
+     "scene": "Go around behind the six policemen without being heard, until you can see Ivy. Move when a truck makes a noise on the road, and stay still when it is quiet",
      "done": true
     },
     {
@@ -16337,7 +16337,7 @@
      "file": "vo_152e87e1.wav",
      "who": "hamer",
      "text": "They were supposed to meet Henry Methvin here. Barrow always goes back for people. Why didn't he stop?",
-     "scene": "The bullets in the burning car are exploding, and five policemen are lying on the ground. But Hamer is standing and looking round. Go to the water while there is smoke",
+     "scene": "The bullets in the burning car are exploding, and five policemen are lying on the ground. But Hamer is standing and looking around. Go to the water while there is smoke",
      "done": true
     },
     {

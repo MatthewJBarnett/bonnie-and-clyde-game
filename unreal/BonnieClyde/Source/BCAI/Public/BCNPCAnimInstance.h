@@ -32,6 +32,8 @@ struct FBCNPCMotion
 	bool bNear = false;
 	/** Stands or walks on their own feet. */
 	bool bOnFeet = false;
+	/** Feet hold their place and follow uneven ground. */
+	bool bFeet = true;
 	bool bLook = false;
 	/** To what they look at, from where they face. */
 	float LookYaw = 0.f;

@@ -28,7 +28,11 @@ namespace
 		bool bGamepad;
 	};
 
-	/** The keys of the game. The order is the order of the controls screen. */
+	/**
+	 * The keys of the game. The order is the order of the controls screen.
+	 * The first key of an action must be one that every MacBook has without fn: no F keys, Insert, Home, Page up or number pad, no middle button.
+	 * A second key for the same thing has a suffix of its own, because a changed key is remembered by its name.
+	 */
 	const TArray<FRow>& Rows()
 	{
 		using namespace BCInput;
@@ -36,6 +40,11 @@ namespace
 			// Always
 			{ Look, TEXT(""), ContextCommon, EPush::Mouse, EKeys::Mouse2D, false },
 			{ Look, TEXT(""), ContextCommon, EPush::Stick, EKeys::Gamepad_Right2D, true },
+			// For a hand that has no mouse
+			{ Look, TEXT(".Up"), ContextCommon, EPush::Up, EKeys::Up, false },
+			{ Look, TEXT(".Down"), ContextCommon, EPush::Down, EKeys::Down, false },
+			{ Look, TEXT(".Left"), ContextCommon, EPush::Left, EKeys::Left, false },
+			{ Look, TEXT(".Right"), ContextCommon, EPush::Right, EKeys::Right, false },
 			{ BCInput::Menu, TEXT(""), ContextCommon, EPush::Button, EKeys::Escape, false },
 			{ BCInput::Menu, TEXT(""), ContextCommon, EPush::Button, EKeys::Gamepad_Special_Right, true },
 			{ Map, TEXT(""), ContextCommon, EPush::Button, EKeys::M, false },
@@ -43,7 +52,9 @@ namespace
 			{ Journal, TEXT(""), ContextCommon, EPush::Button, EKeys::J, false },
 			{ PhotoMode, TEXT(""), ContextCommon, EPush::Button, EKeys::P, false },
 			{ PushToTalk, TEXT(""), ContextCommon, EPush::Button, EKeys::N, false },
-			{ Ping, TEXT(""), ContextCommon, EPush::Button, EKeys::MiddleMouseButton, false },
+			{ Ping, TEXT(""), ContextCommon, EPush::Button, EKeys::Five, false },
+			{ Ping, TEXT(".Mouse"), ContextCommon, EPush::Button, EKeys::MiddleMouseButton, false },
+			{ TellUs, TEXT(""), ContextCommon, EPush::Button, EKeys::I, false },
 			{ CameraMode, TEXT(""), ContextCommon, EPush::Button, EKeys::V, false },
 			{ SwitchCharacter, TEXT(""), ContextCommon, EPush::Button, EKeys::O, false },
 			{ SwitchCharacter, TEXT(""), ContextCommon, EPush::Button, EKeys::Gamepad_DPad_Down, true },
@@ -74,8 +85,10 @@ namespace
 			{ OrderPartner, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_DPad_Left, true },
 			// Weapons
 			{ Fire, TEXT(""), ContextWeapon, EPush::Button, EKeys::LeftMouseButton, false },
+			{ Fire, TEXT(".Key"), ContextWeapon, EPush::Button, EKeys::Enter, false },
 			{ Fire, TEXT(""), ContextWeapon, EPush::Button, EKeys::Gamepad_RightTrigger, true },
 			{ Aim, TEXT(""), ContextWeapon, EPush::Button, EKeys::RightMouseButton, false },
+			{ Aim, TEXT(".Key"), ContextWeapon, EPush::Button, EKeys::RightShift, false },
 			{ Aim, TEXT(""), ContextWeapon, EPush::Button, EKeys::Gamepad_LeftTrigger, true },
 			{ Reload, TEXT(""), ContextWeapon, EPush::Button, EKeys::R, false },
 			{ Reload, TEXT(""), ContextWeapon, EPush::Button, EKeys::Gamepad_DPad_Right, true },
@@ -124,10 +137,13 @@ namespace
 			{ MenuAccept, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Bottom, true },
 			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::BackSpace, false },
 			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Right, true },
-			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::PageUp, false },
+			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Comma, false },
 			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_LeftShoulder, true },
-			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::PageDown, false },
+			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Period, false },
 			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_RightShoulder, true },
+			// Beside a scene, where the weapon keys are asleep
+			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::BackSpace, false },
+			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::Gamepad_DPad_Right, true },
 		};
 		return Table;
 	}
@@ -161,6 +177,10 @@ namespace
 	bool AreActiveTogether(FName A, FName B)
 	{
 		using namespace BCInput;
+		if ((A == ContextScene && B == ContextWeapon) || (A == ContextWeapon && B == ContextScene))
+		{
+			return false;
+		}
 		return A == B || (A != ContextMenu && B != ContextMenu && !(A == ContextFoot && B == ContextVehicle) && !(A == ContextVehicle && B == ContextFoot));
 	}
 

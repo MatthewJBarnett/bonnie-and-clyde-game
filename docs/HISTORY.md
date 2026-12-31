@@ -292,6 +292,7 @@ Work, smell, sound: wheat, cattle, relief work, railroad; dust, cow chips in the
 Work, smell, sound: drilling, pipe laying, trucking, selling leases; crude oil, gas, mud, frying onions; pumps, steam boilers, hammers on pipe, engines all night.
 
 ### Jobs for the builders
+All ten are built since 31 December 2026 (docs/unreal/buildings.md, "Places of history"); none has been seen in Unreal yet.
 | Job | Where | What |
 |---|---|---|
 | Kilgore derricks | x 900 to 1040, z 730 to 930 | 10 to 12 `oil_derrick` with `pump_jack` in yards and gaps behind Main Street, Derrick Street and Drillers Row; two `gas_flare` at the edge |
@@ -306,7 +307,7 @@ Work, smell, sound: drilling, pipe laying, trucking, selling leases; crude oil, 
 | Gibsland shops | six of the thirteen lots `feed_store` | other trades, list above |
 
 ## 7. Still open for the owner
-1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign has to be painted again. Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
+1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign is painted (31 December). Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
 2. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
 
 [W]: https://en.wikipedia.org/wiki/Bonnie_and_Clyde

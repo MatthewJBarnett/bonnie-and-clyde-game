@@ -177,6 +177,15 @@ def laundry_line(b):
     cloth(-2.2, 1.45, 1.25, -.28, 'canvas_b', 1); cloth(-.55, .85, .8, -.28, 'curtain', 2, shirt); cloth(.5, .8, .78, -.28, 'canvas', 3, shirt); cloth(1.45, .30, .95, -.28, 'sign_blue', 4); cloth(1.78, .30, .95, -.28, 'sign_blue', 4.3)
     cloth(-2.1, .5, .55, .28, 'curtain', 5); cloth(-1.4, .5, .55, .28, 'canvas_b', 6); cloth(-.6, 1.5, 1.2, .28, 'canvas_b', 7); cloth(1.2, .75, .75, .28, 'sign_red', 8, shirt)
 
+def washtub_yard(b):
+    """A galvanized tub on a bench, a washboard, a bucket."""
+    for y in (-.17, .17): b.mat('oldwood').box((0, y, .45), (1.05, .30, .035), rot=.01, ch=.004)
+    [T(b, (sx * .42, sy * .24, 0), (sx * .40, sy * .20, .44), .055, .055, 'oldwood') for sx in (-1, 1) for sy in (-1, 1)]; [T(b, (sx * .41, -.24, .16), (sx * .41, .24, .16), .03, .06, 'oldwood') for sx in (-1, 1)]
+    o = (-.06, 0, .468); b.mat('galv').lathe([(0, .006), (.27, 0), (.285, .02), (.335, .27), (.350, .275), (.350, .295), (.330, .292), (.278, .03), (0, .026)], o, Z, seg=30); b.lathe([(.304, .10), (.312, .108), (.306, .116)], o, Z, seg=30); b.mat('mirror_black').cyl((-.06, 0, .66), (-.06, 0, .665), .318, seg=30)
+    for s in (-1, 1): b.mat('railside').tube([(-.06 + s * .335, -.07, .70), (-.06 + s * .385, -.06, .72), (-.06 + s * .385, .06, .72), (-.06 + s * .335, .07, .70)], .007)
+    b.at(.03, .10, .56, rx=-.35); b.mat('oldwood'); [b.box((s * .15, 0, .16), (.03, .025, .62), ch=.003) for s in (-1, 1)]; b.box((0, 0, .42), (.30, .02, .10), ch=.003); b.mat('galv').grid(lambda u, v: ((u - .5) * .28, -.008 - .006 * math.sin(v * 2 * pi * 14), .02 + .34 * v), 2, 110, two=True, wu=.28, wv=.4); b.pop()
+    b.mat('galv').lathe([(0, .01), (.10, 0), (.14, .25), (.147, .25), (.147, .262), (.134, .255), (.097, .012), (0, .02)], (.74, -.12, 0), Z, seg=22); b.mat('railside').tube([(.60, -.12, .25), (.62, -.16, .12), (.74, -.27, .06), (.86, -.16, .12), (.88, -.12, .25)], .004)
+
 def flag_48(b):
     """The flag of forty-eight stars, for the poles of public houses: origin at the foot of kit piece flag_pole_roof, wind from the south."""
     L, H, z0 = 2.5, 1.5, 4.35; g = lambda x, z: V((.06 + x * .97, .16 * math.sin(x * 2.6) * min(1, x * 1.4) + .03 * math.sin(x * 7 + z * 3), z0 + H * z - .10 * x * x))
@@ -196,5 +205,6 @@ ITEMS = dict(
     magnolia_foot=(magnolia_foot, dict(views=VIEW(60, -5), target=3000, ground=None, surfaces='buildings/materials.json', tags=['landmark', 'building', 'distant'], notes='Core of floors 1 to 3 of dallas_magnolia. Always loaded.')), court_turret=(court_turret, dict(views=VIEW(17, 8), target=50000, surfaces='buildings/materials.json', tags=['building'], notes='Corner tower of the Dallas courthouse; slot stone takes the colour of the house.')),
     court_gable=(court_gable, dict(views=[((-8, -16, 4), (0, 0, 6.5), 36)], target=60000, surfaces='buildings/materials.json', tags=['building'], notes='Entrance and gable of the Dallas courthouse, 1.15 m deep.')),
     mud_ruts=(mud_ruts, dict(views=[((-3, -7, 2.2), (0, 0, 0), 36)], target=24000, mud=.05, dust=.1, ground=None, tags=['ground', 'modular'], notes='Wheel tracks, 10 m along Y.')),
+    washtub_yard=(washtub_yard, dict(views=[((-1.3, -2.4, 1.4), (.1, 0, .45), 40)], target=26000, mud=.3, tags=['yard', 'metal'], notes='Tub, bench, washboard, bucket.')),
     laundry_line=(laundry_line, dict(views=[((-2.2, -5.2, 1.7), (0, 0, 1.2), 34)], target=24000, mud=.3, dust=.2, surfaces='buildings/materials.json', tags=['yard', 'cloth'], notes='5 m, washing on two ropes.')),
     flag_48=(flag_48, dict(views=[((-2, -6, 4.6), (1.2, 0, 5.0), 45)], target=8000, mud=.1, dust=.1, ground=None, surfaces='buildings/materials.json', tags=['civic', 'cloth'], notes='Stands with flag_pole_roof.')))

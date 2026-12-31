@@ -26,7 +26,7 @@ b [1933-04] I read your poem in the newspaper. I liked it, but it made me sad.
 + sm_moonshine_sugar You found that sugar for us. I can bake pies again.
 > lucille_broussard Lucille Broussard won the pie contest, and she says she uses shortening. That's a lie.
 > ivy_methvin [1934-03] Ivy Methvin never has any money, but he paid me with a five-dollar bill last week. Who gave it to him?
-! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his grey hat.
+! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his gray hat.
 ? item apple 4 | I want to bake a better pie than Lucille Broussard. Could you bring me four good apples? | This is the best one I've made. I'm taking it to the church supper, so Lucille has to taste it.
 q If a family starts buying more sandwiches than they can eat, I know they're hiding somebody.
 ! lore trust:35 | Lucille's own mother gave me the recipe that won the pie contest. It says butter. Lucille has told everybody it's shortening for six years. I can't say so, because then she'd know who told me.
@@ -79,7 +79,7 @@ p [1934-03] Some policemen came to the house. They were very polite, and they as
 q [1934-03] Do you always take the same road here? You ought to change it sometimes. I'm only saying.
 > frank_hamer [1934-03] A man in a gray hat came to see me. He said he wanted to buy a hog. He only asked about Henry.
 > ava_methvin My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbors don't start asking why.
-! blackmail about:ivy_methvin search:methvin_farm | [1934-03] A letter hidden in a boot, with the seal of the State of Texas: "In return for the father's help, the State will look favourably on a pardon for the son." The space for the date is empty.
+! blackmail about:ivy_methvin search:methvin_farm | [1934-03] A letter hidden in a boot, with the seal of the State of Texas: "In return for the father's help, the State will look favorably on a pardon for the son." The space for the date is empty.
 ? money 10 | Could you lend me ten dollars? It's for Ava's teeth. | Thank you. Be careful on the road, both of you.
 w Sit down, sit down. Any friend of Henry's is welcome here.
 m The truck's broken again, so I've got no work today.
@@ -124,7 +124,7 @@ g Are you folks only passing through? I hope so.
 w I'm going to look the other way for five minutes. You should leave in that time.
 c This is a small town, and I know every car in it. I noticed yours right away.
 m I always have my coffee here at this hour. It's early for strangers to be on the road.
-n Only the doctor drives around here this late. Is somebody ill?
+n Only the doctor drives around here this late. Is somebody sick?
 r Tire tracks last a long time in this red clay. I can follow any car after a rain.
 h I don't run after people in this heat. I wait in the shade by the bridge, because they all have to cross it.
 f You can't see ten yards in this fog. Drive slowly, or you'll end up in the bayou.
@@ -211,7 +211,7 @@ g I don't know your faces. Where have you come from?
 g That's a hat from Dallas. What brings you all the way to Gibsland?
 w The sheriff asked me about your car. I told him it was blue. I know it isn't.
 c I'm going to tell the sheriff that you were here.
-m The post came at six. I already know who's had a letter.
+m The mail came at six. I already know who got a letter.
 n I wasn't watching you. I was only closing the curtain.
 o The sugar's five cents a pound. Did you hear that Mrs. Pettigrew's having a baby?
 r Everybody comes in here when it rains, and they all talk. I hear a lot that way.
@@ -221,9 +221,9 @@ t I know what you did, and I won't tell anybody. For once I mean it.
 k I love to talk about other people, but I can't talk about that killing. It made me sick.
 p A man gave me a telephone number to call if I saw you. I'll say I lost it. Go quickly.
 q My nephew Nate? He's in the army. I haven't heard from him lately. Why do you ask?
-+ sm_bounty_bayou_keeps The newspaper says nobody called Broussard was ever found in the bayou. I've framed it.
++ sm_bounty_bayou_keeps The newspaper says nobody named Broussard was ever found in the bayou. I've framed it.
 > ivy_methvin [1934-03] Ivy Methvin gets letters from the State of Texas. I only looked at the envelope, but I'd like to know why.
-> axel_larsen Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he's never posted a letter.
+> axel_larsen Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he\'s never mailed a letter.
 ! lore trust:35 | The soldier they're looking for in the bayou is my nephew Nate. I gossip about everybody else, so nobody asks about my own family.
 ? item chocolates 1 | I'd like Mr. Lemoine at the bank to think somebody's courting me. Could you bring me a box of chocolates with a ribbon? | I opened it right in front of the bank, and he looked. Thank you. You can have a stamp for free.
 
@@ -237,7 +237,7 @@ g I'm Della Bright. I sew and mend clothes. Do you need something fixed?
 g Did the mining company send you? If it did, please leave.
 w Sit down. That was my brother's chair, but you may use it.
 c I have nothing more to say to you.
-m The post comes at nine. I'm waiting for a letter from the miners in Joplin.
+m The mail comes at nine. I'm waiting for a letter from the miners in Joplin.
 n I'm sewing late, because this dress has to be finished tomorrow.
 o Hold out your arm, please. This sleeve is too short, but I can let it down.
 r My brother coughed worst in wet weather. I think of him when it rains.
@@ -277,7 +277,7 @@ q [1934-03] The State of Texas has bought the debts of two farmers here, John Av
 > lucille_broussard Somebody gave Madame Broussard chocolates. I was jealous. Then I saw the receipt, and she had bought them herself.
 ! blackmail about:frank_hamer trust:40 | [1934-03] I have seen the letters. Texas will pay John Averill's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.
 ! robbery gibsland_bank overhear:gibsland_cafe | Lemoine is terrified of thunder. When there's a storm he shuts himself in the vault, and the money is left in the drawers at the counter.
-? letter leland_frye | I play chess by post with Mr. Frye at the bank in Grapevine, but the post takes nine days. Could you bring him my next move? | He took my knight! I did not see that coming. I must think about my answer.
+? letter leland_frye | I play chess by mail with Mr. Frye at the bank in Grapevine, but the mail takes nine days. Could you bring him my next move? | He took my knight! I did not see that coming. I must think about my answer.
 p The sheriff is asleep on the other side of that wall. I can hear him snore. You should go now.
 q When there is a storm, I am not at my desk. I would rather not say where I am.
 
@@ -302,8 +302,8 @@ t That was good work. Thank you.
 k I knew him. Go away from my mill.
 p Hide behind the green wood. The dogs can't smell you there, because of the resin.
 q I buy a stamp every Saturday to write to my brother. I never know how to begin.
-> anton_lindqvist There is a tailor in Dallas called Anton. He is my brother. If you see him, tell me how he is.
+> anton_lindqvist There is a tailor in Dallas named Anton. He is my brother. If you see him, tell me how he is.
 > stan_kowalski Kowalski, the miner, writes to me every month. He wants my men to start a union. I think he is right.
 ! lore search:lumber_mill | In a cigar box by Axel's bed: two hundred and eight unused stamps and a letter he began four years ago. "Dear Anton, I was not the one who told Signe."
-? item coffee 2 | We have no coffee left. The cook makes it from acorns, and the men are angry. Can you bring two tins? | This is real coffee. Thank you.
+? item coffee 2 | We have no coffee left. The cook makes it from acorns, and the men are angry. Can you bring two cans? | This is real coffee. Thank you.
 `);

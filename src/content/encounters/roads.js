@@ -26,7 +26,7 @@ enc('haskell_west','The Haskells Go West',W('road',['oklahoma'],{hours:[7,18],we
  ...fork('The Haskells need water and money.',
   ['water','Fill their radiator',{sympathy:2},[act('jalopy','Pour water into the radiator','Fill the radiator slowly',5),say('ames: She\'s running! We can get to the next town now.','ruth: Thank you. I was afraid we\'d have to leave the car here and walk.')]],
   ['money','Give them ten dollars',{money:-10,sympathy:4},[say('ames: We can\'t take your money.','ruth: Yes, we can, Ames. That\'s gasoline for four days. Thank you.')]],
-  ['clock','Buy the clock for twenty dollars, and leave it with them',{money:-20,sympathy:5,flags:{enc_haskell_clock:true}},[say('gran: Twenty dollars? It isn\'t worth five!','ruth: They don\'t want to take it with them, Mother. They\'re giving us the money and leaving you the clock.','gran: Then I\'ll look after it for you, and you can have it back whenever you ask.')]]),
+  ['clock','Buy the clock for twenty dollars, and leave it with them',{money:-20,sympathy:5,flags:{enc_haskell_clock:true}},[say('gran: Twenty dollars? It isn\'t worth five!','ruth: They don\'t want to take it with them, Mother. They\'re giving us the money and leaving you the clock.','gran: Then I\'ll take care of it for you, and you can have it back whenever you ask.')]]),
  on(say('ames: Our name is Haskell. We\'re from Boise City. If you ever come to California, look for us.'),{flags:{enc_haskell_met:true}})],{weight:4,once:true}),
 enc('haskell_back','The Haskells Come Back',W('road',['oklahoma'],{hours:[7,19],months:[10,11,12,1,2]}),
  [ped('ruth','woman_town','Ruth Haskell'),ped('ames','farmer','Ames Haskell',n('ruth',2,1),{behavior:'sit'}),car('jalopy','ford_model_t',n('ruth',4,-1,{snap:'road'}))],[
@@ -36,7 +36,7 @@ enc('haskell_back','The Haskells Come Back',W('road',['oklahoma'],{hours:[7,19],
  ...fork('The Haskells have no work and nowhere to live.',
   ['camp','Take them to June Hadley\'s relief camp',{sympathy:3,flags:{enc_haskell_camp:true}},[talk(to('relief_camp','Lead the Haskells to the relief camp'),'ames: You drive ahead. We\'ll follow your tail light.'),say('ruth: They\'ve given us a tent with a wooden floor, and there\'s soup. We can stay until Ames finds work.')]],
   ['nora','Send them to Nora Lyle\'s diner, which needs a dishwasher',{sympathy:2,opinion:{nora_lyle:6},flags:{enc_haskell_diner:true}},[say('ruth: I\'ll take it. I can start tonight. Thank you!')]],
-  ['fifty','Give them fifty dollars for a tent and tools, so they can work in California',{money:-50,sympathy:6,flags:{enc_haskell_fifty:true}},[say('ames: I said I\'d never go back there.','ruth: That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car round!')]])],{weight:5,once:true,requires:{flags:{enc_haskell_met:true}}}),
+  ['fifty','Give them fifty dollars for a tent and tools, so they can work in California',{money:-50,sympathy:6,flags:{enc_haskell_fifty:true}},[say('ames: I said I\'d never go back there.','ruth: That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car around!')]])],{weight:5,once:true,requires:{flags:{enc_haskell_met:true}}}),
 enc('haskell_letter','A Postcard from the Haskells',W('road',['oklahoma','texas','arkansas'],{near:['state_line_store','drive_diner'],hours:[7,18]}),
  [res('earl','worker','Earl Dunaway','earl_dunaway')],[
  go('earl','Talk to Earl Dunaway, who is running after you'),
@@ -117,7 +117,7 @@ enc('felled_tree','The Tree Across the Road',W('road',['louisiana','arkansas','m
 enc('lamp_man','The Old Man\'s Warning',W('road',['louisiana','arkansas','missouri'],{night:true}),
  [ped('caller','farmer','Man with a lantern'),prop('lamp','lantern',n('caller',1,0))],[
  go('caller','Talk to the old man with the lantern. You have met him before'),
- say('caller: Turn around! There\'s a roadblock behind the bend, with eight policemen and a chain across the road!','caller: They made me come and hold the lantern for them. I said I had to fetch some oil, so I could warn you.','caller: You let me go that night at the tree, and now we\'re even. Turn off your lights and go back.'),
+ say('caller: Turn around! There\'s a roadblock around the bend, with eight policemen and a chain across the road!','caller: They made me come and hold the lantern for them. I said I had to go get some oil, so I could warn you.','caller: You let me go that night at the tree, and now we\'re even. Turn off your lights and go back.'),
  on(to(n('caller',-160,120),'Turn around and drive back without lights',{radius:60}),{sympathy:1})],{once:true,requires:{flags:{enc_lamp_man:true},afterDay:day(1933,3,1)}}),
 // 13: Hamer
 enc('cold_camp','Hamer\'s Camp',W('wild',['texas','louisiana','oklahoma','missouri','arkansas'],{hours:[4,7]}),
@@ -126,7 +126,7 @@ enc('cold_camp','Hamer\'s Camp',W('wild',['texas','louisiana','oklahoma','missou
  act('fire','Feel the ashes','Search the camp. The ashes are still warm',3),
  act('seat','Look at the ground','Look at the footprints. One man in large boots sat here for hours and watched the road',3),
  get(['cup'],'Pick up the cup'),
- act('seat','Look under the crate','Pick up what lies under the crate. It is a cigarette end of yours, from your last camp',2),
+ act('seat','Look under the crate','Pick up what lies under the crate. It is a cigarette butt of yours, from your last camp',2),
  ...fork('Frank Hamer was here last night. You slept just over that hill, and he is following you.',
   ['leave','Put the cup back, so he does not know you were here',{flags:{enc_hamer_cup:true}},[act('seat','Set the cup down','Put the cup back where it was',1)]],
   ['note','Leave a quarter in the cup, so he knows you were here',{fame:1,flags:{enc_hamer_note:true}},[act('seat','Put a quarter in the cup','Leave the quarter for Hamer',1)]],

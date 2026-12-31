@@ -66,6 +66,8 @@ public:
 	virtual int32 GetMaxSeats() const override { return FMath::Min<int32>(6, Shared.Chairs); }
 	virtual int64 GetBuyIn() const override { return Request.Stake > 0 ? Request.Stake : 0; }
 	virtual FString GetHelp(bool bGamepad) const override;
+	/** For a friend without the money to sit down, or without a chair. */
+	virtual FString GetHelpPrompt() const override { return IsBetting() ? FString(TEXT("Read their faces")) : FString(); }
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;
 
@@ -78,6 +80,7 @@ protected:
 	virtual void OnDeadline() override { EndGame(); }
 	virtual void CosmeticTick(float DeltaSeconds) override;
 	virtual void MarkState() override;
+	virtual float OnHelped(const FString& Name) override;
 	virtual int32 GetChair(int32 Seat) const override;
 
 private:

@@ -36,7 +36,7 @@ back('nance_boots','wages','mixed',2,'house:nance:short|owing',90,'One Pair of B
 back('maddern_share','wages','mixed',2,'house:maddern:short|owing|gone',90,'Paid in Shares',['kilgore_field','kilgore_saloon','kilgore_bank'],DAY,
  [ped('pete','worker','Pete Maddern')],[
  go('pete','Talk to the oil worker with a printed certificate'),
- say("pete: Would you buy this from me? It's a share in an oil well. It says forty dollars on it.","pete: I work on the oil field. Robbers got our payroll, so the boss paid us in shares instead. But no store will take them, and I haven't eaten since yesterday."),
+ say("pete: Would you buy this from me? It's a share in an oil well. It says forty dollars on it.","pete: I work in the oil field. Robbers got our payroll, so the boss paid us in shares instead. But no store will take them, and I haven't eaten since yesterday."),
  ...fork('Pete Maddern needs money for food.',
   ['buy','Buy his share for ten dollars',{money:-10,sympathy:2,flags:MEND},[say("pete: Ten dollars! Thank you. I hope they find oil and you get rich.","pete: I'm going straight to the diner.")]],
   ['eat','Buy him a sandwich',{money:-1,sympathy:2},[say("pete: Thank you. If this well ever makes money, I'll buy you a steak.")]]),stay(1)],
@@ -73,13 +73,13 @@ back('haskew_jar','savings','mixed',2,'house:haskew:short|owing',70,'The Buried 
  say("orrin: Don't shoot! I'm only looking for my own money.","orrin: The bank here was robbed, so I took out what I had left and buried it in a jar. That was last week, and now I can't find the place. I've dug nine holes."),
  ...fork('By the fence post there is a patch where the grass is newer.',
   ['dig','Help him dig by the fence post',{sympathy:3,flags:MEND},[actAt(n('orrin',5,3),'Dig','Dig by the fence post, where the grass is newer',6),say("orrin: That's it! That's my jar! Nineteen dollars, and it's all there.","orrin: Thank you. I'll draw myself a map this time.")]],
-  ['keep','Find the jar and keep the money',{money:19,sympathy:-4,flags:WORSE},[actAt(n('orrin',5,3),'Dig quietly','Dig by the fence post without letting him see',6),say("orrin: Did you find anything over there?","orrin: No? Then I'll go on digging. That's all the money I have.")]],
+  ['keep','Find the jar and keep the money',{money:19,sympathy:-4,flags:WORSE},[actAt(n('orrin',5,3),'Dig quietly','Dig by the fence post without letting him see',6),say("orrin: Did you find anything over there?","orrin: No? Then I'll keep digging. That's all the money I have.")]],
   ['bank','Tell him to put his money back in the bank',{sympathy:1},[say("orrin: They were robbed once, and they'll be robbed again. I'd sooner dig.")]]),stay(1)],
  'After the bank was robbed, Orrin Haskew buried his money and could not find it.');
 back('vance_apples','savings','grim',3,'house:vance:short|owing|gone',120,'The Bank Teller',['dallas_court','dallas_bank','dallas_cafe'],{hours:[9,17]},
  [ped('ted','man_town','Theodore Vance'),prop('box','crate',n('ted',1,0))],[
  go('ted','Talk to the man in a good suit who is selling apples'),
- say("ted: Apples, five cents each. Would you like one?","ted: I was a teller at the Merchants Bank for fourteen years. A robber pointed a gun at me and I gave him the money, as the bank's rules say I must.","ted: Afterward the bank said I'd handed it over too quickly, and that I must have been helping him. So they fired me."),
+ say("ted: Apples, five cents each. Would you like one?","ted: I was a teller at the Merchants Bank for fourteen years. A robber pointed a gun at me and I gave him the money, the way the bank's rules say to.","ted: Afterward the bank said I'd handed it over too quickly, and that I must have been helping him. So they fired me."),
  ...fork('Theodore Vance did nothing wrong. You were there.',
   ['letter','Write to the bank that he had nothing to do with it, and sign it',{sympathy:3,flags:MEND},[actAt(n('ted',1,.5),'Write the letter on the crate','Write a letter to the Merchants Bank',5),say("ted: This says you were the robbers. Is that your real name?","ted: I ought to call the police. But this letter will get me my job back. Take an apple, and go before I change my mind.")]],
   ['buy','Buy the whole crate',{money:-3,sympathy:2,items:{apple:3},flags:MEND},[say("ted: All of them? That's sixty-one apples, so three dollars and five cents. Three dollars will do. Thank you.")]],
@@ -91,7 +91,7 @@ back('unger_truck','savings','grim',2,'house:unger:owing|gone',160,'The Organ St
  say("peter: We're leaving for California. Everything we own is on this truck, except the organ. It's too heavy, and the rear spring would break.","lise: We stayed here through the drought and the dust storms. Then the bank was robbed, and all our savings were in it. Now we can't buy seed.","lise: My mother brought that organ from Russia on a ship. I don't know what to do with it."),
  ...fork('The Ungers lost their savings when the bank in Boise City was robbed.',
   ['tie','Help them load the organ, and pay for a stronger spring',{money:-25,sympathy:4,flags:MEND},[act('organ','Lift the organ','Take one end of the organ',6),say("peter: That will hold. We'll have the new spring put on in town.","lise: Thank you. My mother would have been so glad.")]],
-  ['church','Promise to take the organ to the church',{sympathy:2},[say("lise: Then people will sing with it. That's better than leaving it by the road.","lise: Tell them that the F key sticks.")]],
+  ['church','Promise to take the organ to the church',{sympathy:2},[say("lise: Then people will sing with it. That's better than leaving it by the road.","lise: Tell them the F key sticks.")]],
   ['stay','Give them enough money to stay for another year',{money:-150,sympathy:6,fame:1,flags:MEND},[say("peter: A hundred and fifty dollars? We could buy seed with that. We could stay.","lise: Turn the truck around, Peter. We're going home.")]]),stay(1)],
  'The Ungers lived through drought and dust storms. They lost their savings in a bank robbery.');
 
@@ -109,7 +109,7 @@ back('strand_watched','docked','mixed',3,'house:strand:short|owing',110,'The Sus
  [ped('ida','woman_town','Ida Strand'),ped('cop','deputy','Officer Beal',n('ida',14,3))],[
  go('ida','Talk to the woman who is being followed by a policeman'),
  say("ida: Please don't look around. Is that policeman still behind me?","ida: I keep the books at the jeweler's. It was robbed, and the robbers knew which drawer the diamonds were in. So the police think I told them.","ida: I didn't tell anybody. But he follows me everywhere, and my boss has cut my pay."),
- ...fork('Nobody told you which drawer it was. You saw it through the shop window.',
+ ...fork('Nobody told you which drawer it was. You saw it through the store window.',
   ['tell','Tell the policeman how the robbers knew, as if you had heard it somewhere',{sympathy:2,heat:.5,flags:MEND},[go('cop','Go to Officer Beal'),act('cop','Talk to Officer Beal','Tell him that the drawer can be seen from the street',4),say("cop: You can see that drawer through the window, in the mirror? Then Miss Strand had nothing to do with it. I'll stop following her.","cop: How do you know that, by the way?"),go('ida','Go back to Ida Strand'),say("ida: He's leaving! He even tipped his hat to me. Thank you.")]],
   ['walk','Walk with her',{sympathy:1},[talk(take('ida','platte_doctor','Walk Ida Strand to the drugstore',{onFoot:true}),"ida: Thank you for walking with me. The neighbors have stopped talking to me since that policeman started following me.")]],
   ['guess','Tell her which drawer it was',{sympathy:-1,flags:{rip_told:true,...WORSE}},[say("ida: Yes, the second one from the left. But I never told you that.","ida: You're the robbers. I've lost half my pay because of you. Go away, before I call that policeman.")]])],
@@ -137,16 +137,16 @@ back('tolbert_plate','docked','mixed',2,'house:tolbert:short|owing',70,'Paid in 
  say("ray: Please come in and eat! I'm the cook here, and we need customers.","ray: The diner was robbed, and the owner can't pay me. She gives me eggs instead of wages. If I bring in six cars today, she can buy flour and bread."),
  ...fork('The diner is empty.',
   ['eat','Order two full meals',{money:-6,sympathy:2,items:{blue_plate:2},flags:MEND},[say("ray: Two blue plates, coming up! And you gave me six dollars. I can pay for the flour now. Thank you!")]],
-  ['flag','Help him to stop cars',{sympathy:2,flags:MEND},[actAt(n('ray',6,0,{snap:'road'}),'Wave','Wave at the cars until one stops',6),say("ray: He stopped right away! He put his hands up when he saw you, but he says he'll have the steak.")]]),stay(1)],
+  ['flag','Help him stop cars',{sympathy:2,flags:MEND},[actAt(n('ray',6,0,{snap:'road'}),'Wave','Wave at the cars until one stops',6),say("ray: He stopped right away! He put his hands up when he saw you, but he says he'll have the steak.")]]),stay(1)],
  'After the diner was robbed, Ray Tolbert was paid in eggs.');
 
 // ------------------------------------------------------------ somebody who was somebody's
 back('merriwether_bearers','death','grim',3,'house:merriwether:bereaved',20,'One Man Short',['gibsland_church','gibsland_cafe'],DAY,
  [ped('deacon','preacher','Deacon Ephraim Hall'),ped('esther','woman_town','Esther Merriwether',n('deacon',4,1)),ped('one','farmer','A bearer',n('deacon',-2,2)),ped('two','worker','A bearer',n('deacon',-3,2)),prop('box','crate',n('deacon',-3,0))],[
- go('deacon','Talk to the people standing round a coffin'),
+ go('deacon','Talk to the people standing around a coffin'),
  say("deacon: Friend, could you help us? We need six men to carry this coffin to the churchyard, and we only have five.","deacon: This is Otis Merriwether. He drove deliveries for the cafe. Somebody shot him in the street, and nobody knows why.","esther: He was my husband. When he didn't come home that night, I thought he was only late."),
  ...fork('You shot Otis Merriwether. Nobody here knows it.',
-  ['carry','Help to carry the coffin',{sympathy:2},[act('box','Take the handle','Take the sixth handle',3,{onFoot:true}),talk(actAt(n('deacon',30,6),'Set the coffin down','Carry Otis Merriwether to the gate of the churchyard',3,{onFoot:true}),'deacon: Walk slowly, please, all together.',"one: Otis still owed me a dollar. I wish he was here to owe it to me."),say("esther: Thank you for helping us. You didn't even know him.")]],
+  ['carry','Help carry the coffin',{sympathy:2},[act('box','Take the handle','Take the sixth handle',3,{onFoot:true}),talk(actAt(n('deacon',30,6),'Set the coffin down','Carry Otis Merriwether to the gate of the churchyard',3,{onFoot:true}),'deacon: Walk slowly, please, all together.',"one: Otis still owed me a dollar. I wish he was here to owe it to me."),say("esther: Thank you for helping us. You didn't even know him.")]],
   ['money','Give his widow fifty dollars',{money:-50,sympathy:1,flags:MEND},[say("esther: Fifty dollars! Did you know my husband?","esther: You won't look at me. You know something about how he died. Please tell me.")]],
   ['go','Say that you cannot',{},[say("deacon: Then we'll wait for somebody else. Good day.")]]),stay(2)],
  'Otis Merriwether drove deliveries for the cafe at Gibsland. He was shot in the street, and his wife never learned why.');
@@ -155,7 +155,7 @@ back('ames_cap','death','grim',3,'house:ames:kin',190,"The Ice Wagon",['dallas_s
  go('hal','Talk to the driver of the ice wagon'),
  say("hal: Whoa! Sorry about the horse. He isn't used to me yet.","hal: This was my brother Wendell's ice wagon. He was shot dead on a street corner here in Dallas, and he'd done nothing to anybody. I was a bricklayer in Tulsa, and I came to take over his work.","hal: I don't know his customers. But the horse still stops at every house where Wendell delivered, so I just follow the horse."),
  ...fork('You killed Wendell Ames. His brother is wearing his cap.',
-  ['round','Help him to deliver the ice',{sympathy:3},[talk(take('hal','dallas_market','Walk with Hal Ames and the ice to the market'),"hal: Wendell had coffee at this house every morning. The lady here cried when she saw me in his cap.","hal: I didn't see him often enough. I was always going to visit in the spring.")]],
+  ['round','Help him deliver the ice',{sympathy:3},[talk(take('hal','dallas_market','Walk with Hal Ames and the ice to the market'),"hal: Wendell had coffee at this house every morning. The lady here cried when she saw me in his cap.","hal: I didn't see him often enough. I was always going to visit in the spring.")]],
   ['feed',"Give him money to feed the horse through the winter",{money:-30,sympathy:3,flags:MEND},[say("hal: Thirty dollars? Why would you do that? You don't even buy ice from me.","hal: You won't say. I'll take it for the horse. But I'd like to know why.")]],
   ['tell','Tell him that you killed his brother',{flags:{rip_told:true,...WORSE},heat:1},[say("hal: You killed Wendell?","hal: He never hurt anybody in his life. He was only standing on that corner.","hal: Get away from me. I'm going to the police.")]]),stay(1)],
  "Hal Ames took over the ice wagon after his brother Wendell was killed.");
@@ -164,8 +164,8 @@ back('nance_pails','death','mixed',3,'house:nance:bereaved|kin',130,'Forty Dinne
  go('merle','Talk to the woman in black with a cart full of lunch pails'),
  say("merle: I sell dinners to the men at the cement works, eleven cents each. I have forty to deliver before noon.","merle: My husband Elbert worked there. He was shot, and they never found out who did it. I had no money, so I started cooking for the men he worked with."),
  ...fork('You killed Elbert Nance. The cart is heavy, and the road goes uphill.',
-  ['push','Push the cart to the cement works for her',{sympathy:3,flags:MEND},[talk(take('merle','cement_works','Take the dinners to the cement works',{onFoot:true}),"merle: For a month I looked at every stranger and wondered if it was him who killed Elbert. I had to stop. I have work to do."),on(say("merle: Thank you. Take one of these. I always make one too many, because I still count one for Elbert."),{items:{sandwich:1}})]],
-  ['buy','Buy twenty dinners for the men at the gate',{money:-3,sympathy:3,flags:MEND},[say("merle: Twenty! They'll want to know who paid for them. What's your name?","merle: You don't want to say. Then I'll tell them that they're from Elbert.")]]),stay(1)],
+  ['push','Push the cart to the cement works for her',{sympathy:3,flags:MEND},[talk(take('merle','cement_works','Take the dinners to the cement works',{onFoot:true}),"merle: For a month I looked at every stranger and wondered if he was the one who killed Elbert. I had to stop. I have work to do."),on(say("merle: Thank you. Take one of these. I always make one too many, because I still count one for Elbert."),{items:{sandwich:1}})]],
+  ['buy','Buy twenty dinners for the men at the gate',{money:-3,sympathy:3,flags:MEND},[say("merle: Twenty! They'll want to know who paid for them. What's your name?","merle: You don't want to say. Then I'll tell them they're from Elbert.")]]),stay(1)],
  'Merle Nance began to sell dinners at the cement works after her husband was killed.');
 back('inman_benefit','death','mixed',2,'house:inman:bereaved|kin',60,'A Dance for the Widow',['kilgore_saloon','kilgore_field'],EVE,
  [ped('fid','man_town','A man with a fiddle'),ped('hat','woman_town','A girl with a hat',n('fid',3,0)),ped('opal','woman_town','Winnie Inman',n('fid',6,2),{behavior:'sit'})],[
@@ -196,7 +196,7 @@ back('sallee_dog','death','grim',2,'house:sallee:bereaved|kin',40,"Irvin Sallee'
 back('boggs_cans','death','grim',2,'house:boggs:bereaved|kin',150,'Six Cans on a Wall',['joplin_quarry','commerce_mine'],DAY,
  [ped('lee','drifter','Lee Boggs',null,{weapon:'revolver'}),prop('wall','crate',n('lee',12,0))],[
  go('lee','Talk to the young man who is shooting at cans',{radius:10}),
- say("lee: Stand back! I don't always hit what I aim at.","lee: Somebody shot my brother Thurman. He worked with explosives at the quarry for nineteen years, and then a man with a pistol killed him. So I bought a gun, and I'm going to find that man and shoot him.","lee: You look as if you know about guns. I haven't hit one can yet. What am I doing wrong?"),
+ say("lee: Stand back! I don't always hit what I aim at.","lee: Somebody shot my brother Thurman. He worked with explosives at the quarry for nineteen years, and then a man with a pistol killed him. So I bought a gun, and I'm going to find that man and shoot him.","lee: You look like you know about guns. I haven't hit one can yet. What am I doing wrong?"),
  ...fork('You killed Thurman Boggs. His brother does not know it.',
   ['take','Buy the pistol from him for thirty dollars',{money:-30,sympathy:4,flags:MEND},[say("lee: Thirty? I only paid eight for it.","lee: You don't think I could shoot a man. I don't think so either. All right, take it. I'll send the money to my mother.")]],
   ['teach','Teach him to shoot',{sympathy:-1,flags:WORSE},[act('lee','Correct his grip','Show him how to hold the gun',5),say("lee: I hit it! Did you see that?","lee: Thank you. Now I can go and look for the man who killed Thurman.")]],
@@ -208,7 +208,7 @@ back('whitcomb_keys','death','grim',2,'house:whitcomb:bereaved|kin',120,'Forty K
  go('nan','Talk to the woman with the ring of keys'),
  say("nan: I'm the new porter at the Crystal Hotel, and I don't know which key opens which door. There are forty of them.","nan: My husband Edgar was the porter before me. Somebody fired a gun in the street, and the bullet hit him. He was the only one who knew the keys, and he never wrote it down.","guest: Ma'am, please. My shoes are locked in that room."),
  ...fork('You fired the shot that killed Edgar Whitcomb. One of his keys has a red thread tied to it.',
-  ['try','Help her to try the keys',{sympathy:3},[act('nan','Try the next key','Go through the keys with her',7),say("nan: That one's the cellar, and that one's the linen closet. The one with the red thread doesn't fit anything here.","nan: Oh, I know what it is. It's the key to our own house.")]],
+  ['try','Help her try the keys',{sympathy:3},[act('nan','Try the next key','Go through the keys with her',7),say("nan: That one's the cellar, and that one's the linen closet. The one with the red thread doesn't fit anything here.","nan: Oh, I know what it is. It's the key to our own house.")]],
   ['pay','Give her twenty-five dollars, and say you owed it to Edgar',{money:-25,sympathy:2,flags:MEND},[say("nan: Edgar never had twenty-five dollars to lend to anybody.","nan: But I need it, so I won't argue. Thank you.")]])],
  "Nan Whitcomb took over her husband's job at the hotel after he was killed by a stray bullet.");
 
@@ -233,7 +233,7 @@ back('gaines_lawyer','gift','warm',3,'house:gaines:lifted',90,'The True Weights'
  go('reuben','Talk to the group of farmers and their lawyer'),
  say("reuben: I weigh the cotton at the Caldwell gin. For six years the owner made me write down less than the true weight, so he could pay the farmers less. I kept a secret book with the true numbers.","reuben: Then somebody gave us money, and we used it to hire Mr. Tilden here. He's a lawyer.","law: I have read the book, and it proves that the gin cheated these people. We are going there now to ask for their money."),
  ...fork('The farmers have never dared to stand up to the gin before.',
-  ['walk','Go to the gin with them',{sympathy:4,fame:1},[talk(take('law','cotton_gin','Walk with Mr. Tilden to the gin',{onFoot:true}),"law: You need not say anything. It helps if there are many of us."),say("reuben: They let us in at the front door. We always had to use the back one.","reuben: Mr. Caldwell has seen the book. He says he'll pay.")]],
+  ['walk','Go to the gin with them',{sympathy:4,fame:1},[talk(take('law','cotton_gin','Walk with Mr. Tilden to the gin',{onFoot:true}),"law: You need not say anything. It helps if there are many of us."),say("reuben: They let us in through the front door. We always had to use the back one.","reuben: Mr. Caldwell has seen the book. He says he'll pay.")]],
   ['pay','Pay the lawyer for another week',{money:-35,sympathy:4},[say("law: Thank you. With another week I can go through all six years.","reuben: Then let's go. I want to see Mr. Caldwell's face when he sees that book.")]])],
  'The Caldwell gin had to pay back four hundred and six dollars, because Reuben Gaines had written down the true weights.');
 back('unger_seed','gift','warm',2,'house:unger:lifted',120,'The Rye Is Growing',['kansas_grain','boise_store','relief_camp'],DAY,
@@ -258,13 +258,13 @@ back('beasley_bath','gift','warm',1,'house:beasley:lifted',60,'Clean Towels',['h
  on(say("clara: Please take these. There are towels from the hotel, a bandage and some salve. It isn't much, but I wanted to give you something."),{sympathy:3,items:{salve:1,bandage:1}}),stay(1)],
  "With the money she was given, Clara Beasley paid an eye doctor for her sister, who could then see again.");
 
-back('ebersole_wheel','gift','warm',2,'house:ebersole:lifted',60,'The Big Wheel',['kansas_racetrack','kansas_grain'],{hours:[10,23]},
+back('ebersole_wheel','gift','warm',2,'house:ebersole:lifted',60,'The Ferris Wheel',['kansas_racetrack','kansas_grain'],{hours:[10,23]},
  [ped('carl','worker','Carl Ebersole'),prop('wheel','water_trough',n('carl',2,0))],[
  go('carl','Talk to the man from the fairground'),
- say("carl: Wait! You gave me money a while back, and you left before I could tell you what it was for.","carl: The big wheel at the fairground was broken. We needed eleven dollars for a new bearing, and nobody had it. With no wheel we had no customers, so none of us got paid.","carl: I bought the bearing with your money, and the wheel's running again. I just have to grease it."),
+ say("carl: Wait! You gave me money a while back, and you left before I could tell you what it was for.","carl: The Ferris wheel at the fairground was broken. We needed eleven dollars for a new bearing, and nobody had it. With no wheel we had no customers, so none of us got paid.","carl: I bought the bearing with your money, and the wheel's running again. I just have to grease it."),
  on(act('wheel','Grease the bearing with him','Help Carl grease the bearing',5),{sympathy:3,items:{coca_cola:2}}),
  say("carl: Thank you. Here are two cold sodas. And you two ride the wheel for free, any time you like.")],
- 'The big wheel at the fairground had stood still, because nobody had eleven dollars to repair it.');
+ 'The Ferris wheel at the fairground had stood still, because nobody had eleven dollars to repair it.');
 
 // ------------------------------------------------------------ things that went on without you
 back('watch_wrist','object','mixed',3,'trace:watch:2',90,'The Gold Watch',['dallas_boxing','dallas_speakeasy','joplin_saloon','kilgore_saloon','juke_joint'],EVE,
@@ -296,8 +296,8 @@ back('gun_boy','object','grim',3,'trace:gun:2',160,'The Wrong Man',['drive_diner
  'The gun that was used in the killing was found on Arlen Moody, who had bought it at a dance.');
 back('coat_son','object','warm',3,'trace:coat:2',180,"His Father's Coat",['dallas_station','drive_diner','grapevine_store','joplin_station'],{},
  [ped('tim','drifter','Tim Alder')],[
- go('tim','Talk to the young man who is waiting for a lift'),
- say("tim: Could you give me a lift north? I have a job cutting timber in the north. It's a dollar a day.","tim: This is my father's coat. He was sleeping outdoors last winter, and a stranger took off his own coat and gave it to him. My father says it saved his life. Now he's given it to me, because it's cold where I'm going."),
+ go('tim','Talk to the young man who is looking for a ride'),
+ say("tim: Could you give me a lift north? I have a job cutting timber up there. It's a dollar a day.","tim: This is my father's coat. He was sleeping outdoors last winter, and a stranger took off his own coat and gave it to him. My father says it saved his life. Now he's given it to me, because it's cold where I'm going."),
  ...fork('It is the coat that you gave away.',
   ['ride','Give him a lift',{sympathy:3},[talk(take('tim','state_line_store','Drive Tim Alder to the state line'),"tim: There was a ticket for a Dallas movie theater in the pocket. We always wondered who the man was.","tim: When I don't need the coat anymore, I'm going to give it to somebody else who's cold. I promised my father.")]],
   ['gloves','Give him ten dollars',{money:-10,sympathy:3},[say("tim: Ten dollars? Thank you! You're as kind as the man who gave us this coat.","tim: You keep looking at it. Was it you?")]]),stay(1)],
@@ -307,7 +307,7 @@ back('car_doctor','object','grim',3,'trace:car:1',20,"The Doctor's Car",['joplin
  go('doc','Talk to the woman with the doctor\'s bag'),
  say("doc: Stop, please! I'm a doctor. Somebody stole my car, and there's a woman having twins four miles from here. Can you drive me there?","doc: It was a black Ford. I'd only left it for ten minutes, with the engine running, because I had to leave again so soon."),
  ...fork('You stole her car.',
-  ['drive','Drive her there as fast as you can',{sympathy:4,flags:MEND},[talk(take('doc','red_river_bridge','Drive Dr. Lindgren to the bridge road',{timeLimit:420,failMessage:'You were too slow. She got out and ran the last mile.'}),"doc: Faster, please! The first baby is the wrong way around!","doc: If you see my Ford anywhere, there are four hot-water bottles in it. I need them for the babies."),on(say("doc: It's that house, with the lamp by the door. Thank you! Take these bandages, it's all I have to give you."),{items:{bandage:2}})]],
+  ['drive','Drive her there as fast as you can',{sympathy:4,flags:MEND},[talk(take('doc','red_river_bridge','Drive Dr. Lindgren to the bridge road',{timeLimit:420,failMessage:'You were too slow. She got out and ran the last mile.'}),"doc: Faster, please! The first baby is turned the wrong way!","doc: If you see my Ford anywhere, there are four hot-water bottles in it. I need them for the babies."),on(say("doc: It's that house, with the lamp by the door. Thank you! Take these bandages, it's all I have to give you."),{items:{bandage:2}})]],
   ['give','Give her your car',{sympathy:5,fame:1},[say("doc: You're giving me your car? How will you get home?","doc: Never mind, there's no time. Thank you!")]],
   ['no','Say that you are going the other way',{sympathy:-3},[say("doc: Then I'll have to run. If that woman dies, remember that you could have helped her.")]])],
  'Dr. Lindgren delivered the twins that night. She found her stolen car in the spring.');
@@ -315,18 +315,18 @@ back('medicine_nurse','object','grim',3,'trace:medicine:1',30,'The Empty Cupboar
  [ped('nurse','waitress','Nurse Colley'),prop('box','crate',n('nurse',1,0))],[
  go('nurse','Talk to the nurse who is cutting tablets in half'),
  say("nurse: Please don't bump my arm. I'm cutting these pills in half, because there aren't enough for all my patients.","nurse: Our medicine cabinet was robbed. They took all the morphine. There's a man on the second floor who fell off an oil derrick, and I have nothing to give him for the pain."),
- ...fork('You robbed the medicine cupboard.',
+ ...fork('You robbed the medicine cabinet.',
   ['money','Give her the money to fill the cabinet again',{money:-45,sympathy:4,flags:MEND},[say("nurse: Forty-five dollars! That will buy the morphine and almost everything else. He'll be able to sleep tonight. Thank you.")]],
   ['give','Give her your bandages',{sympathy:2},[say("nurse: These have our own stamp on them. They were stolen from this cabinet.","nurse: I won't ask how you got them. I need them too badly.")]],
   ['sit','Sit with the injured man for a while',{sympathy:3},[actAt(n('nurse',4,3),'Talk to him','Sit under his window and talk to him',8),say("nurse: Thank you. He said that talking to you took his mind off the pain.")]])],
- 'After the medicine cupboard was robbed, there was no morphine for a man with broken bones.');
+ 'After the medicine cabinet was robbed, there was no morphine for a man with broken bones.');
 back('bill_waitress','object','mixed',2,'trace:bills:1',60,'The Marked Bill',['drive_diner','dallas_cafe','gibsland_cafe','huntsville_diner'],{hours:[7,21]},
  [ped('may','waitress','May Dollar'),ped('man','man_town','A bank detective',n('may',2.5,1))],[
  go('may','Talk to the waitress who is arguing with a man'),
  say("may: A customer left me this five-dollar bill as a tip! I've never had a tip like that, and now this man wants to take it away!","man: I work for the bank, miss. We wrote down the numbers of our bills before we were robbed, and this is one of the stolen ones. Who gave it to you?"),
  ...fork('You robbed that bank. You have more of the same bills in your pocket.',
   ['swap','Give her a different five-dollar bill for it',{money:-5,sympathy:3},[say("may: Is this one all right? Check the number.","man: It's not on my list. You can keep it, miss.","may: Thank you! I'm going to spend it today, before somebody else comes for it.")]],
-  ['list','Ask the detective if you may see his list',{sympathy:1,heat:.5},[act('man','Read the list','Look at the numbers',3),say("man: There are four hundred numbers. The robbers are spending the money all over the state, so we ask every shopkeeper to check large bills. You should be careful too.")]]),stay(1)],
+  ['list','Ask the detective if you may see his list',{sympathy:1,heat:.5},[act('man','Read the list','Look at the numbers',3),say("man: There are four hundred numbers. The robbers are spending the money all over the state, so we ask every storekeeper to check large bills. You should be careful too.")]]),stay(1)],
  'The bank had written down the numbers of the stolen bills. One of them was a waitress\'s tip.');
 back('plate_bell','object','mixed',2,'trace:plate:1',60,'Money for a Bell',['gibsland_church','west_dallas_church','boise_church','revival_tent'],DAY,
  [ped('sis','woman_town','A lady of the church'),ped('ringer','farmer','A man with a frying pan',n('sis',2,0))],[
@@ -369,12 +369,12 @@ back('owner_dallas','renewal','warm',2,'owner:dallas',100,'The New Owner',['dall
   ['luck','Promise him that they will not come back',{sympathy:3,fame:1},[say("new: You sound very sure. Thank you, I'll tell my wife. She'll sleep better.")]],
   ['advice','Tell him where robbers never look for money',{sympathy:2},[say("new: In the flour barrel? I'd never have thought of that. You must have worked in a shop yourself.")]])],
  'Leopold Fisk bought a shop cheaply after it was robbed, and hid his money in the flour.');
-back('owner_joplin','renewal','mixed',2,'owner:joplin',100,"Bertha Nagle's Shop",['joplin_station','platte_doctor','commerce_garage'],DAY,
+back('owner_joplin','renewal','mixed',2,'owner:joplin',100,"Bertha Nagle's Store",['joplin_station','platte_doctor','commerce_garage'],DAY,
  [ped('ola','woman_town','Bertha Nagle')],[
  go('ola','Talk to the woman who is carrying a cash register'),
- say("ola: This is heavy! The robbers left it behind, and now it's mine.","ola: My cousin had a shop here. After the robbery he was too frightened to open it again, so I took it over. I've been a widow for nineteen years, and I wanted something to do.","ola: I've bought a shotgun too. If they come back, I'll use it."),
+ say("ola: This is heavy! The robbers left it behind, and now it's mine.","ola: My cousin had a store here. After the robbery he was too frightened to open it again, so I took it over. I've been a widow for nineteen years, and I wanted something to do.","ola: I've bought a shotgun too. If they come back, I'll use it."),
  ...fork('You are the ones who robbed her cousin.',
-  ['carry','Carry the cash register for her',{sympathy:3},[talk(take('ola','platte_store','Carry the cash register for Bertha Nagle'),"ola: You're strong. Did you ever work in a shop?"),say("ola: Put it down there, please. Thank you. I open tomorrow at eight, and you'll be my first customer.")]],
+  ['carry','Carry the cash register for her',{sympathy:3},[talk(take('ola','platte_store','Carry the cash register for Bertha Nagle'),"ola: You're strong. Did you ever work in a store?"),say("ola: Put it down there, please. Thank you. I open tomorrow at eight, and you'll be my first customer.")]],
   ['wish','Wish her good luck',{sympathy:2},[say("ola: Thank you. I open tomorrow at eight. Tell your friends.")]])],
  'Bertha Nagle took over the shop after her cousin was robbed.');
 back('insurance_man','renewal','mixed',2,'fear:any',60,'Robbery Insurance',['drive_diner','state_line_store','grapevine_store','joplin','dallas_hotel','gibsland_store','boise_hotel','kilgore_bank'],DAY,
@@ -435,8 +435,8 @@ back('knock_twice','blood','mixed',2,'blood:any',20,'Locked Out',['dallas_barber
  say("cus: Leonard was shaving me when he heard a car stop. He thought it was the killers, so he pushed me out and locked the door!","voice: Who's there? How do I know you're not the killers?","cus: It's Arthur, Leonard! You've known me for twenty years!"),
  ...fork('Leonard is looking at you through the keyhole.',
   ['song','Tell Arthur to say something that only he could know',{sympathy:3},[say("cus: You still owe me two dollars for the canary, Leonard.","voice: That is Arthur. Come in, quickly. But those strangers stay outside!")]],
-  ['pay','Finish the shave yourself',{sympathy:2,fame:1},[act('cus','Shave him','Take the razor and finish the shave',7),say("cus: That's a good shave. Thank you. Leonard, it's safe to come out!","voice: Not until those strangers have gone!")]],
-  ['away','Walk away, so Leonard can see you leave',{sympathy:1},[say("voice: They've gone. All right, Arthur, you can come back in.")]])],
+  ['pay','Finish the shave yourself',{sympathy:2,fame:1},[act('cus','Shave him','Take the razor and finish the shave',7),say("cus: That's a good shave. Thank you. Leonard, it's safe to come out!","voice: Not until those strangers are gone!")]],
+  ['away','Walk away, so Leonard can see you leave',{sympathy:1},[say("voice: They're gone. All right, Arthur, you can come back in.")]])],
  'Leonard was so afraid of the killers that he locked his own customer out.');
 back('last_train','blood','grim',2,'blood:any',60,'Leaving Town',['dallas_station','joplin_station','boise_hotel','state_line_store','kilgore_field'],{},
  [ped('w','woman_town','Mrs. Lorna Teasley'),prop('t','crate',n('w',1,0))],[
@@ -459,7 +459,7 @@ back('postcards','blood','mixed',2,'blood:any',40,'The Bullet Hole',['dallas_hot
 // ------------------------------------------------------------ a county that has stopped keeping money
 back('dear_sirs','care','warm',3,'care:any',20,'A Letter to the Robbers',['grapevine_store','boise_store','gibsland_store','west_dallas_store','state_line_store','dallas_market','fayetteville_store'],DAY,
  [ped('k','man_town','Mr. Walter Ives'),prop('till','crate',n('k',1.5,0))],[
- go('k','Talk to the shopkeeper on the porch'),
+ go('k','Talk to the storekeeper on the porch'),
  say("k: There have been so many robberies here that I've written a letter to the robbers. I pinned it to my cash drawer. Listen to this.","k: \"Dear Sirs. There are ten dollars in this drawer, and there is no other money in the shop. Please take it and do not break the window. I have had to replace it twice.\"","k: Do you think they'll read it?"),
  ...fork('You are the robbers he means. He has left a pencil beside the letter.',
   ['reply','Write an answer',{sympathy:3,fame:1},[act('till','Write','Write an answer under his letter',5),say("k: \"Dear Sir. Thank you for your letter. We will not take the ten dollars, and we are sorry about the window.\"","k: That's just what I'd like them to say! Wait. Did you write this for them, or are you...")]],

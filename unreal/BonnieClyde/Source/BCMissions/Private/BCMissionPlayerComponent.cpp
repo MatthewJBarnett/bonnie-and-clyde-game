@@ -62,6 +62,35 @@ void UBCMissionPlayerComponent::BindKeys()
 			Input->BindAction(Found, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnSkip);
 		}
 	}
+	if (const UInputAction* Back = Keys->GetAction(BCInput::MenuBack))
+	{
+		Input->BindAction(Back, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepOut);
+	}
+	// While walking the menu keys are asleep. UBCMissionCinema wakes this one.
+	if (const UInputAction* Watch = Keys->GetAction(BCInput::WatchScene))
+	{
+		Input->BindAction(Watch, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepBack);
+	}
+}
+
+void UBCMissionPlayerComponent::OnStepOut()
+{
+	const UBCMissionsComponent* Missions = GetMissions();
+	const ABCMissionRun* Run = Missions ? Missions->FindRunOf(GetPlayer()) : nullptr;
+	if (Run && Run->IsViewer(GetPlayer()) && !Run->IsInScene(GetPlayer()))
+	{
+		ServerStepOut(Run->Serial, true);
+	}
+}
+
+void UBCMissionPlayerComponent::OnStepBack()
+{
+	const UBCMissionsComponent* Missions = GetMissions();
+	const ABCMissionRun* Run = Missions ? Missions->FindRunOf(GetPlayer()) : nullptr;
+	if (Run && Run->IsAway(GetPlayer()))
+	{
+		ServerStepOut(Run->Serial, false);
+	}
 }
 
 void UBCMissionPlayerComponent::OnSkip()
@@ -130,6 +159,14 @@ void UBCMissionPlayerComponent::ServerSkip_Implementation(int32 RunSerial, int32
 	if (ABCMissionRun* Run = Allow() ? FindRun(GetMissions(), RunSerial) : nullptr)
 	{
 		Run->VoteSkip(GetPlayer(), ForSerial);
+	}
+}
+
+void UBCMissionPlayerComponent::ServerStepOut_Implementation(int32 RunSerial, bool bOut)
+{
+	if (ABCMissionRun* Run = Allow() ? FindRun(GetMissions(), RunSerial) : nullptr)
+	{
+		Run->StepOut(GetPlayer(), bOut);
 	}
 }
 

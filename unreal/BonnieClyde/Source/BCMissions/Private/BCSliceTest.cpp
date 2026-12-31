@@ -454,6 +454,30 @@ APawn* FBCSliceBot::BringCar(const FVector& Near) const
 
 // ---------------------------------------------------------------- the course
 
+void FBCSliceBot::MeasurePolice()
+{
+	const APlayerState* Me = Player() ? ToRawPtr(Player()->PlayerState) : nullptr;
+	const IBCLawPlayerInterface* File = Me ? IBCLawPlayerInterface::Get(Me) : nullptr;
+	if (!File)
+	{
+		return;
+	}
+	const double Now = Clock();
+	float Metres = 0.f;
+	float Bearing = 0.f;
+	if (File->GetStars() >= 1.f)
+	{
+		StarsAt = StarsAt > 0.0 ? StarsAt : Now;
+		OfficerAt = OfficerAt <= 0.0 && File->GetLawWarning(Metres, Bearing) ? Now : OfficerAt;
+	}
+	else if (StarsAt > 0.0)
+	{
+		// No verdict: numbers only.
+		UE_LOG(LogBC, Display, TEXT("SLICE measured: the stars fell %.0f s after they came, the first officer was near after %.0f s"), Now - StarsAt, OfficerAt > 0.0 ? OfficerAt - StarsAt : -1.0);
+		StarsAt = OfficerAt = 0.0;
+	}
+}
+
 bool FBCSliceBot::Tick()
 {
 	const double Real = FPlatformTime::Seconds();
@@ -494,6 +518,7 @@ bool FBCSliceBot::Tick()
 		else
 		{
 			TickMission();
+			MeasurePolice();
 		}
 		break;
 	case EPhase::Drive:

@@ -30,7 +30,7 @@ void ABCArmWrestleGame::MarkState()
 
 FString ABCArmWrestleGame::GetHelp(bool bGamepad) const
 {
-	return bGamepad ? TEXT("Left stick up: push, but save your breath   A: push hard   X: hold when they push") : TEXT("W or mouse forward: push, but save your breath   Click: push hard   Right click: hold when they push");
+	return bGamepad ? TEXT("Left stick up: push, but save your breath   A: push hard   X: hold when they push") : TEXT("W or mouse forward: push, but save your breath   Click: push hard   Right click or Shift: hold when they push");
 }
 
 bool ABCArmWrestleGame::Setup()

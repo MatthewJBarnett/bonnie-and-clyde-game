@@ -15,7 +15,7 @@ Harlan Whitlock: President Hoover says that business is sound. I had lunch with 
 == thirty_cars ad advert from:1930-01 before:1930-04
 The New Ford for 1930
 Ted Mackey: The new 1930 Ford Model A is here! It has a bigger radiator and wider fenders, and it goes sixty-five miles an hour!
-Ted Mackey: You can pay a little every month. If you lose your job, we come and fetch it, and that is free.
+Ted Mackey: You can pay a little every month. If you lose your job, we come and get it, and that is free.
 
 == thirty_news show news from:1930-01 before:1930-04
 The Evening News
@@ -69,7 +69,7 @@ Dorothea Hume-Pryor: The pockets will then be on the outside. Mr. Worsted says t
 == palace ad advert
 At the Palace
 Prentiss Vane: This week at the Palace Movie House, see "Laugh, Millionaire!", the story of a rich man who loses everything, even his pants. Tickets are ten cents.
-Prentiss Vane: The Palace has cold air. If you come only for the cold air, please take a seat at the back.
+Prentiss Vane: The Palace has cold air. If you come only for the cold air, please take a seat in the back.
 
 == society show talk hours:14-17
 Swiss Avenue Notes
@@ -156,7 +156,7 @@ Prentiss Vane: Police have captured Marvin Barrow, called Buck, and his wife Bla
 Prentiss Vane: Mrs. Barrow, his mother, has left Dallas by bus to be with him. Her neighbors collected the money for her ticket, and two Dallas policemen gave something too.
 
 == wiley_post bulletin news from:1933-07-22 before:1933-08
-Round the World, Alone
+Around the World, Alone
 Prentiss Vane: Mr. Wiley Post, of Oklahoma, has flown around the world alone in seven days and eighteen hours. Nobody has ever done that before.
 Prentiss Vane: Mr. Post used to work in the oil fields, where he lost an eye. He bought his first airplane with the money that the company paid him for it. He says that he would now like to sleep.
 

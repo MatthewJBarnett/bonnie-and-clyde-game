@@ -524,7 +524,7 @@
     "when": {
      "from": "1933-04-20"
     },
-    "text": "(someone has pencilled a cigar on the chin)"
+    "text": "(someone has penciled a cigar on the chin)"
    },
    {
     "when": {
@@ -953,7 +953,7 @@
    "enid_armory",
    "boise_city"
   ],
-  "headline": "IT WILL RAIN ONE DAY",
+  "headline": "IT WILL RAIN SOMEDAY",
   "small": "Noah & Co. Umbrellas, Boise City",
   "art": "An umbrella with a drift against it",
   "later": [
@@ -1217,7 +1217,7 @@
     "sub": "SIGN ANYWHERE"
    },
    {
-    "text": "FORMS FILLED IN",
+    "text": "FORMS FILLED OUT",
     "sub": "BADLY"
    },
    {
@@ -1237,7 +1237,7 @@
   ],
   "names": [
    {
-    "text": "SHORT BACK & SORRY",
+    "text": "A LITTLE TOO SHORT",
     "sub": "BARBER"
    },
    {
@@ -2131,7 +2131,7 @@
    },
    {
     "text": "BANANAS",
-    "sub": "MIND THE SPIDER"
+    "sub": "WATCH FOR THE SPIDER"
    },
    {
     "text": "WINDOW GLASS",
@@ -2552,7 +2552,7 @@
    },
    {
     "text": "HOTEL NEARLY READY",
-    "sub": "MIND THE PAINT"
+    "sub": "WET PAINT"
    },
    {
     "text": "ROOMS",
@@ -2791,7 +2791,7 @@
     "sub": "FANCY SUITS"
    },
    {
-    "text": "TROUSERS SWAPPED",
+    "text": "PANTS SWAPPED",
     "sub": "BRING YOURS"
    },
    {
@@ -4267,7 +4267,7 @@
    },
    {
     "text": "ROCK CAKES",
-    "sub": "MIND YOUR TEETH"
+    "sub": "WATCH YOUR TEETH"
    },
    {
     "text": "THE THIRD HELPING CAFE"
@@ -4367,7 +4367,7 @@
    },
    {
     "text": "THE LOWER HOUSE BAR",
-    "sub": "MIND THE STEPS"
+    "sub": "WATCH THE STEPS"
    },
    {
     "text": "ICE CREAM PARLOR",
@@ -4734,7 +4734,7 @@
     "brand": "permanent_wave"
    },
    {
-    "text": "SHORT BACK & SIDES",
+    "text": "SHAVE & A HAIRCUT",
     "sub": "BARBER"
    }
   ]
@@ -5052,7 +5052,7 @@
   "names": [
    {
     "text": "NOAH & CO. UMBRELLAS",
-    "sub": "IT WILL RAIN ONE DAY",
+    "sub": "IT WILL RAIN SOMEDAY",
     "brand": "noah_umbrellas"
    },
    {
@@ -5389,7 +5389,7 @@
    },
    {
     "text": "TENT NO. 6 HOTEL",
-    "sub": "MIND THE COW"
+    "sub": "WATCH FOR THE COW"
    },
    {
     "text": "OVERNIGHT MILLIONAIRE HOTEL"
@@ -6124,7 +6124,7 @@
     "sub": "HE IS NAPPING"
    },
    {
-    "text": "WASHING",
+    "text": "WASH DAY",
     "sub": "TUESDAYS"
    },
    {
@@ -6135,7 +6135,7 @@
     "sub": "IT'S THE CAT"
    },
    {
-    "text": "THIS WILL BE A CAR ONE DAY"
+    "text": "THIS WILL BE A CAR SOMEDAY"
    },
    {
     "text": "STRAIGHT NAILS"
@@ -6612,26 +6612,26 @@
    "IRONING DONE. ADVICE FREE.",
    "FORTUNES TOLD. FENCES MENDED.",
    "IF YOU ARE FROM THE BANK, NOBODY LIVES HERE.",
-   "IF YOU ARE FROM THE CHURCH, WE WERE ILL.",
+   "IF YOU ARE FROM THE CHURCH, WE WERE SICK.",
    "QUILTS FOR SALE. DON'T SIT ON THEM.",
    "THIS HOUSE IS PROTECTED BY THIS SIGN.",
    "FREE PUPPIES. PLEASE. PLEASE.",
    "ROOM TO RENT. NO TUBAS.",
-   "NO LIQUOR HERE. DELIVERIES AT THE BACK.",
+   "NO LIQUOR HERE. DELIVERIES IN THE BACK.",
    "ROSES. LOOK, DON'T PICK.",
    "HAIRCUTS BY A MAN WHO SHEARS SHEEP.",
    "TUBA LESSONS. SORRY, EVERYBODY.",
    "WELCOME. TAKE OFF YOUR SHOES.",
    "ICE MAN, HONK. EVERYBODY ELSE, DON'T.",
    "SUNDAY DINNER. ONE EMPTY CHAIR. YOURS?",
-   "WASHING DONE. GOSSIP INCLUDED.",
+   "LAUNDRY DONE. GOSSIP INCLUDED.",
    "GONE FISHING. DON'T TELL MY BOSS.",
    "GIVE BACK MY BOOKS, MR. PLUNKETT.",
    "THE ROOSTER IS WRONG ABOUT THE TIME.",
    "SHOES FIXED. HATS FIXED. HUSBANDS, NO.",
    "OUR BOY MADE THIS SIGN.",
    "OUR OTHER BOY MADE A BETTER ONE.",
-   "MIND THE STEP. HE NEVER FIXED IT.",
+   "WATCH THE STEP. HE NEVER FIXED IT.",
    "TRESPASSERS WILL BE GIVEN CHORES.",
    "SOUP AT FIVE. BRING A SPOON.",
    "NO VACUUM CLEANERS. WE SAID NO.",
@@ -6659,7 +6659,7 @@
   "region": "texas",
   "when": {},
   "lines": [
-   "CHURCH STARTS AT 10.30",
+   "CHURCH STARTS AT 10:30",
    "SO DO THE STARES"
   ]
  },
@@ -8198,7 +8198,7 @@
   "rivals": [
    "percolator_pete"
   ],
-  "joke": "Their adverts answer Pete's, one week late."
+  "joke": "Their ads answer Pete's, one week late."
  },
  {
   "id": "election:gass_silent",
@@ -8627,7 +8627,7 @@
    "gibsland_church"
   ],
   "lines": [
-   "SHE SAID SHE WAS ILL",
+   "SHE SAID SHE WAS SICK",
    "WE ARE SORRY",
    "SHE WAS RIGHT"
   ]
@@ -9319,7 +9319,7 @@
   "products": [
    "wire",
    "staples",
-   "trouser patches"
+   "pants patches"
   ],
   "look": {
    "colors": [
@@ -9345,7 +9345,7 @@
   "rivals": [
    "gate_co"
   ],
-  "joke": "They bought the trouser-patch factory in 1889."
+  "joke": "They bought the pants-patch factory in 1889."
  },
  {
   "id": "gate_co",
@@ -11109,7 +11109,7 @@
    "all_towns"
   ],
   "when": {},
-  "text": "THE BOILER IS CALLED GERTRUDE. BE NICE TO HER",
+  "text": "THE BOILER IS NAMED GERTRUDE. BE NICE TO HER",
   "note": "by the furnace"
  },
  {
@@ -11456,7 +11456,7 @@
     "at": [
      "all_towns"
     ],
-    "text": "NO CASH IN THE TILL. JUST A VERY ANGRY CAT."
+    "text": "NO CASH IN THE DRAWER. JUST A VERY ANGRY CAT."
    },
    {
     "when": {
@@ -11761,7 +11761,7 @@
     "at": [
      "all_towns"
     ],
-    "text": "N.R.A. WE DO OUR PART. (Faded by the sun. Only every second shop still has one.)"
+    "text": "N.R.A. WE DO OUR PART. (Only every second store still has one.)"
    }
   ]
  },
@@ -12079,7 +12079,7 @@
    "before": "1933-09"
   },
   "headline": "NO BEER YET",
-  "body": "Beer is legal in other states. Not in Texas. Please stop crying in the shop.",
+  "body": "Beer is legal in other states. Not in Texas. Please stop crying in the store.",
   "foot": "Beer Party, Dallas"
  },
  {
@@ -12563,7 +12563,7 @@
   "when": {
    "before": "1933-01"
   },
-  "text": "(noughts and crosses, X in the middle) YOUR TURN, STRANGER",
+  "text": "(tic-tac-toe, X in the middle) YOUR TURN, STRANGER",
   "note": ""
  },
  {
@@ -13123,7 +13123,7 @@
    "love_field"
   ],
   "when": {},
-  "text": "HELLO UP THERE. MIND THE ROOF",
+  "text": "HELLO UP THERE. WATCH THE ROOF",
   "note": "on the hangar roof"
  },
  {
@@ -15779,7 +15779,7 @@
   "at": [
    "ozark_still"
   ],
-  "why": "Everybody on it is called Fitch."
+  "why": "Everybody on it is named Fitch."
  },
  {
   "id": "place_name:cr_mind",
@@ -16698,7 +16698,7 @@
   "since": 1920,
   "motto": "Be on Time",
   "slogans": [
-   "Doors close at 10.31",
+   "Doors close at 10:31",
    "Late for church, late for Heaven",
    "One chance. Don't blow it"
   ],
@@ -16748,7 +16748,7 @@
   "products": [
    "memberships",
    "robes",
-   "a blessing by post"
+   "a blessing by mail"
   ],
   "look": {
    "colors": [
@@ -18497,7 +18497,7 @@
     "at": [
      "all_towns"
     ],
-    "text": "(pencilled cigar on the smiling chin, in nine places so far)"
+    "text": "(penciled cigar on the smiling chin, in nine places so far)"
    },
    {
     "when": {
@@ -18711,7 +18711,7 @@
     "at": [
      "boise_store"
     ],
-    "text": "NOAH'S UMBRELLAS. CLOSING DOWN SALE."
+    "text": "NOAH'S UMBRELLAS. GOING OUT OF BUSINESS."
    },
    {
     "when": {
@@ -18721,7 +18721,7 @@
     "at": [
      "boise_store"
     ],
-    "text": "UMBRELLA SALE. STILL CLOSING DOWN. STILL NO RAIN."
+    "text": "UMBRELLA SALE. STILL GOING OUT OF BUSINESS. STILL NO RAIN."
    },
    {
     "when": {
@@ -18751,7 +18751,7 @@
     "at": [
      "boise_store"
     ],
-    "text": "SHOP CLOSED. IT IS RAINING. I AM STANDING IN IT."
+    "text": "STORE CLOSED. IT IS RAINING. I AM STANDING IN IT."
    }
   ]
  },
@@ -20246,7 +20246,7 @@
   "rivals": [
    "murder_monthly"
   ],
-  "joke": "All of the stories are written by a widower called Cuthbert in Tulsa who has never been kissed before a fire."
+  "joke": "All of the stories are written by a widower named Cuthbert in Tulsa who has never been kissed before a fire."
  },
  {
   "id": "almanac_co",
@@ -20434,7 +20434,7 @@
   ],
   "products": [
    "a weekly",
-   "now fortnightly",
+   "now every two weeks",
    "now when he can"
   ],
   "look": {
@@ -20997,7 +20997,7 @@
   "rivals": [
    "economy_arms"
   ],
-  "joke": "The neon has lost letters: HOT L SPL ID. Commercial travellers call it the Hot Spill."
+  "joke": "The neon has lost letters: HOT L SPL ID. Traveling salesmen call it the Hot Spill."
  },
  {
   "id": "economy_arms",
@@ -21141,7 +21141,7 @@
   "motto": "Opening Saturday. Since 1884",
   "slogans": [
    "The show starts soon. It's been fifty years",
-   "Good seats. Mind the holes",
+   "Good seats. Watch the holes",
    "Best beds in town. Only beds in town"
   ],
   "products": [
@@ -21431,7 +21431,7 @@
   "rivals": [
    "hair_today"
   ],
-  "joke": "It is also sold as axle grease in the counties without a cinema."
+  "joke": "It is also sold as axle grease in the counties without a movie house."
  },
  {
   "id": "nice_and_clean",
@@ -21969,7 +21969,7 @@
   "region": "oklahoma",
   "owner": "Mr. Noah Lieb",
   "since": 1928,
-  "motto": "It Will Rain One Day",
+  "motto": "It Will Rain Someday",
   "slogans": [
    "Umbrellas half price. No rain, no sale",
    "Buy one. Annoy the sky",
@@ -23408,7 +23408,7 @@
   "rivals": [
    "mighty_fine"
   ],
-  "joke": "The label shows a field that is not there any more. People keep the empty tins for the picture."
+  "joke": "The label shows a field that is not there anymore. People keep the empty tins for the picture."
  },
  {
   "id": "golden_acre",
@@ -23678,7 +23678,7 @@
   "rivals": [
    "brekko"
   ],
-  "joke": "It is on the ceiling in the 1932 advert, and in 1933 it falls."
+  "joke": "It is on the ceiling in the 1932 ad, and in 1933 it falls."
  },
  {
   "id": "hard_times_choc",
@@ -25172,7 +25172,7 @@
    "handbill"
   ],
   "rivals": [],
-  "joke": "Subscribers wait at the post box to learn what they have."
+  "joke": "Subscribers wait at the mailbox to learn what they have."
  },
  {
   "id": "nicotreat",
@@ -25555,7 +25555,7 @@
    "hardware"
   ],
   "region": "all",
-  "text": "NAILS. Mind your thumb."
+  "text": "NAILS. Watch your thumb."
  },
  {
   "id": "window_card:hard_rope",
@@ -25659,7 +25659,7 @@
   ],
   "town": "gibsland",
   "region": "louisiana",
-  "text": "THE CAT IS NOT FOR SALE. The cat owns the shop."
+  "text": "THE CAT IS NOT FOR SALE. The cat owns the store."
  },
  {
   "id": "window_card:undertaker_open",
@@ -25848,7 +25848,7 @@
   ],
   "town": "dallas",
   "region": "texas",
-  "text": "THE DUMMY IN THE DRESS IS NOT FOR SALE. The one at the till is my husband."
+  "text": "THE DUMMY IN THE DRESS IS NOT FOR SALE. The one at the register is my husband."
  },
  {
   "id": "window_card:dry_dust",
@@ -25891,7 +25891,7 @@
    "general"
   ],
   "region": "all",
-  "text": "SHOP FOR RENT. The last one went broke. You might not."
+  "text": "STORE FOR RENT. The last one went broke. You might not."
  },
  {
   "id": "window_card:closing_down",
@@ -25902,7 +25902,7 @@
    "general"
   ],
   "region": "all",
-  "text": "CLOSING DOWN SALE! Third year."
+  "text": "GOING OUT OF BUSINESS SALE! Third year."
  },
  {
   "id": "window_card:ice_card",

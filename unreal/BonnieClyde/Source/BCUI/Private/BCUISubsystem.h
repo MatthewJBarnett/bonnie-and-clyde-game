@@ -428,6 +428,7 @@ private:
 	void OnMapKey();
 	void OnJournalKey();
 	void OnPhotoKey();
+	void OnTellKey();
 	/** A short press points at something, a long one opens the wheel of calls. */
 	void OnPingStart();
 	void OnPingStop();

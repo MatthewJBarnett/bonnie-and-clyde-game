@@ -113,7 +113,7 @@ All right. Call me if there's trouble.
 > drive
 Get in, folks. This car's old, but she runs fine.
 Is everybody in? Then I'll take the farm road.
-Mind the eggs on the back seat. A lady gave them to us.
+Watch out for the eggs on the back seat. A lady gave them to us.
 Let's go. I want to be out of town before dark.
 Close the door hard, or it opens on the corners.
 > cover

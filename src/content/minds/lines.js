@@ -51,7 +51,7 @@ first_crime|85|{n} had never stolen anything before. {He} had {b} left, so {he} 
 tempted|45|{n} stood outside {p} for an hour and thought about robbing it, but went home
 stayed|62|{a} asked {n} to help with a robbery. {n} refused
 work|5|{n} worked for a week and earned {m}
-bought_gun|45|{n} bought a gun and told the shopkeeper it was for snakes
+bought_gun|45|{n} bought a gun and told the storekeeper it was for snakes
 bought_tools|30|{n} bought a drill at {p}
 bought_car|40|{n} bought an old car for {m}
 bought_motor|70|{n} bought a new car at {p} and paid {m} in cash
@@ -266,7 +266,7 @@ The police know my face here, so I'm leaving town for a few days.
 > cover:out_of_town
 I'm going to visit my aunt.
 > say:buy_gun
-I'm buying a gun. If the shopkeeper asks, I'll say it's for snakes.
+I'm buying a gun. If the storekeeper asks, I'll say it's for snakes.
 > say:buy_car
 I've saved up enough money to buy a new car. I'm counting it one last time.
 I'm going to buy that one. I've asked how much gas it uses.

@@ -212,12 +212,12 @@ FReply SBCPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEve
 		}
 		return FReply::Handled();
 	}
-	if (Key == EKeys::PageUp || Key == EKeys::Gamepad_LeftShoulder)
+	if (Key == EKeys::PageUp || Key == EKeys::Comma || Key == EKeys::Gamepad_LeftShoulder)
 	{
 		Step(-1);
 		return FReply::Handled();
 	}
-	if (Key == EKeys::PageDown || Key == EKeys::Gamepad_RightShoulder)
+	if (Key == EKeys::PageDown || Key == EKeys::Period || Key == EKeys::Gamepad_RightShoulder)
 	{
 		Step(1);
 		return FReply::Handled();

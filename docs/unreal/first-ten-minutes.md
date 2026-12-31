@@ -9,7 +9,7 @@ The way of somebody who knows nothing, alone, from the first page to "Your share
 | Once: "How do you play?" With a mouse, On a laptop without a mouse, With a gamepad | choose | yes |
 | "New or saved game" | choose | yes |
 | "First: who can join you?", then "Start a new game" | "Nobody. I'm playing alone" | yes |
-| "Choose your character": ten posters, a text, a special skill | click one | yes. The line above the posters was too long and spoke of the main story, which this game doesn't have: shortened. **Open:** the page promises a special skill, but its key X is off until somebody turns on "More keys" |
+| "Choose your character": ten posters, a text, a special skill | click one | yes. The line above the posters was too long and spoke of the main story, which this game doesn't have: shortened. The special skill has a line that says where its key is turned on |
 
 ## The first minute
 | Second | On the screen | Heard | Clear? |
@@ -71,11 +71,6 @@ In all about three and a quarter minutes of talk with the wire, whichever way on
 ## What was found
 **Mended in words:** the line above the posters, two hints, six sentences of the job, one word on the page "Job done".
 
-**Open:**
-| | What | Who |
-|---|---|---|
-| 1 | `JobIcon` is used three times in `BCPagesGame.cpp`, and nothing in the source declares it: it can't compile. Somebody may be adding it just now | jobs, interface |
-| 2 | Texts say "yellow mark". Over things it is light orange; on the map every mark is dark red (`SBCMap.cpp`) | interface |
-| 3 | The special skill on the character page has no key until "More keys" is on | controls |
+**Mended by others since then, not compiled:** the mark of a task is a yellow ring in the street and on both maps; the star of a story job is gold. The page of the characters now says where the key of the skill is turned on.
 
 **Keys:** no text on this way names a wrong key. One text in `BCPagesGame.cpp` has "Esc" written by hand; it is right as long as Esc stays Esc.

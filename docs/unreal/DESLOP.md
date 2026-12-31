@@ -61,7 +61,8 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Words: people who ran from a drawn gun or a car cried "They're shooting!" and rang for a doctor | 14 lines gone that name a shooting nobody heard; what is left is true each time | Draw the gun, don't shoot | changed |
 | Words: a robbed clerk named eleven dollars, whatever was in the drawer, and "the third time since spring" | Gone, and two jokes that fit no store | Rob a store | changed |
 | Words: the partner in the car spoke of a state line, a bridge, a shorter way and an empty tank that weren't there | Six lines gone | Drive to Dallas | changed |
-| Words: Main Street had a joke on nearly every front; "He Told Me Everything", "Hinges, Squeak" don't say what is sold | Six plain signs from the kit: Waffles & Coffee, Blue Plate Lunch, Union Barber Shop, City Drug, Model Dry Goods, Pierce Hardware. Fifteen others stay | Walk down the street once | changed; the signs come with the next town step |
+| Words: Main Street had a joke on nearly every front; "He Told Me Everything", "Hinges, Squeak" don't say what is sold | Six plain signs from the kit: Waffles & Coffee, Blue Plate Lunch, Union Barber Shop, City Drug, Model Dry Goods, Pierce Hardware. The others stay | Walk down the street once | changed; the signs come with the next town step |
 | Words: the bank job: Clyde says "Leave your gun in the car", which nobody can do | Not said any more. With a gun in the hand the task says "Put your gun away first: 1" | Go to Mr. Frye with the gun out | changed |
 | Words: the hint about the newspaper led to a button that isn't there | "press Esc, then choose More and Newspaper" | Read the hint in the morning | changed |
 | Words: the page of the characters promised a skill whose key is off | It says where to turn the key on | New game, any poster | changed |
+| Words: what the newspaper itself prints about Grapevine | Not gone through yet | | open |

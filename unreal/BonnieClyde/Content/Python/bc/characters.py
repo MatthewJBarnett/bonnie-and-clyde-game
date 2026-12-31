@@ -1173,6 +1173,9 @@ def _build(first):
     keep.later_folder(ROOT, light=True)
     log('%d people, %d of them new or changed, %d new clips' % (len(everybody), made, new))
     keep.flush()
+    if everybody and whole_physics() is None:
+        # In every version until 31 December 2026 the file was in no art branch, only a line in the log said so, and nobody fell when shot or run over.
+        raise RuntimeError('nobody can fall: SourceArt/cast/default.glb is missing or has no physics asset. It lies on the branch art-cast-next; tools/blender.sh unreal/BonnieClyde/Scripts/rough_body.py makes it')
     failed = [person for person, files in everybody.items() if STAMPS.get('dressed|' + person) != look or not all(is_done(ROOT + '/' + person, path) for path in files)]
     if everybody and not whole_physics():
         # Everybody else is made and kept. Once the file is there, only this person is imported and lent to the others.

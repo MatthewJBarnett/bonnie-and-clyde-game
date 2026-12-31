@@ -31,11 +31,13 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") int32 MaxOfficers = 26;
 	/** Line-of-sight traces per second for the whole law system. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") int32 SightTracesPerSecond = 320;
-	/** Seconds in a cell for the lightest charge. Doubles at three stars, never more than MaxSentence: nobody waits longer than two minutes. */
+	/** Seconds in a cell for the lightest charge. Doubles at three stars, never more than MaxSentence: from the raised hands to the street again takes under three minutes. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float BaseSentence = 45.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float MaxSentence = 120.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float MaxSentence = 100.f;
 	/** Seconds in handcuffs before the car takes a prisoner away: the time a crew has for a rescue. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float HeldSeconds = 14.f;
+	/** Whoever stands there with the hands up this long is taken to the cell, whether or not an officer has got through. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float HandsUpSeconds = 50.f;
 	/** Kilometres per game hour at which gossip travels by road. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tuning") float GossipSpeed = 0.5f;
 	/** Turns Frank Hamer on from the first day, for testing. */

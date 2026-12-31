@@ -246,7 +246,7 @@ st_29_easter:[
  ['"I\'m going to sleep for an hour'],
  ['Get Bonnie into']],
 st_30_mud:[
- ['The wheels are stuck',job('Put branches under the wheels',['planks','Pull up a board',2],['mud_ford','Push the board under the wheel',2])],
+ ['The wheels are stuck',job('Put boards under the wheels',['planks','Pull up a board',2],['mud_ford','Push the board under the wheel',2])],
  ['A truck is coming'],
  ['Fasten the cable',job('Stay with the truck driver, and be friendly',['trucker','Offer him a cigarette',2])],
  ['"That\'s Clyde Barrow, Warren'],
@@ -266,7 +266,7 @@ st_31_trails_end:[
  ['Play a song',job('Dance with Billie',['billie','Dance with Billie',6]),job('Ask Mrs. Barrow for this dance',['cumie','Dance with Cumie',5],{party:3,...like('cumie_barrow')})],
  ['It is late. Say']],
 st_32_black_lake:[
- ['Climb onto the roof',job('Hold the ladder',[F('cole_house',2,2),'Hold the ladder',5],{time:15})],
+ ['Climb on the crate',job('Hold the crate',[F('cole_house',1.6,1.6),'Hold the crate',5],{time:15})],
  ['From the roof'],
  ['Repair the wheel',job('Help Ivy lift the truck',['ivy','Lift the truck with him',5])],
  ['The rain is still',job('Dry the bed and the clothes',[I('cole_house',-3,-2),'Pull the bed out of the rain',2],{time:8})],

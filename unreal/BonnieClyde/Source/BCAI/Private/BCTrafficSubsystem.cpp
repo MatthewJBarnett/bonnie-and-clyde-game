@@ -20,6 +20,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -1080,7 +1081,7 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 	}
 }
 
-void UBCTrafficSubsystem::KeepParkingFree(const FVector& Position, float Radius, float Seconds)
+void UBCTrafficSubsystem::KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching)
 {
 	UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const UBCLaneGraphSubsystem* Graph = GetGraph();
@@ -1089,10 +1090,46 @@ void UBCTrafficSubsystem::KeepParkingFree(const FVector& Position, float Radius,
 	{
 		return;
 	}
+	// A friend who is not in the scene must not see a car vanish.
+	const auto IsSeen = [this, &Watching](const FVector& Where, const AActor* Car)
+	{
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			const APlayerController* Friend = It->Get();
+			if (!Friend || !Friend->GetPawnOrSpectator() || Watching.Contains(Friend->PlayerState))
+			{
+				continue;
+			}
+			FVector Eye;
+			FRotator View;
+			Friend->GetPlayerViewPoint(Eye, View);
+			const FVector Middle = Where + FVector(0.0, 0.0, 100.0);
+			const double Away = FVector::Dist(Eye, Middle);
+			if (Away < 1500.0)
+			{
+				return true;
+			}
+			if (Away > UBCAISettings::Get().ParkedDrawDistance || FVector::DotProduct((Middle - Eye) / Away, View.Vector()) < 0.4)
+			{
+				continue;
+			}
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCParkingSeen), false, Friend->GetPawnOrSpectator());
+			Params.AddIgnoredActor(Car);
+			FHitResult Hit;
+			// What stops the look right beside it may be the drawn car itself.
+			if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Middle, ECC_Visibility, Params) || FVector::DistSquared(Hit.ImpactPoint, Middle) < FMath::Square(350.0))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
 	const TArray<FBCParkingSpot>& Parking = Graph->GetParking();
 	for (int32 Spot = 0; Spot < Parking.Num(); ++Spot)
 	{
-		if (FVector::DistSquared2D(Parking[Spot].Transform.GetLocation(), Position) > FMath::Square(static_cast<double>(Radius)))
+		const FVector Where = Parking[Spot].Transform.GetLocation();
+		if (FVector::DistSquared2D(Where, Position) > FMath::Square(static_cast<double>(Radius)) || (Shared->IsParkingTaken(Spot) && !RealParked.FindRef(Spot).IsValid())
+			|| IsSeen(Where, RealParked.FindRef(Spot).Get()))
 		{
 			continue;
 		}

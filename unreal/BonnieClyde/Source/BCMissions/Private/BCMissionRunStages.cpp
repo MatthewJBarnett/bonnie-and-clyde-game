@@ -1297,8 +1297,8 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 			const FVector To = Shot.Look ? Shot.Look->GetActorLocation() : FVector(Shot.LookPosition);
 			// A view over a whole street keeps its cars, only the lens and the subject stay free.
 			const float Reach = static_cast<float>(FMath::Clamp(FVector::Dist2D(From, To) * 0.6, 500.0, 900.0));
-			Street->KeepParkingFree(From, Reach, Length);
-			Street->KeepParkingFree(To, Reach, Length);
+			Street->KeepParkingFree(From, Reach, Length, Scene.Viewers);
+			Street->KeepParkingFree(To, Reach, Length, Scene.Viewers);
 		}
 	}
 	SceneShot = INDEX_NONE;
@@ -2018,7 +2018,7 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 	}
 	const FVector Where = Subject ? Subject->GetActorLocation() : Goal + FVector(0.0, 0.0, 120.0);
 	// Something in a house is looked at from inside that house.
-	const UBCBuildingService* Buildings = !Subject && (Stage.At.Slot == EBCPlaceSlot::Inside || Stage.At.Slot == EBCPlaceSlot::Mark) ? UBCBuildingService::Get(this) : nullptr;
+	const UBCBuildingService* Buildings = !Subject && (Stage.At.Slot == EBCPlaceSlot::Inside || Stage.At.Slot == EBCPlaceSlot::Top || Stage.At.Slot == EBCPlaceSlot::Mark) ? UBCBuildingService::Get(this) : nullptr;
 	const FBCBuildingInfo* House = Buildings ? Buildings->GetBuildingAt(Goal + FVector(0.0, 0.0, 20.0)) : nullptr;
 
 	if (LookReach <= 0.f)

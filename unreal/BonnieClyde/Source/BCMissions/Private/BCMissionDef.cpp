@@ -147,7 +147,8 @@ namespace
 	{
 		if (Word == TEXT("road")) { return EBCPlaceSlot::Road; }
 		if (Word == TEXT("in") || Word == TEXT("inside")) { return EBCPlaceSlot::Inside; }
-		if (Word == TEXT("roof") || Word == TEXT("top")) { return EBCPlaceSlot::Roof; }
+		if (Word == TEXT("top")) { return EBCPlaceSlot::Top; }
+		if (Word == TEXT("roof")) { return EBCPlaceSlot::Roof; }
 		if (Word == TEXT("cellar") || Word == TEXT("tunnel") || Word == TEXT("drain") || Word == TEXT("mine")) { return EBCPlaceSlot::Below; }
 		return Default;
 	}

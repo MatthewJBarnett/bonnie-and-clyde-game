@@ -669,8 +669,15 @@ void UBCInteractorComponent::Scan()
 		}
 		Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.Score < B.Score; });
 
+		double BestScore = 0.0;
 		for (const FCandidate& Candidate : Candidates)
 		{
+			// Behind a door, a car or a counter only a job of the mission is looked for, and only when it is nearly as near.
+			const bool bThing = !BestOptions.IsEmpty() && BestOptions[0].Order < 9 && !(Cast<APawn>(Best.Actor.Get()) && !Cast<IBCVehicleInterface>(Best.Actor.Get()));
+			if (bThing && Candidate.Score > BestScore + 0.6)
+			{
+				break;
+			}
 			TArray<FBCInteractOption> Options;
 			Service->BuildOptions(Candidate.Target, Person, Options);
 			Options.RemoveAll([&](const FBCInteractOption& Option) { return !Service->CanReach(Candidate.Target, Person, Option.Range, 0.f); });
@@ -686,11 +693,11 @@ void UBCInteractorComponent::Scan()
 			if (bFirst || bJob || (BestOptions[0].Order >= 9 && Options[0].Order < 9))
 			{
 				Best = Candidate.Target;
+				BestScore = Candidate.Score;
 				BestOptions = MoveTemp(Options);
 				Service->DescribeTarget(Best, Person, BestLocation, BestName);
 			}
-			const bool bPerson = Cast<APawn>(Best.Actor.Get()) && !Cast<IBCVehicleInterface>(Best.Actor.Get());
-			if (bJob || !(BestOptions[0].Order >= 9 || (bPerson && BestOptions[0].Order > -10)))
+			if (bJob || BestOptions[0].Order <= -10)
 			{
 				break;
 			}

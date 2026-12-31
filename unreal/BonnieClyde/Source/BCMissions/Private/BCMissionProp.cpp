@@ -75,12 +75,10 @@ void ABCMissionProp::Setup(ABCMissionRun* InRun, EBCMissionPropKind InKind, FNam
 void ABCMissionProp::BeginPlay()
 {
 	Super::BeginPlay();
-	if (Kind != EBCMissionPropKind::Thing)
-	{
-		UseVolume->SetCollisionProfileName(BCCollision::UseVolume);
-		UseVolume->SetSphereRadius(Kind == EBCMissionPropKind::Prompt ? 75.f : 45.f);
-		UseVolume->SetRelativeLocation(FVector(0.0, 0.0, Kind == EBCMissionPropKind::Prompt ? 90.0 : 20.0));
-	}
+	// Things too: a task may be to do something to one of them, and only what has a use volume is found by E.
+	UseVolume->SetCollisionProfileName(BCCollision::UseVolume);
+	UseVolume->SetSphereRadius(Kind == EBCMissionPropKind::Pickup ? 45.f : 75.f);
+	UseVolume->SetRelativeLocation(FVector(0.0, 0.0, Kind == EBCMissionPropKind::Pickup ? 20.0 : Kind == EBCMissionPropKind::Thing ? 60.0 : 90.0));
 	if (Kind == EBCMissionPropKind::Pickup)
 	{
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);

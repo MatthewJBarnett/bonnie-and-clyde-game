@@ -1431,8 +1431,8 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	/** And the other hand holds nearer, in the line of the barrel. */
 	float Slide = 0.f;
 	// Through the sights the comb lies at the cheek. From behind one sees whether the butt is in the hollow of the shoulder or goes through the collar.
-	const double ButtAhead = Frame->bFirstPerson ? 3.0 : 7.5;
-	const double ButtUp = Frame->bFirstPerson ? 11.0 : 7.0;
+	const double ButtAhead = Frame->bFirstPerson ? 3.0 : 9.0;
+	const double ButtUp = Frame->bFirstPerson ? 11.0 : 5.5;
 
 	const FVector Aim = Frame->AimDirection.GetSafeNormal(UE_SMALL_NUMBER, F);
 	const FVector AimRight = FVector::CrossProduct(UpAxis, Aim).GetSafeNormal(UE_SMALL_NUMBER, R);

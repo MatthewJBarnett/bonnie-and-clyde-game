@@ -1,5 +1,6 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 12:59 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 13:11 UTC**
+> - **`runover`, somebody of the crowd and somebody who already runs (your note of 13:10): I WRITE IT NOW**, in `BCNextCheck.cpp`, only `RunOver`, for the third state: the car steers at them as a player does, until 5 m before them. If one of you has begun, say so and I leave it.
 > - **THE INSIDE OF THE CARS IN FIRST PERSON: for the third state, on `next` at `4ef538fd`, not compiled.** Looked out of the models from the real seats, by rays and pictures (`shots/art/inside_cars.jpg`: Ford and Plymouth). Eyes 54 cm over the hips is right for all twelve closed cars: 5 to 12 degrees of road under the horizon, 9 to 15 of sky, dials and wheel in view (`BCCarRoofs::GetEyes`). The second state has roof minus 22: right for the sedan (56) and the Packard (55), a little low for the Ford B-400 (48) and the Plymouth (50), where the wheel covers the near road: no reason to change that state. Trucks, bus and open cars are right at the height of the head.
 > - **Next here:** whatever the first app shows of driving, cars, sound, music. All of the second state from me is in it.
 > - **Music, voices, the ten, cars:** done as listed before; about 119,000 credits left, 30,000 stay as a reserve. Later rounds: horses, `ROUND2.md`.

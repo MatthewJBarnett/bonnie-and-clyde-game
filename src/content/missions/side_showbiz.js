@@ -395,7 +395,7 @@ const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas
  medals:[{id:'trick',text:'Nobody dies: no killing',test:'noKills'},{id:'neat',text:'Get out of the box unhurt',test:'noDamage'}],
  epilogue:'Hazel Quinn still plays the piano for the magic show. She says it is much better now.'},[
  talk('hazel_quinn',`hazel_quinn: I play the piano here for a magician, the Great Orsini. On Saturday he put his assistant in a box and made her disappear. That's the trick. But this time she really disappeared.
-  bonnie: How do you mean? She was supposed to disappear.
+  bonnie: What do you mean? She was supposed to disappear.
   > any
   hazel_quinn: She's supposed to come back in through the lobby, in another dress. He stood there and waited for nine minutes, and she didn't come. He was so upset that he was sick.
   hazel_quinn: Her name's Lottie Bascombe, and she's my friend. Captain Teller thinks Orsini killed her. The next show starts in an hour. Please find out what happened to her before then.`,{...cp,spawn:[who('hazel_quinn',front('dallas_theatre',2,3))]}),

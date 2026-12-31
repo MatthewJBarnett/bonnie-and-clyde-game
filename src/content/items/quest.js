@@ -2,7 +2,7 @@ import {quests} from './_kit.js';
 // Things that exist for one mission. They are never bought, sold or lost, weigh next to nothing on the balance, and leave the pocket when the mission ends.
 // Many missions put an everyday item id under a special label: the last column but one says which pickup is really this, so the hand holds the right thing and the pocket does not gain a typewriter.
 export default quests(`
-soap_gun|Soap pistol|gun|.2|sm_bounty_dead_only/soap_gun|A pistol cut from soap and painted black. A prisoner was shot because of it, although it could not fire.
+soap_gun|Soap pistol|gun|.2|sm_bounty_dead_only/soap_gun|A pistol cut from soap and painted black. Somebody gives these to innocent boys, so that they look like robbers and get shot.
 blank_warrant|Blank death warrant|paper|.02|sm_bounty_dead_only/blank_warrant|A death warrant, signed and sealed, with no name on it. The name could be filled in later.
 receipt_book|Gentry's receipt book|book|.2|sm_bounty_receipts/receipt_book|Ambrose Gentry sold people for reward money and wrote every sale down in this book.
 punish_book|Punishment ledger|book|1.4|sm_bounty_the_count/punish_book|The prison's own list of every beating at Eastham.
@@ -51,8 +51,8 @@ still_kettle|Kettle in a choir robe|drum|11|sm_moonshine_sugar/kettle|The bigges
 pike_account_book|Stang's account book|book|.7|sm_moonshine_dry/crane_book|It shows how much whiskey Stang has hidden in the church organ.
 strike_sandwiches|Sixty liver-sausage sandwiches|basket|8|sm_moonshine_strike/basket|Ruby Lamar made them for the miners on strike.
 lit_fuse|Fuse|coil|.2|sm_moonshine_strike/fz0,sm_moonshine_strike/fz1,sm_moonshine_strike/fz2,sm_moonshine_strike/fz3|Pull it out before it reaches the dynamite.
-debt_book|The debt book|book|.9|sm_moonshine_lastcall/ledger|The names of four hundred people who owe money to the Blue Lantern.
-crowdus_deed|Deed to 14 Crowdus Street|paper|.03|sm_moonshine_table/deed|It says who owns the barbershop. Moses Tate's landlord lost it in a card game.
+debt_book|The debt book|book|.9|sm_moonshine_lastcall/ledger|The names of four hundred people who owe money to the gangster Drummond.
+crowdus_deed|Deed to 14 Crowdus Street|paper|.03|sm_moonshine_table/deed|It says who owns the barbershop. Moses Tate's nephew lost it in a card game.
 relief_tally|Relief tally book|book|.4|sm_people_breadline/tally|It shows how much relief flour was stolen and sold.
 heavy_coffee_can|Heavy coffee can|can|3|sm_people_house/can|Somebody's savings, hidden under the bedroom floor.
 xray_cards_a|X-ray cards, A to K|box|2|sm_people_dust_card/cards_a|They show which miners are ill. The company never told them.
@@ -83,8 +83,8 @@ parcel_for_nell|Parcel for Nell|parcel|1|st_11_christmas_boy/parcel|A Christmas 
 peaches_1911|Jar of peaches, 1911|jar|.8|st_13_full_pardon/c1|These peaches are older than Blanche.
 pardon_crackers|Tin of crackers|tin|.4|st_13_full_pardon/c2|For Buck's party.
 sarsaparilla|Bottle of sarsaparilla|bottle|.6|st_13_full_pardon/c3|A sweet drink for Blanche, who does not drink beer.
-shirts_to_wash|Shirts|cloth|1.5|st_14_house_rules/w1,st_14_house_rules/w2|The men have left them for somebody else to wash.
-shirt_with_hole|Shirt with a hole in it|cloth|.3|st_14_house_rules/w3|There is a bullet hole under the arm. Clyde says that it was a moth.
+shirts_to_wash|Shirts|cloth|1.5|st_14_house_rules/w1,st_14_house_rules/w2|Too many shirts for one married couple. Take them in before Mrs. Pruitt counts them.
+shirt_with_hole|Shirt with a hole in it|cloth|.3|st_14_house_rules/w3|There are bullet holes in it. Mrs. Pruitt must not see them.
 legal_beer_case|Case of legal beer|crate|14|st_14_house_rules/case1|Beer is legal again, so for once this is allowed.
 finch_keys|Ring of keys|trinket|.2|st_15_the_cigar/keys|One of these keys opens the back door of the jeweler's.
 bucks_cigar|Buck's cigar|trinket|.02|st_15_the_cigar/cigar|Bonnie holds it in her mouth for a photograph, as a joke.

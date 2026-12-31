@@ -5835,7 +5835,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "gun",
-  "desc": "A pistol cut from soap and painted black. A prisoner was shot because of it, although it could not fire.",
+  "desc": "A pistol cut from soap and painted black. Somebody gives these to innocent boys, so that they look like robbers and get shot.",
   "pickups": [
    {
     "mission": "sm_bounty_dead_only",
@@ -7002,7 +7002,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "book",
-  "desc": "The names of four hundred people who owe money to the Blue Lantern.",
+  "desc": "The names of four hundred people who owe money to the gangster Drummond.",
   "pickups": [
    {
     "mission": "sm_moonshine_lastcall",
@@ -7025,7 +7025,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "paper",
-  "desc": "It says who owns the barbershop. Moses Tate's landlord lost it in a card game.",
+  "desc": "It says who owns the barbershop. Moses Tate's nephew lost it in a card game.",
   "pickups": [
    {
     "mission": "sm_moonshine_table",
@@ -7758,7 +7758,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "The men have left them for somebody else to wash.",
+  "desc": "Too many shirts for one married couple. Take them in before Mrs. Pruitt counts them.",
   "pickups": [
    {
     "mission": "st_14_house_rules",
@@ -7785,7 +7785,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "cloth",
-  "desc": "There is a bullet hole under the arm. Clyde says that it was a moth.",
+  "desc": "There are bullet holes in it. Mrs. Pruitt must not see them.",
   "pickups": [
    {
     "mission": "st_14_house_rules",

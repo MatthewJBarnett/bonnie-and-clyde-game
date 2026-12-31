@@ -11,8 +11,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   st('enter',{vehicle:'bridge_ford',objective:'Get in the car. Buck is waiting for you north of the river',spawn:[parked('bridge_ford','ford_v8_b400','grapevine_bank',10)]}),
   st('race',{checkpoints:way('grapevine_bank','red_river_bridge',[.2,.4,.6,.8,.93]),laps:1,rivals:[],timeLimit:200,objective:'You are late. Drive to the Wellington bridge',inVehicle:true,music:'explore',say:`bonnie: I was asleep, Clyde. Where are we?
    clyde: Still in Texas. Buck is waiting for us across the river, and we're late.
-   wd_jones: Clyde, there was a sign back there. I think it said "Detour".
-   wd_jones: Yes, "Detour"! The road is closed!`}),
+   wd_jones: Clyde, there was a sign back there. It said "Detour"! The road is closed!`}),
   cut('10 June 1933',[
    shot('red_river_bridge',[-26,7,30],'red_river_bridge',3,`bonnie: Clyde, stop! The bridge is gone!`,{to:[4,0,4]}),
    shot('@bridge_ford',[-6,2,-9],'@bridge_ford',2.6,'',{near:'red_river_bridge',to:[2,-1,3]}),
@@ -61,8 +60,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    shot('ozark_cabin',[-13,2.4,18],'ozark_cabin',4,'',{to:[5,0,-4]}),
    shot('@bonnie',[.5,1.6,1.1],'@bonnie',5,`bonnie: I'm so hot. There are words flying around on the ceiling. They're from my poem, and I can't catch them.`,{near:'ozark_cabin',fov:34,to:[0,.5,0]})],
    {grade:'sepia',music:'sorrow',spawn:[BUCK(F('ozark_cabin',-4,5)),BLANCHE(I('ozark_cabin',2,0),{behavior:'work'}),WD(F('ozark_cabin',4,5))],place:[act('bonnie',I('ozark_cabin',0,-1),null,'sleep')]}),
-  st('collect',{keys:['fw_river','fw_mother','fw_door','fw_shoes','fw_quiet'],timeLimit:70,objective:'Bonnie is dreaming in her fever. Catch the words of her poem before they fly out of the window',music:'sorrow',onFail:{flags:{st_fever_word_lost:true}},spawn:[['fw_river','"river"',-4,2],['fw_mother','"mother"',4,-3],['fw_door','"door"',-3,-4],['fw_shoes','"red shoes"',4,3],['fw_quiet','An empty word',0,4]].map(([k,l,r,o])=>({...thing(k,'poem_sheet',I('ozark_cabin',r,o),l),quest:true})),say:`bonnie: I have that one! That word is mine!
-   Somebody singing: Shall we gather at the river...`}),
+  st('collect',{keys:['fw_river','fw_mother','fw_door','fw_shoes','fw_quiet'],timeLimit:70,objective:'Bonnie is dreaming in her fever. Catch the words of her poem before they fly out of the window',music:'sorrow',onFail:{flags:{st_fever_word_lost:true}},spawn:[['fw_river','"river"',-4,2],['fw_mother','"mother"',4,-3],['fw_door','"door"',-3,-4],['fw_shoes','"red shoes"',4,3],['fw_quiet','An empty word',0,4]].map(([k,l,r,o])=>({...thing(k,'poem_sheet',I('ozark_cabin',r,o),l),quest:true}))}),
   ...branch([['st_fever_word_lost',talk(`bonnie: One of them flew away! Now I can't finish my poem!
    Somebody singing: Hush, Bonnie. You have a fever. You're dreaming.`)]],[talk(`bonnie: "River", "mother", "door", "red shoes". And this one is empty. It's the last word of the poem, and I don't know what it is.`)]),
   use('@blanche','Take Blanche\'s hand','Wake up. Blanche is sitting beside the bed',{hold:2,say:`blanche: You're awake, Bonnie! It's me, Blanche. You've been dreaming for hours.
@@ -100,7 +98,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    clyde: Yes, Mrs. Parker. But she's very ill, and she's asking for Billie.
    clyde: The police are watching you, Mrs. Parker. If you come with me, they'll follow us to Bonnie.
    emma: Then Billie must go. Billie Jean, get your coat! And you, Clyde, listen to me.
-    emma: The night they arrested you, you washed your cup in my kitchen instead of running away.
+    emma: The morning they arrested you, you washed your cup in my kitchen instead of running away.
     emma: I haven't forgotten that. Now bring my daughter through this.`,{with:'emma'}),
   st('escort',{key:'billie',at:'ozark_cabin',objective:'Drive Billie to the cabin as fast as you can',inVehicle:true,checkpoint:true,timeLimit:330,failIf:[{dead:'billie'}],onFail:{flags:{st_help_late:true}},say:`billie: How bad is it, Clyde? Tell me the truth.
    clyde: Her leg is badly burned, and she doesn't always know where she is.`}),
@@ -115,8 +113,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
   label('bills'),
   talk(`wd_jones: Clyde, there's something we have to tell you. Buck and I robbed a store today, because we had no money left for food.
    buck: A policeman stopped us on the way back, Marshal Samms. He started to shoot, and we shot too.
-   clyde: Is he dead?
-   buck: Yes. And now they'll come and look for us here. I'm sorry, Clyde.`,{music:'sorrow'}),
+   buck: He's dead. And now they'll come and look for us here. I'm sorry, Clyde.`,{music:'sorrow'}),
   ...branch([['st_returned_rattle',talk(`wd_jones: Can we do something for his family? We took that rattle back to the woman in Texas.
    clyde: No, W.D. There's nothing that we could give them.`)]],[talk(`wd_jones: I still think about that rattle we burned, Clyde. I dream that I can hear it.`)]),
   st('defend',{at:'ozark_cabin',seconds:28,heat:2,objective:'The police are coming up the mountain road. Stop them',checkpoint:true,waves:[{delay:3,spawn:[law('hill',R('ozark_cabin',55,2),{count:3,spread:8,weapon:'rifle'})]}],music:'shootout'}),
@@ -291,7 +288,6 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
     bonnie: It's the sun, Blanche. And there are men with guns under the trees.`,{fov:44}),shot('dexfield_park',[-40,9,46],'dexfield_park',3,'',{to:[4,0,-4]})],{music:'shootout',flash:'gunburst'})]),
   st('destroy',{keys:['park_ford'],heat:5,objective:'Both cars have been shot to pieces. Shoot at the fuel tank, and escape through the smoke',checkpoint:true}),
   talk(`buck: I can't walk any more. Leave me here, and take Blanche with you.
-   blanche: I'm staying with you, Buck. I won't leave you.
    buck: Then run, Clyde. Please. Get Bonnie out of here.`),
   pick('Bonnie has been hit in the side, and Buck cannot walk. The river is ninety yards away.',[
    ['bonnie','Carry Bonnie to the river','river',{st_left_buck:true}],
@@ -310,8 +306,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    feller2: I believe you. You brought the plates back.`),
   st('enter',{vehicle:'feller_car',objective:'Get in Mr. Feller\'s car. W.D. and Bonnie are already in it'}),
   st('deliver',{vehicle:'feller_car',at:R('drive_diner',-24,4),heat:3,music:'chase',checkpoint:true,objective:'Get away from the police, and leave Mr. Feller\'s car at the Sixty-Six Diner without damaging it',failIf:[{vehicleDestroyed:'feller_car'}],failMessage:'You have wrecked Mr. Feller\'s car. It was the only one he had.',onDone:{sympathy:3},say:`bonnie: Be careful with the car, Clyde. You promised him.`}),
-  use('@feller_car','Leave two dollars on the seat','Leave two dollars for the gasoline',{hold:1.5,say:`wd_jones: That's all the money we have, Clyde.
-   clyde: I know, W.D. But he helped us.`}),
+  use('@feller_car','Leave two dollars on the seat','Leave two dollars for the gasoline',{hold:1.5}),
   cut('',[shot('dexfield_park',[6,1.5,10],'@blanche',6,`blanche: Please don't die, Buck. Please don't leave me.
     Photographer: Look over here, miss! Look into the camera!
     blanche: Is that a gun? I can't see! Please don't shoot!`,{fov:32}),

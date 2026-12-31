@@ -930,14 +930,14 @@ const bayouKeeps={
  id:'sm_bounty_bayou_keeps',title:'What the Bayou Keeps',kind:'side',theme:'bounty',date:'Gibsland, September 1932',
  giver:{name:'Remy Thibodeaux',preset:'moonshiner',location:'bayou_camp',resident:'remy_thibodeaux'},
  requires:{missions:[],flags:{},heatMax:2,afterDay:185},
- blurb:'The Tolbert cousins have hired Remy and his dogs to hunt down an innocent soldier. Remy does not want to find him, and he asks you for help.',
+ blurb:'The Tolbert cousins have hired Remy and his dogs to hunt down a young soldier who ran away from the army. Remy does not want to find him, and he asks you for help.',
  setup:{hour:17,weather:'fog'},
  stages:[
-  talk(L(`remy_thibodeaux: The Tolbert cousins, they pay me thirty dollars. They want me and my dogs to find a soldier, Nate Broussard. But I don't want them to catch him. He is a good man.
+  talk(L(`remy_thibodeaux: The Tolbert cousins, they pay me thirty dollars. They want me and my dogs to find a soldier, Nate Broussard. He is the nephew of Lucille at the store. But I don't want them to catch him. He is a good boy.
    clyde: Why are they looking for him?
      > nelson: So where's the problem? Why are they looking for him?
      > any
-   remy_thibodeaux: They say he stole a machine gun from the army. It's a lie. He went to Washington to ask for his war bonus, that's all. The army burned his tent, and he came home sick.
+   remy_thibodeaux: They say he stole a machine gun from the army. It's a lie. The army sent him to Washington to drive the old soldiers out of their camp. He couldn't do it, so he ran away and came home sick.
    bonnie: Do you know where he is?
      > blanche: That poor sick man. Do you know where he is?
      > any
@@ -948,12 +948,12 @@ const bayouKeeps={
      > nelson: Remy sent us, the man with the dogs. The Tolberts are coming here tonight with them. We want to help the soldier.
      > any: Remy Thibodeaux sent us. The Tolberts are coming here tonight with his dogs. We want to help the soldier.
    sister_odessa: Then come in, quickly. He is down in the cellar. He is a good boy, and he never stole anything.`),{with:'sister_odessa'}),
-  {type:'interact',at:at('gibsland_church',2,-3,'cellar'),prompt:'Go down to the church cellar',hold:1.5,objective:'Find the soldier in the cellar',spawn:[ped('nate','worker','Corporal Nate Broussard',at('gibsland_church',3,-4),'cower',{essential:true})]},
-  talk(L(`nate: I'm Corporal Nate Broussard. I didn't steal any machine gun. All I took from Washington is this army blanket.
+  {type:'interact',at:at('gibsland_church',2,-3,'cellar'),prompt:'Go down to the church cellar',hold:1.5,objective:'Find the soldier in the cellar',spawn:[ped('nate','worker','Nate Broussard',at('gibsland_church',3,-4),'cower',{essential:true})]},
+  talk(L(`nate: I'm Nate Broussard. It's true that I ran away from the army. But I didn't steal any machine gun. All I took with me is this army blanket.
    clyde: We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
      > kelly: I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
      > any
-   bonnie: Give us your coat, Corporal. We'll drag it through the swamp, so the dogs follow us and not you.
+   bonnie: Give us your coat, Nate. We'll drag it through the swamp, so the dogs follow us and not you.
      > ma_barker: Give me your coat, dear, you'll get it back. We'll drag it through the swamp, so the dogs follow us and not you.
      > any
    nate: Take it. Remy says the Tolberts keep a shed at Bayou Salvage, and they never let anybody look inside. Maybe the gun is there.`),{with:'nate'}),
@@ -987,7 +987,7 @@ const bayouKeeps={
   {type:'goto',at:'gibsland_church',radius:12,objective:'Go back to Mount Zion Church, where the sheriff is waiting',checkpoint:true,spawn:[who('amos_kern','deputy','Sheriff Amos Kern',at('gibsland_church',12,22),{faction:'police'})]},
   say('amos_kern',`amos_kern: Sister Odessa, I had a warrant for Nate Broussard. I won't need it now, because we've found the gun and the man who stole it.
    sister_odessa: Nate is in my cellar, Amos. He has been hiding there for a week, sick and cold.
-   amos_kern: Tell him he can come out. He's a free man.`,{onDone:{flags:{bounty_nate_cleared:true},sympathy:7,opinions:{amos_kern:12,sister_odessa:20,remy_thibodeaux:15}}}),
+   amos_kern: Then ask him to come up. I want to talk to him.`,{onDone:{flags:{bounty_nate_cleared:true},sympathy:7,opinions:{amos_kern:12,sister_odessa:20,remy_thibodeaux:15}}}),
   jump('proof'),
   label('treed'),
   say(null,`bonnie: The dogs have caught us! They've torn the coat away!
@@ -1028,23 +1028,23 @@ const bayouKeeps={
    waves:[{delay:3,spawn:[foe('tolbert_c','Cousin Lum',at('gibsland_church',-40,28),'rifle',{behavior:'hostile'}),foe('tolbert_d','Cousin Virge',at('gibsland_church',-34,36),'revolver',{behavior:'hostile'})]}]},
   label('bell_end'),
   {type:'cutscene',title:'Sheriff Kern',spawn:[who('amos_kern','deputy','Sheriff Amos Kern',at('gibsland_church',12,22),{faction:'police'}),car('kern_car','ford_police',at('gibsland_church',24,32),0,{locked:true})],
-   shots:[near('amos_kern',[2.2,1.6,2.8],6,L(`amos_kern: I heard the bell. Sister Odessa, what's going on here? Corporal Broussard, I can see you on the cellar steps. Come up here.`),{fov:36}),
+   shots:[near('amos_kern',[2.2,1.6,2.8],6,L(`amos_kern: I heard the bell. Sister Odessa, what's going on here? Nate Broussard, I can see you on the cellar steps. Come up here.`),{fov:36}),
     near('amos_kern',[-1.6,1.6,1.9],7,L(`amos_kern: I have a warrant for you, son. It says you stole a machine gun from the army. If anybody here can prove that it isn't true, tell me now.`),{fov:30})]},
   jump('river','bounty_dogs_treed'),
   {type:'choice',prompt:'How will you help Nate?',options:[
    {id:'proof',text:'Give the sheriff the photograph and the bill of sale',goto:'proof',effects:{flags:{bounty_nate_cleared:true},sympathy:7,opinions:{amos_kern:12,sister_odessa:20}}},
    {id:'river',text:'Do not trust the sheriff. Help Nate escape to Remy\'s boat',goto:'river',effects:{flags:{bounty_nate_river:true},sympathy:4,opinions:{amos_kern:-12,sister_odessa:10,remy_thibodeaux:20}}}]},
   label('proof'),
-  talk(L(`amos_kern: That machine gun was in Earl Tolbert's own shed, with a price on it and his name on the papers. He stole it himself, and he blamed you, Corporal.
-   amos_kern: I was in the war too, son, and I never got my bonus either. You're free. I need you as a witness against Earl.
+  talk(L(`amos_kern: That machine gun was in Earl Tolbert's own shed, with a price on it and his name on the papers. He stole it himself, and he blamed you, Nate.
+   amos_kern: I was in the war too, son, and those veterans in Washington were my friends. I won't arrest you, and I won't tell the army that I saw you. But stay out of sight.
    sister_odessa: Thank God. Now all of you go home before it gets late, and take these two strangers with you.
      > any: Thank God. Now all of you go home before it gets late, and see that our friends get away safely.`),{with:'amos_kern',onDone:{places:{shreveport_fence:{open:false},gibsland_church:{guarded:false}}}}),
   {type:'goto',at:at('gibsland_church',62,40),radius:9,onFoot:true,music:'romance',objective:'The neighbors want to hide you from the sheriff\'s men. Walk away among them',spawn:[ped('parish','woman_town','Neighbor with a lamp',at('gibsland_church',16,14),'idle',{count:8,spread:6})],say:L(`parish_0: Walk between us, so nobody can see your face.
    parish_1: You helped Nate. We won't tell anybody that you were here.`)},
-  ending('proof','Earl Tolbert went to prison for stealing the gun. Nate Broussard stayed in Gibsland and works at Mount Zion Church.'),
+  ending('proof','Earl Tolbert went to prison for stealing the gun. Sheriff Kern told nobody about Nate Broussard, who is hiding in the bayou until the army stops looking for him.'),
   jump('done'),
   label('river'),
-  {type:'escort',key:'nate',at:'bayou_camp',objective:'Get Nate out of the church and through the woods to Remy\'s boat',onDone:{flags:{bounty_nate_river:true}},checkpoint:true,heat:2,music:'chase',failIf:[{dead:'nate'}],say:L(`amos_kern: Stop! Corporal Broussard, if you run, I can't help you!`)},
+  {type:'escort',key:'nate',at:'bayou_camp',objective:'Get Nate out of the church and through the woods to Remy\'s boat',onDone:{flags:{bounty_nate_river:true}},checkpoint:true,heat:2,music:'chase',failIf:[{dead:'nate'}],say:L(`amos_kern: Stop! Nate, if you run, I can't help you!`)},
   talk(L(`remy_thibodeaux: Get in the boat, soldier, and lie down. I take you to my cabin on the other side. Nobody will find you there.
    nate: How long do I have to hide?
    remy_thibodeaux: Until they stop looking. I bring you food, and you help me with the traps.`),{with:'remy_thibodeaux'}),
@@ -1052,7 +1052,7 @@ const bayouKeeps={
   label('done')],
  rewards:{money:15,sympathy:4,fame:3,items:{jerky:4,moonshine:2}},
  medals:[{id:'scent',text:'Finish in under 14 minutes',test:'time<840'},{id:'deacon',text:'Finish unhurt',test:'noDamage'},{id:'windows',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT',body:'A party hunting a bonus marcher near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said that he could not explain it.'},
+ news:{headline:'BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT',body:'A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said that he could not explain it.'},
  epilogue:'Remy paid you fifteen dollars, as he had promised.'};
 
 const wrongMan={
@@ -1204,8 +1204,8 @@ const belleRive={
  blurb:'A criminal who calls himself Baron Rook has invited wanted outlaws to supper. One of the people in the house is a detective, and Rook wants to know who.',
  setup:{hour:19,weather:'storm'},
  stages:[
-  talk(L(`sol_adler: A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your names on the envelopes.
-     > any: A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your name on the envelopes.
+  talk(L(`sol_adler: A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your names on the envelopes.
+     > any: A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your name on the envelopes.
    clyde: Then why do you look so worried, Sol?
      > any: Then why do you look so worried, Mr. Adler?
      > clyde: Then why do you look so worried, Sol?
@@ -1314,7 +1314,7 @@ const belleRive={
    sol_adler: Never mind the fork. You came back alive. Sit down, and I'll bring you something to eat.`),{with:'sol_adler',onDone:{opinions:{sol_adler:20},places:{dallas_pawn:{priceFactor:.85}}}})],
  rewards:{money:160,sympathy:1,fame:7,items:{silverware:1,necklace:1}},
  medals:[{id:'manners',text:'Finish unhurt',test:'noDamage'},{id:'courses',text:'Finish in under 16 minutes',test:'time<960'},{id:'knives',text:'Accuracy over 60%',test:'accuracy>60'}],
- news:{headline:'SHOOTING AT SUPPER OF FALSE "BARON"',body:'Shots were fired on Saturday night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title.'},
+ news:{headline:'SHOOTING AT SUPPER OF FALSE "BARON"',body:'Shots were fired on Saturday night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title. He had rented the house from Mrs. Eugenia Thorne, who was away.'},
  epilogue:'Lou Marchetti used his bus ticket and went home to his daughters.'};
 
 const blackBlizzard={

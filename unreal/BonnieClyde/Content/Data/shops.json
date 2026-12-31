@@ -3395,7 +3395,7 @@
   "who": "clem_yoder",
   "name": "The debt on the Mercantile",
   "step": 40,
-  "total": 340,
+  "total": 360,
   "sympathy": 0.8,
   "opinion": 6,
   "done": "The Yoders keep their store. Hattie feeds anybody who says that you sent them.",
@@ -3555,7 +3555,7 @@
   "sympathy": 0.6,
   "opinion": 8,
   "done": "Lila Fontaine rents her own hall. Black and white people can sit there together.",
-  "desc": "Pearl Washington is saving for her sister Lila in a can marked LILY. Put some money in it."
+  "desc": "Pearl Washington is saving money for the singer Lila Fontaine in a can marked LILY. Put some money in it."
  },
  {
   "record": "cause",
@@ -10635,7 +10635,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "The park's closed. Somebody was killed on the roller coaster."
+   "The park's closed. The roller coaster isn't safe any more."
   ],
   "stock": [],
   "buys": [],

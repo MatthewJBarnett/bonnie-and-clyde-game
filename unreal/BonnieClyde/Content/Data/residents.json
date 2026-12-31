@@ -13680,7 +13680,7 @@
     "There is an empty shop on Main Street with an oven in it. I want to rent it and be a baker."
    ],
    "done:sm_driving_05": [
-    "The bank gave me the loan, so I have my bakery now. I open at seven."
+    "The bank gave me the loan, so I have my own small bakery now. I bake before work, and I still drive for the quarry by day."
    ]
   },
   "rumours": [
@@ -13705,7 +13705,13 @@
     "loc": "joplin_quarry"
    }
   ],
-  "later": [],
+  "later": [
+   {
+    "event": "hint",
+    "text": "I rented the empty shop on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.",
+    "after": "sm_driving_05"
+   }
+  ],
   "favour": {
    "kind": "item",
    "item": "buttermilk",

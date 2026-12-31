@@ -98,8 +98,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
   st('minigame',{game:'sax',opts:{song:'sheets_and_sky',tempo:66},objective:'Play the saxophone while Bonnie recites for the guests'}),
   talk(`colonel: Wonderful! I saw you in "The Desert Bride", Miss Lamarr!`)]],
    ['st_honeymoon',[talk(`Hotel photographer: Please smile, Mr. and Mrs. Sale! This picture is for our wedding page!
-   clyde: What do you mean, wedding page?
-   Hotel photographer: In the newspaper, sir! It will be printed on Saturday, and all your friends will see it!`),
+   Hotel photographer: It will be in the newspaper on Saturday, sir! All your friends will see it!`),
   st('collect',{keys:['plate_glass'],objective:'If that photograph is printed, the police will know that you were here. Take the photographic plate from his desk',timeLimit:45,onFail:{flags:{st_bridal_page:true},fame:4},spawn:[{...thing('plate_glass','camera_film',I('hot_springs',4,4),'Photographic plate'),quest:true}]})]]],
    [talk(`Laundress: Sit down, dear. I've washed and dried your dress. I didn't ask who you are, and I won't.
    Laundress: But a detective is outside, looking at your car. Leave by the back door, through the coal cellar.`),
@@ -131,7 +130,6 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthd
    shot('huntsville_diner',[-9,2,13],'huntsville_diner',4,`Radio announcer: Raymond Hamilton, nineteen, has been arrested at a skating rink in Michigan.
     Radio announcer: He has been sentenced to two hundred and sixty-three years in prison.`,{to:[3,0,-2]}),
    shot('@bonnie',[.8,1.4,1.5],'@clyde',5,`bonnie: They'll send Raymond to the Eastham prison farm, won't they? That's where you were.
-    clyde: Yes.
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
     clyde: I want to go back there, and every time I'm too afraid.`,{near:'huntsville_diner',fov:32})],{music:'sorrow',spawn:[parked('night_ford','ford_v8_b400','huntsville_diner',12)]}),
   st('enter',{vehicle:'night_ford',objective:'Drive to the prison farm'}),
@@ -235,7 +233,6 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   cut('Christmas Day, 1932. Not light yet',[
    shot('wd_camp',[-15,3,22],'wd_camp',5,'',{to:[6,0,-5]}),
    shot('@wd_jones',[.9,1.5,1.8],'@wd_jones',5,`wd_jones: Clyde! It's me, W.D. Jones! Our families lived next to each other, under the bridge!
-    clyde: W.D.! You were a little boy when I last saw you!
     wd_jones: I've packed my bag. I want to come with you. I can change tires, and I don't eat much.
     bonnie: He's a child, Clyde. We can't take him.
     wd_jones: I'm not a child! I'm sixteen!
@@ -247,7 +244,6 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   jump('ride','st_wd_ride'),
   st('enter',{vehicle:'xmas_ford',objective:'Drive away without W.D.'}),
   talk(`bonnie: Clyde, W.D. is hiding in the back of our car! I can see his boot!
-   clyde: W.D., come out of there.
    wd_jones: Please don't send me home! I'll do everything you say!`),
   label('ride'),
   go('west_dallas_store','Bring your friend Nell her Christmas present',{inVehicle:true,checkpoint:true}),

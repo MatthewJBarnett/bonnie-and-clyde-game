@@ -16791,7 +16791,7 @@
    "heatMax": 2,
    "afterDay": 185
   },
-  "blurb": "The Tolbert cousins have hired Remy and his dogs to hunt down an innocent soldier. Remy does not want to find him, and he asks you for help.",
+  "blurb": "The Tolbert cousins have hired Remy and his dogs to hunt down a young soldier who ran away from the army. Remy does not want to find him, and he asks you for help.",
   "setup": {
    "hour": 17,
    "weather": "fog"
@@ -16802,7 +16802,7 @@
     "lines": [
      [
       "remy_thibodeaux",
-      "The Tolbert cousins, they pay me thirty dollars. They want me and my dogs to find a soldier, Nate Broussard. But I don't want them to catch him. He is a good man."
+      "The Tolbert cousins, they pay me thirty dollars. They want me and my dogs to find a soldier, Nate Broussard. He is the nephew of Lucille at the store. But I don't want them to catch him. He is a good boy."
      ],
      [
       "clyde",
@@ -16814,7 +16814,7 @@
      ],
      [
       "remy_thibodeaux",
-      "They say he stole a machine gun from the army. It's a lie. He went to Washington to ask for his war bonus, that's all. The army burned his tent, and he came home sick."
+      "They say he stole a machine gun from the army. It's a lie. The army sent him to Washington to drive the old soldiers out of their camp. He couldn't do it, so he ran away and came home sick."
      ],
      [
       "bonnie",
@@ -16902,7 +16902,7 @@
       "key": "nate",
       "type": "ped",
       "preset": "worker",
-      "name": "Corporal Nate Broussard",
+      "name": "Nate Broussard",
       "at": {
        "loc": "gibsland_church",
        "dx": 3,
@@ -16918,7 +16918,7 @@
     "lines": [
      [
       "nate",
-      "I'm Corporal Nate Broussard. I didn't steal any machine gun. All I took from Washington is this army blanket."
+      "I'm Nate Broussard. It's true that I ran away from the army. But I didn't steal any machine gun. All I took with me is this army blanket."
      ],
      [
       "clyde",
@@ -16930,7 +16930,7 @@
      ],
      [
       "bonnie",
-      "Give us your coat, Corporal. We'll drag it through the swamp, so the dogs follow us and not you.",
+      "Give us your coat, Nate. We'll drag it through the swamp, so the dogs follow us and not you.",
       {
        "ma_barker": "Give me your coat, dear, you'll get it back. We'll drag it through the swamp, so the dogs follow us and not you.",
        "any": true
@@ -17248,7 +17248,7 @@
      ],
      [
       "amos_kern",
-      "Tell him he can come out. He's a free man."
+      "Then ask him to come up. I want to talk to him."
      ]
     ],
     "onDone": {
@@ -17683,7 +17683,7 @@
       "lines": [
        [
         "amos_kern",
-        "I heard the bell. Sister Odessa, what's going on here? Corporal Broussard, I can see you on the cellar steps. Come up here."
+        "I heard the bell. Sister Odessa, what's going on here? Nate Broussard, I can see you on the cellar steps. Come up here."
        ]
       ]
      },
@@ -17765,11 +17765,11 @@
     "lines": [
      [
       "amos_kern",
-      "That machine gun was in Earl Tolbert's own shed, with a price on it and his name on the papers. He stole it himself, and he blamed you, Corporal."
+      "That machine gun was in Earl Tolbert's own shed, with a price on it and his name on the papers. He stole it himself, and he blamed you, Nate."
      ],
      [
       "amos_kern",
-      "I was in the war too, son, and I never got my bonus either. You're free. I need you as a witness against Earl."
+      "I was in the war too, son, and those veterans in Washington were my friends. I won't arrest you, and I won't tell the army that I saw you. But stay out of sight."
      ],
      [
       "sister_odessa",
@@ -17832,7 +17832,7 @@
    {
     "type": "ending",
     "id": "proof",
-    "text": "Earl Tolbert went to prison for stealing the gun. Nate Broussard stayed in Gibsland and works at Mount Zion Church."
+    "text": "Earl Tolbert went to prison for stealing the gun. Sheriff Kern told nobody about Nate Broussard, who is hiding in the bayou until the army stops looking for him."
    },
    {
     "type": "jump",
@@ -17863,7 +17863,7 @@
     "say": [
      [
       "amos_kern",
-      "Stop! Corporal Broussard, if you run, I can't help you!"
+      "Stop! Nate, if you run, I can't help you!"
      ]
     ]
    },
@@ -17923,7 +17923,7 @@
   ],
   "news": {
    "headline": "BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT",
-   "body": "A party hunting a bonus marcher near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said that he could not explain it."
+   "body": "A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said that he could not explain it."
   },
   "epilogue": "Remy paid you fifteen dollars, as he had promised."
  },
@@ -19047,9 +19047,9 @@
     "lines": [
      [
       "sol_adler",
-      "A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your names on the envelopes.",
+      "A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your names on the envelopes.",
       {
-       "any": "A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your name on the envelopes."
+       "any": "A man rented my table silver for a supper on Saturday. He calls himself Baron Ansel Rook. He has rented the Belle Rive house from its owner, Mrs. Thorne, while she is away in Shreveport until Christmas. He sells stolen goods, and he wants to do business with famous outlaws. You're invited. I saw your name on the envelopes."
       }
      ],
      [
@@ -20034,7 +20034,7 @@
   ],
   "news": {
    "headline": "SHOOTING AT SUPPER OF FALSE \"BARON\"",
-   "body": "Shots were fired on Saturday night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title."
+   "body": "Shots were fired on Saturday night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title. He had rented the house from Mrs. Eugenia Thorne, who was away."
   },
   "epilogue": "Lou Marchetti used his bus ticket and went home to his daughters."
  },
@@ -26028,7 +26028,7 @@
    "headline": "KILGORE GUSHER SNUFFED BY MYSTERY HAULERS",
    "body": "The Rusk well at Kilgore, which had burned for nine hours, was put out on Tuesday with nitroglycerin. It had been brought from Joplin by road. The names of the drivers are not known."
   },
-  "epilogue": "Little Josef stopped driving nitroglycerin that winter. He opened a bakery in Joplin."
+  "epilogue": "Little Josef opened a small bakery in Joplin that winter. He bakes before dawn, and he still works at the quarry by day."
  },
  {
   "id": "sm_driving_06",
@@ -114043,10 +114043,6 @@
      [
       "bonnie",
       "The glass is sliding off, Clyde! I'll climb in the back and hold it!"
-     ],
-     [
-      "clyde",
-      "Hold tight! I'll take the corners slowly!"
      ]
     ]
    },
@@ -114297,10 +114293,6 @@
       },
       "dur": 5,
       "lines": [
-       [
-        "bonnie",
-        "You were good, Clyde! You could be a musician."
-       ],
        [
         "clyde",
         "They only pay four dollars a night, and they only need me when somebody is sick."
@@ -115150,12 +115142,7 @@
        "fov": 28
       },
       "dur": 4,
-      "lines": [
-       [
-        "bonnie",
-        "Please hurry, Clyde."
-       ]
-      ]
+      "lines": []
      }
     ],
     "music": "sorrow",
@@ -115570,10 +115557,6 @@
      [
       "priddy",
       "I'm sorry to hear that. The strings are thirty-five cents, and I'll give you an extra one for nothing."
-     ],
-     [
-      "mrs_priddy",
-      "Walter gives something away to everybody who comes in."
      ]
     ],
     "with": "priddy"
@@ -116307,7 +116290,7 @@
       "lines": [
        [
         "cumie",
-        "Mrs. Priddy has picked out your photograph, Clyde. The police say that you robbed the store and killed her husband. It was on the radio."
+        "Mrs. Priddy has picked out your photograph, Clyde. The police say that you robbed the store. It was on the radio."
        ],
        [
         "clyde",
@@ -116626,7 +116609,7 @@
     "lines": [
      [
       "Foreman of the jury",
-      "So you can't tell us who they were?"
+      "You can't tell us who they were, so we have no reason to keep you, Miss Parker. There will be no trial, and you can go home."
      ]
     ]
    },
@@ -116808,10 +116791,6 @@
      [
       "bonnie",
       "They'll shoot him if they find him, Mama!"
-     ],
-     [
-      "emma",
-      "I know. So we have to bring him into the house without the policemen seeing him."
      ]
     ],
     "with": "emma"
@@ -116906,10 +116885,6 @@
      [
       "bonnie",
       "You don't have to talk. It's a hundred degrees, and you've been standing here since six. Have some lemonade."
-     ],
-     [
-      "post_a",
-      "Thank you, miss. I am very thirsty."
      ]
     ]
    },
@@ -116918,15 +116893,7 @@
     "lines": [
      [
       "post_b",
-      "I shouldn't take anything from you, miss. You were in jail this morning."
-     ],
-     [
-      "bonnie",
-      "It's only lemonade, Officer."
-     ],
-     [
-      "post_b",
-      "Then I'll have some. Thank you."
+      "You were in jail this morning, miss. I shouldn't take anything from you. But it's very hot. Thank you."
      ]
     ],
     "with": "post_b",
@@ -117087,7 +117054,7 @@
      ],
      [
       "bonnie",
-      "I can see that. Keep your head down, and stay behind the sheets."
+      "Keep your head down, and stay behind the sheets."
      ]
     ]
    },
@@ -117155,14 +117122,6 @@
      [
       "emma",
       "That's only the scarecrow, Officer!"
-     ],
-     [
-      "post_c",
-      "It moved, ma'am!"
-     ],
-     [
-      "emma",
-      "It was the wind!"
      ]
     ]
    },
@@ -117230,7 +117189,7 @@
       "lines": [
        [
         "clyde",
-        "I tried to come back for you that night, Bonnie. But there were too many of them."
+        "I tried to come back for you that night, Bonnie, but there were too many of them."
        ],
        [
         "bonnie",
@@ -117239,10 +117198,6 @@
        [
         "clyde",
         "I went to the jail three times, to find a way to get you out. I couldn't."
-       ],
-       [
-        "bonnie",
-        "You should have let me know that."
        ],
        [
         "clyde",
@@ -117254,7 +117209,7 @@
        ],
        [
         "emma",
-        "Eat something, both of you. And then he has to leave, Bonnie, before those men look through the window."
+        "Eat something, both of you. Then he has to leave, before those men look through the window."
        ]
       ]
      }
@@ -117423,10 +117378,6 @@
        [
         "clyde",
         "Five minutes, Raymond. The police of two states are looking for us."
-       ],
-       [
-        "raymond",
-        "You only want to get home to Bonnie."
        ]
       ]
      }
@@ -117538,15 +117489,7 @@
      ],
      [
       "vera",
-      "What's her name?"
-     ],
-     [
-      "clyde",
-      "Bonnie."
-     ],
-     [
-      "vera",
-      "Then finish this dance and drive home to Bonnie."
+      "Then finish this dance, and drive home to her."
      ]
     ],
     "with": "vera"
@@ -118033,7 +117976,7 @@
     "say": [
      [
       "motorist",
-      "Don't shoot! You can have the car! I only sell brushes!"
+      "Don't shoot! You can have the car!"
      ]
     ]
    },
@@ -118135,19 +118078,7 @@
      ],
      [
       "clyde",
-      "No, you won't! Nobody else gets shot tonight! Sir, can I drive round your wagon?"
-     ],
-     [
-      "hay_man",
-      "Not without driving through my melons!"
-     ],
-     [
-      "clyde",
-      "Then I'll pay you for the melons!"
-     ],
-     [
-      "hay_man",
-      "I don't want your money! I want you to stop!"
+      "No, you won't! Nobody else gets shot tonight! I'll drive round his wagon."
      ]
     ],
     "with": "hay_man"
@@ -118430,7 +118361,7 @@
        ],
        [
         "bonnie",
-        "I know that, Clyde. I'm still coming with you."
+        "I know. I'm still coming with you."
        ]
       ]
      },
@@ -118465,7 +118396,7 @@
       "lines": [
        [
         "emma",
-        "She took her winter coat with her. It's August. She doesn't think that she'll be back soon."
+        "She took her winter coat with her, and it's August. She doesn't think that she'll be back soon."
        ]
       ]
      }
@@ -119806,12 +119737,8 @@
       "Please smile, Mr. and Mrs. Sale! This picture is for our wedding page!"
      ],
      [
-      "clyde",
-      "What do you mean, wedding page?"
-     ],
-     [
       "Hotel photographer",
-      "In the newspaper, sir! It will be printed on Saturday, and all your friends will see it!"
+      "It will be in the newspaper on Saturday, sir! All your friends will see it!"
      ]
     ]
    },
@@ -120321,10 +120248,6 @@
        [
         "bonnie",
         "They'll send Raymond to the Eastham prison farm, won't they? That's where you were."
-       ],
-       [
-        "clyde",
-        "Yes."
        ],
        [
         "bonnie",
@@ -121970,10 +121893,6 @@
         "Clyde! It's me, W.D. Jones! Our families lived next to each other, under the bridge!"
        ],
        [
-        "clyde",
-        "W.D.! You were a little boy when I last saw you!"
-       ],
-       [
         "wd_jones",
         "I've packed my bag. I want to come with you. I can change tires, and I don't eat much."
        ],
@@ -122099,10 +122018,6 @@
      [
       "bonnie",
       "Clyde, W.D. is hiding in the back of our car! I can see his boot!"
-     ],
-     [
-      "clyde",
-      "W.D., come out of there."
      ],
      [
       "wd_jones",
@@ -123874,7 +123789,7 @@
      ],
      [
       "blanche",
-      "He does. But he loves his brother too, and I'm afraid that he'll do whatever Clyde asks."
+      "But he loves his brother too, and I'm afraid that he'll do whatever Clyde asks."
      ],
      [
       "blanche",
@@ -124372,12 +124287,8 @@
       "And ten! Oh dear. You moved the lamp, young man. Your arm is in the picture, and there's a car as well."
      ],
      [
-      "bonnie",
-      "Can you take another one?"
-     ],
-     [
       "tuttle",
-      "No, miss. That was my last plate. We'll have to print this one."
+      "And that was my last plate. We'll have to print this one."
      ]
     ]
    },
@@ -124650,16 +124561,7 @@
        "fov": 34
       },
       "dur": 4,
-      "lines": [
-       [
-        "buck",
-        "Can I put my feet on the table, honey?"
-       ],
-       [
-        "blanche",
-        "No, Buck. Come and help me with supper."
-       ]
-      ]
+      "lines": []
      }
     ],
     "music": "town",
@@ -124848,7 +124750,7 @@
      ],
      [
       "bonnie",
-      "Moths, Mrs. Pruitt. I'll mend it tonight."
+      "Moths, Mrs. Pruitt. I'll mend them tonight."
      ]
     ],
     "with": "ada"
@@ -128296,10 +128198,6 @@
      [
       "dock_boss",
       "Are you the new boy? You're very small. Can you lift these?"
-     ],
-     [
-      "bonnie",
-      "Yes, sir. I'm stronger than I look."
      ]
     ]
    },
@@ -128801,10 +128699,6 @@
      [
       "purvis",
       "And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that."
-     ],
-     [
-      "clyde",
-      "Let's talk about something else, please."
      ]
     ]
    },
@@ -128923,10 +128817,6 @@
       "You heard them, Dell. Kiss me."
      ],
      [
-      "purvis",
-      "In front of everybody, Sophie?"
-     ],
-     [
       "constable",
       "All right, all right, I believe you! Go on, or you'll be late for your own wedding!"
      ]
@@ -129012,10 +128902,6 @@
      [
       "sophie",
       "Thank you for the money, Mr. Barrow. We'll tell our children about this day."
-     ],
-     [
-      "purvis",
-      "We're not married yet, Sophie."
      ]
     ]
    },
@@ -129327,11 +129213,7 @@
      ],
      [
       "wd_jones",
-      "Clyde, there was a sign back there. I think it said \"Detour\"."
-     ],
-     [
-      "wd_jones",
-      "Yes, \"Detour\"! The road is closed!"
+      "Clyde, there was a sign back there. It said \"Detour\"! The road is closed!"
      ]
     ]
    },
@@ -130493,16 +130375,6 @@
       "label": "An empty word",
       "quest": true
      }
-    ],
-    "say": [
-     [
-      "bonnie",
-      "I have that one! That word is mine!"
-     ],
-     [
-      "Somebody singing",
-      "Shall we gather at the river..."
-     ]
     ]
    },
    {
@@ -130952,7 +130824,7 @@
      ],
      [
       "emma",
-      "The night they arrested you, you washed your cup in my kitchen instead of running away."
+      "The morning they arrested you, you washed your cup in my kitchen instead of running away."
      ],
      [
       "emma",
@@ -131087,12 +130959,8 @@
       "A policeman stopped us on the way back, Marshal Samms. He started to shoot, and we shot too."
      ],
      [
-      "clyde",
-      "Is he dead?"
-     ],
-     [
       "buck",
-      "Yes. And now they'll come and look for us here. I'm sorry, Clyde."
+      "He's dead. And now they'll come and look for us here. I'm sorry, Clyde."
      ]
     ],
     "music": "sorrow"
@@ -134215,10 +134083,6 @@
       "I can't walk any more. Leave me here, and take Blanche with you."
      ],
      [
-      "blanche",
-      "I'm staying with you, Buck. I won't leave you."
-     ],
-     [
       "buck",
       "Then run, Clyde. Please. Get Bonnie out of here."
      ]
@@ -134418,17 +134282,7 @@
     "key": "feller_car",
     "prompt": "Leave two dollars on the seat",
     "objective": "Leave two dollars for the gasoline",
-    "hold": 1.5,
-    "say": [
-     [
-      "wd_jones",
-      "That's all the money we have, Clyde."
-     ],
-     [
-      "clyde",
-      "I know, W.D. But he helped us."
-     ]
-    ]
+    "hold": 1.5
    },
    {
     "type": "cutscene",
@@ -136877,10 +136731,6 @@
      "snap": "road"
     },
     "say": [
-     [
-      "bonnie",
-      "Come on, this way! Can you hear me?"
-     ],
      [
       "raymond",
       "Bonnie! Keep sounding the horn! We can't see you!"
@@ -140130,7 +139980,7 @@
       "lines": [
        [
         "bonnie",
-        "I'm cold, and I'm wet. We've slept in this car in the rain, and now the wheels are full of mud."
+        "We've slept in this car all night in the rain, and now the wheels are full of mud."
        ]
       ]
      },
@@ -140156,12 +140006,8 @@
         "Two men walked past this morning and looked in through the window."
        ],
        [
-        "henry_methvin",
-        "Did they recognise us, Mr. Barrow?"
-       ],
-       [
         "clyde",
-        "I think so. We should go before they call the police."
+        "I think that they recognised us. We should go before they call the police."
        ]
       ]
      }
@@ -140246,16 +140092,8 @@
       "The wheels are only digging themselves in deeper, Mr. Barrow!"
      ],
      [
-      "bonnie",
-      "Shall I get out, so that the car is lighter?"
-     ],
-     [
       "clyde",
-      "That won't help, Bonnie. We need something to pull it out."
-     ],
-     [
-      "bonnie",
-      "Then hurry, please. I don't like it here."
+      "We need something to pull it out, Henry."
      ]
     ]
    },
@@ -140339,11 +140177,7 @@
       "lines": [
        [
         "abbott",
-        "Percy, those aren't drunks. That's Clyde Barrow!"
-       ],
-       [
-        "boyle",
-        "I see it, Cal. Be careful."
+        "That's Clyde Barrow, Percy!"
        ]
       ]
      }
@@ -140564,10 +140398,6 @@
       "They've come for Cal. He was their policeman for ten years. He knew every one of their children by name."
      ],
      [
-      "henry_methvin",
-      "They're not leaving the road, Mr. Barrow."
-     ],
-     [
       "bonnie",
       "Drive more slowly, Clyde. They're mourning for him. Even slower, please."
      ]
@@ -140609,10 +140439,6 @@
    {
     "type": "dialogue",
     "lines": [
-     [
-      "foreman",
-      "Percy, is that you in the car? Are you hurt?"
-     ],
      [
       "boyle",
       "Only a little, Tom. Let them through. I don't want anybody else to be shot today."
@@ -140690,7 +140516,7 @@
      ]
     },
     "inVehicle": true,
-    "objective": "Police Chief Boyle has a small wound on his head. Put him in the car, and drive away",
+    "objective": "Police Chief Boyle has a small wound on his head. Drive away from the mine with him",
     "checkpoint": true,
     "failIf": [
      {
@@ -140713,10 +140539,6 @@
      [
       "boyle",
       "I won't tell you that, Barrow."
-     ],
-     [
-      "clyde",
-      "I didn't think you would."
      ],
      [
       "bonnie",
@@ -140809,12 +140631,8 @@
     ],
     "say": [
      [
-      "boyle",
-      "I didn't tell you anything!"
-     ],
-     [
       "bonnie",
-      "No, Chief, you didn't. I read your face, and I got it wrong."
+      "I read his face, Clyde, and I got it wrong."
      ]
     ]
    },
@@ -140920,24 +140738,12 @@
       "No, ma'am. That's very kind of you."
      ],
      [
-      "ladies_0",
-      "What's the matter with the gentleman in the back? He looks ill."
-     ],
-     [
-      "boyle",
-      "It's nothing, ma'am. I only hit my head."
-     ],
-     [
       "posse_cook",
       "We're looking for a black Ford with two men and a woman in it. Have you seen it?"
      ],
      [
       "clyde",
-      "No, sir. Which way did it go?"
-     ],
-     [
-      "posse_cook",
-      "If we knew that, we wouldn't be standing here."
+      "No, sir, we haven't."
      ],
      [
       "boyle",
@@ -140990,12 +140796,8 @@
     "type": "dialogue",
     "lines": [
      [
-      "boyle",
-      "You're bleeding, Chief. Hold still, I'll clean it for you."
-     ],
-     [
       "bonnie",
-      "Thank you, Miss Parker. You've done this before."
+      "You're bleeding, Chief. Hold still, I'll clean it for you."
      ],
      [
       "boyle",
@@ -141006,7 +140808,7 @@
       "The ones that nobody talks about. They leave, they never write to anybody, and they live quietly."
      ],
      [
-      "boyle",
+      "bonnie",
       "We couldn't do that, Chief. I could never leave my mother without a word."
      ],
      [
@@ -141032,15 +140834,7 @@
      ],
      [
       "clyde",
-      "Tell them that we're sorry about Constable Abbott."
-     ],
-     [
-      "boyle",
-      "Are you really sorry?"
-     ],
-     [
-      "clyde",
-      "Yes. I'm sorry about every one of them. But that doesn't help anybody now."
+      "Tell them that we're sorry about Constable Abbott. I know that it doesn't help anybody now."
      ]
     ],
     "with": "boyle"
@@ -141223,15 +141017,7 @@
      ],
      [
       "gardener",
-      "They belong to the lady of the house. I only look after them. Would you like one?"
-     ],
-     [
-      "bonnie",
-      "That's so kind of you! May I have that small one?"
-     ],
-     [
-      "gardener",
-      "Of course, miss. Is your husband interested in cars? He's looking at our new Ford."
+      "They belong to the lady of the house. Is your husband interested in cars? He's looking at our new Ford."
      ],
      [
       "bonnie",
@@ -141298,15 +141084,7 @@
     "say": [
      [
       "clyde",
-      "This car is almost new, Bonnie. Nobody has ever seen us in it."
-     ],
-     [
-      "bonnie",
-      "What will the police be looking for?"
-     ],
-     [
-      "clyde",
-      "For our old black Ford."
+      "Nobody has ever seen us in this car, Bonnie. The police are looking for our old black Ford."
      ],
      [
       "bonnie",
@@ -141347,20 +141125,12 @@
       "A policeman was here, Clyde. A big, quiet man. I think that it was Frank Hamer, the one who's hunting you."
      ],
      [
-      "clyde",
-      "What did he want to know?"
+      "tully",
+      "He asked me what car you're driving now."
      ],
      [
       "tully",
-      "What car you're driving now."
-     ],
-     [
-      "clyde",
-      "What did you tell him?"
-     ],
-     [
-      "tully",
-      "That I've only ever seen you in the black Ford. That was true yesterday."
+      "I said that I've only ever seen you in the black Ford. That was true yesterday."
      ],
      [
       "clyde",
@@ -141399,15 +141169,7 @@
     "lines": [
      [
       "tully",
-      "He came back from Kansas, and he was covered in dust. He said that somebody had left a false trail for him there."
-     ],
-     [
-      "bonnie",
-      "That was us. Was he angry?"
-     ],
-     [
-      "tully",
-      "No. He said that it was clever."
+      "He came back from Boise City covered in dust. He said that somebody had left a false trail for him there, and that it was clever."
      ]
     ]
    },
@@ -141424,15 +141186,7 @@
     "lines": [
      [
       "tully",
-      "He came back from the Ozarks. He asked me if I knew anything about a preacher and a goat."
-     ],
-     [
-      "bonnie",
-      "What did you tell him?"
-     ],
-     [
-      "tully",
-      "That I don't know any goats."
+      "He came back from the Ozarks. An old woman had told him that you were living in a cave there, but he didn't believe her."
      ]
     ]
    },
@@ -141480,10 +141234,6 @@
      [
       "clyde",
       "I got him out of prison, and this is how he thanks me."
-     ],
-     [
-      "tully",
-      "That's Raymond."
      ]
     ]
    },
@@ -141500,15 +141250,7 @@
     "lines": [
      [
       "tully",
-      "And they've caught Raymond Hamilton. The newspaper asked him about you, Clyde."
-     ],
-     [
-      "clyde",
-      "What did he say?"
-     ],
-     [
-      "tully",
-      "That you always keep your promises."
+      "And they've caught Raymond Hamilton. The newspaper asked him about you, Clyde. He said that you always keep your promises."
      ]
     ]
    },
@@ -141548,10 +141290,6 @@
      [
       "clyde",
       "I can see four police cars on your mother's street, and three on my mother's street. There are none on the road along the river."
-     ],
-     [
-      "bonnie",
-      "Then we can take the river road."
      ],
      [
       "clyde",
@@ -141665,10 +141403,6 @@
      [
       "clyde",
       "They've all seen the new car now, Bonnie. We'll have to be very fast!"
-     ],
-     [
-      "bonnie",
-      "Then go faster!"
      ]
     ]
    },
@@ -141694,10 +141428,6 @@
      [
       "bonnie",
       "There's a gray car under the bridge, Clyde. That's Hamer's car!"
-     ],
-     [
-      "clyde",
-      "I see it. But there's nobody in it."
      ],
      [
       "bonnie",
@@ -141730,10 +141460,6 @@
      [
       "clyde",
       "And I wanted my own garage."
-     ],
-     [
-      "bonnie",
-      "I'd still like that."
      ]
     ]
    },
@@ -141813,11 +141539,7 @@
       "lines": [
        [
         "emma",
-        "Bonnie! Let me look at you. You've done your hair."
-       ],
-       [
-        "bonnie",
-        "I wanted to look nice for you, Mama."
+        "Bonnie! Let me look at you."
        ]
       ]
      }
@@ -141984,14 +141706,6 @@
      [
       "cumie",
       "All seven police cars drove off after you, Clyde! So we simply got into our car and came here."
-     ],
-     [
-      "henry_b",
-      "I even stopped at every stop sign."
-     ],
-     [
-      "emma",
-      "And nobody followed us."
      ]
     ]
    },
@@ -142054,14 +141768,6 @@
      [
       "bonnie",
       "I'm writing a poem about Clyde and me, and I need help with the last verse. Will each of you write down one word that's important to you?"
-     ],
-     [
-      "henry_b",
-      "I can't spell very well, Bonnie."
-     ],
-     [
-      "bonnie",
-      "That doesn't matter, Mr. Barrow."
      ]
     ]
    },
@@ -142163,20 +141869,6 @@
       "label": "Clyde's word. He has not shown it to anybody",
       "quest": true
      }
-    ],
-    "say": [
-     [
-      "billie",
-      "That one's flying across the ditch, Mama! Catch it!"
-     ],
-     [
-      "emma",
-      "I'm nearly fifty years old, Billie!"
-     ],
-     [
-      "cumie",
-      "I've got mine! It almost fell into the fire!"
-     ]
     ]
    },
    {
@@ -142189,14 +141881,6 @@
      [
       "clyde",
       "You asked for a word that's important to me."
-     ],
-     [
-      "bonnie",
-      "Thank you, Clyde. I don't know how to put that into a poem."
-     ],
-     [
-      "clyde",
-      "You'll find a way."
      ]
     ]
    },
@@ -142335,15 +142019,7 @@
      ],
      [
       "bonnie",
-      "Mama, if they kill us..."
-     ],
-     [
-      "emma",
-      "Please don't talk about that."
-     ],
-     [
-      "bonnie",
-      "I have to. If they kill us, don't leave me with strangers."
+      "Mama, if they kill us, don't leave me with strangers."
      ],
      [
       "bonnie",
@@ -142403,12 +142079,8 @@
       "I pray for you and Bonnie every night, Clyde. I used to pray that you'd get away."
      ],
      [
-      "clyde",
-      "And what do you pray for now, Mama?"
-     ],
-     [
       "cumie",
-      "That it doesn't hurt, son. If they kill you, I pray that it's quick, and that neither of you is left alone."
+      "Now I only pray that it's quick, and that neither of you is left alone."
      ],
      [
       "clyde",
@@ -142638,15 +142310,7 @@
       "lines": [
        [
         "clyde",
-        "The roof has holes in it. I can see the sky."
-       ],
-       [
-        "bonnie",
-        "I don't mind that."
-       ],
-       [
-        "clyde",
-        "You will in ten minutes. It's going to rain."
+        "The roof has holes in it, and it's going to rain."
        ],
        [
         "bonnie",
@@ -142791,16 +142455,6 @@
       "label": "Metal lid",
       "quest": true
      }
-    ],
-    "say": [
-     [
-      "henry_methvin",
-      "It says \"SNUFF\" on this one, Miss Bonnie. Can we use it?"
-     ],
-     [
-      "bonnie",
-      "Yes, Henry! We can use anything that keeps the rain out!"
-     ]
     ]
    },
    {
@@ -142829,16 +142483,12 @@
     },
     "say": [
      [
-      "clyde",
-      "I've repaired a hundred cars, but I've never repaired a house."
-     ],
-     [
       "bonnie",
       "When you've finished the roof, could you make me a shelf?"
      ],
      [
       "clyde",
-      "Yes. What do you want to put on it?"
+      "Yes. I'll buy screws for it in Gibsland."
      ]
     ]
    },
@@ -142896,15 +142546,7 @@
     "say": [
      [
       "bonnie",
-      "That's Henry's father, Ivy. It's the second time today that he's driven past."
-     ],
-     [
-      "clyde",
-      "Maybe he wants to look at the lake."
-     ],
-     [
-      "bonnie",
-      "He always waves, but he never stops."
+      "That's Henry's father, Ivy. It's the second time today that he's driven past. He always waves, but he never stops."
      ],
      [
       "clyde",
@@ -142978,15 +142620,7 @@
      ],
      [
       "clyde",
-      "I saw it."
-     ],
-     [
-      "bonnie",
-      "One of us has to get it out."
-     ],
-     [
-      "clyde",
-      "I'll go. The water is only this deep."
+      "I'll get it out. The water isn't deep."
      ]
     ]
    },
@@ -143037,14 +142671,6 @@
      [
       "ava",
       "Ivy, your hands are shaking. We should go home."
-     ],
-     [
-      "bonnie",
-      "Come in, Mrs. Methvin, it's going to rain. I'll make coffee."
-     ],
-     [
-      "ava",
-      "No, thank you. We only wanted to see if you're all right. We have to go."
      ]
     ],
     "with": "ivy"
@@ -143093,12 +142719,7 @@
        ]
       },
       "dur": 4,
-      "lines": [
-       [
-        "bonnie",
-        "Here comes the rain!"
-       ]
-      ]
+      "lines": []
      }
     ],
     "weather": "rain",
@@ -143116,11 +142737,7 @@
     "lines": [
      [
       "bonnie",
-      "It's raining so hard out there, and we're warm and dry in here."
-     ],
-     [
-      "clyde",
-      "The bed is dry, at least."
+      "It's raining so hard out there, and we're dry in here."
      ],
      [
       "bonnie",
@@ -143247,12 +142864,6 @@
       "label": "Milk can",
       "quest": true
      }
-    ],
-    "say": [
-     [
-      "henry_methvin",
-      "It's coming in under the \"SNUFF\" sign too!"
-     ]
     ]
    },
    {
@@ -143260,15 +142871,7 @@
     "lines": [
      [
       "bonnie",
-      "Listen, everybody! Every drop makes a different sound. It's like music."
-     ],
-     [
-      "clyde",
-      "It's a leaking roof, Bonnie."
-     ],
-     [
-      "bonnie",
-      "I know. But I like it."
+      "The roof leaks, and I'm happier than I've been for years."
      ]
     ]
    },
@@ -143339,7 +142942,7 @@
     "say": [
      [
       "rosa",
-      "Good morning! You two live in the old Cole house, don't you? Sit down, the coffee is fresh."
+      "Good morning! You two live in the old Cole house, don't you? The coffee is fresh."
      ]
     ]
    },
@@ -143443,10 +143046,6 @@
       "Oh. I must have forgotten it."
      ],
      [
-      "bonnie",
-      "Then you'll have to wait a long time for a fish."
-     ],
-     [
       "fisher",
       "You look like a nice person, ma'am. If I were you, I'd leave this place today, and I'd go a long way away."
      ]
@@ -143460,16 +143059,8 @@
       "If they're policemen, we have to leave, Bonnie."
      ],
      [
-      "bonnie",
-      "But where shall we go?"
-     ],
-     [
       "clyde",
-      "I don't know. For the first time I don't want to go anywhere."
-     ],
-     [
-      "bonnie",
-      "And you've just bought the screws for my shelf."
+      "But I don't want to. This is the first place where I've wanted to stay."
      ],
      [
       "clyde",
@@ -143495,10 +143086,6 @@
      [
       "clyde",
       "I've bought brass screws for your shelf. They won't rust."
-     ],
-     [
-      "bonnie",
-      "That's lovely, Clyde."
      ],
      [
       "clyde",
@@ -143832,12 +143419,8 @@
       "I didn't go back for Buck, and I think about it every night. I won't leave Henry alone as well."
      ],
      [
-      "bonnie",
-      "Even if it's a trap?"
-     ],
-     [
       "clyde",
-      "Even then. I couldn't live with it a second time."
+      "I couldn't live with it a second time."
      ]
     ]
    },
@@ -143857,12 +143440,8 @@
       "I went back for Buck, although I couldn't save him. I won't leave Henry alone either."
      ],
      [
-      "bonnie",
-      "Even if it's a trap?"
-     ],
-     [
       "clyde",
-      "Even then. I couldn't live with it if he needed me and I hadn't come."
+      "I couldn't live with it if he needed me and I hadn't come."
      ]
     ]
    },
@@ -143917,14 +143496,6 @@
        [
         "hamer",
         "The Governor has signed it. Here it is."
-       ],
-       [
-        "ivy_c",
-        "And nobody will find out that we helped you?"
-       ],
-       [
-        "hamer",
-        "People will find out, Mr. Methvin. I can't promise you that. But your son will live."
        ]
       ]
      },
@@ -143956,15 +143527,11 @@
        ],
        [
         "hamer",
-        "Then he'll stop if he sees that your truck has broken down. Which wheel did he repair?"
-       ],
-       [
-        "ivy_c",
-        "The front wheel, on the left."
+        "Then he'll stop if he sees that your truck has broken down."
        ],
        [
         "hamer",
-        "On Wednesday morning you'll stand on the Sailes road with that wheel taken off. When he stops to help you, we'll be waiting in the trees."
+        "On Wednesday morning you'll stand on the Sailes road with the front wheel taken off. When he stops to help you, we'll be waiting in the trees."
        ],
        [
         "ivy_c",
@@ -144066,14 +143633,6 @@
      [
       "hamer",
       "They drove it past seven police cars in West Dallas, so that their mothers could leave the house."
-     ],
-     [
-      "kern",
-      "That was a stupid thing to do."
-     ],
-     [
-      "hamer",
-      "No. They did it for their mothers. But now I know the car."
      ]
     ]
    },
@@ -144182,10 +143741,6 @@
      [
       "clyde",
       "Tomorrow I'll repair the rest of the roof. I can buy shingles in Gibsland."
-     ],
-     [
-      "bonnie",
-      "But leave the \"SNUFF\" sign where it is. I like it."
      ]
     ]
    },
@@ -144925,7 +144480,7 @@
     "lines": [
      [
       "bonnie",
-      "I'm wearing the red shoes that you gave me for my birthday. They hurt a little, but I love them."
+      "I'm wearing the red shoes that you gave me for my birthday."
      ]
     ]
    },
@@ -144970,14 +144525,6 @@
      [
       "clyde",
       "I like to drive in my socks. I can feel the pedals better."
-     ],
-     [
-      "bonnie",
-      "There's a hole in one of them. I'll mend it tonight."
-     ],
-     [
-      "clyde",
-      "Thank you."
      ]
     ]
    },
@@ -145139,10 +144686,6 @@
      [
       "bonnie",
       "Keep it. I was a waitress too. I know how much your feet hurt in the evening."
-     ],
-     [
-      "rosa",
-      "They hurt already! Thank you, honey."
      ]
     ]
    },
@@ -145159,15 +144702,7 @@
     "lines": [
      [
       "kid_mother",
-      "That's kind of you, but we're only going to the church. Where are you going?"
-     ],
-     [
-      "bonnie",
-      "To Sailes."
-     ],
-     [
-      "kid_mother",
-      "Then it's the other direction. Have a good day!"
+      "That's kind of you, but we're only going to the church, in the other direction."
      ]
     ]
    },
@@ -145189,14 +144724,6 @@
      [
       "bonnie",
       "At the people in the street. They're all going to work, or to school. I like to watch them."
-     ],
-     [
-      "clyde",
-      "Shall we go? Henry is waiting."
-     ],
-     [
-      "bonnie",
-      "In a minute. Let me finish my coffee."
      ]
     ]
    },
@@ -145331,10 +144858,6 @@
      [
       "clyde",
       "Then we'll drive to the sea."
-     ],
-     [
-      "bonnie",
-      "I'll write to Mama from there."
      ]
     ]
    },
@@ -145370,15 +144893,7 @@
      ],
      [
       "clyde",
-      "I know."
-     ],
-     [
-      "bonnie",
-      "Do you still want to go?"
-     ],
-     [
-      "clyde",
-      "Henry may be waiting for us. If I don't go, and he's in trouble, it's my fault. We'll look, and if anything is wrong, we'll drive on."
+      "If Henry is waiting and I don't come, it's my fault what happens to him. We'll look, and if anything is wrong, we'll drive on."
      ]
     ]
    },
@@ -145657,10 +145172,6 @@
      [
       "bonnie",
       "We can't just drive past him, Clyde."
-     ],
-     [
-      "clyde",
-      "No."
      ],
      [
       "clyde",
@@ -146761,12 +146272,8 @@
       "dur": 5,
       "lines": [
        [
-        "clyde",
-        "Yes. He's looking for the car."
-       ],
-       [
         "bonnie",
-        "Then we'll send him the car, without us in it."
+        "So we'll send him the car, without us in it."
        ],
        [
         "bonnie",
@@ -146969,14 +146476,6 @@
       "Who's there? I saw somebody behind the feed store."
      ],
      [
-      "night_c",
-      "It was only a cat."
-     ],
-     [
-      "night_a",
-      "A cat with a walking stick? I'm going to have a look."
-     ],
-     [
       "clyde",
       "They're coming, Bonnie! Hide in the shed, under the hearse!"
      ]
@@ -147074,7 +146573,7 @@
      ],
      [
       "purvis_n",
-      "Sophie never wanted to spend it. We've always wanted to do something for you."
+      "Sophie never wanted to spend it."
      ]
     ],
     "with": "purvis_n"
@@ -147128,12 +146627,8 @@
       "Here are some old clothes, one suit and one dress. Nobody will look at you twice in these."
      ],
      [
-      "bonnie",
-      "What do we owe you, ma'am?"
-     ],
-     [
       "odessa",
-      "Nothing. On Wednesday at ten my truck drives to Shreveport with the choir's robes, and it'll stop at the camp by the lake."
+      "On Wednesday at ten my truck drives to Shreveport with the choir's robes, and it'll stop at the camp by the lake."
      ],
      [
       "odessa",
@@ -147358,10 +146853,6 @@
      [
       "clyde",
       "Ava said that there are six."
-     ],
-     [
-      "bonnie",
-      "Then I've missed one of them. We have to be very careful, Clyde."
      ]
     ]
    },
@@ -147593,10 +147084,6 @@
      [
       "bonnie",
       "It's only one small thing, Clyde. It's all that I'd have left."
-     ],
-     [
-      "clyde",
-      "I know. I don't want to give everything away either."
      ]
     ]
    },
@@ -147639,14 +147126,6 @@
      ],
      [
       "bonnie",
-      "I'm sorry, Clyde."
-     ],
-     [
-      "clyde",
-      "Don't be sorry. I didn't really want to be somebody else either."
-     ],
-     [
-      "bonnie",
       "What shall we do on Wednesday, then?"
      ],
      [
@@ -147674,14 +147153,6 @@
     "say": [
      [
       "clyde",
-      "This is the best car that I've ever had. I don't like to burn it."
-     ],
-     [
-      "bonnie",
-      "It's saving our lives, Clyde. Say goodbye to it."
-     ],
-     [
-      "clyde",
       "I've never lived without a car. I don't know how to do that."
      ],
      [
@@ -147706,16 +147177,8 @@
       "There are men with lamps over there! Get down, Bonnie!"
      ],
      [
-      "bonnie",
-      "Did they see us?"
-     ],
-     [
       "clyde",
-      "Yes. By tomorrow everybody will know that somebody was here, and Hamer will expect a trick. The plan won't work any more."
-     ],
-     [
-      "bonnie",
-      "What shall we do now?"
+      "They've seen us, Bonnie. By tomorrow Hamer will know that somebody was here, and he'll expect a trick. The plan won't work any more."
      ],
      [
       "clyde",
@@ -147782,15 +147245,7 @@
     "lines": [
      [
       "clyde",
-      "We need our coats and hats for the dolls, and something to fill them with."
-     ],
-     [
-      "bonnie",
-      "What do we fill them with, Clyde?"
-     ],
-     [
-      "clyde",
-      "With straw. There are two sacks of it in the barn."
+      "We need coats and hats for the dolls, and straw to fill them with. There are two sacks of it in the barn."
      ]
     ],
     "music": "tension",
@@ -147949,15 +147404,11 @@
     "lines": [
      [
       "clyde",
-      "A man has just driven past, Bonnie! He looked straight at us, and he waved!"
-     ],
-     [
-      "bonnie",
-      "Did he notice anything?"
+      "A man has just driven past, Bonnie! He looked straight at us!"
      ],
      [
       "clyde",
-      "I don't think so. I made the doll wave back."
+      "I don't think he noticed anything. He only waved."
      ]
     ]
    },
@@ -148261,10 +147712,6 @@
      [
       "hamer",
       "An animal. Probably an armadillo."
-     ],
-     [
-      "bank_2",
-      "It sounded bigger than that."
      ],
      [
       "hamer",
@@ -148757,14 +148204,6 @@
      [
       "hamer",
       "They were supposed to meet Henry Methvin here. Barrow always goes back for people. Why didn't he stop?"
-     ],
-     [
-      "bank_0",
-      "What did you say, Captain?"
-     ],
-     [
-      "hamer",
-      "Nothing. Keep your head down."
      ]
     ]
    },
@@ -148780,12 +148219,8 @@
     "failMessage": "The police have brought dogs to the lake, and they have found you.",
     "say": [
      [
-      "bonnie",
-      "Are you all right, Clyde? You've carried me for a mile."
-     ],
-     [
       "clyde",
-      "I'm all right. It's not far now. Then we'll be in Odessa's truck."
+      "It's not far now, Bonnie. Then we'll be in Odessa's truck."
      ],
      [
       "bonnie",
@@ -149229,10 +148664,6 @@
        [
         "bonnie",
         "I remember you. You had taken a slice of apple pie."
-       ],
-       [
-        "pie_man",
-        "Yes. I've always wanted to thank you for that."
        ]
       ]
      }
@@ -149560,14 +148991,6 @@
      [
       "hawker",
       "Glass from Bonnie and Clyde's car! Only ten cents! There's real blood on it, miss!"
-     ],
-     [
-      "bonnie",
-      "Is that true?"
-     ],
-     [
-      "hawker",
-      "Of course it is! I took it from the car myself!"
      ]
     ]
    },
@@ -149732,10 +149155,6 @@
         "I won't. But that's Mama's voice, Clyde. She knows that we're alive."
        ],
        [
-        "clyde",
-        "Yes, she knows it now. Keep walking."
-       ],
-       [
         "bonnie",
         "I'll never see her again."
        ]
@@ -149774,14 +149193,6 @@
      [
       "clyde",
       "Give me your hand, Bonnie!"
-     ],
-     [
-      "bonnie",
-      "I can't reach you!"
-     ],
-     [
-      "clyde",
-      "Give me both hands! Now jump!"
      ]
     ]
    },
@@ -150319,14 +149730,6 @@
      [
       "boy",
       "I don't know. I ran away from home."
-     ],
-     [
-      "bonnie",
-      "Can you go back there?"
-     ],
-     [
-      "boy",
-      "I don't know if they still want me."
      ],
      [
       "bonnie",

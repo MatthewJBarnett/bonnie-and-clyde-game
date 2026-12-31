@@ -31,7 +31,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   use('@blanche','Sit down beside Blanche','Blanche is sitting alone on the steps of the church',{hold:1}),
   talk(`blanche: Buck once escaped from prison, and I asked him to go back and finish his sentence, so that we could live without hiding.
     blanche: He did it for me. He knocked at the prison gate, at Christmas.
-   blanche: He does. But he loves his brother too, and I'm afraid that he'll do whatever Clyde asks.
+   blanche: But he loves his brother too, and I'm afraid that he'll do whatever Clyde asks.
    blanche: So please tell me, Bonnie. If we stay with you, will there be shooting?`),
   talk(`blanche: Buck says no, but he only wants to calm me. If you told me the truth, I'd be grateful to you as long as I live.`),
   pick('Blanche is waiting for an answer. What does Bonnie tell her?',[
@@ -63,8 +63,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
   use('@clyde_ford','Take off the brake of the Ford','Your Ford is in the picture, and its number plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes',{hold:4,timeLimit:26,music:'tension',onFail:{flags:{st_plate_noted:true}},say:`tuttle: Eight, nine... Did something move behind that wall?
    clyde: I didn't see anything, sir.`}),
   ...branch([['st_plate_noted',talk(`tuttle: And ten! Oh dear. You moved the lamp, young man. Your arm is in the picture, and there's a car as well.
-   bonnie: Can you take another one?
-   tuttle: No, miss. That was my last plate. We'll have to print this one.`)]],[talk(`tuttle: And ten! That's a very good picture. You held the lamp very still, young man.`)]),
+   tuttle: And that was my last plate. We'll have to print this one.`)]],[talk(`tuttle: And ten! That's a very good picture. You held the lamp very still, young man.`)]),
   label('farewell'),
   talk(`tuttle: It will be in the newspaper in about two weeks. What will you do now, Mr. Barrow?
    buck: I'm going to be a farmer.
@@ -89,12 +88,11 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
   cut('7 April 1933',[
    shot('joplin_hideout',[4,1.7,9],'joplin_hideout',4,`blanche: I've written down three rules. First, no guns on my tablecloth. Second, whoever cooks doesn't have to wash the dishes.
     blanche: Third, we close the curtains at night, and nobody tells the neighbours his real name.`,{lookUp:4,to:[-1,0,-1]}),
-   shot('@buck',[.8,1.5,1.7],'@buck',4,`buck: Can I put my feet on the table, honey?
-    blanche: No, Buck. Come and help me with supper.`,{near:'joplin_hideout',fov:34})],
+   shot('@buck',[.8,1.5,1.7],'@buck',4,'',{near:'joplin_hideout',fov:34})],
    {music:'town',spawn:[BUCK(I('joplin_hideout',2,1),{behavior:'sit'}),BLANCHE(I('joplin_hideout',-2,-1),{behavior:'work'}),WD(I('joplin_hideout',0,3),{behavior:'idle'}),who('ada','Ada Pruitt','woman_town',F('joplin_hideout',12,9),'ada_pruitt')]}),
   st('collect',{keys:['w1','w2','w3'],timeLimit:40,onFail:{flags:{st_shirts_counted:true}},objective:'Take the shirts off the washing line before Mrs. Pruitt, the neighbour, comes down the stairs. She must not see how many people live here',spawn:[thing('w1','bandana',B('joplin_hideout',-4,4),'Shirts'),thing('w2','bandana',B('joplin_hideout',0,5),'Shirts'),thing('w3','bandana',B('joplin_hideout',4,4),'A shirt with bullet holes')]}),
   ...branch([['st_shirts_counted',talk(`ada: That's a lot of shirts for one married couple. And what are those holes in this one?
-   bonnie: Moths, Mrs. Pruitt. I'll mend it tonight.`,{with:'ada'})]],[talk(`ada: You've taken your washing in already! But why does a young couple need five men's shirts?
+   bonnie: Moths, Mrs. Pruitt. I'll mend them tonight.`,{with:'ada'})]],[talk(`ada: You've taken your washing in already! But why does a young couple need five men's shirts?
    bonnie: My husband works in a garage, Mrs. Pruitt. He needs a clean one every day.`,{with:'ada'})]),
   pick('Mrs. Pruitt is lonely, and she is curious about you.',[
    ['tea','Invite her for coffee, so that she likes you and stops asking questions','',{st_ada_friend:true},{sympathy:3}],
@@ -300,8 +298,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   talk(`opal: The editor has recognised you, and he's calling the police! He's watching the front door and the back stairs!
    bonnie: Then how do I get out of here?
    opal: Through the loading dock. They need a boy to load the newspapers. Put this cap on.`),
-  st('collect',{keys:['bd1','bd2','bd3','bd4'],timeLimit:60,checkpoint:true,heat:0,music:'chase',objective:'Pretend that you are the new delivery boy. Load four bundles of newspapers onto the truck before the editor finds you',onFail:{flags:{st_dock_seen:true}},spawn:[parked('news_truck','truck_mail','dallas_paper',14,{locked:false}),ped('dock_boss','worker',R('dallas_paper',11,5),{name:'Dock foreman',behavior:'work',essential:true}),...[0,1,2,3].map(i=>({...thing('bd'+(i+1),'newspaper',B('dallas_paper',i*3-5,3),'Bundle of newspapers'),quest:true}))],say:`dock_boss: Are you the new boy? You're very small. Can you lift these?
-   bonnie: Yes, sir. I'm stronger than I look.`}),
+  st('collect',{keys:['bd1','bd2','bd3','bd4'],timeLimit:60,checkpoint:true,heat:0,music:'chase',objective:'Pretend that you are the new delivery boy. Load four bundles of newspapers onto the truck before the editor finds you',onFail:{flags:{st_dock_seen:true}},spawn:[parked('news_truck','truck_mail','dallas_paper',14,{locked:false}),ped('dock_boss','worker',R('dallas_paper',11,5),{name:'Dock foreman',behavior:'work',essential:true}),...[0,1,2,3].map(i=>({...thing('bd'+(i+1),'newspaper',B('dallas_paper',i*3-5,3),'Bundle of newspapers'),quest:true}))],say:`dock_boss: Are you the new boy? You're very small. Can you lift these?`}),
   ...branch([['st_dock_seen',talk(`Night editor: Stop that girl! That's Bonnie Parker!
    dock_boss: That's not a girl, that's my new delivery boy! Hey! Come back with my truck!`)]],[talk(`dock_boss: Well done, boy. You're coming with the truck. Drop one bundle at the boxing gym and one at the station.`)]),
   st('enter',{vehicle:'news_truck',objective:'Drive the newspaper truck out of downtown',onDone:{}}),
@@ -336,8 +333,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    buck: Then be nice to him, Clyde! One day he might have to bury us!
    bonnie: If you do, Mr. Purvis, will you make me look pretty?
    purvis: I'd do my best, Miss Parker.
-    purvis: And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that.
-   clyde: Let's talk about something else, please.`),
+    purvis: And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that.`),
   st('minigame',{game:'dice',opts:{stake:0,opponent:'Sophie Lane'},objective:'Sophie has dice with her. Play against her'}),
   go(R('kilgore_field',-60),'A policeman with a lantern is standing in the road. Stop the car, and behave like an ordinary family',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),
   pick('The policeman lifts his lantern and asks, "Why are there seven of you in this car?" Clyde has a pistol under his hat.',[
@@ -349,7 +345,6 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    purvis: It's... my Aunt Clara's.
    constable: I'm sorry, Mr. Purvis. You buried my wife's mother last year, and we were very grateful to you. Drive on.`),jump('waved'),
   label('wedding'),talk(`sophie: You heard them, Dell. Kiss me.
-   purvis: In front of everybody, Sophie?
    constable: All right, all right, I believe you! Go on, or you'll be late for your own wedding!`),jump('waved'),
   label('gun'),st('hold_up',{key:'constable',objective:'Take the policeman\'s pistol and lantern, and do not hurt him',failIf:[{dead:'constable'}]}),
   talk(`sophie: You didn't have to point a gun at him! Dell could have talked to him!`),
@@ -358,8 +353,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    ['money','At a farmhouse where somebody is at home, with five dollars for the journey back','kind',{st_undertaker_paid:true},{money:-5,sympathy:5}],
    ['walk','On a bridge in the rain, far from any house','cold',{st_undertaker_walked:true},{sympathy:-2}]]),
   label('kind'),st('deliver',{ped:'purvis',at:R('kilgore_field',-20,3),objective:'Drive to a house with a light in the window, and let them out'}),
-  talk(`sophie: Thank you for the money, Mr. Barrow. We'll tell our children about this day.
-   purvis: We're not married yet, Sophie.`),jump('w'),
+  talk(`sophie: Thank you for the money, Mr. Barrow. We'll tell our children about this day.`),jump('w'),
   label('cold'),st('deliver',{ped:'purvis',at:R('kilgore_field',-50,3),objective:'Let them out on the bridge',weather:'rain'}),
   talk(`purvis: You can't leave us here! It's raining, and there isn't a house for miles!
    clyde: Your car broke down nine miles from here, on this road. You can walk back to it.`),

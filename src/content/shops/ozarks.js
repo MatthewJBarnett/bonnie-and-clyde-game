@@ -86,7 +86,7 @@ $ Welcome to the Red Crown. How many of you are staying? I charge for each perso
 ~ Two dollars a cabin, garage between. She counts the dinners that go across and tells the man who asks.
 
 dexfield_park|camp|-|always|-|1
-$ The park's closed. Somebody was killed on the roller coaster.
+$ The park's closed. The roller coaster isn't safe any more.
 * sleep_free=0
 
 iowa_farm|house|otto_feller|6-20|-|1

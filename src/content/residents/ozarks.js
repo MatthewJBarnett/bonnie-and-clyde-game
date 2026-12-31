@@ -80,7 +80,8 @@ t I baked you a raisin roll, to thank you.
 k I use explosives only to break rock. I have never hurt a man, and I don't want to help people who kill.
 p You can hide in my truck. The police never search it, because the sign on it says "explosives".
 q There is an empty shop on Main Street with an oven in it. I want to rent it and be a baker.
-+ sm_driving_05 The bank gave me the loan, so I have my bakery now. I open at seven.
++ sm_driving_05 The bank gave me the loan, so I have my own small bakery now. I bake before work, and I still drive for the quarry by day.
+q [sm_driving_05] I rented the empty shop on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.
 > stan_kowalski Stan is my cousin. He has dust in his lungs, and now he must stop twice to rest on the hill to the saloon.
 > hob_fitch Keep Hob Fitch away from my shed. Last week he picked up a bottle of nitroglycerin to look at it.
 ! robbery joplin_quarry search:joplin_quarry | The spare key to the powder shed hangs on a nail behind the thermometer. Josef put it there so that anybody who takes it sees how hot it is.

@@ -28,7 +28,7 @@ curtains|Curtains|9|raid=-.05|People outside cannot see who is in the house.
 `);
 // steps: what is given each time, in dollars. total: when it is finished. done: the lasting change (flag set, place state, or what people do).
 const causes=rows('cause','cause:',['id','place','who','name:text','step','total','sympathy','opinion','done:text','desc:text'],`
-yoder_note|boise_store|clem_yoder|The debt on the Mercantile|40|340|.8|6|The Yoders keep their store. Hattie feeds anybody who says that you sent them.|The Yoders owe the bank money for their store. If they do not pay, they will lose it.
+yoder_note|boise_store|clem_yoder|The debt on the Mercantile|40|360|.8|6|The Yoders keep their store. Hattie feeds anybody who says that you sent them.|The Yoders owe the bank money for their store. If they do not pay, they will lose it.
 farms_back|kansas_grain|adele_winslow|Farms bought back|60|2580|1|1|Farmers move back to their farms, one after another, until all forty-three have their land again.|The bank sells farms at the courthouse for sixty dollars each. Buy them and give them back to the families.
 relief_ward|relief_camp|june_hadley|A hospital for the camp|75|900|1|8|The camp gets a wooden hospital instead of four tents, and fewer people cough at night.|Sixty sick families live in tents. June Hadley needs a real building for them.
 river_clinic|hoover_camp|irene_voss|A clinic by the river|50|600|1|8|Dr. Voss opens a clinic at the camp on Tuesdays. She treats the poor for nothing and writes down no names.|Dr. Voss treats the people at the river camp in her free time. She needs bandages and medicine.
@@ -40,7 +40,7 @@ credit_book|west_dallas_store|nell_ortega|Pay off the book|30|420|1|9|Nell write
 tate_college|dallas_barber|moses_tate|Tuition|80|640|.8|7|A girl from Crowdus Street goes to college. She writes to Moses, and he reads her letters to his customers.|A clever girl of seventeen from Crowdus Street would like to go to college, but her family cannot pay for it.
 eastham_fare|huntsville_diner|birdie_malone|Bus fare home|15|300|.8|6|Every man who is let out of Eastham can now take the bus home.|Prisoners who are let out of Eastham have to walk home. Many of them never arrive.
 ambulance|joplin_police|orrin_maddox|The proper ambulance|100|1300|.5|5|Joplin has an ambulance. It will come for you, too.|Joplin has no ambulance. Chief Maddox is collecting money for one.
-lily|juke_joint|pearl_washington|The can marked LILY|25|500|.6|8|Lila Fontaine rents her own hall. Black and white people can sit there together.|Pearl Washington is saving for her sister Lila in a can marked LILY. Put some money in it.
+lily|juke_joint|pearl_washington|The can marked LILY|25|500|.6|8|Lila Fontaine rents her own hall. Black and white people can sit there together.|Pearl Washington is saving money for the singer Lila Fontaine in a can marked LILY. Put some money in it.
 rusk_shares|kilgore_field|jack_rusk|Two hundred and twelve letters|100|2120|.6|6|Jack Rusk mails his letters, each with ten dollars in it.|Jack Rusk sold shares in a dry oil well to 212 people. He wants to pay them back.
 emma_house|parker_house|emma_parker|Emma's house, paid off|50|1150|.3|10|The house belongs to Emma. She no longer has to sew overalls for money.|Bonnie's mother still owes the bank money for her house. Pay it off.
 barrow_pumps|barrow_station|henry_barrow|New pumps for the Star|45|360|.3|8|The filling station has two new gas pumps with a roof over them.|Henry Barrow's gas pumps are old, and he cannot pay for new ones.

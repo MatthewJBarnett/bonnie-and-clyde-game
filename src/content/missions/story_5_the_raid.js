@@ -57,8 +57,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
   st('defend',{at:F('eastham_culvert',-14,16),seconds:30,heat:3,objective:'Keep the guards from shooting while the prisoners run',waves:[{delay:4,spawn:[ped('tower','guard',R('eastham_culvert',70,4),{count:3,spread:10,weapon:'rifle',behavior:'hostile'})]}]}),
   ...branch([['st_gave_water',talk(`Voice in the fog: Is that you, Barrow? You once gave me water in the field! I can't come with you, but I'll hold the guards up! Run!`)],['st_gave_cotton',talk(`Voice in the fog: Is that you, Barrow? You once gave me your cotton, so that they wouldn't whip me! I can't come with you, but I'll hold the guards up! Run!`)]]),
   swap('bonnie',{checkpoint:true,objective:'Bonnie: sound the horn'}),
-  use('@raid_ford','Lean on the horn','Sound the horn, so that the prisoners find the car',{hold:8,teleport:R('eastham_culvert',-52,3),say:`bonnie: Come on, this way! Can you hear me?
-   raymond: Bonnie! Keep sounding the horn! We can't see you!`}),
+  use('@raid_ford','Lean on the horn','Sound the horn, so that the prisoners find the car',{hold:8,teleport:R('eastham_culvert',-52,3),say:`raymond: Bonnie! Keep sounding the horn! We can't see you!`}),
   swap('clyde'),
   talk(`raymond: There are four of us! There was a fifth one, but he fell into the ditch. I don't even know him. Leave him, and drive!
    Voice in the fog: Help! Please wait for me! I can't find the car!

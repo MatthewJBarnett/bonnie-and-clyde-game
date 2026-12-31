@@ -1185,7 +1185,13 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 	}
 	Outlaw.ZoneRadius = FMath::Min(Outlaw.ZoneMax, Outlaw.ZoneRadius + (Outlaw.ZoneMax > 200.f ? 9.f : 4.f) * DeltaTime);
 	Outlaw.bInsideZone = FVector::Dist2D(Outlaw.ZoneCentre, Pawn->GetActorLocation()) < Outlaw.ZoneRadius * BCMetre;
-	float Rate = Outlaw.bInsideZone ? 0.32f : 1.f;
+	float Rate = 1.f;
+	if (Outlaw.bInsideZone)
+	{
+		// In the middle of the search it takes long, unless one sits still under a roof where nobody sees them.
+		const IBCEnvironmentInterface* Roofs = CarOf(Outlaw) ? nullptr : IBCEnvironmentInterface::Get(this);
+		Rate = Roofs && Roofs->IsSheltered(Pawn->GetActorLocation(), Pawn) ? 0.7f : 0.32f;
+	}
 	if (Match(Outlaw) < 0.45f)
 	{
 		// Other clothes, another car: they are looking for somebody else.

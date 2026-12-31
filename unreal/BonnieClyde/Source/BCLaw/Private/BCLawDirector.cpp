@@ -610,7 +610,7 @@ void FBCLawDirector::Staff()
 				continue;
 			}
 			Lead.WaveLeft = Lead.WaveSize;
-			Lead.NextUnitAt = Time + (Lead.bWaveCame ? (34.0 - 4.0 * Stars) * (bCut ? 1.6 : 1.0) : 2.0);
+			Lead.NextUnitAt = Time + (Lead.bWaveCame ? (31.5 - 1.5 * Stars) * (bCut ? 1.6 : 1.0) : 2.0);
 			Share();
 			for (const FBCOutlaw* Outlaw : Cluster.People)
 			{

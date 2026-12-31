@@ -46,6 +46,11 @@ def log(text):
     unreal.log('interaction: ' + text)
 
 
+def wanted_models():
+    """Names of all models that a thing in the hand, on the ground or in a sack can look like."""
+    return {name for names in FIXED.values() for name in names} | {name for names, _ in SHAPES.values() for name in names}
+
+
 def models():
     """Every imported static mesh, by the name of its model."""
     found = {}

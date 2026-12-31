@@ -970,6 +970,13 @@ def build_stage(stage):
     attempt('stand-ins', lambda: stand_ins(plan, spawn, slots))
     attempt('paths', lambda: navigation(plan, spawn))
 
+    def car_names():
+        # The names on the doors of vans. The step brands makes them too, but it does not belong to the short import.
+        from bc import brands
+        for page in sorted(brands.fleet_pages()):
+            brands.material(page)
+    attempt('names on cars', car_names)
+
     def starts():
         x, y, yaw = plan.start
         side, ahead = math.radians(yaw + 90), math.radians(yaw)

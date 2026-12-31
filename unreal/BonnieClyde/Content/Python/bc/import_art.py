@@ -899,9 +899,10 @@ def pictures(area):
 
 def first():
     """What stands in Grapevine and in the hands of the players; everything else comes later. Which models that are is worked out from the plan of the town, so it is never out of date."""
-    from bc import slice as cut
+    from bc import interaction, slice as cut
     keep.say('Working out what Grapevine is made of')
-    names = cut.models('L_Grapevine')
+    # What is picked up stands in no plan: without these the money of the bank was a plain box.
+    names = cut.models('L_Grapevine') | interaction.wanted_models()
     log(f'{len(names)} models of buildings and things are needed for Grapevine')
     build(first=names)
 
@@ -909,8 +910,8 @@ def first():
 def is_first(area, row, names):
     name = str(row.get('name') or '')
     if area in ('buildings', 'furniture', 'props', 'rail'):
-        # Next to the plan: what the scripts and the C++ ask for by name is among the props, and there are few of them.
-        return name in names or area == 'props'
+        # Next to the plan: what the scripts and the C++ ask for by name is among the props, and there are few of them. The train comes past here as well (BCTrain.cpp).
+        return name in names or area in ('props', 'rail')
     # Cars with their far, dented and burnt models: they are shot at and burn in Grapevine too.
     return True
 

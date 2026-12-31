@@ -1,36 +1,36 @@
 # Good morning
-December 31, 2026, for both of you. Written at 3:45 a.m. in Hawaii. *(open)*: not known yet.
+December 31, 2026, for both of you. Written at 4 a.m. in Hawaii. *(open)*: not known yet.
 
-**The bank job can now be played from its first step to its last.** A test did it in the running game. The app with this version is being built *(open: whether it is ready, and where)*. Until then, please don't play the old one again.
+**The first version is ready.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (13 GB). **Always open it with a double-click.** Started in another way, it crashed at once in 2 of about 8 tries, and we are still looking for the cause.
 
-**There are two ways to get it.** *(open: which version you get, and whether each way is ready. Nobody has tried either from start to end, and the times are calculated)*
-- **The finished app.** On the Mac that built it, open it in the Finder. For the other Mac, follow the steps at the end of this page. In the same room that should take well under an hour.
-- **"Get the game".** This is for the other Mac if you can't pass the app on. Open "Get the game.zip" and double-click "Get the game.command". macOS stops it once: click Done, then allow it under System Settings, Privacy & Security. The game should open by itself after an hour to an hour and a half, but it could take two to three hours.
+**For the other Mac:** pass the app on. The steps are at the end of this page. *(open: nobody has tried that yet. "Get the game", which downloads and builds it there, is a second way, but it isn't ready.)*
 
-When you have it, here are [eight things to try and five questions](unreal/FIVE-MINUTES.md).
+**It has faults, and a better version is being made.** If you want to try this one, play for [ten minutes](unreal/FIVE-MINUTES.md), but leave out numbers 1, 7 and 8: they are for a later version. In number 5 you still have to pick up the wallet with E.
 
-**So far only a test has played it, with the real keys. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
+**So far only a test has played it. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 
 ![Main Street with the new HUD](unreal/shots/hands_1/hud_new_street.jpg)
 
 ## What works in the test
-- **The bank job:** talk to Knuckles, rob the bank, get to the car, lose the police, go back to Knuckles. The first policeman came after 11 seconds, and the police were gone after 54.
+- **The bank job**, from its first step to its last, twice in a row: talk to Knuckles, rob the bank, get to the car, lose the police, go back to Knuckles.
+- **Seven minutes of a real game** with robbing, shooting, stealing a car and an arrest, without a crash. The game saved itself seven times, and the saved game opens.
 - **The HUD** is there and calm: a map, a compass, one short goal, one button, and your gun and its bullets.
-- **Shooting:** people fall. In the last test one shot was enough.
-- **Driving at people:** they get hit, 18 out of 18.
-- **Robbing people:** they put their hands up and drop their wallet. In a store the clerk gives you the money.
-- **No jail you can't leave:** if you die, you stand in front of the doctor's eight seconds later. If you put your hands up, you are soon back in the street too, but often no policeman comes to arrest you. That is being changed.
-- **Saving and loading:** your money and everything else came back.
+- **Shooting:** one shot, and they fall.
+- **Driving at people:** they get hit.
+- **Robbing people:** they put their hands up and drop their wallet.
+- **Dying:** you soon stand in front of the doctor's. There is no jail you can't leave.
 
 ![Somebody has just been shot](unreal/shots/hands_1/app1_shoot.jpg)
 
-## What does not work yet
-- **People hit by a fast car fly too far**, more than 40 yards.
-- **The pictures show faults:** skirts torn into stripes, dark faces, and once a car on a porch.
-- **The intro** is being made again.
-- **Not tested yet:** how smoothly it runs, and whether you can hear the voices and the cars.
+## What is wrong with it
+- **People hit by a fast car fly much too far**, up to 60 meters.
+- **When you put your hands up, nobody comes to arrest you.** After a while you are simply moved.
+- **It shows about 42 pictures a second**, so it may not feel quite smooth.
+- **The old intro is still in it**, and there is no second job after the bank.
+- **You can see faults:** skirts torn into stripes, dark faces, and once a car on a porch after loading.
+- **Nobody has listened yet** to the voices, the cars and the music.
 
-A second version with repairs for most of this is planned for the morning.
+The next versions are meant to repair most of this.
 
 ## What you have to decide, after playing
 1. **Go on, make it smaller, or stop?** We propose to go on if walking, shooting, driving and the bank feel right. If two of them don't, we would keep only the town and the bank.
@@ -43,7 +43,7 @@ To play together from two houses, see [these steps](unreal/online.md). Nobody ha
 
 The other Mac doesn't need Unreal and has nothing to import. It needs an Apple chip, about 30 GB of free space and probably macOS 14.5 or newer.
 
-1. On the Mac that has the app, right-click **BonnieClyde** in the Finder and choose **Compress**. The zip will be about 12 to 14 GB.
+1. On the Mac that has the app, right-click **Play Bonnie and Clyde** in the Finder and choose **Compress**. The zip will be about 12 to 14 GB.
 2. **If you are in the same room, use AirDrop.** Turn on Wi-Fi and Bluetooth on both Macs. If they don't see each other, choose "Everyone for 10 Minutes" under AirDrop in the Finder. It should take about 5 to 10 minutes.
 3. On the other Mac, close the old game. Double-click the zip, drag the app into Applications and open it. macOS will say that Apple could not verify it. Click **Done**, not Move to Trash.
 4. Open System Settings, **Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only do this once. The first start takes a few minutes longer.

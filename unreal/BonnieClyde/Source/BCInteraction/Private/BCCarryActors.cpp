@@ -6,6 +6,7 @@
 #include "BCInteractionSettings.h"
 #include "BCInteractionSubsystem.h"
 #include "BCInteractionTags.h"
+#include "BCSight.h"
 #include "AnimationRuntime.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
@@ -538,6 +539,17 @@ namespace BCThrown
 	constexpr float Flight = 0.33f;
 	/** Then it lies there for a moment before anybody can have it. */
 	constexpr float Lies = 0.15f;
+}
+
+void ABCPickup::LifeSpanExpired()
+{
+	if (HasAuthority() && BCSight::IsSeen(GetWorld(), GetActorLocation()))
+	{
+		// Not before the eyes of a player.
+		SetLifeSpan(5.f);
+		return;
+	}
+	Super::LifeSpanExpired();
 }
 
 void ABCPickup::ThrowFrom(AActor* InThrower)

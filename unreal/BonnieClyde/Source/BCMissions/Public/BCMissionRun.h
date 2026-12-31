@@ -282,6 +282,8 @@ protected:
 private:
 	/** The automatic test looks at where the task is. */
 	friend class FBCSliceBot;
+	/** The check after a build: BCNextCheckLast.cpp. */
+	friend class FBCNextCheck;
 	/** Plays the whole story: BCStoryTest.h. */
 	friend class FBCStoryPlayer;
 

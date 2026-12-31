@@ -100,6 +100,7 @@ public:
 	/** Server, before FinishSpawning. It is in this person's right hand for a third of a second, and then flies here. */
 	void ThrowFrom(AActor* InThrower);
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void LifeSpanExpired() override;
 
 	virtual void GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual FText GetInteractName() const override { return Label; }

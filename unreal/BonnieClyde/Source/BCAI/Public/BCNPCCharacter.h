@@ -142,6 +142,7 @@ public:
 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) override;
 	virtual void CommandBehavior(EBCAIBehavior InBehavior, AActor* Focus) override;
 	virtual void ReleaseCommand() override;
+	virtual void SetPostYaw(float Yaw) override;
 	virtual void SetCommandSoft() override;
 	virtual void SetEnemy(AActor* Enemy) override;
 	virtual AActor* GetEnemyActor() const override;

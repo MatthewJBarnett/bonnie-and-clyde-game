@@ -10,6 +10,7 @@
 #include "BCLog.h"
 #include "BCPartnerController.h"
 #include "BCPlayerController.h"
+#include "BCSight.h"
 #include "BCTestMap.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -114,6 +115,21 @@ void UBCPartyComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 			}
 			ABCCharacter* Person = Held[Index].Person.Get();
 			Held.RemoveAt(Index);
+			const ABCPlayerController* Only = Person && !Partner && Held.Num() == 0 && CountPlayers() == 1 ? FindOnlyPlayer() : nullptr;
+			if (Only && Person->GetCondition() == EBCCondition::Able && Only->GetHomeCharacter()->GetLook().CastId != Person->GetLook().CastId)
+			{
+				// The friend does not come back. The computer has played them for a minute and goes on: nobody vanishes, and nobody else appears.
+				if (IBCCombatantInterface* Combatant = Person->GetCombatant())
+				{
+					Combatant->SetDamageTakenScale(TEXT("away"), 1.f);
+				}
+				if (IBCPartnerBrain* Brain = Cast<IBCPartnerBrain>(Person->GetController()))
+				{
+					Brain->SetLeader(Only->GetHomeCharacter());
+				}
+				Partner = Person;
+				continue;
+			}
 			Dismiss(Person);
 		}
 	}
@@ -146,7 +162,7 @@ void UBCPartyComponent::SetUpNewPlayer(ABCPlayerController* Player)
 	FName CastId = State->CastId;
 	if (CastId.IsNone())
 	{
-		CastId = FreeCast(TEXT("clyde"), NAME_None);
+		CastId = FreeCast(TEXT("clyde"), Partner && Partner->GetCondition() != EBCCondition::Able ? Partner->GetLook().CastId : NAME_None);
 		State->SetCastId(CastId);
 	}
 
@@ -244,6 +260,21 @@ void UBCPartyComponent::UpdatePartner()
 	{
 		if (Partner)
 		{
+			// Stays, without a mind that follows or shoots, until no player looks. Out of a car as soon as it stands.
+			const AActor* Ride = Partner->GetSeat().Vehicle;
+			if (Ride ? Ride->GetVelocity().SizeSquared() > FMath::Square(100.0) : BCSight::IsSeen(GetWorld(), Partner->GetActorLocation() - FVector(0.0, 0.0, 92.0)))
+			{
+				if (Partner->GetController())
+				{
+					TakeMind(Partner);
+				}
+				return;
+			}
+			if (Ride)
+			{
+				Partner->LeaveVehicleForLaw();
+				return;
+			}
 			ABCCharacter* Leaving = Partner;
 			Partner = nullptr;
 			Dismiss(Leaving);
@@ -251,6 +282,11 @@ void UBCPartyComponent::UpdatePartner()
 		return;
 	}
 	ABCCharacter* Leader = Only->GetHomeCharacter();
+	if (Partner && !Partner->GetController())
+	{
+		// Alone again before they had gone.
+		GiveMind(Partner, Leader);
+	}
 	if (Partner || Leader->GetLook().CastId.IsNone() || Leader->IsHeldForGround() || Leader->GetCondition() != EBCCondition::Able)
 	{
 		return;

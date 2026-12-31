@@ -9,6 +9,7 @@
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"
+#include "BCTestMap.h"
 #include "BCMissionsComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -609,6 +610,17 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	{
 		Where += FRotator(0.0, Yaw, 0.0).Vector() * 700.0;
 	}
+	// Round the corner, not before their eyes. The mark on the map leads there.
+	for (int32 Try = 0; Try < 16 && BCMissionWorld::IsSeen(GetWorld(), Where); ++Try)
+	{
+		FVector Hidden = Here + FRotator(0.0, 45.0 * Try, 0.0).Vector() * (Try < 8 ? 4000.0 : 8000.0);
+		float Along = 0.f;
+		if (BCMissionWorld::Ground(GetWorld(), Hidden, EBCPlaceSlot::Road, Along, true) && FVector::Dist2D(Hidden, Here) > 1500.0 && !BCMissionWorld::IsSeen(GetWorld(), Hidden))
+		{
+			Where = Hidden;
+			Yaw = Along;
+		}
+	}
 	const FTransform At(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 25.0));
 	for (AActor* Old : { LastCar.Get(), static_cast<AActor*>(Help) })
 	{
@@ -793,6 +805,13 @@ void ABCMissionRun::TickSlots(float DeltaSeconds)
 		{
 			if (Wakes > 0 && Now >= Slot.NextThink && BCMissionWorld::DistanceToPlayers(GetWorld(), Slot.Place) < WakeDistance)
 			{
+				// One player talks to the giver while the other stands where the job's people come: they wait until that one looks away, a quarter of a minute at most.
+				if (Members.Num() > 1 && !bTesting && Now - StageSince < 15.0 && Slot.Resident.IsNone() && !Slot.bExact && Slot.Def && Slot.Def->Type == EBCSpawnType::Person
+					&& Slot.Def->At.Slot != EBCPlaceSlot::Inside && BCTestMap::IsTownGame(GetWorld()) && BCMissionWorld::IsSeen(GetWorld(), Slot.Place))
+				{
+					Slot.NextThink = Now + 0.5;
+					continue;
+				}
 				--Wakes;
 				if (!Wake(Slot))
 				{
@@ -963,6 +982,11 @@ void ABCMissionRun::FillPerson(const FBCMissionSlot& Slot, FBCAISpawn& Out) cons
 	else if (Out.Faction == EBCAIFaction::Criminal || Slot.bHostile)
 	{
 		Out.Role = EBCAIRole::Gunman;
+		if (Out.Faction == EBCAIFaction::Criminal && BCTestMap::IsTownGame(GetWorld()))
+		{
+			// Rented for a day and no marksmen: the first people a new player has a gunfight with. A deputy has 0.38.
+			Out.Skill = 0.2f;
+		}
 	}
 	else
 	{

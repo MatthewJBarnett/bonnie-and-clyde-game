@@ -1037,7 +1037,12 @@ void FBCLawDirector::Tidy(float DeltaTime)
 		}
 		const FVector Where = PlaceOf(*Unit);
 		const float Player = Law.NearestPlayer(Where);
-		const bool bUnseen = Law.IsUnseen(Where, 70.f) && (!Unit->Car.IsValid() || Law.IsUnseen(Unit->Car->GetActorLocation(), 70.f));
+		bool bUnseen = Law.IsUnseen(Where, 70.f) && (!Unit->Car.IsValid() || Law.IsUnseen(Unit->Car->GetActorLocation(), 70.f));
+		// All go together, so nobody may see any of them, not only the first.
+		for (const TSharedPtr<FBCLawMan>& Man : Unit->Men)
+		{
+			bUnseen = bUnseen && (!Man.IsValid() || !Man->IsUp() || Law.IsUnseen(Man->GetActorLocation(), 70.f));
+		}
 		const bool bAlive = IsAlive(*Unit);
 		const bool bPosted = Unit->State == EBCUnitState::Stakeout || Unit->State == EBCUnitState::Script;
 		Unit->FarFor = Player > 330.f && !bPosted ? Unit->FarFor + DeltaTime : 0.f;

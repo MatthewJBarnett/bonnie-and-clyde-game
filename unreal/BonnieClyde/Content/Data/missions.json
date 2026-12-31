@@ -11539,19 +11539,7 @@
      "lines": [
       [
        "opal_reeves",
-       "The police have shot three men outside banks since New Year's, and called them bank robbers. I don't believe they were robbers. They had no money, no car and no getaway driver."
-      ],
-      [
-       "bonnie",
-       "Then why did the police shoot them?",
-       {
-        "ma_barker": "Those boys had mothers. Why did the police shoot them?",
-        "any": true
-       }
-      ],
-      [
-       "opal_reeves",
-       "For the reward. The Bankers Association pays five thousand dollars for a dead bank robber, and nothing for a live one. I think somebody hires homeless men, sends them to a bank, and has them shot there."
+       "A man named Crisp takes homeless men to the bank and has fake deputies shoot them as robbers to collect the reward. Photograph the men at the bank for me, and I'll pay you a hundred dollars."
       ]
      ],
      "with": "opal_reeves",
@@ -11674,9 +11662,9 @@
         ]
        },
        "behavior": "guard",
-       "weapon": "shotgun",
+       "weapon": "revolver",
        "faction": "criminal",
-       "health": 90,
+       "health": 40,
        "heading": -1.5707963267948966
       },
       {
@@ -11695,9 +11683,9 @@
         ]
        },
        "behavior": "guard",
-       "weapon": "rifle",
+       "weapon": "revolver",
        "faction": "criminal",
-       "health": 90,
+       "health": 40,
        "heading": 1.5707963267948966
       },
       {
@@ -11718,7 +11706,7 @@
        "behavior": "guard",
        "weapon": "revolver",
        "faction": "criminal",
-       "health": 90,
+       "health": 40,
        "heading": 3.141592653589793
       }
      ]
@@ -11743,24 +11731,6 @@
       {
        "dead": "teddy"
       }
-     ],
-     "say": [
-      [
-       "crisp",
-       "It's easy work, boys. You stand outside a bank and guard it, and I pay you two dollars. What's your name, son?"
-      ],
-      [
-       "teddy",
-       "Teddy Wicks, sir. I'll take the job."
-      ],
-      [
-       "rent_a",
-       "Wait until they have the pistols in their hands. Then we shoot, and we split the five thousand."
-      ],
-      [
-       "finn",
-       "Teddy, this pistol isn't real. It's made of soap."
-      ]
      ]
     },
     {
@@ -11782,6 +11752,10 @@
       }
      ],
      "say": [
+      [
+       "rent_a",
+       "Wait until they have the pistols in their hands. Then we shoot, and we split the five thousand."
+      ],
       [
        "clyde",
        "Leave them alone! Their pistols are made of soap!",

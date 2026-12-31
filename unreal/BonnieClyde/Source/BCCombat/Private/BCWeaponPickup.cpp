@@ -1,6 +1,7 @@
 #include "BCWeaponPickup.h"
 
 #include "BCCollision.h"
+#include "BCSight.h"
 #include "BCCombatComponent.h"
 #include "BCCombatFXSubsystem.h"
 #include "BCCombatVisuals.h"
@@ -29,7 +30,7 @@ namespace
 			++Count;
 			// 0: one that is meant to stay.
 			const float Left = It->GetLifeSpan();
-			First = Left > 0.f && (!First || Left < First->GetLifeSpan()) ? *It : First;
+			First = Left > 0.f && (!First || Left < First->GetLifeSpan()) && !BCSight::IsSeen(&World, It->GetActorLocation()) ? *It : First;
 		}
 		if (Count >= GMostGuns && First)
 		{
@@ -105,6 +106,12 @@ void ABCWeaponPickup::MarkLeftBehind()
 
 void ABCWeaponPickup::LifeSpanExpired()
 {
+	if (HasAuthority() && BCSight::IsSeen(GetWorld(), GetActorLocation()))
+	{
+		// Not before the eyes of a player.
+		SetLifeSpan(5.f);
+		return;
+	}
 	IBCRippleInterface* Ripples = bLeftBehind && HasAuthority() && FBCWeapons::Get(Weapon).IsGun() ? IBCRippleInterface::Get(this) : nullptr;
 	if (Ripples)
 	{

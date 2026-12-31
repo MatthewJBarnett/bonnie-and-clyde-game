@@ -267,15 +267,17 @@ def outside(m, b):
             m.spot('vote_' + b.id, states, front.at(*f, 0.004), 0.5, 0.7, 'election', STREET, town, b)
 
     # Old advertisements high on bare walls.
-    if b.spec.get('wall') in ('brick', 'stucco') and b.plan.top > 5.5 and b.w > 5:
+    # The low corner houses of Grapevine too: from where the game begins one saw nothing but their long bare sides.
+    low = b.lot['town'] == 'grapevine' and b.plan.top > 3.2 and shop
+    if b.spec.get('wall') in ('brick', 'stucco') and (b.plan.top > 5.5 or low) and b.w > 5:
         for side in rnd.sample('lrb', 3):
-            for size in (5.0, 4.0, 3.2, 2.6):
-                f = walls[side].fit(size, size, 1.8, 26, rnd, step=0.5)
+            for size in (5.0, 4.0, 3.2, 2.6) + ((2.2, 1.8, 1.5) if low else ()):
+                f = walls[side].fit(size, size, 0.5 if low else 1.8, 26, rnd, step=0.25 if low else 0.5)
                 if f:
                     far = seen_from_street(m, walls[side], *f)
                     at = walls[side].at(*f, 0.004)
                     ghost = far and m.choose([g for g in m.art.names('ghost:') if m.fits_here(g, b.lot['town']) and g != 'ghost:almost'], at[0], at[1], rnd, 220)
-                    if ghost and rnd.random() < 0.75:
+                    if ghost and (low or rnd.random() < 0.75):
                         m.put(ghost, at, size, size, 'ghost', FAR, town, b, apart=0)
                         walls[side].block(f[0] - size / 2, f[0] + size / 2, f[1] - size / 2, f[1] + size / 2, 0.3)
                     break

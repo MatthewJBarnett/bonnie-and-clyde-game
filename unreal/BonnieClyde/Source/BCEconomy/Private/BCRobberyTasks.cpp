@@ -6,6 +6,7 @@
 #include "BCEconomySubsystem.h"
 #include "BCTestMap.h"
 #include "BCRobberySubsystem.h"
+#include "BCSight.h"
 #include "BCGameFramework.h"
 #include "BCWalletComponent.h"
 #include "Engine/World.h"
@@ -302,7 +303,8 @@ void UBCRobberySubsystem::TickPosts(FBCRobbery& Robbery, float DeltaTime)
 		}
 	}
 	Robbery.Players = Players;
-	if (Players < 2)
+	// In Grapevine two read the same goal as one.
+	if (Players < 2 || BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_tasks")))
 	{
 		return;
 	}
@@ -378,7 +380,17 @@ bool UBCRobberySubsystem::BeginTask(FBCRobbery& Robbery, const FBCRobTask& Row)
 		IBCAIService* People = IBCAIService::Get(this);
 		FBCAISpawn Guest;
 		const FVector Along(-Out.Y, Out.X, 0.0);
-		Guest.Transform = FTransform((-Out).Rotation(), Door + Out * 500.0 + Along * (Random.FRand() < 0.5f ? 2600.0 : -2600.0) + FVector(0.0, 0.0, 95.0));
+		FVector From = Door + Out * 500.0 + Along * (Random.FRand() < 0.5f ? 2600.0 : -2600.0);
+		if (BCSight::IsSeen(GetWorld(), From))
+		{
+			// The other end of the street, or nobody comes.
+			From = Door * 2.0 + Out * 1000.0 - From;
+			if (BCSight::IsSeen(GetWorld(), From))
+			{
+				return false;
+			}
+		}
+		Guest.Transform = FTransform((-Out).Rotation(), From + FVector(0.0, 0.0, 95.0));
 		Guest.Look = Row.Look.IsNone() ? FName(TEXT("man_town")) : Row.Look;
 		Guest.bPersistent = false;
 		Guest.Seed = Random.RandHelper(1 << 20);

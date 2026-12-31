@@ -186,6 +186,14 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 420.0;
 	}
+	if (Step == TEXT("intro") || Step == TEXT("job2"))
+	{
+		return Step == TEXT("intro") ? 200.0 : 300.0;
+	}
+	if (Step == TEXT("fear"))
+	{
+		return 110.0;
+	}
 	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest") || Step == TEXT("talk"))
 	{
 		return 260.0;
@@ -227,6 +235,9 @@ bool FBCNextCheck::Tick()
 		Dirt.Reset();
 		Part = 0;
 		Count = 0;
+		TalkFaults.Reset();
+		Asked.Reset();
+		Clerk = nullptr;
 		for (double& One : Measured)
 		{
 			One = 0.0;
@@ -241,7 +252,7 @@ bool FBCNextCheck::Tick()
 		}
 	}
 	EResult Result = EResult::Going;
-	const bool bNeedsGame = Step != TEXT("start") && Step != TEXT("title") && Step != TEXT("newgame") && Step != TEXT("opening") && Step != TEXT("load");
+	const bool bNeedsGame = Step != TEXT("start") && Step != TEXT("title") && Step != TEXT("newgame") && Step != TEXT("opening") && Step != TEXT("intro") && Step != TEXT("load");
 	if (bNeedsGame && !bReady)
 	{
 		// Not on the account of the step: a world may have to be opened first.
@@ -270,6 +281,7 @@ bool FBCNextCheck::Tick()
 		return true;
 	}
 	AllUp();
+	StopLooking();
 	Strip.Reset();
 	Write(FString::Printf(TEXT("%s %s: %s%s [%.0f s]"), Result == EResult::Yes ? TEXT("yes") : TEXT("NO"), *Step.ToString(), *Dirt, *Note, Now - StepSince));
 	if (FApp::CanEverRender() && (Result == EResult::No || !bPictured))
@@ -314,6 +326,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("opening"))
 	{
 		return Opening();
+	}
+	if (Step == TEXT("intro"))
+	{
+		return Intro();
 	}
 	if (Step == TEXT("load"))
 	{
@@ -385,6 +401,14 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("mug"))
 	{
 		return Mug();
+	}
+	if (Step == TEXT("fear"))
+	{
+		return Fear();
+	}
+	if (Step == TEXT("job2"))
+	{
+		return JobTwo();
 	}
 	if (Step == TEXT("jack"))
 	{
@@ -1832,6 +1856,59 @@ FBCNextCheck::EResult FBCNextCheck::Shop()
 	return EResult::Going;
 }
 
+/** Where a customer stands: before the counter, as the plan of the house has it, with a free line to the clerk and room for the camera. Not where the clerk looks. */
+static FVector BCCustomerSpot(const UWorld* World, const FBCPlace& Place, const APawn& Clerk, const APawn* Me)
+{
+	const FVector There = Clerk.GetActorLocation();
+	const FBCMark* Till = nullptr;
+	// The side of the customers first, then the till, which one uses from behind.
+	const auto Cost = [&There](const FBCMark& One) { return FVector::Dist2D(One.Location, There) + (One.Kind == TEXT("counter") ? 0.0 : 1000.0); };
+	for (const FBCMark& Mark : Place.Marks)
+	{
+		const bool bFits = Mark.Kind == TEXT("counter") || Mark.Kind == TEXT("register");
+		if (bFits && FMath::Abs(Mark.Location.Z - There.Z) < 200.0 && (!Till || Cost(Mark) < Cost(*Till)))
+		{
+			Till = &Mark;
+		}
+	}
+	if (!Till)
+	{
+		return There + Clerk.GetActorForwardVector() * 260.0;
+	}
+	const FVector Way = FRotator(0.0, Till->Yaw, 0.0).Vector();
+	const bool bCounter = Till->Kind == TEXT("counter");
+	// Away from the counter.
+	const FVector Out = bCounter ? -Way : Way;
+	const FVector Middle = FVector(Till->Location.X, Till->Location.Y, There.Z) + Out * (bCounter ? 0.0 : 160.0);
+	const FVector Across(-Way.Y, Way.X, 0.0);
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCCustomerSpot), false, Me);
+	Query.AddIgnoredActor(&Clerk);
+	FVector Best = Middle + Out * 60.0;
+	double BestRoom = -1.0;
+	for (const double Back : { 60.0, 100.0, 20.0 })
+	{
+		for (const double Side : { 0.0, 70.0, -70.0 })
+		{
+			const FVector Spot = Middle + Out * Back + Across * Side;
+			const FVector Eye = Spot + FVector(0.0, 0.0, 62.0);
+			FHitResult Hit;
+			if (World->OverlapBlockingTestByChannel(Spot + FVector(0.0, 0.0, 10.0), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(30.f, 70.f), Query)
+				|| World->LineTraceSingleByChannel(Hit, Eye, There + FVector(0.0, 0.0, 50.0), ECC_Visibility, Query))
+			{
+				continue;
+			}
+			const FVector Behind = (Spot - There).GetSafeNormal2D() * 320.0;
+			const double Room = World->LineTraceSingleByChannel(Hit, Eye, Eye + Behind, ECC_Visibility, Query) ? static_cast<double>(Hit.Distance) : 320.0;
+			if (Room > BestRoom + 20.0)
+			{
+				BestRoom = Room;
+				Best = Spot;
+			}
+		}
+	}
+	return Best;
+}
+
 FBCNextCheck::EResult FBCNextCheck::Rob()
 {
 	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
@@ -1886,9 +1963,8 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		}
 		if (Clerk.IsValid())
 		{
-			// On the side of the customers
 			const FVector There = Clerk->GetActorLocation();
-			Put(There + Clerk->GetActorForwardVector() * 260.0 - FVector(0.0, 0.0, 90.0), There);
+			Put(BCCustomerSpot(World(), *Place, *Clerk, Me()) - FVector(0.0, 0.0, 90.0), There);
 			Note = TEXT("a gun pointed at the clerk does not begin a robbery");
 			Count = 0;
 			Next();

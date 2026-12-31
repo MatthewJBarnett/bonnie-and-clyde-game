@@ -136,7 +136,7 @@ class Furnisher:
             item['b'] = 1
         return item
 
-    def put(self, side, name, at=None, gap=0.02, front=0.55, z=0.0):
+    def put(self, side, name, at=None, gap=0.04, front=0.55, z=0.0):
         """Against a wall. `at` 0..1 along it; the nearest free place is taken. `front` = depth left free for a person."""
         w, d, h, _ = ITEMS[name]
         lo, hi = self._length(side)
@@ -1288,6 +1288,9 @@ def better(f, use, name, rnd):
         def go(*a, **k):
             before = len(f.flaws())
             t = place(*a, **k)
+            if t and not t.get('b') and t['n'].startswith('chair') and any(q is not t and q['z'] < 0.1 and q['n'].startswith('chair') and math.hypot(q['x'] - t['x'], q['y'] - t['y']) < 0.62 for q in f.items):
+                f.items[:] = [i for i in f.items if i is not t]
+                return None
             if t and t.get('b') and (len(f.flaws()) > before or any(q is not t and not q.get('b') and q['z'] < 0.1 and q['n'].startswith(('chair', 'bar_stool')) and abs(q['x'] - t['x']) < 0.24 + (ITEMS[t['n']][1] if t['r'] % 180 < 1 else ITEMS[t['n']][0]) / 2 and abs(q['y'] - t['y']) < 0.24 + (ITEMS[t['n']][0] if t['r'] % 180 < 1 else ITEMS[t['n']][1]) / 2 for q in f.items)):
                 f.items[:] = [i for i in f.items if i is not t]
                 f.blocks[:] = [b for b in f.blocks if b[5] is not t]
@@ -1297,7 +1300,7 @@ def better(f, use, name, rnd):
     def clear(side, name, **k):
         if side == 'f' and kind in ('shop', 'barber'):
             # The show window has a sill inside.
-            k['gap'] = 0.02
+            k['gap'] = 0.04
         # Not before a telephone, a clock or a picture that hangs there already.
         t = put(side, name, **k)
         leaf = lambda d: side == 'f' and d['axis'] == 'y' and d['x'] > f.room.cx and f.room.id in (d['a'], d['b']) and abs(d['y'] - t['u']) < (d['w'] + ITEMS[name][0]) / 2 + 0.25
@@ -1441,7 +1444,7 @@ def better(f, use, name, rnd):
         if t and t['n'] == 'nightstand':
             f.on(t, 'radio_cathedral' if f.power else 'clock_mantel')
     elif kind == 'bed' and not any(m['t'] == 'bed' for m in f.marks):
-        for n in ('bed_single', 'cot'):
+        for n in ('bed_single', 'cot') if min(f.x1 - f.x0, f.y1 - f.y0) > 1.5 else ('cot',):
             b = f.any('blrf', n, front=0.0)
             if b:
                 f.mark('bed', x=b['x'], y=b['y'], z=0.5, yaw=b['r'])

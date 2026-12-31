@@ -1,9 +1,10 @@
 """What goes through what? The real shapes of the models (SourceArt) at the places where the game puts them: houses, furniture, goods and signs of bc/brands.py, doors in the whole of their swing,
 street furniture, plants, wires, parked cars, and people at their places.
-    tools/blender.sh tools/worldgen/pierce.py [--town grapevine] [--house grapevine_store] [--least 1] [--all] [--out list.txt] [--limit N]        (BC_SOURCEART: where the models are)
+    tools/blender.sh tools/worldgen/pierce.py [--town grapevine] [--house grapevine_store | street] [--least 1] [--all] [--out list.txt] [--limit N] [--jobs N]        (BC_SOURCEART: where the models are)
+Houses are measured beside each other, the street is a part of its own.
 The depth of a pair is the shortest way, in centimetres, by which one of the two would have to be moved until they are apart (26 directions; steps 1, 2, 4, 8, 16, 32): a cup on a table comes free at once,
 a chair in a wall does not. --limit N: fails when more than N pairs are left (tools/all-checks.sh). Bodies are plain boxes of a person's size and count from 5 cm, plants from 4."""
-import argparse, collections, itertools, json, math, os, re, struct, sys
+import argparse, collections, itertools, json, math, multiprocessing, os, re, struct, sys, time
 import numpy as np
 import bpy  # noqa: brings mathutils along
 from mathutils.bvhtree import BVHTree
@@ -66,15 +67,17 @@ class Thing:
     """kind: wall, furniture, sign, door, street, plant, wire, car, person. own: things with the same name do not count against each other."""
     __slots__ = ('kind', 'name', 'own', 'where', 'solid', 'make', 'n', 'lo', 'hi', 'x')
 
-    def __init__(self, kind, name, make, own=None, where='', solid=False, x=None):
+    def __init__(self, kind, name, make, own=None, where='', solid=False, x=None, bounds=None):
         """make: triangles, or what makes them when they are asked for (a stove has 100,000)."""
-        self.kind, self.name, self.own, self.where, self.solid, self.make, self.x = kind, name, own, where, solid, make, x; T = self.T; self.n = len(T); p = T.reshape(-1, 3); self.lo, self.hi = p.min(0), p.max(0)
+        self.kind, self.name, self.own, self.where, self.solid, self.make, self.x = kind, name, own, where, solid, make, x
+        if bounds: self.lo, self.hi, self.n = bounds
+        else: T = self.T; self.n = len(T); p = T.reshape(-1, 3); self.lo, self.hi = p.min(0), p.max(0)
 
     @property
     def T(self):
         if not callable(self.make): return self.make
         if id(self) not in _shown:
-            if len(_shown) > 24: _shown.pop(next(iter(_shown)))
+            if len(_shown) > 48: _shown.pop(next(iter(_shown)))
             _shown[id(self)] = (self, self.make())
         return _shown[id(self)][1]
 
@@ -83,17 +86,37 @@ def box(at, size, yaw=0.0, pitch=0.0):
     return (((CORNERS * np.array(size)) @ turn(yaw, pitch).T) + np.array(at))[np.array(CUBE)]
 
 
+_whole = {}
+
+
+def whole(cat, r):
+    """All triangles of the model of a row, and the corners of its box."""
+    kind, _, name = r['m'].partition(':')
+    if (kind, name) not in _whole:
+        parts = [t for k, (t, _) in model(cat, name).items() if kind == 'art' or not k.startswith('door')]; T = np.concatenate(parts) if parts else None
+        if parts: p = T.reshape(-1, 3); lo, hi = p.min(0), p.max(0)
+        _whole[kind, name] = (T, (CORNERS + .5) * (hi - lo) + lo) if parts else (None, None)
+    return _whole[kind, name]
+
+
+def frame(r, b):
+    """Turn and place of a row in metres of the map."""
+    R, at = turn(r['yaw'], r.get('pitch') or 0.0), np.array((r['x'], r['y'], r['z']), float)
+    if b is not None: B = turn(b.yaw); R, at = B @ R, B @ at + np.array((b.x, b.y, b.z + b.plinth))
+    return R * np.array(r['s'], float), at
+
+
 def row_triangles(cat, r, b=None):
     """A row of world_buildings_pieces in metres of the map."""
-    kind, _, name = r['m'].partition(':'); R = turn(r['yaw'], r.get('pitch') or 0.0); s = np.array(r['s'], float)
-    if r['m'] == 'box': T = (CORNERS * s)[np.array(CUBE)]
-    else:
-        parts = [t for k, (t, _) in model(cat, name).items() if kind == 'art' or not k.startswith('door')]
-        if not parts: return None
-        T = np.concatenate(parts) * s
-    T = T @ R.T + np.array((r['x'], r['y'], r['z']))
-    if b is not None: T = T @ turn(b.yaw).T + np.array((b.x, b.y, b.z + b.plinth))
-    return T
+    M, at = frame(r, b); T = CORNERS[np.array(CUBE)] if r['m'] == 'box' else whole(cat, r)[0]
+    return None if T is None else (T @ M.T.astype(np.float32) + at).astype(np.float64 if len(T) < 5000 else np.float32)
+
+
+def row_bounds(cat, rows, b=None):
+    """The box round some rows, a little too large when they stand askew, without touching a triangle. And how many triangles there are."""
+    P, n = [], 0
+    for r in rows: M, at = frame(r, b); T, C = (None, CORNERS) if r['m'] == 'box' else whole(cat, r); P.append(C @ M.T + at); n += 12 if T is None else len(T)
+    P = np.concatenate(P); return P.min(0), P.max(0), n
 
 
 def tagged():
@@ -132,21 +155,30 @@ def body(m, b, floor):
     return []
 
 
-def collect(town, house=None):
-    tagged(); data = compile_.world(); cat = pieces.Catalog(ART); out = []; there = [b for b in data['buildings'] if b.lot['town'] == town and (not house or b.id == house)]
+def only(town):
+    """The plan of one town: the lots of the others are left out, which changes nothing for this one."""
+    load = compile_.lots_.load
+    compile_.lots_.load = lambda *a, **k: (lambda q: dict(q, lots=[l for l in q['lots'] if l.get('town') == town]))(load(*a, **k))
+    try: return compile_.world()
+    finally: compile_.lots_.load = load
+
+
+def collect(data, cat, town, house=None):
+    """house: its walls and all that is in it. None: the street, with the walls of all houses."""
+    out = []; there = [b for b in data['buildings'] if b.lot['town'] == town and (not house or b.id == house)]
     x0, x1 = min(b.x for b in there) - 40, max(b.x for b in there) + 40; y0, y1 = min(b.y for b in there) - 40, max(b.y for b in there) + 40; within = lambda x, y: x0 < x < x1 and y0 < y < y1
     for b in there:
         rows, doors = pieces.assemble(b, cat); things = collections.defaultdict(list)
         for r in rows:
-            if r['m'] == 'box' and r.get('mat') == 'hull': continue
+            if r['m'] == 'box' and r.get('mat') == 'hull' or not house and (r.get('thing') or r['layer'] in ('inner', 'interior')): continue
             if r['m'] != 'box' and not [k for k in model(cat, r['m'].partition(':')[2]) if r['m'][:3] == 'art' or not k.startswith('door')]: continue
-            T = (lambda r=r, b=b: row_triangles(cat, r, b)) if r['m'] != 'box' else row_triangles(cat, r, b)
+            T = lambda r=r, b=b: row_triangles(cat, r, b)
             if r.get('thing'): things[r['thing']].append((T, r))
-            elif r.get('g') != 'boards' or b.spec.get('boarded'): out.append(Thing('wall', r['m'] if r['m'] != 'box' else 'box:' + str(r.get('mat')), T, own=b.id, where=b.id, solid=r['m'] == 'box'))
+            elif r.get('g') != 'boards' or b.spec.get('boarded'): out.append(Thing('wall', r['m'] if r['m'] != 'box' else 'box:' + str(r.get('mat')), T, own=b.id, where=b.id, solid=r['m'] == 'box', bounds=row_bounds(cat, [r], b)))
         for (u, name), parts in things.items():
             x, y = parts[0][1]['x'], parts[0][1]['y']; room = next((q.id for q in b.plan.rooms if q.x0 <= x <= q.x1 and q.y0 <= y <= q.y1 and q.z - .1 < parts[0][1]['z'] < q.z + q.h), '')
-            out.append(Thing('furniture', name, lambda parts=parts: np.concatenate([p[0]() if callable(p[0]) else p[0] for p in parts]), where=b.id + ' ' + room, x=(b, x, y)))
-        if b.enter:
+            out.append(Thing('furniture', name, lambda parts=parts: np.concatenate([p[0]() if callable(p[0]) else p[0] for p in parts]), where=b.id + ' ' + room, x=(b, x, y), bounds=row_bounds(cat, [p[1] for p in parts], b)))
+        if b.enter and house:
             for d in doors:
                 for way, k, T in leaves(cat, b, d): out.append(Thing('door', '%s door %d %s %d' % (d['kind'], d['i'], 'ab'[way < 0], k * OPEN), T, own=b.id + str(d['i']), where=b.id))
             for m in b.markers:
@@ -157,7 +189,7 @@ def collect(town, house=None):
         for p in props:
             for r in pieces.outdoors([p], [], cat, (0, 0))[0]:
                 T = lambda r=r: row_triangles(cat, r)
-                if row_triangles(cat, r) is not None: out.append(Thing('plant' if PLANT.search(p['n']) else 'street', p['n'], T, own='plant' if PLANT.search(p['n']) else id(p), where='%.1f %.1f' % (p['x'], p['y'])))
+                if r['m'] == 'box' or whole(cat, r)[0] is not None: out.append(Thing('plant' if PLANT.search(p['n']) else 'street', p['n'], T, own='plant' if PLANT.search(p['n']) else id(p), where='%.1f %.1f' % (p['x'], p['y']), bounds=row_bounds(cat, [r])))
         for w in wires:
             if within(w['x'], w['y']):
                 for r in pieces.outdoors([], [w], cat, (0, 0))[0]:
@@ -166,7 +198,7 @@ def collect(town, house=None):
         out += parked(props)
     ids = {b.id for b in there}; P = json.load(open(os.path.join(DATA, 'brand_placements.json')))
     for r in P['places'] + P['changing']:
-        if not (r.get('b') in ids if house or r.get('b') else within(r['x'] / 100, r['y'] / 100)): continue
+        if not (r.get('b') in ids if house or r.get('b') else within(r['x'] / 100, r['y'] / 100)) or not house and r['l'] in ('inside', 'small') and r.get('b'): continue
         yaw, pitch, w, h, d = r['yaw'], r.get('p', 0.0), r['w'], r['h'], max(r.get('d', .4), .2); at = np.array((r['x'], r['y'], r['z']))
         if r.get('g') in ('tin', 'bottle'): size = (w * .75, w * .75, h)
         elif pitch > 89: size, pitch, yaw, at = (h, w, d), 0.0, yaw + 180, at + (0, 0, d / 2)
@@ -247,7 +279,8 @@ def depth(a, b, least):
     return 0.0
 
 
-def pairs(things):
+def pairs(things, street=False):
+    outside = {'street', 'plant', 'wire', 'car'}
     cells = collections.defaultdict(list); size = 4.0; seen = set()
     for i, t in enumerate(things):
         for x in range(int(t.lo[0] // size), int(t.hi[0] // size) + 1):
@@ -256,6 +289,7 @@ def pairs(things):
         for i, j in itertools.combinations(c, 2):
             a, b = things[i], things[j]
             if (i, j) in seen or (a.lo > b.hi - .01).any() or (b.lo > a.hi - .01).any() or allowed(a, b): continue
+            if street and not {a.kind, b.kind} & outside and not (a.kind == 'sign' and b.kind == 'sign') and not any(t.kind == 'sign' and t.where == 'street' for t in (a, b)): continue          # the house has looked at these
             seen.add((i, j)); yield a, b
 
 
@@ -271,17 +305,26 @@ def middles():
         if abs(v[0]) > .012 or abs(v[1]) > .012 or v[2] < -.008: print('%r: (%g, %g, %g),' % (m, *v))
 
 
-def main():
-    p = argparse.ArgumentParser(); p.add_argument('--town', default='grapevine'); p.add_argument('--house'); p.add_argument('--least', type=float, default=1.0); p.add_argument('--out'); p.add_argument('--all', action='store_true'); p.add_argument('--limit', type=int); p.add_argument('--middles', action='store_true'); a = p.parse_args()
-    if a.middles: return middles()
-    things = collect(a.town, a.house); print('%d things' % len(things), dict(collections.Counter(t.kind for t in things)), flush=True); worst = {}
-    for n, (x, y) in enumerate(pairs(things)):
-        if n % 3000 == 2999: print('  %d pairs looked at, %d go through' % (n + 1, len(worst)), flush=True)
+def measure(part):
+    data, cat, a = _all; street = part == 'street'; things = collect(data, cat, a.town, None if street else part); worst = {}
+    for x, y in pairs(things, street):
         k = {x.kind, y.kind}; d = depth(x, y, max(a.least / 100, .08 if 'person' in k else .04 if 'plant' in k else .02 if 'car' in k else 0))
         if d:
             if x.kind == 'wall': x, y = y, x
             key = (x.kind, re.sub(r' [ab] \d+$', '', x.name), x.where, y.kind, y.name if y.kind != 'wall' else y.name.partition(':')[2], y.where if y.where != x.where else '')
-            if key not in worst or d > worst[key]: worst[key] = d
+            if d > worst.get(key, 0): worst[key] = d
+    return part, worst
+
+
+def main():
+    p = argparse.ArgumentParser(); p.add_argument('--town', default='grapevine'); p.add_argument('--house'); p.add_argument('--least', type=float, default=1.0); p.add_argument('--out'); p.add_argument('--all', action='store_true'); p.add_argument('--limit', type=int); p.add_argument('--jobs', type=int); p.add_argument('--middles', action='store_true'); a = p.parse_args()
+    if a.middles: return middles()
+    global _all; t0 = time.time(); tagged(); data, cat = only(a.town), pieces.Catalog(ART); _all = (data, cat, a)
+    parts = [a.house] if a.house else ['street'] + [b.id for b in sorted(data['buildings'], key=lambda b: -sum(len(r.items) for r in b.plan.rooms) if b.plan else 0) if b.lot['town'] == a.town and b.enter]
+    worst = {}
+    with multiprocessing.get_context('fork').Pool(min(len(parts), a.jobs or os.cpu_count() or 4), maxtasksperchild=6) as pool:
+        for part, found in pool.imap_unordered(measure, parts): worst.update(found)
+    print('%d parts, %.0f s' % (len(parts), time.time() - t0))
     rows = sorted(worst.items(), key=lambda q: -q[1]); lines = ['%4.0f cm  %-9s %-34s %-9s %-34s %s %s' % (d * 100, k[0], k[1][:34], k[3], k[4][:34], k[2], k[5]) for k, d in rows]
     if a.out: open(a.out, 'w').write('\n'.join(lines) + '\n')
     kinds = collections.Counter(' in '.join(sorted((k[0], k[3]))) for k, _ in rows); print('\n'.join(lines if a.all else lines[:40])); print('%d pairs go through each other by more than %g cm in %s:' % (len(rows), a.least, a.house or a.town), dict(kinds.most_common()))

@@ -6,6 +6,7 @@
 
 #include "InputCoreTypes.h"
 
+class ABCMissionRun;
 class APawn;
 class APlayerController;
 class FBCMoveStrip;
@@ -19,7 +20,7 @@ namespace BCSoundCheck
 
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
- *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,runover,fences,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
+ *   -BCCheck=start,title,newgame,intro,opening,walk,shoot,drive,runover,fences,moves,shop,rob,fear,job2,arrest,cell,shot,hud,save,load,keys
  * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
  * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
  */
@@ -28,6 +29,7 @@ class FBCNextCheck
 public:
 	/** Null when the command line does not ask for it. */
 	static TSharedPtr<FBCNextCheck> Create();
+	~FBCNextCheck();
 	/** Every frame. False when it is over. */
 	bool Tick();
 
@@ -39,6 +41,21 @@ private:
 	EResult Title();
 	EResult NewGame();
 	EResult Opening();
+	/** The first scene of a new game, picture by picture: the dark, the title, the faces, the lines, the nod, and how one plays from there. Then a second new game, skipped at once. BCNextCheckLast.cpp */
+	EResult Intro();
+	/** "The fake deputies" from Opal Reeves to the pay, with the keys, and once more by somebody who shoots first. */
+	EResult JobTwo();
+	/** A gun in the store with customers in it: who raises the hands when, who speaks when, and is the drawer empty at the end. */
+	EResult Fear();
+	/** Goes up to one after the other and shoots until all of them have had enough. True when it is so. */
+	bool ShootThem(ABCMissionRun& Run, const TArray<FName>& Keys);
+	/** One more picture of this step. Faces: places in it, 0 to 1, whose light is measured. */
+	void Picture(const FString& Name, const TArray<FVector2D>& Faces);
+	void OnLooked(int32 Width, int32 Height, const TArray<FColor>& Colours);
+	void StopLooking();
+	void JudgeLight();
+	/** The head is inside the picture and nothing stands before it. Else one more fault. */
+	bool SeesFace(const AActor* Person, const TCHAR* Who, const TArray<const AActor*>& People, FVector2D& OutFace);
 	EResult Walk();
 	EResult Shoot();
 	EResult Drive();
@@ -215,6 +232,20 @@ private:
 	FString SoundFaults;
 	/** Music and trains that were heard, and how loud at most. */
 	TMap<FString, float> SoundNames;
+	/** Step intro. */
+	FDelegateHandle Looked;
+	FString LookedFile;
+	TArray<FVector2D> LookedFaces;
+	TArray<double> LookedLight;
+	/** Step job2. */
+	int32 JobStage = INDEX_NONE;
+	int32 JobTries = 0;
+	double JobSince = 0.0;
+	double JobMoved = 0.0;
+	bool bJobPassed = false;
+	/** Step fear, one for each person of Asked: when they took fright, and what they said last. */
+	TArray<double> FearAt;
+	TArray<FString> FearLines;
 	/** The money in the saved game, to know it again. */
 	int64 SavedMoney = 0;
 };

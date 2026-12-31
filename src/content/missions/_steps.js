@@ -103,12 +103,14 @@ export const STEPS={
   // Left out whole: the camp, following Crisp, and every line that speaks of the camp, the camera or eleven o'clock. Not played yet.
   town:{title:'The fake deputies',info:{minutes:4,pays:'$100'},rewards:{money:100,sympathy:4,fame:4},epilogue:'',giver:{name:'Opal Reeves',preset:'woman_town',location:BEHIND_PAPER,resident:'opal_reeves'},stages:({S,F,without})=>{
    const opal=S('"The police have shot three men').spawn.map(q=>({...q,at:BEHIND_PAPER,behavior:'scripted'})),bank=(right,out,o)=>({at:F('grapevine_bank',right,out),...o});
-   const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading})});
-   const scene=S('"Hold these pistols.').shots.flatMap(q=>q.lines),said=who=>scene.find(q=>q[0]===who),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *men at the bank*';
-   return[{...without(S('"The police have shot three men'),'What do you want us to do?','Go to the Riverbank Hooverville'),spawn:opal},
+   const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading}),...(key.startsWith('rent')?{weapon:'revolver',health:40}:{})});
+   const plan=S('"Hold these pistols.').shots.flatMap(q=>q.lines).find(q=>q[0]==='rent_a'),fight=S('Stop the *deputies*'),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *men at the bank*';
+   // One line instead of three: what is wrong, what she wants, what she pays. Its recording is vo_5da706ca.wav; without it she murmurs.
+   return[{...S('"The police have shot three men'),lines:[['opal_reeves',"A man named Crisp takes homeless men to the bank and has fake deputies shoot them as robbers to collect the reward. Photograph the men at the bank for me, and I'll pay you a hundred dollars."]],spawn:opal},
    {type:'goto',at:F('grapevine_bank',4.2,2),radius:20,objective:goal,checkpoint:true,failIf:dead,spawn:[man('crisp',4.2,2.2,Math.PI),man('finn',3.4,1.1,0),man('teddy',5,1.1,0),man('rent_a',-4,1.2,-Math.PI/2),man('rent_b',11,1.2,Math.PI/2),man('rent_c',3,9.5,Math.PI)]},
-   {type:'photograph',at:F('grapevine_bank',4.2,2),objective:goal,failIf:dead,say:[...S('Photograph *Mr. Crisp*').say,said('rent_a'),said('finn')]},
-   {...S('Stop the *deputies*'),objective:'Stop the *fake deputies*',heat:undefined,failIf:dead},
+   {type:'photograph',at:F('grapevine_bank',4.2,2),objective:goal,failIf:dead},
+   // The goal stands at once; these two lines are heard while one fights. A first-time player with six rounds has to win: revolvers, and one good hit each (BCMissionRunActors.cpp, FillPerson).
+   {...fight,say:[plan,...fight.say],objective:'Stop the *fake deputies*',heat:undefined,failIf:dead},
    {...without(S('"This is what I needed.'),'What will happen to Gentry?','Nothing yet, because'),objective:'Take the picture to *Opal Reeves*',checkpoint:true},
    S('#print')]}}},
  sm_showbiz_hour:{blurb:'A radio play knows where you hide.',unsaid:['And there\'s a map with our route on it...','Now you\'ve frightened him...','She\'s never acted before...'],info:{minutes:15},steps:{

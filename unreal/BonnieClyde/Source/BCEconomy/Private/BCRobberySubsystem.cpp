@@ -1509,10 +1509,17 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 	GetCrewPawns(Crew);
 	float Sum = 0.f;
 	int32 Count = 0;
+	// Never two in the same moment.
+	bool bOneGaveUp = false;
 	for (FBCRobbedPerson& Person : Robbery.People)
 	{
 		APawn* Pawn = Person.Pawn.Get();
 		const IBCAIPerson* Other = Cast<IBCAIPerson>(Pawn);
+		if (Other && Other->GetLastLine() != Person.Heard)
+		{
+			Person.Heard = Other->GetLastLine();
+			Robbery.VoiceAt = FMath::Max(Robbery.VoiceAt, Now() + 2.5);
+		}
 		if (Person.Mood == EBCRobbedMood::Gone)
 		{
 			continue;
@@ -1661,8 +1668,11 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			// The gun points at them: they know what is wanted, and nobody has to press a key for it.
 			Person.Work = TEXT("till");
 			Person.Boss = Closest;
-			Robbery.VoiceAt = Now() + 2.5;
-			Say(Pawn, TEXT("Please don't shoot! I'll give you what's in the till!"));
+			if (Now() >= Robbery.VoiceAt)
+			{
+				Robbery.VoiceAt = Now() + 3.5;
+				Say(Pawn, TEXT("Please don't shoot! I'll give you what's in the till!"));
+			}
 			Obey(Robbery, Person, EBCRobbedMood::Working, Closest);
 			continue;
 		}
@@ -1706,8 +1716,13 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 		{
 			if (Person.Fear > 34.f && (Person.Role != EBCAIRole::Guard || Person.Fear > 70.f))
 			{
+				if (bOneGaveUp)
+				{
+					continue;
+				}
+				bOneGaveUp = true;
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
-				if (Person.Role == EBCAIRole::Civilian && !Robbery.bScreamed)
+				if (Person.Role == EBCAIRole::Civilian && !Robbery.bScreamed && Now() >= Robbery.VoiceAt)
 				{
 					// One calls out, the first who understands. The others hold their breath.
 					Robbery.bScreamed = true;

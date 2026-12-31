@@ -845,6 +845,8 @@ void UBCLifeSubsystem::WalkOn(FBCResidentState& Resident)
 		if (bLast)
 		{
 			Body->SetActorRotation(FRotator(0.0, Resident.TargetYaw, 0.0));
+			// Otherwise a keeper turns round again to where he looked when he was made, on the way here, and has his back to the customers.
+			Person->SetPostYaw(Resident.TargetYaw);
 		}
 		return;
 	}

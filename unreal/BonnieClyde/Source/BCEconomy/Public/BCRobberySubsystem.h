@@ -67,6 +67,8 @@ struct FBCRobbedPerson
 	bool bLooks = false;
 	/** Seconds on the way to the till. */
 	float Walk = 0.f;
+	/** Their last words. Whoever has just spoken, for whatever reason: the next one waits. */
+	FString Heard;
 	/** Ran because of the first fright, and is no messenger: nobody is called sooner because of it. */
 	bool bJustRuns = false;
 	/** Knows the combination. */

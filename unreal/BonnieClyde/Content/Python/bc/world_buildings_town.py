@@ -124,6 +124,16 @@ def at_curb(e, x, y, inwards):
     return px + nx * off, py + ny * off, z + 0.16, math.degrees(math.atan2(-ny, -nx))
 
 
+def on_pavement(e, x, y, room):
+    """Is a thing of this radius on the pavement or the carriageway of a street?"""
+    for a, b in zip(e['pts'], e['pts'][1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1.0)))
+        if math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) < e['half'] + e['walk'] + room:
+            return True
+    return False
+
+
 def lived_in(data, clear_doors):
     """Goods, chairs and buckets along the fronts, junk at the back, weeds along the walls."""
     out = []
@@ -202,14 +212,16 @@ def lived_in(data, clear_doors):
                 if rnd.random() < chance * thick and free(side, u, 0.6):
                     name = rnd.choice(FLOWERS) if home and side in 'flr' and rnd.random() < 0.3 else rnd.choice(WEEDS_OF.get(b.lot['town'], WEEDS))
                     # Leaves may touch the wall and no more; the foundation stands out a little.
-                    off = across + (0.92 * HALF.get(name, 0.4) if name not in FLAT else HALF.get(name, 0.9)) + rnd.uniform(0.1, 0.3)
+                    off = across + (1.03 * HALF.get(name, 0.4) if name not in FLAT else HALF.get(name, 0.9)) + rnd.uniform(0.1, 0.3)
                     x, y = {'f': (off, u), 'b': (-off, u), 'l': (u, -off), 'r': (u, off)}[side]
                     turn = rnd.uniform(0, 360)
                     if side == 'f' and not home and not b.spec.get('boarded') and b.lot['town'] in SETTLED:
                         # Whoever keeps a shop pulls up what grows at its door.
                         name = None
                     wx, wy = b.world(x, y)
-                    if any(math.hypot(q['x'] - wx, q['y'] - wy) < HALF.get(name, 0.4) * 0.8 + 0.3 for q in out[mine:] if q['n'] not in HALF):
+                    if b.lot['town'] in SETTLED and not home and any(on_pavement(e, wx, wy, 0.8 * HALF.get(name, 0.4)) for e in curbs.values() if e['town'] == b.lot['town'] and e['walk']):
+                        name = None
+                    if name and any(math.hypot(q['x'] - wx, q['y'] - wy) < HALF.get(name, 0.4) * 0.8 + 0.3 for q in out[mine:] if q['n'] not in HALF):
                         # Something stands there already.
                         name = None
                     if name:
@@ -429,7 +441,8 @@ def dress(data):
             rnd.random()
             side = side_of[e['id']]
             last = first = None
-            for x, y, z, dx, dy in walk(e['pts'], pole, 7.0):
+            # In Grapevine not at the very corner: whoever begins a game had a pole before their nose.
+            for x, y, z, dx, dy in walk(e['pts'], pole, 16.0 if town == 'grapevine' and e['main'] else 7.0):
                 nx, ny = -dy * side, dx * side
                 spot = kerb + (0.0 if e['walk'] else 0.5)
                 p = None
@@ -485,6 +498,8 @@ def dress(data):
         if kerb_things:
             for i, (x, y, z, dx, dy) in enumerate(walk(e['pts'], 4.5, 6.5)):
                 side, name = 1 if i % 2 else -1, draw(kerb_things)
+                if not name:
+                    continue
                 w, d = (SIZES.get(name) or SMALL[name])[:2]
                 off = e['half'] + (0.5 if e['walk'] else 1.0) + d / 2
                 n = len(props)
@@ -495,6 +510,8 @@ def dress(data):
             for x, y, z, dx, dy in walk(e['pts'], 3.0, 9.0):
                 for side in (1, -1):
                     name = gap_things[int(rnd.random() * len(gap_things))]
+                    if not name:
+                        continue
                     w, d = compile_.YARD[name][:2]
                     long = d > w * 1.5     # a wagon stands along the street, not across the pavement
                     deep = w if long else d

@@ -3,7 +3,6 @@
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "Dom/JsonObject.h"
-#include "Dom/JsonValue.h"
 #include "Misc/Crc.h"
 
 DEFINE_LOG_CATEGORY(LogBCLife);
@@ -35,107 +34,6 @@ FString BCLife::PlaceName(const UObject* WorldContext, FName PlaceId)
 	return Location ? Location->Name : FString();
 }
 
-FString BCLife::PlaceText(const UObject* WorldContext, FName PlaceId)
-{
-	UBCDataSubsystem* Data = UBCDataSubsystem::Get(WorldContext);
-	const FBCLocation* Location = Data ? Data->FindLocation(PlaceId) : nullptr;
-	if (!Location)
-	{
-		return FString();
-	}
-	FString Said;
-	const TSharedPtr<FJsonObject> Entry = Data->FindEntry(TEXT("legend"), FName(*(TEXT("said_") + PlaceId.ToString())));
-	if (Entry.IsValid() && Entry->TryGetStringField(TEXT("text"), Said) && !Said.IsEmpty())
-	{
-		return Said;
-	}
-	return Location->Radius > 0.f ? Location->Name : TEXT("the ") + Location->Name;
-}
-
-BCLife::EVoice BCLife::VoiceOf(const TArray<FName>& CastIds)
-{
-	static const FName Women[] = { FName(TEXT("bonnie")), FName(TEXT("blanche")), FName(TEXT("ma_barker")), FName(TEXT("st_clair")) };
-	if (CastIds.Num() != 1)
-	{
-		return CastIds.IsEmpty() ? EVoice::Somebody : EVoice::Several;
-	}
-	for (const FName Woman : Women)
-	{
-		if (CastIds[0] == Woman)
-		{
-			return EVoice::She;
-		}
-	}
-	return EVoice::He;
-}
-
-BCLife::EVoice BCLife::VoiceOfName(const UObject* WorldContext, const FString& Name)
-{
-	if (UBCDataSubsystem* Data = UBCDataSubsystem::Get(WorldContext))
-	{
-		for (const TSharedPtr<FJsonValue>& Value : Data->GetBucket(TEXT("residents")))
-		{
-			const TSharedPtr<FJsonObject>* Person = nullptr;
-			FString Text;
-			if (Value.IsValid() && Value->TryGetObject(Person) && (*Person)->TryGetStringField(TEXT("name"), Text) && Text == Name)
-			{
-				return (*Person)->TryGetStringField(TEXT("gender"), Text) && Text == TEXT("f") ? EVoice::She : EVoice::He;
-			}
-		}
-	}
-	return EVoice::He;
-}
-
-void BCLife::Speak(FString& Text, EVoice Doers, EVoice Victim)
-{
-	const auto Choose = [&Text](TCHAR Open, TCHAR Close, EVoice Voice)
-	{
-		int32 From = INDEX_NONE;
-		while (Text.FindChar(Open, From))
-		{
-			const int32 To = Text.Find(FString::Chr(Close), ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
-			if (To == INDEX_NONE)
-			{
-				return;
-			}
-			TArray<FString> Words;
-			Text.Mid(From + 1, To - From - 1).ParseIntoArray(Words, TEXT("|"), false);
-			const int32 Index = Words.Num() == 2 ? (Voice == EVoice::Several ? 1 : 0) : Voice == EVoice::He ? 0 : Voice == EVoice::She ? 1 : 2;
-			Text = Text.Left(From) + (Words.IsValidIndex(Index) ? Words[Index] : FString()) + Text.Mid(To + 1);
-		}
-	};
-	Choose(TEXT('['), TEXT(']'), Doers);
-	Choose(TEXT('<'), TEXT('>'), Victim);
-}
-
-void BCLife::PutWord(FString& Text, const TCHAR* Token, const FString& Word, bool bHeadline)
-{
-	FString Plain = Word;
-	if (bHeadline)
-	{
-		Plain.RemoveFromStart(TEXT("the "), ESearchCase::CaseSensitive);
-		Plain = Plain.ToUpper();
-	}
-	const int32 Length = FCString::Strlen(Token);
-	int32 At = 0;
-	while ((At = Text.Find(Token, ESearchCase::CaseSensitive, ESearchDir::FromStart, At)) != INDEX_NONE)
-	{
-		FString One = Plain;
-		FString Before = Text.Left(At);
-		const FString Last = Before.TrimEnd().Right(1);
-		if (One.Len() > 0 && (Last.IsEmpty() || Before.EndsWith(TEXT("\n")) || Before.EndsWith(TEXT(" \"")) || (Before.EndsWith(TEXT(" ")) && (Last == TEXT(".") || Last == TEXT("!") || Last == TEXT("?")))))
-		{
-			One[0] = FChar::ToUpper(One[0]);
-		}
-		if (One.Len() > 0 && Before.EndsWith(TEXT(" a "), ESearchCase::CaseSensitive) && FString(TEXT("aeiouAEIOU")).Contains(One.Left(1), ESearchCase::CaseSensitive))
-		{
-			Before = Before.LeftChop(1) + TEXT("n ");
-		}
-		Text = Before + One + Text.Mid(At + Length);
-		At = Before.Len() + One.Len();
-	}
-}
-
 FName BCLife::PaperTownAt(const UObject* WorldContext, const FVector& Position)
 {
 	static const FName Papers[] = { FName(TEXT("dallas")), FName(TEXT("joplin")), FName(TEXT("gibsland")), FName(TEXT("boise_city")) };
@@ -159,15 +57,15 @@ FString BCLife::PaperName(FName PaperTown)
 {
 	if (PaperTown == TEXT("joplin"))
 	{
-		return TEXT("The Joplin Morning Argus");
+		return TEXT("The Joplin Register");
 	}
 	if (PaperTown == TEXT("gibsland"))
 	{
-		return TEXT("The Bienville Messenger");
+		return TEXT("The Bienville Ledger");
 	}
 	if (PaperTown == TEXT("boise_city"))
 	{
-		return TEXT("The Cimarron Plainsman");
+		return TEXT("The Cimarron Sentinel");
 	}
 	return TEXT("The Dallas Dispatch");
 }

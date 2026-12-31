@@ -156,6 +156,8 @@ public:
 	virtual APawn* SpawnNPC(const FBCAISpawn& Spawn) override;
 	virtual APawn* PromoteCrowdOnRay(const FVector& Start, const FVector& End, float Radius) override;
 	virtual void PromoteCrowdInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople) override;
+	virtual bool FindCrowdOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const override;
+	virtual APawn* PromoteTrafficOnRay(const FVector& Start, const FVector& End) override;
 	virtual int32 CountCrowd(const FVector& Position, float Radius) const override;
 	virtual bool GiveOrder(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position) override;
 	virtual float GetLoyalty(FName CompanionId) const override;

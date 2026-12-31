@@ -1921,8 +1921,63 @@ void ABCCharacter::ApplySeat()
 	ActiveSeat = Seat;
 }
 
+FString ABCCharacter::WhatHolds() const
+{
+	FString Out;
+	if (bLocked)
+	{
+		for (const FName Source : Locks)
+		{
+			Out += Source.ToString() + TEXT(" ");
+		}
+		Out += Locks.IsEmpty() ? TEXT("a lock of the host ") : TEXT("");
+	}
+	if (bHoldForGround)
+	{
+		Out += TEXT("waiting for the ground ");
+	}
+	else if (BCMovement->MovementMode == MOVE_None && !ActiveSeat.Vehicle && !bRagdoll && !GetAttachParentActor())
+	{
+		Out += TEXT("no way of moving ");
+	}
+	return Out;
+}
+
+void ABCCharacter::LetGo()
+{
+	if (HasAuthority())
+	{
+		Locks.Reset();
+		bLocked = false;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bLocked, this);
+	}
+	if (bHoldForGround)
+	{
+		// Any ground will do now, with or without the word of the owner. Without any, TickGroundHold puts them on the road.
+		GroundHoldTime = FMath::Max(GroundHoldTime, 26.f);
+	}
+	else if (BCMovement->MovementMode == MOVE_None && !ActiveSeat.Vehicle && !bRagdoll && !GetAttachParentActor())
+	{
+		BCMovement->SetMovementMode(MOVE_Falling);
+	}
+}
+
 void ABCCharacter::ResolveSeat()
 {
+	if (HasAuthority() && bSeatApplied && !IsValid(Seat.Vehicle))
+	{
+		// The car, the chair or the friend's shoulder is gone, and nobody has set them down.
+		UE_LOG(LogBC, Warning, TEXT("Stuck: %s sat in something that is gone. Let go."), *Look.CastId.ToString());
+		Seat = FBCSeat();
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Seat, this);
+		SeatExit.Location = GetActorLocation() + FVector(0.0, 0.0, 60.0);
+		SeatExit.Velocity = FVector::ZeroVector;
+		SeatExit.Yaw = static_cast<float>(GetActorRotation().Yaw);
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, SeatExit, this);
+		ApplySeat();
+		SetActorLocation(FVector(SeatExit.Location), false, nullptr, ETeleportType::TeleportPhysics);
+		HoldForGround();
+	}
 	if (Seat.Vehicle)
 	{
 		ActiveSeat = Seat;

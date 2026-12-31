@@ -11,8 +11,8 @@ say() { echo; echo "$*"; }
 # The last line of every run: what the person has to do.
 finish() { say "$1"; echo; exit "${2:-0}"; }
 busy() { pgrep -f "$BUILDERS" >/dev/null 2>&1; }
-# The game as it was before the update, complete and by itself. Play Grapevine.command starts it as long as the new one is not ready.
-OLD="$GAME/Saved/Old game"; READY="$GAME/Saved/BCImport/grapevine_ready"
+# The game as it was before the update, complete and by itself. Play Grapevine.command starts it when the new one could not be made.
+OLD="$GAME/Saved/Old game"
 old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(engine)" ]; }
 playable() { [ -f "$GAME/Content/Generated/Slice/L_Grapevine.umap" ] && ls "$GAME"/Binaries/Mac/*UnrealEditor-BCLaw.dylib >/dev/null 2>&1; }
 
@@ -59,7 +59,7 @@ wait_or_close() {
 
 wait_for_others() {
 	local answer said="" size now still=0
-	RESUME=0
+	RESUME=0; [ -f "$GAME/Saved/BCImport/map_stopped" ] && RESUME=1
 	while busy; do
 		# Only the large map and the apps may be interrupted: they go on afterwards. What Grapevine needs is waited for.
 		if pgrep -f 'Scripts/by_time\.sh' >/dev/null 2>&1 && ! pgrep -f 'build_steps.py|build_mac.sh' >/dev/null 2>&1; then
@@ -145,7 +145,9 @@ go_back() {
 	# The old files have just been written again; the program is made from exactly these.
 	find "$GAME/Binaries/Mac" -name '*.dylib' -exec touch {} +
 	git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
-	date +%H:%M > "$READY"
+	# It was complete, or there would be no copy of it.
+	if [ -s "$GAME/Saved/BCImport/second_mac_done" ]; then bash "$GAME/Scripts/complete.sh" from > "$GAME/Saved/BCImport/second_mac_done"; fi
+	return 0
 }
 
 # Copies a file to the folder of things put aside.
@@ -195,7 +197,7 @@ take() {
 }
 
 update() {
-	local new free here old one depth="--depth 1"
+	local new free here old one tools none depth="--depth 1"
 	git --version >/dev/null 2>&1 || finish "Apple's tools need your consent: please open Xcode once, agree to what it asks, and then double-click this file again." 1
 	here="$(git symbolic-ref -q --short HEAD)"
 	[ "$here" = main ] || play_old "This copy of the game is on \"${here:-no branch}\" and not on \"main\", so I leave its files alone." "If you did not expect that, please tell Claude this sentence."
@@ -236,12 +238,21 @@ update() {
 	if playable; then
 		[ -s "$GAME/Saved/BCImport/ran" ] || git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
 		if [ ! -f "$GAME/Saved/BCImport/taking" ] && [ "$(cat "$GAME/Saved/BCImport/ran")" = "$(git rev-parse HEAD)" ]; then
-			say "Putting a copy of the present game aside, so that you can play it until the new one is ready."
-			keep_old || git update-ref -d refs/play/before 2>/dev/null
-			save_game || echo "That was not possible, so there is no game to play until the new one is ready."
+			# Asked with the list of the new version, because older ones have none. Half a game is not kept: it would only be taken for the game.
+			tools="$(mktemp -d)"
+			git show "$new:$GAME/Scripts/complete.sh" > "$tools/complete.sh" 2>/dev/null; git show "$new:$GAME/Content/Data/complete.txt" > "$tools/list" 2>/dev/null
+			none="$(PROJECT="$GAME" LIST="$tools/list" bash "$tools/complete.sh")"; rm -rf "$tools"
+			if [ -z "$none" ]; then
+				say "Putting a copy of the present game aside, in case something goes wrong with the new one."
+				keep_old || git update-ref -d refs/play/before 2>/dev/null
+				save_game || echo "That was not possible. If the new one fails, there is no game to play until it is mended."
+			else
+				say "The game on this Mac was not complete, so I keep no copy of it. Missing: $(in_words "$none")."
+				rm -rf "$OLD"; git update-ref -d refs/play/before 2>/dev/null
+			fi
 		fi
 	fi
-	date > "$GAME/Saved/BCImport/taking"; rm -f "$READY"
+	date > "$GAME/Saved/BCImport/taking"
 	if ! take "$new"; then
 		if old_game; then say "The new files could not be put in place, so I start the version from before."; bash "Play Grapevine.command"; fi
 		finish "Nothing of yours is lost; please tell Claude: \"Update and Play stopped at the files\"." 1
@@ -251,8 +262,30 @@ update() {
 	say "The newest version is here."
 }
 
+# What is missing in this copy, or nothing: Scripts/complete.sh. in_words makes "People, Sounds (about 64 minutes)" of it.
+lack() { bash "$GAME/Scripts/complete.sh"; }
+in_words() { echo "$1" | awk -F'|' '{a = a (NR > 1 ? ", " : "") $1; m += $2} END {print a (m ? " (about " m " minutes)" : "")}'; }
+
+# Runs second_mac.sh for $1 until it ends.
+work() {
+	local job
+	rm -f "$GAME/Saved/BCImport/progress.txt"
+	(cd "$GAME" && FOR="$1" exec nohup bash Scripts/second_mac.sh) > "$GAME/$LOG" 2>&1 < /dev/null &
+	job=$!
+	while kill -0 "$job" 2>/dev/null; do tell; sleep "${BEAT:-5}"; done
+	wait "$job"
+}
+
+# The version that ran before, complete, and no build beside it.
+play_before() {
+	old_game || return 0
+	say "$1 I start the version from before."
+	if [ -n "${2:-}" ] && go_back; then :; fi
+	bash "Play Grapevine.command"
+}
+
 build() {
-	local was now line job result
+	local was now line result none
 	# The files of the game open only in this version of Unreal or a newer one.
 	was="$(cat "$GAME/Saved/BCImport/engine" 2>/dev/null)"; now="$(engine)"
 	if [ -z "$now" ]; then finish "Unreal was not found: please install Unreal Engine 5.9 in the Epic Games Launcher, and then double-click this file again." 1; fi
@@ -263,59 +296,41 @@ build() {
 		say "Unreal was updated from $was to $now, so the whole game is compiled again, which can take 40 minutes."
 	fi
 	mkdir -p "$GAME/Saved/Logs" "$GAME/Saved/BCImport"
-	rm -f "$READY" "$GAME/Saved/BCImport/progress.txt"
-	say "Building what is new; the game starts by itself when it is ready, and Unreal may open and close in between."
-	old_game && echo "Until then you can play the version from before: double-click Play Grapevine.command."
-	if [ "$RESUME" = 1 ]; then line=everything; else line=grapevine; fi
-	(cd "$GAME" && FOR="$line" exec nohup bash Scripts/second_mac.sh) > "$GAME/$LOG" 2>&1 < /dev/null &
-	job=$!
-	while kill -0 "$job" 2>/dev/null && [ ! -f "$READY" ]; do tell; sleep "${BEAT:-5}"; done
-	if [ -f "$READY" ]; then
+	none="$(lack)"
+	say "Building what is new. The game starts by itself when everything is there; Unreal opens and closes in between, please leave its window alone.${none:+ To do: $(in_words "$none").}"
+	work grapevine; result=$?
+	none="$(lack)"
+	if [ "$result" = 0 ] && [ -z "$none" ]; then
 		echo "$now" > "$GAME/Saved/BCImport/engine"; git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
-		say "Grapevine is ready."
+		say "Everything is there."
 		bash "Play Grapevine.command"
+		if [ "$RESUME" = 1 ]; then
+			rm -f "$GAME/Saved/BCImport/map_stopped"
+			say "Now your Mac goes on with the large map and the app, which takes hours. You can close this window; a double click on Play Grapevine.command interrupts it when you want to play."
+			work everything
+		fi
+		finish "Everything is up to date, and there is nothing you have to do."
 	fi
-	if kill -0 "$job" 2>/dev/null; then
-		say "Your Mac is still building the rest; you can leave this window open and use the Mac, or play again with Play Grapevine.command."
-		while kill -0 "$job" 2>/dev/null; do tell; sleep "${BEAT:-5}"; done
-	fi
-	wait "$job"; result=$?
 	if [ "$result" = 2 ]; then
 		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /'
-		old_game && [ ! -f "$READY" ] && echo "Until then Play Grapevine.command starts the version from before."
+		old_game && echo "Until then Play Grapevine.command starts the version from before."
 		finish "Please add that, and then double-click this file again." 2
-	elif [ "$result" = 4 ]; then
-		finish "The game works, but Unreal stopped before everything was made: please double-click this file again, and it goes on where it stopped." 0
-	elif [ "$result" != 0 ]; then
-		if [ "$result" = 3 ]; then
-			# Nothing has been compiled yet, so the old program is still there and goes with the old files.
-			if go_back; then
-				rm -f "$GAME/Saved/BCImport/does_not_compile"
-				say "Some pictures and models of the new version did not arrive, so I went back to the one that ran before and start that."
-				bash "Play Grapevine.command"
-			fi
-			finish "Please check the internet connection, and then double-click this file again: $(sed -n 's/^ART MISSING:/missing:/p' "$GAME/$LOG" | cut -d. -f1)." 3
-		fi
-		if grep -q 'does not compile yet' "$GAME/$LOG"; then
-			if go_back; then
-				say "The newest version does not compile on this Mac, so I went back to the one that ran before and start that."
-				bash "Play Grapevine.command"
-				# Something else may have been copied while the game was played.
-				command -v pbcopy >/dev/null && pbcopy < "$GAME/Saved/Logs/for_claude.txt"
-				finish "Please go to the chat with Claude and press Command + V, so that it can be mended." 1
-			fi
-			finish "The newest version does not compile on this Mac yet: please go to the chat with Claude and press Command + V." 1
-		fi
-		if [ ! -f "$READY" ] && old_game; then
-			say "The newest version could not be built, so I start the one from before."
-			bash "Play Grapevine.command"
-		fi
-		command -v pbcopy >/dev/null && tail -n 60 "$GAME/$LOG" | pbcopy
-		finish "The newest version could not be built: please go to the chat with Claude and press Command + V." 1
 	fi
-	line="$(sed -n 's/^failed: //p' "$GAME/Saved/BCImport/result.txt" 2>/dev/null)"
-	[ -z "$line" ] || [ "$line" = none ] || finish "The game works, but some parts could not be made: please tell Claude \"failed: $line\"." 0
-	finish "Everything is up to date, and there is nothing you have to do."
+	if [ "$result" = 3 ]; then
+		# Nothing has been compiled yet, so the old program is still there and goes with the old files.
+		play_before "Some pictures and models of the new version did not arrive." back
+		rm -f "$GAME/Saved/BCImport/does_not_compile"
+		finish "Please check the internet connection, and then double-click this file again: $(sed -n 's/^ART MISSING:/missing:/p' "$GAME/$LOG" | cut -d. -f1)." 3
+	fi
+	if grep -q 'does not compile yet' "$GAME/$LOG"; then
+		play_before "The newest version does not compile on this Mac." back
+		# Something else may have been copied while the game was played.
+		command -v pbcopy >/dev/null && pbcopy < "$GAME/Saved/Logs/for_claude.txt"
+		finish "The newest version does not compile on this Mac yet: please go to the chat with Claude and press Command + V." 1
+	fi
+	play_before "The newest version is not complete. Missing: $(in_words "$none")."
+	command -v pbcopy >/dev/null && { echo "Missing: $(in_words "$none")"; cat "$GAME/Saved/BCImport/result.txt" 2>/dev/null; tail -n 60 "$GAME/$LOG"; } | pbcopy
+	finish "The newest version could not be made completely, so it is not started. Missing: $(in_words "$none"). Please go to the chat with Claude and press Command + V; a second double click on this file tries again and keeps what is done." 1
 }
 
 engine() {

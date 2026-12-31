@@ -28,6 +28,7 @@
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCSignInterface.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 
@@ -216,54 +217,167 @@ void UBCVehicleVisualsComponent::Build()
 	}
 	BuildTeam();
 
-	// The lighter car of the game, or the full one of the photographs when nobody has made a lighter one.
-	FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("vehicles"), Model.ToString() + TEXT("_lite"));
-	if (!FPackageName::DoesPackageExist(Path.GetLongPackageName()))
+	Ask(Model);
+}
+
+/** The lighter car of the game, or the full one of the photographs when nobody has made a lighter one. Null: neither is there. */
+static FSoftObjectPath PathOfCar(FName Car)
+{
+	FSoftObjectPath Path = UBCModelAsset::MakePath(TEXT("vehicles"), Car.ToString() + TEXT("_lite"));
+	if (FPackageName::DoesPackageExist(Path.GetLongPackageName()))
 	{
-		Path = UBCModelAsset::MakePath(TEXT("vehicles"), Model.ToString());
+		return Path;
 	}
-	if (const UBCModelAsset* Ready = Cast<UBCModelAsset>(Path.ResolveObject()))
+	Path = UBCModelAsset::MakePath(TEXT("vehicles"), Car.ToString());
+	return FPackageName::DoesPackageExist(Path.GetLongPackageName()) ? Path : FSoftObjectPath();
+}
+
+/** What a car lacks to be shown: a mesh, or the material of one. Empty when it is whole. */
+static FString WhatIsMissing(const UBCModelAsset& Car)
+{
+	const UMaterialInterface* Default = UMaterial::GetDefaultMaterial(MD_Surface);
+	const FBCModelPart* Body = Car.FindPart(TEXT("body"));
+	if (!Body || !Body->Mesh)
 	{
-		BuildFromArt(*Ready);
+		return TEXT("the mesh of its body");
+	}
+	for (const FBCModelPart& Part : Car.Parts)
+	{
+		if (!Part.Mesh)
+		{
+			// A part without a mesh that carries others is only a hinge.
+			if (!Car.Parts.ContainsByPredicate([&Part](const FBCModelPart& Other) { return Other.Parent == Part.Name; }))
+			{
+				return FString::Printf(TEXT("the mesh of %s"), *Part.Name.ToString());
+			}
+			continue;
+		}
+		const TArray<FStaticMaterial>& Slots = Part.Mesh->GetStaticMaterials();
+		for (const FStaticMaterial& Slot : Slots)
+		{
+			if (!Slot.MaterialInterface || Slot.MaterialInterface == Default)
+			{
+				return FString::Printf(TEXT("the material %s of %s"), *Slot.MaterialSlotName.ToString(), *Part.Name.ToString());
+			}
+		}
+	}
+	return FString();
+}
+
+/** Models that turned out to be broken. Said once each, and never tried again. */
+static TSet<FName>& BrokenCars()
+{
+	static TSet<FName> Set;
+	return Set;
+}
+
+static bool IsGoodCar(FName Car, const UBCModelAsset* Model)
+{
+	const FString Missing = Model ? WhatIsMissing(*Model) : FString(TEXT("everything: it could not be loaded"));
+	if (Missing.IsEmpty())
+	{
+		return true;
+	}
+	if (!BrokenCars().Contains(Car))
+	{
+		BrokenCars().Add(Car);
+		UE_LOG(LogBC, Error, TEXT("Vehicles: %s lacks %s. Another car is shown in its place. Run build_all.py: import_art, vehicles"), *Car.ToString(), *Missing);
+	}
+	return false;
+}
+
+/** The whole car that is most like this one in size. */
+static FName FindOtherCar(const FBCVehicleSpec& Spec)
+{
+	FName Best;
+	double Least = UE_DOUBLE_BIG_NUMBER;
+	for (const FBCVehicleSpec& Other : FBCVehicleSpec::All())
+	{
+		if (Other.Id == Spec.Id || Other.bBike != Spec.bBike || Other.bHorse != Spec.bHorse || Other.bTractor != Spec.bTractor || BrokenCars().Contains(Other.Id) || PathOfCar(Other.Id).IsNull())
+		{
+			continue;
+		}
+		const double Off = FMath::Abs(Other.Wheelbase() - Spec.Wheelbase()) * 2.0 + (Other.Chassis.GetSize() - Spec.Chassis.GetSize()).GetAbs().X + (Other.Class == Spec.Class ? 0.0 : 25.0) + (Other.bOpenTop == Spec.bOpenTop ? 0.0 : 40.0);
+		if (Off < Least)
+		{
+			Least = Off;
+			Best = Other.Id;
+		}
+	}
+	return Best;
+}
+
+void UBCVehicleVisualsComponent::Ask(FName Car)
+{
+	Drawn = Car;
+	const FSoftObjectPath Path = BrokenCars().Contains(Car) ? FSoftObjectPath() : PathOfCar(Car);
+	if (Path.IsNull())
+	{
+		if (!BrokenCars().Contains(Car))
+		{
+			IsGoodCar(Car, nullptr);
+		}
+		const FName Other = FindOtherCar(GetVehicle()->GetSpec());
+		if (!Other.IsNone())
+		{
+			Ask(Other);
+			return;
+		}
+		// Boxes are only for a project that has no car at all.
+		BuildStandIn();
 		Refresh();
 		return;
 	}
-	BuildStandIn();
-	Refresh();
-	if (!FPackageName::DoesPackageExist(Path.GetLongPackageName()))
+	if (const UBCModelAsset* Ready = Cast<UBCModelAsset>(Path.ResolveObject()))
 	{
+		if (IsGoodCar(Car, Ready))
+		{
+			BuildFromArt(*Ready);
+			Refresh();
+		}
+		else
+		{
+			Ask(Car);
+		}
 		return;
 	}
+	// Until the model is there the boxes give the car a shape for bullets and hands. Nobody sees them.
+	BuildStandIn();
 	HideStandIn(true);
+	Refresh();
 	TWeakObjectPtr<UBCVehicleVisualsComponent> Weak(this);
-	Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(Path, FStreamableDelegate::CreateLambda([Weak, Path, Model]()
+	const FName Model = LoadedModel;
+	Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(Path, FStreamableDelegate::CreateLambda([Weak, Model, Car]()
 	{
 		UBCVehicleVisualsComponent* This = Weak.Get();
-		const UBCModelAsset* Loaded = Cast<UBCModelAsset>(Path.ResolveObject());
-		if (This && This->Art && This->LoadedModel == Model)
+		if (This && !This->Art && This->LoadedModel == Model && This->Drawn == Car && This->IsRegistered())
 		{
-			// TakeNow was quicker.
-			return;
-		}
-		if (This && Loaded && This->LoadedModel == Model && This->IsRegistered())
-		{
-			This->bLive = false;
-			This->BuildFromArt(*Loaded);
-			This->Refresh();
-		}
-		else if (This && This->LoadedModel == Model)
-		{
-			This->HideStandIn(false);
+			This->Arrived();
 		}
 	}), FStreamableManager::AsyncLoadHighPriority);
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
 	if (Service && Service->GetViewDistance(GetOwner()->GetActorLocation()) < TakeNowWithin)
 	{
-		TakeNow(Path);
+		TakeNow();
 	}
 }
 
-void UBCVehicleVisualsComponent::TakeNow(const FSoftObjectPath& Path)
+void UBCVehicleVisualsComponent::Arrived()
+{
+	const UBCModelAsset* Loaded = Cast<UBCModelAsset>(PathOfCar(Drawn).ResolveObject());
+	bLive = false;
+	if (IsGoodCar(Drawn, Loaded))
+	{
+		BuildFromArt(*Loaded);
+		Refresh();
+	}
+	else
+	{
+		Ask(Drawn);
+	}
+}
+
+void UBCVehicleVisualsComponent::TakeNow()
 {
 	const TSharedPtr<FStreamableHandle> Handle = Loading;
 	if (Art || !Handle.IsValid() || Handle->HasLoadCompleted() || GetNetMode() == NM_DedicatedServer)
@@ -271,15 +385,13 @@ void UBCVehicleVisualsComponent::TakeNow(const FSoftObjectPath& Path)
 		return;
 	}
 	const double Began = FPlatformTime::Seconds();
+	const FName Car = Drawn;
 	Handle->WaitUntilComplete();
-	const UBCModelAsset* Loaded = Cast<UBCModelAsset>(Path.ResolveObject());
-	if (Loaded && !Art)
+	if (!Art && Drawn == Car)
 	{
-		bLive = false;
-		BuildFromArt(*Loaded);
-		Refresh();
+		Arrived();
 	}
-	UE_LOG(LogBC, Log, TEXT("Vehicles: waited %.0f ms for the model of %s, close to the camera"), (FPlatformTime::Seconds() - Began) * 1000.0, *LoadedModel.ToString());
+	UE_LOG(LogBC, Log, TEXT("Vehicles: waited %.0f ms for the model of %s, close to the camera"), (FPlatformTime::Seconds() - Began) * 1000.0, *Car.ToString());
 }
 
 void UBCVehicleVisualsComponent::BuildFromArt(const UBCModelAsset& Model)
@@ -817,7 +929,7 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 	{
 		// Asked for while it still burns, so that nothing hitches when it goes up. TickVisuals puts it on show.
 		bBurntAsked = true;
-		Fetch(LoadedModel.ToString() + TEXT("_burnt"), [](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model) { Me.BurntArt = &Model; });
+		Fetch(Drawn.ToString() + TEXT("_burnt"), [](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model) { Me.BurntArt = &Model; });
 	}
 	bHolesDirty |= Shown.Missing != Old.Missing || Shown.Glass != Old.Glass;
 	RefreshSteps();
@@ -936,7 +1048,7 @@ void UBCVehicleVisualsComponent::RefreshSteps()
 		if (bHurt && !bDamageAsked)
 		{
 			bDamageAsked = true;
-			Fetch(LoadedModel.ToString() + TEXT("_damage"), [](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model)
+			Fetch(Drawn.ToString() + TEXT("_damage"), [](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model)
 			{
 				Me.DamageArt = &Model;
 				Me.RefreshSteps();
@@ -1118,7 +1230,7 @@ void UBCVehicleVisualsComponent::RefreshLetters()
 {
 	// The other vans and trucks have a name in their model. The whiskey truck has the best reason of all to look like somebody's delivery van.
 	const ABCVehicle* Vehicle = GetVehicle();
-	UBCSignServiceBase* Signs = GetNetMode() == NM_DedicatedServer || !Art || bBurnt || Letters.Num() > 0 || LoadedModel != TEXT("truck_moonshine") ? nullptr : UBCSignServiceBase::Get(this);
+	UBCSignServiceBase* Signs = GetNetMode() == NM_DedicatedServer || !Art || bBurnt || Letters.Num() > 0 || Drawn != TEXT("truck_moonshine") ? nullptr : UBCSignServiceBase::Get(this);
 	if (!Signs)
 	{
 		return;
@@ -1149,7 +1261,7 @@ void UBCVehicleVisualsComponent::UpdateDetail(float Distance)
 		bFarAsked = true;
 		for (int32 Level = 0; Level < FarLevels; ++Level)
 		{
-			Fetch(FString::Printf(TEXT("%s_far%d"), *LoadedModel.ToString(), Level + 1), [Level](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model) { Me.FarArt[Level] = &Model; });
+			Fetch(FString::Printf(TEXT("%s_far%d"), *Drawn.ToString(), Level + 1), [Level](UBCVehicleVisualsComponent& Me, const UBCModelAsset& Model) { Me.FarArt[Level] = &Model; });
 		}
 	}
 	// A tenth of slack, so that nothing flickers on the line.
@@ -1310,12 +1422,7 @@ void UBCVehicleVisualsComponent::TickVisuals(float DeltaSeconds)
 	if (!Art && Loading.IsValid() && Distance < TakeNowWithin)
 	{
 		// Made far away, and here before its model: no car without a body within sixty metres.
-		TArray<FSoftObjectPath> Paths;
-		Loading->GetRequestedAssets(Paths);
-		if (Paths.Num() > 0)
-		{
-			TakeNow(Paths[0]);
-		}
+		TakeNow();
 	}
 	UpdateDetail(Distance);
 	if (bBurnt && !Shown.Has(BCVehicleFlag::Wrecked))

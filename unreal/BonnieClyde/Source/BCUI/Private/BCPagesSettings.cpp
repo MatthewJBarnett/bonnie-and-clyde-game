@@ -102,6 +102,7 @@ namespace
 			Tab = (Tab + Num + Direction % Num) % Num;
 			Marked = NAME_None;
 			Help.Reset();
+			List.Reset();
 			FocusLater(NAME_None);
 			RebuildLater();
 		}
@@ -157,11 +158,15 @@ namespace
 			Settings->SetValue(Key, New);
 			if (Key == TEXT("gfx.window") || Key == TEXT("gfx.size"))
 			{
+				if (Confirm <= 0.f)
+				{
+					RebuildLater(); // for the question and its button
+				}
 				Confirm = 12.f;
 			}
 			UI()->SettingsChanged();
 			UI()->PlaySound(TEXT("ui_hover"));
-			RebuildLater();
+			// No rebuilding: the lines read their values themselves, and the page would blink.
 		}
 
 		void Capture(FKey Key)
@@ -264,10 +269,35 @@ namespace
 			return Text;
 		}
 
+		/** How far along its bar a value is, 0 to 1. Asked every frame, so that a change needs no new page. */
+		static float ShareOf(FName Key)
+		{
+			const UBCUISettings* Settings = UBCUISettings::Get();
+			const FBCSettingDef* Def = UBCUISettings::FindDef(Key);
+			const float Max = Settings && Def ? Settings->GetMax(*Def) : 0.f;
+			return Def && Max > Def->Min ? FMath::Clamp((Settings->GetValue(Key, Def->Default) - Def->Min) / (Max - Def->Min), 0.f, 1.f) : 0.f;
+		}
+
+		static FString ValueOf(FName Key)
+		{
+			const UBCUISettings* Settings = UBCUISettings::Get();
+			const FBCSettingDef* Def = UBCUISettings::FindDef(Key);
+			return Settings && Def ? Settings->Describe(*Def) : FString();
+		}
+
+		/** The list of this tab. After a rebuild it stays where it was scrolled to. */
+		TSharedRef<SScrollBox> KeepScroll()
+		{
+			const float Offset = List.IsValid() ? List->GetScrollOffset() : 0.f;
+			const TSharedRef<SScrollBox> Made = Scroll();
+			Made->SetScrollOffset(Offset);
+			List = Made;
+			return Made;
+		}
+
 		TSharedRef<SWidget> BuildValues()
 		{
-			const TSharedRef<SScrollBox> List = Scroll();
-			UBCUISettings* Settings = UBCUISettings::Get();
+			const TSharedRef<SScrollBox> Lines = KeepScroll();
 			for (const FBCSettingDef& Def : UBCUISettings::Defs())
 			{
 				if (TabNames()[Tab] != Def.Tab)
@@ -276,8 +306,6 @@ namespace
 				}
 				const FName Key(Def.Key);
 				const FString About = Def.Help;
-				const float Max = Settings->GetMax(Def);
-				const float Share = Max > Def.Min ? (Settings->GetValue(Key, Def.Default) - Def.Min) / (Max - Def.Min) : 0.f;
 				const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Def.Label, EFace::Bold, 16.f) ];
 				if (!Def.Options && Key != TEXT("gfx.size"))
@@ -287,33 +315,33 @@ namespace
 						SNew(SBox).WidthOverride(180.f).HeightOverride(8.f)
 						[
 							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, Share))[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(Red)) ]
-							+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, 1.f - Share))[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(FLinearColor(0.12f, 0.08f, 0.05f, 0.35f))) ]
+							+ SHorizontalBox::Slot().FillWidth(TAttribute<float>::CreateLambda([Key]() { return FMath::Max(0.001f, ShareOf(Key)); }))[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(Red)) ]
+							+ SHorizontalBox::Slot().FillWidth(TAttribute<float>::CreateLambda([Key]() { return FMath::Max(0.001f, 1.f - ShareOf(Key)); }))[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(FLinearColor(0.12f, 0.08f, 0.05f, 0.35f))) ]
 						]
 					];
 				}
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[
-					SNew(SBox).WidthOverride(230.f)[ Words(TEXT("\u2190  ") + Settings->Describe(Def) + TEXT("  \u2192"), EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
+					SNew(SBox).WidthOverride(230.f)[ LiveWords([Key]() { return TEXT("\u2190  ") + ValueOf(Key) + TEXT("  \u2192"); }, EFace::Bold, 15.f, Ink, ETextJustify::Center) ]
 				];
-				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
+				Lines->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
 				[
 					Button(Key, Row, [this, Key]() { Change(Key, 1, true); }, true, EBCButton::Line, [this, Key, About]() { Marked = Key; Help = About; })
 				];
 				SetFirst(Key);
 			}
-			return List;
+			return Lines;
 		}
 
 		TSharedRef<SWidget> BuildKeys()
 		{
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> Lines = KeepScroll();
 			const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(UI()->GetController());
 			const TArray<FBCInputBinding> Bindings = Keys ? Keys->GetBindings() : TArray<FBCInputBinding>();
 			if (Capturing != INDEX_NONE)
 			{
 				// The wheel is a key as well while one is being chosen, not a way to scroll.
-				List->SetVisibility(EVisibility::HitTestInvisible);
+				Lines->SetVisibility(EVisibility::HitTestInvisible);
 			}
 			FName Section;
 			for (int32 Index = 0; Index < Bindings.Num(); ++Index)
@@ -327,10 +355,10 @@ namespace
 				{
 					Section = Binding.Context;
 					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : Section == BCInput::ContextScene ? TEXT("Beside a scene") : TEXT("At all times");
-					List->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
+					Lines->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
 				}
 				const FName Key(*FString::Printf(TEXT("key%d"), Index));
-				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
+				Lines->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)
 				[
 					Button(Key,
 						SNew(SHorizontalBox)
@@ -349,7 +377,7 @@ namespace
 					SetFirst(Key);
 				}
 			}
-			return List;
+			return Lines;
 		}
 
 		virtual TSharedRef<SWidget> Build() override
@@ -393,7 +421,7 @@ namespace
 			if (bKeys)
 			{
 				Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Words(Notice, EFace::Bold, 14.f, Red, ETextJustify::Left, true) ];
-				Side->AddSlot().AutoHeight()[ TextButton(TEXT("device"), bPadKeys ? TEXT("Show keyboard and mouse") : TEXT("Show the gamepad"), [this]() { bPadKeys = !bPadKeys; Capturing = INDEX_NONE; RebuildLater(); }) ];
+				Side->AddSlot().AutoHeight()[ TextButton(TEXT("device"), bPadKeys ? TEXT("Show keyboard and mouse") : TEXT("Show the gamepad"), [this]() { bPadKeys = !bPadKeys; List.Reset(); Capturing = INDEX_NONE; RebuildLater(); }) ];
 			}
 			Side->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
 			Side->AddSlot().AutoHeight()
@@ -449,6 +477,7 @@ namespace
 		float CaptureTime = 0.f;
 		bool bPadKeys = false;
 		bool bReset = false;
+		TSharedPtr<SScrollBox> List;
 	};
 }
 

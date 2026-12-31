@@ -61,7 +61,7 @@ namespace
 			Line(TEXT("resume"), TEXT("Back to the game"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
 			if (UI()->HasChoice())
 			{
-				Line(TEXT("answer"), TEXT("Answer the question"), Open(EBCUIPage::Choice));
+				Line(TEXT("answer"), UI()->GetChoice().bOnlyAsked ? TEXT("Ways out of jail") : TEXT("Answer the question"), Open(EBCUIPage::Choice));
 			}
 			if (UI()->HasOffer())
 			{
@@ -1466,6 +1466,14 @@ namespace
 		{
 			const FBCUIChoice& Now = UI()->GetChoice();
 			DeafFor = FMath::Max(0.f, DeafFor - DeltaTime);
+			// A click beside the page, or another window, takes the keys away from it. Without them nobody can answer.
+			const bool bDeaf = UI()->GetPage() == Kind && FSlateApplication::Get().IsActive() && !HasAnyUserFocus().IsSet() && !HasFocusedDescendants();
+			LostFor = bDeaf ? LostFor + DeltaTime : 0.f;
+			if (LostFor > 0.3f)
+			{
+				LostFor = 0.f;
+				FocusLater(TEXT("answer1"));
+			}
 			if (UI()->HasChoice() && Now.Id != Choice.Id && !Choice.Id.IsNone())
 			{
 				// Another question in the same place: a key that was meant for the last one does not answer it.
@@ -1484,9 +1492,10 @@ namespace
 		virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override
 		{
 			static const FKey Numbers[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight };
+			static const FKey Pad[] = { EKeys::NumPadOne, EKeys::NumPadTwo, EKeys::NumPadThree, EKeys::NumPadFour, EKeys::NumPadFive, EKeys::NumPadSix, EKeys::NumPadSeven, EKeys::NumPadEight };
 			for (int32 Index = 0; Index < UE_ARRAY_COUNT(Numbers); ++Index)
 			{
-				if (InKeyEvent.GetKey() == Numbers[Index] && !InKeyEvent.IsRepeat())
+				if ((InKeyEvent.GetKey() == Numbers[Index] || InKeyEvent.GetKey() == Pad[Index]) && !InKeyEvent.IsRepeat())
 				{
 					Pick(Index);
 					return FReply::Handled();
@@ -1517,6 +1526,13 @@ namespace
 					Button(FName(*FString::Printf(TEXT("answer%d"), Index + 1)), Words(Label, EFace::Bold, 16.f, Cream, ETextJustify::Left, true), [this, Index]() { Pick(Index); }, Choice.bCanAnswer, EBCButton::Dark)
 				];
 			}
+			if (Choice.bOnlyAsked)
+			{
+				Page->AddSlot().AutoHeight().Padding(0.f, 1.f)
+				[
+					Button(TEXT("leave"), Words(FString::Printf(TEXT("%d.  Close this page and walk about"), Choice.Options.Num() + 1), EFace::Bold, 16.f, Cream, ETextJustify::Left, true), [this]() { Back(); }, true, EBCButton::Dark)
+				];
+			}
 			Page->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 			[
 				LiveWords([Weak]()
@@ -1543,10 +1559,15 @@ namespace
 			{
 				UI()->RunAction(TEXT("choice.pick"), Choice.Id, Index);
 			}
+			else if (Choice.bOnlyAsked && Index == Choice.Options.Num())
+			{
+				Back();
+			}
 		}
 
 		FBCUIChoice Choice;
 		float DeafFor = 0.f;
+		float LostFor = 0.f;
 	};
 
 	/** What came of it: one line after another, on black. */

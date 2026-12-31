@@ -16,6 +16,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Interfaces/BCAIInterface.h"
 
 namespace
 {
@@ -145,6 +146,11 @@ UBCCombatComponent* UBCCombatSubsystem::Equip(ACharacter* Character)
 		Combat = NewObject<UBCCombatComponent>(Character, TEXT("BCCombat"));
 		Combat->SetIsReplicated(true);
 		Combat->RegisterComponent();
+		if (IBCAIPerson* Person = Cast<IBCAIPerson>(Character))
+		{
+			// Whoever is made real by a bullet is hit in this very moment. Set up a frame later, they were healed again and nobody had listened to the blow.
+			Person->CombatReady();
+		}
 	}
 	return Combat;
 }
@@ -489,7 +495,7 @@ bool UBCCombatSubsystem::TraceSolid(const FVector& Start, const FVector& End, do
 	return bHit;
 }
 
-bool UBCCombatSubsystem::TracePeople(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FBCPersonHit& Hit) const
+bool UBCCombatSubsystem::TracePeople(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FBCPersonHit& Hit, bool bFallen) const
 {
 	const FVector Direction = (End - Start).GetSafeNormal();
 	double Best = TNumericLimits<double>::Max();
@@ -497,7 +503,7 @@ bool UBCCombatSubsystem::TracePeople(const FVector& Start, const FVector& End, d
 	{
 		UBCCombatComponent* Person = Weak.Get();
 		const AActor* Owner = Person ? Person->GetOwner() : nullptr;
-		if (!Owner || Ignore.Contains(Owner) || Person->GetCondition() == EBCCondition::Dead)
+		if (!Owner || Ignore.Contains(Owner) || (!bFallen && Person->GetCondition() == EBCCondition::Dead))
 		{
 			continue;
 		}

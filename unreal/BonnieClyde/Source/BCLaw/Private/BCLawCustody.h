@@ -50,7 +50,9 @@ public:
 
 private:
 	void Release(FBCOutlaw& Outlaw);
-	void SendToJail(FBCOutlaw& Outlaw);
+	void SendToJail(FBCOutlaw& Outlaw, bool bShot = false);
+	/** Nobody sits longer than this. */
+	float LongestSentence() const;
 	void PutInCell(FBCOutlaw& Outlaw);
 	void WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Words);
 	void SetState(FBCOutlaw& Outlaw, EBCCustody Custody);

@@ -342,6 +342,10 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void FellOutOfWorld(const UDamageType& DamageType) override;
+	/** What keeps the feet where they are, by name, for the log. Empty when nothing does. */
+	FString WhatHolds() const;
+	/** Whatever it is. Only for ABCPlayerController::WatchStuck. */
+	void LetGo();
 	virtual void Landed(const FHitResult& Hit) override;
 	virtual void OnMovementModeChanged(EMovementMode PreviousMode, uint8 PreviousCustomMode) override;
 	virtual void PossessedBy(AController* NewController) override;

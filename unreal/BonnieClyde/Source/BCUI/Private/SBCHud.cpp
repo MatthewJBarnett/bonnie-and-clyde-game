@@ -381,7 +381,8 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Custody == EBCCustody::Jailed)
 	{
-		P.Text(FString::Printf(TEXT("You're in jail. Press [%s] and choose Answer the question to see what you can do."), *Owner->GetKeyLabel(BCInput::Menu)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("You're in jail. You're free in %d seconds."), FMath::CeilToInt32(Hud.JailLeft)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("To pay $%d and go now, or to pick the lock, press [%s] and choose Ways out of jail."), Hud.JailFine / 100, *Owner->GetKeyLabel(BCInput::Menu)), C + FVector2f(0.f, 28.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
 	}
 	else if (Hud.bBeingHeld)
 	{

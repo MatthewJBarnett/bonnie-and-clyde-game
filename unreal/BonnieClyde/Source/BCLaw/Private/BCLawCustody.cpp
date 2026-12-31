@@ -117,7 +117,7 @@ bool FBCLawCustody::Carry(FBCOutlaw& Outlaw, bool bOfficersThere)
 	Outlaw.HeldSince = Law.Now();
 	Outlaw.LastSeen = Pawn->GetActorLocation();
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), nullptr, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
-	SendToJail(Outlaw);
+	SendToJail(Outlaw, bOfficersThere);
 	return true;
 }
 
@@ -393,13 +393,20 @@ bool FBCLawCustody::Judge(const FBCOutlaw& Outlaw, FName& OutJail, float& OutSen
 	const float Opinion = Law.Courts().LocalOpinion(Outlaw.Id, Outlaw.LastSeen);
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	const float Verdict = 1.f - Opinion * 0.35f;
-	OutSentence = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, Settings->MaxSentence);
+	OutSentence = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, LongestSentence());
 	const float Dollars = FMath::Clamp((25.f + (Outlaw.Arrests + 1) * 20.f + Stars * 35.f) * Verdict, 25.f, 400.f);
 	OutFine = Outlaw.Fine + FMath::RoundToInt32(Dollars / 5.f) * 500;
 	return !OutJail.IsNone();
 }
 
-void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
+float FBCLawCustody::LongestSentence() const
+{
+	// In the small game somebody who has just been shot stands in the street again within a minute, the handcuffs included.
+	const float Most = GetDefault<UBCLawSettings>()->MaxSentence;
+	return BCTestMap::IsTownGame(Law.GetWorld()) ? FMath::Min(Most, 35.f) : Most;
+}
+
+void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw, bool bShot)
 {
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	Judge(Outlaw, Outlaw.JailId, Outlaw.SentenceLeft, Outlaw.Fine);
@@ -423,7 +430,8 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	Outlaw.Memory.Remove(Outlaw.Region);
 	Law.Courts().Spread(Outlaw.Id, TEXT("arrest"), 0.05f, 0.4f + Stars * 0.2f, Outlaw.LastSeen);
 	Law.Raise(TEXT("BC.Event.Law.Jailed"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, Outlaw.Id, Outlaw.SentenceLeft);
-	Law.Say(TEXT("Jailer"), FString::Printf(TEXT("%s arrested you, so you stay in this cell until your time is over. If you pay the fine, you can go at once."), *Officer), Outlaw.Id);
+	const FString Cost = FString::Printf(TEXT("You are free in %d seconds, or at once if you pay $%d."), FMath::CeilToInt32(Outlaw.SentenceLeft), Outlaw.Fine / 100);
+	Law.Say(bShot ? FString() : FString(TEXT("Jailer")), bShot ? TEXT("You were shot and passed out. The police took you to jail and took your guns. ") + Cost : FString::Printf(TEXT("%s arrested you. "), *Officer) + Cost, Outlaw.Id);
 	PutInCell(Outlaw);
 }
 
@@ -636,6 +644,7 @@ void FBCLawCustody::FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const
 	Out.Words = Desk.Words;
 	if (Desk.Step == EBCBookStep::Question)
 	{
+		Out.AskUntil = static_cast<float>(ServerTime + Desk.Left);
 		const auto NameOf = [this](FName Id)
 		{
 			const FBCLocation* Place = Id.IsNone() ? nullptr : BCLawJail::Location(Law, Id);
@@ -771,7 +780,7 @@ void FBCLawCustody::TickJail(FBCOutlaw& Outlaw, float DeltaTime)
 		Outlaw.bPicking = false;
 		Outlaw.PinsSet = FMath::Max(0, Outlaw.PinsSet - 2);
 		Outlaw.PinProgress = 0.f;
-		Outlaw.SentenceLeft = FMath::Min(Outlaw.SentenceLeft + 15.f, GetDefault<UBCLawSettings>()->MaxSentence);
+		Outlaw.SentenceLeft = FMath::Min(Outlaw.SentenceLeft + 15.f, LongestSentence());
 		Law.Say(TEXT("Jailer"), TEXT("What's that in your hand? Give it to me."), Outlaw.Id);
 	}
 	if (Outlaw.RoundIn <= -4.f)

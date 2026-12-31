@@ -16,5 +16,6 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 8 | "Lots more than this was broken. The whole game definitely felt janky in practically every place." | all | open |
 | 9 | "Some cars rendered partly as single-color low polygon objects" | look | open; lead: the stand-in of `UBCVehicleVisualsComponent` |
 | 10 | "a guy randomly popped into existence in my view at one point" | world | open; lead: no look at the player's view where ordinary people are placed |
+| 11 | "When I click things in the settings, the settings box blinks. Fix that" | interface | mended on `next`, not compiled: each click built the whole page anew, and it had no size for one picture. Values now change in place; pages that must be rebuilt get their size first |
 
 **Until these are closed: no new features, no new missions, no new places.**

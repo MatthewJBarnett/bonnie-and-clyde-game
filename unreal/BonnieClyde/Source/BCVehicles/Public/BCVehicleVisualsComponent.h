@@ -102,7 +102,11 @@ private:
 	/** Nobody should see boxes while the real model is on its way. */
 	void HideStandIn(bool bHide);
 	/** Waits for the model that is on its way. */
-	void TakeNow(const FSoftObjectPath& Path);
+	void TakeNow();
+	/** Shows this model, or the whole one most like it when a part or a material of it is missing. */
+	void Ask(FName Car);
+	/** The model that was asked for has been loaded, or has failed. */
+	void Arrived();
 	void AddPiece(UStaticMeshComponent* Mesh, FName Name);
 	const FPiece* FindMain(EBCPart Part) const;
 	void SetCollision(UStaticMeshComponent& Mesh) const;
@@ -136,6 +140,8 @@ private:
 	TArray<FPiece> Pieces;
 	TSharedPtr<FStreamableHandle> Loading;
 	FName LoadedModel;
+	/** The model that is shown. Another one than LoadedModel only when that is broken. */
+	FName Drawn;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Meshes;
 	/** Part in the low byte (255: all parts that never move by themselves), mesh in the high one (255: the painted hole on a plane). */
 	UPROPERTY(Transient) TMap<uint16, TObjectPtr<UInstancedStaticMeshComponent>> HoleMeshes;

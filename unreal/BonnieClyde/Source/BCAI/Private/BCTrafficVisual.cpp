@@ -64,13 +64,53 @@ ABCTrafficVisual::ABCTrafficVisual()
 	Lamps->SetVisibility(false);
 }
 
+/** This model, or the whole one most like it in size when it has no mesh. None: no car has been imported at all. */
+static int32 FindWhole(const UBCPopulationAsset& Asset, int32 Wanted)
+{
+	const auto Is = [&Asset](int32 Index)
+	{
+		const FBCTrafficModel& Car = Asset.Vehicles[Index];
+		if (Car.Body.LoadSynchronous())
+		{
+			return Car.Wheels.Num() == 0 || Car.Wheel.LoadSynchronous() != nullptr;
+		}
+		const UBCModelAsset* Parts = Car.Parts.LoadSynchronous();
+		const FBCModelPart* Body = Parts ? Parts->FindPart(TEXT("body")) : nullptr;
+		return Body && Body->Mesh;
+	};
+	if (Is(Wanted))
+	{
+		return Wanted;
+	}
+	static TSet<FName> Said;
+	const FName Id = Asset.Vehicles[Wanted].Id;
+	if (!Said.Contains(Id))
+	{
+		Said.Add(Id);
+		UE_LOG(LogBCAI, Error, TEXT("Traffic: %s has no body or no wheels. Another car drives in its place. Run build_all.py: import_art, vehicles, ai"), *Id.ToString());
+	}
+	int32 Best = INDEX_NONE;
+	double Least = UE_DOUBLE_BIG_NUMBER;
+	for (int32 Index = 0; Index < Asset.Vehicles.Num(); ++Index)
+	{
+		const double Off = FVector::Dist(Asset.Vehicles[Index].HalfSize, Asset.Vehicles[Wanted].HalfSize);
+		if (Index != Wanted && Off < Least && Is(Index))
+		{
+			Least = Off;
+			Best = Index;
+		}
+	}
+	return Best;
+}
+
 void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& Asset)
 {
 	if (Model == View.Model && Paint == View.Paint && bParked == View.bParked)
 	{
 		return;
 	}
-	const FBCTrafficModel& Shape = Asset.Vehicles[View.Model];
+	const int32 Shows = FindWhole(Asset, View.Model);
+	const FBCTrafficModel& Shape = Asset.Vehicles[Shows == INDEX_NONE ? View.Model : Shows];
 	const FColor Lacquer = Shape.Paints.Num() ? Shape.Paints[View.Paint % Shape.Paints.Num()] : FColor(38, 36, 34);
 	const float Dirt = BCAI::HashRange(View.Paint, 3, 0.15f, 0.65f);
 	Driver->SetVisibility(false, true);
@@ -87,6 +127,7 @@ void ABCTrafficVisual::Dress(const FBCCarView& View, const UBCPopulationAsset& A
 		return;
 	}
 	Model = View.Model;
+	Drawn = Shows == INDEX_NONE ? View.Model : Shows;
 	Paint = View.Paint;
 	bParked = View.bParked;
 	WheelRadius = FMath::Max(Shape.WheelRadius, 5.f);
@@ -146,7 +187,7 @@ void ABCTrafficVisual::SetDetail(const UBCPopulationAsset& Asset, double Distanc
 	{
 		return;
 	}
-	const FBCTrafficModel& Shape = Asset.Vehicles[Model];
+	const FBCTrafficModel& Shape = Asset.Vehicles[Drawn];
 	// The third one shows cracks when seen closer than 250 m. A tenth of slack against flicker.
 	constexpr double From[] = { 8000.0, 16000.0, 30000.0 };
 	int32 Want = 0;
@@ -162,8 +203,9 @@ void ABCTrafficVisual::SetDetail(const UBCPopulationAsset& Asset, double Distanc
 	{
 		return;
 	}
-	UStaticMesh* Near = Shape.Body.Get();
-	UStaticMesh* NearWheel = Shape.Wheel.Get();
+	// Never the far one near by, only because nothing had kept the near one in memory.
+	UStaticMesh* Near = Shape.Body.LoadSynchronous();
+	UStaticMesh* NearWheel = Shape.Wheel.LoadSynchronous();
 	if (Want == 0 && !Near)
 	{
 		return;
@@ -200,7 +242,7 @@ void ABCTrafficVisual::ShowDriver(bool bShow)
 	{
 		return;
 	}
-	const FBCTrafficModel& Shape = Asset->Vehicles[Model];
+	const FBCTrafficModel& Shape = Asset->Vehicles[Drawn];
 	// Somebody at the wheel: the same person the car would have as a real one.
 	const FBCPersonLook* Look = Asset->Looks.Num() ? &Asset->Looks[FMath::Max(Asset->FindLook(TEXT("man_town")), 0)] : nullptr;
 	const bool bThere = Look && People->Dress(*Driver, *Look, static_cast<uint32>(Paint), DriverClothes);

@@ -218,6 +218,7 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	UpdateCurtain(DeltaTime);
 	TeachFirstSteps(DeltaTime);
 	UpdatePause();
+	WatchBlocks(DeltaTime);
 	if (Notes.IsValid())
 	{
 		Notes->Tick(DeltaTime);
@@ -909,7 +910,7 @@ void UBCUISubsystem::AskChoice()
 		{
 			return false;
 		}
-		if (One.Id == ChoicePutAway)
+		if (One.Id == ChoicePutAway || One.bOnlyAsked)
 		{
 			Waiting = MoveTemp(One);
 			bWaiting = true;
@@ -952,9 +953,13 @@ void UBCUISubsystem::PollPages()
 	}
 	else if (!bChoiceOpen && Pages.IsEmpty() && bTitleDone)
 	{
-		// A new question opens by itself. One that was put away comes back after a while.
+		// A new question opens by itself. One that was put away comes back after a while. A list of what one may do waits until somebody asks for it.
 		// A friend who wants to wait for the evening does not take the wheel out of anybody's hands. Questions of a task and of a policeman do not wait.
-		if (Choice.Id.ToString().StartsWith(TEXT("wait_")) && AreHandsFull())
+		if (Choice.bOnlyAsked)
+		{
+			ChoiceShown = NAME_None;
+		}
+		else if (Choice.Id.ToString().StartsWith(TEXT("wait_")) && AreHandsFull())
 		{
 			if (ChoiceTold != Choice.Id)
 			{
@@ -968,6 +973,12 @@ void UBCUISubsystem::PollPages()
 			ChoicePutAway = NAME_None;
 			OpenPage(EBCUIPage::Choice);
 		}
+	}
+	else if (bChoiceOpen && Choice.bOnlyAsked && ChoiceShown != Choice.Id)
+	{
+		// The question is answered, and only the list is left: the page goes, and the feet are free.
+		ChoiceShown = NAME_None;
+		ClosePage(EBCUIPage::Choice);
 	}
 	else if (bChoiceOpen)
 	{
@@ -1131,6 +1142,7 @@ void UBCUISubsystem::OpenPage(EBCUIPage Page)
 	{
 		// Whoever opens it has just got a question, and the page must not begin with an older one.
 		AskChoice();
+		ChoiceShown = bChoice ? Choice.Id : FName();
 	}
 	if (UBCPageWidget* Widget = Layout->PushPage(Page))
 	{
@@ -1303,6 +1315,30 @@ void UBCUISubsystem::PagesChanged()
 		}
 	}
 	OnPageChanged.Broadcast(GetPage());
+}
+
+void UBCUISubsystem::WatchBlocks(float DeltaTime)
+{
+	if (IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(GetController()))
+	{
+		// Said again in every frame: what is not said again is let go by the controller.
+		if (!Pages.IsEmpty())
+		{
+			Player->SetInputBlocked(UISource, true);
+		}
+		if (bWheelBlocks)
+		{
+			Player->SetInputBlocked(WheelSource, true);
+		}
+	}
+	// The longest that anybody wants is 14 seconds, between two places of a story.
+	BlackFor = FadeTarget > 0.5f && Curtain <= 0.f ? BlackFor + FMath::Min(DeltaTime, 0.1f) : 0.f;
+	if (BlackFor > 18.f)
+	{
+		UE_LOG(LogBC, Warning, TEXT("Stuck: the screen was black for 18 s and nobody ended it. Let go."));
+		BlackFor = 0.f;
+		SetFade(0.f, 0.5f);
+	}
 }
 
 bool UBCUISubsystem::IsAlone() const
@@ -1833,6 +1869,14 @@ void UBCUISubsystem::Gather(float DeltaTime)
 		Hud.Hunter = Law->GetHunterStage();
 		Hud.Custody = State ? Law->GetCustody(State) : EBCCustody::Free;
 		Hud.bWanted = Law->IsWanted(Person);
+	}
+	Hud.JailLeft = 0.f;
+	Hud.JailFine = 0;
+	if (const IBCLawPlayerInterface* Papers = State && Hud.Custody == EBCCustody::Jailed ? IBCLawPlayerInterface::Get(State) : nullptr)
+	{
+		const AGameStateBase* Game = World->GetGameState();
+		Hud.JailLeft = Game ? FMath::Max(0.f, Papers->GetJail().ReleaseTime - static_cast<float>(Game->GetServerWorldTimeSeconds())) : 0.f;
+		Hud.JailFine = Papers->GetJail().Fine;
 	}
 	Hud.Hunt = 0;
 	Hud.HuntOver = 0.f;

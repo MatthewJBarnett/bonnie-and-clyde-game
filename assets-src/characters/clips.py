@@ -408,6 +408,18 @@ def fear_hide(t, T): # knows the face and does not want it to show: eyes on the 
     u = key(t, (0, 0), (1.2, 0), (1.6, 1), (3.7, 1), (4.5, 0), (6, 0)); lk = key(t, (0, -26), (1.6, -30), (2.2, -30), (2.5, 4), (2.9, 2), (3.25, -34), (6, -26)); dn = key(t, (0, 15), (2.2, 17), (2.5, 3), (2.9, 4), (3.3, 19), (6, 15)); w = u
     def arms(p, t, b): C = p.D['chest']; hang(p, '_l', .03, .0, .13); r = p.P['upper_arm_r'] + A(-.085, -.05, -.53); e = p.P['chest'] + C @ A(-.035, -.150 - .006 * math.sin(9 * t) * u, .125); mid = (r + e) / 2 + A(-.08, -.16, -.06); q = r * (1 - w) ** 2 + 2 * mid * w * (1 - w) + e * w ** 2; p.hand('_r', q, (-.7, .2, -1), D=_mixD(C, C @ grip('_r', A(.55, .15, .8), A(-.3, -.75, .5)), w) if w > .02 else None, curl=20 + 22 * w)
     p = _idle(t, T, side=-1, arms=arms, look=lk, bow=4); L = rz(lk) @ rx(dn); p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
+# ---- out of the way of a car, thrown by one, and up again
+def _fours(): p = Pose((0, .06, -.40), rx(66)); p.trunk(rx(8), rx(6), look=rx(48)); [p.leg(k, A(.12 * m, .52, .085), rx(146), pole=(.1 * m, -1, -.3)) for k, m in S2]; [p.hand(k, A(.19 * m, p.P['chest'][1] - .16, .055), (.5 * m, .9, .1), D=grip(k, A(-.45 * m, -1, -.45), A(-m, .3, .1)), curl=30) for k, m in S2]; return p
+def _one_knee(): p = Pose((0, .02, -.36), rx(20)); p.trunk(rx(14), rx(12), look=rx(20)); p.foot('_l', (.13, -.30), 0, 6, pole=(.15, -1, .5)); p.leg('_r', A(-.12, .34, .085), rx(146), pole=(-.1, -1, -.3)); hang(p, '_r', .10, .08, .2); return p.hand('_l', p.P['lower_leg_l'] + A(0, .05, .06), (1, .6, 0), D=grip('_l', A(0, -.9, -.4), A(-1, 0, .1)), curl=24)
+@clip(1.1, False)
+def dive_aside(t, T): # two steps' worth of push, flat through the air, on hands and chest. The game moves them on meanwhile
+    def push(): p = Pose((0, -.04, -.24), rx(34)); p.trunk(rx(12), rx(10), look=rx(4)); p.foot('_l', (.12, -.12), 20, 6, pole=(.1, -1, .3)); p.foot('_r', (-.12, .34), 52, -6, pole=(-.1, -1, .2)); [p.hand(k, p.P['chest'] + A(.20 * m, -.40, .02), (.8 * m, .4, -.9), curl=14) for k, m in S2]; return p
+    def air(): p = Pose((0, -.05, -.34), rx(74)); p.trunk(rx(-2), rx(-6), look=rx(40)); h = p.P['hips']; p.leg('_l', h + A(.12, .74, .02), rx(120), pole=(.2, -.6, -1)); p.leg('_r', h + A(-.12, .80, .14), rx(128), pole=(-.2, -.6, -1)); [p.hand(k, p.P['upper_arm' + k] + A(.07 * m, -.46, -.12), (.7 * m, .3, -.6), curl=10) for k, m in S2]; return p
+    return chain(t, (0, _idle(0, 6, 10)), (.20, push()), (.44, air()), (.72, _corpse(_lie(-1), -1), 1.3), (1.1, _corpse(_lie(-1), -1)))
+@clip(2.0, False)
+def get_up_front(t, T): return chain(t, (0, _corpse(_lie(-1), -1)), (.25, _corpse(_lie(-1, b=-6), -1)), (.80, _fours()), (1.30, _one_knee()), (1.90, _idle(0, 6, 4)), (2.0, _idle(0, 6)))
+@clip(2.2, False)
+def get_up_back(t, T): return chain(t, (0, _corpse(_lie(1), 1)), (.25, _corpse(_lie(1, b=6), 1)), (.85, _seat()), (1.45, _one_knee()), (2.10, _idle(0, 6, 4)), (2.2, _idle(0, 6)))
 # ---- up from a chair. The game moves the body 55 cm ahead meanwhile (BCBrainComponent.cpp, RiseShare); the feet stay where they are on the floor
 def _rise(t, end, hands, low=0.):
     """end: seconds until they stand; low: 1 = ends in the pose of cower before the chair"""
@@ -621,7 +633,7 @@ for a_, b_ in ALIAS.items(): CLIPS.setdefault(a_, CLIPS[b_])
 OUT = os.path.join(os.environ.get('BC_ART_ROOT', ROOT), 'unreal', 'BonnieClyde', 'SourceArt', 'characters', 'anim')
 def frames(n):
     c = CLIPS[n]; N = max(2, int(round(c['sec'] * FPS))); g = grounded if ALIAS.get(n, n) in ONGROUND else (lambda p: p); return [(i / N * c['sec'], g(c['fn'](i / N * c['sec'] if not (c['loop'] and i == N) else 0., c['sec']))) for i in range(N + 1)]
-ONGROUND = ('fear_down', 'fear_floor', 'death_front', 'death_back', 'down', 'sleep')
+ONGROUND = ('get_up_front', 'get_up_back', 'fear_down', 'fear_floor', 'death_front', 'death_back', 'down', 'sleep')
 def _parts():
     """skin points by what they hang on"""
     r = body(); W = weights(r.p)[r.p.bodyv]; k = np.array(names())[W.argmax(1)]; g = lambda *w: np.isin(k, w) ; o = dict(trunk=g('hips', 'spine', 'chest', 'neck', 'head', 'shoulder_l', 'shoulder_r'))

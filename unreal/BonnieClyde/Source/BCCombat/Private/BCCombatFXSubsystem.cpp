@@ -7,6 +7,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Engine/Engine.h"
@@ -155,21 +156,26 @@ void UBCCombatFXSubsystem::MakePools(UWorld& World)
 		Mesh->bAffectDynamicIndirectLighting = false;
 		Mesh->bAffectDistanceFieldLighting = false;
 		Mesh->SetNumCustomDataFloats(GFloats);
-		if (Visuals)
+		const TObjectPtr<UMaterialInterface>* Material = Visuals ? Visuals->ParticleMaterials.Find(FName(Spec.Material)) : nullptr;
+		if (Material && *Material)
 		{
-			if (const TObjectPtr<UMaterialInterface>* Material = Visuals->ParticleMaterials.Find(FName(Spec.Material)))
-			{
-				Mesh->SetMaterial(0, *Material);
-			}
-			else if (!Spec.bLit)
-			{
-				// A grey square is worse than nothing.
-				Mesh->SetVisibility(false);
-			}
+			Mesh->SetMaterial(0, *Material);
 		}
 		else if (!Spec.bLit)
 		{
-			Mesh->SetVisibility(false);
+			// While the import is still going on, small plain scraps in the right colour: blood, dust and the way of the bullet have to be seen. Of a cloud, a grey square is worse than nothing.
+			const bool bNeeded = Kind == EBCParticle::Blood || Kind == EBCParticle::Dust || Kind == EBCParticle::Tracer || Kind == EBCParticle::Flash || Kind == EBCParticle::Spark;
+			UMaterialInterface* Plain = bNeeded ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")) : nullptr;
+			if (UMaterialInstanceDynamic* Made = Plain ? UMaterialInstanceDynamic::Create(Plain, Mesh) : nullptr)
+			{
+				Made->SetVectorParameterValue(TEXT("Color"), Kind == EBCParticle::Blood ? FLinearColor(0.2f, 0.004f, 0.003f) : Kind == EBCParticle::Dust ? FLinearColor(0.36f, 0.27f, 0.17f) : FLinearColor(1.f, 0.8f, 0.4f));
+				Mesh->SetMaterial(0, Made);
+				Pools[Index].bPlain = true;
+			}
+			else
+			{
+				Mesh->SetVisibility(false);
+			}
 		}
 		Mesh->RegisterComponent();
 		Pools[Index].Mesh = Mesh;
@@ -368,7 +374,7 @@ void UBCCombatFXSubsystem::UpdatePool(EBCParticle Kind, float DeltaTime, const F
 	{
 		const float T = P.Age / P.Life;
 		// Clouds swell fast at first and slow down.
-		const float Size = FMath::Lerp(P.SizeStart, P.SizeEnd, 1.f - FMath::Square(1.f - T));
+		const float Size = FMath::Lerp(P.SizeStart, P.SizeEnd, 1.f - FMath::Square(1.f - T)) * (Pool.bPlain && P.Length <= 0.f ? 0.22f : 1.f);
 		if (bMesh)
 		{
 			FVector Scale(Size * 0.01f);
@@ -664,14 +670,19 @@ void UBCCombatFXSubsystem::Impact(const FVector& Location, const FVector& Normal
 
 void UBCCombatFXSubsystem::Blood(const FVector& Location, const FVector& Direction, float Strength)
 {
-	for (int32 Index = 0; Index < 4; ++Index)
+	// Has to be seen across a street: further off it is drawn larger.
+	FVector Eye = Location;
+	FVector Ahead;
+	GetEye(Eye, Ahead);
+	const float Far = FMath::Clamp(static_cast<float>(FVector::Dist(Eye, Location)) / 1500.f, 1.f, 2.6f);
+	for (int32 Index = 0; Index < 7; ++Index)
 	{
 		FBCParticle Mist;
 		Mist.Location = Location;
 		Mist.Velocity = (Direction + Random.GetUnitVector() * 0.5f) * Random.FRandRange(40.f, 260.f);
 		Mist.Life = Random.FRandRange(0.25f, 0.6f);
-		Mist.SizeStart = 2.f;
-		Mist.SizeEnd = Random.FRandRange(10.f, 24.f) * Strength;
+		Mist.SizeStart = 2.f * Far;
+		Mist.SizeEnd = Random.FRandRange(10.f, 24.f) * Strength * Far;
 		Mist.Drag = 5.f;
 		Mist.Gravity = 230.f;
 		Mist.Alpha = 0.5f;
@@ -700,10 +711,11 @@ void UBCCombatFXSubsystem::Bullet(const FVector& MuzzleLocation, const FBCBullet
 		Streak.Length = FMath::Min(Length * 0.5f, Weapon.IsRifleRound() ? 520.f : 240.f);
 		Streak.Location = MuzzleLocation + Direction * (Streak.Length * 0.6f + 60.f);
 		Streak.Velocity = Direction * Speed;
-		Streak.Life = FMath::Max(0.012f, (Length - Streak.Length) / Speed);
+		Streak.Life = FMath::Max(bOwnShot ? 0.03f : 0.012f, (Length - Streak.Length) / Speed);
 		Streak.SizeStart = 0.9f;
 		Streak.SizeEnd = 0.6f;
-		Streak.Alpha = Weapon.Pellets > 1 ? 0.15f : 0.4f;
+		// The own shot shows where it went.
+		Streak.Alpha = Weapon.Pellets > 1 ? 0.15f : bOwnShot ? 0.8f : 0.4f;
 		Streak.Color = FLinearColor(1.f, 0.74f, 0.42f);
 		Add(EBCParticle::Tracer, Streak);
 	}

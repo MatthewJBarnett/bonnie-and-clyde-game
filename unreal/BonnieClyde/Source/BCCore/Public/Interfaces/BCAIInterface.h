@@ -123,6 +123,8 @@ public:
 	virtual FName GetWeaponId() const = 0;
 	/** The story needs them: guards and people who gave up die only by a player's own hand. */
 	virtual bool IsEssential() const { return false; }
+	/** Server. Combat has just given them a body that can be hurt. Health, weapon and reactions are set up now, not a frame after the first bullet. */
+	virtual void CombatReady() {}
 
 	/** Mission control: walk or run somewhere and stay until released. OnDone gets true on arrival. */
 	virtual void CommandMove(const FVector& Destination, bool bRun, TFunction<void(bool)> OnDone) = 0;
@@ -249,6 +251,10 @@ public:
 	/** Makes the first passer-by on a line real, so that a bullet or a click has something to hit. */
 	virtual APawn* PromoteCrowdOnRay(const FVector& Start, const FVector& End, float Radius) = 0;
 	virtual void PromoteCrowdInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople) = 0;
+	/** Any machine. Where a line first meets a passer-by who is only a figure: they have no collision, and an aim that does not know them goes past them. */
+	virtual bool FindCrowdOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const { return false; }
+	/** Server. A passing car that is only a picture and stands in this line becomes a real one with a driver. Null when there is none. */
+	virtual APawn* PromoteTrafficOnRay(const FVector& Start, const FVector& End) { return nullptr; }
 	/** Any machine. */
 	virtual int32 CountCrowd(const FVector& Position, float Radius) const = 0;
 

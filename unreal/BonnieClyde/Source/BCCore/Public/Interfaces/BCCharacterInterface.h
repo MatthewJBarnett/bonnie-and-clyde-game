@@ -216,6 +216,7 @@ public:
 	/** The person this player is, also while the controller possesses a car. */
 	virtual APawn* GetPlayerCharacter() const = 0;
 	/** Local. Menus and cutscenes: the character ignores input while any Source blocks it. */
+	/** Whoever blocks says so again in every frame. A Source that has been silent for a second counts as forgotten, and ten seconds later the controller takes its block away. */
 	virtual void SetInputBlocked(FName Source, bool bBlocked) = 0;
 	/** Local. Whoever reads keys of their own asks this first: a page, a scene or a wheel has them. */
 	virtual bool IsInputBlocked() const { return false; }

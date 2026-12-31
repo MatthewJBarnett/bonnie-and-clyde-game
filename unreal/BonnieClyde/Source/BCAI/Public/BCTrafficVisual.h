@@ -49,6 +49,8 @@ private:
 	void ShowDriver(bool bShow);
 
 	int32 Model = INDEX_NONE;
+	/** The model that is shown, another one only when this one has no mesh. */
+	int32 Drawn = INDEX_NONE;
 	float LampGlow = -1.f;
 	int32 Paint = INDEX_NONE;
 	bool bStandIn = false;

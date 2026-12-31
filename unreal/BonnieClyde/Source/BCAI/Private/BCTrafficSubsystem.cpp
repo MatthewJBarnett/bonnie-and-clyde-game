@@ -1010,7 +1010,36 @@ void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 	}
 }
 
-void UBCTrafficSubsystem::PromoteCar(int32 Index)
+APawn* UBCTrafficSubsystem::PromoteOnRay(const FVector& Start, const FVector& End)
+{
+	if (!IsServer())
+	{
+		return nullptr;
+	}
+	int32 Best = INDEX_NONE;
+	double BestAlong = TNumericLimits<double>::Max();
+	for (int32 Index = 0; Index < Cars.Num(); ++Index)
+	{
+		FTransform Pose;
+		PoseOnLane(Cars[Index].Lane, Cars[Index].NextLane, Cars[Index].Distance, Cars[Index].Lateral, Cars[Index].HalfLength, Pose);
+		if (FMath::PointDistToSegmentSquared(Pose.GetLocation(), Start, End) > FMath::Square(600.0))
+		{
+			continue;
+		}
+		const FVector From = Pose.InverseTransformPositionNoScale(Start);
+		const FVector To = Pose.InverseTransformPositionNoScale(End);
+		const FBox Body(FVector(-Cars[Index].HalfLength - 20.0, -95.0, 0.0), FVector(Cars[Index].HalfLength + 20.0, 95.0, 190.0));
+		const double Along = FVector::Dist(Pose.GetLocation(), Start);
+		if (Along < BestAlong && FMath::LineBoxIntersection(Body, From, To, To - From))
+		{
+			BestAlong = Along;
+			Best = Index;
+		}
+	}
+	return Best != INDEX_NONE ? PromoteCar(Best) : nullptr;
+}
+
+APawn* UBCTrafficSubsystem::PromoteCar(int32 Index)
 {
 	const FCar Car = Cars[Index];
 	const FBCTrafficModel& Model = GetAsset()->Vehicles[Car.Model];
@@ -1025,7 +1054,7 @@ void UBCTrafficSubsystem::PromoteCar(int32 Index)
 	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, OriginOf(Model, Pose), Person, PaintOf(Model, Car.Paint));
 	if (!Vehicle)
 	{
-		return;	// Stay a picture: no vehicle module, or no room.
+		return nullptr;	// Stay a picture: no vehicle module, or no room.
 	}
 	if (UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(Vehicle->GetRootComponent()))
 	{
@@ -1046,6 +1075,7 @@ void UBCTrafficSubsystem::PromoteCar(int32 Index)
 		}
 	}
 	RemoveCar(Index);
+	return Vehicle;
 }
 
 void UBCTrafficSubsystem::PromoteParked(int32 Spot)

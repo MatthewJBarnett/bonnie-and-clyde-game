@@ -1,42 +1,27 @@
 #!/bin/bash
-# Double click in the Finder: plays Grapevine from the project, before there is an app. Works as soon as second_mac.sh or by_time.sh has made the assets, also while they go on.
+# Double click in the Finder: plays Grapevine from the project, before there is an app. The game starts only when this copy is complete (Scripts/complete.sh), never beside an import
+# or a compile, and never twice. When something is missing and nothing is being built, it is built first.
 cd "$(dirname "$0")/unreal/BonnieClyde" || exit 1
 UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
-[ -x "$EDITOR" ] || { echo "Unreal was not found."; exit 1; }
-MAP=Content/Generated/Slice/L_Grapevine.umap; READY=Saved/BCImport/grapevine_ready
-# The game from before the last update, which "Update and Play.command" puts aside. It counts only with the Unreal it was made with.
-OLD="$PWD/Saved/Old game"
-old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
-GAMES='UnrealEditor.*BonnieClyde\.uproject -game'
-# start <project> <log>: one game at a time.
-start() {
-	local answer
-	if pgrep -f "$GAMES" >/dev/null 2>&1; then
-		echo; echo "The game is still open. Close it, and this one starts by itself. If you see no game, press Return and I close it for you."
-		while pgrep -f "$GAMES" >/dev/null 2>&1; do
-			if read -r -t 5 answer; then pkill -f "$GAMES"; sleep 10; pkill -9 -f "$GAMES"; sleep 1; fi
-			[ -t 0 ] || sleep 5
-		done
-	fi
-	rm -f "$2"; BEGAN=$(date +%s)
-	"$EDITOR" "$1" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$2" >/dev/null 2>&1
-}
-if [ ! -f "$READY" ] && old_game; then
-	echo; echo "The newest version is not ready, so I start the one from before."
-	start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"
-	echo; echo "The game has ended."; exit 0
-fi
+[ -x "$EDITOR" ] || { echo; echo "Unreal was not found: please install Unreal Engine 5.9 in the Epic Games Launcher, and then double-click this file again."; exit 1; }
+SCRIPTS='Scripts/(second_mac|by_time)\.sh'
+WORK="$SCRIPTS|build_mac\\.sh|build_(steps|world)\\.py|UnrealBuildTool|WorldPartitionBuilder|RunUAT|BuildCookRun"
+GAMES='UnrealEditor.*BonnieClyde\.uproject.* -game'
 # What the import is doing, in one line a minute, read from its log. The bar in Unreal counts steps and can stand still for half an hour.
 STEPS_ALL="sandbox materials import_art stage environment slice characters vehicles combat interaction ai life minigames audio ui brands world missions"
 SAID=0
 tell() {
 	local log=Saved/Logs/bc_assets.log done now left more total quiet
 	[ $(($(date +%s) - SAID)) -ge 60 ] || return 0
-	# The import says itself how far it is (Content/Python/bc/keep.py). What follows below is for one that was started before it could.
-	if [ -s Saved/BCImport/progress.txt ]; then SAID=$(date +%s); echo "$(date +%H:%M)  $(head -n 1 Saved/BCImport/progress.txt)"; return 0; fi
-	[ -f "$log" ] || return 0
 	SAID=$(date +%s)
+	if ! pgrep -f 'build_steps\.py' >/dev/null; then
+		if pgrep -f 'build_mac\.sh|UnrealBuildTool' >/dev/null; then echo "$(date +%H:%M)  Compiling the program, 5 to 20 minutes."; else echo "$(date +%H:%M)  Preparing."; fi
+		return 0
+	fi
+	# The import says itself how far it is (Content/Python/bc/keep.py). What follows below is for one that was started before it could.
+	if [ -s Saved/BCImport/progress.txt ]; then echo "$(date +%H:%M)  $(head -n 1 Saved/BCImport/progress.txt)"; return 0; fi
+	[ -f "$log" ] || return 0
 	done=$(grep -c 'build_all: finished' "$log"); left=""
 	now=$(for s in $STEPS_ALL; do grep -q "build_all: finished $s " "$log" || { echo "$s"; break; }; done)
 	if [ "$now" = characters ]; then
@@ -49,33 +34,76 @@ tell() {
 	elif [ "$quiet" -gt 600 ]; then echo "$(date +%H:%M)  Step $((done + 1)) of 18: $now$left. No sign of life for $((quiet / 60)) minutes. Please tell Claude."
 	else echo "$(date +%H:%M)  Step $((done + 1)) of 18: $now$left. It is working (last sign of life $quiet seconds ago)."; fi
 }
-if [ ! -f "$MAP" ]; then echo; echo "The town is not built yet. I will wait and start the game as soon as it is there. You can leave this window open."; fi
-while [ ! -f "$MAP" ]; do
-	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || { echo; echo "Nothing is building the town at the moment, so waiting does not help. Please tell Claude: \"nothing is building the town\"."; exit 1; }
-	tell; sleep 10
+# "People, Sounds (about 64 minutes)" from the lines of complete.sh.
+in_words() { echo "$1" | awk -F'|' '{a = a (NR > 1 ? ", " : "") $1; m += $2} END {print a (m ? " (about " m " minutes)" : "")}'; }
+stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"; }
+
+# One window and one game.
+mkdir -p Saved/Logs Saved/BCImport
+ME=Saved/play_window
+if [ -f "$ME" ] && [ "$(cat "$ME")" != "$$" ] && kill -0 "$(cat "$ME")" 2>/dev/null && ps -o command= -p "$(cat "$ME")" | grep -q 'Play Grapevine'; then
+	echo; echo "Another window of Play Grapevine is open already and starts the game as soon as it can. You can close this one."; exit 0
+fi
+echo $$ > "$ME"; trap 'rm -f "$ME" Saved/play_first' EXIT
+if pgrep -f "$GAMES" >/dev/null 2>&1; then
+	echo; echo "The game is open already. If you see no game, press Return and I close it for you."
+	while pgrep -f "$GAMES" >/dev/null 2>&1; do
+		if read -r -t 5 answer; then pkill -f "$GAMES"; sleep "${PAUSE:-10}"; pkill -9 -f "$GAMES"; sleep 1; fi
+		[ -t 0 ] || sleep 5
+	done
+fi
+
+# The complete game from before the last update, which "Update and Play.command" puts aside. It counts only with the Unreal it was made with.
+OLD="$PWD/Saved/Old game"
+old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
+start() { # project, log
+	rm -f "$2"; BEGAN=$(date +%s)
+	"$EDITOR" "$1" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$2" >/dev/null 2>&1
+}
+
+BUILT=no; SHOWN=""; ASKED=no; STOPPED=""
+while :; do
+	LACK="$(bash Scripts/complete.sh)"
+	if pgrep -f "$WORK" >/dev/null 2>&1; then
+		if [ -z "$LACK" ] && pgrep -f 'Scripts/by_time\.sh' >/dev/null 2>&1 && ! pgrep -f 'build_mac\.sh|build_steps\.py' >/dev/null 2>&1; then
+			if [ "$ASKED" = no ]; then
+				ASKED=yes; while read -r -t 1 answer; do :; done
+				echo; echo "Grapevine is complete, but your Mac is still making the large map and the app, and the game would stutter beside that. Press Return to stop that and play now, or just wait."
+			fi
+			if read -r -t 10 answer; then
+				for one in $(pgrep -f "$SCRIPTS"); do stop_tree "$one"; done
+				sleep "${PAUSE:-20}"; for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
+				# "Update and Play.command" goes on with it.
+				touch Saved/BCImport/map_stopped
+			fi
+			[ -t 0 ] || sleep 5
+		else
+			[ "$SHOWN" = building ] || { SHOWN=building; echo; echo "Your Mac is still building the game. It starts by itself when everything is there; you can leave this window open.${LACK:+ Still missing: $(in_words "$LACK").}"; }
+			# The import is done and written down, but Unreal does not close by itself: seen before. Three minutes, then it is closed, so that the rest can go on.
+			if [ -n "$(find Saved/BCImport/result.txt -mmin +3 2>/dev/null)" ] && pgrep -f 'UnrealEditor.*build_steps.py' >/dev/null; then echo "The import is finished. Closing Unreal, which did not close by itself."; pkill -9 -f 'UnrealEditor.*build_steps.py'; fi
+			tell; sleep "${BEAT:-10}"
+		fi
+		continue
+	fi
+	[ -n "$LACK" ] || break
+	if old_game; then
+		echo; echo "The newest version is not complete: $(in_words "$LACK") missing. I start the one from before. To finish the newest one, double-click Update and Play.command."
+		start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"
+		echo; echo "The game has ended."; exit 0
+	fi
+	if [ "$BUILT" = yes ] || [ "${BUILD:-1}" = 0 ]; then
+		command -v pbcopy >/dev/null && { echo "Missing: $(in_words "$LACK")"; cat Saved/BCImport/result.txt 2>/dev/null; tail -n 40 Saved/Logs/play_build.txt 2>/dev/null; } | pbcopy
+		echo; echo "This copy of the game is not complete, so I do not start it. Missing: $(in_words "$LACK"). Please go to the chat with Claude and press Command + V."; exit 1
+	fi
+	echo; echo "This copy of the game is not complete. Missing: $(in_words "$LACK"). I make that now, and the game starts by itself afterwards. Unreal opens and closes in between; please leave its window alone."
+	BUILT=yes; SHOWN=building; rm -f Saved/BCImport/second_mac_done Saved/BCImport/progress.txt
+	FOR=grapevine nohup bash Scripts/second_mac.sh > Saved/Logs/play_build.txt 2>&1 < /dev/null &
+	sleep "${BEAT:-10}"
 done
-# Everything that Grapevine needs is made first; then this file appears, and the rest follows while you play.
-FIRST=1
-while [ ! -f "$READY" ] && pgrep -f 'second_mac.sh|by_time.sh' >/dev/null; do
-	# A list of results means that the import is over, also one from before that file existed.
-	grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null && break
-	[ "$FIRST" = 1 ] && { FIRST=0; echo; echo "Your Mac is making what Grapevine needs. The game starts by itself when it is ready."; }
-	tell; sleep 10
-done
-if ! grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null; then echo; echo "DEMO: your Mac is still importing, so some people, cars or sounds can be missing or plain."; fi
-mkdir -p Saved/Logs
+
 # by_time.sh sees this and leaves the computer to the game until it has ended.
-echo $$ > Saved/play_first; trap 'rm -f Saved/play_first' EXIT
-# The code may be newer than what was compiled. The editor cannot be compiled while it imports, so by_time.sh does it right after that.
-old() { local lib; lib="$(ls -t Binaries/Mac/*UnrealEditor-BCLaw.dylib 2>/dev/null | head -1)"; [ -z "$lib" ] || [ Source/BCLaw/Private/BCLawDirector.cpp -nt "$lib" ]; }
-if old; then echo; echo "Waiting until your Mac has finished the import and built the newest version, with police that come in waves. Then the game starts by itself."; fi
-while old || pgrep -f 'build_mac.sh|UnrealBuildTool' >/dev/null; do
-	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || { echo; echo "The newest version was not built. Please tell Claude: \"the newest version was not built\"."; tail -n 5 Saved/Logs/by_time.txt 2>/dev/null; exit 1; }
-	# The import is done and written down, but Unreal does not close by itself: seen before. Three minutes, then it is closed, so that the rest can go on.
-	if [ -n "$(find Saved/BCImport/result.txt -mmin +3 2>/dev/null)" ] && pgrep -f 'UnrealEditor.*build_steps.py' >/dev/null; then echo "The import is finished. Closing Unreal, which did not close by itself."; pkill -9 -f 'UnrealEditor.*build_steps.py'; fi
-	tell; sleep 5
-done
-echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first. What your Mac finishes later appears when you start the game again."
+echo $$ > Saved/play_first
+echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first."
 start "$PWD/BonnieClyde.uproject" "$PWD/Saved/Logs/play.log"
 echo; echo "The game has ended."
 grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log 2>/dev/null | head -5
@@ -86,3 +114,4 @@ if [ $(($(date +%s) - BEGAN)) -lt 300 ] && old_game && { [ ! -s Saved/Logs/play.
 	command -v pbcopy >/dev/null && tail -n 60 Saved/Logs/play.log 2>/dev/null | pbcopy
 	echo; echo "Please go to the chat with Claude and press Command + V, so that the newest version can be mended."
 fi
+exit 0

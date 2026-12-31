@@ -508,6 +508,11 @@ void UBCMinigamePlayerComponent::UpdateControls()
 		Held = Wanted;
 		bHeldControls = bPlaying;
 	}
+	if (IBCPlayerInterface* Holder = Held == EBCMinigameHold::Full ? Cast<IBCPlayerInterface>(Controller) : nullptr)
+	{
+		// Said again in every frame: what is not said again is let go by the controller.
+		Holder->SetInputBlocked(InputSource, true);
+	}
 
 	const float View = bPlaying ? Session->GetView(*this) : 0.f;
 	if (Controller->PlayerCameraManager && (View > 0.f || bViewSet))

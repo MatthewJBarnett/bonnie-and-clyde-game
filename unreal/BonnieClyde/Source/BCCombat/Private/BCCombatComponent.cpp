@@ -1613,6 +1613,23 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	}
 	if (Amount <= 0.01f)
 	{
+		if (!bPlayer && (bBullet || bBlow) && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered))
+		{
+			// The story protects them, but nobody stands there as if nothing had happened.
+			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
+			if (Attacker && Attacker != this && Attacker->GetOwningPlayer())
+			{
+				const FVector Wound = bBullet ? Info.Location : FVector::ZeroVector;
+				if (Attacker->IsLocal())
+				{
+					Attacker->ClientHit_Implementation(false, false, false, Wound);
+				}
+				else
+				{
+					Attacker->ClientHit(false, false, false, Wound);
+				}
+			}
+		}
 		return 0.f;
 	}
 
@@ -1670,7 +1687,7 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 				}
 			}
 		}
-		if (Amount > 3.f && Info.Kind != EBCDamageKind::Fire && Info.Kind != EBCDamageKind::Gas)
+		if ((Amount > 3.f || bBullet || bBlow) && Info.Kind != EBCDamageKind::Fire && Info.Kind != EBCDamageKind::Gas)
 		{
 			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
 		}

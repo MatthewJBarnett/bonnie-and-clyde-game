@@ -98,6 +98,8 @@ private:
 		TArray<FBCParticle> Live;
 		TWeakObjectPtr<UInstancedStaticMeshComponent> Mesh;
 		int32 Limit = 256;
+		/** No material of its own yet. */
+		bool bPlain = false;
 	};
 	struct FLightSlot
 	{

@@ -159,7 +159,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 200.0;
 	}
-	return Step == TEXT("opening") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
+	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course
@@ -320,6 +320,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("cell"))
 	{
 		return Arrest(true);
+	}
+	if (Step == TEXT("shot"))
+	{
+		return Shot();
 	}
 	if (Step == TEXT("save"))
 	{
@@ -1185,6 +1189,168 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 		Note = FString::Printf(TEXT("nobody helped and nothing was paid: hands up, taken after %.0f s, in the cell %.0f s later, out after %.0f s, and walks in the street again after %.0f s in all"),
 			Measured[0], Measured[1], Measured[3], FPlatformTime::Seconds() - StepSince);
 		return EResult::Yes;
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Shot()
+{
+	IBCLawInterface* Law = IBCLawInterface::Get(World());
+	IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(World());
+	const IBCCombatantInterface* Body = IBCCombatantInterface::Get(Me());
+	UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	const APlayerState* Mine = Player()->PlayerState;
+	const IBCLawPlayerInterface* File = Mine ? IBCLawPlayerInterface::Get(Mine) : nullptr;
+	if (!Law || !Combat || !Body || !Screen || !File)
+	{
+		return EResult::Going;
+	}
+	const EBCCustody Custody = Law->GetCustody(Mine);
+	if (Part == 0)
+	{
+		if (const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World()))
+		{
+			if (const FBCPlace* Place = Things->FindPlaceAt(Me()->GetActorLocation(), 100.f))
+			{
+				const FVector Door = Place->GetDoorLocation();
+				Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 900.0, Door);
+			}
+		}
+		Law->SetSuppressed(BCNextCheck::LawReason, false, Mine);
+		Law->SetHeat(Mine, 1.6f);
+		Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		Note = TEXT("the police do not come");
+		Next();
+	}
+	else if (Part == 1)
+	{
+		bool bNear = false;
+		for (TActorIterator<APawn> It(World()); It && !bNear; ++It)
+		{
+			const IBCLawWitnessInterface* Badge = Cast<IBCLawWitnessInterface>(*It);
+			bNear = Badge && Badge->IsLawman() && FVector::Dist(It->GetActorLocation(), Me()->GetActorLocation()) < 8000.0;
+		}
+		if (bNear || Body->GetCondition() == EBCCondition::Down)
+		{
+			FBCDamageInfo Blow;
+			Blow.Amount = 500.f;
+			Blow.Location = Me()->GetActorLocation();
+			Combat->DealDamage(Me(), Blow);
+			Note = TEXT("shot, but not in a cell");
+			Next();
+		}
+	}
+	else if (Part == 2)
+	{
+		// As the page of the bleeding says: hold E.
+		if (Body->GetCondition() == EBCCondition::Down && T() > 1.5 && Count == 0)
+		{
+			Count = 1;
+			Key(EKeys::E, true);
+		}
+		if (Custody == EBCCustody::Jailed)
+		{
+			AllUp();
+			Note = TEXT("in the cell, but cannot walk there");
+			Next();
+			Count = 0;
+			From = Me()->GetActorLocation();
+		}
+	}
+	else if (Part == 3)
+	{
+		// Forwards and back: the cell is small.
+		const int32 Turn = static_cast<int32>(T());
+		if (Turn != Count)
+		{
+			Count = Turn;
+			AllUp();
+			Key(Turn % 4 == 0 ? EKeys::W : Turn % 4 == 1 ? EKeys::S : Turn % 4 == 2 ? EKeys::A : EKeys::D, true);
+		}
+		// The place itself is reached a moment after the word.
+		if (T() < 1.0)
+		{
+			From = Me()->GetActorLocation();
+		}
+		else if (FVector::Dist2D(Me()->GetActorLocation(), From) > 30.0)
+		{
+			AllUp();
+			Measured[0] = T();
+			Note = TEXT("the question does not come");
+			Next();
+		}
+		else if (T() > 12.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 4)
+	{
+		if (Screen->GetPage() == EBCUIPage::Choice && T() > 1.0)
+		{
+			Note = TEXT("Esc does not answer the question");
+			Measured[1] = T();
+			Next();
+		}
+	}
+	else if (Part == 5)
+	{
+		if (T() > 1.0 && Count != -1)
+		{
+			// With the keys, as somebody without a mouse.
+			Count = -1;
+			FSlateApplication& Slate = FSlateApplication::Get();
+			const FKeyEvent Escape(EKeys::Escape, FModifierKeysState(), 0, false, 0, 0);
+			Slate.ProcessKeyDownEvent(Escape);
+			Slate.ProcessKeyUpEvent(Escape);
+		}
+		if (Count == -1 && T() > 3.0)
+		{
+			if (Screen->GetPage() != EBCUIPage::None || File->GetJail().Step == EBCBookStep::Question)
+			{
+				return EResult::No;
+			}
+			Note = TEXT("a page came back after the answer, or the time in the cell does not end");
+			Next();
+			Count = 0;
+		}
+	}
+	else if (Part == 6)
+	{
+		if (Screen->GetPage() != EBCUIPage::None)
+		{
+			return EResult::No;
+		}
+		if (Custody == EBCCustody::Free && T() > 1.0)
+		{
+			Measured[2] = T();
+			Note = TEXT("out of jail, but cannot walk");
+			Next();
+			From = Me()->GetActorLocation();
+		}
+	}
+	else if (Part == 7)
+	{
+		const int32 Turn = static_cast<int32>(T() / 2.0) + 1;
+		if (Turn != Count)
+		{
+			Count = Turn;
+			AllUp();
+			Key(Turn % 4 == 1 ? EKeys::W : Turn % 4 == 2 ? EKeys::S : Turn % 4 == 3 ? EKeys::A : EKeys::D, true);
+		}
+		if (T() < 1.0)
+		{
+			From = Me()->GetActorLocation();
+		}
+		else if (FVector::Dist2D(Me()->GetActorLocation(), From) > 100.0)
+		{
+			AllUp();
+			Law->ClearHeat(Mine);
+			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+			const double Whole = Measured[0] + Measured[1] + Measured[2] + 3.0;
+			Note = FString::Printf(TEXT("shot, walked in the cell after %.0f s, the question came %.0f s later and Esc answered it, and in the street %.0f s after waking up"), Measured[0], Measured[1], Whole);
+			return Whole < 60.0 ? EResult::Yes : EResult::No;
+		}
 	}
 	return EResult::Going;
 }

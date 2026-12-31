@@ -86,8 +86,14 @@ void UBCMissionCinema::Tick(float DeltaTime)
 	}
 	const UBCMissionsComponent* Missions = UBCMissionsComponent::Get(World);
 	const ABCMissionRun* Run = Missions ? Missions->FindRunOf(Player->PlayerState) : nullptr;
-	const bool bView = Run && Run->IsViewer(Player->PlayerState) && Run->Scene.Shots.Num() > 0;
+	// The host ends a scene. When that does not reach us, or never happens, it is over here all the same.
+	const bool bOverdue = Run && Run->Scene.Serial != 0 && Run->GetServerTime() - Run->Scene.Start > Run->Scene.GetLength() + 15.f;
+	const bool bView = Run && Run->IsViewer(Player->PlayerState) && Run->Scene.Shots.Num() > 0 && !bOverdue;
 
+	if (Showing != 0 && bOverdue)
+	{
+		UE_LOG(LogBC, Warning, TEXT("Stuck: scene %d of %s should have ended 15 s ago. Let go."), Showing, *Run->MissionId.ToString());
+	}
 	if (Showing != 0 && (!bView || Run->Scene.Serial != Showing || Run->Serial != ShowingRun))
 	{
 		Close(Player);
@@ -98,6 +104,11 @@ void UBCMissionCinema::Tick(float DeltaTime)
 	}
 	if (Showing != 0)
 	{
+		if (IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player))
+		{
+			// Said again in every frame: what is not said again is let go by the controller.
+			Controls->SetInputBlocked(Source, true);
+		}
 		Film(*Player, *Run, DeltaTime);
 	}
 	// Whoever walks about beside a scene keeps the gun in the coat: nobody shoots into it.

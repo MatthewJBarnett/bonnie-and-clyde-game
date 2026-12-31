@@ -440,7 +440,7 @@ void FBCLawCustody::Answer(FBCOutlaw& Outlaw, EBCJailChoice Choice)
 		Word->Book(Papers);
 	}
 	// Never above the most anybody can get.
-	Outlaw.SentenceLeft = FMath::Clamp(Outlaw.SentenceLeft * Time, 8.f, GetDefault<UBCLawSettings>()->MaxSentence);
+	Outlaw.SentenceLeft = FMath::Clamp(Outlaw.SentenceLeft * Time, 8.f, LongestSentence());
 	Desk.Step = EBCBookStep::Cell;
 	Desk.Left = 0.f;
 }

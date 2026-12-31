@@ -1113,10 +1113,13 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 
 APawn* UBCCrowdSubsystem::PromoteOnRay(const FVector& Start, const FVector& End, float Radius)
 {
-	if (!IsServer())
-	{
-		return nullptr;
-	}
+	FVector Point;
+	const int32 Best = IsServer() ? FindOnRay(Start, End, Radius, Point) : INDEX_NONE;
+	return Best != INDEX_NONE ? Promote(Best) : nullptr;
+}
+
+int32 UBCCrowdSubsystem::FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const
+{
 	const FVector Middle = (Start + End) * 0.5;
 	TArray<int32> Near;
 	FindNear(Middle, static_cast<float>(FVector::Dist(Start, End) * 0.5) + Radius, Near);
@@ -1135,9 +1138,10 @@ APawn* UBCCrowdSubsystem::PromoteOnRay(const FVector& Start, const FVector& End,
 		{
 			BestAlong = Distance;
 			Best = Person;
+			OutPoint = OnRay;
 		}
 	}
-	return Best != INDEX_NONE ? Promote(Best) : nullptr;
+	return Best;
 }
 
 void UBCCrowdSubsystem::PromoteInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople)

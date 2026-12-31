@@ -104,6 +104,8 @@ public:
 	// Server.
 	ABCNPCCharacter* Promote(int32 Person);
 	APawn* PromoteOnRay(const FVector& Start, const FVector& End, float Radius);
+	/** Any machine. The first figure on a line, or INDEX_NONE. */
+	int32 FindOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const;
 	void PromoteInRadius(const FVector& Position, float Radius, int32 Max, TArray<APawn*>& OutPeople);
 	void Demote(ABCNPCCharacter* Character);
 	/** The person will not be on the street for this long. */

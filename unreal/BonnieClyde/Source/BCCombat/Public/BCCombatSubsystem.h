@@ -78,7 +78,8 @@ public:
 
 	/** Time below zero means the present. PathPoint is the hit in the shooter's view of the world; Hit is where that is now. */
 	bool TraceSolid(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FHitResult& Hit, FVector& PathPoint) const;
-	bool TracePeople(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FBCPersonHit& Hit) const;
+	/** bFallen: the dead as well. Bullets strike them, eyes and orders pass over them. */
+	bool TracePeople(const FVector& Start, const FVector& End, double Time, const TArray<AActor*>& Ignore, FBCPersonHit& Hit, bool bFallen = false) const;
 	/** Middle of the chest at that time. */
 	FVector GetChest(const UBCCombatComponent* Person, double Time) const;
 

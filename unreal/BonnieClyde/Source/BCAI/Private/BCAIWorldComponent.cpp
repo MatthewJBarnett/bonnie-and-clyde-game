@@ -329,6 +329,18 @@ void UBCAIWorldComponent::PromoteCrowdInRadius(const FVector& Position, float Ra
 	}
 }
 
+bool UBCAIWorldComponent::FindCrowdOnRay(const FVector& Start, const FVector& End, float Radius, FVector& OutPoint) const
+{
+	const UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
+	return Crowd && Crowd->FindOnRay(Start, End, Radius, OutPoint) != INDEX_NONE;
+}
+
+APawn* UBCAIWorldComponent::PromoteTrafficOnRay(const FVector& Start, const FVector& End)
+{
+	UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>();
+	return Traffic ? Traffic->PromoteOnRay(Start, End) : nullptr;
+}
+
 int32 UBCAIWorldComponent::CountCrowd(const FVector& Position, float Radius) const
 {
 	const UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();

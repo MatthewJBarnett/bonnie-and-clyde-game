@@ -69,6 +69,7 @@ protected:
 	UFUNCTION(Server, Reliable) void ServerRequestCast(FName CastId);
 	UFUNCTION(Server, Reliable) void ServerOrderPartner(EBCPartnerOrder Order, FVector_NetQuantize Place);
 	UFUNCTION(Server, Reliable) void ServerGiveUp();
+	UFUNCTION(Server, Reliable) void ServerLetGo();
 	UFUNCTION(Server, Reliable) void ServerHelpless(EBCHelplessAct Act, FVector_NetQuantizeNormal Direction);
 	UFUNCTION(Server, Reliable) void ServerSpecial();
 	UFUNCTION(Server, Unreliable) void ServerSeatView(uint8 Yaw, uint8 Pitch);
@@ -148,7 +149,11 @@ private:
 	/** Only the owner needs it: everybody else reads the player state's pawn or the party. */
 	UPROPERTY(Replicated) TObjectPtr<ABCCharacter> HomeCharacter;
 
-	TSet<FName> InputBlocks;
+	/** Who keeps the keys from the body, and the seconds since they last said so. */
+	TMap<FName, float> InputBlocks;
+	/** The one guard for all: whoever cannot move or look for ten seconds without a scene, a page, a game or handcuffs as the reason is let go, and the log says by whom they were held. */
+	void WatchStuck(float DeltaTime);
+	float StuckFor = 0.f;
 	TWeakObjectPtr<ABCCharacter> BoundCombat;
 	bool bWalking = false;
 	bool bSprintHeld = false;

@@ -15,6 +15,7 @@
 #include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -179,9 +180,16 @@ FVector UBCCombatComponent::GetAimDirection(FVector& Origin) const
 	FVector Point = Far;
 	World->TraceSolid(Eye, Far, -1.0, Ignore, Solid, Point);
 	FBCPersonHit Body;
-	if (World->TracePeople(Eye, Point, -1.0, Ignore, Body))
+	if (World->TracePeople(Eye, Point, -1.0, Ignore, Body, true))
 	{
 		Point = Body.Location;
+	}
+	// Figures of the crowd stop no trace. Without them the bullet would go from the shoulder to the wall behind, and past whoever stands under the mark.
+	FVector Figure;
+	const IBCAIService* Crowd = Player ? IBCAIService::Get(this) : nullptr;
+	if (Crowd && Crowd->FindCrowdOnRay(Eye, FVector::DistSquared(Eye, Point) > FMath::Square(20000.0) ? Eye + Ahead * 20000.0 : Point, 0.f, Figure))
+	{
+		Point = Figure;
 	}
 	const FVector Line = Point - Origin;
 	// Something right under the muzzle would turn the gun sideways.
@@ -536,10 +544,30 @@ void UBCCombatComponent::Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, ui
 	{
 		if (IBCAIService* People = IBCAIService::Get(this))
 		{
-			// A passer-by who was only a figure in the crowd becomes somebody who can be hit.
-			if (APawn* Real = People->PromoteCrowdOnRay(Origin, Origin + Direction * FMath::Min(Weapon.Range, 20000.f), 60.f))
+			// Passers-by who were only figures in the crowd become somebody who can be hit: all who stand in the line, up to the first wall and a little behind it, not only the nearest one beside it.
+			TArray<AActor*> Mine;
+			GatherIgnored(Mine);
+			FHitResult Wall;
+			FVector End = Origin + Direction * FMath::Min(Weapon.Range, 20000.f);
+			if (World->TraceSolid(Origin, End, -1.0, Mine, Wall, End))
 			{
+				End += Direction * 300.0;
+			}
+			const float Width = FMath::Clamp(static_cast<float>(FVector::Dist(Origin, End)) * FMath::Tan(FMath::DegreesToRadians(Spread)) * 0.5f, 15.f, 60.f);
+			for (int32 Count = 0; Count < 3; ++Count)
+			{
+				APawn* Real = People->PromoteCrowdOnRay(Origin, End, Width);
+				if (!Real)
+				{
+					break;
+				}
 				World->Equip(Cast<ACharacter>(Real));
+			}
+			// The same for a passing car and the driver in it.
+			const APawn* Car = GetOwningPlayer() ? People->PromoteTrafficOnRay(Origin, End) : nullptr;
+			if (const IBCVehicleInterface* Seats = Cast<IBCVehicleInterface>(Car))
+			{
+				World->Equip(Cast<ACharacter>(Seats->GetOccupant(0)));
 			}
 		}
 	}
@@ -696,6 +724,16 @@ void UBCCombatComponent::DealHits(const FBCWeaponDef& Weapon, const TArray<FBCBu
 		if (!Target)
 		{
 			continue;
+		}
+		if (const ACharacter* Fallen = Cast<ACharacter>(Target))
+		{
+			// The dead feel nothing, but a bullet moves them.
+			USkeletalMeshComponent* Body = Fallen->GetMesh();
+			const FName Bone = Body && Body->GetBodyInstance(Tally.Info.Bone) ? Tally.Info.Bone : FName(TEXT("hips"));
+			if (Body && Body->IsSimulatingPhysics(Bone))
+			{
+				Body->AddImpulseAtLocation(Direction * FMath::Max(Weapon.Push, 0.5f) * 2500.0, Tally.Info.Location, Bone);
+			}
 		}
 		const float Dealt = State->DealDamage(Target, Tally.Info);
 		if (Dealt > 0.f && GetOwningPlayer() && Target->IsA<APawn>() && !Target->IsA<ACharacter>())

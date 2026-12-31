@@ -190,6 +190,14 @@ void SBCPage::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime
 	if (bRebuildSoon && FSlateApplication::Get().GetPressedMouseButtons().IsEmpty())
 	{
 		Rebuild();
+		// This runs in the middle of painting. Without a size of its own the new content would be missing for one picture, and the page would blink.
+		ChildSlot.GetWidget()->SlatePrepass(AllottedGeometry.GetAccumulatedLayoutTransform().GetScale());
+		const TSharedPtr<SWidget> Target = bFocusSoon ? FindFocus() : nullptr;
+		if (Target.IsValid())
+		{
+			// The marked line keeps its colour. Tried again in the next picture, in case it could not be reached yet.
+			FSlateApplication::Get().SetAllUserFocus(Target, EFocusCause::SetDirectly);
+		}
 	}
 	else if (bFocusSoon)
 	{

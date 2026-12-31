@@ -41,6 +41,8 @@ public:
 	void SetWeather(float InRain, float InDust) { Rain = InRain; Dust = InDust; }
 	void CloseRoad(const FVector& Position, float Radius, float Seconds);
 	/** See IBCAIService. */
+	/** Server. The first moving picture of a car on a line becomes real. */
+	APawn* PromoteOnRay(const FVector& Start, const FVector& End);
 	void KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching);
 	/** Shots and blasts: drivers put their foot down. */
 	void Frighten(const FVector& Position, float Radius);
@@ -155,7 +157,8 @@ private:
 	bool IsClosed(int32 Lane) const;
 	void MakeReal(const TArray<FBCAIPlayer>& Players);
 	bool WantsReal(const FBCAIPlayer& Player, const FVector& Position, const FVector& Direction, float CarSpeed) const;
-	void PromoteCar(int32 Index);
+	/** The real car, or null when it stays a picture. */
+	APawn* PromoteCar(int32 Index);
 	void PromoteParked(int32 Spot);
 	void ReturnParked(const TArray<FBCAIPlayer>& Players);
 	void UpdateDrivers(float DeltaTime);

@@ -291,6 +291,8 @@ struct BCCORE_API FBCUIChoice
 	UPROPERTY(BlueprintReadWrite, Category = "UI") float TimeLeft = -1.f;
 	/** Somebody else decides: it opens once and does not come back by itself. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bAdvice = false;
+	/** No question but a list of things one may do: it never opens by itself, and its last line closes it. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bOnlyAsked = false;
 	/** False: somebody else decides; the player only watches. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bCanAnswer = true;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") int32 Revision = 0;

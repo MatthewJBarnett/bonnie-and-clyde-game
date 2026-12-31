@@ -3,6 +3,7 @@
 #include "BCCharacter.h"
 #include "BCFeel.h"
 #include "BCInputSubsystem.h"
+#include "BCLog.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerCameraManager.h"
 #include "Camera/PlayerCameraManager.h"
@@ -12,6 +13,7 @@
 #include "EnhancedPlayerInput.h"
 #include "InputActionValue.h"
 #include "InputCoreTypes.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
@@ -235,6 +237,54 @@ void ABCPlayerController::ServerGiveUp_Implementation()
 	}
 }
 
+void ABCPlayerController::ServerLetGo_Implementation()
+{
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	if (HomeCharacter && !HomeCharacter->IsHidden() && SpendRequest() && (!Law || Law->GetCustody(PlayerState) != EBCCustody::Held))
+	{
+		HomeCharacter->LetGo();
+	}
+}
+
+void ABCPlayerController::WatchStuck(float DeltaTime)
+{
+	if (!IsLocalController() || !GetWorld() || GetWorld()->IsPaused())
+	{
+		return;
+	}
+	const float Passed = FMath::Min(DeltaTime, 0.1f);
+	bool bAlive = false;
+	FString Names;
+	for (TPair<FName, float>& Block : InputBlocks)
+	{
+		Block.Value += Passed;
+		bAlive |= Block.Value < 1.f;
+		Names += Block.Key.ToString() + TEXT(" ");
+	}
+	const IBCCombatantInterface* Combatant = GetCombatant();
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	const bool bReason = !HomeCharacter || HomeCharacter->IsHidden() || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Combatant->IsBeingHeld()
+		|| (Law && Law->GetCustody(PlayerState) == EBCCustody::Held);
+	const FString Body = bReason ? FString() : HomeCharacter->WhatHolds();
+	StuckFor = !bAlive && (InputBlocks.Num() > 0 || !Body.IsEmpty()) ? StuckFor + Passed : 0.f;
+	if (StuckFor < 10.f)
+	{
+		return;
+	}
+	StuckFor = 0.f;
+	UE_LOG(LogBC, Warning, TEXT("Stuck: nothing moved for 10 s. The keys were held by: %s. The body was held by: %s. Let go."), Names.IsEmpty() ? TEXT("nobody") : *Names, Body.IsEmpty() ? TEXT("nobody") : *Body);
+	InputBlocks.Reset();
+	if (!Body.IsEmpty())
+	{
+		SetCameraOverride(nullptr, 0.3f);
+		HomeCharacter->LetGo();
+		if (!HasAuthority())
+		{
+			ServerLetGo();
+		}
+	}
+}
+
 void ABCPlayerController::ServerSeatView_Implementation(uint8 Yaw, uint8 Pitch)
 {
 	if (HomeCharacter && HomeCharacter->GetSeat().Vehicle)
@@ -344,9 +394,14 @@ void ABCPlayerController::UpdateContexts()
 
 void ABCPlayerController::SetInputBlocked(FName Source, bool bBlocked)
 {
+	if (float* Silent = bBlocked ? InputBlocks.Find(Source) : nullptr)
+	{
+		*Silent = 0.f;
+		return;
+	}
 	if (bBlocked)
 	{
-		InputBlocks.Add(Source);
+		InputBlocks.Add(Source, 0.f);
 		OnMeleeStop();
 		OnInteractStop();
 		MeleeHeld = HolsterHeld = -1.f;
@@ -367,6 +422,7 @@ IBCCombatantInterface* ABCPlayerController::GetCombatant() const
 void ABCPlayerController::PlayerTick(float DeltaTime)
 {
 	UpdateContexts();
+	WatchStuck(DeltaTime);
 	ReadSettings(DeltaTime);
 	if (!bLookedThisFrame)
 	{

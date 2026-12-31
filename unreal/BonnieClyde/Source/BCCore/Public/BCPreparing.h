@@ -1,0 +1,53 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class ACameraActor;
+class APlayerController;
+class UWorld;
+
+/** What the program still has to make or fetch before it runs evenly. */
+struct BCCORE_API FBCPending
+{
+	int32 Shaders = 0;
+	int32 Assets = 0;
+	int32 Files = 0;
+	int32 Plants = 0;
+
+	static FBCPending Now(const UWorld* World);
+	int32 Sum() const { return Shaders + Assets + Files + Plants; }
+	/** "312 shaders, 4 models"; empty when there is nothing. */
+	FString Describe() const;
+	/** Chip, memory, level of the picture, what the frame keeper has taken away, and heavy programs beside the game. For a report. */
+	static FString DescribeMachine();
+};
+
+/**
+ * Before the first page of a start: a camera goes from house to house behind the black screen, and at each place waits until everything that is seen there has been made.
+ * What Unreal prepares at first sight, shaders and models above all, then does not stop the game later. When nothing has to be made it is over in three seconds.
+ */
+class BCCORE_API FBCPreparing
+{
+public:
+	/** Every frame. True when it is done. */
+	bool Step(APlayerController& Player);
+	/** Gives the camera back. */
+	void Finish(APlayerController* Player);
+	/** "Preparing the town, 3 minutes left". */
+	const FString& GetText() const { return Text; }
+
+private:
+	void Choose(const APlayerController& Player);
+	void Show();
+
+	TArray<FTransform> Views;
+	TWeakObjectPtr<ACameraActor> Camera;
+	FString Text;
+	int32 At = INDEX_NONE;
+	double Began = 0.0;
+	double Since = 0.0;
+	double Last = 0.0;
+	/** The last time that something was still being made here, or a frame was long. */
+	double Restless = 0.0;
+	bool bHadWork = false;
+};

@@ -14,6 +14,8 @@ namespace
 {
 	const FName ArrestQuestion = TEXT("law_arrest");
 	const FName JailQuestion = TEXT("law_jail");
+	/** Not a question: what one may do in the cell. It is there for whoever asks for it, and in nobody's way. */
+	const FName CellList = TEXT("law_cell");
 
 	const UBCLawPlayerComponent* LawOf(const APlayerController* Player)
 	{
@@ -195,16 +197,23 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 	}
 	if (Mine->Custody == EBCCustody::Jailed)
 	{
+		const FBCJailState& Cell = Mine->Jail;
+		if (Cell.Step != EBCBookStep::Cell && Cell.Step != EBCBookStep::Question)
+		{
+			// The search, the photograph and the fingers: nothing to answer, so nothing that stands in the way.
+			return false;
+		}
 		TArray<EBCJailChoice> Rows;
 		JailRows(*Mine, Rows, Out.Options);
-		Out.Id = JailQuestion;
-		const FBCJailState& Cell = Mine->Jail;
+		Out.Id = Cell.Step == EBCBookStep::Cell ? CellList : JailQuestion;
+		Out.bOnlyAsked = Cell.Step == EBCBookStep::Cell;
 		const int32 Steps = FMath::Max(0, FMath::CeilToInt32(Cell.NextRound - Now));
 		Out.TimeLeft = FMath::Max(0.f, Cell.ReleaseTime - Now);
 		if (Cell.Step != EBCBookStep::Cell)
 		{
 			Out.Speaker = TEXT("At the desk");
 			Out.Question = Cell.Words;
+			Out.TimeLeft = FMath::Max(0.f, Cell.AskUntil - Now);
 			// A new question for each step, so that a key meant for the last one does not answer this one.
 			Out.Revision = 1000 + static_cast<int32>(Cell.Step);
 			return true;
@@ -220,13 +229,37 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 
 bool UBCLawStateComponent::RunUIAction(APlayerController* Player, FName Action, FName Id, int32 Amount)
 {
-	if (Action != TEXT("choice.pick") || (Id != ArrestQuestion && Id != JailQuestion))
+	const bool bLeave = Action == TEXT("choice.leave");
+	if ((!bLeave && Action != TEXT("choice.pick")) || (Id != ArrestQuestion && Id != JailQuestion && Id != CellList))
 	{
 		return false;
 	}
 	UBCLawPlayerComponent* Mine = const_cast<UBCLawPlayerComponent*>(LawOf(Player));
 	if (!Mine)
 	{
+		return true;
+	}
+	if (bLeave)
+	{
+		// Put away with Esc: the answer that costs nothing, or the same question would come back again and again.
+		if (Id == ArrestQuestion)
+		{
+			Mine->RequestArrestChoice(EBCArrestChoice::GoQuietly);
+		}
+		else if (Id == JailQuestion && Mine->Jail.Step == EBCBookStep::Question)
+		{
+			Mine->RequestJailChoice(EBCJailChoice::KeepSilent);
+		}
+		else if (Id == CellList && Mine->Jail.bWindow)
+		{
+			// Down from the window, or they would walk about without seeing where.
+			Mine->RequestJailChoice(EBCJailChoice::Window);
+		}
+		return true;
+	}
+	if ((Id == JailQuestion && Mine->Jail.Step != EBCBookStep::Question) || (Id == CellList && Mine->Jail.Step != EBCBookStep::Cell))
+	{
+		// Meant for the page before this one.
 		return true;
 	}
 	TArray<FString> Texts;

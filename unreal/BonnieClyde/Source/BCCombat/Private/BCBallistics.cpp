@@ -243,7 +243,7 @@ void FBCBallistics::Trace(const UBCCombatSubsystem& World, const FVector& Start,
 		FVector SolidPoint;
 		const bool bSolid = World.TraceSolid(Position, End, Time, Ignore, Solid, SolidPoint);
 		FBCPersonHit Body;
-		const bool bBody = World.TracePeople(Position, bSolid ? SolidPoint : End, Time, Ignore, Body);
+		const bool bBody = World.TracePeople(Position, bSolid ? SolidPoint : End, Time, Ignore, Body, true);
 
 		if (bBody)
 		{

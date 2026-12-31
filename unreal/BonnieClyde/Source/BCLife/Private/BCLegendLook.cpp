@@ -150,6 +150,11 @@ void ABCLegendLookScene::Tick(float DeltaSeconds)
 		Finish();
 		return;
 	}
+	if (IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Viewer))
+	{
+		// Said again in every frame: what is not said again is let go by the controller.
+		Controls->SetInputBlocked(LookSource, true);
+	}
 	const float Before = Left;
 	Left -= DeltaSeconds;
 	UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Viewer);

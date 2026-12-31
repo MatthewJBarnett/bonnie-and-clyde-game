@@ -220,6 +220,8 @@ struct BCCORE_API FBCJailState
 	/** Server time when the turnkey next walks past. Hands off the lock by then. */
 	UPROPERTY(BlueprintReadOnly, Category = "Law") float NextRound = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Law") EBCBookStep Step = EBCBookStep::Cell;
+	/** Server time at which silence is taken for an answer. */
+	UPROPERTY(BlueprintReadOnly, Category = "Law") float AskUntil = 0.f;
 	/** What was said last. Only the prisoner gets this. */
 	UPROPERTY(BlueprintReadOnly, Category = "Law") FString Words;
 	/** What there is to say: names of places and of a person. Empty when there is nothing of the kind. */

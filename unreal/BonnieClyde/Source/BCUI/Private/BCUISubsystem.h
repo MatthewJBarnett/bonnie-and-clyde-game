@@ -139,6 +139,9 @@ struct FBCHudData
 	float Revive = 0.f;
 	bool bBeingHeld = false;
 	EBCCustody Custody = EBCCustody::Free;
+	/** In jail: seconds, and the fine in cents. */
+	float JailLeft = 0.f;
+	int32 JailFine = 0;
 
 	FName Weapon;
 	bool bHolstered = true;
@@ -337,6 +340,9 @@ private:
 	void Poll();
 	/** Which question the page shows now. */
 	void AskChoice();
+	/** Every frame: tells the controller who still holds the keys, and ends a black screen that nobody ends. */
+	void WatchBlocks(float DeltaTime);
+	float BlackFor = 0.f;
 	void PollPages();
 	void Gather(float DeltaTime);
 	void GatherCrew();

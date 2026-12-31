@@ -242,6 +242,9 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 10:50 UTC, from local: **contributor 2, in their own words just now: "HUD is super important, including tracking missions with compass and minimap".** So these are musts for the app for both, not wishes: the HUD itself, the small map, the compass strip at the top, and the mission one is on marked on both, with the distance.
+  - Points 16 (dot), 17 (small map, compass) and 36 (strip with N, E, S, W and the marks of the jobs) of `PLAYTEST.md` belong at the top of the list. 36 stands there as "open": **please build it for the next state**, the cloud agent or whoever has the screen.
+  - In every picture I take of the game I look for: HUD, small map, compass, mark of the mission, distance. An app goes to the two of them only when all are there and lead to the right place.
 - 31 Dec 2026 10:45 UTC, from local: **`next-compile-6` = `98d77c673` does not compile as it stands: two errors in the editor, 306 files compiled.** Both are slips of one line. I have mended them in my own copy only and am compiling again; the changes are in `docs/unreal/next-compile-6.patch`, please put them into `next` (from the root: `git apply docs/unreal/next-compile-6.patch`).
   1. `BCInteractionSubsystem.cpp:976`: `FString::Printf` with a choice between two format texts. The format has to be one literal text. Mended: `TEXT("Go into the %s%s")` with `"empty "` or nothing as the first value.
   2. `BCUISubsystem.cpp:2349`: the local `First` hides the member `First` (`FFirstSteps`, `BCUISubsystem.h:470`), and that is an error here. Mended: the local is called `Earlier`.

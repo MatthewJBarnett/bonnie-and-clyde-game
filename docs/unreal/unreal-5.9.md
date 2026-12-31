@@ -1,4 +1,6 @@
 # Building with Unreal 5.9
+
+**31 December 2026: the editor compiles with 5.9 and Xcode 27.3 without an error.** Not yet known: the game target, assets by Python, the maps, the app.
 For whoever builds on a computer with 5.9 (first: Matthew's Mac). The code must keep compiling with 5.8.2, which contributor 2 uses. **Nothing here has been compiled with 5.9 yet.** Written 31 December 2026 without the engine.
 
 Marks: **C** = in Epic's pages. **R** = reported by other projects or in Epic's forum, read as search summaries only. **G** = our guess.

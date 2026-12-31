@@ -609,7 +609,7 @@ void ABCPokerGame::LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameIn
 		if (Input.bPrimaryPressed)
 		{
 			const int32 Bit = 1 << Me.Picked;
-			if ((Me.Mask & Bit) != 0 || FMath::CountBits(static_cast<uint64>(Me.Mask)) < 3)
+			if ((Me.Mask & Bit) != 0 || FMath::CountBits64(static_cast<uint64>(Me.Mask)) < 3)
 			{
 				Me.Mask ^= Bit;
 				if (UBCMinigameSynth* Sound = GetSynth())

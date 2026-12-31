@@ -218,7 +218,7 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 		// The first scene opens under the name of the chapter, which has the date with it: one card, not two.
 		if (bJustBegun && bQuietOne)
 		{
-			UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS 1933"), FString(), 4.f);
+			UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS"), TEXT("1933"), 4.f);
 		}
 		else if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty() && !BCTestMap::IsTownGame(World))
 		{

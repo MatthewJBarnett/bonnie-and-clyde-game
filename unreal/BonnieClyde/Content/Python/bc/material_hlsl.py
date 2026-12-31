@@ -537,8 +537,8 @@ if (Place < 0.5)
 else if (Place < 1.5)
 {
 	// Soil trodden and blown onto the pavement, most of it along the road.
-	// Layer C has no picture on a pavement: its amount says how near the edge towards the houses is (bc/slice.py, walks). Earth creeps over that edge, in tongues.
-	float inner = smoothstep(0.62, 1.0, C + (patch.b - 0.5) * 0.5 + (fine.g - 0.5) * 0.16) * step(0.001, C);
+	// Layer C has no picture on a pavement: its amount falls from 0.9 at the kerb to 0.1 at the edge towards the houses (bc/slice.py, walks); 0 and 1 mean that nobody said. Earth creeps over that edge, in tongues.
+	float inner = smoothstep(0.62, 1.0, (0.9 - C) / 0.8 + (patch.b - 0.5) * 0.5 + (fine.g - 0.5) * 0.16) * step(0.05, C);
 	b = lerp(b, saturate(1.5 * smoothstep(0.75, 0.0, away + (patch.g - 0.5) * 0.8) + 1.4 * inner + 0.5 * smoothstep(0.7, 1.0, patch.r)), on);
 	c = 0;
 }

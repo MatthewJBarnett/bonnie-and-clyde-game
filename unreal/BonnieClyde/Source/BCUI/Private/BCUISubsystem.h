@@ -265,6 +265,8 @@ struct FBCHudData
 	FVector Way3 = FVector::ZeroVector;
 	/** 1 when nobody has got on for a while, and fades: the mark and the route light up once. */
 	float WayPulse = 0.f;
+	/** Seconds that a scene still says how it is skipped. */
+	float SkipShown = 0.f;
 	/** Seconds that the small sign for saving still turns. */
 	float Saving = 0.f;
 	TArray<FBCBlip> Blips;
@@ -575,6 +577,9 @@ private:
 		int32 Lines = 0;
 		/** One store has been robbed, or one has left town: the goal "Rob a store" does not come again. */
 		bool bStoreDone = false;
+		/** The job that is going on, and those that the player walked away from. */
+		FName Job;
+		TSet<FName> Left;
 		/** The store that has the mark, so that it does not jump from door to door. */
 		FVector StoreAt = FVector::ZeroVector;
 		/** Jobs that were pointed out in this world. */

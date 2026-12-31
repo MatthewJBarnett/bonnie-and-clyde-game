@@ -1990,6 +1990,13 @@ void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 	}
 	// Said to this player's face: an answer, a clerk, an officer. As large as the story, long enough to read, and also for whoever has switched off what other people say.
 	const FVector There = Event.Instigator->GetActorLocation();
+	const APlayerController* Mine = GetController();
+	// What one has asked for goes before everything else that is said.
+	if (Mine && Mine->GetPawn() && Person->GetLastAsker() == Mine->GetPawn())
+	{
+		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), FMath::Max(2.8f, 1.6f + 0.065f * Person->GetLastLine().Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f, Event.Instigator.Get(), false);
+		return;
+	}
 	if (FVector::DistSquared(There, Hud.Place) < FMath::Square(450.0) && FMath::Abs(SideOf(Hud.Place, Hud.ViewYaw, There)) < 50.f
 		&& !Subtitles.ContainsByPredicate([&Event](const FBCSubtitleLine& Line) { return !Line.bAmbient && Line.Actor.Get() != Event.Instigator; }))
 	{
@@ -2621,6 +2628,15 @@ void UBCUISubsystem::AddSign(const FVector& World, FName Icon, const FString& Te
 	Hud.Signs.Add(Sign);
 }
 
+namespace
+{
+	/** Somebody or something that the running job wants stopped. */
+	bool IsFoe(const FBCUIMarker& Marker)
+	{
+		return Marker.Kind == TEXT("danger") && Marker.Id.ToString().StartsWith(TEXT("run"));
+	}
+}
+
 void UBCUISubsystem::GatherSigns()
 {
 	Hud.Signs.Reset();
@@ -2650,6 +2666,14 @@ void UBCUISubsystem::GatherSigns()
 	{
 		// What a friend points at.
 		AddSign(Mark.Position + FVector(0.0, 0.0, 40.0), PingIcons[FMath::Clamp(static_cast<int32>(Mark.Kind), 0, 3)], FString(), FString(), BCStyle::FriendBlue, true, FMath::Clamp((PingLife - Mark.Age) / 1.5f, 0.f, 1.f), -1.f);
+	}
+	for (const FBCUIMarker& Marker : Hud.Markers)
+	{
+		if (IsFoe(Marker))
+		{
+			// Those whom the job wants stopped: each has a red mark until they are out.
+			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), TEXT("i_way"), FString(), FString(), BCStyle::EnemyRed, true, Hud.bAiming ? 0.6f : 1.f, -1.f);
+		}
 	}
 	if (Hud.bWay)
 	{
@@ -2752,6 +2776,13 @@ void UBCUISubsystem::GatherStrip()
 			Add(Blip.Actor->GetActorLocation(), TEXT("i_police"), BCStyle::PoliceBlink(true), 24.f, false);
 		}
 	}
+	for (const FBCUIMarker& Marker : Hud.Markers)
+	{
+		if (IsFoe(Marker))
+		{
+			Add(Marker.Position, TEXT("i_goal"), BCStyle::EnemyRed, 22.f, false);
+		}
+	}
 	if (Hud.bWay)
 	{
 		Add(Hud.Way3, TEXT("i_goal"), FLinearColor::White, 28.f, true);
@@ -2790,10 +2821,20 @@ void UBCUISubsystem::GatherBlips(float DeltaTime)
 		Blip.Actor = Who;
 		Blip.Kind = Kind;
 	};
+	TSet<const AActor*> Foes;
+	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
+	{
+		if (const AActor* Foe = IsFoe(Hud.Markers[Index]) && MarkerActors.IsValidIndex(Index) ? MarkerActors[Index].Get() : nullptr)
+		{
+			// Red from the beginning, not only once they shoot.
+			Foes.Add(Foe);
+			Add(Foe, FBCBlip::EKind::Enemy);
+		}
+	}
 	for (TActorIterator<APawn> It(GetPlayWorld()); It; ++It)
 	{
 		const APawn* Pawn = *It;
-		if (Pawn == Me || FVector::DistSquared2D(Pawn->GetActorLocation(), Hud.Place) > FMath::Square(20000.0))
+		if (Pawn == Me || Foes.Contains(Pawn) || FVector::DistSquared2D(Pawn->GetActorLocation(), Hud.Place) > FMath::Square(20000.0))
 		{
 			continue;
 		}
@@ -2845,6 +2886,19 @@ void UBCUISubsystem::AddStoreGoal()
 	{
 		return;
 	}
+	if (const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World))
+	{
+		FBCMissionView View;
+		const FName Job = Work->GetMissionView(GetLocalState(), View) && !View.bEncounter ? View.Id : FName();
+		if (Job != First.Job)
+		{
+			if (!First.Job.IsNone() && !Work->IsMissionDone(First.Job))
+			{
+				First.Left.Add(First.Job);
+			}
+			First.Job = Job;
+		}
+	}
 	const FName Bank(TEXT("grapevine_bank"));
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
 	const FBCLocation* Middle = Data ? Data->FindLocation(Bank) : nullptr;
@@ -2855,6 +2909,11 @@ void UBCUISubsystem::AddStoreGoal()
 	if (First.bStoreDone || Hud.Hunt > 0 || Hud.Tills.IsEmpty() || bMission || GetWaypoint(Own))
 	{
 		// First one gets away; at night all stores are closed. A job that is going on, and a mark of one's own, come first.
+		return;
+	}
+	if (Hud.Markers.ContainsByPredicate([this](const FBCUIMarker& Marker) { return !Marker.Card.Title.IsEmpty() && Marker.Card.WhyNot.IsEmpty() && !First.Left.Contains(Marker.Id); }))
+	{
+		// Somebody has a job that can be had now. Never two things at once: the stores come after it, or once the player has walked away from it.
 		return;
 	}
 	if (!Hud.Tills.ContainsByPredicate([this](const FBCShopSign& Till) { return Till.Place.Equals(First.StoreAt, 10.0); }))
@@ -3273,6 +3332,8 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 	Hud.HitAge += DeltaTime;
 	Hud.ObjectiveShown = FMath::Max(0.f, Hud.ObjectiveShown - DeltaTime);
 	Hud.MoneyShown = FMath::Max(0.f, Hud.MoneyShown - DeltaTime);
+	const APlayerController* Hands = GetController();
+	Hud.SkipShown = Hud.Letterbox > 0.99f && Hands && Hands->IsInputKeyDown(EKeys::AnyKey) ? 2.f : FMath::Max(0.f, Hud.SkipShown - DeltaTime);
 	Hud.RefusalLife = FMath::Max(0.f, Hud.RefusalLife - DeltaTime);
 	ChoiceAgain -= DeltaTime;
 	for (FBCHurtMark& Hurt : Hud.Hurts)

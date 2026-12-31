@@ -43,6 +43,8 @@ struct FBCNPCSpeech
 	UPROPERTY() float Time = -100.f;
 	/** Kind of voice. None: too many talk at once, the line can only be read. The server decides, so that it is the same for everybody. */
 	UPROPERTY() FName Voice;
+	/** Whoever has asked for it with the key. */
+	UPROPERTY() TObjectPtr<APawn> To;
 };
 
 /** What they are shown doing: a pastime that goes on, or their half of a scene for two. */
@@ -159,6 +161,9 @@ public:
 	virtual bool SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer = false) override;
 	virtual FString GetLastLine() const override { return Speech.Line; }
 	virtual FName GetLastVoice() const override { return Speech.Voice; }
+	virtual const APawn* GetLastAsker() const override { return Speech.To; }
+	/** Server. The next line, if it comes at once, is the answer to this player: always with a voice, and before whatever else is said near by. */
+	void AnswerTo(APawn* By);
 	/** Server. Sex, age and trade as one of the kinds of BCVoiceLines::FindKind. Companions have their own name. */
 	FName GetVoiceKind() const;
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
@@ -260,6 +265,10 @@ private:
 	bool bWaitsForGround = false;
 	void MarkTaken(uint8 Bits);
 	int32 PurseCents() const;
+	TWeakObjectPtr<APawn> WhoAsked;
+	double AskedAt = -10.0;
+	/** Their answer to this player can still be heard. */
+	bool IsAnswering(const APawn* By) const;
 	bool MayThrowWallet(const APawn* By) const;
 	/** On the ground, a metre before whoever holds the gun when they are close; never behind a wall, on a roof, on a counter or under a car. */
 	FVector WalletPlace(const APawn* By) const;

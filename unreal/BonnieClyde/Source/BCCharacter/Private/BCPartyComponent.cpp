@@ -266,7 +266,8 @@ ABCCharacter* UBCPartyComponent::SpawnPartner(ABCCharacter* Leader, FName CastId
 	{
 		return nullptr;
 	}
-	const FVector Behind = Leader->GetActorLocation() - Leader->GetActorForwardVector() * 170.0 + Leader->GetActorRightVector() * 110.0 + FVector(0.0, 0.0, 10.0);
+	// Where they also stand later, see ABCPartnerController::PlaceBeside.
+	const FVector Behind = Leader->GetActorLocation() - Leader->GetActorForwardVector() * 90.0 - Leader->GetActorRightVector() * 230.0 + FVector(0.0, 0.0, 10.0);
 	FActorSpawnParameters Parameters;
 	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 	ABCCharacter* Person = GetWorld()->SpawnActor<ABCCharacter>(Leader->GetClass(), Behind, FRotator(0.0, Leader->GetActorRotation().Yaw, 0.0), Parameters);

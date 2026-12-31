@@ -245,7 +245,7 @@ void UBCMissionPlayerComponent::ClientTownTitle_Implementation()
 {
 	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetOwner()))
 	{
-		UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS 1933"), FString(), 4.f);
+		UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS"), TEXT("1933"), 4.f);
 	}
 }
 

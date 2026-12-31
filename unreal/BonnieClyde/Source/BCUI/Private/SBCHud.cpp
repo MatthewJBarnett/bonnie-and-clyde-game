@@ -156,13 +156,14 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		const float Bar = Size.Y * 0.105f * Hud.Letterbox;
 		P.Box(FVector2f::ZeroVector, FVector2f(Size.X, Bar), FLinearColor::Black);
 		P.Box(FVector2f(0.f, Size.Y - Bar), FVector2f(Size.X, Bar), FLinearColor::Black);
-		if (Hud.Letterbox > 0.99f && Hud.Prompts.Num() > 0)
+		const FBCUIPrompt* Skip = Hud.Letterbox > 0.99f && Hud.Prompts.Num() > 0 ? &Hud.Prompts[0] : nullptr;
+		if (Skip && (Hud.SkipShown > 0.f || Skip->Progress >= 0.f || !Skip->bEnabled || !Skip->Detail.IsEmpty()))
 		{
-			// During a scene only: skip it, and how many want to.
-			const FBCUIPrompt& Skip = Hud.Prompts[0];
-			const FString Words = Skip.Detail.IsEmpty() ? Skip.Text : Skip.Text + TEXT("  ") + Skip.Detail;
-			const float Width = P.Text(Words, FVector2f(Size.X - 40.f, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Text, 14.f), Cream, 1.f);
-			P.Text((Skip.bHold ? TEXT("Hold [") : TEXT("[")) + Owner->GetKeyLabel(Skip.InputAction) + TEXT("]"), FVector2f(Size.X - 52.f - Width, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Bold, 14.f), Cream, 1.f);
+			// Small, and only for somebody who presses a key: the picture belongs to the scene. With friends also how many want to.
+			FString Words = Skip->bEnabled ? (Skip->bHold ? TEXT("Hold ") : TEXT("Press ")) + Owner->GetKeyLabel(Skip->InputAction) + TEXT(" to skip") : Skip->Text;
+			Words += Skip->Detail.IsEmpty() ? FString() : TEXT("  ") + Skip->Detail;
+			const FSlateFontInfo Letters = Font(EFace::Text, 15.f);
+			P.Text(Words, FVector2f(Size.X - 40.f, Size.Y - (Bar + Measure(Words, Letters).Y) * 0.5f), Letters, Cream, 1.f);
 		}
 	}
 	PaintCards(P, Size);
@@ -705,12 +706,18 @@ void SBCInstruments::PaintCards(FBCPainter& P, const FVector2f& Size) const
 	P.Opacity = Show(Hud.TitleAge, Hud.TitleLife);
 	const FSlateFontInfo Big = Font(EFace::Head, 58.f);
 	const FVector2f Words = Measure(Hud.TitleText, Big);
-	const FVector2f C(Size.X * 0.5f, Size.Y * 0.34f);
-	P.Image(Brush(TEXT("glow")), C - FVector2f(Words.X, 190.f), FVector2f(Words.X * 2.f, 380.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
+	// In a scene higher up, over the roofs.
+	const FVector2f C(Size.X * 0.5f, Size.Y * (Hud.Letterbox > 0.5f ? 0.22f : 0.34f));
 	P.Text(Hud.TitleText, C - FVector2f(0.f, Words.Y * 0.5f), Big, Cream, 0.5f, true);
 	const float Half = FMath::Min(Words.X * 0.5f, 260.f);
 	P.Box(C + FVector2f(-Half, Words.Y * 0.5f + 2.f), FVector2f(Half * 2.f, 3.f), Cream);
 	P.Box(C + FVector2f(-Half, Words.Y * 0.5f + 8.f), FVector2f(Half * 2.f, 1.f), Cream);
+	const bool bPaid = Hud.TitleSub.StartsWith(TEXT("+"));
+	if (bPaid || Hud.TitleSub.IsNumeric())
+	{
+		// The money of a job that is done, or the year. No other second line.
+		P.Text(Hud.TitleSub, C + FVector2f(0.f, Words.Y * 0.5f + 16.f), Font(EFace::Head, bPaid ? 50.f : 38.f), bPaid ? FLinearColor(0.22f, 0.62f, 0.16f) : Cream, 0.5f, true);
+	}
 	P.Opacity = 1.f;
 }
 

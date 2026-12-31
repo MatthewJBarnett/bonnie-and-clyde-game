@@ -279,6 +279,8 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		First.Told = World;
 		First.Lines = 0;
 		First.bStoreDone = false;
+		First.Job = NAME_None;
+		First.Left.Reset();
 		First.Played = 0.f;
 		First.Jobs.Reset();
 		First.NextIdea = 0.f;
@@ -343,6 +345,14 @@ bool UBCUISubsystem::SayWhatElse()
 			Point(Spot->Position);
 		}
 	};
+	if (Hud.JobOf != INDEX_NONE && !(Hud.Markers.IsValidIndex(Hud.GoalOf) && Hud.Markers[Hud.GoalOf].Id == TEXT("run_store")))
+	{
+		// The goal says who has a job. Advice about stores, cars or loot beside it would be a second thing to do. Only who has walked into a store learns how one robs it.
+		const UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(World);
+		const FBCPlace* Inside = Houses ? Houses->FindPlaceAt(Hud.Place, 0.f) : nullptr;
+		return Inside && Hud.Tills.ContainsByPredicate([Inside](const FBCShopSign& Till) { return Till.Place.Equals(Inside->GetDoorLocation(), 10.0); })
+			&& Tell(TEXT("gv_shops"), TEXT("To rob a store, aim at the clerk with {Aim}."));
+	}
 	if (FVector::Dist2D(Bank->Position, Hud.Place) < 15000.0)
 	{
 		if (Tell(TEXT("gv_shops"), TEXT("To rob a store, aim at the clerk with {Aim}.")))
@@ -378,7 +388,6 @@ bool UBCUISubsystem::SayWhatElse()
 			}
 		}
 	}
-	const FName Big = BCTestMap::GetSliceMission(World);
 	const IBCWalletInterface* Wallet = IBCWalletInterface::Get(GetLocalState());
 	const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World);
 	static const TArray<FBCItemStack> Nothing;
@@ -390,18 +399,6 @@ bool UBCUISubsystem::SayWhatElse()
 			Flag(TEXT("west_dallas_scrap"));
 			return true;
 		}
-	}
-	// One job after the other. Said once in each game, also to those who know all the rest.
-	for (const FBCUIMarker& Job : Hud.Markers)
-	{
-		if (Job.Card.Title.IsEmpty() || Job.Id == Big || !Job.bEdge || First.Jobs.Contains(Job.Id))
-		{
-			continue;
-		}
-		First.Jobs.Add(Job.Id);
-		PutHint(TEXT("gv_next"), FString::Printf(TEXT("%s has a job for you. {Journal} shows it."), *Job.Card.Giver), 9.f);
-		First.NextIdea = 90.f;
-		return true;
 	}
 	// No word of the bed: it stands in West Dallas, and nothing here needs it (docs/unreal/INTUITIVE.md, 125).
 	return false;

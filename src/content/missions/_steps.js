@@ -101,7 +101,7 @@ export const STEPS={
   // Short, like the bank: Opal, the camp, the man who hires, his car, the men with the soap pistols, the deputies, Opal. No question, no sneaking, no clock, and nobody speaks of Mr. Gentry, who is not met.
   // The second job of the town: three goals, all in Main Street. Opal Reeves waits behind the newspaper: from there nobody sees the men come to the bank.
   // Left out whole: the camp, following Crisp, and every line that speaks of the camp, the camera or eleven o'clock. Not played yet.
-  town:{info:{minutes:4,pays:'$100'},rewards:{money:100,sympathy:4,fame:4},epilogue:'',giver:{name:'Opal Reeves',preset:'woman_town',location:BEHIND_PAPER,resident:'opal_reeves'},stages:({S,F,without})=>{
+  town:{title:'The fake deputies',info:{minutes:4,pays:'$100'},rewards:{money:100,sympathy:4,fame:4},epilogue:'',giver:{name:'Opal Reeves',preset:'woman_town',location:BEHIND_PAPER,resident:'opal_reeves'},stages:({S,F,without})=>{
    const opal=S('"The police have shot three men').spawn.map(q=>({...q,at:BEHIND_PAPER,behavior:'scripted'})),bank=(right,out,o)=>({at:F('grapevine_bank',right,out),...o});
    const men=[...S('Find *Cap Purdy*').spawn,...S('"Hold these pistols.').spawn],man=(key,right,out,heading)=>({...men.find(q=>q.key===key),...bank(right,out,{heading})});
    const scene=S('"Hold these pistols.').shots.flatMap(q=>q.lines),said=who=>scene.find(q=>q[0]===who),dead=[{dead:'finn'},{dead:'teddy'}],goal='Photograph the *fake deputies*';

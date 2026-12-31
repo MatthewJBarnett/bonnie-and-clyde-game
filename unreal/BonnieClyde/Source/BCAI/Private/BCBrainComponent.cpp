@@ -1096,6 +1096,7 @@ void UBCBrainComponent::TickSit(float DeltaTime)
 void UBCBrainComponent::OnTalkedTo(APawn* By)
 {
 	TalkPartner = By;
+	Person->AnswerTo(By);
 	TalkUntil = Now() + 7.f;
 	Talks = Now() - TalkedAt > 120.f ? 1 : Talks + 1;
 	TalkedAt = Now();

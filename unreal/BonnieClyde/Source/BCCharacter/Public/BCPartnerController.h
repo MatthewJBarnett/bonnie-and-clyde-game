@@ -6,6 +6,7 @@
 #include "BCPartnerController.generated.h"
 
 class ABCCharacter;
+class IBCVehicleInterface;
 struct FBCEvent;
 
 /** Plays the partner of a solo player and anybody whose player has dropped out: follows, takes cover, fights back, revives, gets into the car. Server only. */
@@ -35,6 +36,15 @@ private:
 	void Halt();
 	void SetPace(float Distance);
 	bool HandleCar(ABCCharacter& Me);
+	/** Two steps aside: from the line of a gun that is aimed, from the way of the leader, and when both stand so close that they look like one body. */
+	bool MakeRoom(const ABCCharacter& Me, const ABCCharacter& Boss);
+	/** Beside the leader and a little behind, on the side away from the camera. On the other side, or straight behind, when a wall is there. */
+	FVector PlaceBeside(const ABCCharacter& Me, const ABCCharacter& Boss) const;
+	/** The seat beside the driver first, then those inside whose door is nearest. Never the wheel. */
+	int32 ChooseSeat(const ABCCharacter& Me, const IBCVehicleInterface& Car) const;
+	bool IsFree(const FVector& From, const FVector& To) const;
+	/** Straight there, without looking for a path. */
+	void StepTo(const FVector& Place);
 	bool HandleFriendDown(ABCCharacter& Me);
 	bool HandleEnemy(ABCCharacter& Me);
 	ABCCharacter* GetLeaderCharacter() const;
@@ -61,4 +71,10 @@ private:
 	int32 PathIndex = 1;
 	float PathTimer = 0.f;
 	float LostTime = 0.f;
+	/** Seconds without getting nearer: a railing, a stair, a corner. */
+	float TrappedTime = 0.f;
+	/** Until then the steps aside are finished first. World seconds. */
+	double RoomUntil = 0.0;
+	/** On the way to a door of the car nobody jumps onto it. */
+	bool bNoHops = false;
 };

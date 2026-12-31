@@ -1413,6 +1413,12 @@ void UBCRobberySubsystem::TickRobbery(FBCRobbery& Robbery, float DeltaTime)
 		return; // loaded a moment ago, and the crew is not standing here yet
 	}
 	Robbery.Outside = Inside > 0 ? 0.f : Robbery.Outside + DeltaTime;
+	if (Inside == 0 && !Robbery.bStreetSaw && Robbery.Taken > 0 && Robbery.Mode == EBCRobberyMode::HoldUp && Nearest < 1500.0)
+	{
+		// Armed people with a sack come out of the door: the pavement empties.
+		Robbery.bStreetSaw = true;
+		TellStreet(Robbery, true);
+	}
 	if (Inside == 0 && Robbery.Taken > 0 && !Robbery.bReported && Robbery.Mode == EBCRobberyMode::HoldUp && !Robbery.Profile->bBank)
 	{
 		// They are out of the door, and only now somebody shouts for the police.
@@ -1524,7 +1530,17 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			if (!Place->Contains(Pawn->GetActorLocation(), 300.f) && Person.Time > (Law && !Law->IsPhoneWorking(Place->LocationId) ? 25.f : 8.f))
 			{
 				Person.Mood = EBCRobbedMood::Gone;
-				Raise(Robbery, EBCAlarm::Silent);
+				if (!Person.bJustRuns)
+				{
+					Raise(Robbery, EBCAlarm::Silent);
+				}
+			}
+			else if (Person.Time > 7.f && Place->Contains(Pawn->GetActorLocation(), 0.f))
+			{
+				// No way out.
+				Person.Fear = FMath::Max(Person.Fear, 60.f);
+				Person.Unwatched = 0.f;
+				Obey(Robbery, Person, EBCRobbedMood::Quiet, Robbery.Leader.Get());
 			}
 			continue;
 		}
@@ -1596,6 +1612,13 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
 				continue;
 			}
+			if (bTill && Behavior == EBCAIBehavior::MoveTo && Person.Walk < 5.f)
+			{
+				// Still on the way: no drawer opens by itself.
+				Person.Walk += DeltaTime;
+				Person.Time = 0.f;
+				continue;
+			}
 			// Twice as fast after a shot into the wall.
 			if (Person.Time < (bTill ? (Person.Fear > 90.f ? 1.8f : 3.6f) : 6.5f))
 			{
@@ -1638,6 +1661,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			// The gun points at them: they know what is wanted, and nobody has to press a key for it.
 			Person.Work = TEXT("till");
 			Person.Boss = Closest;
+			Robbery.VoiceAt = Now() + 2.5;
 			Say(Pawn, TEXT("Please don't shoot! I'll give you what's in the till!"));
 			Obey(Robbery, Person, EBCRobbedMood::Working, Closest);
 			continue;
@@ -1652,13 +1676,47 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			continue;
 		}
 		const float Nerve = Person.Courage * 46.f;
+		if (Person.Mood == EBCRobbedMood::Up && Person.Role != EBCAIRole::Guard && Closest)
+		{
+			// First the eyes, then the hands. Whoever stands beside the gun understands first, and it goes on from there through the room.
+			if (Person.React < 0.f)
+			{
+				Person.React = Threat > 0.85f ? 0.1f : 0.25f + static_cast<float>(ClosestDistance) / 700.f + Random.FRandRange(0.f, 0.6f);
+			}
+			Person.Fear = FMath::Max(Person.Fear, 40.f);
+			if (Person.Time < Person.React)
+			{
+				if (!Person.bLooks && Person.Time > Person.React * 0.35f && Behavior != EBCAIBehavior::Surrender && Behavior != EBCAIBehavior::Cower && Behavior != EBCAIBehavior::Sit)
+				{
+					Person.bLooks = true;
+					Cast<IBCAIPerson>(Pawn)->CommandBehavior(EBCAIBehavior::Gawk, Closest);
+				}
+				continue;
+			}
+			if (!Robbery.bOneRan && Person.Role == EBCAIRole::Civilian && Threat < 0.55f && Behavior != EBCAIBehavior::Sit && Behavior != EBCAIBehavior::Surrender && Robbery.People.Num() > 2 && Random.FRand() < 0.5f && IsWayOut(Robbery, Pawn))
+			{
+				// One tries for the door, and is no reason for the police to come sooner.
+				Robbery.bOneRan = true;
+				Person.bJustRuns = true;
+				Obey(Robbery, Person, EBCRobbedMood::Running, Closest);
+				continue;
+			}
+		}
 		if (Person.Mood == EBCRobbedMood::Up)
 		{
 			if (Person.Fear > 34.f && (Person.Role != EBCAIRole::Guard || Person.Fear > 70.f))
 			{
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
-				if (Random.FRand() < 0.3f)
+				if (Person.Role == EBCAIRole::Civilian && !Robbery.bScreamed)
 				{
+					// One calls out, the first who understands. The others hold their breath.
+					Robbery.bScreamed = true;
+					Robbery.VoiceAt = Now() + 2.5;
+					SayAny(Pawn, HelpLines, false);
+				}
+				else if (Now() >= Robbery.VoiceAt && Random.FRand() < 0.5f)
+				{
+					Robbery.VoiceAt = Now() + 2.5;
 					SayAny(Pawn, ComplyLines, false);
 				}
 			}
@@ -1716,9 +1774,9 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 					}
 				}
 			}
-			else if (Person.Role != EBCAIRole::Guard && Robbery.bDoorShut)
+			else if (Person.Role != EBCAIRole::Guard && !IsWayOut(Robbery, Pawn))
 			{
-				// The door is shut. They think better of it.
+				// The door is shut, or somebody with a gun is nearer to it. They think better of it.
 				Person.Fear = 48.f;
 				Person.Unwatched = 0.f;
 			}
@@ -2060,12 +2118,50 @@ void UBCRobberySubsystem::TickQuiet(FBCRobbery& Robbery, float DeltaTime)
 	}
 }
 
+bool UBCRobberySubsystem::IsWayOut(const FBCRobbery& Robbery, const APawn* Who) const
+{
+	const FBCPlace* Place = PlaceOf(Robbery);
+	if (!Place || !Who || Robbery.bDoorShut)
+	{
+		return false;
+	}
+	const FVector Door = Place->GetDoorLocation();
+	const double Mine = FVector::Dist2D(Who->GetActorLocation(), Door);
+	TArray<APawn*> Crew;
+	GetCrewPawns(Crew);
+	return !Crew.ContainsByPredicate([&Door, Mine](const APawn* Robber)
+	{
+		const double Theirs = FVector::Dist2D(Robber->GetActorLocation(), Door);
+		return Theirs < 300.0 || Theirs < Mine + 100.0;
+	});
+}
+
+void UBCRobberySubsystem::TellStreet(const FBCRobbery& Robbery, bool bGuns) const
+{
+	const FBCPlace* Place = PlaceOf(Robbery);
+	IBCAIService* People = IBCAIService::Get(this);
+	if (!Place || !People)
+	{
+		return;
+	}
+	const FVector Door = Place->GetDoorLocation();
+	FBCAIStimulus Told;
+	Told.Type = bGuns ? EBCAIStimulus::WeaponDrawn : EBCAIStimulus::Noise;
+	Told.Position = Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 200.0;
+	Told.Radius = bGuns ? 2600.f : 4000.f;
+	Told.Severity = 0.7f;
+	Told.Source = bGuns ? Robbery.Leader.Get() : nullptr;
+	Told.Crime = bGuns ? FName(TEXT("armed_man")) : FName();
+	People->ReportStimulus(Told);
+}
+
 void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBCRobbedMood Mood, AActor* Focus)
 {
 	IBCAIPerson* Other = Cast<IBCAIPerson>(Person.Pawn.Get());
 	const FBCPlace* Place = PlaceOf(Robbery);
 	Person.Mood = Mood;
 	Person.Time = 0.f;
+	Person.Walk = 0.f;
 	bDirty = true;
 	if (!Other || !Place)
 	{
@@ -2075,16 +2171,37 @@ void UBCRobberySubsystem::Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBC
 	switch (Mood)
 	{
 	case EBCRobbedMood::Quiet:
+	{
 		Person.Work = NAME_None;
-		Other->CommandBehavior(Person.Role == EBCAIRole::Civilian && Random.FRand() < 0.6f ? EBCAIBehavior::Cower : EBCAIBehavior::Surrender, Focus);
+		// On the floor only where there is room: not in a chair, a counter or another person.
+		const APawn* Mine = Person.Pawn.Get();
+		const FVector Here = Mine->GetActorLocation();
+		const bool bCrowded = Robbery.People.ContainsByPredicate([Mine, &Here](const FBCRobbedPerson& One)
+		{
+			return One.Pawn.IsValid() && One.Pawn.Get() != Mine && FVector::DistSquared2D(One.Pawn->GetActorLocation(), Here) < FMath::Square(120.0);
+		}) || GetWorld()->OverlapBlockingTestByChannel(Here - FVector(0.0, 0.0, 30.0), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(48.f), FCollisionQueryParams(SCENE_QUERY_STAT(BCRobbedFloor), false, Mine));
+		Other->CommandBehavior(Person.Role == EBCAIRole::Civilian && !bCrowded && Random.FRand() < 0.6f ? EBCAIBehavior::Cower : EBCAIBehavior::Surrender, Focus);
 		break;
+	}
 	case EBCRobbedMood::Reaching:
 		Other->CommandBehavior(EBCAIBehavior::Work, Focus);
 		Other->ShowAct(TEXT("counter_alarm")); // 3.2 s, as long as it takes them here
 		break;
 	case EBCRobbedMood::Running:
-		Other->CommandBehavior(EBCAIBehavior::Flee, Focus);
+	{
+		// Out of the door first. Fleeing alone only knows "away", and in a room that is the wall.
+		const FVector Door = Place->GetDoorLocation();
+		const FVector Out = Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 350.0;
+		Other->CommandMove(Out, true, [Body = Person.Pawn, From = TWeakObjectPtr<AActor>(Focus)](bool bThere)
+		{
+			// False also when the command is taken back: then nobody runs on. Who finds no way out gives up, see TickPeople.
+			if (IBCAIPerson* Runner = Cast<IBCAIPerson>(Body.Get()); bThere && Runner && Runner->IsAliveAndUp())
+			{
+				Runner->CommandBehavior(EBCAIBehavior::Flee, From.Get());
+			}
+		});
 		break;
+	}
 	case EBCRobbedMood::Working:
 	{
 		FVector Goal = Robbery.SafeLocation;
@@ -2227,6 +2344,10 @@ void UBCRobberySubsystem::Raise(FBCRobbery& Robbery, EBCAlarm Kind)
 		Robbery.Alarm = Kind;
 		Robbery.LawAt = Arrive;
 		Robbery.ReportAt = Robbery.bReported ? 0.0 : Tell;
+		if (bHeard)
+		{
+			TellStreet(Robbery, false);
+		}
 		if (Economy)
 		{
 			Economy->Raise(BCEconomyTags::RobAlarm, nullptr, nullptr, Place->GetDoorLocation(), Place->Id, static_cast<float>(Kind));

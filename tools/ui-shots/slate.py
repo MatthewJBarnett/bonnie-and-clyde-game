@@ -44,6 +44,7 @@ class V:
     __rmul__ = __mul__
     def __truediv__(self, o): return self._do(o, lambda a, b: a / b)
     def __neg__(self): return self * -1
+    def Equals(self, o, far=1e-4): return (self - o).Size() <= far
     def Size(self): return math.sqrt(sum(x * x for x in self.all()))
     def IsZero(self): return not any(self.all())
     def IsNearlyZero(self): return self.Size() < 1e-4
@@ -509,7 +510,7 @@ class World:
             'IsEmpty': lambda: not o, 'IsNone': lambda: o in ('', 'None'), 'ToString': lambda: str(o), 'ToUpper': lambda: o.upper(), 'ToLower': lambda: o.lower(), 'Len': lambda: len(o), 'Num': lambda: len(o),
             'Contains': lambda x: x.lower() in o.lower(), 'StartsWith': lambda x: o.startswith(x), 'EndsWith': lambda x: o.endswith(x), 'Left': lambda n: o[:n], 'Mid': lambda i, n=None: o[i:] if n is None else o[i:i + n],
             'ParseIntoArrayLines': lambda out, skip=True: out.extend(o.split('\n')), 'ParseIntoArray': lambda out, by, skip=True: out.extend(x for x in o.split(by) if x or not skip),
-            'TrimStartAndEnd': lambda: o.strip(), 'TrimEnd': lambda: o.rstrip(), 'Replace': lambda a, b: o.replace(a, b), 'IsValidIndex': lambda i: 0 <= i < len(o), 'Reset': lambda: None}[name]
+            'TrimStartAndEnd': lambda: o.strip(), 'IsNumeric': lambda: o.lstrip('+-').replace('.', '', 1).isdigit(), 'TrimEnd': lambda: o.rstrip(), 'Replace': lambda a, b: o.replace(a, b), 'IsValidIndex': lambda i: 0 <= i < len(o), 'Reset': lambda: None}[name]
 
     def array_member(self, o, name):
         def add(x=None):

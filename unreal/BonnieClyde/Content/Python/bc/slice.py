@@ -441,12 +441,49 @@ class Grown:
         return self.known[ix, iy]
 
 
+def kept_clear():
+    """Where people go and stand, so nothing grows: every outside door with its steps, and every place of street_spots.json. (x, y, radius) in centimetres."""
+    out = []
+    for b in read('buildings.json'):
+        turn = math.radians(b['yaw'])
+        put = lambda x, y, reach: out.append((b['x'] + x * math.cos(turn) - y * math.sin(turn), b['y'] + x * math.sin(turn) + y * math.cos(turn), reach))
+        for d in b.get('doors', ()):
+            if 'out' in (d.get('a'), d.get('b')):
+                # A door in a wall along y opens along x. The steps begin at the porch, up to three metres before the door.
+                ax, ay = (math.copysign(1, d['x']), 0) if d.get('ax') == 'y' else (0, math.copysign(1, d['y']))
+                for far in (0, 120, 240, 360):
+                    put(d['x'] + ax * far, d['y'] + ay * far, max(170, d.get('w', 90) / 2 + 80))
+        for m in b.get('marks', ()):
+            if m.get('room') in (None, '', 'out'):
+                put(m['x'], m['y'], 170)
+    return out + [(s[2], s[3], 170) for s in read('World', 'street_spots.json')['spots']]
+
+
 def weeds(plan, posts=()):
     """What nobody pulls out: in the joints and along both edges of pavements, at the foot of posts and fences. Name of a model -> [(x, y, z, yaw, size)] in centimetres.
     posts: (x, y, z). The plan of the town already puts weeds at the walls."""
-    dice, out = random.Random(29), {}
+    dice, out, kept = random.Random(29), {}, {}
+    for x, y, reach in kept_clear():
+        kept.setdefault((int(x // 400), int(y // 400)), []).append((x, y, reach))
+    streets = {}
+    for e in plan.roads.edges:
+        for a, b in zip(e['pts'], e['pts'][1:]):
+            for i in range(int((min(a[0], b[0]) - e['half']) // 2000), int((max(a[0], b[0]) + e['half']) // 2000) + 1):
+                for j in range(int((min(a[1], b[1]) - e['half']) // 2000), int((max(a[1], b[1]) + e['half']) // 2000) + 1):
+                    streets.setdefault((i, j), []).append((a, b, e['half']))
+
+    def driven(x, y):
+        for a, b, half in streets.get((int(x // 2000), int(y // 2000)), ()):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = min(max(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1.0), 0), 1)
+            if math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < half:
+                return True
+        return False
 
     def grow(x, y, z, small, large, kinds):
+        i, j = int(x // 400), int(y // 400)
+        if any(math.hypot(x - q[0], y - q[1]) < q[2] for a in (-1, 0, 1) for b in (-1, 0, 1) for q in kept.get((i + a, j + b), ())) or driven(x, y):
+            return
         out.setdefault(dice.choice(kinds), []).append((x, y, z, dice.uniform(0, 360), dice.uniform(small, large)))
     low, tall = ('grass_dust', 'weed_pigweed', 'grass_short_a'), ('grass_bluestem_b', 'grass_bluestem_b', 'grass_bluestem_a', 'weed_dock')
     for name, sheet in walks(plan):
@@ -471,7 +508,7 @@ def weeds(plan, posts=()):
                     y = round(y / 120) * 120.0
                 grow(x, y, z - 1, .12, .28, low)
             elif edge and clump > .35 and dice.random() < .32:
-                grow(x + dice.uniform(-14, 14), y + dice.uniform(-14, 14), z - 4, .25, .55, low + tall[:1])
+                grow(x + dice.uniform(-8, 8), y + dice.uniform(-8, 8), z - 4, .2, .42, low + tall[:1])
     for x, y, z in posts:
         for _ in range(dice.choice((0, 1, 2, 2, 3))):
             way = dice.uniform(0, 6.283)
@@ -580,7 +617,7 @@ def walks(plan):
             def close(end, way):
                 """The face at the end of a pavement, where a street comes in."""
                 (x0, y0), (x1, y1), z, (dx, dy) = end
-                q = [sheet.vertex('Walk', x, y, h, (dx * way, dy * way, 0), (side * u / 100, half / 100), (1.0, float(u == wide))) for x, y, h, u in ((x0, y0, z - 42, half), (x0, y0, z, half), (x1, y1, z, wide), (x1, y1, z - 42, wide))]
+                q = [sheet.vertex('Walk', x, y, h, (dx * way, dy * way, 0), (side * u / 100, half / 100), (1.0, .1 if u == wide else .9)) for x, y, h, u in ((x0, y0, z - 42, half), (x0, y0, z, half), (x1, y1, z, wide), (x1, y1, z - 42, wide))]
                 sheet.slot('Walk')[2].extend((q[0], q[1], q[2], q[0], q[2], q[3]) if side * way > 0 else (q[0], q[2], q[1], q[0], q[3], q[2]))
             for k, p in enumerate(line):
                 a, b = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
@@ -596,7 +633,7 @@ def walks(plan):
                 top = p[2] + KERB + 0.35 * (n % 4)
                 # Face of the kerb, its round edge, the walk with a fall of two centimetres to the street, and the edge towards the house.
                 rows = [(half, top - 42, (-nx, -ny, 0)), (half, top - 3, (-nx, -ny, 0)), (half, top - 3, (-nx * .8, -ny * .8, .6)), (half + 3, top - .4, (-nx * .2, -ny * .2, .98)), (wide, top + 2, (0, 0, 1.0)), (wide, top + 2, (nx, ny, 0)), (wide, top - 60, (nx, ny, 0))]
-                now = [sheet.vertex('Walk', *at(off), z, normal, (side * off / 100, half / 100), (1.0, float(off == wide))) for off, z, normal in rows]
+                now = [sheet.vertex('Walk', *at(off), z, normal, (side * off / 100, half / 100), (1.0, .1 if off == wide else .9)) for off, z, normal in rows]
                 if before:
                     index = sheet.slot('Walk')[2]
                     for i in (0, 2, 3, 5):

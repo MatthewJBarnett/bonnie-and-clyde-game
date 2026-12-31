@@ -2963,6 +2963,11 @@ void ABCMissionRun::TickSpeech(float Now)
 
 bool ABCMissionRun::IsSilenced(FName Speaker)
 {
+	if (const FBCMissionSlot* Slot = Speaker.IsNone() ? nullptr : FindSlot(Speaker); Slot && Slot->State == FBCMissionSlot::EState::Lost && Slot->Def && Slot->Def->Type == EBCSpawnType::Person)
+	{
+		// FindActor no longer finds the dead, and without a body anybody may speak.
+		return true;
+	}
 	const IBCCombatantInterface* Body = Speaker.IsNone() ? nullptr : IBCCombatantInterface::Get(FindActor(Speaker));
 	// Somebody who bleeds can still speak; so can a voice on the telephone, which has no body.
 	return Body && (Body->GetCondition() == EBCCondition::Dead || Body->GetCondition() == EBCCondition::KnockedOut);

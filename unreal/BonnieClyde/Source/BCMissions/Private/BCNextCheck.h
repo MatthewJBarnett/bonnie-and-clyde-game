@@ -196,6 +196,7 @@ private:
 	/** Step talk. */
 	int32 TalkKind = 0;
 	int32 TalkTimes = 0;
+	int32 TalkSkips = 0;
 	double TalkSince = 0.0;
 	FString TalkLine;
 	FString TalkFaults;

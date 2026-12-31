@@ -218,11 +218,8 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 		}
 		if (UI && !Def->bQuiet && !Def->bEncounter && !Def->bStory && !GIsAutomationTesting)
 		{
-			// Name and money, and the street goes on. A chapter still has its page. In the small game the money is at the top right, and nothing stands in the middle.
-			if (!BCTestMap::IsTownGame(GetWorld()))
-			{
-				UI->ShowTitleCard(Run->Words(Def->Title), Run->Result.Cents != 0 ? Dollars(Run->Result.Cents) : FString(TEXT("Done")), 3.f);
-			}
+			// Name and money, and the street goes on. A chapter still has its page.
+			UI->ShowTitleCard(Run->Words(Def->Title), Run->Result.Cents > 0 ? TEXT("+ ") + Dollars(Run->Result.Cents) : FString(), 3.5f);
 			SeenResults.Add(Run->Serial);
 			if (UBCMissionPlayerComponent* Component = GetPlayerComponent(Player))
 			{

@@ -242,14 +242,18 @@ def slice_scenery(plan, heights, spawn, folder):
 
     def land(step=40):
         """Everything the slice left out, one point in 40 metres, a little too low so that it never cuts through the real ground."""
-        sheet, known, grown = cut.Sheet(0.0, 0.0, 0.0), {}, cut.Grown()
+        sheet, known, grown = cut.Sheet(0.0, 0.0, 0.0), {}, None
+        try:
+            grown = cut.Grown()
+        except Exception as e:
+            warn(f'the coarse land is the same everywhere: {e}')
         have = {(tx, ty) for tx, ty in plan.tiles}
 
         def corner(ix, iy):
             if (ix, iy) not in known:
                 gx, gy = heights.at(ix - step, iy) - heights.at(ix + step, iy), heights.at(ix, iy - step) - heights.at(ix, iy + step)
                 n = math.sqrt(gx * gx + gy * gy + (200.0 * step) ** 2)
-                known[ix, iy] = sheet.vertex('Ground', cut.ORIGIN + ix * 100, cut.ORIGIN + iy * 100, heights.at(ix, iy) - 90.0, (gx / n, gy / n, 200.0 * step / n), grown=grown.at(ix, iy))
+                known[ix, iy] = sheet.vertex('Ground', cut.ORIGIN + ix * 100, cut.ORIGIN + iy * 100, heights.at(ix, iy) - 90.0, (gx / n, gy / n, 200.0 * step / n), grown=grown.at(ix, iy) if grown else (1.0, 1.0))
             return known[ix, iy]
         index = sheet.slot('Ground')[2]
         for ix in range(0, cut.GRID - step, step):
@@ -303,7 +307,8 @@ def slice_scenery(plan, heights, spawn, folder):
                 continue
             options = unreal.BCPieceOptions()
             options.set_editor_property('collision', 'None')
-            options.set_editor_property('cull_distance', 9000.0)
+            options.set_editor_property('cull_distance', 4500.0)
+            options.set_editor_property('cast_shadow', False)
             part.add_pieces(mesh, [unreal.Transform(location=unreal.Vector(x, y, z), rotation=unreal.Rotator(roll=0, pitch=0, yaw=yaw), scale=unreal.Vector(s, s, s)) for x, y, z, yaw, s in places], options, [])
             count += len(places)
         unreal.log(f'stage: {count} weeds in pavements, at posts and fences')

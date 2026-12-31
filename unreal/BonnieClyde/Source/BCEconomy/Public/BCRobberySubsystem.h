@@ -62,6 +62,13 @@ struct FBCRobbedPerson
 	FName Work;
 	TWeakObjectPtr<APawn> Boss;
 	bool bArmed = false;
+	/** Seconds until they have understood what is going on: the wave goes out from the gun. Negative: not looked at yet. */
+	float React = -1.f;
+	bool bLooks = false;
+	/** Seconds on the way to the till. */
+	float Walk = 0.f;
+	/** Ran because of the first fright, and is no messenger: nobody is called sooner because of it. */
+	bool bJustRuns = false;
 	/** Knows the combination. */
 	bool bManager = false;
 	int32 Refused = 0;
@@ -133,6 +140,13 @@ struct FBCRobbery
 	double HeldUntil = 0.0;
 	/** Seconds since anybody of the crew was inside. */
 	float Outside = 0.f;
+	/** One voice after the other: when the next may speak. */
+	double VoiceAt = 0.0;
+	bool bScreamed = false;
+	/** One tried for the door. */
+	bool bOneRan = false;
+	/** The street has seen them come out. */
+	bool bStreetSaw = false;
 	float Noise = 0.f;
 	float FearNow = 0.f;
 	/** Con: seconds left before the manager doubts. */
@@ -251,6 +265,10 @@ private:
 	/** Whoever stands behind the counter and can still talk. */
 	static FBCRobbedPerson* ClerkOf(FBCRobbery& Robbery);
 	void TellCrew(const FBCRobbery& Robbery, const FString& Text, bool bBad, FName Sound = NAME_None) const;
+	/** People get to the street without running into a gun. */
+	bool IsWayOut(const FBCRobbery& Robbery, const APawn* Who) const;
+	/** Those outside look, or run: the robbery has been heard, or the robbers come out. */
+	void TellStreet(const FBCRobbery& Robbery, bool bGuns) const;
 	void Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBCRobbedMood Mood, AActor* Focus);
 	void Fight(FBCRobbery& Robbery, FBCRobbedPerson& Person);
 	void Raise(FBCRobbery& Robbery, EBCAlarm Kind);

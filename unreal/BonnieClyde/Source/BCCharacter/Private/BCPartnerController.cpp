@@ -3,11 +3,15 @@
 #include "BCCharacter.h"
 #include "BCEventSubsystem.h"
 #include "BCSight.h"
+#include "CollisionQueryParams.h"
+#include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameplayTagContainer.h"
+#include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
@@ -71,12 +75,25 @@ void ABCPartnerController::OnFight(const FBCEvent& Event)
 	// Whoever hurts one of us, and whoever our leader fights.
 	const ABCCharacter* Victim = Cast<ABCCharacter>(Event.Target);
 	const ABCCharacter* Attacker = Cast<ABCCharacter>(Event.Instigator);
-	const bool bOursHurt = Victim && Victim->IsPlayerSide();
+	// Words, a drawn gun or a raised one are not a fight yet: an officer who says "hands up" is not shot by the partner.
+	const FName What = Event.Id.GetTagName();
+	const bool bBlow = What == TEXT("BC.Event.Combat.Damage") || What == TEXT("BC.Event.Combat.NearMiss") || What == TEXT("BC.Event.Combat.Grappled") || What == TEXT("BC.Event.Combat.Down") || What == TEXT("BC.Event.Combat.KnockedOut");
+	const bool bOursHurt = bBlow && Victim && Victim->IsPlayerSide();
 	const bool bOursAttacks = Attacker && Attacker->IsPlayerSide();
 	if (bOursHurt && Event.Instigator && !bOursAttacks && Cast<APawn>(Event.Instigator))
 	{
 		Enemy = Event.Instigator;
 		EnemyTime = 18.f;
+	}
+	else if (const IBCAIPerson* Shooter = Cast<IBCAIPerson>(Event.Instigator); Shooter && !bOursHurt && What == TEXT("BC.Event.Combat.Shot"))
+	{
+		// Shot at and missed counts as well.
+		const ABCCharacter* Aimed = Cast<ABCCharacter>(Shooter->GetEnemyActor());
+		if (Aimed && Aimed->IsPlayerSide() && EnemyTime < 6.f)
+		{
+			Enemy = Event.Instigator;
+			EnemyTime = 10.f;
+		}
 	}
 	else if (bOursAttacks && !bOursHurt && Order == EBCPartnerOrder::Fight && IBCCombatantInterface::Get(Event.Target))
 	{
@@ -128,18 +145,21 @@ void ABCPartnerController::Tick(float DeltaTime)
 		if (StuckTime > 0.5f)
 		{
 			HopTimer -= DeltaTime;
-			if (HopTimer <= 0.f)
+			// Over what can be climbed at once; a jump on the spot only when nothing else has helped, and never onto a car.
+			if (HopTimer <= 0.f && !bNoHops && (Me->GetBCMovement()->CanTraverse() || StuckTime > 2.2f))
 			{
-				HopTimer = 0.45f;
+				HopTimer = 0.6f;
 				Me->TraverseOrJump();
 			}
 			if (StuckTime > 1.2f)
 			{
 				Me->AddMovementInput(Me->GetActorRightVector(), FMath::Sin(static_cast<float>(GetWorld()->GetTimeSeconds()) * 1.7f) > 0.f ? 1.f : -1.f);
 			}
+			TrappedTime += DeltaTime;
 			if (StuckTime > 3.f)
 			{
 				StuckTime = 0.f;
+				PathTimer = 0.f;
 			}
 		}
 	}
@@ -161,6 +181,7 @@ void ABCPartnerController::Think()
 		return;
 	}
 
+	bNoHops = false;
 	if (HandleFriendDown(*Me) || HandleCar(*Me))
 	{
 		return;
@@ -171,7 +192,9 @@ void ABCPartnerController::Think()
 	UBCCharacterMovement* Movement = Me->GetBCMovement();
 	if (!Movement->IsBCMode(EBCMoveMode::Cover))
 	{
-		Movement->bWantsToCrouch = Boss->bIsCrouched && !bFighting;
+		// Without cover nobody stands upright before a gun.
+		const bool bUnderFire = bFighting && Enemy.IsValid() && FVector::DistSquared(Enemy->GetActorLocation(), Me->GetActorLocation()) > FMath::Square(500.0);
+		Movement->bWantsToCrouch = bUnderFire || (Boss->bIsCrouched && !bFighting);
 	}
 
 	const float Distance = static_cast<float>(FVector::Distance(Me->GetActorLocation(), Boss->GetActorLocation()));
@@ -198,6 +221,10 @@ void ABCPartnerController::Think()
 		break;
 	default:
 	{
+		if (MakeRoom(*Me, *Boss))
+		{
+			break;
+		}
 		if (bFighting && Distance < 1800.f)
 		{
 			Halt();
@@ -208,18 +235,24 @@ void ABCPartnerController::Think()
 			break;
 		}
 		// Left far behind and out of everybody's sight: be there already.
-		LostTime = Distance > 7000.f && !Boss->GetSeat().Vehicle ? LostTime + 0.15f : 0.f;
+		TrappedTime = Distance < 500.f ? 0.f : TrappedTime;
+		LostTime = (Distance > 7000.f || TrappedTime > 5.f) && !Boss->GetSeat().Vehicle ? LostTime + 0.15f : 0.f;
 		if (LostTime > 6.f)
 		{
 			// Neither the going nor the coming before the eyes of any player.
-			const FVector Behind = Boss->GetActorLocation() - Boss->GetActorForwardVector() * 1200.0;
+			FVector Behind = Boss->GetActorLocation() - Boss->GetActorForwardVector() * 1200.0;
+			FNavLocation Ground;
+			const UNavigationSystemV1* Ways = UNavigationSystemV1::GetCurrent(GetWorld());
+			// On the ground, and not inside a house or a wall.
+			const bool bGround = Ways && Ways->ProjectPointToNavigation(Behind, Ground, FVector(250.0, 250.0, 300.0));
+			Behind = bGround ? Ground.Location + FVector(0.0, 0.0, 95.0) : Behind;
 			const FVector Hips(0.0, 0.0, 92.0);
 			BCSight::FAsk Ask;
 			Ask.Ignore = Me;
 			Ask.Around = 500.0;
 			if (!BCSight::IsSeen(GetWorld(), Me->GetActorLocation() - Hips, Ask) && !BCSight::IsSeen(GetWorld(), Behind - Hips, Ask))
 			{
-				LostTime = 0.f;
+				LostTime = TrappedTime = 0.f;
 				Me->TeleportCharacter(Behind, Boss->GetActorRotation());
 				break;
 			}
@@ -227,8 +260,7 @@ void ABCPartnerController::Think()
 		if (Distance > (bSteering ? 260.f : 380.f))
 		{
 			Me->SetWantsCover(false);
-			// To the leader's right and a little behind, so as not to stand in the way.
-			GoTo(Boss->GetActorLocation() - Boss->GetActorForwardVector() * 150.0 + Boss->GetActorRightVector() * 130.0, 110.f);
+			GoTo(PlaceBeside(*Me, *Boss), 90.f);
 			SetPace(Distance);
 		}
 		else
@@ -241,7 +273,13 @@ void ABCPartnerController::Think()
 				StandTime = 0.f;
 				TurnAfter = FMath::FRandRange(5.f, 14.f);
 				const FVector ToBoss = (Boss->GetActorLocation() - Me->GetActorLocation()).GetSafeNormal2D();
-				if (FVector::DotProduct(ToBoss, Me->GetActorForwardVector()) < -0.1)
+				const bool bAtWall = !IsFree(Me->GetActorLocation(), Me->GetActorLocation() + Me->GetActorForwardVector() * 140.0);
+				if (bAtWall)
+				{
+					// Nobody looks at a wall from a hand's breadth.
+					Me->TurnTowards(Boss->GetActorLocation());
+				}
+				else if (FVector::DotProduct(ToBoss, Me->GetActorForwardVector()) < -0.1)
 				{
 					// Half to them, half to what they look at
 					Me->TurnTowards(Me->GetActorLocation() + (ToBoss + Boss->GetActorForwardVector() * 0.8) * 300.0);
@@ -251,6 +289,106 @@ void ABCPartnerController::Think()
 		break;
 	}
 	}
+}
+
+bool ABCPartnerController::IsFree(const FVector& From, const FVector& To) const
+{
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCPartnerWay), false, GetPawn());
+	Query.AddIgnoredActor(Leader.Get());
+	FHitResult Hit;
+	return !GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Query);
+}
+
+FVector ABCPartnerController::PlaceBeside(const ABCCharacter& Me, const ABCCharacter& Boss) const
+{
+	const FVector From = Boss.GetActorLocation();
+	// The camera hangs behind the right shoulder: on the left nobody stands before it, not even in a room.
+	const FVector Behind = Boss.GetActorForwardVector() * -90.0;
+	const FVector Side = Boss.GetActorRightVector() * 230.0;
+	for (const FVector& Way : { Behind - Side, Behind + Side })
+	{
+		if (IsFree(From, From + Way * 1.15))
+		{
+			return From + Way;
+		}
+	}
+	return From - Boss.GetActorForwardVector() * 240.0;
+}
+
+int32 ABCPartnerController::ChooseSeat(const ABCCharacter& Me, const IBCVehicleInterface& Car) const
+{
+	int32 Best = INDEX_NONE;
+	double BestCost = TNumericLimits<double>::Max();
+	for (int32 Seat = 1; Seat < Car.GetNumSeats(); ++Seat)
+	{
+		const EBCSeatRole Role = Car.GetSeatRole(Seat);
+		if (Car.GetSeatPhase(Seat) != EBCSeatPhase::Free || Role == EBCSeatRole::Driver || Role == EBCSeatRole::RunningBoard)
+		{
+			continue;
+		}
+		const double Cost = FVector::Dist2D(Car.GetDoorTransform(Seat).GetLocation(), Me.GetActorLocation()) - (Seat == 1 ? 400.0 : 0.0) + (Role == EBCSeatRole::Cargo ? 600.0 : 0.0);
+		if (Cost < BestCost)
+		{
+			BestCost = Cost;
+			Best = Seat;
+		}
+	}
+	return Best;
+}
+
+void ABCPartnerController::StepTo(const FVector& Place)
+{
+	Destination = Place;
+	StopDistance = 40.f;
+	bSteering = true;
+	Path.Reset();
+	PathIndex = 1;
+}
+
+bool ABCPartnerController::MakeRoom(const ABCCharacter& Me, const ABCCharacter& Boss)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now < RoomUntil && bSteering)
+	{
+		return true;
+	}
+	const FVector Between = Me.GetActorLocation() - Boss.GetActorLocation();
+	const double Distance = Between.Size2D();
+	if (Me.IsInCover() || FMath::Abs(Between.Z) > 150.0 || Distance > 2500.0)
+	{
+		return false;
+	}
+	const FVector Away = Distance > 5.0 ? Between.GetSafeNormal2D() : -Boss.GetActorRightVector();
+	const FVector Going = Boss.GetVelocity().GetSafeNormal2D();
+	FVector Eye;
+	FVector Aim;
+	Boss.GetAimRay(Eye, Aim);
+	const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(&Boss);
+	const bool bBeforeGun = Arms && Arms->IsAimingWeapon() && FVector::DotProduct(Aim.GetSafeNormal2D(), Away) > FMath::Clamp(1.0 - 60.0 / FMath::Max(Distance, 100.0), 0.75, 0.995);
+	const bool bInTheWay = Boss.GetVelocity().SizeSquared2D() > FMath::Square(80.0) && Distance < 300.0 && FVector::DotProduct(Going, Away) > 0.75;
+	// The heels of somebody who walks ahead are no reason to stop.
+	const bool bOneBody = Distance < 140.0 && Boss.GetVelocity().SizeSquared2D() < FMath::Square(80.0);
+	if (!bBeforeGun && !bInTheWay && !bOneBody)
+	{
+		return false;
+	}
+	const FVector Line = bBeforeGun ? Aim.GetSafeNormal2D() : bInTheWay ? Going : Away;
+	const FVector Across(-Line.Y, Line.X, 0.0);
+	const double Side = FVector::DotProduct(Away, Across) >= 0.0 ? 1.0 : -1.0;
+	const FVector Here = Me.GetActorLocation();
+	const TArray<FVector, TInlineAllocator<3>> Ways = bBeforeGun || bInTheWay ? TArray<FVector, TInlineAllocator<3>>{ Across * Side * 190.0, Across * Side * -260.0, Line * 260.0 }
+		: TArray<FVector, TInlineAllocator<3>>{ Away * (240.0 - Distance), Across * 200.0, Across * -200.0 };
+	for (const FVector& Way : Ways)
+	{
+		if (IsFree(Here, Here + Way * 1.25))
+		{
+			StepTo(Here + Way);
+			RoomUntil = Now + 1.4;
+			return true;
+		}
+	}
+	// A narrow place: the crew can walk through each other (ABCCharacter::LetFriendsPass).
+	return false;
 }
 
 void ABCPartnerController::SetPace(float Distance)
@@ -360,12 +498,13 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 		return false;
 	}
 	IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(BossCar);
-	const int32 Seat = Vehicle ? Vehicle->FindSeatNear(Me.GetActorLocation(), false) : INDEX_NONE;
+	const int32 Seat = Vehicle ? ChooseSeat(Me, *Vehicle) : INDEX_NONE;
 	if (Seat == INDEX_NONE)
 	{
 		return false;
 	}
 	Me.SetWantsCover(false);
+	bNoHops = true;
 	const FVector Door = Vehicle->GetDoorTransform(Seat).GetLocation();
 	const double Distance = FVector::DistXY(Door, Me.GetActorLocation());
 	if (Distance < 230.0)
@@ -373,15 +512,39 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 		Halt();
 		Vehicle->TryEnter(&Me, Seat);
 	}
-	else if (Distance < 9000.0)
+	else if (BossCar->GetVelocity().SizeSquared() < FMath::Square(350.0) && Distance < 4000.0)
 	{
-		GoTo(Door, 80.f);
+		// Round the car, not through it: first its nearer end, then the side of the door.
+		const IBCAIVehicle* Shape = Cast<IBCAIVehicle>(BossCar);
+		const FBox Body = Shape ? Shape->GetFootprint() : FBox(FVector(-200.0, -82.0, 0.0), FVector(200.0, 82.0, 170.0));
+		const FTransform Frame = BossCar->GetActorTransform();
+		const FVector Mine = Frame.InverseTransformPosition(Me.GetActorLocation());
+		const FVector Goal = Frame.InverseTransformPosition(Door);
+		const bool bOtherSide = Mine.Y * Goal.Y < 0.0 && Mine.X > Body.Min.X - 40.0 && Mine.X < Body.Max.X + 40.0 && FMath::Abs(Mine.Y) < 900.0;
+		if (bOtherSide)
+		{
+			const double End = FMath::Abs(Body.Max.X - Mine.X) + FMath::Abs(Body.Max.X - Goal.X) < FMath::Abs(Mine.X - Body.Min.X) + FMath::Abs(Goal.X - Body.Min.X) ? Body.Max.X + 90.0 : Body.Min.X - 90.0;
+			StepTo(Frame.TransformPosition(FVector(End, FMath::Sign(Mine.Y) * (Body.Max.Y + 50.0), Mine.Z)));
+		}
+		else if (Mine.Y * Goal.Y < 0.0 && FMath::Abs(Mine.X) < Body.Max.X + 300.0 && FMath::Abs(Mine.Y) < 900.0)
+		{
+			StepTo(Frame.TransformPosition(FVector(Mine.X, FMath::Sign(Goal.Y) * (Body.Max.Y + 60.0), Mine.Z)));
+		}
+		else
+		{
+			GoTo(Door, 80.f);
+		}
 		Me.GetBCMovement()->bWantsSprint = true;
 	}
-	else if (!BCSight::IsSeen(GetWorld(), Me.GetActorLocation() - FVector(0.0, 0.0, 92.0)) && BossCar->GetVelocity().SizeSquared() < FMath::Square(100.0))
+	else
 	{
-		// The car waits far away: join it rather than run across the county.
-		Me.TeleportCharacter(Door, FRotator::ZeroRotator);
+		// The car drives off, or waits far away. Nobody runs after it through the whole town: they stay, and sit in it as soon as nobody sees them go.
+		Halt();
+		IBCLawVehicleInterface* Seats = Cast<IBCLawVehicleInterface>(BossCar);
+		if (Seats && Distance > 1500.0 && !BCSight::IsSeen(GetWorld(), Me.GetActorLocation() - FVector(0.0, 0.0, 92.0)))
+		{
+			Seats->SeatLawPawn(&Me, Seat);
+		}
 	}
 	return true;
 }
@@ -392,7 +555,14 @@ bool ABCPartnerController::HandleEnemy(ABCCharacter& Me)
 	const IBCCombatantInterface* Theirs = Enemy.IsValid() ? IBCCombatantInterface::Get(Enemy.Get()) : nullptr;
 	const EBCCondition Condition = Theirs ? Theirs->GetCondition() : EBCCondition::Dead;
 	const IBCAIPerson* Mind = Cast<IBCAIPerson>(Enemy.Get());
-	const bool bGaveUp = Mind && (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held);
+	// Nobody is shot who has given up, hides or runs away. And when the leader puts the hands up or is in handcuffs, the partner does not go on with the war.
+	const bool bGaveUp = Mind && (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held || Mind->GetBehavior() == EBCAIBehavior::Cower || Mind->GetBehavior() == EBCAIBehavior::Flee);
+	const ABCCharacter* Boss = GetLeaderCharacter();
+	const IBCLawInterface* Law = Boss ? IBCLawInterface::Get(GetWorld()) : nullptr;
+	if (Boss && (Boss->GetCondition() == EBCCondition::Surrendered || (Law && Boss->GetPlayerState() && Law->GetCustody(Boss->GetPlayerState()) != EBCCustody::Free)))
+	{
+		EnemyTime = 0.f;
+	}
 	const bool bValid = Mine && Theirs && !bGaveUp && EnemyTime > 0.f && Condition == EBCCondition::Able
 		&& FVector::DistSquared(Enemy->GetActorLocation(), Me.GetActorLocation()) < FMath::Square(9000.0);
 	if (!bValid)
@@ -408,13 +578,24 @@ bool ABCPartnerController::HandleEnemy(ABCCharacter& Me)
 			}
 			Me.SetGazeTarget(nullptr);
 		}
+		// A gun in the hand in the middle of the street brings the police. It goes away when the leader's does.
+		const IBCCombatantInterface* Arms = Boss ? IBCCombatantInterface::Get(Boss) : nullptr;
+		if (Mine && Arms && EnemyTime <= 0.f && !Mine->IsHolstered() && (Arms->IsHolstered() || Boss->GetCondition() != EBCCondition::Able))
+		{
+			Mine->SetHolstered(true);
+		}
 		return false;
 	}
 	bAttacking = true;
 	SetFocus(Enemy.Get());
 	Me.SetGazeTarget(Enemy.Get());
 	Me.GetBCMovement()->bWantsAim = !Me.GetSeat().Vehicle && !bSteering;
-	const EBCAttackResult Result = Mine->AttackTarget(Enemy.Get(), 0.55f, false);
+	if (FMath::Fmod(GetWorld()->GetTimeSeconds(), 5.5) > 3.0)
+	{
+		// They help, and the fight stays the player's: a few shots, then a look over the sights.
+		return true;
+	}
+	const EBCAttackResult Result = Mine->AttackTarget(Enemy.Get(), 0.4f, false);
 	if ((Result == EBCAttackResult::TooFar || Result == EBCAttackResult::Blocked) && !Me.GetSeat().Vehicle && Order == EBCPartnerOrder::Fight)
 	{
 		GoTo(Enemy->GetActorLocation(), 600.f);

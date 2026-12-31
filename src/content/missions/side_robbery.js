@@ -755,7 +755,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any
      watch_1: Go ahead. But don't make any noise.`)},
    {type:'goto',at:B('kansas_grain',8,4),radius:6,onFoot:true,objective:'Go quietly to the boxcar behind the elevator'},
-   {type:'interact',at:B('kansas_grain',14,4),prompt:'Release the brake',hold:0,checkpoint:true,objective:'Uncouple the boxcar and release the brake',train:{roll:['kansas_grain','stringtown_dance']},say:[['clyde','The brake\'s off. Now push. It only has to start rolling.',{floyd:'The brake\'s off. Now lean on it and push. We moved a barn that way once, back home.',any:true}]]},
+   {type:'interact',at:B('kansas_grain',14,4),prompt:'Release the brake',hold:2,checkpoint:true,objective:'Uncouple the boxcar and release the brake',train:{roll:['kansas_grain','stringtown_dance']},say:[['clyde','The brake\'s off. Now push. It only has to start rolling.',{floyd:'The brake\'s off. Now lean on it and push. We moved a barn that way once, back home.',any:true}]]},
    {type:'cutscene',title:'Downhill',shots:[
      {cam:{at:B('kansas_grain',14,4),from:[-9,1.4,7],look:B('kansas_grain',14,4),fov:32,move:[1,0,0]},dur:4,lines:[['bonnie','It\'s moving! We have to get to Stringtown before it does.',{any:true}]]},
      {cam:{at:B('kansas_grain',14,4),from:[12,16,24],look:B('kansas_grain',14,4),fov:48,move:[10,3,-4]},dur:4.5,lines:[['clyde','There\'s a switch there. If we don\'t throw it, the boxcar will roll all the way to Dallas.',{any:true,if:{party:2}}]]}]},
@@ -862,7 +862,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      {id:'tools',text:'The label says "Farm tools". So send the company farm tools',goto:'tools',effects:{opinions:{wes_tolliver:20,stan_kowalski:20},flags:{rob_guns_drowned:true},sympathy:10}},
      {id:'keep',text:'Sell one crate to Tully Banks in West Dallas',goto:'sell',effects:{opinions:{tully_banks:10,wes_tolliver:-20},flags:{rob_guns_sold:true},money:340,sympathy:-5}}]},
    label('river'),
-   {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:0,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
+   {type:'interact',at:'red_river_bridge',prompt:'Push the crates into the Red River',hold:3,objective:'Take the crates to the Wellington Bridge',say:[['clyde','We could have sold those for four thousand dollars.',{st_clair:'At the Dallas price, those would have sold for four thousand dollars.',any:true}],['bonnie','And then somebody would have shot the miners with them.',{floyd:'And then somebody would have shot the miners with them. I\'ve worked with men like that.',any:true,if:{party:2}}]]},
    jump('close'),
    label('tools'),
    {type:'goto',at:'boise_store',radius:8,checkpoint:true,objective:'Ask Clem Yoder at the Cimarron Mercantile for old farm tools',spawn:[who('clem',In('boise_store',0,2))]},
@@ -992,7 +992,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
    {type:'sneak',at:In('dallas_armory',0,-6,'drain'),detectors:['trooper_0','trooper_1'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have heard you.',objective:'Climb up into the armory without being heard',
      spawn:[ped('trooper','guard','Guardsman',In('dallas_armory',-6,6),{count:2,spread:8,behavior:'guard',weapon:'rifle',faction:'guard'}),ped('nix','guard','Cpl. Horace Nix, quartermaster',In('dallas_armory',5,-3),{behavior:'work',faction:'civilian'})]},
    {type:'minigame',game:'lockpick',opts:{difficulty:3,label:'Gun cage'},objective:'Open the gun cage',checkpoint:true},
-   {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:0,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
+   {type:'interact',at:In('dallas_armory',-3,-6),prompt:'Pry open a crate',hold:2,objective:'Look inside the rifle crates',say:[['clyde','There are no rifles in here. It\'s full of old car parts, and that yellow paint is Tully\'s mark. They came from his scrapyard.',{nelson:'Where are the guns? This is an old Ford in pieces! And that yellow paint is Tully\'s mark. It came from his scrapyard.',any:true}]]},
    {type:'hold_up',key:'nix',objective:'Make the quartermaster tell you where the rifles are',failIf:[{dead:'nix'}],say:[
      ...L(`nix: You're too early! You were supposed to step on the alarm wire on your way out!
      clyde: What do you mean, supposed to? Who told you we were coming?

@@ -171,9 +171,9 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    shot('@clyde',[1,1.5,2],'@clyde',5,`clyde: The roof has holes in it, and it's going to rain.
     bonnie: Then we'd better mend it! Henry, come and help us!`,{near:'cole_house',fov:34})],{music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a}),thing('broom','rope',B('cole_house',3,4),'Broom'),thing('shutter','crowbar',F('cole_house',-7,5),'Hammer and nails')]}),
   st('collect',{keys:['broom','shutter','sh1','sh2','sh3','sh4'],timeLimit:110,checkpoint:true,objective:'It will start to rain in a few minutes. Find a hammer, nails and boards for the roof',onFail:{flags:{st_roof_leaks:true}},onDone:{flags:{st_roof_whole:true}},spawn:[['sh1','Wooden shingles from the henhouse',B('cole_house',-9,9)],['sh2','Wooden shingles under the table',I('cole_house',-3,2)],['sh3','Metal sign',R('cole_house',26,6)],['sh4','Metal lid',B('cole_house',8,12)]].map(([k,l,at])=>({...thing(k,'lumber_load',at,l),quest:true}))}),
-  use({...F('cole_house',0,-3),layer:'roof'},'Hammer','Climb onto the roof, and nail down the shingles',{hold:4,timeLimit:50,weather:'cloudy',onFail:{flags:{st_roof_leaks:true,st_roof_whole:false}},say:`bonnie: When you've finished the roof, could you make me a shelf?
+  use(F('cole_house',2.6,.7),'Hammer','Climb on the crate, and nail the shingles to the edge of the roof',{hold:4,spawn:[prop('roof_crate','crate',F('cole_house',3.4,.7))],timeLimit:50,weather:'cloudy',onFail:{flags:{st_roof_leaks:true,st_roof_whole:false}},say:`bonnie: When you've finished the roof, could you make me a shelf?
    clyde: Yes. I'll buy screws for it in Gibsland.`}),
-  st('photograph',{at:R('cole_house',85,3),objective:'From the roof you can see the whole road. Look who is coming',music:'tension',spawn:[parked('ivy_truck','truck_flatbed','cole_house',84,{driver:'ivy'}),who('ivy','Ivy Methvin','farmer',R('cole_house',83,3),'ivy_methvin',{behavior:'drive'}),who('ava','Ava Methvin','woman_town',R('cole_house',86,3),'ava_methvin')],say:`bonnie: That's Henry's father, Ivy. It's the second time today that he's driven past. He always waves, but he never stops.
+  st('photograph',{at:R('cole_house',85,3),objective:'From up here you can see the whole road. Look who is coming',music:'tension',spawn:[parked('ivy_truck','truck_flatbed','cole_house',84,{driver:'ivy'}),who('ivy','Ivy Methvin','farmer',R('cole_house',83,3),'ivy_methvin',{behavior:'drive'}),who('ava','Ava Methvin','woman_town',R('cole_house',86,3),'ava_methvin')],say:`bonnie: That's Henry's father, Ivy. It's the second time today that he's driven past. He always waves, but he never stops.
    clyde: Look at his front wheel. It's loose! It's going to come off!`}),
   st('collect',{keys:['loose_wheel'],timeLimit:38,objective:'The front wheel has come off Ivy\'s truck, and it is rolling down to the lake. Stop it',music:'town',onFail:{flags:{st_wheel_swam:true}},spawn:[{...thing('loose_wheel','tyre_new',B('cole_house',4,30),'Stop the wheel'),quest:true}]}),
   ...branch([['st_wheel_swam',talk(`bonnie: The wheel has rolled into the lake, Clyde.
@@ -188,7 +188,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   swap('bonnie',{checkpoint:true}),
   cut('',[shot('cole_house',[-9,2,13],'cole_house',4,'',{to:[3,0,-4],lookUp:3})],{weather:'rain',music:'romance'}),
   ...branch([['st_roof_leaks',[
-   st('collect',{keys:['pt1','pt2','pt3','pt4','pt5'],timeLimit:60,objective:'The rain is still coming in through the roof. Put a pot under every leak',onFail:{flags:{st_wet_bed:true}},spawn:[['pt1','stew_pot','Cooking pot',-3,-2],['pt2','coffee_tin','Coffee can with flowers in it',2,1],['pt3','tin_cup','Tin cup',4,-3],['pt4','fedora','Clyde\'s hat',-4,3],['pt5','milk_can','Milk can',0,5]].map(([k,i,l,r,o])=>({...thing(k,i,I('cole_house',r,o),l),quest:true}))}),
+   st('collect',{keys:['pt1','pt2','pt3','pt4','pt5'],timeLimit:60,objective:'The rain is still coming in through the roof. Put a pot under every leak',onFail:{flags:{st_wet_bed:true}},spawn:[['pt1','stew_pot','Cooking pot',-3,-2],['pt2','coffee_tin','Coffee can with flowers in it',2,1],['pt3','tin_cup','Tin cup',2.5,-1.6],['pt4','fedora','Clyde\'s hat',-4,3],['pt5','milk_can','Milk can',0,5]].map(([k,i,l,r,o])=>({...thing(k,i,I('cole_house',r,o),l),quest:true}))}),
    talk(`bonnie: The roof leaks, and I'm happier than I've been for years.`)]]],
    [talk(`bonnie: It's raining so hard out there, and we're dry in here.
    bonnie: This is the life that I wanted, Clyde.
@@ -301,7 +301,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   cut('Wednesday, 23 May 1934',[
    shot('cole_house',[-16,5,24],'cole_house',5,'',{to:[6,-2,-6],lookUp:2}),
    shot('@bonnie',[.7,1.4,1.4],'@clyde',5,`clyde: You're awake early, Bonnie.
-    bonnie: I couldn't sleep, so I watched the sun come up. It was beautiful.`,{near:'cole_house',fov:30})],{music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a}),thing('sax','satchel',I('cole_house',-3,-2),'Saxophone case'),thing('sheets','road_map',I('cole_house',3,-1),'Sheet music'),thing('magazine','road_map',I('cole_house',2,2),'Magazine')]}),
+    bonnie: I couldn't sleep, so I watched the sun come up. It was beautiful.`,{near:'cole_house',fov:30})],{music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','cole_house',8,{color:0xb9a98a}),thing('sax','satchel',I('cole_house',-3,-2),'Saxophone case'),thing('sheets','road_map',I('cole_house',-1,3),'Sheet music'),thing('magazine','road_map',I('cole_house',2,2),'Magazine')]}),
   pick('Today Bonnie and Clyde will meet Henry at his father\'s house. What does Bonnie wear?',[
    ['red','Her red dress','',{st_wore_red:true}],
    ['blue','The blue dress that she wore when she came out of jail','',{st_wore_blue:true}]]),

@@ -94,6 +94,26 @@ const FBCActForm* BCNPCActs::Find(FName Word)
 	return Word.IsNone() ? nullptr : Known.FindRef(Word);
 }
 
+const BCNPCActs::FStaged* BCNPCActs::FindStaged(FName Word)
+{
+	static const FStaged StagedActs[] = {
+		{ TEXT("seat_up"), TEXT("sit_up"), 1.f, true }, { TEXT("seat_rise"), TEXT("sit_rise"), 1.25f, true }, { TEXT("seat_drop"), TEXT("sit_drop"), 1.15f, true }, { TEXT("seat_fear"), TEXT("sit_fear"), 0.f, true },
+		{ TEXT("counter_alarm"), TEXT("counter_alarm"), 1.f, false }, { TEXT("counter_drawer"), TEXT("counter_drawer"), 1.f, false }, { TEXT("counter_bag"), TEXT("counter_bag"), 1.f, false }, { TEXT("counter_notes"), TEXT("counter_notes"), 0.f, false }
+	};
+	if (Word.IsNone())
+	{
+		return nullptr;
+	}
+	for (const FStaged& Entry : StagedActs)
+	{
+		if (Word == Entry.Word)
+		{
+			return &Entry;
+		}
+	}
+	return nullptr;
+}
+
 const FBCActForm* BCNPCActs::FindByClip(FName Clip)
 {
 	static const TMap<FName, const FBCActForm*> Known = []

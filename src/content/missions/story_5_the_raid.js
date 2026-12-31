@@ -114,7 +114,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    clyde: Raymond! Be quiet, and come on!`),
   jump('street'),
   label('loud'),swap('clyde',{checkpoint:true}),
-  use(B('kilgore_bank',5,4),'Cut the telephone wire','Cut the telephone wire on the back wall',{hold:0}),
+  use(B('kilgore_bank',5,4),'Cut the telephone wire','Cut the telephone wire on the back wall',{hold:1.5}),
   label('drawers'),
   st('rob',{at:'kilgore_bank',min:600,objective:'Rob the bank and leave within four minutes',timeLimit:240,music:'shootout',onFail:{flags:{st_overstayed:true},heat:3},say:`raymond: This is a robbery! We only want the bank's money! Nobody will get hurt!
    henry_methvin: We've got that lady's purse, Mr. Barrow, and she's crying.

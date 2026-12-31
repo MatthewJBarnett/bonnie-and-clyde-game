@@ -47,6 +47,16 @@ namespace BCNPCActs
 	const FBCActForm* Find(FName Word);
 	/** The thing that goes with a clip, for acts that a body has chosen itself. */
 	const FBCActForm* FindByClip(FName Clip);
+	/** Getting up from a chair or staying in it out of fear, and work at a counter: words of ShowAct that are played as they are, whatever else goes on. */
+	struct FStaged
+	{
+		const TCHAR* Word;
+		const TCHAR* Clip;
+		/** For those that are played once: how fast. The brain moves the body at the same pace. 0: goes on. */
+		float Rate;
+		bool bSeat;
+	};
+	const FStaged* FindStaged(FName Word);
 	/** Everything that has to be in memory. */
 	void GetModels(TArray<FSoftObjectPath>& Out);
 }

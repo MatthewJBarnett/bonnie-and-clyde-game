@@ -1029,6 +1029,19 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		else if (GetWorld()->GetTimeSeconds() >= SceneUntil)
 		{
 			Base = Life->ChooseFear(*this, Clips, Base, Rate, bLoop, Blend);
+			const BCNPCActs::FStaged* Staged = BCNPCActs::FindStaged(GetAct());
+			if (Staged && FindClip(Staged->Clip) && (Staged->bSeat || Behavior == EBCAIBehavior::Work))
+			{
+				Base = Staged->Clip;
+				Rate = Staged->Rate > 0.f ? Staged->Rate : Rate;
+				bLoop = Staged->Rate <= 0.f;
+				Blend = Staged->bSeat ? 0.12f : 0.25f;
+				bLegs = bLegs && !Staged->bSeat;
+				if (Staged->bSeat)
+				{
+					Life->AfterSeat();
+				}
+			}
 		}
 	}
 	UAnimSequence* Clip = FindClip(Base);

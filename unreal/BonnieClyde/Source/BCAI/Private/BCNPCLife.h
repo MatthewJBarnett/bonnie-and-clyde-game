@@ -68,6 +68,8 @@ struct FBCNPCLife
 	EBCAIBehavior FearOf = EBCAIBehavior::Idle;
 	double FearSince = -100.0;
 	bool bToFloor = false;
+	/** They have just come from a chair with their hands up: that was the start. */
+	void AfterSeat();
 	/** The roof of the car they sit in. */
 	void FindRoof(ABCNPCCharacter& Me, FBCNPCMotion& Motion);
 	TWeakObjectPtr<const AActor> RoofOf;

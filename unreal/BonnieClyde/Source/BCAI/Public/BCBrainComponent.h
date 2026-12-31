@@ -213,6 +213,16 @@ private:
 	float StageTime = 0.f;
 	/** What they were doing before they saw a face from the newspaper. */
 	FName ActBefore;
+	/** Out of a chair without a jump: up, down before it, or staying in it with the hands up. */
+	void TickRise(float DeltaTime);
+	bool bOnChair = false;
+	bool bGetsUp = false;
+	bool bSeatFear = false;
+	/** Seconds since they began to get up; negative: not now. */
+	float RiseAge = -1.f;
+	float RiseRate = 1.f;
+	FVector RiseFrom = FVector::ZeroVector;
+	FVector RiseTo = FVector::ZeroVector;
 	/** Hands up, and a step away from the gun. */
 	float NextBackStep = 0.f;
 	float BackUntil = 0.f;

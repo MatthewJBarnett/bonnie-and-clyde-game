@@ -48,7 +48,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    clyde: Tell them the truth, Deputy. We'll be far away by then.
    nance: Thank you. And I'll give you some advice. Sell that car. People don't remember your face, but everybody remembers a new Ford V8.`),jump('done'),
   label('tied'),go('boise_church','Stop behind the church',{inVehicle:true}),
-  use('@nance','Tie his hands','Tie his hands, but not too tightly',{hold:0,say:`nance: I'll have this knot open in ten minutes.
+  use('@nance','Tie his hands','Tie his hands, but not too tightly',{hold:1.5,say:`nance: I'll have this knot open in ten minutes.
    clyde: That's all we need. Thank you for your help in the storm.`}),
   label('done'),
   cut('',[shot('boise_store',[-14,5,22],'boise_store',5,`bonnie: I liked Deputy Nance. We kidnapped him, and he still helped us.

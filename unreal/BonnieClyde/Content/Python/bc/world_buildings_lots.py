@@ -240,8 +240,8 @@ KIND_OF.update({
 })
 # Houses of the city that can be entered besides those the dice choose (`enter` in DISTRICTS); in other towns shops that have not failed.
 OPENED = {
-    *_n('dallas_harwood_street', _001=1, _003=1, _005=1, _007=1, _011=1), *_n('dallas_akard_street', _001=1, _002=1, _005=1, _007=1, _008=1, _010=1, _012=1, _017=1, _021=1, _028=1, _031=1, _034=1, _036=1, _040=1, _041=1, _042=1, _043=1, _049=1, _050=1, _051=1),
-    *_n('dallas_houston_street', _001=1, _003=1, _005=1, _006=1, _017=1), *_n('dallas_elm_street', _014=1, _015=1, _017=1), *_n('dallas_commerce_street', _001=1, _002=1, _003=1, _006=1, _007=1, _010=1, _012=1, _013=1, _015=1, _019=1, _027=1, _038=1, _041=1, _042=1, _045=1),
+    *_n('dallas_harwood_street', _001=1, _003=1, _005=1, _007=1, _011=1), *_n('dallas_akard_street', _001=1, _002=1, _005=1, _007=1, _008=1, _010=1, _012=1, _017=1, _028=1, _036=1, _040=1, _049=1, _050=1, _051=1),
+    *_n('dallas_houston_street', _001=1, _003=1, _005=1, _006=1, _017=1), *_n('dallas_elm_street', _014=1, _015=1), *_n('dallas_commerce_street', _001=1, _002=1, _003=1, _006=1, _007=1, _010=1, _012=1, _013=1, _015=1, _019=1, _027=1, _038=1, _041=1, _042=1, _045=1),
     *_n('dallas_good_street', _031=1), *_n('boise_city_dust_street', _003=1), *_n('boise_city_main_street', _012=1, _015=1, _016=1, _018=1, _019=1, _020=1, _023=1, _022=1), *_n('boise_city_railroad_avenue', _002=1, _003=1, _004=1, _005=1, _006=1, _007=1, _010=1, _012=1, _013=1), *_n('gibsland_main_street', _014=1),
 }
 # More to see and to use on the pavement of these streets (edges of network.json that begin so) and in the gaps between their houses: (at the kerb, in the gaps). bc/world_buildings_town.py

@@ -57,7 +57,7 @@ mission(C,'st_34_the_wheel','What They Drive','22 May 1934','st_32_black_lake',{
    clyde: That's Hamer.`)]),
   go('cole_house','Drive home to the Averill house',{inVehicle:true,checkpoint:true}),
   swap('bonnie'),
-  st('collect',{keys:['lv_sax','lv_poems','lv_guns','lv_hat','lv_camera'],objective:'Hamer knows everything that you own. If something is missing from the car, he will not believe you are dead. Put everything into the car',music:'sorrow',spawn:[q('lv_sax','saxophone_alto',I('cole_house',-3,-2),'Saxophone'),q('lv_poems','notebook',I('cole_house',3,-1),'All the poems'),q('lv_guns','bar',I('cole_house',-4,3),'The guns'),q('lv_hat','fedora',F('cole_house',2,2),'Clyde\'s hat, with Bonnie\'s birthday written inside'),q('lv_camera','camera',I('cole_house',2,3),'The Kodak')]}),
+  st('collect',{keys:['lv_sax','lv_poems','lv_guns','lv_hat','lv_camera'],objective:'Hamer knows everything that you own. If something is missing from the car, he will not believe you are dead. Put everything into the car',music:'sorrow',spawn:[q('lv_sax','saxophone_alto',I('cole_house',-3,-2),'Saxophone'),q('lv_poems','notebook',I('cole_house',-1,3),'All the poems'),q('lv_guns','bar',I('cole_house',-4,3),'The guns'),q('lv_hat','fedora',F('cole_house',2,2),'Clyde\'s hat, with Bonnie\'s birthday written inside'),q('lv_camera','camera',I('cole_house',2,3),'The Kodak')]}),
   ...branch([['st_gift_shoes',talk(`bonnie: The red shoes have to go into the car too. Everybody knows Bonnie Parker would never leave them behind.
    clyde: You talk about her as if she were somebody else.
    bonnie: From tomorrow on she is.`)]],[talk(`bonnie: The typewriter has to go into the car too. Everybody knows Bonnie Parker would never leave it behind.

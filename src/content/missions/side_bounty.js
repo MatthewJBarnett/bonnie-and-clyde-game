@@ -92,8 +92,8 @@ const deadOnly={
      > any`)},
   jump('after'),
   label('clock'),
-  {type:'sneak',at:at('grapevine_bank',-3,-2,'roof'),radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,objective:'Climb up behind the bank to the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
-  {type:'interact',at:at('grapevine_bank',0,4,'roof'),prompt:'Hold back the minute hand',hold:7,objective:'Keep the clock from striking eleven',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
+  {type:'sneak',at:{loc:'grapevine_bank',dx:0,dz:-11,side:'back'},radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,objective:'Get behind the bank to the works of the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
+  {type:'interact',at:{loc:'grapevine_bank',dx:0,dz:-10,side:'back'},prompt:'Open the clock box and hold back the wheel',hold:7,objective:'Keep the clock from striking eleven',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
    rent_b: We have to wait for the clock. Crisp said nobody shoots before it strikes.
    clyde: This hand is heavy! I can't hold it for long!
      > nelson: This hand is heavy! But I'm stronger than I look!
@@ -220,7 +220,7 @@ const receipts={
   {type:'eliminate',keys:['stair_man'],timeLimit:70,onFail:{heat:1.5},objective:'Gentry won, so his man is still on the fire escape. Put him to sleep with your fists before he calls down',checkpoint:true,music:'tension',
    spawn:[foe('stair_man','Gentry\'s man on the stairs',at('dallas_hotel',-3,-17,'back'),'bat')],say:L(`stair_man: Mr. Gentry said somebody would come up here tonight. Get back down!`)},
   label('climb'),
-  {type:'interact',at:at('dallas_hotel',0,-16,'roof'),prompt:'Force the service window off the fire escape',hold:0,objective:'Climb the fire escape behind the Annex and force the window',checkpoint:true},
+  {type:'interact',at:{loc:'dallas_hotel',dx:0,dz:-16,side:'back'},prompt:'Force the service window',hold:2,objective:'Go behind the Annex and force the service window',checkpoint:true},
   {type:'minigame',game:'safecrack',opts:{difficulty:3,time:75},objective:'Open Gentry\'s wall safe',say:L(`clyde: Here's the safe, behind the picture. Gentry will only stay at the card table for a few minutes.
      > blanche: He folds his clothes just like I do. That frightens me. Here's the safe, behind the picture. Gentry will only stay at the card table for a few minutes.
      > any
@@ -396,7 +396,7 @@ const paidInFull={
    {id:'camp',text:'Give him to Teddy and the men of the Hooverville',goto:'camp',effects:{flags:{bounty_gentry_worked:true},sympathy:5}},
    {id:'shoot',text:'Shoot him for the hundred and six men he had killed',goto:'shoot',effects:{flags:{bounty_gentry_dead:true},sympathy:-5}}]},
   label('hamer'),
-  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:0,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
+  {type:'interact',key:'gentry',prompt:'Chain him to the hearse axle',hold:1.5,say:L(`clyde: Captain Hamer will be here soon. Tell him about all hundred and six men.
      > any
    gentry: They'll hang me.
    bonnie: That's for a judge to decide.
@@ -481,7 +481,7 @@ const theCount={
      > dillinger: It smells like the prison in Michigan City. The guards walk along both sides of the ditch. Stay low, Reuben, and don't talk.
      > any
    reuben: The light has gone past. Go now!`)},
-  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:0,objective:'Open the crawl space under the laundry'},
+  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:2,objective:'Open the crawl space under the laundry'},
   {type:'wait',seconds:10,objective:'Hold still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
    say:L(`grady: Is that you down there, Tate? I counted your squad at midnight, and there were only eighteen men. I counted twice.
    grady: I didn't report it, because I heard your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
@@ -1076,7 +1076,7 @@ const wrongMan={
   ...recall('granny','ms_granny_friend',L(`granny_fitch: You were fair with me about my barrels, so I know I can trust you.`),null),
   {type:'goto',at:'stringtown_dance',radius:22,objective:'Drive to the dance platform at Stringtown, across from the jail',checkpoint:true,spawn:[ped('jailer','deputy','Jailer Orval Stubbs',at('stringtown_jail',-2,1),'sit',{weapon:'revolver',faction:'police',essential:true,resident:'orval_stubbs'}),ped('night_dep','deputy','Night deputy',at('stringtown_jail',18,15),'wander',{weapon:'shotgun',faction:'police'}),
     ped('crade','drifter','The prisoner',at('stringtown_jail',2,-3),'sit',{health:180})]},
-  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:0,objective:'Cut the telephone line behind the jail, so nobody can call for help'},
+  {type:'interact',at:at('stringtown_jail',-19,-14),prompt:'Cut the jail\'s telephone line',hold:1.5,objective:'Cut the telephone line behind the jail, so nobody can call for help'},
   {type:'interact',key:'night_dep',prompt:'Take his ladder away',hold:3,checkpoint:true,failIf:[{kills:1}],objective:'The night deputy is climbing up to repair the line. Take his ladder away while he is up there',
    say:L(`night_dep: Hello down there! The telephone is dead. Hold the ladder for me, will you?
    clyde: Sure. Go on up.
@@ -1128,7 +1128,7 @@ const wrongMan={
    crade: The boy did me a favor. And Orrie Dace owes me money.`)},
   jump('quarry'),
   label('tie'),
-  {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:0,say:L(`crade: You're making a mistake. I'll remember it.`)},
+  {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:1.5,say:L(`crade: You're making a mistake. I'll remember it.`)},
   {type:'interact',at:at('state_line_store',4,3),prompt:'Ask about the Dace gang',hold:0,objective:'Ask the man in the store if he has seen the Dace gang',spawn:[ped('pump_man','worker','Counter man',at('state_line_store',4,1),'work')],
    say:L(`pump_man: The Daces? Yes, they were here an hour ago, three of them, with a young man in a cardigan. He told me he was a famous killer. They bought rope, and asked how to get to the Reddings Mill quarry.
    clyde: That was Hob. He's still pretending to be Crade. We have to get to that quarry.
@@ -1235,14 +1235,14 @@ const belleRive={
    bonnie: That was a mistake.
      > any
      > blanche: That was a mistake. I pray about it every Sunday.`),null),
-  {type:'collect',keys:['clue_glass','clue_case','clue_book'],objective:'Search the house before supper is served, and find out who the detective is',timeLimit:200,failGoto:'toast',checkpoint:true,spawn:[item('clue_glass',at('plantation_house',-4,-3),'Six wine glasses in the pantry, dusted for fingerprints. Each one has a label with a guest\'s name'),item('clue_case',at('plantation_house',4,3),'Lou Marchetti\'s cigarette case, with a photograph of his three daughters and a bus ticket home'),item('clue_book',at('plantation_house',-3,3),'Guest book. Dr. Quarles has signed it with his left hand, very badly')],
+  {type:'collect',keys:['clue_glass','clue_case','clue_book'],objective:'Search the house before supper is served, and find out who the detective is',timeLimit:200,failGoto:'toast',checkpoint:true,spawn:[item('clue_glass',at('plantation_house',-4,-3),'Six wine glasses in the pantry, dusted for fingerprints. Each one has a label with a guest\'s name'),item('clue_case',at('plantation_house',4,3),'Lou Marchetti\'s cigarette case, with a photograph of his three daughters and a bus ticket home'),item('clue_book',at('plantation_house',-5,-1.2),'Guest book. Dr. Quarles has signed it with his left hand, very badly')],
    say:L(`bonnie: Somebody has taken fingerprints from our wine glasses, here in the pantry.
      > any
      > st_clair: There's powder on these glasses. Somebody has taken our fingerprints. The New York police used to do that to me.
    clyde: That must be the detective. Who can go in and out of the pantry without being noticed?
      > any
      > if party 2`)},
-  {type:'interact',at:at('plantation_house',-6,-5,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon around it.
+  {type:'interact',at:at('plantation_house',3.8,-5.2,'cellar'),prompt:'Look in the wine cellar',hold:0,objective:'There is a light in the wine cellar. Look inside',say:L(`clyde: There's a camera down here, and a telephone. And a photograph of a young woman, with a black ribbon around it.
      > any
    bonnie: There's a police report with it. "Louisa Varner, maid. Last seen in the house of A. Rook, Natchez, 1930." The detective thinks Rook killed her.
      > any

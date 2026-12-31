@@ -51,7 +51,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   pick('You have reached Buck. He has his gun out and asks, "What do we do with these two policemen, Clyde?"',[
    ['gentle','"They looked after Bonnie. Tie them up near the road, where somebody will find them soon."','',{st_cory_gentle:true},{sympathy:4}],
    ['wire','"Tie them to the tree with fence wire, so they can\'t get loose."','',{st_cory_wire:true},{sympathy:-2}]],{spawn:[BUCK(R('enid_armory',-64,3)),BLANCHE(R('enid_armory',-66,3)),ped('cory','deputy',R('enid_armory',-58,5),{name:'Sheriff Dick Marlowe',faction:'civilian',essential:true})]}),
-  use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:0}),
+  use('@cory','Tie him to the tree','Tie the policemen to a tree near the road',{hold:1.5}),
   cut('',[shot('@bonnie',[.8,1.3,1.4],'@bonnie',5,`bonnie: Clyde, will I lose my leg?
     clyde: No, Bonnie. I won't let that happen.`,{near:'enid_armory',fov:28}),
    shot('enid_armory',[-26,10,34],'enid_armory',5,'',{to:[-6,4,8]})],{music:'sorrow'})],
@@ -151,7 +151,7 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   label('ford'),st('enter',{vehicle:'v8',objective:'Get in the Ford'}),
   label('ride'),
   go(R('enid_armory',-35),'Drive to the armory',{inVehicle:true,checkpoint:true}),
-  use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:0}),
+  use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:1.5}),
   talk(`sentry: Stop! Who are you?
    clyde: I'm Captain Jackson. This is a test, soldier. How long have we been standing here?
    sentry: I... I don't know, sir. I only saw you now.

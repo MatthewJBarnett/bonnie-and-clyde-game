@@ -429,7 +429,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
    emma: Then tip your head back, son, and drink it quickly!`}),jump('cross'),
   label('sheets'),
   st('collect',{keys:['ws1','ws2','ws3','ws4'],objective:'Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbor',spawn:['ws1','ws2','ws3','ws4'].map((k,i)=>({...thing(k,'bandage',i<2?I('parker_house',i*3-2,-3):F('parker_house',-14-i,4),['Bonnie\'s sheet, clean','Emma\'s sheet, clean','Mr. Lusby\'s sheet','Mr. Lusby\'s tablecloth'][i]),quest:true}))}),
-  use(B('parker_house',-13,26),'Peg out the first line','Hang up the first sheets, next to the bean field',{hold:0,say:`post_c: Why are you washing sheets today, miss?
+  use(B('parker_house',-13,26),'Peg out the first line','Hang up the first sheets, next to the bean field',{hold:2.5,say:`post_c: Why are you washing sheets today, miss?
    bonnie: I slept in a jail for eight weeks. I want clean sheets tonight.`}),
   st('collect',{keys:['wind_a','wind_b'],timeLimit:40,checkpoint:true,music:'tension',objective:'The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him',failMessage:'The policemen have seen Clyde behind the line.',spawn:[{...thing('wind_a','bandage',B('parker_house',-3,19),'A sheet in the grass'),quest:true},{...thing('wind_b','bandage',B('parker_house',-9,11),'A sheet by the fence'),quest:true}],say:`clyde: Bonnie, it's me.
    bonnie: Keep your head down, and stay behind the sheets.`}),

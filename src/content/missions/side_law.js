@@ -1007,8 +1007,8 @@ const picture={
   st('wait','Wait at the peanut stand across the road until the showing starts at eight o\'clock',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
    bonnie: Then they'll all be in their seats when the picture starts. We can get to the projection room from the fire escape.
      > any`}),
-  st('interact','The picture has started. Go up the fire escape to the projection room of the Palace',{at:back('dallas_theatre',4,3,{layer:'roof'}),prompt:'Open the fire door',hold:0,checkpoint:true,
-   spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',0,5,{layer:'roof'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
+  st('interact','The picture has started. Go up the stairs to the projection room of the Palace',{at:inn('dallas_theatre',0,10,{level:'top'}),prompt:'Open the door of the projection room',hold:0,checkpoint:true,
+   spawn:[ped('dooley','worker','Dooley, projectionist',inn('dallas_theatre',1.5,11,{level:'top'}),'work',{essential:true}),cop('usher_a','Policeman in the foyer',front('dallas_theatre',-4,4)),cop('usher_b','Policeman in the foyer',front('dallas_theatre',5,4))],
    say:`clyde: The projection room is through this door. The film of us must be in there.
      > kelly: The captain bought the whole front row for his friends. I should do that. The projection room is through this door, and the film of us must be in there.
      > any`}),
@@ -1024,7 +1024,7 @@ const picture={
    ['burn','Burn all of it, so the police can never use it','burn',{flags:{law_reel_burned:true},sympathy:1}],
    ['keep','Keep the twelve seconds where you laugh, and burn the rest','keep',{flags:{law_reel_kept:true},sympathy:2}]],{checkpoint:true}),
   label('burn'),
-  st('interact','Burn the reel on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Light it',hold:0,say:`bonnie: Did I look all right in it?
+  st('interact','Burn the reel behind the theater',{at:back('dallas_theatre',4,3),prompt:'Light it',hold:0,say:`bonnie: Did I look all right in it?
      > kelly: Tell me the truth. Did I look all right in it?
      > any
    clyde: You looked happy. I wish we could keep it.
@@ -1032,13 +1032,13 @@ const picture={
      > if party 2`}),
   jump('out'),
   label('keep'),
-  st('interact','Cut out twelve seconds of the film, and burn the rest on the roof',{at:inn('dallas_theatre',5,-5,{layer:'roof'}),prompt:'Cut, then light it',hold:0,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
+  st('interact','Cut out twelve seconds of the film, and burn the rest behind the theater',{at:back('dallas_theatre',4,3),prompt:'Cut, then light it',hold:0,say:`clyde: The projectionist will hide the twelve seconds for us. We can't carry them with us, because the police would find them.
      > any
    bonnie: That's all right. I only want to know they exist.
      > any
      > if party 2`}),
   label('out'),
-  st('interact','Captain Teller is coming to the projection room. Turn the projector on him, so the crowd stops him',{at:inn('dallas_theatre',1,5,{layer:'roof'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the balcony: Look, there's Captain Teller! He's the man in the picture!
+  st('interact','Captain Teller is coming to the projection room. Turn the projector on him, so the crowd stops him',{at:inn('dallas_theatre',.5,11,{level:'top'}),prompt:'Turn the projector on the captain',hold:2.5,timeLimit:30,music:'chase',onFail:{heat:2.5,flags:{law_booth_rushed:true}},say:`Woman in the balcony: Look, there's Captain Teller! He's the man in the picture!
    roy_teller: Get out of my way, madam! Somebody is in the projection room!
    Woman in the balcony: Captain, will you sign my program?`}),
   go(back('dallas_theatre',4,6),6,'Get away down the fire escape',{onFoot:true}),

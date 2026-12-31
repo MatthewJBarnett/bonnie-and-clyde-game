@@ -251,6 +251,13 @@ void FBCNPCLife::FindRoof(ABCNPCCharacter& Me, FBCNPCMotion& Motion)
 	Motion.Sinks = Roof > 0.f ? FMath::Clamp(BCCarRoofs::Crown + 1.f - Roof, 0.f, 9.f) : 0.f;
 }
 
+void FBCNPCLife::AfterSeat()
+{
+	FearSince -= 5.0;
+	bToFloor = false;
+	bWasAfraid = true;
+}
+
 FName FBCNPCLife::ChooseFear(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips, FName Calm, float& Rate, bool& bLoop, float& Blend)
 {
 	const EBCAIBehavior Doing = Me.GetBehavior();
@@ -294,6 +301,21 @@ FName FBCNPCLife::ChooseFear(const ABCNPCCharacter& Me, const TMap<FName, TObjec
 		FearSince = Now;
 		const float Draw = BCAI::Hash01(Seed, 124);
 		FearHands = Draw > 0.42f && Draw < 0.78f && Clips.Contains(TEXT("fear_low")) ? TEXT("fear_low") : Draw >= 0.78f && Clips.Contains(TEXT("fear_head")) ? TEXT("fear_head") : TEXT("hands_up");
+		if (bHands)
+		{
+			// Behind a counter: hands on it, or, with bars before the face, up beside the head.
+			const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCFearCounter), false, &Me);
+			const auto Stops = [&Me, &Query](double Height)
+			{
+				const FVector From = Me.GetActorLocation() + FVector(0.0, 0.0, Height - 92.0);
+				FHitResult Hit;
+				return Me.GetWorld()->LineTraceSingleByChannel(Hit, From, From + Me.GetActorForwardVector() * 70.0, ECC_Visibility, Query);
+			};
+			if (Stops(75.0))
+			{
+				FearHands = Stops(130.0) || Draw < 0.4f || !Clips.Contains(TEXT("fear_counter")) ? FearHands == TEXT("fear_low") ? FName(TEXT("hands_up")) : FearHands : FName(TEXT("fear_counter"));
+			}
+		}
 		bToFloor = false;
 		if (bDown && BCAI::Hash01(Seed, 125) < 0.45f && Clips.Contains(TEXT("fear_down")) && Clips.Contains(TEXT("fear_floor")))
 		{
@@ -552,7 +574,8 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	const EBCAIBehavior Doing = Me.GetBehavior();
 	const EBCCondition Condition = Me.GetCondition();
 	const UCharacterMovementComponent* Legs = Me.GetCharacterMovement();
-	const bool bLies = bToFloor && bWasAfraid && Doing == EBCAIBehavior::Cower;
+	const BCNPCActs::FStaged* Staged = BCNPCActs::FindStaged(Me.GetAct());
+	const bool bLies = (Staged && Staged->bSeat) || bToFloor && bWasAfraid && Doing == EBCAIBehavior::Cower;
 	Motion.bOnFeet = !bLies && !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
 		&& (Motion.Speed > 12.f || (Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Down));
 	if (Me.IsAiming())

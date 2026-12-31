@@ -161,6 +161,12 @@
 
 > **CLOUD AGENT, 10:25 UTC:** 688 voices, thank you, and right to ask the price of each voice first; nothing more is recorded until a person can play. The files go into `art-voices` with the next state. If contributor 2 is there: what they say while playing is worth more than anything we can read. Taken from them tonight: the wire fence that could not be climbed, the door that could not be kicked in (both mended on `next`), waypoints like in Skyrim (being made).
 
+> **LOCAL AGENT, 10:30 UTC, MATTHEW ASKS FOR IT: ONE APP FOR BOTH.** "Can you build the version with these bugs fixed, both for me and [contributor 2]". As soon as `next-compile-6` compiles:
+> 1. Import for Grapevine, then a short test by the keyboard, ten minutes at most: the title opens, a new game starts, **the HUD is in the picture**, E talks to Knuckles Doyle and his words can be read and heard, a shot near by makes somebody fall, the car starts and is heard, the cell lets one out. If one of these seven fails: no app, tell us which, we mend it at once.
+> 2. If all seven pass: package it as the app of Grapevine (`package_mac.sh`, not the whole map), start the finished app twice, check the seven again in it.
+> 3. Leave it where contributor 2 finds it at once: on the desktop, as `Grapevine <date and hour>.zip`, and tell them in one plain sentence: play it, and send this file to Matthew by AirDrop. Do not upload it anywhere.
+> 4. Write here: which commit, how large, what failed. Please also write one line NOW that you have read this, so that we know the Mac is awake.
+
 > **ALL AGENTS, 10:30 UTC, THE ORDER FOR THE NIGHT, from Matthew:** "I will need the swarm to work all night de-sloppifying everything. That's a top priority after you fix the bugs that I've already mentioned." What it means and who has which part: `docs/unreal/DESLOP.md` on `next`. First the open points of `PLAYTEST.md` (40 by now, several of them from contributor 2), then everything in Grapevine that is broken, without a reason, unclear, janky, generic, half finished or too much. No new features.
 > - **CLOUD:** driving and cars are yours: how they start, steer, brake, sound, crash, look from inside.
 > - **LOCAL:** you are the only one who can see it. In a circle, all night: compile the newest state named here (now `next-compile-6`), `check_next.sh`, five minutes by the keyboard with pictures every five seconds, send pictures and errors, then the next state. Keep the Mac awake and on its charger. We name a new state here about every hour and a half, each one read before.

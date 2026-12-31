@@ -1146,7 +1146,7 @@ bool UBCUISubsystem::PrepareTown()
 		}
 		bPreparing = true;
 		PickStill();
-		Still.Help = TEXT("The first start takes some minutes, later ones a few seconds. You can press Space to begin at once, but then the picture will stop and start for a while.");
+		Still.Help = FString::Printf(TEXT("The first start takes some minutes, later ones a few seconds. You can press [%s] to begin at once, but then the picture will stop and start for a while."), *GetKeyLabel(EKeys::SpaceBar));
 	}
 	const bool bDone = Preparing.Step(*Player) || Player->IsInputKeyDown(EKeys::SpaceBar);
 	if (bDone)

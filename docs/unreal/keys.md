@@ -1,9 +1,19 @@
 # Where a key goes, and who can swallow it
 Read from the code on 31 December 2026, not played. Keys and buttons stand in `BCCore/Private/BCInputSubsystem.cpp`; players can change most of them.
 
+## The rule since 31 December 2026 (not compiled)
+All keys: [keys-card.md](keys-card.md), made from the table. The tables further down describe the game before; where they differ, this section counts.
+- **E (Y on a gamepad) is for everything around you**: talk, doors, take, use, get in and out. F does cars as well, except without a mouse, where F aims.
+- **Esc is always back.** No Backspace (a Mac calls it Delete), no F key, Insert, Home or number pad. A scene is skipped by holding Space, or with Esc.
+- 1 to 4 choose a weapon; the same number again puts it away. At the wheel, with the gun away, a click is the horn; aim first to shoot.
+- **Extra keys** (`IsExtra`) do nothing until somebody turns them on: menu, "More keys" (`UBCInputSubsystem::SetMoreKeys`). `GetKey` then answers "none", and a text asks `HasKey` before it speaks of one.
+- Hands up: in the menu while the police look for you. Space takes them down.
+- Keys that players had changed before are forgotten once (`KeyTable`).
+- `tools/keys-check.py` (in `all-checks.sh`): no bad key, no key twice, pages up to date, no text that names a key by hand.
+
 ## The order in which somebody is asked
 1. **An open page** (Slate): it has the focus and every key. While it is open `SetInputBlocked("UI")` is set.
-2. **The keys of a scene** (`ContextMenu`, priority 100): E, Q, Enter, Backspace, arrows; on a gamepad A, B, LB, RB and the left stick. Only while a scene runs (`UBCMissionCinema`).
+2. **The keys of a scene** (`ContextMenu`, priority 100): E, Q, Enter, Space, Esc, arrows; on a gamepad A, B, X, LB, RB and the left stick. Only while a scene runs (`UBCMissionCinema`).
 3. **On foot, weapon, car, beside a scene** (priority 10), then **always** (priority 0). On foot and in a car never at the same time.
 4. Inside the interaction, for E: `UBCInteractorComponent` picks the target; `UBCInteractionSubsystem::Run` asks the providers in turn, and then the thing itself. **`RunAction` may return true only when the action is its own and somebody has answered**; otherwise the thing itself is never asked.
 
@@ -59,13 +69,13 @@ From the code, not tried by hand. The first page of the game asks once how someb
 | Aim | right button, held | F: once to start, once to stop. Running, putting the gun away, falling, getting in or out stop it too. Two fingers do the same |
 | Shoot | left button | Space while aiming (at the wheel it stays the brake); a click; Return |
 | Help for the aim | none | the same as with a gamepad, no more |
-| Strike | F | V |
-| View through the eyes | V | comma |
+| Strike | V | V |
+| View through the eyes (extra) | comma | comma |
 | Next gun | wheel, 1 to 4, Tab | 1 to 4, Tab. Two fingers that slide change nothing |
-| Horn | Z | Z |
+| Horn, with the gun away | click | click or Return |
 | List of keys on the screen | H | H |
 | Put the gun away (hold: mask) | B | B |
-| Single shot or automatic | 6 | 6 |
+| Single shot or automatic (extra) | 6 | 6 |
 
 **What macOS keeps for itself.** The horn was Ctrl: with an arrow key macOS changes the desktop; now Z, for everybody. Option (walk slowly) with Return (shoot) changed the window; switched off. No first key needs Fn, an F key or a number block. Cmd-Q closes the game at once; it saves on the way out.
 

@@ -23,6 +23,9 @@ def labels(mac=True):
 
 
 def label(binding, pad=False, mac=True):
+    if binding == 'Horn' and not pad:
+        # Its own key is one of the extra ones. A click does it.
+        binding = 'Fire'
     rows, names = table(), labels(mac)
     key = binding if isinstance(binding, Key) else next((k for b, p, k in rows if b == binding and p == pad), None) or next((k for b, p, k in rows if b == binding), '?')
     digits = dict(zip('One Two Three Four Five Six Seven Eight Nine Zero'.split(), '1234567890'))

@@ -298,6 +298,7 @@ public:
 	virtual void PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate) override;
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) override;
+	virtual void TurnTowards(const FVector& At, AActor* Whom = nullptr) override;
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
 	virtual void StopClip(FName Clip) override;
 	virtual void SetEmotion(EBCEmotion NewEmotion) override;

@@ -58,7 +58,7 @@ namespace
 				[
 					SNew(SBox).HeightOverride(52.f)
 					[
-						SAssignNew(Box, SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Said)).Font(Font(EFace::Text, 19.f)).HintText(FText::FromString(TEXT("Type here, then press Enter")))
+						SAssignNew(Box, SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Said)).Font(Font(EFace::Text, 19.f)).HintText(FText::FromString(FString::Printf(TEXT("Type here, then press [%s]"), *UBCUISubsystem::GetKeyLabel(EKeys::Enter))))
 						.OnTextChanged_Lambda([this](const FText& Text) { Said = Text.ToString().Left(600); })
 						.OnTextCommitted_Lambda([this, Weak](const FText& Text, ETextCommit::Type How)
 						{

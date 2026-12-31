@@ -11,6 +11,8 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameplayTagContainer.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -22,7 +24,7 @@
 namespace
 {
 	/** From closed to open. */
-	constexpr float GSwingSeconds = 0.55f;
+	constexpr float GSwingSeconds = 0.45f;
 	constexpr float GVaultSeconds = 2.8f;
 	constexpr float GOpenDegrees = 98.f;
 	/** Further than any reach the interaction module allows, plus the lag of a runner. */
@@ -219,6 +221,7 @@ void ABCBuildingDoor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	GetWorldTimerManager().ClearTimer(PredictionTimer);
 	GetWorldTimerManager().ClearTimer(CloseTimer);
 	GetWorldTimerManager().ClearTimer(CardTimer);
+	GetWorldTimerManager().ClearTimer(WaitTimer);
 	if (UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr)
 	{
 		if (bWouldClose)
@@ -279,7 +282,44 @@ bool ABCBuildingDoor::CanOpen(const AActor* By) const
 
 EBCDoorPose ABCBuildingDoor::OpenAwayFrom(const AActor* By) const
 {
-	return By && FVector::DotProduct(By->GetActorLocation() - GetActorLocation(), GetActorForwardVector()) > 0.f ? EBCDoorPose::OpenA : EBCDoorPose::OpenB;
+	const bool bFromB = By && FVector::DotProduct(By->GetActorLocation() - GetActorLocation(), GetActorForwardVector()) > 0.f;
+	const EBCDoorPose Away = bFromB ? EBCDoorPose::OpenA : EBCDoorPose::OpenB;
+	const EBCDoorPose Towards = bFromB ? EBCDoorPose::OpenB : EBCDoorPose::OpenA;
+	if (Setup.bSlides || HasRoom(Away) || !HasRoom(Towards))
+	{
+		return Away;
+	}
+	// A counter or a wall stands behind it. Towards them only when it does not hit them.
+	return By && FVector::DistSquared2D(By->GetActorLocation(), GetActorLocation()) < FMath::Square(Setup.Width * 0.6 + 35.0) ? Away : Towards;
+}
+
+bool ABCBuildingDoor::HasRoom(EBCDoorPose Pose) const
+{
+	const float Sign = Pose == EBCDoorPose::OpenA ? -1.f : 1.f;
+	const float Long = Setup.Width / FMath::Max(1.f, Setup.Width > 150.f ? 2.f : 1.f);
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCDoorRoom), false, this);
+	for (const FBCDoorLeaf& Leaf : Leaves)
+	{
+		if (!Leaf.Mesh)
+		{
+			continue;
+		}
+		for (const float Degrees : { 50.f, 85.f })
+		{
+			// From near the hinge to the edge of the leaf, at the height of a table and of a shelf. The frame itself does not count.
+			const FVector Along = FRotator(0.f, -Leaf.Side * Degrees * Sign, 0.f).RotateVector(FVector(0.0, Leaf.Side, 0.0));
+			for (const double Height : { 55.0, 125.0 })
+			{
+				const FVector Hinge(Leaf.Hinge.X, Leaf.Hinge.Y, Height);
+				FHitResult Hit;
+				if (GetWorld()->LineTraceSingleByObjectType(Hit, GetActorTransform().TransformPosition(Hinge + Along * 25.0), GetActorTransform().TransformPosition(Hinge + Along * (Long - 4.0)), FCollisionObjectQueryParams(ECC_WorldStatic), Params))
+				{
+					return false;
+				}
+			}
+		}
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------- server
@@ -331,6 +371,16 @@ bool ABCBuildingDoor::UseDoor(AActor* By)
 	}
 	GetWorldTimerManager().ClearTimer(CloseTimer);
 	ChangeState(Next, By, Next.Pose == EBCDoorPose::Closed ? FName(TEXT("close")) : FName(TEXT("open")));
+	if (Next.Pose == EBCDoorPose::Closed)
+	{
+		// Somebody may be on their way through it.
+		WatchWaiting();
+	}
+	else if (By && !IsStrong())
+	{
+		// Shuts behind them, as it does behind everybody else.
+		GetWorldTimerManager().SetTimer(CloseTimer, this, &ABCBuildingDoor::CloseAfterPeople, 2.5f, true);
+	}
 	return true;
 }
 
@@ -425,14 +475,65 @@ float ABCBuildingDoor::ReceiveCombatDamage(const FBCDamageInfo& Info)
 void ABCBuildingDoor::OnSensorBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	const APawn* Person = Cast<APawn>(OtherActor);
-	if (!Person || Person->IsPlayerControlled() || !Person->GetController() || State.Pose != EBCDoorPose::Closed || State.bLocked || Setup.LockLevel >= 3)
+	if (!Person || Person->IsPlayerControlled() || State.Pose != EBCDoorPose::Closed)
 	{
 		return;
 	}
+	if (!LetThrough(Person))
+	{
+		// Without a mind yet, or it is locked just now: looked at again as long as they stand there.
+		WatchWaiting();
+	}
+}
+
+bool ABCBuildingDoor::LetThrough(const APawn* Person)
+{
+	// A lock that is always there keeps strangers out; the people of the house have the key. What was locked in the game stays shut for everybody.
+	const bool bKey = !State.bLocked || (Setup.bLocked && Setup.LockLevel <= 1);
+	if (!Person->GetController() || State.Pose != EBCDoorPose::Closed || !bKey || Setup.LockLevel >= 3)
+	{
+		return false;
+	}
 	FBCDoorState Next = State;
 	Next.Pose = OpenAwayFrom(Person);
-	ChangeState(Next, OtherActor, FName(TEXT("open")));
-	GetWorldTimerManager().SetTimer(CloseTimer, this, &ABCBuildingDoor::CloseAfterPeople, 3.f, true);
+	ChangeState(Next, const_cast<APawn*>(Person), FName(TEXT("open")));
+	GetWorldTimerManager().SetTimer(CloseTimer, this, &ABCBuildingDoor::CloseAfterPeople, 2.5f, true);
+	return true;
+}
+
+void ABCBuildingDoor::WatchWaiting()
+{
+	if (HasAuthority() && !IsStrong())
+	{
+		GetWorldTimerManager().SetTimer(WaitTimer, this, &ABCBuildingDoor::LookForWaiting, 0.6f, true);
+	}
+}
+
+void ABCBuildingDoor::LookForWaiting()
+{
+	TArray<AActor*> People;
+	Sensor->GetOverlappingActors(People, APawn::StaticClass());
+	bool bAnybody = false;
+	for (AActor* One : People)
+	{
+		const ACharacter* Person = Cast<ACharacter>(One);
+		if (!Person || Person->IsPlayerControlled() || State.Pose != EBCDoorPose::Closed)
+		{
+			continue;
+		}
+		bAnybody = true;
+		// Only for those who want to walk: whoever stands beside a door does not open it all day.
+		const UCharacterMovementComponent* Legs = Person->GetCharacterMovement();
+		if (Legs && !Legs->GetCurrentAcceleration().IsNearlyZero(1.0) && LetThrough(Person))
+		{
+			bAnybody = false;
+			break;
+		}
+	}
+	if (!bAnybody)
+	{
+		GetWorldTimerManager().ClearTimer(WaitTimer);
+	}
 }
 
 void ABCBuildingDoor::CloseAfterPeople()

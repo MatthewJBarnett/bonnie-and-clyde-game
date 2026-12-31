@@ -16,6 +16,7 @@
 #include "BCLog.h"
 #include "BCPair.h"
 #include "BCPartyComponent.h"
+#include "BCPlayerCameraManager.h"
 #include "BCPlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
@@ -1547,8 +1548,27 @@ void ABCCharacter::PlayReach(FName Clip, bool bLoop, const FVector& At)
 	PlayClipLocal(true);
 }
 
+void ABCCharacter::TurnTowards(const FVector& At, AActor* Whom)
+{
+	if (!HasAuthority() && !IsLocallyControlled())
+	{
+		return;
+	}
+	BCMovement->TurnTo(At, 0.7f);
+	const APlayerController* Mine = Whom && IsLocallyControlled() ? Cast<APlayerController>(GetController()) : nullptr;
+	if (ABCPlayerCameraManager* Lens = Mine ? Cast<ABCPlayerCameraManager>(Mine->PlayerCameraManager) : nullptr)
+	{
+		Lens->TakeIn(Whom);
+	}
+}
+
 void ABCCharacter::StartReach(FName Clip, bool bLoop, const FVector& At, float Age)
 {
+	if (Age < 0.3f)
+	{
+		// Nobody opens a door over their shoulder.
+		TurnTowards(At);
+	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (Reach.bActive && Reach.Clip == Clip && Now - Reach.Start < 1.0 && IsLocallyControlled())
 	{

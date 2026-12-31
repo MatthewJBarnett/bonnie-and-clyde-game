@@ -30,6 +30,8 @@ public:
 	void SetDistanceShare(float Share) { DistanceShare = FMath::Clamp(Share, 0.7f, 1.5f); }
 	void SetFovOffset(float Degrees) { FovOffset = FMath::Clamp(Degrees, -20.f, 30.f); }
 	bool IsSweeping() const { return SweepLength > 0.f; }
+	/** Somebody they speak to: into the picture, unless the player looks about. */
+	void TakeIn(AActor* Whom) { TalkWith = Whom; TalkLeft = 0.8f; }
 
 	virtual void UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime) override;
 
@@ -67,6 +69,10 @@ private:
 	FVector Pivot = FVector::ZeroVector;
 	/** Height of the feet as the eyes in the head take it. */
 	double FeetZ = 0.0;
+	TWeakObjectPtr<AActor> TalkWith;
+	float TalkLeft = 0.f;
+	/** The way in or out of a car, not to another person. */
+	bool bCarSweep = false;
 	float PivotHeight = 62.f;
 	float SideNow = 42.f;
 	float DistanceNow = 335.f;

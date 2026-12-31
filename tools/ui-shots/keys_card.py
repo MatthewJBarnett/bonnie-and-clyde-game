@@ -15,7 +15,8 @@ def main():
     text = open(UI + '/BCPageKeys.cpp').read()
     bindings = {b for b, pad, key in keys.table()}
     out = ['# Keys', '', 'Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In the game: Esc, then Keys; there it shows the keys as you have changed them.', '']
-    for array, title in re.findall(r'Column\(TEXT\("([^"]+)"\), (\w+)', text):
+    # As they stand in the table of the page: what one has to know first.
+    for array, title in sorted(re.findall(r'Column\(TEXT\("([^"]+)"\), (\w+)', text), key=lambda one: text.index('FKeyRow ' + one[1] + '[]')):
         rows = re.findall(r'\{ TEXT\("([^"]+)"\), TEXT\("([^"]+)"\) \}', re.search(r'FKeyRow ' + title + r'\[\] = \{(.*?)\n\t\};', text, re.S)[1])
         if len(rows) > 12:
             sys.exit(f'{array}: more than twelve lines')
@@ -31,7 +32,7 @@ def main():
             pad = [keys.label(n, True) for n in dict.fromkeys(pad) if n in pads]
             out.append(f'| {what} | {" ".join(keys.label(n) for n in names)} | {" ".join(keys.label(n, mac=False) for n in names)} | {" ".join(pad) or "none"} |')
         out.append('')
-    out += ['Settings, Controls, How you play, "Trackpad or keys only" changes three keys: F starts and stops aiming, V strikes, the comma changes the view. While you aim, Space shoots. More in [keys.md](keys.md).', '']
+    out += ['The extra keys do nothing until somebody turns them on: Esc, More keys. Settings, Controls, How you play, "Trackpad or keys only": F starts and stops aiming and is no key for cars, and while you aim, Space shoots. More in [keys.md](keys.md).', '']
     new = '\n'.join(out)
     if '--check' in sys.argv:
         sys.exit(0 if os.path.exists(PAGE) and open(PAGE).read() == new else 'docs/unreal/keys-card.md is old: python3 tools/ui-shots/keys_card.py')

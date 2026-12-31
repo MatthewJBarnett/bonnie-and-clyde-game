@@ -174,7 +174,7 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			const FBCUIPrompt& Skip = Hud.Prompts[0];
 			const FString Words = Skip.Detail.IsEmpty() ? Skip.Text : Skip.Text + TEXT("  ") + Skip.Detail;
 			const float Width = P.Text(Words, FVector2f(Size.X - 40.f, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Text, 14.f), Cream, 1.f);
-			P.Text(TEXT("[") + Owner->GetKeyLabel(Skip.InputAction) + TEXT("]"), FVector2f(Size.X - 52.f - Width, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Bold, 14.f), Cream, 1.f);
+			P.Text((Skip.bHold ? TEXT("Hold [") : TEXT("[")) + Owner->GetKeyLabel(Skip.InputAction) + TEXT("]"), FVector2f(Size.X - 52.f - Width, Size.Y - Bar * 0.5f - 11.f), Font(EFace::Bold, 14.f), Cream, 1.f);
 		}
 	}
 	PaintCards(P, Size);

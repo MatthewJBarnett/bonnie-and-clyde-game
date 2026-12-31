@@ -471,6 +471,16 @@ void FBCNPCLife::Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 		Glance = EBCNPCGlance::None;
 		return;
 	}
+	// Whoever is spoken to looks at the player at once and keeps looking, with short glances aside while they speak.
+	APawn* Asker = Doing == EBCAIBehavior::Talk || (Doing == EBCAIBehavior::Sit && Mouth.IsSpeaking()) ? NearestBody(Me, 380.0) : nullptr;
+	if (Asker && (!bInTalk || Now >= LookUntil))
+	{
+		LookUntil = 0.0;
+		Notice(Me, EBCNPCGlance::Voice, Asker, Asker->GetActorLocation(), Between(2.5f, 5.f), 0.f);
+		LookFrom = bInTalk ? Now : Now + 0.08;
+		NextThought = LookUntil;
+	}
+	bInTalk = Asker != nullptr;
 	if (Now >= LookUntil && Now >= NextThought)
 	{
 		// Nothing holds the eyes: somebody who comes near, now and then a neighbour, otherwise the street.

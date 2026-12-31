@@ -173,6 +173,8 @@ public:
 
 	/** Server: back to full breath and stamina. */
 	void ResetState();
+	/** Round to a place while they stand. Any step ends it. */
+	void TurnTo(const FVector& At, float Seconds);
 
 	// UCharacterMovementComponent
 	virtual float GetMaxSpeed() const override;
@@ -214,6 +216,8 @@ private:
 	bool TraceSolid(const FVector& Start, const FVector& End, FHitResult& OutHit, ECollisionChannel Channel = ECC_Pawn) const;
 	bool FitsAt(const FVector& Centre) const;
 	bool FindTraverse(FTraversePlan& Out) const;
+	/** Over posts, rails and wires, which are too thin for FindTraverse. */
+	bool FindThinVault(const FVector& Forward, float Reach, FTraversePlan& Out) const;
 	bool FindCover(FVector& OutNormal, FVector& OutPosition) const;
 	void StartTraverse(const FTraversePlan& Plan);
 	FVector TraversePoint(float Alpha) const;
@@ -226,4 +230,7 @@ private:
 
 	FBCNetworkMoveDataContainer MoveData;
 	FBCMoveResponseDataContainer MoveResponse;
+
+	FVector TurnAt = FVector::ZeroVector;
+	double TurnUntil = 0.0;
 };

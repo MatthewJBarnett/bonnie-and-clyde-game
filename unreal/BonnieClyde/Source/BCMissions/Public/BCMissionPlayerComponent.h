@@ -6,10 +6,9 @@
 class APlayerController;
 class APlayerState;
 class UBCMissionsComponent;
-
-/** On every player controller: carries what a player asks for to the server, which checks all of it again. The server adds it. */
 struct FInputActionInstance;
 
+/** On every player controller: carries what a player asks for to the server, which checks all of it again. The server adds it. */
 UCLASS()
 class BCMISSIONS_API UBCMissionPlayerComponent : public UActorComponent
 {

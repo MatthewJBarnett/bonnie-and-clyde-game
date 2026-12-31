@@ -180,7 +180,7 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	{
 		Think(ThinkElapsed);
 		ThinkElapsed = 0.f;
-		const float Pause = Current == EBCAIBehavior::Combat ? 0.12f : IsCalm() ? 0.35f : 0.2f;
+		const float Pause = Current == EBCAIBehavior::Combat || (Effective() == EBCAIBehavior::Talk && BehaviorTime < 0.5f) ? 0.12f : IsCalm() ? 0.35f : 0.2f;
 		ThinkTimer = Pause * FMath::FRandRange(0.85f, 1.15f);
 	}
 	if (!Person.IsValid())
@@ -206,7 +206,8 @@ void UBCBrainComponent::Think(float DeltaTime)
 {
 	GatherFacts();
 	Person->SetOrdered(bCommanded);
-	const EBCAIBehavior Wanted = Choose();
+	const EBCAIBehavior Choice = Choose();
+	const EBCAIBehavior Wanted = TalksSeated(Choice) ? Current : Choice;
 	if (Wanted != Current)
 	{
 		if (bHasTree)
@@ -1031,6 +1032,12 @@ void UBCBrainComponent::TickSit(float DeltaTime)
 		}
 		return;
 	}
+	if (Now() < TalkUntil || TalksSeated(Choose()))
+	{
+		// Not in the middle of a sentence
+		StageTime = FMath::Min(StageTime, FMath::Max(0.f, SeatFor - 3.f));
+		return;
+	}
 	SmallLife();
 	if (StageTime > SeatFor)
 	{
@@ -1043,6 +1050,13 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	TalkPartner = By;
 	TalkUntil = Now() + 7.f;
 	++Talks;
+	// They stop with the next frame, not with the next thought.
+	ThinkTimer = 0.f;
+	SetComponentTickInterval(0.f);
+	if (IsCalm() && !bOnChair)
+	{
+		Halt();
+	}
 	if (const IBCHearingInterface* Ears = IBCHearingInterface::Get(this); Ears && !Ears->CanHear(Person.Get()))
 	{
 		static const TCHAR* const Loud[] = { TEXT("I can't hear you! My ears are ringing!"), TEXT("Please speak louder! I can't hear anything!"), TEXT("The noise has hurt my ears! Wait a minute!") };
@@ -1100,11 +1114,21 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	Person->Say(BCBarks::Answer(Person.Get(), Event, Words));
 }
 
+bool UBCBrainComponent::TalksSeated(EBCAIBehavior Wanted) const
+{
+	return bOnChair && RiseAge < 0.f && !bGetsUp && Current == EBCAIBehavior::Sit && (Wanted == EBCAIBehavior::Talk || (Wanted == EBCAIBehavior::MoveTo && bCommanded && CommandType == EBCAIBehavior::Talk));
+}
+
 void UBCBrainComponent::TickTalk(float DeltaTime)
 {
 	if (TalkPartner.IsValid())
 	{
-		FaceActor(TalkPartner.Get());
+		// First the head, that is FBCNPCLife::Look. The body comes after, and not at all for somebody who stands nearly before them.
+		const FVector Way = (TalkPartner->GetActorLocation() - Person->GetActorLocation()).GetSafeNormal2D();
+		if (BehaviorTime > 0.18f && FVector::DotProduct(Way, Person->GetActorForwardVector()) < 0.87)
+		{
+			FaceActor(TalkPartner.Get());
+		}
 		if (DistanceTo(TalkPartner->GetActorLocation()) > 450.f)
 		{
 			TalkUntil = 0.f;

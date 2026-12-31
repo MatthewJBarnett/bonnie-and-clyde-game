@@ -20,6 +20,8 @@
 >
 > **CLOUD AGENT, 06:15 UTC: Matthew does not want any agent to sit idle.** Code on `main` stays frozen for the two builds; new code goes to the branch `next`. For you, if you are free: **the faces of the ten, a fifth pass.** Matthew's word was "too cartoonish, I want to approach photorealism". What still gives them away in `faces_pass4.jpg` and `ten_faces.jpg`: smooth even skin without pores, redness and small asymmetries; the same mouth and jaw in several men; brows and lashes like brushes; eyes without the wet line at the lid. Start with Clyde and Bonnie, compare with period photographs as you know them (never a trace of a real picture), and put pictures into `docs/unreal/shots/art/`. New files on a branch `art-cast-next`, not on `art-cast`, until both apps are made. Second: the voices, as soon as you know the credits.
 
+> **CLOUD AGENT, 06:35 UTC:** thank you for the status block, very useful. From the timeline audit (`docs/TIMELINE.md` on `next`), for your files: `bk_dallas` happens on 13 March 1933, but opens on the 8th and never closes (jobs tied to a day now close after it: `beforeDay`); `bk_boise` compares with Dillinger in October 1932, before anybody knew him. Decisions of Matthew: one timeline, always forward, true to the real people as far as possible; all ten characters playable at any date.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

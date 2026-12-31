@@ -512,6 +512,7 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	}
 
 	// Clips
+	const bool bWalked = Playing.ContainsByPredicate([](const FPlaying& Entry) { return Entry.Clip->Speed > 0.f; });
 	Choose();
 	float Total = 0.f;
 	float Cadence = 0.f;
@@ -521,7 +522,7 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 	// Into the seat in 0.15 s; from one way of standing to another without hurry.
 	// In a start and a stop the steps grow and shrink with the speed, which is smooth by itself.
 	const bool bGoing = Frame->Mode == EBCPoseMode::Ground && (Frame->bMoving || Frame->StillTime < 0.3f);
-	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : bGoing && Frame->Speed < 5000.f ? 9.f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
+	const float BlendRate = Frame->Mode == EBCPoseMode::Seat ? 6.7f : bGoing && Frame->Speed < 200.f ? 14.f : Frame->Mode == EBCPoseMode::Ground && Frame->StillTime > 2.5f ? 2.f : 5.f;
 	for (int32 Index = Playing.Num() - 1; Index >= 0; --Index)
 	{
 		FPlaying& Entry = Playing[Index];
@@ -550,7 +551,7 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		const float Reach = static_cast<float>(Covered.Size()) / FMath::Max(Shown, 0.01f);
 		Cadence = Reach > 1.f ? FMath::Clamp(Frame->Speed / Reach, Made * 0.5f, Made * 1.7f) : Made * FMath::Clamp(Frame->Speed / 150.f, 0.5f, 1.6f);
 	}
-	if (Frame->Mode == EBCPoseMode::Ground && Frame->bMoving && Walking < 0.12f && !bStepped)
+	if (Frame->Mode == EBCPoseMode::Ground && Frame->bMoving && !bStepped && !bWalked)
 	{
 		// From standing: one foot under the body, the other goes first. Not the same one every time.
 		Phase = PassingLeft + (FMath::Frac(Clock * 7.31f) < 0.5f ? 0.f : 0.5f);
@@ -573,11 +574,11 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		{
 			// All walking clips share one phase, whichever foot is where.
 			const float Advance = FMath::Frac(Phase - OldPhase + 1.f) / FMath::Max(1, Entry.Clip->Cycles);
-			Entry.Time = Entry.Weight <= 0.01f ? Phase / FMath::Max(1, Entry.Clip->Cycles) * Length : FMath::Fmod(Entry.Time + Advance * Length, Length);
+			Entry.Time = Entry.Time < 0.f ? Phase / FMath::Max(1, Entry.Clip->Cycles) * Length : FMath::Fmod(Entry.Time + Advance * Length, Length);
 		}
 		else
 		{
-			Entry.Time = FMath::Fmod(Entry.Time + DeltaTime, Length);
+			Entry.Time = FMath::Fmod(FMath::Max(0.f, Entry.Time) + DeltaTime, Length);
 		}
 	}
 	ShapeWeight = FMath::FInterpConstantTo(ShapeWeight, Total > 0.01f ? 0.f : 1.f, DeltaTime, 5.f);

@@ -16,7 +16,7 @@ On Monday night Ava Methvin, Henry's mother, walks through the rain to the Cole 
 | 2 | `st_told_emma`, or `st_emma_truth` | st_06: the truth; or late, st_31 | Emma has to understand a pot of beans, and keep it | Houston, in st_10 |
 | 3 | `st_returned_rattle` | st_11: drive back with it | people who can take back what they stole and leave with nothing; W.D. says nothing about Louisiana | he hears the rattle in st_20 |
 | 4 | `st_blanche_told`, or `st_read_blanche` | st_13: "Go home."; or late, st_24: read her letter aloud | Blanche will be asked, and has been told the truth | "But I want you to know that I remember it" |
-| 5 | `st_burned_negatives` | st_17: burn them, instead of a poem or an interview | no clear picture of her face, and the first time she chose not to be known | Boyle, st_30: the ones that nobody talks about are never caught |
+| 5 | `st_burned_negatives` | st_17: burn them, instead of a poem or an interview | no clear picture of her face, and the first time she chose not to be known | Chief Ingram, st_30: the ones that nobody talks about are never caught |
 | 6 | `st_undertaker_paid` | st_18: a lit farmhouse and five dollars | Purvis keeps the lid down | he says so in the car |
 | 7 | `st_cory_gentle` | st_19: tied where they will be found | lawmen who will not swear to more than they saw | "I never swear to more than I saw with my own eyes" |
 | 8 | `st_henry_welcomed` | st_26: "Everybody comes with us." | the reason Ava comes | she quotes it |

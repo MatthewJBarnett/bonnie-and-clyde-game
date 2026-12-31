@@ -104,7 +104,7 @@ Lucius Bright: They're all at the downtown jail. Bring them a coat, and take som
 
 == vote bulletin news from:1932-11-08 before:1932-11-12
 After the Votes Were Counted
-Lucius Bright: You've heard that Governor Roosevelt won. But on my mother's street, almost nobody could vote for him. In Texas you have to pay a poll tax of a dollar and seventy-five cents before you may vote, and most families there don't have it.
+Lucius Bright: You've heard that Governor Roosevelt won. But on my mother's street, almost nobody could vote for him. In Texas you have to pay a poll tax before you may vote, and most families there don't have the money.
 Lucius Bright: One neighbor, a schoolteacher, paid the tax and went to the Democratic primary in July. They sent her away, because the primary is for white people only. She says that she'll go back next time, and take her neighbors with her.
 
 == scotts bulletin news from:1933-06

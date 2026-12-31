@@ -213,6 +213,17 @@ bool UBCOnlineSubsystem::Tick(float DeltaSeconds)
 	else if (Clock < BrowseUntil && Clock >= NextQuestion)
 	{
 		Ask(FString());
+		if (State == EBCOnlineState::Offline && Beacon.IsValid())
+		{
+			// An empty list says nothing; this says why it is empty. It goes when the network is there.
+			const FString Help = BCOnline::ExplainBlocked();
+			const bool bBlocked = Beacon->IsBlocked();
+			if (bBlocked ? Error.IsEmpty() : Error == Help)
+			{
+				Error = bBlocked ? Help : FString();
+				OnChanged.Broadcast();
+			}
+		}
 	}
 	if (State == EBCOnlineState::Hosting || State == EBCOnlineState::Joined)
 	{
@@ -632,12 +643,26 @@ void UBCOnlineSubsystem::HostIsReady(ABCOnlineGameMode* Mode)
 		OnNotice.Broadcast(Error, true);
 	}
 	bOwnGame |= Net != NM_Standalone;
-	if (ISocketSubsystem* Sockets = Net == NM_ListenServer && Mode->GetAccess() == EBCJoinAccess::Local && !bInternet ? ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM) : nullptr)
+	if (Net == NM_ListenServer && Mode->GetAccess() != EBCJoinAccess::Solo && !bInternet && Beacon.IsValid())
 	{
 		// For a friend whose computer does not find the game by itself.
-		bool bAll = false;
-		const TSharedRef<FInternetAddr> Mine = Sockets->GetLocalHostAddr(*GLog, bAll);
-		OnNotice.Broadcast(FString::Printf(TEXT("Open to this house. A friend who does not see the game can type %s"), *Mine->ToString(false)), false);
+		TArray<FString> Mine;
+		FBCLanBeacon::GetOwnAddresses(Mine);
+		const bool bOpen = Mode->GetAccess() == EBCJoinAccess::Local;
+		const FString Code = Mode->GetSave().Code;
+		const FString Way = Mine.IsEmpty() ? FString() : FString::Printf(TEXT(" If their computer does not find the game, they type %s"), *(bOpen ? Mine[0] : Code + TEXT("@") + Mine[0]));
+		OnNotice.Broadcast((bOpen ? FString(TEXT("Friends on your home network can join now.")) : FString::Printf(TEXT("Friends can join with the code %s."), *Code)) + Way, false);
+		// macOS asks the person about the local network when a program first sends something there, and until then answers do not leave either.
+		// So this computer calls out once by itself, while somebody sits before it.
+		BrowseUntil = Clock + 6.0;
+		NextQuestion = 0.0;
+		After(6.5, [this]
+		{
+			if (State == EBCOnlineState::Hosting && !bInternet && Beacon.IsValid() && Beacon->IsBlocked())
+			{
+				OnNotice.Broadcast(BCOnline::ExplainBlocked(), true);
+			}
+		});
 	}
 	AnnouncedSign.Reset();
 	NextAnnouncement = 0.0;
@@ -821,6 +846,7 @@ void UBCOnlineSubsystem::Join(const FString& CodeOrAddress)
 {
 	const FString Text = CodeOrAddress.TrimStartAndEnd();
 	Error.Reset();
+	BusyTries = 0;
 	PartFromGuests(EBCFarewell::HostLeaves, [this, Text] { JoinNow(Text); });
 }
 
@@ -830,6 +856,12 @@ void UBCOnlineSubsystem::JoinNow(const FString& Text)
 	if (const FBCFoundGame* Listed = FindGame([&Text](const FBCFoundGame& Game) { return Game.GameId.Equals(Text, ESearchCase::IgnoreCase); }))
 	{
 		const FBCFoundGame Game = *Listed;
+		if (Game.Version != BCOnline::GetVersion())
+		{
+			UE_LOG(LogBC, Log, TEXT("Online: this is version %s, the host has %s."), *BCOnline::GetVersion(), *Game.Version);
+			Fail(BCOnline::ExplainVersions(BCOnline::GetVersion(), Game.Version));
+			return;
+		}
 		const FBCKnownGame* Known = FindKnownGame(Game.GameId);
 		SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("Joining %s"), *Game.HostName));
 		ConnectTo(Game, Known ? Known->Ticket.Key : FString());
@@ -896,6 +928,17 @@ void UBCOnlineSubsystem::Ask(const FString& Code)
 			}
 		}
 	}
+	else
+	{
+		// Where friends were found before, for a router that does not pass on questions to everybody.
+		for (const FBCKnownGame& Known : Profile.Games)
+		{
+			if (!Known.Address.IsEmpty() && !Known.Address.StartsWith(TEXT("EOS")) && Addresses.Num() < 6)
+			{
+				Addresses.AddUnique(GetIp(Known.Address));
+			}
+		}
+	}
 	Beacon->Ask(Code, Addresses, Recovery != ERecovery::None ? Ticket.Secret : FString());
 	if (!Code.IsEmpty() && Clock >= NextSessionSearch && Sessions->IsLoggedIn())
 	{
@@ -917,14 +960,23 @@ const FBCFoundGame* UBCOnlineSubsystem::FindGame(TFunctionRef<bool(const FBCFoun
 	return Best;
 }
 
+bool UBCOnlineSubsystem::IsLoadingIn() const
+{
+	const UWorld* World = GetWorld();
+	const FWorldContext* Context = GEngine && World ? GEngine->GetWorldContextFromWorld(World) : nullptr;
+	const UNetDriver* Driver = World ? World->GetNetDriver() : nullptr;
+	return Context && !Context->PendingNetGame && Driver && Driver->ServerConnection && GetSilence() < 10.0 && Clock - ConnectSince < 120.0;
+}
+
 void UBCOnlineSubsystem::TickSearch()
 {
 	if (bConnecting)
 	{
-		if (Clock > ConnectUntil)
+		if (Clock > ConnectUntil && !IsLoadingIn())
 		{
 			StopConnecting();
-			ConnectionFailed(TEXT("The host does not answer. Check the address, and that the host's router and firewall let the game through."));
+			ConnectionFailed(Beacon.IsValid() && Beacon->IsBlocked() ? BCOnline::ExplainBlocked()
+				: FString(TEXT("The host does not answer. Check the address, that your friend's game is still open, and that both computers allow the game in System Settings under Local Network and Firewall.")));
 		}
 		return;
 	}
@@ -941,7 +993,8 @@ void UBCOnlineSubsystem::TickSearch()
 	{
 		if (Match->Version != BCOnline::GetVersion())
 		{
-			Fail(FString::Printf(TEXT("You and the host have different versions of the game. Yours is %s, the host has %s. Update both and try again."), *BCOnline::GetVersion(), *Match->Version));
+			UE_LOG(LogBC, Log, TEXT("Online: this is version %s, the host has %s."), *BCOnline::GetVersion(), *Match->Version);
+			Fail(BCOnline::ExplainVersions(BCOnline::GetVersion(), Match->Version));
 			return;
 		}
 		if (Match->bReady)
@@ -953,6 +1006,7 @@ void UBCOnlineSubsystem::TickSearch()
 			return;
 		}
 		SearchSince = FMath::Max(SearchSince, Clock - SearchSeconds * 0.5);
+		SetState(EBCOnlineState::Connecting, FString::Printf(TEXT("%s is still opening the game. You join as soon as it is ready."), *Match->HostName));
 	}
 	// Neighbours answer at once. Only then is it worth asking the player to sign in for the internet.
 	if (!bTriedLogin && Clock - SearchSince > 2.0 && Sessions->IsAvailable())
@@ -976,8 +1030,8 @@ void UBCOnlineSubsystem::TickSearch()
 	}
 	if (Clock - SearchSince > SearchSeconds)
 	{
-		Fail(Sessions->IsAvailable() ? FString::Printf(TEXT("No game has the code %s. Check it with the host, and that the game is open."), *SearchCode)
-			: FString::Printf(TEXT("No game on this network has the code %s. To join over the internet without Epic Online Services, type the host's address as well: %s@address"), *SearchCode, *SearchCode));
+		Fail(Beacon.IsValid() && Beacon->IsBlocked() ? BCOnline::ExplainBlocked() : Sessions->IsAvailable() ? FString::Printf(TEXT("No game has the code %s. Check it with the host, and that the game is open."), *SearchCode)
+			: FString::Printf(TEXT("No game on this network has the code %s. Check the code, and that both computers use the same Wi-Fi or cable and allow the game to use the local network. You can also type the code and your friend's address: %s@192.168.1.20"), *SearchCode, *SearchCode));
 	}
 }
 
@@ -1027,6 +1081,7 @@ void UBCOnlineSubsystem::ConnectTo(const FString& Address, const FString& Code, 
 	bConnecting = true;
 	bSentKey = !Key.IsEmpty();
 	ConnectUntil = Clock + Seconds;
+	ConnectSince = Clock;
 	CurrentAddress = Address;
 	CurrentCode = Code;
 	SearchCode.Reset();
@@ -1057,6 +1112,23 @@ void UBCOnlineSubsystem::StopConnecting()
 void UBCOnlineSubsystem::ConnectionFailed(const FString& Reason)
 {
 	bConnecting = false;
+	if (Recovery == ERecovery::None && Reason.Contains(BCOnline::BusyText) && BusyTries < 15)
+	{
+		// The world of the host is not open yet, or is just changing. Nobody has to press a button for that.
+		++BusyTries;
+		const FString Address = CurrentAddress;
+		const FString Code = CurrentCode;
+		SetState(EBCOnlineState::Connecting, TEXT("The host is busy. Trying again by itself"));
+		After(2.0, [this, Address, Code]
+		{
+			if (State == EBCOnlineState::Connecting && !bConnecting && Recovery == ERecovery::None && SearchCode.IsEmpty() && CurrentAddress == Address)
+			{
+				const FBCKnownGame* Known = Profile.Games.FindByPredicate([&Code](const FBCKnownGame& Game) { return !Code.IsEmpty() && Game.Ticket.Code == Code; });
+				ConnectTo(Address, Code, Known ? Known->Ticket.Key : FString(), UBCOnlineSettings::Get().ConnectSeconds);
+			}
+		});
+		return;
+	}
 	if (Recovery == ERecovery::None)
 	{
 		Fail(Reason);
@@ -1310,7 +1382,7 @@ void UBCOnlineSubsystem::TickRecovery()
 	}
 	if (bConnecting)
 	{
-		if (Clock > ConnectUntil)
+		if (Clock > ConnectUntil && !IsLoadingIn())
 		{
 			StopConnecting();
 			ConnectionFailed(TEXT("no answer"));
@@ -1346,7 +1418,8 @@ void UBCOnlineSubsystem::TickRecovery()
 	const int32 Rank = Mine.Heirs.IndexOfByPredicate([&MyId](const FBCHeir& Heir) { return Heir.Id == MyId; });
 	const double Waited = Clock - SearchPhaseSince;
 	// No goodbye came: it may be our own line. Give it time before there are two games with one code.
-	const double Patience = bHostLost ? 12.0 : 1.5;
+	// By now it has been silent for LostSeconds and ProbeSeconds.
+	const double Patience = bHostLost ? 6.0 : 1.5;
 	if (!bHostStays && Rank != INDEX_NONE && CrewCopy.Sections.Num() > 0 && Waited >= Patience + Rank * Settings.HeirPatience && Clock - LastSign > 45.0)
 	{
 		TakeOver();
@@ -1450,12 +1523,12 @@ FString UBCOnlineSubsystem::InPlainWords(ENetworkFailure::Type Type, const FStri
 	switch (Type)
 	{
 	case ENetworkFailure::OutdatedClient:
-		return TEXT("The host has a newer version of the game. Update yours and try again.");
+		return TEXT("Your copy of the game is older than the host's, so you cannot play together yet. Copy the game from the host's computer to this one and start it again.");
 	case ENetworkFailure::OutdatedServer:
-		return TEXT("The host has an older version of the game. The host has to update.");
+		return TEXT("The host's copy of the game is older than yours, so you cannot play together yet. Copy the game from this computer to the host's and start it again there.");
 	case ENetworkFailure::NetGuidMismatch:
 	case ENetworkFailure::NetChecksumMismatch:
-		return TEXT("You and the host have different builds of the game. Both need exactly the same one.");
+		return TEXT("Your copy of the game is not the same as the host's, so you cannot play together yet. Copy the game from one computer to the other, so that both have the same one.");
 	case ENetworkFailure::NetDriverListenFailure:
 	case ENetworkFailure::NetDriverCreateFailure:
 	case ENetworkFailure::NetDriverAlreadyExists:
@@ -1775,8 +1848,9 @@ bool UBCOnlineSubsystem::RunUIAction(APlayerController* Player, FName Action, FN
 	}
 	if (Name == TEXT("online.find"))
 	{
+		// Asked for again and again while the page is open, so the questions keep their pace of one a second.
+		NextQuestion = Clock < BrowseUntil ? NextQuestion : 0.0;
 		BrowseUntil = Clock + 6.0;
-		NextQuestion = 0.0;
 		return true;
 	}
 	if (Name == TEXT("online.invite"))

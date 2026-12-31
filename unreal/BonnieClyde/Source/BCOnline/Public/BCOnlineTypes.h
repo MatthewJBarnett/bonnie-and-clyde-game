@@ -125,8 +125,14 @@ namespace BCOnline
 	/** Names travel in URLs, where a blank or a question mark would end them. */
 	FString EncodeName(const FString& Name);
 	FString DecodeName(const FString& Text);
-	/** "0.1.0-1-5F3A90C2": project version, protocol and a checksum of the data every machine must have alike. */
+	/** "0.1.0-2-5.8-5F3A90C2": project version, protocol, engine and a checksum of the data every machine must have alike. */
 	const FString& GetVersion();
+	/** Why two versions cannot play together, for the person at the guest's computer. */
+	FString ExplainVersions(const FString& Guest, const FString& Host);
+	/** Why nobody is found: this computer may not send into the home network. */
+	FString ExplainBlocked();
+	/** A refusal that passes by itself. */
+	inline const TCHAR* const BusyText = TEXT("The host is busy. Try again in a moment.");
 	/** Reply to Nonce that only the crew can make. */
 	FString Prove(const FString& Secret, const FString& Nonce);
 }

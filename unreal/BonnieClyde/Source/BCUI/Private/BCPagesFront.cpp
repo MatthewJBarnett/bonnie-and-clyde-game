@@ -342,13 +342,20 @@ namespace
 				return;
 			}
 			Wait = 0.5f;
+			const UBCOnlineServiceBase* Online = UI()->GetOnline();
+			const EBCOnlineState State = Online ? Online->GetState() : EBCOnlineState::Offline;
+			if (State == EBCOnlineState::Offline)
+			{
+				// The list keeps looking for as long as it is open: the friend may start later, and macOS may only now have been told that the game may look.
+				UI()->RunAction(TEXT("online.find"));
+			}
 			TArray<FBCUIGameEntry> Now;
 			UI()->VisitProviders([&Now](IBCUIProvider& Provider) { Provider.GetUIGames(Now); return false; });
 			Now.RemoveAll([](const FBCUIGameEntry& Game) { return Game.bSave; });
-			const UBCOnlineServiceBase* Online = UI()->GetOnline();
-			const EBCOnlineState State = Online ? Online->GetState() : EBCOnlineState::Offline;
 			const FString Error = Online ? Online->GetError() : FString(TEXT("This version of the game can only be played alone."));
-			bool bChanged = Now.Num() != Games.Num() || State != ShownState || Error != ShownError;
+			const FString Doing = Online && State == EBCOnlineState::Connecting ? Online->GetStatusText() : FString();
+			bool bChanged = Now.Num() != Games.Num() || State != ShownState || Error != ShownError || Doing != ShownDoing;
+			ShownDoing = Doing;
 			for (int32 Index = 0; !bChanged && Index < Now.Num(); ++Index)
 			{
 				bChanged = Now[Index].Id != Games[Index].Id || Now[Index].Players != Games[Index].Players;
@@ -406,7 +413,7 @@ namespace
 				[
 					TextButton(TEXT("join"), bBusy ? TEXT("Joining...") : TEXT("Join"), [this]() { Join(Code); }, !bBusy, EBCButton::Block, 18.f)
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, Red, ETextJustify::Left, true) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(!ShownDoing.IsEmpty() ? ShownDoing : Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, ShownDoing.IsEmpty() ? Red : Ink, ETextJustify::Left, true) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[
 					Words(TEXT("Your friend finds the code in the game: press Esc and choose Friends and game code. You can also type the network address of their computer, for example 192.168.1.20."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
@@ -480,6 +487,8 @@ namespace
 		FString Code;
 		FString Name;
 		FString ShownError;
+		/** What is happening while joining. */
+		FString ShownDoing;
 		/** What is not filled in yet. */
 		FString Missing;
 		EBCOnlineState ShownState = EBCOnlineState::Offline;

@@ -25,6 +25,10 @@ public:
 
 	/** Asks once: everybody on the network and each of the addresses (IP without port). Empty code: all games that are open to the network. */
 	void Ask(const FString& Code, const TArray<FString>& Addresses, const FString& Secret);
+	/** The last three questions could not leave this computer: no network, or the system does not allow it. */
+	bool IsBlocked();
+	/** Addresses of this computer that others at home can type, the most likely one first. */
+	static void GetOwnAddresses(TArray<FString>& Out);
 	/** Answers since the last call. */
 	void Collect(TArray<FBCFoundGame>& Out);
 
@@ -54,4 +58,5 @@ private:
 	TArray<FBCFoundGame> Answers;
 	double BudgetTime = 0.0;
 	int32 Budget = 0;
+	int32 Failures = 0;
 };

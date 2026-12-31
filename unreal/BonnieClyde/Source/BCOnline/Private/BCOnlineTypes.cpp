@@ -4,6 +4,7 @@
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
 #include "Misc/Crc.h"
+#include "Misc/EngineVersion.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Guid.h"
 #include "Misc/PackageName.h"
@@ -135,9 +136,38 @@ const FString& BCOnline::GetVersion()
 				Crc = FCrc::MemCrc32(Bytes.GetData(), Bytes.Num(), Crc);
 			}
 		}
-		return FString::Printf(TEXT("%s-%d-%08X"), *GetDefault<UGeneralProjectSettings>()->ProjectVersion, UBCOnlineSettings::Get().Protocol, Crc);
+		// Unreal 5.8 and 5.9 do not understand each other either. Here it is said before anybody tries.
+		return FString::Printf(TEXT("%s-%d-%s-%08X"), *GetDefault<UGeneralProjectSettings>()->ProjectVersion, UBCOnlineSettings::Get().Protocol, *FEngineVersion::Current().ToString(EVersionComponent::Minor), Crc);
 	}();
 	return Version;
+}
+
+FString BCOnline::ExplainVersions(const FString& Guest, const FString& Host)
+{
+	const auto Protocol = [](const FString& Version)
+	{
+		TArray<FString> Parts;
+		Version.ParseIntoArray(Parts, TEXT("-"), false);
+		return Parts.Num() > 1 ? FCString::Atoi(*Parts[1]) : 0;
+	};
+	if (Protocol(Guest) < Protocol(Host))
+	{
+		return TEXT("Your copy of the game is older than the host's, so you cannot play together yet. Copy the game from the host's computer to this one and start it again.");
+	}
+	if (Protocol(Guest) > Protocol(Host))
+	{
+		return TEXT("The host's copy of the game is older than yours, so you cannot play together yet. Copy the game from this computer to the host's and start it again there.");
+	}
+	return TEXT("Your copy of the game is not the same as the host's, so you cannot play together yet. Copy the game from one computer to the other, so that both have the same one.");
+}
+
+FString BCOnline::ExplainBlocked()
+{
+#if PLATFORM_MAC
+	return TEXT("This Mac does not let the game reach other computers. Check that Wi-Fi is on. Then open System Settings, Privacy & Security, Local Network, and switch this game on.");
+#else
+	return TEXT("This computer cannot reach the home network. Check the cable or the Wi-Fi, and that the firewall lets the game through.");
+#endif
 }
 
 FString BCOnline::Prove(const FString& Secret, const FString& Nonce)

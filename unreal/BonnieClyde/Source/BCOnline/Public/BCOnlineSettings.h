@@ -20,7 +20,7 @@ public:
 	/** Where a new game begins: WorldMap when it is ready, else Map. */
 	FString GetHostMap() const;
 	/** Raise it when two builds can no longer play together although ProjectVersion is the same. */
-	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 Protocol = 1;
+	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 Protocol = 2;
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 GamePort = 7777;
 	/** UDP. Answers "which game has this code?" on the local network and for known addresses. */
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 BeaconPort = 14555;
@@ -29,9 +29,12 @@ public:
 
 	/** How long the place, the character and everything carried are kept for somebody whose line dropped. */
 	UPROPERTY(config, EditAnywhere, Category = "Reconnecting") float GraceSeconds = 60.f;
-	/** Silence after which the line counts as weak, and as lost. The first half minute after joining is more patient. */
+	/**
+	 * Silence after which the line counts as weak, and as lost. The first half minute after joining is more patient.
+	 * Lost means loading the map again, so a break of ten seconds has to fit in. It must stay below ConnectionTimeout of the net driver (DefaultEngine.ini).
+	 */
 	UPROPERTY(config, EditAnywhere, Category = "Reconnecting") float WeakSeconds = 2.5f;
-	UPROPERTY(config, EditAnywhere, Category = "Reconnecting") float LostSeconds = 8.f;
+	UPROPERTY(config, EditAnywhere, Category = "Reconnecting") float LostSeconds = 14.f;
 	UPROPERTY(config, EditAnywhere, Category = "Reconnecting") float LostSecondsWhileLoading = 30.f;
 	/** A first try to reach the old host again before anybody takes over. */
 	UPROPERTY(config, EditAnywhere, Category = "Reconnecting") float ProbeSeconds = 5.f;

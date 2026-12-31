@@ -211,6 +211,12 @@ void UBCUISubsystem::AttachTo(APlayerController* Controller)
 			bTitleDone = false;
 			bTitleShown = false;
 		}
+		const EBCOnlineState Now = Online->GetState();
+		if (Now == EBCOnlineState::Connecting || Now == EBCOnlineState::Reconnecting || Now == EBCOnlineState::Migrating)
+		{
+			// Coming into somebody's world: black, with the line that says what is happening, until there is a body to stand in. The streets fill up behind it.
+			DrawCurtain();
+		}
 	}
 	ProviderWait = PollWait = RouteWait = PlaceWait = 0.f;
 }

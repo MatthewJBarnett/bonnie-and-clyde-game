@@ -19,11 +19,11 @@ namespace
 	constexpr int32 MaxDatagram = 1024;
 	constexpr int32 AnswersPerSecond = 40;
 
-	void Send(FSocket* Socket, const FString& Text, const FInternetAddr& To)
+	bool Send(FSocket* Socket, const FString& Text, const FInternetAddr& To)
 	{
 		const FTCHARToUTF8 Bytes(*Text);
 		int32 Sent = 0;
-		Socket->SendTo(reinterpret_cast<const uint8*>(Bytes.Get()), Bytes.Length(), Sent, To);
+		return Socket && Socket->SendTo(reinterpret_cast<const uint8*>(Bytes.Get()), Bytes.Length(), Sent, To) && Sent > 0;
 	}
 
 	void Close(FSocket*& Socket)
@@ -128,7 +128,27 @@ void FBCLanBeacon::Ask(const FString& Code, const TArray<FString>& Addresses, co
 	const TSharedRef<FInternetAddr> Everybody = Sockets->CreateInternetAddr();
 	Everybody->SetBroadcastAddress();
 	Everybody->SetPort(Port);
-	Send(AskSocket, Question, *Everybody);
+	bool bOut = Send(AskSocket, Question, *Everybody);
+
+	// That one leaves through one door only. A Mac with cable and Wi-Fi, or with a VPN, has several, and the brother may be behind another.
+	TArray<FString> Own;
+	GetOwnAddresses(Own);
+	for (const FString& Mine : Own)
+	{
+		int32 Dot = INDEX_NONE;
+		bool bValid = false;
+		const TSharedRef<FInternetAddr> Street = Sockets->CreateInternetAddr();
+		if (Mine.FindLastChar(TEXT('.'), Dot))
+		{
+			Street->SetIp(*(Mine.Left(Dot) + TEXT(".255")), bValid);
+		}
+		if (bValid)
+		{
+			Street->SetPort(Port);
+			bOut |= Send(AskSocket, Question, *Street);
+		}
+	}
+	Failures = bOut ? 0 : Failures + 1;
 
 	TSet<FString> Asked;
 	TArray<FString> All = Addresses;
@@ -144,6 +164,44 @@ void FBCLanBeacon::Ask(const FString& Code, const TArray<FString>& Addresses, co
 			Asked.Add(Address);
 			One->SetPort(Port);
 			Send(AskSocket, Question, *One);
+		}
+	}
+}
+
+bool FBCLanBeacon::IsBlocked()
+{
+	FScopeLock Guard(&Lock);
+	return Failures >= 3;
+}
+
+void FBCLanBeacon::GetOwnAddresses(TArray<FString>& Out)
+{
+	ISocketSubsystem* Sockets = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
+	TArray<TSharedPtr<FInternetAddr>> Adapters;
+	if (!Sockets || !Sockets->GetLocalAdapterAddresses(Adapters))
+	{
+		return;
+	}
+	for (const TSharedPtr<FInternetAddr>& Adapter : Adapters)
+	{
+		const FString Ip = Adapter.IsValid() ? Adapter->ToString(false) : FString();
+		TArray<FString> Parts;
+		Ip.ParseIntoArray(Parts, TEXT("."), false);
+		if (Parts.Num() != 4 || Ip.Contains(TEXT(":")))
+		{
+			continue;
+		}
+		const int32 First = FCString::Atoi(*Parts[0]);
+		const int32 Second = FCString::Atoi(*Parts[1]);
+		if (First == 192 && Second == 168)
+		{
+			// What nearly every router at home gives out.
+			Out.Remove(Ip);
+			Out.Insert(Ip, 0);
+		}
+		else if (First == 10 || (First == 172 && Second >= 16 && Second < 32))
+		{
+			Out.AddUnique(Ip);
 		}
 	}
 }

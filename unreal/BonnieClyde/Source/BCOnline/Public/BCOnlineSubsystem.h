@@ -119,6 +119,8 @@ private:
 	const FBCFoundGame* FindGame(TFunctionRef<bool(const FBCFoundGame&)> Filter) const;
 	void ConnectTo(const FBCFoundGame& Game, const FString& Key);
 	void ConnectTo(const FString& Address, const FString& Code, const FString& Key, float Seconds);
+	/** The host has let us in and the line is alive: the map is loading or the first things are arriving. Slow, but no failure. */
+	bool IsLoadingIn() const;
 	void StopConnecting();
 	void ConnectionFailed(const FString& Reason);
 
@@ -176,6 +178,8 @@ private:
 	bool bConnecting = false;
 	bool bSentKey = false;
 	double ConnectUntil = 0.0;
+	double ConnectSince = 0.0;
+	int32 BusyTries = 0;
 	FString CurrentCode;
 	FString CurrentAddress;
 

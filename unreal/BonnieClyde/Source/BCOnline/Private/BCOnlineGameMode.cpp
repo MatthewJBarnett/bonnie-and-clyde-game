@@ -25,6 +25,7 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Kismet/GameplayStatics.h"
@@ -313,7 +314,8 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 	}
 	if (!Version.IsEmpty() && Version != BCOnline::GetVersion())
 	{
-		ErrorMessage = FString::Printf(TEXT("You and the host have different versions of the game. Yours is %s, the host has %s. Update both and try again."), *Version.Left(40), *BCOnline::GetVersion());
+		UE_LOG(LogBC, Log, TEXT("Online: a guest with version %s was refused, this is %s."), *Version.Left(40), *BCOnline::GetVersion());
+		ErrorMessage = BCOnline::ExplainVersions(Version.Left(40), BCOnline::GetVersion());
 		return;
 	}
 	if (!Version.IsEmpty() && !UGameplayStatics::HasOption(Options, TEXT("BCWorld")) && UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName()) == UBCOnlineSettings::Get().WorldMap)
@@ -323,7 +325,8 @@ void ABCOnlineGameMode::PreLogin(const FString& Options, const FString& Address,
 	}
 	if (bHandover || !bStarted)
 	{
-		ErrorMessage = TEXT("The host is busy. Try again in a moment.");
+		// The guest's game knows this sentence and tries again by itself.
+		ErrorMessage = BCOnline::BusyText;
 		return;
 	}
 	// Somebody who has a character in this saved game does not need the code again.
@@ -592,6 +595,7 @@ bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& 
 	};
 	const UWorld* World = GetWorld();
 	const IBCLawInterface* Law = IBCLawInterface::Get(World);
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
 	TArray<FFriend, TInlineAllocator<8>> Friends;
 	for (const FBCCrewPlace& Place : Places)
 	{
@@ -605,6 +609,18 @@ bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& 
 		Friend.Person = Person;
 		Friend.Danger = Law ? Law->GetHeat(Player->PlayerState) : 0.f;
 		Friend.Danger += static_cast<float>(Person->GetVelocity().Size()) / 1000.f;
+		const EBCCustody Custody = Law ? Law->GetCustody(Player->PlayerState) : EBCCustody::Free;
+		if (Custody != EBCCustody::Free)
+		{
+			// Nobody starts in a cell, or among the officers with the handcuffs.
+			Friend.Danger += Custody == EBCCustody::Jailed ? 8.f : 4.f;
+		}
+		FBCMissionView View;
+		if (Missions && Missions->GetMissionView(Player->PlayerState, View) && View.bInCutscene)
+		{
+			// Nor in the picture of somebody else's scene.
+			Friend.Danger += 1.5f;
+		}
 		const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person);
 		if (Combatant && Combatant->GetCondition() != EBCCondition::Able)
 		{
@@ -640,8 +656,21 @@ bool ABCOnlineGameMode::FindSafePlace(const AController* NewPlayer, FTransform& 
 			{
 				const double Distance = bDanger ? 2200.0 + 900.0 * (Step / 8) : 180.0 + 130.0 * (Step / 8);
 				const double Yaw = Friend.Person->GetActorRotation().Yaw + 180.0 + 45.0 * Step;
-				const FVector Around = Center + FRotator(0.0, Yaw, 0.0).Vector() * Distance;
-				const double Reach = bDanger ? 1500.0 : 160.0;
+				FVector Around = Center + FRotator(0.0, Yaw, 0.0).Vector() * Distance;
+				double Reach = bDanger ? 1500.0 : 160.0;
+				FBCRoadPoint Street;
+				if (bDanger && Map && Map->FindNearestRoad(Around, 2500.f, Street))
+				{
+					// In a town the ground from above is a roof. The edge of the street is not.
+					const FVector Along = Street.Direction.GetSafeNormal2D();
+					const FVector Right(-Along.Y, Along.X, 0.0);
+					Around = Street.Position + Right * (FVector::DotProduct(Around - Street.Position, Right) >= 0.0 ? 1.0 : -1.0) * (Street.HalfWidth + 90.0);
+					Reach = 250.0;
+					if (FVector::DistSquared2D(Around, Center) < FMath::Square(1500.0))
+					{
+						continue;
+					}
+				}
 				FHitResult Ground;
 				if (!World->LineTraceSingleByChannel(Ground, Around + FVector(0.0, 0.0, Reach), Around - FVector(0.0, 0.0, Reach + 250.0), ECC_WorldStatic, Query) || Ground.ImpactNormal.Z < 0.75)
 				{

@@ -250,7 +250,8 @@ private:
 		const UAnimSequenceBase* Animation = nullptr;
 		/** Remembered while it fades out in another mode. */
 		EBCPoseMode Mode = EBCPoseMode::Ground;
-		float Time = 0.f;
+		/** Below zero until it has been given its first moment. */
+		float Time = -1.f;
 		float Weight = 0.f;
 		float Goal = 0.f;
 		/** Which way the clip walks: ahead, right. Zero for clips that stay. */

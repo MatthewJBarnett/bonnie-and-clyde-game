@@ -444,6 +444,15 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	{
 		Out.Extra.Add(TEXT("This part is yours"));
 	}
+	int32 Shown = 0;
+	for (const FBCMissionFriendJob& Job : Run->FriendJobs)
+	{
+		if (Shown < 2 && Run->IsFriendJobFor(Job, State))
+		{
+			Out.Extra.Add(Job.bWatch && Job.There.Contains(State) ? FString(TEXT("You're keeping watch. Nobody can see you here.")) : TEXT("If you have time: ") + Job.Task);
+			++Shown;
+		}
+	}
 	return true;
 }
 
@@ -466,6 +475,29 @@ void UBCMissionsComponent::GetUIMarkers(const APlayerController* Player, TArray<
 			Item.Label = Marker.Label;
 			Item.bInWorld = true;
 			Item.bEdge = Marker.Kind != EBCMarkerKind::Danger;
+		}
+	}
+	if (Run && Run->Phase == EBCRunPhase::Playing && !Run->IsViewer(State))
+	{
+		int32 Shown = 0;
+		for (int32 Index = 0; Index < Run->FriendJobs.Num(); ++Index)
+		{
+			const FBCMissionFriendJob& Job = Run->FriendJobs[Index];
+			if (Shown >= 2 || !Run->IsFriendJobFor(Job, State))
+			{
+				continue;
+			}
+			++Shown;
+			if (Job.Place.IsNearlyZero() || Job.There.Contains(State))
+			{
+				continue;
+			}
+			FBCUIMarker& Item = Out.AddDefaulted_GetRef();
+			Item.Id = FName(*FString::Printf(TEXT("run%d_friend_%d"), Run->Serial, Index));
+			Item.Kind = TEXT("person");
+			Item.Position = Job.Place;
+			Item.Label = Job.bWatch ? TEXT("Keep watch") : TEXT("If you have time");
+			Item.bInWorld = true;
 		}
 	}
 	if (MineDef && !MineDef->bEncounter)

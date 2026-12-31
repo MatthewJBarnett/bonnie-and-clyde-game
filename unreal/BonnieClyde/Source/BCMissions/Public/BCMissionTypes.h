@@ -76,6 +76,22 @@ struct FBCMissionUse
 	UPROPERTY() float Range = 250.f;
 };
 
+/** A second task, for friends who are not busy with the first. */
+USTRUCT()
+struct FBCMissionFriendJob
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FString Task;
+	UPROPERTY() FName Who;
+	UPROPERTY() FVector_NetQuantize Place = FVector::ZeroVector;
+	UPROPERTY() uint8 Party = 2;
+	UPROPERTY() bool bWatch = false;
+	UPROPERTY() bool bDone = false;
+	/** Who stands at the post now. */
+	UPROPERTY() TArray<TObjectPtr<APlayerState>> There;
+};
+
 /** The line being spoken. */
 USTRUCT()
 struct FBCMissionSpeech

@@ -620,6 +620,32 @@ namespace
 			Stage.NoiseQuiet = Inner.Float(TEXT("quiet"), 5.f);
 		}
 		Stage.FailMessage = Reader.String(TEXT("failMessage"));
+		Stage.bFriends = Reader.Has(TEXT("friends"));
+		for (const TSharedPtr<FJsonValue>& Value : Reader.Array(TEXT("friends")))
+		{
+			FReader Inner(AsObject(Value), Reader.Where + TEXT(".friends"), Problems);
+			FBCFriendDef& Friend = Stage.Friends.AddDefaulted_GetRef();
+			Friend.Task = Inner.String(TEXT("task"));
+			Friend.Who = Inner.Name(TEXT("who"));
+			Friend.Party = FMath::Max(2, Inner.Int(TEXT("party"), 2));
+			Friend.bWatch = Inner.Bool(TEXT("watch"));
+			Friend.Radius = Inner.Float(TEXT("radius"), 4.f);
+			Friend.Time = Inner.Float(TEXT("time"), 0.f);
+			Friend.OnDone = ReadEffects(Inner.Child(TEXT("onDone")), Inner.Where + TEXT(".onDone"), Problems);
+			for (const TSharedPtr<FJsonValue>& Part : Inner.Array(TEXT("steps")))
+			{
+				FReader Deep(AsObject(Part), Inner.Where + TEXT(".steps"), Problems);
+				FBCFriendStepDef& Step = Friend.Steps.AddDefaulted_GetRef();
+				Step.At = ReadPlace(Deep, TEXT("at"));
+				Step.Prompt = Deep.String(TEXT("prompt"));
+				Step.Hold = Deep.Float(TEXT("hold"), 1.5f);
+			}
+			if (Friend.Steps.IsEmpty())
+			{
+				Inner.Problem(TEXT("a second task needs a place"));
+				Stage.Friends.Pop();
+			}
+		}
 		Stage.Teleport = ReadPlace(Reader, TEXT("teleport"));
 		Stage.bMusic = Reader.Object->HasField(TEXT("music"));
 		Stage.Music = Reader.Name(TEXT("music"));

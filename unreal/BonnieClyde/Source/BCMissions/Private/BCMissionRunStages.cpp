@@ -176,9 +176,143 @@ void ABCMissionRun::ClearUses()
 	UsePoint = nullptr;
 }
 
+// ---------------------------------------------------------------- second tasks
+
+void ABCMissionRun::OpenFriends(int32 Stage)
+{
+	for (ABCMissionProp* Point : FriendPoints)
+	{
+		if (IsValid(Point))
+		{
+			Point->Destroy();
+		}
+	}
+	FriendPoints.Reset();
+	FriendSteps.Reset();
+	FriendJobs.Reset();
+	NextFriendLook = 0.0;
+	FriendStage = Def && Def->Stages.IsValidIndex(Stage) ? Stage : INDEX_NONE;
+	if (FriendStage != INDEX_NONE)
+	{
+		for (const FBCFriendDef& Friend : Def->Stages[FriendStage].Friends)
+		{
+			FBCMissionFriendJob& Job = FriendJobs.AddDefaulted_GetRef();
+			Job.Task = Words(Friend.Task);
+			Job.Who = Friend.Who;
+			Job.Party = static_cast<uint8>(FMath::Clamp(Friend.Party, 2, 6));
+			Job.bWatch = Friend.bWatch;
+		}
+		FriendPoints.SetNum(FriendJobs.Num());
+		FriendSteps.SetNumZeroed(FriendJobs.Num());
+	}
+	Dirty();
+}
+
+void ABCMissionRun::TickFriends()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (FriendJobs.IsEmpty() || Now < NextFriendLook || !Def->Stages.IsValidIndex(FriendStage))
+	{
+		return;
+	}
+	NextFriendLook = Now + 0.4;
+	const TArray<FBCFriendDef>& Friends = Def->Stages[FriendStage].Friends;
+	for (int32 Index = 0; Index < FriendJobs.Num() && Friends.IsValidIndex(Index); ++Index)
+	{
+		FBCMissionFriendJob& Job = FriendJobs[Index];
+		const FBCFriendDef& Friend = Friends[Index];
+		const bool bOpen = !Job.bDone && Friend.Steps.IsValidIndex(FriendSteps[Index]) && Members.ContainsByPredicate([&](const APlayerState* Player) { return IsFriendJobFor(Job, Player); });
+		ABCMissionProp* Point = FriendPoints[Index];
+		if (!bOpen)
+		{
+			if (IsValid(Point))
+			{
+				Point->Destroy();
+			}
+			FriendPoints[Index] = nullptr;
+			Job.There.Reset();
+			continue;
+		}
+		const FBCFriendStepDef& Part = Friend.Steps[FriendSteps[Index]];
+		if (!IsValid(Point))
+		{
+			// The ground may only have loaded now, and people walk about.
+			const FVector Place = GroundOf(Part.At);
+			if (!Job.Place.Equals(Place, 40.0))
+			{
+				Job.Place = Place;
+				Dirty();
+			}
+		}
+		if (Job.bWatch)
+		{
+			TArray<TObjectPtr<APlayerState>> There;
+			for (APlayerState* Player : Members)
+			{
+				const APawn* Person = BCMissionWorld::PersonOf(Player);
+				if (Person && IsFriendJobFor(Job, Player) && BCMissionWorld::IsAble(Person) && FVector::Dist2D(Person->GetActorLocation(), Job.Place) < Friend.Radius * Metre && FMath::Abs(Person->GetActorLocation().Z - Job.Place.Z) < 350.0)
+				{
+					There.Add(Player);
+				}
+			}
+			if (There != Job.There)
+			{
+				Job.There = There;
+				Dirty();
+			}
+			continue;
+		}
+		if (!IsValid(Point) && BCMissionWorld::DistanceToPlayers(GetWorld(), Job.Place) < 60.0 * Metre)
+		{
+			const FTransform Transform(Job.Place);
+			Point = GetWorld()->SpawnActorDeferred<ABCMissionProp>(ABCMissionProp::StaticClass(), Transform, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+			if (Point)
+			{
+				Point->Setup(this, EBCMissionPropKind::Prompt, NAME_None, Words(Part.Prompt), Part.Hold, 260.f);
+				Point->FinishSpawning(Transform);
+				FriendPoints[Index] = Point;
+			}
+		}
+	}
+}
+
+bool ABCMissionRun::UseFriendPoint(const AActor* Thing)
+{
+	const int32 Index = FriendPoints.IndexOfByPredicate([Thing](const ABCMissionProp* Point) { return Point && Point == Thing; });
+	if (Index == INDEX_NONE || !FriendJobs.IsValidIndex(Index) || !Def->Stages.IsValidIndex(FriendStage) || !Def->Stages[FriendStage].Friends.IsValidIndex(Index))
+	{
+		return false;
+	}
+	const FBCFriendDef& Friend = Def->Stages[FriendStage].Friends[Index];
+	FriendPoints[Index]->Destroy();
+	FriendPoints[Index] = nullptr;
+	NextFriendLook = 0.0;
+	if (++FriendSteps[Index] >= Friend.Steps.Num())
+	{
+		FriendJobs[Index].bDone = true;
+		AddEffects(Friend.OnDone);
+		if (Friend.Time > 0.f && TimerEnd > 0.f)
+		{
+			TimerEnd += Friend.Time;
+		}
+	}
+	Dirty();
+	return true;
+}
+
+bool ABCMissionRun::IsOnWatch(const APawn* Person) const
+{
+	const APlayerState* Player = BCMissionWorld::PlayerOf(Person);
+	return Player && FriendJobs.ContainsByPredicate([Player](const FBCMissionFriendJob& Job) { return Job.bWatch && Job.There.Contains(Player); });
+}
+
 void ABCMissionRun::HandleUse(AActor* Thing, APawn* By)
 {
 	if (Phase != EBCRunPhase::Playing || !Thing || !IsMember(BCMissionWorld::PlayerOf(By)))
+	{
+		return;
+	}
+	if (UseFriendPoint(Thing))
 	{
 		return;
 	}
@@ -1136,6 +1270,7 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 		// Words are never cut off, and a shot is never shorter than the author wished.
 		Shot.Duration = FMath::Max(Data.Duration, Spoken > 0.f ? Spoken + 0.35f : 0.f);
 	}
+	FetchViewers(First);
 	for (APlayerState* Player : Members)
 	{
 		const APawn* Person = BCMissionWorld::PersonOf(Player);
@@ -1149,6 +1284,40 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 	SkipSerial = Scene.Serial;
 	LockViewers(true);
 	Dirty();
+}
+
+void ABCMissionRun::FetchViewers(const FVector& First)
+{
+	const double Reach = UBCMissionSettings::Get().SceneDistance * Metre;
+	const APawn* Near = NearestPerson(First, nullptr, true);
+	if (!Def->bStory || Members.Num() < 2 || bPaper || !Near || FVector::Dist2D(Near->GetActorLocation(), First) >= Reach)
+	{
+		return;
+	}
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	int32 Number = 0;
+	for (const APlayerState* Player : Members)
+	{
+		APawn* Person = BCMissionWorld::PersonOf(Player);
+		IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+		if (!Body || Person == Near || !BCMissionWorld::IsAble(Person) || (Law && Law->GetCustody(Player) != EBCCustody::Free) || FVector::Dist2D(Person->GetActorLocation(), First) < Reach)
+		{
+			continue;
+		}
+		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Person)))
+		{
+			// Nobody else is thrown out of a moving car, or left in one without a driver.
+			if (BCMissionWorld::SpeedOf(Person) > 100.f)
+			{
+				continue;
+			}
+			Car->TryExit(Person, true);
+		}
+		const FVector Side = FRotator(0.0, Near->GetActorRotation().Yaw + 90.0 + 45.0 * Number, 0.0).Vector();
+		const FVector Spot = BCMissionWorld::FreeSpot(GetWorld(), Near->GetActorLocation() + Side * 220.0 - FVector(0.0, 0.0, 95.0), Person);
+		Body->TeleportCharacter(Spot + FVector(0.0, 0.0, 95.0), FRotator(0.0, Near->GetActorRotation().Yaw, 0.0));
+		++Number;
+	}
 }
 
 bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
@@ -1262,6 +1431,8 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 	IBCAIService* AI = IBCAIService::Get(this);
 	TArray<APawn*> People;
 	GetPeople(People, true);
+	// Whoever keeps watch at a post is hidden, and warns the others in time.
+	const bool bWatched = People.RemoveAll([this](const APawn* Person) { return IsOnWatch(Person); }) > 0;
 	TArray<FBCMissionSlot*> Guards;
 	if (Stage.Detectors.Num() > 0)
 	{
@@ -1341,7 +1512,7 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 				Seen = Person;
 			}
 		}
-		Guard->Suspicion = FMath::Clamp(Guard->Suspicion + (Rate > 0.f ? Rate : -0.25f) * DeltaSeconds, 0.f, 1.f);
+		Guard->Suspicion = FMath::Clamp(Guard->Suspicion + (Rate > 0.f ? Rate * (bWatched ? 0.65f : 1.f) : -0.25f) * DeltaSeconds, 0.f, 1.f);
 		Worst = FMath::Max(Worst, Guard->Suspicion);
 		if (Guard->Suspicion >= 1.f && Seen)
 		{

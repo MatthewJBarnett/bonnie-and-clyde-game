@@ -326,7 +326,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
 
 // ============================================================ impostors
 const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','drive_diner',
- 'Two people who say they are you are robbing shops in four counties. They are very polite, and people like them. Nora Lyle at the Sixty-Six Diner has met them.',{
+ 'Two people who say they are you are robbing stores in four counties. They are very polite, and people like them. Nora Lyle at the Sixty-Six Diner has met them.',{
  setup:{hour:12,weather:'clear'},heatMax:3,
  rewards:{money:60,sympathy:4,fame:5,items:{grease_paint:1,false_moustache:1},unlock:{flags:{show_under_done:true}}},
  medals:[{id:'cast',text:'None of the actors dies: no killing',test:'noKills'},{id:'show',text:'In time: under 15 minutes',test:'time<900'}],
@@ -334,20 +334,20 @@ const under=mission('understudies','The Understudies',[1933,11,4],'nora_lyle','d
  talk('nora_lyle',`nora_lyle: I know you from the newspaper. But somebody was here yesterday who said the same name, and it wasn't you.
   clyde: We weren't here yesterday.
   > any: I wasn't here yesterday.
-  nora_lyle: No. Those two said they were you. They robbed the salesman in the end booth, gave half the money to my waitress, and washed their own dishes. They've done it in four counties.
+  nora_lyle: No. Those two said they were you. They robbed the salesman in the last booth, gave half the money to my waitress, and washed their own dishes. They've done it in four counties.
   bonnie: Somebody's pretending to be us?
   > any: Somebody's pretending to be me?
   > nelson: Somebody's pretending to be me? And he's being nice?
   > st_clair: Somebody is pretending to be me? Who?
   nora_lyle: They left this paper on the table. It's for a theater. I think they're actors.`,{...cp,spawn:[who('nora_lyle',inn('drive_diner',0,-1))]}),
- st('collect','Look at what they left in the end booth',{keys:['playbill'],spawn:[thing('playbill',inn('drive_diner',4,1),'Playbill: the Dove Players, in "Her Honor at Stake"')],say:`bonnie: "The Dove Players. Fourteen actors." There's a list of towns on the back. The last one is the fairground here.
+ st('collect','Look at what they left in the last booth',{keys:['playbill'],spawn:[thing('playbill',inn('drive_diner',4,1),'Playbill: the Dove Players, in "Her Honor at Stake"')],say:`bonnie: "The Dove Players. Fourteen actors." There's a list of towns on the back. The last one is the fairground here.
   > any`}),
  go(open('kansas_racetrack',40,28),12,'Find the Dove Players at the County Fairground',{...cp,spawn:[who('roscoe_finn',open('kansas_racetrack',34,22)),soul('percy','man_town','Mr. Percival Dove',open('kansas_racetrack',44,34)),soul('marguerite','woman_town','Mrs. Marguerite Dove',open('kansas_racetrack',47,34)),ped('troupe','man_town','Dove Player',open('kansas_racetrack',50,40),'sit',{count:5,spread:5})],
   say:`roscoe_finn: Come and see the famous outlaws, only ten cents! Oh. You're the real ones. The actors are around the back. Please don't hurt them, they owe me rent.`}),
  cut('Notices',[{cam:{at:{spawn:'percy'},from:[1.6,1.6,3],look:{spawn:'percy'},fov:36},dur:6,lines:L(`percy: "Put your hands up, friend. We only rob the rich." Is that how he would say it, Marguerite?`)},
   {cam:{at:{spawn:'marguerite'},from:[-1.6,1.6,3],look:{spawn:'marguerite'},fov:36},dur:6,lines:L(`marguerite: Percival, be quiet. They're standing behind you. The real ones.`)}]),
  talk('percy',`percy: Please don't shoot! We're only actors. Our theater closed down, and nobody paid us.
-  marguerite: We hadn't eaten for days. Percival went into a shop with a toy pistol in his pocket, from a play. He put it on the counter while he looked for his money. The man thought it was a robbery, and gave us forty dollars.
+  marguerite: We hadn't eaten for days. Percival went into a store with a toy pistol in his pocket, from a play. He put it on the counter while he looked for his money. The man thought it was a robbery, and gave us forty dollars.
   percy: Then he asked if we were you, the famous outlaws. And I said yes. It worked so well that we did it again.
   clyde: Is that supposed to be me? Do I really walk like that?
   > any
@@ -616,7 +616,7 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
  setup:{hour:15,weather:'cloudy'},heatMax:3,
  rewards:{money:0,sympathy:7,fame:-4,items:{fountain_pen:1},unlock:{flags:{show_auto_done:true}}},
  medals:[{id:'none',text:'Nobody dies while she is with you: no killing',test:'noKills'},{id:'steady',text:'One day only: under 20 minutes',test:'time<1200'}],
- epilogue:'Mr. Abbot, the druggist, got well again in April. Winnie works in his shop on Saturdays.'},[
+ epilogue:'Mr. Abbot, the druggist, got well again in April. Winnie works in his store on Saturdays.'},[
  talk('walt_dunning',`walt_dunning: I'm not here to arrest you. I want to ask for your help. I have arrested a girl of nineteen named Winnie Sayer. She sells gloves in a department store.
   walt_dunning: On Tuesday she pointed a toy gun at old Mr. Abbot, the druggist, and said she was in your gang. He's seventy. He had a heart attack, and he's in the hospital.
   clyde: We don't know her.
@@ -624,7 +624,7 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
   walt_dunning: No, but she admires you. She collects everything the newspapers write about you. She's free until Monday, and a boy named Bud has promised to take her to you. Bud has a real gun.
   walt_dunning: She won't listen to me. She might listen to you. Take her with you for one day, and show her what your life is really like. That's all I ask.`,{...cp,spawn:[who('walt_dunning',front('west_dallas_church',2,4))]}),
  go(front('dallas_tailor',2,4),8,'Pick up Winnie Sayer outside the department store',{...cp,spawn:[soul('winnie','woman_town','Winnie Sayer',front('dallas_tailor',3,4))]}),
- talk('winnie',`winnie: Is it really you? I told Bud that you'd come for me! I've packed my bag. I've even cut my hair like yours!
+ talk('winnie',`winnie: Is it really you? I told Bud you'd come for me! I've packed my bag. I've even cut my hair like yours!
   bonnie: Get in the car, Winnie.
   > any
   > ma_barker: Get in the car, child.
@@ -645,9 +645,9 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
   > any
   winnie: When do you go home?
   > any
-  bonnie: We can't. The police are watching my mother's house. I write to her that I'm well.
+  bonnie: We can't. The police are watching my mother's house. I write her that I'm well.
   > any: I can't. The police are watching the house. I write home that I'm well.
-  > blanche: I can't. The police are watching my father's house. I write to him that I am well.`}),
+  > blanche: I can't. The police are watching my father's house. I write him that I'm well.`}),
  use('@winnie','Give her the needle','An old gunshot wound has opened again. Somebody has to sew it up, and Winnie has the steadiest hands',{hold:6,music:'sorrow',say:`winnie: I can't do that! There's so much blood! Doesn't it hurt?
   clyde: Yes. That's why you have to do it quickly. Make small stitches. And talk to me. Tell me about your work.
   > any
@@ -656,7 +656,7 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
  st('sneak','Bring Winnie to the last ward without being recognized',{at:inn('dallas_hospital',4,-3),radius:4,detectors:['ward_a'],spawn:[cop('ward_a','Patrolman',inn('dallas_hospital',-1,0)),soul('abbot','man_town','Mr. Abbot, druggist',inn('dallas_hospital',5,-4),'sit')]}),
  talk('abbot',`abbot: Is that my daughter? I can't see without my glasses.
   winnie: No, sir. I'm... I sell gloves.
-  abbot: That's nice. You know, a girl came into my shop on Tuesday. She was shaking all over. I thought she was sick, and I wanted to get her something. Then I fell down. Do you know if she's all right?
+  abbot: That's nice. You know, a girl came into my store on Tuesday. She was shaking all over. I thought she was sick, and I wanted to get her something. Then I fell down. Do you know if she's all right?
   > any`,{music:'sorrow'}),
  st('chase','Winnie has run out. Bud was waiting for her with his car. Follow them',{key:'bud_car',distance:12,path:[road('dallas_hospital',70),'love_field','grapevine_store'],...cp,music:'chase',failIf:[{dead:'winnie_c'}],spawn:[soul('bud','drifter','Bud Tarley',road('dallas_hospital',30),'drive'),ped('winnie_c','woman_town','Winnie Sayer',road('dallas_hospital',32),'sit',{essential:true}),car('bud_car','ford_model_a','dallas_hospital',30,{driver:'bud'})]}),
  st('hold_up','Bud has a real gun. Take it from him before he shoots anybody',{key:'bud',say:`bud: Stay back! I'm Bud Tarley! I'm going to be famous!
@@ -674,13 +674,13 @@ const yours=mission('autograph','Yours Truly',[1934,3,9],'walt_dunning','west_da
  lab('names'),
  end('names','You wrote down the names of all the people who were killed. There were nine. Winnie read them, and then she asked you to take her to Mr. Abbot.'),jump('home'),
  lab('no'),
- end('no','She went back to Mr. Abbot and told him she was the girl with the toy gun. She stayed for an hour. Then she took his glasses to be mended.'),jump('home'),
+ end('no','She went back to Mr. Abbot and told him she was the girl with the toy gun. She stayed for an hour. Then she took his glasses to be fixed.'),jump('home'),
  lab('sign'),
  end('sign','She thanked you. In June she sold it to a collector from Kansas City for eleven dollars.'),
  lab('home'),
  st('deliver','Take Winnie back to Sergeant Dunning',{ped:'winnie_c',at:'west_dallas_church',spawn:[who('walt_dunning',front('west_dallas_church',2,4))],
   say:`walt_dunning: Well, Miss Sayer? What was it like?
-  winnie_c: They eat cold beans, and they take turns to sleep. They're always afraid. I don't want that.
+  winnie_c: They eat cold beans, and they take turns sleeping. They're always afraid. I don't want that.
   > any
   walt_dunning: Good. Then get in, and I'll take you home.`})]);
 
@@ -695,12 +695,12 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   clyde: Then the same man was there every time, and left his hat?
   > any
   > kelly: Then the same man was there every time, and left his hat?
-  opal_reeves: That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fitted him. I'm sure he didn't do it.
+  opal_reeves: That's what I have to find out, and quickly. Joe Delk will be executed at midnight tonight for one of these murders. The jury found him guilty because that hat fit him. I'm sure he didn't do it.
   bonnie: That's a common size. It would fit thousands of men.
   > any
   opal_reeves: Yes. And I printed the photograph that convicted him. All eleven were taken by the same man, Ansel Kettering. He's always there before anybody else. Please find out why.`,{...cp,spawn:[who('opal_reeves',front('dallas_paper',2,3))]}),
  use(roof('dallas_paper',3,-2),'Open the skylight','Kettering\'s darkroom is on the roof of the Dispatch. Get in through the skylight',{hold:3,...cp,music:'tension',spawn:[thing('neg',roof('dallas_paper',4,-3),'First photograph of the Delk room, without a hat'),thing('hatbox',roof('dallas_paper',2,-4),'A box with a gray hat, a doll and a lady\'s shoe'),thing('scanner',roof('dallas_paper',5,-1),'A radio, tuned to the police')]}),
- st('collect','One of you holds the red lamp. Find his first photographs',{keys:['neg','hatbox','scanner'],say:`bonnie: He listens to the police radio. That's why he's always there first. And here's the first photograph that he took in the Delk room. Look at the floor, at the bottom left.
+ st('collect','One of you holds the red lamp. Find his first photographs',{keys:['neg','hatbox','scanner'],say:`bonnie: He listens to the police radio. That's why he's always there first. And here's the first photograph he took in the Delk room. Look at the floor, at the bottom left.
   > any
   clyde: There's no hat.
   > any
@@ -724,7 +724,7 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   bonnie: And you didn't say anything?
   > any
   > floyd: And you didn't say anything?
-  kettering: If I admit that one photograph is false, then all eleven are. Four of those men really are murderers, and they'd go free. And I'd lose my job. I kept hoping that they'd let Delk go without it.`,{...cp,music:'sorrow',spawn:[soul('kettering','man_town','Ansel Kettering',back('dallas_speakeasy',0,5)),who('opal_reeves',back('dallas_speakeasy',3,6))]}),
+  kettering: If I admit that one photograph is false, then all eleven are. Four of those men really are murderers, and they'd go free. And I'd lose my job. I kept hoping they'd let Delk go without it.`,{...cp,music:'sorrow',spawn:[soul('kettering','man_town','Ansel Kettering',back('dallas_speakeasy',0,5)),who('opal_reeves',back('dallas_speakeasy',3,6))]}),
  pick('It is ten o\'clock. Joe Delk will be executed in two hours. What do you do?',[
   ['plate','Take only the photograph of the Delk room. That saves him, and nobody learns about the other ten','plate','show_hat_one',{sympathy:2}],
   ['all','Take all eleven, and make Kettering confess. All the cases will be opened again','all','show_hat_all',{sympathy:3}]]),

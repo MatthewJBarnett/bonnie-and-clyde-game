@@ -99,8 +99,8 @@ def _gait(t, T, speed, duty, lift, yaw=0., low=0., bob=.018, sway=.022, lean=3.,
     ph = (t / T) % 1; tr = speed * T * duty; d = rz(yaw) @ FWD; q = {}; 
     for (k, m), o in zip(S2, (0., .5)):
         a, air, u, g = _path((ph + o) % 1, duty, tr); x = A(width * m, -.01, 0) + d * a
-        if not air: pit = key(g, (0, -strike), (.14, 0), (.55, 0), (1., off * 90)) if not back else key(g, (0, off * (42 if bent else 70)), (.25, 0), (.8, 0), (1, -strike * .5)); z = 0
-        else: e0, e1 = (off * 90, -strike) if not back else (-strike * .5, off * (42 if bent else 70)); pit = key(u, (0, e0), (.30, e0 * (.9 if duty > .5 else 1.35)), (.75, -6), (1, e1)); z = lift * math.sin(math.pi * u) ** 1.15 * (1 + (.9 if duty < .5 else 0) * (1 - u) * u * 2) * (1.0 if duty > .5 else 1.)
+        if not air: pit = key(g, (0, -strike), (.14, 0), (.55, 0), (1., off * 90)) if not back else key(g, (0, off * (42 if low > .2 else 70)), (.25, 0), (.8, 0), (1, -strike * .5)); z = 0
+        else: e0, e1 = (off * 90, -strike) if not back else (-strike * .5, off * (42 if low > .2 else 70)); pit = key(u, (0, e0), (.30, e0 * (.9 if duty > .5 else 1.35)), (.75, -6), (1, e1)); z = lift * math.sin(math.pi * u) ** 1.15 * (1 + (.9 if duty < .5 else 0) * (1 - u) * u * 2) * (1.0 if duty > .5 else 1.)
         q[k] = (x, pit, z)
     c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph); st = duty * .5; b2 = math.cos(4 * math.pi * (ph - (duty * .5 if duty > .5 else duty * .5))); hz = bob * b2 * (1 if duty > .5 else -1) - low - (.018 if duty > .5 else .035); sw = sway * math.cos(2 * math.pi * (ph - st)); L = rz(turn) ; p = Pose((sw, 0, hz), L @ rz(twist * c1 * (-1 if not back else 1)) @ rx(lean * .45) @ ry(-2.6 * math.cos(2 * math.pi * (ph - st)))); sp = twist * 1.0 * c1 * (1 if not back else -1); p.trunk(rx(lean * .35 + (low * 40)) @ rz(sp), rx(lean * .3 + low * 45) @ rz(sp), look=rz(turn * .3) @ rx(1.5 + (lean * .2)))
     for (k, m) in S2: x, pit, z = q[k]; p.foot(k, x, pit, 5 * m + turn * .6, z, pole=rz(4 * m + turn * .6) @ A(0, -1, .1))
@@ -172,7 +172,7 @@ def reload_rifle(t, T): return _long_reload(t, T, 1)
 @clip(3.2, False)
 def reload_shotgun(t, T): return _long_reload(t, T, 3)
 def _long_reload(t, T, n):
-    p = _stance(0, 4, False, 0); q = key(t, (0, 0), (.4, 1), (T - .4, 1), (T, 0)); g0 = p.P['hand_r'].copy(); l0 = p.P['hand_l'].copy(); g = g0 * (1 - q) + (p.P['chest'] + A(-.15, -.275, -.05)) * q; p.trunk(rx(4) @ rz(8), rx(4 + 5 * q) @ rz(6), look=rx(3 + 22 * q) @ ry(-7 * (1 - q))); d = nrm(A(.35 * q, -1, .25 * q)); p.hand('_r', g, (-1, .35, -.35), D=grip('_r', d + A(.1, 0, -.25), A(0, -.25, 1)), curl=(55, 65, 40)); port = g + d * .20 + A(.02, 0, -.03); pk = p.P['hips'] + A(.16, -.10, .04); u = np.clip((t - .4) / (T - .8), 0, 1) * n; f = u % 1 if u < n else 1.; w = key(f, (0, 0), (.45, 1), (1, 0)); at = port * (1 - w) + pk * w; at = l0 * (1 - q) + at * q; return p.hand('_l', at, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
+    p = _stance(0, 4, False, 0); q = key(t, (0, 0), (.4, 1), (T - .4, 1), (T, 0)); g0 = p.P['hand_r'].copy(); l0 = p.P['hand_l'].copy(); g = g0 * (1 - q) + (p.P['chest'] + A(-.15, -.275, -.05)) * q; p.trunk(rx(4) @ rz(8), rx(4 + 5 * q) @ rz(6), look=rx(3 + 22 * q) @ ry(-7 * (1 - q))); d = nrm(A(.35 * q, -1, .25 * q)); p.hand('_r', g, (-1, .35, -.35), D=grip('_r', d + A(.1, 0, -.25), A(0, -.25, 1)), curl=(55, 65, 40)); port = g + d * .20 + A(.02, 0, -.03); pk = p.P['hips'] + A(.225, -.135, .065); u = np.clip((t - .4) / (T - .8), 0, 1) * n; f = u % 1 if u < n else 1.; w = key(f, (0, 0), (.45, 1), (1, 0)); at = port * (1 - w) + pk * w; at = l0 * (1 - q) + at * q; return p.hand('_l', at, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
 @clip(.8, False)
 def equip(t, T): p = _stance(0, 4, True); q = key(t, (0, 0), (.3, 1), (.8, 2)); g1 = p.P['hand_r'].copy(); hp = p.P['hips'] + A(-.235, .0, .03); hung = p.P['upper_arm_r'] + A(-.08, -.08, -.52); at = hung + (hp - hung) * sm(q) if q < 1 else hp + (g1 - hp) * sm(q - 1) + A(0, -.06, 0) * math.sin(math.pi * (q - 1)); p.hand('_r', at, (-.7, .8, -.3), D=grip('_r', nrm(A(0, -max(q - 1, .15), -max(2 - q, 0) + .0)), A(0, -max(2 - q, 0), 1)) if q > .5 else None, curl=(50, 60, 35)); l1, D1 = p.P['hand_l'].copy(), p.D['hand_l'].copy(); k = sm((q - 1.1) / .8); hang(p, '_l', .05, .02, .2); l0, D0 = p.P['hand_l'].copy(), p.D['hand_l'].copy(); return p.hand('_l', l0 * (1 - k) + l1 * k + A(.04, -.05, 0) * math.sin(math.pi * k), (.8, .5, -.8), D=_mixD(D0, D1, k), curl=(18 + 30 * k, 22 + 40 * k, 12 + 23 * k))
 # ---- fists and blows
@@ -417,7 +417,7 @@ def mask(t, T):
 @clip(.75, False)
 def reload_round(t, T):
     """one cartridge into a long gun, held low; plays once for each"""
-    p = _long_reload(1.6, 3.2, 1); g = p.P['hand_r']; d = nrm(A(.35, -1, .25)); port = g + d * .20 + A(.02, 0, -.03); w = key(t, (0, 0), (.32, 1), (.75, 0)); pk = p.P['hips'] + A(.16, -.10, .04); return p.hand('_l', port * (1 - w) + pk * w, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
+    p = _long_reload(1.6, 3.2, 1); g = p.P['hand_r']; d = nrm(A(.35, -1, .25)); port = g + d * .20 + A(.02, 0, -.03); w = key(t, (0, 0), (.32, 1), (.75, 0)); pk = p.P['hips'] + A(.225, -.135, .065); return p.hand('_l', port * (1 - w) + pk * w, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
 @clip(.6, False, root=True)
 def step(t, T):
     """over something 45 cm high"""

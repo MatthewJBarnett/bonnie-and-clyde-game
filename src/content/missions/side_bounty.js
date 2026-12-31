@@ -1228,7 +1228,7 @@ const belleRive={
      > nelson: I'm Dr. Quarles. I change people's faces, so the police don't recognize them. I could make you look ten years older, Mr. Nelson.
      > kelly: I'm Dr. Quarles. I change people's faces, so the police don't recognize them. But you have a good jaw, Mr. Kelly. I'd leave that.`),{fov:33}),
     near('sweet',[1.8,1.4,2.1],5,L(`sweet: Lou Marchetti, from Kansas City. I don't want to talk about business until we've eaten.`),{fov:33})]},
-  ...recall('colonel','bounty_colonel_exposed',L(`rook: Colonel Tarrant can't join us tonight. Somebody read out his list of victims on the radio, and he's been arrested.
+  ...recall('colonel','bounty_colonel_exposed',L(`rook: Colonel Tarrant can't join us tonight. Somebody read his list of victims on the radio, and he's been arrested.
    bonnie: I heard about that.
      > any`),null),
   ...recall('preacher','bounty_crade_loose',L(`rook: That empty chair is for Eulis Crade. He wrote that he can't come. He also wrote that you once got him out of jail.
@@ -1294,7 +1294,7 @@ const belleRive={
      > kelly: He's going to murder her? I didn't want that. I want to go home.`)),
   {type:'choice',prompt:'Rook\'s men are taking Agnes to the cellar to kill her. What will you do?',options:[{id:'back',text:'Give up the money and save her',goto:'blown',effects:{flags:{bounty_agnes_exposed:false,bounty_agnes_ally:true},money:-300,sympathy:9}},{id:'leave',text:'Take the money and leave',goto:'silver'}]},
   label('silver'),
-  {type:'collect',keys:['adler_silver'],failMessage:'Rook has gone, and the silver with him.',objective:'Collect Sol Adler\'s silver',spawn:[item('adler_silver',at('plantation_house',5,-4),'Sol Adler\'s table silver, with one fork missing')],timeLimit:120,heat:3},
+  {type:'collect',keys:['adler_silver'],failMessage:'Rook is gone, and the silver with him.',objective:'Pick up Sol Adler\'s silver',spawn:[item('adler_silver',at('plantation_house',5,-4),'Sol Adler\'s table silver, with one fork missing')],timeLimit:120,heat:3},
   {type:'steal',vehicle:'sher_car',objective:'Sheriffs from six parishes are on the lawn, and they do not know each other. Take one of their cars and drive away',music:'chase',checkpoint:true,spawn:[car('sher_car','ford_police',at('plantation_house',30,34),0,{locked:false}),ped('sheriffs','deputy','Sheriff of somewhere',at('plantation_house',22,30),'idle',{count:6,spread:9,faction:'civilian'})],say:L(`sheriffs_0: Hands up! I'm the sheriff!
    sheriffs_1: No, I'm the sheriff! Who are you?
    clyde: I'm a sheriff too. The people you want are inside the house.

@@ -623,7 +623,7 @@ const glove=mission('glove','Lost, One Gray Glove',[1933,10,9],'moses_tate','dal
   moses_tate: I thought it was a printing mistake. So I went to Main myself that night, to meet Mr. Purcell. He never came.
   bonnie: Because he read "Elm" in the paper. So he went there.`}),
  use(front('dallas_jazz',4,4),'Ask who was on the corner of Elm and Akard last Monday','Ask outside the Jazz Hall what happened on Elm last Monday',{...cp,spawn:[who('deacon_shaw',front('dallas_jazz',4,3)),who('lila_fontaine',front('dallas_jazz',6,3))],
-  say:`deacon_shaw: Yes, I saw it. A gray van was standing on the corner of Elm from half past eight. There were four men in it, waiting.
+  say:`deacon_shaw: Yes, I saw it. A gray van was standing on the corner of Elm starting at half past eight. There were four men in it, waiting.
   lila_fontaine: Then a man came, with one glove on, and they pulled him into the van.
   clyde: So they knew he would come to Elm, and not to Main.`}),
  talk('moses_tate',`moses_tate: Three people could have told them. My nephew Lonnie takes the advertisement to the newspaper, and he owes money to gamblers. Gus Halloran puts the people on the train. And Mr. Purviance, the clerk at the newspaper, takes the advertisement at his counter.
@@ -665,7 +665,7 @@ const glove=mission('glove','Lost, One Gray Glove',[1933,10,9],'moses_tate','dal
  st('minigame','There are three doors. Open one each',{game:'lockpick',opts:{difficulty:2}}),
  st('escort','Bring the three people through the storm drain to the freight yard. The train to Chicago is waiting',{key:'purcell',at:back('dallas_station',0,12),...cp,failIf:[{dead:'purcell'}],spawn:[soul('purcell','man_town','Mr. Purcell',cellar('cement_works',0,0),'follow'),ped('ruth','woman_town','Mrs. Ruth Avery',cellar('cement_works',2,1),'follow',{essential:true}),ped('teddy','worker','Theodore Banks',cellar('cement_works',-2,1),'follow',{essential:true}),who('gus_halloran',back('dallas_station',2,12))],
   say:`purcell: They were going to sell us to a work camp in Florida. They said nobody would come looking for us.
-  ruth: But Mr. Tate looked for us. Tell him that we are alive.`}),
+  ruth: But Mr. Tate looked for us. Tell him we're alive.`}),
  talk('moses_tate',`moses_tate: Are all three of them on the train? Thank God.
   moses_tate: There's one more thing. This is a list of everybody we saved, thirty-two names. I've hidden it under that floorboard for eleven years. If Mr. Purviance could find out about the glove, somebody can find this too.
   clyde: Why did you keep a list at all? It's dangerous.
@@ -764,7 +764,7 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
    > dillinger: Who's missing?
   cecil_monroe: Mr. Loomis, from room 812. I went up to look. His bed is made, and his suitcase is gone. But his hat is still there, and it was raining that night. A gentleman doesn't go out in the rain without his hat.
   cecil_monroe: The hotel detective, Mr. Cobley, says I counted wrong. I don't believe him. Will you go up and look for Mr. Loomis?`,{...cp,spawn:[who('cecil_monroe',front('dallas_hotel',2,3))]}),
- st('collect','Search room 812, the linen chute and the ninth floor, which is closed. Take one each',{keys:['hat','plates_s','gravel'],...cp,spawn:[thing('hat',inn('dallas_hotel',4,-3,{level:'top'}),'Mr. Loomis\'s hat, with a list hidden inside'),thing('plates_s',inn('dallas_hotel',-4,-3,{level:'top'}),'Eleven photographs, each with a price'),thing('gravel',roof('dallas_hotel',3,2),'A cufflink with an L, from the roof')],
+ st('collect','Search room 812, the laundry chute and the ninth floor, which is closed. Take one each',{keys:['hat','plates_s','gravel'],...cp,spawn:[thing('hat',inn('dallas_hotel',4,-3,{level:'top'}),'Mr. Loomis\'s hat, with a list hidden inside'),thing('plates_s',inn('dallas_hotel',-4,-3,{level:'top'}),'Eleven photographs, each with a price'),thing('gravel',roof('dallas_hotel',3,2),'A cufflink with an L, from the roof')],
   say:`bonnie: These are photographs of eleven people, with a price for each. He was blackmailing them.
    > st_clair: These are photographs of eleven people, with a price for each. He was blackmailing them.
   clyde: I found his cufflink on the roof, next to the elevator housing. There's blood on the ladder. He met somebody up there.
@@ -788,7 +788,7 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
  lab('vance'),
  talk('cobley',`cobley: The band did it? Good. I'll have them all arrested. Thank you for your help.
   cobley: And if you find any photographs that belong to Loomis, bring them to me.
-  bonnie: He didn't ask why they did it. He only wants the photographs, so he can go on with the blackmail.
+  bonnie: He didn't ask why they did it. He only wants the photographs, so he can keep up the blackmail.
   clyde: And the band only had beer in that case. They never went up to the ninth floor. It wasn't them.`,{spawn:[soul('cobley','guard','Mr. Cobley, house detective',inn('dallas_hotel',2,2))],onDone:{sympathy:-1}}),
  jump('rudge'),
  lab('cobley'),
@@ -882,7 +882,7 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
  lab('alive'),lab('row'),
  go(open('sharecropper_row',8,6),9,'Sister Odessa sends a newspaper to Sharecropper Row every week. Find out who reads it',{...cp,hour:17,spawn:[who('isaiah_booker',open('sharecropper_row',6,4)),soul('cross','farmer','Mr. Nathan Easter',open('sharecropper_row',10,3),'work')]}),
  talk('cross',`cross: Good evening. Did you come about the water pump?
-  isaiah_booker: This is Mr. Easter. He looks after our school. What do you want from him?
+  isaiah_booker: This is Mr. Easter. He takes care of our school. What do you want from him?
   bonnie: Axel Larsen cut down a cypress tree in Piney Woods. There was a leg iron inside it.
   cross: Was there?
   cross: I left that iron there twenty-two years ago. I'm Nathaniel Cross. I put the hook in the bark so the next man could get out too.
@@ -892,7 +892,7 @@ const tree=mission('tree','What the Saw Hit',[1934,2,12],'axel_larsen','lumber_m
  ...either('mys_tree_hunted',[
   st('defend','Mallory has followed you with two deputies and the old warrant. Keep them away from the house',{key:'cross',seconds:65,...cp,music:'shootout',failIf:[{dead:'cross'}],waves:[{delay:3,spawn:[foe('mal_a','Mallory\'s nephew',open('sharecropper_row',34,20),'shotgun'),foe('mal_b','Mallory\'s nephew',open('sharecropper_row',38,8),'bat')]},{delay:32,spawn:[foe('mal_c','Mallory\'s nephew',open('sharecropper_row',-20,26),'revolver')]}]}),
   talk('cross',`cross: Twenty-two years, and now he knows where I live. I don't blame you. But I need to sit down.`)],
-  [talk('isaiah_booker',`isaiah_booker: Captain Mallory asks for his file at the county office every year. The clerk always tells him that it's lost. The clerk is a friend of ours.`)]),
+  [talk('isaiah_booker',`isaiah_booker: Captain Mallory asks for his file at the county office every year. The clerk always tells him it's lost. The clerk is a friend of ours.`)]),
  pick('Axel Larsen wants to know what happened to the man in the leg iron. But the warrant from 1912 is still valid. What do you tell him?',[
   ['silent','Tell him nothing, except that the man got away. Then steal Mallory\'s warrant and destroy it','silent','mys_tree_silent',{sympathy:3}],
   ['told','Mr. Easter tells Axel himself. Opal Reeves prints the story of the camp, without his name','told','mys_tree_told',{sympathy:3,fame:3}]],cp),

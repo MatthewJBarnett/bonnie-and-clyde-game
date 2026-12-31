@@ -1,5 +1,7 @@
 # Tonight's order
 
+**Before the branch `play` is made (the owner's update):** it is the state the other Mac has tested, PLUS the file `Update and Play.command` of `2a84d2987` or later on top (the older one can stop programs that are not ours), PLUS nothing else that has not been tested. Then send the owner `tools/first-update/Get the game.zip`. Not before the state has passed there and the reading for Unreal 5.9 is done.
+
 ## Until noon in Hawaii (22:00 UTC, 31 December)
 Matthew, 01:17: "Keep working at least until noon today (in ~11 hours). I want to wake up to something pretty good."
 **Pretty good means: a small Grapevine that one starts with a double click, in which walking, shooting, driving, the bank, a store and the street feel right. Not more things: fewer faults.** At every moment there is one newest version that is known to run; a new one replaces it only when it is better.

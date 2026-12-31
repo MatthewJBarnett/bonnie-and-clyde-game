@@ -187,14 +187,17 @@ def body_skin(w):
     if not hasattr(w, 'skin_'): w.skin_ = Skin(w.p.co, w.bodyF)
     return w.skin_
 
-def shirt(w, mat, button, vee=1.27):
-    """collar with long 1930s points, front, cuffs"""
+def shirt(w, mat, button, open_=False):
+    """collar with long 1930s points, front, cuffs; without a tie (open_) its buttons are seen"""
     objs = []; S = T_front(w, .0065, 'shirt'); band = Neckband(w); G, d, al = shirt_collar(w, band, body_skin(w), Skin(*S)); W_ = lambda V: (lambda k: {'neck': .55 * k + .10, 'chest': .90 - .55 * k})(ss(-.030, .010, V[:, 2] - band.z(np.arctan2(V[:, 0], -(V[:, 1] - band.nk[1])))))
     V, F = grid(G); o = part('c', w, V, F, mat, weights=W_(V), fab=np.stack([al, d], -1).reshape(-1, 2)); seamed(o, d, al); m = o.modifiers.new('t', 'SOLIDIFY'); m.thickness = .0016; m.offset = -1; m.use_even_offset = False; kit.apply_modifiers(o); o.data.shade_smooth(); objs.append(o)
     # the band the leaf is sewn to: up along the neck, over the edge, down again. Its left end laps over the right one under the throat
     t = np.linspace(-np.pi - .0, np.pi + .16, 150) + 0.; lap = ss(np.pi - .10, np.pi + .0, t) * .0014; R = [band.at(t - np.pi, dz, off + lap) for dz, off in ((-.036, .0022), (-.018, .0020), (-.004, .0018), (-.0004, .0022), (.0004, .0030), (-.0006, .0038), (-.004, .0042), (-.012, .0044), (-.022, .0050), (-.036, .0056))]
     V, F = grid(np.stack(R)); objs.append(part('sd', w, V, F, mat, weights=W_(V)))
     V, F = S; V, F = clip(V, F, np.minimum(.100 - np.abs(V[:, 0]), .012 - V[:, 1])); objs.append(part('f', w, V, F, mat))
+    if open_:
+        x = A([-1.03, -1, -.74, -.68, -.62, 0, .62, .68, .74, 1, 1.03]) * .0170; z = np.linspace(band.nk[2] - .026, 1.01, 60); k = Skin(*S); P, N = k.lay(np.stack(np.meshgrid(x, z), -1), A([-.0010, .0018, .0018, .0014, .0018, .0018, .0018, .0014, .0018, .0018, -.0010])); V, F = grid(smooth(P, 4), True); o = part('pl', w, V, F, mat); d = np.tile(.0170 - np.abs(x), (60, 1)); objs.append(seamed(o, d, np.repeat(z[:, None], 11, 1)))
+        for zz in np.arange(band.nk[2] - .075, 1.02, -.082): P, N = k.lay(A([[0., zz]]), .0022); objs += buttonpart(w, P[0], N[0], .0054, button)
     objs += buttonpart(w, band.at(A([0.]), -.014, .0062)[0], A([0, -1., .15]), .0052, button)  # the button of the collar band
     for s in 'lr':  # cuffs
         e, h = w.B['lower_arm_' + s][1], w.B['hand_' + s][1]; d = nrm(h - e); u = nrm(np.cross(d, A([0, 1., .2]))); v = np.cross(d, u); a = np.linspace(0, 2 * np.pi, 40, endpoint=False); L = np.linalg.norm(h - e); P = []
@@ -209,8 +212,8 @@ def T_front(w, ease, key, x1=.13, z0=1.00, z1=None, steps=2):
 def tie(w, mat, end=1.20):
     """a small four-in-hand: the band under the collar, the knot between its points, the blade that comes out of the knot with a dimple"""
     band = Neckband(w); objs = []; W_ = lambda V: {'neck': np.full(len(V), .35), 'chest': np.full(len(V), .65)}; t = np.linspace(-.75, .75, 40); R = [band.at(t, dz, off) for dz, off in ((-.0050, .0046), (-.0045, .0066), (-.013, .0072), (-.0225, .0078), (-.023, .0056))]; V, F = grid(np.stack(R)); objs.append(part('n', w, V, F, mat, weights=W_(V), fab=np.stack([V[:, 2] * 1.0, V[:, 0] * 1.2], 1)))
-    top = band.at(A([0.]), -.0008, .0050)[0]; low = band.at(A([0.]), -.034, .0050)[0]; ax = nrm(low - top); ax = nrm(ax + A([0, -.10, 0])); L = .0335; fw = nrm(np.cross(ax, A([1., 0, 0]))); fw = fw if fw[1] < 0 else -fw; n = 56; a = np.linspace(-np.pi, np.pi, n, endpoint=False); rows = []; fb = []
-    for k, sc in [(.06, .62), (.015, .80), (.0, .92), (.03, 1.), (.09, 1.02)] + [(q, 1.) for q in np.linspace(.16, .86, 15)] + [(.92, .99), (.965, .95), (.985, .86), (.97, .74), (.90, .66)]:  # rolled in at both ends
+    top = band.at(A([0.]), -.0008, .0050)[0]; low = band.at(A([0.]), -.034, .0050)[0]; ax = nrm(low - top); ax = nrm(A([0, max(ax[1] / -ax[2], -.45) - .10, -1.])); L = .0335; fw = nrm(np.cross(ax, A([1., 0, 0]))); fw = fw if fw[1] < 0 else -fw; n = 56; a = np.linspace(-np.pi, np.pi, n, endpoint=False); rows = []; fb = []
+    for k, sc in [(.075, .02), (.075, .30), (.065, .50), (.045, .68), (.015, .80), (.0, .92), (.03, 1.), (.09, 1.02)] + [(q, 1.) for q in np.linspace(.16, .86, 15)] + [(.92, .99), (.965, .95), (.985, .86), (.97, .74), (.90, .66)]:  # closed at the top, rolled in below
         hw = np.interp(k, [0, .12, .5, 1], [.0148, .0150, .0118, .0084]) * sc; dep = np.interp(k, [0, .2, .6, 1], [.0072, .0088, .0082, .0062]) * sc; x = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .86 * hw; y = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .80 * dep; fr = ss(-.2, .5, np.cos(a)); u = x / .015
         wrap = k - .30 - .16 * u; fold = -.0013 * np.exp(-(wrap / .035) ** 2) + .0007 * np.exp(-((wrap - .10) / .06) ** 2); low_ = k - .80 + .10 * u; fold += -.0006 * np.exp(-(low_ / .03) ** 2) - .0016 * np.exp(-((x + .0005) / .0028) ** 2) * ss(.62, .98, k); lean = .0012 * (k - .3)  # the turn of cloth across the knot, and the beginning of the dimple
         slant = .0016 * u * (1 - k); p = top + ax * (k * L)[..., None] if np.ndim(k) else top + ax * (k * L); rows.append(p + A([1., 0, 0]) * (x + lean)[:, None] + fw * (y + .0050 + fold * fr)[:, None] + ax * slant[:, None]); s = k * L; fb.append(np.stack([-(x * .92 + s * .38) + .004, s * .92 - x * .38], 1))
@@ -382,7 +385,7 @@ def suit(p, cloth, shirt_m, tie_m, vest=None, name='suit', frames=26, leather_c=
     V, F = clip(V, F, np.minimum.reduce([cut, V[:, 2] - .7555, T.neckline(f, V) - V[:, 2]])); fab = np.concatenate([fab_of(f, V, 9.), fab_of(f, V, -1.)], 1); pin = np.maximum(ss(1.315, 1.350, V[:, 2]), ss(.05, .015, T.neckline(f, V) - V[:, 2])) * .97; heads = np.minimum(np.linalg.norm(V - w.B['upper_arm_l'][1], axis=1), np.linalg.norm(V - w.B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.125, .080, heads) * ss(-.045, .0, V[:, 2] - w.B['upper_arm_l'][1][2]) * .97); D = T.drape('jacket', V, F, pin, col2, frames=frames, bend=3.5, tension=30., shrink=-.022); D = iron(w, D, F); D = FT.fit(w, D, f.weights(D), **style); D = T.relax(D, F, 3, np.full(len(D), .5)); D = shoulders(w, D, F, 0.)
     if vest_: tuck(vest_, D, F)
     out.append(suit_jacket(w, D, F, fab, cloth, but))
-    out += [shirt(w, shirt_m, but)] + ([tie(w, tie_m, 1.20 if with_vest else 1.10)] if tie_m else []) + ([vest_] if with_vest else []); l, r = out[0], out[1]; out = [join('outfit_%s_shoes' % name, [l, r])] + out[2:]; return w, out
+    out += [shirt(w, shirt_m, but, not tie_m)] + ([tie(w, tie_m, 1.20 if with_vest else 1.10)] if tie_m else []) + ([vest_] if with_vest else []); l, r = out[0], out[1]; out = [join('outfit_%s_shoes' % name, [l, r])] + out[2:]; return w, out
 
 
 # ---------------------------------------------------------------- other cuts
@@ -391,16 +394,31 @@ def blouse(p, w, mat, name, ease=.010, sleeve=.55, sleeve_r=(.052, .046, .040), 
     f = w.form; B = w.B; V, F = T.jacket(f, hem=min(hem, B['upper_leg_l'][1][2]), ease=ease, sleeve=sleeve_r, pad=0., lift=ease); cut = np.full(len(V), .1)
     for s, sg in (('l', 1), ('r', -1)):
         u, e, h = (B[b + s][1] for b in ('upper_arm_', 'lower_arm_', 'hand_')); la, lb = np.linalg.norm(e - u), np.linalg.norm(h - e); da, db = nrm(e - u), nrm(h - e); k = V[:, 0] * sg > (u[0] * sg + .02); t = np.where((V - e) @ db > 0, la + (V - e) @ db, (V - u) @ da) / (la + lb); cut[k] = ((sleeve - t) * (la + lb))[k]
-    ring_ = (np.sqrt((V[:, 0] / (.088 if neck != 'round' else wide)) ** 2 + ((V[:, 1] - B['neck'][1][1]) / .085) ** 2) - 1) * .06  # the neck hole never reaches the shoulders
-    nk = T.neckline(f, V); y = V[:, 1] - B['neck'][1][1]; fr = ss(.03, -.05, y); low = nk - {'round': .030, 'vee': .0, 'high': -.028}[neck] * fr - (np.maximum(0, .125 - 1.55 * np.abs(V[:, 0])) * fr if neck == 'vee' else 0) - drop; low_field = lambda v: np.interp(v[:, 1], *lowfit) - v[:, 2]; oo = np.argsort(y); lowfit = (V[oo][:, 1], np.convolve(np.pad(low[oo], 20, 'edge'), np.ones(41) / 41, 'valid')); fab0 = np.concatenate([fab_of(f, V, 9.), fab_of(f, V, -1.)], 1); a_ = low - V[:, 2]; nf = a_ if neck == 'vee' else .5 * (a_ + ring_ + np.sqrt((a_ - ring_) ** 2 + .020 ** 2)); V, F, fab, nf = clip(V, F, np.minimum.reduce([cut, V[:, 2] - hem, nf]), [fab0, nf[:, None]]); nf = nf[:, 0]; pin = np.maximum(ss(B['neck'][1][2] - .085, B['neck'][1][2] - .045, V[:, 2]), ss(hem + .03, hem + .005, V[:, 2])) * .95; heads = np.minimum(np.linalg.norm(V - B['upper_arm_l'][1], axis=1), np.linalg.norm(V - B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.110, .070, heads) * ss(-.045, .0, V[:, 2] - B['upper_arm_l'][1][2]) * .95)
-    D = T.drape('blouse', V, F, pin, [(f.co, f.F)], frames=frames, bend=bend, shrink=shrink); D = iron(w, D, F, 40); D = FT.fit(w, D, f.weights(D), coat=False, sleeve=(.062, .054, .047, sleeve_r[2])); D = hug(f, D, ss(.050, .004, low_field(V) if neck == 'vee' else nf) * (1 if neck != 'vee' else .6), .0028, w.body); D = smooth_edge(D, F, 14); D = hug(f, D, ss(hem + .055, hem + .020, V[:, 2]), .0022); n = vnormals(D, F); sew = armhole(w, D); o = []
+    ring_ = (np.sqrt((V[:, 0] / (.088 if neck != 'round' else wide)) ** 2 + ((V[:, 1] - B['neck'][1][1]) / np.where(V[:, 1] < B['neck'][1][1], {'round': .130, 'high': .105, 'vee': .085}[neck], .085)) ** 2) - 1) * .06  # the neck hole never reaches the shoulders
+    nk = T.neckline(f, V); y = V[:, 1] - B['neck'][1][1]; fr = ss(.03, -.05, y); low = nk - {'round': .022, 'vee': .0, 'high': -.004}[neck] * fr - (np.maximum(0, .125 - 1.55 * np.abs(V[:, 0])) * fr if neck == 'vee' else {'round': .030, 'high': .010}[neck] * np.clip(1 - (V[:, 0] / .085) ** 2, 0, 1) * fr) - drop; low_field = lambda v: np.interp(v[:, 1], *lowfit) - v[:, 2]; oo = np.argsort(y); lowfit = (V[oo][:, 1], np.convolve(np.pad(low[oo], 20, 'edge'), np.ones(41) / 41, 'valid')); fab0 = np.concatenate([fab_of(f, V, 9.), fab_of(f, V, -1.)], 1); lv = ss(.13, .06, np.abs(V[:, 0])) * (V[:, 1] < B['neck'][1][1]); fab0[:, 1] += (V[:, 2] - fab0[:, 1]) * lv; a_ = low - V[:, 2]; nf = a_ if neck == 'vee' else .5 * (a_ + ring_ + np.sqrt((a_ - ring_) ** 2 + .020 ** 2)); V, F, fab, nf = clip(V, F, np.minimum.reduce([cut, V[:, 2] - hem, nf]), [fab0, nf[:, None]]); nf = nf[:, 0]; pin = np.maximum(ss(B['neck'][1][2] - .085, B['neck'][1][2] - .045, V[:, 2]), ss(hem + .03, hem + .005, V[:, 2])) * .95; heads = np.minimum(np.linalg.norm(V - B['upper_arm_l'][1], axis=1), np.linalg.norm(V - B['upper_arm_r'][1], axis=1)); pin = np.maximum(pin, ss(.110, .070, heads) * ss(-.045, .0, V[:, 2] - B['upper_arm_l'][1][2]) * .95)
+    D = T.drape('blouse', V, F, pin, [(f.co, f.F)], frames=frames, bend=bend, shrink=shrink); D = iron(w, D, F, 40); D = FT.fit(w, D, f.weights(D), coat=False, sleeve=(.062, .054, .047, sleeve_r[2])); D = hug(f, D, ss(.050, .004, low_field(V) if neck == 'vee' else nf) * (1 if neck != 'vee' else .6), .0028, w.body); D = smooth_edge(D, F, 14); D = hug(f, D, ss(hem + .055, hem + .020, V[:, 2]), .0022); D = clear(D, body_skin(w), .0034); D = clear(T.relax(D, F, 14, ss(.150, .115, np.abs(D[:, 0])) * ss(B['neck'][1][2] - .075, B['neck'][1][2] - .045, D[:, 2]) * .9), body_skin(w), .0034); n = vnormals(D, F); sew = armhole(w, D); o = []
     for q, c in ((-sew, slice(0, 2)), (sew, slice(2, 4))):
         Vq, Fq, fq = clip(D, F, q, [fab])
         if len(Fq): o.append(part('b', w, Vq, Fq, mat, .0016, fab=fq[:, c]))
     for l in T.boundary([list(q) for q in F]):  # turned edges
         if len(l) < 20: continue
-        P = D[l]; nn = n[l]; V2, F2 = tube(np.concatenate([P, P[:1]]) + 0, .0019, 6); o.append(part('e', w, V2, F2, mat))
+        P = D[l]; nn = n[l]
+        if neck == 'round' and np.abs(P[:, 0].mean()) < .03 and P[:, 2].mean() > 1.30: o.append(neck_rib(w, P, mat)); continue
+        V2, F2 = tube(np.concatenate([P, P[:1]]) + 0, .0019, 6); o.append(part('e', w, V2, F2, mat))
+    if neck == 'high': o += small_collar(w, D, F, mat)
     return join('outfit_%s_top' % name, o), (D, F)
+
+def neck_rib(w, P, mat, wide=.0115):
+    """a knitted band round the neck opening; it lies on the skin and turns in at its upper edge"""
+    P = np.roll(P, -int(P[:, 1].argmax()), 0); k = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.concatenate([P, P[:1]]), axis=0), axis=1))]; n = 160; u = np.linspace(0, k[-1], n, endpoint=False); E = np.stack([np.interp(u, k, np.r_[P[:, c], P[0, c]]) for c in range(3)], 1); E = smooth(E, 60, True); sk = body_skin(w); t = nrm(np.roll(E, -1, 0) - np.roll(E, 1, 0)); q, N = sk.near(E); N = nrm(smooth(N, 12, True)); B = np.cross(N, t); up = w.B['neck'][1] + A([0, 0, .06]) - E; B *= np.sign((B * up).sum(1).mean()); rows = []; fb = []
+    for d, h in ((-.0040, .0024), (-.0036, .0044), (-.0010, .0050), (wide * .35, .0050), (wide * .7, .0048), (wide * .92, .0042), (wide, .0030), (wide * .98, .0006), (wide * .7, .0002)): c, _ = sk.near(E + B * d); rows.append(smooth(c + N * h, 6, True)); fb.append(np.stack([u * round(k[-1] / .0032) * .0032 / k[-1], 0 * u + .0004 + abs(d) * .05], 1))
+    V, F = grid(np.stack(rows), False, True); m = vnormals(V, F)[3 * n:4 * n]; F = F if (m * N).sum() > 0 else [g[::-1] for g in F]; return part('nr', w, V, F, mat, fab=np.concatenate(fb))
+def small_collar(w, D, F, mat):
+    """a plain round collar on a printed dress, open in front"""
+    band = Neckband(w, -.006, .032); top = Skin(D, F); o = []; t = np.r_[.045 + A([0, .0012, .0042, .0052, .0062, .0095]) * 14, np.linspace(.23, np.pi, 40)]; half = []
+    for sg in (1, -1):
+        m = A([sg, 1, 1]); S = band.at(t, .0010, .0030) * m; out = nrm(np.stack([np.sin(t), -np.cos(t), 0 * t], 1)) * m; tan = np.stack([np.cos(t), np.sin(t), 0 * t], 1) * m; L = .056 - .006 * ss(.6, 2.2, t) - .030 * np.clip(1 - (t - .045) / .36, 0, 1) ** 2.4; down = nrm(A([0, 0, -1.]) + out * .35 + tan * np.interp(t, [.04, .5, 1.1, 1.8, np.pi], [.30, .50, .30, .05, 0])[:, None]); half.append(leaf(S, (nrm(out + A([0, 0, -.3])), down), L, lambda k: .0052, [(body_skin(w), .0010, False, .03), (top, -.0010, True, 0.)], [lambda L, q=q: q * (L - .0095) for q in (0, .03, .08, .16, .28, .42, .58, .74, .88)] + [lambda L, q=q: L - q for q in HEM[::-1]], .16, 6))
+    a, b = half; mid = (a[:, -1:] + b[:, -1:]) / 2; a[:, -1:] = b[:, -1:] = mid; G = np.concatenate([b, a[:, -2::-1]], 1); n = len(t); G[:, n - 6:n + 5] = smooth(G[:, n - 6:n + 5], 4, axis=1); st = [band.at(np.r_[-t, t[-2::-1]], dz, off) for dz, off in ((-.024, .0016), (-.008, .0016), (-.0010, .0018))]; V, F2 = grid(np.concatenate([np.stack(st), G])); q = part('sc', w, V, F2, mat); fig.set_attr(q.data, 'plain', np.ones((len(V), 3))); m = q.modifiers.new('t', 'SOLIDIFY'); m.thickness = .0016; m.offset = -1; m.use_even_offset = False; kit.apply_modifiers(q); q.data.shade_smooth(); return [q]
 
 def smooth_edge(D, F, n):
     """evens out the line of every open edge (neck, cuffs, hem), and lets the cloth beside it follow"""
@@ -417,6 +435,10 @@ def smooth_edge(D, F, n):
         _, j, r = k.find(Vector(D0[i]))
         if r < .022: D[i] = D0[i] + (D[e[j]] - D0[e[j]]) * (1 - r / .022)
     return D
+
+def clear(D, sk, gap, z0=1.25):
+    """no bone comes through the cloth of the shoulders"""
+    k = np.where(D[:, 2] > z0)[0]; q, n = sk.near(D[k]); dd = ((D[k] - q) * n).sum(1); D = D.copy(); D[k] += n * np.clip(gap - dd, 0, .012)[:, None]; return D
 
 def hug(f, D, k, gap, b=None):
     """lays cloth close to the body where k is 1: necklines and tucked-in edges"""
@@ -460,9 +482,9 @@ def shoe_pair(w, mat, name, sole=None): so = sole or kit.material('leather_sole'
 
 def scarf(w, mat, name, tails=True):
     """a neckerchief: a rolled ring and two short ends with a knot in front"""
-    n = 60; th, c, D, r, ax = w.neck_ring(.016, n); r = r + .004; rows = []
-    for a in np.linspace(0, 2 * np.pi, 12, endpoint=False): rows.append(c + D * (r + .012 + .0085 * math.cos(a) + .0012 * np.sin(th * 7 + a))[:, None] + ax * (.012 * math.sin(a) + .0015 * np.sin(th * 5))[:, None])
-    P = np.stack(rows + rows[:1]); V, F = grid(P, False, True); o = [part('r', w, V, F, mat, weights={'neck': np.full(len(V), .3), 'chest': np.full(len(V), .7)})]; i = np.abs(th).argmin(); K = c + D[i] * (r[i] + .024); a = np.linspace(0, 2 * np.pi, 16, endpoint=False); k = np.stack([np.stack([K[0] + np.cos(a) * q * .016, K[1] - .012 * u + 0 * a, K[2] + np.sin(a) * q * .013], 1) for u, q in ((-.6, .6), (-.2, 1), (.5, 1), (.9, .55), (1., .05))]); V, F = grid(k, True, True); o.append(part('k', w, V, F, mat, sub=1, weights={'chest': np.ones(len(V))}))
+    n = 60; band = Neckband(w, -.008, .030); th = np.linspace(-np.pi, np.pi, n, endpoint=False); hz = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); rows = []
+    for a in np.linspace(0, 2 * np.pi, 12, endpoint=False): rows.append(band.at(th, .0, .0100 + .0085 * math.cos(a) + .0010 * np.sin(th * 7 + a) + .0010 * np.sin(th * 3 + 2 * a)) + A([0, 0, 1.]) * (.0125 * math.sin(a) + .0014 * np.sin(th * 5))[:, None])
+    P = np.stack(rows + rows[:1]); V, F = grid(P, False, True); o = [part('r', w, V, F, mat, weights={'neck': np.full(len(V), .3), 'chest': np.full(len(V), .7)})]; K = band.at(A([0.]), -.004, .0215)[0]; a = np.linspace(0, 2 * np.pi, 16, endpoint=False); k = np.stack([np.stack([K[0] + np.cos(a) * q * .016, K[1] - .012 * u + 0 * a, K[2] + np.sin(a) * q * .013], 1) for u, q in ((-.6, .6), (-.2, 1), (.5, 1), (.9, .55), (1., .05))]); V, F = grid(k, True, True); o.append(part('k', w, V, F, mat, sub=1, weights={'chest': np.ones(len(V))}))
     for sg in ((1, -1) if tails else ()):
         t = np.linspace(0, 1, 14); u = np.linspace(-1, 1, 9); hw = .009 + .021 * t ** .8; X = K[0] + sg * (.004 + .030 * t)[:, None] + u[None] * hw[:, None]; Z = K[2] - .006 - .085 * t[:, None] - .006 * np.abs(u)[None] * t[:, None]; Y = K[1] - .010 + .004 * np.cos(u * 5)[None] * t[:, None] + .022 * t[:, None] * 0; f = T_front(w, .016, 'x'); sk = Skin(*f); S, _ = sk.lay(np.stack([X, np.minimum(Z, K[2] - .012)], -1), .004); G = np.stack([X, np.minimum(Y, S[..., 1] + .003 * np.cos(u * 6)[None]), Z], -1); V, F = grid(G, True); o.append(part('t', w, V, F, mat, .0010, weights={'chest': np.ones(len(V))}))
     return join('outfit_%s_scarf' % name, o)
@@ -520,7 +542,7 @@ def crepe(name, ground, figure=None, size=.012, share=.30):
     """soft dress cloth, plain or with a small printed flower"""
     s = NT(name); y = s.noise(1000, 2); m = s.noise(20, 4); c = s.mix(s.ramp(m, .3, .75), ground, tuple(A(ground) * .78))
     if figure:
-        f = s.n('Attribute', 1, dict(attribute_name='fab')); v = s.n('TexVoronoi', 0, dict(voronoi_dimensions='2D'), Vector=f, Scale=1 / size, Randomness=.55); k = s.t.nodes[-1]; pet = s.ramp(v, share + .05, share - .02); c = s.mix(pet, c, figure[0]); c = s.mix(s.ramp(v, .11, .08), c, figure[1])
+        f = s.n('Attribute', 1, dict(attribute_name='fab')); v = s.n('TexVoronoi', 0, dict(voronoi_dimensions='2D'), Vector=f, Scale=1 / size, Randomness=.55); k = s.t.nodes[-1]; pet = s.ramp(v, share + .05, share - .02); c = s.mix(pet, c, figure[0]); c = s.mix(s.ramp(v, .11, .08), c, figure[1]); x = s.t.nodes.new('ShaderNodeSeparateXYZ'); s.set(x.inputs[0], s.n('Attribute', 1, dict(attribute_name='plain'))); c = s.mix(x.outputs[0], c, figure[0])
     return s.put(Base_Color=c, Roughness=.74, Specular_IOR_Level=.28, Sheen_Weight=.15, Normal=s.n('Bump', 0, Strength=.5, Distance=.0004, Height=s.add(y, s.mul(s.noise(90, 4), 1.6))))
 def knit(name, a, b=None, stripe=.0, gauge=.0032):
     """ribbed jersey, optionally with bands of a second colour"""

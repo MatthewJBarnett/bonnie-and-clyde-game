@@ -261,6 +261,10 @@ private:
 	};
 	TArray<FResuming> Resuming;
 	TArray<FBCOwedWeapons> OwedWeapons;
+public:
+	/** The car that missions put at the kerb for a crew on foot. There is one for all of them, and it follows. */
+	TWeakObjectPtr<APawn> HelpCar;
+private:
 	void PayWeapons();
 	TSet<TWeakObjectPtr<APlayerState>> KnownPlayers;
 

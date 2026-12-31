@@ -15403,6 +15403,128 @@
   "notes": []
  },
  {
+  "record": "twist",
+  "id": "twist:hen",
+  "kind": "box",
+  "places": [
+   "grapevine_store"
+  ],
+  "say": "There are only a few dollars in the till. The rest is in the box under Judith, my hen.",
+  "ask": "Lift the hen off the box!",
+  "good": "All right. Move, Judith. Here's the box with the rest of the money.",
+  "bad": "She pecks everybody but me, and my hands are shaking too much. Give me a moment.",
+  "tell": "The till was nearly empty. The rest of the money is in a box under the hen."
+ },
+ {
+  "record": "twist",
+  "id": "twist:guns_ring",
+  "kind": "ring",
+  "places": [
+   "dallas_guns"
+  ],
+  "say": "That's my telephone. If I don't answer, the operator will send somebody to look.",
+  "ask": "Answer it, and say that everything is all right!",
+  "good": "Hello? No, everything's all right here. I'm only busy with customers. Goodbye.",
+  "bad": "Hello? I... I can't talk now. Please...",
+  "tell": "The telephone is ringing. Somebody has to answer it."
+ },
+ {
+  "record": "twist",
+  "id": "twist:friend",
+  "kind": "friend",
+  "uses": [
+   "general",
+   "grocery",
+   "cafe",
+   "bakery",
+   "hardware",
+   "feed",
+   "dry",
+   "barber",
+   "parts",
+   "garage"
+  ],
+  "say": "The bank is going to take this shop from me next month. Take the money. I would rather give it to you, and I won't call anybody.",
+  "tell": "The clerk will not call the police."
+ },
+ {
+  "record": "twist",
+  "id": "twist:visitor",
+  "kind": "visitor",
+  "say": "Come in, Mrs. Pruitt... No, wait! Don't come in!",
+  "tell": "A customer is coming to the door. Close it, or be ready."
+ },
+ {
+  "record": "twist",
+  "id": "twist:box",
+  "kind": "box",
+  "say": "That's all there is in the till. Business is bad.",
+  "ask": "Where is the rest of the money?",
+  "good": "All right! It's in the cigar box, behind the coffee. Here, take it.",
+  "bad": "There isn't any more. I swear it.",
+  "tell": "The till was nearly empty, and the clerk keeps looking at a shelf."
+ },
+ {
+  "record": "twist",
+  "id": "twist:gun",
+  "kind": "gun",
+  "uses": [
+   "general",
+   "grocery",
+   "hardware",
+   "feed",
+   "butcher",
+   "drugs",
+   "cafe",
+   "parts",
+   "garage",
+   "guns",
+   "office"
+  ],
+  "say": "Easy, now. I'm not doing anything. My hands are right here.",
+  "ask": "Step away from the counter!",
+  "good": "All right, all right. There's a shotgun under there. Take it.",
+  "bad": "I'm not moving. You'll have to come and get me.",
+  "tell": "The clerk keeps looking under the counter. Keep your gun on the clerk."
+ },
+ {
+  "record": "twist",
+  "id": "twist:ring",
+  "kind": "ring",
+  "say": "That's the telephone. If I don't answer, the operator will send somebody to look.",
+  "ask": "Answer it, and say that everything is all right!",
+  "good": "Hello? No, everything's all right here. I'm only busy with a customer. Goodbye.",
+  "bad": "Hello? I... I can't talk now. Please...",
+  "tell": "The telephone is ringing. Somebody has to answer it."
+ },
+ {
+  "record": "twist",
+  "id": "twist:dog",
+  "kind": "dog",
+  "uses": [
+   "general",
+   "grocery",
+   "hardware",
+   "feed",
+   "butcher",
+   "bakery",
+   "parts",
+   "garage"
+  ],
+  "say": "That's my dog in the back yard. He barks when he hears strangers, and the neighbours know it.",
+  "ask": "Make the dog be quiet!",
+  "good": "Quiet, Duke! Quiet! ... There. Good dog.",
+  "bad": "He won't listen to me when I'm scared!",
+  "tell": "A dog is barking behind the shop. The neighbours will soon come and look."
+ },
+ {
+  "record": "twist",
+  "id": "twist:known",
+  "kind": "known",
+  "say": "I know you. Your picture was in the newspaper.",
+  "tell": "The clerk knows your face and will tell the police who you are. Next time, cover your face before you go in."
+ },
+ {
   "id": "use:bakery",
   "record": "use",
   "use": "bakery",

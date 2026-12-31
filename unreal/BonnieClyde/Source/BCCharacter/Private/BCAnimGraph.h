@@ -397,6 +397,9 @@ private:
 	float Stood = 0.f;
 	/** 1 while a stop decides about height and turn of the feet instead of the clip. */
 	float StopWeight = 0.f;
+	/** Seconds since the last stop, and how far the knees have given in it. */
+	float SinceStop = 10.f;
+	float StopSink = 0.f;
 	bool bStopping = false;
 	/** Where the clip had the feet a frame ago, in the world. */
 	FVector ClipFootAt[2] = { FVector::ZeroVector, FVector::ZeroVector };

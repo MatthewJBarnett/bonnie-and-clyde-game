@@ -352,7 +352,7 @@ ABCMissionRun* UBCMissionsComponent::StartRun(const FBCMissionDef& Def, APlayerS
 			{
 				if (Old->Members.Num() > 1)
 				{
-					Old->RemoveMember(Player);
+					Old->RemoveMember(Player, true);
 				}
 				else
 				{
@@ -444,7 +444,7 @@ bool UBCMissionsComponent::JoinRun(APlayerState* Player, int32 Serial)
 				{
 					return false;
 				}
-				const_cast<ABCMissionRun*>(Old)->RemoveMember(Player);
+				const_cast<ABCMissionRun*>(Old)->RemoveMember(Player, true);
 			}
 			return Run->AddMember(Player);
 		}
@@ -509,6 +509,8 @@ void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 			// Given up: no nagging.
 			Postponed = Def->Id;
 			PostponedUntil = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().PostponeSeconds;
+			// Its hour is not what it waits for now.
+			bPostponedForHour = false;
 		}
 	}
 	UpdateOffers();
@@ -824,6 +826,8 @@ void UBCMissionsComponent::UpdateCrews()
 		{
 			continue;
 		}
+		// Somebody who comes back to a job of their own that is waiting for them is not new to it, and goes there and nowhere else.
+		const bool bExpected = Resuming.ContainsByPredicate([Member](const FResuming& Item) { return Item.Crew.Contains(Member->CastId); });
 		for (ABCMissionRun* Run : GetRuns())
 		{
 			const FBCMissionDef* Def = Run->GetDef();
@@ -839,7 +843,7 @@ void UBCMissionsComponent::UpdateCrews()
 				const APawn* Friend = BCMissionWorld::PersonOf(Other);
 				bBesideFriend |= Friend && Person && FVector::Dist(Friend->GetActorLocation(), Person->GetActorLocation()) < 8000.0;
 			}
-			if (Run->WantsBack(Member->CastId) || (bNew && !Def->bEncounter && (Def->bStory || bBesideFriend)))
+			if (Run->WantsBack(Member->CastId) || (bNew && !bExpected && !Def->bEncounter && (Def->bStory || bBesideFriend)))
 			{
 				Run->AddMember(Player);
 				break;
@@ -857,20 +861,24 @@ void UBCMissionsComponent::UpdateCrews()
 		for (APlayerState* Player : State->PlayerArray)
 		{
 			const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
-			if (Member && !Member->IsInactive() && BCMissionWorld::PersonOf(Player) && (bAnybody || Resuming[Index].Crew.Contains(Member->CastId)))
+			const ABCMissionRun* Busy = FindRunOf(Player);
+			const bool bFree = !Busy || (Busy->GetDef() && Busy->GetDef()->bEncounter && Def && !Def->bEncounter);
+			if (Member && bFree && !Member->IsInactive() && BCMissionWorld::PersonOf(Player) && (bAnybody || Resuming[Index].Crew.Contains(Member->CastId)))
 			{
 				Crew.Add(Player);
 			}
 		}
-		if (!Def || (Waited > 90.0 && !Def->bStory))
+		if (!Def || IsRunning(Resuming[Index].Id) || (Waited > 90.0 && !Def->bStory))
 		{
 			Resuming.RemoveAt(Index);
 		}
 		else if (Crew.Num() > 0)
 		{
 			const TSharedPtr<FBCMissionCheckpoint> Saved = Resuming[Index].Point;
-			Resuming.RemoveAt(Index);
-			StartRun(*Def, Crew[0], Crew, BCMissionWorld::PersonOf(Crew[0])->GetActorLocation(), Saved.Get());
+			if (StartRun(*Def, Crew[0], Crew, BCMissionWorld::PersonOf(Crew[0])->GetActorLocation(), Saved.Get()))
+			{
+				Resuming.RemoveAt(Index);
+			}
 		}
 	}
 }
@@ -1892,14 +1900,8 @@ FString UBCMissionsComponent::ExportSave() const
 	Root->SetArrayField(TEXT("owed"), OwedValues);
 
 	TArray<TSharedPtr<FJsonValue>> RunValues;
-	for (const ABCMissionRun* Run : Runs)
+	const auto WriteRun = [&RunValues](const FBCMissionDef* Def, const FBCMissionCheckpoint& Point, const TArray<FName>& Crew)
 	{
-		const FBCMissionDef* Def = IsValid(Run) && !Run->IsOver() && Run->Phase != EBCRunPhase::Passed ? Run->GetDef() : nullptr;
-		if (!Def || Def->bEncounter || !Run->GetCheckpoint().bValid)
-		{
-			continue;
-		}
-		const FBCMissionCheckpoint& Point = Run->GetCheckpoint();
 		const TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
 		Object->SetStringField(TEXT("id"), Def->Id.ToString());
 		Object->SetNumberField(TEXT("stage"), Point.Stage);
@@ -1934,9 +1936,9 @@ FString UBCMissionsComponent::ExportSave() const
 		}
 		Object->SetArrayField(TEXT("slots"), SlotValues);
 		TArray<TSharedPtr<FJsonValue>> CrewValues;
-		for (const FBCMissionCheckpoint::FPerson& Person : Point.People)
+		for (const FName Person : Crew)
 		{
-			CrewValues.Add(MakeShared<FJsonValueString>(Person.CastId.ToString()));
+			CrewValues.Add(MakeShared<FJsonValueString>(Person.ToString()));
 		}
 		Object->SetArrayField(TEXT("crew"), CrewValues);
 		const TSharedRef<FJsonObject> DoorValues = MakeShared<FJsonObject>();
@@ -1952,6 +1954,28 @@ FString UBCMissionsComponent::ExportSave() const
 		Object->SetBoolField(TEXT("disarmed"), Point.bDisarmed);
 		Object->SetStringField(TEXT("star"), Point.Star.ToString());
 		RunValues.Add(MakeShared<FJsonValueObject>(Object));
+	};
+	for (const ABCMissionRun* Run : Runs)
+	{
+		const FBCMissionDef* Def = IsValid(Run) && !Run->IsOver() && Run->Phase != EBCRunPhase::Passed ? Run->GetDef() : nullptr;
+		if (Def && !Def->bEncounter && Run->GetCheckpoint().bValid)
+		{
+			TArray<FName> Crew;
+			for (const FBCMissionCheckpoint::FPerson& Person : Run->GetCheckpoint().People)
+			{
+				Crew.Add(Person.CastId);
+			}
+			WriteRun(Def, Run->GetCheckpoint(), Crew);
+		}
+	}
+	// Loaded, but its crew is not here yet: saving again must not forget it.
+	for (const FResuming& Waiting : Resuming)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Waiting.Id);
+		if (Def && Waiting.Point.IsValid())
+		{
+			WriteRun(Def, *Waiting.Point, Waiting.Crew);
+		}
 	}
 	Root->SetArrayField(TEXT("runs"), RunValues);
 

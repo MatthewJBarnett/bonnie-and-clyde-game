@@ -197,7 +197,8 @@ public:
 	void Begin(UBCMissionsComponent* InOwner, const FBCMissionDef& InDef, int32 InSerial, APlayerState* Starter, const TArray<APlayerState*>& Crew, const FVector& InAnchor,
 		const FBCMissionCheckpoint* Saved = nullptr);
 	bool AddMember(APlayerState* Player);
-	void RemoveMember(APlayerState* Player);
+	/** bWished: they do not want to come back. Without it the run takes them in again as soon as they are there. */
+	void RemoveMember(APlayerState* Player, bool bWished = false);
 	void CastVote(APlayerState* Player, int32 BallotSerial, int32 Option);
 	void VoteSkip(APlayerState* Player, int32 ForSerial);
 	/** A member used a person, a car or a thing of this run. */
@@ -485,6 +486,8 @@ private:
 	/** Kept apart, so that this header does not need BCMissionCrew.h. */
 	TSharedPtr<struct FBCCrewMemory> CrewMemory;
 	TArray<TWeakObjectPtr<APawn>> Limping;
+	/** Whoever a stage slows down: the bodies, because their players may have gone or changed by the end. */
+	TArray<TWeakObjectPtr<APawn>> Slowed;
 	bool bTalking = false;
 	/** The speaker was told to talk with their hands, and has to be told to go on with what they did. */
 	bool bGesturing = false;

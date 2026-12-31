@@ -124,7 +124,7 @@ Written from memory of the API; Epic's documentation site could not be reached f
 - `net.*` and `p.*` names in `DefaultBCOnline.ini`: unknown ones are named in the log.
 
 ## Test plan
-1. `python3 Scripts/net_soak.py --players 2 --only join`, then `--players 2`, then without anything for six. Fourteen scenarios, by itself; the result is in `Saved/Logs/net_soak_send_back.txt`. It fails on more than 3 unexplained jumps a minute, more than 40,000 B/s, a missing body, two hosts, lost money or character.
+1. `python3 Scripts/net_soak.py --players 2 --only join`, then `--players 2`, then without anything for six. Fifteen scenarios, by itself; the result is in `Saved/Logs/net_soak_send_back.txt`. It fails on more than 3 unexplained jumps a minute, more than 40,000 B/s, a missing body, two hosts, lost money or character.
 2. By hand: guest drives with the host as passenger, host pulls the plug. The guest hosts, both sit in the car again.
 3. Guest with a sack and a wounded partner drops for 20 s, for 45 s and for 3 minutes.
 4. Join by code and from the list on a second computer, with macOS asking about the local network on both; wrong code eleven times; seventh player.

@@ -31,8 +31,8 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 **Where they go.** Too heavy for `main` (about 700 MB when complete): push them to a branch of their own, `voices`, as `recordings/vo_*.wav`, after every few missions. The swarm renders them into the game's audio and imports them. Until then those lines are murmured.
 
 ## To record again
-**Final for history as of 31 December 2026** (`docs/HISTORY.md`): the historical adviser changes no more spoken lines of the story or the radio. All of these can be recorded in one go together with the rest. `story_lines.json` already has the story lines; the radio lines are only here. If anybody changes a line later, run `story-lines.mjs` and add it here.
-| Mission or radio script | Who | File | Text |
+**RECORDING LIST FINAL: 50 lines** (31 December 2026). All of them are lines of the main story. The list is made from `story_lines.json` and agrees with `voices-check.mjs`. If anybody changes a spoken line of the story later, the list is no longer final: run both scripts and make it again.
+| Mission | Who | File | Text |
 |---|---|---|---|
 | `st_03_two_toes_short` | clyde | `vo_79f2f879.wav` | There's a new Buick parked outside. It has eight cylinders. |
 | `st_03_two_toes_short` | Motorcycle officer | `vo_0e58a3ce.wav` | IS THAT THE NEW BUICK? |
@@ -45,6 +45,7 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 | `st_06_stringtown` | raymond | `vo_d6bcffe4.wav` | Then why did you shoot too? |
 | `st_06_stringtown` | clyde | `vo_ac9c101d.wav` | Because I was afraid of the sheriff. I don't know which of us killed the deputy. He had a wife, and we shot him for nothing. |
 | `st_06_stringtown` | clyde | `vo_1b05cc1a.wav` | Did you hear the radio? It's true, Bonnie. Raymond and I both shot, and a man is dead. You should stay with your mother. |
+| `st_07_aunt_nettie` | bonnie | `vo_e9e672f1.wav` | I'm sorry, Aunt Dora. I should have told you the truth. |
 | `st_07_aunt_nettie` | Radio announcer | `vo_2f27fba6.wav` | Deputy Carl Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road. |
 | `st_08_birthday` | colonel | `vo_7c8bb862.wav` | You've won all my money, young lady! Where did you learn to play poker like that? |
 | `st_08_birthday` | bonnie | `vo_3bc61442.wav` | My husband and I spend a lot of nights in the car, Colonel. There's nothing else to do. |
@@ -77,30 +78,13 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 | `st_30_mud` | boyle | `vo_0b3a7e21.wav` | You've killed Ned! He was sixty years old, and his son has nobody else! |
 | `st_30_mud` | boyle | `vo_96c569fa.wav` | They've come for Ned. He was their policeman for ten years. He knew every one of their children by name. |
 | `st_30_mud` | foreman | `vo_f6a67ad8.wav` | I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go. |
+| `st_32_black_lake` | rosa | `vo_528e60d2.wav` | Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh. |
 | `st_33_sailes_road` | Newspaper | `vo_4fdd10ae.wav` | Police Chief Warren Ingram was once kidnapped by the pair. He told this newspaper: "Bonnie Parker did not laugh when the two policemen died." |
 | `st_33_sailes_road` | Emma Parker | `vo_14a70789.wav` | Police Chief Ingram telephoned me today. |
 | `st_33_sailes_road` | Newspaper | `vo_bf62d59c.wav` | Police Chief Warren Ingram, who was once kidnapped by the pair, asks us to write once more that Bonnie Parker did not smoke cigars. |
 | `st_33_sailes_road` | Telegram | `vo_c28e74a5.wav` | I AM VERY SORRY. CARL NANCE, DEPUTY. |
 | `st_34_the_wheel` | purvis_n | `vo_f4e3388b.wav` | Ruth never wanted to spend it. |
-| `radio_bayou_purvis_news` | Lucille Broussard | `vo_cdd287ff.wav` | They're back, and they aren't hurt! The Barrow gang stole Miss Ruth Lane's car, and took her and Mr. Purvis the undertaker away with them! They let them out at night, a long way from here! |
-| `radio_elm_tate_ad` | Lucius Bright | `vo_b8172315.wav` | This hour is paid for by the Crowdus Street Barber. A shave's fifteen cents, and a haircut's thirty-five. |
-| `radio_elm_vote` | Lucius Bright | `vo_3fbab230.wav` | You've heard that Governor Roosevelt won. But on my mother's street, almost nobody could vote for him. In Texas you have to pay a poll tax before you may vote, and most families there don't have the money. |
-| `radio_elm_vote` | Lucius Bright | `vo_36a14cda.wav` | One neighbor, a schoolteacher, paid the tax and went to the Democratic primary in July. They sent her away, because the primary is for white people only. She says that she'll go back next time, and take her neighbors with her. |
-| `radio_lead_commerce` | Hap Purdom | `vo_48f5e4d7.wav` | Constable Ned Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car. |
-| `radio_lead_commerce` | Hap Purdom | `vo_9f8d0a82.wav` | Ned was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him. |
-| `radio_wdt_stringtown` | Prentiss Vane | `vo_14d10938.wav` | Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Lloyd Tranter is badly wounded. They had asked two young men to put away a jar of liquor. |
-| `radio_wdt_last_news` | Prentiss Vane | `vo_904239d8.wav` | Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-four years old, and she was twenty-three. |
-| `bayou.js`, Swap and Trade | Lucille Broussard | `vo_03610b2a.wav` | Here are today's swaps. Mr. Averill has a plow, and he wants a pig for it. Mr. Dupree has a pig, but he wants a set of false teeth, the upper ones. |
-| `bayou.js`, hymn | Harmon Hale | `vo_a57e9b23.wav` | We now bring you the hymn "New Britain", from Mount Zion church. The wire from the church runs along Mr. Averill's fence, so you may also hear a cow. |
 
-Side missions are not on this list: their texts are still being changed by the mission director.
+**Not on this list:** side missions, whose texts are still being changed, and the radio programs. Neither has recordings so far, so nothing there has to be recorded *again*; the current texts are in `Content/Data/missions.json` and `radio.json`.
 
-No longer said: `vo_9ee82ca5.wav`, `vo_1b2ad6dd.wav`, `vo_8357941c.wav`, `vo_c58daba7.wav`, `vo_1eec932f.wav`, `vo_f14f47ac.wav`, `vo_c7b21f49.wav`, `vo_2d1a0027.wav`, `vo_bf661541.wav`, `vo_ba499d82.wav`, `vo_ac24fa9f.wav`, `vo_45b94806.wav`, `vo_b6129949.wav`, `vo_41ef2f68.wav`, `vo_2b6f88a3.wav`, `vo_b1f4ff91.wav`, `vo_9c895579.wav`, `vo_31e27d96.wav`, `vo_ccac5bc8.wav`, `vo_f7a97767.wav`, `vo_2dacaa13.wav`, `vo_62441786.wav`, `vo_9668b630.wav`, `vo_5dace4b2.wav`, `vo_2930669e.wav`, `vo_8d1162db.wav`, `vo_ec40155c.wav`, `vo_ea0defaa.wav`, `vo_071012c5.wav`, `vo_834bd0e0.wav`, `vo_51e763c2.wav`, `vo_f796d2e1.wav`, `vo_82a58293.wav`, `vo_c21666a0.wav`, `vo_b0e3e86c.wav`, `vo_e881d2f2.wav`, `vo_c2dc455d.wav`, `vo_07740f51.wav`, `vo_93a8e277.wav`, `vo_b7701d2a.wav`, `vo_1ecd557d.wav`, `vo_fa11774b.wav`, `vo_eb515b8a.wav`, `vo_b7758e2c.wav`, `vo_529fe1b5.wav`, `vo_3a3fee97.wav`, `vo_c754a5d4.wav`, `vo_35aa1fa6.wav`, `vo_519d1bdd.wav`, `vo_36ff98f4.wav`, `vo_6c55c0dc.wav`.
-
-**At the next recording.** These two are recorded and stay in the game as they are. Change the text only together with a new recording:
-| Mission | Who | File now | New text | New file |
-|---|---|---|---|---|
-| `story_6_the_net.js` | rosa | `vo_7b31f3ef.wav` | Good morning! You two live in Mr. Averill's house, don't you? The coffee is fresh. | `vo_528e60d2.wav` |
-| `story_2_running.js` | bonnie | `vo_0a378164.wav` | I'm sorry, Aunt Dora. I should have told you the truth. | `vo_e9e672f1.wav` |
-
-With the second line, change "Aunt Nettie" to "Aunt Dora" in `story_2_running.js` and `story_5_the_raid.js`.
+**No longer said, 45 recordings** (they can be deleted): `vo_071012c5.wav`, `vo_07740f51.wav`, `vo_0a378164.wav`, `vo_1b2ad6dd.wav`, `vo_1ecd557d.wav`, `vo_1eec932f.wav`, `vo_2930669e.wav`, `vo_2b6f88a3.wav`, `vo_2d1a0027.wav`, `vo_2dacaa13.wav`, `vo_31e27d96.wav`, `vo_41ef2f68.wav`, `vo_45b94806.wav`, `vo_51e763c2.wav`, `vo_5dace4b2.wav`, `vo_62441786.wav`, `vo_7b31f3ef.wav`, `vo_82a58293.wav`, `vo_834bd0e0.wav`, `vo_8357941c.wav`, `vo_8d1162db.wav`, `vo_93a8e277.wav`, `vo_9668b630.wav`, `vo_9c895579.wav`, `vo_9ee82ca5.wav`, `vo_ac24fa9f.wav`, `vo_b0e3e86c.wav`, `vo_b1f4ff91.wav`, `vo_b6129949.wav`, `vo_b7701d2a.wav`, `vo_ba499d82.wav`, `vo_bf661541.wav`, `vo_c21666a0.wav`, `vo_c2dc455d.wav`, `vo_c58daba7.wav`, `vo_c7b21f49.wav`, `vo_ccac5bc8.wav`, `vo_e881d2f2.wav`, `vo_ea0defaa.wav`, `vo_eb515b8a.wav`, `vo_ec40155c.wav`, `vo_f14f47ac.wav`, `vo_f796d2e1.wav`, `vo_f7a97767.wav`, `vo_fa11774b.wav`.

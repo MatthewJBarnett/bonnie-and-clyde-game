@@ -1771,7 +1771,7 @@ bool ABCMissionRun::AddMember(APlayerState* Player)
 	return true;
 }
 
-void ABCMissionRun::RemoveMember(APlayerState* Player)
+void ABCMissionRun::RemoveMember(APlayerState* Player, bool bWished)
 {
 	const int32 Index = Members.IndexOfByKey(Player);
 	if (Index == INDEX_NONE)
@@ -1782,7 +1782,14 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 	const FName Who = Gone && !Gone->CastId.IsNone() ? Gone->CastId : CastOf.FindRef(Player);
 	if (!Who.IsNone())
 	{
-		LostMembers.Add(Who);
+		if (bWished)
+		{
+			LostMembers.Remove(Who);
+		}
+		else
+		{
+			LostMembers.Add(Who);
+		}
 		ReturnWeapons(Who);
 	}
 	if (APawn* Person = BCMissionWorld::PersonOf(Player))
@@ -1791,6 +1798,11 @@ void ABCMissionRun::RemoveMember(APlayerState* Player)
 		{
 			Character->SetMovementLocked(LockSource, false);
 			Character->SetSpeedScale(LockSource, 1.f);
+			if (Slowed.Remove(Person) > 0)
+			{
+				Character->SetSpeedScale(TEXT("mission"), 1.f);
+				Character->SetEmotion(EBCEmotion::Neutral);
+			}
 		}
 		if (IBCCombatantInterface* Combatant = Locked.Contains(Person) ? IBCCombatantInterface::Get(Person) : nullptr)
 		{
@@ -2233,15 +2245,26 @@ void ABCMissionRun::SetLimping(bool bOn)
 		return;
 	}
 	bLimping = bOn;
-	TArray<APawn*> People;
-	GetPeople(People, false);
-	for (APawn* Person : People)
+	if (bOn)
 	{
-		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
+		TArray<APawn*> People;
+		GetPeople(People, false);
+		for (APawn* Person : People)
+		{
+			Slowed.AddUnique(Person);
+		}
+	}
+	for (const TWeakObjectPtr<APawn>& Person : Slowed)
+	{
+		if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person.Get()))
 		{
 			Character->SetSpeedScale(TEXT("mission"), bOn ? 0.55f : 1.f);
 			Character->SetEmotion(bOn ? EBCEmotion::Pain : EBCEmotion::Neutral);
 		}
+	}
+	if (!bOn)
+	{
+		Slowed.Reset();
 	}
 }
 

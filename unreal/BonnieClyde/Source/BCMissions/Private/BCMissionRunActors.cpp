@@ -517,6 +517,22 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 			return;
 		}
 	}
+	const auto IsFree = [](const AActor* Actor)
+	{
+		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Actor);
+		bool bFree = Car && !BCMissionWorld::IsWrecked(Actor);
+		for (int32 Seat = 0; bFree && Seat < Car->GetNumSeats(); ++Seat)
+		{
+			bFree = Car->GetOccupant(Seat) == nullptr;
+		}
+		return bFree;
+	};
+	APawn* Help = Owning ? Owning->HelpCar.Get() : nullptr;
+	if (IsFree(Help) && FVector::Dist2D(Help->GetActorLocation(), Here) < Near)
+	{
+		// The one from last time, which nobody has driven yet.
+		return;
+	}
 	FVector Where = Here;
 	float Yaw = 0.f;
 	BCMissionWorld::Ground(GetWorld(), Where, EBCPlaceSlot::Road, Yaw, true);
@@ -525,24 +541,24 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 		Where += FRotator(0.0, Yaw, 0.0).Vector() * 700.0;
 	}
 	const FTransform At(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 25.0));
-	AActor* Old = LastCar.Get();
-	const IBCVehicleInterface* OldCar = Cast<IBCVehicleInterface>(Old);
-	bool bTaken = !OldCar || BCMissionWorld::IsWrecked(Old) || BCMissionWorld::IsSeen(GetWorld(), Old->GetActorLocation());
-	for (int32 Seat = 0; !bTaken && Seat < OldCar->GetNumSeats(); ++Seat)
+	for (AActor* Old : { LastCar.Get(), static_cast<AActor*>(Help) })
 	{
-		bTaken = OldCar->GetOccupant(Seat) != nullptr;
-	}
-	if (!bTaken)
-	{
-		Old->SetActorTransform(At, false, nullptr, ETeleportType::ResetPhysics);
-		return;
+		if (IsFree(Old) && !BCMissionWorld::IsSeen(GetWorld(), Old->GetActorLocation()))
+		{
+			Old->SetActorTransform(At, false, nullptr, ETeleportType::ResetPhysics);
+			return;
+		}
 	}
 	FBCVehicleSpawn Spawn;
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
 	Spawn.Model = State && State->GetDateDay() > 60 ? TEXT("ford_v8_sedan") : TEXT("ford_model_a");
 	Spawn.Transform = At;
 	Spawn.bPersistent = false;
-	Vehicles->SpawnVehicle(Spawn);
+	APawn* Made = Vehicles->SpawnVehicle(Spawn);
+	if (Owning)
+	{
+		Owning->HelpCar = Made;
+	}
 }
 
 void ABCMissionRun::AllowTime(const FBCStageDef& Stage)

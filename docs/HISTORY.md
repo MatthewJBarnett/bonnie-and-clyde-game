@@ -173,7 +173,7 @@ Also corrected: "Buck's cigar" in `side_law.js` and `items/quest.js`, and Clyde'
 | police chief at Commerce | Percy Boyd | Percy Boyle | Warren Ingram |
 
 Different enough already: Priddy (Bucher), Cobb (Moore), Jessup (Johnson), Oakes (Davis), Dunmore (Harryman), Lyle (McGinnis), Samms (Humphrey), Rudd (Crowson), Weldon (Wheeler), Lusk (Murphy), Purvis (Darby).
-**Private persons, decided on 31 December:** Rosa Canfield is now Rosa Pomeroy (the real cafe belonged to the Canfields, [Meal]), John Cole is now John Averill (the real house belonged to the Coles). The keys stay (`rosa_canfield`, `john_cole`, `cole_house`). Rosa's recorded line still says "the old Cole house", which passes as the name of an earlier owner. **Aunt Nettie** (called Nettie, Nellie or Millie in different sources) is spoken in a recorded line, so she keeps her name everywhere until that line is recorded again; then she becomes Aunt Dora. Both lines: `docs/VOICES.md`, "At the next recording".
+**Private persons, decided on 31 December:** Rosa Canfield is now Rosa Pomeroy (the real cafe belonged to the Canfields, [Meal]), John Cole is now John Averill (the real house belonged to the Coles). The keys stay (`rosa_canfield`, `john_cole`, `cole_house`). Aunt Nettie (Nettie, Nellie or Millie in different sources) is now Aunt Dora. The two spoken lines are on the recording list in `docs/VOICES.md`.
 Names painted into finished map files change only when those are made again: "Feller Farm" and "Feller Pond".
 
 ## 6. Fame and the world around them
@@ -190,8 +190,28 @@ Names painted into finished map files change only when those are made again: "Fe
 - **Left as it is:** the dime chain letter (1933) is two years early, the craze began at Denver in April 1935 ([Chain]); it is an invented brand and harms nobody. Chicago wheat was about 40 cents and Kansas wheat 20 in autumn 1932, which fits; for corn at 10 cents only 25 was found. C.W.A. pay: 13 to 14 dollars a week found for Arkansas, 15 not confirmed. The first electric chair in Texas, 1924, and the dust over New York are confirmed.
 - **Looked through:** all of radio and news line by line; residents, encounters, legend and passers-by only by searching for words, prices and dates. Shop prices were compared with each other and read for plain mistakes, not looked up one by one.
 
+## Things
+Read on 31 December 2026: the lists and building scripts of our models, signs, printed goods and items, against January 1930 to May 1934. **The scripts were read, not the finished pictures; nobody has looked at a model for this.** Ordered by what a player sees most. "Memory" means that no source was found today.
+
+**Wrong or too early, in the models and code (reported, not changed):**
+| What | Why | What to do |
+|---|---|---|
+| **Cars in traffic.** `BCTrafficSubsystem.cpp`, `IsBuilt`: `ford_v8_sedan` from day 30, `plymouth` and `packard` from day 0 | The sedan is modelled as a 1934 Ford, announced on 7 December 1933 ([F34]). The Plymouth is a PD of spring 1933, the Packard a 1933 model (memory) | Days 646, 396 and 306. Then few new cars are left for 1932: `ford_v8_b400` and `chevrolet_confederate`, with the Model A and Model T for the rest, which is right |
+| **Police Ford** `ford_police` | A 1933 body, used from 1930 on. The doors say "BIENVILLE PARISH" and the plate says "LA EXEMPT 1934", also in Dallas and Joplin. The lamp on the roof is a small red one that stands still, which existed; it must never turn or flash round, because that came in the late 1940s ([Beacon]) | One door sign for each county. Before 1933 use the Model A for the police |
+| **License plates on cars** | Painted into each model with one year (1931 to 1934) and one state, whatever the date and place | Lettering by state and year, as the car's number already comes from the game |
+| **Gasoline pumps** `fuel_pump` | The glass cylinder is right for the country and for poor stations. In a city, pumps with a clock face were common by about 1930 ([Pump]) | A second pump for Dallas and Joplin |
+
+**Missing, and a visitor of that time would notice at once:**
+1. **Streetcars in Dallas.** The poles and wires stand over five streets, but there is no car and no rail. The city had more than 20 lines and 300 cars ([Tram]).
+2. **The Blue Eagle.** From the end of July 1933 this sign of the N.R.A., "We Do Our Part", hung in nearly every shop window ([Eagle]). One card in shop windows from 1 August 1933, fewer from spring 1934. It is a sign of the government, not a brand, so it may be shown as it was.
+3. **Signs of segregation.** Waiting rooms, the balcony of the movie house and the back door of cafes. The dialogue speaks of them, the walls do not. Whether to show the signs, and with which words, is for the owner to decide. No dated photograph from Texas in the 1930s was found today.
+
+**Looked at and right:** yellow eight-sided STOP signs with black letters; US 80 shield; 45 miles an hour in Texas (memory); telephones on a stand and on the wall; oak telephone booths; dark green mail boxes (memory); small bank notes, in use since 1929 (memory); iceboxes, wood stoves and high-tank toilets; steel wheels on the tractor (memory); wind-up phonographs and no jukebox; Thompson, Browning, Colt and Winchester types; steam engines only; glass bottles and no beer cans (1935, memory); no parking meters (1935, memory). Bank rooms, handcuffs and badges: nothing wrong found. Stockings are called "nylon" in the scripts of the cast, but the player never sees the word; nylon came in 1939 and 1940 ([Nylon]).
+
+**Corrected in the texts:** British words that no Texan would use: tyre, windscreen, licence, petrol lighter, spanner, neighbour, colour and others are now American in items, shops, residents, passers-by and the story's objectives. Recorded story lines keep their old spelling in the subtitles (for example "neighbour"), because the file name comes from the text and the words sound the same. The side missions went to the mission director.
+
 ## 7. Still open for the owner
-1. **Real trade names.** Titche was a real Dallas department store. It is a place on the map (`dallas_tailor`), in the radio, in side missions and in a poem, and the radio makes fun of it. Brands should be invented, so it needs a new name, which also changes the map sign. Coca-Cola, Stetson and Camel are only mentioned, as goods.
+1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign has to be painted again. Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
 2. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
 
 [W]: https://en.wikipedia.org/wiki/Bonnie_and_Clyde
@@ -288,3 +308,9 @@ Names painted into finished map files change only when those are made again: "Fe
 [OkDry]: https://www.okhistory.org/publications/enc/entry?entry=PR018
 [CCC]: https://www.nps.gov/parkhistory/online_books/ccc/ccc1a.htm
 [Chain]: https://carryiton.net/chain-letter/TOOMCL.html
+[F34]: https://www.rarenewspapers.com/view/723221
+[Beacon]: https://www.jalopnik.com/2269297/when-did-police-cars-get-lights/
+[Pump]: https://landscape.uvm.edu/landscape_new/dating/gas_stations/visible_pumps.php
+[Tram]: https://www.masstransitmag.com/rail/news/55315707/tx-what-happened-to-dallas-public-transit-network-of-the-1930s-curious-texas-investigates
+[Eagle]: https://www.ebhsoc.org/journal/index.php/ebhs/article/download/172/153
+[Nylon]: https://www.smithsonianmag.com/smithsonian-institution/how-nylon-stockings-changed-world-180955219/

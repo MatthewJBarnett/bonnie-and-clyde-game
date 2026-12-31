@@ -18,6 +18,10 @@ command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 say "==== start, $(left) minutes left, $(git rev-parse --short HEAD)"
 
 Scripts/build_mac.sh editor >Saved/Logs/by_time_editor.log 2>&1 || { say "THE EDITOR DOES NOT COMPILE:"; grep -E 'error:' Saved/Logs/by_time_editor.log | head -40 | tee -a "$NOTE"; exit 1; }
+# "Play Grapevine.command" is waiting or somebody plays: they go first and have the computer for themselves, for an hour at most.
+PLAY=Saved/play_first; HELD=0
+while [ -f "$PLAY" ] && kill -0 "$(cat "$PLAY")" 2>/dev/null && [ "$HELD" -lt 3600 ]; do [ "$HELD" = 0 ] && say "Grapevine is being played, the rest waits"; sleep 5; HELD=$((HELD + 5)); done
+UNTIL=$((UNTIL + HELD))
 Scripts/build_mac.sh game >Saved/Logs/by_time_game.log 2>&1 || { say "THE GAME DOES NOT COMPILE:"; grep -E 'error:' Saved/Logs/by_time_game.log | head -40 | tee -a "$NOTE"; exit 1; }
 say "compiled, $(left) minutes left"
 

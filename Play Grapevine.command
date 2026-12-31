@@ -20,6 +20,17 @@ for _ in $(seq 120); do
 done
 if ! grep -q '^done:' Saved/BCImport/result.txt 2>/dev/null; then echo; echo "DEMO: your Mac is still importing, so some people, cars or sounds can be missing or plain."; fi
 mkdir -p Saved/Logs
+# by_time.sh sees this and leaves the computer to the game until it has ended.
+echo $$ > Saved/play_first; trap 'rm -f Saved/play_first' EXIT
+# The code may be newer than what was compiled. The editor cannot be compiled while it imports, so by_time.sh does it right after that.
+old() { local lib; lib="$(ls -t Binaries/Mac/*UnrealEditor-BCLaw.dylib 2>/dev/null | head -1)"; [ -z "$lib" ] || [ Source/BCLaw/Private/BCLawDirector.cpp -nt "$lib" ]; }
+if old; then echo; echo "Waiting until your Mac has finished the import and built the newest version, with police that give up. Then the game starts by itself."; fi
+while old || pgrep -f 'build_mac.sh|UnrealBuildTool' >/dev/null; do
+	pgrep -f 'second_mac.sh|by_time.sh' >/dev/null || { echo; echo "The newest version was not built. Please tell Claude: \"the newest version was not built\"."; tail -n 5 Saved/Logs/by_time.txt 2>/dev/null; exit 1; }
+	# The import is done and written down, but Unreal does not close by itself: seen before. Three minutes, then it is closed, so that the rest can go on.
+	if [ -n "$(find Saved/BCImport/result.txt -mmin +3 2>/dev/null)" ] && pgrep -f 'UnrealEditor.*build_steps.py' >/dev/null; then echo "The import is finished. Closing Unreal, which did not close by itself."; pkill -9 -f 'UnrealEditor.*build_steps.py'; fi
+	sleep 5
+done
 echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first. What your Mac finishes later appears when you start the game again."
 "$EDITOR" "$PWD/BonnieClyde.uproject" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$PWD/Saved/Logs/play.log" >/dev/null 2>&1
 echo; echo "The game has ended."

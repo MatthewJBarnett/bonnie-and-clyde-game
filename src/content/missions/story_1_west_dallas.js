@@ -11,20 +11,22 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
   // Everything of the first part lies within 230 m of the back of the grocery, where the players wait out of sight: people only exist near players.
   cut('January 1930',[
    shot(on('west_dallas_store','dallas_cafe',.29),[34,9,42],on('west_dallas_store','dallas_cafe',.4),8.5,`Bonnie Parker: This is West Dallas, Texas. It's January 1930.
-    Bonnie Parker: My name is Bonnie Parker. I'm nineteen, and I live here with my mother.`,{lookUp:6,to:[-8,2,-6],fov:46}),
-   shot('west_dallas_church',[-9,2.4,15],'west_dallas_church',8,`Bonnie Parker: A lot of people here have lost their jobs. On Fridays they line up at the chapel, because the chapel gives out free bread.`,{to:[5,-.4,0],lookUp:1.2,fov:40}),
-   shot('barrow_station',[9,2.2,19],'barrow_station',6,`Bonnie Parker: That's the Barrow family's gas station. I walk past it every day, but I've never met them.`,{to:[-3,-.3,-4],lookUp:1.6,fov:40}),
-   shot('@clyde_home',[-2.4,1.3,2.6],'@clyde_home',7,`henry_b: Clyde, is this another stolen car?
-    clyde: No, Pop. A man is paying me to fix it.`,{near:'barrow_station',fov:36,to:[.6,.1,-.5]}),
-   shot('@cumie',[.9,1.5,1.9],'@cumie',7,`cumie: Your brother Buck is already in jail for stealing, Clyde. Please don't end up there too.
-    clyde: I won't, Mama.`,{near:'barrow_station',fov:32,to:[-.3,0,-.2]})],
-   {music:'town',teleport:WAIT,spawn:[
+    Bonnie Parker: My name is Bonnie Parker. I'm nineteen, and I live here with my mother.`,{lookUp:6,to:[-8,2,-6],fov:46})],
+   {music:'town',teleport:R('west_dallas_church',0,4),spawn:[
     ...['man_town','worker','worker','man_town','worker'].map((look,i)=>ped('bread_'+i,look,F('west_dallas_church',-2.6-1.2*i,2.4),{name:'Man in the bread line'})),ped('bread_mother','woman_town',F('west_dallas_church',-1.2,2.4),{name:'Woman in the bread line'}),
     who('cumie','Cumie Barrow','woman_town',F('barrow_station',.6,1.6),'cumie_barrow'),
     who('henry_b','Henry Barrow','worker',F('barrow_station',2.6,6.2),'henry_barrow'),
     ped('clyde_home','clyde',F('barrow_station',-5.5,6.4),{name:'Clyde Barrow',essential:true}),
-    car('home_car','ford_model_t',F('barrow_station',-6,9),RH('barrow_station'))],
-    place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home')]}),
+    car('home_car','ford_model_t',F('barrow_station',-6,9),RH('barrow_station'))]}),
+  // She walks home from the bridge road while she tells this: the player's hands are on her from the ninth second.
+  go({x:-873,z:564,snap:'road'},'You are Bonnie. Walk past the chapel and along the road',{radius:9,onFoot:true,say:`Bonnie Parker: A lot of people here have lost their jobs. On Fridays they line up at the chapel, because the chapel gives out free bread.`}),
+  go(R('barrow_station',0),'Walk on to the gas station',{radius:14,onFoot:true,say:`Bonnie Parker: That's the Barrow family's gas station. I walk past it every day, but I've never met them.`}),
+  cut('',[
+   shot('@clyde_home',[-2.4,1.3,2.6],'@clyde_home',7,`henry_b: Clyde, is this another stolen car?
+    clyde: No, Pop. A man is paying me to fix it.`,{near:'barrow_station',fov:36,to:[.6,.1,-.5]}),
+   shot('@cumie',[.9,1.5,1.9],'@cumie',7,`cumie: Your brother Buck is already in jail for stealing, Clyde. Please don't end up there too.
+    clyde: I won't, Mama.`,{near:'barrow_station',fov:32,to:[-.3,0,-.2]})],
+   {place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home')]}),
   cut('',[
    shot('dallas_bank',[-8,2,15],'dallas_bank',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{to:[4,-.2,-3],lookUp:2,fov:40}),
    shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',2.5,'',{to:[6,0,-3]})],
@@ -426,7 +428,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
   st('collect',{keys:['ws1','ws2','ws3','ws4'],objective:'Collect the sheets from the beds in the house, and from Mr. Lusby, the neighbor',spawn:['ws1','ws2','ws3','ws4'].map((k,i)=>({...thing(k,'bandage',i<2?I('parker_house',i*3-2,-3):F('parker_house',-14-i,4),['Bonnie\'s sheet, clean','Emma\'s sheet, clean','Mr. Lusby\'s sheet','Mr. Lusby\'s tablecloth'][i]),quest:true}))}),
   use(B('parker_house',-13,26),'Peg out the first line','Hang up the first sheets, next to the bean field',{hold:2,say:`post_c: Why are you washing sheets today, miss?
    bonnie: I slept in a jail for eight weeks. I want clean sheets tonight.`}),
-  use(B('parker_house',-7,15),'Peg out the second line','Hang up more sheets, nearer to the house. Clyde is walking along behind them',{hold:2,say:`clyde: Bonnie, it's me.
+  st('collect',{keys:['wind_a','wind_b'],timeLimit:40,checkpoint:true,music:'tension',objective:'The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him',failMessage:'The policemen have seen Clyde behind the line.',spawn:[{...thing('wind_a','bandage',B('parker_house',-3,19),'A sheet in the grass'),quest:true},{...thing('wind_b','bandage',B('parker_house',-9,11),'A sheet by the fence'),quest:true}],say:`clyde: Bonnie, it's me.
    bonnie: Keep your head down, and stay behind the sheets.`}),
   label('cross'),
   st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-

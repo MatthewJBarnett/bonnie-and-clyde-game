@@ -356,5 +356,38 @@ The numbers in the last column are estimates. What saves more than half a millis
 - Merging small props: things of one mesh and one material are one component for each 64 or 128 m already. Only meshes that the new list shows with many sections are worth merging.
 - 5.9 also makes the page work of virtual shadows cheaper and Lumen's rays need less of the processor. Medium and Low get faster, softer sun shadows by themselves.
 
+## 14. What everything new on `next` costs in Grapevine, 31 December 2026 (estimates, nothing compiled or measured)
+M5 Max, Ultra, 2560x1440. Milliseconds a frame at the place where it is felt most. Counted from the files: houses, doors, meetings, size of the recordings. The rest is read from the code. The three times run beside each other, so the largest one counts and not the sum of a row.
+
+| New | Game thread | Render thread | Chip | Memory | Levels |
+|---|---|---|---|---|---|
+| 36 more lots (237 instead of 201): 59 of 306 buildings, 212 of 1,456 doors, 16 more pieces of ground | 0 to 0.1 | 0.1 to 0.4 | 0.2 to 0.8 in Dallas and West Dallas, about 0 on Main Street | 20 to 60 MB | all, they are part of the map |
+| Contact shade | 0 | 0 | 0.1 to 0.25 | 0 | High and up |
+| Age of walls | 0 | 0 | 0.05 | 0 | High and up |
+| Pores | 0 | 0 | 0.05 in a portrait | 0 | High and up |
+| Wear of rooms | 0 | 0 | 0.05 indoors | 0 | High and up |
+| Places: soot, moss, drifts, air | below 0.05 | 0 | 0.05 | 0 | all |
+| Dust over the ground, dust in beams | 0 | 0 | about 0, the fog is there anyway | 0 | all |
+| Lamp over the dials | below 0.02 | below 0.05 | 0.05 to 0.1 beside a car at night | 0 | High and up |
+| People who look, lean, blink, start | 0.2 to 0.6 at full distance, about half at 0.7 | 0 to 0.2 | 0 to 0.2 for faces | below 5 MB | nearer on low levels |
+| 16 meetings, one at a time: two to six people, a car | 0.3 to 1.0 while one goes on | 0.2 to 0.6 | 0.2 to 0.5 | what the people wear is loaded already | all, they are the game |
+| Voices | below 0.05 | 0 | 0 | 5 to 10 MB for the running mission, streamed; 340 MB of recordings before they are packed | all |
+| Title shot | nothing while playing; behind the title less than a street in play | | | 0 | all |
+| **Together, a bad moment in Dallas** | **0.7 to 1.8** | **0.5 to 1.7** | **1.0 to 2.3** | **50 to 100 MB** | |
+| **Together, Main Street at noon** | **0.2 to 0.6** | **0 to 0.3** | **0.3 to 0.6** | the same | |
+
+**Proposal, and set so in `DefaultScalability.ini`, `EffectsQuality`**, until it has been measured:
+
+| | Low | Medium (MacBook with a base M5) | High, Ultra (Ultra: MacBook with an M5 Max) | Cinematic |
+|---|---|---|---|---|
+| `bc.Look.Contact`, `.WallAge`, `.RoomWear`, `.Pores`, `bc.DashLight` | off | off | on | on |
+| `bc.AI.Life`, part of 22 m and of 12 m for faces | 0.4 | 0.5 | **0.7: 15 m and 8 m** | 1 |
+| `bc.AI.FullRadius`, full bodies for passers-by | 0.6 | 0.7 | 1 | 1 |
+
+Why so: on the M5 Max the processor was behind (37 ms a frame, 17.5 of the chip), so there only what costs the processor is shortened; the surfaces are what makes the picture look real and cost the chip half a millisecond together. The base M5 has a quarter of the graphics cores or so, there they would be two.
+**One thing the switch does not save:** the materials ask how near the next surface is before they look at `Contact`. What that question costs cannot be seen by switching. If `new 1` saves next to nothing and the ground pass is still dear, the material has to be built without it for the low levels.
+
+**Measuring all of it: `Scripts/measure_new.sh`**, one command, about 15 minutes, ends by itself after 19 at the latest. Six places (noon, sunset, bank, West Dallas, Dallas, a lit car at night), each new thing switched off once, houses hidden once; then the title. Send **`Saved/Profiling/BCPerf/new_send_back.txt`**. In a running game: `BC.Perf.Passes west dallas new`. The 36 lots cannot be hidden alone, because pieces of neighbours share a component: "all houses hidden" in Dallas and West Dallas is the upper limit, and about a fifth of the buildings are new. Voices and meetings are not switched: meetings show in `Scripts/soak.sh`.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

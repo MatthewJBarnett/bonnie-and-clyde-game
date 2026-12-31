@@ -43,7 +43,7 @@ play "$SECOND" "BC.Perf.Passes here quick quit"
 
 lines() { grep -o "BC.Perf: .*" "$1" 2>/dev/null | grep -v "PROFILE\|written to" | sed 's/^BC.Perf: //'; }
 {
-	echo "# measure_new.sh, $(date -u '+%Y-%m-%d %H:%M') UTC, $(git rev-parse --short HEAD 2>/dev/null), $(basename "$(cd "$(dirname "$EDITOR")/../../../../../../.." 2>/dev/null && pwd)")"
+	echo "# measure_new.sh, $(date -u '+%Y-%m-%d %H:%M') UTC, $(git rev-parse --short HEAD 2>/dev/null), $(basename "${EDITOR%%/Engine/Binaries/*}")"
 	# Of what is drawn only the sums and the five largest kinds.
 	lines "$FIRST" | awk '/^    / {if (++kinds > 5) next} !/^    / {kinds = 0} {print}'
 	lines "$SECOND" | awk '/^== / || /^threads/ || /^memory/ {print "title: " $0}'

@@ -172,7 +172,7 @@ const coffins=mission('ninth','Nine Coffins',[1932,12,9],'gus_halloran','dallas_
   say:`clyde: This shirt was made by a tailor. The left shoulder is cut lower than the right.
   bonnie: And the right cuff is burned. So Merritt Gaunt was in the fire, and he got out alive. Somebody buried gravel instead of him.
   clyde: A good tailor remembers his customers. Let's show the shirt to Anton Lindqvist.`}),
- go(front('dallas_tailor',0,3),7,'Show the shirt to Anton Lindqvist at Titche Tailors',{hour:9,weather:'cloudy',...cp,spawn:[who('anton_lindqvist',front('dallas_tailor',1,2))]}),
+ go(front('dallas_tailor',0,3),7,'Show the shirt to Anton Lindqvist at Worsted & Sons',{hour:9,weather:'cloudy',...cp,spawn:[who('anton_lindqvist',front('dallas_tailor',1,2))]}),
  talk('anton_lindqvist',`anton_lindqvist: Yes, I made this. The left shoulder is two fingers lower than the right. I remember that customer.
   anton_lindqvist: I still make shirts for him, two every spring. He never tells me his name. I send them to the Hot Springs Bathhouse, and somebody there picks them up.
   bonnie: You still do? So he's alive?

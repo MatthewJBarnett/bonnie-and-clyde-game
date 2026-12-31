@@ -1516,11 +1516,11 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 	// Where the foot belongs in the end: under the place where the body will stand. That place is known as soon as the brakes are on.
 	const FVector Way = (Frame->Forward * Frame->LocalVelocity.X + Frame->Right * Frame->LocalVelocity.Y).GetSafeNormal(1.0, FVector::ZeroVector);
 	const double Left = Frame->bStops ? Frame->StopDistance : 0.0;
-	FVector Place = Frame->bStops ? StandAt[Side] : FMath::Lerp(Clip, StandAt[Side], static_cast<double>(StopWeight));
+	FVector Place = SinceStop < 0.3f ? StandAt[Side] : FMath::Lerp(Clip, StandAt[Side], static_cast<double>(StopWeight));
 	const float Remaining = FMath::Max(0.f, 1.f - FMath::Max(0.f, RestStep[Side])) * RestSeconds[Side];
 	const double Soon = FMath::Min(Left, static_cast<double>(Frame->Speed * Remaining));
 	// No further ahead than a leg reaches when the foot comes down.
-	Place += Way * FMath::Min(Left, Soon + 48.0);
+	Place += Way * FMath::Min(Left, Soon + 40.0);
 	const FVector Goal = ComponentToWorld.TransformPosition(FVector(Place.X, Place.Y, Clip.Z));
 
 	const FVector Now = ComponentToWorld.InverseTransformPosition(PlantedAt[Side]);
@@ -1530,6 +1530,11 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 	{
 		RestStep[Side] = 0.f;
 		RestSeconds[Side] = FMath::GetMappedRangeValueClamped(FVector2f(120.f, 420.f), FVector2f(0.28f, 0.2f), Frame->Speed);
+		if (RestStep[Other] >= 0.f)
+		{
+			// One after the other: two feet that come down together are a hop.
+			RestSeconds[Side] = FMath::Max(RestSeconds[Side], (1.f - RestStep[Other]) * RestSeconds[Other] + 0.1f);
+		}
 		RestFrom[Side] = FVector(PlantedAt[Side].X, PlantedAt[Side].Y, 0.0);
 		RestTurn[Side] = ComponentToWorld.GetRotation() * FootTurn[Side];
 	}
@@ -1538,11 +1543,13 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 	if (RestStep[Side] >= 0.f)
 	{
 		RestStep[Side] += Frame->DeltaTime / RestSeconds[Side];
-		Share = FMath::SmoothStep(0.0, 1.0, static_cast<double>(FMath::Min(1.f, RestStep[Side])));
+		// Over its place before it comes down: a foot that still travels when it touches the ground slides.
+		const double Part = FMath::Min(1.f, RestStep[Side]);
+		Share = FMath::SmoothStep(0.0, 1.0, FMath::Min(1.0, Part * 1.25));
 		const FVector From(RestFrom[Side].X, RestFrom[Side].Y, Goal.Z);
 		PlantedAt[Side] = FMath::Lerp(From, Goal, Share);
 		// RestFrom.Z: how high it already was when the stop caught it in the air.
-		Lift = FMath::Sin(Share * UE_DOUBLE_PI) * FMath::Clamp(FVector::Dist2D(From, Goal) * 0.16, 2.5, 11.0) + RestFrom[Side].Z * FMath::Square(1.0 - Share);
+		Lift = FMath::Sin(Part * UE_DOUBLE_PI) * FMath::Clamp(FVector::Dist2D(From, Goal) * 0.16, 2.5, 12.0) + RestFrom[Side].Z * FMath::Square(1.0 - Part);
 		if (RestStep[Side] >= 1.f)
 		{
 			RestStep[Side] = -1.f;
@@ -1562,7 +1569,7 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 		if (RestStep[Side] < 0.f && Behind > 10.0)
 		{
 			// The body has gone over it: up on the toes, which stay where they are.
-			const FQuat Heel = Around(FVector::CrossProduct(UpAxis, Way), static_cast<float>(FMath::Min(46.0, (Behind - 10.0) * 1.5)));
+			const FQuat Heel = Around(FVector::CrossProduct(UpAxis, Way), static_cast<float>(FMath::Min(46.0, (Behind - 10.0) * 1.5) * FMath::Max(0.0, FVector::DotProduct(Way, Frame->Forward))));
 			const FVector Toes = Turn.RotateVector(Bones->ToeRest[Side]);
 			At += Toes - Heel.RotateVector(Toes);
 			Turn = Heel * Turn;
@@ -1602,12 +1609,16 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 			PlantedAt[Side] = ComponentToWorld.TransformPosition(FootAt[Side] + PlantShift[Side]);
 			RestFrom[Side] = FVector(PlantedAt[Side].X, PlantedAt[Side].Y, FMath::Max(0.0, FootAt[Side].Z - AnkleHeight));
 			RestTurn[Side] = ComponentToWorld.GetRotation() * FootTurn[Side];
-			RestSeconds[Side] = Frame->Speed > 300.f ? 0.2f : 0.26f;
+			// The foot in front catches the weight, the one behind comes down beside it a tenth of a second later.
+			const bool bFront = FVector::DotProduct(FootAt[Side] - FootAt[1 - Side], Frame->Forward * Frame->LocalVelocity.X + Frame->Right * Frame->LocalVelocity.Y) > 0.0;
+			RestSeconds[Side] = (Frame->Speed > 300.f ? 0.17f : 0.24f) + (bFront ? 0.f : 0.11f);
 			RestStep[Side] = FootAt[Side].Z - AnkleHeight > 4.0 && (Side == High || Frame->Speed > 200.f) ? 0.f : -1.f;
 		}
 	}
 	bStopping = bHold;
-	StopWeight = bHold && Frame->bStops && Frame->Speed > 60.f ? 1.f : Ease(StopWeight, bHold && (Frame->bStops || RestStep[0] >= 0.f || RestStep[1] >= 0.f) ? 1.f : 0.f, Frame->DeltaTime, bHold ? 9.f : 16.f);
+	SinceStop = Frame->bStops && bHold ? 0.f : bHold ? SinceStop + Frame->DeltaTime : 10.f;
+	// Until the clip under it stands as well.
+	StopWeight = Ease(StopWeight, SinceStop < 0.3f ? 1.f : 0.f, Frame->DeltaTime, SinceStop < 0.3f ? 40.f : 14.f);
 	Stood = !Frame->bMoving && bCan && FMath::Abs(FootYaw[0]) + FMath::Abs(FootYaw[1]) + FootLift[0] + FootLift[1] < 0.1f ? Stood + Frame->DeltaTime : 0.f;
 	if (Stood > 0.6f && StopWeight < 0.01f && RestStep[0] < 0.f && RestStep[1] < 0.f)
 	{
@@ -1682,7 +1693,7 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 	if (StopWeight > 0.01f)
 	{
 		// Knees give when the weight is caught, and a leg that would have to stretch takes the hips down with it.
-		double Sink = 5.0 * FMath::Clamp(Frame->Speed / 400.f, 0.f, 1.f);
+		float Sink = 5.f * FMath::Clamp(Frame->Speed / 400.f, 0.f, 1.f);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			if (Bones->Has(Legs[Side][0]) && Bones->Has(Legs[Side][1]) && Bones->Has(Legs[Side][2]))
@@ -1690,10 +1701,17 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 				const FVector Joint = Edit.At(Legs[Side][0]);
 				const FVector Bent = Edit.At(Legs[Side][1]);
 				const double Long = (FVector::Dist(Joint, Bent) + FVector::Dist(Bent, Edit.At(Legs[Side][2]))) * 0.995;
-				Sink = FMath::Max(Sink, Joint.Z - FootAt[Side].Z - FMath::Sqrt(FMath::Max(100.0, Long * Long - FVector::DistSquared2D(Joint, FootAt[Side]))));
+				// A foot in the air may fall short; only when it comes down it has to be there.
+				const float Bears = RestStep[Side] < 0.f ? 1.f : FMath::SmoothStep(0.35f, 1.f, RestStep[Side]);
+				Sink = FMath::Max(Sink, Bears * static_cast<float>(Joint.Z - FootAt[Side].Z - FMath::Sqrt(FMath::Max(100.0, Long * Long - FVector::DistSquared2D(Joint, FootAt[Side])))));
 			}
 		}
-		Edit.Move(Hips, UpAxis * (FMath::Min(Sink, 16.0) * -StopWeight));
+		StopSink = Ease(StopSink, FMath::Min(Sink, 15.f), Frame->DeltaTime, 24.f);
+		Edit.Move(Hips, UpAxis * (StopSink * -StopWeight));
+	}
+	else
+	{
+		StopSink = 0.f;
 	}
 
 	const FVector Knee = Around(UpAxis, (FootYaw[0] + FootYaw[1]) * 0.5f).RotateVector(Frame->Forward);

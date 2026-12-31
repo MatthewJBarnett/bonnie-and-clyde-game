@@ -383,6 +383,8 @@ private:
 		int32 Lines = 0;
 		/** Jobs that were pointed out in this world. */
 		TSet<FName> Jobs;
+		/** Seconds until the next idea of what else there is to do. Not Rest: news that matters does not wait for it. */
+		float NextIdea = 0.f;
 	};
 	FFirstSteps First;
 	FBCStill Still;

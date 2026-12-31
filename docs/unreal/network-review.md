@@ -581,4 +581,6 @@ Read, not compiled, not run. One new replicated property (`ABCGameState::DateMar
 
 **Right as it is:** recoil, hit sound and jolt when hurt (private messages to the one concerned), brakes, handbrake and steering (worked out on the driver's own machine), light of the instruments, shown date, waiting calendar, openings (only whoever stands near watches; a newcomer is offered the mission), recorded voices (start 0.15 s ahead, late joiners come in at the right place).
 
-**Open:** a guest who is still choosing a character when the opening begins has the page over the scene. The test does not cover joining while the host is in jail; the code does.
+**Added the same day.** The opening of Grapevine waits up to 30 s for friends who still choose a character ("Waiting for your friend to choose a character" on the host's screen). A guest says once that the page is closed (`ServerHasChosen`), or after eight seconds that there was none; `FBCCrewMember.bChoosing` tells everybody. **Joining while the host is in jail**, read through: the newcomer stands at the edge of the street, 15 to 40 m from the cell, is free and not wanted, sees "In jail" beside the friend's name, and can keep watch at the window or bring money. Nobody is put into the cell, and the sentence goes on. `net_soak.py --only jail` tries it, and pays the fine afterwards.
+
+**Open:** a friend whose computer is still loading when the opening begins is not waited for; they get the offer to join it.

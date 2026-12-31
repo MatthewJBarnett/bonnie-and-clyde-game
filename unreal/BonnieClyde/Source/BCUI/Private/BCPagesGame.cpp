@@ -1421,6 +1421,10 @@ namespace
 
 		virtual void Refresh(float DeltaTime) override
 		{
+			if (bTruth)
+			{
+				return;
+			}
 			Age += DeltaTime;
 			if (Shown < Lines.Num() && Age > 0.6f + 3.4f * static_cast<float>(Shown))
 			{

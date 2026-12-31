@@ -425,6 +425,21 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 	{
 		return;
 	}
+	// A car that found no road out of sight has not come, and is not missing from its wave either.
+	const auto Count = [this, &Unit](bool bCame)
+	{
+		const FBCOutlaw* Target = Unit.TargetId.IsNone() ? nullptr : Law.FindOutlaw(Unit.TargetId);
+		const APawn* Body = Target ? Target->Pawn.Get() : nullptr;
+		for (const TPair<FName, TSharedPtr<FBCOutlaw>>& Pair : Law.GetOutlaws())
+		{
+			const APawn* Other = Pair.Value->Pawn.Get();
+			if (Body && Other && Pair.Value->WaveSize > 0 && BCLawDispatch::Metres(Body->GetActorLocation(), Other->GetActorLocation()) < 220.0)
+			{
+				Pair.Value->bWaveCame |= bCame;
+				Pair.Value->WaveLeft = FMath::Min(Pair.Value->WaveSize, Pair.Value->WaveLeft + (bCame ? 0 : 1));
+			}
+		}
+	};
 	FVector Around = Unit.Post;
 	FVector Heading = FVector::ZeroVector;
 	float Metres = 150.f;
@@ -460,6 +475,7 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 		if (Law.Now() - Unit.Born > 45.0)
 		{
 			Unit.State = EBCUnitState::Leave;
+			Count(false);
 		}
 		return;
 	}
@@ -473,10 +489,12 @@ void FBCLawDirector::Arrive(FBCLawUnit& Unit)
 	Unit.State = Order.State;
 	Unit.InState = 0.f;
 	Unit.Until = 0.0;
-	if (!Populate(Unit, Order))
+	const bool bCame = Populate(Unit, Order);
+	if (!bCame)
 	{
 		Unit.State = EBCUnitState::Leave;
 	}
+	Count(bCame);
 }
 
 // ---- Who is needed
@@ -566,6 +584,8 @@ void FBCLawDirector::Staff()
 				Lead.WaveSize = Outlaw->WaveSize;
 				Lead.WaveLeft = Outlaw->WaveLeft;
 			}
+			Lead.WavesToCome = FMath::Max(Lead.WavesToCome, Outlaw->WavesToCome);
+			Lead.bWaveCame |= Outlaw->bWaveCame;
 		}
 		const auto Share = [&Cluster, &Lead]()
 		{
@@ -573,6 +593,8 @@ void FBCLawDirector::Staff()
 			{
 				Outlaw->WaveSize = Lead.WaveSize;
 				Outlaw->WaveLeft = Lead.WaveLeft;
+				Outlaw->WavesToCome = Lead.WavesToCome;
+				Outlaw->WavesOverAt = Lead.WavesOverAt;
 				Outlaw->NextUnitAt = FMath::Max(Outlaw->NextUnitAt, Lead.NextUnitAt);
 			}
 		};
@@ -581,6 +603,9 @@ void FBCLawDirector::Staff()
 			// The first, or a worse crime: the men who are missing come at once.
 			Lead.WaveLeft += Wanted.Num() - Lead.WaveSize;
 			Lead.WaveSize = Wanted.Num();
+			// One wave for the town marshal, two for two and three stars, three for the worst. More never come for the same deed.
+			Lead.WavesToCome = FMath::Max(Lead.WavesToCome, Stars >= 4 ? 3 : Stars >= 2 ? 2 : 1);
+			Lead.WavesOverAt = -1.0;
 			Share();
 		}
 		if (Lead.WaveLeft <= 0)
@@ -590,15 +615,40 @@ void FBCLawDirector::Staff()
 				Lead.NextUnitAt = Time + 2.0;
 				continue;
 			}
+			if (Lead.WavesToCome <= 0)
+			{
+				// All of them were sent already.
+				Lead.NextUnitAt = Time + 2.0;
+				continue;
+			}
+			if (Lead.bWaveCame && --Lead.WavesToCome <= 0)
+			{
+				Lead.WavesOverAt = Time;
+				Lead.NextUnitAt = Time + 2.0;
+				Share();
+				for (FBCOutlaw* Outlaw : Cluster.People)
+				{
+					Outlaw->bWaveCame = false;
+					if (Outlaw->bPlayer)
+					{
+						Law.Say(FString(), TEXT("No more police are coming. Get out of sight until they stop looking for you."), Outlaw->Id);
+					}
+				}
+				continue;
+			}
 			Lead.WaveLeft = Lead.WaveSize;
-			Lead.NextUnitAt = Time + (34.0 - 4.0 * Stars) * (bCut ? 1.6 : 1.0);
+			Lead.NextUnitAt = Time + (Lead.bWaveCame ? (34.0 - 4.0 * Stars) * (bCut ? 1.6 : 1.0) : 2.0);
 			Share();
 			for (const FBCOutlaw* Outlaw : Cluster.People)
 			{
-				if (Outlaw->bPlayer)
+				if (Outlaw->bPlayer && Lead.bWaveCame)
 				{
 					Law.Say(FString(), TEXT("No police are near you now, but more are on the way. Use the time to get away."), Outlaw->Id);
 				}
+			}
+			for (FBCOutlaw* Outlaw : Cluster.People)
+			{
+				Outlaw->bWaveCame = false;
 			}
 			continue;
 		}
@@ -827,7 +877,7 @@ void FBCLawDirector::PlanRoadblocks()
 	{
 		FBCOutlaw& Outlaw = *Pair.Value;
 		const AActor* Car = Outlaw.Shown >= 3.f && Outlaw.Custody == EBCCustody::Free ? UBCLawSubsystem::CarOf(Outlaw) : nullptr;
-		if (!Car || Time < Outlaw.NextBlockAt || Time - Outlaw.SeenTime > 9.0)
+		if (!Car || Outlaw.WavesOverAt >= 0.0 || Time < Outlaw.NextBlockAt || Time - Outlaw.SeenTime > 9.0)
 		{
 			continue;
 		}

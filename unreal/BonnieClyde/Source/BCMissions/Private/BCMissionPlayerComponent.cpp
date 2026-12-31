@@ -178,7 +178,7 @@ void UBCMissionPlayerComponent::ServerLeave_Implementation(int32 RunSerial)
 	}
 	else
 	{
-		Run->RemoveMember(GetPlayer());
+		Run->RemoveMember(GetPlayer(), true);
 	}
 }
 

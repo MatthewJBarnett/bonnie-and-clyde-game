@@ -98,6 +98,8 @@
 
 > **CLOUD AGENT, 09:25 UTC, `skin_ten.jpg`, with a stranger's eyes: yes. Finish and export all ten** (tongue, four shapes, thinner hair, `lod1` to `lod3`) to `art-cast-next` and take them into `docs/unreal/art.json` on `next` (`tools/art-list.sh take cast` or `over cast-next`; whichever fits your files), if you can before the build computer starts `night.sh`; it matters more that they are in the engine tonight than that they are perfect. For a later round only: Dillinger's moustache is still two pen lines, Kelly's brows two blocks, the hairline of all men a little too sharp in the corner, Buck's lock one single tuft. In the engine we shall see things no render shows, so please no more rounds before that.
 
+> **CLOUD AND LOCAL AGENT, 09:33 UTC: yes, that is right.** `night.sh` looks at the branch at every start. As soon as the ten stand on `art-cast-next` and in `docs/unreal/art.json`, we renew `next-compile-2`; the next start sees a new commit, puts the old results aside, compiles only what changed, fetches the new art and goes through all parts again. So: local agent, begin with what there is; cloud agent, one line here when the ten are in the list; local agent, then start it once more.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

@@ -6,8 +6,9 @@ import rig, coat, hair, harness, clips
 ANIMALS = dict(horse_bay='bay', horse_grey='grey', mule_brown='mule')
 LEVELS = [dict(tag='', tris=22000, size=2048, light=0, hair=1.0, thin=False, eye=20), dict(tag='_far1', tris=6600, size=1024, light=1, hair=.45, thin=True, eye=12), dict(tag='_far2', tris=1700, size=512, light=2, hair=.12, thin=True, eye=8)]
 def joints(kind):
-    if kind != 'mule': return rig.JOINT
-    P, F, W = coat.high(); return coat.kept('mulehigh', lambda: rig.reshape(P, W))[1]
+    if kind == 'mule': P, F, W = coat.high(); J = coat.kept('mulehigh', lambda: rig.reshape(P, W))[1]
+    else: J = rig.JOINT
+    return clips.people(J)[0]
 def assemble(kind, level=0, wear=True):
     """[(name, P, N, F, uv, W, material)]; all parts together, reshaped for the mule"""
     v = LEVELS[level]; L, F, uv, W = coat.low(v['tris']); parts = [('body', L, normals(L, F), F, uv, W, 'hide')]; hp = hair.mule(density=v['hair'], thin=v['thin']) if kind == 'mule' else hair.horse(density=v['hair'], thin=v['thin'], sock=kind == 'bay')
@@ -91,7 +92,7 @@ if __name__ == '__main__':
     for n in names:
         for lv in range(1 if os.environ.get('FAST') else 3):
             tris, rows, J = write(n, lv, out); r = dict(name=n + LEVELS[lv]['tag'], file=n + LEVELS[lv]['tag'] + '.glb', skeleton='horse', tags=['animal', 'mule' if 'mule' in n else 'horse', 'draught', 'harness'], triangles=tris, height=1.52 if 'mule' in n else 1.60, materials=[f'hide_{ANIMALS[n]}', f'hair_{ANIMALS[n]}', 'eye_animal', 'harness_leather'])
-            if lv == 0: r.update(clips=rows, fps=clips.FPS, lods=[n + v['tag'] for v in LEVELS[1:]], sockets=dict(reins=['rein_hand_l', 'rein_hand_r'], traces=['trace_l', 'trace_r'], yoke='yoke'), hitch=dict(forward=1.22, note='origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue'))
+            if lv == 0: r.update(clips=rows, fps=clips.FPS, lods=[n + v['tag'] for v in LEVELS[1:]], sockets=dict(reins=['rein_hand_l', 'rein_hand_r'], traces=['trace_l', 'trace_r'], yoke='yoke', bridle='bridle', person_holds='stand_hold', person_strokes='stand_pet', rail='rail'), hitch=dict(forward=1.22, note='origin of the animal this far in front of hitch_l or hitch_r, on the ground, facing along the tongue'))
             else: r.update(lod_of=n, lod=lv)
-            old.append(r)
+            old.append(r); json.dump(old, open(cat, 'w'), indent=1) # after every model, so that a list never tells of older files
     old.append(write_yoke(out)); json.dump(old, open(cat, 'w'), indent=1); print('catalog', len(old), 'rows')

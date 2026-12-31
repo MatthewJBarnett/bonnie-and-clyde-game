@@ -79,13 +79,26 @@ def stand(J, P, shift=0., feet={}, miss=None):
     return P
 def pulse(t, a, b): return smoothstep(a, a + (b - a) * .35, t) * (1 - smoothstep(a + (b - a) * .55, b, t))
 def breath(P, t, n, amount=.010): P.t['belly'] = A([0, 0, -amount * (.5 - .5 * np.cos(2 * np.pi * n * t))]) + P.t.get('belly', 0)
+def rest(J): return -14. if J['pelvis'][2] > 1.32 else -7. # how low the neck is carried at rest: the bridle hangs about 1.24 m up, where the clips of the people reach for it
+def people(J):
+    """the marks for people, measured from the idle clip: somebody who holds the bridle stands 27 cm behind and 37 cm beside it"""
+    J = dict(J); b = np.mean([idle(J, t).world()[1][I['bridle']] for t in np.linspace(0, 1, 16, endpoint=False)], 0); J['stand_hold'] = A([b[0] - .27, b[1] + .37, 0]); J['stand_pet'] = A([.80, .64 if J['pelvis'][2] > 1.32 else .59, 0]); return J, b
 def idle(J, t, miss=None):
     """8 s: the weight goes from one hind leg to the other, one hind hoof rests on its toe; ears, tail, breath"""
     P = Pose(J); sh = pulse(t, .18, .86); w = 2 * np.pi * t; breath(P, t, 2, .012); P.t['pelvis'] = A([-.004 * np.sin(w), -.030 * sh, -.014 - .010 * sh]); P.turn('pelvis', rx(4.0 * sh) @ ry(-.4 * np.sin(w))); P.turn('spine1', rx(-1.8 * sh)); P.turn('spine2', rx(-1.4 * sh)); P.turn('chest', rx(-.8 * sh) @ ry(.3 * np.sin(2 * w)))
-    bow(P, -9 - 4 * sh + 1.4 * np.sin(w) + 1.0 * np.sin(2 * w + 1), 5 + 3 * sh - 1.2 * np.sin(w + .8), 9 * pulse(t, .42, .70) - 3 * pulse(t, .02, .20)); flick = lambda a: pulse(t, a, a + .045); ears(P, 8 + 48 * flick(.10) + 40 * flick(.155) + 30 * pulse(t, .42, .72), 6 + 45 * flick(.33) + 35 * flick(.80) + 12 * pulse(t, .5, .75)); tail(P, 26 * (pulse(t, .24, .31) - pulse(t, .30, .38)) - 22 * (pulse(t, .74, .81) - .8 * pulse(t, .80, .88)) + 1.5 * np.sin(w), 2 + 5 * (pulse(t, .24, .36) + pulse(t, .74, .86))); P.turn('lip', ry(3 * pulse(t, .60, .66) - 2 * pulse(t, .64, .70))); P.turn('jaw', ry(-1.5 * pulse(t, .60, .70)))
+    bow(P, rest(J) - 4 * sh + 1.4 * np.sin(w) + 1.0 * np.sin(2 * w + 1), 5 + 3 * sh - 1.2 * np.sin(w + .8), 9 * pulse(t, .42, .70) - 3 * pulse(t, .02, .20)); flick = lambda a: pulse(t, a, a + .045); ears(P, 8 + 48 * flick(.10) + 40 * flick(.155) + 30 * pulse(t, .42, .72), 6 + 45 * flick(.33) + 35 * flick(.80) + 12 * pulse(t, .5, .75)); tail(P, 26 * (pulse(t, .24, .31) - pulse(t, .30, .38)) - 22 * (pulse(t, .74, .81) - .8 * pulse(t, .80, .88)) + 1.5 * np.sin(w), 2 + 5 * (pulse(t, .24, .36) + pulse(t, .74, .86))); P.turn('lip', ry(3 * pulse(t, .60, .66) - 2 * pulse(t, .64, .70))); P.turn('jaw', ry(-1.5 * pulse(t, .60, .70)))
     r = pulse(t, .20, .84); return stand(J, P, feet=dict(hind_l=(.05 * r, .004 * r, -24 * r, .22 * r)), miss=miss)
 def headtoss(J, t, miss=None):
-    P = Pose(J); env = np.sin(np.pi * t) ** 1.2; w = 2 * np.pi * t; a = 15 * env * np.sin(2.5 * w - .5) - 1 * env; breath(P, t, 1, .008); P.t['pelvis'] = A([-.02 * env, 0, -.014 - .008 * env]); P.turn('chest', ry(1.2 * env * np.sin(2.5 * w - .8))); bow(P, -9 + 1.0 * a, 5 + .8 * 18 * env * np.sin(2.5 * w - 1.5), 5 * env * np.sin(w * 1.5)); ears(P, 8 + 30 * env, 6 + 34 * env); tail(P, 14 * env * np.sin(2 * w), 2 + 9 * env); P.turn('jaw', ry(-4 * env * (.5 + .5 * np.sin(2.5 * w)))); return stand(J, P, miss=miss)
+    P = Pose(J); env = np.sin(np.pi * t) ** 1.2; w = 2 * np.pi * t; a = 15 * env * np.sin(2.5 * w - .5) - 1 * env; breath(P, t, 1, .008); P.t['pelvis'] = A([-.02 * env, 0, -.014 - .008 * env]); P.turn('chest', ry(1.2 * env * np.sin(2.5 * w - .8))); bow(P, rest(J) + 1.0 * a, 5 + .8 * 18 * env * np.sin(2.5 * w - 1.5), 5 * env * np.sin(w * 1.5)); ears(P, 8 + 30 * env, 6 + 34 * env); tail(P, 14 * env * np.sin(2 * w), 2 + 9 * env); P.turn('jaw', ry(-4 * env * (.5 + .5 * np.sin(2.5 * w)))); return stand(J, P, miss=miss)
+def shy(J, t, miss=None):
+    """1.6 s, a start at a shot or a horn: head up, weight thrown back on the hind legs, one fore hoof snatched up and put down again, then a slow settling. Stays on its place"""
+    P = Pose(J); hit = smoothstep(.02, .14, t) * (1 - smoothstep(.45, .97, t)); jolt = pulse(t, .02, .30); tremble = np.sin(t * 90) * pulse(t, .12, .60); P.t['pelvis'] = A([-.095 * hit, .012 * tremble, -.014 - .095 * hit]); P.turn('pelvis', ry(5.0 * hit)); P.turn('spine1', ry(1.5 * hit)); P.turn('chest', ry(2.5 * hit + 2 * jolt)); P.t['belly'] = A([0, 0, -.008 * np.sin(2 * np.pi * 4 * t) * smoothstep(.1, .3, t) * smoothstep(1., .8, t)])
+    bow(P, rest(J) + 30 * hit + 5 * jolt + .5 * tremble, 5 - 1 * hit - 9 * jolt, 10 * hit); back = pulse(t, .04, .40); ears(P, 8 - 22 * hit + 40 * back, 6 - 20 * hit + 40 * back); tail(P, 6 * tremble, 2 + 22 * hit); P.turn('jaw', ry(-3 * jolt)); u = pulse(t, .03, .36); v = pulse(t, .30, .52)
+    P0 = idle(J, 0.); e = smoothstep(0., .04, t) * (1 - smoothstep(.90, 1., t))
+    if e < 1: # begins and ends exactly on frame 0 of idle
+        for b in N:
+            U, _, V = np.linalg.svd(P0.R.get(b, np.eye(3)) * (1 - e) + P.R.get(b, np.eye(3)) * e); P.R[b] = U @ V; P.t[b] = P0.t.get(b, 0) * (1 - e) + P.t.get(b, 0) * e
+    return stand(J, P, feet=dict(fore_l=(.02 * u, .16 * u, -34 * u, .75 * u), fore_r=(-.03 * v, .05 * v, -14 * v, .3 * v)), miss=miss)
 GRAZE = (-90, 62)
 def graze(J, t, miss=None):
     """head down at the grass, 6 s loop: tears, chews, moves the head a little to the side"""
@@ -106,7 +119,7 @@ def stop(J, t, miss=None):
     return P
 STOP = 48
 def stopped(t): T = STOP / FPS; u = min(t / .62, 1.); return 1.6 * T * .62 * (u - u * u / 2) # metres the wagon still rolls
-CLIPS = dict(idle=(240, idle, 0., True), walk=(GAIT['walk']['n'], lambda J, t, m=None: gait(J, 'walk', t, m), 1.6, True), trot=(GAIT['trot']['n'], lambda J, t, m=None: gait(J, 'trot', t, m), 3.6, True), pull=(GAIT['pull']['n'], lambda J, t, m=None: gait(J, 'pull', t, m), 1.1, True), stop=(STOP, stop, 1.6, False), head_toss=(54, headtoss, 0., False), graze=(180, graze, 0., True))
+CLIPS = dict(idle=(240, idle, 0., True), walk=(GAIT['walk']['n'], lambda J, t, m=None: gait(J, 'walk', t, m), 1.6, True), trot=(GAIT['trot']['n'], lambda J, t, m=None: gait(J, 'trot', t, m), 3.6, True), pull=(GAIT['pull']['n'], lambda J, t, m=None: gait(J, 'pull', t, m), 1.1, True), stop=(STOP, stop, 1.6, False), head_toss=(54, headtoss, 0., False), graze=(180, graze, 0., True), shy=(48, shy, 0., False))
 def wagon(P, J, name, t):
     """rein, trace and yoke bones breathe a little with the step; the game overrules them"""
     if name in GAIT: P.t['rein_mid_l'] = P.t['rein_mid_r'] = A([0, 0, .015 * np.sin(4 * np.pi * t)]); P.t['yoke'] = A([0, 0, .008 * np.sin(4 * np.pi * t + 1)])

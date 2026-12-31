@@ -2,7 +2,7 @@
 # Opens the test map twice on this Mac, as two connected players. Click a window to control that player; Cmd+Q closes it.
 # Build first: Scripts/build_mac.sh editor. Extra arguments go to both games.
 cd "$(dirname "$0")/.." || exit 1
-engine="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
+engine="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 project="$PWD/BonnieClyde.uproject"
 common=(-game -windowed -ResX=1000 -ResY=640 -nosplash "$@")
 port=7777

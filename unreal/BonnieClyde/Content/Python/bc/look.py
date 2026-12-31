@@ -44,7 +44,7 @@ def exists(where):
 def engine():
     """The program that runs the game."""
     roots = [os.path.dirname(os.path.normpath(unreal.Paths.convert_relative_path_to_full(unreal.Paths.engine_dir())))] if unreal else []
-    roots += [os.environ.get('UE_ROOT', ''), '/Users/Shared/Epic Games/UE_5.8', *sorted(glob.glob('/Volumes/*/Epic Games/UE_5.8')), os.path.expanduser('~/UnrealEngine'), '/opt/UnrealEngine', 'C:/Program Files/Epic Games/UE_5.8']
+    roots += [os.environ.get('UE_ROOT', ''), '/Users/Shared/Epic Games/UE_5.8', '/Users/Shared/Epic Games/UE_5.9', *sorted(glob.glob('/Volumes/*/Epic Games/UE_5.8')), os.path.expanduser('~/UnrealEngine'), '/opt/UnrealEngine', 'C:/Program Files/Epic Games/UE_5.8']
     for root in roots:
         for binary in ('Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor', 'Linux/UnrealEditor', 'Win64/UnrealEditor.exe'):
             path = os.path.join(root, 'Engine', 'Binaries', binary) if root else ''

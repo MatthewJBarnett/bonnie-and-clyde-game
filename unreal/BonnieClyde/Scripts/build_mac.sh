@@ -3,7 +3,7 @@
 # Set UE_ROOT if Unreal is not in the launcher's usual place.
 set -uo pipefail
 
-UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}"
+UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
 case "${1:-editor}" in
 	editor) TARGET=BonnieClydeEditor ;;

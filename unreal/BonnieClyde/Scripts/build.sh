@@ -16,10 +16,10 @@ fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
 find_unreal() {
 	local place
-	for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
+	for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 		if [ -n "$place" ] && [ -d "$place/Engine/Build/BatchFiles" ]; then echo "$place"; return; fi
 	done
-	fail "Unreal Engine 5.8 was not found. Install it in the Epic Games Launcher, or set UE_ROOT to its folder."
+	fail "Unreal Engine 5.8 or 5.9 was not found. Install it in the Epic Games Launcher, or set UE_ROOT to its folder."
 }
 
 UE="$(find_unreal)"

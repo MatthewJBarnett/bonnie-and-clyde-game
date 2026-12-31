@@ -13,12 +13,12 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 WHAT="${1:-story}"; MINUTES="${MINUTES:-90}"; SPEED="${SPEED:-2}"; ANSWER="${ANSWER:-0}"
 EDITOR=""
-for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
+for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
 		if [ -z "$EDITOR" ] && [ -n "$place" ] && [ -x "$place/Engine/Binaries/$binary" ]; then EDITOR="$place/Engine/Binaries/$binary"; fi
 	done
 done
-[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
+[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
 if [ -z "${MAP:-}" ]; then
 	for map in World/BC_World World/BC_Grapevine Slice/L_Grapevine; do
 		if [ -z "${MAP:-}" ] && [ -f "Content/Generated/$map.umap" ]; then MAP="/Game/Generated/$map"; fi

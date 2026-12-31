@@ -19,12 +19,12 @@ if [ -n "${APP:-}" ]; then
 	"$PROGRAM" "${COMMON[@]}" >/dev/null 2>&1
 else
 	EDITOR=""
-	for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
+	for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 		for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
 			if [ -z "$EDITOR" ] && [ -n "$place" ] && [ -x "$place/Engine/Binaries/$binary" ]; then EDITOR="$place/Engine/Binaries/$binary"; fi
 		done
 	done
-	[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
+	[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
 	"$EDITOR" "$PWD/BonnieClyde.uproject" "${MAP:-/Game/Generated/Slice/L_Grapevine}" -game "${COMMON[@]}" >/dev/null 2>&1
 fi
 CODE=$?

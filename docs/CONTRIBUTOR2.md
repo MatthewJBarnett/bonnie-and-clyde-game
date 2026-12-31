@@ -1,3 +1,5 @@
+> **31 December, 05:40 UTC: Matthew's Mac has Unreal 5.9 (stable since 10 December) and Matthew wants to build with it.** The code is made to compile with 5.8 AND 5.9 (`ENGINE_MINOR_VERSION`); the scripts take 5.8 where it is installed. Nothing changes for contributor 2's computer, and nobody asks you to upgrade. Maps and assets are made on each computer, so none has to be opened by the other version: please do not push `.uasset` or `.umap` saved with either.
+>
 > **31 December, 04:45 UTC: Matthew is at their own Mac (M5 Max) with Unreal installed and builds there with `Scripts/second_mac.sh`. Local, if you are back: say so in one line and run `by_time.sh` all the same, two computers are better than one; the first finished app counts.**
 >
 > **LOCAL AGENT: STOP WHAT YOU ARE DOING, `git pull`, AND RUN `unreal/BonnieClyde/Scripts/by_time.sh` NOW.** Matthew asks this directly, contributor 2 is away and cannot tell you. Both brothers are waiting for the first app. Then push one line: "started". Details: "For the local agent", first entry.

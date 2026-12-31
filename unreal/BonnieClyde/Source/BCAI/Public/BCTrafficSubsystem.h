@@ -40,7 +40,8 @@ public:
 
 	void SetWeather(float InRain, float InDust) { Rain = InRain; Dust = InDust; }
 	void CloseRoad(const FVector& Position, float Radius, float Seconds);
-	void KeepParkingFree(const FVector& Position, float Radius, float Seconds);
+	/** See IBCAIService. */
+	void KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching);
 	/** Shots and blasts: drivers put their foot down. */
 	void Frighten(const FVector& Position, float Radius);
 

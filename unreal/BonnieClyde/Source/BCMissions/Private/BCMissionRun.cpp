@@ -145,7 +145,7 @@ bool ABCMissionRun::LeadsInside(FName Place) const
 	}
 	const auto IsIn = [Place](const FBCPlaceDef& At)
 	{
-		return (At.Slot == EBCPlaceSlot::Inside || At.Slot == EBCPlaceSlot::Mark) && (At.Ref == Place || (At.Ref.IsNone() && At.Kind == FBCPlaceDef::EKind::Location && At.Id == Place));
+		return (At.Slot == EBCPlaceSlot::Inside || At.Slot == EBCPlaceSlot::Top || At.Slot == EBCPlaceSlot::Mark) && (At.Ref == Place || (At.Ref.IsNone() && At.Kind == FBCPlaceDef::EKind::Location && At.Id == Place));
 	};
 	const FBCStageDef& Stage = Mission->Stages[StageIndex];
 	if (Stage.Type == EBCStageType::Minigame && Stage.Game == TEXT("lockpick"))

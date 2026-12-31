@@ -171,7 +171,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
    shot('@hamer_e',[.7,1.6,1.5],'@hamer_e',7,`kern_e: We've got some things out of the lake, Captain. A saxophone, a burned notebook, and a pair of Clyde's shoes. They were next to the pedals.
     hamer_e: Were the shoes tied?
     kern_e: Yes, they were. Why do you ask?
-    hamer_e: It's not important. But people told me he always drove in his socks.`,{near:'ambush_site',fov:26,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-2,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',1,4),'amos_kern',{faction:'civilian'})]}),
+    hamer_e: It's not important. But people told me he always drove in his socks.`,{near:'ambush_site',fov:26,to:[0,0,-.2]})],{grade:'noir',music:'tension',teleport:'ambush_site',spawn:[ped('hamer_e','hamer',R('ambush_site',-16,3),{name:'Frank Hamer',faction:'civilian',essential:true}),who('kern_e','Sheriff Amos Kern','deputy',R('ambush_site',-14.6,3.5),'amos_kern',{faction:'civilian'})]}),
   use(R('gibsland_church',-30,3),'Choose a new name','You are safe in a ditch near the road to Shreveport. Bonnie and Clyde are dead, and you both need new names',{hold:0,grade:'color',teleport:R('gibsland_church',-32,4),music:'sorrow',onDone:{flags:{st_ford_gone:true}},say:`bonnie: Who are we now, Clyde?
    clyde: I don't know yet. We'll need new names.
    bonnie: Then for today we're nobody. And nobody is looking for us.`}),

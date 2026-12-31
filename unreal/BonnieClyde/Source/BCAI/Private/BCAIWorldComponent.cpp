@@ -419,11 +419,11 @@ void UBCAIWorldComponent::GetTraffic(const FVector& Position, float Radius, TArr
 	}
 }
 
-void UBCAIWorldComponent::KeepParkingFree(const FVector& Position, float Radius, float Seconds)
+void UBCAIWorldComponent::KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching)
 {
 	if (UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>())
 	{
-		Traffic->KeepParkingFree(Position, Radius, Seconds);
+		Traffic->KeepParkingFree(Position, Radius, Seconds, Watching);
 	}
 }
 

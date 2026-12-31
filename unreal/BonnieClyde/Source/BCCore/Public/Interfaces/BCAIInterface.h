@@ -7,6 +7,7 @@
 #include "BCAIInterface.generated.h"
 
 class APawn;
+class APlayerState;
 
 UENUM(BlueprintType)
 enum class EBCAIFaction : uint8 { Civilian, Guard, Police, Ranger, Criminal, Gang };
@@ -263,8 +264,8 @@ public:
 	virtual void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const = 0;
 	/** Traffic stops short of this place and new cars take other roads. Seconds 0 opens it again. */
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) = 0;
-	/** Server: no ambient car stands parked here for a while. One that somebody has moved, damaged or sat in stays. They come back later, when nobody looks. */
-	virtual void KeepParkingFree(const FVector& Position, float Radius, float Seconds) {}
+	/** Server: no ambient car stands parked here for a while. One that somebody has moved, damaged or sat in stays, and so does one that a player sees who is not in Watching: those who look at a scene and not at the street. They come back later, when nobody looks. */
+	virtual void KeepParkingFree(const FVector& Position, float Radius, float Seconds, const TArray<TObjectPtr<APlayerState>>& Watching) {}
 	/** Server: the companions of this player do as they are told. False when there are none, or none who listen. */
 	virtual bool OrderGang(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position) { return false; }
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) = 0;

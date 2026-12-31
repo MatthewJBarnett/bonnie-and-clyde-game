@@ -38,7 +38,7 @@ All `BCLawSettings` lines go into DefaultGame.ini under `[/Script/BCLaw.BCLawSet
 | Fine | code `BCLawCustody.cpp`, `Judge` | $45 for the first arrest, $20 more for each later one, $35 a star; $25 to $400 | half to double |
 | Time in handcuffs, for a rescue | ini `BCLawSettings`, `HeldSeconds`; 10 s more with a friend near | 14 s | 10 to 25 s |
 | Until the handcuffs close | code `BCLawCustody.cpp`, `Touch` | 2.4 s, hands up 1.1 s | 1.5 to 4 s |
-| Longest and lightest sentence | ini `BCLawSettings`, `MaxSentence`, `BaseSentence` | 120 s, 45 s | 60 to 150 s, 25 to 60 s |
+| Longest and lightest sentence | ini `BCLawSettings`, `MaxSentence`, `BaseSentence` | 100 s, 45 s | 60 to 100 s, 25 to 60 s |
 | One pin of the lock, of four | code `BCLawCustody.cpp`, `PinSeconds` | 6 s | 4 to 9 s |
 | The sergeant finds the saw in the pie | code `BCLawBooking.cpp`, `HandInPie` and `TickHelp` | 0.2, known name 0.6 | 0.1 to 0.7 |
 | Help sent to somebody alone | code `BCLawTypes.h` `HelpIn`, `BCLawBooking.cpp` `HelpWay` | word after 10 s, help 20 s later | 5 to 20 s, 10 to 40 s |

@@ -18,6 +18,8 @@ enum class EBCPlaceSlot : uint8
 	Road,
 	/** On a floor with a ceiling over it. */
 	Inside,
+	/** In a room of the highest storey. */
+	Top,
 	Roof,
 	/** Cellar, tunnel, drain, mine. */
 	Below,

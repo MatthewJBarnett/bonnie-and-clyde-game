@@ -151,6 +151,10 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 180.0;
 	}
+	if (Step == TEXT("cell"))
+	{
+		return 180.0;
+	}
 	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest"))
 	{
 		return 200.0;
@@ -311,7 +315,11 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	}
 	if (Step == TEXT("arrest"))
 	{
-		return Arrest();
+		return Arrest(false);
+	}
+	if (Step == TEXT("cell"))
+	{
+		return Arrest(true);
 	}
 	if (Step == TEXT("save"))
 	{
@@ -1058,7 +1066,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 	return EResult::Going;
 }
 
-FBCNextCheck::EResult FBCNextCheck::Arrest()
+FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 {
 	IBCLawInterface* Law = IBCLawInterface::Get(World());
 	ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
@@ -1081,7 +1089,10 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 		}
 		Law->SetSuppressed(BCNextCheck::LawReason, false, Mine);
 		Law->SetHeat(Mine, 1.6f);
-		Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		if (!bWait)
+		{
+			Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		}
 		Note = TEXT("nobody comes to arrest somebody who has the hands up");
 		Next();
 	}
@@ -1105,7 +1116,7 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 	}
 	else if (Part == 3)
 	{
-		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0)
+		if (Custody == EBCCustody::Held && T() > 3.0 && Count == 0 && !bWait)
 		{
 			Count = 1;
 			File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
@@ -1113,7 +1124,7 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 		if (Custody == EBCCustody::Jailed)
 		{
 			Measured[1] = T();
-			Note = TEXT("in the cell, but the fine does not open it");
+			Note = bWait ? TEXT("in the cell, and the time there does not end") : TEXT("in the cell, but the fine does not open it");
 			Next();
 			Count = 0;
 		}
@@ -1128,6 +1139,14 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 			Measured[2] = Cell.ReleaseTime - Clock->GetServerWorldTimeSeconds() + T();
 			Measured[3] = Cell.Fine / 100.0;
 		}
+		if (Custody == EBCCustody::Free && T() > 1.0 && bWait)
+		{
+			Measured[3] = T();
+			Count = 0;
+			Note = TEXT("out of jail, but cannot walk");
+			Next();
+			return EResult::Going;
+		}
 		if (Custody == EBCCustody::Free && T() > 1.0)
 		{
 			Law->ClearHeat(Mine);
@@ -1135,13 +1154,37 @@ FBCNextCheck::EResult FBCNextCheck::Arrest()
 			Note = FString::Printf(TEXT("hands up, handcuffs after %.0f s, cell %.0f s later, sentence %.0f s, fine $%.0f paid after %.0f s, and free again"), Measured[0], Measured[1], Measured[2], Measured[3], T());
 			return EResult::Yes;
 		}
-		if (T() > 6.0 + 4.0 * Count)
+		if (!bWait && T() > 6.0 + 4.0 * Count)
 		{
 			// Not before the photograph and the questions are over: asked again until it is heard.
 			++Count;
 			Mine->SetMoney(FMath::Max<int64>(Mine->Money, 100000));
 			File->RequestJailChoice(EBCJailChoice::PayFine);
 		}
+	}
+	else if (Part == 5 && T() > 1.5)
+	{
+		// In the street, with the feet free.
+		From = Me()->GetActorLocation();
+		Key(EKeys::W, true);
+		Next();
+	}
+	else if (Part == 6 && T() > 2.0)
+	{
+		AllUp();
+		if (FVector::Dist2D(Me()->GetActorLocation(), From) < 100.0)
+		{
+			// Perhaps a wall: a quarter turn, and again.
+			Player()->SetControlRotation(FRotator(0.0, Player()->GetControlRotation().Yaw + 90.0, 0.0));
+			Part = 4;
+			Next();
+			return EResult::Going;
+		}
+		Law->ClearHeat(Mine);
+		Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+		Note = FString::Printf(TEXT("nobody helped and nothing was paid: hands up, taken after %.0f s, in the cell %.0f s later, out after %.0f s, and walks in the street again after %.0f s in all"),
+			Measured[0], Measured[1], Measured[3], FPlatformTime::Seconds() - StepSince);
+		return EResult::Yes;
 	}
 	return EResult::Going;
 }

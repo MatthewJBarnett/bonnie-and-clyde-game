@@ -72,7 +72,7 @@ sm_dustbowl_sins:{tasks:[
 sm_driving_02:{tasks:[
  ['The car needs gasoline',job('two_dr_map','Look at the map with Hattie',['hattie','Ask Hattie which road is dry',2],[F('grapevine_store',3,6),'Clean the windshield',2])],
  ['Cross the Red River'],
- ['The big clock over',job('two_dr_ladder','Hold the ladder',[F('boise_bank',1,3),'Hold the ladder',2.5])]],
+ ['The big clock over',job('two_dr_ladder','Hold the crate',[F('boise_bank',1,3),'Hold the crate',2.5])]],
  then:[['Cross the Red River','two_dr_map',`hattie: One of you says left, and the other one says right. Clem and I have done that for thirty years.`,'Two roads go north, and each of you is sure.',[
   ['Listen to the one with the map',{opinions:{hattie_yoder:3}}],['Listen to the one at the wheel',{fame:1}]]]]},
 sm_law_alibi:{tasks:[

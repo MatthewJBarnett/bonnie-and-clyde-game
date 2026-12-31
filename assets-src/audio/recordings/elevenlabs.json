@@ -4752,5 +4752,663 @@
     "802acaba_st_clair"
    ]
   }
+ },
+ "fill": {
+  "source": "ElevenLabs, model eleven_v4, 31 December 2026",
+  "note": "fill_lines.json",
+  "voices": {
+   "2IUN6IK1EIlX9cV9uPqw": {
+    "name": "Jack - Southern without the fake drawl",
+    "speakers": [
+     "man"
+    ]
+   },
+   "I1VA1VJwHW38lDfp29lw": {
+    "name": "Lisa - Professional and Engaging",
+    "speakers": [
+     "woman"
+    ]
+   },
+   "p8xaX25dHxioUQDn3AvP": {
+    "name": "Jim R - Thriller Narrator",
+    "speakers": [
+     "deputy"
+    ]
+   },
+   "Ou96MaMLWxIDqzG2RCH8": {
+    "name": "Caroline",
+    "speakers": [
+     "bonnie"
+    ]
+   },
+   "L7tnZ2Iaul3XxXEBVYoz": {
+    "name": "Wesley",
+    "speakers": [
+     "clyde"
+    ]
+   },
+   "YqeLcSVX9KhKcQmZGSVb": {
+    "name": "Travis",
+    "speakers": [
+     "buck"
+    ]
+   },
+   "cauGUrZQIRUvQs3glrUi": {
+    "name": "Kai - Warm Southern Woman",
+    "speakers": [
+     "blanche"
+    ]
+   },
+   "ckk9cEUbwIlVMpF26AhK": {
+    "name": "Bart - Confident, Friendly Midwest Male",
+    "speakers": [
+     "dillinger"
+    ]
+   },
+   "hpWfoXefHghbDNXYhcjN": {
+    "name": "Spencer Tetik",
+    "speakers": [
+     "floyd"
+    ]
+   },
+   "GSvNDZsT0i8NKI79rH7K": {
+    "name": "Zane - Dynamic and Expressive",
+    "speakers": [
+     "nelson"
+    ]
+   },
+   "1GCQiLWWVadqyDYY3CK9": {
+    "name": "George Daigle ",
+    "speakers": [
+     "kelly"
+    ]
+   },
+   "u74c2nEBhaSThKmcGmib": {
+    "name": "Gwendolyn Hart",
+    "speakers": [
+     "ma_barker"
+    ]
+   },
+   "jP5jSWhfXz3nfQENMtf4": {
+    "name": "Jessica – Warm British. French & Creole Accent. Smooth Narration.",
+    "speakers": [
+     "st_clair"
+    ]
+   },
+   "7GQ1TcfMyNQDvJ7b012K": {
+    "name": "Dusty - Rugged & Gritty",
+    "speakers": [
+     "old_man"
+    ]
+   },
+   "BAOICrHKJseZwwbJTrqi": {
+    "name": "Nav - Warm, Southern, Storyteller",
+    "speakers": [
+     "worker"
+    ]
+   },
+   "RUUxkLtmTqT7KBR951nu": {
+    "name": "Sofia",
+    "speakers": [
+     "young_woman"
+    ]
+   },
+   "stSAI9Ueb8B6BAnFSvia": {
+    "name": "Maisy - Sweet Southern Belle character",
+    "speakers": [
+     "bride"
+    ]
+   },
+   "odTaIOPU0JBNTD3hBLmJ": {
+    "name": "Gravelly Charm",
+    "speakers": [
+     "knuckles"
+    ]
+   },
+   "AQiKda40cNIVB2gAFVCi": {
+    "name": "Scotty P - Narration",
+    "speakers": [
+     "young_man"
+    ]
+   },
+   "wPZU8v1TgihzaR9aQ8Wj": {
+    "name": "Payne's Voice",
+    "speakers": [
+     "farmer"
+    ]
+   },
+   "LkszHYojkmyv6pbg0ZdY": {
+    "name": "Beth",
+    "speakers": [
+     "country_woman"
+    ]
+   }
+  },
+  "generations": {
+   "EpCcIGmPE6G2qwniNu2L": [
+    "32ac15d4_man",
+    "1a6fc93d_man",
+    "be6043cb_man",
+    "0f1ad205_man",
+    "ed91935d_man",
+    "d7ddfe66_man",
+    "b51c5b50_man",
+    "ef727f4e_man",
+    "626d6a47_man",
+    "5014e949_man",
+    "ed3225a0_man",
+    "3978f788_man",
+    "b8f8e412_man",
+    "924dbe78_man",
+    "3e58bfd5_man",
+    "9e95314d_man",
+    "4487f8d2_man",
+    "d84f0bd7_man",
+    "53bd6ad2_man",
+    "075be3bc_man",
+    "b5e7230e_man",
+    "4494e0ff_man"
+   ],
+   "6vHKPpcPzRZjO8E4IcKS": [
+    "2099aedf_man",
+    "2fd730e2_man",
+    "cb80b608_man",
+    "3b5c3ca2_man",
+    "41388852_man",
+    "ad756a8e_man",
+    "6a2a366d_man",
+    "5f7c8007_man",
+    "3b2c2a43_man",
+    "5ec7120c_man",
+    "2ee4f6eb_man",
+    "173b42c1_man",
+    "2df2a9b8_man",
+    "b9052e81_man",
+    "56541344_man",
+    "546300d1_man",
+    "7b93ef32_man",
+    "49922259_man",
+    "291ee289_man",
+    "f675a3d0_man",
+    "c59dd027_man"
+   ],
+   "Jdsp4EkBzttwymzbbt8r": [
+    "32ac15d4_woman",
+    "1a6fc93d_woman",
+    "be6043cb_woman",
+    "0f1ad205_woman",
+    "ed91935d_woman",
+    "d7ddfe66_woman",
+    "b51c5b50_woman",
+    "2d4fa3ee_woman",
+    "27abacca_woman",
+    "d0ed5347_woman",
+    "7bba775a_woman",
+    "ef727f4e_woman",
+    "e5481495_woman",
+    "3a6844df_woman",
+    "1a660fdb_woman",
+    "d125cf61_woman",
+    "243f27e2_woman",
+    "9dda586b_woman",
+    "2a51ab1f_woman"
+   ],
+   "e8cTbphpqnn3QMwBXwdO": [
+    "fe62e0a3_woman",
+    "924dbe78_woman",
+    "3e58bfd5_woman",
+    "9e95314d_woman",
+    "4487f8d2_woman",
+    "d84f0bd7_woman",
+    "53bd6ad2_woman",
+    "075be3bc_woman",
+    "b5e7230e_woman",
+    "4494e0ff_woman",
+    "2099aedf_woman",
+    "2fd730e2_woman",
+    "cb80b608_woman",
+    "3b5c3ca2_woman",
+    "41388852_woman",
+    "ad756a8e_woman",
+    "6a2a366d_woman",
+    "5f7c8007_woman",
+    "3b2c2a43_woman"
+   ],
+   "cLrv4mVYWW7l6gsnG6D5": [
+    "5ec7120c_woman",
+    "2ee4f6eb_woman",
+    "7263aeff_woman",
+    "2b47b446_woman",
+    "416902d7_woman",
+    "b0569de6_woman",
+    "bc92dd4c_woman",
+    "7c3b79aa_woman",
+    "173b42c1_woman",
+    "2df2a9b8_woman",
+    "b9052e81_woman",
+    "56541344_woman",
+    "546300d1_woman",
+    "7b93ef32_woman",
+    "49922259_woman",
+    "291ee289_woman",
+    "f675a3d0_woman",
+    "c59dd027_woman"
+   ],
+   "XZW4GVnBQtEJR7KaBdpj": [
+    "0c634cde_deputy",
+    "85054f98_deputy",
+    "2126a09c_deputy",
+    "5400a3fa_deputy",
+    "21d41795_deputy",
+    "e2cbb567_deputy",
+    "6bcfee09_deputy",
+    "d48a951e_deputy",
+    "364a0203_deputy",
+    "4f8f2084_deputy",
+    "7862b1ab_deputy",
+    "c9425c29_deputy",
+    "5da76779_deputy",
+    "5d8f2d0c_deputy",
+    "375127e4_deputy",
+    "9ff851c9_deputy",
+    "1e9014f5_deputy",
+    "1efe971c_deputy",
+    "cdd44b94_deputy",
+    "821c4096_deputy"
+   ],
+   "FHnCRwK9VZ7rZVEhRxLZ": [
+    "e1441db6_deputy",
+    "be59bca0_deputy",
+    "f090a897_deputy",
+    "bbfe3cfb_deputy",
+    "cf256aa1_deputy",
+    "2e5c5af5_deputy",
+    "1d341de8_deputy",
+    "4d68edbd_deputy",
+    "4fec0ef7_deputy",
+    "980b39e7_deputy",
+    "9f274cbf_deputy",
+    "a0a6b8a7_deputy",
+    "8023d5f0_deputy",
+    "f9d13465_deputy",
+    "5a329aec_deputy",
+    "17c344af_deputy",
+    "a03bad76_deputy",
+    "814b615d_deputy",
+    "dc550f04_deputy",
+    "ef73a68c_deputy"
+   ],
+   "QDvv1Y1hTTbtRosrAfnx": [
+    "ba33040f_deputy",
+    "1ecc7917_deputy",
+    "5473bed1_deputy",
+    "166c95f5_deputy",
+    "e7ffa224_deputy",
+    "886ccff3_deputy",
+    "b9418435_deputy",
+    "2088de04_deputy",
+    "51a3805f_deputy",
+    "904c5d40_deputy",
+    "c5954704_deputy",
+    "ea41c992_deputy",
+    "b81f37c3_deputy",
+    "6cd0f520_deputy",
+    "729e7806_deputy",
+    "99de6d58_deputy",
+    "fa9de67a_deputy",
+    "48e823e0_deputy",
+    "8c15f860_deputy",
+    "dd5263a9_deputy"
+   ],
+   "H9zvwgJEUDtSZ8ibyfQA": [
+    "830248d6_deputy",
+    "117f242b_deputy",
+    "8bd705b2_deputy",
+    "134fe441_deputy",
+    "785f2539_deputy",
+    "1fd49529_deputy",
+    "293293c2_deputy",
+    "b9509d40_deputy",
+    "c6863b59_deputy",
+    "7546091b_deputy",
+    "d5a274db_deputy",
+    "499a70e4_deputy",
+    "620e8bb0_deputy",
+    "6d8392e6_deputy",
+    "90247420_deputy",
+    "0996e102_deputy",
+    "ecd0a11e_deputy",
+    "cae2f915_deputy",
+    "c08a26e6_deputy"
+   ],
+   "ZKHfy5VwRNeL6vCdQSnu": [
+    "5fe4073f_bonnie",
+    "d20b4f6f_bonnie",
+    "02034a9c_bonnie",
+    "d2f8d42b_bonnie",
+    "d91d1037_bonnie",
+    "06d1bf2c_bonnie",
+    "25dbd8d2_bonnie",
+    "f3adee45_bonnie",
+    "bec5f9c4_bonnie",
+    "8c1948a2_bonnie",
+    "81c5301e_bonnie",
+    "1ac4401a_bonnie",
+    "84815a53_bonnie"
+   ],
+   "JlcOPuYjRk1mCN8c31nu": [
+    "9aedd2f2_bonnie",
+    "01e0ba79_bonnie",
+    "b5869831_bonnie",
+    "fac541e1_bonnie",
+    "35b22f8a_bonnie",
+    "86d3e484_bonnie",
+    "4d9dba01_bonnie",
+    "81ce8e2f_bonnie",
+    "c3a5ed6c_bonnie",
+    "00454eed_bonnie",
+    "4ec8ce91_bonnie",
+    "3531fb05_bonnie"
+   ],
+   "muq06OI3rOhyLFUAFjAE": [
+    "d325c842_clyde",
+    "9a16af27_clyde",
+    "ce311d2b_clyde",
+    "ff498d09_clyde",
+    "ab89b14c_clyde",
+    "4e2dff04_clyde",
+    "25d5d487_clyde",
+    "20f7a6ec_clyde",
+    "9782c344_clyde",
+    "dd1da116_clyde",
+    "be725993_clyde",
+    "f906ee74_clyde",
+    "5344f326_clyde",
+    "1d9a3a01_clyde",
+    "fb7db645_clyde",
+    "b8e8d319_clyde",
+    "832f9312_clyde",
+    "bf0c25d0_clyde",
+    "9e59cf0d_clyde",
+    "f3362b5c_clyde",
+    "14cde7f3_clyde",
+    "7ceac817_clyde",
+    "84130eb1_clyde"
+   ],
+   "zTLQLuLscLyg9sxkEL6w": [
+    "a367bc2b_buck",
+    "39dffb30_buck",
+    "cfdc97d0_buck",
+    "dd4213b6_buck",
+    "9a16cb8d_buck",
+    "11722e5f_buck",
+    "478b7c9d_buck",
+    "35eb0636_buck",
+    "5b32b3f2_buck",
+    "f0fd0ad1_buck",
+    "359bcd83_buck",
+    "c33c24b8_buck",
+    "1440ccfa_buck",
+    "66434242_buck",
+    "6d456ad4_buck",
+    "08f5c97f_buck",
+    "9d6d5700_buck",
+    "793cb009_buck"
+   ],
+   "n6nOg7NfT6yUx1LqcoAi": [
+    "cec4ddd0_blanche",
+    "e4ede2b8_blanche",
+    "09317010_blanche",
+    "44623752_blanche",
+    "6ceddcac_blanche",
+    "75a60066_blanche",
+    "96b6c00a_blanche",
+    "c42ac6e7_blanche",
+    "7ecb15bd_blanche",
+    "015d93d9_blanche",
+    "13607738_blanche",
+    "4b3a7ce1_blanche",
+    "e43de016_blanche",
+    "8d8a3d44_blanche",
+    "5ec96eb4_blanche",
+    "994ed99d_blanche",
+    "0492c99f_blanche",
+    "82c94408_blanche"
+   ],
+   "ckMeGzw3MIFLQkPp53Yg": [
+    "07115422_dillinger",
+    "96e146ce_dillinger",
+    "860e6d51_dillinger",
+    "26e0806f_dillinger",
+    "250b55e7_dillinger",
+    "f1f0d6db_dillinger",
+    "0d291f67_dillinger",
+    "27522b07_dillinger",
+    "0ef86213_dillinger",
+    "b355207c_dillinger",
+    "a4463da2_dillinger",
+    "8a10c7ec_dillinger",
+    "965fcf8c_dillinger"
+   ],
+   "JPCcHkvx11Kf31bZrwhX": [
+    "0a660c29_floyd",
+    "ec771cd7_floyd",
+    "25b6be35_floyd",
+    "f7f7aade_floyd",
+    "5e9384b0_floyd",
+    "666038fd_floyd",
+    "f37eacc5_floyd",
+    "d3ba3ffd_floyd",
+    "9cda8015_floyd",
+    "e5479b60_floyd",
+    "a0ce1b34_floyd",
+    "ce1410d1_floyd",
+    "1ec9868c_floyd"
+   ],
+   "MkE71GqiKmmyBPl5A4kR": [
+    "3018118c_nelson",
+    "1e60a960_nelson",
+    "40f9ac6e_nelson",
+    "a74a06c3_nelson",
+    "1f99e80c_nelson",
+    "e2d8a202_nelson",
+    "ba7a2ca6_nelson",
+    "e1afab6b_nelson",
+    "db37d6a2_nelson",
+    "947f19f4_nelson",
+    "137c1add_nelson",
+    "777c16e1_nelson",
+    "2b642d82_nelson",
+    "d5d7a22c_nelson",
+    "897f003d_nelson",
+    "e2122902_nelson",
+    "8ff068e9_nelson"
+   ],
+   "bpTiwEjgJcDyiPiAkHCI": [
+    "cc72624b_kelly",
+    "b3eb4710_kelly",
+    "610f4233_kelly",
+    "fcc9547b_kelly",
+    "9181c1b5_kelly",
+    "401b561a_kelly",
+    "8f979739_kelly",
+    "4c88b9c9_kelly",
+    "5bea1c3a_kelly",
+    "73322394_kelly",
+    "d6ac6fd9_kelly",
+    "635c753e_kelly",
+    "7e3afd71_kelly",
+    "78c5e7c6_kelly",
+    "9ec9cab6_kelly",
+    "69ae3293_kelly",
+    "c1277152_kelly",
+    "27af5da1_kelly"
+   ],
+   "fVFO6H4kfRzzdqaRQz2D": [
+    "69663685_ma_barker",
+    "92050c09_ma_barker",
+    "b278f77b_ma_barker",
+    "3f56e728_ma_barker",
+    "2bbd8ed2_ma_barker",
+    "9f36061f_ma_barker",
+    "0e20f263_ma_barker",
+    "f8861302_ma_barker",
+    "a52dcc0c_ma_barker",
+    "260f093a_ma_barker",
+    "48e58919_ma_barker",
+    "17edcf2d_ma_barker",
+    "14c2d03f_ma_barker",
+    "463225f6_ma_barker",
+    "7d45bc93_ma_barker"
+   ],
+   "YFnXkX2AlHERXrZJswkL": [
+    "31674bee_st_clair",
+    "38d3d661_st_clair",
+    "d904af7c_st_clair",
+    "3d4d1970_st_clair",
+    "a267c812_st_clair",
+    "0a580682_st_clair",
+    "30d24e74_st_clair",
+    "4b918638_st_clair",
+    "6ca73022_st_clair",
+    "0458a1b6_st_clair",
+    "3bf3083a_st_clair",
+    "a96f151d_st_clair",
+    "f302c85c_st_clair"
+   ],
+   "bbvpBpY3Objwzmiuac3H": [
+    "ec6b2c0c_old_man",
+    "f856078d_old_man",
+    "eee3bf7c_old_man"
+   ],
+   "McQmPNKcNGkCsGEecfFq": [
+    "1287d35e_worker",
+    "2f109485_worker",
+    "9cbd5abf_worker",
+    "58ea67f9_worker"
+   ],
+   "XKeQx22ZcEGnwI1Rnolx": [
+    "b55bfa48_young_woman",
+    "818fd102_young_woman",
+    "d5158e61_young_woman"
+   ],
+   "93TBfsD3ITAgCyiiK1Q8": [
+    "5a280406_bride",
+    "d960a8ae_bride",
+    "919d6c0c_bride",
+    "fadae901_bride",
+    "51dd0962_bride",
+    "fc971b42_bride",
+    "a382d248_bride",
+    "b247c1d8_bride",
+    "6733d1a8_bride",
+    "8d6dac6f_bride",
+    "421a8b2e_bride",
+    "5080bc0b_bride"
+   ],
+   "yqsp81GeojPhejpEwNK1": [
+    "44673435_man"
+   ],
+   "ZXU6fUazIi3AEJOZyEwu": [
+    "2e7d4263_man",
+    "cc5f8811_man",
+    "d232675f_man",
+    "a76dfe56_man",
+    "425b6482_man",
+    "1e2ede43_man",
+    "ea4452e3_man",
+    "2f4bbf62_man",
+    "9351a585_man",
+    "b04b7e80_man",
+    "e34867b0_man",
+    "5abfb835_man",
+    "5d521a38_man",
+    "5e366f77_man"
+   ],
+   "AhGMOguDNoXMpBj0Dq8E": [
+    "cc5f8811_young_man",
+    "d232675f_young_man",
+    "a76dfe56_young_man",
+    "1e2ede43_young_man",
+    "8e37a8a4_young_man",
+    "11706c19_young_man",
+    "bc99a89a_young_man",
+    "50ef8aee_young_man",
+    "ab1359af_young_man",
+    "022b4824_young_man",
+    "d129d752_young_man",
+    "0d36a212_young_man"
+   ],
+   "75bPrhLdOkQ3RlKRCGOu": [
+    "2e7d4263_farmer",
+    "cc5f8811_farmer",
+    "d232675f_farmer",
+    "a76dfe56_farmer",
+    "425b6482_farmer",
+    "1e2ede43_farmer",
+    "ea4452e3_farmer",
+    "2f4bbf62_farmer",
+    "9351a585_farmer",
+    "b04b7e80_farmer",
+    "e34867b0_farmer",
+    "5abfb835_farmer",
+    "c4df658d_farmer",
+    "c8969fd0_farmer"
+   ],
+   "FepABcgKe3DezLCzCjKL": [
+    "cc5f8811_worker",
+    "d232675f_worker",
+    "a76dfe56_worker",
+    "425b6482_worker",
+    "1e2ede43_worker",
+    "8e37a8a4_worker",
+    "11706c19_worker",
+    "bc99a89a_worker",
+    "50ef8aee_worker",
+    "ab1359af_worker",
+    "44854617_worker",
+    "4d2c1cd7_worker"
+   ],
+   "Yvptkvs6tXKqDcN4VAje": [
+    "2e7d4263_woman",
+    "cc5f8811_woman",
+    "d232675f_woman",
+    "a76dfe56_woman",
+    "425b6482_woman",
+    "ea4452e3_woman",
+    "11706c19_woman",
+    "b04b7e80_woman",
+    "ab1359af_woman",
+    "c4df658d_woman",
+    "d129d752_woman",
+    "5e366f77_woman"
+   ],
+   "HZm0IkdIzNowtyehW8Cx": [
+    "cc5f8811_young_woman",
+    "d232675f_young_woman",
+    "a76dfe56_young_woman",
+    "425b6482_young_woman",
+    "1e2ede43_young_woman",
+    "8e37a8a4_young_woman",
+    "9351a585_young_woman",
+    "50ef8aee_young_woman",
+    "5abfb835_young_woman",
+    "44854617_young_woman",
+    "c8969fd0_young_woman",
+    "0d36a212_young_woman"
+   ],
+   "CUoWiGDMyOBFtnT5yAK6": [
+    "cc5f8811_country_woman",
+    "d232675f_country_woman",
+    "a76dfe56_country_woman",
+    "1e2ede43_country_woman",
+    "2f4bbf62_country_woman",
+    "bc99a89a_country_woman",
+    "e34867b0_country_woman",
+    "022b4824_country_woman",
+    "5d521a38_country_woman",
+    "4d2c1cd7_country_woman"
+   ]
+  }
  }
 }

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { h, kit } from './book.mjs';
 import { personOf } from './line-id.mjs';
 import { onAir } from './speech.mjs';
-import { peak, readWav, writeWav } from './wav.mjs';
+import { readWav, writeWav } from './wav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(here, '../../unreal/BonnieClyde');
 const IN = path.resolve(process.argv[2] || path.join(here, 'recordings')), OUT = path.resolve(process.argv[3] || path.join(GAME, 'SourceArt/audio/voices'));
@@ -17,7 +17,8 @@ const IN = path.resolve(process.argv[2] || path.join(here, 'recordings')), OUT =
 const IN_RATE = 48000, RATE = 32000;
 /** Values of loudness a second, for mouths. BCVoiceLines.h has the same number. */
 const LEVELS = 25;
-const TARGET = 10 ** (-19 / 20), TOP = .89;
+/** Loudness as ears hear it (BS.1770, over the whole line), and the highest peak. A first player heard the voices "at different volumes": the mean power of before let bright voices be 3 dB louder than dark ones. */
+const TARGET = -19.5, TOP = .89;
 /** Heard through a loudspeaker of the time. */
 const RADIO = new Set(['Radio announcer', 'Newsreel']);
 
@@ -37,6 +38,33 @@ function resample(a) {
   return o;
 }
 
+/** The K filter of BS.1770 at 48 kHz: a head in front of the ear, and nothing below 40 Hz. */
+function kWeighted(a) {
+  let x = a;
+  for (const [b0, b1, b2, a1, a2] of [[1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, .73248077421585], [1, -2, 1, -1.99004745483398, .99007225036621]]) {
+    const y = new Float64Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; }
+    x = y;
+  }
+  return x;
+}
+/** Loudness in LUFS, gated: pauses do not count. */
+function loudness(a) {
+  const y = kWeighted(a), n = Math.round(IN_RATE * .4), hop = Math.round(IN_RATE * .1), p = [], LK = v => -.691 + 10 * Math.log10(v + 1e-12);
+  const sum = new Float64Array(y.length + 1); for (let i = 0; i < y.length; i++) sum[i + 1] = sum[i] + y[i] * y[i];
+  if (y.length < n) p.push(sum[y.length] / n); else for (let i = 0; i + n <= y.length; i += hop) p.push((sum[i + n] - sum[i]) / n);
+  const mean = l => l.reduce((s, v) => s + v, 0) / Math.max(1, l.length), some = p.filter(v => LK(v) > -70), gate = LK(mean(some)) - 10;
+  return LK(mean(some.filter(v => LK(v) > gate)));
+}
+/** No sample above TOP: the few that are go down together with the three milliseconds around them, so nothing is cut off. */
+function limit(a) {
+  const step = 48, reach = 3, need = [];
+  for (let i = 0; i < a.length; i += step) { let m = 0; for (let k = i, e = Math.min(a.length, i + step); k < e; k++) m = Math.max(m, Math.abs(a[k])); need.push(Math.min(1, TOP / Math.max(m, 1e-9))); }
+  if (!need.some(v => v < 1)) return;
+  const low = need.map((_, i) => Math.min(...need.slice(Math.max(0, i - reach), i + reach + 1))), soft = low.map((_, i) => { const w = low.slice(Math.max(0, i - reach), i + reach + 1); return w.reduce((s, v) => s + v, 0) / w.length; });
+  for (let i = 0; i < a.length; i++) { const at = Math.max(0, i / step - .5), k = Math.min(soft.length - 1, Math.floor(at)), next = Math.min(soft.length - 1, k + 1); a[i] = Math.max(-TOP, Math.min(TOP, a[i] * (soft[k] + (soft[next] - soft[k]) * (at - k)))); }
+}
+
 /** Loudness in steps of a hundredth of a second. */
 function steps(a, rate, per) { const n = Math.round(rate / per), o = []; for (let i = 0; i < a.length; i += n) { let s = 0, e = Math.min(a.length, i + n); for (let k = i; k < e; k++) s += a[k] * a[k]; o.push(Math.sqrt(s / (e - i))); } return o; }
 
@@ -50,9 +78,8 @@ for (const l of side.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice
 // What was written after the last recording, from fifth-lines.mjs. The same rule.
 const FIFTH = path.join(here, 'recordings/fifth_lines.json'), fifth = fs.existsSync(FIFTH) ? JSON.parse(fs.readFileSync(FIFTH)) : { missions: [] };
 for (const l of fifth.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); if (!fifth.released || l.kind) street.add(l.file.slice(0, -4)); }
-// Cries when a car is taken or somebody is robbed, docs/voices-40.md.
-const CRIES = path.join(here, 'recordings/cries_lines.json');
-if (fs.existsSync(CRIES)) for (const l of JSON.parse(fs.readFileSync(CRIES)).lines) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); street.add(l.file.slice(0, -4)); }
+// Cries when a car is taken or somebody is robbed, and what the first player did not hear.
+for (const name of ['cries_lines.json', 'fill_lines.json'].map(n => path.join(here, 'recordings', n)).filter(fs.existsSync)) for (const l of JSON.parse(fs.readFileSync(name)).lines) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); street.add(l.file.slice(0, -4)); }
 // Without a single take only the table of the game is brought up to date.
 const TAKES = fs.existsSync(IN) && fs.readdirSync(IN).some(f => /^vo_.*\.wav$/.test(f));
 if (TAKES) fs.mkdirSync(OUT, { recursive: true });
@@ -72,10 +99,8 @@ for (const [id, line] of [...known].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
   if (first < 0 || loud < .01) { strange.push(id + ' is silent'); continue; }
   a = a.slice(Math.max(0, first * 480 - 1440), Math.min(a.length, (last + 1) * 480 + 3360));
   for (let i = 0; i < 240; i++) { a[i] *= i / 240; a[a.length - 1 - i] *= i / 240; }
-  // Loudness of the spoken parts. A whisper stays a little softer than a shout.
-  const spoken = steps(a, IN_RATE, 100).filter(v => v > .01), level = Math.sqrt(spoken.reduce((s, v) => s + v * v, 0) / Math.max(1, spoken.length));
-  const gain = Math.min((TARGET / level) ** .8, TOP / peak(a));
-  for (let i = 0; i < a.length; i++) a[i] *= gain;
+  // The same for everybody. How far away they stand, and whether they whisper, is heard all the same.
+  for (let pass = 0; pass < 2; pass++) { const gain = 10 ** ((TARGET - loudness(a)) / 20); for (let i = 0; i < a.length; i++) a[i] *= gain; limit(a); }
   const b = resample(a), mouth = steps(b, RATE, LEVELS), full = [...mouth].sort((x, y) => x - y)[Math.floor(mouth.length * .93)] || 1;
   writeWav(path.join(OUT, id + '.wav'), [b], RATE);
   const seconds = Math.round(b.length / RATE * 1000) / 1000;

@@ -1,5 +1,5 @@
 """From the modelled person to the files Unreal reads: UVs, baked textures, the shared skeleton, export and a check of the result.
-Writes SourceArt/cast/<id>/body.glb (body, head, hair, clothes, one skeleton) and SourceArt/cast/<id>/hat_<name>.glb (rigid, in the space of the `hat` bone). Contract: docs/unreal/character.md and people.md."""
+Writes SourceArt/cast/<id>/body.glb (body, head, hair, clothes, one skeleton) and SourceArt/cast/<id>/hat_<name>.glb (rigid, in the space of the `hat` bone). Contract: docs/unreal/character.md and people.md. Lighter versions: levels.py."""
 import bpy, math, os, sys, time, json, numpy as np, kit
 from mathutils import Matrix
 OUT = os.path.join(kit.ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'cast')
@@ -58,10 +58,18 @@ def keep(name, a, folder, srgb, quality=93):
     """writes the picture next to the build and loads it back, so that the export carries the small file"""
     h, w = a.shape[:2]; im = bpy.data.images.new(name, w, h, alpha=False); im.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; im.pixels.foreach_set(a.astype('f4').ravel()); im.file_format = 'JPEG'; im.filepath_raw = os.path.join(folder, name + '.jpg'); im.save(quality=quality); f = im.filepath_raw; bpy.data.images.remove(im); im = bpy.data.images.load(f); im.name = name; im.colorspace_settings.name = 'sRGB' if srgb else 'Non-Color'; return im
 
-def bake(o, matname, size, folder, sss=None, spec=.4):
+def relief_of(high, low, size):
+    """what the fine mesh shows and the light one has not, as a normal map for the light one (same layout)"""
+    s = bpy.context.scene; s.cycles.samples = 2; im = bpy.data.images.new('bake', size, size, alpha=False, float_buffer=False); im.colorspace_settings.name = 'Non-Color'; m = bpy.data.materials.new('light_'); m.use_nodes = True; n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; m.node_tree.nodes.active = n; low.data.materials.clear(); low.data.materials.append(m)
+    kit.select([high, low]); bpy.context.view_layer.objects.active = low; bpy.ops.object.bake(type='NORMAL', margin=max(4, size // 256), use_clear=True, use_selected_to_active=True, cage_extrusion=.0012, max_ray_distance=.0030); a = np.empty(size * size * 4, 'f4'); im.pixels.foreach_get(a); bpy.data.images.remove(im); bpy.data.materials.remove(m); return a.reshape(size, size, 4)
+
+def bake(o, matname, size, folder, sss=None, spec=.4, low=None):
     """replaces the painted materials of o by one with textures"""
-    t0 = time.time(); c = picture(o, 'color', size, 2); r = picture(o, 'rough', size, 2)[..., 0]; n = picture(o, 'normal', size, 2); orm = np.ones((size, size, 4), 'f4'); orm[..., 1] = r; orm[..., 2] = 0
-    base = o.name.replace('.', '_'); C, N, M = keep(base + '_color', c, folder, True), keep(base + '_normal', n, folder, False, 96), keep(base + '_orm', orm, folder, False); o.data.materials.clear(); m = bpy.data.materials.new(matname); m.use_nodes = True; t = m.node_tree; b = kit.principled(m); tx = []
+    t0 = time.time(); c = picture(o, 'color', size, 2); r = picture(o, 'rough', size, 2)[..., 0]; n = relief_of(o, low, size) if low else picture(o, 'normal', size, 2); orm = np.ones((size, size, 4), 'f4'); orm[..., 1] = r; orm[..., 2] = 0
+    base = o.name.replace('.', '_'); C, N, M = keep(base + '_color', c, folder, True), keep(base + '_normal', n, folder, False, 96), keep(base + '_orm', orm, folder, False); old = bpy.data.materials.get(matname)
+    if old: old.name = matname + '_painted'  # or the new one would be called .001
+    if low: q = o.name; bpy.data.objects.remove(o); o = low; o.name = o.data.name = q
+    o.data.materials.clear(); m = bpy.data.materials.new(matname); m.use_nodes = True; t = m.node_tree; b = kit.principled(m); tx = []
     for im in (C, N, M): q = t.nodes.new('ShaderNodeTexImage'); q.image = im; tx.append(q)
     t.links.new(tx[0].outputs[0], b.inputs['Base Color']); nm = t.nodes.new('ShaderNodeNormalMap'); t.links.new(tx[1].outputs[0], nm.inputs[1]); t.links.new(nm.outputs[0], b.inputs['Normal']); sp = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(tx[2].outputs[0], sp.inputs[0]); t.links.new(sp.outputs[1], b.inputs['Roughness']); t.links.new(sp.outputs[2], b.inputs['Metallic'])
     b.inputs['Specular IOR Level'].default_value = spec
@@ -94,18 +102,30 @@ def limit_weights(o, n=8):
 def export(who, p, parts, hats, scale=1.):
     """parts: name -> object. Textures at `scale` of their full size"""
     folder = os.path.join(kit.ROOT, '.tmp', 'cast', who); os.makedirs(folder, exist_ok=True); dst = os.path.join(OUT, who); os.makedirs(dst, exist_ok=True); arm = rig(p); arm.name = who; skin = ((1., .42, .25), .0012); t0 = time.time()
-    extra = parts.pop('_with_head')
-    for n, o in parts.items():
+    extra = parts.pop('_with_head'); near, far = parts.pop('_coarse'); import levels; levels.trim(parts, extra); names = list(parts)
+    for n in names:
+        o = parts[n]
         k = 'head' if n == 'head' else 'body' if n == 'body' else n.split('_')[-1]
         if n.startswith('hair'): continue
         if k in ('glasses', 'fur'): continue  # plain or see-through materials, nothing to bake
         if n != 'head': unwrap(o, n == 'body')
-        bake(o, {'head': 'skin_head', 'body': 'skin_hands', 'shirt': 'cotton_shirt', 'tie': 'silk_tie', 'shoes': 'leather_shoes', 'boots': 'leather_boots', 'belt': 'leather_belt', 'top': 'cloth_top', 'skirt': 'cloth_skirt', 'scarf': 'silk_scarf', 'stockings': 'nylon_stockings'}.get(k, 'wool_' + k), max(256, int(SIZE.get(k, 1024) * scale)), folder, skin if k in ('head', 'body') else None)
+        parts[n] = bake(o, {'head': 'skin_head', 'body': 'skin_hands', 'shirt': 'cotton_shirt', 'tie': 'silk_tie', 'shoes': 'leather_shoes', 'boots': 'leather_boots', 'belt': 'leather_belt', 'top': 'cloth_top', 'skirt': 'cloth_skirt', 'scarf': 'silk_scarf', 'stockings': 'nylon_stockings'}.get(k, 'wool_' + k), max(256, int(SIZE.get(k, 1024) * scale)), folder, skin if k in ('head', 'body') else None, low=near if n == 'head' else None)
+    light = levels.lighter(parts, extra, far)
     parts['head'] = join_keyed('head', [parts['head'], *extra])
     for n, o in parts.items():
         o.parent = arm; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = arm; limit_weights(o)
     f = os.path.join(dst, 'body.glb'); kit.select([arm, *parts.values()]); arg = dict(export_format='GLB', use_selection=True, export_yup=True, export_image_format='AUTO', export_cameras=False, export_lights=False)
     bpy.ops.export_scene.gltf(filepath=f, export_apply=False, export_animations=False, export_skins=True, export_morph=True, export_morph_normal=True, export_all_influences=True, export_def_bones=False, export_attributes=False, **arg); print('EXPORTED', os.path.relpath(f, kit.ROOT), os.path.getsize(f) // 1024, 'KB', kit.tris(parts.values()), 'tris')
     for n, o in hats.items():
-        unwrap(o, False); bake(o, 'felt_hat', max(256, int(SIZE['hat'] * scale)), folder); h = arm.data.bones['hat'].head_local; o.vertex_groups.clear(); o.data.transform(Matrix.Translation(-h)); o.name = o.data.name = n; g = os.path.join(dst, n + '.glb'); kit.select([o]); bpy.ops.export_scene.gltf(filepath=g, export_apply=False, export_animations=False, export_attributes=False, **arg); print('EXPORTED', os.path.relpath(g, kit.ROOT), os.path.getsize(g) // 1024, 'KB')
+        levels.fewer(o, levels.NEAR['hat']); unwrap(o, False); o = bake(o, 'felt_hat', max(256, int(SIZE['hat'] * scale)), folder); h = arm.data.bones['hat'].head_local; o.vertex_groups.clear(); o.data.transform(Matrix.Translation(-h)); o.name = o.data.name = n; g = os.path.join(dst, n + '.glb'); kit.select([o]); bpy.ops.export_scene.gltf(filepath=g, export_apply=False, export_animations=False, export_attributes=False, **arg); print('EXPORTED', os.path.relpath(g, kit.ROOT), os.path.getsize(g) // 1024, 'KB')
+    for lv, L in enumerate(light, 1):
+        for o in list(parts.values()): o.name = o.name + '_near' if not o.name.endswith('_near') else o.name
+        done = []
+        for n, bits in L.items():
+            keyed = any(o.data.shape_keys for o in bits)
+            if keyed: o = join_keyed(n, bits)
+            else: kit.select(bits); len(bits) > 1 and bpy.ops.object.join(); o = bits[0]; o.name = o.data.name = n
+            o.parent = arm; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = arm; limit_weights(o); done.append(o)
+        d = os.path.join(OUT + '_lod', who); os.makedirs(d, exist_ok=True); g = os.path.join(d, f'lod{lv}.glb'); kit.select([arm, *done]); bpy.ops.export_scene.gltf(filepath=g, export_apply=False, export_animations=False, export_skins=True, export_morph=True, export_morph_normal=True, export_all_influences=True, export_def_bones=False, export_attributes=False, **{**arg, 'export_image_format': 'NONE'}); print('EXPORTED', os.path.relpath(g, kit.ROOT), os.path.getsize(g) // 1024, 'KB', kit.tris(done), 'tris')
+        for o in done: bpy.data.objects.remove(o)
     print('finished in', round(time.time() - t0), 's'); return arm

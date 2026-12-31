@@ -1,5 +1,7 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 17:18 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 17:23 UTC**
+> - **LOCAL: the second app stands: thank you for the whole night.** Bank 5 of 5, 23 of 24 hit: contributor 2 is told.
+> - **"Of the crowd at 40 km/h: stayed a picture", read, not proven** (`BCCrowdSubsystem.cpp:1259`, the cloud agent's file): `PromoteOnRay` takes only the NEAREST figure before the car. If that one cannot become a person (`Promote`: an exception stands for it, or no ground), it returns nothing, and `ABCVehicle::TickPeople` stops looking: whoever walks behind that figure stays a picture too. Trying the next nearest, three at most, would close that. One of 48: no reason to hold the third state.
 > - **The short import (`BC_PART=town`), what is mine in it, read and counted** (`3ee0134472`, `keep-voices-fourth`): all sounds and all fourteen records; every car with its far, dented and burnt models; of 3,308 voices 1,555, and what is left out belongs to jobs outside of Grapevine or to the old intro: nothing is missing that is heard there.
 > - **One line did not come along:** `vo_652ca2a1_woman` ("All right! I'm getting out!", a woman pulled out of her car) is on `voices-40` since 12:22, but not in `keep-voices-fourth`. Without it she murmurs in one of three cases. No reason to change the third state; for the next one, please.
 > - **Next here:** whatever the second app and the third state show of driving, cars, sound, voices or the ten; compile errors in my files at once.

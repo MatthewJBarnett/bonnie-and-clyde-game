@@ -581,6 +581,7 @@ bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVec
 	// By the kind of object: the hull of a car blocks the channel as well, and its roof would pass for a floor.
 	if (!World->LineTraceSingleByObjectType(Floor, At + FVector(0.0, 0.0, 200.0), At - FVector(0.0, 0.0, 400.0), FCollisionObjectQueryParams(ECC_WorldStatic)) || Floor.bStartPenetrating || Floor.ImpactNormal.Z < 0.85)
 	{
+		UE_CLOG(OutStreetCars != nullptr, LogBCVehicles, Log, TEXT("%s cannot stand where it stood: no level ground (%s)"), *Model.ToString(), *GetNameSafe(Floor.GetActor()));
 		return false;
 	}
 	OutFloor = Floor.ImpactPoint;
@@ -590,10 +591,13 @@ bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVec
 	const bool bRoad = Map && Map->IsReady() && Map->FindNearestRoad(OutFloor, 1500.f, Road) && Road.Distance < Road.HalfWidth;
 	if (Map && Map->IsReady() && !bRoad && OutFloor.Z - Map->GetGroundHeight(OutFloor.X, OutFloor.Y) > 45.0)
 	{
+		UE_CLOG(OutStreetCars != nullptr, LogBCVehicles, Log, TEXT("%s cannot stand where it stood: %.0f cm above the ground, as on a porch"), *Model.ToString(), OutFloor.Z - Map->GetGroundHeight(OutFloor.X, OutFloor.Y));
 		return false;
 	}
 	const FBCVehicleSpec& Spec = FBCVehicleSpec::Find(Model);
-	const FVector Half = Spec.Chassis.GetExtent() + FVector(15.0, 15.0, 0.0);
+	// A new place needs air around it. Its own does not: whoever parks with the bumper against a wall or a pole finds the car there again.
+	const double Air = OutStreetCars ? -15.0 : 15.0;
+	const FVector Half = Spec.Chassis.GetExtent() + FVector(Air, Air, 0.0);
 	// Above the kerb and the slope of the street, below the roof.
 	const FVector Middle = OutFloor + Place.GetRotation().RotateVector(FVector(Spec.Chassis.GetCenter().X, Spec.Chassis.GetCenter().Y, 0.0)) + FVector(0.0, 0.0, 105.0);
 	TArray<FOverlapResult> Found;
@@ -617,6 +621,7 @@ bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVec
 			OutStreetCars->AddUnique(Car);
 			continue;
 		}
+		UE_CLOG(OutStreetCars != nullptr, LogBCVehicles, Log, TEXT("%s cannot stand where it stood: %s (%s) is in the way"), *Model.ToString(), *GetNameSafe(There), *GetNameSafe(One.GetComponent()));
 		return false;
 	}
 	return true;

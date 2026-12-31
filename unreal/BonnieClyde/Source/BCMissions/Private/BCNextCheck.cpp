@@ -2983,7 +2983,22 @@ FBCNextCheck::EResult FBCNextCheck::Save()
 			Own.Model = TEXT("ford_v8_b400");
 			Own.Owner = TEXT("player");
 			Own.Fuel = 0.37f;
-			Own.Transform = FTransform(FRotator(0.0, Me()->GetActorRotation().Yaw, 0.0), Me()->GetActorLocation() + Me()->GetActorForwardVector() * 700.0 - FVector(0.0, 0.0, 80.0));
+			// On the street, where there is room. Seven metres ahead of a new game is the porch of the store, and from there loading rightly takes it to the kerb.
+			FVector Street = Me()->GetActorLocation();
+			float Yaw = 0.f;
+			BCMissionWorld::Ground(World(), Street, EBCPlaceSlot::Road, Yaw, true);
+			const FRotator Way(0.0, Yaw, 0.0);
+			for (int32 Step = 0; Step < 9; ++Step)
+			{
+				FVector Try = Street + Way.Vector() * ((Step + 1) / 2 * (Step % 2 == 0 ? 500.0 : -500.0));
+				float Turn = Yaw;
+				BCMissionWorld::Ground(World(), Try, EBCPlaceSlot::Road, Turn, true);
+				Own.Transform = FTransform(FRotator(0.0, Turn, 0.0), Try + FVector(0.0, 0.0, 10.0));
+				if (!World()->OverlapBlockingTestByChannel(Try + FVector(0.0, 0.0, 105.0), Own.Transform.GetRotation(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(270.0, 110.0, 60.0))))
+				{
+					break;
+				}
+			}
 			Car = Vehicles->SpawnVehicle(Own);
 		}
 		if (UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World()); Things && Car.IsValid())

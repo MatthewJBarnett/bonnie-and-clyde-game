@@ -227,12 +227,16 @@ def _strip(ax, ay, bx, by, half):
 # Trades of single lots, where the generator's choice is wrong. The business blocks are dealt in tools/worldgen/towns.py (CORE).
 # docs/HISTORY.md, "Places": there was no oil west of Dallas, so what stands on those lots pumps water.
 KIND_OF = {'country_oil_derrick_%s' % n: 'windmill' for n in ('017', '021', '024', '085', '097', '182')}
+# Gibsland had thirteen feed stores in one village.
+KIND_OF.update(gibsland_main_street_008='hardware', gibsland_main_street_020='drygoods', gibsland_church_street_002='doctor_office', gibsland_church_street_005='sawmill_office', gibsland_church_street_010='livery', gibsland_depot_lane_004='cotton_house')
 # Lots that history needs otherwise than the generator dealt them: metres on the map (x east, z south). None: the ground has gone to the neighbour.
 CHANGED = {
     # The Magnolia Building takes the corner of Akard and Commerce Street and the lot beside it.
     'dallas_akard_street_038': dict(kind='magnolia', x=146.2, z=779.65, w=37.2, d=20.9, floors=3),
     'dallas_akard_street_039': None,
     # The county courthouse of 1926 at the middle crossing of Boise City. It stood in a square of its own; ours has the corner and the empty ground beside it.
+    # The Connor Hotel, the pride of Joplin, at Fourth and Main.
+    'joplin_main_street_027': dict(kind='connor', floors=8),
     'boise_city_main_street_013': dict(kind='county_courthouse', z=-1028.0, w=25.0, floors=2),
 }
 # Things without ground of their own in lots.json: the terrain stays as it is, they stand on what is there. id: kind, x, z, yaw (0 looks north), width, depth, town.
@@ -250,6 +254,10 @@ SITES = {
     'kilgore_well_10': ('kilgore_well', 996, 738, 0, 16.0, 16.0, 'kilgore'),
     'kilgore_well_11': ('kilgore_well', 1024, 737, 180, 16.0, 16.0, 'kilgore'),
     'kilgore_well_12': ('kilgore_well', 1001, 917, 270, 16.0, 16.0, 'kilgore'),
+    # The smallest jail in the game, of 1909, and the depot of the Cotton Belt, by which Grapevine lived.
+    'grapevine_calaboose': ('calaboose', -622, 80, 0, 4.0, 5.5, 'grapevine'), 'grapevine_depot': ('cotton_belt', -612, 104, 0, 76.0, 36.0, 'grapevine'),
+    # Two railroads crossed at Gibsland and made the town.
+    'gibsland_depot': ('rail_crossing', 1663, 1562, 0, 76.0, 76.0, 'gibsland'),
     'kilgore_flare_01': ('gas_flare', 896, 772, 0, 8.0, 8.0, 'kilgore'), 'kilgore_flare_02': ('gas_flare', 1052, 846, 0, 8.0, 8.0, 'kilgore'),
     'kilgore_tanks_01': ('oil_yard', 902, 748, 90, 14.0, 10.0, 'kilgore'), 'kilgore_tanks_02': ('oil_yard', 1050, 898, 90, 14.0, 10.0, 'kilgore'),
 }

@@ -11,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
 namespace
@@ -433,6 +434,45 @@ void UBCInteractorComponent::ChooseOption(int32 Index)
 	Begin(Index);
 }
 
+void UBCInteractorComponent::ShowOtherCar()
+{
+	const APawn* Person = GetPerson();
+	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+	TArray<APawn*> Cars;
+	if (Vehicles)
+	{
+		Vehicles->GetVehicles(Cars);
+	}
+	const APawn* Best = nullptr;
+	double Nearest = FMath::Square(20000.0);
+	for (const APawn* Item : Cars)
+	{
+		const IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Item);
+		FBCVehicleReadout Readout;
+		if (!Car || !Person || Item == View.Target.Actor || Car->GetNumSeats() < 2 || Car->GetOccupant(0) || Car->GetSeatPhase(0) != EBCSeatPhase::Free)
+		{
+			continue;
+		}
+		Car->GetReadout(Readout);
+		const double Away = FVector::DistSquared(Item->GetActorLocation(), Person->GetActorLocation());
+		if (!Readout.bWrecked && Away < Nearest)
+		{
+			Nearest = Away;
+			Best = Item;
+		}
+	}
+	UBCUIServiceBase* Screen = Best ? UBCUIServiceBase::Get(GetController()) : nullptr;
+	if (Screen)
+	{
+		Screen->SetWaypoint(Best->GetActorLocation());
+		Tell(FText::FromString(FString::Printf(TEXT("The nearest empty car is %.0f yards away. The flag on the map shows where it stands. It may belong to somebody."), FMath::Sqrt(Nearest) / 91.44)), false);
+	}
+	else
+	{
+		Tell(FText::FromString(TEXT("There is no empty car near here.")), true);
+	}
+}
+
 void UBCInteractorComponent::Begin(int32 Index)
 {
 	if (!View.Options.IsValidIndex(Index) || Pending != 0)
@@ -453,6 +493,12 @@ void UBCInteractorComponent::Begin(int32 Index)
 		{
 			Vehicles->RequestEnter(Cast<APawn>(View.Target.Actor.Get()), Option.Payload);
 		}
+		return;
+	}
+	if (Option.Action == TEXT("other_car"))
+	{
+		bLatched = false;
+		ShowOtherCar();
 		return;
 	}
 	if (Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door"))

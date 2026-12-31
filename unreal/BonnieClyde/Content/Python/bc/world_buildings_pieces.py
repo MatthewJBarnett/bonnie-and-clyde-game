@@ -1661,6 +1661,8 @@ def outdoors(props, wires, cat, seed):
             # bc/brands.py builds the boards with what is on them.
             continue
         thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'mud_ground', 'pipe_line', 'bucket', 'spittoon', 'log_firewood'))
+        if p.get('pitch'):
+            o.rows[-1]['pitch'] = p['pitch']
         a = math.radians(p['yaw'])
         if p['n'] == 'street_lamp':
             name = o.rows[-1]['m'].partition(':')[2]

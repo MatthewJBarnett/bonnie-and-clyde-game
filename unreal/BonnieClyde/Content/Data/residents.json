@@ -824,7 +824,7 @@
   ],
   "relations": {
    "harlan_whitlock": {
-    "kind": "his protector, pays him",
+    "kind": "owes him two houses, cannot say no to him",
     "feel": 45
    },
    "walt_dunning": {
@@ -2414,7 +2414,7 @@
     "feel": 15
    },
    "roy_teller": {
-    "kind": "pays him for protection",
+    "kind": "owes him two houses and does what he says",
     "feel": 25
    },
    "silas_crane": {

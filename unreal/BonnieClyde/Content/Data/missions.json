@@ -31382,7 +31382,7 @@
     "radius": 14,
     "checkpoint": true,
     "music": "town",
-    "objective": "Drive to Sol Adler's pawn shop in Deep Ellum before Captain Teller begins his round",
+    "objective": "Captain Teller always begins his round at Sol Adler's pawn shop in Deep Ellum. Drive there",
     "spawn": [
      {
       "key": "sol_tue",
@@ -119921,7 +119921,7 @@
       "face": {
        "spawn": "deputy_cobb"
       },
-      "clip": "fire"
+      "clip": "point"
      },
      {
       "key": "clyde",
@@ -119938,7 +119938,7 @@
       "face": {
        "spawn": "sheriff"
       },
-      "clip": "fire"
+      "clip": "point"
      }
     ]
    },

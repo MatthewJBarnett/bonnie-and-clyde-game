@@ -1891,7 +1891,7 @@ void ABCCharacter::ResolveSeat()
 	ActiveSeat.Vehicle = Parent;
 	ActiveSeat.Index = static_cast<uint8>(Index);
 	const EBCSeatRole Role = Vehicle->GetSeatRole(Index);
-	ActiveSeat.Pose = Role == EBCSeatRole::Driver ? EBCSeatPose::Drive : IsAimingNow() ? EBCSeatPose::LeanOut : EBCSeatPose::Passenger;
+	ActiveSeat.Pose = Role == EBCSeatRole::Driver ? EBCSeatPose::Drive : Role == EBCSeatRole::RunningBoard ? EBCSeatPose::Stand : IsAimingNow() ? EBCSeatPose::LeanOut : EBCSeatPose::Passenger;
 }
 
 // ---------------------------------------------------------------- look

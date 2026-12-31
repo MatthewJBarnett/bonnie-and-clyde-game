@@ -300,6 +300,8 @@ void ABCPlayerController::UpdateContexts()
 		bContextsReady = true;
 		Keys->SetContextActive(Local, BCInput::ContextCommon, true);
 		Keys->SetContextActive(Local, BCInput::ContextWeapon, true);
+		// Left over when the last world ended in the middle of a scene.
+		Keys->SetContextActive(Local, BCInput::ContextScene, false);
 	}
 	else if (bInCar == bVehicleContext)
 	{

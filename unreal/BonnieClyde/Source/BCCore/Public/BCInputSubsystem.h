@@ -71,6 +71,8 @@ namespace BCInput
 	inline const FName MenuBack = TEXT("MenuBack");
 	inline const FName MenuPrevious = TEXT("MenuPrevious");
 	inline const FName MenuNext = TEXT("MenuNext");
+	/** Back in front of the camera, for a friend who walks about beside a scene. */
+	inline const FName WatchScene = TEXT("WatchScene");
 
 	// Mapping contexts
 	inline const FName ContextCommon = TEXT("Common");
@@ -78,6 +80,8 @@ namespace BCInput
 	inline const FName ContextWeapon = TEXT("Weapon");
 	inline const FName ContextVehicle = TEXT("Vehicle");
 	inline const FName ContextMenu = TEXT("Menu");
+	/** Beside a scene: takes the place of the weapons. */
+	inline const FName ContextScene = TEXT("Scene");
 }
 
 /** One key the player changed. Stored in the user's settings file. */

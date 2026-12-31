@@ -66,10 +66,10 @@ void UBCMissionPlayerComponent::BindKeys()
 	{
 		Input->BindAction(Back, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepOut);
 	}
-	// While walking the menu keys are asleep. Pointing at something does no harm.
-	if (const UInputAction* Point = Keys->GetAction(BCInput::Ping))
+	// While walking the menu keys are asleep. UBCMissionCinema wakes this one.
+	if (const UInputAction* Watch = Keys->GetAction(BCInput::WatchScene))
 	{
-		Input->BindAction(Point, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepBack);
+		Input->BindAction(Watch, ETriggerEvent::Started, this, &UBCMissionPlayerComponent::OnStepBack);
 	}
 }
 

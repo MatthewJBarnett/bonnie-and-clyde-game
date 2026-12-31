@@ -108,6 +108,7 @@ void UBCMissionCinema::Tick(float DeltaTime)
 		if (const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(World))
 		{
 			Keys->SetContextActive(Player->GetLocalPlayer(), BCInput::ContextWeapon, !bBeside);
+			Keys->SetContextActive(Player->GetLocalPlayer(), BCInput::ContextScene, bBeside);
 		}
 	}
 

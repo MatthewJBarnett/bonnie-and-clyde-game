@@ -250,7 +250,8 @@ namespace
 				{ TEXT("MenuAccept"), TEXT("Choose") },
 				{ TEXT("MenuBack"), TEXT("Back") },
 				{ TEXT("MenuPrevious"), TEXT("Page before") },
-				{ TEXT("MenuNext"), TEXT("Next page") } };
+				{ TEXT("MenuNext"), TEXT("Next page") },
+				{ TEXT("WatchScene"), TEXT("Watch the scene again") } };
 			if (const FString* Found = Plain.Find(Binding))
 			{
 				return *Found;
@@ -325,7 +326,7 @@ namespace
 				if (Binding.Context != Section)
 				{
 					Section = Binding.Context;
-					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : TEXT("At all times");
+					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : Section == BCInput::ContextScene ? TEXT("Beside a scene") : TEXT("At all times");
 					List->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
 				}
 				const FName Key(*FString::Printf(TEXT("key%d"), Index));

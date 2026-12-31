@@ -19,8 +19,9 @@ case "$MAIN" in "$NIGHT"/*) echo "Please start this from the ordinary checkout, 
 WANTED="${*:-$PARTS}"
 for part in $WANTED; do case " $PARTS " in *" $part "*) ;; *) echo "There is no part $part. There are: $PARTS"; exit 2 ;; esac; done
 if [ -e "$NIGHT" ] && [ ! -f "$NIGHT/.bonnie-night" ]; then echo "$NIGHT is there already and was not made by this script. Set NIGHT to another folder."; exit 2; fi
-if pgrep -f 'Scripts/(second_mac|by_time|world|check_next|measure_new)\.sh' >/dev/null || pgrep -f 'UnrealEditor.*BonnieClyde.uproject' >/dev/null; then
-	echo "Something still builds, or Unreal is open. Please start this again when it has ended."; exit 2
+OTHERS="$(pgrep -f 'Scripts/(second_mac|by_time|world|check_next|measure_new|night)\.sh|UnrealEditor.*BonnieClyde.uproject' | grep -vx "$$" | head -n 1)"
+if [ -n "$OTHERS" ]; then
+	echo "Something still builds, or Unreal is open: $(ps -o command= -p "$OTHERS" | cut -c1-120). Please start this again when it has ended."; exit 2
 fi
 export UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 [ -d "$UE_ROOT" ] || { echo "Unreal was not found. Set UE_ROOT."; exit 2; }
@@ -30,7 +31,7 @@ touch "$NIGHT/.bonnie-night"; SUMMARY="$BACK/summary.txt"
 command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 
 # ---------------------------------------------------------------- helpers
-clean() { sed -e "s#$HOME#~#g" -e "s#$(id -un)#user#g" -e "s#$(hostname -s 2>/dev/null || echo no-such-host)#computer#g"; }
+clean() { sed -e "s#$NIGHT#night#g" -e "s#$HOME#~#g" -e "s#$(id -un)#user#g" -e "s#$(hostname -s 2>/dev/null || echo no-such-host)#computer#g"; }
 free_gb() { df -g "$NIGHT" 2>/dev/null | awk 'NR==2 {print $4}'; }
 aside() { [ ! -e "$1" ] || { mkdir -p "$NIGHT/aside" && mv "$1" "$NIGHT/aside/$(basename "$1")_$(date +%s)_$RANDOM"; }; }
 stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one" "$2"; done; kill "-$2" "$1" 2>/dev/null; }

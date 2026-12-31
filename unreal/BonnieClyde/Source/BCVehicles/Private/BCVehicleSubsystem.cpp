@@ -22,6 +22,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Misc/PackageName.h"
 
 UBCVehicleSubsystem* UBCVehicleSubsystem::Get(const UObject* WorldContext)
@@ -571,6 +572,70 @@ APawn* UBCVehicleSubsystem::SpawnVehicle(const FBCVehicleSpawn& Spawn)
 	return Vehicle;
 }
 
+bool UBCVehicleSubsystem::IsFreePlace(const FTransform& Place, FName Model, FVector& OutFloor) const
+{
+	const UWorld* World = GetWorld();
+	const FVector At = Place.GetLocation();
+	FHitResult Floor;
+	if (!World->LineTraceSingleByChannel(Floor, At + FVector(0.0, 0.0, 200.0), At - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) || Floor.bStartPenetrating || Floor.ImpactNormal.Z < 0.85)
+	{
+		return false;
+	}
+	OutFloor = Floor.ImpactPoint;
+	// The boards of a porch are half a metre and more above the ground. Bridges are floors too, so on a road any height will do.
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+	FBCRoadPoint Road;
+	const bool bRoad = Map && Map->IsReady() && Map->FindNearestRoad(OutFloor, 1500.f, Road) && Road.Distance < Road.HalfWidth;
+	if (Map && Map->IsReady() && !bRoad && OutFloor.Z - Map->GetGroundHeight(OutFloor.X, OutFloor.Y) > 45.0)
+	{
+		return false;
+	}
+	const FBCVehicleSpec& Spec = FBCVehicleSpec::Find(Model);
+	const FVector Half = Spec.Chassis.GetExtent() + FVector(15.0, 15.0, 0.0);
+	// Above the kerb and the slope of the street, below the roof.
+	const FVector Middle = OutFloor + Place.GetRotation().RotateVector(FVector(Spec.Chassis.GetCenter().X, Spec.Chassis.GetCenter().Y, 0.0)) + FVector(0.0, 0.0, 105.0);
+	return !World->OverlapBlockingTestByChannel(Middle, Place.GetRotation(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(Half.X, Half.Y, 60.0)));
+}
+
+FTransform UBCVehicleSubsystem::FindFreePlace(const FTransform& Wanted, FName Model) const
+{
+	FVector Floor;
+	if (IsFreePlace(Wanted, Model, Floor))
+	{
+		return Wanted;
+	}
+	// Somebody else stands there by now, or it was a porch: two cars in one place throw each other onto the next roof. So to the kerb, as near as there is room, the way the traffic goes on that side.
+	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(GetWorld());
+	const FVector At = Wanted.GetLocation();
+	FBCRoadPoint Near;
+	if (Map && Map->IsReady() && Map->FindNearestRoad(At, 6000.f, Near))
+	{
+		const FVector Ahead = Near.Direction.GetSafeNormal2D();
+		const double Mine = FVector::DotProduct(At - Near.Position, FVector(-Ahead.Y, Ahead.X, 0.0)) >= 0.0 ? 1.0 : -1.0;
+		for (int32 Step = 0; Step < 26; ++Step)
+		{
+			const double Along = ((Step / 2 + 1) / 2) * 620.0 * (Step / 2 % 2 == 0 ? 1.0 : -1.0);
+			FBCRoadPoint Here;
+			if (!Map->FindNearestRoad(Near.Position + Ahead * Along, 1500.f, Here) || Here.Name != Near.Name)
+			{
+				// The mouth of another street.
+				continue;
+			}
+			FVector Way = Here.Direction.GetSafeNormal2D();
+			Way = FVector::DotProduct(Way, Ahead) < 0.0 ? -Way : Way;
+			const double Side = Step % 2 == 0 ? Mine : -Mine;
+			const FTransform Kerb((Way * Side).ToOrientationQuat(), Here.Position + FVector(-Way.Y, Way.X, 0.0) * Side * FMath::Max(0.0, Here.HalfWidth - 110.0));
+			if (IsFreePlace(Kerb, Model, Floor))
+			{
+				UE_LOG(LogBCVehicles, Log, TEXT("No room for %s where it stood: %.0f m on, at the kerb."), *Model.ToString(), FVector::Dist2D(At, Floor) / 100.0);
+				return FTransform(Kerb.GetRotation(), Floor);
+			}
+		}
+	}
+	UE_LOG(LogBCVehicles, Warning, TEXT("No room for %s within 40 m of where it stood. It is put there all the same."), *Model.ToString());
+	return Wanted;
+}
+
 APawn* UBCVehicleSubsystem::RestoreVehicle(const FBCVehicleRecord& Record)
 {
 	UWorld* World = GetWorld();
@@ -578,7 +643,7 @@ APawn* UBCVehicleSubsystem::RestoreVehicle(const FBCVehicleRecord& Record)
 	{
 		return nullptr;
 	}
-	FTransform Pose = Record.Transform;
+	FTransform Pose = FindFreePlace(Record.Transform, Record.Model);
 	Pose.SetScale3D(FVector::OneVector);
 	Pose.AddToTranslation(FVector(0, 0, 8));
 	ABCVehicle* Vehicle = World->SpawnActorDeferred<ABCVehicle>(ABCVehicle::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);

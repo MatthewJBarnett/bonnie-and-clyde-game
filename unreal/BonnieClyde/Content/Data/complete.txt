@@ -4,9 +4,14 @@
 materials|2|Materials|Materials/MPC_BC_World.uasset|1
 materials|2|Materials|Materials/M_BC_Surface.uasset|1
 materials|2|Materials|Materials/M_BC_Garment.uasset|1
+materials|2|Materials|Materials/M_BC_Glass.uasset|1
+materials|2|Materials|Materials/M_BC_Foliage.uasset|1
 import_art|46|Buildings and cars|Art/*/DA_*.uasset|500
 import_art|46|Buildings and cars|Art/vehicles/DA_*.uasset|10
 environment|1|Sky and weather|Environment/MPC_Environment.uasset|1
+environment|1|Sky and weather|Environment/M_Sky.uasset|1
+environment|1|Sky and weather|Environment/M_Clouds.uasset|1
+environment|1|Sky and weather|Environment/M_Stars.uasset|1
 slice|5|The town|Slice/L_Grapevine.umap|1
 characters|56|People|Characters/DA_AnimSet.uasset|1
 characters|56|People|Characters/DA_Body_clyde.uasset|1

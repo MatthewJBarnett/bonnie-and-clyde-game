@@ -8,7 +8,7 @@ import os
 
 import unreal
 
-from bc import emptying
+from bc import compiled, emptying
 
 EAL = unreal.EditorAssetLibrary
 MODELS = ['wreath', 'notice', 'window_lamp']
@@ -104,7 +104,7 @@ def poster_material():
     mel.connect_material_expressions(uv, '', edge, 'UV')
     mel.connect_material_expressions(torn, '', edge, 'Torn')
     mel.connect_material_property(edge, '', unreal.MaterialProperty.MP_OPACITY_MASK)
-    mel.recompile_material(material)
+    compiled.material(material)
     EAL.save_loaded_asset(material)
 
 

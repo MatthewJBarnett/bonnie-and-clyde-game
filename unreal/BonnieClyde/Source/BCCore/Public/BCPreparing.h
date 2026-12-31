@@ -38,8 +38,12 @@ public:
 	bool Step(APlayerController& Player);
 	/** Gives the camera back. */
 	void Finish(APlayerController* Player);
-	/** "Preparing the town: 312 of 1,400". The second number grows while new things come into view. */
+	/** "Preparing the town: 312 of 1,400", and as soon as that can be said "Preparing the town, about 4 minutes". */
 	const FString& GetText() const { return Text; }
+	/** 0 to 1, for the bar. Never goes back. */
+	float GetShare() const { return Share; }
+	/** Nothing is being made at the moment, or something hangs. Whoever skips before that plays in a town without a sky and with a jerk at every corner. */
+	bool MaySkip() const { return Waiting == 0 || Hung > 1; }
 
 private:
 	void Choose(const APlayerController& Player);
@@ -66,4 +70,10 @@ private:
 	/** Everything that was still to do, and the last time that this number changed. */
 	int32 Rest = 0;
 	double Moved = 0.0;
+	float Share = 0.f;
+	/** Places that were left although something was still to be made there. */
+	int32 Hung = 0;
+	/** Seconds for the rest as said last, and when. */
+	double Left = 0.0;
+	double Said = 0.0;
 };

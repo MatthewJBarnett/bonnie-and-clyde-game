@@ -9,7 +9,7 @@
 // The day is the one the small game begins on ([TownGame] FirstDay in DefaultGame.ini). If the calendar ever begins on another one the scene stays away: change both.
 import {shot,cut,act} from './_story_kit.js';
 const STREET='grapevine_bank',KNUCKLES='giver_bk_grapevine';
-const BANK={x:-709.6,z:61.5},THEM={x:-676.6,z:71.95},CORNER={x:-694.7,z:76};
+const BANK={x:-709.6,z:61.5},THEM={x:-676.6,z:72.15},CORNER={x:-694.7,z:76};
 export default [{id:'gv_opening',title:'Grapevine, Texas',kind:'side',theme:'opening',date:'29 May 1933',giver:null,quiet:true,requires:{missions:[],flags:{},afterDay:454},
  blurb:'Knuckles Doyle has a job in Grapevine. He is waiting on Main Street.',
  stages:[
@@ -18,8 +18,8 @@ export default [{id:'gv_opening',title:'Grapevine, Texas',kind:'side',theme:'ope
    shot(THEM,[-2.8,1.5,-.2],THEM,5,`clyde: How much do we have left?
      > any
     bonnie: Twelve dollars.
-     > any`,{near:STREET,to:[.1,0,.1],lookUp:1.23,fov:24}),
+     > any`,{near:STREET,to:[.1,0,.1],lookUp:1.15,fov:24}),
    {...shot('@player',[-3.1,1.9,-1.2],'@'+KNUCKLES,4,`clyde: Then let's hear what Knuckles wants.
      > any`,{near:STREET,fov:5.9}),act:{key:KNUCKLES,clip:'nod'}}],
-   {place:[act('player',{x:-676.9,z:71.7},{x:-673.9,z:71.4}),act('partner',{x:-676.05,z:72.4},{x:-673.1,z:72.1}),act(KNUCKLES,CORNER,'player','idle')]})],
+   {place:[act('player',{x:-676.9,z:71.7},{x:-673.9,z:71.4}),act('partner',{x:-676.25,z:72.4},{x:-673.35,z:71.67}),act(KNUCKLES,CORNER,'player','idle')]})],
  rewards:{money:0}}];

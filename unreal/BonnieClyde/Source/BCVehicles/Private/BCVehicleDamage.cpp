@@ -27,6 +27,8 @@ namespace
 {
 	/** An empty car switches itself off. Long enough to run into a store and back. */
 	constexpr float IdleSeconds = 60.f;
+	/** Seconds between two looks at the ground under a car. Together with the way through the ground it stays under half a second. */
+	constexpr float GGroundEvery = 0.1f;
 
 	int16 ToShort(double Value)
 	{
@@ -1379,7 +1381,7 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 
 	GoodGround.Watch(DeltaSeconds);
 	GroundTimer += DeltaSeconds;
-	if (GroundTimer > 0.25f)
+	if (GroundTimer > GGroundEvery)
 	{
 		GroundTimer = 0.f;
 		WatchGround();
@@ -1412,7 +1414,7 @@ void ABCVehicle::WatchGround()
 	if (Mode == EBCVehicleMode::Frozen)
 	{
 		// Held because there is no road under it. When that does not come, it is a hole.
-		NoGroundFor = HasOccupants() && !HasGround() ? NoGroundFor + 0.25f : 0.f;
+		NoGroundFor = HasOccupants() && !HasGround() ? NoGroundFor + GGroundEvery : 0.f;
 		const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
 		// Nobody sees a car of the computer leap to another place.
 		if (NoGroundFor < 8.f || (bComputer && Service && (Service->IsPlayerWithin(GetActorLocation(), 25000.f) || Service->IsLookedAt(GetActorLocation()))))
@@ -1420,7 +1422,7 @@ void ABCVehicle::WatchGround()
 			return;
 		}
 	}
-	else if ((!HasOccupants() && GetLastDriver().IsNone()) || !BCGroundRescue::IsLost(GetWorld(), GetActorLocation()))
+	else if ((!HasOccupants() && GetLastDriver().IsNone()) || !BCGroundRescue::IsLost(GetWorld(), GetActorLocation(), 60.0))
 	{
 		NoGroundFor = 0.f;
 		if (HasOccupants() && GetActorUpVector().Z > 0.8 && BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 40.0, 80.0, this))

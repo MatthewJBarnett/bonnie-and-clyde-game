@@ -2,7 +2,7 @@
 SourceArt/effects/T_FX_flame.png and T_FX_smoke.png come from assets-src/environment/fire_sheet.py. Without them bc/vehicles.py and bc/combat.py draw their old puffs."""
 import os
 import unreal
-from bc import emptying, materials
+from bc import compiled, emptying, materials
 
 FOLDER = '/Game/Generated/Effects'
 MEL = unreal.MaterialEditingLibrary
@@ -139,7 +139,7 @@ def flame(path, seed, life, opacity, seconds):
     k = w.shader(FLAME, 4, Sheet=w.picture(texture), UV=w.node('TextureCoordinate'), Seed=w.number(seed), Life=w.number(life), Opacity=w.number(opacity), Seconds=w.number(seconds), Eye=w.eye(), Soft=w.soft(18))
     MEL.connect_material_property(w.part(k, True), '', MP.MP_EMISSIVE_COLOR)
     MEL.connect_material_property(w.part(k, False), '', MP.MP_OPACITY)
-    MEL.recompile_material(m)
+    compiled.material(m)
     unreal.EditorAssetLibrary.save_loaded_asset(m, False)
     return m
 
@@ -175,6 +175,6 @@ def smoke(path):
     MEL.connect_material_property(w.part(k, True), '', MP.MP_EMISSIVE_COLOR)
     MEL.connect_material_property(out, '', MP.MP_OPACITY)
     MEL.connect_material_property(w.node('Constant', r=1.0), '', MP.MP_ROUGHNESS)
-    MEL.recompile_material(m)
+    compiled.material(m)
     unreal.EditorAssetLibrary.save_loaded_asset(m, False)
     return m

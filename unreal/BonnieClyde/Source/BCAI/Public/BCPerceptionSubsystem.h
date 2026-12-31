@@ -82,9 +82,10 @@ public:
 	float GetHour() const;
 	/** False when somebody close by has just spoken. */
 	/** bChat: small talk that nobody asked for. In the Grapevine game that is one line in thirty seconds, never beside another voice and never while somebody of a job speaks. */
-	bool MaySpeak(const ABCNPCCharacter* Person, bool bChat = false);
+	/** bCry: fright. Five within two and a half seconds near a player, and other voices do not stop them. */
+	bool MaySpeak(const ABCNPCCharacter* Person, bool bChat = false, bool bCry = false);
 	/** Whether this one can be heard for so long: at most three voices near any player at once. The others can only be read. */
-	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer = false);
+	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer = false, bool bCry = false);
 	/** Server. Nobody within ten metres of them is speaking, and they are not in the middle of an answer themselves. */
 	bool IsQuietAround(const ABCNPCCharacter* Person) const;
 	/** Server. Somebody within ten metres of this place is answering a player. */
@@ -117,6 +118,7 @@ private:
 	{
 		FVector Position;
 		float Time;
+		bool bCry = false;
 	};
 
 	FAttacker* FindAttacker(const ABCNPCCharacter* Person);
@@ -132,6 +134,7 @@ private:
 		TWeakObjectPtr<const ABCNPCCharacter> Person;
 		double Until = 0.0;
 		bool bAnswer = false;
+		bool bCry = false;
 	};
 	TArray<FVoice> Voices;
 	/** When the first scene of the small game was last seen running. */

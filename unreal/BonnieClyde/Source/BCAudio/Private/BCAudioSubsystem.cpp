@@ -19,6 +19,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
@@ -1078,9 +1079,9 @@ FVector UBCAudioSubsystem::MouthOf(const AActor& Speaker)
 bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName Kind)
 {
 	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
-	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || (bStoryVoiced && (Story.bOn || IsMixState(EBCMixState::Cutscene))))
+	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || (bStoryVoiced && (IsMixState(EBCMixState::Cutscene) || (Story.bOn && GetMetres(Speaker->GetActorLocation()) > 5.f))))
 	{
-		// Speak knows what to do with all of these.
+		// Whoever stands before the player is heard while somebody of a job speaks. Speak knows what to do with all of these.
 		return false;
 	}
 	const FString Short = TEXT("S_") + Recorded->Name.ToString().ToLower();
@@ -1140,7 +1141,9 @@ void UBCAudioSubsystem::UpdateStreet()
 			Said.bWaits = false;
 			FBCSoundEntry Entry;
 			Entry.Bus = TEXT("voice");
-			Entry.Shape = TEXT("small");
+			// Cries carry further than talk.
+			const EBCAIBehavior Does = Someone ? Someone->GetBehavior() : EBCAIBehavior::Idle;
+			Entry.Shape = Does == EBCAIBehavior::Flee || Does == EBCAIBehavior::Cower ? TEXT("medium") : TEXT("small");
 			Entry.Priority = 7.f;
 			if (UAudioComponent* New = MakeVoice(Entry, FindRecording(Said.Line->Name), &Mouth, NAME_None, NAME_None, true))
 			{
@@ -1284,6 +1287,10 @@ void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
 	{
 		Emit(Weapon == TEXT("shotgun") ? TEXT("pump") : TEXT("bolt"), At, 1.f, bLever ? 1.15f : 1.f, Weapon == TEXT("shotgun") ? 0.3f : 0.4f);
 	}
+	if (Metres < 60.f)
+	{
+		Screams();
+	}
 	if (Metres < 200.f)
 	{
 		Gunfire = FMath::Min(Gunfire + (Metres < 60.f ? 1.f : 0.5f), 12.f);
@@ -1291,6 +1298,40 @@ void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
 	if (Metres < 6.f)
 	{
 		Concuss((Space.Inside > 0.5f ? 0.16f : 0.06f) * (bHeavy ? 1.3f : 0.8f));
+	}
+}
+
+void UBCAudioSubsystem::Screams()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextScreams || IsMixState(EBCMixState::Cutscene))
+	{
+		return;
+	}
+	NextScreams = Now + FMath::FRandRange(1.8f, 3.f);
+	TArray<APawn*> Frightened;
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		const IBCAIPerson* Someone = Cast<IBCAIPerson>(*It);
+		if (!Someone || !Someone->IsAliveAndUp() || Someone->GetFaction() != EBCAIFaction::Civilian || GetMetres(It->GetActorLocation()) > 35.f)
+		{
+			continue;
+		}
+		const EBCAIBehavior Does = Someone->GetBehavior();
+		const APawn* Body = *It;
+		if (Does == EBCAIBehavior::Combat || Does == EBCAIBehavior::Surrender || Does == EBCAIBehavior::Held || Does == EBCAIBehavior::Phone || Street.ContainsByPredicate([Body](const FStreet& One) { return One.Speaker.Get() == Body; }))
+		{
+			continue;
+		}
+		Frightened.Add(*It);
+	}
+	for (int32 Count = 0; Count < 3 && Frightened.Num() > 0; ++Count)
+	{
+		const int32 Index = FMath::RandRange(0, Frightened.Num() - 1);
+		APawn* Who = Frightened[Index];
+		Frightened.RemoveAtSwap(Index);
+		const float Tone = 0.94f + 0.01f * static_cast<float>(BCSpokenLine::Hash(Who->GetName()) % 13);
+		Emit(IsFemale(Who) ? TEXT("scream_f") : TEXT("scream_m"), MouthOf(*Who), 1.f, Tone, 0.25f + 0.45f * static_cast<float>(Count) + FMath::FRandRange(0.f, 0.3f), Who);
 	}
 }
 
@@ -1373,7 +1414,7 @@ void UBCAudioSubsystem::Action(AActor* Who, FName Weapon, int32 Which, const FVe
 		Voice(TEXT("effort"));
 		break;
 	case EBCCombatAction::HitReact:
-		Voice(TEXT("hurt"));
+		Voice(TEXT("hurt"), 1.5f);
 		break;
 	case EBCCombatAction::Stagger:
 		Voice(TEXT("hurt"), 1.2f);

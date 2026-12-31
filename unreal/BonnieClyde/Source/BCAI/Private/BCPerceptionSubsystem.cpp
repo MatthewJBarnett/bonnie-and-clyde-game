@@ -1141,9 +1141,10 @@ bool UBCPerceptionSubsystem::IsAnswerNear(const FVector& Where) const
 	});
 }
 
-bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer)
+bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer, bool bCry)
 {
-	constexpr int32 MostVoices = 3;
+	// Six with those who cry out; and these take no voice away from an order of the police.
+	const int32 MostVoices = bCry ? 6 : 3;
 	constexpr double Earshot = 2500.0;
 	const double Now = GetWorld()->GetTimeSeconds();
 	Voices.RemoveAllSwap([Now, Person](const FVoice& Voice) { return !Voice.Person.IsValid() || Voice.Person == Person || Voice.Until < Now; });
@@ -1158,26 +1159,47 @@ bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seco
 		int32 Count = 0;
 		for (const FVoice& Voice : Voices)
 		{
-			Count += FVector::DistSquared(Player.Position, Voice.Person->GetActorLocation()) < FMath::Square(Earshot) ? 1 : 0;
+			Count += (bCry || !Voice.bCry) && FVector::DistSquared(Player.Position, Voice.Person->GetActorLocation()) < FMath::Square(Earshot) ? 1 : 0;
 		}
 		if (Count >= MostVoices && !bAnswer)
 		{
 			return false;
 		}
 	}
-	Voices.Add({ Person, Now + Seconds, bAnswer });
+	Voices.Add({ Person, Now + Seconds, bAnswer, bCry });
 	return true;
 }
 
-bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person, bool bChat)
+bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person, bool bChat, bool bCry)
 {
+	if (bCry)
+	{
+		const float Moment = static_cast<float>(GetWorld()->GetTimeSeconds());
+		const FVector Where = Person->GetActorLocation();
+		FBCAIPlayer Near;
+		if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Where, Near) || FVector::Dist(Near.Position, Where) > 5000.0)
+		{
+			return false;
+		}
+		int32 Cries = 0;
+		for (const FSpoken& Line : Spoken)
+		{
+			Cries += Line.bCry && Moment - Line.Time < 2.5f && FVector::DistSquared(Line.Position, Near.Position) < FMath::Square(5000.0) ? 1 : 0;
+		}
+		if (Cries >= 5 || Voices.ContainsByPredicate([Person, Moment](const FVoice& Voice) { return Voice.Person == Person && Voice.Until > Moment; }))
+		{
+			return false;
+		}
+		Spoken.Add({Where, Moment, true});
+		return true;
+	}
 	const bool bQuiet = bChat && BCTestMap::IsTownGame(GetWorld());
 	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
 	const FVector Position = Person->GetActorLocation();
 	for (const FSpoken& Line : Spoken)
 	{
-		// Two voices at once within earshot are a conversation, four are noise.
-		if (Now - Line.Time < (bQuiet ? 4.f : 1.6f) && FVector::DistSquared(Line.Position, Position) < FMath::Square(1400.0))
+		// Two voices at once within earshot are a conversation, four are noise. The guard and the police give their orders through the cries.
+		if ((bQuiet || !Line.bCry) && Now - Line.Time < (bQuiet ? 4.f : 1.6f) && FVector::DistSquared(Line.Position, Position) < FMath::Square(1400.0))
 		{
 			return false;
 		}
@@ -1196,6 +1218,6 @@ bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person, bool bChat)
 		}
 		LastChat = Now;
 	}
-	Spoken.Add({Position, Now});
+	Spoken.Add({Position, Now, false});
 	return true;
 }

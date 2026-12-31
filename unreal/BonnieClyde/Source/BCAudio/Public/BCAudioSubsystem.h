@@ -165,6 +165,8 @@ private:
 	void OnMission(const FBCEvent& Event);
 
 	void Shot(const FVector& At, FName Weapon);
+	/** After a shot: up to three of those who stand near scream without words, each from their own place. */
+	void Screams();
 	void Blast(const FVector& At, float RadiusMetres);
 	void Action(AActor* Who, FName Weapon, int32 Which, const FVector& At);
 	void Step(const FBCEvent& Event);
@@ -282,6 +284,7 @@ private:
 	bool bNight = false;
 	float Gunfire = 0.f;
 	double LastTail = -10.0;
+	double NextScreams = 0.0;
 	FVector LastBlast = FVector::ZeroVector;
 	double LastBlastTime = -10.0;
 

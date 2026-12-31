@@ -157,6 +157,9 @@ case " $WANTED " in *" bank "*) bank bank Alone "${BANK_SECONDS:-540}" ;; esac
 case " $WANTED " in *" two "*) bank two TwoPlayers "${TWO_SECONDS:-720}" ;; esac
 # What one hears needs a program with sound, so it has one of its own.
 case " $WANTED " in *" sound "*) KEPT="$ORDER"; ORDER=sound; QUIET=(); RUN=sound; alone; ORDER="$KEPT" ;; esac
+# Whoever fell through the town was put back, and the step went on: that is a fault all the same.
+FELL="$(grep -h -m1 -E "Fell through the ground|No floor:" "$OUT"/*.log 2>/dev/null | head -n 1 | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260)"
+if [ -n "$FELL" ]; then result failed ground "$FELL"; else result passed ground "nobody fell through the town"; fi
 [ -d Saved/Screenshots ] && find Saved/Screenshots -name 'Slice*.png' -newer "$RESULTS.mark" -exec cp {} "$OUT/" \;
 
 # ---------------------------------------------------------------- a table for docs/MORNING.md, with a picture of each

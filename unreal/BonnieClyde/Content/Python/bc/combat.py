@@ -5,7 +5,7 @@ Safe to run again: it rebuilds /Game/Generated/Combat. Runs after import_art, wh
 """
 import unreal
 
-from bc import emptying, fire
+from bc import compiled, emptying, fire
 
 ROOT = '/Game/Generated/Combat'
 MEL = unreal.MaterialEditingLibrary
@@ -197,7 +197,7 @@ FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
 
 
 def finish(material):
-    MEL.recompile_material(material)
+    compiled.material(material)
     EAL.save_loaded_asset(material)
     return material
 

@@ -8,6 +8,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
@@ -418,7 +419,9 @@ void BCFall::Begin(USkeletalMeshComponent& Body, FBCFallState& State, const FVec
 	Body.SetCollisionProfileName(TEXT("Ragdoll"));
 	GFalling.RemoveAll([](const TWeakObjectPtr<const USkeletalMeshComponent>& One) { return !One.IsValid() || !One->IsSimulatingPhysics(); });
 	GFalling.AddUnique(&Body);
-	State.bCrowded = GFalling.Num() > 8;
+	// A player is never one of the crowd: without the exact check a car pressed them through the ground, which is a sheet without thickness.
+	const APawn* Who = Cast<APawn>(Body.GetOwner());
+	State.bCrowded = GFalling.Num() > 8 && !(Who && Who->IsPlayerControlled());
 	// Fast limbs go through thin floors otherwise. In a crowd the floor check of the character has to do.
 	Body.SetAllUseCCD(!State.bCrowded);
 	Body.SetAllBodiesSimulatePhysics(true);

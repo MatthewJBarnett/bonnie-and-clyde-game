@@ -440,6 +440,8 @@ public:
 	const FBCStill* GetStill() const { return bStill ? &Still : nullptr; }
 	/** What stands over the photograph: "Loading...", or how far the first start is. */
 	FString GetCurtainText() const { return bPreparing ? Preparing.GetText() : FString(TEXT("Loading...")); }
+	/** 0 to 1 while the town is being prepared, otherwise -1: no bar. */
+	float GetCurtainShare() const { return bPreparing ? Preparing.GetShare() : -1.f; }
 	/** Whether the player sees the HUD, and if not, why. For a report. */
 	FString DescribeHud() const;
 	/** Leaves the game with others and comes back to the title page. */

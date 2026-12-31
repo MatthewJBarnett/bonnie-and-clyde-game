@@ -1554,6 +1554,11 @@ void ABCPlayerController::AddCameraShake(float Strength)
 void ABCPlayerController::SetCameraOverride(AActor* ViewActor, float BlendSeconds)
 {
 	AActor* Target = ViewActor ? ViewActor : Cast<AActor>(GetPawn());
+	if (!Target)
+	{
+		// Between two bodies: the camera of a scene must not stay where the scene was.
+		Target = HomeCharacter;
+	}
 	if (Target && IsLocalController())
 	{
 		// The server's own copy would otherwise put the view back.

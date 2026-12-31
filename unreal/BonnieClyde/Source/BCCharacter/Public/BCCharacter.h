@@ -433,10 +433,16 @@ private:
 	/** A few times a second: a body that has left its capsule, or a person under the ground, is put back. */
 	void WatchFooting(float DeltaSeconds);
 	bool IsUnderGround(const FVector& Point) const;
+	/** Server, every frame: whoever has sunk through the ground is on it again before they see the town from below. */
+	void LiftOntoLand();
 	/** Server: the only rescue for people out of the world; a car does it for those who sit in it. */
 	bool RescueFromBelow();
 	/** Server: stays where it is until there is ground, here and on the computer of the owner. */
 	void HoldForGround();
+	/** The menu has changed the graphics, and the engine may be making the ground anew: whoever stands is held where they are until it answers. */
+	void OnGraphicsChanged();
+	/** Held by OnGraphicsChanged: the floor under the feet is waited for, and not the first roof that is back. */
+	bool bHoldHere = false;
 	void TickRagdoll(float DeltaSeconds);
 	void TickHitPhysics(float DeltaSeconds);
 	void ReactToHit(const FVector& From, float Amount, EBCBodyPart Part = EBCBodyPart::Torso);

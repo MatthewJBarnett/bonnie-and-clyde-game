@@ -3,6 +3,8 @@
 #include "BCMissionRun.h"
 
 #include "BCDataSubsystem.h"
+#include "BCLog.h"
+#include "BCGroundRescue.h"
 #include "BCGameFramework.h"
 #include "BCMissionProp.h"
 #include "BCMissionSettings.h"
@@ -1417,9 +1419,13 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 		{
 			Character->TeleportCharacter(Spot + FVector(0.0, 0.0, 95.0), Facing);
 		}
+		else if (FVector Feet = Spot + FVector(0.0, 0.0, 95.0); BCGroundRescue::HasFooting(GetWorld(), Feet, 90.0, Actor))
+		{
+			Actor->TeleportTo(Feet, Facing);
+		}
 		else
 		{
-			Actor->TeleportTo(Spot + FVector(0.0, 0.0, 95.0), Facing);
+			UE_LOG(LogBC, Warning, TEXT("No floor: %s was to be put at %s for a scene of %s and stays."), *Mark.Key.ToString(), *Spot.ToCompactString(), *MissionId.ToString());
 		}
 		if (FBCMissionSlot* Slot = FindSlot(Mark.Key))
 		{

@@ -447,17 +447,17 @@ void UBCBrainComponent::BeginBehavior(EBCAIBehavior Next)
 	switch (Effective())
 	{
 	case EBCAIBehavior::Flee:
-		Say(TEXT("flee"), 0.4f);
+		Say(TEXT("flee"), 0.9f);
 		break;
 	case EBCAIBehavior::Cower:
 		Person->Crouch();
-		Say(TEXT("cower"), 0.6f);
+		Say(TEXT("cower"), 0.9f);
 		break;
 	case EBCAIBehavior::Phone:
 		Say(TEXT("phone"), 0.8f);
 		break;
 	case EBCAIBehavior::Gawk:
-		Say(TEXT("gawk"), 0.35f);
+		Say(TEXT("gawk"), 0.5f);
 		break;
 	case EBCAIBehavior::Combat:
 		StartCombat();
@@ -599,9 +599,18 @@ bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FStri
 			return false;
 		}
 	}
-	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get(), Idle.Contains(Event)))
+	static const TSet<FName> Fear = { TEXT("flee"), TEXT("cower"), TEXT("gawk"), TEXT("scared_gun"), TEXT("phone"), TEXT("body") };
+	const bool bCry = Person.IsValid() && Person->GetFaction() == EBCAIFaction::Civilian && Fear.Contains(Event);
+	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get(), Idle.Contains(Event), bCry))
 	{
-		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);
+		// The words at a telephone and beside the dead have no recording: "Somebody call the police!" has one.
+		const FName Heard = !bCry || !BCTestMap::IsTownGame(GetWorld()) ? Event : Event == TEXT("phone") ? FName(TEXT("flee")) : Event == TEXT("body") ? FName(TEXT("gawk")) : Event;
+		const FString Line = BCBarks::Pick(Person.Get(), Heard, Words);
+		if (bCry)
+		{
+			Person->CryOut(Line);
+			return !Line.IsEmpty();
+		}
 		Person->Say(Line);
 		return !Line.IsEmpty();
 	}
@@ -2017,6 +2026,11 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 	if (Current == EBCAIBehavior::Flee || Current == EBCAIBehavior::Phone)
 	{
 		PanicUntil = FMath::Max(PanicUntil, Now() + 10.f);
+		if (bGunfire)
+		{
+			// The next shot, the next cry.
+			Say(TEXT("flee"), 0.35f);
+		}
 		if (Distance < 1800.f && StageTime > 2.f)
 		{
 			Stage = 1;

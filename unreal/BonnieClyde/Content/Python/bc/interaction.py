@@ -7,6 +7,7 @@ Safe to run again at any time, for example after new props have been imported.
 import json
 import os
 import unreal
+from bc import compiled
 
 ROOT = '/Game/Generated/Interaction'
 ART = '/Game/Generated/Art'
@@ -83,7 +84,7 @@ def material(name, colour, roughness):
     rough = MEL.create_material_expression(made, unreal.MaterialExpressionConstant, -420, 260)
     rough.set_editor_property('r', roughness)
     MEL.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
-    MEL.recompile_material(made)
+    compiled.material(made)
     EAL.save_loaded_asset(made)
     return made
 

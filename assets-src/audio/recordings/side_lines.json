@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152458,
+ "characters": 152440,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -8134,7 +8134,7 @@
    "mission": "sm_driving_01",
    "title": "Tully's Shopping List",
    "voices": "clyde and bonnie",
-   "characters": 6791,
+   "characters": 6777,
    "lines": [
     {
      "file": "vo_9521face.wav",
@@ -8527,9 +8527,9 @@
      "person": "arlo_finney"
     },
     {
-     "file": "vo_d39af9e5.wav",
+     "file": "vo_2e6ff0eb.wav",
      "who": "opal",
-     "text": "The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?",
+     "text": "The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on January fourteenth?",
      "scene": "Tully's Shopping List",
      "person": "opal_reeves"
     },
@@ -8582,9 +8582,9 @@
      "like": "vo_cd4a7fc4.wav"
     },
     {
-     "file": "vo_301d1d7b.wav",
+     "file": "vo_1207d11f.wav",
      "who": "arlo",
-     "text": "On the ninth of February Captain Teller broke this shop's window himself. Then he made Moses Tate pay him two dollars and a quarter for it.",
+     "text": "On February ninth Captain Teller broke this shop's window himself. Then he made Moses Tate pay him two dollars and a quarter for it.",
      "scene": "Tully's Shopping List",
      "person": "arlo_finney"
     },
@@ -9641,7 +9641,7 @@
    "mission": "sm_robbery_yoder",
    "title": "Please Rob Us Quietly",
    "voices": "clyde and bonnie",
-   "characters": 3297,
+   "characters": 3293,
    "lines": [
     {
      "file": "vo_e4712eed.wav",
@@ -9944,9 +9944,9 @@
      "like": "vo_9847efcd.wav"
     },
     {
-     "file": "vo_c251214e.wav",
+     "file": "vo_d65591cb.wav",
      "who": "clem",
-     "text": "April the ninth! That's Hattie's birthday!",
+     "text": "April ninth! That's Hattie's birthday!",
      "scene": "Drive Clem through the storm to Nurse June Hadley at the relief camp",
      "person": "clem_yoder"
     },

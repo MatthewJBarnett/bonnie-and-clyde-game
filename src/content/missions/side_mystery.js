@@ -411,7 +411,7 @@ const pond=mission('pond','X Marks the Spot',[1932,9,17],'viola_crabtree','red_c
   Treasure hunter: There's a dead man in Slim's field, with gold on him!
   Treasure hunter: And Slim sold us maps that sent us to dig over there, away from this spot! He knew about it!
   slim_dawkins: I didn't know! I swear! Boys, put the shovels down!`,{...cp,spawn:[who('slim_dawkins',back('platte_store',4,28)),who('viola_crabtree',back('platte_store',8,28))]}),
- use('@viola_crabtree','Ask about cabin two','Ask Viola Crabtree why the dead man had one of her room keys',{hold:1.5,say:`viola_crabtree: Mr. Crull took room two on the ninth of June, 1926. There was a terrible storm that night. He told me he had taken Slim's money and was leaving. Then he changed his mind. He said: "I'll go back and give it to him."
+ use('@viola_crabtree','Ask about cabin two','Ask Viola Crabtree why the dead man had one of her room keys',{hold:1.5,say:`viola_crabtree: Mr. Crull took room two on June ninth, 1926. There was a terrible storm that night. He told me he had taken Slim's money and was leaving. Then he changed his mind. He said: "I'll go back and give it to him."
   viola_crabtree: He had been drinking, and he drove off in the storm with his headlights on. He never came back with the key.`}),
  talk('slim_dawkins',`clyde: Slim, what was in this field in June 1926?
   slim_dawkins: I'd dug a moat for the castle, twelve feet deep. The storm that night filled it with water. In the morning it was all mud, so I gave up and had it filled in.
@@ -692,14 +692,14 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  medals:[{id:'dig',text:'Half a century solved in 18 minutes',test:'time<1080'},{id:'calm',text:'No one else dies of Old Calico: no killing',test:'noKills'}],
  news:{headline:'GHOST TOWN SCHOOLTEACHER WAS NO THIEF',body:'Miss Harriet Lowe was accused of stealing the silver of the Calico mine in 1884. Her body has now been found under the school bell in Calico, together with the silver. She was murdered.'}},[
  talk('augusta_bell',`augusta_bell: Welcome to Old Calico! I'm Augusta Bell, the mayor. Nobody else lives here.
-  augusta_bell: One hundred and sixty people used to live here. On the ninth of May, 1884, they all left in one night, and never came back. Their supper was still on the tables.
+  augusta_bell: One hundred and sixty people used to live here. On May ninth, 1884, they all left in one night, and never came back. Their supper was still on the tables.
   clyde: Why did they leave?
    > buck: Why did they leave?
   augusta_bell: People say Miss Lowe, the schoolteacher, rang the school bell to call everybody together, and then stole the silver from the mine while nobody was looking. She was never found. But last night some plaster fell off a wall, and there's a message behind it.
   bonnie: What does it say?
   augusta_bell: "Do not drink. H. Lowe." H. Lowe is the schoolteacher! And I've been drinking the water here for three years. Please find out what happened.`,{...cp,spawn:[who('augusta_bell',open('ghost_town',4,14))]}),
  st('collect','Split up. Search the assay office, the saloon and the school',{keys:['assay','plate','bell_rope'],...cp,spawn:[thing('assay',open('ghost_town',-16,6),'Mine record book: arsenic, May 1884'),thing('plate',open('ghost_town',18,-4),'Tin plate with supper on it, never eaten'),thing('bell_rope',open('ghost_town',-4,-32),'Bell rope, cut short'),prop('bell','barrel',open('ghost_town',-4,-34))],
-  say:`bonnie: This is the mine's record book. "May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed." And Miss Lowe signed it too.
+  say:`bonnie: This is the mine's record book. "May seventh. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed." And Miss Lowe signed it too.
   clyde: There's food on all the plates, but every cup is turned upside down. Somebody went from house to house and stopped people from drinking.
   bonnie: The bell rope has been cut. It was cut from above, with a knife.`}),
  st('photograph','Photograph the writing on the assay office wall',{at:open('ghost_town',-17,4),say:`clyde: It's written in red ink. A teacher would have that.`}),
@@ -745,7 +745,7 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  lab('name'),
  st('escort','Bring Orpha to Calico to hear the bell',{key:'orpha_teel',at:open('ghost_town',0,-26),say:`orpha_teel: There's good water here, by the hitching rail. The stick is pulling down. It was here all the time.`}),
  use(open('ghost_town',-2,-30),'Ring it','Ring the bell a tenth time',{hold:3,say:`orpha_teel: Ten. Now they've all heard it, Harriet.`}),
- end('name','Calico has a clean well and a school bell again. Every year on the ninth of May the mayor rings it ten times.'),jump('done'),
+ end('name','Calico has a clean well and a school bell again. Every year on May 9 the mayor rings it ten times.'),jump('done'),
  lab('keep'),
  use(open('ghost_town',10,-40),'Lay the last stone','Bury Harriet Lowe on the hill',{hold:5}),
  end('keep','The mayor made the stone herself. It says: "Harriet Lowe, teacher. She tried to warn them."'),

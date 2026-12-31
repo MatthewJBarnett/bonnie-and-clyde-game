@@ -89,6 +89,10 @@ private:
 	void ClearParts();
 	void BuildFromArt(const UBCModelAsset& Art);
 	void BuildStandIn();
+	/** Nobody should see boxes while the real model is on its way. */
+	void HideStandIn(bool bHide);
+	/** Waits for the model that is on its way. */
+	void TakeNow(const FSoftObjectPath& Path);
 	void AddPiece(UStaticMeshComponent* Mesh, FName Name);
 	const FPiece* FindMain(EBCPart Part) const;
 	void SetCollision(UStaticMeshComponent& Mesh) const;

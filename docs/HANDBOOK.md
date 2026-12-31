@@ -69,7 +69,7 @@ Both: **M** map, **J** journal, **5** point at something, or hold it to say some
 10. The game never tells you which is which. Listen to people.
 
 ## Tell us what is wrong
-Press **I** at the moment it happens and write a few words, in any way you like. The game adds a picture and where you were. The note goes into the folder **Grapevine notes** on your desktop. The game sends nothing by itself, so give us the whole folder when you are done. "This was boring" or "I didn't know what to do" helps as much as "the car fell through the road".
+Press **I** at the moment it happens and write a few words, in any way you like. The game adds a picture and where you were. The note goes into the folder **Grapevine notes** on your desktop. (Is it not there? In the Finder choose Go, Go to Folder, type `~/Library/Containers`, and search there for "Grapevine notes".) The game sends nothing by itself, so give us the whole folder when you are done. "This was boring" or "I didn't know what to do" helps as much as "the car fell through the road".
 
 If the game closes by itself, start it again. It asks what you did just before.
 

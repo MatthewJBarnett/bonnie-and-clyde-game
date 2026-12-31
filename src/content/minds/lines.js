@@ -9,14 +9,14 @@ next_jail|60|In jail, {n} had time to think about what to do next. {w}
 next_age|60|{n} had a birthday and decided not to wait any longer. {w} / {n} was getting older and made up {his} mind. {w}
 next_rich|58|{n} had money now, and new plans for it. {w}
 next_poor|58|{n} had no money left and had to start again. {w} / {n} needed money badly and took what work there was. {w}
-quiet|22|Nothing much happened to {n} for a season
-changed|64|{n} gave up {his} old plans from one day to the next
+quiet|22|Nothing much happened to {n} for a few months
+changed|64|{n} suddenly gave up {his} old plans
 trouble|74|The bank demanded its loan back from {n} within thirty days / {n} was sick for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured
 fined|60|{n} was arrested, but the jail was full. {He} paid a fine of {m} and was sent home
 came_back|84|{n} came home from California, because there was no work there / {n} came home from California. {He} had seen the ocean, but {he} had not found a job
 widowed|90|{a} died, and {n} was left alone
 boards|16|{n} put up another wall of the new house
-stitched|14|{n} sat up until two, sewing clothes for the baby
+stitched|14|{n} sat up until two in the morning, sewing clothes for the baby
 dug|13|{n} dug the garden early, before it got hot
 hives|14|{n} brought home some bees and was stung on one eye
 letters_cut|18|{n} paid the stonecutter for four more letters on the gravestone
@@ -36,13 +36,13 @@ plates|14|{n} took photographs of people at {p} and wrote down their names
 subscribers|14|{a} gave {n} a dime for the town bell
 pies|13|{n} baked another pie to practice for the contest
 ribbon|78|{n} won the pie contest at {p}
-ribbon_lost|42|{n} came second in the pie contest at {p}
-members|15|{a} joined {n}'s co-operative
+ribbon_lost|42|{n} came in second in the pie contest at {p}
+members|15|{a} joined {n}'s cooperative
 shifts|13|{n} worked the night shift
 favours|18|{n} lent {a} money and did not ask when {he} would get it back
 drawings|17|{n} studied the vault at {p} and made a drawing of it
 crossings|18|{n} took {his} boat across the river in the fog, with a load of whiskey
-proofs|18|{n} printed another test banknote behind a locked door
+proofs|18|{n} printed another test bill behind a locked door
 stories|14|{n} told the story of {his} old train robbery again
 next|56|Then {n} decided on something new. {w} / Soon {n} had another plan. {w} / {n} told a friend what {he} wanted now. {w} / {n} soon wanted something else. {w}
 won|90|{n} {w}
@@ -61,7 +61,7 @@ bought_ring|60|{n} bought a wedding ring at {p}
 bought_stall|60|{n} rented a market stall at {p}
 bought_store|80|{n} rented a store of {his} own. {He} signed the lease at {p} and paid {m}
 stole_car|45|{n} stole a car at {p}
-cased|20|{n} watched {p} for three days and counted the customers / {n} kept buying small things at {p}, so that {he} could look around / {n} found out what time {p} closes for the night
+cased|20|{n} watched {p} for three days and counted the customers / {n} kept buying small things at {p}, so that {he} could look around / {n} found out what time {p} closed for the night
 partner|60|{n} and {a} met at {p} and agreed to work together
 refused|35|{n} asked {a} to help with a robbery, but {a} refused
 lift|12|{n} picked pockets at {p} and made {m} in a week
@@ -90,7 +90,7 @@ talked|60|{a} was arrested and told the police about {n}
 talked_self|50|{n} told the police about {a}, to get out of jail sooner
 released|62|{n} was let out of jail with {m} / {n} was let out of jail. Nobody came to meet {him}. {He} had {m}
 reformed|72|{n} gave up crime, but nobody believed {him} / {n} gave up crime and went to look for honest work
-split|58|{n} and {a} quarrelled about the money from {p}
+split|58|{n} and {a} quarreled about the money from {p}
 cheated|60|{a} told {n} that they had stolen {m}. Then {n} read in the paper that it was twice as much
 left_crew|52|{n} told {a} that {he} would not work with {him2} any more
 spree|38|{n} bought drinks for everybody at {p}, and they all saw how much money {he} had
@@ -99,7 +99,7 @@ heat|30|The police were looking for {n} by name
 blamed|64|The police thought {n} had robbed {p}, but {he} had been at home in bed
 blamed_you|66|{n} robbed {p}, but the newspaper said it was {a}
 credit|60|{a} robbed {p}, but the police suspected {n}
-hid|20|{n} stayed indoors to hide from the police and told the neighbors {he} was ill
+hid|20|{n} stayed indoors to hide from the police and told the neighbors {he} was sick
 moved|30|{n} left town for a while to hide from the police
 moved_on|66|Too much had gone wrong for {n} here, so {he} moved to {p}
 hired|26|{n} hired {a}
@@ -159,7 +159,7 @@ bought_land|85|{n} went to {p} and bought forty acres of land for {m}
 sent|18|{n} sent some money home from {p}
 trained|16|{n} was at {p} before dawn, training {his} mare
 race|74|{n}'s mare won the race at {p}. The prize was {m}
-race_lost|34|{n}'s mare came fourth in the race
+race_lost|34|{n}'s mare came in fourth in the race
 rehearsed|14|{n} practiced dancing at {p} until it closed
 marathon|80|{n} and {his} partner won the dance marathon at {p}. The prize was {m} and a silver cup
 marathon_lost|44|{n} fell asleep in the twenty-sixth hour of the dance marathon at {p} and lost
@@ -413,7 +413,7 @@ I'm practicing for the pie contest. This is my fourth pie this week, so please h
 > say:enter_pie
 I've entered my pie in the contest at the fair. I hope the judges like it.
 > say:sign_member
-We're starting a co-operative. If we buy our flour together, it costs less.
+We're starting a cooperative. If we buy our flour together, it costs less.
 > say:night_shift
 I work the night shift, from eleven until seven.
 > say:do_favour
@@ -519,14 +519,14 @@ Four names on the back of an envelope. Three are crossed out.
 > note:any
 A streetcar ticket, a pencil and a photograph of somebody.
 > paper:bank
-{A} Rob {P} / Armed robbers took {m} yesterday and were gone in four minutes, a clerk said. Police are looking for {a}.
+Gunmen Rob {P} / Armed robbers took {m} yesterday and were gone in four minutes, a clerk said. Police are looking for {a}.
 {P} Held Up / Robbers with guns took {m} and left by the front door. Police name {a}.
 > paper:bank_unknown
 {P} Robbed / Armed robbers took {m}. The witnesses could not agree on a description, and police have no names.
 > paper:robbery
 {P} Robbed / A robber took {m} from the till. Police want to question {a}.
 > paper:robbery_unknown
-Hold-Up at {P} / A robber took {m}. The owner could not describe him, and police ask witnesses to come forward.
+Holdup at {P} / A robber took {m}. The owner could not describe him, and police ask witnesses to come forward.
 > paper:burglary
 Burglary at {P} / Somebody broke in at night and stole {m}. Police are looking for {a}.
 > paper:burglary_unknown
@@ -538,7 +538,7 @@ Burglar Runs from {P} / The alarm rang, and {a} was seen climbing over a fence. 
 > paper:killing
 {d} Killed at {P} / {d}, a customer, was shot dead during a robbery. Police are looking for {a}. The church is collecting money for the family.
 > paper:shot
-{a} Shot Dead / {a} was killed in a shooting at {P}.
+{a} Shot Dead / {a} was killed in a shooting at {p}.
 > paper:arrest
 {a} Arrested at {P} / Police arrested {a} yesterday. Nobody was hurt.
 > paper:letter
@@ -562,7 +562,7 @@ I think the police have arrested the wrong person. {n} never stole anything.
 > gone:grief
 {a} died, and {n} couldn't bear to stay here alone.
 > gone:love
-{n} asked {a} to marry, and {a} said no. So {n} left town.
+{n} proposed to {a}, and {a} said no. So {n} left town.
 > gone:fright
 Something frightened {n} badly, so {n} moved away.
 > gone:dream
@@ -626,7 +626,7 @@ We've got the money! Run!
 > say:ambush
 Stop right there! I know you're carrying money. Give it to me!
 > small:grocery
-to see how much eggs cost today / a string bag
+to see what eggs cost today / a string bag
 for a pound of coffee / a string bag
 to buy flour and sugar / a string bag
 to pay what I owe them / a store bill
@@ -669,7 +669,7 @@ for a shave before the dance / a collar in tissue paper
 > small:any
 to meet a friend / an umbrella
 to mail a letter / a letter
-for a walk / a handbag
+to see somebody / a handbag
 to visit a friend / an umbrella
 to look for work / a handbag
 > small:line
@@ -679,5 +679,12 @@ I'm going to {t}, {y}.
 I've just been at {f}. Now I'm going to {t}, {y}.
 I can't stay long. I'm going to {t}, {y}.
 I'm on my way from {f} to {t}, {y}.
-Do you know {t}? I'm going there {y}.
+I'm going to {t}, {y}. It isn't far.
+> small:near
+I'm going to {t}, {y}.
+I can't stay long. I'm going to {t}, {y}.
+> small:homeward
+I've come from {f}, and I'm going home {y}.
+I was at {f}. Now I'm going home {y}.
+I'm on my way home from {f}, {y}.
 `)];

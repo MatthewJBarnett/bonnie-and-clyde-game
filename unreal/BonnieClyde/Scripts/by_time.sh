@@ -67,10 +67,10 @@ if [ -f Content/Data/world_ready.txt ]; then
 	if OUT="$PWD/Saved/Package/Whole" SKIP_BUILD=1 Scripts/package_mac.sh >Saved/Logs/by_time_app2.log 2>&1; then
 		APP="$(grep -E '\.app$' Saved/Logs/by_time_app2.log | tail -1)"; say "APP 2, THE WHOLE GAME: $APP, $(left) minutes left"
 		# Does it stand on its feet? A tour through every place, at most six minutes.
-		BIN="$(find "$APP/Contents/MacOS" -type f -perm -u+x | head -1)"; "$BIN" /Game/Generated/World/BC_World -bcplay -BCWorldTour -log -abslog="$PWD/Saved/Logs/by_time_tour.log" >/dev/null 2>&1 & P=$!
+		BIN="$(find "$APP/Contents/MacOS" -type f -perm -u+x | head -1)"; . Scripts/app_box.sh; TOURLOG="$(app_log "$APP" "$PWD/Saved/Logs/by_time_tour.log")"; rm -f "$TOURLOG"; "$BIN" /Game/Generated/World/BC_World -bcplay -BCWorldTour -log -abslog="$TOURLOG" >/dev/null 2>&1 & P=$!
 		for _ in $(seq 72); do sleep 5; kill -0 "$P" 2>/dev/null || break; done
 		kill -0 "$P" 2>/dev/null && { say "the app still runs after the tour's time, closed"; kill "$P" 2>/dev/null; }
-		grep -E 'TOUR|Fatal error|Assertion failed|usage flag' Saved/Logs/by_time_tour.log 2>/dev/null | cut -c1-220 | sort -u | head -40 | tee -a "$NOTE"
+		grep -E 'TOUR|Fatal error|Assertion failed|usage flag' "$TOURLOG" 2>/dev/null | cut -c1-220 | sort -u | head -40 | tee -a "$NOTE"
 	else say "app 2 failed, app 1 stays the game:"; tail -n 30 Saved/Logs/by_time_app2.log | tee -a "$NOTE"; has_first || { say "app 1 once more"; first_app; }; fi
 fi
 say "==== end, $(left) minutes left"

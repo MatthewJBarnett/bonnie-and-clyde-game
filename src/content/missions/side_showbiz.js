@@ -604,7 +604,7 @@ const hour=mission('hour','The Outlaw Hour',[1933,4,27],'opal_reeves','dallas_ho
  lab('road'),
  use(roof('dallas_hotel',2,-3),'Read the last page','Read the ending',{hold:4,music:'sorrow',say:`clyde: She even knows what we had for breakfast.
   > any`}),
- end('road','It was broadcast on the first of June. Nine thousand people wrote to the station, and nearly all of them wanted a different ending.'),jump('leave'),
+ end('road','It was broadcast on June 1. Nine thousand people wrote to the station, and nearly all of them wanted a different ending.'),jump('leave'),
  lab('lose'),
  end('lose','In the last show the gang drives away, and nobody finds them. Listeners said it was the best one of all.'),
  lab('leave'),

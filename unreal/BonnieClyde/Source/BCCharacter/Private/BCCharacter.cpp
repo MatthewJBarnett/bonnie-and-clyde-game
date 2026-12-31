@@ -1425,9 +1425,53 @@ bool ABCCharacter::PlayLocal(FName Clip, bool bUpperBody, bool bLoop, float Rate
 	}
 	else
 	{
-		Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
+		UAnimMontage* Begun = Anim->PlaySlotAnimationAsDynamicMontage(Asset, bUpperBody ? UpperBodySlot : FullBodySlot, 0.18f, 0.25f, PlayRate, bLoop ? 10000 : 1, -1.f, Start);
+		PlainTalk = Clip == TEXT("talk") ? Begun : nullptr;
 	}
 	return true;
+}
+
+bool ABCCharacter::HasFreeHands() const
+{
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	if (!Anim || Condition != EBCCondition::Able || bRagdoll || Seat.Vehicle || bCarrying || Dragging || LeftGrip.IsValid() || Reach.bActive || IsCrouched() || IsGunOut() || IsAimingNow() || GetVelocity().SizeSquared() > FMath::Square(60.0))
+	{
+		return false;
+	}
+	const UAnimMontage* Active = Anim->GetCurrentActiveMontage();
+	return !Active || Active == TalkMontage.Get() || Active == PlainTalk.Get();
+}
+
+void ABCCharacter::PlayGesture(FName Clip, float Seconds, bool bHold)
+{
+	const UBCAnimSet* Set = Appearance->GetAnimSet();
+	const FBCClip* Found = Set ? Set->Find(Clip) : nullptr;
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	const UAnimMontage* Active = Anim ? Anim->GetCurrentActiveMontage() : nullptr;
+	if (!Found || !Found->Animation || Cast<UAnimMontage>(Found->Animation) || !Anim || (Active && Active != TalkMontage.Get() && Active != PlainTalk.Get()) || !GetMesh()->WasRecentlyRendered(0.5f))
+	{
+		return;
+	}
+	const float Soft = bHold ? 0.45f : 0.22f;
+	TalkMontage = Anim->PlaySlotAnimationAsDynamicMontage(Found->Animation, UpperBodySlot, Soft, Soft, 1.f, bHold ? 100 : 1);
+	TalkUntil = GetWorld()->GetTimeSeconds() + Seconds;
+}
+
+void ABCCharacter::EndGesture(bool bNow)
+{
+	UAnimMontage* Talking = TalkMontage.Get();
+	UAnimInstance* Anim = Talking ? GetMesh()->GetAnimInstance() : nullptr;
+	if (!Anim || !Anim->Montage_IsPlaying(Talking))
+	{
+		TalkMontage = nullptr;
+		return;
+	}
+	const bool bNeeded = bNow || !HasFreeHands();
+	if (bNeeded || GetWorld()->GetTimeSeconds() > TalkUntil)
+	{
+		Anim->Montage_Stop(bNeeded ? 0.15f : 0.45f, Talking);
+		TalkMontage = nullptr;
+	}
 }
 
 void ABCCharacter::PlayClip(FName Clip, bool bUpperBody, bool bLoop, float Rate)

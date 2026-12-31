@@ -23,7 +23,7 @@ ferry|Across the water, no lights|2.50|.6|cross=1 lie_low=1.5|Remy takes you and
 phone_local|Telephone, local|.05|.05|call=1|A call in the same town. The operator can hear what you say.
 phone_long|Telephone, long distance|.40|.1|call=2|A call of three minutes to another town.
 telegram|Telegram, ten words|.30|.1|call=1 false_trail=.2|Ten words to anywhere. The police read telegrams, so you can also send them the wrong way.
-letter|Post a letter|.03|.05|post=1|Send a letter to your family, or to a newspaper.
+letter|Mail a letter|.03|.05|post=1|Send a letter to your family, or to a newspaper.
 sleeper_ticket|Ticket to the end of the line|3.60|2|travel=rail lie_low=1|Travel to any station on the line. Few policemen check the trains.
 ticket_false|Two tickets, never used|7.20|.2|false_trail=.6|Buy two tickets and let everybody see it, but do not get on the train. The police will search the wrong place.
 press_suit|Suit pressed|.35|.4|wash=.7 look=pressed|Your suit looks clean and smart again.

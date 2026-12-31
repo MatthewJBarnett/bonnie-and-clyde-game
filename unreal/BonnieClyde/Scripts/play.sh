@@ -56,7 +56,7 @@ HOST=${PIDS[0]}
 if [ "$PLAYERS" -gt 1 ]; then
 	echo "Waiting for the host to open the map"
 	for _ in $(seq 1 600); do
-		grep -q "IpNetDriver listening on port\|listening on port $PORT" "Saved/Logs/bc_player_1.log" 2>/dev/null && break
+		grep -qE "IpNetDriver listening on port|listening on port $PORT" "Saved/Logs/bc_player_1.log" 2>/dev/null && break
 		kill -0 "$HOST" 2>/dev/null || { echo "The host stopped. See Saved/Logs/bc_player_1.log" >&2; exit 1; }
 		sleep 1
 	done

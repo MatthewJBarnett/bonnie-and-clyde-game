@@ -3,6 +3,7 @@ import HISTORY from './_story_history.js';
 import friendsOf from './_friends.js';
 import twoOf from './_two.js';
 import {HOUSES,TUNNELS} from './_ground.js';
+import {CAMERAS} from './_cameras.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -122,7 +123,9 @@ const farOff=p=>{const [k,id,r,o]=p.ref,h=HOUSES[id];if(!h||k==='way'||(Math.abs
  if(k==='front'){const[,,,,,,eu,ev,ou,ov]=h,d=o-1.1;u=eu+ou*d-ov*r;v=ev+ov*d+ou*r}else if(k==='back'){u=-h[3]-o;v=r}else{u=o;v=r}
  p.x=r1(h[0]+u*Math.sin(a)+v*Math.cos(a));p.z=r1(h[1]-u*Math.cos(a)+v*Math.sin(a))};
 const allFar=o=>{if(Array.isArray(o))o.forEach(allFar);else if(o&&typeof o==='object'){if(Array.isArray(o.ref)&&o.x!=null)farOff(o);for(const k in o)allFar(o[k])}};
-export const onGround=m=>{allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
+// Cameras that would look at a wall hang elsewhere (_cameras.js). The author's place has to be the one that was replaced: whoever moves a camera by hand is not overruled.
+const hang=m=>{const T=CAMERAS[m.id];if(T)m.stages.forEach((s,i)=>s.shots?.forEach((c,n)=>{const f=c.cam?.from,q=f&&T.find(([a,,at])=>at[1]===n&&a.every((v,k)=>Math.abs(v-f[k])<.06)&&Math.abs(at[0]-i)<=6);if(q)c.cam.from=q[1]}))};
+export const onGround=m=>{hang(m);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};
 // Side missions with friends: _two.js.

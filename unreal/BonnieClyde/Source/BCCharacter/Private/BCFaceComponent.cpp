@@ -35,9 +35,11 @@ void UBCFaceComponent::SetVoiceLevel(float Level)
 
 void UBCFaceComponent::SpeakLine(const FString& Line, float Seconds)
 {
-	LineMood = BCMood::OfLine(Line);
-	BCMood::Say(LineMood);
+	Saying = BCMood::Read(Line);
+	BCMood::Say(Saying.Mood);
 	Lips.Say(Line, Seconds);
+	const ABCCharacter* Speaker = Cast<ABCCharacter>(GetOwner());
+	Hands.Say(Line, Saying, Line.IsEmpty() ? 0.f : Seconds, Speaker ? GetTypeHash(Speaker->GetCastId().ToString()) : 0u);
 }
 
 void UBCFaceComponent::Talk(float DeltaTime, float (&Goal)[Count])
@@ -57,6 +59,11 @@ void UBCFaceComponent::Talk(float DeltaTime, float (&Goal)[Count])
 
 void UBCFaceComponent::HearLine(float Seconds)
 {
+	if (const ABCCharacter* Listener = Cast<ABCCharacter>(GetOwner()))
+	{
+		// Whoever speaks is busy with that.
+		Hands.Listen(Seconds, GetTypeHash(Listener->GetCastId().ToString()));
+	}
 	if (BCMood::Heard() == EBCMood::Amused && GetWorld())
 	{
 		// The one who says it as well: the smile stays a moment after the words.
@@ -86,9 +93,9 @@ EBCMood UBCFaceComponent::ChooseMood(const ABCCharacter& Person, float DeltaTime
 		NextAimCheck = 0.3f;
 		bAimedAt = BCMood::IsAimedAt(Person);
 	}
-	if (Lips.IsSpeaking() && LineMood != EBCMood::Calm)
+	if (Lips.IsSpeaking() && Saying.Mood != EBCMood::Calm)
 	{
-		return LineMood;
+		return Saying.Mood;
 	}
 	if (Emotion == EBCEmotion::Afraid || Emotion == EBCEmotion::Surprised)
 	{
@@ -118,7 +125,16 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	const ABCCharacter* Person = Cast<ABCCharacter>(GetOwner());
+	ABCCharacter* Person = Cast<ABCCharacter>(GetOwner());
+	if (Person && GetNetMode() != NM_DedicatedServer)
+	{
+		Person->EndGesture(false);
+		float Lasts = 0.f;
+		if (const FBCGesture* Move = !Hands.IsActive() ? nullptr : Hands.Tick(*Person, DeltaTime, Person->HasFreeHands(), Lasts))
+		{
+			Person->PlayGesture(Move->Clip, Lasts, Move->bHold);
+		}
+	}
 	USkeletalMeshComponent* Mesh = Person ? Person->GetAppearance()->GetFaceMesh() : nullptr;
 	if (!Mesh || GetNetMode() == NM_DedicatedServer || !Mesh->WasRecentlyRendered(0.3f))
 	{
@@ -151,11 +167,12 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	const bool bAsleep = Person->GetCondition() == EBCCondition::KnockedOut;
 	const EBCMood Mood = bDead || bAsleep || Away > FMath::Square(BCMood::Reach) ? EBCMood::Calm : ChooseMood(*Person, DeltaTime);
 	const FBCMoodFace& Shown = BCMood::GetFace(Mood);
+	const float Much = Lips.IsSpeaking() && Mood == Saying.Mood ? Saying.GetStrength() : 1.f;
 	HeadMood = FMath::Vector2DInterpTo(HeadMood, FVector2D(Shown.Nod, Shown.Tilt), DeltaTime, 6.f);
 	float Goal[Count];
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		Goal[Index] = Shown.Shape[Index];
+		Goal[Index] = Shown.Shape[Index] * Much;
 	}
 	if (bAsleep)
 	{

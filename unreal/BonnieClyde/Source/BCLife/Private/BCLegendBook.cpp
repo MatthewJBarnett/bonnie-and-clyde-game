@@ -1,6 +1,7 @@
 #include "BCLegendBook.h"
 
 #include "BCDataSubsystem.h"
+#include "BCDates.h"
 #include "BCGameFramework.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -243,8 +244,7 @@ FString BCLegend::TimeText(const UObject* Context, float Hours)
 	const UWorld* World = Context ? Context->GetWorld() : nullptr;
 	const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
 	const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Calendar ? Calendar->GetDateHours(Hours) : Hours);
-	const int32 Hour = Date.GetHour();
-	return FString::Printf(TEXT("%d:%02d %s, %d/%d"), Hour % 12 == 0 ? 12 : Hour % 12, Date.GetMinute(), Hour < 12 ? TEXT("a.m.") : TEXT("p.m."), Date.GetMonth(), Date.GetDay());
+	return BCDates::TimeText(Date.GetHour(), Date.GetMinute()) + TEXT(" on ") + BCDates::ShortText(Date);
 }
 
 FString BCLegend::CarText(FName Model)

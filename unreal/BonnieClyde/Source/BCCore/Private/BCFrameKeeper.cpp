@@ -15,7 +15,7 @@
 
 namespace BCFrameKeeper
 {
-	TAutoConsoleVariable<int32> CVarOn(TEXT("bc.FrameKeeper"), 1, TEXT("1: settings go down in small steps while a place stays below 30 pictures a second, and come back. 0: always what the graphics level says. Measurements turn it off."), ECVF_Default);
+	TAutoConsoleVariable<int32> CVarOn(TEXT("bc.FrameKeeper"), 1, TEXT("1: settings go down in small steps while a place stays below 60 (the first, hardly seen ones) or 30 pictures a second (all), and come back. 0: always what the graphics level says. Measurements turn it off."), ECVF_Default);
 
 	/** One setting of one step. A step never makes a setting better than the level has it. */
 	struct FRule
@@ -49,6 +49,8 @@ namespace BCFrameKeeper
 		{ 4, TEXT("r.ScreenPercentage"), 45.f, true },
 	};
 	constexpr int32 PictureSteps = 4;
+	/** For 60 pictures a second: rays, fog, shadows and reflections a little coarser, 56 percent drawn. What is behind that is seen and only helps against 30. */
+	constexpr int32 WishPictureSteps = 2;
 
 	/** When the processor is. bc.AI.Share: part of the usual cars, passers-by and distance to the last of them. */
 	const FRule Processor[] = {
@@ -62,6 +64,7 @@ namespace BCFrameKeeper
 		{ 3, TEXT("bc.GroundCover.Distance"), 70.f, true },
 	};
 	constexpr int32 ProcessorSteps = 3;
+	constexpr int32 WishProcessorSteps = 1;
 
 	constexpr double WindowSeconds = 2.0;
 	/** Slow windows one after the other before a step down: a hitch must not cost quality. */
@@ -88,6 +91,7 @@ namespace BCFrameKeeper
 		double Wait = ShortestWait;
 		double RoomSince = 0.0;
 		float Limit = 0.f;
+		float Wish = 0.f;
 		int32 PictureStep = 0;
 		int32 ProcessorStep = 0;
 		int32 Slow = 0;
@@ -209,14 +213,18 @@ namespace BCFrameKeeper
 		// Without a number from the chip the picture is suspected first: there the steps are the least visible.
 		const bool bPicture = Gpu <= 0.1f || Gpu > Frame * 0.82f;
 		int32& Step = bPicture ? State.PictureStep : State.ProcessorStep;
-		const int32 Last = bPicture ? PictureSteps : ProcessorSteps;
-		if (Frame > State.Limit)
+		const bool bBad = Frame > State.Limit;
+		const int32 LastPicture = bBad ? PictureSteps : WishPictureSteps;
+		const int32 LastProcessor = bBad ? ProcessorSteps : WishProcessorSteps;
+		const int32 Last = bPicture ? LastPicture : LastProcessor;
+		if (bBad || (State.Wish > 0.f && Frame > State.Wish))
 		{
 			State.RoomSince = 0.0;
 			++State.Slow;
 			int32& Other = bPicture ? State.ProcessorStep : State.PictureStep;
-			const int32 OtherLast = bPicture ? ProcessorSteps : PictureSteps;
-			int32* Down = Step < Last ? &Step : Other < OtherLast ? &Other : nullptr;
+			const int32 OtherLast = bPicture ? LastProcessor : LastPicture;
+			// For the wish only the slow side gives something up: the other one would lose for nothing.
+			int32* Down = Step < Last ? &Step : bBad && Other < OtherLast ? &Other : nullptr;
 			if (State.Slow < SlowWindows || !Down)
 			{
 				return;
@@ -236,7 +244,7 @@ namespace BCFrameKeeper
 		{
 			State.Slow = 0;
 			// At a fixed 30 pictures a second only the chip can tell whether there is room.
-			const bool bRoom = Frame < State.Limit * RoomShare || (State.Limit > 34.f && Frame < 34.5f && Gpu > 0.1f && Gpu < State.Limit * RoomShare);
+			const bool bRoom = State.Wish > 0.f ? Gpu > 0.1f && Gpu < State.Wish * RoomShare : Frame < State.Limit * RoomShare || (State.Limit > 34.f && Frame < 34.5f && Gpu > 0.1f && Gpu < State.Limit * RoomShare);
 			if (State.PictureStep + State.ProcessorStep == 0 || !bRoom)
 			{
 				State.RoomSince = 0.0;
@@ -333,10 +341,11 @@ namespace BCFrameKeeper
 		State = FState();
 	}
 
-	void Start(float LimitMs)
+	void Start(float LimitMs, float WishMs)
 	{
 		Release();
 		State.Limit = LimitMs;
+		State.Wish = WishMs;
 		State.LastFrame = FPlatformTime::Seconds();
 		State.Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Tick), 0.f);
 	}

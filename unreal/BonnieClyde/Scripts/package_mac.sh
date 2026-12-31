@@ -82,7 +82,8 @@ lipo -archs "$BINARY" 2>/dev/null | grep -q arm64 || stop "$BINARY is not for Ap
 # Apple chips start only signed programs. "-" signs for nobody: no account, no certificate.
 if ! codesign --verify --deep "$APP" 2>/dev/null; then
 	echo "Signing without an account"
-	codesign --force --deep --sign - "$APP" || stop "$APP could not be signed."
+	# With its rights: without the file it would lose the network and its box.
+	codesign --force --deep --entitlements "$PROJECT/Build/Mac/Resources/Sandbox.Server.entitlements" --sign - "$APP" || stop "$APP could not be signed."
 fi
 
 COOK_ERRORS=$(grep -cE "Log[A-Za-z]+: Error:" "$LOG" || true)
@@ -92,4 +93,5 @@ if [ "$COOK_ERRORS" -gt 0 ]; then
 fi
 echo "PACKAGE: DONE in $MINUTES minutes, $(du -sh "$APP" | cut -f1)"
 echo "$APP"
-echo "Log of the game while it runs: ~/Library/Logs/$NAME/ or ~/Library/Application Support/Epic/$NAME/Saved/Logs/"
+. "$PROJECT/Scripts/app_box.sh"; BOX="$(app_box "$APP")"
+echo "Saves, logs and pictures of this app, once it has been started: ${BOX:-~/Library/Application Support}" | sed "s#$HOME#~#"

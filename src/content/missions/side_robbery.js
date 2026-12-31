@@ -495,7 +495,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      bonnie: Follow the fence. It goes all the way to the camp.
      > any
      > floyd: I grew up on a farm, and we had dust like this. Follow the fence. It goes all the way to the camp.
-     clem: April the ninth! That's Hattie's birthday!`)},
+     clem: April ninth! That's Hattie's birthday!`)},
    {type:'dialogue',with:'june',spawn:[who('hattie',F('relief_camp',4,3))],lines:[
      ...L(`june: It's his heart, but you got him here in time. He'll be all right if he rests.
      hattie: Clem! They tell me that you paid a man from the fairground to rob us!
@@ -787,7 +787,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      > any
      > st_clair: These are gold coins. I count a thousand dollars. And he told his man that it was sheet music.
      oakes: Gold? Why would he hide it behind my piano?
-     bonnie: It's been against the law to own gold since the first of May. That's why he was hiding it.
+     bonnie: It's been against the law to own gold since May first. That's why he was hiding it.
      > any
      oakes: Then he can't tell the police that you took it. That money belongs to the people whose farms he sold.
      clyde: You're not scared of us at all, are you, ma'am?
@@ -1159,7 +1159,7 @@ delphine: Hobbs is the overseer. He's coming to the yard door. Please don't shoo
      {id:'copy',text:'Help Delphine change it, so it says the families owe nothing',goto:'copy',effects:{opinions:{sister_odessa:10},flags:{rob_delphine_safe:true},sympathy:8}},
      {id:'burn',text:'Burn it, and take Delphine away before Mrs. Thorne finds out',goto:'burn',effects:{places:{plantation_house:{boarded:true}},flags:{rob_delphine_gone:true},sympathy:5}}]},
    label('copy'),
-   {type:'minigame',game:'poem',opts:{difficulty:2,label:'Copy the hand',text:'Paid in full, the first of November, and nothing owing.'},checkpoint:true,timeLimit:140,onFail:{flags:{rob_ledger_short:true}},objective:'Copy Mrs. Thorne\'s handwriting and help Delphine change the book',say:[
+   {type:'minigame',game:'poem',opts:{difficulty:2,label:'Copy the hand',text:'Paid in full, November 1, and nothing owing.'},checkpoint:true,timeLimit:140,onFail:{flags:{rob_ledger_short:true}},objective:'Copy Mrs. Thorne\'s handwriting and help Delphine change the book',say:[
      ...L(`delphine: There are thirty-one families. For each one, write "Paid in full" and the date. Make it look like the writing on the other pages.
      bonnie: I'll do the first ten, and you do the next.
      > any

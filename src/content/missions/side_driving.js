@@ -94,7 +94,7 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
   label('opal'),
   {type:'escort',key:'arlo',at:'dallas_paper',objective:'Take Arlo to the Dallas Dispatch',failIf:[{dead:'arlo'}],spawn:[res('opal','woman_town','Opal Reeves','opal_reeves','dallas_paper')]},
   {type:'dialogue',with:'opal',lines:[
-   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
+   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on January fourteenth?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
    ['opal',"That's good enough for me. Sit down at my desk, Mr. Finney, and tell me everything. You'll be safe here."]]},
   jump('home'),
   label('dunning'),
@@ -102,7 +102,7 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
   {type:'dialogue',with:'dunning',lines:[
    ['moses',"I've closed the shop so you can talk. Sergeant Dunning is waiting for you in the back."],
    ['dunning','You stole a police car, Barrow. I ought to arrest you.',{any:'You stole a police car. I ought to arrest you.'}],['clyde','First listen to Mr. Finney, Sergeant. Captain Teller has been taking bribes, and he can prove it.',{any:true,st_clair:"First listen to Mr. Finney, Sergeant. I've known police captains who took bribes, so I believe him. And he can prove it."}],
-   ['arlo','On the ninth of February Captain Teller broke this shop\'s window himself. Then he made Moses Tate pay him two dollars and a quarter for it.'],
+   ['arlo','On February ninth Captain Teller broke this shop\'s window himself. Then he made Moses Tate pay him two dollars and a quarter for it.'],
    ['dunning',"I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, Barrow. I won't arrest you tonight.",{any:"I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, all of you. I won't arrest you tonight."}]]},
   jump('home'),
   label('freight'),

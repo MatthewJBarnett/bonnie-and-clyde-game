@@ -24,7 +24,7 @@ def _describe(i):
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
 def describe(i): return story.character(story.other_bones(_describe(i)))
-LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=.42, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.10, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
+LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=1, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.40, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
 def _share(L, node, mat):
     if node.startswith('outfit'): return L['shoes' if 'shoes' in node or 'gunbelt' in node else 'hat' if node.endswith('hat') else 'cloth']
     if node == 'body': return L['body']

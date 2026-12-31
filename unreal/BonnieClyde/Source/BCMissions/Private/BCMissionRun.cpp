@@ -230,7 +230,7 @@ bool ABCMissionRun::IsInScene(const APlayerState* Player) const
 {
 	const ABCPlayerState* Me = Cast<ABCPlayerState>(Player);
 	const FBCStageDef* Stage = GetStage();
-	if (!Me || !Stage)
+	if (!Me || !Stage || Me->CastId.IsNone())
 	{
 		return false;
 	}

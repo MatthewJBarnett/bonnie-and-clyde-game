@@ -1,0 +1,73 @@
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+index eb2f919..44c0666 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCNextCheck.cpp
+@@ -472,10 +472,20 @@ bool FBCNextCheck::IsReady()
+ 
+ int32 FBCNextCheck::Sweep() const
+ {
+-	TArray<AActor*> Away;
++	// Weak: when one goes, another may go with it.
++	TArray<TWeakObjectPtr<AActor>> Away;
++	if (!World() || !Me())
++	{
++		return 0;
++	}
+ 	for (TActorIterator<APawn> It(World()); It; ++It)
+ 	{
+ 		APawn* Other = *It;
++		if (Other == Car.Get())
++		{
++			// The step still needs it, also as a wreck.
++			continue;
++		}
+ 		const double Metres = FVector::Dist2D(Other->GetActorLocation(), Me()->GetActorLocation()) / 100.0;
+ 		if (Other == Me() || Metres > 150.0)
+ 		{
+@@ -509,9 +519,12 @@ int32 FBCNextCheck::Sweep() const
+ 			Away.Add(Other);
+ 		}
+ 	}
+-	for (AActor* One : Away)
++	for (const TWeakObjectPtr<AActor>& One : Away)
+ 	{
+-		One->Destroy();
++		if (One.IsValid())
++		{
++			One->Destroy();
++		}
+ 	}
+ 	return Away.Num();
+ }
+@@ -1270,6 +1283,31 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
+ 		{
+ 			Driver->RestoreHealth(Driver->GetMaxHealth());
+ 		}
++		IBCVehicleInterface* Wheel = Cast<IBCVehicleInterface>(Car.Get());
++		if (!Wheel || BCMissionWorld::IsWrecked(Car.Get()))
++		{
++			Note = FString::Printf(TEXT("the car did not last: gone or a wreck after %d of the meetings. "), Count) + RunFaults;
++			return EResult::No;
++		}
++		Wheel->Repair(1.f, true);
++		if (BCMissionWorld::VehicleOf(Me()) != Car.Get())
++		{
++			// Thrown out, or shot at the wheel: in again, tried every two seconds.
++			if (Measured[3] < 1.0 || T() > 2.0)
++			{
++				if ((Measured[3] += 1.0) > 5.0)
++				{
++					Note = FString::Printf(TEXT("the driver does not stay in the car, after %d of the meetings. "), Count) + RunFaults;
++					return EResult::No;
++				}
++				const FVector Door = Wheel->GetDoorTransform(0).GetLocation();
++				Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
++				Wheel->TryEnter(Me(), 0);
++				PartSince = FPlatformTime::Seconds();
++			}
++			return EResult::Going;
++		}
++		Measured[3] = 0.0;
+ 		// The place where the car stood, turned until there is a free way of 24 m.
+ 		FVector Ahead = RunFrom.GetRotation().GetForwardVector().GetSafeNormal2D();
+ 		FVector Start = RunFrom.GetLocation();

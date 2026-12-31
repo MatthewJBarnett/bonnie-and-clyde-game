@@ -106,10 +106,14 @@ def straps(G, B, z_front, z_back, xf=.075, xb=.045, w=.034, kind=0, cross=True, 
         if clip: P += [Bag(b) for b in _clip(c[1], n[1], clip, w)]
     return P
 def _clip(c, n, kind, w): x = nrm(np.cross(n, A(0, 0, 1))); y = np.cross(n, x); u = np.linspace(-.5, .5, 4); X, Y = np.meshgrid(u, u[::-1]); return [grid(c + n * .004 + X[..., None] * x * (w + .006) + Y[..., None] * y * .028, 4, 4, kind, thick=.003, name='clip', flip=False)]
-def necktie(G, B, z_end, w=.080, kind=1, front=None):
-    ring, c = neck_ring(G, B); k = B.k; q = ring(np.array([0.]))[0] + A(0, -.004, .012); P = []; th = np.linspace(0, 2 * np.pi, 15); R = []
+def necktie(G, B, z_end, w=.080, kind=1, front=None, loose=0.):
+    ring, c = neck_ring(G, B); k = B.k; q = ring(np.array([0.]))[0] + A(0, -.004, .012); P = []; sides_ = []
+    if loose: # pulled down: the knot lies on the chest, both ends run up under the collar
+        z_ = q[2] - loose * k; q = face_on(G, [0.], [z_], .006)[0]
+        for s_ in (1, -1): r_ = ring(np.array([s_ * .62]))[0]; c_, n_ = path_on(G, [q + A(s_ * .010, 0, .004), (q + r_) / 2 + A(s_ * .012, 0, .004), r_ + A(s_ * .002, 0, .004)], .0045, 12); sides_.append(ribbon(c_, n_, .019, 3, kind, .002)); sides_[-1].name = 'tie'
+    th = np.linspace(0, 2 * np.pi, 15); R = []
     for v in np.linspace(0, 1, 6): R.append(q + A(0, -.010 - .006 * v, .014 - .040 * v) + np.stack([np.cos(th) * mix(.021, .013, v), -np.sin(th) * mix(.010, .009, v) - .002 * np.sin(v * np.pi), 0 * th], 1))
-    P.append(grid(np.stack(R), 15, 6, kind, thick=0, name='knot', flip=True)); z = np.linspace(q[2] - .022, z_end, 30); v = (z - z[0]) / (z[-1] - z[0]); W = np.interp(v, [0, .06, .85, .93, 1], [.026, .034, w, w * .92, .004]); u = np.linspace(-.5, .5, 7); X = u[None] * W[:, None]; Y = np.repeat(z[:, None], 7, 1); P.append(grid(face_on(G, X, Y, (.004 + .004 * (1 - (2 * u) ** 2) + .007 * ga(v, .12)[:, None]).ravel()), 7, 30, kind, thick=.002, name='tie')); return P
+    P.append(grid(np.stack(R), 15, 6, kind, thick=0, name='knot', flip=True)); z = np.linspace(q[2] - .022, z_end, 30); v = (z - z[0]) / (z[-1] - z[0]); W = np.interp(v, [0, .06, .85, .93, 1], [.026, .034, w, w * .92, .004]); u = np.linspace(-.5, .5, 7); X = u[None] * W[:, None]; Y = np.repeat(z[:, None], 7, 1); P.append(grid(face_on(G, X, Y, (.004 + .004 * (1 - (2 * u) ** 2) + .007 * ga(v, .12)[:, None]).ravel()), 7, 30, kind, thick=.002, name='tie')); return P + sides_
 def bowtie(G, B, kind=1):
     ring, c = neck_ring(G, B); q = ring(np.array([0.]))[0] + A(0, -.016, .014); P = []
     for s in (1, -1): u, v = np.meshgrid(np.linspace(0, 1, 9), np.linspace(1, -1, 7)); h = np.interp(u, [0, .35, .8, 1], [.007, .013, .021, .019]); P.append(grid(np.stack([q[0] + s * (.004 + .052 * u), q[1] - .006 * np.sin(u * 3) * (1 - v ** 2) - .003 * np.cos(v * 6) * (1 - u) + .010 * u, q[2] + v * h - .003 * u], -1), 9, 7, kind, thick=.004, name='bow', flip=s < 0))
@@ -173,7 +177,7 @@ def shirt(sex='male', sleeve='long', pockets=1, collar_='point', full=.009, unif
     if pockets: ps.append(pocket(G, .085 * k, zp, flap=f, k=k))
     if pockets > 1: ps.append(pocket(G, -.085 * k, zp, flap=f, k=k))
     if uniform: sh = B.pl['upper_arm_l']; ps += [_epaulette(G, B, s) for s in (1, -1)]
-    if tie == 'tie': ps.append(necktie(G, B, B.waist + .02 * k))
+    if tie in ('tie', 'loose'): ps.append(necktie(G, B, B.waist + (.02 if tie == 'tie' else -.005) * k, loose=0. if tie == 'tie' else .058))
     if tie == 'bow': ps.append(bowtie(G, B))
     if tie == 'scarf': ps.append(neckerchief(G, B))
     return finish(B, G, *ps, turn=False)

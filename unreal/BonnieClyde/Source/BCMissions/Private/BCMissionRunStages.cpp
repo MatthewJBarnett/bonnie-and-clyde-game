@@ -1490,6 +1490,11 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 			const float Reach = static_cast<float>(FMath::Clamp(FVector::Dist2D(From, To) * 0.6, 500.0, 900.0));
 			Street->KeepParkingFree(From, Reach, Length, Scene.Viewers);
 			Street->KeepParkingFree(To, Reach, Length, Scene.Viewers);
+			if (Def->bQuiet)
+			{
+				// Nobody stands before the lens, or behind the two like a third head: from the camera to six metres behind whoever it shows.
+				Street->KeepPictureFree(From, To + (To - From).GetSafeNormal2D() * 600.0, 260.f, Scene.GetLength() + 2.f);
+			}
 			if (Def->bQuiet && Shot.Look)
 			{
 				// Nobody drives through the picture of a person.
@@ -1607,7 +1612,9 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 			Check(Shot.At.Kind == FBCPlaceDef::EKind::Actor ? Shot.At.Id : NAME_None);
 			Check(Shot.Look.Kind == FBCPlaceDef::EKind::Actor ? Shot.Look.Id : NAME_None);
 		}
-		if (Clock < 0.7f || (!bReady && Clock < 12.f) || (bTalking && Clock < (Stage.Teleport.IsSet() ? 3.f : 8.f)))
+		// The dark goes when the street has its people and cars, and the first picture is of the street. A second more at most.
+		const IBCAIService* Street = Def->bQuiet ? IBCAIService::Get(this) : nullptr;
+		if (Clock < 0.7f || (Street && !Street->IsStreetFull() && Clock < 1.5f) || (!bReady && Clock < 12.f) || (bTalking && Clock < (Stage.Teleport.IsSet() ? 3.f : 8.f)))
 		{
 			return false;
 		}

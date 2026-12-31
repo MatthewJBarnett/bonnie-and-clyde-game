@@ -836,19 +836,26 @@ void SBCInstruments::PaintSubtitles(FBCPainter& P, const FVector2f& Size) const
 			// The page has it above the question.
 			continue;
 		}
+		const bool bScene = Hud.Letterbox > 0.f;
+		if (bScene && Line.bAmbient)
+		{
+			continue;
+		}
+		// In a scene only the words: the picture shows who speaks.
+		const float Side = bScene ? 0.f : Line.Side;
 		const float Opacity = FMath::Clamp(Line.Left / 0.25f, 0.f, 1.f);
 		FSlateFontInfo Letters = Font(EFace::Bold, (Line.bAmbient ? 15.f : 20.f) * Scale);
 		Letters.OutlineSettings = FFontOutlineSettings(2, FLinearColor(0.f, 0.f, 0.f, Opacity));
 		FString Words = Line.Text;
 		// The name only where one cannot see who speaks.
-		const FString Speaker = bNames && !Line.Speaker.IsEmpty() && (Line.Side != 0.f || !Line.Actor.IsValid()) ? Line.Speaker + TEXT(":") : FString();
+		const FString Speaker = bNames && !bScene && !Line.Speaker.IsEmpty() && (Side != 0.f || !Line.Actor.IsValid()) ? Line.Speaker + TEXT(":") : FString();
 		if (!Speaker.IsEmpty())
 		{
 			Words = Speaker + TEXT(" ") + Words;
 		}
-		const FString Before = Line.Side < 0.f ? TEXT("\u2190 ") : TEXT("");
-		if (Line.Side < 0.f) { Words = Before + Words; }
-		if (Line.Side > 0.f) { Words += TEXT(" \u2192"); }
+		const FString Before = Side < 0.f ? TEXT("\u2190 ") : TEXT("");
+		if (Side < 0.f) { Words = Before + Words; }
+		if (Side > 0.f) { Words += TEXT(" \u2192"); }
 		const TArray<FString> Broken = Wrap(Words, Width, Letters);
 		const float LineHeight = Measure(TEXT("Ag"), Letters).Y;
 		float Widest = 0.f;

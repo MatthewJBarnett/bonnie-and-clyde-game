@@ -42,7 +42,7 @@ namespace BCLastCheck
 	const FName SecondJob(TEXT("sm_bounty_dead_only"));
 	const FName Safe(TEXT("next_check"));
 	/** The dark before the first picture may last this long, seconds. */
-	constexpr double LongestDark = 6.0;
+	constexpr double LongestDark = 4.5;
 	/** Mean brightness of a face, of 255: below this one sees a dark patch. */
 	constexpr double DarkFace = 30.0;
 
@@ -276,6 +276,7 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 			// Which picture was looked at last
 			Count = -1;
 			TalkTimes = TalkSkips = TalkKind = 0;
+			TitleFrom = TitleTo = -1.0;
 			TalkLine.Reset();
 			Next();
 		}
@@ -325,9 +326,27 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 				Add(TalkFaults, FString::Printf(TEXT("\"%s\" is not written on the screen"), *TalkLine));
 			}
 		}
-		if (Shot == 0 && IsWritten(*Screen, TEXT("title "), TEXT("GRAPEVINE")))
+		const bool bTitle = IsWritten(*Screen, TEXT("title "), TEXT("GRAPEVINE"));
+		if (Shot == 0 && bTitle)
+		{
+			TitleFrom = TitleFrom < 0.0 ? Elapsed : TitleFrom;
+			TitleTo = Elapsed;
+			if (IsWritten(*Screen, TEXT("black"), TEXT("black")))
+			{
+				Add(TalkFaults, TEXT("the title stands in the dark"));
+			}
+		}
+		if (Shot > 0 && TalkSkips == 0)
 		{
 			TalkSkips = 1;
+			if (FApp::CanEverRender() && TitleFrom < 0.0)
+			{
+				Add(TalkFaults, TEXT("no title during the first picture"));
+			}
+			else if (FApp::CanEverRender() && (TitleFrom > 1.3 || TitleTo - TitleFrom < 3.0))
+			{
+				Add(TalkFaults, FString::Printf(TEXT("the title stands over the first picture from %.1f to %.1f s"), TitleFrom, TitleTo));
+			}
 		}
 		if (Shot == 2 && Boss)
 		{
@@ -364,10 +383,6 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 				Faces.Add(Face);
 			}
 			Picture(FString::Printf(TEXT("%d"), Shot + 1), Faces);
-			if (Shot == 0 && FApp::CanEverRender() && TalkSkips == 0)
-			{
-				Add(TalkFaults, TEXT("no title over the street"));
-			}
 		}
 		return EResult::Going;
 	}
@@ -423,10 +438,26 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 	}
 	else if (Part == 5)
 	{
-		const double Took = T();
+		double Took = T();
+		if (IsWritten(*Screen, TEXT("title "), TEXT("GRAPEVINE")))
+		{
+			TitleFrom = TitleFrom < 0.0 ? Took : TitleFrom;
+			TitleTo = Took;
+		}
 		if (!InScene())
 		{
 			AllUp();
+			SkipTook = SkipTook < 0.0 ? Took : SkipTook;
+			if (FApp::CanEverRender() && Took < SkipTook + 6.0 && (TitleFrom < 0.0 || TitleTo - TitleFrom < 3.0))
+			{
+				// Whoever skips reads the name of the town as well.
+				return EResult::Going;
+			}
+			if (FApp::CanEverRender() && (TitleFrom < 0.0 || TitleTo - TitleFrom < 3.0))
+			{
+				Add(TalkFaults, FString::Printf(TEXT("after skipping the title stands for %.1f s"), TitleFrom < 0.0 ? 0.0 : TitleTo - TitleFrom));
+			}
+			Took = SkipTook;
 			if (Took > 3.0)
 			{
 				Add(TalkFaults, FString::Printf(TEXT("skipping takes %.1f s"), Took));

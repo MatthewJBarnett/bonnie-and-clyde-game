@@ -116,6 +116,8 @@ public:
 	bool CanHandOver(const ABCNPCCharacter* Character);
 	/** The person will not be on the street for this long. */
 	void SendAway(int32 Person, float Seconds);
+	/** See IBCAIService. */
+	void KeepPictureFree(const FVector& From, const FVector& To, float Width, float Seconds);
 	void Frighten(const FVector& Position, float Radius, float Severity);
 	void SetWeather(float InRain, float InDust, float InCold) { Rain = InRain; Dust = InDust; Cold = InCold; }
 	float GetActivityWanted(int32 Town, float Hour) const;

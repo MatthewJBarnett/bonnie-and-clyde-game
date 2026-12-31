@@ -116,6 +116,7 @@ void UBCMissionCinema::Tick(float DeltaTime)
 			Controls->SetInputBlocked(Source, true);
 		}
 		Film(*Player, *Run, DeltaTime);
+		ShowTownTitle(*Player, *Run);
 		if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(Player))
 		{
 			// Every frame: if this scene ever ends without a word, the instruments come back by themselves.
@@ -218,7 +219,8 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 		// The first scene opens under the name of the chapter, which has the date with it: one card, not two.
 		if (bJustBegun && bQuietOne)
 		{
-			UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS"), TEXT("1933"), 4.f);
+			// With the first picture, not with a clock: ShowTownTitle.
+			bTitleDue = true;
 		}
 		else if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty() && !BCTestMap::IsTownGame(World))
 		{
@@ -251,8 +253,31 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 	}
 }
 
+void UBCMissionCinema::ShowTownTitle(APlayerController& Player, const ABCMissionRun& Run)
+{
+	UBCUIServiceBase* UI = bTitleDue ? UBCUIServiceBase::Get(&Player) : nullptr;
+	if (!UI || bBlack || Run.GetServerTime() < Run.Scene.Start)
+	{
+		return;
+	}
+	TArray<FString> Lying;
+	UI->GetOnScreen(Lying);
+	if (!Lying.Contains(TEXT("black")))
+	{
+		// The street can be seen: half a second after the dark begins to go. It is gone again before the second picture.
+		bTitleDue = false;
+		UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS"), TEXT("1933"), 4.5f);
+	}
+}
+
 void UBCMissionCinema::Close(APlayerController* Player)
 {
+	if (UBCUIServiceBase* UI = bTitleDue ? UBCUIServiceBase::Get(Player) : nullptr)
+	{
+		// Skipped before the name of the town was there: then it stands over the street where one plays.
+		UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS"), TEXT("1933"), 4.5f);
+	}
+	bTitleDue = false;
 	// The first scene of a game lets go softly after its last picture. Skipped before that, the camera would fly through the houses: a cut out of the dark.
 	const bool bSlowly = bQuietOne && bLastShot;
 	const bool bSkipped = bQuietOne && !bLastShot;

@@ -134,6 +134,8 @@ private:
 		bool bAnswer = false;
 	};
 	TArray<FVoice> Voices;
+	/** When the first scene of the small game was last seen running. */
+	double OpeningAt = -1000.0;
 	FDelegateHandle CombatHandle;
 	FDelegateHandle VehicleHandle;
 	int32 TracesLeft = 0;

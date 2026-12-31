@@ -22,6 +22,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCEnvironmentInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "MassArchetypeTypes.h"
 #include "MassEntityManager.h"
@@ -1348,6 +1349,50 @@ void UBCCrowdSubsystem::SendAway(int32 Person, float Seconds)
 	if (IsServer() && Shared && Residents.IsValidIndex(Person))
 	{
 		Shared->SetException(Person, EBCCrowdState::Away, FMath::Max(GetTime() + Seconds, GetTripEnd(Person)));
+	}
+}
+
+void UBCCrowdSubsystem::KeepPictureFree(const FVector& From, const FVector& To, float Width, float Seconds)
+{
+	if (!IsServer())
+	{
+		return;
+	}
+	const FVector A(From.X, From.Y, 0.0);
+	const FVector Z(To.X, To.Y, 0.0);
+	const auto IsIn = [&A, &Z, Width](const FVector& Where) { return FMath::PointDistToSegment(FVector(Where.X, Where.Y, 0.0), A, Z) < Width; };
+	for (int32 Person = 0; Person < Residents.Num(); ++Person)
+	{
+		// Whoever stands there, and whoever would walk through before it is over.
+		bool bComes = false;
+		for (float Ahead = 0.f; Ahead <= Seconds && !bComes; Ahead += 1.f)
+		{
+			FBCCrowdSample Sample;
+			bComes = Evaluate(Person, GetTime() + Ahead, Sample) && Sample.bVisible && IsIn(Sample.Position);
+		}
+		if (bComes)
+		{
+			SendAway(Person, Seconds);
+		}
+	}
+	// It is dark: they may go at once, and do not wait until nobody looks.
+	TurnedUntil = FMath::Max(TurnedUntil, GetTime() + 0.7f);
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+	TArray<ABCNPCCharacter*> Out;
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Weak : GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPeople())
+	{
+		ABCNPCCharacter* Body = Weak.Get();
+		// Not whoever is in the scene. Residents and the marshal are made again by those who made them, somewhere else.
+		if (Body && Body->IsAliveAndUp() && !Body->GetRide() && !Body->GetHeldBy() && IsIn(Body->GetActorLocation()) && (Body->GetFaction() == EBCAIFaction::Civilian || Body->GetFaction() == EBCAIFaction::Police)
+			&& !(Missions && (Missions->IsMissionActor(Body) || Missions->IsGiver(Body))))
+		{
+			Out.Add(Body);
+		}
+	}
+	for (ABCNPCCharacter* Body : Out)
+	{
+		SendAway(Body->GetCrowdPerson(), Seconds);
+		Body->Destroy();
 	}
 }
 

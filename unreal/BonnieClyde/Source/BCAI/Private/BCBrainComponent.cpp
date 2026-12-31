@@ -1100,6 +1100,11 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	TalkUntil = Now() + 7.f;
 	Talks = Now() - TalkedAt > 120.f ? 1 : Talks + 1;
 	TalkedAt = Now();
+	if (Role == EBCAIRole::Police)
+	{
+		// On his way to the next stop the marshal answered over his shoulder. He stops, turns round, and goes on after some seconds (UBCMarshalSubsystem::Walk).
+		DropSoftCommand();
+	}
 	// They stop with the next frame, not with the next thought.
 	ThinkTimer = 0.f;
 	SetComponentTickInterval(0.f);

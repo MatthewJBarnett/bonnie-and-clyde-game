@@ -19,6 +19,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
@@ -621,6 +623,25 @@ void UBCPerceptionSubsystem::UpdateThreats(const AActor* Drawn)
 
 void UBCPerceptionSubsystem::UpdateRecognition()
 {
+	if (const IBCMissionsInterface* Missions = BCTestMap::IsTownGame(GetWorld()) ? IBCMissionsInterface::Get(this) : nullptr)
+	{
+		// Nobody knows a face during the first scene, nor in the first minute after it. Older saved games have never had it.
+		if (const AGameStateBase* State = GetWorld()->GetGameState())
+		{
+			for (const APlayerState* Member : State->PlayerArray)
+			{
+				FBCMissionView View;
+				if (Member && Missions->GetMissionView(Member, View) && View.Id == TEXT("gv_opening"))
+				{
+					OpeningAt = GetWorld()->GetTimeSeconds();
+				}
+			}
+		}
+		if (GetWorld()->GetTimeSeconds() - OpeningAt < 60.0)
+		{
+			return;
+		}
+	}
 	TArray<FBCAIPlayer> Players;
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
 	People->GetPlayers(Players);

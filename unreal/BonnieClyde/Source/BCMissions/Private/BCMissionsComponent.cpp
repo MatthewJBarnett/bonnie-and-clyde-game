@@ -952,7 +952,8 @@ void UBCMissionsComponent::ServerSecond()
 	if (const UBCUIServiceBase* Screen = GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr; Screen && Screen->IsInTitle() && (!BCTestMap::IsSlice(GetWorld()) || BCTestMap::IsTownGame(GetWorld())))
 	{
 		// The world behind the title page is a picture. The story does not begin under it.
-		ChapterReady = FMath::Max(ChapterReady, GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds);
+		// The first scene of the small game waits by itself until everybody in it is there (TickScene): no three seconds of dark on top.
+		ChapterReady = FMath::Max(ChapterReady, GetWorld()->GetTimeSeconds() + (BCTestMap::IsTownGame(GetWorld()) ? 1.0 : static_cast<double>(UBCMissionSettings::Get().FirstSeconds)));
 		return;
 	}
 	UpdateCrews();

@@ -31,6 +31,8 @@ protected:
 private:
 	void Open(APlayerController& Player, const ABCMissionRun& Run);
 	void Close(APlayerController* Player);
+	/** "GRAPEVINE, TEXAS, 1933", as soon as the first picture can be seen. */
+	void ShowTownTitle(APlayerController& Player, const ABCMissionRun& Run);
 	void Film(APlayerController& Player, const ABCMissionRun& Run, float DeltaTime);
 	void UpdateGrade(FName Grade, float DeltaTime);
 	/** Eyes for people, the body of a car, chest height for a place. */
@@ -49,6 +51,8 @@ private:
 	/** The first scene of a game: soft light on faces near the camera, and the camera goes back slowly. */
 	bool bQuietOne = false;
 	bool bLastShot = false;
+	/** The name of the town has not been shown yet. */
+	bool bTitleDue = false;
 	/** How long it has been dark before the first scene of a game: once, and never for long. */
 	float DueFor = 0.f;
 	/** The weapon keys are off: they walk about beside a scene. */

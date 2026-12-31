@@ -210,6 +210,10 @@ private:
 	FRotator Sight = FRotator::ZeroRotator;
 	/** Step runover: falls that had come to rest before this one. */
 	int32 RunFalls = 0;
+	/** Step intro: when the title was on the screen, and how long skipping took. Seconds. */
+	double TitleFrom = -1.0;
+	double TitleTo = -1.0;
+	double SkipTook = -1.0;
 	/** Step talk. */
 	int32 TalkKind = 0;
 	int32 TalkTimes = 0;

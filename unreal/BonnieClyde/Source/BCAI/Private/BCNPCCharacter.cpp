@@ -337,6 +337,18 @@ void ABCNPCCharacter::Say(const FString& Line)
 	{
 		return;
 	}
+	if (const IBCMissionsInterface* Stage = BCTestMap::IsTownGame(GetWorld()) ? IBCMissionsInterface::Get(this) : nullptr; Stage && GetWorld()->GetGameState())
+	{
+		// The street is silent during a scene, however far away: its words would stand under the picture.
+		for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+		{
+			FBCMissionView Watching;
+			if (Player && Stage->GetMissionView(Player, Watching) && Watching.bInCutscene)
+			{
+				return;
+			}
+		}
+	}
 	const FName Kind = GetVoiceKind();
 	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
 	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();

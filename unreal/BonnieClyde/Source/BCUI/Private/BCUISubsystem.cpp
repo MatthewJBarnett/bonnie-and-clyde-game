@@ -1396,8 +1396,8 @@ void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
 		const bool bVeryFirst = BCTestMap::HasStory(GetPlayWorld()) && Story && GetPlayWorld()->GetNetMode() != NM_Client && !Story->IsMissionDone(TEXT("st_01_hot_chocolate"));
 		const IBCAIService* Town = IBCAIService::Get(GetPlayWorld());
-		// A saved game: as soon as the feet are on the ground and the street has its people. A new one: when the first scene has the camera.
-		if (bVeryFirst ? (!Hiders.IsEmpty() || Hud.bObjective || CurtainSeen > 14.f) : CurtainSeen > 1.f && (CurtainSeen > 14.f || !Town || Town->IsStreetFull()))
+		// A saved game: as soon as the feet are on the ground and the street has its people. Also when the first scene has the camera: it is not played behind the dark.
+		if (bVeryFirst ? (!Hiders.IsEmpty() || Hud.bObjective || CurtainSeen > 14.f) : CurtainSeen > 1.f && (CurtainSeen > 14.f || !Hiders.IsEmpty() || !Town || Town->IsStreetFull()))
 		{
 			Curtain = 0.f;
 		}
@@ -1980,7 +1980,8 @@ void UBCUISubsystem::OnPaper(const FBCEvent& Event)
 
 void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 {
-	if (!bTitleDone || Curtain > 0.f)
+	// Nor does anybody in the street write over the words of a scene.
+	if (!bTitleDone || Curtain > 0.f || Hud.Letterbox > 0.f)
 	{
 		return;
 	}

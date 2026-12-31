@@ -18,6 +18,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -768,6 +769,14 @@ namespace BCInteractorLocal
 		const IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Person);
 		return (Law && Player && Law->GetHeat(Player) >= 1.f) || (Hands && !Hands->IsHolstered() && !Hands->GetEquipped().IsNone() && Hands->GetEquipped() != TEXT("fists"));
 	}
+
+	/** Until the first job has begun there is one thing to do: go to whoever has it. */
+	bool IsBeforeFirstJob(const UWorld* World, const APlayerState* Player)
+	{
+		const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World);
+		FBCMissionView Now;
+		return Work && Player && !Work->IsMissionDone(BCTestMap::GetSliceMission(World)) && !Work->GetMissionView(Player, Now);
+	}
 }
 
 void UBCInteractorComponent::Scan()
@@ -847,6 +856,7 @@ void UBCInteractorComponent::Scan()
 		const bool bOneAction = BCTestMap::IsTownGame(GetWorld());
 		const bool bRobs = bOneAction && BCInteractorLocal::IsRobbing(GetWorld(), Controller->PlayerState, Person);
 		const bool bFrightens = bOneAction && BCInteractorLocal::IsFrightening(GetWorld(), Controller->PlayerState, Person);
+		const bool bFirstSteps = bOneAction && BCInteractorLocal::IsBeforeFirstJob(GetWorld(), Controller->PlayerState);
 		double BestScore = 0.0;
 		for (const FCandidate& Candidate : Candidates)
 		{
@@ -871,7 +881,14 @@ void UBCInteractorComponent::Scan()
 					continue;
 				}
 			}
-			if (bFrightens)
+			bool bNoTalk = bFrightens;
+			if (bFirstSteps && !bNoTalk && Candidate.Target.Actor)
+			{
+				// Then a stranger has the button only for whoever stands before them and looks straight at them.
+				const FVector There = Candidate.Target.Actor->GetActorLocation();
+				bNoTalk = FVector::Dist2D(There, Body) > 200.0 || FVector::DotProduct((There - ViewLocation).GetSafeNormal2D(), Look.GetSafeNormal2D()) < 0.98;
+			}
+			if (bNoTalk)
 			{
 				Options.RemoveAll([](const FBCInteractOption& Option) { return BCInteractorLocal::IsSmallTalk(Option); });
 				if (Options.IsEmpty())

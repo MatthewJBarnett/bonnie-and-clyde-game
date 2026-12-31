@@ -360,16 +360,16 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    ['stay','Stay in the car. Raymond and Frankie will be out in a moment','stayed',{st_stayed_out:true}]]),
   label('went_in'),go(I('grapevine_store',1,0),'Go inside',{onFoot:true}),
   cut('',[shot('@priddy',[1.6,2.2,2],'@priddy',5,`mrs_priddy: You killed him! He was only getting change for you!
-    raymond: The gun went off by itself! I didn't mean to shoot him!
+    raymond: The gun went off by itself! We didn't mean to shoot him!
     clyde: Get in the car, both of you.`,{near:'grapevine_store',fov:36}),
     shot('@mrs_priddy',[-.6,1.4,1.5],'@mrs_priddy',4,`mrs_priddy: I know you! You were in our store this afternoon. You bought guitar strings from Walter!`,{near:'grapevine_store',fov:28})],{place:[act('priddy',I('grapevine_store',2,-3),null,'die_back')]}),jump('leave'),
-  label('stayed'),talk(`raymond: Drive, Clyde! The gun went off by itself! I didn't mean to shoot him!
+  label('stayed'),talk(`raymond: Drive, Clyde! The gun went off by itself! We didn't mean to shoot him!
    clyde: Is Mr. Priddy dead?
    raymond: I think so! Drive!`),
   label('leave'),
   st('sneak',{at:R('grapevine_store',-150),inVehicle:true,radius:14,detectors:['porch_a','porch_b','porch_c'],objective:'Everybody in Grapevine has heard the shot and come outside. Drive through the town slowly, so that nobody suspects you',music:'tension',checkpoint:true,failIf:[{detected:true}],onFail:{heat:3,flags:{st_porches_saw:true}},spawn:[ped('porch_a','man_town',R('grapevine_store',-60,9),{name:'Man in a nightshirt',behavior:'guard',essential:true}),ped('porch_b','woman_town',R('grapevine_store',-95,-9),{name:'Woman with a lamp',behavior:'guard',essential:true}),ped('porch_c','farmer',R('grapevine_store',-125,9),{name:'Volunteer fireman',behavior:'guard',essential:true})],say:`raymond: Why are you driving so slowly?
    clyde: Because they're looking for somebody who's in a hurry. Take your hat off, and look tired.`}),
-  ...branch([['st_touched_horn',talk(`raymond: Why did you sound the horn? Mr. Priddy jumped, and I jumped, and the gun went off in my hand!
+  ...branch([['st_touched_horn',talk(`raymond: Why did you sound the horn? Everybody jumped, and the gun went off!
    clyde: There was a policeman coming! I wanted to warn you!
    raymond: If you had stayed quiet, he would still be alive!`)]]),
   st('deliver',{ped:'frankie',at:R('hoover_camp',0,2),objective:'Take Frankie to the shanty town where he lives',onDone:{places:{grapevine_store:{guarded:true,priceFactor:1.2}}},say:`frankie: We killed a man for forty dollars. I'm never doing this again.
@@ -382,7 +382,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
     cumie: I believe you, son. But the police won't.`,{fov:32,to:[-1,0,-1]}),
    shot('@clyde',[-.7,1.5,1.4],'@clyde',5,`clyde: For a murder in a robbery, they send everybody to the electric chair, even the driver.
     cumie: Then you can't let them find you. Oh, Clyde. That poor woman.`,{near:'barrow_station',fov:28})],{music:'sorrow',spawn:[who('cumie','Cumie Barrow','woman_town',F('barrow_station',1,2),'cumie_barrow')]}),
-  ...branch([['st_touched_horn',talk(`clyde: And I sounded the horn, Mama, to warn Raymond. That frightened him, and he shot.
+  ...branch([['st_touched_horn',talk(`clyde: And I sounded the horn, Mama, to warn them. Everybody jumped, and the gun went off.
    cumie: You didn't mean it to happen. But don't ever tell that to anybody else.`)]])],
  rewards:{money:13,sympathy:-6,fame:10,items:{},unlock:{flags:{st_wanted_murder:true}}},medals:[{id:'clean',text:'Hurt nobody yourself',test:'noKills'},{id:'fast',text:'Get clear in under ten minutes',test:'time<600'}],
  news:{headline:'GRAPEVINE MERCHANT SLAIN AT HIS SAFE',body:'Walter Priddy, 61, was shot dead in his store late on Saturday. His widow has identified Clyde Barrow and Raymond Hamilton from photographs. There is a reward.'}}),
@@ -456,7 +456,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
   cut('',[
    shot('@sheriff',[-2,1.6,4],'@sheriff',4,`sheriff: Deputy, do you know those two young men? They're drinking whiskey next to that car.`,{near:'stringtown_dance',fov:36,to:[1,0,-1]}),
    shot('@deputy_cobb',[.8,1.5,1.7],'@deputy_cobb',4,`deputy_cobb: Good evening, boys. Alcohol is against the law here. Please pour it out, and then you can stay and dance.`,{near:'stringtown_dance',fov:32})],
-   {music:'tension',spawn:[ped('sheriff','deputy',R('stringtown_dance',18,3),{name:'Sheriff Orval Maxey',faction:'civilian',essential:true}),ped('deputy_cobb','deputy',R('stringtown_dance',21,2),{name:'Deputy Elias Cobb',faction:'civilian',essential:true})],place:[act('clyde',F('stringtown_dance',2,14),'deputy_cobb'),act('raymond',F('stringtown_dance',5,14),'sheriff')]}),
+   {music:'tension',spawn:[ped('sheriff','deputy',R('stringtown_dance',18,3),{name:'Sheriff Lloyd Tranter',faction:'civilian',essential:true}),ped('deputy_cobb','deputy',R('stringtown_dance',21,2),{name:'Deputy Elias Cobb',faction:'civilian',essential:true})],place:[act('clyde',F('stringtown_dance',2,14),'deputy_cobb'),act('raymond',F('stringtown_dance',5,14),'sheriff')]}),
   pick('The deputy is friendly and does not know who you are. But Raymond has put his hand on the gun in his jacket.',[
 ['pour','Pour the whiskey out, slowly','pour',{st_poured_jar:true}],
    ['charm','Talk to him: "Of course, Officer. Which of these ladies made the pies?"','charm',{st_charmed_cobb:true}],
@@ -506,6 +506,6 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
     bonnie: I know. I'm still coming with you.`,{near:'parker_house',fov:32}),
    shot('parker_house',[-12,4,20],'@emma',6,`emma: She took her winter coat with her, and it's August. She doesn't think she'll be back soon.`,{to:[-4,3,8],fov:40})],{music:'sorrow',place:[act('clyde',R('parker_house',4,2),'bonnie'),act('emma',F('parker_house',0,1),'bonnie')]})],
  rewards:{money:10,sympathy:-8,fame:15,items:{},unlock:{flags:{st_running:true}}},medals:[{id:'nokill',text:'Kill nobody else',test:'noKills'},{id:'swift',text:'Finish in under fifteen minutes',test:'time<900'}],
- news:{headline:'DEPUTY KILLED AT COUNTRY DANCE',body:'Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. Both of them drew guns and fired. Cobb was killed, and Sheriff Orval Maxey is badly wounded. Cobb leaves a wife and three children.'},
+ news:{headline:'DEPUTY KILLED AT COUNTRY DANCE',body:'Elias Cobb, 31, asked two young men at a dance on Friday night to put away their whiskey. Both of them drew guns and fired. Cobb was killed, and Sheriff Lloyd Tranter is badly wounded. Cobb leaves a wife and three children.'},
  epilogue:'Clyde and Raymond had both fired, and nobody could say whose bullet killed Deputy Cobb. His wife Edna had to bring up three children alone.'}),
 ];

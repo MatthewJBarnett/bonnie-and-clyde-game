@@ -18,7 +18,7 @@ mission(C,'st_30_mud','Tell the Public','6 April 1934','st_29_easter',{
   st('hold_up',{key:'trucker',objective:'A truck is coming. Stop it, and make the driver pull your car out of the mud',spawn:[ped('trucker','worker',R('commerce_mine',12,3),{name:'Mine trucker',behavior:'idle'}),parked('ore_truck','truck_flatbed','commerce_mine',16)],failIf:[{dead:'trucker'}]}),
   use('@mud_ford','Fasten the cable to the bumper','Fasten the cable to your car',{hold:3}),
   cut('',[shot('commerce_mine',[-12,1.7,16],'@boyle',4,`abbott: That's Clyde Barrow, Percy!`,{fov:34})],{spawn:[ped('abbott','deputy',R('commerce_mine',-48,4),{name:'Constable Cal Abbott',faction:'civilian',essential:true,behavior:'scripted'}),ped('boyle','deputy',R('commerce_mine',-50,5),{name:'Chief Percy Boyle',faction:'civilian',essential:true,behavior:'scripted'})]}),
-  pick('Two policemen have arrived. The older one, Constable Abbott, is reaching for his gun, and Henry is aiming at him.',[
+  pick('Two policemen have arrived. The older one, Constable Abbott, is reaching for his gun, and Henry and Clyde have guns in their hands.',[
    ['call','Shout, "Mister, don\'t! Leave your gun!"','',{st_abbott_warned:true},{sympathy:1}],
    ['duck','Stand in front of Bonnie, to protect her','',{st_abbott_shielded:true}]]),
   cut('',[shot('commerce_mine',[-26,8,30],'commerce_mine',3,'',{lookUp:2}),

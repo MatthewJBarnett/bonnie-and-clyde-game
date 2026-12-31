@@ -79,7 +79,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
    clyde: I know! Hold on!`)]],[talk(`bonnie: One hundred and nineteen seconds! That's one second faster than we needed!`)]),
   st('buy',{item:'coffee',count:7,at:'huntsville_diner',objective:'Get breakfast and coffee for all seven of you'}),
   cut('',[shot('revival_tent',[-13,2.2,18],'revival_tent',5,`Radio announcer: Clyde Barrow has freed five prisoners from the Eastham prison farm in Texas. One of the guards, Ellis Rudd, was shot and has died.
-    raymond: Palmer shot him. Rudd used to whip him every week.
+    raymond: Palmer shot him. He says that Rudd used to whip him.
     henry_methvin: What shall I do now, Mr. Barrow? I've never been free before, not since I grew up.
     clyde: You can go wherever you want, Henry. Or you can stay with us for a while.`,{fov:38,to:[4,0,-3]}),
    shot('@clyde',[.6,1.5,1.2],'@clyde',6,`bonnie: You've done it, Clyde. You got them out. How do you feel?
@@ -159,8 +159,8 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    shot('@hamer',[.8,1.6,1.6],'@hamer',6,`sutter: It's always a Ford V8. But you should know there's a woman with him, Bonnie Parker.
     sutter: Would you shoot at a woman, Mr. Hamer?
     hamer: I don't want to. But if she's sitting next to him, I may have to. What color is the Ford? If I find the car, I'll find them.`,{near:'dallas_court',fov:28,to:[0,0,-.3]})],{grade:'noir',teleport:'dallas_court',music:'tension',spawn:[who('sutter','Warden Cole Sutter','banker',I('dallas_court',2,2),'cole_sutter'),ped('hamer','hamer',I('dallas_court',0,1),{name:'Frank Hamer',faction:'civilian',essential:true})]}),
-  ...branch([['st_cory_gentle',talk(`sutter: They kidnapped Sheriff Cory last year. He says they treated him well, and now he feels sorry for them.
-   hamer: Then I can't use him. A man who likes them won't help me to catch them. Who else has seen them?`)],['st_cory_wire',talk(`sutter: They kidnapped Sheriff Cory last year, and tied him to a tree with fence wire. But he says they didn't hurt him.
+  ...branch([['st_cory_gentle',talk(`sutter: They kidnapped Sheriff Marlowe last year. He says they treated him well, and now he feels sorry for them.
+   hamer: Then I can't use him. A man who likes them won't help me to catch them. Who else has seen them?`)],['st_cory_wire',talk(`sutter: They kidnapped Sheriff Marlowe last year, and tied him to a tree with fence wire. But he says they didn't hurt him.
    hamer: So they don't kill people who are no danger to them. Then they'll stop for somebody who needs help. I can use that.`)]]),
   st('photograph',{at:F('cattle_ranch',-20,24),objective:'Go back to the place where you camped last week. Somebody has been there since then',grade:'color',teleport:'cattle_ranch',checkpoint:true,spawn:[parked('camp_ford','ford_v8_sedan','cattle_ranch',10),thing('notecard','road_map',F('cattle_ranch',-17,27),'Index card'),prop('ash','campfire',F('cattle_ranch',-20,24))]}),
   st('collect',{keys:['notecard'],objective:'Pick up the card that somebody has left there'}),
@@ -212,9 +212,9 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    shot('love_field',[-14,3,20],'love_field',4,'',{to:[5,0,-3]})],{music:'romance',spawn:[parked('easter_ford','ford_v8_sedan','love_field',8,{color:0x141414}),thing('rabbit','flowers',F('love_field',6,5),'Rabbit in a box')]}),
   st('collect',{keys:['rabbit'],objective:'Put the rabbit back in his box'}),
   st('buy',{item:'flowers',count:1,at:'grapevine_store',objective:'Buy flowers for your mother at the store in Grapevine',spawn:[ped('mrs_priddy','woman_town',I('grapevine_store',0,-2),{name:'Mrs. Priddy',behavior:'work',essential:true})]}),
-  ...branch([['st_went_in',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. Raymond shot her husband here.
-   clyde: It's the only store that's open today. But I can't look her in the face.`)],['st_touched_horn',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while Raymond shot her husband.
-   clyde: I sounded the horn that night, and Raymond got frightened and shot. I think about it every day.`)]],[talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while Raymond shot her husband.`)]),
+  ...branch([['st_went_in',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store, where her husband was shot.
+   clyde: It's the only store that's open today. But I can't look her in the face.`)],['st_touched_horn',talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.
+   clyde: I sounded the horn that night, and the gun went off. I think about it every day.`)]],[talk(`clyde: I'll wait in the car, Bonnie. This is the Priddys' store. I sat in the car that night too, while her husband was shot.`)]),
   talk(`mrs_priddy: Good morning, dear. I look after the store alone since my husband died. The lilies are fifteen cents.
    bonnie: They're beautiful. They're for my mother.
    mrs_priddy: That's nice. Do you have far to go?`,{with:'mrs_priddy'}),
@@ -237,7 +237,8 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    ['run','Push his rifle away','',{st_easter_run:true}],
    ['freeze','Hold the rabbit, and do nothing','',{st_easter_froze:true}]]),
   cut('',[shot('grapevine_road',[-30,8,34],'grapevine_road',4,'',{lookUp:1}),
-   shot('@bonnie',[.5,1.4,1.2],'@bonnie',5,`bonnie: They're both dead, Clyde! The young one's gun wasn't even loaded. He had the bullets in his pocket.`,{near:'grapevine_road',fov:26,to:[0,0,-.2]})],{music:null,flash:'gunburst',place:[act('weldon',R('grapevine_road',22,2),null,'die_back'),act('lusk',R('grapevine_road',26,3),null,'die_back')]}),
+   shot('@bonnie',[.5,1.4,1.2],'@bonnie',5,`bonnie: They're both dead, Clyde! The young one's gun wasn't even loaded. He had the bullets in his pocket.
+    bonnie: It went so fast that I don't know who fired.`,{near:'grapevine_road',fov:26,to:[0,0,-.2]})],{music:null,flash:'gunburst',place:[act('weldon',R('grapevine_road',22,2),null,'die_back'),act('lusk',R('grapevine_road',26,3),null,'die_back')]}),
   swap('clyde',{checkpoint:true}),
   st('enter',{vehicle:'easter_ford',objective:'Get Bonnie into the car',heat:4,music:'chase',timeLimit:60}),
   go(way('grapevine_road','grapevine_store',[.6])[0],'Emma is on her way to the picnic on this road. Stop her before she sees the dead policemen',{inVehicle:true,timeLimit:80,radius:18,onFail:{flags:{st_emma_saw_road:true}}}),
@@ -249,7 +250,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
    henry_methvin: I can't, Mr. Barrow. My hand won't stop shaking.`}),
   cut('',[shot('@henry_methvin',[.8,1.5,1.5],'@henry_methvin',5,`henry_methvin: You said we should take them, Mr. Barrow.
     clyde: I meant that we should kidnap them, Henry. We've done it many times.
-    henry_methvin: I didn't know that. I thought you wanted me to shoot them.`,{near:'red_river_bridge',fov:30}),
+    henry_methvin: I didn't know that. I thought you wanted us to shoot them.`,{near:'red_river_bridge',fov:30}),
    shot('red_river_bridge',[-20,6,26],'red_river_bridge',7,`Newspaper: A farmer says Bonnie Parker stood over the dead policemen and laughed.
     Newspaper: One of them, Howard Lusk, was going to be married in twelve days. His bride will wear her wedding dress to his funeral.
     bonnie: That isn't true! I never laughed!

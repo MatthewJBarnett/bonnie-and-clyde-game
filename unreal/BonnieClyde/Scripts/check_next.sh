@@ -1,7 +1,7 @@
 #!/bin/bash
 # The first check after compiling, without a person: is this build worth playing? Under 60 minutes, usually about 38.
 #   Scripts/check_next.sh                 everything
-#   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load again leave twice die keys job caught bank two
+#   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught bank two
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
 # Before: compile (Scripts/build_mac.sh) and build L_Grapevine (Scripts/build.sh assets). Hands off while it runs: windows open and close by themselves.
@@ -18,7 +18,7 @@ done
 [ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "The map L_Grapevine has not been built: Scripts/build.sh assets" >&2; exit 2; }
 
-SOLO="start title newgame opening ready walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load again leave twice die keys job caught"
+SOLO="start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught"
 ALL="$SOLO bank two"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "No such test: $name. There are: $ALL" >&2; exit 2 ;; esac; done

@@ -47,7 +47,13 @@ private:
 	void BeginMove(int32 Move);
 	void GoOnMove(int32 Move, double Time);
 	EResult Shop();
+	/** The gun points at the clerk of the store, and nothing else is pressed: money is in the bag. */
 	EResult Rob();
+	/** Somebody in the street: gun, hands up, E, money. */
+	EResult Mug();
+	/** A car whose driver sits in it: one press of E. */
+	EResult Jack();
+	APawn* FindStranger(double Radius) const;
 	/** With bWait nobody is sent for and nothing is paid: hands up, the whole sentence, and in the street again within three minutes. */
 	EResult Arrest(bool bWait);
 	/** What the instruments really paint: on foot, with a gun, in a car, after a scene that forgot to give the screen back, after death. After the cell: see Arrest. */
@@ -122,6 +128,8 @@ private:
 	TWeakObjectPtr<APawn> Car;
 	TSharedPtr<FBCMoveStrip> Strip;
 	TWeakObjectPtr<APawn> Clerk;
+	/** Who has been held up already in this step. */
+	TArray<TWeakObjectPtr<APawn>> Asked;
 	/** Steps keys: something to hold E at. */
 	TWeakObjectPtr<AActor> Thing;
 	TWeakObjectPtr<const UWorld> OldWorld;

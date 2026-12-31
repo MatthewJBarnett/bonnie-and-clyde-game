@@ -359,6 +359,14 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	{
 		return Rob();
 	}
+	if (Step == TEXT("mug"))
+	{
+		return Mug();
+	}
+	if (Step == TEXT("jack"))
+	{
+		return Jack();
+	}
 	if (Step == TEXT("arrest"))
 	{
 		return Arrest(false);
@@ -1467,53 +1475,179 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		{
 			Key(EKeys::RightMouseButton, true);
 		}
-		if (Job && T() > 4.0)
+		if (Job)
 		{
-			AllUp();
-			Note = TEXT("no drawer can be emptied");
-			Next();
-		}
-	}
-	else if (Part == 3)
-	{
-		// The till, or the counter of a shop without one: one mark after the other
-		const FBCMark* Till = nullptr;
-		int32 Skip = Count;
-		for (const FBCMark& Mark : Place->Marks)
-		{
-			if ((Mark.Kind == TEXT("register") || Mark.Kind == TEXT("counter")) && Skip-- == 0)
-			{
-				Till = &Mark;
-				break;
-			}
-		}
-		if (!Till)
-		{
-			return EResult::No;
-		}
-		From = Till->Location + FRotator(0.0, Till->Yaw, 0.0).Vector() * 60.0 + FVector(0.0, 0.0, 95.0);
-		Put(Till->Location, From);
-		Next();
-	}
-	else if (Part == 4)
-	{
-		LookAt(From);
-		if (T() > 1.0)
-		{
-			Key(EKeys::E, true);
+			Note = TEXT("the clerk does not fill the bag by themselves");
 		}
 		if (Job && Job->Taken > 0)
 		{
-			Note = FString::Printf(TEXT("holds up the clerk and takes $%.2f out of the till, after %.1f s with the key down"), Job->Taken / 100.0, T() - 1.0);
+			Note = FString::Printf(TEXT("points a gun at the clerk, who puts $%.2f in the bag without any other key, after %.1f s"), Job->Taken / 100.0, T() - 1.0);
 			AllUp();
 			Arms->SetHolstered(true);
 			return EResult::Yes;
 		}
-		if (T() > 5.0)
+		if (T() > 35.0)
 		{
 			AllUp();
-			++Count;
-			Part = 3;
+			Arms->SetHolstered(true);
+			return EResult::No;
+		}
+	}
+	return EResult::Going;
+}
+
+APawn* FBCNextCheck::FindStranger(double Radius) const
+{
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+	APawn* Best = nullptr;
+	for (TActorIterator<APawn> It(World()); It; ++It)
+	{
+		const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
+		const double Away = FVector::Dist2D(It->GetActorLocation(), Me()->GetActorLocation());
+		// In the street, on their feet, and nobody whom a job needs.
+		if (Person && Away < Radius && Person->IsAliveAndUp() && Person->GetAIRole() == EBCAIRole::Civilian && !Person->IsEssential() && !BCMissionWorld::VehicleOf(*It) && !Asked.Contains(*It)
+			&& (!Things || !Things->FindPlaceAt(It->GetActorLocation(), 0.f)))
+		{
+			Radius = Away;
+			Best = *It;
+		}
+	}
+	return Best;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Mug()
+{
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	const ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+	const IBCAIPerson* Victim = Cast<IBCAIPerson>(Clerk.Get());
+	if (!Arms || !Mine)
+	{
+		return EResult::Going;
+	}
+	if (Part == 0)
+	{
+		Clerk = FindStranger(9000.0);
+		if (!Clerk.IsValid() || Asked.Num() >= 4)
+		{
+			Note = Asked.IsEmpty() ? TEXT("nobody is in the street") : Note;
+			return Asked.Num() >= 4 || T() > 20.0 ? EResult::No : EResult::Going;
+		}
+		Asked.Add(Clerk);
+		Arms->GiveWeapon(TEXT("revolver"), 24, true);
+		const FVector There = Clerk->GetActorLocation();
+		Put(There + Clerk->GetActorForwardVector() * 230.0 - FVector(0.0, 0.0, 90.0), There);
+		Before = Mine->Money;
+		Note = TEXT("a gun pointed at somebody in the street does not raise their hands");
+		Next();
+	}
+	else if (!Victim || !Victim->IsAliveAndUp())
+	{
+		AllUp();
+		Part = 0;
+		PartSince = FPlatformTime::Seconds();
+	}
+	else if (Part == 1)
+	{
+		LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
+		if (T() > 0.6)
+		{
+			Key(EKeys::RightMouseButton, true);
+		}
+		if (Victim->GetBehavior() == EBCAIBehavior::Surrender && T() > 1.5)
+		{
+			// Up to them, with the gun still raised.
+			const FVector There = Clerk->GetActorLocation();
+			Put(There + (Me()->GetActorLocation() - There).GetSafeNormal2D() * 120.0 - FVector(0.0, 0.0, 90.0), There);
+			Note = TEXT("the hands are up, but E does not rob them");
+			Next();
+		}
+		else if (T() > 10.0)
+		{
+			AllUp();
+			Part = 0;
+			PartSince = FPlatformTime::Seconds();
+		}
+	}
+	else if (Part == 2)
+	{
+		LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
+		if (T() > 1.0)
+		{
+			Key(EKeys::E, T() < 1.2);
+		}
+		if (Mine->Money > Before)
+		{
+			Note = FString::Printf(TEXT("points a gun at somebody in the street, their hands go up, E takes $%.2f"), (Mine->Money - Before) / 100.0);
+			AllUp();
+			Arms->SetHolstered(true);
+			return EResult::Yes;
+		}
+		if (T() > 7.0)
+		{
+			// The next one: this one may have had nothing.
+			AllUp();
+			Part = 0;
+			PartSince = FPlatformTime::Seconds();
+		}
+	}
+	return EResult::Going;
+}
+
+FBCNextCheck::EResult FBCNextCheck::Jack()
+{
+	IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+	if (Part == 0)
+	{
+		Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 9000.0);
+		Motor = Cast<IBCVehicleInterface>(Car.Get());
+		Clerk = FindStranger(9000.0);
+		if (!Motor || !Clerk.IsValid())
+		{
+			Note = Motor ? TEXT("nobody is there who could sit in the car") : TEXT("no empty car within 90 m");
+			return T() > 20.0 ? EResult::No : EResult::Going;
+		}
+		Motor->TryEnter(Clerk.Get(), 0);
+		Note = TEXT("nobody can be put at the wheel");
+		Next();
+	}
+	else if (!Motor)
+	{
+		Note = TEXT("the car is gone");
+		return EResult::No;
+	}
+	else if (Part == 1)
+	{
+		// First somebody has to sit there, or the check would only get into an empty car.
+		if (Motor->GetOccupant(0) == Clerk.Get() && Clerk.IsValid() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
+		{
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+			Note = TEXT("E does not get the driver out");
+			Next();
+		}
+		else if (T() > 15.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 2)
+	{
+		LookAt(Car->GetActorLocation() + FVector(0.0, 0.0, 60.0));
+		if (T() > 1.2)
+		{
+			Key(EKeys::E, T() < 1.35);
+		}
+		if (Motor->GetOccupant(0) == Me() && Motor->GetSeatPhase(0) == EBCSeatPhase::Seated)
+		{
+			AllUp();
+			Note = FString::Printf(TEXT("one press of E: the driver is out and the player sits at the wheel after %.1f s"), T() - 1.2);
+			Motor->TryExit(Me(), true);
+			return EResult::Yes;
+		}
+		if (T() > 14.0)
+		{
+			AllUp();
+			return EResult::No;
 		}
 	}
 	return EResult::Going;

@@ -682,8 +682,8 @@ void FBCSliceBot::TickOffer()
 			Go(EPhase::Mission);
 			return;
 		}
-		// Part 5: it had to be started directly.
-		Say(Part < 5, Part < 5 ? FString(TEXT("the job is taken with the keys: E, then Enter")) : TEXT("the job is taken with the keys: E, then Enter. At the giver: ") + Seen);
+		// From part 4 on it needed Enter, or had to be started directly.
+		Say(Part < 4, Part < 4 ? FString(TEXT("E at the giver begins the job, without a page")) : TEXT("E at the giver begins the job, without a page. It needed more than that. At the giver: ") + Seen);
 		SayPaid();
 		if (bTwo)
 		{
@@ -1052,18 +1052,9 @@ double FBCSliceBot::LimitOf(const FBCStageDef& Def)
 	}
 }
 
-int32 FBCSliceBot::PickOption(const FBCStageDef& Def) const
+int32 FBCSliceBot::PickOption(const FBCStageDef&) const
 {
-	// The wire, the way in, the right answers, leave the safe, just go.
-	const FName In = Course == EBCSliceWay::Con ? FName(TEXT("con")) : (Course == EBCSliceWay::Night ? FName(TEXT("dark")) : FName(TEXT("door")));
-	for (const FName Label : { FName(TEXT("p_wire")), In, FName(TEXT("con_ok")), FName(TEXT("con_jar_good")), FName(TEXT("con_out")), FName(TEXT("box")), FName(TEXT("out")) })
-	{
-		const int32 Found = Def.Options.IndexOfByPredicate([Label](const FBCOptionDef& Option) { return Option.Goto == Label; });
-		if (Found != INDEX_NONE)
-		{
-			return Found;
-		}
-	}
+	// The bank asks nothing. In the chapters the first answer will do.
 	return 0;
 }
 
@@ -1443,6 +1434,7 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 	}
 	if (Part == 1)
 	{
+		// The gun on the clerk, and nothing else: he fills the bag by himself, drawer after drawer.
 		if (Clerk)
 		{
 			LookAt(Clerk->GetActorLocation() + FVector(0.0, 0.0, 25.0));
@@ -1451,11 +1443,12 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 		{
 			Press(EKeys::RightMouseButton);
 		}
-		// Pointing the gun at the guard may have begun it already: the clerk is threatened all the same.
-		if (T > (Robbery ? 3.0 : 12.0))
+		const bool bFilled = Robbery && Robbery->Taken > 0 && Robbery->Taken >= FMath::RoundToInt64(Def.MinMoney * 100.0);
+		if (bFilled || T > 40.0)
 		{
 			ReleaseAll();
 			Say(Robbery != nullptr, TEXT("a gun pointed inside the bank begins the robbery"));
+			Say(bFilled, FString::Printf(TEXT("the clerk fills the bag by himself while the gun points at him: $%.2f after %.0f s"), Robbery ? Robbery->Taken / 100.0 : 0.0, T));
 			Part = 2;
 			Drawer = INDEX_NONE;
 			Tries = 0;
@@ -1631,6 +1624,12 @@ void FBCSliceBot::PlayEnter(const ABCMissionRun* Now, const FBCStageDef* Def)
 	if (Part == 0 || !Vehicle.IsValid())
 	{
 		Vehicle = Now && Def && Def->Vehicle != TEXT("any") ? Cast<APawn>(Now->FindActor(Def->Vehicle)) : nullptr;
+		if (Now && Def && Def->Vehicle == TEXT("any") && Tries == 0)
+		{
+			// "Get to the car": there is one with the mark over it. A car that the test brings would hide that there is none.
+			Vehicle = Now->Markers.Num() > 0 ? Cast<APawn>(Now->Markers[0].Actor) : nullptr;
+			Say(Vehicle.IsValid(), TEXT("a car of their own stands there and has the mark"));
+		}
 		if (!Vehicle.IsValid())
 		{
 			Vehicle = BringCar(Mine()->GetActorLocation());
@@ -2286,21 +2285,7 @@ bool FBCSliceTwoPlayersTest::RunTest(const FString&)
 	return RunSlice(*this, TEXT("BC.Slice.TwoPlayers"), EBCSliceWay::Door, true);
 }
 
-/** As the state bank examiner. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceConTest, "BC.Slice.Con", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-
-bool FBCSliceConTest::RunTest(const FString&)
-{
-	return RunSlice(*this, TEXT("BC.Slice.Con"), EBCSliceWay::Con, false);
-}
-
-/** After dark, through the back door. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceNightTest, "BC.Slice.Night", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
-
-bool FBCSliceNightTest::RunTest(const FString&)
-{
-	return RunSlice(*this, TEXT("BC.Slice.Night"), EBCSliceWay::Night, false);
-}
+// As the bank examiner and by night: not in the small game, so there is nothing to walk on this map (docs/unreal/INTUITIVE.md 105, 106).
 
 /** Eight hundred metres of road at the wheel, without help. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSliceDriveTest, "BC.Slice.Drive", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)

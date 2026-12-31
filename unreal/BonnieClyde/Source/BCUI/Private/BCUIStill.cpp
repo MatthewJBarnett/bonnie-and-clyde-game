@@ -28,7 +28,7 @@ void UBCUISubsystem::PickStill()
 	static const TCHAR* const Help[] = {
 		TEXT("{Map} opens the map."),
 		TEXT("The police only come if somebody sees you."),
-		TEXT("Wanted? Get out of sight."),
+		TEXT("When you are wanted, get out of sight."),
 		TEXT("Hold {Interact} at a hurt friend to help.") };
 	Still = FBCStill();
 	Still.Help = Help[FMath::RandHelper(UE_ARRAY_COUNT(Help))];

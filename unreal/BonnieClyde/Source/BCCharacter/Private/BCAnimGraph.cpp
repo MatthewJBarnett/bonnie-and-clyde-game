@@ -1483,7 +1483,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		const FVector Eye = Edit.At(Head) + F * 8.0 + UpAxis * 4.0;
 		// High up the elbows bend and the hands stay before the brim of the hat, or the arms seem to grow out of it.
 		const double High = Frame->bFirstPerson ? 0.0 : FMath::Clamp(Aim.Z, 0.0, 1.0);
-		Aimed = Eye + Aim * (ArmLength * (0.80 - 0.24 * High) - Kick * 6.0) + F * (16.0 * High) + AimRight * (Frame->bFirstPerson ? 2.0 : 11.0 + 5.0 * High) - AimUp * ((Frame->bFirstPerson ? 6.0 : 10.0) - Kick * 3.0);
+		Aimed = Eye + Aim * (ArmLength * (0.80 - 0.24 * High) - Kick * 6.0) + F * (16.0 * High) + AimRight * (Frame->bFirstPerson ? 2.0 : 11.0 - 4.0 * High) - AimUp * ((Frame->bFirstPerson ? 6.0 : 10.0) - Kick * 3.0);
 	}
 	// Ready: across the body, muzzle low and to the left. A pistol simply hangs from the arm.
 	const FVector Ready = Edit.At(Spine) + F * 20.0 + R * 13.0 + UpAxis * 13.0;

@@ -1,12 +1,16 @@
 # How many words a player of Grapevine meets
+
+> **Above every limit of words.** The owner, 31 December 2026: "Make sure the sentences are not being made shorter by simply making them choppier and less natural writing. They should be clear sentences. Just not very wordy."
+> Save words by leaving out whole lines that nobody would miss, never by clipping the ones that stay. People speak in whole sentences that follow from each other: a question gets its answer, and nobody speaks of something that has not been mentioned. After a line has gone, read the whole talk aloud in the order in which the player hears it. Only the goals on the screen are short ("Go to the bank").
+
 Matthew: "I am also worried about parts of the game that are way too wordy." Counted by `python3 tools/words.py`; `tools/all-checks.sh words` says no when a place goes over its limit. Raise a limit only together with whoever holds the HUD. Read from data and code on 31 December 2026, not compiled, not played.
 
-**First ten minutes, about: 1,622 words when the clearing began, 1,032, 907, 511 now.** Rough: somebody alone takes the bank job at once and goes in with guns, the safe too. The limit is 600. Of the step from 907 to 543, 122 words went because the job has become shorter and the count now follows its short form, 73 because lines were left out, 137 because small talk is now held to one line in thirty seconds.
+**First ten minutes, about: 1,622 words when the clearing began, 1,032, 907, 511, and 567 now.** The last 56 came back, because talks had begun to jump. Rough: somebody alone takes the bank job at once and goes in with guns, the safe too. The limit is 600. Of the step from 907 to 543, 122 words went because the job has become shorter and the count now follows its short form, 73 because lines were left out, 137 because small talk is now held to one line in thirty seconds.
 
 | Largest first | Words | Next |
 |---|---|---|
+| Talks of the bank job | 162 | heard as one conversation; leave it |
 | Small talk of the street, 20 lines at most | 138 | the most there can be; often fewer |
-| Talks of the bank job | 106 | new recordings could halve it |
 | First scene | 75 | the new one has about 13 |
 | Hints, eight | 67 | |
 | Goals, buttons, questions, answers | 28 | |
@@ -44,7 +48,7 @@ Matthew: "I am also worried about parts of the game that are way too wordy." Cou
 - **Newspaper**: only if one opens it, a headline and two sentences.
 - **Cards of the jobs**: one line of at most eight words (`blurb` in `_steps.js`).
 - **Loading pictures**: a caption and at most eight words.
-- **Dallas jobs**: 20 spoken lines out that are not needed. Nothing recorded anew.
+- **Dallas jobs**: 10 spoken lines out that nobody misses; ten more came back, because an answer or a clue hung on them. Nothing recorded anew.
 
 ## Nothing has to be read to get on
 Goal, mark and button are enough at each step, by the texts. A question of a job must be answered; it has at most seven words and answers of at most four.

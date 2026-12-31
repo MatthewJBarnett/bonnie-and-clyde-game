@@ -170,12 +170,11 @@ For whoever builds them. No introduction, no explaining sentence; labels of one 
 | First page | (name of the game) | Continue (only with a saved game), New game, Load game, Join a friend, Settings, Quit |
 | Who can join | Who can join? | Nobody, Friends with the code, Home network |
 | Character | Choose your character | Play; per person: name, one skill in three words |
-| Esc | Paused | Continue, Map, Jobs, Friends, Settings, Save and quit; in a job also Stop this job. "More" holds: What you carry, Newspaper, Keys, More keys, Tell us |
-| Esc, in a cell | Jail | Pay, Wait, More |
-| Jobs | Jobs | per job: title, who, pay ("$100 to $560"); button: Go there. Closed: "Bank job first" |
-| Map | (none) | Go here, Remove flag. Marks: Job, Bed, Bank, Shop, Garage, Doctor, Police |
-| Shop | (name of the shop) | picture, name, price; Buy, Sell, Leave. Grey price: not enough money |
-| What you carry | Your things | per thing: Use, Give |
+| Esc | Paused | Continue, Map, Jobs, Friends, Settings, Quit; in a job also Stop job. "More" holds: Pockets, Newspaper, Keys, More keys, Tell us |
+| Jobs | Jobs | per job the same card as on the map; button: Go there. Closed: grey, "Bank first" |
+| Map | (none) | no column beside it, no list of jobs or friends, no "You're pointing at". Card and signs: below |
+| Shop | (Drugstore, Groceries, Guns ...) | picture, name, price; Buy, Leave. Grey price: not enough money |
+| Pockets | Pockets | per thing: Use, Give |
 | Failed | (the reason, six words) | Try again, Skip this part (after three), Stop |
 | Job done | (name of the job) | the money; goes by itself after two seconds |
 | Dead | (no page) | "You died", then Grapevine |
@@ -185,6 +184,19 @@ For whoever builds them. No introduction, no explaining sentence; labels of one 
 | Settings, first tab | Settings | How you play, Volume, Looking speed, Size of letters, Subtitles, Brightness; then More |
 | Settings, More | More | Picture, Sound, Controls, Keys, Screen, Seeing and hearing, Reset |
 | Anything that cannot be undone | (the same line) | Sure? |
+
+**The card of a job**, three lines, on the map and under Jobs. Seen in the running game it had seven (`hands_1/big_map.jpg` on `main`):
+
+| Title | Goal | Pay |
+|---|---|---|
+| The Grapevine bank | Rob the *bank* | $100 to $560 |
+| Five Thousand Dead | Find the *killers* | $60 |
+| The Outlaw Hour | Find the *writer* | $90 |
+| The Woman in the Box | Find *Lottie* | $90 |
+
+Out: STORY and SIDE JOB (the picture says it), who and where, the yards, the description, the minutes, "Walk up to ... and press [E]".
+
+**The signs of the map**, one word each, in one row along the lower edge, without a heading, only what is on this map: Job (star), Side job ($), Goal (ring), You (arrow), Friend (only with friends), Bed, Bank, Shop, Doctor, Police, Station, Sell. Garage goes: there is none here. The keys stand there only the first time the map is open: "Click to set a flag, turn the wheel to zoom."
 
 A line in Settings has no help text beside it, except these five, where the name is not enough: Quality ("Slow? Choose lower."), Sharpness ("Lower is faster."), Bright flashes ("Turn down if flashes hurt."), Aiming help ("Not for the mouse."), Same sound in both ears ("For one good ear.").
 

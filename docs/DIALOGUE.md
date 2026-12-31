@@ -1,4 +1,8 @@
 # How people talk: every line in the game
+
+> **Above every limit of words.** The owner, 31 December 2026: "Make sure the sentences are not being made shorter by simply making them choppier and less natural writing. They should be clear sentences. Just not very wordy."
+> Save words by leaving out whole lines that nobody would miss, never by clipping the ones that stay. People speak in whole sentences that follow from each other: a question gets its answer, and nobody speaks of something that has not been mentioned. After a line has gone, read the whole talk aloud in the order in which the player hears it. Only the goals on the screen are short ("Go to the bank").
+
 Matthew, 31 December 2026: "Make it sound less AI-generated. I don't like filler useless lines", and then: "Make this true about every line in the game." Earlier: no character knows the future; ads are clear first and only a bit silly.
 
 ## Clear before everything (Matthew, 31 December, after the first new lines: "less coherent than I'd like. I want the writing to be as clear and straightforward as possible")

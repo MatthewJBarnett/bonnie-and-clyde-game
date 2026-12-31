@@ -194,7 +194,11 @@ def hug(X, body, under, gap=.0035, far=.07):
 def dress(G, B, p, body, gap=.003, under=(), reach=.06, cap=.022):
     """the garment on person p. body = (Tree of the skin, normals); under = garments already worn. What is sewn on moves with the cloth it is sewn to"""
     from scipy.spatial import cKDTree
-    X = G.P + G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(X); Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
+    D_ = G.M @ (p.co - B.p.co); m = G.get('nmain', 0) or len(D_)
+    if 'skirt' in G: # the way from the average body to this one is smooth across a skirt; thin thighs do not pinch it together in the middle
+        L_ = lap(G.F, len(D_)); q_ = (G.skirt * .7)[:, None]
+        for _ in range(90): D_ = D_ + (L_ @ D_ - D_) * q_
+    X = G.P + D_; Y = X[:m].copy(); fa = G.F[(G.F < m).all(1)]; L = lap(fa, m); t, N, g = body[0], body[1], gap
     for r in range(2):
         f, w, c, d = t.near(Y, reach); ok = f >= 0; n = np.zeros_like(Y); n[ok] = nrm((N[t.T[f[ok]]] * w[ok][..., None]).sum(1)); s = ((Y - c) * n).sum(1); push = np.where(ok & (s < g) & (s > -reach * .85), g - s, 0); q = n * push[:, None]
         for _ in range(3 if r == 0 else 0): q2 = L @ q; q = np.where((np.linalg.norm(q2, axis=1) > np.linalg.norm(q, axis=1))[:, None], q2, q)

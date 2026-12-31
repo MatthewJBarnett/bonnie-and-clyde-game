@@ -14,7 +14,7 @@ class UWorld;
 
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
- *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,runover,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
+ *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,runover,fences,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
  * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
  * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
  */

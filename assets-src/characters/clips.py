@@ -173,8 +173,19 @@ def reload_rifle(t, T): return _long_reload(t, T, 1)
 def reload_shotgun(t, T): return _long_reload(t, T, 3)
 def _long_reload(t, T, n):
     p = _stance(0, 4, False, 0); q = key(t, (0, 0), (.4, 1), (T - .4, 1), (T, 0)); g0 = p.P['hand_r'].copy(); l0 = p.P['hand_l'].copy(); g = g0 * (1 - q) + (p.P['chest'] + A(-.15, -.275, -.05)) * q; p.trunk(rx(4) @ rz(8), rx(4 + 5 * q) @ rz(6), look=rx(3 + 22 * q) @ ry(-7 * (1 - q))); d = nrm(A(.35 * q, -1, .25 * q)); p.hand('_r', g, (-1, .35, -.35), D=grip('_r', d + A(.1, 0, -.25), A(0, -.25, 1)), curl=(55, 65, 40)); port = g + d * .20 + A(.02, 0, -.03); pk = p.P['hips'] + A(.225, -.135, .065); u = np.clip((t - .4) / (T - .8), 0, 1) * n; f = u % 1 if u < n else 1.; w = key(f, (0, 0), (.45, 1), (1, 0)); at = port * (1 - w) + pk * w; at = l0 * (1 - q) + at * q; return p.hand('_l', at, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
+def _draw(t, T, long): # to the holster, out, and low before the body: whoever wants to aim does that afterwards. A long gun hangs on the back, its butt beside the right hip
+    q = key(t, (0, 0), (.3, 1), (.8, 2)); w = sm(q - 1); p = Pose((0, .008 * w, -.012 - .012 * w), rz(-8 * w)); p.trunk(rx(2) @ rz(3 * w), rx(3) @ rz(3 * w), look=rx(6 * math.sin(math.pi * min(q, 2) / 2)) @ rz(-6 * math.sin(math.pi * min(q, 2) / 2))); feet(p); hung = p.P['upper_arm_r'] + A(-.08, -.08, -.52); hp = p.P['hips'] + (A(-.25, .13, .10) if long else A(-.235, .0, .03)); c = p.P['chest']; g1 = c + A(-.13, -.24, -.17) if long else p.P['upper_arm_r'] + A(-.03, -.25, -.40)
+    at = hung + (hp - hung) * sm(q) + A(-.05, .02, .04) * math.sin(math.pi * min(q, 1)) if q < 1 else hp + (g1 - hp) * w + A(-.06, -.03, .02) * math.sin(math.pi * w); d1 = nrm(A(.62, -.75, -.12)) if long else nrm(A(.05, -.75, -.65)); p.hand('_r', at, (-.8, .8, -.3), D=_mixD(p.D['chest'], _mixD(grip('_r', A(0, -.12, -1), A(0, -1, .1)), grip('_r', d1, A(0, -.2, 1)), w), sm(q)), curl=(20 + 38 * min(q, 1), 24 + 46 * min(q, 1), 14 + 26 * min(q, 1))); hang(p, '_l', .05, .02, .2)
+    if long: k = sm((q - 1.1) / .8); l0, D0 = p.P['hand_l'].copy(), p.D['hand_l'].copy(); p.hand('_l', l0 * (1 - k) + (g1 + d1 * .34 + A(.02, 0, -.03)) * k + A(.03, -.06, 0) * math.sin(math.pi * k), (.8, .4, -.8), D=_mixD(D0, grip('_l', A(-.55, -.75, .2), A(-.2, .1, 1)), k), curl=(18 + 24 * k, 22 + 34 * k, 12 + 20 * k))
+    return p
 @clip(.8, False)
-def equip(t, T): p = _stance(0, 4, True); q = key(t, (0, 0), (.3, 1), (.8, 2)); g1 = p.P['hand_r'].copy(); hp = p.P['hips'] + A(-.235, .0, .03); hung = p.P['upper_arm_r'] + A(-.08, -.08, -.52); at = hung + (hp - hung) * sm(q) if q < 1 else hp + (g1 - hp) * sm(q - 1) + A(0, -.06, 0) * math.sin(math.pi * (q - 1)); p.hand('_r', at, (-.7, .8, -.3), D=grip('_r', nrm(A(0, -max(q - 1, .15), -max(2 - q, 0) * .8)), A(0, -max(2 - q, 0), 1)) if q > .5 else None, curl=(50, 60, 35)); l1, D1 = p.P['hand_l'].copy(), p.D['hand_l'].copy(); k = sm((q - 1.1) / .8); hang(p, '_l', .05, .02, .2); l0, D0 = p.P['hand_l'].copy(), p.D['hand_l'].copy(); return p.hand('_l', l0 * (1 - k) + l1 * k + A(.04, -.05, 0) * math.sin(math.pi * k), (.8, .5, -.8), D=_mixD(D0, D1, k), curl=(18 + 30 * k, 22 + 40 * k, 12 + 23 * k))
+def equip(t, T): return _draw(t, T, False)
+@clip(.8, False)
+def holster(t, T): return _draw(T - t, T, False)
+@clip(.8, False)
+def equip_long(t, T): return _draw(t, T, True)
+@clip(.8, False)
+def holster_long(t, T): return _draw(T - t, T, True)
 # ---- fists and blows
 def _guard(p, t=0., l=0., r=0., hook=0.):
     c = p.P['chest']; C = p.D['chest']; p.hand('_l', c + C @ (A(.13, -.33, .23) + A(-.08, -.24, .0) * l), C @ A(.7, .4, -1), D=C @ grip('_l', A(-.3 * (1 - l), -1, .35 * (1 - l)), A(-.5 - .5 * l, 0, 1 - l)), curl=78); p.hand('_r', c + C @ (A(-.12, -.24, .22) + A(.12, -.36, .02) * r + A(-.22, .06, -.02) * hook), C @ A(-.8 - hook, .4, -1 + hook), D=C @ grip('_r', A(.3 * (1 - r) + .5 * hook, -1, .35 * (1 - r)), A(.5 + .5 * r, 0, 1 - r)), curl=78); return p

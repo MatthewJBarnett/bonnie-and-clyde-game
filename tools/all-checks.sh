@@ -69,9 +69,10 @@ for name in (l.rstrip('\n') for l in sys.stdin):
 print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
 c_complete() { python3 tools/complete-check.py; }            # the list that decides whether somebody may play
+c_menu() { python3 tools/menu-check.py; }                    # nothing in the Esc menu that does not belong there
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint pointers keys content missions fields timeline people about pressroom voices buildings doors towns places shaders data json art complete python scripts merge"
+ALL="lint pointers keys menu content missions fields timeline people about pressroom voices buildings doors towns places shaders data json art complete python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

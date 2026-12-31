@@ -463,15 +463,17 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 		break;
 
 	case EBCStageType::Choice:
-	{
-		TArray<FString> Texts;
-		for (const FBCOptionDef& Option : Stage.Options)
+		// Asked when everybody has finished speaking: alone, the question stops the game, and whatever was still to be said would never be heard.
+		if (bTalking || !Queue.IsEmpty())
 		{
-			Texts.Add(Words(Option.Text));
+			SkipVotes.Reset();
+			SkipSerial = static_cast<uint16>(++LastSerial);
 		}
-		OpenBallot(EBCBallotKind::Choice, Words(Stage.Prompt), Texts, Stage.TimeLimit > 0.f ? Stage.TimeLimit : (Members.Num() > 1 ? UBCMissionSettings::Get().VoteLongest : 0.f));
+		else
+		{
+			AskChoice(Stage);
+		}
 		break;
-	}
 
 	case EBCStageType::Enter:
 	case EBCStageType::Steal:
@@ -683,6 +685,16 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 
 	case EBCStageType::Choice:
 	{
+		if (Ballot.Kind == EBCBallotKind::None)
+		{
+			if (TickTalk())
+			{
+				SkipVotes.Reset();
+				SkipSerial = 0;
+				AskChoice(Stage);
+			}
+			return false;
+		}
 		if (Stage.bGoesOnWhenLost && Ballot.End > 0.f && GetServerTime() > Ballot.End && Ballot.Votes.IsEmpty())
 		{
 			// Nobody said a word in time, and that is an answer too.
@@ -1084,6 +1096,16 @@ bool ABCMissionRun::TickAfterUse(const FBCStageDef& Stage)
 		return Stage.Say.IsEmpty();
 	}
 	return Stage.bOptional ? Queue.IsEmpty() && !bTalking : TickTalk();
+}
+
+void ABCMissionRun::AskChoice(const FBCStageDef& Stage)
+{
+	TArray<FString> Texts;
+	for (const FBCOptionDef& Option : Stage.Options)
+	{
+		Texts.Add(Words(Option.Text));
+	}
+	OpenBallot(EBCBallotKind::Choice, Words(Stage.Prompt), Texts, Stage.TimeLimit > 0.f ? Stage.TimeLimit : (Members.Num() > 1 ? UBCMissionSettings::Get().VoteLongest : 0.f));
 }
 
 bool ABCMissionRun::TickTalk()

@@ -220,8 +220,52 @@ namespace
 					SNew(SBox).MinDesiredHeight(48.f)[ LiveWords([Weak = TWeakPtr<SBCMap>(Map)]() { const TSharedPtr<SBCMap> Pinned = Weak.Pin(); return Pinned.IsValid() ? Pinned->GetUnderPointer() : FString(); }, EFace::Bold, 15.f, Ink, ETextJustify::Left, true) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight()[ Rule() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("You and your friends"), EFace::Bold, 15.f) ];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("Jobs you can do now"), EFace::Bold, 15.f) ];
 			const TWeakPtr<SBCMap> WeakMap = Map;
+			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
+			int32 Jobs = 0;
+			for (const bool bStoryFirst : { true, false })
+			{
+				for (const FBCUIMarker& Marker : UI()->GetHud().Markers)
+				{
+					if (Marker.Card.Title.IsEmpty() || Marker.Card.bStory != bStoryFirst)
+					{
+						continue;
+					}
+					++Jobs;
+					const FVector Place = Marker.Position;
+					const FName Id = Marker.Id;
+					const bool bChosen = Marker.bEdge;
+					Side->AddSlot().AutoHeight()
+					[
+						Button(FName(*(TEXT("job_") + Id.ToString())),
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(Marker.Card.bStory), 24.f, 24.f) ]
+							+ SHorizontalBox::Slot().FillWidth(1.f)
+							[
+								SNew(SVerticalBox)
+								+ SVerticalBox::Slot().AutoHeight()[ Words((Marker.Card.bStory ? TEXT("STORY: ") : TEXT("SIDE JOB: ")) + Marker.Card.Title, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
+								+ SVerticalBox::Slot().AutoHeight()[ Words(Marker.Card.Giver + TEXT(", ") + Distance(FVector::Dist2D(Place, UI()->GetHud().Place)), EFace::Text, 13.f, Ink, ETextJustify::Left, true) ]
+							],
+							[WeakMap, Weak, Place, Id, bChosen]()
+							{
+								if (!bChosen && Weak.IsValid())
+								{
+									Weak->RunAction(TEXT("journal.track"), Id);
+								}
+								if (const TSharedPtr<SBCMap> Pinned = WeakMap.Pin())
+								{
+									Pinned->CentreOn(Place);
+								}
+							}, true)
+					];
+				}
+			}
+			if (Jobs == 0)
+			{
+				Side->AddSlot().AutoHeight()[ Words(UI()->GetHud().bObjective ? TEXT("You are in the middle of a job. Follow the red line to the yellow mark.") : TEXT("None at the moment."), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+			}
+			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 6.f)[ Words(TEXT("You and your friends"), EFace::Bold, 15.f) ];
 			for (const FBCCrewView& Member : UI()->GetHud().Crew)
 			{
 				const FVector Place = Member.Place;
@@ -236,9 +280,21 @@ namespace
 				];
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 6.f)[ Rule() ];
+			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[ Words(TEXT("What the marks mean"), EFace::Bold, 15.f) ];
+			struct FJobSign { FName Icon; const TCHAR* Text; };
+			const FJobSign JobSigns[] = { { JobIcon(true), TEXT("STORY: the main story") }, { JobIcon(false), TEXT("SIDE JOB: extra work for money") }, { FName(TEXT("i_goal")), TEXT("Where your job goes on") } };
+			for (const FJobSign& Sign : JobSigns)
+			{
+				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(Sign.Icon, 24.f, 24.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Sign.Text, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
+				];
+			}
 			struct FSign { const TCHAR* Icon; const TCHAR* Text; };
 			static const FSign Signs[] = {
-				{ TEXT("i_mission_story"), TEXT("Main story") }, { TEXT("i_mission_side"), TEXT("Job on offer") }, { TEXT("i_safehouse"), TEXT("Hideout or place to sleep") }, { TEXT("i_bank"), TEXT("Bank") },
+				{ TEXT("i_safehouse"), TEXT("Hideout or place to sleep") }, { TEXT("i_bank"), TEXT("Bank") },
 				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys stolen goods") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Railroad station") } };
 			for (const FSign& Sign : Signs)
 			{
@@ -286,8 +342,6 @@ namespace
 	protected:
 		virtual void Prepare() override
 		{
-			bStory = BCTestMap::HasStory(UI()->GetPlayWorld());
-			Tab = bStory ? 0 : 1;
 			Read();
 		}
 
@@ -308,12 +362,8 @@ namespace
 
 		virtual void Step(int32 Direction) override
 		{
-			Tab = (Tab + 5 + Direction) % 5;
-			if (Tab == 0 && !BCTestMap::HasStory(UI()->GetPlayWorld()))
-			{
-				// No story in the small game: that page would stay empty.
-				Tab = Direction < 0 ? 4 : 1;
-			}
+			// Story and side jobs are one page with two headings.
+			Tab = 1 + (Tab - 1 + 4 + Direction) % 4;
 			Shown = NAME_None;
 			FocusLater(NAME_None);
 			RebuildLater();
@@ -328,7 +378,8 @@ namespace
 			Entries.StableSort([](const FBCUIJournalEntry& A, const FBCUIJournalEntry& B)
 			{
 				const auto Rank = [](EBCUIJournalState State) { return State == EBCUIJournalState::Active ? 0 : State == EBCUIJournalState::Open ? 1 : State == EBCUIJournalState::Failed ? 2 : 3; };
-				return Rank(A.State) < Rank(B.State);
+				const int32 Main = (A.Kind == EBCUIJournalKind::Story ? 0 : 1) - (B.Kind == EBCUIJournalKind::Story ? 0 : 1);
+				return Main != 0 ? Main < 0 : Rank(A.State) < Rank(B.State);
 			});
 			Sum = Entries.Num();
 			for (const FBCUIJournalEntry& Entry : Entries)
@@ -339,15 +390,28 @@ namespace
 
 		virtual TSharedRef<SWidget> Build() override
 		{
-			static const TArray<FString> Names = { TEXT("Story"), TEXT("Jobs"), TEXT("People"), TEXT("Things found"), TEXT("Numbers") };
+			static const TArray<FString> Names = { TEXT("Story"), TEXT("Story and side jobs"), TEXT("People"), TEXT("Things found"), TEXT("Numbers") };
 			const TSharedRef<SScrollBox> List = Scroll(FName(TEXT("journal"), Tab + 1));
 			const FBCUIJournalEntry* Open = nullptr;
 			int32 Count = 0;
+			const bool bJobs = Tab == 1;
+			int32 Heading = 0;
 			for (const FBCUIJournalEntry& Entry : Entries)
 			{
-				if (static_cast<int32>(Entry.Kind) != Tab)
+				const bool bMain = Entry.Kind == EBCUIJournalKind::Story;
+				if (static_cast<int32>(Entry.Kind) != Tab && !(bJobs && bMain))
 				{
 					continue;
+				}
+				if (bJobs && Heading != (bMain ? 1 : 2))
+				{
+					Heading = bMain ? 1 : 2;
+					List->AddSlot().Padding(0.f, Count > 0 ? 16.f : 0.f, 12.f, 4.f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(bMain), 28.f, 28.f) ]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(bMain ? TEXT("STORY") : TEXT("SIDE JOBS"), EFace::Head, 19.f) ]
+					];
 				}
 				++Count;
 				if (Shown.IsNone())
@@ -362,7 +426,7 @@ namespace
 					Button(Id,
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Mark + Entry.Title, EFace::Bold, 15.f, Entry.State == EBCUIJournalState::Done ? Faded : Ink, ETextJustify::Left, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Entry.Date, EFace::Text, 11.f, Faded) ],
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Entry.State == EBCUIJournalState::Done || Entry.Card.Title.IsEmpty() ? Entry.Date : !Entry.Card.WhyNot.IsEmpty() ? Entry.Card.WhyNot : Entry.bTracked ? FString(TEXT("The red line on the map leads there")) : Entry.Card.Giver, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
 						[this, Id]() { Track(Id); }, true, EBCButton::Line, [this, Id]()
 						{
 							if (Shown != Id)
@@ -386,7 +450,31 @@ namespace
 			{
 				const FName Id = Open->Id;
 				Right->AddSlot()[ Words(Open->Title, EFace::Head, 27.f, Ink, ETextJustify::Left, true) ];
-				Right->AddSlot().Padding(0.f, 2.f, 0.f, 10.f)[ Words(Open->Date, EFace::Text, 12.f, Faded) ];
+				Right->AddSlot().Padding(0.f, 2.f, 0.f, 10.f)[ Words(!Open->Card.Title.IsEmpty() ? FString(Open->Card.bStory ? TEXT("STORY") : TEXT("SIDE JOB")) : Open->Date, EFace::Bold, 14.f, Faded) ];
+				if (!Open->Card.Title.IsEmpty())
+				{
+					const FBCUIJobCard& Card = Open->Card;
+					const FVector Giver = FindPlace(Open->LocationId);
+					const auto Fact = [this, &Right](const TCHAR* Name, const FString& Value, const FLinearColor& Colour = Ink)
+					{
+						if (!Value.IsEmpty())
+						{
+							Right->AddSlot().Padding(0.f, 0.f, 0.f, 4.f)
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().AutoWidth()[ SNew(SBox).WidthOverride(92.f)[ Words(Name, EFace::Bold, 15.f, Faded) ] ]
+								+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Value, EFace::Text, 15.f, Colour, ETextJustify::Left, true) ]
+							];
+						}
+					};
+					Fact(TEXT("From"), Card.Giver);
+					Fact(TEXT("Where"), Giver.IsZero() ? Card.Where : Card.Where + TEXT(", ") + Distance(FVector::Dist2D(Giver, UI()->GetHud().Place)) + TEXT(" away"));
+					Fact(TEXT("Takes"), Card.Length);
+					Fact(TEXT("Pays"), Card.Pay);
+					Fact(TEXT("How"), UI()->FillKeys(Card.How));
+					Fact(TEXT("Not now"), Card.WhyNot, Red);
+					Right->AddSlot().Padding(0.f, 6.f, 0.f, 10.f)[ Rule() ];
+				}
 				if (HasPicture(FName(*(TEXT("p_") + Id.ToString()))))
 				{
 					Right->AddSlot().Padding(0.f, 0.f, 0.f, 10.f).HAlign(HAlign_Left)[ Picture(FName(*(TEXT("p_") + Id.ToString())), 160.f, 200.f) ];
@@ -407,7 +495,7 @@ namespace
 					Right->AddSlot()[ Words(Open->History, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				}
 				const FVector Place = FindPlace(Open->LocationId);
-				if (!Open->LocationId.IsNone() && !Place.IsZero())
+				if (!Open->LocationId.IsNone() && !Place.IsZero() && Tab != 1)
 				{
 					const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 					Right->AddSlot().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Left)
@@ -437,17 +525,25 @@ namespace
 					];
 					Right->AddSlot()[ Words(bAsked ? TEXT("Play this again? The game will save first and then reload.") : TEXT("Nothing you do in it will change your story. You only keep new medals."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				}
-				if (Open->State != EBCUIJournalState::Done && Tab < 2)
+				if (Open->State == EBCUIJournalState::Active)
+				{
+					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("You are doing this now. The yellow mark shows where it goes on. To stop it, press \"Stop this job\" in the menu."), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
+				}
+				else if (Open->State != EBCUIJournalState::Done && Tab < 2 && Id != TEXT("legend_look") && Open->bTracked)
+				{
+					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("You have chosen this one. The red line on the map leads there."), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
+				}
+				else if (Open->State != EBCUIJournalState::Done && Tab < 2 && !(Open->Card.WhyNot == TEXT("Finish the bank job first.")))
 				{
 					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f).HAlign(HAlign_Left)
 					[
-						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : Open->bTracked ? TEXT("Stop this job") : TEXT("Do this now"), [this, Id]() { Track(Id); })
+						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : TEXT("Show me the way there"), [this, Id]() { Track(Id); })
 					];
 				}
 			}
-			return Sheet(1240.f, 820.f, TEXT("JOURNAL"), FString(),
+			return Sheet(1240.f, 820.f, Tab == 1 ? TEXT("JOBS") : TEXT("JOURNAL"), FString(),
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bStory ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.38f) ],
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
@@ -461,7 +557,9 @@ namespace
 
 		void Track(FName Id)
 		{
-			if (Tab < 2)
+			// A second press on the chosen one must not take its mark away.
+			const FBCUIJournalEntry* Entry = Entries.FindByPredicate([Id](const FBCUIJournalEntry& One) { return One.Id == Id; });
+			if (Tab < 2 && Entry && !Entry->bTracked && Entry->State != EBCUIJournalState::Done)
 			{
 				UI()->RunAction(TEXT("journal.track"), Id);
 				Wait = 0.15f;
@@ -478,8 +576,7 @@ namespace
 		TArray<FBCUIJournalEntry> Entries;
 		uint32 Sum = 0;
 		FName Shown;
-		int32 Tab = 0;
-		bool bStory = true;
+		int32 Tab = 1;
 		float Wait = 0.f;
 	};
 

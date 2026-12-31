@@ -290,7 +290,6 @@ private:
 	/** What the hand is reaching for, and when it is there. */
 	uint8 HandComing = 0;
 	double HandComes = 0.0;
-	double StartedAt = 0.0;
 	uint8 BackShown = 0;
 
 	FBCCombatActionEvent ActionEvent;

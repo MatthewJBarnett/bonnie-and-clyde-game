@@ -102,6 +102,7 @@ void FBCNPCAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSecond
 {
 	FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
 	Frame = CastChecked<UBCNPCAnimInstance>(InAnimInstance)->Frame;
+	Passed += DeltaSeconds;
 }
 
 void FBCNPCAnimProxy::FindBones(const FBoneContainer& Bones)
@@ -216,10 +217,89 @@ bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 	{
 		Shape(Output.Pose);
 	}
+	else
+	{
+		bPlanted = false;
+	}
+	Passed = 0.f;
 	return true;
 }
 
-void FBCNPCAnimProxy::Shape(FCompactPose& Pose) const
+void FBCNPCAnimProxy::Plant(FTransform (&Feet)[2])
+{
+	constexpr float StepSeconds = 0.3f;
+	const FTransform& ToWorld = GetComponentTransform();
+	FTransform Goal[2] = { Feet[0] * ToWorld, Feet[1] * ToWorld };
+	const bool bJumped = FVector::DistSquared(Goal[0].GetLocation(), Soles[0].At) > FMath::Square(90.0) || FVector::DistSquared(Goal[1].GetLocation(), Soles[1].At) > FMath::Square(90.0);
+	if (!Frame.bPlant || (bPlanted && bJumped))
+	{
+		// They walk off: what the hold had moved the feet by melts away with the first step.
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			FBCNPCSole& Sole = Soles[Side];
+			Sole.Rest = bPlanted && !bJumped ? Sole.At - Goal[Side].GetLocation() : Sole.Rest * FMath::Exp(-14.f * Passed);
+			Sole.Rest.Z = 0.0;
+			if (Sole.Rest.SizeSquared() > 0.04)
+			{
+				Feet[Side].AddToTranslation(ToWorld.InverseTransformVector(Sole.Rest));
+			}
+		}
+		bPlanted = false;
+		return;
+	}
+	if (!bPlanted)
+	{
+		bPlanted = true;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Soles[Side].At = Goal[Side].GetLocation() + Soles[Side].Rest;
+			Soles[Side].Turn = Goal[Side].GetRotation();
+			Soles[Side].Step = -1.f;
+			Soles[Side].Rest = FVector::ZeroVector;
+		}
+	}
+
+	// Whoever is further from where the foot belongs goes first, and only one at a time.
+	double Off[2];
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const FBCNPCSole& Sole = Soles[Side];
+		const double Twist = FMath::RadiansToDegrees(Sole.Turn.AngularDistance(Goal[Side].GetRotation()));
+		Off[Side] = FVector::Dist2D(Sole.At, Goal[Side].GetLocation()) + FMath::Max(0.0, Twist - 8.0) * 0.45;
+	}
+	if (Soles[0].Step < 0.f && Soles[1].Step < 0.f && FMath::Max(Off[0], Off[1]) > 7.0)
+	{
+		FBCNPCSole& Goes = Soles[Off[0] > Off[1] ? 0 : 1];
+		Goes.Step = 0.f;
+		Goes.From = Goes.At;
+		Goes.FromTurn = Goes.Turn;
+	}
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FBCNPCSole& Sole = Soles[Side];
+		double Lift = 0.0;
+		if (Sole.Step >= 0.f)
+		{
+			// Quicker when there is far to go, as in a fast turn.
+			Sole.Step += Passed / StepSeconds * (Off[Side] > 30.0 ? 1.5f : 1.f);
+			const double Share = FMath::SmoothStep(0.0, 1.0, static_cast<double>(FMath::Min(1.f, Sole.Step)));
+			Sole.At = FMath::Lerp(Sole.From, Goal[Side].GetLocation(), Share);
+			Sole.Turn = FQuat::Slerp(Sole.FromTurn, Goal[Side].GetRotation(), Share);
+			Lift = FMath::Sin(Share * UE_DOUBLE_PI) * FMath::Clamp(FVector::Dist2D(Sole.From, Goal[Side].GetLocation()) * 0.28, 3.0, 8.0);
+			if (Sole.Step >= 1.f)
+			{
+				Sole.Step = -1.f;
+			}
+		}
+		// The height is the ground's, not the hold's.
+		Sole.At.Z = Goal[Side].GetLocation().Z;
+		const FTransform Stands(Sole.Turn, Sole.At + FVector(0.0, 0.0, Lift), Feet[Side].GetScale3D());
+		Feet[Side].SetLocation(ToWorld.InverseTransformPosition(Stands.GetLocation()));
+		Feet[Side].SetRotation((ToWorld.GetRotation().Inverse() * Sole.Turn).GetNormalized());
+	}
+}
+
+void FBCNPCAnimProxy::Shape(FCompactPose& Pose)
 {
 	using namespace BCNPCBone;
 	FBCNPCBend Bend{ Pose, Bone };
@@ -240,14 +320,30 @@ void FBCNPCAnimProxy::Shape(FCompactPose& Pose) const
 		Bend.Turn(Chest, TurnAbout(NPCUp, -Frame.Warp * 0.5f));
 	}
 
-	const bool bLegs = (Frame.Drop > 0.1f || FMath::Abs(Frame.Ground[0]) > 0.1f || FMath::Abs(Frame.Ground[1]) > 0.1f) && Bend.Has(ThighL) && Bend.Has(ThighR) && Bend.Has(ShinL) && Bend.Has(ShinR) && Bend.Has(FootL) && Bend.Has(FootR);
+	const bool bHeld = Frame.bPlant || bPlanted || !Soles[0].Rest.IsNearlyZero(0.2) || !Soles[1].Rest.IsNearlyZero(0.2);
+	const bool bLegs = (bHeld || Frame.Drop > 0.1f || FMath::Abs(Frame.Ground[0]) > 0.1f || FMath::Abs(Frame.Ground[1]) > 0.1f) && Bend.Has(ThighL) && Bend.Has(ThighR) && Bend.Has(ShinL) && Bend.Has(ShinR) && Bend.Has(FootL) && Bend.Has(FootR);
 	if (bLegs)
 	{
 		FTransform Feet[2] = { Bend.Get(FootL), Bend.Get(FootR) };
-		Bend.Move(Hips, NPCUp * -Frame.Drop);
+		if (bHeld)
+		{
+			Plant(Feet);
+		}
+		// A leg that would have to stretch takes the hips down with it.
+		double Sink = Frame.Drop;
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			Bend.Leg(Side, Feet[Side].GetLocation() + NPCUp * Frame.Ground[Side], Feet[Side].GetRotation());
+			Feet[Side].AddToTranslation(NPCUp * Frame.Ground[Side]);
+			const FVector Joint = Bend.Get(ThighL + Side).GetLocation();
+			const FVector Knee = Bend.Get(ShinL + Side).GetLocation();
+			const double Long = (FVector::Dist(Joint, Knee) + FVector::Dist(Knee, Bend.Get(FootL + Side).GetLocation())) * 0.995;
+			const double Flat = FVector::DistSquared2D(Joint, Feet[Side].GetLocation());
+			Sink = FMath::Max(Sink, Joint.Z - Feet[Side].GetLocation().Z - FMath::Sqrt(FMath::Max(100.0, Long * Long - Flat)));
+		}
+		Bend.Move(Hips, NPCUp * -FMath::Min(Sink, 35.0));
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Bend.Leg(Side, Feet[Side].GetLocation(), Feet[Side].GetRotation());
 		}
 	}
 
@@ -391,7 +487,7 @@ void UBCNPCAnimInstance::UpdateGait(float DeltaSeconds)
 		Cadence = FMath::Clamp(Whole / Habit.Stride, 0.7f, 1.7f);
 		Share = FMath::Clamp(Whole / Cadence, 0.f, 1.f);
 	}
-	else if (bGaitWanted && Turning > 35.f && GaitTurned == 0.f)
+	else if (bGaitWanted && Turning > 35.f && GaitTurned == 0.f && !Motion.bNear)
 	{
 		// Turning on the spot: small steps instead of a turntable.
 		Share = FMath::GetMappedRangeValueClamped(FVector2f(35.f, 240.f), FVector2f(0.16f, 0.34f), Turning);
@@ -416,6 +512,7 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	FlinchLeft -= DeltaSeconds;
 	Frame.Flinch = FMath::FInterpTo(Frame.Flinch, FlinchLeft > 0.f ? FlinchGoal : 0.f, DeltaSeconds, FlinchLeft > 0.f ? 26.f : 3.2f);
 	Frame.bShape = Motion.bNear;
+	Frame.bPlant = Motion.bNear && Motion.bOnFeet && Motion.Speed < 25.f && Frame.GaitShare < 0.5f;
 	if (!Motion.bNear)
 	{
 		return;

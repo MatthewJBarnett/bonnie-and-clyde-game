@@ -79,6 +79,8 @@ struct FBCNPCAnimFrame
 	float UpperWeight = 0.f;
 
 	bool bShape = false;
+	/** Stands: each foot stays where it is on the ground until it takes a step of its own. */
+	bool bPlant = false;
 	/** Hips turned towards where they go while the chest stays. */
 	float Warp = 0.f;
 	float LeanForward = 0.f;
@@ -111,7 +113,9 @@ struct FBCNPCAnimProxy : public FAnimInstanceProxy
 
 private:
 	void FindBones(const FBoneContainer& Bones);
-	void Shape(FCompactPose& Pose) const;
+	void Shape(FCompactPose& Pose);
+	/** Changes where the feet belong into where they stand. Both in the space of the body. */
+	void Plant(FTransform (&Feet)[2]);
 
 	/** Compact pose indices, -1 when the body has none. Found again when the bones in use change. */
 	int32 Bone[BCNPCBone::Count];
@@ -120,6 +124,23 @@ private:
 	bool bBonesKnown = false;
 	/** The skeleton scales the way of the hips by itself. */
 	bool bHipsScaled = false;
+
+	/** A foot on the ground, in the world. */
+	struct FBCNPCSole
+	{
+		FVector At = FVector::ZeroVector;
+		FQuat Turn = FQuat::Identity;
+		FVector From = FVector::ZeroVector;
+		FQuat FromTurn = FQuat::Identity;
+		/** 0 to 1 during a step, below zero on the ground. */
+		float Step = -1.f;
+		/** What is left of the hold when they walk off. */
+		FVector Rest = FVector::ZeroVector;
+	};
+	FBCNPCSole Soles[2];
+	bool bPlanted = false;
+	/** Time since the pose was last worked out: not in every frame for people far away. */
+	float Passed = 0.f;
 };
 
 /**

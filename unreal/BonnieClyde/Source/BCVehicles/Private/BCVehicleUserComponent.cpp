@@ -133,7 +133,9 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	else
 	{
 		Input.Throttle = FMath::Clamp(Read(BCInput::Throttle) - Read(BCInput::Brake), -1.f, 1.f);
-		Input.Steer = FMath::Clamp(Read(BCInput::Steer), -1.f, 1.f);
+		// Fine in the middle of the stick. A key is all or nothing and stays so.
+		const float Steer = FMath::Clamp(Read(BCInput::Steer), -1.f, 1.f);
+		Input.Steer = FMath::Sign(Steer) * FMath::Pow(FMath::Abs(Steer), 1.4f);
 		Input.bHandbrake = Read(BCInput::Handbrake) > 0.5f;
 	}
 	Vehicle->SetDriverInput(Input);

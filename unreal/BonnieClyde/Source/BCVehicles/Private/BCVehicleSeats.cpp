@@ -34,6 +34,8 @@ namespace
 	}
 
 	/** The clips of getting in and out, in seconds: when the hand pulls the door shut, and when it pushes it open. */
+	constexpr float EnterClipLength = 1.5f;
+	constexpr float LeaveClipLength = 1.2f;
 	constexpr float DoorPull = 1.15f;
 	constexpr float DoorPush = 0.15f;
 
@@ -415,7 +417,8 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
 		const FName Clip(*(Settings.EnterClip.ToString() + ((SeatSpec.Side < 0) != bAcross ? TEXT("_l") : TEXT("_r"))));
 		Actor->SetMovementLocked(TEXT("vehicle"), true);
-		Actor->PlayWarpedClip(Clip, GetSeatTransform(Seat), 1.f);
+		// Played faster than it was made, so that it ends when the seat is taken.
+		Actor->PlayWarpedClip(Clip, GetSeatTransform(Seat), EnterClipLength / FMath::Max(0.3f, Settings.EnterSeconds));
 	}
 	if (Mode == EBCVehicleMode::Frozen && HasGround())
 	{
@@ -650,7 +653,7 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 		else if (bAnimate)
 		{
 			const FName Clip(*(Settings.LeaveClip.ToString() + (Spec.Seats[Seat].Side < 0 ? TEXT("_l") : TEXT("_r"))));
-			Person->PlayClip(Clip, false, false, 1.f);
+			Person->PlayClip(Clip, false, false, LeaveClipLength / FMath::Max(0.3f, Settings.LeaveSeconds));
 		}
 	}
 	else if (Pawn->GetAttachParentActor() == this)
@@ -768,7 +771,7 @@ void ABCVehicle::TickSeats()
 			{
 				SitDown(i, Pawn);
 			}
-			else if (Age > DoorPull)
+			else if (Age > DoorPull * Settings.EnterSeconds / EnterClipLength)
 			{
 				const uint32 Bits = DoorsBehind(GetSpec(), Seats, i);
 				if ((Condition.Open & Bits) != 0)

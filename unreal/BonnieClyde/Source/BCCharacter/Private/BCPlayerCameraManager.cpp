@@ -263,11 +263,18 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(10.f, DeltaTime));
 
 	// Hands off the mouse: swing round behind the car.
-	if (PCOwner && SinceLook > 1.1f && Speed > 350.f && !bAiming && !bLookBack)
+	if (PCOwner && SinceLook > 0.9f && Speed > 200.f && !bAiming && !bLookBack)
 	{
-		const bool bReverse = FVector::DotProduct(Velocity, Car.GetActorForwardVector()) < -100.0;
-		const FRotator Behind(FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Car.GetActorRotation().Pitch)) * 0.6f - 9.f, -30.f, 15.f), Car.GetActorRotation().Yaw + (bReverse ? 180.f : 0.f), 0.f);
-		PCOwner->SetControlRotation(FMath::RInterpTo(PCOwner->GetControlRotation(), Behind, DeltaTime, FMath::GetMappedRangeValueClamped(FVector2f(350.f, 2200.f), FVector2f(0.8f, 2.8f), Speed)));
+		const double Ahead = FVector::DotProduct(Velocity, Car.GetActorForwardVector());
+		const bool bReverse = Ahead < -100.0;
+		double Yaw = Car.GetActorRotation().Yaw + (bReverse ? 180.0 : 0.0);
+		if (Ahead > 400.0)
+		{
+			// In a slide the eye wants to see where the car goes, not only where its nose points.
+			Yaw += 0.4 * FMath::Clamp(FMath::FindDeltaAngleDegrees(Yaw, Velocity.Rotation().Yaw), -50.0, 50.0);
+		}
+		const FRotator Behind(FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Car.GetActorRotation().Pitch)) * 0.6f - 9.f, -30.f, 15.f), Yaw, 0.f);
+		PCOwner->SetControlRotation(FMath::RInterpTo(PCOwner->GetControlRotation(), Behind, DeltaTime, BCFeel::Get(BCFeel::CarCamera) * FMath::GetMappedRangeValueClamped(FVector2f(200.f, 1500.f), FVector2f(1.4f, 3.2f), Speed)));
 	}
 
 	FRotator Rotation = PCOwner ? PCOwner->GetControlRotation() : Car.GetActorRotation();

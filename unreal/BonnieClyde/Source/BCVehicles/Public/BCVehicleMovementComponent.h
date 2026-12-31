@@ -22,7 +22,8 @@ public:
 	bool IsSimulated() const { return bSimulated; }
 
 	/** What the driver wants. Throttle -1 (brake, then reverse) to 1. */
-	void SetDrive(float Throttle, float Brake, float Steer, bool bHandbrake);
+	/** bHuman: keys and sticks turn the wheel at a pace that suits the speed and the weight; the computer keeps its own. */
+	void SetDrive(float Throttle, float Brake, float Steer, bool bHandbrake, bool bHuman = false);
 	/** 0 stops the engine from pulling; 1 is a healthy one. */
 	void SetPower(float Power);
 	/** Extra grip of the driver's play style, and rain. */
@@ -60,4 +61,7 @@ private:
 	float Skid = 0.f;
 	float WheelGrip[4] = { 1.f, 1.f, 1.f, 1.f };
 	float SteerWanted = 0.f;
+	bool bHandbrakeOn = false;
+	/** Brake torque last handed to each wheel. */
+	float WheelBrake[4] = { -1.f, -1.f, -1.f, -1.f };
 };

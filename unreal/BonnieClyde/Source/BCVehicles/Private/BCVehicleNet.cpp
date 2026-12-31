@@ -275,7 +275,7 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 	}
 	Movement->SetGripFactors(StyleMod(Driver, TEXT("vehicleGrip")) * (bBoost ? static_cast<float>(BoostFactors.Y) : 1.f) * IceGrip, WetnessNow);
 	Movement->SetPower(Power);
-	Movement->SetDrive(Input.Throttle, Input.Brake, Input.Steer, Input.bHandbrake);
+	Movement->SetDrive(Input.Throttle, Input.Brake, Input.Steer, Input.bHandbrake, bLocal);
 	Movement->TickRoad(DeltaSeconds);
 
 	UChaosVehicleWheel* Front = Movement->Wheels.IsValidIndex(0) ? Movement->Wheels[0].Get() : nullptr;

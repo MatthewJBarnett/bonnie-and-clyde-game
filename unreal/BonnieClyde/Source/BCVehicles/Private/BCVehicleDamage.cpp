@@ -89,7 +89,7 @@ void ABCVehicle::SetEngineOn(bool bOn)
 		return;
 	}
 	// The starter turns for a moment; a sick engine needs longer, a Model T is cranked by hand.
-	CrankSeconds = 0.55f + (1.f - EngineHealth) * 1.8f + (GetSpec().bHandCrank ? 0.9f : 0.f);
+	CrankSeconds = 0.35f + (1.f - EngineHealth) * 1.8f + (GetSpec().bHandCrank ? 0.9f : 0.f);
 	SetFlag(BCVehicleFlag::Cranking, true);
 }
 
@@ -860,11 +860,11 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 		if (bFront)
 		{
 			EngineHealth = FMath::Max(0.f, EngineHealth - Points * 0.011f);
-			if (Hard > 7.f && FMath::FRand() < 0.5f)
+			if (Hard > 9.5f && FMath::FRand() < 0.45f)
 			{
 				SetFlag(BCVehicleFlag::WaterLeak, true);
 			}
-			if (Hard > 6.f)
+			if (Hard > 8.f)
 			{
 				Condition.Open |= BCVehicles::Bit(EBCPart::Hood);
 				BreakGlass(0, Hard > 11.f);
@@ -904,7 +904,7 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 				DropPart(bLeft ? EBCPart::DoorFL : EBCPart::DoorFR);
 			}
 		}
-		if (Hard > 11.f && FMath::FRand() < 0.4f)
+		if (Hard > 11.f && FMath::FRand() < 0.25f)
 		{
 			PopTyre(NearestWheel(Local, 260.f), Other);
 		}

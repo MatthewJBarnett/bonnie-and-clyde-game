@@ -34,7 +34,7 @@ Vehicles->RequestEnter(Car, 255);                                 // local playe
 A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicleInterface`. Trains implement `IBCTrainInterface`; people simply step onto them.
 - **The player never possesses the car.** The character stays possessed, so abilities, camera and shooting keep working from every seat.
 - **Seats**: cars have the inside seats, a rumble seat on roadsters and coupes, and two running boards; trucks have the bed. Every car with a roof carries six, the bus twelve. `GetFireArc` says where a seat can shoot. `GetTransformAt(time)` gives the car's place up to half a second ago, for rewinding shots.
-- **Getting in**: door opens, the character plays `enter_car_l` or `enter_car_r` (1.5 s), sits down. A locked car loses its window. A computer driver is pulled out. No keys means hot-wiring for 6.5 s divided by the character's `hotwireSpeed`; the minigame can end it earlier with `FinishHotWire`. A car on its side is heaved upright first.
+- **Getting in**: door opens, the character plays `enter_car_l` or `enter_car_r` (made 1.5 s long, played in 1.2 s), sits down. A locked car loses its window. A computer driver is pulled out. No keys means hot-wiring for 6.5 s divided by the character's `hotwireSpeed`; the minigame can end it earlier with `FinishHotWire`. A car on its side is heaved upright first.
 - **Input** comes from `UBCInputSubsystem`: Throttle, Brake, Steer, Handbrake, Horn, Headlights, Engine, ExitVehicle, ChangeSeat. The player controller owns the mapping contexts.
 - **"Floor It"**: `Boost(1.35f, 1.25f, 8.f)` on the server.
 
@@ -88,38 +88,38 @@ Calculated, not measured: engine curve, gears, air and rolling resistance, tract
 
 | Expected | Top, asphalt km/h | 0 to 50 km/h s | 15 m, dirt s | Stop from 50 km/h, asphalt m |
 |---|---|---|---|---|
-| ford_v8_b400 | 126 | 5.0 | 3.3 | 17 |
-| ford_v8_sedan | 132 | 5.0 | 3.3 | 16 |
-| ford_v8_roadster | 139 | 4.5 | 3.2 | 17 |
-| ford_model_a | 95 | 8.2 | 3.8 | 21 |
-| ford_model_t | 66 | 22.7 | 4.7 | 30 |
-| chevrolet_confederate | 107 | 7.8 | 3.9 | 18 |
-| plymouth | 111 | 7.3 | 3.8 | 15 |
-| buick_roadster | 127 | 7.3 | 3.9 | 17 |
-| packard | 134 | 6.5 | 3.7 | 17 |
-| hudson_police | 129 | 5.7 | 3.4 | 16 |
-| ford_police | 127 | 5.2 | 3.3 | 17 |
-| truck_flatbed | 93 | 10.9 | 3.8 | 22 |
-| truck_moonshine | 120 | 6.6 | 3.5 | 18 |
-| truck_mail | 94 | 9.9 | 3.8 | 20 |
-| truck_oil | 85 | 10.1 | 3.8 | 24 |
-| bank_car | 93 | 9.3 | 3.7 | 21 |
-| bus | 89 | 12.3 | 3.9 | 24 |
+| ford_v8_b400 | 126 | 5.0 | 3.3 | 14 |
+| ford_v8_sedan | 132 | 5.0 | 3.3 | 13 |
+| ford_v8_roadster | 139 | 4.5 | 3.2 | 14 |
+| ford_model_a | 95 | 8.2 | 3.8 | 17 |
+| ford_model_t | 66 | 22.7 | 4.7 | 25 |
+| chevrolet_confederate | 107 | 7.8 | 3.9 | 15 |
+| plymouth | 111 | 7.3 | 3.8 | 12 |
+| buick_roadster | 127 | 7.3 | 3.9 | 14 |
+| packard | 134 | 6.5 | 3.7 | 14 |
+| hudson_police | 129 | 5.7 | 3.4 | 13 |
+| ford_police | 127 | 5.2 | 3.3 | 14 |
+| truck_flatbed | 93 | 10.9 | 3.8 | 18 |
+| truck_moonshine | 120 | 6.6 | 3.5 | 15 |
+| truck_mail | 94 | 9.9 | 3.8 | 17 |
+| truck_oil | 85 | 10.1 | 3.8 | 20 |
+| bank_car | 93 | 9.3 | 3.7 | 17 |
+| bus | 89 | 12.3 | 3.9 | 20 |
 | wagon | 25 | - | 5.8 | - |
-| hearse | 111 | 8.6 | 4.1 | 18 |
-| ambulance | 120 | 7.3 | 3.8 | 18 |
-| motorcycle | 139 | 3.4 | 3.0 | 18 |
+| hearse | 111 | 8.6 | 4.1 | 15 |
+| ambulance | 120 | 7.3 | 3.8 | 15 |
+| motorcycle | 139 | 3.4 | 3.0 | 15 |
 | tractor | 29 | - | 4.9 | - |
-| ford_tt_truck | 52 | 17.1 | 4.5 | 33 |
-| dodge_touring | 87 | 11.8 | 4.1 | 27 |
-| chevrolet_superior | 84 | 12.1 | 4.1 | 28 |
-| essex_coach | 94 | 9.4 | 4.0 | 24 |
+| ford_tt_truck | 52 | 17.1 | 4.5 | 27 |
+| dodge_touring | 87 | 11.8 | 4.1 | 22 |
+| chevrolet_superior | 84 | 12.1 | 4.1 | 23 |
+| essex_coach | 94 | 9.4 | 4.0 | 20 |
 | mack_ac | 48 | - | 4.4 | - |
-| lincoln_l_police | 128 | 7.4 | 4.0 | 18 |
-| studebaker_commander | 113 | 8.3 | 4.1 | 19 |
-| cadillac_341 | 129 | 7.7 | 4.0 | 18 |
-| packard_roadster | 137 | 7.5 | 4.1 | 18 |
-| duesenberg_j | 177 | 4.9 | 3.6 | 16 |
+| lincoln_l_police | 128 | 7.4 | 4.0 | 15 |
+| studebaker_commander | 113 | 8.3 | 4.1 | 16 |
+| cadillac_341 | 129 | 7.7 | 4.0 | 15 |
+| packard_roadster | 137 | 7.5 | 4.1 | 15 |
+| duesenberg_j | 177 | 4.9 | 3.6 | 13 |
 
 ### Proposal for `BC.Sandbox.Cars` (contributor 2)
 For all models of the table, on a flat asphalt strip of 1.5 km; the existing steps stay.
@@ -154,7 +154,7 @@ Two clients, then six, `Net PktLag=100` and `Net PktLoss=2`.
 - **BCCore**: add `/Game/Generated/Vehicles` and `/Game/Generated/Art` to the folders that are always cooked: cars are loaded by name.
 - **Art**: vehicles and rail cars under the names above; tag the body paint slot so that `import_art.py` gives it `M_BC_CarPaint`.
 
-**Doors and clips.** `enter_car` closes the door at 1.15 s, `exit_car` opens it at 0.15 s (`DoorPull`, `DoorPush` in `BCVehicleSeats.cpp`); a seat stays taken for 1.2 s after somebody left. How people move between door and seat: `character.md`, "Movement of the body".
+**Doors and clips.** `enter_car` closes the door at 1.15 s of the clip (0.92 s as played), `exit_car` opens it at 0.15 s (`DoorPull`, `DoorPush` in `BCVehicleSeats.cpp`); a seat stays taken for 1.2 s after somebody left. How people move between door and seat: `character.md`, "Movement of the body".
 
 ## Damage, dirt and distance
 Everything here is worked out on each machine from what is replicated anyway (`Dents`, `Holes`, `Condition`), so whoever joins later sees the same car. A missing file means the old behaviour, part by part.

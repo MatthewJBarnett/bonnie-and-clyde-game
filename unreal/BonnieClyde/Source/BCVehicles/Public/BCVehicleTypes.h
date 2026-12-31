@@ -359,8 +359,8 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Upkeep") float DamageScale = 1.f;
 
 	// Getting in and out
-	UPROPERTY(Config, EditAnywhere, Category = "Seats") float EnterSeconds = 1.5f;
-	UPROPERTY(Config, EditAnywhere, Category = "Seats") float LeaveSeconds = 1.2f;
+	UPROPERTY(Config, EditAnywhere, Category = "Seats") float EnterSeconds = 1.2f;
+	UPROPERTY(Config, EditAnywhere, Category = "Seats") float LeaveSeconds = 1.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") float ReachDistance = 260.f;
 	/** Clips of the character's animation set. With _l and _r for the side of the car. */
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") FName EnterClip = TEXT("enter_car");

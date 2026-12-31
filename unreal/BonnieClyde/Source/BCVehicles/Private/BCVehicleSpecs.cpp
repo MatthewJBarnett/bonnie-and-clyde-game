@@ -235,7 +235,7 @@ namespace
 		S.MaxTorque = R.Torque * 176.f;
 		S.TopSpeed = R.Top;
 		S.Grip = R.Grip;
-		S.Braking = 5.8f * R.Brake;
+		S.Braking = 7.f * R.Brake;
 		S.Armor = R.Armor;
 		S.NumDoors = R.Doors;
 		S.bBike = S.Class == TEXT("bike");

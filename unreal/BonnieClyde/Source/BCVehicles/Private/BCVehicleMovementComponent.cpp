@@ -1,5 +1,7 @@
 #include "BCVehicleMovementComponent.h"
 
+#include "BCFeel.h"
+
 #include "BCVehicleWheel.h"
 #include "ChaosVehicleWheel.h"
 #include "Components/PrimitiveComponent.h"
@@ -57,7 +59,7 @@ UBCVehicleMovementComponent::UBCVehicleMovementComponent(const FObjectInitialize
 	SteeringInputRate.FallRate = 4.f;
 	ThrottleInputRate.RiseRate = 3.f;
 	ThrottleInputRate.FallRate = 6.f;
-	BrakeInputRate.RiseRate = 4.f;
+	BrakeInputRate.RiseRate = 6.f;
 	BrakeInputRate.FallRate = 8.f;
 }
 
@@ -180,7 +182,7 @@ void UBCVehicleMovementComponent::CreateWheels()
 		Wheel->RollbarScaling = Spec->bBike ? 0.f : 0.12f;
 		const float Torque = Share * Spec->Braking * Settings.BrakeScale * Spec->Radius(i) / 100.f;
 		Wheel->MaxBrakeTorque = Torque * (bFront ? 1.15f : 0.85f);
-		Wheel->MaxHandBrakeTorque = bFront ? 0.f : Share * 8.5f * Spec->Radius(i) / 100.f;
+		Wheel->MaxHandBrakeTorque = bFront ? 0.f : Share * 10.f * Spec->Radius(i) / 100.f;
 	}
 
 	// These wheels are new: what the road, the driver and the damage set at run time has to be sent again.
@@ -188,6 +190,10 @@ void UBCVehicleMovementComponent::CreateWheels()
 	for (float& Grip : WheelGrip)
 	{
 		Grip = -1.f;
+	}
+	for (float& Torque : WheelBrake)
+	{
+		Torque = -1.f;
 	}
 
 	// Chaos sets its wheels up from the class defaults, and all cars share those. Hand each wheel of the simulation the numbers of this car instead.
@@ -250,9 +256,26 @@ void UBCVehicleMovementComponent::SetSimulated(bool bOn)
 	}
 }
 
-void UBCVehicleMovementComponent::SetDrive(float Throttle, float Brake, float Steer, bool bHandbrake)
+void UBCVehicleMovementComponent::SetDrive(float Throttle, float Brake, float Steer, bool bHandbrake, bool bHuman)
 {
 	SteerWanted = Steer;
+	bHandbrakeOn = bHandbrake;
+	if (Spec && bHuman)
+	{
+		// Quick at walking pace, calm at speed, and slower the heavier the car. A stick has already been moved by a thumb: hardly any delay on top of that.
+		// Letting go centres faster than turning in, and a sliding car takes the counter-steering sooner.
+		const float Pace = FMath::Clamp(FMath::Abs(GetForwardSpeed()) / 2500.f, 0.f, 1.f);
+		const float Weight = FMath::Clamp(FMath::Sqrt(1100.f / Spec->Mass), 0.55f, 1.15f);
+		const bool bStick = FMath::Abs(Steer) > 0.02f && FMath::Abs(Steer) < 0.98f;
+		const float Feel = BCFeel::Get(BCFeel::Steer);
+		SteeringInputRate.RiseRate = FMath::Max(0.3f, ((bStick ? 7.f : FMath::Lerp(3.2f, 1.7f, Pace)) + Skid * 1.5f) * Weight * Feel);
+		SteeringInputRate.FallRate = FMath::Max(0.6f, (bStick ? 8.f : FMath::Lerp(4.5f, 5.5f, Pace)) * FMath::Max(0.7f, Weight) * Feel);
+	}
+	else
+	{
+		SteeringInputRate.RiseRate = 2.4f;
+		SteeringInputRate.FallRate = 4.f;
+	}
 	if (!HasValidPhysicsState())
 	{
 		return;
@@ -332,7 +355,7 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 	const FVector Motion = Body->GetPhysicsLinearVelocity();
 	const float Speed = static_cast<float>(Motion.Size());
 	const float LoadPerWheel = Spec->Mass * 981.f / Spec->NumWheels();
-	const float DryGrip = Spec->Grip * StyleGrip * Settings.GripScale;
+	const float DryGrip = Spec->Grip * StyleGrip * Settings.GripScale * BCFeel::Get(BCFeel::Grip);
 
 	float Sliding = 0.f;
 	float Roll = 0.f;
@@ -364,6 +387,19 @@ void UBCVehicleMovementComponent::TickRoad(float DeltaSeconds)
 		}
 		// Tyres let go before the car tips over, whatever the driver's style and a boost add. Kerbs and ditches can still turn it over.
 		Grip = FMath::Min(Grip, TipGrip);
+		const bool bFront = Spec->IsFront(i);
+		// As much brake as the road holds here, and less in a bend: wheels that lock do not steer. The handbrake alone may lock the rear ones.
+		const float Load = Spec->Mass * (Spec->bBike ? 1.f : 0.5f) * (bFront ? FrontShare : 1.f - FrontShare);
+		const float Holds = Grip * 9.81f * Load * (bFront ? 1.1f : 0.8f) * (FMath::Abs(SteerWanted) > 0.25f ? 0.75f : 0.95f);
+		const float Strong = Spec->Mass / Spec->NumWheels() * Spec->Braking * Settings.BrakeScale * BCFeel::Get(BCFeel::Brake) * (bFront ? 1.15f : 0.85f);
+		const float Torque = FMath::Min(Holds, Strong) * Spec->Radius(i) / 100.f;
+		if (FMath::Abs(Torque - WheelBrake[i]) > Torque * 0.03f)
+		{
+			WheelBrake[i] = Torque;
+			SetWheelMaxBrakeTorque(i, Torque);
+		}
+		// With the handbrake on the tail comes round; without it the car would rather run wide than spin.
+		Grip *= bFront ? 1.f : bHandbrakeOn ? 0.8f : 1.03f;
 		// The engine multiplies by the material's own friction as well; take that out so that the table above is what counts.
 		const float Wanted = Grip / FMath::Max(0.1f, Material ? Material->Friction : 1.f);
 		if (FMath::Abs(Wanted - WheelGrip[i]) > 0.01f)

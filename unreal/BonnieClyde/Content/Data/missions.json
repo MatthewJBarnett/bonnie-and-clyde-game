@@ -13,6 +13,11 @@
    "afterDay": 636
   },
   "blurb": "Knuckles Doyle in Dallas has a plan to rob the bank in Grapevine.",
+  "setup": {
+   "limp": [
+    "bonnie"
+   ]
+  },
   "stages": [
    {
     "type": "cutscene",

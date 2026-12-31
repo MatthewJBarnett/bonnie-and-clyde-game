@@ -7,32 +7,95 @@
 #include "AnimationRuntime.h"
 #include "BoneContainer.h"
 #include "BonePose.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 
 namespace
 {
-	/** Clips are made for a man whose hips are 94.1 cm high (`hips` in SourceArt/characters/anim/clips.json). Without this, short people float and tall ones sink. */
-	void KeepOwnSize(FCompactPose& Pose)
+	/** Clips are made for a man whose hips are 94.1 cm high (`hips` in SourceArt/characters/anim/clips.json). */
+	constexpr double ClipHips = 94.1;
+	/** Where in a step the left foot stands under the hips. */
+	constexpr float PassingLeft = 0.31f;
+
+	const TCHAR* const NPCBoneNames[] = { TEXT("hips"), TEXT("spine"), TEXT("chest"), TEXT("neck"), TEXT("head"), TEXT("eye_l"), TEXT("eye_r"), TEXT("shoulder_l"), TEXT("shoulder_r"),
+		TEXT("upper_leg_l"), TEXT("upper_leg_r"), TEXT("lower_leg_l"), TEXT("lower_leg_r"), TEXT("foot_l"), TEXT("foot_r") };
+
+	/** In the space of the body: models arrive with their front along +Y. */
+	const FVector NPCFront(0.0, 1.0, 0.0);
+	const FVector NPCRight(-1.0, 0.0, 0.0);
+	const FVector NPCUp(0.0, 0.0, 1.0);
+
+	FQuat TurnAbout(const FVector& Axis, float Degrees)
 	{
-		constexpr double ClipHips = 94.1;
-		static const FName HipsName(TEXT("hips"));
-		const FBoneContainer& Bones = Pose.GetBoneContainer();
-		const FReferenceSkeleton& Skeleton = Bones.GetReferenceSkeleton();
-		const USkeleton* Asset = Bones.GetSkeletonAsset();
-		const int32 Known = Asset ? Asset->GetReferenceSkeleton().FindBoneIndex(HipsName) : INDEX_NONE;
-		const bool bScaled = Known != INDEX_NONE && Asset->GetBoneTranslationRetargetingMode(Known) == EBoneTranslationRetargetingMode::AnimationScaled;
-		for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
-		{
-			const FVector Rest = Bones.GetRefPoseTransform(Bone).GetTranslation();
-			if (Skeleton.GetBoneName(Bones.MakeMeshPoseIndex(Bone).GetInt()) != HipsName)
-			{
-				Pose[Bone].SetTranslation(Rest);
-			}
-			else if (!bScaled && Rest.Z > 1.0)
-			{
-				Pose[Bone].SetTranslation(Pose[Bone].GetTranslation() * (Rest.Z / ClipHips));
-			}
-		}
+		return FQuat(Axis, FMath::DegreesToRadians(static_cast<double>(Degrees)));
 	}
+
+	/** Bones in the space of the body, read and changed one at a time: a dozen of them are cheaper than turning over the whole pose. */
+	struct FBCNPCBend
+	{
+		FCompactPose& Pose;
+		const int32* Bone;
+
+		bool Has(int32 Which) const { return Bone[Which] != INDEX_NONE; }
+
+		FTransform Get(FCompactPoseBoneIndex Index) const
+		{
+			FTransform Result = Pose[Index];
+			for (FCompactPoseBoneIndex Up = Pose.GetParentBoneIndex(Index); Up.GetInt() != INDEX_NONE; Up = Pose.GetParentBoneIndex(Up))
+			{
+				Result = Result * Pose[Up];
+			}
+			return Result;
+		}
+		FTransform Get(int32 Which) const { return Get(FCompactPoseBoneIndex(Bone[Which])); }
+
+		/** Turns a bone in the space of the body, with everything that hangs on it. */
+		void Turn(int32 Which, const FQuat& Rotation)
+		{
+			if (!Has(Which))
+			{
+				return;
+			}
+			const FCompactPoseBoneIndex Index(Bone[Which]);
+			const FCompactPoseBoneIndex Up = Pose.GetParentBoneIndex(Index);
+			const FQuat Parent = Up.GetInt() != INDEX_NONE ? Get(Up).GetRotation() : FQuat::Identity;
+			Pose[Index].SetRotation((Parent.Inverse() * Rotation * Parent * Pose[Index].GetRotation()).GetNormalized());
+		}
+
+		void Move(int32 Which, const FVector& Offset)
+		{
+			const FCompactPoseBoneIndex Index(Bone[Which]);
+			const FCompactPoseBoneIndex Up = Pose.GetParentBoneIndex(Index);
+			const FQuat Parent = Up.GetInt() != INDEX_NONE ? Get(Up).GetRotation() : FQuat::Identity;
+			Pose[Index].SetTranslation(Pose[Index].GetTranslation() + Parent.Inverse().RotateVector(Offset));
+		}
+
+		/** Thigh and shin put the ankle there; the foot keeps its turn. */
+		void Leg(int32 Side, const FVector& Ankle, const FQuat& FootTurn)
+		{
+			const int32 Thigh = BCNPCBone::ThighL + Side;
+			const int32 Shin = BCNPCBone::ShinL + Side;
+			const int32 Foot = BCNPCBone::FootL + Side;
+			const FVector A = Get(Thigh).GetLocation();
+			const FVector B = Get(Shin).GetLocation();
+			const FVector C = Get(Foot).GetLocation();
+			const double Upper = FMath::Max(1.0, FVector::Dist(A, B));
+			const double Lower = FMath::Max(1.0, FVector::Dist(B, C));
+			const FVector Way = Ankle - A;
+			const double Reach = FMath::Clamp(Way.Size(), FMath::Abs(Upper - Lower) + 1.0, (Upper + Lower) * 0.999);
+			const FVector Along = Way.GetSafeNormal();
+			// The knee stays on the side where it is.
+			FVector Knee = (B - A) - Along * FVector::DotProduct(B - A, Along);
+			Knee = Knee.SizeSquared() > 0.5 ? Knee.GetSafeNormal() : (NPCFront - Along * FVector::DotProduct(NPCFront, Along)).GetSafeNormal();
+			const double Cos = FMath::Clamp((Upper * Upper + Reach * Reach - Lower * Lower) / (2.0 * Upper * Reach), -1.0, 1.0);
+			const FVector Joint = A + Along * (Upper * Cos) + Knee * (Upper * FMath::Sqrt(FMath::Max(0.0, 1.0 - Cos * Cos)));
+			Turn(Thigh, FQuat::FindBetweenVectors(B - A, Joint - A));
+			const FVector Now = Get(Shin).GetLocation();
+			Turn(Shin, FQuat::FindBetweenVectors(Get(Foot).GetLocation() - Now, A + Along * Reach - Now));
+			const FCompactPoseBoneIndex Index(Bone[Foot]);
+			Pose[Index].SetRotation((Get(Pose.GetParentBoneIndex(Index)).GetRotation().Inverse() * FootTurn).GetNormalized());
+		}
+	};
 }
 
 void FBCNPCAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSeconds)
@@ -41,60 +104,180 @@ void FBCNPCAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSecond
 	Frame = CastChecked<UBCNPCAnimInstance>(InAnimInstance)->Frame;
 }
 
+void FBCNPCAnimProxy::FindBones(const FBoneContainer& Bones)
+{
+	static_assert(UE_ARRAY_COUNT(NPCBoneNames) == BCNPCBone::Count, "One name for each bone");
+	bBonesKnown = true;
+	Serial = Bones.GetSerialNumber();
+	const FReferenceSkeleton& Skeleton = Bones.GetReferenceSkeleton();
+	for (int32 Index = 0; Index < BCNPCBone::Count; ++Index)
+	{
+		const int32 InMesh = Skeleton.FindBoneIndex(FName(NPCBoneNames[Index]));
+		Bone[Index] = InMesh == INDEX_NONE ? INDEX_NONE : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(InMesh)).GetInt();
+	}
+	// Everything from the chest up belongs to the arms.
+	const int32 Num = Bones.GetCompactPoseNumBones();
+	Above.Init(false, Num);
+	for (int32 Index = 0; Index < Num; ++Index)
+	{
+		const int32 Parent = Bones.GetParentBoneIndex(FCompactPoseBoneIndex(Index)).GetInt();
+		Above[Index] = Index == Bone[BCNPCBone::Chest] || (Parent != INDEX_NONE && Above[Parent]);
+	}
+	const USkeleton* Asset = Bones.GetSkeletonAsset();
+	const int32 Known = Asset ? Asset->GetReferenceSkeleton().FindBoneIndex(FName(NPCBoneNames[BCNPCBone::Hips])) : INDEX_NONE;
+	bHipsScaled = Known != INDEX_NONE && Asset->GetBoneTranslationRetargetingMode(Known) == EBoneTranslationRetargetingMode::AnimationScaled;
+}
+
 bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 {
-	if (!Frame.Base)
+	if (!Frame.Base && !Frame.Gait)
 	{
 		Output.ResetToRefPose();
 		return true;
 	}
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	if (!bBonesKnown || Serial != Bones.GetSerialNumber() || Above.Num() != Output.Pose.GetNumBones())
 	{
-		FAnimationPoseData Data(Output);
-		Frame.Base->GetAnimationPose(Data, FAnimExtractContext(static_cast<double>(Frame.BaseTime), false));
+		FindBones(Bones);
 	}
-	if (Frame.Previous && Frame.Blend < 1.f)
+
+	// Clips that are hardly seen are not worked out.
+	const auto Play = [](FPoseContext& Into, const UAnimSequence* Clip, float Time)
 	{
-		FPoseContext Now(Output);
-		FPoseContext Before(Output);
-		Now = Output;
-		FAnimationPoseData NowData(Now);
+		FAnimationPoseData Data(Into);
+		Clip->GetAnimationPose(Data, FAnimExtractContext(static_cast<double>(Time), false));
+	};
+	const auto PlayTwo = [&Play](FPoseContext& Into, const UAnimSequence* Clip, float Time, const UAnimSequence* Old, float OldTime, float Share)
+	{
+		if (!Old || Share >= 0.99f)
+		{
+			Play(Into, Clip, Time);
+			return;
+		}
+		FPoseContext New(Into);
+		FPoseContext Before(Into);
+		Play(New, Clip, Time);
+		Play(Before, Old, OldTime);
+		FAnimationPoseData NewData(New);
 		FAnimationPoseData BeforeData(Before);
-		Frame.Previous->GetAnimationPose(BeforeData, FAnimExtractContext(static_cast<double>(Frame.PreviousTime), false));
-		FAnimationPoseData OutData(Output);
-		FAnimationRuntime::BlendTwoPosesTogether(NowData, BeforeData, FMath::SmoothStep(0.f, 1.f, Frame.Blend), OutData);
+		FAnimationPoseData OutData(Into);
+		FAnimationRuntime::BlendTwoPosesTogether(NewData, BeforeData, FMath::SmoothStep(0.f, 1.f, Share), OutData);
+	};
+	const float Gait = Frame.Gait ? (Frame.Base ? Frame.GaitShare : 1.f) : 0.f;
+	if (Gait <= 0.01f)
+	{
+		PlayTwo(Output, Frame.Base, Frame.BaseTime, Frame.Previous, Frame.PreviousTime, Frame.Blend);
 	}
+	else if (Gait >= 0.99f)
+	{
+		PlayTwo(Output, Frame.Gait, Frame.GaitTime, Frame.PreviousGait, Frame.PreviousGaitTime, Frame.GaitBlend);
+	}
+	else
+	{
+		FPoseContext Still(Output);
+		FPoseContext Going(Output);
+		PlayTwo(Still, Frame.Base, Frame.BaseTime, Frame.Previous, Frame.PreviousTime, Frame.Blend);
+		PlayTwo(Going, Frame.Gait, Frame.GaitTime, Frame.PreviousGait, Frame.PreviousGaitTime, Frame.GaitBlend);
+		FAnimationPoseData StillData(Still);
+		FAnimationPoseData GoingData(Going);
+		FAnimationPoseData OutData(Output);
+		FAnimationRuntime::BlendTwoPosesTogether(GoingData, StillData, Gait, OutData);
+	}
+
 	if (Frame.Upper && Frame.UpperWeight > 0.01f)
 	{
 		FPoseContext Arms(Output);
-		FAnimationPoseData ArmsData(Arms);
-		Frame.Upper->GetAnimationPose(ArmsData, FAnimExtractContext(static_cast<double>(Frame.UpperTime), false));
-
-		// Everything from the chest up.
-		static const FName ChestNames[] = {TEXT("chest"), TEXT("spine_02"), TEXT("spine2")};
-		const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
-		const FReferenceSkeleton& Skeleton = Bones.GetReferenceSkeleton();
-		TArray<bool, TInlineAllocator<128>> Above;
-		Above.Init(false, Output.Pose.GetNumBones());
-		for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
+		Play(Arms, Frame.Upper, Frame.UpperTime);
+		for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
 		{
-			const FCompactPoseBoneIndex Parent = Output.Pose.GetParentBoneIndex(Bone);
-			bool bAbove = Parent.IsValid() && Above[Parent.GetInt()];
-			if (!bAbove)
-			{
-				const FName Name = Skeleton.GetBoneName(Bones.MakeMeshPoseIndex(Bone).GetInt());
-				bAbove = Name == ChestNames[0] || Name == ChestNames[1] || Name == ChestNames[2];
-			}
-			Above[Bone.GetInt()] = bAbove;
-			if (bAbove)
+			if (Above[Index.GetInt()])
 			{
 				FTransform Mixed;
-				Mixed.Blend(Output.Pose[Bone], Arms.Pose[Bone], Frame.UpperWeight);
-				Output.Pose[Bone] = Mixed;
+				Mixed.Blend(Output.Pose[Index], Arms.Pose[Index], Frame.UpperWeight);
+				Output.Pose[Index] = Mixed;
 			}
 		}
 	}
-	KeepOwnSize(Output.Pose);
+
+	// Everybody keeps the length of their own bones. Without it short people float and tall ones sink.
+	for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
+	{
+		const FVector Rest = Bones.GetRefPoseTransform(Index).GetTranslation();
+		if (Index.GetInt() != Bone[BCNPCBone::Hips])
+		{
+			Output.Pose[Index].SetTranslation(Rest);
+		}
+		else if (!bHipsScaled && Rest.Z > 1.0)
+		{
+			Output.Pose[Index].SetTranslation(Output.Pose[Index].GetTranslation() * (Rest.Z / ClipHips));
+		}
+	}
+	if (Frame.bShape)
+	{
+		Shape(Output.Pose);
+	}
 	return true;
+}
+
+void FBCNPCAnimProxy::Shape(FCompactPose& Pose) const
+{
+	using namespace BCNPCBone;
+	FBCNPCBend Bend{ Pose, Bone };
+	if (!Bend.Has(Hips) || !Bend.Has(Spine) || !Bend.Has(Chest) || !Bend.Has(Neck) || !Bend.Has(Head))
+	{
+		return;
+	}
+
+	// The legs go where the person goes, the chest looks where they look.
+	const FQuat Lean = TurnAbout(NPCFront, -Frame.LeanSide) * TurnAbout(NPCRight, Frame.LeanForward);
+	if (FMath::Abs(Frame.Warp) > 0.5f || FMath::Abs(Frame.LeanSide) > 0.2f || FMath::Abs(Frame.LeanForward) > 0.2f)
+	{
+		// The whole person leans, from the ground up.
+		const FVector Middle = Bend.Get(Hips).GetLocation();
+		Bend.Move(Hips, Lean.RotateVector(Middle) - Middle);
+		Bend.Turn(Hips, Lean * TurnAbout(NPCUp, Frame.Warp));
+		Bend.Turn(Spine, TurnAbout(NPCUp, -Frame.Warp * 0.5f));
+		Bend.Turn(Chest, TurnAbout(NPCUp, -Frame.Warp * 0.5f));
+	}
+
+	const bool bLegs = (Frame.Drop > 0.1f || FMath::Abs(Frame.Ground[0]) > 0.1f || FMath::Abs(Frame.Ground[1]) > 0.1f) && Bend.Has(ThighL) && Bend.Has(ThighR) && Bend.Has(ShinL) && Bend.Has(ShinR) && Bend.Has(FootL) && Bend.Has(FootR);
+	if (bLegs)
+	{
+		FTransform Feet[2] = { Bend.Get(FootL), Bend.Get(FootR) };
+		Bend.Move(Hips, NPCUp * -Frame.Drop);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Bend.Leg(Side, Feet[Side].GetLocation() + NPCUp * Frame.Ground[Side], Feet[Side].GetRotation());
+		}
+	}
+
+	// Age and habit, a gun that points up or down, a fright. The head stays level through all of it.
+	const float Bow = Frame.Stoop + Frame.Flinch * 9.f - Frame.AimPitch * 0.75f;
+	Bend.Turn(Spine, TurnAbout(NPCRight, Bow * 0.45f) * TurnAbout(NPCFront, Frame.Tilt * 0.5f));
+	Bend.Turn(Chest, TurnAbout(NPCRight, Bow * 0.55f) * TurnAbout(NPCFront, Frame.Tilt * -0.8f));
+	if (Frame.Flinch > 0.02f)
+	{
+		Bend.Turn(ShoulderL, TurnAbout(NPCFront, Frame.Flinch * 14.f));
+		Bend.Turn(ShoulderR, TurnAbout(NPCFront, Frame.Flinch * -14.f));
+	}
+
+	// A look takes neck and head first, and a little of the chest when it goes far to the side.
+	const float Far = FMath::Sign(Frame.HeadYaw) * FMath::Max(0.f, FMath::Abs(Frame.HeadYaw) - 35.f);
+	const float Chin = Frame.HeadPitch - Frame.Flinch * 7.f + (Frame.Stoop + Frame.Flinch * 4.f) * 0.85f + Frame.LeanForward * 0.8f;
+	if (FMath::Abs(Far) > 0.5f)
+	{
+		Bend.Turn(Chest, TurnAbout(NPCUp, Far * 0.45f));
+	}
+	const float Yaw = Frame.HeadYaw - Far * 0.45f;
+	Bend.Turn(Neck, TurnAbout(NPCUp, Yaw * 0.42f) * TurnAbout(NPCRight, Chin * -0.45f) * TurnAbout(NPCFront, Frame.LeanSide * 0.5f));
+	Bend.Turn(Head, TurnAbout(NPCUp, Yaw * 0.58f) * TurnAbout(NPCRight, Chin * -0.55f) * TurnAbout(NPCFront, Frame.LeanSide * 0.4f + Frame.Tilt * 0.6f));
+	if (Bend.Has(EyeL) && Bend.Has(EyeR) && (FMath::Abs(Frame.EyeYaw) > 0.2f || FMath::Abs(Frame.EyePitch) > 0.2f))
+	{
+		const FQuat Skull = TurnAbout(NPCUp, Frame.HeadYaw);
+		const FQuat Glance = TurnAbout(NPCUp, Frame.EyeYaw) * TurnAbout(Skull.RotateVector(NPCRight), -Frame.EyePitch);
+		Bend.Turn(EyeL, Glance);
+		Bend.Turn(EyeR, Glance);
+	}
 }
 
 FAnimInstanceProxy* UBCNPCAnimInstance::CreateAnimInstanceProxy()
@@ -118,21 +301,62 @@ float UBCNPCAnimInstance::Advance(const UAnimSequence* Clip, float Time, float S
 	return bLoop ? FMath::Fmod(Next, Length) : FMath::Min(Next, Length);
 }
 
-void UBCNPCAnimInstance::SetBase(UAnimSequence* Clip, float Rate, bool bLoop)
+float UBCNPCAnimInstance::GetBodySize() const
 {
-	BaseRate = Rate;
+	const USkeletalMeshComponent* Body = GetSkelMeshComponent();
+	const USkeletalMesh* Asset = Body ? Body->GetSkeletalMeshAsset() : nullptr;
+	const int32 Hips = Asset ? Asset->GetRefSkeleton().FindBoneIndex(FName(NPCBoneNames[BCNPCBone::Hips])) : INDEX_NONE;
+	const double Own = Hips != INDEX_NONE ? Asset->GetRefSkeleton().GetRefBonePose()[Hips].GetTranslation().Z : ClipHips;
+	return static_cast<float>(Own > 30.0 ? Own / ClipHips * Body->GetComponentScale().Z : 1.0);
+}
+
+void UBCNPCAnimInstance::SetBase(UAnimSequence* Clip, float Rate, bool bLoop, float Seconds)
+{
 	if (Clip == BaseClip || !Clip)
 	{
+		BaseRate = Rate;
 		return;
 	}
 	PreviousClip = BaseClip;
+	PreviousRate = BaseRate;
+	BaseRate = Rate;
+	bPreviousLoops = bBaseLoops;
 	Frame.PreviousTime = Frame.BaseTime;
-	// A walk that becomes a run keeps its step.
-	const bool bBothLoop = bLoop && bBaseLoops && PreviousClip;
-	Frame.BaseTime = bBothLoop ? Frame.BaseTime / FMath::Max(PreviousClip->GetPlayLength(), 0.01f) * Clip->GetPlayLength() : 0.f;
+	// Two who sit side by side do not breathe together.
+	Frame.BaseTime = bLoop ? Habit.Phase * Clip->GetPlayLength() : 0.f;
 	Frame.Blend = PreviousClip ? 0.f : 1.f;
+	BlendSeconds = FMath::Max(0.05f, Seconds);
 	BaseClip = Clip;
 	bBaseLoops = bLoop;
+}
+
+void UBCNPCAnimInstance::SetGait(UAnimSequence* Clip, float ClipSpeed, float Turned)
+{
+	bGaitWanted = Clip != nullptr;
+	if (!Clip)
+	{
+		return;
+	}
+	GaitSpeed = FMath::Max(20.f, ClipSpeed);
+	GaitTurned = Turned;
+	if (Clip == GaitClip)
+	{
+		return;
+	}
+	if (GaitClip && Frame.GaitShare > 0.05f)
+	{
+		// A walk that becomes a run keeps its step.
+		PreviousGaitClip = GaitClip;
+		Frame.PreviousGaitTime = Frame.GaitTime;
+		Frame.GaitTime = Frame.GaitTime / FMath::Max(GaitClip->GetPlayLength(), 0.01f) * Clip->GetPlayLength();
+		Frame.GaitBlend = 0.f;
+	}
+	else
+	{
+		PreviousGaitClip = nullptr;
+		Frame.GaitBlend = 1.f;
+	}
+	GaitClip = Clip;
 }
 
 void UBCNPCAnimInstance::SetUpper(UAnimSequence* Clip, bool bLoop)
@@ -146,15 +370,98 @@ void UBCNPCAnimInstance::SetUpper(UAnimSequence* Clip, bool bLoop)
 	bUpperLoops = bLoop;
 }
 
+void UBCNPCAnimInstance::Startle(float Strength)
+{
+	if (Strength > Frame.Flinch * 0.8f)
+	{
+		FlinchGoal = FMath::Clamp(Strength, 0.f, 1.f);
+		FlinchLeft = 0.12f + 0.25f * FlinchGoal;
+	}
+}
+
+void UBCNPCAnimInstance::UpdateGait(float DeltaSeconds)
+{
+	float Share = 0.f;
+	float Cadence = 1.f;
+	const float Turning = FMath::Abs(Motion.YawRate);
+	if (bGaitWanted && Motion.Speed > 4.f)
+	{
+		// The feet must cover exactly the ground that the person covers: length of the step times number of steps. Slow means both shorter and less often.
+		const float Whole = Motion.Speed / (GaitSpeed * GetBodySize());
+		Cadence = FMath::Clamp(Whole / Habit.Stride, 0.7f, 1.7f);
+		Share = FMath::Clamp(Whole / Cadence, 0.f, 1.f);
+	}
+	else if (bGaitWanted && Turning > 35.f && GaitTurned == 0.f)
+	{
+		// Turning on the spot: small steps instead of a turntable.
+		Share = FMath::GetMappedRangeValueClamped(FVector2f(35.f, 240.f), FVector2f(0.16f, 0.34f), Turning);
+		Cadence = FMath::GetMappedRangeValueClamped(FVector2f(35.f, 360.f), FVector2f(0.85f, 1.5f), Turning);
+	}
+	if (Frame.GaitShare < 0.03f && Share > 0.f && GaitClip)
+	{
+		// All clips on the move have the left foot under the body here and the right one half a turn later: from standing, the other foot goes first and nothing slides.
+		Frame.GaitTime = GaitClip->GetPlayLength() * (Habit.Phase < 0.5f ? PassingLeft : PassingLeft + 0.5f);
+	}
+	// The movement itself speeds up and slows down gently; the steps follow it at once, and only the last bit is smoothed.
+	Frame.GaitShare = FMath::FInterpTo(Frame.GaitShare, Share, DeltaSeconds, 16.f);
+	Frame.GaitTime = Advance(GaitClip, Frame.GaitTime, DeltaSeconds * Cadence, true);
+	Frame.PreviousGaitTime = Advance(PreviousGaitClip, Frame.PreviousGaitTime, DeltaSeconds * Cadence, true);
+	Frame.GaitBlend = FMath::Min(1.f, Frame.GaitBlend + DeltaSeconds / 0.28f);
+	Frame.Gait = GaitClip;
+	Frame.PreviousGait = PreviousGaitClip;
+}
+
+void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
+{
+	FlinchLeft -= DeltaSeconds;
+	Frame.Flinch = FMath::FInterpTo(Frame.Flinch, FlinchLeft > 0.f ? FlinchGoal : 0.f, DeltaSeconds, FlinchLeft > 0.f ? 26.f : 3.2f);
+	Frame.bShape = Motion.bNear;
+	if (!Motion.bNear)
+	{
+		return;
+	}
+	const auto Ease = [DeltaSeconds](float& Value, float Goal, float Rate) { Value = FMath::FInterpTo(Value, Goal, DeltaSeconds, Rate); };
+
+	// Into a start, back in a stop, into a curve: as far as the push of the ground asks for, a little less than physics would.
+	const float Curve = Motion.bOnFeet ? FMath::RadiansToDegrees(FMath::Atan2(Motion.Speed * FMath::DegreesToRadians(Motion.YawRate), 981.f)) : 0.f;
+	Ease(Frame.LeanSide, FMath::Clamp(Curve * 0.6f, -11.f, 11.f), 7.f);
+	Ease(Frame.LeanForward, Motion.bOnFeet ? FMath::Clamp(Motion.Acceleration * 0.008f, -5.f, 7.f) + FMath::GetMappedRangeValueClamped(FVector2f(250.f, 500.f), FVector2f(0.f, 2.5f), Motion.Speed) : 0.f, 6.f);
+	const float Off = FMath::FindDeltaAngleDegrees(GaitTurned, Motion.Direction);
+	Ease(Frame.Warp, Motion.bOnFeet && Motion.Speed > 25.f ? FMath::Clamp(Off, -50.f, 50.f) : 0.f, 9.f);
+	Ease(Frame.Stoop, Motion.bOnFeet ? Habit.Stoop : Habit.Stoop * 0.5f, 4.f);
+	Ease(Frame.Tilt, Habit.Tilt, 4.f);
+	Ease(Frame.AimPitch, FMath::Clamp(Motion.AimPitch, -50.f, 50.f), 14.f);
+
+	// The eyes jump, the head follows and never quite arrives: the eyes keep the rest.
+	const float Yaw = Motion.bLook ? FMath::Clamp(Motion.LookYaw, -95.f, 95.f) : 0.f;
+	const float Pitch = Motion.bLook ? FMath::Clamp(Motion.LookPitch, -35.f, 40.f) : 0.f;
+	const float HeadYaw = FMath::Clamp(Yaw * 0.82f, -76.f, 76.f);
+	const float HeadPitch = FMath::Clamp(Pitch * 0.7f, -24.f, 26.f);
+	const float Speed = Motion.bLook ? 6.5f : 3.f;
+	Ease(Frame.HeadYaw, HeadYaw, Speed);
+	Ease(Frame.HeadPitch, HeadPitch, Speed);
+	Ease(Frame.EyeYaw, FMath::Clamp(Yaw - Frame.HeadYaw, -30.f, 30.f) + Motion.DartYaw, 38.f);
+	Ease(Frame.EyePitch, FMath::Clamp(Pitch - Frame.HeadPitch, -20.f, 18.f) + Motion.DartPitch, 38.f);
+
+	// The lower foot decides how far the hips go down; a fright bends the knees.
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		Ease(Frame.Ground[Side], Motion.bOnFeet ? FMath::Clamp(Motion.Ground[Side], -28.f, 28.f) : 0.f, 12.f);
+	}
+	Ease(Frame.Drop, FMath::Max(0.f, -FMath::Min(Frame.Ground[0], Frame.Ground[1])) + (Motion.bOnFeet ? Frame.Flinch * 5.f : 0.f), 14.f);
+}
+
 void UBCNPCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
 	Frame.BaseTime = Advance(BaseClip, Frame.BaseTime, DeltaSeconds * BaseRate, bBaseLoops);
-	Frame.PreviousTime = Advance(PreviousClip, Frame.PreviousTime, DeltaSeconds, true);
+	Frame.PreviousTime = Advance(PreviousClip, Frame.PreviousTime, DeltaSeconds * PreviousRate, bPreviousLoops);
 	Frame.UpperTime = Advance(UpperClip, Frame.UpperTime, DeltaSeconds, bUpperLoops);
-	Frame.Blend = FMath::Min(1.f, Frame.Blend + DeltaSeconds / 0.24f);
+	Frame.Blend = FMath::Min(1.f, Frame.Blend + DeltaSeconds / BlendSeconds);
 	Frame.UpperWeight = FMath::FInterpConstantTo(Frame.UpperWeight, bWantsUpper ? 1.f : 0.f, DeltaSeconds, 5.f);
 	Frame.Base = BaseClip;
 	Frame.Previous = PreviousClip;
 	Frame.Upper = UpperClip;
+	UpdateGait(DeltaSeconds);
+	UpdateShape(DeltaSeconds);
 }

@@ -166,7 +166,8 @@ m *= 1 - mud;
 
 // Where two things meet: soil thrown up by rain, dirt no broom reaches, and less light. Near: centimetres to the next surface from a point Reach in front of this one, so
 // it is Reach on a free wall and nothing in a corner. The field behind it is coarse: only a clear difference counts, and noise frays the line.
-float touch = Reach > 0 ? smoothstep(0.22, 0.95, 1 - Near / Reach) * saturate(Contact) : 0;
+// Rain splashed higher here than there: the line climbs and falls along a wall.
+float touch = Reach > 0 ? smoothstep(lerp(0.02, 0.62, 0.55 * big.g + 0.45 * mid.r), 0.97, 1 - Near / Reach) * saturate(Contact) : 0;
 [branch] if (touch > 0.004)
 {
 	float ragged = saturate(touch * 2.0 - 0.6 * (1 - touch) * mid.g - 0.05);
@@ -385,6 +386,16 @@ return color;
     return f'Layered{count}'
 
 
+# ---------------------------------------------------------------- a blind with a lamp somewhere behind it
+kind('Behind', dict(P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Rand='float', Uneven='float'), dict(), """
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, ProjN, uv, ux, uy);
+float pool = F.Read(Masks1, Masks1Sampler, uv / 420.0 + Rand * float2(7.3, 3.1), ux / 420.0, uy / 420.0).r;
+// Bright where the lamp stands, dim towards the corners; oil lamp here, bulb there, one room far darker than the next.
+float glow = (0.30 + 1.35 * smoothstep(0.05, 0.95, pool)) * (0.45 + 0.95 * frac(Rand * 5.3));
+return lerp(float3(1, 1, 1), glow * lerp(float3(1.10, 0.90, 0.62), float3(0.96, 1.02, 1.12), frac(Rand * 9.1)), saturate(Uneven));
+""")
+
 # ---------------------------------------------------------------- a dirt road, drawn from where one stands on it
 kind('Road', dict(
     UV='float2', UVX='float2', UVY='float2', P='float3', DX='float3', DY='float3', B='float', C='float', Place='float', Relief='float', Masks1='Texture2D',
@@ -530,10 +541,10 @@ float2 fine2y = float2(UVY.x * 0.82 - UVY.y * 0.57, UVY.x * 0.57 + UVY.y * 0.82)
 float3 pores = F.Unpack(F.Read(PoresN, PoresNSampler, UV * PoreTile, UVX * PoreTile, UVY * PoreTile));
 float3 pores2 = F.Unpack(F.Read(PoresN, PoresNSampler, fine2 * PoreTile, fine2x * PoreTile, fine2y * PoreTile));
 // A pore is 0.04 mm in the picture and a pixel of a portrait 0.5 mm: eight points and more fall into one, and nothing of the relief is left (its variance drops from 0.027 to
-// 0.002). So the same skin once more, 3.6 times as large: the small folds and groups of pores that one does see from a step away.
-float2 grain = float2(UV.x * 0.36 + UV.y * 0.93, UV.y * 0.36 - UV.x * 0.93) * PoreTile * 0.28;
-float2 grainX = float2(UVX.x * 0.36 + UVX.y * 0.93, UVX.y * 0.36 - UVX.x * 0.93) * PoreTile * 0.28;
-float2 grainY = float2(UVY.x * 0.36 + UVY.y * 0.93, UVY.y * 0.36 - UVY.x * 0.93) * PoreTile * 0.28;
+// 0.002). So the same skin once more, 2.4 times as large and faint: groups of pores that one just sees from a step away. Most of it goes into the gloss, not into the shape.
+float2 grain = float2(UV.x * 0.36 + UV.y * 0.93, UV.y * 0.36 - UV.x * 0.93) * PoreTile * 0.42;
+float2 grainX = float2(UVX.x * 0.36 + UVX.y * 0.93, UVX.y * 0.36 - UVX.x * 0.93) * PoreTile * 0.42;
+float2 grainY = float2(UVY.x * 0.36 + UVY.y * 0.93, UVY.y * 0.36 - UVY.x * 0.93) * PoreTile * 0.42;
 float3 folds = F.Unpack(F.Read(PoresN, PoresNSampler, grain, grainX, grainY));
 folds.xy = float2(folds.x * 0.36 - folds.y * 0.93, folds.x * 0.93 + folds.y * 0.36);
 float midway = saturate(1.5 - Distance / 700.0) * saturate(Relief);
@@ -575,8 +586,12 @@ c = lerp(c, calm, LipCalm * mouth);
 // Freckles, capillaries, places that healed.
 c *= 1 + (small.b - 0.5) * float3(0.10, 0.16, 0.18) * Zones;
 c *= lerp(float3(1, 1, 1), float3(1.06, 0.95, 0.93), patches.r - 0.5);
-// Light that falls into a fold comes out redder.
-c *= lerp(float3(1, 1, 1), float3(0.86, 0.74, 0.70), saturate((1 - folds.z) * 9) * midway * (1 - 0.7 * mouth));
+// Pores are widest on the nose and the cheeks beside it, hardly there on lids and lips. Forehead and the skin round the eyes have fine lines instead.
+float creased = saturate(brow * smoothstep(2.6, 1.8, f.y) + under + Face.Spot(f, float2(1.95, 0.0), float2(0.38, 0.5)) * front);
+float coarse = lerp(0.5, saturate(0.40 + 0.60 * nose + 0.45 * cheek), front) * (1 - 0.9 * saturate(lid + mouth)) * (1 - 0.75 * creased);
+float hole = saturate((1 - folds.z) * 9) * coarse * midway;
+// Light that falls into a pore comes out redder.
+c *= lerp(float3(1, 1, 1), float3(0.90, 0.81, 0.78), hole);
 
 // Lines, as a height field on the resting head. Its slope is turned into the space of the picture by the derivatives of both.
 float n1 = patches.b - 0.5;
@@ -589,6 +604,10 @@ float3 perU = abs(det) > 1e-14 ? (RestX * UVY.y - RestY * UVX.y) / det : 0;
 float3 perV = abs(det) > 1e-14 ? (RestY * UVX.x - RestX * UVY.x) / det : 0;
 float2 slope = float2(dot(grad, perU.xz) / max(length(perU), 0.001), dot(grad, perV.xz) / max(length(perV), 0.001)) * 0.02;
 float crease = saturate(h0) * lined;
+// Lines a millimetre and a half apart, drawn out sideways: the same relief, stretched. Only the slope across them counts.
+float2 silk = float2(f3.x / 26.0, f3.z / 4.2);
+float across = F.Unpack(F.Read(PoresN, PoresNSampler, silk, float2(RestX.x / 26.0, RestX.z / 4.2) / unit, float2(RestY.x / 26.0, RestY.z / 4.2) / unit)).y * creased * midway * (0.5 + 0.8 * Age);
+float2 slopeFine = float2(perU.z / max(length(perU), 0.001), perV.z / max(length(perV), 0.001)) * across * 0.16;
 c *= lerp(float3(1, 1, 1), float3(0.86, 0.74, 0.70), crease * 0.6);
 
 c = lerp(c, c * float3(0.78, 0.86, 0.88), saturate(Pallor));
@@ -610,12 +629,13 @@ r = lerp(r, 0.30, 0.35 * mouth * (1 - LipCalm * 0.5));
 r = lerp(lerp(r, 0.85, dirt), 0.28, blood);
 // Relief too small for a pixel is roughness. Left out, skin turns to wax as one steps back.
 float lost = smoothstep(0.5, 4.0, log2(max(max(length(UVX), length(UVY)) * PoreTile * 1024.0, 1.0)));
-r = pow(pow(max(r, 0.05), 4) + 0.066 * PoreDepth * PoreDepth * lost * saturate(Relief), 0.25);
+r += 0.16 * (hole - 0.12 * coarse * midway) + 0.05 * abs(across);
+r = pow(pow(max(r, 0.05), 4) + 0.11 * PoreDepth * PoreDepth * lost * saturate(Relief), 0.25);
 OutRough = clamp(r, 0.3, 1.0);
 // Not below 0.24: a sharper second highlight turns cheeks into wax, most of all on dark skin, where nothing else is bright.
 OutRough2 = clamp(r * 0.68 + 0.10 * (small.g - 0.5), 0.24, 1.0);
 OutF0 = lerp(0.028, 0.035, saturate(AO)).xxx * lerp(0.4, 1.0, AO) * (1 - 0.45 * pit) * (1 - 0.5 * crease);
-OutN = normalize(float3(N.xy + (pores.xy * (1 - 0.5 * mouth) + 0.45 * pores2.xy) * PoreDepth * near + folds.xy * (1 - 0.6 * mouth) * PoreDepth * 0.85 * midway + slope * lined, N.z));
+OutN = normalize(float3(N.xy + (pores.xy * (1 - 0.5 * mouth) + 0.45 * pores2.xy) * PoreDepth * near + folds.xy * coarse * PoreDepth * 0.42 * midway + slope * lined + slopeFine, N.z));
 OutAO = AO * (1 - 0.35 * crease);
 // Light goes furthest where flesh is thin.
 OutThin = lerp(1.0, 1.4, saturate(ear + 0.5 * nose));
@@ -743,11 +763,14 @@ return c;
 
 # ---------------------------------------------------------------- leaves
 kind('Leaf', dict(
-    Tex='float3', VC='float4', Season='float', Deciduous='float', AutumnColor='float3', DryColor='float3', Dry='float', AO='float', Facing='float', Translucency='float', TransTint='float3', InstanceRandom='float',
+    Tex='float3', VC='float4', Season='float', Deciduous='float', AutumnColor='float3', DryColor='float3', Dry='float', AO='float', Facing='float', Translucency='float', TransTint='float3', InstanceRandom='float', Hue='float',
 ), dict(OutTrans='float3', OutAO='float'), """
 // VC: R bend, G phase per limb and spray, B open sky, A flutter. Season: 0 spring, 1 summer, 2 autumn, 3 winter.
 float own = frac(VC.g * 3.7 + InstanceRandom);
 float3 c = Tex * lerp(float3(0.86, 0.9, 0.8), float3(1.14, 1.08, 1.05), own);
+// No two trees of a street have the same green: one is thirsty and yellow, the next blue-green. Young leaves outside are lighter and yellower than the old ones in the shade.
+float tree = frac(InstanceRandom * 13.7);
+c *= lerp(float3(1, 1, 1), lerp(float3(0.78, 0.92, 1.02), float3(1.24, 1.06, 0.74), tree) * lerp(float3(0.84, 0.88, 0.96), float3(1.12, 1.08, 0.86), saturate(VC.b * (0.5 + own))), saturate(Hue));
 c = lerp(c, c * float3(1.08, 1.1, 0.72), saturate(1 - Season) * 0.6);
 float grey = dot(c, float3(0.2126, 0.7152, 0.0722));
 float turn = saturate((Season - 1.45 - 0.5 * own) * 2.2) * Deciduous;

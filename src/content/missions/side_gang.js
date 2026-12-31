@@ -264,7 +264,7 @@ wd_jones: And she only owes sixty cents.`),{with:'wd_jones',spawn:[who('dunning'
    label('front'),
    { type:'interact', key:'sol', prompt:'Stand beside W.D. at the counter', hold:1, checkpoint:true, objective:'Go up into the shop with W.D.' },
    talk(L(`wd_jones: Mr. Adler, sir? I'm W.D. Jones. I want to pay the last sixty cents on my mama's watch.
-    sol: You are her son. Five years ago I told her to take the watch and forget the rest. She was so angry that she did not speak to me for a month. Here. I will tell her that it is paid.
+    sol: You are her son. Five years ago I told her to take the watch and forget the rest. She was so angry that she did not speak to me for a month. I will send my boy after her to tell her that it is paid, and keep the watch here for her.
     dunning: Good evening, Mr. Barrow. I know who you are.
     > any: Good evening, {name}. I know who you are.
     clyde: Are you going to arrest us, Sergeant?
@@ -377,7 +377,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
     clyde: I won't give my name, Chief. Seven men are on their way to rob a garage apartment on the south side. They're wearing police badges, and one of them is using your name.
     > any
      > kelly: I'd love to tell you my name, Chief, but I can't. Seven men are on their way to rob a garage apartment on the south side. They're wearing police badges, and one of them is using your name.
-    Chief Orrin Maddox: Using my name? I'll have every man I've got down there in ten minutes. Who lives in that apartment, anyways?
+    Chief Orrin Maddox: Using my name? I'll have every man I've got down there in ten minutes. Who lives in that apartment?
     clyde: I couldn't tell you, Chief.
     > any`),{with:'josie'}),
    { type:'survive', seconds:40, checkpoint:true, music:'tension', objective:"Turn out the lamps and keep still in the garage apartment while Chief Maddox arrests Slocum's men",

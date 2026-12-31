@@ -324,5 +324,35 @@ Measured on round eleven code with 87 townspeople, 2560x1440: noon 37.0 ms (chip
 
 **Warnings on the screen** are off in the game (`DisableAllScreenMessages`); `-BCWarnings` shows them. What the engine offers as a list goes into the log 20 s after a map has opened (`Engine: ...`). Whether the two about ray tracing are in that list has to be seen.
 
+## 13. Prepared for 60 pictures a second, 31 December 2026 (branch `next`; not compiled, not measured)
+60 a second are 16.7 ms for every thread and for the chip. Last measured in Grapevine: frame 37 ms at noon, chip 17.5. So first find out which thread takes the time: `BC.Perf.Passes` now writes game, render and RHI thread beside frame and chip, for the place and for every test, and lists what is drawn without Nanite (sections, instances, triangles, shadows).
+
+**`Scripts/perf_passes.sh noon sunset next`** measures only the new switches, about three minutes a place. With 5.8 the two marked (5.9) say "no r.Shadow...".
+
+| | Switch | What it does | Seen by the player | Expected |
+|---|---|---|---|---|
+| 1 | `bc.Sun.Step 0.1`, with `r.Shadow.Virtual.ResolutionLodBiasDirectional` equal to `...DirectionalMoving` | the sun turns two or three times a second, in smaller steps when it is low; in between its shadows are kept | edges of long shadows move in steps of a few centimetres. One frame in 25 costs the old price: look for uneven frames | 2 to 5 ms chip, 1 to 4 render thread |
+| 2, 3 | `bc.GroundCover.ShadowDistance 30`, `bc.GroundCover.ShadowHeight 60` | grass casts shadows only near or only when tall | fields a little flatter further off | 0.5 to 2 render thread |
+| 4 | `bc.GroundCover.Distance 80` | less grass far away | bare ground beyond 80 m | 0.5 to 1.5 |
+| 5, 6 | `r.Shadow.Virtual.NonNanite.IncludeInCoarsePages 0`, `r.Shadow.RadiusThreshold 0.03` | small and far shadows left out | hardly | 0.5 to 2 render thread |
+| 7, 8 | `r.SkeletalMeshLODBias 1`, `bc.AI.FullRadius 0.5` | simpler people; passers-by stay instances of the crowd until 8.5 m | faces at 5 m; turning into a full person closer by | 1 to 4 |
+| 9 to 12 | `r.RayTracing...` | which part of the ray scene costs what | 9 and 10 are only for knowing | |
+| 13 | `r.Nanite.MaxPixelsPerEdge 1.4` | | hardly at 62 percent drawn | 0.5 chip |
+| 14, 15 | `r.Shadow.Virtual.ProjectionResolutionScale 0.7`, `r.Shadow.Virtual.AsyncProjection 1` | new in 5.9 | 14: softer edges | 0.5 to 1 chip |
+
+The numbers in the last column are estimates. What saves more than half a millisecond without being seen goes into `DefaultScalability.ini`; 1 needs both variables there.
+
+**Switched on already**, because nobody can see them:
+- **Garbage** (`BCQuietGarbage`): not every 61 s wherever you are, but when the player stands for 2.5 s or the game is paused, at least 75 s apart; after 5 busy minutes at any moment. `bc.Gc.Quiet 0` turns it off. Incremental search (`gc.AllowIncrementalReachability`) stays off: the engine still calls it experimental.
+- **Loading** in smaller portions: 4 components or actors instead of 10 between two looks at the clock; no forced garbage round each time a piece of the map is left behind. Only the whole map streams, Grapevine by itself does not: there the 400 ms come from something else, `soak.txt` names it.
+- **Map of the roofs**: in dry weather made anew after 55 m of driving instead of 35. `bc.Shelter.Dry 0` as before.
+
+**Shaders, for the first drive.** The engine prepares the shaders of each thing before it draws it (`r.PSOPrecaching`, on); its page does not say whether that works on a Mac. `Scripts/pso_cache.sh record 30`, then `bundle`, then `AGAIN=1 Scripts/package_mac.sh` packs a list of all shaders met by the automatic player into the app. Only the app profits: a game started from the editor's program also compiles shaders from their text, and its first drive always stutters. **Measure stutter only in the app or in the second run.** If the list is not picked up, the log of the cook does not name the `.spc` file: then check its name against the shader format (`FORMAT=`).
+
+**Looked at and left**
+- Crowd by instances: exists since the first version (`UInstancedSkinnedMeshComponent`). 5.9 moves its levels of detail to the render thread and lets the clips of such people blend; both without work from us.
+- Merging small props: things of one mesh and one material are one component for each 64 or 128 m already. Only meshes that the new list shows with many sections are worth merging.
+- 5.9 also makes the page work of virtual shadows cheaper and Lumen's rays need less of the processor. Medium and Low get faster, softer sun shadows by themselves.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

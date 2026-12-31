@@ -36,7 +36,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
-                     Contact=1., WallAge=1., Pores=1.)
+                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.))
 ROOFS = '/Game/Generated/Environment/RT_Shelter'
 
@@ -546,7 +546,8 @@ def kit():
     w = weather(g, s, k, (k, 'OutRough'), (k, 'OutMetal'), (k, 'OutAO'), n, touch=60., Grime=.1, Streaks=.15, Dust=.04, Macro=.5, Puddle=.6)
     # RoomLamp: where the lamp hangs in the room, in the piece's own centimetres. On with the Light value of the component, like every lamp of a house.
     room = g.code('RoomLight', Albedo=k, L=box_space(g)['L'], Lamp=g.vector('RoomLamp', (-140, 0, 349), 'Room'), Color=g.vector('RoomColor', (1, .72, .44), 'Room'), Lux=g.scalar('RoomLux', 110., 'Room'), On=g.data('Light'))
-    light = g.switch('Glows', g.math('Multiply', glow(g, uv), k), g.switch('RoomLit', room, g.constant((0, 0, 0))))
+    behind = g.code('Behind', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Rand=g.node('PerInstanceRandom'), Uneven=g.math('Multiply', g.scalar('GlowUneven', 0., 'Light'), g.world('Blinds')))
+    light = g.switch('Glows', g.math('Multiply', g.math('Multiply', glow(g, uv), k), behind), g.switch('RoomLit', room, g.constant((0, 0, 0))))
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), EmissiveColor=light)
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'GEOMETRY_COLLECTIONS'))
 
@@ -644,6 +645,11 @@ def car_paint():
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'GEOMETRY_COLLECTIONS'))
 
 
+def pane_f0(g):
+    """A sheet of glass mirrors on both of its faces: 8% straight on, not the 4.3% of one. By day that second half is what makes a window a window."""
+    return g.math('Multiply', g.constant((1, 1, 1)), g.math('Add', .043, g.math('Multiply', g.world('Panes'), .034)))
+
+
 def glass():
     """Windows and windscreens: a thin clear pane, with dirt lying on it."""
     g = Graph('Glass', blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING, two_sided=True,
@@ -656,7 +662,7 @@ def glass():
                Dirt=g.math('Add', g.scalar('GlassDirt', .12, 'Glass'), g.math('Multiply', g.data('Dirt'), .55)), Smears=g.scalar('Smears', .5, 'Glass'), Rain=g.world('Rain'), Wetness=g.world('Wetness'), Sheltered=g.data('Sheltered'), DustColor=g.world('DustColor'), Time=g.node('Time'))
     mfp = g.substrate('TransmittanceToMFP', TransmittanceColor=g.vector('GlassColor', (.93, .96, .94), 'Glass'), Thickness=g.scalar('Thickness', .4, 'Glass'), optional=('Thickness',))
     # Without a volume below the surface the engine ignores how far light gets, and glass is black.
-    clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=g.constant((.043, .043, .043)), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
+    clear = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME), DiffuseAlbedo=g.constant((0, 0, 0)), F0=pane_f0(g), Roughness=(k, 'OutRough'), Normal=(k, 'OutN'), SSSMFP=(mfp, 'MFP'))
     film = g.substrate('SlabBSDF', DiffuseAlbedo=k, F0=g.constant((.03, .03, .03)), Roughness=g.constant(.9), Normal=(k, 'OutN'))
     mixed = g.substrate('HorizontalMixing', Background=clear, Foreground=film, Mix=(k, 'OutDirt'))
     g.finish(mixed, usage=('INSTANCED_STATIC_MESHES', 'SKELETAL_MESH', 'GEOMETRY_COLLECTIONS'))
@@ -671,7 +677,7 @@ def room_window():
     s = space(g)
     r = g.code('Room', P=s['P'], DX=s['DX'], DY=s['DY'], ProjN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), UV=uv, ViewT=view, Seed=seed, Night=g.world('Night'), Depth=g.scalar('RoomDepth', 1.3, 'Room'), LitShare=g.scalar('LitShare', .45, 'Room'), Curtain=g.scalar('Curtains', 1., 'Room'),
                Warm=g.vector('LampColor', (1, .64, .33), 'Room'), Nits=g.scalar('Nits', 420., 'Room'))
-    slab = g.substrate('SlabBSDF', DiffuseAlbedo=r, F0=g.constant((.043, .043, .043)), Roughness=g.one('Saturate', g.math('Multiply', (r, 'OutRough'), g.scalar('PaneRoughness', 1., 'Room'))), Normal=(r, 'OutN'), EmissiveColor=(r, 'OutEmissive'))
+    slab = g.substrate('SlabBSDF', DiffuseAlbedo=r, F0=pane_f0(g), Roughness=g.one('Saturate', g.math('Multiply', (r, 'OutRough'), g.scalar('PaneRoughness', 1., 'Room'))), Normal=(r, 'OutN'), EmissiveColor=(r, 'OutEmissive'))
     g.finish(slab)
 
 
@@ -827,7 +833,7 @@ def foliage(name='Foliage', masked=False):
     vc = vertex_color(g)
     random = g.node('PerInstanceRandom')
     k = g.code('Leaf', Tex=g.math('Multiply', bc, g.vector('Tint')), VC=vc, Season=g.world('Season'), Deciduous=g.scalar('Deciduous', 1., 'Leaf'), AutumnColor=g.vector('AutumnColor', (.32, .16, .035), 'Leaf'), DryColor=g.vector('DryColor', (.3, .21, .1), 'Leaf'), Dry=g.scalar('Dry', .05, 'Leaf'),
-               AO=(orm, 'R'), Facing=facing, Translucency=g.math('Multiply', g.scalar('Translucency', .7, 'Leaf'), (g.sample('Translucence', 'WhiteMask', 'masks', uv), 'R')), TransTint=g.vector('LightThrough', (1.1, 1.25, .45), 'Leaf'), InstanceRandom=random)
+               AO=(orm, 'R'), Facing=facing, Translucency=g.math('Multiply', g.scalar('Translucency', .7, 'Leaf'), (g.sample('Translucence', 'WhiteMask', 'masks', uv), 'R')), TransTint=g.vector('LightThrough', (1.1, 1.25, .45), 'Leaf'), InstanceRandom=random, Hue=g.world('LeafHue'))
     w = weather(g, s, k, (orm, 'G'), g.constant(0.), (k, 'OutAO'), n, spec=g.scalar('Specular', .4), Grime=0., Streaks=0., Dust=.02, Porous=.2, Macro=.35)
     leaf = g.substrate('SlabBSDF', props=dict(sub_surface_type=unreal.MaterialSubSurfaceType.MSS_TWO_SIDED_WRAP), DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=(w, 'OutN'), SSSMFP=(k, 'OutTrans'))
     wind = g.code('Wind', VC=vc, WP=g.one('TruncateLWC', g.node('WorldPosition', world_position_shader_offset=unreal.WorldPositionIncludedOffsets.WPT_EXCLUDE_ALL_SHADER_OFFSETS)), Origin=g.one('TruncateLWC', g.node('ObjectPositionWS')), Time=g.node('Time'),

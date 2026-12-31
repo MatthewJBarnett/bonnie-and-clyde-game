@@ -257,6 +257,8 @@ public:
 	bool IsGamepad() const { return bGamepad; }
 	/** What to print on a key: "E", "A", "LB". */
 	FString GetKeyLabel(FName InputAction) const;
+	/** "{Aim} aims" with the key of this player. */
+	FString FillKeys(const FString& Text) const;
 	static FString GetKeyLabel(const FKey& Key);
 	/** Everybody in the game is at this keyboard. */
 	bool IsAlone() const;

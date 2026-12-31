@@ -191,6 +191,8 @@ private:
 	void UpdateChapter();
 	/** The small game of Grapevine: its first scene, once, in a new game. */
 	void UpdateOpening();
+	/** What a card and the journal say. */
+	FString DateOf(const FBCMissionDef& Def) const;
 	void UpdateLeftovers();
 	void UpdateCrews();
 	void AddPlayerComponents();

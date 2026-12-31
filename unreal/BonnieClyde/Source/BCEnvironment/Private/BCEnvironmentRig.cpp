@@ -35,6 +35,7 @@ namespace
 {
 	TAutoConsoleVariable<float> CVarSunStep(TEXT("bc.Sun.Step"), 0.f, TEXT("Degrees the sun and the moon may run ahead of their light. 0: the light turns in every frame, and every shadow of the town is drawn anew in every frame. 0.1: two or three times a second, in between the shadows are kept. ")
 		TEXT("With a step r.Shadow.Virtual.ResolutionLodBiasDirectional must be the same as ...DirectionalMoving, or shadows get sharper and softer in turns."), ECVF_Default);
+	TAutoConsoleVariable<float> CVarGroundDust(TEXT("bc.GroundDust"), 1.f, TEXT("Dust that wheels, hooves and wind keep in the lowest metres over dry ground, so that a street gets depth. 0: none."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarShelterDry(TEXT("bc.Shelter.Dry"), 1, TEXT("1: while nothing falls and nothing is wet the map of the roofs is made anew after 55 m and not after 35."), ECVF_Default);
 
 	/** Keeps a light where it is until it is a step behind. Low in the sky shadows are long and run fast, so there the steps are smaller. True when it has to be turned. */
@@ -719,6 +720,9 @@ void ABCEnvironmentRig::DrawFog(const FScene& Scene)
 	const double Mist = Air[EBCAir::Mist];
 	const double Mists = 0.021 * Mist * Mist;
 	const double Rest = FMath::Max(0.0, BCClimate::Extinction(Air) - Mists);
+	// Over dry ground, by day more than by night, with wind and on the plains more: a tenth of the light is gone after 250 m, a quarter at the far end of a street.
+	const double GroundDust = 0.0005 * FMath::Clamp(static_cast<double>(CVarGroundDust.GetValueOnGameThread()), 0.0, 4.0) * FMath::Square(FMath::Clamp(1.0 - Scene.Wet - Scene.Snow, 0.0, 1.0)) * (1.0 - Mist)
+		* (0.35 + 0.65 * Smooth(-4.0, 8.0, Scene.Sky.SunAltitude)) * (0.7 + FMath::Min(1.0, Air[EBCAir::Wind] / 14.0) + 0.6 * Scene.Weather.Plains);
 
 	Fog->SetWorldLocation(FVector(0.0, 0.0, GroundLevel));
 	Fog->SetFogDensity(static_cast<float>(Rest / FogUnit));
@@ -726,8 +730,10 @@ void ABCEnvironmentRig::DrawFog(const FScene& Scene)
 	const double Halves = FMath::Lerp(FMath::Lerp(600.0, 90.0, FMath::Clamp(Air[EBCAir::Smoke] * 1.2 - Air[EBCAir::Rain], 0.0, 1.0)), 350.0, FMath::Clamp(Dust * 2.0, 0.0, 1.0));
 	Fog->SetFogHeightFalloff(static_cast<float>(10.0 / Halves));
 	FExponentialHeightFogData Second;
-	Second.FogDensity = static_cast<float>(Mists / FogUnit);
-	Second.FogHeightFalloff = static_cast<float>(10.0 / FMath::Lerp(5.0, 45.0, Mist));
+	Second.FogDensity = static_cast<float>((Mists + GroundDust) / FogUnit);
+	// Metres in which it halves: dust to the eaves of a house, mist of the morning knee-high, fog higher than a church.
+	const double Low = FMath::Lerp(5.0, 45.0, Mist);
+	Second.FogHeightFalloff = static_cast<float>(10.0 / ((Low * Mists + 9.0 * GroundDust) / FMath::Max(1.0e-9, Mists + GroundDust)));
 	Second.FogHeightOffset = 0.f;
 	Fog->SetSecondFogData(Second);
 	Fog->SetFogMaxOpacity(1.f);

@@ -540,7 +540,7 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 	Y += P.Paragraph(Line, FVector2f(At.X, Y), Width, Font(EFace::Bold, 15.f), Cream, 0.f, true);
 	for (const FString& Extra : Task.Extra)
 	{
-		Y += P.Paragraph(TEXT("\u2013 ") + Extra, FVector2f(At.X + 4.f, Y + 2.f), Width, Font(EFace::Text, 12.f), Cream, 0.f, true);
+		Y += P.Paragraph(TEXT("\u2013 ") + Owner->FillKeys(Extra), FVector2f(At.X + 4.f, Y + 2.f), Width, Font(EFace::Text, 12.f), Cream, 0.f, true);
 	}
 	if (Task.TimeLeft >= 0.f)
 	{

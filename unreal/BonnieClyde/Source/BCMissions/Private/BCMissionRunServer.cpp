@@ -7,6 +7,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCTestMap.h"
 #include "BCLog.h"
 #include "BCMissionCrew.h"
 #include "BCMissionProp.h"
@@ -216,6 +217,12 @@ void ABCMissionRun::GoTo(int32 Index)
 bool ABCMissionRun::ShouldWaitFor(const FBCStageDef& Stage) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	const auto IsDay = [](float Hour) { return Hour >= 6.f && Hour < 18.f; };
+	if (State && BCTestMap::IsTownGame(GetWorld()) && IsDay(State->Hour) && IsDay(Stage.Hour))
+	{
+		// Its bank job can be begun all day (IsMissionHour), so at two in the afternoon nobody is asked to wait for next noon.
+		return false;
+	}
 	// With others on the server who are busy elsewhere the story goes on at the hour it is.
 	return Stage.Hour >= 0.f && State && !bTesting && !Def->bEncounter && FMath::Abs(BCMissionWorld::HoursApart(State->Hour, Stage.Hour)) > 1.f && Members.Num() >= BCMissionWorld::CountPlayers(GetWorld());
 }

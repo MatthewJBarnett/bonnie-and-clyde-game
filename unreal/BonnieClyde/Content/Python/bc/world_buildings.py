@@ -192,6 +192,8 @@ class Assets:
                 vectors['TintAll' if row.get('tint_all') else 'Tint'] = tint
             if slot in SHINING:
                 scalars['FollowNight'] = 0.0
+                if slot == 'window_lit':
+                    scalars['GlowUneven'] = 1.0
             if room:
                 switches['RoomLit'] = True
                 vectors['RoomLamp'] = (-140.0, 0.0, float(room))

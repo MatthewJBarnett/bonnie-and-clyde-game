@@ -1217,6 +1217,14 @@ void UBCUISubsystem::ShowHint(FName Id, const FString& Text, float Seconds, bool
 void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
 {
 	UBCUISettings::Get()->MarkHintSeen(Id);
+	Hud.Hint = FillKeys(Text);
+	Hud.HintAge = 0.f;
+	Hud.HintLife = Seconds * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
+	PlaySound(TEXT("ui_note"));
+}
+
+FString UBCUISubsystem::FillKeys(const FString& Text) const
+{
 	FString Result;
 	int32 From = 0;
 	while (From < Text.Len())
@@ -1231,10 +1239,7 @@ void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
 		Result += Text.Mid(From, Open - From) + TEXT("[") + GetKeyLabel(FName(*Text.Mid(Open + 1, Close - Open - 1))) + TEXT("]");
 		From = Close + 1;
 	}
-	Hud.Hint = Result;
-	Hud.HintAge = 0.f;
-	Hud.HintLife = Seconds * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
-	PlaySound(TEXT("ui_note"));
+	return Result;
 }
 
 void UBCUISubsystem::SetHudHidden(FName Source, bool bHidden, bool bLetterbox)

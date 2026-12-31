@@ -59,7 +59,7 @@ export default withCrew([
      > nelson: I'll say that they're for my wife, Helen. She'd like some real ones, too.
      > st_clair: I'll say that I am buying them for my niece. I have no niece, but he won't know that.
      sol: First, take a photograph of the clasp, so that I can be sure they are hers.`)},
-   {type:'goto',at:'joplin_jeweler',radius:7,onFoot:true,objective:'Walk to Neosho Milling Jewelers',music:'town',spawn:[ped('fenn','banker','Lucian Fenn',In('joplin_jeweler',0,-3),{behavior:'work',essential:true}),ped('floorman','guard','Store guard',In('joplin_jeweler',3,3),{behavior:'wander',weapon:'revolver',faction:'guard'})],
+   {type:'goto',at:'joplin_jeweler',radius:7,onFoot:true,objective:'Go to Mr. Fenn\'s shop in Joplin, Neosho Milling Jewelers',music:'town',spawn:[ped('fenn','banker','Lucian Fenn',In('joplin_jeweler',0,-3),{behavior:'work',essential:true}),ped('floorman','guard','Store guard',In('joplin_jeweler',3,3),{behavior:'wander',weapon:'revolver',faction:'guard'})],
      say:L(`clyde: You talk to the jeweler. I'll keep the guard busy.
      > any: One of us talks to the jeweler. The others keep the guard busy.
      > if party 2`)},

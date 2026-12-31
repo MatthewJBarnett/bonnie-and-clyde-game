@@ -3,6 +3,7 @@
 # after the other, and puts everything worth sending back into one text. About 12 minutes. Hands off, charger in, other programs closed, window visible.
 #   Scripts/perf_passes.sh                     noon, sunset, bank
 #   Scripts/perf_passes.sh noon night          only these
+#   Scripts/perf_passes.sh noon sunset next    only the savings that are prepared for 60 pictures a second (docs/unreal/performance.md, section 13)
 #   MAP=/Game/Generated/Sandbox/L_Sandbox Scripts/perf_passes.sh here      the empty yard, from where the player stands
 #   TRACE=1 Scripts/perf_passes.sh noon quick  a recording for Unreal Insights as well (Saved/Profiling/passes.utrace)
 set -uo pipefail

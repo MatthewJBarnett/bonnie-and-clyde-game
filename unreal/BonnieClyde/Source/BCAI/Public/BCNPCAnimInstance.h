@@ -6,18 +6,94 @@
 
 class UAnimSequence;
 
+/** Bones by their place in the body. Order of the names in BCNPCAnimInstance.cpp. */
+namespace BCNPCBone
+{
+	enum Type : int32
+	{
+		Hips, Spine, Chest, Neck, Head, EyeL, EyeR, ShoulderL, ShoulderR, ThighL, ThighR, ShinL, ShinR, FootL, FootR, Count
+	};
+}
+
+/** What the game thread knows about somebody, once per frame. Angles in degrees; to the right, forward and up count as positive. */
+struct FBCNPCMotion
+{
+	/** cm/s over the ground. */
+	float Speed = 0.f;
+	/** Which way they go, seen from where they face. */
+	float Direction = 0.f;
+	/** Turning, degrees a second. */
+	float YawRate = 0.f;
+	/** Speeding up, cm/s2. */
+	float Acceleration = 0.f;
+	/** How far up or down the gun points. */
+	float AimPitch = 0.f;
+	/** Close enough for bent backs, looks and feet on uneven ground. */
+	bool bNear = false;
+	/** Stands or walks on their own feet. */
+	bool bOnFeet = false;
+	bool bLook = false;
+	/** To what they look at, from where they face. */
+	float LookYaw = 0.f;
+	float LookPitch = 0.f;
+	/** Small quick movements of the eyes. */
+	float DartYaw = 0.f;
+	float DartPitch = 0.f;
+	/** Height of the ground under each foot against the ground under the middle. */
+	float Ground[2] = { 0.f, 0.f };
+};
+
+/** What stays the same with one person. */
+struct FBCNPCHabit
+{
+	/** Length of a step against that of the man of the clips; the rest is done by stepping more often. */
+	float Stride = 1.f;
+	/** How fast they breathe and shift while they stand. */
+	float Pace = 1.f;
+	/** Bent back, degrees. */
+	float Stoop = 0.f;
+	/** Head to one side, one shoulder lower, degrees. */
+	float Tilt = 0.f;
+	/** 0 to 1: where in their clips they begin. */
+	float Phase = 0.f;
+};
+
 /** What the worker thread needs for one frame. */
 struct FBCNPCAnimFrame
 {
 	const UAnimSequence* Base = nullptr;
 	const UAnimSequence* Previous = nullptr;
+	const UAnimSequence* Gait = nullptr;
+	const UAnimSequence* PreviousGait = nullptr;
 	const UAnimSequence* Upper = nullptr;
 	float BaseTime = 0.f;
 	float PreviousTime = 0.f;
+	float GaitTime = 0.f;
+	float PreviousGaitTime = 0.f;
 	float UpperTime = 0.f;
 	/** 1 when the previous clip has faded out. */
 	float Blend = 1.f;
+	float GaitBlend = 1.f;
+	/** 0 stands, 1 goes. In between the steps are shorter, so that feet cover as much ground as the person. */
+	float GaitShare = 0.f;
 	float UpperWeight = 0.f;
+
+	bool bShape = false;
+	/** Hips turned towards where they go while the chest stays. */
+	float Warp = 0.f;
+	float LeanForward = 0.f;
+	float LeanSide = 0.f;
+	float Stoop = 0.f;
+	float Tilt = 0.f;
+	float AimPitch = 0.f;
+	float HeadYaw = 0.f;
+	float HeadPitch = 0.f;
+	float EyeYaw = 0.f;
+	float EyePitch = 0.f;
+	/** 0 to 1: drawn-in head and shoulders. */
+	float Flinch = 0.f;
+	float Ground[2] = { 0.f, 0.f };
+	float Drop = 0.f;
 };
 
 USTRUCT()
@@ -32,11 +108,23 @@ struct FBCNPCAnimProxy : public FAnimInstanceProxy
 	virtual bool Evaluate(FPoseContext& Output) override;
 
 	FBCNPCAnimFrame Frame;
+
+private:
+	void FindBones(const FBoneContainer& Bones);
+	void Shape(FCompactPose& Pose) const;
+
+	/** Compact pose indices, -1 when the body has none. Found again when the bones in use change. */
+	int32 Bone[BCNPCBone::Count];
+	TArray<bool> Above;
+	uint16 Serial = 0;
+	bool bBonesKnown = false;
+	/** The skeleton scales the way of the hips by itself. */
+	bool bHipsScaled = false;
 };
 
 /**
- * Plays one clip for the whole body and one for the arms, both with a short blend. Townspeople use it when their look has no animation
- * Blueprint, so the game needs no hand-made animation asset to run.
+ * Plays one clip for the whole body, one for the legs on the move and one for the arms, and bends the result: lean, bent backs, looks, feet on
+ * uneven ground. Townspeople use it when their look has no animation Blueprint, so the game needs no hand-made animation asset to run.
  */
 UCLASS(Transient)
 class BCAI_API UBCNPCAnimInstance : public UAnimInstance
@@ -44,9 +132,16 @@ class BCAI_API UBCNPCAnimInstance : public UAnimInstance
 	GENERATED_BODY()
 
 public:
-	/** Rate 1 is the speed the clip was made at. */
-	void SetBase(UAnimSequence* Clip, float Rate, bool bLoop);
+	/** The clip under everything: standing, sitting, lying. Loops begin at another moment for everybody. */
+	void SetBase(UAnimSequence* Clip, float Rate, bool bLoop, float Seconds = 0.24f);
+	/** ClipSpeed: ground speed the clip was made for, for a man of its size. Null when nobody walks. Turned: how far the clip's way lies from the front. */
+	void SetGait(UAnimSequence* Clip, float ClipSpeed, float Turned);
 	void SetUpper(UAnimSequence* Clip, bool bLoop);
+	void SetMotion(const FBCNPCMotion& InMotion) { Motion = InMotion; }
+	void SetHabit(const FBCNPCHabit& InHabit) { Habit = InHabit; }
+	/** A bang, a horn, a knock. 1 is a shot beside the ear. */
+	void Startle(float Strength);
+	bool IsStepping() const { return Frame.GaitShare > 0.05f; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
@@ -58,12 +153,28 @@ protected:
 
 private:
 	static float Advance(const UAnimSequence* Clip, float Time, float Step, bool bLoop);
+	void UpdateGait(float DeltaSeconds);
+	void UpdateShape(float DeltaSeconds);
+	/** This person's hips against those of the man of the clips, with the size of the component. */
+	float GetBodySize() const;
 
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> BaseClip;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> PreviousClip;
+	UPROPERTY(Transient) TObjectPtr<UAnimSequence> GaitClip;
+	UPROPERTY(Transient) TObjectPtr<UAnimSequence> PreviousGaitClip;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> UpperClip;
+	FBCNPCMotion Motion;
+	FBCNPCHabit Habit;
 	float BaseRate = 1.f;
+	float PreviousRate = 1.f;
+	float BlendSeconds = 0.24f;
+	float GaitSpeed = 150.f;
+	float GaitTurned = 0.f;
+	float FlinchLeft = 0.f;
+	float FlinchGoal = 0.f;
+	bool bGaitWanted = false;
 	bool bBaseLoops = true;
+	bool bPreviousLoops = true;
 	bool bUpperLoops = true;
 	bool bWantsUpper = false;
 };

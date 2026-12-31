@@ -19,6 +19,7 @@ const WHO={
 const say=(first,extra='')=>`${first}: ${WHO[first]}${extra}`+Object.entries(WHO).filter(([id])=>id!==first).map(([id,text])=>`\n > ${id}: ${text}`).join('');
 export default [{id:'gv_opening',title:'Grapevine, Texas',kind:'side',theme:'opening',date:'27 November 1933',giver:null,quiet:true,requires:{missions:[],flags:{},afterDay:636},
  blurb:'Knuckles Doyle in Dallas has a plan to rob the bank in Grapevine.',
+ setup:{limp:['bonnie']},
  stages:[
   cut('',[
    shot(BANK,[0,6,15],'grapevine_store',6,`Radio announcer: Good morning, Texas. It's Monday, November 27th, 1933. One in four American workers has no job.`,{to:[-5,-2,-2],lookUp:3,fov:46}),

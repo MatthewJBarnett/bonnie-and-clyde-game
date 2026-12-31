@@ -149,7 +149,8 @@ void ABCBuildingPart::AddLamp(FVector Location, float Lumens, float Kelvin, floa
 	Light->SetUseTemperature(true);
 	Light->SetTemperature(Kelvin);
 	Light->SetAttenuationRadius(Reach);
-	Light->SetSourceRadius(3.f);
+	// A bare bulb is small, a shade a hand wide, the globe of a street lamp a head: the stronger a lamp of this time, the larger what stands round its thread.
+	Light->SetSourceRadius(FMath::Clamp(Lumens / 300.f, 3.f, 14.f));
 	// A lamp in a room is lost in its window long before it could be seen from further away than this.
 	// Rooms without a window, and cellars, can only be seen from inside. Upstairs one sees a ceiling and no more.
 	const bool bUnseen = bDark || Location.Z < 0.0;

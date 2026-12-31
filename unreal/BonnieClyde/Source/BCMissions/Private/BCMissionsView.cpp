@@ -4,6 +4,7 @@
 
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCTestMap.h"
 #include "BCInputSubsystem.h"
 #include "BCMissionCrew.h"
 #include "BCMissionPlayerComponent.h"
@@ -152,7 +153,7 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("start"), 0.f, Run);
 			if (UI)
 			{
-				UI->ShowTitleCard(Run->Words(Def->Title), Def->Date, 4.5f);
+				UI->ShowTitleCard(Run->Words(Def->Title), DateOf(*Def), 4.5f);
 			}
 		}
 		break;
@@ -323,6 +324,19 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	}
 }
 
+FString UBCMissionsComponent::DateOf(const FBCMissionDef& Def) const
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (!State || Def.bQuiet || !BCTestMap::IsTownGame(GetWorld()))
+	{
+		return Def.Date;
+	}
+	// The small game begins in November 1933, whatever month a job was written for: one card with another date and nobody knows when this is.
+	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
+	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->Day);
+	return FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+}
+
 bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const
 {
 	const APlayerState* State = StateOf(Player);
@@ -352,6 +366,21 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	if (Stage->bOptional)
 	{
 		Out.Extra.Add(TEXT("Optional"));
+	}
+	// Tasks that no prompt explains. The interface puts the keys in.
+	switch (Stage->Type)
+	{
+	case EBCStageType::HoldUp:
+		Out.Extra.Add(TEXT("Hold {Aim} and point your gun at them. Do not shoot."));
+		break;
+	case EBCStageType::Photograph:
+		Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
+		break;
+	case EBCStageType::Sneak:
+		Out.Extra.Add(TEXT("{Crouch} crouches. Stay out of sight."));
+		break;
+	default:
+		break;
 	}
 	const ABCPlayerState* Me = Cast<ABCPlayerState>(State);
 	if (Run->Members.Num() > 1 && !Run->Star.IsNone() && Me && Me->CastId == Run->Star)
@@ -434,7 +463,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		Entry.Kind = Def->bStory ? EBCUIJournalKind::Story : EBCUIJournalKind::Side;
 		Entry.State = bActive ? EBCUIJournalState::Active : (Record ? EBCUIJournalState::Done : EBCUIJournalState::Open);
 		Entry.Title = Def->Title;
-		Entry.Date = Def->Date;
+		Entry.Date = Record && BCTestMap::IsTownGame(GetWorld()) ? FString() : DateOf(*Def);
 		Entry.Body = Def->Blurb;
 		if (bEarly)
 		{
@@ -502,7 +531,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 	{
 		Out.Id = Def->Id;
 		Out.Title = Run->Words(Def->Title);
-		Out.Date = Def->Date;
+		Out.Date = DateOf(*Def);
 		Out.Text = Run->Result.Text;
 		Out.bFinished = true;
 		for (int32 Index = 0; Index < Def->Medals.Num(); ++Index)
@@ -524,7 +553,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 	{
 		Out.Id = Def->Id;
 		Out.Title = Run->Words(Def->Title);
-		Out.Date = Def->Date;
+		Out.Date = DateOf(*Def);
 		Out.Text = Run->Result.Text;
 		Out.bFailed = true;
 		Out.bCanPass = Run->Ballot.Options.Num() > 2;
@@ -564,7 +593,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.Id = Offered->Id;
 		const bool bPair = IsPairPlaying();
 		Out.Title = Offered->Words(Offered->Title, bPair);
-		Out.Date = Offered->Date;
+		Out.Date = DateOf(*Offered);
 		Out.Giver = Offered->GiverName;
 		Out.Text = Offered->Words(Offered->Blurb, bPair);
 		if (!Offer->Refusal.IsEmpty())

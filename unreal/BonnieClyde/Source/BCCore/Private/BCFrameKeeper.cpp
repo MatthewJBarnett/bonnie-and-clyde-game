@@ -1,6 +1,7 @@
 #include "BCFrameKeeper.h"
 
 #include "BCLog.h"
+#include "BCQuietGarbage.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -270,6 +271,7 @@ namespace BCFrameKeeper
 			Cleared = World;
 			ClearScreen(World);
 		}
+		BCQuietGarbage::Tick(World, Now);
 		if (CVarOn.GetValueOnGameThread() == 0)
 		{
 			if (State.PictureStep + State.ProcessorStep > 0)

@@ -10,6 +10,9 @@ def _bones():
         p = lambda f, x, z: (f, m * x, z)
         B += [('ear' + s, 'head', p(*h3(.020, .036, .050))), ('shoulder' + s, 'chest', p(.42, .17, 1.46)), ('upper_arm' + s, 'shoulder' + s, p(.735, .19, 1.09)), ('forearm' + s, 'upper_arm' + s, p(.475, .185, .895)), ('fore_cannon' + s, 'forearm' + s, p(.515, .166, .475)), ('fore_pastern' + s, 'fore_cannon' + s, p(.508, .160, .165)), ('fore_hoof' + s, 'fore_pastern' + s, p(.560, .160, .070)),
               ('thigh' + s, 'pelvis', p(-.56, .15, 1.22)), ('gaskin' + s, 'thigh' + s, p(-.385, .185, .895)), ('hind_cannon' + s, 'gaskin' + s, p(-.760, .168, .560)), ('hind_pastern' + s, 'hind_cannon' + s, p(-.745, .160, .165)), ('hind_hoof' + s, 'hind_pastern' + s, p(-.690, .160, .070))]
+    # things that hang on the wagon and on the driver: moved by the game, all on the root
+    B += [('yoke', 'root', (.90, 0, .82))]
+    for s, m in (('_l', 1), ('_r', -1)): B += [('trace' + s, 'root', (-1.22, m * .39, .70)), ('rein_mid' + s, 'root', (-.75, m * .20, 1.72)), ('rein_hand' + s, 'root', (-1.90, m * .06, 1.98))]
     return B
 BONES = _bones(); NAMES = [b[0] for b in BONES]; PARENT = {b[0]: b[1] for b in BONES}; JOINT = {b[0]: A(b[2], 'f8') for b in BONES}
 def weights(P, F=None):
@@ -40,6 +43,7 @@ def weights(P, F=None):
 # the mule: how much longer (along), deeper (in the side view across) and wider every part is than the horse's
 MULE = dict(root=(1, 1, 1), pelvis=(.93, .915, .83), spine1=(.95, .90, .82), spine2=(.95, .89, .81), chest=(.94, .90, .82), belly=(.95, .88, .81), neck1=(.95, .86, .76), neck2=(.97, .80, .74), neck3=(.98, .80, .78), head=(1.05, .93, .90), jaw=(1.05, .90, .88), lip=(1.05, .97, .90), ear=(1.95, 1.30, 1.22), tail1=(.9, .9, .9), tail2=(1, .9, .9), tail3=(1, .9, .9), tail4=(1, .9, .9),
     shoulder=(.94, .90, .82), upper_arm=(.94, .90, .82), forearm=(.985, .84, .82), fore_cannon=(1.0, .84, .84), fore_pastern=(1, .84, .82), fore_hoof=(1.03, .80, .72), thigh=(.95, .90, .82), gaskin=(.97, .86, .82), hind_cannon=(1.0, .85, .84), hind_pastern=(1, .84, .82), hind_hoof=(1.03, .80, .72))
+FREE = ('root', 'yoke', 'trace', 'rein') # these stay where they are: the wagon is the same for both
 def _along():
     kid = {}
     for n, p, _ in BONES: kid.setdefault(p, n)
@@ -48,14 +52,17 @@ def _along():
     d['head'] = d['jaw'] = d['lip'] = A([shape.U[0], 0, shape.U[1]]); d['tail4'] = A([0, 0, -1.]); d['neck3'] = JOINT['head'] - JOINT['neck3']
     for n in d: v = d[n] * A([1, 0, 1]); d[n] = v / np.linalg.norm(v)
     return d
-def reshape(P, W, table=MULE, height=1.52):
+def reshape(P, W, table=MULE, height=1.52, quiet=False):
     """other animal from the same points and weights: (points, joints). Every part is stretched in its own frame, and the parts stay joined at the joints"""
     D = _along(); M, J = {}, {}
     for n in NAMES:
-        a, dp, w = table.get(n) or table[n[:-2]]; u = D[n]; v = A([-u[2], 0, u[0]]); y = A([0, 1., 0]); M[n] = a * np.outer(u, u) + dp * np.outer(v, v) + w * np.outer(y, y); q = PARENT[n]; J[n] = JOINT[n] if q is None else J[q] + M[q] @ (JOINT[n] - JOINT[q])
+        a, dp, w = (1, 1, 1) if n.startswith(FREE) else table.get(n) or table[n[:-2]]; u = D[n]; v = A([-u[2], 0, u[0]]); y = A([0, 1., 0]); M[n] = a * np.outer(u, u) + dp * np.outer(v, v) + w * np.outer(y, y); q = PARENT[n]; J[n] = JOINT[n] if q is None else J[q] + M[q] @ (JOINT[n] - JOINT[q])
     R = sum(W[:, i, None] * (J[n] + (P - JOINT[n]) @ M[n].T) for i, n in enumerate(NAMES) if W[:, i].any())
     ground = R[:, 2].min(); top = R[(np.abs(P[:, 0] - .40) < .05) & (np.abs(P[:, 1]) < .02), 2].max(); k = height / (top - ground); o = A([0, 0, ground]); legs = [i for i, n in enumerate(NAMES) if 'hoof' in n]; hoof = W[:, legs].sum(1)
-    R = (R - o) * k; J = {n: (j - o) * k for n, j in J.items()}; J['root'] = np.zeros(3)
+    R = (R - o) * k; J = {n: (j - o) * k for n, j in J.items()}; [J.__setitem__(n, JOINT[n]) for n in NAMES if n.startswith(FREE)]
+    for i, n in enumerate(NAMES):
+        if n.startswith(FREE) and W[:, i].any(): R += W[:, i, None] * (P - (P - o) * k)
     for i in legs: # all four soles flat on the ground
         m = W[:, i] > .5; dz = R[m, 2].min(); n = NAMES[i]; R[:, 2] -= dz * W[:, i] + dz * W[:, NAMES.index(PARENT[n])] ; J[n] = J[n] - [0, 0, dz]
-    print('mule: withers', round(height, 3), 'scale', round(k, 3)); return R, J
+    if not quiet: print('mule: withers', round(height, 3), 'scale', round(k, 3))
+    return R, J

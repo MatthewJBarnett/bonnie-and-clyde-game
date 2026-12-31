@@ -20,9 +20,14 @@ def low(tris):
         g = o.vertex_groups.new(name='keep'); q = np.round(np.clip(1 - .85 * head - .45 * hoof, 0, 1), 1)
         for v in np.unique(q): g.add(np.where(q == v)[0].tolist(), float(v), 'REPLACE')
         d = o.modifiers.new('d', 'DECIMATE'); d.ratio = tris / (2 * len(F)); d.use_collapse_triangulate = True; d.vertex_group = 'keep'; d.vertex_group_factor = 1.; d.use_symmetry = True; d.symmetry_axis = 'X'; kit.apply_modifiers(o); kit.select([o])
-        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.40, island_margin=.001, area_weight=.3, correct_aspect=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(shape_method='CONCAVE', margin_method='FRACTION', margin=.0015, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.13, island_margin=.001, area_weight=.3, correct_aspect=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(shape_method='CONCAVE', margin_method='FRACTION', margin=.0015, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
         me = o.data; n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); f = np.empty(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', f); uv = np.empty(len(me.loops) * 2); me.uv_layers[0].data.foreach_get('uv', uv); L = np.stack([-co[:, 1], co[:, 0], co[:, 2]], 1); t = cKDTree(P); d_, i = t.query(L, k=4); w = 1 / (d_ + 1e-4); w /= w.sum(1, keepdims=True); Wl = (W[i] * w[..., None]).sum(1); c = np.sort(Wl, 1)[:, -5][:, None]; Wl[Wl <= c] = 0; Wl /= Wl.sum(1, keepdims=True); print('low', len(f) // 3, 'triangles'); return L, f.reshape(-1, 3), uv.reshape(-1, 3, 2), Wl
-    return kept(f'low2_{tris}', make)
+    def clean():
+        L, F, uv, W = kept(f'low3_{tris}', make); ids, _ = raster(uv, 2048); c = uv.mean(1) * 2048; k = np.arange(len(F)); own = ids[np.clip(c[:, 1].astype(int), 0, 2047), np.clip(c[:, 0].astype(int), 0, 2047)]; C = L[F].mean(1); bad = (own != k) & (own >= 0) & (np.linalg.norm(C[np.maximum(own, 0)] - C, axis=1) > .02); good = np.where(~bad)[0]
+        _, j = cKDTree(C[good]).query(C[bad]); uv = uv.copy(); print('triangles that shared their place in the picture:', bad.sum())
+        for t, g in zip(np.where(bad)[0], good[j]): uv[t] = [uv[g][np.linalg.norm(L[F[g]] - p, axis=1).argmin()] * .5 + uv[g].mean(0) * .5 + i * 1e-4 for i, p in enumerate(L[F[t]])]
+        return L, F, uv, W
+    return kept(f'clean3_{tris}', clean)
 def raster(uv, size):
     """for every picture point: triangle (-1 outside) and barycentric weights"""
     ids = np.full((size, size), -1, 'i4'); bc = np.zeros((size, size, 3), 'f4'); q = uv * size - .5
@@ -51,8 +56,8 @@ COATS = dict( # linear colours: body, dark parts, belly, mane, skin of the nose
  mule=dict(body=(.082, .036, .018), light=(.27, .17, .095), dark=(.017, .012, .010), hair=(.013, .010, .009), nose=(.30, .21, .14), points=.7, dapple=.05, grey=0, white=0))
 def paint(name, size=2048, tris=22000):
     """pictures of one coat: dict(rgb, rough, nrm (OpenGL, green up), ao), all painted on the shape of the horse, so that they fit the mule as well"""
-    c = COATS[name]; L, F, uv, W = low(tris); ids, bc = kept(f'raster2_{tris}_{size}', lambda: raster(uv, size)); m = ids >= 0; t = ids[m]; b = bc[m][..., None]; P = (L[F[t]] * b).sum(1); HP, HF, HW = high(); HN = normals(HP, HF); _, near = cKDTree(HP).query(P, k=3, workers=-1); N = HN[near].mean(1); N /= np.linalg.norm(N, axis=1, keepdims=True); LN = normals(L, F)
-    if name == 'mule': MP, _ = kept('mulehigh', lambda: rig.reshape(HP, HW)); ML, _ = kept(f'mulelow2_{tris}', lambda: rig.reshape(L, W)); N = normals(MP, HF)[near].mean(1); N /= np.linalg.norm(N, axis=1, keepdims=True); LN = normals(ML, F); base = ML
+    c = COATS[name]; L, F, uv, W = low(tris); ids, bc = kept(f'raster3_{tris}_{size}', lambda: raster(uv, size)); m = ids >= 0; t = ids[m]; b = bc[m][..., None]; P = (L[F[t]] * b).sum(1); HP, HF, HW = high(); HN = normals(HP, HF); _, near = cKDTree(HP).query(P, k=3, workers=-1); N = HN[near].mean(1); N /= np.linalg.norm(N, axis=1, keepdims=True); LN = normals(L, F)
+    if name == 'mule': MP, _ = kept('mulehigh', lambda: rig.reshape(HP, HW)); ML, _ = kept(f'mulelow3_{tris}', lambda: rig.reshape(L, W)); N = normals(MP, HF)[near].mean(1); N /= np.linalg.norm(N, axis=1, keepdims=True); LN = normals(ML, F); base = ML
     else: base = L
     # hair: white noise smeared along the way it lies
     Fl = flow(P); Fl -= N * (Fl * N).sum(1, keepdims=True); Fl /= np.maximum(np.linalg.norm(Fl, axis=1, keepdims=True), 1e-6); X = np.cross(N, Fl); Fl = Fl + X * .35 * noise(P, 14.)[:, None]

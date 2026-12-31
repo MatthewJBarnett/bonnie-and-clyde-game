@@ -1,6 +1,6 @@
-"""tools/blender.sh assets-src/animals/look.py bay,grey,mule views name : painted animals in daylight -> shots/blender/<name>.jpg. SIZE= picture size, W= height of a view"""
+"""tools/blender.sh assets-src/animals/look.py bay,grey,mule views name : painted animals in daylight -> shots/blender/<name>.jpg. W= height of a view, HARNESS=0 bare, LEVEL=1 or 2 the lighter versions"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy, numpy as np, kit, clay, coat, rig, shape, hair
+import bpy, numpy as np, kit, clay, coat, rig, shape, hair, harness
 def picture(name, a, color=True, folder=None):
     from PIL import Image
     a = np.clip(a, 0, 1)
@@ -16,20 +16,17 @@ def material(name, px, two=False):
     if 'nrm' in px: q = n.new('ShaderNodeNormalMap'); l.new(tex('nrm', px['nrm'] * .5 + .5, False).outputs[0], q.inputs['Color']); l.new(q.outputs[0], b.inputs['Normal'])
     return m
 def lay(o, uv): u = o.data.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', uv.reshape(-1).astype('f4'))
-def animal(name, size=2048, tris=22000):
-    L, F, uv, W = coat.low(tris); px = coat.kept_picture(name, size, tris); L0 = L
-    if name == 'mule': L, J = rig.reshape(L, W)
-    o = clay.show(name, L, F, material(name, px)); lay(o, uv); hp = hair.strands(coat.COATS[name]['hair']); m = material(name + '_hair', hp)
-    for part, (P, N, Fa, u) in (hair.mule() if name == 'mule' else hair.horse(sock=name == 'bay')).items():
-        if name == 'mule': P = rig.reshape(np.r_[L0, P], np.r_[W, hair.hang(part, P)])[0][len(L0):]
-        h = clay.show(part, P, Fa, m); lay(h, u)
-    P, N, Fa, u = hair.eyes(); w = np.zeros((len(P), len(rig.NAMES))); w[:, rig.NAMES.index('head')] = 1
-    if name == 'mule': P = rig.reshape(np.r_[L0, P], np.r_[W, w])[0][len(L0):]
-    e = clay.show('eyes', P, Fa, material('eye', hair.eye_picture())); lay(e, u); return o
+def animal(name, level=0, wear=True):
+    """all parts as the export puts them together"""
+    import build
+    px = build.pictures(name, level); mats = {}
+    for n, P, N, F, uv, W, m in build.assemble(name, level, wear):
+        if m not in mats: mats[m] = material(f'{name}_{m}', px[m])
+        lay(clay.show(n, P, F, mats[m]), uv)
 if __name__ == '__main__':
-    names, views, out = sys.argv[1].split(','), sys.argv[2].split(','), sys.argv[3]; size = int(os.environ.get('SIZE', 2048)); got = []
+    names, views, out = sys.argv[1].split(','), sys.argv[2].split(','), sys.argv[3]; got = []
     from PIL import Image
-    coat.low(22000) # may reset the scene, so before the lights
+    [coat.low(t) for t in (22000, 7200, 1900)] # may reset the scene, so before the lights
     for n in names:
-        clay.scene(day=True); animal(n, size); p = os.path.join(kit.ROOT, 'shots', 'blender', f'{out}_{n}' if len(names) > 1 else out); os.makedirs(os.path.dirname(p), exist_ok=True); clay.shoot(views, p, int(os.environ.get('W', 520)), 24); got.append(p + '.jpg')
+        clay.scene(day=True); animal(n, int(os.environ.get('LEVEL', 0)), os.environ.get('HARNESS', '1') != '0'); p = os.path.join(kit.ROOT, 'shots', 'blender', f'{out}_{n}' if len(names) > 1 else out); os.makedirs(os.path.dirname(p), exist_ok=True); clay.shoot(views, p, int(os.environ.get('W', 520)), 24); got.append(p + '.jpg')
     if len(got) > 1: im = [Image.open(g) for g in got]; S = Image.new('RGB', (max(i.width for i in im), sum(i.height for i in im))); y = 0; [(S.paste(i, (0, sum(j.height for j in im[:k])))) for k, i in enumerate(im)]; S.save(os.path.join(kit.ROOT, 'shots', 'blender', out + '.jpg'), quality=90)

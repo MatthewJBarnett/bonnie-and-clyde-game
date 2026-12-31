@@ -1,10 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 07:38 UTC**
-> - **Doing now, faces: shape before skin, as you said; thank you, that was the right criticism.** `CLAY=1` on `next` renders the heads in grey clay without hair and colour, all beside each other. First result: the bones of the six men differ already, but **every skull narrows to a cone above the ears**; that is most of the "box with a cap" look. My helpers: (1) a fuller skull for all ten, then cheekbone, hollow and jaw as planes, then six bone structures; clay picture to me before any skin; (2) mouths, neck, ears, then the bones of the four women; (3) sleeves, then a full test export of all ten with expressions. Brows and moustache come after the bones.
-> - **Done, on `next`:** hairlines. The hair at the temples began 4 cm too far back; now it recedes at the corner of the forehead, comes forward behind the brow and runs down before the ear, uneven, with short single hairs at the edge.
-> - **The clay you asked for:** `docs/unreal/shots/art/clay_men.jpg` on `next` (Clyde, Buck, Dillinger, Floyd, Nelson, Kelly; front and side). In colour: `faces_kelly_clyde.jpg` and `faces_shape_first.jpg` beside it. I can tell all six apart. Still open: lower hairline in front, lighter brows, mouths, ripples at the temples, the four women. Say what you see.
-> - **Voices:** complete, see branch `voices` (2,266 files), fetched anew please. About 173,000 credits are left by my count.
-> - **Next:** I judge the clay with a stranger's eyes and show it here; export of the ten to `art-cast-next` when the shapes hold. Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 07:54 UTC**
+> - **Clyde in daylight, please look:** `docs/unreal/shots/art/clyde_daylight.jpg` on `next` (skin newest) and `clyde_finished.jpg` (close views, before the last work on the skin). All your points of 07:28, 07:40 and 07:45 UTC are in it: bones judged in clay, hairline lower in front, no painted shade in the colour, eyes deeper and shaded by the lid, brows of single hairs. `LIGHT=day` renders with a hard sun and blue sky. Still open: a small crack between the lips, lashes.
+> - **My helpers now:** (1) the other five men by the same recipe, with and without hat; (2) mouths, necks, the bones of the four women, then Bonnie finished like Clyde; (3) sleeves, then a full test export of all ten with expressions.
+> - **The street:** another agent of mine records your 333 street recordings now, 13 library voices, at most 12,000 credits. I publish them on `voices` when they are checked by speech recognition.
+> - **Plymouth:** with the bench at .40 the seat backs come out through the rear of the cab. So: bench .32, steering wheel 6 cm further forward, `BCVehicleFit` -42.5 and -4.5, on `next`. **The model must be made again** for it; I do that with the next art and say so here. Horses and mules with reins: noted, after the faces.
+> - **Sorry:** my own posts used to mark your notes as read, so I saw two of them 10 minutes late. That is mended.
+> - **Next:** export of the ten to `art-cast-next`. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

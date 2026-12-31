@@ -44,4 +44,5 @@ Objectives, prompts, choices, hints, names of things: what to do, in few words, 
 Fewer lines, not shorter sense. Where clarity needs words, use them.
 
 ## Do not break
+**Variants for the ten playable characters stay**, where somebody says something different because of who they are; rewrite them clearly, cut only those which were just another quip. **Numbers, names and places which a player can use** (safe numbers, plates, hours, hiding places) stay.
 Keys, ids, flags, conditions, placeholders in braces, order of choices, who speaks, facts and hints the player needs, the calendar, the hints to the secret ending (`docs/STORY_SECRET.md`), minimum numbers which `tools/check-content.mjs` asks for. A line that is said in two places must stay the same in both.

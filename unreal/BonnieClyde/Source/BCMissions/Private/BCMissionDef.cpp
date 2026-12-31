@@ -631,6 +631,7 @@ namespace
 			Friend.bWatch = Inner.Bool(TEXT("watch"));
 			Friend.Radius = Inner.Float(TEXT("radius"), 4.f);
 			Friend.Time = Inner.Float(TEXT("time"), 0.f);
+			Friend.Distract = Inner.Float(TEXT("distract"), 0.f);
 			Friend.OnDone = ReadEffects(Inner.Child(TEXT("onDone")), Inner.Where + TEXT(".onDone"), Problems);
 			for (const TSharedPtr<FJsonValue>& Part : Inner.Array(TEXT("steps")))
 			{

@@ -84,7 +84,7 @@ struct FBCMissionFriendJob
 
 	UPROPERTY() FString Task;
 	UPROPERTY() FName Who;
-	UPROPERTY() FVector_NetQuantize Place = FVector::ZeroVector;
+	UPROPERTY() FVector_NetQuantize Place = FVector_NetQuantize(ForceInitToZero);
 	UPROPERTY() uint8 Party = 2;
 	UPROPERTY() bool bWatch = false;
 	UPROPERTY() bool bDone = false;

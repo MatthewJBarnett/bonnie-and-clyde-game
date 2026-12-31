@@ -74,6 +74,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
   if(!QUIET.has(s.type)&&!s.objective&&s.type!=='minigame'&&!(s.type==='interact'&&s.prompt))(m.kind==='story'?warns:errs).add(`[${i}:${s.type}] has no objective`);
   if(s.type==='choice'&&s.options.length<2)errs.add(`[${i}] a choice needs two options`)});
  // people and places
+ {const here=new Set();for(const s of S){for(const q of s.spawn||[])if(q.count)for(let n=0;n<q.count;n++)here.add(q.key+'_'+n);else here.add(q.key);for(const j of s.friends||[]){if(!j.task||!j.steps?.length)errs.add('a second task without words or place');for(const t of j.steps||[]){if(t.at?.spawn&&!here.has(t.at.spawn))errs.add(`second task "${j.task}": nobody called ${t.at.spawn} is there yet`);if(!j.watch&&!t.prompt)errs.add(`second task "${j.task}": a step without a prompt`)}}}}
  for(const q of spawns(m)){if(q.resident&&!IDS[q.resident])errs.add(`${q.key}: unknown resident ${q.resident}`);if(q.type!=='ped')continue;
   const named=Object.entries(IDS).find(([,v])=>v[0].replace(/^(Sgt|Capt|Dr|Mr|Chief|Sheriff|Deputy|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,'')===(q.name||'').replace(/^(Sgt|Capt|Captain|Dr|Mr|Chief|Sheriff|Deputy|Jailer|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,''));
   if(named&&!q.resident&&q.name.includes(' ')&&q.preset!=='hamer')warns.add(`${q.key} "${q.name}" is resident ${named[0]} but does not say so`)}

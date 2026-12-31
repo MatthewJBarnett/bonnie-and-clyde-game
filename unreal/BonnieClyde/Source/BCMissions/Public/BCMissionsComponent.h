@@ -249,6 +249,8 @@ private:
 	double ChapterReady = 0.0;
 	/** Seen, or not wanted: a saved game. */
 	bool bOpeningSettled = false;
+	/** A saved game: only when they never saw it, and still stand where it begins. */
+	bool bOpeningAgain = false;
 	/** Since when only a friend is missing who still chooses a character; 0: nobody is waited for. */
 	double OpeningWaits = 0.0;
 	double NextWaitLine = 0.0;

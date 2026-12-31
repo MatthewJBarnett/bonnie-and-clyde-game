@@ -472,6 +472,10 @@ TSharedRef<SBCPage> BCPages::Make(EBCUIPage Page, UBCUISubsystem& Owner)
 	{
 		Made = MakePhoto(Page, Owner);
 	}
+	if (!Made.IsValid())
+	{
+		Made = MakeNote(Page, Owner);
+	}
 	checkf(Made.IsValid(), TEXT("No page %d"), static_cast<int32>(Page));
 	return Made.ToSharedRef();
 }

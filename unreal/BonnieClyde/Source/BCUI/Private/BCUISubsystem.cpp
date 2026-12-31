@@ -8,6 +8,7 @@
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
+#include "BCNotes.h"
 #include "BCUISettings.h"
 #include "BCUIStyle.h"
 #include "BCUIWidgets.h"
@@ -65,13 +66,63 @@ void UBCUISubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		return;
 	}
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UBCUISubsystem::Tick), 0.f);
+	Notes = MakeShared<FBCNotes>(*this);
 }
 
 void UBCUISubsystem::Deinitialize()
 {
 	FTSTicker::GetCoreTicker().RemoveTicker(TickHandle);
+	Notes.Reset();
 	Detach();
 	Super::Deinitialize();
+}
+
+void UBCUISubsystem::HideNames()
+{
+	TArray<TPair<FString, FString>> Swaps;
+	for (FBCCrewView& Member : Hud.Crew)
+	{
+		const APlayerState* Player = Member.Player.Get();
+		const FString Real = Player ? Player->GetPlayerName() : Member.Name;
+		if (!Real.IsEmpty())
+		{
+			Swaps.Emplace(Real, Member.CastId.IsNone() ? FString(TEXT("A friend")) : GetCastName(Member.CastId));
+		}
+	}
+	const auto Swap = [&Swaps](FString& Text)
+	{
+		for (const TPair<FString, FString>& Pair : Swaps)
+		{
+			Text.ReplaceInline(*Pair.Key, *Pair.Value);
+		}
+	};
+	for (FBCCrewView& Member : Hud.Crew)
+	{
+		Swap(Member.Name);
+	}
+	for (FBCUIMarker& Marker : Hud.Markers)
+	{
+		Swap(Marker.Label);
+	}
+	for (FBCWorldSign& Sign : Hud.Signs)
+	{
+		Swap(Sign.Text);
+		Swap(Sign.Sub);
+	}
+	for (FBCUIPrompt& Prompt : Hud.Prompts)
+	{
+		Swap(Prompt.Text);
+	}
+	Swap(Hud.PromptName);
+	Swap(Hud.Objective.Text);
+	for (FBCToast& Toast : Toasts)
+	{
+		Swap(Toast.Text);
+	}
+	for (FBCSubtitleLine& Line : Subtitles)
+	{
+		Swap(Line.Speaker);
+	}
 }
 
 APlayerController* UBCUISubsystem::GetController() const
@@ -159,6 +210,10 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	UpdateCurtain(DeltaTime);
 	TeachFirstSteps(DeltaTime);
 	UpdatePause();
+	if (Notes.IsValid())
+	{
+		Notes->Tick(DeltaTime);
+	}
 	return true;
 }
 
@@ -1198,6 +1253,10 @@ void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, 
 	if (Text.IsEmpty())
 	{
 		return;
+	}
+	if (Notes.IsValid())
+	{
+		Notes->Remember(TEXT("message: ") + Text);
 	}
 	// The same words again only stay longer. A newer one of the same kind takes the place of one that has been read, never of one that has just come.
 	FBCToast* Toast = Toasts.FindByPredicate([Key, &Text](const FBCToast& Item) { return Item.Text == Text || (!Key.IsNone() && Item.Key == Key && Item.Age > 1.6f); });

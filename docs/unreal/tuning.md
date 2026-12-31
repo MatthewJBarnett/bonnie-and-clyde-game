@@ -109,3 +109,15 @@ All in DefaultGame.ini under `[/Script/BCVehicles.BCVehicleSettings]`.
 | Light at night | ini DefaultBCEnvironment `[/Script/BCEnvironment.BCEnvironmentSettings]` `NightHelp` | 1.2 | 1 to 2 |
 
 More about the `bc.Feel` ten, and which line of code each touches: `docs/unreal/feel.md`.
+
+## What the test player can tell by itself
+`Scripts/check_next.sh` asks whether something works, not whether it is right. It has a number of its own for few of these values.
+
+| How | Values |
+|---|---|
+| **It prints a number already.** Compare it with the table | Running (`walk`: metres in two seconds; at 4 m/s about 7). Power of the engines (`drive`: metres in four seconds). Take of a robbery (`rob`: dollars from one till). Handcuffs and rescue (`two`: seconds until the friend is arrested, seconds until the cell door is open). Whole drive of the bank job (`bank`: seconds, how often held up, state of the car: engines, grip, damage to cars and waves of police together) |
+| **It passes there and could print it**, with a line or two in `BCNextCheck.cpp` or `BCSliceTest.cpp` | Until the handcuffs close, time in handcuffs, sentence, fine (`arrest`; the bot pays at once, so it never waits out a sentence). Time until the gun is at the eye, kick, cone (`shoot`: it aims and fires one shot into the air). Getting in and out (`drive`). Brakes (`drive`: it brakes, and nobody measures how far). Time until the police come and hiding until the stars fall (`bank`: the time is only printed when it fails). Walking while aiming, a drawer's time |
+| **It could work out**, but no step goes there | Hits until somebody falls, for each gun and officer. Bleeding out and helping up. Starting without a key. Search circle, pause between waves, cars of one wave, cars and officers at once. One pin of the lock, breaking open boxes. Rope, hired truck, help sent to the cell, the saw in the pie. Fuel. Length of a day. Time between two meetings, rest between jobs. People and cars around the player |
+| **Only people can say it** | Mouse, stick, help with aiming, all three cameras, lens. Whether kick and cone feel right. How fast the wheel turns, shaking. Officers' aim, damage of a friend's stray bullets. All prices, the doctor, bonuses. Speed of text. How far a voice carries. Light at night. Side jobs on the map. Opinion of a friend |
+
+A number from the test says what is. Whether it is fun is in the folder "Grapevine notes": F8 in the game, `docs/unreal/ui.md`.

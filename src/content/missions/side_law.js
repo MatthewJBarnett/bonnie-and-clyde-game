@@ -1750,5 +1750,5 @@ export default withCrew([alibi,costs,prints,penny,dime,everybody,picture,stories
  sm_law_pins:{cast:['clyde','bonnie'],limp:true,text:{
   'Pick up Bonnie and get away':'Get everybody out, and away from Hamer\'s partner'}},
  sm_law_penny:{text:{
-  'Bonnie asks for a lift':'Ask for a ride, and give him wrong directions'}},
+  'Bonnie asks for a ride':'Ask for a ride, and give him wrong directions'}},
 });

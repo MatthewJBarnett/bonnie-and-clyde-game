@@ -1836,6 +1836,14 @@ void UBCMissionsComponent::UpdateOpening()
 			bOpeningSettled = true;
 			return;
 		}
+		const UBCDataSubsystem* Data = bOpeningAgain ? UBCDataSubsystem::Get(this) : nullptr;
+		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
+		if (Bank && FVector::Dist2D(Bank->Position, Person->GetActorLocation()) > 15000.0)
+		{
+			// An older save, from before there was an opening: they have been on their way for long.
+			bOpeningSettled = true;
+			return;
+		}
 		if (StartMission(Opening, Player))
 		{
 			bOpeningSettled = true;
@@ -2300,7 +2308,9 @@ bool UBCMissionsComponent::ImportSave(const FString& Json)
 		return bValue;
 	};
 
-	bOpeningSettled = true;
+	// Whoever left before its end gets it again: UpdateOpening looks whether anything has been done, or is going on, in this game.
+	bOpeningSettled = false;
+	bOpeningAgain = true;
 	const TSharedPtr<FJsonObject>* Child = nullptr;
 	Flags.Reset();
 	if (Root->TryGetObjectField(TEXT("state"), Child))

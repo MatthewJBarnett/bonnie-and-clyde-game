@@ -97,11 +97,13 @@ namespace
 			if (bSave)
 			{
 				const FString Id = LastSave.Id;
-				Line(TEXT("continue"), TEXT("Continue your last game"), LastSave.Title + (LastSave.Place.IsEmpty() ? TEXT("") : TEXT(". ")) + LastSave.Place, [Weak, Id]()
+				const EBCJoinAccess Access = LastSave.Access;
+				const FString Friends = Access == EBCJoinAccess::Solo ? FString() : Access == EBCJoinAccess::Local ? FString(TEXT(". Friends on your home network can join again")) : FString(TEXT(". Friends can join again with the code"));
+				Line(TEXT("continue"), TEXT("Continue your last game"), LastSave.Title + (LastSave.Place.IsEmpty() ? TEXT("") : TEXT(". ")) + LastSave.Place + Friends, [Weak, Id, Access]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
-						const EBCJoinAccess Access = Online->GetAccess();
+						// The same door as last time: whoever played with friends finds it open.
 						Weak->EnterGame();
 						Weak->CastDone();
 						Weak->DrawCurtain();

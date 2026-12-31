@@ -17,6 +17,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCWordInterface.h"
 #include "TimerManager.h"
 
@@ -262,7 +263,7 @@ void ABCMissionRun::TickFriends()
 			}
 			continue;
 		}
-		if (!IsValid(Point) && BCMissionWorld::DistanceToPlayers(GetWorld(), Job.Place) < 60.0 * Metre)
+		if (!IsValid(Point) && (Friend.Distract <= 0.f || Now >= NextDistraction) && BCMissionWorld::DistanceToPlayers(GetWorld(), Job.Place) < 60.0 * Metre)
 		{
 			const FTransform Transform(Job.Place);
 			Point = GetWorld()->SpawnActorDeferred<ABCMissionProp>(ABCMissionProp::StaticClass(), Transform, this, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
@@ -284,10 +285,16 @@ bool ABCMissionRun::UseFriendPoint(const AActor* Thing)
 		return false;
 	}
 	const FBCFriendDef& Friend = Def->Stages[FriendStage].Friends[Index];
+	if (Friend.Distract > 0.f)
+	{
+		const double Now = GetWorld()->GetTimeSeconds();
+		DistractedUntil = Now + Friend.Distract;
+		NextDistraction = DistractedUntil + 20.0;
+	}
 	FriendPoints[Index]->Destroy();
 	FriendPoints[Index] = nullptr;
 	NextFriendLook = 0.0;
-	if (++FriendSteps[Index] >= Friend.Steps.Num())
+	if (Friend.Distract <= 0.f && ++FriendSteps[Index] >= Friend.Steps.Num())
 	{
 		FriendJobs[Index].bDone = true;
 		AddEffects(Friend.OnDone);
@@ -1320,6 +1327,44 @@ void ABCMissionRun::FetchViewers(const FVector& First)
 	}
 }
 
+void ABCMissionRun::SeatLateViewers(float SecondsLeft)
+{
+	if (LateViewers.IsEmpty() || SecondsLeft < 2.f)
+	{
+		return;
+	}
+	TArray<FBCCrewMember> Crew;
+	if (const UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this))
+	{
+		Online->GetCrew(Crew);
+	}
+	bool bNew = false;
+	for (int32 Index = LateViewers.Num() - 1; Index >= 0; --Index)
+	{
+		APlayerState* Player = LateViewers[Index].Get();
+		const APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (!Player || !IsMember(Player))
+		{
+			LateViewers.RemoveAt(Index);
+		}
+		else if (Person && !Crew.ContainsByPredicate([Player](const FBCCrewMember& Friend) { return Friend.PlayerState == Player && Friend.bChoosing; }))
+		{
+			// Not before the page of the characters is closed: it would lie over the picture, and their vote to skip would be missing.
+			LateViewers.RemoveAt(Index);
+			if (FVector::Dist2D(Person->GetActorLocation(), Scene.Shots[0].AtPosition) < UBCMissionSettings::Get().SceneDistance * Metre)
+			{
+				Scene.Viewers.AddUnique(Player);
+				bNew = true;
+			}
+		}
+	}
+	if (bNew)
+	{
+		LockViewers(true);
+		Dirty();
+	}
+}
+
 bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 {
 	if (Stage.Shots.IsEmpty())
@@ -1375,6 +1420,7 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 	{
 		return true;
 	}
+	SeatLateViewers(Scene.GetLength() - Elapsed);
 	if (Elapsed >= 0.f && Current != SceneShot)
 	{
 		SceneShot = Current;
@@ -1392,6 +1438,7 @@ void ABCMissionRun::EndScene()
 {
 	const FBCStageDef* Stage = GetStage();
 	Scene = FBCMissionScene();
+	LateViewers.Reset();
 	SceneShot = INDEX_NONE;
 	SkipSerial = 0;
 	SkipVotes.Reset();
@@ -1456,7 +1503,8 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 	// Something loud comes and goes. The first loud part is the first thing they notice; after it goes quiet they have a moment to stop.
 	const float Round = Stage.NoiseLoud + Stage.NoiseQuiet;
 	const float Part = Round > 0.f ? static_cast<float>(FMath::Fmod(GetWorld()->GetTimeSeconds() - StageSince, static_cast<double>(Round))) : 0.f;
-	const bool bLoud = Part < Stage.NoiseLoud;
+	const bool bLoud = Part < Stage.NoiseLoud || GetWorld()->GetTimeSeconds() < DistractedUntil;
+	const bool bLookAway = GetWorld()->GetTimeSeconds() < DistractedUntil;
 	const bool bHeard = !bLoud && Part > Stage.NoiseLoud + 0.7f;
 	float Worst = 0.f;
 	for (FBCMissionSlot* Guard : Guards)
@@ -1480,7 +1528,7 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 				Rate = FMath::Max(Rate, Steps);
 				continue;
 			}
-			if (Distance > Range || !AI || !AI->CanSee(Eyes, Person, Range))
+			if (bLookAway || Distance > Range || !AI || !AI->CanSee(Eyes, Person, Range))
 			{
 				continue;
 			}

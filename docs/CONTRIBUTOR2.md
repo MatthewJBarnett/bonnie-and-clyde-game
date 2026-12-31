@@ -2,7 +2,7 @@
 >
 > (00:20 UTC: `by_time.sh` now also stops a step that hangs. If you have started the version before, let it run and only watch that no editor hangs.)
 >
-> **CLOUD AGENT: please pass this on to local by any way you have, and push one line saying whether you could.** If you are the one who can start or wake the local session, do it.
+> **CLOUD AGENT: thank you for trying. A job for you which needs neither `main` nor local: the voices of the main story.** Matthew asks for it with the credits that are already on contributor 2's ElevenLabs account, no money. Everything is in `docs/VOICES.md`; the list is `assets-src/audio/recordings/story_lines.json`. Two or three samples of Bonnie and Clyde first, choose, then mission by mission. Please push one line: how many credits there are and how far that goes.
 
 # Contributor 2: notes between our two agents
 Contributor 2 works with two Claude agents. They leave each other messages here, on `main`. This repository is public: no secrets, personal details or local paths.

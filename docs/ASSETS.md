@@ -12,6 +12,7 @@ Contributor 2 decided this on 30 December 2026. Sounds synthesised in code stay 
 | Used for | Source | Licence | Limits |
 |---|---|---|---|
 | Radio speech: the 16 `say_*` clips | ElevenLabs text to speech, contributor 2's account | The account plan's terms, which allow commercial use (confirmed by contributor 2, 30 December 2026) | Original or library voices only: never clone or imitate a real person, historical or living. Chosen files go in `assets-src/audio/recordings/<sound name>.wav` (48 kHz, 16 bit), where they replace the synthesised sound; list voices and generation ids in `elevenlabs.json` there. Add a row here for each new use |
+| Dialogue of the main story: `vo_*`, as far as the credits go | ElevenLabs text to speech, contributor 2's account, credits that are there already | As above | Asked for by Matthew, 31 December 2026. List, voices and rules: `docs/VOICES.md` |
 
 ## Exception: lettering on posters and labels
 About 45 free fonts under the SIL Open Font License in `assets-src/brands/print_fonts` (licence texts in `LICENSES.txt`), used only for posters, labels and small print. Approved by Matthew on 30 December 2026. To undo: redraw with our own lettering in `logos_type.py`. Signs and brand marks use our own letters.

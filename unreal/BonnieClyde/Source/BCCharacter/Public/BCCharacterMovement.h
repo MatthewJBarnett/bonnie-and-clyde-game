@@ -224,6 +224,9 @@ private:
 	void StartTraverse(const FTraversePlan& Plan);
 	FVector TraversePoint(float Alpha) const;
 	void SpendStamina(float Amount);
+	/** In the small game nobody tires: one runs as long as the key is down. The same answer on every machine, it hangs on the map alone. */
+	bool IsTireless() const;
+	mutable int8 TirelessHere = -1;
 
 	void PhysCover(float DeltaTime);
 	void PhysTraverse(float DeltaTime);

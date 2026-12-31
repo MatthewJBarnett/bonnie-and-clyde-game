@@ -538,7 +538,7 @@ void ABCPlayerController::PlayerTick(float DeltaTime)
 	if (HolsterHeld >= 0.f)
 	{
 		HolsterHeld += DeltaTime;
-		if (HolsterHeld > 0.5f && HomeCharacter)
+		if (HolsterHeld > 0.5f && HomeCharacter && !BCTestMap::IsLeftOut(GetWorld(), TEXT("mask")))
 		{
 			HomeCharacter->RequestMask(!HomeCharacter->IsMasked());
 			HolsterHeld = -1.f;
@@ -1012,7 +1012,7 @@ void ABCPlayerController::OnMeleeStart()
 		Combatant->RequestMelee(false);
 		return;
 	}
-	if (bAimHeld)
+	if (bAimHeld && !BCTestMap::IsLeftOut(GetWorld(), TEXT("hostage")))
 	{
 		// Aim and strike: grab the person in front.
 		Combatant->RequestGrapple();

@@ -4,6 +4,7 @@
 #include "BCEconomySettings.h"
 #include "BCEconomyStateComponent.h"
 #include "BCEconomySubsystem.h"
+#include "BCTestMap.h"
 #include "BCEconomyTables.h"
 #include "BCEconomyTags.h"
 #include "BCEventSubsystem.h"
@@ -1611,6 +1612,15 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			Obey(Robbery, Person, EBCRobbedMood::Working, Closest);
 			continue;
 		}
+		if (Person.Mood == EBCRobbedMood::Quiet && Person.Role == EBCAIRole::Clerk && Closest && Threat > 0.5f && Person.Time > 0.6f && Robbery.Safe == EBCSafeState::Locked && Robbery.LoadsLeft > 0
+			&& BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_open_safe")) && !Robbery.People.ContainsByPredicate([](const FBCRobbedPerson& One) { return One.Mood == EBCRobbedMood::Working; }))
+		{
+			// The drawers are empty: one of them opens the safe, also without being told.
+			Person.Work = TEXT("safe");
+			Person.Boss = Closest;
+			Obey(Robbery, Person, EBCRobbedMood::Working, Closest);
+			continue;
+		}
 		const float Nerve = Person.Courage * 46.f;
 		if (Person.Mood == EBCRobbedMood::Up)
 		{
@@ -1725,7 +1735,7 @@ void UBCRobberySubsystem::DealTwist(FBCRobbery& Robbery, const APawn* By)
 	const FBCPlace* Place = PlaceOf(Robbery);
 	FBCRobbedPerson* Clerk = ClerkOf(Robbery);
 	const TArray<FBCShopTwist>& Deck = FBCEconomyContent::Get(this).Twists;
-	if (!Place || !Clerk || Deck.IsEmpty() || Robbery.Profile->bBank || Robbery.Profile->bOwners)
+	if (!Place || !Clerk || Deck.IsEmpty() || Robbery.Profile->bBank || Robbery.Profile->bOwners || BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_surprises")))
 	{
 		return;
 	}

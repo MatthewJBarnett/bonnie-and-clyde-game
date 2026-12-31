@@ -1923,8 +1923,8 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	const UBCInteractionServiceBase* Things = GetThings();
 	const bool bRobbed = State->FindRobbery(Place.Id) != nullptr;
 	const FBCTrade* Trade = BCEconomyTables::FindTrade(this, Place);
-	// An office and a barber have nothing on the counter that does anything in the small game.
-	const bool bEmpty = (Place.Use == TEXT("office") || Place.Use == TEXT("barber")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
+	// An office, a barber and a shoe store have nothing on the counter that does anything in the small game.
+	const bool bEmpty = (Place.Use == TEXT("office") || Place.Use == TEXT("barber") || Place.Use == TEXT("shoes")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 	if (Trade && !bEmpty && !bRobbed && IsBusinessMark(Mark, Place) && IsPlaceOpen(Place))
 	{
 		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Buy"), 0.f, -8);
@@ -2048,6 +2048,18 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			{
 				Split.Refusal = FText::FromString(TEXT("Not while the police are looking for you"));
 			}
+			if (BCTestMap::IsTownGame(GetWorld()))
+			{
+				// One thing, one action: the money when one can have it now, else the sack itself.
+				if (Split.Refusal.IsEmpty())
+				{
+					Split.Order = -1;
+				}
+				else
+				{
+					Out.RemoveAll([](const FBCInteractOption& Option) { return Option.Action == TEXT("eco_split"); });
+				}
+			}
 		}
 		return;
 	}
@@ -2105,7 +2117,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 	{
 		const UBCInteractionServiceBase* Things = GetThings();
 		const FBCPlace* Place = Person->GetAIRole() == EBCAIRole::Clerk ? Things->FindPlaceAt(Actor->GetActorLocation(), 0.f) : nullptr;
-		const bool bEmpty = Place && (Place->Use == TEXT("office") || Place->Use == TEXT("barber")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
+		const bool bEmpty = Place && (Place->Use == TEXT("office") || Place->Use == TEXT("barber") || Place->Use == TEXT("shoes")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 		const FBCTrade* Trade = Place && !bEmpty && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{

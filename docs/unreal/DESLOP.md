@@ -140,7 +140,7 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Words: "Go into the general store", "Steal this motorcycle", "Close the door and turn the sign to Closed", "Get them back on their feet" | One verb for one kind of thing: Open, Get in, Close up, Help up. `ui.md`, "Buttons at things" | Walk up to a door, a car, a person | changed; two in a car still long (contributor 2) |
 | Words: pages with introductions, help texts and up to 20 lines | A table with the words of every page, `ui.md`, "Words of the pages" | Open Esc | open: words written, pages not built yet |
 | Words: people in the street spoke all the time, two at once, also while Knuckles talks | Small talk at most every 30 s, 4 s after any other voice nearby, never during a talk of a job | Stand in Main Street for two minutes and count | changed |
-| Words: about 1,000 words in the first ten minutes | About 543. Townspeople say one sentence of ten words at most, the paper has two sentences. Counted and limited by `tools/words.py`, `WORDS.md` | Talk to anybody three times | changed; counted, not heard |
+| Words: about 1,000 words in the first ten minutes | About 511. Townspeople say one sentence of ten words at most, the paper has two sentences. Counted and limited by `tools/words.py`, `WORDS.md` | Talk to anybody three times | changed; counted, not heard |
 | Words: hints of up to 45 words | Ten words at most, about 30 hints | Draw the gun, get in a car | changed |
 | Words: the first scene ended with "Let's go and hear what he wants", though it had just said what he wants | Gone: the scene is 6 s shorter, about 30 s. It says who you are, the place and the bank; Space skips it | New game | changed |
 | Words: "The car is on fire" | "Your car is on fire. Get out!" | Shoot at the hood | changed |
@@ -185,7 +185,9 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Robbing somebody in the street: hold a key for "Take the wallet", among four buttons | Point the gun, they throw it down, walk over it; one button "Rob". They run and tell the police | Aim at somebody on Main Street | changed |
 | Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
 | Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
-| Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, let go, the job goes on | Run it | changed: test written, not run |
+| Arrested in the middle of the bank job: the stars were gone, so "lose the police" counted as done | "Arrested", then "Try again" from the checkpoint. With friends the others go on | `check_next.sh caught` | changed |
+| Hold-up: E at people opened a page of orders ("On the floor!", "Take money", the hen), a cloth for the face, bribes, wires, plates, hostages | All out in Grapevine; the clerk empties the drawers and opens the safe by themselves; the whole sum is in the till | Rob the store and the bank without E at anybody | changed |
+| Getting away could take for ever: townspeople called again and again | They stop after 40 s, and after 110 s unseen it is over | Hide with three stars | changed |
 | Townspeople: one with a gun shot at whoever bumped them with a car, hit them or aimed at them, without a word | Only at somebody who shoots people before their eyes or robs their store; one in a street; "Drop the gun!", three seconds, the first bullet misses; gun away or gone, and it is over | Bump people with the car: nobody shoots | changed |
 | Police shot from the first star | At one star orders and handcuffs; bullets from two, or when shot at | One star, walk up to an officer | changed |
 | Crooks with an old grudge drew a gun on a player who knew nothing of it | They come and say it | Cannot be forced; play an hour | changed |
@@ -204,4 +206,4 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | In the Ford with the eyes of the driver: hood and visor, no street | The eye is below the visor | V in a Ford sedan | changed |
 | The camera goes into parked cars, and into the heads of people behind you | It stops before a car; who is around the lens is not drawn | Stand with your back to a car, turn | changed |
 | People leap away from every car | Half do not see it; they need a moment; who runs keeps running | `tools/car-meeting.py`; drive down Main Street at 30 | changed |
-| Bank job: ten errands before one was inside | Three steps: Knuckles, the bank, one question. Then the guard, the money, the car, the police, the share (`town` in `_steps.js`; the long job stays in the big game) | Start a new game and count the goals | changed |
+| Bank job: ten errands and four pages of questions | Knuckles, the bank, guard, money, car, police, Knuckles. No page. A gun drawn in the bank goes straight to the money (`town` in `_steps.js`, `ABCMissionRun::TickGun`) | Start a new game, walk into the bank with the gun out | changed |

@@ -1,15 +1,15 @@
 # How many words a player of Grapevine meets
 Matthew: "I am also worried about parts of the game that are way too wordy." Counted by `python3 tools/words.py`; `tools/all-checks.sh words` says no when a place goes over its limit. Raise a limit only together with whoever holds the HUD. Read from data and code on 31 December 2026, not compiled, not played.
 
-**First ten minutes, about: 1,622 words when the clearing began, 1,032, 907, 543 now.** Rough: somebody alone takes the bank job at once and goes in with guns, the safe too. The limit is 600. Of the last step, 122 words went because the job has become shorter and the count now follows its short form, 73 because lines were left out, 137 because small talk is now held to one line in thirty seconds.
+**First ten minutes, about: 1,622 words when the clearing began, 1,032, 907, 511 now.** Rough: somebody alone takes the bank job at once and goes in with guns, the safe too. The limit is 600. Of the step from 907 to 543, 122 words went because the job has become shorter and the count now follows its short form, 73 because lines were left out, 137 because small talk is now held to one line in thirty seconds.
 
 | Largest first | Words | Next |
 |---|---|---|
 | Small talk of the street, 20 lines at most | 138 | the most there can be; often fewer |
-| Talks of the bank job | 109 | new recordings could halve it |
+| Talks of the bank job | 106 | new recordings could halve it |
 | First scene | 75 | the new one has about 13 |
 | Hints, eight | 67 | |
-| Goals, buttons, questions, answers | 57 | |
+| Goals, buttons, questions, answers | 28 | |
 | Six talks with townspeople (assumed) | 52 | only if one asks |
 | Two loading pictures | 23 | |
 | Six messages (assumed) | 22 | |

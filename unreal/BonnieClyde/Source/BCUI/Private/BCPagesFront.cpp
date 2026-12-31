@@ -29,7 +29,6 @@ using namespace BCStyle;
 
 namespace
 {
-	const TCHAR* const AccessNames[] = { TEXT("Nobody"), TEXT("Friends with the code"), TEXT("My friends"), TEXT("Home network") };
 	// ---------------------------------------------------------------- title
 
 	class SBCTitlePage : public SBCPage
@@ -79,8 +78,6 @@ namespace
 				];
 			};
 			const TWeakObjectPtr<UBCUISubsystem> Weak = System;
-			// Asked once, before anything else: the keys, the help for the aim and all hints follow the answer. Not when a gamepad is in the hands, or when a machine plays.
-			static const FName Asked(TEXT("how_you_play"));
 			const FString& Lacking = BCComplete::Missing();
 			// Until the program ends: whoever chose to play anyway is not asked again.
 			static bool bPlayAnyway = false;
@@ -99,25 +96,6 @@ namespace
 				});
 				Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
 				SetFirst(TEXT("quit"));
-			}
-			else if (!UBCUISettings::Get()->WasHintSeen(Asked) && !System->IsGamepad() && !FApp::IsUnattended())
-			{
-				const auto Choose = [this, Weak](float Value)
-				{
-					return [this, Weak, Value]()
-					{
-						UBCUISettings::Get()->SetValue(TEXT("input.play"), Value);
-						UBCUISettings::Get()->MarkHintSeen(TEXT("how_you_play"));
-						Weak->SettingsChanged();
-						RebuildLater();
-						FocusLater(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
-					};
-				};
-				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("How do you play?"), EFace::Head, 25.f, Red) ];
-				Line(TEXT("play_mouse"), TEXT("Mouse"), FString(), Choose(0.f));
-				Line(TEXT("play_trackpad"), TEXT("Trackpad"), FString(), Choose(1.f));
-				Line(TEXT("play_pad"), TEXT("Gamepad"), FString(), Choose(2.f));
-				SetFirst(PLATFORM_MAC ? TEXT("play_trackpad") : TEXT("play_mouse"));
 			}
 			else
 			{
@@ -149,7 +127,20 @@ namespace
 					}
 				});
 			}
-			Line(TEXT("new"), bSave ? TEXT("New or saved game") : TEXT("New game"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
+			Line(TEXT("new"), TEXT("New game"), FString(), [Weak]()
+			{
+				// Alone. Friends come in through Esc, Friends.
+				Weak->EnterGame();
+				if (UBCOnlineServiceBase* Online = Weak->GetOnline())
+				{
+					Weak->DrawCurtain();
+					Online->StartGame(FString(), EBCJoinAccess::Solo);
+				}
+			});
+			if (bSave)
+			{
+				Line(TEXT("load"), TEXT("Load game"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
+			}
 			Line(TEXT("join"), TEXT("Join a friend"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
 			Line(TEXT("settings"), TEXT("Settings"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
 			Line(TEXT("quit"), TEXT("Quit"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
@@ -216,69 +207,24 @@ namespace
 			if (const UBCOnlineServiceBase* Online = UI()->GetOnline())
 			{
 				Online->GetSavedGames(Saves);
-				Access = static_cast<int32>(Online->GetAccess());
 			}
-		}
-
-		virtual void Step(int32 Direction) override
-		{
-			Access = (Access + 4 + Direction) % 4;
-			if (Access == 2 && BCTestMap::IsTownGame(UI()->GetPlayWorld()))
-			{
-				Access = Direction < 0 ? 1 : 3;
-			}
-			RebuildLater();
 		}
 
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
-			const TSharedRef<SVerticalBox> Doors = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(TEXT("Who can join?"), EFace::Bold, 17.f) ];
-			for (int32 Index = 0; Index < 4; ++Index)
+			const auto Start = [Weak](const FString& Id, EBCJoinAccess Wanted)
 			{
-				if (Index == 2 && BCTestMap::IsTownGame(Weak->GetPlayWorld()))
+				if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 				{
-					// A list of friends needs a service on the internet.
-					continue;
-				}
-				Doors->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
-				[
-					Button(FName(TEXT("access"), Index + 1),
-						Words((Index == Access ? TEXT("\u2605 ") : TEXT("")) + FString(AccessNames[Index]), EFace::Bold, 16.f),
-						[this, Index]() { Access = Index; RebuildLater(); }, true, EBCButton::Line, nullptr, Index == Access)
-				];
-			}
-
-			const auto Start = [this, Weak](const FString& Id, bool bNew)
-			{
-				UBCOnlineServiceBase* Online = Weak->GetOnline();
-				if (!Online)
-				{
-					// Built without the online module: the world behind this page is the game.
 					Weak->EnterGame();
-					return;
-				}
-				const EBCJoinAccess Wanted = static_cast<EBCJoinAccess>(Access);
-				Weak->EnterGame();
-				if (!bNew)
-				{
 					// A saved game knows who played whom.
 					Weak->CastDone();
+					Weak->DrawCurtain();
+					Online->StartGame(Id, Wanted);
 				}
-				Weak->DrawCurtain();
-				Online->StartGame(Id, Wanted);
 			};
-
 			const TSharedRef<SScrollBox> List = Scroll(TEXT("saves"));
-			List->AddSlot().Padding(0.f, 0.f, 0.f, 6.f)
-			[
-				TextButton(TEXT("new"), TEXT("Start a new game"), [Start]() { Start(FString(), true); }, true, EBCButton::Block, 18.f)
-			];
-			if (Saves.Num() > 0)
-			{
-				List->AddSlot().Padding(0.f, 12.f, 0.f, 4.f)[ Words(TEXT("Saved games"), EFace::Bold, 17.f) ];
-			}
 			for (int32 Index = 0; Index < Saves.Num(); ++Index)
 			{
 				const FBCSavedGame& Save = Saves[Index];
@@ -309,7 +255,7 @@ namespace
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(Save.Title, EFace::Bold, 16.f) ]
 							+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
-							[Start, Id]() { Start(Id, false); }, Save.bCanLoad && Save.bHasMap)
+							[Start, Id, Access = Save.Access]() { Start(Id, Access); }, Save.bCanLoad && Save.bHasMap)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
@@ -317,14 +263,11 @@ namespace
 					]
 				];
 			}
-			SetFirst(TEXT("new"));
+			SetFirst(FName(TEXT("save"), 1));
 
-			return Sheet(1120.f, 760.f, TEXT("New or saved game"), FString(),
+			return Sheet(860.f, 760.f, TEXT("Load game"), FString(), List,
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(0.46f).Padding(0.f, 0.f, 34.f, 0.f)[ Doors ]
-				+ SHorizontalBox::Slot().FillWidth(0.54f)[ List ],
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Choose")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Load")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}
 
@@ -347,7 +290,6 @@ namespace
 
 		TArray<FBCSavedGame> Saves;
 		FString Deleting;
-		int32 Access = 1;
 	};
 
 	// ---------------------------------------------------------------- joining
@@ -550,11 +492,6 @@ namespace
 	{
 		FName Id;
 		FString Name;
-		FString Role;
-		FString Bio;
-		FString Style;
-		FString Special;
-		int32 Skills[5] = { 0, 0, 0, 0, 0 };
 	};
 
 	class SBCCastPage : public SBCPage
@@ -567,7 +504,6 @@ namespace
 			{
 				return;
 			}
-			static const TCHAR* Keys[] = { TEXT("driving"), TEXT("shooting"), TEXT("stealth"), TEXT("charm"), TEXT("stamina") };
 			for (const FName Id : Data->GetCastIds())
 			{
 				const TSharedPtr<FJsonObject> Entry = Data->FindEntry(TEXT("cast"), Id);
@@ -578,27 +514,6 @@ namespace
 				FCast& One = People.AddDefaulted_GetRef();
 				One.Id = Id;
 				Entry->TryGetStringField(TEXT("name"), One.Name);
-				Entry->TryGetStringField(TEXT("role"), One.Role);
-				Entry->TryGetStringField(TEXT("bio"), One.Bio);
-				Entry->TryGetStringField(TEXT("style"), One.Style);
-				const TSharedPtr<FJsonObject>* Skills = nullptr;
-				if (Entry->TryGetObjectField(TEXT("skills"), Skills))
-				{
-					for (int32 Index = 0; Index < 5; ++Index)
-					{
-						double Value = 0.0;
-						(*Skills)->TryGetNumberField(Keys[Index], Value);
-						One.Skills[Index] = FMath::RoundToInt32(Value);
-					}
-				}
-				const TSharedPtr<FJsonObject>* Special = nullptr;
-				if (Entry->TryGetObjectField(TEXT("special"), Special))
-				{
-					FString Name, Text;
-					(*Special)->TryGetStringField(TEXT("name"), Name);
-					(*Special)->TryGetStringField(TEXT("text"), Text);
-					One.Special = Name + TEXT(": ") + Text + TEXT(".");
-				}
 			}
 			if (const ABCPlayerState* Player = Cast<ABCPlayerState>(UI()->GetLocalState()))
 			{
@@ -659,7 +574,7 @@ namespace
 				if (AskedFor > 3.f)
 				{
 					Asked = NAME_None;
-					Message = TEXT("Another player just picked this character. Please pick a different one.");
+					Message = TEXT("Somebody else plays this one");
 					UI()->PlaySound(TEXT("ui_error"));
 					RebuildLater();
 				}
@@ -760,55 +675,15 @@ namespace
 			}
 			SetFirst(Shown);
 
-			const TSharedRef<SVerticalBox> About = SNew(SVerticalBox);
-			if (const FCast* One = People.FindByPredicate([this](const FCast& Item) { return Item.Id == Shown; }))
-			{
-				static const TCHAR* Names[] = { TEXT("Driving"), TEXT("Shooting"), TEXT("Stealth"), TEXT("Charm"), TEXT("Stamina") };
-				About->AddSlot().AutoHeight()[ Words(One->Name, EFace::Head, 30.f, Ink, ETextJustify::Left, true) ];
-				About->AddSlot().AutoHeight()[ Words(One->Role, EFace::Bold, 14.f, Red) ];
-				About->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Words(One->Bio, EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
-				About->AddSlot().AutoHeight()[ Words(One->Style, EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
-				About->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
-				for (int32 Index = 0; Index < 5; ++Index)
-				{
-					FString Stars;
-					for (int32 Star = 0; Star < 5; ++Star)
-					{
-						Stars += Star < One->Skills[Index] ? TEXT("\u2605") : TEXT(" \u00b7 ");
-					}
-					About->AddSlot().AutoHeight().Padding(0.f, 1.f)
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Names[Index], EFace::Text, 14.f) ]
-						+ SHorizontalBox::Slot().AutoWidth()[ Words(Stars, EFace::Text, 14.f, Red) ]
-					];
-				}
-				About->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
-				About->AddSlot().AutoHeight()[ Words(One->Special, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
-				if (!UI()->HasKey(BCInput::Special))
-				{
-					About->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[ Words(TEXT("To use this skill, turn its key on in the menu, under More keys."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
-				}
-			}
-			About->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
+			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Grid ];
 			if (!Message.IsEmpty())
 			{
-				About->AddSlot().AutoHeight()[ Words(Message, EFace::Bold, 14.f, Red, ETextJustify::Left, true) ];
+				Page->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[ Words(Message, EFace::Bold, 16.f, Red, ETextJustify::Center, true) ];
 			}
-			const UBCOnlineServiceBase* Online = UI()->GetOnline();
-			const FString Code = Online ? Online->GetCode() : FString();
-			if (!Code.IsEmpty())
-			{
-				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
-			}
-
-			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), FString(),
+			return Sheet(1060.f, 800.f, TEXT("Choose your character"), FString(), Page,
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Grid ]
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Play as this person")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Keep your current character")) ]);
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Play")) ]);
 		}
 
 	private:

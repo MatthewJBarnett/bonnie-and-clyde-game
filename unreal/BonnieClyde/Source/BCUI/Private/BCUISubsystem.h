@@ -167,6 +167,11 @@ struct FBCWheelItem
 /** Everything the HUD draws, gathered once a frame so that drawing only reads. */
 struct FBCHudData
 {
+	/** Why the last press did nothing: grey, two seconds, where the button was. */
+	FString Refusal;
+	float RefusalLife = 0.f;
+	bool bRefusalAt = false;
+	FVector2f RefusalScreen = FVector2f::ZeroVector;
 	bool bPlaying = false;
 	bool bHidden = false;
 	float Letterbox = 0.f;

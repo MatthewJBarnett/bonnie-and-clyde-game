@@ -39,10 +39,17 @@ namespace
 		}
 	}
 
+	/** Food, drink and bandages: in the small game they are used up as soon as they are paid, and heal. */
+	bool IsUsedAtOnce(const FBCItemDef& Def)
+	{
+		return Def.Effect.Heal > 0.f && (Def.Kind == EBCItemKind::Food || Def.Kind == EBCItemKind::Drink || Def.Kind == EBCItemKind::Medical);
+	}
+
 	/** Whether anything comes of it for somebody who has bought it: health, clothes, a tool that some door, safe or car asks for. See UBCEconomySubsystem::UseItem. */
 	bool DoesSomething(const FBCItemDef& Def)
 	{
-		static const TSet<FName> Tools = { TEXT("pick"), TEXT("pry"), TEXT("listen"), TEXT("light"), TEXT("ears") };
+		// Picking, prying and searching shelves are out of the small game (LeftOut), and lamps and crowbars with them.
+		static const TSet<FName> Tools = { TEXT("listen"), TEXT("ears") };
 		static const TSet<FName> Asked = { TEXT("newspaper"), TEXT("tow_chain"), TEXT("hacksaw"), TEXT("whole_pie") };
 		const FBCItemEffect& Effect = Def.Effect;
 		return Effect.Heal > 0.f || Effect.Armor > 0.f || Effect.Carry > 0.f || Effect.bMask || Effect.bTyres || Effect.bPlates || !Effect.Outfit.IsNone() || !Effect.Ammo.IsNone() || Tools.Contains(Effect.Tool) || Asked.Contains(Def.Id);
@@ -312,7 +319,9 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		return;
 	}
 	const bool bTown = BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
-	const float Mood = FMath::Clamp(GetPriceFactor(Place, By), 0.72f, 1.9f);
+	// One price for everybody, and always there.
+	const float Mood = bTown ? 1.f : FMath::Clamp(GetPriceFactor(Place, By), 0.72f, 1.9f);
+	constexpr int32 Plenty = 20;
 	const auto Priced = [Mood](float Cents) { return Cents <= 0.f ? 0 : FMath::Max(1, FMath::RoundToInt32(Cents * Mood)); };
 
 	TArray<FBCLoadoutEntry> Loadout;
@@ -328,7 +337,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		{
 			continue;
 		}
-		if (!Gun && bTown && !DoesSomething(*Def))
+		if (!Gun && bTown && (!DoesSomething(*Def) || (Def->Effect.bMask && BCTestMap::IsLeftOut(GetWorld(), TEXT("mask")))))
 		{
 			// The small game sells nothing that is good for nothing.
 			continue;
@@ -343,7 +352,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 				FBCCounterRow& Row = NewRow(Out, TEXT("gun"), Shelf.Item, TEXT("Guns"), Def ? Def->Name : FString(Gun->Name), Def ? Def->Text : FString(), Price);
 				Row.Picture = Shelf.Item;
 				Row.Owned = Mine ? Mine->Clip : 0;
-				Row.Stock = GetStock(Place.Id, Shelf.Item, Shelf.Count);
+				Row.Stock = bTown ? Plenty : GetStock(Place.Id, Shelf.Item, Shelf.Count);
 				Row.Stock = Gun->bEach ? Row.Stock : FMath::Min(1, Row.Stock);
 				Row.bCrime = Gun->bCrime;
 				Row.Refusal = Row.Stock <= 0 ? TEXT("Sold out until tomorrow") : TEXT("");
@@ -360,7 +369,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		}
 		FBCCounterRow& Row = NewRow(Out, TEXT("buy"), Shelf.Item, Def->Effect.Outfit.IsNone() ? TEXT("Buy") : TEXT("Clothes"), Def->Name, Def->Text, Price);
 		Row.Picture = Shelf.Item;
-		Row.Stock = GetStock(Place.Id, Shelf.Item, Shelf.Count);
+		Row.Stock = bTown ? Plenty : GetStock(Place.Id, Shelf.Item, Shelf.Count);
 		Row.Owned = Count(Player, Shelf.Item);
 		Row.bCrime = Def->bCrime;
 		if (Row.Stock <= 0)
@@ -372,8 +381,13 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 			Row.Stock = 1;
 			Row.Refusal = Row.Owned > 0 ? TEXT("You have one") : TEXT("");
 		}
+		else if (bTown && IsUsedAtOnce(*Def) && Combatant && Combatant->GetHealth() >= Combatant->GetMaxHealth() - 0.5f)
+		{
+			// Nobody pays for something that would do nothing.
+			Row.Refusal = TEXT("You aren't hurt");
+		}
 		const bool bNeed = Def->Kind == EBCItemKind::Food || Def->Kind == EBCItemKind::Drink || Def->Kind == EBCItemKind::Gift;
-		if (bNeed && Player && Row.Refusal.IsEmpty() && Player->Money < Price && Price <= GetBookLeft(Place, *Trade, Player))
+		if (bNeed && !bTown && Player && Row.Refusal.IsEmpty() && Player->Money < Price && Price <= GetBookLeft(Place, *Trade, Player))
 		{
 			// Short of money, and a face she likes: it goes in the book.
 			Row.Id = FName(*(FString(TEXT("book:")) + Shelf.Item.ToString()));
@@ -400,6 +414,10 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 	for (const FBCServiceOffer& Offer : Trade->Services)
 	{
 		const FName Verb = Offer.Verb;
+		if (bTown && (Verb == TEXT("rumour") || Verb == TEXT("donate") || Verb == TEXT("plates") || Verb == TEXT("calm") || Verb == TEXT("bribe") || Verb == TEXT("wash_car")))
+		{
+			continue;
+		}
 		const bool bForCar = Verb == TEXT("fuel") || Verb == TEXT("fix") || Verb == TEXT("wash_car") || Verb == TEXT("paint") || Verb == TEXT("plates") || Verb == TEXT("sell_car");
 		if ((bForCar && !Car) || (Verb == TEXT("fuel") && BCTestMap::IsLeftOut(GetWorld(), TEXT("fuel"))))
 		{
@@ -493,7 +511,11 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		FBCCounterRow& Row = NewRow(Out, TEXT("settle"), TEXT("owners"), TEXT("Buy"), TEXT("Pay back the Blue Lantern"), TEXT("Pay back sixty cents of every dollar you took, and the owners will stop sending men after you."), static_cast<int32>(FMath::Min<int64>(OwnersDue, 2000000000)));
 		CheckMoney(Row, Player);
 	}
-	GoodsRows(Place, *Trade, Wallet, By, Out);
+	if (!bTown || Trade->bFence)
+	{
+		// In the small game one sells to a fence and to nobody else.
+		GoodsRows(Place, *Trade, Wallet, By, Out);
+	}
 }
 
 bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace& Place, APawn* By, const FBCCounterRow& Row, const FString& Verb, FName What, int32 Count, FString& OutText, int64& OutCents)
@@ -584,7 +606,11 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 		}
 		const FBCItemDef* Def = BCEconomyTables::FindItem(this, What);
 		const bool bFood = Def && (Def->Kind == EBCItemKind::Food || Def->Kind == EBCItemKind::Drink);
-		if (bFood && (Def->Tags.Contains(FName(TEXT("hot"))) || Def->Tags.Contains(FName(TEXT("counter"))) || What == TEXT("blue_plate") || What == TEXT("coffee")))
+		if (Def && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods")) && IsUsedAtOnce(*Def))
+		{
+			Combatant->Heal(Def->Effect.Heal * Count);
+		}
+		else if (bFood && (Def->Tags.Contains(FName(TEXT("hot"))) || Def->Tags.Contains(FName(TEXT("counter"))) || What == TEXT("blue_plate") || What == TEXT("coffee")))
 		{
 			// Eaten at the counter.
 			Combatant->Heal(Def->Effect.Heal * Count);

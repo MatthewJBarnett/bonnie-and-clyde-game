@@ -105,7 +105,7 @@ void UBCUISubsystem::ShareScreen(float DeltaTime)
 	const bool bTitle = Hud.TitleLife > 0.f;
 	Hud.bLineShown = !Hud.Line.IsEmpty() && !bTalk && !bTitle && !bMiddle && (Hud.LineAge < Large || bHurry);
 	Hud.LineAge += Hud.bHidden || bTalk || bTitle || bMiddle ? 0.f : DeltaTime;
-	const bool bButton = !Hud.Prompts.IsEmpty() && !bMiddle;
+	const bool bButton = (!Hud.Prompts.IsEmpty() || Hud.RefusalLife > 0.f) && !bMiddle;
 	Hud.Pieces = (Hud.bLineShown ? 1 : 0) + (bTalk ? 1 : 0) + (bTitle ? 1 : 0) + (bMiddle || bButton ? 1 : 0);
 	Hud.bHintShown = Hud.HintLife > 0.f && Hud.Pieces < 3 && !bMiddle;
 	Hud.bNewsShown = Toasts.Num() > 0 && !Hud.bHintShown && Hud.Pieces < 3;

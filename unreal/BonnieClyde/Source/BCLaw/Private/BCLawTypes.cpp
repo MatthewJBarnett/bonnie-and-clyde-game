@@ -34,7 +34,7 @@ namespace BCLawTables
 		{
 			TArray<FBCAgencySpec> Out;
 			//                                                                                       health  skill  brave  nerve  drive  men
-			Out.Add(MakeAgency(EBCLawAgency::Marshal, TEXT("marshal"), TEXT("Town marshal"), 80.f, 0.25f, 0.45f, 0.35f, 0.80f, 2, TEXT("ford_model_a"), TEXT("deputy")));
+			Out.Add(MakeAgency(EBCLawAgency::Marshal, TEXT("marshal"), TEXT("Town marshal"), 80.f, 0.25f, 0.45f, 0.35f, 0.80f, 1, TEXT("ford_model_a"), TEXT("deputy")));
 			Out.Add(MakeAgency(EBCLawAgency::Deputy, TEXT("deputy"), TEXT("County deputy"), 95.f, 0.38f, 0.6f, 0.25f, 0.92f, 2, TEXT("ford_police"), TEXT("deputy")));
 			Out.Add(MakeAgency(EBCLawAgency::State, TEXT("state"), TEXT("State policeman"), 110.f, 0.5f, 0.75f, 0.15f, 1.02f, 2, TEXT("hudson_police"), TEXT("deputy")));
 			Out.Add(MakeAgency(EBCLawAgency::Ranger, TEXT("ranger"), TEXT("Ranger"), 140.f, 0.7f, 0.95f, 0.f, 1.04f, 2, TEXT("ford_v8_sedan"), TEXT("ranger")));

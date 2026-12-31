@@ -50,6 +50,15 @@ namespace
 	}
 }
 
+namespace
+{
+	/** Until something else is noticed (UBCUISettings::NoteMouseWheel): a Mac is a laptop with a trackpad. A test plays with the plain keys. */
+	float UsualHands()
+	{
+		return PLATFORM_MAC && !FApp::IsUnattended() ? 1.f : 0.f;
+	}
+}
+
 const TArray<FBCSettingDef>& UBCUISettings::Defs()
 {
 	static const TArray<FBCSettingDef> Table = {
@@ -76,13 +85,13 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("access.deafness"), TEXT("Sound"), TEXT("Deafness after shots"), TEXT("Loud bangs muffle the world for a while and leave gaps in the subtitles. 0 turns both off for you. People in the game still can't hear well."), 0, 100, 10, 100, nullptr },
 		{ TEXT("audio.mono"), TEXT("Sound"), TEXT("Same sound in both ears"), TEXT("For players who hear with one ear."), 0, 1, 1, 0, OffOn },
 
-		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. One key starts and stops aiming, and the jump key shoots while you aim. The menu has a list of the keys."), 0, 2, 1, 0, TEXT("Mouse|Trackpad or keys only|Gamepad") },
+		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. One key starts and stops aiming, and the jump key shoots while you aim. The menu has a list of the keys."), 0, 2, 1, UsualHands(), TEXT("Mouse|Trackpad or keys only|Gamepad") },
 		{ TEXT("camera.sensitivity"), TEXT("Controls"), TEXT("Mouse and trackpad speed"), TEXT("How far the view turns when you move the mouse or a finger on the trackpad."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_pad"), TEXT("Controls"), TEXT("Stick and arrow key speed"), TEXT("How fast the view turns with a gamepad or with the arrow keys."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_aim"), TEXT("Controls"), TEXT("Speed while aiming"), TEXT("How fast the view turns while you aim, compared to the normal speed."), 20, 150, 5, 70, nullptr },
 		{ TEXT("camera.invert"), TEXT("Controls"), TEXT("Invert up and down"), TEXT("When this is on, push the mouse or stick forward to look down."), 0, 1, 1, 0, OffOn },
 		{ TEXT("input.sprint_toggle"), TEXT("Controls"), TEXT("Run"), TEXT("Hold the key, or press once to start and once to stop."), 0, 1, 1, 0, TEXT("Hold|Press") },
-		{ TEXT("input.aim_toggle"), TEXT("Controls"), TEXT("Aim"), TEXT("Hold the key, or press once to start and once to stop."), 0, 1, 1, 0, TEXT("Hold|Press") },
+		{ TEXT("input.aim_toggle"), TEXT("Controls"), TEXT("Aim"), TEXT("Hold the key, or press once to start and once to stop."), 0, 1, 1, UsualHands(), TEXT("Hold|Press") },
 		{ TEXT("input.crouch_toggle"), TEXT("Controls"), TEXT("Crouch"), TEXT("Hold the key, or press once to crouch and once to stand up."), 0, 1, 1, 1, TEXT("Hold|Press") },
 		{ TEXT("input.wheel_toggle"), TEXT("Controls"), TEXT("Weapon wheel"), TEXT("Hold the key, or press once to open and once to choose."), 0, 1, 1, 0, TEXT("Hold|Press") },
 		{ TEXT("input.interact_tap"), TEXT("Controls"), TEXT("Actions that take time"), TEXT("Hold the key until the action is done, or tap it once."), 0, 1, 1, 0, TEXT("Hold|Tap") },
@@ -230,6 +239,18 @@ void UBCUISettings::SetValue(FName Key, float Value)
 		SetValue(TEXT("input.aim_toggle"), FMath::RoundToInt32(Value) == 1 ? 1.f : 0.f);
 	}
 	SaveConfig();
+}
+
+bool UBCUISettings::NoteMouseWheel()
+{
+	static const FName Play(TEXT("input.play"));
+	if (FMath::RoundToInt32(GetValue(Play, 0.f)) != 1 || Values.ContainsByPredicate([](const FBCUIValue& Item) { return Item.Key == Play; }))
+	{
+		// Chosen by hand, or right already.
+		return false;
+	}
+	SetValue(Play, 0.f);
+	return true;
 }
 
 FString UBCUISettings::Describe(const FBCSettingDef& Def) const

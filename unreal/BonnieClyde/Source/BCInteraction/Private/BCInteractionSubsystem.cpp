@@ -978,12 +978,19 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 		Add(Out, TEXT("open_door"), TEXT("Open")).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
 		return;
 	}
-	if (Actor->CanBeKicked() && Door.Kind != TEXT("cell"))
+	const bool bTown = BCTestMap::IsTownGame(GetWorld());
+	const bool bKick = Actor->CanBeKicked() && Door.Kind != TEXT("cell");
+	if (bKick)
 	{
-		FBCInteractOption& Force = Add(Out, TEXT("force_door"), TEXT("Kick in"), Level > 1 ? 1.4f : 0.8f, 20);
+		FBCInteractOption& Force = Add(Out, TEXT("force_door"), TEXT("Kick in"), bTown ? 0.5f : Level > 1 ? 1.4f : 0.8f, 20);
 		Force.Clip = TEXT("kick_door");
 		Force.Range = 170.f;
 		Force.bCrime = true;
+	}
+	if (bTown && bKick)
+	{
+		// The button itself says what can be done with a closed door. "Locked" stays for those that hold.
+		return;
 	}
 	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
 	FBCInteractOption& Shut = Add(Out, TEXT("locked"), TEXT("Locked"), 0.f, -5);
@@ -1088,7 +1095,16 @@ void UBCInteractionSubsystem::AddVehicleOptions(AActor* Vehicle, const APawn* By
 	{
 		return;
 	}
-	const int32 Seat = Car->FindSeatNear(By->GetActorLocation(), true);
+	int32 Seat = Car->FindSeatNear(By->GetActorLocation(), true);
+	if (Seat != INDEX_NONE && Car->GetSeatRole(Seat) == EBCSeatRole::RunningBoard && BCTestMap::IsLeftOut(GetWorld(), TEXT("running_board")))
+	{
+		// Inside or not at all.
+		Seat = INDEX_NONE;
+		for (int32 Index = 0; Index < Car->GetNumSeats() && Seat == INDEX_NONE; ++Index)
+		{
+			Seat = Car->GetSeatRole(Index) != EBCSeatRole::RunningBoard && Car->GetSeatPhase(Index) == EBCSeatPhase::Free ? Index : INDEX_NONE;
+		}
+	}
 	if (Seat != INDEX_NONE)
 	{
 		const EBCSeatRole Role = Car->GetSeatRole(Seat);
@@ -1209,8 +1225,8 @@ bool UBCInteractionSubsystem::RunDoor(const FBCDoorInfo& Door, APawn* By, const 
 	}
 	if (Option.Action == TEXT("force_door"))
 	{
-		// A few kicks for most people; Buck needs one.
-		const bool bGave = Actor->KickDoor(By, FMath::Clamp(0.55f * Style(By, TEXT("meleeDamage")), 0.2f, 1.f));
+		// A few kicks for most people; Buck needs one. In the small game everybody does.
+		const bool bGave = Actor->KickDoor(By, BCTestMap::IsTownGame(GetWorld()) ? 1.f : FMath::Clamp(0.55f * Style(By, TEXT("meleeDamage")), 0.2f, 1.f));
 		MakeNoise(Door.Location, By, 2400.f);
 		if (bGave)
 		{

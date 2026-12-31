@@ -47,7 +47,7 @@ namespace
 	const FKeyRow AlwaysOn[] = {
 		{ TEXT("Get into a car, second key"), TEXT("EnterVehicle") },
 		{ TEXT("Hit"), TEXT("Melee") },
-		{ TEXT("Put the gun away (hold: mask)"), TEXT("Holster") },
+		{ TEXT("Put the gun away"), TEXT("Holster") },
 		{ TEXT("Something to throw"), TEXT("Throw") },
 		{ TEXT("Change seats"), TEXT("ChangeSeat") },
 		{ TEXT("Headlights"), TEXT("Headlights") },

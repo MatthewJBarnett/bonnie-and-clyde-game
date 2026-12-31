@@ -361,8 +361,8 @@ bool FBCSliceBot::PlayArrest(const ABCMissionRun& Now)
 	{
 		if (BCTestMap::IsTownGame(World()))
 		{
-			// No cell in Grapevine: five seconds, and in the street again.
-			Say(Now.Phase == EBCRunPhase::Playing && (Now.bHeld || Now.Members.Num() > 1), TEXT("an arrest stops the job for a while and does not end it"));
+			// No cell in Grapevine: five seconds, then "Try again" for whoever plays alone.
+			UE_LOG(LogBC, Display, TEXT("SLICE in handcuffs"));
 		}
 		File->RequestArrestChoice(EBCArrestChoice::GoQuietly);
 		ArrestPart = 2;
@@ -774,6 +774,18 @@ void FBCSliceBot::TickMission()
 			Say(bPassed, TEXT("the job is done and paid"));
 			Go(EPhase::End);
 		}
+		return;
+	}
+	if (Now->Phase == EBCRunPhase::Failed && ArrestPart > 0 && Now->Ballot.Kind == EBCBallotKind::Retry)
+	{
+		// Arrested: "Try again", and from the checkpoint as after a death.
+		Answer(*Now, 0);
+		Say(true, TEXT("after an arrest the job offers to try again"));
+		ArrestPart = 0;
+		Part = 0;
+		Piece.Reset();
+		Vehicle.Reset();
+		StageSince = Clock();
 		return;
 	}
 	if (Now->Phase == EBCRunPhase::Failed)

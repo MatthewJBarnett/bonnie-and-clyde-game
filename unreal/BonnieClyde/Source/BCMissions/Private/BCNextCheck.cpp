@@ -474,17 +474,10 @@ FBCNextCheck::EResult FBCNextCheck::NewGame()
 	{
 		if (Page == EBCUIPage::Title && T() > 1.0)
 		{
-			Note = PressButton(TEXT("New or saved game")) || PressButton(TEXT("New game")) ? TEXT("the first page does not open the next one") : TEXT("there is no button \"New or saved game\"");
-			Next();
-		}
-	}
-	else if (Part == 1)
-	{
-		if (Page == EBCUIPage::Host && T() > 1.5)
-		{
 			OldWorld = World();
-			Note = PressButton(TEXT("Start a new game")) ? TEXT("no new world opens") : TEXT("there is no button \"Start a new game\"");
-			Next();
+			Note = PressButton(TEXT("New game")) ? TEXT("no new world opens") : TEXT("there is no button \"New game\"");
+			Part = 2;
+			PartSince = FPlatformTime::Seconds();
 		}
 	}
 	else if (Part == 2)

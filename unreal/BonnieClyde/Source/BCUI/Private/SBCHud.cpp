@@ -621,16 +621,20 @@ void SBCInstruments::PaintMarked(FBCPainter& P, const FString& Text, const FVect
 void SBCInstruments::PaintButton(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	if (Hud.Prompts.IsEmpty() || Hud.Condition != EBCCondition::Able || Hud.bWheel)
+	const bool bWhy = Hud.RefusalLife > 0.f;
+	if ((Hud.Prompts.IsEmpty() && !bWhy) || Hud.Condition != EBCCondition::Able || Hud.bWheel)
 	{
 		return;
 	}
-	// One at a time, at the thing itself.
-	const FBCUIPrompt& Prompt = Hud.Prompts[0];
+	// One at a time, at the thing itself. For two seconds after a press that did nothing: why.
+	FBCUIPrompt Reason;
+	Reason.Text = Hud.Refusal;
+	Reason.bEnabled = false;
+	const FBCUIPrompt& Prompt = bWhy ? Reason : Hud.Prompts[0];
 	const FString Words = Prompt.bEnabled || Prompt.Detail.IsEmpty() ? Prompt.Text : Prompt.Detail;
 	const FSlateFontInfo Letters = Font(EFace::Bold, ButtonLetters);
 	const float Wide = Measure(Words, Letters).X + (Prompt.bEnabled ? 50.f + (Prompt.bHold ? Measure(TEXT("Hold "), Letters).X : 0.f) : 0.f);
-	FVector2f At = Hud.bPromptAt ? Hud.PromptScreen - FVector2f(18.f, 18.f) : FVector2f(Size.X * 0.5f + 60.f, Size.Y * 0.52f);
+	FVector2f At = (bWhy ? Hud.bRefusalAt : Hud.bPromptAt) ? (bWhy ? Hud.RefusalScreen : Hud.PromptScreen) - FVector2f(18.f, 18.f) : FVector2f(Size.X * 0.5f + 60.f, Size.Y * 0.52f);
 	At.X = FMath::Clamp(At.X, 40.f, FMath::Max(40.f, Size.X - Wide - 60.f));
 	At.Y = FMath::Clamp(At.Y, 100.f, FMath::Max(100.f, Size.Y * GoalAt - 60.f));
 	if (At.X < MapLeft + MapSize.X + 20.f)

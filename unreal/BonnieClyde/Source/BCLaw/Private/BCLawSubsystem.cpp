@@ -1268,7 +1268,8 @@ void UBCLawSubsystem::TickSearch(FBCOutlaw& Outlaw, float DeltaTime)
 		Rate *= 0.2f;
 	}
 	Outlaw.SearchTime += DeltaTime * Rate;
-	if (Outlaw.SearchTime >= Outlaw.SearchNeed)
+	// Two minutes without being seen are enough in Grapevine, wherever one hides.
+	if (Outlaw.SearchTime >= Outlaw.SearchNeed || (BCTestMap::IsTownGame(GetWorld()) && Time - Outlaw.SeenTime > 110.0))
 	{
 		ClearOutlaw(Outlaw, true, false);
 		return;

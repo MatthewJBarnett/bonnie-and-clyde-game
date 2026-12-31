@@ -1228,7 +1228,16 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 	{
 		// Alone, waking up at the doctor's means that it went wrong. Together, the others carry on.
 		// An arrest only stops it for a while.
-		if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
+		// Not in Grapevine: no stars any more, so an arrest would count as having got away. There it is "Try again", as after a death.
+		const bool bTakenAll = Event.Amount > 0.f && BCTestMap::IsTownGame(GetWorld()) && Event.Target && (Members.Num() == 1 ? Event.Target == BCMissionWorld::PersonOf(Members[0])
+			: bHeld && Members.ContainsByPredicate([&Event](const APlayerState* Player) { return Event.Target == BCMissionWorld::PersonOf(Player); }));
+		if (bTakenAll)
+		{
+			bHeld = false;
+			HeldFor = 0.f;
+			Fail(TEXT("Arrested"), true);
+		}
+		else if (Members.Num() == 1 && Event.Target && Event.Target == BCMissionWorld::PersonOf(Members[0]) && (Event.Amount <= 0.f || Def->bEncounter))
 		{
 			Fail(Event.Amount > 0.f ? TEXT("You were arrested.") : TEXT("You didn't make it."), true);
 		}

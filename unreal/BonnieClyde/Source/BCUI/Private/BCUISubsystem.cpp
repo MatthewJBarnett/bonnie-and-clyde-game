@@ -1595,6 +1595,21 @@ void UBCUISubsystem::ShowToast(const FString& Said, EBCUITone Tone, FName Icon, 
 		if (Tone == EBCUITone::Bad)
 		{
 			PlaySound(TEXT("ui_error"));
+			// The first sentence is the reason. What is longer than that is no reason but a lesson.
+			FString Reason = Said;
+			int32 End = INDEX_NONE;
+			if (Reason.FindChar(TEXT('.'), End))
+			{
+				Reason.LeftInline(End);
+			}
+			TArray<FString> Parts;
+			if (Reason.ParseIntoArrayWS(Parts) > 0 && Parts.Num() <= 7)
+			{
+				Hud.Refusal = Reason;
+				Hud.RefusalLife = 2.f;
+				Hud.bRefusalAt = Hud.bPromptAt && !Hud.Prompts.IsEmpty();
+				Hud.RefusalScreen = Hud.PromptScreen;
+			}
 		}
 		return;
 	}
@@ -3025,6 +3040,7 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 	Hud.HitAge += DeltaTime;
 	Hud.ObjectiveShown = FMath::Max(0.f, Hud.ObjectiveShown - DeltaTime);
 	Hud.MoneyShown = FMath::Max(0.f, Hud.MoneyShown - DeltaTime);
+	Hud.RefusalLife = FMath::Max(0.f, Hud.RefusalLife - DeltaTime);
 	ChoiceAgain -= DeltaTime;
 	for (FBCHurtMark& Hurt : Hud.Hurts)
 	{

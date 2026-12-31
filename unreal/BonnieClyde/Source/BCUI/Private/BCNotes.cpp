@@ -139,6 +139,16 @@ public:
 		}
 		return true;
 	}
+	virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication& SlateApp, const FPointerEvent& InWheelEvent, const FPointerEvent* InGestureEvent) override
+	{
+		// Two fingers on a trackpad come as a gesture, a mouse wheel does not.
+		const TSharedPtr<FBCNotes> Mine = InGestureEvent ? nullptr : Notes.Pin();
+		if (Mine.IsValid())
+		{
+			Mine->NoteMouse();
+		}
+		return false;
+	}
 	virtual const TCHAR* GetDebugName() const override { return TEXT("BCNotesKey"); }
 
 private:
@@ -472,6 +482,14 @@ void FBCNotes::NoteLong(double Now, float Seconds)
 	if (!FApp::HasFocus())
 	{
 		One.Why += One.Why.IsEmpty() ? TEXT("the window was not in front") : TEXT(", the window was not in front");
+	}
+}
+
+void FBCNotes::NoteMouse()
+{
+	if (UBCUISettings::Get()->NoteMouseWheel())
+	{
+		Owner.SettingsChanged();
 	}
 }
 

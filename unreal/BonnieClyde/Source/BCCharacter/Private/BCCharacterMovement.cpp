@@ -4,6 +4,7 @@
 #include "BCCharacterSettings.h"
 #include "BCCollision.h"
 #include "BCPlayStyle.h"
+#include "BCTestMap.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -438,8 +439,21 @@ bool UBCCharacterMovement::GetWaterAt(const FVector& Location, float& OutSurface
 	return false;
 }
 
+bool UBCCharacterMovement::IsTireless() const
+{
+	if (TirelessHere < 0 && GetWorld())
+	{
+		TirelessHere = BCTestMap::IsTownGame(GetWorld()) ? 1 : 0;
+	}
+	return TirelessHere > 0;
+}
+
 void UBCCharacterMovement::SpendStamina(float Amount)
 {
+	if (IsTireless())
+	{
+		return;
+	}
 	State.Stamina = FMath::Max(0.f, State.Stamina - Amount);
 	State.RegenDelay = 1.f;
 	if (State.Stamina <= 0.f)
@@ -469,9 +483,15 @@ void UBCCharacterMovement::UpdateCharacterStateBeforeMovement(float DeltaSeconds
 	// the two machines could disagree about sprinting for most of a second.
 	const bool bForward = Velocity.Size2D() < 150.f || FVector::DotProduct(Acceleration.GetSafeNormal2D(), Velocity.GetSafeNormal2D()) > 0.2f;
 	const bool bPushing = Acceleration.SizeSquared2D() > FMath::Square(GetMaxAcceleration() * 0.5f);
+	if (IsTireless())
+	{
+		// Never lowered, so the two sides of the network cannot differ about it. A saved move may still carry less.
+		State.Stamina = 100.f;
+		State.bExhausted = false;
+	}
 	const bool bSwimFast = IsBCMode(EBCMoveMode::Swim) && bWantsSprint && bPushing && !State.bExhausted;
 	State.bSprinting = bAble && bWantsSprint && !bWantsAim && !IsCrouching() && bPushing && bForward && !State.bExhausted && MovementMode == MOVE_Walking && Person->GetSpeedScale() > 0.75f;
-	if (State.bSprinting || bSwimFast)
+	if ((State.bSprinting || bSwimFast) && !IsTireless())
 	{
 		State.RegenDelay = 1.f;
 		State.Stamina = FMath::Max(0.f, State.Stamina - DeltaSeconds * 100.f / Style.StaminaSeconds);

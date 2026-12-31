@@ -195,6 +195,8 @@ public:
 	UPROPERTY(Replicated) float BehindUntil = 0.f;
 	/** Says so, with a mark, before it fails. Seconds: what is left. */
 	void WarnBehind(FName Key, bool bFar, float Seconds);
+	/** The nearest car that is theirs: owned, driven last, or put there for them. */
+	APawn* FindOwnCar() const;
 	/** Somebody has drawn a gun before the job asked for it. True when it went on from there. */
 	bool TickGun();
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCMissionSpeech Speech;

@@ -465,6 +465,37 @@ void ABCMissionRun::BringCompany(const FBCStageDef& Stage)
 	}
 }
 
+APawn* ABCMissionRun::FindOwnCar() const
+{
+	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+	TArray<APawn*> People;
+	GetPeople(People, true);
+	TArray<APawn*> Cars;
+	if (Vehicles && People.Num() > 0)
+	{
+		Vehicles->GetVehicles(Cars);
+	}
+	APawn* Best = nullptr;
+	double Near = 30000.0;
+	for (APawn* Car : Cars)
+	{
+		const IBCVehicleInterface* Known = Cast<IBCVehicleInterface>(Car);
+		const double Distance = FVector::Dist2D(Car->GetActorLocation(), People[0]->GetActorLocation());
+		if (!Known || Distance >= Near || Known->GetOccupant(0) || BCMissionWorld::IsWrecked(Car))
+		{
+			continue;
+		}
+		FBCVehicleRecord Record;
+		Known->WriteRecord(Record);
+		if (Record.Owner == TEXT("player") || Car == LastCar.Get() || (Owning && Car == Owning->HelpCar.Get()))
+		{
+			Near = Distance;
+			Best = Car;
+		}
+	}
+	return Best;
+}
+
 void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 {
 	const bool bFar = Stage.At.IsSet() && !Stage.bOnFoot && BCMissionWorld::DistanceToPlayers(GetWorld(), Goal) > 45000.0

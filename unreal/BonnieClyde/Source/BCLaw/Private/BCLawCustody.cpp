@@ -97,6 +97,11 @@ void FBCLawCustody::SendHome(FBCOutlaw& Outlaw)
 	{
 		Combatant->EndSurrender();
 	}
+	if (UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld()))
+	{
+		// The sack stays where they were taken, for a friend or for a way back.
+		Houses->DropEverything(Pawn);
+	}
 	Release(Outlaw);
 	Outlaw.SafeUntil = Law.Now() + 20.0;
 	Outlaw.SettledUntilDay = Law.Day() + 1.0;

@@ -480,6 +480,13 @@ void ABCMissionRun::StartTask(const FBCStageDef& Stage)
 
 	case EBCStageType::Enter:
 	case EBCStageType::Steal:
+		if (APawn* Own = Stage.Vehicle == TEXT("any") ? FindOwnCar() : nullptr)
+		{
+			// Any car will do, and theirs has the mark.
+			MarkPlace(Own->GetActorLocation(), 0.f, EBCMarkerKind::Vehicle, FString());
+			Markers.Last().Actor = Own;
+			break;
+		}
 		MarkKey(Stage.Vehicle, EBCMarkerKind::Vehicle, FString());
 		break;
 

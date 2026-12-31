@@ -166,13 +166,13 @@ def fire_rifle(t, T): return _stance(0, 4, False, _kick(t, .06, .4) * 1.2)
 def fire_auto(t, T): return _stance(0, 4, False, .35 + .30 * math.sin(2 * math.pi * t / T))
 @clip(2.2, False)
 def reload(t, T):
-    p = _stance(0, 4, True, 0, low=0); q = key(t, (0, 0), (.3, 1), (1.85, 1), (2.2, 0)); c = p.P['chest']; g0 = p.P['hand_r'].copy(); g = g0 * (1 - q) + (c + A(-.07, -.35, .06)) * q; p.trunk(rx(4) @ rz(6), rx(4 + 5 * q) @ rz(4), look=rx(3 + 24 * q) @ rz(-4 * q)); p.hand('_r', g, (-.8, .5, -.8), D=grip('_r', rz(25 * q) @ rx(-22 * q) @ FWD, rot(FWD, 35 * q) @ Z_), curl=(58, 70, 40)); pouch = p.P['hips'] + A(.155, -.15, .04); at = g + A(.045, .02, -.10); r = key(t, (0, g0 + A(.055, .028, -.035)), (.3, at), (.55, at + A(.02, 0, -.08)), (.95, pouch), (1.35, at + A(0, 0, -.05)), (1.5, at), (1.85, at), (2.2, g0 + A(.055, .028, -.035))); return p.hand('_l', r, (.8, .5, -.8), D=grip('_l', key(t, (0, (-.35, -1, .1)), (.4, (-.5, -.6, .6)), (.95, (-.2, -.1, -1)), (1.35, (-.5, -.6, .6)), (1.85, (-.5, -.6, .6)), (2.2, (-.35, -1, .1))), A(.4, .1, 1)), curl=44)
+    p = _stance(0, 4, True, 0, low=0); q = key(t, (0, 0), (.3, 1), (1.85, 1), (2.2, 0)); c = p.P['chest']; g0 = p.P['hand_r'].copy(); g = g0 * (1 - q) + (c + A(-.07, -.35, .06)) * q; p.trunk(rx(4) @ rz(6), rx(4 + 5 * q) @ rz(4), look=rx(3 + 24 * q) @ rz(-4 * q)); p.hand('_r', g, (-.8, .5, -.8), D=grip('_r', rz(25 * q) @ rx(-22 * q) @ FWD, rot(FWD, 35 * q) @ Z_), curl=(58, 70, 40)); pouch = p.P['hips'] + A(.18, -.185, .045); at = g + A(.045, .02, -.10); r = key(t, (0, g0 + A(.055, .028, -.035)), (.3, at), (.55, at + A(.02, 0, -.08)), (.95, pouch), (1.35, at + A(0, 0, -.05)), (1.5, at), (1.85, at), (2.2, g0 + A(.055, .028, -.035))); return p.hand('_l', r, (.8, .5, -.8), D=grip('_l', key(t, (0, (-.35, -1, .1)), (.4, (-.5, -.6, .6)), (.95, (-.2, -.1, -1)), (1.35, (-.5, -.6, .6)), (1.85, (-.5, -.6, .6)), (2.2, (-.35, -1, .1))), A(.4, .1, 1)), curl=44)
 @clip(3.0, False)
 def reload_rifle(t, T): return _long_reload(t, T, 1)
 @clip(3.2, False)
 def reload_shotgun(t, T): return _long_reload(t, T, 3)
 def _long_reload(t, T, n):
-    p = _stance(0, 4, False, 0); q = key(t, (0, 0), (.4, 1), (T - .4, 1), (T, 0)); g0 = p.P['hand_r'].copy(); l0 = p.P['hand_l'].copy(); g = g0 * (1 - q) + (p.P['chest'] + A(-.15, -.275, -.05)) * q; p.trunk(rx(4) @ rz(8), rx(4 + 5 * q) @ rz(6), look=rx(3 + 22 * q) @ ry(-7 * (1 - q))); d = nrm(A(.35 * q, -1, .25 * q)); p.hand('_r', g, (-1, .35, -.35), D=grip('_r', d + A(.1, 0, -.25), A(0, -.25, 1)), curl=(55, 65, 40)); port = g + d * .20 + A(.02, 0, -.03); pk = p.P['hips'] + A(.225, -.135, .065); u = np.clip((t - .4) / (T - .8), 0, 1) * n; f = u % 1 if u < n else 1.; w = key(f, (0, 0), (.45, 1), (1, 0)); at = port * (1 - w) + pk * w; at = l0 * (1 - q) + at * q; return p.hand('_l', at, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
+    p = _stance(0, 4, False, 0); q = key(t, (0, 0), (.4, 1), (T - .4, 1), (T, 0)); g0 = p.P['hand_r'].copy(); l0 = p.P['hand_l'].copy(); g = g0 * (1 - q) + (p.P['chest'] + A(-.15, -.275, -.05)) * q; p.trunk(rx(4) @ rz(8), rx(4 + 5 * q) @ rz(6), look=rx(3 + 22 * q) @ ry(-7 * (1 - q))); d = nrm(A(.35 * q, -1, .25 * q)); p.hand('_r', g, (-1, .35, -.35), D=grip('_r', d + A(.1, 0, -.25), A(0, -.25, 1)), curl=(55, 65, 40)); port = g + d * .20 + A(.02, 0, -.03); pk = p.P['hips'] + A(.25, -.17, .07); u = np.clip((t - .4) / (T - .8), 0, 1) * n; f = u % 1 if u < n else 1.; w = key(f, (0, 0), (.45, 1), (1, 0)); at = port * (1 - w) + pk * w; at = l0 * (1 - q) + at * q; return p.hand('_l', at, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
 def _draw(t, T, long): # to the holster, out, and low before the body: whoever wants to aim does that afterwards. A long gun hangs on the back, its butt beside the right hip
     q = key(t, (0, 0), (.3, 1), (.8, 2)); w = sm(q - 1); p = Pose((0, .008 * w, -.012 - .012 * w), rz(-8 * w)); p.trunk(rx(2) @ rz(3 * w), rx(3) @ rz(3 * w), look=rx(6 * math.sin(math.pi * min(q, 2) / 2)) @ rz(-6 * math.sin(math.pi * min(q, 2) / 2))); feet(p); hung = p.P['upper_arm_r'] + A(-.08, -.08, -.52); hp = p.P['hips'] + (A(-.25, .13, .10) if long else A(-.235, .0, .03)); c = p.P['chest']; g1 = c + A(-.13, -.24, -.17) if long else p.P['upper_arm_r'] + A(-.03, -.25, -.40)
     at = hung + (hp - hung) * sm(q) + A(-.05, .02, .04) * math.sin(math.pi * min(q, 1)) if q < 1 else hp + (g1 - hp) * w + A(-.06, -.03, .02) * math.sin(math.pi * w); d1 = nrm(A(.62, -.75, -.12)) if long else nrm(A(.05, -.75, -.65)); p.hand('_r', at, (-.8, .8, -.3), D=_mixD(p.D['chest'], _mixD(grip('_r', A(0, -.12, -1), A(0, -1, .1)), grip('_r', d1, A(0, -.2, 1)), w), sm(q)), curl=(20 + 38 * min(q, 1), 24 + 46 * min(q, 1), 14 + 26 * min(q, 1))); hang(p, '_l', .05, .02, .2)
@@ -253,7 +253,7 @@ def crawl(t, T):
 # ---- sitting, talking, small life
 SEAT = .46
 def _sit(t, T, bow=6., look_=0., z=SEAT, fwd=.44, wide=.13, b=None, nod=0.): b = breathe(t, T, 2) if b is None else b; p = Pose((0, .0, z + .085 - body().o['hips'][2]), rx(-8)); p.trunk(rx(4 + bow * .4), rx(bow * .6 + b), look=rz(look_) @ rx(3 + nod)); [p.foot(k, (wide * m, -fwd - .05 + .03 * m), 0, 9 * m, pole=(.18 * m, -.3, 1)) for k, m in S2]; return p
-def _laps(p): [p.hand(k, p.P['lower_leg' + k] * .42 + p.P['upper_leg' + k] * .58 + A(-.01 * m, 0, .112), (m, .6, -.2), D=grip(k, A(-.25 * m, -1, -.12), A(-m, 0, .25)), curl=20) for k, m in S2]; return p
+def _laps(p): [p.hand(k, p.P['lower_leg' + k] * .42 + p.P['upper_leg' + k] * .58 + A(-.01 * m, .01, .145), (m, .6, -.2), D=grip(k, A(-.25 * m, -1, -.02), A(-m, 0, .25)), curl=(8, 12, 8)) for k, m in S2]; return p
 @clip(6.)
 def sit(t, T): return _laps(_sit(t, T, look_=6 * breathe(t, T)))
 @clip(5.)
@@ -606,7 +606,7 @@ def mask(t, T):
 @clip(.75, False)
 def reload_round(t, T):
     """one cartridge into a long gun, held low; plays once for each"""
-    p = _long_reload(1.6, 3.2, 1); g = p.P['hand_r']; d = nrm(A(.35, -1, .25)); port = g + d * .20 + A(.02, 0, -.03); w = key(t, (0, 0), (.32, 1), (.75, 0)); pk = p.P['hips'] + A(.225, -.135, .065); return p.hand('_l', port * (1 - w) + pk * w, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
+    p = _long_reload(1.6, 3.2, 1); g = p.P['hand_r']; d = nrm(A(.35, -1, .25)); port = g + d * .20 + A(.02, 0, -.03); w = key(t, (0, 0), (.32, 1), (.75, 0)); pk = p.P['hips'] + A(.25, -.17, .07); return p.hand('_l', port * (1 - w) + pk * w, (.6, .3, -1), D=grip('_l', A(-.5, -.6 + .5 * w, .3 - 1.2 * w), A(.1, .1, 1)), curl=46)
 @clip(.6, False, root=True)
 def step(t, T):
     """over something 45 cm high"""

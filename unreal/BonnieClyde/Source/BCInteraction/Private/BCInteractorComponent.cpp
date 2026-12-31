@@ -4,6 +4,7 @@
 #include "BCCollision.h"
 #include "BCInputSubsystem.h"
 #include "BCInteractionSubsystem.h"
+#include "BCTestMap.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
@@ -247,9 +248,9 @@ void UBCInteractorComponent::OnPress()
 			Begin(0);
 		}
 	}
-	else if (View.Options.Num() == 1 && View.Options[0].Hold > 0.f && View.Options[0].Refusal.IsEmpty())
+	else if (View.Options.Num() == 1 && View.Options[0].Hold > 0.f && View.Options[0].Refusal.IsEmpty() && View.Options[0].Action != TEXT("force_door"))
 	{
-		// Only one thing to do here: one press starts it, the key fills by itself, another press lets go.
+		// Only one thing to do here: one press starts it, the key fills by itself, another press lets go. Not at a closed door: whoever only tries it must not kick it in.
 		bKeySpent = true;
 		bLatched = true;
 		Begin(0);
@@ -780,6 +781,7 @@ void UBCInteractorComponent::Scan()
 		}
 		Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.Score < B.Score; });
 
+		const bool bOneAction = BCTestMap::IsTownGame(GetWorld());
 		double BestScore = 0.0;
 		for (const FCandidate& Candidate : Candidates)
 		{
@@ -795,6 +797,11 @@ void UBCInteractorComponent::Scan()
 			if (Options.IsEmpty())
 			{
 				continue;
+			}
+			if (bOneAction)
+			{
+				// In the small game one thing offers one action: the first. No list, and nothing hidden behind holding the key (docs/unreal/INTUITIVE.md).
+				Options.SetNum(1);
 			}
 			// Handing something to a friend who stands close (order 9) steps back when something the job needs (below 0) is in view as well.
 			// Nor does any offer of a person (talk, search, give) win against an action of the job (-10 and below) that can be done from here,

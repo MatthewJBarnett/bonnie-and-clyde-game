@@ -4,6 +4,7 @@
 #include "BCEconomyContent.h"
 #include "BCEconomyStateComponent.h"
 #include "BCEconomySubsystem.h"
+#include "BCTestMap.h"
 #include "BCRobberySubsystem.h"
 #include "BCGameFramework.h"
 #include "BCWalletComponent.h"
@@ -547,7 +548,7 @@ void UBCRobberySubsystem::TickTasks(FBCRobbery& Robbery, float DeltaTime)
 			bDirty = true;
 		}
 	}
-	if (Robbery.Mode != EBCRobberyMode::HoldUp || Robbery.Players < 2 || Robbery.Outside > 0.f)
+	if (Robbery.Mode != EBCRobberyMode::HoldUp || Robbery.Players < 2 || Robbery.Outside > 0.f || BCTestMap::IsLeftOut(GetWorld(), TEXT("rob_tasks")))
 	{
 		return;
 	}

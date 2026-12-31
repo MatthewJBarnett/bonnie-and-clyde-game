@@ -1146,7 +1146,12 @@ def front(o, tint, swap):
         flight = 'steps_%s_%d' % ('stone' if spec.get('wall') in ('stone', 'brick', 'stucco') else 'wood', max(1, min(4, n17)))
         if 0.12 < ph and n17 <= 4 and cat.has(flight):
             x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out)
-            o.kit(flight, x, y, 0, SIDE_YAW[side], s=(1, 1, ph / (max(1, n17) * 0.17)))
+            tall = ph / max(1, n17)
+            o.kit(flight, x, y, 0, SIDE_YAW[side], s=(1, 1, tall / 0.17))
+            for k in range(2, n17 + 1) if 'wood' in flight else ():
+                # A board behind every tread. Open steps looked like a loose ladder that somebody had leant against the porch.
+                x, y = along(plan, side, d['y'] if side in 'fb' else d['x'], out + 0.28 * (k - 1) - 0.01)
+                o.box('rawwood', 0, 0, 0, 0.02, 1.5, tall - 0.035, about=(x, y, -tall * k + (tall - 0.035) / 2), yaw=SIDE_YAW[side])
             continue
         for i in range(max(0, n) + 1):
             top = -ph + (n - i) * 0.19 if n > 0 else -ph + 0.0

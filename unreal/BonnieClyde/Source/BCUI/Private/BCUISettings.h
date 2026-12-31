@@ -40,6 +40,8 @@ public:
 	static const FBCSettingDef* FindDef(FName Key);
 
 	float GetValue(FName Key, float Default) const;
+	/** A wheel that clicks: so there is a mouse. True when the keys have to change for it. */
+	bool NoteMouseWheel();
 	/** Clamps, applies and saves. */
 	void SetValue(FName Key, float Value);
 	/** As shown: "High", "1920 x 1080", "80 %". */

@@ -394,6 +394,11 @@ void FBCLawWitnesses::Record(const FBCCrimeSpec& Crime, FBCOutlaw& Offender, AAc
 	for (AActor* Person : People)
 	{
 		const bool bVictim = Person == Victim;
+		if (bVictim && Crime.Id == TEXT("mugging") && BCTestMap::IsTownGame(Law.GetWorld()))
+		{
+			// Robbed in an empty street: no star. It takes somebody who saw it.
+			continue;
+		}
 		const bool bSees = bVictim || Sees(Person, Pawn, SeenFrom);
 		const IBCHearingInterface* Hearing = Crime.bLoud ? IBCHearingInterface::Get(Law.GetWorld()) : nullptr;
 		const bool bHears = Crime.bLoud && FVector::Dist(Person->GetActorLocation(), Where) < Crime.Radius * 60.0 * Air.Hearing && (!Hearing || Hearing->CanHear(Person));
@@ -842,8 +847,9 @@ void FBCLawWitnesses::Settle(FName OutlawId)
 void FBCLawWitnesses::Sighting(FBCOutlaw& Outlaw)
 {
 	const APawn* Pawn = Outlaw.Pawn.Get();
-	if (!Pawn || Law.Match(Outlaw) < 0.5f)
+	if (!Pawn || Law.Match(Outlaw) < 0.5f || (BCTestMap::IsTownGame(Law.GetWorld()) && Law.Now() - Outlaw.SeenTime > 40.0))
 	{
+		// In a small town somebody always sees them: after a while the calls stop, or nobody would ever get away.
 		return;
 	}
 	const FVector Where = Pawn->GetActorLocation();

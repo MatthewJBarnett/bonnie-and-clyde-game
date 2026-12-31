@@ -257,7 +257,9 @@ private:
 	float NoGroundFor = 0.f;
 	void TickPeople(float DeltaSeconds);
 	/** Out from under the car, no faster than somebody is pushed. */
-	void MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds) const;
+	bool MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds) const;
+	/** Server: the wheels go over somebody who lies there. */
+	void RollOver(APawn& Person, const FVector& Velocity);
 	FVector PeopleFrom = FVector::ZeroVector;
 	double NextPromote = 0.0;
 	void WatchForCrash(float DeltaSeconds);

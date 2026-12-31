@@ -9,8 +9,12 @@
 #include "BCVehicleMovementComponent.h"
 #include "BCVehicleSubsystem.h"
 #include "BCVehicleVisualsComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -25,6 +29,17 @@ namespace
 	EBCPart PaneToPart(int32 Pane)
 	{
 		return static_cast<EBCPart>(static_cast<int32>(EBCPart::GlassFront) + Pane);
+	}
+
+	/** Thrown, knocked out or dead. The capsule of a townsperson who lies ignores cars, see ABCNPCCharacter::StartRagdoll; a player is a body that falls. */
+	bool LiesDown(const APawn& Person)
+	{
+		const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(&Person);
+		const EBCCondition State = Fighter ? Fighter->GetCondition() : EBCCondition::Able;
+		const UPrimitiveComponent* Capsule = Cast<UPrimitiveComponent>(Person.GetRootComponent());
+		const ACharacter* Walker = Cast<ACharacter>(&Person);
+		return State == EBCCondition::Dead || State == EBCCondition::KnockedOut || State == EBCCondition::Down || (Capsule && Capsule->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore)
+			|| (Walker && Walker->GetMesh() && Walker->GetMesh()->IsSimulatingPhysics());
 	}
 }
 
@@ -961,7 +976,7 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 	}
 }
 
-void ABCVehicle::MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds) const
+bool ABCVehicle::MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds) const
 {
 	const FBox& Chassis = GetSpec().Chassis;
 	constexpr double Body = 36.0;
@@ -970,7 +985,14 @@ void ABCVehicle::MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds
 	const double Aside = (Sign > 0.0 ? Chassis.Max.Y : -Chassis.Min.Y) + Body - Local.Y * Sign;
 	const double Ahead = Chassis.Max.X + Body - Local.X;
 	const double Astern = Local.X - Chassis.Min.X + Body;
-	FVector Way(0.0, Sign * Aside, 0.0);
+	const double Deep = FMath::Min3(Aside, Ahead, Astern);
+	if (Deep <= 0.0)
+	{
+		// Clear of it already: found by an arm, or a frame early. Going on would pull them to the car.
+		return true;
+	}
+	const FVector ToSide(0.0, Sign * Aside, 0.0);
+	FVector Way = ToSide;
 	if (Ahead < Aside && Ahead <= Astern)
 	{
 		Way = FVector(Ahead, 0.0, 0.0);
@@ -979,15 +1001,65 @@ void ABCVehicle::MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds
 	{
 		Way = FVector(-Astern, 0.0, 0.0);
 	}
-	const FVector Move = GetActorTransform().TransformVectorNoScale(Way).GetClampedToMaxSize2D(260.0 * DeltaSeconds + GetVelocity().Size() * DeltaSeconds * 1.5 + 1.0) * FVector(1.0, 1.0, 0.0);
+	const double Most = 260.0 * DeltaSeconds + GetVelocity().Size() * DeltaSeconds * 1.5 + 1.0;
 	const FVector Here = Person.GetActorLocation();
-	FHitResult Wall;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCMakeWay), false, this);
 	Params.AddIgnoredActor(&Person);
-	if (Move.SizeSquared() > 0.01 && !GetWorld()->LineTraceSingleByChannel(Wall, Here, Here + Move + Move.GetSafeNormal() * 30.0, ECC_WorldStatic, Params))
+	// Houses and other cars. A neighbour is no wall: the two make room for each other.
+	FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	Solid.AddObjectTypesToQuery(ECC_Vehicle);
+	// With a wall behind them they slip out at the side.
+	for (const FVector& Out : { Way, ToSide })
 	{
+		const FVector Move = GetActorTransform().TransformVectorNoScale(Out).GetClampedToMaxSize2D(Most) * FVector(1.0, 1.0, 0.0);
+		FHitResult Wall;
+		if (GetWorld()->LineTraceSingleByObjectType(Wall, Here, Here + Move + Move.GetSafeNormal() * 30.0, Solid, Params))
+		{
+			continue;
+		}
 		Person.SetActorLocation(Here + Move);
+		const ACharacter* Walker = Person.IsPlayerControlled() ? nullptr : Cast<ACharacter>(&Person);
+		UCharacterMovementComponent* Legs = Walker ? Walker->GetCharacterMovement() : nullptr;
+		if (Legs && Legs->IsMovingOnGround())
+		{
+			// The feet go along. Whoever stands still does not look for the floor again, and would hang in the air on a slope.
+			Legs->Velocity = Move.GetSafeNormal() * FMath::Min(Move.Size() / FMath::Max(DeltaSeconds, 0.005f), 200.0);
+		}
+		return true;
 	}
+	// A hand's breadth is nothing. More than that, and the car has them against the wall.
+	return Deep < 14.0;
+}
+
+void ABCVehicle::RollOver(APawn& Person, const FVector& Velocity)
+{
+	const float Meters = static_cast<float>(Velocity.Size()) / 100.f;
+	IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(&Person);
+	IBCAIPerson* Townsman = Cast<IBCAIPerson>(&Person);
+	AActor* Driver = DriverActor();
+	const EBCCondition Before = Fighter ? Fighter->GetCondition() : EBCCondition::Able;
+	if (Townsman)
+	{
+		// The body jerks. It is not thrown a second time.
+		Townsman->KnockDown((Velocity * 0.0015 + FVector(0.0, 0.0, 0.8)) * 70.0, 2.5f);
+	}
+	if (Before != EBCCondition::Dead && Before != EBCCondition::Down)
+	{
+		Announce(TEXT("BC.Event.Vehicle.HitPerson"), Driver, &Person, Look.Model, Meters);
+		FBCDamageInfo Info;
+		Info.Amount = (10.f + FMath::Min(Meters, 20.f)) * FMath::Clamp(GetSpec().Mass / 1200.f, 0.45f, 1.5f);
+		Info.Kind = EBCDamageKind::Vehicle;
+		Info.Weapon = TEXT("vehicle");
+		Info.Location = Person.GetActorLocation();
+		Info.Direction = Velocity.GetSafeNormal();
+		Info.Instigator = Driver;
+		Info.bNonLethal = Townsman && Townsman->IsEssential();
+		if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
+		{
+			Combat->DealDamage(&Person, Info);
+		}
+	}
+	UE_LOG(LogBCVehicles, Log, TEXT("Rolled over somebody who lay there: %s by %s (%s), %.1f m/s, health now %.0f"), *Person.GetName(), *GetName(), *Look.Model.ToString(), Meters, Fighter ? Fighter->GetHealth() : -1.f);
 }
 
 void ABCVehicle::TickPeople(float DeltaSeconds)
@@ -1009,16 +1081,22 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 			It.RemoveCurrent();
 		}
 	}
-	if (Speed > 200.f && Now > NextPromote)
+	if (Speed > 60.f && Now > NextPromote)
 	{
 		// Passers-by are only pictures until somebody comes close: whoever stands in the way becomes a person before the bumper is there.
 		NextPromote = Now + 0.12;
 		if (IBCAIService* People = IBCAIService::Get(this))
 		{
-			TArray<APawn*> Made;
-			// For a car of the computer only whoever stands right before it: otherwise the traffic makes persons of the whole pavement, and there is no room left for the police.
-			const bool bPlayer = HasPlayer();
-			People->PromoteCrowdInRadius(Here + Velocity * 0.4, bPlayer ? 260.f + Speed * 0.3f : 200.f, bPlayer ? 3 : 1, Made);
+			// Only the lane itself, whoever comes first: people on the pavement would use up the room for full persons, and then those before the bumper stay pictures.
+			const FVector Eye = Here + FVector(0.0, 0.0, 60.0);
+			const FVector Ahead = Velocity.GetSafeNormal2D() * (GetSpec().Chassis.GetExtent().X + 300.0 + Speed * 0.7);
+			for (int32 Count = 0; Count < (HasPlayer() ? 3 : 1); ++Count)
+			{
+				if (!People->PromoteCrowdOnRay(Eye, Eye + Ahead, static_cast<float>(GetSpec().Chassis.GetExtent().Y) + 40.f))
+				{
+					break;
+				}
+			}
 		}
 	}
 
@@ -1042,6 +1120,20 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		}
 		Done.Add(Person);
 		const FVector Local = GetActorTransform().InverseTransformPosition(Person->GetActorLocation());
+		if (LiesDown(*Person))
+		{
+			if (double* Last = RecentlyHit.Find(Person))
+			{
+				// Thrown just now and still at the bumper, or under the car: one and the same time for as long as it touches them.
+				*Last = Now;
+			}
+			else if (Speed > 200.f && FMath::Abs(Local.X - Spec.Chassis.GetCenter().X) < Spec.Chassis.GetExtent().X && FMath::Abs(Local.Y - Spec.Chassis.GetCenter().Y) < Spec.Chassis.GetExtent().Y)
+			{
+				RecentlyHit.Add(Person, Now);
+				RollOver(*Person, Velocity);
+			}
+			continue;
+		}
 		const FVector Was = Local + GetActorTransform().InverseTransformVectorNoScale(Behind > 0.0 ? Came : FVector::ZeroVector);
 		const bool bBackwards = FVector::DotProduct(Velocity, GetActorForwardVector()) < 0.0;
 		if (bBackwards ? Was.X > Spec.Chassis.Max.X : Was.X < Spec.Chassis.Min.X)
@@ -1068,11 +1160,12 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		// Whoever runs against a car that hardly rolls is not run over.
 		if (Meters < 2.6f || Speed < 200.f || bFlank)
 		{
-			if (Townsman)
+			// A player beside the car minds their own feet; before the bumper they are pushed like everybody.
+			if ((!Townsman && bFlank) || MakeWay(*Person, Local, DeltaSeconds) || Speed < 60.f)
 			{
-				MakeWay(*Person, Local, DeltaSeconds);
+				continue;
 			}
-			continue;
+			// No way out between the car and a wall: they go down.
 		}
 		RecentlyHit.Add(Person, Now);
 		AActor* Driver = DriverActor();
@@ -1104,6 +1197,8 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		Info.Direction = Relative.GetSafeNormal();
 		Info.Normal = -Info.Direction;
 		Info.Instigator = Driver;
+		// The story needs them: badly hurt, but nobody loses them by a careless turn of the wheel.
+		Info.bNonLethal = Townsman && Townsman->IsEssential();
 		if (Info.Amount > 1.f)
 		{
 			if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
@@ -1123,6 +1218,9 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 				BreakGlass(0, false);
 			}
 		}
+		const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Person);
+		UE_LOG(LogBCVehicles, Log, TEXT("Hit a person: %s by %s (%s, driver %s), %.1f m/s at %.0f cm from the middle, damage %.0f, health now %.0f, %s"), *GetNameSafe(Person), *GetName(), *Look.Model.ToString(), *GetNameSafe(Driver), Meters, Across,
+			Info.Amount, Fighter ? Fighter->GetHealth() : -1.f, Fighter && Fighter->GetCondition() == EBCCondition::Dead ? TEXT("dead") : TEXT("thrown down"));
 	}
 }
 

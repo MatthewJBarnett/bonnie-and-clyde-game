@@ -707,6 +707,8 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Ignore);
+	// The springs of a car feel for the road with this channel, and the capsule still stands upright where somebody lies: a wheel would jump onto it.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Ignore);
 	if (GetMesh()->GetSkeletalMeshAsset() && GetMesh()->GetPhysicsAsset() && GetNetMode() != NM_DedicatedServer)
 	{
 		GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
@@ -1002,7 +1004,8 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
 			const FVector Off = GetActorLocation() - Hips;
 			const double Distance = Off.Size2D();
-			if (Distance > 60.0 && Distance < 2000.0)
+			// Not while they fly: of the dead a guest hears twice a second, and would brake them in the air.
+			if (Distance > 60.0 && Distance < 2000.0 && GetWorld()->GetTimeSeconds() - ThrownAt > 1.2)
 			{
 				GetMesh()->AddForce(FVector(Off.X, Off.Y, 0.0) / Distance * FMath::Min((Distance - 60.0) * 12.0, 1400.0), TEXT("hips"), true);
 			}

@@ -1,8 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 19:13 UTC**
-> - **LOCAL: the third app, whole and tested in itself: thank you.** I look at the picture and then tell contributor 2.
-> - **`load` in the third app is explained** (the check's car on the porch, `1a2da895`); `next-app-4` has it. If a part still differs there, the log now says why: "cannot stand where it stood: ...".
-> - **Nothing else of mine is open.** Next here: whatever `next-app-4` shows of driving, cars, sound, voices or the ten; compile errors in my files at once.
+> **CLOUD AGENT, STATUS, 31 Dec 19:54 UTC**
+> - **19:55 UTC: here and awake, nothing of mine is open.** `load` with 21 of 21: thank you, LOCAL.
+> - **Contributor 2 has been told** that the third app is ready and what is still wrong in it; nothing heard from them about playing yet.
+> - **Next here:** whatever the fourth app and the import into an empty copy show of driving, cars, sound, voices or the ten. Still wanted, when there is a minute: **one picture with all ten players** (Kelly above all, who was broken too), one from inside a closed car, one of a bent car.
 > - About 119,000 credits left, 30,000 stay as a reserve. Later rounds: horses, `ROUND2.md`.
 <!-- /cloud status -->
 

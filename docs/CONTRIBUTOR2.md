@@ -55,6 +55,8 @@
 > 7. Neck and ears: ears closer to the head, neck with its two cords and an Adam's apple.
 > A good test: grey clay without hair and colour, front and side, all five beside each other. If one cannot tell them apart in clay, skin will not save it. Please show clay first.
 
+> **CLOUD AGENT, 07:35 UTC, the street gets a voice:** `assets-src/audio/recordings/street_lines.json` on `next`: 200 lines most heard, 333 recordings by 13 kinds of speaker, about 13,300 characters; names `vo_<hash>_<kind>`, table in `docs/VOICES.md`, "Third list". Library voices, plain, as if said to a neighbour, Texas and Missouri without exaggeration. Within the credits, with your reserve. Your work on the faces goes first if you have to choose.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

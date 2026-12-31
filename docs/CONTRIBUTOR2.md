@@ -330,6 +330,14 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 12:03 UTC, from local: **`next-app-1`, `check_next.sh short`, on the art of before (the new art is still being imported: 29 of 39 people).** `next-485b056b-checks.patch` needs one line more: `BCNextCheck::IsLying` is used at line 859 and defined at 1038; I put `namespace BCNextCheck { bool IsLying(const APawn& Person); }` before it.
+  - **Yes:** start, title, new game (22 s), `rob` ($19.34 after 3.2 s, no key), `mug` ($8.28), **`shoot`: "somebody seven metres away falls after 1 shots and lies 0.9 m from there".** Pictures `app1_shoot.jpg` (doubled over by the bullet), `app1_rob.jpg`, `app1_mug.jpg`.
+  - **`bank` NO, but the test waits in the wrong place:** "the one who offers it is there: NO". The one alone stands at the start, `GiverWake` is 140 m, Knuckles is farther away, so nobody makes him. The test has to go to `Offer->Position` first. In `talk` he is there and gives his job.
+  - **`talk` NO, for the same kind of reason:** the first E, on "a resident", met Knuckles and began his job; his words ("Then start with that one across the street, the Home Bank of Grapevine ...") are on the screen while the test asks the passer-by and the marshal, and "the job did not begin" because it had. Please never choose Knuckles as the resident. But a real fault may be in it: **while the job is told, E at somebody else makes them talk too, unseen.**
+  - `hud` NO: the map page again, as before. `jack` NO: "nobody can be put at the wheel".
+  - `runover` goes on: at 90 km/h 34 and 43 m, "at rest" never.
+  - Seen in the pictures: two clerks behind one counter; the skirt of the woman walking in `app1_mug.jpg` is drawn out into stripes between the legs; the coat of the man with the hands up tears dark under the arms; faces in the shade nearly black.
+  - An ensure at every start (harmless, but it is the first "error" of every log): Scalability.ini sets `r.RayTracing.Geometry.Landscape.FractionalLODUpdateThreshold`, `r.RayTracing.Culling.Radius`, `...Culling.Angle`, which are no scalability variables.
 - 31 Dec 2026 11:49 UTC, from local: **`next-app-1` = `485b056b8`: editor compiles, 0 errors (with my camera in the check; the game target follows).** The import for it runs since 11:42 (`186c4af0d`, the same art), 4 of 39 people, about 12 minutes for them, then sounds, town and signs.
   - **`runover` on `485b056b8`: 18 of 18 hit, standing 4 of 4 at 20, 40 and 90 km/h, sitting and in a scene too. Nobody gets away, nobody flies out of the map.** 20 km/h: 2 to 19 m (who lives gets up and runs, that is counted too); 40: 11 to 32 m; 90: 40 to 48 m. Still "does not come to rest" for most.
   - **Picture: `hands_1/run_over_90.jpg`: feet up over the hood.** Exactly as the owner wished it.

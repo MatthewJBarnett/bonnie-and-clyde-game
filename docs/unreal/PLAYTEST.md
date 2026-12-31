@@ -3,11 +3,11 @@ The most important page of this project. A point is closed only when a person ha
 
 **The states on 31 December, 17:30 UTC**, against the third state (`next-app-3` = `3ee0134472`) and the reports of the other Mac up to 17:20 UTC. Every point has exactly one of four words:
 
-| Word | Meaning | Points 1 to 79 | E1 to E30 |
+| Word | Meaning | Points 1 to 80 | E1 to E30 |
 |---|---|---|---|
 | **seen** | Proven in the running game. The check or the picture is named | 22 | 3 |
 | **compiled** | In a state that compiles (the second app, or the third state up to `829a2e73`), but nobody has looked | 45 | 21 |
-| **written** | Only in the last commits of the third state, not compiled anywhere | 1 | 0 |
+| **written** | Only in the last commits of the third state, not compiled anywhere, or not in any app yet | 2 | 0 |
 | **open** | Not solved, or only a person can say | 11 | 0 |
 
 **"Seen" is not "closed".** "Second app, 17:20" means `next-app-2` with two patches, tried in the app itself by a test that presses the real keys. The points without that were seen in an older state. The third state hasn't been checked yet, so there each of them has to be looked at again. No person has played any of them. Pictures: `docs/unreal/shots/hands_1` and `hands_2` on `main`.
@@ -114,6 +114,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 77 | Whoever puts the hands up is mostly not arrested by anybody: after 15 s one is only moved, and the police often need longer to come | police | **seen**: `arrest`, second app, 17:20 (`hands_2/app2_arrest.jpg`): handcuffs after 13 and 19 s. In the third state the officer takes your arm |
 | 78 | Stars went out 0.4 s after they came when no officer had seen one yet, so nobody chased a robber | police | **seen**: `bank`, second app, 17:20: the police come and can be shaken off, five times |
 | 79 | A button pressed while a page is still closing does nothing until it is pressed again (seen when aiming at the guard) | controls | **written**: still wrong in the second app: the right button held while a page closes is lost (`bank`, 15:46). Mended in the last commit of the third state |
+| 80 | Bonnie, Kelly and Hamer have no body in the second app and in the third state: only a hat stands in the street (18:16) | people | **written**: the import made only one part of them. The mending is tried on the other Mac, but no app has it yet. To check: all ten players in one picture, and Bonnie first in the bank |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

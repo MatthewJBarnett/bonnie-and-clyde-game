@@ -1,11 +1,13 @@
 # Good morning
+**Please don't play the app that lies ready now, the second version.** Bonnie, Kelly and Hamer have no body in it: you only see a hat. We have found the cause and mended it, and a new app is being made. *(open: when it is ready.)*
+
 December 31, 2026, for both of you. Written at 7:30 a.m. in Hawaii. *(open)*: not known yet.
 
-**The second version is ready and has replaced the first.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (14 GB). **Always open it with a double-click.** Opened like that, it didn't crash in any test. The first version sometimes crashed at once when it was started in another way, and we don't know yet whether this one does.
+**The second version has replaced the first, but please wait for the next one.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (14 GB). **Always open it with a double-click.** Opened like that, it didn't crash in any test. The first version sometimes crashed at once when it was started in another way, and we don't know yet whether this one does.
 
-**For the other Mac:** pass the app on. The steps are at the end of this page. *(open: nobody has tried that yet. "Get the game", which downloads and builds it there, is a second way, but it isn't ready.)*
+**For the other Mac:** pass the new app on when it is ready, not this one. The steps are at the end of this page. *(open: nobody has tried that yet. "Get the game", which downloads and builds it there, is a second way, but it isn't ready.)*
 
-**It still has faults, and a third version is being made.** If you want to try this one, play for [ten minutes](unreal/FIVE-MINUTES.md), but leave out numbers 1 and 8: they are for the third version.
+**When the new app is ready**, play for [ten minutes](unreal/FIVE-MINUTES.md).
 
 **So far only a test has played it. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 
@@ -25,6 +27,7 @@ All of this was tried in the app itself.
 - **The HUD:** a map, a compass, one short goal, and your gun and its bullets.
 
 ## What is wrong with it
+- **Bonnie, Kelly and Hamer have no body.** You only see a hat.
 - **Saying hello can go wrong.** Somebody in the street may answer as if you were a burglar: "Who's there? Stop right there!" Then the screen says "Get away", though you did nothing.
 - **If you talk to the same person again, there may be no answer**, although the button says "Talk".
 - **The page of the store is headed "grapevine_store"** instead of "Grapevine General Store".
@@ -80,4 +83,4 @@ If macOS says that the app **is damaged**, it broke on the way. Please send the 
 - *(open: what the tests of this version find.)*
 - Nobody has listened to the voices, the cars and the music yet. *(check)*
 
-**If this version isn't ready or fails its tests, the second one stays**, and everything above this draft stays true.
+**If this version isn't ready or fails its tests, the second one is made anew with whole people.** Until then there is no app to play.

@@ -122,7 +122,7 @@ const five=mission('five_dollars','Five Dollars a Side',[1932,9,12],'lila_fontai
  st('escape','Get the contract out of the hotel, and lose anybody who follows you',{heatBelow:1,heat:1.5,music:'chase'}),
  jump('home'),
  lab('wax'),
- st('deliver','Drive to the Jazz Hall carefully. The wax masters break easily',{item:'wax_box',at:'dallas_jazz',timeLimit:240,music:'chase',spawn:[thing('wax_box',inn('dallas_hotel',2,-3,{level:'top'}),'Six wax masters')],
+ st('deliver','Drive to the Jazz Hall carefully. The wax masters break easily',{item:'wax_box',at:'dallas_jazz',timeLimit:240,failMessage:'The wax masters got warm on the way, and the songs on them are lost.',music:'chase',spawn:[thing('wax_box',inn('dallas_hotel',2,-3,{level:'top'}),'Six wax masters')],
   say:`clyde: What happens if they get warm?
   > any
   bonnie: The wax melts, and then the songs are gone. So drive fast, but carefully.
@@ -179,7 +179,7 @@ const labels=mission('labels','Nine Thousand Labels',[1932,12,19],'deacon_shaw',
  lab('deacon'),
  use(inn('dallas_jazz',-4,0),'Set the type','Print five hundred labels for the Deacon',{hold:5,say:`sylvester: What name should I print, Deacon?
   deacon_shaw: "R. Shaw", please. That's how I signed it in 1922.`}),
- st('race','You are late. Get the truck back to the market before the train crew comes',{checkpoints:[road('dallas_pawn'),road('dallas_hotel'),road('dallas_market',22)],laps:1,rivals:[],timeLimit:150,...cp,music:'chase',spawn:[car('regent','truck_flatbed','dallas_jazz',10,{color:0x6b1f2a})]}),
+ st('race','You are late. Get the truck back to the market before the train crew comes',{checkpoints:[road('dallas_pawn'),road('dallas_hotel'),road('dallas_market',22)],laps:1,rivals:[],timeLimit:150,failMessage:'The train crew came to the market, and the truck was not there.',...cp,music:'chase',spawn:[car('regent','truck_flatbed','dallas_jazz',10,{color:0x6b1f2a})]}),
  jump('back'),
  lab('finish'),
  st('deliver','Put the truck back where it was',{vehicle:'regent',at:road('dallas_market',22),...cp}),
@@ -221,7 +221,7 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
   > any
   > kelly: Through a telephone line. There's one along the road. We climb up a pole and connect our wire to it.`}),
  st('enter','Get Ruthanne, her mother and the band into the bus outside',{vehicle:'bus',spawn:[car('bus','bus','dallas_jazz',14),ped('mother','woman_town','Mrs. Poole',front('dallas_jazz',4,4),'follow',{essential:true}),who('deacon_shaw',front('dallas_jazz',6,4))]}),
- st('deliver','Drive south to Pearl\'s. The whole audience is following you in their cars',{vehicle:'bus',at:'juke_joint',timeLimit:330,...cp,music:'speakeasy',failIf:[{vehicleDestroyed:'bus'}],spawn:[who('pearl_washington',front('juke_joint',1,3))],
+ st('deliver','Drive south to Pearl\'s. The whole audience is following you in their cars',{vehicle:'bus',at:'juke_joint',timeLimit:330,failMessage:'You took too long. The audience has turned round and gone home.',...cp,music:'speakeasy',failIf:[{vehicleDestroyed:'bus'}],spawn:[who('pearl_washington',front('juke_joint',1,3))],
   say:`deacon_shaw: There are sixty cars behind us. The whole audience is coming.
   ruthanne: Which half? The white people or the black people?
   deacon_shaw: All of them.`}),
@@ -435,7 +435,7 @@ const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas
   hazel_quinn: I'll play the music. When I stop, you have to be gone.`,{...cp,hour:20}),
  st('minigame','You are in the box. Find the catch before the music stops',{game:'lockpick',opts:{difficulty:3,label:'The Bascombe Cabinet'},say:`orsini: And now, ladies and gentlemen, the magic box!
   Man in the gallery: We can't hear you!`}),
- go(roof('dallas_theatre',-3,-2),5,'Go through the trap door and up the back stairs to the balcony. A woman in a black veil is sitting there',{onFoot:true,timeLimit:80,music:'tension',spawn:[soul('lottie','woman_town','Lady in a black veil',roof('dallas_theatre',-4,-3),'sit')]}),
+ go(roof('dallas_theatre',-3,-2),5,'Go through the trap door and up the back stairs to the balcony. A woman in a black veil is sitting there',{onFoot:true,timeLimit:80,failMessage:'The woman in the black veil has left the balcony.',music:'tension',spawn:[soul('lottie','woman_town','Lady in a black veil',roof('dallas_theatre',-4,-3),'sit')]}),
  talk('lottie',`lottie: You were nine seconds late, because you breathed in. But you got out. That was good, for the first time.
   clyde: You're Lottie Bascombe. Everybody thinks that you're dead. They want to arrest Orsini for it.
   > any
@@ -729,10 +729,10 @@ const hat=mission('hat','The Same Hat',[1933,6,2],'opal_reeves','dallas_paper',
   ['plate','Take only the photograph of the Delk room. That saves him, and nobody learns about the other ten','plate','show_hat_one',{sympathy:2}],
   ['all','Take all eleven, and make Kettering confess. All the cases will be opened again','all','show_hat_all',{sympathy:3}]]),
  lab('plate'),
- st('race','Bring the photograph to Eastham prison before midnight',{checkpoints:[road('dallas_station'),road('huntsville_diner'),road('eastham_farm',-30)],laps:1,rivals:[],timeLimit:200,music:'chase',hour:23,...cp}),
+ st('race','Bring the photograph to Eastham prison before midnight',{checkpoints:[road('dallas_station'),road('huntsville_diner'),road('eastham_farm',-30)],laps:1,rivals:[],timeLimit:200,failMessage:'It is past midnight, and Joe Delk has been executed.',music:'chase',hour:23,...cp}),
  jump('gate'),
  lab('all'),
- st('deliver','Bring Kettering and his photographs to Eastham prison before midnight',{ped:'kettering',at:road('eastham_farm',-30),timeLimit:210,music:'chase',hour:23,...cp,failIf:[{dead:'kettering'}],say:`kettering: Will I go to prison for this?
+ st('deliver','Bring Kettering and his photographs to Eastham prison before midnight',{ped:'kettering',at:road('eastham_farm',-30),timeLimit:210,failMessage:'It is past midnight, and Joe Delk has been executed.',music:'chase',hour:23,...cp,failIf:[{dead:'kettering'}],say:`kettering: Will I go to prison for this?
   clyde: Maybe. But Joe Delk won't die for it.
   > any`}),
  lab('gate'),
@@ -793,7 +793,7 @@ const circus=mission('carnival','One Night Only',[1933,8,19],'augusta_bell','gho
  use(open('relief_camp',34,26),'Pull the rope','Everybody takes a rope. Put the tent up before the wind gets stronger',{hold:7,hour:18,weather:'windy',spawn:[who('augusta_bell',open('relief_camp',30,28)),soul('ivan','worker','Ivan the Terrible',open('relief_camp',36,30),'work'),soul('magda','woman_town','Magda Kuhn',open('relief_camp',32,32)),who('june_hadley',open('relief_camp',24,24)),ped('camp','farmer','Camp family',open('relief_camp',22,30),'idle',{count:8,spread:7})],
   say:`augusta_bell: Pull! All together! Pull!
   june_hadley: Some of these people have been in bed for a month. Look at them. They all want to help.`}),
- st('rescue','A rope has come loose, and Magda is on the wire. Stand underneath and catch her if she falls',{key:'magda',at:open('relief_camp',34,30),timeLimit:45,onFoot:true,...cp,music:'tension',failIf:[{dead:'magda'}],say:`magda: Don't shout, please. I have to concentrate.
+ st('rescue','A rope has come loose, and Magda is on the wire. Stand underneath and catch her if she falls',{key:'magda',at:open('relief_camp',34,30),timeLimit:45,failMessage:'Magda fell, and nobody was there to catch her.',onFoot:true,...cp,music:'tension',failIf:[{dead:'magda'}],say:`magda: Don't shout, please. I have to concentrate.
   ivan: I've got the pole! I'm holding it! Take your time, Magda!`}),
  talk('bannerman',`bannerman: Good evening, Augusta. I'm still your partner, so half of tonight's money is mine. And half of the organ. I've brought a deputy with me.
   augusta_bell: Clarence Bannerman! You stole the wages of forty people in Amarillo!

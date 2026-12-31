@@ -265,7 +265,7 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
   cap_purdy: I haven't done this for ten years. Stand clear of the doors, please. All aboard.
   gus_halloran: Louder, Cap!
   cap_purdy: All aboard!`}),
- st('race','Crewe\'s detectives want to wreck this train too. Get to the switch at Stringtown before the train does',{checkpoints:[road('dallas_theatre',20),road('love_field'),road('state_line_store'),road('stringtown_dance',-20)],laps:1,rivals:[],timeLimit:260,train:{roll:['dallas_station','stringtown_dance']},music:'chase'}),
+ st('race','Crewe\'s detectives want to wreck this train too. Get to the switch at Stringtown before the train does',{checkpoints:[road('dallas_theatre',20),road('love_field'),road('state_line_store'),road('stringtown_dance',-20)],laps:1,rivals:[],timeLimit:260,failMessage:'The train reached the switch before you did.',train:{roll:['dallas_station','stringtown_dance']},music:'chase'}),
  st('eliminate','Two men are at the switch with a key. Knock them down, without guns',{keys:['switch_a','switch_b'],...cp,
   spawn:[foe('switch_a','Railroad detective',open('stringtown_dance',-26,36),'bat'),foe('switch_b','Railroad detective',open('stringtown_dance',-22,40),'fists')],say:`bonnie: They're trying to turn our train onto the wrong track. The same trick as ten years ago.
    > dillinger: They're trying to turn our train onto the wrong track. The same trick as ten years ago.`}),
@@ -500,12 +500,12 @@ const ghost=mission('ghost','The Ghost Gave Notice',[1933,1,14],'lena_ostrander'
  lab('pell'),lab('roof'),
  talk('prudence_tuttle',`prudence_tuttle: He walks in his sleep. Mr. Crane makes him sell the farmers' land, and he can't forget it. I follow him at night so that he doesn't hurt himself. Where is he now?
   lena_ostrander: The door to the roof is open, and there's a dust storm coming. He's gone up there!`,{weather:'duststorm'}),
- go(roof('boise_hotel',-4,-3),6,'Get to the roof of the hotel before Mr. Pell reaches the edge',{...cp,timeLimit:90,onFoot:true,music:'tension',spawn:[who('horace_pell',roof('boise_hotel',4,4),{behavior:'scripted'})]}),
+ go(roof('boise_hotel',-4,-3),6,'Get to the roof of the hotel before Mr. Pell reaches the edge',{...cp,timeLimit:90,failMessage:'You were too late. Mr. Pell walked off the edge of the roof in his sleep.',onFoot:true,music:'tension',spawn:[who('horace_pell',roof('boise_hotel',4,4),{behavior:'scripted'})]}),
  pick('Mr. Pell is standing at the edge of the roof, asleep. "Lot forty-three," he says. "What am I bid?" How do you get him down?',[
   ['wake','Shout his name','wake','mys_ghost_woke'],
   ['bid','Play along. Bid ten dollars, and tell him to come and get it','bid',null,{sympathy:2}]],{timeLimit:20}),
  lab('wake'),
- st('rescue','You woke him, and he is about to fall. Get hold of him',{key:'horace_pell',at:roof('boise_hotel',-4,-3),timeLimit:40,onFoot:true,say:`horace_pell: Where am I? Oh God. Don't let go of me!`}),
+ st('rescue','You woke him, and he is about to fall. Get hold of him',{key:'horace_pell',at:roof('boise_hotel',-4,-3),timeLimit:40,failMessage:'Nobody got hold of Mr. Pell in time, and he fell.',onFoot:true,say:`horace_pell: Where am I? Oh God. Don't let go of me!`}),
  jump('down'),
  lab('bid'),
  st('escort','Keep bidding, and lead him back to the stairs',{key:'horace_pell',at:roof('boise_hotel',-4,-3),say:`horace_pell: I have ten dollars. Do I hear fifteen?

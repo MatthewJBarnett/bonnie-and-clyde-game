@@ -812,7 +812,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
       > nelson: Mine, now. Put your hands up.
       > st_clair: Yes. Their names are on the envelopes.
     frye: (getting under the counter) I'm under the counter! Please don't shoot this way!`}),
-  st('rob',{at:KIL,min:900,objective:'Take the payroll. Two minutes, by the clock over the door',timeLimit:150,failIf:[{dead:'frye'}],onDone:{heat:2,flags:{kb_have:true}}}),
+  st('rob',{at:KIL,min:900,objective:'Take the payroll. Two minutes, by the clock over the door',timeLimit:150,failMessage:'You stayed too long. The police are outside the bank.',failIf:[{dead:'frye'}],onDone:{heat:2,flags:{kb_have:true}}}),
   jump('k_choice'),
   label('k_pay'),
   use(I(KIL,0,-3),'Put on the eyeshade','Take Mr. Frye\'s place at the window',{onFoot:true,hold:2,music:'tension',spawn:[ped('calvin_line','worker',I(KIL,0,3),{name:'Man in the line',faction:'civilian',essential:true,behavior:'idle'})],say:`bonnie: Mr. Frye, you look sick. Go and lie down, and let me take the window.
@@ -976,7 +976,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
 
   label('j_quick'),
   st('hold_up',{key:'jguard',objective:'Disarm the guard',music:'shootout',failIf:[{dead:'effie'}],say:`effie: So this is a robbery. Please don't shoot, he won't fight you.`}),
-  st('rob',{at:JOP,min:610,objective:'Three minutes. Get the bags from behind window two',timeLimit:180,failIf:[{dead:'effie'}],say:`effie: (quietly) The small bag is under my desk. Point the gun at me, so it looks right.`,onDone:{heat:2}}),
+  st('rob',{at:JOP,min:610,objective:'Three minutes. Get the bags from behind window two',timeLimit:180,failMessage:'You stayed too long. The police are outside the bank.',failIf:[{dead:'effie'}],say:`effie: (quietly) The small bag is under my desk. Point the gun at me, so it looks right.`,onDone:{heat:2}}),
   jump('j_bags'),
 
   label('j_lunch'),
@@ -1052,7 +1052,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
       > any`,onDone:{heat:-1}})]]],
    [go(R(JOP,60),'Get by on the sidewalk and leave the wrecker in the road',{inVehicle:true,say:`clyde: Watch out for the barber pole!
       > any`,onDone:{heat:-1}})]),
-  go(LINE,'Run for the Oklahoma line, past the mine',{inVehicle:true,timeLimit:150,checkpoint:true,say:`bonnie: What happens when we reach the state line?
+  go(LINE,'Run for the Oklahoma line, past the mine',{inVehicle:true,timeLimit:150,failMessage:'The police closed the road before you reached the state line.',checkpoint:true,say:`bonnie: What happens when we reach the state line?
       > any
     clyde: They have to stop. They're Missouri police, and that's Oklahoma.
       > any`}),

@@ -5863,6 +5863,7 @@
     "min": 900,
     "objective": "Take the payroll. Two minutes, by the clock over the door",
     "timeLimit": 150,
+    "failMessage": "You stayed too long. The police are outside the bank.",
     "failIf": [
      {
       "dead": "frye"
@@ -7361,6 +7362,7 @@
     "min": 610,
     "objective": "Three minutes. Get the bags from behind window two",
     "timeLimit": 180,
+    "failMessage": "You stayed too long. The police are outside the bank.",
     "failIf": [
      {
       "dead": "effie"
@@ -8068,6 +8070,7 @@
     "radius": 14,
     "inVehicle": true,
     "timeLimit": 150,
+    "failMessage": "The police closed the road before you reached the state line.",
     "checkpoint": true,
     "say": [
      [
@@ -75106,6 +75109,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 260,
+    "failMessage": "The train reached the switch before you did.",
     "train": {
      "roll": [
       "dallas_station",
@@ -77686,6 +77690,7 @@
     "radius": 6,
     "checkpoint": true,
     "timeLimit": 90,
+    "failMessage": "You were too late. Mr. Pell walked off the edge of the roof in his sleep.",
     "onFoot": true,
     "music": "tension",
     "spawn": [
@@ -77747,6 +77752,7 @@
      "layer": "roof"
     },
     "timeLimit": 40,
+    "failMessage": "Nobody got hold of Mr. Pell in time, and he fell.",
     "onFoot": true,
     "say": [
      [
@@ -103425,6 +103431,7 @@
     "item": "wax_box",
     "at": "dallas_jazz",
     "timeLimit": 240,
+    "failMessage": "The wax masters got warm on the way, and the songs on them are lost.",
     "music": "chase",
     "spawn": [
      {
@@ -104051,6 +104058,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 150,
+    "failMessage": "The train crew came to the market, and the truck was not there.",
     "checkpoint": true,
     "music": "chase",
     "spawn": [
@@ -104448,6 +104456,7 @@
     "vehicle": "bus",
     "at": "juke_joint",
     "timeLimit": 330,
+    "failMessage": "You took too long. The audience has turned round and gone home.",
     "checkpoint": true,
     "music": "speakeasy",
     "failIf": [
@@ -106584,6 +106593,7 @@
     "radius": 5,
     "onFoot": true,
     "timeLimit": 80,
+    "failMessage": "The woman in the black veil has left the balcony.",
     "music": "tension",
     "spawn": [
      {
@@ -109267,6 +109277,7 @@
     "laps": 1,
     "rivals": [],
     "timeLimit": 200,
+    "failMessage": "It is past midnight, and Joe Delk has been executed.",
     "music": "chase",
     "hour": 23,
     "checkpoint": true
@@ -109291,6 +109302,7 @@
      "snap": "road"
     },
     "timeLimit": 210,
+    "failMessage": "It is past midnight, and Joe Delk has been executed.",
     "music": "chase",
     "hour": 23,
     "checkpoint": true,
@@ -109946,6 +109958,7 @@
      "dz": 30
     },
     "timeLimit": 45,
+    "failMessage": "Magda fell, and nobody was there to catch her.",
     "onFoot": true,
     "checkpoint": true,
     "music": "tension",

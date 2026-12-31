@@ -1,7 +1,7 @@
 [
  {
   "id": "enc_green_packard",
-  "title": "Sixty Cents on the Dollar",
+  "title": "The Debt Collector",
   "weight": 14,
   "where": {
    "kind": "town",
@@ -61,28 +61,28 @@
      "dz": 0
     },
     "radius": 6,
-    "objective": "A green Packard has pulled in. A man in grey gloves is polishing its lamp"
+    "objective": "Talk to the man in grey gloves beside the green Packard"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "grey_gloves",
-      "Good day. You were at a house of ours, and you left with more than you brought. It happens."
+      "You robbed one of our places. My employers want sixty cents back out of every dollar you took."
      ],
      [
       "grey_gloves",
-      "We don't telephone anybody. We don't print anything. We write it on a card. Sixty cents on the dollar, and then the card goes in the stove."
+      "We never call the police. If you pay me now, the matter is closed. If you refuse, the two men in my car will see to it."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "He holds out the card. It has been typed, and somebody has checked the sum.",
+    "prompt": "He hands you a typed card with the amount you owe.",
     "options": [
      {
       "id": "pay",
-      "text": "Pay what is on the card",
+      "text": "Pay the amount on the card",
       "goto": "pay_1",
       "effects": {
        "flags": {
@@ -98,7 +98,7 @@
      },
      {
       "id": "no",
-      "text": "Give him the card back",
+      "text": "Refuse to pay",
       "goto": "no_1",
       "effects": {}
      }
@@ -113,11 +113,7 @@
     "lines": [
      [
       "grey_gloves",
-      "Thank you. Whatever you were short of, I will find you for."
-     ],
-     [
-      "grey_gloves",
-      "On Thursdays there is a trio. Come in by the front."
+      "Thank you. That settles it. Nobody of ours will trouble you about this robbery again."
      ]
     ]
    },
@@ -134,11 +130,11 @@
     "lines": [
      [
       "grey_gloves",
-      "Certainly. I like to drive."
+      "You can have a few days. After that I will come and find you."
      ],
      [
       "grey_gloves",
-      "You may also bring it to Mr. Doyle at the gym. He has a tin for it."
+      "If you want to pay sooner, take the money to Mr. Doyle at the gym. He collects for us."
      ]
     ]
    },
@@ -155,11 +151,11 @@
     "lines": [
      [
       "young_man",
-      "Now?"
+      "Do I call the others?"
      ],
      [
       "grey_gloves",
-      "Now."
+      "Yes. They refuse to pay."
      ]
     ]
    },
@@ -169,7 +165,7 @@
      "heavy_a",
      "heavy_b"
     ],
-    "objective": "Two more were sitting in the Packard",
+    "objective": "Fight the two men from the Packard",
     "spawn": [
      {
       "key": "heavy_a",
@@ -206,7 +202,7 @@
     "lines": [
      [
       "grey_gloves",
-      "That was not called for. I will need a new card."
+      "You still owe the money. I will be back for it with more men."
      ]
     ]
    },
@@ -219,7 +215,7 @@
  },
  {
   "id": "enc_hazel_lobby",
-  "title": "The Lobby Upright",
+  "title": "The Lobby Piano",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -268,7 +264,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Someone is playing a piano in an empty picture house",
+    "objective": "Find out who is playing the piano in the closed picture house",
     "onFoot": true
    },
    {
@@ -276,21 +272,21 @@
     "lines": [
      [
       "hazel",
-      "We're shut. Sit down."
+      "The theatre is closed, but you can sit down if you like."
      ],
      [
       "hazel",
-      "This is the bit where the train comes. There's no train now, they put the train on a disc. But I still know where it goes."
+      "I used to play the piano here for the silent pictures. Now the pictures have sound, so they only keep me for the lobby."
      ],
      [
       "hazel",
-      "They've asked for me in Chicago. A house that never bought the speakers. I've had the letter a month."
+      "A theatre in Chicago still wants a pianist. They wrote to me a month ago, and I haven't answered."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "She plays the train again, slower.",
+    "prompt": "What do you say to Hazel?",
     "options": [
      {
       "id": "go",
@@ -307,7 +303,7 @@
      },
      {
       "id": "tuesday",
-      "text": "Ask what happens on Tuesdays",
+      "text": "Ask if someone is keeping her in Dallas",
       "goto": "tuesday_2",
       "effects": {
        "opinion": {
@@ -321,7 +317,7 @@
      },
      {
       "id": "play",
-      "text": "Ask for something with no story in it",
+      "text": "Ask her to play something of her own",
       "goto": "play_2",
       "effects": {
        "opinion": {
@@ -341,11 +337,11 @@
     "lines": [
      [
       "hazel",
-      "It's easy for you. You leave places all the time."
+      "It would be steady work. But there's a man in Dallas I'd have to leave, and we have never even dared to talk to each other."
      ],
      [
       "hazel",
-      "...Do you? Is it easy?"
+      "You're right, though. I'll write to Chicago tonight and take the train."
      ]
     ]
    },
@@ -362,15 +358,15 @@
     "lines": [
      [
       "hazel",
-      "Who told you about Tuesdays?"
+      "Yes. His name is Lonnie Tate. He comes to the pictures every Tuesday."
      ],
      [
       "hazel",
-      "He buys one ticket and tears it himself, as if I couldn't see. He laughs at the sad ones. I play the lobby extra loud, so he'll hear it down the block."
+      "This theatre makes black people sit in the balcony, so he sits up there. When I play in the lobby on Tuesdays I play louder, so that he can hear me from the street."
      ],
      [
       "hazel",
-      "He'll never say. And I can't, not in this town, not for the two of us. You know what they'd do to him."
+      "We can't be seen together in this town. People would beat him or kill him for it. But I don't want to go to Chicago without him, so I'm staying."
      ]
     ]
    },
@@ -389,7 +385,7 @@
     "say": [
      [
       "hazel",
-      "This one hasn't got a picture. I made it out of the bits that were left on the floor."
+      "I wrote this one myself. Nobody has heard it before."
      ]
     ]
    },
@@ -471,28 +467,28 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Lonnie Tate is walking in a circle outside Union Terminal, humming"
+    "objective": "Talk to Lonnie Tate outside Union Terminal"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "lonnie",
-      "I got it written. Four lines. Then I made it three, and now I got it down to one, and I can't say the one."
+      "Hazel Quinn is leaving for Chicago on the 1:10. I love her, and I've never told her. I wrote it in a letter, but now I can't say it."
      ],
      [
       "lonnie",
-      "And there's two policemen by the door. I can't just walk up to her, out here in the daylight. You know I can't."
+      "There are two policemen at the door. If they see a black man walk up to a white woman, they will arrest me or do worse. Will you help me?"
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "She is by the ticket window with one suitcase and a roll of music.",
+    "prompt": "Hazel is at the ticket window with her trunk.",
     "options": [
      {
       "id": "carry",
-      "text": "Carry the one line over to her",
+      "text": "Take Lonnie's message to Hazel",
       "goto": "carry_3",
       "effects": {
        "opinion": {
@@ -503,7 +499,7 @@
      },
      {
       "id": "police",
-      "text": "Give the policemen something else to look at",
+      "text": "Distract the policemen so that Lonnie can talk to her",
       "goto": "police_3",
       "effects": {
        "heat": 1,
@@ -528,18 +524,18 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Take it to Hazel"
+    "objective": "Tell Hazel that Lonnie loves her"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "hazel",
-      "\"I tore them so as I'd have half.\""
+      "Lonnie said that? I've been hoping for two years that he would."
      ],
      [
       "hazel",
-      "Tell him I know. Tell him the address is on the trunk, in letters this high, and I've been standing here turning it so he can read it."
+      "Tell him I love him too. My address in Chicago is painted on this trunk. Ask him to write to me, and to come when he can."
      ]
     ]
    },
@@ -554,18 +550,18 @@
    {
     "type": "interact",
     "key": "trunk",
-    "prompt": "Knock over the luggage barrow",
-    "objective": "Make a noise. A big one",
+    "prompt": "Knock over the trunk",
+    "objective": "Knock over Hazel's trunk to get the policemen's attention",
     "hold": 2
    },
    {
     "type": "escape",
     "heatBelow": 1,
-    "objective": "Lead them well away from the station",
+    "objective": "Lead the police away from the station",
     "say": [
      [
       "lonnie",
-      "Go on, Lonnie. Go on, feet."
+      "They're all running after you! I'm going to talk to her now."
      ]
     ]
    },
@@ -578,7 +574,7 @@
     "lines": [
      [
       "lonnie",
-      "She laughed. In front of everybody. It was Tuesday, did you know that?"
+      "Hazel knows I love her now, and she loves me. I'm going to save up for a ticket to Chicago."
      ]
     ],
     "onDone": {
@@ -592,7 +588,7 @@
  },
  {
   "id": "enc_dunning_watch",
-  "title": "Five Minutes to Six",
+  "title": "One Minute's Start",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -635,7 +631,7 @@
      "dz": 0
     },
     "radius": 5,
-    "objective": "A heavy policeman has stopped with his back to you",
+    "objective": "Talk to the policeman at the shop window",
     "onFoot": true
    },
    {
@@ -643,25 +639,21 @@
     "lines": [
      [
       "dunning",
-      "Don't turn round. I'm looking in this window. That's a good price for a kettle."
+      "I know who you are, so don't turn round. My name is Sergeant Dunning, and I ought to arrest you."
      ],
      [
       "dunning",
-      "Now, I have not seen anybody. But I'm a slow man, and I've got to wind this watch, and when it's wound I'm going to turn round."
-     ],
-     [
-      "dunning",
-      "It takes about a minute. It's an old watch."
+      "But I don't want any shooting in a street full of people. I'm going to wind my watch, and that takes a minute. If you're still here when I'm done, I'll arrest you."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The spring clicks. He is counting under his breath.",
+    "prompt": "Sergeant Dunning is winding his watch.",
     "options": [
      {
       "id": "thanks",
-      "text": "Go, and go quietly",
+      "text": "Leave quietly",
       "goto": "thanks_4",
       "effects": {
        "heat": -1,
@@ -672,7 +664,7 @@
      },
      {
       "id": "name",
-      "text": "Tell him the name of a boy who needs a word before he needs a cell",
+      "text": "Tell him about a local boy who has started stealing",
       "goto": "name_4",
       "effects": {
        "opinion": {
@@ -684,7 +676,7 @@
      },
      {
       "id": "price",
-      "text": "Ask what it would cost to lose the watch",
+      "text": "Offer him a bribe",
       "goto": "price_4",
       "effects": {
        "opinion": {
@@ -708,8 +700,8 @@
     },
     "radius": 18,
     "timeLimit": 60,
-    "failMessage": "He has turned round. He did say.",
-    "objective": "Be out of the street before the watch is wound"
+    "failMessage": "You were still in the street when Sergeant Dunning turned round.",
+    "objective": "Leave the street within one minute"
    },
    {
     "type": "jump",
@@ -724,11 +716,11 @@
     "lines": [
      [
       "dunning",
-      "I know his mother."
+      "I know that boy's mother. I'll go and talk to him tonight, before he does something I have to arrest him for."
      ],
      [
       "dunning",
-      "That's worth another half a minute. Mind that kerb, it's loose."
+      "Thank you for telling me. Leave by the side street. There's no policeman on it."
      ]
     ]
    },
@@ -745,11 +737,11 @@
     "lines": [
      [
       "dunning",
-      "Twenty-six years."
+      "I've been a policeman for twenty-six years, and I've never taken a bribe."
      ],
      [
       "dunning",
-      "That's what it costs. There. It's wound."
+      "I gave you a chance and you insulted me. You're under arrest."
      ]
     ]
    },
@@ -816,7 +808,7 @@
      "dz": 0
     },
     "radius": 4,
-    "objective": "An old conductor is sitting very straight on the platform bench",
+    "objective": "Talk to the old conductor on the platform bench",
     "onFoot": true
    },
    {
@@ -824,21 +816,21 @@
     "lines": [
      [
       "cap",
-      "The Limited is four minutes down. It will be a hot box at Corsicana. In my day we would have made it up on the Hutchins grade."
+      "The Limited from Houston is four minutes late. I was a conductor on that train for forty-one years, and we were seldom late."
      ],
      [
       "cap",
-      "I am meeting my daughter. She wrote that she would be on the 10:05."
+      "I am waiting for my daughter. She wrote to me that she would come on the 10:05."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The letter in his hand has been folded so often it has come apart in four.",
+    "prompt": "The letter in his hand is many years old.",
     "options": [
      {
       "id": "sit",
-      "text": "Sit down and wait with him",
+      "text": "Wait with him",
       "goto": "sit_5",
       "effects": {
        "opinion": {
@@ -849,7 +841,7 @@
      },
      {
       "id": "date",
-      "text": "Ask what year the letter is",
+      "text": "Ask him how old the letter is",
       "goto": "date_5",
       "effects": {
        "opinion": {
@@ -859,7 +851,7 @@
      },
      {
       "id": "coffee",
-      "text": "Bring him a coffee and leave him to it",
+      "text": "Bring him a coffee",
       "goto": "coffee_5",
       "effects": {
        "money": -0.1,
@@ -882,11 +874,11 @@
     "say": [
      [
       "cap",
-      "She has a blue coat. You will know her, she walks as if there were music."
+      "She will be wearing a blue coat. Tell me if you see her before I do."
      ],
      [
       "cap",
-      "There. There is the smoke."
+      "There is the train now."
      ]
     ]
    },
@@ -895,15 +887,15 @@
     "lines": [
      [
       "cap",
-      "No."
+      "Everybody has got off, and she is not here."
      ],
      [
       "cap",
-      "No, there is a good deal of influenza about. She will have stayed over. She is sensible."
+      "She may have caught the influenza that is going round. I expect she has stayed at home."
      ],
      [
       "cap",
-      "You have been very civil. The next is at 10:05. Tomorrow."
+      "Thank you for waiting with me. I will come back tomorrow and meet the 10:05 again."
      ]
     ]
    },
@@ -920,11 +912,11 @@
     "lines": [
      [
       "cap",
-      "I can read a calendar, sir. I ran the Limited forty-one years."
+      "It is from 1918. She fell ill before she could travel, and she died that winter."
      ],
      [
       "cap",
-      "I know precisely what year it is. I also know what time it is. One may go by either."
+      "I know she is not coming. I like to sit here at the time she would have come."
      ]
     ]
    },
@@ -941,7 +933,7 @@
     "lines": [
      [
       "cap",
-      "You are a passenger of the first class. Kindly stand back from the edge."
+      "That is kind of you. It is cold on this platform, and I have been here since eight."
      ]
     ]
    },
@@ -954,7 +946,7 @@
  },
  {
   "id": "enc_sky_cradle",
-  "title": "They Went Bankrupt at Lunch",
+  "title": "Stuck on the Fourth Floor",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -1016,18 +1008,18 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Someone is shouting from very high up. Someone else is shouting back"
+    "objective": "Talk to the man at the winch below the hotel"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "foreman",
-      "That's Leo up there, on the window cradle. Fourth floor. The firm went bankrupt at lunch and everybody was sent home, and they forgot Leo."
+      "Our window cleaner, Leo, is stuck up there on the fourth floor. The firm went bankrupt at lunch and everybody else was sent home."
      ],
      [
       "foreman",
-      "It wants two winches, turned even. If one end goes quicker than the other he'll come down, but he won't come down right."
+      "It takes two people to lower him, one at each winch. We have to turn them evenly, or his platform will tip over."
      ]
     ]
    },
@@ -1035,19 +1027,19 @@
     "type": "interact",
     "key": "winch_a",
     "prompt": "Turn the near winch",
-    "objective": "Lower the cradle a floor. Gently",
+    "objective": "Turn the near winch to lower the platform",
     "hold": 4
    },
    {
     "type": "interact",
     "key": "winch_b",
     "prompt": "Turn the far winch",
-    "objective": "Now the other end. Level him up",
+    "objective": "Turn the far winch to level the platform",
     "hold": 4,
     "say": [
      [
       "foreman",
-      "He says stop! He says there's something he wants to look at!"
+      "Slowly! Leo says it's tipping to the left."
      ]
     ]
    },
@@ -1055,7 +1047,7 @@
     "type": "interact",
     "key": "winch_a",
     "prompt": "Turn the near winch",
-    "objective": "Bring him down to the pavement",
+    "objective": "Turn the near winch again to bring Leo down",
     "hold": 4
    },
    {
@@ -1063,7 +1055,7 @@
     "lines": [
      [
       "foreman",
-      "Leo! Leo, you're down, let go of the rope. Leo, son, open your hands."
+      "You're on the ground, Leo. You can let go of the rope."
      ]
     ]
    },
@@ -1072,7 +1064,7 @@
     "lines": [
      [
       "Leo",
-      "There's a rich fella up in 412. All by himself. He's got big black books all over the bed and he's adding them up and crying. I did his window twice."
+      "Thank you. I saw something strange through the window of room 412. A rich man is alone in there with account books all over the bed, and he's crying."
      ]
     ]
    },
@@ -1081,7 +1073,7 @@
     "lines": [
      [
       "Leo",
-      "Is this the ground? I'm going to stay on it a while."
+      "I don't know who he is. The company that just went broke may be his."
      ]
     ],
     "onDone": {
@@ -1096,7 +1088,7 @@
  },
  {
   "id": "enc_cecil_door",
-  "title": "If You Would Mislay This Gentleman",
+  "title": "The Doorman",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -1158,36 +1150,36 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A drunk in a good suit is shouting at the doorman of the Annex"
+    "objective": "See why a man is shouting at the hotel doorman"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "oilman",
-      "I said fetch it, and I said run! What do they pay you for, buttons?"
+      "I told you to fetch my car, and I told you to run!"
      ],
      [
       "cecil",
-      "Your motor car is four feet to your left, sir."
+      "Your car is right there, sir, four feet to your left."
      ],
      [
       "cecil",
-      "Good afternoon. I hold this door from seven until seven. I may not raise my voice on this step, nor my hand, and the gentleman is aware of it."
+      "This is Mr. Raines. He is drunk, and he does this every week. If I answer him back, the hotel will dismiss me."
      ],
      [
       "cecil",
-      "I should be obliged if you would mislay him."
+      "Could you get him away from my door, please?"
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "Mr. Raines has just flicked a cigar end at nineteen years of brass buttons.",
+    "prompt": "Mr. Raines throws his cigar end at the doorman.",
     "options": [
      {
       "id": "drive",
-      "text": "Offer Mr. Raines a lift",
+      "text": "Offer Mr. Raines a lift, and leave him at the lake",
       "goto": "drive_6",
       "effects": {
        "opinion": {
@@ -1198,7 +1190,7 @@
      },
      {
       "id": "words",
-      "text": "Make him say it again, to you",
+      "text": "Make him apologize",
       "goto": "words_6",
       "effects": {
        "opinion": {
@@ -1208,7 +1200,7 @@
      },
      {
       "id": "pocket",
-      "text": "Help him to his car, and his pocketbook to yours",
+      "text": "Help him into his car and pick his pocket",
       "goto": "pocket_6",
       "effects": {
        "money": 60,
@@ -1227,7 +1219,7 @@
     "type": "escort",
     "key": "oilman",
     "at": "white_rock",
-    "objective": "Drive Mr. Raines somewhere quiet and wet",
+    "objective": "Drive Mr. Raines to White Rock Lake",
     "failIf": [
      {
       "dead": "oilman"
@@ -1236,7 +1228,7 @@
     "say": [
      [
       "oilman",
-      "This isn't the way to my club. Is there a lake at my club?"
+      "This isn't the way to my club. Where are you taking me?"
      ]
     ]
    },
@@ -1245,7 +1237,7 @@
     "lines": [
      [
       "oilman",
-      "You can't leave me here! It's a rowing boat! How do I make it GO?"
+      "You can't leave me out here! It's miles back to town!"
      ]
     ]
    },
@@ -1260,18 +1252,18 @@
    {
     "type": "hold_up",
     "key": "oilman",
-    "objective": "Have a quiet word with Mr. Raines"
+    "objective": "Threaten Mr. Raines until he apologizes"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "oilman",
-      "I didn't... it was a pleasantry. I always joke with the... with this gentleman."
+      "I'm sorry! I only meant it as a joke. I'm sorry, Mr. Monroe."
      ],
      [
       "cecil",
-      "He has picked up the cigar end. I have not seen that before. Thank you."
+      "In nineteen years at this door nobody has ever apologized to me. Thank you."
      ]
     ]
    },
@@ -1286,8 +1278,8 @@
    {
     "type": "interact",
     "key": "oilman",
-    "prompt": "Steady him, all over",
-    "objective": "Assist the gentleman",
+    "prompt": "Take his wallet",
+    "objective": "Take Mr. Raines's wallet while you help him to his car",
     "hold": 3
    },
    {
@@ -1295,11 +1287,11 @@
     "lines": [
      [
       "oilman",
-      "At last, some service!"
+      "At last somebody is helping me. Thank you!"
      ],
      [
       "cecil",
-      "Indeed, sir. I could not have done it better myself, sir."
+      "I saw what you took from him. I will not mention it to anyone."
      ]
     ]
    },
@@ -1312,7 +1304,7 @@
  },
  {
   "id": "enc_phone_rings",
-  "title": "It Is for You",
+  "title": "The Ringing Telephone",
   "weight": 5,
   "where": {
    "kind": "town",
@@ -1351,14 +1343,14 @@
      "dz": 0
     },
     "radius": 5,
-    "objective": "A telephone is ringing in an empty street",
+    "objective": "Go to the ringing telephone booth",
     "onFoot": true
    },
    {
     "type": "interact",
     "key": "booth",
-    "prompt": "Answer it",
-    "objective": "Answer it",
+    "prompt": "Answer the telephone",
+    "objective": "Answer the telephone",
     "hold": 1
    },
    {
@@ -1366,25 +1358,25 @@
     "lines": [
      [
       "Mabel, on the line",
-      "Don't say your name. Don't say anything. I have rung six boxes along that street, and this is the one you were nearest."
+      "Don't say your name, because someone may be listening. I'm an operator at the telephone exchange, and I know who you are."
      ],
      [
       "Mabel, on the line",
-      "There are two cars at the viaduct with their lamps out, and a third behind the levee. They have been told a grey Ford. If you came in a grey Ford I would leave it where it is."
+      "The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They're looking for a grey Ford."
      ],
      [
       "Mabel, on the line",
-      "I am only telling you the time. It is eleven minutes past."
+      "Don't drive over the viaduct tonight. Cross the river on foot, by the Hooverville camp."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The line hums. She is waiting to hear if you are still there.",
+    "prompt": "The operator is still on the line.",
     "options": [
      {
       "id": "heed",
-      "text": "Do as she says. Keep off the viaduct",
+      "text": "Do as she says and keep off the viaduct",
       "goto": "heed_7",
       "effects": {
        "heat": -1
@@ -1392,7 +1384,7 @@
      },
      {
       "id": "why",
-      "text": "Ask her why",
+      "text": "Ask why she is helping you",
       "goto": "why_7",
       "effects": {
        "opinion": {
@@ -1410,7 +1402,7 @@
     "type": "goto",
     "at": "hoover_camp",
     "radius": 40,
-    "objective": "Go down to the river on foot and cross by the camp",
+    "objective": "Cross the river on foot by the camp",
     "onFoot": true
    },
    {
@@ -1426,11 +1418,11 @@
     "lines": [
      [
       "Mabel, on the line",
-      "Because I have sat here nineteen years, and I have put through every call that ever got anybody killed."
+      "I've worked here for nineteen years. I put through the calls when the police set a trap, and then I read in the paper who was killed."
      ],
      [
       "Mabel, on the line",
-      "One gets tired of only ever connecting people. Good night."
+      "I don't want to read that again tomorrow, about you or about them. Please stay away from the viaduct."
      ]
     ]
    },
@@ -1443,7 +1435,7 @@
  },
  {
   "id": "enc_opal_followed",
-  "title": "Do Not Look at the Man with the Umbrella",
+  "title": "The Man with the Umbrella",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -1494,28 +1486,28 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Opal Reeves is walking fast and smiling at nothing"
+    "objective": "Talk to Opal Reeves, who is walking fast"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "opal",
-      "Take my arm. Laugh. Louder, I'm extremely funny."
+      "Take my arm and pretend we're friends. I'm Opal Reeves, I write for the Dispatch, and I'm being followed."
      ],
      [
       "opal",
-      "Umbrella, brown shoes, forty yards. It hasn't rained since the ninth. He's Captain Teller's, and I've got something in my stocking that isn't a leg."
+      "It's the man with the umbrella. He works for Captain Teller of the police. I have a paper that proves Teller's men beat a prisoner, and he wants it back."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The man with the umbrella has stopped to read a notice about hydrants.",
+    "prompt": "The man with the umbrella has stopped forty yards away.",
     "options": [
      {
       "id": "lose",
-      "text": "Walk her there by the alleys and the roofs",
+      "text": "Help her shake him off, then take her to the hotel",
       "goto": "lose_8",
       "effects": {
        "opinion": {
@@ -1525,7 +1517,7 @@
      },
      {
       "id": "ask",
-      "text": "Go back and ask him for the time",
+      "text": "Go back and make him say who pays him",
       "goto": "ask_8",
       "effects": {
        "opinion": {
@@ -1536,7 +1528,7 @@
      },
      {
       "id": "read",
-      "text": "Offer to carry it yourself",
+      "text": "Offer to deliver the paper for her",
       "goto": "read_8",
       "effects": {
        "opinion": {
@@ -1557,12 +1549,12 @@
     "type": "lose",
     "key": "shadow",
     "distance": 120,
-    "objective": "Shake off the umbrella",
+    "objective": "Lose the man with the umbrella",
     "onFoot": true,
     "say": [
      [
       "opal",
-      "I can climb. I had this skirt let out for climbing."
+      "Let's take the alleys. He's slow, and he doesn't know them."
      ]
     ]
    },
@@ -1570,7 +1562,7 @@
     "type": "escort",
     "key": "opal",
     "at": "dallas_hotel",
-    "objective": "See Opal to the Annex",
+    "objective": "Take Opal to the Annex hotel",
     "failIf": [
      {
       "dead": "opal"
@@ -1588,18 +1580,18 @@
    {
     "type": "hold_up",
     "key": "shadow",
-    "objective": "Ask the man with the umbrella what he is paid"
+    "objective": "Threaten the man with the umbrella"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "shadow",
-      "Two dollars a night! And I supply the umbrella!"
+      "Don't hurt me! Captain Teller pays me two dollars a night to follow her!"
      ],
      [
       "opal",
-      "May I quote you? How do you spell your captain?"
+      "I'm going to print that. Here's five dollars for your help."
      ]
     ]
    },
@@ -1616,19 +1608,19 @@
     "lines": [
      [
       "opal",
-      "It's the hospital's copy of a prisoner's chart. He \"fell\". He fell eleven times, on the same stair, and it's a bungalow jail."
+      "Thank you. It's the hospital's record of that prisoner. The police said he fell down the stairs, but that jail has no stairs."
      ],
      [
       "opal",
-      "Slide it under the Dispatch door. If you read it, you'll wish you hadn't."
+      "Push it under the door of the Dispatch. My editor will find it in the morning."
      ]
     ]
    },
    {
     "type": "interact",
     "at": "dallas_paper",
-    "prompt": "Slide it under the door",
-    "objective": "Leave the envelope at the Dispatch",
+    "prompt": "Push the envelope under the door",
+    "objective": "Take the envelope to the Dispatch",
     "hold": 1
    },
    {
@@ -1640,7 +1632,7 @@
  },
  {
   "id": "enc_silver_pram",
-  "title": "Mrs. Whitlock Has No Baby",
+  "title": "Mrs. Whitlock's Baby Carriage",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -1663,7 +1655,7 @@
     "key": "connie",
     "type": "ped",
     "preset": "woman_town",
-    "name": "Veiled lady with a perambulator",
+    "name": "Lady with a baby carriage",
     "behavior": "idle",
     "faction": "civilian",
     "resident": "constance_whitlock",
@@ -1715,32 +1707,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A lady is wheeling a perambulator up Swiss Avenue. It clanks"
+    "objective": "Talk to the lady with the baby carriage"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "connie",
-      "He is asleep. Please don't look at him."
+      "Please don't look inside. The baby is asleep."
      ],
      [
       "connie",
-      "...He is a coffee service. He is eleven pounds, sterling, and he is going to Mr. Adler's. There are two men behind me who have also guessed."
+      "I'm sorry, that isn't true. It's my silver coffee service. I'm taking it to Mr. Adler's pawnshop, because my husband has lost our money."
      ],
      [
       "connie",
-      "I should prefer not to scream. It is the kind of street where they would write it down."
+      "Those two men behind me want to steal it. I don't dare to scream, because then all my neighbors would learn that we are poor."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The two men have stopped when she stopped.",
+    "prompt": "The two men have stopped behind her.",
     "options": [
      {
       "id": "guard",
-      "text": "See her to Deep Ellum",
+      "text": "Walk her to the pawnshop",
       "goto": "guard_9",
       "effects": {
        "money": 20,
@@ -1752,7 +1744,7 @@
      },
      {
       "id": "swap",
-      "text": "Take the pram, and let the men follow you",
+      "text": "Take the carriage yourself, so that the men follow you",
       "goto": "swap_9",
       "effects": {
        "opinion": {
@@ -1762,7 +1754,7 @@
      },
      {
       "id": "rob",
-      "text": "Relieve her of the coffee service",
+      "text": "Rob her of the silver",
       "goto": "rob_9",
       "effects": {
        "money": 85,
@@ -1781,7 +1773,7 @@
    {
     "type": "hold_up",
     "key": "lout_a",
-    "objective": "Discourage the men behind her"
+    "objective": "Scare off the men who are following her"
    },
    {
     "type": "escort",
@@ -1796,7 +1788,7 @@
     "say": [
      [
       "connie",
-      "I was brought up in Waco. I could have hit one of them with the pot. It is simply that one gets out of the way of it."
+      "I come at night so that nobody I know will see me. Nobody at home knows either, only the cook."
      ]
     ]
    },
@@ -1805,7 +1797,7 @@
     "lines": [
      [
       "connie",
-      "Twenty dollars. I have entered you in the household accounts as \"nursemaid\"."
+      "Mr. Adler paid me well for it. Please take twenty dollars. I would have lost everything without you."
      ]
     ]
    },
@@ -1820,8 +1812,8 @@
    {
     "type": "interact",
     "key": "pram",
-    "prompt": "Take the handle",
-    "objective": "Wheel the pram the other way",
+    "prompt": "Take the baby carriage",
+    "objective": "Push the baby carriage away from Mrs. Whitlock",
     "hold": 1
    },
    {
@@ -1830,7 +1822,7 @@
      "thief_a",
      "thief_b"
     ],
-    "objective": "They have followed the clank into the dark",
+    "objective": "Fight the two men who followed you",
     "spawn": [
      {
       "key": "thief_a",
@@ -1867,7 +1859,7 @@
     "lines": [
      [
       "connie",
-      "You rocked it. I saw you. You were rocking it."
+      "You got rid of them, and the silver is all here. I can go on to Mr. Adler by myself now. Thank you."
      ]
     ]
    },
@@ -1882,8 +1874,8 @@
    {
     "type": "interact",
     "key": "pram",
-    "prompt": "Lift the blanket",
-    "objective": "Take the silver",
+    "prompt": "Take the silver",
+    "objective": "Take the silver out of the carriage",
     "hold": 2
    },
    {
@@ -1891,11 +1883,11 @@
     "lines": [
      [
       "connie",
-      "I had meant it for the cook's wages."
+      "Please don't. I was going to pay our cook with that money. She has worked for us for nine years."
      ],
      [
       "connie",
-      "Nine years. You may tell her, if you see her. I shall not be able to."
+      "Now I will have to tell her that I can't pay her."
      ]
     ]
    },
@@ -1908,7 +1900,7 @@
  },
  {
   "id": "enc_ice_wagon",
-  "title": "The Ice Is Getting Away",
+  "title": "The Runaway Ice Wagon",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -1957,7 +1949,7 @@
     "key": "nobody",
     "type": "ped",
     "preset": "worker",
-    "name": "The ice man's nephew, holding on",
+    "name": "The ice man's nephew",
     "at": {
      "spawn": "iceman",
      "dx": 21,
@@ -1978,11 +1970,11 @@
      "dallas_hotel",
      "dallas_market"
     ],
-    "objective": "An ice wagon has bolted with a man on it. Catch it",
+    "objective": "Catch the runaway ice wagon. There is a man on it",
     "say": [
      [
       "iceman",
-      "Whoa, Dolores! DOLORES!"
+      "Stop my horse! My nephew's still on the wagon!"
      ]
     ]
    },
@@ -1994,7 +1986,7 @@
      "dx": 6,
      "dz": 5
     },
-    "objective": "Lift the nephew down",
+    "objective": "Help the nephew down from the wagon",
     "spawn": [
      {
       "key": "iceman",
@@ -2016,21 +2008,21 @@
     "lines": [
      [
       "iceman",
-      "She's sixteen, she hasn't run since the Armistice! It was a paper bag!"
+      "Thank you! A paper bag blew under her nose and she bolted. She's never done that before."
      ],
      [
       "iceman",
-      "Four hundred pounds of ice, and it's ninety-nine in the shade, and it's all over the street."
+      "But there's four hundred pounds of ice in the street, and it's melting. I can't sell it now."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "People have come out on the steps. Nobody is quite asking.",
+    "prompt": "People have come out of their houses. They are looking at the ice.",
     "options": [
      {
       "id": "share",
-      "text": "Shout that it is free",
+      "text": "Tell them the ice is free",
       "goto": "share_10",
       "effects": {
        "sympathy": 3
@@ -2038,7 +2030,7 @@
      },
      {
       "id": "pay",
-      "text": "Pay the man for the load, then shout that it is free",
+      "text": "Pay the ice man for the load, then give it away",
       "goto": "pay_10",
       "effects": {
        "money": -8,
@@ -2047,7 +2039,7 @@
      },
      {
       "id": "load",
-      "text": "Help him save what he can",
+      "text": "Help him save the big blocks",
       "goto": "load_10",
       "effects": {
        "money": 3,
@@ -2064,7 +2056,7 @@
     "type": "interact",
     "key": "wagon",
     "prompt": "Hand out ice",
-    "objective": "Break it up and pass it down",
+    "objective": "Break up the ice and hand it out",
     "hold": 5
    },
    {
@@ -2072,7 +2064,7 @@
     "lines": [
      [
       "iceman",
-      "Well, it's no use to me as water. Go on! Ladies first! Put it down his neck, ma'am, I would!"
+      "Go on, take it! It'll only melt. Bring a bucket if you've got one!"
      ]
     ]
    },
@@ -2088,7 +2080,7 @@
     "type": "interact",
     "key": "wagon",
     "prompt": "Hand out ice",
-    "objective": "Break it up and pass it down",
+    "objective": "Break up the ice and hand it out",
     "hold": 5
    },
    {
@@ -2096,7 +2088,7 @@
     "lines": [
      [
       "iceman",
-      "Look at that. There's an old fella over there with his hat full of it, just sat there, wearing it."
+      "That covers the whole load, thank you. Most of these people haven't been able to buy ice all summer."
      ]
     ]
    },
@@ -2111,8 +2103,8 @@
    {
     "type": "interact",
     "key": "wagon",
-    "prompt": "Load the blocks back",
-    "objective": "Get the big blocks under the sacking",
+    "prompt": "Load the ice",
+    "objective": "Put the big blocks back on the wagon",
     "hold": 5
    },
    {
@@ -2120,7 +2112,7 @@
     "lines": [
      [
       "iceman",
-      "Dolores says she's sorry. She isn't. Look at her."
+      "We saved about half of it. Here's three dollars for your trouble."
      ]
     ]
    },
@@ -2133,7 +2125,7 @@
  },
  {
   "id": "enc_deacon_dawn",
-  "title": "The Same Eight Bars",
+  "title": "Deacon's Song",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -2166,7 +2158,7 @@
     "key": "drunk",
     "type": "ped",
     "preset": "man_town",
-    "name": "Man with a wireless",
+    "name": "Man with a radio",
     "at": {
      "spawn": "deacon",
      "dx": 4,
@@ -2185,32 +2177,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A saxophone on the fire escape, and a wireless in the window below"
+    "objective": "Find the saxophone player on the fire escape"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "drunk",
-      "That's him! That's the tune off the radio! He's copying it, and he's doing it slow!"
+      "That man's playing the tune that was just on my radio! He's stealing it!"
      ],
      [
       "deacon",
-      "Brother, I am not copying it."
+      "I am not stealing it, brother. I wrote that song."
      ],
      [
       "deacon",
-      "I sold that song in 1922 for nine dollars. I had not eaten since the Sunday. The gentleman who bought it added a banjo."
+      "In 1922 I was hungry, and I sold it to a bandleader for nine dollars. He put his own name on it, and now it is on the radio every night."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "He has a second mouthpiece in his pocket, and has seen you looking.",
+    "prompt": "Deacon Shaw is holding out a second saxophone.",
     "options": [
      {
       "id": "play",
-      "text": "Play it with him, the way it was written",
+      "text": "Play the song with him",
       "goto": "play_11",
       "effects": {
        "opinion": {
@@ -2221,7 +2213,7 @@
      },
      {
       "id": "sign",
-      "text": "Make the man with the wireless say whose song it is",
+      "text": "Make the man with the radio apologize",
       "goto": "sign_11",
       "effects": {
        "opinion": {
@@ -2231,7 +2223,7 @@
      },
      {
       "id": "nine",
-      "text": "Give him nine dollars",
+      "text": "Give Deacon nine dollars, the price he sold it for",
       "goto": "nine_11",
       "effects": {
        "money": -9,
@@ -2257,14 +2249,14 @@
      "song": "deep_ellum_lament",
      "difficulty": 1
     },
-    "objective": "Play the second part"
+    "objective": "Play the second part with Deacon"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "deacon",
-      "Now that is how it goes. It was a hymn, you see. It was always a hymn. It just stayed out late."
+      "That is how I wrote it. I made it as a slow hymn, and the band on the radio plays it too fast."
      ]
     ]
    },
@@ -2279,14 +2271,14 @@
    {
     "type": "hold_up",
     "key": "drunk",
-    "objective": "Correct the gentleman"
+    "objective": "Threaten the man with the radio until he apologizes"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "drunk",
-      "It's his! It's his song! It's very good, he should do it with a banjo!"
+      "I'm sorry! I didn't know. It's your song, mister."
      ]
     ]
    },
@@ -2303,15 +2295,15 @@
     "lines": [
      [
       "deacon",
-      "What is this?"
+      "Why are you giving me nine dollars?"
      ],
      [
       "deacon",
-      "Oh. Oh, sister. Brother. You are buying it back."
+      "That is what I sold the song for. You want me to have it back."
      ],
      [
       "deacon",
-      "I will have to sit down on this step a minute."
+      "Nobody has ever done such a thing for me. I will play it as my own again from tonight."
      ]
     ]
    },
@@ -2324,7 +2316,7 @@
  },
  {
   "id": "enc_jeb_radio",
-  "title": "Ask Me About a Radio",
+  "title": "The Radio Salesman",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -2362,28 +2354,28 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A man with an auctioneer's smile is falling into step with you"
+    "objective": "Talk to the smiling salesman"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "jeb",
-      "You're people who know quality. You need a radio. A home without a radio is a jail with curtains."
+      "Good morning, folks! I'm Jeb Moon, and I sell radios. Every home needs one."
      ],
      [
       "jeb",
-      "...I know your faces. Don't worry! I know everybody's face. It's a gift. There's a man at headquarters gives two dollars for the gift."
+      "And I know who you are. Captain Teller pays me two dollars for every wanted face I report. I haven't told him about you yet."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "His eyes have gone to the corner, where a policeman is buying a peach.",
+    "prompt": "There is a policeman at the fruit stall on the corner.",
     "options": [
      {
       "id": "radio",
-      "text": "Ask him about a radio. Let him do all of it",
+      "text": "Let him sell you a radio",
       "goto": "radio_12",
       "effects": {
        "opinion": {
@@ -2398,7 +2390,7 @@
      },
      {
       "id": "pay",
-      "text": "Give him three dollars",
+      "text": "Give him three dollars to keep quiet",
       "goto": "pay_12",
       "effects": {
        "money": -3
@@ -2406,7 +2398,7 @@
      },
      {
       "id": "lean",
-      "text": "Remind him he had a brother",
+      "text": "Ask what his dead brother would think of an informer",
       "goto": "lean_12",
       "effects": {
        "opinion": {
@@ -2425,15 +2417,15 @@
    {
     "type": "survive",
     "seconds": 30,
-    "objective": "Listen to the whole pitch",
+    "objective": "Listen to Jeb's sales talk",
     "say": [
      [
       "jeb",
-      "Now, she's walnut. You run your hand along the top there. There's Havana in her. There's Chicago."
+      "This one is solid walnut, and at night you can hear dance bands from Chicago and Havana."
      ],
      [
       "jeb",
-      "And your wife says, turn it up, Jeb. And you turn it up."
+      "You can have it for ten dollars down and a dollar a week, and I bring it to your house myself."
      ]
     ]
    },
@@ -2442,11 +2434,11 @@
     "lines": [
      [
       "jeb",
-      "I haven't got one. You know I haven't got one."
+      "To tell you the truth, I don't have a radio to sell. I lost the job two years ago."
      ],
      [
       "jeb",
-      "I haven't done the whole thing in two years. Go out by the egg stalls. He'll only be on his peach another minute."
+      "You're the first people to listen since then, so I won't report you. Go out past the egg stalls, where the policeman can't see you."
      ]
     ]
    },
@@ -2463,7 +2455,7 @@
     "lines": [
      [
       "jeb",
-      "That's how it's done. A higher bid. No hard feelings, folks, it's only a market."
+      "That's a dollar more than the police pay. I haven't seen you."
      ]
     ]
    },
@@ -2480,7 +2472,7 @@
     "lines": [
      [
       "jeb",
-      "Who told you that? Who told you... OFFICER!"
+      "Don't you talk about my brother! Officer! Over here! It's them!"
      ]
     ]
    },
@@ -2498,7 +2490,7 @@
  },
  {
   "id": "enc_patrol_keys",
-  "title": "The Keys Are in It",
+  "title": "Locked Out of the Patrol Car",
   "weight": 5,
   "where": {
    "kind": "road",
@@ -2551,18 +2543,18 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A highway patrolman is hitting his own car with his own hat"
+    "objective": "Talk to the highway patrolman beside his car"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "wade",
-      "Folks, I am in a fix. I've locked my keys in. And my gun. And the, uh, some papers."
+      "Can you folks help me? I've locked my keys in the car, and my gun's in there too, and some papers."
      ],
      [
       "wade",
-      "It's a new hat. It's a new everything. I'm on the biggest manhunt in Texas, and I've been stood here since three o'clock."
+      "I've been stuck here since three o'clock. I'm new, and I'm meant to be out looking for Bonnie and Clyde."
      ]
     ]
    },
@@ -2573,32 +2565,32 @@
      "difficulty": 1,
      "label": "Patrol car door"
     },
-    "objective": "Open the police car for the policeman"
+    "objective": "Pick the lock of the patrol car"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "wade",
-      "You did that awful quick."
+      "Thank you! You did that very fast."
      ],
      [
       "wade",
-      "You did that..."
+      "I've never seen anybody open a car door that fast, except..."
      ],
      [
       "wade",
-      "Oh."
+      "You're them, aren't you? You're the people I'm looking for."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "He has seen it. His gun is on the seat, and you are nearer.",
+    "prompt": "His gun is on the seat, and you are closer to it than he is.",
     "options": [
      {
       "id": "hand",
-      "text": "Hand him the keys and tip your hat",
+      "text": "Hand him his keys and leave",
       "goto": "hand_13",
       "effects": {
        "opinion": {
@@ -2612,7 +2604,7 @@
      },
      {
       "id": "papers",
-      "text": "Read what is on the seat first",
+      "text": "Read the papers on the seat",
       "goto": "papers_13",
       "effects": {
        "opinion": {
@@ -2625,7 +2617,7 @@
      },
      {
       "id": "gun",
-      "text": "Throw the gun in the ditch",
+      "text": "Throw his gun in the ditch",
       "goto": "gun_13",
       "effects": {
        "opinion": {
@@ -2644,7 +2636,7 @@
     "lines": [
      [
       "wade",
-      "I've got twins. They're in the hat. Do you want to... no. I'm going to look at the twins a minute, and I expect when I look up there'll be nobody here."
+      "You could have shot me just now. I've got twins at home. I'm going to turn my back, and I'll say I never saw you."
      ]
     ]
    },
@@ -2659,8 +2651,8 @@
    {
     "type": "interact",
     "key": "patrol",
-    "prompt": "Look at the map",
-    "objective": "Read the papers on the seat",
+    "prompt": "Read the papers",
+    "objective": "Read the papers on the seat of the patrol car",
     "hold": 3
    },
    {
@@ -2668,11 +2660,11 @@
     "lines": [
      [
       "wade",
-      "You can see it's all roads. He doesn't look for people. He just looks at which way the roads go home."
+      "That's Captain Hamer's map. He doesn't chase you. He marks the roads you take when you visit your families, and he means to wait for you there."
      ],
      [
       "wade",
-      "I shouldn't have said that. Would you go? Please, would you go?"
+      "I shouldn't have told you that. Please go, before somebody sees us together."
      ]
     ]
    },
@@ -2688,7 +2680,7 @@
     "type": "interact",
     "key": "patrol",
     "prompt": "Take the gun",
-    "objective": "Take his gun out of it",
+    "objective": "Take his gun out of the car and throw it away",
     "hold": 1
    },
    {
@@ -2696,11 +2688,11 @@
     "lines": [
      [
       "wade",
-      "That's... they stop that out of my pay."
+      "They'll take the price of that gun out of my pay!"
      ],
      [
       "wade",
-      "I don't believe I'll report it. How would I start?"
+      "I won't report this. If I do, I'll lose my job for letting you open the car."
      ]
     ]
    },
@@ -2713,7 +2705,7 @@
  },
  {
   "id": "enc_eleventh_thing",
-  "title": "The Eleventh Thing",
+  "title": "The Trunk in the Lake",
   "weight": 3,
   "where": {
    "regions": [
@@ -2740,8 +2732,8 @@
   "cooldownHours": 72,
   "once": true,
   "news": {
-   "headline": "LAKE FALLS FURTHER; BOATMAN \"NOT SURPRISED\"",
-   "body": "White Rock Lake stands eleven feet below its summer mark. Mr. N. Ferris, who rents boats there, was asked what had come to light. He replied that he would be the last to say."
+   "headline": "LAKE FALLS FURTHER; BOATMAN FINDS OLD TRUNKS",
+   "body": "White Rock Lake stands eleven feet below its summer mark because of the drought. Mr. N. Ferris, who rents boats there, says that old trunks and other rubbish have come to light in the mud."
   },
   "spawn": [
    {
@@ -2784,18 +2776,18 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "The lake is low, and Ned Ferris is standing on one leg beside something square"
+    "objective": "Talk to Ned Ferris beside the thing in the mud"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "ned",
-      "Shh. You'll scare the bass."
+      "I rent out the boats here. The lake is low because of the drought, and that trunk has come up out of the mud."
      ],
      [
       "ned",
-      "I've pulled ten things out of here that weren't fish. Reported seven. This one's padlocked, and it came up on its own, on account of the drought. Things do."
+      "It's padlocked, and I can't move it by myself. Will you help me get it out?"
      ]
     ]
    },
@@ -2803,23 +2795,23 @@
     "type": "interact",
     "key": "mud",
     "prompt": "Clear the mud",
-    "objective": "Dig it out",
+    "objective": "Clear the mud off the trunk",
     "hold": 4
    },
    {
     "type": "interact",
     "key": "trunk",
-    "prompt": "Haul on the handle",
-    "objective": "Drag it up the bank. It is heavy",
+    "prompt": "Pull the trunk",
+    "objective": "Pull the trunk up the bank",
     "hold": 5
    },
    {
     "type": "choice",
-    "prompt": "Inside: a policeman's badge, a wet ledger, and a woman's left shoe.",
+    "prompt": "Inside are a policeman's badge, a wet ledger and a woman's left shoe.",
     "options": [
      {
       "id": "report",
-      "text": "Have Ned report it, to Sergeant Dunning and nobody else",
+      "text": "Tell Ned to report it to Sergeant Dunning",
       "goto": "report_14",
       "effects": {
        "sympathy": 2,
@@ -2835,7 +2827,7 @@
      },
      {
       "id": "sink",
-      "text": "Fill it with stones and row it back out",
+      "text": "Sink it again in deeper water",
       "goto": "sink_14",
       "effects": {
        "opinion": {
@@ -2845,7 +2837,7 @@
      },
      {
       "id": "sell",
-      "text": "Let Captain Teller know that it floats",
+      "text": "Sell the news to Captain Teller",
       "goto": "sell_14",
       "effects": {
        "money": 75,
@@ -2865,7 +2857,7 @@
     "lines": [
      [
       "ned",
-      "That'd make eight. I can't say I care for the shoe."
+      "I will. Dunning's honest. That badge has a number on it, so he can find out which policeman sank this."
      ]
     ]
    },
@@ -2880,8 +2872,8 @@
    {
     "type": "interact",
     "key": "trunk",
-    "prompt": "Push it under",
-    "objective": "Let it down again, in deeper water",
+    "prompt": "Push the trunk under",
+    "objective": "Sink the trunk in deeper water",
     "hold": 4
    },
    {
@@ -2889,7 +2881,7 @@
     "lines": [
      [
       "ned",
-      "It'll be back. It's a patient sort of a lake."
+      "I'm glad it's gone. If a policeman hid it, I don't want him to know that I saw it."
      ]
     ]
    },
@@ -2906,11 +2898,11 @@
     "lines": [
      [
       "ned",
-      "He came. He paid, and he didn't haggle, and he never once looked at the shoe."
+      "Captain Teller has been. He paid what you asked without arguing, and he took the trunk away."
      ],
      [
       "ned",
-      "That's how I knew whose."
+      "He never looked at the shoe, and he didn't ask what it was. I think it was he who sank that trunk."
      ]
     ]
    },
@@ -2923,7 +2915,7 @@
  },
  {
   "id": "enc_lantern_raid",
-  "title": "Ladies and Gentlemen, This Is a Raid",
+  "title": "Raid on the Blue Lantern",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -3031,22 +3023,22 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Tiny Mazur is holding a door shut with one hand and apologising"
+    "objective": "Talk to Tiny Mazur, who is holding the door shut"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "cop_a",
-      "Open up, Tiny! It's a raid!"
+      "Open the door, Tiny! This is a police raid!"
      ],
      [
       "tiny",
-      "I would like to, Mr. Boyle. It's stuck. I am pulling as hard as I can."
+      "I am trying, Mr. Boyle! The door is stuck!"
      ],
      [
       "tiny",
-      "Good evening. There are three guests in the alley who cannot be photographed. I would go, but if I let go of this door, it will become unstuck."
+      "It is not stuck. I am holding it. Three of my guests are in the alley, and they will be ruined if the police find them here. Please take them away while I keep the door shut."
      ]
     ]
    },
@@ -3058,11 +3050,11 @@
      "dx": -60,
      "dz": -40
     },
-    "objective": "Take the judge's cousin out by the alley",
+    "objective": "Lead the judge's cousin away through the alley",
     "say": [
      [
       "guest_a",
-      "I have never been here before. I was here on Tuesday, but I had never been here before that."
+      "My cousin is the judge who closes these places. He must not hear that I was here."
      ]
     ]
    },
@@ -3074,11 +3066,11 @@
      "dx": -60,
      "dz": -44
     },
-    "objective": "Now the soprano",
+    "objective": "Lead the soprano away through the alley",
     "say": [
      [
       "guest_b",
-      "If I am arrested I shall do it in costume."
+      "I sing at the First Baptist Church on Sundays. They would dismiss me for this."
      ]
     ]
    },
@@ -3090,7 +3082,7 @@
      "dx": -62,
      "dz": -42
     },
-    "objective": "Now the pianist"
+    "objective": "Lead the pianist away through the alley"
    },
    {
     "type": "goto",
@@ -3100,14 +3092,14 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Tell Tiny they are clear"
+    "objective": "Tell Tiny that his guests are safe"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "tiny",
-      "There. It has come open. I do not know my own strength."
+      "Thank you. Now I can let go of the door. There, Mr. Boyle, it is open."
      ],
      [
       "cop_b",
@@ -3115,11 +3107,11 @@
      ],
      [
       "tiny",
-      "No, Mr. Boyle. It has been very slow. Please, wipe your feet."
+      "No, Mr. Boyle. It has been a quiet night."
      ],
      [
       "tiny",
-      "This is from the pianist. He says you have no idea."
+      "My guests left twenty-five dollars for you. The pianist gave the most."
      ]
     ],
     "onDone": {
@@ -3134,7 +3126,7 @@
  },
  {
   "id": "enc_two_short",
-  "title": "It Takes Six",
+  "title": "Six to Carry a Coffin",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -3212,7 +3204,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A pine box is standing in the road, and four men are standing round it",
+    "objective": "Talk to Pastor Greer beside the coffin",
     "onFoot": true
    },
    {
@@ -3220,23 +3212,23 @@
     "lines": [
      [
       "greer",
-      "Good morning. The county's truck has broken its axle, and there's three hundred yards to go. A coffin takes six, and I have four and a half. Wiley has a bad shoulder."
+      "Can you help us? The county's truck broke down, and we have to carry this coffin three hundred yards to the chapel. It takes six people, and Wiley here has a bad shoulder."
      ],
      [
       "wiley",
-      "I can do it. I'm sorry. I can do some of it."
+      "I'm sorry. I'll carry as much as I can."
      ],
      [
       "greer",
-      "He was found by the tracks. The county gives him a number. He had a laundry mark on his collar, so I have a name, and I mean to use it."
+      "The dead man was found by the railroad tracks. The county buried him under a number, but I found his name on a laundry mark, so I will bury him under his name."
      ]
     ]
    },
    {
     "type": "interact",
     "key": "coffin",
-    "prompt": "Take a corner",
-    "objective": "Take a handle. All of you who can",
+    "prompt": "Lift the coffin",
+    "objective": "Lift the coffin",
     "hold": 3,
     "onFoot": true
    },
@@ -3244,37 +3236,37 @@
     "type": "goto",
     "at": "west_dallas_church",
     "radius": 16,
-    "objective": "Carry him to the chapel ground",
+    "objective": "Carry the coffin to the chapel",
     "onFoot": true,
     "say": [
      [
       "greer",
-      "Not so quick. He's been hurried all his life."
+      "Slowly, please. The road is rough here."
      ],
      [
       "wiley",
-      "What was he called?"
+      "What was his name, Pastor?"
      ],
      [
       "greer",
-      "Joseph Amos Riddle. A thirty-eight chest, and somebody had turned the cuffs for him."
+      "Joseph Amos Riddle. I have written to three counties, and nobody has answered. We are all the family he will have today."
      ]
     ]
    },
    {
     "type": "interact",
     "key": "coffin",
-    "prompt": "Lower it",
-    "objective": "Let him down level",
+    "prompt": "Lower the coffin",
+    "objective": "Lower the coffin into the grave",
     "hold": 4
    },
    {
     "type": "choice",
-    "prompt": "There is a board, and a brush, and nobody has painted it yet.",
+    "prompt": "The grave has a wooden board with no name on it yet.",
     "options": [
      {
       "id": "stone",
-      "text": "Pay for a stone",
+      "text": "Pay for a gravestone",
       "goto": "stone_15",
       "effects": {
        "money": -20,
@@ -3287,7 +3279,7 @@
      },
      {
       "id": "paint",
-      "text": "Paint the board yourself",
+      "text": "Paint his name on the board",
       "goto": "paint_15",
       "effects": {
        "sympathy": 2,
@@ -3299,7 +3291,7 @@
      },
      {
       "id": "hat",
-      "text": "Take off your hats and go",
+      "text": "Take off your hats and leave",
       "goto": "hat_15",
       "effects": {
        "sympathy": 1,
@@ -3319,7 +3311,7 @@
     "lines": [
      [
       "greer",
-      "Then he'll be here when we aren't. That's all a stone is for."
+      "Thank you. If his family ever looks for him, they will find his name on it."
      ]
     ]
    },
@@ -3335,7 +3327,7 @@
     "type": "interact",
     "key": "greer",
     "prompt": "Paint the name",
-    "objective": "Paint: JOSEPH A. RIDDLE",
+    "objective": "Paint the name JOSEPH A. RIDDLE",
     "hold": 4
    },
    {
@@ -3343,7 +3335,7 @@
     "lines": [
      [
       "greer",
-      "You have a good clear hand. I wouldn't have guessed it."
+      "That is neat work, and easy to read. Thank you."
      ]
     ]
    },
@@ -3360,7 +3352,7 @@
     "lines": [
      [
       "greer",
-      "Obliged to you. I hope you'll have six."
+      "Thank you for helping us. We could not have carried him without you."
      ]
     ]
    },
@@ -3373,7 +3365,7 @@
  },
  {
   "id": "enc_coal_window",
-  "title": "They Have Not Got a Window for It",
+  "title": "Eleven Dollars for the Railroad",
   "weight": 4,
   "where": {
    "regions": [
@@ -3412,32 +3404,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Wiley Tubbs has been waiting behind a post, and has apologised to it"
+    "objective": "Talk to Wiley Tubbs, who is waiting behind a post"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "wiley",
-      "I wouldn't ask. Only you'd know how a person gets into the railroad depot at night."
+      "I need to get into the railroad station at night, and I thought you might know how."
      ],
      [
       "wiley",
-      "It isn't to take. It's to put back. It's eleven dollars, for four sacks of coal, two winters since. I've added something for the sacks."
+      "I don't want to steal anything. Two winters ago I stole four sacks of coal from the railroad, because my family was cold. I want to pay for them. It's eleven dollars."
      ],
      [
       "wiley",
-      "I tried the ticket man. He said was it a ticket. I said no. He said then he couldn't take it."
+      "I tried to pay the man at the ticket window, but he said he could only take money for tickets."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "He is holding an envelope that says RAILROAD, FOR COAL, SORRY.",
+    "prompt": "He is holding an envelope marked RAILROAD, FOR COAL, SORRY.",
     "options": [
      {
       "id": "burgle",
-      "text": "Break in, and leave eleven dollars",
+      "text": "Break in and leave the money for him",
       "goto": "burgle_16",
       "effects": {
        "sympathy": 3,
@@ -3449,7 +3441,7 @@
      },
      {
       "id": "keep",
-      "text": "Tell him the railroad will manage, and to buy a coat",
+      "text": "Tell him to keep the money and buy a coat",
       "goto": "keep_16",
       "effects": {
        "opinion": {
@@ -3459,7 +3451,7 @@
      },
      {
       "id": "forgive",
-      "text": "Say you are the railroad, and he is paid up",
+      "text": "Say that you work for the railroad and he has paid",
       "goto": "forgive_16",
       "effects": {
        "opinion": {
@@ -3497,13 +3489,13 @@
      }
     ],
     "objective": "Get into Union Terminal without being seen",
-    "failMessage": "The watchman has seen you. Wiley will think of another way."
+    "failMessage": "The watchman has seen you. Wiley will have to find another way."
    },
    {
     "type": "interact",
     "at": "dallas_station",
-    "prompt": "Leave the envelope in the till",
-    "objective": "Put the money where money goes",
+    "prompt": "Leave the envelope",
+    "objective": "Put the envelope in the ticket office",
     "hold": 2
    },
    {
@@ -3511,7 +3503,7 @@
     "lines": [
      [
       "watchman",
-      "Hold on. There's eleven dollars too MUCH in here!"
+      "Somebody's been in here! Nothing's missing, but there's eleven dollars that wasn't here before!"
      ]
     ]
    },
@@ -3528,7 +3520,7 @@
     "lines": [
      [
       "wiley",
-      "I know it will. It's not the railroad that can't sleep."
+      "The railroad doesn't need it, I know. But I stole from them, and I can't sleep for thinking about it."
      ]
     ]
    },
@@ -3545,11 +3537,11 @@
     "lines": [
      [
       "wiley",
-      "You don't look like the railroad."
+      "I don't think you work for the railroad. But it's kind of you to say it."
      ],
      [
       "wiley",
-      "Would you write it down? \"Paid\"? ...That's a lovely thing. Look at that. That's got a loop on it."
+      "Would you write \"Paid\" on the envelope for me? Then I'll give the money to the church and call it settled."
      ]
     ]
    },
@@ -3562,7 +3554,7 @@
  },
  {
   "id": "enc_baby_blue",
-  "title": "She Starts Every Christmas",
+  "title": "Curtis's Car",
   "weight": 7,
   "where": {
    "kind": "town",
@@ -3623,7 +3615,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A baby-blue Ford is running in the scrapyard, going nowhere",
+    "objective": "Talk to the man in the baby-blue Ford",
     "onFoot": true
    },
    {
@@ -3631,25 +3623,25 @@
     "lines": [
      [
       "tully",
-      "What am I bid? Nothing. Am I selling? No. Get in, you're letting the heat out."
+      "Get in and shut the door, it's cold. This car isn't for sale."
      ],
      [
       "tully",
-      "It was Curtis's. My brother's. He drove her to Oklahoma to see about a job, and somebody came over a hill in the middle of the road."
+      "It belonged to my brother Curtis. He was driving to Oklahoma to look for work, and another car hit him head-on. It killed him."
      ],
      [
       "tully",
-      "They sent her back on a flat car with a bill for the freight. I had her straight in ninety minutes. I cried for eighty of 'em."
+      "They sent me the car, and I repaired it. I start it every Christmas, because he died at Christmas."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The heater smells of dust. The other door is open.",
+    "prompt": "The other door is open.",
     "options": [
      {
       "id": "sit",
-      "text": "Get in, and say nothing",
+      "text": "Sit with him and say nothing",
       "goto": "sit_17",
       "effects": {
        "opinion": {
@@ -3659,7 +3651,7 @@
      },
      {
       "id": "tune",
-      "text": "Offer to mend the number three",
+      "text": "Offer to repair the number three cylinder",
       "goto": "tune_17",
       "effects": {
        "opinion": {
@@ -3669,7 +3661,7 @@
      },
      {
       "id": "drive",
-      "text": "Ask him to drive it once round the yard",
+      "text": "Ask him to drive the car round the yard",
       "goto": "drive_17",
       "effects": {
        "opinion": {
@@ -3693,11 +3685,11 @@
     "say": [
      [
       "tully",
-      "Hear that? That's the number three. He never would fix it."
+      "You hear that knock? It's the number three cylinder. Curtis always meant to fix it, so I've left it the way it was."
      ],
      [
       "tully",
-      "Every year I think, this'll be the year she won't turn over. And I don't know which I'm hoping."
+      "I sit here for an hour or so, and then I go in to dinner. It's easier with somebody here."
      ]
     ]
    },
@@ -3714,7 +3706,7 @@
     "lines": [
      [
       "tully",
-      "You touch it and I'll put you through the crusher, Merry Christmas."
+      "No! Don't touch it. The engine sounded like that when Curtis drove it, and I want it left that way."
      ]
     ]
    },
@@ -3752,7 +3744,7 @@
     "say": [
      [
       "tully",
-      "Second gear! Lord, she remembers second gear!"
+      "I've never driven it since he died. It still goes into second gear!"
      ]
     ]
    },
@@ -3761,7 +3753,7 @@
     "lines": [
      [
       "tully",
-      "All right. That's enough. That's enough for one year. You want a turkey leg? It's off the back of something."
+      "That's enough for this year. I'm glad you made me do it. Do you want some turkey? There's plenty."
      ]
     ]
    },
@@ -3774,7 +3766,7 @@
  },
  {
   "id": "enc_river_rising",
-  "title": "The River Wants the Bottom Row",
+  "title": "The Flood",
   "weight": 6,
   "where": {
    "regions": [
@@ -3890,14 +3882,14 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "The river is in the bottom row of shacks, and Lupe Ortega is in the river"
+    "objective": "Talk to Lupe Ortega at the flooded shacks"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "lupe",
-      "You have arms? Good, I need arms. Doña Chavela will not leave without the hen, and there's a man in the end crate who thinks it's a dream."
+      "The river is coming into the houses! Help me. Doña Chavela won't leave without her hen, and there's a man asleep in the last crate."
      ]
     ]
    },
@@ -3909,11 +3901,11 @@
      "dx": 0,
      "dz": -20
     },
-    "objective": "Carry Doña Chavela up the bank. And the hen",
+    "objective": "Carry Doña Chavela and her hen up the bank",
     "say": [
      [
       "grandma",
-      "In 1908 it came to the church step. This is nothing. This is a puddle. Mind the hen."
+      "Be careful with my hen. She is the only one I have left, and she lays every day."
      ]
     ]
    },
@@ -3925,7 +3917,7 @@
      "dx": 3,
      "dz": -20
     },
-    "objective": "Get the sleeping man out of his crate"
+    "objective": "Wake the sleeping man and bring him up the bank"
    },
    {
     "type": "collect",
@@ -3939,8 +3931,8 @@
    {
     "type": "interact",
     "key": "gap",
-    "prompt": "Fill the gap",
-    "objective": "Close the gap in the bank",
+    "prompt": "Stack the sandbags",
+    "objective": "Close the gap in the bank with sandbags",
     "hold": 5
    },
    {
@@ -3948,11 +3940,11 @@
     "lines": [
      [
       "lupe",
-      "It's stopping. It's stopping at my washtub. It knows better."
+      "It's holding. The water has stopped at my washtub."
      ],
      [
       "lupe",
-      "I washed four hundred shirts in that water this week. Now it comes up to complain."
+      "Everybody is out, and most of the houses are dry. Without you the whole row would be gone."
      ]
     ],
     "onDone": {
@@ -3969,7 +3961,7 @@
  },
  {
   "id": "enc_washing_line",
-  "title": "Shirts Upside Down",
+  "title": "Cumie's Warning",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -4004,7 +3996,7 @@
     "key": "watcher",
     "type": "ped",
     "preset": "man_town",
-    "name": "Man reading Tuesday's paper on a Friday",
+    "name": "Man with a newspaper",
     "at": {
      "spawn": "line",
      "dx": 45,
@@ -4049,32 +4041,32 @@
      "dz": 0
     },
     "radius": 22,
-    "objective": "Cumie Barrow is hanging out the wash. The shirts are upside down"
+    "objective": "Talk to Cumie Barrow at her washing line"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "cumie",
-      "I'm talking to the pegs. I'm not talking to anybody."
+      "Don't look at me while I talk. A detective is watching my house from that black car."
      ],
      [
       "cumie",
-      "Tail up means company. He's in the black car. He's been on the same page since six o'clock, and there's a basket in my kitchen that has to get to a hungry woman by noon."
+      "When I hang the shirts upside down, it means the house is watched. He's been there since six, and I have a basket of food for Clyde and Bonnie that has to leave my kitchen before noon."
      ],
      [
       "cumie",
-      "So if some fool was to go and be a nuisance to him, I'd be obliged to that fool."
+      "If you get his attention, my girl can carry the basket out the back."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The man turns the page back.",
+    "prompt": "The detective is sitting in his car with a newspaper.",
     "options": [
      {
       "id": "tyre",
-      "text": "Let down his tyres, then helpfully point it out",
+      "text": "Let the air out of his tires, then tell him about it",
       "goto": "tyre_18",
       "effects": {
        "opinion": {
@@ -4084,7 +4076,7 @@
      },
      {
       "id": "chase",
-      "text": "Drive past him, waving",
+      "text": "Drive past him and make him chase you",
       "goto": "chase_18",
       "effects": {
        "heat": 2,
@@ -4095,7 +4087,7 @@
      },
      {
       "id": "paper",
-      "text": "Bring him today's paper and a coffee",
+      "text": "Bring him a newspaper and a coffee, and keep him talking",
       "goto": "paper_18",
       "effects": {
        "money": -0.15,
@@ -4120,13 +4112,13 @@
     "detectors": [
      "watcher"
     ],
-    "objective": "Reach his car from behind"
+    "objective": "Reach his car from behind without being seen"
    },
    {
     "type": "interact",
     "key": "plain",
     "prompt": "Let the air out",
-    "objective": "Two will do",
+    "objective": "Let the air out of two tires",
     "hold": 3
    },
    {
@@ -4134,7 +4126,7 @@
     "lines": [
      [
       "watcher",
-      "Oh, for... Say, thank you, neighbour. You see some low people round here."
+      "Two flat tires! Thank you for telling me, neighbor. Would you help me change them?"
      ]
     ]
    },
@@ -4149,11 +4141,11 @@
    {
     "type": "escape",
     "heatBelow": 1,
-    "objective": "Take him for a long ride",
+    "objective": "Make him chase you, then lose him",
     "say": [
      [
       "cumie",
-      "Lord, that boy. Those boys. All of them."
+      "He's going after you! I'll send the basket out now."
      ]
     ]
    },
@@ -4168,8 +4160,8 @@
    {
     "type": "interact",
     "key": "watcher",
-    "prompt": "Hand it in at the window",
-    "objective": "Be neighbourly, at length",
+    "prompt": "Hand him the coffee",
+    "objective": "Talk to the detective through his car window",
     "hold": 4
    },
    {
@@ -4177,11 +4169,11 @@
     "lines": [
      [
       "watcher",
-      "You know, nobody's spoken to me in four days? My mother-in-law's just like that one there with the pegs."
+      "That's kind of you. I've been here four days, and nobody in this street will speak to me."
      ],
      [
       "watcher",
-      "I'm not even any good at it. I sell insurance."
+      "I'm not a real detective. I sell insurance, but nobody's buying, and the police pay me to sit here."
      ]
     ]
    },
@@ -4194,7 +4186,7 @@
     "lines": [
      [
       "cumie",
-      "It's gone. She's got it. I've turned the shirts."
+      "The basket is out, and he didn't see it. Here, take a jar of my red beans."
      ]
     ],
     "onDone": {
@@ -4209,7 +4201,7 @@
  },
  {
   "id": "enc_odessa_votes",
-  "title": "The Tenth Time",
+  "title": "Sister Odessa Goes to Vote",
   "weight": 5,
   "where": {
    "kind": "town",
@@ -4254,18 +4246,18 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Sister Odessa is walking the highway with her shoes in her hand"
+    "objective": "Talk to Sister Odessa, who is walking along the highway"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "odessa",
-      "I'm going to vote. The registrar sits in the harbour office, Thursdays. I put my shoes on at the door. They've been nine times and they've hardly a mark."
+      "I'm walking to Shreveport to register to vote. I've been there nine times, and each time the registrar found a reason to turn me away."
      ],
      [
       "odessa",
-      "No, I'll walk, thank you. If I ride, they'll say somebody sent me. But you can carry these, and mind the left one."
+      "I won't take a ride. If I come in somebody's car, they'll say that somebody sent me. But you can walk with me."
      ]
     ]
    },
@@ -4281,15 +4273,15 @@
     "say": [
      [
       "odessa",
-      "The first time, he asked me to read the Constitution. I read it. I read it with expression."
+      "He gives us a test, and he doesn't give it to white people. The first time, I had to read the Constitution out loud. I read it without a mistake, and he said I had failed."
      ],
      [
       "odessa",
-      "Then it was how many beans in the jar. Then it was bubbles in the soap. Last time he asked me who was the ninth president's tailor."
+      "Another time I had to say how many beans were in a jar. Last time he asked me who made the ninth president's suits."
      ],
      [
       "odessa",
-      "I looked it up. I've got it here on a piece of paper. I hope he asks."
+      "Whatever I answer, he says it's wrong. I still come back, because it's my right."
      ]
     ]
    },
@@ -4300,7 +4292,7 @@
       "key": "registrar",
       "type": "ped",
       "preset": "banker",
-      "name": "The registrar",
+      "name": "Mr. Dupree, the registrar",
       "at": {
        "spawn": "odessa",
        "dx": 5,
@@ -4313,33 +4305,33 @@
     "lines": [
      [
       "registrar",
-      "We're shut."
+      "The office is closed."
      ],
      [
       "odessa",
-      "You have your pen in your hand, Mr. Dupree."
+      "It's ten in the morning, Mr. Dupree, and the sign says you're open. I've come to register to vote."
      ],
      [
       "registrar",
-      "How high is up?"
+      "Then you have to pass the test. The question is: how high is up?"
      ],
      [
       "odessa",
-      "I beg your pardon?"
+      "Nobody can answer that."
      ],
      [
       "registrar",
-      "It's the question. How high is up. If you can't answer, you can't qualify."
+      "If you can't answer it, you can't vote."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "Sister Odessa is putting on her shoes. She is not hurrying.",
+    "prompt": "Mr. Dupree has written \"failed\" before she could say another word.",
     "options": [
      {
       "id": "gun",
-      "text": "Ask the registrar the same question, with a pistol",
+      "text": "Point a pistol at the registrar",
       "goto": "gun_19",
       "effects": {
        "heat": 1,
@@ -4350,7 +4342,7 @@
      },
      {
       "id": "wait",
-      "text": "Take off your hat, and stand behind her in the line",
+      "text": "Stand behind her and wait",
       "goto": "wait_19",
       "effects": {
        "opinion": {
@@ -4384,22 +4376,22 @@
    {
     "type": "hold_up",
     "key": "registrar",
-    "objective": "Ask Mr. Dupree how high is up"
+    "objective": "Make Mr. Dupree let her sign"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "registrar",
-      "She can sign! Let her sign! Here!"
+      "Don't shoot! She can sign! Here's the book!"
      ],
      [
       "odessa",
-      "Put that away. PUT it away."
+      "Put that gun away, please."
      ],
      [
       "odessa",
-      "If I sign it now it's not my vote, it's yours. I didn't walk nine miles for you to vote."
+      "If I sign at gunpoint, they'll strike my name out tomorrow and arrest me. I want to register the lawful way, so I'll come back again."
      ]
     ]
    },
@@ -4414,15 +4406,15 @@
    {
     "type": "survive",
     "seconds": 20,
-    "objective": "Stand there. Just stand there",
+    "objective": "Wait in line behind Sister Odessa",
     "say": [
      [
       "registrar",
-      "What do THEY want?"
+      "What do these people want?"
      ],
      [
       "odessa",
-      "They're next."
+      "They're waiting for you to do your job, Mr. Dupree, and so am I."
      ]
     ]
    },
@@ -4431,7 +4423,7 @@
     "lines": [
      [
       "odessa",
-      "How high is up. It is as high as the feet of the Lord, Mr. Dupree, and I'll see you there. Thursday week."
+      "He still won't let me register. But he had to refuse me in front of witnesses this time, and I'll be back next Thursday."
      ]
     ]
    },
@@ -4446,8 +4438,8 @@
    {
     "type": "interact",
     "key": "registrar",
-    "prompt": "Ask him how he spells Dupree",
-    "objective": "Take it all down",
+    "prompt": "Ask for his full name",
+    "objective": "Write down what the registrar said",
     "hold": 2
    },
    {
@@ -4455,11 +4447,11 @@
     "lines": [
      [
       "registrar",
-      "What's that for?"
+      "Why are you writing that down?"
      ],
      [
       "odessa",
-      "That's for the pile. Della Bright has a pile. One day somebody's going to be made to read it out loud, with expression."
+      "Because Della Bright is collecting proof. She writes down every person you turn away and what you asked them, and she wants to take it to a judge."
      ]
     ]
    },
@@ -4472,7 +4464,7 @@
     "lines": [
      [
       "odessa",
-      "I'll take the ride home, if you're going. That part's nobody's business."
+      "I'll take a ride home, if you're going that way. I only had to walk on the way here."
      ]
     ]
    }
@@ -4481,7 +4473,7 @@
  },
  {
   "id": "enc_pie_judge",
-  "title": "Impartial Strangers",
+  "title": "The Pie Contest",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -4548,7 +4540,7 @@
     "key": "town",
     "type": "ped",
     "preset": "farmer",
-    "name": "Townsman, keeping well back",
+    "name": "Townsman",
     "at": {
      "spawn": "rosa",
      "dx": 2,
@@ -4569,42 +4561,42 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Two women, two pies and a very quiet street"
+    "objective": "Talk to the two women with the pies"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "lucille",
-      "Here! Here are some people nobody knows! You don't know us, do you?"
+      "You're strangers here, aren't you? Good! We need a judge for our pie contest, and it has to be somebody who doesn't know either of us."
      ],
      [
       "rosa",
-      "The judge has a cold. The other judge has remembered a cow. It's apple. It's only apple, there's nothing to be frightened of."
+      "I'm Rosa, from the cafe, and that's Lucille, from the store. Both judges have backed out, because they're afraid of her. Please taste both pies and say which is better."
      ],
      [
       "town_0",
-      "God help you."
+      "Be careful! The loser will never forgive you."
      ]
     ]
    },
    {
     "type": "interact",
     "key": "table",
-    "prompt": "Taste the left one",
-    "objective": "Taste Rosa's",
+    "prompt": "Taste Rosa's pie",
+    "objective": "Taste Rosa's pie",
     "hold": 3
    },
    {
     "type": "interact",
     "key": "table",
-    "prompt": "Taste the right one",
-    "objective": "Taste Lucille's",
+    "prompt": "Taste Lucille's pie",
+    "objective": "Taste Lucille's pie",
     "hold": 3
    },
    {
     "type": "choice",
-    "prompt": "One is better. The street has stopped breathing.",
+    "prompt": "Whose pie is better?",
     "options": [
      {
       "id": "rosa",
@@ -4643,7 +4635,7 @@
      },
      {
       "id": "crust",
-      "text": "\"I could not tell them apart\"",
+      "text": "Say that both are equally good",
       "goto": "crust_20",
       "effects": {
        "opinion": {
@@ -4664,11 +4656,11 @@
     "lines": [
      [
       "lucille",
-      "I see. Well. Somebody has BEEN at my shortening."
+      "That isn't fair! I've won for seven years! You needn't expect any favors at my store."
      ],
      [
       "rosa",
-      "Free pie as long as you live, sugar. Which, I mean. I hope it's ages."
+      "I finally beat her! Come to the cafe whenever you like. I'll give you a good price."
      ]
     ]
    },
@@ -4685,11 +4677,11 @@
     "lines": [
      [
       "lucille",
-      "Seven years! Seven years running!"
+      "That's the seventh year in a row! Come by my store, and I'll give you a good price."
      ],
      [
       "rosa",
-      "It's butter, Lucille. You know it, and I know it, and now they know it."
+      "Lucille puts more butter in than I can afford. Congratulations, Lucille."
      ]
     ]
    },
@@ -4706,15 +4698,15 @@
     "lines": [
      [
       "town_1",
-      "Ooh, that's clever."
+      "That's the safest answer."
      ],
      [
       "lucille",
-      "Couldn't tell them APART?"
+      "Equally good? Mine has twice the butter!"
      ],
      [
       "rosa",
-      "Get your coat, Lucille. We'll go inside, and I'll show you what my mother... what your mother told my mother."
+      "They're both our grandmothers' recipe, Lucille, and our grandmothers were friends. Come inside and have some coffee with me."
      ]
     ]
    },
@@ -4727,7 +4719,7 @@
  },
  {
   "id": "enc_vault_thunder",
-  "title": "Mr. Lemoine Is in the Vault",
+  "title": "The Banker Who Fears Thunder",
   "weight": 8,
   "where": {
    "kind": "town",
@@ -4777,24 +4769,24 @@
      "dz": 0
     },
     "radius": 8,
-    "objective": "The bank's front door is swinging in the storm"
+    "objective": "Look inside the bank. Its front door is open"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "teller",
-      "He's in there. Mr. Lemoine. He shuts himself in when it thunders. I only do the floors."
+      "Are you looking for Mr. Lemoine? He's shut himself in the vault. He's afraid of thunder. I'm only the cleaner."
      ],
      [
       "teller",
-      "He'll be an hour. He says the Lord's Prayer in French. All these drawers are just... I'm not supposed to notice the drawers."
+      "He'll stay in there until the storm is over, and that could be an hour. He left all the cash drawers open."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "Three drawers stand open. From behind nine inches of steel comes a very small voice.",
+    "prompt": "Three cash drawers stand open. You can hear Mr. Lemoine praying in the vault.",
     "options": [
      {
       "id": "take",
@@ -4815,7 +4807,7 @@
      },
      {
       "id": "sing",
-      "text": "Sing to him through the door",
+      "text": "Sing to Mr. Lemoine to calm him",
       "goto": "sing_21",
       "effects": {
        "opinion": {
@@ -4830,7 +4822,7 @@
      },
      {
       "id": "shut",
-      "text": "Shut the drawers and the front door, and stand on the step",
+      "text": "Close the drawers and guard the bank until the storm is over",
       "goto": "shut_21",
       "effects": {
        "opinion": {
@@ -4849,7 +4841,7 @@
     "type": "interact",
     "key": "counter",
     "prompt": "Take the money",
-    "objective": "Three drawers. No hurry at all",
+    "objective": "Empty the three cash drawers",
     "hold": 5
    },
    {
@@ -4857,7 +4849,7 @@
     "lines": [
      [
       "teller",
-      "I noticed. I'm sorry. I'm going to have to have noticed."
+      "I'll have to tell Mr. Lemoine that you robbed him. If I don't, he'll think I did it."
      ]
     ]
    },
@@ -4872,8 +4864,8 @@
    {
     "type": "interact",
     "at": "gibsland_bank",
-    "prompt": "Knock, and sing something slow",
-    "objective": "Sing until it passes",
+    "prompt": "Knock on the vault and sing",
+    "objective": "Sing until the thunder stops",
     "hold": 6
    },
    {
@@ -4881,11 +4873,11 @@
     "lines": [
      [
       "Voice in the vault",
-      "Who is that? That is not the boy. The boy is flat."
+      "Who is that singing? You are not the boy."
      ],
      [
       "Voice in the vault",
-      "Would you... I do not enquire who you are. Would you do the second verse?"
+      "It helps me. Please don't stop. Would you sing another verse?"
      ]
     ]
    },
@@ -4900,11 +4892,11 @@
    {
     "type": "survive",
     "seconds": 25,
-    "objective": "Mind the bank",
+    "objective": "Guard the bank",
     "say": [
      [
       "teller",
-      "I don't think anybody's ever going to believe this. Can I say it was my idea?"
+      "Thank you. I can't leave until he comes out, and I was scared that somebody would rob us."
      ]
     ]
    },
@@ -4917,7 +4909,7 @@
  },
  {
   "id": "enc_log_truck",
-  "title": "Twelve Tons and No Brakes",
+  "title": "The Runaway Log Truck",
   "weight": 4,
   "where": {
    "regions": [
@@ -4980,11 +4972,11 @@
     "lines": [
      [
       "axel",
-      "That truck has no brakes."
+      "Stop that truck! Its brakes have failed!"
      ],
      [
       "axel",
-      "It had some, at the top."
+      "Ivy Methvin is driving, and the road goes straight down into Gibsland!"
      ]
     ]
    },
@@ -5007,15 +4999,15 @@
     "say": [
      [
       "ivy",
-      "I'M PUMPING IT! I'M PUMPING IT AND IT AIN'T THERE!"
+      "I'm pumping the brake and nothing happens! I can't stop!"
      ]
     ]
    },
    {
     "type": "interact",
     "key": "logs",
-    "prompt": "Jump up and haul on the hand brake",
-    "objective": "Two of you, if there are two of you",
+    "prompt": "Pull the hand brake",
+    "objective": "Jump on the truck and pull the hand brake",
     "hold": 3,
     "spawn": [
      {
@@ -5041,7 +5033,7 @@
     "say": [
      [
       "ivy",
-      "Aim for the hogwallow! Not the church! I got enough trouble with that church!"
+      "Steer for the mud on the left! It'll slow us down!"
      ]
     ]
    },
@@ -5050,11 +5042,11 @@
     "lines": [
      [
       "ivy",
-      "Well. I'm alive, and the logs is alive."
+      "We've stopped. I'm not hurt, and the load's still on. Thank you."
      ],
      [
       "ivy",
-      "I know you. You're friends of... no, I don't know you. It's better if I don't know you. I wish folks would remember that I said that."
+      "I believe I've seen your faces in the newspaper. If the sheriff asks, I'll say I didn't know who you were."
      ]
     ]
    },
@@ -5063,7 +5055,7 @@
     "lines": [
      [
       "axel",
-      "I told them, buy brakes. They said, buy brakes with what. I said, with the money for the funeral."
+      "I told the company a month ago that truck needed new brakes. They said it cost too much. Take this fifteen dollars. It's from me."
      ]
     ],
     "onDone": {
@@ -5080,7 +5072,7 @@
  },
  {
   "id": "enc_petition",
-  "title": "Sign Your Name",
+  "title": "Della's Petition",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -5130,24 +5122,24 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A tall woman in a yellow dress and a black armband has a pen ready"
+    "objective": "Talk to the woman with the petition"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "della",
-      "My brother was Lucius Bright. L-U-C-I-U-S. He was thirty-four, and he drilled lead at Joplin, and it filled him up like a sack."
+      "My name is Della Bright. My brother Lucius worked in the lead mine at Joplin. The dust got into his lungs and killed him. He was thirty-four."
      ],
      [
       "della",
-      "I need forty names under this letter. I have thirty-eight. It has to be your real one. If it isn't real, they'll use it to say none of them are."
+      "This letter asks the government to make the company put in fans and masks. I need forty signatures, and I have thirty-eight. Please use your real name. If one is false, the company will say they all are."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The pen is good. The line is blank, and quite long.",
+    "prompt": "She holds out the book and a pen.",
     "options": [
      {
       "id": "true",
@@ -5167,7 +5159,7 @@
      },
      {
       "id": "find",
-      "text": "Tell her why you had better not, and find her two others",
+      "text": "Explain why your name would do harm, and find two other people",
       "goto": "find_22",
       "effects": {
        "opinion": {
@@ -5178,7 +5170,7 @@
      },
      {
       "id": "false",
-      "text": "Sign somebody else's",
+      "text": "Sign with a false name",
       "goto": "false_22",
       "effects": {
        "opinion": {
@@ -5196,7 +5188,7 @@
     "type": "interact",
     "key": "book",
     "prompt": "Sign",
-    "objective": "Sign it. Write clearly",
+    "objective": "Sign the petition with your real name",
     "hold": 2
    },
    {
@@ -5204,15 +5196,11 @@
     "lines": [
      [
       "della",
-      "..."
+      "Is this really your name? You're the ones from the newspaper."
      ],
      [
       "della",
-      "Is that how you spell it?"
-     ],
-     [
-      "della",
-      "Well. I asked for true ones."
+      "I asked for real names, so I'll keep it. Thank you for signing. Now I need only one more."
      ]
     ]
    },
@@ -5228,7 +5216,7 @@
     "type": "goto",
     "at": "gibsland_cafe",
     "radius": 14,
-    "objective": "Ask at Rosa's",
+    "objective": "Ask for signatures at Rosa's cafe",
     "onFoot": true
    },
    {
@@ -5236,11 +5224,11 @@
     "lines": [
      [
       "Man at the counter",
-      "Bright? He pulled my cousin out by the belt. Where do I put it?"
+      "Lucius Bright once dragged my cousin out of a mine collapse. Of course I'll sign."
      ],
      [
       "Rosa",
-      "Give it here. I've signed worse."
+      "I'll sign too. Give me the book."
      ]
     ]
    },
@@ -5259,11 +5247,11 @@
     "lines": [
      [
       "della",
-      "Forty."
+      "That's forty. Now I can send it."
      ],
      [
       "della",
-      "You didn't have to tell me why. I can read a newspaper."
+      "I knew who you were from the newspaper. You were right not to sign, and thank you for finding these two."
      ]
     ]
    },
@@ -5287,11 +5275,11 @@
     "lines": [
      [
       "della",
-      "Mr. Smith. You're my sixth Mr. Smith."
+      "You've written \"J. Smith.\" Five other people have done that, and none of them was called Smith."
      ],
      [
       "della",
-      "I'll cross you out. No, don't apologise. I'd just rather have a blank."
+      "I'll have to cross it out. You could have just said no."
      ]
     ]
    },
@@ -5304,7 +5292,7 @@
  },
  {
   "id": "enc_petition_reply",
-  "title": "The Company Objects",
+  "title": "The Company's Answer",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -5349,22 +5337,22 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Della Bright has a letter with a crest on it, and she is almost smiling"
+    "objective": "Talk to Della Bright about the letter she has received"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "della",
-      "\"Our attention is drawn to the fortieth signature, which we take to be a hoax in poor taste.\""
+      "The mining company has answered my petition. They say your signature must be a joke, so they won't take any of it seriously."
      ],
      [
       "della",
-      "So I wrote back. I said, prove it. I said, you find that person and ask them in court."
+      "I wrote back that the signature is real, and that they can ask you about it in court."
      ],
      [
       "della",
-      "They've gone very quiet. It's been eleven days. They had an answer for the other thirty-nine."
+      "That was eleven days ago, and they haven't replied. A newspaper heard about it, and now it's going to print the whole petition. So your name helped me after all."
      ]
     ],
     "onDone": {
@@ -5379,7 +5367,7 @@
  },
  {
   "id": "enc_gator_steps",
-  "title": "A Depositor",
+  "title": "An Alligator at the Bank",
   "weight": 3,
   "where": {
    "kind": "town",
@@ -5457,32 +5445,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A small crowd is standing a respectful distance from the steps of the bank"
+    "objective": "See what the crowd at the bank is looking at"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "lemoine",
-      "It is in the doorway. It has been in the doorway since I opened. It has let nobody in. I have never had so quiet a morning."
+      "There is an alligator in my doorway! It has been there since I opened, and no customer can get in."
      ],
      [
       "kern",
-      "She's about nine feet. She ain't broke any law. I looked."
+      "It's about nine feet long. It must have come up from the creek."
      ],
      [
       "kern",
-      "Now I could shoot her, but that's a new door."
+      "I could shoot it, but I'd hit the door. Can you folks think of a way to move it?"
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The alligator is smiling, but it is only the shape of her.",
+    "prompt": "The alligator lies across the doorway.",
     "options": [
      {
       "id": "rope",
-      "text": "Rope her, all together, and walk her to the creek",
+      "text": "Tie it up and take it to the creek",
       "goto": "rope_23",
       "effects": {
        "opinion": {
@@ -5495,7 +5483,7 @@
      },
      {
       "id": "fish",
-      "text": "Buy a catfish and lead her off with it",
+      "text": "Buy a catfish and lure it away",
       "goto": "fish_23",
       "effects": {
        "money": -0.5,
@@ -5507,7 +5495,7 @@
      },
      {
       "id": "inside",
-      "text": "While everyone looks at the front, try the back",
+      "text": "Rob the bank by the back door while everyone is looking at the front",
       "goto": "inside_23",
       "effects": {
        "money": 95,
@@ -5526,15 +5514,15 @@
    {
     "type": "interact",
     "key": "gator",
-    "prompt": "Loop the jaw",
-    "objective": "Somebody take the jaw. Quickly, or not at all",
+    "prompt": "Tie its jaws shut",
+    "objective": "Tie the alligator's jaws shut",
     "hold": 3
    },
    {
     "type": "interact",
     "key": "gator",
-    "prompt": "Take the tail",
-    "objective": "Somebody take the tail",
+    "prompt": "Take hold of the tail",
+    "objective": "Take hold of the alligator's tail",
     "hold": 3
    },
    {
@@ -5545,7 +5533,7 @@
      "dz": 60
     },
     "radius": 9,
-    "objective": "Walk her down to the water",
+    "objective": "Take the alligator down to the creek",
     "onFoot": true
    },
    {
@@ -5553,7 +5541,7 @@
     "lines": [
      [
       "kern",
-      "I'm obliged to you folks. I'm trying to think where I've seen you. It'll come to me. It'll come to me in about an hour, I should think."
+      "Thank you, folks. Your faces look familiar, and I'll soon remember where I've seen them. You had better be gone by then."
      ]
     ]
    },
@@ -5568,8 +5556,8 @@
    {
     "type": "interact",
     "key": "gator",
-    "prompt": "Show her the fish",
-    "objective": "Hold it out. Further out",
+    "prompt": "Hold out the fish",
+    "objective": "Lure the alligator away with the fish",
     "hold": 3
    },
    {
@@ -5577,11 +5565,11 @@
     "lines": [
      [
       "lemoine",
-      "She has gone! She has gone, and she has not taken a penny!"
+      "It has gone back to the creek! I can open the bank!"
      ],
      [
       "kern",
-      "That's more than you can say for some."
+      "That was good thinking. I'd have been here all day."
      ]
     ]
    },
@@ -5603,13 +5591,13 @@
     "detectors": [
      "kern"
     ],
-    "objective": "Round the back, past the sheriff"
+    "objective": "Get to the back of the bank without the sheriff seeing you"
    },
    {
     "type": "interact",
     "at": "gibsland_bank",
-    "prompt": "Take what is nearest",
-    "objective": "The till by the back window",
+    "prompt": "Take the money",
+    "objective": "Empty the cash drawer by the back window",
     "hold": 2
    },
    {
@@ -5617,7 +5605,7 @@
     "lines": [
      [
       "kern",
-      "Auguste. Is your back door usually open?"
+      "Auguste, your back door is open. Did you leave it that way?"
      ]
     ]
    },
@@ -5630,7 +5618,7 @@
  },
  {
   "id": "enc_deserter_ferry",
-  "title": "Somebody's Nephew",
+  "title": "The Deserter",
   "weight": 4,
   "where": {
    "regions": [
@@ -5681,7 +5669,7 @@
     "key": "boy",
     "type": "ped",
     "preset": "drifter",
-    "name": "Young man in half a uniform",
+    "name": "Young man in part of an army uniform",
     "at": {
      "spawn": "remy",
      "dx": 3,
@@ -5700,32 +5688,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A lantern is swinging over the water, twice, and then not"
+    "objective": "Go to the man signalling with a lantern"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "remy",
-      "You are not who I was waiting for, no. But you are here, and he is not, so now you are who I was waiting for."
+      "I was waiting for a friend with a boat lamp, but he hasn't come. Maybe you can help me instead."
      ],
      [
       "remy",
-      "This one, he left the army without shutting the door. Somebody's nephew. I don't say whose. She sell stamps."
+      "This boy has run away from the army. He's Lucille Broussard's nephew, from the store in Gibsland. I have to get him away before the sheriff finds him."
      ],
      [
       "boy",
-      "They were going to have us clear out the veterans. In Washington. My sergeant was one of them. I was looking right at him."
+      "They sent us to Washington to drive the war veterans out of their camp. My old sergeant was one of them. I couldn't do it, so I ran."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "A dog barks on the levee road. The sheriff has a dog.",
+    "prompt": "A dog is barking on the levee road. The sheriff is coming.",
     "options": [
      {
       "id": "row",
-      "text": "Hold the lamp while Remy finds the channel",
+      "text": "Hold the lamp while Remy rows him across",
       "goto": "row_24",
       "effects": {
        "money": 12,
@@ -5738,7 +5726,7 @@
      },
      {
       "id": "road",
-      "text": "Drive him over the parish line yourself",
+      "text": "Drive him to the lumber mill, where he can hide",
       "goto": "road_24",
       "effects": {
        "sympathy": 2,
@@ -5750,7 +5738,7 @@
      },
      {
       "id": "army",
-      "text": "There is a reward for him",
+      "text": "Turn him in for the reward",
       "goto": "army_24",
       "effects": {
        "money": 50,
@@ -5775,11 +5763,11 @@
    {
     "type": "survive",
     "seconds": 35,
-    "objective": "Hold the lamp low, on the stakes",
+    "objective": "Hold the lamp so that Remy can see the channel",
     "say": [
      [
       "remy",
-      "Left. She moved in the night. I moved her."
+      "Keep it there. I can see the stakes now."
      ]
     ]
    },
@@ -5788,7 +5776,7 @@
     "lines": [
      [
       "boy",
-      "Will you tell my aunt I wore the scarf?"
+      "Thank you. Please tell my aunt Lucille that I'm safe."
      ]
     ]
    },
@@ -5804,7 +5792,7 @@
     "type": "escort",
     "key": "boy",
     "at": "lumber_mill",
-    "objective": "Take him up to the lumber mill",
+    "objective": "Take the young man to the lumber mill",
     "failIf": [
      {
       "dead": "boy"
@@ -5813,7 +5801,7 @@
     "say": [
      [
       "boy",
-      "What do they do to you? For just stopping?"
+      "If they catch me, they'll put me in an army prison. I just didn't want to hurt those men."
      ]
     ]
    },
@@ -5822,7 +5810,7 @@
     "lines": [
      [
       "boy",
-      "They're hiring. The big man with no fingers says can I count. I said I could count to sergeant."
+      "The foreman here needs a man who can count logs. He says I can start today, and he won't ask my name."
      ]
     ]
    },
@@ -5839,11 +5827,11 @@
     "lines": [
      [
       "remy",
-      "Take the lamp. Go on, take it, and don't bring it back, I don't want it in my boat."
+      "You sold that boy for fifty dollars? Go away, and don't ever ask me for a boat again."
      ],
      [
       "boy",
-      "It's all right, Mr. Remy. It's only a door."
+      "Leave it, Mr. Remy. They'll only arrest you too."
      ]
     ]
    },
@@ -5856,7 +5844,7 @@
  },
  {
   "id": "enc_cole_truck",
-  "title": "John Cole Talks to the Dog",
+  "title": "John Cole's Warning",
   "weight": 7,
   "where": {
    "kind": "road",
@@ -5914,32 +5902,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "John Cole has pulled over. He is talking, but there is only the dog"
+    "objective": "Talk to John Cole, who has stopped beside the road"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "cole",
-      "Ask them if the roof's holding. Go on. Tell them the well's good."
+      "I'm not supposed to talk to you folks. So I'm going to talk to my dog, and you can listen."
      ],
      [
       "cole",
-      "He says he's sorry about the squirrels."
+      "Dog, the people who rent my empty house drive along the mill road every morning. Some men have been asking me about that."
      ],
      [
       "cole",
-      "He says, if a person was to be going down to the mill road of a morning, there's two ways. He says the other way is prettier."
+      "They should take the other road. I can't say it to them, because those men scared me."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The hound sighs. So does he. He has not once looked at you.",
+    "prompt": "John Cole looks at the dog, not at you.",
     "options": [
      {
       "id": "ask",
-      "text": "Ask him straight out",
+      "text": "Ask him who the men are",
       "goto": "ask_25",
       "effects": {
        "opinion": {
@@ -5949,7 +5937,7 @@
      },
      {
       "id": "thank",
-      "text": "Tell the dog you are obliged to him",
+      "text": "Thank him, by way of the dog",
       "goto": "thank_25",
       "effects": {
        "opinion": {
@@ -5963,7 +5951,7 @@
      },
      {
       "id": "pull",
-      "text": "Help him start the truck",
+      "text": "Help him start his truck",
       "goto": "pull_25",
       "effects": {
        "opinion": {
@@ -5982,11 +5970,11 @@
     "lines": [
      [
       "cole",
-      "Ask what?"
+      "I can't tell you that."
      ],
      [
       "cole",
-      "I don't know what you mean. I never said a thing. You heard me not say it."
+      "They said I'd be in trouble if I talked to you. I've already said too much."
      ]
     ]
    },
@@ -6003,15 +5991,15 @@
     "lines": [
      [
       "cole",
-      "He says you're welcome."
+      "You're welcome."
      ],
      [
       "cole",
-      "He says you've been good tenants. He says he never had a cross word, and there was always the rent."
+      "Dog, they've been good tenants. They always paid the rent on time, and I don't want them hurt."
      ],
      [
       "cole",
-      "Get in, boy. Get IN. That's enough, now."
+      "Get in the truck, boy. We have to go before somebody sees us."
      ]
     ]
    },
@@ -6027,7 +6015,7 @@
     "type": "interact",
     "key": "truck",
     "prompt": "Turn the crank",
-    "objective": "Give it a swing",
+    "objective": "Start John Cole's truck",
     "hold": 3
    },
    {
@@ -6035,11 +6023,11 @@
     "lines": [
      [
       "cole",
-      "There wasn't nothing wrong with it."
+      "There was nothing wrong with it. I only stopped here because I hoped you'd come by."
      ],
      [
       "cole",
-      "I just thought somebody might stop."
+      "Remember what I said about the mill road."
      ]
     ]
    },
@@ -6052,7 +6040,7 @@
  },
  {
   "id": "enc_whisky_sister",
-  "title": "Lou Holloway's Sample Case",
+  "title": "Lou's Whiskey Truck",
   "weight": 4,
   "where": {
    "kind": "road",
@@ -6114,18 +6102,18 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A truck is in the ditch with its lamps out, and a girl is behind it with a wrench"
+    "objective": "Talk to the woman whose truck is in the ditch"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "lou",
-      "Good evening! Can I interest you in a brush?"
+      "Good evening! I'm a brush saleswoman, and I've had a little accident."
      ],
      [
       "lou",
-      "...All right. It's forty cases of Canadian and there's two carloads of men who say it's theirs. They shot my tyre. I liked that tyre."
+      "All right, there are no brushes. It's forty cases of Canadian whiskey. Two cars full of hijackers want it, and they've shot out my tire. They're coming back! Will you help me?"
      ]
     ]
    },
@@ -6203,16 +6191,16 @@
     "type": "interact",
     "key": "van",
     "prompt": "Change the wheel",
-    "objective": "Get the spare on",
+    "objective": "Put the spare wheel on Lou's truck",
     "hold": 4
    },
    {
     "type": "choice",
-    "prompt": "She has stopped chirping. Her voice has dropped an octave.",
+    "prompt": "The truck can drive again.",
     "options": [
      {
       "id": "tell",
-      "text": "Ask what her sister thinks she does",
+      "text": "Ask if her sister Mags knows about the whiskey",
       "goto": "tell_26",
       "effects": {
        "opinion": {
@@ -6223,7 +6211,7 @@
      },
      {
       "id": "case",
-      "text": "Take a case for your trouble",
+      "text": "Take some whiskey as payment",
       "goto": "case_26",
       "effects": {
        "items": {
@@ -6233,7 +6221,7 @@
      },
      {
       "id": "cash",
-      "text": "Take forty dollars, for the lot next to Brandt's",
+      "text": "Ask for forty dollars",
       "goto": "cash_26",
       "effects": {
        "opinion": {
@@ -6253,11 +6241,11 @@
     "lines": [
      [
       "lou",
-      "Brushes."
+      "No. Mags thinks I sell brushes. She'd be worried sick if she knew."
      ],
      [
       "lou",
-      "She's blind on the left side, did you know? She thinks I don't. So there's two of us selling brushes."
+      "I'm saving up so that the two of us can open a garage together. Then I'll stop doing this, and I'll tell her."
      ]
     ]
    },
@@ -6274,7 +6262,7 @@
     "lines": [
      [
       "lou",
-      "Take two. I'll say they shot it. They nearly did."
+      "Take three bottles. I'll tell my boss they were broken in the shooting."
      ]
     ]
    },
@@ -6291,11 +6279,11 @@
     "lines": [
      [
       "lou",
-      "How do you know about that? Nobody knows about that."
+      "That's money I was saving to open a garage with my sister."
      ],
      [
       "lou",
-      "No. Here. Count it. I'd been going to put a door on it."
+      "But you did save the truck, and maybe my life. Here it is."
      ]
     ]
    },
@@ -6315,7 +6303,7 @@
  },
  {
   "id": "enc_soup_walker",
-  "title": "Everything Is Asleep",
+  "title": "Forty Quarts of Nitroglycerin",
   "weight": 4,
   "where": {
    "regions": [
@@ -6406,52 +6394,52 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "A very small man is lying on his stomach, looking along the road"
+    "objective": "Talk to the man who is lying on the road"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "josef",
-      "Shh. Good morning. Please to walk on the soft part."
+      "Good morning. Please walk softly here. I have forty quarts of nitroglycerin on this truck, for the quarry."
      ],
      [
       "josef",
-      "On the truck is forty quarts. She is asleep. I am looking for stones, and there are three stones, and if she goes over a stone she will wake up, and then there will not be any Joplin to be sorry in."
+      "If one wheel hits a stone, the truck can blow up and take us all with it. There are three stones on the road. Will you carry them away?"
      ]
     ]
    },
    {
     "type": "interact",
     "key": "stone_a",
-    "prompt": "Move the stone",
-    "objective": "Carry the first stone off the road. Carry it",
+    "prompt": "Pick up the stone",
+    "objective": "Carry the first stone off the road",
     "hold": 3,
     "onFoot": true
    },
    {
     "type": "interact",
     "key": "stone_b",
-    "prompt": "Move the stone",
-    "objective": "The second",
+    "prompt": "Pick up the stone",
+    "objective": "Carry the second stone off the road",
     "hold": 3,
     "onFoot": true
    },
    {
     "type": "interact",
     "key": "stone_c",
-    "prompt": "Move the stone",
-    "objective": "And the third",
+    "prompt": "Pick up the stone",
+    "objective": "Carry the third stone off the road",
     "hold": 3,
     "onFoot": true
    },
    {
     "type": "choice",
-    "prompt": "Josef has taken off his hat to the truck. He looks at the hill, and at his hands.",
+    "prompt": "The road up to the quarry is rough, and Josef's hands are tired.",
     "options": [
      {
       "id": "walk",
-      "text": "Walk in front with a lantern, all the way",
+      "text": "Walk ahead of the truck and look for ruts",
       "goto": "walk_27",
       "effects": {
        "sympathy": 2,
@@ -6462,7 +6450,7 @@
      },
      {
       "id": "drive",
-      "text": "Offer to drive it for him",
+      "text": "Drive the truck for him",
       "goto": "drive_27",
       "effects": {
        "sympathy": 3,
@@ -6492,16 +6480,16 @@
     ],
     "min": 3,
     "max": 40,
-    "objective": "Walk ahead of the truck and look for ruts",
+    "objective": "Walk ahead of Josef's truck to the quarry",
     "onFoot": true,
     "say": [
      [
       "josef",
-      "Hush, hush. There was a baker had three sons. The first son made a roll."
+      "When I am driving, I tell myself a story, so that I stay calm. There was once a baker who had three sons."
      ],
      [
       "josef",
-      "It does not matter the story. It is only the voice she likes."
+      "The youngest son wanted to bake too. So do I. I am saving money for a bakery."
      ]
     ]
    },
@@ -6510,7 +6498,7 @@
     "lines": [
      [
       "josef",
-      "Now we can breathe. I always save one up."
+      "We are there, and nothing has happened. Thank you. Take this sandwich, it was my lunch."
      ]
     ]
    },
@@ -6526,17 +6514,17 @@
     "type": "steal",
     "vehicle": "soup",
     "deliver": "joplin_quarry",
-    "objective": "Drive to the quarry. Slowly. More slowly",
+    "objective": "Drive the truck slowly to the quarry",
     "failIf": [
      {
       "vehicleDestroyed": "soup"
      }
     ],
-    "failMessage": "It was heard in Kansas.",
+    "failMessage": "The nitroglycerin blew up.",
     "say": [
      [
       "josef",
-      "You have a very quiet foot. Has anybody told you? You could have been a baker."
+      "Good. Keep it slow. Brake early, and never brake hard."
      ]
     ]
    },
@@ -6545,7 +6533,7 @@
     "lines": [
      [
       "josef",
-      "Here is a bun. I made it. It is only a bun, you may drop it."
+      "You drive better than I do. Thank you. Take this sandwich, it was my lunch."
      ]
     ]
    },
@@ -6567,7 +6555,7 @@
  },
  {
   "id": "enc_green_lamp",
-  "title": "Which Way to the Still",
+  "title": "The Lost Agents",
   "weight": 4,
   "where": {
    "kind": "road",
@@ -6632,32 +6620,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Two men in city shoes are holding a map up to a headlamp, upside down"
+    "objective": "Talk to the two men who are reading a map"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "agent",
-      "Good evening! Bureau of Prohibition. I mean, we are surveyors."
+      "Good evening! We're from the Bureau of Prohibition. I mean, we're surveyors."
      ],
      [
       "agent_b",
-      "You said it again, Dwight."
+      "You've told them who we are again, Dwight."
      ],
      [
       "agent",
-      "We are looking for a Mrs. Fitch. We have been past that same mule four times. We asked a gentleman the way, and he gave us directions for forty minutes, and I believe some of it was a hymn."
+      "We're looking for a Mrs. Fitch, who makes moonshine. We've been driving round this mountain for three hours, and everybody sends us the wrong way. Do you know where she lives?"
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "From here, over the ridge, you can see one green lamp.",
+    "prompt": "You know where Granny Fitch's still is. It is just over the ridge.",
     "options": [
      {
       "id": "wrong",
-      "text": "Send them down the creek road",
+      "text": "Send them the wrong way, down the creek road",
       "goto": "wrong_28",
       "effects": {
        "opinion": {
@@ -6669,7 +6657,7 @@
      },
      {
       "id": "race",
-      "text": "Send them right, and get there first",
+      "text": "Tell them the right way, then get there first and warn Granny Fitch",
       "goto": "race_28",
       "effects": {
        "opinion": {
@@ -6679,7 +6667,7 @@
      },
      {
       "id": "lead",
-      "text": "Lead them there yourself",
+      "text": "Lead them there yourself for thirty dollars",
       "goto": "lead_28",
       "effects": {
        "money": 30,
@@ -6702,11 +6690,11 @@
     "lines": [
      [
       "agent",
-      "Left at the dead tree, left at the other dead tree, and ask for Lum."
+      "Left at the dead tree and then follow the creek. Thank you!"
      ],
      [
       "agent_b",
-      "They always say to ask for Lum."
+      "That's what the last man told us, Dwight."
      ]
     ]
    },
@@ -6722,9 +6710,9 @@
     "type": "goto",
     "at": "ozark_still",
     "radius": 14,
-    "objective": "Warn Granny Fitch. You have about four minutes",
+    "objective": "Warn Granny Fitch before the agents arrive",
     "timeLimit": 240,
-    "failMessage": "They found the way by accident."
+    "failMessage": "The agents reached the still before you did."
    },
    {
     "type": "dialogue",
@@ -6748,11 +6736,11 @@
     "lines": [
      [
       "granny",
-      "Two of 'em? In what kind of shoes?"
+      "Two government agents are on their way up here? Then I'll put the fire out and hide the whiskey."
      ],
      [
       "granny",
-      "Then there ain't no hurry. Sit down. I sent a boy out to turn that signpost in 1919."
+      "They won't find a thing. I've been hiding it from them since 1919. Thank you for coming to tell me."
      ]
     ]
    },
@@ -6768,11 +6756,11 @@
     "type": "goto",
     "at": "ozark_still",
     "radius": 14,
-    "objective": "Lead the agents up the mountain",
+    "objective": "Lead the agents to Granny Fitch's still",
     "say": [
      [
       "agent",
-      "Thirty dollars, and a citation! Not in your name, naturally. What is your name?"
+      "Thank you! The Bureau pays thirty dollars for information like this."
      ]
     ]
    },
@@ -6781,7 +6769,7 @@
     "lines": [
      [
       "agent_b",
-      "Dwight. There's a kettle on, and a chair rocking, and nobody in it."
+      "There's the still, Dwight, and the fire's burning. But she must have seen us coming, because she's gone."
      ]
     ]
    },
@@ -6794,7 +6782,7 @@
  },
  {
   "id": "enc_nineteen",
-  "title": "Nineteen Years Old",
+  "title": "The Boy Outside the Grocery",
   "weight": 4,
   "where": {
    "kind": "road",
@@ -6817,7 +6805,7 @@
     "key": "kid",
     "type": "ped",
     "preset": "drifter",
-    "name": "Young man with his collar up",
+    "name": "Young man with a revolver",
     "behavior": "idle",
     "faction": "civilian",
     "weapon": "revolver"
@@ -6847,32 +6835,32 @@
      "dz": 0
     },
     "radius": 5,
-    "objective": "A young man is standing across from Brown's Grocery. He has been standing there some time"
+    "objective": "Talk to the young man across from Brown's Grocery"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "kid",
-      "I'm waiting on a friend. Keep walking."
+      "Leave me alone. I'm waiting for a friend."
      ],
      [
       "kid",
-      "It's a revolver. It's loaded. I've looked at it."
+      "All right, I'm not. I've got a revolver, and I'm going to rob that store. I haven't eaten since Tuesday."
      ],
      [
       "kid",
-      "She's by herself after five. I counted. I only want what's in the drawer. I'd not even talk loud."
+      "Mrs. Brown is alone in there after five. I won't hurt her. I only want the money in the drawer."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "Three years ago another one stood on this spot. You can see the plank they replaced in the door.",
+    "prompt": "Mrs. Brown's husband was shot dead in a robbery in this store.",
     "options": [
      {
       "id": "tell",
-      "text": "Tell him what happened the last time",
+      "text": "Tell him how the last robbery here ended",
       "goto": "tell_29",
       "effects": {
        "sympathy": 3,
@@ -6886,7 +6874,7 @@
      },
      {
       "id": "shop",
-      "text": "Give him five dollars, and send him in to buy bread",
+      "text": "Give him five dollars and send him in to buy bread",
       "goto": "shop_29",
       "effects": {
        "money": -5,
@@ -6901,7 +6889,7 @@
      },
      {
       "id": "gun",
-      "text": "Take the gun off him and run him down the road",
+      "text": "Take his gun away and chase him off",
       "goto": "gun_29",
       "effects": {
        "sympathy": 1,
@@ -6919,8 +6907,8 @@
    {
     "type": "interact",
     "key": "kid",
-    "prompt": "Sit down on the wall beside him",
-    "objective": "Tell him about the storekeeper, and the boy",
+    "prompt": "Sit down beside him",
+    "objective": "Tell him how Mrs. Brown's husband was killed",
     "hold": 5
    },
    {
@@ -6928,15 +6916,15 @@
     "lines": [
      [
       "kid",
-      "He didn't mean to?"
+      "The robber didn't mean to shoot him? The gun just went off?"
      ],
      [
       "kid",
-      "Nobody'd ever... they don't tell you he didn't mean to."
+      "I don't mean to shoot anybody either. But it could happen to me the same way."
      ],
      [
       "kid",
-      "Here. You have it. I don't know how to carry it home."
+      "Take the gun, please. I don't want it any more. I'll go and ask Mrs. Brown if she has any work."
      ]
     ]
    },
@@ -6955,7 +6943,7 @@
     "say": [
      [
       "grace",
-      "Good evening. You're cold, take the end of the stove. White or rye?"
+      "Good evening. You look cold. Come and stand by the stove. What can I get you?"
      ]
     ]
    },
@@ -6964,7 +6952,7 @@
     "lines": [
      [
       "kid",
-      "She gave me change. She looked at my hands, and she looked at my face, and she said, \"Come back tomorrow, I need wood cut.\""
+      "I bought the bread, and she asked if I wanted work. I'm to come back tomorrow and cut wood for her. I don't need the gun now."
      ]
     ]
    },
@@ -6979,18 +6967,18 @@
    {
     "type": "hold_up",
     "key": "kid",
-    "objective": "Disarm him"
+    "objective": "Take the young man's gun"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "kid",
-      "What's it to you? YOU do it!"
+      "Why should you care what I do?"
      ],
      [
       "kid",
-      "You do it all the time!"
+      "You're Bonnie and Clyde's bunch! You rob stores all the time!"
      ]
     ]
    },
@@ -7041,7 +7029,7 @@
     "key": "kid",
     "type": "ped",
     "preset": "worker",
-    "name": "Young man with an axe",
+    "name": "Emery, with an axe",
     "at": {
      "spawn": "grace",
      "dx": 6,
@@ -7060,22 +7048,22 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "There is a wood pile at Brown's Grocery as high as the porch"
+    "objective": "Talk to Grace Brown at her store"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "grace",
-      "Good day. That's Emery. He came about some wood, and he's cut enough to burn Rome."
+      "Good day. That's Emery over there. He came here to ask for work, and he has cut enough wood for the whole winter."
      ],
      [
       "grace",
-      "He told me. He stood there with his cap off and told me what he'd been going to do, the whole of it. And I found I'd gone on slicing the bread."
+      "On the first day he told me that he had meant to rob me, and that you talked him out of it. I was afraid, but I let him stay."
      ],
      [
       "kid",
-      "I ain't to stop till I've got to the end of being sorry. She said that. She said she'd let me know."
+      "Mrs. Brown knows all of it, and she still pays me and feeds me. I'm going to keep working here."
      ]
     ]
    },
@@ -7084,7 +7072,7 @@
     "lines": [
      [
       "grace",
-      "These are for you. It's the last of the clover honey, under there. I look at everybody's hands. I looked at yours that first day, and I let you in, too."
+      "I'm grateful to you. My husband was killed in a robbery, and you kept it from happening again. Please take this pie and these sandwiches."
      ]
     ],
     "onDone": {
@@ -7103,7 +7091,7 @@
  },
  {
   "id": "enc_in_the_water",
-  "title": "There Is a Rule",
+  "title": "Ola's Swim",
   "weight": 4,
   "where": {
    "regions": [
@@ -7151,7 +7139,7 @@
     "key": "manager",
     "type": "ped",
     "preset": "man_town",
-    "name": "Mr. Teasdale, manager",
+    "name": "Mr. Teasdale, bathhouse manager",
     "at": {
      "spawn": "ola",
      "dx": 46,
@@ -7170,32 +7158,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Ola Benton is standing at the edge of the big pool, after hours, with her shoes off"
+    "objective": "Talk to Ola Benton beside the big pool"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "ola",
-      "We're shut. ...Oh, it's you. Then I'm not shut. I let the last bus go without me, and I'm only standing here."
+      "The bathhouse is closed. I'm the attendant here, and I should have gone home on the last bus."
      ],
      [
       "ola",
-      "Seventeen years I have been putting other people in that water. I know what it does for a back. I know it from the outside."
+      "I've worked here for seventeen years, helping white people in and out of that water. I'm black, so I've never been allowed in it myself."
      ],
      [
       "ola",
-      "There's a rule. It isn't even written down. That's how sure they are of it."
+      "Tonight I want to swim in it once. But Mr. Teasdale, the manager, is still here. If he sees me, I'll lose my job."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "There is one light moving, up by the office. Mr. Teasdale is doing his rounds.",
+    "prompt": "Mr. Teasdale is walking round with a lamp.",
     "options": [
      {
       "id": "guard",
-      "text": "Keep the manager busy for ten minutes",
+      "text": "Keep the manager busy while Ola swims",
       "goto": "guard_30",
       "effects": {
        "opinion": {
@@ -7206,7 +7194,7 @@
      },
      {
       "id": "in",
-      "text": "Get in with her, clothes and all",
+      "text": "Swim with her in the dark",
       "goto": "in_30",
       "effects": {
        "opinion": {
@@ -7230,13 +7218,13 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Go and be a very difficult guest"
+    "objective": "Talk to the manager, Mr. Teasdale"
    },
    {
     "type": "interact",
     "key": "manager",
     "prompt": "Ask about the history of the bathhouse",
-    "objective": "Ask him about the tiles. All of them",
+    "objective": "Ask Mr. Teasdale about the tiles",
     "hold": 5
    },
    {
@@ -7244,11 +7232,11 @@
     "lines": [
      [
       "manager",
-      "The green are from Toledo! People so seldom ask. The cream, now, the cream are a story in themselves."
+      "Our green tiles come from Toledo, Ohio. The cream ones came all the way from Italy, by ship."
      ],
      [
       "manager",
-      "Is somebody singing?"
+      "Did you hear a splash?"
      ]
     ]
    },
@@ -7256,7 +7244,7 @@
     "type": "interact",
     "key": "manager",
     "prompt": "Ask about the plumbing",
-    "objective": "Ask what is under the floor",
+    "objective": "Ask Mr. Teasdale about the hot water pipes",
     "hold": 5
    },
    {
@@ -7281,7 +7269,7 @@
     "type": "interact",
     "key": "lamp",
     "prompt": "Put out the lamp",
-    "objective": "Put out the lamp",
+    "objective": "Put out the lamp so that nobody sees you",
     "hold": 1
    },
    {
@@ -7295,11 +7283,11 @@
      ],
      [
       "ola",
-      "It's the pipes, Mr. Teasdale!"
+      "No, Mr. Teasdale! It's only the pipes!"
      ],
      [
       "manager",
-      "Thank you, Ola!"
+      "Thank you, Ola! Good night!"
      ]
     ]
    },
@@ -7312,11 +7300,11 @@
     "lines": [
      [
       "ola",
-      "So that's it. Hm. It's warmer than I tell them."
+      "I tell people every day how good this water is, and now I know it for myself."
      ],
      [
       "ola",
-      "When I have my own place there'll be a sign on the gate, and I know just what it's going to say. COME IN."
+      "I'm saving up to open a bathhouse of my own, and everybody will be allowed in. Take this salve. It's the one we use here for burns."
      ]
     ],
     "onDone": {
@@ -7330,7 +7318,7 @@
  },
  {
   "id": "enc_late_shift",
-  "title": "Docked a Dollar",
+  "title": "The Miners' Bus",
   "weight": 4,
   "where": {
    "regions": [
@@ -7404,22 +7392,22 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "The miners' bus is dead in the road, and there is a whistle at five"
+    "objective": "Talk to the miners beside the broken-down bus"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "stan",
-      "Axle. Is finished. Whistle is at five, gate shuts one minute after. Man who is late loses day. Man who is late twice, they find somebody who is hungry."
+      "The axle of our bus is broken. The whistle goes at five, and then they shut the mine gate. Who is late loses a day's pay. Who is late twice loses his job."
      ],
      [
       "stan",
-      "Twenty-two men. How many on your car, if they hold on?"
+      "We are twenty-two men. Can you take us on your car and on this truck?"
      ],
      [
       "miner_0",
-      "I went to work on a fella's bonnet once. It keeps your feet warm."
+      "We'll hang on to the outside if we have to!"
      ]
     ]
    },
@@ -7427,22 +7415,22 @@
     "type": "escort",
     "key": "stan",
     "at": "commerce_mine",
-    "objective": "Get them to the mine gate before the whistle",
+    "objective": "Take the miners to the mine gate before the whistle",
     "failIf": [
      {
       "dead": "stan"
      }
     ],
     "timeLimit": 240,
-    "failMessage": "The whistle went. The gate is shut, and nobody is saying anything.",
+    "failMessage": "You were too late. The gate is shut, and the miners have lost a day's pay.",
     "say": [
      [
       "stan",
-      "Not so much brake! Is six men on the back, they come in through the window!"
+      "Not so hard on the brake! Six men are holding on at the back!"
      ],
      [
       "miner_1",
-      "What d'you do for a living, friend? Only you take a corner very serious."
+      "You drive like a bank robber, friend!"
      ]
     ]
    },
@@ -7451,17 +7439,17 @@
     "lines": [
      [
       "stan",
-      "Four fifty-nine! You see the face of gate man? He has already the pencil out!"
+      "One minute to five! We made it. Nobody loses his pay today."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "Stan has his hat in his hand. He is making the men turn out their pockets.",
+    "prompt": "Stan has collected four dollars from the men to pay you.",
     "options": [
      {
       "id": "no",
-      "text": "Tell them to keep it",
+      "text": "Refuse the money",
       "goto": "no_31",
       "effects": {
        "sympathy": 3,
@@ -7473,7 +7461,7 @@
      },
      {
       "id": "bus",
-      "text": "Ask who looks after the bus",
+      "text": "Ask why the bus broke down",
       "goto": "bus_31",
       "effects": {
        "sympathy": 2,
@@ -7487,7 +7475,7 @@
      },
      {
       "id": "take",
-      "text": "Take the collection",
+      "text": "Take the money",
       "goto": "take_31",
       "effects": {
        "money": 4,
@@ -7507,7 +7495,7 @@
     "lines": [
      [
       "stan",
-      "Then tonight, House of Lords, you say \"from Stan\". You will not pay. You will also not remember."
+      "Then come to the House of Lords, Ruby's bar in Joplin. Say that Stan sent you, and I will buy your drinks."
      ]
     ]
    },
@@ -7524,11 +7512,11 @@
     "lines": [
      [
       "stan",
-      "Company. Company also has contract with gate. You understand? Bus breaks on paydays."
+      "The company looks after the bus. This is the third time it breaks on a payday, and each time the company keeps a day's pay from twenty-two men."
      ],
      [
       "stan",
-      "I had not said this out loud before. It sounds like something."
+      "I think they do it on purpose. I will bring it up at the union meeting."
      ]
     ]
    },
@@ -7545,7 +7533,7 @@
     "lines": [
      [
       "stan",
-      "Is fair. Is four dollars and a button."
+      "That is fair. Here is four dollars. Thank you."
      ]
     ]
    },
@@ -7558,7 +7546,7 @@
  },
  {
   "id": "enc_hold_lamp",
-  "title": "Hold the Lamp",
+  "title": "Doc Finch Needs a Hand",
   "weight": 4,
   "where": {
    "kind": "town",
@@ -7590,7 +7578,7 @@
     "key": "hurt",
     "type": "ped",
     "preset": "worker",
-    "name": "Miner on a billiard table",
+    "name": "Injured miner",
     "at": {
      "spawn": "finch",
      "dx": 2,
@@ -7620,22 +7608,22 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Doc Finch is standing in the alley with his left hand in his pocket"
+    "objective": "Talk to Doc Finch in the alley"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "finch",
-      "Ah. I wonder, are any of you squeamish? You needn't answer. One sees."
+      "Do you faint at the sight of blood? If not, I should be glad of your help."
      ],
      [
       "finch",
-      "Roof bolt, through the leg. The company doctor asked him for his number, and he couldn't remember it. I need a lamp held, and I need..."
+      "A miner is lying on the billiard table in there with an iron bolt through his leg. The company's doctor sent him away, because he could not remember his work number."
      ],
      [
       "finch",
-      "I find I need another hand. This one is having one of its evenings."
+      "I have to operate now, or he will lose the leg. But my left hand shakes, and I need somebody to hold the lamp and help me."
      ]
     ]
    },
@@ -7643,31 +7631,31 @@
     "type": "interact",
     "key": "lamp",
     "prompt": "Lift the lamp",
-    "objective": "Hold it still, over his knee",
+    "objective": "Hold the lamp over the miner's leg",
     "hold": 3
    },
    {
     "type": "survive",
     "seconds": 20,
-    "objective": "Keep the light steady",
+    "objective": "Hold the lamp still",
     "say": [
      [
       "hurt",
-      "Talk about something. Somebody talk about something."
+      "Is it out yet, Doc?"
      ],
      [
       "finch",
-      "Peppermint, my boy? No? I believe I shall."
+      "The bolt is out. Now I have to stitch the wound."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "The needle is threaded. His hand is shaking so that the light runs up and down it.",
+    "prompt": "The doctor's hand is shaking too hard to use the needle.",
     "options": [
      {
       "id": "stitch",
-      "text": "Take the needle, and let him tell you where",
+      "text": "Do the stitching yourself while he tells you how",
       "goto": "stitch_32",
       "effects": {
        "opinion": {
@@ -7688,7 +7676,7 @@
      },
      {
       "id": "steady",
-      "text": "Hold his wrist",
+      "text": "Hold his wrist steady while he stitches",
       "goto": "steady_32",
       "effects": {
        "opinion": {
@@ -7707,7 +7695,7 @@
     "type": "interact",
     "key": "hurt",
     "prompt": "Sew",
-    "objective": "Small ones. Close together. As if it were a good shirt",
+    "objective": "Stitch the wound. Make small stitches, close together",
     "hold": 6
    },
    {
@@ -7715,11 +7703,11 @@
     "lines": [
      [
       "finch",
-      "That is better than I should have done. That is better than I did in 1921."
+      "That is good work. Those stitches will hold."
      ],
      [
       "hurt",
-      "Is it over? Nobody talked about anything!"
+      "Is it over? Am I going to keep the leg?"
      ]
     ]
    },
@@ -7735,7 +7723,7 @@
     "type": "interact",
     "key": "finch",
     "prompt": "Hold out your hand",
-    "objective": "Wait for it",
+    "objective": "Wait until Doc Finch gives you his bottle",
     "hold": 3
    },
    {
@@ -7743,7 +7731,7 @@
     "lines": [
      [
       "finch",
-      "How very unpleasant you are. Thank you. Lamp a little higher."
+      "You are right. I have been drinking, and I should not drink while I work. Take it. Now I will finish the stitches slowly."
      ]
     ]
    },
@@ -7758,8 +7746,8 @@
    {
     "type": "interact",
     "key": "hurt",
-    "prompt": "Steady him",
-    "objective": "Do it together",
+    "prompt": "Hold the doctor's wrist",
+    "objective": "Hold Doc Finch's wrist while he stitches",
     "hold": 6
    },
    {
@@ -7767,7 +7755,7 @@
     "lines": [
      [
       "finch",
-      "I used to have a nurse who did that. I had forgotten her entirely, until just now."
+      "That helps. My hand is steady enough now. Thank you."
      ]
     ]
    },
@@ -7780,7 +7768,7 @@
     "lines": [
      [
       "finch",
-      "\"Bronchitis.\" That is what I shall have to put. One does so admire the company's doctor. He has never lost a patient whose number he could not read."
+      "He will walk again in a month. I can't pay you, but take these bandages. You may need them."
      ]
     ],
     "onDone": {
@@ -7831,7 +7819,7 @@
     "key": "dobbs",
     "type": "ped",
     "preset": "man_town",
-    "name": "Patrolman Dobbs, asleep",
+    "name": "Patrolman Dobbs",
     "at": {
      "spawn": "maddox",
      "dx": 14,
@@ -7864,19 +7852,19 @@
      "joplin_jeweler",
      "joplin"
     ],
-    "objective": "A police car is rolling down Main Street with its driver asleep. Stop it",
+    "objective": "Stop the police car that is rolling down Main Street. The driver is asleep",
     "say": [
      [
       "maddox",
-      "STOP THAT CAR! It's mine! There's a HAM in it! And DOBBS!"
+      "Stop that car! The handbrake's come loose, and Dobbs is asleep in it!"
      ]
     ]
    },
    {
     "type": "interact",
     "key": "plymouth",
-    "prompt": "Haul on the hand brake",
-    "objective": "Reach in and find the brake",
+    "prompt": "Pull the handbrake",
+    "objective": "Reach into the car and pull the handbrake",
     "hold": 2,
     "spawn": [
      {
@@ -7898,7 +7886,7 @@
     "say": [
      [
       "dobbs",
-      "...wasn't asleep."
+      "What? I wasn't asleep, Chief."
      ]
     ]
    },
@@ -7910,32 +7898,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "The Chief is coming down the hill, holding his hat"
+    "objective": "Talk to Chief Maddox"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "maddox",
-      "Anyways, I had it in hand. I was letting it run on a ways."
+      "I'm the chief of police here, and that's my own car. Thank you for stopping it."
      ],
      [
       "maddox",
-      "Not a scratch. Look at that. I waxed her Sunday. Folks, you have saved this city, uh, a ham."
+      "There's not a scratch on it. Even my Christmas ham is still on the back seat."
      ],
      [
       "maddox",
-      "I never forget a face. What's the name?"
+      "I'm sure I've seen your faces before. What's your name?"
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "There is a poster on the wall behind him. He is leaning on it.",
+    "prompt": "There is a wanted poster of you on the wall behind the Chief.",
     "options": [
      {
       "id": "name",
-      "text": "Tell him the truth",
+      "text": "Tell him your real name",
       "goto": "name_33",
       "effects": {
        "fame": 2,
@@ -7946,7 +7934,7 @@
      },
      {
       "id": "ham",
-      "text": "Say the ham has suffered",
+      "text": "Say that the ham has fallen on the floor",
       "goto": "ham_33",
       "effects": {
        "items": {
@@ -7959,7 +7947,7 @@
      },
      {
       "id": "mine",
-      "text": "Ask who sends a policeman a ham",
+      "text": "Ask who gave him the ham",
       "goto": "mine_33",
       "effects": {
        "opinion": {
@@ -7980,11 +7968,11 @@
     "lines": [
      [
       "maddox",
-      "Ha! Ha ha! That's good. Clyde Barrow! He'd have had it to Kansas!"
+      "Bonnie and Clyde's gang? That's a good one! They'd have stolen my car, not stopped it!"
      ],
      [
       "maddox",
-      "Drive careful."
+      "Drive carefully, folks."
      ]
     ]
    },
@@ -8001,7 +7989,7 @@
     "lines": [
      [
       "maddox",
-      "It has. It's all down the one side. I can't give that to Mrs. Maddox. You have the end of it."
+      "So it has. I can't serve that to guests. You take it, as a thank-you."
      ]
     ]
    },
@@ -8018,11 +8006,11 @@
     "lines": [
      [
       "maddox",
-      "It's a gift. It's from friends. It's only a ham."
+      "The mining company gave it to me. They send me one every Christmas. There's nothing wrong with that."
      ],
      [
       "maddox",
-      "You people get along now."
+      "You had better be on your way now."
      ]
     ]
    },
@@ -8035,7 +8023,7 @@
  },
  {
   "id": "enc_zeke_crossing",
-  "title": "The Top of the Tune",
+  "title": "The Fiddler in the Road",
   "weight": 4,
   "where": {
    "kind": "road",
@@ -8088,7 +8076,7 @@
     "key": "driver",
     "type": "ped",
     "preset": "man_town",
-    "name": "Man leaning on his horn",
+    "name": "Man in the first car",
     "at": {
      "spawn": "zeke",
      "dx": 17,
@@ -8107,32 +8095,32 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "An old man is fiddling in the middle of the road. There is a queue"
+    "objective": "Talk to the old man who is playing the fiddle in the road"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "driver",
-      "I've been blowing this horn for five minutes!"
+      "I've been blowing my horn for five minutes, and he won't move!"
      ],
      [
       "zeke",
-      "EVENING! I'm only running over the first one before the dance! It's nice and quiet out here!"
+      "Good evening! I'm practicing for the dance tonight. It's nice and quiet out here!"
      ],
      [
       "driver",
-      "QUIET?"
+      "Quiet? Is he deaf?"
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "His foot is keeping perfect time. It is his ears that are not.",
+    "prompt": "Zeke Malloy is almost deaf, and he has not told anyone.",
     "options": [
      {
       "id": "foot",
-      "text": "Stamp the time beside him, so he feels it in the boards",
+      "text": "Stamp the beat next to him, so that he can feel it",
       "goto": "foot_34",
       "effects": {
        "opinion": {
@@ -8144,7 +8132,7 @@
      },
      {
       "id": "write",
-      "text": "Write it on his fiddle case: THERE IS A CAR",
+      "text": "Write THERE IS A CAR on his fiddle case",
       "goto": "write_34",
       "effects": {
        "opinion": {
@@ -8154,7 +8142,7 @@
      },
      {
       "id": "dance",
-      "text": "Get the queue dancing",
+      "text": "Get the waiting drivers to dance",
       "goto": "dance_34",
       "effects": {
        "opinion": {
@@ -8174,7 +8162,7 @@
     "type": "interact",
     "key": "box",
     "prompt": "Stamp",
-    "objective": "Stand on the box and beat it out with your heel",
+    "objective": "Stamp the beat on the wooden box",
     "hold": 5
    },
    {
@@ -8182,11 +8170,11 @@
     "lines": [
      [
       "zeke",
-      "There she is. There's the bottom of it."
+      "I can feel the beat through my feet! That's a big help."
      ],
      [
       "zeke",
-      "I ain't heard the bottom of that tune in two years. Don't tell Cricket. How long have you known?"
+      "You've guessed that I can't hear any more. Please don't tell my daughter Cricket. She'd make me give up playing."
      ]
     ]
    },
@@ -8202,7 +8190,7 @@
     "type": "interact",
     "key": "box",
     "prompt": "Write",
-    "objective": "In big letters",
+    "objective": "Write THERE IS A CAR on the fiddle case",
     "hold": 2
    },
    {
@@ -8210,7 +8198,7 @@
     "lines": [
      [
       "zeke",
-      "Well, why didn't he say so? I'd have moved for a hearse."
+      "There's a car behind me? I didn't hear it. I'm sorry, mister, I'll move!"
      ]
     ]
    },
@@ -8226,7 +8214,7 @@
     "type": "interact",
     "key": "driver",
     "prompt": "Take the driver's hands",
-    "objective": "Partners, please",
+    "objective": "Dance with the angry driver",
     "hold": 4
    },
    {
@@ -8234,11 +8222,11 @@
     "lines": [
      [
       "driver",
-      "I'm a seed inspector!"
+      "I'm in a hurry! Oh, all right. One dance."
      ],
      [
       "zeke",
-      "SWING HIM!"
+      "That's it! Now swing your partner!"
      ]
     ]
    },
@@ -8250,7 +8238,7 @@
     "type": "escort",
     "key": "zeke",
     "at": "stringtown_dance",
-    "objective": "Walk the old man to the platform",
+    "objective": "Walk with Zeke to the dance platform",
     "failIf": [
      {
       "dead": "zeke"
@@ -8266,7 +8254,7 @@
  },
  {
   "id": "enc_white_hair",
-  "title": "Out of the Back of the Hill",
+  "title": "Four Men from the Mine",
   "weight": 4,
   "where": {
    "regions": [
@@ -8283,15 +8271,15 @@
   "cooldownHours": 72,
   "once": true,
   "news": {
-   "headline": "FOUR MEN THOUGHT LOST WERE \"NEVER THERE\"",
-   "body": "The company states that reports of a fall in the Number Four drift on Thursday night are exaggerated, that nobody was hurt, and that the four men concerned were not on the premises, or have since left them."
+   "headline": "FOUR MINERS REPORTED LOST ARE ALIVE",
+   "body": "The mining company states that reports of a rock fall in the Number Four shaft on Thursday night are exaggerated and that nobody was hurt. It says that the four men concerned were not at work that night."
   },
   "spawn": [
    {
     "key": "ghost",
     "type": "ped",
     "preset": "worker",
-    "name": "Man with white hair",
+    "name": "Miner covered in white dust",
     "behavior": "idle",
     "faction": "civilian"
    },
@@ -8299,7 +8287,7 @@
     "key": "ghosts",
     "type": "ped",
     "preset": "worker",
-    "name": "White-haired man",
+    "name": "Miner covered in white dust",
     "at": {
      "spawn": "ghost",
      "dx": -4,
@@ -8330,32 +8318,32 @@
      "dz": 0
     },
     "radius": 9,
-    "objective": "Four men with white hair are standing at the mouth of the cave, quite still"
+    "objective": "Talk to the four men at the mouth of the cave"
    },
    {
     "type": "dialogue",
     "lines": [
      [
       "ghost",
-      "Is it morning? We thought it was morning, but we thought that before."
+      "Is it morning? We've been underground all night, and we got out through this cave."
      ],
      [
       "ghost",
-      "It's dust. It brushes off. The Number Four came in behind us at ten last night. They'll have rung the bell and counted, and gone home."
+      "We work in the Number Four shaft. The roof came down behind us at ten last night. The company must have counted us as dead and gone home."
      ],
      [
       "ghosts_0",
-      "They'll have told my wife."
+      "Then they've told my wife that I'm dead."
      ]
     ]
    },
    {
     "type": "choice",
-    "prompt": "There is a way out of the mine that the company does not know about. If four dead men walk in at the gate, it will.",
+    "prompt": "The company does not know about this way out of the mine.",
     "options": [
      {
       "id": "wives",
-      "text": "Take them home by the back lanes",
+      "text": "Drive them home to their wives",
       "goto": "wives_35",
       "effects": {
        "sympathy": 4,
@@ -8367,7 +8355,7 @@
      },
      {
       "id": "gate",
-      "text": "Walk them in at the front gate, at the whistle",
+      "text": "Take them to the mine gate, so that the company has to explain",
       "goto": "gate_35",
       "effects": {
        "sympathy": 3,
@@ -8391,7 +8379,7 @@
     "type": "escort",
     "key": "ghost",
     "at": "joplin",
-    "objective": "Drive them home before the shift whistle",
+    "objective": "Drive the miners home to Joplin",
     "failIf": [
      {
       "dead": "ghost"
@@ -8400,11 +8388,11 @@
     "say": [
      [
       "ghosts_1",
-      "There's crape on my door. Would you look at that. She's been quick."
+      "There's a black ribbon on my door. My wife's already in mourning for me."
      ],
      [
       "ghosts_2",
-      "Go in slow, Pete. Go in slow, you'll kill her."
+      "Somebody go in ahead of him and tell her, so the shock's not too much."
      ]
     ]
    },
@@ -8413,7 +8401,7 @@
     "lines": [
      [
       "ghost",
-      "We was never down there. We was drunk. Four of us, dead drunk, I'll swear to it. They can dock me."
+      "I'll tell the company that we were drunk and never went to work. If they hear how we got out, they'll close up the cave, and it's the only other way out."
      ]
     ]
    },
@@ -8429,7 +8417,7 @@
     "type": "escort",
     "key": "ghost",
     "at": "commerce_mine",
-    "objective": "Take the dead men to work",
+    "objective": "Drive the miners to the mine gate",
     "failIf": [
      {
       "dead": "ghost"
@@ -8438,7 +8426,7 @@
     "say": [
      [
       "ghosts_0",
-      "I want to see his face. I don't care. I want to see what he wrote."
+      "I want to see what the clerk wrote about us in his book."
      ]
     ]
    },
@@ -8447,11 +8435,11 @@
     "lines": [
      [
       "ghost",
-      "He'd wrote \"voluntarily absent\". All four."
+      "He'd written that we never came to work. The company meant to say that there had been no accident."
      ],
      [
       "ghost",
-      "He dropped the pencil."
+      "Now the whole shift has seen us, so everybody knows it's a lie."
      ]
     ]
    },

@@ -3,434 +3,434 @@ import {barks} from './_kit.js';
 export default barks(`
 @dillinger
 > idle
-I played second base in Martinsville. Same job. Watch the runner, watch the bag.
-Nine years they gave me, for a grocer and fifty dollars. I thought I'd better learn a trade while I was in.
-Always be nice to a teller. She's having the worst day of the three of you.
-I like a straw hat. Nobody remembers your face, they remember some fellow in a hat.
-That counter's forty-four inches. I'm only saying.
-My old man still says grace for me. He says it with his eyes open.
+I used to play second base back in Indiana. I was pretty good.
+They gave me nine years in prison for robbing a grocer of fifty dollars.
+Be polite to the tellers. They open the drawers faster if they aren't scared.
+I wear a straw hat on jobs. Witnesses remember the hat and forget my face.
+I could jump over a bank counter that high with one hand.
+My father still writes to me. He wants me to come home to the farm.
 > idle mood:flush
-Steaks. And a show. And let's tip like we'll never be back, because we won't.
+We're rich tonight! I'm buying everybody a steak and a movie ticket.
 > idle mood:hunted
-Fellow by the cigar stand's wearing police shoes. They never change the shoes.
+That man by the cigar stand is a policeman. I can tell by his shoes.
 > drive_idle
-Indiana's flat, too, but it's a friendlier flat.
-Gravel, right-hand bend, then a barn. I had it paced on Tuesday.
-You drive, I'll wave. People don't report a car that waves.
+This country's as flat as Indiana. There's nowhere to hide a car.
+Before every job, I drive the getaway road twice and write down the turns.
+Wave to people as we pass. Then they won't think we're running.
 > switch
-Step aside, sport. I want a look at that counter.
+Let me handle this one, pal.
 > follow
-Right behind you, partner. Don't stop short.
+Lead the way. I'm right behind you.
 > hold
-Sure. I'll read the paper. Let's see how I'm doing.
+I'll wait here and read the paper. Come and get me when you're ready.
 > drive
-Everybody aboard. No pushing, there's a running board for the shy ones.
+Everybody in! Two of you can stand on the running board!
 > cover
-Heads down! Let them pay for the window!
+Heads down! Get away from that window!
 > combat
-Easy, fellows! It's not your money, either!
-Two behind the Hudson! Keep moving, a moving man's just a rumor!
-Now they're sore! Out the side, out the side!
+Two of them behind the Hudson! Watch them!
+Keep moving! It's harder for them to hit you!
+There are more of them coming! Let's go out the side door!
 > reload
-Time out! I'm a gentleman, I'm asking!
+I'm out! Cover me for a few seconds!
 > hurt
-Clipped me! That was a forty-dollar suit!
+They got me in the shoulder! I can still shoot!
 > down
-Well, that's strike two.
-Don't stand there looking sorry, sport. Pull.
+I'm hit, and I can't get up!
+Come on, pal, give me a hand! Don't leave me here!
 > revive
-On your feet, slugger. Nobody leaves in the seventh.
-Lean on me and look drunk. It's got me out of three hotels.
+On your feet, pal. We're all leaving here together.
+Lean on me. The car isn't far.
 > revived
-Remind me to stand on the other side of you.
+Thanks, pal. I owe you one for that.
 > robbery
-Good morning! This is a stickup, so let's all stay friends. How's your mother, miss?
-Don't touch that button, chum. I saw your knee. It's a good knee. Leave it there.
-Nobody loses a dime but the insurance company, and they've lost so many they've got a man for it.
+Good morning! This is a stickup. Stay calm, and nobody gets hurt.
+Take your foot away from that alarm button, friend.
+Nobody here loses a dime. The insurance company pays the bank back.
 > vault
-There's the old girl. Eleven inches of door and a two-dollar hinge.
+Here's the vault. The door's thick, but the hinges are cheap.
 > paid
-That's the easy part. Now try spending it with your collar up.
+Good work, everybody. Now don't spend it all in one town.
 > escaped
-A hundred and fifty seconds. I gave us a hundred and sixty. You were loafing.
-They're chasing the wrong Ford. I hope he's got an alibi. He looked like a dentist.
+We were out in two and a half minutes, just like I planned.
+They're chasing the wrong car! Turn off here before they notice.
 > civkilled
-No. No, that isn't how it's done. That was somebody's dad with a bank book.
+Nobody was supposed to die! That man was only a customer.
 > night
-In the pen I used to walk it in my head. Home plate, first, second. I never got past third.
+I couldn't sleep in prison either. I used to play whole ball games in my head.
 > arrive town:dallas
-So that's Dallas. Which one's the bank? The one that looks like a church. It always is.
+There must be a dozen banks in Dallas. Let's take a look at the big one.
 > arrive town:boise_city
-You could jump every counter in this town and not make cab fare.
+There's no money in this town. The farmers are all broke.
 > rain
-Rain's good. Cops hate a wet collar.
+Good, it's raining. The police won't want to leave the station.
 > dust
-I had a job in a brickyard once that was cleaner than this air.
+I worked in a brickyard once, and even that was cleaner than this.
 > special
-Coming over! Mind the inkwell!
+I'm going over the counter! Cover me!
 > recognised
-That's me, folks. The nose is worse in person.
+That's right, I'm John Dillinger. How do you do?
 
 @floyd
 > idle
-Name's Charley. The other thing, some girl said it once, and I've been hearing it ever since.
-You know what I miss? Mornings. I mean ones you'd planned on.
-Mother could make an apple pie out of two apples and a story.
-I went into a bank asking for a loan once. Took my hat off and everything.
-Folks left a gate open for me last night. Not a word. Just the gate.
-Cotton pays by the hundredweight, and your back don't get weighed.
+Call me Charley. I hate it when people say "Pretty Boy".
+I miss getting up early to work on the farm.
+My mother makes the best apple pie in Oklahoma.
+I asked a bank for a loan once. They laughed at me.
+A farmer left his gate open for us last night, so we could hide in his barn.
+I've picked cotton all day for less than a dollar.
 > idle mood:hungry
-There'll be a farmhouse with a lamp. We'll ask nice, and we'll leave a twenty under the plate.
+Let's ask for supper at a farmhouse. I'll leave them twenty dollars for it.
 > idle mood:tired
-I've slept in a corn crib with rats, and they were better company than the Kansas City fellas.
+I've slept in barns all week. I'd give a lot for a real bed.
 > drive_idle
-That's good bottom land. Was. Look, somebody's still plowing it.
-Slow by that house, there's hens in the road. Those hens are all they got.
-In the Cookson Hills you can drive all day and nobody saw you. It's a kindness, and it's a habit.
+That was good farmland once. The drought's killed it.
+Slow down by that house. Their hens are in the road.
+In the hills back home, nobody would ever tell the police they'd seen me.
 > switch
-Let me go talk to them. I speak farmer.
+Let me talk to them. I grew up on a farm too.
 > follow
-Go ahead on. I'll shut the gate behind us.
+Go ahead. I'll shut the gate behind us.
 > hold
-I'll set here on the step a spell.
+I'll sit here on the step until you get back.
 > drive
-Get in, folks. She ain't pretty, but she'll go home.
+Get in, folks. This car's old, but she runs fine.
 > cover
-Get down behind the trough! Leave the mule out of it!
+Get down behind that trough!
 > combat
-I'd as soon not, boys! You go home, I'll go home!
-They won't quit! Get to the trees, I'll hold here!
-Mind that house! There's folks in that house!
+Go home, boys! I don't want to shoot you!
+They won't give up! Run for the trees, and I'll hold them here!
+Don't shoot toward that house! There's a family inside!
 > reload
-Wait on me! I'm loading!
+Wait for me! I'm loading!
 > hurt
-Got me in the ankle! It's always the ankle!
+They got me in the ankle! I can still walk!
 > down
-I'm on the ground. Smells like home, anyhow.
-You go on. I know folks round here. I'll crawl to somebody.
+I'm hit! I can't stand on this leg!
+You go on without me! The farmers here will hide me!
 > revive
-I've pulled a calf out of worse than this. Easy, now. Easy.
-Come on, neighbor. There's a barn, there's straw, and I know the dog.
+Easy, now. I'll lift you, and you hold on to me.
+Come on, neighbor. There's a barn close by where you can rest.
 > revived
-I was seeing my boy. Well. Thank you for bringing me back, I guess.
+Thank you, neighbor. I was thinking about my boy just then.
 > robbery
-Morning. Sorry about this. It's between me and the bank. You all just happen to be standing in it.
-Mister, would you open that drawer there marked "Mortgages"? No, I got my own match.
-You keep your wages, ma'am. I didn't come for wages.
+Morning, folks. I'm sorry about this. I only want the bank's money.
+Mister, give me the mortgage papers from that drawer. I'm going to burn them.
+Keep your own money, ma'am. I'm not here to rob you.
 > vault
-There's a lot of farms in that box.
+All the mortgages in this county are in that vault.
 > paid
-Half of this ain't mine. I just haven't found out yet whose it is.
+I'm giving half of mine to the folks who hid us.
 > escaped
-That old fella told them we went east! He pointed and everything! God love him.
-We're clear. Let the car cool, there's a spring back of here.
+That old farmer told the police we went east! He saved us!
+We're safe now. Let the engine cool down, and I'll fetch some water.
 > civkilled
-I knew him. Not him. I mean I know him. I grew up with forty of him.
+He was just a working man, like the people I grew up with.
 > night
-Whippoorwill. Mother said that's somebody asking after you.
+Hear that whippoorwill? We had them at home, right outside my window.
 > arrive town:boise_city
-Look at that. They used to grow wheat to your chin here.
+The wheat used to grow as high as your chin here. Now it's all sand.
 > arrive town:dallas
-Too many windows. A man can't tell who's looking.
+I don't like big cities. Too many people can see us here.
 > rain
-Listen at that. Somewhere, there's a fella standing out in it with his hat off.
+The farmers have been praying for this rain. It may save their corn.
 > dust
-That's Oklahoma going by. That was somebody's field, that you're coughing.
+This dust is somebody's field. The wind's blown it right off the farm.
 > cold
-Hill cold gets in your teeth. Put some newspaper in your shirt, it's what it's for.
+Put some newspaper inside your shirt. It keeps the wind out.
 > special
-Evening, neighbors. We'd be obliged if you hadn't seen us.
+Evening, neighbors. Please don't tell the police that we came this way.
 > recognised
-Yes, sir, I'm him. How'd your corn do?
+Yes, sir, I'm Charley Floyd. I won't give you any trouble.
 
 @nelson
 > idle
-What are you looking at? Look at the door. The door's what you look at.
-I could take that car in nine seconds. That one, six. That one's junk, I'd leave a note.
-Somebody in there said "kid". Who was it? Was it the one with the tie?
-I'm five foot five. In these shoes. You want to make something of it?
-Helen says I should count to ten. I get to four. Four's my record.
-Everybody talks too much. It's a car, a gun, and a map. What's to talk about?
+Stop looking at me and watch the door!
+I could steal that car in nine seconds.
+Somebody in there called me a kid. Who was it?
+I'm five foot five. Do you have a problem with that?
+My wife Helen tells me to count to ten when I'm angry. It doesn't work.
+Why are we still talking about it? Let's go and rob the place!
 > idle mood:hunted
-He looked twice. Nobody looks twice for nothing. I'll go ask him.
+That man looked at us twice. I'm going to go and ask him why.
 > idle mood:broke
-I was making more than this when I was twelve.
+I made more money than this when I was twelve, stealing tyres.
 > drive_idle
-You're lugging it. Drop a gear. DROP a gear. Thank you.
-Tyres, I did tyres first. Whole neighborhood sat on bricks. Beautiful.
-You know why I like a Hudson? It's as sore as I am.
+You're in the wrong gear. Shift down! Down!
+I started out stealing tyres. I could take all four in five minutes.
+This car's slow. Let's steal a Hudson.
 > switch
-Move. I'll do it. I should've done it first.
+Move! I'll do it myself!
 > follow
-Yeah, yeah. Walk faster.
+All right, I'm coming! Walk faster!
 > hold
-Wait? What am I, a coat?
+You want me to wait here? Fine, but hurry up!
 > drive
-In! In, in, in! The door shuts itself when I turn!
+Get in! Come on, get in! I'm leaving!
 > cover
-Get down, you want to wear it?
+Get down, or you'll get shot!
 > combat
-Come on! Come on! I got all day, you got about a minute!
-Who shot my car? WHO SHOT MY CAR?
-He's running! Look at him run! Yeah, that's right!
-Six of them? That's all? I'm insulted!
+Come on! Come out and fight me!
+Who shot my car? I'll kill him!
+He's running away! Get him!
+There are six of them! I'll take the three on the right!
 > reload
-Hang on, I'm not done with you!
+I'm loading! Don't let them get away!
 > hurt
-You're dead! You hear me? You bent the sight and you're DEAD!
+You shot me! I'll kill you for that!
 > down
-Nobody touch me! ...Somebody help me up.
-Tell Helen I got to five.
+I'm hit! Somebody get over here and help me up!
+Tell Helen I'm sorry!
 > revive
-Get up. I'm not carrying you, I'm short. Yeah, I said it. Get up.
-Stop bleeding on the seat. I just stole that seat.
+Get up! I'm too short to carry you!
+Come on, on your feet! They're still shooting at us!
 > revived
-Okay. Okay. You didn't see that.
+Okay, I'm up. Don't tell anybody that I needed help.
 > robbery
-DOWN! All of you! I count to three and I don't like counting!
-You! You smiled! Something funny? Get on the floor and be sad!
-Don't look at my face! What do you mean, "what a young man"?
+Everybody down on the floor! Anybody who moves gets shot!
+You! Stop smiling and get on the floor!
+Don't look at my face! Look at the floor!
 > vault
-It's a tin can. Get me a drill, or get me the guy who bought it.
+This lock's junk. Get me a drill, and I'll have it open.
 > paid
-Count it again. I'm not saying anything. I'm saying count it again.
+Count it again. I think my share's short.
 > escaped
-They drive like my aunt. I got an aunt drives better than that.
-Hold on. That knock's a push rod. Pull over and I'll fix it. I don't care who's behind us.
+Those police drive like my aunt! They never had a chance!
+The motor's knocking. Pull over somewhere, and I'll fix it.
 > civkilled
-He moved. ...He did, he moved. Did you see him move? Somebody say he moved.
+He moved! I thought he was going for a gun!
 > night
-Helen's got the kids at my mother's. They think I sell oil.
+My kids are at my mother's house. They think I sell oil.
 > arrive town:dallas
-Look at all those cars. It's like a candy store with the lid off.
+Look at all these cars! I could steal ten of them in an hour.
 > arrive town:gibsland
-What do they do here? No, I'm asking. What do they DO?
+What do people do in this town all day? There's nothing here!
 > rain
-Watch the paint. Watch the crown of the road. Watch everything.
+Slow down on the corners. The road's slippery.
 > dust
-Sand in the carburetor. Sand! Who'd live here? Sand people?
+This dust will wreck the carburetor! Get the car indoors!
 > cold
-Chicago's cold. This is just weather.
+You call this cold? You should try Chicago in January.
 > special
-You want it? You want it? HERE!
+You want a fight? Here! Take this!
 > recognised
-It's George Nelson. Not "Baby" anything. Write it down. I'll wait.
+My name's George Nelson! Don't you ever call me "Baby Face"!
 
 @kelly
 > idle
-Did you see what they wrote? "The most dangerous man in America." That's syndicated.
-My wife gave me the machine gun. Other fellows get a tie.
-I had a year of college. Agriculture. I could've been a very dangerous agronomist.
-I can write my name on a barn wall with this. It takes a big barn, and I leave off the "Kelly".
-Kathryn hands out my empty shells. Like calling cards. She's a whiz, that woman.
-Keep the engine running? I always keep the engine running. That's not nerves, that's technique.
+This newspaper calls me the most dangerous man in America!
+My wife Kathryn gave me this machine gun as a present.
+I went to college for a while. I was studying to be a farmer.
+I can write my name on a barn wall with this gun, if I stand close.
+Kathryn gives my empty shells to people as souvenirs.
+I always keep the car running, in case we have to leave quickly.
 > idle mood:hunted
-Was that a car? That was a car. No? I knew that. I was testing you.
+Did you hear a car? I'm sure I heard a car!
 > idle mood:flush
-Drinks for everyone! Kelly's buying! Tell them who's buying!
+Drinks for everybody! Tell them Machine Gun Kelly's paying!
 > drive_idle
-This is how I got started. One truck, forty cases, and Memphis behind me. Nobody shot at anybody.
-Every time I see a billboard, I think, that's a good spot for a billboard of me.
-Kathryn says I should sneer more. How's this? No? It's the dimple.
+I started out driving whiskey into Memphis. Nobody ever shot at me then.
+I'd like to see my picture on a billboard like that one.
+Kathryn says I should look meaner in photographs. How's this?
 > switch
-Make way for the headliner.
+Step aside. They've all come to see me.
 > follow
-I'll follow you. It's better strategy. The big gun comes in at the end.
+You go first, and I'll follow with the machine gun.
 > hold
-I'll hold this position. From behind this position.
+I'll guard this spot. Shout if you need me.
 > drive
-All aboard! Leave room for the lady. That's the Thompson.
+All aboard! Be careful of the machine gun!
 > cover
-I'm not hiding, I'm finding my angle!
+Come over here! They can't hit us behind this!
 > combat
-This is Machine Gun Kelly! You've read about me!
-Keep their heads down, I'll do the noise!
-Did they not see the PAPERS? Why are they still coming?
-Fifty rounds, boys! And I'm a terrible shot, so nobody's safe!
+I'm Machine Gun Kelly! You should give up now!
+I'll keep them busy! You find us a way out!
+They're still coming! Why aren't they scared of me?
+Stay behind me! I can't aim this thing very well!
 > reload
-Drum's out! Talk loud, somebody, they can hear me fumbling!
+My drum's empty! I need a minute to change it!
 > hurt
-They shot me! With a gun!
+They shot me! They really shot me!
 > down
-Tell the reporters it took ten of them.
-Is it bad? Don't tell Kathryn it's in the back. Say it's in the front.
+I'm shot! I need some help over here!
+Is it bad? Don't let Kathryn see me like this!
 > revive
-Come on, up. You can't die, you're a witness. You saw how good I was.
-I've got you, pal. My hands are shaking from the recoil. Only the recoil.
+Come on, pal, get up. I don't want to do this without you.
+I've got you. Don't mind my hands. They always shake.
 > revived
-I had them right where I wanted them. I was on the ground, but I had them.
+Thanks, pal. You can tell people that I fought to the end.
 > robbery
-Everybody freeze! You know who I am! ...Kelly. Machine Gun Kelly. It was in the Sunday section!
-Now, nobody panic. I'll tell you when. Lady, that's lovely, that's a very good freeze.
+Everybody freeze! I'm Machine Gun Kelly! You've read about me!
+Nobody move, please! I don't want to have to use this gun!
 > vault
-I'll guard the door. Vaults are more of a paperwork matter.
+You open the vault. I'll stand here and guard the door.
 > paid
-That's one for me, one for Kathryn, one for Kathryn, one for me. Wait.
+I'll take two shares. One's for me, and one's for Kathryn.
 > escaped
-They'll be telling their grandchildren! Nobody got my good side, but they'll be telling them!
-Pull over a minute. I only want to be sick. It's the heat.
+We did it! I hope the newspapers spell my name right!
+Pull over for a minute, please. I'm going to be sick.
 > civkilled
-I shot high. I always shoot high. I've never... I always shoot high.
+I didn't mean to hit anybody! I was shooting over their heads!
 > night
-I don't sleep well since I got famous.
+I can't sleep. I keep thinking that the police are outside.
 > arrive town:dallas
-Fort Worth's my town. This is just where they keep Fort Worth's money.
+Kathryn and I have a house in Fort Worth, not far from here.
 > arrive town:joplin
-Hills, whiskey and brick. I could've sold a thousand cases here. I believe I did.
+I used to sell whiskey here. I had some very good customers.
 > rain
-Mind the gun case! It's kid leather!
+Get my gun case out of the rain! It's real leather!
 > dust
-Nobody can see me in this. What's the use of being notorious?
+My new suit! This dust is ruining it!
 > cold
-Kathryn bought me a fur collar. I look like somebody's rich widow.
+I'm glad Kathryn bought me this coat. It has a fur collar.
 > special
-Ladies and gentlemen, the main attraction!
+Everybody look at me! I'm Machine Gun Kelly!
 > recognised
-You want it signed? Who's it to? "To Harold, from the scourge of the Southwest."
+Yes, I'm Machine Gun Kelly! Would you like my autograph?
 
 @ma_barker
 > idle
-Sit up straight. You can be wanted in five states and sit up straight.
-My boys were good boys. The neighbors were nosy, that's all.
-I got the edges done on this puzzle. It's a mill by a stream. There's always one piece some fool's lost.
-Who's got a coat with a button off? Give it here. I'm not having us caught looking poor.
-They say I'm the brains. I never said it. I said, "Who raised you?" It works on a policeman the same.
-I rented this place as a widow. I brought a casserole to the landlord. He'd swear on a Bible for me.
+Sit up straight. You look like a tramp.
+My boys were good boys. The neighbors told lies about them.
+Has anybody seen the last piece of this jigsaw puzzle?
+You've lost a button. Give me your coat, and I'll sew one on.
+The police say I plan the robberies. I only look after my boys.
+I told the landlord I'm a widow with grown sons, so he won't ask questions.
 > idle mood:hunted
-Milk bottles are still on that step, and it's noon. That's not a house, that's a stakeout.
+The milk's still on that step, and it's noon. I think there are police in that house.
 > idle mood:hungry
-Nobody plans anything on an empty stomach. There's ham. Then we'll talk about the bank.
+Come and eat. We'll plan the robbery after supper.
 > drive_idle
-You're going too fast. I don't care who's behind us. They're going too fast, too.
-Turn the radio up. That's Brother somebody. I like a tenor, even a sorry one.
-I've moved house forty times. I can pack a kitchen in nine minutes, and the good plates in ten.
+You're driving too fast. Slow down before you kill us all.
+Turn the radio up, please. I like this hymn.
+We've moved house forty times. I can pack a kitchen in nine minutes.
 > switch
-Give me that. Honestly, it's like watching you peel a potato.
+Let me do that. You're making a mess of it.
 > follow
-I'm coming. These are my good knees, and I'm not wasting them.
+I'm coming, but don't go too fast. My knees hurt.
 > hold
-I'll sit here with my knitting. Nobody ever searched a knitting bag.
+I'll sit here and knit. Nobody will suspect an old woman.
 > drive
-Wipe your feet and get in.
+Wipe your feet and get in the car.
 > cover
-Down! Behind the stove, that's cast iron! What did I teach you?
+Get down behind the stove! It's iron, so it'll stop bullets!
 > combat
-You ought to be ashamed! Shooting at a woman my age! Get him, honey!
-Upstairs window, left! He's been there since Tuesday!
-Out the back, the way we practiced! NOT with the lamp on!
-Who left that gate open? Somebody left the gate open!
+You should be ashamed, shooting at a woman my age!
+There's one in the upstairs window, on the left!
+Go out the back door, the way we practiced!
+They're coming through the gate! Somebody stop them!
 > reload
-Wait your turn! I'm finding my glasses!
+Wait a minute! I can't load this without my glasses!
 > hurt
-That's my hip! Oh, you'll be sorry for that, young man!
+They shot me in the hip!
 > down
-I'm only sitting. Somebody pick up my hat.
-Never mind me. Have you all got your coats?
+I've fallen, and I can't get up on my own!
+Look after the others first! Then come and help me!
 > revive
-Hush. I had four. You think that I never sewed one back together?
-Up, up. You can lie down when there's a clean bed to do it in.
+Hush, dear. I'll bandage that, and then you can stand up.
+Up you get. You can rest when we're home.
 > revived
-Well, don't gawk. Get my bag.
+Thank you, dear. Now fetch my bag for me.
 > robbery
-Sit down on the floor like Christians, and it'll be over in four minutes. I timed it.
-You, sonny, with the ears. The manager keeps the second key in his sock. Tell him I know.
-Not the coins. What have I told you about coins? You'll ruin your pockets.
+Sit on the floor, everybody. This will take four minutes.
+The manager keeps the second key in his sock. Make him give it to you.
+Leave the coins, boys. They're too heavy to carry.
 > vault
-The man who sold them that lock has a sister in Tulsa. I sent her a ham.
+I know the man who sold them that lock. He told me how to open it.
 > paid
-Equal piles. I'm watching. I'm taking a dollar out for groceries.
+Everybody gets the same. I'm keeping one dollar for groceries.
 > escaped
-Everybody in? Count. Again. I once left a boy at a filling station.
-See? The second car was right where I said, with the blanket and the sandwiches.
+Is everybody in the car? Count, please. I don't want to leave anybody behind.
+The second car's hidden just ahead. I put blankets and sandwiches in it.
 > civkilled
-Somebody carried him nine months. I'm not discussing it. Drive.
+That man had a mother. We should never have hurt him.
 > night
-I leave the porch lamp on. I know it's foolish. I always have.
+I leave the porch lamp on every night, in case one of my boys comes home.
 > arrive town:joplin
-I raised babies on these hills. Ours was a shack, but you could've eaten off it. We did.
+I raised my boys not far from here. We were very poor.
 > arrive town:boise_city
-Look at the wash on that line. Gray. That poor woman. She must do it twice a day.
+Look at that gray washing. That poor woman can't keep the dust out.
 > rain
-Take your shoes off. I don't care if we're leaving in an hour.
+Take those wet shoes off, before you catch a cold.
 > dust
-Wet towels, all the sills. Move! You can be shot at later!
+Put wet towels along the windows, quickly! It keeps the dust out!
 > cold
-There's soup. There's always soup. It's how you know I'm here.
+I've made hot soup. Come and have some before you go out.
 > special
-I made a telephone call Thursday. Look under the tarpaulin.
+I hid some guns here last week. Look under that tarpaulin.
 > recognised
-Me? I'm just a mother, officer. Would you carry this for me?
+You must be mistaken, officer. I'm only a grandmother.
 
 @st_clair
 > idle
-In Harlem I employed forty men, and I paid every one on Friday. Which bank here can say so?
-A gentleman from the Bronx sent me a threat once. I corrected the spelling and returned it.
-They print "a Harlem woman of some notoriety". I write to the editor. I say, "Madame St. Clair", and I enclose the page.
-Three hundred and seventeen dollars in that till, and a small forgery. One learns to look.
-You say "yes, ma'am" very prettily here. I have noticed who you say it to.
-I came to New York on a boat, with no English at all. The first word I learned was "how much". That is two words. I was cheated.
+I employed forty men in Harlem, and I paid them all on time.
+A gangster in New York tried to take my business. I refused to give it to him.
+When the newspapers print lies about me, I write to the editor.
+I think there are about three hundred dollars in that till.
+In Harlem, I told people to know their rights when the police came.
+I came to New York on a ship, and I could not speak any English.
 > idle mood:hunted
-The policeman across the street has been given a new watch by somebody. He keeps looking at it. Allons.
+That policeman has been watching us for some time. We should leave.
 > idle mood:broke
-I have begun with ten thousand, and I have begun with nothing. Nothing is lighter to carry.
+I have been poor before. I know how to make money again.
 > drive_idle
-So much land, and nobody on it but cows. Who collects from the cows?
-I do not drive. I am driven. Do keep to the road, it is what it is there for.
-In Marseille there was salt on everything. Here it is dirt. Both of them get into the accounts.
+There is so much empty land here. I am used to New York.
+I do not drive, so please be careful with me.
+In New York I had my own car and a driver. He was better than you.
 > switch
-Permit me. You have been charming at him for ten minutes, and he is only confused.
+Permit me. I will talk to him myself.
 > follow
-After you. A queen walks second, and sees who turns round.
+You go first, please. I will watch who follows us.
 > hold
-I shall wait. I am very good at it. People find it unpleasant.
+I shall wait here. Please do not be late.
 > drive
-Gently, please. This coat was made by a man who has since retired.
+Drive carefully, please. I do not want blood on this coat.
 > cover
-Behind the marble! Never the wood! Honestly!
+Get behind the marble! Bullets go through wood!
 > combat
-You are shooting at the wrong people! I can give you a list of the right ones!
-How vulgar! And how badly aimed!
-The sergeant is mine! I paid for him in March!
-Two on the stairs! They breathe like men who were promised it would be easy!
+Two of them are coming up the stairs!
+You there! Stop shooting at us at once!
+Do not hit the sergeant! He takes my money!
+They are on the left! Keep them back!
 > reload
-One moment! I refuse to be hurried by a policeman!
+One moment, please! I must load this!
 > hurt
-Ah, non! The sleeve! The arm, also!
+Mon Dieu! They have shot me in the arm!
 > down
-I have been in worse places than this floor. I do not remember when.
-Do not kneel in that, you will spoil your trousers. Very well. Kneel.
+I am hurt. Please help me to stand.
+Do not leave me here! I will pay you well!
 > revive
-Look at me. You owe me eleven dollars. Nobody dies owing me eleven dollars.
-Up. Slowly. Now walk out as if it were your own idea.
+Look at me, please. You are not going to die. Stand up.
+Take my hand. Slowly, now. We must leave.
 > revived
-You came back. That is noted. I keep very good books.
+Thank you. I will not forget that you came back for me.
 > robbery
-Good morning. You refused me an account in this building. I have come to discuss it.
-The bonds, not the notes. The notes are for people in a hurry.
-You may put down your hands, my dear. You are not the one that I came to embarrass.
+Good morning. This bank refused to give me an account. Now I am robbing it.
+Take the bonds first. They are worth more than the cash.
+You may put your hands down, my dear. I will not hurt you.
 > vault
-Left to forty, and he has written the rest under his blotter. They always do. Men trust a blotter.
+The manager has written the combination under his desk blotter. They often do that.
 > paid
-I have taken out expenses, and I have written down what they were. That is the difference between us and a bank.
+I have written down every dollar, so that nobody can say I cheated.
 > escaped
-He went left. I paid for left. It is so pleasant when a man stays bought.
-We are not running. We are declining to remain.
+I paid that policeman to look the other way, and he did.
+We have lost them. Please slow down now.
 > civkilled
-I will know that name, and I will send that money, and it will not be enough. Do not tell me that it was business.
+That man had done nothing to us. I will send money to his family.
 > night
-At this hour the numbers would come in. The whole of Seventh Avenue holding its breath for three figures.
+At this hour in Harlem, my men would bring me the day's money.
 > arrive town:dallas
-One street with music and five with columns. I know this city. I have met it before in the north.
+Dallas has rich streets and poor streets, just like New York.
 > arrive town:gibsland
-A lady said good morning to me from her porch, and then thought about it, and then said it again. I liked the second one.
+A lady on that porch wished me good morning. People are polite here.
 > rain
-My hat is from Paris. The rain is from Oklahoma. This cannot be allowed.
+Please find me an umbrella. This hat came from Paris.
 > dust
-They told me go west, there is opportunity. It is in my eyes.
+I cannot breathe in this dust. Take me indoors, please.
 > cold
-I have known a February in Harlem with the coal cut off. This is a draught.
+Harlem was colder than this, and some winters we had no coal.
 > special
-I shall write to his superiors. In fact, I already have.
+I know this officer's name, and I shall write to his superiors!
 > recognised
-It is "Madame". You may begin again.
+Yes, I am Stephanie St. Clair. You may call me Madame.
 `);

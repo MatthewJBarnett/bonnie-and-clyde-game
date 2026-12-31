@@ -1,644 +1,644 @@
 // How it is told, and what is said. Format: _kit.js. tale: id|weight 0..100|text.  Weight 60 and more is a turning point and is kept for good.
 import {tales,talks} from './_kit.js';
 export default [...tales(`
-start|50|{n} told a friend what {he} wanted. {w} / {n} had it all planned. {w} / Ask {n}, late enough in the evening, and {he} would say it. {w}
-next_wed|62|Married, {n} found that {he} wanted other things. {w} / A house with two people in it wants something. {n} knew what. {w}
-next_fright|62|You could see that {n} had been frightened. {w} / After that night {n} thought about it differently. {w}
-next_grief|62|{n} did not say much that winter. Then {he} said this. {w} / When the flowers were gone, {n} still had to do something with {his} hands. {w}
-next_jail|60|{n} had had time to think it over, and somebody else's walls to look at. {w}
-next_age|60|{n} had a birthday, and did the sum. {w} / It struck {n} that there was less of it ahead than behind. {w}
-next_rich|58|With money in the drawer {n} could not leave it alone. {w}
-next_poor|58|There was nothing left to be proud with. {w} / {n} took the first thing that would hold. {w}
-quiet|22|Things were quiet for {n} for a season
-changed|64|{n} dropped what {he} was doing, from one day to the next
-trouble|74|The bank called the note on {n}'s house. Thirty days / {n} had the doctor in the house for eleven nights, and then the bill / There was a fire at {n}'s, a small one, on the wrong side of the stove. Nothing was insured
-fined|60|The jail was full. {n} paid {m} and was sent home
-came_back|84|{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet
-widowed|90|{a} is dead. {n} kept the second cup on the hook
-boards|16|{n} put up another wall, and it was nearly straight
-stitched|14|There was a light in {n}'s window until two
-dug|13|{n} was out digging before the heat
-hives|14|{n} came home with bees, and one eye shut
-letters_cut|18|{n} paid for four more letters
-papers|14|{n} sat in {p} with {his} hat on {his} knee, and signed something
-asked_for|14|{n} asked for a room at {p}, by the week
-postcards|15|{n} stood at {p} and read the timetable as far as the coast
-pages|13|{n} wrote another page, and crossed out half of it
-taught|15|{n} showed somebody how it is done, eleven times
-coupons|14|{n} sent in another lesson
-visits|18|{n} sat for an hour on the wrong side of a wire screen
-pupils|15|{a} came to {n}'s class and sat at the back
-players|18|{a} said {he2} had not touched the thing in years, and went to fetch it
-numbers|13|{n} played it again from the top
-broadcast|74|{n} was on the air from {p} at ten past two in the morning
-broadcast_lost|36|{n} waited at {p} until four. They ran out of night
-plates|14|{n} took a picture at {p}, and asked for the names
-subscribers|14|{a} gave {n} a dime for it
-pies|13|Everybody in {n}'s house ate pie again
-ribbon|78|{n} won at {p}, with lard
-ribbon_lost|42|{n} came second at {p}. {He} shook hands. {He} counted {his} fingers afterwards
-members|15|{a} signed {n}'s list
-shifts|13|{n} worked nights
-favours|18|{n} lent {a} money, and would not hear of a date
-drawings|17|{n} admired the ironwork at {p}
-crossings|18|It was foggy, and {n} was out in it
-proofs|18|{n} hung something up to dry, and locked the door
-stories|14|{n} told the one about the train
-next|56|Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}
+start|50|{n} told a friend what {he} wanted. {w} / {n} had made a plan. {w} / When somebody asked, {n} explained what {he} wanted. {w}
+next_wed|62|After the wedding, {n} made new plans. {w} / Now that {he} was married, {n} wanted something else. {w}
+next_fright|62|That night had frightened {n}, and {he} changed {his} plans. {w} / {n} had nearly been killed, and it changed what {he} wanted. {w}
+next_grief|62|{n} was in mourning and spoke very little. Then {he} told a friend what {he} meant to do. {w} / After the funeral, {n} needed something to do. {w}
+next_jail|60|In jail, {n} had time to think about what to do next. {w}
+next_age|60|{n} had a birthday and decided not to wait any longer. {w} / {n} was getting older and made up {his} mind. {w}
+next_rich|58|{n} had money now, and new plans for it. {w}
+next_poor|58|{n} had no money left and had to start again. {w} / {n} needed money badly and took what work there was. {w}
+quiet|22|Nothing much happened to {n} for a season
+changed|64|{n} gave up {his} old plans from one day to the next
+trouble|74|The bank demanded its loan back from {n} within thirty days / {n} was ill for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured
+fined|60|{n} was arrested, but the jail was full. {He} paid a fine of {m} and was sent home
+came_back|84|{n} came home from California, because there was no work there / {n} came home from California. {He} had seen the ocean, but {he} had not found a job
+widowed|90|{a} died, and {n} was left alone
+boards|16|{n} put up another wall of the new house
+stitched|14|{n} sat up until two, sewing clothes for the baby
+dug|13|{n} dug the garden early, before it got hot
+hives|14|{n} brought home some bees and was stung on one eye
+letters_cut|18|{n} paid the stonecutter for four more letters on the gravestone
+papers|14|{n} went to {p} and signed some legal papers
+asked_for|14|{n} asked at {p} for a room by the week
+postcards|15|{n} went to {p} and looked up the trains to the coast
+pages|13|{n} wrote another page of {his} memoirs
+taught|15|{n} spent the day teaching somebody {his} trade
+coupons|14|{n} mailed another lesson to the correspondence school
+visits|18|{n} visited a friend in jail for an hour
+pupils|15|{a} joined {n}'s reading class
+players|18|{a} agreed to play in {n}'s band
+numbers|13|{n} practised another song
+broadcast|74|{n} sang on the radio from {p} at ten past two in the morning
+broadcast_lost|36|{n} waited at {p} until four in the morning, but there was no time left to put {him} on the radio
+plates|14|{n} took photographs of people at {p} and wrote down their names
+subscribers|14|{a} gave {n} a dime for the town bell
+pies|13|{n} baked another pie to practise for the contest
+ribbon|78|{n} won the pie contest at {p}
+ribbon_lost|42|{n} came second in the pie contest at {p}
+members|15|{a} joined {n}'s co-operative
+shifts|13|{n} worked the night shift
+favours|18|{n} lent {a} money and did not ask when {he} would get it back
+drawings|17|{n} studied the vault at {p} and made a drawing of it
+crossings|18|{n} took {his} boat across the river in the fog, with a load of whiskey
+proofs|18|{n} printed another test banknote behind a locked door
+stories|14|{n} told the story of {his} old train robbery again
+next|56|Then {n} decided on something new. {w} / Soon {n} had another plan. {w} / {n} told a friend what {he} wanted now. {w} / {n} soon wanted something else. {w}
 won|90|{n} {w}
 gave_up|80|{n} {w}
-first_crime|85|{n} had never taken a thing in {his} life. That morning {he} had {b} left, and {p} was right there
-tempted|45|{n} stood in front of {p} for an hour, thinking about it, and went home
-stayed|62|{n} turned {a} down, and told {him2} why
-work|5|{n} worked a week for {m}
-bought_gun|45|{n} bought a gun, and said it was for snakes
-bought_tools|30|{n} bought a drill and two bits at {p}
-bought_car|40|{n} bought an old car for {m}, and it started
-bought_motor|70|{n} counted out {m} on the hood of a car at {p}
-bought_truck|60|{n} bought a truck with plain sides
-bought_still|45|{n} had a copper still delivered as a boiler
-bought_ring|60|{n} bought a ring at {p}. The jeweller wrapped it twice
-bought_stall|60|{n} rented a stall at {p}
-bought_store|80|{n} signed the lease at {p} and paid {m} down
-stole_car|45|{n} left {p} in a car that belonged to somebody else
-cased|20|{n} had coffee across from {p} three days running, and counted the people going in / {n} bought string at {p}, one piece at a time, and looked at the ceiling / {n} learned when the lights go out at {p}
-partner|60|{n} and {a} shook hands on it at {p}
-refused|35|{n} asked {a} to come in on something. {a} said no
-lift|12|{n} had a good week at {p}: {m}
-con|24|{n} sold a gentleman at {p} something that does not exist, for {m} / {n} let a gentleman at {p} be clever for an hour. It cost him {m}
-strip|24|{n} moved a car through {p} before breakfast: {m} / Somebody's Ford went into {p} whole and came out in boxes. {n} made {m}
-hijack|65|{n} stopped a truck of {a}'s on the road by {p}, and drove it away: {m}
-hijacked|65|{n} lost a truck and its load near {p}. It cost {him} {m}
+first_crime|85|{n} had never stolen anything before. {He} had {b} left, so {he} decided to rob {p}
+tempted|45|{n} stood outside {p} for an hour and thought about robbing it, but went home
+stayed|62|{a} asked {n} to help with a robbery. {n} refused
+work|5|{n} worked for a week and earned {m}
+bought_gun|45|{n} bought a gun and told the shopkeeper it was for snakes
+bought_tools|30|{n} bought a drill at {p}
+bought_car|40|{n} bought an old car for {m}
+bought_motor|70|{n} bought a new car at {p} and paid {m} in cash
+bought_truck|60|{n} bought a truck to carry whiskey in
+bought_still|45|{n} bought a whiskey still and told people that it was a boiler
+bought_ring|60|{n} bought a wedding ring at {p}
+bought_stall|60|{n} rented a market stall at {p}
+bought_store|80|{n} rented a store of {his} own. {He} signed the lease at {p} and paid {m}
+stole_car|45|{n} stole a car at {p}
+cased|20|{n} watched {p} for three days and counted the customers / {n} kept buying small things at {p}, so that {he} could look around / {n} found out what time {p} closes for the night
+partner|60|{n} and {a} met at {p} and agreed to work together
+refused|35|{n} asked {a} to help with a robbery, but {a} refused
+lift|12|{n} picked pockets at {p} and made {m} in a week
+con|24|{n} cheated a man at {p} out of {m} / {n} sold a man at {p} shares in an oil well that does not exist, for {m}
+strip|24|{n} sold a stolen car at {p} for {m} / {n} took a stolen Ford apart at {p} and sold the parts for {m}
+hijack|65|{n} stopped {a}'s whiskey truck near {p} and stole it. The load was worth {m}
+hijacked|65|Somebody stole {n}'s truck near {p}, with all the whiskey in it. {n} lost {m}
 rob_store|55|{n} robbed {p} of {m}
-rob_store_with|58|{n} and {a} robbed {p} of {m} / {n} went into {p} with {a}, and they came out {m} to the good
-burgled|45|{n} was in and out of {p} by night: {m}
-safe|66|{n} opened the safe at {p} without waking the cat: {m}
+rob_store_with|58|{n} and {a} robbed {p} of {m} / {n} and {a} held up {p} together and got away with {m}
+burgled|45|{n} broke into {p} at night and stole {m}
+safe|66|{n} opened the safe at {p} at night and stole {m}
 bank|88|{n} and {a} robbed {p} of {m}
-bank_player|90|{n} was in on {p} with {a}. {His} share was {m}
-beaten|55|{n} had {p} all worked out. {a} had been there first
-beaten_unknown|45|{n} had {p} all worked out. Somebody had been there the day before
-called_off|19|{n} went past {p} twice. Too many hats inside. Not today
-empty|30|{n} got into {p}, and there was nothing there but receipts
-slipped|45|It went wrong at {p}. {n} got out by the back with nothing
-seen|40|Somebody at {p} gave a good description of {n}
-hurt|55|{n} was shot in the shoulder at {p}, and told the doctor it was a fence
-bystander|82|A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud
+bank_player|90|{n} helped {a} to rob {p}. {His} share was {m}
+beaten|55|{n} had planned to rob {p}, but {a} robbed it first
+beaten_unknown|45|{n} had planned to rob {p}, but somebody else had robbed it the day before
+called_off|19|{n} went to rob {p}, but there were too many people inside
+empty|30|{n} broke into {p}, but there was no money there
+slipped|45|{n} tried to rob {p}, but it went wrong and {he} ran away with nothing
+seen|40|A witness at {p} gave the police a good description of {n}
+hurt|55|{n} was shot in the shoulder at {p}. {He} told the doctor that it was an accident
+bystander|82|{a}, a customer, was killed when {n} robbed {p}
 killed|100|{n} was shot dead at {p}. {b}
-arrested|78|{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days
-arrested_long|86|{n} was arrested at {p}, and will not be out this year
-talked|60|{a} talked, in jail. {n} heard it from the grocer
-talked_self|50|{n} gave them {a}'s name, for a softer bed
-released|62|{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope
-reformed|72|{n} said that was enough, and nobody believed {him} / {n} looked at the road both ways, and went to ask for work
-split|58|{n} and {a} fell out over the shares at {p}
-cheated|60|{a} said it was {m}. {n} read in the paper that it was twice that
-left_crew|52|{n} told {a} that {he} was done
-spree|38|{n} bought drinks for everybody at {p}. They all saw the roll
-suit|28|{n} bought a suit, and stood differently
-heat|30|The law was asking for {n} by name
-blamed|64|They blamed {n} for {p}. {He} had been asleep
-blamed_you|66|{n} robbed {p}, and the paper put {a}'s name on it
-credit|60|{a} robbed {p}. The police came to see {n} about it
-hid|20|{n} kept indoors, and told the neighbours it was a cold
-moved|30|{n} left town for a while
-moved_on|66|{n} had buried enough luck here, and took a room in {p}
-hired|26|{n} took on {a}
-customer|22|{p} buys from {n} now
-envelope|24|{n} found nothing at {p}. It cost them {m}
-ink|50|{n} wrote to the newspaper, and signed it
-ink_print|64|They printed the letter from {n}. One word was cut
-borrowed|28|{n} borrowed {m} from {a}, till Friday week / {a} lent {n} {m} without being asked twice
-repaid|34|{n} paid {a} back. All of it, and a cigar / {n} put {m} on {a}'s table and would not sit down
-unpaid|44|{n} never paid {a} back, and started crossing the street
+arrested|78|{n} was arrested at {p} and got {m2} days in jail / The police were waiting for {n} at {p}. {He} got {m2} days in jail
+arrested_long|86|{n} was arrested at {p} and will be in prison for a long time
+talked|60|{a} was arrested and told the police about {n}
+talked_self|50|{n} told the police about {a}, to get out of jail sooner
+released|62|{n} was let out of jail with {m} / {n} was let out of jail. Nobody came to meet {him}. {He} had {m}
+reformed|72|{n} gave up crime, but nobody believed {him} / {n} gave up crime and went to look for honest work
+split|58|{n} and {a} quarrelled about the money from {p}
+cheated|60|{a} told {n} that they had stolen {m}. Then {n} read in the paper that it was twice as much
+left_crew|52|{n} told {a} that {he} would not work with {him2} any more
+spree|38|{n} bought drinks for everybody at {p}, and they all saw how much money {he} had
+suit|28|{n} bought an expensive new suit
+heat|30|The police were looking for {n} by name
+blamed|64|The police thought {n} had robbed {p}, but {he} had been at home in bed
+blamed_you|66|{n} robbed {p}, but the newspaper said it was {a}
+credit|60|{a} robbed {p}, but the police suspected {n}
+hid|20|{n} stayed indoors to hide from the police and told the neighbours {he} was ill
+moved|30|{n} left town for a while to hide from the police
+moved_on|66|Too much had gone wrong for {n} here, so {he} moved to {p}
+hired|26|{n} hired {a}
+customer|22|{p} now buys its whiskey from {n}
+envelope|24|{n} found illegal whiskey at {p} and took {m} to keep quiet about it
+ink|50|{n} wrote to the newspaper about {his} crimes and signed the letter
+ink_print|64|The newspaper printed {n}'s letter
+borrowed|28|{n} borrowed {m} from {a} and promised to pay it back in ten days / {a} lent {n} {m}
+repaid|34|{n} paid {a} back all the money {he} owed / {n} went to {a}'s house and paid back the {m}
+unpaid|44|{n} never paid {a} back and began to avoid {him2}
 met_love|30|{n} walked {a} home
-jilted|64|{a} told {n}, kindly, that it was somebody else
-engaged|88|{n} asked {a}. {a} said yes before the end of the sentence
-married|84|{n} and {a} were married at {p}. It rained, and they said that was lucky
-love_jailed|66|{a} was arrested. {n} had not known. Then {he} had
-singer|20|{n} talked {a} into singing
-votes|15|{n} shook hands at {p} until they stopped looking surprised
-supper|16|{n} gave a supper at {p}. They came for the beans, and some of them stayed for the talk
+jilted|64|{a} told {n} that {he2} loved somebody else
+engaged|88|{n} asked {a} to marry {him}, and {a} said yes
+married|84|{n} and {a} were married at {p}
+love_jailed|66|{a} was arrested. {n} had not known that {he2} was a criminal
+singer|20|{n} talked {a} into joining the choir
+votes|15|{n} shook hands with the people at {p} and asked for their votes
+supper|16|{n} gave a free supper at {p} and asked everybody there to vote for {him}
 elected|90|{n} won the seat on the county board by {m2} votes
-defeated|80|{a} won the seat. {n} lost it by {m2} votes
-clue|46|{a} told {n} something about that night, and asked not to be thanked
-wrong_man|88|{n} told the police it was {a}. It was not {a}
-right_man|90|{n} told the police it was {a}. They found the watch
-faced|78|{n} sat down across from {a} and said {his} brother's name
-shot_man|95|{n} shot {a} on the steps of {p}, and waited there for the sheriff
-watchman|20|{a} said {he2} would walk with {n}
-patrol|14|{n} walked the street with a lantern
-caught_him|74|{n} and the lantern met {a} coming out of {p} by the wrong door
-watch_ends|40|Nothing had happened for a month, and {n} put the lantern away
-column|34|{n} had a piece in the paper about {p}
-column_named|56|{n} wrote what everybody knew about {p}, and put {a}'s name in it
-lesson|10|{n} did another hour of shorthand
-fed|12|{n} took a plate next door
-kindness|68|{a} gave {n} {m} and did not wait to be thanked
-turned|76|Because of that, {n} put the gun in the river
-friend_player|58|{n} told {a} something for nothing
-stood_up|56|{n} waited outside {p} for {a}, in a clean shirt
-proposal|60|{n} asked {a} to come in on a job
-player_tip|52|{a} told {n} about {p}
+defeated|80|{a} won the seat on the county board. {n} lost by {m2} votes
+clue|46|{a} told {n} something new about the night of the murder
+wrong_man|88|{n} told the police that {a} was the murderer, but {n} was wrong
+right_man|90|{n} told the police that {a} was the murderer. They found the dead man's watch in {a}'s room
+faced|78|{n} went to {a} and accused {him2} of killing {his} brother
+shot_man|95|{n} shot {a} at {p} and waited there for the sheriff
+watchman|20|{a} agreed to join {n}'s neighbourhood watch
+patrol|14|{n} walked round the neighbourhood at night with a lantern
+caught_him|74|{n} was on night watch and caught {a} breaking into {p}
+watch_ends|40|There had been no crime for a month, so {n} stopped the night watch
+column|34|The newspaper printed {n}'s article about {p}
+column_named|56|{n} wrote in the newspaper that {a} was guilty of the crime at {p}
+lesson|10|{n} practised shorthand for an hour
+fed|12|{n} took a plate of food to a neighbour
+kindness|68|{a} gave {n} {m} as a present
+turned|76|After that, {n} threw {his} gun in the river and looked for honest work
+friend_player|58|{n} gave {a} some useful information and asked for nothing
+stood_up|56|{n} waited at {p} for {a}, who had promised to help, but {a} never came
+proposal|60|{n} asked {a} to help with a robbery
+player_tip|52|{a} told {n} that there was money to steal at {p}
 robbed_by|60|{a} robbed {p}, where {n} works
-robbed_self|62|{n} was held up by {a} and lost {m}
-held_up|66|{n} waited for {a} in the dark, and came away with {m}
-held_up_bad|60|{n} waited for {a} in the dark. That was a mistake
-beat|48|{n} hit {a} in front of {p}
-beaten_up|46|{a} was waiting for {n}
-peace|56|{n} and {a} had it out over a bottle, and it was only money
+robbed_self|62|{a} robbed {n} of {m}
+held_up|66|{n} waited for {a} in the dark and robbed {him2} of {m}
+held_up_bad|60|{n} tried to rob {a} in the dark, but {a} fought back
+beat|48|{n} beat up {a} at {p}
+beaten_up|46|{a} beat up {n}
+peace|56|{n} and {a} talked about their quarrel and made peace
 sold|72|{n} told the police where to find {a}
-sold_by|64|Somebody told the police where to find {n}
-warned|58|{n} told {a} not to sleep at home
-warned_by|56|{a} told {n} not to sleep at home, and was right
-friend_dead|62|{a} is dead. {n} went to the funeral and stood at the back
-arrived|60|{n} got off the train / {n} came in on a coal truck, and stayed
-west|92|{n} sold what would not fit and drove west with {m}
-retired|90|{n} did one last thing for {m}, and never did another
-stall_robbed|50|Somebody robbed the store. {n} opened again on the Monday
-bought_land|85|{n} paid {m} at {p} for forty acres, and walked out to look at the gate
-sent|18|{n} sent a money order home from {p}
-trained|16|{n} was at {p} before light, with a mare on a rope
-race|74|{n}'s mare came in first at {p}, and it was worth {m}
-race_lost|34|{n}'s mare came in fourth. {He} said she was thinking
-rehearsed|14|{n} danced until {p} put the chairs up
-marathon|80|{n} was one of two people still standing at {p}. {m}, and a cup
-marathon_lost|44|{n} fell asleep standing up at {p}, in the twenty-sixth hour
-took_over|72|{n} took over what {a} had left behind. The customers did not ask
-took_shop|76|{n} has the keys to {a}'s shop now, and kept the bell
-first_day|40|{n} did a day's honest work
-relapsed|78|{n} had been straight for {m2} days
+sold_by|64|{a} told the police where to find {n}
+warned|58|{n} warned {a} that somebody was looking for {him2}
+warned_by|56|{a} warned {n} that somebody was looking for {him}, so {n} did not sleep at home
+friend_dead|62|{a} died, and {n} went to the funeral
+arrived|60|{n} arrived in town by train / {n} came to town on a coal truck and stayed
+west|92|{n} sold the furniture and drove to California with {m}
+retired|90|{n} did one last job for {m} and then gave up crime
+stall_robbed|50|Somebody robbed {n}'s store, but {he} opened again on Monday
+bought_land|85|{n} went to {p} and bought forty acres of land for {m}
+sent|18|{n} sent some money home from {p}
+trained|16|{n} was at {p} before dawn, training {his} mare
+race|74|{n}'s mare won the race at {p}. The prize was {m}
+race_lost|34|{n}'s mare came fourth in the race
+rehearsed|14|{n} practised dancing at {p} until it closed
+marathon|80|{n} and {his} partner won the dance marathon at {p}. The prize was {m} and a silver cup
+marathon_lost|44|{n} fell asleep in the twenty-sixth hour of the dance marathon at {p} and lost
+took_over|72|{n} took over {a}'s customers
+took_shop|76|{n} bought the store that {a} used to own
+first_day|40|{n} did a day of honest work
+relapsed|78|{n} had been honest for {m2} days, and then stole again
 `),...talks(`
 > say:pick_pockets
-Station's good on Fridays. They all look up at the clock.
-A crowd is a crop, friend. You only take what falls.
+I pick pockets at the station on Fridays, because that's when it's crowded.
+I'm looking for people who carry their wallets in their back pockets.
 > cover:pick_pockets
-Waiting on my cousin. He's always late.
-Me? I like trains.
+I'm waiting for my cousin's train.
+I just like watching the trains.
 > say:look_over_bank
-Two tellers, one guard, and the guard has bad feet. He sits down at ten past.
-I've drunk eleven cups of coffee looking at that door.
+I'm planning to rob that bank. There are two tellers and one guard.
+I've been watching the bank for days. The guard sits down at ten past two.
 > cover:look_over_bank
-Thinking of opening an account. Thinking hard.
-Nice building. I like the columns.
+I'm thinking of opening an account at this bank.
+I was only looking at the building. It's a handsome one.
 > say:look_over
-Old fellow locks up alone at six. It ain't right, the way they leave him.
-I buy one thing a day in there. Today it was string.
+I'm going to rob that store. The owner locks up alone at six.
+I buy one small thing in there every day, so I can see where he keeps the money.
 > cover:look_over
-Just looking. Looking's free, isn't it?
-I need string.
+I'm only looking around the store.
+I came to buy some string.
 > say:look_over_safe
-Box is older than the building. You could open it with a kind word.
-They wind the clock, and then they set the lock. Same order every night.
+There's an old safe in that building, and I think I can open it.
+I'm finding out what time they lock the safe at night.
 > cover:look_over_safe
-I repair clocks. Theirs is four minutes slow.
+I repair clocks. They've asked me to look at theirs.
 > say:stick_up
-Tonight. In and out before the kettle boils.
-I count to sixty. Whatever's not in the bag by sixty can stay there.
+I'm going to hold up a store tonight.
+I'll be in and out of that store in one minute.
 > cover:stick_up
-Me, I'm going home.
+I'm on my way home.
 > say:hold_up
-Tonight. And they'll spell the name right, I'm going to tell it them twice.
+I'm robbing a store tonight, and I'll tell them my name so that it's in the papers.
 > cover:hold_up
-Got a date.
+I have a date tonight.
 > say:rob_bank
-Day after tomorrow you'll read about it. If you read it was us, you never met me.
-You go in like you own it. That's all it is. The rest is walking out.
+We're going to rob a bank in a day or two. Don't tell anybody.
+Going into the bank is easy. It's getting away that worries me.
 > cover:rob_bank
-Banking business.
+I have some business at the bank.
 > say:take_a_bank
-One bank. I've ironed the shirt.
+I'm going to rob one bank, and then I'll never steal again.
 > cover:take_a_bank
-Banking business.
+I have some business at the bank.
 > say:crack_safe
-Four turns left, three right, and then you listen. It's like church.
+I'm opening a safe tonight. I can hear the lock click when I turn it slowly.
 > cover:crack_safe
-Working late. A clock, over at the hotel.
+I'm working late. The hotel wants me to repair a clock.
 > say:open_a_safe
-Four turns left, three right, and then you listen. It's like church.
+I'm opening a safe tonight. I can hear the lock click when I turn it slowly.
 > cover:open_a_safe
-Working late. A clock, over at the hotel.
+I'm working late. The hotel wants me to repair a clock.
 > say:burgle
-Back window. The catch has been broken since Easter and nobody's told him.
+I'm going to break in through the back window. The lock on it's broken.
 > cover:burgle
-Couldn't sleep.
+I couldn't sleep, so I'm taking a walk.
 > say:steal_car
-He leaves the key in it. He wants me to have it, deep down.
+I'm going to steal that car. The owner always leaves the key in it.
 > cover:steal_car
-Is this yours? No? Mine neither.
+I was only admiring this car. Is it yours?
 > say:strip_car
-Ninety minutes and it's a different car. I ought to charge for the improvement.
+I steal cars and take them apart. I can sell the parts for more than the car.
 > cover:strip_car
-Carburettor trouble.
+I'm repairing the carburetor.
 > say:take_car
-He leaves the key in it. He wants me to have it, deep down.
+I'm going to steal that car. The owner always leaves the key in it.
 > cover:take_car
-Waiting for the picture to let out.
+I'm waiting for a friend to come out of the movie.
 > say:run_corn
-Forty gallons under the potatoes. If I brake, I smell like Saturday.
+I have forty gallons of whiskey in my car, hidden under some potatoes.
 > cover:run_corn
-Potatoes.
+I'm delivering potatoes.
 > say:sell_corn
-Dry county. Driest county you ever poured a drink in.
+I sell whiskey. It's against the law here, so people pay well for it.
 > cover:sell_corn
-Soda water, for the hotel.
+I'm delivering soda water to the hotel.
 > say:find_customer
-I'm calling on him Thursday. First case free. After that he can't go back to the other stuff.
+I'm looking for another bar to buy my whiskey. The first case is free.
 > cover:find_customer
-Soda water. I'm in soda water.
+I sell soda water.
 > say:hijack
-Somebody's truck comes over that bridge on Tuesdays. Somebody's a creature of habit.
+A truck full of whiskey crosses that bridge every Tuesday. We're going to steal it.
 > cover:hijack
-Taking the air.
+I'm out for some fresh air.
 > say:con_game
-He's got sixty dollars and a sick conscience. I'm going to relieve him of both.
+I'm going to sell that man shares in an oil well. There isn't any oil well.
 > cover:con_game
-Sir, do you know anything about oil?
+Excuse me, sir. Would you like to invest in oil?
 > say:find_partner
-I need one more. Somebody who can sit still.
+I need another person for a robbery. It has to be somebody who stays calm.
 > cover:find_partner
-Just being sociable.
+I'm only talking to people.
 > say:lie_low
-I've got a cold. That's what I tell them. Knock twice, then once.
+The police are looking for me, so I'm staying indoors for a few days.
 > cover:lie_low
-I'm not well. Go away.
+I'm ill. Please go away.
 > say:out_of_town
-Two days somewhere nobody knows my hat.
+The police know my face here, so I'm leaving town for a few days.
 > cover:out_of_town
-Visiting my aunt.
+I'm going to visit my aunt.
 > say:buy_gun
-It's for snakes. That's what you say. He knows, he's got a ledger full of snakes.
+I'm buying a gun. If the shopkeeper asks, I'll say it's for snakes.
 > say:buy_car
-Forty-one, forty-two... don't talk to me. Forty-three.
-That one there. I know what it does to the gallon. I know what it did to its last owner.
+I've saved up enough money to buy a new car. I'm counting it one last time.
+I'm going to buy that one. I've asked how much gas it uses.
 > cover:buy_car
-Only looking.
+I'm only looking at the cars.
 > say:buy_old_car
-It runs. It leans, but it runs.
+I'm buying an old car. It isn't pretty, but it runs.
 > say:buy_tools
-Two bits and a brace. I've got a cupboard that won't open.
+I'm buying a drill, so that I can open a safe.
 > say:buy_truck
-It wants to be plain. The plainer the better. Has it got a plainer one?
+I need a plain truck that nobody will remember.
 > say:buy_still
-It's a boiler. Write boiler.
+I'm buying a whiskey still. If anybody asks, it's a boiler.
 > say:buy_ring
-Is that too small? It isn't for how it looks. It's for how she looks at it.
+I'm going to buy a wedding ring. I hope it's the right size.
 > say:sign_lease
-Nineteen feet of front. I've paced it. Come here, I'll show you where the bell goes.
+I'm going to sign the lease for my own store today.
 > say:rent_stall
-Third from the pump. People stop at a pump.
+I'm renting a market stall next to the water pump, because everybody stops there.
 > say:work
-Nine hours, two dollars. Another hundred and I start for myself.
-It's a day's work. I used to complain about it, when there was some.
+I work nine hours a day for two dollars. I'm saving to start my own business.
+I'm at work. I'm lucky to have a job at all.
 > say:odd_jobs
-They pick ten men at the gate. You want to stand near the front and look healthy.
+They hire ten men at the gate every morning. I hope they pick me today.
 > say:soup_line
-I tell the children I ate at work.
+I'm waiting for free soup. I give my own food to the children.
 > say:borrow
-I have to ask a man for something. I have been round the block twice.
+I need to ask somebody for a loan, and I'm ashamed to do it.
 > say:dice
-I've worked it out. It's my night.
+I'm going to play dice. I think I'll win tonight.
 > say:envelope
-I'm collecting for the policemen's ball. It's a very small ball.
+That bar sells whiskey, so the owner pays me to keep quiet about it.
 > say:take_envelope
-I'm collecting for the policemen's ball. It's a very small ball.
+That bar sells whiskey, so the owner pays me to keep quiet about it.
 > say:trade_goods
-Somebody brought me a silver tea set. I didn't ask. He didn't say. We had tea.
+I buy and sell stolen goods. Somebody just brought me a silver tea set.
 > cover:trade_goods
-Second-hand. Everything's second-hand, friend, even the news.
+I sell second-hand goods.
 > say:hire_runner
-I want somebody who can count, with a slow walk and an honest hat.
+I run a numbers lottery, and I need somebody honest to collect the bets.
 > say:take_bets
-Four hundred numbers, and I haven't written one down.
+I collect bets for the numbers lottery. I never write them down, in case I'm arrested.
 > cover:take_bets
-Collecting for the burial club.
+I'm collecting money for the burial club.
 > say:collect_slips
-Four hundred numbers, and I haven't written one down.
+I collect bets for the numbers lottery. I never write them down, in case I'm arrested.
 > cover:collect_slips
-Collecting for the burial club.
+I'm collecting money for the burial club.
 > say:write_to_paper
-How do you spell "desperado"? I want them to get it right.
+I'm writing to the newspaper about my robberies. How do you spell "desperado"?
 > cover:write_to_paper
-A letter. To my aunt.
+I'm writing a letter to my aunt.
 > say:call_on
-Does this collar look like I'm trying? I am trying.
+I'm going to visit somebody I like very much. Do I look all right?
 > say:ask_singer
-You've got a good chest. For singing. I mean the lungs.
+I'm looking for singers for the church choir. Can you sing?
 > say:practise
-Tenors come in like they're sorry. I keep telling them: be sorry afterwards.
+The choir's practising. The tenors keep coming in late.
 > say:shake_hands
-Two hundred hands today. I could tell you who's working and who isn't, by the palms.
+I'm running for the county board, so I'm shaking hands with everybody here.
 > say:free_supper
-Beans, and then ten minutes of me. They're paying for those beans, believe me.
+I'm giving a free supper tonight, and then I'll ask people to vote for me.
 > say:ask_about
-Somebody was on that road that night. Somebody always is.
+I'm looking for anybody who was on that road on the night of the murder.
 > say:ask_neighbour
-One night a week, that's all I'm asking. You're awake anyway, I've seen your lamp.
+I'm asking the neighbours to walk the streets with me one night a week, to stop burglars.
 > say:walk_beat
-You try the doors, that's all. You'd be surprised how many are open.
+I'm on night watch. I try all the doors to see if they're locked.
 > say:write_piece
-Were you there? What did it sound like? Not what happened, everybody tells me what happened.
+I'm writing about it for the newspaper. Were you there? What did you see?
 > say:lesson
-Say something long. I'm up to eighty words a minute.
+I'm learning shorthand. I can already write eighty words a minute.
 > say:honest_day
-Nobody watches you put a sack down. It's when you pick up a wallet they get interested.
+I used to be a thief. Now I carry sacks all day, and I sleep better.
 > say:give_plate
-It's only soup. If you call it charity she won't take it, so I say I made too much.
+I'm taking some soup next door. They haven't had a proper meal all week.
 > say:mend
-If I do the step, he'll see the door. If I do the door, he'll see the roof.
+I'm repairing the front step. After that I have to do the door and the roof.
 > say:leave_for_good
-We go Thursday. If you want a stove, there's a stove.
+We're moving to California on Thursday. You can have our stove if you want it.
 > say:send_money
-Fifteen dollars, and a line to say I'm eating well.
+I'm sending fifteen dollars home to my sister. She's ill.
 > say:train_horse
-She'll go for you if you don't ask her. If you ask her, she wants to know why.
+I'm training this mare for the race at the county fair.
 > say:run_race
-Two to win. On her. I know what she looks like.
+My mare's running in the next race. I've put two dollars on her.
 > say:rehearse
-You lean, and I sleep. Then I lean, and you sleep. That's the whole art of it.
+We're practising for the dance marathon. One of us sleeps while the other keeps moving.
 > say:marathon
-Hour nineteen. Don't make me laugh.
+We've been dancing for nineteen hours. If we stop, we lose.
 > say:buy_land
-I'm going to go in there and buy my own gate.
+I've saved enough money to buy some land. I'm going to sign for it now.
 > say:nail_boards
-Hold that end. No, that is the end.
+I'm building my own house. Could you hold this board for me?
 > say:stitch
-It's a sleeve. It's a very small sleeve.
+I'm sewing a shirt for the baby.
 > say:dig_garden
-There's a bed frame down here. Whole bed. Somebody planted a bed.
+I'm digging a garden, so that we can grow our own vegetables.
 > say:keep_bees
-You hum. If you hum, they think you're one of the family.
+I keep bees now, and I sell the honey. Stand still and they won't sting you.
 > say:cut_letters
-He says an E costs the same as an I. I asked him to look at an E.
+I'm paying for a gravestone. They charge for every letter.
 > say:see_clerk
-I'm to come back with a witness who can write.
+I'm here to make my will. I need to bring a witness who can write.
 > say:ask_room
-By the week. I don't know yet how many weeks.
+I'm looking for a room. I don't know yet how long I'll stay.
 > say:go_see
-It goes all the way down. You sit there, and it just goes all the way down.
+I'm finding out how to get to the sea. I've never seen it.
 > say:write_pages
-I'm at the part where I should have gone home.
+I'm writing a book about my life.
 > say:teach
-I could do it in a minute. That's why I'm sitting on my hands.
+I'm teaching somebody my trade. It's hard not to do it all myself.
 > say:study
-Question four. "Describe cold."
+I'm studying for a diploma by mail. This lesson's about refrigerators.
 > say:visit_jail
-They let you bring a cake. They cut it in very small pieces first.
+I'm visiting a friend in jail. I've brought him a cake.
 > say:hold_class
-We're on the letter R. R is where most of them left school.
+I'm teaching grown people to read. Today we're learning the letter R.
 > say:find_player
-I need somebody who can count to four and come back.
+I'm starting a band, and I need more musicians. Do you play anything?
 > say:rehearse_tune
-From the top. And this time together, as an experiment.
+We're rehearsing for Saturday. Let's play it again from the start.
 > say:sing_on_air
-They put you on after the goat-gland man. Nobody wants to follow the goat-gland man.
+I'm going to sing on the radio tonight, after midnight.
 > say:take_picture
-Hold still. Think of something you'd like to have back.
+I'm taking photographs of everybody in town. Hold still, please.
 > say:collect_dimes
-A dime. It buys you a sixteenth of an inch of bell.
+I'm collecting money to buy the town a bell. Can you give a dime?
 > say:bake
-That's the fourth this week. Take some. Please.
+I'm practising for the pie contest. This is my fourth pie this week, so please have some.
 > say:enter_pie
-Don't look at hers. I looked at hers.
+I've entered my pie in the contest at the fair. I hope the judges like it.
 > say:sign_member
-You put in what you'd spend anyway. That's all. That's the whole revolution.
+We're starting a co-operative. If we buy our flour together, it costs less.
 > say:night_shift
-Eleven to seven. I've seen more of the moon than of my own kitchen.
+I work the night shift, from eleven until seven.
 > say:do_favour
-Don't thank me. Remember me.
+I help people when they need money. Later they'll do something for me.
 > say:draw_plan
-There's nothing behind that wall. That's what the plan says. Nine feet of nothing.
+I'm drawing a plan of that building. I think there's a vault behind that wall.
 > cover:draw_plan
-I like architecture.
+I'm interested in architecture.
 > say:cross_river
-Forty cases and a priest. The priest was paying.
+I bring whiskey across the river at night. Last time I had forty cases in the boat.
 > cover:cross_river
-Catfish.
+I'm fishing for catfish.
 > say:print_notes
-It's the eyes. If the eyes are right they never look at the rest.
+I'm printing false banknotes. The president's eyes are the hardest part.
 > cover:print_notes
-Wedding invitations.
+I'm printing wedding invitations.
 > say:pass_notes
-You buy a small thing, and you want the change. It's the change that's real.
+I buy something small with a false ten-dollar bill, and I keep the real change.
 > cover:pass_notes
-Have you got change for a ten?
+Could you change a ten-dollar bill for me?
 > say:tell_story
-So the conductor says to me, "Whose trunk is that?" And I says...
+I once robbed a train. Sit down, and I'll tell you about it.
 > say:talk_it_out
-I'm going to go and say it to his face. The polite version.
+I've had a quarrel with somebody, and I'm going to try to make peace.
 > say:beat_him
-I've got something to give a man, and he won't like it.
+I'm looking for a man who cheated me. I'm going to beat him up.
 > cover:beat_him
-Have you seen a fellow about so high?
+I'm looking for a friend of mine. Have you seen him?
 > say:tell_the_law
-I'm going to the police station. I've been standing here so as not to.
+I know who did it, and I'm going to tell the police.
 > say:shoot_him
-Don't walk with me tonight.
+I'm going to shoot the man who killed somebody I loved. Stay away from me tonight.
 > cover:shoot_him
-Go home, friend.
+I'm busy. Please go home.
 > say:sell_him
-There's a man inside who pays for addresses.
+The police will pay me if I tell them where somebody's hiding.
 > cover:sell_him
-I've lost my dog. Thought the police might know.
+I've lost my dog, so I'm going to ask the police.
 > say:hold_him_up
-Somebody's coming down this road with more than he needs.
+Somebody with a lot of money is coming down this road. I'm going to rob him.
 > cover:hold_him_up
-Nice evening.
+I'm just out for a walk.
 > say:warn_him
-I have to get to somebody before supper. Before somebody else does.
+Somebody I know is in danger. I have to warn him before tonight.
 > say:pay_back
-Every cent. I want to see his face.
+I'm going to pay back the money I borrowed.
 > hear:look_over_bank
-How many in there? / Two and a guard. / And the guard? / Bad feet.
-What did you find out? / That they've got very good coffee across the street.
+How many people work in the bank? / Two tellers and a guard. / Is the guard any good? / No. He sits down most of the day.
+Did you watch the bank? / Yes. It's busiest at noon. / Then we'll go in at two.
 > hear:rob_bank
-You bring the car round when? / When you see me fold the paper. / And if you don't fold it? / Then you never saw me before.
+When should I bring the car? / When you see me fold my newspaper. / What if you don't fold it? / Then we don't rob the bank, and you drive home.
 > hear:take_a_bank
-Say it again. / In, count sixty, out. / And if it's sixty-one? / Then it's you who gets to explain it to Mama.
+Tell me the plan again. / We go in, take the money, and leave in one minute. / What if it takes longer? / Then we leave without the money.
 > hear:stick_up
-It's always the old man on Tuesdays. / I don't like that it's the old man. / Then you wait in the car.
+There's an old man behind the counter on Tuesdays. / I don't want to point a gun at an old man. / Then you wait in the car, and I'll do it.
 > hear:hold_up
-What if they don't know who we are? / I'm going to tell them. / Tell them after we're out.
+What if they don't know who we are? / I'll tell them our names. / Are you crazy? The police will hear about it!
 > hear:find_partner
-You doing anything Thursday? / Depends who's asking. / Somebody with a car. / Then I'm not doing anything.
+Are you doing anything on Thursday? / Why do you ask? / I'm robbing a store, and I need a driver. / All right. I'll drive.
 > hear:buy_car
-How much have you got? / Enough for the front half. / Buy the front half. I'll sit in it.
+How much money have you saved for the car? / About half of what it costs. / Then let's buy it together.
 > hear:call_on
-Did you tell her? / I told her it looked like rain. / And? / She said it did.
+Did you tell her that you love her? / No. I told her that it looked like rain. / You have to tell her someday!
 > hear:brother
-You still asking about that? / I'll be asking when you're old. / Then ask who came into money that week.
+Are you still asking who killed your brother? / Yes, and I won't stop. / Then find out who suddenly had money that week.
 > hear:shake_hands
-You voting for that? / I'm eating his beans. That's as far as it goes.
+Are you going to vote for him? / No, but I'm eating his free supper.
 > hear:any
-You heard about {p}? / I heard it was {a}. / I heard it was four men and a woman. / There's always a woman, when they tell it.
+Did you hear that somebody robbed {p}? / Yes. People say that it was {a}. / I heard that it was four men and a woman.
 > say:join_yes
-All right. {p}. You do as I say until we're out, and after that we never met.
+All right, let's rob {p} together. Do what I say until we've got away.
 > say:join_no
-I don't know you well enough to get shot with you.
+No. I don't know you well enough to do that with you.
 > say:tip_thanks
-{p}, is it. If that's good, I owe you one. I keep count of those.
+So there's money at {p}? If that's true, I owe you a favour.
 > say:hired_you
-You. I've read about you. I've got a thing, and it needs two. Are you busy?
+I've read about you in the papers. I'm planning a robbery, and I need a partner. Will you help me?
 > say:not_you
-They're saying it was me at {p}. That was yours, wasn't it. You might have left a card.
+The police think that I robbed {p}, but it was you, wasn't it?
 > say:rival
-{p}! I'd eleven cups of coffee in that place. Eleven! And then you walk in.
+I spent days planning to rob {p}, and then you robbed it first!
 > say:thanks
-You. I didn't get to say it, last time.
+I never thanked you for helping me, so thank you.
 > say:afraid
-I don't want any trouble. I've got plans.
+Please leave me alone. I don't want any trouble.
 > say:grudge
-I know what you did. I'm not going to do anything about it here.
+I haven't forgotten what you did to me. You'd better leave.
 > say:robbed
-Take it. It was for {w}. You wouldn't know anything about that.
+Take the money, then. I was saving it.
 > say:warned_you
-Don't sleep where you slept last night. I didn't say anything.
+The police know where you slept last night, so don't go back there.
 > note:case
-A pencil plan of {p}. The door, the counter, and times down the side: when the guard sits, when he gets up.
+A pencil plan of {p}. It shows the door, the counter, and when the guard takes his breaks.
 > note:save
-A bankbook made out of a seed bill. Every line is a day, and the last line says {m}.
+A home-made savings book. The last line says {m}.
 > note:love
-A ring in a twist of newspaper, and a speech with most of it crossed out.
+A ring wrapped in newspaper, and notes for a marriage proposal.
 > note:clue
 Four names on the back of an envelope. Three are crossed out.
 > note:any
-A tram ticket, a pencil, and a picture of somebody.
+A streetcar ticket, a pencil and a photograph of somebody.
 > paper:bank
-{A} Rob {P} / The money was gone in four minutes, said a clerk, who has asked for the week off. {m} was taken. Officers are looking for {a}.
-{P} Held Up / {m} left by the front door at the point of a gun. The police name {a}.
+{A} Rob {P} / Armed robbers took {m} yesterday and were gone in four minutes, a clerk said. Police are looking for {a}.
+{P} Held Up / Robbers with guns took {m} and left by the front door. Police name {a}.
 > paper:bank_unknown
-{P} Robbed; Nobody Knows By Whom / {m} is missing. Witnesses agree about the guns and about nothing else.
+{P} Robbed / Armed robbers took {m}. The witnesses could not agree on a description, and police have no names.
 > paper:robbery
-{P} Robbed / Whoever took {m} from the drawer left the pennies. The police would like a word with {a}.
+{P} Robbed / A robber took {m} from the till. Police want to question {a}.
 > paper:robbery_unknown
-Hold-Up at {P} / {m} was taken. The proprietor describes the man as "a man".
+Hold-Up at {P} / A robber took {m}. The owner could not describe him, and police ask witnesses to come forward.
 > paper:burglary
-Burglar Leaves His Name / {P} was entered by night and {m} is gone. The law is asking for {a}.
+Burglary at {P} / Somebody broke in at night and stole {m}. Police are looking for {a}.
 > paper:burglary_unknown
-Nothing Broken, {m} Missing / {P} was entered by night, by somebody who wiped the window sill.
+{P} Burgled at Night / A burglar stole {m} and left no fingerprints. Police have no suspect.
 > paper:robbery_failed
-{P}: Robber Leaves Without Money / {a} went in with a plan and came out by the back.
+Robbery at {P} Fails / {a} tried to rob the place and escaped through the back door without any money.
 > paper:burglary_failed
-Alarm at {P} / {a} was seen going over a fence. Nothing is missing except a pane of glass.
+Burglar Runs from {P} / The alarm rang, and {a} was seen climbing over a fence. Nothing was stolen.
 > paper:killing
-{d} Killed at {P} / {d} had only come in to pay. The police are looking for {a}. There will be a collection at the church.
+{d} Killed at {P} / {d}, a customer, was shot dead during a robbery. Police are looking for {a}. The church is collecting money for the family.
 > paper:shot
-{a} Dead / Shot at {P}. A bag was found, and in it a clean shirt.
+{a} Shot Dead / {a} was killed in a shooting at {P}.
 > paper:arrest
-{a} Taken at {P} / The arrest was quiet. The prisoner asked for a cup of coffee, and got it.
+{a} Arrested at {P} / Police arrested {a} yesterday. Nobody was hurt.
 > paper:letter
-A Letter to the Editor / This paper has a letter signed {a}. We print it as it came, but for the spelling: "We are not done."
+Outlaw Writes to This Paper / We have received a letter signed {a}. It says: "We are not done."
 > talk:doing
 What are you doing here?
 > talk:want
-What do you want, if you could have it?
+What do you want most?
 > talk:news
-What have you heard?
+Have you heard any news?
 > talk:gone
-What became of {n}?
+What happened to {n}?
 > gone:poor
-{n} had nothing left. Nothing. You could have asked in any store. And then the till was right there.
+{n} had no money left at all, so {n} robbed a store.
 > gone:crew
-It was {a} who talked {n} into it. {n} never could say no to a person who had a plan.
+{a} talked {n} into helping with a robbery.
 > gone:greed
-Nobody was hungry in that house. {n} wanted a bigger one, that is all.
+{n} had enough money, but wanted more, and stole it.
 > gone:mistake
-They have got the wrong one, if you ask me. {n} never took so much as a match.
+I think the police have arrested the wrong person. {n} never stole anything.
 > gone:grief
-After {a} died there was too much room in that house. So {n} went.
+{a} died, and {n} couldn't bear to stay here alone.
 > gone:love
-{a} said no. {n} was very polite about it, and then there was a suitcase.
+{n} asked {a} to marry, and {a} said no. So {n} left town.
 > gone:fright
-{n} had been frightened. You would go too, if you woke up at every car.
+Something frightened {n} badly, so {n} moved away.
 > gone:dream
-{n} had talked about California since the spring. We all thought it was only talk.
+{n} had always wanted to live in California, and finally went.
 > gone:ask_jail
-In jail, the paper says. Why? Ask {a}. {a} would know.
+{n} is in jail. I don't know why. Ask {a}, who was a friend of {n}.
 > gone:ask_gone
-Packed up and went. Ask {a}. They were close.
+{n} has moved away. Ask {a} about it. They were good friends.
 > gone:nobody_jail
-In jail, the paper says. The paper does not say why, and neither do I.
+{n} is in jail. The newspaper didn't say what for.
 > gone:nobody_gone
-Gone. There was a light on Monday, and on Tuesday there was not.
+{n} has left town. I don't know where to.
 > talk:give
 Here. Take {m}
 > talk:join
-You need another pair of hands
+Do you need help with a robbery?
 > talk:tip
-I know a place. {p}
+There is money at {p}
 > talk:lean
-Turn out your pockets
+Give me your money
 > talk:sell
-Tell the police where to find this one
+Tell the police where to find this person
 > talk:share
-Your share. {m}
+Hand over the share: {m}
 > talk:bye
-Take care
+Goodbye
 > say:news_job
-They cleaned out {p}. {a}, is what I heard.
-{p} was done over. People say {a}. People say all sorts of things.
+Somebody robbed {p}. I heard that it was {a}.
+{p} was robbed, and people say that {a} did it.
 > say:news_job_unknown
-Somebody did {p}. Nobody saw a thing, which is how you know somebody did.
+Somebody robbed {p}, but nobody knows who.
 > say:news_till
-They say there is {m} lying in {p}. They say. I have never counted it.
+People say that there's {m} in the till at {p}.
 > say:news_crook
-You want to keep a hand on your pocket near {a}.
+Watch your wallet when {a} is around.
 > say:news_rich
-{a} had a roll in here you could have choked a horse with.
+{a} was in here with a lot of money, and showed it to everybody.
 > say:news_none
-Not a thing. It has been so quiet I could hear the prices.
+I haven't heard any news. It's been very quiet here.
 > say:take
-I will not say no. I will say thank you, and I will remember who.
+Thank you. I need it, and I won't forget it.
 > say:lean
-All right. All right! That was for something.
+All right, take it! I was saving that money.
 > say:lean_no
-You will have to do that in front of everybody.
+No! I'm not giving you anything!
 > say:bye
-Mind the road.
+Goodbye. Drive safely.
 > say:share_ok
-Count it? No. I would only insult us both.
+Thank you. I trust you, so I won't count it.
 > say:share_late
-I read in the paper what it came to. I have been waiting for you to bring it up.
+I read in the paper how much money we stole. You still owe me my share.
 > say:cut
-Nobody move, and we will all be home for supper!
-Hands where I can count them!
+This is a robbery! Nobody move!
+Hands up, everybody!
 > say:run
-Go! Go, go, go!
+We've got the money! Run!
 > say:ambush
-Evening. I hear you had a good week.
+Stop right there! I know that you're carrying money. Give it to me!
 > small:grocery
-to see if eggs are under a dime yet / a string bag
-for a pound of coffee, or half a pound / a string bag
+to see how much eggs cost today / a string bag
+for a pound of coffee / a string bag
 > small:cafe
-for the pie, and to be out of the house / a newspaper
-to see a man who owes me a lunch / a hat
+for a piece of pie / a newspaper
+to have lunch with a friend / a hat
 > small:bank
-to ask for another month / a folded letter
-to put in four dollars, before I need them / four dollars in an envelope
+to ask for another month to pay my loan / a folded letter
+to put four dollars in my account / four dollars in an envelope
 > small:church
-to help with the chairs / a covered dish
+to help put out the chairs / a covered dish
 > small:hotel
-about a job, washing sheets / a clean apron
+to ask for a job in the laundry / a clean apron
 > small:police
-to ask about my brother-in-law / a paper bag with a sandwich
+to visit my brother-in-law in jail / a paper bag with a sandwich
 > small:doctor
-for something for a cough / an empty bottle
+to get something for my cough / an empty bottle
 > small:home
-because my feet have been there an hour already / a loaf
-before the soup boils over / kindling
-with what is left of supper / a covered dish
+because my feet hurt / a loaf
+to cook supper / kindling
+to eat my supper / a covered dish
 > small:work
-to see if they are taking anybody on / a lunch pail
+to ask for a job / a lunch pail
 for the late shift / a lunch pail
 > small:shop
-to look at a coat. Only look / a purse with the clasp mended
-to take back a pair of shoes that let the water in / shoes in newspaper
+to look at a coat / a purse with a mended clasp
+to return a pair of shoes that leak / shoes in newspaper
 > small:barber
-for a shave. There is a dance / a collar in tissue paper
+for a shave before the dance / a collar in tissue paper
 > small:any
-because it costs less than sitting / an umbrella
-to post a letter I should not have written / a letter
-until he has gone / a handbag
+to meet a friend / an umbrella
+to mail a letter / a letter
+for a walk / a handbag
 > small:line
-I was at {f}. Now it is {t}, {y}.
-Me? {t}, {y}. I come from {f}.
+I've come from {f}. My next stop is {t}, {y}.
+I was at {f}, and now I'm on my way to {t}, {y}.
 `)];

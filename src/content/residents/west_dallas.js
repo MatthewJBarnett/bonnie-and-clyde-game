@@ -108,7 +108,7 @@ p Go into the vestry and put on the choir robe that hangs there. The police will
 q The county's book does not list everybody who is buried here. I keep a second book with the real names.
 + sm_people_breadline The flour is here. We are giving two cups to every family, and people in the line were singing.
 + sm_bounty_paid_in_full I kept the receipt for that bounty. I show it to young men who think a killing pays well.
-> wiley_tubbs Wiley Tubbs from the cement works stole some coal once. He is still ashamed of it, and it was only four sacks.
+> wiley_tubbs Wiley Tubbs from the cement works is an honest man. He worries for months about small things that other people would forget.
 > josiah_pike Brother Pike in Boise City says God sends the dust storms as a punishment. I went there. I saw poor people who needed food.
 ! lore trust:45 | I buried four men out there, but only three of the coffins have a body in them. The fourth man is alive. He raises chickens in Arkansas, and people who want to kill him believe he is dead.
 ! stash west_dallas_church+9,-13 $22 search:west_dallas_church | A flat stone in the burying ground reads H. PURSE, 1929. The pastor's book has no H. Purse in it.
@@ -215,7 +215,7 @@ k There's blood in that car. I'll scrap it for you, but I don't want to know who
 p Get in that old Packard and lie down. It has no engine, so the police never look in it.
 q I've got a blue Ford back there, and I tell buyers the axle's broken. It isn't. I just don't want to sell it.
 > hiram_stokes Hiram Stokes in Joplin won't touch a stolen car. Don't try to sell him one, he'll call the police.
-> mags_holloway Mags Holloway came to my yard for one gear and took three cars apart to find it. She's the best mechanic I know. I've asked her to marry me twice.
+> mags_holloway Mags Holloway came to my yard for one gear and took three cars apart to find it. She's the best mechanic I know, and I'd marry her if she'd have me.
 ! stash west_dallas_scrap+-9,7 $34 trust:30 | I don't trust banks, so I bury my money. It's in a coffee can in the back corner of the yard, under the dead Hudson.
 ! lore overhear:barrow_station | The car Tully will not sell is a light blue Ford that belonged to his brother. The brother died in it in Oklahoma. Tully starts the engine every Christmas.
 ? item wire_cutters 1 | I steal scrap from the cement works at night, and they've put up a new wire fence. Get me a good pair of wire cutters. | These will go right through that fence. Thanks.

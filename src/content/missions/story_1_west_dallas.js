@@ -324,7 +324,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    shot('grapevine_road',[-10,2,12],'@bonnie',5,`clyde: They're on both sides of us, and you can't run without shoes. Hide in that ditch, Bonnie. I'll lead them away to the creek.
     bonnie: And what happens to me?
     clyde: I'll come back for you as soon as they're gone.`,{fov:36,to:[2,0,-3]}),
-   shot('@bonnie',[.4,1.2,1.3],'@bonnie',4,``,{near:'grapevine_road',fov:28})],{music:'sorrow',teleport:'grapevine_road',swap:'bonnie'}),
+   shot('@bonnie',[.4,1.2,1.3],'@bonnie',4,`bonnie: Please hurry, Clyde.`,{near:'grapevine_road',fov:28})],{music:'sorrow',teleport:'grapevine_road',swap:'bonnie'}),
   swap('bonnie',{checkpoint:true}),
   st('sneak',{at:F('grapevine_road',-14,16),radius:4,onFoot:true,detectors:['lantern_0','lantern_1','lantern_2'],objective:'Crawl along the ditch without being seen',music:'tension',failIf:[{detected:true}],onFail:{flags:{st_ditch_seen:true}},spawn:[ped('lantern','farmer',F('grapevine_road',8,12),{name:'Posse man',count:3,spread:14,behavior:'wander',faction:'civilian',essential:true})]}),
   ...branch([['st_ditch_seen',talk(`lantern_0: Look in the ditch!

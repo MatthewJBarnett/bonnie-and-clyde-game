@@ -1,0 +1,1020 @@
+[
+ {
+  "name": "air_hose",
+  "file": "props/air_hose.glb",
+  "size": [
+   0.9,
+   0.65,
+   1.31
+  ],
+  "tris": 28808,
+  "tags": [
+   "garage"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "brass",
+   "railside",
+   "redp",
+   "rubber",
+   "white"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py air_hose",
+  "collision": 1
+ },
+ {
+  "name": "banner_post",
+  "file": "props/banner_post.glb",
+  "size": [
+   5.81,
+   0.96,
+   4.5
+  ],
+  "tris": 36218,
+  "tags": [
+   "sign"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "canvas_b",
+   "letter_red",
+   "rope",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py banner_post",
+  "collision": 2
+ },
+ {
+  "name": "barbecue_pit",
+  "file": "props/barbecue_pit.glb",
+  "size": [
+   1.8,
+   1.06,
+   1.75
+  ],
+  "tris": 40960,
+  "tags": [
+   "yard"
+  ],
+  "sockets": [
+   "smoke"
+  ],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "brick",
+   "coal",
+   "concrete",
+   "leather"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py barbecue_pit",
+  "collision": 1
+ },
+ {
+  "name": "cattle_chute",
+  "file": "props/cattle_chute.glb",
+  "size": [
+   1.2,
+   3.19,
+   2.1
+  ],
+  "tris": 21892,
+  "tags": [
+   "farm"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "floorwood",
+   "oldwood",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py cattle_chute",
+  "collision": 3
+ },
+ {
+  "name": "crane_hand",
+  "file": "props/crane_hand.glb",
+  "size": [
+   1.7,
+   2.76,
+   4.33
+  ],
+  "tris": 48226,
+  "tags": [
+   "work"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body",
+   "winch"
+  ],
+  "materials": [
+   "grey_iron",
+   "railside",
+   "rusty",
+   "tie"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py crane_hand",
+  "collision": 2
+ },
+ {
+  "name": "dog_house",
+  "file": "props/dog_house.glb",
+  "size": [
+   1.7,
+   1.58,
+   0.96
+  ],
+  "tris": 20238,
+  "tags": [
+   "yard"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "cabgreen",
+   "mirror_black",
+   "railside",
+   "whitewood"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py dog_house",
+  "collision": 1
+ },
+ {
+  "name": "dog_pen",
+  "file": "props/dog_pen.glb",
+  "size": [
+   3.99,
+   2.99,
+   2.2
+  ],
+  "tris": 33346,
+  "tags": [
+   "farm"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "cabgreen",
+   "galv",
+   "mirror_black",
+   "oldwood",
+   "timber",
+   "whitewood"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py dog_pen",
+  "collision": 4
+ },
+ {
+  "name": "fishing_rack",
+  "file": "props/fishing_rack.glb",
+  "size": [
+   1.6,
+   0.58,
+   2.05
+  ],
+  "tris": 21000,
+  "tags": [
+   "river"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "galv",
+   "inwood",
+   "oldwood",
+   "railside",
+   "rope"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py fishing_rack",
+  "collision": 1
+ },
+ {
+  "name": "fountain",
+  "file": "props/fountain.glb",
+  "size": [
+   3.12,
+   3.12,
+   2.16
+  ],
+  "tris": 75031,
+  "tags": [
+   "park",
+   "water"
+  ],
+  "sockets": [
+   "water"
+  ],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "concrete",
+   "copper",
+   "mirror_black"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py fountain",
+  "collision": 2
+ },
+ {
+  "name": "guy_anchor",
+  "file": "props/guy_anchor.glb",
+  "size": [
+   0.65,
+   0.6,
+   0.94
+  ],
+  "tris": 7400,
+  "tags": [
+   "work"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "concrete",
+   "railside"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py guy_anchor",
+  "collision": 1
+ },
+ {
+  "name": "hand_truck",
+  "file": "props/hand_truck.glb",
+  "size": [
+   0.76,
+   0.74,
+   1.39
+  ],
+  "tris": 19322,
+  "tags": [
+   "work"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "grey_iron",
+   "rusty",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py hand_truck",
+  "collision": 1
+ },
+ {
+  "name": "hide_frame",
+  "file": "props/hide_frame.glb",
+  "size": [
+   1.44,
+   0.25,
+   1.73
+  ],
+  "tris": 18904,
+  "tags": [
+   "camp"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "leather",
+   "oldwood",
+   "rope"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py hide_frame",
+  "collision": 1
+ },
+ {
+  "name": "hitching_rail",
+  "file": "props/hitching_rail.glb",
+  "size": [
+   2.44,
+   0.15,
+   1.52
+  ],
+  "tris": 13838,
+  "tags": [
+   "street",
+   "horse"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "railside",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py hitching_rail",
+  "collision": 1
+ },
+ {
+  "name": "icebox_yard",
+  "file": "props/icebox_yard.glb",
+  "size": [
+   1.23,
+   0.68,
+   1.04
+  ],
+  "tris": 24666,
+  "tags": [
+   "store"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "galv",
+   "nickel",
+   "redp",
+   "white"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py icebox_yard",
+  "collision": 1
+ },
+ {
+  "name": "lantern_post",
+  "file": "props/lantern_post.glb",
+  "size": [
+   0.16,
+   0.43,
+   2.35
+  ],
+  "tris": 14123,
+  "tags": [
+   "lamp"
+  ],
+  "sockets": [
+   "lamp"
+  ],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "bulb_small",
+   "oldwood",
+   "railside",
+   "redp"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py lantern_post",
+  "collision": 1
+ },
+ {
+  "name": "mash_barrels",
+  "file": "props/mash_barrels.glb",
+  "size": [
+   1.41,
+   0.72,
+   1.56
+  ],
+  "tris": 26976,
+  "tags": [
+   "still"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "canvasbag",
+   "oldwood",
+   "rusty",
+   "sand",
+   "stave"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py mash_barrels",
+  "collision": 1
+ },
+ {
+  "name": "merry_go_round",
+  "file": "props/merry_go_round.glb",
+  "size": [
+   2.57,
+   2.57,
+   1.26
+  ],
+  "tris": 30333,
+  "tags": [
+   "park"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body",
+   "platform"
+  ],
+  "materials": [
+   "floorwood",
+   "grey_iron",
+   "redp"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py merry_go_round",
+  "collision": 2
+ },
+ {
+  "name": "mine_shaft_collar",
+  "file": "props/mine_shaft_collar.glb",
+  "size": [
+   2.9,
+   2.9,
+   3.35
+  ],
+  "tris": 31760,
+  "tags": [
+   "mine"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "grey_iron",
+   "letter_red",
+   "mirror_black",
+   "oldwood",
+   "railside",
+   "timber",
+   "white"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py mine_shaft_collar",
+  "collision": 2
+ },
+ {
+  "name": "mooring_post",
+  "file": "props/mooring_post.glb",
+  "size": [
+   0.77,
+   0.83,
+   2.29
+  ],
+  "tris": 9122,
+  "tags": [
+   "river"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "rope",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py mooring_post",
+  "collision": 1
+ },
+ {
+  "name": "mule_post",
+  "file": "props/mule_post.glb",
+  "size": [
+   0.63,
+   0.45,
+   1.76
+  ],
+  "tris": 10588,
+  "tags": [
+   "farm"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "rope",
+   "rusty",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py mule_post",
+  "collision": 1
+ },
+ {
+  "name": "neon_sign_post",
+  "file": "props/neon_sign_post.glb",
+  "size": [
+   1.16,
+   0.3,
+   5.6
+  ],
+  "tris": 36688,
+  "tags": [
+   "sign",
+   "lamp"
+  ],
+  "sockets": [
+   "lamp"
+  ],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "cabgreen",
+   "neon_red_tube",
+   "white"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py neon_sign_post",
+  "collision": 1
+ },
+ {
+  "name": "net_rack",
+  "file": "props/net_rack.glb",
+  "size": [
+   2.4,
+   1.06,
+   1.8
+  ],
+  "tris": 48984,
+  "tags": [
+   "river"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "oldwood",
+   "rope",
+   "whitewood"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py net_rack",
+  "collision": 1
+ },
+ {
+  "name": "notice_board",
+  "file": "props/notice_board.glb",
+  "size": [
+   1.76,
+   0.61,
+   2.53
+  ],
+  "tris": 22440,
+  "tags": [
+   "street"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "canvasbag",
+   "oldwood",
+   "paper",
+   "railside",
+   "timber"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py notice_board",
+  "collision": 1
+ },
+ {
+  "name": "oil_can_rack",
+  "file": "props/oil_can_rack.glb",
+  "size": [
+   0.88,
+   0.38,
+   1.23
+  ],
+  "tris": 32124,
+  "tags": [
+   "garage"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "cabgreen",
+   "galv",
+   "redp",
+   "yellowp"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py oil_can_rack",
+  "collision": 1
+ },
+ {
+  "name": "plough_buried",
+  "file": "props/plough_buried.glb",
+  "size": [
+   2.27,
+   1.83,
+   0.96
+  ],
+  "tris": 19478,
+  "tags": [
+   "farm"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "oldwood",
+   "rusty",
+   "sand"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py plough_buried",
+  "collision": 2
+ },
+ {
+  "name": "rail_narrow",
+  "file": "props/rail_narrow.glb",
+  "size": [
+   1.03,
+   12.0,
+   0.18
+  ],
+  "tris": 47432,
+  "tags": [
+   "mine",
+   "track"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "rusty",
+   "tie"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py rail_narrow",
+  "collision": 0
+ },
+ {
+  "name": "retaining_wall",
+  "file": "props/retaining_wall.glb",
+  "size": [
+   10.06,
+   0.57,
+   2.05
+  ],
+  "tris": 54104,
+  "tags": [
+   "stone",
+   "modular"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "concrete",
+   "stone"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py retaining_wall",
+  "collision": 1
+ },
+ {
+  "name": "saw_table",
+  "file": "props/saw_table.glb",
+  "size": [
+   2.94,
+   1.61,
+   1.27
+  ],
+  "tris": 19309,
+  "tags": [
+   "work"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "floorwood",
+   "grey_iron",
+   "oldwood",
+   "sand",
+   "steelgrey",
+   "timber",
+   "whitewood"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py saw_table",
+  "collision": 2
+ },
+ {
+  "name": "scrap_heap",
+  "file": "props/scrap_heap.glb",
+  "size": [
+   4.23,
+   3.3,
+   1.88
+  ],
+  "tris": 83280,
+  "tags": [
+   "metal"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "corr_flat",
+   "galv",
+   "grey_iron",
+   "railside",
+   "rusty",
+   "soil_brown"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py scrap_heap",
+  "collision": 2
+ },
+ {
+  "name": "soup_table",
+  "file": "props/soup_table.glb",
+  "size": [
+   2.36,
+   0.85,
+   1.4
+  ],
+  "tris": 40112,
+  "tags": [
+   "camp"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "floorwood",
+   "galv",
+   "inwood",
+   "oilwood",
+   "timber",
+   "white"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py soup_table",
+  "collision": 1
+ },
+ {
+  "name": "state_line_sign",
+  "file": "props/state_line_sign.glb",
+  "size": [
+   1.56,
+   0.14,
+   2.95
+  ],
+  "tris": 12372,
+  "tags": [
+   "sign"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "letter_black",
+   "white",
+   "whitewood"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py state_line_sign",
+  "collision": 1
+ },
+ {
+  "name": "stone_blocks",
+  "file": "props/stone_blocks.glb",
+  "size": [
+   2.94,
+   2.11,
+   1.31
+  ],
+  "tris": 23304,
+  "tags": [
+   "stone"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "grey_iron",
+   "mirror_black",
+   "stone"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py stone_blocks",
+  "collision": 1
+ },
+ {
+  "name": "suction_pipe",
+  "file": "props/suction_pipe.glb",
+  "size": [
+   0.97,
+   2.91,
+   4.75
+  ],
+  "tris": 16414,
+  "tags": [
+   "gin"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "galv",
+   "railside",
+   "rope"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py suction_pipe",
+  "collision": 1
+ },
+ {
+  "name": "ticket_booth",
+  "file": "props/ticket_booth.glb",
+  "size": [
+   2.18,
+   2.2,
+   2.65
+  ],
+  "tris": 63980,
+  "tags": [
+   "fair"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "brass",
+   "canvas_b",
+   "floorwood",
+   "redp",
+   "sign_red",
+   "white"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py ticket_booth",
+  "collision": 1
+ },
+ {
+  "name": "trap_rack",
+  "file": "props/trap_rack.glb",
+  "size": [
+   1.56,
+   0.12,
+   1.7
+  ],
+  "tris": 42844,
+  "tags": [
+   "camp"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "oldwood",
+   "rusty"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py trap_rack",
+  "collision": 1
+ },
+ {
+  "name": "truck_scale",
+  "file": "props/truck_scale.glb",
+  "size": [
+   4.06,
+   5.48,
+   1.64
+  ],
+  "tris": 34372,
+  "tags": [
+   "work"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "blackp",
+   "brass",
+   "concrete",
+   "floorwood",
+   "grey_iron",
+   "rusty"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py truck_scale",
+  "collision": 2
+ },
+ {
+  "name": "water_tank_stock",
+  "file": "props/water_tank_stock.glb",
+  "size": [
+   4.6,
+   4.6,
+   1.28
+  ],
+  "tris": 25316,
+  "tags": [
+   "farm",
+   "water"
+  ],
+  "sockets": [],
+  "notes": "",
+  "nodes": [
+   "body"
+  ],
+  "materials": [
+   "galv",
+   "mirror_black",
+   "mud",
+   "rusty"
+  ],
+  "surfaces": "rail/materials.json",
+  "build": "make_later.py water_tank_stock",
+  "collision": 1
+ }
+]

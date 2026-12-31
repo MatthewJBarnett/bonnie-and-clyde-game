@@ -273,7 +273,8 @@ void UBCVehicleSubsystem::TidyUp()
 			continue;
 		}
 		double& Used = LastUsed.FindOrAdd(Weak, Now);
-		if (Car->HasOccupants() || Cast<ABCVehicleAIController>(Car->GetController()))
+		// The computer's controller stays with a car after its driver has gone. It keeps no car for ever.
+		if (Car->HasOccupants())
 		{
 			Used = Now;
 			continue;

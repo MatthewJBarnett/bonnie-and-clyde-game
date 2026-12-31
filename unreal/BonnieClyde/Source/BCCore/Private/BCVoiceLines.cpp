@@ -29,40 +29,120 @@ uint32 BCVoiceLines::Hash(const FString& Text)
 	return Value;
 }
 
-FName BCVoiceLines::GetName(const FString& Line)
+namespace
 {
-	return FName(*FString::Printf(TEXT("vo_%08x"), Hash(Line.TrimStartAndEnd())));
+	/** Who tells over the pictures of the opening is the same person as in the scenes. personOf in assets-src/audio/line-id.mjs. */
+	FName VoiceOf(FName Speaker)
+	{
+		static const TMap<FName, FName> Telling = {
+			{ TEXT("Bonnie Parker"), TEXT("bonnie") },
+			{ TEXT("Clyde Barrow"), TEXT("clyde") },
+			{ TEXT("Henry"), TEXT("henry_methvin") },
+			{ TEXT("Cumie"), TEXT("cumie") },
+		};
+		const FName* Same = Telling.Find(Speaker);
+		return Same ? *Same : Speaker;
+	}
+
+	const TMap<FName, FBCVoiceLine>& ReadVoices()
+	{
+		static TMap<FName, FBCVoiceLine> Table;
+		static bool bRead = false;
+		if (!bRead)
+		{
+			bRead = true;
+			const FString Path = FPaths::ProjectContentDir() / TEXT("Data/voices.json");
+			FString Text;
+			TArray<TSharedPtr<FJsonValue>> Entries;
+			const bool bLoaded = FFileHelper::LoadFileToString(Text, *Path);
+			const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
+			if (!bLoaded || !FJsonSerializer::Deserialize(Reader, Entries))
+			{
+				UE_LOG(LogBC, Warning, TEXT("No recorded lines: %s is missing or broken. People murmur."), *Path);
+			}
+			Table.Reserve(Entries.Num());
+			for (const TSharedPtr<FJsonValue>& Value : Entries)
+			{
+				const TSharedPtr<FJsonObject>* Object = nullptr;
+				FString Id;
+				double Seconds = 0.0;
+				if (Value.IsValid() && Value->TryGetObject(Object) && (*Object)->TryGetStringField(TEXT("id"), Id) && (*Object)->TryGetNumberField(TEXT("seconds"), Seconds) && Seconds > 0.0)
+				{
+					FBCVoiceLine& Entry = Table.Add(FName(*Id));
+					Entry.Seconds = static_cast<float>(Seconds);
+					Entry.Name = FName(*Id);
+					FString By;
+					if ((*Object)->TryGetStringField(TEXT("by"), By))
+					{
+						Entry.By = FName(*By);
+					}
+					(*Object)->TryGetStringField(TEXT("levels"), Entry.Levels);
+				}
+			}
+		}
+		return Table;
+	}
 }
 
-const FBCVoiceLine* BCVoiceLines::Find(const FString& Line)
+FName BCVoiceLines::GetName(const FString& Line, FName Speaker)
 {
-	static TMap<FName, FBCVoiceLine> Table;
-	static bool bRead = false;
-	if (!bRead)
+	FString Name = FString::Printf(TEXT("vo_%08x"), Hash(Line.TrimStartAndEnd()));
+	if (!Speaker.IsNone())
 	{
-		bRead = true;
-		const FString Path = FPaths::ProjectContentDir() / TEXT("Data/voices.json");
-		FString Text;
-		TArray<TSharedPtr<FJsonValue>> Entries;
-		const bool bLoaded = FFileHelper::LoadFileToString(Text, *Path);
-		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-		if (!bLoaded || !FJsonSerializer::Deserialize(Reader, Entries))
+		// Every run of other signs becomes one _.
+		Name += TEXT("_");
+		for (const TCHAR Letter : VoiceOf(Speaker).ToString().ToLower())
 		{
-			UE_LOG(LogBC, Warning, TEXT("No recorded lines: %s is missing or broken. People murmur."), *Path);
-		}
-		Table.Reserve(Entries.Num());
-		for (const TSharedPtr<FJsonValue>& Value : Entries)
-		{
-			const TSharedPtr<FJsonObject>* Object = nullptr;
-			FString Id;
-			double Seconds = 0.0;
-			if (Value.IsValid() && Value->TryGetObject(Object) && (*Object)->TryGetStringField(TEXT("id"), Id) && (*Object)->TryGetNumberField(TEXT("seconds"), Seconds) && Seconds > 0.0)
+			if ((Letter >= TEXT('a') && Letter <= TEXT('z')) || (Letter >= TEXT('0') && Letter <= TEXT('9')))
 			{
-				FBCVoiceLine& Entry = Table.Add(FName(*Id));
-				Entry.Seconds = static_cast<float>(Seconds);
-				(*Object)->TryGetStringField(TEXT("levels"), Entry.Levels);
+				Name.AppendChar(Letter);
+			}
+			else if (!Name.EndsWith(TEXT("_")))
+			{
+				Name.AppendChar(TEXT('_'));
 			}
 		}
 	}
-	return Table.IsEmpty() || Line.IsEmpty() ? nullptr : Table.Find(GetName(Line));
+	return FName(*Name);
+}
+
+const FBCVoiceLine* BCVoiceLines::Find(const FString& Line, FName Speaker)
+{
+	const TMap<FName, FBCVoiceLine>& Voices = ReadVoices();
+	if (Voices.IsEmpty() || Line.IsEmpty())
+	{
+		return nullptr;
+	}
+	const FBCVoiceLine* Own = Speaker.IsNone() ? nullptr : Voices.Find(GetName(Line, Speaker));
+	if (Own)
+	{
+		return Own;
+	}
+	const FBCVoiceLine* Plain = Voices.Find(GetName(Line));
+	return Plain && (Plain->By.IsNone() || Plain->By == VoiceOf(Speaker)) ? Plain : nullptr;
+}
+
+void BCVoiceLines::FindAll(const FString& Line, const TArray<FName>& Party, TArray<FName>& Out)
+{
+	const TMap<FName, FBCVoiceLine>& Voices = ReadVoices();
+	if (Voices.IsEmpty() || Line.IsEmpty())
+	{
+		return;
+	}
+	const FBCVoiceLine* Plain = Voices.Find(GetName(Line));
+	if (Plain)
+	{
+		Out.AddUnique(Plain->Name);
+	}
+	if (Plain && Plain->By.IsNone())
+	{
+		return;
+	}
+	for (const FName Player : Party)
+	{
+		if (const FBCVoiceLine* Own = Voices.Find(GetName(Line, Player)))
+		{
+			Out.AddUnique(Own->Name);
+		}
+	}
 }

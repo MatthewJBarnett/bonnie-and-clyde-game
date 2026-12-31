@@ -93,7 +93,7 @@ public:
 	virtual float Speak(AActor* Speaker, const FString& Line, FName SpeakerId = NAME_None) override;
 	virtual void SpeakStory(const FBCStoryLine& Line) override;
 	virtual void StopStory() override;
-	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines) override;
+	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines, const TArray<FName>& Party) override;
 	virtual float GetVoiceLevel(const AActor* Speaker) const override;
 	virtual void SetMusic(FName Mood) override;
 	virtual void PlaySting(FName Sting) override;

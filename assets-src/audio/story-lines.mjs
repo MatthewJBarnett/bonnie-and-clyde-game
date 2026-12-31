@@ -1,11 +1,13 @@
 // The spoken lines of the main story in the order of the story, for recording: node assets-src/audio/story-lines.mjs
 // Writes recordings/story_lines.json: one entry a mission, its lines with file name, speaker, text and what happens. Lines that are recorded already are marked.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-process.argv[2] = ''; const { lineId } = await import('./line-id.mjs');
+import { lineId, personOf, wordings } from './line-id.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), REC = path.join(here, 'recordings');
 const read = n => { const d = JSON.parse(fs.readFileSync(path.join(here, '../../unreal/BonnieClyde/Content/Data', n + '.json'))); return Array.isArray(d) ? d : Object.values(d); };
 // What everybody plays first is recorded too, with the lines of all ten characters.
 const ALSO = ['gv_opening', 'bk_grapevine'];
+// Lines that are in the game already count as recorded, also on a computer without the takes.
+const have = new Set(read('voices').map(l => l.id));
 const seen = new Map(), out = []; let all = 0, chars = 0;
 for (const m of read('missions').filter(m => m.id.startsWith('st_') || ALSO.includes(m.id)).sort((a, b) => a.id < b.id ? -1 : 1)) {
   const lines = [];
@@ -16,14 +18,17 @@ for (const m of read('missions').filter(m => m.id.startsWith('st_') || ALSO.incl
     for (const [k, v] of Object.entries(o)) {
       if ((k === 'say' || k === 'lines') && Array.isArray(v)) for (const l of v) {
         if (!Array.isArray(l) || typeof l[1] !== 'string') continue;
-        // [speaker, text, { any: text, <cast id>: text, as, if, unless }]: a line may have another wording for each of the ten.
-        const own = l[2] && typeof l[2] === 'object' ? Object.entries(l[2]).filter(([w, t]) => typeof t === 'string' && !['as', 'if', 'unless'].includes(w)) : [];
-        for (const [says, words] of [[l[0], l[1]], ...own]) {
-          const file = lineId(words) + '.wav', text = words.trim(), who = says === 'any' ? l[0] : says;
-          if (seen.has(file)) { if (seen.get(file).who !== who) seen.get(file).also = who; continue; }
+        for (const { who, text: words } of wordings(l)) {
+          let file = lineId(words) + '.wav'; const text = words.trim(), first = seen.get(file);
+          if (first && personOf(first.who) === personOf(who)) continue;
+          if (first) {
+            // The same words from somebody else: a recording of their own, vo_<hash>_<cast id>.
+            const own = lineId(words, who) + '.wav'; if (seen.has(own)) continue;
+            (first.others ||= []).push(personOf(who)); file = own;
+          }
           // "Bonnie Parker" is her voice over the pictures of the opening: the same person, close to the microphone, talking to nobody in particular.
-          const over = who === 'Bonnie Parker', e = { file, who: over ? 'bonnie' : who, text, scene: now || '' }; if (over) e.over = true; if (/[{}<>%]/.test(text)) e.placeholder = true;
-          if (fs.existsSync(path.join(REC, file))) e.done = true; seen.set(file, e); lines.push(e); all++; chars += text.length;
+          const over = who === 'Bonnie Parker', e = { file, who: over ? 'bonnie' : who, text, scene: now || '' }; if (over) e.over = true; if (first) e.like = first.file; if (/[{}<>%]/.test(text)) e.placeholder = true;
+          if (have.has(file.slice(0, -4)) || fs.existsSync(path.join(REC, file))) e.done = true; seen.set(file, e); lines.push(e); all++; chars += text.length;
         }
       } else walk(v, now);
     }
@@ -33,4 +38,4 @@ for (const m of read('missions').filter(m => m.id.startsWith('st_') || ALSO.incl
 }
 fs.writeFileSync(path.join(REC, 'story_lines.json'), JSON.stringify({ lines: all, characters: chars, missions: out }, null, 1) + '\n');
 let sum = 0; for (const m of out) { sum += m.characters; console.log(m.mission.padEnd(26), String(m.lines.length).padStart(3), 'lines', String(m.characters).padStart(6), 'characters, together', sum); }
-console.log(all, 'lines', chars, 'characters', [...seen.values()].filter(l => l.placeholder).length, 'with placeholders', [...seen.values()].filter(l => l.also).length, 'shared by two speakers');
+console.log(all, 'lines', chars, 'characters', [...seen.values()].filter(l => l.placeholder).length, 'with placeholders', [...seen.values()].filter(l => l.others).length, 'said by more than one person, which makes', [...seen.values()].filter(l => l.like).length, 'more recordings;', [...seen.values()].filter(l => !l.done).length, 'not recorded,', [...seen.values()].filter(l => !l.done).reduce((n, l) => n + l.text.length, 0), 'characters');

@@ -713,6 +713,8 @@ void UBCEconomySubsystem::SleepHere(const APawn* Person)
 	UBCWalletComponent* Wallet = Person ? WalletOf(Person) : nullptr;
 	if (Wallet && IsServer())
 	{
+		// One night, whatever they chose the last time in a bed.
+		Wallet->RestFor = 0;
 		Sleep(*Wallet, FName());
 	}
 }
@@ -922,6 +924,8 @@ void UBCEconomySubsystem::OnDay(const FBCEvent& Event)
 void UBCEconomySubsystem::SpoilFood()
 {
 	// Nobody writes down when a sandwich was made. A share of them goes off every day, so that none outlives its time by much.
+	const int32 Passed = SpoiledOn == INDEX_NONE ? 1 : FMath::Max(1, GetToday() - SpoiledOn);
+	SpoiledOn = GetToday();
 	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
 	{
 		UBCWalletComponent* Wallet = WalletOf(Player);
@@ -935,7 +939,7 @@ void UBCEconomySubsystem::SpoilFood()
 		{
 			const FBCItemDef* Def = BCEconomyTables::FindItem(this, Stack.Item);
 			const float Days = Def ? Def->Effect.Spoils : 0.f;
-			const int32 Lost = Days > 0.f ? FMath::FloorToInt32(Stack.Count / FMath::Max(1.f, Days) + Random.FRand()) : 0;
+			const int32 Lost = Days > 0.f ? FMath::FloorToInt32(Stack.Count * FMath::Min(1.f, Passed / FMath::Max(1.f, Days)) + Random.FRand()) : 0;
 			if (Lost > 0 && Wallet->RemoveItem(Stack.Item, FMath::Min(Lost, Stack.Count)))
 			{
 				Gone += (Gone.IsEmpty() ? TEXT("") : TEXT(", ")) + Def->Name;

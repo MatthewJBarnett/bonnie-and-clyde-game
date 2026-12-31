@@ -1626,7 +1626,7 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		}
 		if (Amount > 3.f && Info.Kind != EBCDamageKind::Fire && Info.Kind != EBCDamageKind::Gas)
 		{
-			SetAction(EBCCombatAction::HitReact, 0.35f, static_cast<uint8>(Info.Part), true);
+			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
 		}
 	}
 	if (Info.Kind == EBCDamageKind::Explosion && Info.Distance < 320.f && Condition != EBCCondition::Dead)

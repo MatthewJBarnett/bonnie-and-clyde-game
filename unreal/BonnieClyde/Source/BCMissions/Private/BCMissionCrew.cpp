@@ -1,5 +1,7 @@
 #include "BCMissionCrew.h"
 
+#include "BCVoiceLines.h"
+
 namespace
 {
 	struct FCrewName
@@ -133,6 +135,25 @@ namespace
 		}
 		return Text;
 	}
+
+	/** What Speaker says: without the name when that is recorded in their voice, else with it. */
+	FString Choose(const FString& Text, FName Speaker, FName Me, FName Other, const TArray<FName>& Party)
+	{
+		if (Text.Contains(TEXT("{other}")) || Text.Contains(TEXT("{full}")))
+		{
+			const FString Plain = BCMissionCrew::DropNames(Text);
+			if (BCVoiceLines::Find(Plain, Speaker))
+			{
+				return Plain;
+			}
+		}
+		return Fill(Text, Me, Other, Party);
+	}
+}
+
+FString BCMissionCrew::DropNames(const FString& Text)
+{
+	return DropOther(Text.Replace(TEXT(" \"{full}.\""), TEXT("")));
 }
 
 bool BCMissionCrew::IsPair(const TArray<FName>& Party)
@@ -244,7 +265,7 @@ bool BCMissionCrew::Resolve(FBCLineDef& Line, const TArray<FName>& Party, FBCCre
 				break;
 			}
 		}
-		Line.Text = Fill(Line.Own.Contains(Id) || Id != Who ? Words(Id) : Line.Text, Id, To, Party);
+		Line.Text = Choose(Line.Own.Contains(Id) || Id != Who ? Words(Id) : Line.Text, Id, Id, To, Party);
 		Line.Speaker = Id;
 		Talks(Id);
 		return true;
@@ -260,6 +281,6 @@ bool BCMissionCrew::Resolve(FBCLineDef& Line, const TArray<FName>& Party, FBCCre
 			To = *Other;
 		}
 	}
-	Line.Text = Fill(Words(To), NAME_None, To, Party);
+	Line.Text = Choose(Words(To), Who, NAME_None, To, Party);
 	return true;
 }

@@ -4,6 +4,7 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/PoseSnapshot.h"
 #include "Templates/SharedPointer.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "BCAnimInstance.generated.h"
 
 class ABCCharacter;

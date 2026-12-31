@@ -367,6 +367,7 @@ namespace
 							if (Shown != Id)
 							{
 								Shown = Id;
+								ReplayAsked = NAME_None;
 								RebuildLater();
 							}
 						}, Id == Shown)
@@ -398,6 +399,12 @@ namespace
 						Right->AddSlot()[ Words(TEXT("\u2605 ") + Medal, EFace::Text, 13.f, Ink, ETextJustify::Left, true) ];
 					}
 				}
+				if (!Open->History.IsEmpty())
+				{
+					Right->AddSlot().Padding(0.f, 14.f, 0.f, 0.f)[ Rule() ];
+					Right->AddSlot().Padding(0.f, 8.f, 0.f, 2.f)[ Words(TEXT("What really happened"), EFace::Bold, 13.f, Faded) ];
+					Right->AddSlot()[ Words(Open->History, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				}
 				const FVector Place = FindPlace(Open->LocationId);
 				if (!Open->LocationId.IsNone() && !Place.IsZero())
 				{
@@ -406,6 +413,28 @@ namespace
 					[
 						TextButton(TEXT("mark"), TEXT("Show me the way there"), [Weak, Place]() { Weak->SetWaypoint(Place); })
 					];
+				}
+				if (Open->bCanReplay && Tab < 2)
+				{
+					const bool bAsked = ReplayAsked == Id;
+					const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
+					Right->AddSlot().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Left)
+					[
+						TextButton(TEXT("replay"), bAsked ? TEXT("Yes, play it again") : TEXT("Play this again"), [this, Weak, Id, bAsked]()
+						{
+							if (!bAsked)
+							{
+								ReplayAsked = Id;
+								RebuildLater();
+								return;
+							}
+							ReplayAsked = NAME_None;
+							// The page goes first: the world it belongs to may be gone right after.
+							Weak->ClosePage(EBCUIPage::None);
+							Weak->RunAction(TEXT("journal.replay"), Id);
+						})
+					];
+					Right->AddSlot()[ Words(bAsked ? TEXT("Play this again? The game is saved first and then loads again.") : TEXT("Nothing you do in it changes your story. Only new medals count."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				}
 				if (Open->State != EBCUIJournalState::Done && Tab < 2)
 				{
@@ -426,6 +455,9 @@ namespace
 		}
 
 	private:
+		/** The mission whose button was pressed once. */
+		FName ReplayAsked;
+
 		void Track(FName Id)
 		{
 			if (Tab < 2)

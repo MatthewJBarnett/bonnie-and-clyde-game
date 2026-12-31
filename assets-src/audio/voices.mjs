@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { h, kit } from './book.mjs';
+import { personOf } from './line-id.mjs';
 import { onAir } from './speech.mjs';
 import { peak, readWav, writeWav } from './wav.mjs';
 
@@ -40,7 +41,9 @@ function resample(a) {
 function steps(a, rate, per) { const n = Math.round(rate / per), o = []; for (let i = 0; i < a.length; i += n) { let s = 0, e = Math.min(a.length, i + n); for (let k = i; k < e; k++) s += a[k] * a[k]; o.push(Math.sqrt(s / (e - i))); } return o; }
 
 const lines = JSON.parse(fs.readFileSync(path.join(here, 'recordings/story_lines.json'))).missions.flatMap(m => m.lines), known = new Map(lines.map(l => [l.file.slice(0, -4), l]));
-fs.mkdirSync(OUT, { recursive: true });
+// Without a single take only the table of the game is brought up to date.
+const TAKES = fs.existsSync(IN) && fs.readdirSync(IN).some(f => /^vo_.*\.wav$/.test(f));
+if (TAKES) fs.mkdirSync(OUT, { recursive: true });
 const list = [], missing = [], strange = [];
 let raw = 0;
 for (const [id, line] of [...known].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
@@ -68,9 +71,17 @@ for (const [id, line] of [...known].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
   // One letter for each value, from '0' (shut) to 'o' (as loud as this line gets)
   list.push({ id, seconds, levels: mouth.map(v => String.fromCharCode(48 + Math.round(63 * Math.min(1, v / full) ** .8))).join('') });
 }
-for (const f of fs.readdirSync(OUT)) if (f.endsWith('.wav') && !known.has(f.slice(0, -4))) fs.unlinkSync(path.join(OUT, f));
-fs.writeFileSync(path.join(OUT, 'voices.json'), JSON.stringify({ rate: RATE, lines: list.map(({ id, seconds }) => ({ id, seconds, over: !!known.get(id).over })) }, null, 1) + '\n');
-if (list.length) fs.writeFileSync(path.join(GAME, 'Content/Data/voices.json'), '[\n' + list.map(l => JSON.stringify(l)).join(',\n') + '\n]\n');
+if (TAKES) for (const f of fs.readdirSync(OUT)) if (f.endsWith('.wav') && !known.has(f.slice(0, -4))) fs.unlinkSync(path.join(OUT, f));
+if (TAKES) {
+  const listed = path.join(OUT, 'voices.json'), before = fs.existsSync(listed) ? JSON.parse(fs.readFileSync(listed)).lines : [], now = new Map(before.filter(l => known.has(l.id) && fs.existsSync(path.join(OUT, l.id + '.wav'))).map(l => [l.id, l]));
+  for (const { id, seconds } of list) now.set(id, { id, seconds, over: !!known.get(id).over });
+  fs.writeFileSync(listed, JSON.stringify({ rate: RATE, lines: [...now.values()].sort((a, b) => a.id < b.id ? -1 : 1) }, null, 1) + '\n');
+}
+// What others have rendered stays: this computer may hold only some of the takes. `by`: words that several people say, and whose voice this file is.
+const TABLE = path.join(GAME, 'Content/Data/voices.json'), table = new Map(JSON.parse(fs.readFileSync(TABLE)).filter(l => known.has(l.id)).map(l => [l.id, l]));
+for (const l of list) table.set(l.id, l);
+for (const l of table.values()) { delete l.by; const line = known.get(l.id); if (line.others) l.by = personOf(line.who); }
+fs.writeFileSync(TABLE, '[\n' + [...table.values()].sort((a, b) => a.id < b.id ? -1 : 1).map(l => JSON.stringify(l)).join(',\n') + '\n]\n');
 const size = list.reduce((n, l) => n + fs.statSync(path.join(OUT, l.id + '.wav')).size, 0);
 console.log(`${list.length} lines, ${(list.reduce((n, l) => n + l.seconds, 0) / 60).toFixed(1)} minutes, ${(raw / 1e6).toFixed(0)} MB -> ${(size / 1e6).toFixed(0)} MB, ${missing.length} not recorded`);
 for (const s of [...missing.slice(0, 10).map(m => 'missing ' + m), ...strange]) console.log(s);

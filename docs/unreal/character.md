@@ -117,6 +117,17 @@ Bleeding out 45 s, reviving 4 s, waiting for a lost player 30 s: `DefaultBCChara
 - `NoticeVoice`: head and eyes turn to whoever speaks beside them, unless they aim, run or have another gaze target. `NoticeBang`: a start at shots, explosions and horns, only with empty hands.
 - Test: walk, run and sprint, stop each, from the side at 5 m; walk sideways and back; turn on the spot; stand on stairs. Then let a partner speak, and fire beside an unarmed player.
 
+## Hands, blows and getting up (31 December 2026, written, not compiled)
+- **`PlayReach(clip, loop, place)`**: the hands go to a place in the world, on every machine, with the clip or without one. `UBCInteractorComponent::FindHandPoint` gives it: knob of the door, till, safe, stash, somebody's hand. Kinds by the name of the clip: one hand (`reach`, `use`, `pickup`), one after the other into the bag (`grab_money`, `search`), both with weight (`pry`, `repair`, `work`), fine turning (`crack_safe`, `pick_lock`), open palm (`give`). Back and knees go along for low things. Simulated: palm within 0 to 5 cm of door, till, dial, stash and hand, 9 near the floor.
+- Heights and depths of tills, safes and so on are guesses by kind (48 cm ahead of the mark); correct them in `FindHandPoint`.
+- **Missing clips have stand-ins** (`PlayLocal`): kick_door uses `kick`, grab_money `search`, crack_safe and pick_lock `use`, pry and work `repair`, plant `pickup`, shout `talk_2`, give `serve`.
+- **Own clips**: `assets-src/people/acts.py` to `SourceArt/people/anim`: `light_cigarette`, and `help_up` with `helped_up`, one scene for two who stand 95 cm apart (hands 4 to 7 cm apart while they hold). Played after a revive when the ground is level and there is room, 1.45 s without walking.
+- **Townspeople smoke** (three in ten men, one in eight women, from 20 years): cigarette, match with the light of request N1 in GRAPHICS.md, sound `match`. Only within 12 m of the camera.
+- **Blows**: `FBCHitCode` puts body part and direction into the `Variant` of `HitReact`. Head, arm, leg and trunk react differently, players and townspeople. Thrown at a wall within 85 cm, a free hand goes to it.
+- **Falls** keep the speed of the runner and follow the last blow; bodies use CCD, and hips or neck under a floor are lifted out four times a second.
+- Test: open doors of both hinges, empty a till, search the stash; shoot somebody in each limb from the left and from behind; shoot a runner on stairs; revive a friend and watch from both screens; stand near townspeople in the evening until one lights up.
+- Not done: hands on the wheel turn 38 degrees at most as before; companions of BCAI and people without the clips get up as before.
+
 ## Test first (30 December 2026)
 Build C++, run `tools/blender.sh assets-src/cast/anim.py build`, delete `Content/Generated/Characters` and `Saved/bc_characters.json` once, then `materials`, `characters`.
 1. Log of `characters.py`: vertices for each level, no "no clips for", no "no skin material".

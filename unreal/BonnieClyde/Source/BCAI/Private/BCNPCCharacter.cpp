@@ -557,7 +557,8 @@ void ABCNPCCharacter::LiftOutOfGround()
 	}
 	if (Deep > 3.0)
 	{
-		GetMesh()->SetWorldLocation(GetMesh()->GetComponentLocation() + FVector(0.0, 0.0, Deep + 9.0), false, nullptr, ETeleportType::TeleportPhysics);
+		// The hips are the root body; the others go along.
+		GetMesh()->SetAllPhysicsPosition(GetMesh()->GetBoneLocation(TEXT("hips")) + FVector(0.0, 0.0, Deep + 9.0));
 	}
 }
 

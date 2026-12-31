@@ -116,6 +116,8 @@ namespace BCSave
 	inline const FName MapSection(TEXT("map"));
 	/** "town" for the small game of one town, "full" for the whole one. */
 	inline const FName KindSection(TEXT("kind"));
+	/** Only in a copy in which a finished mission is played again: "st_05_guitar_strings,3", with the size of the crew. Such a world is never written to disk. */
+	inline const FName ReplaySection(TEXT("replay"));
 	/** Older saves name no map: they are of the town. */
 	FString GetMap(const FBCWorldSave& Save);
 	/** For the list of saved games. */

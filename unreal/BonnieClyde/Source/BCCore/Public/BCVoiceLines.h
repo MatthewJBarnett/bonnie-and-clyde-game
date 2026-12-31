@@ -11,6 +11,10 @@ struct BCCORE_API FBCVoiceLine
 	float Seconds = 0.f;
 	/** One letter for each value, from '0' to 'o'. */
 	FString Levels;
+	/** Its file: vo_<hash>, or vo_<hash>_<cast id>. */
+	FName Name;
+	/** Whose voice it is, when several people say these words. None: only one person ever says them. */
+	FName By;
 
 	/** 0 to 1 at this second of the recording. */
 	float GetLevel(float At) const;
@@ -24,8 +28,10 @@ namespace BCVoiceLines
 {
 	/** FNV-1a over UTF-8, the same as assets-src/audio/line-id.mjs. */
 	BCCORE_API uint32 Hash(const FString& Text);
-	/** vo_ and eight hex digits. */
-	BCCORE_API FName GetName(const FString& Line);
-	/** Null when nobody has recorded this line. */
-	BCCORE_API const FBCVoiceLine* Find(const FString& Line);
+	/** vo_ and eight hex digits; with a speaker, _ and their id behind it. */
+	BCCORE_API FName GetName(const FString& Line, FName Speaker = NAME_None);
+	/** This line in the voice of this person: their own recording first, then the one without a name, if it is theirs. Null: they murmur. */
+	BCCORE_API const FBCVoiceLine* Find(const FString& Line, FName Speaker);
+	/** The files that may be wanted for this line when these people play. */
+	BCCORE_API void FindAll(const FString& Line, const TArray<FName>& Party, TArray<FName>& Out);
 }

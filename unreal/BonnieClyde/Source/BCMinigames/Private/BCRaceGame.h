@@ -76,6 +76,8 @@ private:
 
 	UPROPERTY(Replicated) FBCRaceState State;
 	UPROPERTY(Transient) TArray<TObjectPtr<APawn>> RivalCars;
+	/** The men at their wheels. */
+	UPROPERTY(Transient) TArray<TObjectPtr<APawn>> RivalDrivers;
 
 	// Server
 	TArray<FVector> Last;

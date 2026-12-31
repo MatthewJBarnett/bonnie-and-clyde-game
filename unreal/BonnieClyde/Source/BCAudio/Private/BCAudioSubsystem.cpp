@@ -798,7 +798,7 @@ USoundBase* UBCAudioSubsystem::FindRecording(FName Name) const
 	return FPackageName::DoesPackageExist(Package) ? Sound.LoadSynchronous() : nullptr;
 }
 
-void UBCAudioSubsystem::PrepareStory(FName Mission, const TArray<FString>& Lines)
+void UBCAudioSubsystem::PrepareStory(FName Mission, const TArray<FString>& Lines, const TArray<FName>& Party)
 {
 	if (Mission == PreparedFor)
 	{
@@ -807,13 +807,14 @@ void UBCAudioSubsystem::PrepareStory(FName Mission, const TArray<FString>& Lines
 	PreparedFor = Mission;
 	Prepared.Reset();
 	TArray<FSoftObjectPath> Paths;
+	TArray<FName> Names;
 	for (const FString& Line : Lines)
 	{
-		if (!BCVoiceLines::Find(Line))
-		{
-			continue;
-		}
-		const FString Short = TEXT("S_") + BCVoiceLines::GetName(Line).ToString().ToLower();
+		BCVoiceLines::FindAll(Line, Party, Names);
+	}
+	for (const FName Name : Names)
+	{
+		const FString Short = TEXT("S_") + Name.ToString().ToLower();
 		const FString Package = TEXT("/Game/Generated/Audio/Voices/") + Short;
 		if (Paths.IsEmpty() && !FPackageName::DoesPackageExist(Package))
 		{
@@ -860,8 +861,8 @@ void UBCAudioSubsystem::SpeakStory(const FBCStoryLine& Line)
 	{
 		return;
 	}
-	Story.Line = Line.bVoiced ? BCVoiceLines::Find(Line.Text) : nullptr;
-	if (Story.Line && !FindRecording(BCVoiceLines::GetName(Line.Text)))
+	Story.Line = Line.bVoiced ? BCVoiceLines::Find(Line.Text, Line.SpeakerId) : nullptr;
+	if (Story.Line && !FindRecording(Story.Line->Name))
 	{
 		Story.Line = nullptr;
 	}
@@ -908,7 +909,7 @@ void UBCAudioSubsystem::UpdateStory(float DeltaTime)
 			Entry.Priority = 9.5f;
 			const FVector At = Speaker ? PlaceStory(*Speaker) : Ears.Location;
 			const FName Bus = Speaker || !Bank->Classes.Contains(TEXT("narration")) ? FName(TEXT("voice")) : FName(TEXT("narration"));
-			if (UAudioComponent* Voice = MakeVoice(Entry, FindRecording(BCVoiceLines::GetName(Story.Text)), Speaker ? &At : nullptr, NAME_None, Bus, true))
+			if (UAudioComponent* Voice = MakeVoice(Entry, FindRecording(Story.Line->Name), Speaker ? &At : nullptr, NAME_None, Bus, true))
 			{
 				Voice->SetVolumeMultiplier(Speaker ? 1.25f : 1.f);
 				Voice->Play(From < 0.06f ? 0.f : From);

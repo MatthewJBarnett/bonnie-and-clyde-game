@@ -22,7 +22,7 @@ STAGE = ('type objective say failIf spawn remove onDone onFail failGoto failMess
          'at radius stealth title swap flash ambient fade silence with lines prompt vehicle deliver seat item count ped key keys detectors seconds heatBelow distance min max laps rivals '
          'cuts till across doors move '
          'game hold fuse name to id text path checkpoints opts if train shots place options waves').split()
-MISSION = ('id title date chapter crew theme blurb epilogue kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
+MISSION = ('id title date chapter crew theme blurb epilogue history kind auto news giver requires setup where weight cooldownHours once minDay spawn stages rewards medals').split()
 TYPES = ('goto cutscene dialogue choice enter steal deliver collect eliminate defend escape lose chase follow escort destroy rob race minigame survive wait interact photograph sneak '
          'hold_up rescue buy plant switch label jump ending').split()
 # opts of a minigame: what UBCMinigameServiceComponent::ReadOptions and the runner understand

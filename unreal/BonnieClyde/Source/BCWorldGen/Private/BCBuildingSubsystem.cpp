@@ -953,7 +953,8 @@ FString UBCBuildingSubsystem::ExportSave() const
 		}
 		Text += TEXT("\n");
 	}
-	return Text;
+	// Never empty: an empty answer leaves the last one in the saved game, with doors open that have long been closed.
+	return Text.IsEmpty() ? FString(TEXT("\n")) : Text;
 }
 
 bool UBCBuildingSubsystem::ImportSave(const FString& Text)

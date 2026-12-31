@@ -133,10 +133,18 @@ void ABCBuildingDoor::BeginPlay()
 
 void ABCBuildingDoor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	const bool bWouldClose = HasAuthority() && State.Pose != EBCDoorPose::Broken && State.Pose != EBCDoorPose::Closed && GetWorldTimerManager().IsTimerActive(CloseTimer);
 	GetWorldTimerManager().ClearTimer(PredictionTimer);
 	GetWorldTimerManager().ClearTimer(CloseTimer);
 	if (UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr)
 	{
+		if (bWouldClose)
+		{
+			// Somebody has just walked through and the street is unloaded: it must not stand open for ever after.
+			FBCDoorState Shut = State;
+			Shut.Pose = EBCDoorPose::Closed;
+			Buildings->KeepDoor(Setup.Building, Setup.Index, Setup.bOutside, Shut, Shut.bLocked == Setup.bLocked);
+		}
 		Buildings->RemoveDoor(this);
 	}
 	Super::EndPlay(EndPlayReason);

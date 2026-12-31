@@ -150,7 +150,7 @@ const alibi={
    say:`debt_a: You told my brother you were broke, Rusk! Then you told the insurance you had four thousand dollars!
    jack_rusk: I am broke! I lied to the insurance! Get me out of here and I'll go to Dallas with you!`}),
   label('ride'),
-  st('escort','Drive Jack Rusk to the Dallas Dispatch before midnight',{key:'jack_rusk',at:'dallas_paper',timeLimit:540,checkpoint:true,music:'chase',
+  st('escort','Drive Jack Rusk to the Dallas Dispatch before midnight',{failMessage:'It is midnight, and the newspaper has been printed without him.',key:'jack_rusk',at:'dallas_paper',timeLimit:540,checkpoint:true,music:'chase',
    spawn:[car('tail','ford_model_a','kilgore_field',30,{driver:'tail_a'}),foe('tail_a','Sprague\'s cousin',road('kilgore_field',30,3),'shotgun')],failIf:[{dead:'jack_rusk'}],
    say:`jack_rusk: If Barrow was here with me, who killed the watchman?
    bonnie: We think it was Gil Sprague, the foreman. He told the police about the murder at ten past ten, but the watchman was still turning keys at ten forty-one.
@@ -170,7 +170,7 @@ const alibi={
    ['dunning','Take the disc to Sergeant Dunning, so that he can arrest Sprague','dunning',{flags:{law_tull_dunning:true},sympathy:4,opinions:{walt_dunning:12}}],
    ['print','Print the story, then catch Sprague when he runs','print',{flags:{law_tull_print:true},fame:3,opinions:{opal_reeves:15}}]]),
   label('dunning'),
-  st('sneak','Get to the back door of Police Headquarters without being seen',{at:back('dallas_police',3,5),detectors:['yard_a','yard_b'],
+  st('sneak','Get to the back door of Police Headquarters without being seen',{checkpoint:true,failIf:[{detected:true}],failMessage:'A policeman has seen you.',at:back('dallas_police',3,5),detectors:['yard_a','yard_b'],
    spawn:[cop('yard_a','Yard patrolman',back('dallas_police',-10,9),'revolver',{behavior:'wander'}),cop('yard_b','Desk officer',front('dallas_police',5,3)),who('walt_dunning','Sgt. Walt Dunning','deputy',back('dallas_police',3,3))]}),
   talk('walt_dunning',`walt_dunning: Clyde Barrow is wanted for murder. Give me one reason not to arrest you.
    clyde: I didn't kill Emmett Bligh, Sergeant. I was in Kilgore, robbing a man called Jack Rusk. He's sworn to it at the Dispatch.
@@ -670,7 +670,7 @@ const penny={
    clyde: The sale is finished, and Mr. Nygaard has his farm. You go home.
      > ma_barker: The sale is finished, and Mr. Nygaard has his farm. Now you go home, before I take that bat away from you.
      > any`}),
-  st('deliver','Take the bill of sale to the county clerk at the Crystal Hotel before he closes at one o\'clock, so that the sale is legal',{item:'bill',at:inn('boise_hotel',0,1),timeLimit:180,spawn:[thing('bill',front('boise_bank',-5,8),'Bill of sale: one farm, eleven cents'),ped('clerk','banker','County clerk',inn('boise_hotel',0,-1),'work',{essential:true})]}),
+  st('deliver','Take the bill of sale to the county clerk at the Crystal Hotel before he closes at one o\'clock, so that the sale is legal',{failMessage:'It is one o\'clock, and the clerk has closed.',item:'bill',at:inn('boise_hotel',0,1),timeLimit:180,spawn:[thing('bill',front('boise_bank',-5,8),'Bill of sale: one farm, eleven cents'),ped('clerk','banker','County clerk',inn('boise_hotel',0,-1),'work',{essential:true})]}),
   talk('clerk',`clerk: One hundred and sixty acres, with house, barn, tractor and livestock, for eleven. Eleven hundred dollars?
    bonnie: No, eleven cents.
      > st_clair: No, eleven cents. Please write it out in full, so that nobody can change it later.
@@ -692,7 +692,7 @@ const penny={
      > nelson: That sheriff wanted to burn your house down! Why the hell are we saving him?
      > any
    lindqvist: Because he will die out here if I don't.`}),
-  st('rescue','Bring the sheriff back to the hotel',{key:'stroud_lost',at:'boise_hotel',timeLimit:420}),
+  st('rescue','Bring the sheriff back to the hotel',{failMessage:'The sheriff came too late.',key:'stroud_lost',at:'boise_hotel',timeLimit:420}),
   talk('stroud_lost',`stroud_lost: I couldn't see my own hands in that dust. I thought I was going to die. Nygaard, I drove out there to burn your house.
    lindqvist: I know. I want you to stop selling farms, Sheriff.
    stroud_lost: I will. You have my word.`),
@@ -978,7 +978,7 @@ const picture={
      > any
    roy_teller: He's a short man. You'd never pick him out in a crowd.`),
   ...recall('press','ms_teller_press','vane',`vane: The captain is paying for half of this picture. The Dispatch wrote in May that he takes bribes, and he wants people to think well of him again.`),
-  st('race','Drive the car for the chase scene, as Clyde Barrow\'s double',{checkpoints:[open('ghost_town',60,30),open('ghost_town',110,-30),open('ghost_town',30,-80),open('ghost_town',-60,-50),open('ghost_town',-70,30),open('ghost_town',10,26)],laps:1,rivals:[],timeLimit:110,music:'chase',
+  st('race','Drive the car for the chase scene, as Clyde Barrow\'s double',{checkpoints:[open('ghost_town',60,30),open('ghost_town',110,-30),open('ghost_town',30,-80),open('ghost_town',-60,-50),open('ghost_town',-70,30),open('ghost_town',10,26)],laps:1,rivals:[],timeLimit:110,failMessage:'The light has gone. The director wants to film it again.',music:'chase',
    say:`vane: Drive faster! The police are right behind you!`}),
   cut('Filming the capture',[
    shot('@roy_teller',[2,1.6,4],'@roy_teller',6,`roy_teller: "Clyde Barrow, you're under arrest!" Farago, do I look at him or at the camera?
@@ -1559,7 +1559,7 @@ const line={
   st('plant','Set a charge under the kiln house',{item:'dynamite',at:open('cement_works',2,-11,{layer:'cellar'}),fuse:20,say:`whipple: I've unplugged the machine, and the guards have gone home. How long do we have?
    clyde: Twenty seconds. Get to the road, Mr. Whipple.
      > any`}),
-  st('rescue','Get Mr. Whipple away from the cement works',{key:'whipple',at:road('cement_works',-40,6),timeLimit:60,heat:2,onDone:{places:{cement_works:{boarded:true}}}}),
+  st('rescue','Get Mr. Whipple away from the cement works',{key:'whipple',failMessage:'The police have reached the cement works.',at:road('cement_works',-40,6),timeLimit:60,heat:2,onDone:{places:{cement_works:{boarded:true}}}}),
   ending('cut','The police could no longer listen to the telephones of West Dallas. Mr. Whipple left his job and rented the room over Nell\'s grocery.'),
   jump('done'),
   label('open'),
@@ -1627,7 +1627,7 @@ const pins={
      > as: pie
    frank_hamer: I know where he goes. He drives from Dallas to Joplin to Louisiana and back again, because he wants to see his family. So I don't have to chase him. I can wait for him.`),
   {type:'switch',to:'clyde'},
-  st('sneak','While Hamer eats, get to the window of cabin nine without being seen',{at:back('red_crown',4,2),detectors:['watch_a','watch_b'],music:'tension',checkpoint:true,
+  st('sneak','While Hamer eats, get to the window of cabin nine without being seen',{failIf:[{detected:true}],failMessage:'Hamer has looked up from his plate.',at:back('red_crown',4,2),detectors:['watch_a','watch_b'],music:'tension',checkpoint:true,
    spawn:[cop('watch_a','Hamer\'s partner',front('red_crown',8,6),'rifle',{faction:'ranger',preset:'ranger'}),cop('watch_b','County deputy',back('red_crown',-12,9),'shotgun',{behavior:'wander'})]}),
   st('minigame','Open the window of cabin nine',{game:'lockpick',opts:{difficulty:3,label:'Window catch, stiff'}}),
   st('photograph','Photograph Hamer\'s map',{at:inn('red_crown',4,-2),spawn:[prop('lamp','lantern',inn('red_crown',3,-2))],
@@ -1695,7 +1695,7 @@ const pins={
      > any
      > as: pie`,{checkpoint:true,music:'tension'}),
   {type:'switch',to:'clyde'},
-  st('interact','Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you',{at:{spawn:'hamer_car'},prompt:'Let the air out of all four tires',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tires are flat, he can't come after us.
+  st('interact','Hamer will come out in two minutes. Let the air out of his tires, so that he cannot follow you',{failMessage:'Hamer has come out to his car.',at:{spawn:'hamer_car'},prompt:'Let the air out of all four tires',hold:3,timeLimit:120,say:`clyde: This is Hamer's car. If all four tires are flat, he can't come after us.
      > dillinger: This is Hamer's car, and he's left a tire pump on the back seat. He expected this. I don't like that. But if all four tires are flat, he can't come after us right away.
      > any
      > as: window`}),

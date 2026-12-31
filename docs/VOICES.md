@@ -3,6 +3,13 @@ Asked for by Matthew on 31 December 2026, 00:10 UTC: record the main story first
 
 **The list:** `assets-src/audio/recordings/story_lines.json`, made by `node assets-src/audio/story-lines.mjs`: 40 missions in the order of the story, 1476 different lines, 95246 characters. Each line has its file name, speaker, text and what is going on. The name comes from the exact text, so never change a word; a changed line needs a new recording. Run the script again to see what is `done`.
 
+**File names, and who speaks (31 December).** In Grapevine and the opening any of the ten may say many of the lines, so the voice has to fit whoever plays:
+- `vo_<hash>.wav`: the voice of the one the line was written for (`who` in the list). All recordings made so far keep their names.
+- `vo_<hash>_<cast id>.wav`: the same words in the voice of somebody else, for example `vo_787635ac_buck.wav`. The ids: `clyde`, `bonnie`, `buck`, `blanche`, `dillinger`, `floyd`, `nelson`, `kelly`, `ma_barker`, `st_clair`. In the list these have `like`, the file they repeat, and the exact `file` to write.
+- The game looks for the second first and takes the first only for its own speaker. If one line of a scene is missing in the voice of the player who says it, the whole scene murmurs. So finish one character before the next.
+- Names of players (`{other}`, `{full}`) are not recorded; the list holds the wording without the name, and the game then says that.
+- To see what is missing: `node assets-src/audio/voices-check.mjs`, with `all` line by line. A name by hand: `node assets-src/audio/line-id.mjs "Text" buck`. After recording: `story-lines.mjs`, then `voices.mjs`; it adds to `Content/Data/voices.json` and keeps what others have rendered.
+
 **Order.** Look at the credits first and write the number down. Then one mission after the other from `st_01_hot_chocolate`, each one whole, so that nobody murmurs in the middle of a scene. If the credits do not reach the end: missions 1 to 6, then `st_33` to `st_37`, then on from 7. One take a line; a second only when the first is wrong. **Stop when 10% of the credits that are there now are left**, unless contributor 2 has set another limit.
 
 **The text was corrected for history on 31 December, see "To record again".** Run `story-lines.mjs` once before you begin. Recording waits only for contributor 2's word on the credits.
@@ -127,3 +134,22 @@ Lines that have never been recorded: the marshal, and what happens in shops. **N
 **Not on this list:** side missions, whose texts are still being changed, and the radio programs. Neither has recordings so far, so nothing there has to be recorded *again*; the current texts are in `Content/Data/missions.json` and `radio.json`.
 
 **No longer said, 45 recordings** (they can be deleted): `vo_071012c5.wav`, `vo_07740f51.wav`, `vo_0a378164.wav`, `vo_1b2ad6dd.wav`, `vo_1ecd557d.wav`, `vo_1eec932f.wav`, `vo_2930669e.wav`, `vo_2b6f88a3.wav`, `vo_2d1a0027.wav`, `vo_2dacaa13.wav`, `vo_31e27d96.wav`, `vo_41ef2f68.wav`, `vo_45b94806.wav`, `vo_51e763c2.wav`, `vo_5dace4b2.wav`, `vo_62441786.wav`, `vo_7b31f3ef.wav`, `vo_82a58293.wav`, `vo_834bd0e0.wav`, `vo_8357941c.wav`, `vo_8d1162db.wav`, `vo_93a8e277.wav`, `vo_9668b630.wav`, `vo_9c895579.wav`, `vo_9ee82ca5.wav`, `vo_ac24fa9f.wav`, `vo_b0e3e86c.wav`, `vo_b1f4ff91.wav`, `vo_b6129949.wav`, `vo_b7701d2a.wav`, `vo_ba499d82.wav`, `vo_bf661541.wav`, `vo_c21666a0.wav`, `vo_c2dc455d.wav`, `vo_c58daba7.wav`, `vo_c7b21f49.wav`, `vo_ccac5bc8.wav`, `vo_e881d2f2.wav`, `vo_ea0defaa.wav`, `vo_eb515b8a.wav`, `vo_ec40155c.wav`, `vo_f14f47ac.wav`, `vo_f796d2e1.wav`, `vo_f7a97767.wav`, `vo_fa11774b.wav`.
+
+## Second list: later
+Not part of the final list of 50. Fourteen sentences for `st_33_sailes_road`, after the ordinary ending; a game shows one of them at most. Speaker: the same voice that reads "Newspaper, page nine", calm, reading aloud from the page; the mood is only a color in the quotation. The clerks' lines come here too.
+| Mission | Who | Mood | Text |
+|---|---|---|---|
+| `st_33_sailes_road` | Newspaper, page nine | regretful | A man who travels on freight trains told this newspaper: "I could have helped them to get away. But that waitress let a policeman take me for a slice of pie." |
+| `st_33_sailes_road` | Newspaper, page nine | hurt, quiet | Mrs. Emma Parker told this newspaper: "She lied to me about Houston. If she had told me the truth, I might have helped her." |
+| `st_33_sailes_road` | Newspaper, page nine | bitter | Mrs. Jessup, a widow, told this newspaper: "They took my husband and my baby's rattle. They never even brought back the rattle." |
+| `st_33_sailes_road` | Newspaper, page nine | tired, matter-of-fact | Mrs. Blanche Barrow told this newspaper: "Bonnie never told me the truth, so I told the police everything that I knew." |
+| `st_33_sailes_road` | Newspaper, page nine | sober, sure | Captain Frank Hamer told this newspaper: "Everybody in the country knew her face from the pictures. With a face like that you can't disappear." |
+| `st_33_sailes_road` | Newspaper, page nine | dry | Mr. Dell Purvis, undertaker, told this newspaper: "They left us on a bridge in the rain. I didn't owe them a favor." |
+| `st_33_sailes_road` | Newspaper, page nine | offended | Sheriff Dick Marlowe told this newspaper: "They tied us to a tree with barbed wire. After that I told Captain Hamer all I had seen." |
+| `st_33_sailes_road` | Newspaper, page nine | ashamed | Mrs. Ava Methvin told this newspaper: "My son had to beg them to take him along. If they had been kinder to him, I would have knocked." |
+| `st_33_sailes_road` | Newspaper, page nine | sober, sure | Captain Frank Hamer told this newspaper: "In March they followed me, and I saw them. After that I expected tricks." |
+| `st_33_sailes_road` | Newspaper, page nine | sober, sure | Captain Frank Hamer told this newspaper: "They drove that tan Ford past seven police cars. After that I knew which car to look for." |
+| `st_33_sailes_road` | Newspaper, page nine | angry, quiet | The foreman of the miners told this newspaper: "They drove straight through us on the day that our friend was killed. So we told the police which way they went." |
+| `st_33_sailes_road` | Newspaper, page nine | sad | Sister Odessa told this newspaper: "I warned that girl about the four strangers. I don't think she ever told her husband." |
+| `st_33_sailes_road` | Newspaper, page nine | calm | A doctor in Joplin told this newspaper: "Help came too late for her leg. She couldn't have run away from anybody." |
+| `st_33_sailes_road` | Newspaper, page nine | proud, mocking | Raymond Hamilton told this newspaper from his cell: "Clyde took the money back from me, so I told the police how he thinks, and where he hides." |

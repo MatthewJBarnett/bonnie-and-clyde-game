@@ -69,6 +69,8 @@ public:
 	const TArray<FBCMissionOffer>& GetOffers() const { return Offers; }
 	const FBCMissionRecord* FindRecord(FName Id) const;
 	bool IsServer() const;
+	bool IsReplay() const { return !Replay.IsNone(); }
+	void KeepReplay(uint8 Medals, float Seconds) { ReplayMedals = Medals; ReplaySeconds = FMath::Max(Seconds, 1.f); }
 
 	// ---- Runs report here, on every machine
 	void RegisterRun(ABCMissionRun* Run);
@@ -263,6 +265,18 @@ private:
 	/** Missions of a saved game that have changed since: they begin again, and their players are told. */
 	TArray<FString> BegunAgain;
 	void TellBegunAgain();
+	/** This world is a copy in which one finished mission is played again. It is thrown away afterwards: only the medals reach the game. */
+	FName Replay;
+	int32 ReplayCrew = 0;
+	bool bReplayBegun = false;
+	double ReplayEnds = 0.0;
+	uint8 ReplayMedals = 0;
+	float ReplaySeconds = 0.f;
+	void UpdateReplay();
+	/** The choices of this mission are open again, the date is its own. */
+	void PrepareReplay(const FBCMissionDef& Def);
+	/** Back in the game itself. */
+	void TakeReplayMedals();
 	TArray<FBCOwedWeapons> OwedWeapons;
 public:
 	/** The car that missions put at the kerb for a crew on foot. There is one for all of them, and it follows. */

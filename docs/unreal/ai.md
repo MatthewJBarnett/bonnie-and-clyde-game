@@ -68,7 +68,7 @@ Written, not compiled. Everything is worked out on each machine for the eye; not
 - **Crowd:** everybody walks at the speed of one of four walks (`BCCrowdWalks` = `WALK_RATES` in `ai.py`).
 - Stand-in simulation, slide of the standing foot, before / after: start 15 / 3 cm, stop 19 / 1 cm, turning 120 degrees on the spot 24 / 0 cm, walking at 40 cm/s 53 / 5 cm per metre, running at 390 cm/s 17 / 10 cm per metre. Walking at 80 cm/s and faster was good for a man of average size (3 cm per metre) and is about 4 now; for tall ones 5.4 / 3.7.
 - `bc/ai.py` must run again: new clips, ages, and the rates of the crowd's walk. Until then the crowd slides about as much as before, everything else works.
-- Known gap: horns of players' cars are heard only on the server, so people start at them only there; those of ambient cars everywhere.
+- Horns reach every machine: `BC.Event.VehicleFX.Horn` for players' cars, `GetTraffic` for ambient ones.
 
 ## Check when compiling
 - `UInstancedSkinnedMeshComponent` `AddInstance UpdateInstance SetCustomData SetTransformProvider SetCullDistances`; Python `AnimBank`, `AnimBankData`, `AnimBankItem`, `AnimBankSequence` made without a factory. If this fails on Metal, stand-ins are drawn.

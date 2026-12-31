@@ -25521,6 +25521,7 @@
     "timeLimit": 95,
     "checkpoint": true,
     "objective": "Drive to Hot Springs. Go gently through the bends",
+    "failMessage": "The nitroglycerin has exploded.",
     "failIf": [
      {
       "fragile": "truck"
@@ -65366,7 +65367,7 @@
        ]
       },
       "behavior": "work",
-      "resident": "rosa_pomeroy",
+      "resident": "rosa_canfield",
       "essential": true
      }
     ]

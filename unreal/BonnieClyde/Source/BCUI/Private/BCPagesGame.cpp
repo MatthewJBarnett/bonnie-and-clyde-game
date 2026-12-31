@@ -1476,8 +1476,8 @@ namespace
 				TEXT("Bonnie Parker and Clyde Barrow were real. So were Buck and Blanche Barrow, W.D. Jones, Raymond Hamilton, Henry Methvin, Frank Hamer and the families."),
 				TEXT("Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of 23 May 1934, in which both of them died."),
 				TEXT("We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there."),
-				TEXT("Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They mostly robbed small stores and gas stations, and the people who worked there were poor as well."),
-				TEXT("The gang is believed to have killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:"),
+				TEXT("Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They robbed small family stores and gas stations far more often than banks."),
+				TEXT("The FBI believed that they had killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:"),
 				TEXT("Eugene Moore, Malcolm Davis, Wes Harryman, Harry McGinnis, Henry Humphrey, Major Crowson, E.B. Wheeler, H.D. Murphy and Cal Campbell."),
 				TEXT("John Bucher kept a store. Doyle Johnson was trying to save his car."),
 				TEXT("In 1935 both mothers went to jail for thirty days, because they had helped their children.") };

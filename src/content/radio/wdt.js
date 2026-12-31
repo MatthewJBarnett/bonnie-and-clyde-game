@@ -2,6 +2,31 @@
 import {station} from './_kit.js';
 export default station({id:'wdt',call:'WDT',name:'The Voice of the Trinity',at:'dallas_hotel',region:'texas',power:5000,dial:1040,onAir:[6,24],character:'The respectable station, from the roof of the Adolphus Annex. Evening dress behind a microphone nobody can see. News at six, read without a tremor, until the news gets worse.',
  voices:{'Prentiss Vane':{gender:'m',note:'announcer, every consonant pressed; thaws a little each year'},'Dorothea Hume-Pryor':{gender:'f',note:'society and household, floats'},'Harlan Whitlock':{gender:'m',note:'the banker, reads his own script'},'Ted Mackey':{gender:'m',note:'sports, out of breath'},'Ranger Bob':{gender:'m',note:'serial hero, forty-five, bad knee'},'Little Sal':{gender:'f',note:'serial, plays every other part'},'Marco Bellini':{gender:'m',note:'himself, too close to the microphone'},'Otto Brandt':{gender:'m',note:'himself, honest to a fault'}}},`
+== thirty_morning show talk hours:6-10 from:1930-01 before:1930-04
+Good Morning, 1930
+Prentiss Vane: Good morning. This is W-D-T, the Voice of the Trinity, on the roof of the Adolphus Annex in Dallas. It is a cold morning, so please wear a coat.
+Prentiss Vane: There were four hundred men at the cement plant gate at six o'clock. The plant needed nine. Here is a march.
+
+== thirty_bank show talk hours:12-21 from:1930-01 before:1930-04
+Mr. Whitlock Is Not Worried
+Harlan Whitlock: Good evening. Last October the stock market lost some money, and people have asked me if my bank is safe. It is quite safe.
+Harlan Whitlock: President Hoover says that business is sound. I had lunch with a man who had lunch with him, so I know that it is true.
+
+== thirty_cars ad advert from:1930-01 before:1930-04
+The New Ford for 1930
+Ted Mackey: The new 1930 Ford Model A is here! It has a bigger radiator and wider fenders, and it goes sixty-five miles an hour!
+Ted Mackey: You can pay a little every month. If you lose your job, we come and fetch it, and that is free.
+
+== thirty_news show news from:1930-01 before:1930-04
+The Evening News
+Prentiss Vane: Here is the news. In West Dallas, two hundred people came to the Eagle Ford Chapel for bread on Friday. Last winter it was thirty.
+Prentiss Vane: The federal government reminds you that beer, wine and whiskey are against the law, and have been for ten years. The police say that they had not forgotten.
+
+== thirty_escape show news from:1930-03-12 before:1930-03-20
+Three Men Escape From Jail
+Prentiss Vane: Three prisoners escaped from jail last night with a pistol that somebody had brought in. A guard was locked in a cell, and nobody was hurt.
+Prentiss Vane: One of them is Clyde Barrow, nineteen, of West Dallas, who steals cars. The police believe that he is on a freight train to the north.
+
 == morning show talk hours:6-9
 Good Morning From the Roof
 Prentiss Vane: Good morning. This is W-D-T, the Voice of the Trinity, on the roof of the Adolphus Annex in Dallas. The sky is clear, and it will be a warm day.

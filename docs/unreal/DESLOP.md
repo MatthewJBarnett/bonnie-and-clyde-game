@@ -153,3 +153,4 @@ Matthew: "Everything just needs to be clearer: how to do the missions, how to in
 | Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
 | Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
 | Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, the whole sentence, the job goes on | Run it | changed: test written, not run |
+| A car burnt after six shots and blew up 6.5 s later (PLAYTEST 48) | Holes, steam, a stuttering engine; after about thirty rounds 16 s of thickening smoke, 14 s of small flames with a warning, then big ones; three in ten blow up, never before 25 s | Empty five cylinders into the hood of a parked car, then wait beside it | changed |

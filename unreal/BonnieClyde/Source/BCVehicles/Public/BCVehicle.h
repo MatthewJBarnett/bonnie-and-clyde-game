@@ -282,7 +282,12 @@ private:
 	void BreakGlass(int32 Pane, bool bGone, bool bShot = false);
 	void BreakLampsNear(const FVector& Local, float Radius);
 	void DropPart(EBCPart Part);
+	/** Smoke that thickens for SmokeSeconds, in which one can still drive. Then it burns. */
+	void StartSmoke(AActor* By);
 	void SetFire(AActor* By);
+	void TickFire(float DeltaSeconds);
+	/** Without a blast it has burnt out where it stands. */
+	void BecomeWreck(AActor* By, bool bBlast);
 	void NoteAttacker(AActor* By);
 	void SetFlag(uint16 Flag, bool bOn);
 	void PushCondition();
@@ -355,6 +360,9 @@ private:
 	float Heat = 0.25f;
 	float Dirt = 0.25f;
 	float FireSeconds = 0.f;
+	float SmokeFor = 0.f;
+	/** Second of the fire in which it blows up. 0: it burns out. */
+	float BlowsAt = 0.f;
 	float CrankSeconds = 0.f;
 	/** Server. */
 	FName LastDriver;

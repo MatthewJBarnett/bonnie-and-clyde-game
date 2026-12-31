@@ -560,10 +560,10 @@ const dollarPosse={
  setup:{hour:14,weather:'cloudy'},
  stages:[
   talk(L(`hattie_yoder: You're Bonnie and Clyde, aren't you? I need your help. My husband Clem has gone out to arrest you.
-     > any: I know your face from a wanted poster. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find.
+     > any: People say that you're an outlaw. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find.
    clyde: Is he a policeman?
      > nelson: He wants to arrest me? Is he a cop?
-     > kelly: So you recognized me from the poster? Is your husband a policeman?
+     > kelly: So people talk about me? Is your husband a policeman?
      > any
    hattie_yoder: No, he's a storekeeper. There's a radio show, Colonel Tarrant's Manhunt Hour. You send the Colonel a dollar, and he sends you a badge and tells you where the outlaws are hiding. Tonight he told them all to go to the grain elevator.
    bonnie: What do you want us to do?

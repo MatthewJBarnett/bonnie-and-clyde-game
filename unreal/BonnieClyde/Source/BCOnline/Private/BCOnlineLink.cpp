@@ -202,6 +202,11 @@ void ABCOnlineLink::ServerSetTalking_Implementation(bool bNewTalking)
 	bTalking = bNewTalking;
 }
 
+void ABCOnlineLink::ServerHasChosen_Implementation()
+{
+	bChoosing = false;
+}
+
 void ABCOnlineLink::ServerGoodbye_Implementation()
 {
 	const UWorld* World = GetWorld();

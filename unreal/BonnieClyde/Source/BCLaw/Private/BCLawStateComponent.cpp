@@ -263,6 +263,13 @@ void UBCLawStateComponent::SetSuppressed(FName Reason, bool bSuppressed, const A
 	}
 }
 
+bool UBCLawStateComponent::CarryToCell(APawn* Helpless)
+{
+	UBCLawSubsystem* Law = GetServer();
+	FBCOutlaw* Outlaw = Law && Helpless ? Law->OutlawOf(Helpless) : nullptr;
+	return Outlaw && Law->Custody().Carry(*Outlaw);
+}
+
 void UBCLawStateComponent::SpawnPolice(FName Agency, const FVector& Near, int32 Cars)
 {
 	UBCLawSubsystem* Law = GetServer();

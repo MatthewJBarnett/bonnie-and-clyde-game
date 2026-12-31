@@ -6,7 +6,7 @@ export default [
 enc('bride_flat','The Bride with the Flat Tire',W('road',['texas','oklahoma'],{hours:[9,17],weather:DRY,months:[4,5,6,7,8,9]}),
  [ped('bride','woman_town','Verna Lusk'),car('hired','buick_roadster',n('bride',4,0,{snap:'road'}),{locked:true}),prop('case','crate',n('bride',-2,1))],[
  go('bride','Talk to the woman in the wedding dress'),
- say('bride: My tire is flat, and I\'m supposed to be getting married at the hour.','bride: There are a hundred and ten people waiting for me in the church. Can you look at the wheel?','bride: And please tell me it will take an hour to repair. Two would be better.'),
+ say('bride: My tire is flat, and I\'m supposed to be getting married in half an hour.','bride: There are a hundred and ten people waiting for me in the church. Can you look at the wheel?','bride: And please tell me it will take an hour to repair. Two would be better.'),
  act('hired','Look at the tire','Look at the flat tire',3),
  say('bride: You won\'t find a nail in it. I have it here in my glove. I made the hole myself, because I don\'t want to get to the church.','bride: He isn\'t a bad man. He owns two feed stores, and my father chose him. But I don\'t love him.'),
  ...fork('Verna does not know what to do.',
@@ -19,7 +19,7 @@ enc('bride_after','Verna\'s New Job',W('town',['texas'],{near:['dallas_station',
  say('verna: It\'s you! You helped me with my flat tire on my wedding day!','verna: I didn\'t get married. I work as a typist here in Dallas now, and I have a room of my own.','verna: He isn\'t unhappy either. He married my cousin Pauline a month later.'),
  on(say('verna: I\'d hidden fifteen dollars in my wedding dress, in case I ran away. I don\'t need it now, so please take it.'),{money:15,sympathy:1})],{once:true,requires:{flags:{enc_bride_ran:true}}}),
 // 3-5: the family going west, and coming back
-enc('haskell_west','The Haskells Go West',W('road',['oklahoma'],{hours:[7,18],weather:DRY,months:[5,6,7,8,9]}),
+enc('haskell_west','The Haskells Go West',W('road',['oklahoma'],{hours:[7,18],weather:DRY,months:[7,8,9]}),
  [ped('ruth','woman_town','Ruth Haskell'),ped('ames','farmer','Ames Haskell',n('ruth',2,1)),car('jalopy','ford_model_t',n('ruth',4,-1,{snap:'road'})),ped('gran','woman_town','Old Mrs. Haskell',n('ruth',-3,2),{behavior:'sit'}),prop('clock','crate',n('ruth',-3,3))],[
  go('ruth','Talk to the family beside the overheated Ford'),
  say('ames: The radiator is dry. I poured our drinking water into it at noon, and that\'s gone too.','ruth: I told him not to.','gran: The bank took our farm on Tuesday. We could only bring what fits on the car. This clock was my mother\'s.','ruth: We\'re going to California to look for work. They say it\'s fourteen hundred miles, and we have no water and three dollars.'),
@@ -31,12 +31,12 @@ enc('haskell_west','The Haskells Go West',W('road',['oklahoma'],{hours:[7,18],we
 enc('haskell_back','The Haskells Come Back',W('road',['oklahoma'],{hours:[7,19],months:[10,11,12,1,2]}),
  [ped('ruth','woman_town','Ruth Haskell'),ped('ames','farmer','Ames Haskell',n('ruth',2,1),{behavior:'sit'}),car('jalopy','ford_model_t',n('ruth',4,-1,{snap:'road'}))],[
  go('ruth','Talk to the Haskells. They are driving back from California'),
- say('ruth: The police stopped us at the California line. They only let you in if you can show them fifty dollars, and we didn\'t have it.','ames: We got in by another road and picked peas for a while. The pay was too low to live on, so we\'ve come back.','ruth: Ames\'s mother died on the way. We buried her at Barstow.'),
+ say('ruth: There are ten people for every job in California. The growers only take you if you have your own tent and tools. That costs fifty dollars, and we didn\'t have it.','ames: We picked peas by the day for a while. The pay was too low to live on, so we\'ve come back.','ruth: Ames\'s mother died on the way. We buried her at Barstow.'),
  ...when('enc_haskell_clock',[say('ruth: She wanted you to have your clock. It\'s in the back, wrapped in a blanket. She wound it every day.')]),
  ...fork('The Haskells have no work and nowhere to live.',
   ['camp','Take them to June Hadley\'s relief camp',{sympathy:3,flags:{enc_haskell_camp:true}},[talk(to('relief_camp','Lead the Haskells to the relief camp'),'ames: You drive ahead. We\'ll follow your tail light.'),say('ruth: They\'ve given us a tent with a wooden floor, and there\'s soup. We can stay until Ames finds work.')]],
   ['nora','Send them to Nora Lyle\'s diner, which needs a dishwasher',{sympathy:2,opinion:{nora_lyle:6},flags:{enc_haskell_diner:true}},[say('ruth: I\'ll take it. I can start tonight. Thank you!')]],
-  ['fifty','Give them the fifty dollars they need to enter California',{money:-50,sympathy:6,flags:{enc_haskell_fifty:true}},[say('ames: I said I\'d never go back there.','ruth: That was because we couldn\'t get past the police, Ames. With fifty dollars we can. Turn the car round!')]])],{weight:5,once:true,requires:{flags:{enc_haskell_met:true}}}),
+  ['fifty','Give them fifty dollars for a tent and tools, so that they can work in California',{money:-50,sympathy:6,flags:{enc_haskell_fifty:true}},[say('ames: I said I\'d never go back there.','ruth: That was because we had no tent and no tools, Ames. With fifty dollars we can buy both. Turn the car round!')]])],{weight:5,once:true,requires:{flags:{enc_haskell_met:true}}}),
 enc('haskell_letter','A Postcard from the Haskells',W('road',['oklahoma','texas','arkansas'],{near:['state_line_store','drive_diner'],hours:[7,18]}),
  [res('earl','worker','Earl Dunaway','earl_dunaway')],[
  go('earl','Talk to Earl Dunaway, who is running after you'),
@@ -138,7 +138,7 @@ enc('hamer_change','Hamer\'s Answer',W('road',['texas','louisiana'],{hours:[6,20
  act('post','Read the paper that was wrapped round it','Read the note. It says: THE STATE OF TEXAS PAYS FOR MY COFFEE. F. HAMER',2)],{once:true,requires:{flags:{enc_hamer_note:true}}}),
 // 14
 enc('wrong_medicine','The Medicine Show',W('camp',['oklahoma','texas'],{hours:[17,22],weather:DRY}),
- [ped('prof','man_town','Professor Lucius Vane'),prop('drum','barrel',n('prof',2,0)),ped('listener','farmer','Man in the crowd',n('prof',0,5),{count:4,spread:5}),ped('wife','woman_town','Woman with an empty bottle',n('prof',5,4))],[
+ [ped('prof','man_town','Professor Alonzo Dent'),prop('drum','barrel',n('prof',2,0)),ped('listener','farmer','Man in the crowd',n('prof',0,5),{count:4,spread:5}),ped('wife','woman_town','Woman with an empty bottle',n('prof',5,4))],[
  go('prof','Talk to the man who is selling medicine'),
  say('prof: Are you tired in the morning? Does your back hurt? My Nerve Tonic will cure you for only forty cents!','wife: It\'s poison! I poured it on my geraniums, and they died!','prof: Madam, it is made for people, not for flowers!'),
  ...fork('Many people here are spending their last forty cents on this.',
@@ -155,5 +155,5 @@ enc('walking_guard','The Prison Guard',W('road',['texas'],{near:['eastham_farm',
  ...fork('He keeps his hands where you can see them.',
   ['quit','Tell him to leave the job',{sympathy:1,flags:{enc_mapes_quit:true}},[say('guard: We\'d lose the house if I did.','guard: But my wife has wanted me to leave for a year. I\'ll tell her tonight, and I\'ll hand in my keys tomorrow.')]],
   ['water','Tell him to bring the prisoners water tomorrow',{sympathy:2,flags:{enc_mapes_water:true}},[say('guard: I\'d be punished for that.','guard: They\'d punish me for a bucket of water. That\'s how bad it is there. All right, I\'ll do it.')]],
-  ['out','Make him get out here',{sympathy:-1},[say('guard: I understand. You\'ve got friends in that prison. I\'ll walk the last part.')]])],{weight:4,once:true}),
+  ['out','Make him get out here',{sympathy:-1},[say('guard: I understand. You\'ve got friends in that prison. I\'ll walk the last part.')]])],{requires:{afterDay:60},weight:4,once:true}),
 ];

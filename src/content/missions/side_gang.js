@@ -1270,7 +1270,7 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
 { id:'sm_gang_henry_dove', title:'Dove Road, Afterward', kind:'side', theme:'gang', chapter:6, date:'Grapevine, mid-April 1934',
   giver:giver('greer','west_dallas_church'),
   requires:{missions:['sm_gang_henry_fish','st_29_easter'],flags:{st_black_lake:false},afterDay:771,heatMax:3},
-  blurb:'Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. Henry did it, and he wants to go back there.',
+  blurb:'Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. It was Henry who fired first, and he wants to go back there.',
   setup:{hour:16,weather:'cloudy'},
   stages:[
    talk(L(`greer: Your friend Henry has been here three nights. He sits by the door and does not speak. Tonight he told me that he wants to go to Dove Road, where the two policemen were killed.
@@ -1305,7 +1305,7 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
      > blanche: Nobody laughed, honey. I promise you that.
     clara: How would you know that?`),{with:'clara',checkpoint:true,spawn:[ped('clara','woman_town','Ellen Tolland',near('grapevine_road',6,9),'idle',{essential:true})]}),
    { type:'chase', key:'henry', distance:4, path:['grapevine_road','grapevine_store','grapevine_bank'], checkpoint:true, objective:'Henry is running away. Catch up with him' },
-   talk(L(`henry: I killed the man she was going to marry! She thanked me for the flowers!
+   talk(L(`henry: I fired first! That man is dead because of me, and she thanked me for the flowers!
     clyde: I know, Henry. Get your breath.
     > any
     henry: They were only coming to see if our car had broken down. It was over in a second.
@@ -1314,7 +1314,7 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
     > bonnie: The farmer on the hill told the newspapers that I did it, and that I laughed.
     henry: I know. When I heard that, I was glad, because then nobody would look for me. I'm sorry, Miss Bonnie.
     > any: I know. When I heard that, I was glad, because then nobody would look for me. I'm sorry.`),{with:'henry'}),
-  { type:'choice', prompt:'The papers blame Bonnie. A signed confession in Opal Reeves\'s newspaper would clear her, but Henry could hang for it. The farmer who says that he saw Bonnie lives up the hill. What do you do?', options:[
+  { type:'choice', prompt:'The papers blame Bonnie. A signed confession in Opal Reeves\'s newspaper would clear her, but Henry could be sent to the electric chair for it. The farmer who says that he saw Bonnie lives up the hill. What do you do?', options:[
      {id:'write',text:'Ask Henry to write a confession',goto:'write',effects:{flags:{gang_henry_wrote:true},sympathy:3}},
    {id:'porch',text:'Visit the farmer and find out what he could really see from his porch',goto:'porch',effects:{flags:{gang_porch:true},sympathy:4}},
      {id:'leave',text:'Do nothing. Take Henry back to the car',goto:'leave',effects:{flags:{gang_henry_spared:true}}} ]},
@@ -1343,7 +1343,7 @@ witness: I never told them I could see the road. They never asked me.`) },
   talk(L(`bonnie: This is the view from the farmer's porch, Miss Reeves. He told the papers that he saw Bonnie Parker laugh, but you can't see the road from there.
 > any
 opal: Then the whole story is false. I can print this. It doesn't show who did shoot them, though.
-henry: I did, ma'am.
+henry: I was there, ma'am, and I shot.
 opal: I'm going to act as if I didn't hear that, son. I'll get the picture into tomorrow's paper. Miss Tolland reads the Dispatch, so she'll see it.`),{with:'opal'}),
   jump('away'),
 
@@ -1352,7 +1352,7 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
    talk(L(`henry: I can't write much more than my name. Will you tell me how to spell it?
     bonnie: Yes. Tell me what you want to say.
     > any
-    henry: That I shot both of them, and Miss Bonnie didn't. And that I'm sorry.`),{with:'henry'}),
+    henry: That I was there, and that I fired first. Miss Bonnie didn't shoot anybody. And that I'm sorry.`),{with:'henry'}),
    { type:'collect', keys:['statement'], checkpoint:true, objective:"Take Henry's confession", spawn:[{key:'statement',type:'pickup',item:'registered_mail',at:'grapevine_store',label:"Henry's confession, sealed",quest:true}] },
    { type:'deliver', item:'statement', at:'dallas_paper', checkpoint:true, heat:2, objective:'Take the confession to Opal Reeves. The police are watching every road into Dallas', failIf:[{heatAbove:4.5}],
      spawn:[who('opal',inside('dallas_paper',2,-4),'work')] },
@@ -1362,9 +1362,9 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
    label('opal_knows'),
    talk([['opal','I remember you. You brought me Raymond Hamilton. What have you got for me now?']],{with:'opal'}),
    label('opal'),
-   talk(L(`bonnie: This is a confession, signed by the man who shot the two policemen on Dove Road. Bonnie Parker didn't do it, and nobody laughed.
+   talk(L(`bonnie: This is a confession, signed by the man who fired first on Dove Road. Bonnie Parker didn't shoot anybody, and nobody laughed.
     > any
-    > bonnie: This is a confession, signed by the man who shot the two policemen on Dove Road. I didn't do it, and nobody laughed.
+    > bonnie: This is a confession, signed by the man who fired first on Dove Road. I didn't shoot anybody, and nobody laughed.
     opal: My editor won't like it. He's sold sixty thousand papers with the story of the girl who laughed. He'll put this on page nine.
     bonnie: Will Miss Tolland see it there?
     > any
@@ -1375,7 +1375,7 @@ opal: I'm going to act as if I didn't hear that, son. I'll get the picture into 
    { type:'enter', vehicle:'any', checkpoint:true, objective:'Take Henry back to the car' },
    { type:'race', checkpoints:['grapevine_store','west_dallas_church','west_dallas_store'], laps:1, timeLimit:240, heat:2, music:'chase', objective:'A patrolman has recognized the car. Reach West Dallas before the roads are closed',
      say:L(`henry: Miss Tolland still thinks that Miss Bonnie laughed. We ought to tell her it isn't true.
-      clyde: If we tell her, you'll hang, Henry.
+      clyde: If we tell her, they'll send you to the electric chair, Henry.
       > any
       henry: So everybody will go on blaming Miss Bonnie.
       bonnie: Yes. I know.

@@ -362,7 +362,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		if (Hud.Revive <= 0.f)
 		{
 			const FString Key = Owner->GetKeyLabel(BCInput::Interact);
-			P.Text(FString::Printf(TEXT("Hold [%s] to give up. You wake up at the nearest doctor, and it costs you some money."), *Key), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
+			P.Text(FString::Printf(TEXT("Hold [%s] to give up. %s"), *Key, Hud.Heat >= 1.f ? TEXT("If the police are near, they take you to jail. If not, you wake up at a doctor.") : TEXT("You wake up at the nearest doctor, and it costs you some money.")), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
 		}
 	}
 	else if (Hud.Condition == EBCCondition::Dead)
@@ -488,6 +488,18 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 		}
 	}
 	float Y = Hud.Heat > 0.05f ? 74.f : 34.f;
+	if (Hud.Hunt > 0)
+	{
+		// The three things one can do about it, each at its time.
+		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you") : Hud.bCarKnown ? TEXT("They know this car. Take another one") : Hud.Hunt == 2 ? TEXT("They are searching close to you. Get further away") : TEXT("They have lost you. Stay out of sight"),
+			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
+		Y += 24.f;
+		if (Hud.Hunt > 1)
+		{
+			P.Bar(FVector2f(X - 170.f, Y), FVector2f(170.f, 5.f), Hud.HuntOver, FLinearColor(0.82f, 0.74f, 0.56f));
+			Y += 14.f;
+		}
+	}
 	if (Hud.Hunter >= 3)
 	{
 		static const TCHAR* Lines[] = { TEXT("Frank Hamer is hunting you"), TEXT("Frank Hamer is near"), TEXT("Frank Hamer is waiting for you") };
@@ -622,7 +634,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	float Y = 170.f;
+	float Y = Hud.Hunt > 0 ? 212.f : 170.f;
 	const float Width = 330.f;
 	const FSlateFontInfo Letters = Font(EFace::Bold, 13.f);
 	const float LineHeight = Measure(TEXT("Ag"), Letters).Y;

@@ -232,6 +232,26 @@ bool FBCSoak::CarryOut(const FString& Order)
 		}
 		return true;
 	}
+	if (Order == TEXT("arrest"))
+	{
+		UBCEventSubsystem* Events = Person ? UBCEventSubsystem::Get(World) : nullptr;
+		if (Events)
+		{
+			// As from an officer of the AI module.
+			Events->Broadcast(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.AI.Arrest"), false), Person, Person, Person->GetActorLocation());
+		}
+		return true;
+	}
+	if (Order == TEXT("payfine"))
+	{
+		ABCPlayerState* Payer = Player ? Player->GetPlayerState<ABCPlayerState>() : nullptr;
+		if (IBCLawPlayerInterface* File = Payer ? IBCLawPlayerInterface::Get(Payer) : nullptr)
+		{
+			Payer->SetMoney(Payer->Money + 100000);
+			File->RequestJailChoice(EBCJailChoice::PayFine);
+		}
+		return true;
+	}
 	if (Order.StartsWith(TEXT("wanted")))
 	{
 		if (IBCLawInterface* Law = Player ? IBCLawInterface::Get(World) : nullptr)
@@ -334,13 +354,15 @@ void FBCSoak::Report()
 			Above = (Mine->GetActorLocation().Z - Friend->GetActorLocation().Z) / 100.0;
 		}
 	}
+	const IBCLawInterface* Law = IBCLawInterface::Get(World);
+	const int32 Custody = Law && State ? static_cast<int32>(Law->GetCustody(State)) : 0;
 	const ABCGameState* Shared = World ? World->GetGameState<ABCGameState>() : nullptr;
 	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
 	FBCMissionView View;
 	const bool bScene = Missions && State && Missions->GetMissionView(State, View) && View.bInCutscene;
 	const FString Trouble = Online.GetError().Replace(TEXT("\""), TEXT("'"));
-	UE_LOG(LogBC, Display, TEXT("BCSOAK2 {\"t\":%.1f,\"worlds\":%d,\"horns\":%d,\"date\":%d,\"hour\":%.2f,\"seated\":%d,\"scene\":%d,\"near\":%.1f,\"above\":%.1f,\"error\":\"%s\",\"doing\":\"%s\"}"),
-		Time, Worlds, *Horns, Shared ? Shared->GetDateDay() : -1, Shared ? Shared->Hour : 0.f, Body && Body->GetSeat().Vehicle ? 1 : 0, bScene ? 1 : 0, Near, Above, *Trouble, *Online.GetStatusText().Replace(TEXT("\""), TEXT("'")));
+	UE_LOG(LogBC, Display, TEXT("BCSOAK2 {\"t\":%.1f,\"worlds\":%d,\"horns\":%d,\"date\":%d,\"hour\":%.2f,\"seated\":%d,\"scene\":%d,\"near\":%.1f,\"above\":%.1f,\"custody\":%d,\"error\":\"%s\",\"doing\":\"%s\"}"),
+		Time, Worlds, *Horns, Shared ? Shared->GetDateDay() : -1, Shared ? Shared->Hour : 0.f, Body && Body->GetSeat().Vehicle ? 1 : 0, bScene ? 1 : 0, Near, Above, Custody, *Trouble, *Online.GetStatusText().Replace(TEXT("\""), TEXT("'")));
 	UE_LOG(LogBC, Display, TEXT("BCSOAK {\"t\":%.1f,\"state\":%d,\"code\":\"%s\",\"generation\":%d,\"crew\":%d,\"away\":%d,\"bodies\":%d,\"ping\":%.0f,\"in\":%d,\"out\":%d,\"silence\":%.2f,\"jumps\":%d,\"longest\":%.0f,\"worstframe\":%.3f,\"copy\":%d,\"cast\":\"%s\",\"money\":%lld,\"x\":%.0f,\"y\":%.0f,\"z\":%.0f}"),
 		Time, static_cast<int32>(Online.GetState()), *Online.GetCode(), Online.GetTicket().Generation, Crew.Num(), Away, Bodies, State ? State->GetPingInMilliseconds() : 0.f, In, Out, Online.GetSilence(),
 		Jumps, Longest, WorstFrame, Online.GetCopySections(), State ? *State->CastId.ToString() : TEXT(""), State ? State->Money : 0LL, Location.X, Location.Y, Location.Z);

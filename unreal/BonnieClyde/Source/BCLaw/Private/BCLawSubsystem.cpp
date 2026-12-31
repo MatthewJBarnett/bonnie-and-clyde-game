@@ -687,6 +687,7 @@ void UBCLawSubsystem::RefreshHeat()
 			Outlaw.SeenTime = -1.0e9;
 			Outlaw.Peak = 0.f;
 			Outlaw.DispatchAt = 0.0;
+			Outlaw.WaveSize = Outlaw.WaveLeft = 0;
 			Outlaw.Tally.Reset();
 			WitnessDesk->Forget(Outlaw.Id);
 			Dispatch->StandDown(Outlaw.Id);

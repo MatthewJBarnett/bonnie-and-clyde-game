@@ -24,6 +24,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "MotionWarpingComponent.h"
@@ -528,6 +529,11 @@ void ABCCharacter::GiveUp()
 {
 	if (!HasAuthority() || Condition != EBCCondition::Down)
 	{
+		return;
+	}
+	if (IBCLawInterface* Law = IBCLawInterface::Get(GetWorld()); Law && bPlayerSide && Law->CarryToCell(this))
+	{
+		// A cell to break out of, instead of a death and the same thing once more.
 		return;
 	}
 	RaiseEvent(BCCharacterTags::BledOut, nullptr, this, Look.CastId, 0.f);

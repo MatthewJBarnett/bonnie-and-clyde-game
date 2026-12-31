@@ -1242,6 +1242,7 @@ void ABCOnlineGameMode::PublishCrew()
 		Member.AwayUntil = Place.bAway ? static_cast<float>(Place.AwayUntil) : 0.f;
 		Member.bWeakLine = Place.bWeakLine;
 		Member.bTalking = Place.bHost ? Online && Online->IsTalking() : Place.Link.IsValid() && Place.Link->WantsToTalk();
+		Member.bChoosing = !Place.bHost && !Place.bAway && !Place.bLeaves && Place.Link.IsValid() && Place.Link->IsChoosing();
 	}
 	if (UBCOnlineStateComponent* State = UBCOnlineStateComponent::Get(this))
 	{

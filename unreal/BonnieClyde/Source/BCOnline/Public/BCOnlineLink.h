@@ -25,6 +25,7 @@ public:
 	/** For the last copy before the host leaves: as fast as the line allows. */
 	void SetHurry(bool bInHurry) { bHurry = bInHurry; }
 	bool WantsToTalk() const { return bTalking; }
+	bool IsChoosing() const { return bChoosing; }
 
 	UFUNCTION(Client, Reliable) void ClientTicket(const FBCTicket& Ticket);
 	UFUNCTION(Client, Reliable) void ClientFarewell(EBCFarewell Kind, const FString& Reason);
@@ -33,6 +34,8 @@ public:
 	// ---- Guest
 	UFUNCTION(Server, Reliable) void ServerChooseCast(FName CastId);
 	UFUNCTION(Server, Reliable) void ServerSetTalking(bool bNewTalking);
+	/** The page of the characters is closed, or was not needed. Said once after joining. */
+	UFUNCTION(Server, Reliable) void ServerHasChosen();
 	/** The player leaves on purpose: no place is kept. */
 	UFUNCTION(Server, Reliable) void ServerGoodbye();
 
@@ -56,6 +59,7 @@ private:
 	double Allowance = 0.0;
 	bool bHurry = false;
 	bool bTalking = false;
+	bool bChoosing = true;
 	double LastCastRequest = -10.0;
 
 	// Guest

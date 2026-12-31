@@ -236,6 +236,9 @@ private:
 	double ChapterReady = 0.0;
 	/** Seen, or not wanted: a saved game. */
 	bool bOpeningSettled = false;
+	/** Since when only a friend is missing who still chooses a character; 0: nobody is waited for. */
+	double OpeningWaits = 0.0;
+	double NextWaitLine = 0.0;
 	FName Postponed;
 	double PostponedUntil = 0.0;
 	bool bPostponedForHour = false;

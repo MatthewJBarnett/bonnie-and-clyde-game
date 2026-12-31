@@ -155,6 +155,12 @@ struct FBCHudData
 	float Heat = 0.f;
 	int32 Hunter = 0;
 	bool bWanted = false;
+	/** 0 nobody is after them, 1 the police see them, 2 they search close by, 3 they search somewhere else. */
+	int32 Hunt = 0;
+	/** 0 to 1: how nearly the police have given up. */
+	float HuntOver = 0.f;
+	/** They sit in the car that the police are looking for. */
+	bool bCarKnown = false;
 
 	FVector Place = FVector::ZeroVector;
 	/** Of the camera. */

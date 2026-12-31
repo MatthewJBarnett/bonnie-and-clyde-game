@@ -99,6 +99,26 @@ void FBCLawCustody::Release(FBCOutlaw& Outlaw)
 	SetState(Outlaw, EBCCustody::Free);
 }
 
+bool FBCLawCustody::Carry(FBCOutlaw& Outlaw)
+{
+	const APawn* Pawn = Outlaw.Pawn.Get();
+	if (!Pawn || !Outlaw.bPlayer || Outlaw.Custody != EBCCustody::Free || Outlaw.Shown < 1.f || Outlaw.IsAway())
+	{
+		return false;
+	}
+	if (!Law.Director().OfficersNear(Pawn->GetActorLocation(), 120.f) || NearestJail(Outlaw).IsNone())
+	{
+		return false;
+	}
+	UBCLawSubsystem::PutOutOfCar(Outlaw);
+	Outlaw.ArrestProgress = 0.f;
+	Outlaw.HeldSince = Law.Now();
+	Outlaw.LastSeen = Pawn->GetActorLocation();
+	Law.Raise(TEXT("BC.Event.Law.Arrested"), nullptr, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
+	SendToJail(Outlaw);
+	return true;
+}
+
 void FBCLawCustody::Surrender(FBCOutlaw& Outlaw)
 {
 	if (Outlaw.Custody == EBCCustody::Free && Outlaw.Shown >= 1.f && !UBCLawSubsystem::CarOf(Outlaw))
@@ -665,7 +685,9 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 	{
 		Outlaw.bChoiceMade = true;
 	}
-	if (Held > GetDefault<UBCLawSettings>()->HeldSeconds)
+	// Friends get a little longer: they have to understand it, turn round and come.
+	const AGameStateBase* Everybody = Law.GetWorld()->GetGameState();
+	if (Held > GetDefault<UBCLawSettings>()->HeldSeconds + (Everybody && Everybody->PlayerArray.Num() > 1 ? 10.0 : 0.0))
 	{
 		SendToJail(Outlaw);
 	}

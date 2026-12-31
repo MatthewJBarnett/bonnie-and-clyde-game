@@ -1576,6 +1576,16 @@ void UBCUISubsystem::Gather(float DeltaTime)
 		Hud.Custody = State ? Law->GetCustody(State) : EBCCustody::Free;
 		Hud.bWanted = Law->IsWanted(Person);
 	}
+	Hud.Hunt = 0;
+	Hud.HuntOver = 0.f;
+	Hud.bCarKnown = false;
+	if (const IBCLawPlayerInterface* File = State && Hud.Custody == EBCCustody::Free ? IBCLawPlayerInterface::Get(State) : nullptr; File && File->GetStars() >= 1.f)
+	{
+		const FBCLawZone& Zone = File->GetZone();
+		Hud.Hunt = File->IsSeen() || Zone.Radius5 == 0 ? 1 : Zone.bInside ? 2 : 3;
+		Hud.HuntOver = Hud.Hunt > 1 ? Zone.Progress / 100.f : 0.f;
+		Hud.bCarKnown = Hud.bInCar && File->GetBulletin().Cars.ContainsByPredicate([this](const FBCLawLook& Look) { return !Look.Plate.IsNone() && Look.Plate.ToString() == Hud.Car.Plate; });
+	}
 	if (const ABCPlayerState* Player = Cast<ABCPlayerState>(State))
 	{
 		Hud.Money = Player->Money;

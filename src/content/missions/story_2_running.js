@@ -72,7 +72,7 @@ mission(C,'st_08_birthday','Twenty-Two','1 October 1932','st_07_aunt_nettie',{
    ['typewriter','A typewriter, because she writes her poems with a pencil','type',{st_gift_typewriter:true}],
    ['shoes','Red shoes, because she lost hers in the mud','shoes',{st_gift_shoes:true}]]),
   label('type'),go('fayetteville_store','Drive to Brown\'s Grocery. There is a typewriter in the office',{checkpoint:true}),
-  st('sneak',{at:I('fayetteville_store',3,-5),detectors:['brown'],objective:'Get into the office behind the store',spawn:[ped('brown','man_town',I('fayetteville_store',-2,-2),{name:'Mr. Brown',behavior:'work',essential:true}),thing('gift_t','typewriter',I('fayetteville_store',3,-6),'Portable typewriter')],failIf:[{kills:1}]}),
+  st('sneak',{at:I('fayetteville_store',3,-5),detectors:['brown'],objective:'Get into the office behind the store',spawn:[ped('brown','man_town',I('fayetteville_store',-2,-2),{name:'Shop assistant',behavior:'work',essential:true}),thing('gift_t','typewriter',I('fayetteville_store',3,-6),'Portable typewriter')],failIf:[{kills:1}]}),
   st('collect',{keys:['gift_t'],objective:'Take the typewriter, and leave ten dollars on the desk for it',onDone:{money:-10}}),jump('spa'),
   label('shoes'),go('fayetteville_store','Drive to Brown\'s Grocery, where they sell shoes',{checkpoint:true}),
   use('@clerk','Ask about the red shoes','Buy the red shoes in the window',{hold:1,spawn:[ped('clerk','woman_town',I('fayetteville_store',0,-2),{name:'Shop girl',behavior:'work',essential:true}),thing('gift_s','flowers',I('fayetteville_store',2,-3),'Red shoes, size three')]}),

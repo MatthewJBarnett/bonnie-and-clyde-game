@@ -169,6 +169,9 @@ struct FBCOutlaw
 	double PursuitStart = 0.0;
 	double DispatchAt = 0.0;
 	double NextUnitAt = 0.0;
+	/** The police come in waves: how many cars this one has, and how many of them are still to be sent. 0 cars: no wave yet. */
+	int32 WaveSize = 0;
+	int32 WaveLeft = 0;
 	double NextBlockAt = 0.0;
 	double LastShot = -1.0e9;
 

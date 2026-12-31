@@ -14117,7 +14117,7 @@
       "hattie_yoder",
       "You're Bonnie and Clyde, aren't you? I need your help. My husband Clem has gone out to arrest you.",
       {
-       "any": "I know your face from a wanted poster. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find."
+       "any": "People say that you're an outlaw. I need your help. My husband Clem has gone out to arrest Bonnie and Clyde, or any other outlaw he can find."
       }
      ],
      [
@@ -14125,7 +14125,7 @@
       "Is he a policeman?",
       {
        "nelson": "He wants to arrest me? Is he a cop?",
-       "kelly": "So you recognized me from the poster? Is your husband a policeman?",
+       "kelly": "So people talk about me? Is your husband a policeman?",
        "any": true
       }
      ],
@@ -21472,7 +21472,7 @@
        "ma_barker": "Young man, bring me the key to my son's car. It's the cream one. He's ill, and I have to take him home.",
        "as": "owner",
        "dillinger": "Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's ill, and his wife asked me to drive him home.",
-       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may know my face from the newspapers, but please don't tell anybody that I was here.",
+       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody that I was here.",
        "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He is ill, and he has asked me to have the car sent round."
       }
      ],
@@ -26455,7 +26455,7 @@
       "lila",
       "Are you the driver? You're Clyde Barrow! Moses told me that he would find somebody quiet.",
       {
-       "any": "Are you the driver? I've seen your picture in the newspaper! Moses told me that he would find somebody quiet.",
+       "any": "Are you the driver? I know what you do for a living! Moses told me that he would find somebody quiet.",
        "st_clair": "Are you the driver? You're Madame St. Clair, from New York! Moses told me that he would find somebody quiet."
       }
      ],
@@ -27467,14 +27467,14 @@
     "lines": [
      [
       "ephraim",
-      "Sister Odessa told us that she would bring help. I know your face from the newspaper."
+      "Sister Odessa told us that she would bring help. She said that you would come in a fast car."
      ],
      [
       "bonnie",
       "Yes, that's us. We're here to get you out. Please get on the truck, quickly.",
       {
        "any": "Never mind that. We're here to get you out. Please get on the truck, quickly.",
-       "kelly": "You saw my picture? Which newspaper was it? No, tell me later. We're here to get you out. Please get on the truck, quickly."
+       "kelly": "She didn't tell you my name? I'll tell you later. We're here to get you out. Please get on the truck, quickly."
       }
      ],
      [
@@ -32785,7 +32785,7 @@
     "say": [
      [
       "beecham",
-      "Thank you. I'm Deputy Lon Beecham, of Cimarron County. Wait a minute. I have a picture of you in my pocket. You're wanted."
+      "Thank you. I'm Deputy Lon Beecham, of Cimarron County. Wait a minute. I have a wanted notice in my pocket, and it describes you."
      ],
      [
       "clyde",
@@ -32831,9 +32831,9 @@
      ],
      [
       "beecham",
-      "I had a picture of two wanted people in my pocket. I'm going to say that the wind blew it away.",
+      "I had a wanted notice about two people in my pocket. I'm going to say that the wind blew it away.",
       {
-       "any": "I had your picture in my pocket. I'm going to say that the wind blew it away."
+       "any": "I had a wanted notice in my pocket. I'm going to say that the wind blew it away."
       }
      ]
     ]
@@ -35223,7 +35223,7 @@
     "hold": 7,
     "timeLimit": 45,
     "objective": "The deputy is on his way. Get the ledger out of Crane's desk before he arrives",
-    "failMessage": "The deputy recognised you from a wanted poster.",
+    "failMessage": "The deputy came in and caught you at the desk.",
     "say": [
      [
       "crane",
@@ -49833,7 +49833,7 @@
     "bonnie"
    ]
   },
-  "blurb": "Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. Henry did it, and he wants to go back there.",
+  "blurb": "Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. It was Henry who fired first, and he wants to go back there.",
   "setup": {
    "hour": 16,
    "weather": "cloudy",
@@ -50062,7 +50062,7 @@
     "lines": [
      [
       "henry",
-      "I killed the man she was going to marry! She thanked me for the flowers!"
+      "I fired first! That man is dead because of me, and she thanked me for the flowers!"
      ],
      [
       "clyde",
@@ -50095,7 +50095,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The papers blame Bonnie. A signed confession in Opal Reeves's newspaper would clear her, but Henry could hang for it. The farmer who says that he saw Bonnie lives up the hill. What do you do?",
+    "prompt": "The papers blame Bonnie. A signed confession in Opal Reeves's newspaper would clear her, but Henry could be sent to the electric chair for it. The farmer who says that he saw Bonnie lives up the hill. What do you do?",
     "options": [
      {
       "id": "write",
@@ -50278,7 +50278,7 @@
      ],
      [
       "henry",
-      "I did, ma'am."
+      "I was there, ma'am, and I shot."
      ],
      [
       "opal",
@@ -50319,7 +50319,7 @@
      ],
      [
       "henry",
-      "That I shot both of them, and Miss Bonnie didn't. And that I'm sorry."
+      "That I was there, and that I fired first. Miss Bonnie didn't shoot anybody. And that I'm sorry."
      ]
     ],
     "with": "henry"
@@ -50415,10 +50415,10 @@
     "lines": [
      [
       "bonnie",
-      "This is a confession, signed by the man who shot the two policemen on Dove Road. Bonnie Parker didn't do it, and nobody laughed.",
+      "This is a confession, signed by the man who fired first on Dove Road. Bonnie Parker didn't shoot anybody, and nobody laughed.",
       {
        "any": true,
-       "bonnie": "This is a confession, signed by the man who shot the two policemen on Dove Road. I didn't do it, and nobody laughed."
+       "bonnie": "This is a confession, signed by the man who fired first on Dove Road. I didn't shoot anybody, and nobody laughed."
       }
      ],
      [
@@ -50472,7 +50472,7 @@
      ],
      [
       "clyde",
-      "If we tell her, you'll hang, Henry.",
+      "If we tell her, they'll send you to the electric chair, Henry.",
       {
        "any": true
       }
@@ -58340,7 +58340,7 @@
     "lines": [
      [
       "emma_parker",
-      "The sheriff was waiting for us the other night, when we met on the Sowers road. There are four bullet holes in my coat. Somebody told him where we'd be."
+      "The sheriff was waiting for us the other night, when we met on the Sowers road. There are bullet holes in the door of our car, right beside my seat. Somebody told him where we'd be."
      ],
      [
       "bonnie",
@@ -59626,7 +59626,7 @@
    "headline": "SHERIFF RAIDS THREE PLACES, FINDS NOBODY",
    "body": "Deputies looking for Bonnie Parker and Clyde Barrow surrounded White Rock Lake, Love Field and the cement works at nine last night. They found a courting couple, a pilot asleep and a dog."
   },
-  "epilogue": "Emma Parker mended the bullet holes in her coat and went on wearing it."
+  "epilogue": "Emma Parker hung a blanket over the bullet holes in the car door."
  },
  {
   "id": "sm_law_badge",
@@ -119671,7 +119671,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Mr. Brown",
+      "name": "Shop assistant",
       "essential": true
      },
      {

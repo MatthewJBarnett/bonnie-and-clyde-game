@@ -68,6 +68,21 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 			}
 		}
 	}
+	for (const FBCCrewView& Friend : Hud.Crew)
+	{
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Held && Teach(TEXT("friend_held"), TEXT("The police have put handcuffs on your friend. You have about twenty seconds. Go to your friend and hold {Interact} to free them.")))
+		{
+			return;
+		}
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Jailed && Teach(TEXT("friend_jailed"), TEXT("Your friend is in jail. You can break them out: go into the police station and open the door of the cell. The way is marked.")))
+		{
+			if (Friend.bHasPlace)
+			{
+				SetWaypoint(Friend.Place);
+			}
+			return;
+		}
+	}
 	const bool bWanted = File && File->GetStars() >= 1.f;
 	if (bWanted && Teach(TEXT("word_wanted"), TEXT("The police are looking for you where they last saw you. Get out of sight and change your car, because they know the old one.")))
 	{

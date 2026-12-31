@@ -1058,7 +1058,7 @@ const stories={
   'Somebody told the sheriff where Bonnie would meet her mother, and he ambushed them. Only three friends of the family knew the place.',{missions:['st_24b_no_dogs']}),
  setup:{hour:17,weather:'cloudy'},
  stages:[
-  talk('emma_parker',`emma_parker: The sheriff was waiting for us the other night, when we met on the Sowers road. There are four bullet holes in my coat. Somebody told him where we'd be.
+  talk('emma_parker',`emma_parker: The sheriff was waiting for us the other night, when we met on the Sowers road. There are bullet holes in the door of our car, right beside my seat. Somebody told him where we'd be.
    bonnie: Who knew about it, Mama?
      > any: Who knew about it, Mrs. Parker?
      > bonnie: Who knew about it, Mama?
@@ -1250,7 +1250,7 @@ const stories={
  rewards:{money:50,sympathy:4,fame:3,items:{pie:2},unlock:{flags:{law_stories_done:true}}},
  medals:[medal('thursday','Finish in under 17 minutes','time<1020'),medal('health','Take no damage','noDamage'),medal('aim','Kill nobody','noKills')],
  news:{headline:'SHERIFF RAIDS THREE PLACES, FINDS NOBODY',body:'Deputies looking for Bonnie Parker and Clyde Barrow surrounded White Rock Lake, Love Field and the cement works at nine last night. They found a courting couple, a pilot asleep and a dog.'},
- epilogue:'Emma Parker mended the bullet holes in her coat and went on wearing it.'};
+ epilogue:'Emma Parker hung a blanket over the bullet holes in the car door.'};
 
 // 9. The sheriff of Gibsland has a broken leg, a prisoner, and a spare badge.
 const badge={

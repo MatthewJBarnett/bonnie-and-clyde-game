@@ -28,6 +28,7 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Interfaces/BCLifeInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -1510,6 +1511,24 @@ void UBCMissionsComponent::UpdateOpening()
 	}
 	if (Now < ChapterReady)
 	{
+		return;
+	}
+	// Friends who are in and still look at the page of the characters would have it over the scene. Half a minute, no more.
+	TArray<FBCCrewMember> Friends;
+	if (const UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this))
+	{
+		Online->GetCrew(Friends);
+	}
+	const int32 Choosing = Friends.FilterByPredicate([](const FBCCrewMember& Friend) { return Friend.bChoosing; }).Num();
+	OpeningWaits = Choosing > 0 && OpeningWaits <= 0.0 ? Now : OpeningWaits;
+	if (Choosing > 0 && Now - OpeningWaits < 30.0)
+	{
+		if (UBCUIServiceBase* Host = Now >= NextWaitLine && GetNetMode() != NM_DedicatedServer ? UBCUIServiceBase::Get(GetLocalPlayer()) : nullptr)
+		{
+			// The same words again keep the note on the screen.
+			NextWaitLine = Now + 2.0;
+			Host->ShowToast(Choosing == 1 ? TEXT("Waiting for your friend to choose a character") : TEXT("Waiting for your friends to choose their characters"), EBCUITone::Plain, TEXT("person"), TEXT("waiting"));
+		}
 		return;
 	}
 	for (APlayerState* Player : State->PlayerArray)

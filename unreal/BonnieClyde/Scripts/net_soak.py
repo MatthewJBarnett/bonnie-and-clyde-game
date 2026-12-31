@@ -13,6 +13,7 @@ Scenarios, in this order (choose with --only join,world,short,...):
     version   somebody with an old copy of the game is told so in a plain sentence
     chase     somebody new joins while the police shoot at the host: on the ground, some way off
     scene     somebody new joins while the host watches a scene: not in the picture
+    jail      somebody new joins while the host sits in a cell: outside in the street, and the host is still in the cell
     car       somebody new joins while the host sits in a car
     join      everybody joins by code within 90 s and sees all bodies
     late      the last player joins a minute after the others
@@ -39,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "BonnieClyde.uproject"
 LOGS = ROOT / "Saved" / "Logs"
 CAST = ["clyde", "bonnie", "buck", "blanche", "dillinger", "floyd"]
-SCENARIOS = ["lan", "version", "chase", "scene", "car", "join", "late", "world", "short", "drop", "leave", "crash", "reload", "takeover"]
+SCENARIOS = ["lan", "version", "chase", "scene", "jail", "car", "join", "late", "world", "short", "drop", "leave", "crash", "reload", "takeover"]
 SEND_BACK = LOGS / "net_soak_send_back.txt"
 HOSTING, JOINED = 2, 4  # EBCOnlineState
 
@@ -227,6 +228,16 @@ class Soak:
                 self.wait("in a scene: the place is free again", lambda: host.last.get("crew", 9) == 1, 30)
                 guest.kill()
                 self.robots.remove(guest)
+        if "jail" in wanted:
+            host.order("wanted 3")
+            self.rest(4)
+            host.order("arrest")
+            if self.wait("the host sits in a cell", lambda: host.last.get("custody") == 2, 60):
+                self.visitor(94, "in jail", host, ("on the street outside", lambda r: r.get("near", 0) >= 12 and r.get("custody") == 0 and host.last.get("custody") == 2))
+                host.order("payfine")
+                self.wait("the host is free again", lambda: host.last.get("custody") == 0, 20)
+            host.order("wanted 0")
+            self.rest(3)
         if "car" in wanted:
             host.order("wheel")
             if self.wait("the host sits in a car", lambda: host.last.get("seated") == 1, 20):
@@ -248,14 +259,14 @@ class Soak:
         say(f"  code {host.code}")
         if brother:
             self.wait("a game on the home network is found and joined without a code", lambda: brother.state() == JOINED and brother.last.get("code") == host.code, self.options.load)
-            if any(name in wanted for name in ("version", "chase", "scene", "car")):
+            if any(name in wanted for name in ("version", "chase", "scene", "jail", "car")):
                 brother.order("BC.Online.Leave")
                 self.wait("the first guest leaves", lambda: host.last.get("crew", 9) == 1, 30)
                 brother.kill()
                 self.robots.remove(brother)
                 brother = None
         self.states(wanted, host)
-        if players > 1 and not set(wanted) - {"lan", "version", "chase", "scene", "car"}:
+        if players > 1 and not set(wanted) - {"lan", "version", "chase", "scene", "jail", "car"}:
             self.summary()
             return
         late = "late" in wanted and players > 2

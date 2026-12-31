@@ -157,7 +157,7 @@ def lean_on(rig, side, k=.045, drop=.018, **g):
     d.update(g); return stand(rig, **d)
 def on_hip(rig, e, x=0.): sg = 1 if e == 'l' else -1; z = rig.hipz; return {'hand_' + e: (x + sg * 0.240, 0.015, z + .085), 'elbow_' + e: (sg * 1., .45, -.05), 'point_' + e: (-sg * .55, -.65, -.45), 'palm_' + e: (-sg * .8, .45, .3), 'curl_' + e: (30, 6)}
 def pocket(rig, e, x=0.): sg = 1 if e == 'l' else -1; z = rig.hipz; return {'hand_' + e: (x + sg * .188, -.050, z - .060), 'elbow_' + e: (sg * .42, 1., 0), 'point_' + e: (-sg * .12, -.25, -1), 'palm_' + e: (-sg * 1, .1, 0), 'curl_' + e: (16, 6)}
-def folded(rig, x=0.): z = rig.hipz; return dict(hand_l=(x - .115, -0.270, z + .275), hand_r=(x + .125, -0.280, z + .240), elbow_l=(.8, -.1, -.8), elbow_r=(-.8, -.1, -.8), point_l=(-1, .12, .18), point_r=(1, .05, .02), palm_l=(-.1, 1, 0), palm_r=(0, 1, .05), curl_l=(22, 10), curl_r=(20, 10), drop=(3, 3))
+def folded(rig, x=0.): z = rig.hipz; return dict(hand_l=(x - .125, -.255, z + .255), hand_r=(x + .135, -.285, z + .225), elbow_l=(.8, -.1, -.8), elbow_r=(-.8, -.1, -.8), point_l=(-.62, .78, .10), point_r=(.62, .78, .05), palm_l=(.72, .62, 0), palm_r=(-.72, .62, 0), curl_l=(34, 24), curl_r=(34, 24), drop=(3, 3))
 @clip('idle_clyde', True)
 def _(rig):  # weight off the bad foot, looking down the road for the car
     a = lean_on(rig, -1, look=(4, 2, 0), **pocket(rig, 'l', -.03)); b = dict(a, look=(-42, 0, 0), spine=(-7, 1, 4)); c = dict(a, look=(34, 1, 0), spine=(6, 1, 4)); d = lean_on(rig, 1, .02, look=(0, 8, 0), **pocket(rig, 'l', .01)); return idle(rig, [(0, a), (1.4, a), (2.0, b), (3.4, b), (4.2, d), (5.0, d), (5.7, c), (7.0, c), (8, a)])

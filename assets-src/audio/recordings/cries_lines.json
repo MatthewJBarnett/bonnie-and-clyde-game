@@ -356,6 +356,11 @@
    "file": "vo_652ca2a1_woman.wav",
    "kind": "woman",
    "text": "All right! I'm getting out!"
+  },
+  {
+   "file": "vo_5da706ca.wav",
+   "who": "opal_reeves",
+   "text": "A man named Crisp takes homeless men to the bank and has fake deputies shoot them as robbers to collect the reward. Photograph the men at the bank for me, and I'll pay you a hundred dollars."
   }
  ]
 }

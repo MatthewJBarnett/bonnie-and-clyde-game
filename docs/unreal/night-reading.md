@@ -25,6 +25,7 @@
 | rob | "nobody behind the counter" | Mr. Hobbs has no body or no way to his place; he serves from two to seven | `BCLifeResidents.cpp`, `BCStaffSubsystem.cpp` |
 | | "does not begin a robbery", "no drawer" | aim through the counter; mark of the till | `BCRobberySubsystem.cpp` |
 | arrest | "nobody comes", "never in a cell", "fine does not open it" | navigation; the police station of Dallas not loaded; questions not over | `BCLawCustody.cpp`, `BCLawBooking.cpp` |
+| keys | the words say which key or which car is dumb | see the table in `keys.md`; "after loading during a scene": the key maps of a scene were left over | `BCInteractorComponent.cpp`, `BCUISubsystem.cpp`, `BCVehicleSeats.cpp` |
 | save, load | money differs, opening again | a part of the saved game was not read: its name is in the log | `BCWorldSave.cpp` |
 | join | "nobody joined" | the line of the guest: version, port, or closed by the firewall of the Mac, which wants a click | `BCOnlineGameMode.cpp` |
 | bank, two | "N NO" | `check_bank_steps.txt` | `BCSliceTest.cpp` |

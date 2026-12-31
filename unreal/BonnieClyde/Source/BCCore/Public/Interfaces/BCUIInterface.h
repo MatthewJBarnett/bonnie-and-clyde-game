@@ -419,6 +419,8 @@ public:
 
 	/** A line of news at the side: found an item, lost the law. The same Key replaces the older one. */
 	virtual void ShowToast(const FString& Text, EBCUITone Tone = EBCUITone::Plain, FName Icon = NAME_None, FName Key = NAME_None) PURE_VIRTUAL(UBCUIServiceBase::ShowToast, );
+	/** The newest of these lines, also when it is no longer on the screen. For tests. */
+	virtual FString GetLastToast() const { return FString(); }
 	/** Large letters in the middle: chapter titles, "Busted". */
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds = 4.f) PURE_VIRTUAL(UBCUIServiceBase::ShowTitleCard, );
 	/** Speaker may be empty; the actor points the reader to who is talking when that person is out of view. Seconds 0 works it out from the length. */

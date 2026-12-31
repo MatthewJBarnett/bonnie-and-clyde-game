@@ -2046,7 +2046,8 @@ void UBCMissionsComponent::UpdateChapter()
 			UpdateOffers();
 			return;
 		}
-		if (!Done.IsEmpty() && Now < QuietUntil)
+		// The title of the next chapter never appears while the minute after a death lasts.
+		if (!Done.IsEmpty() && (Now < QuietUntil || Now < HushedUntil))
 		{
 			return;
 		}

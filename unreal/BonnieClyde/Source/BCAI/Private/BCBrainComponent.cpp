@@ -519,7 +519,7 @@ bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FStri
 	if (Idle.Contains(Event) && Person.IsValid())
 	{
 		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
-		if (Missions && Missions->IsHushed(Person->GetActorLocation()))
+		if (Now() < ShockedUntil || (Missions && Missions->IsHushed(Person->GetActorLocation())))
 		{
 			return false;
 		}

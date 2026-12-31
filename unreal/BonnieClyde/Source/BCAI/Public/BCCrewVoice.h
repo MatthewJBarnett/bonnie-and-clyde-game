@@ -42,6 +42,8 @@ private:
 	{
 		double SpokeAt = -100.0;
 		double IdleAt = 0.0;
+		/** They have seen somebody die in the street. */
+		double ShockedUntil = 0.0;
 		FName Town;
 		FName Weather;
 		bool bNight = false;

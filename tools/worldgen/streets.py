@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True; sys.path.append(os.path.join(ROOT, 'unreal', 'Bo
 import world_buildings_compile as compile_, world_buildings_lots as lots_, world_buildings_town as town_
 load = lambda n: json.load(open(os.path.join(DATA, n + '.json'), encoding='utf-8'))
 KEYS = ['enter', 'signs', 'jokes', 'goods', 'jobs', 'people', 'cars', 'lamps', 'things', 'rob', 'missions']
-NAMES = dict(enter='houses to enter', signs='signs', jokes='notes and jokes', goods='goods in windows', jobs='people at work', people='people standing', cars='parked cars', lamps='lamps', things='things on the walk', rob='to rob', missions='missions begin', gap='% empty front', blank='longest blank wall, m', twins='same houses side by side')
+NAMES = dict(enter='houses to enter', signs='signs', jokes='notes and jokes', goods='goods in windows', jobs='people at work', people='people standing', cars='parked cars', lamps='lamps', things='things on the walk', rob='to rob', missions='missions begin', gap='% of the front empty', blank='longest blank wall, m', twins='same houses side by side')
 FULL = dict(enter=6, signs=20, jokes=2, goods=20, jobs=8, people=10, cars=5, lamps=6, things=20, rob=8, missions=1)
 WEIGHT = dict(enter=2, signs=1, jokes=1, goods=1.5, jobs=1.5, people=1, cars=.5, lamps=.5, things=1.5, rob=1, missions=.5)
 JOKES = {'handbill', 'mark', 'note', 'find', 'running', 'react', 'rhyme', 'privy'}; ROB = {'register', 'safe', 'loot'}; IDLE = {'customer', 'home', 'camp', 'idle', 'stock'}
@@ -74,6 +74,17 @@ def measure():
         n = p['n']
         if n == 'street_lamp': item(p['x'], p['y'], 'lamps')
         elif not n.startswith('mark_') and n not in town_.FLAT and n not in FURNITURE and n not in town_.FLOWERS and not n.startswith(('weed', 'grass', 'fern', 'ivy', 'bramble', 'shrub', 'tumble', 'litter', 'yucca', 'oxeye', 'palmetto')): item(p['x'], p['y'], 'things', n)
+    big = collections.defaultdict(list)      # what fills a front without being a house: fences, hedges, stalls, wagons, tents
+    for p in street + data['props']:
+        w, d, _ = town_.SMALL.get(p['n']) or town_.SIZES.get(p['n']) or compile_.YARD.get(p['n']) or (0, 0, 0)
+        if max(w, d) >= 1.5 and p['n'] not in town_.FLAT: big[int(p['x'] // 30), int(p['y'] // 30)].append((p['x'], p['y'], w / 2 + .8, d / 2 + .8, p['yaw']))
+    def filled(x, y):
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for q in big.get((int(x // 30) + i, int(y // 30) + j), ()):
+                    u, v = compile_.rot(x - q[0], y - q[1], -q[4])
+                    if abs(u) < q[3] and abs(v) < q[2]: return True
+    def read(x, y): return any(q[2] == 'signs' and abs(q[0] - x) + abs(q[1] - y) < 1.6 for i in (-1, 0, 1) for j in (-1, 0, 1) for q in grid.get((int(x // 40) + i, int(y // 40) + j), ()))
     out = []
     for c in rows:
         if not c['main'] and length[c['town']] >= 400: c['side'] = True
@@ -105,14 +116,16 @@ def measure():
                         if hit: break
                     total += 1
                     if not hit:
-                        empty += 1; hole += 1; blank = 0
+                        blank = 0
+                        if any(filled(x + nx * (back + o), y + ny * (back + o)) for o in range(-1, 12)): hole = 0; continue
+                        empty += 1; hole += 1
                         if hole == 8: gaps.append((round(px), round(py)))
                         continue
                     hole = 0; b, u, v = hit; seen[b.id] = b
                     if not row[side] or row[side][-1] is not b: row[side].append(b)
                     f = compile_.rot(-nx, -ny, -b.yaw); face = ('f' if f[0] > 0 else 'b') if abs(f[0]) > abs(f[1]) else ('r' if f[1] > 0 else 'l'); place = v if face in 'fb' else u
                     holes = [(q['y'] if face in 'fb' else q['x'], q['w']) for q in b.plan.windows if q['side'] == face and q['level'] == 0 and not (b.spec.get('boarded'))] + [(q['y'] if face in 'fb' else q['x'], q['w']) for q in b.plan.doors if 'out' in (q['a'], q['b']) and q['side'] == face]
-                    if any(abs(place - q) < w / 2 + 1 for q, w in holes): blank = 0
+                    if any(abs(place - q) < w / 2 + 1 for q, w in holes) or read(px, py): blank = 0
                     else:
                         blank += 1
                         if blank > worst: worst, where = blank, b.id

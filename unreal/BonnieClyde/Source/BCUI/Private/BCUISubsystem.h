@@ -253,6 +253,7 @@ public:
 	virtual EBCUIPage GetPage() const override;
 	virtual bool IsInTitle() const override;
 	virtual void ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key) override;
+	virtual FString GetLastToast() const override { return LastToast; }
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds) override;
 	virtual void ShowSubtitle(const FString& Speaker, const FString& Text, float Seconds, const AActor* SpeakerActor) override;
 	virtual void ClearSubtitles() override;
@@ -334,6 +335,8 @@ private:
 	void BindInput(APlayerController* Controller);
 	void FindProviders();
 	void Poll();
+	/** Which question the page shows now. */
+	void AskChoice();
 	void PollPages();
 	void Gather(float DeltaTime);
 	void GatherCrew();
@@ -503,8 +506,9 @@ private:
 	bool bOurFlag = false;
 	FName ChoiceShown;
 	float ChoiceAgain = 0.f;
-	/** By the player. Closed by anybody else, the question comes back at once. */
-	bool bChoicePutAway = false;
+	/** The question that the player has put away. Closed by anybody else, a question comes back at once. Until its time comes every other question goes first. */
+	FName ChoicePutAway;
+	FString LastToast;
 	FName ShopShown;
 
 	float ProviderWait = 0.f;

@@ -16,7 +16,7 @@ Read from the code on 31 December 2026, not played. Keys and buttons stand in `B
 | E (X) | whatever the server refuses without a reason | `ServerUse`, `Finish`, `ClientDone` | nobody | nothing happened and nothing was said | "That didn't work. Try again." |
 | E (X) | telephone, radio, hiding place, dance floor, stove, wash stand | `RunMark`, event `Interaction.Used` | nobody listens for these names | six prompts returned true and did nothing. Grapevine has 67 such places | telephone keeps the prompt of `BCLife` (ring the sheriff); radio, hiding place and dance floor offer nothing; stove and wash stand say what you do |
 | E (X) | clerk, "Open the safe!" | `rob_open_safe` | the clerk speaks | a spoken no counted as "nothing done" | counts as an answer |
-| E (X) | after a scene that ended with a new map: loaded a game or left from the pause page | `ContextMenu` | nobody | the keys of the scene stayed on top: E, Q, Enter and the A and B buttons were dead until the next scene | `UpdateContexts` takes them away in every new world |
+| E (X) | after a game was loaded, or left, in the middle of a scene | `ContextMenu` | nobody | feared: the keys of the scene stay on top, and E, Q, Enter, A and B are dead. **Probably never happened:** Unreal keeps the key maps with the controller (`UEnhancedPlayerInput`), and every new world has a new one | `UpdateContexts` clears them all the same; the step `keys` proves it |
 | X only | in a scene, at the card table, with the weapon wheel open | Interactor, `UBCMinigamePlayerComponent` | the thing beside the player | X is not a key of the scene, so it opened doors and joined games behind it | whoever reads a key asks `IsInputBlocked` first |
 | E (X) | car, every seat | `RequestEnter`, `ServerEnter`, `TryEnter` | `ABCVehicle` | refused in silence: model still loading, on fire, too fast, on its side, full, too far | `WhyShut` says which |
 | E (Y), W, S, A, D, triggers | in a car during a scene | `UBCVehicleUserComponent` reads the actions itself | the car | the block of the scene did not reach it: one could drive on or get out without seeing it | the car rolls out, nobody gets out |
@@ -35,7 +35,7 @@ Read from the code on 31 December 2026, not played. Keys and buttons stand in `B
 |---|---|---|
 | death, being down | `CanUse`, hold on the server, wheel | a hold ends by itself, E gives up after a while; nothing stays |
 | arrest, cell | question page, prompts, pages on top | see "an officer asks" above |
-| scene | `Open` and `Close` of `UBCMissionCinema` | in the same world everything is given back; across worlds see `ContextMenu` above |
+| scene | `Open` and `Close` of `UBCMissionCinema` | in the same world everything is given back; across worlds a new controller begins without them |
 | page | `PagesChanged`, change of the world | the block is now also taken away when the pages go with the world |
 | loading | black curtain, title | only `bTitleDone` waits; nothing stays |
 | change of character | interactor, providers, prompts | the hold ends with "not in reach"; the new person is found within a second |
@@ -43,7 +43,9 @@ Read from the code on 31 December 2026, not played. Keys and buttons stand in `B
 
 `docs/unreal/keys-first-hour.patch` has these corrections for `next-compile-2`, without the counter, the card table and the texts.
 
-## Still open
-- **A list of E and a question of the mission at the same moment:** both use one page and the mission comes first, so a number pressed in that instant answers the mission. Rare; it needs a queue of questions.
-- **A chair beside a card table:** E stands up and joins the game at once.
-- **What to try first:** hold E at a till, a pole and a mission place; tap E at the same three; press E at a car that is on fire; load a saved game during a scene and open a door; leave a question open and talk to somebody.
+## Two keys at once
+- **A list of E and a question at the same moment:** one page for both. A new question takes the page and the list is over; for 0.6 seconds no number counts, so that a key meant for the list does not answer the question. A question that the player has put away waits behind the list (`UBCUISubsystem::AskChoice`).
+- **A chair beside a card table:** on a chair E means "Stand up" and nothing else; the game is offered afterwards.
+
+## The test
+`Scripts/check_next.sh keys`, two minutes at most, last of the steps for one player: a tap where E must be held; a full, a moving and a burning car; a saved game loaded in the middle of the first scene, then E, Q and Enter; an officer's question over the open map, closed by somebody else. Not in it, for the hand: a gamepad, the list of E against a question, the chair at the card table.

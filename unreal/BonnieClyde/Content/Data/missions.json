@@ -6238,7 +6238,8 @@
      "flags": {
       "kb_slow": true
      }
-    }
+    },
+    "hush": true
    },
    {
     "type": "label",
@@ -13528,7 +13529,8 @@
       "faction": "civilian",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "goto",
@@ -16451,7 +16453,8 @@
     "with": "stan_kowalski",
     "onDone": {
      "sympathy": 1
-    }
+    },
+    "hush": true
    },
    {
     "type": "ending",
@@ -16840,7 +16843,8 @@
       "He's at the Red River Docks, loading liquor. I'm coming with you."
      ]
     ],
-    "with": "lila_fontaine"
+    "with": "lila_fontaine",
+    "hush": true
    },
    {
     "type": "deliver",
@@ -38718,7 +38722,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "interact",
@@ -39244,7 +39249,8 @@
       "nora",
       "That sounds like Everett. Thank you for telling me. I know it was hard to come here. Sit down, Mr. Stroud, and I'll bring you some coffee."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -39300,7 +39306,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "label",
@@ -53090,7 +53097,8 @@
       }
      ]
     ],
-    "with": "henry"
+    "with": "henry",
+    "hush": true
    },
    {
     "type": "choice",
@@ -59336,7 +59344,8 @@
      ]
     ],
     "checkpoint": true,
-    "music": "sorrow"
+    "music": "sorrow",
+    "hush": true
    },
    {
     "type": "dialogue",
@@ -62899,7 +62908,8 @@
       "knuckles_doyle",
       "The insurance man, Mr. Peck. He comes for his dimes every Thursday. He was sitting right there when you told me."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -78416,7 +78426,8 @@
        "dz": 6
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "goto",
@@ -78779,7 +78790,8 @@
       "birdsall",
       "Number fourteen. I still wear it around my neck. Look."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "dialogue",
@@ -85576,7 +85588,8 @@
       "Then she kept her word to me. Thank you for telling me."
      ]
     ],
-    "music": "sorrow"
+    "music": "sorrow",
+    "hush": true
    },
    {
     "type": "choice",
@@ -92632,7 +92645,8 @@
       "essential": true
      }
     ],
-    "checkpoint": true
+    "checkpoint": true,
+    "hush": true
    },
    {
     "type": "goto",
@@ -94861,7 +94875,8 @@
      ]
     ],
     "checkpoint": true,
-    "music": "sorrow"
+    "music": "sorrow",
+    "hush": true
    },
    {
     "type": "collect",
@@ -95158,7 +95173,8 @@
       "ellis",
       "He played it for us in the evenings. We all miss him."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -95208,7 +95224,8 @@
       "ola_gate",
       "I think I knew it when the letters came back. Everybody was so kind to me this morning. Thank you for telling me the truth."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "goto",
@@ -99169,7 +99186,8 @@
      }
     ],
     "checkpoint": true,
-    "music": "sorrow"
+    "music": "sorrow",
+    "hush": true
    },
    {
     "type": "switch",
@@ -119503,9 +119521,9 @@
         "spawn": "clyde_home"
        },
        "from": [
-        -3.2,
+        -2.5,
         1.3,
-        -3.3
+        -2.5
        ],
        "look": {
         "spawn": "clyde_home"
@@ -119535,9 +119553,9 @@
         "spawn": "cumie"
        },
        "from": [
-        3.6,
+        0.8,
         1.5,
-        -2.7
+        -1.9
        ],
        "look": {
         "spawn": "cumie"
@@ -128942,7 +128960,8 @@
        "spawn": "bonnie"
       }
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "switch",
@@ -134059,7 +134078,8 @@
       "clyde",
       "You can't go home now. The man is dead, and people saw you. They'll look for you, the same as they look for us."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "dialogue",
@@ -139481,7 +139501,8 @@
       "blanche",
       "Buck's pardon is still in that apartment, with his name on it. Now they'll look for Buck and me too."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -148357,7 +148378,8 @@
       "name": "Photographer",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    }
   ],
   "rewards": {
@@ -148722,7 +148744,8 @@
       "clyde",
       "Mama is fifty-nine today. I have to see her."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "label",
@@ -151549,7 +151572,8 @@
        "spawn": "henry_methvin"
       }
      }
-    ]
+    ],
+    "hush": true
    }
   ],
   "rewards": {
@@ -155435,7 +155459,8 @@
       "foreman",
       "I don't want to hear that from you. Let them through, everybody. They stopped for Ned, so let them go."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -161106,7 +161131,8 @@
       "name": "Dell Purvis, undertaker",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -161439,7 +161465,8 @@
       "resident": "emma_parker",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -161515,7 +161542,8 @@
       "resident": "emma_parker",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -161591,7 +161619,8 @@
       "resident": "emma_parker",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "label",
@@ -161696,7 +161725,8 @@
       "resident": "cumie_barrow",
       "essential": true
      }
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",

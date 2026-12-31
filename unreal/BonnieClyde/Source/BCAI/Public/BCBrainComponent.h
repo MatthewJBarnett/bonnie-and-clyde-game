@@ -130,6 +130,8 @@ public:
 	bool HasSeen(const AActor* Outlaw) const { return Seen.Contains(Outlaw); }
 	/** They have just sold something to somebody at their counter. */
 	void OnSold();
+	/** They have just seen somebody die. */
+	void Shock(float Seconds) { ShockedUntil = FMath::Max(ShockedUntil, Now() + Seconds); }
 	bool Say(FName Event, float Chance = 1.f, const TMap<FString, FString>& Words = TMap<FString, FString>());
 
 private:
@@ -240,6 +242,8 @@ private:
 	float NextHello = 0.f;
 	/** The same for a horn, an elbow and a thing sold. */
 	float NextGrumble = 0.f;
+	/** They have seen somebody die: no small talk before this. */
+	float ShockedUntil = 0.f;
 	float NextSale = 0.f;
 	void NoticeBump();
 	float NextThreatRoll = 0.f;

@@ -468,6 +468,16 @@ void UBCMinigamePlayerComponent::FindOffer()
 			OfferDetail = Spot->Request.Stake > 0 ? FString::Printf(TEXT("$%.2f"), Spot->Request.Stake / 100.0) : FString();
 		}
 	}
+	const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person);
+	if (Body && Body->GetSeat().Vehicle)
+	{
+		// On a chair the key means "Stand up" and nothing else. Watching goes on.
+		OfferedSession = nullptr;
+		OfferedSpot = NAME_None;
+		OfferText.Reset();
+		OfferDetail.Reset();
+		bOfferHelp = false;
+	}
 }
 
 void UBCMinigamePlayerComponent::UpdateControls()

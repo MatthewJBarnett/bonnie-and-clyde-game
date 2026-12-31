@@ -64,7 +64,7 @@ Read from the data and the code as the second and as the sixth player, not playe
 | Joins late | is in the chapter at once, at the task of the moment; "Go to a friend" brings them there |
 | Leaves | the computer takes their character over. The rest go on |
 
-**Second tasks** (`friends` on a stage): `watch` a post, `distract` the people of a sneak for 9 s (again after 20), or `steps` with `hold`, `who`, `party`, `time`. They stay until another stage brings its own or the story moves everybody.
+**Second tasks** (`friends` on a stage): `watch` a post, `distract` the people of a sneak for 9 s (again after 20), or `steps` with `hold`, `who` (only this one), `not` (never this one), `party`, `time`. They stay until another stage brings its own or the story moves everybody.
 
 | Chapter | Who a friend is | What there is to do beside the story | Longest wait, second / sixth player (second, with the talk) | Honestly |
 |---|---|---|---|---|
@@ -119,7 +119,15 @@ The waits are a model: choices, games and single tasks in a row, on the road of 
 - **Cameras**: for each shot the tool goes from what is filmed back to the lens, as the game does, through houses, inner walls, furniture, yard things, trunks and hills. `--cameras`, on freshly exported data, looks for the smallest change that sees and writes `_cameras.js`; the kit applies it. Not looked at: whether somebody who speaks is outside the picture, and cars that the traffic parks.
 - `--early` sorts by the order in which players come to the missions.
 - A helper must keep `ref` ("front", "in", "back" of which house). Without it a point stays where the older town plan had the house.
-- **No cellar on the map**, so the scene plays on the ground floor: `gibsland_church`, `boise_church`, `boise_hotel`, `cement_works`, `dust_farm`, `west_dallas_store`, `dallas_theatre`.
+- All seven cellars that the missions use are on the map now (houses with rooms below the ground floor); the points in them keep `level:'cellar'`.
+- **A house that is no place on the map** goes by its id in `buildings.json`: `HOMES` in `tools/mission-places.py`, then `--write`, then `F`, `I`, `B` and `R` know it. `st_02` uses the house beside the Whitlocks', `st_04` Pierce Hardware.
+
+## Who is in the picture
+`python3 tools/mission-scenes.py` works out each shot of a scene as the camera of the game does (lens, wall behind it, eyes on the upper third) and says when a speaker is outside the frame, cut at the head or neck, smaller than a tenth of its height, seen from behind, or hidden by a wall, a person or a parked car of the mission, for people of 1.55 m and 1.90 m; and when the cameras of a talk between two change sides.
+- Known faces without a mark used to stand wherever the player had stopped. `--write` gives them one, and moves cameras that miss the speaker: `_staging.js`, applied by the kit. A mark or a camera written in the mission wins; after changing one, delete its entry and run `--write --id=mission:stage`, then `export-data` again.
+- `--sheet=mission:stage,...` draws every shot (houses as boxes, people as figures) into `docs/unreal/shots/art/scenes_*.jpg`.
+- Players who sit in a car stay in it: such scenes are left out, and so are banks, *Showbiz* and *Mystery*. Not known: seated people, bystanders, the real furniture meshes.
+- When a scene begins, `KeepParkingFree` takes ambient parked cars away around each lens and what it looks at. A car somebody has moved, damaged or sat in stays.
 
 ## Side missions with friends
 The twenty that are offered first (without the banks and the two quiet nights for Clyde alone). Data only: `_two.js`. In each a friend can do something that leads to one line and one decision; it takes no time from the clock of the medals, which stands still during talk and choices. Read, not played.

@@ -919,7 +919,8 @@
       "cap",
       "I know she is not coming. I like to sit here at the time she would have come."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -3661,7 +3662,8 @@
       "tully",
       "They sent me the car, and I repaired it. I start it every Christmas, because he died at Christmas."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -5179,7 +5181,8 @@
       "della",
       "This letter asks the government to make the company put in fans and masks. I need forty signatures, and I have thirty-eight. Please use your real name. If one is false, the company will say they all are."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -11233,7 +11236,8 @@
       "wilbur",
       "She died two years ago, two weeks after I lost my farm. I tell people about the farm, but I hadn't told anybody about her until now."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -14525,7 +14529,8 @@
       "esther",
       "You won't look at me. You know something about how he died. Please tell me."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -14617,7 +14622,8 @@
       "hal",
       "I don't know his customers. But the horse still stops at every house where Wendell delivered, so I just follow the horse."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -14818,7 +14824,8 @@
       "merle",
       "My husband Elbert worked there. He was shot, and they never found out who did it. I had no money, so I started cooking for the men he worked with."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -15172,7 +15179,8 @@
       "ines",
       "The police told me nothing. I have asked two hundred and eleven people. I only want to know what he was doing when he died."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -15510,7 +15518,8 @@
       "lee",
       "You look like you know about guns. I haven't hit one can yet. What am I doing wrong?"
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -19638,7 +19647,8 @@
       "rev",
       "Their families want to hear the names. Would you read the rest of the list for me?"
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -19716,7 +19726,8 @@
       "rev",
       "I think I understand. Tell me the name. His family has to know."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -19996,7 +20007,8 @@
       "w",
       "The Abbeys lived on one side of me and the Pruitts on the other. Somebody killed people in both houses. Now everybody on my street is dead or has moved away, and I'm afraid to sleep there."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "choice",
@@ -21597,7 +21609,8 @@
       "ruth",
       "Ames's mother died on the way. We buried her at Barstow."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "jump",
@@ -24210,7 +24223,8 @@
       "man",
       "I had a friend in there. Every night he told us what he'd order when he got out. He died last winter, and they buried him behind the hog pen without a name."
      ]
-    ]
+    ],
+    "hush": true
    },
    {
     "type": "dialogue",

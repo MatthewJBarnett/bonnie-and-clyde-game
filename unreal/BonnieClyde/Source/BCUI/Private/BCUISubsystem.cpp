@@ -890,14 +890,53 @@ bool UBCUISubsystem::AreHandsFull() const
 	return Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able;
 }
 
+void UBCUISubsystem::AskChoice()
+{
+	// One page for all questions. The one that was put away waits behind every other: whoever holds E at a till gets the list of the till.
+	const APlayerController* Controller = GetController();
+	FBCUIChoice NewChoice;
+	FBCUIChoice Waiting;
+	bool bWaiting = false;
+	bChoice = VisitProviders([this, Controller, &NewChoice, &Waiting, &bWaiting](IBCUIProvider& Provider)
+	{
+		FBCUIChoice One;
+		if (!Provider.GetUIChoice(Controller, One))
+		{
+			return false;
+		}
+		if (One.Id == ChoicePutAway)
+		{
+			Waiting = MoveTemp(One);
+			bWaiting = true;
+			return false;
+		}
+		NewChoice = MoveTemp(One);
+		return true;
+	});
+	if (!bChoice && bWaiting)
+	{
+		bChoice = true;
+		NewChoice = MoveTemp(Waiting);
+	}
+	else if (!bChoice)
+	{
+		ChoicePutAway = NAME_None;
+	}
+	Choice = MoveTemp(NewChoice);
+}
+
 void UBCUISubsystem::PollPages()
 {
 	const APlayerController* Controller = GetController();
 
-	FBCUIChoice NewChoice;
-	bChoice = VisitProviders([Controller, &NewChoice](IBCUIProvider& Provider) { return Provider.GetUIChoice(Controller, NewChoice); });
-	Choice = MoveTemp(NewChoice);
+	const FName TillList = TEXT("interact");
+	AskChoice();
 	const bool bChoiceOpen = Pages.ContainsByPredicate([](const FOpenPage& Open) { return Open.Page == EBCUIPage::Choice; });
+	if (bChoice && ChoiceShown == TillList && Choice.Id != TillList)
+	{
+		// The other way round: a question of the mission or of an officer takes the page, and the list is over instead of coming back later under somebody's finger.
+		RunAction(TEXT("choice.leave"), TillList);
+	}
 	if (!bChoice)
 	{
 		ChoiceShown = NAME_None;
@@ -918,19 +957,18 @@ void UBCUISubsystem::PollPages()
 				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
 			}
 		}
-		else if (ChoiceShown != Choice.Id || !bChoicePutAway || (ChoiceAgain <= 0.f && !Choice.bAdvice))
+		else if (ChoicePutAway != Choice.Id || (ChoiceAgain <= 0.f && !Choice.bAdvice))
 		{
 			ChoiceShown = Choice.Id;
-			bChoicePutAway = false;
-			ChoiceAgain = 20.f;
+			ChoicePutAway = NAME_None;
 			OpenPage(EBCUIPage::Choice);
 		}
 	}
 	else if (bChoiceOpen)
 	{
 		ChoiceShown = Choice.Id;
-		ChoiceAgain = 20.f;
-		bChoicePutAway = false;
+		// Fetched back by hand from the pause page.
+		ChoicePutAway = ChoicePutAway == Choice.Id ? FName() : ChoicePutAway;
 	}
 	else if (Hud.Custody == EBCCustody::Held)
 	{
@@ -1084,6 +1122,11 @@ void UBCUISubsystem::OpenPage(EBCUIPage Page)
 		CloseDownTo(Already + 1);
 		return;
 	}
+	if (Page == EBCUIPage::Choice)
+	{
+		// Whoever opens it has just got a question, and the page must not begin with an older one.
+		AskChoice();
+	}
 	if (UBCPageWidget* Widget = Layout->PushPage(Page))
 	{
 		FOpenPage& Open = Pages.AddDefaulted_GetRef();
@@ -1206,8 +1249,11 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 			Life->RequestEndTalk();
 		}
 		RunAction(TEXT("choice.leave"), Choice.Id);
-		ChoiceAgain = 20.f;
-		bChoicePutAway = true;
+		if (Choice.Id != TEXT("interact"))
+		{
+			ChoiceAgain = 20.f;
+			ChoicePutAway = Choice.Id;
+		}
 		break;
 	case EBCUIPage::Briefing:
 		RunAction(TEXT("mission.decline"), Mission.Id);
@@ -1286,6 +1332,7 @@ void UBCUISubsystem::ShowToast(const FString& Text, EBCUITone Tone, FName Icon, 
 	{
 		return;
 	}
+	LastToast = Text;
 	if (Notes.IsValid())
 	{
 		Notes->Remember(TEXT("message: ") + Text);
@@ -2253,7 +2300,10 @@ void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date)
 		DayShown = Day;
 		return;
 	}
-	if (Curtain > 0.f || Hud.bHidden || Hud.TitleLife > 0.f || !Pages.IsEmpty())
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(World);
+	const APawn* Me = GetPerson();
+	// Nor over a death: "3 weeks later" can wait a minute.
+	if (Curtain > 0.f || Hud.bHidden || Hud.TitleLife > 0.f || !Pages.IsEmpty() || (Missions && Me && Missions->IsHushed(Me->GetActorLocation())))
 	{
 		// When there is nothing in front of it. The title of a chapter says the date itself.
 		if (Hud.TitleLife > 0.f && Hud.TitleSub == Date)

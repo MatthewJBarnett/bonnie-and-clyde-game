@@ -153,7 +153,8 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
         warn('could not import ' + path)
         return False
     if not only_animation:
-        path = prepared(path, folder, cast)
+        with keep.timed('preparing the file'):
+            path = prepared(path, folder, cast)
     if run_import(path, folder, pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default')):
         keep.later_folder(folder)
         note(marker, stamp)
@@ -163,6 +164,11 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
 
 
 def run_import(path, folder, pipe):
+    with keep.timed('Unreal reads the file'):
+        return _run_import(path, folder, pipe)
+
+
+def _run_import(path, folder, pipe):
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
     data = unreal.InterchangeManager.create_source_data(path)
     parameters = unreal.ImportAssetParameters()
@@ -991,7 +997,7 @@ def build_body(person, folder, anim_set, masters, who):
 
 
 # So many people are finished together: their pictures are compressed side by side, and then all is written.
-GROUP = 6
+GROUP = 6 if keep.MOST > 1 else 1
 # Who is in the missions that everybody plays first.
 FIRST_MISSIONS = ('gv_opening', 'bk_grapevine', 'st_01_hot_chocolate')
 
@@ -1060,11 +1066,12 @@ def _build(first):
     order = sorted(undressed, key=lambda person: (person not in cast, person not in ai.LOOKS))
     order = [person for person in ([next(iter(everybody))] if everybody and skeleton is None else []) + ['default'] if person in undressed] + order
     order = list(dict.fromkeys(order))
-    far, made = keep.Progress('People', len(order)), 0
-    for number, person in enumerate(order, 1):
-        folder, files = ROOT + '/' + person, everybody[person]
+    def make(person, files, new_file):
+        """1 when the person is ready. Nothing of what is written down counts before it is on the disk."""
+        nonlocal skeleton
+        folder = ROOT + '/' + person
         try:
-            if person in fresh:
+            if new_file:
                 forget_old(files, folder)
                 for path in files:
                     import_file(path, folder, skeleton, cast=person in cast)
@@ -1073,19 +1080,40 @@ def _build(first):
                     if meshes:
                         skeleton = meshes[0].get_editor_property('skeleton')
             STAMPS.pop('dressed|' + person, None)
-            if build_body(person, folder, shared, masters, {'id': person, 'files': files, 'cast': person in cast}):
-                made += 1
+            with keep.timed('clothes, materials and lighter versions'):
+                body = build_body(person, folder, shared, masters, {'id': person, 'files': files, 'cast': person in cast})
+            if body:
                 note('dressed|' + person, look)
             # Everything the importer made: skeletons, physics assets, textures and untouched materials too. Without them people have no skeleton after a restart.
             keep.later_folder(folder)
+            # The list itself goes to the disk in the same moment as what it speaks of: after a break only this one group is made again.
+            keep.after(save_stamps)
+            return 1 if body else 0
         except Exception as error:  # noqa: BLE001  one person must not cost all the others their bodies
             unreal.log_error('characters: %s: %s' % (person, error))
-        if number % GROUP == 0:
-            keep.flush()
-            save_stamps()
-            unreal.SystemLibrary.collect_garbage()
-        far.step()
+            return 0
+
+    # Minutes go by the size of the files: one of the ten is as much as four people of the town. Who is only dressed again is little.
+    size = lambda path: sum(os.path.getsize(one) for one in [path] + list(ready_levels(path))) / 1e6
+    far, made = keep.Progress('People', len(order), [10. + (sum(map(size, everybody[person])) if person in fresh else 0.) for person in order]), 0
+    log('%d of %d people are to be made: %d from new files, %d only dressed again' % (len(order), len(everybody), len(fresh), len(set(order) - fresh)))
+    keep.spent()
+    start = time.time()
+    # Without a bar of its own the bar of Unreal stood still for an hour.
+    with unreal.ScopedSlowTask(max(len(order), 1), 'People') as bar:
+        for number, person in enumerate(order, 1):
+            bar.enter_progress_frame(1, far.text() + '. Now: ' + person)
+            made += make(person, everybody[person], person in fresh)
+            if number % GROUP == 0:
+                keep.flush()
+                save_stamps()
+                with keep.timed('clearing memory'):
+                    unreal.SystemLibrary.collect_garbage()
+            far.step()
     keep.flush()
+    save_stamps()
+    if order:
+        log('%d people in %.0f s, %.1f s each: %s' % (len(order), time.time() - start, (time.time() - start) / len(order), keep.spent()))
 
     clips, new = ROOT + '/Clips', 0
     todo = []

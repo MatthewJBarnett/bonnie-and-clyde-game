@@ -1464,6 +1464,12 @@ namespace
 		virtual void Refresh(float DeltaTime) override
 		{
 			const FBCUIChoice& Now = UI()->GetChoice();
+			DeafFor = FMath::Max(0.f, DeafFor - DeltaTime);
+			if (UI()->HasChoice() && Now.Id != Choice.Id && !Choice.Id.IsNone())
+			{
+				// Another question in the same place: a key that was meant for the last one does not answer it.
+				DeafFor = 0.6f;
+			}
 			if (UI()->HasChoice() && (Now.Id != Choice.Id || Now.Revision != Choice.Revision || Now.Votes != Choice.Votes || Now.bCanAnswer != Choice.bCanAnswer))
 			{
 				if (Now.Id != Choice.Id || Now.Revision != Choice.Revision)
@@ -1532,13 +1538,14 @@ namespace
 	private:
 		void Pick(int32 Index)
 		{
-			if (Choice.bCanAnswer && Choice.Options.IsValidIndex(Index))
+			if (DeafFor <= 0.f && Choice.bCanAnswer && Choice.Options.IsValidIndex(Index))
 			{
 				UI()->RunAction(TEXT("choice.pick"), Choice.Id, Index);
 			}
 		}
 
 		FBCUIChoice Choice;
+		float DeafFor = 0.f;
 	};
 
 	/** What came of it: one line after another, on black. */

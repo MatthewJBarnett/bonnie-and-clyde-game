@@ -32,7 +32,16 @@ class Camera:
         r, u, d = s.raw(x, y, z); m = max(d, 1); return r / m * s.focal / 12.445, u / m * s.focal / 7, d
 
 
-def judge(W, cam, who, pos, facing, talk):
+def in_car(cars, a, b):
+    """The key of a parked car of the mission between two points, or None."""
+    for k, x, y, z, c, s in cars:
+        for n in range(41):
+            p = [a[i] + (b[i] - a[i]) * n / 40 for i in range(3)]; dx, dy = p[0] - x, p[1] - y; u, v, h = abs(dx * c + dy * s), abs(dy * c - dx * s), p[2] - z
+            if h < 90 and u < 215 and v < 85 or h < 168 and u < 115 and v < 77: return k
+    return None
+
+
+def judge(W, cam, who, pos, facing, talk, cars=()):
     """What is wrong with one speaker in one picture: (points, words)."""
     q = pos[who]; z = level(W, q)
     for tall in (155, 190):
@@ -43,6 +52,8 @@ def judge(W, cam, who, pos, facing, talk):
         if (top[1] - foot[1]) / 2 < .1: return 5, f'is {(top[1] - foot[1]) * 50:.0f} hundredths of the picture high'
     share, what = W.clear(q, z + 160, cam.p[:2], cam.p[2])
     if share < .92 and what: return 8, f'is hidden by {what}'
+    car = in_car(cars, (q.x, q.y, z + 158), cam.p)
+    if car: return 8, f'is hidden by the car {car}'
     f = facing.get(who)
     if f:
         a, b = (f[0] - q.x, f[1] - q.y), (cam.p[0] - q.x, cam.p[1] - q.y); c = (a[0] * b[0] + a[1] * b[1]) / max(1, math.hypot(*a) * math.hypot(*b))
@@ -71,6 +82,10 @@ class Scene:
                 s.spawn[q['key']] = ever[q['key']] = (q, n)
                 for k in range(q.get('count') or 0): s.spawn[f"{q['key']}_{k}"] = (q, n)
             if n < i and x.get('key') in s.spawn and x['type'] in ('escort', 'follow', 'chase', 'rescue'): s.spawn.pop(x['key'], None)
+        s.cars = []; gone = {k for x in m['stages'][:i + 1] for k in x.get('remove') or []}
+        for k, (q, n) in s.spawn.items():
+            o = actors.get(k)
+            if q['type'] == 'vehicle' and o and k not in gone and q.get('behavior') != 'drive' and not any(x.get('vehicle') == k or x.get('key') == k for x in m['stages'][n:i]): a = math.pi - q['heading'] if isinstance(q.get('heading'), (int, float)) else 0; s.cars.append((k, o.x, o.y, level(W, o), math.cos(a), math.sin(a)))
         a0 = rows[0][3]['cam'].get('at'); s.first = mp.resolve(W, a0, actors) if not (isinstance(a0, dict) and a0.get('spawn')) else None; s.first = s.first or here
         s.vehicle = any(isinstance(p, dict) and p.get('spawn') in s.spawn and s.spawn[p['spawn']][0]['type'] == 'vehicle' for r in rows for p in (r[3]['cam'].get('at'), r[3]['cam'].get('look')))
         s.pos = {}; s.facing = {}; s.free = []; s.talk = []; s.look = []; s.seated = seated(m['stages'], i)
@@ -112,7 +127,7 @@ class Scene:
             if cam is None: return 0, []
             words = [f'{cam.wall} is in the way'] if cam.share < .6 else []; points = 9 * len(words)
             for w in who:
-                p, t = judge(s.W, cam, w, s.pos, s.facing, s.talk); points += p
+                p, t = judge(s.W, cam, w, s.pos, s.facing, s.talk, s.cars); points += p
                 if p: words.append(f'{w} {t}')
             if points > worst[0]: worst = (points, words)
         return worst

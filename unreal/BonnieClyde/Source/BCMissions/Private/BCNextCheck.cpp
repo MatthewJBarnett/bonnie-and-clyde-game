@@ -3,6 +3,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCMissionWorld.h"
 #include "BCMoveStrip.h"
@@ -11,6 +12,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "EnhancedPlayerInput.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
@@ -20,6 +22,8 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
 #include "InputKeyEventArgs.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
@@ -31,6 +35,7 @@
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Kismet/GameplayStatics.h"
 #include "Layout/Children.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -150,7 +155,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 200.0;
 	}
-	return Step == TEXT("opening") || Step == TEXT("moves") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
+	return Step == TEXT("opening") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course
@@ -275,6 +280,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (!Me())
 	{
 		return EResult::Going;
+	}
+	if (Step == TEXT("keys"))
+	{
+		return Keys();
 	}
 	if (Step == TEXT("walk"))
 	{
@@ -1205,6 +1214,342 @@ FBCNextCheck::EResult FBCNextCheck::Load()
 			Note = FString::Printf(TEXT("the saved game opens with $%.2f (saved with $47.11), %s"), Money / 100.0, InScene() ? TEXT("but the opening plays again") : TEXT("without the opening"));
 			return bSame && !InScene() ? EResult::Yes : EResult::No;
 		}
+	}
+	return EResult::Going;
+}
+
+bool FBCNextCheck::WasTold(const TCHAR* Words) const
+{
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	return Screen && Screen->GetLastToast().Contains(Words);
+}
+
+FBCNextCheck::EResult FBCNextCheck::Keys()
+{
+	UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
+	UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+	IBCLawInterface* Law = IBCLawInterface::Get(World());
+	IBCAIService* People = IBCAIService::Get(World());
+	ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
+	if (!Screen || !Online || !Things || !Vehicles || !Law || !People || !Mine)
+	{
+		Note = TEXT("a module does not answer");
+		return EResult::Going;
+	}
+	const IBCVehicleInterface* Ride = Cast<IBCVehicleInterface>(Car.Get());
+
+	// 0 to 3: a tap where only holding does something
+	if (Part == 0)
+	{
+		Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
+		if (IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me()))
+		{
+			Arms->SetHolstered(true);
+		}
+		if (const FBCPlace* Place = Things->FindPlace(BCNextCheck::Store))
+		{
+			const FVector Door = Place->GetDoorLocation();
+			Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 900.0, Door);
+		}
+		Car = nullptr;
+		Next();
+	}
+	else if (Part == 1 && T() > 1.0)
+	{
+		From = Me()->GetActorLocation() + FRotator(0.0, Player()->GetControlRotation().Yaw, 0.0).Vector() * 110.0;
+		Thing = Things->SpawnPrompt(TEXT("next_check"), FText::FromString(TEXT("Try the key")), From, 1.2f, 260.f, nullptr);
+		Note = TEXT("there is no prompt at a thing to hold E at");
+		Next();
+	}
+	else if (Part == 2)
+	{
+		LookAt(From);
+		const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Player());
+		if (T() > 0.8 && Prompt && Thing.IsValid() && Prompt->GetPrompt().Target.Actor == Thing.Get())
+		{
+			Key(EKeys::E, true);
+			Note = TEXT("a tap at a thing that must be held says nothing");
+			Next();
+		}
+	}
+	else if (Part == 3)
+	{
+		LookAt(From);
+		if (T() > 0.1)
+		{
+			Key(EKeys::E, false);
+		}
+		if (T() > 0.3 && WasTold(TEXT("Hold the key")))
+		{
+			Note = TEXT("holding E does not fill the bar");
+			Next();
+		}
+		else if (T() > 3.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 4)
+	{
+		LookAt(From);
+		Key(EKeys::E, true);
+		const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Player());
+		if (Prompt && Prompt->GetPrompt().Progress > 0.4f)
+		{
+			AllUp();
+			if (Thing.IsValid())
+			{
+				Thing->Destroy();
+			}
+			FVector Where = Me()->GetActorLocation();
+			float Yaw = 0.f;
+			BCMissionWorld::Ground(World(), Where, EBCPlaceSlot::Road, Yaw, true);
+			FBCVehicleSpawn Spawn;
+			Spawn.Model = TEXT("ford_v8_b400");
+			Spawn.Transform = FTransform(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 30.0));
+			Car = Vehicles->SpawnVehicle(Spawn);
+			Note = TEXT("a car cannot be filled with people");
+			Next();
+		}
+		else if (T() > 4.0)
+		{
+			return EResult::No;
+		}
+	}
+
+	// 5 to 9: a full, a moving and a burning car
+	else if (Part >= 5 && Part <= 9 && !Ride)
+	{
+		Note = TEXT("the car is gone");
+		return EResult::No;
+	}
+	else if (Part == 5 && T() > 1.0)
+	{
+		int32 Free = INDEX_NONE;
+		for (int32 Seat = 0; Seat < Ride->GetNumSeats() && Free == INDEX_NONE; ++Seat)
+		{
+			Free = Ride->GetSeatPhase(Seat) == EBCSeatPhase::Free ? Seat : INDEX_NONE;
+		}
+		if (Free != INDEX_NONE)
+		{
+			// One person a frame
+			if (T() > 12.0)
+			{
+				return EResult::No;
+			}
+			FBCAISpawn Spawn;
+			Spawn.Transform = Car->GetActorTransform();
+			Spawn.Transform.AddToTranslation(FVector(0.0, 0.0, 120.0));
+			Spawn.Seed = 100 + Free;
+			if (IBCAIPerson* Guest = Cast<IBCAIPerson>(People->SpawnNPC(Spawn)))
+			{
+				Guest->SetVehicle(Car.Get(), Free);
+			}
+			return EResult::Going;
+		}
+		Vehicles->RequestEnter(Car.Get(), 1);
+		Note = TEXT("a full car does not say why nobody can get in");
+		Next();
+	}
+	else if (Part == 6)
+	{
+		if (WasTold(TEXT("no free seat")))
+		{
+			TArray<FVector> Path;
+			Path.Add(Car->GetActorLocation() + Car->GetActorForwardVector() * 9000.0);
+			Vehicles->DriveAlong(Car.Get(), Path, 1100.f, true, false);
+			Note = TEXT("the car does not drive off");
+			Next();
+		}
+		else if (T() > 3.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 7)
+	{
+		if (Car->GetVelocity().Size() > 450.0)
+		{
+			Vehicles->RequestEnter(Car.Get(), 1);
+			Note = TEXT("a moving car does not say why nobody can get in");
+			Next();
+		}
+		else if (T() > 12.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 8)
+	{
+		if (WasTold(TEXT("too fast")))
+		{
+			Vehicles->StopDriving(Car.Get());
+			Note = TEXT("the car does not burn");
+			Next();
+		}
+		else if (T() > 3.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 9)
+	{
+		FBCVehicleReadout Readout;
+		Ride->GetReadout(Readout);
+		if (WasTold(TEXT("on fire")))
+		{
+			Car->Destroy();
+			Note = TEXT("the game cannot be saved");
+			Next();
+			return EResult::Going;
+		}
+		if (T() > 8.0)
+		{
+			return EResult::No;
+		}
+		if (Readout.bBurning)
+		{
+			Note = TEXT("a burning car does not say why nobody can get in");
+			// Asked once: the server believes only so many a second.
+			if (Count == 0)
+			{
+				Count = 1;
+				Vehicles->RequestEnter(Car.Get(), 1);
+			}
+		}
+		else if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(World()))
+		{
+			FBCDamageInfo Flame;
+			Flame.Amount = 0.1f;
+			Flame.Kind = EBCDamageKind::Fire;
+			Flame.Location = Car->GetActorLocation();
+			Combat->DealDamage(Car.Get(), Flame);
+		}
+	}
+
+	// 10 to 14: a saved game is loaded in the middle of a scene, and then E, Q and Enter
+	else if (Part == 10)
+	{
+		if (!Online->SaveGame())
+		{
+			return T() > 8.0 ? EResult::No : EResult::Going;
+		}
+		GEngine->Exec(World(), TEXT("BC.Mission.Start gv_opening"));
+		Note = TEXT("no scene begins");
+		Next();
+	}
+	else if (Part == 11)
+	{
+		if (!InScene())
+		{
+			return T() > 15.0 ? EResult::No : EResult::Going;
+		}
+		// The keys of the scene are awake a moment after it begins.
+		if (++Count < 60)
+		{
+			return EResult::Going;
+		}
+		TArray<FBCSavedGame> Games;
+		Online->GetSavedGames(Games);
+		Games.Sort([](const FBCSavedGame& A, const FBCSavedGame& B) { return A.SavedAt > B.SavedAt; });
+		if (Games.IsEmpty())
+		{
+			Note = TEXT("there is no saved game to load");
+			return EResult::No;
+		}
+		OldWorld = World();
+		Online->StartGame(Games[0].Id, EBCJoinAccess::Solo);
+		Note = TEXT("the saved game does not open during a scene");
+		Count = 0;
+		Next();
+	}
+	else if (Part == 12)
+	{
+		if (World() != OldWorld.Get() && BCNextCheck::IsOpen(*Online, *World()) && T() > 3.0 && IsReady())
+		{
+			Next();
+		}
+	}
+	else if (Part == 13)
+	{
+		const FKey Buttons[3] = { EKeys::E, EKeys::Q, EKeys::Enter };
+		static const TCHAR* const Names[3] = { TEXT("E"), TEXT("Q"), TEXT("Enter") };
+		const FName Actions[3] = { BCInput::Interact, BCInput::Cover, BCInput::Fire };
+		if (Count >= 3)
+		{
+			Note = TEXT("nobody comes to arrest somebody who has the hands up");
+			Next();
+			return EResult::Going;
+		}
+		Key(Buttons[Count], true);
+		const UBCInputSubsystem* Inputs = UBCInputSubsystem::Get(World());
+		const UInputAction* Action = Inputs ? Inputs->GetAction(Actions[Count]) : nullptr;
+		const UEnhancedPlayerInput* Hands = Cast<UEnhancedPlayerInput>(Player()->PlayerInput);
+		if (Action && Hands && Hands->GetActionValue(Action).IsNonZero())
+		{
+			AllUp();
+			++Count;
+			PartSince = FPlatformTime::Seconds();
+		}
+		else if (T() > 1.5)
+		{
+			AllUp();
+			Note = FString::Printf(TEXT("after loading during a scene %s is dead"), Names[Count]);
+			return EResult::No;
+		}
+	}
+
+	// 14 to 17: an officer asks while the map is open, and somebody else closes his question
+	else if (Part == 14)
+	{
+		Law->SetSuppressed(BCNextCheck::LawReason, false, Mine);
+		Law->SetHeat(Mine, 1.6f);
+		Law->SpawnPolice(TEXT("deputy"), Me()->GetActorLocation(), 1);
+		Next();
+	}
+	else if (Part == 15)
+	{
+		if (T() > 2.0)
+		{
+			Key(EKeys::U, T() < 2.3);
+		}
+		if (T() > 2.6)
+		{
+			Screen->OpenPage(EBCUIPage::Map);
+			Next();
+		}
+	}
+	else if (Part == 16)
+	{
+		// Alone the map stops the game. With friends it does not, and there this happens.
+		UGameplayStatics::SetGamePaused(World(), false);
+		if (Law->GetCustody(Mine) != EBCCustody::Held)
+		{
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		Note = TEXT("the question of the officer stays under the map");
+		if (Screen->GetPage() == EBCUIPage::Choice)
+		{
+			Screen->ClosePage(EBCUIPage::Choice);
+			Note = TEXT("a question that somebody else has closed does not come back at once");
+			Next();
+		}
+		else if (T() > 2.0)
+		{
+			return EResult::No;
+		}
+	}
+	else if (Part == 17 && T() > 0.5)
+	{
+		if (Screen->GetPage() == EBCUIPage::Choice)
+		{
+			Note = FString::Printf(TEXT("a tap, three shut cars, a load during a scene and an officer over the map: every key answers (%.0f s)"), FPlatformTime::Seconds() - StepSince);
+			return EResult::Yes;
+		}
+		return T() > 1.5 ? EResult::No : EResult::Going;
 	}
 	return EResult::Going;
 }

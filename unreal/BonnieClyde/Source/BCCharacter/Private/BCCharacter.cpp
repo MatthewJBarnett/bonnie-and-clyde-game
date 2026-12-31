@@ -480,7 +480,13 @@ void ABCCharacter::WatchCondition()
 	{
 		Down = FBCDownRep();
 		Down.Start = Now;
-		Down.End = Now + UBCCharacterSettings::Get().BleedOutSeconds;
+		// Alone nobody can come and help: then it is a short wait.
+		int32 Helpers = 0;
+		for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
+		{
+			Helpers += *It != this && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
+		}
+		Down.End = Now + (Helpers > 0 ? UBCCharacterSettings::Get().BleedOutSeconds : FMath::Min(10.f, UBCCharacterSettings::Get().BleedOutSeconds));
 		SetEmotion(EBCEmotion::Pain);
 		ResetHelpless();
 		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
@@ -701,7 +707,7 @@ float ABCCharacter::GetBleedOutFraction() const
 		return 1.f;
 	}
 	const float Now = Down.Reviver ? Down.ReviveStart : GetServerTime();
-	return FMath::Clamp((Down.End - Now) / FMath::Max(1.f, UBCCharacterSettings::Get().BleedOutSeconds), 0.f, 1.f);
+	return FMath::Clamp((Down.End - Now) / FMath::Max(1.f, Down.End - Down.Start), 0.f, 1.f);
 }
 
 float ABCCharacter::GetReviveFraction() const

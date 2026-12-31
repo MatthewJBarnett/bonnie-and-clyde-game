@@ -40,6 +40,8 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 - **Input** comes from `UBCInputSubsystem`: Throttle, Brake, Steer, Handbrake, Horn, Headlights, Engine, ExitVehicle, ChangeSeat. The player controller owns the mapping contexts.
 - **"Floor It"**: `Boost(1.35f, 1.25f, 8.f)` on the server.
 
+- **People and cars** (written, not compiled): the body of the car ignores people; `TickPeople` does everything, on the server, in every frame, also for a guest's car. It looks along the way since the last frame and that of the next, and makes passers-by real 0.4 s ahead. Below 2.6 m/s and along the flanks people are pushed out (`MakeWay`). Above that they are thrown with 0.92 of the car's speed (`IBCAIPerson::KnockDown`, for players `IBCCharacterInterface::KnockDown`), hurt by the speed, and get up if they live. The car loses the momentum of 70 kg (not a guest's car, whose own machine drives it) and gets a dent from 5 m/s. People see a car late or early (`UBCBrainComponent::SeeCar`): 0.18 to 0.95 s until they move, 12 to 24 % freeze, nobody is faster than 5.2 m/s. Cars of the traffic that are only pictures hit nobody. Test: `Scripts/check_next.sh runover`.
+
 ### Events
 `Config/Tags/vehicles.ini`. `BC.Event.Vehicle.*` and `BC.Event.Train.*` are raised on the server only, except `Train.Whistle`. `BC.Event.VehicleFX.*` are raised on every machine, for sound and for heads that turn (`VehicleFX.Horn`; `Vehicle.Horn` is the server's). Engine, horn, siren and skid sounds should read `GetReadout` each frame, which also works for late joiners.
 

@@ -587,7 +587,7 @@ ABCNPCCharacter* UBCPeopleSubsystem::SpawnFromCrowd(const FBCAISpawn& Spawn, int
 	{
 		Brain->Start(Spawn);
 	}
-	if (CrowdPerson == INDEX_NONE)
+	if (CrowdPerson == INDEX_NONE && !bWithCar)
 	{
 		BCSight::FAsk Ask;
 		Ask.Ignore = Person;
@@ -797,7 +797,9 @@ void UBCPeopleSubsystem::Tidy()
 			if ((bCalm && Nearest > Settings.DemoteRadius * UBCAISettings::GetFullRadius()) || Nearest > 11000.0 || (Brain && Brain->HasGoneInside()))
 			{
 				// A passer-by who walks on from the same spot in the same clothes is no change that anybody sees. All others stay real until nobody looks.
-				if ((bCalm && Crowd->CanHandOver(Person)) || !IsSeen(Person))
+				const IBCCombatantInterface* Body = Person->GetCombatant();
+				const bool bWhole = !Body || Body->GetHealth() > Body->GetMaxHealth() * 0.99f;
+				if ((bCalm && bWhole && Crowd->CanHandOver(Person)) || !IsSeen(Person))
 				{
 					Leaving.Add(Person);
 				}

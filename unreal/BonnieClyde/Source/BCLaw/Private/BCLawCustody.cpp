@@ -540,6 +540,15 @@ void FBCLawCustody::WalkOut(FBCOutlaw& Outlaw, bool bEscaped, const FString& Wor
 		{
 			Law.FindGround(Street);
 		}
+		const FBCPlace* Home = Houses && BCTestMap::IsTownGame(Law.GetWorld()) ? Houses->FindPlace(TEXT("grapevine_store")) : nullptr;
+		if (Home)
+		{
+			// The small game goes on in its town, and the police station is far outside of it.
+			const FVector Out = Home->Transform.GetUnitAxis(EAxis::X);
+			Street = Home->GetDoorLocation() + Out * 260.0;
+			Yaw = Out.Rotation().Yaw;
+			Law.Say(FString(), TEXT("The police drove you back to Grapevine."), Outlaw.Id);
+		}
 		Move(Outlaw, Street, Yaw);
 	}
 	else

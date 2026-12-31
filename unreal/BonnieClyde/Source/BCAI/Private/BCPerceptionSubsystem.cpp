@@ -407,6 +407,10 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 		{
 			Brain->OnHurt(Event.Instigator, Event.Amount * 4.f);
 		}
+		// Who sees or hears it gets a fright. The crime itself is told by the law.
+		Stimulus.Type = EBCAIStimulus::Body;
+		Stimulus.Radius = FMath::Clamp(Event.Amount * 220.f, 900.f, 2600.f);
+		ReportStimulus(Stimulus);
 	}
 }
 

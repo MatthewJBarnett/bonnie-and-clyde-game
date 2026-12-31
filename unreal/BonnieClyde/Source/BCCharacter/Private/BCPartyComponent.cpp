@@ -10,6 +10,7 @@
 #include "BCLog.h"
 #include "BCPartnerController.h"
 #include "BCPlayerController.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -490,7 +491,12 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 	else if (Data)
 	{
 		const FBCLocation* Best = nullptr;
-		if (bCustody)
+		if (BCTestMap::IsTownGame(GetWorld()))
+		{
+			// The small game stays in its town. The next hospital is a walk of twenty minutes away.
+			Best = Data->FindLocation(TEXT("grapevine_store"));
+		}
+		else if (bCustody)
 		{
 			Best = Data->FindNearestLocation(Place, TEXT("police"));
 		}

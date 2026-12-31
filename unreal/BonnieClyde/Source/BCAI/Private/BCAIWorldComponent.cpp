@@ -9,6 +9,7 @@
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "BCTrafficSubsystem.h"
+#include "BCSight.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
@@ -450,7 +451,16 @@ void UBCAIWorldComponent::CloseRoad(const FVector& Position, float Radius, float
 APawn* UBCAIWorldComponent::SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver)
 {
 	UBCTrafficSubsystem* Traffic = GetWorld()->GetSubsystem<UBCTrafficSubsystem>();
-	return Traffic ? Traffic->SpawnDrivenVehicle(Model, Transform, Driver) : nullptr;
+	APawn* Car = Traffic ? Traffic->SpawnDrivenVehicle(Model, Transform, Driver) : nullptr;
+	if (Car)
+	{
+		BCSight::FAsk Ask;
+		Ask.Radius = 200.0;
+		Ask.Height = 160.0;
+		Ask.Ignore = Car;
+		BCSight::Note(GetWorld(), *FString::Printf(TEXT("car (%s)"), *Model.ToString()), Transform.GetLocation(), true, Ask);
+	}
+	return Car;
 }
 
 bool UBCAIWorldComponent::DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren)

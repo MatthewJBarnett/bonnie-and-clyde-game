@@ -1298,7 +1298,10 @@ APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Tr
 	}
 	FBCAISpawn PersonSpawn = Driver;
 	PersonSpawn.Transform = FTransform(Transform.GetRotation(), Transform.GetLocation() - Transform.GetUnitAxis(EAxis::Y) * 260.0);
+	// Whether the car may appear here is asked for the car.
+	People->bWithCar = true;
 	ABCNPCCharacter* Person = People->Spawn(PersonSpawn);
+	People->bWithCar = false;
 	if (!Person)
 	{
 		Vehicle->Destroy();
@@ -1309,12 +1312,6 @@ APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Tr
 	{
 		Car->SetEngineOn(true);
 	}
-	BCSight::FAsk Ask;
-	Ask.Radius = 200.0;
-	Ask.Height = 160.0;
-	Ask.Ignore = Vehicle;
-	Ask.IgnoreToo = Person;
-	BCSight::Note(GetWorld(), TEXT("car with a driver"), Transform.GetLocation(), true, Ask);
 	FDriver& Entry = Drivers.AddDefaulted_GetRef();
 	Entry.Vehicle = Vehicle;
 	Entry.Person = Person;

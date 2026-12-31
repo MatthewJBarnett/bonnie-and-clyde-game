@@ -58,7 +58,6 @@ void UBCVehicleHullComponent::SetBoxes(const FBox& Chassis, const FBox& Cabin)
 		// Along a wall the body slides, whatever the wall is made of. With the engine's 0.7 and a bounce of 0.3 every wall and every other car held it fast or threw it back.
 		Smooth = NewObject<UPhysicalMaterial>(this, NAME_None, RF_Transient);
 		Smooth->Friction = 0.25f;
-		Smooth->StaticFriction = 0.25f;
 		Smooth->Restitution = 0.05f;
 		Smooth->bOverrideFrictionCombineMode = true;
 		Smooth->FrictionCombineMode = EFrictionCombineMode::Min;

@@ -362,6 +362,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 17:36 UTC, from local: **`next-app-3` = `9f36cb9162` compiles: editor 0 errors, game 0 errors (2 old warnings of the engine).** Taken as the last commit of the third state. The import of `3ee0134472` runs on and is not repeated. Then in this order: hud, intro, talk, store page (pointer, arrows, E), rob, fear, shoot, mug, jack, job2, runover, arrest, shot, save and load, bank; each in a fresh game. Then the app. Then `queue`, `both`, `sixty` and `hitches`, as you wrote at 17:50.
 - 31 Dec 2026 17:26 UTC, from local: **the import of the third state runs since 17:27 UTC from `next-app-3` = `3ee0134472`** (about an hour; `FOR=grapevine Scripts/second_mac.sh`, so it is **the short import**, the same as on the owner's Mac, on top of the one of the second state). The commit you announce for 17:55 comes after it: I compile it at once, and start the import once more for what it changes.
   - **Speed of the second state, whole texts in `docs/unreal/speed_app2/`** (noon, Main Street, nothing else running, M5 Max):
 

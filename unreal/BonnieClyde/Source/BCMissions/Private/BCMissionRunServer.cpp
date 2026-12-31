@@ -986,13 +986,13 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 
 void ABCMissionRun::WarnBehind(FName Key, bool bFar, float Left)
 {
-	if (bFar == (Behind == Key))
+	if (bFar == (LeftBehind == Key))
 	{
 		return;
 	}
 	if (bFar)
 	{
-		Behind = Key;
+		LeftBehind = Key;
 		BehindUntil = GetServerTime() + Left;
 		if (!Markers.ContainsByPredicate([Key](const FBCMissionMarker& Marker) { return Marker.Key == Key; }))
 		{
@@ -1002,7 +1002,7 @@ void ABCMissionRun::WarnBehind(FName Key, bool bFar, float Left)
 	}
 	else
 	{
-		Behind = NAME_None;
+		LeftBehind = NAME_None;
 		BehindUntil = 0.f;
 		if (bBehindMarked)
 		{

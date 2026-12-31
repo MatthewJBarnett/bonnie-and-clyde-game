@@ -1,6 +1,7 @@
 // ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
 #include "BCVehicle.h"
 
+#include "BCFall.h"
 #include "BCTestMap.h"
 #include "BCGameFramework.h"
 
@@ -1236,11 +1237,11 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		const float Lies = FMath::Clamp(1.2f + Meters * 0.2f, 1.5f, 6.f);
 		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
 		{
-			Body->KnockDown(Throw, FMath::Min(Lies, 4.f));
+			Body->KnockDownAt(Throw, FMath::Min(Lies, 4.f), Person->GetActorLocation() - FVector(0.0, 0.0, 40.0), EBCFallHow::Car);
 		}
 		else if (Townsman)
 		{
-			Townsman->KnockDown(Throw, Lies);
+			Townsman->KnockDownAt(Throw, Lies, Person->GetActorLocation() - FVector(0.0, 0.0, 40.0), EBCFallHow::Car);
 		}
 		if (Mode == EBCVehicleMode::Simulate)
 		{

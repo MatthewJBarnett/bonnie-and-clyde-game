@@ -128,6 +128,8 @@ private:
 	/** Measured on the way, for docs/unreal/tuning.md: seconds, centimetres, degrees. */
 	double Measured[4] = { 0.0, 0.0, 0.0, 0.0 };
 	FRotator Sight = FRotator::ZeroRotator;
+	/** Step runover: falls that had come to rest before this one. */
+	int32 RunFalls = 0;
 	/** Step talk. */
 	int32 TalkKind = 0;
 	int32 TalkTimes = 0;

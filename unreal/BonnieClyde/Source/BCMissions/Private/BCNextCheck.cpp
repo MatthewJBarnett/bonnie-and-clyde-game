@@ -6,6 +6,7 @@
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCMissionWorld.h"
+#include "BCFall.h"
 #include "BCReady.h"
 #include "BCMoveStrip.h"
 #include "Engine/Engine.h"
@@ -1039,6 +1040,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
 		Hull->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
 		bRunHit = bRunInside = false;
+		RunFalls = BCFall::GetLast().Falls;
 		Measured[0] = Measured[1] = 0.0;
 		if (MaxFPS)
 		{
@@ -1101,7 +1103,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 				Measured[1] = FMath::Max(Measured[1], Person->GetVelocity().Size2D());
 			}
 		}
-		if (T() > 1400.0 / Speed + 2.0)
+		if (T() > 1400.0 / Speed + 5.0)
 		{
 			const FString Who = FString::Printf(TEXT("%s at %.0f km/h: "), BCNextCheck::RunKinds[Kind], Speed * 0.036);
 			if (Kind == 3 && !Clerk.IsValid())
@@ -1116,13 +1118,23 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			{
 				RunFaults += Who + FString::Printf(TEXT("jumped aside at %.1f m/s; "), Measured[1] * 0.01);
 			}
+			// Fallen by physics, and still again within four seconds.
+			const FBCFallReport& Last = BCFall::GetLast();
+			if (bRunHit && FApp::CanEverRender() && Last.Falls == RunFalls)
+			{
+				RunFaults += Who + TEXT("does not come to rest; ");
+			}
+			else if (bRunHit && Last.RestAfter > 4.0)
+			{
+				RunFaults += Who + FString::Printf(TEXT("came to rest only after %.1f s; "), Last.RestAfter);
+			}
 			if (bRunHit && Speed > 1000.0 && Measured[0] < 150.0)
 			{
 				RunFaults += Who + FString::Printf(TEXT("thrown only %.1f m; "), Measured[0] * 0.01);
 			}
 			Before += bRunHit ? 1 : 0;
 			Measured[2] += bRunHit ? 0.0 : 1.0;
-			Write(FString::Printf(TEXT("  %s%s, thrown %.1f m, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), Measured[0] * 0.01, Measured[1] * 0.01));
+			Write(FString::Printf(TEXT("  %s%s, thrown %.1f m, at rest after %.1f s, fastest before that %.1f m/s"), *Who, bRunHit ? TEXT("run over") : TEXT("got away"), Measured[0] * 0.01, Last.Falls == RunFalls ? -1.0 : Last.RestAfter, Measured[1] * 0.01));
 			Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
 			if (Kind != 3 && Clerk.IsValid())
 			{

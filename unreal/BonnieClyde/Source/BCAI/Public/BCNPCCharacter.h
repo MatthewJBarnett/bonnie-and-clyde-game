@@ -1,5 +1,6 @@
 #pragma once
 
+#include "BCFall.h"
 #include "BCAITypes.h"
 #include "GameFramework/Character.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -275,7 +276,7 @@ private:
 	FVector LastBlow = FVector::ZeroVector;
 	double LastBlowTime = -100.0;
 	double RagdollSince = 0.0;
-	FBCFallState Fall;
+	FBCFallState FallState;
 	EBCBodyPart LastPart = EBCBodyPart::Torso;
 	double NextLift = 0.0;
 	float ActionClipUntil = 0.f;

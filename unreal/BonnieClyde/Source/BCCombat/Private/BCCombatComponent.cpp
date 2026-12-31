@@ -2,6 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "BCFall.h"
 #include "BCAbilitySystemComponent.h"
 #include "BCAttributeSet.h"
 #include "BCCombatAbilities.h"
@@ -1736,7 +1737,7 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 			const bool bClose = Info.Kind == EBCDamageKind::Pellet && Info.Distance < 700.f && Amount > 35.f;
 			if (bClose || (bOrdinary && Before > GetMaxHealth() * 0.95f && Amount > 12.f && (Info.Part == EBCBodyPart::Torso || Info.Part == EBCBodyPart::Leg)))
 			{
-				Struck->KnockDown(Info.Direction * (bClose ? 260.0 : 90.0), bClose ? 2.5f : 1.8f);
+				Struck->KnockDownAt(Info.Direction * (bClose ? 260.0 : 90.0), bClose ? 2.5f : 1.8f, Info.Location, EBCFallHow::Bullet);
 			}
 		}
 	}
@@ -1744,7 +1745,11 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	{
 		if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(GetOwner()))
 		{
-			Person->KnockDown((Info.Direction + FVector(0.0, 0.0, 0.5)) * FMath::Min(Info.Amount, 200.f) * 180.0, 2.2f);
+			Person->KnockDownAt((Info.Direction + FVector(0.0, 0.0, 0.5)) * FMath::Min(Info.Amount, 200.f) * 3.0, 2.2f, Info.Location, EBCFallHow::Blast);
+		}
+		else if (IBCAIPerson* Near = Cast<IBCAIPerson>(GetOwner()))
+		{
+			Near->KnockDownAt((Info.Direction + FVector(0.0, 0.0, 0.5)) * FMath::Min(Info.Amount, 200.f) * 3.0, 2.2f, Info.Location, EBCFallHow::Blast);
 		}
 	}
 

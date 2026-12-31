@@ -31,12 +31,15 @@ def sheet(tiles, path, size=256):
 
 def flame_slice(seed, frames=64, over=16, sub=4, w=192, h=360):
     g = Gas(w, h, seed, 2.3); fuel = np.zeros((h, w), F); got = []; r = g.r; ph = r.uniform(0, 6.28, 8); wide = r.uniform(.17, .23); mid = w / 2 + r.uniform(-14, 14)
+    # Eddies and thin places that go up with the gas: they bend the tongues and tear them.
+    noise = lambda k: (lambda q: (q / q.std()).astype(F))(gaussian_filter(r.normal(size=(2 * h, w)), k, mode='wrap')); eddy = noise(9) * 9 + noise(4.5) * 2.6; ex, ey = np.gradient(eddy, axis=0), -np.gradient(eddy, axis=1); thin = noise((9, 3)) * .6 + noise((4, 1.8)) * .4; cut = lambda q, at: np.roll(q, int(at), 0)[:h]
     for n in range(170 + (frames + over) * sub):
         t = n / sub
         # The bed of the fire: hot patches that wander, now one is strong and now another.
         x = (g.X[0] - mid) / (w * wide); bed = np.exp(-x ** 4) * (.55 + .45 * np.sin(x * 4.1 + ph[0] + .21 * t) * np.sin(x * 2.3 + ph[1] - .13 * t)) * (.8 + .2 * np.sin(ph[2] + .37 * t))
         src = bed[None] * np.exp(-((g.Y - 9) / 6) ** 2); fuel = np.maximum(fuel, src.astype(F)); g.u += (src * (np.sin(ph[3] + .5 * t + x * 3)) * .22).astype(F)
-        hot = smooth(.05, .6, fuel); fuel, = g.step([fuel], .066 * hot * (.6 + .8 * smooth(.2, .9, fuel)), .07); fuel = np.clip(fuel - (.0098 + .012 * (1 - hot)), 0, 1)
+        up = n * 3.1; push = .085 * smooth(6, 60, g.Y); g.u += (push * cut(ex, up)).astype(F); g.v += (push * cut(ey, up)).astype(F); hole = 1 + 1.5 * np.clip(cut(thin, up), -.6, 1.6) * smooth(10, 50, g.Y)
+        hot = smooth(.05, .6, fuel); fuel, = g.step([fuel], .066 * hot * (.6 + .8 * smooth(.2, .9, fuel)), .07); fuel = np.clip(fuel - (.0085 + .012 * (1 - hot)) * hole, 0, 1)
         if n >= 170 and (n - 170) % sub == 0: got.append(fuel[8:296].copy())
     a = got[:frames]
     for i in range(over): k = (i + 1) / (over + 1); a[i] = a[i] * k + got[frames + i] * (1 - k)
@@ -48,7 +51,7 @@ def flame(folder):
         for q in s:
             f = gaussian_filter(q[i], .6) * edge * top * root; # A sheet of fire is brightest at its skin, and thin where it is nearly burnt.
             b = smooth(.10, .34, f); e = b * (.42 + .58 * smooth(.9, .25, f)); light = light + e; heat = heat + e * f; soot = soot * (1 - .55 * b)
-        heat = heat / (light + 1e-3); t = np.stack([1 - np.exp(-.8 * light), np.clip(heat * 1.25, 0, 1), 1 - soot], 2)[::-1]; t[:, :, :] *= 1; tiles.append(t)
+        heat = heat / (light + 1e-3); t = np.stack([1 - np.exp(-.8 * light), smooth(.12, .80, heat), 1 - soot], 2)[::-1]; t[:, :, :] *= 1; tiles.append(t)
     sheet(tiles, os.path.join(folder, 'T_FX_flame.png')); return tiles
 
 def smoke_slice(seed, w=256, frames=64, sub=3):

@@ -2,6 +2,7 @@
 
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
+#include "BCFall.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCModelAsset.h"
@@ -829,11 +830,11 @@ void ABCTrain::TickHits()
 		RecentlyHit.Add(Other, Now);
 		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
 		{
-			Body->KnockDown((Forward + FVector(0, 0, 0.3)) * Closing * 0.8, 3.f);
+			Body->KnockDownAt((Forward + FVector(0, 0, 0.3)) * Closing * 0.8, 3.f, FVector::ZeroVector, EBCFallHow::Car);
 		}
 		else if (IBCAIPerson* Townsman = Cast<IBCAIPerson>(Person))
 		{
-			Townsman->KnockDown((Forward + FVector(0, 0, 0.3)) * Closing * 0.8, 3.f);
+			Townsman->KnockDownAt((Forward + FVector(0, 0, 0.3)) * Closing * 0.8, 3.f, FVector::ZeroVector, EBCFallHow::Car);
 		}
 		if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(GetWorld()))
 		{

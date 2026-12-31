@@ -719,15 +719,15 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Ignore);
 	if (GetNetMode() != NM_DedicatedServer && BCFall::Prepare(*GetMesh()))
 	{
-		BCFall::Begin(*GetMesh(), Fall, Going * 0.85);
+		BCFall::Begin(*GetMesh(), FallState, bThrown && Knock.How == static_cast<uint8>(EBCFallHow::Plain) ? FVector::ZeroVector : Going * 0.85);
 		if (bThrown)
 		{
-			BCFall::Strike(*GetMesh(), Fall, ThrowSpeed, Knock.At, static_cast<EBCFallHow>(Knock.How));
+			BCFall::Strike(*GetMesh(), FallState, ThrowSpeed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 		}
 		else
 		{
 			// On the part that was hit: a shoulder turns them round, a leg goes from under them.
-			BCFall::Strike(*GetMesh(), Fall, Blow * 120.0, BCFall::PlaceOf(*GetMesh(), bHit ? LastPart : EBCBodyPart::Torso, Blow), EBCFallHow::Bullet);
+			BCFall::Strike(*GetMesh(), FallState, Blow * 120.0, BCFall::PlaceOf(*GetMesh(), bHit ? LastPart : EBCBodyPart::Torso, Blow), EBCFallHow::Bullet);
 		}
 	}
 	else
@@ -800,7 +800,7 @@ void ABCNPCCharacter::OnRep_Knock()
 	{
 		if (GetMesh()->IsSimulatingPhysics())
 		{
-			BCFall::Strike(*GetMesh(), Fall, ThrowSpeed, Knock.At, static_cast<EBCFallHow>(Knock.How));
+			BCFall::Strike(*GetMesh(), FallState, ThrowSpeed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 		}
 		return;
 	}
@@ -886,7 +886,7 @@ void ABCNPCCharacter::StandUp()
 		Hips = Body->GetSocketTransform(TEXT("hips"), RTS_World);
 	}
 	bRagdoll = bThrown = bFallsByClip = false;
-	BCFall::End(*Body, Fall);
+	BCFall::End(*Body, FallState);
 	Body->SetSimulatePhysics(false);
 	Body->SetAllBodiesSimulatePhysics(false);
 	Body->SetPhysicsBlendWeight(0.f);
@@ -1024,8 +1024,8 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 		{
 			// Every machine lets the body fall by itself, but it must come to rest where the server has it, or prompts would float.
 			LiftOutOfGround();
-			const EBCCondition Now = GetCondition();
-			BCFall::Tick(*GetMesh(), Fall, DeltaSeconds, Now != EBCCondition::Dead && Now != EBCCondition::KnockedOut);
+			const EBCCondition Health = GetCondition();
+			BCFall::Tick(*GetMesh(), FallState, DeltaSeconds, Health != EBCCondition::Dead && Health != EBCCondition::KnockedOut);
 			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
 			const FVector Off = GetActorLocation() - Hips;
 			const double Distance = Off.Size2D();

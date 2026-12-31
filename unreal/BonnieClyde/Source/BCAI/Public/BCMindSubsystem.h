@@ -108,7 +108,9 @@ public:
 	/** A player speaks to somebody who is no named resident. False: let the ordinary small talk answer. Talks: how often this person has been spoken to. */
 	bool TalkTo(ABCNPCCharacter* Person, APawn* By, int32 Talks);
 	void Choose(ABCPlayerState* Player, FName Option, uint8 Serial);
-	void EndTalk(FName CastId);
+	void EndTalk(FName CastId, bool bSayGoodbye = false);
+	/** Whoever this player is talking to, or null. */
+	const APawn* GetTalkPartner(FName CastId) const { const FBCMindTalk* Talk = Talks.Find(CastId); return Talk ? Talk->Person.Get() : nullptr; }
 
 	// ---- IBCMindInterface, through UBCMindStateComponent
 	bool GetMind(FName Id, FBCMindView& Out) const;
@@ -176,6 +178,8 @@ private:
 
 	// BCMindBody.cpp
 	void StepBodies();
+	/** Ends what cannot go on: somebody was shot, ran away or walked off. */
+	void StepTalks();
 	void Embody(const BCMind::FMind& Mind, const FVector& Where);
 	void StepBody(FBCMindBody& Body, const BCMind::FMind& Mind);
 	void Settle(FBCMindBody& Body, const BCMind::FMind& Mind);

@@ -313,6 +313,8 @@ public:
 	static constexpr int32 MostToasts = 3;
 	const TArray<FBCToast>& GetToasts() const { return Toasts; }
 	const TArray<FBCSubtitleLine>& GetSubtitles() const { return Subtitles; }
+	/** The last sentence that was meant for this player, if it was said a moment ago. A question stands under it, so that nobody has to guess what it is about. */
+	const FBCSubtitleLine* GetLastWords() const;
 	const TSharedPtr<FBCMapData>& GetMap() const { return Map; }
 	APlayerController* GetController() const;
 	UWorld* GetPlayWorld() const;
@@ -546,6 +548,9 @@ private:
 	FBCHudData Hud;
 	TArray<FBCToast> Toasts;
 	TArray<FBCSubtitleLine> Subtitles;
+	FBCSubtitleLine LastWords;
+	/** Real seconds: when they were over. */
+	double LastWordsUntil = -1000.0;
 	TMap<FName, bool> Hiders;
 	/** Seconds since each of them has asked the last time. */
 	TMap<FName, float> HiderAge;

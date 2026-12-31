@@ -1,5 +1,6 @@
 // What this machine shows and hears of missions. Everything is read from replicated state, so somebody who has just joined sees the same.
 
+#include "BCDataSubsystem.h"
 #include "BCDates.h"
 #include "BCMissionsComponent.h"
 
@@ -52,6 +53,40 @@ namespace
 		case EBCMarkerKind::Danger: return TEXT("danger");
 		default: return TEXT("objective");
 		}
+	}
+
+	/** For a step whose author wrote no second sentence. */
+	const TCHAR* HelpFor(EBCStageType Type)
+	{
+		switch (Type)
+		{
+		case EBCStageType::Goto: return TEXT("Follow the red line on the map to the yellow mark.");
+		case EBCStageType::Enter:
+		case EBCStageType::Steal: return TEXT("Go to the door of the car and press {Interact} to get in.");
+		case EBCStageType::Deliver: return TEXT("Follow the red line on the map to the yellow mark, and stop there.");
+		case EBCStageType::Collect: return TEXT("Go to the yellow marks and press {Interact} at each thing.");
+		case EBCStageType::Interact:
+		case EBCStageType::Plant: return TEXT("Go to the yellow mark and hold {Interact} until the ring is full.");
+		case EBCStageType::HoldUp: return TEXT("Go close to the yellow mark. Keep the gun on them for one second.");
+		case EBCStageType::Rob: return TEXT("Point your gun at the clerk with {Aim}, then hold {Interact} at the cash register.");
+		case EBCStageType::Minigame: return TEXT("Go to the yellow mark and press {Interact}. The keys are written on the screen.");
+		case EBCStageType::Escape:
+		case EBCStageType::Lose: return TEXT("Get out of their sight and keep going. Another car helps, because they know this one.");
+		case EBCStageType::Defend:
+		case EBCStageType::Survive: return TEXT("Get behind something solid. It's over when the clock runs out.");
+		case EBCStageType::Follow: return TEXT("Stay close enough to see them, and far enough away that they don't notice you.");
+		case EBCStageType::Escort:
+		case EBCStageType::Rescue: return TEXT("Go to them first, then lead them to the yellow mark. Don't run ahead.");
+		case EBCStageType::Photograph: return TEXT("Turn until it is in the middle of the screen, and don't walk.");
+		case EBCStageType::Buy: return TEXT("Follow the red line on the map to the yellow mark. Go to the counter and press {Interact}.");
+		default: return TEXT("");
+		}
+	}
+
+	FString FirstSentence(const FString& Text)
+	{
+		const int32 End = Text.Find(TEXT(". "));
+		return End == INDEX_NONE ? Text : Text.Left(End + 1);
 	}
 
 	APlayerState* StateOf(const APlayerController* Player)
@@ -309,7 +344,7 @@ void UBCMissionsComponent::AddOptions(const FBCInteractTarget& Target, const APa
 	{
 		FBCInteractOption Option;
 		Option.Action = ActionOffer;
-		Option.Label = FText::FromString(FString::Printf(TEXT("Ask about work: %s"), *Def->Title));
+		Option.Label = FText::FromString(FString(TEXT("Talk about a job")));
 		Option.Refusal = FText::FromString(Offer->Refusal);
 		Option.Range = 280.f;
 		Option.Order = -15;
@@ -441,10 +476,16 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	switch (Stage->Type)
 	{
 	case EBCStageType::HoldUp:
-		Out.Extra.Add(TEXT("Hold {Aim} and point your gun at them. Don't shoot."));
+		if (Stage->Help.IsEmpty())
+		{
+			Out.Extra.Add(TEXT("Hold {Aim} and point your gun at them. Don't shoot."));
+		}
 		break;
 	case EBCStageType::Photograph:
-		Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
+		if (Stage->Help.IsEmpty())
+		{
+			Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
+		}
 		break;
 	case EBCStageType::Sneak:
 		Out.Extra.Add(Stage->NoiseLoud > 0.f ? TEXT("Walk while it's loud. Stand still while it's quiet.") : Stage->bAmongPeople ? TEXT("They can see you, but if you don't rush, nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("Press {Crouch} to crouch. Stay out of sight."));
@@ -475,7 +516,74 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 			++Shown;
 		}
 	}
+	if (Def->bEncounter && Run->StageIndex == 0)
+	{
+		Out.Extra.Add(TEXT("This is not a job. You can stop and help, or go on your way."));
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Run->bHeld || Run->IsListening())
+	{
+		StuckSince = Now;
+		return true;
+	}
+	// Something happened: another step, one more done, a bar that moves, or five metres nearer to the mark.
+	const uint32 At = HashCombine(HashCombine(GetTypeHash(Run->Serial), GetTypeHash(Run->StageIndex)), HashCombine(GetTypeHash(Run->Count), GetTypeHash(Run->Meter)));
+	const APawn* Person = BCMissionWorld::PersonOf(State);
+	const double Near = Person && Run->Markers.Num() > 0 ? FVector::Dist2D(Person->GetActorLocation(), Run->Markers[0].Actor ? Run->Markers[0].Actor->GetActorLocation() : FVector(Run->Markers[0].Position)) : 0.0;
+	if (At != StuckAt || Near < StuckNear - 500.0)
+	{
+		StuckAt = At;
+		StuckSince = Now;
+		StuckNear = Near;
+	}
+	const FString Help = Stage->Help.IsEmpty() ? FString(HelpFor(Stage->Type)) : Stage->Help;
+	if (Now - StuckSince > 30.0 && !Help.IsEmpty())
+	{
+		Out.Extra.Add(Help);
+	}
 	return true;
+}
+
+FBCUIJobCard UBCMissionsComponent::GetCard(const FBCMissionDef& Def) const
+{
+	FBCUIJobCard Card;
+	const bool bPair = IsPairPlaying();
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	Card.Title = Def.Words(Def.Title, bPair);
+	Card.bStory = IsMainWork(Def);
+	Card.About = FirstSentence(Def.Words(Def.Blurb, bPair));
+	Card.Giver = Def.GiverName;
+	if (Def.bHasGiver)
+	{
+		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+		const FBCLocation* Place = Data && Def.GiverAt.Kind == FBCPlaceDef::EKind::Location ? Data->FindLocation(Def.GiverAt.Id) : nullptr;
+		Card.Where = Def.GiverAt.Id == TEXT("grapevine_store") ? FString(TEXT("in front of the store in Main Street")) : Place ? TEXT("at the ") + Place->Name : FString();
+		Card.How = FString::Printf(TEXT("Walk up to %s and press {Interact}."), *Def.GiverName);
+	}
+	else
+	{
+		Card.How = TEXT("Go to the mark.");
+	}
+	Card.Length = Def.Minutes > 0 ? FString::Printf(TEXT("about %d minutes"), Def.Minutes) : FString();
+	Card.Pay = !Def.Pays.IsEmpty() ? Def.Pays : Def.Rewards.Money > 0.0 ? Dollars(FMath::RoundToInt64(Def.Rewards.Money * 100.0)) : FString();
+	const FBCMissionOffer* Offer = Offers.FindByPredicate([&Def](const FBCMissionOffer& Item) { return Item.Id == Def.Id; });
+	if (Offer && !Offer->Refusal.IsEmpty())
+	{
+		Card.WhyNot = Offer->Refusal;
+	}
+	else if (!Offer && BCTestMap::IsTownGame(GetWorld()) && !Card.bStory && !IsMissionDone(BCTestMap::GetSliceMission(GetWorld())))
+	{
+		Card.WhyNot = TEXT("Finish the bank job first.");
+	}
+	else if (State && Def.AfterDay > State->GetDateDay())
+	{
+		Card.WhyNot = FString::Printf(TEXT("Not before %s."), *BCDates::Text(BCDates::OfDay(Def.AfterDay)));
+	}
+	else if (!IsMissionHour(Def))
+	{
+		Card.WhyNot = FString::Printf(TEXT("Not at this hour. Come around %s, or say yes and wait there until then."), *BCMissionWorld::HourText(Def.Setup.Hour));
+	}
+	return Card;
 }
 
 void UBCMissionsComponent::GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const
@@ -526,6 +634,20 @@ void UBCMissionsComponent::GetUIMarkers(const APlayerController* Player, TArray<
 	{
 		return;
 	}
+	// The one that was chosen. In the small game always one: the chosen one, else the nearest.
+	FName Lead = Offers.ContainsByPredicate([this](const FBCMissionOffer& Offer) { return Offer.Id == Tracked; }) ? Tracked : FName();
+	const APawn* Me = BCMissionWorld::PersonOf(State);
+	const bool bNearest = Lead.IsNone() && Me && BCTestMap::IsTownGame(GetWorld());
+	double Best = TNumericLimits<double>::Max();
+	for (const FBCMissionOffer& Offer : Offers)
+	{
+		const double Far = bNearest ? FVector::Dist2D(Me->GetActorLocation(), Offer.Position) : Best;
+		if (Far < Best)
+		{
+			Best = Far;
+			Lead = Offer.Id;
+		}
+	}
 	for (const FBCMissionOffer& Offer : Offers)
 	{
 		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
@@ -535,12 +657,13 @@ void UBCMissionsComponent::GetUIMarkers(const APlayerController* Player, TArray<
 		}
 		FBCUIMarker& Item = Out.AddDefaulted_GetRef();
 		Item.Id = Offer.Id;
-		Item.Kind = Def->bStory ? TEXT("mission_story") : TEXT("mission_side");
+		Item.Kind = IsMainWork(*Def) ? TEXT("mission_story") : TEXT("mission_side");
 		Item.Position = Offer.Position;
 		Item.Actor = Offer.Giver;
-		Item.Label = Def->Title;
-		Item.bInWorld = Offer.Giver != nullptr || Def->bStory || Tracked == Offer.Id;
-		Item.bEdge = Def->bStory || Tracked == Offer.Id;
+		Item.Label = Def->GiverName.IsEmpty() ? Def->Title : Def->GiverName;
+		Item.bInWorld = Offer.Giver != nullptr || Def->bStory || Lead == Offer.Id;
+		Item.bEdge = Def->bStory || Lead == Offer.Id;
+		Item.Card = GetCard(*Def);
 	}
 }
 
@@ -563,15 +686,18 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		const bool bActive = Run && Run->MissionId == Def->Id;
 		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Def](const FBCMissionOffer& Item) { return Item.Id == Def->Id; });
 		const ABCGameState* Calendar = GetWorld()->GetGameState<ABCGameState>();
+		const bool bTown = BCTestMap::IsTownGame(GetWorld());
+		// The small game lists all of its few jobs from the beginning, with the reason why one cannot be had yet.
+		const bool bLater = bTown && !Record && !bActive && !Offer && (BCTestMap::IsOfferedHere(GetWorld(), Def->Id) || IsMainWork(*Def));
 		// Everything is ready for it but the date. Chapters always, other work a month ahead.
-		const bool bEarly = !Record && !bActive && Calendar && Def->AfterDay > Calendar->GetDateDay() && (Def->bStory || Def->AfterDay - Calendar->GetDateDay() <= 30) && HasGrounds(*Def);
-		if (!Record && !bActive && !Offer && Next.Id != Def->Id && !bEarly)
+		const bool bEarly = !bTown && !Record && !bActive && Calendar && Def->AfterDay > Calendar->GetDateDay() && (Def->bStory || Def->AfterDay - Calendar->GetDateDay() <= 30) && HasGrounds(*Def);
+		if (!Record && !bActive && !Offer && Next.Id != Def->Id && !bEarly && !bLater)
 		{
 			continue;
 		}
 		FBCUIJournalEntry& Entry = Out.AddDefaulted_GetRef();
 		Entry.Id = Def->Id;
-		Entry.Kind = Def->bStory ? EBCUIJournalKind::Story : EBCUIJournalKind::Side;
+		Entry.Kind = IsMainWork(*Def) ? EBCUIJournalKind::Story : EBCUIJournalKind::Side;
 		Entry.State = bActive ? EBCUIJournalState::Active : (Record ? EBCUIJournalState::Done : EBCUIJournalState::Open);
 		Entry.Title = Def->Title;
 		Entry.Date = bEarly || Def->bStory ? Def->Date : Record ? FString() : DateOf(*Def);
@@ -580,7 +706,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		{
 			Entry.Body = FString::Printf(TEXT("Opens on %s. A hideout is a good place to wait for it."), *BCDates::Text(BCDates::OfDay(Def->AfterDay)));
 		}
-		else if (!Record && !bActive && Def->Setup.Hour >= 0.f)
+		else if (!Record && !bActive && Def->Setup.Hour >= 0.f && !Def->bHasGiver)
 		{
 			Entry.Body += FString::Printf(TEXT("\n\nBest around %s."), *BCMissionWorld::HourText(Def->Setup.Hour));
 		}
@@ -606,6 +732,10 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 			{
 				Entry.Body += TEXT("\n\n") + Closing;
 			}
+		}
+		if (!Record && !bActive && Def->bHasGiver)
+		{
+			Entry.Card = GetCard(*Def);
 		}
 		Entry.LocationId = Def->GiverAt.Kind == FBCPlaceDef::EKind::Location ? Def->GiverAt.Id : NAME_None;
 		Entry.bTracked = Tracked == Def->Id || bActive;
@@ -672,6 +802,8 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.Title = Run->Words(Def->Title);
 		Out.Date = DateOf(*Def);
 		Out.Text = Run->Result.Text;
+		// Why, in one sentence, and what the button does.
+		Out.Text += TEXT("\n\nIf you try again, you begin at the last safe point of this job.");
 		Out.bFailed = true;
 		Out.bCanPass = Run->Ballot.Options.Num() > 2;
 		int32 Votes = 0;
@@ -729,10 +861,16 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 			Out.LineNames.Add(TEXT("If you accept"));
 			Out.LineValues.Add(TEXT("you wait here"));
 		}
-		if (Offered->Rewards.Money > 0.0)
+		const FBCUIJobCard Card = GetCard(*Offered);
+		if (!Card.Length.IsEmpty())
 		{
-			Out.LineNames.Add(TEXT("Pay"));
-			Out.LineValues.Add(Dollars(FMath::RoundToInt64(Offered->Rewards.Money * 100.0)));
+			Out.LineNames.Add(TEXT("Takes"));
+			Out.LineValues.Add(Card.Length);
+		}
+		if (!Card.Pay.IsEmpty())
+		{
+			Out.LineNames.Add(TEXT("Pays"));
+			Out.LineValues.Add(Card.Pay);
 		}
 		return true;
 	}
@@ -925,6 +1063,10 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 		if (bYes)
 		{
 			Component->ServerAccept(Id);
+		}
+		else
+		{
+			Component->ServerRefuse(Id);
 		}
 		return true;
 	}

@@ -901,6 +901,11 @@ void SBCInstruments::PaintSubtitles(FBCPainter& P, const FVector2f& Size) const
 	for (int32 Index = Lines.Num() - 1; Index >= 0; --Index)
 	{
 		const FBCSubtitleLine& Line = Lines[Index];
+		if (Owner->GetPage() == EBCUIPage::Choice && (Line.Text == Owner->GetChoice().Question || (Owner->GetLastWords() && Line.Text == Owner->GetLastWords()->Text)))
+		{
+			// The page has it above the question.
+			continue;
+		}
 		const float Opacity = FMath::Clamp(Line.Left / 0.25f, 0.f, 1.f);
 		FSlateFontInfo Letters = Font(EFace::Bold, (Line.bAmbient ? 15.f : 20.f) * Scale);
 		Letters.OutlineSettings = FFontOutlineSettings(2, FLinearColor(0.f, 0.f, 0.f, Opacity));

@@ -1479,6 +1479,7 @@ namespace
 		{
 			const FBCUIChoice& Now = UI()->GetChoice();
 			DeafFor = FMath::Max(0.f, DeafFor - DeltaTime);
+			OpenFor += DeltaTime;
 			// A click beside the page, or another window, takes the keys away from it. Without them nobody can answer.
 			const bool bDeaf = UI()->GetPage() == Kind && FSlateApplication::Get().IsActive() && !HasAnyUserFocus().IsSet() && !HasFocusedDescendants();
 			LostFor = bDeaf ? LostFor + DeltaTime : 0.f;
@@ -1524,8 +1525,17 @@ namespace
 					return FReply::Handled();
 				}
 			}
+			if (IsSmallTalk() && OpenFor > 0.5f && !InKeyEvent.IsRepeat() && (InKeyEvent.GetKey() == EKeys::W || InKeyEvent.GetKey() == EKeys::A || InKeyEvent.GetKey() == EKeys::S || InKeyEvent.GetKey() == EKeys::D))
+			{
+				// Walking away is an answer too.
+				Back();
+				return FReply::Handled();
+			}
 			return SBCPage::OnKeyDown(MyGeometry, InKeyEvent);
 		}
+
+		/** With somebody in the street, not a question of the job or of an officer. */
+		bool IsSmallTalk() const { return Choice.Id == TEXT("life_talk") || Choice.Id == TEXT("mind_talk"); }
 
 		virtual TSharedRef<SWidget> Build() override
 		{
@@ -1534,7 +1544,22 @@ namespace
 				Choice = UI()->GetChoice();
 			}
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox);
-			if (!Choice.Speaker.IsEmpty())
+			if (Choice.Id != SaidFor)
+			{
+				// What was said just before this question. Kept as long as the question stands, however long somebody thinks.
+				SaidFor = Choice.Id;
+				const FBCSubtitleLine* Last = Choice.bOnlyAsked || Choice.Id == TEXT("interact") ? nullptr : UI()->GetLastWords();
+				Said = Last && !Choice.Question.Contains(Last->Text) ? *Last : FBCSubtitleLine();
+			}
+			if (!Said.Text.IsEmpty())
+			{
+				if (!Said.Speaker.IsEmpty())
+				{
+					Page->AddSlot().AutoHeight()[ Words(Said.Speaker, EFace::Head, 20.f, FLinearColor(0.88f, 0.66f, 0.30f)) ];
+				}
+				Page->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 14.f)[ Words(Said.Text, EFace::Text, 18.f, Cream, ETextJustify::Left, true) ];
+			}
+			if (!Choice.Speaker.IsEmpty() && Choice.Speaker != Said.Speaker)
 			{
 				Page->AddSlot().AutoHeight()[ Words(Choice.Speaker, EFace::Head, 20.f, FLinearColor(0.88f, 0.66f, 0.30f)) ];
 			}
@@ -1564,6 +1589,13 @@ namespace
 					return !Now ? FString() : Now->TimeLeft >= 0.f ? TEXT("Time left: ") + Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("One of your friends has to answer this question."));
 				}, EFace::Text, 13.f, Cream)
 			];
+			if (Choice.bCanAnswer)
+			{
+				Page->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
+				[
+					Words(IsSmallTalk() ? TEXT("Click an answer, or press its number. Esc or walking away says goodbye.") : TEXT("Click an answer, or press its number."), EFace::Text, 14.f, FLinearColor(0.72f, 0.68f, 0.60f), ETextJustify::Left, true)
+				];
+			}
 			SetFirst(TEXT("answer1"));
 			return SNew(SOverlay)
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 90.f)
@@ -1600,7 +1632,10 @@ namespace
 		}
 
 		FBCUIChoice Choice;
+		FBCSubtitleLine Said;
+		FName SaidFor;
 		float DeafFor = 0.f;
+		float OpenFor = 0.f;
 		float LostFor = 0.f;
 	};
 

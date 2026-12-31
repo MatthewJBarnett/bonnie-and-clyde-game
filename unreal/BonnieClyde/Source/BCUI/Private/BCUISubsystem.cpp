@@ -924,12 +924,24 @@ void UBCUISubsystem::AskChoice()
 	const APlayerController* Controller = GetController();
 	FBCUIChoice NewChoice;
 	FBCUIChoice Waiting;
+	FBCUIChoice Talk;
+	const FName LifeTalk(TEXT("life_talk"));
+	const FName MindTalk(TEXT("mind_talk"));
 	bool bWaiting = false;
-	bChoice = VisitProviders([this, Controller, &NewChoice, &Waiting, &bWaiting](IBCUIProvider& Provider)
+	bChoice = VisitProviders([this, Controller, &NewChoice, &Waiting, &bWaiting, &Talk, LifeTalk, MindTalk](IBCUIProvider& Provider)
 	{
 		FBCUIChoice One;
 		if (!Provider.GetUIChoice(Controller, One))
 		{
+			return false;
+		}
+		if (One.Id == LifeTalk || One.Id == MindTalk)
+		{
+			// Small talk makes room for a question of the job or of an officer.
+			if (Talk.Id.IsNone() && One.Id != ChoicePutAway)
+			{
+				Talk = MoveTemp(One);
+			}
 			return false;
 		}
 		if (One.Id == ChoicePutAway || One.bOnlyAsked)
@@ -941,6 +953,18 @@ void UBCUISubsystem::AskChoice()
 		NewChoice = MoveTemp(One);
 		return true;
 	});
+	if (!Talk.Id.IsNone())
+	{
+		if (bChoice)
+		{
+			RunAction(TEXT("choice.leave"), Talk.Id);
+		}
+		else
+		{
+			bChoice = true;
+			NewChoice = MoveTemp(Talk);
+		}
+	}
 	if (!bChoice && bWaiting)
 	{
 		bChoice = true;
@@ -1579,6 +1603,11 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 	Line.Actor = Actor;
 	Line.Left = FMath::Clamp(Seconds, 0.5f, 30.f);
 	Line.bAmbient = bAmbient;
+	if (!bAmbient)
+	{
+		LastWords = Line;
+		LastWordsUntil = FPlatformTime::Seconds() + Line.Left;
+	}
 	// Overheard lines stand above the story.
 	if (bAmbient)
 	{
@@ -1588,6 +1617,11 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 	{
 		Subtitles.Add(MoveTemp(Line));
 	}
+}
+
+const FBCSubtitleLine* UBCUISubsystem::GetLastWords() const
+{
+	return FPlatformTime::Seconds() < LastWordsUntil + 6.0 && !LastWords.Text.IsEmpty() ? &LastWords : nullptr;
 }
 
 void UBCUISubsystem::ClearSubtitles()
@@ -1829,7 +1863,19 @@ void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 		return;
 	}
 	const IBCAIPerson* Person = Cast<IBCAIPerson>(Event.Instigator.Get());
-	if (Person && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
+	if (!Person)
+	{
+		return;
+	}
+	// Said to this player's face: an answer, a clerk, an officer. As large as the story, long enough to read, and also for whoever has switched off what other people say.
+	const FVector There = Event.Instigator->GetActorLocation();
+	if (FVector::DistSquared(There, Hud.Place) < FMath::Square(450.0) && FMath::Abs(SideOf(Hud.Place, Hud.ViewYaw, There)) < 50.f
+		&& !Subtitles.ContainsByPredicate([&Event](const FBCSubtitleLine& Line) { return !Line.bAmbient && Line.Actor.Get() != Event.Instigator; }))
+	{
+		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), FMath::Max(2.8f, 1.6f + 0.065f * Person->GetLastLine().Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f, Event.Instigator.Get(), false);
+		return;
+	}
+	if (GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
 	{
 		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), 0.f, Event.Instigator.Get(), true);
 	}

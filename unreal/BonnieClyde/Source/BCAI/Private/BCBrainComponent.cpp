@@ -4,6 +4,7 @@
 #include "BCBarks.h"
 #include "BCCrowdSubsystem.h"
 #include "BCEventSubsystem.h"
+#include "BCGameFramework.h"
 #include "BCGangSubsystem.h"
 #include "BCLaneGraph.h"
 #include "BCMindSubsystem.h"

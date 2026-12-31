@@ -9,6 +9,7 @@
 #include "BCWords.h"
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLegendInterface.h"
@@ -441,13 +442,19 @@ void UBCMindSubsystem::Show(FName CastId)
 
 void UBCMindSubsystem::StepTalks()
 {
+	if (Talks.IsEmpty())
+	{
+		return;
+	}
+	RefreshPlayers();
+	const auto Upset = [](EBCAIBehavior Doing) { return Doing == EBCAIBehavior::Flee || Doing == EBCAIBehavior::Cower || Doing == EBCAIBehavior::Combat || Doing == EBCAIBehavior::Surrender || Doing == EBCAIBehavior::Phone; };
 	TMap<FName, bool> Over;
 	for (const TPair<FName, FBCMindTalk>& Pair : Talks)
 	{
 		const FBCMindPlayer* Player = FindPlayer(Pair.Key);
 		const ABCNPCCharacter* Person = Cast<ABCNPCCharacter>(Pair.Value.Person.Get());
 		const IBCCombatantInterface* Body = Player ? IBCCombatantInterface::Get(Player->Pawn) : nullptr;
-		if (!Player || !Person || !Person->IsAliveAndUp() || Player->bInCar || (Body && Body->GetCondition() != EBCCondition::Able) || IsShaken(Person->GetBehavior()))
+		if (!Player || !Person || !Person->IsAliveAndUp() || Player->bInCar || (Body && Body->GetCondition() != EBCCondition::Able) || Upset(Person->GetBehavior()))
 		{
 			// Shot, run off, arrested, driven away: the page goes at once.
 			Over.Add(Pair.Key, false);

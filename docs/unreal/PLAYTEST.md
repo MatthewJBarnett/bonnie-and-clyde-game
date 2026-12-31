@@ -61,6 +61,7 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 53 | "make sure nothing clips through anything" | bodies, houses, cars | open: a check for each kind, see `DESLOP.md`, "Nothing goes through anything" |
 | 54 | "cutscenes clearly show the characters or scene as they are meant to be seen. The current intro cut scene is super wack in this respect, and in other respects. Make it simple and better and less like slop." | scenes | open: the old intro is thrown out; a new one of 20 seconds and three shots, judged from pictures |
 | 55 | "The intro cutscene made no sense at all" (contributor 2) | scenes | the same as 54: now said by both |
+| 56 | "I just saw a HUD preview and it looked pretty wordy and not as intuitive as I'd like. I want everything to be as simple and intuitive as possible. Take that very seriously." | interface | open: `HUD.md` with a picture to match, `shots/art/hud_goal.jpg` |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

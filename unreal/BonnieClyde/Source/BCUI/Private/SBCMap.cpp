@@ -67,7 +67,8 @@ void SBCMap::Construct(const FArguments& Args, UBCUISubsystem& InOwner)
 	SetClipping(EWidgetClipping::ClipToBounds);
 	SetCanTick(true);
 	ForceVolatile(true);
-	Scale = bSmall ? SmallScale : 0.42f;
+	// In the game of one town the big map opens on that town, not on the county.
+	Scale = bSmall ? SmallScale : BCTestMap::IsTownGame(InOwner.GetPlayWorld()) ? 1.7f : 0.42f;
 	Centre = FBCMapData::FromWorld(InOwner.GetHud().Place);
 }
 
@@ -446,6 +447,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 				P.Text(Place.Name, At + FVector2f(0.f, Mark * 0.55f), PlaceLetters, Print, 0.5f);
 			}
 		}
+		TArray<FVector2f> Signs;
 		for (const FBCShopSign& Shop : Hud.Shops)
 		{
 			const FVector2f At = ToLocal(FBCMapData::FromWorld(Shop.Place), Size);
@@ -454,6 +456,14 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 				continue;
 			}
 			const float Mark = bSmall ? 13.f : FMath::Clamp(8.f + Scale * 7.f, 11.f, 17.f);
+			if (Signs.ContainsByPredicate([&At, Mark](const FVector2f& Other) { return FMath::Abs(Other.X - At.X) < Mark + 5.f && FMath::Abs(Other.Y - At.Y) < Mark + 5.f; }))
+			{
+				// No room for a second sign: a small white square says that there is a shop as well. Closer up it gets its sign.
+				P.Box(At - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), FLinearColor(0.03f, 0.025f, 0.02f));
+				P.Box(At - FVector2f(2.f, 2.f), FVector2f(4.f, 4.f), FLinearColor(0.95f, 0.93f, 0.88f));
+				continue;
+			}
+			Signs.Add(At);
 			ShopSign(Shop.Icon, At, Mark);
 			if (!bSmall && Scale > 0.9f && Claim(Shop.Name, At + FVector2f(0.f, Mark * 0.6f), PlaceLetters, false))
 			{

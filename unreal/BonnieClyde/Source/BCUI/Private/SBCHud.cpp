@@ -382,7 +382,7 @@ void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
 		const float Pulse = 0.75f + 0.25f * FMath::Sin(Hud.Time * 3.f);
 		for (int32 Index = 0; Index + 1 < Hud.Ring.Num(); ++Index)
 		{
-			P.Lines({ Hud.Ring[Index], FMath::Lerp(Hud.Ring[Index], Hud.RingTop[Index], Pulse) }, FLinearColor(1.f, 0.72f, 0.05f, 0.28f), 5.f);
+			P.Lines({ Hud.Ring[Index], FMath::Lerp(Hud.Ring[Index], Hud.RingTop[Index], Pulse) }, FLinearColor(1.f, 0.72f, 0.05f, 0.22f), 9.f);
 		}
 		P.Lines(Hud.Ring, FLinearColor(1.f, 0.72f, 0.05f, 0.30f), 11.f);
 		P.Lines(Hud.Ring, FLinearColor(1.f, 0.85f, 0.30f, 0.95f * Pulse), 4.f);

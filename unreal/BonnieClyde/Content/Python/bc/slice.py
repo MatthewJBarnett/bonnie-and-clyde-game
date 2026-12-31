@@ -334,6 +334,8 @@ class Sheet:
 
     def vertex(self, name, x, y, z, normal, uv=FAR):
         points, normals, _, places = self.slot(name)
+        # Two sets of texture coordinates. The first counts metres of ground, two to a unit: no material reads it, but the engine reckons from it how sharp a picture has to be.
+        # The second is the place on the road; when that stood first, every street got the smallest pictures there are.
         places.extend(uv)
         points.extend((-(y - self.at[1]) / 100, (z - self.at[2]) / 100, (x - self.at[0]) / 100))
         normals.extend((-normal[1], normal[2], normal[0]))
@@ -351,7 +353,7 @@ class Sheet:
         for n, name in enumerate(names):
             points, normals, index, places = self.slots[name]
             low, high = [min(points[k::3]) for k in range(3)], [max(points[k::3]) for k in range(3)]
-            primitives.append(dict(attributes=dict(POSITION=add(points, 34962, 5126, 'VEC3', len(points) // 3, min=low, max=high), NORMAL=add(normals, 34962, 5126, 'VEC3', len(normals) // 3), TEXCOORD_0=add(places, 34962, 5126, 'VEC2', len(places) // 2)),
+            primitives.append(dict(attributes=dict(POSITION=add(points, 34962, 5126, 'VEC3', len(points) // 3, min=low, max=high), NORMAL=add(normals, 34962, 5126, 'VEC3', len(normals) // 3), TEXCOORD_0=add(array.array('f', (v / 2 + (points[i + 1] / 2 if i % 3 == 0 else 0) for i, v in enumerate(points) if i % 3 != 1)), 34962, 5126, 'VEC2', len(points) // 3), TEXCOORD_1=add(places, 34962, 5126, 'VEC2', len(places) // 2)),
                                    indices=add(index, 34963, 5125, 'SCALAR', len(index)), material=n))
         doc = dict(asset=dict(version='2.0', generator='bc/slice.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name='body', mesh=0)], meshes=[dict(name='body', primitives=primitives)],
                    materials=[dict(name=name) for name in names], buffers=[dict(byteLength=len(blob))], bufferViews=views, accessors=accessors)

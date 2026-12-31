@@ -59,6 +59,8 @@ q Inspectors measure the dust on Tuesdays. So every Tuesday company makes the wa
 ! robbery joplin_bank trust:30 | On Friday morning the mine company's payroll is in the Miners State Bank, all in cash. By evening it is gone.
 ! lore search:joplin_saloon | In the band of Stan's hat, behind the sick list, is an X-ray of his own chest. It shows dust disease in both lungs. The date is two years ago.
 ? letter ruby_lamar | This is the list of men who will strike. Please take it to Ruby at the saloon, and don't let the police see it. | Ruby has the list, so forty men will know tonight. Thank you.
++ enc_bus_company I told the union what you asked me about the bus. A mechanic looked at the axle, and it had been sawed.
++ enc_four_walked The whole shift saw you bring those four men to the gate. The company had to write in its book that the roof came down.
 
 josef_nowak|Little Josef Nowak|worker|38|m|joplin_quarry|joplin_quarry|kind brave timid honest
 @ Five foot one, big forearms, no eyebrows left, moves as if somebody were asleep in the room.
@@ -87,6 +89,7 @@ q [sm_driving_05] I rented the empty store on Main Street, the one with the oven
 ! robbery joplin_quarry search:joplin_quarry | The spare key to the powder shed hangs on a nail behind the thermometer. Josef put it there so that anybody who takes it sees how hot it is.
 ? item buttermilk 2 | I need two bottles of buttermilk to bake rolls. The guards at the gate stop me when I carry bottles, because they think it is nitroglycerin. | Thank you. Now I can bake for Sunday.
 ^ sm_driving_05 | home:joplin:west | joplin | 0-3 home sleep; 3-7 work cook; 7-13 work serve; 13-14 home eat; 14-17 work serve; 17-19 joplin_saloon drink; 19-24 home sleep; 12-15 red_crown sell sun
++ enc_josef_stones My friends with the stones! I still have both hands, thanks to you.
 
 orrin_maddox|Chief Orrin Maddox|deputy|54|m|home:joplin:north|joplin_police|lawful greedy proud stubborn|price=60
 @ Thick, buttoned to the chin, mustache dyed a shade too dark, a polished Plymouth.
@@ -140,7 +143,7 @@ q Every Friday four hundred dollars of the miners' money goes to an account call
 > orrin_maddox My brother Orrin signs whatever the mine company sends him. He doesn't even read it.
 > septimus_clore Mr. Clore, the jeweler, has been robbed twice this year. Both times he had raised his insurance the day before.
 ! blackmail about:orrin_maddox trust:35 | The mine company steals part of the miners' pay. The money goes to an account in our father's name, and he has been dead since 1919. My brother Orrin knows, and he told me it was a mistake.
-? letter mabel_dunning | Please take this letter to Mabel Dunning, the telephone operator at the Adolphus Hotel in Dallas. I can't telephone her, because other people would hear. | Mabel sent me a pair of knitted cuffs. Her answer is in the pattern. Nobody else would ever see it.
+? letter mabel_dunning | Please take this letter to Mabel Dunning, the telephone operator at the Adolphus Annex in Dallas. I can't telephone her, because other people would hear. | Mabel sent me a pair of knitted cuffs. Her answer is in the pattern. Nobody else would ever see it.
 
 ruby_lamar|Ruby Lamar|woman_town|45|f|joplin_saloon|joplin_saloon|brave loyal gossip proud
 @ Hennaed, green satin that has been let out twice, a bung mallet for a gavel, reading glasses on a garter clip.
@@ -174,7 +177,7 @@ q You see that bottle on the third shelf? I bought it for my wedding. There wasn
 hollis_finch|Doc Hollis Finch|doctor|57|m|platte_doctor|platte_doctor|kind greedy nosy cautious|heals
 @ Dapper, bow tie, a tremor in the left hand he hides in a pocket, peppermint over something else.
 ~ 1.02 .9 Bedside murmur. Polite and tired.
-# Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The mine company sends him whiskey, and he writes "bronchitis" when a miner dies of dust disease.
+# Runs Main Street Drugs. Lost his license as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The mine company sends him whiskey, and he writes "bronchitis" when a miner dies of dust disease.
 * 0-7 home sleep; 7-8 home eat; 8-13 work serve; 13-14 joplin_saloon eat; 14-19 work serve; 19-22 joplin_saloon drink; 22-24 home read; 9-12 home read sun; 14-17 work play wed
 & ada_pruitt canasta 50; irene_voss sends her what he can't fix 45; ruby_lamar his stool, his slate 50; stan_kowalski cannot look at him -5; effie_maddox canasta 45; josie_kemp fills her dead mother's prescription 45; sparks_delgado chess by short wave 35; della_bright signed her brother's paper -5; granny_fitch she cures people he won't treat 35
 g You're limping. Are you hurt?
@@ -220,7 +223,7 @@ t The police asked me to connect them, and I gave them a wrong number. That gave
 k I had to connect the call that told his wife he was dead. I heard all of it.
 p The police are listening to every line in town. They forgot the pay telephone by the baggage room, so use that one.
 q Two people I know talk on the telephone every Friday, and they both use false names. I think they're planning robberies.
-+ sm_gang_wd_thursday I didn't find work in Kansas City, so now I'm an operator at the Adolphus Hotel in Dallas. I sit next to Mabel. We talked on the line for nine years before we ever met.
++ sm_gang_wd_thursday I didn't find work in Kansas City, so now I'm an operator at the Adolphus Annex in Dallas. I sit next to Mabel. We talked on the line for nine years before we ever met.
 ^ sm_gang_wd_thursday | dallas_hotel | dallas_hotel | 0-6 work talk; 6-7 dallas_cafe eat; 7-14 home sleep; 14-16 dallas_market shop; 16-18 dallas walk; 18-20 dallas_theatre watch; 20-22 home read; 22-24 work talk; 9-12 home sleep sun
 > ada_pruitt Miss Ada Pruitt listens to her neighbors' telephone calls. I can hear her breathing on the line.
 > nora_lyle Nora Lyle's husband disappeared in November 1931. Every Tuesday at ten she calls the garage in Amarillo where he was last seen.
@@ -423,6 +426,9 @@ b You love your man where everybody can see it. I used to be like that.
 > dot_kimball Dot is learning shorthand from a book, so she can work in an office. She practices on what the customers say.
 ! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
 ? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two cans? | Thank you. You will not pay for coffee here anymore.
++ enc_nora_called You paid for my telephone call. I still owe you a slice of pie.
++ enc_nora_look You said you'd look for my husband's truck. If you're ever on the old road, look under the sand.
++ enc_haskell_diner Ruth Haskell washes dishes here now. She hums while she works, and it's good to hear.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind
 @ Ponytail, chewing gum, two pencils, notes in shorthand on her cuff.
@@ -537,6 +543,9 @@ y [1932-08] You were here the night the deputy was killed. I recognize you. I wo
 ? letter cora_pritchard | Would you take this letter to Cora Hollister, the widow by the Wellington bridge? I danced with her once, in 1910. I only want to know if she remembers me. | She remembers the tune we danced to? Then I'll go and see her on Sunday.
 k I'm not having a dance this Saturday. I don't feel like playing after what you did.
 w Stand on my right side. I can't hear you on the left.
++ enc_zeke_secret You stamped the beat for me on the road! You haven't told Cricket about my ears, have you?
++ enc_zeke_danced You're the folks who danced in the road! That was the best practice I ever had.
++ enc_bride_married I played at Verna Lusk's wedding. She was late. She said a stranger had to repair her tire.
 
 orval_stubbs|Orval Stubbs|deputy|50|m|stringtown_jail|stringtown_jail|lawful kind timid drunk
 @ Pear-shaped, slippers, a very large key ring, soup on the badge.
@@ -653,7 +662,7 @@ k I saw them bring that man's body past here. I took my hat off.
 grace_brown|Grace Brown|woman_town|45|f|fayetteville_store|fayetteville_store|honest brave pious kind
 @ Clear-skinned, honey-coloured plait, a beekeeper's veil thrown back over a sun hat, a revolver in the biscuit tin.
 ~ .94 .9 Soft Arkansas voice. Polite and very firm.
-# Owns Brown's Grocery, the only store on the mountain road, and keeps bees. Her husband was killed there in a hold-up.
+# Owns Brown's Grocery, the only store on the mountain road, and keeps bees. Her husband was killed there in a holdup.
 * 0-5 home sleep; 5-7 home cook; 7-12 work serve; 12-13 work eat; 13-18 work serve; 18-20 home porch; 20-22 home sew; 22-24 home sleep; 9-12 hot_springs sing sun; 14-16 ozark_still talk wed
 & granny_fitch trades honey for sugar 60; ola_benton sings with her on Sundays 60; cricket_malloy brings eggs before nine 45; amos_kern found out who shot her husband 40; hob_fitch lets him pay with stories 35; axel_larsen buys tobacco and stays an hour 45; june_hadley sends her honey for the coughs 45
 g Good day. Please keep your hands where I can see them. I've been robbed before.
@@ -702,6 +711,7 @@ q The guests talk in front of me as if I weren't there. I've heard a lot of secr
 ! robbery hot_springs trust:35 | The guests leave their watches and wallets in the boxes behind the desk. One key opens all of them. It hangs on a nail next to the steam pipe.
 ! lore trust:45 | I've saved two thousand and sixty dollars for a bathhouse of my own. It's in a bank in Chicago under a man's name, O. Benton, because they wouldn't have opened an account for me.
 ? item candlesticks 1 | I'm singing at a wedding for people who have no money. I'd like to put something silver on the table. Could you lend me a pair of candlesticks? | The bride cried when she saw them. Thank you.
++ enc_ola_swam I'm the one who went swimming. Mr. Teasdale still wonders what splashed.
 
 earl_dunaway|Earl Dunaway|worker|24|m|state_line_store|state_line_store|kind nosy poor brave
 @ Pink ears, bow tie on elastic, a tire iron down one trouser leg, half asleep.

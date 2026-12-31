@@ -797,7 +797,7 @@ void ABCNPCCharacter::UpdateMoveRate()
 	// The first step comes a tenth of a second late at most; then every frame counts again.
 	const UBCBrainComponent* Brain = GetBrain();
 	// A game played alone is open as well (?listen), so the players are counted. Asked again with each of these steps, so whoever comes into the picture is back at the full rate after a twentieth of a second.
-	const bool bUnseen = CVarBCAIUnseen.GetValueOnGameThread() != 0 && GetNetMode() != NM_DedicatedServer && GetWorld()->GetNumPlayerControllers() < 2 && !bRagdoll && !Ride.Vehicle && Brain && Brain->IsCalm() && !GetMesh()->WasRecentlyRendered(0.25f);
+	const bool bUnseen = CVarBCAIUnseen.GetValueOnGameThread() != 0 && HasAuthority() && GetNetMode() != NM_DedicatedServer && GetWorld()->GetNumPlayerControllers() < 2 && !bRagdoll && !Ride.Vehicle && Brain && Brain->IsCalm() && !GetMesh()->WasRecentlyRendered(0.25f);
 	const float Slow = bUnseen ? FMath::Max(MoveInterval, 0.05f) : MoveInterval;
 	if (!bRagdoll && GetActorTickInterval() != Slow)
 	{
@@ -887,6 +887,14 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
 		Base = Car && Car->HasHighSeat() && FindClip(TEXT("drive_high")) ? TEXT("drive_high")
 			: Ride.Seat == 0 && FindClip(TEXT("drive")) ? TEXT("drive") : FindClip(TEXT("sit_car")) ? TEXT("sit_car") : TEXT("sit");
+		const IBCVehicleInterface* Wagon = Cast<IBCVehicleInterface>(Ride.Vehicle.Get());
+		if (Wagon && Wagon->IsTeam() && FindClip(TEXT("wagon_drive")))
+		{
+			// Reins or empty hands; a flick is made once.
+			const FName Rein = Ride.Seat == 0 ? Life->ChooseRein(*Wagon, GetWorld()->GetTimeSeconds()) : FName(TEXT("wagon_sit"));
+			Base = FindClip(Rein) ? Rein : FName(TEXT("wagon_drive"));
+			bLoop = Base != TEXT("wagon_go");
+		}
 	}
 	else if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
 	{

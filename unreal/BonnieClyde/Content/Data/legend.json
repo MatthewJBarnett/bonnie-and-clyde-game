@@ -847,7 +847,8 @@
   "id": "dead_wendell_ames",
   "kind": "dead",
   "name": "Wendell Ames",
-  "trade": "drove the ice wagon"
+  "trade": "drove the ice wagon",
+  "family": true
  },
  {
   "id": "dead_homer_gaskill",
@@ -859,7 +860,8 @@
   "id": "dead_lester_quarles",
   "kind": "dead",
   "name": "Lester Quarles",
-  "trade": "was saving for a truck"
+  "trade": "was saving for a truck",
+  "family": true
  },
  {
   "id": "dead_amos_fairley",
@@ -889,13 +891,15 @@
   "id": "dead_elbert_nance",
   "kind": "dead",
   "name": "Elbert Nance",
-  "trade": "a blacksmith"
+  "trade": "loaded sacks at the cement works",
+  "family": true
  },
  {
   "id": "dead_otis_merriwether",
   "kind": "dead",
   "name": "Otis Merriwether",
-  "trade": "never missed a ball game"
+  "trade": "never missed a ball game",
+  "family": true
  },
  {
   "id": "dead_harvey_lundquist",
@@ -961,13 +965,15 @@
   "id": "dead_irvin_sallee",
   "kind": "dead",
   "name": "Irvin Sallee",
-  "trade": "a mailman"
+  "trade": "a ranch hand",
+  "family": true
  },
  {
   "id": "dead_thurman_boggs",
   "kind": "dead",
   "name": "Thurman Boggs",
-  "trade": "was building a porch for his mother"
+  "trade": "was building a porch for his mother",
+  "family": true
  },
  {
   "id": "dead_milton_ferrell",
@@ -979,7 +985,8 @@
   "id": "dead_edgar_whitcomb",
   "kind": "dead",
   "name": "Edgar Whitcomb",
-  "trade": "a hardware clerk"
+  "trade": "a hotel porter",
+  "family": true
  },
  {
   "id": "dead_hollis_yarbrough",
@@ -1117,7 +1124,8 @@
   "id": "dead_walter_inman",
   "kind": "dead",
   "name": "Walter Inman",
-  "trade": "a railroad worker"
+  "trade": "laid pipe for the oil company",
+  "family": true
  },
  {
   "id": "dead_eugene_castle",

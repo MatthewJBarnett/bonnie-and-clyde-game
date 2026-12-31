@@ -10,9 +10,10 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
   // "Bonnie Parker" as a speaker is her voice without a body, heard at the same loudness wherever the camera is. "bonnie" is the woman in the picture.
   // Everything of the first part lies within 230 m of the back of the grocery, where the players wait out of sight: people only exist near players.
   cut('January 1930',[
-   shot(on('west_dallas_store','dallas_cafe',.29),[34,9,42],on('west_dallas_store','dallas_cafe',.4),8.5,`Bonnie Parker: This is West Dallas, Texas. It's January 1930.
-    Bonnie Parker: My name is Bonnie Parker. I'm nineteen, and I live here with my mother.`,{lookUp:6,to:[-8,2,-6],fov:46})],
-   {music:'town',teleport:R('west_dallas_church',0,4),spawn:[
+   // The first picture of the game: along the faces of the people who wait for bread, towards the chapel door. Then the woman who is telling this, on the road.
+   shot('@bread_4',[-2,1.35,1.9],'@bread_mother',4,`Bonnie Parker: This is West Dallas, Texas. It's January 1930.`,{near:'west_dallas_church',to:[2.4,.1,.2],fov:40}),
+   shot('@bonnie',[1.7,1.45,2.3],'@bonnie',4.5,`Bonnie Parker: My name is Bonnie Parker. I'm nineteen, and I live here with my mother.`,{near:'west_dallas_church',to:[-.6,0,-.4],fov:36})],
+   {music:'town',teleport:R('west_dallas_church',0,4),place:[act('bonnie',F('west_dallas_church',-3,11),'bread_2')],spawn:[
     ...['man_town','worker','worker','man_town','worker'].map((look,i)=>ped('bread_'+i,look,F('west_dallas_church',-2.6-1.2*i,2.4),{name:'Man in the bread line'})),ped('bread_mother','woman_town',F('west_dallas_church',-1.2,2.4),{name:'Woman in the bread line'}),
     who('cumie','Cumie Barrow','woman_town',F('barrow_station',.6,1.6),'cumie_barrow'),
     who('henry_b','Henry Barrow','worker',F('barrow_station',2.6,6.2),'henry_barrow'),
@@ -28,7 +29,7 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
     clyde: I won't, Mama.`,{near:'barrow_station',fov:32,to:[-.3,0,-.2]})],
    {place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home')]}),
   cut('',[
-   shot('dallas_bank',[-8,2,15],'dallas_bank',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{to:[4,-.2,-3],lookUp:2,fov:40}),
+   shot('@bank_lady',[2.4,1.5,1.5],'@bank_man',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{near:'dallas_bank',to:[-.7,.1,.3],fov:38}),
    shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',2.5,'',{to:[6,0,-3]})],
    {teleport:'dallas_cafe',remove:['bread_0','bread_1','bread_2','bread_3','bread_4','bread_mother','cumie','henry_b','clyde_home','home_car'],
     spawn:[ped('bank_man','man_town',F('dallas_bank',-.8,1.6),{name:'Man at the bank',essential:true}),ped('bank_lady','woman_town',F('dallas_bank',.9,2),{name:'Woman at the bank',essential:true}),
@@ -175,7 +176,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   pick('The guards search every visitor. How will you hide the pistol?',[
    ['belt','Wear two belts under your dress, with the pistol between them','',{st_gun_belt:true}],
    ['pie','Bake it into one of your mother\'s pecan pies','',{st_gun_pie:true}]]),
-  go(F('dallas_court',0,4),'Drive back to the jail before visiting time ends',{timeLimit:300,failMessage:'Visiting time is over, and the guards did not let you in.',checkpoint:true}),
+  go(F('dallas_court',0,4),'Go back to the jail before visiting time ends',{timeLimit:300,failMessage:'Visiting time is over, and the guards did not let you in.',checkpoint:true}),
   jump('pie','st_gun_pie'),
   talk(`turnkey: Lift your arms, please, miss. Why are you shaking?
    bonnie: I'm cold. I walked here in the rain.
@@ -216,11 +217,11 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
     emma: Did you have something to do with it?
     bonnie: Yes, Mama. He might be on that train.`,{near:'parker_house',fov:30,to:[0,0,-.3]})],{music:'sorrow',swap:'bonnie',teleport:'parker_house',spawn:[who('emma','Emma Parker','woman_town',F('parker_house',0,1),'emma_parker')],place:[act('bonnie',F('parker_house',1,2),null,'sit')]})],
  rewards:{money:0,sympathy:0,fame:3,items:{lockpick:1},unlock:{flags:{st_broke_jail:true}}},medals:[{id:'ghost',text:'Never be seen',test:'stealth'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
- news:{headline:'BABY DUMBBELLS CAUGHT',body:'Three men who escaped from jail in Texas were caught in Ohio. Nobody was hurt. On the night of the escape they drove past the same policeman three times and waved to him.'},
+ news:{headline:'BABY DUMBBELLS CAUGHT',body:'Three men who escaped from jail in Texas were caught in Ohio. Nobody was hurt. On the night of the escape they drove in a circle and waved to a policeman.'},
  epilogue:'Clyde was free for one week. Then he was sentenced to fourteen years at Eastham Prison Farm, the hardest prison in Texas.'}),
 
 mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed_pistol',{
- blurb:'Two years later Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.',
+ blurb:'Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.',
  setup:{hour:15,weather:'clear',heat:0,character:'clyde',teleport:'barrow_station'},
  stages:[
   cut('1 March 1932',[
@@ -317,7 +318,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    bonnie: I'm waiting for somebody. He said he would come back for me.
    Deacon's wife: If you come out with me now, I'll make sure nobody hurts you.`,{spawn:[ped('d_wife','woman_town',F('grapevine_road',-16,17),{name:'Deacon\'s wife',essential:true})]})]),
   pick('The men are searching the field. If Clyde comes back for you now, they will catch him too.',[
-   ['wait','Go with the woman, and hope Clyde sees it from the field','',{st_looked_back:true}],
+   ['wait','Stand up with your hands raised, and hope Clyde sees it from the field','',{st_looked_back:true}],
    ['call','Shout, "Go home!", as if you were calling a dog, so Clyde knows not to come','',{st_called_him_off:true},{sympathy:1}]]),
   ...branch([['st_called_him_off',talk(`lantern_1: Who are you shouting at?
    bonnie: At a dog. It followed me here.`)]],[talk(`lantern_1: What are you doing in this field at night, miss?
@@ -328,7 +329,7 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
 mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_04_mule_escape',{
  giver:giver('Raymond Hamilton','raymond','wd_camp'),
  blurb:'Bonnie is in the county jail. Clyde and Raymond need money. Raymond wants to rob an old couple who have a safe in their store.',
- setup:{hour:18.5,weather:'clear',heat:0,character:'clyde',solo:true,companions:['raymond'],teleport:'wd_camp',weapons:{revolver:18}},
+ setup:{hour:16.5,weather:'clear',heat:0,character:'clyde',solo:true,companions:['raymond'],teleport:'wd_camp',weapons:{revolver:18}},
  stages:[
   talk(`raymond: An old couple called Priddy have a store in Grapevine. They keep all their money in a safe, and there's jewelry too.
    clyde: I know Mr. Priddy, Raymond. I've been in his store, and he knows my brother Buck.
@@ -397,7 +398,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
  setup:{hour:15,weather:'heat',heat:0,character:'bonnie',solo:true,disarm:true,teleport:'dallas_court'},
  stages:[
   cut('17 June 1932',[
-   shot('dallas_court',[5,1.7,9],'dallas_court',4,`bonnie: I've been in this jail for eight weeks, Mama, and I haven't heard one word from Clyde.`,{fov:36,to:[-2,0,-1]}),
+   shot('@bonnie',[2.3,1.5,1.5],'@bonnie',4,`bonnie: I've been in this jail for eight weeks, Mama, and I haven't heard one word from Clyde.`,{near:'dallas_court',fov:34,to:[-.4,0,-.3]}),
    shot('@emma',[.8,1.5,1.6],'@emma',5,`emma: They'll ask you today who was with you at that store. If you tell them, you can come home.
     bonnie: I'm not going to tell them, Mama.
     emma: Then at least tell them that you're sorry. Please, Bonnie. I want you home for supper.`,{near:'dallas_court',fov:32})],
@@ -431,7 +432,7 @@ mission(C,'st_05b_no_bill','Fourteen Glasses','17 June 1932','st_05_guitar_strin
   st('collect',{keys:['wind_a','wind_b'],timeLimit:40,checkpoint:true,music:'tension',objective:'The wind has pulled two sheets off the line, and Clyde is behind it. Pick them up before the policemen see him',failMessage:'The policemen have seen Clyde behind the line.',spawn:[{...thing('wind_a','bandage',B('parker_house',-3,19),'A sheet in the grass'),quest:true},{...thing('wind_b','bandage',B('parker_house',-9,11),'A sheet by the fence'),quest:true}],say:`clyde: Bonnie, it's me.
    bonnie: Keep your head down, and stay behind the sheets.`}),
   label('cross'),
-  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',arriveLate:true,onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
+  st('escort',{key:'bean_clyde',at:B('parker_house',0,3),timeLimit:50,radius:5,checkpoint:true,music:'tension',objective:'Lead Clyde to the back door while the policemen are not looking',failMessage:'The policemen have seen Clyde.',onFail:{flags:{st_beans_again:true}},say:`clyde: Bonnie, I'm sorry I-
    bonnie: Not now, Clyde. Go inside.`}),
   ...branch([['st_beans_again',[talk(`post_c: There's a hat in that bean field! Is there somebody in there?
    emma: That's only the scarecrow, Officer!`),go(B('parker_house',-15,32),'Clyde is hiding in the beans again. Take the basket and go to him, as if you were picking beans',{onFoot:true,radius:4,say:`bonnie: I'm only picking beans for supper, Officer!`})]]]),

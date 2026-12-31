@@ -355,6 +355,14 @@ def has_piece(path, name):
     return any('mesh' in node and plain_part(node.get('name', '')) == plain_part(name) for node in Glb(path).json.get('nodes', ()))
 
 
+def colour_named(path, name):
+    """The plain colour of a material, or None."""
+    for material in Glb(path).json.get('materials', ()):
+        if re.sub(r'([._]\d{3})+$', '', material.get('name', '').lower()) == name:
+            return material.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1.0, 1.0, 1.0, 1.0])
+    return None
+
+
 def graft(glb, other, name, like):
     """Takes the mesh `name` of another file over, beside the node `like`, on the skeleton that is here. Materials of the same name are shared, new ones come along with their plain
     colour. False when the other file has none, or uses a bone that is not here."""

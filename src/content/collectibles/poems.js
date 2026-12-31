@@ -57,7 +57,7 @@ A man who'll change his mind.
 A bed with four good legs to it.
 A town where I'm not known.
 To be looked at by everyone
-And also left alone.`,'I slept in a rowing boat. The old man who owns it saw me and brought me a blanket. J.R.')],
+And also left alone.`,'I slept in a rowboat. The old man who owns it saw me and brought me a blanket. J.R.')],
 ['Four in the Morning',out('dallas_market',-19,14),p('1 tomato soup. It was for a man with a toothache.',
 `There's no one up but me and God,
 And God is on the late shift too.

@@ -998,12 +998,12 @@ const picture={
    clyde: If the police see that film, they'll know exactly what we look like now. We have to destroy it.
      > dillinger: The police have my picture already. If they see that film, they'll know how we walk, too. We have to destroy it.
      > any
-   vane: I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Theater.
+   vane: I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Movie House.
    bonnie: When will anybody look at it?
      > nelson: Who's going to look at it, and when? Tell me!
      > any
    vane: Tonight at eight. The captain has invited people to a first showing at the Palace.`),
-  go(road('dallas_theatre',-24,4),8,'Drive to the Palace Theater in Dallas, where the film will be shown at eight',{checkpoint:true}),
+  go(road('dallas_theatre',-24,4),8,'Drive to the Palace Movie House in Dallas, where the film will be shown at eight',{checkpoint:true}),
   st('wait','Wait at the peanut stand across the road until the showing starts at eight o\'clock',{seconds:12,hour:19.9,music:'town',say:`Peanut man: All those people going in are policemen and their wives. Captain Teller invited them.
    bonnie: Then they'll all be in their seats when the picture starts. We can get to the projection room from the fire escape.
      > any`}),

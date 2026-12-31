@@ -98,6 +98,22 @@ struct FBCDoor
 	float LinkDistance = 0.f;
 };
 
+/** What somebody does who stays in the street for a while. */
+enum class EBCSpotKind : uint8 { Sit, Lean, Talk, Door, Look, Car, Horse };
+
+/** A place to stay: a bench, a wall, the door of a shop, the pavement for two who talk, beside a parked car. */
+struct FBCStreetSpot
+{
+	/** Where it is and how one walks there. */
+	FBCDoor Place;
+	EBCSpotKind Kind = EBCSpotKind::Look;
+	float Yaw = 0.f;
+	/** The place of the one they talk to. */
+	int32 Mate = INDEX_NONE;
+	/** At a rail: what they do there while a horse stands at it. */
+	FName Act;
+};
+
 struct FBCTown
 {
 	FName Id;
@@ -143,6 +159,8 @@ public:
 	/** The last entry is the open country and has no centre. */
 	const TArray<FBCTown>& GetTowns() const { return Towns; }
 	const TArray<FBCParkingSpot>& GetParking() const { return Parking; }
+	/** Those without a way to them have no link. */
+	const TArray<FBCStreetSpot>& GetSpots() const { return Spots; }
 
 	int32 FindTown(const FVector& Position) const;
 	/** Road lanes only, not turns. */
@@ -152,6 +170,8 @@ public:
 
 	/** Door to door along the pavements. Deterministic. False when there is no way, or it is longer than MaxLength. */
 	bool FindWalk(int32 FromDoor, int32 ToDoor, float MaxLength, FBCPath& OutPath) const;
+	/** The same between any two places that know their link. */
+	bool FindWay(const FBCDoor& From, const FBCDoor& To, float MaxLength, FBCPath& OutPath) const;
 	/** Lanes from one to another, turns included. */
 	bool FindDrive(int32 FromLane, int32 ToLane, TArray<int32>& OutLanes) const;
 
@@ -176,6 +196,9 @@ private:
 	void BuildLanes();
 	void BuildWalks();
 	void BuildDoors();
+	void BuildSpots();
+	/** Finds the pavement next to a place. */
+	bool Attach(FBCDoor& Door) const;
 	void BuildParking();
 	void AddDoor(FName Location, const FVector& Position, EBCDoorKind Kind);
 	int32 AddWalkNode(const FVector& Position);
@@ -191,6 +214,7 @@ private:
 	TArray<FBCWalkNode> WalkNodes;
 	TArray<FBCDoor> Doors;
 	TArray<FBCTown> Towns;
+	TArray<FBCStreetSpot> Spots;
 	TArray<FBCParkingSpot> Parking;
 	TArray<FBCDoor> FileDoors;
 	TMap<FIntPoint, TArray<int32>> LaneCells;

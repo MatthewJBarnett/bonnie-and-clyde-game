@@ -1335,7 +1335,7 @@
   "record": "standin",
   "key": "hattie_yoder",
   "resident": "hattie_yoder",
-  "name": "Leah Yoder",
+  "name": "Leah Stauffer",
   "gender": "f",
   "kin": "her sister",
   "line": "I'm Leah, Hattie's sister. She died, and I do her cooking here now. Sit down, she told me you'd be hungry."
@@ -1727,8 +1727,8 @@
   "resident": "granny_fitch",
   "name": "Aunt Tempe Fitch",
   "gender": "f",
-  "kin": "her sister",
-  "line": "I'm Tempe, Granny Fitch's sister. She's dead, and I make the medicines now. Sit down and tell me where it hurts."
+  "kin": "her husband's sister",
+  "line": "I'm Tempe, Granny Fitch's sister-in-law. She's dead, and I make the medicines now. Sit down and tell me where it hurts."
  },
  {
   "id": "standin:hob_fitch",

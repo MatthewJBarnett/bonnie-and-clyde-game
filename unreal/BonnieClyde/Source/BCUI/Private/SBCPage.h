@@ -141,5 +141,6 @@ namespace BCPages
 	TSharedPtr<SBCPage> MakeSettings(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakePhoto(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakeKeys(EBCUIPage Page, UBCUISubsystem& Owner);
+	TSharedPtr<SBCPage> MakeAbout(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakeNote(EBCUIPage Page, UBCUISubsystem& Owner);
 }

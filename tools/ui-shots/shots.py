@@ -35,8 +35,17 @@ class J:
         return field in self.d
 
     def TryGetStringField(self, f, out): return self._get(f, out)
+    def TryGetBoolField(self, f, out): return self._get(f, out)
     def TryGetNumberField(self, f, out): return self._get(f, out, float)
     def TryGetObjectField(self, f, out): return self._get(f, out, J)
+    def TryGetArrayField(self, f, out): return self._get(f, out, lambda v: Arr(V_(x) for x in v))
+
+
+class V_:
+    """An FJsonValue."""
+    def __init__(self, v): self.v = v
+    def AsObject(self): return J(self.v)
+    def AsString(self): return self.v
 
 
 class Settings:
@@ -71,7 +80,7 @@ class Game:
         cast = bucket('cast')
         cast = cast if isinstance(cast, list) else cast['cast']
         by = {c['id']: c for c in cast}
-        self.data = S(GetCastIds=lambda: Arr(by), FindEntry=lambda b, i: J(by[i]))
+        self.data = S(GetCastIds=lambda: Arr(by), FindEntry=lambda b, i: J(by[i]), GetBucket=lambda b: Arr(V_(r) for r in bucket(b)))
         self.cast = {k: v['name'] for k, v in by.items()}
         self.toasts, self.subtitles, self.choice, self.shop, self.map = Arr(), Arr(), None, None, None
         self.notes = S(IsAboutCrash=lambda: False)
@@ -315,7 +324,7 @@ LATER = {'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {
 PAGES = {
     'title': ('Title', title, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
     'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
-    'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
+    'about': ('About', title, BACK), 'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
     'result': ('Result', result, BACK), 'failed': ('Result', lambda g: result(g, True), BACK), 'offer': ('Briefing', offer, BACK), 'epilogue': ('Epilogue', epilogue, BACK), 'truth': ('Epilogue', epilogue, BACK)}
 
 
@@ -340,7 +349,7 @@ def draw(name, size):
     header = open(SOURCE + '/BCCore/Public/Interfaces/BCUIInterface.h').read()
     p.read(re.sub(r'UPROPERTY\([^)]*\)', '', re.search(r'struct BCCORE_API FBCUIArticle\n\{.*?\n\};', header, re.S)[0]))
     p.read(re.search(r'struct FBCSettingDef\n\{.*?\n\};', open(UI + '/BCUISettings.h').read(), re.S)[0])
-    for f in ('BCUISettings.cpp', 'BCUIStyle.h', 'SBCPage.h', 'SBCHud.h', 'SBCMap.h', 'BCUIStyle.cpp', 'SBCPage.cpp', 'SBCMap.cpp', 'SBCHud.cpp', 'BCPagesFront.cpp', 'BCPagesGame.cpp', 'BCPagesSettings.cpp', 'BCPageNote.cpp', 'BCPageKeys.cpp'):
+    for f in ('BCUISettings.cpp', 'BCUIStyle.h', 'SBCPage.h', 'SBCHud.h', 'SBCMap.h', 'BCUIStyle.cpp', 'SBCPage.cpp', 'SBCMap.cpp', 'SBCHud.cpp', 'BCPagesFront.cpp', 'BCPagesGame.cpp', 'BCPagesSettings.cpp', 'BCPageNote.cpp', 'BCPageKeys.cpp', 'BCPageAbout.cpp'):
         if os.path.exists(f'{UI}/{f}'):
             p.read(open(f'{UI}/{f}').read())
     P = Painter(*size, scale_of(size[1], size[0]), back)

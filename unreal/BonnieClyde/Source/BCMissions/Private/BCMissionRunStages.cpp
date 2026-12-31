@@ -1286,6 +1286,20 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 			Scene.Viewers.Add(Player);
 		}
 	}
+	if (IBCAIService* Street = IBCAIService::Get(this))
+	{
+		// Nobody has parked between the camera and the people.
+		const float Length = Scene.GetLength() + 30.f;
+		for (const FBCMissionShot& Shot : Scene.Shots)
+		{
+			const FVector From = (Shot.At ? Shot.At->GetActorLocation() : FVector(Shot.AtPosition)) + FVector(Shot.From);
+			const FVector To = Shot.Look ? Shot.Look->GetActorLocation() : FVector(Shot.LookPosition);
+			// A view over a whole street keeps its cars, only the lens and the subject stay free.
+			const float Reach = static_cast<float>(FMath::Clamp(FVector::Dist2D(From, To) * 0.6, 500.0, 900.0));
+			Street->KeepParkingFree(From, Reach, Length);
+			Street->KeepParkingFree(To, Reach, Length);
+		}
+	}
 	SceneShot = INDEX_NONE;
 	SkipVotes.Reset();
 	SkipSerial = Scene.Serial;

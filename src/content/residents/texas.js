@@ -106,6 +106,8 @@ q I keep two sets of books on this well. The investors only see one of them.
 ! robbery kilgore_bank trust:30 | Thursday is payday for the oil field. By noon the Drillers Bank is holding the wages for four rigs, and the building used to be a chicken coop.
 ! lore search:kilgore_field | There is no cash in Rusk's strongbox. It holds letters from all two hundred and twelve shareholders, and his answers, which he never mailed. Every answer begins "I am ashamed to say".
 ? item cigar 1 | I'm meeting an investor from Tulsa, and I have to look rich. Can you get me a good cigar? | That's perfect. He'll think I own half of Texas.
++ enc_rusk_faced The farmers let me go on drilling. We meet every Friday now, and I show them every bill.
++ enc_own_sixteenth Good morning, partner! Your sixteenth of the well is just as dry as everybody else's, but we're only getting started.
 
 calvin_tate|Calvin Tate|worker|27|m|kilgore_field|kilgore_field|honest loyal poor stubborn
 @ Black, big-shouldered, burned eyebrows, hard hat with a tiny barber pole painted on it.
@@ -132,6 +134,7 @@ q I count every length of pipe that goes down this well. It's a lot less than Mr
 > jack_rusk Mr. Rusk owes me five weeks' pay. Every week he says I'll get it next Friday.
 ! blackmail about:jack_rusk trust:30 | Mr. Rusk tells his investors the well is two hundred feet deeper than it is. I know, because I counted the pipe. If they find out, he'll go to jail.
 ? letter moses_tate | Could you take this envelope to my uncle Moses at the barber shop? It's my pay, to fix his roof. He'll say he doesn't need it, so wait until he takes it. | He took it? Good. Now he can fix the roof before winter.
++ enc_rusk_faced Mr. Rusk told the farmers the truth, and they didn't hang him. He even paid us for a week.
 
 dixie_rowe|Dixie Rowe|woman_town|25|f|kilgore_saloon|kilgore_saloon|kind brave poor nosy
 @ Yellow finger-waves, paper flower, dancing shoes resoled so often they're mostly sole, a roll of ten-cent tickets in her garter.
@@ -158,6 +161,7 @@ q The men talk to me while we dance, and they forget I'm listening. Buy a ticket
 ! robbery kilgore_saloon trust:30 | The boss here doesn't put his money in the bank. He hides it in the band's bass drum.
 ! lore overhear:kilgore_saloon | Dixie has saved four hundred and ten dollars and sewn it into a petticoat. She wants to open a shoe store in Dallas under her own name.
 ? letter tiny_mazur | Would you take this letter to Tiny Mazur? He's the big doorman at the Blue Lantern in Dallas. Tell him I'd like an answer. | He kept it in his pocket? Then he likes me too! I'll write him another one.
++ enc_dixie_home Here are my cousins again! That man came back the next day and brought me a flower. He was very polite.
 
 leland_frye|Leland Frye|banker|38|m|kilgore_bank|kilgore_bank|timid lawful honest nosy
 @ Sleeve guards, a green eyeshade, a shotgun he has never loaded, eyebrows that go up when he is pleased.
@@ -184,6 +188,9 @@ q On Thursdays I have fourteen thousand dollars in here for the oil field wages.
 ! robbery grapevine_bank trust:35 | On Mondays I carry cash to our branch in Grapevine. I put it in a lunch pail, so nobody notices it.
 ! lore search:kilgore_bank | In Frye's vest is a page of footprints drawn in pencil, numbered one to twelve and headed WALTZ. He is teaching himself to dance.
 ? item vest 1 | I've been held up four times, and I think the next robber may shoot me. Could you find me a bulletproof vest? | It's heavy, but I feel much safer. Thank you.
++ enc_frye_lift You drove me to my own bank and didn't rob me. Nobody believes a word of it.
++ enc_frye_robbed You let me keep the sandwich. I told the police that you were polite, and nothing else.
++ enc_frye_pail I bought a plain lunch pail, as you told me to, and nobody has robbed it since.
 
 abner_hobbs|Abner Hobbs|man_town|64|m|grapevine_store|grapevine_store|gossip cautious honest nosy
 @ Suspenders over a union suit, cracker-barrel belly, a pet hen that rides on the till.
@@ -240,6 +247,7 @@ q The county says it has no money for a sign at the bridge. But somebody keeps t
 ! lore trust:40 | [1933-06] There were three men in the car that went into the river that June, and I got them all out. The third one was badly hurt, and he begged me not to tell anybody. He lives over my barn now and helps with the plowing. I never asked who he was.
 ! lore trust:30 | I've painted four signs that say BRIDGE OUT, and somebody took down every one. On Thursday I stayed up to watch. It was the man with the tow truck. He gets paid for every car that goes in.
 ? item rope 1 | I lost my good rope in the river, tied to a Chevrolet. Can you bring me another one? I need it to pull people out. | This one's strong enough. Stand back, there's a dentist in the water.
++ enc_tow_watch He's still sitting there with his red lamp every night. Nobody has driven into the river since.
 
 hank_dillard|Hank Dillard|farmer|58|m|cattle_ranch|cattle_ranch|proud brave stubborn lawful
 @ Bow-legged, mustache like a yard brush, a silver belt buckle worn smooth, one good hat for bad news.
@@ -351,6 +359,10 @@ q I give a free meal to every man they release from Eastham prison. There should
 > ned_ferris Ned Ferris asks me to marry him every April. He's asked nine times now. I'll say yes if he asks again.
 ! blackmail about:cole_sutter trust:35 | Every man released from Eastham stops here for his free meal. The State says that thirty-one were released last year, and I only served twenty. I think the other eleven are dead, and the warden is hiding it.
 ? item coffee 2 | Tomorrow is visiting Sunday at the prison. The women walk nine miles to get there, and I've run out of coffee. Can you bring me two cans? | Thank you, hon. Now I can give them all a hot cup when they come in.
++ enc_mapes_quit A prison guard and his wife came in with all their furniture on a truck. He said that you told him to quit. I gave them pie.
++ enc_mapes_water Men who get out of Eastham tell me that one of the guards brings water to the field now. They say he's been punished twice for it.
++ enc_released_job That man you sent to the brickyard came by. He paid for his own dinner, and he opened the door himself.
++ enc_hoglot_name I've got Aldous Rae on my list, thanks to you. A reporter from Dallas has asked to see it.
 
 pearl_washington|Pearl Washington|woman_town|56|f|juke_joint|juke_joint|brave kind proud gossip
 @ Black, broad, gold hoops, a flowered housecoat over a derringer, laughs with her whole back.
@@ -403,4 +415,5 @@ q People talk in front of me as if I weren't there. I once heard a man at the di
 > cole_sutter I heard Warden Sutter tell a friend that my brother is buried in the bean field at Eastham. I had still been sending my brother socks.
 ! lore trust:35 | I'm not deaf, dear. I had a bad cold in 1915, and people kept on talking in front of me after my hearing came back. I heard so much that I never told them.
 ? letter birdie_malone | My brother died in Eastham prison, and the warden denies it. Birdie Malone at the diner keeps a list of the prisoners. Please take her this paper with his name and the date. | She wrote him on her list? Thank you. Now somebody knows he was there.
++ enc_vesper_wink Good evening, dear. I can't hear a word, as you know.
 `);

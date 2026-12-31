@@ -8,6 +8,7 @@
 #include "Interfaces/BCAIInterface.h"
 
 class ABCNPCCharacter;
+class IBCVehicleInterface;
 class UPointLightComponent;
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
@@ -48,6 +49,13 @@ struct FBCNPCLife
 	FName ChooseAct(const ABCNPCCharacter& Me, bool bSits);
 	/** A short movement of the arms over whatever else they do: a finger to the hat, sweat off the brow, a nod while somebody else speaks. */
 	FName GetGesture(const ABCNPCCharacter& Me) const;
+
+	/** What the driver of a wagon does with the reins now: off with a flick, slower with a pull. */
+	FName ChooseRein(const IBCVehicleInterface& Wagon, double Now);
+	float TeamSpeed = 0.f;
+	double TeamAsked = 0.0;
+	double FlickUntil = 0.0;
+	double PullUntil = 0.0;
 
 	FBCNPCProp Prop;
 	FBCLipSync Mouth;

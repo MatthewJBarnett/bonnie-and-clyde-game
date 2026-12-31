@@ -440,6 +440,20 @@ void UBCAppearanceComponent::AddHat()
 	Part->RegisterComponent();
 	Parts.Add(Part);
 	HeadParts.Add(Part);
+	HatPart = Part;
+	Part->SetVisibility(!bHatOff);
+}
+
+void UBCAppearanceComponent::SetHatOff(bool bOff)
+{
+	if (bHatOff != bOff)
+	{
+		bHatOff = bOff;
+		if (UStaticMeshComponent* Part = HatPart.Get())
+		{
+			Part->SetVisibility(!bOff);
+		}
+	}
 }
 
 void UBCAppearanceComponent::SetFirstPerson(bool bFirstPerson)

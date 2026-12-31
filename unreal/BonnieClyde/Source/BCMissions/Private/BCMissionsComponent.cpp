@@ -722,7 +722,14 @@ void UBCMissionsComponent::SetFlag(FName Flag, const FString& Value)
 	}
 	else
 	{
+		const bool bNew = !Flags.Contains(Flag);
 		Flags.Add(Flag, Value);
+		// What was chosen in a chance meeting is remembered by the people it concerns, as a finished mission is.
+		IBCLifeInterface* Life = bNew && Flag.ToString().StartsWith(TEXT("enc_")) ? IBCLifeInterface::Get(this) : nullptr;
+		if (Life)
+		{
+			Life->NotifyMissionDone(Flag, NAME_None);
+		}
 	}
 }
 

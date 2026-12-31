@@ -13,17 +13,18 @@ const like=(id,n=2)=>({onDone:{opinions:{[id]:n}}});
 return {
 st_01_hot_chocolate:[
  ['You have come to work',job('Help Marco. Wipe the tables in the back',[I('dallas_cafe',-3,2),'Wipe the table',2],[I('dallas_cafe',-3,-2),'Wipe the table',2],like('marco_bellini')),job('Wash the cups in the kitchen',[I('dallas_cafe',3,-4),'Wash the cups',3],{party:3})],
- ['Take the coffee',job('Carry out the garbage, and see who is waiting behind the cafe',[I('dallas_cafe',3,-3),'Take the garbage',1.5],[B('dallas_cafe',2,4),'Put it into the can',1.5],[B('dallas_cafe',4,5),'Give the old man there a roll',1.5],{onDone:{sympathy:1}})],
+ ['Take the coffee',job('Carry out the garbage, and sweep the step behind the cafe',[I('dallas_cafe',3,-3),'Take the garbage',1.5],[B('dallas_cafe',2,4),'Put it into the can',1.5],[B('dallas_cafe',0,2),'Sweep the step',3],like('marco_bellini'))],
  ['Cross the bridge'],
  ['Find the milk',job('It is cold in here. Bring wood from behind the store',[B('west_dallas_store',2,3),'Pick up some wood'],[I('west_dallas_store',2,-3),'Put the wood in the stove'],like('nell_ortega'))],
+ ['Go for a drive'],
  ['Put the car back',watch('Get out before the house, stand across the road, and watch the owner on his porch',F('dallas_mansion',-12,16),6)],
  ['Get away from Swiss']],
 st_01b_good_cup:[
  ['Clyde has left things',job('Sit down at the table and look as if you lived here',[I('parker_house',-1,1),'Sit down and read the newspaper',3],like('emma_parker'))],
  ['The policemen are getting out',job('Emma is frightened. Stay with her',['emma','Pour Emma some coffee',2],like('emma_parker'))]],
 st_02_borrowed_pistol:[
- ['Follow Clyde',job('You are in jail. Get ready for tonight, or go along with Bonnie: only the scenes show you behind bars',[I('dallas_court',6,-5),'Put your shoes on under the blanket',2],[I('dallas_court',4,-4),'Listen to the guard\'s keys',4],[I('dallas_court',6,-5),'Lie down as if you were asleep',4],{who:'clyde'}),watch('Stand at the corner of the garden and watch the house',F('dallas_mansion',-12,14),5)],
- ['Drive back to the jail',job('You are in jail. Wait for Bonnie by the bars',[I('dallas_court',6,-4),'Wait by the bars',4],{who:'clyde'})],
+ ['Follow Clyde',job('You are in jail. Get ready for tonight',[I('dallas_court',6,-5),'Put your shoes on under the blanket',2],[I('dallas_court',4,-4),'Listen to the guard\'s keys',4],[I('dallas_court',6,-5),'Lie down as if you were asleep',4],{who:'clyde'}),watch('Stand at the corner of the garden and watch the house',F('dallas_mansion',-12,14),5)],
+ ['Go back to the jail',job('You are in jail. Wait for Bonnie by the bars',[I('dallas_court',6,-4),'Wait by the bars',4],{who:'clyde'})],
  ['Leave through the back',watch('Go ahead, and watch the guards from the corner',B('dallas_court',-10,14),5)],
  ['Steal the green'],
  ['Walk to the freight yard',watch('Look out for policemen from the corner of the station',F('dallas_station',-12,16),5)],
@@ -41,10 +42,10 @@ st_04_mule_escape:[
 st_05_guitar_strings:[
  ['Go in as a customer',job('Keep Mrs. Priddy busy at the counter',['mrs_priddy','Ask her for a yard of ribbon',2],['mrs_priddy','Ask about her grandchildren',2])],
  ['Raymond will wait'],
- ['Get rid of the pistols',job('Scrub the inside of the car',[R('west_dallas_scrap',4,4),'Scrub the back seat',4],[F('west_dallas_scrap',5,5),'Pour out the bucket',1.5])]],
+ ['Get rid of the pistols',job('Wipe the fingerprints off the car',[R('west_dallas_scrap',4,4),'Wipe the steering wheel and the doors',4])]],
 st_05b_no_bill:[
  ['^',job('Sit with Emma until the jury comes back',['emma','Hold Emma\'s hand',4],like('emma_parker')),watch('You are free, and policemen are standing around the Parkers\' house. Go into the bean field behind it, and stay down until Bonnie comes',B('parker_house',-15,32),9,{who:'clyde'})],
- ['Get lemons',job('Bring a glass to the policeman at the road as well',[I('parker_house',2,-3),'Fill a glass',1.5],['post_b','Give them the lemonade',1]),watch('Stay down in the beans until Bonnie comes for you',B('parker_house',-15,32),9,{who:'clyde'})],
+ ['Get lemons',job('Bring a glass to Mr. Lusby, the neighbor',[I('parker_house',2,-3),'Fill a glass',1.5],[F('parker_house',-14,5),'Put the glass on his fence',1]),watch('Stay down in the beans until Bonnie comes for you',B('parker_house',-15,32),9,{who:'clyde'})],
  ['Collect the sheets',job('Ask Emma for more clothespins',['emma','Ask for clothespins',1],[B('parker_house',-13,24),'Put the clothespins on the line',2]),watch('Stay down in the beans until Bonnie comes for you',B('parker_house',-15,32),9,{who:'clyde'})],
  ['Lead Clyde to the back door',job('Keep the policeman at the road talking',['post_b','Ask them how long they have to stay',2],{time:12})]],
 st_06_stringtown:[
@@ -55,8 +56,8 @@ st_06_stringtown:[
 st_07_aunt_nettie:[
  ['Buy sugar',job('Bring cardboard and sacks, so the ice does not melt',[I('boise_store',2,-3),'Take the sacks',1.5],[F('boise_store',3,9),'Lay them in the car',1.5])],
  ['Bring the ice'],
- ['Turn the handle',job('Lay the table for ice cream',[I('dust_farm',-2,-2),'Take the bowls',1.5],[I('dust_farm',1,1),'Put the bowls on the table',1.5]),job('Stop the dust that comes in under the door',[I('dust_farm',0,3),'Put a wet towel under the door',2],{party:3})],
- ['Talk to the deputy',job('Bring the guns out of the kitchen, so the deputy does not see them',[I('dust_farm',-2,-2),'Hide the guns under the flour sacks',2]),watch('Go around the house and watch the road',F('dust_farm',-10,14),5,{party:3})],
+ ['Turn the handle',job('Lay the table for ice cream',[I('dust_farm',-2,-2),'Take the bowls',1.5],[I('dust_farm',1,1),'Put the bowls on the table',1.5]),job('Keep the flies away from the cream',[I('dust_farm',0,1),'Put a cloth over the cream',2],{party:3})],
+ ['Talk to the deputy',job('Hide the guns in the kitchen, so the deputy does not see them',[I('dust_farm',-2,-2),'Hide the guns under the flour sacks',2]),watch('Go around the house and watch the road',F('dust_farm',-10,14),5,{party:3})],
  ['Take the deputy with you']],
 st_08_birthday:[
  ['Catch a fish',job('Make a fire for the fish',[B('ozark_cabin',5,7),'Pick up some wood',1.5],[F('ozark_cabin',3,7),'Light the fire',2])],
@@ -68,7 +69,7 @@ st_08_birthday:[
  ['Colonel Hale thinks',job('Look at the Colonel\'s cards from behind, and scratch your ear when they are good',['colonel','Look at the cards',5],['colonel','Bring him another drink',2],['colonel','Tell him that he plays very well',2]),job('Put on a clean shirt',[I('hot_springs',-4,-3),'Look for a shirt in the laundry',3],[I('hot_springs',-3,-3),'Comb your hair',2],{party:3})],
  ['Play the saxophone while',job('Put chairs in front of the stage, and clap at the right moment',[I('hot_springs',3,-2),'Put up the chairs',5],[I('hot_springs',2,2),'Clap',4])],
  ['The police are coming, and you',job('Find something for the others to wear',[I('hot_springs',-4,-3),'Take two coats from the hooks',1.5])],
- ['Run to the car',noise('Draw the policeman away from the door',I('hot_springs',4,2),'Drop a tray of glasses')],
+ ['Run to the car',noise('Draw the hotel detective away from the door',I('hot_springs',4,2),'Drop a tray of glasses')],
  ['Get away in a car'],
  ['Write four lines',job('Light the lamps around the empty platform, and leave the two of them alone for a while',[F('stringtown_dance',-6,5),'Light the lamp',1.5],[F('stringtown_dance',6,5),'Light the lamp',1.5],[B('stringtown_dance',4,5),'Light the lamp',1.5])]],
 st_09_cotton_rows:[
@@ -79,8 +80,9 @@ st_09_cotton_rows:[
  ['Photograph the gate']],
 st_10_red_beans:[
  ['Pick up the empty'],
- ['Eat supper',job('Sit with your father for a while',['henry_b','Sit with your father',4],{who:'clyde',...like('henry_barrow',3)}),job('Keep the fire going',['fire','Put wood on the fire',2],['cumie','Bring Cumie a cup of coffee',1],like('cumie_barrow')),job('Show Billie how the camera works',['billie','Explain the camera to her',3],{party:3})],
- ['A man with a lantern',job('Go and stand between the families and the trees',['emma','Tell them quietly to stay by the fire',1.5])]],
+ ['Eat supper',job('Sit with your father for a while',['henry_b','Sit with your father',4],{who:'clyde',...like('henry_barrow',3)}),job('Keep the fire going',['fire','Put wood on the fire',2],['emma','Bring Emma a cup of coffee',1],like('emma_parker')),job('Show Billie how the camera works',['billie','Explain the camera to her',3],{party:3})],
+ ['A man with a lantern',job('Go and stand between the families and the trees',['emma','Tell them quietly to stay by the fire',1.5])],
+ ['It is time to leave']],
 st_11_christmas_boy:[
  ['Bring your friend Nell'],
  ['W.D. wants to see',job('Set up more bottles behind the store',[B('west_dallas_store',4,5),'Pick up some bottles',1.5],[B('west_dallas_store',8,9),'Put them on the fence',1.5])],

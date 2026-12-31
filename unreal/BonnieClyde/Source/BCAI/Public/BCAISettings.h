@@ -15,7 +15,7 @@ class UStaticMesh;
 
 /** The order of the animations in every crowd animation bank. */
 UENUM(BlueprintType)
-enum class EBCCrowdClip : uint8 { Idle, Walk, Run, Talk, Look, Count UMETA(Hidden) };
+enum class EBCCrowdClip : uint8 { Idle, Walk, Run, Talk, Look, Sit, Lean, Count UMETA(Hidden) };
 
 /** Every crowd clip is in the bank this many times, each starting at another moment, so that a street does not march in step. */
 constexpr int32 BCCrowdVariants = 4;
@@ -32,6 +32,8 @@ struct FBCPersonDress
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<UAnimBankData>> CrowdAnims;
 	/** Material slots of skin that lies under these clothes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FName> HiddenSlots;
+	/** How many of EBCCrowdClip the banks have. Those made before people sat and leaned have five. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") int32 CrowdClips = 5;
 	/** Years; decides how they stand and walk. 0: not known. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float Age = 0.f;
 };
@@ -108,6 +110,7 @@ class BCAI_API UBCAISettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
+	UBCAISettings();
 	virtual FName GetCategoryName() const override { return TEXT("Game"); }
 	static const UBCAISettings& Get() { return *GetDefault<UBCAISettings>(); }
 	/** 1, or less while this computer is too slow: part of the usual traffic and passers-by. bc.AI.Share, set by BCFrameKeeper. */
@@ -120,13 +123,17 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UBCPopulationAsset> Population = TSoftObjectPtr<UBCPopulationAsset>(FSoftObjectPath(TEXT("/Game/Generated/AI/DA_Population.DA_Population")));
 	/** Folder of the trees ST_Civilian, ST_Clerk, ST_Guard, ST_Police, ST_Gunman and ST_Companion. Without them the same rules run in code. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") FString StateTreeFolder = TEXT("/Game/Generated/AI");
+	/** Horses stand at the rails: people go there, tie them up and stroke them. An actor that is a horse has the tag "Horse". Off until there are any. */
+	UPROPERTY(Config, EditAnywhere, Category = "Population") bool bHorses = false;
 	/** Shown when a look has no body yet. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInCar = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
 
 	/** People per kilometre of pavement who live there; the hour decides how many are out. */
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CityPeoplePerKm = 120.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float TownPeoplePerKm = 60.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float TownPeoplePerKm = 80.f;
+	/** Towns that are livelier or emptier than the others: people per kilometre of pavement. Counted with the plan of the crowd, see docs/unreal/ai.md. */
+	UPROPERTY(Config, EditAnywhere, Category = "Crowd") TMap<FName, float> PeoplePerKm;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") float CountryPeoplePerKm = 1.5f;
 	UPROPERTY(Config, EditAnywhere, Category = "Crowd") int32 MaxPeople = 4200;
 	/** Passers-by within this distance of a player on foot become full characters. */

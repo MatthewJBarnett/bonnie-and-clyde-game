@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152440,
+ "characters": 152422,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -8134,7 +8134,7 @@
    "mission": "sm_driving_01",
    "title": "Tully's Shopping List",
    "voices": "clyde and bonnie",
-   "characters": 6777,
+   "characters": 6759,
    "lines": [
     {
      "file": "vo_9521face.wav",
@@ -8589,16 +8589,16 @@
      "person": "arlo_finney"
     },
     {
-     "file": "vo_9474b48f.wav",
+     "file": "vo_2a864089.wav",
      "who": "dunning",
-     "text": "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, Barrow. I won't arrest you tonight.",
+     "text": "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my house while I write this up. Go home, Barrow. I won't arrest you tonight.",
      "scene": "Tully's Shopping List",
      "person": "walt_dunning"
     },
     {
-     "file": "vo_846a9e07.wav",
+     "file": "vo_54492d79.wav",
      "who": "dunning",
-     "text": "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, all of you. I won't arrest you tonight.",
+     "text": "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my house while I write this up. Go home, all of you. I won't arrest you tonight.",
      "scene": "Tully's Shopping List",
      "person": "walt_dunning"
     },

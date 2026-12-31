@@ -49,6 +49,8 @@ public:
 	{
 		FString Name;
 		FString Trade;
+		/** Earns for a family of the ripples: named only through them. */
+		bool bFamily = false;
 	};
 
 	void Load(UBCDataSubsystem& Files);

@@ -419,7 +419,8 @@
   "requires": {
    "flags": {
     "enc_hazel_go": true
-   }
+   },
+   "afterDay": 306
   },
   "spawn": [
    {
@@ -1182,6 +1183,9 @@
       "text": "Offer Mr. Raines a lift, and leave him at the lake",
       "goto": "drive_6",
       "effects": {
+       "flags": {
+        "enc_raines_lake": true
+       },
        "opinion": {
         "cecil_monroe": 12
        },
@@ -1193,6 +1197,9 @@
       "text": "Make him apologize",
       "goto": "words_6",
       "effects": {
+       "flags": {
+        "enc_raines_sorry": true
+       },
        "opinion": {
         "cecil_monroe": 6
        }
@@ -1735,6 +1742,9 @@
       "text": "Walk her to the pawnshop",
       "goto": "guard_9",
       "effects": {
+       "flags": {
+        "enc_connie_safe": true
+       },
        "money": 20,
        "opinion": {
         "constance_whitlock": 12,
@@ -1747,6 +1757,9 @@
       "text": "Take the carriage yourself, so the men follow you",
       "goto": "swap_9",
       "effects": {
+       "flags": {
+        "enc_connie_safe": true
+       },
        "opinion": {
         "constance_whitlock": 16
        }
@@ -1757,6 +1770,9 @@
       "text": "Rob her of the silver",
       "goto": "rob_9",
       "effects": {
+       "flags": {
+        "enc_connie_robbed": true
+       },
        "money": 85,
        "sympathy": -2,
        "opinion": {
@@ -2205,6 +2221,9 @@
       "text": "Play the song with him",
       "goto": "play_11",
       "effects": {
+       "flags": {
+        "enc_deacon_played": true
+       },
        "opinion": {
         "deacon_shaw": 12
        },
@@ -2623,6 +2642,9 @@
       "text": "Throw his gun in the ditch",
       "goto": "gun_13",
       "effects": {
+       "flags": {
+        "enc_wade_gun": true
+       },
        "opinion": {
         "wade_corley": -8
        }
@@ -2843,6 +2865,9 @@
       "text": "Sell the news to Captain Teller",
       "goto": "sell_14",
       "effects": {
+       "flags": {
+        "enc_trunk_sold": true
+       },
        "money": 75,
        "opinion": {
         "roy_teller": -15
@@ -4337,6 +4362,9 @@
       "text": "Point a pistol at the registrar",
       "goto": "gun_19",
       "effects": {
+       "flags": {
+        "enc_odessa_gun": true
+       },
        "heat": 1,
        "opinion": {
         "sister_odessa": -6
@@ -4348,6 +4376,9 @@
       "text": "Stand behind her and wait",
       "goto": "wait_19",
       "effects": {
+       "flags": {
+        "enc_odessa_line": true
+       },
        "opinion": {
         "sister_odessa": 16
        },
@@ -4796,6 +4827,9 @@
       "text": "Empty the drawers",
       "goto": "take_21",
       "effects": {
+       "flags": {
+        "enc_lemoine_robbed": true
+       },
        "money": 210,
        "heat": 1,
        "opinion": {
@@ -5729,6 +5763,9 @@
       "text": "Hold the lamp while Remy rows him across",
       "goto": "row_24",
       "effects": {
+       "flags": {
+        "enc_nate_safe": true
+       },
        "money": 12,
        "sympathy": 2,
        "opinion": {
@@ -5742,6 +5779,9 @@
       "text": "Drive him to the lumber mill, where he can hide",
       "goto": "road_24",
       "effects": {
+       "flags": {
+        "enc_nate_mill": true
+       },
        "sympathy": 2,
        "opinion": {
         "remy_thibodeaux": 6,
@@ -5754,6 +5794,9 @@
       "text": "Turn him in for the reward",
       "goto": "army_24",
       "effects": {
+       "flags": {
+        "enc_nate_sold": true
+       },
        "money": 50,
        "sympathy": -4,
        "opinion": {
@@ -6455,6 +6498,9 @@
       "text": "Walk ahead of the truck and look for ruts",
       "goto": "walk_27",
       "effects": {
+       "flags": {
+        "enc_josef_stones": true
+       },
        "sympathy": 2,
        "opinion": {
         "josef_nowak": 14
@@ -6466,6 +6512,9 @@
       "text": "Drive the truck for him",
       "goto": "drive_27",
       "effects": {
+       "flags": {
+        "enc_josef_stones": true
+       },
        "sympathy": 3,
        "opinion": {
         "josef_nowak": 18
@@ -7202,6 +7251,9 @@
       "text": "Keep the manager busy while Ola swims",
       "goto": "guard_30",
       "effects": {
+       "flags": {
+        "enc_ola_swam": true
+       },
        "opinion": {
         "ola_benton": 20
        },
@@ -7213,6 +7265,9 @@
       "text": "Swim with her in the dark",
       "goto": "in_30",
       "effects": {
+       "flags": {
+        "enc_ola_swam": true
+       },
        "opinion": {
         "ola_benton": 16
        },
@@ -8147,6 +8202,9 @@
       "text": "Stamp the beat next to him, so he can feel it",
       "goto": "foot_34",
       "effects": {
+       "flags": {
+        "enc_zeke_secret": true
+       },
        "opinion": {
         "zeke_malloy": 16,
         "cricket_malloy": 6
@@ -8169,6 +8227,9 @@
       "text": "Get the waiting drivers to dance",
       "goto": "dance_34",
       "effects": {
+       "flags": {
+        "enc_zeke_danced": true
+       },
        "opinion": {
         "zeke_malloy": 12
        },
@@ -10480,6 +10541,9 @@
       "text": "Wait until he has gone, then rob the armory",
       "goto": "steal_43",
       "effects": {
+       "flags": {
+        "enc_armory_robbed": true
+       },
        "items": {
         "vest": 1
        },
@@ -10886,6 +10950,9 @@
       "text": "Give her forty cents",
       "goto": "pay_45",
       "effects": {
+       "flags": {
+        "enc_nora_called": true
+       },
        "money": -0.4,
        "opinion": {
         "nora_lyle": 12
@@ -10898,6 +10965,9 @@
       "text": "Offer to look for the truck along the old road",
       "goto": "ask_45",
       "effects": {
+       "flags": {
+        "enc_nora_look": true
+       },
        "opinion": {
         "nora_lyle": 14
        },
@@ -10909,6 +10979,9 @@
       "text": "Pay for her call, then buy pie for everybody in the diner so nobody listens",
       "goto": "quiet_45",
       "effects": {
+       "flags": {
+        "enc_nora_called": true
+       },
        "opinion": {
         "nora_lyle": 16,
         "dot_kimball": 4,
@@ -26454,6 +26527,9 @@
       "text": "Buy his ticket for a dollar",
       "goto": "ticket_122",
       "effects": {
+       "flags": {
+        "enc_dixie_home": true
+       },
        "money": -1,
        "opinion": {
         "dixie_rowe": 10
@@ -26465,6 +26541,9 @@
       "text": "Dance with him yourself",
       "goto": "dance_122",
       "effects": {
+       "flags": {
+        "enc_dixie_home": true
+       },
        "fame": 1,
        "opinion": {
         "dixie_rowe": 14
@@ -26876,6 +26955,9 @@
       "text": "Take the money",
       "goto": "rob_124",
       "effects": {
+       "flags": {
+        "enc_frye_robbed": true
+       },
        "money": 140,
        "heat": 2,
        "opinion": {
@@ -26907,6 +26989,9 @@
       "text": "Tell him that the word LUNCH on his pail gives him away",
       "goto": "paint_124",
       "effects": {
+       "flags": {
+        "enc_frye_pail": true
+       },
        "opinion": {
         "leland_frye": 8
        }

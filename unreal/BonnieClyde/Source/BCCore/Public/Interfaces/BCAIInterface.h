@@ -202,6 +202,9 @@ public:
 	virtual FBox GetFootprint() const { return FBox(FVector(-200.0, -82.0, 0.0), FVector(200.0, 82.0, 170.0)); }
 };
 
+/** Where, how far it frightens (cm), how loud it is there (0 to 1), who made it. At a distance d the fright is Loud * (1 - d / Reach) squared, as for people. */
+DECLARE_MULTICAST_DELEGATE_FourParams(FBCBangHeard, const FVector&, float, float, const AActor*);
+
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
 class UBCAIService : public UInterface
 {
@@ -226,6 +229,8 @@ public:
 	virtual void ReportStimulus(const FBCAIStimulus& Stimulus) = 0;
 	/** Any machine, for the eye only: somebody speaks for so long, and people beside them turn their heads. */
 	virtual void NoticeVoice(AActor* Speaker, float Seconds) {}
+	/** Any machine, for the eye only: every shot, explosion and horn that makes people jump. For horses. Null: nobody tells. */
+	virtual FBCBangHeard* GetBangs() { return nullptr; }
 	/** Everyone who can see Position now, including passers-by who are not full characters yet: those are made real first. */
 	virtual void GetWitnesses(const FVector& Position, float Radius, const AActor* Suspect, TArray<AActor*>& OutWitnesses) = 0;
 	virtual bool CanSee(const AActor* Viewer, const AActor* Target, float Range) = 0;
@@ -256,6 +261,8 @@ public:
 	virtual void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const = 0;
 	/** Traffic stops short of this place and new cars take other roads. Seconds 0 opens it again. */
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) = 0;
+	/** Server: no ambient car stands parked here for a while. One that somebody has moved, damaged or sat in stays. They come back later, when nobody looks. */
+	virtual void KeepParkingFree(const FVector& Position, float Radius, float Seconds) {}
 	/** Server: the companions of this player do as they are told. False when there are none, or none who listen. */
 	virtual bool OrderGang(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position) { return false; }
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) = 0;

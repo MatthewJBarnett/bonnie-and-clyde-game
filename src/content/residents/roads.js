@@ -52,4 +52,8 @@ q I asked Mr. Hamer what we'll do when we find them. He didn't answer me.
 ? item flowers 1 | [1934-04] Somebody put up a cross on Dove Road, where the two patrolmen were shot. I pass it every day. Could you bring me some flowers for it? | I put them at the foot of the cross. Thank you.
 k When that man died, I put my coat over him, as they taught us. I didn't know what to do after that.
 ! lore trust:30 | Mr. Hamer left his box open, and I looked in it. He'd copied out one of her poems by hand. He'd done it twice, because he made a mistake the first time.
++ enc_wade_keys I never told anybody who opened my car that day. Please don't make me sorry for it.
++ enc_wade_papers You read the Captain's map. If he finds out, I'll lose my job, so I never saw you.
++ enc_wade_gun They took nineteen dollars out of my pay for that gun you threw away.
++ enc_hamer_cup Somebody was at the Captain's camp. He says his cup was put back with the handle on the wrong side.
 `);

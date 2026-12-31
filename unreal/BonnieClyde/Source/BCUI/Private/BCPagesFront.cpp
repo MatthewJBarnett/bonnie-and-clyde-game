@@ -157,6 +157,7 @@ namespace
 				// Friends compare it before they play together.
 				Page->AddSlot().AutoHeight()[ Words(TEXT("Version of ") + Version, EFace::Text, 13.f, Ink) ];
 			}
+			Page->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(-8.f, 0.f, 0.f, 0.f)[ TextButton(TEXT("about"), TEXT("About this game"), [Weak]() { Weak->OpenPage(EBCUIPage::About); }, true, EBCButton::Line, 13.f) ];
 
 			// The town goes on living beside the paper.
 			return SNew(SOverlay)

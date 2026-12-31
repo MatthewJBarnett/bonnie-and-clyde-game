@@ -291,6 +291,8 @@ private:
 	int32 Hunts = 0;
 	bool bToldLost = false;
 
+	/** When somebody at a rail looks again whether a horse stands there. */
+	double NextHorseLook = 0.0;
 	bool bHasSeat = false;
 	/** The seat came from the building plan... */
 	FName SeatMarker;

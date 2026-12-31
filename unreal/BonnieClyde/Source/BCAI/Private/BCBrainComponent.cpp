@@ -14,6 +14,7 @@
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "Engine/HitResult.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interfaces/BCBuildingInterface.h"
@@ -720,10 +721,46 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 		}
 		const FVector Way = (Ahead.Position - Person->GetActorLocation()) * FVector(1.0, 1.0, 0.0);
 		const double Length = Way.Size();
-		if (Here.Speed <= 0.f && Length < 45.0)
+		const TArray<FBCStreetSpot>& Spots = GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots();
+		// A bench keeps the body away from its middle.
+		const bool bBench = Spots.IsValidIndex(Here.Spot) && Spots[Here.Spot].Kind == EBCSpotKind::Sit;
+		if (Here.Speed <= 0.f && Length < (bBench ? 110.0 : 45.0))
 		{
 			TurnTo(Here.Yaw, DeltaTime);
+			if (Spots.IsValidIndex(Here.Spot))
+			{
+				const EBCSpotKind Kind = Spots[Here.Spot].Kind;
+				if (Kind == EBCSpotKind::Sit)
+				{
+					// What they do there, the paper, the fan or a nap, is chosen by who they are and the hour.
+					SitAt(FTransform(FRotator(0.0, Here.Yaw, 0.0), FVector(Here.Position.X, Here.Position.Y, Person->GetActorLocation().Z - 90.0)), FMath::Max(4.f, Crowd->GetStayLeft(CrowdPerson)));
+				}
+				else if (Kind == EBCSpotKind::Horse)
+				{
+					if (GetWorld()->GetTimeSeconds() > NextHorseLook)
+					{
+						NextHorseLook = GetWorld()->GetTimeSeconds() + 2.0;
+						TArray<FOverlapResult> Near;
+						FCollisionObjectQueryParams Bodies;
+						Bodies.AddObjectTypesToQuery(ECC_Pawn);
+						Bodies.AddObjectTypesToQuery(ECC_WorldDynamic);
+						Bodies.AddObjectTypesToQuery(ECC_Vehicle);
+						GetWorld()->OverlapMultiByObjectType(Near, Person->GetActorLocation() + Person->GetActorForwardVector() * 60.0, FQuat::Identity, Bodies, FCollisionShape::MakeSphere(110.f));
+						const bool bHorse = Near.ContainsByPredicate([](const FOverlapResult& Entry) { return Entry.GetActor() && Entry.GetActor()->ActorHasTag(TEXT("Horse")); });
+						Person->ShowAct(bHorse ? Spots[Here.Spot].Act : FName());
+					}
+				}
+				else if (Kind == EBCSpotKind::Lean || (Kind == EBCSpotKind::Door && !Person->IsFemale()))
+				{
+					const float Clock = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();
+					Person->ShowAct(Kind == EBCSpotKind::Lean ? FName(TEXT("lean")) : Clock < 10.f ? FName(TEXT("sweep")) : FName());
+				}
+			}
 			return;
+		}
+		if (!Person->GetAct().IsNone())
+		{
+			Person->ShowAct(NAME_None);
 		}
 		SetSpeed(FMath::Clamp(static_cast<float>(Length / 0.8), 60.f, 260.f));
 		Person->AddMovementInput(Way / FMath::Max(Length, 1.0), 1.f);

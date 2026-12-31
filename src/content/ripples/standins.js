@@ -29,7 +29,7 @@ tiny_mazur|Little Stash Mazur|m|his cousin|I'm Stash Mazur, Tiny's cousin. He's 
 ned_ferris|Willa Ferris|f|his daughter|I'm Willa, Ned Ferris's daughter. My father's dead, and I rent out the boats now. It's fifteen cents an hour.
 arlo_finney|Morton Finney|m|his brother|I'm Morton Finney. My brother Arlo is dead. He wrote down every bribe that the Blue Lantern paid, and I have his papers now.
 clem_yoder|Amos Yoder|m|his brother|I'm Amos Yoder. My brother Clem is dead, and I run the store now. I'll keep his prices.
-hattie_yoder|Leah Yoder|f|her sister|I'm Leah, Hattie's sister. She died, and I do her cooking here now. Sit down, she told me you'd be hungry.
+hattie_yoder|Leah Stauffer|f|her sister|I'm Leah, Hattie's sister. She died, and I do her cooking here now. Sit down, she told me you'd be hungry.
 silas_crane|Mr. Lowell Crane|m|his cousin|I'm Lowell Crane. My cousin Silas is dead, and the bank is mine now. He gave people too much time to pay. I won't.
 prudence_tuttle|Grace Tuttle|f|her sister|I'm Grace, Prudence Tuttle's sister. She's dead. She left me her notes about the bank's books, and I'm working through them.
 josiah_pike|Brother Amiel Stroud|m|who led the singing|I'm Brother Stroud. I led the singing here until Brother Pike died. I preach now, and I don't shout as he did.
@@ -68,7 +68,7 @@ septimus_clore|Everard Clore|m|his brother|I'm Everard Clore. My brother Septimu
 hiram_stokes|Dale Stokes|m|his son|I'm Dale Stokes. My father Hiram is dead, and I sell the cars now. We only sell honest ones here.
 viola_crabtree|Myrtle Crabtree|f|her sister|I'm Myrtle, Viola's sister. She's dead, and I rent out the rooms now. Don't cover the windows with newspaper. That was her rule.
 slim_dawkins|Junior Dawkins|m|his brother|I'm Junior Dawkins. My brother Slim is dead, and I run the station and the cabins now. Gas is eighteen cents.
-granny_fitch|Aunt Tempe Fitch|f|her sister|I'm Tempe, Granny Fitch's sister. She's dead, and I make the medicines now. Sit down and tell me where it hurts.
+granny_fitch|Aunt Tempe Fitch|f|her husband's sister|I'm Tempe, Granny Fitch's sister-in-law. She's dead, and I make the medicines now. Sit down and tell me where it hurts.
 hob_fitch|Lum Fitch|m|his cousin|I'm Lum Fitch. My cousin Hob is dead, and I run his still now. Do you want to buy a jar?
 nora_lyle|Ellen Lyle|f|her husband's sister|I'm Ellen Lyle. My brother's wife Nora is dead, and I live here now. She waited at that window every day for him to come home.
 dot_kimball|Peg Kimball|f|her sister|I'm Peg Kimball. My sister Dot is dead. She wrote down everything she saw in nine notebooks, and you're in the fourth one.

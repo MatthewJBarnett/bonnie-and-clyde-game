@@ -316,8 +316,8 @@ void UBCLifeSubsystem::WriteDown(FBCLifeFact& Fact)
 			}
 			for (int32 Try = 0; Name.IsEmpty() && Try < Names.Num(); ++Try)
 			{
-				const FString& Candidate = Names[(BCLife::Hash(static_cast<uint32>(Made.Id), 1934) + static_cast<uint32>(Made.Dead.Num() + Try)) % static_cast<uint32>(Names.Num())].Name;
-				Name = IsTaken(Candidate) && Try < Names.Num() - 1 ? FString() : Candidate;
+				const FBCLegendBook::FDead& One = Names[(BCLife::Hash(static_cast<uint32>(Made.Id), 1934) + static_cast<uint32>(Made.Dead.Num() + Try)) % static_cast<uint32>(Names.Num())];
+				Name = (One.bFamily || IsTaken(One.Name)) && Try < Names.Num() - 1 ? FString() : One.Name;
 			}
 			Made.Dead.Add(Name.IsEmpty() ? FString(TEXT("a man whose papers were gone")) : Name);
 		}

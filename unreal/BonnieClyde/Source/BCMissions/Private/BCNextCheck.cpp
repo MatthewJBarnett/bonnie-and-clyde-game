@@ -5,6 +5,7 @@
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCMissionWorld.h"
+#include "BCMoveStrip.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Camera/PlayerCameraManager.h"
@@ -56,6 +57,28 @@ namespace BCNextCheck
 	bool IsOpen(const UBCOnlineServiceBase& Online, const UWorld& Here)
 	{
 		return Online.GetState() == EBCOnlineState::Hosting || (Online.GetState() == EBCOnlineState::Offline && Here.GetNetMode() == NM_ListenServer);
+	}
+
+	/** An empty car with an engine: the nearest thing on wheels may have somebody in it, or horses before it. */
+	APawn* FindCar(const UBCVehicleServiceBase* Vehicles, const APawn& From, double Radius)
+	{
+		TArray<APawn*> All;
+		if (Vehicles)
+		{
+			Vehicles->GetVehicles(All);
+		}
+		APawn* Best = nullptr;
+		for (APawn* One : All)
+		{
+			const IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(One);
+			const double Away = One ? FVector::Dist2D(One->GetActorLocation(), From.GetActorLocation()) : Radius;
+			if (Motor && Away < Radius && !Motor->IsTeam() && !Motor->GetOccupant(0) && Motor->GetSeatPhase(0) == EBCSeatPhase::Free && !BCMissionWorld::IsWrecked(One))
+			{
+				Radius = Away;
+				Best = One;
+			}
+		}
+		return Best;
 	}
 
 	bool HasWords(const TSharedRef<SWidget>& From, const TCHAR* Words, int32 Depth)
@@ -127,7 +150,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 200.0;
 	}
-	return Step == TEXT("opening") ? 120.0 : 75.0;
+	return Step == TEXT("opening") || Step == TEXT("moves") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course
@@ -200,6 +223,7 @@ bool FBCNextCheck::Tick()
 		return true;
 	}
 	AllUp();
+	Strip.Reset();
 	Write(FString::Printf(TEXT("%s %s: %s"), Result == EResult::Yes ? TEXT("yes") : TEXT("NO"), *Step.ToString(), *Note));
 	if (FApp::CanEverRender())
 	{
@@ -264,6 +288,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	{
 		return Drive();
 	}
+	if (Step == TEXT("moves"))
+	{
+		return Moves();
+	}
 	if (Step == TEXT("shop"))
 	{
 		return Shop();
@@ -308,6 +336,13 @@ bool FBCNextCheck::IsReady()
 	if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player()); Screen && Screen->GetPage() != EBCUIPage::None)
 	{
 		Screen->ClosePage(EBCUIPage::None);
+		return false;
+	}
+	if (IBCVehicleInterface* Ride = Cast<IBCVehicleInterface>(BCMissionWorld::VehicleOf(Me())))
+	{
+		// The step before may have ended at the wheel.
+		AllUp();
+		Ride->TryExit(Me(), true);
 		return false;
 	}
 	if (InScene())
@@ -536,11 +571,11 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 	IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
 	if (Part == 0)
 	{
-		Car = Vehicles ? Vehicles->FindVehicle(Me()->GetActorLocation(), 6000.f) : nullptr;
+		Car = BCNextCheck::FindCar(Vehicles, *Me(), 6000.0);
 		Motor = Cast<IBCVehicleInterface>(Car.Get());
 		if (!Motor)
 		{
-			Note = TEXT("no car within 60 m");
+			Note = TEXT("no empty car within 60 m");
 			return EResult::No;
 		}
 		const FVector Door = Motor->GetDoorTransform(0).GetLocation();
@@ -575,8 +610,11 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 			Note = TEXT("sits in the car, but the engine does not start");
 			Next();
 		}
-		else if (T() > 10.0 && Count++ == 0)
+		else if (T() > 10.0 && Count++ < 3)
 		{
+			// Somebody may have stood there, and E was for them: beside the door once more.
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
 			Part = 1;
 			PartSince = FPlatformTime::Seconds();
 		}
@@ -647,6 +685,184 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 	return EResult::Going;
 }
 
+namespace BCNextCheck
+{
+	struct FMove
+	{
+		const TCHAR* Name;
+		/** Seconds from the key to the first picture, and between two pictures. */
+		double Lead;
+		double Every;
+		double Distance;
+	};
+	const FMove MoveList[] = {
+		{ TEXT("walk"), 1.0, 0.18, 340.0 }, { TEXT("turn"), 0.15, 0.18, 340.0 }, { TEXT("stop"), 0.0, 0.12, 340.0 }, { TEXT("draw"), 0.05, 0.14, 280.0 },
+		{ TEXT("aim"), 0.03, 0.10, 280.0 }, { TEXT("hit"), 0.03, 0.08, 300.0 }, { TEXT("fall"), 0.05, 0.16, 380.0 }, { TEXT("get up"), 0.0, 0.32, 380.0 },
+		{ TEXT("talk"), 0.4, 0.50, 200.0 }, { TEXT("door"), 0.1, 0.30, 300.0 }, { TEXT("car"), 0.1, 0.34, 330.0 }, { TEXT("wheel"), 1.2, 0.40, 170.0 }
+	};
+}
+
+FBCNextCheck::EResult FBCNextCheck::Moves()
+{
+	constexpr int32 Num = UE_ARRAY_COUNT(BCNextCheck::MoveList);
+	if (!FApp::CanEverRender())
+	{
+		Note = TEXT("no pictures without a screen");
+		return EResult::Yes;
+	}
+	if (!Strip.IsValid())
+	{
+		Strip = MakeShared<FBCMoveStrip>(Num, BCNextCheck::Folder() / TEXT("moves.jpg"));
+	}
+	const int32 Move = Part / 2;
+	if (Move >= Num)
+	{
+		if (T() < 0.4)
+		{
+			return EResult::Going;
+		}
+		const int32 Taken = Strip->CountTaken();
+		const bool bSaved = Strip->Save();
+		if (IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me()))
+		{
+			Arms->SetHolstered(true);
+			Arms->Heal(100.f);
+		}
+		Note = FString::Printf(TEXT("%d of %d pictures in moves.jpg. From above: walk, turn, stop, draw, aim, hit, fall, get up, talk, door, car, wheel"), Taken, Num * FBCMoveStrip::Columns);
+		return bSaved && Taken > Num * FBCMoveStrip::Columns / 2 ? EResult::Yes : EResult::No;
+	}
+	const BCNextCheck::FMove& Now = BCNextCheck::MoveList[Move];
+	if (Part % 2 == 0)
+	{
+		// Falling and getting up are one movement, and the turn and the stop follow the walk.
+		const bool bGoesOn = Move == 1 || Move == 2 || Move == 4 || Move == 7 || Move == 11;
+		if (!bGoesOn && T() < 0.9)
+		{
+			return EResult::Going;
+		}
+		Count = 0;
+		BeginMove(Move);
+		Strip->Aim(*Player(), *Me(), Now.Distance);
+		Next();
+		return EResult::Going;
+	}
+	GoOnMove(Move, T());
+	Strip->Follow(*Me());
+	if (T() >= Now.Lead + Count * Now.Every)
+	{
+		if (Count < FBCMoveStrip::Columns)
+		{
+			Strip->Take(Move, Count++);
+		}
+		else
+		{
+			// What the next one does not go on with
+			if (Move != 0 && Move != 1 && Move != 3 && Move != 6 && Move != 10)
+			{
+				AllUp();
+			}
+			Next();
+		}
+	}
+	return EResult::Going;
+}
+
+void FBCNextCheck::BeginMove(int32 Move)
+{
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Me());
+	if (!Arms || !Body)
+	{
+		return;
+	}
+	switch (Move)
+	{
+	case 0:
+		Arms->GiveWeapon(TEXT("revolver"), 24, true);
+		Arms->SetHolstered(true);
+		Key(EKeys::W, true);
+		break;
+	case 1: Sight = Player()->GetControlRotation(); break;
+	case 2: AllUp(); break;
+	case 3: Arms->SetHolstered(false); break;
+	case 4: Key(EKeys::RightMouseButton, true); break;
+	case 5:
+		if (IBCCombatWorldInterface* Combat = IBCCombatWorldInterface::Get(World()))
+		{
+			// From the left into the shoulder; not enough to go down.
+			FBCDamageInfo Blow;
+			Blow.Amount = 12.f;
+			Blow.Part = EBCBodyPart::Arm;
+			Blow.Weapon = TEXT("revolver");
+			Blow.Direction = (Me()->GetActorRightVector() - Me()->GetActorForwardVector() * 0.5).GetSafeNormal();
+			Blow.Location = Me()->GetActorLocation() + FVector(0.0, 0.0, 45.0) - Me()->GetActorRightVector() * 18.0;
+			Blow.Normal = Blow.Direction * -1.0;
+			Blow.Distance = 500.f;
+			Combat->DealDamage(Me(), Blow);
+		}
+		break;
+	case 6:
+		Arms->SetHolstered(true);
+		Body->KnockDown(Me()->GetActorForwardVector() * -220.0, 1.4f);
+		break;
+	case 8:
+		// Raised, with a mood and a gesture of its own in faces.json.
+		Body->SpeakLine(TEXT("You said there would be no shooting! You promised me, Buck!"), 3.4f);
+		break;
+	case 9:
+	{
+		const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
+		if (const FBCPlace* Place = Things ? Things->FindPlace(BCNextCheck::Store) : nullptr)
+		{
+			const FVector Door = Place->GetDoorLocation();
+			const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
+			Put(Door + Out * 150.0, Door);
+			LookAt(Door - Out * 300.0 + FVector(0.0, 0.0, 130.0));
+		}
+		break;
+	}
+	case 10:
+	{
+		UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+		Car = BCNextCheck::FindCar(Vehicles, *Me(), 8000.0);
+		if (const IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get()))
+		{
+			const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+			Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+			LookAt(Car->GetActorLocation() + FVector(0.0, 0.0, 60.0));
+		}
+		break;
+	}
+	case 11:
+		Key(EKeys::W, true);
+		break;
+	default: break;
+	}
+}
+
+void FBCNextCheck::GoOnMove(int32 Move, double Time)
+{
+	if (Move == 1)
+	{
+		Player()->SetControlRotation(FRotator(0.0, Sight.Yaw + 130.0 * FMath::Clamp(Time / 0.7, 0.0, 1.0), 0.0));
+	}
+	else if (Move == 9 || Move == 10)
+	{
+		// Half a second to look at it, then a press of the key; through the door they walk.
+		Key(EKeys::E, Time > 0.5 && Time < 0.65);
+		if (Move == 9)
+		{
+			Key(EKeys::W, Time > 1.0);
+		}
+	}
+	else if (Move == 11)
+	{
+		// To the right, back, and to the left
+		Key(EKeys::D, Time > 1.0 && Time < 2.2);
+		Key(EKeys::A, Time > 2.2 && Time < 3.6);
+	}
+}
+
 FBCNextCheck::EResult FBCNextCheck::Shop()
 {
 	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(World());
@@ -696,8 +912,14 @@ FBCNextCheck::EResult FBCNextCheck::Shop()
 		}
 		if (T() > 7.0)
 		{
-			Note = TEXT("the door of the store does not let anybody in");
-			return EResult::No;
+			AllUp();
+			Note = FString::Printf(TEXT("the door of the store does not let anybody in, %d tries"), Count + 1);
+			if (++Count > 2)
+			{
+				return EResult::No;
+			}
+			// People go in and out here as well.
+			Part = 0;
 		}
 	}
 	return EResult::Going;
@@ -716,6 +938,11 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 	const FBCRobberyView* Job = Economy->GetRobberies().FindByPredicate([](const FBCRobberyView& View) { return View.Place == BCNextCheck::Store; });
 	if (Part == 0)
 	{
+		if (ABCGameState* Clock = World()->GetGameState<ABCGameState>(); Clock && Count == 0 && (Clock->Hour < 14.3f || Clock->Hour > 17.f))
+		{
+			// Mr. Hobbs serves from two to seven. At noon he talks, and on Monday morning he is at the bank.
+			Clock->SetClock(Clock->Day, 14.5f);
+		}
 		if (!Place->Contains(Me()->GetActorLocation(), 0.f))
 		{
 			Put(Place->Transform.GetLocation(), Place->GetDoorLocation());
@@ -729,10 +956,26 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		for (TActorIterator<APawn> It(World()); It && !Clerk.IsValid(); ++It)
 		{
 			const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
-			if (Person && Person->IsAliveAndUp() && Person->GetAIRole() == EBCAIRole::Clerk && Place->Contains(It->GetActorLocation(), 0.f))
+			// The keeper is a person with a name, and is no clerk by trade when he got his body at another hour.
+			if (Person && Person->IsAliveAndUp() && (Person->GetAIRole() == EBCAIRole::Clerk || Person->GetPersonId() == TEXT("abner_hobbs")) && Place->Contains(It->GetActorLocation(), 0.f))
 			{
 				Clerk = *It;
 			}
+		}
+		if (!Clerk.IsValid() && T() > 14.0 && Count == 0)
+		{
+			// Nobody appears before one's eyes: out into the street for a while, and in again.
+			Count = 1;
+			const FVector Door = Place->GetDoorLocation();
+			Put(Door + (Door - Place->Transform.GetLocation()).GetSafeNormal2D() * 1400.0, Door);
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		if (!Clerk.IsValid() && T() > 14.0 && Count == 1)
+		{
+			Count = 2;
+			Part = 0;
+			return EResult::Going;
 		}
 		if (Clerk.IsValid())
 		{
@@ -740,6 +983,7 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 			const FVector There = Clerk->GetActorLocation();
 			Put(There + Clerk->GetActorForwardVector() * 260.0 - FVector(0.0, 0.0, 90.0), There);
 			Note = TEXT("a gun pointed at the clerk does not begin a robbery");
+			Count = 0;
 			Next();
 		}
 	}

@@ -56,6 +56,7 @@ q The sheriff asked me how much rent I charge for the empty house. I said nobody
 > amos_kern [1934-03] Sheriff Kern used to stop and talk to me. Now he just drives past. I think he's hiding something from me.
 ! lore trust:35 | [1934-03] Some men from Texas said they would pay my debt to the bank if I keep quiet about what they're doing here. I haven't agreed to it. But I haven't told you until now, and I'm ashamed of that.
 ? item jerrycan 1 | My truck's out of gas. If I buy some in town, people will ask where I'm driving. Could you bring me a can? | Thank you. I'll pay you back when I've sold the cotton.
++ enc_cole_dog I still talk to my dog about you folks. He says you should stay off the mill road.
 
 ivy_methvin|Ivy Methvin|farmer|50|m|methvin_farm|methvin_farm|poor greedy nosy loyal|essential
 @ Gaunt, tobacco-stained, squints with one eye, never sits with his back to anything.
@@ -169,6 +170,8 @@ q The sheriff counts my lanterns every night. So I hang up an extra one, and he 
 ! robbery shreveport_docks trust:30 | On Saturdays the rum money stays on the docks at Shreveport until the boat comes. There's only one man to guard it, and he drinks.
 ! stash bayou_camp+12,17 $52 search:bayou_camp | Inside a dead cypress behind the camp, wrapped in oilskin: money, a lady's comb and a wedding license from Joplin. It has two names on it, Remy's and Ruby Lamar's. It was never signed.
 ? item rope 1 | My rope, she broke, and without one the river takes my boat. You can bring me a good rope? | That's a strong one. I take you across any night, and you don't pay.
++ enc_nate_safe The boy got across, thanks to your lamp. If you ever need a boat, you come to me.
++ enc_nate_sold I know what you did to that boy. My boat isn't for you.
 
 sister_odessa|Sister Odessa|woman_town|58|f|home:gibsland:north|gibsland_church|pious kind brave gossip stubborn|aliases=odessa
 @ Black, small, white head wrap, choir robe, a hickory stick, two widow's rings.
@@ -200,6 +203,9 @@ b [1933-04] I read your poem in the newspaper. You think a lot about dying. Come
 ! lore search:gibsland_church | [1934-03] A letter from Ava Methvin, inside hymnal number 214: "They are going to do it on the Sailes road. I am too afraid to warn them, and I cannot live with keeping quiet."
 ? item candlesticks 1 | Somebody stole the silver candlesticks from our altar. Could you find us another pair? I won't ask where you got them. | They're beautiful. We'll light them on Sunday.
 ! lore trust:40 | I've walked to Shreveport nine times to vote. Each time they ask me a question nobody can answer, such as how many bubbles are in a bar of soap, because I'm Black. I'm going back again.
++ enc_odessa_line You stood behind me at the registrar's office. I went back last Thursday, and he turned me away again. I'm going back.
++ enc_registrar_list What you wrote down is in Della's book now. She has eleven names, and she wants to show them to a judge.
++ enc_odessa_gun You meant well with that pistol, but now the registrar has a policeman at his door. Next time, stand beside me and put it away.
 
 lucille_broussard|Lucille Broussard|woman_town|51|f|gibsland_store|gibsland_store|gossip nosy lawful proud
 @ Corseted, cameo brooch, opera glasses on a stick, brass-coloured hair.
@@ -226,6 +232,9 @@ q My nephew Nate? He's in the army. I haven't heard from him lately. Why do you 
 > axel_larsen Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he\'s never mailed a letter.
 ! lore trust:35 | The soldier they're looking for in the bayou is my nephew Nate. I gossip about everybody else, so nobody asks about my own family.
 ? item chocolates 1 | I'd like Mr. Lemoine at the bank to think somebody's courting me. Could you bring me a box of chocolates with a ribbon? | I opened it right in front of the bank, and he looked. Thank you. You can have a stamp for free.
++ enc_nate_safe Remy told me who held the lamp for my nephew. He's safe, and I won't forget it.
++ enc_nate_mill My nephew Nate has work at the lumber mill, and a bed. They tell me you drove him there.
++ enc_nate_sold You sold my nephew to the army for fifty dollars. I'll sell you what's on the shelf, but don't talk to me.
 
 della_bright|Della Bright|woman_town|37|f|home:gibsland:south|gibsland|brave proud honest stubborn
 @ Black, tall, yellow dress with a mourning band, a scrapbook under her arm.
@@ -252,6 +261,7 @@ q I have the names of forty-one miners who died from the dust in Joplin. The com
 > auguste_lemoine I asked Mr. Lemoine at the bank for a loan, to take the mining company to court. He refused.
 ! lore trust:40 | The company offered me eight hundred dollars to sign a paper saying that my brother died of a weak heart. I need the money to keep my house. I haven't signed it.
 ? item camera_film 1 | A doctor in Dallas says a photograph of the X-ray can be used in court. I've got a camera, but I can't afford the film. Could you bring me a roll? | It came out clearly. That white part is the dust in his lungs.
++ enc_registrar_list Sister Odessa brought me the page you wrote at the registrar's office. Thank you for putting the date on it.
 
 auguste_lemoine|Auguste Lemoine|banker|59|m|home:gibsland:west|gibsland_bank|proud timid lawful cautious
 @ White goatee, pince-nez, a black silk umbrella, always bows a little.
@@ -280,6 +290,8 @@ q [1934-03] The State of Texas has bought the debts of two farmers here, John Av
 ? letter leland_frye | I play chess by mail with Mr. Frye at the bank in Grapevine, but the mail takes nine days. Could you bring him my next move? | He took my knight! I did not see that coming. I must think about my answer.
 p The sheriff is asleep on the other side of that wall. I can hear him snore. You should go now.
 q When there is a storm, I am not at my desk. I would rather not say where I am.
++ enc_lemoine_song You are the one who sang to me during the storm. I would know that voice anywhere. Please don't tell my customers.
++ enc_lemoine_robbed You robbed me while I was sitting in my own vault! I stay at my desk now, even when it thunders.
 
 axel_larsen|Axel Larsen|worker|59|m|lumber_mill|lumber_mill|stubborn proud kind secretive
 @ Very big, two fingers missing, sawdust in his beard, an old silver watch.
@@ -306,4 +318,5 @@ q I buy a stamp every Saturday to write to my brother. I never know how to begin
 > stan_kowalski Kowalski, the miner, writes to me every month. He wants my men to start a union. I think he is right.
 ! lore search:lumber_mill | In a cigar box by Axel's bed: two hundred and eight unused stamps and a letter he began four years ago. "Dear Anton, I was not the one who told Signe."
 ? item coffee 2 | We have no coffee left. The cook makes it from acorns, and the men are angry. Can you bring two cans? | This is real coffee. Thank you.
++ enc_nate_mill That young man you brought me counts well. I still haven't asked his name.
 `);

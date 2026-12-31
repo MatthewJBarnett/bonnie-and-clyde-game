@@ -61,6 +61,7 @@ b Sit here by me, Bonnie. There are no other young women around here to talk to.
 ! robbery boise_bank trust:30 | Mr. Crane keeps all the mortgage papers in the bank safe, with the cash. If somebody burned those papers, half the farmers in this county would be free of their debts.
 ! lore search:boise_store | In the quilt chest is a scrapbook with every newspaper story about Bonnie and Clyde. Hattie has corrected the reporters' spelling, and beside Bonnie's name she has written "too thin".
 ? item buttermilk 2 | There are nine small children at the relief camp, and the cow has stopped giving milk. Could you bring me two bottles of buttermilk? | They drank it all. Thank you. That will do them good.
++ enc_haskell_clock Old Mrs. Haskell wrote to me. She says that a stranger bought her clock and left it with her to look after. Was that you?
 
 silas_crane|Mr. Silas Crane|banker|58|m|boise_hotel|boise_bank|greedy lawful proud bitter|wealth=1
 @ Long, dry, black alpaca coat, galoshes over new shoes, a way of blowing dust off you before he speaks.
@@ -174,6 +175,7 @@ q Wes Tolliver flies over this camp every evening at six and tips his wings. He 
 > irene_voss Dr. Voss taught me nursing. In my first week she hit a surgeon with a clipboard, because he hadn't washed his hands.
 ! lore trust:40 | I've started coughing in the mornings. I'm sure it's dust pneumonia. If Wes finds out, he'll fly me to a hospital, and then nobody would take care of these people.
 ? item salve 2 | Everybody in this camp has blisters on their feet, and I've run out of salve. Could you bring me two tins? | Two tins for forty feet. I'll make it last. Thank you.
++ enc_haskell_camp The Haskells have the third tent. He mends stoves for everybody, and she helps me with the sick.
 
 wes_tolliver|Wes Tolliver|worker|32|m|boise_hotel|enid_airfield|brave greedy kind drunk
 @ Oil-spotted scarf, sunburnt goggle marks, a leather jacket with somebody else's squadron on it, always looks slightly up.
@@ -422,6 +424,7 @@ q Mr. Crane in room six orders his dinner under a cover, so nobody can see it. I
 > jack_rusk Jack Rusk stayed here for nine nights and paid me with a share in his oil well. It's worthless.
 ! lore trust:30 | The crystals in my chandelier are only glass. My third husband sold the real ones in 1928. I wash them every Friday, so nobody will suspect it.
 ? item dress_cloth 1 | My parlor curtains have fallen to pieces. Could you bring me a bolt of cloth? Any color except brown. | It's lovely. The parlor looks like a hotel again.
++ enc_armory_kept Sergeant Stiles tells me that you watched the armory so he could read me his poem. It rhymed almost everywhere.
 
 sparks_delgado|Sparks Delgado|worker|28|m|radio_mast|radio_mast|nosy brave honest talkative
 @ Mexican-American, lanky, headphones around his neck like a collar, singed fingertips, shirt pocket full of valves.
@@ -528,4 +531,6 @@ q The lock on that loading door is no good. I've told the army so in writing, an
 ! robbery enid_armory trust:35 | On Saturday evenings all the soldiers go to watch the flying, and I'm alone here with the keys. Somebody could walk right in. It worries me.
 ! lore search:enid_armory | Nobody stole the missing rifles. Homer lent them to four farmers, to keep coyotes off their hens. They paid him in potatoes, and he gave the potatoes to the relief camp.
 ? letter lena_ostrander | Would you take this letter to Lena Ostrander at the Crystal Hotel? It's a love poem. I haven't signed it, so don't tell her who it's from. | She read it out loud and smiled? Then I'll write her another one.
++ enc_armory_kept Halt! Oh, it is you. I had dinner with Miss Ostrander on Sunday, and I am writing her another poem.
++ enc_armory_robbed You robbed me while I was reading a poem to a lady. The Colonel has cut my pay in half.
 `);

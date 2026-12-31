@@ -13412,13 +13412,13 @@
      ],
      [
       "clyde",
-      "I was in Eastham, Moses. I cut off two of my own toes to get out of the work there. You're asking me to go back.",
+      "I was in Eastham, Moses. I had two of my toes cut off to get out of the work there. You're asking me to go back.",
       {
        "buck": "I walked out of a Texas prison once, Moses, and my wife talked me into going back. So I understand him. But why are you asking us?",
        "dillinger": "I was in prison for nine years in Indiana, and even there we were afraid of Eastham. Why are you asking us?",
        "floyd": "I've done time myself, and men there said Eastham was the worst prison of all. Why are you asking us?",
        "any": "People say it's the worst prison in Texas. Why are you asking us?",
-       "clyde": "I was in Eastham, Moses. I cut off two of my own toes to get out of the work there. You're asking me to go back."
+       "clyde": "I was in Eastham, Moses. I had two of my toes cut off to get out of the work there. You're asking me to go back."
       }
      ],
      [
@@ -22696,9 +22696,9 @@
      ],
      [
       "dunning",
-      "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, Barrow. I won't arrest you tonight.",
+      "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my house while I write this up. Go home, Barrow. I won't arrest you tonight.",
       {
-       "any": "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my sister's house while I write this up. Go home, all of you. I won't arrest you tonight."
+       "any": "I saw that broken window, and Moses was afraid to tell me who did it. Mr. Finney can hide at my house while I write this up. Go home, all of you. I won't arrest you tonight."
       }
      ]
     ]
@@ -61261,7 +61261,7 @@
      ],
      [
       "vane",
-      "I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Theater."
+      "I'm sorry. It isn't here. All the film goes to Dallas in the captain's car, and they develop it at the Palace Movie House."
      ],
      [
       "bonnie",
@@ -61279,7 +61279,7 @@
    },
    {
     "type": "goto",
-    "objective": "Drive to the Palace Theater in Dallas, where the film will be shown at eight",
+    "objective": "Drive to the Palace Movie House in Dallas, where the film will be shown at eight",
     "at": {
      "x": 309,
      "z": 801,
@@ -118447,46 +118447,53 @@
      {
       "cam": {
        "at": {
-        "x": -533.4,
-        "z": 571,
-        "snap": "road",
-        "ref": [
-         "way",
-         "west_dallas_store",
-         "dallas_cafe",
-         0.29
-        ]
+        "spawn": "bread_4"
        },
        "from": [
-        -34,
-        9,
-        42
+        2,
+        1.35,
+        1.9
        ],
        "look": {
-        "x": -441,
-        "z": 573.6,
-        "snap": "road",
-        "ref": [
-         "way",
-         "west_dallas_store",
-         "dallas_cafe",
-         0.4
-        ],
-        "dy": 6
+        "spawn": "bread_mother"
        },
-       "fov": 46,
+       "fov": 40,
        "move": [
-        8,
-        2,
-        -6
+        -2.4,
+        0.1,
+        0.2
        ]
       },
-      "dur": 8.5,
+      "dur": 4,
       "lines": [
        [
         "Bonnie Parker",
         "This is West Dallas, Texas. It's January 1930."
+       ]
+      ]
+     },
+     {
+      "cam": {
+       "at": {
+        "spawn": "bonnie"
+       },
+       "from": [
+        -1.7,
+        1.45,
+        2.3
        ],
+       "look": {
+        "spawn": "bonnie"
+       },
+       "fov": 36,
+       "move": [
+        0.6,
+        0,
+        -0.4
+       ]
+      },
+      "dur": 4.5,
+      "lines": [
        [
         "Bonnie Parker",
         "My name is Bonnie Parker. I'm nineteen, and I live here with my mother."
@@ -118500,6 +118507,24 @@
      "z": 535.6,
      "snap": "road"
     },
+    "place": [
+     {
+      "key": "bonnie",
+      "at": {
+       "x": -894,
+       "z": 529,
+       "ref": [
+        "front",
+        "west_dallas_church",
+        -3,
+        11
+       ]
+      },
+      "face": {
+       "spawn": "bread_2"
+      }
+     }
+    ],
     "spawn": [
      {
       "key": "bread_0",
@@ -118837,36 +118862,21 @@
      {
       "cam": {
        "at": {
-        "x": 188,
-        "z": 651,
-        "ref": [
-         "front",
-         "dallas_bank",
-         0,
-         -1
-        ]
+        "spawn": "bank_lady"
        },
        "from": [
-        8,
-        2,
-        15
+        -2.4,
+        1.5,
+        1.5
        ],
        "look": {
-        "x": 188,
-        "z": 651,
-        "ref": [
-         "front",
-         "dallas_bank",
-         0,
-         -1
-        ],
-        "dy": 2
+        "spawn": "bank_man"
        },
-       "fov": 40,
+       "fov": 38,
        "move": [
-        -4,
-        -0.2,
-        -3
+        0.7,
+        0.1,
+        0.3
        ]
       },
       "dur": 7,
@@ -122588,7 +122598,7 @@
    ],
    "afterDay": 0
   },
-  "history": "Clyde was let out of prison on 2 February 1932. A few days earlier two of his toes had been cut off with an axe, so that he would no longer have to work in the fields. Most accounts say that he did it himself. In the game he says that another prisoner did it for him.",
+  "history": "Clyde was let out of prison on 2 February 1932. A few days earlier two of his toes had been cut off with an axe, so that he would no longer have to work in the fields. Accounts do not agree on whether he did it himself or another prisoner did it for him. In the game it was another prisoner.",
   "blurb": "Two years later Clyde has been let out of prison early. He wants to earn an honest living, but Captain Teller will not leave him alone.",
   "setup": {
    "hour": 15,
@@ -125710,35 +125720,21 @@
      {
       "cam": {
        "at": {
-        "x": 150,
-        "z": 526,
-        "ref": [
-         "front",
-         "dallas_court",
-         0,
-         -1
-        ]
+        "spawn": "bonnie"
        },
        "from": [
-        -5,
-        1.7,
-        9
+        -2.3,
+        1.5,
+        1.5
        ],
        "look": {
-        "x": 150,
-        "z": 526,
-        "ref": [
-         "front",
-         "dallas_court",
-         0,
-         -1
-        ]
+        "spawn": "bonnie"
        },
-       "fov": 36,
+       "fov": 34,
        "move": [
-        2,
+        0.4,
         0,
-        -1
+        -0.3
        ]
       },
       "dur": 4,
@@ -131213,7 +131209,7 @@
    ],
    "afterDay": 284
   },
-  "history": "Bonnie and Clyde met their families again and again, although the police were looking for them. To say where, they threw a soda bottle with a note in it from the car as they passed the Barrows' filling station. This particular evening is invented.",
+  "history": "Bonnie and Clyde met their families again and again, although the police were looking for them. To say where, they threw a soda bottle with a note in it from the car as they passed the Barrows' house. Clyde's mother is said to have told Bonnie's mother on the telephone that she was cooking red beans. That meant that the two were in town. This particular evening is invented.",
   "blurb": "Bonnie and Clyde want to see their families before Christmas. The police are watching both houses and listening to the telephone.",
   "setup": {
    "hour": 16.5,
@@ -143915,7 +143911,7 @@
    ],
    "afterDay": 505
   },
-  "history": "The Red Crown was a tavern with two brick cabins near Platte City, Missouri. The gang drew attention there because they paid with coins and ordered more meals than there were guests. On the night of 19 July 1933 officers came with an armored car. Buck was shot in the head, and glass flew into Blanche's eyes. All five got away.",
+  "history": "The Red Crown was a tavern with two brick cabins near Platte City, Missouri. The gang drew attention there because they paid with coins and ordered more meals than there were guests. On the night of 19 July 1933 officers came with an armored car. Some accounts say that it was already after midnight. Buck was shot in the head, and glass flew into Blanche's eyes. All five got away.",
   "blurb": "Bonnie cannot walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.",
   "setup": {
    "hour": 19.5,
@@ -157648,7 +157644,7 @@
    },
    "afterDay": 813
   },
-  "history": "Bonnie Parker and Clyde Barrow were shot dead on a road near Sailes, Louisiana, on 23 May 1934, at about a quarter past nine in the morning. She was twenty-three and he was twenty-four. Six officers fired from the trees. Some said later that they had called out a warning. Other accounts say that there was none. Crowds came to see the car and took pieces of it home. Emma Parker did not want her daughter to be buried beside Clyde, so they lie in different cemeteries.",
+  "history": "Bonnie Parker and Clyde Barrow were shot dead on a road near Sailes, Louisiana, on 23 May 1934, at about a quarter past nine in the morning. She was twenty-three. He was twenty-four according to his family's Bible, but most books say that he was a year older. Six officers fired from the trees. Some said later that they had called out a warning. Other accounts say that there was none. Crowds came to see the car and took pieces of it home. Emma Parker did not want her daughter to be buried beside Clyde, so they lie in different cemeteries.",
   "blurb": "Wednesday.",
   "setup": {
    "hour": 8,
@@ -163504,7 +163500,7 @@
     "st_walked_past": true
    }
   },
-  "history": "This chapter is invented. Bonnie Parker died at twenty-three and Clyde Barrow at twenty-four. Clyde's mother lived until 1942, and Bonnie's mother until 1944. The people whom the gang killed were real, too, and so were their families.",
+  "history": "This chapter is invented. Bonnie Parker died at twenty-three, and Clyde Barrow at twenty-four or twenty-five. Clyde's mother lived until 1942, and Bonnie's mother until 1944. The people whom the gang killed were real, too, and so were their families.",
   "blurb": "Thirteen years later a woman has a small diner on a road to a lake, and her husband repairs cars next door. Nobody there knows who they used to be.",
   "setup": {
    "hour": 9,

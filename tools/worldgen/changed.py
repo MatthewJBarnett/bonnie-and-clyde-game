@@ -8,7 +8,7 @@ PY = GAME + 'Content/Python/bc/'; DATA = GAME + 'Content/Data/'
 
 
 def parts(root, without):
-    """In a process of its own, because both versions have modules of the same names: {step: digest}."""
+    """In a process of its own, because both versions have modules of the same names: {step: digests of its houses and street squares, or of its signs}."""
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(root, PY)); os.environ['BC_SOURCEART'] = ART
     import world_buildings_compile as compile_, world_buildings_pieces as pieces, world_buildings_town as town
     data = compile_.world(); cat = pieces.Catalog(ART); placements = json.load(open(os.path.join(root, DATA, 'brand_placements.json'), encoding='utf-8')); cat.replaced = placements.get('replaced', {})
@@ -34,7 +34,7 @@ def parts(root, without):
     weights = sorted(f for f in os.listdir(W) if f.startswith('weight_')); ground = raw('height.bcz')
     put('landscape', ground, raw('hole.bcz', *weights), sorted(b['cut'] for b in B if b.get('cut'))); put('horizon', ground, raw('horizon.bcz')); put('roads', shape(net['edges'], 'half', 'walk', 'surface', 'kind', 'a', 'b'), st['bridges'], st.get('crossings')); put('rail', shape(net['rail']), st, ground); put('bridges', st, ground)
     put('tunnels', st); put('fences', shape(net['fences'], 'kind'), ground); put('water', shape(net['rivers'], 'half', 'depth', 'speed', 'color', 'dry'), st['lakes']); put('managers', raw('scatter.json', 'trees.bin'))
-    return {k: hashlib.sha1('\n'.join(v).encode()).hexdigest() for k, v in h.items()}
+    return {k: sorted(hashlib.sha1(q.encode()).hexdigest()[:12] for q in v) for k, v in h.items()}
 
 
 def main(a):
@@ -44,10 +44,12 @@ def main(a):
         with tarfile.open(fileobj=io.BytesIO(blob)) as f: f.extractall(t, filter='data')
         run = lambda root, w: json.loads(subprocess.run([sys.executable, os.path.abspath(__file__), '--parts', root, ','.join(w)], check=True, stdout=subprocess.PIPE).stdout.splitlines()[-1])
         was, now = run(t, without), run(ROOT, [])
-    again = [k for k in now if was.get(k) != now[k]]; same = [k for k in now if k not in again]; land = [k for k in again if not k.startswith(('town ', 'signs '))]
-    print('The same as before (%d): %s' % (len(same), ', '.join(sorted(same)))); print('Again (%d): %s' % (len(again), ', '.join(sorted(again))))
-    print('\nKEEP_DONE=1 ONLY="%s" Scripts/world.sh all' % ','.join(land + sorted(k for k in again if k not in land)))
-
+    count = {k: sum((collections.Counter(v) - collections.Counter(was.get(k, ()))).values()) + sum((collections.Counter(was.get(k, ())) - collections.Counter(v)).values()) for k, v in now.items()}
+    again = sorted((k for k in now if count[k]), key=lambda k: -count[k]); land = [k for k in again if not k.startswith(('town ', 'signs '))]
+    print('The same as before (%d): %s\n\nAgain (%d), with the number of houses, street squares or signs that are new or gone:' % (len(now) - len(again), ', '.join(sorted(k for k in now if not count[k])), len(again)))
+    for k in again: print('  %-22s %5d of %d' % (k, count[k], len(now[k])))
+    # The sky is one actor and takes seconds; its script is not compared.
+    print('\nKEEP_DONE=1 ONLY="%s" Scripts/world.sh all' % ','.join(land + [k for k in again if k not in land] + ['populate environment']))
 
 if __name__ == '__main__':
     if '--parts' in sys.argv: i = sys.argv.index('--parts'); print(json.dumps(parts(sys.argv[i + 1], [q for q in sys.argv[i + 2].split(',') if q])))

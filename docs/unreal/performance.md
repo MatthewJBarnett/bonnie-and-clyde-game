@@ -446,21 +446,23 @@ A minute of play is an hour of the game, so four hours are ten days. Everything 
 ## 16. What a face may cost: for whoever makes people (31 December 2026)
 For 60 pictures a second on an M5 Max with thirty people in view, two of them in close talk: about 3.5 ms of the graphics chip and 3 ms of the game thread. Limits, reckoned from one measurement (ten players at 560,000 to 710,000 triangles: +5.8 ms of the chip, +2.0 with lighter ones) and from the files of today; nothing measured with the new faces. "Now": Clyde 390,000, Bonnie 437,000, Abner Hobbs 59,600 / 22,000 / 6,800. Distances at 90 degrees, a person of 1.80 m.
 
-| | The ten, close: to 3 m | to 10 m | beyond | Townspeople, close: to 4 m | to 17 m | beyond |
-|---|---|---|---|---|---|---|
-| **Triangles, whole person** | 250,000 | 60,000 | 12,000 | 65,000 | 20,000 | 6,000 |
-| head with ears, eyes, lid rims, mouth | 70,000 | 20,000 | 4,000 | 20,000 | 7,000 | 2,000 |
-| brows, lashes: single hairs | 20,000 | 4,000 | few or painted | 5,000 | 1,200 | painted |
-| hair of the head, beard, moustache | 60,000, cards | 15,000, cards | 2,000, one closed shell | 10,000, cards | 3,000 | 1,000 |
-| clothes, shoes, hands, hat; a jacket at most a third of it | 100,000 | 21,000 | 6,000 | 30,000 | 9,000 | 3,000 |
-| **Materials** (each is drawn once more for the picture and for each shadow) | 16 | 12 | 8 | 10 | 8 | 5 |
-| **Shapes**, on head and teeth only | 9, at most 20 | the same | none | 17, at most 20 | the same | none |
-| **Bones** | 56 for everybody, never another one | | | 56 | | |
-| **Pictures:** face, colour and normal | 4096 | one size less with each step, the engine does it | | 2048 | by itself | |
-| face, roughness; body and hands | 2048 | | | 1024 | | |
-| large clothes / shoes, belt, tie, hat | 2048 / 1024 | | | 1024 / 512 | | |
-| hair / iris | 1024 / 1024 | | | 1024 / 512 | | |
-| **Memory for pictures, one person** | 140 MB | 35 | 9 | 40 MB | 10 | 2 |
+| | The ten, close: to 2.4 m | to 5 m | to 13 m | beyond | Townspeople, close: to 4 m | to 17 m | beyond |
+|---|---|---|---|---|---|---|---|
+| **Triangles, whole person** | 240,000 with a hat | 60,000 | 25,000 | 10,000 | 65,000 | 20,000 | 6,000 |
+| head with ears, eyes, lid rims, mouth | 70,000 | 20,000 | 8,000 | 3,500 | 20,000 | 7,000 | 2,000 |
+| brows, lashes: single hairs | 20,000 | 4,000 | painted | painted | 5,000 | 1,200 | painted |
+| hair of the head, beard, moustache | 60,000, cards | 15,000, cards on a closed shell | 3,500, closed shell | 1,500, closed shell | 10,000, cards | 3,000 | 1,000 |
+| clothes, shoes, hands, hat; a jacket at most a third of it | 100,000 | 21,000 | 11,000 | 5,000 | 30,000 | 9,000 | 3,000 |
+| **Materials** (each is drawn once more for the picture and for each shadow) | 16 | 14 | 11 | 11 | 10 | 8 | 5 |
+| **Shapes**, on head and teeth only | 13, at most 20 | the same | the same | none | 17, at most 20 | the same | none |
+| **Bones** | 56 for everybody, never another one |  |  |  | 56 | | |
+| **Pictures:** face, colour and normal | 4096 | one size less with each step, the engine does it |  |  | 2048 | by itself | |
+| face, roughness; body and hands | 2048 |  |  |  | 1024 | | |
+| large clothes / shoes, belt, tie, hat | 2048 / 1024 |  |  |  | 1024 / 512 | | |
+| hair / iris | 1024 / 1024 |  |  |  | 1024 / 512 | | |
+| **Memory for pictures, one person** | 140 MB | 35 | 20 | 9 | 40 MB | 10 | 2 |
+
+**Why the ten may have 14, 11 and 11 materials in the lighter levels** and not 12, 8 and 6: their clothes are pieces of their own, because they change, and each piece has its own picture. Two pieces are drawn separately even with the same material, so joining materials across pieces saves nothing; within a piece there is nothing left to join. At most ten of them are ever in view, three more draws each. It would only pay with one mesh for the whole person from 5 m on, one for each outfit: later, if `cpu 3` of section 18 points at it.
 
 - **Hair is cards** for everybody. Strands only for the ten, one or two heads in a close talk, 1.5 to 2.5 ms: later, and the cards stay for all other distances. At most three cards over each other: what is cut out costs again for each layer.
 - **Painted, always:** pores, wrinkles, freckles, stubble, veins, the folds and seams of clothes. **Geometry** only where the outline shows it: nose, lids and their rims, lips, ears, collar, lapels, the shoulders of a padded jacket.
@@ -492,6 +494,61 @@ Two things in these numbers: outdoors 4 to 9 ms lie between chip and frame, so t
 `BC.Look`, `BC.Perf.Passes` and the flight turn the steps off, so their numbers can be compared with the older ones. Soak and tour leave them on, as in play.
 
 **Cars**: a car nearer than 70 m to the camera gets its model in the same frame, if need be with a hitch, which the log names ("waited ... ms"); further off its boxes are hidden. With more than 18 GB all kinds of cars are loaded once at the start (perhaps 200 to 400 MB), so that this wait should not happen.
+
+## 18. The processor outdoors, 31 December 2026: 25 ms a frame, 19.5 of the chip
+**What we know** is one row of numbers: outdoors the frame takes 4 to 9 ms longer than the chip, in the bank 1.6. Which thread is behind has not been measured. The threads work beside each other, so only the longest counts: taking 3 ms from the game thread helps nothing while the render thread needs 25.
+
+**Three explanations, most likely first** (my judgement, not measured):
+1. **The render thread is behind.** Outdoors has what the bank has not: people, cars and grass without Nanite, each drawn for the picture, for several rings of sun shadow and rebuilt for the rays.
+2. **The game thread is behind.** People, crowd, traffic, in a Development build with all its checks.
+3. **Nobody is: the frames wait for the screen.** A screen of 120 Hz has a step every 8.33 ms, and 25.0 is exactly three of them. `BC.Look` turns VSync off, so this should not happen, but in a window it is not certain. Then only the chip decides.
+
+**The ten largest, noon on Main Street**, 25 full people, 15 cars, a player alone. Milliseconds are estimates from the code; they do not add up, because they lie on different threads.
+| | What | Thread | Costs | Rarer, beside or gone | Switch | State |
+|---|---|---|---|---|---|---|
+| 1 | People drawn without Nanite, once for the picture and once for each ring of shadow | render | 3 to 6 | fewer full people; artists' lighter levels | `ShowFlag.SkeletalMeshes 0`, `r.SkeletalMeshLODBias 1` | budget below |
+| 2 | Ticks of people: movement, clips, thinking, combat, face | game | 3 to 5 | unseen calm people 20 times a second (alone only) | `bc.AI.Unseen` | **mended**, 0.3 to 0.8 |
+| 3 | What the rays meet: gathered each frame; skinned people rebuilt when they move | render | 2 to 4 | people only within 30 m, the crowd never | `bc.AI.RayDistance`, `r.RayTracing.Geometry.SkeletalMeshes 0` | **mended**, 0.5 to 1.5 |
+| 4 | Sun shadows: all pages anew while the sun moves | render | 1 to 4 | sun in steps | `bc.Sun.Step` | on since section 17 |
+| 5 | Grass and crops, not Nanite: found, drawn, drawn for shadows | render | 1 to 3 | shadows to 60 m; distance 140 m | `bc.GroundCover.Density 0`, `.Distance` | shadows on since section 17 |
+| 6 | Bones of people | workers, the game thread waits for the last one | 1 to 2 | by size and only when seen: is so already | `a.URO.Enable` | nothing to do |
+| 7 | Real cars: up to forty parts each, 10 times a second when parked | game, render | 1 to 2 | fewer parts beyond 40 m: is so already | `bc.AI.Share` | measure |
+| 8 | Trees moving in the wind, their shadows with them | render, chip | 0.5 to 2 | to 140 m instead of 200. The switch only reached new trees, so a step of `BCFrameKeeper` did nothing | `bc.Trees.WindDistance` | **mended** |
+| 9 | Surface pictures of Lumen, light of the sky, fog | render | 1 to 2 | sky in thirds | section 17 | on |
+| 10 | Checks and counters of a Development app | all | 10 to 20 percent | gone in a Shipping app, which has no console and cannot be measured with this | `-clientconfig=Shipping` | last |
+
+**Smaller, read and left**: physics (parked cars are fixed, two or three simulate: 0.3 to 0.8, three part steps in a frame of 25 ms), Iris (nobody to send to when alone), interface (gathered each frame, 0.3 to 0.8), perception, minds, law and weather (timers), crowd by instances (0.2 to 0.5), Nanite streaming (own threads), doors and lamps.
+
+### What a person may cost on Main Street
+Twenty people more lie on the two threads that may be behind. **Budget: 2.5 ms on the game thread and 2.5 on the render thread, for all of them.**
+| | Near, to 12 m | Middle, to 30 m | Far, beyond |
+|---|---|---|---|
+| At most at once | 6 | 8 | the rest |
+| What they are | full character | full character, calm | instance of the crowd (`UInstancedSkinnedMeshComponent`), beyond 17 to 26 m by itself |
+| Game thread each | 0.20 ms | 0.10 | 0.01 |
+| Render thread each | 0.25 ms | 0.10 | 0.01 |
+| Meshes / materials | 1 / 10 (a hat or a broom is one more) | 1 / 8 | 1 / 5 |
+| Triangles | 65,000 to 4 m, then 20,000 | 20,000 | 6,000 |
+| Face, looks, gestures | yes | none beyond 15 m (8 m for faces) | none |
+| Lights of their own | none by day | none | none |
+| Ticks | own actor, movement, thinking; no timer below 0.1 s, no trace in every frame | stands: 10 times a second | none |
+
+So: whoever only stands, sits or strolls is a person **of the crowd** with a place and a clip, and becomes a full character by itself when a player comes near. Not persistent, no light, no second mesh for clothes, no path search while standing. More than 14 full characters at once at noon is over the budget; `busy:` counts them.
+
+### What decides it tomorrow
+`Scripts/perf_passes.sh noon sunset cpu`, about six minutes, or `night.sh`, whose part `measure` begins with it. `check_next.sh` measures no times and needs no change. Lines to read, in this order:
+1. **`SLOWEST: render thread, ... ms of a frame of ... (game .., render .., RHI .., chip ..)`**. Game and render are the engine's critical paths. Over 50 percent "in step with a screen of 120 Hz": explanation 3.
+2. **`cpu 1: the world stands still`** saves what our own ticks cost, **`cpu 2: nothing is drawn`** leaves mostly the game thread. If 1 changes nothing, work on people's ticks does not help.
+3. **`busy:`** and **`ticks:`**: how many full people, how far, how many in the picture; the classes that work in every frame.
+4. `cpu 3` to `cpu 12`: people, cars, shadows, grass, trees, rays, sun. `cpu 13` and `14` switch today's changes off again: what they "save" is negative when the changes help.
+
+| When | Then next |
+|---|---|
+| render thread, and `cpu 3` saves over 3 ms | fewer full people: `bc.AI.FullRadius 0.7`; lighter levels sooner |
+| render thread, and `cpu 6` or `7` saves over 3 | grass to 80 m, no shadow under 60 cm |
+| game thread, and `cpu 1` saves over 5 | the first five classes of `ticks:` to 20 a second beyond 12 m |
+| game thread, and `cpu 1` saves little | interface, preparing of drawing: the csv names it, `Exclusive/GameThread` |
+| the chip, or the screen | steps of section 17 |
 
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

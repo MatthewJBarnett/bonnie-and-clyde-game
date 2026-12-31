@@ -1386,6 +1386,76 @@ def tanks(m):
         m.outdoor[int(cx // 40), int(cy // 40)].append(dict(a=art, x=cx, y=cy, z=b.z + b.plan.top + 4, yaw=b.yaw, w=3.6, h=0.75))
 
 
+# ---------------------------------------------------------------- sheets on the walls of rooms
+PUBLIC = 'banking public shop cafe barber lobby bar garage waiting court nave ward floor casino pool press newsroom hall office guard cell living kitchen'.split()
+OF_USE = {'garage': ('garage', 'parts'), 'jail': ('jail',), 'police': ('police',), 'speakeasy': ('speakeasy',), 'store': ('store', 'general', 'hardware', 'grocery', 'feed', 'drugs', 'dry', 'bakery'), 'house': ('house', 'home'), 'home': ('home',)}
+
+
+def sheets(m):
+    """Notices, calendars, price boards and photographs (records "wall"). Pages: walls_a is Grapevine, walls_b everybody else, so a room asks for one of them. No light, no shadow,
+    gone after 26 m like everything indoors. A bare wall gets the large ones first; seven in a room at most, one for every three metres of wall."""
+    all_ = [a for a in m.art.names('wall:')]
+    if not all_:
+        m.notes.append('no sheets for walls: run assets-src/brands/walls.py')
+        return
+    own = collections.defaultdict(list)
+    for a in all_:
+        for at in m.art[a].get('at') or ():
+            own[at].append(a)
+
+    def hang(b, room, a, rnd):
+        w, h = m.art[a]['m']
+        town = b.lot['town'] or 'country'
+        low = max(h / 2 + 1.08, 1.55) if m.art[a]['rank'] < 3 else 1.5
+        z = min(low if h < 0.95 else h / 2 + 0.95, (room.h or 3.0) - h / 2 - 0.12)
+        at = indoor_spot(m, b, room, w, h, z, rnd, m.inner)
+        if not at:
+            return False
+        when = m.art[a].get('when') or {}
+        if when:
+            m.spot('wall_%s_%s' % (b.id, a[5:]), [({}, None), (when, a)], at, w, h, 'wall', INSIDE, town, b, d=0.3)
+            m.by_art[a].append((at[0], at[1]))
+        else:
+            m.put(a, at, w, h, 'wall', INSIDE, town, b, d=0.3, apart=0)
+        pad = m.art[a].get('pad')
+        if pad:
+            x, y, z_, yaw = at
+            c, s = turned(yaw)
+            v, up = ((pad[0] + pad[2]) / 2 - 0.5) * w, (0.5 - (pad[1] + pad[3]) / 2) * h
+            m.months.append(dict(x=x + c * 0.005 + s * v, y=y + s * 0.005 - c * v, z=z_ + up, yaw=yaw, w=(pad[2] - pad[0]) * w, h=(pad[3] - pad[1]) * h, t=town, b=b.id))
+        return True
+    for b in sorted(m.w.data['buildings'], key=lambda b: b.id):
+        if not b.enter or m.grave(b.x, b.y) or b.spec.get('lamps') == 'off' and b.id not in own:
+            continue
+        rnd = seeded('sheets', b.id)
+        use, town = b.spec.get('use') or 'home', b.lot['town']
+        kinds = {use, use_of(b)} | {k for k, v in OF_USE.items() if use in v}
+        fits = lambda a: not m.art[a].get('at') and kinds & set(m.art[a].get('uses') or ()) and m.art[a].get('town') in (None, town) and m.art[a].get('region') in (None, 'all', m.region(town, b.x, b.y))
+        mine = own.get(b.id, []) + own.get(b.lot.get('loc') or '-', [])
+        here = set()
+        rooms = sorted(b.plan.rooms, key=lambda r: (PUBLIC.index(r.kind) if r.kind in PUBLIC else 99, r.level != 0))
+        for a in sorted(set(mine), key=lambda a: (m.art[a]['rank'], -m.art[a]['m'][0] * m.art[a]['m'][1], a)):
+            if not any(hang(b, r, a, rnd) for r in rooms if r.kind in PUBLIC and r.level == 0 or r.kind == 'manager' or len(rooms) < 3):
+                m.notes.append('no wall for %s in %s' % (a, b.id))
+            here.add(a)
+        pool = [a for a in all_ if fits(a)]
+        for n, room in enumerate(rooms):
+            if room.kind not in PUBLIC + ['manager', 'armoury', 'bunk', 'surgery', 'dining', 'bed', 'back', 'work']:
+                continue
+            long = 2 * (room.x1 - room.x0 + room.y1 - room.y0)
+            left = min(7, int(long / 3)) - len(here) if n == 0 else min(3, int(long / 6)) if room.kind in PUBLIC[:16] and use != 'home' else 1 if rnd.random() < (0.55 if use == 'home' else 0.35) else 0
+            named = lambda a: any(q.split(':')[-1] == room.kind and q.split(':')[0] in kinds for q in m.art[a].get('rooms') or ())
+            can = [a for a in pool if a not in here and (named(a) if m.art[a].get('rooms') else n == 0 or use == 'home' or room.kind in ('hall', 'office', 'waiting', 'guard'))]
+            rnd.shuffle(can)
+            can.sort(key=lambda a: (m.art[a]['rank'], len(m.by_art[a])))
+            for a in can:
+                if left <= 0:
+                    break
+                if m.alone(a, b.x, b.y, 45) and hang(b, room, a, rnd):
+                    here.add(a)
+                    left -= 1
+
+
 # ---------------------------------------------------------------- rooms
 def interiors(m):
     import world_buildings_furnish as furnish_
@@ -1810,6 +1880,7 @@ def make():
     stage('streets', fill_streets)
     stage('country', fill_roads)
     stage('rooms', interiors)
+    stage('sheets on walls', sheets)
     return m
 
 

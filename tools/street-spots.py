@@ -2,6 +2,7 @@
 """Where people stay in the streets of the towns: on the benches and chairs that stand there, against the walls, in the doors of the shops, and in twos on the pavement.
     python3 tools/street-spots.py            writes Content/Data/World/street_spots.json (needs numpy). Run it again after houses or street furniture have changed; --check only compares.
 Every machine reads the same file, so everybody sees the same people in the same places. Beside parked cars the game finds spots by itself (BCLaneGraph.cpp, BuildSpots).
+At the rails for horses: hitch, horse_pet. The game leaves these out as long as there are no horses (bHorses in the settings of BCAI).
 A spot is [town, kind, x, y, z of the ground, yaw they look, number of the one they talk to or -1]; centimetres, as in Unreal."""
 import importlib.util, json, math, os, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'unreal', 'BonnieClyde', 'Content', 'Data', 'World', 'street_spots.json')
@@ -48,7 +49,8 @@ def main():
         front = lambda along, off: h.world(*((ox * (face + off), along) if ox else (along, oy * (face + off))))
         door = (ey if ox else ex); guarded = h.b.get('use') == 'bank'
         if h.b.get('use') in SHOPS and not guarded:
-            side = 58 if roll(h.id, 'd') < .5 else -58; x, y = front(door + side, 45)
+            # Beside the opening and not in it: whoever goes in needs all of it.
+            wide = next((d['w'] for d in h.b['doors'] if d.get('main')), 100) / 2 + 62; side = wide if roll(h.id, 'd') < .5 else -wide; x, y = front(door + side, 45)
             if free(x, y, h, 24): add(town, 'door', x, y, ground(x, y), out)
         gaps = [d for d in h.b['doors'] if d.get('b') == 'out' or d.get('a') == 'out']
         for i in range(int(half * 2 // 170)):
@@ -67,6 +69,15 @@ def main():
                 # In front of the window, looking in
                 x, y = front(along, 70)
                 if h.b.get('use') in SHOPS and free(x, y, h): add(town, 'look', x, y, ground(x, y), out + 180)
+    # Last, so that the numbers of all others stay. The horse stands across the rail on the side of the road, its head over the rail.
+    for o in street:
+        if get(o, 'n') != 'hitching_rail' or not get(o, 'town'): continue
+        x, y, a = get(o, 'x') * 100, get(o, 'y') * 100, math.radians(get(o, 'yaw')); r = W.roads.near(x, y, 3000)
+        if not r: continue
+        ax, ay = math.cos(a), math.sin(a); nx, ny = -ay, ax
+        if nx * (r[3][0] - x) + ny * (r[3][1] - y) < 0: nx, ny = -nx, -ny
+        if roll(round(x), round(y), 'horse') < .4: add(get(o, 'town'), 'hitch', x - nx * 50, y - ny * 50, get(o, 'z') * 100, math.degrees(math.atan2(ny, nx)))
+        else: s = 1 if roll(round(x), round(y), 'side') < .5 else -1; add(get(o, 'town'), 'horse_pet', x + nx * 75 + ax * s * 64, y + ny * 75 + ay * s * 64, r[3][2], math.degrees(math.atan2(-ay * s, -ax * s)))
     text = '{"about": "Where people stay in the street. Made by tools/street-spots.py; do not edit.", "spots": [\n' + ',\n'.join(json.dumps(s) for s in spots) + '\n]}\n'
     if '--check' in sys.argv:
         same = os.path.exists(OUT) and open(OUT, encoding='utf-8').read() == text; print('street_spots.json is ' + ('current' if same else 'old: run tools/street-spots.py')); return not same

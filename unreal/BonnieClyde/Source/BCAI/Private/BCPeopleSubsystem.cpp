@@ -429,6 +429,7 @@ void UBCPeopleSubsystem::NoticeVoice(AActor* Speaker, float Seconds)
 
 void UBCPeopleSubsystem::Bang(const FVector& Where, float Reach, float Loud, const AActor* Source)
 {
+	Bangs.Broadcast(Where, Reach, Loud, Source);
 	for (const TWeakObjectPtr<ABCNPCCharacter>& Item : People)
 	{
 		ABCNPCCharacter* Person = Item.Get();

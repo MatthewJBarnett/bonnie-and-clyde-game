@@ -19,8 +19,27 @@ kind = lambda n: n if n in ('head', 'body') else 'hair' if n.startswith('hair_')
 def fewer(o, most, care=None):
     """collapses edges until at most `most` triangles are left; the layout of the pictures stays. care: 0..1 per vertex, where they are to stay"""
     n = kit.tris([o])
-    if n > most: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = most / n; m.use_collapse_triangulate = True; care is not None and careful(o, m, care); kit.apply_modifiers(o); o.data.shade_smooth()
+    if n > most: yarn = Yarn(o); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = most / n; m.use_collapse_triangulate = True; care is not None and careful(o, m, care); kit.apply_modifiers(o); yarn.back(o); o.data.shade_smooth()
     return o
+class Yarn:
+    """the measures across and along the cloth (`fab`). Collapsing edges bends them, and stripes get kinks: afterwards every point asks the full mesh again"""
+    def __init__(s, o):
+        me = o.data; s.on = 'fab' in me.attributes
+        if not s.on: return
+        me.calc_loop_triangles(); s.P, s.f = s.read(me); s.t = np.empty(len(me.loop_triangles) * 3, 'i4'); me.loop_triangles.foreach_get('vertices', s.t); s.t = s.t.reshape(-1, 3); s.b = BVHTree.FromPolygons([Vector(p) for p in s.P], s.t.tolist())
+    def read(s, me): P = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', P); f = np.empty(len(P), 'f4'); me.attributes['fab'].data.foreach_get('vector', f); return P.reshape(-1, 3), f.reshape(-1, 3)
+    def back(s, o):
+        if not s.on: return
+        P, f = s.read(o.data)
+        for i, p in enumerate(P):
+            best = None
+            for c, _, k, d in s.b.find_nearest_range(Vector(p), .0045)[:24]:  # at a seam two pieces of cloth meet: the one it belongs to
+                a, b, e = s.P[s.t[k]].astype(float); u, v, w = b - a, e - a, np.array(c) - a; uu, uv, vv, wu, wv = u @ u, u @ v, v @ v, w @ u, w @ v; q = uu * vv - uv * uv
+                if q < 1e-18: continue
+                y, z = (vv * wu - uv * wv) / q, (uu * wv - uv * wu) / q; g = s.f[s.t[k, 0]] * (1 - y - z) + s.f[s.t[k, 1]] * y + s.f[s.t[k, 2]] * z; m = np.abs(g - f[i]).sum() + d * 2
+                if best is None or m < best[0]: best = (m, g)
+            if best and best[0] < .04: f[i] = best[1]
+        o.data.attributes['fab'].data.foreach_set('vector', f.astype('f4').ravel())
 def careful(o, m, care):
     g = o.vertex_groups.new(name='care_'); [g.add([i], float(c), 'REPLACE') for i, c in enumerate(care) if c > .01]; m.vertex_group = 'care_'; m.invert_vertex_group = True; m.vertex_group_factor = .8
 def copy_of(o, name):

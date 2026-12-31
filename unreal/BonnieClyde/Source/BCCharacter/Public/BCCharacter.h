@@ -117,6 +117,8 @@ struct FBCBoard
 	bool bLeaving = false;
 	/** By the door on the left of the car. */
 	bool bLeftSide = true;
+	/** Down from the bench of a wagon. */
+	bool bFromBench = false;
 	FName Clip;
 	TWeakObjectPtr<AActor> Vehicle;
 	int32 Seat = 0;

@@ -122,6 +122,9 @@ public:
 	float GetActivity(float ServerTime, int32 Town) const;
 	float GetHourAt(float ServerTime) const;
 	uint32 GetServerChecksum() const { return GraphChecksum; }
+	/** Changes when the clock was put forward: everybody's day is planned anew. */
+	uint8 GetStreetsTurn() const { return StreetsTurn; }
+	void TurnStreets();
 
 	void AddScare(const FVector& Position, float Radius, float ServerTime);
 	const TArray<FBCScare>& GetScares() const { return Scares; }
@@ -145,6 +148,7 @@ public:
 	// ---- IBCAIService
 	virtual void ReportStimulus(const FBCAIStimulus& Stimulus) override;
 	virtual void NoticeVoice(AActor* Speaker, float Seconds) override;
+	virtual FBCBangHeard* GetBangs() override;
 	virtual void GetWitnesses(const FVector& Position, float Radius, const AActor* Suspect, TArray<AActor*>& OutWitnesses) override;
 	virtual bool CanSee(const AActor* Viewer, const AActor* Target, float Range) override;
 	virtual void SetPublicMood(float Fame, float Sympathy, int32 Heat) override;
@@ -160,6 +164,7 @@ public:
 	virtual bool FindRoadRoute(const FVector& From, const FVector& To, TArray<FVector>& OutPoints) const override;
 	virtual void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const override;
 	virtual void CloseRoad(const FVector& Position, float Radius, float Seconds) override;
+	virtual void KeepParkingFree(const FVector& Position, float Radius, float Seconds) override;
 	virtual bool OrderGang(APawn* Leader, EBCAIOrder Order, AActor* Target, const FVector& Position) override;
 	virtual APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver) override;
 	virtual bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren) override;
@@ -180,6 +185,7 @@ private:
 	UPROPERTY(Replicated) TArray<uint8> Streets;
 	UPROPERTY(Replicated) uint8 StreetColumns = 0;
 	UPROPERTY(Replicated) uint32 GraphChecksum = 0;
+	UPROPERTY(Replicated) uint8 StreetsTurn = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_Scares) TArray<FBCScare> Scares;
 	UPROPERTY(Replicated) FBCCrowdExceptionArray Exceptions;
 	UPROPERTY(ReplicatedUsing = OnRep_CrewLine) FBCCrewLine CrewLine;

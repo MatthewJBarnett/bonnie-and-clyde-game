@@ -195,11 +195,11 @@ FString FBCPairCheck::ClothesOf(const APawn* Person)
 	if (Person)
 	{
 		TInlineComponentArray<USkeletalMeshComponent*> Parts(Person);
-		for (const USkeletalMeshComponent* Part : Parts)
+		for (const USkeletalMeshComponent* Piece : Parts)
 		{
-			if (Part->GetSkeletalMeshAsset())
+			if (Piece->GetSkeletalMeshAsset())
 			{
-				Names.AddUnique(Part->GetSkeletalMeshAsset()->GetName());
+				Names.AddUnique(Piece->GetSkeletalMeshAsset()->GetName());
 			}
 		}
 	}
@@ -1417,6 +1417,11 @@ FBCPairCheck::EResult FBCPairCheck::Arrest()
 			Took = T();
 			Note = TEXT("the friend is in handcuffs and is never let go");
 			Next();
+		}
+		else if (T() > 5.0 && Law->GetHeat(Other) < 0.5f)
+		{
+			Note = FString::Printf(TEXT("nobody came: the friend is free to go after %.0f s with the hands up"), T());
+			return EResult::No;
 		}
 	}
 	else if (Part == 3)

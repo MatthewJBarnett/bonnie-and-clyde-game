@@ -1454,6 +1454,12 @@ bool UBCMissionsComponent::IsAvailable(const FBCMissionDef& Def, const APlayerSt
 	{
 		return false;
 	}
+	if (const IBCEconomyInterface* Economy = BCTestMap::IsTownGame(GetWorld()) ? IBCEconomyInterface::Get(this) : nullptr;
+		Economy && Economy->GetRobberies().ContainsByPredicate([&Def](const FBCRobberyView& View) { return View.Taken > 0 && View.Phase != EBCRobberyPhase::Over && Def.Setup.Holds.Contains(View.Place); }))
+	{
+		// They are robbing it already, or getting away with the money. Begun now, the job would fill the drawers again. Either it counts as done soon (CountOwnRobbery), or it is offered again.
+		return false;
+	}
 	float Heat = 0.f;
 	int32 Players = 0;
 	bool bWanted = Def.NeedCast.IsEmpty();

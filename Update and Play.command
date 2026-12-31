@@ -315,7 +315,7 @@ build() {
 	mkdir -p "$GAME/Saved/Logs" "$GAME/Saved/BCImport"
 	none="$(lack)"
 	if [ -s "$GAME/Saved/BCImport/engine" ]; then say "Your Mac now builds what is new, and then the game opens by itself."
-	else say "Your Mac now builds the game, which takes 2 to 3 hours, and then the game opens by itself. Unreal opens and closes in between; please leave its window alone."; fi
+	else say "Your Mac now builds the game, which takes 1 to 1 1/2 hours, and then the game opens by itself. Unreal opens and closes in between; please leave its window alone."; fi
 	for one in 1 2 3 4 5 6; do
 		work grapevine; result=$?
 		# Pictures or models that did not arrive: the connection may come back while nobody sits here.

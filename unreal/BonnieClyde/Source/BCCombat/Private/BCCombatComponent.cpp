@@ -1452,6 +1452,21 @@ void UBCCombatComponent::Kill(AActor* By)
 	}
 }
 
+bool UBCCombatComponent::HasFriendNear() const
+{
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(It->Get());
+		const APawn* Person = Player ? Player->GetPlayerCharacter() : nullptr;
+		const IBCCombatantInterface* Other = Person && Person != GetOwner() ? IBCCombatantInterface::Get(Person) : nullptr;
+		if (Other && Other->GetCondition() == EBCCondition::Able && FVector::DistSquared(Person->GetActorLocation(), GetOwner()->GetActorLocation()) < FMath::Square(6000.0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void UBCCombatComponent::KnockOut(float Seconds, AActor* By)
 {
 	if (!IsServer() || Condition == EBCCondition::Dead || Condition == EBCCondition::Down)
@@ -1751,7 +1766,12 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		ApplyHealth(false, FMath::Min(Amount, Before));
 		if (bFinishes)
 		{
-			if (bPlayer)
+			if (bPlayer && GetOwningPlayer() && BCTestMap::IsTownGame(GetWorld()) && !HasFriendNear())
+			{
+				// Nobody could come: over at once, without lying there and without a word.
+				Kill(Info.Instigator);
+			}
+			else if (bPlayer)
 			{
 				SetCondition(EBCCondition::Down, Info.Instigator);
 			}

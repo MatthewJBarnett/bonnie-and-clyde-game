@@ -450,7 +450,7 @@ bool UBCPeopleSubsystem::HasRoom(int32 Spare) const
 		if (FPlatformTime::Seconds() > NextWord)
 		{
 			NextWord = FPlatformTime::Seconds() + 10.0;
-			UE_LOG(LogBCAI, Log, TEXT("People: all %d places are taken, somebody was refused"), Most);
+			UE_LOG(LogBCAI, Log, TEXT("People: all %d places are taken, no more passers-by (police and jobs do not ask)"), Most);
 		}
 	}
 	return IsDressed() && People.Num() < Most - Spare;

@@ -1071,6 +1071,7 @@ def _build(first):
     for person in ('bonnie', 'clyde'):
         if person not in cast:
             warn('%s: SourceArt/cast/%s is missing, fetch the branch art-cast. Until then an old light model stands in, with hair like boards' % (person, person))
+    whole = everybody
     if first:
         words = first_words()
         everybody = {person: files for person, files in everybody.items() if is_first(person, cast, words)}
@@ -1155,7 +1156,8 @@ def _build(first):
     if order:
         log('%d people in %.0f s, %.1f s each: %s' % (len(order), time.time() - start, (time.time() - start) / len(order), keep.spent()))
 
-    lent = lend_physics(everybody)
+    # Also those who are left for later: an import from before has made them, and they walk in the street too.
+    lent = lend_physics(whole)
     if lent:
         keep.flush()
         log('%d people got the body for falling of default.glb' % lent)
@@ -1173,10 +1175,10 @@ def _build(first):
 
     if order or new or not LIB.does_asset_exist(ROOT + '/DA_AnimSet') or not shared.get_editor_property('clips'):
         speeds, loops = read_speeds()
-        known = sorted(everybody, key=len, reverse=True)
+        known = sorted(whole, key=len, reverse=True)
         sequences = {}
         # Clips inside a person's file serve everybody unless the shared folder has the same one.
-        for folder in [ROOT + '/' + person for person in everybody] + [clips]:
+        for folder in [ROOT + '/' + person for person in whole if person in everybody or LIB.does_directory_exist(ROOT + '/' + person)] + [clips]:
             for sequence in assets_in(folder, unreal.AnimSequence):
                 sequences[clip_name(sequence.get_name(), known)] = sequence
         keep_sizes(skeleton, sequences.values(), everybody)

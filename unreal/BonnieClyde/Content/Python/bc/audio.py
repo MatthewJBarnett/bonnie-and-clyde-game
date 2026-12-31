@@ -1,6 +1,7 @@
 """Imports SourceArt/audio and builds sound classes, falloffs, reverbs, mixes, the engine MetaSound and the bank the game reads."""
 import json
 import os
+import re
 import unreal
 
 from bc import keep
@@ -96,8 +97,10 @@ def import_waves(source, manifest):
 
 def words_of(missions):
     """The beginnings of the file names of everything that is said in these missions: vo_ and the hash of assets-src/audio/line-id.mjs."""
-    with open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Data', 'missions.json'), encoding='utf-8') as file:
-        todo = [mission for mission in json.load(file) if mission['id'] in missions]
+    todo = []
+    for name in ('missions.json', 'encounters.json'):
+        with open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Data', name), encoding='utf-8') as file:
+            todo += [mission for mission in json.load(file) if mission['id'] in missions]
     names = set()
     while todo:
         thing = todo.pop()
@@ -302,8 +305,10 @@ def build_engine():
 
 
 def first():
-    """Every sound, and the voices of the bank job and of the first evening."""
-    build(('gv_opening', 'bk_grapevine', 'st_01_hot_chocolate'))
+    """Every sound, and the voices of the street, of the bank job, of the first evening and of whatever else the small game offers."""
+    with open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'Config', 'DefaultGame.ini'), encoding='utf-8') as file:
+        offers = re.findall(r'^\+Offers=(\w+)', file.read(), re.M)
+    build(('gv_opening', 'bk_grapevine', 'st_01_hot_chocolate', *offers))
 
 
 def build(missions=None):

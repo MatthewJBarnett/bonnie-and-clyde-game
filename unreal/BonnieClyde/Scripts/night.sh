@@ -129,7 +129,7 @@ assets() {
 import() {
 	local code people
 	# BC_HISTORY: which commit the borrowed assets were made from stands in the git of the ordinary checkout. It is only read.
-	limit 180 "$LOGS/import.txt" env FOR=grapevine BC_HISTORY="$MAIN" bash "$GAME/Scripts/second_mac.sh"; code=$?
+	limit 180 "$LOGS/import.txt" env FOR=grapevine PART=all BC_HISTORY="$MAIN" bash "$GAME/Scripts/second_mac.sh"; code=$?
 	{ grep -E '^(done|failed):|^ART MISSING|^MISSING|^[0-9][0-9]:[0-9][0-9]  ' "$LOGS/import.txt"; echo; echo "Errors of the import, each once:"
 		grep -hE 'LogPython: Error|: Error: ' "$GAME/Saved/Logs/bc_assets.log" 2>/dev/null | sed -E 's/^\[[^]]*\]\[[^]]*\]//' | awk '!seen[$0]++' | head -80; } | clean | cut -c1-400 > "$BACK/import.txt"
 	people="$(grep -ho 'characters: [0-9]* people, .*' "$GAME/Saved/Logs/bc_assets.log" 2>/dev/null | tail -n 1)"

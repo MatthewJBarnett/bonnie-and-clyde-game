@@ -6,14 +6,15 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BCLog.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Containers/Ticker.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
-#include "Materials/MaterialParameterCollection.h"
-#include "Materials/MaterialParameterCollectionInstance.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/Paths.h"
+#include "UObject/UObjectIterator.h"
 #include "UnrealClient.h"
 
 namespace BCBeforeAfter
@@ -31,11 +32,31 @@ namespace BCBeforeAfter
 
 	void Fill(UWorld& World, float Value)
 	{
-		UMaterialParameterCollection* Values = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Generated/Materials/MPC_BC_World.MPC_BC_World"));
-		UMaterialParameterCollectionInstance* Now = Values ? World.GetParameterCollectionInstance(Values) : nullptr;
-		if (!Now || !Now->SetScalarParameterValue(TEXT("FaceFill"), Value))
+		int32 Count = 0;
+		for (TObjectIterator<USkeletalMeshComponent> It; It; ++It)
 		{
-			UE_LOG(LogBC, Warning, TEXT("BC.Look.Faces: MPC_BC_World has no FaceFill: the materials are older than the program"));
+			if (It->GetWorld() != &World || !It->IsRegistered())
+			{
+				continue;
+			}
+			for (int32 Index = 0; Index < It->GetNumMaterials(); ++Index)
+			{
+				const UMaterialInterface* Skin = It->GetMaterial(Index);
+				float Before = 0.f;
+				// Only skin and eyes have this number.
+				if (Skin && Skin->GetScalarParameterValue(FHashedMaterialParameterInfo(FName(TEXT("FaceFill"))), Before))
+				{
+					if (UMaterialInstanceDynamic* Own = It->CreateDynamicMaterialInstance(Index))
+					{
+						Own->SetScalarParameterValue(TEXT("FaceFill"), Value);
+						++Count;
+					}
+				}
+			}
+		}
+		if (Count == 0)
+		{
+			UE_LOG(LogBC, Warning, TEXT("BC.Look.Faces: nobody here has skin with FaceFill: the materials are older than the program"));
 		}
 	}
 

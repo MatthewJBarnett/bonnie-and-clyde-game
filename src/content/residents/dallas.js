@@ -606,7 +606,7 @@ t I dismissed the charge against you. It was a small one, but I could do that mu
 k If they bring you before me for that killing, I'll have to sentence you to death.
 p There's a warrant for you on my desk. I won't sign it before noon, so leave the city now.
 q Four years ago I took money for a decision, for the first time. It was the ninth of October. I've done it many times since.
-b I sentenced your husband to five years, Mrs. Thornton. He looked at you the whole time. I'm sorry for you.
+b I sentenced your husband to five years, Miss Parker. He looked at you the whole time. I'm sorry for you.
 > harlan_whitlock I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases as he wants, he'll take my house.
 > walt_dunning Sergeant Dunning is an honest man. He knows that I take money, and he still stands up when I come in.
 ! blackmail about:harlan_whitlock trust:50 | In my office, inside the second volume of Blackstone, is a letter from Whitlock. He tells me how to decide a case. It proves that he bribed me.

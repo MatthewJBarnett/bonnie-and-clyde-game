@@ -5264,7 +5264,7 @@
     "Four years ago I took money for a decision, for the first time. It was the ninth of October. I've done it many times since."
    ],
    "bonnie": [
-    "I sentenced your husband to five years, Mrs. Thornton. He looked at you the whole time. I'm sorry for you."
+    "I sentenced your husband to five years, Miss Parker. He looked at you the whole time. I'm sorry for you."
    ]
   },
   "rumours": [
@@ -10474,13 +10474,13 @@
    "nosy",
    "honest"
   ],
-  "appearance": "Plump, dimpled, order pad on a ribbon, hair coming down by noon whatever she does.",
+  "appearance": "Plump, dimpled, order pad on a ribbon, hair coming down by noon.",
   "voice": {
    "pitch": 1.08,
    "rate": 1.1,
-   "note": "Louisiana singsong, one question folded inside another."
+   "note": "Louisiana singsong. Friendly and curious."
   },
-  "bio": "Everybody in Gibsland passes her counter by one o'clock, including the sheriff, the sheriff's bait and the fish. Has a good memory for sandwich orders and wishes she did not.",
+  "bio": "Owns the cafe in Gibsland, where the whole town eats, the sheriff too. She remembers what everybody orders.",
   "routine": [
    {
     "from": 0,
@@ -10558,11 +10558,11 @@
     "feel": 60
    },
    "john_cole": {
-    "kind": "regular, needs feeding",
+    "kind": "regular, thinks he's too thin",
     "feel": 40
    },
    "amos_kern": {
-    "kind": "regular, coffee black",
+    "kind": "regular, black coffee",
     "feel": 25
    },
    "lucille_broussard": {
@@ -10570,11 +10570,11 @@
     "feel": 5
    },
    "della_bright": {
-    "kind": "best customer for silence",
+    "kind": "good customer, hardly talks",
     "feel": 55
    },
    "remy_thibodeaux": {
-    "kind": "only innocent when he looks it",
+    "kind": "knows he smuggles",
     "feel": 30
    },
    "ivy_methvin": {
@@ -10582,70 +10582,70 @@
     "feel": 10
    },
    "birdie_malone": {
-    "kind": "recipes by post",
+    "kind": "sends her recipes",
     "feel": 45
    },
    "auguste_lemoine": {
-    "kind": "tips in advice",
+    "kind": "leaves advice instead of tips",
     "feel": 15
    }
   },
   "barks": {
    "greet": [
-    "Coffee, and then you tell me something.",
-    "Two sandwiches to go? You two always take it to go."
+    "Sit down. The coffee's hot. Where are you folks from?",
+    "Do you want two sandwiches to take with you, same as last time?"
    ],
    "warm": [
-    "I put extra pickle. I shouldn't notice how you like it. I wish I was a person who didn't notice."
+    "I put extra pickles in your sandwich, the way you like it."
    ],
    "cold": [
-    "I'm just closing. Yes, with folks in it."
+    "I'm closing now. You'll have to eat somewhere else."
    ],
    "morning": [
-    "Biscuits at five, sheriff at six, gossip at seven. You could set your watch."
+    "The biscuits come out at five, and the sheriff comes in at six. Eat before then."
    ],
    "night": [
-    "I'm up here! On the porch! Don't you creep, I've a bucket and I'll use it!"
+    "Who's down there? I'm on the porch, and I've got a bucket of water!"
    ],
    "work": [
-    "One bologna and bacon, one plain, wrapped. I'm only saying it out loud to remember."
+    "That's one bologna and bacon sandwich and one plain. I'll wrap them for you."
    ],
    "rain": [
-    "It's the kind that sets in. You can hear the frogs getting ideas."
+    "It'll rain all day. The road to the bayou will be flooded by tonight."
    ],
    "heat": [
-    "Pie's melting. I'm calling it pudding and charging the same."
+    "The pie's melted in this heat, so I'm selling it as pudding."
    ],
    "fog": [
-    "You can't see the church from here. That's when the bayou folks come in to shop."
+    "The fog's so thick that you can't see the church. The bayou people come in to shop when it's like this."
    ],
    "robbed": [
-    "I'd have put it on the book. I'd have put it on the book, and you know it."
+    "You robbed me? I would have let you eat and pay me later. I do that for everybody."
    ],
    "helped": [
-    "Sister told me. She said \"the Lord sent someone\". I said, did the Lord have a Ford?"
+    "Sister Odessa told me what you did for her people. Breakfast's on me."
    ],
    "killed": [
-    "I had his eggs on. I stood there and I let them burn."
+    "I was cooking that man's eggs when I heard you'd killed him."
    ],
    "wanted": [
-    "Sheriff's in the end booth with his back to you. I'm going to drop a plate. You go when I drop it."
+    "The sheriff's in the last booth, with his back to you. I'll drop a plate, and when he looks at me, you run."
    ],
    "done:sm_moonshine_sugar": [
-    "Nine hundred pounds of sugar and I've still got it in my hair."
+    "You found that sugar for us. I can bake pies again."
    ],
    "hint": [
-    "I know who eats what. If somebody's hiding a guest I know it by the second sandwich."
+    "If a family starts buying more sandwiches than they can eat, I know they're hiding somebody."
    ]
   },
   "rumours": [
    {
     "about": "lucille_broussard",
-    "text": "Lucille Broussard uses shortening. I don't say it to be unkind. I say it because it's true and it's a sin."
+    "text": "Lucille Broussard won the pie contest, and she says she uses shortening. That's a lie."
    },
    {
     "about": "ivy_methvin",
-    "text": "Mr. Methvin had the pie and he left a five-dollar bill. Where does a Methvin get a five-dollar bill?",
+    "text": "Ivy Methvin never has any money, but he paid me with a five-dollar bill last week. Who gave it to him?",
     "from": "1934-03"
    }
   ],
@@ -10653,7 +10653,7 @@
    {
     "id": "rosa_canfield_secret",
     "kind": "lore",
-    "text": "Six strangers with Texas hats have had breakfast in Rosa's back room three times this month. They ask which road John Cole uses, and one of them never takes his grey hat off.",
+    "text": "Six men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.",
     "from": "1934-03",
     "find": {
      "by": "overhear",
@@ -10663,7 +10663,7 @@
    {
     "id": "rosa_canfield_secret_2",
     "kind": "lore",
-    "text": "I had Lucille Broussard's recipe the year she won. Her own mother gave it to me. It said butter. She's been lying about shortening for six years, and I can't say so without saying how I know.",
+    "text": "Lucille's own mother gave me the recipe that won the pie contest. It says butter. Lucille has told everybody it's shortening for six years. I can't say so, because then she'd know who told me.",
     "find": {
      "by": "trust",
      "min": 35
@@ -10673,12 +10673,12 @@
   "later": [
    {
     "event": "hint",
-    "text": "There's men in here lately I don't know, and they drink coffee like they're waiting for a bus. We don't have a bus.",
+    "text": "Some men I don't know have started coming in here every day. They drink coffee and watch the road. I think they're waiting for somebody.",
     "from": "1934-03"
    },
    {
     "event": "bonnie",
-    "text": "I read one of yours in the paper. The sad one. I read it to the pies.",
+    "text": "I read your poem in the newspaper. I liked it, but it made me sad.",
     "from": "1933-04"
    }
   ],
@@ -10686,8 +10686,8 @@
    "kind": "item",
    "item": "apple",
    "count": 4,
-   "text": "Four apples. It's for a pie, and it's for a purpose, and the purpose is Lucille Broussard.",
-   "thanks": "Butter. That's all I'm saying. Butter, and spite."
+   "text": "I want to bake a better pie than Lucille Broussard. Could you bring me four good apples?",
+   "thanks": "This is the best one I've made. I'm taking it to the church supper, so Lucille has to taste it."
   }
  },
  {
@@ -10714,13 +10714,13 @@
    "cautious",
    "honest"
   ],
-  "appearance": "Slope-shouldered, straw hat, shirt buttoned to the neck, a hound that sighs whenever he does.",
+  "appearance": "Slope-shouldered, straw hat, shirt buttoned to the neck, an old hound beside him.",
   "voice": {
    "pitch": 0.85,
    "rate": 0.8,
-   "note": "Murmurs, half of it to the dog."
+   "note": "Murmurs. Talks to his dog, Senator."
   },
-  "bio": "Lets an empty house at the end of a road to people who pay in advance and do not hang washing. Lies awake.",
+  "bio": "Farmer near Gibsland. He rents an empty house to people who pay in advance and want to stay hidden. He worries about it at night.",
   "routine": [
    {
     "from": 0,
@@ -10794,15 +10794,15 @@
   ],
   "relations": {
    "rosa_canfield": {
-    "kind": "puts pie in his pocket",
+    "kind": "gives him free pie",
     "feel": 45
    },
    "ivy_methvin": {
-    "kind": "neighbour, wary",
+    "kind": "neighbour, doesn't trust him",
     "feel": 5
    },
    "amos_kern": {
-    "kind": "owes him a straight answer",
+    "kind": "thinks the sheriff is hiding something",
     "feel": 10
    },
    "axel_larsen": {
@@ -10810,72 +10810,72 @@
     "feel": 35
    },
    "della_bright": {
-    "kind": "mends for him, he brings wood",
+    "kind": "mends his clothes, he brings her wood",
     "feel": 45
    },
    "auguste_lemoine": {
-    "kind": "note is due in May",
+    "kind": "owes him money, due in May",
     "feel": 0
    },
    "remy_thibodeaux": {
-    "kind": "ducks for tobacco",
+    "kind": "trades him ducks for tobacco",
     "feel": 35
    }
   },
   "barks": {
    "greet": [
-    "Nobody comes down this road by mistake.",
-    "That's Senator. He don't bite. He's been meaning to."
+    "Nobody comes down this road unless they're lost. Are you lost?",
+    "That's my dog, Senator. He doesn't bite."
    ],
    "warm": [
-    "Key's where it was. I never seen you."
+    "The key to the house is where you left it. I won't tell anybody you're here."
    ],
    "cold": [
-    "I got nothing to say, and Senator's got less."
+    "I've got nothing to say to you."
    ],
    "morning": [
-    "Heavy dew. You left tracks clear up to the step. I went over them with a branch."
+    "The dew was heavy, and your tyre tracks showed all the way to the house. I swept them away with a branch."
    ],
    "night": [
-    "Put your lamp to the back. It shows from the ridge, the front one."
+    "Put your lamp in the back room. The front window can be seen from the ridge."
    ],
    "work": [
-    "Hold up, mule. Folks."
+    "I have to finish this row before dark. What do you want?"
    ],
    "rain": [
-    "Road'll be soup. Good. Folks don't visit in soup."
+    "This road's going to be all mud. You can't drive out today, but nobody can drive in, either."
    ],
    "heat": [
-    "Even the skeeters are sitting down."
+    "It's too hot to work the mule, so I'm waiting until evening."
    ],
    "fog": [
-    "Best weather there is, for a fella with tenants."
+    "You'll be safe today. Nobody can see the house in this fog."
    ],
    "robbed": [
-    "I don't have a thing but what I'm stood in. And you took that into account."
+    "I'm poor, and I let you hide in my house, and you robbed me anyway."
    ],
    "helped": [
-    "Roof don't leak. I come out in the rain just to look at it not leaking."
+    "You mended the roof on that house. It doesn't leak any more. Thank you."
    ],
    "killed": [
-    "You'll have to be gone by dark. I ain't angry. I just can't have it."
+    "I heard about that killing. You have to leave my house by dark. I can't hide you after that."
    ],
    "wanted": [
-    "There was a car at the turn an hour since, and it wasn't lost."
+    "I saw a strange car at the turn an hour ago. There were men in it, watching this road."
    ],
    "hint": [
-    "Sheriff asked me what I was charging for rent. I said, rent of what? And he wrote that down."
+    "The sheriff asked me how much rent I charge for the empty house. I said nobody lives there, and he wrote that down."
    ]
   },
   "rumours": [
    {
     "about": "ivy_methvin",
-    "text": "He come by asking which nights y'all are home. I told him I don't know. I don't know why he'd want it.",
+    "text": "Ivy Methvin asked me which nights you two are at the house. I said I didn't know. I don't know why he wants to know that.",
     "from": "1934-03"
    },
    {
     "about": "amos_kern",
-    "text": "Amos never lied to me yet. That's how I know he's stopped telling me things.",
+    "text": "Sheriff Kern used to stop and talk to me. Now he just drives past. I think he's hiding something from me.",
     "from": "1934-03"
    }
   ],
@@ -10883,7 +10883,7 @@
    {
     "id": "john_cole_secret",
     "kind": "lore",
-    "text": "They told me: you say nothing, and the bank forgets May. That's all. Just say nothing. I ain't said yes. I ain't said nothing. That's what's eating me, saying nothing is what they asked for.",
+    "text": "Some men from Texas said they would pay my debt to the bank if I keep quiet about what they're doing here. I haven't agreed to it. But I haven't told you until now, and I'm ashamed of that.",
     "from": "1934-03",
     "find": {
      "by": "trust",
@@ -10896,8 +10896,8 @@
    "kind": "item",
    "item": "jerrycan",
    "count": 1,
-   "text": "Truck's dry, and if I buy gas in town they'll ask what I've got to drive to. A can of gas.",
-   "thanks": "Much obliged. Senator, say thank you. ...That was him saying it."
+   "text": "My truck's out of gas. If I buy some in town, people will ask where I'm driving. Could you bring me a can?",
+   "thanks": "Thank you. I'll pay you back when I've sold the cotton."
   }
  },
  {
@@ -10924,13 +10924,13 @@
    "nosy",
    "loyal"
   ],
-  "appearance": "Gaunt, tobacco-stained, one-eyed squint, log-truck driver's forearms, never sits with his back to anything.",
+  "appearance": "Gaunt, tobacco-stained, squints with one eye, never sits with his back to anything.",
   "voice": {
    "pitch": 0.88,
    "rate": 0.9,
-   "note": "Whining edge, talks about kin whenever he is thinking about money."
+   "note": "Whining. Talks about his family when he is thinking about money."
   },
-  "bio": "Henry's father. Has a son with a pardon hanging in the balance, and a paper in his boot that says what it costs.",
+  "bio": "Henry Methvin's father. He drives a log truck. He has made a secret deal with the Texas police: he will help them catch Clyde and Bonnie, and his son will be pardoned.",
   "routine": [
    {
     "from": 0,
@@ -11008,7 +11008,7 @@
     "feel": 60
    },
    "amos_kern": {
-    "kind": "a quiet arrangement",
+    "kind": "has a secret deal with him",
     "feel": 15
    },
    "john_cole": {
@@ -11016,80 +11016,80 @@
     "feel": 10
    },
    "frank_hamer": {
-    "kind": "has given him a piece of paper",
+    "kind": "has a written promise from him",
     "feel": 0
    },
    "axel_larsen": {
-    "kind": "sacked him, took him back",
+    "kind": "fired him and hired him again",
     "feel": 5
    },
    "remy_thibodeaux": {
-    "kind": "stole his skiff",
+    "kind": "stole his boat",
     "feel": -30
    },
    "auguste_lemoine": {
-    "kind": "wants his note forgotten too",
+    "kind": "owes him money, wants it forgotten",
     "feel": 5
    }
   },
   "barks": {
    "greet": [
-    "You seen my boy? He eat today?",
-    "Man has to look after his own. You understand that."
+    "Have you seen my boy Henry? Is he getting enough to eat?",
+    "A man has to look after his own family first. Don't you think so?"
    ],
    "cold": [
-    "I ain't seen y'all. That's what you want, ain't it? That I ain't seen you."
+    "I won't tell anybody I saw you. Now go away."
    ],
    "night": [
-    "Who's that? ...Lord. You oughtn't come up on a man that way. Not here."
+    "Who's there? Don't come up to a man's house in the dark like that. You frightened me."
    ],
    "work": [
-    "Truck throws a wheel every time I load her. Always on that same bit of road."
+    "This old truck loses a wheel whenever I load it. It's usually on the Sailes road."
    ],
    "rain": [
-    "Won't be nobody on the Sailes road today. I mean, I expect."
+    "There won't be anybody on the Sailes road today, in all this mud."
    ],
    "heat": [
-    "Hot as the hinges. Sweat don't mean nothing, in this heat. Everybody's sweating."
+    "I'm only sweating because it's hot. Why are you looking at me?"
    ],
    "robbed": [
-    "That's how it is? I got mouths to feed, and that's how it is?"
+    "You robbed me? I've got a family to feed!"
    ],
    "killed": [
-    "My boy wasn't there. You say it if they ask. He was not there."
+    "My boy Henry wasn't there when that man was killed. If anybody asks you, you tell them that."
    ],
    "warm": [
-    "Set down, set down. Any friend of Henry's can have the good stump."
+    "Sit down, sit down. Any friend of Henry's is welcome here."
    ],
    "morning": [
-    "Sun's up and I ain't. That's about the size of it."
+    "The truck's broken again, so I've got no work today."
    ],
    "wanted": [
-    "Law went by toward the river. Two of them. I waved. You always want to wave."
+    "Two policemen drove past here, toward the river. Go the other way."
    ],
    "hint": [
-    "I got a boy in trouble. You know what a man'll sign, for his boy?"
+    "If your son was in prison, you'd sign anything to get him out. Wouldn't you?"
    ],
    "helped": [
-    "Well. That's neighbourly. We don't get a lot of neighbourly."
+    "That was good of you. Nobody gives us anything as a rule."
    ]
   },
   "rumours": [
    {
     "about": "frank_hamer",
-    "text": "There's a man in a grey hat don't blink. I sold him a hog. It wasn't a hog he was buying.",
+    "text": "A man in a grey hat came to see me. He said he wanted to buy a hog. He only asked about Henry.",
     "from": "1934-03"
    },
    {
     "about": "ava_methvin",
-    "text": "Ava's took to praying in the yard. I tell her, folks'll wonder."
+    "text": "My wife Ava prays out in the yard now. I tell her to do it indoors, so the neighbours don't start asking why."
    }
   ],
   "secrets": [
    {
     "id": "ivy_methvin_secret",
     "kind": "blackmail",
-    "text": "Folded in the toe of a Sunday boot: a letter on Texas letterhead. \"In consideration of the assistance of the father, the State will look favourably upon the son.\" There is no date yet.",
+    "text": "A letter hidden in a boot, with the seal of the State of Texas: \"In return for the father's help, the State will look favourably on a pardon for the son.\" The space for the date is empty.",
     "from": "1934-03",
     "find": {
      "by": "search",
@@ -11100,7 +11100,7 @@
    {
     "id": "ivy_methvin_secret_2",
     "kind": "lore",
-    "text": "I went up to the prison to see my boy. I had on a borrowed tie. They kept me three hours and it was the wrong Sunday. I told Ava he looked fat.",
+    "text": "I went to the prison to see Henry. They made me wait three hours, and then they said it was the wrong Sunday. I told Ava I'd seen him and that he looked well.",
     "find": {
      "by": "trust",
      "min": 35
@@ -11110,27 +11110,27 @@
   "later": [
    {
     "event": "warm",
-    "text": "Set down, set down. Y'all staying the night? Which night?",
+    "text": "Are you two staying the night? Which night are you coming back?",
     "from": "1934-03"
    },
    {
     "event": "morning",
-    "text": "Been up all night with a tooth. It ain't a tooth.",
+    "text": "I was awake all night. I had a toothache, that's all.",
     "from": "1934-03"
    },
    {
     "event": "helped",
-    "text": "Aw, you shouldn't have. I mean it. You oughtn't to be good to me.",
+    "text": "You shouldn't be so good to me. I mean it. I don't deserve it.",
     "from": "1934-03"
    },
    {
     "event": "wanted",
-    "text": "They come by here. They was real polite. I didn't like how polite they was.",
+    "text": "Some policemen came to the house. They were very polite, and they asked about Henry.",
     "from": "1934-03"
    },
    {
     "event": "hint",
-    "text": "You drive that same road every time? A fella ought to change his road. I'm just talking.",
+    "text": "Do you always take the same road here? You ought to change it sometimes. I'm only saying.",
     "from": "1934-03"
    }
   ],
@@ -11138,8 +11138,8 @@
   "favour": {
    "kind": "money",
    "amount": 10,
-   "text": "Ten dollars. It's for Ava's teeth. ...It ain't for Ava's teeth. But I'd be obliged.",
-   "thanks": "I'll... You go careful, now. I mean that. You go careful which way."
+   "text": "Could you lend me ten dollars? It's for Ava's teeth.",
+   "thanks": "Thank you. Be careful on the road, both of you."
   }
  },
  {
@@ -11166,13 +11166,13 @@
    "kind",
    "loyal"
   ],
-  "appearance": "Worn soft, feed-sack dress with a cornflower print, barefoot, wrings the apron when a car passes.",
+  "appearance": "Worn feed-sack dress with a cornflower print, barefoot, wrings her apron when a car passes.",
   "voice": {
    "pitch": 1,
    "rate": 0.8,
-   "note": "Nearly a whisper, long gaps."
+   "note": "Nearly a whisper, slow."
   },
-  "bio": "Henry's mother. Can read her husband's face and has stopped looking at it.",
+  "bio": "Henry Methvin's mother. She knows that her husband has made a deal with the police, and she is afraid to tell anybody.",
   "routine": [
    {
     "from": 0,
@@ -11254,68 +11254,68 @@
     "feel": 60
    },
    "della_bright": {
-    "kind": "lost someone, understands",
+    "kind": "understands her, lost a brother",
     "feel": 45
    },
    "rosa_canfield": {
-    "kind": "sends pie",
+    "kind": "sends her pie",
     "feel": 35
    },
    "cumie_barrow": {
-    "kind": "has a letter to her that she cannot finish",
+    "kind": "wants to write to her, can't finish the letter",
     "feel": 40
    },
    "lucille_broussard": {
-    "kind": "watched by her",
+    "kind": "feels watched by her",
     "feel": -10
    }
   },
   "barks": {
    "greet": [
-    "Henry was a good baby. He never cried. I ought to have wondered at that.",
-    "You'll have some buttermilk. Please. Let me give you something."
+    "Henry never cried when he was a baby. I should have worried about that.",
+    "Will you have some buttermilk? You must be tired."
    ],
    "warm": [
-    "Eat slow. Stay a while. Stay till Thursday."
+    "Stay a while and eat with us. You could stay until Thursday."
    ],
    "cold": [
-    "He's not here. I'd say so either way, but he's not."
+    "Henry isn't here. I'd tell you that even if he was, but he really isn't."
    ],
    "morning": [
-    "I heard a mockingbird doing a motor car. That's how often y'all come."
+    "You come so often that I know the sound of your car."
    ],
    "night": [
-    "I don't sleep. I sit and count which boards creak."
+    "I can't sleep. I sit here and listen for cars."
    ],
    "rain": [
-    "It's good for the beans. I say that every time, don't I?"
+    "The rain's good for the beans. They needed it."
    ],
    "heat": [
-    "I wet the sheets and hang them in the doorway. You sit behind them. It's nearly a room."
+    "I've hung wet sheets in the doorway. You can sit behind them, where it's cool."
    ],
    "robbed": [
-    "Take it. If it helps get you far off, you take it. Go far off."
+    "Take the money. If it helps you get far away from here, I'm glad."
    ],
    "helped": [
-    "You're kind to my boy. I want you to know I saw it. Whatever comes."
+    "You're kind to my son Henry. I've seen it, and I thank you for it."
    ],
    "killed": [
-    "Was he somebody's? Of course he was. I don't know why I ask it."
+    "Did that man have a mother? Somebody should go and see her."
    ],
    "wanted": [
-    "Not the road. Not the road, hear me? Go by the creek."
+    "Don't take the road. Go along the creek, please. There are police on the road."
    ],
    "bonnie": [
-    "You remind me of me. I had a red dress once. I had the shoes, even."
+    "You remind me of myself at your age. I had a red dress, too."
    ],
    "hint": [
-    "I send Henry a letter every month. It comes back every month. I have started answering them myself."
+    "I write to Henry every month, and the prison sends the letters back. Now I write the answers myself."
    ]
   },
   "rumours": [
    {
     "about": "ivy_methvin",
-    "text": "My husband talks in his sleep now. He says \"I never set a price\". He says it over and over.",
+    "text": "My husband talks in his sleep. He says, \"I never asked for money.\" I'm afraid of what he's done.",
     "from": "1934-03"
    }
   ],
@@ -11323,7 +11323,7 @@
    {
     "id": "ava_methvin_secret",
     "kind": "lore",
-    "text": "I started a letter to Mrs. Barrow. \"Dear Cumie, you and I both have boys.\" I have written that line sixteen times.",
+    "text": "I want to write to Clyde's mother. I've started the letter sixteen times. It says, \"Dear Cumie, we both have boys in trouble.\" I don't know what to write after that.",
     "find": {
      "by": "trust",
      "min": 50
@@ -11333,7 +11333,7 @@
   "later": [
    {
     "event": "hint",
-    "text": "Would you do a thing for me, and not ask? Don't come Wednesday.",
+    "text": "Please don't come here on Wednesday. Don't ask me why.",
     "from": "1934-03"
    }
   ],
@@ -11341,8 +11341,8 @@
   "favour": {
    "kind": "letter",
    "to": "sister_odessa",
-   "text": "Give this to Sister. Don't read it. Tell her it's not for the prayer box. She's to hold it and say nothing till I say.",
-   "thanks": "She put it in the hymnal? Which hymn? ...Yes. She would know that one.",
+   "text": "Please give this letter to Sister Odessa at the church. Don't read it. Tell her to keep it safe and not to talk about it until I say so.",
+   "thanks": "She put it inside a hymnal? That's a good place. Thank you.",
    "from": "1934-03"
   }
  },
@@ -11370,13 +11370,13 @@
    "proud",
    "honest"
   ],
-  "appearance": "Heavy-lidded, linen jacket, star pinned inside the lapel, eats slowly, sits facing water when he can.",
+  "appearance": "Heavy-lidded, linen jacket, star pinned inside the lapel.",
   "voice": {
    "pitch": 0.8,
    "rate": 0.75,
-   "note": "Lazy Bienville drawl over a mind like a trap."
+   "note": "Slow and polite. Notices everything."
   },
-  "bio": "Sheriff of Bienville Parish. Sings bass from the road outside Mount Zion. Has been asked to do something legal that he does not like the feel of.",
+  "bio": "Sheriff of Bienville Parish in Louisiana. He is honest. The Texas police want his help with an ambush, and he doesn't like it.",
   "routine": [
    {
     "from": 0,
@@ -11481,103 +11481,103 @@
   ],
   "relations": {
    "ivy_methvin": {
-    "kind": "a quiet arrangement",
+    "kind": "has a secret deal with him",
     "feel": 5
    },
    "rosa_canfield": {
-    "kind": "likes the pie, likes the talk",
+    "kind": "eats at her cafe",
     "feel": 35
    },
    "sister_odessa": {
-    "kind": "eight years of keeping straight faces",
+    "kind": "knows she hides people, says nothing",
     "feel": 45
    },
    "remy_thibodeaux": {
-    "kind": "has stopped counting his lanterns",
+    "kind": "knows he smuggles, lets him",
     "feel": 30
    },
    "frank_hamer": {
-    "kind": "invited him in, regrets it",
+    "kind": "invited him here, regrets it",
     "feel": 0
    },
    "john_cole": {
-    "kind": "owes him the truth",
+    "kind": "should warn him, but may not",
     "feel": 20
    },
    "della_bright": {
-    "kind": "reads her letters before he posts them back",
+    "kind": "helps her with her letters",
     "feel": 35
    },
    "auguste_lemoine": {
-    "kind": "opposite the sheriff's desk, by accident of rent",
+    "kind": "the bank is next door",
     "feel": 25
    },
    "lucille_broussard": {
-    "kind": "reports hourly",
+    "kind": "tells him everything, every hour",
     "feel": 15
    }
   },
   "barks": {
    "greet": [
-    "Fine morning. Tell me your name again?",
-    "You folks just passing through? I always hope so."
+    "Good morning. I'm Sheriff Kern. What are your names?",
+    "Are you folks only passing through? I hope so."
    ],
    "warm": [
-    "I am going to look at that tree for a while. It's a real interesting tree."
+    "I'm going to look the other way for five minutes. You should leave in that time."
    ],
    "cold": [
-    "You picked a small town. That was the mistake."
+    "This is a small town, and I know every car in it. I noticed yours right away."
    ],
    "morning": [
-    "Mist on the bayou, coffee in my hand, and here you come."
+    "I always have my coffee here at this hour. It's early for strangers to be on the road."
    ],
    "night": [
-    "A car at this hour's either a doctor or a reason to get one."
+    "Only the doctor drives around here this late. Is somebody ill?"
    ],
    "rain": [
-    "Tracks hold in this. Red clay's the best deputy I've got."
+    "Tyre tracks last a long time in this red clay. I can follow any car after a rain."
    ],
    "heat": [
-    "It's too hot to chase a man. I generally sit down where he'll be when he's tired."
+    "I don't run after people in this heat. I wait in the shade by the bridge, because they all have to cross it."
    ],
    "fog": [
-    "I've known it so thick out there that a fellow served himself a warrant."
+    "You can't see ten yards in this fog. Drive slowly, or you'll end up in the bayou."
    ],
    "robbed": [
-    "You robbed folks who've got nothing but me. I take that real personal."
+    "The people you robbed have nobody but me to protect them. I'm going to find you."
    ],
    "helped": [
-    "I heard. Don't thank me for not mentioning it. I just did."
+    "I heard what you did. I won't put it in a report."
    ],
    "killed": [
-    "I'll be out to that house tonight to tell her. You could come and hold the lantern."
+    "I have to go and tell that man's wife tonight. You ought to have to come with me."
    ],
    "done:sm_moonshine_sugar": [
-    "Mr. Quimby found a very clean cellar. I've never seen a man so sad about a clean cellar."
+    "That federal man searched the church cellar and found nothing. I knew he wouldn't."
    ],
    "wanted": [
-    "There's a car on the Arcadia road I don't know. I'm going to go and get acquainted. Slowly."
+    "There's a car I don't know on the Arcadia road. I'm going there now, and I'll drive slowly."
    ],
    "hint": [
-    "I sing bass, and I don't go in. You might think about what that says for a parish. I do."
+    "On Sundays I stand outside Mount Zion and sing along. White people here don't go into a Black church, and I've never had the courage to do it."
    ]
   },
   "rumours": [
    {
     "about": "frank_hamer",
-    "text": "He doesn't say \"arrest\". I noticed that the first morning. He says \"stop\".",
+    "text": "Frank Hamer never talks about arresting them. He talks about stopping them. I noticed that the first day.",
     "from": "1934-03"
    },
    {
     "about": "remy_thibodeaux",
-    "text": "Remy tells me he's catfishing. In January. With a lantern. In a tuxedo, once."
+    "text": "Remy says he fishes for catfish at night, in January. I know he's smuggling whiskey."
    }
   ],
   "secrets": [
    {
     "id": "amos_kern_secret",
     "kind": "lore",
-    "text": "I asked for one thing. I said, you call out to them first. I said I'd have it on paper. They told me surely. I've been in this work a long time, and I know what \"surely\" weighs.",
+    "text": "I told the men from Texas that they have to call out a warning before they shoot. They said they would. I don't believe them.",
     "from": "1934-03",
     "find": {
      "by": "trust",
@@ -11587,7 +11587,7 @@
    {
     "id": "amos_kern_secret_2",
     "kind": "lore",
-    "text": "Kern lost two elections for refusing to take men out of his own jail and hand them to a crowd. He won the third by four votes. He knows whose they were, and one was Sister Odessa's, that they would not count.",
+    "text": "Kern lost two elections because he wouldn't give Black prisoners to a lynch mob. He won the third by four votes. Sister Odessa voted for him, but they refused to count her vote.",
     "find": {
      "by": "overhear",
      "at": "gibsland_cafe"
@@ -11597,12 +11597,12 @@
   "later": [
    {
     "event": "wanted",
-    "text": "I've got six Texans in my parish eating my breakfasts, and they aren't here for the biscuits. That's all I can say. I've said it.",
+    "text": "There are six policemen from Texas in my parish. I can't tell you why they're here, but you should leave.",
     "from": "1934-03"
    },
    {
     "event": "hint",
-    "text": "A man can be right in law and still not care to shake hands on it.",
+    "text": "I've been asked to help with something. It's legal, and I still don't think it's right.",
     "from": "1934-03"
    }
   ],
@@ -11610,8 +11610,8 @@
    "kind": "item",
    "item": "cigar",
    "count": 1,
-   "text": "I quit cigars for my wife. She passed, and I kept to it. But there's a night coming I believe I'll want one.",
-   "thanks": "I'll hold on to it. I hope I'm smoking it at Christmas for no reason at all.",
+   "text": "I gave up cigars for my wife. She's dead now, and I'm about to do a job I hate. Could you bring me one?",
+   "thanks": "Thank you. I'll keep it until that job is over.",
    "from": "1934-03"
   }
  },
@@ -11639,13 +11639,13 @@
    "loyal",
    "superstitious"
   ],
-  "appearance": "Cajun, slight and brown, muskrat cap, red kerchief, an alligator tooth, a grin with a gap exactly pipe-sized.",
+  "appearance": "Slight, brown, muskrat cap, red kerchief, a gap in his teeth.",
   "voice": {
    "pitch": 1,
    "rate": 1.15,
-   "note": "Bayou French bones in the grammar, everything alive is \"she\"."
+   "note": "Cajun. Cheerful, simple sentences, calls the water \"she\"."
   },
-  "bio": "Trapper by day, ferryman by night: rum, runaways, once a piano. Knows every channel, and moves the stakes that mark them.",
+  "bio": "Trapper in the Louisiana bayou. At night he smuggles rum and takes people across the water. He once nearly married Ruby Lamar in Joplin.",
   "routine": [
    {
     "from": 0,
@@ -11719,109 +11719,109 @@
   ],
   "relations": {
    "sister_odessa": {
-    "kind": "afraid of her",
+    "kind": "afraid of her sermons",
     "feel": 45
    },
    "amos_kern": {
-    "kind": "the best audience",
+    "kind": "the sheriff knows what he does",
     "feel": 25
    },
    "lou_holloway": {
-    "kind": "taught her the river road",
+    "kind": "taught her to steer on the river",
     "feel": 45
    },
    "ruby_lamar": {
-    "kind": "old customer, old flame, she says neither",
+    "kind": "nearly married her",
     "feel": 50
    },
    "ivy_methvin": {
-    "kind": "borrowed his skiff",
+    "kind": "borrowed his boat and kept it",
     "feel": -20
    },
    "della_bright": {
-    "kind": "owes her brother a burying",
+    "kind": "helped bury her brother",
     "feel": 50
    },
    "rosa_canfield": {
-    "kind": "crawfish on credit",
+    "kind": "she gives him credit",
     "feel": 35
    },
    "axel_larsen": {
-    "kind": "floats his bad logs",
+    "kind": "floats his logs down the river",
     "feel": 25
    },
    "lucille_broussard": {
-    "kind": "sells her possum as \"lapin\"",
+    "kind": "sells her possum and says it's rabbit",
     "feel": 10
    },
    "ned_ferris": {
-    "kind": "fish-hook letters",
+    "kind": "they send each other fish hooks",
     "feel": 30
    }
   },
   "barks": {
    "greet": [
-    "The water, she don't keep tracks. You remember that.",
-    "You sink to the knee, you stop. You sink to the belt, you pray."
+    "You want to cross the water? I got a boat, and nobody can follow your tracks on the bayou.",
+    "Be careful where you walk. In some places the mud, she will pull you under."
    ],
    "warm": [
-    "Ah, my friends with the loud shoes! Sit. Not on that. That one's asleep."
+    "Ah, my friends! Come, sit down. You need the boat tonight?"
    ],
    "cold": [
-    "I got a very small boat today."
+    "I got no room in my boat for you."
    ],
    "morning": [
-    "Me, I'm going to bed. If you see the sun, you tell her she's early."
+    "I worked all night. Me, I'm going to bed."
    ],
    "night": [
-    "Now, look. No lamp, no talk, and what brushes your leg, you let it brush."
+    "Put out the lamp and don't talk. The sheriff's men are on the bank."
    ],
    "work": [
-    "He's a good skin. He's not good company, but he's a good skin."
+    "This is a muskrat skin. In town they give me a dollar for it."
    ],
    "rain": [
-    "The water on top, the water below, and Remy in the sandwich."
+    "The water, she's rising. We must tie up the boat well."
    ],
    "heat": [
-    "Even the gator, he's in the shade with his mouth open. That's not a smile."
+    "Don't swim here. The alligators lie in the shade, and you don't see them."
    ],
    "fog": [
-    "Ohh, this is beautiful. In this I could steal the courthouse."
+    "This fog is good for smuggling. Tonight I can go right past the sheriff."
    ],
    "robbed": [
-    "You take from my cache? I leave you to the bayou. I don't do nothing. I just don't tell you which way."
+    "You steal from my hiding place? Then you find your own way out of this swamp."
    ],
    "helped": [
-    "You, you got passage. Any night. I don't say that to my mother, she's heavy."
+    "For what you did, I take you across for free. Any night."
    ],
    "killed": [
-    "You put him in the water? No. No. She remembers. You dig, like a Christian."
+    "Don't put that man in my bayou. You must bury him, with a prayer."
    ],
    "wanted": [
-    "There's a pirogue under the moss, by the dead cypress. If you hear me sing, don't come. If I stop, run."
+    "There's a little boat under the moss, by the dead tree. Take it. If I stop singing, the police are here."
    ],
    "hint": [
-    "The sheriff he counts the lanterns. So some nights I hang one more. It gives him something."
+    "The sheriff counts my lanterns every night. So I hang up an extra one, and he looks in the wrong place."
    ],
    "done:sm_bounty_bayou_keeps": [
-    "I was paid to look, me. I looked! I looked every place he wasn't."
+    "They paid me to find that soldier. I told them I looked everywhere. He's safe on the far side of the water."
    ]
   },
   "rumours": [
    {
     "about": "sister_odessa",
-    "text": "Eleven years I send that woman possums. She prays at them."
+    "text": "Sister Odessa hides people in her cellar when there's fog. I bring them to her in my boat."
    },
    {
     "about": "amos_kern",
-    "text": "Amos, he knows. I know he knows. We talk about the catfish."
+    "text": "Sheriff Kern knows I'm smuggling. He never says it. He asks me how the catfish are."
    }
   ],
   "secrets": [
    {
     "id": "remy_thibodeaux_secret",
     "kind": "robbery",
-    "text": "Saturday the rum money sleep on the Red River docks till the boat come. One man watch, and he watch the bottle.",
+    "text": "On Saturdays the rum money stays on the docks at Shreveport until the boat comes. There's only one man to guard it, and he drinks.",
     "find": {
      "by": "trust",
      "min": 30
@@ -11831,7 +11831,7 @@
    {
     "id": "remy_thibodeaux_secret_2",
     "kind": "stash",
-    "text": "In the hollow of a dead cypress behind the camp, in an oilskin: money, a lady's comb and a wedding licence from Joplin, filled in and never signed. The bride's name is Ruby Lamar.",
+    "text": "Inside a dead cypress behind the camp, wrapped in oilskin: money, a lady's comb and a wedding licence from Joplin. It has two names on it, Remy's and Ruby Lamar's. It was never signed.",
     "find": {
      "by": "search",
      "at": "bayou_camp"
@@ -11847,8 +11847,8 @@
    "kind": "item",
    "item": "rope",
    "count": 1,
-   "text": "I got a boat and no rope, me. A boat with no rope belongs to the river.",
-   "thanks": "Good hemp. Any night you need across, no fare."
+   "text": "My rope, she broke, and without one the river takes my boat. You can bring me a good rope?",
+   "thanks": "That's a strong one. I take you across any night, and you don't pay."
   }
  },
  {
@@ -11876,13 +11876,13 @@
    "gossip",
    "stubborn"
   ],
-  "appearance": "Black, small, white head wrap, choir robe hitched for walking, a hickory stick, two widow's rings on one finger.",
+  "appearance": "Black, small, white head wrap, choir robe, a hickory stick, two widow's rings.",
   "voice": {
    "pitch": 0.92,
    "rate": 0.95,
-   "note": "Alto that fills a church; private voice like a fingertip in your ribs."
+   "note": "Strong church voice. In private quiet and direct."
   },
-  "bio": "Washington by birth, elder sister of Pearl. Runs Mount Zion, its school, its burial club and, on foggy nights, its cellar. Has walked to Shreveport and back to vote, been turned away, and gone again.",
+  "bio": "Leads Mount Zion church near Gibsland and its school. On foggy nights she hides families in the cellar who are running from debts or a mob. Pearl Washington's elder sister.",
   "routine": [
    {
     "from": 0,
@@ -11980,7 +11980,7 @@
   ],
   "relations": {
    "pearl_washington": {
-    "kind": "sister in the ordinary sense",
+    "kind": "her younger sister",
     "feel": 65
    },
    "rosa_canfield": {
@@ -11988,102 +11988,101 @@
     "feel": 60
    },
    "remy_thibodeaux": {
-    "kind": "project",
+    "kind": "wants to save his soul",
     "feel": 50
    },
    "eli_greer": {
-    "kind": "old choir-mates",
+    "kind": "they sang in a choir together",
     "feel": 65
    },
    "ava_methvin": {
-    "kind": "prays beside her",
+    "kind": "prays with her",
     "feel": 60
    },
    "della_bright": {
-    "kind": "sat up with her till it was light",
+    "kind": "sat with her when her brother died",
     "feel": 70
    },
    "amos_kern": {
-    "kind": "bass voice, no hymnal",
+    "kind": "hears him singing outside",
     "feel": 40
    },
    "lucille_broussard": {
-    "kind": "counts her hats",
+    "kind": "she counts everybody in church",
     "feel": 15
    },
    "auguste_lemoine": {
-    "kind": "will not lend to her church",
+    "kind": "refused her church a loan",
     "feel": -30
    },
    "lila_fontaine": {
-    "kind": "niece, by way of heaven",
+    "kind": "like a niece",
     "feel": 65
    }
   },
   "barks": {
    "greet": [
-    "I prayed for you by name, and I do not know your name. Think on that.",
-    "Stand up straight. He can see you slouching."
+    "I'm Sister Odessa, and this is Mount Zion. Are you here to pray, or do you need help?",
+    "Stand up straight when you come into this church."
    ],
    "warm": [
-    "Sit in the choir room. Nobody searches the choir."
+    "If anybody's after you, hide in the choir room. Nobody ever looks there."
    ],
    "cold": [
-    "I have a kind word for everybody. I am looking for yours. It will come to me."
+    "I'm trying to find something kind to say to you, and I can't."
    ],
    "morning": [
-    "You are late. The birds have been at it an hour."
+    "You're late. We started an hour ago."
    ],
    "night": [
-    "Lord hears you just as well at night. Better, there's less talking."
+    "The church is always open. Come in and rest, if you need to."
    ],
    "work": [
-    "Altos! That was a note. It was not THE note."
+    "Altos, that was the wrong note. We'll sing it again from the beginning."
    ],
    "rain": [
-    "Umm-hmm. Pour it on. We built this one up off the ground."
+    "This church stands high, so the water never gets in. Stay until the rain stops."
    ],
    "heat": [
-    "Fans are in the pew back. They are from the undertaker, so fan like you mean to stay."
+    "There are paper fans in the pews. Take one."
    ],
    "fog": [
-    "This is a good night for guests. I put out twelve cups, and I do not turn round to count."
+    "People who need to hide come to me on foggy nights. I've made up twelve beds in the cellar."
    ],
    "robbed": [
-    "Bring it back. No, don't tell me why. You just bring it back, and you put it down, and you see if your arm feels better."
+    "You stole from people who trusted you. Take the money back to them, today."
    ],
    "helped": [
-    "I told Him about it. He said He knew. He always says He knew."
+    "I thanked God for what you did, and now I'm thanking you."
    ],
    "killed": [
-    "You are going to carry that. I won't tell you it is light. Come here and carry it by me for a minute."
+    "You killed a man, and you'll have to live with that. Come here, and I'll pray with you."
    ],
    "wanted": [
-    "Under the altar cloth is a door, and under the door is twelve steps. Mind the ninth."
+    "There's a door under the altar, and twelve steps down to the cellar. Be careful, because the ninth one's broken."
    ],
    "hint": [
-    "I have two families on my mind up at the mill, and no way to fetch them that does not have reins on it."
+    "Two families at the lumber mill are being kept there because of their debts. I want to get them out, but I only have a mule and a wagon."
    ],
    "done:sm_driving_07": [
-    "They clocked me at fifty-one miles an hour. I was in the Spirit. I was also in second gear.",
-    "I can drive now, you know. There is a gatepost in this parish that can tell you all about it."
+    "I can drive the church truck now. A policeman stopped me for doing fifty-one miles an hour."
    ],
    "done:sm_robbery_ledger": [
-    "Thirty-one families paid up in full, and every one of them owed nothing to begin with. I do love arithmetic."
+    "Thirty-one families were told every year that they still owed money. We have the real accounts now, and they never owed a cent."
    ]
   },
   "rumours": [
    {
     "about": "pearl_washington",
-    "text": "My sister sells sin by the glass. She waters it, I will give her that."
+    "text": "My sister Pearl runs a bar in Texas. I don't like it, but she's a good woman."
    },
    {
     "about": "remy_thibodeaux",
-    "text": "Brother Remy will be saved, if I have to hold him under till he bubbles."
+    "text": "Remy brings people across the bayou to me at night. He smuggles whiskey, too, and I'm going to make him stop."
    },
    {
     "about": "ivy_methvin",
-    "text": "A man who can't look at a hymnal has something written down some other place.",
+    "text": "Ivy Methvin can't look me in the eye any more. He's done something he's ashamed of.",
     "from": "1934-03"
    }
   ],
@@ -12091,7 +12090,7 @@
    {
     "id": "sister_odessa_secret",
     "kind": "lore",
-    "text": "Inside hymnal number 214, \"Were You There\", is Ava Methvin's letter: \"They mean to do it on the Sailes road. I cannot be the one who says. I cannot be the one who didn't.\"",
+    "text": "A letter from Ava Methvin, inside hymnal number 214: \"They are going to do it on the Sailes road. I am too afraid to warn them, and I cannot live with keeping quiet.\"",
     "from": "1934-03",
     "find": {
      "by": "search",
@@ -12101,7 +12100,7 @@
    {
     "id": "sister_odessa_secret_2",
     "kind": "lore",
-    "text": "I walked to Shreveport to vote and they asked me how many bubbles in a bar of soap. I went back. I said, \"How many do you want?\" I have been nine times. I am going to wear out that step.",
+    "text": "I've walked to Shreveport nine times to vote. Each time they ask me a question nobody can answer, such as how many bubbles are in a bar of soap, because I'm Black. I'm going back again.",
     "find": {
      "by": "trust",
      "min": 40
@@ -12111,7 +12110,7 @@
   "later": [
    {
     "event": "bonnie",
-    "text": "\"Spirits\", you wrote. In that poem. I liked that line. You come and sit with me before you write the end.",
+    "text": "I read your poem in the newspaper. You think a lot about dying. Come and talk to me about it.",
     "from": "1933-04"
    }
   ],
@@ -12122,8 +12121,8 @@
    "kind": "item",
    "item": "candlesticks",
    "count": 1,
-   "text": "Somebody took the candlesticks off the altar, and they will be in some fence's window by now. Bring me a silver pair and I will not ask which.",
-   "thanks": "They shine the same. Lord, they do shine the same."
+   "text": "Somebody stole the silver candlesticks from our altar. Could you find us another pair? I won't ask where you got them.",
+   "thanks": "They're beautiful. We'll light them on Sunday."
   }
  },
  {
@@ -12150,13 +12149,13 @@
    "lawful",
    "proud"
   ],
-  "appearance": "Corseted, cameo, lorgnette she took up after a picture show, hair the colour of a brass bed.",
+  "appearance": "Corseted, cameo brooch, opera glasses on a stick, brass-coloured hair.",
   "voice": {
    "pitch": 1.12,
    "rate": 1.15,
-   "note": "Breathless. Ends every item of news with \"but you didn't hear it from me\"."
+   "note": "Breathless. Gossips to everybody."
   },
-  "bio": "Feed and Mercantile. Postmistress too, and steams what will steam. Has a nephew in the army she boasts of, and has lately stopped.",
+  "bio": "Runs the general store and the post office in Gibsland. She opens other people's letters. Her nephew Nate has deserted from the army and is hiding in the bayou, and she tells nobody.",
   "routine": [
    {
     "from": 0,
@@ -12231,95 +12230,95 @@
     "feel": -5
    },
    "amos_kern": {
-    "kind": "reports to him hourly",
+    "kind": "reports to him every hour",
     "feel": 45
    },
    "sister_odessa": {
-    "kind": "cannot decide",
+    "kind": "hasn't made up her mind about her",
     "feel": 25
    },
    "auguste_lemoine": {
-    "kind": "hopes",
+    "kind": "hopes he will court her",
     "feel": 60
    },
    "remy_thibodeaux": {
-    "kind": "knows it is possum",
+    "kind": "knows his rabbit is possum",
     "feel": 15
    },
    "ava_methvin": {
-    "kind": "reads her face",
+    "kind": "thinks she is hiding something",
     "feel": 5
    },
    "della_bright": {
-    "kind": "weighs her sugar short, by accident",
+    "kind": "gives her too little sugar",
     "feel": -5
    },
    "axel_larsen": {
-    "kind": "buys one stamp a week, never writes",
+    "kind": "buys a stamp every week, never posts a letter",
     "feel": 20
    }
   },
   "barks": {
    "greet": [
-    "New faces. We do not get new faces. Where did you get them?",
-    "That's a Dallas hat. That's a Dallas hat with a Kansas crease."
+    "I don't know your faces. Where have you come from?",
+    "That's a hat from Dallas. What brings you all the way to Gibsland?"
    ],
    "warm": [
-    "I told the sheriff blue car. It was grey, wasn't it? I do hope I've not misled him."
+    "The sheriff asked me about your car. I told him it was blue. I know it isn't."
    ],
    "cold": [
-    "I shall be writing this down."
+    "I'm going to tell the sheriff that you were here."
    ],
    "morning": [
-    "I've been up since six and already I know four things."
+    "The post came at six. I already know who's had a letter."
    ],
    "night": [
-    "I am not at the window. I was closing the curtain. Repeatedly."
+    "I wasn't watching you. I was only closing the curtain."
    ],
    "work": [
-    "Sugar's a nickel, and Mrs. Pettigrew's expecting. Did you want a bag?"
+    "The sugar's five cents a pound. Did you hear that Mrs. Pettigrew's having a baby?"
    ],
    "rain": [
-    "Everyone comes in out of the wet with their mouths open. It's like fishing."
+    "Everybody comes in here when it rains, and they all talk. I hear a lot that way."
    ],
    "heat": [
-    "It's so hot the envelopes are opening by themselves. I can't be blamed."
+    "It's so hot that the glue on the envelopes melts. That's why some of them are open."
    ],
    "robbed": [
-    "Sixteen dollars and my good scissors! I had them told it in Minden by nightfall!"
+    "You stole sixteen dollars and my best scissors. I've told everybody from here to Minden."
    ],
    "helped": [
-    "Well! I shan't breathe a word. I'll just look as though I might."
+    "I know what you did, and I won't tell anybody. For once I mean it."
    ],
    "killed": [
-    "I always say I like news. That isn't news. I don't know what that is."
+    "I love to talk about other people, but I can't talk about that killing. It made me sick."
    ],
    "wanted": [
-    "A gentleman left a telephone number for me to ring if I saw you. I've a dreadful memory for numbers. It ends in four."
+    "A man gave me a telephone number to call if I saw you. I'll say I lost it. Go quickly."
    ],
    "hint": [
-    "My nephew Nate? Oh, he's... they're a very quiet regiment, just now."
+    "My nephew Nate? He's in the army. I haven't heard from him lately. Why do you ask?"
    ],
    "done:sm_bounty_bayou_keeps": [
-    "Nobody of my name was ever found. That's what the paper says. I've had it framed, and I couldn't tell you why."
+    "The newspaper says that nobody called Broussard was ever found in the bayou. I've framed it."
    ]
   },
   "rumours": [
    {
     "about": "ivy_methvin",
-    "text": "Ivy Methvin gets letters from Austin. What does a Methvin want with Austin? I only saw the outside. Mostly.",
+    "text": "Ivy Methvin gets letters from the State of Texas. I only looked at the envelope, but I'd like to know why.",
     "from": "1934-03"
    },
    {
     "about": "axel_larsen",
-    "text": "That big Swede buys a three-cent stamp every Saturday. In four years I've not had one letter to put it on."
+    "text": "Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he's never posted a letter."
    }
   ],
   "secrets": [
    {
     "id": "lucille_broussard_secret",
     "kind": "lore",
-    "text": "That army boy they're all hunting in the bayou. He's mine. My sister's. I've told this whole parish everybody's business for thirty years so that nobody would think to ask me about my own.",
+    "text": "The soldier they're looking for in the bayou is my nephew Nate. I gossip about everybody else, so that nobody asks about my own family.",
     "find": {
      "by": "trust",
      "min": 35
@@ -12331,8 +12330,8 @@
    "kind": "item",
    "item": "chocolates",
    "count": 1,
-   "text": "I want to look as though I have an admirer. In front of the bank. At noon. A box with a ribbon.",
-   "thanks": "He looked! He put his spectacles ON to look! You may have a stamp."
+   "text": "I'd like Mr. Lemoine at the bank to think that somebody's courting me. Could you bring me a box of chocolates with a ribbon?",
+   "thanks": "I opened it right in front of the bank, and he looked. Thank you. You can have a stamp for free."
   }
  },
  {
@@ -12359,13 +12358,13 @@
    "honest",
    "stubborn"
   ],
-  "appearance": "Black, tall, mourning band on a yellow dress because he hated black, a scrapbook under her arm.",
+  "appearance": "Black, tall, yellow dress with a mourning band, a scrapbook under her arm.",
   "voice": {
    "pitch": 0.9,
    "rate": 0.85,
-   "note": "Measured. Spells things. Will not be talked past."
+   "note": "Calm and exact. Won't be interrupted."
   },
-  "bio": "Seamstress whose brother Lucius died of the lead dust in Joplin at thirty-four. Writes to every newspaper, miner and doctor in four states, and has begun to get answers.",
+  "bio": "Seamstress in Gibsland. Her brother Lucius worked in the lead mines in Joplin and died of the dust at thirty-four. She writes to newspapers, miners and doctors to prove that the company knew.",
   "routine": [
    {
     "from": 0,
@@ -12443,106 +12442,106 @@
   ],
   "relations": {
    "sister_odessa": {
-    "kind": "sat up with her till it was light",
+    "kind": "sat with her when Lucius died",
     "feel": 75
    },
    "stan_kowalski": {
-    "kind": "he sends her the names",
+    "kind": "sends her the names of sick miners",
     "feel": 60
    },
    "opal_reeves": {
-    "kind": "prints what she sends",
+    "kind": "prints her letters",
     "feel": 50
    },
    "irene_voss": {
-    "kind": "sends her the X-rays",
+    "kind": "sends her X-rays",
     "feel": 55
    },
    "calvin_tate": {
-    "kind": "a rig hand who writes back",
+    "kind": "they write to each other",
     "feel": 45
    },
    "amos_kern": {
-    "kind": "took his hat off at the grave",
+    "kind": "took off his hat at the funeral",
     "feel": 40
    },
    "rosa_canfield": {
-    "kind": "doesn't ask",
+    "kind": "friend",
     "feel": 55
    },
    "isaiah_booker": {
-    "kind": "reads her aloud at meetings",
+    "kind": "reads her letters aloud at meetings",
     "feel": 45
    },
    "remy_thibodeaux": {
-    "kind": "dug the grave",
+    "kind": "dug her brother's grave",
     "feel": 50
    },
    "auguste_lemoine": {
-    "kind": "asked for a loan, got a smile",
+    "kind": "refused her a loan",
     "feel": -25
    }
   },
   "barks": {
    "greet": [
-    "Bright. B, R, I, G, H, T. They spelled it wrong on his pay.",
-    "If you are from the company, the step you want is that one, going down."
+    "I'm Della Bright. I sew and mend clothes. Do you need something fixed?",
+    "Did the mining company send you? If it did, please leave."
    ],
    "warm": [
-    "You sit in his chair. Nobody else has been let."
+    "Sit down. That was my brother's chair, but you may use it."
    ],
    "cold": [
-    "I have said all I have to say to you, and I kept a copy."
+    "I have nothing more to say to you."
    ],
    "morning": [
-    "The post comes at nine. I'm generally on the step by eight."
+    "The post comes at nine. I'm waiting for a letter from the miners in Joplin."
    ],
    "night": [
-    "I sew better at night. I think worse."
+    "I'm sewing late, because this dress has to be finished tomorrow."
    ],
    "work": [
-    "Hold your arm out. Whoever let that sleeve down was in a hurry or in love."
+    "Hold out your arm, please. This sleeve is too short, but I can let it down."
    ],
    "rain": [
-    "He hated the damp. I go up and tell him when it's over."
+    "My brother coughed worst in wet weather. I think of him when it rains."
    ],
    "heat": [
-    "Yellow's cooler than black. He used to say so. He used to say, Della, who are you being sad AT?"
+    "I wear yellow because my brother hated black. It's cooler in summer, too."
    ],
    "robbed": [
-    "I had put that by for the stone. That was the B, the R and the I."
+    "You stole the money I was saving for my brother's gravestone."
    ],
    "helped": [
-    "I have written it in the book. Not your name. \"A friend.\""
+    "You helped me. I wrote it in my book, but I didn't use your names."
    ],
    "killed": [
-    "There's a page for that, too. I don't leave pages out because I like somebody."
+    "I keep a list of people who died because nobody cared. I have to add that man to it."
    ],
    "wanted": [
-    "In here. I'm fitting a wedding dress, and there is a great deal of it. Get under."
+    "Get under this wedding dress and keep still. I'll tell the police I'm in the middle of a fitting."
    ],
    "hint": [
-    "Forty-one names. That's just Joplin. That's just the ones who had a sister."
+    "I have the names of forty-one miners who died from the dust in Joplin. The company knew they were ill, and it said nothing."
    ],
    "done:sm_people_dust_card": [
-    "They were not told. It is in the newspaper now, in ink. A hundred and forty men, and they were not told. I read it to him out loud."
+    "The newspaper has printed it now. The company knew that the miners were sick, and it never told them."
    ]
   },
   "rumours": [
    {
     "about": "stan_kowalski",
-    "text": "Mr. Kowalski writes like a man moving furniture, but he has never once left out a name."
+    "text": "Mr. Kowalski sends me the name of every miner who dies in Joplin. He's never forgotten one."
    },
    {
     "about": "auguste_lemoine",
-    "text": "Mr. Lemoine told me grief makes women litigious. I had him spell it."
+    "text": "I asked Mr. Lemoine at the bank for a loan, to take the mining company to court. He refused."
    }
   ],
   "secrets": [
    {
     "id": "della_bright_secret",
     "kind": "lore",
-    "text": "The company offered eight hundred dollars if I'd sign that it was his heart. I'm behind on the house. I've got the pen on the table still. I look at it when I'm sewing.",
+    "text": "The company offered me eight hundred dollars to sign a paper saying that my brother died of a weak heart. I need the money to keep my house. I haven't signed it.",
     "find": {
      "by": "trust",
      "min": 40
@@ -12554,8 +12553,8 @@
    "kind": "item",
    "item": "camera_film",
    "count": 1,
-   "text": "A doctor in Dallas says a photograph of the X-ray will stand up in court. I've the camera. Film's a dollar I haven't got.",
-   "thanks": "You can see it. Hold it up. That white, there? That's Joplin."
+   "text": "A doctor in Dallas says a photograph of the X-ray can be used in court. I've got a camera, but I can't afford the film. Could you bring me a roll?",
+   "thanks": "It came out clearly. That white part is the dust in his lungs."
   }
  },
  {
@@ -12582,13 +12581,13 @@
    "lawful",
    "cautious"
   ],
-  "appearance": "White goatee, pince-nez, black silk umbrella in all weathers, a slight permanent bow.",
+  "appearance": "White goatee, pince-nez, a black silk umbrella, always bows a little.",
   "voice": {
    "pitch": 1.02,
    "rate": 0.8,
-   "note": "Creole courtesy polished until you can't get a grip on it."
+   "note": "Very polite, formal, nervous."
   },
-  "bio": "Bienville Parish Bank. Has never made a bad loan, nor a brave one. Afraid of thunder, horses and Lucille Broussard.",
+  "bio": "Runs the bank in Gibsland. He is very careful with loans and terrified of thunder. He is fond of Lucille Broussard and too shy to say it.",
   "routine": [
    {
     "from": 0,
@@ -12666,11 +12665,11 @@
   ],
   "relations": {
    "lucille_broussard": {
-    "kind": "is aware of being hoped at",
+    "kind": "likes her, too shy to speak",
     "feel": 35
    },
    "leland_frye": {
-    "kind": "correspondence chess, losing",
+    "kind": "plays chess with him by post",
     "feel": 45
    },
    "harlan_whitlock": {
@@ -12678,88 +12677,88 @@
     "feel": 10
    },
    "amos_kern": {
-    "kind": "shares a wall and a roof",
+    "kind": "has the sheriff next door",
     "feel": 30
    },
    "della_bright": {
-    "kind": "was ashamed, afterwards",
+    "kind": "refused her a loan, is ashamed of it",
     "feel": 20
    },
    "sister_odessa": {
-    "kind": "refused her, politely, four times",
+    "kind": "refused her four times",
     "feel": 15
    },
    "ivy_methvin": {
-    "kind": "asked to forget his note",
+    "kind": "was told to forget his debt",
     "feel": 0
    },
    "john_cole": {
-    "kind": "asked to forget his",
+    "kind": "was told to forget his debt",
     "feel": 5
    },
    "rosa_canfield": {
-    "kind": "the plum tart",
+    "kind": "eats her plum tart",
     "feel": 30
    }
   },
   "barks": {
    "greet": [
-    "Enchanted. We are not lending.",
-    "One moment. I must put my spectacles on in order to be robbed properly."
+    "Good day. I am sorry, but the bank is not lending any money at present.",
+    "You are not here to rob me, I hope?"
    ],
    "warm": [
-    "You will find the side door latched only by habit."
+    "I leave the side door of the bank unlocked. You may use it if you need to hide."
    ],
    "cold": [
-    "I should mention that the sheriff leans on this very wall."
+    "I must tell you that the sheriff's office is on the other side of this wall."
    ],
    "morning": [
-    "I open at nine. At five to nine I consider not opening."
+    "I open the bank at nine. Please come back then."
    ],
    "night": [
-    "Madame Broussard, if that is you on the porch... Oh! Thank heaven."
+    "Who is that on the porch? You frightened me."
    ],
    "work": [
-    "A signature here, one here, and an air of confidence throughout."
+    "Please sign here, and then here."
    ],
    "rain": [
-    "Was that thunder? It was a wagon. Thank you. It was a wagon."
+    "Was that thunder? I am afraid of thunder. I shall have to lie down."
    ],
    "heat": [
-    "One loosens the cravat. One regrets it. One tightens it again."
+    "It is far too hot for a collar, but a banker must wear one."
    ],
    "robbed": [
-    "You were very civil. I have told everyone so. I have not stopped shaking since Tuesday."
+    "You robbed my bank very politely, but I have been shaking ever since."
    ],
    "helped": [
-    "It appears that I am in your debt. I had always arranged it to be the other way about."
+    "I am in your debt. I did not expect that, and I am grateful."
    ],
    "killed": [
-    "I had refused him a loan. Forty dollars. He might have been in Shreveport."
+    "That man asked me for a loan of forty dollars, so that he could move to Shreveport. I refused. He would still be alive."
    ],
    "wanted": [
-    "The sheriff is through that wall. When he snores, one may go. ...There. One may go."
+    "The sheriff is asleep on the other side of that wall. I can hear him snore. You should go now."
    ],
    "hint": [
-    "In a storm, I regret to say, I am seldom at my desk. I am not seldom anywhere in particular."
+    "When there is a storm, I am not at my desk. I would rather not say where I am."
    ]
   },
   "rumours": [
    {
     "about": "john_cole",
-    "text": "I was instructed to be lenient with Monsieur Cole. In thirty years no one has ever instructed me to be lenient.",
+    "text": "Somebody told me not to ask John Cole for his money in May. In thirty years I have never had such an order.",
     "from": "1934-03"
    },
    {
     "about": "lucille_broussard",
-    "text": "She has bought herself chocolates. I saw the receipt. I found that I was jealous of the receipt."
+    "text": "Somebody gave Madame Broussard chocolates. I was jealous. Then I saw the receipt, and she had bought them herself."
    }
   ],
   "secrets": [
    {
     "id": "auguste_lemoine_secret",
     "kind": "blackmail",
-    "text": "I have the letters. Texas pays Cole's note, and Methvin's, in May, on completion. It does not say of what. I did not enquire. I am a man who does not enquire.",
+    "text": "I have seen the letters. Texas will pay John Cole's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.",
     "from": "1934-03",
     "find": {
      "by": "trust",
@@ -12770,7 +12769,7 @@
    {
     "id": "auguste_lemoine_secret_2",
     "kind": "robbery",
-    "text": "Lemoine is so afraid of thunder that when there's a storm he shuts himself in the vault, and leaves the drawers standing.",
+    "text": "Lemoine is terrified of thunder. When there's a storm he shuts himself in the vault, and the money is left in the drawers at the counter.",
     "find": {
      "by": "overhear",
      "at": "gibsland_cafe"
@@ -12781,20 +12780,20 @@
   "later": [
    {
     "event": "wanted",
-    "text": "Those gentlemen in the hats have opened no account. In a bank, that is conclusive.",
+    "text": "Six men from Texas have been here for weeks. They are not here on business, because they have not opened an account.",
     "from": "1934-03"
    },
    {
     "event": "hint",
-    "text": "Two notes in this parish have been bought up by the State of Texas. Now why would Texas want a mule and a cotton patch?",
+    "text": "The State of Texas has bought the debts of two farmers here, John Cole and Ivy Methvin. I cannot think why.",
     "from": "1934-03"
    }
   ],
   "favour": {
    "kind": "letter",
    "to": "leland_frye",
-   "text": "Knight to queen's bishop five. The post takes nine days, and I cannot bear the suspense.",
-   "thanks": "He took the knight? With what? ...Oh, the villain. Oh, how splendid."
+   "text": "I play chess by post with Mr. Frye at the bank in Grapevine, but the post takes nine days. Could you bring him my next move?",
+   "thanks": "He took my knight! I did not see that coming. I must think about my answer."
   }
  },
  {
@@ -12821,13 +12820,13 @@
    "kind",
    "secretive"
   ],
-  "appearance": "Enormous, two fingers short, beard full of sawdust, a fine old silver watch on a bootlace.",
+  "appearance": "Very big, two fingers missing, sawdust in his beard, an old silver watch.",
   "voice": {
    "pitch": 0.7,
    "rate": 0.75,
-   "note": "Swedish timber-yard bass. Uses words like nails: few, and driven in."
+   "note": "Swedish accent. Very few words, but whole sentences."
   },
-  "bio": "Boss sawyer at Piney Woods. Born Lindqvist; changed it at the dock so as not to share it. Buys a stamp every Saturday.",
+  "bio": "Foreman at the lumber mill in Louisiana. His real name is Lindqvist. He changed it after a quarrel with his brother Anton, the tailor in Dallas. He has not spoken to him since 1909.",
   "routine": [
    {
     "from": 0,
@@ -12908,94 +12907,94 @@
   ],
   "relations": {
    "anton_lindqvist": {
-    "kind": "brother, no",
+    "kind": "brother, not spoken to since 1909",
     "feel": 35
    },
    "john_cole": {
-    "kind": "timber and silence",
+    "kind": "sells him timber",
     "feel": 40
    },
    "ivy_methvin": {
-    "kind": "sacked him, took him back",
+    "kind": "fired him, hired him again",
     "feel": -5
    },
    "remy_thibodeaux": {
-    "kind": "floats his bad logs",
+    "kind": "floats his logs",
     "feel": 30
    },
    "lucille_broussard": {
-    "kind": "sells him the stamp",
+    "kind": "sells him a stamp every Saturday",
     "feel": 20
    },
    "stan_kowalski": {
-    "kind": "asks him to bring in the union",
+    "kind": "wants him to start a union",
     "feel": 35
    },
    "ola_benton": {
-    "kind": "washes his back, tells him the news",
+    "kind": "tells him the news at the baths",
     "feel": 45
    }
   },
   "barks": {
    "greet": [
-    "Ja?",
-    "Stand there. No. There. Now you have both legs."
+    "Yes? What do you want?",
+    "Don't stand there. The logs roll down on that side."
    ],
    "warm": [
-    "Coffee. Sit. You talk, I will be here."
+    "Sit down. There is coffee."
    ],
    "cold": [
-    "No."
+    "Go away."
    ],
    "morning": [
-    "In the morning the wood is loud. You cannot hear it. You will."
+    "The saws start at six. Then we can't hear each other."
    ],
    "night": [
-    "Saw is sleeping. Walk soft."
+    "The men are asleep. Walk quietly."
    ],
    "work": [
-    "Timber don't hate you. It is worse. It has not noticed you."
+    "Stay away from the saw. It took two of my fingers."
    ],
    "rain": [
-    "Good for the yard. No fire. I sleep, when it rains."
+    "Rain is good. When the wood is wet, it can't burn."
    ],
    "heat": [
-    "In such a heat one spark, and I have no mill. Put that out. I will not say it again."
+    "Put out that cigarette. In this heat, one spark burns down the mill."
    ],
    "fog": [
-    "I have lost two men in this. One came back. He was married."
+    "Nobody works in this fog. I lost a man that way."
    ],
    "robbed": [
-    "Wages. For forty men. You should have asked me for work. I would have given you work."
+    "That was the pay for forty men. You could have asked me for work."
    ],
    "helped": [
-    "Hm. Good. ...That was good."
+    "That was good work. Thank you."
    ],
    "killed": [
-    "I took my hat off. I put it back on. What else is there?"
+    "I knew him. Go away from my mill."
    ],
    "wanted": [
-    "Behind the green stack. The dogs do not go there. It is the resin."
+    "Hide behind the green wood. The dogs can't smell you there, because of the resin."
    ],
    "hint": [
-    "One Saturday I will put the stamp on something."
+    "I buy a stamp every Saturday to write to my brother. I never know how to begin."
    ]
   },
   "rumours": [
    {
     "about": "anton_lindqvist",
-    "text": "There is a tailor in Dallas with a thin neck. If you see him. No. Say nothing. ...Is it still thin?"
+    "text": "There is a tailor in Dallas called Anton. He is my brother. If you see him, tell me how he is."
    },
    {
     "about": "stan_kowalski",
-    "text": "The Pole writes me every month, \"bring in your men\". I say, they are thinking. He says, that is how it starts."
+    "text": "Kowalski, the miner, writes to me every month. He wants my men to start a union. I think he is right."
    }
   ],
   "secrets": [
    {
     "id": "axel_larsen_secret",
     "kind": "lore",
-    "text": "In Axel's bunk, a cigar box: two hundred and eight unused three-cent stamps and one letter, begun four years ago, that says \"Dear Anton, It was not me who told her.\"",
+    "text": "In a cigar box by Axel's bed: two hundred and eight unused stamps and a letter he began four years ago. \"Dear Anton, I was not the one who told Signe.\"",
     "find": {
      "by": "search",
      "at": "lumber_mill"
@@ -13007,8 +13006,8 @@
    "kind": "item",
    "item": "coffee",
    "count": 2,
-   "text": "Cook has made it from acorns. I do not complain. The men complain. I agree with them.",
-   "thanks": "...Ja. That is coffee. Now nobody dies."
+   "text": "We have no coffee left. The cook makes it from acorns, and the men are angry. Can you bring two tins?",
+   "thanks": "This is real coffee. Thank you."
   }
  },
  {
@@ -14530,7 +14529,7 @@
    "rate": 0.9,
    "note": "Bedside murmur. Polite and tired."
   },
-  "bio": "Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The company pays him to write \"bronchitis\" when a miner dies of dust disease.",
+  "bio": "Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The mine company sends him whiskey, and he writes \"bronchitis\" when a miner dies of dust disease.",
   "routine": [
    {
     "from": 0,
@@ -14682,7 +14681,7 @@
     "There are two deputies in the front of my shop. Sit down and roll up your sleeve, and I'll say you're a patient."
    ],
    "hint": [
-    "The mine company pays me to write \"bronchitis\" when a miner dies. I've written it a hundred and six times, and it was never true."
+    "The mine company wants me to write \"bronchitis\" when a miner dies. I've written it a hundred and six times, and it was never true."
    ],
    "done:sm_people_dust_card": [
     "The miners have the X-ray cards now, so they know who is sick. I should have told them years ago."
@@ -16811,7 +16810,7 @@
    {
     "id": "dot_kimball_secret_2",
     "kind": "blackmail",
-    "text": "Notebook six, in Dot's shorthand: a company man at the counter, telling another, \"Finch will write whatever you like for a case of Scotch. It's the good Scotch he minds.\"",
+    "text": "Notebook six, in Dot's shorthand. A man from the mine company told another man at the counter: \"Doc Finch will write anything we like on a death certificate, if we send him a case of whiskey.\"",
     "find": {
      "by": "search",
      "at": "drive_diner"
@@ -19296,13 +19295,13 @@
    "stubborn",
    "secretive"
   ],
-  "appearance": "Six foot three, grey hat, plain suit, seventeen old wounds, and a stillness that empties rooms. Drives a Ford V8 that smells of coffee.",
+  "appearance": "Six foot three, grey hat, plain suit, many old wounds. Drives a Ford V8.",
   "voice": {
    "pitch": 0.74,
    "rate": 0.75,
-   "note": "Very quiet. Leaves out the word you were waiting for."
+   "note": "Very quiet. Short sentences, no threats."
   },
-  "bio": "Retired Texas Ranger hired in February 1934 to end it. Sleeps in his car, thinks like the people he follows, and does not say \"arrest\". Missions and the manhunt bring him in; he never simply stands on a corner.",
+  "bio": "Retired Texas Ranger, hired in February 1934 to stop Bonnie and Clyde. He sleeps in his car and studies their habits. He never says \"arrest\". He only appears in missions and in the manhunt.",
   "routine": [
    {
     "from": 0,
@@ -19342,102 +19341,102 @@
   ],
   "relations": {
    "amos_kern": {
-    "kind": "needs his parish, notes his silences",
+    "kind": "needs his permission in Bienville Parish",
     "feel": 25
    },
    "ivy_methvin": {
-    "kind": "a paper, unsigned",
+    "kind": "has a secret deal with him",
     "feel": -5
    },
    "roy_teller": {
-    "kind": "knows what he is",
+    "kind": "knows he is corrupt",
     "feel": -55
    },
    "walt_dunning": {
-    "kind": "would have hired him in '15",
+    "kind": "thinks he is a good policeman",
     "feel": 45
    },
    "harlan_whitlock": {
-    "kind": "eats the dinner, not the talk",
+    "kind": "was invited to dinner by him",
     "feel": 5
    },
    "ellis_grover": {
-    "kind": "sells an honest rifle",
+    "kind": "bought a rifle from him",
     "feel": 35
    },
    "cole_sutter": {
-    "kind": "wants the same thing, for a worse reason",
+    "kind": "works with him, dislikes him",
     "feel": -20
    },
    "cumie_barrow": {
-    "kind": "talked to her on her porch, took off his hat",
+    "kind": "visited her, took off his hat",
     "feel": 20
    },
    "viola_crabtree": {
-    "kind": "polite on the telephone",
+    "kind": "telephoned her about her guests",
     "feel": 20
    }
   },
   "barks": {
    "greet": [
-    "You sleep in the car. So do I. Your back hurts on the left.",
-    "I am not here to talk you out of anything."
+    "I'm Frank Hamer. The State of Texas hired me to find you.",
+    "I didn't come to talk you into giving up."
    ],
    "warm": [
-    "There was a day you could have stopped. I went back and found it. It was a Tuesday."
+    "You had chances to stop. I've read all the reports, and I counted them."
    ],
    "cold": [
-    "Go on. I will be along."
+    "Go on and run. I'll find you."
    ],
    "morning": [
-    "Coffee's still warm in your cup. I drank it."
+    "You slept here last night. The ashes are still warm."
    ],
    "night": [
-    "No fire tonight. You saw mine. That's all right. I wanted you to."
+    "I saw where you camped, and I didn't come closer. I'm not ready yet."
    ],
    "rain": [
-    "Rain washes out a track. It does not wash out a habit."
+    "The rain has washed out your tracks. It doesn't matter. I know where you're going."
    ],
    "heat": [
-    "A man gets thirsty and a car gets hot. There are only so many wells."
+    "You'll need water for the car in this heat. There are only four wells on this road."
    ],
    "robbed": [
-    "You are getting careless with the small ones. That's how it goes, toward the end."
+    "You robbed a small store this time. You must be short of money."
    ],
    "helped": [
-    "The old woman told me what you did for her. I wrote it down. It does not change the other column."
+    "An old woman told me that you helped her. I wrote it down. It doesn't change what you've done."
    ],
    "killed": [
-    "I knew his father."
+    "I knew the father of the man you killed. I had to write to him."
    ],
    "wanted": [
-    "You drive in a circle. It has your mother in the middle of it."
+    "You always drive in the same circle, and your mothers live in the middle of it."
    ],
    "hint": [
-    "Every man has got one road he will always go back down."
+    "Everybody goes home sooner or later. I find out which road they take, and I wait there."
    ],
    "bonnie": [
-    "You write a fair poem, ma'am. I would leave off the last verse."
+    "I've read your poems, ma'am. You write about dying a lot. You could still walk away from him."
    ],
    "clyde": [
-    "You are the best I ever saw with a car. I am sorry about that."
+    "You're the best driver I've ever followed, Barrow. I'm still going to stop you."
    ]
   },
   "rumours": [
    {
     "about": "walt_dunning",
-    "text": "Sergeant Dunning asked me would I call out to them first. He was the only man in that building who asked."
+    "text": "Sergeant Dunning asked me to give them a chance to surrender. Nobody else in Dallas asked me that."
    },
    {
     "about": "cumie_barrow",
-    "text": "She gave me a glass of water. She knew who I was, and it was a clean glass."
+    "text": "I went to see Barrow's mother. She knew why I was there, and she gave me a glass of water."
    }
   ],
   "secrets": [
    {
     "id": "frank_hamer_secret",
     "kind": "lore",
-    "text": "In Hamer's room, a cardboard box: Clyde's shoe size, Bonnie's brand of cigarettes, what they each order in a diner, and a page of her poem copied out by hand, with nothing written next to it.",
+    "text": "A cardboard box in Hamer's room. He has written down Clyde's shoe size, Bonnie's brand of cigarettes and what they order in diners. There is also one of her poems, copied out by hand.",
     "find": {
      "by": "search",
      "at": "dallas_hotel"
@@ -19473,13 +19472,13 @@
    "timid",
    "kind"
   ],
-  "appearance": "New hat, new boots, new notebook, sunburn, a photograph of twins in his hatband.",
+  "appearance": "New hat, new boots, new notebook, sunburn, a photograph of his twins in his hatband.",
   "voice": {
    "pitch": 1.02,
    "rate": 1.1,
-   "note": "Eager, over-explains, laughs when nervous."
+   "note": "Eager, explains too much, laughs when he is nervous."
   },
-  "bio": "Highway patrolman lent to the manhunt to drive and to telephone. Wanted to be in on something big. Is beginning to see how big, and what it is.",
+  "bio": "Young highway patrolman who drives for Frank Hamer. He was proud to be chosen. Now he is afraid that Hamer means to kill the couple, not to arrest them.",
   "routine": [
    {
     "from": 0,
@@ -19574,31 +19573,31 @@
   ],
   "relations": {
    "frank_hamer": {
-    "kind": "drives him, mostly in silence",
+    "kind": "drives him, they hardly talk",
     "feel": 40
    },
    "walt_dunning": {
-    "kind": "asks him things he can't ask Hamer",
+    "kind": "asks him what he can't ask Hamer",
     "feel": 50
    },
    "abner_hobbs": {
-    "kind": "stops for soda pop, looks at the shelf",
+    "kind": "buys soda pop there",
     "feel": 40
    },
    "hazel_quinn": {
-    "kind": "free passes, terrible jokes",
+    "kind": "gives him free movie passes",
     "feel": 30
    },
    "mabel_dunning": {
-    "kind": "is knitting him something",
+    "kind": "is knitting him a scarf",
     "feel": 45
    },
    "opal_reeves": {
-    "kind": "told her too much, once",
+    "kind": "told her too much once",
     "feel": 25
    },
    "roy_teller": {
-    "kind": "asked him for a favour, he said no",
+    "kind": "refused him a favour",
     "feel": -30
    },
    "birdie_malone": {
@@ -19608,61 +19607,61 @@
   },
   "barks": {
    "greet": [
-    "Afternoon, folks! Papers, if you've got them. Or a road map. I'm lost.",
-    "Don't mind the rifle. They just gave it to me. I mean it's fine. I qualified."
+    "Good afternoon! Could I see your papers, please? And do you have a road map? I'm lost.",
+    "Please don't be afraid of the rifle. They only gave it to me last week."
    ],
    "warm": [
-    "You remind me of folks I know. That's all. That's all I'm going to say about it."
+    "You look like two people I'm supposed to be looking for. I'm not going to say anything about it."
    ],
    "cold": [
-    "Stand still, please. Please stand still."
+    "Stand still, please. I don't want to shoot anybody."
    ],
    "morning": [
-    "I shot at a tin can this morning. It's all right. It's fine. We're both fine."
+    "I had to practise shooting this morning. I didn't like it."
    ],
    "night": [
-    "I ring home at eight. The twins breathe down the telephone at me. It costs ninety cents."
+    "I telephone my wife at eight every night, so I can hear the twins. It costs ninety cents."
    ],
    "work": [
-    "Drive, stop, get out, look at a tyre track, get in. He says \"hm\". I've written down forty-one \"hm\"s."
+    "Mr. Hamer stops the car, looks at a tyre track and gets back in. He never tells me what he saw."
    ],
    "rain": [
-    "I've been stood on this road since noon. You're the first car. I nearly hugged you."
+    "I've been standing on this road since noon, and you're the first car."
    ],
    "heat": [
-    "They tell you about the danger. They never tell you about the wool."
+    "This uniform is made of wool. I'm boiling in it."
    ],
    "robbed": [
-    "There's a lady crying in there. I didn't know what to say to her. I said I'd be back. I don't know what for."
+    "There's a lady crying in there because of that robbery. I told her we'd get her money back, but I don't think we will."
    ],
    "helped": [
-    "I heard about that. I left it out. I don't know if that's allowed."
+    "I heard that you helped somebody. I left it out of my report, because Mr. Hamer would use it to find you."
    ],
    "wanted": [
-    "If I see you I've got to do it. So I'm looking at this map real hard. Isn't this an interesting map?"
+    "If I see you, I have to arrest you. So I'm going to look at this map for a minute, and you should go."
    ],
    "hint": [
-    "I asked him what we do when we find them. He looked at me. I haven't asked again."
+    "I asked Mr. Hamer what we'll do when we find them. He didn't answer me."
    ],
    "killed": [
-    "I knew what to do, they taught us. You put your coat over him. Nobody said what you do next."
+    "When that man died, I put my coat over him, as they taught us. I didn't know what to do after that."
    ]
   },
   "rumours": [
    {
     "about": "frank_hamer",
-    "text": "He's never been unkind to me. He just seems to be already sat there on the day after."
+    "text": "Mr. Hamer's never been unkind to me. But he never says that we'll arrest them, and that worries me."
    },
    {
     "about": "walt_dunning",
-    "text": "The sergeant told me, \"Learn the names, son. All of them. Both lists.\""
+    "text": "Sergeant Dunning told me to learn the names of all the dead, the policemen and the others."
    }
   ],
   "secrets": [
    {
     "id": "wade_corley_secret",
     "kind": "lore",
-    "text": "I've written my resignation. It's in my hat, behind the twins. I take it out and look at it. I think I'd like to be home before whatever it is happens.",
+    "text": "I've written a letter to give up this job. I keep it in my hat, behind the picture of my twins. I want to go home before we find them.",
     "from": "1934-04",
     "find": {
      "by": "trust",
@@ -19672,7 +19671,7 @@
    {
     "id": "wade_corley_secret_2",
     "kind": "lore",
-    "text": "He left the box open. I shouldn't have. It had a page of her poem in it, in his writing. He'd copied it out twice, to get it right.",
+    "text": "Mr. Hamer left his box open, and I looked in it. He'd copied out one of her poems by hand. He'd done it twice, because he made a mistake the first time.",
     "find": {
      "by": "trust",
      "min": 30
@@ -19682,7 +19681,7 @@
   "later": [
    {
     "event": "killed",
-    "text": "He'd been on the motorcycle a week. He was getting married in it. In the uniform. I've got his gloves, I don't know who to give them to.",
+    "text": "He was new on the motorcycles, and he was going to get married. I have his gloves, and I don't know who to give them to.",
     "from": "1934-04"
    }
   ],
@@ -19691,8 +19690,8 @@
    "kind": "item",
    "item": "flowers",
    "count": 1,
-   "text": "There's a cross on Dove Road, somebody put it up for the two of them. I've been past it every day, and I haven't got anything to leave there.",
-   "thanks": "I put them in his glove. I hope that's right. It looked right.",
+   "text": "Somebody put up a cross on Dove Road, where the two patrolmen were shot. I pass it every day. Could you bring me some flowers for it?",
+   "thanks": "I put them at the foot of the cross. Thank you.",
    "from": "1934-04"
   }
  },

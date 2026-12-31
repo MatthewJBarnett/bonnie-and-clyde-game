@@ -1,0 +1,1796 @@
+{
+"sets": {
+"boards": {
+"texture": "T_boards_<page>_BC.jpg",
+"cell": [
+1024,
+192
+],
+"metres": [
+3.84,
+0.72
+],
+"items": {
+"NOAH & CO. UMBRELLAS|IT WILL RAIN SOMEDAY": {
+"page": 20,
+"uv": [
+0.0,
+0.0,
+0.25,
+0.046875
+],
+"brand": "noah_umbrellas",
+"kit_mesh": "sign_text_palmer_grocery",
+"kit_slot": "signs"
+},
+"A LITTLE TOO SHORT|BARBER": {
+"page": 20,
+"uv": [
+0.25,
+0.0,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_cash_carry",
+"kit_slot": "signs"
+},
+"MUFFLERS|WHAT?": {
+"page": 20,
+"uv": [
+0.5,
+0.0,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_hollis_bros_grocers",
+"kit_slot": "signs"
+},
+"BANANAS|WATCH FOR THE SPIDER": {
+"page": 20,
+"uv": [
+0.75,
+0.0,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_lone_star_market",
+"kit_slot": "signs"
+},
+"PANTS SWAPPED|BRING YOURS": {
+"page": 20,
+"uv": [
+0.0,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_city_grocery",
+"kit_slot": "signs"
+},
+"HOTEL NEARLY READY|WET PAINT": {
+"page": 20,
+"uv": [
+0.25,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_webb_son",
+"kit_slot": "signs"
+},
+"WHOSE FENDER WAS THIS|AUTO PARTS": {
+"page": 20,
+"uv": [
+0.5,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_pierce_hardware",
+"kit_slot": "signs"
+},
+"COTTON WAREHOUSE|NO SMOKING, NO SLEEPING": {
+"page": 20,
+"uv": [
+0.75,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_trinity_tool_co",
+"kit_slot": "signs"
+},
+"BIGGER HAMMERS|HARDWARE": {
+"page": 20,
+"uv": [
+0.0,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_kessler_hardware",
+"kit_slot": "signs"
+},
+"ONE GOOD SUIT|FUNERALS & WEDDINGS": {
+"page": 20,
+"uv": [
+0.25,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_city_drug",
+"kit_slot": "signs"
+},
+"GINGHAM GALORE|DRESSES": {
+"page": 20,
+"uv": [
+0.5,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_spencer_drugs",
+"kit_slot": "signs"
+},
+"THE LOWER HOUSE BAR|WATCH THE STEPS": {
+"page": 20,
+"uv": [
+0.75,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_peoples_pharmacy",
+"kit_slot": "signs"
+},
+"ROCK CAKES|WATCH YOUR TEETH": {
+"page": 20,
+"uv": [
+0.0,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_corner_drug_store",
+"kit_slot": "signs"
+},
+"TENT NO. 6 HOTEL|WATCH FOR THE COW": {
+"page": 20,
+"uv": [
+0.25,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_model_dry_goods",
+"kit_slot": "signs"
+},
+"COUNTY PAPERS|SIGN ANYWHERE": {
+"page": 20,
+"uv": [
+0.5,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_the_fair_store",
+"kit_slot": "signs"
+},
+"FORMS FILLED OUT|BADLY": {
+"page": 20,
+"uv": [
+0.75,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_kahn_dry_goods",
+"kit_slot": "signs"
+},
+"BRAKES, EVENTUALLY|GARAGE": {
+"page": 20,
+"uv": [
+0.0,
+0.1875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_ladies_emporium",
+"kit_slot": "signs"
+},
+"EAT AT ED'S|ED DOES": {
+"page": 20,
+"uv": [
+0.25,
+0.1875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_rosen_tailor",
+"kit_slot": "signs"
+},
+"BROWN'S EGGS|WHITE ALSO": {
+"page": 20,
+"uv": [
+0.5,
+0.1875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_eureka_cleaners",
+"kit_slot": "signs"
+},
+"THE CLOSE SHAVE|YOU STILL HAVE BOTH EARS": {
+"page": 20,
+"uv": [
+0.75,
+0.1875,
+0.25,
+0.046875
+],
+"brand": "close_shave",
+"kit_mesh": "sign_text_vogel_shoes",
+"kit_slot": "signs"
+},
+"LOAFER'S BAKERY": {
+"page": 20,
+"uv": [
+0.0,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_shoe_hospital",
+"kit_slot": "signs"
+},
+"CLEAN ENOUGH LAUNDRY": {
+"page": 20,
+"uv": [
+0.25,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_red_ball_shoes",
+"kit_slot": "signs"
+},
+"ED'S EX-WIFE'S CAFE|BETTER": {
+"page": 20,
+"uv": [
+0.5,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_ellis_jeweler",
+"kit_slot": "signs"
+},
+"THE HOT PEPPER CAFE|MILK IS EXTRA": {
+"page": 20,
+"uv": [
+0.75,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_watch_repair",
+"kit_slot": "signs"
+},
+"SIT STILL|BARBER": {
+"page": 20,
+"uv": [
+0.0,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_easy_loans",
+"kit_slot": "signs"
+},
+"GUMBO TO GO": {
+"page": 20,
+"uv": [
+0.25,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_uncle_jakes_pawn",
+"kit_slot": "signs"
+},
+"EGGS, COUNTED TWICE|GROCERY": {
+"page": 20,
+"uv": [
+0.5,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_city_meat_market",
+"kit_slot": "signs"
+},
+"SHEAR MADNESS|BARBER": {
+"page": 20,
+"uv": [
+0.75,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_fischer_meats",
+"kit_slot": "signs"
+},
+"HEAVENLY HASH CAFE": {
+"page": 20,
+"uv": [
+0.0,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_vienna_bakery",
+"kit_slot": "signs"
+},
+"PARISH PANTRY GROCERY": {
+"page": 20,
+"uv": [
+0.25,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_butter_krisp_bread",
+"kit_slot": "signs"
+},
+"BOTH FEET SHOE REPAIR": {
+"page": 20,
+"uv": [
+0.5,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_radio_sales",
+"kit_slot": "signs"
+},
+"THE RIGHT TOOL HARDWARE|PROBABLY": {
+"page": 20,
+"uv": [
+0.75,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_music_radio_co",
+"kit_slot": "signs"
+},
+"THE CLEAN FORK CAFE|WE HAVE ONE": {
+"page": 20,
+"uv": [
+0.0,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_snow_white_laundry",
+"kit_slot": "signs"
+},
+"SUNDAY WHITE LAUNDRY": {
+"page": 20,
+"uv": [
+0.25,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_steam_laundry",
+"kit_slot": "signs"
+},
+"NO PART WASTED|MEATS": {
+"page": 20,
+"uv": [
+0.5,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_auto_parts",
+"kit_slot": "signs"
+},
+"MA'S CAFE|NOT YOUR MA": {
+"page": 20,
+"uv": [
+0.75,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_tires_tubes",
+"kit_slot": "signs"
+},
+"ICE|JUST ICE, OFFICER": {
+"page": 20,
+"uv": [
+0.0,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_mckee_funeral_home",
+"kit_slot": "signs"
+},
+"DOOLEY STREET SHOES|NEW HEELS 20c": {
+"page": 20,
+"uv": [
+0.25,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_feed_seed",
+"kit_slot": "signs"
+},
+"THE BEAN GROCERY|BEANS TOMORROW ALSO": {
+"page": 20,
+"uv": [
+0.5,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_general_store",
+"kit_slot": "signs"
+},
+"SECOND CUP FREE CAFE|FIRST CUP 10c": {
+"page": 20,
+"uv": [
+0.75,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_elite_cafe",
+"kit_slot": "signs"
+},
+"ONE CHAIR|BARBER": {
+"page": 20,
+"uv": [
+0.0,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_blue_plate_lunch",
+"kit_slot": "signs"
+},
+"IT HAS WHEELS|USED CARS & PARTS": {
+"page": 20,
+"uv": [
+0.25,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_coffee_shop",
+"kit_slot": "signs"
+},
+"THE THIN GROCER": {
+"page": 20,
+"uv": [
+0.5,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_chili_parlor",
+"kit_slot": "signs"
+},
+"MUD COMES OUT|LAUNDRY": {
+"page": 20,
+"uv": [
+0.75,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_waffles_coffee",
+"kit_slot": "signs"
+},
+"CARDBOARD NO MORE|SHOES MENDED": {
+"page": 20,
+"uv": [
+0.0,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_recreation_club",
+"kit_slot": "signs"
+},
+"SIT WHERE IT'S DRY|CAFE": {
+"page": 20,
+"uv": [
+0.25,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_domino_parlor",
+"kit_slot": "signs"
+},
+"THIN COW FEED STORE": {
+"page": 20,
+"uv": [
+0.5,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_soft_drinks",
+"kit_slot": "signs"
+},
+"WE FOUND YOUR HUBCAP|AUTO PARTS": {
+"page": 20,
+"uv": [
+0.75,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_billiards",
+"kit_slot": "signs"
+},
+"ONE EGG OR TWO|GROCERIES": {
+"page": 20,
+"uv": [
+0.0,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_palace_pool_hall",
+"kit_slot": "signs"
+},
+"GRAVEL ROAD CAFE|CHEW SLOWLY": {
+"page": 20,
+"uv": [
+0.25,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_union_barber_shop",
+"kit_slot": "signs"
+},
+"HAIR TODAY|BARBER SHOP": {
+"page": 20,
+"uv": [
+0.5,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_title_abstract_co",
+"kit_slot": "signs"
+},
+"THE LEVEL TABLE|POOL": {
+"page": 20,
+"uv": [
+0.75,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "sign_text_cotton_brokers",
+"kit_slot": "signs"
+}
+}
+},
+"painted": {
+"texture": "T_painted_<page>_BC.png",
+"cell": [
+1024,
+192
+],
+"metres": [
+5.0,
+0.94
+],
+"items": {
+"NOAH & CO. UMBRELLAS|IT WILL RAIN SOMEDAY": {
+"page": 20,
+"uv": [
+0.0,
+0.0,
+0.25,
+0.046875
+],
+"brand": "noah_umbrellas",
+"kit_mesh": "wallsign_palmer_grocery",
+"kit_slot": "wallpaint"
+},
+"A LITTLE TOO SHORT|BARBER": {
+"page": 20,
+"uv": [
+0.25,
+0.0,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_cash_carry",
+"kit_slot": "wallpaint"
+},
+"MUFFLERS|WHAT?": {
+"page": 20,
+"uv": [
+0.5,
+0.0,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_hollis_bros_grocers",
+"kit_slot": "wallpaint"
+},
+"BANANAS|WATCH FOR THE SPIDER": {
+"page": 20,
+"uv": [
+0.75,
+0.0,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_lone_star_market",
+"kit_slot": "wallpaint"
+},
+"PANTS SWAPPED|BRING YOURS": {
+"page": 20,
+"uv": [
+0.0,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_city_grocery",
+"kit_slot": "wallpaint"
+},
+"HOTEL NEARLY READY|WET PAINT": {
+"page": 20,
+"uv": [
+0.25,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_webb_son",
+"kit_slot": "wallpaint"
+},
+"WHOSE FENDER WAS THIS|AUTO PARTS": {
+"page": 20,
+"uv": [
+0.5,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_pierce_hardware",
+"kit_slot": "wallpaint"
+},
+"COTTON WAREHOUSE|NO SMOKING, NO SLEEPING": {
+"page": 20,
+"uv": [
+0.75,
+0.046875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_trinity_tool_co",
+"kit_slot": "wallpaint"
+},
+"BIGGER HAMMERS|HARDWARE": {
+"page": 20,
+"uv": [
+0.0,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_kessler_hardware",
+"kit_slot": "wallpaint"
+},
+"ONE GOOD SUIT|FUNERALS & WEDDINGS": {
+"page": 20,
+"uv": [
+0.25,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_city_drug",
+"kit_slot": "wallpaint"
+},
+"GINGHAM GALORE|DRESSES": {
+"page": 20,
+"uv": [
+0.5,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_spencer_drugs",
+"kit_slot": "wallpaint"
+},
+"THE LOWER HOUSE BAR|WATCH THE STEPS": {
+"page": 20,
+"uv": [
+0.75,
+0.09375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_peoples_pharmacy",
+"kit_slot": "wallpaint"
+},
+"ROCK CAKES|WATCH YOUR TEETH": {
+"page": 20,
+"uv": [
+0.0,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_corner_drug_store",
+"kit_slot": "wallpaint"
+},
+"TENT NO. 6 HOTEL|WATCH FOR THE COW": {
+"page": 20,
+"uv": [
+0.25,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_model_dry_goods",
+"kit_slot": "wallpaint"
+},
+"COUNTY PAPERS|SIGN ANYWHERE": {
+"page": 20,
+"uv": [
+0.5,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_the_fair_store",
+"kit_slot": "wallpaint"
+},
+"FORMS FILLED OUT|BADLY": {
+"page": 20,
+"uv": [
+0.75,
+0.140625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_kahn_dry_goods",
+"kit_slot": "wallpaint"
+},
+"BRAKES, EVENTUALLY|GARAGE": {
+"page": 20,
+"uv": [
+0.0,
+0.1875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_ladies_emporium",
+"kit_slot": "wallpaint"
+},
+"EAT AT ED'S|ED DOES": {
+"page": 20,
+"uv": [
+0.25,
+0.1875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_rosen_tailor",
+"kit_slot": "wallpaint"
+},
+"BROWN'S EGGS|WHITE ALSO": {
+"page": 20,
+"uv": [
+0.5,
+0.1875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_eureka_cleaners",
+"kit_slot": "wallpaint"
+},
+"THE CLOSE SHAVE|YOU STILL HAVE BOTH EARS": {
+"page": 20,
+"uv": [
+0.75,
+0.1875,
+0.25,
+0.046875
+],
+"brand": "close_shave",
+"kit_mesh": "wallsign_vogel_shoes",
+"kit_slot": "wallpaint"
+},
+"LOAFER'S BAKERY": {
+"page": 20,
+"uv": [
+0.0,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_shoe_hospital",
+"kit_slot": "wallpaint"
+},
+"CLEAN ENOUGH LAUNDRY": {
+"page": 20,
+"uv": [
+0.25,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_red_ball_shoes",
+"kit_slot": "wallpaint"
+},
+"ED'S EX-WIFE'S CAFE|BETTER": {
+"page": 20,
+"uv": [
+0.5,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_ellis_jeweler",
+"kit_slot": "wallpaint"
+},
+"THE HOT PEPPER CAFE|MILK IS EXTRA": {
+"page": 20,
+"uv": [
+0.75,
+0.234375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_watch_repair",
+"kit_slot": "wallpaint"
+},
+"SIT STILL|BARBER": {
+"page": 20,
+"uv": [
+0.0,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_easy_loans",
+"kit_slot": "wallpaint"
+},
+"GUMBO TO GO": {
+"page": 20,
+"uv": [
+0.25,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_uncle_jakes_pawn",
+"kit_slot": "wallpaint"
+},
+"EGGS, COUNTED TWICE|GROCERY": {
+"page": 20,
+"uv": [
+0.5,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_city_meat_market",
+"kit_slot": "wallpaint"
+},
+"SHEAR MADNESS|BARBER": {
+"page": 20,
+"uv": [
+0.75,
+0.28125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_fischer_meats",
+"kit_slot": "wallpaint"
+},
+"HEAVENLY HASH CAFE": {
+"page": 20,
+"uv": [
+0.0,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_vienna_bakery",
+"kit_slot": "wallpaint"
+},
+"PARISH PANTRY GROCERY": {
+"page": 20,
+"uv": [
+0.25,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_butter_krisp_bread",
+"kit_slot": "wallpaint"
+},
+"BOTH FEET SHOE REPAIR": {
+"page": 20,
+"uv": [
+0.5,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_radio_sales",
+"kit_slot": "wallpaint"
+},
+"THE RIGHT TOOL HARDWARE|PROBABLY": {
+"page": 20,
+"uv": [
+0.75,
+0.328125,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_music_radio_co",
+"kit_slot": "wallpaint"
+},
+"THE CLEAN FORK CAFE|WE HAVE ONE": {
+"page": 20,
+"uv": [
+0.0,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_snow_white_laundry",
+"kit_slot": "wallpaint"
+},
+"SUNDAY WHITE LAUNDRY": {
+"page": 20,
+"uv": [
+0.25,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_steam_laundry",
+"kit_slot": "wallpaint"
+},
+"NO PART WASTED|MEATS": {
+"page": 20,
+"uv": [
+0.5,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_auto_parts",
+"kit_slot": "wallpaint"
+},
+"MA'S CAFE|NOT YOUR MA": {
+"page": 20,
+"uv": [
+0.75,
+0.375,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_tires_tubes",
+"kit_slot": "wallpaint"
+},
+"ICE|JUST ICE, OFFICER": {
+"page": 20,
+"uv": [
+0.0,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_mckee_funeral_home",
+"kit_slot": "wallpaint"
+},
+"DOOLEY STREET SHOES|NEW HEELS 20c": {
+"page": 20,
+"uv": [
+0.25,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_feed_seed",
+"kit_slot": "wallpaint"
+},
+"THE BEAN GROCERY|BEANS TOMORROW ALSO": {
+"page": 20,
+"uv": [
+0.5,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_general_store",
+"kit_slot": "wallpaint"
+},
+"SECOND CUP FREE CAFE|FIRST CUP 10c": {
+"page": 20,
+"uv": [
+0.75,
+0.421875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_elite_cafe",
+"kit_slot": "wallpaint"
+},
+"ONE CHAIR|BARBER": {
+"page": 20,
+"uv": [
+0.0,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_blue_plate_lunch",
+"kit_slot": "wallpaint"
+},
+"IT HAS WHEELS|USED CARS & PARTS": {
+"page": 20,
+"uv": [
+0.25,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_coffee_shop",
+"kit_slot": "wallpaint"
+},
+"THE THIN GROCER": {
+"page": 20,
+"uv": [
+0.5,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_chili_parlor",
+"kit_slot": "wallpaint"
+},
+"MUD COMES OUT|LAUNDRY": {
+"page": 20,
+"uv": [
+0.75,
+0.46875,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_waffles_coffee",
+"kit_slot": "wallpaint"
+},
+"CARDBOARD NO MORE|SHOES MENDED": {
+"page": 20,
+"uv": [
+0.0,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_recreation_club",
+"kit_slot": "wallpaint"
+},
+"SIT WHERE IT'S DRY|CAFE": {
+"page": 20,
+"uv": [
+0.25,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_domino_parlor",
+"kit_slot": "wallpaint"
+},
+"THIN COW FEED STORE": {
+"page": 20,
+"uv": [
+0.5,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_soft_drinks",
+"kit_slot": "wallpaint"
+},
+"WE FOUND YOUR HUBCAP|AUTO PARTS": {
+"page": 20,
+"uv": [
+0.75,
+0.515625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_billiards",
+"kit_slot": "wallpaint"
+},
+"ONE EGG OR TWO|GROCERIES": {
+"page": 20,
+"uv": [
+0.0,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_palace_pool_hall",
+"kit_slot": "wallpaint"
+},
+"GRAVEL ROAD CAFE|CHEW SLOWLY": {
+"page": 20,
+"uv": [
+0.25,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_union_barber_shop",
+"kit_slot": "wallpaint"
+},
+"HAIR TODAY|BARBER SHOP": {
+"page": 20,
+"uv": [
+0.5,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_title_abstract_co",
+"kit_slot": "wallpaint"
+},
+"THE LEVEL TABLE|POOL": {
+"page": 20,
+"uv": [
+0.75,
+0.5625,
+0.25,
+0.046875
+],
+"brand": null,
+"kit_mesh": "wallsign_cotton_brokers",
+"kit_slot": "wallpaint"
+}
+}
+},
+"window": {
+"texture": "T_window_<page>_BC.png",
+"cell": [
+1024,
+384
+],
+"metres": [
+1.6,
+0.6
+],
+"items": {
+"NOAH & CO. UMBRELLAS|IT WILL RAIN SOMEDAY": {
+"page": 20,
+"uv": [
+0.0,
+0.0,
+0.25,
+0.125
+],
+"brand": "noah_umbrellas"
+},
+"A LITTLE TOO SHORT|BARBER": {
+"page": 20,
+"uv": [
+0.25,
+0.0,
+0.25,
+0.125
+],
+"brand": null
+},
+"WHOSE FENDER WAS THIS|AUTO PARTS": {
+"page": 20,
+"uv": [
+0.5,
+0.0,
+0.25,
+0.125
+],
+"brand": null
+},
+"COTTON WAREHOUSE|NO SMOKING, NO SLEEPING": {
+"page": 20,
+"uv": [
+0.75,
+0.0,
+0.25,
+0.125
+],
+"brand": null
+},
+"CLEAN ENOUGH LAUNDRY": {
+"page": 20,
+"uv": [
+0.0,
+0.125,
+0.25,
+0.125
+],
+"brand": null
+},
+"SIT STILL|BARBER": {
+"page": 20,
+"uv": [
+0.25,
+0.125,
+0.25,
+0.125
+],
+"brand": null
+},
+"HEAVENLY HASH CAFE": {
+"page": 20,
+"uv": [
+0.5,
+0.125,
+0.25,
+0.125
+],
+"brand": null
+},
+"BOTH FEET SHOE REPAIR": {
+"page": 20,
+"uv": [
+0.75,
+0.125,
+0.25,
+0.125
+],
+"brand": null
+},
+"THE RIGHT TOOL HARDWARE|PROBABLY": {
+"page": 20,
+"uv": [
+0.0,
+0.25,
+0.25,
+0.125
+],
+"brand": null
+},
+"SUNDAY WHITE LAUNDRY": {
+"page": 20,
+"uv": [
+0.25,
+0.25,
+0.25,
+0.125
+],
+"brand": null
+},
+"ICE|JUST ICE, OFFICER": {
+"page": 20,
+"uv": [
+0.5,
+0.25,
+0.25,
+0.125
+],
+"brand": null
+},
+"THE BEAN GROCERY|BEANS TOMORROW ALSO": {
+"page": 20,
+"uv": [
+0.75,
+0.25,
+0.25,
+0.125
+],
+"brand": null
+},
+"SECOND CUP FREE CAFE|FIRST CUP 10c": {
+"page": 20,
+"uv": [
+0.0,
+0.375,
+0.25,
+0.125
+],
+"brand": null
+},
+"THE THIN GROCER": {
+"page": 20,
+"uv": [
+0.25,
+0.375,
+0.25,
+0.125
+],
+"brand": null
+},
+"MUD COMES OUT|LAUNDRY": {
+"page": 20,
+"uv": [
+0.5,
+0.375,
+0.25,
+0.125
+],
+"brand": null
+},
+"CARDBOARD NO MORE|SHOES MENDED": {
+"page": 20,
+"uv": [
+0.75,
+0.375,
+0.25,
+0.125
+],
+"brand": null
+},
+"WE FOUND YOUR HUBCAP|AUTO PARTS": {
+"page": 20,
+"uv": [
+0.0,
+0.5,
+0.25,
+0.125
+],
+"brand": null
+}
+}
+},
+"gate": {
+"texture": "T_gate_<page>_BC.jpg",
+"cell": [
+1024,
+192
+],
+"metres": [
+1.4,
+0.26
+],
+"items": {
+"IF YOU ARE FROM THE CHURCH, WE WERE SICK.": {
+"page": 20,
+"uv": [
+0.0,
+0.0,
+0.25,
+1.0
+],
+"brand": null
+},
+"NO LIQUOR HERE. DELIVERIES IN THE BACK.": {
+"page": 20,
+"uv": [
+0.25,
+0.0,
+0.25,
+1.0
+],
+"brand": null
+},
+"LAUNDRY DONE. GOSSIP INCLUDED.": {
+"page": 20,
+"uv": [
+0.5,
+0.0,
+0.25,
+1.0
+],
+"brand": null
+},
+"WATCH THE STEP. HE NEVER FIXED IT.": {
+"page": 20,
+"uv": [
+0.75,
+0.0,
+0.25,
+1.0
+],
+"brand": null
+}
+}
+},
+"privy": {
+"texture": "T_privy_<page>_BC.png",
+"cell": [
+512,
+256
+],
+"metres": [
+0.7,
+0.35
+],
+"items": {
+"WASH DAY|TUESDAYS": {
+"page": 20,
+"uv": [
+0.0,
+0.0,
+0.125,
+1.0
+],
+"brand": null
+},
+"THIS WILL BE A CAR SOMEDAY": {
+"page": 20,
+"uv": [
+0.125,
+0.0,
+0.125,
+1.0
+],
+"brand": null
+}
+}
+}
+},
+"buildings": {
+"boise_city_main_street_003": {
+"boards": "NOAH & CO. UMBRELLAS|IT WILL RAIN SOMEDAY",
+"painted": "NOAH & CO. UMBRELLAS|IT WILL RAIN SOMEDAY",
+"window": "NOAH & CO. UMBRELLAS|IT WILL RAIN SOMEDAY"
+},
+"boise_city_tabernacle_street_004": {
+"boards": "A LITTLE TOO SHORT|BARBER",
+"painted": "A LITTLE TOO SHORT|BARBER",
+"window": "A LITTLE TOO SHORT|BARBER"
+},
+"dallas_akard_street_001": {
+"boards": "EAT AT ED'S|ED DOES",
+"painted": "EAT AT ED'S|ED DOES"
+},
+"dallas_akard_street_005": {
+"boards": "BROWN'S EGGS|WHITE ALSO",
+"painted": "BROWN'S EGGS|WHITE ALSO"
+},
+"dallas_akard_street_008": {
+"boards": "THE CLOSE SHAVE|YOU STILL HAVE BOTH EARS",
+"painted": "THE CLOSE SHAVE|YOU STILL HAVE BOTH EARS"
+},
+"dallas_akard_street_009.garage": {
+"privy": "WASH DAY|TUESDAYS"
+},
+"dallas_akard_street_010": {
+"boards": "LOAFER'S BAKERY",
+"painted": "LOAFER'S BAKERY"
+},
+"dallas_akard_street_012": {
+"boards": "CLEAN ENOUGH LAUNDRY",
+"painted": "CLEAN ENOUGH LAUNDRY",
+"window": "CLEAN ENOUGH LAUNDRY"
+},
+"dallas_akard_street_051": {
+"boards": "MUFFLERS|WHAT?",
+"painted": "MUFFLERS|WHAT?"
+},
+"dallas_commerce_street_013": {
+"boards": "ED'S EX-WIFE'S CAFE|BETTER",
+"painted": "ED'S EX-WIFE'S CAFE|BETTER"
+},
+"dallas_commerce_street_027": {
+"boards": "THE HOT PEPPER CAFE|MILK IS EXTRA",
+"painted": "THE HOT PEPPER CAFE|MILK IS EXTRA"
+},
+"dallas_commerce_street_045": {
+"boards": "SIT STILL|BARBER",
+"painted": "SIT STILL|BARBER",
+"window": "SIT STILL|BARBER"
+},
+"dallas_ervay_street_001.garage": {
+"privy": "THIS WILL BE A CAR SOMEDAY"
+},
+"dallas_good_street_031": {
+"boards": "GUMBO TO GO",
+"painted": "GUMBO TO GO"
+},
+"dallas_good_street_054": {
+"boards": "BANANAS|WATCH FOR THE SPIDER",
+"painted": "BANANAS|WATCH FOR THE SPIDER"
+},
+"dallas_griffin_street_020": {
+"boards": "PANTS SWAPPED|BRING YOURS",
+"painted": "PANTS SWAPPED|BRING YOURS"
+},
+"dallas_griffin_street_040": {
+"boards": "HOTEL NEARLY READY|WET PAINT",
+"painted": "HOTEL NEARLY READY|WET PAINT"
+},
+"dallas_hall_street_001": {
+"mailbox": "V. O. BIGELOW",
+"gate": "IF YOU ARE FROM THE CHURCH, WE WERE SICK."
+},
+"dallas_harwood_street_040": {
+"boards": "WHOSE FENDER WAS THIS|AUTO PARTS",
+"painted": "WHOSE FENDER WAS THIS|AUTO PARTS",
+"window": "WHOSE FENDER WAS THIS|AUTO PARTS"
+},
+"dallas_houston_street_001": {
+"boards": "EGGS, COUNTED TWICE|GROCERY",
+"painted": "EGGS, COUNTED TWICE|GROCERY"
+},
+"dallas_houston_street_003": {
+"boards": "SHEAR MADNESS|BARBER",
+"painted": "SHEAR MADNESS|BARBER"
+},
+"dallas_houston_street_005": {
+"boards": "HEAVENLY HASH CAFE",
+"painted": "HEAVENLY HASH CAFE",
+"window": "HEAVENLY HASH CAFE"
+},
+"dallas_swiss_avenue_001": {
+"mailbox": "B. M. POPEJOY",
+"gate": "NO LIQUOR HERE. DELIVERIES IN THE BACK."
+},
+"gibsland_bayou_street_003": {
+"boards": "PARISH PANTRY GROCERY",
+"painted": "PARISH PANTRY GROCERY"
+},
+"gibsland_bayou_street_004": {
+"boards": "BOTH FEET SHOE REPAIR",
+"painted": "BOTH FEET SHOE REPAIR",
+"window": "BOTH FEET SHOE REPAIR"
+},
+"gibsland_bayou_street_006": {
+"boards": "THE RIGHT TOOL HARDWARE|PROBABLY",
+"painted": "THE RIGHT TOOL HARDWARE|PROBABLY",
+"window": "THE RIGHT TOOL HARDWARE|PROBABLY"
+},
+"gibsland_depot_lane_001": {
+"boards": "THE CLEAN FORK CAFE|WE HAVE ONE",
+"painted": "THE CLEAN FORK CAFE|WE HAVE ONE"
+},
+"gibsland_depot_lane_002": {
+"boards": "SUNDAY WHITE LAUNDRY",
+"painted": "SUNDAY WHITE LAUNDRY",
+"window": "SUNDAY WHITE LAUNDRY"
+},
+"gibsland_depot_lane_004": {
+"boards": "COTTON WAREHOUSE|NO SMOKING, NO SLEEPING",
+"painted": "COTTON WAREHOUSE|NO SMOKING, NO SLEEPING",
+"window": "COTTON WAREHOUSE|NO SMOKING, NO SLEEPING"
+},
+"gibsland_main_street_008": {
+"boards": "BIGGER HAMMERS|HARDWARE",
+"painted": "BIGGER HAMMERS|HARDWARE"
+},
+"gibsland_main_street_022": {
+"boards": "NO PART WASTED|MEATS",
+"painted": "NO PART WASTED|MEATS"
+},
+"gibsland_main_street_024": {
+"boards": "MA'S CAFE|NOT YOUR MA",
+"painted": "MA'S CAFE|NOT YOUR MA"
+},
+"gibsland_main_street_025": {
+"boards": "ICE|JUST ICE, OFFICER",
+"painted": "ICE|JUST ICE, OFFICER",
+"window": "ICE|JUST ICE, OFFICER"
+},
+"gibsland_pine_street_004": {
+"boards": "ONE GOOD SUIT|FUNERALS & WEDDINGS",
+"painted": "ONE GOOD SUIT|FUNERALS & WEDDINGS"
+},
+"grapevine_dooley_street_003": {
+"boards": "DOOLEY STREET SHOES|NEW HEELS 20c",
+"painted": "DOOLEY STREET SHOES|NEW HEELS 20c"
+},
+"joplin_depot_street_023": {
+"mailbox": "V. V. UMPHRESS",
+"gate": "LAUNDRY DONE. GOSSIP INCLUDED."
+},
+"joplin_main_cross_012": {
+"boards": "GINGHAM GALORE|DRESSES",
+"painted": "GINGHAM GALORE|DRESSES"
+},
+"joplin_main_cross_015": {
+"boards": "THE LOWER HOUSE BAR|WATCH THE STEPS",
+"painted": "THE LOWER HOUSE BAR|WATCH THE STEPS"
+},
+"joplin_main_street_003": {
+"boards": "ROCK CAKES|WATCH YOUR TEETH",
+"painted": "ROCK CAKES|WATCH YOUR TEETH"
+},
+"kilgore_main_street_001": {
+"boards": "TENT NO. 6 HOTEL|WATCH FOR THE COW",
+"painted": "TENT NO. 6 HOTEL|WATCH FOR THE COW"
+},
+"kilgore_main_street_014": {
+"boards": "COUNTY PAPERS|SIGN ANYWHERE",
+"painted": "COUNTY PAPERS|SIGN ANYWHERE"
+},
+"stringtown_atoka_street_002": {
+"mailbox": "V. G. STANDIFER",
+"gate": "WATCH THE STEP. HE NEVER FIXED IT."
+},
+"stringtown_highway_69_015": {
+"boards": "FORMS FILLED OUT|BADLY",
+"painted": "FORMS FILLED OUT|BADLY"
+},
+"stringtown_highway_69_016": {
+"boards": "BRAKES, EVENTUALLY|GARAGE",
+"painted": "BRAKES, EVENTUALLY|GARAGE"
+},
+"west_dallas_eagle_ford_road_001": {
+"boards": "THE BEAN GROCERY|BEANS TOMORROW ALSO",
+"painted": "THE BEAN GROCERY|BEANS TOMORROW ALSO",
+"window": "THE BEAN GROCERY|BEANS TOMORROW ALSO"
+},
+"west_dallas_eagle_ford_road_005": {
+"boards": "SECOND CUP FREE CAFE|FIRST CUP 10c",
+"painted": "SECOND CUP FREE CAFE|FIRST CUP 10c",
+"window": "SECOND CUP FREE CAFE|FIRST CUP 10c"
+},
+"west_dallas_eagle_ford_road_008": {
+"boards": "ONE CHAIR|BARBER",
+"painted": "ONE CHAIR|BARBER"
+},
+"west_dallas_eagle_ford_road_010": {
+"boards": "IT HAS WHEELS|USED CARS & PARTS",
+"painted": "IT HAS WHEELS|USED CARS & PARTS"
+},
+"west_dallas_eagle_ford_road_012": {
+"boards": "THE THIN GROCER",
+"painted": "THE THIN GROCER",
+"window": "THE THIN GROCER"
+},
+"west_dallas_eagle_ford_road_013": {
+"boards": "MUD COMES OUT|LAUNDRY",
+"painted": "MUD COMES OUT|LAUNDRY",
+"window": "MUD COMES OUT|LAUNDRY"
+},
+"west_dallas_eagle_ford_road_015": {
+"boards": "CARDBOARD NO MORE|SHOES MENDED",
+"painted": "CARDBOARD NO MORE|SHOES MENDED",
+"window": "CARDBOARD NO MORE|SHOES MENDED"
+},
+"west_dallas_eagle_ford_road_016": {
+"boards": "SIT WHERE IT'S DRY|CAFE",
+"painted": "SIT WHERE IT'S DRY|CAFE"
+},
+"west_dallas_eagle_ford_road_020": {
+"boards": "THIN COW FEED STORE",
+"painted": "THIN COW FEED STORE"
+},
+"west_dallas_eagle_ford_road_026": {
+"boards": "WE FOUND YOUR HUBCAP|AUTO PARTS",
+"painted": "WE FOUND YOUR HUBCAP|AUTO PARTS",
+"window": "WE FOUND YOUR HUBCAP|AUTO PARTS"
+},
+"west_dallas_eagle_ford_road_027": {
+"boards": "ONE EGG OR TWO|GROCERIES",
+"painted": "ONE EGG OR TWO|GROCERIES"
+},
+"west_dallas_eagle_ford_road_029": {
+"boards": "GRAVEL ROAD CAFE|CHEW SLOWLY",
+"painted": "GRAVEL ROAD CAFE|CHEW SLOWLY"
+},
+"west_dallas_eagle_ford_road_032": {
+"boards": "HAIR TODAY|BARBER SHOP",
+"painted": "HAIR TODAY|BARBER SHOP"
+},
+"west_dallas_eagle_ford_road_037": {
+"boards": "THE LEVEL TABLE|POOL",
+"painted": "THE LEVEL TABLE|POOL"
+}
+}
+}

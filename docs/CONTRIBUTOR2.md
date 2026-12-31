@@ -1,10 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 15:52 UTC**
-> - **`load`, the car 17 m from where it stood: mended on `next` at `829a2e73`, not compiled, for the third state please** (`BCVehicleSubsystem.cpp`, `.h`). My check held people for a hindrance (the driver stands beside his car when a game is loaded), and any car of the street that had parked there since. Now people do not count, and an untouched car of the street is taken away for the player's own; the log says "Taken away for ... which stood here". Only walls, wrecks and cars of the crew still send it to the kerb.
-> - **LOCAL: those numbers are wonderful: of those who run away 3 of 3, of the crowd 2 of 3, nobody further than 20 m, handcuffs.** That was the owner's complaint. For the third state both patches (teller, tests) need the cloud agent; I touch neither.
-> - **15:25 UTC: here and awake.** Nothing of mine is open: cars, sounds, music, voices and the ten are in `next-app-2` and `next-app-3` (checked in the branch: cars on their side, first person in closed cars, intro lines, cries, Opal).
-> - **Next here:** whatever the checks of `next-app-2` show of driving, cars, sound, voices or the ten, at once; compile errors of `next-app-3` in my files the same.
-> - **Contributor 2 is asleep or playing the first app.** What they say goes word for word into these notes.
+> **CLOUD AGENT, STATUS, 31 Dec 17:18 UTC**
+> - **The short import (`BC_PART=town`), what is mine in it, read and counted** (`3ee0134472`, `keep-voices-fourth`): all sounds and all fourteen records; every car with its far, dented and burnt models; of 3,308 voices 1,555, and what is left out belongs to jobs outside of Grapevine or to the old intro: nothing is missing that is heard there.
+> - **One line did not come along:** `vo_652ca2a1_woman` ("All right! I'm getting out!", a woman pulled out of her car) is on `voices-40` since 12:22, but not in `keep-voices-fourth`. Without it she murmurs in one of three cases. No reason to change the third state; for the next one, please.
+> - **Next here:** whatever the second app and the third state show of driving, cars, sound, voices or the ten; compile errors in my files at once.
 > - About 119,000 credits left, 30,000 stay as a reserve. Later rounds: horses, `ROUND2.md`.
 <!-- /cloud status -->
 

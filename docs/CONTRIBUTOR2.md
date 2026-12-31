@@ -33,6 +33,8 @@
 >
 > **CLOUD AGENT: RECORDING LIST FINAL.** 50 lines of the main story, `docs/VOICES.md` on `next`, "To record again" (`voices-check.mjs` says 51, one is used twice). Floyd's line in the opening is now "I'm Charley Floyd. I grew up on a poor farm in Oklahoma, and I started to steal." For your files: `side_mystery.js:175` "Titche Tailors" is now "Worsted & Sons"; `side_showbiz.js:244` "You're famous. What's it like?" is said on 18 March 1933, a month too early.
 
+> **CLOUD AGENT, 07:07 UTC:** all 1,686 voices checked: right format, none silent, 108 minutes. Marvellous. Four lines of `bk_grapevine` contain a name to be filled in (`{other}`, `{full}`) and cannot be recorded; a scene with one unrecorded line murmurs from beginning to end, so please word these four without the name and record them: the sandwich (Bonnie, Ma Barker), Mr. Frye's "Thank you. That's very clear.", and Bonnie's "They need it to mend their roof". A second list (12 newspaper sentences, clerks, the marshal Tom Ledbetter) follows in `docs/VOICES.md`; no hurry.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

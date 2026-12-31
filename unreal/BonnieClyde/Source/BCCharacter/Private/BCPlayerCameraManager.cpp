@@ -233,6 +233,10 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 	{
 		// The head of the animation swings more than eyes notice: take only a third of it.
 		FVector Calm = Person.GetPawnViewLocation() + Yaw * 15.f;
+		// Kerbs and stairs lift the body in one frame, the eyes take a moment.
+		const double Feet = Person.GetActorLocation().Z - Person.GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		FeetZ = bFresh || Movement.IsFalling() || FMath::Abs(Feet - FeetZ) > 60.0 ? Feet : FMath::Lerp(FeetZ, Feet, static_cast<double>(Follow(13.f, DeltaTime)));
+		Calm.Z += FeetZ - Feet;
 		Want = FMath::Lerp(Calm, Want, 0.33);
 	}
 	const FVector Neck = HeadAt - Yaw * 4.f;

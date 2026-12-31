@@ -88,6 +88,8 @@ private:
 	const FBCBuildingTable& Table() const;
 	TArray<ABCBuildingDoor*> LoadedDoors(FName BuildingId) const;
 	void Look();
+	/** The lamps round every player who is in a house. */
+	void LightRooms();
 	float GetHour() const;
 	void ApplyTo(ABCBuildingPart& Part, float Hour, bool bForce) const;
 	/** Without MegaLights only the nearest lamps cast shadows. */
@@ -97,6 +99,8 @@ private:
 	mutable TFuture<TSharedPtr<FBCBuildingTable, ESPMode::ThreadSafe>> Loading;
 
 	UPROPERTY(Transient) TArray<TObjectPtr<ABCBuildingPart>> Parts;
+	/** The parts of each building that have lamps. */
+	TMap<FName, TArray<TWeakObjectPtr<ABCBuildingPart>>> LitParts;
 	int32 LookCursor = 0;
 	int32 LookStep = 0;
 	TArray<FNearSet> NearSets;

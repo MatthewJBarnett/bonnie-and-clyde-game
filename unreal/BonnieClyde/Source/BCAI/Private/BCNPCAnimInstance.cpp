@@ -601,6 +601,16 @@ void UBCNPCAnimInstance::UpdateShape(float DeltaSeconds)
 	Ease(Frame.EyeYaw, FMath::Clamp(Yaw - Frame.HeadYaw, -30.f, 30.f) + Motion.DartYaw, 38.f);
 	Ease(Frame.EyePitch, FMath::Clamp(Pitch - Frame.HeadPitch, -20.f, 18.f) + Motion.DartPitch, 38.f);
 
+	// A kerb or a step lifts the capsule within one frame: the body comes after.
+	const double FloorNow = GetSkelMeshComponent() ? GetSkelMeshComponent()->GetComponentLocation().Z : LastFloorZ;
+	const double Rise = FloorNow - LastFloorZ;
+	LastFloorZ = FloorNow;
+	if (Motion.bOnFeet && FMath::Abs(Rise) > Motion.Speed * DeltaSeconds * 0.9 + 1.5 && FMath::Abs(Rise) < 46.0)
+	{
+		Frame.Ground[0] = FMath::Clamp(Frame.Ground[0] - static_cast<float>(Rise), -40.f, 40.f);
+		Frame.Ground[1] = FMath::Clamp(Frame.Ground[1] - static_cast<float>(Rise), -40.f, 40.f);
+		Frame.Drop = FMath::Clamp(Frame.Drop + static_cast<float>(Rise), 0.f, 40.f);
+	}
 	// The lower foot decides how far the hips go down; a fright bends the knees.
 	for (int32 Side = 0; Side < 2; ++Side)
 	{

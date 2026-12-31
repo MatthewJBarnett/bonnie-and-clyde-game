@@ -252,14 +252,19 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 	static const FName Glow(TEXT("glow"));
 	static const FName Neon(TEXT("neon"));
 	const bool bDead = bPlaceBurnt || bPlaceBoarded;
-	for (const FBCBuildingLamp& Lamp : Lamps)
+	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	bool bAnyGuest = false;
+	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
+		const FBCBuildingLamp& Lamp = Lamps[Index];
 		if (!Lamp.Light)
 		{
 			continue;
 		}
 		const bool bShutNow = bPlaceShut && (Lamp.Habit == EBCLampHabit::Shop || Lamp.Habit == EBCLampHabit::Bar);
-		const bool bOn = !bDead && !bShutNow && IsLampOn(Lamp.Habit, Hour, OpenHour, CloseHour, Lamp.bDark, Lamp.Shift);
+		const bool bGuest = GuestUntil.IsValidIndex(Index) && Now < GuestUntil[Index];
+		bAnyGuest |= bGuest;
+		const bool bOn = bGuest || (!bDead && !bShutNow && IsLampOn(Lamp.Habit, Hour, OpenHour, CloseHour, Lamp.bDark, Lamp.Shift));
 		if (Lamp.Light->GetVisibleFlag() != bOn)
 		{
 			Lamp.Light->SetVisibility(bOn);
@@ -292,11 +297,35 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 		{
 			continue;
 		}
-		bOn = bOn && !bDead;
+		bOn = (bOn && !bDead) || (bAnyGuest && Group == Glow);
 		if (bForce || GroupLit[Index] != bOn)
 		{
 			GroupLit[Index] = bOn;
 			SetGroupLight(Component, bOn);
+		}
+	}
+}
+
+void ABCBuildingPart::LightFor(const FVector& Guest)
+{
+	GuestUntil.SetNumZeroed(Lamps.Num());
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
+	{
+		UPointLightComponent* Light = Lamps[Index].Light;
+		if (!Light)
+		{
+			continue;
+		}
+		// This room and the next one, so that an open door does not lead into the dark. A lamp hangs above the head or stands on a table, on this storey.
+		const FVector To = Light->GetComponentLocation() - Guest;
+		if (To.SizeSquared2D() < FMath::Square(950.0) && To.Z > -150.0 && To.Z < 420.0)
+		{
+			GuestUntil[Index] = Now + 25.0;
+			if (!Light->GetVisibleFlag())
+			{
+				Light->SetVisibility(true);
+			}
 		}
 	}
 }

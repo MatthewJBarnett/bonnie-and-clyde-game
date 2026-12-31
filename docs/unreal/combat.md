@@ -90,7 +90,11 @@ Still open:
 - Every bullet and blow sends `HitReact`, also to people who take no damage (`SetDamageTakenScale` 0); the shooter gets the mark and the sound. An ordinary person falls at the first bullet in body or leg and gets up again; buckshot from under 7 m throws anybody over.
 - The dead are struck too (`TracePeople(..., bFallen)`) and are pushed. Orders and eyes still pass over them.
 - Without `DA_CombatVisuals` blood, dust, tracer, flash and sparks are plain coloured scraps instead of nothing. The own tracer is brighter and lasts at least 0.03 s.
-- Tests: `BC.Sandbox.ShootEveryone` (ten kinds of people at 5, 20 and 50 m, a tenth of a second) and `BC.Sandbox.ShootCrowd` (six passers-by of Grapevine, from the hip). Neither has run yet.
+- **At arm's length**: somebody under the mark less than 90 cm from the chest of the shooter was missed, because the bullet then flew parallel to the view, half a step beside them. Now it goes to them. Within 6 m whoever has the capsule in the line is hit in the body (`TraceNear`), whatever the bones say.
+- Two bullets in the body are enough up to about 22 m (52 of 100 each). After any bullet of a player nobody can shoot or run for 0.7 s.
+- `IsPersonInSight` tells the HUD whether a shot now would hit somebody.
+- Drawing and putting away send `Equip` (arm and sound). Everybody within 11 m who sees it reacts at once, clerks raise their hands, the marshal says "Put that gun away!" within a tenth of a second, and nobody sells to somebody with a gun in the hand. The mouse wheel does not draw a gun; keys that can do nothing say why.
+- Tests: `BC.Sandbox.ShootEveryone` (ten kinds of people, from the hip at 1, 2 and 5 m, aimed at 1, 2, 5, 20 and 50 m, a tenth of a second) and `BC.Sandbox.ShootCrowd` (six passers-by of Grapevine, from the hip). Neither has run yet.
 
 ## Test plan
 Two and six clients, `Net PktLag=100`, `Net PktLoss=2`.

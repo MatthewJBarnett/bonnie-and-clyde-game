@@ -274,6 +274,8 @@ private:
 	float ShockedUntil = 0.f;
 	float NextSale = 0.f;
 	void NoticeBump();
+	/** Nobody stands in a doorway like a post: whoever is pushed by a player takes a step aside. */
+	void MakeRoom();
 	float NextThreatRoll = 0.f;
 	FVector FrightPosition = FVector::ZeroVector;
 	FVector AlertPosition = FVector::ZeroVector;

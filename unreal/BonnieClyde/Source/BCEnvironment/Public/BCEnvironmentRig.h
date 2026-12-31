@@ -166,6 +166,9 @@ private:
 	double SkyNits = 0.0;
 	FLinearColor SunColour = FLinearColor::White;
 	double OutdoorEV = 15.0;
+	/** 1 while the camera is in a room, looked for five times a second. */
+	float Indoors = 0.f;
+	double NextRoofLook = 0.0;
 	/** The look of the country where the camera is. */
 	FBCPlaceLook PlaceNow;
 	bool bNewsreel = false;

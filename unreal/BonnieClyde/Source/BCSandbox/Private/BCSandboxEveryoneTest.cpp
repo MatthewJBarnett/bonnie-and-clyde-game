@@ -18,7 +18,7 @@
 #include "Tests/AutomationCommon.h"
 
 /**
- * "When I shot someone, nothing happened" (31 December). By key, one of each kind of person at 5, 20 and 50 m on the test map: every one has to show the hit within a tenth of a second.
+ * "When I shot someone, nothing happened" (31 December). By key, one of each kind of person on the test map, from the hip at 1, 2 and 5 m and aimed at 1, 2, 5, 20 and 50 m: every one has to show the hit within a tenth of a second.
  * The log says for each who, how far, after how many milliseconds. A bullet that misses is fired again, three times at the most.
  */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBCSandboxEveryoneTest, "BC.Sandbox.ShootEveryone", EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
@@ -135,10 +135,14 @@ bool FBCSandboxEveryoneTest::RunTest(const FString&)
 	};
 	for (const FKind& Kind : Kinds)
 	{
-		for (const float Away : { 500.f, 2000.f, 5000.f })
+		// Below zero: from the hip, as most people shoot first.
+		for (const float Way : { -100.f, -200.f, -500.f, 100.f, 200.f, 500.f, 2000.f, 5000.f })
 		{
-			Step(0., [this, State, &Kind, Away]
+			const float Away = FMath::Abs(Way);
+			const bool bHip = Way < 0.f;
+			Step(0., [this, State, &Kind, Away, bHip]
 			{
+				Key(EKeys::RightMouseButton, !bHip);
 				if (State->Target.IsValid()) { State->Target->Destroy(); }
 				State->Shown = State->Fired = -1.;
 				State->Tries = 0;
@@ -180,14 +184,15 @@ bool FBCSandboxEveryoneTest::RunTest(const FString&)
 				});
 				Step(0.05, [] { Key(EKeys::LeftMouseButton, false); });
 			}
-			Step(1.2, [this, State, &Kind, Away]
+			Step(1.2, [this, State, &Kind, Away, bHip]
 			{
 				const IBCCombatantInterface* Body = Arms(State->Target.Get());
 				const double Late = State->Shown < 0. ? -1. : State->Fired < 0. ? 0. : FMath::Max(0., State->Shown - State->Fired);
 				const bool bHurt = Kind.Taken <= 0.f || (Body && (Body->GetHealth() < State->Before || Body->GetCondition() != EBCCondition::Able));
-				const bool bGood = State->Shown >= 0. && Late < 0.1 && bHurt;
+				// At arm's length the first bullet has to do it.
+				const bool bGood = State->Shown >= 0. && Late < 0.1 && bHurt && (Away > 250.f || State->Tries <= 1);
 				++(bGood ? State->Good : State->Bad);
-				const FString Line = FString::Printf(TEXT("SHOOT %s at %.0f m: %s, %d shots, shown after %.0f ms, health %.0f to %.0f, %s"), Kind.Name, Away * 0.01f,
+				const FString Line = FString::Printf(TEXT("SHOOT %s at %.0f m %s: %s, %d shots, shown after %.0f ms, health %.0f to %.0f, %s"), Kind.Name, Away * 0.01f, bHip ? TEXT("from the hip") : TEXT("aimed"),
 					bGood ? TEXT("yes") : State->Fired < 0. && State->Shown < 0. ? TEXT("NO, the gun did not fire") : TEXT("NO"), State->Tries, Late * 1000., State->Before, Body ? Body->GetHealth() : -1.f,
 					Body ? *UEnum::GetValueAsString(Body->GetCondition()) : TEXT("gone"));
 				if (bGood) { AddInfo(Line); } else { AddError(Line); }

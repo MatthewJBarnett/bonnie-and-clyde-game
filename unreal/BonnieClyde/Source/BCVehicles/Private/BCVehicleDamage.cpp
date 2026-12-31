@@ -1016,7 +1016,9 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		if (IBCAIService* People = IBCAIService::Get(this))
 		{
 			TArray<APawn*> Made;
-			People->PromoteCrowdInRadius(Here + Velocity * 0.4, 260.f + Speed * 0.3f, 3, Made);
+			// For a car of the computer only whoever stands right before it: otherwise the traffic makes persons of the whole pavement, and there is no room left for the police.
+			const bool bPlayer = HasPlayer();
+			People->PromoteCrowdInRadius(Here + Velocity * 0.4, bPlayer ? 260.f + Speed * 0.3f : 200.f, bPlayer ? 3 : 1, Made);
 		}
 	}
 

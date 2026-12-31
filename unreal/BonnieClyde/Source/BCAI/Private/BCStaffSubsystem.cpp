@@ -226,7 +226,7 @@ void UBCStaffSubsystem::Tick(float DeltaTime)
 	}
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
 	// One person a frame at most.
-	if (Pending.Num() > 0 && People->HasRoom())
+	if (Pending.Num() > 0 && People->HasRoom(UBCPeopleSubsystem::Reserve))
 	{
 		FPending Item = Pending.Pop();
 		const FStaffed* Where = Staffed.Find(Item.Building);

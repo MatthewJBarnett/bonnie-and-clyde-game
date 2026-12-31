@@ -211,6 +211,7 @@ private:
 	float PreviousRate = 1.f;
 	float BlendSeconds = 0.24f;
 	float FromSeconds = 0.45f;
+	double LastFloorZ = 0.0;
 	float GaitSpeed = 150.f;
 	float GaitTurned = 0.f;
 	float FlinchLeft = 0.f;

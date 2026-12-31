@@ -19,10 +19,9 @@ unreal/BonnieClyde/Scripts/second_mac.sh
 Measured on an M5 Max with 5.9, first time, with the scripts as they were on 31 December: materials 91 s, all models 2,757 s, the town 312 s, people 215 times 3.9 s and then 215 times 11.6 s (56 minutes), Bonnie and Clyde last of all.
 Now, in this order (`FIRST` and `REST` in `Content/Python/build_all.py`):
 1. **What Grapevine needs:** materials, sky, about 520 of 2,040 models (worked out from the plan of the town), the ten players, one body of each kind and the people of Grapevine, cars, weapons, sounds, the voices of the first missions, the town.
-2. `Saved/BCImport/grapevine_ready` appears. `Play Grapevine.command` waits for it and starts the game; the rest is imported meanwhile.
-3. Everything else.
+2. Everything else.
 
-**Estimate, not measured: about 30 minutes until Grapevine can be played**, after the art has been fetched and the code compiled. The terminal says once a minute how far it is: "Before you can play, step 4 of 13. People: 21 of 45, about 6 minutes left".
+**Nobody plays before all of it is there** (changed on 31 December: the first demo was started beside the import, and most of it seemed broken; see "What half a copy looks like"). `Play Grapevine.command` starts the game only when `Scripts/complete.sh` finds nothing missing: every step ended, none failed, the assets of `Content/Data/complete.txt` exist, the program is newer than the code, and nothing is being built. Otherwise it says what is missing and about how long that takes, builds it, and then starts. The first page of the game checks the single assets of the same list and lets nobody into half a game. **Whoever renames an asset of that list changes the list too, or nobody can play.**
 
 Assets are written without a picture for the content browser (`UBCEditorLibrary::SaveQuietly`; that picture took about 0.3 s for every small material), about fifty at a time, and a person's mesh is changed and saved once instead of up to three times. A crash costs at most the last group of six people; whoever was finished before is never made again. Tried with stand-ins for Unreal: stopped at the 20th of 34 people, the next start makes 16 (18 were on the disk), the third none; one changed file, one person.
 
@@ -33,9 +32,49 @@ Assets are written without a picture for the content browser (`UBCEditorLibrary:
 **Not done:** several Unreal editors at the same time, each for a part of the people. It might take a third of the time with 64 GB of memory, but all people hang on one skeleton file, and two programs would write it. Rather hand the finished people over, below.
 
 ### Without typing: `Update and Play.command`
-Double-click it in the top folder: it fetches the version released for playing (the branch `play`, not `main`), builds what is new and starts Grapevine. `Play Grapevine.command` only plays. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
+Double-click it in the top folder: it fetches the version released for playing (the branch `play`, not `main`), builds what is new and starts Grapevine when all of it is there. `Play Grapevine.command` plays without looking for anything new. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
 A Mac whose copy is older than this file gets it once by pasting: `cd ~/bonnie-and-clyde-game && git fetch --depth 1 origin main && git checkout FETCH_HEAD -- "Update and Play.command"`.
 When a version does not compile on this Mac all the same (5.8 and 5.9 differ), everything goes back to the version that ran before, which is started at once; the errors are on the clipboard for Claude. That version is not tried again, only the next one. What went before is kept as `refs/play/before` and in `Saved/Before update`.
+
+**The game from before.** If it was complete, the update keeps a copy in `Saved/Old game` (copy-on-write, it takes room only for what the new version changes). It is started when the new version does not compile, cannot be made completely or crashes within five minutes. While something is being built, no game runs. If the game on this Mac was only half there, no copy is kept.
+
+**What the window can say, and what one does then:**
+| It says | To do |
+|---|---|
+| still building from last time; Unreal still imports | nothing, it waits. A window that was closed stopped nothing |
+| still making the large map and the app | wait, or press Return; the update goes on with it afterwards |
+| the game or Unreal is open | close it, or press Return when there is no such window |
+| could not reach GitHub; art did not arrive | check the internet, double-click again. After the lid was closed it tries again by itself first |
+| only .. GB left | make room |
+| this Mac still needs: .. | a click in Xcode or in the Epic Games Launcher, described there |
+| does not compile; not complete | Command + V in the chat with Claude |
+| no version has been released yet | the lead has to make the branch `play` |
+
+**From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 35 to 75 minutes** until the game starts. If the step for people never ended there, up to 55 more. Models that are imported and people that are dressed stay.
+`Update and Play.command` is not on a Mac that was set up from `main`: it needs the one line above, or Claude on that Mac.
+
+### What half a copy looks like
+Read in the code that was played on 31 December, step by step, when it has not run:
+| Step | In the game |
+|---|---|
+| materials, import_art | no material parameters, plain or missing things |
+| characters | the engine's own grey figure instead of the ten |
+| vehicles | no smoke, fire, skid marks or bullet holes on cars |
+| combat | guns without models; **no blood, smoke, holes** |
+| interaction | cubes instead of things to pick up |
+| ai | **townspeople are plain cylinders** without clothes or movement; they can be hit, but do not fall like bodies. Cars of the traffic are boxes |
+| life, brands, missions | no posters, signs and mission things, plain shapes instead |
+| audio | **silence** |
+| ui | nothing: the pictures are then read from `Content/Data/UI` |
+| stage, sandbox, world | nothing in Grapevine |
+
+| What the first player met | From the missing half? |
+|---|---|
+| shots without effect | partly: no blood, sound or falling body. The damage itself does not need the assets |
+| laggy | partly: import, compiling and shaders beside the game, perhaps two games |
+| no HUD, no ammunition, no keys | **no.** It is drawn without any asset |
+| people step aside, one passes through the car | **no.** Figures far away have no collision in any case, and somebody who is down or riding is not solid for cars |
+| stuck in the cell, talk without end | **no.** Both are code only |
 
 ### For the lead: moving `play`
 `play` is what people get. It points to a commit of `main` that has been **compiled on a Mac**, and from the day `Scripts/check_next.sh` works also one that has passed it. Best on both engines, 5.8 and 5.9, as long as both are in use.
@@ -64,7 +103,7 @@ Rehearsed on 31 December, 07:55 UTC, with `c39c569e` (main) and `bc6c246c` (next
 | fetch the new art, without the ten and the people | 2 to 10, by the line | the same |
 | compile the editor | 5 to 20 | 5 to 20 |
 | until Grapevine can be played | 15 to 25 | 15 to 25 |
-| the rest of the import, while one plays | 10 to 20 | the same |
+| the rest of the import, also before one can play | 10 to 20 | the same |
 | in addition when `art-cast` is new | 2 to 5, before one can play | the same |
 | in addition when `art-people` is new (204 people) | 25 to 55, a quarter of it before one can play | the same |
 | in addition when the logs of the old import are gone | up to 40: everybody is dressed again | more likely here, if the assets were made in several rounds |

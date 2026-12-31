@@ -54,6 +54,9 @@ namespace
 		{ TEXT("poem"), EBCMinigame::Poem },
 	};
 
+	/** For the test of the wires only. */
+	const bool bHotWireGame = false;
+
 	bool IsTable(EBCMinigame Game)
 	{
 		return Game == EBCMinigame::Poker || Game == EBCMinigame::Dice || Game == EBCMinigame::ArmWrestle;
@@ -219,6 +222,21 @@ AActor* UBCMinigameServiceComponent::StartMinigame(const FBCMinigameRequest& Ask
 	{
 		// The car they are sitting in.
 		Request.Target = Body->GetSeat().Vehicle;
+	}
+	if (Request.Game == EBCMinigame::HotWire && !bHotWireGame)
+	{
+		// Nobody understood the wires. Whoever asks for them, a job or a car, gets a running engine at once and no screen.
+		if (IBCVehicleInterface* Car = Cast<IBCVehicleInterface>(Request.Target.Get()))
+		{
+			Car->FinishHotWire(Leader, true);
+		}
+		FBCMinigameResult Easy;
+		Easy.Game = EBCMinigame::HotWire;
+		Easy.bFinished = true;
+		Easy.bSuccess = true;
+		Easy.Score = 1.f;
+		Done.ExecuteIfBound(Easy);
+		return nullptr;
 	}
 
 	FTransform Place = Request.Transform;

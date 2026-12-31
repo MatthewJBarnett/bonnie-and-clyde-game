@@ -71,6 +71,10 @@ private:
 	FVector2D HitLean = FVector2D::ZeroVector;
 	FVector2D HitSpeed = FVector2D::ZeroVector;
 	FVector LastVelocity = FVector::ZeroVector;
+	double LastFloorZ = 0.0;
+	bool bFloorKnown = false;
+	/** Seconds without ground: down from a porch is a step, not a fall. */
+	float FallFor = 0.f;
 	FName FootSurface[2];
 	int32 SeenSteps[2] = { 0, 0 };
 	TWeakObjectPtr<AActor> CuriousAbout;

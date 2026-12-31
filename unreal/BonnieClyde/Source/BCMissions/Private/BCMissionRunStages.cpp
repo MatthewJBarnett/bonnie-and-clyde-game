@@ -2187,9 +2187,9 @@ void ABCMissionRun::StartGame(const FBCStageDef& Stage)
 	{
 		GameSession = Session;
 	}
-	else if (!Session)
+	else if (!Session && GameState == 1)
 	{
-		GameState = 3;
+		GameState = 3; // no game and no answer
 	}
 }
 

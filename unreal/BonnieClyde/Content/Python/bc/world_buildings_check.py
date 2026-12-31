@@ -15,11 +15,13 @@ if __package__ in (None, ''):
     import world_buildings_design as design_
     import world_buildings_lots as lots_
     import world_buildings_plan as plan_
+    import world_buildings_furnish as furnish_
 else:
     from . import world_buildings_compile as compile_
     from . import world_buildings_design as design_
     from . import world_buildings_lots as lots_
     from . import world_buildings_plan as plan_
+    from . import world_buildings_furnish as furnish_
 
 # What a place must offer to the systems that use it.
 NEEDS = {'bank': ('counter', 'register', 'safe', 'guard', 'phone', 'hostage'), 'store': ('counter', 'register'), 'cafe': ('counter', 'register', 'seat', 'stove'), 'police': ('guard', 'bed', 'phone', 'loot'), 'hotel': ('counter', 'register', 'bed', 'phone'), 'safehouse': ('bed', 'stash', 'stove'), 'speakeasy': ('counter', 'register', 'seat'),
@@ -134,6 +136,11 @@ def check(data):
         lost = [r.id for r in b.plan.rooms if r.kind != 'solid' and r.id not in seen]
         if lost:
             errors.append('%s: rooms that cannot be reached: %s' % (b.id, lost))
+        for r in b.plan.rooms if b.enter else ():
+            # Whoever comes in turns on the light (ABCBuildingPart::LightFor); so every room needs lamps that are strong enough and reach its walls.
+            lm = sum(l['lm'] for l in b.lights if l.get('room') == r.id)
+            if r.kind != 'solid' and lm < furnish_.LUX * 0.97 * 1.2 * (r.w * r.d + r.w * r.h + r.d * r.h):
+                errors.append('%s: dark room %s, %d lumens' % (b.id, r.id, lm))
         for room, flaw in b.flaws:
             errors.append('%s: %s blocks %s' % (b.id, room, flaw))
         if b.enter and not b.markers and b.spec.get('use') not in ('shed', 'privy'):

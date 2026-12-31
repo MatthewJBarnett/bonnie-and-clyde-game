@@ -1969,15 +1969,10 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	}
 
 	Hud.bOnPerson = false;
-	if (Hud.bAiming && !Hud.bHolstered)
+	if (const IBCCombatantInterface* Mine = Hud.bHolstered ? nullptr : IBCCombatantInterface::Get(Person))
 	{
-		FCollisionQueryParams Query(SCENE_QUERY_STAT(BCCross), false, Person);
-		FHitResult Under;
-		if (World->LineTraceSingleByChannel(Under, ViewPlace, ViewPlace + View.Vector() * 12000.0, BCCollision::Weapon, Query))
-		{
-			const IBCCombatantInterface* Them = IBCCombatantInterface::Get(Under.GetActor());
-			Hud.bOnPerson = Them && Them->GetCondition() == EBCCondition::Able;
-		}
+		// Combat knows it as the bullet flies. A line from the camera needs a physics asset and does not see passers-by who are only figures.
+		Hud.bOnPerson = Mine->IsPersonInSight();
 	}
 
 	const APlayerState* State = GetLocalState();

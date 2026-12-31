@@ -12,8 +12,11 @@
 #include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -353,6 +356,7 @@ void UBCBuildingSubsystem::Look()
 	{
 		return;
 	}
+	LightRooms();
 	const float Hour = GetHour();
 	const int32 Count = FMath::DivideAndRoundUp(Parts.Num(), GLookSteps);
 	for (int32 Step = 0; Step < Count; ++Step)
@@ -366,6 +370,37 @@ void UBCBuildingSubsystem::Look()
 	if (LookStep == 0)
 	{
 		BudgetShadows();
+	}
+}
+
+void UBCBuildingSubsystem::LightRooms()
+{
+	const AGameStateBase* State = GetWorld()->GetGameState();
+	if (!State)
+	{
+		return;
+	}
+	for (const APlayerState* Player : State->PlayerArray)
+	{
+		const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+		if (!Pawn)
+		{
+			continue;
+		}
+		const FVector Where = Pawn->GetActorLocation();
+		const FBCBuildingInfo* Info = GetBuildingAt(Where);
+		const TArray<TWeakObjectPtr<ABCBuildingPart>>* Lit = Info ? LitParts.Find(Info->Id) : nullptr;
+		if (!Lit)
+		{
+			continue;
+		}
+		for (const TWeakObjectPtr<ABCBuildingPart>& Part : *Lit)
+		{
+			if (Part.IsValid())
+			{
+				Part->LightFor(Where);
+			}
+		}
 	}
 }
 
@@ -602,6 +637,10 @@ bool UBCBuildingSubsystem::IsShutForCustomers(FName BuildingId) const
 void UBCBuildingSubsystem::AddPart(ABCBuildingPart* Part)
 {
 	Parts.AddUnique(Part);
+	if (!Part->BuildingId.IsNone() && Part->GetLamps().Num() > 0)
+	{
+		LitParts.FindOrAdd(Part->BuildingId).AddUnique(Part);
+	}
 	FNearSet Near;
 	TInlineComponentArray<UInstancedStaticMeshComponent*> Pieces(Part);
 	for (UInstancedStaticMeshComponent* Piece : Pieces)
@@ -628,6 +667,10 @@ void UBCBuildingSubsystem::AddPart(ABCBuildingPart* Part)
 void UBCBuildingSubsystem::RemovePart(ABCBuildingPart* Part)
 {
 	Parts.RemoveSwap(Part);
+	if (TArray<TWeakObjectPtr<ABCBuildingPart>>* Lit = LitParts.Find(Part->BuildingId))
+	{
+		Lit->RemoveAllSwap([Part](const TWeakObjectPtr<ABCBuildingPart>& Other) { return !Other.IsValid() || Other.Get() == Part; });
+	}
 	NearSets.RemoveAllSwap([Part](const FNearSet& Set) { return !Set.Part.IsValid() || Set.Part.Get() == Part; });
 }
 
@@ -1012,4 +1055,67 @@ bool UBCBuildingSubsystem::ImportSave(const FString& Text)
 		}
 	}
 	return true;
+}
+
+// ---------------------------------------------------------------- a test for every room
+namespace BCRoomLight
+{
+	/** Lux on the darkest of four walls, straight from the lamps; what walls and ceiling send back comes on top. Below this a room is dark. */
+	constexpr double LeastLux = 2.0;
+
+	/** BC.Rooms.Light [town]: a guest in every room of the houses that are loaded, one after another. Only the lamps count, as at midnight. */
+	static void Measure(const TArray<FString>& Args, UWorld* World)
+	{
+		const UBCBuildingService* Service = World ? UBCBuildingService::Get(World) : nullptr;
+		if (!Service)
+		{
+			return;
+		}
+		int32 Rooms = 0;
+		int32 Dark = 0;
+		for (TActorIterator<ABCBuildingPart> It(World); It; ++It)
+		{
+			ABCBuildingPart* Part = *It;
+			const FBCBuildingInfo* Info = Part->GetLamps().Num() > 0 && !Part->BuildingId.IsNone() ? Service->FindBuilding(Part->BuildingId) : nullptr;
+			if (!Info || (Args.Num() > 0 && Info->Town != FName(*Args[0])))
+			{
+				continue;
+			}
+			for (const FBCBuildingRoom& Room : Info->Rooms)
+			{
+				const FVector Middle = Room.Bounds.GetCenter();
+				const FVector Half = Room.Bounds.GetExtent();
+				const double Floor = Room.Bounds.Min.Z;
+				Part->LightFor(Info->Transform.TransformPosition(FVector(Middle.X, Middle.Y, Floor + 95.0)));
+				double Least = TNumericLimits<double>::Max();
+				for (const FVector& Side : { FVector(Half.X - 30.0, 0.0, 0.0), FVector(30.0 - Half.X, 0.0, 0.0), FVector(0.0, Half.Y - 30.0, 0.0), FVector(0.0, 30.0 - Half.Y, 0.0) })
+				{
+					const FVector Point = Info->Transform.TransformPosition(FVector(Middle.X + Side.X, Middle.Y + Side.Y, Floor + 150.0));
+					double Lux = 0.0;
+					for (const FBCBuildingLamp& Lamp : Part->GetLamps())
+					{
+						const FVector From = Lamp.Light ? Lamp.Light->GetComponentLocation() : Point;
+						const double Away = FVector::Dist(From, Point);
+						// In building space, because the fixture itself is in the way of a line.
+						const FVector Local = Info->Transform.InverseTransformPosition(From);
+						if (Lamp.Light && Lamp.Light->GetVisibleFlag() && Away < Lamp.Light->AttenuationRadius && Room.Bounds.ExpandBy(10.0).IsInside(Local))
+						{
+							const double Edge = FMath::Square(FMath::Clamp(1.0 - FMath::Pow(Away / Lamp.Light->AttenuationRadius, 4.0), 0.0, 1.0));
+							Lux += Lamp.Light->Intensity / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
+						}
+					}
+					Least = FMath::Min(Least, Lux);
+				}
+				++Rooms;
+				if (Least < LeastLux)
+				{
+					++Dark;
+					UE_LOG(LogBC, Warning, TEXT("ROOMS NO %s %s (%s): %.1f lux on the darkest wall, wanted %.1f"), *Info->Id.ToString(), *Room.Id.ToString(), *Room.Kind.ToString(), Least, LeastLux);
+				}
+			}
+		}
+		UE_LOG(LogBC, Display, TEXT("ROOMS result: %d of %d rooms are dark"), Dark, Rooms);
+	}
+
+	static FAutoConsoleCommandWithWorldAndArgs Command(TEXT("BC.Rooms.Light"), TEXT("BC.Rooms.Light [town]: somebody goes into every room that is loaded; which ones stay dark? Writes ROOMS result into the log."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Measure));
 }

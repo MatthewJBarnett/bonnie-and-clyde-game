@@ -75,7 +75,9 @@ public:
 	// Server.
 	ABCNPCCharacter* Spawn(const FBCAISpawn& Spawn);
 	ABCNPCCharacter* SpawnFromCrowd(const FBCAISpawn& Spawn, int32 CrowdPerson, const FVector& Velocity);
-	bool HasRoom() const;
+	/** Spare: so many places have to stay free, for the police and for those who drive. Whoever is only there to fill a street asks with Reserve. */
+	bool HasRoom(int32 Spare = 0) const;
+	static constexpr int32 Reserve = 12;
 	/** Any machine. Clothes, clips and cars are in memory: whoever is made before that waits for the disk, and the picture with them. At most a few seconds after the start. */
 	bool IsDressed() const;
 	int32 CountFromCrowd() const;

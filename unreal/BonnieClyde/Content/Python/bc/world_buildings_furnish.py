@@ -52,6 +52,8 @@ ROOM_LAMP = dict(shop='schoolhouse100', cafe='fan60', bar='pendant75', banking='
                  garage='work200', warehouse='work200', work='work200', nave='schoolhouse100', court='globe150', waiting='globe150', ward='schoolhouse100', gym='work200', casino='pendant75', stage='stage', barn='oil', stable='oil',
                  cellar='bulb40', storage='bulb40', back='bulb40', store='bulb40', hall='bulb40', landing='bulb40', stair='bulb40', bath='bulb40', wc='bulb40', cell='bulb40', cellblock='bulb60', guard='pendant75', teller='pendant75', vault='bulb60',
                  press='work200', records='bulb60', armoury='bulb60', hidden='oil', tunnel='bulb40', dressing='bulb60', bunk='bulb60', booth='bulb40', floor='schoolhouse100', auditorium='schoolhouse100', surgery='globe150', library='table40')
+# The darkest a room may be when somebody is in it: mean over all its surfaces, and straight from the lamps on the darkest wall (BC.Rooms.Light measures 2.0 of it in the game).
+LUX, WALL_LUX = 9.0, 3.0
 # Side walls in building space: yaw of something that stands with its back to the wall.
 FACING = {'b': 0.0, 'l': 90.0, 'f': 180.0, 'r': 270.0}
 
@@ -288,6 +290,22 @@ class Furnisher:
                         age = abs(math.sin(l['x'] * 12.9898 + l['y'] * 78.233 + self.room.h * 3.7) * 43758.5453) % 1.0
                         l['lm'] = round(l['lm'] * (0.04 if age < 0.11 and nx * ny > 3 else 0.55 + 0.55 * age))
                         l['k'] = round(l['k'] - 160 * (1 - age))
+
+    def bright(self):
+        """No room darker than LUX on average over its walls, floor and ceiling, and the light of its lamps reaches every corner. A lamp of paraffin with a mantle gives as much as a bulb of 60 watts."""
+        w, d, h = self.y1 - self.y0, self.x1 - self.x0, self.room.h
+        # Pale walls send four tenths of the light back.
+        need = LUX * 2 * (w * d + w * h + d * h) * 0.6
+        have = sum(l['lm'] for l in self.lights)
+        # The darkest wall gets light straight from a lamp.
+        ends = [(self.x0 + 0.3, (self.y0 + self.y1) / 2), (self.x1 - 0.3, (self.y0 + self.y1) / 2), ((self.x0 + self.x1) / 2, self.y0 + 0.3), ((self.x0 + self.x1) / 2, self.y1 - 0.3)]
+        for l in self.lights:
+            far = max(math.hypot(x - l['x'], y - l['y'], h) for x in (self.x0, self.x1) for y in (self.y0, self.y1))
+            l['r'] = round(max(l['r'], far * (1.25 if len(self.lights) == 1 else 0.8)), 1)
+        least = min(sum(l['lm'] / (4 * math.pi) / max(0.25, (x - l['x']) ** 2 + (y - l['y']) ** 2 + (1.5 - l['z']) ** 2) for l in self.lights) for x, y in ends)
+        more = max(1.0, need / have, WALL_LUX / least)
+        for l in self.lights if more > 1 else ():
+            l['lm'] = round(l['lm'] * more)
 
     # --- walk test -----------------------------------------------------------------------------------------------------
     def walkable(self):
@@ -1196,6 +1214,7 @@ def furnish(plan, room, rnd, power=True, wear=0.3):
     if not f.lights:
         f.lamps(ROOM_LAMP.get(room.kind, 'bulb60'))
     gone = f.settle()
+    f.bright()
     f.cover()
     lost = {i for k, i in f.flaws() if k == 'mark' and f.marks[i]['t'] == 'cover'}
     f.marks = [m for i, m in enumerate(f.marks) if i not in lost]

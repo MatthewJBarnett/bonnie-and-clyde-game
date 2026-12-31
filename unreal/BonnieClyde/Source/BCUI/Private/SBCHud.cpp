@@ -243,11 +243,13 @@ void SBCInstruments::PaintReticle(FBCPainter& P, const FVector2f& Size) const
 	const FBCHudData& Hud = Owner->GetHud();
 	const FVector2f C = Size * 0.5f;
 	const float Kind = Owner->GetSetting(TEXT("hud.reticle"), 1.f);
-	if (Hud.bAiming && !Hud.bHolstered && Kind > 0.5f && Hud.Condition == EBCCondition::Able)
+	const bool bGun = !Hud.bHolstered && !Hud.Weapon.IsNone() && BCWeapons::HasRounds(Hud.Weapon) && Hud.Condition == EBCCondition::Able;
+	if (bGun && Kind > 0.5f)
 	{
 		const FLinearColor Line = Hud.bOnPerson ? FLinearColor(0.95f, 0.22f, 0.08f, 0.95f) : FLinearColor(0.95f, 0.90f, 0.78f, 0.92f);
-		if (Kind > 1.5f)
+		if (Kind > 1.5f || !Hud.bAiming)
 		{
+			// A dot as soon as a gun is in the hand: from the hip the shot goes there too.
 			P.Box(C - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), Shade);
 			P.Box(C - FVector2f(2.f, 2.f), FVector2f(4.f, 4.f), Line);
 		}

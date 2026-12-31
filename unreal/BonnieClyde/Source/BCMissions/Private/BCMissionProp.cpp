@@ -1,6 +1,7 @@
 #include "BCMissionProp.h"
 
 #include "BCCollision.h"
+#include "BCLog.h"
 #include "BCMissionRun.h"
 #include "BCMissionSettings.h"
 #include "BCMissionWorld.h"

@@ -126,7 +126,13 @@ private:
 	float Level = 0.f;
 	float Heat = 0.f;
 	float Cooling = 0.f;
-	float CalmFor = 25.f;
+	/** Seconds until the next calm piece, or until this one ends. The town is heard first. */
+	float CalmFor = 240.f;
+	/** What a job asks for, and since when: calm pieces and tension play once and make room again. */
+	FName Asked;
+	float AskedFor = 0.f;
+	/** Seconds since a policeman saw the player or somebody shot. */
+	float Unseen = 1000.f;
 };
 
 /** Sounds of the world component, and what the stations play. */

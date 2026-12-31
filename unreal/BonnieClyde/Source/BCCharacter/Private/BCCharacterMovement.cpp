@@ -493,6 +493,11 @@ void UBCCharacterMovement::UpdateCharacterStateBeforeMovement(float DeltaSeconds
 	bUseControllerDesiredRotation = bFaceView;
 	const float TurnRate = FMath::RadiansToDegrees(Style.Turn);
 	RotationRate.Yaw = bFaceView ? 720.f : TurnRate * FMath::GetMappedRangeValueClamped(FVector2D(100.0, 600.0), FVector2D(1.0, 0.5), Velocity.Size2D());
+	if (!bFaceView && Velocity.Size2D() < 280.f && Acceleration.SizeSquared2D() > 1.f && FVector::DotProduct(Acceleration.GetSafeNormal2D(), UpdatedComponent->GetForwardVector()) < 0.4)
+	{
+		// They are at a run after a quarter of a second. Round on the heel as fast as that, or they would run the first metre backwards.
+		RotationRate.Yaw = TurnRate * 1.7f;
+	}
 
 	if (!bAble)
 	{

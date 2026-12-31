@@ -1819,6 +1819,8 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 	// Slopes and stairs: the lower foot decides how far the hips go down.
 	const float Lowest = FMath::Clamp(FMath::Min(Frame->FootOffset[0], Frame->FootOffset[1]), -38.f, 0.f);
 	const float Dip = Frame->LandDip * 26.f;
+	HipDrop = FMath::Clamp(HipDrop - (Frame->StepSum - StepSeen), -40.f, 14.f);
+	StepSeen = Frame->StepSum;
 	HipDrop = Ease(HipDrop, Lowest * FootWeight, Frame->DeltaTime, 12.f);
 	// The leg that was hit gives way.
 	const float Gives = Frame->PainPart == 3 ? FMath::SmoothStep(0.f, 1.f, Frame->Pain) : 0.f;

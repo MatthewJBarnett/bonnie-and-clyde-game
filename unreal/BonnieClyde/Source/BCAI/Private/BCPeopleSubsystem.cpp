@@ -408,13 +408,22 @@ int32 UBCPeopleSubsystem::CountFromCrowdNear(const FVector& Position, float Radi
 	return Count;
 }
 
-bool UBCPeopleSubsystem::HasRoom() const
+bool UBCPeopleSubsystem::HasRoom(int32 Spare) const
 {
 	const UBCAISettings& Settings = UBCAISettings::Get();
 	const AGameStateBase* Game = GetWorld()->GetGameState();
 	const int32 Friends = Game ? FMath::Max(0, Game->PlayerArray.Num() - 1) : 0;
 	const int32 Most = FMath::Min(Settings.CharactersTotal, Settings.CharactersAlone + Friends * Settings.CharactersPerFriend);
-	return IsDressed() && People.Num() < Most;
+	if (People.Num() >= Most)
+	{
+		static double NextWord = 0.0;
+		if (FPlatformTime::Seconds() > NextWord)
+		{
+			NextWord = FPlatformTime::Seconds() + 10.0;
+			UE_LOG(LogBCAI, Log, TEXT("People: all %d places are taken, somebody was refused"), Most);
+		}
+	}
+	return IsDressed() && People.Num() < Most - Spare;
 }
 
 bool UBCPeopleSubsystem::IsDressed() const

@@ -1369,7 +1369,7 @@ void UBCCrowdSubsystem::UpdatePromotions()
 		int32 Spawned = 0;
 		for (const int32 Person : Near)
 		{
-			if (Mine >= Share || Total >= Settings.PromotedTotal || Spawned >= 1 || !People->HasRoom())
+			if (Mine >= Share || Total >= Settings.PromotedTotal || Spawned >= 1 || !People->HasRoom(UBCPeopleSubsystem::Reserve))
 			{
 				break;
 			}

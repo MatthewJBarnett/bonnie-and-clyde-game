@@ -28,11 +28,13 @@ FName FBCAudioMusic::Choose(UBCAudioSubsystem& Audio, float DeltaTime)
 
 	// State first: somebody who joins in the middle of a mission gets its music too. The event only changes it sooner
 	FName FromMission = Mission;
+	bool bScene = false;
 	if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(&Audio))
 	{
 		FBCMissionView View;
 		if (Me && Missions->GetMissionView(Me, View))
 		{
+			bScene = View.bInCutscene;
 			Audio.SetMixState(EBCMixState::Cutscene, TEXT("mission"), View.bInCutscene);
 			if (!View.Music.IsNone() && View.Music != TEXT("none"))
 			{
@@ -50,7 +52,11 @@ FName FBCAudioMusic::Choose(UBCAudioSubsystem& Audio, float DeltaTime)
 	{
 		return Local == TEXT("silence") ? FName() : Local;
 	}
-	if (!FromMission.IsNone())
+	AskedFor = FromMission == Asked ? AskedFor + DeltaTime : 0.f;
+	Asked = FromMission;
+	// A job used to have music from its first to its last step. Outside of scenes, chases and shootouts a piece now has 45 seconds.
+	const bool bGoesOn = bScene || IsHot(FromMission) || AskedFor < 45.f;
+	if (!FromMission.IsNone() && bGoesOn)
 	{
 		return FromMission == TEXT("silence") ? FName() : FromMission;
 	}
@@ -63,6 +69,19 @@ FName FBCAudioMusic::Choose(UBCAudioSubsystem& Audio, float DeltaTime)
 	if (Body && Body->GetCondition() == EBCCondition::Down)
 	{
 		return TEXT("tension");
+	}
+	const IBCLawPlayerInterface* Mine = Me ? IBCLawPlayerInterface::Get(Me) : nullptr;
+	Unseen = Guns > 0.5f || (Mine && Mine->IsSeen()) ? 0.f : Unseen + DeltaTime;
+	if (Stars >= 1.f && Unseen > 12.f)
+	{
+		// Wanted, but nobody is behind them: no music, so that they hear the police come.
+		Calm = NAME_None;
+		CalmFor = FMath::Max(CalmFor, 120.f);
+		return NAME_None;
+	}
+	if (!FromMission.IsNone())
+	{
+		return NAME_None;
 	}
 	if (Stars >= 1.f)
 	{
@@ -95,7 +114,7 @@ FName FBCAudioMusic::Choose(UBCAudioSubsystem& Audio, float DeltaTime)
 			const float Dice = FMath::FRand();
 			Calm = Space.Town == TEXT("boise_city") || Audio.GetWeather().Dust > 0.3f ? FName(TEXT("sorrow")) : Audio.IsNight() ? (Dice < 0.75f ? FName(TEXT("blues")) : FName(TEXT("romance"))) : Space.Town == TEXT("dallas") && Dice < 0.6f ? FName(TEXT("town")) : FName(TEXT("explore"));
 			const FBCSoundEntry* Entry = Audio.Find(FName(*(TEXT("mus_") + Calm.ToString())));
-			CalmFor = Entry ? FMath::Max(40.f, Entry->Seconds * (Dice < 0.5f ? 1.f : 2.f) - 4.f) : 60.f;
+			CalmFor = Entry ? FMath::Max(40.f, Entry->Seconds - 4.f) : 60.f;
 		}
 	}
 	return Calm;

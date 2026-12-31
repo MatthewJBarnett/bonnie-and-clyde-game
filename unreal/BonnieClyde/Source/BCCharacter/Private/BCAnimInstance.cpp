@@ -165,6 +165,8 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.bMoving = F.Speed > 12.f;
 	FindStop(*Person, Change, DeltaSeconds);
 
+	FallFor = !Seat.Vehicle && Movement.IsFalling() ? FallFor + DeltaSeconds : 0.f;
+
 	// Mode
 	EBCPoseMode Mode = EBCPoseMode::Ground;
 	if (Seat.Vehicle)
@@ -183,7 +185,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		case EBCMoveMode::Traverse: Mode = EBCPoseMode::Traverse; break;
 		case EBCMoveMode::Ladder: Mode = EBCPoseMode::Ladder; break;
 		case EBCMoveMode::Swim: Mode = EBCPoseMode::Swim; break;
-		default: Mode = Movement.IsFalling() ? EBCPoseMode::Air : EBCPoseMode::Ground; break;
+		default: Mode = Movement.IsFalling() && (FallFor > 0.14f || Velocity.Z > 60.0 || Velocity.Z < -330.0) ? EBCPoseMode::Air : EBCPoseMode::Ground; break;
 		}
 	}
 	F.Mode = Mode;
@@ -269,6 +271,20 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	// Recoil has no clip of its own, so whatever plays moves the arms.
 	F.bClipHands = IsAnyMontagePlaying();
 	FindIdle(*Person, DeltaSeconds);
+
+	// A kerb or a stair lifts the capsule within one frame. A slope does it little by little, and that is left alone.
+	const double FloorNow = ToWorld.GetLocation().Z;
+	const double Rise = FloorNow - LastFloorZ;
+	if (bFloorKnown && F.Mode == EBCPoseMode::Ground && !Movement.IsFalling() && FMath::Abs(Rise) > F.Speed * DeltaSeconds * 0.9 + 1.5 && FMath::Abs(Rise) < 46.0)
+	{
+		F.StepSum += static_cast<float>(Rise);
+		for (float& Offset : F.FootOffset)
+		{
+			Offset = FMath::Clamp(Offset - static_cast<float>(Rise), -45.f, 45.f);
+		}
+	}
+	LastFloorZ = FloorNow;
+	bFloorKnown = F.Mode == EBCPoseMode::Ground;
 	TraceFeet(*Person, DeltaSeconds);
 	FindWeapon(*Person);
 	WatchGears(*Person, DeltaSeconds);

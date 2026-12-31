@@ -224,6 +224,9 @@ def furnish(b):
         for m in marks:
             m['id'] = '%s_%d' % (m['t'], sum(k['t'] == m['t'] for k in keep) + 1)
             keep.append(m)
+        if b.spec.get('boarded'):
+            for l in lights:
+                l['dark'] = True
         b.lights += lights
         b.removed += [(room.id, g) for g in gone]
         b.flaws += [(room.id, f) for f in flaws]

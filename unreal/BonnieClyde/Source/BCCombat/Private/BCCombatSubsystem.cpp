@@ -417,7 +417,8 @@ bool UBCCombatSubsystem::TraceNear(const FVector& Start, const FVector& End, flo
 		UBCCombatComponent* Person = Weak.Get();
 		const ACharacter* Body = Person ? Cast<ACharacter>(Person->GetOwner()) : nullptr;
 		const EBCCondition Condition = Person ? Person->GetCondition() : EBCCondition::Dead;
-		if (!Body || Ignore.Contains(Body) || Person->IsInCar() || (Condition != EBCCondition::Able && Condition != EBCCondition::Surrendered))
+		// Friends are hit only when the bullet really meets them: the gun must not turn to a partner who stands beside the mark.
+		if (!Body || Ignore.Contains(Body) || Person->IsInCar() || Person->IsPlayerSide() || (Condition != EBCCondition::Able && Condition != EBCCondition::Surrendered))
 		{
 			continue;
 		}

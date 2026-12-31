@@ -128,7 +128,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Chat") float ChatFloor = 0.35f;
 
 	/** Seconds of quiet between two calm pieces, least and most. */
-	UPROPERTY(Config, EditAnywhere, Category = "Music") FVector2D MusicSilence = FVector2D(70.0, 170.0);
+	UPROPERTY(Config, EditAnywhere, Category = "Music") FVector2D MusicSilence = FVector2D(480.0, 900.0);
 	/** Murmur when there is no recording of a line. */
 	UPROPERTY(Config, EditAnywhere, Category = "Voices") bool bMurmur = true;
 };

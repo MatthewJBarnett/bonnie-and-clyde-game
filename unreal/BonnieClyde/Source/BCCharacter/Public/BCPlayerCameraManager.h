@@ -65,6 +65,8 @@ private:
 	float Side = 1.f;
 
 	FVector Pivot = FVector::ZeroVector;
+	/** Height of the feet as the eyes in the head take it. */
+	double FeetZ = 0.0;
 	float PivotHeight = 62.f;
 	float SideNow = 42.f;
 	float DistanceNow = 335.f;

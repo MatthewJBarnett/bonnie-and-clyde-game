@@ -609,6 +609,7 @@ bool UBCBrainComponent::FindWall()
 
 void UBCBrainComponent::NoticeBump()
 {
+	MakeRoom();
 	if (Now() < NextGrumble || bCommanded || !IsCalm() || Person->GetRide() || (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk))
 	{
 		return;
@@ -623,6 +624,46 @@ void UBCBrainComponent::NoticeBump()
 	if (Way.SizeSquared2D() < FMath::Square(84.0) && FMath::Abs(Way.Z) < 90.0 && FVector::DotProduct(Player.Velocity, Way.GetSafeNormal2D()) > 60.0 && Say(TEXT("bump")))
 	{
 		NextGrumble = Now() + FMath::FRandRange(20.f, 40.f);
+	}
+}
+
+void UBCBrainComponent::MakeRoom()
+{
+	if (Now() < DodgeUntil + 0.4f || bCommanded || !IsCalm() || bOnChair || RiseAge >= 0.f || Person->GetRide() || Person->GetHeldBy() || Person->GetCharacterMovement()->MovementMode != MOVE_Walking)
+	{
+		return;
+	}
+	FBCAIPlayer Player;
+	if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) || Player.Vehicle)
+	{
+		return;
+	}
+	// Who is stopped by a body has no speed, only the wish to go on.
+	const ACharacter* Pusher = Cast<ACharacter>(Player.Character);
+	const UCharacterMovementComponent* Legs = Pusher ? Pusher->GetCharacterMovement() : nullptr;
+	const FVector Here = Person->GetActorLocation();
+	const FVector Way = Here - Player.Position;
+	const FVector Wish = Legs ? Legs->GetCurrentAcceleration().GetSafeNormal2D() : FVector::ZeroVector;
+	if (Way.SizeSquared2D() > FMath::Square(86.0) || FMath::Abs(Way.Z) > 90.0 || FVector::DotProduct(Wish, Way.GetSafeNormal2D()) < 0.55)
+	{
+		return;
+	}
+	// A step to the side on which they already are; where a wall is, to the other; in a doorway back through it.
+	const FVector Side(-Wish.Y, Wish.X, 0.0);
+	const double Sign = FVector::DotProduct(Way, Side) >= 0.0 ? 1.0 : -1.0;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCMakeRoom), false, Person.Get());
+	for (const FVector& Where : { Side * Sign, Side * -Sign, Wish })
+	{
+		FHitResult Hit;
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Here, Here + Where * 105.0, ECC_Pawn, Params))
+		{
+			DodgeDirection = Where;
+			DodgeSpeed = 140.f;
+			DodgeFrom = 0.f;
+			bDives = false;
+			DodgeUntil = Now() + 0.6f;
+			return;
+		}
 	}
 }
 

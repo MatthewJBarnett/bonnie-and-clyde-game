@@ -114,6 +114,11 @@ public:
 
 	/** Every machine with a screen: switches lamps and windows for this hour. Cheap when nothing changes. */
 	void ApplyHour(float Hour, float OpenHour, float CloseHour, bool bForce);
+	/**
+	 * Every machine with a screen: a player is in this house, here. Whoever comes in turns on the light, or lights the lantern, at any hour, also where nobody lives any more:
+	 * the lamps round them burn at once and for a while after they have gone.
+	 */
+	void LightFor(const FVector& Guest);
 	/** Every machine: what the place has been through. */
 	void ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt);
 	const TArray<FBCBuildingLamp>& GetLamps() const { return Lamps; }
@@ -138,6 +143,8 @@ private:
 	TArray<FName> GroupNames;
 	/** 0 to 3 for the fake rooms lit0 to lit3, -1 for other groups. */
 	TArray<int8> GroupRooms;
+	/** World seconds until which each lamp burns because a player is or was near it. Same order as Lamps. */
+	TArray<double> GuestUntil;
 	bool bPlaceShut = false;
 	bool bPlaceBurnt = false;
 	bool bPlaceBoarded = false;

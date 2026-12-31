@@ -807,6 +807,42 @@ def net_below(plan, heights, spawn):
     actor.set_actor_scale3d(unreal.Vector(size[0], size[1], 1))
 
 
+def rim(plan, heights):
+    """Where the ground of this small map ends: boxes as (middle x, y, z, size x, y, z), centimetres. Roads and fields go on by the map, but there is nothing under them: whoever drove on fell
+    past the edge and saw the whole town from below, without a wall or a roof."""
+    tiles, inside, thick, out = set(plan.tiles), 4, 1.0, []
+    for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        # Neighbours in a line become one wall.
+        open_ = sorted((t for t in tiles if (t[0] + step * TILE * (axis == 0), t[1] + step * TILE * (axis == 1)) not in tiles), key=lambda t: (t[axis], t[1 - axis]))
+        runs = []
+        for t in open_:
+            if runs and runs[-1][-1][axis] == t[axis] and runs[-1][-1][1 - axis] + TILE == t[1 - axis]:
+                runs[-1].append(t)
+            else:
+                runs.append([t])
+        for run in runs:
+            across = run[0][axis] + (TILE - inside if step > 0 else inside)
+            begin, end = run[0][1 - axis], run[-1][1 - axis] + TILE
+            spots = [heights.at(*((across, v) if axis == 0 else (v, across))) for v in range(begin, end + 1, 8)]
+            low, high, middle = min(spots) - 500, max(spots) + 3000, (begin + end) / 2
+            x, y = (across, middle) if axis == 0 else (middle, across)
+            size = (thick * 100, (end - begin) * 100) if axis == 0 else ((end - begin) * 100, thick * 100)
+            out.append((ORIGIN + x * 100, ORIGIN + y * 100, (low + high) / 2, *size, high - low))
+    return out
+
+
+def raise_rim(plan, heights, spawn):
+    """The boxes of rim(): solid and unseen."""
+    cube = unreal.load_asset('/Engine/BasicShapes/Cube')
+    for n, (x, y, z, dx, dy, dz) in enumerate(rim(plan, heights)):
+        actor = spawn(unreal.StaticMeshActor, f'Rim_{n}', (x, y, z))
+        actor.static_mesh_component.set_static_mesh(cube)
+        actor.static_mesh_component.set_collision_profile_name('BCBuilding')
+        actor.static_mesh_component.set_editor_property('cast_shadow', False)
+        actor.set_actor_scale3d(unreal.Vector(dx / 100, dy / 100, dz / 100))
+        actor.set_actor_hidden_in_game(True)
+
+
 def raise_houses(plan):
     """The real buildings. Second try: only the ones the job needs, whatever the plan's own check says about the rest of the map."""
     from bc import world_buildings
@@ -966,6 +1002,7 @@ def build_stage(stage):
     attempt('ground', lambda: lay_ground(plan, heights, spawn, slots))
     attempt('scenery', scenery)
     attempt('floor below', lambda: net_below(plan, heights, spawn))
+    attempt('rim', lambda: raise_rim(plan, heights, spawn))
     attempt('buildings', lambda: raise_houses(plan))
     attempt('stand-ins', lambda: stand_ins(plan, spawn, slots))
     attempt('paths', lambda: navigation(plan, spawn))

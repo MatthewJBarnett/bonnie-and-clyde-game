@@ -99,7 +99,7 @@ struct FBCDoor
 };
 
 /** What somebody does who stays in the street for a while. */
-enum class EBCSpotKind : uint8 { Sit, Lean, Talk, Door, Look, Car };
+enum class EBCSpotKind : uint8 { Sit, Lean, Talk, Door, Look, Car, Horse };
 
 /** A place to stay: a bench, a wall, the door of a shop, the pavement for two who talk, beside a parked car. */
 struct FBCStreetSpot
@@ -110,6 +110,8 @@ struct FBCStreetSpot
 	float Yaw = 0.f;
 	/** The place of the one they talk to. */
 	int32 Mate = INDEX_NONE;
+	/** At a rail: what they do there while a horse stands at it. */
+	FName Act;
 };
 
 struct FBCTown

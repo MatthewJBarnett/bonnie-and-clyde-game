@@ -734,6 +734,21 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 					// What they do there, the paper, the fan or a nap, is chosen by who they are and the hour.
 					SitAt(FTransform(FRotator(0.0, Here.Yaw, 0.0), FVector(Here.Position.X, Here.Position.Y, Person->GetActorLocation().Z - 90.0)), FMath::Max(4.f, Crowd->GetStayLeft(CrowdPerson)));
 				}
+				else if (Kind == EBCSpotKind::Horse)
+				{
+					if (GetWorld()->GetTimeSeconds() > NextHorseLook)
+					{
+						NextHorseLook = GetWorld()->GetTimeSeconds() + 2.0;
+						TArray<FOverlapResult> Near;
+						FCollisionObjectQueryParams Bodies;
+						Bodies.AddObjectTypesToQuery(ECC_Pawn);
+						Bodies.AddObjectTypesToQuery(ECC_WorldDynamic);
+						Bodies.AddObjectTypesToQuery(ECC_Vehicle);
+						GetWorld()->OverlapMultiByObjectType(Near, Person->GetActorLocation() + Person->GetActorForwardVector() * 60.0, FQuat::Identity, Bodies, FCollisionShape::MakeSphere(110.f));
+						const bool bHorse = Near.ContainsByPredicate([](const FOverlapResult& Entry) { return Entry.GetActor() && Entry.GetActor()->ActorHasTag(TEXT("Horse")); });
+						Person->ShowAct(bHorse ? Spots[Here.Spot].Act : FName());
+					}
+				}
 				else if (Kind == EBCSpotKind::Lean || (Kind == EBCSpotKind::Door && !Person->IsFemale()))
 				{
 					const float Clock = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->GetHour();

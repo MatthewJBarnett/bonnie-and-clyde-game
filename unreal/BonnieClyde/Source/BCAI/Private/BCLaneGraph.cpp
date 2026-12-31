@@ -1010,7 +1010,8 @@ void UBCLaneGraphSubsystem::AddDoor(FName Location, const FVector& Position, EBC
 /** Benches, walls, doors and corners from street_spots.json (tools/street-spots.py), and the near side of parked cars. */
 void UBCLaneGraphSubsystem::BuildSpots()
 {
-	static const TMap<FString, EBCSpotKind> Kinds = { { TEXT("sit"), EBCSpotKind::Sit }, { TEXT("lean"), EBCSpotKind::Lean }, { TEXT("talk"), EBCSpotKind::Talk }, { TEXT("door"), EBCSpotKind::Door }, { TEXT("look"), EBCSpotKind::Look } };
+	static const TMap<FString, EBCSpotKind> Kinds = { { TEXT("sit"), EBCSpotKind::Sit }, { TEXT("lean"), EBCSpotKind::Lean }, { TEXT("talk"), EBCSpotKind::Talk }, { TEXT("door"), EBCSpotKind::Door }, { TEXT("look"), EBCSpotKind::Look },
+		{ TEXT("hitch"), EBCSpotKind::Horse }, { TEXT("horse_pet"), EBCSpotKind::Horse }, { TEXT("horse_hold"), EBCSpotKind::Horse } };
 	const TSharedPtr<FJsonObject> File = LoadWorldFile(TEXT("street_spots.json"));
 	const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
 	if (File.IsValid() && File->TryGetArrayField(TEXT("spots"), Rows))
@@ -1026,6 +1027,15 @@ void UBCLaneGraphSubsystem::BuildSpots()
 			}
 			const EBCSpotKind* Kind = Kinds.Find((*Row)[1]->AsString());
 			Spot.Kind = Kind ? *Kind : EBCSpotKind::Look;
+			if (Spot.Kind == EBCSpotKind::Horse)
+			{
+				if (!UBCAISettings::Get().bHorses)
+				{
+					// Nobody ties up a horse that is not there. The row keeps its number.
+					continue;
+				}
+				Spot.Act = FName(*(*Row)[1]->AsString());
+			}
 			Spot.Place.Position = FVector((*Row)[2]->AsNumber(), (*Row)[3]->AsNumber(), (*Row)[4]->AsNumber());
 			Spot.Yaw = static_cast<float>((*Row)[5]->AsNumber());
 			Spot.Mate = static_cast<int32>((*Row)[6]->AsNumber());

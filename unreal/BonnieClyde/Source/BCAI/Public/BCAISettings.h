@@ -123,6 +123,8 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UBCPopulationAsset> Population = TSoftObjectPtr<UBCPopulationAsset>(FSoftObjectPath(TEXT("/Game/Generated/AI/DA_Population.DA_Population")));
 	/** Folder of the trees ST_Civilian, ST_Clerk, ST_Guard, ST_Police, ST_Gunman and ST_Companion. Without them the same rules run in code. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") FString StateTreeFolder = TEXT("/Game/Generated/AI");
+	/** Horses stand at the rails: people go there, tie them up and stroke them. An actor that is a horse has the tag "Horse". Off until there are any. */
+	UPROPERTY(Config, EditAnywhere, Category = "Population") bool bHorses = false;
 	/** Shown when a look has no body yet. */
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
 	UPROPERTY(Config, EditAnywhere, Category = "Assets") TSoftObjectPtr<UStaticMesh> StandInCar = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));

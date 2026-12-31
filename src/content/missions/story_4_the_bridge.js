@@ -287,7 +287,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    st('defend',{at:F('dexfield_park',2,8),seconds:34,heat:5,objective:'They are shooting at the camp from all sides. Protect the others while they run to the cars',waves:[{delay:1,spawn:[law('dx_a',F('dexfield_park',-28,30),{count:4,spread:10,weapon:'rifle'})]}]})]]],
   [talk(`clyde: W.D., wake up, and be very quiet. There are about a hundred policemen all round us, and they're waiting until it gets light.
    bonnie: Then we have to get Buck and Blanche into the car now, Clyde, while it's still dark.`),
-   st('escort',{key:'buck',at:R('dexfield_park',8,3),timeLimit:80,objective:'Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody must lead her',checkpoint:true,arriveLate:true,onFail:{flags:{st_sun_first:true}},say:`buck: Are we going home, Clyde?
+   st('escort',{key:'buck',at:R('dexfield_park',8,3),timeLimit:80,objective:'Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody has to lead her',checkpoint:true,arriveLate:true,onFail:{flags:{st_sun_first:true}},say:`buck: Are we going home, Clyde?
    clyde: Yes, Buck. I'm taking you home to Mama. Walk with me.
    blanche: I can't see the ground. Please tell me when there's a step.`}),
    cut('',[shot('dexfield_park',[14,1.4,16],'dexfield_park',4,`blanche: There's something bright over there. What is it, Bonnie?

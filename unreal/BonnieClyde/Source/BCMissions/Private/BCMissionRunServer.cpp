@@ -1137,11 +1137,13 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 			static const FName What[] = { TEXT("file_left"), TEXT("file_took"), TEXT("file_changed"), TEXT("file_planted") };
 			const IBCWordInterface* Word = IBCWordInterface::Get(this);
 			FBCEffectsDef Read;
-			Read.Flags.Add(What[FMath::Clamp(FMath::RoundToInt32(Event.Amount), 0, 3)], TEXT("true"));
-			if (Word && Word->GetDesk().Notes.IsEmpty())
+			// All of them, so that nothing is left of an earlier time.
+			const int32 Done = FMath::Clamp(FMath::RoundToInt32(Event.Amount), 0, 3);
+			for (int32 Index = 0; Index < 4; ++Index)
 			{
-				Read.Flags.Add(TEXT("file_empty"), TEXT("true"));
+				Read.Flags.Add(What[Index], Index == Done ? TEXT("true") : TEXT("false"));
 			}
+			Read.Flags.Add(TEXT("file_empty"), Word && Word->GetDesk().Notes.IsEmpty() ? TEXT("true") : TEXT("false"));
 			AddEffects(Read);
 			UseDone = 1;
 		}

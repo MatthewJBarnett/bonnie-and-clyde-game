@@ -70,7 +70,7 @@ export default withCrew([
      > any
      > as: buyer
      > kelly: Hold them up to the light, my good man. I want a picture for my wife.
-     > ma_barker: Hold them up higher, young man. I haven't got my good glasses.`)},
+     > ma_barker: Hold them up higher, young man. I don't have my good glasses.`)},
   {type:'interact',key:'fenn',prompt:'Ask to try them on',hold:1.5,checkpoint:true,objective:'Ask Mr. Fenn if you can try on the pearls',failIf:[{kills:1}],say:L(`fenn: Certainly. They cost nine thousand dollars, so our guard will go with you. The mirror is at the far end of the shop.`)},
   {type:'sneak',at:In('joplin_jeweler',-4,2),radius:2.5,timeLimit:50,detectors:['floorman'],objective:'Go to the far mirror and exchange the pearls for Sol\'s copy while the guard is looking away',failIf:[{detected:true}],onFail:{flags:{rob_fenn_leaned:true,rob_fenn_two:true},heat:.5},
     say:L(`clyde: Excuse me, mister. How much is that big clock behind you?
@@ -357,7 +357,7 @@ calvin: It isn't your money, Mr. Rusk. It's ours.`)},
    {type:'plant',item:'dynamite',at:deep(B('commerce_mine',-10,4),'mine'),fuse:9,objective:'Blow the lock off Kell\'s cage with dynamite, and stand well back'},
    {type:'dialogue',with:'leo',objective:'A man was sitting beside the cage. Talk to him',spawn:[ped('leo','worker','Leo Marsh',deep(B('commerce_mine',-16,6),'mine'),{behavior:'surrender',essential:true}),
        ...[0,1,2].map(i=>pick('cash_'+i,'silver_coins',deep(B('commerce_mine',-9-i*2,5),'mine'),'Sack of wages'))],lines:[
-     ...L(`leo: Don't shoot! I haven't got a gun!
+     ...L(`leo: Don't shoot! I don't have a gun!
      clyde: I saw you with Stan this morning. You were collecting money for the strike.
      > any
      leo: I'm Leo Marsh. I'm the treasurer of Stan's union. Kell pays me eighteen dollars a week to guard this cage, and to tell him what Stan is planning.
@@ -407,7 +407,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      {with:'stan',lines:L(`stan: All three sacks! Now every man gets his pay. Who was guarding the cage?
      clyde: We didn't see anybody.
      > any
-     stan: You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I mended them.
+     stan: You lie to be kind. I saw Leo's boot marks beside yours. I know his boots, because I fixed them.
      bonnie: He did it to pay for his daughter's hospital, Stan.
      > any
      stan: He should have asked us. On Sunday he comes to my house for supper, and I will let him tell me himself.`)},
@@ -462,14 +462,14 @@ miners_0: First dollars I get from this mine in a year.`)},
    label('rook_stairs'),
    {type:'dialogue',lines:L(`rook_a_0: On the left. All right, bo-- (There is a long crash.)
      rook_a_1: Shorty? Shorty! There aren't any steps, boss!
-     clem: (Whispers.) There were, until March. I've been meaning to mend them.
+     clem: (Whispers.) There were, until March. I've been meaning to fix them.
      rooker: I never said anything about steps! Who said that?`)},
    {type:'choice',timeLimit:16,prompt:'Rooker is feeling his way along the counter toward you. "Who\'s there? Is that you, Shorty?"',options:[
      {id:'sheriff',text:'"Boss, the sheriff\'s at the front door! Get out at the back!"',goto:'rook_flour'},
      {id:'hands',text:'"Put your hands up, Rooker!"',goto:'rook_fight'}]},
    label('rook_flour'),
    {type:'dialogue',lines:L(`rooker: The sheriff? Which way is the back?
-     clem: (Loudly.) Straight on, boss, and pull the big handle!
+     clem: (Loudly.) Straight ahead, boss, and pull the big handle!
      rooker: I've got the handle. It's-- (Two hundred pounds of flour come down.)
      clem: That's the flour bin, Mr. Rooker. And I'd like my ten dollars back.`)},
    {type:'hold_up',key:'rooker',objective:'Rooker is sitting in the flour and cannot see. Take his shotgun, and send him and his men out into the storm'},

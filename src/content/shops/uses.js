@@ -63,7 +63,7 @@ $ Are you looking for something for a lady or for a gentleman?
 feed|feed|-|6-18|sun|1
 $ I have seed, wire and tools. What do you need?
 $ You'll have to put that on your truck yourself. The boy isn't here today.
-$ Nobody buys seed any more. It hasn't rained for months.
+$ Nobody buys seed anymore. It hasn't rained for months.
 + horse_oats*10 rope*4 shovel*3 axe*2 machete*2 liniment*6 lantern*2 gloves_work*6 work_clothes*3 overalls*6 farm_clothes*4 straw_hat*8 trap_steel*6 branding_iron*1 fishing_pole*4 hen*6 cough_drops*6
 < farm,hide 1 80
 ! till=10-30 office=18-70 alarm=125 guards=0 customers=2 armed=1 hard=1 cooldown=6 severity=1.2 fame=1 bounty=12 sympathy=-4
@@ -155,7 +155,7 @@ $ I can put new soles on those shoes for a dollar.
 
 tailor|tailor|-|8-18|sun|1
 $ If you want your suit pressed, you can wait behind the curtain.
-$ There's a hole in this sleeve. I can mend it for you.
+$ There's a hole in this sleeve. I can fix it for you.
 + suit*1 suit_ready*3 dress_evening*1 suit_ladies*1 overcoat*2 fedora*3 flat_cap*3 fur_collar_coat*1
 * press_suit alterations mend_clothes
 ! till=9-32 office=18-60 alarm=110 guards=0 customers=1 armed=0 hard=1 cooldown=6 severity=1.1 fame=1 bounty=10 sympathy=-2

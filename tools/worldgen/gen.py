@@ -1,6 +1,9 @@
 """Builds the whole map. About eight minutes on four cores, 3.5 GB of memory.
     python3.13 -m venv .venv && .venv/bin/pip install -r tools/worldgen/requirements.txt
     .venv/bin/python tools/worldgen/gen.py [--fast] [--shots DIR]
+WARNING. The streets were renamed on 31 December 2026 (docs/HISTORY.md, "Places"). Lots are dealt street by street in the order of the names, so a new run deals part of West Dallas and
+Stringtown differently from the data in Content/Data/World, by which missions, houses and maps already built were made. Do not run it for small changes: a house, a trade or a thing
+in a yard goes into CHANGED, KIND_OF and SITES of Content/Python/bc/world_buildings_lots.py. After a real change of the land, rebuild everything named in docs/unreal/build-the-world.md, "The data".
 --fast reuses the eroded ground from the last run (kept in .tmp/worldgen). --shots draws preview maps."""
 import hashlib, os, pickle, resource, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); TMP = os.path.abspath(os.environ.get('BC_WORLD_TMP') or os.path.join(os.path.dirname(__file__), '..', '..', '.tmp', 'worldgen')); os.makedirs(TMP, exist_ok=True); os.environ.setdefault('NUMBA_CACHE_DIR', os.path.join(TMP, 'numba')); sys.dont_write_bytecode = True

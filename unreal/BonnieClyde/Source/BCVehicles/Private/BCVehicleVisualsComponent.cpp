@@ -1021,7 +1021,7 @@ void UBCVehicleVisualsComponent::RefreshStains()
 	{
 		return;
 	}
-	const TPair<const TCHAR*, const TCHAR*> Rows[] = { { TEXT("stain_boil"), TEXT("body") }, { TEXT("hood_boil"), TEXT("hood") }, { TEXT("hood_l_boil"), TEXT("hood_l") }, { TEXT("hood_r_boil"), TEXT("hood_r") } };
+	const TPair<const TCHAR*, const TCHAR*> Rows[] = { TPair<const TCHAR*, const TCHAR*>(TEXT("stain_boil"), TEXT("body")), TPair<const TCHAR*, const TCHAR*>(TEXT("hood_boil"), TEXT("hood")), TPair<const TCHAR*, const TCHAR*>(TEXT("hood_l_boil"), TEXT("hood_l")), TPair<const TCHAR*, const TCHAR*>(TEXT("hood_r_boil"), TEXT("hood_r")) };
 	for (const TPair<const TCHAR*, const TCHAR*>& Row : Rows)
 	{
 		const FBCModelPart* Part = DamageArt->FindPart(FName(Row.Key));

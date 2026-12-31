@@ -20,7 +20,7 @@ t I heard what you did, and I am grateful. You eat here for free this week.
 k A man was shot in front of my cafe. I washed the sidewalk twice, and I still see the blood.
 p Two detectives are sitting by the window. Go through the kitchen and out the back.
 q I go to the Blue Lantern every Friday to hear Miss Fontaine sing. I have never told her why.
-+ sm_moonshine_drain Nobody knocks inside my cellar wall any more. I hung a curtain over the hole, so I can still use the tunnel.
++ sm_moonshine_drain Nobody knocks inside my cellar wall anymore. I hung a curtain over the hole, so I can still use the tunnel.
 > harlan_whitlock Mr. Whitlock, the banker, came here once and sent back my soup. He owns the mortgage on half this street.
 > roy_teller Captain Teller of the police eats here for free, and I also have to pay him every month. If I don't pay, he closes my cafe.
 ! robbery dallas_hotel trust:35 | Mr. Whitlock, the banker, keeps a secret room at the Adolphus Annex and pays for it in cash. His money is in the hotel safe. The night clerk told me when he ate here.
@@ -290,7 +290,7 @@ x That was the depositors' money! Now I shall have to tell them.
 t I do not like to owe anybody. Tell me what you want for it.
 k This is what happens when the police are too soft on criminals.
 p The bankers offer five thousand dollars for you, dead or alive. I proposed it myself.
-q I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she must not find out what I keep in it.
+q I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she can't find out what I keep in it.
 + sm_robbery_express I have nothing to say about the trunk. I was travelling to visit my sister.
 > silas_crane Mr. Crane collects the farmers' debts for me in Boise City. He is very good at it, and nobody likes him.
 > jack_rusk Mr. Rusk wanted forty thousand dollars from me to drill for oil. I refused. I do not believe there is any oil.
@@ -402,7 +402,7 @@ q Don't touch the big trophy on the second shelf. I didn't win it. I keep someth
 > hazel_quinn My niece Hazel played the piano at the Palace, until the talking pictures came. Now she sells tickets there.
 ! robbery dallas_armory trust:35 | Two of the guards from the armory box here on Tuesdays and Thursdays. On those nights there's only one old man with the keys, and he's asleep by eight.
 ! lore search:dallas_boxing | Inside the big trophy: a notebook. It names every boxer he paid to lose, says how badly each was hurt, and lists the money he sends their families every Christmas. On the last page he admits that he lost his own big fight for money, too.
-? letter hazel_quinn | Give this to my niece Hazel at the Palace. There's nine dollars in it. Tell her she won it in a church raffle, because she won't take money from me. | She doesn't believe in the raffle any more? She's a smart girl. At least she kept the money.
+? letter hazel_quinn | Give this to my niece Hazel at the Palace. There's nine dollars in it. Tell her she won it in a church raffle, because she won't take money from me. | She doesn't believe in the raffle anymore? She's a smart girl. At least she kept the money.
 
 gus_halloran|Gus Halloran|worker|44|m|home:dallas:south|dallas_station|poor gossip kind
 @ Barrel chest, porter's cap, one shoulder lower than the other, a harmonica in the bib pocket.
@@ -448,7 +448,7 @@ h It is too hot for wool. I can make you a linen suit in a week.
 x You stole eleven rolls of my best cloth. I had orders for all of them.
 t I altered your suit for you. You do not have to pay me.
 k The man you killed ordered a suit from me. It is finished, and they will bury him in it.
-p The police came and described your clothes to me. You must change them before you go out.
+p The police came and described your clothes to me. You have to change them before you go out.
 q I have a brother at a lumber mill in Louisiana. I have not spoken to him for more than twenty years.
 y I made the coat longer, so your shotgun does not show under it. Try it on.
 > harlan_whitlock Mr. Whitlock, the banker, has not paid me for three suits. I think he is planning to leave town.
@@ -556,7 +556,7 @@ q A young man comes every Tuesday, and he never watches the film. He looks at me
 b You always watch the actresses so closely. Did you ever want to be in the pictures?
 > lonnie_tate Lonnie Tate, the barber's nephew, comes every Tuesday. He hums along with the music, and he's a good singer.
 > knuckles_doyle My uncle Knuckles paid for my piano lessons. He says the money came from raffles, but I know it was his.
-! lore overhear:dallas_theatre | A cinema in Chicago that still shows silent films has offered Hazel a job as a pianist. The letter came a month ago. She hasn't answered it, because she doesn't want to leave Lonnie Tate.
+! lore overhear:dallas_theatre | A movie house in Chicago that still shows silent films has offered Hazel a job as a pianist. The letter came a month ago. She hasn't answered it, because she doesn't want to leave Lonnie Tate.
 ? item camera_film 1 | They're going to sell the old theater organ for scrap. I found a camera, but I need a roll of film to take a picture of it first. | It's a good picture. I'll hang it over the piano.
 
 otto_brandt|Otto Brandt|worker|41|m|home:dallas:west|dallas_garage|honest poor secretive stubborn
@@ -635,7 +635,7 @@ q On Fridays I go home to my mother from one to two. Nobody watches the door the
 > roy_teller Captain Teller comes for his envelope on the first of the month. If the boss didn't pay him, the police would close us.
 > dixie_rowe There is a dancer in Kilgore called Dixie Rowe. I paid for ten dances, and we just sat and talked. I want to go back.
 ! robbery dallas_speakeasy overhear:dallas_boxing | On Friday nights Tiny leaves the door of the Blue Lantern from one to two to visit his mother. The bell under his foot is the only alarm, so during that hour there is none.
-? item chocolates 1 | It is my mother's name day, and I have to work tonight. Could you buy some chocolates for her? Soft ones, please, because she has bad teeth. | She was very happy. She says you must come to dinner.
+? item chocolates 1 | It is my mother's name day, and I have to work tonight. Could you buy some chocolates for her? Soft ones, please, because she has bad teeth. | She was very happy. She says you have to come to dinner.
 
 ned_ferris|Ned Ferris|man_town|67|m|white_rock|white_rock|honest cautious superstitious talkative
 @ Leathery, canvas hat stuck with fishing flies, rolled trousers.
@@ -679,7 +679,7 @@ h Miss Dunning knitted me a scarf, and I have to wear it, even in this heat.
 x I trusted you, and you robbed people. I've written down the amount.
 t I was wrong about you two. I'm sorry I said you were only criminals.
 k I used to write down money that was paid for killings. I never saw one. You've done it yourself, and I can't talk to you.
-p Miss Dunning's at the window, and she has her shotgun. She says the police are coming, so you must go.
+p Miss Dunning's at the window, and she has her shotgun. She says the police are coming, so you have to go.
 q Every month I had to write "sundries, forty dollars" in the accounts. It was really a bribe for Captain Teller.
 > roy_teller Captain Teller's men were taking me to the river to drown me. He told me it was only a drive.
 ! blackmail about:roy_teller trust:25 | I remember four years of the Blue Lantern's accounts by heart. Captain Teller got forty dollars on the first of every month. I put the money in the envelope myself.

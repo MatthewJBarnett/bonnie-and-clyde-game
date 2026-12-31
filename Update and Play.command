@@ -2,7 +2,8 @@
 # Double click in the Finder: brings the newest version of the game, builds what is new and starts Grapevine. To play without looking for anything new: Play Grapevine.command.
 # It takes nothing away that Git does not know: SourceArt, Saved, Binaries and everything in Content/Generated stay as they are. Files of the project that were changed here are copied
 # to unreal/BonnieClyde/Saved/Put aside before the newer ones take their place, and the version that was here stays in Git as refs/before-update/<time>.
-# BRANCH=next takes another branch than main. Everything stands in functions, because this file is one of those that are replaced while it runs.
+# It follows the branch play, which the lead moves only to versions that have been compiled and tried (docs/unreal/second-mac.md), so that friends have the same one. FOLLOW=main takes
+# another branch. When a version does not compile here all the same, everything goes back to the one that ran before. Everything stands in functions, because this file is one of those that are replaced while it runs.
 
 GAME=unreal/BonnieClyde; LOG=Saved/Logs/update.txt
 BUILDERS='Scripts/(second_mac|by_time)\.sh'
@@ -67,10 +68,45 @@ wait_for_others() {
 	fi
 }
 
+# What Git calls $1, or nothing.
+ref() { git rev-parse -q --verify "$1^{commit}" 2>/dev/null; }
+
+# Everything the game was made of until now: the files of the project, as a commit of their own that belongs to no branch, and the compiled program. On a Mac's disk the copy takes no room.
+keep_old() {
+	local index tree now
+	rm -rf "$GAME/Saved/Before update"; mkdir -p "$GAME/Saved/Before update" || return 1
+	index="$(mktemp)"; cp .git/index "$index"
+	now="$(GIT_INDEX_FILE="$index" git add -u -- . ":(exclude)$GAME/Content/Generated" 2>/dev/null; GIT_INDEX_FILE="$index" git write-tree)" || { rm -f "$index"; return 1; }
+	rm -f "$index"
+	tree="$(GIT_AUTHOR_NAME=game GIT_AUTHOR_EMAIL=game@localhost GIT_COMMITTER_NAME=game GIT_COMMITTER_EMAIL=game@localhost git commit-tree "$now" -p HEAD -m "What was here before the update")" || return 1
+	git update-ref refs/play/before "$tree" || return 1
+	cp -p "$GAME/Content/Data/build.txt" "$GAME/Saved/Before update/" 2>/dev/null
+	cp -p "$GAME/Saved/BCImport/engine" "$GAME/Saved/Before update/" 2>/dev/null
+	cp -cRp "$GAME/Binaries/Mac" "$GAME/Saved/Before update/Mac" 2>/dev/null || { rm -rf "$GAME/Saved/Before update/Mac"; cp -Rp "$GAME/Binaries/Mac" "$GAME/Saved/Before update/Mac"; }
+}
+
+# Back to it. Nothing has been imported by then: that comes after the program.
+go_back() {
+	local broken made; broken="$(git rev-parse HEAD)"
+	[ -n "$(ref refs/play/before)" ] && ls "$GAME/Saved/Before update/Mac"/*UnrealEditor-BCLaw.dylib >/dev/null 2>&1 || return 1
+	# A program made with another Unreal does not start in this one.
+	made="$(cat "$GAME/Saved/Before update/engine" 2>/dev/null)"; [ -z "$made" ] || [ "$made" = "$(engine)" ] || return 1
+	echo "$broken $(engine)" > "$GAME/Saved/BCImport/does_not_compile"
+	take "$(ref refs/play/before)" quiet || return 1
+	# This file itself stays new.
+	git checkout -q "$broken" -- "Update and Play.command" 2>/dev/null
+	rm -rf "$GAME/Binaries/Mac.new" && mv "$GAME/Binaries/Mac" "$GAME/Binaries/Mac.new" && mv "$GAME/Saved/Before update/Mac" "$GAME/Binaries/Mac" || return 1
+	rm -rf "$GAME/Binaries/Mac.new"
+	rm -f "$GAME/Content/Data/build.txt"; cp -p "$GAME/Saved/Before update/build.txt" "$GAME/Content/Data/" 2>/dev/null
+	# The old files have just been written again; the program is made from exactly these.
+	find "$GAME/Binaries/Mac" -name '*.dylib' -exec touch {} +
+	git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
+}
+
 # Copies a file to the folder of things put aside.
 aside() { mkdir -p "$ASIDE/$(dirname "$1")" && cp -p "$1" "$ASIDE/$1" && KEPT=$((KEPT + 1)); }
 
-# Makes the files of the project those of commit $1. HEAD moves last, so that an interruption does no harm: the next run does it all again.
+# Makes the files of the project those of commit $1, "quiet" without a word about files put aside. HEAD moves last, so that an interruption does no harm: the next run does it all again.
 take() {
 	local new="$1" list stamp file one
 	list="$(mktemp -d)" || return 1
@@ -110,30 +146,43 @@ take() {
 	git update-ref -m "update and play" HEAD "$new" || return 1
 	rm -rf "$list"
 	unset -f git
-	[ "$KEPT" = 0 ] || say "$KEPT files here were different from the version before; copies of them are in $ASIDE, and you can ignore them."
+	[ "$KEPT" = 0 ] || [ "${2:-}" = quiet ] || say "$KEPT files here were different from the version before; copies of them are in $ASIDE, and you can ignore them."
 }
 
 update() {
-	local new free here depth="--depth 1"
+	local new free here old depth="--depth 1"
 	git --version >/dev/null 2>&1 || finish "Apple's tools need your consent: please open Xcode once, agree to what it asks, and then double-click this file again." 1
 	here="$(git symbolic-ref -q --short HEAD)"
-	[ "$here" = "$BRANCH" ] || play_old "This copy of the game is on \"${here:-no branch}\" and not on \"$BRANCH\", so I leave its files alone." "If you did not expect that, please tell Claude this sentence."
+	[ "$here" = main ] || play_old "This copy of the game is on \"${here:-no branch}\" and not on \"main\", so I leave its files alone." "If you did not expect that, please tell Claude this sentence."
 	free=$(df -g . 2>/dev/null | awk 'NR==2 {print $4}')
 	[ "${free:-0}" -ge 30 ] || play_old "The disk has only ${free:-0} GB left and an update needs 30." "Please empty the Trash or delete something large, and then double-click this file again."
 	say "Looking for a newer version."
 	# A copy with the whole history keeps it. Cut short, the next `git pull` of a contributor would not find what both sides have in common.
 	[ "$(git rev-list --count HEAD 2>/dev/null || echo 0)" -gt 100 ] && depth=""
-	if ! git fetch -q $depth origin "$BRANCH" 2>"$GAME/$LOG.git"; then
+	if ! git fetch -q $depth origin "$FOLLOW" 2>"$GAME/$LOG.git"; then
+		grep -q "couldn't find remote ref" "$GAME/$LOG.git" && play_old "No version has been released for playing yet." "Please tell Claude: \"the branch $FOLLOW is missing\"."
 		play_old "I could not reach GitHub." "To get the newest version, please check the internet connection and double-click this file again."
 	fi
-	new="$(git rev-parse FETCH_HEAD)"
+	new="$(git rev-parse FETCH_HEAD)"; old="$(ref refs/play/taken)"
+	if [ "$(cat "$GAME/Saved/BCImport/does_not_compile" 2>/dev/null)" = "$new $(engine)" ]; then
+		play_old "The newest version did not compile on this Mac last time, and there is none after it yet." "There is nothing you have to do; Claude has to mend it first."
+	fi
+	# Somebody has brought this Mac further than what is released. Once this file has taken a released version it follows, also back.
+	if [ "$(git rev-parse HEAD)" != "$new" ] && [ "$(git rev-parse HEAD)" != "$old" ] && [ "$(git rev-parse HEAD)" != "$(ref refs/play/before)" ] && [ "$(git log -1 --format=%ct HEAD)" -gt "$(git log -1 --format=%ct "$new")" ]; then
+		say "The version on this Mac is newer than the released one, so I keep it."
+		return
+	fi
 	if [ "$(git rev-parse HEAD)" = "$new" ] && [ -z "$(git diff --name-only HEAD -- . ":(exclude)$GAME/Content/Generated" 2>/dev/null)" ]; then
+		git update-ref refs/play/taken "$new"
 		say "You have the newest version already, so I only check that everything is built."
 		return
 	fi
 	# Left behind by a Git that was interrupted.
 	if [ -f .git/index.lock ] && ! pgrep -x git >/dev/null 2>&1; then mv -f .git/index.lock "$GAME/Saved/index.lock.old"; fi
+	# Only what has run is worth going back to.
+	if playable && [ "$(cat "$GAME/Saved/BCImport/ran" 2>/dev/null || git rev-parse HEAD)" = "$(git rev-parse HEAD)" ]; then keep_old || git update-ref -d refs/play/before 2>/dev/null; fi
 	take "$new" || finish "The new files could not be put in place, nothing of yours is lost; please tell Claude: \"Update and Play stopped at the files\"." 1
+	git update-ref refs/play/taken "$new"
 	say "The newest version is here."
 }
 
@@ -156,7 +205,7 @@ build() {
 	job=$!
 	while kill -0 "$job" 2>/dev/null && [ ! -f "$GAME/Saved/BCImport/grapevine_ready" ]; do tell; sleep "${BEAT:-5}"; done
 	if [ -f "$GAME/Saved/BCImport/grapevine_ready" ]; then
-		echo "$now" > "$GAME/Saved/BCImport/engine"
+		echo "$now" > "$GAME/Saved/BCImport/engine"; git rev-parse HEAD > "$GAME/Saved/BCImport/ran"
 		say "Grapevine is ready."
 		bash "Play Grapevine.command"
 	fi
@@ -169,7 +218,14 @@ build() {
 		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /'
 		finish "Please add that, and then double-click this file again." 2
 	elif [ "$result" != 0 ]; then
-		if grep -q 'does not compile yet' "$GAME/$LOG"; then finish "The newest version does not compile on this Mac yet: please go to the chat with Claude and press Command + V." 1; fi
+		if grep -q 'does not compile yet' "$GAME/$LOG"; then
+			if go_back; then
+				say "The newest version does not compile on this Mac, so I went back to the one that ran before and start that."
+				bash "Play Grapevine.command"
+				finish "Please go to the chat with Claude and press Command + V, so that it can be mended." 1
+			fi
+			finish "The newest version does not compile on this Mac yet: please go to the chat with Claude and press Command + V." 1
+		fi
 		command -v pbcopy >/dev/null && tail -n 60 "$GAME/$LOG" | pbcopy
 		finish "The newest version could not be built: please go to the chat with Claude and press Command + V." 1
 	fi
@@ -186,13 +242,13 @@ engine() {
 
 main() {
 	cd "$(dirname "$0")" || exit 1
-	BRANCH="${BRANCH:-main}"; RESUME="${RESUME:-0}"
+	FOLLOW="${FOLLOW:-play}"; RESUME="${RESUME:-0}"
 	mkdir -p "$GAME/Saved/Logs"
 	if [ "${UPDATED:-}" != 1 ]; then
 		wait_for_others
 		update
 		# The new version of this file knows how the new version of the game is built.
-		export UPDATED=1 BRANCH RESUME
+		export UPDATED=1 FOLLOW RESUME
 		exec bash "Update and Play.command"
 	fi
 	build

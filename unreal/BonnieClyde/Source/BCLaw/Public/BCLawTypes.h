@@ -138,8 +138,35 @@ struct FBCLawBooking
 	bool bCaughtLying = false;
 	/** A friend's car with a rope to the bars of the window. */
 	TWeakObjectPtr<AActor> RopeCar;
+	/** How far away it stood when the rope was tied. */
+	double RopeFrom = 0.0;
+
+	// ---- Help by somebody the computer plays. Not saved: after loading they offer it again.
+	EBCCellHelp Help = EBCCellHelp::None;
+	bool bHelpAsked = false;
+	FName Helper;
+	FString HelperName;
+	/** A resident, not one of the gang. */
+	bool bNeighbourly = false;
+	/** Seconds until they come, or until the next thing the truck does. */
+	float HelpIn = 10.f;
+	/** 0 on the way, 1 driving up, 2 the rope is tied, 3 pulling. */
+	int32 HelpStep = 0;
+	FTransform HelpLane;
 	/** Locked up while they were not here: the pockets are emptied when they are. */
 	bool bSearchDue = false;
+};
+
+/** What somebody the computer plays does for a prisoner who has no friend outside. */
+enum class EBCCellHelp : uint8
+{
+	None,
+	/** The fine, from the money in the hideouts. */
+	Fine,
+	/** A pie with a saw in it. */
+	Pie,
+	/** At night: a hired man with a truck and a rope. */
+	Truck
 };
 
 /** Everything the law knows about one person. Server only. Belongs to the outlaw, not the connection, so it survives a reconnect. */
@@ -229,6 +256,9 @@ struct FBCOutlaw
 	float RoundIn = 20.f;
 	double LastBribe = -1.0e9;
 	FBCLawBooking Booking;
+	/** The truck somebody hired for them, until it has driven off. */
+	TWeakObjectPtr<APawn> HelpCar;
+	double HelpCarUntil = 0.0;
 	/** The sack with what was taken from them. It lies in the station until somebody picks it up. */
 	TWeakObjectPtr<AActor> Evidence;
 	/** After loading: where that sack lay. Zero once it is found again. */

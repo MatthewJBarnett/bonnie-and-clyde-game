@@ -243,11 +243,11 @@ const costs={
      > if party 2`}),
   {type:'switch',to:'clyde'},
   st('goto','Leave the car and your gun with Bonnie. Stand at the crossroads until the deputy arrests you',{at:open('cotton_gin',22,24),radius:5,onFoot:true,checkpoint:true,spawn:[cop('renfro','Deputy Cass Renfro',open('cotton_gin',18,20),'shotgun',{essential:true})]}),
-  talk('renfro',`renfro: You there. Have you got any money?
+  talk('renfro',`renfro: You there. Do you have any money?
    clyde: No, sir.
      > any
      > as: smith
-   renfro: Have you got a job?
+   renfro: Do you have a job?
    clyde: No, sir.
      > any
      > as: smith
@@ -503,7 +503,7 @@ const prints={
    farris: (Blowing a whistle.) Stop right there, Barrow!`}),
   st('photograph','Photograph the arrest of the notorious Clyde Barrow',{key:'roy_teller',
    say:`roy_teller: Take your hands off me! I'm Captain Teller, of the Dallas police!
-   farris: Then where's your badge? You haven't got one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow.
+   farris: Then where's your badge? You don't have one. Give me your thumb. It's the same as on this card, and the card says you're Clyde Barrow.
    roy_teller: That card is wrong! Barrow is a small man! Telephone Harlan Whitlock at the Merchants Bank! He knows me! I pay him every week!
    farris: I did telephone him. Mr. Whitlock says he has never heard of you.
    farris: Fingerprints don't lie. You're under arrest.`}),
@@ -522,9 +522,9 @@ const prints={
    ['clean','Do nothing, so Washington does not get your fingerprints','clean',{flags:{law_whipple_ruined:true},sympathy:-5,opinions:{marco_bellini:-10}}]]),
   label('ink'),
   st('deliver','Mail the confession at Union Terminal',{item:'ink_card',at:'dallas_station',spawn:[thing('ink_card',inn('dallas_cafe',1,2),'Clyde\'s confession, with ten fingerprints')],
-   say:`bonnie: Now Washington will have your real fingerprints. You can't use a false name any more.
-     > any: Now Washington will have the real fingerprints. Clyde can't use a false name any more.
-     > bonnie: Now Washington will have your real fingerprints. You can't use a false name any more.
+   say:`bonnie: Now Washington will have your real fingerprints. You can't use a false name anymore.
+     > any: Now Washington will have the real fingerprints. Clyde can't use a false name anymore.
+     > bonnie: Now Washington will have your real fingerprints. You can't use a false name anymore.
      > if party 2
    clyde: I know. But Whipple helped us, and I won't let him go to prison for it.
      > any
@@ -1111,7 +1111,7 @@ const stories={
      > bonnie: I've known all three of them for years. I hope the police don't move at all.
      > if party 2`}),
   st('follow','Follow the police car',{key:'raid_a',path:['dallas_police','dallas_court','dallas_paper','dallas_station'],min:15,max:120,
-   say:`bonnie: The first car is going straight on, to the cement works. So it was Nell.
+   say:`bonnie: The first car is going straight ahead, to the cement works. So it was Nell.
      > any
    clyde: No, wait. The second car has turned right, to Love Field. And a third one is going left, to White Rock Lake.
      > any
@@ -1487,7 +1487,7 @@ const line={
    whipple: They moved me to a new department, and it listens to telephones. But I kept my job, because Mr. Barrow signed that card and took the blame. I'll help you if I can.`,
    {checkpoint:true,music:'speakeasy',spawn:[ped('whipple','man_town','Mr. Clarence Whipple',open('cement_works',4,-10,{layer:'cellar'}),'sit',{essential:true,outfit:'cardigan'}),prop('machine','crate',open('cement_works',2,-11,{layer:'cellar'}))]}),
   label('whip'),
-  ...recall('teller','rob_teller_exposed','whipple',`whipple: At least Captain Teller doesn't come here any more. Since he got into trouble over the rifles, he has left me alone.`),
+  ...recall('teller','rob_teller_exposed','whipple',`whipple: At least Captain Teller doesn't come here anymore. Since he got into trouble over the rifles, he has left me alone.`),
   st('interact','Read Mr. Whipple\'s notes of the calls',{at:open('cement_works',2,-10,{layer:'cellar'}),prompt:'Read thirty-three days of telephone calls',hold:0,
    say:`clyde: "Mrs. Barrow called Mrs. Parker. Nothing of interest." It says that on every page.
      > any

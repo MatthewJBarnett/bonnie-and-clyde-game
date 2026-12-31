@@ -131,8 +131,11 @@ namespace BCOnline
 	/** Names travel in URLs, where a blank or a question mark would end them. */
 	FString EncodeName(const FString& Name);
 	FString DecodeName(const FString& Text);
-	/** "0.1.0-2-5.8-5F3A90C2": project version, protocol, engine and a checksum of the data every machine must have alike. */
+	/** "0.1.0-2-5.8-5F3A90C2-1767168300-8E4EA3": project version, protocol, engine, a checksum of the data every machine must have alike, and the time and the first letters of the commit
+	 * that was compiled. Those two come from Content/Data/build.txt, written by Scripts/build_mac.sh; 0 and "none" without it. */
 	const FString& GetVersion();
+	/** The same for people: "31 December, 8:05 (8E4EA3)", by the clock of Greenwich, so that it reads alike everywhere. */
+	FString GetVersionText();
 	/** Why two versions cannot play together, for the person at the guest's computer. */
 	FString ExplainVersions(const FString& Guest, const FString& Host);
 	/** Why nobody is found: this computer may not send into the home network. */

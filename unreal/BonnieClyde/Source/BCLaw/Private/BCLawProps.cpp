@@ -14,7 +14,9 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Interfaces/BCWordInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -349,5 +351,177 @@ void ABCLawRoadblock::Tick(float DeltaSeconds)
 		{
 			Tyres->BurstTyreNear(GetActorTransform().TransformPosition(NailPlace()));
 		}
+	}
+}
+
+// ---- The window of a cell
+
+ABCLawBars::ABCLawBars()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	bReplicates = true;
+	SetNetUpdateFrequency(5.f);
+	SetNetCullDistanceSquared(FMath::Square(20000.f));
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	SetRootComponent(Root);
+	Whole = CreateDefaultSubobject<USceneComponent>(TEXT("Whole"));
+	Whole->SetupAttachment(Root);
+	Broken = CreateDefaultSubobject<USceneComponent>(TEXT("Broken"));
+	Broken->SetupAttachment(Root);
+}
+
+void ABCLawBars::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	const FDoRepLifetimeParams Params = BCLawProps::Push();
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCLawBars, RopeCar, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCLawBars, bOpen, Params);
+}
+
+UStaticMeshComponent* ABCLawBars::AddPart(USceneComponent* Parent, bool bRound, const FVector& Place, const FRotator& Turn, const FVector& Metres, const FLinearColor& Colour)
+{
+	UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
+	Part->SetupAttachment(Parent);
+	Part->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, bRound ? BCLawProps::Cylinder : BCLawProps::Cube));
+	Part->SetRelativeLocationAndRotation(Place, Turn);
+	Part->SetRelativeScale3D(Metres);
+	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Part->RegisterComponent();
+	if (UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
+	{
+		UMaterialInstanceDynamic* Painted = UMaterialInstanceDynamic::Create(Plain, this);
+		Painted->SetVectorParameterValue(TEXT("Color"), Colour);
+		Part->SetMaterial(0, Painted);
+	}
+	return Part;
+}
+
+void ABCLawBars::BeginPlay()
+{
+	Super::BeginPlay();
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		// X points out of the wall. The street is about 55 cm below the middle of the window.
+		const FLinearColor Dark(0.004f, 0.004f, 0.005f);
+		const FLinearColor Iron(0.05f, 0.045f, 0.04f);
+		const FLinearColor Stone(0.36f, 0.32f, 0.27f);
+		const FLinearColor Hemp(0.42f, 0.31f, 0.17f);
+		AddPart(Whole, false, FVector::ZeroVector, FRotator::ZeroRotator, FVector(0.02, 1.0, 0.5), Dark);
+		AddPart(Whole, false, FVector(2.0, 0.0, 29.0), FRotator::ZeroRotator, FVector(0.10, 1.2, 0.10), Stone);
+		AddPart(Whole, false, FVector(2.0, 0.0, -29.0), FRotator::ZeroRotator, FVector(0.14, 1.2, 0.10), Stone);
+		for (int32 Index = 0; Index < 6; ++Index)
+		{
+			AddPart(Whole, true, FVector(3.0, -40.0 + Index * 16.0, 0.0), FRotator::ZeroRotator, FVector(0.028, 0.028, 0.5), Iron);
+		}
+		AddPart(Broken, false, FVector(-1.0, 0.0, 4.0), FRotator::ZeroRotator, FVector(0.02, 1.25, 0.95), Dark);
+		// The same rubble on every machine.
+		FRandomStream Dice(77);
+		for (int32 Index = 0; Index < 22; ++Index)
+		{
+			const double Size = Dice.FRandRange(0.06f, 0.22f);
+			AddPart(Broken, false, FVector(Dice.FRandRange(20.f, 190.f), Dice.FRandRange(-95.f, 95.f), -55.0 + Size * 40.0), FRotator(Dice.FRandRange(-25.f, 25.f), Dice.FRandRange(0.f, 360.f), Dice.FRandRange(-25.f, 25.f)),
+				FVector(Size, Size * 1.6, Size * 0.8), Stone * Dice.FRandRange(0.7f, 1.1f));
+		}
+		for (int32 Index = 0; Index < 3; ++Index)
+		{
+			AddPart(Broken, true, FVector(110.0 + Index * 34.0, -30.0 + Index * 25.0, -52.0), FRotator(90.0, Dice.FRandRange(0.f, 180.f), 0.0), FVector(0.028, 0.028, 0.5), Iron);
+		}
+		for (int32 Index = 0; Index < 10; ++Index)
+		{
+			RopeParts.Add(AddPart(Root, true, FVector::ZeroVector, FRotator::ZeroRotator, FVector(0.03, 0.03, 0.1), Hemp));
+		}
+	}
+	OnRep_Open();
+	OnRep_Rope();
+}
+
+void ABCLawBars::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (AActor* Old = Rim.Get())
+	{
+		Old->Destroy();
+	}
+	Super::EndPlay(Reason);
+}
+
+void ABCLawBars::SetRope(AActor* Car)
+{
+	if (HasAuthority() && RopeCar != Car)
+	{
+		RopeCar = Car;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ABCLawBars, RopeCar, this);
+		ForceNetUpdate();
+		OnRep_Rope();
+	}
+}
+
+void ABCLawBars::SetOpen(bool bNewOpen, const FVector& Push)
+{
+	if (!HasAuthority() || bOpen == bNewOpen)
+	{
+		return;
+	}
+	bOpen = bNewOpen;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCLawBars, bOpen, this);
+	ForceNetUpdate();
+	OnRep_Open();
+	if (AActor* Old = Rim.Get())
+	{
+		Old->Destroy();
+	}
+	Rim = nullptr;
+	IBCCombatWorldInterface* Combat = bOpen ? IBCCombatWorldInterface::Get(GetWorld()) : nullptr;
+	if (Combat)
+	{
+		Rim = Combat->BreakWall(FTransform(GetActorRotation(), GetActorLocation() + GetActorForwardVector() * 4.0 + FVector(0.0, 0.0, 4.0)), FVector(5.0, 72.0, 56.0), Push);
+	}
+}
+
+void ABCLawBars::OnRep_Open()
+{
+	Whole->SetVisibility(!bOpen, true);
+	Broken->SetVisibility(bOpen, true);
+}
+
+void ABCLawBars::OnRep_Rope()
+{
+	const bool bShown = IsValid(RopeCar) && RopeParts.Num() > 0;
+	for (UStaticMeshComponent* Part : RopeParts)
+	{
+		Part->SetVisibility(bShown);
+	}
+	SetActorTickEnabled(bShown);
+	if (bShown)
+	{
+		Tick(0.f);
+	}
+}
+
+void ABCLawBars::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!IsValid(RopeCar))
+	{
+		OnRep_Rope();
+		return;
+	}
+	const FVector From = GetActorLocation() + GetActorForwardVector() * 6.0;
+	// The bumper that is nearer to the wall.
+	const FVector Along = RopeCar->GetActorForwardVector() * 200.0;
+	const FVector Middle = RopeCar->GetActorLocation();
+	const bool bFront = FVector::DistSquared(Middle + Along, From) < FVector::DistSquared(Middle - Along, From);
+	FVector To = Middle + (bFront ? Along : -Along);
+	To.Z = From.Z - 5.0;
+	// Fifty feet are never short of that: it hangs through until the car has taken up what is over.
+	const double Slack = FMath::Clamp((1300.0 - FVector::Dist(From, To)) / 1300.0, 0.0, 1.0) * 46.0;
+	const auto PointAt = [&From, &To, Slack](double Share) { return FMath::Lerp(From, To, Share) - FVector(0.0, 0.0, Slack * 4.0 * Share * (1.0 - Share)); };
+	const int32 Count = RopeParts.Num();
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		const FVector A = PointAt(static_cast<double>(Index) / Count);
+		const FVector B = PointAt(static_cast<double>(Index + 1) / Count);
+		RopeParts[Index]->SetWorldLocationAndRotation((A + B) * 0.5, FRotationMatrix::MakeFromZ(B - A).Rotator());
+		RopeParts[Index]->SetWorldScale3D(FVector(0.03, 0.03, FVector::Dist(A, B) / 100.0 + 0.01));
 	}
 }

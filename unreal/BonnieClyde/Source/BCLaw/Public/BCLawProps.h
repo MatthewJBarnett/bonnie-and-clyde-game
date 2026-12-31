@@ -95,3 +95,41 @@ private:
 	/** Server: where each car was a moment ago, so that a fast one cannot jump over a barrier between two looks. */
 	TMap<TWeakObjectPtr<APawn>, FVector> LastPlaces;
 };
+
+/** The barred window at the foot of a jail's front wall, the rope from it to a car, and the hole that is left. There from the first time somebody sits behind it. */
+UCLASS()
+class BCLAW_API ABCLawBars : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ABCLawBars();
+
+	/** Server. Null: no rope. */
+	void SetRope(AActor* Car);
+	/** Server. True: the bars are out. Push is the way the car pulled. */
+	void SetOpen(bool bNewOpen, const FVector& Push = FVector::ZeroVector);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void Tick(float DeltaSeconds) override;
+
+protected:
+	UPROPERTY(ReplicatedUsing = OnRep_Rope, BlueprintReadOnly, Category = "Law") TObjectPtr<AActor> RopeCar = nullptr;
+	UPROPERTY(ReplicatedUsing = OnRep_Open, BlueprintReadOnly, Category = "Law") bool bOpen = false;
+
+	UFUNCTION() void OnRep_Rope();
+	UFUNCTION() void OnRep_Open();
+
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> Root;
+	/** What is there while the bars hold, and what is there afterwards. */
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> Whole;
+	UPROPERTY(VisibleAnywhere, Category = "Law") TObjectPtr<USceneComponent> Broken;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> RopeParts;
+
+private:
+	UStaticMeshComponent* AddPart(USceneComponent* Parent, bool bRound, const FVector& Place, const FRotator& Turn, const FVector& Metres, const FLinearColor& Colour);
+	/** Server: the broken wall of the combat module. */
+	TWeakObjectPtr<AActor> Rim;
+};

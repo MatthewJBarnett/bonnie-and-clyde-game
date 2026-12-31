@@ -179,7 +179,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   ...branch([['st_wheel_swam',talk(`bonnie: The wheel has rolled into the lake, Clyde.
    clyde: I'll get it out. The water isn't deep.`)]],[talk(`henry_methvin: I've stopped it, Mr. Barrow!`)]),
   swap('clyde'),
-  use('@ivy_truck','Get down in the dirt and mend the hub','Repair the wheel. The others lift the truck while Clyde works under it',{hold:6,say:`clyde: This wheel is worn out, Mr. Methvin. It'll come off again one day while you're driving.
+  use('@ivy_truck','Get down in the dirt and fix the hub','Repair the wheel. The others lift the truck while Clyde works under it',{hold:6,say:`clyde: This wheel is worn out, Mr. Methvin. It'll come off again one day while you're driving.
    ivy: I know. I don't have the money for a new one.`}),
   talk(`ivy: Will you stay here for long, Mr. Barrow?
    clyde: I'd like to buy this house, if I can. Bonnie likes it here, and I'm tired of running.

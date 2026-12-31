@@ -86,7 +86,7 @@ $ Welcome to the Red Crown. How many of you are staying? I charge for each perso
 ~ Two dollars a cabin, garage between. She counts the dinners that go across and tells the man who asks.
 
 dexfield_park|camp|-|always|-|1
-$ The park's closed. The roller coaster isn't safe any more.
+$ The park's closed. The roller coaster isn't safe anymore.
 * sleep_free=0
 
 iowa_farm|house|otto_feller|6-20|-|1
@@ -135,6 +135,6 @@ $ This pump's in Texas and that one's in Arkansas. Gas is a cent cheaper in Arka
 + coca_cola*20 orange_drink*12 candy_bar*12 chewing_gum*8 peanuts*10 sandwich*6 cigarettes*10 matches*12 road_map*10 jerrycan*4 motor_oil*10 radiator_water*8 tyre_kit*3 inner_tube*3 fan_belt*2 goggles*1 newspaper*6
 * fuel_gallon=.16 wash_car tyre_fit rumour
 ! till=5-14 alarm=160 guards=0 customers=1 armed=.3 hard=1 cooldown=9 severity=1.1 fame=1 bounty=10 sympathy=-4 tips=dot_kimball_secret
-? biscuit_tin|190-380|any|under=hound|earl_dunaway_secret|A month's money in a biscuit tin, under the dog by the door. The dog is only a rug. There is most money at the end of the month.
+? biscuit_tin|190-380|any|under=hound|earl_dunaway_secret|A month's money in a coffee can, under the dog by the door. The dog is only a rug. There is most money at the end of the month.
 ~ Gas is 17c on the Texas side and 16c on the other. dot_kimball_secret points at the same tin.
 `);

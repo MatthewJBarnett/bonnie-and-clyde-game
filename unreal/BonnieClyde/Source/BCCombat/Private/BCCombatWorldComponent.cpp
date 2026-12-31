@@ -6,6 +6,7 @@
 #include "BCCombatFXSubsystem.h"
 #include "BCCombatSubsystem.h"
 #include "BCCombatTags.h"
+#include "BCCombatVisuals.h"
 #include "BCDestructible.h"
 #include "BCEventSubsystem.h"
 #include "BCThrownItem.h"
@@ -320,6 +321,23 @@ void UBCCombatWorldComponent::PutOutFires(const FVector& Location, float Radius)
 		Hazards.MarkArrayDirty();
 		MARK_PROPERTY_DIRTY_FROM_NAME(UBCCombatWorldComponent, Hazards, this);
 	}
+}
+
+AActor* UBCCombatWorldComponent::BreakWall(const FTransform& Where, const FVector& HalfExtent, const FVector& Push)
+{
+	if (!GetOwner()->HasAuthority())
+	{
+		return nullptr;
+	}
+	const UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
+	const UBCCombatVisuals* Visuals = FX ? FX->GetVisuals() : nullptr;
+	const TObjectPtr<UMaterialInterface>* Stone = Visuals ? Visuals->BreakMaterials.Find(FName(TEXT("stone"))) : nullptr;
+	ABCDestructible* Wall = ABCDestructible::Make(GetWorld(), EBCBreakKind::Wall, Where, HalfExtent, nullptr, Stone ? Stone->Get() : nullptr);
+	if (Wall)
+	{
+		Wall->Smash(Where.GetLocation(), static_cast<float>(FMath::Min(HalfExtent.Y, HalfExtent.Z) * 0.85), Push, nullptr);
+	}
+	return Wall;
 }
 
 AActor* UBCCombatWorldComponent::PlantDynamite(const FVector& Location, const FRotator& Rotation, float Fuse, AActor* Instigator)

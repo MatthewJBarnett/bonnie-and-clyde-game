@@ -12,8 +12,8 @@ rk.TEX = os.path.join(ROOT, '.tmp', 'places_textures')
 spec = util.spec_from_file_location('place_models', os.path.join(HERE, 'models.py')); models = util.module_from_spec(spec)
 
 # Slots that other tables hold: colour for the quick look, metres of one tile. rk does not know them.
-OTHER = dict(mud=((.075, .052, .034), 2.5, .35), soil_brown=((.16, .105, .065), 2.0, .9), mirror_black=((.012, .013, .015), 1., .12), stone=((.40, .335, .235), 1.6, .8), claytile=((.30, .11, .06), 1.2, .8), tar=((.04, .038, .035), 2.5, .9), brick_buff=((.36, .26, .15), .8, .85),
-             iron=((.017, .018, .014), 1.2, .5), copper=((.14, .25, .19), 1.5, .6), metal_trim=((.30, .26, .19), 1.2, .6), window_lit=((.8, .5, .2), .6, .6), flame=((1., .45, .08), 1., 1.))
+OTHER = dict(mud=((.075, .052, .034), 2.5, .35), soil_brown=((.16, .105, .065), 2.0, .9), mirror_black=((.012, .013, .015), 1., .12), stone=((.40, .335, .235), 1.6, .8), stone_dark=((.16, .125, .085), 1.6, .8), claytile=((.30, .11, .06), 1.2, .8), tar=((.04, .038, .035), 2.5, .9), brick_buff=((.36, .26, .15), .8, .85),
+             iron=((.017, .018, .014), 1.2, .5), canvas=((.09, .13, .07), .8, .95), canvas_b=((.62, .56, .44), .8, .95), curtain=((.50, .42, .28), .6, .95), sign_red=((.30, .02, .02), 1., .9), sign_blue=((.02, .035, .12), 1., .9), rope=((.35, .27, .16), 1., .9), copper=((.14, .25, .19), 1.5, .6), metal_trim=((.30, .26, .19), 1.2, .6), window_lit=((.8, .5, .2), .6, .6), flame=((1., .45, .08), 1., 1.))
 def define(): [rk.DEFS.__setitem__(k, ('const', dict(color=c, rough=r, **({'emit': (*c, 6.)} if k in ('window_lit', 'flame') else {})), 1., k, None, 1.)) for k, (c, _, r) in OTHER.items()]
 plain = rk.mat
 def mat(key):

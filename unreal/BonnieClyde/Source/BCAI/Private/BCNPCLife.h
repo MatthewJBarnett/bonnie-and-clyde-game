@@ -93,6 +93,11 @@ private:
 	void Smoke(ABCNPCCharacter& Me, bool bSeen);
 	void PutCigarette(ABCNPCCharacter& Me, bool bMouth);
 	bool bSmoker = false;
+	/** What the place makes of a word: a line where there is room, a table to play at, a wheel to kneel at. Looked at anew after some minutes. */
+	FName FitToPlace(const ABCNPCCharacter& Me, FName Word);
+	FName FitWord;
+	FName Fitted;
+	double FitUntil = 0.0;
 	float Years = 40.f;
 	/** Summer and the hot hours. Asked for twice a minute. */
 	void FeelWeather(const ABCNPCCharacter& Me);

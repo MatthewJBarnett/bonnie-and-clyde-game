@@ -87,6 +87,7 @@ public:
 	virtual void StartFire(const FVector& Location, float Radius, float Seconds, AActor* Instigator) override;
 	virtual void ReleaseGas(const FVector& Location, float Radius, float Seconds, AActor* Instigator) override;
 	virtual void PutOutFires(const FVector& Location, float Radius) override;
+	virtual AActor* BreakWall(const FTransform& Where, const FVector& HalfExtent, const FVector& Push) override;
 	virtual AActor* PlantDynamite(const FVector& Location, const FRotator& Rotation, float Fuse, AActor* Instigator) override;
 	virtual float DealDamage(AActor* Target, const FBCDamageInfo& Info) override;
 	virtual void SetWeather(float InWetness, const FVector& InWind) override;

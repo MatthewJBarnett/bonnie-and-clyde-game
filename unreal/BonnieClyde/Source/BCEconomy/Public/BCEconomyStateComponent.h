@@ -30,6 +30,8 @@ public:
 	virtual void AbortRobbery(int32 Id) override;
 	virtual void PrepareRobbery(FName Place, int64 MinimumCents, bool bInDrawers = false, const FString& Till = FString()) override;
 	virtual void ClaimStaff(FName Place) override;
+	virtual int64 GetHiddenMoney() const override;
+	virtual bool TakeHiddenMoney(int64 Cents) override;
 	virtual void ResetRobbery(FName Place) override;
 
 	// ---- IBCSaveable

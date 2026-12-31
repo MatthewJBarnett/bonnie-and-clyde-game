@@ -36,7 +36,7 @@ mae_caldwell|Mae Caldwell|woman_town|39|f|sharecropper_row|cotton_gin|poor loyal
 & isaiah_booker the only one who asks her twice 65; royce_caldwell sweeps his floor, knows his blood -40; alma_reed cousin 60; bessie_tate sells her the okra 55; dell_harker met him on the road once, gave him cotton seed 25; pearl_washington quilts for her 45
 g Mr. Caldwell presses his thumb on the scale when he weighs my cotton. So he pays me for less than I picked.
 g Please step off that part of the floor. I just swept it.
-w Come round to the back door next time too. Nobody in the office can see you there.
+w Come around to the back door next time too. Nobody in the office can see you there.
 c I don't know you, and I don't want to be seen talking to you.
 m I get up at four, because I have to carry water before I go to work at the gin.
 n I sew quilts at night. I sell them on Fridays at the market in Dallas.
@@ -284,7 +284,7 @@ c I should leave, if I were you. My lion does not like you, and neither do I.
 m I feed Duchess at six. After that it is quite safe to come in.
 n You may sleep in the old hotel. It has no roof, but the lion keeps thieves away.
 o Up, Duchess! Up on the box! She is twenty-two, so she takes her time.
-r Put out every bucket and every hat! We have no well here, so we must catch the rain!
+r Put out every bucket and every hat! We have no well here, so we have to catch the rain!
 h Duchess lies in the old bank vault when it is hot. Do not go in there without me.
 d Come into the bank vault, quickly! Duchess will be in there too, but she is too old to hurt you!
 x You robbed a ghost town! All I own is a wagon and a lion that I can hardly feed!
@@ -385,7 +385,7 @@ vesper_tull|Miss Vesper Tull|woman_town|66|f|home:west_dallas:east|revival_tent|
 # Everybody believes that she is deaf, so they talk freely in front of her. She was deaf for a short time, and her hearing came back in the spring of 1915. She has told nobody.
 * 0-6 home sleep; 6-7 home pray; 7-10 home sew; 10-12 revival_tent sit; 12-14 huntsville_diner eat; 14-18 revival_tent sit; 18-21 revival_tent sing; 21-24 home sleep; 8-13 west_dallas_church sit sun; 19-21 west_dallas_church listen wed
 & eli_greer sits in his front row, trumpet aimed 55; wiley_tubbs hears him through the canvas, aches for him 50; birdie_malone tea, corner table 45; cole_sutter her brother went in and did not come out -85; mabel_dunning knitting circle 45; emma_parker thinks she shouts 40; oma_feller Bible by post, in two languages 25
-g WHAT did you say? You must speak LOUDER, dear. I am DEAF.
+g WHAT did you say? You have to speak LOUDER, dear. I am DEAF.
 g Do speak into the trumpet, dear. I can't hear you otherwise.
 w Sit by me. I'll pretend that I can't hear you, and you can tell me your news.
 c I CAN'T HEAR YOU! Please go AWAY!

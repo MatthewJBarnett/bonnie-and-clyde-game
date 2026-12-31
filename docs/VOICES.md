@@ -232,63 +232,70 @@ The list is `assets-src/audio/recordings/side_lines.json`, made by `node assets-
 **What fits.** 134,153 characters of the story and Grapevine took about 104,000 credits, so 0.77 a character, with the second takes. Of 170,000 credits, 30,000 stay as the reserve and 14,000 go to the street. That leaves 126,000 credits, about 160,000 characters.
 | | Characters | About credits | Who hears it |
 |---|---|---|---|
-| 1. The three jobs of the Grapevine game, all ten characters | 31030 | 23900 | everybody |
-| 2. 68 meetings: those of the Grapevine game, then those in Texas in the first months | 40862 | 31500 | everybody, because no player speaks in them |
-| 3. Side jobs in the order of the first five hours, with Clyde and Bonnie. Ready: `sm_robbery_paste`, `sm_driving_02` | 9939 | 7700 | who plays Clyde or Bonnie; with somebody else the scenes murmur |
-| Still free, for about 16 more jobs of the third kind | about 78169 | about 60200 | |
+| 1. The three jobs of the Grapevine game, all ten characters | 30942 | 23800 | everybody |
+| 2. 68 meetings: those of the Grapevine game, then those in Texas in the first months | 40733 | 31400 | everybody, because no player speaks in them |
+| 3. 17 side jobs in the order of the first ten hours (`docs/unreal/first-hour.md`), with Clyde and Bonnie | 80738 | 62200 | who plays Clyde or Bonnie; with somebody else the scenes murmur |
+| Together | 152413 | 117400 | |
 
-**Waiting:** `sm_driving_01`, `sm_robbery_yoder`, `sm_people_burial`, `sm_dustbowl_scarecrow` are still being changed, and the order of the first five hours is not fixed (`docs/unreal/first-hour.md`). The banks belong to contributor 2 and are not on the list: they take 7,000 characters each with Clyde and Bonnie alone.
+The banks belong to contributor 2 and are not on the list: they take 7,000 characters each with Clyde and Bonnie alone. If the credits run out sooner, stop after a whole job.
 
-**Voice sheet.** 132 people. 118 share 37 library voices of the story; two who are in the same job or meeting never have the same one (`side-voices.mjs` checks it). Nobody has the voice of the ten, of Emma Parker, Hamer, Raymond, W.D. or Henry. I chose by the names and roles of the voices, not by ear: if one does not fit, change it in `side-voices.mjs`.
+**Voice sheet.** 205 people. 186 share 39 library voices of the story; two who are in the same job or meeting never have the same one (`side-voices.mjs` checks it). Nobody has the voice of the ten, of Emma Parker, Hamer, W.D. or Henry; Raymond keeps his own. I chose by the names and roles of the voices, not by ear: if one does not fit, change it in `side-voices.mjs`.
 | Voice | People (age: manner) |
 |---|---|
-| Alex Southern Calm | Leland Frye (38: worried, resigned); A listener (38: doubts it); Eugene Tarrant (31: freezing, embarrassed) |
-| Anna Mae - Southern Woman | Miss Eudora Pym (34: shy, thinks fast, thrilled); Hazel Quinn (24: quick and bright, lower when she speaks of Lonnie) |
-| Brother Wayne Hudson | Pastor Eli Greer (51: quiet); Rev. Tobias Lunt (59: has nearly lost his voice) |
-| Bubba Marshal | Man at a winch (44: worried, shouts upwards); Wiley Tubbs (57: mild, halting); Hugh Dacey (47: steady); Ice man (50: out of breath, generous); Pump man (45: suddenly polite) |
-| Clayton of Verified It Happened | Man in the crowd (35: excited); Mr. Lionel Tweed (41: confidential, oily); Shareholder 2 (40: stern, fair) |
-| Colby - Warm & Friendly Southern Narrator | Rented deputy 3 (32: fed up); Elbert Nance (33: tired after the night shift) |
-| Cooper - Young American Male | Teddy Wicks (19: trusting, polite); Leo (26: shaken, relieved); Eugene Platt (21: tries to sound tough, cannot); Arlen Moody (18: terrified); The last man (25: scared) |
-| Cyndie -warm Appalachian | Woman with an empty bottle (50: furious, shouts); Inez Quarles (36: tired, asks this all day); Lottie Drury (41: proud, busy); Hester Lyle (43: shy, determined); Churchgoer 1 (35: frightened, shouts) |
-| Dale Brinley | Emil Wendt (64: indignant, near tears); A third listener (62: dry); Mr. Ambrose Pettibone (62: grave, out of breath from work); Clovis Hartnett (63: stubborn, fair) |
-| David - Texan | Rented deputy 1 (38: bored, hard); Patrolman 1 (42: shouts through a door); Joplin policeman (45: shouts) |
-| Dusty - Southern American Male | Young man with a toothpick (24: eager); A man with a gold watch (35: boasts, folds quickly); Citizen of Joplin (33: greedy, shouts) |
-| Earl - Rugged & Weathered Texas Cowboy | Farmer with a bad back (60: pleased); A man with a frying pan (60: pleased); A farmer with a paint pot (58: content); Hank Dillard (58: rumbles, slow) |
+| Alex Southern Calm | Leland Frye (38: worried, resigned); Mr. Lyle Finch, in overalls (27: cannot keep a secret); Arlo Finney (36: exact, frightened, brave in the end); Man with an umbrella (39: cowardly) |
+| Anna Mae - Southern Woman | Miss Eudora Pym (34: shy, thinks fast, thrilled); Hazel Quinn (24: quick and bright, lower when she speaks of Lonnie); Neighbor with a lamp 2 (38: whispers) |
+| Brother Wayne Hudson | Pike Mulvey, stagehand (55: grumbling, then bursts out); Pastor Eli Greer (51: quiet); Rev. Tobias Lunt (59: has nearly lost his voice); Brother Josiah Pike (49: loud, angry) |
+| Bubba Marshal | Man at a winch (44: worried, shouts upwards); Wiley Tubbs (57: mild, halting); Hugh Dacey (47: steady); Gil Sprague, night foreman (46: defensive, then beaten); Harp Mosley (49: bitter, then determined); Pump man (45: suddenly polite) |
+| Clayton of Verified It Happened | Man in the crowd (35: excited); Dwight Ashlock (44: moved, holds it back); A rider from the Double R (48: quiet, sad); Dutch Renner (44: excited, false); Man in the first bed (40: weak, furious); Shareholder 2 (40: stern, fair) |
+| Colby - Warm & Friendly Southern Narrator | Rented deputy 3 (32: fed up); Dean Nance (27: in a hurry); Officer Burl Stacey (31: dutiful); Man in a striped prison uniform (30: out of breath, whispers) |
+| Cooper - Young American Male | Teddy Wicks (19: trusting, polite); Leo (26: shaken, relieved); Eugene Platt (21: tries to sound tough, cannot); Arlen Moody (18: terrified); The last man (25: scared); Night hand (24: whispers); Fairground tough 2 (24: frightened); Sawdust Ames (28: scared); Boy in the second bed (14: hopeful); Leo Marsh (21: scared, then brave); Nate Broussard (23: tired, honest); Man with a dance ticket (28: lonely, stubborn, a little drunk) |
+| Cyndie -warm Appalachian | Woman with an empty bottle (50: furious, shouts); Inez Quarles (36: tired, asks this all day); Lottie Drury (41: proud, busy); Hester Lyle (43: shy, determined); Dr. Irene Voss (38: short, tired, exact); Cora Bell (34: relief and anger); Neighbor with a lamp 1 (50: whispers); Churchgoer 1 (35: frightened, shouts) |
+| Dale Brinley | Colonel Thaddeus Dade (58: market crier; whispers when found out); Emil Wendt (64: indignant, near tears); A third listener (62: dry); Clovis Hartnett (63: stubborn, fair); Deacon Slats (58: calm, watchful) |
+| David - Texan | Rented deputy 1 (38: bored, hard); Patrolman 1 (42: shouts through a door); A man from the city (40: sure of himself, then not); Virgil Amos (46: bitter, ashamed of it); Mr. Lionel Tweed (41: confidential, oily); Man reading a program 1 (41: whispers); Levee patrolman (44: shouts); Company guard (38: shouts) |
+| Dusty - Southern American Male | Finn (45: slow, puzzled); Young man with a toothpick (24: eager); A man with a gold watch (35: boasts, folds quickly); Citizen of Joplin (33: greedy, shouts); Fairground tough 1 (30: whispers); Collector (40: cold); Creditor (38: furious); Loader (33: busy) |
+| Earl - Rugged & Weathered Texas Cowboy | Farmer with a bad back (60: pleased); A neighbor with a rope (55: calm threat); A man with a frying pan (60: pleased); A farmer with a paint pot (58: content); A voice in a doorway (60: ashamed); Hank Dillard (58: rumbles, slow); Miner (58: cannot believe it) |
 | Elliot Quick - Fast and Clear | Mr. J. Alvah Prine (29: eager, fast); Cyril Stope (36: fairground voice, then ashamed); Sparks Delgado (28: fast, delighted); Jeb Moon (36: salesman's voice, worn out under it) |
-| Felix Lammardo - Persuasive & Engaging | Colonel Thaddeus Dade (58: market crier; whispers when found out); Professor Alonzo Dent (55: grand, false); Mr. Loomis, auctioneer (50: auctioneer's speed); Ernest Pickard (45: boasts) |
+| Felix Lammardo - Persuasive & Engaging | Mr. Crisp (43: friendly, false; whines when caught); Professor Alonzo Dent (55: grand, false); Ernest Pickard (45: boasts); Bandleader (44: shouts over a band); Professor Vane (57: showman; honest at the end) |
 | Fred's Professional Voice Clone | Ted Mackey, announcer (40: big radio voice; small and frightened off the air); Leopold Fisk (39: cheerful, a little worried); Tully Banks (39: quiet here, he remembers his brother) |
-| Gravelly Charm | Released man (48: unused to speaking, slow) |
-| Jerry B. - Southern Drawl / Country Western | Mr. Bunce, sound effects (50: frightened); A neighbor with a rope (55: calm threat); A rider from the Double R (48: quiet, sad); Shareholder 1 (50: angry) |
-| John, A Southerner | The Great Orsini (48: grand on the stage, lost without it); Mr. Osgood, in overalls (53: banker who plays a worker, badly); Mr. Silas Crane (58: cold and correct, then caught out) |
-| Josie - Soft,Southern, and Soothing | Verna Lusk (22: nervous, talks fast, then free); Dolly Platt (20: practical); Dixie Rowe (25: friendly, dead tired) |
-| Kim T. / Calm Guidance | Mabel Dunning (55: on the telephone: bright, firm, hurried); A lady of the church (57: cheerful, bossy); A woman with a hat in her hands (56: very quiet); Birdie Malone (59: rough, kind) |
-| Lemania | Cumie Barrow (58: short, plain); His wife (55: sly, content); Hattie Yoder (53: brisk, gives orders) |
-| Money Mike | Mr. Crisp (43: friendly, false; whines when caught); Jack Rusk (40: out of breath, then ashamed) |
-| Nana Margaret - Little Old Lady, Clear | Miss Vesper Tull (66: very loud and genteel, low when she is caught) |
-| Nick - Calm & Friendly | Dean Nance (27: in a hurry); Another listener (30: impressed); Man in a striped prison uniform (30: out of breath, whispers); Man with a dance ticket (28: lonely, stubborn, a little drunk) |
-| Nick-Southern American | Rented deputy 2 (45: nervous); Deputy Ransome (50: dry, kinder than he sounds); Virgil Amos (46: bitter, ashamed of it) |
-| Paul - Southern, Reassuring, Calm | Ambrose Gentry (58: courteous, no feeling at all); Lucian Fenn (55: silky, then shrill); Mr. Buford Raines (56: drunk, loud, then small) |
-| Peyton | Man with a newspaper (34: tired, friendly); Percy Lark (37: cheerful, careful with words); Mr. Lyle Finch, in overalls (27: cannot keep a secret); Man with an umbrella (39: cowardly) |
-| Rain - Warm Southern Storyteller | Mrs. Lorna Teasley (48: frightened, decided); A lady from out of town (45: greedy for horror); Churchgoer 2 (50: shouts over the storm) |
-| Ricky Johnson | Finn (45: slow, puzzled); Man in the gallery (40: shouts from far); A man from the city (40: sure of himself, then not); Man with a radio (44: drunk, then sorry) |
-| Rio - Warm Texan Male, Conversational | Patrolman 2 (28: puzzled); Dell Roy Mapes (29: exhausted, ashamed) |
-| Sara - Missouri lady, kind but sarcastic sounding | Lottie Bascombe (38: cool, exact, eleven years of anger); Edna Kessler (47: exact, dignified); Nurse Colley (39: worn out, exact); Constance Whitlock (44: careful, polite, ashamed) |
-| Scott - Texas Mild Southern | Sgt. Walt Dunning (52: slow, level, never louder); Night watchman (60: astonished); Store guard (57: slow) |
-| Shaun G. | Pike Mulvey, stagehand (55: grumbling, then bursts out); Mr. Walter Ives (54: fussy, reads aloud); Clem Yoder (56: gentle) |
-| Shelton | Capt. Roy Teller (49: smooth, smiling, a threat under it); A judge's cousin (50: frightened for his name); Man in grey gloves (47: soft, very polite, means it); Homer Boatright (52: low, hungry, shy) |
-| Sorrel - Warm, Gritty, Conversational | Opal Reeves (31: fast, dry, educated); A soprano (35: trained voice, frightened); Ina Bell (28: patient); Lou Holloway (24: bright as a saleswoman, plain when she forgets it) |
-| Wade - Southern Backwoods Neighbor | Customer (48: annoyed); Dwight Ashlock (44: moved, holds it back) |
+| Gravelly Charm | Knuckles Doyle (50: gravelly, a little Irish); Alvin Stubb (52: nervous about fire); Released man (48: unused to speaking, slow) |
+| Jerry B. - Southern Drawl / Country Western | Mr. Bunce, sound effects (50: frightened); Mr. Loomis, auctioneer (50: auctioneer's speed); Homer Boatright (52: low, hungry, shy); Worshipper (50: shocked); Ice man (50: out of breath, generous); Shareholder 1 (50: angry) |
+| John, A Southerner | Capt. Roy Teller (49: smooth, smiling, a threat under it); Mr. Walter Ives (54: fussy, reads aloud); Mr. Osgood, in overalls (53: banker who plays a worker, badly); Reverend Lucius Fairweather (50: grand, false); Mr. Buford Raines (56: drunk, loud, then small) |
+| Josie - Soft,Southern, and Soothing | Verna Lusk (22: nervous, talks fast, then free); Dolly Platt (20: practical); June Hadley (27: kind, practical); A voice in the pipe (27: crying, far away); Dixie Rowe (25: friendly, dead tired) |
+| Kim T. / Calm Guidance | A lady of the church (57: cheerful, bossy); Augusta Bell (61: circus voice gone soft; proud of her old lion); Sister Odessa (58: calm, firm); Birdie Malone (59: rough, kind) |
+| Lemania | Cumie Barrow (58: short, plain); His wife (55: sly, content); Duchess (60: a lioness: recorded as an animal sound, or left out); Hattie Yoder (53: brisk, gives orders); Mrs. Ottoline Krebs, first prize (55: very proud) |
+| Miranda Cajun Accent | Celeste Fontenot (32: grief, then fury) |
+| Modern Alpha Texan | Raymond Hamilton (20: vain, then alarmed) |
+| Money Mike | Jack Rusk (40: out of breath, then ashamed) |
+| Nana Margaret - Little Old Lady, Clear | Granny Fitch (74: sharp, dry); Miss Vesper Tull (66: very loud and genteel, low when she is caught) |
+| Nick - Calm & Friendly | Elbert Nance (33: tired after the night shift); Another listener (30: impressed); Taxi driver (35: pleased); Ennis Fontenot (35: sheepish, warm); Roughneck 1 (34: shouts); Luther Bell (37: wakes from bad dreams; ashamed) |
+| Nick-Southern American | Rented deputy 2 (45: nervous); Deputy Ransome (50: dry, kinder than he sounds); Joplin policeman (45: shouts); Sheriff Amos Kern (53: slow, suspicious, fair); Oil field constable (50: dry); Man reading a program 2 (47: whispers) |
+| Paul - Southern, Reassuring, Calm | Ambrose Gentry (58: courteous, no feeling at all); Mr. Ambrose Pettibone (62: grave, out of breath from work); Lucian Fenn (55: silky, then shrill); Mr. Alonzo Weems (54: correct, cold); Superintendent Amory Kell (56: used to being obeyed) |
+| Peyton | Man with a newspaper (34: tired, friendly); Percy Lark (37: cheerful, careful with words); A listener (38: doubts it); Ellery Quill (39: whining, guilty) |
+| Rain - Warm Southern Storyteller | Mabel Dunning (55: on the telephone: bright, firm, hurried); Edna Kessler (47: exact, dignified); A woman with a hat in her hands (56: very quiet); Mrs. Lorna Teasley (48: frightened, decided); A lady from out of town (45: greedy for horror); Churchgoer 2 (50: shouts over the storm) |
+| Ricky Johnson | Man in the gallery (40: shouts from far); Neck Hollis (42: bored); Dell Rooker (41: nasty, then lost in the dark); Eben Fitch (47: has not spoken to anybody for years); Doyle bookmaker (40: suspicious); Man at the checkers table (42: cheerful, slow to understand); Earl Tolbert (45: loud, a coward); Man with a radio (44: drunk, then sorry) |
+| Rio - Warm Texan Male, Conversational | Patrolman 2 (28: puzzled); Eugene Tarrant (31: freezing, embarrassed); Roughneck 2 (28: furious); Usher with a rope (30: polite); Dell Roy Mapes (29: exhausted, ashamed) |
+| Sara - Missouri lady, kind but sarcastic sounding | Lottie Bascombe (38: cool, exact, eleven years of anger); A soprano (35: trained voice, frightened); Nurse Colley (39: worn out, exact); Mags "Magpie" Holloway (33: quick, fearless); Constance Whitlock (44: careful, polite, ashamed) |
+| Scott - Texas Mild Southern | Sgt. Walt Dunning (52: slow, level, never louder); Night watchman (60: astonished); Store guard (57: slow); Mr. Tuttle, the foreman (48: hard, bored) |
+| Shaun G. | Clem Yoder (56: gentle) |
+| Shelton | The Great Orsini (48: grand on the stage, lost without it); A judge's cousin (50: frightened for his name); Man in gray gloves (47: soft, very polite, means it); Kansas City Man (45: polite threat); Mr. Silas Crane (58: cold and correct, then caught out); Virgil Odom (51: frightened) |
+| Sorrel - Warm, Gritty, Conversational | Opal Reeves (31: fast, dry, educated); Ina Bell (28: patient); Lou Holloway (24: bright as a saleswoman, plain when she forgets it) |
+| Wade - Southern Backwoods Neighbor | Customer (48: annoyed); A voice from the back (45: muffled, panicking); Remy Thibodeaux (43: easy, Louisiana, enjoys a trick); Wes Tolliver (32: cheerful, shouts over an engine); Townsman (48: overjoyed) |
 | Wallace Midwest Older Conversational | Cap Purdy (71: announces the trains; quiet when he speaks of his daughter); Ned Ferris (67: almost whispers) |
 
-14 people need a new voice from the library, because none of the story's fits. Black Texans are to be spoken by a Black Southern speaker, in the plain English that is written; no accent is played for fun.
+19 people need a new voice from the library, because none of the story's fits. Black Texans are to be spoken by a Black Southern speaker, in the plain English that is written; no accent is played for fun.
 | Person | Look for | Lines |
 |---|---|---|
 | Tiny Mazur | very deep, very polite, 33 | 5 |
 | Lupe Ortega | Mexican Texan, 33, quick, light accent | 3 |
 | Doña Chavela | Mexican Texan, 72, light accent | 1 |
 | Lonnie Tate | Black Texan, 22, talks fast | 4 |
-| Sol Adler | Texan who grew up with Yiddish: dry, light accent, no comedy | 10 |
-| Cecil Monroe | Black Texan, very deep, formal, precise | 5 |
+| Cecil Monroe | Black Texan, very deep, formal, precise | 9 |
+| Moses Tate | Black Texan, 58, soft, amused | 15 |
+| Sol Adler | Texan who grew up with Yiddish: dry, light accent, no comedy | 13 |
+| Calvin Tate | Black Texan, 27, slow and sunny | 7 |
+| Anton Lindqvist | Swedish tailor, 63, precise, light accent | 1 |
+| Nell Ortega | Mexican Texan, 41, warm, light accent | 2 |
+| Big Stan Kowalski | Polish miner, 45, deep, light accent, no comedy | 9 |
 | Deacon Shaw | Black Texan, deep, slow, church voice | 6 |
 | Isaiah Booker | Black farmer, a schoolteacher's patience | 11 |
 | Mae Caldwell | Black Texan, low, says it once | 4 |
@@ -297,3 +304,26 @@ The list is `assets-src/audio/recordings/side_lines.json`, made by `node assets-
 | Ophelia Grant | Black bandleader, 38, proud, trained voice | 8 |
 | Trombone | Black musician, 30, dry | 1 |
 | Drums | Black musician, 22, light | 1 |
+
+## Recorded lines which do not sound American
+Nothing to do now. If a line is recorded again for another reason, take these with it: an American says "turn around" and "around the block". The text in the game stays as it is until then, because the file name comes from it.
+| File | Who | Text |
+|---|---|---|
+| `vo_e0dd3113.wav` | emma | Don't turn round, Bonnie. There are fourteen policemen around our house. They think Clyde will come to see you today. |
+| `vo_17427ae4.wav` | clyde | No, you won't! Nobody else gets shot tonight! I'll drive round his wagon. |
+| `vo_a7cd5b79.wav` | bonnie | You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why? |
+| `vo_53c60180.wav` | clyde | There's a baby's rattle under the seat, with a ribbon round it. It was a Christmas present. |
+| `vo_3ac3e673.wav` | clyde | I want to ask Nell if there's any news of Raymond. Bonnie, drive round the block with W.D., and pick me up here in five minutes. |
+| `vo_3f2da2c5.wav` | wd_jones | Clyde told us to keep driving round the block! |
+| `vo_c729e436.wav` | clyde | One of the policemen came round the house towards me. I thought he had a gun in his hand, and I shot him. It was only his hat. |
+| `vo_5b23fcb6.wav` | slim | Don't turn round, miss. He's a policeman. He asked me about you, and about your car. |
+| `vo_03c8a126.wav` | clyde | I know, W.D. Put a bandage round it, so that Blanche doesn't have to see it. |
+| `vo_63bbb682.wav` | farm_dog_man | They're in the woods now, all round your camp. If you've got friends in there, get them out. |
+| `vo_5f9c8908.wav` | clyde | W.D., wake up, and be very quiet. There are about a hundred policemen all round us, and they're waiting until it gets light. |
+| `vo_91645d58.wav` | bonnie | Then turn round! |
+| `vo_94e8be17.wav` | bonnie | Please turn round, Mama. Go home, quickly. |
+| `vo_077875c5.wav` | clyde | There's a police car. I'll drive round the block, and then we'll pick Henry up. |
+| `vo_1ab2a484.wav` | Newspaper, page nine | Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate. |
+| `vo_edc6e63d.wav` | clyde | Don't turn round, Bonnie. |
+
+Only the spelling is British in 9 more (neighbour, practised, licence, afterwards, towards). The voice is right; it shows in the subtitles.

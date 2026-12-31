@@ -12,7 +12,7 @@ Do you live here, or are you visiting?
 Please keep moving. Don't block the sidewalk.
 Hello. I'm on duty until ten tonight.
 We've had some trouble with thieves, so watch your wallet.
-You can't park in front of the bank any more. It's a new rule.
+You can't park in front of the bank anymore. It's a new rule.
 Can I help you with something?
 Where are you folks staying?
 > challenge
@@ -45,7 +45,7 @@ Get down on the ground! Now!
 They were here a minute ago. Search the street!
 Did anybody see which way they went?
 We've lost them, Sergeant.
-I can't see them any more!
+I can't see them anymore!
 Where did they go?
 They can't have gone far. Spread out!
 Which way did they go? Did you see?
@@ -76,7 +76,7 @@ My gun's empty!
 Give me a few seconds! I'm loading!
 > flank
 Go around the side and get behind them!
-I'll go round to the left!
+I'll go around to the left!
 I'm going around the back!
 You keep them here! I'll go behind them!
 Two of you, go around the other side!

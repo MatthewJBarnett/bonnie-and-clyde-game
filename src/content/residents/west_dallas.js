@@ -14,7 +14,7 @@ c I have asked you to leave my house. Please go.
 m I get up at five every day. Bonnie used to come home from her shift at about this time.
 n If the lamp is lit in my back window, it is safe to come in. If it is dark, the police are here.
 o I sew overalls for forty cents a dozen. It pays for the coal and not much more.
-r My roof leaks over Bonnie's old room. I need somebody to mend it before the winter.
+r My roof leaks over Bonnie's old room. I need somebody to fix it before the winter.
 h There is a jar of cold tea in the well behind the house. Help yourself.
 x You robbed people on my own street. The police will search my house first because of it. Don't do it here again.
 t Somebody left coal at my door. I think Bonnie sent it. Please tell her it came.
@@ -74,7 +74,7 @@ r The road by the river floods when it rains like this. Go around by the church.
 h The pump handle is too hot to touch. Use the rag.
 d Close your car windows and wait inside. You can't drive in this dust.
 x Somebody robbed a neighbor of mine. These people have no money to lose.
-t Somebody mended my fence. If it was you, I'm grateful.
+t Somebody fixed my fence. If it was you, I'm grateful.
 k I knew the man you killed. He bought two dollars' worth of gas from me every Friday.
 p There are three policemen in a car behind the church. One of them is asleep. Go the other way.
 q The police have searched around that old Model T behind the station, but they never looked under the seat.

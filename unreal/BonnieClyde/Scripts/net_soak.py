@@ -200,7 +200,7 @@ class Soak:
         """What the host may be doing when a friend comes."""
         if "version" in wanted:
             old = self.start(90, [f"-BCJoin={host.code}", "-BCVersion=0.1.0-1-5.8-00000000"])
-            self.wait("an old copy of the game is told that it is older", lambda: "older than the host" in old.last.get("error", ""), self.options.load)
+            self.wait("an old copy of the game is told that it is older", lambda: "newer version" in old.last.get("error", "") or "made with Unreal" in old.last.get("error", ""), self.options.load)
             say(f"  the sentence: {old.last.get('error', '')}")
             old.kill()
             self.robots.remove(old)

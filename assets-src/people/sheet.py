@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import bpy, kit, studio, check, acts, anim, numpy as np
 from mathutils import Vector, Matrix
 V = Vector; ART = os.path.join(os.environ.get('BC_ART_ROOT', kit.ROOT), 'unreal', 'BonnieClyde', 'SourceArt'); check.ART = os.path.join(ART, 'characters')
-HOLD = dict(sweep=('people/act_broom', 'stick'), read=('people/act_paper', 'page'), read_sit=('people/act_paper', 'page'), fan_sit=('people/act_fan', 'fist'), play_sit=('people/act_tile', 'fist'), sew_sit=('people/act_needlework', 'lap'), wash_board=('people/act_tub', 'ground'), hang_line=('people/act_shirt', 'hang'), fix_wheel=('people/act_spanner', 'fist'), stir=('people/act_spoon', 'fist'), skip_rope=('people/act_rope', 'rope'))
+HOLD = dict(sweep=('people/act_broom', 'stick'), read=('people/act_paper', 'page'), read_sit=('people/act_paper', 'page'), fan_sit=('people/act_fan', 'fist'), play_sit=('people/act_tile', 'fist'), sew_sit=('people/act_needlework', 'lap'), wash_board=('people/act_tub', 'ground'), hang_line=('people/act_line', 'line'), fix_wheel=('people/act_spanner', 'fist'), stir=('people/act_spoon', 'fist'), skip_rope=('people/act_rope', 'rope'))
 
 def palm(a, e):
     B = a.arm.pose.bones; w = a.arm.matrix_world; p = lambda n: w @ B[n].head; W, f, l = p('hand_' + e), p('finger1_' + e), p('finger4_' + e); F = ((f + l) / 2 - W).normalized(); T = (f - l).normalized(); return W + F * .075 + F.cross(T) * (-.03 if e == 'r' else .03), F, T
@@ -19,10 +19,9 @@ def place(a, name, part, floor):
     L, lf, lt = palm(a, 'l'); R, rf, rt = palm(a, 'r'); M = (L + R) / 2; X = (L - R).normalized(); up = V((0, 0, 1)); ahead = a.arm.matrix_world.to_3x3() @ V((0, 0, 1)); ahead = V((ahead.x, ahead.y, 0)).normalized() if abs(ahead.z) < .9 else V((a.arm.matrix_world.to_3x3() @ V((0, -1, 0))).to_tuple()).normalized(); S = V((1, 1, 1)); P = M
     if how == 'stick': z = (L - R).normalized(); Q = frame(z, X=0) if 0 else frame(z, ahead); P = L; S.z = min(1.2, max(.7, (L.z - floor) / max(.3, z.z) / 1.31))
     elif how == 'page': eye = a.arm.matrix_world @ a.arm.pose.bones['head'].head + up * .08; z = (eye - M).cross(X); z = -z if z.z < 0 else z; Q = frame(z, X, 'x'); P = M + Q @ V((0, 0, .09))
-    elif how == 'hang': Q = frame(up, X, 'x')
     elif how == 'fist': Q = frame(rt, rf); P = R
     elif how == 'lap': Q = frame(up, X, 'x'); P = L + up * .03
-    elif how == 'ground': Q = frame(up, X); hip = a.arm.matrix_world @ a.arm.pose.bones['foot_l'].head; P = (hip + a.arm.matrix_world @ a.arm.pose.bones['foot_r'].head) / 2 + ahead * .50; P.z = floor + .10
+    elif how in ('ground', 'line'): Q = frame(up, X); hip = a.arm.matrix_world @ a.arm.pose.bones['foot_l'].head; P = (hip + a.arm.matrix_world @ a.arm.pose.bones['foot_r'].head) / 2 + ahead * (.50 if how == 'ground' else .25); P.z = floor + (.10 if how == 'ground' else 0.)
     else: Q = Matrix.Rotation(2 * math.pi * (.5 + 2 * part), 3, X) @ frame(up, X, 'x'); S = V(((L - R).length / .8, 1, min(1.15, max(.5, (M.z - floor) / .97))))
     m = Matrix.Translation(P) @ Q.to_4x4() @ Matrix.Diagonal((*S, 1))
     for o in new:

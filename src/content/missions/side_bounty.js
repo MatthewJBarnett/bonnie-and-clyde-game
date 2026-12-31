@@ -1146,7 +1146,7 @@ const wrongMan={
    {id:'give',text:'Let Crade out of the car',goto:'give'}]},
   label('give'),
   {type:'interact',key:'crade',prompt:'Open the car door',hold:0,objective:'Let Crade out of the car',checkpoint:true,music:'tension',say:L(`crade: The Daces wanted Eulis Crade. I'll go and introduce myself. Get the boy when the light goes out.
-   bonnie: You haven't got a gun.
+   bonnie: You don't have a gun.
      > any
    crade: I'll take one of theirs.`)},
   {type:'rescue',key:'hob',at:at('joplin_quarry',30,34),timeLimit:110,failGoto:'fire',objective:'Crade has put out the lantern. Find Hob in the dark and get him away',music:null,weather:'fog',
@@ -1345,7 +1345,7 @@ const blackBlizzard={
      > any: The storm is almost here. Drive carefully.`),L(`Hattie Yoder: Laudanum is two dollars and twenty cents. Is it for June Hadley? Then hurry. The storm is almost here.`)),
   {type:'goto',at:'dust_farm',radius:20,inVehicle:true,timeLimit:480,failMessage:'The storm has closed the road.',objective:'Reach the abandoned dust farm before the storm gets worse',weather:'duststorm',checkpoint:true,
    spawn:[who('june_hadley','woman_town','June Hadley',at('dust_farm',2,1)),ped('patient','man_town','The patient',at('dust_farm',-1,-1),'sit',{essential:true,health:60}),ped('kid','drifter','The brother',at('dust_farm',5,4),'guard',{weapon:'rifle',faction:'criminal',essential:true})],
-   say:L(`clyde: I can't see the road any more!
+   say:L(`clyde: I can't see the road anymore!
      > any
    bonnie: Look for the tops of the fence posts, and follow them. They run beside the road.
      > any

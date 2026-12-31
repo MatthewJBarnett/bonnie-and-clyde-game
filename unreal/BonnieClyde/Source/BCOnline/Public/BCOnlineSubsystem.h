@@ -35,6 +35,7 @@ public:
 	virtual EBCOnlineState GetState() const override { return State; }
 	virtual FString GetStatusText() const override { return Status; }
 	virtual FString GetError() const override { return Error; }
+	virtual FString GetVersionText() const override { return BCOnline::GetVersionText(); }
 	virtual void GetCrew(TArray<FBCCrewMember>& Out) const override;
 	virtual void StartGame(const FString& SaveId, EBCJoinAccess Access) override;
 	virtual void SetAccess(EBCJoinAccess Access) override;

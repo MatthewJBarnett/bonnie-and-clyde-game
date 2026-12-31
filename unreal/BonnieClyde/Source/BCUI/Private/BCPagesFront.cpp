@@ -148,6 +148,13 @@ namespace
 			Page->AddSlot().AutoHeight()[ Rule() ];
 			Page->AddSlot().FillHeight(1.f).Padding(0.f, 8.f, 0.f, 0.f)[ List ];
 			Page->AddSlot().AutoHeight()[ Words(TEXT("A story from the years 1930 to 1934. Officers and townspeople have invented names."), EFace::Text, 11.f, Faded) ];
+			const UBCOnlineServiceBase* Service = System->GetOnline();
+			const FString Version = Service ? Service->GetVersionText() : FString();
+			if (!Version.IsEmpty())
+			{
+				// Friends compare it before they play together.
+				Page->AddSlot().AutoHeight()[ Words(TEXT("Version of ") + Version, EFace::Text, 13.f, Ink) ];
+			}
 
 			// The town goes on living beside the paper.
 			return SNew(SOverlay)

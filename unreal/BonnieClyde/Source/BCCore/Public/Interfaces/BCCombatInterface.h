@@ -300,6 +300,8 @@ public:
 	virtual void PutOutFires(const FVector& Location, float Radius) = 0;
 	/** Lit dynamite standing still. Returns the actor, so a mission can watch it. */
 	virtual AActor* PlantDynamite(const FVector& Location, const FRotator& Rotation, float Fuse, AActor* Instigator) = 0;
+	/** A piece of wall that breaks open in the middle at once, seen by everybody: rubble flies along Push and a jagged rim stays. X of HalfExtent is the thickness. Destroy the actor to mend it. */
+	virtual AActor* BreakWall(const FTransform& Where, const FVector& HalfExtent, const FVector& Push) { return nullptr; }
 	/** Damage to anything: people, cars, breakable things. Returns what was dealt. */
 	virtual float DealDamage(AActor* Target, const FBCDamageInfo& Info) = 0;
 	/** Environment module: wetness 0 to 1 stops fires spreading; wind in cm/s carries fire and gas. */

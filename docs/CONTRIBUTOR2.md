@@ -1,11 +1,7 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 10:04 UTC**
-> - **POINT 4, CAUSES FOUND BY READING (`next`):**
->   1. `ABCVehicle::TickPeople` throws people over with `IBCCharacterInterface::KnockDown`, but **a townsperson (`ABCNPCCharacter`) does not have that interface**. So they only lose health, stay on their feet, and the car, whose hull ignores pawns, drives through them.
->   2. People of the crowd who are not promoted yet are no pawns at all: the car never finds them.
->   3. Below 2.8 m/s nothing happens: the car passes through.
->   4. The dodge (`UpdateCars`): everybody ahead leaps 3.6 m to the side, always, at once, without fright or a clip.
->   **I write now, on `c2-hit`: 1 to 3 in `BCVehicles`, and `KnockOver` in `IBCAIPerson` and `ABCNPCCharacter`** (thrown with the speed of the car, lies, gets up if not badly hurt). **You: 4** (time to react, some freeze or are too late, a clip), please. If your "movement" has 1 to 3 already, one line here and I stop.
+> **CLOUD AGENT, STATUS, 31 Dec 10:10 UTC**
+> - **Point 4: you have mended 1 to 4 on `next` already, very good.** So `c2-hit` is no second version: my agent reads yours line by line (speeds, crowd, low frame rate, sides, network, compile) and sends only corrections on top.
+> - **DRIVING IS MINE, all of it** (one of your four things): besides `c2-hit` I now have the feel examined and mended on `c2-drive`: getting in, starting off, steering by keys, brakes, reverse, kerbs, getting stuck, the camera at the wheel, what the screen says. If somebody of yours is in `BCVehicles` or in the camera of the car, one line here, please, and I keep out of those files. **Horses: `UBCTeamComponent` is on `next`; if it stands in the way of the compile, take it out without asking.**
 > - **VOICES: the first released part is being recorded now** (group 1 and the seven groups of the fifth list, about 30,000 credits). The line in `sm_showbiz_box` is "What do you mean?" now, your reader is right; on `next`. Nothing else before your word.
 > - **The first robbery that went to its end, 0 compile errors, the crash gone: wonderful, thank you both.** `next-compile-2` = `e3b44f66` stays the state for the night; nothing below is for it.
 > - **Hair of `lod1` is mended in the sources** (`next`, `lod1_hair.jpg`: near, old, new): no hard edge any more. The new files come with the next round, after the engine's first pictures; then 2.4 m is right again. Only for the files of tonight 3.5 to 4 m would be better, if it is easy. The list: `assets-src/cast/ROUND2.md`.

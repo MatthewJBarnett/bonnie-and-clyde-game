@@ -446,7 +446,7 @@ const box=mission('box','The Woman in the Box',[1932,12,3],'hazel_quinn','dallas
  pick('On the stage Orsini does not know what to do next. He has opened the empty box and is looking for her inside.',[
   ['bill','"Go down there, and make him tell everybody that the tricks are yours."','bill','show_box_equal',{sympathy:3}],
   ['his','"Go down there, and do the show yourself. Put him in the box."','his','show_box_hers',{sympathy:3,fame:2}],
-  ['leave','"Don\'t go back. There\'s a train tonight. Start again somewhere else."','leave','show_box_gone',{money:-20,sympathy:2}]]),
+  ['leave','"Don\'t go back. There\'s a train tonight. Start over somewhere else."','leave','show_box_gone',{money:-20,sympathy:2}]]),
  lab('bill'),
  st('wait','Watch from the balcony',{seconds:8,say:`orsini: Ladies and gentlemen, I have to tell you something. I'm a fraud. All these tricks were invented by Miss Lottie Bascombe. I called her clumsy, and that was a lie. I wish she would come back.
   lottie: I'm here, Otis. You're standing on the trap door.`}),

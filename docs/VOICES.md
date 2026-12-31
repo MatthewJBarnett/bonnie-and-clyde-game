@@ -305,25 +305,144 @@ The banks belong to contributor 2 and are not on the list: they take 7,000 chara
 | Trombone | Black musician, 30, dry | 1 |
 | Drums | Black musician, 22, light | 1 |
 
-## Recorded lines which do not sound American
-Nothing to do now. If a line is recorded again for another reason, take these with it: an American says "turn around" and "around the block". The text in the game stays as it is until then, because the file name comes from it.
-| File | Who | Text |
+## To record again, with the next recording: American wording
+Sixteen recorded lines of the story say "turn round" or "round the block". Record them in the new words below, under the new file names. **The text in the game stays the old one until then**, or their scenes would murmur: when the takes lie in `recordings/`, run `node assets-src/audio/reword.mjs apply`, then `export-data.mjs`, `story-lines.mjs`, `voices.mjs` and `voices-check.mjs`. This list is not part of the final 50.
+| File | Who | New text |
 |---|---|---|
-| `vo_e0dd3113.wav` | emma | Don't turn round, Bonnie. There are fourteen policemen around our house. They think Clyde will come to see you today. |
-| `vo_17427ae4.wav` | clyde | No, you won't! Nobody else gets shot tonight! I'll drive round his wagon. |
-| `vo_a7cd5b79.wav` | bonnie | You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why? |
-| `vo_53c60180.wav` | clyde | There's a baby's rattle under the seat, with a ribbon round it. It was a Christmas present. |
-| `vo_3ac3e673.wav` | clyde | I want to ask Nell if there's any news of Raymond. Bonnie, drive round the block with W.D., and pick me up here in five minutes. |
-| `vo_3f2da2c5.wav` | wd_jones | Clyde told us to keep driving round the block! |
-| `vo_c729e436.wav` | clyde | One of the policemen came round the house towards me. I thought he had a gun in his hand, and I shot him. It was only his hat. |
-| `vo_5b23fcb6.wav` | slim | Don't turn round, miss. He's a policeman. He asked me about you, and about your car. |
-| `vo_03c8a126.wav` | clyde | I know, W.D. Put a bandage round it, so that Blanche doesn't have to see it. |
-| `vo_63bbb682.wav` | farm_dog_man | They're in the woods now, all round your camp. If you've got friends in there, get them out. |
-| `vo_5f9c8908.wav` | clyde | W.D., wake up, and be very quiet. There are about a hundred policemen all round us, and they're waiting until it gets light. |
-| `vo_91645d58.wav` | bonnie | Then turn round! |
-| `vo_94e8be17.wav` | bonnie | Please turn round, Mama. Go home, quickly. |
-| `vo_077875c5.wav` | clyde | There's a police car. I'll drive round the block, and then we'll pick Henry up. |
-| `vo_1ab2a484.wav` | Newspaper, page nine | Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate. |
-| `vo_edc6e63d.wav` | clyde | Don't turn round, Bonnie. |
+| `vo_853312cc.wav` | emma | Don't turn around, Bonnie. There are fourteen policemen around our house. They think Clyde will come to see you today. |
+| `vo_b5b47c3f.wav` | clyde | No, you won't! Nobody else gets shot tonight! I'll drive around his wagon. |
+| `vo_4d7768e8.wav` | bonnie | You've been driving out there at night, Clyde. You go down that road, and you always turn around before you get to the gate. Why? |
+| `vo_a8d7397b.wav` | clyde | There's a baby's rattle under the seat, with a ribbon around it. It was a Christmas present. |
+| `vo_cf5f4728.wav` | clyde | I want to ask Nell if there's any news of Raymond. Bonnie, drive around the block with W.D., and pick me up here in five minutes. |
+| `vo_23938612.wav` | wd_jones | Clyde told us to keep driving around the block! |
+| `vo_1724e4c8.wav` | clyde | One of the policemen came around the house toward me. I thought he had a gun in his hand, and I shot him. It was only his hat. |
+| `vo_744c4fdf.wav` | slim | Don't turn around, miss. He's a policeman. He asked me about you, and about your car. |
+| `vo_dfdc9ee2.wav` | clyde | I know, W.D. Put a bandage around it, so Blanche doesn't have to see it. |
+| `vo_445d2ff5.wav` | farm_dog_man | They're in the woods now, all around your camp. If you've got friends in there, get them out. |
+| `vo_f35fe41f.wav` | clyde | W.D., wake up, and be very quiet. There are about a hundred policemen all around us, and they're waiting until it gets light. |
+| `vo_e92a08ed.wav` | bonnie | Then turn around! |
+| `vo_d48e3aa0.wav` | bonnie | Please turn around, Mama. Go home, quickly. |
+| `vo_b8b17cde.wav` | clyde | There's a police car. I'll drive around the block, and then we'll pick Henry up. |
+| `vo_68b1ece9.wav` | Newspaper, page nine | Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned around at the gate. |
+| `vo_7df310ea.wav` | clyde | Don't turn around, Bonnie. |
 
 Only the spelling is British in 9 more (neighbour, practised, licence, afterwards, towards). The voice is right; it shows in the subtitles.
+
+## Night list: not recorded yet
+The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, and the police file. Not part of the final list of 50 or of any other list.
+| Mission | Who | Text |
+|---|---|---|
+| `sm_gang_letter` | Cumie Barrow | You've been sitting there with that pencil for an hour, son. |
+| `sm_gang_letter` | Clyde | I'm writing to Bonnie, Mama. I don't know how to begin. |
+| `sm_gang_letter` | Cumie Barrow | Begin with her name. |
+| `sm_gang_letter` | Clyde | I've got that much. |
+| `sm_gang_letter` | Cumie Barrow | That's a good beginning. She'll like that better than an excuse. |
+| `sm_gang_letter` | Cumie Barrow | Is that true? |
+| `sm_gang_letter` | Clyde | Yes, Mama. |
+| `sm_gang_letter` | Cumie Barrow | Then leave it in. |
+| `sm_gang_letter` | Cumie Barrow | You went back there for her shoes? With all those men looking for you? |
+| `sm_gang_letter` | Clyde | She only has the one pair. |
+| `sm_gang_letter` | Cumie Barrow | They open all the mail in a jail. If the sheriff reads that, he'll know who was with her at the store. Then he'll read it to the jury. |
+| `sm_gang_letter` | Clyde | So I can't mail it. |
+| `sm_gang_letter` | Cumie Barrow | No. Emma goes to see her on Sundays. But I don't think that she wants to talk to you. |
+| `sm_gang_letter` | Clyde | I'll ask her. |
+| `sm_gang_letter` | Emma Parker | You have some nerve to come to this door. |
+| `sm_gang_letter` | Clyde | Yes, ma'am. Would you give her this on Sunday, Mrs. Parker? |
+| `sm_gang_letter` | Emma Parker | They search me when I go in. They look in my hat and in my shoes. If they find a letter from you, she'll stay in there, and I'll never be allowed to visit her again. |
+| `sm_gang_letter` | Clyde | Did she say anything about me? |
+| `sm_gang_letter` | Emma Parker | She asked if anybody had seen you. I said no. |
+| `sm_gang_letter` | Clyde | How is she? |
+| `sm_gang_letter` | Emma Parker | She's cold. She has no shoes, and they gave her a pair of slippers that belong to the county. What do you want me to say, Clyde? She's twenty-one, and she's in jail because of you. |
+| `sm_gang_letter` | Emma Parker | What did you write? |
+| `sm_gang_letter` | Clyde | It doesn't matter now. |
+| `sm_gang_letter` | Emma Parker | No. Go home, Clyde. Use the back way. |
+| `sm_gang_letter` | Emma Parker | She'll never get it. They'll keep it, if there's no name on it. |
+| `sm_gang_letter` | Clyde | Then maybe somebody will read it to her. |
+| `sm_gang_letter` | Emma Parker | Go home, Clyde. Use the back way. |
+| `sm_gang_letter` | Emma Parker | Are you going to carry that around with you? |
+| `sm_gang_letter` | Clyde | Until she can read it herself. |
+| `sm_gang_letter` | Emma Parker | Go home, Clyde. Use the back way. |
+| `sm_gang_wheel` | Tully Banks | There's a man at the Farmers Market who counts the money every night. He's alone, and he's old. |
+| `sm_gang_wheel` | Clyde | How many people do I need? |
+| `sm_gang_wheel` | Tully Banks | Two. One goes in, and the other one stays at the wheel with the engine running. Where's your girl? |
+| `sm_gang_wheel` | Clyde | She's away. |
+| `sm_gang_wheel` | Tully Banks | Then wait until she's back. |
+| `sm_gang_wheel` | Clyde | I can drive a car and rob a store, Tully. I'll just do one after the other. |
+| `sm_gang_wheel` | Clyde | Left here, or straight ahead? Bonnie always... Straight ahead. |
+| `sm_gang_wheel` | Clyde | Keep the engine running, honey. I'll be quick. Oh. There's nobody there. |
+| `sm_gang_wheel` | Man with a cash box | Don't shoot! It's only eleven dollars! It rained all week! |
+| `sm_gang_wheel` | Clyde | Hold the sack open, Bonnie. |
+| `sm_gang_wheel` | Man with a cash box | Who are you talking to, mister? |
+| `sm_gang_wheel` | Clyde | Nobody. Put it in my hat. |
+| `sm_gang_wheel` | Clyde | Drive, Bonnie! Go! |
+| `sm_gang_wheel` | Clyde | Which way now? You had the map. I had the wheel, and you had the map. |
+| `sm_gang_wheel` | Clyde | This is the cement works. The road ends here. She would have said, "Left, Clyde. I told you so a mile ago." |
+| `sm_gang_wheel` | Emma Parker | You're wet. What do you want? |
+| `sm_gang_wheel` | Clyde | How is she, Mrs. Parker? |
+| `sm_gang_wheel` | Emma Parker | She writes poems on the backs of old court papers. She's thin. |
+| `sm_gang_wheel` | Clyde | This is for her. For a lawyer. |
+| `sm_gang_wheel` | Emma Parker | Is it stolen? |
+| `sm_gang_wheel` | Clyde | Yes, ma'am. |
+| `sm_gang_wheel` | Emma Parker | Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand before a jury in slippers. |
+| `sm_gang_wheel` | Clyde | She likes red ones. |
+| `sm_gang_wheel` | Emma Parker | They'll be brown, Clyde. |
+| `sm_gang_wheel` | Clyde | Good night, Mrs. Parker. |
+| `sm_gang_wheel` | Emma Parker | Good night. Don't come back until she's home. |
+| `sm_gang_third_floor` | Nell Ortega | Emma was here. The jury meets on June seventeenth. |
+| `sm_gang_third_floor` | Clyde | I know. I'm going to look at that jail again tonight. |
+| `sm_gang_third_floor` | Nell Ortega | You have been there twice, Clyde. It has not changed. |
+| `sm_gang_third_floor` | Clyde | Maybe I missed something. |
+| `sm_gang_third_floor` | Nell Ortega | And if you find a door? She would have to run for the rest of her life. In June they may simply let her go home. |
+| `sm_gang_third_floor` | Clyde | Two at the front. One on the stairs, and one on every floor. It was the same the last time, and the time before. |
+| `sm_gang_third_floor` | Clyde | That door was wood when I got out of here. Now it's steel. They changed it because of me. |
+| `sm_gang_third_floor` | Clyde | That's her. That's the song she sings when she's washing dishes. |
+| `sm_gang_third_floor` | A guard inside | Quiet up there! It's midnight! |
+| `sm_gang_third_floor` | A voice from the third floor | It's only a song. |
+| `sm_gang_third_floor` | Clyde | Bonnie! |
+| `sm_gang_third_floor` | Guard in the alley | Who's there? Come out of there with your hands up! |
+| `sm_gang_third_floor` | A voice from the third floor | What was that? |
+| `sm_gang_third_floor` | A guard inside | Some drunk, Parker. Go to sleep. |
+| `sm_gang_third_floor` | Clyde | There isn't any way in. There never was one. |
+| `sm_gang_third_floor` | Clyde | Good night, honey. |
+| `sm_law_file` | Mabel Dunning | Close the door, dear. I'm going to do something that I've never done in thirty years. I'm going to repeat what I heard on the line. |
+| `sm_law_file` | Clyde | What did you hear? |
+| `sm_law_file` | Mabel Dunning | Every night a man at Police Headquarters calls the other towns and reads to them from a file. It's a file on you. |
+| `sm_law_file` | Bonnie | What does it say? |
+| `sm_law_file` | Mabel Dunning | I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he drove the wrong car. He had two children with him, and they nearly shot him. |
+| `sm_law_file` | Clyde | And you want us to correct it? |
+| `sm_law_file` | whoever is there | And you want me to correct it? |
+| `sm_law_file` | Mabel Dunning | I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file lies in the room behind him. |
+| `sm_law_file` | Night officer | "The... sus... pect..." Where is the P? Who has moved the P? |
+| `sm_law_file` | Bonnie | You're putting it all back? |
+| `sm_law_file` | Clyde | I only wanted to know. |
+| `sm_law_file` | Bonnie | Is that all? There's hardly anything about us in here. |
+| `sm_law_file` | whoever is there | Is that all? There's hardly anything in here. |
+| `sm_law_file` | Clyde | Then he reads them the same half page every night. |
+| `sm_law_file` | Bonnie | They'll miss that page. |
+| `sm_law_file` | Clyde | Tomorrow or the day after. Then they'll have to ask everybody who had a copy. |
+| `sm_law_file` | Clyde | Now they'll look for a car that we've never driven. |
+| `sm_law_file` | whoever is there | Now they'll look for a car that I've never driven. |
+| `sm_law_file` | Bonnie | I hope that nobody drives one like it. |
+| `sm_law_file` | Clyde | By breakfast they'll all be driving to the wrong town. |
+| `sm_law_file` | Bonnie | And whoever looks like us there will have a bad day. |
+| `sm_law_file` | whoever is there | And whoever looks like me there will have a bad day. |
+| `sm_law_file` | Captain Roy Teller | Write this down. "The robbery on Worth Street on Tuesday was the work of the Barrow gang." |
+| `sm_law_file` | Night officer | But the storekeeper didn't describe anybody from the Barrow gang, Captain. |
+| `sm_law_file` | Captain Roy Teller | Then leave out the storekeeper. |
+| `sm_law_file` | Night officer | Were there any other witnesses on Worth Street, sir? |
+| `sm_law_file` | Captain Roy Teller | Two of my men. They were there first. Type it, Plumb, and put it in the file. |
+| `sm_law_file` | Policeman going home | Good night, Plumb. Who's the new one? |
+| `sm_law_file` | Night officer | No idea. Nobody tells me anything. |
+| `sm_law_file` | Mabel Dunning | Well? Did you find the mistakes? |
+| `sm_law_file` | Bonnie | Yes. Captain Teller was putting in a new one while we stood there. |
+| `sm_law_file` | whoever is there | Yes. Captain Teller was putting in a new one while I stood there. |
+| `sm_law_file` | Mabel Dunning | And you left it all as it was? |
+| `sm_law_file` | Clyde | Yes, ma'am. If I change it, they stop somebody else. |
+| `sm_law_file` | Mabel Dunning | Then you're better than your file, dear. When I hear your names on the line again, I'll have some trouble with the connection. |
+| `sm_law_file` | Mabel Dunning | You took a page. They'll call the other towns tomorrow and ask for it. |
+| `sm_law_file` | Clyde | Will they get it? |
+| `sm_law_file` | Mabel Dunning | Not every town keeps things as well as I do. I'll be slow, but I can't be deaf. |
+| `sm_law_file` | Mabel Dunning | You put something in it that isn't true, didn't you? I can hear it in your voice. That's my work. |
+| `sm_law_file` | Clyde | They'll leave us alone for a few days. |
+| `sm_law_file` | whoever is there | They'll leave me alone for a few days. |
+| `sm_law_file` | Mabel Dunning | Yes. And they'll stop somebody else. I connect those calls, too. |

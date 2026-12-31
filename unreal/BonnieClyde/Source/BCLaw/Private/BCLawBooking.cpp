@@ -43,8 +43,7 @@ namespace BCLawDesk
 	constexpr double PullSpeed = 400.0;
 	/** A truck driven by the computer starts more slowly. */
 	constexpr double TruckPullSpeed = 250.0;
-	/** Seconds in the cell before anybody sends word, and from the word until they come: time to say no. */
-	constexpr float HelpAfter = 10.f;
+	/** Seconds from the word until they come: time to say no. */
 	constexpr float HelpWay = 20.f;
 	/** With less time left than this nobody sets out. */
 	constexpr float HelpWorth = 45.f;

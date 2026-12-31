@@ -951,8 +951,8 @@ const bayouKeeps={
    sister_odessa: Then come in, quickly. He is down in the cellar. He is a good boy, and he never stole anything.`),{with:'sister_odessa'}),
   {type:'interact',at:at('gibsland_church',2,-3,'cellar'),prompt:'Go down to the church cellar',hold:0,objective:'Find the soldier in the cellar',spawn:[ped('nate','worker','Nate Broussard',at('gibsland_church',3,-4),'cower',{essential:true})]},
   talk(L(`nate: I'm Nate Broussard. It's true that I ran away from the army. But I didn't steal any machine gun. All I took with me is this army blanket.
-   clyde: We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
-     > kelly: I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.
+   clyde: We believe you. The Tolberts are coming with dogs, and the dogs know your scent.
+     > kelly: I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your scent.
      > any
    bonnie: Give us your coat, Nate. We'll drag it through the swamp, so the dogs follow us and not you.
      > ma_barker: Give me your coat, dear, you'll get it back. We'll drag it through the swamp, so the dogs follow us and not you.
@@ -965,9 +965,9 @@ const bayouKeeps={
   {type:'race',checkpoints:[at('gibsland_church',-60,20),at('gibsland_church',-120,64),at('gibsland_church',-190,104),at('shreveport_fence',34,-16),at('shreveport_fence',13,13)],laps:1,rivals:[],timeLimit:150,onFoot:true,failGoto:'treed',objective:'Run to Bayou Salvage with the coat, and stay ahead of the dogs',checkpoint:true,music:'chase',
    say:L(`bonnie: The dogs are right behind us!
      > any
-   clyde: Keep dragging the coat, or they'll lose the smell and go back to the church!
-     > nelson: I hate dogs! Keep dragging the coat, or they'll lose the smell and go back to the church!
-     > floyd: I've hunted with dogs like these. Keep dragging the coat, or they'll lose the smell and go back to the church!
+   clyde: Keep dragging the coat, or they'll lose the scent and go back to the church!
+     > nelson: I hate dogs! Keep dragging the coat, or they'll lose the scent and go back to the church!
+     > floyd: I've hunted with dogs like these. Keep dragging the coat, or they\'ll lose the scent and go back to the church!
      > any`)},
   {type:'interact',at:at('shreveport_fence',13,14),prompt:'Hang the coat in the shed',hold:0,objective:'Hang the coat in the Tolberts\' shed, and hide',spawn:[prop('army_crate','crate',at('shreveport_fence',13,15))],
    say:L(`clyde: Here's the stolen machine gun! It says "Property U.S. Army", and there's a price on it. The Tolberts stole it themselves.
@@ -1021,7 +1021,7 @@ const bayouKeeps={
   jump('bell_late','bounty_bell_late'),
   talk(L(`sister_odessa: Look behind you, Earl. All your neighbors are here, and your grandmother too.
    Earl Tolbert: What do they want?
-   sister_odessa: They want to know why you came to a church with a shotgun. Will you tell them, or shall I?
+   sister_odessa: They want to know why you came to a church with a shotgun. Will you tell them, or should I?
    Earl Tolbert: Put the guns down, boys. We're going home.`)),
   jump('bell_end'),
   label('bell_late'),

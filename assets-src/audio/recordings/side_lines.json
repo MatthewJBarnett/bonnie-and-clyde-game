@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152423,
+ "characters": 152458,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -8134,7 +8134,7 @@
    "mission": "sm_driving_01",
    "title": "Tully's Shopping List",
    "voices": "clyde and bonnie",
-   "characters": 6796,
+   "characters": 6791,
    "lines": [
     {
      "file": "vo_9521face.wav",
@@ -8313,14 +8313,14 @@
      "file": "vo_88ee1516.wav",
      "who": "bouncer",
      "text": "Wash the wheels too. The captain gets angry if the wheels are dirty.",
-     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
      "person": "Neck Hollis"
     },
     {
      "file": "vo_57ddada3.wav",
      "who": "wheelman",
      "text": "(With his eyes closed.) Don't scratch the paint.",
-     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
      "read": "Don't scratch the paint.",
      "how": "with his eyes closed",
      "person": "Officer Burl Stacey"
@@ -8329,20 +8329,20 @@
      "file": "vo_532e19eb.wav",
      "who": "bonnie",
      "text": "Could you get out for a few minutes, Officer? I have to wash the inside too.",
-     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line"
+     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline"
     },
     {
      "file": "vo_532e19eb_clyde.wav",
      "who": "clyde",
      "text": "Could you get out for a few minutes, Officer? I have to wash the inside too.",
-     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
      "like": "vo_532e19eb.wav"
     },
     {
      "file": "vo_8cc69e8c.wav",
      "who": "wheelman",
      "text": "All right. I'll be in the bar.",
-     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+     "scene": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
      "person": "Officer Burl Stacey"
     },
     {
@@ -8451,37 +8451,37 @@
      "like": "vo_b04205cc.wav"
     },
     {
-     "file": "vo_d3c5ba0b.wav",
+     "file": "vo_25b0c5e9.wav",
      "who": "arlo",
-     "text": "No, he was just about to start. He never gets out of the car. He dips the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof.",
+     "text": "No, he was just about to start. He never gets out of the car. He flashes the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof.",
      "scene": "Tully's Shopping List",
      "person": "arlo_finney"
     },
     {
-     "file": "vo_86813ffe.wav",
+     "file": "vo_2dd3ea73.wav",
      "who": "arlo",
-     "text": "Dip the headlights twice. That's his signal. Now somebody will bring out the envelope.",
-     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope",
+     "text": "Flash the headlights twice. That's his signal. Now somebody will bring out the envelope.",
+     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope",
      "person": "arlo_finney"
     },
     {
-     "file": "vo_e77c2ddb.wav",
+     "file": "vo_28386dae.wav",
      "who": "A voice in a doorway",
-     "text": "This is all that I can pay you this week, Captain. My son has been sick.",
-     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope",
+     "text": "This is all I can pay you this week, Captain. My son has been sick.",
+     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope",
      "person": "A voice in a doorway"
     },
     {
      "file": "vo_965067ee.wav",
      "who": "bonnie",
      "text": "These people can't afford this. Captain Teller has been robbing them for four years.",
-     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope"
+     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope"
     },
     {
      "file": "vo_965067ee_clyde.wav",
      "who": "clyde",
      "text": "These people can't afford this. Captain Teller has been robbing them for four years.",
-     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope",
+     "scene": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope",
      "like": "vo_965067ee.wav"
     },
     {
@@ -8633,20 +8633,20 @@
      "file": "vo_444375ae.wav",
      "who": "A voice in a doorway",
      "text": "Captain Teller? You're giving me my money back? Why?",
-     "scene": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
+     "scene": "Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope",
      "person": "A voice in a doorway"
     },
     {
      "file": "vo_f768d9ed.wav",
      "who": "bonnie",
      "text": "I'm not Captain Teller. It's your money. Buy something for your son.",
-     "scene": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope"
+     "scene": "Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope"
     },
     {
      "file": "vo_f768d9ed_clyde.wav",
      "who": "clyde",
      "text": "I'm not Captain Teller. It's your money. Buy something for your son.",
-     "scene": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
+     "scene": "Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope",
      "like": "vo_f768d9ed.wav"
     },
     {
@@ -8670,9 +8670,9 @@
      "like": "vo_7a069931.wav"
     },
     {
-     "file": "vo_0d7971c6.wav",
+     "file": "vo_edc2254f.wav",
      "who": "tully",
-     "text": "I know. The word that I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you.",
+     "text": "I know. The word I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you.",
      "scene": "Tully's Shopping List",
      "person": "tully_banks"
     },
@@ -10878,7 +10878,7 @@
    "mission": "sm_robbery_manna",
    "title": "Manna",
    "voices": "clyde and bonnie",
-   "characters": 4335,
+   "characters": 4348,
    "lines": [
     {
      "file": "vo_96498b8e.wav",
@@ -10901,9 +10901,9 @@
      "like": "vo_fbba72eb.wav"
     },
     {
-     "file": "vo_201f13a6.wav",
+     "file": "vo_c1b99963.wav",
      "who": "moses",
-     "text": "He says not. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money.",
+     "text": "He says he has the money. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money.",
      "scene": "Sit down in Moses Tate's barber chair",
      "person": "moses_tate"
     },
@@ -11076,13 +11076,13 @@
      "file": "vo_69d71225.wav",
      "who": "bonnie",
      "text": "He's going to the real cross. We have to be there when they open the sack.",
-     "scene": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field"
+     "scene": "You were too late with the fires, so the pilot has flown past. Follow the airplane to the oil field"
     },
     {
      "file": "vo_69d71225_clyde.wav",
      "who": "clyde",
      "text": "He's going to the real cross. We have to be there when they open the sack.",
-     "scene": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field",
+     "scene": "You were too late with the fires, so the pilot has flown past. Follow the airplane to the oil field",
      "like": "vo_69d71225.wav"
     },
     {
@@ -12846,7 +12846,7 @@
    "mission": "sm_driving_04",
    "title": "The Magpie",
    "voices": "clyde and bonnie",
-   "characters": 3283,
+   "characters": 3287,
    "lines": [
     {
      "file": "vo_89f50d60.wav",
@@ -12869,9 +12869,9 @@
      "like": "vo_c92c309a.wav"
     },
     {
-     "file": "vo_074d587e.wav",
+     "file": "vo_ee7fdca5.wav",
      "who": "doyle",
-     "text": "I want you to come second. If you do, I'll pay you a hundred and twenty dollars.",
+     "text": "I want you to come in second. If you do, I'll pay you a hundred and twenty dollars.",
      "scene": "The Magpie",
      "person": "knuckles_doyle"
     },
@@ -12903,17 +12903,17 @@
      "person": "mags_holloway"
     },
     {
-     "file": "vo_0dc4fc10.wav",
+     "file": "vo_b5b2e363.wav",
      "who": "clyde",
-     "text": "You're the Magpie, aren't you? I hear that nobody has ever beaten you here.",
+     "text": "You're the Magpie, aren't you? I hear nobody has ever beaten you here.",
      "scene": "The Magpie"
     },
     {
-     "file": "vo_0dc4fc10_bonnie.wav",
+     "file": "vo_b5b2e363_bonnie.wav",
      "who": "bonnie",
-     "text": "You're the Magpie, aren't you? I hear that nobody has ever beaten you here.",
+     "text": "You're the Magpie, aren't you? I hear nobody has ever beaten you here.",
      "scene": "The Magpie",
-     "like": "vo_0dc4fc10.wav"
+     "like": "vo_b5b2e363.wav"
     },
     {
      "file": "vo_8995b2ba.wav",
@@ -12995,9 +12995,9 @@
      "like": "vo_42c7db54.wav"
     },
     {
-     "file": "vo_c8c58172.wav",
+     "file": "vo_42598aae.wav",
      "who": "lyle",
-     "text": "He lied to you. He has bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins.",
+     "text": "He lied to you. He bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins.",
      "scene": "The Magpie",
      "person": "Sawdust Ames"
     },
@@ -13083,28 +13083,28 @@
      "person": "mags_holloway"
     },
     {
-     "file": "vo_0a5b26c1.wav",
+     "file": "vo_ea091600.wav",
      "who": "mag",
-     "text": "I won, and you came second. But Doyle bet on Eddie Vale, so he has lost all his money.",
+     "text": "I won, and you came in second. But Doyle bet on Eddie Vale, so he lost all his money.",
      "scene": "The Magpie",
      "person": "mags_holloway"
     },
     {
-     "file": "vo_f4d2e38b.wav",
+     "file": "vo_423fe0be.wav",
      "who": "clyde",
-     "text": "You beat me fairly.",
+     "text": "You beat me fair and square.",
      "scene": "The Magpie"
     },
     {
-     "file": "vo_0a721145.wav",
+     "file": "vo_038d7a30.wav",
      "who": "bonnie",
-     "text": "You beat us fairly.",
+     "text": "You beat us fair and square.",
      "scene": "The Magpie"
     },
     {
-     "file": "vo_d854ddf9.wav",
+     "file": "vo_b7777851.wav",
      "who": "mag",
-     "text": "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again some time.",
+     "text": "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again sometime.",
      "scene": "The Magpie",
      "person": "mags_holloway"
     },
@@ -13203,9 +13203,9 @@
      "like": "vo_31339603.wav"
     },
     {
-     "file": "vo_6c6e58be.wav",
+     "file": "vo_2e1fcac9.wav",
      "who": "voss",
-     "text": "No. She'll need a stick to walk.",
+     "text": "No. She'll need a cane to walk.",
      "scene": "The Magpie",
      "person": "irene_voss"
     }
@@ -13629,7 +13629,7 @@
    "mission": "sm_dustbowl_rain",
    "title": "The Rainmaker",
    "voices": "clyde and bonnie",
-   "characters": 5088,
+   "characters": 5095,
    "lines": [
     {
      "file": "vo_147d1028.wav",
@@ -13679,9 +13679,9 @@
      "like": "vo_f8ec3eb1.wav"
     },
     {
-     "file": "vo_bb267bd8.wav",
+     "file": "vo_ef5a5c92.wav",
      "who": "vane",
-     "text": "Look at that sky! There isn't a cloud in it. But there will be, when I've finished with it!",
+     "text": "Look at that sky! There isn't a cloud in it. But there will be, when I'm done with it!",
      "scene": "The Rainmaker",
      "person": "Professor Vane"
     },
@@ -13726,9 +13726,9 @@
      "like": "vo_3638d1e3.wav"
     },
     {
-     "file": "vo_fd4b3914.wav",
+     "file": "vo_730a6330.wav",
      "who": "vane",
-     "text": "Yes, in Amarillo. It rained there for a week. Please stand further back!",
+     "text": "Yes, in Amarillo. It rained there for a week. Please stand farther back!",
      "scene": "Set the second charge",
      "person": "Professor Vane"
     },
@@ -13774,9 +13774,9 @@
      "person": "josiah_pike"
     },
     {
-     "file": "vo_d200c628.wav",
+     "file": "vo_d3de78ca.wav",
      "who": "pike",
-     "text": "Nobody is hurt, but the choir was frightened to death. Tell the Professor that he has to pay for the roof.",
+     "text": "Nobody is hurt, but the choir was scared to death. Tell the Professor that he has to pay for the roof.",
      "scene": "The Rainmaker",
      "person": "josiah_pike"
     },
@@ -13788,17 +13788,17 @@
      "person": "clem_yoder"
     },
     {
-     "file": "vo_ae1d4083.wav",
+     "file": "vo_68df4675.wav",
      "who": "clyde",
-     "text": "All of them are brown, as far as Nebraska.",
+     "text": "All of them are brown, all the way up to Nebraska.",
      "scene": "Pieces of the balloons are falling on the field, and there are maps drawn on them. Collect them before the wind blows them away"
     },
     {
-     "file": "vo_ae1d4083_bonnie.wav",
+     "file": "vo_68df4675_bonnie.wav",
      "who": "bonnie",
-     "text": "All of them are brown, as far as Nebraska.",
+     "text": "All of them are brown, all the way up to Nebraska.",
      "scene": "Pieces of the balloons are falling on the field, and there are maps drawn on them. Collect them before the wind blows them away",
-     "like": "vo_ae1d4083.wav"
+     "like": "vo_68df4675.wav"
     },
     {
      "file": "vo_d62e7663.wav",
@@ -13957,17 +13957,17 @@
      "person": "Professor Vane"
     },
     {
-     "file": "vo_f865572c.wav",
+     "file": "vo_ccc320b1.wav",
      "who": "bonnie",
-     "text": "Clem, that man can't make rain. He's a cheat. Wait a minute, was that a raindrop?",
+     "text": "Clem, that man can't make rain. He's a crook. Wait a minute, was that a raindrop?",
      "scene": "The Rainmaker"
     },
     {
-     "file": "vo_f865572c_clyde.wav",
+     "file": "vo_ccc320b1_clyde.wav",
      "who": "clyde",
-     "text": "Clem, that man can't make rain. He's a cheat. Wait a minute, was that a raindrop?",
+     "text": "Clem, that man can't make rain. He's a crook. Wait a minute, was that a raindrop?",
      "scene": "The Rainmaker",
-     "like": "vo_f865572c.wav"
+     "like": "vo_ccc320b1.wav"
     },
     {
      "file": "vo_26a6fc26.wav",
@@ -14064,7 +14064,7 @@
    "mission": "sm_people_general_delivery",
    "title": "General Delivery",
    "voices": "clyde and bonnie",
-   "characters": 5109,
+   "characters": 5116,
    "lines": [
     {
      "file": "vo_a3d2ccb7.wav",
@@ -14101,9 +14101,9 @@
      "like": "vo_7fa90e1b.wav"
     },
     {
-     "file": "vo_28a93736.wav",
+     "file": "vo_b97e95b2.wav",
      "who": "moses_tate",
-     "text": "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle, because he is easily frightened since the war.",
+     "text": "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle with him. He has been easily frightened since the war.",
      "scene": "General Delivery",
      "person": "moses_tate"
     },
@@ -14237,9 +14237,9 @@
      "person": "Luther Bell"
     },
     {
-     "file": "vo_b119d224.wav",
+     "file": "vo_2722d278.wav",
      "who": "slats",
-     "text": "Don't pull at him! Talk to him quietly, and he'll walk with you!",
+     "text": "Don't pull on him! Talk to him quietly, and he'll walk with you!",
      "scene": "The levee patrol is clearing the camp with clubs. Walk Luther out of the camp",
      "person": "Deacon Slats"
     },
@@ -14514,7 +14514,7 @@
    "mission": "sm_moonshine_jake",
    "title": "The Poisoned Ginger",
    "voices": "clyde and bonnie",
-   "characters": 3436,
+   "characters": 3438,
    "lines": [
     {
      "file": "vo_a6b86401.wav",
@@ -14653,9 +14653,9 @@
      "like": "vo_4818d5b1.wav"
     },
     {
-     "file": "vo_8cdc37be.wav",
+     "file": "vo_d14a6404.wav",
      "who": "nell",
-     "text": "I'll go to everybody who bought it and warn them. The peddler comes at dusk to fetch the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff.",
+     "text": "I'll go to everybody who bought it and warn them. The peddler comes at dusk to pick up the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff.",
      "scene": "Tell Nell what is in the ginger extract",
      "person": "nell_ortega"
     },
@@ -14837,17 +14837,17 @@
      "person": "Harp Mosley"
     },
     {
-     "file": "vo_92e43063.wav",
+     "file": "vo_16a412ff.wav",
      "who": "clyde",
-     "text": "I thought you'd want to hit him at least.",
+     "text": "I thought you'd at least want to hit him.",
      "scene": "The Poisoned Ginger"
     },
     {
-     "file": "vo_92e43063_bonnie.wav",
+     "file": "vo_16a412ff_bonnie.wav",
      "who": "bonnie",
-     "text": "I thought you'd want to hit him at least.",
+     "text": "I thought you'd at least want to hit him.",
      "scene": "The Poisoned Ginger",
-     "like": "vo_92e43063.wav"
+     "like": "vo_16a412ff.wav"
     },
     {
      "file": "vo_f59725c9.wav",
@@ -14864,9 +14864,9 @@
      "person": "Harp Mosley"
     },
     {
-     "file": "vo_60a8703c.wav",
+     "file": "vo_2f22594e.wav",
      "who": "quill",
-     "text": "I'm standing on your feet! Doesn't it hurt?",
+     "text": "I'm stepping on your feet! Doesn't it hurt?",
      "scene": "Play a slow waltz while Harp teaches Quill to dance",
      "person": "Ellery Quill"
     },
@@ -14883,7 +14883,7 @@
    "mission": "sm_robbery_payday",
    "title": "Payday, Less Deductions",
    "voices": "clyde and bonnie",
-   "characters": 4142,
+   "characters": 4148,
    "lines": [
     {
      "file": "vo_bbed9101.wav",
@@ -14946,17 +14946,17 @@
      "like": "vo_23c963eb.wav"
     },
     {
-     "file": "vo_c4cfd08f.wav",
+     "file": "vo_0bf745a2.wav",
      "who": "clyde",
-     "text": "He's stopped at the depot, and the guard has gotten out. Now he's driving on alone.",
+     "text": "He's stopped at the depot, and the guard has gotten out. Now he's going on by himself.",
      "scene": "Follow the payroll car, but not too close"
     },
     {
-     "file": "vo_c4cfd08f_bonnie.wav",
+     "file": "vo_0bf745a2_bonnie.wav",
      "who": "bonnie",
-     "text": "He's stopped at the depot, and the guard has gotten out. Now he's driving on alone.",
+     "text": "He's stopped at the depot, and the guard has gotten out. Now he's going on by himself.",
      "scene": "Follow the payroll car, but not too close",
-     "like": "vo_c4cfd08f.wav"
+     "like": "vo_0bf745a2.wav"
     },
     {
      "file": "vo_91fe01ce.wav",
@@ -15300,7 +15300,7 @@
    "mission": "sm_bounty_bayou_keeps",
    "title": "What the Bayou Keeps",
    "voices": "clyde and bonnie",
-   "characters": 5095,
+   "characters": 5096,
    "lines": [
     {
      "file": "vo_a321d5e5.wav",
@@ -15383,17 +15383,17 @@
      "person": "Nate Broussard"
     },
     {
-     "file": "vo_2364adc4.wav",
+     "file": "vo_247a7be4.wav",
      "who": "clyde",
-     "text": "We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+     "text": "We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
      "scene": "What the Bayou Keeps"
     },
     {
-     "file": "vo_2364adc4_bonnie.wav",
+     "file": "vo_247a7be4_bonnie.wav",
      "who": "bonnie",
-     "text": "We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+     "text": "We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
      "scene": "What the Bayou Keeps",
-     "like": "vo_2364adc4.wav"
+     "like": "vo_247a7be4.wav"
     },
     {
      "file": "vo_dc600b7c.wav",
@@ -15429,17 +15429,17 @@
      "like": "vo_0bcc0582.wav"
     },
     {
-     "file": "vo_30fbad60.wav",
+     "file": "vo_26085528.wav",
      "who": "clyde",
-     "text": "Keep dragging the coat, or they'll lose the smell and go back to the church!",
+     "text": "Keep dragging the coat, or they'll lose the scent and go back to the church!",
      "scene": "Run to Bayou Salvage with the coat, and stay ahead of the dogs"
     },
     {
-     "file": "vo_30fbad60_bonnie.wav",
+     "file": "vo_26085528_bonnie.wav",
      "who": "bonnie",
-     "text": "Keep dragging the coat, or they'll lose the smell and go back to the church!",
+     "text": "Keep dragging the coat, or they'll lose the scent and go back to the church!",
      "scene": "Run to Bayou Salvage with the coat, and stay ahead of the dogs",
-     "like": "vo_30fbad60.wav"
+     "like": "vo_26085528.wav"
     },
     {
      "file": "vo_883e207f.wav",
@@ -15646,9 +15646,9 @@
      "person": "Earl Tolbert"
     },
     {
-     "file": "vo_793dcdf1.wav",
+     "file": "vo_20530cb0.wav",
      "who": "sister_odessa",
-     "text": "They want to know why you came to a church with a shotgun. Will you tell them, or shall I?",
+     "text": "They want to know why you came to a church with a shotgun. Will you tell them, or should I?",
      "scene": "What the Bayou Keeps",
      "person": "sister_odessa"
     },

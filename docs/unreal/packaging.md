@@ -9,7 +9,13 @@ The game of `V1.md`: Grapevine, as an app. **Written, never run.**
 It is signed for nobody ("ad hoc"): no account, no upload.
 
 ## Opening it on another Mac with an Apple chip
-1. Zip it (right click, Compress) and send it by AirDrop, a stick or a shared folder. Unpack it into Applications.
+1. Give away the whole folder `Saved/Package/.../Mac`, not only the app if data lies beside it: right click, Compress. The zip goes from Mac to Mac without a stranger's computer in between:
+   - **In the same room: AirDrop.** Encrypted, needs no account when both choose "Everyone for 10 minutes".
+   - **In the same house:** System Settings, General, Sharing, File Sharing on one Mac; the other opens it in the Finder under Network. Switch it off afterwards.
+   - **In two houses:** the same File Sharing over the private network of the two Macs ([online.md](online.md), way A): Finder, Go, Connect to Server, `smb://` and the address that begins with 100. Never open a port of the router for File Sharing. Or a stick (formatted APFS or ExFAT; FAT32 holds no file over 4 GB).
+   - Not by mail, cloud storage or a GitHub release: that is uploading.
+
+   Unpack it into Applications.
 2. Double click. macOS says that it cannot check the app: Done.
 3. System Settings, Privacy & Security, scroll down, **Open Anyway**, and once more Open. Only the first time.
 4. When it asks about **devices on your local network**: Allow. When the firewall asks about **incoming connections**: Allow. Without these two nobody finds the other's game.

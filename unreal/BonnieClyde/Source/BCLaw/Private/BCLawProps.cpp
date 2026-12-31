@@ -17,6 +17,7 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "Interfaces/BCWordInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"

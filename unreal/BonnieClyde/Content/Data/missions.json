@@ -17211,9 +17211,9 @@
      ],
      [
       "clyde",
-      "We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+      "We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
       {
-       "kelly": "I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your smell.",
+       "kelly": "I've got a machine gun, but I bought mine. We believe you. The Tolberts are coming with dogs, and the dogs know your scent.",
        "any": true
       }
      ],
@@ -17299,10 +17299,10 @@
      ],
      [
       "clyde",
-      "Keep dragging the coat, or they'll lose the smell and go back to the church!",
+      "Keep dragging the coat, or they'll lose the scent and go back to the church!",
       {
-       "nelson": "I hate dogs! Keep dragging the coat, or they'll lose the smell and go back to the church!",
-       "floyd": "I've hunted with dogs like these. Keep dragging the coat, or they'll lose the smell and go back to the church!",
+       "nelson": "I hate dogs! Keep dragging the coat, or they'll lose the scent and go back to the church!",
+       "floyd": "I've hunted with dogs like these. Keep dragging the coat, or they'll lose the scent and go back to the church!",
        "any": true
       }
      ]
@@ -17849,7 +17849,7 @@
      ],
      [
       "sister_odessa",
-      "They want to know why you came to a church with a shotgun. Will you tell them, or shall I?"
+      "They want to know why you came to a church with a shotgun. Will you tell them, or should I?"
      ],
      [
       "Earl Tolbert",
@@ -21546,7 +21546,7 @@
        "ma_barker": "Young man, bring me the key to my son's car. It's the cream one. He's sick, and I have to take him home.",
        "as": "owner",
        "dillinger": "Bring me the key to Mr. Hargrove's roadster, would you, chief? It's the cream one. He's sick, and his wife asked me to drive him home.",
-       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody that I was here.",
+       "kelly": "Please bring me the key to Mr. Hargrove's roadster. It's the cream one. You may have heard my name in Memphis, but please don't tell anybody I was here.",
        "st_clair": "The key to Mr. Hargrove's roadster, please. It's the cream one. He's sick, and he has asked me to have the car sent over."
       }
      ],
@@ -21647,7 +21647,7 @@
     "type": "goto",
     "at": "dallas_speakeasy",
     "radius": 40,
-    "objective": "Go to the Blue Lantern and park a little way off",
+    "objective": "Go to the Blue Lantern and park a short distance away",
     "checkpoint": true,
     "spawn": [
      {
@@ -21705,7 +21705,7 @@
      },
      {
       "id": "wash",
-      "text": "Pretend that you were hired to wash the car",
+      "text": "Pretend you were hired to wash the car",
       "goto": "wash",
       "effects": {
        "flags": {
@@ -21750,7 +21750,7 @@
      "pk_bucket",
      "pk_rag"
     ],
-    "objective": "Pretend to wash the car. Get the bucket from the alley and the rag from the washing line",
+    "objective": "Pretend to wash the car. Get the bucket from the alley and the rag from the clothesline",
     "spawn": [
      {
       "key": "pk_bucket",
@@ -21974,7 +21974,7 @@
      ],
      [
       "arlo",
-      "No, he was just about to start. He never gets out of the car. He dips the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof."
+      "No, he was just about to start. He never gets out of the car. He flashes the headlights, and somebody brings out an envelope. If we go in his car, they'll think we're him, and we'll have the envelopes as proof."
      ]
     ]
    },
@@ -21994,7 +21994,7 @@
       "vehicleDestroyed": "packard"
      }
     ],
-    "objective": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, dip the lamps and take the envelope",
+    "objective": "Collect Captain Teller's bribes in his own car, before he can find a taxi and follow. Four places, in any order. Stop at the door, flash the headlights and take the envelope",
     "onFail": {
      "flags": {
       "dr_teller_taxi": true
@@ -22057,11 +22057,11 @@
     "say": [
      [
       "arlo",
-      "Dip the headlights twice. That's his signal. Now somebody will bring out the envelope."
+      "Flash the headlights twice. That's his signal. Now somebody will bring out the envelope."
      ],
      [
       "A voice in a doorway",
-      "This is all that I can pay you this week, Captain. My son has been sick."
+      "This is all I can pay you this week, Captain. My son has been sick."
      ],
      [
       "bonnie",
@@ -22480,7 +22480,7 @@
     "inVehicle": true,
     "timeLimit": 260,
     "failMessage": "Teller's men have come for the money.",
-    "objective": "Take the money back. Stop at each of the four doors, dip the lamps and hand over the envelope",
+    "objective": "Take the money back. Stop at each of the four doors, flash the headlights and hand over the envelope",
     "music": "town",
     "say": [
      [
@@ -22534,7 +22534,7 @@
      ],
      [
       "tully",
-      "I know. The word that I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."
+      "I know. The word I crossed out was 'Teller'. I was afraid you wouldn't steal it if I told you."
      ],
      [
       "bonnie",
@@ -24592,7 +24592,7 @@
    "afterDay": 122,
    "heatMax": 2
   },
-  "blurb": "Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come second on purpose.",
+  "blurb": "Knuckles Doyle has a car in the race at the County Fairground. He wants a driver who will come in second on purpose.",
   "setup": {
    "hour": 14,
    "weather": "clear"
@@ -24634,14 +24634,14 @@
      ],
      [
       "doyle",
-      "I want you to come second. If you do, I'll pay you a hundred and twenty dollars."
+      "I want you to come in second. If you do, I'll pay you a hundred and twenty dollars."
      ],
      [
       "bonnie",
       "Who is going to win?",
       {
        "any": true,
-       "ma_barker": "If my driver comes second, then who is going to win?"
+       "ma_barker": "If my driver comes in second, then who is going to win?"
       }
      ],
      [
@@ -24756,7 +24756,7 @@
      ],
      [
       "clyde",
-      "You're the Magpie, aren't you? I hear that nobody has ever beaten you here.",
+      "You're the Magpie, aren't you? I hear nobody has ever beaten you here.",
       {
        "any": true,
        "as": "driver",
@@ -24887,7 +24887,7 @@
      ],
      [
       "lyle",
-      "He lied to you. He has bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."
+      "He lied to you. He bet four hundred dollars on Eddie Vale. You slow down, the Magpie crashes, and then Eddie wins."
      ],
      [
       "bonnie",
@@ -24921,7 +24921,7 @@
      },
      {
       "id": "quiet",
-      "text": "Say nothing, and come second for Doyle's money",
+      "text": "Say nothing, and come in second for Doyle's money",
       "goto": "quiet",
       "effects": {
        "flags": {
@@ -25062,20 +25062,20 @@
     "lines": [
      [
       "mag",
-      "I won, and you came second. But Doyle bet on Eddie Vale, so he has lost all his money."
+      "I won, and you came in second. But Doyle bet on Eddie Vale, so he lost all his money."
      ],
      [
       "clyde",
-      "You beat me fairly.",
+      "You beat me fair and square.",
       {
-       "any": "You beat us fairly.",
+       "any": "You beat us fair and square.",
        "nelson": "I hate losing. But you beat me fairly.",
        "as": "driver"
       }
      ],
      [
       "mag",
-      "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again some time."
+      "Thank you. And you saved my life today, so I want to lend you my lucky feather. Come back and race me again sometime."
      ]
     ],
     "onDone": {
@@ -25362,7 +25362,7 @@
      ],
      [
       "voss",
-      "No. She'll need a stick to walk."
+      "No. She'll need a cane to walk."
      ]
     ]
    },
@@ -31633,7 +31633,7 @@
       "lines": [
        [
         "Capt. Roy Teller",
-        "(He dips his headlamps twice.) Adler! It's Tuesday!"
+        "(He flashes his headlights twice.) Adler! It's Tuesday!"
        ],
        [
         "Sol Adler",
@@ -33810,7 +33810,7 @@
       "lines": [
        [
         "vane",
-        "Look at that sky! There isn't a cloud in it. But there will be, when I've finished with it!"
+        "Look at that sky! There isn't a cloud in it. But there will be, when I'm done with it!"
        ]
       ]
      },
@@ -33880,7 +33880,7 @@
     "say": [
      [
       "vane",
-      "Yes, in Amarillo. It rained there for a week. Please stand further back!"
+      "Yes, in Amarillo. It rained there for a week. Please stand farther back!"
      ]
     ]
    },
@@ -33983,7 +33983,7 @@
      ],
      [
       "pike",
-      "Nobody is hurt, but the choir was frightened to death. Tell the Professor that he has to pay for the roof."
+      "Nobody is hurt, but the choir was scared to death. Tell the Professor that he has to pay for the roof."
      ]
     ]
    },
@@ -34078,7 +34078,7 @@
      ],
      [
       "clyde",
-      "All of them are brown, as far as Nebraska.",
+      "All of them are brown, all the way up to Nebraska.",
       {
        "any": true
       }
@@ -34121,7 +34121,7 @@
       "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it's going to rain, and then he comes to that town a day early and sells it.",
       {
        "any": true,
-       "st_clair": "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it will rain, and then he takes people's money for it. I've caught men who cheated at the numbers in the same way."
+       "st_clair": "These are weather maps, and this is a telegram from the Weather Bureau. He can't make rain. He finds out when it will rain, and then he takes people's money for it. I've caught men who cheated at the numbers the same way."
       }
      ],
      [
@@ -34375,7 +34375,7 @@
     "say": [
      [
       "bonnie",
-      "Clem, that man can't make rain. He's a cheat. Wait a minute, was that a raindrop?",
+      "Clem, that man can't make rain. He's a crook. Wait a minute, was that a raindrop?",
       {
        "any": true
       }
@@ -38969,7 +38969,7 @@
      {
       "fragile": "lion_truck",
       "label": "Duchess is nervous",
-      "message": "Duchess was thrown about and has hurt herself."
+      "message": "Duchess was thrown around and got hurt."
      },
      {
       "vehicleDestroyed": "lion_truck"
@@ -64699,7 +64699,7 @@
      ],
      [
       "nell",
-      "I'll go to everybody who bought it and warn them. The peddler comes at dusk to fetch the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff."
+      "I'll go to everybody who bought it and warn them. The peddler comes at dusk to pick up the empty bottles. He drives a gray truck. Follow him and find out where he gets the stuff."
      ]
     ],
     "objective": "Tell Nell what is in the ginger extract",
@@ -65196,10 +65196,10 @@
      ],
      [
       "clyde",
-      "I thought you'd want to hit him at least.",
+      "I thought you'd at least want to hit him.",
       {
-       "any": "I thought you'd want to hit him at least.",
-       "dillinger": "I thought you'd want to hit him at least.",
+       "any": "I thought you'd at least want to hit him.",
+       "dillinger": "I thought you'd at least want to hit him.",
        "nelson": "You're not even going to HIT him?"
       }
      ],
@@ -65226,7 +65226,7 @@
      ],
      [
       "quill",
-      "I'm standing on your feet! Doesn't it hurt?"
+      "I'm stepping on your feet! Doesn't it hurt?"
      ],
      [
       "harp",
@@ -85151,7 +85151,7 @@
      ],
      [
       "moses_tate",
-      "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle, because he is easily frightened since the war."
+      "No. A customer of mine saw him on Monday. He is sleeping by the levee, in the Hooverville camp. Please find him and bring him home. Be gentle with him. He has been easily frightened since the war."
      ]
     ],
     "spawn": [
@@ -85442,7 +85442,7 @@
      ],
      [
       "slats",
-      "Don't pull at him! Talk to him quietly, and he'll walk with you!"
+      "Don't pull on him! Talk to him quietly, and he'll walk with you!"
      ]
     ]
    },
@@ -91975,7 +91975,7 @@
      "dz": 15
     },
     "radius": 9,
-    "objective": "Fetch Ennis from the trapper camp"
+    "objective": "Get Ennis from the trapper camp"
    },
    {
     "type": "dialogue",
@@ -96469,7 +96469,7 @@
      ],
      [
       "moses",
-      "He says not. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money."
+      "He says he has the money. He says the roads are too dangerous, so the payroll comes by airplane. Every Friday the pilot sees a white cross and two smoke fires, and drops a sack there. But the men never get their money."
      ],
      [
       "bonnie",
@@ -96899,7 +96899,7 @@
     "checkpoint": true,
     "music": "chase",
     "failMessage": "The airplane is out of sight.",
-    "objective": "You were too late with the fires, so the pilot has flown on. Follow the airplane to the oil field",
+    "objective": "You were too late with the fires, so the pilot has flown past. Follow the airplane to the oil field",
     "spawn": [
      {
       "key": "calvin",
@@ -97803,7 +97803,7 @@
     "say": [
      [
       "clyde",
-      "He's stopped at the depot, and the guard has gotten out. Now he's driving on alone.",
+      "He's stopped at the depot, and the guard has gotten out. Now he's going on by himself.",
       {
        "any": true
       }
@@ -97885,7 +97885,7 @@
       "clyde",
       "There are two guards with shotguns. Keep behind the tower.",
       {
-       "floyd": "There are two guards with shotguns. The miners haven't got a dollar, and the company is still scared of them. I've seen that before.",
+       "floyd": "There are two guards with shotguns. The miners don't have a dollar, and the company is still scared of them. I've seen that before.",
        "any": true
       }
      ]
@@ -99084,7 +99084,7 @@
     "options": [
      {
       "id": "sheriff",
-      "text": "\"Boss, the sheriff's at the front door! Get out at the back!\"",
+      "text": "\"Boss, the sheriff's at the front door! Get out the back way!\"",
       "goto": "rook_flour"
      },
      {
@@ -110341,7 +110341,7 @@
      },
      {
       "id": "leave",
-      "text": "\"Don't go back. There's a train tonight. Start again somewhere else.\"",
+      "text": "\"Don't go back. There's a train tonight. Start over somewhere else.\"",
       "goto": "leave",
       "effects": {
        "flags": {

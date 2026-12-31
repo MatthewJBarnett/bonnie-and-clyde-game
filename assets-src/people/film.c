@@ -1,0 +1,12 @@
+/* The inner loops of film.py: skin the points, fill the triangles. cc -O3 -shared -fPIC */
+#include <math.h>
+void skin(int n, const float *v, const int *q, const float *w, const float *M, float *o){ /* M: 12 numbers for each bone */
+  for(int i=0;i<n;i++){ float x=0,y=0,z=0; for(int k=0;k<4;k++){ float a=w[4*i+k]; if(a<=0) continue; const float *m=M+12*q[4*i+k],*p=v+3*i; x+=a*(m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3]); y+=a*(m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7]); z+=a*(m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]); } o[3*i]=x;o[3*i+1]=y;o[3*i+2]=z; } }
+void fill(int W,int H,float *Z,unsigned char *C,int nf,const int *F,const float *P,const float *X,const float *uv,const unsigned char *img,int S,const float *fac,const float *L){ /* P: x y in the picture and 1/depth, X: in the world, for the light */
+  for(int t=0;t<nf;t++){ const int *f=F+3*t; const float *a=P+3*f[0],*b=P+3*f[1],*c=P+3*f[2]; if(a[2]<=0||b[2]<=0||c[2]<=0) continue; float D=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]); if(fabsf(D)<1e-7f) continue;
+    float x0=fminf(a[0],fminf(b[0],c[0])),x1=fmaxf(a[0],fmaxf(b[0],c[0])),y0=fminf(a[1],fminf(b[1],c[1])),y1=fmaxf(a[1],fmaxf(b[1],c[1])); int ix0=x0<0?0:(int)x0,ix1=x1>W-1?W-1:(int)ceilf(x1),iy0=y0<0?0:(int)y0,iy1=y1>H-1?H-1:(int)ceilf(y1); if(ix0>ix1||iy0>iy1) continue;
+    const float *A=X+3*f[0],*B=X+3*f[1],*G=X+3*f[2]; float u[3]={B[0]-A[0],B[1]-A[1],B[2]-A[2]},v[3]={G[0]-A[0],G[1]-A[1],G[2]-A[2]},n[3]={u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]}; float l=sqrtf(n[0]*n[0]+n[1]*n[1]+n[2]*n[2])+1e-12f, d=(n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/l; float s=.60f+.72f*(d>0?d:0)+.08f*n[1]/l; 
+    for(int y=iy0;y<=iy1;y++) for(int x=ix0;x<=ix1;x++){ float p=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/D,q=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/D,r=1-p-q; if(p<-1e-5f||q<-1e-5f||r<-1e-5f) continue; float z=p*a[2]+q*b[2]+r*c[2]; int i=y*W+x; if(z<=Z[i]) continue;
+      float col[3]={255,255,255}; if(img){ float U=p*uv[2*f[0]]+q*uv[2*f[1]]+r*uv[2*f[2]],V=p*uv[2*f[0]+1]+q*uv[2*f[1]+1]+r*uv[2*f[2]+1]; U-=floorf(U);V-=floorf(V); const unsigned char *k=img+4*((int)(V*(S-1))*S+(int)(U*(S-1))); if(k[3]<100) continue; col[0]=k[0];col[1]=k[1];col[2]=k[2]; }
+      Z[i]=z; for(int k=0;k<3;k++){ float g=col[k]*fac[k]*s; C[3*i+k]=g>255?255:(unsigned char)g; } } } }
+void shade(int n,unsigned char *C,const float *Z,const float *D,float k){ for(int i=0;i<n;i++) if(D[i]>0&&Z[i]<=0){ } }

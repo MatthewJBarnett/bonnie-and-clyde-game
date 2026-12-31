@@ -104,13 +104,6 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 		// The friend's screen says it. The computer's partner still calls.
 		return false;
 	}
-	static const TSet<FName> Urgent = { TEXT("down"), TEXT("revived"), TEXT("hurt"), TEXT("combat") };
-	const UBCPerceptionSubsystem* Street = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-	if (Street && !Urgent.Contains(Event) && Street->IsAnswerNear(Person->GetActorLocation()))
-	{
-		// Somebody is answering a player: a remark would take the words from them.
-		return false;
-	}
 	FPerson& Known = People.FindOrAdd(Person);
 	if (Now - Known.SpokeAt < 40.0)
 	{
@@ -123,26 +116,11 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 	{
 		return false;
 	}
-	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
-	FBCMissionView View;
-	if (Missions && Missions->GetMissionView(Person->GetPlayerState(), View) && View.bInCutscene)
-	{
-		return false;
-	}
-	if (const AGameStateBase* State = Missions ? GetWorld()->GetGameState() : nullptr)
-	{
-		// Nobody talks into the words of Knuckles.
-		for (const APlayerState* Player : State->PlayerArray)
-		{
-			if (Missions->IsListening(Player))
-			{
-				return false;
-			}
-		}
-	}
 	// Chance words wait while somebody lies dead. What a friend needs to hear is still said.
 	static const TSet<FName> Needed = { TEXT("down"), TEXT("revived"), TEXT("hurt"), TEXT("recognised"), TEXT("combat"), TEXT("cover"), TEXT("follow"), TEXT("hold"), TEXT("heat") };
-	if (!Needed.Contains(Event) && (bShocked || (Missions && Missions->IsHushed(Person->GetActorLocation()))))
+	UBCPerceptionSubsystem* Street = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	const EBCVoiceRank Rank = Needed.Contains(Event) ? EBCVoiceRank::Direct : EBCVoiceRank::Talk;
+	if ((bShocked && !Needed.Contains(Event)) || !Street || !Street->MayAsk(Person, Rank))
 	{
 		return false;
 	}
@@ -150,6 +128,10 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 	if (Line.IsEmpty() || (!Needed.Contains(Event) && BCTestMap::IsTownGame(GetWorld()) && !BCVoiceLines::FindKind(Line, Character->GetCastId())))
 	{
 		// In the Grapevine game a remark that nobody needs is only made when it can be heard.
+		return false;
+	}
+	if (Street->AskVoice(Person, Rank, Line, 1.2f + 0.055f * Line.Len()) < 0.f)
+	{
 		return false;
 	}
 	LastLine = Known.SpokeAt = Now;

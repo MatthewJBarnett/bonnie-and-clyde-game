@@ -1,107 +1,19 @@
 {
  "released": false,
- "lines": 298,
- "characters": 5083,
+ "lines": 284,
+ "characters": 5184,
  "missions": [
   {
    "mission": "police",
    "title": "Police",
    "soon": true,
-   "characters": 770,
+   "characters": 260,
    "lines": [
-    {
-     "file": "vo_8d9738ed_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Hands up!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
     {
      "file": "vo_cd59d43d_policeman.wav",
      "kind": "policeman",
      "who": "police under 42",
      "text": "Don't move!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_c6863b59_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Stop! Police!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_e5909746_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Turn around!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_44852e52_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "On your knees!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_2602b102_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Nobody move!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_ec819364_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Stand where you are!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_d65a0dcc_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Put it down!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_b44e56a4_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Get your hands up!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_87946527_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Don't be stupid! Stop!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_653e7fe1_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Halt!",
-     "scene": "They want to arrest you",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_fbf40499_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Stop, or we'll shoot!",
      "scene": "They want to arrest you",
      "how": "shouts"
     },
@@ -138,196 +50,12 @@
      "how": "firm"
     },
     {
-     "file": "vo_fd56b39c_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Watch the door!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_5db426f3_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Keep your heads down!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_6d1a1e2d_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Careful! They'll shoot!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_b54e33ae_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Stay back!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_e102765c_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Give up now!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_fef1603c_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "It's over! Come out!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_43563992_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Wait for the others!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_14885fce_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Don't let them move!",
-     "scene": "There is shooting",
-     "how": "shouts"
-    },
-    {
-     "file": "vo_baea4f40_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Quiet! Listen!",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_a7006e9a_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Nothing here.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_c3c7fc9a_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Not here.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
      "file": "vo_9ff851c9_policeman.wav",
      "kind": "policeman",
      "who": "police under 42",
      "text": "Keep looking.",
      "scene": "They search",
      "how": "half aloud"
-    },
-    {
-     "file": "vo_89843067_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Watch your step.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_89322e31_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Try the next street.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_ee356ebc_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Look over there.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_1ca5729f_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Go slowly.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_b06d30f8_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Anything?",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_ffd41633_policeman.wav",
-     "kind": "policeman",
-     "who": "police under 42",
-     "text": "Check again.",
-     "scene": "They search",
-     "how": "half aloud"
-    },
-    {
-     "file": "vo_f9a1db3a_deputy.wav",
-     "kind": "deputy",
-     "who": "police from 42",
-     "text": "Step back, please.",
-     "scene": "They ask questions afterward",
-     "how": "polite, busy"
-    },
-    {
-     "file": "vo_f553a3f5_deputy.wav",
-     "kind": "deputy",
-     "who": "police from 42",
-     "text": "When was this?",
-     "scene": "They ask questions afterward",
-     "how": "polite, busy"
-    },
-    {
-     "file": "vo_79bd07b6_deputy.wav",
-     "kind": "deputy",
-     "who": "police from 42",
-     "text": "Which way?",
-     "scene": "They ask questions afterward",
-     "how": "polite, busy"
-    },
-    {
-     "file": "vo_f4974b78_deputy.wav",
-     "kind": "deputy",
-     "who": "police from 42",
-     "text": "Did you see a car?",
-     "scene": "They ask questions afterward",
-     "how": "polite, busy"
-    },
-    {
-     "file": "vo_07754715_deputy.wav",
-     "kind": "deputy",
-     "who": "police from 42",
-     "text": "Stay calm, please.",
-     "scene": "They ask questions afterward",
-     "how": "polite, busy"
-    },
-    {
-     "file": "vo_d57ef779_deputy.wav",
-     "kind": "deputy",
-     "who": "police from 42",
-     "text": "Who called us?",
-     "scene": "They ask questions afterward",
-     "how": "polite, busy"
     },
     {
      "file": "vo_dd548c54_policeman.wav",
@@ -431,7 +159,7 @@
    "mission": "couple",
    "title": "Clyde and Bonnie",
    "soon": true,
-   "characters": 1491,
+   "characters": 1370,
    "lines": [
     {
      "file": "vo_c7abcdca.wav",
@@ -525,13 +253,6 @@
      "how": "over the engine"
     },
     {
-     "file": "vo_c9ef4c4d.wav",
-     "who": "clyde",
-     "text": "We need gas soon.",
-     "scene": "drive_idle",
-     "how": "over the engine"
-    },
-    {
      "file": "vo_84ba15b5.wav",
      "who": "clyde",
      "text": "This is a good road.",
@@ -549,20 +270,6 @@
      "file": "vo_00f27042.wav",
      "who": "clyde",
      "text": "Are you warm enough?",
-     "scene": "drive_idle",
-     "how": "over the engine"
-    },
-    {
-     "file": "vo_bce34a34.wav",
-     "who": "clyde",
-     "text": "I know a shorter way.",
-     "scene": "drive_idle",
-     "how": "over the engine"
-    },
-    {
-     "file": "vo_bb392027.wav",
-     "who": "clyde",
-     "text": "That bridge is narrow. I'll slow down.",
      "scene": "drive_idle",
      "how": "over the engine"
     },
@@ -826,13 +533,6 @@
      "how": "over the engine"
     },
     {
-     "file": "vo_d08439e7.wav",
-     "who": "bonnie",
-     "text": "There was a sign back there. Did you read it?",
-     "scene": "drive_idle",
-     "how": "over the engine"
-    },
-    {
      "file": "vo_5012d82f.wav",
      "who": "bonnie",
      "text": "Hands up, please!",
@@ -943,7 +643,7 @@
    "mission": "street",
    "title": "People in the street and behind counters",
    "soon": true,
-   "characters": 1029,
+   "characters": 1761,
    "lines": [
     {
      "file": "vo_7872ef55_man.wav",
@@ -1426,22 +1126,6 @@
      "how": "screams"
     },
     {
-     "file": "vo_90c8f889_man.wav",
-     "kind": "man",
-     "who": "men of 30 to 57",
-     "text": "They're shooting!",
-     "scene": "flee",
-     "how": "screams"
-    },
-    {
-     "file": "vo_90c8f889_woman.wav",
-     "kind": "woman",
-     "who": "women of 30 to 57",
-     "text": "They're shooting!",
-     "scene": "flee",
-     "how": "screams"
-    },
-    {
      "file": "vo_a76dfe56_man.wav",
      "kind": "man",
      "who": "men of 30 to 57",
@@ -1456,6 +1140,214 @@
      "text": "This way! Hurry!",
      "scene": "flee",
      "how": "screams"
+    },
+    {
+     "file": "vo_2df2a9b8_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There's somebody lying there! Are they dead?",
+     "scene": "body",
+     "how": "shaken, aloud"
+    },
+    {
+     "file": "vo_2df2a9b8_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "There's somebody lying there! Are they dead?",
+     "scene": "body",
+     "how": "shaken, aloud"
+    },
+    {
+     "file": "vo_b9052e81_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "We need a doctor! Quickly!",
+     "scene": "body",
+     "how": "shaken, aloud"
+    },
+    {
+     "file": "vo_b9052e81_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "We need a doctor! Quickly!",
+     "scene": "body",
+     "how": "shaken, aloud"
+    },
+    {
+     "file": "vo_56541344_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Oh, no. There's so much blood.",
+     "scene": "body",
+     "how": "shaken, aloud"
+    },
+    {
+     "file": "vo_56541344_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Oh, no. There's so much blood.",
+     "scene": "body",
+     "how": "shaken, aloud"
+    },
+    {
+     "file": "vo_5f7c8007_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Where's the nearest telephone? Quickly!",
+     "scene": "phone",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_5f7c8007_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Where's the nearest telephone? Quickly!",
+     "scene": "phone",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_3b2c2a43_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm going to call the police!",
+     "scene": "phone",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_3b2c2a43_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I'm going to call the police!",
+     "scene": "phone",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_bc99a89a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please stop shooting! Please stop!",
+     "scene": "cower",
+     "how": "screams"
+    },
+    {
+     "file": "vo_bc99a89a_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Please stop shooting! Please stop!",
+     "scene": "cower",
+     "how": "screams"
+    },
+    {
+     "file": "vo_50ef8aee_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Somebody help us! Please!",
+     "scene": "cower",
+     "how": "screams"
+    },
+    {
+     "file": "vo_50ef8aee_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Somebody help us! Please!",
+     "scene": "cower",
+     "how": "screams"
+    },
+    {
+     "file": "vo_ab1359af_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I can't move! I'm too scared!",
+     "scene": "cower",
+     "how": "screams"
+    },
+    {
+     "file": "vo_ab1359af_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I can't move! I'm too scared!",
+     "scene": "cower",
+     "how": "screams"
+    },
+    {
+     "file": "vo_be905a0d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please leave me alone.",
+     "scene": "greet_cold",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_be905a0d_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Please leave me alone.",
+     "scene": "greet_cold",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_c3ba0efb_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I have nothing to say to you.",
+     "scene": "greet_cold",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_c3ba0efb_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I have nothing to say to you.",
+     "scene": "greet_cold",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_3c92d366_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Are you following me?",
+     "scene": "followed",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_3c92d366_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Are you following me?",
+     "scene": "followed",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_3cd9c5ee_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Why are you walking behind me?",
+     "scene": "followed",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_3cd9c5ee_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Why are you walking behind me?",
+     "scene": "followed",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_807be4aa_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "What do you want from me?",
+     "scene": "followed",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_807be4aa_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "What do you want from me?",
+     "scene": "followed",
+     "how": "uneasy"
     },
     {
      "file": "vo_6de68bea_man.wav",

@@ -15,7 +15,7 @@ class UStaticMesh;
 
 /** The order of the animations in every crowd animation bank. */
 UENUM(BlueprintType)
-enum class EBCCrowdClip : uint8 { Idle, Walk, Run, Talk, Look, Sit, Lean, Count UMETA(Hidden) };
+enum class EBCCrowdClip : uint8 { Idle, Walk, Run, Talk, Look, Sit, Lean, Step, SitDown, Count UMETA(Hidden) };
 
 /** Every crowd clip is in the bank this many times, each starting at another moment, so that a street does not march in step. */
 constexpr int32 BCCrowdVariants = 4;
@@ -36,6 +36,8 @@ struct FBCPersonDress
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") int32 CrowdClips = 5;
 	/** Years; decides how they stand and walk. 0: not known. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float Age = 0.f;
+	/** Which of the walks is theirs: walk, walk_young, walk_woman, walk_stout or walk_old, from Content/Data/walks.json. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FName Walk = TEXT("walk");
 };
 
 /** One kind of person: bodies, clothes and movements. Filled by Content/Python/bc/ai.py. */

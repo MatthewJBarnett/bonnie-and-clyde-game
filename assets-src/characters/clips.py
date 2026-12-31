@@ -98,23 +98,40 @@ def _path(ph, duty, travel):
     """place along the way, height and pitch of one foot over a cycle; on the ground it moves with exactly the speed of the ground"""
     if ph < duty: u = ph / duty; return (.5 - u) * travel, 0., None, u
     u = (ph - duty) / (1 - duty); v = travel / duty * (1 - duty); a, b = -.5 * travel, .5 * travel; m = -travel / duty * (1 - duty); h00 = 2 * u ** 3 - 3 * u ** 2 + 1; h10 = u ** 3 - 2 * u ** 2 + u; h01 = 1 - h00; h11 = u ** 3 - u ** 2; return h00 * a + h10 * m + h01 * b + h11 * m, 1., u, None
-def _gait(t, T, speed, duty, lift, yaw=0., low=0., bob=.018, sway=.022, lean=3., arm=.24, elbow=.16, off=.40, strike=18, twist=6, width=.085, back=False, hold=None, turn=0., bent=False):
+HEEL = (.36, 3.4) # when the heel comes up, as a share of the stand, and how late most of it
+def _gait(t, T, speed, duty, lift, yaw=0., low=0., bob=.018, sway=.022, lean=3., arm=.24, elbow=.16, off=.40, strike=18, twist=6, width=.085, back=False, hold=None, turn=0., bent=False, easy=False, who={}):
+    """easy: the shoulders come after the hips and lean against them, the arms swing like pendulums, bent in front and straight behind
+    who: what differs from person to person: stoop, roll of the hips, sag of the knees, toes out, out / mid / fold of the arms"""
+    w_ = dict(stoop=0., roll=1., sag=0., toe=5., out=.17, mid=-5., fold=20., lead=.035, nod=1.); w_.update(who)
     ph = (t / T) % 1; tr = speed * T * duty; d = rz(yaw) @ FWD; q = {}; 
     for (k, m), o in zip(S2, (0., .5)):
         a, air, u, g = _path((ph + o) % 1, duty, tr); x = A(width * m, -.01, 0) + d * a
-        if not air: pit = key(g, (0, -strike), (.14, 0), (.45 if low > .2 else .55, 9 if low > .2 else 0), (1., off * 90)) if not back else key(g, (0, off * (50 if low > .2 else 70)), (.25, 17 if low > .2 else 0), (.8, 17 if low > .2 else 0), (1, -strike * .5)); z = 0
+        if not air: pit = key(g, (0, -strike), (.14, 0), (.45 if low > .2 else .55, 9 if low > .2 else 0), (1., off * 90)) if not back else key(g, (0, off * (50 if low > .2 else 70)), (.25, 17 if low > .2 else 0), (.8, 17 if low > .2 else 0), (1, -strike * .5)); z = 0; pit = off * 90 * ((g - HEEL[0]) / (1 - HEEL[0])) ** HEEL[1] if easy and g > HEEL[0] else pit
         else: e0, e1 = (off * 90, -strike) if not back else (-strike * .5, off * (50 if low > .2 else 70)); pit = key(u, (0, e0), (.30, e0 * (.9 if duty > .5 else 1.35)), (.75, 24 if low > .2 else -6), (1, e1)); z = lift * math.sin(math.pi * u) ** 1.15 * (1 + (.9 if duty < .5 else 0) * (1 - u) * u * 2) * (1.0 if duty > .5 else 1.)
         q[k] = (x, pit, z)
-    c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph); st = duty * .5; b2 = math.cos(4 * math.pi * (ph - (duty * .5 if duty > .5 else duty * .5))); hz = bob * b2 * (1 if duty > .5 else -1) - low - (.018 if duty > .5 else .035); sw = sway * math.cos(2 * math.pi * (ph - st)); L = rz(turn) ; p = Pose((sw, 0, hz), L @ rz(twist * c1 * (-1 if not back else 1)) @ rx(lean * .45) @ ry(-2.6 * math.cos(2 * math.pi * (ph - st)))); sp = twist * 1.0 * c1 * (1 if not back else -1); p.trunk(rx(lean * .35 + (low * 40)) @ rz(sp), rx(lean * .3 + low * 45) @ rz(sp), look=rz(turn * .3) @ rx(1.5 + (lean * .2)))
-    for (k, m) in S2: x, pit, z = q[k]; p.foot(k, x, pit, 5 * m + turn * .6, z, pole=rz(4 * m + turn * .6) @ A(0, -1, .1))
+    c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph); st = duty * .5; b2 = math.cos(4 * math.pi * (ph - (duty * .5 if duty > .5 else duty * .5))); hz = bob * b2 * (1 if duty > .5 else -1) - low - (.018 if duty > .5 else .035); sw = sway * math.cos(2 * math.pi * (ph - st)); hz -= w_['sag']; L = rz(turn) ; p = Pose((sw, 0, hz), L @ rz(twist * c1 * (-1 if not back else 1)) @ rx(lean * .45) @ ry(-2.6 * w_['roll'] * math.cos(2 * math.pi * (ph - st)))); sp = twist * 1.0 * c1 * (1 if not back else -1); p.trunk(rx(lean * .35 + (low * 40)) @ rz(sp), rx(lean * .3 + low * 45) @ rz(sp), look=rz(turn * .3) @ rx(1.5 + (lean * .2)))
+    if easy: c2, r2, st_ = math.cos(2 * math.pi * (ph - w_['lead'])), math.cos(2 * math.pi * (ph - st)) * w_['roll'], w_['stoop']; p.trunk(rx(lean * .35 + st_ * .45) @ rz(twist * .8 * c2) @ ry(2.3 * r2), rx(lean * .3 + st_ * .55) @ rz(twist * .9 * c2) @ ry(2.1 * r2), look=rz(1.2 * c2) @ rx(1.5 + st_ * .3 + 1.1 * w_['nod'] * b2) @ ry(-.8 * r2))
+    for (k, m) in S2: x, pit, z = q[k]; p.foot(k, x, pit, w_['toe'] * m + turn * .6, z, pole=rz(4 * m + turn * .6) @ A(0, -1, .1))
     for k, m in S2:
         w = c1 * m * -1 * (1 if not back else -.6)
         if hold: hold(p, k, m, w, ph); continue
+        if easy: # degrees of the upper arm ahead of straight down, and of the elbow a little later
+            u = lambda late: -math.cos(2 * math.pi * (ph - late)) * m; a = math.radians(w_['mid'] + arm * u(.045)); e = math.radians(w_['fold'] + elbow * u(.085)); o = p.r.o; l1, l2 = np.linalg.norm(o['lower_arm' + k] - o['upper_arm' + k]), np.linalg.norm(o['hand' + k] - o['lower_arm' + k]); C = _half(np.eye(3), p.D['chest']); p.hand(k, p.P['upper_arm' + k] + A(.09 * m, 0, -.5)); sh = p.P['upper_arm' + k]; out = w_['out'] + .02 * u(.05)
+            p.hand(k, sh + C @ (A(out * m, -math.sin(a), -math.cos(a)) / math.hypot(1, out) * l1 + A((out - .10 - .06 * max(u(.05), 0)) * m, -math.sin(a + e), -math.cos(a + e)) * l2), (.45 * m, 1, -.1), twist=12 + 5 * u(.1), curl=(24, 30, 18)); continue
         if duty > .5: f = arm * w; hang(p, k, f + .02, .005 + .012 * abs(w), elbow + .10 * max(w, 0), tw=12, curl=24)
         else: C = p.D['chest']; sh = p._pos('upper_arm' + k); p.hand(k, sh + C @ A(m * (.065 - .085 * max(w, 0)), -.14 - arm * w, -.31 + .17 * max(w, 0) + .02 * w), C @ A(.50 * m, 1, -.25), twist=18, curl=62)
     return p
-@clip(1.04, speed=1.50)
-def walk(t, T): return _gait(t, T, 1.50, .62, .045)
+# All walks cover the same ground in a second as `walk`, so that the game can give each kind of person their own without other numbers. Their cycles have different lengths: two of different kinds never stay in step.
+WALKS = dict(
+    walk=(.96, dict(duty=.62, lift=.035, arm=17, elbow=10, off=.74, twist=5, bob=.016)),
+    walk_young=(.90, dict(duty=.60, lift=.042, arm=21, elbow=14, off=.74, twist=6.5, bob=.020, lean=2., strike=20, who=dict(stoop=-2, roll=.9, mid=-4, fold=24, out=.15, lead=.05, nod=1.4))),
+    walk_woman=(.86, dict(duty=.61, lift=.032, arm=14, elbow=8, off=.70, twist=6.5, bob=.013, sway=.020, width=.052, lean=1.5, strike=15, who=dict(roll=1.9, toe=3, mid=-6, fold=17, out=.13, lead=.03, nod=.7))),
+    walk_stout=(.94, dict(duty=.64, lift=.030, arm=13, elbow=7, off=.58, twist=7, bob=.012, sway=.038, width=.112, lean=-2.5, strike=13, who=dict(roll=1.3, toe=15, mid=-9, fold=24, out=.27, lead=.02, nod=.6))),
+    walk_old=(.80, dict(duty=.66, lift=.022, arm=8, elbow=5, off=.42, twist=3.5, bob=.009, sway=.026, width=.092, lean=3., strike=7, who=dict(stoop=13, roll=.7, sag=.030, toe=10, mid=-3, fold=36, out=.19, lead=.01, nod=.5))))
+def _walk(name): return lambda t, T: _gait(t, T, 1.50, easy=True, **WALKS[name][1])
+def _step(name): # the first and the last step: half as long, with half the swing, in the same time, so that the crowd can change between the two at any moment
+    w = dict(WALKS[name][1]); w.update(lift=w['lift'] * .7, arm=w['arm'] * .5, bob=w['bob'] * .35, sway=w.get('sway', .022) * .8, off=w['off'] * .55, strike=w.get('strike', 18) * .5, twist=w['twist'] * .5); return lambda t, T: _gait(t, T, .75, easy=True, **w)
+for n, (sec, _) in WALKS.items(): CLIPS[n] = dict(fn=_walk(n), sec=sec, loop=True, speed=1.50, cycles=1, root=False); CLIPS['ease' + n[4:]] = dict(fn=_step(n), sec=sec, loop=True, speed=.75, cycles=1, root=False)
 @clip(1.10, speed=1.20)
 def walk_b(t, T): return _gait(t, T, 1.20, .62, .05, yaw=180, lean=-1, back=True, arm=.12, strike=8, off=.3)
 @clip(.94, speed=1.25)
@@ -122,7 +139,7 @@ def walk_l(t, T): return _gait(t, T, 1.25, .60, .05, yaw=90, lean=1, arm=.06, st
 @clip(.94, speed=1.25)
 def walk_r(t, T): return _gait(t, T, 1.25, .60, .05, yaw=-90, lean=1, arm=.06, strike=2, off=.18, turn=-28, twist=3, width=.12)
 @clip(.72, speed=3.90)
-def run(t, T): return _gait(t, T, 3.90, .36, .17, bob=.030, sway=.014, lean=10, arm=.17, off=.55, strike=8, twist=10, width=.055)
+def run(t, T): return _gait(t, T, 3.90, .36, .17, bob=.030, sway=.014, lean=8, arm=.115, off=.55, strike=8, twist=10, width=.055)
 @clip(.72, speed=2.60)
 def run_b(t, T): return _gait(t, T, 2.60, .42, .10, yaw=180, bob=.022, lean=2, arm=.09, off=.40, strike=4, twist=6, back=True)
 @clip(.68, speed=3.10)
@@ -480,6 +497,12 @@ def _rise(t, end, hands, low=0.):
     for k, m in S2: a = A(.13 * m + (.115 * m - .13 * m) * up, -.49 + .03 * m + go, 0) if not low else A(.13 * m, (-.49 + .03 * m + go) * (1 - up) + (-.10 if m > 0 else .04) * up, 0); p.foot(k, (a[0], a[1]), (24 if m > 0 else 40) * low * up + 6 * ln, 9 * m + 5 * m * low * up, pole=(.2 * m, -1 if up > .3 else -.3 - 2 * up, 1 - up + .3 * low))
     hands(p, up); return p
 def _knee_hands(p, w=0., curl=20): return [(p.P['lower_leg' + k] * .42 + p.P['upper_leg' + k] * .58 + A(0, 0, .142)) for k, m in S2]
+@clip(1.3, False)
+def sit_down(t, T): # onto a bench: they stand before it, the feet stay where they are, the hips go back and down. Played backwards they get up. Begins 44 cm before the place on which `sit` sits
+    v = sm(np.clip((t - .08) / 1.1, 0, 1)); ln = math.sin(math.pi * np.clip((t - .08) / 1.05, 0, 1)); sit_ = SEAT + .085 - body().o['hips'][2]; p = Pose((0, -.44 * (1 - v ** .8), -.012 + (sit_ + .012) * v ** 1.35), rx(-8 * v + 24 * ln)); p.trunk(rx(6 * v + 8 * ln), rx(4 * v + 10 * ln + 2 * (1 - v)), look=rx(3 + 12 * ln) @ rz(-8 * ln))
+    for k, m in S2: p.foot(k, (.115 * m + .015 * m * v, -.49 + .03 * m + .02 * (1 - v) * m), 0, 9 * m, pole=(.2 * m, -1, .2 + v))
+    for (k, m), kn in zip(S2, _knee_hands(p)): r = p.P['upper_arm' + k] + A(.107 * m, -.05, -.53); w = sm(np.clip((v - .25) / .6, 0, 1)); p.hand(k, r * (1 - w) + kn * w + A(.05 * m, -.05, 0) * math.sin(math.pi * w), (m, .6, -.2), D=_mixD(p.D['chest'], grip(k, A(-.25 * m, -1, -.06), A(-m, 0, .25)), w), curl=16)
+    return p
 @clip(1.35, False)
 def sit_up(t, T): # no hurry: hands push on the thighs, and hang
     def hands(p, u):

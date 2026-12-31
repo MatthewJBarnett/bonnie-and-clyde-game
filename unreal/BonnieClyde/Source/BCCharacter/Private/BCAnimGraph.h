@@ -374,6 +374,8 @@ private:
 	/** Lengths of the bones and height of the hips of this person instead of those of the clips. */
 	void OwnLengths(FCompactPose& Pose) const;
 	void UpdateTurn(float DeltaTime);
+	/** Round while going: the body comes after the capsule. */
+	void Pivot(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2]);
 	/** The feet stay where they stand while the body turns above them, then step after it. */
 	void Turning(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2]);
 	void Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2]);
@@ -426,6 +428,8 @@ private:
 	float StepTime = 0.f;
 	float StepFrom = 0.f;
 	float SinceTurn = 0.f;
+	/** Degrees that the body is still turned to where it came from. */
+	float PivotYaw = 0.f;
 	/** A foot on its way to where it belongs after a stop: 0 to 1, below zero on the ground. */
 	float RestStep[2] = { -1.f, -1.f };
 	FVector RestFrom[2] = { FVector::ZeroVector, FVector::ZeroVector };

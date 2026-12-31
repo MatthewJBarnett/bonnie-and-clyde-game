@@ -2006,13 +2006,18 @@ void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
 		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), FMath::Max(2.8f, 1.6f + 0.065f * Person->GetLastLine().Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f, Event.Instigator.Get(), false);
 		return;
 	}
+	if (Person->GetLastRank() == EBCVoiceRank::Fear)
+	{
+		// A cry is heard, and written it would only cover the picture.
+		return;
+	}
 	if (FVector::DistSquared(There, Hud.Place) < FMath::Square(450.0) && FMath::Abs(SideOf(Hud.Place, Hud.ViewYaw, There)) < 50.f
 		&& !Subtitles.ContainsByPredicate([&Event](const FBCSubtitleLine& Line) { return !Line.bAmbient && Line.Actor.Get() != Event.Instigator; }))
 	{
 		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), FMath::Max(2.8f, 1.6f + 0.065f * Person->GetLastLine().Len()) * GetSetting(TEXT("subtitles.time"), 100.f) / 100.f, Event.Instigator.Get(), false);
 		return;
 	}
-	if (GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
+	if (Person->GetLastRank() == EBCVoiceRank::Direct && GetSetting(TEXT("subtitles.ambient"), 1.f) > 0.5f && FVector::DistSquared(Event.Instigator->GetActorLocation(), Hud.Place) < FMath::Square(OverheardRange))
 	{
 		AddSubtitle(Person->GetPersonName(), Person->GetLastLine(), 0.f, Event.Instigator.Get(), true);
 	}

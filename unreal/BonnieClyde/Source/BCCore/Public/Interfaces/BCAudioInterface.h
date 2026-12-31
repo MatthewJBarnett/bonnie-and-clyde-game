@@ -63,6 +63,17 @@ struct FBCStoryLine
 	float Seconds = 0.f;
 };
 
+/** A voice of the street that was really played on this machine. For the check "heard". */
+struct FBCHeardVoice
+{
+	TWeakObjectPtr<const AActor> Speaker;
+	/** Empty: a scream or a laugh without words. */
+	FString Line;
+	/** World time. */
+	double Time = 0.0;
+	float Metres = 0.f;
+};
+
 /** The player at this machine. Null on a dedicated server: always test it. Nothing here is sent to anybody. */
 UCLASS(Abstract)
 class BCCORE_API UBCAudioServiceBase : public UTickableWorldSubsystem
@@ -96,6 +107,8 @@ public:
 	/** Loads the recordings of these lines, in the voices of these players, in the background and lets go of the ones before. No mission: lets go of all. */
 	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines, const TArray<FName>& Party) PURE_VIRTUAL(UBCAudioServiceBase::PrepareStory, );
 	/** 0 to 1: how loud the recording is that this person speaks right now. Negative when none is playing: the mouth then goes by the letters. Cheap, and the same on every machine. */
+	/** What was heard of the street since that world time, the last hundred at most. */
+	virtual void GetHeard(double Since, TArray<FBCHeardVoice>& Out) const {}
 	virtual float GetVoiceLevel(const AActor* Speaker) const PURE_VIRTUAL(UBCAudioServiceBase::GetVoiceLevel, return -1.f;);
 
 	/**

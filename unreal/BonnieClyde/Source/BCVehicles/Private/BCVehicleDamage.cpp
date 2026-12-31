@@ -178,7 +178,19 @@ void ABCVehicle::SetSiren(bool bOn)
 {
 	if (HasAuthority() && GetSpec().bSiren && !IsWrecked())
 	{
+		const bool bNew = bOn && !Condition.Has(BCVehicleFlag::Siren);
 		SetFlag(BCVehicleFlag::Siren, bOn);
+		if (IBCAIService* AI = bNew ? IBCAIService::Get(this) : nullptr)
+		{
+			// A chase goes by: heads turn.
+			FBCAIStimulus Stimulus;
+			Stimulus.Type = EBCAIStimulus::Noise;
+			Stimulus.Position = GetActorLocation();
+			Stimulus.Radius = 4000.f;
+			Stimulus.Severity = 0.4f;
+			Stimulus.Source = this;
+			AI->ReportStimulus(Stimulus);
+		}
 	}
 }
 

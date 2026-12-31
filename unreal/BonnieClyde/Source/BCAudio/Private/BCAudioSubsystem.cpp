@@ -19,7 +19,6 @@
 #include "Engine/HitResult.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
@@ -1109,10 +1108,11 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 	const IBCAIPerson* Answering = Cast<IBCAIPerson>(Speaker);
 	const bool bToMe = Answering && Answering->WasSaidTo(Cast<APawn>(Person.Get()));
 	// Whoever is spoken to answers aloud, also while somebody of the job is still talking. A silent mouth looks like a fault.
-	const bool bHushed = bStoryVoiced && (IsMixState(EBCMixState::Cutscene) || (Story.bOn && !bToMe));
+	// The others only become quieter for that moment (GetRankVolume); nobody is silenced here.
+	const bool bHushed = bStoryVoiced && IsMixState(EBCMixState::Cutscene);
 	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || bHushed)
 	{
-		// Whoever stands before the player is heard while somebody of a job speaks. Speak knows what to do with all of these.
+		// Speak knows what to do with all of these.
 		return false;
 	}
 	const FString Short = TEXT("S_") + Recorded->Name.ToString().ToLower();
@@ -1138,6 +1138,7 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 	FStreet& Said = Street.AddDefaulted_GetRef();
 	Said.Speaker = Speaker;
 	Said.Line = Recorded;
+	Said.Tone = GetToneOf(*Speaker);
 	Said.Start = GetWorld()->GetTimeSeconds();
 	Said.bToMe = bToMe;
 	Said.Loaded = UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(Package + TEXT(".") + Short));
@@ -1148,13 +1149,15 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 void UBCAudioSubsystem::UpdateStreet()
 {
 	const double Now = GetWorld()->GetTimeSeconds();
+	const bool bWords = (Story.bOn && !Story.bWaits) || Street.ContainsByPredicate([](const FStreet& One) { return One.bToMe && One.Voice.IsValid(); });
+	WordsHush = FMath::FInterpConstantTo(WordsHush, bWords ? 1.f : 0.f, static_cast<float>(GetWorld()->GetDeltaSeconds()), bWords ? 6.f : 2.f);
 	for (int32 Index = Street.Num() - 1; Index >= 0; --Index)
 	{
 		FStreet& Said = Street[Index];
 		AActor* Speaker = Said.Speaker.Get();
 		// Nobody goes on talking who has been shot.
 		const IBCAIPerson* Someone = Cast<IBCAIPerson>(Speaker);
-		if (!Speaker || Now > Said.Start + Said.Line->Seconds + 0.1 || (Someone && !Someone->IsAliveAndUp()))
+		if (!Speaker || Now > Said.Start + Said.Line->Seconds / Said.Tone + 0.1 || (Someone && !Someone->IsAliveAndUp()))
 		{
 			if (UAudioComponent* Voice = Said.Voice.Get())
 			{
@@ -1163,19 +1166,23 @@ void UBCAudioSubsystem::UpdateStreet()
 			Street.RemoveAt(Index);
 			continue;
 		}
-		const EBCAIBehavior Does = Someone ? Someone->GetBehavior() : EBCAIBehavior::Idle;
-		const bool bCry = Does == EBCAIBehavior::Flee || Does == EBCAIBehavior::Cower;
+		// Cries and orders carry further than talk.
+		const EBCVoiceRank Rank = Someone ? Someone->GetLastRank() : EBCVoiceRank::Talk;
+		const bool bCry = Rank == EBCVoiceRank::Fear || Rank == EBCVoiceRank::Direct;
 		const FVector Mouth = PlaceStreet(Said);
 		if (UAudioComponent* Voice = Said.Voice.Get())
 		{
 			Voice->SetWorldLocation(Mouth);
+			Voice->SetVolumeMultiplier(GetRankVolume(Speaker));
 		}
-		else if (!Said.bWaits && Now < Said.Start + Said.Line->Seconds - 0.5)
+		else if (!Said.bWaits && Now < Said.Start + Said.Line->Seconds / Said.Tone - 0.5)
 		{
 			// Pushed out by too many other sounds: go on in the middle of the sentence.
 			if (UAudioComponent* Again = MakeSpeech(Said.Line->Name, &Mouth, NAME_None, Said.bToMe, bCry))
 			{
-				Again->Play(static_cast<float>(Now - Said.Start));
+				Again->SetPitchMultiplier(Said.Tone);
+				Again->SetVolumeMultiplier(GetRankVolume(Speaker));
+				Again->Play(static_cast<float>(Now - Said.Start) * Said.Tone);
 				Said.Voice = Again;
 			}
 		}
@@ -1187,8 +1194,14 @@ void UBCAudioSubsystem::UpdateStreet()
 				// It took a moment to load: from the beginning all the same, unless that was long.
 				const float Late = static_cast<float>(Now - Said.Start);
 				Said.Start = Late < 0.4f ? Now : Said.Start;
+				New->SetPitchMultiplier(Said.Tone);
+				New->SetVolumeMultiplier(GetRankVolume(Speaker));
 				New->Play(Late < 0.4f ? 0.f : Late);
 				Said.Voice = New;
+				if (New->IsPlaying())
+				{
+					NoteHeard(Speaker, Someone ? Someone->GetLastLine() : FString(), Mouth);
+				}
 			}
 		}
 	}
@@ -1264,7 +1277,7 @@ float UBCAudioSubsystem::GetVoiceLevel(const AActor* Speaker) const
 	if (!Speaker || !Story.bOn || Story.bWaits || !Story.Line || Story.Speaker.Get() != Speaker)
 	{
 		const FStreet* Said = Speaker ? Street.FindByPredicate([Speaker](const FStreet& One) { return One.Speaker == Speaker && One.Voice.IsValid(); }) : nullptr;
-		return Said ? Said->Line->GetLevel(static_cast<float>(GetWorld()->GetTimeSeconds() - Said->Start)) : -1.f;
+		return Said ? Said->Line->GetLevel(static_cast<float>(GetWorld()->GetTimeSeconds() - Said->Start) * Said->Tone) : -1.f;
 	}
 	return Story.Line->GetLevel(static_cast<float>(GetWorld()->GetTimeSeconds() - Story.Start));
 }
@@ -1275,6 +1288,21 @@ void UBCAudioSubsystem::OnSpeech(const FBCEvent& Event)
 	if (const IBCAIPerson* Someone = Cast<IBCAIPerson>(Speaker))
 	{
 		const FName Kind = Someone->GetLastVoice();
+		if (Kind == TEXT("scream"))
+		{
+			// Without words, from their mouth.
+			if (!IsMixState(EBCMixState::Cutscene))
+			{
+				const FVector Mouth = MouthOf(*Speaker);
+				const FName Sound = Someone->IsFemale() ? FName(TEXT("scream_f")) : FName(TEXT("scream_m"));
+				Emit(Sound, Mouth, GetRankVolume(Speaker), GetToneOf(*Speaker), 0.f, Speaker);
+				if (HasSound(Sound))
+				{
+					NoteHeard(Speaker, FString(), Mouth);
+				}
+			}
+			return;
+		}
 		if (!Kind.IsNone() && !SpeakStreet(Speaker, Someone->GetLastLine(), Kind))
 		{
 			Speak(Speaker, Someone->GetLastLine(), Someone->GetPersonId());
@@ -1327,10 +1355,6 @@ void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
 	{
 		Emit(Weapon == TEXT("shotgun") ? TEXT("pump") : TEXT("bolt"), At, 1.f, bLever ? 1.15f : 1.f, Weapon == TEXT("shotgun") ? 0.3f : 0.4f);
 	}
-	if (Metres < 60.f)
-	{
-		Screams();
-	}
 	if (Metres < 200.f)
 	{
 		Gunfire = FMath::Min(Gunfire + (Metres < 60.f ? 1.f : 0.5f), 12.f);
@@ -1341,38 +1365,66 @@ void UBCAudioSubsystem::Shot(const FVector& At, FName Weapon)
 	}
 }
 
-void UBCAudioSubsystem::Screams()
+float UBCAudioSubsystem::GetToneOf(const AActor& Who)
 {
-	const double Now = GetWorld()->GetTimeSeconds();
-	if (Now < NextScreams || IsMixState(EBCMixState::Cutscene))
+	// Several people share one recorded voice. A little higher or lower each, always the same for the same one; whoever has a name keeps the voice as it was recorded.
+	const IBCAIPerson* Someone = Cast<IBCAIPerson>(&Who);
+	return Someone && Someone->GetPersonId().IsNone() ? 0.95f + 0.01f * static_cast<float>(BCSpokenLine::Hash(Who.GetName()) % 11) : 1.f;
+}
+
+float UBCAudioSubsystem::GetRankVolume(const AActor* Who) const
+{
+	const IBCAIPerson* Someone = Cast<IBCAIPerson>(Who);
+	// As loud as in MakeSpeech.
+	constexpr float Everybody = 1.25f;
+	if (!Someone || Someone->WasSaidTo(Cast<APawn>(Person.Get())))
+	{
+		return Everybody;
+	}
+	const EBCVoiceRank Rank = Someone->GetLastRank();
+	const float Loud = Rank == EBCVoiceRank::Fear ? 1.25f : Rank == EBCVoiceRank::Direct ? 1.05f : Rank == EBCVoiceRank::Answer ? 1.f : Rank == EBCVoiceRank::Call ? 0.95f : 0.9f;
+	// While a job is told, or somebody answers this player, the others step back. They are not forbidden to speak.
+	return Everybody * Loud * (1.f - 0.6f * WordsHush);
+}
+
+void UBCAudioSubsystem::NoteHeard(const AActor* Speaker, const FString& Line, const FVector& Where)
+{
+	if (HeardVoices.Num() >= 100)
+	{
+		HeardVoices.RemoveAt(0);
+	}
+	FBCHeardVoice& One = HeardVoices.AddDefaulted_GetRef();
+	One.Speaker = Speaker;
+	One.Line = Line;
+	One.Time = GetWorld()->GetTimeSeconds();
+	One.Metres = GetMetres(Where);
+}
+
+void UBCAudioSubsystem::HearNeighbour()
+{
+	const IBCAIService* People = IBCAIService::Get(this);
+	if (!People || Story.bOn || IsMixState(EBCMixState::Cutscene) || IsMixState(EBCMixState::Menu) || IsMixState(EBCMixState::Focus))
 	{
 		return;
 	}
-	NextScreams = Now + FMath::FRandRange(1.8f, 3.f);
-	TArray<APawn*> Frightened;
-	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	for (int32 Try = 0; Try < 8; ++Try)
 	{
-		const IBCAIPerson* Someone = Cast<IBCAIPerson>(*It);
-		if (!Someone || !Someone->IsAliveAndUp() || Someone->GetFaction() != EBCAIFaction::Civilian || GetMetres(It->GetActorLocation()) > 35.f)
+		const FVector Way = FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector();
+		FVector Where;
+		if (People->FindCrowdOnRay(Ears.Location + Way * 800.0, Ears.Location + Way * 4000.0, 300.f, Where))
 		{
-			continue;
+			static const FName Sounds[] = { TEXT("laugh_m"), TEXT("laugh_f"), TEXT("laugh_m"), TEXT("shout_m") };
+			const FName Sound = Sounds[FMath::RandRange(0, UE_ARRAY_COUNT(Sounds) - 1)];
+			// The call across the street is far less than the same voice in a fright.
+			Emit(Sound, Where, Sound == TEXT("shout_m") ? 0.45f : 0.9f, FMath::FRandRange(0.95f, 1.05f));
+			return;
 		}
-		const EBCAIBehavior Does = Someone->GetBehavior();
-		const APawn* Body = *It;
-		if (Does == EBCAIBehavior::Combat || Does == EBCAIBehavior::Surrender || Does == EBCAIBehavior::Held || Does == EBCAIBehavior::Phone || Street.ContainsByPredicate([Body](const FStreet& One) { return One.Speaker.Get() == Body; }))
-		{
-			continue;
-		}
-		Frightened.Add(*It);
 	}
-	for (int32 Count = 0; Count < 3 && Frightened.Num() > 0; ++Count)
-	{
-		const int32 Index = FMath::RandRange(0, Frightened.Num() - 1);
-		APawn* Who = Frightened[Index];
-		Frightened.RemoveAtSwap(Index);
-		const float Tone = 0.94f + 0.01f * static_cast<float>(BCSpokenLine::Hash(Who->GetName()) % 13);
-		Emit(IsFemale(Who) ? TEXT("scream_f") : TEXT("scream_m"), MouthOf(*Who), 1.f, Tone, 0.25f + 0.45f * static_cast<float>(Count) + FMath::FRandRange(0.f, 0.3f), Who);
-	}
+}
+
+void UBCAudioSubsystem::GetHeard(double Since, TArray<FBCHeardVoice>& Out) const
+{
+	Out = HeardVoices.FilterByPredicate([Since](const FBCHeardVoice& One) { return One.Time >= Since; });
 }
 
 void UBCAudioSubsystem::Blast(const FVector& At, float RadiusMetres)
@@ -1888,7 +1940,10 @@ void UBCAudioSubsystem::WatchMix(const float* Goal, float DeltaTime)
 	// A page that is open, a scene and a dive last as long as they last.
 	const UBCUIServiceBase* UI = UBCUIServiceBase::Get(this);
 	const bool bPage = UI && UI->GetPage() != EBCUIPage::None;
-	const bool bRight = bPage || IsMixState(EBCMixState::Cutscene) || Space.bUnderwater;
+	// So does the ringing after shots, up to 55 seconds: taken back, everything would be loud for a moment every twelve seconds.
+	const IBCHearingInterface* Hearing = IBCHearingInterface::Get(this);
+	const bool bRinging = Hearing && Person.IsValid() && Hearing->GetDeafness(Person.Get()) > 0.02f;
+	const bool bRight = bPage || bRinging || IsMixState(EBCMixState::Cutscene) || Space.bUnderwater;
 	SoftFor = !bRight && (Least < 0.5f || bFilter || IsMixState(EBCMixState::Menu)) ? SoftFor + DeltaTime : 0.f;
 	if (SoftFor < 12.f)
 	{

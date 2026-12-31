@@ -36,6 +36,12 @@ namespace
 	constexpr float BCCrowdWalks[] = { 0.8f, 0.87f, 0.94f, 1.01f };
 	static_assert(UE_ARRAY_COUNT(BCCrowdWalks) == BCCrowdVariants, "One rate for each variant");
 
+	/** Banks from before have fewer clips. */
+	int32 BCCrowdEntry(int32 Clip, int32 Known)
+	{
+		return Clip < Known ? Clip : static_cast<int32>(Clip == static_cast<int32>(EBCCrowdClip::Step) ? EBCCrowdClip::Walk : Clip == static_cast<int32>(EBCCrowdClip::SitDown) ? EBCCrowdClip::Sit : EBCCrowdClip::Idle);
+	}
+
 	constexpr double GridSize = 2000.0;
 
 	FIntPoint GridCell(const FVector& Position)
@@ -754,12 +760,17 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	Out.bPanicked = false;
 	Out.Spot = INDEX_NONE;
 	Out.Speed = 0.f;
+	Out.Share = 0.f;
 	Out.ToEnd = 0.f;
 	if (!Trip.bOut || AtTime < Trip.Start)
 	{
 		return false;
 	}
 	float Distance = 0.f;
+	/** 0 on the way, 1 where they stand. Between the two they turn. */
+	float Still = 0.f;
+	/** Seconds since they stopped, or until they go. */
+	float Rests = 0.f;
 	bool bBack = false;
 	if (Trip.ScareTime > 0.f && AtTime >= Trip.ScareTime)
 	{
@@ -774,7 +785,20 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	{
 		const float Elapsed = AtTime - Trip.Start;
 		const float PauseStart = Trip.PauseAt / Trip.Speed;
-		if (Elapsed < PauseStart || Trip.PauseFor <= 0.f)
+		// The last step and the first one take most of a second. What they lose before the stop they stand less, so the plan of the day stays the same.
+		const float Ramp = FMath::Min3(0.9f, PauseStart, Trip.PauseFor * 0.5f);
+		const float ToStop = PauseStart + Ramp * 0.5f - Elapsed;
+		const float SinceGo = Elapsed - (PauseStart + Trip.PauseFor - Ramp * 0.5f);
+		const float Left = Trip.PauseFor <= 0.f || Ramp < 0.05f ? -1.f : ToStop > 0.f && ToStop < Ramp ? ToStop : SinceGo > 0.f && SinceGo < Ramp ? SinceGo : -1.f;
+		if (Left >= 0.f)
+		{
+			const float Share = Left / Ramp;
+			Distance = Trip.PauseAt + (ToStop > 0.f ? -0.5f : 0.5f) * Trip.Speed * Left * Share;
+			Out.Speed = Trip.Speed * Share;
+			Out.Clip = static_cast<uint8>(Share > 0.75f ? EBCCrowdClip::Walk : Share > 0.3f ? EBCCrowdClip::Step : EBCCrowdClip::Idle);
+			Still = FMath::SmoothStep(0.f, 1.f, 1.f - Share);
+		}
+		else if (Elapsed < PauseStart || Trip.PauseFor <= 0.f)
 		{
 			Distance = Elapsed * Trip.Speed;
 			Out.Speed = Trip.Speed;
@@ -783,6 +807,8 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 		else if (Elapsed < PauseStart + Trip.PauseFor)
 		{
 			Distance = Trip.PauseAt;
+			Still = 1.f;
+			Rests = FMath::Min(Elapsed - PauseStart - Ramp * 0.5f, PauseStart + Trip.PauseFor - Ramp * 0.5f - Elapsed);
 			Out.Spot = Trip.Spot;
 			Out.Clip = static_cast<uint8>(Resident.Friend != INDEX_NONE ? EBCCrowdClip::Talk : BCAI::Hash01(Resident.Seed, Trip.Cycle) < 0.5f ? EBCCrowdClip::Idle : EBCCrowdClip::Look);
 		}
@@ -812,10 +838,17 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 	const float Side = Resident.Friend != INDEX_NONE ? -35.f : BCAI::HashRange(Resident.Seed, 31, 20.f, 75.f);
 	Out.Position += Right * (Side * Edge + FMath::Sin(Distance * 0.004f + Resident.Phase) * 9.f * Edge);
 	Out.Yaw = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(Facing.Y, Facing.X)));
-	if (Out.Speed <= 0.f)
+	if (Still > 0.f)
 	{
-		// Friends turn to each other, others to the street.
-		Out.Yaw += Out.bPanicked ? 0.f : Resident.Friend != INDEX_NONE ? 90.f : -90.f;
+		// Friends turn to each other, others to the street, whoever has a place as it stands.
+		const float Stands = Trip.Spot != INDEX_NONE ? GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots()[Trip.Spot].Yaw : Out.Yaw + (Resident.Friend != INDEX_NONE ? 90.f : -90.f);
+		Out.Yaw += FMath::FindDeltaAngleDegrees(Out.Yaw, Stands) * Still;
+	}
+	const FBCStreetSpot* Bench = Still > 0.f && Trip.Spot != INDEX_NONE ? &GetWorld()->GetSubsystem<UBCLaneGraphSubsystem>()->GetSpots()[Trip.Spot] : nullptr;
+	if (Bench && Bench->Kind == EBCSpotKind::Sit && Out.Spot == INDEX_NONE)
+	{
+		// They stop before the bench and not in it. From there the clip takes them onto the seat.
+		Out.Position += FRotator(0.0, Bench->Yaw, 0.0).Vector() * (44.0 * Still);
 	}
 	if (Out.Spot != INDEX_NONE)
 	{
@@ -823,6 +856,12 @@ bool UBCCrowdSubsystem::EvaluateTrip(const FBCTrip& Trip, const FBCResident& Res
 		Out.Yaw = Spot.Yaw;
 		Out.Clip = static_cast<uint8>(Spot.Kind == EBCSpotKind::Sit ? EBCCrowdClip::Sit : Spot.Kind == EBCSpotKind::Lean ? EBCCrowdClip::Lean : Spot.Kind == EBCSpotKind::Talk ? EBCCrowdClip::Talk
 			: Spot.Kind == EBCSpotKind::Door && (Resident.Seed & 1u) ? EBCCrowdClip::Look : EBCCrowdClip::Idle);
+		constexpr float SitSeconds = 1.2f;
+		if (Spot.Kind == EBCSpotKind::Sit && Rests < SitSeconds)
+		{
+			Out.Clip = static_cast<uint8>(EBCCrowdClip::SitDown);
+			Out.Share = FMath::Clamp(Rests / SitSeconds, 0.f, 1.f);
+		}
 	}
 	Out.bVisible = true;
 	return true;
@@ -915,6 +954,7 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 				}
 			}
 			const FVector Before = Motion.Position;
+			const uint8 ClipBefore = Sample.Clip;
 			EvaluateTrip(Trips[Person], Residents[Person], Now, Sample);
 			if (!Hidden[Person])
 			{
@@ -938,7 +978,9 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 					const FVector Step = Sample.Position - Before;
 					const double Reach = FMath::Max(Sample.Speed * 1.6, 260.0) * StepTime + 1.0;
 					const double Length = Step.Size2D();
-					if (Length > Reach)
+					// Onto a bench the clip moves the body and the place jumps back under it.
+					const bool bSitsDown = (Sample.Clip == static_cast<uint8>(EBCCrowdClip::SitDown)) != (ClipBefore == static_cast<uint8>(EBCCrowdClip::SitDown));
+					if (Length > Reach && !bSitsDown)
 					{
 						Sample.Position = Before + Step * (Reach / Length);
 					}
@@ -951,7 +993,7 @@ void UBCCrowdSubsystem::MoveEntities(float DeltaTime)
 				Motion.Yaw = bWasVisible ? FMath::FInterpTo(Motion.Yaw, Motion.Yaw + FMath::FindDeltaAngleDegrees(Motion.Yaw, Sample.Yaw), StepTime, 7.f) : Sample.Yaw;
 				Motion.Position = Sample.Position;
 				// Whoever sits has the floor under the bench from the file: a look from above would find the seat.
-				if (Motion.bGroundKnown && Sample.Clip != static_cast<uint8>(EBCCrowdClip::Sit))
+				if (Motion.bGroundKnown && Sample.Clip != static_cast<uint8>(EBCCrowdClip::Sit) && Sample.Clip != static_cast<uint8>(EBCCrowdClip::SitDown))
 				{
 					Motion.Position.Z = Motion.GroundZ;
 				}
@@ -1231,7 +1273,8 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 	{
 		return nullptr;	// Nothing is loaded there to stand on.
 	}
-	if (Sample.Clip == static_cast<uint8>(EBCCrowdClip::Sit))
+	const bool bSits = Sample.Clip == static_cast<uint8>(EBCCrowdClip::Sit) || Sample.Clip == static_cast<uint8>(EBCCrowdClip::SitDown);
+	if (bSits)
 	{
 		Ground.Z = Sample.Position.Z;
 	}
@@ -1243,7 +1286,7 @@ ABCNPCCharacter* UBCCrowdSubsystem::Promote(int32 Person)
 	const bool bFemale = Population->Looks.IsValidIndex(Resident.Look) && Population->Looks[Resident.Look].bFemale;
 	Spawn.Weapon = BCAI::Hash01(Resident.Seed, 55) < (bFemale ? 0.02f : 0.08f) ? FName(TEXT("revolver")) : NAME_None;
 	ABCNPCCharacter* Character = People->SpawnFromCrowd(Spawn, Person, FRotator(0.0, Sample.Yaw, 0.0).Vector() * Sample.Speed);
-	if (Character && Sample.Clip == static_cast<uint8>(EBCCrowdClip::Sit) && Character->GetBrain())
+	if (Character && bSits && Character->GetBrain())
 	{
 		// Seated from the first thought on, or the figure on the bench would jump up and sit down again.
 		Character->GetBrain()->SitAt(FTransform(FRotator(0.0, Sample.Yaw, 0.0), Sample.Position), FMath::Max(4.f, GetStayLeft(Person)));
@@ -1634,7 +1677,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 		}
 		// Far people need fewer updates: every second frame beyond 80 m, every fourth beyond 160 m.
 		const uint32 Mask = Squared > FMath::Square(16000.0) ? 3 : Squared > FMath::Square(8000.0) ? 1 : 0;
-		if (Instance.Batch != INDEX_NONE && ((Frame + Person) & Mask) != 0 && Instance.Clip == Sample.Clip)
+		if (Instance.Batch != INDEX_NONE && ((Frame + Person) & Mask) != 0 && Instance.Clip == Sample.Clip && Sample.Clip != static_cast<int32>(EBCCrowdClip::SitDown))
 		{
 			continue;
 		}
@@ -1642,7 +1685,12 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 		const FBCResident& Resident = Residents[Person];
 		const float Height = BCAI::HashRange(Resident.Seed, 41, 0.95f, 1.05f);
 		int32 Variant = Person % BCCrowdVariants;
-		if (Sample.Clip == static_cast<int32>(EBCCrowdClip::Walk))
+		if (Sample.Clip == static_cast<int32>(EBCCrowdClip::SitDown))
+		{
+			// A bank cannot play a clip once. Its four copies stand still, each a quarter further down.
+			Variant = FMath::Clamp(static_cast<int32>(Sample.Share * BCCrowdVariants), 0, BCCrowdVariants - 1);
+		}
+		if (Sample.Clip == static_cast<int32>(EBCCrowdClip::Walk) || Sample.Clip == static_cast<int32>(EBCCrowdClip::Step))
 		{
 			// The walk that fits: friends have the speed of the one they walk with, but legs of their own.
 			const float Rate = Resident.WalkSpeed / (BCCrowdStep * Height);
@@ -1650,8 +1698,13 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 			{
 				Variant = FMath::Abs(BCCrowdWalks[Other] - Rate) < FMath::Abs(BCCrowdWalks[Variant] - Rate) ? Other : Variant;
 			}
+			if (Resident.Friend != INDEX_NONE && Person > Resident.Friend)
+			{
+				// Of two friends one takes the next rate, or they would march in step side by side.
+				Variant = Variant > 0 ? Variant - 1 : 1;
+			}
 		}
-		if (Instance.Batch != INDEX_NONE && Sample.Speed <= 0.f && Instance.Clip == Sample.Clip && FMath::Abs(FMath::FindDeltaAngleDegrees(Instance.Yaw, Sample.Yaw)) < 0.3f && FVector::DistSquared(Instance.At, Sample.Position) < 0.25)
+		if (Instance.Batch != INDEX_NONE && Sample.Speed <= 0.f && Instance.Clip == Sample.Clip && Sample.Clip != static_cast<int32>(EBCCrowdClip::SitDown) && FMath::Abs(FMath::FindDeltaAngleDegrees(Instance.Yaw, Sample.Yaw)) < 0.3f && FVector::DistSquared(Instance.At, Sample.Position) < 0.25)
 		{
 			// Whoever sits, leans or talks costs nothing here.
 			continue;
@@ -1672,7 +1725,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 			// Dirt, then two colours for the cloth and a free number for the clothing material: the order of custom data 0 and 16 to 19 of a full character.
 			const TArray<float> Tint = {BCAI::HashRange(Resident.Seed, 63, 0.05f, 0.45f), BCAI::Hash01(Resident.Seed, 61), BCAI::Hash01(Resident.Seed, 62), BCAI::Hash01(Resident.Seed, 63), BCAI::Hash01(Resident.Seed, 64)};
 			const FTransform Transform(FRotator(0.0, Sample.Yaw + Fresh.Yaw, 0.0), Sample.Position, FVector(Height));
-			const int32 First = (Sample.Clip < Fresh.Clips ? Sample.Clip : static_cast<int32>(EBCCrowdClip::Idle)) * BCCrowdVariants + Variant;
+			const int32 First = BCCrowdEntry(Sample.Clip, Fresh.Clips) * BCCrowdVariants + Variant;
 			for (const TWeakObjectPtr<UInstancedSkinnedMeshComponent>& Skinned : Fresh.Skinned)
 			{
 				const FPrimitiveInstanceId Id = Skinned->AddInstance(Transform, First, true);
@@ -1686,7 +1739,7 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 		}
 		const FBatch& Batch = Batches[Instance.Batch];
 		// Banks from before people sat and leaned do not have these clips.
-		const int32 Animation = (Sample.Clip < Batch.Clips ? Sample.Clip : static_cast<int32>(EBCCrowdClip::Idle)) * BCCrowdVariants + Variant;
+		const int32 Animation = BCCrowdEntry(Sample.Clip, Batch.Clips) * BCCrowdVariants + Variant;
 		const FTransform Transform(FRotator(0.0, Sample.Yaw + Batch.Yaw, 0.0), Sample.Position, FVector(Height));
 		for (int32 Piece = 0; Piece < Instance.Pieces.Num(); ++Piece)
 		{

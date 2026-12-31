@@ -114,6 +114,8 @@ private:
 	/** Seconds since the recording began. */
 	double Tape() const;
 	void NextSound();
+	/** Ten people in the street and one event after the other: how many voices are really played, of how many people, how soon, and nothing twice. heard.txt. Needs a program with sound. */
+	EResult HeardVoices();
 	double FindRoad(FVector& OutStart, FVector& OutWay) const;
 	EResult Save();
 	EResult Load();
@@ -248,6 +250,10 @@ private:
 	TArray<TWeakObjectPtr<APawn>> SoundCars;
 	FString SoundFile;
 	FString SoundFaults;
+	/** Step heard: which event, and the world time at which it happened. */
+	int32 HeardPart = 0;
+	double HeardFrom = 0.0;
+	FString HeardFaults;
 	/** Music and trains that were heard, and how loud at most. */
 	TMap<FString, float> SoundNames;
 	/** Step intro. */

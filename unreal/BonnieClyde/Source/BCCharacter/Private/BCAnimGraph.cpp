@@ -1115,6 +1115,13 @@ void FBCBodyNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 
 void FBCBodyNode::UpdateTurn(float DeltaTime)
 {
+	// The capsule goes round in a fifth of a second, so that the hand feels no delay. A body cannot: what is faster than a tight curve it makes up for in the next steps.
+	if (Frame->Mode == EBCPoseMode::Ground && Frame->bMoving && Frame->bMid && !Frame->bAiming && FMath::Abs(Frame->YawDelta) < 60.f)
+	{
+		const float Curve = 220.f * DeltaTime;
+		PivotYaw = FMath::Clamp(PivotYaw - (Frame->YawDelta - FMath::Clamp(Frame->YawDelta, -Curve, Curve)), -120.f, 120.f);
+	}
+	PivotYaw = Ease(PivotYaw, 0.f, DeltaTime, Frame->bAiming ? 20.f : 7.5f);
 	const bool bOnSpot = Frame->Mode == EBCPoseMode::Ground && !Frame->bMoving && Frame->bMid && FMath::Abs(Frame->YawDelta) < 60.f;
 	if (!bOnSpot)
 	{
@@ -1204,6 +1211,30 @@ void FBCBodyNode::Turning(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootT
 	Edit.Turn(BCBone::Chest, Around(UpAxis, HipYaw * -0.5f));
 }
 
+void FBCBodyNode::Pivot(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn)[2])
+{
+	if (FMath::Abs(PivotYaw) < 1.f)
+	{
+		return;
+	}
+	// Feet and hips last, then the chest; the head is there first. The knees give while the weight goes over the outer foot.
+	const FQuat Turn = Around(UpAxis, PivotYaw);
+	const float Hard = FMath::Min(1.f, FMath::Abs(PivotYaw) / 80.f);
+	const float Side = PivotYaw > 0.f ? 1.f : -1.f;
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		FootAt[Index] = Turn.RotateVector(FootAt[Index]);
+		FootTurn[Index] = Turn * FootTurn[Index];
+	}
+	const FVector HipsAt = Edit.At(BCBone::Hips);
+	Edit.Move(BCBone::Hips, Turn.RotateVector(HipsAt) - HipsAt - UpAxis * (6.0 * Hard));
+	Edit.Turn(BCBone::Hips, Turn);
+	Edit.Turn(BCBone::Spine, Around(UpAxis, PivotYaw * -0.2f) * Around(Frame->Right, 5.f * Hard));
+	Edit.Turn(BCBone::Chest, Around(UpAxis, PivotYaw * -0.22f) * Around(Frame->Right, 4.f * Hard) * Around(Frame->Forward, Side * -5.f * Hard));
+	Edit.Turn(BCBone::Neck, Around(UpAxis, PivotYaw * -0.2f) * Around(Frame->Right, -6.f * Hard));
+	Edit.Turn(BCBone::Head, Around(UpAxis, PivotYaw * -0.18f));
+}
+
 void FBCBodyNode::Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2])
 {
 	using namespace BCBone;
@@ -1220,21 +1251,22 @@ void FBCBodyNode::Character(FBCPoseEdit& Edit, const FVector (&FootAt)[2])
 	const float OnRight = FMath::Clamp(static_cast<float>(FootAt[0].Z - FootAt[1].Z) / 8.f, -1.f, 1.f);
 
 	// Acceleration leans the whole person, from the feet: into a start, back in a stop, into a curve. Uphill as well.
-	const float LeanForward = FMath::Clamp(static_cast<float>(Frame->Acceleration.X) * 0.009f, -7.f, 9.f);
+	const float LeanForward = FMath::Clamp(static_cast<float>(Frame->Acceleration.X) * 0.0105f, -14.f, 17.f) * (Frame->bCrouched || Frame->bAiming ? 0.45f : 1.f);
 	const float LeanSide = FMath::Clamp(static_cast<float>(Frame->Acceleration.Y) * 0.013f, -13.f, 13.f);
 	const FVector Slope = Frame->FootNormal[0] + Frame->FootNormal[1];
 	const float Uphill = Frame->bFootTraced ? FMath::Clamp(static_cast<float>(-FVector::DotProduct(Slope, F)) * 14.f, -5.f, 8.f) * FMath::Clamp(Frame->Speed / 150.f, 0.f, 1.f) : 0.f;
 
-	const FVector Shift = R * (OnRight * 2.2f * Frame->Sway * Move + LeanSide * 0.55f) + F * (LeanForward * 0.5f) - UpAxis * (FMath::Max(0.f, OnRight) * 3.8f * Frame->Limp * Move);
+	const FVector Shift = R * (OnRight * 2.2f * Frame->Sway * Move + LeanSide * 0.55f) + F * (LeanForward * 1.1f) - UpAxis * (FMath::Abs(LeanForward) * 0.22f + FMath::Max(0.f, OnRight) * 3.8f * Frame->Limp * Move);
 	Edit.Move(Hips, Shift);
-	Edit.Turn(Hips, Around(F, OnRight * (3.f * Frame->Sway + 2.f * Frame->Limp) * Move - LeanSide * 0.35f) * Around(UpAxis, Ahead * 4.f * Frame->Sway * Move));
+	// The movement answers at once; what shows the effort is the body, which falls into the first step and sits back into the last one.
+	Edit.Turn(Hips, Around(R, LeanForward * 0.6f) * Around(F, OnRight * (3.f * Frame->Sway + 2.f * Frame->Limp) * Move - LeanSide * 0.35f) * Around(UpAxis, Ahead * 4.f * Frame->Sway * Move));
 
 	// Shoulders against hips, chest out for a swagger, bent for age.
-	const float Pitch = Frame->Stoop * 22.f - Frame->Swagger * 3.5f + LeanForward + Uphill + OnRight * 3.f * Frame->Limp * Move;
+	const float Pitch = Frame->Stoop * 22.f - Frame->Swagger * 3.5f + LeanForward * 0.4f + Uphill + OnRight * 3.f * Frame->Limp * Move;
 	Edit.Turn(Spine, Around(R, Pitch * 0.5f) * Around(F, -LeanSide * 0.35f - OnRight * 2.f * Frame->Swagger * Move));
 	Edit.Turn(Chest, Around(R, Pitch * 0.5f) * Around(F, -LeanSide * 0.3f + OnRight * 5.f * Frame->Swagger * Move) * Around(UpAxis, -Ahead * (4.f * Frame->Swagger + 3.f * Frame->Sway) * Move));
 	// The head stays level.
-	Edit.Turn(Neck, Around(R, -Pitch * 0.6f) * Around(F, LeanSide * 0.6f));
+	Edit.Turn(Neck, Around(R, -Pitch * 0.6f - LeanForward * 0.45f) * Around(F, LeanSide * 0.6f));
 }
 
 void FBCBodyNode::Riding(FBCPoseEdit& Edit)
@@ -1944,6 +1976,7 @@ void FBCBodyNode::Evaluate_AnyThread(FPoseContext& Output)
 	if (Frame->Mode == EBCPoseMode::Ground)
 	{
 		Turning(Edit, FootAt, FootTurn);
+		Pivot(Edit, FootAt, FootTurn);
 	}
 	Character(Edit, FootAt);
 	if (Frame->Mode == EBCPoseMode::Seat)

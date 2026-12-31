@@ -101,6 +101,21 @@ struct FBCAITrafficCar
 	UPROPERTY(BlueprintReadOnly, Category = "AI") bool bBroken = false;
 };
 
+/** How much it matters that a voice is heard, the least first. The places of each rank: UBCPerceptionSubsystem::MayAsk. */
+enum class EBCVoiceRank : uint8
+{
+	/** Small talk that nobody asked for. */
+	Talk,
+	/** A remark with a reason: pushed, a horn, something to look at, a sale. */
+	Call,
+	/** Fright: people run, lie down, scream. */
+	Fear,
+	/** Said to somebody's face: orders of the police, a guard, a warning, a plea. */
+	Direct,
+	/** A player has asked with the key. Always heard. */
+	Answer
+};
+
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
 class UBCAIPerson : public UInterface
 {
@@ -155,6 +170,8 @@ public:
 	virtual void SetPostYaw(float Yaw) {}
 	/** Any machine. Whom that line answers: a player who has pressed the key for it. Null: said to anybody. */
 	virtual const APawn* GetLastAsker() const { return nullptr; }
+	/** Any machine. How much that line matters: how loud it is, and whether it is written. */
+	virtual EBCVoiceRank GetLastRank() const { return EBCVoiceRank::Direct; }
 	/** Any machine, called by the audio: the lips follow the letters for Seconds. An empty line shuts the mouth. */
 	virtual void SpeakLine(const FString& Line, float Seconds) {}
 	/** Server. Thrown over by a car, a blow or a blast, as IBCCharacterInterface::KnockDown: every machine sees the fall; who lives gets up after Seconds. */

@@ -97,6 +97,9 @@ public:
 	virtual void StopStory() override;
 	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines, const TArray<FName>& Party) override;
 	virtual float GetVoiceLevel(const AActor* Speaker) const override;
+	virtual void GetHeard(double Since, TArray<FBCHeardVoice>& Out) const override;
+	/** A laugh or a call of somebody who really walks there. */
+	void HearNeighbour();
 	virtual void SetMusic(FName Mood) override;
 	virtual void PlaySting(FName Sting) override;
 	virtual void SetMixState(EBCMixState State, FName Source, bool bOn) override;
@@ -165,8 +168,10 @@ private:
 	void OnMission(const FBCEvent& Event);
 
 	void Shot(const FVector& At, FName Weapon);
-	/** After a shot: up to three of those who stand near scream without words, each from their own place. */
-	void Screams();
+	static float GetToneOf(const AActor& Who);
+	/** How loud somebody of the street is: by what it matters, and less while a job is told or somebody answers this player. */
+	float GetRankVolume(const AActor* Who) const;
+	void NoteHeard(const AActor* Speaker, const FString& Line, const FVector& Where);
 	void Blast(const FVector& At, float RadiusMetres);
 	void Action(AActor* Who, FName Weapon, int32 Which, const FVector& At);
 	void Step(const FBCEvent& Event);
@@ -236,7 +241,7 @@ private:
 		bool bOn = false;
 	};
 	FStory Story;
-	/** Recorded words of people in the street. At most three near a player, the server sees to that. */
+	/** Recorded words of people in the street. How many at once: UBCPerceptionSubsystem::MayAsk, on the server. */
 	struct FStreet
 	{
 		TWeakObjectPtr<UAudioComponent> Voice;
@@ -249,8 +254,12 @@ private:
 		bool bWaits = true;
 		/** Answers the player of this machine: heard as well as the story. */
 		bool bToMe = false;
+		float Tone = 1.f;
 	};
 	TArray<FStreet> Street;
+	/** 1 while a job is told or somebody answers this player, gliding. */
+	float WordsHush = 0.f;
+	TArray<FBCHeardVoice> HeardVoices;
 	FVector PlaceStreet(const FStreet& Said) const;
 	/** A voice. Walls between dull it, less than other sounds, and not at all when somebody speaks to the player. */
 	UAudioComponent* MakeSpeech(FName Recording, const FVector* At, FName Bus, bool bToMe, bool bCry = false);
@@ -290,7 +299,6 @@ private:
 	bool bNight = false;
 	float Gunfire = 0.f;
 	double LastTail = -10.0;
-	double NextScreams = 0.0;
 	FVector LastBlast = FVector::ZeroVector;
 	double LastBlastTime = -10.0;
 

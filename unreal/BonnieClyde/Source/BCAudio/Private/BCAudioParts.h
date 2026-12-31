@@ -135,6 +135,7 @@ private:
 	FName Scene;
 	float ChooseIn = 0.f;
 	float StrayIn = 10.f;
+	float NeighbourIn = 12.f;
 	float River = 0.f;
 	float Crowd = 0.f;
 	bool bBand = false;

@@ -50,10 +50,17 @@ CLIPS = {
     'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'drive_high': ['drive_high', 'drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
     'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
     # For people near the camera: the other ways to walk and to wait.
+    **{walk: [walk] for walk in ('walk_young', 'walk_woman', 'walk_stout', 'walk_old')},
+    # The first and the last step of each walk, for the crowd
+    **{ease: [ease] for ease in ('ease', 'ease_young', 'ease_woman', 'ease_stout', 'ease_old')},
     'walk_b': ['walk_b'], 'walk_l': ['walk_l'], 'walk_r': ['walk_r'], 'run_b': ['run_b'], 'run_l': ['run_l'], 'run_r': ['run_r'],
     # What people do in the street and at work, see BCNPCActs.cpp
     **{act: [act] for act in ('count', 'sketch', 'cuffed', 'cuffed_sit', 'sweep', 'read', 'read_sit', 'fan_sit', 'doze_sit', 'play_sit', 'sew_sit', 'wash_board', 'hang_line', 'fix_wheel', 'repair', 'crank', 'stir', 'skip_rope', 'lean_wall', 'unlock', 'wipe', 'eat', 'drink', 'pray', 'talk_2', 'sax', 'dance', 'dig', 'beg_', 'wipe_brow', 'tip_hat', 'nod', 'shrug', 'laugh')},
     'help_up': ['help_up'], 'helped_up': ['helped_up'],
+    # Stood still in four places by the crowd bank: 0 stands before the bench, 1 sits
+    'sit_down': ['sit_down'],
+    # In and out of cars, and a driver pulled out: assets-src/people/cars.py
+    **{way + side: [way + side] for way in ('get_in', 'get_out', 'drag_out', 'dragged_out') for side in ('_l', '_r')},
     # Robbed (from hands_up and back to it) and arrested
     **{act: [act] for act in ('throw_wallet', 'throw_purse', 'arrest', 'arrested')},
     # Beside the words: 'gestures' in Content/Data/faces.json
@@ -69,7 +76,7 @@ CLIPS = {
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }
 # EBCCrowdClip, in order, with the play rate. Each is entered VARIANTS times at different moments (BCCrowdVariants).
-CROWD = [('idle', 1.0), ('walk', 1.0), ('run', 1.15), ('talk', 1.0), ('look', 1.0), ('sit', 1.0), ('lean_wall', 1.0)]
+CROWD = [('idle', 1.0), ('walk', 1.0), ('run', 1.15), ('talk', 1.0), ('look', 1.0), ('sit', 1.0), ('lean_wall', 1.0), ('ease', 1.0), ('sit_down', 1.0)]
 VARIANTS = 4
 # Play rates of the variants of the walk. BCCrowdSubsystem.cpp has the same numbers (BCCrowdWalks) and gives everybody the speed that goes with one of them.
 WALK_RATES = [0.80, 0.87, 0.94, 1.01]
@@ -256,9 +263,23 @@ def forget_banks(looks):
         log('%d old crowd banks taken away' % len(old))
 
 
-def crowd_bank(mesh, clips):
+def walks():
+    """id -> walk, young woman stout old, made by assets-src/people/walk_kinds.py; empty without it: all walk alike."""
+    path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Data', 'walks.json')
+    try:
+        with open(path, encoding='utf-8') as handle:
+            return json.load(handle)
+    except (OSError, ValueError) as error:
+        warn('no list of walks (%s): everybody walks alike' % error)
+        return {}
+
+
+def crowd_bank(mesh, clips, walk='walk'):
     """AnimBank and AnimBankData for one skinned mesh: what lets the graphics card animate hundreds of copies. None when clips are missing."""
-    wanted = [(clips.get(name) or clips.get('idle'), rate) for name, rate in CROWD]
+    own = {'walk': clips.get(walk) or clips.get('walk'), 'ease': clips.get(walk.replace('walk', 'ease')) or clips.get(walk) or clips.get('walk'),
+           # Without the clip they sit at once, as before, and do not stand in the bench.
+           'sit_down': clips.get('sit_down') or clips.get('sit')}
+    wanted = [(own.get(name) or clips.get(name) or clips.get('idle'), rate) for name, rate in CROWD]
     if not mesh or not clips.get('walk') or any(sequence is None for sequence, _ in wanted):
         return None
     # With the name of the person: every person's mesh may be called the same.
@@ -271,7 +292,7 @@ def crowd_bank(mesh, clips):
             length = sequence.get_play_length() if hasattr(sequence, 'get_play_length') else unreal.AnimationLibrary.get_sequence_length(sequence)
             for variant in range(VARIANTS):
                 entry = unreal.AnimBankSequence()
-                set_props(entry, sequence=sequence, looping=True, auto_start=True, position=float(length * variant / VARIANTS), play_rate=WALK_RATES[variant] if clip == 'walk' else rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
+                set_props(entry, sequence=sequence, looping=True, auto_start=True, position=float(length * (variant + 0.5) / VARIANTS if clip == 'sit_down' else length * variant / VARIANTS), play_rate=0.0001 if clip == 'sit_down' else WALK_RATES[variant] if clip in ('walk', 'ease') else rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
                 entries.append(entry)
         bank.set_editor_property('asset', mesh)
         bank.set_editor_property('sequences', entries)
@@ -352,6 +373,7 @@ def build_looks():
         warn('DA_AnimSet has no walk yet: people will stand like chessmen until characters.py has clips')
     banks = {}
     years = ages()
+    ways = walks()
     looks, missing = [], []
     for look, (female, city, town, country) in everybody.items():
         own = bodies[look]
@@ -361,7 +383,8 @@ def build_looks():
         entry = unreal.BCPersonLook()
         set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=-90.0)  # the front of a model arrives as +Y
         dresses = []
-        for age, pieces, hidden in [(years.get(body.get_name().replace('DA_Body_', ''), 0.0), dress[1], dress[2]) for body in own if body for dress in dresses_of(body)]:
+        for who, pieces, hidden in [(body.get_name().replace('DA_Body_', ''), dress[1], dress[2]) for body in own if body for dress in dresses_of(body)]:
+            age, walk = years.get(who, 0.0), ways.get(who, 'walk_woman' if female else 'walk')
             pieces = [mesh for mesh in pieces if not SKIP_PIECE.search(mesh.get_name().lower())]
             dress = unreal.BCPersonDress()
             anims = []
@@ -371,9 +394,9 @@ def build_looks():
                     if key not in banks:
                         if key.split('/Characters/')[-1].split('/')[0] not in PLAYABLE:  # borrowed bodies of players stay as they are
                             allow_instancing(mesh)
-                        banks[key] = crowd_bank(mesh, clips)
+                        banks[key] = crowd_bank(mesh, clips, walk)
                     anims.append(banks[key])
-            set_props(dress, pieces=pieces, crowd_anims=anims, crowd_clips=len(CROWD), hidden_slots=hidden, age=age)
+            set_props(dress, pieces=pieces, crowd_anims=anims, crowd_clips=len(CROWD), hidden_slots=hidden, age=age, walk=walk)
             dresses.append(dress)
         set_props(entry, dresses=dresses, clips=clips)
         looks.append(entry)

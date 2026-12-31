@@ -61,6 +61,8 @@ struct FBCCrowdSample
 	float Yaw = 0.f;
 	float Speed = 0.f;
 	uint8 Clip = 0;
+	/** Of SitDown: 0 stands, 1 sits. */
+	float Share = 0.f;
 	bool bVisible = false;
 	bool bPanicked = false;
 	/** Staying there now, or none. */

@@ -59,6 +59,10 @@ void UBCPerceptionSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		CombatHandle = Events->Listen(Combat, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCPerceptionSubsystem::OnGameEvent));
 	}
+	if (const FGameplayTag Custody = FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Law.Custody"), false); Custody.IsValid())
+	{
+		CustodyHandle = Events->Listen(Custody, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCPerceptionSubsystem::OnGameEvent));
+	}
 	if (Vehicle.IsValid())
 	{
 		VehicleHandle = Events->Listen(Vehicle, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCPerceptionSubsystem::OnGameEvent));
@@ -72,6 +76,10 @@ void UBCPerceptionSubsystem::Deinitialize()
 		if (CombatHandle.IsValid())
 		{
 			Events->StopListening(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Combat"), false), CombatHandle);
+		}
+		if (CustodyHandle.IsValid())
+		{
+			Events->StopListening(FGameplayTag::RequestGameplayTag(TEXT("BC.Event.Law.Custody"), false), CustodyHandle);
 		}
 		if (VehicleHandle.IsValid())
 		{
@@ -136,7 +144,13 @@ void UBCPerceptionSubsystem::Tick(float DeltaTime)
 			}
 		}
 		Attackers.RemoveAllSwap([Now](const FAttacker& Attacker) { return !Attacker.Person.IsValid() || !Attacker.Target.IsValid() || Now - Attacker.Seen > 4.f; });
-		Spoken.RemoveAllSwap([Now](const FSpoken& Line) { return Now - Line.Time > 4.f; });
+		for (auto It = LastFuss.CreateIterator(); It; ++It)
+		{
+			if (!It.Key().IsValid())
+			{
+				It.RemoveCurrent();
+			}
+		}
 	}
 }
 
@@ -378,7 +392,17 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 				LastHit.Add(Shooter, static_cast<float>(GetWorld()->GetTimeSeconds()));
 			}
 			Brain->OnHurt(Event.Instigator, Event.Amount, Event.Name);
+			if (Shooter && !BCAI::FindGun(Event.Name) && UBCPeopleSubsystem::IsCrew(Shooter))
+			{
+				// A fight in the street. Shots tell of themselves.
+				LookUp(Event.Instigator, Stimulus.Position, 1800.f);
+			}
 		}
+	}
+	else if (Tag == TEXT("BC.Event.Law.Custody"))
+	{
+		// Somebody is led away: heads turn.
+		LookUp(Event.Instigator, Stimulus.Position, 2200.f);
 	}
 	else if (Tag == TEXT("BC.Event.Combat.Death") || Tag == TEXT("BC.Event.Combat.KnockedOut"))
 	{
@@ -1122,102 +1146,178 @@ FString UBCPerceptionSubsystem::GetCompass(const FVector& From, const FVector& T
 	return Names[((FMath::RoundToInt32(Degrees / 45.0) % 8) + 8) % 8];
 }
 
-bool UBCPerceptionSubsystem::IsQuietAround(const ABCNPCCharacter* Person) const
+namespace BCVoiceBudget
 {
-	const double Now = GetWorld()->GetTimeSeconds();
-	return !Voices.ContainsByPredicate([Person, Now](const FVoice& Voice)
-	{
-		// Two who chat may begin a breath before the other has ended.
-		return Voice.Person.IsValid() && Voice.Until > Now + 0.3 && (Voice.Person == Person ? Voice.bAnswer : FVector::DistSquared(Voice.Person->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(1000.0));
-	});
+	/** How far each rank counts and is worth a place, cm. */
+	constexpr double Reach[] = { 2500.0, 3500.0, 5000.0, 5000.0, 5000.0 };
+	constexpr int32 Most[] = { 1, 2, 5, 3, 1000 };
+	/** Seconds that one player hears no small talk after a line of it: about twenty lines in ten minutes at most. tools/words.py reads this number. */
+	constexpr double Pause = 28.0;
+	/** Two who chat with each other say so many lines without that pause. It is as much longer afterwards. */
+	constexpr int32 LongestChat = 4;
+	constexpr double SameWords = 60.0;
 }
 
-bool UBCPerceptionSubsystem::IsAnswerNear(const FVector& Where) const
+bool UBCPerceptionSubsystem::MayAsk(const APawn* Speaker, EBCVoiceRank Rank) const
 {
-	const double Now = GetWorld()->GetTimeSeconds();
-	return Voices.ContainsByPredicate([&Where, Now](const FVoice& Voice)
+	if (!Speaker)
 	{
-		return Voice.bAnswer && Voice.Person.IsValid() && Voice.Until > Now && FVector::DistSquared(Voice.Person->GetActorLocation(), Where) < FMath::Square(1000.0);
-	});
-}
-
-bool UBCPerceptionSubsystem::TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer, bool bCry)
-{
-	// Six with those who cry out; and these take no voice away from an order of the police.
-	const int32 MostVoices = bCry ? 6 : 3;
-	constexpr double Earshot = 2500.0;
+		return false;
+	}
 	const double Now = GetWorld()->GetTimeSeconds();
-	Voices.RemoveAllSwap([Now, Person](const FVoice& Voice) { return !Voice.Person.IsValid() || Voice.Person == Person || Voice.Until < Now; });
+	const FVector Where = Speaker->GetActorLocation();
+	const int32 Mine = static_cast<int32>(Rank);
+	const double Reach = BCVoiceBudget::Reach[Mine];
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
 	TArray<FBCAIPlayer> Players;
 	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	bool bHeard = false;
 	for (const FBCAIPlayer& Player : Players)
 	{
-		if (FVector::DistSquared(Player.Position, Person->GetActorLocation()) > FMath::Square(Earshot))
+		FBCMissionView Watching;
+		if (Missions && Player.State && Missions->GetMissionView(Player.State, Watching) && Watching.bInCutscene)
 		{
+			// A scene has its own sound. The street would talk into the picture.
+			return false;
+		}
+		bHeard |= FVector::DistSquared(Player.Position, Where) < FMath::Square(Reach);
+	}
+	if (Rank == EBCVoiceRank::Answer)
+	{
+		return true;
+	}
+	for (const FVoice& Voice : Voices)
+	{
+		// In the middle of a sentence only something that matters more comes over their lips. A new order replaces the last one.
+		if (Voice.Speaker.Get() == Speaker && Voice.Until > Now && (Voice.Rank > Rank || (Voice.Rank == Rank && Rank != EBCVoiceRank::Direct)))
+		{
+			return false;
+		}
+	}
+	if (!bHeard)
+	{
+		// Orders are given in any case; the rest is for somebody who hears it.
+		return Rank == EBCVoiceRank::Direct;
+	}
+	if (Rank == EBCVoiceRank::Talk && Speaker->IsPlayerControlled() && Missions)
+	{
+		for (const FBCAIPlayer& Player : Players)
+		{
+			if (Player.State && Missions->IsListening(Player.State))
+			{
+				// One of the crew is part of the talk about the job and does not chat in it.
+				return false;
+			}
+		}
+	}
+	for (const FBCAIPlayer& Player : Players)
+	{
+		if (FVector::DistSquared(Player.Position, Where) > FMath::Square(Reach))
+		{
+			continue;
+		}
+		if (Rank == EBCVoiceRank::Talk)
+		{
+			const FTalkHeard* Last = TalksHeard.FindByPredicate([&Player](const FTalkHeard& One) { return One.Player.Get() == Player.Character; });
+			const APawn* Other = Last ? Last->Speaker.Get() : nullptr;
+			// The other one of two who chat may begin a breath before the first has ended.
+			const bool bReply = Other && Other != Speaker && Last->Run < BCVoiceBudget::LongestChat && Last->Until + 3.0 > Now && FVector::DistSquared(Other->GetActorLocation(), Where) < FMath::Square(400.0);
+			if (Last && Last->Until + (bReply ? -0.3 : BCVoiceBudget::Pause * Last->Run) > Now)
+			{
+				return false;
+			}
 			continue;
 		}
 		int32 Count = 0;
 		for (const FVoice& Voice : Voices)
 		{
-			Count += (bCry || !Voice.bCry) && FVector::DistSquared(Player.Position, Voice.Person->GetActorLocation()) < FMath::Square(Earshot) ? 1 : 0;
+			const APawn* Other = Voice.Speaker.Get();
+			if (Voice.Rank != Rank || !Other || Other == Speaker || FVector::DistSquared(Player.Position, Other->GetActorLocation()) > FMath::Square(Reach))
+			{
+				continue;
+			}
+			Count += Voice.Until > Now ? 1 : 0;
 		}
-		if (Count >= MostVoices && !bAnswer)
+		if (Count >= BCVoiceBudget::Most[Mine])
 		{
 			return false;
 		}
 	}
-	Voices.Add({ Person, Now + Seconds, bAnswer, bCry });
 	return true;
 }
 
-bool UBCPerceptionSubsystem::MaySpeak(const ABCNPCCharacter* Person, bool bChat, bool bCry)
+float UBCPerceptionSubsystem::AskVoice(const APawn* Speaker, EBCVoiceRank Rank, const FString& Line, float Seconds)
 {
-	if (bCry)
+	const double Now = GetWorld()->GetTimeSeconds();
+	Voices.RemoveAllSwap([Now](const FVoice& Voice) { return !Voice.Speaker.IsValid() || Voice.Until < Now; });
+	Said.RemoveAllSwap([Now](const FSaid& One) { return One.Time + BCVoiceBudget::SameWords < Now; });
+	if (!MayAsk(Speaker, Rank))
 	{
-		const float Moment = static_cast<float>(GetWorld()->GetTimeSeconds());
-		const FVector Where = Person->GetActorLocation();
-		FBCAIPlayer Near;
-		if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Where, Near) || FVector::Dist(Near.Position, Where) > 5000.0)
-		{
-			return false;
-		}
-		int32 Cries = 0;
-		for (const FSpoken& Line : Spoken)
-		{
-			Cries += Line.bCry && Moment - Line.Time < 2.5f && FVector::DistSquared(Line.Position, Near.Position) < FMath::Square(5000.0) ? 1 : 0;
-		}
-		if (Cries >= 5 || Voices.ContainsByPredicate([Person, Moment](const FVoice& Voice) { return Voice.Person == Person && Voice.Until > Moment; }))
-		{
-			return false;
-		}
-		Spoken.Add({Where, Moment, true});
-		return true;
+		return -1.f;
 	}
-	const bool bQuiet = bChat && BCTestMap::IsTownGame(GetWorld());
+	const FVector Where = Speaker->GetActorLocation();
+	const uint32 Words = GetTypeHash(Line);
+	if (Rank != EBCVoiceRank::Answer)
+	{
+		if (Said.ContainsByPredicate([Words, &Where](const FSaid& One) { return One.Line == Words && FVector::DistSquared(One.Where, Where) < FMath::Square(6000.0); }))
+		{
+			return -1.f;
+		}
+	}
+	double Begins = Now;
+	if (Rank != EBCVoiceRank::Answer && Rank != EBCVoiceRank::Direct)
+	{
+		Begins = FMath::Max(Now, LastVoiceAt + FMath::FRandRange(0.15, 0.4));
+		if (Begins > Now + 1.5)
+		{
+			return -1.f;
+		}
+	}
+	LastVoiceAt = FMath::Max(LastVoiceAt, Begins);
+	Voices.RemoveAllSwap([Speaker](const FVoice& Voice) { return Voice.Speaker.Get() == Speaker; });
+	Voices.Add({ Speaker, Begins + Seconds, Rank });
+	if (Rank == EBCVoiceRank::Talk)
+	{
+		TArray<FBCAIPlayer> Players;
+		GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+		TalksHeard.RemoveAllSwap([](const FTalkHeard& One) { return !One.Player.IsValid(); });
+		for (const FBCAIPlayer& Player : Players)
+		{
+			if (!Player.Character || FVector::DistSquared(Player.Position, Where) > FMath::Square(BCVoiceBudget::Reach[0]))
+			{
+				continue;
+			}
+			FTalkHeard* Last = TalksHeard.FindByPredicate([&Player](const FTalkHeard& One) { return One.Player.Get() == Player.Character; });
+			const bool bFirst = Last == nullptr;
+			FTalkHeard& One = bFirst ? TalksHeard.AddDefaulted_GetRef() : *Last;
+			// Within the pause it can only have been a reply.
+			One.Run = !bFirst && One.Until + BCVoiceBudget::Pause * One.Run > Now ? One.Run + 1 : 1;
+			One.Player = Player.Character;
+			One.Speaker = Speaker;
+			One.Until = Begins + Seconds;
+		}
+	}
+	if (!Line.StartsWith(TEXT("Aaah")))
+	{
+		Said.Add({ Words, Begins, Where });
+	}
+	return static_cast<float>(Begins - Now);
+}
+
+void UBCPerceptionSubsystem::LookUp(AActor* Source, const FVector& Where, float Radius)
+{
 	const float Now = static_cast<float>(GetWorld()->GetTimeSeconds());
-	const FVector Position = Person->GetActorLocation();
-	for (const FSpoken& Line : Spoken)
+	float& Last = LastFuss.FindOrAdd(Source, -100.f);
+	if (Now - Last < 5.f)
 	{
-		// Two voices at once within earshot are a conversation, four are noise. The guard and the police give their orders through the cries.
-		if ((bQuiet || !Line.bCry) && Now - Line.Time < (bQuiet ? 4.f : 1.6f) && FVector::DistSquared(Line.Position, Position) < FMath::Square(1400.0))
-		{
-			return false;
-		}
+		return;
 	}
-	FBCAIPlayer Player;
-	if (!GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Position, Player) || FVector::Dist(Player.Position, Position) > 5000.0)
-	{
-		return false;
-	}
-	if (bQuiet)
-	{
-		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
-		if (Now - LastChat < 30.f || (Missions && Missions->IsListening(Player.State)))
-		{
-			return false;
-		}
-		LastChat = Now;
-	}
-	Spoken.Add({Position, Now, false});
-	return true;
+	Last = Now;
+	FBCAIStimulus Fuss;
+	Fuss.Type = EBCAIStimulus::Noise;
+	Fuss.Position = Where;
+	Fuss.Radius = Radius;
+	Fuss.Severity = 0.4f;
+	Fuss.Source = Source;
+	ReportStimulus(Fuss);
 }

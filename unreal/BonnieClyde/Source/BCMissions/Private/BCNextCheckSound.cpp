@@ -548,6 +548,183 @@ FBCNextCheck::EResult FBCNextCheck::Sound()
 	return EResult::Going;
 }
 
+namespace BCHeardCheck
+{
+	/** What has to be heard after each event (docs/unreal/VOICES_IN_THE_STREET.md): voices and people at least, the first within Soon seconds, listened to for Length. */
+	struct FRow
+	{
+		const TCHAR* Name;
+		int32 Voices;
+		int32 People;
+		double Soon;
+		double Length;
+	};
+	const FRow Rows[] = {
+		{ TEXT("a crash"), 1, 1, 4.0, 8.0 }, { TEXT("a gun is drawn"), 2, 2, 2.5, 8.0 }, { TEXT("a question with E"), 1, 1, 1.5, 6.0 }, { TEXT("three shots"), 5, 3, 1.5, 10.0 },
+		{ TEXT("somebody lies dead"), 1, 1, 3.0, 8.0 }, { TEXT("a fire"), 2, 2, 3.0, 8.0 }, { TEXT("a quiet street"), 1, 0, 30.0, 30.0 }
+	};
+}
+
+FBCNextCheck::EResult FBCNextCheck::HeardVoices()
+{
+	using namespace BCHeardCheck;
+	const UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(World());
+	IBCAIService* People = IBCAIService::Get(World());
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	if (HeardPart == 0 && Part == 0)
+	{
+		FApp::SetUnfocusedVolumeMultiplier(1.f);
+		if (!Audio || !World()->GetAudioDeviceRaw())
+		{
+			Note = TEXT("the program runs without sound");
+			return EResult::No;
+		}
+	}
+	if (!Audio || !People || !Arms)
+	{
+		return EResult::Going;
+	}
+	if (HeardPart >= static_cast<int32>(UE_ARRAY_COUNT(Rows)))
+	{
+		Note = HeardFaults.IsEmpty() ? FString(TEXT("every event in the street is heard. Numbers: heard.txt")) : HeardFaults;
+		return HeardFaults.IsEmpty() ? EResult::Yes : EResult::No;
+	}
+	const FRow& Row = Rows[HeardPart];
+	const bool bQuietStreet = Row.People == 0;
+	if (Part == 0)
+	{
+		if (!Clean())
+		{
+			PartSince = FPlatformTime::Seconds();
+			return EResult::Going;
+		}
+		for (const TWeakObjectPtr<APawn>& Old : Asked)
+		{
+			if (Old.IsValid())
+			{
+				Old->Destroy();
+			}
+		}
+		Asked.Reset();
+		Arms->SetHolstered(true);
+		// Ten people of several kinds, four to thirteen metres away on all sides. The quiet street has only its own.
+		static const TCHAR* const Looks[] = { TEXT("man_town"), TEXT("woman_town"), TEXT("farmer"), TEXT("woman_country"), TEXT("worker") };
+		for (int32 Index = 0; Index < 10 && !bQuietStreet; ++Index)
+		{
+			FVector Spot = Me()->GetActorLocation() + FRotator(0.0, Index * 36.0, 0.0).Vector() * (400.0 + 90.0 * Index);
+			if (!BCMissionWorld::HasFloor(World(), Spot))
+			{
+				continue;
+			}
+			FBCAISpawn One;
+			One.Look = Looks[Index % UE_ARRAY_COUNT(Looks)];
+			One.Seed = 9100 + HeardPart * 20 + Index;
+			One.Bravery = 0.3f;
+			One.bPersistent = false;
+			One.Transform = FTransform(FRotator(0.0, Index * 36.0 + 180.0, 0.0), Spot);
+			if (APawn* Person = People->SpawnNPC(One))
+			{
+				Asked.Add(Person);
+			}
+		}
+		Next();
+	}
+	else if (Part == 1 && T() > 3.0)
+	{
+		HeardFrom = World()->GetTimeSeconds();
+		FBCAIStimulus Event;
+		Event.Position = Me()->GetActorLocation() + Me()->GetActorForwardVector() * 300.0;
+		if (HeardPart == 0 || HeardPart == 4 || HeardPart == 5)
+		{
+			Event.Type = HeardPart == 0 ? EBCAIStimulus::Noise : HeardPart == 4 ? EBCAIStimulus::Body : EBCAIStimulus::Fire;
+			Event.Radius = 2500.f;
+			Event.Severity = HeardPart == 5 ? 0.7f : 0.4f;
+			People->ReportStimulus(Event);
+		}
+		else if (HeardPart == 1)
+		{
+			Arms->GiveWeapon(TEXT("revolver"), 24, true);
+			Arms->SetHolstered(false);
+		}
+		else if (HeardPart == 2)
+		{
+			for (const TWeakObjectPtr<APawn>& Weak : Asked)
+			{
+				IBCAIPerson* Person = Cast<IBCAIPerson>(Weak.Get());
+				if (Person && Person->IsAliveAndUp())
+				{
+					Put(Weak->GetActorLocation() + Weak->GetActorForwardVector() * 150.0 - FVector(0.0, 0.0, 90.0), Weak->GetActorLocation());
+					Person->DoAction(TEXT("talk"), Me());
+					break;
+				}
+			}
+		}
+		Count = 0;
+		Next();
+	}
+	else if (Part == 2)
+	{
+		if (HeardPart == 3 && Count < 3 && T() > Count * 1.5)
+		{
+			// The crime itself is no part of this: no police.
+			FBCAIStimulus Shot;
+			Shot.Type = EBCAIStimulus::Gunshot;
+			Shot.Position = Me()->GetActorLocation();
+			Shot.Source = Me();
+			People->ReportStimulus(Shot);
+			++Count;
+		}
+		if (T() < Row.Length)
+		{
+			return EResult::Going;
+		}
+		TArray<FBCHeardVoice> Heard;
+		Audio->GetHeard(HeardFrom, Heard);
+		TSet<const AActor*> Speakers;
+		TSet<FString> Lines;
+		FString Fault;
+		int32 Together = 0;
+		for (int32 Index = 0; Index < Heard.Num(); ++Index)
+		{
+			if (Heard[Index].Speaker.IsValid())
+			{
+				Speakers.Add(Heard[Index].Speaker.Get());
+			}
+			if (!Heard[Index].Line.IsEmpty() && Lines.Contains(Heard[Index].Line))
+			{
+				Fault += FString::Printf(TEXT(", twice \"%s\""), *Heard[Index].Line);
+			}
+			Lines.Add(Heard[Index].Line);
+			Together += Index > 0 && Heard[Index].Time - Heard[Index - 1].Time < 0.05 ? 1 : 0;
+		}
+		const double First = Heard.Num() > 0 ? Heard[0].Time - HeardFrom : -1.0;
+		Fault += Heard.Num() < Row.Voices ? TEXT(", too few voices") : TEXT("");
+		Fault += Speakers.Num() < Row.People ? TEXT(", too few people") : TEXT("");
+		Fault += First > Row.Soon ? TEXT(", too late") : TEXT("");
+		Fault += Together > 1 ? TEXT(", several begin together") : TEXT("");
+		const FString Whole = FString::Printf(TEXT("%s: %d voices of %d people in %.0f s, the first after %.1f s, %d in the same moment as another%s"), Row.Name, Heard.Num(), Speakers.Num(), Row.Length, First, Together, *Fault);
+		UE_LOG(LogBC, Display, TEXT("CHECK HEARD %s"), *Whole);
+		FString Page = (Fault.IsEmpty() ? TEXT("  yes  ") : TEXT("  NO   ")) + Whole + TEXT("\n");
+		for (const FBCHeardVoice& One : Heard)
+		{
+			Page += FString::Printf(TEXT("         %.1f s, %.0f m: %s\n"), One.Time - HeardFrom, One.Metres, One.Line.IsEmpty() ? TEXT("(without words)") : *One.Line);
+		}
+		FFileHelper::SaveStringToFile(Page, *(FPaths::ProjectSavedDir() / TEXT("CheckNext/heard.txt")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
+		if (!Fault.IsEmpty())
+		{
+			HeardFaults += (HeardFaults.IsEmpty() ? TEXT("") : TEXT("; ")) + Whole;
+		}
+		if (HeardPart == static_cast<int32>(UE_ARRAY_COUNT(Rows)) - 1)
+		{
+			Arms->SetHolstered(true);
+		}
+		++HeardPart;
+		Part = 0;
+		PartSince = FPlatformTime::Seconds();
+	}
+	return EResult::Going;
+}
+
 void FBCNextCheck::SoundTalk()
 {
 	UBCMissionsComponent* Work = UBCMissionsComponent::Get(World());

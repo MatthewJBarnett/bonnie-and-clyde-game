@@ -12,6 +12,11 @@ civilian greet_night | low, tired | Evening. / Nice evening. / Good night, now. 
 civilian bump | annoyed | Hey! / Careful! / Watch it! / Sorry.
 civilian nearmiss | frightened, shouts | Hey! Slow down! / Are you crazy? / Look out, there! / Stop! Stop!
 civilian flee | screams | Run! / Get inside! Now! / They're shooting! / This way! Hurry!
+civilian body | shaken, aloud | There's somebody lying there! Are they dead? / We need a doctor! Quickly! / Oh, no. There's so much blood.
+civilian phone | shouts | Where's the nearest telephone? Quickly! / I'm going to call the police!
+civilian cower | screams | Please stop shooting! Please stop! / Somebody help us! Please! / I can't move! I'm too scared!
+civilian greet_cold | afraid | Please leave me alone. / I have nothing to say to you.
+civilian followed | uneasy | Are you following me? / Why are you walking behind me? / What do you want from me?
 clerk greet | friendly, at work | Come in. / Hello, folks. / What'll it be? / Be right there. / Anything else today?
 clerk sale | friendly, at work | Here you go. / Thank you kindly. / Come back soon. / All set. / Much obliged.
 clerk robbed | shaken | It's all gone. / Oh, Lord. The till's empty. / Somebody get the marshal.

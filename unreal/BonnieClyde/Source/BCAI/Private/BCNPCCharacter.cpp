@@ -333,72 +333,83 @@ FName ABCNPCCharacter::GetVoiceKind() const
 
 void ABCNPCCharacter::Say(const FString& Line)
 {
-	if (!HasAuthority() || Line.IsEmpty() || GetCondition() == EBCCondition::Dead || GetCondition() == EBCCondition::KnockedOut)
+	// What nobody has given a rank: small talk from somebody who is calm, else it is meant for whoever stands there.
+	const bool bCalm = Behavior == EBCAIBehavior::Idle || Behavior == EBCAIBehavior::Stroll || Behavior == EBCAIBehavior::Work || Behavior == EBCAIBehavior::Sit || Behavior == EBCAIBehavior::Talk || Behavior == EBCAIBehavior::Follow;
+	if (!Line.IsEmpty())
 	{
-		return;
+		SayAs(bCalm && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Companion) ? EBCVoiceRank::Talk : EBCVoiceRank::Direct, Line);
 	}
-	if (const IBCMissionsInterface* Stage = BCTestMap::IsTownGame(GetWorld()) ? IBCMissionsInterface::Get(this) : nullptr; Stage && GetWorld()->GetGameState())
+}
+
+bool ABCNPCCharacter::SayAs(EBCVoiceRank Rank, const FString& Line)
+{
+	const bool bScream = Line.IsEmpty() && Rank == EBCVoiceRank::Fear;
+	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
+	if (!HasAuthority() || !Perception || (Line.IsEmpty() && !bScream) || GetCondition() == EBCCondition::Dead || GetCondition() == EBCCondition::KnockedOut)
 	{
-		// The street is silent during a scene, however far away: its words would stand under the picture.
-		for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
-		{
-			FBCMissionView Watching;
-			if (Player && Stage->GetMissionView(Player, Watching) && Watching.bInCutscene)
-			{
-				return;
-			}
-		}
+		return false;
 	}
 	const FName Kind = GetVoiceKind();
-	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Line, Kind);
-	if (!Recorded && WhoAsked.IsValid() && GetWorld()->GetTimeSeconds() - AskedAt < 0.5 && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Clerk) && BCTestMap::IsTownGame(GetWorld()))
+	if (bScream && Kind == TEXT("child"))
+	{
+		return false;
+	}
+	const bool bTown = BCTestMap::IsTownGame(GetWorld());
+	APawn* To = !bScream && GetWorld()->GetTimeSeconds() - AskedAt < 0.5 ? WhoAsked.Get() : nullptr;
+	FString Words = bScream ? FString(TEXT("Aaah!")) : Line;
+	const FBCVoiceLine* Recorded = bScream ? nullptr : BCVoiceLines::FindKind(Words, Kind);
+	if (!Recorded && To && bTown && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Clerk))
 	{
 		// Whoever is asked is heard: a sentence with a recording instead of one that is only murmured.
-		const UBCPerceptionSubsystem* Known = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-		const bool bShort = Speech.To == WhoAsked.Get() || (Known && Known->GetHeat(WhoAsked.Get()) >= 0.5f);
+		const bool bShort = Speech.To == To || Perception->GetHeat(To) >= 0.5f;
 		TArray<FString> Aloud = bShort ? TArray<FString>{ FString(TEXT("I have to get back to work. Goodbye.")), FString(TEXT("I have to go home and cook supper.")) }
 			: TArray<FString>{ FString(TEXT("Hello. How are you today?")), FString(TEXT("Hello. Can I help you?")) };
 		Aloud.RemoveAll([Kind](const FString& One) { return !BCVoiceLines::FindKind(One, Kind); });
 		if (!Aloud.IsEmpty())
 		{
-			Say(BCBarks::Fresh(Aloud, false, true));
-			return;
+			Words = BCBarks::Fresh(Aloud, false, true);
+			Recorded = BCVoiceLines::FindKind(Words, Kind);
 		}
 	}
-	UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
-	APawn* To = GetWorld()->GetTimeSeconds() - AskedAt < 0.5 ? WhoAsked.Get() : nullptr;
 	WhoAsked = nullptr;
-	const bool bChatter = !To && !bCriesOut && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Companion) && (Behavior == EBCAIBehavior::Idle || Behavior == EBCAIBehavior::Stroll || Behavior == EBCAIBehavior::Work
-		|| Behavior == EBCAIBehavior::Sit || Behavior == EBCAIBehavior::Talk || Behavior == EBCAIBehavior::Follow);
-	if (bChatter && Perception && !Perception->IsQuietAround(this))
+	Rank = To ? EBCVoiceRank::Answer : Rank;
+	if (bTown && !Recorded && !bScream && Rank < EBCVoiceRank::Direct)
 	{
-		// Never two at once: what is only called in the street is not worth it.
-		return;
+		// Nobody has asked, and it could only be murmured.
+		return false;
 	}
-	if (!To && !bCriesOut && Identity.Faction != EBCAIFaction::Police && BCTestMap::IsTownGame(GetWorld()))
+	const float Wait = Perception->AskVoice(this, Rank, Words, Recorded ? Recorded->Seconds : bScream ? 1.f : EstimateSeconds(Words));
+	if (Wait < 0.f)
 	{
-		// While the job is told, or the guard and the clerk answer a robbery, nobody cries into their words. The police still give their orders.
-		const IBCMissionsInterface* Jobs = IBCMissionsInterface::Get(this);
-		FBCAIPlayer Near;
-		if (Jobs && GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(GetActorLocation(), Near) && FVector::Dist(Near.Position, GetActorLocation()) < 2500.0 && Jobs->IsListening(Near.State))
+		return false;
+	}
+	const FName Voice = bScream ? FName(TEXT("scream")) : Kind;
+	if (Wait < 0.03f)
+	{
+		Speak(Rank, Words, Voice, To);
+		return true;
+	}
+	FTimerHandle Later;
+	GetWorldTimerManager().SetTimer(Later, FTimerDelegate::CreateWeakLambda(this, [this, Rank, Words, Voice]()
+	{
+		if (IsAliveAndUp())
 		{
-			return;
+			Speak(Rank, Words, Voice, nullptr);
 		}
-	}
+	}), Wait, false);
+	return true;
+}
+
+void ABCNPCCharacter::Speak(EBCVoiceRank Rank, const FString& Line, FName Voice, APawn* To)
+{
 	Speech.To = To;
-	Speech.Voice = !Perception || Perception->TakeVoice(this, Recorded ? Recorded->Seconds : EstimateSeconds(Line), To != nullptr, bCriesOut) ? Kind : NAME_None;
+	Speech.Voice = Voice;
+	Speech.Rank = static_cast<uint8>(Rank);
 	Speech.Line = Line;
 	++Speech.Serial;
 	Speech.Time = static_cast<float>(GetWorld()->GetTimeSeconds());
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Speech, this);
 	ShowSpeech();
-}
-
-void ABCNPCCharacter::CryOut(const FString& Line)
-{
-	bCriesOut = true;
-	Say(Line);
-	bCriesOut = false;
 }
 
 void ABCNPCCharacter::AnswerTo(APawn* By)
@@ -653,7 +664,19 @@ void ABCNPCCharacter::ApplyLook()
 			GetMesh()->SetAnimInstanceClass(UBCNPCAnimInstance::StaticClass());
 		}
 		Life = MakePimpl<FBCNPCLife>();
-		Life->Begin(*this, Look->Dresses.Num() > 0 ? Look->Dresses[static_cast<uint32>(Identity.Seed) % static_cast<uint32>(Look->Dresses.Num())].Age : 0.f);
+		const FBCPersonDress* Worn = Look->Dresses.Num() > 0 ? &Look->Dresses[static_cast<uint32>(Identity.Seed) % static_cast<uint32>(Look->Dresses.Num())] : nullptr;
+		Life->Begin(*this, Worn ? Worn->Age : 0.f);
+		if (UAnimSequence* Own = Worn ? FindClip(Worn->Walk) : nullptr; Own && Worn->Walk != TEXT("walk"))
+		{
+			// All walks cover the same ground in a second, so this is all there is to change.
+			Clips.Add(TEXT("walk"), Own);
+			if (Worn->Walk == TEXT("walk_old"))
+			{
+				// The clip is bent and takes short steps already.
+				Life->Habit.Stoop *= 0.3f;
+				Life->Habit.Stride = FMath::Max(Life->Habit.Stride, 0.9f);
+			}
+		}
 		// The network smoothing of the character needs to know where the mesh belongs.
 		CacheInitialMeshOffset(GetMesh()->GetRelativeLocation(), GetMesh()->GetRelativeRotation());
 	}

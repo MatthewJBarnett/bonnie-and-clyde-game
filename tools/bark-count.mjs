@@ -1,11 +1,11 @@
 // How often the same chance remark comes back in two hours of ordinary play in Grapevine: node tools/bark-count.mjs [--old] [--all]
 // A model, not a play. Lines: Content/Data/dialogue_barks.json, and the lists in C++ (LISTS). How often a moment comes: WANTED, worked out from the chances and pauses in the code; the guesses about the player stand beside it.
 // Which line is taken: the rules of BCBarks.cpp, read from there (--old: those before 31 December 2026: the last 160 lines are remembered, however long ago, and nobody is ever silent).
-// Fails when a sentence is heard more than five times, or returns within ten minutes, except as an answer to a question.
+// Fails when a sentence is heard more than five times, or returns sooner than BCBarks.cpp allows (AgainRest, AgainChatRest), except as an answer to a question.
 import fs from 'fs';import path from 'path';
 const ROOT=path.resolve(import.meta.dirname,'../unreal/BonnieClyde'),B=Object.values(JSON.parse(fs.readFileSync(path.join(ROOT,'Content/Data/dialogue_barks.json')))),src=f=>fs.readFileSync(path.join(ROOT,'Source',f),'utf8');
 const OLD=process.argv.includes('--old'),ALL=process.argv.includes('--all'),RUNS=300,LONG=7200,texts=s=>[...s.matchAll(/TEXT\("((?:[^"\\]|\\.)*)"\)/g)].map(m=>m[1].replace(/\\"/g,'"'));
-const barks=src('BCAI/Private/BCBarks.cpp'),setOf=n=>texts(barks.match(new RegExp(n+'\\s*=\\s*\\{([^;]*)\\};'))?.[1]||''),CHAT=new Set(setOf('ChatEvents')),WORD=new Set(setOf('WordEvents')),num=n=>+(barks.match(new RegExp(n+'\\s*=\\s*([\\d.]+)'))?.[1]??0),REST={urgent:num('UrgentRest'),word:num('WordRest'),chat:num('ChatRest')},SHORT=num('ShortLine');
+const barks=src('BCAI/Private/BCBarks.cpp'),setOf=n=>texts(barks.match(new RegExp(n+'\\s*=\\s*\\{([^;]*)\\};'))?.[1]||''),CHAT=new Set(setOf('ChatEvents')),WORD=new Set(setOf('WordEvents')),num=n=>+(barks.match(new RegExp(n+'\\s*=\\s*([\\d.]+)'))?.[1]??0),REST={urgent:num('UrgentRest'),word:num('WordRest'),chat:num('ChatRest'),fear:num('FearRest')},FEAR=new Set(setOf('FearEvents')),AGAIN={urgent:num('AgainRest'),word:num('AgainRest'),fear:num('AgainRest'),chat:num('AgainChatRest')},SHORT=num('ShortLine');
 const man=src('BCLaw/Private/BCLawMan.cpp'),law=src('BCLaw/Private/BCLawSubsystem.cpp'),rob=src('BCEconomy/Private/BCRobberySubsystem.cpp');
 const shout=first=>{const at=man.indexOf(`Shout({ TEXT("${first}")`);if(at<0)throw Error('no shout '+first);return texts(man.slice(at,man.indexOf('}, Time',at)))},list=(s,n)=>{const at=s.indexOf(n);if(at<0)throw Error('no list '+n);return texts(s.slice(at,s.indexOf('};',at)))};
 // Two hours: one of Clyde and Bonnie is the player, the other comes along. Clear weather for three quarters of the time, 1932. A game hour is a minute, so two thirds are day.
@@ -25,12 +25,14 @@ const count=new Map(),soon=new Map(),quiet=new Map();
 for(let r=0;r<RUNS;r++){const said=new Map(),order=[],calls=[];for(const[what,role,event,n,,answer]of WANTED){const bursts=/C\+\+: police/.test(what)?8:0,k=Math.floor(n)+(Math.random()<n%1?1:0);for(let i=0;i<k;i++)calls.push([bursts?(i%bursts+.5)*LONG/bursts+Math.random()*120:Math.random()*LONG,what,role,event,answer])}
  calls.sort((a,b)=>a[0]-b[0]);
  for(const[t,what,role,event,answer]of calls){// who:old and so on: an old or a young speaker comes by now and then
-  const cpp=Array.isArray(role),kind=cpp?'urgent':CHAT.has(event)?'chat':WORD.has(event)?'word':'urgent',rest=l=>kind==='chat'&&l.length<=SHORT?REST.word:REST[kind],p=cpp?{plain:role,some:[]}:pool(role,event);
+  const cpp=Array.isArray(role),kind=cpp?'urgent':CHAT.has(event)?'chat':WORD.has(event)?'word':FEAR.has(event)?'fear':'urgent',rest=l=>kind==='chat'&&l.length<=SHORT?REST.word:REST[kind],p=cpp?{plain:role,some:[]}:pool(role,event);
   const one=(L,any)=>{if(!L.length)return'';if(OLD&&cpp)return L[Math.floor(Math.random()*L.length)];const free=L.filter(l=>OLD?!order.includes(l):!said.has(l)||t-said.get(l)>=rest(l));if(free.length)return free[Math.floor(Math.random()*free.length)];return any?[...L].sort((a,b)=>said.get(a)-said.get(b))[0]:''};
   let l=p.some.length&&(!p.plain.length||Math.random()<.67)?one(p.some,false):'';if(!l)l=one(p.plain,false);if(!l)l=one(p.some,false);if(!l&&(OLD||answer))l=one([...p.plain,...p.some],true);
+  // Everything said lately: the one longest ago, once it has rested as long as BCBarks.cpp asks.
+  if(!l&&!OLD){const o=one([...p.plain,...p.some],true);if(o&&t-said.get(o)>=AGAIN[kind])l=o}
   const q=quiet.get(what)||[0,0];q[0]++;quiet.set(what,q);if(!l){q[1]++;continue}
-  const key=l+'\t'+what,last=said.get(l);count.set(key,(count.get(key)||0)+1);if(last!=null&&t-last<600&&!answer)soon.set(key,(soon.get(key)||0)+1);said.set(l,t);if(!cpp){const at=order.indexOf(l);if(at>=0)order.splice(at,1);order.push(l);if(order.length>160)order.shift()}}}
+  const key=l+'\t'+what,last=said.get(l);count.set(key,(count.get(key)||0)+1);if(last!=null&&t-last<(OLD?600:AGAIN[kind])&&!answer)soon.set(key,(soon.get(key)||0)+1);said.set(l,t);if(!cpp){const at=order.indexOf(l);if(at>=0)order.splice(at,1);order.push(l);if(order.length>160)order.shift()}}}
 const rows=[...count].map(([k,n])=>[...k.split('\t'),n/RUNS,(soon.get(k)||0)/RUNS]).sort((a,b)=>b[2]-a[2]),often=rows.filter(r=>r[2]>5),fast=rows.filter(r=>r[3]>0);
-console.log(`${OLD?'before':'now'}: ${often.length} sentences more than five times, ${fast.length} sentences sometimes again within ten minutes`);
+console.log(`${OLD?'before':'now'}: ${often.length} sentences more than five times, ${fast.length} sentences sometimes again too soon`);
 for(const r of rows.slice(0,ALL?rows.length:40))console.log(`${r[2].toFixed(1).padStart(5)}  ${r[1].padEnd(34)} ${r[0]}`);
 console.log('silent: '+[...quiet].filter(([,q])=>q[1]).map(([w,q])=>`${w} ${Math.round(100*q[1]/q[0])}%`).join(', '));process.exitCode=!OLD&&(often.length||fast.length)?1:0;

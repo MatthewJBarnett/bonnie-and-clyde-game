@@ -25,8 +25,11 @@ namespace
 
 	/** Seconds before a line may be heard again. tools/bark-count.mjs reads these numbers and sets. */
 	constexpr double UrgentRest = 600.0;
-	/** Cries of fright. There are about twenty, and a street that has cried them all must not be silent for ten minutes. */
-	constexpr double FearRest = 15.0;
+	/** Cries of fright. There are about twenty, and a street that has cried them all must not be silent for ten minutes. Those without words fill the rest. */
+	constexpr double FearRest = 60.0;
+	/** When every line of a kind has been said lately, the one longest ago is taken again: after a minute what has a reason, after ten minutes small talk. */
+	constexpr double AgainRest = 60.0;
+	constexpr double AgainChatRest = 600.0;
 	constexpr double WordRest = 1500.0;
 	/** Small talk, and with it every joke: once in an evening. */
 	constexpr double ChatRest = 10800.0;
@@ -96,7 +99,8 @@ namespace
 		{
 			return Lines[Free[FMath::RandRange(0, Free.Num() - 1)]];
 		}
-		return bAnyway && Oldest != INDEX_NONE ? Lines[Oldest] : FString();
+		const double Again = Rest == ERest::Chat ? AgainChatRest : Rest == ERest::Partner ? PartnerRest : AgainRest;
+		return Oldest != INDEX_NONE && (bAnyway || Now - OldestAt >= Again) ? Lines[Oldest] : FString();
 	}
 
 	const TCHAR* RoleOf(EBCAIFaction Faction)

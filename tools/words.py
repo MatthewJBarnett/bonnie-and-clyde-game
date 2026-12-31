@@ -142,7 +142,8 @@ def first_minutes():
     out['hints'] = sum(words(hints.get(i, '')) for i in ('gun', 'walk', 'use', 'map', 'town_work', 'town_car', 'crime', 'word_wanted'))
     out['six messages'] = round(6 * average(messages))
     out['six talks with townspeople'] = round(6 * average(people))
-    chance = 20 if 'LastChat' in read(SOURCE + 'BCAI/Private/BCPerceptionSubsystem.cpp') else 40  # one in thirty seconds at most
+    # The most that the budget of the voices lets one player hear: a line of two seconds, then its pause (BCVoiceBudget). Fails when the number is not there any more.
+    chance = int(600 / (2 + float(re.search(r'constexpr double Pause = ([\d.]+);', read(SOURCE + 'BCAI/Private/BCPerceptionSubsystem.cpp')).group(1))))
     out[f'{chance} lines by chance'] = round(chance * average(barks))
     out['two loading pictures'] = round(2 * average(stills))
     return out

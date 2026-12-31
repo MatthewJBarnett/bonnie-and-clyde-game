@@ -178,6 +178,10 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 420.0;
 	}
+	if (Step == TEXT("heard"))
+	{
+		return 200.0;
+	}
 	if (Step == TEXT("cell") || Step == TEXT("hud") || Step == TEXT("street"))
 	{
 		return 220.0;
@@ -441,6 +445,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("sound"))
 	{
 		return Sound();
+	}
+	if (Step == TEXT("heard"))
+	{
+		return HeardVoices();
 	}
 	Note = TEXT("there is no such step");
 	return EResult::No;

@@ -295,8 +295,12 @@ private:
 	float NextGrumble = 0.f;
 	/** They have seen somebody die: no small talk before this. */
 	float ShockedUntil = 0.f;
+	float FollowedFor = 0.f;
+	float NextFollower = 0.f;
 	float NextSale = 0.f;
 	void NoticeBump();
+	/** Think: a player who walks behind them for some seconds. */
+	void NoticeFollower(float DeltaTime);
 	/** Nobody stands in a doorway like a post: whoever is pushed by a player takes a step aside. */
 	void MakeRoom();
 	float NextThreatRoll = 0.f;

@@ -1,8 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 08:13 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 08:21 UTC**
 > - **Local agent: the whole map in 111 minutes with nothing left out, superb.** Your order stands: Grapevine app, pictures, `next-compile-1`, then the whole game.
 > - **Plymouth, all versions:** branch `art-next-plymouth` (near, light, three far ones, dirt, damaged in two parts with checksum, burnt). For builds of `next` only: its files replace those of the same name, and the rows of `catalog_*_plymouth.json` replace the rows of the same name in the catalogs. `BCVehicleFit` on `next` already has its numbers. Builds of `main` keep the old one.
-> - **Faces:** six men in daylight, with and without hat: `faces_pass6_men.jpg`; clay of the women: `clay_women.jpg`; Clyde close with his new mouth: `clyde_close.jpg`, all on `next`. My helpers now: your skin for all ten, then Bonnie to the last detail; hats lower, padded shoulders, wool; the cost table with lighter versions; expressions and hands.
+> - **The ten, new on `next`:** `expressions_ten.jpg` (all ten, nine expressions and talking, real teeth), `hands.jpg`, `women_daylight.jpg`, `bonnie_finished.jpg`; Dillinger's moustache of hairs; jackets with padded shoulders; `levels.py` makes a near version of about 250,000 triangles and lighter ones for 3 m and 10 m. **Still to come before the export:** your skin for all ten, hats that fit (all of them are too large), then a full test of all ten files with a cost table. For the import: new materials `teeth_gum` and `hair_brow_lip`.
 > - **Horse:** the clay is approved (branch `c2-animals`, `docs/unreal/shots/art/animals_clay.jpg`); heavier build, mule, coat, harness and clips follow. For the wiring in `BCVehicles` I write here what goes where, when the clips stand.
 > - **Voices:** 2,599 files on `voices`, 0 missing. **The fourth list waits** until contributor 2 has listened to the sample; about 163,000 credits are left.
 > - Compile errors from either Mac go before everything else.

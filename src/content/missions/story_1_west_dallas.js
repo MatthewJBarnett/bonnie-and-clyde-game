@@ -204,7 +204,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   pick('You have. The jail is in front of you again, and the same policeman is looking at you.',[
    ['drive','Wave again, and drive past him','by_car',{st_waved_thrice:true}],
    ['walk','Leave the car, and walk away in the rain','by_foot',{st_walked_out:true}]]),
-  label('by_car'),st('lose',{key:'waver_car',distance:160,objective:'The policeman has recognised you. Get away from him',heat:2,spawn:[parked('waver_car','ford_police','dallas_court',-40,{driver:'waver'}),ped('waver','deputy',R('dallas_court',-42,4),{name:'The same policeman',behavior:'drive',faction:'police'})]}),
+  label('by_car'),st('lose',{key:'waver_car',distance:160,objective:'The policeman has recognized you. Get away from him',heat:2,spawn:[parked('waver_car','ford_police','dallas_court',-40,{driver:'waver'}),ped('waver','deputy',R('dallas_court',-42,4),{name:'The same policeman',behavior:'drive',faction:'police'})]}),
   jump('yard'),
   label('by_foot'),st('sneak',{at:F('dallas_station',6,20),onFoot:true,amongPeople:true,radius:9,detectors:['waver2','beat_a','beat_b'],objective:'Walk to the freight yard. If you run, people will look at you',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('waver2','deputy',R('dallas_court',-22,5),{name:'The same policeman',behavior:'wander',faction:'civilian'}),ped('beat_a','deputy',R('dallas_paper',0,4),{name:'Patrolman',behavior:'wander',faction:'civilian'}),ped('beat_b','deputy',R('dallas_station',-30,4),{name:'Railway policeman',behavior:'guard',faction:'civilian'})]}),
   label('yard'),
@@ -347,7 +347,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    priddy: I'm sorry to hear that. The strings are thirty-five cents, and I'll give you an extra one for nothing.`,{with:'priddy'}),
   st('photograph',{at:I('grapevine_store',0,-5),objective:'Look for the safe, the back door and the telephone'}),
   pick('Raymond is waiting at the car. He asks you what you saw.',[
-   ['call_off','"Mr. Priddy recognised me. Let\'s rob another store."','',{st_tried_call_off:true}],
+   ['call_off','"Mr. Priddy recognized me. Let\'s rob another store."','',{st_tried_call_off:true}],
    ['go','"The safe is in the back room. Be quick, and don\'t frighten them."','',{st_gave_plan:true}]]),
   talk(`raymond: Frankie and I are going in tonight. We need the money. If you stay in the car, he'll never see you.`),
   go(R('grapevine_store',-35),'Raymond will wait until the Priddys have gone to bed. Park down the road, where you can see their bedroom window',{inVehicle:true,checkpoint:true,music:'tension'}),
@@ -486,7 +486,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
   go(R('stringtown_dance',80),'Drive away from the dance',{inVehicle:true,timeLimit:60,failMessage:'The men from the dance have caught you.'}),
   cut('',[shot('@dance_car',[-4,2,-6],'@dance_car',3,`clyde: We're going too fast! Hold on!`,{to:[1,-.6,2]})],{flash:'crash'}),
   st('lose',{key:'hunter_0',distance:110,objective:'The car is in the ditch and will not start. Escape on foot through the bushes',checkpoint:true,spawn:[ped('hunter','farmer',R('stringtown_dance',30),{name:'Armed citizen',count:4,spread:10,behavior:'hostile',weapon:'shotgun',faction:'civilian'})]}),
-  st('hold_up',{key:'motorist',objective:'Stop a car on the highway',spawn:[ped('motorist','man_town',on('stringtown_dance','state_line_store',.42),{name:'Travelling salesman',behavior:'idle'}),carOn('salesman_car','plymouth','stringtown_dance','state_line_store',.45)],say:`motorist: Don't shoot! You can have the car!`}),
+  st('hold_up',{key:'motorist',objective:'Stop a car on the highway',spawn:[ped('motorist','man_town',on('stringtown_dance','state_line_store',.42),{name:'Traveling salesman',behavior:'idle'}),carOn('salesman_car','plymouth','stringtown_dance','state_line_store',.45)],say:`motorist: Don't shoot! You can have the car!`}),
   st('enter',{vehicle:'salesman_car',objective:'Take the man\'s car'}),
   go(R('state_line_store',0),'The police have telephoned ahead, and an old man is blocking the road at the state line with his hay wagon. Get there before the road is closed',{inVehicle:true,music:'chase',arriveLate:true,timeLimit:62,radius:16,checkpoint:true,onFail:{flags:{st_line_shut:true}},spawn:[ped('hay_man','farmer',R('state_line_store',4,5),{name:'Storekeeper',behavior:'work',essential:true}),carOn('hay_wagon','wagon','state_line_store','stringtown_dance',.04,{locked:true})]}),
   ...branch([['st_line_shut',[talk(`hay_man: Stop! The police told me not to let you through!

@@ -76,20 +76,20 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  // people and places
  // Second tasks of friends, read in the order of the stages: faults that were found by reading on 31 December (docs/unreal/after-the-night.md).
  {const at={},follow=new Set(m.setup?.companions||[]),TEN={bonnie:'Bonnie',clyde:'Clyde',buck:'Buck',blanche:'Blanche'},far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);let near=where(m.setup?.teleport||m.giver?.location),open=[];
-  const put=q=>{const p=q.at?.spawn?at[q.at.spawn]:where(q.at);if(p&&Number.isFinite(p.x))at[q.key]=p;if(q.behavior==='follow')follow.add(q.key);if(q.count)for(let n=0;n<q.count;n++)at[q.key+'_'+n]=p};(m.spawn||[]).forEach(put);
+  const put=q=>{const p=q.at?.spawn?at[q.at.spawn]:where(q.at);if(p&&Number.isFinite(p.x))at[q.key]=p;if(q.type!=='ped'||['follow','drive'].includes(q.behavior))follow.add(q.key);if(q.count)for(let n=0;n<q.count;n++)at[q.key+'_'+n]=p};(m.spawn||[]).forEach(put);
   for(const s of S){
    if(s.teleport)near=where(s.teleport)||near;(s.spawn||[]).forEach(put);for(const p of s.place||[]){const w=p.at&&where(p.at);if(w&&Number.isFinite(w.x))at[p.key]=w}
    if(s.friends||s.teleport)open=(s.friends||[]).filter(j=>!j.watch&&!j.distract);
    // Who dies in front of them must not share the screen with "If you have time: Spread the blanket".
    if(/^gun/.test(s.flash||'')&&open.length)errs.add(`second task "${open[0].task}" is still open when somebody is shot: close it with an entry in _friends.js`);
-   const here=[near,where(s.at),s.key&&at[s.key]].filter(p=>p&&Number.isFinite(p.x));
+   const here=[near,where(s.at),...[s.key,s.with,s.vehicle,...(s.keys||[])].map(k=>k&&at[k])].filter(p=>p&&Number.isFinite(p.x));
    for(const j of s.friends||[]){const words=[j.task,...j.steps.map(t=>t.prompt||'')].join(' ');
     if(/only the scenes|\b(two|three|four|five|six) people at\b/i.test(words))errs.add(`second task "${j.task}" speaks about the machinery, or counts the players`);
     if(j.who&&TEN[j.who]&&new RegExp('\\b'+TEN[j.who]+'\\b').test(words.replace(/\bYou are \w+/,'')))errs.add(`second task "${j.task}" is for ${j.who} and speaks of ${TEN[j.who]} as somebody else`);
     for(const t of j.steps){const k=t.at?.spawn;if(!k)continue;
      if(TEN[k]&&j.who!==k&&j.not!==k&&!(m.setup?.character===k&&!j.who))errs.add(`second task "${j.task}" goes to ${k}, whom a friend may be playing: not:'${k}'`);
      if(at[k]&&!follow.has(k)&&here.length&&Math.min(...here.map(h=>far(h,at[k])))>300)errs.add(`second task "${j.task}": ${k} was last seen ${Math.round(Math.min(...here.map(h=>far(h,at[k]))))} m away`)}}
-   for(const p of[where(s.at),...(s.checkpoints||[]).slice(-1).map(where)])if(p&&Number.isFinite(p.x))near=p}}
+   for(const p of[where(s.at),...(s.checkpoints||[]).slice(-1).map(where)])if(p&&Number.isFinite(p.x))near=p;if(s.key&&at[s.key]&&['escort','rescue','deliver'].includes(s.type)){const p=where(s.at);if(p&&Number.isFinite(p.x))at[s.key]=p}}}
  {const here=new Set((m.spawn||[]).map(q=>q.key));for(const s of S){for(const q of s.spawn||[])if(q.count)for(let n=0;n<q.count;n++)here.add(q.key+'_'+n);else here.add(q.key);for(const j of s.friends||[]){if(!j.task||!j.steps?.length)errs.add('a second task without words or place');for(const t of j.steps||[]){if(t.at?.spawn&&!here.has(t.at.spawn))errs.add(`second task "${j.task}": nobody called ${t.at.spawn} is there yet`);if(!j.watch&&!t.prompt)errs.add(`second task "${j.task}": a step without a prompt`)}}}}
  for(const q of spawns(m)){if(q.resident&&!IDS[q.resident])errs.add(`${q.key}: unknown resident ${q.resident}`);if(q.type!=='ped')continue;
   const named=Object.entries(IDS).find(([,v])=>v[0].replace(/^(Sgt|Capt|Dr|Mr|Chief|Sheriff|Deputy|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,'')===(q.name||'').replace(/^(Sgt|Capt|Captain|Dr|Mr|Chief|Sheriff|Deputy|Jailer|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,''));

@@ -1,5 +1,6 @@
 // Second tasks in the main story, for friends who are not busy with the first (docs/unreal/missions.md, "The story with friends").
 // { mission: [ [how the objective of the stage begins ('^': the first stage; with a quotation mark in front: how its first line begins), second task, ...], ... ] }. They stay open until the next entry, or until the story moves everybody. An entry without tasks ends them.
+// Close them before somebody is shot, name who the player is when `who` is set, and never send a friend to a person whom they may be playing (`not`): lint-missions.mjs looks for that.
 // Nobody needs them to go on, one player alone never sees them, and no line of dialogue belongs to them. The player whose part it is (Star) is not asked, unless `who` names them.
 //  watch(task, place, radius)   stand there: this friend is not seen, and the people of a sneak notice the others more slowly
 //  noise(task, place, prompt)   the people of a sneak look the other way for some seconds; can be done again after a while
@@ -115,6 +116,7 @@ st_14_house_rules:[
  ['Big Stan will',job('Stand behind Big Stan, and bet a nickel against him',['stan','Bet a nickel',1.5])],
  ['Take the case'],
  ['Clean Clyde',job('Close the curtains, so nobody sees the guns',[I('joplin_hideout',-4,3),'Close the curtain',1.5],[I('joplin_hideout',4,3),'Close the curtain',1.5])],
+ ['"I said no guns'],
  ['A policeman is looking',watch('Watch the street from the corner of the garage',F('joplin_hideout',-10,9),5)],
  ['Dance to the radio',job('Dance as well',[I('joplin_hideout',-1,3),'Dance',5])]],
 st_15_the_cigar:[
@@ -126,6 +128,7 @@ st_15_the_cigar:[
  ['Set the timer']],
 st_16_thirteenth_of_april:[
  ['Load the car',job('Dry the dishes for Blanche',['blanche','Dry the plates',4],{not:'blanche'})],
+ ['"They\'re probably only'],
  ['Three policemen'],
  ['Bonnie: get into',job('Bring the guns down to the car',[I('joplin_hideout',-2,-2),'Take the rifles',1.5],[F('joplin_hideout',0,3),'Put the rifles in the car',1.5],{time:10})],
  ['Blanche is running'],
@@ -168,20 +171,21 @@ st_21_enid_armory:[
  ['Open the padlock',job('Keep the young soldier company, so he does not look around',['sentry','Offer him a cigarette',2],['sentry','Ask him where he is from',4])],
  ['Load the weapons',job('Make room in the car',[R('enid_armory',8,4),'Throw out the back seat',3],{time:20})],
  ['The soldier has raised'],
- ['Try out the new rifle',job('Count the guns with Blanche',['blanche','Tell her how many there are',2])]],
+ ['Try out the new rifle',job('Count the guns in the car',[R('kansas_grain',-28),'Count them',3])]],
 st_22_red_crown:[
  ['Change the bandage',job('Cover the windows, so nobody can look in',[I('red_crown',-2,2),'Pin newspaper over the window',2],[I('red_crown',2,2),'Pin newspaper over the window',2])],
- ['Bonnie needs new bandages',job('Pay for the rooms',['clerk','Pay in small coins',2])],
+ ['Bonnie needs new bandages',job('Pay for the five suppers',['clerk','Pay in small coins',2])],
  ['Go back to the cabins'],
  ['Clyde stays awake',job('The others sleep. Lie down, or listen at the back wall',[I('red_crown',-2,-2),'Listen at the wall',5])],
  ['The police are shooting']],
 st_23_dexfield_park:[
  ['Fetch cold water',job('Wash the bandages in the river',[F('dexfield_park',-12,14),'Wash the bandages',3],[F('dexfield_park',-2,5),'Hang them over the fire',1.5])],
- ['Clean the wound',job('Clean the guns in the grass',[F('dexfield_park',6,9),'Clean the rifle',5],[F('dexfield_park',6,9),'Count the cartridges',3]),job('Look for berries for the children of the farm',[B('dexfield_park',8,12),'Pick some berries',4],{party:3})],
+ ['Clean the wound',job('Clean the guns in the grass',[F('dexfield_park',6,9),'Clean the rifle',5],[F('dexfield_park',6,9),'Count the cartridges',3]),job('Keep the fire small, so nobody sees it',[F('dexfield_park',1,11),'Put sand on the fire',3],{party:3})],
  ['Take the five plates'],
  ['Cross the river at the shallow',noise('Get the farmer to look at the other side of the yard',F('iowa_farm',18,16),'Whistle to the dog'),watch('Stay at the river and watch the farm',F('iowa_farm',-16,18),5,{party:3})],
  ['The others are still asleep',noise('Get the men around the camp to look the other way',B('dexfield_park',18,30),'Throw a stone into the river')],
- ['Bring Buck to the car',job('Blanche cannot see. Take her by the hand',['blanche','Take Blanche by the hand',2],{time:15})],
+ ['Bring Buck to the car',job('Blanche cannot see. Take her by the hand',['blanche','Take Blanche by the hand',2],{time:15,not:'blanche'})],
+ ['"There\'s something bright'],
  ['They are shooting'],
  ['Carry Bonnie across']],
 st_24_cumies_birthday:[
@@ -190,7 +194,7 @@ st_24_cumies_birthday:[
  ['Drive across the bridge'],
  ['The wind is blowing out',job('Stand on the side where the wind comes from',['fam','Hold your coat open against the wind',5],{time:15})],
  ['Emma is worried',job('Sit with your father',['henry_b','Sit with your father',4],{who:'clyde',...like('henry_barrow',3)}),job('Bring the others a piece of cake',['fam','Pass the cake around',2],['henry_b','Give Mr. Barrow a piece',1.5],like('henry_barrow'))],
- ['"Blanche has written',job('Leave them alone with the letter, and watch the road',[R('cotton_gin',18,6),'Look down the road',4],['fam','Tell the others to pack slowly',2],[F('cotton_gin',4,8),'Put out the fire',3])],
+ ['"Blanche has written',job('Leave them alone with the letter, and watch the road',[R('cotton_gin',18,6),'Look down the road',4],['fam','Tell the others to pack slowly',2],[R('cotton_gin',-10,3),'Put the plates in the car',3])],
  ['Somebody is watching']],
 st_24b_no_dogs:[
  ['Stand still and listen',job('Walk a little way along the ditch and listen there',[R('cotton_gin',-70,6),'Kneel down and listen',4])],
@@ -233,24 +237,26 @@ st_29_easter:[
  ['Buy flowers',job('Find lettuce for the rabbit',[I('grapevine_store',2,-2),'Take a head of lettuce',1])],
  ['Drive to Dove'],
  ['You are early',job('Spread the blanket for the picnic',['easter_ford','Take the blanket',1.5],[F('grapevine_road',-9,14),'Spread the blanket',2])],
+ ['"I\'m going to sleep for an hour'],
  ['Get Bonnie into']],
 st_30_mud:[
  ['The wheels are stuck',job('Put branches under the wheels',['planks','Pull up a board',2],['mud_ford','Push the board under the wheel',2])],
  ['A truck is coming'],
  ['Fasten the cable',job('Stay with the truck driver, and be friendly',['trucker','Offer him a cigarette',2])],
+ ['"That\'s Clyde Barrow, Warren'],
  ['The car is free'],
  ['Forty armed men',job('Smile, and help the women with the plates',['ladies_1','Carry a plate to the next table',2],['posse_cook','Say that the eggs are good',1.5])],
- ['Get breakfast',job('Look at the chief\'s wound',['boyle','Clean the wound',4],{onDone:{sympathy:1}})],
+ ['Get breakfast',job('Look after the chief',['boyle','Bring him a cup of coffee',2],{onDone:{sympathy:1}})],
  ['Let the chief out']],
 st_31_trails_end:[
  ['Start her',job('Talk to the gardener as well, so he does not turn around',['gardener','Admire his roses',3],['gardener','Ask him about aphids',4])],
  ['Get in the Ford'],
- ['Tully has number plates',job('Scratch the paint a little, so the car looks older',[R('west_dallas_scrap',6,4),'Throw some dust on it',2],[R('west_dallas_scrap',3,4),'Rub mud on the doors',3])],
+ ['Tully has license plates',job('Scratch the paint a little, so the car looks older',[R('west_dallas_scrap',6,4),'Throw some dust on it',2],[R('west_dallas_scrap',3,4),'Rub mud on the doors',3])],
  ['Climb the church tower',job('Ask at the church door what people have seen',[F('west_dallas_church',0,2),'Knock at the door',2])],
  ['Drive past Emma'],['Drive along the river'],['Drive past the cement'],
- ['Take a photograph of both',job('Sit with your father',['henry_b','Sit with your father',5],{who:'clyde',...like('henry_barrow',3)}),job('Keep the fire going',['fire','Put wood on the fire',2],['cumie','Bring Cumie a blanket',2],like('cumie_barrow')),job('Dance with Billie',['billie','Dance with Billie',5],{party:3})],
+ ['Take a photograph of both',job('Sit with your father',['henry_b','Sit with your father',5],{who:'clyde',...like('henry_barrow',3)}),job('Keep the fire going',['fire','Put wood on the fire',2],['cumie','Bring Cumie a blanket',2],like('cumie_barrow')),job('Sit with Billie',['billie','Ask Billie how she is',3],{party:3})],
  ['Finish the poem',job('Leave the mother and her daughter alone, and walk to the road with the others',[R('sharecropper_row',18,5),'Look for headlights',5],[F('sharecropper_row',8,10),'Pick up some wood',2],['fire','Put wood on the fire',2]),job('Bring the food from the car',['fams','Take the basket',2],['henry_b','Give Mr. Barrow some bread',1.5],{party:3})],
- ['Give your mother',job('Sit with your father',['henry_b','Sit with your father',5],{who:'clyde',...like('henry_barrow',3)}),job('Pack up the supper',['fams','Pack the plates',4],['cumie','Give Cumie the bread that is left',1.5],like('cumie_barrow'))],
+ ['Give your mother',job('Leave the women alone, and walk to the road',[R('sharecropper_row',18,5),'Look for headlights',5],{who:'clyde'}),job('Pack up the supper',['fams','Pack the plates',4],['cumie','Give Cumie the bread that is left',1.5],like('cumie_barrow'))],
  ['Play a song',job('Dance with Billie',['billie','Dance with Billie',6]),job('Ask Mrs. Barrow for this dance',['cumie','Dance with Cumie',5],{party:3,...like('cumie_barrow')})],
  ['It is late. Say']],
 st_32_black_lake:[
@@ -260,9 +266,10 @@ st_32_black_lake:[
  ['The rain is still',job('Dry the bed and the clothes',[I('cole_house',-3,-2),'Pull the bed out of the rain',2],{time:8})],
  ['The rain has stopped'],
  ['Buy two coffees',job('Buy a newspaper and read it at the window',[I('gibsland_cafe',3,3),'Read the newspaper',5])],
- ['An old woman, Odessa',job('Leave the two women alone, and look at the hotel across the street',[I('gibsland_cafe',3,3),'Look at the hotel through the window',4],[F('gibsland_cafe',5,4),'Look at the license plates of the parked cars',4],['rosa','Ask Rosa who is staying there',2])],
+ ['An old woman, Odessa',job('Leave the two women alone, and look at the hotel across the street',[I('gibsland_cafe',3,3),'Look at the hotel through the window',4],[F('gibsland_cafe',5,4),'Look at the license plates of the parked cars',4],['rosa','Ask Rosa who is staying there',2],{not:'clyde'}),job('You are across the street. Buy brass screws for the shelf',[I('gibsland_store',2,-2),'Choose the screws',4],{who:'clyde'})],
  ['One of the strangers'],
- ['Go home, and put up',job('Make supper, and leave the two of them alone with the shelf',[I('cole_house',-3,2),'Peel the potatoes',4],[I('cole_house',-3,2),'Put the pot on the stove',1.5]),job('Sweep the porch',[F('cole_house',0,2),'Sweep the porch',4],{party:3})]],
+ ['Go home, and put up',job('Make supper, and leave the two of them alone with the shelf',[I('cole_house',-3,2),'Peel the potatoes',4],[I('cole_house',-3,2),'Put the pot on the stove',1.5]),job('Sweep the porch',[F('cole_house',0,2),'Sweep the porch',4],{party:3})],
+ ['"It\'s only me']],
 st_33_sailes_road:[
  ['Put your things in',job('Close up the house',[I('cole_house',2,3),'Close the window',1.5],[F('cole_house',0,1),'Lock the door',1.5])],
  ['Get in the car'],
@@ -290,9 +297,9 @@ st_36_red_beans_again:[
  ['Put the pot on',watch('Stand at the back of the crowd with your hat in your hand',F('parker_house',-18,22),5)],
  ['Walk into the street'],],
 st_37_two_cups:[
- ['Three customers',job('Bring the salesman his eggs',[I('state_line_store',-2,-3),'Take the plate',1],['salesman','Put the plate on the table',1]),job('Wash the cups',[I('state_line_store',-3,-4),'Wash the cups',3],{party:3})],
+ ['Three customers',job('Bring the salesman his eggs',[I('state_line_store',-2,-3),'Take the plate',1],['salesman','Put the plate on the table',1]),job('Cut the bread',[I('state_line_store',-3,-4),'Cut the bread',3],{party:3})],
  ['Serve the policeman',job('Look after the other customers',['salesman','Fill his cup',1.5],['boy','Ask the boy what he would like',1.5],[I('state_line_store',-3,-4),'Wash the cups',4])],
  ['Every Friday you',job('Sweep the floor after breakfast',[I('state_line_store',2,2),'Sweep the floor',4])],
  ['Bring Clyde his',job('You are Clyde. You are repairing a car',[F('state_line_store',13,8),'Tighten the wheel',4],[F('state_line_store',14,9),'Wipe your hands',1.5],{who:'clyde'})],
- ['It is raining. Make',job('Put the chairs up and lock the door',[I('state_line_store',3,2),'Put up the chairs',3],[I('state_line_store',0,4),'Lock the door',1.5])]],
+ ['It is raining. Make',job('Put the chairs in their places, and leave the two of them alone',[I('state_line_store',3,2),'Move the chairs',3],[I('state_line_store',-3,3),'Clear the table by the window',2],{not:'clyde'})]],
 }};

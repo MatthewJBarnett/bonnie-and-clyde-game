@@ -184,7 +184,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
    ['west','To Boise City, in the west','west',{st_trail_west:true}],
    ['north','To the Ozark mountains. Granny Fitch, who makes whiskey there, will lie for you','north',{st_trail_north:true}]]),
   label('west'),go('boise_store','Drive to Boise City',{inVehicle:true,weather:'duststorm',checkpoint:true}),
-  use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you',{hold:0,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
+  use('@hattie','Buy a month of groceries, loudly','Buy food for a month, and let Hattie Yoder, the shopkeeper, recognize you',{hold:0,spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')],say:`hattie: You're Bonnie and Clyde, aren't you? You were here the summer before last.
    bonnie: Yes. We like it here. We're going to stay for the whole spring.
    hattie: If a policeman asks me, I'll have to tell him that.`}),
   st('plant',{item:'road_map',at:F('dust_farm',0,4),objective:'Leave a map and some food at Aunt Dora\'s old farm, so it looks as if you were living there'}),jump('laid'),
@@ -195,7 +195,7 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   swap('bonnie'),
   st('minigame',{game:'poem',opts:{theme:'to_a_lawman',lines:2},objective:'Leave things in the camp for the hunter to find',music:'blues'}),
   swap('clyde'),
-  st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,25),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Travelling man',behavior:'idle',essential:true})]}),
+  st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,25),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Traveling man',behavior:'idle',essential:true})]}),
   cut('',[shot('state_line_store',[-24,4,30],'@hamer_c',6,`bonnie: He's stopped where the road divides. Now he has to decide which way to go.
     bonnie: He's lifting his hat to us, Clyde. He knows we're here.`,{fov:30}),
    shot('@hamer_c',[1,1.6,2],'@hamer_c',5,`hamer: They want me to think they've gone away for the spring.
@@ -218,7 +218,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
   talk(`mrs_priddy: Good morning, dear. I look after the store alone since my husband died. The lilies are fifteen cents.
    bonnie: They're beautiful. They're for my mother.
    mrs_priddy: That's nice. Do you have far to go?`,{with:'mrs_priddy'}),
-  pick('Mrs. Priddy is not wearing her glasses, and she does not recognise Bonnie from the newspapers.',[
+  pick('Mrs. Priddy is not wearing her glasses, and she does not recognize Bonnie from the newspapers.',[
    ['tell','"I\'m sorry about your husband, Mrs. Priddy."','',{st_priddy_sorry:true},{sympathy:2}],
    ['overpay','Secretly leave twenty dollars for her on the counter','',{st_priddy_paid:true},{money:-20,sympathy:2}],
    ['go','"No, it isn\'t far. Goodbye, ma\'am."','',{}]]),

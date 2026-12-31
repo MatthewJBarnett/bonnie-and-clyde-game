@@ -181,7 +181,7 @@ use(on('enid_armory','kansas_grain',.4),'Throw the boxes off','The soldier has r
  news:{headline:'GUARD ARMORY EMPTIED',body:'Thieves emptied the National Guard armory on Friday night. The sergeant on duty helped them, because he believed it was a test.'}}),
 
 mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
- blurb:'Bonnie cannot walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.',
+ blurb:'Bonnie can hardly walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.',
  setup:{hour:19.5,weather:'heat',heat:0,character:'bonnie',teleport:'red_crown',weapons:{colt45:28}},
  stages:[
   cut('19 July 1933',[
@@ -197,7 +197,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   label('doc_line'),talk(`wd_jones: Dr. Finch said I must boil the bandages first.
    bonnie: He also said I must stay in one place for three months. It's been five weeks, and we've been in nine places.`),
   label('shop'),
-  go('platte_store','Bonnie needs new bandages. Walk across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
+  go('platte_store','Bonnie needs new bandages, and she wants to fetch them herself. Walk across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
   st('collect',{keys:['gauze','salve2'],objective:'Take bandages and burn salve'}),
   talk(`slim: Has somebody been hurt, miss?
    bonnie: Yes, I spilled hot coffee on my leg.`,{with:'slim'}),

@@ -66,3 +66,36 @@ Read in the same way on 31 December. Still one story in one voice, and nobody kn
 | 33 | `st_17`, objectives | "cinema" is British | "movie theater", "theater". The usher's recorded line keeps the word |
 
 **Good, and to be left alone:** the baby's rattle and the neighbors with their hats off (`st_11`); nothing to do for friends beside the Hollisters' daughter (`st_19`) and beside the talk about Marshal Samms (`st_20`); Mr. Tuttle under his cloth, the beer and the ring (`st_13` to `st_15`) are funny in the only happy weeks, and `st_16` is harder for it.
+
+## st_21 to st_37 and the endings
+Read on 31 December. The voice holds to the last page, and the two roads to the end do not hint at each other. Both endings are as they were: no word of them was changed. All points are mended unless it says otherwise.
+
+| | Place | Fault | Now |
+|---|---|---|---|
+| 34 | `st_29`, "Spread the blanket for the picnic" | Stays on the screen while the two patrolmen are shot | Closed when Clyde goes to sleep |
+| 35 | `st_30`, "Stay with the truck driver, and be friendly" | Stays while Constable Abbott is shot. The same in `st_16` with the dishes, in `st_23` with Blanche's hand, in `st_14` with the curtains | Closed before each |
+| 36 | `st_21`, "Count the guns with Blanche" | Blanche stays at the airfield: the marker points 440 m back. A friend may also be playing her | "Count the guns in the car" |
+| 37 | `st_23`, "Blanche cannot see. Take her by the hand" | Also shown to the friend who plays Blanche | Not for Blanche |
+| 38 | `st_23`, "Look for berries for the children of the farm" | At four in the morning, in the dark, while Buck is dying | "Keep the fire small, so nobody sees it" |
+| 39 | `st_22` | "Bonnie cannot walk", and Clyde says that she cannot even sit up (recorded). Then she walks across to the store | "Bonnie can hardly walk"; "she wants to fetch them herself" |
+| 40 | `st_22`, "Pay for the rooms" | Blanche has just paid for them | "Pay for the five suppers", in small coins |
+| 41 | `st_24`, "Put out the fire" | There is no fire at the cotton gin | "Put the plates in the car" |
+| 42 | `st_30`, "Clean the wound" | Bonnie has cleaned it a minute before (recorded) | "Bring him a cup of coffee" |
+| 43 | `st_31`, Clyde sits with his father twice, and Billie dances twice | The first dance is before there is music | He walks to the road; "Ask Billie how she is" |
+| 44 | `st_32`, a friend who plays Clyde | He sits in the cafe while Odessa asks Bonnie to tell Clyde | He is across the street and buys the screws |
+| 45 | `st_32`, "Sweep the porch" | Stays while somebody stands on it | Closed |
+| 46 | `st_35`, starts at half past six | "Before it gets light": the sun has been up for an hour, and later a policeman says that it is dark (recorded) | Three o'clock. Not played: whether the clock then fits the later scenes has to be seen |
+| 47 | `st_37`, "Lock the door" | Clyde is just coming in, and it is morning | "Put the chairs in their places" |
+| 48 | Objectives and names in all chapters | "recognise", "number plates", "Travelling", "shop assistant" | American. Recorded lines keep their spelling |
+
+## The twenty side missions with friends' tasks
+Read in `_two.js`; the missions themselves had been read before. No friend is sent to somebody who is not there. Five questions counted the players as two ("You both know", "You are two"), although six can be there: reworded. Two spoken lines do the same, "You two have hymn books" and "One of you says left, and the other one says right". They are on the list for recording and were left: the first should become "You have hymn books" before anybody records it.
+
+## What the lint now looks for
+`node tools/lint-missions.mjs` stops at a second task that
+- is still open when a scene with a shot begins (a watch may stay),
+- sends a friend to Bonnie, Clyde, Buck or Blanche without `not` or `who`: a friend may be playing them,
+- is meant for one of them and speaks of the same one as somebody else,
+- points at a person who was last seen more than 300 m away,
+- speaks about "only the scenes", or counts the people.
+It knows places from the data only: it cannot see whether a task is silly or sad.

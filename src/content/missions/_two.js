@@ -49,7 +49,7 @@ sm_bounty_dead_only:{tasks:[
  ['Photograph Mr. Crisp'],
  ['Reach Finn before',watch('Stand across the street, and watch the deputies',F('grapevine_bank',-14,18),5)],
  ['Climb up behind',watch('Stand across the street, and watch the deputies',F('grapevine_bank',-14,18),5)]],
- then:[['Photograph Mr. Crisp','two_dead_soup',`soup_0: He offered me five dollars a day, and he asked if I had any family. Why would he ask me that?`,'You both know why he asks. What do you tell the men in the line?',[
+ then:[['Photograph Mr. Crisp','two_dead_soup',`soup_0: He offered me five dollars a day, and he asked if I had any family. Why would he ask me that?`,'You know why he asks. What do you tell the men in the line?',[
   ['"Don\'t take any work from him."',{sympathy:2}],['Nothing yet. He must not be warned',{fame:1}]]]]},
 sm_robbery_manna:{tasks:[
  ['It is ten to four',job('two_manna_wood','Get the second fire ready',[{x:876,z:576},'Pick up dry branches',2],[{x:871,z:582},'Pile them up',3])],
@@ -59,7 +59,7 @@ sm_robbery_manna:{tasks:[
  ['Rusk has called',noise('Get the constable to look the other way',F('kilgore_saloon',16,16),'Roll an empty barrel down the street')]],
  then:[['Light the second','two_manna_wood',`clyde: The wood is ready over there! Stay at the cross and wave your arms!
    > any: The wood is ready over there! Stay at the cross and wave your arms!`,'The airplane is turning. The pilot is looking for one sign that nobody else would give.',[
-  ['Wave a bedsheet, both of you',{fame:1}],['Lie down beside the cross, and make it longer',{sympathy:1}]]]]},
+  ['Wave a bedsheet together',{fame:1}],['Lie down beside the cross, and make it longer',{sympathy:1}]]]]},
 sm_dustbowl_sins:{tasks:[
  ['Make the false',job('two_sins_dog','Make a false confession of your own',[I('revival_tent',2,-2),'Confess that you stole the governor\'s dog',4])],
  ['The letters are put',watch('Sit in the back row, and watch the hats from there',I('revival_tent',-3,4))],
@@ -71,7 +71,7 @@ sm_driving_02:{tasks:[
  ['The car needs gasoline',job('two_dr_map','Look at the map with Hattie',['hattie','Ask Hattie which road is dry',2],[F('grapevine_store',3,6),'Clean the windshield',2])],
  ['Cross the Red River'],
  ['The big clock over',job('two_dr_ladder','Hold the ladder',[F('boise_bank',1,3),'Hold the ladder',2.5])]],
- then:[['Cross the Red River','two_dr_map',`hattie: One of you says left, and the other one says right. Clem and I have done that for thirty years.`,'Two roads go north. Both of you are sure.',[
+ then:[['Cross the Red River','two_dr_map',`hattie: One of you says left, and the other one says right. Clem and I have done that for thirty years.`,'Two roads go north, and each of you is sure.',[
   ['Listen to the one with the map',{opinions:{hattie_yoder:3}}],['Listen to the one at the wheel',{fame:1}]]]]},
 sm_law_alibi:{tasks:[
  ['Go to the Farmers Market',job('two_alibi_porter','Talk to the porters while the others talk to Mr. Sprague',['porters_0','Help them lift a crate',3],['porters_0','Ask about the watchman',2])],
@@ -106,8 +106,8 @@ sm_people_general_delivery:{tasks:[
  ['Put your guns away',watch('Stay at the fire, and see that nobody comes too close to Luther',F('hoover_camp',-6,10),5)],
  ['The levee patrol'],
  ['The man in the gray hat has',watch('Stay on the corner, and watch which way he goes',F('dallas_jazz',-14,14),6)]],
- then:[['Put your guns away','two_mail_checkers',`slats: Luther won't talk to one stranger. Two strangers who share a cup of coffee, that's different.`,'One cup of coffee costs a nickel. You are two.',[
-  ['Buy three cups: one for Luther',{money:-.15,sympathy:2}],['Share one cup, so he sees you do it',{money:-.05,sympathy:1}]]]]},
+ then:[['Put your guns away','two_mail_checkers',`slats: Luther won't talk to one stranger. Two strangers who share a cup of coffee, that's different.`,'One cup of coffee costs a nickel.',[
+  ['Buy a cup for everybody, and one for Luther',{money:-.15,sympathy:2}],['Share one cup, so he sees you do it',{money:-.05,sympathy:1}]]]]},
 sm_moonshine_jake:{tasks:[
  ['Ask at the Riverbank',job('two_jake_read','Help the men in the camp',[F('hoover_camp',5,8),'Read a letter aloud for a man who lost his glasses',4])],
  ['Follow the gray'],

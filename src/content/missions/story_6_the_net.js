@@ -85,9 +85,9 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    bonnie: Yes. He loves cars.`,{with:'gardener',objective:'There is a new tan Ford V8 in the driveway on Swiss Avenue. Bonnie talks to the gardener while Clyde steals the car',music:'romance',spawn:[parked('tan_ford','ford_v8_sedan','dallas_mansion',18,{color:0xb9a98a,locked:true}),ped('gardener','worker',F('dallas_mansion',-8,8),{name:'Gardener',behavior:'work',essential:true})]}),
   st('minigame',{game:'hotwire',opts:{difficulty:2},objective:'Start her'}),
   st('enter',{vehicle:'tan_ford',objective:'Get in the Ford'}),
-  go('west_dallas_scrap','Drive to Tully\'s scrapyard for new number plates',{inVehicle:true,checkpoint:true,say:`clyde: Nobody has ever seen us in this car, Bonnie. The police are looking for our old black Ford.
+  go('west_dallas_scrap','Drive to Tully\'s scrapyard for new license plates',{inVehicle:true,checkpoint:true,say:`clyde: Nobody has ever seen us in this car, Bonnie. The police are looking for our old black Ford.
    bonnie: Then we can finally visit our mothers.`}),
-  use('@tully','Trade plates','Tully has number plates from Arkansas. Put them on the car',{hold:0,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: A policeman was here, Clyde. A big, quiet man. I think it was Frank Hamer, the one who's hunting you.
+  use('@tully','Trade plates','Tully has license plates from Arkansas. Put them on the car',{hold:0,spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: A policeman was here, Clyde. A big, quiet man. I think it was Frank Hamer, the one who's hunting you.
    tully: He asked me what car you're driving now.
    tully: I said I've only ever seen you in the black Ford. That was true yesterday.
    clyde: Then he knows nothing about this car. As long as nobody sees us in it, he can't find us.
@@ -159,7 +159,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    clyde: Not tonight, Pop. Bonnie's mother is crying.`)]],[st('minigame',{game:'sax',opts:{song:'levee_blues',difficulty:1},objective:'Play a song on your old saxophone for your families',music:'romance'})]),
   go(R('sharecropper_row',60),'It is late. Say goodbye, and get in the car',{inVehicle:true,music:'sorrow',radius:16}),
   cut('',[shot('sharecropper_row',[-6,1.6,10],'@emma',7,`emma: She waved until I couldn't see the car any more. She has always said it's bad luck to look back, but tonight she did.`,{to:[0,2,6],fov:32})])],
- rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Do not let anybody recognise the tan Ford',test:'stealth'},{id:'gleam',text:'Do not damage the new car',test:'vehicleHealth>70'}]}),
+ rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Do not let anybody recognize the tan Ford',test:'stealth'},{id:'gleam',text:'Do not damage the new car',test:'vehicleHealth>70'}]}),
 
 mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_end',{
  giver:giver('John Averill','farmer','gibsland_store','john_cole'),

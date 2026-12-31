@@ -10298,7 +10298,7 @@
    },
    {
     "type": "choice",
-    "prompt": "You both know why he asks. What do you tell the men in the line?",
+    "prompt": "You know why he asks. What do you tell the men in the line?",
     "options": [
      {
       "id": "two_dead_soup_0",
@@ -23596,7 +23596,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Two roads go north. Both of you are sure.",
+    "prompt": "Two roads go north, and each of you is sure.",
     "options": [
      {
       "id": "two_dr_map_0",
@@ -89600,11 +89600,11 @@
    },
    {
     "type": "choice",
-    "prompt": "One cup of coffee costs a nickel. You are two.",
+    "prompt": "One cup of coffee costs a nickel.",
     "options": [
      {
       "id": "two_mail_checkers_0",
-      "text": "Buy three cups: one for Luther",
+      "text": "Buy a cup for everybody, and one for Luther",
       "effects": {
        "money": -0.15,
        "sympathy": 2
@@ -101390,7 +101390,7 @@
     "options": [
      {
       "id": "two_manna_wood_0",
-      "text": "Wave a bedsheet, both of you",
+      "text": "Wave a bedsheet together",
       "effects": {
        "fame": 1
       }
@@ -123007,7 +123007,7 @@
     "type": "lose",
     "key": "waver_car",
     "distance": 160,
-    "objective": "The policeman has recognised you. Get away from him",
+    "objective": "The policeman has recognized you. Get away from him",
     "heat": 2,
     "spawn": [
      {
@@ -124880,13 +124880,13 @@
       "type": "prop",
       "prop": "fence",
       "at": {
-       "x": -596,
-       "z": 116.5,
+       "x": -789.9,
+       "z": 132.5,
        "ref": [
-        "front",
-        "grapevine_store",
-        -62,
-        60
+        "back",
+        "grapevine_main_street_004",
+        -60,
+        44
        ]
       }
      },
@@ -124895,13 +124895,13 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": -596,
-       "z": 116.5,
+       "x": -789.9,
+       "z": 132.5,
        "ref": [
-        "front",
-        "grapevine_store",
-        -62,
-        60
+        "back",
+        "grapevine_main_street_004",
+        -60,
+        44
        ]
       },
       "label": "Halter rope of the first mule",
@@ -124912,13 +124912,13 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": -602,
-       "z": 119.5,
+       "x": -783.9,
+       "z": 135.6,
        "ref": [
-        "front",
-        "grapevine_store",
-        -56,
-        63
+        "back",
+        "grapevine_main_street_004",
+        -54,
+        47
        ]
       },
       "label": "Halter rope of the second mule",
@@ -125659,7 +125659,7 @@
     "options": [
      {
       "id": "call_off",
-      "text": "\"Mr. Priddy recognised me. Let's rob another store.\"",
+      "text": "\"Mr. Priddy recognized me. Let's rob another store.\"",
       "effects": {
        "flags": {
         "st_tried_call_off": true
@@ -128456,7 +128456,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Travelling salesman"
+      "name": "Traveling salesman"
      },
      {
       "key": "salesman_car",
@@ -130123,7 +130123,7 @@
     "detectors": [
      "brown"
     ],
-    "failMessage": "The shop assistant has seen you.",
+    "failMessage": "The clerk has seen you.",
     "objective": "Get into the office behind the store",
     "spawn": [
      {
@@ -130142,7 +130142,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Shop assistant",
+      "name": "Clerk",
       "essential": true
      },
      {
@@ -130242,7 +130242,7 @@
        ]
       },
       "behavior": "work",
-      "name": "Shop girl",
+      "name": "Salesgirl",
       "essential": true
      },
      {
@@ -136005,7 +136005,7 @@
     "type": "interact",
     "key": "clyde_ford",
     "prompt": "Take off the brake of the Ford",
-    "objective": "Your Ford is in the picture, and its number plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes",
+    "objective": "Your Ford is in the picture, and its license plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes",
     "hold": 4,
     "timeLimit": 26,
     "music": "tension",
@@ -137067,6 +137067,7 @@
      }
     ],
     "flash": "gunburst",
+    "friends": [],
     "place": [
      {
       "key": "clyde",
@@ -138775,6 +138776,7 @@
       "faction": "police"
      }
     ],
+    "friends": [],
     "place": [
      {
       "key": "clyde",
@@ -140955,7 +140957,7 @@
   "medals": [
    {
     "id": "phantom",
-    "text": "Do not be recognised",
+    "text": "Do not be recognized",
     "test": "stealth"
    },
    {
@@ -145396,14 +145398,16 @@
     "objective": "Try out the new rifle on the old water tank",
     "friends": [
      {
-      "task": "Count the guns with Blanche",
+      "task": "Count the guns in the car",
       "steps": [
        {
         "at": {
-         "spawn": "blanche"
+         "x": -1482.2,
+         "z": -864.1,
+         "snap": "road"
         },
-        "prompt": "Tell her how many there are",
-        "hold": 2
+        "prompt": "Count them",
+        "hold": 3
        }
       ]
      }
@@ -145476,7 +145480,7 @@
    "afterDay": 505
   },
   "history": "The Red Crown was a tavern with two brick cabins near Platte City, Missouri. The gang drew attention there because they paid with coins and ordered more meals than there were guests. On the night of 19 July 1933 officers came with an armored car. Some accounts say that it was already after midnight. Buck was shot in the head, and glass flew into Blanche's eyes. All five got away.",
-  "blurb": "Bonnie cannot walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.",
+  "blurb": "Bonnie can hardly walk, so the gang stays for a second night in two cabins near Kansas City. Usually you never sleep in the same place twice.",
   "setup": {
    "hour": 19.5,
    "weather": "heat",
@@ -145757,7 +145761,7 @@
    {
     "type": "goto",
     "at": "platte_store",
-    "objective": "Bonnie needs new bandages. Walk across to the store",
+    "objective": "Bonnie needs new bandages, and she wants to fetch them herself. Walk across to the store",
     "radius": 5,
     "onFoot": true,
     "limp": true,
@@ -145840,7 +145844,7 @@
     ],
     "friends": [
      {
-      "task": "Pay for the rooms",
+      "task": "Pay for the five suppers",
       "steps": [
        {
         "at": {
@@ -147162,21 +147166,21 @@
       ]
      },
      {
-      "task": "Look for berries for the children of the farm",
+      "task": "Keep the fire small, so nobody sees it",
       "steps": [
        {
         "at": {
-         "x": 143,
-         "z": -1905,
+         "x": 150,
+         "z": -1859,
          "ref": [
-          "back",
+          "front",
           "dexfield_park",
-          8,
-          12
+          1,
+          11
          ]
         },
-        "prompt": "Pick some berries",
-        "hold": 4
+        "prompt": "Put sand on the fire",
+        "hold": 3
        }
       ],
       "party": 3
@@ -147587,7 +147591,8 @@
         "hold": 2
        }
       ],
-      "time": 15
+      "time": 15,
+      "not": "blanche"
      }
     ]
    },
@@ -147675,6 +147680,7 @@
     ],
     "music": "shootout",
     "flash": "gunburst",
+    "friends": [],
     "place": [
      {
       "key": "bonnie",
@@ -149046,16 +149052,11 @@
        },
        {
         "at": {
-         "x": -581,
-         "z": 1342,
-         "ref": [
-          "front",
-          "cotton_gin",
-          4,
-          8
-         ]
+         "x": -553.7,
+         "z": 1345.4,
+         "snap": "road"
         },
-        "prompt": "Put out the fire",
+        "prompt": "Put the plates in the car",
         "hold": 3
        }
       ]
@@ -153007,7 +153008,7 @@
     "type": "interact",
     "key": "hattie",
     "prompt": "Buy a month of groceries, loudly",
-    "objective": "Buy food for a month, and let Hattie Yoder, the shopkeeper, recognise you",
+    "objective": "Buy food for a month, and let Hattie Yoder, the shopkeeper, recognize you",
     "hold": 0,
     "spawn": [
      {
@@ -153281,7 +153282,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Travelling man",
+      "name": "Traveling man",
       "essential": true
      }
     ]
@@ -153725,7 +153726,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Mrs. Priddy is not wearing her glasses, and she does not recognise Bonnie from the newspapers.",
+    "prompt": "Mrs. Priddy is not wearing her glasses, and she does not recognize Bonnie from the newspapers.",
     "options": [
      {
       "id": "tell",
@@ -153886,7 +153887,8 @@
       "clyde",
       "I'm going to sleep for an hour. Wake me if somebody comes."
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "cutscene",
@@ -154972,7 +154974,8 @@
       "faction": "civilian",
       "essential": true
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "choice",
@@ -155610,14 +155613,14 @@
     "objective": "Get breakfast for four at the Sixty-Six Diner",
     "friends": [
      {
-      "task": "Look at the chief's wound",
+      "task": "Look after the chief",
       "steps": [
        {
         "at": {
          "spawn": "boyle"
         },
-        "prompt": "Clean the wound",
-        "hold": 4
+        "prompt": "Bring him a cup of coffee",
+        "hold": 2
        }
       ],
       "onDone": {
@@ -155924,7 +155927,7 @@
    {
     "type": "goto",
     "at": "west_dallas_scrap",
-    "objective": "Drive to Tully's scrapyard for new number plates",
+    "objective": "Drive to Tully's scrapyard for new license plates",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true,
@@ -155943,7 +155946,7 @@
     "type": "interact",
     "key": "tully",
     "prompt": "Trade plates",
-    "objective": "Tully has number plates from Arkansas. Put them on the car",
+    "objective": "Tully has license plates from Arkansas. Put them on the car",
     "hold": 0,
     "spawn": [
      {
@@ -156701,14 +156704,14 @@
       }
      },
      {
-      "task": "Dance with Billie",
+      "task": "Sit with Billie",
       "steps": [
        {
         "at": {
          "spawn": "billie"
         },
-        "prompt": "Dance with Billie",
-        "hold": 5
+        "prompt": "Ask Billie how she is",
+        "hold": 3
        }
       ],
       "party": 3
@@ -157013,22 +157016,19 @@
     "hold": 0,
     "friends": [
      {
-      "task": "Sit with your father",
+      "task": "Leave the women alone, and walk to the road",
       "steps": [
        {
         "at": {
-         "spawn": "henry_b"
+         "x": -828,
+         "z": 1437.7,
+         "snap": "road"
         },
-        "prompt": "Sit with your father",
+        "prompt": "Look for headlights",
         "hold": 5
        }
       ],
-      "who": "clyde",
-      "onDone": {
-       "opinions": {
-        "henry_barrow": 3
-       }
-      }
+      "who": "clyde"
      },
      {
       "task": "Pack up the supper",
@@ -157290,7 +157290,7 @@
   "medals": [
    {
     "id": "ghost",
-    "text": "Do not let anybody recognise the tan Ford",
+    "text": "Do not let anybody recognize the tan Ford",
     "test": "stealth"
    },
    {
@@ -158205,7 +158205,29 @@
         "prompt": "Ask Rosa who is staying there",
         "hold": 2
        }
-      ]
+      ],
+      "not": "clyde"
+     },
+     {
+      "task": "You are across the street. Buy brass screws for the shelf",
+      "steps": [
+       {
+        "at": {
+         "x": 1528,
+         "z": 1471,
+         "indoor": true,
+         "ref": [
+          "in",
+          "gibsland_store",
+          2,
+          -2
+         ]
+        },
+        "prompt": "Choose the screws",
+        "hold": 4
+       }
+      ],
+      "who": "clyde"
      }
     ]
    },
@@ -159403,7 +159425,8 @@
        "spawn": "ava_n"
       }
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "choice",
@@ -163187,7 +163210,7 @@
   "history": "This chapter is invented. The real Bonnie Parker and Clyde Barrow drove down this road themselves on 23 May 1934. At about a quarter past nine in the morning six officers fired at the car, and both of them died there.",
   "blurb": "It is Wednesday. People must see Bonnie and Clyde at breakfast one last time. Then the car rolls into the trap with two straw dolls in it.",
   "setup": {
-   "hour": 6.5,
+   "hour": 3,
    "weather": "fog",
    "heat": 0,
    "character": "bonnie",
@@ -164971,7 +164994,7 @@
       "detected": true
      }
     ],
-    "failMessage": "Somebody has recognised the way you walk.",
+    "failMessage": "Somebody has recognized the way you walk.",
     "spawn": [
      {
       "key": "st_det",
@@ -165143,7 +165166,7 @@
     "timeLimit": 80,
     "checkpoint": true,
     "objective": "Walk into the street among the people. Hamer is looking for two people who hurry away, and for a woman who limps. Walk calmly past the house",
-    "failMessage": "Hamer has recognised you, and he is getting out of his car.",
+    "failMessage": "Hamer has recognized you, and he is getting out of his car.",
     "spawn": [
      {
       "key": "hamer",
@@ -165876,7 +165899,7 @@
       ]
      },
      {
-      "task": "Wash the cups",
+      "task": "Cut the bread",
       "steps": [
        {
         "at": {
@@ -165890,7 +165913,7 @@
           -4
          ]
         },
-        "prompt": "Wash the cups",
+        "prompt": "Cut the bread",
         "hold": 3
        }
       ],
@@ -166305,7 +166328,7 @@
     "music": "romance",
     "friends": [
      {
-      "task": "Put the chairs up and lock the door",
+      "task": "Put the chairs in their places, and leave the two of them alone",
       "steps": [
        {
         "at": {
@@ -166319,25 +166342,26 @@
           2
          ]
         },
-        "prompt": "Put up the chairs",
+        "prompt": "Move the chairs",
         "hold": 3
        },
        {
         "at": {
-         "x": 330,
-         "z": -236,
+         "x": 333,
+         "z": -237,
          "indoor": true,
          "ref": [
           "in",
           "state_line_store",
-          0,
-          4
+          -3,
+          3
          ]
         },
-        "prompt": "Lock the door",
-        "hold": 1.5
+        "prompt": "Clear the table by the window",
+        "hold": 2
        }
-      ]
+      ],
+      "not": "clyde"
      }
     ]
    },

@@ -60,7 +60,7 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    blanche: It was standing there when we came, Mr. Tuttle. We don't know whose it is.`)]],[talk(`tuttle: I've got it! Just the two of you, and the empty town behind you. It's a very good picture.`)]),jump('farewell'),
   label('flash'),talk(`clyde: Shall I hold that lamp for you, Mr. Tuttle?
    tuttle: Yes, please, young man! Hold it as high as you can!`,{with:'tuttle'}),
-  use('@clyde_ford','Take off the brake of the Ford','Your Ford is in the picture, and its number plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes',{hold:4,timeLimit:26,music:'tension',onFail:{flags:{st_plate_noted:true}},say:`tuttle: Eight, nine... Did something move behind that wall?
+  use('@clyde_ford','Take off the brake of the Ford','Your Ford is in the picture, and its license plate can be read. While Mr. Tuttle counts to ten under the cloth, roll it behind the wall, and be back with the lamp before he finishes',{hold:4,timeLimit:26,music:'tension',onFail:{flags:{st_plate_noted:true}},say:`tuttle: Eight, nine... Did something move behind that wall?
    clyde: I didn't see anything, sir.`}),
   ...branch([['st_plate_noted',talk(`tuttle: And ten! Oh dear. You moved the lamp, young man. Your arm is in the picture, and there's a car as well.
    tuttle: And that was my last plate. We'll have to print this one.`)]],[talk(`tuttle: And ten! That's a very good picture. You held the lamp very still, young man.`)]),
@@ -305,7 +305,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   go('dallas_boxing','Deliver the newspapers. Clyde is waiting for you behind the boxing gym',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'news_truck'}]}),
   cut('',[shot('@clyde',[1.1,1.5,1.8],'@clyde',6,`clyde: Did they promise to write that you don't smoke cigars?
     bonnie: The reporter did. We'll see if her editor prints it.`,{near:'dallas_boxing',fov:32})],{music:'romance',place:[act('clyde',F('dallas_boxing',4,6),'bonnie')]})],
- rewards:{money:0,sympathy:2,fame:15,items:{},unlock:{flags:{st_famous:true}}},medals:[{id:'phantom',text:'Do not be recognised',test:'stealth'},{id:'gentle',text:'Harm nobody',test:'noKills'}],
+ rewards:{money:0,sympathy:2,fame:15,items:{},unlock:{flags:{st_famous:true}}},medals:[{id:'phantom',text:'Do not be recognized',test:'stealth'},{id:'gentle',text:'Harm nobody',test:'noKills'}],
  news:{headline:'"I DO NOT SMOKE CIGARS"',body:'Bonnie Parker came to this newspaper on Monday night to correct a mistake. She says she does not smoke cigars, and that the picture was a joke.'}}),
 
 mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_developed',{

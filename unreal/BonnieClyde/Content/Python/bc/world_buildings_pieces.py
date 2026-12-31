@@ -1060,7 +1060,7 @@ def roof_clutter(o, z):
             back = 3.6 if spec.get('gable') else 0.4
             o.kit(n, hd - back, 0, z)
             if cat.has('flag_48'):
-                o.rows.append(dict(m='art:flag_48', x=hd - back, y=0, z=z, yaw=90 if b.yaw % 180 < 45 or b.yaw % 180 > 135 else 0, pitch=0.0, roll=0.0, s=(1, 1, 1), c=None, layer='shell', g=None, shadow=True))
+                o.rows.append(dict(m='art:flag_48', x=hd - back, y=0, z=z, yaw=90 if o.b.yaw % 180 < 45 or o.b.yaw % 180 > 135 else 0, pitch=0.0, roll=0.0, s=(1, 1, 1), c=None, layer='shell', g=None, shadow=True))
         else:
             o.box('metal_trim', hd + 0.56, -0.04, z, hd + 0.64, 0.04, z + 6.5, c=None)
 

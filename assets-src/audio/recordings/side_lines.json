@@ -1,7 +1,7 @@
 {
  "released": false,
  "lines": 2055,
- "characters": 152458,
+ "characters": 152459,
  "waiting": [],
  "people": {
   "opal_reeves": {
@@ -8695,7 +8695,7 @@
    "mission": "sm_robbery_paste",
    "title": "Paste",
    "voices": "clyde and bonnie",
-   "characters": 5849,
+   "characters": 5850,
    "lines": [
     {
      "file": "vo_aa2f4b73.wav",
@@ -9216,9 +9216,9 @@
      "person": "sol_adler"
     },
     {
-     "file": "vo_e1c7e0e7.wav",
+     "file": "vo_9f96620a.wav",
      "who": "sol",
-     "text": "Yes, this is Miriam's clasp. One of the birds has lost its eye.",
+     "text": "Yes, this is Miriam's clasp. One of the birds is missing an eye.",
      "scene": "Paste",
      "person": "sol_adler"
     },

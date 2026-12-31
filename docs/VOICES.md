@@ -344,7 +344,7 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_gang_letter` | Clyde | She only has the one pair. |
 | `sm_gang_letter` | Cumie Barrow | They open all the mail in a jail. If the sheriff reads that, he'll know who was with her at the store. Then he'll read it to the jury. |
 | `sm_gang_letter` | Clyde | So I can't mail it. |
-| `sm_gang_letter` | Cumie Barrow | No. Emma goes to see her on Sundays. But I don't think that she wants to talk to you. |
+| `sm_gang_letter` | Cumie Barrow | No. Emma goes to see her on Sundays. But I don't think she wants to talk to you. |
 | `sm_gang_letter` | Clyde | I'll ask her. |
 | `sm_gang_letter` | Emma Parker | You have some nerve to come to this door. |
 | `sm_gang_letter` | Clyde | Yes, ma'am. Would you give her this on Sunday, Mrs. Parker? |
@@ -383,7 +383,7 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_gang_wheel` | Clyde | This is for her. For a lawyer. |
 | `sm_gang_wheel` | Emma Parker | Is it stolen? |
 | `sm_gang_wheel` | Clyde | Yes, ma'am. |
-| `sm_gang_wheel` | Emma Parker | Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand before a jury in slippers. |
+| `sm_gang_wheel` | Emma Parker | Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand in front of a jury in slippers. |
 | `sm_gang_wheel` | Clyde | She likes red ones. |
 | `sm_gang_wheel` | Emma Parker | They'll be brown, Clyde. |
 | `sm_gang_wheel` | Clyde | Good night, Mrs. Parker. |
@@ -404,14 +404,14 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_gang_third_floor` | A guard inside | Some drunk, Parker. Go to sleep. |
 | `sm_gang_third_floor` | Clyde | There isn't any way in. There never was one. |
 | `sm_gang_third_floor` | Clyde | Good night, honey. |
-| `sm_law_file` | Mabel Dunning | Close the door, dear. I'm going to do something that I've never done in thirty years. I'm going to repeat what I heard on the line. |
+| `sm_law_file` | Mabel Dunning | Close the door, dear. I'm going to do something I've never done in thirty years. I'm going to repeat what I heard on the line. |
 | `sm_law_file` | Clyde | What did you hear? |
 | `sm_law_file` | Mabel Dunning | Every night a man at Police Headquarters calls the other towns and reads to them from a file. It's a file on you. |
 | `sm_law_file` | Bonnie | What does it say? |
-| `sm_law_file` | Mabel Dunning | I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he drove the wrong car. He had two children with him, and they nearly shot him. |
+| `sm_law_file` | Mabel Dunning | I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he was driving the wrong kind of car. He had two children with him, and they nearly shot him. |
 | `sm_law_file` | Clyde | And you want us to correct it? |
 | `sm_law_file` | whoever is there | And you want me to correct it? |
-| `sm_law_file` | Mabel Dunning | I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file lies in the room behind him. |
+| `sm_law_file` | Mabel Dunning | I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file's in the room behind him. |
 | `sm_law_file` | Night officer | "The... sus... pect..." Where is the P? Who has moved the P? |
 | `sm_law_file` | Bonnie | You're putting it all back? |
 | `sm_law_file` | Clyde | I only wanted to know. |
@@ -420,9 +420,9 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_law_file` | Clyde | Then he reads them the same half page every night. |
 | `sm_law_file` | Bonnie | They'll miss that page. |
 | `sm_law_file` | Clyde | Tomorrow or the day after. Then they'll have to ask everybody who had a copy. |
-| `sm_law_file` | Clyde | Now they'll look for a car that we've never driven. |
-| `sm_law_file` | whoever is there | Now they'll look for a car that I've never driven. |
-| `sm_law_file` | Bonnie | I hope that nobody drives one like it. |
+| `sm_law_file` | Clyde | Now they'll look for a car we've never driven. |
+| `sm_law_file` | whoever is there | Now they'll look for a car I've never driven. |
+| `sm_law_file` | Bonnie | I hope nobody drives one like it. |
 | `sm_law_file` | Clyde | By breakfast they'll all be driving to the wrong town. |
 | `sm_law_file` | Bonnie | And whoever looks like us there will have a bad day. |
 | `sm_law_file` | whoever is there | And whoever looks like me there will have a bad day. |
@@ -436,7 +436,7 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_law_file` | Mabel Dunning | Well? Did you find the mistakes? |
 | `sm_law_file` | Bonnie | Yes. Captain Teller was putting in a new one while we stood there. |
 | `sm_law_file` | whoever is there | Yes. Captain Teller was putting in a new one while I stood there. |
-| `sm_law_file` | Mabel Dunning | And you left it all as it was? |
+| `sm_law_file` | Mabel Dunning | And you left it all the way it was? |
 | `sm_law_file` | Clyde | Yes, ma'am. If I change it, they stop somebody else. |
 | `sm_law_file` | Mabel Dunning | Then you're better than your file, dear. When I hear your names on the line again, I'll have some trouble with the connection. |
 | `sm_law_file` | Mabel Dunning | You took a page. They'll call the other towns tomorrow and ask for it. |

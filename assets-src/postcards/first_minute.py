@@ -34,14 +34,14 @@ def bank():
 
 def street(S, T, sun, haze):
     """Main Street, +X is east. The bank stands on the north side; its fronts look south."""
-    w = row(T, S, [A.joplin_drugs(), bank(), A.joplin_white(), A.dallas_hardware()]); A.walk(S, -3, w + 3, road='dirt', slot='concrete'); earth((.42, .31, .20), -.17); S.light(sun, haze=haze)
+    w = row(T, S, [A.joplin_drugs(), bank(), A.joplin_white(), A.dallas_hardware()]); A.walk(S, -3, w + 3, road='dirt', slot='concrete'); earth((.42, .31, .20), -.10); S.light(sun, haze=haze)
     across(T, [A.joplin_white(), A.joplin_drugs(), A.dallas_dry_goods(), A.joplin_white()], 4, -18.5); trees(['tree_pecan_mature', 'tree_live_oak_mature'], [(-9, 8), (w + 10, 6)]); belt(['tree_pecan_mature', 'tree_live_oak_mature'], -14, w + 14, w + 46, 7, 22)
-    for n, x, y, t in (('ford_v8_b400', 21, -5.9, 84), ('truck_flatbed', 30, -6., 88), ('ford_model_t', 27, -15.6, -86)): put('vehicles/' + n, x, y, t, -.15)
+    for n, x, y, t in (('ford_v8_b400', 21, -5.9, 84), ('truck_flatbed', 30, -6., 88), ('ford_model_t', 27, -15.6, -86)): put('vehicles/' + n, x, y, t, -.12)
     return w
 
 
 def title(S, T):
-    street(S, T, (7, 58), 1.6); put('vehicles/ford_model_a', 13, -13.2, -90, -.15); person(KEEPER, 'stand', 9.5, -17.6, 20)
+    street(S, T, (7, 58), 1.6); put('vehicles/ford_model_a', 13, -13.2, -90, -.12); person(KEEPER, 'stand', 9.5, -17.6, 20)
     return (-7, -11.2, 1.5), (13, -14.9, 1.35), 44
 
 def town(S, T):
@@ -58,4 +58,4 @@ if __name__ == '__main__':
     for f in K.CARDS:
         if want and f.__name__ not in want: continue
         K._models.clear(); t = time.time(); S, T = A.scene('first_' + f.__name__); eye, look, lens = f(S, T)
-        S.shot('first_' + f.__name__, eye, look, lens, (576, 374) if quick else (1152, 748), 10 if quick else 24); print(f.__name__, round(time.time() - t), 's', flush=True)
+        S.shot('first_' + f.__name__, eye, look, lens, (576, 374) if quick else (1152, 748), 10 if quick else 24, 1.75 if f is title else .75); print(f.__name__, round(time.time() - t), 's', flush=True)

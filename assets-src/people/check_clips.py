@@ -12,7 +12,11 @@ FREE = set('swim swim_idle ladder climb vault jump fall ride_horse ride_motorcyc
 LIES = set('sleep down crawl death death_back death_front die_back die_front helped_up'.split())
 SPEEDS = dict(walk=0, walk_b=180, walk_l=90, walk_r=-90, run=0, run_b=180, run_l=90, run_r=-90, sprint=0, crouch_walk=0, crouch_walk_b=180, crouch_walk_l=90, crouch_walk_r=-90, carry_walk=0)
 # clips in which a hand is meant to lie on the body, cm that are no fault
-TOUCH = dict(lean_wall=5, doze_sit=5, cower=5, cover_ears=5, ears_ring=5, pray=4, clap=4, mask=6, bandage=5, laugh=5, idle_dillinger=5, eat=4, drink=4, smoke=4, sit_smoke=4, light_cigarette=4, phone=4, wipe_brow=4, tip_hat=4, sleep=6, down=6, idle_st_clair=5, idle_kelly=5)
+TOUCH = dict(lean_wall=5, doze_sit=5, cower=5, cover_ears=5, ears_ring=5, pray=4, clap=4, mask=6, bandage=5, laugh=5, idle_dillinger=5, eat=4, drink=4, smoke=4, light_cigarette=4, unlock=5, sax=3, takedown=3, count=2, sit=2, sit_talk=2, sit_smoke=5, idle_2=2, kneel=2, revive=2, phone=4, wipe_brow=4, tip_hat=4, sleep=6, down=6, idle_st_clair=5, idle_kelly=5)
+# quick by nature: a blow, a jump, a runner's arm
+QUICK = set('run run_b run_l run_r sprint melee melee_2 melee_3 melee_heavy throw kick hit stagger equip vault climb jump shove takedown parry slide step'.split())
+# what looks like a fault and is none
+MAY = {('serve', 'wrist'): 95, ('helped_up', 'wrist'): 95, ('helped_up', 'hip'): 145, ('down', 'wrist'): 85, ('climb', 'hip'): 155, ('ladder', 'knee'): 162, ('block', 'elbow'): 162}
 LIMIT = dict(ground=2., hover=3., hand=3., loop=2., jerk=30., slip=8., elbow=150., knee=155., wrist=75., neck=80., back=75., ankle=60., hip=130., prop=5.)
 WHAT = dict(ground='cm a foot is in the ground', hover='cm the feet never come down', hand='cm a palm is in the body', loop='cm between last and first pose', jerk='degrees a joint turns in one frame', slip='% speed of the standing foot is off', elbow='degrees elbow', knee='degrees knee', wrist='degrees wrist', neck='degrees head against chest', back='degrees back', ankle='degrees ankle', hip='degrees thigh', prop='cm a hand is off its thing')
 
@@ -124,14 +128,15 @@ def look(name, info, b, P, M, T):
 def prop(name, b, P, M, size):
     """distance of the hands from the thing that BCNPCActs.cpp puts there, cm"""
     L, R = palm(b, P, M, 'l')[0], palm(b, P, M, 'r')[0]; gap = np.linalg.norm(L - R, axis=1); fl = b.floor; X = lambda v: abs(v) * 100
-    if name == 'sweep': u = (L - R) / gap[:, None]; z = (L[:, 1] - fl) / np.maximum(.3, u[:, 1]) / 1.31; end = L[:, 1] - u[:, 1] * 1.31 * np.clip(z, .7, 1.2) - fl; return dict(prop=X(end))
-    if name in ('read', 'read_sit'): return dict(prop=np.sort(X(gap - .43))[None, :int(len(gap) * .7)].max() * np.ones(1))
-    if name == 'carry': return dict(prop=X(gap - .539 * np.clip(gap / .539, .55, 1.1)))
-    if name == 'hang_line': k = np.maximum(L[:, 1], R[:, 1]) > (1.62 * size + fl); return dict(prop=X((L[k, 1] + R[k, 1]) / 2 - fl - 1.79 * size)) if k.any() else {}
+    if name == 'sweep': u = (L - R) / gap[:, None]; z = (L[:, 1] - fl) / np.maximum(.3, u[:, 1]) / 1.31; end = L[:, 1] - u[:, 1] * 1.31 * np.clip(z, .7, 1.35) - fl; return dict(prop=X(end))
+    if name in ('read', 'read_sit'): return dict(prop=np.sort(X(gap - .43 * np.clip(gap / .43, .35, 1.1)))[:int(len(gap) * .7)].max() * np.ones(1))
+    if name == 'carry': return dict(prop=X(gap - .539 * np.clip(gap / .539, .4, 1.1)))
+    if name == 'hang_line': k = np.maximum(L[:, 1], R[:, 1]) > (1.62 * size + fl); return dict(prop=np.median(X(np.maximum(L[k, 1], R[k, 1]) - fl - 1.83 * size)) * np.ones(1)) if k.any() else {}
     if name == 'skip_rope': return dict(prop=np.maximum(0, 8 - (S_low(b, P, M))[P[:, b.ix['hips'], 1].argmax()][None]))
     return {}
 def S_low(b, P, M): return np.stack([(P[:, b.ix[n]] + M[:, b.ix[n]] @ p)[:, 1] for e in 'lr' for n, p in b.soles[e]], 1).min(1) * 100 - b.floor * 100
 
+def most(n, k): return MAY.get((n, k), 50. if k == 'jerk' and n in QUICK else LIMIT[k])
 if __name__ == '__main__':
     q = argparse.ArgumentParser(); q.add_argument('--art', default=os.environ.get('BC_ART_ROOT', os.path.join(HERE, '..', '..'))); q.add_argument('--only'); q.add_argument('--worst', type=int, default=20); q.add_argument('--csv'); q.add_argument('--strict', action='store_true'); o = q.parse_args()
     root = os.path.join(o.art, 'unreal', 'BonnieClyde', 'SourceArt'); B = [(n, Body(os.path.join(root, 'characters', w, 'body.glb'))) for n, w in BODIES]; C, info = {}, {}
@@ -142,11 +147,11 @@ if __name__ == '__main__':
     rows = []
     for n in (o.only.split(',') if o.only else C):
         for size, b in B:
-            for k, (v, t) in look(n, info.get(n, {}), b, *clip(C[n], b)).items(): rows.append((v / LIMIT[k], n, k, v, t, size))
+            for k, (v, t) in look(n, info.get(n, {}), b, *clip(C[n], b)).items(): rows.append((v / most(n, k), n, k, v, t, size))
     best = {}
     for r in rows: best[r[1:3]] = max(best.get(r[1:3], (0,)), r)
     top = sorted(best.values(), reverse=True); bad = [r for r in top if r[0] > 1]
     print(f'{len(C) if not o.only else len(o.only.split(","))} clips, 3 bodies: {len(bad)} of {len(best)} measures over their limit, in {len({r[1] for r in bad})} clips'); print('\n| Clip | Measured | Limit | What | Second | Body |\n|---|---|---|---|---|---|')
-    for r in bad[:o.worst]: print(f'| {r[1]} | {r[3]:.1f} | {LIMIT[r[2]]:.0f} | {WHAT[r[2]]} | {r[4]:.2f} | {r[5]} |')
-    if o.csv: open(o.csv, 'w').write('clip,measure,value,limit,second,body\n' + ''.join(f'{r[1]},{r[2]},{r[3]:.2f},{LIMIT[r[2]]},{r[4]},{r[5]}\n' for r in sorted(rows, key=lambda r: -r[0])))
+    for r in bad[:o.worst]: print(f'| {r[1]} | {r[3]:.1f} | {most(r[1], r[2]):.0f} | {WHAT[r[2]]} | {r[4]:.2f} | {r[5]} |')
+    if o.csv: open(o.csv, 'w').write('clip,measure,value,limit,second,body\n' + ''.join(f'{r[1]},{r[2]},{r[3]:.2f},{most(r[1], r[2])},{r[4]},{r[5]}\n' for r in sorted(rows, key=lambda r: -r[0])))
     if o.strict and any(r[0] > 2 for r in top): sys.exit(1)

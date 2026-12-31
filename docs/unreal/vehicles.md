@@ -58,7 +58,7 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 
 **Per client, estimate**: a car driven by a player 1.4 KB/s, by the computer 0.7 KB/s, parked 0, a train under 0.05 KB/s. Five player cars and 30 others near: about 28 KB/s down. Driving: 1.6 KB/s up.
 
-**The car you used last** has a marker on the map (`UBCVehicleUserComponent::GetUIMarkers`, kind `car`), only on the machine of whoever sat in it: after a cell, a doctor or a walk nobody searches for it. A wreck has none. A car that has been taken away keeps it until they stand at the place and see that it is gone. Not kept in a save. Not compiled.
+**The car you used last** has a marker on the map (`UBCVehicleUserComponent::GetUIMarkers`, kind `car`), only on the machine of whoever sat in it: after a cell, a doctor or a walk nobody searches for it. A wreck has none. A car that has been taken away keeps it until they stand at the place and see that it is gone. After loading the server tells each player where the car stands that they drove last (`LastDriver` in the record); of several the nearest. Not compiled.
 
 ## Tuning
 - Per model: the table in `BCVehicleSpecs.cpp`. Torque 1 is the 65 hp Ford V8. Top speed fixes the final gear.

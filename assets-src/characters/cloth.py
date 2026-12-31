@@ -176,7 +176,9 @@ def clear(Y, L, body, under, gap=.0035, rounds=3, far=.055, cap=.022):
         for u, UN in under:
             O = Y[i] + n[i] * far; h, g, uv = u.ray(O, -n[i], far + .05); hit = g >= 0; m = (UN[u.T[np.maximum(g, 0)]].mean(1) * n[i]).sum(1) > .15; need[i] = np.maximum(need[i], np.where(hit & m, far - h + gap, 0))
         need = np.minimum(need, cap); q = need.copy()
-        for _ in range(16): q = np.maximum(L @ q, need)
+        co = L.tocoo()
+        for _ in range(9): g_ = np.zeros(len(q)); np.maximum.at(g_, co.row, q[co.col]); q = np.maximum(q, g_ * .84) # a lifted edge fades out over a hand's breadth instead of making a step
+        for _ in range(3): q = np.maximum(L @ q, need)
         for _ in range(2): q = np.maximum(L @ q, need * .97)
         Y = Y + n * q[:, None]
         if need.max() < .001: break

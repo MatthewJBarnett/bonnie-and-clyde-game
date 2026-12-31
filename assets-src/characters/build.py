@@ -3,11 +3,12 @@
     python assets-src/characters/build.py <id> [<id> ..] [size]     only these: farmer, police_3, moses_tate ..
     python assets-src/characters/build.py list
 size = picture size of clothes (heads get twice that): 1024 to look at, 2048 for the game. BC_THREADS = people at a time (0 = one per core).
+BC_PEOPLE_OUT = another folder in SourceArt to write to, such as characters_next; the clips are left alone then.
 Writes unreal/BonnieClyde/SourceArt/characters/<id>/body.glb and two lighter levels, SourceArt/characters_lod/<id>/lod1.glb lod2.glb"""
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wear import *; import story; from glb import Glb
-OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', 'characters'); VARIANTS = dict(man_town=6, woman_town=6, worker=5, farmer=5, woman_country=5, police=6, deputy=4, guard=3, gangster=4, waitress=3, banker=3, hobo=3, drifter=3, miner=4, boy=3, girl=3)
+OUT = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt', os.environ.get('BC_PEOPLE_OUT', 'characters')); VARIANTS = dict(man_town=6, woman_town=6, worker=5, farmer=5, woman_country=5, police=6, deputy=4, guard=3, gangster=4, waitress=3, banker=3, hobo=3, drifter=3, miner=4, boy=3, girl=3)
 def ids():
     o = []
     for p in story.PRESETS:
@@ -40,7 +41,7 @@ def _care(node, mat, P, eyes):
     m = (eyes[0] + eyes[1]) / 2 + A(0, -.02, -.068); d = np.minimum(np.minimum(np.linalg.norm(P - eyes[0], axis=1), np.linalg.norm(P - eyes[1], axis=1)), np.linalg.norm(P - m, axis=1)); return 1 + 30 * np.exp(-(d / .028) ** 2)
 def write(i, size=1024, d=None):
     import lod
-    t = time.time(); D = d or describe(i); ps = outfit(D, size); p = D['person']; g = {}; sizes = {}; rim = p.co[head().ids[head().rim]]; eyes = [eye_place(p, 1)[0], eye_place(p, -1)[0]]
+    t = time.time(); D = d or describe(i); D['fine'] = size >= 1024; ps = outfit(D, size); p = D['person']; g = {}; sizes = {}; rim = p.co[head().ids[head().rim]]; eyes = [eye_place(p, 1)[0], eye_place(p, -1)[0]]
     for q in ps: n = q['name']; k = n if n.startswith(('outfit', 'body')) else 'hair' if n in ('hair', 'beard') else 'head'; g.setdefault(k, []).append(q)
     ready = {}
     for k, qs in g.items():
@@ -84,4 +85,4 @@ if __name__ == '__main__':
         with mp.get_context('spawn').Pool(min(n, len(jobs)), maxtasksperchild=12) as pool: rows = list(pool.imap_unordered(one, jobs))
     else: rows = [one(j) for j in jobs]
     catalog(rows); bad = [r['id'] for r in rows if r.get('failed')]; print('done', len(rows) - len(bad), 'failed', bad)
-    if a == ['all']: import clips; clips.main()
+    if a == ['all'] and 'BC_PEOPLE_OUT' not in os.environ: import clips; clips.main()

@@ -351,6 +351,14 @@ void ABCMissionRun::OpenStage(int32 Index)
 			OrderPath(*Slot, { Move.Value }, 1.4f, false);
 		}
 	}
+	if (Stage.bFriends)
+	{
+		OpenFriends(Index);
+	}
+	else if (Stage.Teleport.IsSet())
+	{
+		OpenFriends(INDEX_NONE);
+	}
 	TrainOrders(Stage);
 	if (Stage.Heat >= 0.f)
 	{
@@ -811,6 +819,7 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		}
 		return;
 	}
+	TickFriends();
 	const bool bTaskDone = TickTask(*Stage, DeltaSeconds);
 	if (bStageLost)
 	{
@@ -1394,6 +1403,7 @@ void ABCMissionRun::TakeCheckpoint(int32 Index)
 	Checkpoint.TakenWeapons = TakenWeapons;
 	Checkpoint.TakenEquipped = TakenEquipped;
 	Checkpoint.Star = Star;
+	Checkpoint.FriendStage = FriendStage;
 	Checkpoint.Doors = DoorOrders;
 	Checkpoint.bRobbed = bRobbed;
 	for (const APlayerState* Player : Members)
@@ -1520,6 +1530,7 @@ void ABCMissionRun::Restore()
 	Grade = Checkpoint.Grade;
 	AllDownFor = 0.f;
 	Slots = Checkpoint.Slots;
+	OpenFriends(Checkpoint.FriendStage);
 	Result = FBCMissionResult();
 	OnRep_Music();
 
@@ -1792,6 +1803,10 @@ bool ABCMissionRun::AddMember(APlayerState* Player)
 		return false;
 	}
 	Members.Add(Player);
+	if (Scene.Serial != 0)
+	{
+		LateViewers.AddUnique(TWeakObjectPtr<APlayerState>(Player));
+	}
 	if (const ABCPlayerState* Member = Cast<ABCPlayerState>(Player))
 	{
 		LostMembers.Remove(Member->CastId);

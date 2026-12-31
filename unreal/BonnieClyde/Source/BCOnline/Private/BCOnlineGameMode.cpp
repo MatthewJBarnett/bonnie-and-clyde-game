@@ -270,8 +270,9 @@ void ABCOnlineGameMode::ParkTestCars()
 			return;
 		}
 	}
-	if (!Already.IsEmpty())
+	if (!Already.IsEmpty() || !Game.Sections.IsEmpty())
 	{
+		// A saved game has its own cars, and they come when somebody is near. Three new ones each time it is opened would fill the street.
 		return;
 	}
 	const FVector Middle = Begin.GetLocation();
@@ -1418,6 +1419,7 @@ const FBCWorldSave& ABCOnlineGameMode::CaptureAll(bool bModules)
 	}
 	Game.Sections.FindOrAdd(BCSave::MapSection).Text = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
 	Game.Sections.FindOrAdd(BCSave::KindSection).Text = BCTestMap::IsTownGame(GetWorld()) ? TEXT("town") : TEXT("full");
+	Game.Sections.FindOrAdd(BCSave::AccessSection).Text = FString::FromInt(static_cast<int32>(Access));
 	Game.Title = BCSave::Describe(GetWorld());
 	Game.SavedAt = FDateTime::UtcNow().ToUnixTimestamp();
 	Game.Seconds += FMath::Max(0.0, Now() - LastCapture);

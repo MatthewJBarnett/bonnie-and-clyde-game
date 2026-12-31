@@ -50,6 +50,12 @@ namespace BCNextCheck
 		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CheckNext"));
 	}
 
+	/** A game of our own is open. Played alone it counts as offline, like the world behind the first page; only a game that was started listens. */
+	bool IsOpen(const UBCOnlineServiceBase& Online, const UWorld& Here)
+	{
+		return Online.GetState() == EBCOnlineState::Hosting || (Online.GetState() == EBCOnlineState::Offline && Here.GetNetMode() == NM_ListenServer);
+	}
+
 	bool HasWords(const TSharedRef<SWidget>& From, const TCHAR* Words, int32 Depth)
 	{
 		if (From->GetTypeAsString() == TEXT("STextBlock") && StaticCastSharedRef<STextBlock>(From)->GetText().ToString().Contains(Words))
@@ -280,7 +286,7 @@ bool FBCNextCheck::IsReady()
 	{
 		return false;
 	}
-	if (Online->GetState() != EBCOnlineState::Hosting)
+	if (!BCNextCheck::IsOpen(*Online, *World()))
 	{
 		if (Now - AskedAt > 90.0)
 		{
@@ -367,7 +373,7 @@ FBCNextCheck::EResult FBCNextCheck::NewGame()
 	}
 	else if (Part == 2)
 	{
-		if (World() != OldWorld.Get() && Online->GetState() == EBCOnlineState::Hosting && Me())
+		if (World() != OldWorld.Get() && BCNextCheck::IsOpen(*Online, *World()) && Me())
 		{
 			Note = TEXT("the world is open, but no page to choose a character");
 			Next();
@@ -394,7 +400,7 @@ FBCNextCheck::EResult FBCNextCheck::Opening()
 {
 	const UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(World());
 	const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World());
-	if (Part == 0 && Online && Online->GetState() != EBCOnlineState::Hosting)
+	if (Part == 0 && Online && !BCNextCheck::IsOpen(*Online, *World()))
 	{
 		// After a crash: a new game, or there is no opening.
 		IsReady();
@@ -888,7 +894,7 @@ FBCNextCheck::EResult FBCNextCheck::Load()
 		Online->StartGame(Games[0].Id, EBCJoinAccess::Solo);
 		Next();
 	}
-	else if (World() != OldWorld.Get() && Online->GetState() == EBCOnlineState::Hosting && Me())
+	else if (World() != OldWorld.Get() && BCNextCheck::IsOpen(*Online, *World()) && Me())
 	{
 		if (Part == 1)
 		{

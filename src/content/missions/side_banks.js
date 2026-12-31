@@ -362,9 +362,9 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
       > any
       > dillinger: You want us to rob a bank for a letter?
       > st_clair: You want us to rob a bank for a letter?
-   lucille: Rob it for the money. I only ask you to bring me the letter from his desk when you do.
+   lucille: Rob it for the money. Just bring me the letter from his desk when you do.
    lucille: I'll tell you how to do it. Auguste is terrified of thunder. When it thunders, he hides in the vault, and he leaves the money drawers open.`,{with:'lucille',objective:'Hear what the postmistress wants',spawn:[who('lucille','Lucille Broussard','woman_town',I('gibsland_store',0,-2),'lucille_broussard')]}),
-  go(I(GIB,0,2),'Call at the Bienville Parish Bank',{onFoot:true,checkpoint:true,music:'town',spawn:[who('lemoine','Auguste Lemoine','banker',I(GIB,0,-3),'auguste_lemoine',{behavior:'work'})],
+  go(I(GIB,0,2),'Visit the Bienville Parish Bank',{onFoot:true,checkpoint:true,music:'town',spawn:[who('lemoine','Auguste Lemoine','banker',I(GIB,0,-3),'auguste_lemoine',{behavior:'work'})],
    say:`lemoine: Good afternoon. I am Auguste Lemoine. Please excuse me if I do not stand up.
     bonnie: What's that noise behind the wall?
       > any
@@ -405,7 +405,7 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
   go(R(GIB,-40),'Come back to Gibsland',{}),
   jump('g_way'),
   label('g_tin'),
-  use(B('gibsland_store',2,3),'Take the roofing tin','Fetch the tin from behind the Mercantile',{hold:2,say:`lucille: (through the window) Take the third sheet. It makes the most noise. I didn't see you.`}),
+  use(B('gibsland_store',2,3),'Take the roofing tin','Get the tin from behind the Mercantile',{hold:2,say:`lucille: (through the window) Take the third sheet. It makes the most noise. I didn't see you.`}),
   label('g_way'),
   pick('Dark clouds are coming from the west. How do you want to do it?',[
    ['storm','Rob the bank during the storm, while Mr. Lemoine hides in the vault','storm',{bk_gibsland_door:true}],
@@ -469,14 +469,14 @@ const gibsland={ id:'bk_gibsland', title:'Thunder', kind:'side', theme:'bank', g
     kern: (through the wall) Auguste? Are you being robbed?
     lemoine: No, Amos! I am lending these people money!
     kern: (through the wall) All right. Then keep the noise down.`,{heat:.5}),
-  use('@lemoine','Take the envelope','Take the five hundred dollars he has counted out',{hold:1.5,say:`lemoine: Will you write to me, and tell me how you are getting on?`,onDone:{money:500,opinions:{auguste_lemoine:15}}}),
+  use('@lemoine','Take the envelope','Take the five hundred dollars he has counted out',{hold:1.5,say:`lemoine: Will you write to me, and tell me how you are getting along?`,onDone:{money:500,opinions:{auguste_lemoine:15}}}),
   talk(`bonnie: We will. And we're going past the post office now, if you have a letter to send.
       > any
-   lemoine: I have. It is for Miss Broussard, the postmistress. I have written it eleven times, and I do not know which one is right. Would you take her this one?`,{with:'lemoine',objective:'Offer to post something for him'}),
+   lemoine: I have. It is for Miss Broussard, the postmistress. I have written it eleven times, and I do not know which one is right. Would you take her this one?`,{with:'lemoine',objective:'Offer to mail something for him'}),
   jump('g_stamp'),
 
   label('night'),
-  go(R(GIB,-45),'Wait up the road until the lamps go out',{inVehicle:true,hour:23.5,music:'tension',remove:['lemoine'],spawn:[who('kern','Sheriff Amos Kern','deputy',B(GIB,-6,-2),'amos_kern',{behavior:'scripted',faction:'police'})],say:`bonnie: Listen to the sheriff snoring through the wall. We only walk when he snores.
+  go(R(GIB,-45),'Wait up the road until the lights go out',{inVehicle:true,hour:23.5,music:'tension',remove:['lemoine'],spawn:[who('kern','Sheriff Amos Kern','deputy',B(GIB,-6,-2),'amos_kern',{behavior:'scripted',faction:'police'})],say:`bonnie: Listen to the sheriff snoring through the wall. We only walk when he snores.
       > any
     clyde: And when he stops, we stop.
       > any`}),
@@ -609,10 +609,10 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
       > any: We'll use it to find the car.`}),
   jump('b_way'),
   label('b_masks'),
-  use(I('boise_store',1,-2),'Take the goggles','Fetch goggles and wet cloths from Clem\'s shelf',{hold:2,say:`hattie: You can borrow those. I need them back for the threshing.`}),
+  use(I('boise_store',1,-2),'Take the goggles','Get goggles and wet cloths from Clem\'s shelf',{hold:2,say:`hattie: You can borrow those. I need them back for the threshing.`}),
   jump('b_way'),
   label('b_deputy'),
-  use(R(BOI,40,4),'Let the air out','See to the deputy\'s car',{hold:4,spawn:[parked('beecham_car','ford_police',BOI,40)],say:`clyde: Do two tires. He only has one spare.
+  use(R(BOI,40,4),'Let the air out','Take care of the deputy\'s car',{hold:4,spawn:[parked('beecham_car','ford_police',BOI,40)],say:`clyde: Do two tires. He only has one spare.
       > any`}),
   label('b_way'),
   pick('The dust storm will be here in ten minutes. How do you want to do it?',[
@@ -627,7 +627,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
       > any
       > kelly: I'm right here! You're standing on my foot!`}),
   st('hold_up',{key:'crane',objective:'Hold up Mr. Crane',failIf:[{dead:'crane'},{dead:'tuttle'}],say:`crane: At last! I mean, help! Thieves!
-    tuttle: Mr. Crane, why have you got your hands up? They haven't taken out their guns yet.`}),
+    tuttle: Mr. Crane, why do you have your hands up? They haven't taken out their guns yet.`}),
   jump('b_safe'),
   label('b_bond'),
   use('@crane','Present your card','Tell him you are from Lone Star Surety',{onFoot:true,hold:2,music:'tension',say:`bonnie: I'm Miss Harrow, and this is Mr. Coe. We're from Lone Star Surety, the company that insures your bank against robbery. Please excuse the masks.
@@ -659,7 +659,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
     clyde: We want what's in the vault, too.
       > any
     crane: The vault is broken. The dust got into the lock. You cannot open it, and nobody else can either.
-    crane: And one thing more. In the newspaper you will read that you took forty thousand dollars. Do not be surprised.`,onDone:{money:212,heat:1}}),
+    crane: One more thing. In the newspaper you will read that you took forty thousand dollars. Do not be surprised.`,onDone:{money:212,heat:1}}),
   jump('b_duster','bk_boise_door'),jump('b_count'),
   label('b_duster'),
   go(F(BOI,0,2),'Get out with the papers and the money',{onFoot:true,timeLimit:40,onFail:{money:-60},weather:'duststorm',music:'tension',spawn:[who('beecham','Deputy Lon Beecham','deputy',F(BOI,2,16),'lon_beecham',{behavior:'scripted',faction:'police',weapon:'revolver'})],say:`bonnie: Hold the bag shut! The wind's taking the papers!
@@ -667,7 +667,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
     clyde: I've got it! Hold on to me!
       > any`}),
   jump('b_ropeend','bb_rope'),
-  st('sneak',{at:F(BOI,-3,11),detectors:['beecham'],objective:'Somebody is out here with a lantern. Keep out of the light',failIf:[{detected:true}],failGoto:'b_met',say:`beecham: (somewhere) Silas? Is that you? I can't find the bank!
+  st('sneak',{at:F(BOI,-3,11),detectors:['beecham'],objective:'Somebody is out here with a lantern. Stay out of the light',failIf:[{detected:true}],failGoto:'b_met',say:`beecham: (somewhere) Silas? Is that you? I can't find the bank!
     clyde: (quietly) That's the deputy. Keep away from his lantern.
       > any`}),
   jump('b_count'),
@@ -682,7 +682,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
   label('b_met'),
   ...quiz('b_dep',12,'It is Deputy Beecham, with a lantern and a cloth over his face. He is right in front of you, and he cannot see who you are.',[
    ['hattie','"It\'s Hattie Yoder! Go indoors, Lon!"',true],['hand','Turn him around, and send him back along the rope',true],['gun','Take his gun',false]],
-   `beecham: Yes, Mrs. Yoder. You go home too. There are bank robbers about.
+   `beecham: Yes, Mrs. Yoder. You go home too. There are bank robbers around.
     bonnie: He's following the rope the wrong way. It goes to our car.
       > any
     clyde: Then we'll have to get there before he does.
@@ -702,7 +702,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
    bonnie: It's worse than that. Everybody in this county will believe we stole their savings.
       > any
       > floyd: It's worse than that. These are farmers like my own people, and they'll believe I stole their savings.
-      > blanche: It's worse than that. Everybody in this county will believe we stole their savings.`,{objective:'Work out what Mr. Crane is doing'}),
+      > blanche: It's worse than that. Everybody in this county will believe we stole their savings.`,{objective:'Figure out what Mr. Crane is doing'}),
   use(F(BOI,-3,6),'Strike a match','Burn the debt papers where people can see it',{hold:3,onFoot:true,checkpoint:true,spawn:[prop('barrel','barrel',F(BOI,-3,6)),ped('neighbor','farmer',F(BOI,-7,10),{name:'Neighbor',count:4,spread:5,faction:'civilian'})],say:`neighbor_0: What are they burning over there?
     neighbor_1: Our debt papers. Look, there's my name. They were going to take my mule for that.
     neighbor_0: So now he can't take it?
@@ -720,7 +720,7 @@ const boise={ id:'bk_boise', title:'Forty Thousand Dollars', kind:'side', theme:
      bonnie: He'll change it, and then he'll find the second one.
       > any`,onDone:{heat:-1}})]),
   st('escape',{heatBelow:1,objective:'Lose whoever is still behind you',checkpoint:true}),
-  pick('Everybody will believe Mr. Crane, unless somebody tells the truth. Prudence Tuttle counted the money in the drawer that morning, and Sparks Delgado could read it out on the radio.',[
+  pick('Everybody will believe Mr. Crane, unless somebody tells the truth. Prudence Tuttle counted the money in the drawer that morning, and Sparks Delgado could read it on the radio.',[
    ['air','Get Prudence Tuttle\'s written count, and take it to Sparks Delgado','b_air',{bb_told:true}],
    ['let','Leave it. Let people believe what they want','b_let',{bb_blamed:true},{fame:6,sympathy:-10}]]),
   label('b_air'),
@@ -855,7 +855,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
       > as: cashier
       > any`,
    `frye: (from under the desk) Miss, he can't come. He was killed on Tuesday, on Number Six.
-    bonnie: I'm so sorry, Mr. Pruitt. Here are his seven dollars. Sign there, please.
+    bonnie: I'm so sorry, Mr. Pruitt. Here\'s his seven dollars. Sign there, please.
       > as: cashier
       > any`,{flags:{kb_slow:true}},{sympathy:4}),
   jump('k_rush','kb_slow'),
@@ -876,7 +876,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
    frye: Those are for the men who were killed. Mr. Rusk never took them off the sheet, so nobody will ever come for it. You may as well take it.`,{with:'frye',objective:'Close the window',onDone:{money:410}}),
   jump('k_out'),
   label('k_hatch'),
-  st('sneak',{at:I(KIL,-2,-5),detectors:['overcoat_0','overcoat_1'],objective:'Crawl in by the hen hatch and reach the sacks behind the counter',music:'tension',failIf:[{detected:true}],failMessage:'You sneezed, and they heard you',say:`clyde: There's an egg in here.
+  st('sneak',{at:I(KIL,-2,-5),detectors:['overcoat_0','overcoat_1'],objective:'Crawl in through the hen hatch and reach the sacks behind the counter',music:'tension',failIf:[{detected:true}],failMessage:'You sneezed, and they heard you',say:`clyde: There's an egg in here.
       > any
       > floyd: There's an egg in here, and it's still warm. They still have a hen.
     bonnie: Leave it. Come on, crawl through.
@@ -908,7 +908,7 @@ const kilgore={ id:'bk_kilgore', title:'Payday', kind:'side', theme:'bank', give
      bonnie: How did he do?
       > any
      dixie: He stepped on me eleven times, and he said sorry every time. I'm going to dance with him again on Saturday.`,{with:'dixie',objective:'Hear how it went'})]],
-   ['kb_third',[talk(`dixie: The men got two thirds of their wages. That's more than they would have got without you.
+   ['kb_third',[talk(`dixie: The men got two thirds of their wages. That's more than they would have gotten without you.
      dixie: But a third of it is in your pocket, and they earned it. So I'm not going to thank you.`,{with:'dixie',objective:'Hear how it went'})]]],
    [talk(`dixie: That night I had nine dances. The rest of the men sat outside and didn't talk. They'd lost everything, and you had it.
      dixie: I told you about the money because I thought you'd be better than those three in the overcoats. You weren't.`,{with:'dixie',objective:'Hear how it went'})]),
@@ -941,7 +941,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
     effie: (quietly) I know why you're here. I'll talk about savings, and you look around.`}),
   use('@effie','Listen to her','Let Miss Maddox talk',{hold:2.5,say:`effie: (quietly) The pay comes at half past eleven, in two bags. At one o'clock the large bag goes to the mine. The small one is "Sundries", and nobody will tell me where that goes.
     effie: My brother is the Chief of Police. He sits at that table from twelve until one and eats his lunch, so nobody has ever dared to rob us.
-    effie: I'm fifty years old, and I've kept quiet for twenty years. I don't want to any more.`}),
+    effie: I'm fifty years old, and I've kept quiet for twenty years. I don't want to anymore.`}),
   go(F(JOP,-8,14),'Stand across the street a minute',{onFoot:true,say:`sneezer: (from the roof) Hah... hah... tchoo!
     clyde: There's a man with a rifle on that roof.
       > any
@@ -952,7 +952,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
    ['coil','Take a wire out of the Chief\'s car, so it will not start','j_coil',{jb_coil:true}],
    ['tow','Leave a tow truck across Main Street, so nobody can follow you','j_tow',{jb_tow:true}]]),
   label('j_roof'),
-  use(B('platte_doctor',3,4),'Take the ragweed','Fetch the dried ragweed from behind the drugstore',{hold:3,say:`bonnie: "Ragweed. Do not give to persons with hay fever."
+  use(B('platte_doctor',3,4),'Take the ragweed','Get the dried ragweed from behind the drugstore',{hold:3,say:`bonnie: "Ragweed. Do not give to persons with hay fever."
       > any
     clyde: That's the one. Put it where the wind blows it to him.
       > any`}),
@@ -1062,7 +1062,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
      stan: Twenty years, every week. She wrote it all down.
      clyde: What will you do with it?
       > any
-     stan: There is a meeting on Tuesday. I will read it out to everybody.`,{with:'stan',objective:'Give him the ledger',onDone:{flags:{bk_joplin_done:true}}})]]],
+     stan: There is a meeting on Tuesday. I will read it to everybody.`,{with:'stan',objective:'Give him the ledger',onDone:{flags:{bk_joplin_done:true}}})]]],
    [talk(`stan: This is the book. Thank you.
      stan: But Friday we got no pay at all. The company says Clyde Barrow took it.
       > any: But Friday we got no pay at all. The company says {full} took it.
@@ -1116,11 +1116,11 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
     mabel: On Monday, every call from that bank to the police will go to a wrong number. I'll say it was the rush.`}),
   jump('d_way'),
   label('d_cars'),
-  st('steal',{vehicle:'spare_packard',deliver:'dallas_garage',objective:'Take a fast car and leave it at the Commerce Street Garage',spawn:[parked('spare_packard','packard','dallas_theatre',10,{locked:true})],say:`clyde: Nobody will look at one more car in a garage.
+  st('steal',{vehicle:'spare_packard',deliver:'dallas_garage',objective:'Take a fast car and leave it at the Commerce Street Garage',spawn:[parked('spare_packard','packard','dallas_theatre',10,{locked:true})],say:`clyde: Nobody's going to notice one more car in a garage.
       > any`}),
   label('d_way'),
   pick('How do you want to get in?',[
-   ['front','By the front door at eight, together with three hundred customers','d_front',{bk_dallas_door:true}],
+   ['front','Through the front door at eight, with three hundred customers','d_front',{bk_dallas_door:true}],
    ['car','In the armored car. Take it on the way, and drive it in yourselves','d_car',{bk_dallas_con:true}],
    ['under','Tonight, through the storm drain. Hide in the cellar until the vault opens at eight','d_under',{bk_dallas_dark:true}]],{checkpoint:true}),
 
@@ -1152,7 +1152,7 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
       > any: I'm from the Federal Reserve. I have to count it.`}),
   jump('d_vault'),
   label('d_under'),
-  go({...B(DAL,3,9),layer:'drain'},'Go in by the grating and up the storm drain',{onFoot:true,hour:23,music:'tension'}),
+  go({...B(DAL,3,9),layer:'drain'},'Go in through the grating and up the storm drain',{onFoot:true,hour:23,music:'tension'}),
   st('minigame',{game:'lockpick',opts:{difficulty:3,label:'Coal cellar door'},objective:'Open the coal cellar from below'}),
   st('sneak',{at:{...I(DAL,0,-4),layer:'cellar'},detectors:['dnight'],objective:'Get behind the boiler without the night man seeing',checkpoint:true,failIf:[{detected:true}],spawn:[ped('dnight','guard',{...I(DAL,3,0),layer:'cellar'},{name:'Night watchman',behavior:'wander',weapon:'revolver',faction:'guard'}),ped('dguard','guard',I(DAL,3,3),{name:'Bank guard',count:2,spread:6,behavior:'guard',weapon:'revolver',faction:'guard'})]}),
   talk(`bonnie: What time is it?
@@ -1206,11 +1206,11 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
       > any
       > blanche: He told them their money was safe. Then he bought their farms cheap when they couldn't pay. That's wicked.`,{objective:'Look inside the box'}),
   label('d_leave'),
-  talk(`moses: (at the window) Good morning. I'd like to pay in forty dollars.
+  talk(`moses: (at the window) Good morning. I'd like to deposit forty dollars.
    clyde: Mr. Tate? We're robbing this bank. Go home.
       > any
    moses: I can see that. I'll wait until you're finished. The rest of these people need their bank to open today, so please leave them their own money.`,{with:'moses',objective:'One customer is still standing at the window',spawn:[who('moses','Moses Tate','man_town',I(DAL,-2,1),'moses_tate')]}),
-  pick('Outside, three hundred people are waiting to pay in their savings. They can see you carrying the bags.',[
+  pick('Outside, three hundred people are waiting to deposit their savings. They can see you carrying the bags.',[
    ['back','Leave the customers\' own savings. Take only the new money from the armored car',null,{db_back:true},{money:-1200,sympathy:15,opinions:{moses_tate:15}}],
    ['all','Take all of it',null,{db_all:true},{sympathy:-15,heat:1,opinions:{moses_tate:-20}}]]),
   st('enter',{vehicle:'any',objective:'Get out and get to a car',checkpoint:true,music:'chase',heat:3}),
@@ -1252,10 +1252,10 @@ const dallas={ id:'bk_dallas', title:'The Morning the Banks Opened', kind:'side'
   talk(`moses: It's your box. You can sell it if you want to.
    bonnie: But you don't think we should.
       > any
-   moses: No, I don't. Sixty families will lose their farms, so that you get a little more money.`,{with:'moses',objective:'Make the telephone call'}),
+   moses: No, I don't. Sixty families will lose their farms, so you can have a little more money.`,{with:'moses',objective:'Make the telephone call'}),
   label('d_talk'),
-  ...branch([['db_back',[talk(`moses: I paid in my forty dollars after you left, and the bank stayed open. You only took the Federal Reserve's money.
-     moses: People stood in line until three o'clock to pay in their savings. Nobody went home.
+  ...branch([['db_back',[talk(`moses: I deposited my forty dollars after you left, and the bank stayed open. You only took the Federal Reserve's money.
+     moses: People stood in line until three o'clock to deposit their savings. Nobody went home.
      clyde: We robbed the biggest bank in Texas, and people still trusted it with their money the same day.
       > any
       > dillinger: I robbed the biggest bank in Texas, and people still trusted it with their money the same day.

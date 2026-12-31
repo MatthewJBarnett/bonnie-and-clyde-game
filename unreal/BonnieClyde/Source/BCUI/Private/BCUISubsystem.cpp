@@ -308,6 +308,8 @@ void UBCUISubsystem::BindInput(APlayerController* Controller)
 	Input->BindAction(Keys->GetAction(BCInput::Look), ETriggerEvent::Triggered, this, &UBCUISubsystem::OnWheelLook);
 	Input->BindAction(Keys->GetAction(BCInput::NextWeapon), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelNext);
 	Input->BindAction(Keys->GetAction(BCInput::PreviousWeapon), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelPrevious);
+	// A gamepad has no wheel of its own, and a second gun in the same place could not be reached.
+	Input->BindAction(Keys->GetAction(BCInput::Reload), ETriggerEvent::Started, this, &UBCUISubsystem::OnWheelNext);
 }
 
 bool UBCUISubsystem::CanUseGameKeys() const

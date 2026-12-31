@@ -716,7 +716,7 @@ void SBCInstruments::PaintWheel(FBCPainter& P, const FVector2f& Size) const
 	P.Text(How, C + FVector2f(0.f, R + 18.f), Font(EFace::Bold, 15.f), Cream, 0.5f, true);
 	if (Chosen.Num() > 1)
 	{
-		P.Text(FString::Printf(TEXT("%d weapons share this place. %s shows the next one."), Chosen.Num(), Owner->IsGamepad() ? TEXT("The cross of keys, left or right,") : TEXT("The mouse wheel")), C + FVector2f(0.f, R + 42.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("%d weapons share this place. Press [%s] for the next one."), Chosen.Num(), *Owner->GetKeyLabel(BCInput::Reload)), C + FVector2f(0.f, R + 42.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
 	}
 }
 

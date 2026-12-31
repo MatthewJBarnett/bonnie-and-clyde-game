@@ -133,6 +133,7 @@ public:
 	/** They have just seen somebody die. */
 	void Shock(float Seconds) { ShockedUntil = FMath::Max(ShockedUntil, Now() + Seconds); }
 	bool Say(FName Event, float Chance = 1.f, const TMap<FString, FString>& Words = TMap<FString, FString>());
+	int32 CountGrudges() const { return Grudges.Num(); }
 
 private:
 	void Think(float DeltaTime);

@@ -124,6 +124,17 @@ namespace
 		{
 			Bones.Reset();
 		}
+		if (Known.Num() >= 1000)
+		{
+			// Bodies come and go with the pieces of the map. Those that have gone are of no use.
+			for (auto It = Known.CreateIterator(); It; ++It)
+			{
+				if (!It.Key().IsValid())
+				{
+					It.RemoveCurrent();
+				}
+			}
+		}
 		return Known.Add(Asset, Bones);
 	}
 }

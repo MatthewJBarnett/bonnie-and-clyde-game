@@ -157,6 +157,17 @@ EBCSurface FBCBallistics::Classify(const FHitResult& Hit)
 			continue;
 		}
 		const EBCSurface Surface = BCSurfaceFromName(Source->GetName(), bFound);
+		if (Known.Num() >= 2000)
+		{
+			// Materials come and go with the pieces of the map.
+			for (auto It = Known.CreateIterator(); It; ++It)
+			{
+				if (!It.Key().IsValid())
+				{
+					It.RemoveCurrent();
+				}
+			}
+		}
 		Known.Add(Source, bFound ? Surface : EBCSurface::Count);
 		if (bFound)
 		{

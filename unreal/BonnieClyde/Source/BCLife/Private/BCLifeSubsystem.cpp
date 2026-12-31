@@ -4,6 +4,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCGrowth.h"
 #include "BCLegend.h"
 #include "BCLegendPlayerComponent.h"
 #include "BCLegendStateComponent.h"
@@ -24,6 +25,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCRecordInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "Stats/Stats.h"
 #include "UObject/UObjectGlobals.h"
@@ -112,6 +114,13 @@ void UBCLifeSubsystem::StartUp()
 	Listen(TEXT("BC.Event.Interaction.Used"), &UBCLifeSubsystem::OnPrompt);
 	Listen(TEXT("BC.Event.Minigame.Poem"), &UBCLifeSubsystem::OnPoem);
 	Listen(TEXT("BC.Event.Ripple.Told"), &UBCLifeSubsystem::OnTold);
+	BCGrowth::Watch(TEXT("facts of the gossip"), this, 400, [this] { return static_cast<double>(Facts.Num()); });
+	BCGrowth::Watch(TEXT("notes of the police"), this, 110, [this] { return WordDesk.IsValid() ? static_cast<double>(WordDesk->CountNotes()) : 0.0; });
+	BCGrowth::Watch(TEXT("deeds"), this, 160, [this]
+	{
+		const IBCRecordInterface* Book = IBCRecordInterface::Get(this);
+		return Book ? static_cast<double>(Book->GetDeeds().Num()) : 0.0;
+	});
 	UE_LOG(LogBCLife, Log, TEXT("%d residents begin their day."), People.Num());
 }
 

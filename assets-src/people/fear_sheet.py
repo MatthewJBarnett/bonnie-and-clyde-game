@@ -26,7 +26,7 @@ def row(what, jobs, out):
         r = math.radians(turn); a.arm.rotation_mode = 'XYZ'; a.arm.rotation_euler.z += r; a.arm.location += V((x + math.sin(r) * go, -math.cos(r) * go, 0)); bpy.context.view_layer.update()
         if hasattr(a, 'hat'): a.hat.matrix_world = a.arm.matrix_world @ a.arm.pose.bones['hat'].matrix @ Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
     W = len(jobs) * GAP + .2
-    if what == 'counter': [thing('furniture/counter_shop', V((-W / 2 + .9 + k * 1.86, -.475, 0)), 0) for k in range(int(W / 1.86) + 1)]
+    if what == 'counter': [thing('furniture/counter_shop', V((-W / 2 + .9 + k * 1.86, -.825, 0)), 0) for k in range(int(W / 1.86) + 1)]
     check.skins()
     for o in list(bpy.data.objects): # the little stage of the portraits is too narrow
         if o.type == 'MESH' and any(w in o.name.lower() for w in ('stage', 'floor', 'back', 'cyc')) and o.parent is None: o.scale.x *= 4; o.scale.y *= 2.5

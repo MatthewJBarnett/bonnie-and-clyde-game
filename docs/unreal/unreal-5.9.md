@@ -1,7 +1,7 @@
 # Building with Unreal 5.9
 
 **31 December 2026: the editor compiles with 5.9 and Xcode 27.3 without an error.** Not yet known: the game target, assets by Python, the maps, the app.
-For whoever builds on a computer with 5.9 (first: Matthew's Mac). The code must keep compiling with 5.8.2, which contributor 2 uses. **Nothing here has been compiled with 5.9 yet.** Written 31 December 2026 without the engine.
+For whoever builds on a computer with 5.9 (first: Matthew's Mac). The code must keep compiling with 5.8.2, which contributor 2 uses. Written 31 December 2026 without the engine.
 
 Marks: **C** = in Epic's pages. **R** = reported by other projects or in Epic's forum, read as search summaries only. **G** = our guess.
 
@@ -13,6 +13,12 @@ Marks: **C** = in Epic's pages. **R** = reported by other projects or in Epic's 
 ## Changed for 5.9
 - The three `Source/*.Target.cs`: `IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8`, so that 5.9 keeps the includes that 5.8 gave us. `DefaultBuildSettings` stays `Latest`: an installed engine can refuse older settings, and other projects report that the newest one (V8) only leaves out `Tests` folders at the root of a module (R). We have none.
 - No `#if` for the version was needed. If you add one: `#include "Misc/EngineVersionComparison.h"`, then `#if UE_VERSION_OLDER_THAN(5, 9, 0)`.
+
+## Branch `next`, checked 31 December 2026, 10:00 UTC (read, not compiled with 5.9)
+All that is new since `c65e93fa`, the state that compiled with 5.9, up to `next-compile-4` (`2b0b4ca7`) and the open work in `next`: about 580 types and 184 Python classes compared.
+- Nothing found that would stop the compiler. Two warnings mended: `FMath::CountBits` of 64 bits is now `CountBits64` (`BCVehicleSeats.cpp`, `BCMindTalk.cpp`). `next-compile-2` and `next-compile-4` still have both; they only warn.
+- `tools/unreal-lint.py` now reports known names that 5.9 renamed or dropped (kind `5.9`).
+- Not to be checked from Epic's pages: `FWorldPartitionStreamingQuerySource` (`BCGroundRescue.cpp`) and the car component have none; console variables; warnings, which the pages do not show.
 
 ## If the build stops
 | Symptom | Cause | Fix |

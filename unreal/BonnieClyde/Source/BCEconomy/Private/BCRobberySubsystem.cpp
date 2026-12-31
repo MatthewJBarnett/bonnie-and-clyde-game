@@ -48,15 +48,26 @@ namespace
 	const TCHAR* const RobActions[] = { TEXT("rob_drawer"), TEXT("rob_crack"), TEXT("rob_crack_game"), TEXT("rob_dynamite"), TEXT("rob_load"), TEXT("rob_books"), TEXT("rob_boxes"), TEXT("rob_shout"), TEXT("rob_open_safe"), TEXT("rob_empty"),
 		TEXT("rob_con"), TEXT("rob_twist"), TEXT("rob_close"), TEXT("rob_task"), TEXT("rob_calm"), TEXT("rob_car"), TEXT("plan_fast"), TEXT("plan_hide") };
 
-	template <int32 Num>
-	const TCHAR* PickLine(const TCHAR* const (&Lines)[Num], FRandomStream& Random)
-	{
-		return Lines[Random.RandHelper(Num)];
-	}
+	const TCHAR* const ComplyLines[] = { TEXT("Please. I have a family."), TEXT("Take the money. Just don't hurt anybody."), TEXT("Don't shoot! I'm doing what you say."), TEXT("All right! I'm not moving."), TEXT("My hands are up. Please don't shoot."), TEXT("All right. All right."), TEXT("Don't shoot, please."), TEXT("Take it. Take it all."), TEXT("I won't move."), TEXT("I'll do it."), TEXT("Please don't."), TEXT("I've got my hands up!") };
+	const TCHAR* const VaultLines[] = { TEXT("I'll open it. Please point that gun somewhere else."), TEXT("My hands are shaking. Give me a moment."), TEXT("It's opening. Wait."), TEXT("Please, I'm trying."), TEXT("I'm turning it now.") };
+	const TCHAR* const RefuseLines[] = { TEXT("No. It isn't my money, so I can't give it to you."), TEXT("I don't know the combination. Only the manager knows it."), TEXT("I can't open it. Only the manager can."), TEXT("I don't have the key.") };
+	const TCHAR* const HelpLines[] = { TEXT("Help! We're being robbed!"), TEXT("Somebody help us!"), TEXT("It's a holdup!"), TEXT("Let me out!") };
+	const TCHAR* const GuestLines[] = { TEXT("Help! Somebody's robbing the store!"), TEXT("There's a robbery in there!"), TEXT("Help! They have guns!") };
 
-	const TCHAR* const ComplyLines[] = { TEXT("Please. I have a family."), TEXT("Take the money. Just don't hurt anybody."), TEXT("Don't shoot! I'm doing what you say."), TEXT("All right! I'm not moving."), TEXT("My hands are up. Please don't shoot.") };
-	const TCHAR* const VaultLines[] = { TEXT("I'll open it. Please point that gun somewhere else."), TEXT("My hands are shaking. Give me a moment.") };
-	const TCHAR* const RefuseLines[] = { TEXT("No. It isn't my money, so I can't give it to you."), TEXT("I don't know the combination. Only the manager knows it.") };
+	/** One that was not heard lately. bAnswer: it answers a player, so there is always one. */
+	template <int32 Num>
+	void SayAny(APawn* Person, const TCHAR* const (&Lines)[Num], bool bAnswer)
+	{
+		if (IBCAIPerson* Speaker = Cast<IBCAIPerson>(Person))
+		{
+			TArray<FString> Words;
+			for (const TCHAR* Line : Lines)
+			{
+				Words.Add(Line);
+			}
+			Speaker->SayOneOf(Words, true, bAnswer);
+		}
+	}
 
 	bool IsAble(const AActor* Actor)
 	{
@@ -652,7 +663,7 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 			Person->Work = TEXT("till");
 			Person->Boss = By;
 			Obey(*Robbery, *Person, EBCRobbedMood::Working, By);
-			Say(Pawn, PickLine(ComplyLines, Random));
+			SayAny(Pawn, ComplyLines, true);
 			bOutWorked = true;
 			return true;
 		}
@@ -669,14 +680,21 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 		Chance -= Person->bManager ? 0.f : 0.3f; // a teller may not know the numbers
 		if (Random.FRand() > FMath::Clamp(Chance, 0.05f, 0.96f))
 		{
-			Say(Pawn, PickLine(RefuseLines, Random));
+			SayAny(Pawn, RefuseLines, true);
 			++Person->Refused;
 			Person->Fear = FMath::Min(100.f, Person->Fear + 12.f);
 			Robbery->Trust -= 25.f;
 			bOutWorked = true; // they said no, and everybody heard it
 			return true;
 		}
-		Say(Pawn, Robbery->Mode == EBCRobberyMode::Con ? TEXT("Of course, sir. This way.") : PickLine(VaultLines, Random));
+		if (Robbery->Mode == EBCRobberyMode::Con)
+		{
+			Say(Pawn, TEXT("Of course, sir. This way."));
+		}
+		else
+		{
+			SayAny(Pawn, VaultLines, true);
+		}
 		Person->Work = TEXT("safe");
 		Person->Boss = By;
 		Obey(*Robbery, *Person, EBCRobbedMood::Working, By);
@@ -1585,7 +1603,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
 				if (Random.FRand() < 0.3f)
 				{
-					Say(Pawn, PickLine(ComplyLines, Random));
+					SayAny(Pawn, ComplyLines, false);
 				}
 			}
 			else if (Person.Role == EBCAIRole::Guard && Person.bArmed && Person.Time > 2.2f + Person.Courage)
@@ -1645,7 +1663,7 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 			else if (Person.Role != EBCAIRole::Guard)
 			{
 				Obey(Robbery, Person, EBCRobbedMood::Running, Closest);
-				Say(Pawn, TEXT("Help! We're being robbed!"));
+				SayAny(Pawn, HelpLines, false);
 			}
 		}
 	}
@@ -1810,7 +1828,7 @@ void UBCRobberySubsystem::TickTwist(FBCRobbery& Robbery, float DeltaTime)
 			FBCRobbedPerson* Guest = Robbery.People.FindByPredicate([&Robbery](const FBCRobbedPerson& P) { return P.Pawn.IsValid() && P.Pawn == Robbery.TwistWho; });
 			if (Guest && Guest->Mood == EBCRobbedMood::Up && Guest->Time > 3.f)
 			{
-				Say(Guest->Pawn.Get(), TEXT("Help! Somebody's robbing the store!"));
+				SayAny(Guest->Pawn.Get(), GuestLines, false);
 				Obey(Robbery, *Guest, EBCRobbedMood::Running, Robbery.Leader.Get());
 			}
 		}

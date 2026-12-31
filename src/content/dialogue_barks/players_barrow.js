@@ -9,6 +9,16 @@ My mother worries when we don't visit. I want to see her soon.
 The Ford V-8 is the best car I've ever driven.
 Don't sit with your back to the window. Somebody could shoot you from the street.
 I used to play the saxophone. I'd like to get another one.
+Everything all right?
+Stay close to the car.
+Nobody's looking at us.
+I could eat something.
+Let's not stay long.
+Who's got the map?
+I need a shave.
+That's a nice car.
+I haven't slept more than four hours.
+I want to write to Mama tonight.
 > idle mood:hunted
 I've seen that gray Plymouth twice now. It's following us, so let's go.
 We've stayed here too long. Pack your things.
@@ -19,6 +29,16 @@ Second gear's getting stiff. I'll look at it when we stop.
 She'll do eighty on a straight road, but I have to slow down for corners.
 I'll keep driving until we've crossed the state line.
 Read me the road signs. I'm watching for police.
+Hold on.
+The road's bad here.
+Nobody's behind us.
+We need gas soon.
+This is a good road.
+Roll your window up.
+Are you warm enough?
+I know a shorter way.
+That bridge is narrow. I'll slow down.
+Listen to that engine. It runs well today.
 > switch
 Move over. I'll drive.
 I'll take over now. You watch the left side.
@@ -26,11 +46,15 @@ I'll take over now. You watch the left side.
 You go first. I'll watch behind us.
 I'm behind you. Keep to the wall.
 All right, you lead. I'll watch the street.
+I'm behind you.
+After you.
 > hold
 I'll wait in the car with the motor running.
 If you're not back in two minutes, I'm coming in after you.
 All right. I'll stay here and watch the road.
 Don't be long. I don't like standing still.
+I'm staying here.
+Go on. I'm watching.
 > drive
 Get in. There's broken glass on that seat, so be careful.
 Get in and hold on tight. I'm going to drive fast.
@@ -54,6 +78,8 @@ Keep shooting while I load!
 They got me in the arm! I can still drive!
 I'm hit! It isn't bad! Keep going!
 They shot me in the leg! I can still walk!
+That hurt!
+It's only my arm!
 > down
 I can't get up! Take the car keys and go!
 I'm bleeding badly. Somebody help me up!
@@ -65,12 +91,20 @@ Thanks. I didn't think you'd get to me in time.
 > robbery
 This is a robbery. It's the bank's money, so don't get shot for it.
 Put your hands on the counter. We'll be gone in two minutes.
+Everybody stay calm.
+Open the drawer, please.
+Hands where I can see them.
 > paid
 That will pay for tires and gas. I'm giving some to my mother.
 Split it evenly. Everybody took the same risk.
+Here's your share.
+Put some away for later.
 > escaped
 They stopped following us at the bridge. We're safe for now.
 I can't hear any cars behind us. We lost them.
+I think we lost them.
+That was close.
+Nobody's behind us now.
 > civkilled
 That man wasn't police. He only got scared and ran.
 Somebody's dead because of us. I don't want to talk.
@@ -93,6 +127,8 @@ I can't see the road, but I remember it. Keep talking to me.
 Hold on! I'm giving her everything she's got!
 > recognised
 That woman knows who we are. Walk to the car, and don't run.
+They know us. Let's go.
+That man knows my face.
 
 @bonnie
 > idle
@@ -101,6 +137,17 @@ When I was little, I wanted to be an actress in New York.
 I'd pay forty dollars for a hot bath right now.
 Mama will ask if I'm eating properly, so I'd better have some supper.
 I love wearing this hat, but people remember it. I ought to change it.
+I'm tired.
+My feet hurt.
+What time is it?
+Is my hat straight?
+I'd like some coffee.
+Where's my notebook?
+Don't go far.
+It's pretty here.
+I miss Mama.
+Somebody left a newspaper. Let me read it first.
+I wrote four lines today, and I like two of them.
 > idle from:1933-05
 Do I look like my picture in the newspaper? I think I'm prettier.
 > idle mood:hunted
@@ -113,6 +160,16 @@ We have money for once! I want to buy a new dress.
 That woman waved at us! She can't have known who we are.
 Could you take the corners slower? I'm trying to write back here.
 I'm hungry. Let's stop when we see a cafe.
+Are we nearly there?
+Not so fast, honey.
+I'm cold.
+Can we stop a minute?
+I'll read you something.
+Give me the map.
+The wind's in my hair.
+Sing something, honey.
+I can't read the map when you drive like this.
+There was a sign back there. Did you read it?
 > switch
 Let me do this. People like talking to me.
 It's my turn. Watch me.
@@ -120,11 +177,15 @@ It's my turn. Watch me.
 You lead, honey. I'm right behind you.
 I'm coming, honey. Not so fast in these heels!
 All right, where are we going?
+I'm coming!
+Not so fast!
 > hold
 I'll wait here and pretend I'm looking in the shop window.
 If the police come, I'll start singing so you hear me.
 I'll be right here, honey. Please be careful.
 All right, but don't leave me here too long.
+Hurry back.
+I'll watch the street.
 > drive
 Get in, I'm driving! And yes, I know which one's the brake!
 Has anybody seen my notebook? I put it on the seat.
@@ -146,6 +207,8 @@ Wait for me! I'm loading, and my hands are shaking!
 Oh! They shot me! It hurts!
 I'm hit! There's blood on my dress!
 My arm! Oh, it hurts!
+I'm hurt!
+Honey, I'm hit!
 > down
 I've been shot and I can't stand up! Help me!
 Please come here quickly. I don't want to die.
@@ -158,12 +221,19 @@ Thank you, honey. I thought that was the end of me.
 Good afternoon! This is a robbery. Do as we say, and nobody gets hurt.
 Would you open the safe for me, please? I know you have the combination.
 Sit down, ma'am, before you faint. We'll be gone in a minute.
+Hands up, please!
+Just the money, please.
+Don't be scared.
 > paid
 Count my share again, please. I like watching you do it.
 That's enough for a hotel with a real bathtub!
+Is all that ours?
+Let me count it.
 > escaped
 We got away! I've torn my stockings, and I don't even care!
 We lost them! I can't stop laughing. I was so scared.
+They're gone, honey.
+I can breathe again.
 > civkilled
 That poor man was only walking home. His family's waiting for him.
 We killed somebody who never did anything to us. I feel sick.
@@ -186,6 +256,8 @@ Hold my hand, honey. I can't see anything in this dust.
 Excuse me, officers! Can you help me? I've lost my little white dog!
 > recognised
 Yes, I'm Bonnie Parker.
+Somebody knows us.
+They're staring at us.
 > recognised from:1933-05
 Yes, I'm Bonnie Parker. And I don't smoke cigars. That photograph was a joke.
 
@@ -197,6 +269,11 @@ Clyde was a good little kid. I taught him to fish.
 The governor signed my pardon, and I still carry it in my hat.
 Who wants to play cards? I can't stand sitting here with nothing to do.
 Why do I always have to carry the heaviest bag?
+I'm hungry.
+Got a cigarette?
+What's for supper?
+My back hurts.
+Let me sit down a minute.
 > idle mood:hungry
 I'm starving. Let's find someplace that makes ham sandwiches.
 > idle mood:tired
@@ -205,6 +282,11 @@ I'm going to take a nap. Wake me up when supper's ready.
 You're driving like Pa, little brother. Go faster!
 It's too quiet in this car. Somebody start a song.
 I'd like to buy a farm like that one for Blanche and me.
+Move over a little.
+I'm falling asleep.
+Let me drive next.
+Are we lost?
+There's a cafe. Let's stop.
 > switch
 Let me through. I'm bigger than you.
 > follow
@@ -281,6 +363,11 @@ Buck promised me that we'd buy a farm and live honestly.
 This room is filthy. Please help me clean it before we sleep here.
 I pray for the policemen as well as for us.
 Take those wet boots off, please. I've just washed the floor.
+Please wipe your feet.
+I'd like to go home.
+Is that door locked?
+I'm a little cold.
+Don't leave that gun on the table.
 > idle mood:hunted
 That man's been on the same page of his newspaper for ten minutes. He's watching us.
 > idle mood:tired
@@ -289,6 +376,11 @@ I haven't slept properly in days. I need to lie down.
 We've passed three churches this morning. I wish we could stop at one.
 You drove straight past that stop sign. Please be more careful.
 Could we stop soon? I've been sitting in this car for hours.
+Watch the road, please.
+Please slow down.
+I feel a little sick.
+Did you lock the door?
+Is anybody following us?
 > switch
 Let me do it, please. I'll be more careful than you were.
 > follow

@@ -1111,12 +1111,21 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 
 void ABCVehicle::WatchGround()
 {
+	const bool bComputer = HasOccupants() && !HasPlayer();
+	if (bComputer && Mode == EBCVehicleMode::Simulate && !BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 120.0, 400.0, this) && !BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()))
+	{
+		// The bridge under a driver of the computer was taken away: it stands where it is until the bridge is there again.
+		SetMode(EBCVehicleMode::Frozen);
+		return;
+	}
 	// Only cars that matter to a player: somebody sits in it, or drove it last.
 	if (Mode == EBCVehicleMode::Frozen)
 	{
 		// Held because there is no road under it. When that does not come, it is a hole.
 		NoGroundFor = HasOccupants() && !HasGround() ? NoGroundFor + 0.25f : 0.f;
-		if (NoGroundFor < 8.f)
+		const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+		// Nobody sees a car of the computer leap to another place.
+		if (NoGroundFor < 8.f || (bComputer && Service && (Service->IsPlayerWithin(GetActorLocation(), 25000.f) || Service->IsLookedAt(GetActorLocation()))))
 		{
 			return;
 		}

@@ -48,6 +48,7 @@ public:
 	bool GetDeskPlace(FName Office, FVector& Out) const;
 	void DeskChoose(const FBCLifePlayer& Player, FName Node, FName Choice);
 
+	int32 CountNotes() const { return Notes.Num(); }
 	void SetNotebook(const TArray<FBCWordLine>& NewLines, FName NewLodging);
 	FName GetLodging() const { return Lodging; }
 	/** Whatever lay in this building is ashes, and so is what was waiting there for the mail. */

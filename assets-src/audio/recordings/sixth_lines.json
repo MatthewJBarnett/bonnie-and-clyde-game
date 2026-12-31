@@ -1,0 +1,2291 @@
+{
+ "released": false,
+ "lines": 298,
+ "characters": 5083,
+ "missions": [
+  {
+   "mission": "police",
+   "title": "Police",
+   "soon": true,
+   "characters": 770,
+   "lines": [
+    {
+     "file": "vo_8d9738ed_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Hands up!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_cd59d43d_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Don't move!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_c6863b59_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Stop! Police!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_e5909746_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Turn around!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_44852e52_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "On your knees!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_2602b102_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Nobody move!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_ec819364_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Stand where you are!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_d65a0dcc_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Put it down!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_b44e56a4_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Get your hands up!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_87946527_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Don't be stupid! Stop!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_653e7fe1_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Halt!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_fbf40499_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Stop, or we'll shoot!",
+     "scene": "They want to arrest you",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_be59bca0_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Don't move.",
+     "scene": "You have given up",
+     "how": "firm"
+    },
+    {
+     "file": "vo_f090a897_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Turn around.",
+     "scene": "You have given up",
+     "how": "firm"
+    },
+    {
+     "file": "vo_bbfe3cfb_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Look at me.",
+     "scene": "You have given up",
+     "how": "firm"
+    },
+    {
+     "file": "vo_cf256aa1_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "That's better. Don't move.",
+     "scene": "You have given up",
+     "how": "firm"
+    },
+    {
+     "file": "vo_fd56b39c_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Watch the door!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_5db426f3_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Keep your heads down!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_6d1a1e2d_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Careful! They'll shoot!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_b54e33ae_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Stay back!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_e102765c_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Give up now!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_fef1603c_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "It's over! Come out!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_43563992_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Wait for the others!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_14885fce_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Don't let them move!",
+     "scene": "There is shooting",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_baea4f40_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Quiet! Listen!",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_a7006e9a_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Nothing here.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_c3c7fc9a_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Not here.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_9ff851c9_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Keep looking.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_89843067_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Watch your step.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_89322e31_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Try the next street.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_ee356ebc_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Look over there.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_1ca5729f_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Go slowly.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_b06d30f8_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Anything?",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_ffd41633_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Check again.",
+     "scene": "They search",
+     "how": "half aloud"
+    },
+    {
+     "file": "vo_f9a1db3a_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Step back, please.",
+     "scene": "They ask questions afterward",
+     "how": "polite, busy"
+    },
+    {
+     "file": "vo_f553a3f5_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "When was this?",
+     "scene": "They ask questions afterward",
+     "how": "polite, busy"
+    },
+    {
+     "file": "vo_79bd07b6_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Which way?",
+     "scene": "They ask questions afterward",
+     "how": "polite, busy"
+    },
+    {
+     "file": "vo_f4974b78_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Did you see a car?",
+     "scene": "They ask questions afterward",
+     "how": "polite, busy"
+    },
+    {
+     "file": "vo_07754715_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Stay calm, please.",
+     "scene": "They ask questions afterward",
+     "how": "polite, busy"
+    },
+    {
+     "file": "vo_d57ef779_deputy.wav",
+     "kind": "deputy",
+     "who": "police from 42",
+     "text": "Who called us?",
+     "scene": "They ask questions afterward",
+     "how": "polite, busy"
+    },
+    {
+     "file": "vo_dd548c54_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "There!",
+     "scene": "They have found you again",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_1bb24c4f_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "That's them!",
+     "scene": "They have found you again",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_65fe8536_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Over here!",
+     "scene": "They have found you again",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_9b48e3c6_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "I see them!",
+     "scene": "They have found you again",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_0e9cb708_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "After them!",
+     "scene": "They have found you again",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_3fb68e34_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "They're here!",
+     "scene": "They have found you again",
+     "how": "shouts"
+    },
+    {
+     "file": "vo_38e51cfc_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Put that gun away!",
+     "scene": "A policeman sees a gun, or your face",
+     "how": "firm"
+    },
+    {
+     "file": "vo_4d68edbd_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "No guns in the street!",
+     "scene": "A policeman sees a gun, or your face",
+     "how": "firm"
+    },
+    {
+     "file": "vo_fb1c51bc_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Drop the gun!",
+     "scene": "A policeman sees a gun, or your face",
+     "how": "firm"
+    },
+    {
+     "file": "vo_adc6babc_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "I know you! Stop!",
+     "scene": "A policeman sees a gun, or your face",
+     "how": "firm"
+    },
+    {
+     "file": "vo_23c3200e_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "Wait. I've seen you before.",
+     "scene": "A policeman sees a gun, or your face",
+     "how": "firm"
+    },
+    {
+     "file": "vo_d6d5151d_policeman.wav",
+     "kind": "policeman",
+     "who": "police under 42",
+     "text": "You there! Wait!",
+     "scene": "A policeman sees a gun, or your face",
+     "how": "firm"
+    }
+   ]
+  },
+  {
+   "mission": "couple",
+   "title": "Clyde and Bonnie",
+   "soon": true,
+   "characters": 1491,
+   "lines": [
+    {
+     "file": "vo_c7abcdca.wav",
+     "who": "clyde",
+     "text": "Everything all right?",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_70987cba.wav",
+     "who": "clyde",
+     "text": "Stay close to the car.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_086bd840.wav",
+     "who": "clyde",
+     "text": "Nobody's looking at us.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_d80c66df.wav",
+     "who": "clyde",
+     "text": "I could eat something.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_b770e1de.wav",
+     "who": "clyde",
+     "text": "Let's not stay long.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_3731cd0f.wav",
+     "who": "clyde",
+     "text": "Who's got the map?",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_e47c1152.wav",
+     "who": "clyde",
+     "text": "I need a shave.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_da9b7aa2.wav",
+     "who": "clyde",
+     "text": "That's a nice car.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_b39b291e.wav",
+     "who": "clyde",
+     "text": "I haven't slept more than four hours.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_f750334c.wav",
+     "who": "clyde",
+     "text": "I want to write to Mama tonight.",
+     "scene": "idle",
+     "how": "low, watchful"
+    },
+    {
+     "file": "vo_4436b78d.wav",
+     "who": "clyde",
+     "text": "Hold on.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_7f521347.wav",
+     "who": "clyde",
+     "text": "The road's bad here.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_3ad59692.wav",
+     "who": "clyde",
+     "text": "Nobody's behind us.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_c9ef4c4d.wav",
+     "who": "clyde",
+     "text": "We need gas soon.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_84ba15b5.wav",
+     "who": "clyde",
+     "text": "This is a good road.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_80d13532.wav",
+     "who": "clyde",
+     "text": "Roll your window up.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_00f27042.wav",
+     "who": "clyde",
+     "text": "Are you warm enough?",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_bce34a34.wav",
+     "who": "clyde",
+     "text": "I know a shorter way.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_bb392027.wav",
+     "who": "clyde",
+     "text": "That bridge is narrow. I'll slow down.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_a19eb924.wav",
+     "who": "clyde",
+     "text": "Listen to that engine. It runs well today.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_b362bd8a.wav",
+     "who": "clyde",
+     "text": "Everybody stay calm.",
+     "scene": "robbery",
+     "how": "firm, not loud"
+    },
+    {
+     "file": "vo_9fa4f045.wav",
+     "who": "clyde",
+     "text": "Open the drawer, please.",
+     "scene": "robbery",
+     "how": "firm, not loud"
+    },
+    {
+     "file": "vo_6fa68298.wav",
+     "who": "clyde",
+     "text": "Hands where I can see them.",
+     "scene": "robbery",
+     "how": "firm, not loud"
+    },
+    {
+     "file": "vo_3c199be2.wav",
+     "who": "clyde",
+     "text": "I think we lost them.",
+     "scene": "escaped",
+     "how": "out of breath"
+    },
+    {
+     "file": "vo_2f6c5eb5.wav",
+     "who": "clyde",
+     "text": "That was close.",
+     "scene": "escaped",
+     "how": "out of breath"
+    },
+    {
+     "file": "vo_8c12baea.wav",
+     "who": "clyde",
+     "text": "Nobody's behind us now.",
+     "scene": "escaped",
+     "how": "out of breath"
+    },
+    {
+     "file": "vo_2c0f7153.wav",
+     "who": "clyde",
+     "text": "Here's your share.",
+     "scene": "paid",
+     "how": "content"
+    },
+    {
+     "file": "vo_3985c709.wav",
+     "who": "clyde",
+     "text": "Put some away for later.",
+     "scene": "paid",
+     "how": "content"
+    },
+    {
+     "file": "vo_be725993.wav",
+     "who": "clyde",
+     "text": "I'm staying here.",
+     "scene": "hold",
+     "how": "short"
+    },
+    {
+     "file": "vo_f906ee74.wav",
+     "who": "clyde",
+     "text": "Go on. I'm watching.",
+     "scene": "hold",
+     "how": "short"
+    },
+    {
+     "file": "vo_25d5d487.wav",
+     "who": "clyde",
+     "text": "I'm behind you.",
+     "scene": "follow",
+     "how": "short"
+    },
+    {
+     "file": "vo_20f7a6ec.wav",
+     "who": "clyde",
+     "text": "After you.",
+     "scene": "follow",
+     "how": "short"
+    },
+    {
+     "file": "vo_f3362b5c.wav",
+     "who": "clyde",
+     "text": "That hurt!",
+     "scene": "hurt",
+     "how": "through his teeth"
+    },
+    {
+     "file": "vo_14cde7f3.wav",
+     "who": "clyde",
+     "text": "It's only my arm!",
+     "scene": "hurt",
+     "how": "through his teeth"
+    },
+    {
+     "file": "vo_9a16af27.wav",
+     "who": "clyde",
+     "text": "They know us. Let's go.",
+     "scene": "recognised",
+     "how": "low"
+    },
+    {
+     "file": "vo_ce311d2b.wav",
+     "who": "clyde",
+     "text": "That man knows my face.",
+     "scene": "recognised",
+     "how": "low"
+    },
+    {
+     "file": "vo_4630dfdc.wav",
+     "who": "bonnie",
+     "text": "I'm tired.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_369e2754.wav",
+     "who": "bonnie",
+     "text": "My feet hurt.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_1f73ce42.wav",
+     "who": "bonnie",
+     "text": "What time is it?",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_f995412b.wav",
+     "who": "bonnie",
+     "text": "Is my hat straight?",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_4b7d66b4.wav",
+     "who": "bonnie",
+     "text": "I'd like some coffee.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_a449d4ea.wav",
+     "who": "bonnie",
+     "text": "Where's my notebook?",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_6012eef6.wav",
+     "who": "bonnie",
+     "text": "Don't go far.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_673164c2.wav",
+     "who": "bonnie",
+     "text": "It's pretty here.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_d55e9c32.wav",
+     "who": "bonnie",
+     "text": "I miss Mama.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_bfa3cfa8.wav",
+     "who": "bonnie",
+     "text": "Somebody left a newspaper. Let me read it first.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_a2828ec7.wav",
+     "who": "bonnie",
+     "text": "I wrote four lines today, and I like two of them.",
+     "scene": "idle",
+     "how": "light, a little tired"
+    },
+    {
+     "file": "vo_478222f7.wav",
+     "who": "bonnie",
+     "text": "Are we nearly there?",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_61864651.wav",
+     "who": "bonnie",
+     "text": "Not so fast, honey.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_33942e78.wav",
+     "who": "bonnie",
+     "text": "I'm cold.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_10e38d4f.wav",
+     "who": "bonnie",
+     "text": "Can we stop a minute?",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_23765362.wav",
+     "who": "bonnie",
+     "text": "I'll read you something.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_b94bedf3.wav",
+     "who": "bonnie",
+     "text": "Give me the map.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_4e8b0765.wav",
+     "who": "bonnie",
+     "text": "The wind's in my hair.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_12d4e0c5.wav",
+     "who": "bonnie",
+     "text": "Sing something, honey.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_ed018ab6.wav",
+     "who": "bonnie",
+     "text": "I can't read the map when you drive like this.",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_d08439e7.wav",
+     "who": "bonnie",
+     "text": "There was a sign back there. Did you read it?",
+     "scene": "drive_idle",
+     "how": "over the engine"
+    },
+    {
+     "file": "vo_5012d82f.wav",
+     "who": "bonnie",
+     "text": "Hands up, please!",
+     "scene": "robbery",
+     "how": "friendly, nervous"
+    },
+    {
+     "file": "vo_aa05b18c.wav",
+     "who": "bonnie",
+     "text": "Just the money, please.",
+     "scene": "robbery",
+     "how": "friendly, nervous"
+    },
+    {
+     "file": "vo_ca24a98c.wav",
+     "who": "bonnie",
+     "text": "Don't be scared.",
+     "scene": "robbery",
+     "how": "friendly, nervous"
+    },
+    {
+     "file": "vo_1a6c1f6f.wav",
+     "who": "bonnie",
+     "text": "They're gone, honey.",
+     "scene": "escaped",
+     "how": "laughing with relief"
+    },
+    {
+     "file": "vo_c59a3937.wav",
+     "who": "bonnie",
+     "text": "I can breathe again.",
+     "scene": "escaped",
+     "how": "laughing with relief"
+    },
+    {
+     "file": "vo_1b3c9453.wav",
+     "who": "bonnie",
+     "text": "Is all that ours?",
+     "scene": "paid",
+     "how": "pleased"
+    },
+    {
+     "file": "vo_d6de93a6.wav",
+     "who": "bonnie",
+     "text": "Let me count it.",
+     "scene": "paid",
+     "how": "pleased"
+    },
+    {
+     "file": "vo_81c5301e.wav",
+     "who": "bonnie",
+     "text": "Hurry back.",
+     "scene": "hold",
+     "how": "short"
+    },
+    {
+     "file": "vo_1ac4401a.wav",
+     "who": "bonnie",
+     "text": "I'll watch the street.",
+     "scene": "hold",
+     "how": "short"
+    },
+    {
+     "file": "vo_25dbd8d2.wav",
+     "who": "bonnie",
+     "text": "I'm coming!",
+     "scene": "follow",
+     "how": "short"
+    },
+    {
+     "file": "vo_f3adee45.wav",
+     "who": "bonnie",
+     "text": "Not so fast!",
+     "scene": "follow",
+     "how": "short"
+    },
+    {
+     "file": "vo_c3a5ed6c.wav",
+     "who": "bonnie",
+     "text": "I'm hurt!",
+     "scene": "hurt",
+     "how": "in pain"
+    },
+    {
+     "file": "vo_00454eed.wav",
+     "who": "bonnie",
+     "text": "Honey, I'm hit!",
+     "scene": "hurt",
+     "how": "in pain"
+    },
+    {
+     "file": "vo_d20b4f6f.wav",
+     "who": "bonnie",
+     "text": "Somebody knows us.",
+     "scene": "recognised",
+     "how": "low"
+    },
+    {
+     "file": "vo_02034a9c.wav",
+     "who": "bonnie",
+     "text": "They're staring at us.",
+     "scene": "recognised",
+     "how": "low"
+    }
+   ]
+  },
+  {
+   "mission": "street",
+   "title": "People in the street and behind counters",
+   "soon": true,
+   "characters": 1029,
+   "lines": [
+    {
+     "file": "vo_7872ef55_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello there.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_7872ef55_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello there.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_91595754_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good day.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_91595754_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Good day.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_3ecaa2c1_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello, stranger.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_3ecaa2c1_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello, stranger.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_ccdd0175_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello, neighbor.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_ccdd0175_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello, neighbor.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_6533363b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "How do you do?",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_6533363b_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "How do you do?",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_88d467df_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Nice day today.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_88d467df_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Nice day today.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_3ddb9e37_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Pardon me, please.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_3ddb9e37_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Pardon me, please.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_35e6ee51_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good to see you.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_35e6ee51_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Good to see you.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_304af1c1_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello. Going far?",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_304af1c1_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hello. Going far?",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_45fb14ba_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You're new here.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_45fb14ba_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "You're new here.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_f474eb33_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Busy day today.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_f474eb33_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Busy day today.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_752745aa_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Morning!",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_752745aa_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Morning!",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_9272747c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good morning to you.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_9272747c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Good morning to you.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_c0fd8c6c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "You're up early.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_c0fd8c6c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "You're up early.",
+     "scene": "greet",
+     "how": "friendly, in passing"
+    },
+    {
+     "file": "vo_eb28fa33_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Evening.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_eb28fa33_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Evening.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_54b2e602_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Nice evening.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_54b2e602_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Nice evening.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_24e7c624_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Good night, now.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_24e7c624_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Good night, now.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_e56c16bb_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Get home safe.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_e56c16bb_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Get home safe.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_cac2f66c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "It's late.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_cac2f66c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "It's late.",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_6ce232ab_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Still up?",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_6ce232ab_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Still up?",
+     "scene": "greet_night",
+     "how": "low, tired"
+    },
+    {
+     "file": "vo_058292d4_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hey!",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_058292d4_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hey!",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_4e8f8512_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Careful!",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_4e8f8512_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Careful!",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_305fa01c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Watch it!",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_305fa01c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Watch it!",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_5b55804c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Sorry.",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_5b55804c_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Sorry.",
+     "scene": "bump",
+     "how": "annoyed"
+    },
+    {
+     "file": "vo_d129d752_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hey! Slow down!",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_d129d752_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Hey! Slow down!",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_c8969fd0_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Are you crazy?",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_c8969fd0_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Are you crazy?",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_4d2c1cd7_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Look out, there!",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_4d2c1cd7_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Look out, there!",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_5e366f77_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Stop! Stop!",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_5e366f77_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Stop! Stop!",
+     "scene": "nearmiss",
+     "how": "frightened, shouts"
+    },
+    {
+     "file": "vo_cc5f8811_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Run!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_cc5f8811_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Run!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_d232675f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Get inside! Now!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_d232675f_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Get inside! Now!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_90c8f889_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "They're shooting!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_90c8f889_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "They're shooting!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_a76dfe56_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "This way! Hurry!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_a76dfe56_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "This way! Hurry!",
+     "scene": "flee",
+     "how": "screams"
+    },
+    {
+     "file": "vo_6de68bea_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come in.",
+     "scene": "greet",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_eb196988_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Hello, folks.",
+     "scene": "greet",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_9f70c863_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "What'll it be?",
+     "scene": "greet",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_4b954482_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Be right there.",
+     "scene": "greet",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_0aa75d7a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Anything else today?",
+     "scene": "greet",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_ab890950_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Here you go.",
+     "scene": "sale",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_e4b6215d_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Thank you kindly.",
+     "scene": "sale",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_925c213b_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Come back soon.",
+     "scene": "sale",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_1809f71e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All set.",
+     "scene": "sale",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_6e868a20_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Much obliged.",
+     "scene": "sale",
+     "how": "friendly, at work"
+    },
+    {
+     "file": "vo_b0569de6_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "It's all gone.",
+     "scene": "robbed",
+     "how": "shaken"
+    },
+    {
+     "file": "vo_bc92dd4c_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Oh, Lord. The till's empty.",
+     "scene": "robbed",
+     "how": "shaken"
+    },
+    {
+     "file": "vo_7c3b79aa_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Somebody get the marshal.",
+     "scene": "robbed",
+     "how": "shaken"
+    }
+   ]
+  },
+  {
+   "mission": "robbed",
+   "title": "People who are robbed",
+   "soon": true,
+   "characters": 536,
+   "lines": [
+    {
+     "file": "vo_8a5a5915_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "All right. All right.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_8a5a5915_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "All right. All right.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_0c1fbf52_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Don't shoot, please.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_0c1fbf52_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Don't shoot, please.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_b457819a_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Take it. Take it all.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_b457819a_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Take it. Take it all.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_9fb71a96_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I won't move.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_9fb71a96_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I won't move.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_a6755073_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'll do it.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_a6755073_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I'll do it.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_a648f3cd_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please don't.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_a648f3cd_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Please don't.",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_de8196ce_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I've got my hands up!",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_de8196ce_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "I've got my hands up!",
+     "scene": "Hands up",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_6d3e8951_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "It's opening. Wait.",
+     "scene": "The safe",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_086d7d71_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Please, I'm trying.",
+     "scene": "The safe",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_7daf36e0_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I'm turning it now.",
+     "scene": "The safe",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_6ee759f8_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I can't open it. Only the manager can.",
+     "scene": "The safe",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_9dec95e2_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "I don't have the key.",
+     "scene": "The safe",
+     "how": "afraid"
+    },
+    {
+     "file": "vo_cbf64f3f_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Somebody help us!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_cbf64f3f_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Somebody help us!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_0273d29e_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "It's a holdup!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_0273d29e_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "It's a holdup!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_1c1ec293_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Let me out!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_1c1ec293_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Let me out!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_28abf6bf_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "There's a robbery in there!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_28abf6bf_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "There's a robbery in there!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_53637667_man.wav",
+     "kind": "man",
+     "who": "men of 30 to 57",
+     "text": "Help! They have guns!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    },
+    {
+     "file": "vo_53637667_woman.wav",
+     "kind": "woman",
+     "who": "women of 30 to 57",
+     "text": "Help! They have guns!",
+     "scene": "Somebody runs",
+     "how": "screams"
+    }
+   ]
+  },
+  {
+   "mission": "guests",
+   "title": "The other eight",
+   "soon": true,
+   "characters": 1257,
+   "lines": [
+    {
+     "file": "vo_b889eaa9.wav",
+     "who": "buck",
+     "text": "I'm hungry.",
+     "scene": "idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_ffca2e9b.wav",
+     "who": "buck",
+     "text": "Got a cigarette?",
+     "scene": "idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_84a69a5e.wav",
+     "who": "buck",
+     "text": "What's for supper?",
+     "scene": "idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_32173416.wav",
+     "who": "buck",
+     "text": "My back hurts.",
+     "scene": "idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_07eb3525.wav",
+     "who": "buck",
+     "text": "Let me sit down a minute.",
+     "scene": "idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_3f1f05fb.wav",
+     "who": "buck",
+     "text": "Move over a little.",
+     "scene": "drive_idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_11be9237.wav",
+     "who": "buck",
+     "text": "I'm falling asleep.",
+     "scene": "drive_idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_db248471.wav",
+     "who": "buck",
+     "text": "Let me drive next.",
+     "scene": "drive_idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_4d7907f4.wav",
+     "who": "buck",
+     "text": "Are we lost?",
+     "scene": "drive_idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_222e6898.wav",
+     "who": "buck",
+     "text": "There's a cafe. Let's stop.",
+     "scene": "drive_idle",
+     "how": "easy, loud"
+    },
+    {
+     "file": "vo_5a99615b.wav",
+     "who": "blanche",
+     "text": "Please wipe your feet.",
+     "scene": "idle",
+     "how": "quiet, worried"
+    },
+    {
+     "file": "vo_f9807f84.wav",
+     "who": "blanche",
+     "text": "I'd like to go home.",
+     "scene": "idle",
+     "how": "quiet, worried"
+    },
+    {
+     "file": "vo_239aad31.wav",
+     "who": "blanche",
+     "text": "Is that door locked?",
+     "scene": "idle",
+     "how": "quiet, worried"
+    },
+    {
+     "file": "vo_4ee90f79.wav",
+     "who": "blanche",
+     "text": "I'm a little cold.",
+     "scene": "idle",
+     "how": "quiet, worried"
+    },
+    {
+     "file": "vo_f3ad5865.wav",
+     "who": "blanche",
+     "text": "Don't leave that gun on the table.",
+     "scene": "idle",
+     "how": "quiet, worried"
+    },
+    {
+     "file": "vo_5f0d1df1.wav",
+     "who": "blanche",
+     "text": "Watch the road, please.",
+     "scene": "drive_idle",
+     "how": "worried"
+    },
+    {
+     "file": "vo_313c9462.wav",
+     "who": "blanche",
+     "text": "Please slow down.",
+     "scene": "drive_idle",
+     "how": "worried"
+    },
+    {
+     "file": "vo_ba07f389.wav",
+     "who": "blanche",
+     "text": "I feel a little sick.",
+     "scene": "drive_idle",
+     "how": "worried"
+    },
+    {
+     "file": "vo_9bff447e.wav",
+     "who": "blanche",
+     "text": "Did you lock the door?",
+     "scene": "drive_idle",
+     "how": "worried"
+    },
+    {
+     "file": "vo_a333a659.wav",
+     "who": "blanche",
+     "text": "Is anybody following us?",
+     "scene": "drive_idle",
+     "how": "worried"
+    },
+    {
+     "file": "vo_15e8b88e.wav",
+     "who": "dillinger",
+     "text": "Nice little town.",
+     "scene": "idle",
+     "how": "easy, amused"
+    },
+    {
+     "file": "vo_b963f7c5.wav",
+     "who": "dillinger",
+     "text": "Smile. Look friendly.",
+     "scene": "idle",
+     "how": "easy, amused"
+    },
+    {
+     "file": "vo_fddaa0d5.wav",
+     "who": "dillinger",
+     "text": "What's the hurry?",
+     "scene": "idle",
+     "how": "easy, amused"
+    },
+    {
+     "file": "vo_4b851291.wav",
+     "who": "dillinger",
+     "text": "Where are the exits?",
+     "scene": "idle",
+     "how": "easy, amused"
+    },
+    {
+     "file": "vo_5398edf5.wav",
+     "who": "dillinger",
+     "text": "Nice and easy.",
+     "scene": "drive_idle",
+     "how": "easy"
+    },
+    {
+     "file": "vo_52870e4d.wav",
+     "who": "dillinger",
+     "text": "Keep to the limit.",
+     "scene": "drive_idle",
+     "how": "easy"
+    },
+    {
+     "file": "vo_ef52d917.wav",
+     "who": "dillinger",
+     "text": "Turn the radio up.",
+     "scene": "drive_idle",
+     "how": "easy"
+    },
+    {
+     "file": "vo_298b319a.wav",
+     "who": "dillinger",
+     "text": "These are good tires.",
+     "scene": "drive_idle",
+     "how": "easy"
+    },
+    {
+     "file": "vo_2597b853.wav",
+     "who": "floyd",
+     "text": "This is good soil.",
+     "scene": "idle",
+     "how": "slow, kind"
+    },
+    {
+     "file": "vo_e7be2c68.wav",
+     "who": "floyd",
+     "text": "I'm a little hungry.",
+     "scene": "idle",
+     "how": "slow, kind"
+    },
+    {
+     "file": "vo_5a6bc4f8.wav",
+     "who": "floyd",
+     "text": "Folks are kind here.",
+     "scene": "idle",
+     "how": "slow, kind"
+    },
+    {
+     "file": "vo_73e3ca1b.wav",
+     "who": "floyd",
+     "text": "Listen to that bird.",
+     "scene": "idle",
+     "how": "slow, kind"
+    },
+    {
+     "file": "vo_6a02c0ba.wav",
+     "who": "floyd",
+     "text": "Let that wagon pass.",
+     "scene": "drive_idle",
+     "how": "slow"
+    },
+    {
+     "file": "vo_72a27fdd.wav",
+     "who": "floyd",
+     "text": "It needs rain here.",
+     "scene": "drive_idle",
+     "how": "slow"
+    },
+    {
+     "file": "vo_b7831eaa.wav",
+     "who": "floyd",
+     "text": "No need to race.",
+     "scene": "drive_idle",
+     "how": "slow"
+    },
+    {
+     "file": "vo_da312d8a.wav",
+     "who": "floyd",
+     "text": "That's a fine barn.",
+     "scene": "drive_idle",
+     "how": "slow"
+    },
+    {
+     "file": "vo_756cc0ed.wav",
+     "who": "nelson",
+     "text": "Hurry up!",
+     "scene": "idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_af25821b.wav",
+     "who": "nelson",
+     "text": "What are you waiting for?",
+     "scene": "idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_89565feb.wav",
+     "who": "nelson",
+     "text": "Don't call me kid.",
+     "scene": "idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_68f181b0.wav",
+     "who": "nelson",
+     "text": "I'm bored.",
+     "scene": "idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_5762deab.wav",
+     "who": "nelson",
+     "text": "Go faster!",
+     "scene": "drive_idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_daf44069.wav",
+     "who": "nelson",
+     "text": "Pass him!",
+     "scene": "drive_idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_6499af7e.wav",
+     "who": "nelson",
+     "text": "Let me drive.",
+     "scene": "drive_idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_90fdd890.wav",
+     "who": "nelson",
+     "text": "Who taught you this?",
+     "scene": "drive_idle",
+     "how": "sharp"
+    },
+    {
+     "file": "vo_035d30f9.wav",
+     "who": "kelly",
+     "text": "How do I look?",
+     "scene": "idle",
+     "how": "boastful, uneasy"
+    },
+    {
+     "file": "vo_92db7893.wav",
+     "who": "kelly",
+     "text": "Careful with my gun.",
+     "scene": "idle",
+     "how": "boastful, uneasy"
+    },
+    {
+     "file": "vo_8acbba78.wav",
+     "who": "kelly",
+     "text": "Is this suit too much?",
+     "scene": "idle",
+     "how": "boastful, uneasy"
+    },
+    {
+     "file": "vo_22e5fcdb.wav",
+     "who": "kelly",
+     "text": "I'd like a drink.",
+     "scene": "idle",
+     "how": "boastful, uneasy"
+    },
+    {
+     "file": "vo_1b13a144.wav",
+     "who": "kelly",
+     "text": "Mind my suit.",
+     "scene": "drive_idle",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_b64ea336.wav",
+     "who": "kelly",
+     "text": "Not so fast, please.",
+     "scene": "drive_idle",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_6c4a8786.wav",
+     "who": "kelly",
+     "text": "Any police behind us?",
+     "scene": "drive_idle",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_cbdfc74f.wav",
+     "who": "kelly",
+     "text": "I know a good hotel.",
+     "scene": "drive_idle",
+     "how": "uneasy"
+    },
+    {
+     "file": "vo_08481a2d.wav",
+     "who": "ma_barker",
+     "text": "Eat something, dear.",
+     "scene": "idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_e5799e03.wav",
+     "who": "ma_barker",
+     "text": "Put on a coat.",
+     "scene": "idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_cb373bb3.wav",
+     "who": "ma_barker",
+     "text": "Wash your hands.",
+     "scene": "idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_f0c3921f.wav",
+     "who": "ma_barker",
+     "text": "Don't slouch.",
+     "scene": "idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_cfcb4f05.wav",
+     "who": "ma_barker",
+     "text": "Both hands on the wheel.",
+     "scene": "drive_idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_39b8abfe.wav",
+     "who": "ma_barker",
+     "text": "Close that window, dear.",
+     "scene": "drive_idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_5eda7294.wav",
+     "who": "ma_barker",
+     "text": "Is it far?",
+     "scene": "drive_idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_14c95bb7.wav",
+     "who": "ma_barker",
+     "text": "I need to stretch my legs.",
+     "scene": "drive_idle",
+     "how": "motherly, strict"
+    },
+    {
+     "file": "vo_d8d6ea54.wav",
+     "who": "st_clair",
+     "text": "Stand up straight.",
+     "scene": "idle",
+     "how": "cool, exact"
+    },
+    {
+     "file": "vo_8f842c77.wav",
+     "who": "st_clair",
+     "text": "Be polite, please.",
+     "scene": "idle",
+     "how": "cool, exact"
+    },
+    {
+     "file": "vo_d0c98967.wav",
+     "who": "st_clair",
+     "text": "I am not impressed.",
+     "scene": "idle",
+     "how": "cool, exact"
+    },
+    {
+     "file": "vo_4fcba1ef.wav",
+     "who": "st_clair",
+     "text": "What does that cost?",
+     "scene": "idle",
+     "how": "cool, exact"
+    },
+    {
+     "file": "vo_79dae2c1.wav",
+     "who": "st_clair",
+     "text": "Slowly, please.",
+     "scene": "drive_idle",
+     "how": "cool"
+    },
+    {
+     "file": "vo_1bae48a4.wav",
+     "who": "st_clair",
+     "text": "This road is terrible.",
+     "scene": "drive_idle",
+     "how": "cool"
+    },
+    {
+     "file": "vo_d42e5e73.wav",
+     "who": "st_clair",
+     "text": "Where are we now?",
+     "scene": "drive_idle",
+     "how": "cool"
+    },
+    {
+     "file": "vo_d833fb37.wav",
+     "who": "st_clair",
+     "text": "Please watch the road.",
+     "scene": "drive_idle",
+     "how": "cool"
+    }
+   ]
+  }
+ ]
+}

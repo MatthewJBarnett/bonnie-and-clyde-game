@@ -23,6 +23,7 @@ It knows nothing about the engine: it checks our own code against itself and aga
   enums       arithmetic between two different enums
   service     class paths in ini files and RegisterService that name no class of ours
   python      syntax of Content/Python
+  5.9         names that Unreal 5.9 has renamed, removed or warns about, in C++, Config, Scripts and Content/Python; the game is built with 5.8 and 5.9
 Exit code 1 when anything was found."""
 import ast, collections, json, os, re, sys
 
@@ -839,6 +840,33 @@ for folder, _, names in os.walk(os.path.join(ROOT, 'Content', 'Python')):
                 ast.parse(open(path, encoding='utf-8').read())
             except SyntaxError as error:
                 report('Python', 'python', path, error.lineno or 1, str(error))
+
+# ---------------------------------------------------------------- both engines, 5.8 and 5.9: docs/unreal/unreal-5.9.md
+GONE = [(re.compile(pattern), advice) for pattern, advice in (
+    (r'FMath::CountBits\s*\(\s*static_cast<uint64>', 'FMath::CountBits of 64 bits: 5.9 warns, use CountBits64'),
+    (r'\bTIs(?:Bounded|Unbounded)?Array\s*<|Templates/IsArray\.h', 'TIsArray and its header are deprecated in 5.9'),
+    (r'\bHasReceivedEffectWithPredictedKey\b', 'deprecated in 5.9: HasReceivedEffectOfClassWithPredictedKey, behind a version check'),
+    (r'\bGIsCookerLoadingPackage\b', 'renamed in 5.9: UE::GetIsCookerLoadingPackage(), behind a version check'),
+    (r'\bUParticleSystem\b', 'moved to the module CascadeRuntime in 5.9'),
+    (r'r\.MegaLights\.(?:MinSampleWeight|LightAttenuationFalloff)\b', 'renamed in 5.9: r.LightCulling.*'),
+    (r'r\.Lumen\.\w+\.HardwareRayTracing\b', 'removed in 5.9: only r.Lumen.HardwareRayTracing is left'),
+    (r'r\.LumenScene\.GPUDrivenUpdate\b', 'removed in 5.9'),
+    (r'RewindDebugger\.DebugRender\.', 'renamed in 5.9: UE.DebugDraw.*'))]
+for file in files:
+    for number, text in enumerate(file.raw.split('\n'), 1):
+        for pattern, advice in GONE:
+            if pattern.search(text.split('//')[0]):
+                report(file.module, '5.9', file.path, number, advice)
+for top in ('Config', 'Scripts', os.path.join('Content', 'Python')):
+    for folder, _, names in os.walk(os.path.join(ROOT, top)):
+        for name in names:
+            if name.endswith(('.ini', '.sh', '.py')):
+                path = os.path.join(folder, name)
+                with open(path, encoding='utf-8', errors='replace') as f:
+                    for number, text in enumerate(f, 1):
+                        for pattern, advice in GONE:
+                            if not text.lstrip().startswith((';', '#')) and pattern.search(text):
+                                report('Settings', '5.9', path, number, advice)
 
 only = [a for a in sys.argv[1:] if not a.startswith('-')]
 if '--json' in sys.argv:

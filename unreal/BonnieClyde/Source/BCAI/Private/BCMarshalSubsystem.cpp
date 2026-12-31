@@ -156,7 +156,8 @@ void UBCMarshalSubsystem::Walk()
 		Self->Stay = bArrived ? Self->Stops[Goal].Seconds : 8.f;
 		if (IBCAIPerson* Arrived = bArrived ? Cast<IBCAIPerson>(Self->Marshal.Get()) : nullptr; Arrived && !Self->Stops[Goal].Line.IsEmpty())
 		{
-			Arrived->Say(Self->Stops[Goal].Line);
+			// He comes past here every few minutes: one remark at each place, once in an evening.
+			Arrived->SayOneOf({ Self->Stops[Goal].Line }, false);
 		}
 	});
 	// A shot, a gun in his face or a wound, and he decides for himself.

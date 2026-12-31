@@ -9,6 +9,10 @@ Be polite to the tellers. They open the drawers faster if they aren't scared.
 I wear a straw hat on jobs. Witnesses remember the hat and forget my face.
 I could jump over a bank counter that high with one hand.
 My father still writes to me. He wants me to come home to the farm.
+Nice little town.
+Smile. Look friendly.
+What's the hurry?
+Where are the exits?
 > idle mood:flush
 We're rich tonight! I'm buying everybody a steak and a movie ticket.
 > idle mood:hunted
@@ -17,6 +21,10 @@ That man by the cigar stand is a policeman. I can tell by his shoes.
 This country's as flat as Indiana. There's nowhere to hide a car.
 Before every job, I drive the getaway road twice and write down the turns.
 Wave to people as we pass. Then they won't think we're running.
+Nice and easy.
+Keep to the limit.
+Turn the radio up.
+These are good tires.
 > switch
 Let me handle this one, pal.
 > follow
@@ -92,6 +100,10 @@ My mother makes the best apple pie in Oklahoma.
 I asked a bank for a loan once. They laughed at me.
 A farmer left his gate open for us last night, so we could hide in his barn.
 I've picked cotton all day for less than a dollar.
+This is good soil.
+I'm a little hungry.
+Folks are kind here.
+Listen to that bird.
 > idle mood:hungry
 Let's ask for supper at a farmhouse. I'll leave them twenty dollars for it.
 > idle mood:tired
@@ -100,6 +112,10 @@ I've slept in barns all week. I'd give a lot for a real bed.
 That was good farmland once. The drought's killed it.
 Slow down by that house. Their hens are in the road.
 In the hills back home, nobody would ever tell the police they'd seen me.
+Let that wagon pass.
+It needs rain here.
+No need to race.
+That's a fine barn.
 > switch
 Let me talk to them. I grew up on a farm too.
 > follow
@@ -177,6 +193,10 @@ Somebody in there called me a kid. Who was it?
 I'm five foot five. Do you have a problem with that?
 My wife Helen tells me to count to ten when I'm angry. It doesn't work.
 Why are we still talking about it? Let's go and rob the place!
+Hurry up!
+What are you waiting for?
+Don't call me kid.
+I'm bored.
 > idle mood:hunted
 That man looked at us twice. I'm going to go and ask him why.
 > idle mood:broke
@@ -185,6 +205,10 @@ I made more money than this when I was twelve, stealing tires.
 You're in the wrong gear. Shift down! Down!
 I started out stealing tires. I could take all four in five minutes.
 This car's slow. Let's steal a Hudson.
+Go faster!
+Pass him!
+Let me drive.
+Who taught you this?
 > switch
 Move! I'll do it myself!
 > follow
@@ -263,6 +287,10 @@ I went to college for a while. I was studying to be a farmer.
 I can write my name on a barn wall with this gun, if I stand close.
 Kathryn gives my empty shells to people as souvenirs.
 I always keep the car running, in case we have to leave quickly.
+How do I look?
+Careful with my gun.
+Is this suit too much?
+I'd like a drink.
 > idle mood:hunted
 Did you hear a car? I'm sure I heard a car!
 > idle mood:flush
@@ -271,6 +299,10 @@ Drinks for everybody! Tell them Machine Gun Kelly's paying!
 I started out driving whiskey into Memphis. Nobody ever shot at me then.
 I'd like to see my picture on a billboard like that one.
 Kathryn says I should look meaner in photographs. How's this?
+Mind my suit.
+Not so fast, please.
+Any police behind us?
+I know a good hotel.
 > switch
 Step aside. They've all come to see me.
 > follow
@@ -348,6 +380,10 @@ Has anybody seen the last piece of this jigsaw puzzle?
 You've lost a button. Give me your coat, and I'll sew one on.
 The police say I plan the robberies. I only look after my boys.
 I told the landlord I'm a widow with grown sons, so he won't ask questions.
+Eat something, dear.
+Put on a coat.
+Wash your hands.
+Don't slouch.
 > idle mood:hunted
 The milk's still on that step, and it's noon. I think there are police in that house.
 > idle mood:hungry
@@ -356,6 +392,10 @@ Come and eat. We'll plan the robbery after supper.
 You're driving too fast. Slow down before you kill us all.
 Turn the radio up, please. I like this hymn.
 We've moved house forty times. I can pack a kitchen in nine minutes.
+Both hands on the wheel.
+Close that window, dear.
+Is it far?
+I need to stretch my legs.
 > switch
 Let me do that. You're making a mess of it.
 > follow
@@ -434,6 +474,10 @@ When the newspapers print lies about me, I write to the editor.
 I think there are about three hundred dollars in that till.
 In Harlem, I told people to know their rights when the police came.
 I came to New York on a ship, and I could not speak any English.
+Stand up straight.
+Be polite, please.
+I am not impressed.
+What does that cost?
 > idle mood:hunted
 That policeman has been watching us for some time. We should leave.
 > idle mood:broke
@@ -442,6 +486,10 @@ I have been poor before. I know how to make money again.
 There is so much empty land here. I am used to New York.
 I do not drive, so please be careful with me.
 In New York I had my own car and a driver. He was better than you.
+Slowly, please.
+This road is terrible.
+Where are we now?
+Please watch the road.
 > switch
 Permit me. I will talk to him myself.
 > follow

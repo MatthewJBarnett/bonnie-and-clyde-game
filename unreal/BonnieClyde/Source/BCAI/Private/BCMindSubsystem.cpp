@@ -6,10 +6,13 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCGangSubsystem.h"
+#include "BCGrowth.h"
+#include "BCBrainComponent.h"
 #include "BCMindPlayerComponent.h"
 #include "BCMindStateComponent.h"
 #include "BCMindUtil.h"
 #include "BCNPCCharacter.h"
+#include "BCPeopleSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -89,6 +92,22 @@ void UBCMindSubsystem::StartUp()
 		RippleSource = State->FindComponentByInterface(UBCRippleInterface::StaticClass());
 	}
 	bReady = true;
+	BCGrowth::Watch(TEXT("minds"), this, 0, [this] { return static_cast<double>(Core.GetMinds().Num()); });
+	const auto Sum = [this](TFunctionRef<int32(const ABCNPCCharacter&)> Of)
+	{
+		double All = 0.0;
+		if (const UBCPeopleSubsystem* Crowd = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
+		{
+			for (const TWeakObjectPtr<ABCNPCCharacter>& Person : Crowd->GetPeople())
+			{
+				All += Person.IsValid() ? Of(*Person) : 0;
+			}
+		}
+		return All;
+	};
+	BCGrowth::Watch(TEXT("people"), this, 110, [Sum] { return Sum([](const ABCNPCCharacter&) { return 1; }); });
+	BCGrowth::Watch(TEXT("the dead"), this, 0, [Sum] { return Sum([](const ABCNPCCharacter& Person) { return Person.GetCondition() == EBCCondition::Dead ? 1 : 0; }); });
+	BCGrowth::Watch(TEXT("grudges"), this, 0, [Sum] { return Sum([](const ABCNPCCharacter& Person) { return Person.GetBrain() ? Person.GetBrain()->CountGrudges() : 0; }); });
 }
 
 void UBCMindSubsystem::Begin(uint32 Seed, double AtHours)

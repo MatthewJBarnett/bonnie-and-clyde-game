@@ -634,6 +634,16 @@ void UBCFilmPlayerComponent::ClientPart_Implementation(int32 Print, uint8 Part, 
 		}
 		Whole = MoveTemp(Receiving.Bytes);
 		Receiving = FParcel();
+		while (Received.Num() >= 64 && !Received.Contains(Print))
+		{
+			// The lowest number is the oldest. The host still has it, and sends it again.
+			int32 Oldest = MAX_int32;
+			for (const TPair<int32, TArray<uint8>>& Pair : Received)
+			{
+				Oldest = FMath::Min(Oldest, Pair.Key);
+			}
+			Received.Remove(Oldest);
+		}
 		Received.Add(Print, Whole);
 	}
 	Asked.Remove(Print);

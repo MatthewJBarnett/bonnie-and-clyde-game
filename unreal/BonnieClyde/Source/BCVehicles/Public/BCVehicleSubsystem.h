@@ -61,6 +61,7 @@ public:
 	/** True when something that moves will soon be near this parked car: on the server any vehicle or train, on a client the one driven here. */
 	bool IsThreatened(const ABCVehicle& Vehicle) const;
 	bool IsPlayerWithin(const FVector& Location, float Distance) const;
+	bool IsLookedAt(const FVector& Location) const;
 	/** Another vehicle whose centre is within Radius. */
 	const ABCVehicle* FindOther(const ABCVehicle* Self, const FVector& Location, float Radius) const;
 	bool GetWaterAt(const FVector& Location, float& OutSurfaceZ) const;
@@ -82,7 +83,6 @@ private:
 	void GiveUserComponents();
 	/** Server, every five seconds: takes away what nobody will come back for. */
 	void TidyUp();
-	bool IsLookedAt(const FVector& Location) const;
 	void SpawnTrains();
 	ABCVehicleAIController* GetDriverFor(APawn* Vehicle) const;
 

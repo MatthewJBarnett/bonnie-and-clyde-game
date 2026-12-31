@@ -17,45 +17,69 @@
 
 namespace
 {
-	/** The last lines anybody spoke, newest last. The world is one conversation: a line is not heard again while others are left. */
-	TArray<uint32> BarksSaid;
-	constexpr int32 MaxBarksSaid = 160;
+	/** When each line was last spoken, by whomever. The world is one conversation. Real seconds: two evenings of the calendar can lie in one of the player's. */
+	TMap<uint32, double> BarksSaid;
+
+	/** Seconds before a line may be heard again. tools/bark-count.mjs reads these numbers and sets. */
+	constexpr double UrgentRest = 600.0;
+	constexpr double WordRest = 1500.0;
+	/** Small talk, and with it every joke: once in an evening. */
+	constexpr double ChatRest = 10800.0;
+	/** Small talk of up to this many letters is only a word: "Good evening." */
+	constexpr int32 ShortLine = 24;
+
+	enum class ERest : uint8 { Urgent, Word, Chat };
+
+	ERest RestFor(FName Event)
+	{
+		static const TSet<FName> ChatEvents = { TEXT("idle"), TEXT("drive_idle"), TEXT("greet"), TEXT("greet_night"), TEXT("greet_warm"), TEXT("greet_cold"), TEXT("gossip"), TEXT("browse"), TEXT("arrive"), TEXT("night"), TEXT("preach"), TEXT("vendor"),
+			TEXT("beg"), TEXT("cheer"), TEXT("rain"), TEXT("storm"), TEXT("cold"), TEXT("heat"), TEXT("fog"), TEXT("dust") };
+		static const TSet<FName> WordEvents = { TEXT("sale"), TEXT("bye"), TEXT("thanks"), TEXT("calm"), TEXT("bump"), TEXT("horn"), TEXT("tip_clear"), TEXT("drive"), TEXT("switch"), TEXT("robbery"), TEXT("vault"), TEXT("paid"), TEXT("escaped"), TEXT("special"), TEXT("recognised") };
+		return ChatEvents.Contains(Event) ? ERest::Chat : WordEvents.Contains(Event) ? ERest::Word : ERest::Urgent;
+	}
 
 	void RememberBark(const FString& Line)
 	{
-		const uint32 Key = GetTypeHash(Line);
-		BarksSaid.Remove(Key);
-		if (BarksSaid.Num() >= MaxBarksSaid)
+		const double Now = FPlatformTime::Seconds();
+		if (BarksSaid.Num() > 2000)
 		{
-			BarksSaid.RemoveAt(0);
+			for (auto It = BarksSaid.CreateIterator(); It; ++It)
+			{
+				if (Now - It.Value() > ChatRest)
+				{
+					It.RemoveCurrent();
+				}
+			}
 		}
-		BarksSaid.Add(Key);
+		BarksSaid.Add(GetTypeHash(Line), Now);
 	}
 
-	/** One that was not spoken lately. When all were: with bRepeat the one longest ago, else none. */
-	FString FreshBark(const TArray<FString>& Lines, bool bRepeat)
+	/** One that has rested long enough. When none has: with bAnyway the one longest ago, else nothing, and the person is silent. */
+	FString FreshBark(const TArray<FString>& Lines, ERest Rest, bool bAnyway)
 	{
+		const double Now = FPlatformTime::Seconds();
 		TArray<int32> Free;
 		int32 Oldest = INDEX_NONE;
-		int32 OldestAt = MAX_int32;
+		double OldestAt = TNumericLimits<double>::Max();
 		for (int32 Index = 0; Index < Lines.Num(); ++Index)
 		{
-			const int32 At = BarksSaid.Find(GetTypeHash(Lines[Index]));
-			if (At == INDEX_NONE)
+			const double* At = BarksSaid.Find(GetTypeHash(Lines[Index]));
+			const double Pause = Rest == ERest::Urgent ? UrgentRest : Rest == ERest::Word || Lines[Index].Len() <= ShortLine ? WordRest : ChatRest;
+			if (!At || Now - *At >= Pause)
 			{
 				Free.Add(Index);
 			}
-			else if (At < OldestAt)
+			else if (*At < OldestAt)
 			{
 				Oldest = Index;
-				OldestAt = At;
+				OldestAt = *At;
 			}
 		}
 		if (Free.Num() > 0)
 		{
 			return Lines[Free[FMath::RandRange(0, Free.Num() - 1)]];
 		}
-		return bRepeat && Oldest != INDEX_NONE ? Lines[Oldest] : FString();
+		return bAnyway && Oldest != INDEX_NONE ? Lines[Oldest] : FString();
 	}
 
 	const TCHAR* RoleOf(EBCAIFaction Faction)
@@ -167,11 +191,12 @@ namespace
 		return Table;
 	}
 
-	/** Lines that fit the moment win two times in three. Empty when this role has nothing. */
-	FString PickRole(const APawn* Person, FName Role, FName Event, const FBCBarkScene& Scene)
+	/** Lines that fit the moment win two times in three. Empty when this role has nothing, or nothing that has rested. bOutHas: it has lines for this. */
+	FString PickRole(const APawn* Person, FName Role, FName Event, const FBCBarkScene& Scene, bool bAnswer, bool* bOutHas = nullptr)
 	{
 		const FTable& Table = GetTable(Person);
 		const FKeyOf Key(Role, Event);
+		const ERest Rest = RestFor(Event);
 		TArray<FString> Fitting;
 		if (const TArray<FSometimes>* Some = Table.Sometimes.Find(Key))
 		{
@@ -185,23 +210,31 @@ namespace
 		}
 		const TArray<FString>* Plain = Table.Always.Find(Key);
 		const bool bPlain = Plain && Plain->Num() > 0;
+		if (bOutHas)
+		{
+			*bOutHas = bPlain || Fitting.Num() > 0;
+		}
 		FString Line;
 		if (Fitting.Num() > 0 && (!bPlain || FMath::FRand() < 0.67f))
 		{
-			Line = FreshBark(Fitting, !bPlain);
+			Line = FreshBark(Fitting, Rest, false);
 		}
 		if (Line.IsEmpty() && bPlain)
 		{
-			Line = FreshBark(*Plain, Fitting.IsEmpty());
+			Line = FreshBark(*Plain, Rest, false);
 		}
 		if (Line.IsEmpty())
 		{
-			// Everything was said lately: the one longest ago.
+			Line = FreshBark(Fitting, Rest, false);
+		}
+		if (Line.IsEmpty() && bAnswer)
+		{
+			// Everything was said lately, but somebody has asked: the one longest ago.
 			if (bPlain)
 			{
 				Fitting.Append(*Plain);
 			}
-			Line = FreshBark(Fitting, true);
+			Line = FreshBark(Fitting, Rest, true);
 		}
 		if (!Line.IsEmpty())
 		{
@@ -310,10 +343,10 @@ FBCBarkScene BCBarks::Look(const APawn* Person)
 
 FString BCBarks::PickCast(const APawn* Person, FName CastId, FName Event)
 {
-	return Person && !CastId.IsNone() ? PickRole(Person, CastId, Event, Look(Person)) : FString();
+	return Person && !CastId.IsNone() ? PickRole(Person, CastId, Event, Look(Person), false) : FString();
 }
 
-FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FString, FString>& Words)
+FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FString, FString>& Words, bool bAnswer)
 {
 	const FBCBarkScene Scene = Look(Person);
 	const EBCAIFaction Faction = Person->GetFaction();
@@ -321,9 +354,15 @@ FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FSt
 	const FName Roles[] = { Person->GetPersonId(), Person->GetAIRole() == EBCAIRole::Clerk ? FName(TEXT("clerk")) : FName(), FName(RoleOf(Faction)), Faction == EBCAIFaction::Guard ? FName(TEXT("police")) : FName() };
 	for (const FName Role : Roles)
 	{
-		FString Line = Role.IsNone() ? FString() : PickRole(Person, Role, Event, Scene);
+		bool bHas = false;
+		FString Line = Role.IsNone() ? FString() : PickRole(Person, Role, Event, Scene, bAnswer, &bHas);
 		if (Line.IsEmpty())
 		{
+			if (bHas && Role == TEXT("clerk"))
+			{
+				// Has said it all lately. The words of a passer-by would be the wrong ones behind a counter.
+				return FString();
+			}
 			continue;
 		}
 		for (const TPair<FString, FString>& Word : Words)
@@ -343,5 +382,15 @@ FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FSt
 
 FString BCBarks::Driver(const APawn* Person, FName Event)
 {
-	return Person ? PickRole(Person, TEXT("driver"), Event, Look(Person)) : FString();
+	return Person ? PickRole(Person, TEXT("driver"), Event, Look(Person), false) : FString();
+}
+
+FString BCBarks::Fresh(const TArray<FString>& Lines, bool bUrgent, bool bAnswer)
+{
+	const FString Line = FreshBark(Lines, bUrgent ? ERest::Urgent : ERest::Chat, bAnswer);
+	if (!Line.IsEmpty())
+	{
+		RememberBark(Line);
+	}
+	return Line;
 }

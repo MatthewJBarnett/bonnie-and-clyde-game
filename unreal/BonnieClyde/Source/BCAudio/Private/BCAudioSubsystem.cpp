@@ -6,6 +6,7 @@
 #include "BCAudioPlayerComponent.h"
 #include "BCAudioWorldComponent.h"
 #include "BCEventSubsystem.h"
+#include "BCGrowth.h"
 #include "BCGameFramework.h"
 #include "BCSpokenLine.h"
 #include "BCVoiceLines.h"
@@ -269,6 +270,7 @@ void UBCAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		return;
 	}
 
+	BCGrowth::Watch(TEXT("sounds that go on"), this, 0, [this] { return static_cast<double>(Loops.Num() + Pending.Num()); });
 	for (float& Ray : Rays)
 	{
 		Ray = 6000.f;

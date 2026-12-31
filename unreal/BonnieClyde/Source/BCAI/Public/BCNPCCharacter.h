@@ -125,6 +125,7 @@ public:
 	virtual void GetActions(const APawn* By, TArray<FName>& OutActions) const override;
 	virtual bool DoAction(FName Action, APawn* By) override;
 	virtual void Say(const FString& Line) override;
+	virtual bool SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer = false) override;
 	virtual FString GetLastLine() const override { return Speech.Line; }
 	virtual FName GetLastVoice() const override { return Speech.Voice; }
 	/** Server. Sex, age and trade as one of the kinds of BCVoiceLines::FindKind. Companions have their own name. */

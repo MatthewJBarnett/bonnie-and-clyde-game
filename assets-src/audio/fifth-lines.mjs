@@ -4,7 +4,7 @@
 // Everything is looked up in the data and the source of the game. A sentence that is no longer there falls off the list by itself and is named at the end.
 // `kind`: a voice of voice-kinds.mjs, for people in the street; without it `person` names somebody in `people`. `soon`: can be heard in the first two hours.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { CAST, lineId, personOf, wordings } from './line-id.mjs'; import { KINDS, kindOf } from './voice-kinds.mjs';
+import { CAST, lineId, personOf, wordings } from './line-id.mjs'; import { KINDS, kindOf } from './voice-kinds.mjs'; import { BARKS } from './sixth-lines.mjs';
 const RELEASED = false;
 /** Credits left on 31 December 2026, less the reserve, the fourth list and "To record again"; 0.77 a character with second takes (docs/VOICES.md). */
 const CREDITS = 163000 - 30000 - 117400 - 1000, PER = .77, MOST = Math.floor(CREDITS / PER);
@@ -31,8 +31,10 @@ const street = (g, scene, how, kinds, text, who) => { for (const kind of kinds) 
 const written = (g, scene, file, kinds, rows, who) => { const code = source(file); for (const [text, how] of rows) code.includes(`"${text}"`) ? street(g, scene, how, kinds, text, who) : gone.push(`${file}: ${text}`); };
 const bark = (g, role, event, how, kinds, scene, when = {}) => {
   for (const r of barks) if (r.role === role && (r.base || r.event) === event && !(r.when && ((r.when.place_type && r.when.place_type !== when.place) || r.when.town || r.when.from || r.when.before)) && !(when.place && !r.when?.place_type))
-    for (const text of r.lines) if (!text.includes('{')) street(g, scene, how, kinds, text);
+    for (const text of r.lines) if (!text.includes('{') && !SIXTH.has(text)) street(g, scene, how, kinds, text);
 };
+/** Written after this list was counted: they are on the sixth. */
+const SIXTH = new Set(BARKS.trim().split('\n').flatMap(l => l.split(' | ')[2].split(' / ')));
 const MAN = ['man'], BOTH = ['man', 'woman'], WOMAN = ['woman'];
 
 // 1. The marshal. The police of his age lend him their voice: deputy.

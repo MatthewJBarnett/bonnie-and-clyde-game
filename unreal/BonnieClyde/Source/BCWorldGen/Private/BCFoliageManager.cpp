@@ -4,6 +4,7 @@
 #include "BCCollision.h"
 #include "BCEventSubsystem.h"
 #include "BCFoliageSet.h"
+#include "BCGrowth.h"
 #include "BCWorldData.h"
 #include "BCWorldMapSubsystem.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -132,6 +133,7 @@ void ABCFoliageManager::BeginPlay()
 		UE_LOG(LogBCWorldGen, Warning, TEXT("DA_Foliage has %d species and scatter.json has %d. Run bc/world.py again."), Foliage->Plants.Num(), Shared->Species.Num());
 	}
 	Data = Shared;
+	BCGrowth::Watch(TEXT("felled plants"), this, MostFelled, [this] { return static_cast<double>(Felled.Items.Num()); });
 	for (const FBCFelledItem& Item : Felled.Items)
 	{
 		Down.Add(Item.Plant, Item.Yaw);

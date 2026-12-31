@@ -648,7 +648,15 @@ void UBCLawSubsystem::RefreshHeat()
 		if (FMath::FloorToInt32(Heat) > FMath::FloorToInt32(Before))
 		{
 			static const TCHAR* Who[] = { TEXT(""), TEXT("Two officers"), TEXT("County deputies"), TEXT("State police"), TEXT("Texas Rangers"), TEXT("Armed citizens and the National Guard") };
-			Say(TEXT("Dispatcher"), FString::Printf(TEXT("Calling all cars. %s are on the way."), Who[FMath::Clamp(FMath::FloorToInt32(Heat), 1, 5)]), Outlaw.Id);
+			const TCHAR* const Sent = Who[FMath::Clamp(FMath::FloorToInt32(Heat), 1, 5)];
+			static int32 Turn = 0;
+			switch (Turn++ % 4)
+			{
+			case 0: Say(TEXT("Dispatcher"), FString::Printf(TEXT("Calling all cars. %s are on the way."), Sent), Outlaw.Id); break;
+			case 1: Say(TEXT("Dispatcher"), FString::Printf(TEXT("%s are coming to help."), Sent), Outlaw.Id); break;
+			case 2: Say(TEXT("Dispatcher"), FString::Printf(TEXT("Keep looking. %s are on the road."), Sent), Outlaw.Id); break;
+			default: Say(TEXT("Dispatcher"), FString::Printf(TEXT("%s will be there soon."), Sent), Outlaw.Id); break;
+			}
 		}
 		if (Heat < 1.f && Before >= 1.f)
 		{
@@ -1062,7 +1070,12 @@ void UBCLawSubsystem::TickSight(float DeltaTime)
 						Desk->Remember(Outlaw->Id, Observer->GetActorLocation());
 					}
 					WitnessDesk->Record(BCLawTables::GetCrime(bOnlyArmed ? FName(TEXT("brandish")) : FName(TEXT("suspicion"))), *Outlaw, nullptr, Outlaw->Pawn->GetActorLocation(), 1.6f, NAME_None);
-					LetSpeak(Observer, bOnlyArmed ? TEXT("Put that gun down, slowly!") : TEXT("I know your face. Stay where you are!"));
+					static const TArray<FString> Armed = { TEXT("Put that gun down, slowly!"), TEXT("Put that gun away!"), TEXT("No guns in the street!"), TEXT("Drop the gun!") };
+					static const TArray<FString> Known = { TEXT("I know your face. Stay where you are!"), TEXT("I know you! Stop!"), TEXT("Wait. I've seen you before."), TEXT("You there! Wait!") };
+					if (IBCAIPerson* Speaker = Cast<IBCAIPerson>(Observer))
+					{
+						Speaker->SayOneOf(bOnlyArmed ? Armed : Known, true);
+					}
 				}
 				Outlaw->Recognition = 0.6f;
 				if (Outlaw->Shown < 1.f)
@@ -1099,8 +1112,11 @@ void UBCLawSubsystem::Spot(FBCOutlaw& Outlaw, AActor* By)
 		Raise(TEXT("BC.Event.Law.Spotted"), Outlaw.GetPawn(), By, Pawn->GetActorLocation(), Outlaw.Id, Outlaw.Shown);
 		if (By)
 		{
-			static const TCHAR* Calls[] = { TEXT("There they go!"), TEXT("I can see them! Over there!"), TEXT("That's them! Follow me!"), TEXT("They're getting away!"), TEXT("Look! There they are!"), TEXT("I've found them! Come here, quickly!"), TEXT("Stop them!"), TEXT("They're in front of us!") };
-			LetSpeak(By, Calls[FMath::RandHelper(UE_ARRAY_COUNT(Calls))]);
+			static const TArray<FString> Calls = { TEXT("There they go!"), TEXT("I can see them! Over there!"), TEXT("That's them! Follow me!"), TEXT("They're getting away!"), TEXT("Look! There they are!"), TEXT("I've found them! Come here, quickly!"), TEXT("Stop them!"), TEXT("They're in front of us!"), TEXT("There!"), TEXT("That's them!"), TEXT("Over here!"), TEXT("I see them!"), TEXT("After them!"), TEXT("They're here!") };
+			if (IBCAIPerson* Speaker = Cast<IBCAIPerson>(By))
+			{
+				Speaker->SayOneOf(Calls, true);
+			}
 		}
 	}
 	Outlaw.bSearching = false;

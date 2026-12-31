@@ -1022,7 +1022,7 @@ bool ABCVehicle::IsVehicleStolen() const
 
 bool ABCVehicle::IsVehicleDriveable() const
 {
-	return !IsWrecked() && !Condition.Has(BCVehicleFlag::Burning) && Condition.Engine > 8 && Condition.Fuel > 0 && FMath::CountBits(static_cast<uint64>(Condition.Flat)) <= 2 && GetActorUpVector().Z > 0.3;
+	return !IsWrecked() && !Condition.Has(BCVehicleFlag::Burning) && Condition.Engine > 8 && Condition.Fuel > 0 && FMath::CountBits64(static_cast<uint64>(Condition.Flat)) <= 2 && GetActorUpVector().Z > 0.3;
 }
 
 void ABCVehicle::GetVehicleLook(FBCLawLook& OutLook) const

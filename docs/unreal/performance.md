@@ -640,13 +640,35 @@ Smaller: voices are streamed on each computer for itself; what is sent, about 33
 | The car of a guest whose line went quiet, taken over by the host | let go at once | stands until the host has the piece |
 | A person of the story in a room or on a bridge that is not there | fell onto the land and stayed under the floor | stays in place until it is there |
 | A car faster than the map | drove on: a hand lower on the bare land, or into the river where a bridge was missing | the computer of the driver looks 200 m ahead four times a second, and brakes gently (4 m/s2) so that it would stop 8 m before the gap. After 12 s it goes on at a walk |
-| Cars driven by the computer | drive on the bare land, which is always there | the same, or they would never arrive. A missing bridge can still stop or drop them |
+| Cars driven by the computer | drive on the bare land, which is always there; fell where a bridge was missing | the land still, or they would never arrive. Before a missing bridge they stop and wait. Is the bridge taken away under one, it stands still in its place, looked at four times a second. After 20 s before the gap, with nobody within 250 m and nobody looking that way, car and driver are taken off the map; never those of a mission |
 
 **Whoever still falls**, 2 m below the land: a person is looked at every 0.15 s, a car every 0.25 s, other people every 0.5 s. By reckoning that is about 1 s for player and car, 1.5 s for the others. Player and car go back to where they last stood well, at least a second earlier (at most 30 m away on foot, 100 m by car). If that place failed within the last 20 s, to the road. Everybody stays in the car; no damage is dealt and neither money nor job is touched. The engine's own end of the world, which removes the body, now does the same.
 
 **The log**: `Fell through the ground: who, where, put back where. Why: ...` The reasons are: the piece is not there yet; the piece is there but has a hole; the ground is solid, so it went through or started below it; no map data. Then the last good ground and the longest frame since.
 
 **To try in the app:** `BC.Perf.Tour` drives the whole map and must name no fall; the chapter `Opening` past step 25; then the same with a guest. If cars brake on open road for no reason, `bc.Ground.Wait 0` tells whether it is this.
+
+## 23. Two hours without a crash, 31 December 2026 (by code; nothing measured)
+**What grows in two hours.** Section 15 holds the limits; gone through again for all lists that are only added to. Nothing large was left without an end. The five that were found, with what they could have reached (estimates):
+
+| | After two hours, before | Now |
+|---|---|---|
+| Police cars whose driver died on an errand: nobody called them back | a few cars of 40 parts each, 5 to 20 MB | gone after 30 minutes, when nobody is within 250 m or looks |
+| Cars waiting at a bridge that never comes | they fell | section 22 |
+| Photographs a guest has received | 12 KB each, some MB at most | the newest 64; the host sends an older one again |
+| What the shots know of materials that have left with their town | some 100 KB | cleared of the dead at 2,000 |
+| The same for bodies and their bones | some 100 KB | cleared at 1,000 |
+
+Nothing of a mission, a save or a player's own is in these. Already limited, and not changed: facts 400, notes 110, deeds 160 at the very most, marks 260, burnt cars 10, left cars 24, sacks 40, broken things 400, felled plants 800, the dead 4 minutes, strangers who are awake 40.
+
+**What can still grow, and only a run can tell:** memory between two rounds of garbage (at most 2 GB, then it is thrown away), what the engine and the graphics driver keep for themselves, and the log. The copy of the game every ten seconds has the size of the lists above, and these have an end; the soak writes its size down.
+
+**`Scripts/soak.sh 120`**, and **`Scripts/soak.sh friend 120`**: one line a minute with memory, frame time, objects, actors, size of the log and every list that is counted (`BCGrowth.h`: one line of code for each new one). At the end:
+- `VERDICT: FLAT`, or `VERDICT: GROWING:` with names and how much an hour. The first quarter is not counted, because caches fill. Something grows when the middle of each further quarter lies above the one before and the last step is not much smaller than the first. A list may fill up to its limit.
+- which kinds of objects became more: that names the culprit when only the memory grows.
+- At least 20 minutes are needed for a verdict. It ends by itself, 20 minutes after its time at the latest, or when the game is silent for 10.
+
+The friend is a second game without a picture on the same computer: it shows crashes and growth, not the frame time of two computers.
 
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

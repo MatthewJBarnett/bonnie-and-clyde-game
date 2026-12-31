@@ -10703,9 +10703,9 @@
     "type": "sneak",
     "at": {
      "loc": "grapevine_bank",
-     "dx": -3,
-     "dz": -2,
-     "layer": "roof"
+     "dx": 0,
+     "dz": -11,
+     "side": "back"
     },
     "radius": 4,
     "detectors": [
@@ -10714,7 +10714,7 @@
      "rent_c"
     ],
     "timeLimit": 200,
-    "objective": "Climb up behind the bank to the clock before it strikes",
+    "objective": "Get behind the bank to the works of the clock before it strikes",
     "checkpoint": true,
     "failIf": [
      {
@@ -10749,10 +10749,10 @@
     "at": {
      "loc": "grapevine_bank",
      "dx": 0,
-     "dz": 4,
-     "layer": "roof"
+     "dz": -10,
+     "side": "back"
     },
-    "prompt": "Hold back the minute hand",
+    "prompt": "Open the clock box and hold back the wheel",
     "hold": 7,
     "objective": "Keep the clock from striking eleven",
     "music": "tension",
@@ -11656,11 +11656,11 @@
      "loc": "dallas_hotel",
      "dx": 0,
      "dz": -16,
-     "layer": "roof"
+     "side": "back"
     },
-    "prompt": "Force the service window off the fire escape",
-    "hold": 0,
-    "objective": "Climb the fire escape behind the Annex and force the window",
+    "prompt": "Force the service window",
+    "hold": 2,
+    "objective": "Go behind the Annex and force the service window",
     "checkpoint": true
    },
    {
@@ -13192,7 +13192,7 @@
     "type": "interact",
     "key": "gentry",
     "prompt": "Chain him to the hearse axle",
-    "hold": 0,
+    "hold": 1.5,
     "say": [
      [
       "clyde",
@@ -13756,7 +13756,7 @@
      "dz": -58
     },
     "prompt": "Lift the loose boards under the laundry",
-    "hold": 0,
+    "hold": 2,
     "objective": "Open the crawl space under the laundry"
    },
    {
@@ -18854,7 +18854,7 @@
      "dz": -14
     },
     "prompt": "Cut the jail's telephone line",
-    "hold": 0,
+    "hold": 1.5,
     "objective": "Cut the telephone line behind the jail, so nobody can call for help"
    },
    {
@@ -19203,7 +19203,7 @@
     "type": "interact",
     "key": "crade",
     "prompt": "Tie Crade to the fuel pump",
-    "hold": 0,
+    "hold": 1.5,
     "say": [
      [
       "crade",
@@ -20259,8 +20259,8 @@
       "item": "clue_book",
       "at": {
        "loc": "plantation_house",
-       "dx": -3,
-       "dz": 3,
+       "dx": -5,
+       "dz": -1.2,
        "side": "in"
       },
       "label": "Guest book. Dr. Quarles has signed it with his left hand, very badly"
@@ -20297,8 +20297,8 @@
      "ref": [
       "in",
       "plantation_house",
-      -6,
-      -5
+      3.8,
+      -5.2
      ]
     },
     "prompt": "Look in the wine cellar",
@@ -22511,7 +22511,7 @@
      "snap": "road"
     },
     "prompt": "Lift out the back seat",
-    "hold": 0,
+    "hold": 2,
     "objective": "Somebody is hidden under the back seat. Stop at the mouth of the storm drain and let him out",
     "music": "tension"
    },
@@ -24101,7 +24101,7 @@
     ],
     "friends": [
      {
-      "task": "Hold the ladder",
+      "task": "Hold the crate",
       "steps": [
        {
         "at": {
@@ -24114,7 +24114,7 @@
           3
          ]
         },
-        "prompt": "Hold the ladder",
+        "prompt": "Hold the crate",
         "hold": 2.5
        }
       ],
@@ -35896,7 +35896,7 @@
      "side": "in"
     },
     "prompt": "Lift the boards behind the pulpit",
-    "hold": 0,
+    "hold": 1.5,
     "objective": "Look behind the pulpit"
    },
    {
@@ -38703,7 +38703,7 @@
      "dz": 20
     },
     "prompt": "Brush away the sand",
-    "hold": 0,
+    "hold": 2,
     "objective": "Search the ground where the string ends",
     "checkpoint": true,
     "say": [
@@ -41832,7 +41832,7 @@
      "dz": 44
     },
     "prompt": "Stand up a scarecrow",
-    "hold": 0,
+    "hold": 2,
     "objective": "Put up the scarecrows by the road and in the field",
     "spawn": [
      {
@@ -43669,7 +43669,7 @@
      "dz": 9
     },
     "prompt": "Sweep the step",
-    "hold": 0,
+    "hold": 3,
     "objective": "Everybody in town is sweeping. Help Hattie: sweep the step of her store"
    }
   ],
@@ -44056,13 +44056,13 @@
       "preset": "man_town",
       "name": "Alvin Stubb",
       "at": {
-       "x": 285,
-       "z": 818,
+       "x": 288,
+       "z": 836,
        "ref": [
         "in",
         "dallas_theatre",
-        3,
-        -7
+        0,
+        11
        ],
        "level": "top"
       },
@@ -44182,13 +44182,13 @@
    {
     "type": "interact",
     "at": {
-     "x": 285,
-     "z": 818,
+     "x": 289,
+     "z": 835.4,
      "ref": [
       "in",
       "dallas_theatre",
-      3,
-      -7
+      -1,
+      10.4
      ],
      "level": "top"
     },
@@ -51087,7 +51087,7 @@
      "boxer"
     ],
     "checkpoint": true,
-    "objective": "Raymond has gone into the boxing gym. Climb to the skylight and listen",
+    "objective": "Raymond has gone into the boxing gym. Go up the stairs and listen",
     "failIf": [
      {
       "detected": true
@@ -61802,21 +61802,21 @@
    },
    {
     "type": "interact",
-    "objective": "The picture has started. Go up the fire escape to the projection room of the Palace",
+    "objective": "The picture has started. Go up the stairs to the projection room of the Palace",
     "at": {
      "loc": "dallas_theatre",
-     "dx": -4,
-     "dz": -12,
+     "dx": 0,
+     "dz": 10,
      "ref": [
-      "back",
+      "in",
       "dallas_theatre",
-      4,
-      3
+      0,
+      10
      ],
-     "side": "back",
-     "layer": "roof"
+     "side": "in",
+     "level": "top"
     },
-    "prompt": "Open the fire door",
+    "prompt": "Open the door of the projection room",
     "hold": 0,
     "checkpoint": true,
     "spawn": [
@@ -61827,16 +61827,16 @@
       "name": "Dooley, projectionist",
       "at": {
        "loc": "dallas_theatre",
-       "dx": 0,
-       "dz": 5,
+       "dx": -1.5,
+       "dz": 11,
        "ref": [
         "in",
         "dallas_theatre",
-        0,
-        5
+        1.5,
+        11
        ],
        "side": "in",
-       "layer": "roof"
+       "level": "top"
       },
       "behavior": "work",
       "faction": "civilian",
@@ -61974,19 +61974,18 @@
    },
    {
     "type": "interact",
-    "objective": "Burn the reel on the roof",
+    "objective": "Burn the reel behind the theater",
     "at": {
      "loc": "dallas_theatre",
-     "dx": -5,
-     "dz": -5,
+     "dx": -4,
+     "dz": -12,
      "ref": [
-      "in",
+      "back",
       "dallas_theatre",
-      5,
-      -5
+      4,
+      3
      ],
-     "side": "in",
-     "layer": "roof"
+     "side": "back"
     },
     "prompt": "Light it",
     "hold": 0,
@@ -62021,19 +62020,18 @@
    },
    {
     "type": "interact",
-    "objective": "Cut out twelve seconds of the film, and burn the rest on the roof",
+    "objective": "Cut out twelve seconds of the film, and burn the rest behind the theater",
     "at": {
      "loc": "dallas_theatre",
-     "dx": -5,
-     "dz": -5,
+     "dx": -4,
+     "dz": -12,
      "ref": [
-      "in",
+      "back",
       "dallas_theatre",
-      5,
-      -5
+      4,
+      3
      ],
-     "side": "in",
-     "layer": "roof"
+     "side": "back"
     },
     "prompt": "Cut, then light it",
     "hold": 0,
@@ -62066,16 +62064,16 @@
     "objective": "Captain Teller is coming to the projection room. Turn the projector on him, so the crowd stops him",
     "at": {
      "loc": "dallas_theatre",
-     "dx": -1,
-     "dz": 5,
+     "dx": -0.5,
+     "dz": 11,
      "ref": [
       "in",
       "dallas_theatre",
-      1,
-      5
+      0.5,
+      11
      ],
      "side": "in",
-     "layer": "roof"
+     "level": "top"
     },
     "prompt": "Turn the projector on the captain",
     "hold": 2.5,
@@ -69484,7 +69482,7 @@
     "type": "interact",
     "key": "hearse",
     "prompt": "Open the coffin",
-    "hold": 0,
+    "hold": 1.5,
     "objective": "Open the coffin behind the cabins",
     "say": [
      [
@@ -72069,7 +72067,7 @@
      "level": "drain"
     },
     "prompt": "Break open the iron gate",
-    "hold": true,
+    "hold": 4,
     "checkpoint": true,
     "timeLimit": 200,
     "failMessage": "The drain is full of water.",
@@ -73195,7 +73193,7 @@
      "level": "back"
     },
     "prompt": "Knock on the big pipes",
-    "hold": 0,
+    "hold": 1.2,
     "objective": "Climb behind the new organ and look for the whiskey",
     "spawn": [
      {
@@ -73384,7 +73382,7 @@
      "level": "back"
     },
     "prompt": "Open the organ",
-    "hold": 0,
+    "hold": 1.5,
     "objective": "Open the organ pipes, so the whiskey runs out",
     "say": [
      [
@@ -75596,7 +75594,7 @@
      ]
     },
     "prompt": "Take the bar off the door",
-    "hold": 0,
+    "hold": 1.5,
     "objective": "Open the front door. It has been locked since 1920, because the bar was illegal",
     "music": "speakeasy",
     "say": [
@@ -76211,13 +76209,13 @@
       "preset": "gangster",
       "name": "The Deacon",
       "at": {
-       "x": 245,
-       "z": 732,
+       "x": 241.9,
+       "z": 745.3,
        "ref": [
         "in",
         "dallas_hotel",
-        5,
-        -6
+        8.1,
+        7.3
        ],
        "level": "top"
       },
@@ -76230,13 +76228,13 @@
       "preset": "man_town",
       "name": "Cattleman",
       "at": {
-       "x": 243,
-       "z": 733,
+       "x": 241.4,
+       "z": 746.5,
        "ref": [
         "in",
         "dallas_hotel",
-        7,
-        -5
+        8.6,
+        8.5
        ],
        "level": "top"
       },
@@ -76248,13 +76246,13 @@
       "preset": "banker",
       "name": "Oil lease man",
       "at": {
-       "x": 246,
-       "z": 730,
+       "x": 242.1,
+       "z": 742.9,
        "ref": [
         "in",
         "dallas_hotel",
-        4,
-        -8
+        7.9,
+        4.9
        ],
        "level": "top"
       },
@@ -76354,13 +76352,13 @@
       "preset": "gangster",
       "name": "Guard",
       "at": {
-       "x": 254,
-       "z": 731,
+       "x": 244.1,
+       "z": 744.1,
        "ref": [
         "in",
         "dallas_hotel",
-        -4,
-        -7
+        5.9,
+        6.1
        ],
        "level": "top"
       },
@@ -76374,13 +76372,13 @@
       "preset": "gangster",
       "name": "Guard",
       "at": {
-       "x": 250,
-       "z": 728,
+       "x": 243.1,
+       "z": 740.5,
        "ref": [
         "in",
         "dallas_hotel",
-        0,
-        -10
+        6.9,
+        2.5
        ],
        "level": "top"
       },
@@ -76394,13 +76392,13 @@
       "preset": "worker",
       "name": "Lonnie Tate",
       "at": {
-       "x": 241,
-       "z": 727,
+       "x": 240.9,
+       "z": 739.3,
        "ref": [
         "in",
         "dallas_hotel",
-        9,
-        -11
+        9.1,
+        1.3
        ],
        "level": "top"
       },
@@ -76572,13 +76570,13 @@
    {
     "type": "interact",
     "at": {
-     "x": 242,
-     "z": 728,
+     "x": 241.1,
+     "z": 740.5,
      "ref": [
       "in",
       "dallas_hotel",
-      8,
-      -10
+      8.9,
+      2.5
      ],
      "level": "top"
     },
@@ -76632,13 +76630,13 @@
    {
     "type": "goto",
     "at": {
-     "x": 246,
-     "z": 734,
+     "x": 242.1,
+     "z": 747.7,
      "ref": [
       "in",
       "dallas_hotel",
-      4,
-      -4
+      7.9,
+      9.7
      ],
      "level": "top"
     },
@@ -76741,13 +76739,13 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "x": 242,
-       "z": 729,
+       "x": 241.1,
+       "z": 741.7,
        "ref": [
         "in",
         "dallas_hotel",
-        8,
-        -9
+        8.9,
+        3.7
        ],
        "level": "top"
       }
@@ -76785,13 +76783,13 @@
       "preset": "gangster",
       "name": "Guard",
       "at": {
-       "x": 253,
-       "z": 733,
+       "x": 243.9,
+       "z": 746.5,
        "ref": [
         "in",
         "dallas_hotel",
-        -3,
-        -5
+        6.1,
+        8.5
        ],
        "level": "top"
       },
@@ -76819,13 +76817,13 @@
       "type": "pickup",
       "item": "road_map",
       "at": {
-       "x": 245,
-       "z": 733,
+       "x": 241.9,
+       "z": 746.5,
        "ref": [
         "in",
         "dallas_hotel",
-        5,
-        -5
+        8.1,
+        8.5
        ],
        "level": "top"
       },
@@ -76838,13 +76836,13 @@
     "type": "race",
     "checkpoints": [
      {
-      "x": 242,
-      "z": 728,
+      "x": 241.1,
+      "z": 740.5,
       "ref": [
        "in",
        "dallas_hotel",
-       8,
-       -10
+       8.9,
+       2.5
       ],
       "level": "top"
      },
@@ -90810,7 +90808,7 @@
      "dz": 6
     },
     "prompt": "Lift the grate",
-    "hold": 0,
+    "hold": 1.5,
     "objective": "Get into the cellar under the loading dock"
    },
    {
@@ -91938,7 +91936,7 @@
      "dz": 26
     },
     "prompt": "Paint the gatepost",
-    "hold": 0,
+    "hold": 3,
     "objective": "Paint a message for Jakob on the gatepost",
     "say": [
      [
@@ -91972,7 +91970,7 @@
      "side": "in"
     },
     "prompt": "Bury the can",
-    "hold": 0,
+    "hold": 3,
     "objective": "Bury the can under the floor with a letter for Jakob",
     "say": [
      [
@@ -93870,7 +93868,7 @@
      ]
     },
     "prompt": "Break the boxcar lock",
-    "hold": 0,
+    "hold": 2,
     "objective": "Open the boxcar"
    },
    {
@@ -96508,7 +96506,7 @@
      ]
     },
     "prompt": "Take out the bricks and put in the fish",
-    "hold": 0,
+    "hold": 3,
     "objective": "Put the catfish in the coffin behind the church",
     "say": [
      [
@@ -97423,7 +97421,7 @@
      "dz": -20
     },
     "prompt": "Break the grate open",
-    "hold": 0,
+    "hold": 3,
     "objective": "Open the storm drain"
    },
    {
@@ -99044,7 +99042,7 @@
      ]
     },
     "prompt": "Dig out the cellar door",
-    "hold": 0,
+    "hold": 5,
     "weather": "clear",
     "objective": "The storm is over. Dig your way out",
     "music": "explore"
@@ -99316,7 +99314,7 @@
     "type": "interact",
     "key": "woodpile",
     "prompt": "Split the wood",
-    "hold": 0,
+    "hold": 3,
     "objective": "Split the wood",
     "say": [
      [
@@ -99333,7 +99331,7 @@
     "type": "interact",
     "key": "pump",
     "prompt": "Prime the pump",
-    "hold": 0,
+    "hold": 3,
     "objective": "Repair the pump",
     "say": [
      [
@@ -106978,7 +106976,7 @@
      ]
     },
     "prompt": "Release the brake",
-    "hold": 0,
+    "hold": 2,
     "checkpoint": true,
     "objective": "Uncouple the boxcar and release the brake",
     "train": {
@@ -108323,7 +108321,7 @@
     "type": "interact",
     "at": "red_river_bridge",
     "prompt": "Push the crates into the Red River",
-    "hold": 0,
+    "hold": 3,
     "objective": "Take the crates to the Wellington Bridge",
     "say": [
      [
@@ -109774,7 +109772,7 @@
      "layer": "inside"
     },
     "prompt": "Pry open a crate",
-    "hold": 0,
+    "hold": 2,
     "objective": "Look inside the rifle crates",
     "say": [
      [
@@ -122270,7 +122268,7 @@
      ]
     },
     "prompt": "Put Clyde's cup away",
-    "objective": "Go inside",
+    "objective": "Go inside, and put Clyde's cup away",
     "hold": 0
    }
   ],
@@ -124921,9 +124919,9 @@
         ]
        },
        "from": [
-        10.2,
+        22.2,
         3,
-        -13.9
+        -3.4
        ],
        "look": {
         "spawn": "watchman"
@@ -124946,32 +124944,17 @@
      {
       "cam": {
        "at": {
-        "x": -730.3,
-        "z": 73,
-        "ref": [
-         "front",
-         "grapevine_main_street_004",
-         0,
-         -1
-        ]
+        "spawn": "clyde"
        },
        "from": [
-        -23.7,
-        8,
-        -16.9
+        -0.6,
+        1.7,
+        4
        ],
        "look": {
-        "x": -730.3,
-        "z": 73,
-        "ref": [
-         "front",
-         "grapevine_main_street_004",
-         0,
-         -1
-        ],
-        "dy": 3
+        "spawn": "clyde"
        },
-       "fov": 42
+       "fov": 36
       },
       "dur": 3,
       "lines": [
@@ -124987,26 +124970,37 @@
      }
     ],
     "music": "chase",
-    "friends": [],
     "place": [
      {
       "key": "raymond",
       "at": {
-       "x": -660.1,
-       "z": 58.3
+       "x": -734,
+       "z": 92.8,
+       "ref": [
+        "back",
+        "grapevine_main_street_004",
+        -4.6,
+        3.6
+       ]
       },
       "face": {
-       "spawn": "watchman"
+       "spawn": "clyde"
       }
      },
      {
       "key": "clyde",
       "at": {
-       "x": -660.6,
-       "z": 59.1
+       "x": -732.6,
+       "z": 93.5,
+       "ref": [
+        "back",
+        "grapevine_main_street_004",
+        -3.2,
+        4.2
+       ]
       },
       "face": {
-       "spawn": "watchman"
+       "spawn": "raymond"
       }
      },
      {
@@ -125019,7 +125013,8 @@
        "spawn": "raymond"
       }
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "lose",
@@ -127552,7 +127547,7 @@
     },
     "prompt": "Peg out the first line",
     "objective": "Hang up the first sheets, next to the bean field",
-    "hold": 0,
+    "hold": 2.5,
     "say": [
      [
       "post_c",
@@ -129974,7 +129969,7 @@
     "key": "nance",
     "prompt": "Tie his hands",
     "objective": "Tie his hands, but not too tightly",
-    "hold": 0,
+    "hold": 1.5,
     "say": [
      [
       "nance",
@@ -132061,32 +132056,17 @@
      {
       "cam": {
        "at": {
-        "x": 275,
-        "z": 1869,
-        "ref": [
-         "front",
-         "eastham_farm",
-         0,
-         -1
-        ]
+        "spawn": "old_aubrey"
        },
        "from": [
-        -51,
-        12,
-        -85
+        1.6,
+        1.5,
+        -1.8
        ],
        "look": {
-        "x": 275,
-        "z": 1869,
-        "ref": [
-         "front",
-         "eastham_farm",
-         0,
-         -1
-        ],
-        "dy": 1
+        "spawn": "old_aubrey"
        },
-       "fov": 42
+       "fov": 34
       },
       "dur": 4,
       "lines": [
@@ -143200,7 +143180,7 @@
     "key": "cory",
     "prompt": "Tie him to the tree",
     "objective": "Tie the policemen to a tree near the road",
-    "hold": 0,
+    "hold": 1.5,
     "friends": [
      {
       "task": "Leave the policemen some water",
@@ -145082,7 +145062,7 @@
     },
     "prompt": "Cut the telephone wire",
     "objective": "Cut the telephone wire at the back wall",
-    "hold": 0,
+    "hold": 1.5,
     "friends": [
      {
       "task": "Stand at the corner and watch the street",
@@ -152096,7 +152076,7 @@
     },
     "prompt": "Cut the telephone wire",
     "objective": "Cut the telephone wire on the back wall",
-    "hold": 0,
+    "hold": 1.5,
     "friends": [
      {
       "task": "Stand at the door and watch the street",
@@ -155095,7 +155075,7 @@
     ],
     "friends": [
      {
-      "task": "Put branches under the wheels",
+      "task": "Put boards under the wheels",
       "steps": [
        {
         "at": {
@@ -157844,19 +157824,35 @@
    {
     "type": "interact",
     "at": {
-     "x": 1458,
-     "z": 1716,
+     "x": 1455.4,
+     "z": 1719.7,
      "ref": [
       "front",
       "cole_house",
-      0,
-      -3
-     ],
-     "layer": "roof"
+      2.6,
+      0.7
+     ]
     },
     "prompt": "Hammer",
-    "objective": "Climb onto the roof, and nail down the shingles",
+    "objective": "Climb on the crate, and nail the shingles to the edge of the roof",
     "hold": 4,
+    "spawn": [
+     {
+      "key": "roof_crate",
+      "type": "prop",
+      "prop": "crate",
+      "at": {
+       "x": 1454.6,
+       "z": 1719.7,
+       "ref": [
+        "front",
+        "cole_house",
+        3.4,
+        0.7
+       ]
+      }
+     }
+    ],
     "timeLimit": 50,
     "weather": "cloudy",
     "onFail": {
@@ -157877,20 +157873,20 @@
     ],
     "friends": [
      {
-      "task": "Hold the ladder",
+      "task": "Hold the crate",
       "steps": [
        {
         "at": {
-         "x": 1456,
-         "z": 1721,
+         "x": 1456.4,
+         "z": 1720.6,
          "ref": [
           "front",
           "cole_house",
-          2,
-          2
+          1.6,
+          1.6
          ]
         },
-        "prompt": "Hold the ladder",
+        "prompt": "Hold the crate",
         "hold": 5
        }
       ],
@@ -157905,7 +157901,7 @@
      "z": 1676.9,
      "snap": "road"
     },
-    "objective": "From the roof you can see the whole road. Look who is coming",
+    "objective": "From up here you can see the whole road. Look who is coming",
     "music": "tension",
     "spawn": [
      {
@@ -158236,14 +158232,14 @@
       "type": "pickup",
       "item": "tin_cup",
       "at": {
-       "x": 1454,
-       "z": 1702,
+       "x": 1455.5,
+       "z": 1703.4,
        "indoor": true,
        "ref": [
         "in",
         "cole_house",
-        4,
-        -3
+        2.5,
+        -1.6
        ]
       },
       "label": "Tin cup",
@@ -160051,14 +160047,14 @@
       "type": "pickup",
       "item": "road_map",
       "at": {
-       "x": 1455,
-       "z": 1704,
+       "x": 1459,
+       "z": 1708,
        "indoor": true,
        "ref": [
         "in",
         "cole_house",
-        3,
-        -1
+        -1,
+        3
        ]
       },
       "label": "Sheet music"
@@ -163129,14 +163125,14 @@
       "type": "pickup",
       "item": "notebook",
       "at": {
-       "x": 1455,
-       "z": 1704,
+       "x": 1459,
+       "z": 1708,
        "indoor": true,
        "ref": [
         "in",
         "cole_house",
-        3,
-        -1
+        -1,
+        3
        ]
       },
       "label": "All the poems",
@@ -164758,9 +164754,9 @@
         ]
        },
        "from": [
-        -2.1,
+        10,
         1.7,
-        12
+        -7
        ],
        "look": {
         "spawn": "hamer_e"
@@ -164798,9 +164794,9 @@
         "spawn": "hamer_e"
        },
        "from": [
-        -5.1,
+        -2.3,
         1.6,
-        6.1
+        2.8
        ],
        "look": {
         "spawn": "hamer_e"
@@ -164842,8 +164838,8 @@
       "type": "ped",
       "preset": "hamer",
       "at": {
-       "x": 1715.4,
-       "z": 1924.4,
+       "x": 1710.8,
+       "z": 1910.6,
        "snap": "road"
       },
       "behavior": "idle",
@@ -164856,8 +164852,8 @@
       "type": "ped",
       "preset": "deputy",
       "at": {
-       "x": 1715,
-       "z": 1926.2,
+       "x": 1710.6,
+       "z": 1912.1,
        "snap": "road"
       },
       "behavior": "idle",
@@ -164871,8 +164867,8 @@
      {
       "key": "hamer_e",
       "at": {
-       "x": 1716.9,
-       "z": 1923.7
+       "x": 1711.9,
+       "z": 1910.3
       },
       "face": {
        "spawn": "kern_e"
@@ -164881,8 +164877,8 @@
      {
       "key": "kern_e",
       "at": {
-       "x": 1717.6,
-       "z": 1926.1
+       "x": 1712.3,
+       "z": 1911.7
       },
       "face": {
        "spawn": "hamer_e"
@@ -165861,9 +165857,9 @@
         "spawn": "hamer"
        },
        "from": [
-        1.1,
+        2.4,
         1.6,
-        -1.8
+        -4
        ],
        "look": {
         "spawn": "hamer"
@@ -165898,7 +165894,7 @@
       "key": "bonnie",
       "at": {
        "x": -707.9,
-       "z": 727.8
+       "z": 725
       },
       "face": {
        "spawn": "emma"

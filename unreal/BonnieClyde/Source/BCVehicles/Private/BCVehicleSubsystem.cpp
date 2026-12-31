@@ -2,6 +2,7 @@
 
 #include "BCCsv.h"
 #include "BCDataSubsystem.h"
+#include "BCGrowth.h"
 #include "BCModelAsset.h"
 #include "BCTestMap.h"
 #include "BCTrain.h"
@@ -59,6 +60,17 @@ void UBCVehicleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Effects = InWorld.SpawnActor<ABCVehicleEffects>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	}
 	bReady = true;
+	BCGrowth::Watch(TEXT("cars"), this, 0, [this] { return static_cast<double>(Vehicles.Num()); });
+	BCGrowth::Watch(TEXT("burnt cars"), this, UBCVehicleSettings::Get().MostWrecks, [this]
+	{
+		double Count = 0.0;
+		for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+		{
+			const ABCVehicle* Car = Weak.Get();
+			Count += Car && Car->IsWrecked() ? 1.0 : 0.0;
+		}
+		return Count;
+	});
 	// With little memory each kind is loaded when the first of it comes.
 	if (InWorld.GetNetMode() != NM_DedicatedServer && FPlatformMemory::GetConstants().TotalPhysicalGB > 18)
 	{
@@ -291,6 +303,7 @@ void UBCVehicleSubsystem::TidyUp()
 	};
 	TArray<FLeft> Wrecks;
 	TArray<FLeft> Strangers;
+	TArray<ABCVehicle*> AtBridges;
 	TMap<FName, TArray<FLeft>> ByDriver;
 	for (auto It = LastUsed.CreateIterator(); It; ++It)
 	{
@@ -311,6 +324,10 @@ void UBCVehicleSubsystem::TidyUp()
 		if (Car->HasOccupants())
 		{
 			Used = Now;
+			if (Car->GetGapWait() > 20.f)
+			{
+				AtBridges.Add(Car);
+			}
 			continue;
 		}
 		const FLeft Left{ Car, Used };
@@ -331,6 +348,31 @@ void UBCVehicleSubsystem::TidyUp()
 			// Police cars nobody has stolen are the law's to call back.
 			Strangers.Add(Left);
 		}
+		else if (Now - Used > 1800.0)
+		{
+			// But it calls back only its own. One whose driver died on an errand stood there for ever.
+			Strangers.Add(Left);
+		}
+	}
+	for (ABCVehicle* Car : AtBridges)
+	{
+		// The bridge does not come because nobody is near it. Then nobody misses the car either.
+		const FVector Place = Car->GetActorLocation();
+		if (IsPlayerWithin(Place, 25000.f) || IsLookedAt(Place) || (Missions && Missions->IsMissionActor(Car)))
+		{
+			continue;
+		}
+		UE_LOG(LogBCVehicles, Log, TEXT("Taken away with its driver, before a bridge that is not there: %s at %s"), *Car->GetLook().Model.ToString(), *Place.ToCompactString());
+		for (int32 Seat = 0; Seat < Car->GetNumSeats(); ++Seat)
+		{
+			if (APawn* Rider = Car->GetOccupant(Seat))
+			{
+				Rider->Destroy();
+			}
+		}
+		LastUsed.Remove(Car);
+		Car->Destroy();
+		break;
 	}
 	const auto Newest = [](const FLeft& A, const FLeft& B) { return A.Since > B.Since; };
 	for (TPair<FName, TArray<FLeft>>& Pair : ByDriver)

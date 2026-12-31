@@ -31,8 +31,8 @@ namespace BCGroundRescue
 	BCCORE_API bool IsLoaded(const UWorld* World, const FVector& Location);
 	/** Something solid between these heights over and under the place, of the kind that cars and people stand on. */
 	BCCORE_API bool IsSolid(const UWorld* World, const FVector& Location, double Above, double Below, const AActor* Without, FVector* OutFloor = nullptr);
-	/** The first place on the road ahead, at most 200 m, whose piece of road or bridge is not there yet. */
-	BCCORE_API bool FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, FVector& OutGap);
+	/** The first place on the road ahead, at most 200 m, whose piece of road or bridge is not there yet. bOnlyHoles: the bare land under a missing road will do. */
+	BCCORE_API bool FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, bool bOnlyHoles, FVector& OutGap);
 	/** More than two metres below the land, and in no cellar and no tunnel. */
 	BCCORE_API bool IsLost(const UWorld* World, const FVector& Location);
 	/** A solid place on the nearest road, facing along it. False when there is none: then nobody is moved. */

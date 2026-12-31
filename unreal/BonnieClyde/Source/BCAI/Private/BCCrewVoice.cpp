@@ -254,7 +254,7 @@ void UBCCrewVoice::Notice(APawn* Person, double Now)
 		bIdle = !bFirst && Now > Known.IdleAt;
 		if (bFirst || bIdle)
 		{
-			Known.IdleAt = Now + (bFirst ? FMath::FRandRange(60.0, 150.0) : FMath::FRandRange(150.0, 300.0));
+			Known.IdleAt = Now + (bFirst ? FMath::FRandRange(60.0, 150.0) : FMath::FRandRange(240.0, 450.0));
 		}
 		Known.Town = Scene.Town;
 		Known.Weather = Scene.Weather;

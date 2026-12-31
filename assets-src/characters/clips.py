@@ -437,26 +437,28 @@ def sit_fear(t, T): # stays: back into the chair, feet drawn in, hands before th
     b, s = 1.4 * breathe(t, T, 4), _shiver(t, T); p = Pose((s, .035, SEAT + .085 - body().o['hips'][2]), rx(-13)); p.trunk(rx(2), rx(8 + b), look=rx(6) @ rz(5 * breathe(t, T))); [p.foot(k, (.10 * m, -.36 + .04 * m), 12 if m < 0 else 5, 5 * m, pole=(.12 * m, -.4, 1)) for k, m in S2]; C = p.P['chest']
     for k, m in S2: p.hand(k, C + A(.225 * m + s, -.225, .10 + .03 * m + .008 * b), (.75 * m, .5, -1), D=grip(k, A(-.05 * m, -.25, 1), A(-m, .15, .1)), curl=(14, 18, 10))
     return p
-# ---- behind a counter 93 cm high, whose edge is a hand's breadth before the body
+# ---- behind a counter 93 cm high. Its rear edge is 40 to 50 cm before the middle of the body: they lean over to reach the top
 TOP = .955
-def _flat(p, k, m, at, curl=8): return p.hand(k, at, (.8 * m, .8, -.2), D=grip(k, A(-.18 * m, -1, -.04), A(-m, .1, .05)), curl=curl)
+def _flat(p, k, m, at, curl=8): return p.hand(k, at, (.8 * m, .8, -.2), D=grip(k, A(-.18 * m, -1, -.12), A(-m, .1, .05)), curl=curl)
+def _over(s=0., b=0., more=0., tip=0., y=-.03): p = Pose((-.045 * tip + s, y, -.028 - .03 * tip), rx(12 + 5 * more) @ ry(3.5 * tip)); p.trunk(rx(9 + 5 * more) @ ry(5 * tip), rx(9 + b + 4 * more) @ ry(6 * tip), look=rx(4)); p.foot('_l', (.12, -.05), 0, 9); p.foot('_r', (-.12, .07), 6, -10); return p
+def _face(p, L): p.set('neck', _half(p.D['chest'], L)); p.set('head', L); p.set('jaw', L); [p.set('eye' + k, L) for k in ('_l', '_r')]; return p
 @clip(4.)
 def fear_counter(t, T): # hands where everybody can see them
-    b, s = 1.3 * breathe(t, T, 4), _shiver(t, T); p = Pose((s, .035, -.022), rx(5)); p.trunk(rx(6), rx(7 + b), look=rx(4) @ rz(6 * breathe(t, T))); feet(p); [_flat(p, k, m, A(.275 * m + s, -.36 - .02 * m, TOP)) for k, m in S2]; return p
+    b, s = 1.3 * breathe(t, T, 4), _shiver(t, T); p = _face(_over(s, b), rx(4) @ rz(6 * breathe(t, T))); [_flat(p, k, m, A(.25 * m + s, -.565 - .015 * m, TOP)) for k, m in S2]; return p
 @clip(3.2, False)
 def counter_alarm(t, T): # slowly, and the eyes stay on the gun: whoever watches the hands sees it
-    b, s = 1.2 * breathe(t, T, 3), _shiver(t, T); q = key(t, (0, 0), (1.3, .25), (2.7, 1), (3.2, 1)); p = Pose((-.045 * q + s, .035, -.022 - .03 * q), rx(5) @ ry(3.5 * q)); p.trunk(rx(6 + 3 * q) @ ry(5 * q), rx(7 + b) @ ry(6 * q), look=rx(3 + 13 * key(t, (0, 0), (1.45, 0), (1.65, 1), (1.95, 1), (2.15, 0), (3.2, 0))) @ rz(5)); feet(p); _flat(p, '_l', 1, A(.275 + s, -.37, TOP)); w = key(t, (0, 0), (2.0, 0), (2.6, 1), (3.2, 1))
-    return p.hand('_r', key(t, (0, A(-.275, -.35, TOP)), (.45, A(-.275, -.35, TOP)), (1.35, A(-.315, -.17, TOP)), (1.95, A(-.335, -.055, .90)), (2.45, A(-.315, -.085, .77)), (3.0, A(-.285, -.21, .745)), (3.2, A(-.285, -.225, .755))) + A(s, 0, 0), (-1, .7, .1), D=_mixD(grip('_r', A(.18, -1, -.04), A(1, .1, .05)), grip('_r', A(.30, -.75, -.60), A(1, .2, 0)), w), curl=8 + 14 * w)
+    b, s = 1.2 * breathe(t, T, 3), _shiver(t, T); q = key(t, (0, 0), (1.3, .25), (2.7, 1), (3.2, 1)); p = _face(_over(s, b, .3 * q, q), rx(3 + 13 * key(t, (0, 0), (1.45, 0), (1.65, 1), (1.95, 1), (2.15, 0), (3.2, 0))) @ rz(5)); _flat(p, '_l', 1, A(.25 + s, -.565, TOP)); w = key(t, (0, 0), (1.5, 0), (2.4, 1), (3.2, 1))
+    return p.hand('_r', key(t, (0, A(-.25, -.55, TOP)), (.45, A(-.25, -.55, TOP)), (1.35, A(-.315, -.455, TOP)), (1.95, A(-.335, -.345, .90)), (2.45, A(-.32, -.36, .77)), (3.0, A(-.29, -.455, .735)), (3.2, A(-.29, -.465, .745))) + A(s, 0, 0), (-1, .7, .1), D=_mixD(grip('_r', A(.18, -1, -.12), A(1, .1, .05)), grip('_r', A(.25, -.85, -.55), A(1, .2, 0)), w), curl=8 + 14 * w)
 @clip(1.6, False)
-def counter_drawer(t, T): # looks up at the gun and pulls it out against the belly
-    q = key(t, (0, 0), (.45, 0), (1.15, 1), (1.6, 1)); r = key(t, (0, 0), (.42, 1), (1.6, 1)); p = Pose((0, .03 + .13 * q, -.03), rx(10)); p.trunk(rx(9), rx(11), look=rx(14 + 10 * q)); p.foot('_l', (.12, -.02 + .10 * q), 0, 8); p.foot('_r', (-.12, .02 + .14 * q), 6 * q, -10); _flat(p, '_l', 1, A(.27, -.32 + .03 * q, TOP)); a = A(-.24, -.30, TOP); e = A(-.05, -.115 + .13 * q, .80); return p.hand('_r', a * (1 - r) + e * r + A(-.06, .10, 0) * math.sin(math.pi * r), (-.8, .8, -.1), D=_mixD(grip('_r', A(.18, -1, -.04), A(1, .1, .05)), grip('_r', A(.1, -1, -.1), A(1, 0, .1)), r), curl=(8 + 50 * r, 10 + 60 * r, 6 + 34 * r))
+def counter_drawer(t, T): # looks up at the gun and pulls it out toward the belly
+    q = key(t, (0, 0), (.45, 0), (1.15, 1), (1.6, 1)); r = key(t, (0, 0), (.42, 1), (1.6, 1)); p = _face(_over(0, 0, .2, 0, -.03 + .06 * q), rx(14 + 10 * q)); _flat(p, '_l', 1, A(.25, -.55, TOP)); a = A(-.24, -.55, TOP); e = A(-.05, -.405 + .17 * q, .80); return p.hand('_r', a * (1 - r) + e * r + A(-.08, .10, 0) * math.sin(math.pi * r), (-.8, .8, -.1), D=_mixD(grip('_r', A(.18, -1, -.12), A(1, .1, .05)), grip('_r', A(.1, -1, -.35), A(1, 0, .1)), r), curl=(8 + 50 * r, 10 + 60 * r, 6 + 34 * r))
 @clip(2.4)
 def counter_notes(t, T): # out of the drawer, onto the counter, again
-    u = .5 - .5 * math.cos(2 * math.pi * t / T); s = _shiver(t, T); p = Pose((0, .11, -.03), rx(10)); p.trunk(rx(9), rx(11) @ rz(4 - 8 * u), look=rx(24 - 14 * key(t, (0, 0), (1.0, 0), (1.25, 1), (1.6, 1), (1.85, 0), (2.4, 0)))); p.foot('_l', (.12, .08), 0, 8); p.foot('_r', (-.12, .16), 6, -10); _flat(p, '_l', 1, A(.15, -.30, TOP + .012)); return p.hand('_r', A(-.06 + .08 * u + s, -.09 - .22 * u, .835 + .15 * u + .06 * math.sin(math.pi * u)), (-.8, .8, -.2), D=grip('_r', A(.25, -1, -.35 + .3 * u), A(.9, .1, .3)), curl=(34, 40, 30))
+    u = .5 - .5 * math.cos(2 * math.pi * t / T); s = _shiver(t, T); p = _face(_over(0, 0, .3 * u, 0, .02), rx(24 - 14 * key(t, (0, 0), (1.0, 0), (1.25, 1), (1.6, 1), (1.85, 0), (2.4, 0)))); _flat(p, '_l', 1, A(.16, -.54, TOP + .012)); return p.hand('_r', A(-.06 + .08 * u + s, -.30 - .25 * u, .835 + .15 * u + .06 * math.sin(math.pi * u)), (-.8, .8, -.2), D=grip('_r', A(.25, -1, -.5 + .4 * u), A(.9, .1, .3)), curl=(34, 40, 30))
 @clip(1.8, False)
 def counter_bag(t, T): # pushes it across and lets go of it
-    q = key(t, (0, 0), (.25, 0), (1.05, 1), (1.25, 1), (1.8, .35)); o = key(t, (0, 0), (1.05, 0), (1.35, 1), (1.8, 1)); p = Pose((0, .035 - .02 * q, -.022 - .02 * q), rx(5 + 9 * q)); p.trunk(rx(6 + 8 * q), rx(7 + 6 * q), look=rx(4 - 2 * q)); feet(p)
-    for k, m in S2: p.hand(k, A((.155 + .11 * o) * m, -.24 - .34 * q, 1.06 - .10 * o), (.9 * m, .7, -.2), D=_mixD(grip(k, A(-.25 * m, -1, 0), A(0, -.1, 1)), grip(k, A(-.18 * m, -1, -.04), A(-m, .1, .05)), o), curl=16)
+    q = key(t, (0, 0), (.25, 0), (1.05, 1), (1.25, 1), (1.8, .35)); o = key(t, (0, 0), (1.05, 0), (1.35, 1), (1.8, 1)); p = _face(_over(0, 0, .2 + 1.3 * q, 0, -.03 - .04 * q), rx(4 - 2 * q))
+    for k, m in S2: p.hand(k, A((.155 + .10 * o) * m, -.50 - .20 * q, 1.06 - .10 * o), (.9 * m, .7, -.2), D=_mixD(grip(k, A(-.25 * m, -1, 0), A(0, -.1, 1)), grip(k, A(-.18 * m, -1, -.12), A(-m, .1, .05)), o), curl=16)
     return p
 # ---- horses: the bench of a farm wagon with the reins, the bridle, the neck, the rail
 def _bench(t, T, pull=0., flick=0., look=0., rest=False):

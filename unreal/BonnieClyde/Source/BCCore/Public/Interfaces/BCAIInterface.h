@@ -140,6 +140,8 @@ public:
 	virtual bool DoAction(FName Action, APawn* By) = 0;
 	/** Shows and speaks a line. Everyone near hears it. */
 	virtual void Say(const FString& Line) = 0;
+	/** Server. One of these that nobody has said lately: ten minutes for what is urgent, an evening for a remark. Says nothing when all are too fresh, except bAnswer: then the one longest ago. */
+	virtual bool SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer = false) { return false; }
 	/** Any machine. The line belonging to the latest BC.Event.AI.Speech of this person. */
 	virtual FString GetLastLine() const = 0;
 	/** Any machine. The kind of voice of that line, see BCVoiceLines::FindKind. None: too many talk at once, it can only be read. */

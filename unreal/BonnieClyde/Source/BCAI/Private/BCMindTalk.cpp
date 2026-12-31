@@ -123,7 +123,7 @@ FName UBCMindSubsystem::KnownPlace(const BCMind::FMind& Mind) const
 	for (const FBCPlaceNote& Note : Economy->GetPlaceNotes())
 	{
 		const BCMind::FPlace* Place = Core.FindPlace(Note.Place);
-		if (Place && Place->Cap && FMath::CountBits(static_cast<uint64>(Note.Facts & 63)) >= 2 && Core.GetNow() - Place->Last > 336.0 && !Mind.Known.ContainsByPredicate([&Note](const BCMind::FBelief& B) { return B.K == BCMind::EKnow::Till && B.About == Note.Place && B.Sure > .6; }))
+		if (Place && Place->Cap && FMath::CountBits64(static_cast<uint64>(Note.Facts & 63)) >= 2 && Core.GetNow() - Place->Last > 336.0 && !Mind.Known.ContainsByPredicate([&Note](const BCMind::FBelief& B) { return B.K == BCMind::EKnow::Till && B.About == Note.Place && B.Sure > .6; }))
 		{
 			return Note.Place;
 		}

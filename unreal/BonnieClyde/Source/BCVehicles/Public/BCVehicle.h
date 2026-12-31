@@ -51,6 +51,8 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void FellOutOfWorld(const UDamageType& DamageType) override;
+	/** Seconds that a driver of the computer has stood before a bridge that is not there. */
+	float GetGapWait() const { return bGap && !HasPlayer() && GetVelocity().SizeSquared2D() < 40000.0 ? GapFor : 0.f; }
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FVector GetVelocity() const override;
 	virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -244,7 +246,8 @@ private:
 	/** Before it is let go: a car that was placed a little below the road is lifted onto it, or it would drop through. */
 	void RaiseOntoGround();
 	/** The computer of the driver: how fast it may go when the road ahead is not there yet. */
-	void MindTheGap(float DeltaSeconds, FBCDriveInput& Input);
+	void MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComputer);
+	bool HasPlayer() const;
 	FBCGoodGround GoodGround;
 	FVector GapAt = FVector::ZeroVector;
 	bool bGap = false;

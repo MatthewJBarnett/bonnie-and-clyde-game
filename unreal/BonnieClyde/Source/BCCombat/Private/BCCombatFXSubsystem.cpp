@@ -3,6 +3,7 @@
 #include "BCCombatTags.h"
 #include "BCCombatVisuals.h"
 #include "BCEventSubsystem.h"
+#include "BCGrowth.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -102,6 +103,15 @@ void UBCCombatFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		UE_LOG(LogTemp, Warning, TEXT("BCCombat: run Content/Python/bc/combat.py; there are no combat visuals yet"));
 	}
 	MakePools(InWorld);
+	BCGrowth::Watch(TEXT("marks and blood"), this, GMaxDecals, [this]
+	{
+		double Count = 0.0;
+		for (const TWeakObjectPtr<UDecalComponent>& Mark : Decals)
+		{
+			Count += Mark.IsValid() ? 1.0 : 0.0;
+		}
+		return Count;
+	});
 }
 
 void UBCCombatFXSubsystem::MakePools(UWorld& World)

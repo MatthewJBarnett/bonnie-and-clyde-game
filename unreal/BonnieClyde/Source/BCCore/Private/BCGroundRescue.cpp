@@ -80,7 +80,7 @@ bool BCGroundRescue::IsSolid(const UWorld* World, const FVector& Location, doubl
 	return true;
 }
 
-bool BCGroundRescue::FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, FVector& OutGap)
+bool BCGroundRescue::FindGap(const UWorld* World, const FVector& Location, const FVector& Direction, const AActor* Without, bool bOnlyHoles, FVector& OutGap)
 {
 	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
 	FBCRoadPoint Road;
@@ -97,7 +97,7 @@ bool BCGroundRescue::FindGap(const UWorld* World, const FVector& Location, const
 		}
 		// No bridge there. Or only the land, a hand below the road: then the road counts as missing when its piece is known to be on its way.
 		FVector Floor;
-		if (!IsSolid(World, Road.Position, 300.0, 300.0, Without, &Floor) || (Floor.Z < Road.Position.Z - 12.0 && !IsLoaded(World, Road.Position)))
+		if (!IsSolid(World, Road.Position, 300.0, 300.0, Without, &Floor) || (!bOnlyHoles && Floor.Z < Road.Position.Z - 12.0 && !IsLoaded(World, Road.Position)))
 		{
 			OutGap = Road.Position;
 			return true;

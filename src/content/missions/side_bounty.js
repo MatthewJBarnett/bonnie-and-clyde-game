@@ -92,7 +92,7 @@ const deadOnly={
      > any`)},
   jump('after'),
   label('clock'),
-  {type:'sneak',at:{loc:'grapevine_bank',dx:0,dz:-11,side:'back'},radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,objective:'Get behind the bank to the works of the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
+  {type:'sneak',at:{loc:'grapevine_bank',dx:0,dz:-11,side:'back'},radius:4,detectors:['rent_a','rent_b','rent_c'],timeLimit:200,step:'clock',objective:'Get behind the bank to the works of the clock before it strikes',checkpoint:true,failIf:[{detected:true}],failGoto:'strike'},
   {type:'interact',at:{loc:'grapevine_bank',dx:0,dz:-10,side:'back'},prompt:'Open the clock box and hold back the wheel',hold:7,objective:'Keep the clock from striking eleven',music:'tension',say:L(`rent_a: Why hasn't it struck eleven yet? It must be time.
    rent_b: We have to wait for the clock. Crisp said nobody shoots before it strikes.
    clyde: This hand is heavy! I can't hold it for long!

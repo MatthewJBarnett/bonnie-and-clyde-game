@@ -16,6 +16,17 @@ Hello. You can sit down here, if you like. I don't mind company.
 I'm sorry, I thought you were somebody I know.
 Have you come far?
 Hello. Can I help you?
+Hello there.
+Good day.
+Hello, stranger.
+Hello, neighbor.
+How do you do?
+Nice day today.
+Pardon me, please.
+Good to see you.
+Hello. Going far?
+You're new here.
+Busy day today.
 > greet_night
 Good evening.
 Good evening. It's late to be out walking.
@@ -41,6 +52,12 @@ I had supper with my sister, and we talked too long.
 Good evening. I hope you have somewhere to sleep.
 I can't stay out. I have to get up at five.
 Good evening. Is there still music at the dance hall?
+Evening.
+Nice evening.
+Good night, now.
+Get home safe.
+It's late.
+Still up?
 > greet_warm
 If you're ever hungry, I leave a plate of food on my back step at night.
 I know who you are, and I won't tell anybody.
@@ -221,6 +238,10 @@ I'm getting out of here!
 Everybody off the street! They're shooting!
 Mother! Where are you? Mother!
 Call the police, somebody!
+Run!
+Get inside! Now!
+They're shooting!
+This way! Hurry!
 > cower
 I haven't seen your face! I won't tell anybody!
 Please don't hurt me. I have children.
@@ -339,6 +360,10 @@ Stop! There's a child here!
 You nearly broke my leg!
 Who taught you to drive?
 Use your brakes!
+Hey! Slow down!
+Are you crazy?
+Look out, there!
+Stop! Stop!
 > bump
 I'm sorry. I wasn't looking where I was going.
 Excuse me.
@@ -350,6 +375,10 @@ You could say you're sorry.
 I dropped my change! Help me pick it up, please.
 Why are you in such a hurry?
 Stop pushing, please.
+Hey!
+Careful!
+Watch it!
+Sorry.
 > body
 Somebody bring a blanket. We can't leave a body like that.
 Does anybody know the family? Somebody has to tell them.
@@ -531,6 +560,9 @@ Good morning. You're up early.
 Good morning. If you're selling something, I don't need it.
 Good morning. It's been quiet here so far.
 Good morning. I'm on my way to work.
+Morning!
+Good morning to you.
+You're up early.
 > greet who:man
 I've walked all over town today, and nobody needs a carpenter.
 Do you have a match? Mine are wet.

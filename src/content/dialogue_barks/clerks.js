@@ -15,6 +15,11 @@ Hello. Are you paying cash, or do you want credit?
 Hello. Tell me if you can't reach something.
 The prices are on the labels. Ask me if you can't read them.
 Come in, please. It's nice to have a customer.
+Come in.
+Hello, folks.
+What'll it be?
+Be right there.
+Anything else today?
 > greet_night
 Good evening. What can I get you?
 Come in. I'm open a little longer tonight.
@@ -49,6 +54,11 @@ That's a good choice. We sell a lot of those.
 Take good care of it.
 Thank you. I hope we'll see you again.
 Be careful. It's heavier than it looks.
+Here you go.
+Thank you kindly.
+Come back soon.
+All set.
+Much obliged.
 > no_money
 You don't have enough money. I'll write it down, and you can pay me later.
 You're a dime short, but take it anyway.
@@ -76,6 +86,9 @@ That's the third time we've been robbed since spring.
 Why did you have to rob us? We're poor too.
 I'll have to pay for this out of my own wages.
 We'll have to close the store if this happens again.
+It's all gone.
+Oh, Lord. The till's empty.
+Somebody get the marshal.
 > robbed_again
 You again! I only just replaced the window you broke last time!
 You've robbed this store before! I remember your face!

@@ -1,5 +1,5 @@
 // Second tasks in the main story, for friends who are not busy with the first (docs/unreal/missions.md, "The story with friends").
-// { mission: [ [how the objective of the stage begins ('^': the first stage; with a quotation mark in front: how its first line begins), second task, ...], ... ] }. They stay open until the next entry, or until the story moves everybody. An entry without tasks ends them.
+// { mission: [ [how the objective of the stage begins ('^': the first stage; '#key': the stage with step:'key', best where the words may change; with a quotation mark in front: how its first line begins), second task, ...], ... ] }. They stay open until the next entry, or until the story moves everybody. An entry without tasks ends them.
 // Close them before somebody is shot, name who the player is when `who` is set, and never send a friend to a person whom they may be playing (`not`): lint-missions.mjs looks for that.
 // Nobody needs them to go on, one player alone never sees them, and no line of dialogue belongs to them. The player whose part it is (Star) is not asked, unless `who` names them.
 //  watch(task, place, radius)   stand there: this friend is not seen, and the people of a sneak notice the others more slowly
@@ -266,8 +266,8 @@ st_31_trails_end:[
  ['Play a song',job('Dance with Billie',['billie','Dance with Billie',6]),job('Ask Mrs. Barrow for this dance',['cumie','Dance with Cumie',5],{party:3,...like('cumie_barrow')})],
  ['It is late. Say']],
 st_32_black_lake:[
- ['Climb on the crate',job('Hold the crate',[F('cole_house',1.6,1.6),'Hold the crate',5],{time:15})],
- ['From the roof'],
+ ['#roof',job('Hold the crate',[F('cole_house',1.6,1.6),'Hold the crate',5],{time:15})],
+ ['#lookout'],
  ['Repair the wheel',job('Help Ivy lift the truck',['ivy','Lift the truck with him',5])],
  ['The rain is still',job('Dry the bed and the clothes',[I('cole_house',-3,-2),'Pull the bed out of the rain',2],{time:8})],
  ['The rain has stopped'],

@@ -4,6 +4,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGroundRescue.h"
+#include "BCGrowth.h"
 #include "BCLog.h"
 #include "BCOnlineLink.h"
 #include "BCOnlineSettings.h"
@@ -173,6 +174,15 @@ void ABCOnlineGameMode::StartPlay()
 	bStarted = true;
 	LastCapture = Now();
 	NextCapture = Now() + 3.0;
+	BCGrowth::Watch(TEXT("saved game KB"), this, 0, [this]
+	{
+		int64 Letters = 0;
+		for (const TPair<FName, FBCSaveSection>& Section : Game.Sections)
+		{
+			Letters += Section.Value.Text.Len();
+		}
+		return static_cast<double>(Letters) / 1024.0;
+	});
 	NextSnapshot = Now() + 5.0;
 	NextAutosave = Now() + Settings.AutosaveSeconds;
 	SetAccess(Access);

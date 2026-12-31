@@ -339,6 +339,13 @@ void ABCNPCCharacter::Say(const FString& Line)
 	ShowSpeech();
 }
 
+bool ABCNPCCharacter::SayOneOf(const TArray<FString>& Lines, bool bUrgent, bool bAnswer)
+{
+	const FString Line = HasAuthority() ? BCBarks::Fresh(Lines, bUrgent, bAnswer) : FString();
+	Say(Line);
+	return !Line.IsEmpty();
+}
+
 void ABCNPCCharacter::OnRep_Speech()
 {
 	ShowSpeech();

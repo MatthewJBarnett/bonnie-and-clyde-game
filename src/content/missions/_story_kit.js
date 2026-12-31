@@ -81,7 +81,9 @@ export const dayOf=date=>{const d=/\b\d{1,2} \w+ \d{4}$/.exec(date||''),n=d?Math
 const rememberedDay=t=>{const d=/^\d+ \w+ 1930$/.test(t)?(Date.parse(t+' UTC')-Date.UTC(1932,2,1))/864e5:0;return d<0?d:undefined};
 let FRIENDS;
 // Second tasks for friends: _friends.js. Each goes to the first stage from here on whose objective begins with those words.
-const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=-1;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>i&&(start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c=>c.lines||[]))[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){bad(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
+// An entry finds its stage by "#key" (step:'key' on the stage) or by its first words. One that finds nothing costs only its own task, never the chapter: it is reported, and tools/lint-missions.mjs fails on it.
+export const LOST=[];const lost=m=>{LOST.push(m);console.error('story: '+m)};const keyed=(s,start)=>start[0]==='#'&&s.step===start.slice(1);
+const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=-1;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>i&&(start[0]==='#'?keyed(s,start):start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c=>c.lines||[]))[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){lost(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
 export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(Object.assign(m,{id}))})};
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
@@ -138,12 +140,12 @@ const direct=m=>{const T=STAGING[m.id];if(T)for(const i in T){const s=m.stages[i
  for(const q of T[i].place)if(!s.place?.some(o=>o.key===q.key))(s.place??=[]).push(structuredClone(q))}};
 // A camera and what it films a step from the middle of the same house: both inside.
 const inThere=c=>{for(const k of['at','look'])if(c.cam?.[k]&&BELOW.has(c.cam[k].level||c.cam[k].layer))c.cam[k]=grounded(c.cam[k]);const a=c.cam?.at,b=c.cam?.look;if(!a?.loc||a.loc!==b?.loc)return;const x=grounded(a),y=grounded(b);if((x!==a||y!==b)&&[a,b].every(p=>Math.hypot(p.dx||0,p.dz||0)<=7.2)){c.cam.at={...a,side:'in'};c.cam.look={...b,side:'in'}}};
-export const onGround=m=>{hang(m);direct(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
+export const onGround=m=>{for(const s of m.stages)delete s.step;hang(m);direct(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};
 // Side missions with friends: _two.js.
 let TWO;const begins=(s,start)=>start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c=>c.lines||[]))[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start);
-const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(start,x)=>{const n=m.stages.findIndex(s=>begins(s,start));if(n<0)bad(`for two: "${start}" is no objective of ${m.id}`);else x(n)};
+const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(start,x)=>{const n=m.stages.findIndex(s=>keyed(s,start)||begins(s,start));if(n<0)lost(`for two: "${start}" is no objective of ${m.id}`);else x(n)};
  for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
  for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
 export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};

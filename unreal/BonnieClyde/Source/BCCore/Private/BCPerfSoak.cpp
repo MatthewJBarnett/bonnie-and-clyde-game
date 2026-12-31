@@ -7,6 +7,7 @@
 
 #include "BCFrameKeeper.h"
 #include "BCGameUserSettings.h"
+#include "BCGrowth.h"
 #include "BCLog.h"
 #include "BCTestMap.h"
 #include "Components/PrimitiveComponent.h"
@@ -19,9 +20,11 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/CriticalSection.h"
+#include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/PlatformOutputDevices.h"
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
 #include "InputKeyEventArgs.h"
@@ -110,8 +113,21 @@ namespace BCPerfSoak
 	/** Every so many places back to the first one: only the same place can be compared with itself. */
 	constexpr int32 HomeEvery = 3;
 
+	/** One number, written down once a minute. */
+	struct FSeries
+	{
+		TArray<float> Minutes;
+		int32 Limit = 0;
+	};
+
 	struct FSoak
 	{
+		/** What must not grow; and how many there are of each kind of object, to name the culprit. */
+		TMap<FString, FSeries> Lists;
+		TMap<FName, FSeries> Kinds;
+		TArray<FString> MinuteLines;
+		TArray<float> MinuteFrames;
+		int32 Minute = 0;
 		TWeakObjectPtr<UWorld> World;
 		FTSTicker::FDelegateHandle Ticker;
 		FDelegateHandle GcBefore, GcAfter, LevelAdded, SyncLoad, Spawned;
@@ -241,6 +257,143 @@ namespace BCPerfSoak
 		return Text.IsEmpty() ? FString(TEXT("none")) : Text;
 	}
 
+	constexpr const TCHAR* MemoryName = TEXT("memory GB");
+	constexpr const TCHAR* FrameName = TEXT("frame ms");
+	constexpr const TCHAR* ObjectsName = TEXT("objects");
+	constexpr const TCHAR* ActorsName = TEXT("actors");
+	/** Below this many minutes the second half says nothing: caches are still filling. */
+	constexpr int32 LeastMinutes = 20;
+
+	struct FJudged
+	{
+		float From = 0.f;
+		float To = 0.f;
+		float AnHour = 0.f;
+		bool bGrows = false;
+	};
+
+	/** Without the first quarter: the middles of the other three. It grows when each lies above the one before, and the last step is not much smaller than the first. */
+	FJudged Judge(const FSeries& Series, int32 Minutes, float Least, float Share)
+	{
+		FJudged Out;
+		if (Minutes < LeastMinutes)
+		{
+			return Out;
+		}
+		const auto Middle = [&Series](int32 From, int32 To)
+		{
+			TArray<float> Part;
+			for (int32 Index = From; Index < To; ++Index)
+			{
+				Part.Add(Series.Minutes.IsValidIndex(Index) ? Series.Minutes[Index] : 0.f);
+			}
+			Part.Sort();
+			return Part[Part.Num() / 2];
+		};
+		const int32 Quarter = Minutes / 4;
+		Out.From = Middle(Quarter, Quarter * 2);
+		const float Between = Middle(Quarter * 2, Quarter * 3);
+		Out.To = Middle(Quarter * 3, Minutes);
+		Out.AnHour = (Out.To - Out.From) * 60.f / (Quarter * 2.f);
+		const bool bLasts = Out.To - Between > 0.3f * (Between - Out.From);
+		// A list that is cut back to a number may fill up to it.
+		const bool bMayFill = Series.Limit > 0 && Out.To <= Series.Limit * 1.1f;
+		Out.bGrows = Between > Out.From && Out.To > Between && bLasts && !bMayFill && Out.To - Out.From > FMath::Max(Least, Share * Out.From);
+		return Out;
+	}
+
+	/** One sentence first, then what grew, then the numbers of all. */
+	FString Verdict(const FSoak& Soak)
+	{
+		if (Soak.Minute < LeastMinutes)
+		{
+			return FString::Printf(TEXT("VERDICT: none, %d minutes are too short; at least %d are needed"), Soak.Minute, LeastMinutes);
+		}
+		FString Growing;
+		FString Table;
+		for (const TPair<FString, FSeries>& Pair : Soak.Lists)
+		{
+			const bool bMemory = Pair.Key == MemoryName;
+			const bool bFrame = Pair.Key == FrameName;
+			const float Least = bMemory ? 0.25f : bFrame ? 1.5f : Pair.Key == ObjectsName ? 5000.f : Pair.Key == ActorsName ? 100.f : 10.f;
+			const FJudged One = Judge(Pair.Value, Soak.Minute, Least, Pair.Key == ObjectsName || bMemory ? 0.03f : 0.1f);
+			if (One.bGrows)
+			{
+				Growing += FString::Printf(TEXT("%s%s (%+.1f an hour)"), Growing.IsEmpty() ? TEXT("") : TEXT(", "), *Pair.Key, One.AnHour);
+			}
+			Table += FString::Printf(TEXT("%s  %-24s %10.1f -> %10.1f  %s%s"), LINE_TERMINATOR, *Pair.Key, One.From, One.To, One.bGrows ? TEXT("GROWS") : TEXT("flat"),
+				Pair.Value.Limit > 0 ? *FString::Printf(TEXT(", cut back to %d"), Pair.Value.Limit) : TEXT(""));
+		}
+		TArray<TPair<FName, FJudged>> Kinds;
+		for (const TPair<FName, FSeries>& Pair : Soak.Kinds)
+		{
+			const FJudged One = Judge(Pair.Value, Soak.Minute, 100.f, 0.1f);
+			if (One.bGrows)
+			{
+				Kinds.Add(TPair<FName, FJudged>(Pair.Key, One));
+			}
+		}
+		Kinds.Sort([](const TPair<FName, FJudged>& A, const TPair<FName, FJudged>& B) { return A.Value.AnHour > B.Value.AnHour; });
+		FString Named;
+		for (int32 Index = 0; Index < FMath::Min(Kinds.Num(), 10); ++Index)
+		{
+			Named += FString::Printf(TEXT("%s%s %+.0f"), Index == 0 ? TEXT("") : TEXT(", "), *Kinds[Index].Key.ToString(), Kinds[Index].Value.AnHour);
+		}
+		return (Growing.IsEmpty() ? FString(TEXT("VERDICT: FLAT")) : TEXT("VERDICT: GROWING: ") + Growing) + LINE_TERMINATOR
+			+ TEXT("kinds of objects that grew, an hour: ") + (Named.IsEmpty() ? FString(TEXT("none")) : Named) + LINE_TERMINATOR
+			+ TEXT("middle of the second quarter -> middle of the last:") + Table;
+	}
+
+	/** Goes through all objects once, some hundredths of a second: our own long frame is not counted. */
+	void WriteMinute(FSoak& Soak, const UWorld* World)
+	{
+		const int32 At = Soak.Minute++;
+		const auto Put = [At](FSeries& Series, double Value)
+		{
+			// Not there before: zero until now.
+			Series.Minutes.SetNumZeroed(At + 1);
+			Series.Minutes[At] = static_cast<float>(Value);
+		};
+		TMap<const UClass*, int32> Counts;
+		for (TObjectIterator<UObject> It; It; ++It)
+		{
+			++Counts.FindOrAdd(It->GetClass());
+		}
+		for (const TPair<const UClass*, int32>& Pair : Counts)
+		{
+			if (Pair.Value >= 50)
+			{
+				Put(Soak.Kinds.FindOrAdd(Pair.Key->GetFName()), Pair.Value);
+			}
+		}
+		TArray<float> Frames = MoveTemp(Soak.MinuteFrames);
+		Soak.MinuteFrames.Reset();
+		Frames.Sort();
+		const float Middle = Frames.Num() > 0 ? Frames[Frames.Num() / 2] : 0.f;
+		const float Worst = Frames.Num() > 0 ? Frames[FMath::Min(Frames.Num() - 1, Frames.Num() * 99 / 100)] : 0.f;
+		const int32 Objects = GUObjectArray.GetObjectArrayNumMinusAvailable();
+		Put(Soak.Lists.FindOrAdd(MemoryName), Gigabytes());
+		Put(Soak.Lists.FindOrAdd(FrameName), Middle);
+		Put(Soak.Lists.FindOrAdd(TEXT("worst hundredth ms")), Worst);
+		Put(Soak.Lists.FindOrAdd(ObjectsName), Objects);
+		Put(Soak.Lists.FindOrAdd(ActorsName), World->GetActorCount());
+		const int64 LogBytes = IFileManager::Get().FileSize(*FPaths::ConvertRelativePathToFull(FPlatformOutputDevices::GetAbsoluteLogFilename()));
+		Put(Soak.Lists.FindOrAdd(TEXT("log MB")), FMath::Max<int64>(0, LogBytes) / 1048576.0);
+		FString Line = FString::Printf(TEXT("minute %3d: %.2f GB, frame %.1f ms, worst hundredth %.1f, %d objects, %d actors, log %.1f MB"), Soak.Minute, Gigabytes(), Middle, Worst, Objects, World->GetActorCount(), FMath::Max<int64>(0, LogBytes) / 1048576.0);
+		TArray<FBCGrowth> Lists;
+		BCGrowth::Read(Lists);
+		for (const FBCGrowth& One : Lists)
+		{
+			FSeries& Series = Soak.Lists.FindOrAdd(One.Name);
+			Series.Limit = One.Limit;
+			Put(Series, One.Value);
+			Line += FString::Printf(TEXT(", %s %.0f"), *One.Name, One.Value);
+		}
+		Soak.MinuteLines.Add(Line);
+		UE_LOG(LogBC, Display, TEXT("BC.Perf.Soak: %s"), *Line);
+		Soak.LastFrame = 0.0;
+	}
+
 	/** Written again after every place, so that a crash leaves everything up to the last one. */
 	void Write(FSoak& Soak, const FString& End)
 	{
@@ -248,6 +401,7 @@ namespace BCPerfSoak
 		FString Text = TEXT("# BC.Perf.Soak, ") + Soak.Start + LINE_TERMINATOR;
 		const auto Line = [&Text](const FString& One) { Text += One + LINE_TERMINATOR; };
 		Line(FString::Printf(TEXT("end: %s, after %.1f minutes and %d places; the last one: %s, %s"), *End, Minutes, Soak.Places, *Soak.Place, DoingNames[static_cast<int32>(Soak.Doing)]));
+		Line(Verdict(Soak));
 		Line(TEXT("frames: ") + Percentiles(Soak.Frames));
 		int32 Slow = 0;
 		for (const float Ms : Soak.Frames)
@@ -285,6 +439,11 @@ namespace BCPerfSoak
 				Line(FString::Printf(TEXT("  %5d x %s"), Kinds[Index].Value, *Kinds[Index].Key));
 			}
 		}
+		Line(TEXT("\n# Minutes"));
+		for (const FString& One : Soak.MinuteLines)
+		{
+			Line(One);
+		}
 		Line(TEXT("\n# Places"));
 		for (const FString& One : Soak.PlaceLines)
 		{
@@ -321,7 +480,7 @@ namespace BCPerfSoak
 		}
 		Write(*Soak, Why);
 		GLog->RemoveOutputDevice(&Soak->Errors);
-		UE_LOG(LogBC, Display, TEXT("BC.Perf.Soak: %s. Send back %s"), *Why, *FPaths::ConvertRelativePathToFull(Soak->File));
+		UE_LOG(LogBC, Display, TEXT("BC.Perf.Soak: %s. %s. Send back %s"), *Why, *Verdict(*Soak), *FPaths::ConvertRelativePathToFull(Soak->File));
 		if (Soak->bQuit)
 		{
 			FPlatformMisc::RequestExit(false);
@@ -402,6 +561,8 @@ namespace BCPerfSoak
 		Soak.PlaceFrames.Reset();
 		Soak.PlaceGpu.Reset();
 		Write(Soak, TEXT("STILL RUNNING OR CRASHED"));
+		// Sorting and writing took a moment, more with every hour: not a long frame of the game.
+		Soak.LastFrame = 0.0;
 	}
 
 	void NextPlace(FSoak& Soak, UWorld* World, APlayerController& Player, IBCCharacterInterface& Person)
@@ -604,6 +765,7 @@ namespace BCPerfSoak
 			const float Gpu = static_cast<float>(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
 			Soak.Frames.Add(Ms);
 			Soak.PlaceFrames.Add(Ms);
+			Soak.MinuteFrames.Add(Ms);
 			Soak.PlaceGpu.Add(Gpu);
 			if (Ms > LongFrame)
 			{
@@ -611,6 +773,10 @@ namespace BCPerfSoak
 			}
 		}
 		Soak.Since = FSuspects();
+		if (Now - Soak.Began > (Soak.Minute + 1) * 60.0)
+		{
+			WriteMinute(Soak, World);
+		}
 		if (Now - Soak.Began > Soak.Length)
 		{
 			EndPlace(Soak, World);

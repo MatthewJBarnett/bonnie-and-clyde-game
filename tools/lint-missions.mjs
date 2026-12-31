@@ -3,11 +3,11 @@
 // filter: part of a file name or mission id. Errors exit 1. --warn also prints matters of taste (repeats, dull runs, the same surname, one player who answers himself). --stats prints one line per mission.
 // Side missions are also read by ten crews (solo pair, lone players, mixed fours and sixes): docs/ARCHITECTURE.md, "Any crew". --crew=nelson,kelly prints what that crew hears.
 // Replaces the scratch walkers of the story, law, people and dust bowl authors. tools/check-content.mjs still checks the basic format.
-import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC} from '../src/data/locations.js';import {IDS} from '../src/content/residents/_ids.js';import {NAMES,crewLine,crewText} from '../src/content/missions/_story_kit.js';
+import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';import {LOC} from '../src/data/locations.js';import {IDS} from '../src/content/residents/_ids.js';import {LOST,NAMES,crewLine,crewText} from '../src/content/missions/_story_kit.js';
 const args=process.argv.slice(2),filter=args.find(a=>!a.startsWith('--'))||'',WARN=args.includes('--warn'),STATS=args.includes('--stats');
 const DIR=path.resolve(import.meta.dirname,'../src/content/missions');
 const all=[];for(const f of fs.readdirSync(DIR).filter(f=>f.endsWith('.js')&&f[0]!=='_').sort())for(const m of [].concat((await import(pathToFileURL(path.join(DIR,f)))).default))all.push([f,m]);
-const byId=new Map(all.map(([,m])=>[m.id,m])),errors=[],warnings=[];
+const byId=new Map(all.map(([,m])=>[m.id,m])),errors=[...LOST],warnings=[];
 const want=(f,m)=>!filter||f.includes(filter)||m.id.includes(filter);
 
 const GANG=new Set(['clyde','bonnie','player','partner','wd_jones','buck','blanche','raymond','henry_methvin','hamer']);

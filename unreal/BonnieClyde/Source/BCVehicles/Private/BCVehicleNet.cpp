@@ -87,8 +87,12 @@ bool ABCVehicle::HasGround() const
 		return false;
 	}
 	// The land is there everywhere. A car driven by the computer far from everybody makes do with it, or it would never arrive.
-	const bool bPlayer = Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Occupant && Seat.Occupant->IsPlayerControlled(); });
-	return (HasOccupants() && !bPlayer) || BCGroundRescue::IsLoaded(GetWorld(), Here);
+	return (HasOccupants() && !HasPlayer()) || BCGroundRescue::IsLoaded(GetWorld(), Here);
+}
+
+bool ABCVehicle::HasPlayer() const
+{
+	return Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Occupant && Seat.Occupant->IsPlayerControlled(); });
 }
 
 void ABCVehicle::RaiseOntoGround()
@@ -101,7 +105,7 @@ void ABCVehicle::RaiseOntoGround()
 	}
 }
 
-void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input)
+void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComputer)
 {
 	const FVector Here = GetActorLocation();
 	const FVector Velocity = GetVelocity();
@@ -110,17 +114,24 @@ void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input)
 	GapTimer -= DeltaSeconds;
 	if (GapTimer <= 0.f)
 	{
-		GapTimer = 0.25f;
-		bGap = BCGroundRescue::FindGap(GetWorld(), Here, Speed > 100.0 ? Velocity : GetActorForwardVector() * Way, this, GapAt);
+		GapTimer = bComputer ? 0.5f : 0.25f;
+		bGap = BCGroundRescue::FindGap(GetWorld(), Here, Speed > 100.0 ? Velocity : GetActorForwardVector() * Way, this, bComputer, GapAt);
 	}
 	GapFor = bGap ? GapFor + DeltaSeconds : 0.f;
 	if (!bGap)
 	{
 		return;
 	}
+	if (bComputer && Speed < 150.0)
+	{
+		// Waits, however long. Without this the driver would back out and try again.
+		Input.Throttle = 0.f;
+		Input.Brake = 1.f;
+		return;
+	}
 	// What a gentle stop of 4 m/s2 allows, ending eight metres before the gap. When the piece does not come, it goes on at a walk.
 	const double Free = FMath::Max(0.0, FVector::Dist2D(GapAt, Here) - 800.0);
-	const double Allowed = FMath::Max(FMath::Sqrt(2.0 * 400.0 * Free), GapFor > 12.f ? 300.0 : 0.0);
+	const double Allowed = FMath::Max(FMath::Sqrt(2.0 * 400.0 * Free), GapFor > 12.f && !bComputer ? 300.0 : 0.0);
 	const float Room = static_cast<float>(FMath::Clamp((Allowed - Speed) / 300.0, 0.0, 1.0));
 	if (Input.Throttle * Way > 0.f)
 	{
@@ -286,7 +297,7 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 	if (bLocal)
 	{
 		Input = DriverInput;
-		MindTheGap(DeltaSeconds, Input);
+		MindTheGap(DeltaSeconds, Input, false);
 	}
 	else if (HasAuthority() && Driver && GetSeatPhase(0) == EBCSeatPhase::Seated)
 	{
@@ -299,6 +310,7 @@ void ABCVehicle::TickSimulate(float DeltaSeconds)
 		else if (Now - ComputerInputTime < 1.0)
 		{
 			Input = ComputerInput;
+			MindTheGap(DeltaSeconds, Input, true);
 		}
 	}
 	else if (!HasAuthority() && NetState.Throttle != 0)

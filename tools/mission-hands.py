@@ -3,8 +3,8 @@
     python3 tools/mission-hands.py [--id=st_01_hot_chocolate] [--all] [--words]
 Needs numpy, and tools/export-data.mjs before it. The rules are those of UBCInteractorComponent::Scan and UBCInteractionSubsystem::CanReach: 2.6 m, a free line from the eyes to the thing (whatever is
 within 85 cm of it does not count), and the nearest thing before the eyes wins. The floor is laid out in squares of 20 cm with walls, doors, furniture, cars, props and people who stand still;
-the way begins at the doors to the street that are not locked. A job (order -10) wins against people, but not against a door, a counter, a stash, a bed, a pump or a car in front of it.
-FAULT: nobody can stand anywhere to do it. OTHER: something else takes the key from every such place. TIGHT: fewer than one place in five is left.
+the way begins at the doors to the street that are not locked. A job (order -10) wins against people, and against a door, a counter, a stash, a bed, a pump or a car unless that is much nearer and more in view (0.6 points).
+FAULT: nobody can stand anywhere to do it. OTHER: something else takes the key from every such place. TIGHT: fewer than one place in five is left. LATE: the time given is hardly enough for the way at a run and for holding the key.
 --words lists objective, prompt and seconds of every task, to be read. Not known: what a player climbs over, doors on the way that a mission opens, people who walk about."""
 import collections, importlib.util, math, os, sys
 sp = importlib.util.spec_from_file_location('places', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mission-places.py')); mp = importlib.util.module_from_spec(sp); sp.loader.exec_module(mp)
@@ -135,7 +135,7 @@ def judge(W, r, cars, props, people, tz=110, reach=260):
             e = math.dist(c, (x, y))
             if e > far: continue
             f = math.dist((ex, ey), (x, y)); face = ((x - ex) * dx + (y - ey) * dy) / max(f, 1); score = e / 250 + (1 - face) * 4
-            if face >= (.2 if e < 80 else .6) and score < mine: best = name
+            if face >= (.2 if e < 80 else .6) and score + .6 < mine: best = name
         if best: who[best] += 1
         else: free += 1
     share = free / len(ok)
@@ -147,7 +147,7 @@ def judge(W, r, cars, props, people, tz=110, reach=260):
 def tasks(W):
     """Every thing done with E: mission, stage, kind, spot, words, hold, cars, props, people."""
     for m in mp.load('missions'):
-        A = {}; Q = {}; gone = set(); setup = m.get('setup') or {}; follow = set(setup.get('companions') or [])
+        A = {}; Q = {}; gone = set(); here = None; setup = m.get('setup') or {}; follow = set(setup.get('companions') or [])
         def put(rows):
             for q in rows or []:
                 s = mp.resolve(W, q.get('at'), A) if q.get('at') else None
@@ -178,20 +178,25 @@ def tasks(W):
             for j in st.get('friends') or []: rows += [('friend', q['at'].get('spawn') if isinstance(q['at'], dict) else None, q['at'], (q.get('prompt') or '') + '  [' + j['task'] + ']', q.get('hold', 0), 110) for q in j['steps'] if q.get('prompt')]
             for kind, k, at, words, hold, tz in rows:
                 r = A.get(k) if k else mp.resolve(W, at, A) if at else None
-                yield m, i, st, kind, k, r, words, hold, tz, around(k) if r else None, Q.get(k, {}) if k else {}
+                yield m, i, st, kind, k, r, words, hold, tz, around(k) if r else None, Q.get(k, {}) if k else {}, here
+            p = mp.resolve(W, st['teleport'], A) if st.get('teleport') else None; p = (mp.resolve(W, st['at'], A) if st.get('at') and not isinstance(st['at'], bool) else A.get(st.get('key'))) or p
+            here = None if t in ('label', 'jump', 'lose', 'race', 'chase', 'follow', 'escort', 'deliver', 'survive', 'escape') else p or here
             if t in ('steal', 'enter', 'deliver', 'race', 'chase', 'escort', 'follow', 'lose') and key: gone.add(key)       # it has been driven away or has gone
             if t == 'collect': gone.update(st.get('keys') or [])
 
 
 def main():
     arg = lambda k: next((a[len(k) + 3:] for a in sys.argv if a.startswith(f'--{k}=')), None); only = (arg('id') or '').split(',') if arg('id') else None; W = mp.World(False); n = collections.Counter(); rows = []
-    for m, i, st, kind, k, r, words, hold, tz, near, q in tasks(W):
+    for m, i, st, kind, k, r, words, hold, tz, near, q, here in tasks(W):
         if only and m['id'] not in only: continue
         n[kind] += 1
         if '--words' in sys.argv: print(f"{m['id']} {i} {kind}{' @' + k if k else ''} | {st.get('objective', '')} | {words} | {hold}"); continue
         if r is None or q.get('type') == 'vehicle': n['unknown' if r is None else 'car'] += 1; continue
         v, t, share, places = judge(W, r, *near, tz); n[v] += 1
-        if v != 'OK': rows.append((['FAULT', 'OTHER', 'TIGHT'].index(v), m['id'].startswith(LISTED), m['kind'] != 'story', m['id'], i, f"{v:5} {m['id']} [{i} {kind}] \"{words[:70]}\": {t}  ({r.house.id if r.house is not None else 'open'}, x {r.y / 100:.1f}, z {-r.x / 100:.1f})"))
+        if v == 'OK' and kind == 'use' and st.get('timeLimit') and here:
+            d = math.dist((here.x, here.y), (r.x, r.y)) / 100; need = (d / 4.5 if d < 250 else d / 14 + 15) + hold
+            if need > st['timeLimit'] * .7: v, t = 'LATE', f"{st['timeLimit']} s for {d:.0f} m and {hold} s of holding"
+        if v != 'OK': rows.append((['FAULT', 'OTHER', 'LATE', 'TIGHT'].index(v), m['id'].startswith(LISTED), m['kind'] != 'story', m['id'], i, f"{v:5} {m['id']} [{i} {kind}] \"{words[:70]}\": {t}  ({r.house.id if r.house is not None else 'open'}, x {r.y / 100:.1f}, z {-r.x / 100:.1f})"))
     for q in sorted(rows): print(q[-1])
     print(', '.join(f'{v} {k}' for k, v in n.items())); return int(any(q[0] == 0 and not q[1] for q in rows))
 

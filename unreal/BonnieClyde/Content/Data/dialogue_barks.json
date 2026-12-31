@@ -756,7 +756,12 @@
    "Hello. Are you paying cash, or do you want credit?",
    "Hello. Tell me if you can't reach something.",
    "The prices are on the labels. Ask me if you can't read them.",
-   "Come in, please. It's nice to have a customer."
+   "Come in, please. It's nice to have a customer.",
+   "Come in.",
+   "Hello, folks.",
+   "What'll it be?",
+   "Be right there.",
+   "Anything else today?"
   ]
  },
  {
@@ -815,7 +820,12 @@
    "That's a good choice. We sell a lot of those.",
    "Take good care of it.",
    "Thank you. I hope we'll see you again.",
-   "Be careful. It's heavier than it looks."
+   "Be careful. It's heavier than it looks.",
+   "Here you go.",
+   "Thank you kindly.",
+   "Come back soon.",
+   "All set.",
+   "Much obliged."
   ]
  },
  {
@@ -872,7 +882,10 @@
    "That's the third time we've been robbed since spring.",
    "Why did you have to rob us? We're poor too.",
    "I'll have to pay for this out of my own wages.",
-   "We'll have to close the store if this happens again."
+   "We'll have to close the store if this happens again.",
+   "It's all gone.",
+   "Oh, Lord. The till's empty.",
+   "Somebody get the marshal."
   ]
  },
  {
@@ -2750,7 +2763,17 @@
    "My mother worries when we don't visit. I want to see her soon.",
    "The Ford V-8 is the best car I've ever driven.",
    "Don't sit with your back to the window. Somebody could shoot you from the street.",
-   "I used to play the saxophone. I'd like to get another one."
+   "I used to play the saxophone. I'd like to get another one.",
+   "Everything all right?",
+   "Stay close to the car.",
+   "Nobody's looking at us.",
+   "I could eat something.",
+   "Let's not stay long.",
+   "Who's got the map?",
+   "I need a shave.",
+   "That's a nice car.",
+   "I haven't slept more than four hours.",
+   "I want to write to Mama tonight."
   ]
  },
  {
@@ -2783,7 +2806,17 @@
    "Second gear's getting stiff. I'll look at it when we stop.",
    "She'll do eighty on a straight road, but I have to slow down for corners.",
    "I'll keep driving until we've crossed the state line.",
-   "Read me the road signs. I'm watching for police."
+   "Read me the road signs. I'm watching for police.",
+   "Hold on.",
+   "The road's bad here.",
+   "Nobody's behind us.",
+   "We need gas soon.",
+   "This is a good road.",
+   "Roll your window up.",
+   "Are you warm enough?",
+   "I know a shorter way.",
+   "That bridge is narrow. I'll slow down.",
+   "Listen to that engine. It runs well today."
   ]
  },
  {
@@ -2800,7 +2833,9 @@
   "lines": [
    "You go first. I'll watch behind us.",
    "I'm behind you. Keep to the wall.",
-   "All right, you lead. I'll watch the street."
+   "All right, you lead. I'll watch the street.",
+   "I'm behind you.",
+   "After you."
   ]
  },
  {
@@ -2810,7 +2845,9 @@
    "I'll wait in the car with the motor running.",
    "If you're not back in two minutes, I'm coming in after you.",
    "All right. I'll stay here and watch the road.",
-   "Don't be long. I don't like standing still."
+   "Don't be long. I don't like standing still.",
+   "I'm staying here.",
+   "Go on. I'm watching."
   ]
  },
  {
@@ -2858,7 +2895,9 @@
   "lines": [
    "They got me in the arm! I can still drive!",
    "I'm hit! It isn't bad! Keep going!",
-   "They shot me in the leg! I can still walk!"
+   "They shot me in the leg! I can still walk!",
+   "That hurt!",
+   "It's only my arm!"
   ]
  },
  {
@@ -2889,7 +2928,10 @@
   "event": "robbery",
   "lines": [
    "This is a robbery. It's the bank's money, so don't get shot for it.",
-   "Put your hands on the counter. We'll be gone in two minutes."
+   "Put your hands on the counter. We'll be gone in two minutes.",
+   "Everybody stay calm.",
+   "Open the drawer, please.",
+   "Hands where I can see them."
   ]
  },
  {
@@ -2897,7 +2939,9 @@
   "event": "paid",
   "lines": [
    "That will pay for tires and gas. I'm giving some to my mother.",
-   "Split it evenly. Everybody took the same risk."
+   "Split it evenly. Everybody took the same risk.",
+   "Here's your share.",
+   "Put some away for later."
   ]
  },
  {
@@ -2905,7 +2949,10 @@
   "event": "escaped",
   "lines": [
    "They stopped following us at the bridge. We're safe for now.",
-   "I can't hear any cars behind us. We lost them."
+   "I can't hear any cars behind us. We lost them.",
+   "I think we lost them.",
+   "That was close.",
+   "Nobody's behind us now."
   ]
  },
  {
@@ -2993,7 +3040,9 @@
   "role": "clyde",
   "event": "recognised",
   "lines": [
-   "That woman knows who we are. Walk to the car, and don't run."
+   "That woman knows who we are. Walk to the car, and don't run.",
+   "They know us. Let's go.",
+   "That man knows my face."
   ]
  },
  {
@@ -3004,7 +3053,18 @@
    "When I was little, I wanted to be an actress in New York.",
    "I'd pay forty dollars for a hot bath right now.",
    "Mama will ask if I'm eating properly, so I'd better have some supper.",
-   "I love wearing this hat, but people remember it. I ought to change it."
+   "I love wearing this hat, but people remember it. I ought to change it.",
+   "I'm tired.",
+   "My feet hurt.",
+   "What time is it?",
+   "Is my hat straight?",
+   "I'd like some coffee.",
+   "Where's my notebook?",
+   "Don't go far.",
+   "It's pretty here.",
+   "I miss Mama.",
+   "Somebody left a newspaper. Let me read it first.",
+   "I wrote four lines today, and I like two of them."
   ]
  },
  {
@@ -3057,7 +3117,17 @@
   "lines": [
    "That woman waved at us! She can't have known who we are.",
    "Could you take the corners slower? I'm trying to write back here.",
-   "I'm hungry. Let's stop when we see a cafe."
+   "I'm hungry. Let's stop when we see a cafe.",
+   "Are we nearly there?",
+   "Not so fast, honey.",
+   "I'm cold.",
+   "Can we stop a minute?",
+   "I'll read you something.",
+   "Give me the map.",
+   "The wind's in my hair.",
+   "Sing something, honey.",
+   "I can't read the map when you drive like this.",
+   "There was a sign back there. Did you read it?"
   ]
  },
  {
@@ -3074,7 +3144,9 @@
   "lines": [
    "You lead, honey. I'm right behind you.",
    "I'm coming, honey. Not so fast in these heels!",
-   "All right, where are we going?"
+   "All right, where are we going?",
+   "I'm coming!",
+   "Not so fast!"
   ]
  },
  {
@@ -3084,7 +3156,9 @@
    "I'll wait here and pretend I'm looking in the shop window.",
    "If the police come, I'll start singing so you hear me.",
    "I'll be right here, honey. Please be careful.",
-   "All right, but don't leave me here too long."
+   "All right, but don't leave me here too long.",
+   "Hurry back.",
+   "I'll watch the street."
   ]
  },
  {
@@ -3130,7 +3204,9 @@
   "lines": [
    "Oh! They shot me! It hurts!",
    "I'm hit! There's blood on my dress!",
-   "My arm! Oh, it hurts!"
+   "My arm! Oh, it hurts!",
+   "I'm hurt!",
+   "Honey, I'm hit!"
   ]
  },
  {
@@ -3162,7 +3238,10 @@
   "lines": [
    "Good afternoon! This is a robbery. Do as we say, and nobody gets hurt.",
    "Would you open the safe for me, please? I know you have the combination.",
-   "Sit down, ma'am, before you faint. We'll be gone in a minute."
+   "Sit down, ma'am, before you faint. We'll be gone in a minute.",
+   "Hands up, please!",
+   "Just the money, please.",
+   "Don't be scared."
   ]
  },
  {
@@ -3170,7 +3249,9 @@
   "event": "paid",
   "lines": [
    "Count my share again, please. I like watching you do it.",
-   "That's enough for a hotel with a real bathtub!"
+   "That's enough for a hotel with a real bathtub!",
+   "Is all that ours?",
+   "Let me count it."
   ]
  },
  {
@@ -3178,7 +3259,9 @@
   "event": "escaped",
   "lines": [
    "We got away! I've torn my stockings, and I don't even care!",
-   "We lost them! I can't stop laughing. I was so scared."
+   "We lost them! I can't stop laughing. I was so scared.",
+   "They're gone, honey.",
+   "I can breathe again."
   ]
  },
  {
@@ -3266,7 +3349,9 @@
   "role": "bonnie",
   "event": "recognised",
   "lines": [
-   "Yes, I'm Bonnie Parker."
+   "Yes, I'm Bonnie Parker.",
+   "Somebody knows us.",
+   "They're staring at us."
   ]
  },
  {
@@ -3289,7 +3374,12 @@
    "Clyde was a good little kid. I taught him to fish.",
    "The governor signed my pardon, and I still carry it in my hat.",
    "Who wants to play cards? I can't stand sitting here with nothing to do.",
-   "Why do I always have to carry the heaviest bag?"
+   "Why do I always have to carry the heaviest bag?",
+   "I'm hungry.",
+   "Got a cigarette?",
+   "What's for supper?",
+   "My back hurts.",
+   "Let me sit down a minute."
   ]
  },
  {
@@ -3320,7 +3410,12 @@
   "lines": [
    "You're driving like Pa, little brother. Go faster!",
    "It's too quiet in this car. Somebody start a song.",
-   "I'd like to buy a farm like that one for Blanche and me."
+   "I'd like to buy a farm like that one for Blanche and me.",
+   "Move over a little.",
+   "I'm falling asleep.",
+   "Let me drive next.",
+   "Are we lost?",
+   "There's a cafe. Let's stop."
   ]
  },
  {
@@ -3522,7 +3617,12 @@
    "Buck promised me that we'd buy a farm and live honestly.",
    "This room is filthy. Please help me clean it before we sleep here.",
    "I pray for the policemen as well as for us.",
-   "Take those wet boots off, please. I've just washed the floor."
+   "Take those wet boots off, please. I've just washed the floor.",
+   "Please wipe your feet.",
+   "I'd like to go home.",
+   "Is that door locked?",
+   "I'm a little cold.",
+   "Don't leave that gun on the table."
   ]
  },
  {
@@ -3553,7 +3653,12 @@
   "lines": [
    "We've passed three churches this morning. I wish we could stop at one.",
    "You drove straight past that stop sign. Please be more careful.",
-   "Could we stop soon? I've been sitting in this car for hours."
+   "Could we stop soon? I've been sitting in this car for hours.",
+   "Watch the road, please.",
+   "Please slow down.",
+   "I feel a little sick.",
+   "Did you lock the door?",
+   "Is anybody following us?"
   ]
  },
  {
@@ -3756,7 +3861,11 @@
    "Be polite to the tellers. They open the drawers faster if they aren't scared.",
    "I wear a straw hat on jobs. Witnesses remember the hat and forget my face.",
    "I could jump over a bank counter that high with one hand.",
-   "My father still writes to me. He wants me to come home to the farm."
+   "My father still writes to me. He wants me to come home to the farm.",
+   "Nice little town.",
+   "Smile. Look friendly.",
+   "What's the hurry?",
+   "Where are the exits?"
   ]
  },
  {
@@ -3787,7 +3896,11 @@
   "lines": [
    "This country's as flat as Indiana. There's nowhere to hide a car.",
    "Before every job, I drive the getaway road twice and write down the turns.",
-   "Wave to people as we pass. Then they won't think we're running."
+   "Wave to people as we pass. Then they won't think we're running.",
+   "Nice and easy.",
+   "Keep to the limit.",
+   "Turn the radio up.",
+   "These are good tires."
   ]
  },
  {
@@ -3988,7 +4101,11 @@
    "My mother makes the best apple pie in Oklahoma.",
    "I asked a bank for a loan once. They laughed at me.",
    "A farmer left his gate open for us last night, so we could hide in his barn.",
-   "I've picked cotton all day for less than a dollar."
+   "I've picked cotton all day for less than a dollar.",
+   "This is good soil.",
+   "I'm a little hungry.",
+   "Folks are kind here.",
+   "Listen to that bird."
   ]
  },
  {
@@ -4019,7 +4136,11 @@
   "lines": [
    "That was good farmland once. The drought's killed it.",
    "Slow down by that house. Their hens are in the road.",
-   "In the hills back home, nobody would ever tell the police they'd seen me."
+   "In the hills back home, nobody would ever tell the police they'd seen me.",
+   "Let that wagon pass.",
+   "It needs rain here.",
+   "No need to race.",
+   "That's a fine barn."
   ]
  },
  {
@@ -4227,7 +4348,11 @@
    "Somebody in there called me a kid. Who was it?",
    "I'm five foot five. Do you have a problem with that?",
    "My wife Helen tells me to count to ten when I'm angry. It doesn't work.",
-   "Why are we still talking about it? Let's go and rob the place!"
+   "Why are we still talking about it? Let's go and rob the place!",
+   "Hurry up!",
+   "What are you waiting for?",
+   "Don't call me kid.",
+   "I'm bored."
   ]
  },
  {
@@ -4258,7 +4383,11 @@
   "lines": [
    "You're in the wrong gear. Shift down! Down!",
    "I started out stealing tires. I could take all four in five minutes.",
-   "This car's slow. Let's steal a Hudson."
+   "This car's slow. Let's steal a Hudson.",
+   "Go faster!",
+   "Pass him!",
+   "Let me drive.",
+   "Who taught you this?"
   ]
  },
  {
@@ -4467,7 +4596,11 @@
    "I went to college for a while. I was studying to be a farmer.",
    "I can write my name on a barn wall with this gun, if I stand close.",
    "Kathryn gives my empty shells to people as souvenirs.",
-   "I always keep the car running, in case we have to leave quickly."
+   "I always keep the car running, in case we have to leave quickly.",
+   "How do I look?",
+   "Careful with my gun.",
+   "Is this suit too much?",
+   "I'd like a drink."
   ]
  },
  {
@@ -4498,7 +4631,11 @@
   "lines": [
    "I started out driving whiskey into Memphis. Nobody ever shot at me then.",
    "I'd like to see my picture on a billboard like that one.",
-   "Kathryn says I should look meaner in photographs. How's this?"
+   "Kathryn says I should look meaner in photographs. How's this?",
+   "Mind my suit.",
+   "Not so fast, please.",
+   "Any police behind us?",
+   "I know a good hotel."
   ]
  },
  {
@@ -4706,7 +4843,11 @@
    "Has anybody seen the last piece of this jigsaw puzzle?",
    "You've lost a button. Give me your coat, and I'll sew one on.",
    "The police say I plan the robberies. I only look after my boys.",
-   "I told the landlord I'm a widow with grown sons, so he won't ask questions."
+   "I told the landlord I'm a widow with grown sons, so he won't ask questions.",
+   "Eat something, dear.",
+   "Put on a coat.",
+   "Wash your hands.",
+   "Don't slouch."
   ]
  },
  {
@@ -4737,7 +4878,11 @@
   "lines": [
    "You're driving too fast. Slow down before you kill us all.",
    "Turn the radio up, please. I like this hymn.",
-   "We've moved house forty times. I can pack a kitchen in nine minutes."
+   "We've moved house forty times. I can pack a kitchen in nine minutes.",
+   "Both hands on the wheel.",
+   "Close that window, dear.",
+   "Is it far?",
+   "I need to stretch my legs."
   ]
  },
  {
@@ -4946,7 +5091,11 @@
    "When the newspapers print lies about me, I write to the editor.",
    "I think there are about three hundred dollars in that till.",
    "In Harlem, I told people to know their rights when the police came.",
-   "I came to New York on a ship, and I could not speak any English."
+   "I came to New York on a ship, and I could not speak any English.",
+   "Stand up straight.",
+   "Be polite, please.",
+   "I am not impressed.",
+   "What does that cost?"
   ]
  },
  {
@@ -4977,7 +5126,11 @@
   "lines": [
    "There is so much empty land here. I am used to New York.",
    "I do not drive, so please be careful with me.",
-   "In New York I had my own car and a driver. He was better than you."
+   "In New York I had my own car and a driver. He was better than you.",
+   "Slowly, please.",
+   "This road is terrible.",
+   "Where are we now?",
+   "Please watch the road."
   ]
  },
  {
@@ -5912,7 +6065,18 @@
    "Hello. You can sit down here, if you like. I don't mind company.",
    "I'm sorry, I thought you were somebody I know.",
    "Have you come far?",
-   "Hello. Can I help you?"
+   "Hello. Can I help you?",
+   "Hello there.",
+   "Good day.",
+   "Hello, stranger.",
+   "Hello, neighbor.",
+   "How do you do?",
+   "Nice day today.",
+   "Pardon me, please.",
+   "Good to see you.",
+   "Hello. Going far?",
+   "You're new here.",
+   "Busy day today."
   ]
  },
  {
@@ -5942,7 +6106,13 @@
    "I had supper with my sister, and we talked too long.",
    "Good evening. I hope you have somewhere to sleep.",
    "I can't stay out. I have to get up at five.",
-   "Good evening. Is there still music at the dance hall?"
+   "Good evening. Is there still music at the dance hall?",
+   "Evening.",
+   "Nice evening.",
+   "Good night, now.",
+   "Get home safe.",
+   "It's late.",
+   "Still up?"
   ]
  },
  {
@@ -6377,7 +6547,11 @@
    "I'm getting out of here!",
    "Everybody off the street! They're shooting!",
    "Mother! Where are you? Mother!",
-   "Call the police, somebody!"
+   "Call the police, somebody!",
+   "Run!",
+   "Get inside! Now!",
+   "They're shooting!",
+   "This way! Hurry!"
   ]
  },
  {
@@ -6555,7 +6729,11 @@
    "Stop! There's a child here!",
    "You nearly broke my leg!",
    "Who taught you to drive?",
-   "Use your brakes!"
+   "Use your brakes!",
+   "Hey! Slow down!",
+   "Are you crazy?",
+   "Look out, there!",
+   "Stop! Stop!"
   ]
  },
  {
@@ -6571,7 +6749,11 @@
    "You could say you're sorry.",
    "I dropped my change! Help me pick it up, please.",
    "Why are you in such a hurry?",
-   "Stop pushing, please."
+   "Stop pushing, please.",
+   "Hey!",
+   "Careful!",
+   "Watch it!",
+   "Sorry."
   ]
  },
  {
@@ -6937,7 +7119,10 @@
    "Good morning. You're up early.",
    "Good morning. If you're selling something, I don't need it.",
    "Good morning. It's been quiet here so far.",
-   "Good morning. I'm on my way to work."
+   "Good morning. I'm on my way to work.",
+   "Morning!",
+   "Good morning to you.",
+   "You're up early."
   ]
  },
  {

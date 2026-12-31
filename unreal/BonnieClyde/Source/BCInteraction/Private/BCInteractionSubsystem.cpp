@@ -6,6 +6,7 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCGrowth.h"
 #include "BCInteractionSettings.h"
 #include "BCInteractionStateComponent.h"
 #include "BCInteractionTags.h"
@@ -102,6 +103,7 @@ void UBCInteractionSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Art = UBCInteractionSettings::Get().Art.LoadSynchronous();
 	Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	LoadPlaces();
+	BCGrowth::Watch(TEXT("sacks"), this, 0, [this] { return static_cast<double>(Bags.Num()); });
 }
 
 void UBCInteractionSubsystem::Deinitialize()

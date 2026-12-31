@@ -162,7 +162,7 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
  rewards:{money:0,sympathy:2,fame:0,items:{red_beans:2},unlock:{flags:{st_last_visit:true}}},medals:[{id:'ghost',text:'Do not let anybody recognise the tan Ford',test:'stealth'},{id:'gleam',text:'Do not damage the new car',test:'vehicleHealth>70'}]}),
 
 mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_end',{
- giver:giver('John Cole','farmer','gibsland_store','john_cole'),
+ giver:giver('John Averill','farmer','gibsland_store','john_cole'),
  blurb:'Henry\'s parents have found you an empty house in the woods of Louisiana. Clyde would like to buy it. Nobody seems to be looking for you here.',
  setup:{hour:9,weather:'cloudy',heat:0,character:'bonnie',companions:['henry_methvin'],teleport:'cole_house'},
  stages:[
@@ -193,7 +193,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
    [talk(`bonnie: It's raining so hard out there, and we're dry in here.
    bonnie: This is the life that I wanted, Clyde.
    clyde: I want it too. I've never stayed anywhere long enough to repair something.`)]),
-  go('gibsland_cafe','The rain has stopped. Drive to Gibsland for coffee and a newspaper',{limp:true,weather:'clear',checkpoint:true,spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
+  go('gibsland_cafe','The rain has stopped. Drive to Gibsland for coffee and a newspaper',{limp:true,weather:'clear',checkpoint:true,spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),who('odessa','Sister Odessa','woman_town',F('gibsland_cafe',6,5),'sister_odessa')]}),
   st('buy',{item:'coffee',count:2,at:'gibsland_cafe',objective:'Buy two coffees',say:`rosa: Good morning! You two live in the old Cole house, don't you? The coffee is fresh.`}),
   talk(`odessa: Sit down, child. I want to tell you something. There are four strangers at the hotel in Arcadia.
     odessa: They say they're here to fish, but they have no fishing rods.
@@ -313,7 +313,7 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
   go('gibsland_cafe','Drive to Rosa\'s cafe for breakfast',{inVehicle:true,checkpoint:true,say:`bonnie: You're not wearing any shoes, Clyde.
    clyde: I like to drive in my socks. I can feel the pedals better.`}),
   cut('',[shot('@rosa',[1,1.5,1.8],'@rosa',4,`rosa: Good morning! Two sandwiches to take with you? You're early today.
-    bonnie: Yes, please. We're going to meet a friend.`,{near:'gibsland_cafe',fov:34})],{music:'town',spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('regular','farmer',I('gibsland_cafe',-3,2),{name:'Man at the counter',behavior:'sit',essential:true}),ped('kid_mother','woman_town',F('gibsland_cafe',5,6),{name:'Young mother',essential:true})]}),
+    bonnie: Yes, please. We're going to meet a friend.`,{near:'gibsland_cafe',fov:34})],{music:'town',spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('regular','farmer',I('gibsland_cafe',-3,2),{name:'Man at the counter',behavior:'sit',essential:true}),ped('kid_mother','woman_town',F('gibsland_cafe',5,6),{name:'Young mother',essential:true})]}),
   st('buy',{item:'sandwich',count:2,at:'gibsland_cafe',objective:'Buy two sandwiches and a coffee'}),
   pick('Bonnie has some money left, and there is still a little time.',[
    ['tip','Give the rest of the money to Rosa','',{st_tipped_rosa:true},{sympathy:1}],

@@ -43,8 +43,8 @@ A new folder under `/Game/Generated` whose assets are loaded by name needs a lin
 On `L_Grapevine` the game shows only what is there: `[TownGame]` in `Config/DefaultGame.ini` lists its places, jobs and encounters, `BCTestMap::IsTownGame` is the switch. The big map and the slices of the story do not read it. Added to the bank: two jobs at the hotel, and the encounters that need no other town. Hidden: the story, other places on the road map, markers there, the prison, telephones of missing houses, "My friends" (needs a service on the internet). It begins on Monday, 29 May 1933 (`FirstDay`): all ten characters are alive and free, and it lies between two chapters of the story. A job that opens later stays hidden until its day.
 
 ## Two computers in one house
-1. Host: Start a game, **This house**, Begin a new story. A message shows the address.
-2. Guest: Join a friend. The game appears in the list within a few seconds; otherwise type the address, such as 192.168.1.20.
+1. Host: New or saved game, **Everybody on this home network**, Start a new game. A message shows the address. If macOS asks about the local network: Allow, on both Macs.
+2. Guest: Join a friend. The game appears in the list within a few seconds, also if the host starts later; otherwise type the address, such as 192.168.1.20.
 3. Nothing happens? Both the same app, both in the same network (not one in the guest network), both allowed "local network" and "incoming connections". The game uses UDP 7777 and 14555.
 
 A saved game remembers its map ("Grapevine only" or "The whole country" in the list). It opens there, or says politely that this copy of the game does not have that map. A guest lands on the map of the host; without that map the host refuses with the reason.

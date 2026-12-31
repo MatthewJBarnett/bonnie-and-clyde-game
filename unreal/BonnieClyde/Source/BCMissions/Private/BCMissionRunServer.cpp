@@ -267,6 +267,8 @@ void ABCMissionRun::OpenStage(int32 Index)
 	StageKills = 0;
 	bSeenNow = false;
 	FarFor = 0.f;
+	LoadStrain = 0.f;
+	bLoadKnown = false;
 	LookReach = 0.f;
 	NobodyFor = 0.f;
 	bWasNear = false;
@@ -1025,6 +1027,25 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 			if (StageKills >= FMath::Max(1, FMath::RoundToInt32(Condition.Value)))
 			{
 				return FailWith(TEXT("Nobody was supposed to die."));
+			}
+			break;
+		case EBCFailKind::Fragile:
+			if (const FBCMissionSlot* Slot = FindSlot(Condition.Key); Slot && Slot->Actor.IsValid() && DeltaSeconds > 0.f)
+			{
+				const FVector Velocity = Slot->Actor->GetVelocity();
+				if (bLoadKnown)
+				{
+					// Sharp turns, hard brakes and blows. What an easy driver does, up to 600 cm/s2, costs nothing.
+					const float Force = static_cast<float>((Velocity - LoadVelocity).Size2D()) / DeltaSeconds;
+					LoadStrain += FMath::Clamp((Force - 600.f) / 600.f, 0.f, 40.f) * DeltaSeconds * 0.5f;
+				}
+				LoadVelocity = Velocity;
+				bLoadKnown = true;
+				SetMeter(FMath::Min(LoadStrain, 1.f), TEXT("Slipping"));
+				if (LoadStrain >= 1.f)
+				{
+					return FailWith(TEXT("The load is broken."));
+				}
 			}
 			break;
 		case EBCFailKind::Everybody:

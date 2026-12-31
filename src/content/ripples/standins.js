@@ -47,8 +47,8 @@ sparks_delgado|Nina Delgado|f|his sister|I'm Nina Delgado. My brother Sparks is 
 maud_ketchum|Opaline Ketchum|f|her niece|I'm Opaline, Maud's niece. She died, so I read the recipes on the radio now. The listeners think that I'm her.
 roscoe_finn|Lorna Finn|f|his wife|I'm Lorna Finn, Roscoe's wife. He's dead, so I run the fairground now. The rides are still a dime.
 homer_stiles|Cpl. Abe Trent|m|who had the night count|I'm Corporal Trent. Sergeant Stiles is dead, and I guard the armory now. Some of the rifles are missing. Do you know anything about that?
-rosa_canfield|Lula Canfield|f|her sister|I'm Lula Canfield. My sister Rosa's dead, and I run the diner now. Everybody still asks me for her pie.
-john_cole|Everett Cole|m|his brother|I'm Everett Cole. My brother John is dead, and I rent out his house now. I want the rent in advance.
+rosa_canfield|Lula Pomeroy|f|her sister|I'm Lula Pomeroy. My sister Rosa's dead, and I run the diner now. Everybody still asks me for her pie.
+john_cole|Everett Averill|m|his brother|I'm Everett Averill. My brother John is dead, and I rent out his house now. I want the rent in advance.
 amos_kern|Sheriff Dan Prewitt|m|his deputy|I'm Sheriff Prewitt. I was Sheriff Kern's deputy until he was killed. I'm looking for the people who did it.
 remy_thibodeaux|Achille Thibodeaux|m|his brother|I'm Achille Thibodeaux, Remy's brother. He's dead, but I know the river as well as he did. Where do you want to go?
 sister_odessa|Sister Lavinia|f|who kept the school|I'm Sister Lavinia. I taught the school here until Sister Odessa died. I look after the church as well now.

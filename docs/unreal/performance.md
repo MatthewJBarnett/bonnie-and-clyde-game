@@ -145,6 +145,8 @@ About 40 KB/s for each guest in a chase, 200 KB/s for five. The processor is the
 | Copy of the world for guests | read 1 ms at a time, written to disk on another thread, 5 KB/s for five guests: `network-review.md`, fourth round |
 | Cars with players | sent to all guests at any distance: at most six, about 30 updates a second each |
 
+**Counted again for branch `next`, 31 December 2026 (estimates, nothing measured).** Bytes: nothing new that is sent every second; 33,000 B/s for each guest and 165 KB/s up stay. Processor of the host with six players in Dallas: the new faces, steps and glances of townspeople are worked out only near the host's own camera (22 m, faces 12 m), the choice of steps for all 110 people costs about 0.1 ms, the calendar and the openings less than 0.05 ms once a second. A guest pays the same near their own camera. `Scripts/net_soak.py` prints bytes and the longest frame of each player.
+
 ## 7. Measuring, ten minutes
 Needs `BC_World`, built with the new buildings. Use a `-game` window or a packaged build: the editor costs several ms and keeps its own graphics settings.
 1. Start alone as host. Charger in, other programs closed, window as large as the screen.

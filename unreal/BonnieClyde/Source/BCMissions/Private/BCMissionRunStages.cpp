@@ -1293,6 +1293,12 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 			{
 				This *= 0.6f;
 			}
+			if (Stage.bAmongPeople)
+			{
+				// They may see everybody. Whoever walks, or drives like other people, is nobody; whoever hurries is noticed.
+				const bool bDrives = BCMissionWorld::VehicleOf(Person) != nullptr;
+				This *= FMath::GetMappedRangeValueClamped(bDrives ? FVector2f(1000.f, 1700.f) : FVector2f(280.f, 420.f), FVector2f(0.f, 1.5f), BCMissionWorld::SpeedOf(Person));
+			}
 			if (This > Rate)
 			{
 				Rate = This;

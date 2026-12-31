@@ -43,7 +43,7 @@ export const LOCATIONS = [
   // Louisiana
   L('gibsland_cafe',"Rosa's Cafe",'cafe',1581,1427), L('gibsland_bank','Bienville Parish Bank','bank',1627,1467),
   L('gibsland_store','Gibsland Feed & Mercantile','store',1530,1473), L('gibsland_church','Mount Zion Church','church',1512,1369),
-  L('cole_house','John Cole House','safehouse',1458,1705), L('methvin_farm','Methvin Farm','house',1843,1705),
+  L('cole_house','John Averill House','safehouse',1458,1705), L('methvin_farm','Methvin Farm','house',1843,1705),
   L('ambush_site','Sailes Road','roadside',1719,1925), L('shreveport_docks','Red River Docks','docks',1279,1293),
   L('shreveport_fence','Bayou Salvage','fence',1238,1526), L('bayou_camp','Trapper Camp','camp',1966,1320),
   // Red River and Arkansas

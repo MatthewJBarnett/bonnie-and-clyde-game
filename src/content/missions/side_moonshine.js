@@ -160,13 +160,13 @@ export default withCrew([
 
 // ------------------------------------------------------------------ 4. Gibsland, November 1932
 { id:'sm_moonshine_sugar', kind:'side', theme:'moonshine', title:'The Church Still', date:'November 1932',
-  giver:{name:'Rosa Canfield',preset:'waitress',location:'gibsland_cafe',resident:'rosa_canfield'},
+  giver:{name:'Rosa Pomeroy',preset:'waitress',location:'gibsland_cafe',resident:'rosa_canfield'},
   requires:{missions:[],flags:{},afterDay:245,heatMax:2},
   blurb:'Somebody in Gibsland is buying all the sugar in town to make liquor. A federal agent has come to find out who.',
   setup:{hour:8.5,weather:'cloudy'},
   stages:[
     talk('rosa',[['rosa','I can\'t bake any more. Nine hundred pounds of sugar came into this town last month, and it was sold before I could buy any.'],['bonnie','Who needs nine hundred pounds of sugar?',{any:true,blanche:'Who needs nine hundred pounds of sugar?',st_clair:'Who needs nine hundred pounds of sugar?'}],['rosa','Somebody who\'s making liquor. It isn\'t Remy Thibodeaux this time, I asked him. And now there\'s a young man from the Prohibition Bureau here, Agent Quimby, and he\'s asking about the sugar too.'],['clyde','Why do you want to know who it is?',{any:true,nelson:'Why do you want to know who it is?'}],['rosa','Because it must be somebody I know, and I don\'t want them to go to prison. Find them before Quimby does, and warn them.']],
-      {objective:'Talk to Rosa at her cafe',spawn:[res('rosa','waitress','Rosa Canfield',at('gibsland_cafe',1,-2),'work')]}),
+      {objective:'Talk to Rosa at her cafe',spawn:[res('rosa','waitress','Rosa Pomeroy',at('gibsland_cafe',1,-2),'work')]}),
     {type:'interact',at:at('gibsland_store',2,-2),prompt:'Read the order book',hold:true,objective:'Find out in the store who is buying the sugar',say:[['bonnie','All of the sugar went to the "Willing Hands Sewing Circle." That\'s the church ladies.',{any:true,blanche:'All of the sugar went to the "Willing Hands Sewing Circle." That\'s the church ladies. A sewing circle doesn\'t need sugar.'}],['clyde','Then the church is making liquor.',{any:true,nelson:'Then the CHURCH is making liquor!',if:{party:2}}]]},
     {type:'follow',key:'wagon',path:['gibsland_store',way('gibsland_store','gibsland_church',.35),way('gibsland_store','gibsland_church',.7),'gibsland_church'],min:8,max:60,checkpoint:true,objective:'Follow the sewing circle\'s wagon without being seen',spawn:[ped('pell','farmer','Deacon Crowe',way('gibsland_store','gibsland_church',.12),'drive',{essential:true}),car('wagon','wagon',way('gibsland_store','gibsland_church',.12),{driver:'pell'})],failIf:[{detected:true}]},
     {type:'sneak',at:at('gibsland_church',-2,-6,'cellar'),detectors:['usher'],objective:'Get into the cellar of Mount Zion Church',spawn:[ped('usher','woman_town','Usher Bettina Coe',at('gibsland_church',12,14),'guard'),res('odessa','woman_town','Sister Odessa',at('gibsland_church',1,-7,'cellar'),'work'),prop('copper','barrel',at('gibsland_church',-3,-9,'cellar'),{count:3,spread:1.5})]},

@@ -563,3 +563,22 @@ Read, not run: passing traffic, the measured fit of vehicles, wagons, legend's l
 | Hands over the ears, talking to minds, film, jail | requests are checked and limited on the host as before |
 
 **New with the frame keeper**: on the host, `bc.AI.Share` also means fewer cars and passers-by for the guests; on a guest only how far people are drawn. **Not proved**: six real players; the soak test plays alone.
+
+# Sixth round, 31 December 2026: branch `next` against `main`, as a guest with 80 ms and 1 % loss
+Read, not compiled, not run. One new replicated property (`ABCGameState::DateMarks`, 12 bytes for each stop of the calendar), one new bit (`FBCMissionSpeech.bVoiced`), no new remote call.
+
+| | Found | Mended |
+|---|---|---|
+| 1 | The steady first shot was judged by the host's own clock. With jitter it arrived "too early" or "still walking", and the bullet left a cone up to three and a half times as wide as the one on the guest's screen | 0.15 s and a slow step of tolerance on the host (`ComputeSpread`) |
+| 2 | Townspeople started at a player's horn only on the host's screen | `BC.Event.VehicleFX.Horn`, raised on every machine from the replicated flag |
+| 3 | The page "Join a friend" said that it keeps looking, but looked for six seconds. While macOS asked for permission that time ran out | asks as long as it is open |
+| 4 | A line that was silent for ten seconds was given up after eight: the map was loaded again | 14 s; the wait after it is shorter by the same amount |
+| 5 | A slow map could run into the time limit for connecting although the host had let the guest in | the limit does not count while the line is alive |
+| 6 | "The host is busy. Try again in a moment." had to be answered by hand | tried again by itself |
+| 7 | A newcomer appeared beside a friend in a cell, in the picture of a scene, or during a chase on a roof | outside, at the edge of a street, out of sight |
+| 8 | Different versions from the list ran into the engine's refusal | said before connecting, which copy is older; `Protocol` is 2 |
+| 9 | A guest saw the empty world before having a body | black with a line of text |
+
+**Right as it is:** recoil, hit sound and jolt when hurt (private messages to the one concerned), brakes, handbrake and steering (worked out on the driver's own machine), light of the instruments, shown date, waiting calendar, openings (only whoever stands near watches; a newcomer is offered the mission), recorded voices (start 0.15 s ahead, late joiners come in at the right place).
+
+**Open:** a guest who is still choosing a character when the opening begins has the page over the scene. The test does not cover joining while the host is in jail; the code does.

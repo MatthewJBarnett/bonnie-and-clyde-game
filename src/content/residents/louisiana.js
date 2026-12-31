@@ -1,7 +1,7 @@
 // Gibsland, the bayou, the river docks, the piney woods. Format: _kit.js
 import {residents} from './_kit.js';
 export default residents(`
-rosa_canfield|Rosa Canfield|waitress|36|f|gibsland_cafe|gibsland_cafe|kind gossip nosy honest
+rosa_canfield|Rosa Pomeroy|waitress|36|f|gibsland_cafe|gibsland_cafe|kind gossip nosy honest
 @ Plump, dimpled, order pad on a ribbon, hair coming down by noon.
 ~ 1.08 1.1 Louisiana singsong. Friendly and curious.
 # Owns the cafe in Gibsland, where the whole town eats, the sheriff too. She remembers what everybody orders.
@@ -26,12 +26,12 @@ b [1933-04] I read your poem in the newspaper. I liked it, but it made me sad.
 + sm_moonshine_sugar You found that sugar for us. I can bake pies again.
 > lucille_broussard Lucille Broussard won the pie contest, and she says she uses shortening. That's a lie.
 > ivy_methvin [1934-03] Ivy Methvin never has any money, but he paid me with a five-dollar bill last week. Who gave it to him?
-! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Cole uses. One of them never takes off his grey hat.
+! lore overhear:gibsland_cafe | [1934-03] Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his grey hat.
 ? item apple 4 | I want to bake a better pie than Lucille Broussard. Could you bring me four good apples? | This is the best one I've made. I'm taking it to the church supper, so Lucille has to taste it.
 q If a family starts buying more sandwiches than they can eat, I know they're hiding somebody.
 ! lore trust:35 | Lucille's own mother gave me the recipe that won the pie contest. It says butter. Lucille has told everybody it's shortening for six years. I can't say so, because then she'd know who told me.
 
-john_cole|John Cole|farmer|48|m|cole_house|cole_house|loyal poor cautious honest
+john_cole|John Averill|farmer|48|m|cole_house|cole_house|loyal poor cautious honest
 @ Slope-shouldered, straw hat, shirt buttoned to the neck, an old hound beside him.
 ~ .85 .8 Murmurs. Talks to his dog, Senator.
 # Farmer near Gibsland. He rents an empty house to people who pay in advance and want to stay hidden. He worries about it at night.
@@ -272,10 +272,10 @@ x You robbed my bank very politely, but I have been shaking ever since.
 t I am in your debt. I did not expect that, and I am grateful.
 k That man asked me for a loan of forty dollars, so that he could move to Shreveport. I refused. He would still be alive.
 p [1934-03] Four men from Texas have been here for weeks. They are not here on business, because they have not opened an account.
-q [1934-03] The State of Texas has bought the debts of two farmers here, John Cole and Ivy Methvin. I cannot think why.
-> john_cole [1934-03] Somebody told me not to ask John Cole for his money in May. In thirty years I have never had such an order.
+q [1934-03] The State of Texas has bought the debts of two farmers here, John Averill and Ivy Methvin. I cannot think why.
+> john_cole [1934-03] Somebody told me not to ask John Averill for his money in May. In thirty years I have never had such an order.
 > lucille_broussard Somebody gave Madame Broussard chocolates. I was jealous. Then I saw the receipt, and she had bought them herself.
-! blackmail about:frank_hamer trust:40 | [1934-03] I have seen the letters. Texas will pay John Cole's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.
+! blackmail about:frank_hamer trust:40 | [1934-03] I have seen the letters. Texas will pay John Averill's debt and Ivy Methvin's in May, when a certain job is done. The letters do not say what the job is.
 ! robbery gibsland_bank overhear:gibsland_cafe | Lemoine is terrified of thunder. When there's a storm he shuts himself in the vault, and the money is left in the drawers at the counter.
 ? letter leland_frye | I play chess by post with Mr. Frye at the bank in Grapevine, but the post takes nine days. Could you bring him my next move? | He took my knight! I did not see that coming. I must think about my answer.
 p The sheriff is asleep on the other side of that wall. I can hear him snore. You should go now.

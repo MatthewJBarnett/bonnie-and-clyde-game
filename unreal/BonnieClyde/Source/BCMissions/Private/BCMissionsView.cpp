@@ -403,7 +403,7 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	{
 		Out.Meter = Run->Meter / 200.f;
 		Out.MeterLabel = Run->MeterLabel;
-		Out.bMeterIsDanger = Run->MeterLabel == TEXT("Seen") || Run->MeterLabel == TEXT("Suspicion");
+		Out.bMeterIsDanger = Run->MeterLabel == TEXT("Seen") || Run->MeterLabel == TEXT("Suspicion") || Run->MeterLabel == TEXT("Slipping");
 	}
 	if (Stage->bOptional)
 	{
@@ -419,7 +419,7 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 		Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
 		break;
 	case EBCStageType::Sneak:
-		Out.Extra.Add(TEXT("{Crouch} crouches. Stay out of sight."));
+		Out.Extra.Add(Stage->bAmongPeople ? TEXT("They may see you. Do not hurry, and nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("{Crouch} crouches. Stay out of sight."));
 		break;
 	default:
 		break;

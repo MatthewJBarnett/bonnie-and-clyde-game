@@ -72,15 +72,15 @@ find_barn_count|chalk|a farmer|all_towns|-|HENS 12. EGGS 0. FAT FOXES 1|-
 
 == react_fame | They Slept Here | Cabins, cafes and filling stations discover the trade in famous guests, and then lose the taste for it.
 [] board @ red_crown : CLEAN BEDS. QUIET PEOPLE.
-[deed=escape count=1] board @ red_crown : BONNIE AND CLYDE MAY HAVE SLEPT HERE.
-[deed=escape count=3] board @ red_crown : BONNIE AND CLYDE SLEPT HERE! SEE THE BED, 10c.
-[deed=escape count=6] board @ red_crown : BONNIE AND CLYDE SLEPT IN ALL OUR BEDS! BUY A PIECE OF PILLOW.
+[from=1933-04-20 deed=escape count=1] board @ red_crown : BONNIE AND CLYDE MAY HAVE SLEPT HERE.
+[from=1933-04-20 deed=escape count=3] board @ red_crown : BONNIE AND CLYDE SLEPT HERE! SEE THE BED, 10c.
+[from=1933-04-20 deed=escape count=6] board @ red_crown : BONNIE AND CLYDE SLEPT IN ALL OUR BEDS! BUY A PIECE OF PILLOW.
 [from=1934-04-02] board @ red_crown : BEDS.
 
 == react_lunch | They Ate Here | A lunch counter does the same, with pie.
 [] window_card @ drive_diner : PIE.
-[deed=escape count=2] window_card @ drive_diner : BONNIE AND CLYDE ATE HERE. THEY DID NOT PAY.
-[deed=escape count=5] window_card @ drive_diner : TRY THE OUTLAWS' FAVORITE PIE. PLEASE PAY FOR YOURS.
+[from=1933-04-20 deed=escape count=2] window_card @ drive_diner : BONNIE AND CLYDE ATE HERE. THEY DID NOT PAY.
+[from=1933-04-20 deed=escape count=5] window_card @ drive_diner : TRY THE OUTLAWS' FAVORITE PIE. PLEASE PAY FOR YOURS.
 [from=1934-04-02] window_card @ drive_diner : PIE.
 
 == react_garage | Holes Filled | A body shop counts its blessings.

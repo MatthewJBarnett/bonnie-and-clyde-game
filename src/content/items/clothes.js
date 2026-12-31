@@ -34,7 +34,8 @@ trousers_riding|Riding breeches and boots|13.00|4.50|2.4|1|outfit=riding style=r
 swimsuit|Wool bathing suit|1.95|.40|.4|1|outfit=swimsuit|dry shape=cloth|For swimming at White Rock or in the hot springs.
 fedora|Felt hat|3.50|1.10|.15|2|hat=fedora|tailor dry shape=hat|An ordinary man's hat. Pull it down, and it hides part of your face.
 hat_grey|Grey Stetson|9.50|3.50|.2|1|hat=stetson style=law|tailor shape=hat|A sheriff's kind of hat. From a distance people take you for a lawman.
-beret|Knitted beret|.89|.25|.06|2|hat=beret gift=7 fame=.03|dry who_w shape=hat|A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now.
+beret|Knitted beret|.89|.25|.06|2|hat=beret gift=7 fame=.03|dry who_w shape=hat|A soft wool hat. Bonnie likes to wear one.
+> 1933-04-20 | A hat like the one Bonnie wears in the photographs. Many girls in Dallas have one now.
 cloche|Cloche hat|2.45|.70|.1|1|hat=cloche mask=.2|dry who_w shape=hat|A small hat that comes down to the eyebrows and hides part of your face.
 straw_hat|Straw hat|.45|.10|.15|2|hat=straw|dry feed shape=hat|Protects you from the sun. You look like a farmer.
 flat_cap|Flat cap|.75|.20|.1|2|hat=cap|dry shape=hat|A worker's cap. Thousands of men wear one, so nobody notices it.

@@ -3,7 +3,7 @@ import {rows} from './_kit.js';
 export default rows('service','service:',['id','name:text','price','hours','effect:kv','desc:text'],`
 haircut|Haircut|.35|.5|look=barbered recognised=-.15 rumour=.3 days=4|You look different, so people recognize you less easily. The barber may also tell you some news.
 shave|Shave, hot towel|.15|.3|focus=.3 rumour=.2|Relaxes you, and the barber may tell you some news.
-beard_off|Shave it all off|.25|.4|recognised=-.25 days=6|The posters show you with a moustache, so people recognize you less easily without one.
+beard_off|Shave it all off|.25|.4|recognised=-.25 days=6|If the police know you with a moustache, people recognize you less easily without one.
 shoeshine|Shoe shine|.05|.1|rumour=.2|The boy sees everybody who walks past and may tell you some news.
 room_night|Room for the night|.50|8|sleep=.7 heal=35|A bed, a bowl and a jug of water. You recover some health.
 room_good|Good room, with bath|2.00|8|sleep=1 heal=60 focus=.5|A better bed and a hot bath. You recover more health.
@@ -76,7 +76,7 @@ mend_clothes|Coat mended|.40|2|look=mended|Repairs the bullet holes in your coat
 quack_reading|Your fortune, in tea leaves|.25|.2|rumour=.2 focus=.1|She looks at your tea leaves and tells you about your future. She also knows some news.
 grind|Corn ground|.10|.5|swap=corn_bushel:cornmeal|He grinds your corn into cornmeal and keeps a tenth of it.
 load_shells|Shells loaded, the box|.55|1|swap=ammo_shell|Bring your empty shotgun shells, and he fills them again for half the price.
-gun_shorten|Barrel taken down|4.00|.7|swap=shotgun:sawed_off|Cuts your shotgun short, so that it fits under a coat. Illegal.
+gun_shorten|Barrel taken down|4.00|.7|swap=shotgun:sawed_off|Cuts your shotgun short, so that it fits under a coat.
 gun_browning|The Barrow job|40.00|8|mod=bar_cutdown|Makes a Browning rifle shorter and lighter, with a bigger magazine. Ready the next day.
 cards_table|Seat at the table|5.00|1|game=poker|A poker game with small stakes.
 cards_big|The big game|50.00|3|game=poker stakes=50|A poker game with rich men and very big stakes.

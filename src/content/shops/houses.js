@@ -5,7 +5,7 @@ barrow_station|barrow_station|The back room at the Star|0|0|-|3|.35|st_03_two_to
 parker_house|parker_house|Emma's front room|0|0|1|2|.40|-|Bonnie's mother lets you stay for one night at a time. The police often watch the street.
 joplin_hideout|joplin_hideout|The garage apartment|12.50|25|-|4|.20|st_13_full_pardon|Two rooms over a garage for two cars. The neighbours are curious.
 ozark_cabin|ozark_cabin|The cabin on the ridge|4.00|10|-|4|.05|st_08_birthday|A quiet cabin in the hills. There is only one road, so you can hear a car long before it arrives.
-cole_house|cole_house|John Cole's empty house|5.00|15|-|4|.10|st_32_black_lake|An empty house in the pine woods with a porch and a water pump. The rent is due in advance.
+cole_house|cole_house|John Averill's empty house|5.00|15|-|4|.10|st_32_black_lake|An empty house in the pine woods with a porch and a water pump. The rent is due in advance.
 red_crown_cabin|red_crown|Cabin with a garage, by the week|10.00|0|14|4|.30|-|A brick cabin with its own garage. There is only one way out.
 crystal_room|boise_hotel|Number nine at the Crystal|3.50|0|-|2|.12|-|A quiet hotel room in Boise City. Few people come here.
 annex_room|dallas_hotel|A room at the Annex, by the week|17.50|0|14|2|.45|-|A comfortable room in the center of Dallas. Policemen eat breakfast downstairs.

@@ -27,18 +27,19 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','10 January 1930',null,{
     place:[act('clyde_home',F('barrow_station',-5.5,6.6),'home_car'),act('cumie',F('barrow_station',.6,1.6),'clyde_home','talk'),act('henry_b',F('barrow_station',2.6,6.2),'clyde_home')]}),
   cut('',[
    shot('dallas_bank',[-8,2,15],'dallas_bank',7,`Bonnie Parker: Across the river is downtown Dallas. The stock market crashed three months ago, and this bank closed soon after.`,{to:[4,-.2,-3],lookUp:2,fov:40}),
-   shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',4,`Bonnie Parker: I work here, at Marco's Cafe. I'm a waitress.`,{to:[6,0,-3]}),
-   shot('@bonnie',[-.9,1.55,2],'@bonnie',6.5,`Bonnie Parker: My husband left me a year ago, so my mother and I have to live on what I earn.`,{near:'dallas_cafe',fov:34,to:[.4,0,-.4]}),
-   shot('@marco',[.3,1.55,2.3],'@marco',4,`marco: Bonnie! The customer by the window is waiting for his coffee.`,{near:'dallas_cafe',fov:36})],
+   shot('dallas_cafe',[-9,2.2,13],'dallas_cafe',2.5,'',{to:[6,0,-3]})],
    {teleport:'dallas_cafe',remove:['bread_0','bread_1','bread_2','bread_3','bread_4','bread_mother','cumie','henry_b','clyde_home','home_car'],
     spawn:[ped('bank_man','man_town',F('dallas_bank',-.8,1.6),{name:'Man at the bank',essential:true}),ped('bank_lady','woman_town',F('dallas_bank',.9,2),{name:'Woman at the bank',essential:true}),
      who('marco','Marco Bellini','man_town',I('dallas_cafe',-2,-3),'marco_bellini',{behavior:'work'}),who('dunning','Sgt. Walt Dunning','deputy',I('dallas_cafe',3,2),'walt_dunning',{behavior:'sit',faction:'civilian'}),ped('laidoff','worker',I('dallas_cafe',-3,3),{name:'Man by the window',behavior:'sit',essential:true}),thing('pot','coffee',I('dallas_cafe',-1,-2),'Coffee pot')],
-    place:[act('bonnie',I('dallas_cafe',0,-1),'marco','talk'),act('bank_man',F('dallas_bank',-.8,1.6),I('dallas_bank',0,0)),act('bank_lady',F('dallas_bank',.9,2),I('dallas_bank',0,0))]}),
-  // From here on somebody who fails, or opens a saved game, does not see the opening again.
-  st('collect',{checkpoint:true,remove:['bank_man','bank_lady'],keys:['pot','plate'],objective:'Pick up the coffee pot and clear all the plates before Marco has counted to sixty',timeLimit:60,onFail:{flags:{st_slow_plates:true}},onDone:{opinions:{marco_bellini:4}},
+    place:[act('bonnie',I('dallas_cafe',0,3),'marco'),act('bank_man',F('dallas_bank',-.8,1.6),I('dallas_bank',0,0)),act('bank_lady',F('dallas_bank',.9,2),I('dallas_bank',0,0))]}),
+  // From here on somebody who fails, or opens a saved game, does not see the opening again. The first thing the hands do: walk a few steps and hold a key, without a clock, while she tells the rest.
+  use(I('dallas_cafe',2.5,-3),'Put on your apron','You have come to work. Put on your apron at the counter',{hold:1,checkpoint:true,remove:['bank_man','bank_lady'],say:`Bonnie Parker: I work here, at Marco's Cafe. I'm a waitress.
+   Bonnie Parker: My husband left me a year ago, so my mother and I have to live on what I earn.
+   marco: Bonnie! The customer by the window is waiting for his coffee.`}),
+  st('collect',{checkpoint:true,keys:['pot','plate'],objective:'Pick up the coffee pot and clear all the plates before Marco has counted to sixty',timeLimit:60,onFail:{flags:{st_slow_plates:true}},onDone:{opinions:{marco_bellini:4}},
    spawn:[{...thing('plate','blue_plate',I('dallas_cafe',0,1),'Somebody\'s lunch'),count:5,spread:5,quest:true}],say:`marco: Bonnie, the tables are full of dirty plates! I want them cleared in one minute!`}),
   ...branch([['st_slow_plates',talk(`marco: That took too long, Bonnie. Table two has walked out without paying.`)]]),
-  use('@laidoff','Pour his coffee','Take coffee to the man at the window table',{hold:1.2,say:`marco: That man has no money and nowhere to go, Bonnie. Give him some coffee. I won't charge him for it.
+  use('@laidoff','Pour his coffee','Take the coffee to the man at the window table',{hold:1.2,say:`marco: That man has no money and nowhere to go, Bonnie. Give him some coffee. I won't charge him for it.
    laidoff: Thank you, miss. I came here on a freight train to look for work, but nobody is hiring. I'll remember that you were kind to me.`}),
   pick('The man at the window has hidden a slice of pie in his coat because he cannot pay for it. Sergeant Dunning, the policeman, has noticed.',[
    ['pay','"I bought him that pie, Sergeant."','paid_pie',{st_kind_waitress:true},{money:-0.15,sympathy:2}],
@@ -164,15 +165,15 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   pick('Clyde wants you to steal the pistol and bring it to him. He passes you the map.',[
    ['yes','"I\'ll do it."','',{st_gun_willing:true}],
    ['angry','"They could shoot you, Clyde. I don\'t want to do this."','',{st_gun_angry:true}]]),
-  go('dallas_mansion','Follow Clyde\'s map to the house on Swiss Avenue. The key is under a flowerpot',{}),
-  st('collect',{keys:['pot_key'],objective:'There are nine flowerpots. Find the one with the key',spawn:[{...thing('pot_key','skeleton_keys',F('dallas_mansion',2.5,1),'The key'),quest:true}]}),
+  go('dallas_mansion','Follow Clyde\'s map to the house on Swiss Avenue',{}),
+  st('collect',{keys:['pot_key'],objective:'The key to the house is under a flowerpot beside the front door. Take it',spawn:[{...thing('pot_key','skeleton_keys',F('dallas_mansion',2.5,1),'The key'),quest:true}]}),
   st('sneak',{at:I('dallas_mansion',-3,-3),detectors:['housekeeper'],objective:'Get to the study without the housekeeper seeing you',checkpoint:true,spawn:[ped('housekeeper','woman_town',I('dallas_mansion',4,1),{name:'Housekeeper',behavior:'wander',essential:true}),thing('pistol','revolver',I('dallas_mansion',-4,-4),'Pistol in a sock drawer')],failIf:[{detected:true}]}),
   st('collect',{keys:['pistol'],objective:'Find the pistol in the drawer'}),
   st('sneak',{at:F('dallas_mansion',10,16),detectors:['housekeeper'],objective:'Leave the house without being seen',failIf:[{detected:true}]}),
   pick('The guards search every visitor. How will you hide the pistol?',[
    ['belt','Wear two belts under your dress, with the pistol between them','',{st_gun_belt:true}],
    ['pie','Bake it into one of your mother\'s pecan pies','',{st_gun_pie:true}]]),
-  go(F('dallas_court',0,4),'Drive back to the jail before visiting time ends',{timeLimit:300,checkpoint:true}),
+  go(F('dallas_court',0,4),'Drive back to the jail before visiting time ends',{timeLimit:300,failMessage:'Visiting time is over, and the guards did not let you in.',checkpoint:true}),
   jump('pie','st_gun_pie'),
   talk(`turnkey: Lift your arms, please, miss. Why are you shaking?
    bonnie: I'm cold. I walked here in the rain.
@@ -232,14 +233,15 @@ mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed
   use(F('barrow_station',-5,7),'Pump the gas','Help your father with a customer',{hold:2,spawn:[car('customer','chevrolet_confederate',R('barrow_station',6,3),RH('barrow_station',6))]}),
   st('enter',{vehicle:'glass_truck',objective:'You have a job with a glass company. Drive a load of window glass to the garage on Commerce Street',spawn:[parked('glass_truck','truck_flatbed','barrow_station',-18)],say:`bonnie: I'll ride along with you.
    clyde: Mr. Brandt pays me every Friday. I've never had that before.`}),
-  go(on('barrow_station','dallas_garage',.48),'Drive the glass across the bridge. Slowly, so that it does not break',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'glass_truck'}],say:`bonnie: What was prison like, Clyde? You never talk about it.
+  go(on('barrow_station','dallas_garage',.48),'Drive the glass across the bridge to downtown Dallas',{inVehicle:true,checkpoint:true,failIf:[{vehicleDestroyed:'glass_truck'}],say:`bonnie: What was prison like, Clyde? You never talk about it.
    clyde: They beat us, and they made us work until men fell down. I'll never go back there, Bonnie. I'd rather die.`,spawn:[who('teller','Capt. Roy Teller','deputy',on('barrow_station','dallas_garage',.5),'roy_teller',{faction:'civilian'}),carOn('teller_car','ford_police','barrow_station','dallas_garage',.52,{locked:true})]}),
   talk(`teller: Clyde Barrow. I arrested you two years ago, and I still think you're a thief.
    teller: You need this job, don't you? Give me five dollars every week, and I won't tell your boss that I'm watching you.`,{with:'teller'}),
   pick('Captain Teller wants a bribe. He has taken out his knife, and he is holding the rope that keeps the glass on the truck.',[
    ['pay','Pay him five dollars, which is a week\'s wages','paid',{st_teller_paid:true},{money:-5,opinions:{roy_teller:4}}],
    ['refuse','Refuse, and drive away before he cuts the rope','loose',{st_teller_refused:true},{sympathy:2,opinions:{roy_teller:-6}}]]),
-  label('loose'),st('deliver',{vehicle:'glass_truck',at:R('dallas_garage',0,3),timeLimit:100,heat:1,music:'chase',objective:'He has cut the rope, and the glass is coming loose. Drive to Commerce Street, and turn gently',failIf:[{vehicleDestroyed:'glass_truck'}],onDone:{opinions:{otto_brandt:6}},onFail:{flags:{st_glass_broken:true},opinions:{otto_brandt:-2}},say:`bonnie: The glass is sliding off, Clyde! I'll climb in the back and hold it!`}),jump('arrive'),
+  label('loose'),st('deliver',{vehicle:'glass_truck',at:R('dallas_garage',0,3),heat:1,music:'chase',objective:'He has cut the rope, and the glass is slipping. Drive to Commerce Street without sharp turns and hard braking',failIf:[{fragile:'glass_truck'},{vehicleDestroyed:'glass_truck'}],onDone:{opinions:{otto_brandt:6}},onFail:{flags:{st_glass_broken:true},opinions:{otto_brandt:-2}},say:`bonnie: The glass is sliding off, Clyde! I'll climb in the back and hold it!`}),
+  ...branch([['st_glass_broken',[st('deliver',{vehicle:'glass_truck',at:R('dallas_garage',0,3),objective:'Some of the glass is broken. Take the rest to Commerce Street',failIf:[{vehicleDestroyed:'glass_truck'}]})]]]),jump('arrive'),
   label('paid'),talk(`teller: That's a good boy. I'll be back for the next five dollars on Friday.`),
   st('deliver',{vehicle:'glass_truck',at:R('dallas_garage',0,3),objective:'Take the glass on to Commerce Street'}),
   label('arrive'),
@@ -288,8 +290,9 @@ mission(C,'st_04_mule_escape','A Pair of Mules','19 April 1932','st_03_two_toes_
    bonnie: Then I'll stay by the car. But I'm coming.`,{spawn:[parked('job_car','ford_model_a','west_dallas_store',12)]}),
   st('enter',{vehicle:'job_car',objective:'Get in the car'}),
   go(R('grapevine_store',-70),'Drive to Grapevine and stop a little way before the store',{inVehicle:true,checkpoint:true}),
-  st('sneak',{at:B('grapevine_store',3,5),detectors:['watchman'],objective:'Reach the back door without the watchman hearing you',spawn:[ped('watchman','farmer',F('grapevine_store',3,1),{name:'Night watchman',behavior:'guard',essential:true})],say:`raymond: I bought these shoes yesterday. If they get dirty, one of you is paying for them.`}),
+  st('sneak',{at:B('grapevine_store',3,5),detectors:['watchman'],objective:'Reach the back door without the watchman noticing you',failIf:[{detected:true}],onFail:{},failGoto:'watchman_awake',spawn:[ped('watchman','farmer',F('grapevine_store',3,1),{name:'Night watchman',behavior:'guard',essential:true})],say:`raymond: I bought these shoes yesterday. If they get dirty, one of you is paying for them.`}),
   st('minigame',{game:'lockpick',opts:{difficulty:2},objective:'Pick the lock of the back door'}),
+  label('watchman_awake'),
   cut('',[shot('grapevine_store',[10,3,14],'@watchman',4,`watchman: Hey! Who's there? Thieves! Thieves!`,{to:[-3,0,-3]}),
    shot('grapevine_store',[-4,8,22],'grapevine_store',3,`raymond: Why is that church bell ringing?
     clyde: The watchman is waking up the whole town. Back to the car!`,{lookUp:3})],{music:'chase'}),
@@ -475,7 +478,7 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
     clyde: The sheriff has his gun out, Raymond! Keep shooting!`,{fov:34}),
    shot('@fiddler',[2,1.5,3],'@fiddler',4,'',{near:'stringtown_dance',fov:30})],{music:null,flash:'gunshot',place:[act('deputy_cobb',R('stringtown_dance',21,2),null,'die_back'),act('sheriff',R('stringtown_dance',16,4),null,'crawl'),act('raymond',F('stringtown_dance',5,14),'deputy_cobb','fire'),act('clyde',F('stringtown_dance',2,14),'sheriff','fire')]}),
   st('enter',{vehicle:'dance_car',objective:'You and Raymond have shot the deputy and the sheriff. Run to the car',timeLimit:60,heat:3,music:'shootout'}),
-  go(R('stringtown_dance',80),'Drive!',{inVehicle:true,timeLimit:60}),
+  go(R('stringtown_dance',80),'Drive away from the dance',{inVehicle:true,timeLimit:60}),
   cut('',[shot('@dance_car',[-4,2,-6],'@dance_car',3,`clyde: We're going too fast! Hold on!`,{to:[1,-.6,2]})],{flash:'crash'}),
   st('lose',{key:'hunter_0',distance:110,objective:'The car is in the ditch and will not start. Escape on foot through the bushes',checkpoint:true,spawn:[ped('hunter','farmer',R('stringtown_dance',30),{name:'Armed citizen',count:4,spread:10,behavior:'hostile',weapon:'shotgun',faction:'civilian'})]}),
   st('hold_up',{key:'motorist',objective:'Stop a car on the highway',spawn:[ped('motorist','man_town',on('stringtown_dance','state_line_store',.42),{name:'Travelling salesman',behavior:'idle'}),carOn('salesman_car','plymouth','stringtown_dance','state_line_store',.45)],say:`motorist: Don't shoot! You can have the car!`}),

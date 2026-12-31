@@ -469,6 +469,10 @@ private:
 	int32 Failures = 0;
 	int32 StageKills = 0;
 	float FarFor = 0.f;
+	/** A load that breaks: what it has suffered, 0 to 1, and how fast the car went a moment ago. */
+	float LoadStrain = 0.f;
+	FVector LoadVelocity = FVector::ZeroVector;
+	bool bLoadKnown = false;
 	float EmptyFor = 0.f;
 	double NextMarkerRefresh = 0.0;
 	int32 LastSerial = 0;

@@ -572,6 +572,11 @@ namespace
 				Def.Kind = EBCFailKind::Kills;
 				Def.Value = Fail.Float(TEXT("kills"), 1.f);
 			}
+			else if (Fail.Has(TEXT("fragile")))
+			{
+				Def.Kind = EBCFailKind::Fragile;
+				Def.Key = Fail.Name(TEXT("fragile"));
+			}
 			else if (Fail.Has(TEXT("character")))
 			{
 				Def.Kind = EBCFailKind::Everybody;
@@ -620,6 +625,7 @@ namespace
 		Stage.bOptional = Reader.Bool(TEXT("optional"));
 		Stage.bOnFoot = Reader.Bool(TEXT("onFoot"));
 		Stage.bInVehicle = Reader.Bool(TEXT("inVehicle"));
+		Stage.bAmongPeople = Reader.Bool(TEXT("amongPeople"));
 		Stage.bLimp = Reader.Bool(TEXT("limp"));
 		Stage.bDisarm = Reader.Bool(TEXT("disarm"));
 		Stage.Doors = ReadMap<FName>(Reader, TEXT("doors"), &ToName);

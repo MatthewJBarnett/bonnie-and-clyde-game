@@ -7,13 +7,14 @@ bat|Ash bat|1.20|.30|.9|1|slot=melee|hardware shape=long_tool|A wooden baseball 
 revolver|.38 revolver|18.00|7.00|.9|2|slot=pistol ammo=ammo_38 rounds=24|gun shape=gun|A six-shot pistol that never jams. Easy to find ammunition for.
 colt45|Colt .45 automatic|28.00|11.00|1.1|2|slot=pistol ammo=ammo_45 rounds=21|gun army shape=gun|An army pistol with seven shots. Stronger than the revolver and quicker to reload.
 shotgun|Pump shotgun|32.00|12.00|3.4|1|slot=long ammo=ammo_shell rounds=15|gun shape=long_gun|Twelve gauge, five shells. Very strong at close range and useless far away.
-sawed_off|Sawed-off shotgun|30.00|10.00|2.2|1|slot=pistol ammo=ammo_shell rounds=12|gun illegal shape=gun|A shotgun with a short barrel. It fits under a coat. Illegal and very loud.
+sawed_off|Sawed-off shotgun|30.00|10.00|2.2|1|slot=pistol ammo=ammo_shell rounds=12|gun illegal shape=gun|A shotgun with a short barrel. It fits under a coat. Very loud, and no honest person carries one.
 rifle|Springfield rifle|42.00|15.00|3.9|1|slot=long ammo=ammo_3006 rounds=20|gun army shape=long_gun|An army rifle. Slow to fire, but it hits hard at a long distance.
 lever_rifle|Lever-action carbine|30.00|10.50|3.1|1|slot=long ammo=ammo_3030 rounds=20|gun shape=long_gun|A farmer's hunting rifle with six shots. Quicker than the Springfield, but not as strong.
-thompson|Thompson sub-machine gun|225.00|85.00|4.9|1|slot=long ammo=ammo_45 rounds=50|gun illegal hot shape=long_gun|Fires fifty shots without reloading. Illegal, and hard to aim when you hold the trigger down.
-bar|Browning automatic rifle|360.00|120.00|7.3|1|slot=long ammo=ammo_3006 rounds=40|gun illegal hot army shape=long_gun|An army machine gun that shoots through cars. Heavy and illegal. You can only steal it from an armory.
-dynamite|Stick of dynamite|2.20|.80|.25|12|slot=throw tool=blow power=1.3|illegal explosive shape=roll|Blows open a safe, or anything else. Light it, throw it, and get away. Illegal.
-molotov|Bottle of gasoline|.50|.05|.9|12|slot=throw fire=3|illegal shape=bottle|Throw it to start a fire. It burns whatever it hits, so stand back. Illegal.
+thompson|Thompson sub-machine gun|225.00|85.00|4.9|1|slot=long ammo=ammo_45 rounds=50|gun illegal hot shape=long_gun|Fires fifty shots without reloading. Hard to aim when you hold the trigger down. Mostly police and gangsters have one.
+> 1934-02-01 | Fires fifty shots without reloading. Hard to aim when you hold the trigger down. A new law in Texas sends people to prison for owning one.
+bar|Browning automatic rifle|360.00|120.00|7.3|1|slot=long ammo=ammo_3006 rounds=40|gun illegal hot army shape=long_gun|An army machine gun that shoots through cars. Very heavy. You can only steal it from an armory.
+dynamite|Stick of dynamite|2.20|.80|.25|12|slot=throw tool=blow power=1.3|illegal explosive shape=roll|Blows open a safe, or anything else. Light it, throw it, and get away.
+molotov|Bottle of gasoline|.50|.05|.9|12|slot=throw fire=3|illegal shape=bottle|Throw it to start a fire. It burns whatever it hits, so stand back.
 tear_gas|Tear-gas bomb|7.00|2.50|.5|8|slot=throw|illegal hot army shape=can|Drives people out of a room without killing them. Only the police have it.
 `),...items('ammo',`
 ammo_38|Box of .38 Special|1.75|.60|.75|3|rounds=50 for=Cal38|gun|Fifty bullets for the .38 revolver.

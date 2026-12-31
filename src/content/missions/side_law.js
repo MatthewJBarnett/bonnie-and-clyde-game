@@ -825,7 +825,7 @@ const everybody={
   cut('Long distance',[
    shot('joplin_saloon',[7,3,14],'joplin_saloon',5,`Ruby Lamar: You want me to dress up as Bonnie Parker, here in Joplin? Sure, honey. I'll make certain the police see me.`,{to:[-2,0,-2]}),
    shot('boise_store',[7,2.5,13],'boise_store',6,`Hattie Yoder: Clyde, I'm fifty-three years old. Nobody will believe I'm Bonnie. But if it helps her, I'll do it. What does she wear?`,{fov:36}),
-   shot('gibsland_cafe',[-6,2.5,12],'gibsland_cafe',5,`Rosa Canfield: I'll tell the police that Bonnie Parker ate at my cafe in Gibsland, and that she drove north.`,{fov:36}),
+   shot('gibsland_cafe',[-6,2.5,12],'gibsland_cafe',5,`Rosa Pomeroy: I'll tell the police that Bonnie Parker ate at my cafe in Gibsland, and that she drove north.`,{fov:36}),
    shot('platte_store',[6,3,15],'platte_store',5,`Slim Dawkins: I can find you a Bonnie Parker too, for the usual price. My wife's cousin will do it.`)]),
   go(back('dallas_jazz',2,4),7,'Pick up Lila Fontaine at the stage door of the Jazz Hall. She will play Bonnie in Dallas',{checkpoint:true,spawn:[who('lila_fontaine','Lila Fontaine','woman_town',back('dallas_jazz',2,4),{outfit:'bonnie_coat'})]}),
   talk('lila_fontaine',`lila_fontaine: I've got the beret, the cigarette and a toy gun from the theater. Do I look like Bonnie Parker?
@@ -1301,7 +1301,7 @@ const badge={
      > any
    reese: I told Deputy Landry. He said that if I repeated it, I'd be sorry. The next morning he arrested me.`),
   go(road('gibsland_cafe',20,2),9,'Walk through town as the sheriff. Somebody is calling for help at Rosa\'s Cafe',{onFoot:true,checkpoint:true,
-   spawn:[who('rosa_canfield','Rosa Canfield','waitress',front('gibsland_cafe',1,3)),who('remy_thibodeaux','Remy Thibodeaux','moonshiner',front('gibsland_cafe',-3,4)),ped('pig','man_town','Remy\'s cousin, holding a pig',front('gibsland_cafe',-5,4),'idle',{essential:true})]}),
+   spawn:[who('rosa_canfield','Rosa Pomeroy','waitress',front('gibsland_cafe',1,3)),who('remy_thibodeaux','Remy Thibodeaux','moonshiner',front('gibsland_cafe',-3,4)),ped('pig','man_town','Remy\'s cousin, holding a pig',front('gibsland_cafe',-5,4),'idle',{essential:true})]}),
   talk('rosa_canfield',`rosa_canfield: Sheriff! Remy's pig got into my kitchen and ate fourteen biscuits, and he won't pay. Wait a minute. Clyde Barrow? Why are you wearing a badge?
      > any: Sheriff! Remy's pig got into my kitchen and ate fourteen biscuits, and he won't pay. Wait a minute. {full}? Why are you wearing a badge?
      > as: sheriff

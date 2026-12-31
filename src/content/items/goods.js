@@ -2,7 +2,8 @@ import {items} from './_kit.js';
 // gift: how much a gift raises the opinion of a person who would like it. likes: whose weakness it is.
 export default [...items('gift',`
 cigarettes|Pack of cigarettes|.15|.05|.04|10|focus=.2 gift=4 bribe=.5|smoke shape=small_box|They calm you down. Bonnie smokes this brand.
-cigar|Cigar|.10|.03|.02|10|focus=.1 gift=4|smoke shape=small_box|Bonnie held one for a photograph as a joke. She does not smoke them.
+cigar|Cigar|.10|.03|.02|10|focus=.1 gift=4|smoke shape=small_box|A cheap cigar. Give it to somebody who smokes them.
+> 1933-04-20 | Bonnie held one for a photograph as a joke. She does not smoke them.
 cigar_box|Box of Tampa cigars|3.75|1.60|.6|2|gift=14 bribe=6|smoke|Fifty good cigars. A present for an important man, or a bribe.
 tobacco_sack|Sack of tobacco|.05|.01|.03|12|focus=.15 gift=2|smoke shape=sack|Tobacco and papers for rolling your own cigarettes.
 pipe_tobacco|Tin of pipe tobacco|.12|.03|.08|8|focus=.15 gift=5|smoke|A present for somebody who smokes a pipe.

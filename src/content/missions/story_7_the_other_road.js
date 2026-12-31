@@ -98,7 +98,7 @@ mission(C,'st_35_sixteen_seconds','Sixteen Seconds','23 May 1934','st_34_the_whe
   talk(`bonnie: She looks like me, Clyde. It's strange to see that.
    clyde: From a distance nobody will notice that they're made of straw.
    bonnie: Goodbye, Bonnie Parker.`),
-  go('gibsland_cafe','Cover the dolls with a blanket, and drive to Rosa\'s cafe, so that people see you alive this morning',{inVehicle:true,checkpoint:true,weather:'clear',spawn:[who('rosa','Rosa Canfield','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('counter_man','man_town',I('gibsland_cafe',-3,2),{name:'Man with a new fishing pole',behavior:'sit',essential:true})]}),
+  go('gibsland_cafe','Cover the dolls with a blanket, and drive to Rosa\'s cafe, so that people see you alive this morning',{inVehicle:true,checkpoint:true,weather:'clear',spawn:[who('rosa','Rosa Pomeroy','waitress',I('gibsland_cafe',0,-2),'rosa_canfield',{behavior:'work'}),ped('counter_man','man_town',I('gibsland_cafe',-3,2),{name:'Man with a new fishing pole',behavior:'sit',essential:true})]}),
   st('buy',{item:'sandwich',count:2,at:'gibsland_cafe',objective:'Buy two sandwiches. A man at the counter works for the police. Let him see you',say:`rosa: Good morning! Two sandwiches to take with you? You're early today.
    bonnie: Yes, please. We're going to meet a friend.
    rosa: Will I see you again tomorrow?`}),

@@ -23,6 +23,6 @@ separate areas. **Depth beats size.** It should feel big, with real countryside 
 Dallas: *Marco Bellini* (cafe owner, Marco's), *Opal Reeves* (reporter, Dispatch), *Sgt. Walt Dunning* (honest cop, HQ), *Capt. Roy Teller* (crooked captain), *Lila Fontaine* (singer, Jazz Hall), *Moses Tate* (barber who hears everything), *Sol Adler* (pawnbroker and fence), *Harlan Whitlock* (banker, mansion), *Dr. Irene Voss* (Parkland), *Knuckles Doyle* (boxing trainer, fixer).
 West Dallas: *Emma Parker*, *Cumie and Henry Barrow*, *Pastor Eli Greer* (chapel), *Nell Ortega* (grocery, extends credit), *Tully Banks* (scrap dealer, car stripper).
 Joplin: *Ada Pruitt* (hideout landlady), *Big Stan Kowalski* (miners' union), *Chief Orrin Maddox* (police), *Ruby Lamar* (saloon keeper), *Doc Hollis Finch* (drugstore, treats wounds quietly).
-Gibsland: *Rosa Canfield* (cafe), *John Cole*, *Ivy and Henry Methvin's family*, *Sheriff Amos Kern*, *Remy Thibodeaux* (trapper, smuggler), *Sister Odessa* (church).
+Gibsland: *Rosa Pomeroy* (cafe), *John Averill*, *Ivy and Henry Methvin's family*, *Sheriff Amos Kern*, *Remy Thibodeaux* (trapper, smuggler), *Sister Odessa* (church).
 Boise City: *Clem and Hattie Yoder* (mercantile), *Mr. Silas Crane* (foreclosing banker), *Brother Josiah Pike* (tabernacle preacher), *June Hadley* (relief nurse), *Wes Tolliver* (crop-duster pilot, airfield).
 Roads: *Frank Hamer*, *Slim Dawkins* (Slim's Castle), *Granny Fitch* (moonshiner, Ozark still), *Warden Cole Sutter* (Eastham), *Jack Rusk* (oil wildcatter).

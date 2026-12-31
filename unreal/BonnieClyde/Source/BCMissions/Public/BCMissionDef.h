@@ -168,7 +168,7 @@ struct FBCOptionDef
 	FBCEffectsDef Effects;
 };
 
-enum class EBCFailKind : uint8 { Dead, VehicleDestroyed, HeatAbove, Distance, Detected, Kills, Everybody };
+enum class EBCFailKind : uint8 { Dead, VehicleDestroyed, HeatAbove, Distance, Detected, Kills, Everybody, Fragile };
 
 struct FBCFailDef
 {
@@ -220,6 +220,8 @@ struct FBCStageDef
 	bool bOptional = false;
 	bool bOnFoot = false;
 	bool bInVehicle = false;
+	/** On sneak: being seen is harmless, hurrying is not. */
+	bool bAmongPeople = false;
 	bool bLimp = false;
 	bool bDisarm = false;
 	/** "<place>/<kind of door>" to open, shut, locked or unlocked. Put back when the mission is over and nobody is near. */

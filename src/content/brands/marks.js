@@ -81,7 +81,7 @@ bridge_plate|scratched|unknown|red_river_bridge|after=st_19_wellington|THE SIGN 
 calico_board|carved|H. Oddy|ghost_town|-|POPULATION: 1. IT'S QUIET|the 1 has been recut several times
 castle_ball|pencil|visitors|platte_store|-|WHAT'S INSIDE THE BALL? MORE STRING. A SMALLER BALL. BOB|a ruled sheet beside the ball; Slim adds a tick now and then to mislead
 hotel_pipes|pencil|unknown|dallas_hotel|-|KNOCK ONCE FOR HOT WATER. KNOCK TWICE FOR COLD. NOBODY IS COMING|-
-gang_initials|carved|W.D.|joplin_hideout|before=1933-04-13|W D J WAS HEAR. (and beneath, in a neat slanting hand) HERE, HONEY|stays on the wall after they have gone
+gang_initials|carved|W.D.|joplin_hideout|from=1933-04-01 before=1933-04-13|W D J WAS HEAR. (and beneath, in a neat slanting hand) HERE, HONEY|stays on the wall after they have gone
 gang_door|nails|C.B.|wd_camp|-|C.B. 1922|a boy's saxophone scratched beside it
 gang_poem|pencil|B.P.|parker_house|-|the roses here are holding up the porch / and one of us is holding up the roses|inside the porch rail, very small
 grape_flowers|chalk|unknown|grapevine_road|after=st_29_easter|(two names and a date. Nobody has written anything else, and nobody should.)|no joke

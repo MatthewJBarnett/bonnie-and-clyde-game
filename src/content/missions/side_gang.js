@@ -48,7 +48,7 @@ const WHO={
  moses:['man_town','Moses Tate','moses_tate'],sol:['man_town','Sol Adler','sol_adler'],lila:['woman_town','Lila Fontaine','lila_fontaine'],doyle:['gangster','Knuckles Doyle','knuckles_doyle'],
  voss:['doctor','Dr. Irene Voss','irene_voss'],nell:['woman_town','Nell Ortega','nell_ortega'],tully:['worker','Tully Banks','tully_banks'],greer:['preacher','Pastor Eli Greer','eli_greer'],
  ada:['woman_town','Ada Pruitt','ada_pruitt'],stan:['worker','Big Stan Kowalski','stan_kowalski'],maddox:['deputy','Chief Orrin Maddox','orrin_maddox'],ruby:['woman_town','Ruby Lamar','ruby_lamar'],
- finch:['doctor','Doc Hollis Finch','hollis_finch'],rosa:['waitress','Rosa Canfield','rosa_canfield'],kern:['deputy','Sheriff Amos Kern','amos_kern'],remy:['hobo','Remy Thibodeaux','remy_thibodeaux'],
+ finch:['doctor','Doc Hollis Finch','hollis_finch'],rosa:['waitress','Rosa Pomeroy','rosa_canfield'],kern:['deputy','Sheriff Amos Kern','amos_kern'],remy:['hobo','Remy Thibodeaux','remy_thibodeaux'],
  ivy:['farmer','Ivy Methvin','ivy_methvin'],pike:['preacher','Brother Josiah Pike','josiah_pike'],june:['woman_town','June Hadley','june_hadley'],sutter:['guard','Warden Cole Sutter','cole_sutter'],cumie:['woman_town','Cumie Barrow','cumie_barrow'],
 };
 const who=(k,at,behavior='idle',more)=>{const[preset,name,resident]=WHO[k];return ped(k,preset,name,at,behavior,{resident,essential:true,...more})};
@@ -1254,7 +1254,7 @@ bonnie: Then why isn't he chasing us?
 clyde: He touched his hat to us and drove on. I don't know why he let us go. Let's get out of here.
 > any`) },
   label('back_home'),
-   { type:'goto', at:'cole_house', radius:16, checkpoint:true, objective:'Go back to the empty Cole house' },
+   { type:'goto', at:'cole_house', radius:16, checkpoint:true, objective:'Go back to the empty Averill house' },
    talk(L(`henry_methvin: Mama asked if I'm eating and if I'm sleeping. She didn't ask if I'm coming home.
     bonnie: Do you want to go home, Henry?
     > any

@@ -14,7 +14,7 @@ enc('odessa_votes','Sister Odessa Goes to Vote',W('road',LA,{near:['gibsland_chu
   ['write','Write down the question, his name and the date',{opinion:{sister_odessa:18,della_bright:10,opal_reeves:5},sympathy:2,flags:{enc_registrar_list:true}},[act('registrar','Ask for his full name','Write down what the registrar said',2),say('registrar: Why are you writing that down?','odessa: Because Della Bright is collecting proof. She writes down every person you turn away and what you asked them, and she wants to take it to a judge.')]]),
  say('odessa: I\'ll take a ride home, if you\'re going that way. I only had to walk on the way here.')],{weight:5,cooldownHours:1400}),
 enc('pie_judge','The Pie Contest',W('town',LA,{near:['gibsland_cafe','gibsland_store'],hours:[14,17],months:[4,5,6,7,8,9,10]}),
- [res('rosa','waitress','Rosa Canfield','rosa_canfield'),res('lucille','woman_town','Lucille Broussard','lucille_broussard',n('rosa',5,0)),prop('table','crate',n('rosa',2.5,1)),ped('town','farmer','Townsman',n('rosa',2,9),{count:4,spread:6})],[
+ [res('rosa','waitress','Rosa Pomeroy','rosa_canfield'),res('lucille','woman_town','Lucille Broussard','lucille_broussard',n('rosa',5,0)),prop('table','crate',n('rosa',2.5,1)),ped('town','farmer','Townsman',n('rosa',2,9),{count:4,spread:6})],[
  go('rosa','Talk to the two women with the pies'),
  say('lucille: You\'re strangers here, aren\'t you? Good! We need a judge for our pie contest, and it has to be somebody who doesn\'t know either of us.','rosa: I\'m Rosa, from the cafe, and that\'s Lucille, from the store. Both judges have backed out, because they\'re afraid of her. Please taste both pies and say which is better.','town_0: Be careful! The loser will never forgive you.'),
  act('table','Taste Rosa\'s pie','Taste Rosa\'s pie',3),act('table','Taste Lucille\'s pie','Taste Lucille\'s pie',3),
@@ -66,14 +66,14 @@ enc('deserter_ferry','The Deserter',W('wild',LA,{near:['bayou_camp','shreveport_
   ['row','Hold the lamp while Remy rows him across',{money:12,sympathy:2,opinion:{remy_thibodeaux:10,lucille_broussard:8}},[talk(st('survive',{seconds:35,objective:'Hold the lamp so that Remy can see the channel'}),'remy: Keep it there. I can see the stakes now.'),say('boy: Thank you. Please tell my aunt Lucille that I\'m safe.')]],
   ['road','Drive him to the lumber mill, where he can hide',{sympathy:2,opinion:{remy_thibodeaux:6,lucille_broussard:12}},[talk(take('boy','lumber_mill','Take the young man to the lumber mill'),'boy: If they catch me, they\'ll put me in an army prison. I just didn\'t want to hurt those men.'),say('boy: The foreman here needs a man who can count logs. He says I can start today, and he won\'t ask my name.')]],
   ['army','Turn him in for the reward',{money:50,sympathy:-4,opinion:{remy_thibodeaux:-20,lucille_broussard:-25},places:{gibsland_store:{priceFactor:1.5}}},[say('remy: You sold that boy for fifty dollars? Go away, and don\'t ever ask me for a boat again.','boy: Leave it, Mr. Remy. They\'ll only arrest you too.')]])],{weight:4,once:true,requires:{afterDay:day(1932,8,1)}}),
-enc('cole_truck','John Cole\'s Warning',W('road',LA,{near:['cole_house'],hours:[13,20],weather:['clear','cloudy','heat','rain']}),
- [res('cole','farmer','John Cole','john_cole'),car('truck','truck_flatbed',n('cole',3,0))],[
- go('cole','Talk to John Cole, who has stopped beside the road'),
+enc('cole_truck','John Averill\'s Warning',W('road',LA,{near:['cole_house'],hours:[13,20],weather:['clear','cloudy','heat','rain']}),
+ [res('cole','farmer','John Averill','john_cole'),car('truck','truck_flatbed',n('cole',3,0))],[
+ go('cole','Talk to John Averill, who has stopped beside the road'),
  say('cole: I\'m not supposed to talk to you folks. So I\'m going to talk to my dog, and you can listen.','cole: Dog, the people who rent my empty house drive along the mill road every morning. Some men have been asking me about that.','cole: They should take the other road. I can\'t say it to them, because those men scared me.'),
- ...fork('John Cole looks at the dog, not at you.',
+ ...fork('John Averill looks at the dog, not at you.',
   ['ask','Ask him who the men are',{opinion:{john_cole:-4}},[say('cole: I can\'t tell you that.','cole: They said I\'d be in trouble if I talked to you. I\'ve already said too much.')]],
   ['thank','Thank him, by way of the dog',{opinion:{john_cole:10},heat:-1,flags:{enc_cole_dog:true}},[say('cole: You\'re welcome.','cole: Dog, they\'ve been good tenants. They always paid the rent on time, and I don\'t want them hurt.','cole: Get in the truck, boy. We have to go before somebody sees us.')]],
-  ['pull','Help him start his truck',{opinion:{john_cole:6}},[act('truck','Turn the crank','Start John Cole\'s truck',3),say('cole: There was nothing wrong with it. I only stopped here because I hoped you\'d come by.','cole: Remember what I said about the mill road.')]])],{weight:7,once:true,requires:{afterDay:day(1934,3,1)}}),
+  ['pull','Help him start his truck',{opinion:{john_cole:6}},[act('truck','Turn the crank','Start John Averill\'s truck',3),say('cole: There was nothing wrong with it. I only stopped here because I hoped you\'d come by.','cole: Remember what I said about the mill road.')]])],{weight:7,once:true,requires:{afterDay:day(1934,3,1)}}),
 enc('whisky_sister','Lou\'s Whiskey Truck',W('road',['louisiana','texas'],{near:['shreveport_docks'],hours:[19,3]}),
  [ped('lou','woman_town','Lou Holloway',null,{resident:'lou_holloway',essential:true}),car('van','truck_moonshine',n('lou',4,0,{snap:'road'})),prop('case','crate',n('lou',2,2))],[
  go('lou','Talk to the woman whose truck is in the ditch'),

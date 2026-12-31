@@ -414,7 +414,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
   rewards:{money:40,sympathy:3,fame:2,items:{wire_cutters:1,coffee:1},unlock:{flags:{loyal_wd_jones:true,gang_josie_safe:true,gang_met_slocum:true}}},
   medals:[unseen,clean,quick(17)],
   news:{headline:'FALSE POLICE USED OLD MINE TELEPHONE',body:'The telephone company at Joplin has found an unlawful telephone wired into the old mine office, and six tin police badges beside it. Chief Orrin Maddox says that the man who used his name on the line sounded nothing like him.'},
-  epilogue:'The real police came to the garage apartment on Thursday, 13 April 1933. Nobody telephoned to warn them.' },
+  epilogue:'W.D. can write a B now. He is learning the next letters from road signs.' },
 
 // 4 -------------------------------------------------------------------------------------------------------------- BUCK, MARCH 1933
 { id:'sm_gang_buck_honest', title:'Honest Work', kind:'side', theme:'gang', chapter:3, date:'Joplin, late March 1933',
@@ -643,7 +643,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   ],
   rewards:{money:25,sympathy:2,fame:1,items:{pie:2,camera_film:1},unlock:{flags:{loyal_blanche:true}}},
   medals:[unseen,clean,quick(14)],
-  epilogue:'Many years later Blanche wrote down her own account of Joplin, and the dog is in it.' },
+  epilogue:'The next newspaper wrote again that Blanche had run away screaming. Nobody had asked her.' },
 
 // 6 -------------------------------------------------------------------------------------------------------------- BUCK, MAY 1933
 { id:'sm_gang_buck_supper', title:'Supper for Otis', kind:'side', theme:'gang', chapter:3, date:'Dallas, May 1933',
@@ -975,7 +975,7 @@ blanche: The newspapers wrote that I screamed, and I hadn't. So this time I did 
   rewards:{money:20,sympathy:3,fame:3,items:{flowers:1,chocolates:1},unlock:{flags:{loyal_buck:true,loyal_blanche:true,loyal_wd_jones:true,gang_met_lila:true}}},
   medals:[tidy,clean,quick(20)],
   news:{headline:'LIGHTS OUT AT WHITE ROCK BOATHOUSE',body:'Neighbors complained of a piano, a saxophone and police cars at the lake on Monday night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters.'},
-  epilogue:'Marvin "Buck" Barrow died of gunshot wounds on 29 July 1933, twenty-six days later. Blanche was arrested when he was captured.' },
+  epilogue:'The dance came two years late, but Buck had kept his promise.' },
 
 // 9 -------------------------------------------------------------------------------------------------------------- RAYMOND, FEBRUARY 1934
 { id:'sm_gang_ray_marker', title:'Short Count', kind:'side', theme:'gang', chapter:5, date:'Dallas, mid-February 1934',
@@ -1137,12 +1137,12 @@ dunning: This car is in front of a hydrant. The fine is one dollar. I don't care
   rewards:{money:120,sympathy:1,fame:4,items:{whiskey:1,cigar:2},unlock:{flags:{loyal_raymond:true}}},
   medals:[clean,unseen,quick(18)],
   news:{headline:"CAPTAIN'S OWN CAR TAKEN FROM MARKET",body:'Capt. Roy Teller and nine officers waited on Friday at the Farmers Market, where they had been told to expect Clyde Barrow. The captain\'s car was stolen while they waited. It was found at Union Terminal with a parking ticket, issued by Sgt. W. Dunning.'},
-  epilogue:'Raymond Hamilton left the gang before the winter was over. He wrote to the newspapers to say that he had nothing more to do with Clyde Barrow.' },
+  epilogue:'Captain Teller paid the parking fine. It was one dollar.' },
 
 // 10 ------------------------------------------------------------------------------------------------------------- HENRY, FEBRUARY 1934
 { id:'sm_gang_henry_fish', title:'Fish for Friday', kind:'side', theme:'gang', chapter:5, date:'Gibsland, late March 1934',
   giver:{name:'Henry Methvin',preset:'henry_methvin',location:'cole_house'},
-  requires:{missions:['st_28_the_quiet_man'],afterDay:745,heatMax:2},
+  requires:{missions:['st_28_the_quiet_man'],flags:{st_black_lake:false},afterDay:745,heatMax:2},
   blurb:'Henry wants to take money to his parents, but deputies are watching their farm. He plans to go in as a fisherman.',
   setup:{hour:6,weather:'fog',companions:['henry_methvin']},
   stages:[
@@ -1269,7 +1269,7 @@ clyde: He touched his hat to us and drove on. I don't know why he let us go. Let
 // 11 ------------------------------------------------------------------------------------------------------------- HENRY, APRIL 1934
 { id:'sm_gang_henry_dove', title:'Dove Road, Afterward', kind:'side', theme:'gang', chapter:6, date:'Grapevine, mid-April 1934',
   giver:giver('greer','west_dallas_church'),
-  requires:{missions:['sm_gang_henry_fish','st_29_easter'],afterDay:771,heatMax:3},
+  requires:{missions:['sm_gang_henry_fish','st_29_easter'],flags:{st_black_lake:false},afterDay:771,heatMax:3},
   blurb:'Two young policemen were shot on Dove Road at Easter. The papers say that Bonnie did it. Henry did it, and he wants to go back there.',
   setup:{hour:16,weather:'cloudy'},
   stages:[

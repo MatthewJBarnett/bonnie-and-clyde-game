@@ -128,13 +128,13 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthd
  stages:[
   cut('12 November 1932',[
    shot('huntsville_diner',[-9,2,13],'huntsville_diner',4,`Radio announcer: Raymond Hamilton, nineteen, has been arrested at a skating rink in Michigan.
-    Radio announcer: He has been sentenced to two hundred and sixty-three years in prison.`,{to:[3,0,-2]}),
+    Radio announcer: The police in Texas want him for murder and for bank robbery, and he will be brought back there for trial.`,{to:[3,0,-2]}),
    shot('@bonnie',[.8,1.4,1.5],'@clyde',5,`bonnie: They'll send Raymond to the Eastham prison farm, won't they? That's where you were.
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
     clyde: I want to go back there, and every time I'm too afraid.`,{near:'huntsville_diner',fov:32})],{music:'sorrow',spawn:[parked('night_ford','ford_v8_b400','huntsville_diner',12)]}),
   st('enter',{vehicle:'night_ford',objective:'Drive to the prison farm'}),
   go(R('eastham_farm',-80),'This time, do not turn round',{inVehicle:true,checkpoint:true}),
-  cut('What Clyde remembers',[
+  cut('Clyde remembers: Eastham prison farm, 1931',[
    shot('eastham_farm',[-50,9,60],'eastham_farm',5,`clyde: They woke us before it was light, and we had to run two miles to the cotton field. The guards rode behind us on horses, with whips.`,{to:[20,-4,-10],lookUp:2}),
    shot('@capn',[1.4,2,3],'@capn',4,`capn: Every man picks two hundred pounds of cotton today! If you pick less, Barrow, you'll be whipped!`,{near:'eastham_farm',fov:36})],
    {grade:'sepia',weather:'fog',teleport:'eastham_farm',outfit:{clyde:'convict'},spawn:[ped('capn','guard',F('eastham_farm',10,34),{name:'Captain of the line',faction:'civilian',essential:true}),ped('con','worker',F('eastham_farm',-6,46),{name:'Convict',count:4,spread:16,behavior:'work',essential:true}),ped('old_aubrey','worker',F('eastham_farm',2,50),{name:'Aubrey, a lifer',essential:true}),ped('fell_boy','drifter',F('eastham_farm',-14,58),{name:'New boy',behavior:'cower',essential:true}),thing('sack','satchel',F('eastham_farm',-18,40),'Full cotton sack'),thing('sack2','satchel',F('eastham_farm',0,62),'Full cotton sack'),thing('sack3','satchel',F('eastham_farm',16,54),'Full cotton sack'),thing('water','coca_cola',F('eastham_farm',22,36),'Tin cup of water')]}),

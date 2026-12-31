@@ -241,7 +241,7 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
    shot('@hamer',[1,1.6,1.8],'@hamer',7,`hamer: Miss Parker. Mr. Barrow. Please don't run. Mrs. Parker, please go inside, you shouldn't have to see this.
     bonnie: May I talk to my mother for a minute, Captain?
     hamer: Yes, Miss Parker. Take your time.`,{near:'parker_house',fov:28,to:[0,0,-.2]})],{music:'sorrow'}),
-  st('ending',{id:'the_porch',text:'Bonnie and Clyde were arrested in front of Emma\'s house. A court sentenced them both to death, and in 1935 they died in the electric chair. Bonnie Parker was twenty-four and Clyde Barrow was twenty-six. Captain Hamer had asked the Governor to let Emma have her daughter at home for one night. The Governor agreed.'}),
+  st('ending',{id:'the_porch',text:'Bonnie and Clyde were arrested in front of Emma\'s house. A court sentenced them both to death, and in 1935 they died in the electric chair. Bonnie Parker was twenty-four and Clyde Barrow was twenty-five. Captain Hamer had asked the Governor to let Emma have her daughter at home for one night. The Governor agreed.'}),
   label('end')],
  rewards:{money:0,sympathy:0,fame:0,items:{},unlock:{flags:{}}},medals:[{id:'none',text:'Do not hurt anybody',test:'noKills'}]}),
 

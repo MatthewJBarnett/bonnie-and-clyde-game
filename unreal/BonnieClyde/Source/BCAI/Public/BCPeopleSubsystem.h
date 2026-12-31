@@ -2,6 +2,7 @@
 
 #include "BCAITypes.h"
 #include "BCAISettings.h"
+#include "GameplayTagContainer.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "BCPeopleSubsystem.generated.h"
 
@@ -11,6 +12,7 @@ class APlayerController;
 class APlayerState;
 class USkeletalMeshComponent;
 class USkinnedMeshComponent;
+struct FBCEvent;
 struct FStreamableHandle;
 
 /** What the AI needs to know about one human player. Gathered once a frame on the server. */
@@ -74,9 +76,16 @@ public:
 	bool FindNearestPlayer(const FVector& Position, FBCAIPlayer& Out);
 	/** A player, a partner or a gang member. */
 	static bool IsCrew(const AActor* Actor);
+	/** Any machine, for the eye only: heads turn to a voice. */
+	void NoticeVoice(AActor* Speaker, float Seconds);
 
 private:
 	void GatherPlayers();
+	/** Shots and explosions as each machine hears them: people near the camera start and look. */
+	void OnBang(const FBCEvent& Event);
+	void Bang(const FVector& Where, float Reach, float Loud, const AActor* Source);
+	/** Horns of ambient cars, which raise no event. */
+	void HearHorns(float DeltaTime);
 	void Tidy();
 	void KeepBubbles();
 
@@ -90,4 +99,7 @@ private:
 	/** Bodies, clothes, clips and cars of the whole population: held in memory, so that nobody waits for the disk when a stranger comes round the corner. */
 	TSharedPtr<FStreamableHandle> Wardrobe;
 	float TidyTimer = 0.f;
+	float HornTimer = 0.f;
+	TSet<int32> Hooting;
+	TArray<TPair<FGameplayTag, FDelegateHandle>> Ears;
 };

@@ -89,9 +89,11 @@ struct FBCMissionSpeech
 	UPROPERTY() FString Name;
 	UPROPERTY() FString Text;
 	UPROPERTY() TObjectPtr<AActor> Actor = nullptr;
-	/** Server time. */
+	/** Server time. A moment ahead when friends listen, so that all hear it at once. */
 	UPROPERTY() float Start = 0.f;
+	/** Of the recording, when there is one. */
 	UPROPERTY() float Duration = 0.f;
+	UPROPERTY() bool bVoiced = false;
 };
 
 /** One shot, with places already looked up by the server. Camera movement and lenses are worked out on each machine. */

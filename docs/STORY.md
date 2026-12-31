@@ -68,6 +68,8 @@ Victims, kidnapped officers and bystanders have invented names. The gang, their 
 | st_32_black_lake | A House with a Porch | 21 May 1934 | B, C | a roof before the rain, a runaway wheel, sandwiches, the bargain, a shelf | Black Lake, the Methvins' deal |
 | st_33_sailes_road | Sailes Road | 23 May 1934 | B, C | a morning; then the same afternoon | The ambush |
 
+**Anyone, any time** (owner, 31 December 2026): all ten characters can be played on every date; the main story follows Bonnie and Clyde. Nobody speaks of a person who is being played as dead or in prison. The whole calendar: `docs/TIMELINE.md`.
+
 **Dates.** Day 0 is 1 March 1932. 1930 is a remembered prologue, outside the calendar. Every other chapter opens on its own date: `mission()` in `_story_kit.js` works out `requires.afterDay` from the date on the card. A chapter never closes, so a player who never waits is never stuck: time passes by itself, or by lying low in a hideout (the first one opens after `st_03`). Nothing inside a chapter skips a night. Two chapters ask the crew to wait, and the waiting is the scene: `st_05` (the lamp upstairs) and `st_22` (the chair by the window).
 
 Moved on the map: Platte City is the Red Crown near Joplin, Dexfield Park is in the northern hills, Sowers is the gin road, Commerce is the lead mine lane, Fort Smith is the Ozark cabin, Hillsboro and Kaufman are Grapevine.

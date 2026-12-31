@@ -2,10 +2,13 @@
 
 #include "BCBrainComponent.h"
 #include "BCCrowdSubsystem.h"
+#include "BCEventSubsystem.h"
 #include "BCGangSubsystem.h"
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPopulationBubble.h"
+#include "BCTrafficSubsystem.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/AssetManager.h"
 #include "Engine/SkeletalMesh.h"
@@ -80,10 +83,27 @@ void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		Wardrobe = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
 	}
+	UBCEventSubsystem* Events = bScreen ? UBCEventSubsystem::Get(this) : nullptr;
+	for (const TCHAR* Name : { TEXT("BC.Event.CombatFX.Shot"), TEXT("BC.Event.CombatFX.Explosion"), TEXT("BC.Event.Vehicle.Horn") })
+	{
+		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(Name, false);
+		if (Events && Tag.IsValid())
+		{
+			Ears.Emplace(Tag, Events->Listen(Tag, FBCEventDelegate::FDelegate::CreateUObject(this, &UBCPeopleSubsystem::OnBang)));
+		}
+	}
 }
 
 void UBCPeopleSubsystem::Deinitialize()
 {
+	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
+	{
+		for (const TPair<FGameplayTag, FDelegateHandle>& Ear : Ears)
+		{
+			Events->StopListening(Ear.Key, Ear.Value);
+		}
+	}
+	Ears.Reset();
 	if (Wardrobe.IsValid())
 	{
 		Wardrobe->ReleaseHandle();
@@ -328,6 +348,117 @@ bool UBCPeopleSubsystem::IsDressed() const
 	return !Wardrobe.IsValid() || Wardrobe->HasLoadCompleted() || Wardrobe->WasCanceled() || GetWorld()->GetTimeSeconds() > LongestWait;
 }
 
+// ---- for the eye
+
+void UBCPeopleSubsystem::NoticeVoice(AActor* Speaker, float Seconds)
+{
+	if (!Speaker || GetWorld()->GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	// Whoever stands beside the speaker listens; the speaker talks to a player when one is near, or else to the nearest person.
+	const FVector Where = Speaker->GetActorLocation();
+	TArray<ABCNPCCharacter*> Near;
+	FindNear(Where, 550.f, Near);
+	AActor* Listener = nullptr;
+	double Best = FMath::Square(550.0);
+	if (const AGameStateBase* State = GetWorld()->GetGameState())
+	{
+		for (const APlayerState* Player : State->PlayerArray)
+		{
+			APawn* Body = Player ? Player->GetPawn() : nullptr;
+			const double Away = Body && Body != Speaker ? FVector::DistSquared(Body->GetActorLocation(), Where) : MAX_dbl;
+			if (Away < Best)
+			{
+				Best = Away;
+				Listener = Body;
+			}
+		}
+	}
+	const bool bToPlayer = Listener != nullptr;
+	for (ABCNPCCharacter* Person : Near)
+	{
+		if (Person == Speaker)
+		{
+			continue;
+		}
+		const double Away = FVector::DistSquared(Person->GetActorLocation(), Where);
+		if (!bToPlayer && Away < Best)
+		{
+			Best = Away;
+			Listener = Person;
+		}
+		// Those beside the speaker always, the others now and then.
+		if (Away < FMath::Square(260.0) || FMath::FRand() < 0.55f)
+		{
+			Person->NoticeVoice(Speaker, Seconds);
+		}
+	}
+	if (ABCNPCCharacter* Person = Cast<ABCNPCCharacter>(Speaker))
+	{
+		Person->NoticeVoice(Listener, Seconds);
+	}
+}
+
+void UBCPeopleSubsystem::Bang(const FVector& Where, float Reach, float Loud, const AActor* Source)
+{
+	for (const TWeakObjectPtr<ABCNPCCharacter>& Item : People)
+	{
+		ABCNPCCharacter* Person = Item.Get();
+		const float Away = Person && Person != Source ? static_cast<float>(FVector::Dist(Person->GetActorLocation(), Where)) : Reach;
+		if (Away < Reach)
+		{
+			Person->NoticeBang(Where, Loud * FMath::Lerp(0.25f, 1.f, FMath::Square(1.f - Away / Reach)));
+		}
+	}
+}
+
+void UBCPeopleSubsystem::OnBang(const FBCEvent& Event)
+{
+	const FString Kind = Event.Id.ToString();
+	const AActor* Source = Event.Instigator.Get();
+	const FVector Where = Event.Position.IsNearlyZero() && Source ? Source->GetActorLocation() : Event.Position;
+	if (Kind.EndsWith(TEXT("Explosion")))
+	{
+		Bang(Where, 9000.f, 1.f, Source);
+	}
+	else if (Kind.EndsWith(TEXT("Shot")))
+	{
+		Bang(Where, 6000.f, 0.95f, Source);
+	}
+	else
+	{
+		Bang(Where, 1600.f, 0.5f, Source);
+	}
+}
+
+void UBCPeopleSubsystem::HearHorns(float DeltaTime)
+{
+	HornTimer -= DeltaTime;
+	const APlayerController* Viewer = HornTimer <= 0.f ? GetWorld()->GetFirstPlayerController() : nullptr;
+	const UBCTrafficSubsystem* Traffic = Viewer && Viewer->IsLocalController() && Viewer->PlayerCameraManager ? GetWorld()->GetSubsystem<UBCTrafficSubsystem>() : nullptr;
+	if (!Traffic)
+	{
+		return;
+	}
+	HornTimer = 0.25f;
+	TArray<FBCAITrafficCar> Cars;
+	Traffic->GetTraffic(Viewer->PlayerCameraManager->GetCameraLocation(), 4000.f, Cars);
+	TSet<int32> Now;
+	for (const FBCAITrafficCar& Car : Cars)
+	{
+		if (Car.bHorn)
+		{
+			Now.Add(Car.Id);
+			if (!Hooting.Contains(Car.Id))
+			{
+				Bang(Car.Location, 1600.f, 0.5f, nullptr);
+			}
+		}
+	}
+	Hooting = MoveTemp(Now);
+}
+
 // ---- making people
 
 ABCNPCCharacter* UBCPeopleSubsystem::Spawn(const FBCAISpawn& Spawn)
@@ -464,6 +595,7 @@ bool UBCPeopleSubsystem::FindNearestPlayer(const FVector& Position, FBCAIPlayer&
 void UBCPeopleSubsystem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	HearHorns(DeltaTime);
 	if (GetWorld()->GetNetMode() == NM_Client || !GetWorld()->HasBegunPlay())
 	{
 		return;

@@ -330,7 +330,7 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    raymond: Then buy something there before he closes, and find out where the safe is. Tonight you stay in the car, so that he doesn't recognise you.
     raymond: Frankie and I will knock after closing time and say we need guitar strings.
    clyde: I don't want anybody to get hurt.
-   raymond: Nobody will. He's an old man. He'll open the safe, and we'll leave.`,{spawn:[ped('frankie','drifter',F('wd_camp',3,4),{name:'Frankie Clause',essential:true}),parked('wait_car','ford_v8_b400','wd_camp',14)]}),
+   raymond: Nobody will. He's an old man. He'll open the safe, and we'll leave.`,{spawn:[ped('frankie','drifter',F('wd_camp',3,4),{name:'Frankie Pell',essential:true}),parked('wait_car','ford_v8_b400','wd_camp',14)]}),
   st('enter',{vehicle:'wait_car',objective:'Get behind the wheel'}),
   go('grapevine_store','Drive to Grapevine and look at the store before it closes',{checkpoint:true,inVehicle:true}),
   use('@priddy','Buy guitar strings','Go in as a customer and find out where the safe is',{hold:1,spawn:[ped('priddy','man_town',I('grapevine_store',2,-2),{name:'Walter Priddy',behavior:'work',essential:true}),ped('mrs_priddy','woman_town',I('grapevine_store',-2,-3),{name:'Ada May Priddy',behavior:'work',essential:true})]}),

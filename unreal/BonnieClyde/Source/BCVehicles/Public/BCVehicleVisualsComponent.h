@@ -132,6 +132,7 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarMeshes;
 	UPROPERTY(Transient) TArray<TObjectPtr<USpotLightComponent>> HeadLights;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> TailLight;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> DashLight;
 	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> PlateText;
 
 	/** What is on show now: changes against it make noise and debris. */

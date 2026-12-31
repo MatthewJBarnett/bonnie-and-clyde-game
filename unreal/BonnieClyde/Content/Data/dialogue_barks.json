@@ -1753,6 +1753,17 @@
   "role": "bonnie",
   "event": "recognised",
   "lines": [
+   "Yes, I'm Bonnie Parker."
+  ]
+ },
+ {
+  "role": "bonnie",
+  "event": "recognised.1933-05",
+  "base": "recognised",
+  "when": {
+   "from": "1933-05"
+  },
+  "lines": [
    "Yes, I'm Bonnie Parker. And I don't smoke cigars. That photograph was a joke."
   ]
  },

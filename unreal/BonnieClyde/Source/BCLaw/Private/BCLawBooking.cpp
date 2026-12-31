@@ -108,7 +108,7 @@ void FBCLawCustody::StartBooking(FBCOutlaw& Outlaw)
 	FBCLawBooking& Desk = Outlaw.Booking;
 	Desk.Step = EBCBookStep::Search;
 	Desk.Left = BCLawDesk::SearchSeconds;
-	Desk.Words = TEXT("Empty your pockets. All of them.");
+	Desk.Words = TEXT("Empty your pockets. We keep everything until you leave.");
 	const FBCLawMan* Captor = Law.Director().FindMan(Outlaw.Captor.Get());
 	Desk.Officer = Captor ? Captor->Name : FString(TEXT("the desk sergeant"));
 	Desk.Look = UBCLawSubsystem::LookOf(Outlaw);
@@ -261,7 +261,7 @@ void FBCLawCustody::AskQuestion(FBCOutlaw& Outlaw)
 	const IBCWordInterface* Word = IBCWordInterface::Get(World);
 	const FName Office = Word ? Word->OfficeAt(Outlaw.CellPlace) : FName();
 	Desk.bKnown = Word && Word->OfficeNames(Office, Outlaw.Id);
-	Desk.Words = Desk.bKnown ? FString::Printf(TEXT("We know who you are, %s. "), *BCLawDesk::PersonName(Outlaw.Id)) : FString(TEXT("No papers. You will tell us a name before you leave. "));
+	Desk.Words = Desk.bKnown ? FString::Printf(TEXT("We know who you are, %s. "), *BCLawDesk::PersonName(Outlaw.Id)) : FString(TEXT("You have no papers, and we do not know who you are. "));
 
 	// Only what lies in this office's own file may be asked about.
 	TArray<FBCWordNote> File;
@@ -284,9 +284,9 @@ void FBCLawCustody::AskQuestion(FBCOutlaw& Outlaw)
 	Desk.Words += About;
 	if (!Desk.FoundPlace.IsNone())
 	{
-		Desk.Words += FString::Printf(TEXT("And what is this cross here, %s? "), *BCLawDesk::PlaceName(Law, Desk.FoundPlace));
+		Desk.Words += FString::Printf(TEXT("Your map has a cross at %s. What is there? "), *BCLawDesk::PlaceName(Law, Desk.FoundPlace));
 	}
-	Desk.Words += TEXT("Where do you people sleep?");
+	Desk.Words += TEXT("Where is your hideout?");
 
 	// What there is to say.
 	if (const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(World))

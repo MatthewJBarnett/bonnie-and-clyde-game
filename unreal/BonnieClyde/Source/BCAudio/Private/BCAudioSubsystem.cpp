@@ -7,10 +7,15 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCSpokenLine.h"
+#include "BCVoiceLines.h"
 #include "Components/AudioComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -21,6 +26,7 @@
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/PackageName.h"
 #include "Sound/ReverbEffect.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -323,6 +329,8 @@ void UBCAudioSubsystem::Deinitialize()
 		}
 	}
 	bReady = false;
+	Story = FStory();
+	Prepared.Reset();
 	Cars.Reset();
 	Ambience.Reset();
 	Music.Reset();
@@ -353,6 +361,7 @@ void UBCAudioSubsystem::Tick(float DeltaTime)
 	UpdateQueue();
 	UpdateLoops();
 	UpdateBody(DeltaTime);
+	UpdateStory(DeltaTime);
 	Cars->Update(*this, DeltaTime);
 	Ambience->Update(*this, DeltaTime);
 	Radio->Update(*this, DeltaTime);
@@ -675,16 +684,17 @@ float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName Speak
 	{
 		return Seconds;
 	}
+	if (bStoryVoiced && (Story.bOn || IsMixState(EBCMixState::Cutscene)))
+	{
+		// A recorded voice has the word. A murmur beside it would sound like a mistake; the words can still be read.
+		return Seconds;
+	}
 	const FVector Where = Speaker ? Speaker->GetActorLocation() + FVector(0.0, 0.0, 60.0) : Ears.Location;
 	if (Speaker && GetMetres(Where) > 60.f)
 	{
 		return Seconds;
 	}
-	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Speaker))
-	{
-		// The lips follow the letters.
-		Character->SpeakLine(Line, Seconds);
-	}
+	MoveMouth(Speaker, Line, Seconds);
 	SpeechDuck = FMath::Max(SpeechDuck, Seconds);
 
 	const FName Recording = BCSpokenLine::GetRecordingName(Line);
@@ -700,10 +710,38 @@ float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName Speak
 		}
 		return Entry->Seconds;
 	}
+	Murmur(Speaker, Line, SpeakerId, Seconds);
+	return Seconds;
+}
+
+void UBCAudioSubsystem::MoveMouth(AActor* Speaker, const FString& Line, float Seconds) const
+{
+	if (!Speaker)
+	{
+		return;
+	}
+	// The lips follow the letters.
+	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Speaker))
+	{
+		Character->SpeakLine(Line, Seconds);
+	}
+	else if (IBCAIPerson* Someone = Cast<IBCAIPerson>(Speaker))
+	{
+		Someone->SpeakLine(Line, Seconds);
+	}
+	if (IBCAIService* People = Seconds > 0.f ? IBCAIService::Get(this) : nullptr)
+	{
+		People->NoticeVoice(Speaker, Seconds);
+	}
+}
+
+void UBCAudioSubsystem::Murmur(AActor* Speaker, const FString& Line, FName SpeakerId, float Seconds)
+{
 	if (!UBCAudioSettings::Get().bMurmur)
 	{
-		return Seconds;
+		return;
 	}
+	const FVector Where = Speaker ? Speaker->GetActorLocation() + FVector(0.0, 0.0, 60.0) : Ears.Location;
 	// One person says one thing at a time
 	const uint32 Key = Speaker ? Speaker->GetUniqueID() : 0u;
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -743,7 +781,174 @@ float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName Speak
 			EmitFlat(Sound, Syllable.Volume * 0.7f, Tone * Syllable.Pitch, Syllable.Time + 0.04f);
 		}
 	}
-	return Seconds;
+}
+
+// ---------------------------------------------------------------- the story, recorded
+
+USoundBase* UBCAudioSubsystem::FindRecording(FName Name) const
+{
+	const FString Short = TEXT("S_") + Name.ToString().ToLower();
+	const FString Package = TEXT("/Game/Generated/Audio/Voices/") + Short;
+	const TSoftObjectPtr<USoundBase> Sound{ FSoftObjectPath(Package + TEXT(".") + Short) };
+	if (USoundBase* Loaded = Sound.Get())
+	{
+		return Loaded;
+	}
+	// Late, because somebody joined in the middle of a sentence. Only the head of the file: the sound itself is streamed.
+	return FPackageName::DoesPackageExist(Package) ? Sound.LoadSynchronous() : nullptr;
+}
+
+void UBCAudioSubsystem::PrepareStory(FName Mission, const TArray<FString>& Lines)
+{
+	if (Mission == PreparedFor)
+	{
+		return;
+	}
+	PreparedFor = Mission;
+	Prepared.Reset();
+	TArray<FSoftObjectPath> Paths;
+	for (const FString& Line : Lines)
+	{
+		if (!BCVoiceLines::Find(Line))
+		{
+			continue;
+		}
+		const FString Short = TEXT("S_") + BCVoiceLines::GetName(Line).ToString().ToLower();
+		const FString Package = TEXT("/Game/Generated/Audio/Voices/") + Short;
+		if (Paths.IsEmpty() && !FPackageName::DoesPackageExist(Package))
+		{
+			UE_LOG(LogBCAudio, Warning, TEXT("The voices of the story are not imported (SourceArt/audio/voices, then the step audio of build_all.py). People murmur."));
+			return;
+		}
+		Paths.AddUnique(FSoftObjectPath(Package + TEXT(".") + Short));
+	}
+	if (Paths.Num() > 0)
+	{
+		Prepared = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths);
+	}
+}
+
+void UBCAudioSubsystem::StopStory()
+{
+	if (!Story.bOn)
+	{
+		return;
+	}
+	if (UAudioComponent* Voice = Story.Voice.Get())
+	{
+		Voice->FadeOut(0.06f, 0.f);
+	}
+	AActor* Speaker = Story.Speaker.Get();
+	if (!Story.Line)
+	{
+		const bool bSomebody = Story.bFromSomebody;
+		Pending.RemoveAll([Speaker, bSomebody](const FPending& Item) { return Item.bFlat != bSomebody && (!bSomebody || Item.Follow.Get() == Speaker) && Item.Sound.ToString().StartsWith(TEXT("syl_")); });
+	}
+	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Speaker))
+	{
+		Character->SetVoiceLevel(0.f);
+	}
+	MoveMouth(Speaker, FString(), 0.f);
+	SpeechDuck = 0.f;
+	Story = FStory();
+}
+
+void UBCAudioSubsystem::SpeakStory(const FBCStoryLine& Line)
+{
+	StopStory();
+	if (!bReady || Line.Text.IsEmpty() || Line.Seconds - Line.Into < 0.2f)
+	{
+		return;
+	}
+	Story.Line = Line.bVoiced ? BCVoiceLines::Find(Line.Text) : nullptr;
+	if (Story.Line && !FindRecording(BCVoiceLines::GetName(Line.Text)))
+	{
+		Story.Line = nullptr;
+	}
+	Story.Speaker = Line.Speaker;
+	Story.bFromSomebody = Line.Speaker != nullptr;
+	Story.SpeakerId = Line.SpeakerId;
+	Story.Text = Line.Text;
+	Story.Seconds = Line.Seconds;
+	Story.Start = GetWorld()->GetTimeSeconds() - Line.Into;
+	Story.bWaits = true;
+	Story.bOn = true;
+	bStoryVoiced = Story.Line != nullptr;
+	UpdateStory(0.f);
+}
+
+FVector UBCAudioSubsystem::PlaceStory(const AActor& Speaker) const
+{
+	static const FName Head(TEXT("head"));
+	const ACharacter* Body = Cast<ACharacter>(&Speaker);
+	const USkeletalMeshComponent* Mesh = Body ? Body->GetMesh() : nullptr;
+	const FVector Mouth = Mesh && Mesh->DoesSocketExist(Head) ? Mesh->GetSocketLocation(Head) : Speaker.GetActorLocation() + FVector(0.0, 0.0, 60.0);
+	const IBCCharacterInterface* Someone = Cast<IBCCharacterInterface>(&Speaker);
+	const AActor* Ride = Someone ? Someone->GetSeat().Vehicle.Get() : Speaker.GetAttachParentActor();
+	const bool bSameCar = Ride && Ride == Vehicle.Get();
+	// A film has its microphone at the actors and not at the camera. In the same car nobody is behind a window. And what the story says is never quite out of hearing.
+	const double Longest = bSameCar ? 130.0 : IsMixState(EBCMixState::Cutscene) ? 450.0 : 2200.0;
+	const FVector Way = Mouth - Ears.Location;
+	return Place(Ears.Location + Way.GetClampedToMaxSize(Longest));
+}
+
+void UBCAudioSubsystem::UpdateStory(float DeltaTime)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	AActor* Speaker = Story.Speaker.Get();
+	if (Story.bOn && Story.bWaits && Now >= Story.Start)
+	{
+		Story.bWaits = false;
+		const float From = static_cast<float>(Now - Story.Start);
+		if (Story.Line)
+		{
+			FBCSoundEntry Entry;
+			Entry.Bus = TEXT("voice");
+			Entry.Shape = TEXT("small");
+			Entry.Priority = 9.5f;
+			const FVector At = Speaker ? PlaceStory(*Speaker) : Ears.Location;
+			const FName Bus = Speaker || !Bank->Classes.Contains(TEXT("narration")) ? FName(TEXT("voice")) : FName(TEXT("narration"));
+			if (UAudioComponent* Voice = MakeVoice(Entry, FindRecording(BCVoiceLines::GetName(Story.Text)), Speaker ? &At : nullptr, NAME_None, Bus, true))
+			{
+				Voice->SetVolumeMultiplier(Speaker ? 1.25f : 1.f);
+				Voice->Play(From < 0.06f ? 0.f : From);
+				Story.Voice = Voice;
+			}
+		}
+		else if (From < 0.5f)
+		{
+			Murmur(Speaker, Story.Text, Story.SpeakerId, Story.Seconds);
+		}
+		MoveMouth(Speaker, Story.Text, Story.Seconds - From);
+		SpeechDuck = FMath::Max(SpeechDuck, Story.Seconds - From);
+	}
+	const bool bHeard = Story.bOn && !Story.bWaits && Story.Line;
+	StoryHush = FMath::FInterpConstantTo(StoryHush, bHeard ? 1.f : 0.f, DeltaTime, bHeard ? 7.f : 2.5f);
+	if (!Story.bOn || Story.bWaits)
+	{
+		return;
+	}
+	if (UAudioComponent* Voice = Story.Voice.Get(); Voice && Speaker)
+	{
+		Voice->SetWorldLocation(PlaceStory(*Speaker));
+	}
+	if (IBCCharacterInterface* Character = bHeard ? Cast<IBCCharacterInterface>(Speaker) : nullptr)
+	{
+		Character->SetVoiceLevel(FMath::Max(0.f, GetVoiceLevel(Speaker)));
+	}
+	if (Now > Story.Start + Story.Seconds + 0.1)
+	{
+		Story = FStory();
+	}
+}
+
+float UBCAudioSubsystem::GetVoiceLevel(const AActor* Speaker) const
+{
+	if (!Speaker || !Story.bOn || Story.bWaits || !Story.Line || Story.Speaker.Get() != Speaker)
+	{
+		return -1.f;
+	}
+	return Story.Line->GetLevel(static_cast<float>(GetWorld()->GetTimeSeconds() - Story.Start));
 }
 
 void UBCAudioSubsystem::OnSpeech(const FBCEvent& Event)
@@ -1287,7 +1492,12 @@ void UBCAudioSubsystem::UpdateMix(float DeltaTime)
 	Scale(EBCVolume::Music, (1.f - DuckMusic) * (bTalk ? 0.62f : 1.f) * (bFocus ? 0.25f : 1.f));
 	Scale(EBCVolume::Radio, (1.f - DuckMusic) * (bTalk ? 0.55f : 1.f) * (bMenu ? 0.5f : 1.f) * (bFocus ? 0.3f : 1.f));
 	Scale(EBCVolume::Ambience, (1.f - DuckNow) * (bTalk ? 0.8f : 1.f) * (bMenu ? 0.4f : 1.f) * (bFocus ? 0.35f : 1.f));
-	Scale(EBCVolume::Effects, (bMenu ? 0.45f : 1.f) * (bScene ? 0.85f : 1.f));
+	// The voice over the pictures has the fader of the voices and nothing else: no walls, no ringing ears.
+	const float Narrator = Goal[static_cast<int32>(EBCVolume::Voice)] * (bMenu ? 0.6f : 1.f);
+	// Guns and engines stay loud, but a recorded voice of the story comes through.
+	Scale(EBCVolume::Effects, (bMenu ? 0.45f : 1.f) * (bScene ? 0.85f : 1.f) * (1.f - 0.48f * StoryHush));
+	Scale(EBCVolume::Ambience, 1.f - 0.3f * StoryHush);
+	Scale(EBCVolume::Music, 1.f - 0.25f * StoryHush);
 	Scale(EBCVolume::Voice, (1.f - 0.4f * DuckNow) * (bMenu ? 0.6f : 1.f));
 	if (Deafness > 0.02f && !bScene)
 	{
@@ -1313,6 +1523,12 @@ void UBCAudioSubsystem::UpdateMix(float DeltaTime)
 			// The master is the parent of the others and must not be counted twice: each class carries only its own share
 			UGameplayStatics::SetSoundMixClassOverride(this, Bank->FaderMix, *Class, Goal[At], 1.f, bDown ? 0.04f : 0.15f, At == 0);
 		}
+	}
+	const TObjectPtr<USoundClass>* Over = Bank->Classes.Find(TEXT("narration"));
+	if (Over && *Over && FMath::Abs(Narrator - NarratorVolume) > 0.012f)
+	{
+		NarratorVolume = Narrator;
+		UGameplayStatics::SetSoundMixClassOverride(this, Bank->FaderMix, *Over, Narrator, 1.f, 0.1f, false);
 	}
 }
 

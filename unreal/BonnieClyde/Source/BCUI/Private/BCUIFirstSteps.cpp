@@ -60,14 +60,14 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		// Somebody walks to a telephone, and until they get there nobody else knows.
 		for (const FBCLawCall& Call : Law->GetCalls())
 		{
-			if (Call.bPlayers && FVector::Dist(FVector(Call.Location), Hud.Place) < 8000.0 && Teach(TEXT("word_witness"), TEXT("Somebody saw that and is walking to a telephone. Until they get there, nobody else knows.")))
+			if (Call.bPlayers && FVector::Dist(FVector(Call.Location), Hud.Place) < 8000.0 && Teach(TEXT("word_witness"), TEXT("Somebody saw what you did and is walking to a telephone to call the police. If they never get there, the police do not find out.")))
 			{
 				return;
 			}
 		}
 	}
 	const bool bWanted = File && File->GetStars() >= 1.f;
-	if (bWanted && Teach(TEXT("word_wanted"), TEXT("They look for you where they last saw you. Get out of sight, and not in the same car.")))
+	if (bWanted && Teach(TEXT("word_wanted"), TEXT("The police are looking for you where they last saw you. Get out of sight and change your car, because they know the old one.")))
 	{
 		First.bWasWanted = true;
 		return;
@@ -81,7 +81,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	if (First.bWasWanted && !bWanted)
 	{
 		First.bWasWanted = false;
-		if (Teach(TEXT("word_travels"), TEXT("Over, here. The story of it travels: by wire, by paper, by mouth. The next town may have heard.")))
+		if (Teach(TEXT("word_travels"), TEXT("The police here have stopped looking for you. But the news spreads by telephone, newspaper and talk, so people in the next town may already know what you did.")))
 		{
 			return;
 		}
@@ -102,43 +102,43 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	// ---- what one can do
 	if (Hud.bDriving)
 	{
-		if (First.AtWheel > 2.5f && Hud.Car.Speed < 60.f && Teach(TEXT("drive"), bGamepad ? TEXT("{Throttle} goes, {Brake} stops, {Steer} steers. {ExitVehicle} gets out.") : TEXT("{Throttle} goes, {Brake} stops, {Steer.Left} {Steer.Right} steer. {ExitVehicle} gets out.")))
+		if (First.AtWheel > 2.5f && Hud.Car.Speed < 60.f && Teach(TEXT("drive"), bGamepad ? TEXT("{Throttle} drives forward, {Brake} brakes and drives back, {Steer} steers. {ExitVehicle} gets out.") : TEXT("{Throttle} drives forward, {Brake} brakes and drives back, {Steer.Left} and {Steer.Right} steer. {ExitVehicle} gets out.")))
 		{
 			return;
 		}
 		if (First.AtWheel > 25.f)
 		{
-			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the brake for a tight bend. {LookBack} looks behind you."));
+			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the handbrake for sharp bends. Hold {LookBack} to look behind you."));
 		}
 		return;
 	}
-	if (First.Still > 4.f && Teach(TEXT("walk"), bGamepad ? TEXT("{Move} walks, {Look} looks around.") : TEXT("{Move.Forward} {Move.Left} {Move.Back} {Move.Right} walk. The mouse looks around.")))
+	if (First.Still > 4.f && Teach(TEXT("walk"), bGamepad ? TEXT("Walk with {Move} and look around with {Look}. Hold {Sprint} to run.") : TEXT("Walk with {Move.Forward} {Move.Left} {Move.Back} {Move.Right} and look around with the mouse. Hold {Sprint} to run.")))
 	{
 		return;
 	}
-	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("{Interact} does what is written there. Hold it where it says so.")))
+	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("Press {Interact} to do what is written beside it. Where it says hold, keep the key pressed.")))
 	{
 		return;
 	}
-	if (First.AtPrompt > 0.8f && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("What is written in red is against the law. What counts is who sees it.")))
+	if (First.AtPrompt > 0.8f && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("Where it says crime, it is against the law. The police only come if somebody sees you and tells them.")))
 	{
 		return;
 	}
-	if (First.Free > 30.f && Teach(TEXT("free"), TEXT("Nobody waits for you now. Shops, strangers, cars and tills are all there to be tried. {Journal} keeps what you have begun.")))
+	if (First.Free > 30.f && Teach(TEXT("free"), TEXT("You can do what you like now. Go into shops, talk to people, take a car or rob a till. {Journal} shows the jobs you have begun.")))
 	{
 		return;
 	}
-	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The mark shows the way. {Map} opens the map.")))
+	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The orange mark shows where you have to go. {Map} opens the map.")))
 	{
 		return;
 	}
-	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots, {Holster} puts it away. Pointing it is often enough.")))
+	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots and {Holster} puts the gun away. Most people do what you want if you only aim at them.")))
 	{
 		return;
 	}
 	for (const FBCCrewView& Friend : Hud.Crew)
 	{
-		if (!Friend.bLocal && Friend.Condition == EBCCondition::Down && FVector::Dist(Friend.Place, Hud.Place) < 3000.0 && Teach(TEXT("friend_down"), TEXT("Kneel beside them and hold {Interact}. They have not got long.")))
+		if (!Friend.bLocal && Friend.Condition == EBCCondition::Down && FVector::Dist(Friend.Place, Hud.Place) < 3000.0 && Teach(TEXT("friend_down"), TEXT("Your friend is badly hurt. Go to them and hold {Interact} to help them up before their time runs out.")))
 		{
 			return;
 		}

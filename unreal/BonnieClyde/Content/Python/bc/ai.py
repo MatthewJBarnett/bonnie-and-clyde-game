@@ -49,6 +49,9 @@ CLIPS = {
     'aim_pistol': ['aim_pistol', 'aim'], 'aim_rifle': ['aim_rifle', 'aim_pistol'], 'reload': ['reload', 'reload_revolver'], 'cower': ['cower', 'crouch_idle'],
     'hands_up': ['hands_up'], 'sit': ['sit'], 'sit_car': ['sit_car', 'sit'], 'drive': ['drive', 'sit'], 'drive_high': ['drive_high', 'drive', 'sit'], 'talk': ['talk'], 'look': ['look', 'look_around', 'idle'], 'write': ['write', 'idle'],
     'carry': ['carry'], 'phone': ['phone', 'talk'], 'wave': ['wave'], 'down': ['down', 'crawl'], 'death': ['death', 'death_back', 'die_back', 'die_front', 'down'],
+    # For people near the camera: the other ways to walk and to wait.
+    'walk_b': ['walk_b'], 'walk_l': ['walk_l'], 'walk_r': ['walk_r'], 'run_b': ['run_b'], 'run_l': ['run_l'], 'run_r': ['run_r'],
+    'idle_2': ['idle_2'], 'idle_3': ['idle_3'], 'guard': ['guard'], 'sit_talk': ['sit_talk'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],
 }
 # EBCCrowdClip, in order, with the play rate. Each is entered VARIANTS times at different moments (BCCrowdVariants).
@@ -197,6 +200,16 @@ def bodies_of(look):
     return [body for body in found if body]
 
 
+def ages():
+    """id -> years, from catalog.json; empty without it: the game then guesses."""
+    path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'SourceArt', 'characters', 'catalog.json')
+    try:
+        with open(path, encoding='utf-8') as handle:
+            return {row['id']: float(row.get('age') or 0) for row in json.load(handle)['people']}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def residents():
     """id -> female, for everybody in catalog.json who is not a preset or a variation of one and has a body. Children are among them: they are
     residents only, never part of the crowd that can be robbed or shot."""
@@ -322,6 +335,7 @@ def build_looks():
     if not clips.get('walk'):
         warn('DA_AnimSet has no walk yet: people will stand like chessmen until characters.py has clips')
     banks = {}
+    years = ages()
     looks, missing = [], []
     for look, (female, city, town, country) in everybody.items():
         own = bodies[look]
@@ -331,7 +345,7 @@ def build_looks():
         entry = unreal.BCPersonLook()
         set_props(entry, id=look, female=female, crowd_share=unreal.Vector(city, town, country), mesh_yaw=-90.0)  # the front of a model arrives as +Y
         dresses = []
-        for _, pieces, hidden in [dress for body in own if body for dress in dresses_of(body)]:
+        for age, pieces, hidden in [(years.get(body.get_name().replace('DA_Body_', ''), 0.0), dress[1], dress[2]) for body in own if body for dress in dresses_of(body)]:
             pieces = [mesh for mesh in pieces if not SKIP_PIECE.search(mesh.get_name().lower())]
             dress = unreal.BCPersonDress()
             anims = []
@@ -343,7 +357,7 @@ def build_looks():
                             allow_instancing(mesh)
                         banks[key] = crowd_bank(mesh, clips)
                     anims.append(banks[key])
-            set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden)
+            set_props(dress, pieces=pieces, crowd_anims=anims, hidden_slots=hidden, age=age)
             dresses.append(dress)
         set_props(entry, dresses=dresses, clips=clips)
         looks.append(entry)

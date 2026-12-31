@@ -969,12 +969,31 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	int32 Best = INDEX_NONE;
 	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
 	{
-		if (State && Def->bStory && !IsMissionDone(Def->Id) && Def->AfterDay > State->Day && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
+		// Also a job that is tied to its day, such as the last night before beer is legal: whoever lies low hears of it in time.
+		const bool bLapses = Def->BeforeDay >= 0 && Def->bHasGiver && !IsStillHere(*Def) && BCTestMap::IsPlaceHere(GetWorld(), Def->GiverAt.Id) && !BCTestMap::IsTownGame(GetWorld());
+		if (State && (Def->bStory || bLapses) && !IsMissionDone(Def->Id) && Def->AfterDay > State->Day && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
 		{
 			Best = Def->AfterDay;
 		}
 	}
 	return Best;
+}
+
+FString UBCMissionsComponent::GetRememberedDate() const
+{
+	if (!BCTestMap::HasStory(GetWorld()))
+	{
+		return FString();
+	}
+	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
+	{
+		if (Def->bStory && !IsMissionDone(Def->Id))
+		{
+			// The chapter that is running, or the one that comes next.
+			return Def->AfterDay < 0 && HasGrounds(*Def) ? Def->Date : FString();
+		}
+	}
+	return FString();
 }
 
 bool UBCMissionsComponent::HasGrounds(const FBCMissionDef& Def) const

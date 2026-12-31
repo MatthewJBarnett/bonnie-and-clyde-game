@@ -302,11 +302,18 @@ private:
 
 	// ---- speech
 	void QueueLines(const TArray<FBCLineDef>& Lines);
+	void PrepareSceneLines(const FBCStageDef& Stage);
+	/** Who says what in this party. Decided once, so that everybody hears the same. */
+	void ResolveLines(const TArray<FBCLineDef>& Written, TArray<FBCLineDef>& Out);
+	/** Seconds of quiet between two lines. */
+	static constexpr float SpeechGap = 0.15f;
+	/** Seconds between the announcement of a line and its first word: friends need a moment to hear of it. */
+	float GetSpeechLead() const { return Members.Num() > 1 ? 0.15f : 0.f; }
 	void TickSpeech(float Now);
 	void Speak(const FBCLineDef& Line);
 	void StopSpeech();
 	FString SpeakerName(FName Speaker) const;
-	float LineSeconds(const FString& Text) const;
+	float LineSeconds(const FBCLineDef& Line) const;
 	bool IsSkipped(int32 ForSerial) const;
 	void Gesture(AActor* Actor, FName Clip, AActor* Facing);
 
@@ -469,6 +476,8 @@ private:
 
 	// Speech
 	TArray<FBCLineDef> Queue;
+	/** What is said in each shot of the scene. */
+	TArray<TArray<FBCLineDef>> SceneLines;
 	/** Kept apart, so that this header does not need BCMissionCrew.h. */
 	TSharedPtr<struct FBCCrewMemory> CrewMemory;
 	TArray<TWeakObjectPtr<APawn>> Limping;

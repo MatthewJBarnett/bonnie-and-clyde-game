@@ -157,6 +157,8 @@ Hold my hand, honey. I can't see anything in this dust.
 > special
 Excuse me, officers! Can you help me? I've lost my little white dog!
 > recognised
+Yes, I'm Bonnie Parker.
+> recognised from:1933-05
 Yes, I'm Bonnie Parker. And I don't smoke cigars. That photograph was a joke.
 
 @buck

@@ -341,7 +341,7 @@ export default withCrew([
 // ------------------------------------------------------------------ 9. Joplin, the night of 5 December 1933
 { id:'sm_moonshine_lastcall', kind:'side', theme:'moonshine', title:'Last Call', date:'5 December 1933',
   giver:{name:'Ruby Lamar',preset:'waitress',location:'joplin_saloon',resident:'ruby_lamar'},
-  requires:{missions:['sm_moonshine_corn','sm_moonshine_hearse'],flags:{},afterDay:644,heatMax:2},
+  requires:{missions:['sm_moonshine_corn','sm_moonshine_hearse'],flags:{},afterDay:644,beforeDay:645,heatMax:2},
   blurb:'Prohibition ends today. Felix Drummond\'s whiskey business is finished, and he wants everybody in Joplin to pay their debts to him by midnight.',
   setup:{hour:17,weather:'snow',weapons:{shotgun:20,revolver:36}},
   stages:[

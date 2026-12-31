@@ -32,6 +32,8 @@ struct FBCPersonDress
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<TSoftObjectPtr<UAnimBankData>> CrowdAnims;
 	/** Material slots of skin that lies under these clothes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FName> HiddenSlots;
+	/** Years; decides how they stand and walk. 0: not known. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") float Age = 0.f;
 };
 
 /** One kind of person: bodies, clothes and movements. Filled by Content/Python/bc/ai.py. */
@@ -46,7 +48,7 @@ struct FBCPersonLook
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TArray<FBCPersonDress> Dresses;
 	/** Leave empty for the built-in blend of the clips below. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TSoftClassPtr<UAnimInstance> AnimClass;
-	/** idle walk run crouch crouch_walk aim_pistol aim_rifle reload cower hands_up sit drive talk look write carry phone wave down death */
+	/** idle walk run crouch crouch_walk aim_pistol aim_rifle reload cower hands_up sit drive talk look write carry phone wave down death; near the camera also walk_b walk_l walk_r run_b run_l run_r idle_2 idle_3 guard sit_talk */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") TMap<FName, TSoftObjectPtr<UAnimSequence>> Clips;
 	/** Share of the crowd in the city, small towns and countryside. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Look") FVector CrowdShare = FVector(1, 1, 1);

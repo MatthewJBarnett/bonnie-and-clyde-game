@@ -4619,7 +4619,8 @@
   "rumours": [
    {
     "about": "frank_hamer",
-    "text": "Frank Hamer bought a rifle from me. He used to be a Texas Ranger, and he's hunting somebody."
+    "text": "Frank Hamer bought a rifle from me. He used to be a Texas Ranger, and he's hunting somebody.",
+    "from": "1934-02"
    },
    {
     "about": "clem_yoder",

@@ -83,6 +83,6 @@ cards_big|The big game|50.00|3|game=poker stakes=50|A poker game with rich men a
 dice_corner|Against the wall|1.00|.2|game=dice|Bet on the dice.
 pool_table|Table, by the hour|.20|.5|focus=.2 rumour=.3|Play pool and listen to what the others are saying.
 union_box|The strike box|1.00|.1|opinion=3 sympathy=1|Give money to the miners on strike. It buys food for their families.
-radio_song|A song, for somebody|1.00|.2|message=1 focus=.1|Send a song over the radio to somebody you know. Frank Hamer listens too.
+radio_song|A song, for somebody|1.00|.2|message=1 focus=.1|Send a song over the radio to somebody you know. The police listen too.
 powder_deal|Mine powder, off the books|15.00|.5|gives=dynamite:10|Ten sticks of stolen dynamite.
 `);

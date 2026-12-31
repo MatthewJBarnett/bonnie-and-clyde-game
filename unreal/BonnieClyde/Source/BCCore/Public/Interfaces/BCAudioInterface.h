@@ -49,6 +49,20 @@ enum class EBCMixState : uint8
 	Count UMETA(Hidden)
 };
 
+/** A line of a mission, as the server has announced it to everybody who is part of it. */
+struct FBCStoryLine
+{
+	/** Null: a voice over the pictures, a letter that is read out, the radio. In the ears then, dry. */
+	AActor* Speaker = nullptr;
+	FName SpeakerId;
+	FString Text;
+	/** The server has given it the length of its recording. False: murmured, even if there is a recording, because others in this scene have none. */
+	bool bVoiced = false;
+	/** Seconds since it began, by the server's clock; negative: that long until it begins. */
+	float Into = 0.f;
+	float Seconds = 0.f;
+};
+
 /** The player at this machine. Null on a dedicated server: always test it. Nothing here is sent to anybody. */
 UCLASS(Abstract)
 class BCCORE_API UBCAudioServiceBase : public UTickableWorldSubsystem
@@ -74,6 +88,15 @@ public:
 
 	/** Somebody says a line: the recording when there is one, otherwise murmured speech of the right length. Moves the mouth. Returns the seconds it takes. */
 	virtual float Speak(AActor* Speaker, const FString& Line, FName SpeakerId = NAME_None) PURE_VIRTUAL(UBCAudioServiceBase::Speak, return 0.f;);
+
+	/** A line of the story. One at a time: it stops the one before, and bystanders do not murmur into a recording. */
+	virtual void SpeakStory(const FBCStoryLine& Line) PURE_VIRTUAL(UBCAudioServiceBase::SpeakStory, );
+	/** Skipped, failed, over: the voice stops at once. */
+	virtual void StopStory() PURE_VIRTUAL(UBCAudioServiceBase::StopStory, );
+	/** Loads the recordings of these lines in the background and lets go of the ones before. No mission: lets go of all. */
+	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines) PURE_VIRTUAL(UBCAudioServiceBase::PrepareStory, );
+	/** 0 to 1: how loud the recording is that this person speaks right now. Negative when none is playing: the mouth then goes by the letters. Cheap, and the same on every machine. */
+	virtual float GetVoiceLevel(const AActor* Speaker) const PURE_VIRTUAL(UBCAudioServiceBase::GetVoiceLevel, return -1.f;);
 
 	/**
 	 * Music that wins over everything else on this machine: title screen, minigames. None gives the choice back.

@@ -45,6 +45,8 @@ private:
 	void Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds);
 	void Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeconds, bool bNear);
 	void Face(ABCNPCCharacter& Me, float DeltaSeconds);
+	/** Out of sight of the camera the mouth is shut and the eyes are open. */
+	void RestFace();
 
 	uint32 Seed = 1;
 	int32 Draws = 0;

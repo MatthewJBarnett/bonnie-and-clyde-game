@@ -444,13 +444,11 @@ bool UBCWalletComponent::GetUIShop(const APlayerController* Player, FBCUIShop& O
 	Out.Id = Counter.Kind;
 	Out.Title = Counter.Title;
 	Out.Greeting = Counter.Speaker.IsEmpty() ? Counter.Line : FString::Printf(TEXT("%s: \"%s\""), *Counter.Speaker, *Counter.Line);
-	const ABCPlayerState* Me = GetPlayer();
-	Out.Footer = Me ? FString::Printf(TEXT("In your pockets: %s"), *BCEconomyTables::Money(Me->Money)) : FString();
 	const IBCLegendInterface* Legend = IBCLegendInterface::Get(this);
 	if (const FString Card = Legend ? Legend->GetSignText(static_cast<int32>(GetTypeHash(Counter.Title) & 0xFFFF)) : FString(); !Card.IsEmpty())
 	{
 		// What the shop thinks of the gang, on a card.
-		Out.Footer += FString::Printf(TEXT("      A card in the window: %s"), *Card);
+		Out.Footer = FString::Printf(TEXT("A card in the shop window says: %s"), *Card);
 	}
 	Out.Revision = Revision;
 	TArray<FName> Names;

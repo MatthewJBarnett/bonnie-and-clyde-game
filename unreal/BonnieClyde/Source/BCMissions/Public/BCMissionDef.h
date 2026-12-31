@@ -74,6 +74,9 @@ struct FBCLineDef
 	FName IfCast;
 	/** Left out while this one is there: nobody mourns a person to their face. */
 	FName UnlessCast;
+
+	/** Worked out when it is said: this line and all others of its scene are recorded. */
+	bool bVoiced = false;
 };
 
 /** What a choice, a stage or a reward changes in the world. */

@@ -82,6 +82,8 @@ public:
 	virtual void SetEncountersBlocked(FName Source, bool bBlocked) = 0;
 	/** Any machine: day of the calendar on which the next chapter opens, when it is only the date that is missing. INDEX_NONE: nothing to wait for. */
 	virtual int32 GetNextStoryDay() const { return INDEX_NONE; }
+	/** The chapters of 1930 and the very last one lie outside the calendar. While one of them is next, this is its date and the clock shows it. Else empty. */
+	virtual FString GetRememberedDate() const { return FString(); }
 	/** Everything a saved game needs, also the running mission at its last checkpoint. ImportSave ends what is running and continues from there. */
 	virtual FString ExportSave() const = 0;
 	virtual bool ImportSave(const FString& Json) = 0;

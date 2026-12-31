@@ -82,7 +82,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  // calendar
  const R=range(m.date),a=m.requires?.afterDay,b=m.requires?.beforeDay;
  if(m.kind==='side'){if(!R)warns.add('no date it can read: '+m.date);else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
-   if(b!=null&&b<=R[0])errs.add(`beforeDay ${b} is before its own date`);
+   if(b!=null&&b<R[0])errs.add(`beforeDay ${b} is before its own date`);
    if(R[1]<=48||R[0]>=108||a>=108);else errs.add('Bonnie is in Kaufman county jail from 19 April to 17 June 1932');
    for(const c of new Set([...(m.setup?.companions||[]),...spawns(m).filter(q=>FREE[q.preset]).map(q=>q.preset)]))if(FREE[c]&&!FREE[c].some(([x,y])=>R[1]>=x&&R[0]<=y))errs.add(`${c} cannot be here in ${m.date}`);
    for(const q of m.requires.missions||[]){const p=byId.get(q),r=range(p?.date);if(r&&r[0]>R[1])errs.add(`needs ${q}, which happens later (${p.date})`)}}}

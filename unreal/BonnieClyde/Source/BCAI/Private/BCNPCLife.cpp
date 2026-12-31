@@ -154,8 +154,8 @@ void FBCNPCLife::Look(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 		return;
 	}
 	const AActor* Whom = LookActor.Get();
-	const FVector Face = Whom ? Whom->GetActorLocation() + FVector(0.0, 0.0, Whom->IsA<APawn>() ? 62.0 : 40.0) : LookPlace;
-	const FVector Way = Me.GetActorTransform().InverseTransformVectorNoScale(Face - (Me.GetActorLocation() + FVector(0.0, 0.0, 66.0)));
+	const FVector There = Whom ? Whom->GetActorLocation() + FVector(0.0, 0.0, Whom->IsA<APawn>() ? 62.0 : 40.0) : LookPlace;
+	const FVector Way = Me.GetActorTransform().InverseTransformVectorNoScale(There - (Me.GetActorLocation() + FVector(0.0, 0.0, 66.0)));
 	const float Yaw = static_cast<float>(Way.Rotation().Yaw);
 	if (FMath::Abs(Yaw) > (Glance == EBCNPCGlance::Alarm ? 160.f : 115.f) || Way.SizeSquared() < 400.0)
 	{
@@ -342,6 +342,19 @@ void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 	}
 }
 
+void FBCNPCLife::RestFace()
+{
+	USkeletalMeshComponent* Skin = FaceMesh.Get();
+	for (int32 Index = 0; Index < LifeFaces; ++Index)
+	{
+		if (Skin && Told[Index] > 0.f && Index != LifeSmile && Index != LifeFrown)
+		{
+			Skin->SetMorphTarget(FName(LifeMorphs[Index]), 0.f);
+			Told[Index] = Shown[Index] = 0.f;
+		}
+	}
+}
+
 void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float DeltaSeconds, bool bNear, bool bFace)
 {
 	FBCNPCMotion Motion;
@@ -365,9 +378,10 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 		Motion.DartYaw = static_cast<float>(Dart.X);
 		Motion.DartPitch = static_cast<float>(Dart.Y);
 	}
-	else if (Mouth.IsSpeaking())
+	else
 	{
 		Mouth.Tick(DeltaSeconds, Habit.Phase);
+		RestFace();
 	}
 	Anim.SetHabit(Habit);
 	Anim.SetMotion(Motion);

@@ -234,6 +234,14 @@ bool UBCAIWorldComponent::OrderGang(APawn* Leader, EBCAIOrder Order, AActor* Tar
 	return Gang && Gang->GiveOrder(Leader, Order, Target, Position);
 }
 
+void UBCAIWorldComponent::NoticeVoice(AActor* Speaker, float Seconds)
+{
+	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
+	{
+		People->NoticeVoice(Speaker, Seconds);
+	}
+}
+
 void UBCAIWorldComponent::ReportStimulus(const FBCAIStimulus& Stimulus)
 {
 	if (UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>())

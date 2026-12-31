@@ -801,7 +801,7 @@ void UBCUISubsystem::PollPages()
 			if (MissionTold != Mission.Id)
 			{
 				MissionTold = Mission.Id;
-				ShowToast(TEXT("Work: ") + Mission.Title + TEXT(". Look at the notice page [") + GetKeyLabel(BCInput::Menu) + TEXT("]."), EBCUITone::Plain, TEXT("mission_side"), TEXT("offer"));
+				ShowToast(TEXT("Somebody has a job for you: ") + Mission.Title + TEXT(". Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Look at the new job."), EBCUITone::Plain, TEXT("mission_side"), TEXT("offer"));
 			}
 			return;
 		}
@@ -1325,7 +1325,7 @@ FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
 		{ EKeys::Gamepad_Special_Right, TEXT("Menu") }, { EKeys::Gamepad_Special_Left, TEXT("View") }, { EKeys::Gamepad_Left2D, TEXT("L") }, { EKeys::Gamepad_Right2D, TEXT("R") },
 		{ EKeys::LeftMouseButton, TEXT("Left click") }, { EKeys::RightMouseButton, TEXT("Right click") }, { EKeys::MiddleMouseButton, TEXT("Middle click") }, { EKeys::Mouse2D, TEXT("Mouse") },
 		{ EKeys::MouseScrollUp, TEXT("Wheel up") }, { EKeys::MouseScrollDown, TEXT("Wheel down") }, { EKeys::Escape, TEXT("Esc") }, { EKeys::SpaceBar, TEXT("Space") },
-		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::LeftAlt, TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps") },
+		{ EKeys::LeftShift, TEXT("Shift") }, { EKeys::LeftControl, TEXT("Ctrl") }, { EKeys::LeftAlt, TEXT("Alt") }, { EKeys::CapsLock, TEXT("Caps Lock") }, { EKeys::Tab, TEXT("Tab") }, { EKeys::BackSpace, TEXT("Backspace") }, { EKeys::PageUp, TEXT("Page up") }, { EKeys::PageDown, TEXT("Page down") },
 		{ EKeys::Up, TEXT("\u2191") }, { EKeys::Down, TEXT("\u2193") }, { EKeys::Left, TEXT("\u2190") }, { EKeys::Right, TEXT("\u2192") } };
 	if (const FString* Found = Short.Find(Key))
 	{
@@ -1391,8 +1391,8 @@ void UBCUISubsystem::OnPaper(const FBCEvent& Event)
 	TArray<FBCNewsStory> Stories;
 	Life->GetNews(NAME_None, 1, Stories);
 	const bool bLine = Stories.Num() > 0 && !Stories[0].Headline.IsEmpty();
-	ShowToast(bLine ? TEXT("The morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
-	ShowHint(TEXT("paper"), TEXT("{Menu}, then Newspaper, to read it. They print only what has reached them, right or wrong."), 8.f, false);
+	ShowToast(bLine ? TEXT("In the morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
+	ShowHint(TEXT("paper"), TEXT("Press {Menu} and choose Newspaper to read it. The newspapers only print what people have told them, so some of it is wrong."), 8.f, false);
 }
 
 void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
@@ -1793,7 +1793,7 @@ void UBCUISubsystem::GatherPrompt()
 			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
 			{
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = FString::Printf(TEXT("%s and %d more"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
+				More.Text = FString::Printf(TEXT("%s, or %d other things"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
 				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
 			}
 			else if (bList)
@@ -1805,7 +1805,7 @@ void UBCUISubsystem::GatherPrompt()
 				Prompt.bHold = Leading.Hold > 0.f;
 				Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = FString::Printf(TEXT("%d more"), Seen.Options.Num() - 1);
+				More.Text = Seen.Options.Num() == 2 ? Seen.Options[1].Label.ToString() : FString::Printf(TEXT("%d other things"), Seen.Options.Num() - 1);
 				More.bHold = Leading.Hold <= 0.f;
 			}
 			else
@@ -1976,6 +1976,35 @@ void UBCUISubsystem::GatherRoute()
 	}
 }
 
+void UBCUISubsystem::TellNewDate(int32 Day, const FString& Date, const FString& Remembered)
+{
+	const UWorld* World = GetPlayWorld();
+	if (DayWorld.Get() != World || !bTitleDone || !Hud.bPlaying)
+	{
+		// A world that has just opened, or a saved game: that is not time that has passed.
+		DayWorld = World;
+		DayShown = bTitleDone && Hud.bPlaying ? Day : INDEX_NONE;
+		RememberedShown = Remembered;
+		return;
+	}
+	const int32 Passed = DayShown == INDEX_NONE ? 0 : Day - DayShown;
+	const bool bNow = !RememberedShown.IsEmpty() && Remembered.IsEmpty();
+	if (Passed < 2 && !bNow)
+	{
+		DayShown = Day;
+		RememberedShown = Remembered;
+		return;
+	}
+	if (Curtain > 0.f || Hud.bHidden || Hud.TitleLife > 0.f || !Pages.IsEmpty())
+	{
+		// When there is nothing in front of it.
+		return;
+	}
+	DayShown = Day;
+	RememberedShown = Remembered;
+	ShowTitleCard(Date, bNow ? TEXT("Two years later") : Passed < 14 ? FString::Printf(TEXT("%d days later"), Passed) : Passed < 60 ? FString::Printf(TEXT("%d weeks later"), FMath::RoundToInt32(Passed / 7.f)) : FString::Printf(TEXT("%d months later"), FMath::RoundToInt32(Passed / 30.4f)), 4.5f);
+}
+
 void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 {
 	Hud.PlaceAge += DeltaTime;
@@ -1991,6 +2020,13 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 		const FDateTime Date = State->GetDate();
 		static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
+		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
+		const FString Remembered = Story ? Story->GetRememberedDate() : FString();
+		if (!Remembered.IsEmpty())
+		{
+			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Remembered, Date.GetHour(), Date.GetMinute() / 5 * 5);
+		}
+		TellNewDate(State->Day, FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()), Remembered);
 	}
 	if (!Map.IsValid() || !Hud.bPlaying)
 	{
@@ -2099,14 +2135,14 @@ void UBCUISubsystem::UpdateCrewNews()
 		{
 			if (!KnownCrew.Contains(Pair.Key))
 			{
-				ShowToast(Pair.Value + TEXT(" is here."), EBCUITone::Good, TEXT("person"), NAME_None);
+				ShowToast(Pair.Value + TEXT(" has joined the game."), EBCUITone::Good, TEXT("person"), NAME_None);
 			}
 		}
 		for (const TPair<int32, FString>& Pair : KnownCrew)
 		{
 			if (!Now.Contains(Pair.Key))
 			{
-				ShowToast(Pair.Value + TEXT(" has gone."), EBCUITone::Plain, TEXT("person"), NAME_None);
+				ShowToast(Pair.Value + TEXT(" has left the game."), EBCUITone::Plain, TEXT("person"), NAME_None);
 				SmoothPlaces.Remove(Pair.Key);
 			}
 		}

@@ -29,13 +29,13 @@ namespace
 	void ArrestRows(const UBCLawPlayerComponent& Mine, TArray<EBCArrestChoice>& Rows, TArray<FString>& Texts)
 	{
 		Rows.Add(EBCArrestChoice::GoQuietly);
-		Texts.Add(TEXT("Go quietly"));
+		Texts.Add(TEXT("Give up and go to jail"));
 		Rows.Add(EBCArrestChoice::TearLoose);
-		Texts.Add(TEXT("Tear loose"));
+		Texts.Add(TEXT("Break free and run"));
 		if (Mine.Prompt.BribePrice > 0)
 		{
 			Rows.Add(EBCArrestChoice::Bribe);
-			Texts.Add(FString::Printf(TEXT("Offer him %s"), *LawDollars(Mine.Prompt.BribePrice)));
+			Texts.Add(FString::Printf(TEXT("Offer a bribe of %s"), *LawDollars(Mine.Prompt.BribePrice)));
 		}
 	}
 
@@ -65,21 +65,21 @@ namespace
 		}
 		else if (Jail.Step == EBCBookStep::Cell)
 		{
-			Add(Jail.bPicking ? EBCJailChoice::StopPicking : EBCJailChoice::StartPicking, Jail.bPicking ? TEXT("Hands off the lock") : TEXT("Work on the lock"));
-			Add(EBCJailChoice::Talk, TEXT("Talk to the next cell"));
+			Add(Jail.bPicking ? EBCJailChoice::StopPicking : EBCJailChoice::StartPicking, Jail.bPicking ? TEXT("Stop picking the lock") : TEXT("Pick the lock of the cell"));
+			Add(EBCJailChoice::Talk, TEXT("Talk to the prisoner in the next cell"));
 			if (Jail.bOffer)
 			{
-				Add(EBCJailChoice::BuyBlade, TEXT("Buy the blade, $5"));
+				Add(EBCJailChoice::BuyBlade, TEXT("Buy the saw blade for $5"));
 			}
-			Add(EBCJailChoice::Window, Jail.bWindow ? TEXT("Down from the window") : TEXT("Up to the window"));
+			Add(EBCJailChoice::Window, Jail.bWindow ? TEXT("Climb down from the window") : TEXT("Climb up to the window"));
 			if (Jail.bWindow)
 			{
-				Add(EBCJailChoice::CallOut, TEXT("Call out, or pass a note"));
+				Add(EBCJailChoice::CallOut, TEXT("Call to a friend outside, or pass a note"));
 			}
-			Add(EBCJailChoice::BribeTurnkey, FString::Printf(TEXT("Slip the turnkey %s"), *LawDollars(Jail.TurnkeyPrice)));
+			Add(EBCJailChoice::BribeTurnkey, FString::Printf(TEXT("Bribe the jailer with %s"), *LawDollars(Jail.TurnkeyPrice)));
 		}
 		// The front door is always there for whoever can pay.
-		Add(EBCJailChoice::PayFine, FString::Printf(TEXT("Pay the fine, %s"), *LawDollars(Jail.Fine)));
+		Add(EBCJailChoice::PayFine, FString::Printf(TEXT("Pay the fine of %s and go free"), *LawDollars(Jail.Fine)));
 	}
 }
 
@@ -102,7 +102,7 @@ void UBCLawStateComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	{
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
 		Prompt.InputAction = TEXT("Sprint");
-		Prompt.Text = TEXT("He has hold of you. Run!");
+		Prompt.Text = TEXT("An officer is grabbing you. Run!");
 		Prompt.Progress = Mine->ArrestProgress / 100.f;
 		Prompt.bCrime = true;
 		Prompt.Priority = 40;
@@ -172,7 +172,7 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 		ArrestRows(*Mine, Rows, Out.Options);
 		Out.Id = ArrestQuestion;
 		Out.Speaker = Mine->Prompt.Officer;
-		Out.Question = TEXT("Hands behind your back. You are coming with me.");
+		Out.Question = TEXT("You are under arrest. Put your hands behind your back.");
 		Out.TimeLeft = FMath::Max(0.f, Mine->Prompt.Deadline - Now);
 		Out.Revision = Mine->Prompt.BribePrice;
 		return true;
@@ -193,9 +193,9 @@ bool UBCLawStateComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 			Out.Revision = 1000 + static_cast<int32>(Cell.Step);
 			return true;
 		}
-		Out.Speaker = Cell.bWindow ? TEXT("At the window") : TEXT("Behind bars");
-		Out.Question = Cell.Words + (Cell.Words.IsEmpty() ? TEXT("") : TEXT("  ")) + FString::Printf(TEXT("The lock: %d of %d pins. "), Cell.PinsSet, Cell.PinsTotal)
-			+ (Steps <= 5 ? TEXT("Footsteps in the corridor. Hands off!") : (Cell.bWatched ? TEXT("A friend keeps watch.") : TEXT("The corridor is quiet.")));
+		Out.Speaker = Cell.bWindow ? TEXT("At the window") : TEXT("In the cell");
+		Out.Question = Cell.Words + (Cell.Words.IsEmpty() ? TEXT("") : TEXT("  ")) + FString::Printf(TEXT("The lock: %d of %d pins are open. "), Cell.PinsSet, Cell.PinsTotal)
+			+ (Steps <= 5 ? TEXT("The jailer is coming. Stop picking the lock!") : (Cell.bWatched ? TEXT("A friend is keeping watch for you.") : TEXT("Nobody is near.")));
 		Out.Revision = static_cast<int32>(FCrc::StrCrc32(*Cell.Words) % 100000) * 64 + Cell.PinsSet * 8 + (Cell.bPicking ? 4 : 0) + (Steps <= 5 ? 2 : 0) + (Cell.bWatched ? 1 : 0);
 		return true;
 	}

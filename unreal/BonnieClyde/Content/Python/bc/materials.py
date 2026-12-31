@@ -36,7 +36,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
-                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1.)
+                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.),
                      # What a place does to everything that stands there: soot, bleaching, moss, drifts, and the colour of its dirt. ABCEnvironmentRig blends them.
                      Place=(0., 0., 0., 0.), PlaceGrime=(1., 1., 1., 1.))
@@ -423,7 +423,7 @@ def corners(g):
     return (box, low), (box, high)
 
 
-def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, touch=0., **defaults):
+def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, touch=0., rise=None, **defaults):
     """Age and weather on top of a finished surface. defaults: Macro Grime Streaks Dust Splash Porous Puddle.
     touch: centimetres in front of the surface where the next one is looked for, for dirt and shade in corners and at the ground; 0 costs nothing."""
     d = dict(dict(Macro=.5, Grime=.35, Streaks=.25, Dust=.1, Splash=0., Porous=.7, Puddle=0.), **defaults)
@@ -436,7 +436,7 @@ def weather(g, s, base, rough, metal, ao, normal, spec=None, trodden=None, touch
                   Sheltered=g.data('Sheltered'), Dirt=g.data('Dirt'), Soaked=g.data('Soaked'),
                   Wetness=g.world('Wetness'), Puddles=g.world('Puddles'), Rain=g.world('Rain'), WorldDust=g.world('Dust'), Time=g.node('Time'), SnowCover=g.world('SnowCover'),
                   Trodden=trodden if trodden is not None else g.scalar('Trodden', 0., 'Age'),
-                  Near=g.math('Multiply', nearest(g, s, touch), touch) if touch else g.constant(1000.), Reach=g.constant(touch), Contact=g.world('Contact'), WallAge=g.world('WallAge'), Place=g.world('Place'), PlaceGrime=g.world('PlaceGrime'))
+                  Near=g.math('Multiply', nearest(g, s, touch), touch) if touch else g.constant(1000.), Reach=g.constant(touch), Contact=g.world('Contact'), WallAge=g.world('WallAge'), Place=g.world('Place'), PlaceGrime=g.world('PlaceGrime'), Rise=rise or g.append(0., 0.), RoomWear=g.world('RoomWear'))
 
 
 def nearest(g, s, reach):
@@ -453,6 +453,12 @@ def box_space(g):
         out['L'] = g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS, local_origin=unreal.LocalPositionOrigin.INSTANCE)
         g.params['box space'] = out
     return g.params['box space']
+
+
+def rise_in_box(g):
+    """How high above the lower edge of its box a point lies, and how high the box is, in centimetres. A partition is one box from floor to ceiling."""
+    k = box_space(g)
+    return g.code('Rise', L=k['L'], AZ=k['AZ'], Boxed=g.switch('BoxEdges', 1., 0.))
 
 
 def instance_number(g, index):
@@ -594,7 +600,7 @@ def layered(name, kind, weights, defaults, puddle):
         color_, bent, rough = g.switch('BoxEdges', e, color_), g.switch('BoxEdges', (e, 'OutN'), bent), g.switch('BoxEdges', (e, 'OutRough'), rough)
     # The weather code works in tangent space. A normal in world space goes there and comes back.
     to_tangent = g.one('Transform', bent, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_TANGENT)
-    w = weather(g, s, color_, rough, metal, ao, to_tangent, trodden=trodden, touch=60. if name == 'Layered' else 0., Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
+    w = weather(g, s, color_, rough, metal, ao, to_tangent, trodden=trodden, touch=60. if name == 'Layered' else 0., rise=rise_in_box(g) if name == 'Layered' else None, Grime=.05, Streaks=0., Dust=0., Macro=.8, Porous=.9, Puddle=puddle)
     back = g.one('Transform', (w, 'OutN'), transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_TANGENT, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     slab = g.substrate('SlabBSDF', DiffuseAlbedo=w, F0=(w, 'OutF0'), Roughness=(w, 'OutRough'), Normal=back)
     g.finish(slab, ao=(w, 'OutAO'), usage=('NANITE', 'INSTANCED_STATIC_MESHES', 'SPLINE_MESH'))

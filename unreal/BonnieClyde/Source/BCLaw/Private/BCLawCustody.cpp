@@ -87,7 +87,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	}
 	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("You have led us a dance. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
-	Law.Say(FString(), Law.GetWorld()->GetGameState() && Law.GetWorld()->GetGameState()->PlayerArray.Num() > 1 ? TEXT("In handcuffs. A friend could still pull you loose.") : TEXT("In handcuffs. Talk, pay, or tear loose."), Outlaw.Id);
+	Law.Say(FString(), Law.GetWorld()->GetGameState() && Law.GetWorld()->GetGameState()->PlayerArray.Num() > 1 ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
 }
 
 void FBCLawCustody::Release(FBCOutlaw& Outlaw)
@@ -384,7 +384,7 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
 	Outlaw.Memory.Remove(Outlaw.Region);
 	Law.Courts().Spread(Outlaw.Id, TEXT("arrest"), 0.05f, 0.4f + Stars * 0.2f, Outlaw.LastSeen);
 	Law.Raise(TEXT("BC.Event.Law.Jailed"), Outlaw.GetPawn(), nullptr, Outlaw.LastSeen, Outlaw.Id, Outlaw.SentenceLeft);
-	Law.Say(TEXT("Turnkey"), FString::Printf(TEXT("%s brought you in. The judge sits in the morning."), *Officer), Outlaw.Id);
+	Law.Say(TEXT("Jailer"), FString::Printf(TEXT("%s arrested you, so you stay in this cell until your time is over. If you pay the fine, you can go at once."), *Officer), Outlaw.Id);
 	PutInCell(Outlaw);
 }
 
@@ -406,7 +406,7 @@ void FBCLawCustody::PutInCell(FBCOutlaw& Outlaw)
 	if (!FindCell(Outlaw))
 	{
 		// No jail stands here: a night on a bench and the bill.
-		WalkOut(Outlaw, false, TEXT("No cell free tonight. Pay at the desk next time."));
+		WalkOut(Outlaw, false, TEXT("There is no free cell here, so we are letting you go."));
 		return;
 	}
 	if (UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld()))

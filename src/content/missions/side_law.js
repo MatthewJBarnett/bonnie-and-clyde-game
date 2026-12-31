@@ -923,7 +923,7 @@ const everybody={
  rewards:{money:40,sympathy:7,fame:6,items:{salve:3,bandage:2},unlock:{flags:{law_everybody_done:true}}},
  medals:[medal('house','Finish in under 19 minutes','time<1140'),medal('bang','Kill nobody','noKills'),medal('smooth','Keep the car above 70%','vehicleHealth>70')],
  news:{headline:'BONNIE PARKER ARRESTED NINE TIMES',body:'Bonnie Parker was seized last night in Dallas, Joplin, Gibsland, Boise City and other towns, in several cases at the same moment. All nine women were wearing berets. None of them was Bonnie Parker.'},
- epilogue:'Bonnie limped for the rest of her life. When she could not walk, Clyde carried her.'};
+ epilogue:'Bonnie can walk only a few steps now. When she cannot walk, Clyde carries her.'};
 
 // 7. A picture company is filming their capture. Bonnie auditions for Bonnie, and does not get the part.
 const picture={
@@ -1580,7 +1580,7 @@ const line={
 // 11. Hamer has a map. He has left the door on the latch.
 const pins={
  ...side('pins','Room Nine','Red Crown Tourist Court, late April 1934',783,giver('Slim Dawkins','man_town','platte_store','slim_dawkins'),
-  'A quiet man has taken the cabin at the Red Crown where Buck was shot. It is Frank Hamer, the former Ranger who is hunting Bonnie and Clyde. On his wall is a map of their hiding places.',{missions:['sm_law_line','st_22_red_crown','st_28_the_quiet_man']}),
+  'A quiet man has taken the cabin at the Red Crown where Buck was shot. It is Frank Hamer, the former Ranger who is hunting Bonnie and Clyde. On his wall is a map of their hiding places.',{missions:['sm_law_line','st_22_red_crown','st_28_the_quiet_man'],beforeDay:795}),
  setup:{hour:19.2,weather:'fog'},
  stages:[
   talk('slim_dawkins',`slim_dawkins: Frank Hamer is in town. The state of Texas has hired him to catch you, and he's been here for three days.

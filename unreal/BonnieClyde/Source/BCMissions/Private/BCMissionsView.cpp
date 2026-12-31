@@ -145,6 +145,36 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 		return;
 	}
 	LocalOffer = NAME_None;
+	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
+	{
+		TArray<FString> Lines;
+		if (Run->Phase == EBCRunPhase::Over)
+		{
+			Audio->StopStory();
+			Audio->PrepareStory(NAME_None, Lines);
+		}
+		else
+		{
+			// All that may be said in this mission, and nothing of the others.
+			const auto Take = [&Lines](const TArray<FBCLineDef>& Some)
+			{
+				for (const FBCLineDef& Line : Some)
+				{
+					Lines.Add(Line.Text);
+				}
+			};
+			for (const FBCStageDef& Stage : Def->Stages)
+			{
+				Take(Stage.Say);
+				Take(Stage.Lines);
+				for (const FBCShotDef& Shot : Stage.Shots)
+				{
+					Take(Shot.Lines);
+				}
+			}
+			Audio->PrepareStory(Def->Id, Lines);
+		}
+	}
 	switch (Run->Phase)
 	{
 	case EBCRunPhase::Playing:
@@ -200,6 +230,10 @@ void UBCMissionsComponent::OnRunSpeech(ABCMissionRun* Run)
 		{
 			UI->ClearSubtitles();
 		}
+		if (UBCAudioServiceBase* Audio = Speech.Serial != 0 ? UBCAudioServiceBase::Get(this) : nullptr)
+		{
+			Audio->StopStory();
+		}
 		return;
 	}
 	const float Left = Speech.Start + Speech.Duration - Run->GetServerTime();
@@ -210,12 +244,19 @@ void UBCMissionsComponent::OnRunSpeech(ABCMissionRun* Run)
 	}
 	if (UI)
 	{
-		UI->ShowSubtitle(Speech.Name, Speech.Text, FMath::Min(Left, Speech.Duration), Speech.Actor);
+		UI->ShowSubtitle(Speech.Name, Speech.Text, FMath::Min(Left, Speech.Duration + 0.5f), Speech.Actor);
 	}
 	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
 	{
 		// With the words, so that a recording can be found; it also moves the mouth.
-		Audio->Speak(Speech.Actor, Speech.Text, Speech.Speaker);
+		FBCStoryLine Line;
+		Line.Speaker = Speech.Actor;
+		Line.SpeakerId = Speech.Speaker;
+		Line.Text = Speech.Text;
+		Line.bVoiced = Speech.bVoiced;
+		Line.Seconds = Speech.Duration;
+		Line.Into = Speech.Duration - Left;
+		Audio->SpeakStory(Line);
 	}
 	else
 	{
@@ -327,11 +368,12 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 FString UBCMissionsComponent::DateOf(const FBCMissionDef& Def) const
 {
 	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
-	if (!State || Def.bQuiet || !BCTestMap::IsTownGame(GetWorld()))
+	if (!State || Def.bQuiet || Def.bStory)
 	{
 		return Def.Date;
 	}
-	// The small game begins on 29 May 1933, whatever month a job was written for: one card with another date and nobody knows when this is.
+	// Side jobs can be taken long after the month they were written for, and the small game begins on 29 May 1933. One card with another date, and nobody knows when this is:
+	// so a job is dated on the day it is done. A chapter keeps the date of history.
 	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->Day);
 	return FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
@@ -463,7 +505,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		Entry.Kind = Def->bStory ? EBCUIJournalKind::Story : EBCUIJournalKind::Side;
 		Entry.State = bActive ? EBCUIJournalState::Active : (Record ? EBCUIJournalState::Done : EBCUIJournalState::Open);
 		Entry.Title = Def->Title;
-		Entry.Date = Record && BCTestMap::IsTownGame(GetWorld()) ? FString() : DateOf(*Def);
+		Entry.Date = bEarly || Def->bStory ? Def->Date : Record ? FString() : DateOf(*Def);
 		Entry.Body = Def->Blurb;
 		if (bEarly)
 		{
@@ -654,7 +696,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		{
 			Out.Id = OtherDef->Id;
 			Out.Title = OtherDef->Title;
-			Out.Date = OtherDef->Date;
+			Out.Date = DateOf(*OtherDef);
 			Out.Giver = Other->Leader ? Other->Leader->GetPlayerName() : FString();
 			Out.Text = TEXT("Your friends are in the middle of this. There is room for one more.");
 			Out.Revision = Other->Serial;

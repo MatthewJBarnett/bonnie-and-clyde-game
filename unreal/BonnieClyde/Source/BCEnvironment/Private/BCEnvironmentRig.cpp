@@ -729,7 +729,7 @@ void ABCEnvironmentRig::DrawFog(const FScene& Scene)
 	const double Rest = FMath::Max(0.0, BCClimate::Extinction(Air) - Mists) + PlaceNow.Haze;
 	// Over dry ground, by day more than by night, with wind and on the plains more: a tenth of the light is gone after 250 m, a quarter at the far end of a street.
 	const double GroundDust = 0.0005 * FMath::Clamp(static_cast<double>(CVarGroundDust.GetValueOnGameThread()), 0.0, 4.0) * FMath::Square(FMath::Clamp(1.0 - Scene.Wet - Scene.Snow, 0.0, 1.0)) * (1.0 - Mist)
-		* (0.35 + 0.65 * Smooth(-4.0, 8.0, Scene.Sky.SunAltitude)) * (0.7 + FMath::Min(1.0, Air[EBCAir::Wind] / 14.0) + 0.6 * Scene.Weather.Plains) * PlaceNow.GroundDust;
+		* (0.55 + 0.45 * Smooth(-4.0, 8.0, Scene.Sky.SunAltitude)) * (0.7 + FMath::Min(1.0, Air[EBCAir::Wind] / 14.0) + 0.6 * Scene.Weather.Plains) * PlaceNow.GroundDust;
 
 	Fog->SetWorldLocation(FVector(0.0, 0.0, GroundLevel));
 	Fog->SetFogDensity(static_cast<float>(Rest / FogUnit));
@@ -787,7 +787,7 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 	Settings.bOverride_AutoExposureMinBrightness = true;
 	// Under soil or a thunderhead the eye may open further than in a cellar: whatever the light is, one has to see the road.
 	const float Gloom = static_cast<float>(FMath::Clamp(FMath::Max(Air[EBCAir::Dust], Air[EBCAir::Storm] * Air[EBCAir::Rain]), 0.0, 1.0));
-	Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(4.2f, 0.f, Gloom), static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
+	Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(3.2f, 0.f, Gloom), static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
 	Settings.bOverride_AutoExposureMaxBrightness = true;
 	// Lamps at night reach EV 7, a lit shop window 8.
 	// By day the limit is what a light meter held in the sun says: the engine puts 0.18 * 2^EV on middle grey, a grey card in the sun shows 0.18 * Lux / pi, so EV = log2(Lux / pi),

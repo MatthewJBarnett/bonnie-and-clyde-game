@@ -145,7 +145,7 @@ const generalDelivery={
  ],
  rewards:{money:0,sympathy:6,fame:0,items:{camera_film:1,bandage:1}},
  medals:[{id:'gentle',text:'Harm no one',test:'noKills'},{id:'start',text:'Reach Luther without frightening him',test:'stealth'},{id:'supper',text:'Finish within sixteen minutes',test:'time<960'}],
- epilogue:'Luther Bell lives with Cora again, and most evenings he plays his bugle. Congress paid the veterans their bonus in 1936.'};
+ epilogue:'Luther Bell lives with Cora again, and most evenings he plays his bugle.'};
 
 const breadline={
  ...base('breadline','Two Cups of Flour','breadlines',{name:'Pastor Eli Greer',preset:'preacher',location:'west_dallas_church',resident:'eli_greer'},
@@ -551,7 +551,7 @@ const visiting={
 
 const masks={
  ...base('masks','Masks on Swiss Avenue','families',{name:'Nell Ortega',preset:'woman_town',location:'west_dallas_store',resident:'nell_ortega'},
-  'Nell Ortega\'s credit book is gone, and a rich man is using it to collect debts from every family in West Dallas. Tonight he is giving a costume party.',{heatMax:2}),
+  'Nell Ortega\'s credit book is gone, and a rich man is using it to collect debts from every family in West Dallas. Tonight he is giving a costume party.',{beforeDay:609,heatMax:2}),
  setup:{hour:19.5,weather:'clear'},
  stages:[
   talk('nell_ortega',[
@@ -851,7 +851,7 @@ const cellar={
 
 const widow={
  ...base('widow','The Deputy\'s Widow','families',{name:'Emma Parker',preset:'woman_town',location:'parker_house',resident:'emma_parker'},
-  'It is Mother\'s Day. Emma Parker asks Bonnie to visit the widow of a deputy who was killed in January, the night the gang escaped from West Dallas.',{missions:['st_12_red_lamp'],heatMax:1}),
+  'It is Mother\'s Day. Emma Parker asks Bonnie to visit the widow of a deputy who was killed in January, the night the gang escaped from West Dallas.',{missions:['st_12_red_lamp'],beforeDay:439,heatMax:1}),
  setup:{hour:10,weather:'clear'},
  stages:[
   talk('emma_parker',[
@@ -938,7 +938,7 @@ const widow={
  ],
  rewards:{money:0,sympathy:5,fame:0,items:{pie:1}},
  medals:[{id:'nobody',text:'Kill no one',test:'noKills'}],
- epilogue:'On 23 May 1934 Lottie Oakes was the operator who connected the call from Louisiana. She did her work, and then she asked for the rest of the day off.'};
+ epilogue:'Lottie Oakes went back to work at the telephone exchange on Monday.'};
 
 // Which crews may play, Bonnie's limp after the burn, and what other crews read. See "Any crew" in docs/ARCHITECTURE.md.
 export default withCrew([generalDelivery,breadline,houseLeft,dustCard,strike,visiting,masks,burial,hooverville,cellar,widow],{

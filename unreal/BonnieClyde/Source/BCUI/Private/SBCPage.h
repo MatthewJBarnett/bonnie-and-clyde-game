@@ -103,9 +103,10 @@ protected:
 	/** Key is the button's name on this page: the focus finds it again after a rebuild. */
 	TSharedRef<SWidget> Button(FName Key, const TSharedRef<SWidget>& Content, TFunction<void()> Press, bool bEnabled = true, EBCButton Look = EBCButton::Line, TFunction<void()> Lit = nullptr, bool bOn = false);
 	TSharedRef<SWidget> TextButton(FName Key, const FString& Label, TFunction<void()> Press, bool bEnabled = true, EBCButton Look = EBCButton::Block, float Size = 15.f);
-	TSharedRef<SWidget> KeyHint(FName InputAction, const FString& Label) const;
+	/** Key and what it does. Back, next and previous can be clicked as well. */
+	TSharedRef<SWidget> KeyHint(FName InputAction, const FString& Label);
 	TSharedRef<SWidget> Tabs(const TArray<FString>& Names, int32 Now, TFunction<void(int32)> Pick);
-	/** A sheet of paper in the middle of a darkened world. Footer may be the null widget. */
+	/** A sheet of paper in the middle of a darkened world, made smaller where the screen has no room for it. Footer may be the null widget. */
 	TSharedRef<SWidget> Sheet(float Width, float Height, const FString& Title, const FString& Sub, const TSharedRef<SWidget>& Body, const TSharedRef<SWidget>& Footer, FName PaperName = TEXT("sheet")) const;
 	static TSharedRef<SScrollBox> Scroll();
 	/** Which button gets the focus when the page opens. */

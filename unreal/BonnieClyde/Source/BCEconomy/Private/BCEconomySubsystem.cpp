@@ -843,7 +843,7 @@ void UBCEconomySubsystem::OnRespawned(const FBCEvent& Event)
 	const int64 Bill = FMath::Min<int64>(static_cast<int64>(Player->Money * Settings.DoctorShare), Settings.DoctorMost);
 	if (Bill > 0 && Player->AddMoney(-Bill))
 	{
-		Wallet->SendReceipt(TEXT("doctor"), true, FString::Printf(TEXT("The doctor took %s and asked nothing"), *BCEconomyTables::Money(Bill)), -Bill);
+		Wallet->SendReceipt(TEXT("doctor"), true, FString::Printf(TEXT("A doctor saved your life. It cost you %s"), *BCEconomyTables::Money(Bill)), -Bill);
 	}
 }
 

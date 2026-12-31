@@ -205,7 +205,7 @@ export default withCrew([
    {id:'charts',text:'Let him keep the money, but take his maps to Clem as a warning',goto:'charts',effects:{sympathy:1,flags:{dust_rain_refund:false,dust_rain_charts:true,dust_rain_split:false}}},
    {id:'split',text:'Split the money with him',goto:'split',effects:{money:100,sympathy:-4,flags:{dust_rain_refund:false,dust_rain_charts:false,dust_rain_split:true}}}]},
   {type:'label',name:'refund'},talk(['vane','Here\'s the money. Tell the farmers that I\'m sorry. And tell Mr. Yoder that he should sell his land and leave, if he can.']),{type:'jump',to:'rain'},
-  {type:'label',name:'charts'},talk(['vane','Take the maps. Nobody has ever wanted them before. If it stays dry, I think that the worst storms will come in the spring of 1934. Tell Mr. Yoder to get ready for them.']),{type:'jump',to:'rain'},
+  {type:'label',name:'charts'},talk(['vane','Take the maps. Nobody has ever wanted them before. If it stays dry, I think that the worst storms will come next spring, or the spring after that. Tell Mr. Yoder to get ready for them.']),{type:'jump',to:'rain'},
   {type:'label',name:'split'},talk(['vane','Here\'s your hundred dollars. I\'ll keep the other hundred.'],['bonnie',"Clem trusted us, and we've helped to cheat him.",{any:true,blanche:"Clem trusted us, and we've helped to cheat him. I'm going to pray about it."}],['vane','Then you shouldn\'t tell him.']),
   {type:'label',name:'rain'},
   {type:'goto',at:'boise_store',radius:8,objective:'Go back and tell Clem',checkpoint:true},
@@ -216,7 +216,7 @@ export default withCrew([
   ...when('dust_rain_missed','rm',[talk(['clem','We didn\'t catch much of it. But the fields are wet, and that\'s something.'])],[talk(['clem','We caught eleven gallons. Hattie hasn\'t been able to wash her hair since May. She\'ll be happy.'])]),
   {type:'photograph',at:'boise_city',objective:'Take a picture of the rain',say:[['clem','It only lasted four minutes. But the Weather Bureau said that there\'d be none for thirty days.']]},
   ...when('dust_rain_refund','rf',[talk(['clem','We got rain, and you brought our money back too. Thank you. I\'ll give everybody back what they paid.'])],
-   when('dust_rain_charts','rc',[talk(['clem','So this says that there may be big dust storms in the spring of 1934. I hope that he\'s wrong. But I\'ll keep the maps, and I\'ll store some lamp oil and water, just in case.'])],[talk(['clem','It rained for four minutes, and it cost us two hundred dollars. Did you find the Professor? Does he still have our money?'],['clyde','No, Clem. He got away.',{any:true,ma_barker:'No, Clem. He got away. Now come inside and eat something.'}])]))],
+   when('dust_rain_charts','rc',[talk(['clem','So this says that there may be big dust storms next spring, or the spring after that. I hope that he\'s wrong. But I\'ll keep the maps, and I\'ll store some lamp oil and water, just in case.'])],[talk(['clem','It rained for four minutes, and it cost us two hundred dollars. Did you find the Professor? Does he still have our money?'],['clyde','No, Clem. He got away.',{any:true,ma_barker:'No, Clem. He got away. Now come inside and eat something.'}])]))],
  rewards:{money:25,sympathy:4,fame:1,items:{road_map:1},unlock:{flags:{dust_rainmaker:true}}},
  medals:[{id:'eight_for_eight',text:'Shoot with better than 60% accuracy',test:'accuracy>60'},{id:'pluviculturist',text:'Finish in under 12 minutes',test:'time<720'},{id:'dry_run',text:'Take no damage',test:'noDamage'}],
  news:{headline:'IT RAINED',body:'Boise City, Okla. It rained here on Thursday for four minutes, beginning at ten past six. It was the first rain in a hundred and nine days. Most of the town stood in the street to feel it.'}},
@@ -277,7 +277,7 @@ export default withCrew([
 //------------------------------------------------------------------ 5 ---
 {id:'sm_dustbowl_crane',title:'The Man from Washington',kind:'side',theme:'dustbowl',date:'8 March 1933. The Bank Holiday',
  giver:{name:'Opal Reeves',preset:'woman_town',location:'dallas_paper',resident:'opal_reeves'},
- requires:{missions:['sm_dustbowl_pike'],heatMax:1,afterDay:372},
+ requires:{missions:['sm_dustbowl_pike'],heatMax:1,afterDay:372,beforeDay:377},
  blurb:'The government has closed every bank in America until an examiner has checked its books. Silas Crane is waiting for his examiner, and he does not know what the man looks like.',
  setup:{hour:8,weather:'clear'},
  stages:[
@@ -636,7 +636,7 @@ export default withCrew([
 //----------------------------------------------------------------- 11 ---
 {id:'sm_dustbowl_sky',title:'The Day the Sky Went East',kind:'side',theme:'dustbowl',date:'9 May 1934. Boise City, Oklahoma',
  giver:{name:'June Hadley',preset:'doctor',location:'relief_camp',resident:'june_hadley'},
- requires:{heatMax:2,afterDay:796},
+ requires:{heatMax:2,afterDay:798,beforeDay:801},
  blurb:'The biggest dust storm so far is coming to Boise City. The whole town has to get into the church cellar.',
  setup:{hour:12,weather:'heat',weapons:{revolver:24}},
  stages:[

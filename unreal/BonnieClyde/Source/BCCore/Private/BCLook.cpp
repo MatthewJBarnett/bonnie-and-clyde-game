@@ -888,7 +888,7 @@ namespace BCLook
 		UMaterialParameterCollection* Values = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Generated/Materials/MPC_BC_World.MPC_BC_World"));
 		if (!World || !Values || Arguments.Num() < 2)
 		{
-			UE_LOG(LogBC, Warning, TEXT("BC.Look.Set <name> <value>, for example BC.Look.Set Contact 0. Names: Contact, WallAge, Pores, LeafHue, Panes, Blinds."));
+			UE_LOG(LogBC, Warning, TEXT("BC.Look.Set <name> <value>, for example BC.Look.Set Contact 0. Names: Contact, WallAge, Pores, LeafHue, Panes, Blinds, RoomWear."));
 			return;
 		}
 		const float Value = FCString::Atof(*Arguments[1]);
@@ -897,7 +897,7 @@ namespace BCLook
 		UE_LOG(LogBC, Display, TEXT("BC.Look.Set: %s %s %.3f"), *Arguments[0], bKnown ? TEXT("is now") : TEXT("is not a value of MPC_BC_World; not set to"), Value);
 	}
 
-	FAutoConsoleCommandWithWorldAndArgs SetCommand(TEXT("BC.Look.Set"), TEXT("BC.Look.Set <name> <value>: one ingredient of the materials, 1 on, 0 off: Contact (dirt and shade where things meet), WallAge, Pores, LeafHue, Panes (mirror of windows), Blinds."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Set));
+	FAutoConsoleCommandWithWorldAndArgs SetCommand(TEXT("BC.Look.Set"), TEXT("BC.Look.Set <name> <value>: one ingredient of the materials, 1 on, 0 off: Contact (dirt and shade where things meet), WallAge, Pores, LeafHue, Panes (mirror of windows), Blinds, RoomWear."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Set));
 	FAutoConsoleCommand LookCommand(TEXT("BC.Look"), TEXT("BC.Look <round> <parts of view names, none for all> <quit>: photographs the fixed views of Content/Data/Look/views.json into docs/unreal/shots/look/<round>. About 20 seconds each."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 	FAutoConsoleCommand StopCommand(TEXT("BC.Look.Stop"), TEXT("BC.Look.Stop: ends early and keeps the pictures that were taken."), FConsoleCommandDelegate::CreateStatic(&Stop));
 }

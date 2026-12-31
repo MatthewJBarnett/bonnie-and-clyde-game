@@ -105,6 +105,7 @@ public:
 	bool IsMissionHour(const FBCMissionDef& Def) const;
 	void AnswerWait(APlayerState* Player, int32 Serial, bool bAgree);
 	virtual int32 GetNextStoryDay() const override;
+	virtual FString GetRememberedDate() const override;
 
 	// ---- Local
 	void ShowOffer(FName Id) { LocalOffer = Id; }

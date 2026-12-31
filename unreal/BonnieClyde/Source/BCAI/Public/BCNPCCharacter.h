@@ -4,11 +4,13 @@
 #include "GameFramework/Character.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Templates/PimplPtr.h"
 #include "BCNPCCharacter.generated.h"
 
 class ABCNPCController;
 class UAnimSequence;
 class UBCBrainComponent;
+struct FBCNPCLife;
 class UBCNPCAnimInstance;
 class UNavigationInvokerComponent;
 class UStaticMeshComponent;
@@ -82,6 +84,10 @@ public:
 	void SetBehavior(EBCAIBehavior NewBehavior);
 	void SetHeldBy(APawn* Holder);
 	APawn* GetHeldBy() const { return HeldBy; }
+	/** Any machine. Something worth a look, or a start: see BCNPCLife.h. Nothing happens to people too far from the camera to be seen well. */
+	void NoticeVoice(AActor* Speaker, float Seconds);
+	void NoticeBang(const FVector& Where, float Strength);
+	const TArray<TObjectPtr<USkeletalMeshComponent>>& GetClothes() const { return Clothes; }
 	/** Server. Seconds since the behaviour last changed. */
 	float GetBehaviorAge() const;
 	void SetAimingPose(bool bInAiming);
@@ -104,6 +110,7 @@ public:
 	virtual bool DoAction(FName Action, APawn* By) override;
 	virtual void Say(const FString& Line) override;
 	virtual FString GetLastLine() const override { return Speech.Line; }
+	virtual void SpeakLine(const FString& Line, float Seconds) override;
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
 
 	// ---- IBCAITarget
@@ -163,6 +170,8 @@ private:
 	void UpdateAnimation(float DeltaSeconds);
 	void UpdateMoveRate();
 	UAnimSequence* FindClip(FName Clip) const;
+	/** The clip for this way of going, with the ground speed it was made for and how far its way lies from the front. */
+	UAnimSequence* ChooseGait(float Speed, float Direction, float& OutSpeed, float& OutTurned) const;
 	void StartRagdoll();
 	void MarkTaken(uint8 Bits);
 	bool MayAct(const APawn* By) const;
@@ -172,6 +181,13 @@ private:
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequence>> Clips;
 	/** Head, hair, coat, hat: they follow the pose of the body. */
 	UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> Clothes;
+	/** Looks, blinking, lips, ways to wait. TPimplPtr, because this header knows only the name. */
+	TPimplPtr<FBCNPCLife> Life;
+	/** Close enough to the camera for the small things, and for the face. */
+	bool bSeenNear = false;
+	bool bSeenFace = false;
+	/** Ahead, right, back, left. */
+	int32 GaitSide = 0;
 
 	UPROPERTY(Transient) FBCAISpawn Spawned;
 	bool bFemale = false;

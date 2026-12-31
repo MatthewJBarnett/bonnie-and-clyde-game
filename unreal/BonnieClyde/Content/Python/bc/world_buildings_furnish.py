@@ -279,7 +279,15 @@ class Furnisher:
         nx, ny = max(1, round(d / size)), max(1, round(w / size))
         for i in range(nx):
             for j in range(ny):
+                before = len(self.lights)
                 self.lamp(name, self.x0 + d * (i + 0.5) / nx, self.y0 + w * (j + 0.5) / ny)
+                if nx * ny > 1:
+                    # Old bulbs are black inside, new ones bright, and one in nine is dead: a room of equal lamps looks like an office of today. From the place, not from
+                    # self.rnd, or every chair after it would stand elsewhere.
+                    for l in self.lights[before:]:
+                        age = abs(math.sin(l['x'] * 12.9898 + l['y'] * 78.233 + self.room.h * 3.7) * 43758.5453) % 1.0
+                        l['lm'] = round(l['lm'] * (0.04 if age < 0.11 and nx * ny > 3 else 0.55 + 0.55 * age))
+                        l['k'] = round(l['k'] - 160 * (1 - age))
 
     # --- walk test -----------------------------------------------------------------------------------------------------
     def walkable(self):

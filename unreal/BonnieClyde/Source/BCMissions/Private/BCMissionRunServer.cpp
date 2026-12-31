@@ -8,6 +8,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCTestMap.h"
+#include "BCVoiceLines.h"
 #include "BCLog.h"
 #include "BCMissionCrew.h"
 #include "BCMissionProp.h"
@@ -352,7 +353,8 @@ void ABCMissionRun::OpenStage(int32 Index)
 	}
 	if (Stage.Type == EBCStageType::Cutscene || Stage.Type == EBCStageType::Dialogue)
 	{
-		StopSpeech();
+		// What was still to be said is out of date. The sentence of the moment is finished first: TickScene and the queue wait for it.
+		Queue.Reset();
 	}
 	else if (!Stage.SpeaksAfterwards())
 	{
@@ -2327,8 +2329,30 @@ void ABCMissionRun::LockViewers(bool bOn)
 
 // ---------------------------------------------------------------- speech
 
-float ABCMissionRun::LineSeconds(const FString& Text) const
+/** Voices for all of a scene or for none of it: a murmur between two real voices is stranger than a scene that only murmurs. */
+static void BCMarkVoiced(TArray<TArray<FBCLineDef>>& Parts)
 {
+	bool bAll = true;
+	for (const TArray<FBCLineDef>& Part : Parts)
+	{
+		bAll &= !Part.ContainsByPredicate([](const FBCLineDef& Line) { return !BCVoiceLines::Find(Line.Text); });
+	}
+	for (TArray<FBCLineDef>& Part : Parts)
+	{
+		for (FBCLineDef& Line : Part)
+		{
+			Line.bVoiced = bAll;
+		}
+	}
+}
+
+float ABCMissionRun::LineSeconds(const FBCLineDef& Line) const
+{
+	if (const FBCVoiceLine* Voice = Line.bVoiced ? BCVoiceLines::Find(Line.Text) : nullptr)
+	{
+		return Voice->Seconds;
+	}
+	const FString& Text = Line.Text;
 	const UBCMissionSettings& Settings = UBCMissionSettings::Get();
 	return FMath::Clamp(0.8f + Text.Len() * Settings.LetterSeconds, Settings.LineMin, Settings.LineMax);
 }
@@ -2377,19 +2401,36 @@ FString ABCMissionRun::SpeakerName(FName Speaker) const
 
 void ABCMissionRun::QueueLines(const TArray<FBCLineDef>& Lines)
 {
+	TArray<TArray<FBCLineDef>> Said;
+	ResolveLines(Lines, Said.AddDefaulted_GetRef());
+	BCMarkVoiced(Said);
+	Queue.Append(MoveTemp(Said[0]));
+}
+
+void ABCMissionRun::PrepareSceneLines(const FBCStageDef& Stage)
+{
+	SceneLines.Reset();
+	for (const FBCShotDef& Shot : Stage.Shots)
+	{
+		ResolveLines(Shot.Lines, SceneLines.AddDefaulted_GetRef());
+	}
+	BCMarkVoiced(SceneLines);
+}
+
+void ABCMissionRun::ResolveLines(const TArray<FBCLineDef>& Written, TArray<FBCLineDef>& Out)
+{
 	if (!CrewMemory.IsValid())
 	{
 		CrewMemory = MakeShared<FBCCrewMemory>();
 	}
 	TArray<FName> Party;
 	GetParty(Party);
-	for (const FBCLineDef& Written : Lines)
+	for (const FBCLineDef& One : Written)
 	{
-		// Decided here, once, so that everybody hears the same.
-		FBCLineDef Line = Written;
+		FBCLineDef Line = One;
 		if (BCMissionCrew::Resolve(Line, Party, *CrewMemory, [this](FName Id) { return FindSlot(Id) != nullptr; }))
 		{
-			Queue.Add(MoveTemp(Line));
+			Out.Add(MoveTemp(Line));
 		}
 	}
 }
@@ -2425,16 +2466,18 @@ void ABCMissionRun::TickSpeech(float Now)
 void ABCMissionRun::Speak(const FBCLineDef& Line)
 {
 	AActor* Speaker = FindActor(Line.Speaker);
-	const float Length = LineSeconds(Line.Text);
+	const float Length = LineSeconds(Line);
+	const float Lead = GetSpeechLead();
 	Speech.Serial = static_cast<uint16>(++LastSerial);
 	Speech.Speaker = Line.Speaker;
 	Speech.Name = SpeakerName(Line.Speaker);
 	Speech.Text = Line.Text;
 	Speech.Actor = Speaker;
-	Speech.Start = GetServerTime();
+	Speech.Start = GetServerTime() + Lead;
 	Speech.Duration = Length;
+	Speech.bVoiced = Line.bVoiced;
 	bTalking = true;
-	SpeechEnd = GetWorld()->GetTimeSeconds() + Length + 0.15;
+	SpeechEnd = GetWorld()->GetTimeSeconds() + Lead + Length + SpeechGap;
 	Talking = Speaker;
 
 	if (Speaker)

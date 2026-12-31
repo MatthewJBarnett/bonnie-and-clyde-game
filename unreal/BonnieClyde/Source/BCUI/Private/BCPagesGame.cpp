@@ -50,30 +50,30 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
-			const TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+			const TSharedRef<SScrollBox> List = Scroll();
 			const auto Line = [this, &List](FName Key, const TCHAR* Label, TFunction<void()> Press)
 			{
-				List->AddSlot().AutoHeight().Padding(0.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 24.f), MoveTemp(Press)) ];
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 20.f), MoveTemp(Press)) ];
 			};
 			const auto Open = [Weak](EBCUIPage Page) { return [Weak, Page]() { Weak->OpenPage(Page); }; };
-			Line(TEXT("resume"), TEXT("Go on"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
+			Line(TEXT("resume"), TEXT("Back to the game"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
 			if (UI()->HasChoice())
 			{
 				Line(TEXT("answer"), TEXT("Answer the question"), Open(EBCUIPage::Choice));
 			}
 			if (UI()->HasOffer())
 			{
-				Line(TEXT("offer"), TEXT("Work on offer"), Open(EBCUIPage::Briefing));
+				Line(TEXT("offer"), TEXT("Look at the new job"), Open(EBCUIPage::Briefing));
 			}
-			Line(TEXT("map"), TEXT("Road map"), Open(EBCUIPage::Map));
-			Line(TEXT("journal"), TEXT("Journal"), Open(EBCUIPage::Journal));
+			Line(TEXT("map"), TEXT("Map"), Open(EBCUIPage::Map));
+			Line(TEXT("journal"), TEXT("Journal: jobs and people"), Open(EBCUIPage::Journal));
 			Line(TEXT("news"), TEXT("Newspaper"), Open(EBCUIPage::Newspaper));
-			Line(TEXT("pockets"), TEXT("Pockets"), Open(EBCUIPage::Pockets));
-			Line(TEXT("crew"), TEXT("The crew"), Open(EBCUIPage::Crew));
+			Line(TEXT("pockets"), TEXT("Pockets: what you carry"), Open(EBCUIPage::Pockets));
+			Line(TEXT("crew"), TEXT("Friends and game code"), Open(EBCUIPage::Crew));
 			const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
 			if (Economy && !Economy->GetPlan().Place.IsNone())
 			{
-				Line(TEXT("plan"), TEXT("The plan"), [Weak]()
+				Line(TEXT("plan"), TEXT("Plan of the robbery"), [Weak]()
 				{
 					Weak->ClosePage(EBCUIPage::None);
 					if (IBCWalletInterface* Wallet = IBCWalletInterface::Get(Weak->GetLocalState()))
@@ -87,34 +87,13 @@ namespace
 				Weak->ClosePage(EBCUIPage::None);
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
-			// Things to do that need no table: the server says no where they cannot be done.
-			if (IBCMinigameService::Get(UI()->GetPlayWorld()))
-			{
-				const auto Pastime = [Weak](EBCMinigame Game)
-				{
-					return [Weak, Game]()
-					{
-						Weak->ClosePage(EBCUIPage::None);
-						const UWorld* World = Weak->GetPlayWorld();
-						IBCMinigameService* Games = IBCMinigameService::Get(World);
-						if (Games && World)
-						{
-							Games->RequestMinigame(World->GetFirstPlayerController(), Game, nullptr);
-						}
-					};
-				};
-				Line(TEXT("fishing"), TEXT("Go fishing"), Pastime(EBCMinigame::Fishing));
-				Line(TEXT("sax"), TEXT("Play the saxophone"), Pastime(EBCMinigame::Sax));
-				Line(TEXT("poem"), TEXT("Write a poem"), Pastime(EBCMinigame::Poem));
-				Line(TEXT("dice"), TEXT("Throw dice"), Pastime(EBCMinigame::Dice));
-			}
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
-			List->AddSlot().AutoHeight().Padding(0.f, 8.f)[ Rule() ];
+			List->AddSlot().Padding(0.f, 8.f, 12.f, 8.f)[ Rule() ];
 			const UBCOnlineServiceBase* Online = UI()->GetOnline();
 			const bool bHost = !Online || Online->GetState() == EBCOnlineState::Hosting || Online->GetState() == EBCOnlineState::Offline;
 			if (bHost && Online)
 			{
-				Line(TEXT("save"), Saved == 0 ? TEXT("Save") : Saved > 0 ? TEXT("Saved") : TEXT("Cannot save now"), [this, Weak]()
+				Line(TEXT("save"), Saved == 0 ? TEXT("Save the game") : Saved > 0 ? TEXT("The game is saved") : TEXT("Saving did not work"), [this, Weak]()
 				{
 					UBCOnlineServiceBase* Service = Weak->GetOnline();
 					Saved = Service && Service->SaveGame() ? 1 : -1;
@@ -122,7 +101,7 @@ namespace
 					RebuildLater();
 				});
 			}
-			Line(TEXT("leave"), !bSure ? TEXT("Leave this game") : TEXT("Really leave?"), [this, Weak]()
+			Line(TEXT("leave"), !bSure ? TEXT("Leave the game") : TEXT("Press again to leave"), [this, Weak]()
 			{
 				if (!bSure)
 				{
@@ -136,30 +115,60 @@ namespace
 			});
 			SetFirst(TEXT("resume"));
 
-			const FString Note = UI()->IsAlone() ? (UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f ? FString(TEXT("You are alone. The world waits for you.")) : FString(TEXT("The world goes on behind this page.")))
-				: FString(TEXT("Your friends are playing. The world goes on behind this page, and so does the law."));
+			const FString Note = UI()->IsAlone() ? (UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f ? FString(TEXT("The game is stopped until you go back.")) : FString(TEXT("The game goes on while you read this page.")))
+				: FString(TEXT("Your friends are still playing. The game goes on while you read this page, so stand somewhere safe."));
 			const FBCHudData& Hud = UI()->GetHud();
 			const TSharedRef<SVerticalBox> Facts = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[ Words(Hud.ClockText, EFace::Bold, 16.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(Hud.Street.IsEmpty() ? Hud.PlaceName : Hud.Street, EFace::Text, 14.f) ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(TEXT("In your pocket: ") + Money(Hud.Money), EFace::Text, 14.f) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(TEXT("Money: ") + Money(Hud.Money), EFace::Text, 14.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f)[ Rule() ];
 			if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(UI()->GetPlayWorld()))
 			{
-				Facts->AddSlot().AutoHeight()[ Words(FString::Printf(TEXT("Fame %d of 100.  Sympathy %d of 100."), FMath::RoundToInt32(Missions->GetFame()), FMath::RoundToInt32(Missions->GetSympathy())), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+				Facts->AddSlot().AutoHeight()[ Words(FString::Printf(TEXT("Fame: %d of 100. This is how many people know you.\nSympathy: %d of 100. This is how much ordinary people like you."), FMath::RoundToInt32(Missions->GetFame()), FMath::RoundToInt32(Missions->GetSympathy())), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
 			}
 			if (Hud.bObjective)
 			{
-				Facts->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 2.f)[ Words(Hud.Objective.Title, EFace::Head, 18.f, Red, ETextJustify::Left, true) ];
+				Facts->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("What to do now"), EFace::Text, 13.f, Faded) ];
+				Facts->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)[ Words(Hud.Objective.Title, EFace::Head, 18.f, Red, ETextJustify::Left, true) ];
 				Facts->AddSlot().AutoHeight()[ Words(Hud.Objective.Text, EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
 			}
 			const FString Code = Online ? Online->GetCode() : FString();
 			if (!Code.IsEmpty())
 			{
-				Facts->AddSlot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)[ Words(TEXT("Code for friends"), EFace::Text, 13.f, Faded) ];
+				Facts->AddSlot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)[ Words(TEXT("Friends type this code to join you"), EFace::Text, 13.f, Faded) ];
 				Facts->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 34.f) ];
 			}
-			return Sheet(880.f, 800.f, TEXT("NOTICE TO THE PUBLIC"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Go on")));
+			// Things to do that need no table: the server says no where they cannot be done.
+			if (IBCMinigameService::Get(UI()->GetPlayWorld()))
+			{
+				Facts->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
+				Facts->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 2.f)[ Words(TEXT("Pass the time, right where you stand"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				const TSharedRef<SUniformGridPanel> Pastimes = SNew(SUniformGridPanel);
+				const auto Pastime = [this, &Pastimes, Weak](FName Key, const TCHAR* Label, EBCMinigame Game, int32 Place)
+				{
+					Pastimes->AddSlot(Place % 2, Place / 2)
+					[
+						TextButton(Key, Label, [Weak, Game]()
+						{
+							Weak->ClosePage(EBCUIPage::None);
+							const UWorld* World = Weak->GetPlayWorld();
+							IBCMinigameService* Games = IBCMinigameService::Get(World);
+							if (Games && World)
+							{
+								Games->RequestMinigame(World->GetFirstPlayerController(), Game, nullptr);
+							}
+						}, true, EBCButton::Line, 14.f)
+					];
+				};
+				Pastime(TEXT("fishing"), TEXT("Go fishing"), EBCMinigame::Fishing, 0);
+				Pastime(TEXT("sax"), TEXT("Play the saxophone"), EBCMinigame::Sax, 1);
+				Pastime(TEXT("poem"), TEXT("Write a poem"), EBCMinigame::Poem, 2);
+				Pastime(TEXT("dice"), TEXT("Throw dice"), EBCMinigame::Dice, 3);
+				Facts->AddSlot().AutoHeight()[ Pastimes ];
+			}
+			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
+			return Sheet(980.f, 840.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
 		}
 
 	private:
@@ -185,13 +194,14 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Under the pointer"), EFace::Text, 12.f, Faded) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("MAP"), EFace::Head, 26.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("You are pointing at"), EFace::Text, 13.f, Faded) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)
 				[
 					SNew(SBox).MinDesiredHeight(48.f)[ LiveWords([Weak = TWeakPtr<SBCMap>(Map)]() { const TSharedPtr<SBCMap> Pinned = Weak.Pin(); return Pinned.IsValid() ? Pinned->GetUnderPointer() : FString(); }, EFace::Bold, 15.f, Ink, ETextJustify::Left, true) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight()[ Rule() ]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("The crew"), EFace::Bold, 15.f) ];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 6.f)[ Words(TEXT("You and your friends"), EFace::Bold, 15.f) ];
 			const TWeakPtr<SBCMap> WeakMap = Map;
 			for (const FBCCrewView& Member : UI()->GetHud().Crew)
 			{
@@ -209,24 +219,26 @@ namespace
 			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 6.f)[ Rule() ];
 			struct FSign { const TCHAR* Icon; const TCHAR* Text; };
 			static const FSign Signs[] = {
-				{ TEXT("i_mission_story"), TEXT("Story") }, { TEXT("i_mission_side"), TEXT("Work on offer") }, { TEXT("i_safehouse"), TEXT("Place to sleep") }, { TEXT("i_bank"), TEXT("Bank") },
-				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys stolen goods") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Law") }, { TEXT("i_station"), TEXT("Railway station") } };
+				{ TEXT("i_mission_story"), TEXT("Main story") }, { TEXT("i_mission_side"), TEXT("Job on offer") }, { TEXT("i_safehouse"), TEXT("Hideout or place to sleep") }, { TEXT("i_bank"), TEXT("Bank") },
+				{ TEXT("i_shop"), TEXT("Shop") }, { TEXT("i_garage"), TEXT("Garage") }, { TEXT("i_money"), TEXT("Buys stolen goods") }, { TEXT("i_doctor"), TEXT("Doctor") }, { TEXT("i_police"), TEXT("Police") }, { TEXT("i_station"), TEXT("Railway station") } };
 			for (const FSign& Sign : Signs)
 			{
 				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 10.f, 0.f)[ Picture(Sign.Icon, 18.f, 18.f, Ink) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Sign.Text, EFace::Text, 13.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Sign.Text, EFace::Text, 14.f) ]
 				];
 			}
-			Side->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
 			const bool bPad = UI()->IsGamepad();
-			Side->AddSlot().AutoHeight()
+			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 12.f)
 			[
-				Words(bPad ? TEXT("Left stick moves, right stick zooms. A sets the flag for everybody, X takes it away, B goes back.")
-					: TEXT("Drag to move, wheel to zoom. Click to set the flag for everybody, click it again to take it away. Home finds you."), EFace::Text, 12.f, Faded, ETextJustify::Left, true)
+				Words(bPad ? TEXT("Left stick: move the map.\nRight stick: zoom.\nA: put a flag where you want to go. Your friends see it too.\nX: take the flag away.")
+					: TEXT("Drag: move the map.\nMouse wheel: zoom.\nClick: put a flag where you want to go. Your friends see it too. Click the flag to take it away.\nHome: show where you are."), EFace::Text, 13.f, Ink, ETextJustify::Left, true)
 			];
+			Side->AddSlot().AutoHeight()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ];
+			const TSharedRef<SScrollBox> Legend = Scroll();
+			Legend->AddSlot()[ Side ];
 
 			return SNew(SOverlay)
 				+ SOverlay::Slot()[ SNew(SImage).Image(Brush(TEXT("ink"))) ]
@@ -238,7 +250,7 @@ namespace
 					[
 						SNew(SBox).WidthOverride(320.f)
 						[
-							SNew(SBorder).BorderImage(Brush(TEXT("paper"))).Padding(FMargin(22.f, 20.f))[ Side ]
+							SNew(SBorder).BorderImage(Brush(TEXT("paper"))).Padding(FMargin(22.f, 20.f))[ Legend ]
 						]
 					]
 				];
@@ -308,7 +320,7 @@ namespace
 
 		virtual TSharedRef<SWidget> Build() override
 		{
-			static const TArray<FString> Names = { TEXT("Story"), TEXT("Work"), TEXT("People"), TEXT("Papers"), TEXT("Figures") };
+			static const TArray<FString> Names = { TEXT("Story"), TEXT("Jobs"), TEXT("People"), TEXT("Things found"), TEXT("Numbers") };
 			const TSharedRef<SScrollBox> List = Scroll();
 			const FBCUIJournalEntry* Open = nullptr;
 			int32 Count = 0;
@@ -344,7 +356,7 @@ namespace
 			}
 			if (Count == 0)
 			{
-				static const TCHAR* Empty[] = { TEXT("The story has not begun."), TEXT("Nobody has offered you work. Ask around: cafes, barbers, garages."), TEXT("You have not met anybody yet."), TEXT("Nothing collected so far."), TEXT("Nothing to count so far.") };
+				static const TCHAR* Empty[] = { TEXT("The story has not begun yet."), TEXT("Nobody has offered you a job yet. Talk to people in cafes, barber shops and garages."), TEXT("You have not met anybody important yet."), TEXT("You have not found anything worth keeping yet."), TEXT("There is nothing to count yet.") };
 				List->AddSlot()[ Words(Empty[Tab], EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			SetFirst(Shown);
@@ -374,14 +386,14 @@ namespace
 					const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 					Right->AddSlot().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Left)
 					[
-						TextButton(TEXT("mark"), TEXT("Put the flag there"), [Weak, Place]() { Weak->SetWaypoint(Place); })
+						TextButton(TEXT("mark"), TEXT("Show me the way there"), [Weak, Place]() { Weak->SetWaypoint(Place); })
 					];
 				}
 				if (Open->State != EBCUIJournalState::Done && Tab < 2)
 				{
 					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f).HAlign(HAlign_Left)
 					[
-						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : Open->bTracked ? TEXT("Stop following this") : TEXT("Follow this"), [this, Id]() { Track(Id); })
+						TextButton(TEXT("track"), Id == TEXT("legend_look") ? TEXT("Look again") : Open->bTracked ? TEXT("Stop doing this now") : TEXT("Do this now"), [this, Id]() { Track(Id); })
 					];
 				}
 			}
@@ -390,8 +402,8 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bStory ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.38f) ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Other pages")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Page before")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}
 
@@ -629,7 +641,7 @@ namespace
 			}
 			if (!Lead)
 			{
-				Column[1]->AddSlot().AutoHeight()[ Words(TEXT("No paper has come out yet. The next one is on the street in the morning."), EFace::Text, 14.f, Faded, ETextJustify::Center, true) ];
+				Column[1]->AddSlot().AutoHeight()[ Words(TEXT("No newspaper has come out yet. The next one is printed in the morning."), EFace::Text, 14.f, Faded, ETextJustify::Center, true) ];
 			}
 			const TSharedRef<SScrollBox> Whole = Scroll();
 			Whole->AddSlot()[ Row ];
@@ -641,7 +653,7 @@ namespace
 			const TSharedRef<SHorizontalBox> Foot = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("older"), TEXT("The day before"), [this]() { Step(-1); }, Issue + 1 < Days.Num(), EBCButton::Line, 14.f) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("newer"), TEXT("The day after"), [this]() { Step(1); }, Issue > 0, EBCButton::Line, 14.f) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("other"), TEXT("Another paper"), [this]()
+				+ SHorizontalBox::Slot().AutoWidth()[ TextButton(TEXT("other"), TEXT("Another newspaper"), [this]()
 				{
 					Paper = (Paper + 1) % FMath::Max(1, Papers.Num());
 					FindDays();
@@ -649,7 +661,7 @@ namespace
 					RebuildLater();
 				}, Papers.Num() > 1, EBCButton::Line, 14.f) ]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[ SNullWidget::NullWidget ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Fold it up")) ];
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Close the newspaper")) ];
 			return Sheet(1180.f, 940.f, FString(), FString(), Page, Foot, TEXT("newsprint"));
 		}
 
@@ -753,7 +765,7 @@ namespace
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Name, EFace::Bold, 15.f, Colour) ]
-							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 11.f, Faded) ]
+							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 13.f, Faded) ]
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(One.Price != 0 ? (One.Price < 0 ? TEXT("+") : TEXT("")) + Money(FMath::Abs(One.Price)) : One.PriceText, EFace::Bold, 16.f, One.Price < 0 ? Green : Colour) ],
 						[this, Id, bCan]() { Use(Id, bCan); }, true, EBCButton::Line, [this, Index]()
@@ -768,7 +780,7 @@ namespace
 			}
 			if (Rows.IsEmpty())
 			{
-				List->AddSlot()[ Words(Shop.Tabs.IsValidIndex(Tab) && !Shop.Tabs[Tab].EmptyText.IsEmpty() ? Shop.Tabs[Tab].EmptyText : FString(TEXT("Nothing here today.")), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot()[ Words(Shop.Tabs.IsValidIndex(Tab) && !Shop.Tabs[Tab].EmptyText.IsEmpty() ? Shop.Tabs[Tab].EmptyText : FString(TEXT("There is nothing here today.")), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			SetFirst(TEXT("row_0"));
 
@@ -788,24 +800,25 @@ namespace
 				Right->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
 				if (!bCan)
 				{
-					Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(!One.bEnabled ? One.Why : FString(TEXT("You cannot pay for that.")), EFace::Bold, 13.f, Red, ETextJustify::Center, true) ];
+					Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(!One.bEnabled ? One.Why : FString(TEXT("You do not have enough money for this.")), EFace::Bold, 13.f, Red, ETextJustify::Center, true) ];
 				}
 				Right->AddSlot().AutoHeight().HAlign(HAlign_Center)[ TextButton(TEXT("use"), One.Verb.IsEmpty() ? FString(One.Price < 0 ? TEXT("Sell") : TEXT("Buy")) : One.Verb, [this, Id, bCan]() { Use(Id, bCan); }, bCan, EBCButton::Block, 18.f) ];
 			}
 
-			return Sheet(1200.f, 800.f, Shop.Title.ToUpper(), Shop.Greeting.IsEmpty() ? FString() : TEXT("\u201c") + Shop.Greeting + TEXT("\u201d"),
+			return Sheet(1200.f, 800.f, Shop.Title.ToUpper(), Shop.Greeting,
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Names.Num() > 1 ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : SNullWidget::NullWidget ]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(TEXT("In your pocket  "), EFace::Text, 13.f, Faded) ]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(TEXT("Your money  "), EFace::Text, 14.f, Faded) ]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(Money(Purse), EFace::Head, 24.f) ]
 				]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.62f) ],
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Shop.Footer, EFace::Text, 12.f, Faded, ETextJustify::Left, true) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Leave")) ]);
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Buy or sell the marked thing")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Leave the shop")) ]);
 		}
 
 	private:
@@ -941,7 +954,7 @@ namespace
 			if (!bShown)
 			{
 				Chosen = NAME_None;
-				List->AddSlot()[ Words(TEXT("Lint, and a ticket stub."), EFace::Text, 14.f, Faded) ];
+				List->AddSlot()[ Words(TEXT("Your pockets are empty. Weapons are on the weapon wheel."), EFace::Text, 14.f, Faded) ];
 			}
 			SetFirst(Chosen);
 
@@ -979,7 +992,7 @@ namespace
 			Right->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
 			if (Friend)
 			{
-				Right->AddSlot().AutoHeight()[ Words(TEXT("Hand money to ") + Friend->Name, EFace::Text, 13.f, Faded) ];
+				Right->AddSlot().AutoHeight()[ Words(TEXT("Give money to ") + Friend->Name, EFace::Text, 13.f, Faded) ];
 				const TSharedRef<SHorizontalBox> Sums = SNew(SHorizontalBox);
 				for (const int64 Cents : { static_cast<int64>(100), static_cast<int64>(1000), static_cast<int64>(10000) })
 				{
@@ -998,9 +1011,9 @@ namespace
 			}
 			else
 			{
-				Right->AddSlot().AutoHeight()[ Words(TEXT("Stand next to a friend to hand something over."), EFace::Text, 12.f, Faded, ETextJustify::Left, true) ];
+				Right->AddSlot().AutoHeight()[ Words(TEXT("Stand next to a friend to give them things or money."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 			}
-			return Sheet(1000.f, 740.f, TEXT("POCKETS"), FString(), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1000.f, 740.f, TEXT("POCKETS"), TEXT("What you carry with you. Click a thing to use it."), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:
@@ -1034,7 +1047,7 @@ namespace
 			for (const FBCCrewView& Member : Hud.Crew)
 			{
 				const int32 PlayerId = Member.PlayerId;
-				const FString Condition = Member.bAway ? FString::Printf(TEXT("Lost the line. The place is kept for %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Down and bleeding"))
+				const FString Condition = Member.bAway ? FString::Printf(TEXT("Connection lost. The place is kept for another %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Badly hurt and needs help"))
 					: Member.Custody == EBCCustody::Jailed ? FString(TEXT("In jail")) : Member.Custody == EBCCustody::Held ? FString(TEXT("In handcuffs")) : FString::Printf(TEXT("Health %d%%"), FMath::RoundToInt32(Member.Health * 100.f));
 				const FString Where = Member.bLocal ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
 				const FString Line = Member.bLocal || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
@@ -1049,14 +1062,14 @@ namespace
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Member.Name + (Member.bLocal ? TEXT(" (you)") : TEXT("")) + (Member.bHost ? TEXT(", host") : TEXT("")), EFace::Bold, 17.f) ]
 						+ SVerticalBox::Slot().AutoHeight()[ Words(UI()->GetCastName(Member.CastId) + TEXT(".  ") + Condition + Where + Line, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Money(Member.Money) + (Member.Heat > 0.1f ? FString::Printf(TEXT(",  wanted %d of 5"), FMath::CeilToInt32(Member.Heat)) : FString()), EFace::Text, 13.f) ]
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Money(Member.Money) + (Member.Heat > 0.1f ? FString::Printf(TEXT(",  wanted by the police: %d of 5"), FMath::CeilToInt32(Member.Heat)) : FString()), EFace::Text, 13.f) ]
 					];
 				if (!Member.bLocal && Online)
 				{
 					const bool bMuted = Online->IsMuted(PlayerId);
 					Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 					[
-						TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Hear again") : TEXT("Do not hear"), [this, Weak, PlayerId, bMuted]()
+						TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Turn voice on") : TEXT("Turn voice off"), [this, Weak, PlayerId, bMuted]()
 						{
 							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 							{
@@ -1069,7 +1082,7 @@ namespace
 					{
 						Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
-							TextButton(FName(TEXT("kick"), PlayerId + 1), Sending == PlayerId ? TEXT("Really?") : TEXT("Send away"), [this, Weak, PlayerId]()
+							TextButton(FName(TEXT("kick"), PlayerId + 1), Sending == PlayerId ? TEXT("Press again to remove") : TEXT("Remove from the game"), [this, Weak, PlayerId]()
 							{
 								UBCOnlineServiceBase* Service = Weak->GetOnline();
 								if (Sending == PlayerId && Service)
@@ -1090,20 +1103,20 @@ namespace
 			}
 			for (int32 Free = Hud.Crew.Num(); Free < 6; ++Free)
 			{
-				List->AddSlot().AutoHeight().Padding(74.f, 1.f, 0.f, 1.f)[ Words(TEXT("A free place"), EFace::Text, 13.f, Faded) ];
+				List->AddSlot().AutoHeight().Padding(74.f, 1.f, 0.f, 1.f)[ Words(TEXT("Free place for a friend"), EFace::Text, 13.f, Faded) ];
 			}
 
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
 			if (Online)
 			{
 				const FString Code = Online->GetCode();
-				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : TEXT("Code for friends"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : TEXT("Your friends choose Join a friend and type this code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				if (!Code.IsEmpty())
 				{
 					Side->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 44.f) ];
 					Side->AddSlot().AutoHeight().Padding(0.f, 6.f)
 					[
-						TextButton(TEXT("copy"), bCopied ? TEXT("Copied") : TEXT("Copy the invitation"), [this, Weak]()
+						TextButton(TEXT("copy"), bCopied ? TEXT("Copied. Now paste it in a message") : TEXT("Copy an invitation to send"), [this, Weak]()
 						{
 							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
 							{
@@ -1121,16 +1134,16 @@ namespace
 							if (!Service || !Service->OpenInviteWindow())
 							{
 								Weak->PlaySound(TEXT("ui_error"));
-								Weak->ShowToast(TEXT("No friends list here. Send the code instead."), EBCUITone::Plain, TEXT("phone"), TEXT("invite"));
+								Weak->ShowToast(TEXT("There is no friends list on this computer. Tell your friend the code instead."), EBCUITone::Plain, TEXT("phone"), TEXT("invite"));
 							}
 						})
 					];
 				}
 				if (bHost || Online->GetState() == EBCOnlineState::Offline)
 				{
-					static const TCHAR* Doors[] = { TEXT("Closed to everybody"), TEXT("Open with the code"), TEXT("Open to friends"), TEXT("Open to this house") };
+					static const TCHAR* Doors[] = { TEXT("Nobody"), TEXT("People with the code"), TEXT("My friends"), TEXT("Everybody on this home network") };
 					const int32 Access = FMath::Clamp(static_cast<int32>(Online->GetAccess()), 0, 3);
-					Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("The door"), EFace::Text, 13.f, Faded) ];
+					Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Who can join (click to change)"), EFace::Text, 13.f, Faded) ];
 					Side->AddSlot().AutoHeight()
 					[
 						TextButton(TEXT("door"), Doors[Access], [this, Weak, Access]()
@@ -1145,7 +1158,7 @@ namespace
 					if (const IBCCombatWorldInterface* Rules = IBCCombatWorldInterface::Get(Weak->GetWorld()))
 					{
 						const bool bHurts = Rules->GetFriendlyFire();
-						Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Bullets"), EFace::Text, 13.f, Faded) ];
+						Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("Shots between friends (click to change)"), EFace::Text, 13.f, Faded) ];
 						Side->AddSlot().AutoHeight()
 						[
 							TextButton(TEXT("friendlyfire"), bHurts ? TEXT("Friends can hurt each other") : TEXT("Friends cannot hurt each other"), [this, Weak, bHurts]()
@@ -1161,8 +1174,8 @@ namespace
 				}
 			}
 			Side->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
-			Side->AddSlot().AutoHeight()[ TextButton(TEXT("cast"), TEXT("Be somebody else"), [Weak]() { Weak->OpenPage(EBCUIPage::Cast); }, true, EBCButton::Line, 16.f) ];
-			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 4.f)[ Words(TEXT("Say to everybody"), EFace::Text, 13.f, Faded) ];
+			Side->AddSlot().AutoHeight()[ TextButton(TEXT("cast"), TEXT("Play as another character"), [Weak]() { Weak->OpenPage(EBCUIPage::Cast); }, true, EBCButton::Line, 16.f) ];
+			Side->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 4.f)[ Words(TEXT("Say something to all your friends"), EFace::Text, 13.f, Faded) ];
 			const TSharedRef<SUniformGridPanel> Lines = SNew(SUniformGridPanel);
 			for (int32 Index = 0; Index < UBCCrewComponent::Lines().Num(); ++Index)
 			{
@@ -1177,7 +1190,7 @@ namespace
 			}
 			Side->AddSlot().AutoHeight()[ Lines ];
 			SetFirst(TEXT("copy"));
-			return Sheet(1240.f, 860.f, TEXT("THE CREW"), TEXT("Up to six. Friends arrive beside one of you and keep their character when the line drops."), Columns(List, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1240.f, 860.f, TEXT("FRIENDS IN THIS GAME"), TEXT("Up to six people can play together. A new friend starts beside one of you."), Columns(List, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:
@@ -1208,7 +1221,7 @@ namespace
 			}
 			const bool bOffer = !Mission.bFinished && !Mission.bFailed;
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(bOffer ? TEXT("SITUATION VACANT") : Mission.bFailed ? TEXT("IT WENT WRONG") : TEXT("DONE"), EFace::Bold, 15.f, Red, ETextJustify::Center) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(bOffer ? TEXT("A JOB FOR YOU") : Mission.bFailed ? TEXT("THE JOB FAILED") : TEXT("JOB DONE"), EFace::Bold, 15.f, Red, ETextJustify::Center) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(Mission.Title.ToUpper(), EFace::Head, 42.f, Ink, ETextJustify::Center, true) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Words(Mission.Giver.IsEmpty() ? Mission.Date : Mission.Date + TEXT(".  ") + Mission.Giver, EFace::Text, 13.f, Faded, ETextJustify::Center) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f)[ Rule(true) ]
@@ -1243,7 +1256,7 @@ namespace
 				{
 					if (Mission.Ready.Contains(Member.PlayerId))
 					{
-						Waiting += TEXT("\u2713 ") + Member.Name + TEXT("   ");
+						Waiting += TEXT("\u2713 ") + Member.Name + TEXT(" is ready   ");
 						bIAmReady |= Member.bLocal;
 					}
 				}
@@ -1270,21 +1283,21 @@ namespace
 			const bool bOpen = Mission.bCanAnswer && !bIAmReady;
 			if (bOffer)
 			{
-				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for the others") : TEXT("Take the job"), Act(TEXT("mission.accept"), TEXT("ui_stamp")), bOpen);
+				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for your friends") : TEXT("Accept the job"), Act(TEXT("mission.accept"), TEXT("ui_stamp")), bOpen);
 				Answer(TEXT("no"), TEXT("Not now"), [Weak]() { Weak->PageClosed(EBCUIPage::Briefing); }, true);
 			}
 			else if (Mission.bFailed)
 			{
-				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for the others") : TEXT("Try again"), Act(TEXT("mission.retry"), TEXT("ui_click")), bOpen);
+				Answer(TEXT("yes"), bIAmReady ? TEXT("Waiting for your friends") : TEXT("Try again"), Act(TEXT("mission.retry"), TEXT("ui_click")), bOpen);
 				if (Mission.bCanPass)
 				{
-					Answer(TEXT("pass"), TEXT("Go past this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), bOpen);
+					Answer(TEXT("pass"), TEXT("Skip this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), bOpen);
 				}
-				Answer(TEXT("no"), TEXT("Give it up"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
+				Answer(TEXT("no"), TEXT("Stop this job"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
 			}
 			else
 			{
-				Answer(TEXT("yes"), TEXT("Go on"), [Weak]() { Weak->PageClosed(EBCUIPage::Result); }, true);
+				Answer(TEXT("yes"), TEXT("Continue"), [Weak]() { Weak->PageClosed(EBCUIPage::Result); }, true);
 			}
 			Answers->AddSlot().FillWidth(1.f)[ SNullWidget::NullWidget ];
 			SetFirst(TEXT("yes"));
@@ -1355,7 +1368,7 @@ namespace
 				LiveWords([Weak]()
 				{
 					const FBCUIChoice* Now = Weak.IsValid() ? &Weak->GetChoice() : nullptr;
-					return !Now ? FString() : Now->TimeLeft >= 0.f ? Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("Your friend answers this one."));
+					return !Now ? FString() : Now->TimeLeft >= 0.f ? Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("One of your friends has to answer this question."));
 				}, EFace::Text, 13.f, Cream)
 			];
 			SetFirst(TEXT("answer1"));
@@ -1422,7 +1435,7 @@ namespace
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			Page->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 20.f, 0.f, 0.f)
 			[
-				Button(TEXT("on"), Words(TEXT("Go on"), EFace::Bold, 16.f, Pale), [Weak]() { Weak->PageClosed(EBCUIPage::Epilogue); }, true, EBCButton::Dark)
+				Button(TEXT("on"), Words(TEXT("Continue"), EFace::Bold, 16.f, Pale), [Weak]() { Weak->PageClosed(EBCUIPage::Epilogue); }, true, EBCButton::Dark)
 			];
 			SetFirst(TEXT("on"));
 			return SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.004f, 0.004f, 0.004f, 0.97f)).HAlign(HAlign_Center).VAlign(VAlign_Center)

@@ -166,6 +166,22 @@ Data, not filters: `Config/DefaultBCEnvironment.ini`, `Places`. The rig blends t
 
 To see it: C++, `materials`, `world_buildings` (plants, lamps, wires). New masts of the streetcar only stand where both sides of the street have room.
 
+## Rooms and nights
+Reckoned, not seen in the engine. Costs are estimates.
+
+| Change | How | Cost | Switch |
+|---|---|---|---|
+| Wear in rooms, `art/room_wear_before_after.jpg` | floors polished where one walks, dirty along walls and under things; kicked skirting, hands and shoulders at 1.2 m where people lean, tobacco and lamp smoke up the wall and on the ceiling. Works where the map of roofs says "indoors", on boxes 2.1 to 7 m high (partitions), so bank, cafe, jail, filling station and hideouts alike | 0.05 ms indoors | `BC.Look.Set RoomWear 0` |
+| Lamps of one room differ | 55 to 110% of their light, warmer when old; with four and more, one in nine is nearly dead. Places of furniture do not change | none | none |
+| Dark rooms by day | the meter may open to EV 3.2 instead of 4.2: a cellar stays dark, a table in it can be found | none | none |
+| Sun through windows | the dust layer (`bc.GroundDust`) makes the beams visible | none | `bc.GroundDust 0` |
+| Beams of headlights | 0.007 nits before, 0.02 standing, 0.08 at 50 km/h on a dry road, against a night sky of 0.003 and 0.4 on the lit road | none | `bc.BeamDust 0` |
+| Dials | 1.3 candela under the dashboard: 3 lux on the driver's face, from below. Cars with a measured steering wheel only | one small light a car within 18 m | `bc.DashLight 0` |
+| Dust at night | a little more of it hangs in the air than before | none | `bc.GroundDust` |
+
+Moon, dark nights, lit blinds and street lamps: see the rounds above.
+**Request N1, animation and life:** nobody in the game strikes a match yet. When a clip exists: point light, 1.5 candela rising to 4 and back in half a second, 1,900 K, in the hand, for four seconds, radius 1.5 m, shadows on; the face is 25 cm away.
+
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
 

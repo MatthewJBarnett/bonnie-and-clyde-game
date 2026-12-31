@@ -15,6 +15,7 @@
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
@@ -25,12 +26,12 @@ using namespace BCStyle;
 
 namespace
 {
-	const TCHAR* const AccessNames[] = { TEXT("Only me"), TEXT("Those I invite"), TEXT("My friends"), TEXT("This house") };
+	const TCHAR* const AccessNames[] = { TEXT("Nobody, I play alone"), TEXT("People I give the code to"), TEXT("My friends"), TEXT("Everybody on this home network") };
 	const TCHAR* const AccessHelp[] = {
-		TEXT("Nobody can come in. You can open the door later, while you play."),
-		TEXT("Up to five others, with the code or an invitation. Nobody else can see the game."),
-		TEXT("Friends of yours find the game by themselves. Others need the code."),
-		TEXT("Everybody on the same local network finds the game by itself.") };
+		TEXT("You can change this later, while you play."),
+		TEXT("The game shows you a short code. Whoever types it in can join. Up to five others."),
+		TEXT("Your friends see this game in their list. Others need the code."),
+		TEXT("Computers on the same Wi-Fi or cable see this game in their list, without a code. Best for playing at home.") };
 
 	// ---------------------------------------------------------------- title
 
@@ -66,16 +67,16 @@ namespace
 		virtual TSharedRef<SWidget> Build() override
 		{
 			UBCUISubsystem* System = UI();
-			const TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+			const TSharedRef<SScrollBox> List = Scroll();
 			const auto Line = [this, &List](FName Key, const FString& Label, const FString& Sub, TFunction<void()> Press)
 			{
 				const TSharedRef<SVerticalBox> Words2 = SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[ Words(Label, EFace::Head, 25.f) ];
 				if (!Sub.IsEmpty())
 				{
-					Words2->AddSlot().AutoHeight()[ Words(Sub, EFace::Text, 12.f, Faded) ];
+					Words2->AddSlot().AutoHeight()[ Words(Sub, EFace::Text, 14.f, Faded) ];
 				}
-				List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 2.f)
 				[
 					Button(Key, Words2, MoveTemp(Press))
 				];
@@ -83,7 +84,7 @@ namespace
 			const TWeakObjectPtr<UBCUISubsystem> Weak = System;
 			if (bRejoin)
 			{
-				Line(TEXT("rejoin"), TEXT("Back to your friends"), TEXT("The game you dropped out of is still going on."), [Weak]()
+				Line(TEXT("rejoin"), TEXT("Go back to your friends"), TEXT("You lost the connection. Their game is still going on."), [Weak]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
@@ -96,7 +97,7 @@ namespace
 			if (bSave)
 			{
 				const FString Id = LastSave.Id;
-				Line(TEXT("continue"), TEXT("Continue"), LastSave.Title + (LastSave.Place.IsEmpty() ? TEXT("") : TEXT(". ")) + LastSave.Place, [Weak, Id]()
+				Line(TEXT("continue"), TEXT("Continue your last game"), LastSave.Title + (LastSave.Place.IsEmpty() ? TEXT("") : TEXT(". ")) + LastSave.Place, [Weak, Id]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
@@ -108,10 +109,10 @@ namespace
 					}
 				});
 			}
-			Line(TEXT("new"), TEXT("Start a game"), TEXT("Alone or with up to five friends, new or saved."), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
-			Line(TEXT("join"), TEXT("Join a friend"), TEXT("With a code, or a game found nearby."), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
-			Line(TEXT("settings"), TEXT("Settings"), FString(), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
-			Line(TEXT("quit"), TEXT("Quit"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
+			Line(TEXT("new"), TEXT("New or saved game"), TEXT("Play alone or with up to five friends."), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
+			Line(TEXT("join"), TEXT("Join a friend"), TEXT("Type in the code of your friend, or pick a game on your home network."), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
+			Line(TEXT("settings"), TEXT("Settings"), TEXT("Picture, sound, keys, letter size and subtitles."), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
+			Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
 			SetFirst(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
 
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
@@ -150,13 +151,16 @@ namespace
 
 			// The town goes on living beside the paper.
 			return SNew(SOverlay)
-				+ SOverlay::Slot().HAlign(HAlign_Left).Padding(70.f, 34.f)
+				+ SOverlay::Slot().HAlign(HAlign_Left).Padding(70.f, 24.f)
 				[
-					SNew(SBox).WidthOverride(790.f)
+					SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left).VAlign(VAlign_Center)
 					[
-						SNew(SBorder).BorderImage(Brush(TEXT("sheet"))).Padding(FMargin(58.f, 46.f))
+						SNew(SBox).WidthOverride(790.f).HeightOverride(1030.f)
 						[
-							Page
+							SNew(SBorder).BorderImage(Brush(TEXT("sheet"))).Padding(FMargin(58.f, 46.f))
+							[
+								Page
+							]
 						]
 					]
 				];
@@ -197,7 +201,7 @@ namespace
 		{
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const TSharedRef<SVerticalBox> Doors = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(TEXT("Who may come in?"), EFace::Bold, 17.f) ];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Words(TEXT("First: who can join you?"), EFace::Bold, 17.f) ];
 			for (int32 Index = 0; Index < 4; ++Index)
 			{
 				if (Index == 2 && BCTestMap::IsTownGame(Weak->GetPlayWorld()))
@@ -238,28 +242,32 @@ namespace
 			const TSharedRef<SScrollBox> List = Scroll();
 			List->AddSlot().Padding(0.f, 0.f, 0.f, 6.f)
 			[
-				TextButton(TEXT("new"), TEXT("Begin a new story"), [Start]() { Start(FString(), true); }, true, EBCButton::Block, 18.f)
+				TextButton(TEXT("new"), TEXT("Start a new game"), [Start]() { Start(FString(), true); }, true, EBCButton::Block, 18.f)
 			];
+			if (Saves.Num() > 0)
+			{
+				List->AddSlot().Padding(0.f, 12.f, 0.f, 4.f)[ Words(TEXT("Or go on with a saved game"), EFace::Bold, 17.f) ];
+			}
 			for (int32 Index = 0; Index < Saves.Num(); ++Index)
 			{
 				const FBCSavedGame& Save = Saves[Index];
 				const FString Id = Save.Id;
-				FString Detail = FString::Printf(TEXT("%s%s%.1f hours"), *Save.Place, Save.Place.IsEmpty() ? TEXT("") : TEXT(", "), Save.HoursPlayed);
+				FString Detail = FString::Printf(TEXT("%s%s%.1f hours played"), *Save.Place, Save.Place.IsEmpty() ? TEXT("") : TEXT(", "), Save.HoursPlayed);
 				if (Save.Players.Num() > 1)
 				{
 					Detail += TEXT(", with ") + FString::Join(Save.Players, TEXT(", "));
 				}
 				if (Save.bFromAnotherHost)
 				{
-					Detail += TEXT(". Copy of a friend's game");
+					Detail += TEXT(". This is a copy of a friend's game");
 				}
 				if (Save.bCanLoad && !Save.bHasMap)
 				{
-					Detail += TEXT(". This copy of the game does not have that map");
+					Detail += TEXT(". It cannot be opened here, because its map is not installed");
 				}
 				if (!Save.bCanLoad)
 				{
-					Detail += TEXT(". Needs a newer version of the game");
+					Detail += TEXT(". It cannot be opened, because it was saved with a newer version of the game");
 				}
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 2.f)
 				[
@@ -274,13 +282,13 @@ namespace
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
-						TextButton(FName(TEXT("delete"), Index + 1), Deleting == Id ? TEXT("Really burn it?") : TEXT("Burn"), [this, Id]() { Delete(Id); }, true, EBCButton::Line, 12.f)
+						TextButton(FName(TEXT("delete"), Index + 1), Deleting == Id ? TEXT("Press again to delete") : TEXT("Delete"), [this, Id]() { Delete(Id); }, true, EBCButton::Line, 14.f)
 					]
 				];
 			}
 			SetFirst(TEXT("new"));
 
-			return Sheet(1120.f, 760.f, TEXT("START A GAME"), TEXT("The same world for everybody. Friends can come and go at any time, and you keep the saved game."),
+			return Sheet(1120.f, 760.f, TEXT("NEW OR SAVED GAME"), TEXT("The game is saved on this computer. Friends can join and leave at any time."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.46f).Padding(0.f, 0.f, 34.f, 0.f)[ Doors ]
 				+ SHorizontalBox::Slot().FillWidth(0.54f)[ List ],
@@ -339,7 +347,7 @@ namespace
 			Now.RemoveAll([](const FBCUIGameEntry& Game) { return Game.bSave; });
 			const UBCOnlineServiceBase* Online = UI()->GetOnline();
 			const EBCOnlineState State = Online ? Online->GetState() : EBCOnlineState::Offline;
-			const FString Error = Online ? Online->GetError() : FString(TEXT("This build has no online module."));
+			const FString Error = Online ? Online->GetError() : FString(TEXT("This version of the game can only be played alone."));
 			bool bChanged = Now.Num() != Games.Num() || State != ShownState || Error != ShownError;
 			for (int32 Index = 0; !bChanged && Index < Now.Num(); ++Index)
 			{
@@ -359,7 +367,7 @@ namespace
 			const bool bBusy = ShownState == EBCOnlineState::Connecting || ShownState == EBCOnlineState::Reconnecting;
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const TSharedRef<SVerticalBox> Left = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Your name"), EFace::Bold, 14.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Your name, as your friends will see it"), EFace::Bold, 15.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 18.f)
 				[
 					SNew(SBox).HeightOverride(44.f)
@@ -377,12 +385,12 @@ namespace
 						})
 					]
 				]
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Code from your friend"), EFace::Bold, 14.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("The code your friend gave you"), EFace::Bold, 15.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
 				[
 					SNew(SBox).HeightOverride(64.f)
 					[
-						SNew(SEditableTextBox).Text(FText::FromString(Code)).Font(Font(EFace::Head, 32.f)).HintText(FText::FromString(TEXT("KDRMP")))
+						SNew(SEditableTextBox).Text(FText::FromString(Code)).Font(Font(EFace::Head, 32.f)).HintText(FText::FromString(TEXT("Type it here")))
 						.OnTextChanged_Lambda([this](const FText& Text) { Code = Text.ToString().TrimStartAndEnd().Left(64); })
 						.OnTextCommitted_Lambda([this](const FText& Text, ETextCommit::Type How)
 						{
@@ -396,19 +404,19 @@ namespace
 				]
 				+ SVerticalBox::Slot().AutoHeight()
 				[
-					TextButton(TEXT("join"), bBusy ? TEXT("Knocking...") : TEXT("Join"), [this]() { Join(Code); }, !bBusy, EBCButton::Block, 18.f)
+					TextButton(TEXT("join"), bBusy ? TEXT("Joining...") : TEXT("Join"), [this]() { Join(Code); }, !bBusy, EBCButton::Block, 18.f)
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(ShownError, EFace::Bold, 13.f, Red, ETextJustify::Left, true) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, Red, ETextJustify::Left, true) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[
-					Words(TEXT("Your friend finds the code on the page for the crew. An address such as 192.168.1.20 works as well."), EFace::Text, 12.f, Faded, ETextJustify::Left, true)
+					Words(TEXT("Your friend finds the code in the game: press Esc and choose Friends and game code. You can also type the network address of their computer, for example 192.168.1.20."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
 				];
 
 			const TSharedRef<SScrollBox> List = Scroll();
-			List->AddSlot()[ Words(TEXT("Games found nearby"), EFace::Bold, 14.f) ];
+			List->AddSlot()[ Words(TEXT("Games on your home network"), EFace::Bold, 15.f) ];
 			if (Games.IsEmpty())
 			{
-				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("None so far. The list looks again by itself."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("No game found yet. This list keeps looking. A game appears here when your friend has chosen Everybody on this home network and both computers use the same Wi-Fi or cable."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			for (int32 Index = 0; Index < Games.Num(); ++Index)
 			{
@@ -426,7 +434,7 @@ namespace
 			}
 			SetFirst(TEXT("join"));
 
-			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You arrive beside them, wherever they are, without a lobby."),
+			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You start right beside your friend, wherever they are in the game."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
 				+ SHorizontalBox::Slot().FillWidth(0.5f)[ List ],
@@ -444,8 +452,14 @@ namespace
 				{
 					System->PlaySound(TEXT("ui_error"));
 				}
+				if (Online)
+				{
+					Missing = TEXT("Type in the code of your friend first, or choose a game from the list.");
+				}
+				RebuildLater();
 				return;
 			}
+			Missing.Reset();
 			if (Where == Code)
 			{
 				UBCUISettings* Settings = UBCUISettings::Get();
@@ -466,6 +480,8 @@ namespace
 		FString Code;
 		FString Name;
 		FString ShownError;
+		/** What is not filled in yet. */
+		FString Missing;
 		EBCOnlineState ShownState = EBCOnlineState::Offline;
 		float Wait = 0.f;
 	};
@@ -585,7 +601,7 @@ namespace
 				if (AskedFor > 3.f)
 				{
 					Asked = NAME_None;
-					Message = TEXT("Somebody was quicker. Choose another.");
+					Message = TEXT("Another player has just chosen this character. Please choose another one.");
 					UI()->PlaySound(TEXT("ui_error"));
 					RebuildLater();
 				}
@@ -657,7 +673,7 @@ namespace
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("WANTED"), EFace::Head, 19.f, Ink, ETextJustify::Center) ]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Picture(FName(*(TEXT("p_") + Id.ToString())), 138.f, 172.f, By ? FLinearColor(0.55f, 0.53f, 0.50f) : FLinearColor::White) ]
-							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[ Words(One.Name, EFace::Bold, 12.f, Ink, ETextJustify::Center) ]
+							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[ Words(One.Name, EFace::Bold, 13.f, Ink, ETextJustify::Center) ]
 						]
 					];
 				if (By || Id == Mine || Id == Asked)
@@ -689,7 +705,7 @@ namespace
 			const TSharedRef<SVerticalBox> About = SNew(SVerticalBox);
 			if (const FCast* One = People.FindByPredicate([this](const FCast& Item) { return Item.Id == Shown; }))
 			{
-				static const TCHAR* Names[] = { TEXT("Driving"), TEXT("Shooting"), TEXT("Quiet"), TEXT("Charm"), TEXT("Wind") };
+				static const TCHAR* Names[] = { TEXT("Driving"), TEXT("Shooting"), TEXT("Stealth"), TEXT("Charm"), TEXT("Stamina") };
 				About->AddSlot().AutoHeight()[ Words(One->Name, EFace::Head, 30.f, Ink, ETextJustify::Left, true) ];
 				About->AddSlot().AutoHeight()[ Words(One->Role, EFace::Bold, 14.f, Red) ];
 				About->AddSlot().AutoHeight().Padding(0.f, 10.f)[ Words(One->Bio, EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
@@ -721,16 +737,16 @@ namespace
 			const FString Code = Online ? Online->GetCode() : FString();
 			if (!Code.IsEmpty())
 			{
-				About->AddSlot().AutoHeight()[ Words(TEXT("Code for friends: ") + Code, EFace::Bold, 14.f) ];
+				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1400.f, 860.f, TEXT("WHO ARE YOU?"), TEXT("One of each. Ten outlaws, up to six of them in the game. You can change later in a hideout or on the page for the crew.\nYou can play anyone at any time. The main story follows Bonnie and Clyde."),
+			return Sheet(1400.f, 860.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. Only one player can be each character. You can change later: press Esc and choose Friends and game code.\nThe main story follows Bonnie and Clyde, whoever you play."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Be this one")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Keep who you are")) ]);
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Play as this person")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Keep the character you have")) ]);
 		}
 
 	private:

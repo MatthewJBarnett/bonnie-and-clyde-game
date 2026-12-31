@@ -404,11 +404,11 @@ mission(C,'st_33_sailes_road','Sailes Road','23 May 1934','st_32_black_lake',{
     Telegram: I AM VERY SORRY. JOE NANCE, DEPUTY.`),
   label('last'),
   jump('e_poem','st_opal_poem'),jump('e_photo','st_burned_negatives'),
-  st('ending',{id:'the_road',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, who all had families too. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed her interview with Bonnie on the first page.'}),jump('fin'),
+  st('ending',{id:'the_road',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, who all had families too. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed her interview with Bonnie on the first page.'}),jump('fin'),
   label('e_poem'),
-  st('ending',{id:'the_poem',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, and nobody wrote poems about them. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed Bonnie\'s poem on the first page.'}),jump('fin'),
+  st('ending',{id:'the_poem',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, and nobody wrote poems about them. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed Bonnie\'s poem on the first page.'}),jump('fin'),
   label('e_photo'),
-  st('ending',{id:'the_photograph',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, and most of their names have been forgotten. Bonnie and Clyde were buried in different cemeteries. The picture of Bonnie with the cigar was printed all over the country.'}),
+  st('ending',{id:'the_photograph',text:'Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, and most of their names have been forgotten. Bonnie and Clyde were buried in different cemeteries. The picture of Bonnie with the cigar was printed all over the country.'}),
   label('fin'),
   ...branch([['st_ava_came',talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had visited Bonnie and Clyde on Monday night, in the rain.
     Newspaper, page nine: The court did not ask her what she had said to them.`,{music:null})]],[talk(`Newspaper, page nine: Mrs. Ava Methvin told the court that she had gone to Bonnie and Clyde's house on Monday night, but had turned round at the gate.

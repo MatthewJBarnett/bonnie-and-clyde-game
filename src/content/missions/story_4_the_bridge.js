@@ -311,7 +311,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
     Photographer: Look over here, miss! Look into the camera!
     blanche: Is that a gun? I can't see! Please don't shoot!`,{fov:32}),
    shot('dallas_hospital',[-14,4,22],'dallas_hospital',6,`Newspaper: Marvin Ivan Barrow, called Buck, 30, has died in hospital. His mother was with him.
-    Newspaper: His widow Blanche, who has lost most of her sight, was sentenced to ten years in prison.`,{to:[4,0,-4],lookUp:5})],{music:'sorrow',grade:'newsreel',spawn:[ped('ph','man_town',F('dexfield_park',8,14),{name:'Photographer',essential:true})]})],
+    Newspaper: His widow Blanche, who is blind in one eye, was sentenced to ten years in prison.`,{to:[4,0,-4],lookUp:5})],{music:'sorrow',grade:'newsreel',spawn:[ped('ph','man_town',F('dexfield_park',8,14),{name:'Photographer',essential:true})]})],
  rewards:{money:0,sympathy:3,fame:14,items:{bandage:1},unlock:{flags:{st_buck_dead:true,gang_buck:false,gang_blanche:false}}},medals:[{id:'carry',text:'Finish in under fifteen minutes',test:'time<900'},{id:'plates',text:'Do not hurt anybody at the farm',test:'noKills'}],
  epilogue:'Cumie Barrow came to the hospital before Buck died. Clyde could not go to him, because the police were waiting there.'}),
 

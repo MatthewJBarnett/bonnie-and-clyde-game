@@ -13,6 +13,7 @@
 #include "BCMindSubsystem.h"
 #include "BCNPCAnimInstance.h"
 #include "BCNPCController.h"
+#include "BCNPCLife.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "Components/CapsuleComponent.h"
@@ -20,9 +21,11 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "NavigationInvokerComponent.h"
@@ -244,6 +247,13 @@ void ABCNPCCharacter::ShowSpeech()
 	{
 		return;
 	}
+	// Before the audio hears of it: that knows the true length of a recording, and says so again.
+	const float Lasts = FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f);
+	SpeakLine(Speech.Line, Lasts);
+	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
+	{
+		People->NoticeVoice(this, Lasts);
+	}
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
 		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, FMath::Clamp(Speech.Line.Len() * 0.065f, 1.2f, 7.f));
@@ -428,6 +438,8 @@ void ABCNPCCharacter::ApplyLook()
 			}
 			GetMesh()->SetAnimInstanceClass(UBCNPCAnimInstance::StaticClass());
 		}
+		Life = MakePimpl<FBCNPCLife>();
+		Life->Begin(*this, Look->Dresses.Num() > 0 ? Look->Dresses[static_cast<uint32>(Identity.Seed) % static_cast<uint32>(Look->Dresses.Num())].Age : 0.f);
 		// The network smoothing of the character needs to know where the mesh belongs.
 		CacheInitialMeshOffset(GetMesh()->GetRelativeLocation(), GetMesh()->GetRelativeRotation());
 	}
@@ -655,19 +667,63 @@ void ABCNPCCharacter::UpdateMoveRate()
 	}
 }
 
+UAnimSequence* ABCNPCCharacter::ChooseGait(float Speed, float Direction, float& OutSpeed, float& OutTurned) const
+{
+	struct FWay
+	{
+		const TCHAR* Clip;
+		float Speed;
+		float Turned;
+	};
+	// The speeds are those of SourceArt/characters/anim/clips.json. In the order of GaitSide.
+	static const FWay Walks[] = { { TEXT("walk"), 150.f, 0.f }, { TEXT("walk_r"), 125.f, 90.f }, { TEXT("walk_b"), 120.f, 180.f }, { TEXT("walk_l"), 125.f, -90.f } };
+	static const FWay Runs[] = { { TEXT("run"), 390.f, 0.f }, { TEXT("run_r"), 310.f, 90.f }, { TEXT("run_b"), 260.f, 180.f }, { TEXT("run_l"), 310.f, -90.f } };
+	const FWay* Ways = Speed > 235.f ? Runs : Walks;
+	UAnimSequence* Clip = IsCrouched() && GaitSide == 0 ? FindClip(TEXT("crouch_walk")) : nullptr;
+	if (Clip)
+	{
+		OutSpeed = 150.f;
+		OutTurned = 0.f;
+		return Clip;
+	}
+	Clip = FindClip(FName(Ways[GaitSide].Clip));
+	OutSpeed = Ways[GaitSide].Speed;
+	OutTurned = Ways[GaitSide].Turned;
+	if (!Clip)
+	{
+		// A population asset from before has no clips for the sides: ahead then, as it was.
+		Clip = FindClip(FName(Ways[0].Clip));
+		OutSpeed = Ways[0].Speed;
+		OutTurned = Direction;
+	}
+	return Clip;
+}
+
 void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 {
 	UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(GetMesh()->GetAnimInstance());
-	if (!Anim || bRagdoll)
+	if (!Anim || bRagdoll || !Life.IsValid())
 	{
 		return;
 	}
-	const float Speed = static_cast<float>(GetVelocity().Size2D());
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const bool bCamera = Viewer && Viewer->IsLocalController() && Viewer->PlayerCameraManager;
+	const double Away = bCamera ? FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), GetActorLocation()) : MAX_dbl;
+	// Some slack, so that nobody flickers between two ways of standing.
+	const bool bDrawn = Away < FMath::Square(3000.0) && GetMesh()->WasRecentlyRendered(0.3f);
+	bSeenNear = bDrawn && Away < FMath::Square(bSeenNear ? 2500.0 : 2200.0);
+	bSeenFace = bDrawn && Away < FMath::Square(bSeenFace ? 1400.0 : 1200.0);
+	Life->Tick(*this, *Anim, DeltaSeconds, bSeenNear, bSeenFace);
+
+	const FVector Going = GetVelocity();
+	const float Speed = static_cast<float>(Going.Size2D());
 	const bool bCrouch = IsCrouched();
 	const EBCCondition Condition = GetCondition();
 	FName Base = TEXT("idle");
-	float Rate = 1.f;
+	float Rate = Life->Habit.Pace;
+	float Blend = 0.24f;
 	bool bLoop = true;
+	bool bLegs = false;
 	if (Ride.Vehicle)
 	{
 		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
@@ -677,39 +733,69 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	else if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut)
 	{
 		Base = TEXT("death");
+		Rate = 1.f;
 		bLoop = false;
 	}
 	else if (Condition == EBCCondition::Down)
 	{
 		Base = TEXT("down");
 	}
-	else if (Speed > 260.f)
-	{
-		Base = TEXT("run");
-		Rate = FMath::Clamp(Speed / 420.f, 0.75f, 1.35f);
-	}
-	else if (Speed > 12.f)
-	{
-		Base = bCrouch && FindClip(TEXT("crouch_walk")) ? TEXT("crouch_walk") : TEXT("walk");
-		Rate = FMath::Clamp(Speed / 140.f, 0.5f, 1.6f);
-	}
 	else
 	{
-		switch (Behavior)
+		// Under the steps there is always a way to stand: a slow or a last step is a part of each.
+		bLegs = true;
+		if (bCrouch)
 		{
-		case EBCAIBehavior::Cower: Base = TEXT("cower"); break;
-		case EBCAIBehavior::Surrender:
-		case EBCAIBehavior::Held: Base = TEXT("hands_up"); break;
-		case EBCAIBehavior::Sit: Base = TEXT("sit"); break;
-		case EBCAIBehavior::Work: Base = TEXT("write"); break;
-		case EBCAIBehavior::Phone: Base = TEXT("phone"); break;
-		case EBCAIBehavior::Gawk:
-		case EBCAIBehavior::Watch: Base = TEXT("look"); break;
-		default: Base = bCrouch ? TEXT("crouch") : TEXT("idle"); break;
+			Base = TEXT("crouch");
+		}
+		if (Speed <= 12.f)
+		{
+			switch (Behavior)
+			{
+			case EBCAIBehavior::Cower: Base = TEXT("cower"); bLegs = false; break;
+			case EBCAIBehavior::Surrender:
+			case EBCAIBehavior::Held: Base = TEXT("hands_up"); break;
+			case EBCAIBehavior::Sit: Base = Life->Mouth.IsSpeaking() && FindClip(TEXT("sit_talk")) ? TEXT("sit_talk") : TEXT("sit"); bLegs = false; break;
+			case EBCAIBehavior::Work: Base = TEXT("write"); break;
+			case EBCAIBehavior::Phone: Base = TEXT("phone"); break;
+			case EBCAIBehavior::Gawk:
+			case EBCAIBehavior::Watch: Base = TEXT("look"); break;
+			case EBCAIBehavior::Idle:
+			case EBCAIBehavior::Stroll:
+			case EBCAIBehavior::Talk:
+			case EBCAIBehavior::Guard:
+				if (bSeenNear && !bCrouch && !bAimPose)
+				{
+					const FName Waits = Life->ChooseWait(*this, Clips);
+					Base = Waits.IsNone() ? Base : Waits;
+					Blend = 0.7f;
+				}
+				break;
+			default: break;
+			}
 		}
 	}
 	UAnimSequence* Clip = FindClip(Base);
-	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop);
+	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);
+
+	// Which of the four ways: with some slack at the corners, or somebody who goes at forty-five degrees changes step all the time.
+	float Direction = 0.f;
+	if (Speed > 12.f)
+	{
+		Direction = static_cast<float>(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, Going.Rotation().Yaw));
+		if (FMath::Abs(FMath::FindDeltaAngleDegrees(static_cast<float>(GaitSide) * 90.f, Direction)) > 58.f)
+		{
+			GaitSide = FMath::RoundToInt32(FMath::Fmod(Direction + 360.f, 360.f) / 90.f) % 4;
+		}
+	}
+	else if (!Anim->IsStepping())
+	{
+		GaitSide = 0;
+	}
+	float ClipSpeed = 150.f;
+	float Turned = 0.f;
+	UAnimSequence* Gait = bLegs ? ChooseGait(Speed, Direction, ClipSpeed, Turned) : nullptr;
+	Anim->SetGait(Gait, ClipSpeed, Turned);
 
 	UAnimSequence* Upper = nullptr;
 	bool bUpperLoop = true;
@@ -729,6 +815,30 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		Upper = FindClip(TEXT("hands_up"));
 	}
 	Anim->SetUpper(Upper, bUpperLoop);
+}
+
+void ABCNPCCharacter::SpeakLine(const FString& Line, float Seconds)
+{
+	if (Life.IsValid())
+	{
+		Life->Mouth.Say(Line, Seconds);
+	}
+}
+
+void ABCNPCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
+{
+	if (bSeenNear && Life.IsValid() && Speaker && Speaker != this)
+	{
+		Life->Notice(*this, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), Seconds + 0.5f, 0.f);
+	}
+}
+
+void ABCNPCCharacter::NoticeBang(const FVector& Where, float Strength)
+{
+	if (bSeenNear && Life.IsValid())
+	{
+		Life->Notice(*this, EBCNPCGlance::Alarm, nullptr, Where, 1.2f + 1.6f * Strength, Strength);
+	}
 }
 
 // ---- commands

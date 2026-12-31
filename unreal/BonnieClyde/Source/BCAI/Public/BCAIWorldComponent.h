@@ -144,6 +144,7 @@ public:
 
 	// ---- IBCAIService
 	virtual void ReportStimulus(const FBCAIStimulus& Stimulus) override;
+	virtual void NoticeVoice(AActor* Speaker, float Seconds) override;
 	virtual void GetWitnesses(const FVector& Position, float Radius, const AActor* Suspect, TArray<AActor*>& OutWitnesses) override;
 	virtual bool CanSee(const AActor* Viewer, const AActor* Target, float Range) override;
 	virtual void SetPublicMood(float Fame, float Sympathy, int32 Heat) override;

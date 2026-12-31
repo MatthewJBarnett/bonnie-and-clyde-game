@@ -164,11 +164,11 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
   label('out'),
   go('joplin_quarry','Drive to the quarry for a picnic with the others',{inVehicle:true,checkpoint:true,music:'romance'}),
   cut('',[shot('joplin_quarry',[-14,2.4,20],'joplin_quarry',5,`wd_jones: This camera was in the car, Bonnie. There are eight pictures left in it.
-    bonnie: Then let's take some, W.D.! I want pictures of all of us together.`,{to:[6,0,-5]})],{spawn:[parked('photo_ford','ford_v8_b400','joplin_quarry',6),thing('cigar','cigar',F('joplin_quarry',4,8),'Buck\'s cigar'),thing('prop_gun','shotgun',F('joplin_quarry',6,9),'Shotgun, not loaded')],place:[act('wd_jones',F('joplin_quarry',-3,10),'bonnie')]}),
+    bonnie: Then let's take some, W.D.! I want pictures of all of us together.`,{to:[6,0,-5]})],{spawn:[parked('photo_ford','ford_v8_b400','joplin_quarry',6),thing('cigar','cigar',F('joplin_quarry',4,8),'W.D.\'s cigar'),thing('prop_gun','shotgun',F('joplin_quarry',6,9),'Shotgun, not loaded')],place:[act('wd_jones',F('joplin_quarry',-3,10),'bonnie')]}),
   st('photograph',{key:'clyde',objective:'First picture: Clyde with his car'}),
   st('collect',{keys:['prop_gun'],objective:'Second picture: take the shotgun, and pretend that you are robbing Clyde'}),
   st('minigame',{game:'photo',opts:{subject:'holdup',difficulty:1},objective:'Point the shotgun at Clyde, and hold still for the picture'}),
-  st('collect',{keys:['cigar'],objective:'Third picture: borrow Buck\'s cigar'}),
+  st('collect',{keys:['cigar'],objective:'Third picture: borrow W.D.\'s cigar'}),
   pick('Bonnie is standing in front of the car with a pistol, and W.D. has the camera. How does she pose?',[
    ['cigar','With the cigar in her mouth, looking dangerous','',{st_pose_cigar:true},{fame:4}],
    ['rose','Once with the cigar for fun, and once with a rose, for her mother','',{st_pose_rose:true},{sympathy:2}],
@@ -267,7 +267,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   cut('',[shot('@opal',[1,1.4,1.7],'@opal',4,`opal: You're not the cleaning lady. You're Bonnie Parker. Sit down. I'm Opal Reeves, and I won't call the police.`,{near:'dallas_paper',fov:32}),
    shot('@bonnie',[-.7,1.4,1.4],'@bonnie',5,`bonnie: I came because of that picture. I don't smoke cigars, Miss Reeves.
     opal: You had one in your mouth.
-    bonnie: It was Buck's. It was a joke, for my friends. Now my mother thinks I'm like that.
+    bonnie: It was W.D.'s. It was a joke, for my friends. Now my mother thinks I'm like that.
     opal: I wrote what my editor wanted. I'm sorry about your mother. But that picture has made you famous all over America.`,{near:'dallas_paper',fov:30})],{music:'tension'}),
   ...branch([['st_pose_rose',talk(`opal: There was another picture, with a rose. I wanted to print that one instead.
    opal: My editor said nobody buys a newspaper because of a rose.`)],['st_pose_laugh',talk(`opal: There was another picture where you're laughing, because the cigar is falling out of your mouth. I wanted to print that one instead.
@@ -325,7 +325,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    bonnie: It's a man and a woman. I think it's their car that we stole!`),
   st('lose',{key:'purvis_car',distance:140,objective:'The owner of the car is chasing you. Get away from him',spawn:[carOn('purvis_car','ford_model_a','gibsland_store','shreveport_docks',.3,{driver:'purvis'}),ped('purvis','banker',on('gibsland_store','shreveport_docks',.28),{name:'Dell Purvis',behavior:'drive',faction:'civilian',essential:true}),ped('sophie','woman_town',on('gibsland_store','shreveport_docks',.29),{name:'Sophie Lane',essential:true})],failIf:[{dead:'purvis'},{dead:'sophie'}]}),
   st('hold_up',{key:'purvis',objective:'The owner\'s second car has broken down. If he reaches a telephone, he will call the police. Go back, and take him and his girlfriend with you',checkpoint:true,failIf:[{dead:'purvis'},{dead:'sophie'}]}),
-  st('escort',{key:'purvis',at:on('shreveport_docks','kilgore_field',.5),inVehicle:true,objective:'Drive on with all seven people in the car',weather:'cloudy',failIf:[{vehicleDestroyed:'gang_ford'}],say:`sophie: It's very crowded in here. Who are you people?
+  st('escort',{key:'purvis',at:on('shreveport_docks','kilgore_field',.5),inVehicle:true,objective:'Drive on with all six people in the car',weather:'cloudy',failIf:[{vehicleDestroyed:'gang_ford'}],say:`sophie: It's very crowded in here. Who are you people?
    bonnie: I'm Bonnie Parker, and this is Clyde Barrow.
    sophie: The ones from the newspaper? Oh, Dell, we've been kidnapped by Bonnie and Clyde!`}),
   talk(`bonnie: Don't be afraid. We won't hurt you. What do you do for a living, Mr. Purvis?
@@ -336,7 +336,7 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
     purvis: And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that.`),
   st('minigame',{game:'dice',opts:{stake:0,opponent:'Sophie Lane'},objective:'Sophie has dice with her. Play against her'}),
   go(R('kilgore_field',-60),'A policeman with a lantern is standing in the road. Stop the car, and behave like an ordinary family',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),
-  pick('The policeman lifts his lantern and asks, "Why are there seven of you in this car?" Clyde has a pistol under his hat.',[
+  pick('The policeman lifts his lantern and asks, "Why are there six of you in this car?" Clyde has a pistol under his hat.',[
    ['funeral','"We\'re going to a funeral, Officer. This gentleman is the undertaker."','funeral',{st_purvis_covered:true}],
    ['wedding','"These two are getting married tonight, and we\'re late. Kiss her, Dell!"','wedding',{st_sophie_kissed:true}],
    ['gun','Point the pistol at him','gun',{st_constable_robbed:true},{sympathy:-2}]]),

@@ -257,6 +257,8 @@ public:
 	bool IsGamepad() const { return bGamepad; }
 	/** What to print on a key: "E", "A", "LB". */
 	FString GetKeyLabel(FName InputAction) const;
+	/** After a long rest: the new date in the middle of the screen, and how long it was. */
+	void TellNewDate(int32 Day, const FString& Date, const FString& Remembered);
 	/** "{Aim} aims" with the key of this player. */
 	FString FillKeys(const FString& Text) const;
 	static FString GetKeyLabel(const FKey& Key);
@@ -462,6 +464,10 @@ private:
 
 	/** Kept for the life of the program, so that travelling between worlds does not bring the title back. */
 	bool bTitleDone = false;
+	/** The last day this screen has shown, and whose world it was. */
+	TWeakObjectPtr<const UWorld> DayWorld;
+	int32 DayShown = INDEX_NONE;
+	FString RememberedShown;
 	bool bTitleShown = false;
 	bool bCastOffered = false;
 	bool bGamepad = false;

@@ -9,6 +9,7 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SSpacer.h"
 #include "Widgets/SBoxPanel.h"
@@ -111,6 +112,12 @@ FReply SBCFocusBox::OnFocusReceived(const FGeometry& MyGeometry, const FFocusEve
 }
 
 // ---------------------------------------------------------------- page
+
+namespace
+{
+	/** On a MacBook a page has 982 lines, and people sit at arm's length. */
+	const float SmallestWords = 13.f;
+}
 
 void SBCPage::Construct(const FArguments& Args, UBCUISubsystem& InOwner, EBCUIPage InKind)
 {
@@ -239,7 +246,7 @@ TSharedRef<SWidget> SBCPage::Words(const FString& Text, EFace Face, float Size, 
 {
 	return SNew(STextBlock)
 		.Text(FText::FromString(Text))
-		.Font(BCStyle::Font(Face, Size))
+		.Font(BCStyle::Font(Face, FMath::Max(Size, SmallestWords)))
 		.ColorAndOpacity(FSlateColor(Colour))
 		.Justification(Justify)
 		.AutoWrapText(bWrap);
@@ -249,7 +256,7 @@ TSharedRef<SWidget> SBCPage::LiveWords(TFunction<FString()> Text, EFace Face, fl
 {
 	return SNew(STextBlock)
 		.Text_Lambda([Ask = MoveTemp(Text)]() { return FText::FromString(Ask()); })
-		.Font(BCStyle::Font(Face, Size))
+		.Font(BCStyle::Font(Face, FMath::Max(Size, SmallestWords)))
 		.ColorAndOpacity(FSlateColor(Colour))
 		.Justification(Justify)
 		.AutoWrapText(bWrap);
@@ -329,20 +336,52 @@ TSharedRef<SWidget> SBCPage::TextButton(FName Key, const FString& Label, TFuncti
 	return Button(Key, Words(Label, Look == EBCButton::Line ? EFace::Text : EFace::Bold, Size, Colour, Look == EBCButton::Block ? ETextJustify::Center : ETextJustify::Left), MoveTemp(Press), bEnabled, Look);
 }
 
-TSharedRef<SWidget> SBCPage::KeyHint(FName InputAction, const FString& Label) const
+TSharedRef<SWidget> SBCPage::KeyHint(FName InputAction, const FString& Label)
 {
-	const FString Key = UI() ? UI()->GetKeyLabel(InputAction) : FString();
-	return SNew(SHorizontalBox)
+	const bool bBack = InputAction == BCInput::MenuBack;
+	const int32 Turn = InputAction == BCInput::MenuPrevious ? -1 : InputAction == BCInput::MenuNext ? 1 : 0;
+	FString Key = UI() ? UI()->GetKeyLabel(InputAction) : FString();
+	if (bBack && UI() && !UI()->IsGamepad())
+	{
+		// Every page listens to both; this is the one people try first.
+		Key = UBCUISubsystem::GetKeyLabel(EKeys::Escape);
+	}
+	const TSharedRef<SWidget> Hint = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SBorder).BorderImage(BCStyle::Brush(TEXT("key_wide"))).Padding(FMargin(13.f, 6.f))
 			[
-				Words(Key, EFace::Bold, 10.f)
+				Words(Key, EFace::Bold, 12.f)
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(7.f, 0.f, 22.f, 0.f)
 		[
-			Words(Label, EFace::Text, 12.f, BCStyle::Faded)
+			Words(Label, EFace::Text, 14.f)
+		];
+	if (!bBack && Turn == 0)
+	{
+		return Hint;
+	}
+	const TWeakPtr<SWidget> WeakPage = AsWeak();
+	return SNew(SBorder).BorderImage(BCStyle::Solid()).BorderBackgroundColor(FLinearColor::Transparent).Padding(FMargin(0.f)).Cursor(EMouseCursor::Hand)
+		.OnMouseButtonDown_Lambda([](const FGeometry&, const FPointerEvent&) { return FReply::Handled(); })
+		.OnMouseButtonUp_Lambda([this, WeakPage, bBack, Turn](const FGeometry&, const FPointerEvent&)
+		{
+			if (WeakPage.IsValid())
+			{
+				if (bBack)
+				{
+					Back();
+				}
+				else
+				{
+					Step(Turn);
+				}
+			}
+			return FReply::Handled();
+		})
+		[
+			Hint
 		];
 }
 
@@ -379,7 +418,7 @@ TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Tit
 		{
 			Column->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
 			[
-				Words(Sub, EFace::Text, 13.f, BCStyle::Faded, ETextJustify::Left, true)
+				Words(Sub, EFace::Text, 14.f, BCStyle::Faded, ETextJustify::Left, true)
 			];
 		}
 		Column->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 12.f)
@@ -403,13 +442,16 @@ TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Tit
 		[
 			SNew(SImage).Image(BCStyle::Solid()).ColorAndOpacity(FSlateColor(FLinearColor(0.f, 0.f, 0.f, 0.55f)))
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+		+ SOverlay::Slot().Padding(14.f)
 		[
-			SNew(SBox).MaxDesiredWidth(Width).MaxDesiredHeight(Height).MinDesiredWidth(Width).MinDesiredHeight(Height)
+			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
-				SNew(SBorder).BorderImage(BCStyle::Brush(PaperName)).Padding(FMargin(62.f, 52.f))
+				SNew(SBox).MaxDesiredWidth(Width).MaxDesiredHeight(Height).MinDesiredWidth(Width).MinDesiredHeight(Height)
 				[
-					Column
+					SNew(SBorder).BorderImage(BCStyle::Brush(PaperName)).Padding(FMargin(62.f, 52.f))
+					[
+						Column
+					]
 				]
 			]
 		];

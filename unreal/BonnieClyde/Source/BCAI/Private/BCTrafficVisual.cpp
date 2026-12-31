@@ -58,6 +58,8 @@ ABCTrafficVisual::ABCTrafficVisual()
 	Lamps->SetOuterConeAngle(27.f);
 	Lamps->SetAttenuationRadius(4500.f);
 	Lamps->SetCastShadows(false);
+	// The dust of the road shows its beam.
+	Lamps->VolumetricScatteringIntensity = 6.f;
 	Lamps->SetVisibility(false);
 }
 

@@ -16,6 +16,9 @@ class FBCAudioAmbience;
 class FBCAudioMusic;
 class FBCAudioRadio;
 class FBCAudioChat;
+class USoundBase;
+struct FBCVoiceLine;
+struct FStreamableHandle;
 
 /** Where the ears are. */
 struct FBCEars
@@ -88,6 +91,10 @@ public:
 	virtual void SetLoop(int32 Handle, float Volume, float Pitch) override;
 	virtual void StopLoop(int32 Handle, float FadeSeconds = 0.2f) override;
 	virtual float Speak(AActor* Speaker, const FString& Line, FName SpeakerId = NAME_None) override;
+	virtual void SpeakStory(const FBCStoryLine& Line) override;
+	virtual void StopStory() override;
+	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines) override;
+	virtual float GetVoiceLevel(const AActor* Speaker) const override;
 	virtual void SetMusic(FName Mood) override;
 	virtual void PlaySting(FName Sting) override;
 	virtual void SetMixState(EBCMixState State, FName Source, bool bOn) override;
@@ -164,6 +171,13 @@ private:
 	void UpdateLoops();
 	void UpdateBody(float DeltaTime);
 	void UpdateMix(float DeltaTime);
+	void UpdateStory(float DeltaTime);
+	/** Where to put the voice of the story, so that it is where the speaker is and can still be understood. */
+	FVector PlaceStory(const AActor& Speaker) const;
+	void Murmur(AActor* Speaker, const FString& Line, FName SpeakerId, float Seconds);
+	/** The lips, and the heads of people beside them. An empty line shuts the mouth. */
+	void MoveMouth(AActor* Speaker, const FString& Line, float Seconds) const;
+	USoundBase* FindRecording(FName Name) const;
 	void Start(const FBCSoundEntry& Entry, const FVector* At, float Volume, float Pitch, float LowPass);
 
 	struct FPending
@@ -193,6 +207,31 @@ private:
 		int32 LastTake = INDEX_NONE;
 		TArray<TWeakObjectPtr<UAudioComponent>> Voices;
 	};
+
+	/** The line of the story that is being said, or is about to be. */
+	struct FStory
+	{
+		TWeakObjectPtr<UAudioComponent> Voice;
+		TWeakObjectPtr<AActor> Speaker;
+		FName SpeakerId;
+		FString Text;
+		/** World time. */
+		double Start = 0.0;
+		float Seconds = 0.f;
+		/** Null: murmured. Lives as long as the program. */
+		const FBCVoiceLine* Line = nullptr;
+		bool bFromSomebody = false;
+		bool bWaits = false;
+		bool bOn = false;
+	};
+	FStory Story;
+	/** The line of the moment, or the last one, was recorded. */
+	bool bStoryVoiced = false;
+	/** 1 while a recording is heard, gliding: the world steps back. */
+	float StoryHush = 0.f;
+	float NarratorVolume = -1.f;
+	FName PreparedFor;
+	TSharedPtr<FStreamableHandle> Prepared;
 
 	UPROPERTY(Transient) TObjectPtr<UBCAudioBank> Bank;
 	/** Owns the components, so that they live and die with the world. */

@@ -527,7 +527,7 @@ k The police will check the number on that gun and find out I sold it. Then I'll
 p There's a poster with your faces on my door, and a policeman comes in every hour. Don't stay long.
 q I count my dynamite every night. Six sticks are missing, and I haven't told the police.
 y Every time you rob a bank, the police come here and buy more guns. They bought everything on that wall.
-> frank_hamer Frank Hamer bought a rifle from me. He used to be a Texas Ranger, and he's hunting somebody.
+> frank_hamer [1934-02] Frank Hamer bought a rifle from me. He used to be a Texas Ranger, and he's hunting somebody.
 > clem_yoder Clem Yoder, the storekeeper in Boise City, owes me ninety dollars. He pays me two dollars a month, and I let him.
 ! lore trust:40 | My own son stole six sticks of dynamite from me in March and went to the oil field at Kilgore. If I tell the sheriff, my boy goes to prison. His mother doesn't know, either.
 ! robbery dallas_guns search:dallas_guns | A note taped inside the till: "Lock on back door is broken. Fix before winter." It was written four winters ago.

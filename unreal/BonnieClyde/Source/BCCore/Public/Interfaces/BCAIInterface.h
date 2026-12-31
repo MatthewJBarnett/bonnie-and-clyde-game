@@ -135,6 +135,8 @@ public:
 	virtual void Say(const FString& Line) = 0;
 	/** Any machine. The line belonging to the latest BC.Event.AI.Speech of this person. */
 	virtual FString GetLastLine() const = 0;
+	/** Any machine, called by the audio: the lips follow the letters for Seconds. An empty line shuts the mouth. */
+	virtual void SpeakLine(const FString& Line, float Seconds) {}
 	/** Puts the person in a seat of a vehicle, or takes them out with null. */
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) = 0;
 };
@@ -209,6 +211,8 @@ public:
 
 	// ---- perception, shared by the law, missions and residents
 	virtual void ReportStimulus(const FBCAIStimulus& Stimulus) = 0;
+	/** Any machine, for the eye only: somebody speaks for so long, and people beside them turn their heads. */
+	virtual void NoticeVoice(AActor* Speaker, float Seconds) {}
 	/** Everyone who can see Position now, including passers-by who are not full characters yet: those are made real first. */
 	virtual void GetWitnesses(const FVector& Position, float Radius, const AActor* Suspect, TArray<AActor*>& OutWitnesses) = 0;
 	virtual bool CanSee(const AActor* Viewer, const AActor* Target, float Range) = 0;

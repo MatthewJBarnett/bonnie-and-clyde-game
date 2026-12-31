@@ -1091,8 +1091,10 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 	Scene.Flash = Stage.Flash;
 	Scene.Fade = Stage.Fade;
 	Scene.Ambient = Stage.bSilence ? FName(TEXT("silence")) : Stage.Ambient;
+	PrepareSceneLines(Stage);
 	for (const FBCShotDef& Data : Stage.Shots)
 	{
+		const TArray<FBCLineDef>& Said = SceneLines[Scene.Shots.Num()];
 		FBCMissionShot& Shot = Scene.Shots.AddDefaulted_GetRef();
 		Shot.At = Data.At.Kind == FBCPlaceDef::EKind::Actor ? FindActor(Data.At.Id) : nullptr;
 		Shot.Look = Data.Look.Kind == FBCPlaceDef::EKind::Actor ? FindActor(Data.Look.Id) : nullptr;
@@ -1103,9 +1105,10 @@ void ABCMissionRun::StartScene(const FBCStageDef& Stage)
 		Shot.Move = Data.Move;
 		Shot.Fov = Data.Fov;
 		float Spoken = 0.f;
-		for (const FBCLineDef& Line : Data.Lines)
+		for (const FBCLineDef& Line : Said)
 		{
-			Spoken += LineSeconds(Line.Text) + 0.15f;
+			// This actor thinks ten times a second, so each line begins up to a tenth late.
+			Spoken += GetSpeechLead() + LineSeconds(Line) + SpeechGap + PrimaryActorTick.TickInterval;
 		}
 		// Words are never cut off, and a shot is never shorter than the author wished.
 		Shot.Duration = FMath::Max(Data.Duration, Spoken > 0.f ? Spoken + 0.35f : 0.f);
@@ -1154,11 +1157,12 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 			Check(Shot.At.Kind == FBCPlaceDef::EKind::Actor ? Shot.At.Id : NAME_None);
 			Check(Shot.Look.Kind == FBCPlaceDef::EKind::Actor ? Shot.Look.Id : NAME_None);
 		}
-		if (Clock < 0.7f || (!bReady && Clock < 12.f))
+		if (Clock < 0.7f || (!bReady && Clock < 12.f) || (bTalking && Clock < (Stage.Teleport.IsSet() ? 3.f : 8.f)))
 		{
 			return false;
 		}
 		Step = 1;
+		StopSpeech();
 		StartScene(Stage);
 		return false;
 	}
@@ -1184,7 +1188,10 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 		SceneShot = Current;
 		Queue.Reset();
 		SpeechEnd = 0.0;
-		QueueLines(Stage.Shots[Current].Lines);
+		if (SceneLines.IsValidIndex(Current))
+		{
+			Queue = SceneLines[Current];
+		}
 	}
 	return false;
 }
@@ -1935,7 +1942,7 @@ bool ABCMissionRun::TickMinigame(const FBCStageDef& Stage, float DeltaSeconds)
 	{
 	case 0:
 		// Lines first, then the cards.
-		if (Clock > 0.5f && ((Queue.IsEmpty() && !bTalking) || Clock > 10.f) && IsAnyoneAble())
+		if (Clock > 0.5f && ((Queue.IsEmpty() && !bTalking) || Clock > 40.f) && IsAnyoneAble())
 		{
 			const FName Wired = GetWiredCar(Stage);
 			const FBCMissionSlot* Car = FindSlot(Wired);

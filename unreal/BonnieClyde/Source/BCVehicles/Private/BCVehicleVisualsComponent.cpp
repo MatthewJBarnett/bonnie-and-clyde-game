@@ -22,12 +22,16 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarBeamDust(TEXT("bc.BeamDust"), 1.f, TEXT("How plainly the beams of headlights show in the dust that wheels throw up. 0: only in fog."), ECVF_Default);
+	TAutoConsoleVariable<float> CVarDashLight(TEXT("bc.DashLight"), 1.f, TEXT("The small lamp over the dials, which shows the driver's face at night. 0: off."), ECVF_Default);
+
 	/** Custom primitive data. 0 to 9 are shared by all master materials (CPD in bc/materials.py); the dents are read by the bent masters of bc/vehicles.py. */
 	namespace Slot
 	{
@@ -1426,12 +1430,49 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 			if (bShow)
 			{
 				Light->SetIntensity(9000.f * Glow * Glow);
+				// Standing still in clean air a beam is hardly seen; on a dry road at speed it is a white cone.
+				const float Stirred = FMath::Clamp(static_cast<float>(Vehicle->GetVelocity().Size()) / 1400.f, 0.f, 1.f) * (1.f - FMath::Clamp(Vehicle->GetWetness(), 0.f, 1.f));
+				const float Beam = 1.6f + (3.f + 13.f * Stirred) * FMath::Max(0.f, CVarBeamDust.GetValueOnGameThread());
+				if (FMath::Abs(Light->VolumetricScatteringIntensity - Beam) > 0.4f)
+				{
+					Light->SetVolumetricScatteringIntensity(Beam);
+				}
 				const bool bShadow = Service && Service->MayCastLampShadows(Vehicle);
 				if (Light->CastShadows != bShadow)
 				{
 					Light->SetCastShadows(bShadow);
 				}
 			}
+		}
+	}
+
+	// A bulb of three candle power under a tin hood above the dials: from below and in front it finds chin, cheekbones and the brim of a hat.
+	const float Dash = 1.3f * Glow * FMath::Max(0.f, CVarDashLight.GetValueOnGameThread());
+	const bool bDash = Dash > 0.02f && Distance < 1800.f && !Spec.bBike && !Spec.SteerHub.IsZero() && Vehicle->HasOccupants();
+	if (bDash && !DashLight)
+	{
+		DashLight = NewObject<UPointLightComponent>(GetOwner(), NAME_None, RF_Transient);
+		DashLight->SetMobility(EComponentMobility::Movable);
+		DashLight->SetupAttachment(Vehicle->GetVisualRoot());
+		DashLight->SetRelativeLocation(FVector(Spec.SteerHub.X + 14.0, Spec.SteerHub.Y * 0.45, Spec.SteerHub.Z - 4.0));
+		DashLight->SetIntensityUnits(ELightUnits::Candelas);
+		DashLight->SetAttenuationRadius(170.f);
+		DashLight->SetSourceRadius(2.f);
+		DashLight->SetUseTemperature(true);
+		DashLight->SetTemperature(2150.f);
+		DashLight->SetCastShadows(false);
+		DashLight->VolumetricScatteringIntensity = 0.f;
+		DashLight->RegisterComponent();
+	}
+	if (DashLight)
+	{
+		if (DashLight->GetVisibleFlag() != bDash)
+		{
+			DashLight->SetVisibility(bDash);
+		}
+		if (bDash)
+		{
+			DashLight->SetIntensity(Dash);
 		}
 	}
 

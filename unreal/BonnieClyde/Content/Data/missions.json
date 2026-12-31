@@ -33784,7 +33784,7 @@
     "lines": [
      [
       "vane",
-      "Take the maps. Nobody has ever wanted them before. If it stays dry, I think that the worst storms will come in the spring of 1934. Tell Mr. Yoder to get ready for them."
+      "Take the maps. Nobody has ever wanted them before. If it stays dry, I think that the worst storms will come next spring, or the spring after that. Tell Mr. Yoder to get ready for them."
      ]
     ]
    },
@@ -34071,7 +34071,7 @@
     "lines": [
      [
       "clem",
-      "So this says that there may be big dust storms in the spring of 1934. I hope that he's wrong. But I'll keep the maps, and I'll store some lamp oil and water, just in case."
+      "So this says that there may be big dust storms next spring, or the spring after that. I hope that he's wrong. But I'll keep the maps, and I'll store some lamp oil and water, just in case."
      ]
     ]
    },
@@ -34904,7 +34904,8 @@
     "sm_dustbowl_pike"
    ],
    "heatMax": 1,
-   "afterDay": 372
+   "afterDay": 372,
+   "beforeDay": 377
   },
   "blurb": "The government has closed every bank in America until an examiner has checked its books. Silas Crane is waiting for his examiner, and he does not know what the man looks like.",
   "setup": {
@@ -40608,7 +40609,8 @@
   },
   "requires": {
    "heatMax": 2,
-   "afterDay": 796
+   "afterDay": 798,
+   "beforeDay": 801
   },
   "blurb": "The biggest dust storm so far is coming to Boise City. The whole town has to get into the church cellar.",
   "setup": {
@@ -43879,7 +43881,7 @@
    "headline": "FALSE POLICE USED OLD MINE TELEPHONE",
    "body": "The telephone company at Joplin has found an unlawful telephone wired into the old mine office, and six tin police badges beside it. Chief Orrin Maddox says that the man who used his name on the line sounded nothing like him."
   },
-  "epilogue": "The real police came to the garage apartment on Thursday, 13 April 1933. Nobody telephoned to warn them."
+  "epilogue": "W.D. can write a B now. He is learning the next letters from road signs."
  },
  {
   "id": "sm_gang_buck_honest",
@@ -45489,7 +45491,7 @@
     "test": "time<840"
    }
   ],
-  "epilogue": "Many years later Blanche wrote down her own account of Joplin, and the dog is in it."
+  "epilogue": "The next newspaper wrote again that Blanche had run away screaming. Nobody had asked her."
  },
  {
   "id": "sm_gang_buck_supper",
@@ -48004,7 +48006,7 @@
    "headline": "LIGHTS OUT AT WHITE ROCK BOATHOUSE",
    "body": "Neighbors complained of a piano, a saxophone and police cars at the lake on Monday night. Capt. Roy Teller asks anybody who knows where the piano is to call headquarters."
   },
-  "epilogue": "Marvin \"Buck\" Barrow died of gunshot wounds on 29 July 1933, twenty-six days later. Blanche was arrested when he was captured.",
+  "epilogue": "The dance came two years late, but Buck had kept his promise.",
   "crew": {
    "text": {
     "Bonnie goes in and pays the fine to Sergeant Dunning, who is honest. Twenty-five dollars": "Go in and pay the fine to Sergeant Dunning, who is honest. Twenty-five dollars"
@@ -49059,7 +49061,7 @@
    "headline": "CAPTAIN'S OWN CAR TAKEN FROM MARKET",
    "body": "Capt. Roy Teller and nine officers waited on Friday at the Farmers Market, where they had been told to expect Clyde Barrow. The captain's car was stolen while they waited. It was found at Union Terminal with a parking ticket, issued by Sgt. W. Dunning."
   },
-  "epilogue": "Raymond Hamilton left the gang before the winter was over. He wrote to the newspapers to say that he had nothing more to do with Clyde Barrow."
+  "epilogue": "Captain Teller paid the parking fine. It was one dollar."
  },
  {
   "id": "sm_gang_henry_fish",
@@ -49077,6 +49079,9 @@
    "missions": [
     "st_28_the_quiet_man"
    ],
+   "flags": {
+    "st_black_lake": false
+   },
    "afterDay": 745,
    "heatMax": 2,
    "cast": [
@@ -49836,6 +49841,9 @@
     "sm_gang_henry_fish",
     "st_29_easter"
    ],
+   "flags": {
+    "st_black_lake": false
+   },
    "afterDay": 771,
    "heatMax": 3,
    "cast": [
@@ -57331,7 +57339,7 @@
    "headline": "BONNIE PARKER ARRESTED NINE TIMES",
    "body": "Bonnie Parker was seized last night in Dallas, Joplin, Gibsland, Boise City and other towns, in several cases at the same moment. All nine women were wearing berets. None of them was Bonnie Parker."
   },
-  "epilogue": "Bonnie limped for the rest of her life. When she could not walk, Clyde carried her."
+  "epilogue": "Bonnie can walk only a few steps now. When she cannot walk, Clyde carries her."
  },
  {
   "id": "sm_law_picture",
@@ -61946,6 +61954,7 @@
    "flags": {},
    "heatMax": 1,
    "afterDay": 783,
+   "beforeDay": 795,
    "cast": [
     "clyde",
     "bonnie"
@@ -69630,6 +69639,7 @@
    ],
    "flags": {},
    "afterDay": 644,
+   "beforeDay": 645,
    "heatMax": 2
   },
   "blurb": "Prohibition ends today. Felix Drummond's whiskey business is finished, and he wants everybody in Joplin to pay their debts to him by midnight.",
@@ -82936,7 +82946,7 @@
     "test": "time<960"
    }
   ],
-  "epilogue": "Luther Bell lives with Cora again, and most evenings he plays his bugle. Congress paid the veterans their bonus in 1936."
+  "epilogue": "Luther Bell lives with Cora again, and most evenings he plays his bugle."
  },
  {
   "id": "sm_people_breadline",
@@ -87704,6 +87714,7 @@
    "missions": [],
    "flags": {},
    "afterDay": 609,
+   "beforeDay": 609,
    "heatMax": 2
   },
   "setup": {
@@ -91197,6 +91208,7 @@
    ],
    "flags": {},
    "afterDay": 439,
+   "beforeDay": 439,
    "heatMax": 1,
    "cast": [
     "bonnie"
@@ -91913,7 +91925,7 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "On 23 May 1934 Lottie Oakes was the operator who connected the call from Louisiana. She did her work, and then she asked for the rest of the day off."
+  "epilogue": "Lottie Oakes went back to work at the telephone exchange on Monday."
  },
  {
   "id": "sm_robbery_paste",
@@ -96008,7 +96020,8 @@
    ],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 290
+   "afterDay": 304,
+   "beforeDay": 305
   },
   "date": "New Year's Eve, 1932",
   "blurb": "Banker Harlan Whitlock has Sol Adler's pearls. He is giving a New Year's party tonight, and Lila Fontaine is singing there.",
@@ -97176,7 +97189,8 @@
    ],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 360
+   "afterDay": 368,
+   "beforeDay": 369
   },
   "date": "5 March 1933",
   "blurb": "The new President will close every bank in America tomorrow. Tonight Harlan Whitlock is leaving Dallas by train, with his customers' money and Sol Adler's pearls.",
@@ -99654,7 +99668,8 @@
    "missions": [],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 401
+   "afterDay": 401,
+   "beforeDay": 401
   },
   "date": "6 April 1933",
   "blurb": "Beer becomes legal in Missouri at midnight, and Joplin has none yet. Remy Thibodeaux knows where there are thirty barrels.",
@@ -115732,7 +115747,7 @@
        ]
       },
       "behavior": "idle",
-      "name": "Frankie Clause",
+      "name": "Frankie Pell",
       "essential": true
      },
      {
@@ -120489,7 +120504,7 @@
        ],
        [
         "Radio announcer",
-        "He has been sentenced to two hundred and sixty-three years in prison."
+        "The police in Texas want him for murder and for bank robbery, and he will be brought back there for trial."
        ]
       ]
      },
@@ -120559,7 +120574,7 @@
    },
    {
     "type": "cutscene",
-    "title": "What Clyde remembers",
+    "title": "Clyde remembers: Eastham prison farm, 1931",
     "shots": [
      {
       "cam": {
@@ -125945,7 +125960,7 @@
         8
        ]
       },
-      "label": "Buck's cigar"
+      "label": "W.D.'s cigar"
      },
      {
       "key": "prop_gun",
@@ -126009,7 +126024,7 @@
     "keys": [
      "cigar"
     ],
-    "objective": "Third picture: borrow Buck's cigar"
+    "objective": "Third picture: borrow W.D.'s cigar"
    },
    {
     "type": "choice",
@@ -128068,7 +128083,7 @@
        ],
        [
         "bonnie",
-        "It was Buck's. It was a joke, for my friends. Now my mother thinks I'm like that."
+        "It was W.D.'s. It was a joke, for my friends. Now my mother thinks I'm like that."
        ],
        [
         "opal",
@@ -128916,7 +128931,7 @@
      ]
     },
     "inVehicle": true,
-    "objective": "Drive on with all seven people in the car",
+    "objective": "Drive on with all six people in the car",
     "weather": "cloudy",
     "failIf": [
      {
@@ -129006,7 +129021,7 @@
    },
    {
     "type": "choice",
-    "prompt": "The policeman lifts his lantern and asks, \"Why are there seven of you in this car?\" Clyde has a pistol under his hat.",
+    "prompt": "The policeman lifts his lantern and asks, \"Why are there six of you in this car?\" Clyde has a pistol under his hat.",
     "options": [
      {
       "id": "funeral",
@@ -134633,7 +134648,7 @@
        ],
        [
         "Newspaper",
-        "His widow Blanche, who has lost most of her sight, was sentenced to ten years in prison."
+        "His widow Blanche, who is blind in one eye, was sentenced to ten years in prison."
        ]
       ]
      }
@@ -134967,7 +134982,12 @@
     "lines": [
      [
       "clyde",
-      "I couldn't be with Buck when he died, Bonnie. I read about it in a newspaper."
+      "I couldn't be with Buck when he died, Bonnie. I read about it in a newspaper.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "clyde",
@@ -135150,15 +135170,30 @@
       "lines": [
        [
         "henry_b",
-        "I bought a gravestone for Buck, Clyde. There's room on it for your name too. I'm sorry, son, I shouldn't talk about that today."
+        "I bought a gravestone for Buck, Clyde. There's room on it for your name too. I'm sorry, son, I shouldn't talk about that today.",
+        {
+         "if": {
+          "not": "buck"
+         }
+        }
        ],
        [
         "clyde",
-        "What does it say on it?"
+        "What does it say on it?",
+        {
+         "if": {
+          "not": "buck"
+         }
+        }
        ],
        [
         "henry_b",
-        "\"Gone but not forgotten.\""
+        "\"Gone but not forgotten.\"",
+        {
+         "if": {
+          "not": "buck"
+         }
+        }
        ]
       ]
      }
@@ -135321,11 +135356,21 @@
     "lines": [
      [
       "clyde",
-      "I left Buck there, Mama. I could only carry one of them, and I took Bonnie."
+      "I left Buck there, Mama. I could only carry one of them, and I took Bonnie.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "cumie",
-      "You couldn't have carried both, son. Buck knew that, and so do I."
+      "You couldn't have carried both, son. Buck knew that, and so do I.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ]
     ]
    },
@@ -135342,15 +135387,30 @@
     "lines": [
      [
       "cumie",
-      "Blanche wrote to me that you went back for Buck, Clyde, although they were all shooting at you."
+      "Blanche wrote to me that you went back for Buck, Clyde, although they were all shooting at you.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "clyde",
-      "I couldn't save him, Mama."
+      "I couldn't save him, Mama.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "cumie",
-      "I know. But I'm glad you tried."
+      "I know. But I'm glad you tried.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ]
     ]
    },
@@ -135361,6 +135421,13 @@
    {
     "type": "label",
     "name": "_b57_end"
+   },
+   {
+    "type": "jump",
+    "to": "late",
+    "if": {
+     "flag": "cast_blanche"
+    }
    },
    {
     "type": "dialogue",
@@ -135412,7 +135479,12 @@
      ],
      [
       "Letter",
-      "I miss Buck every day, and I am glad you were with him."
+      "I miss Buck every day, and I am glad you were with him.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "Letter",
@@ -143681,7 +143753,12 @@
     "lines": [
      [
       "clyde",
-      "I didn't go back for Buck, and I think about it every night. I won't leave Henry alone as well."
+      "I didn't go back for Buck, and I think about it every night. I won't leave Henry alone as well.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "clyde",
@@ -143702,7 +143779,12 @@
     "lines": [
      [
       "clyde",
-      "I went back for Buck, although I couldn't save him. I won't leave Henry alone either."
+      "I went back for Buck, although I couldn't save him. I won't leave Henry alone either.",
+      {
+       "if": {
+        "not": "buck"
+       }
+      }
      ],
      [
       "clyde",
@@ -146327,7 +146409,7 @@
    {
     "type": "ending",
     "id": "the_road",
-    "text": "Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, who all had families too. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed her interview with Bonnie on the first page."
+    "text": "Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, who all had families too. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed her interview with Bonnie on the first page."
    },
    {
     "type": "jump",
@@ -146340,7 +146422,7 @@
    {
     "type": "ending",
     "id": "the_poem",
-    "text": "Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, and nobody wrote poems about them. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed Bonnie's poem on the first page."
+    "text": "Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, and nobody wrote poems about them. Bonnie and Clyde were buried in different cemeteries. Opal Reeves printed Bonnie's poem on the first page."
    },
    {
     "type": "jump",
@@ -146353,7 +146435,7 @@
    {
     "type": "ending",
     "id": "the_photograph",
-    "text": "Bonnie Parker was twenty-three and Clyde Barrow was twenty-five. The gang had killed nine policemen and several other people, and most of their names have been forgotten. Bonnie and Clyde were buried in different cemeteries. The picture of Bonnie with the cigar was printed all over the country."
+    "text": "Bonnie Parker was twenty-three and Clyde Barrow was twenty-four. The gang had killed nine policemen and several other people, and most of their names have been forgotten. Bonnie and Clyde were buried in different cemeteries. The picture of Bonnie with the cigar was printed all over the country."
    },
    {
     "type": "label",
@@ -149601,7 +149683,7 @@
    {
     "type": "ending",
     "id": "the_porch",
-    "text": "Bonnie and Clyde were arrested in front of Emma's house. A court sentenced them both to death, and in 1935 they died in the electric chair. Bonnie Parker was twenty-four and Clyde Barrow was twenty-six. Captain Hamer had asked the Governor to let Emma have her daughter at home for one night. The Governor agreed."
+    "text": "Bonnie and Clyde were arrested in front of Emma's house. A court sentenced them both to death, and in 1935 they died in the electric chair. Bonnie Parker was twenty-four and Clyde Barrow was twenty-five. Captain Hamer had asked the Governor to let Emma have her daughter at home for one night. The Governor agreed."
    },
    {
     "type": "label",

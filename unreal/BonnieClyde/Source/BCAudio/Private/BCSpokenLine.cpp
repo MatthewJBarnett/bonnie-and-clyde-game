@@ -1,6 +1,6 @@
 #include "BCSpokenLine.h"
 
-#include "Containers/StringConv.h"
+#include "BCVoiceLines.h"
 
 namespace
 {
@@ -21,19 +21,12 @@ namespace
 
 uint32 BCSpokenLine::Hash(const FString& Text)
 {
-	const FTCHARToUTF8 Bytes(*Text);
-	uint32 Value = 2166136261u;
-	for (int32 At = 0; At < Bytes.Length(); ++At)
-	{
-		Value ^= static_cast<uint8>(Bytes.Get()[At]);
-		Value *= 16777619u;
-	}
-	return Value;
+	return BCVoiceLines::Hash(Text);
 }
 
 FName BCSpokenLine::GetRecordingName(const FString& Line)
 {
-	return FName(*FString::Printf(TEXT("vo_%08x"), Hash(Line.TrimStartAndEnd())));
+	return BCVoiceLines::GetName(Line);
 }
 
 float BCSpokenLine::Split(const FString& Line, TArray<FSyllable>& Out)

@@ -92,7 +92,7 @@ kind('Weather', dict(
     Masks1='Texture2D', Masks2='Texture2D', ShelterMap='Texture2D', Shelter='float4', WP='float3',
     Macro='float', Grime='float', GrimeColor='float3', Streaks='float', Dust='float', DustColor='float3', Splash='float', Porous='float', Puddle='float',
     Sheltered='float', Dirt='float', Soaked='float', Wetness='float', Puddles='float', Rain='float', WorldDust='float', Time='float', SnowCover='float', Trodden='float',
-    Near='float', Reach='float', Contact='float', WallAge='float', Place='float4', PlaceGrime='float3',
+    Near='float', Reach='float', Contact='float', WallAge='float', Place='float4', PlaceGrime='float3', Rise='float2', RoomWear='float',
 ), dict(OutF0='float3', OutRough='float', OutN='float3', OutAO='float'), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
@@ -184,6 +184,35 @@ float touch = Reach > 0 ? smoothstep(lerp(0.02, 0.62, 0.55 * big.g + 0.45 * mid.
 	c *= 1 - 0.28 * touch * (1 - 0.5 * local.w);
 	r = lerp(r, 0.93, soiled);
 	m *= 1 - soiled;
+}
+
+// Rooms people have lived and worked in. Rise: height in this piece and its whole height, cm; 0 where it is not known. Only pieces as tall as a room are walls.
+float lived = Reach > 0 ? RoomWear * (1 - open) * (1 - moves) : 0;
+[branch] if (lived > 0.01)
+{
+	if (UpN.z > 0.9)
+	{
+		// Shoes take the finish off where one walks and leave dirt along the walls and under things.
+		float walked = lived * (1 - touch) * smoothstep(0.25, 0.75, 0.6 * big.g + 0.4 * mid.r);
+		c = lerp(c, c * float3(1.16, 1.11, 1.04) + 0.012, 0.6 * walked);
+		r = lerp(r, r * 0.80 + 0.10 * mid.b, walked);
+		c *= 1 - 0.30 * lived * touch * (0.5 + mid.g);
+	}
+	else if (UpN.z < -0.9)
+	{
+		// Forty years of stoves, lamps and cigars.
+		c *= lerp(float3(1, 1, 1), float3(0.86, 0.76, 0.58), lived * (0.35 + 0.65 * smoothstep(0.3, 0.8, 0.7 * big.r + 0.3 * mid.r)));
+	}
+	else if (Rise.y > 210 && Rise.y < 700)
+	{
+		float smoked = smoothstep(0.45, 1.05, Rise.x / Rise.y + 0.25 * (big.r - 0.5));
+		c *= lerp(float3(1, 1, 1), float3(0.88, 0.79, 0.62), lived * smoked);
+		// Shoulders and hands darken and polish the wall here and there, where people lean; shoes, brooms and mops the foot.
+		float hands = exp(-pow((Rise.x - 118 - 22 * (big.g - 0.5)) / 26, 2)) * smoothstep(0.35, 0.95, 0.75 * mid.r + 0.25 * mid.b) * smoothstep(0.50, 0.80, big.r);
+		float kicked = smoothstep(34, 6, Rise.x + 22 * (mid.g - 0.5)) * (0.45 + 0.55 * runs.b);
+		c = lerp(c, GrimeColor * (0.6 + c), saturate(lived * (0.34 * hands + 0.42 * kicked)));
+		r = lerp(r, 0.42, 0.6 * lived * hands);
+	}
 }
 
 // Moss and algae: where it stays damp, on the side away from the sun, in joints and at the foot. Weathered wood and brick turn green long before anything grows there.
@@ -405,6 +434,11 @@ return color;
     kind(f'Layered{count}', inputs, dict(OutORM='float3', OutN='float3'), code)
     return f'Layered{count}'
 
+
+kind('Rise', dict(L='float3', AZ='float3', Boxed='float'), dict(), """
+float tall = length(AZ) * 100;
+return Boxed > 0.5 ? float2((L.z + 50) * 0.01 * tall, tall) : float2(0, 0);
+""", result='float2')
 
 # ---------------------------------------------------------------- a blind with a lamp somewhere behind it
 kind('Behind', dict(P='float3', DX='float3', DY='float3', ProjN='float3', Rand='float', Uneven='float'), dict(), """

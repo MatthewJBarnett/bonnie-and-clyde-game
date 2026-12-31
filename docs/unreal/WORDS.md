@@ -44,7 +44,7 @@ Matthew: "I am also worried about parts of the game that are way too wordy." Cou
 - **Newspaper**: only if one opens it, a headline and two sentences.
 - **Cards of the jobs**: one line of at most eight words (`blurb` in `_steps.js`).
 - **Loading pictures**: a caption and at most eight words.
-- **Dallas jobs**: six spoken lines out that are not needed. Nothing recorded anew.
+- **Dallas jobs**: 20 spoken lines out that are not needed. Nothing recorded anew.
 
 ## Nothing has to be read to get on
 Goal, mark and button are enough at each step, by the texts. A question of a job must be answered; it has at most seven words and answers of at most four.

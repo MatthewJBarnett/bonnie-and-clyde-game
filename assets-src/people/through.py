@@ -30,7 +30,7 @@ class Whole:
         def cut(piece, keep, most):
             m, v, nr, jo, we = piece; k = np.flatnonzero(keep(jo[np.arange(len(jo)), we.argmax(1)])); k = s.r.permutation(k)[:most]; return v[k], nr[k], jo[k], we[k]
         add = lambda L: tuple(np.concatenate(x) for x in zip(*L)) if L else None
-        s.arm = add([cut(q, lambda b: np.isin(b, arm), 900) for q in s.pieces]); s.arm = tuple(x[s.r.permutation(len(s.arm[0]))[:1500]] for x in s.arm)
+        s.arm = add([cut(q, lambda b: np.isin(b, arm), 900) for q in s.pieces]); pick = s.r.permutation(len(s.arm[0]))[:1500]; s.arm = tuple(x[pick] for x in s.arm)
         s.trunk = s.outward(add([cut(q, lambda b: ~np.isin(b, full), 5000) for q in s.pieces]))
         def over(m): return any(w in m for w in OVER) and not any(w in m for w in ('trousers', 'shirt'))
         s.over = [(q[0], s.outward(cut(q, lambda b: ~np.isin(b, full), 6000))) for q in s.pieces if over(q[0])]

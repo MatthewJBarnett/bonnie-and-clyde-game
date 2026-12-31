@@ -2307,48 +2307,6 @@
      "gun": "money"
     },
     {
-     "type": "choice",
-     "prompt": "How do you go in?",
-     "options": [
-      {
-       "id": "door",
-       "text": "With guns",
-       "goto": "door",
-       "effects": {
-        "flags": {
-         "bk_grapevine_door": true
-        }
-       }
-      },
-      {
-       "id": "con",
-       "text": "As bank examiners",
-       "goto": "con",
-       "effects": {
-        "flags": {
-         "bk_grapevine_con": true
-        }
-       }
-      },
-      {
-       "id": "dark",
-       "text": "Tonight, by the back",
-       "goto": "dark",
-       "effects": {
-        "flags": {
-         "bk_grapevine_dark": true
-        }
-       }
-      }
-     ],
-     "checkpoint": true,
-     "gun": "money"
-    },
-    {
-     "type": "label",
-     "name": "door"
-    },
-    {
      "type": "hold_up",
      "key": "askew",
      "objective": "Aim at the *guard*",
@@ -2399,482 +2357,9 @@
      "onDone": {
       "heat": 1.5,
       "flags": {
-       "bk_grapevine_con": false,
        "bk_grapevine_door": true
       }
      }
-    },
-    {
-     "type": "choice",
-     "prompt": "The alarm bell rings",
-     "options": [
-      {
-       "id": "safe",
-       "text": "Open the safe",
-       "goto": "door_safe",
-       "effects": {}
-      },
-      {
-       "id": "leave",
-       "text": "Leave now",
-       "goto": "out",
-       "effects": {}
-      }
-     ],
-     "music": null
-    },
-    {
-     "type": "label",
-     "name": "door_safe"
-    },
-    {
-     "type": "interact",
-     "at": {
-      "x": -715,
-      "z": 38,
-      "indoor": true,
-      "ref": [
-       "in",
-       "grapevine_bank",
-       0,
-       -5
-      ],
-      "mark": "safe"
-     },
-     "prompt": "Kick safe",
-     "objective": "Kick open the *safe*",
-     "hold": 3,
-     "say": [
-      [
-       "frye",
-       "There. It's open."
-      ]
-     ],
-     "onDone": {
-      "money": 180,
-      "heat": 1
-     }
-    },
-    {
-     "type": "jump",
-     "to": "out"
-    },
-    {
-     "type": "label",
-     "name": "con"
-    },
-    {
-     "type": "interact",
-     "key": "frye",
-     "prompt": "Talk",
-     "objective": "Talk to *Mr. Frye*",
-     "hold": 2,
-     "onFoot": true,
-     "music": "tension",
-     "say": [
-      [
-       "bonnie",
-       "Are you Mr. Leland Frye? This is Mr. Penhallow from the State Banking Department. I'm his secretary. He has come to examine the bank.",
-       {
-        "as": "secretary",
-        "any": true
-       }
-      ],
-      [
-       "frye",
-       "Today? But nobody told me!"
-      ],
-      [
-       "clyde",
-       "Hm.",
-       {
-        "as": "examiner",
-        "any": true
-       }
-      ]
-     ],
-     "checkpoint": true,
-     "gun": "money"
-    },
-    {
-     "type": "dialogue",
-     "lines": [
-      [
-       "frye",
-       "The safe sticks, and it's embarrassing how I open it. Would you both turn around, please?"
-      ],
-      [
-       "loomis",
-       "Leland, why does the sign on the door say Closed? It's never closed at this time. Who are these people?"
-      ]
-     ],
-     "with": "frye",
-     "objective": "Wait for *Mr. Frye*",
-     "move": {
-      "frye": {
-       "x": -715,
-       "z": 38,
-       "indoor": true,
-       "ref": [
-        "in",
-        "grapevine_bank",
-        0,
-        -5
-       ],
-       "mark": "safe"
-      },
-      "loomis": {
-       "x": -715,
-       "z": 45,
-       "indoor": true,
-       "ref": [
-        "in",
-        "grapevine_bank",
-        0,
-        2
-       ]
-      }
-     },
-     "gun": "money"
-    },
-    {
-     "type": "choice",
-     "prompt": "Mrs. Loomis asks who you are",
-     "options": [
-      {
-       "id": "count",
-       "text": "Count her pennies",
-       "goto": "con_jar_good",
-       "effects": {}
-      },
-      {
-       "id": "shush",
-       "text": "Point at the safe",
-       "goto": "con_jar_good",
-       "effects": {}
-      },
-      {
-       "id": "out",
-       "text": "\"The bank is closed\"",
-       "goto": "con_jar_bad",
-       "effects": {}
-      }
-     ],
-     "timeLimit": 14,
-     "failGoto": "con_jar_bad",
-     "gun": "money"
-    },
-    {
-     "type": "label",
-     "name": "con_jar_good"
-    },
-    {
-     "type": "dialogue",
-     "lines": [
-      [
-       "loomis",
-       "Good. It's time somebody checked. There should be four hundred and eleven pennies in there. I'll wait."
-      ],
-      [
-       "frye",
-       "(to the safe, quietly) Three turns to the left. Come on."
-      ]
-     ],
-     "objective": "Listen to *Mrs. Loomis*",
-     "onDone": {},
-     "gun": "money"
-    },
-    {
-     "type": "jump",
-     "to": "con_jar_on"
-    },
-    {
-     "type": "label",
-     "name": "con_jar_bad"
-    },
-    {
-     "type": "dialogue",
-     "lines": [
-      [
-       "loomis",
-       "Closed? In the middle of the day? I'm going across to ask Abner what's going on here."
-      ]
-     ],
-     "objective": "Listen to *Mrs. Loomis*",
-     "onDone": {
-      "heat": 1
-     },
-     "gun": "money"
-    },
-    {
-     "type": "label",
-     "name": "con_jar_on"
-    },
-    {
-     "type": "interact",
-     "at": {
-      "x": -715,
-      "z": 38,
-      "indoor": true,
-      "ref": [
-       "in",
-       "grapevine_bank",
-       0,
-       -5
-      ],
-      "mark": "safe"
-     },
-     "prompt": "Take money",
-     "objective": "Take the *money*",
-     "hold": 2,
-     "say": [
-      [
-       "frye",
-       "There. With the drawer and the pail, that's everything in the bank. Six hundred and ten dollars."
-      ],
-      [
-       "bonnie",
-       "Mr. Penhallow will take it to Dallas and count it there.",
-       {
-        "as": "secretary",
-        "any": true
-       }
-      ],
-      [
-       "frye",
-       "All of it? Well, if the state says so."
-      ]
-     ],
-     "onDone": {
-      "money": 610,
-      "heat": 1
-     },
-     "gun": "money"
-    },
-    {
-     "type": "jump",
-     "to": "box"
-    },
-    {
-     "type": "label",
-     "name": "dark"
-    },
-    {
-     "type": "goto",
-     "at": {
-      "x": -775.2,
-      "z": 65.2,
-      "snap": "road"
-     },
-     "objective": "Wait down the *road*",
-     "radius": 6,
-     "hour": 23,
-     "music": "tension",
-     "checkpoint": true,
-     "spawn": [
-      {
-       "key": "askew",
-       "type": "ped",
-       "preset": "guard",
-       "at": {
-        "x": -717,
-        "z": 59,
-        "ref": [
-         "front",
-         "grapevine_bank",
-         2,
-         2
-        ]
-       },
-       "behavior": "wander",
-       "name": "Dewey Askew",
-       "faction": "guard",
-       "weapon": "shotgun",
-       "essential": true
-      }
-     ],
-     "remove": [
-      "loomis",
-      "frye"
-     ],
-     "say": [
-      [
-       "bonnie",
-       "The guard's going around the side with his lantern. Now he's stopped.",
-       {
-        "any": true
-       }
-      ],
-      [
-       "clyde",
-       "What's he doing?",
-       {
-        "any": true
-       }
-      ],
-      [
-       "bonnie",
-       "He's talking to himself. We go when he walks on.",
-       {
-        "any": true
-       }
-      ]
-     ]
-    },
-    {
-     "type": "sneak",
-     "at": {
-      "x": -715,
-      "z": 33,
-      "ref": [
-       "back",
-       "grapevine_bank",
-       0,
-       1
-      ],
-      "door": "back"
-     },
-     "detectors": [
-      "askew"
-     ],
-     "objective": "Sneak to the *back door*",
-     "failIf": [
-      {
-       "detected": true
-      }
-     ],
-     "failMessage": "The guard saw you.",
-     "say": [
-      [
-       "askew",
-       "(to himself) Four robberies in four years. I ought to ask for more money."
-      ]
-     ],
-     "checkpoint": true
-    },
-    {
-     "type": "minigame",
-     "game": "safecrack",
-     "at": {
-      "x": -715,
-      "z": 38,
-      "indoor": true,
-      "ref": [
-       "in",
-       "grapevine_bank",
-       0,
-       -5
-      ],
-      "mark": "safe"
-     },
-     "doors": {
-      "grapevine_bank/back": "open",
-      "grapevine_bank/vault": "open"
-     },
-     "opts": {
-      "difficulty": 2,
-      "label": "The old safe"
-     },
-     "objective": "Open the *safe*",
-     "checkpoint": true,
-     "say": [
-      [
-       "clyde",
-       "Don't kick it like Frye does. The guard will hear.",
-       {
-        "any": true
-       }
-      ],
-      [
-       "bonnie",
-       "Then how do we open it?",
-       {
-        "any": true
-       }
-      ],
-      [
-       "clyde",
-       "Slowly. Turn it, and listen for the click.",
-       {
-        "any": true,
-        "dillinger": "Slowly. Three turns to the left, and listen for the click."
-       }
-      ]
-     ]
-    },
-    {
-     "type": "wait",
-     "seconds": 2,
-     "objective": "Empty the *safe*",
-     "say": [
-      [
-       "bonnie",
-       "There's only a hundred and twelve dollars in here. And a drawing of footprints with numbers on them.",
-       {
-        "any": true
-       }
-      ],
-      [
-       "clyde",
-       "Footprints? What for?",
-       {
-        "any": true
-       }
-      ],
-      [
-       "bonnie",
-       "He's learning to dance the waltz. Put it back.",
-       {
-        "any": true
-       }
-      ]
-     ],
-     "onDone": {
-      "money": 112
-     }
-    },
-    {
-     "type": "label",
-     "name": "box"
-    },
-    {
-     "type": "choice",
-     "prompt": "$61 for the church roof",
-     "options": [
-      {
-       "id": "leave",
-       "text": "Leave it",
-       "effects": {
-        "flags": {
-         "gv_roof_left": true
-        },
-        "sympathy": 3,
-        "opinions": {
-         "leland_frye": 5,
-         "abner_hobbs": 5
-        }
-       }
-      },
-      {
-       "id": "take",
-       "text": "Take it",
-       "effects": {
-        "flags": {
-         "gv_roof_taken": true
-        },
-        "money": 61.4,
-        "sympathy": -5,
-        "opinions": {
-         "leland_frye": -8,
-         "abner_hobbs": -12
-        }
-       }
-      }
-     ]
-    },
-    {
-     "type": "label",
-     "name": "out"
     },
     {
      "type": "enter",
@@ -11036,24 +10521,7 @@
       "color": 1911332
      }
     ],
-    "say": [
-     [
-      "clyde",
-      "Crisp is driving an old police car. They painted over the star on the door.",
-      {
-       "dillinger": "Crisp is driving an old police car. They painted over the star on the door, but I've been arrested in enough of those to know one.",
-       "any": true
-      }
-     ],
-     [
-      "bonnie",
-      "Teddy and two others are in the back seat. They don't know what's going to happen to them.",
-      {
-       "ma_barker": "Teddy and two others are in the back seat. He bought them hamburgers, so they trust him. They don't know what's going to happen to them.",
-       "any": true
-      }
-     ]
-    ],
+    "say": [],
     "failIf": [
      {
       "vehicleDestroyed": "crisp_car"
@@ -11422,14 +10890,6 @@
     "music": "tension",
     "say": [
      [
-      "rent_a",
-      "Why hasn't it struck eleven yet? It must be time."
-     ],
-     [
-      "rent_b",
-      "We have to wait for the clock. Crisp said nobody shoots before it strikes."
-     ],
-     [
       "clyde",
       "This hand is heavy! I can't hold it for long!",
       {
@@ -11467,10 +10927,6 @@
      [
       "crisp",
       "Stay where you are, all of you! I'll go and see what's wrong with it."
-     ],
-     [
-      "rent_c",
-      "I'm not standing here all day. I'm going home."
      ]
     ]
    },
@@ -11631,25 +11087,7 @@
       "health": 200
      }
     ],
-    "say": [
-     [
-      "bonnie",
-      "There's a hearse parked across the road. We can't get past it.",
-      {
-       "any": true
-      }
-     ],
-     [
-      "clyde",
-      "Then stop the car. Somebody is waiting for us.",
-      {
-       "any": true,
-       "if": {
-        "party": 2
-       }
-      }
-     ]
-    ]
+    "say": []
    },
    {
     "type": "cutscene",
@@ -115781,17 +115219,6 @@
       "I play the piano here for a magician, the Great Orsini. On Saturday he put his assistant in a box and made her disappear. That's the trick. But this time she really disappeared."
      ],
      [
-      "bonnie",
-      "What do you mean? She was supposed to disappear.",
-      {
-       "any": true
-      }
-     ],
-     [
-      "hazel_quinn",
-      "She's supposed to come back in through the lobby, in another dress. He stood there and waited for nine minutes, and she didn't come. He was so upset that he was sick."
-     ],
-     [
       "hazel_quinn",
       "Her name's Lottie Bascombe, and she's my friend. Captain Teller thinks Orsini killed her. The next show starts in an hour. Please find out what happened to her before then."
      ]
@@ -116175,10 +115602,6 @@
     "type": "dialogue",
     "with": "lottie",
     "lines": [
-     [
-      "lottie",
-      "You were nine seconds late, because you breathed in. But you got out. That was good, for the first time."
-     ],
      [
       "clyde",
       "You're Lottie Bascombe. Everybody thinks you're dead. They want to arrest Orsini for it.",
@@ -117446,14 +116869,6 @@
       "Me? No! I only read out what it says on the page!"
      ],
      [
-      "effects",
-      "I only do the horses, with the coconuts. I don't know anything about you!"
-     ],
-     [
-      "mackey",
-      "Now you've frightened him, and he's gone home. We're on the air in twenty minutes, and there's nobody to do the sound effects!"
-     ],
-     [
       "eudora",
       "Excuse me. I think you're looking for me. I write it."
      ]
@@ -117475,10 +116890,6 @@
      [
       "eudora",
       "Oh! You're the real ones! I'm Eudora Pym. I write the show."
-     ],
-     [
-      "eudora",
-      "I'm so sorry about the sawmill. I visit the places where you've been, and then I think about where I'd go next in your place. I never thought I'd be right."
      ],
      [
       "clyde",
@@ -117587,10 +116998,6 @@
      [
       "eudora",
       "(in a deep voice) \"To Love Field, boys! The plane leaves at nine!\" (in a high voice) \"Yes, boss!\""
-     ],
-     [
-      "mackey",
-      "She's never acted before. She's very good."
      ]
     ]
    },

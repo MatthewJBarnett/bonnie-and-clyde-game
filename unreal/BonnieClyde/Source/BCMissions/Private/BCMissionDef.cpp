@@ -1134,7 +1134,6 @@ const FBCStageDef* FBCMissionDef::FindRobberyAhead(int32 Stage) const
 		case EBCStageType::Rob:
 			return &Stages[Index];
 		case EBCStageType::Choice:
-		case EBCStageType::Label:
 		case EBCStageType::Jump:
 		case EBCStageType::Ending:
 			return nullptr;

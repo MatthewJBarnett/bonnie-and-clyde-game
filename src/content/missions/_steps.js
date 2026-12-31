@@ -60,28 +60,19 @@ export const STEPS={
   'Split the money':'Listen to *Knuckles*'},
   // The small game has a job of its own out of the author's stages: Knuckles, the bank, one question, the robbery, the car, the police, the share.
   // Account, guard, back door, telephone wire, second car and hay wagon are errands and are left out. The wire can be cut at any time (UBCLawProps).
-  town:{title:'The Grapevine bank',epilogue:'',stages:({S,F,B,jump,label,without})=>{
-   const [look,how,rob,bell,box,talk]=[S('Go to the *bank*'),S('?How do you go in?'),S('Get the *money*'),S('?The alarm bell rings'),S('?$61 for the church roof'),S('Talk to *Mr. Frye*')];
-   const BANK='grapevine_bank',STORE='grapevine_store',here=['frye','askew','abner','loomis'];
-   // Whoever draws a gun first has answered: from any of these steps it goes on at the money. Nobody's death stops it.
-   const free=({failIf,...s},x)=>({...s,...x}),early={gun:'money'};
-   const share=S('Bring *Knuckles* his share'),con=S('Take the *money*');
-   return[{...without(S('Listen to *Knuckles*'),'So look at the bank first.')},
-    {...look,at:F(BANK,0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),...early},
-    {...how,checkpoint:true,...early},
-    label('door'),free(S('Aim at the *guard*'),{checkpoint:true}),label('money'),free(without(rob,'Mr. Frye, give me the lunch pail.','How did you know the money was in there?'),{onDone:{heat:1.5,flags:{bk_grapevine_con:false,bk_grapevine_door:true}}}),
-    {...bell,options:bell.options.filter(o=>o.id!=='bye')},
-    label('door_safe'),free(S('Kick open the *safe*'),{hold:3}),jump('out'),
-    label('con'),{...without(talk,'But you were in here before'),checkpoint:true,...early},{...S('Wait for *Mr. Frye*'),...early},
-    {...S('?Mrs. Loomis asks who you are'),...early},label('con_jar_good'),{...S('Listen to *Mrs. Loomis*'),...early},jump('con_jar_on'),label('con_jar_bad'),{...S('Listen to *Mrs. Loomis*',1),...early},label('con_jar_on'),
-    free(con,{onDone:{money:610,heat:1},...early}),jump('box'),
-    label('dark'),{...S('Park down the *road*'),objective:'Wait down the *road*',inVehicle:undefined,radius:6},{...S('Sneak to the *back door*'),checkpoint:true},S('Open the *safe*'),S('Empty the *safe*'),
-    label('box'),{...box,options:box.options.filter(o=>o.id!=='add').map(({goto,...o})=>o)},
-    label('out'),S('Get to the *car*'),S('Lose the *police*'),
-    {...share,at:B(STORE,0,6),spawn:share.spawn.map(q=>q.key==='knuckles'?{...q,at:B(STORE,1,4)}:q)},
+  town:{title:'The Grapevine bank',epilogue:'',stages:({S,F,B,label,without})=>{
+   const look=S('Go to the *bank*'),rob=S('Get the *money*'),share=S('Bring *Knuckles* his share');
+   const here=['frye','askew','abner','loomis'],free=({failIf,...s},x)=>({...s,...x}); // nobody's death stops it
+   // No question and no page. Whoever draws a gun in the bank before the job asks for it is at the money at once (gun). As examiners and by night: only in the big game.
+   return[without(S('Listen to *Knuckles*'),'So look at the bank first.'),
+    {...look,at:F('grapevine_bank',0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),gun:'money'},
+    free(S('Aim at the *guard*'),{checkpoint:true}),
+    label('money'),free(without(rob,'Mr. Frye, give me the lunch pail.','How did you know the money was in there?'),{onDone:{heat:1.5,flags:{bk_grapevine_door:true}}}),
+    S('Get to the *car*'),S('Lose the *police*'),
+    {...share,at:B('grapevine_store',0,6),spawn:share.spawn.map(q=>q.key==='knuckles'?{...q,at:B('grapevine_store',1,4)}:q)},
     ...S.after('Bring *Knuckles* his share')]}}},
  sm_bounty_dead_only:{blurb:'Prove that innocent men are being shot.',unsaid:['Cap Purdy is in charge here...','Did you tell the police?','I told four different policemen...','What will happen to Gentry?','Nothing yet, because he isn\'t in the picture...',
-  'Crisp is driving an old police car...','Teddy and two others are in the back seat...','He gave them pistols made of soap...','Why hasn\'t it struck eleven yet?...','We have to wait for the clock...','I\'m not standing here all day...','There\'s a hearse parked across the road...','Then stop the car. Somebody is waiting for us.','The bankers want dead robbers...'],info:{minutes:20},steps:{
+  'Crisp is driving an old police car...','Teddy and two others are in the back seat...','Why hasn\'t it struck eleven yet?...','We have to wait for the clock...','I\'m not standing here all day...','There\'s a hearse parked across the road...','Then stop the car. Somebody is waiting for us.'],info:{minutes:20},steps:{
   'Walk into the Riverbank Hooverville and find Cap Purdy':'Find *Cap Purdy*',
   'Photograph Mr. Crisp while he hires Teddy Wicks':'Photograph *Mr. Crisp*',
   'Follow Crisp\'s Hudson toward Grapevine, and do not get too close':'Follow the *Hudson*',

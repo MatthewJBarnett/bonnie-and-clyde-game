@@ -1,5 +1,6 @@
 #include "BCPlayerController.h"
 
+#include "BCTestMap.h"
 #include "BCAppearanceComponent.h"
 #include "BCCharacter.h"
 #include "BCFall.h"
@@ -1003,6 +1004,12 @@ void ABCPlayerController::OnMeleeStart()
 	IBCCombatantInterface* Combatant = GetCombatant();
 	if (!Combatant || IsInputBlocked())
 	{
+		return;
+	}
+	if (BCTestMap::IsLeftOut(GetWorld(), TEXT("grab")))
+	{
+		// One key, one blow, at once.
+		Combatant->RequestMelee(false);
 		return;
 	}
 	if (bAimHeld)

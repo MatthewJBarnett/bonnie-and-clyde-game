@@ -1,5 +1,6 @@
 #include "BCCombatComponent.h"
 
+#include "BCTestMap.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "BCFall.h"
@@ -1706,7 +1707,7 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 			LegUntil = Now() + 20.0;
 			SetWoundBit(BCStateBit::LegWound, true);
 		}
-		if (Amount > 6.f && bBullet)
+		if (Amount > 6.f && bBullet && !(bPlayer && BCTestMap::IsLeftOut(GetWorld(), TEXT("wounds"))))
 		{
 			if (Info.Part == EBCBodyPart::Leg)
 			{
@@ -1856,7 +1857,7 @@ void UBCCombatComponent::Gas(AActor* By)
 
 void UBCCombatComponent::Suppress(float Amount, AActor* By)
 {
-	if (!IsServer() || Condition != EBCCondition::Able)
+	if (!IsServer() || Condition != EBCCondition::Able || (IsPlayerSide() && BCTestMap::IsLeftOut(GetWorld(), TEXT("wounds"))))
 	{
 		return;
 	}

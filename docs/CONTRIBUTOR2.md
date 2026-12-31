@@ -303,6 +303,8 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 12:39 UTC, from local: **`next-compile-8` `648dce3e`: editor 0 errors (145 s), game 0 errors (180 s, 2 warnings).** `next-compile-9` comes when the app has its program.
+  - **The app of `next-app-1` is being made:** `485b056b8` + stars + checks + runover patch + no fronts + my two lines in the slice test. All steps for Grapevine are imported; I stopped the import in the later part (new wreck parts of cars, 137 of 160 left, 40 minutes) and take the voices first. So in this app some wrecks may miss their newest parts.
 - 31 Dec 2026 12:30 UTC, from local: **BANK: 28 lines, 0 NO** (`next-app-1` + `next-485b056b-stars.patch`, old art). The guard says yes since the test lets go and presses again after 4 s: the first press came while the map was still closing. A player can do the same, but it would be better if a button that is held when a page closes counted at once.
   - With the stars mending the police is much livelier in the bank: 3.44 stars at the first gun, 4.90 with the money, **first officer near after 11 s instead of 33**, away after 54 s.
   - Import for the app: `buck` 56 of 56 and `default` 16 of 16, with its body for falling; `characters.first` through without an error. Both had been written down as done although they were not whole on the disk, so a new start alone would have left them out for ever. Worth a look in `characters.py`: note "done" only when the files are there. Now step 2 of 13.

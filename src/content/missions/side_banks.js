@@ -1069,7 +1069,7 @@ const joplin={ id:'bk_joplin', title:'Sundries', kind:'side', theme:'bank', give
      stan: So I ask you. Did you take our pay?`,{with:'stan',objective:'Give him the ledger',onDone:{flags:{bk_joplin_done:true}}})])],
  rewards:{money:0,sympathy:0,fame:7,items:{},unlock:{flags:{bk_joplin_done:true}},places:{joplin_bank:{guarded:true}}},
  medals:[{id:'jb_none',text:'Nobody is hurt',test:'noKills'},{id:'jb_clean',text:'Not a scratch on you',test:'noDamage'},{id:'jb_line',text:'Over the line inside fifteen minutes',test:'time<900'}],
- news:{headline:'MINERS BANK ROBBED IN BROAD DAYLIGHT',body:'The Miners State Bank was robbed yesterday. Chief O. Maddox was in the building at the time, eating his lunch. He has asked us not to print this. Miss E. Maddox, head teller, was not hurt.'},
+ news:{headline:'MINERS BANK ROBBED; POLICE CHIEF WAS INSIDE',body:'The Miners State Bank was robbed yesterday. Chief O. Maddox was in the building at the time, eating his lunch. He has asked us not to print this. Miss E. Maddox, head teller, was not hurt.'},
  epilogue:'On Tuesday Big Stan read the book aloud at the miners\' meeting. It took two hours. Miss Maddox sat in the last row.' };
 
 // ---------------------------------------------------------------- 6. DALLAS: the morning the banks opened

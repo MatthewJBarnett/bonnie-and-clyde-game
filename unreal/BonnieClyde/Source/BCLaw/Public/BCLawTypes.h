@@ -58,6 +58,8 @@ struct FBCCrimeSpec
 {
 	FName Id;
 	const TCHAR* Title = TEXT("Offence");
+	/** Ends the sentence "Somebody saw you ...", for the player. The title is for the police radio. */
+	const TCHAR* Did = TEXT("break the law");
 	/** More of this alone never takes you past this many stars. */
 	float Cap = 2.f;
 	float Add = 0.5f;

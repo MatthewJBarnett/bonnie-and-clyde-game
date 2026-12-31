@@ -681,7 +681,7 @@ void UBCLawSubsystem::RefreshHeat()
 			{
 				++Outlaw.Escapes;
 				++Stats.Escapes;
-				Say(FString(), TEXT("You lost them."), Outlaw.Id);
+				Say(FString(), TEXT("You got away. The police have stopped looking for you."), Outlaw.Id);
 				if (IBCWordInterface* Word = IBCWordInterface::Get(this))
 				{
 					// The men come home, and write down what they saw last.
@@ -867,7 +867,7 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 		if (Outlaw->Shown >= 1.f && WorstCrime)
 		{
 			// On foot nobody hears the dispatcher, and the stars alone do not say why.
-			Say(FString(), FString::Printf(TEXT("%s The police are looking for you: %s."), DirectWitness ? TEXT("An officer saw you.") : TEXT("Somebody saw you and called the police."), WorstCrime->Title), Outlaw->Id);
+			Say(FString(), FString::Printf(TEXT("%s saw you %s. The police are looking for you."), DirectWitness ? TEXT("A policeman") : TEXT("Somebody"), WorstCrime->Did), Outlaw->Id);
 		}
 	}
 	if (DirectWitness)

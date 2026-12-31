@@ -63,11 +63,12 @@ export const STEPS={
   town:{title:'The Grapevine bank',epilogue:'',stages:({S,F,B,label,without})=>{
    const look=S('Go to the *bank*'),rob=S('Get the *money*'),share=S('Bring *Knuckles* his share');
    const here=['frye','askew','abner','loomis'],free=({failIf,...s},x)=>({...s,...x}); // nobody's death stops it
+   // Nobody has heard of the lunch pail in this job, so nobody speaks of it: the money is in the drawers.
    // No question and no page. Whoever draws a gun in the bank before the job asks for it is at the money at once (gun). As examiners and by night: only in the big game.
    return[without(S('Listen to *Knuckles*'),'So look at the bank first.'),
     {...look,at:F('grapevine_bank',0,3),spawn:look.spawn.filter(q=>here.includes(q.key)),gun:'money'},
     free(S('Aim at the *guard*'),{checkpoint:true}),
-    label('money'),free(without(rob,'Mr. Frye, give me the lunch pail.','How did you know the money was in there?'),{onDone:{heat:1.5,flags:{bk_grapevine_door:true}}}),
+    label('money'),free(rob,{say:undefined,till:'Take the money',onDone:{heat:1.5,flags:{bk_grapevine_door:true}}}),
     S('Get to the *car*'),S('Lose the *police*'),
     {...share,at:B('grapevine_store',0,6),spawn:share.spawn.map(q=>q.key==='knuckles'?{...q,at:B('grapevine_store',1,4)}:q)},
     ...S.after('Bring *Knuckles* his share')]}}},

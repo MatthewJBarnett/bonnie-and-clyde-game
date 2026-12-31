@@ -2515,7 +2515,7 @@ void UBCUISubsystem::GatherPrompt()
 					Prompt.Text = Option.Label.ToString();
 					Prompt.Detail = Option.Refusal.ToString();
 					Prompt.bEnabled = Option.Refusal.IsEmpty();
-					Prompt.bHold = Option.Hold > 0.f && Seen.Options.Num() > 1 && GetSetting(TEXT("input.interact_tap"), 0.f) < 0.5f;
+					Prompt.bHold = Option.Hold > 0.f && (Seen.Options.Num() > 1 || Option.Action == TEXT("force_door")) && GetSetting(TEXT("input.interact_tap"), 0.f) < 0.5f;
 					Prompt.bCrime = Option.bCrime;
 					Prompt.Progress = Seen.Holding == Index ? Seen.Progress : -1.f;
 				}

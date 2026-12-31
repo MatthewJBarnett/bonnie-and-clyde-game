@@ -3,6 +3,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
+#include "BCTestMap.h"
 #include "CollisionQueryParams.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -187,8 +188,9 @@ bool UBCHearingComponent::HasCotton(const APlayerState* Player) const
 bool UBCHearingComponent::CanHear(const AActor* Person) const
 {
 	const FStrain* Found = Strains.Find(Person);
-	if (!Found)
+	if (!Found || BCTestMap::IsTownGame(GetWorld()))
 	{
+		// In the small game a shot leaves the player's own ears ringing, and nobody refuses anything because of theirs.
 		return true;
 	}
 	const double Time = Now();
@@ -355,6 +357,11 @@ void UBCHearingComponent::Strain(APawn* Person, float Decibels)
 	}
 	Mine.BangAt = Time;
 	Mine.ClearAt = FMath::Max(Mine.ClearAt, Time + BCHearing::SecondsFrom(After));
+	if (BCTestMap::IsTownGame(GetWorld()))
+	{
+		// A few seconds, whatever it was.
+		Mine.ClearAt = FMath::Min(Mine.ClearAt, Time + 6.0);
+	}
 
 	APlayerState* Player = PlayerOf(Person);
 	if (Player && After > 0.1f)

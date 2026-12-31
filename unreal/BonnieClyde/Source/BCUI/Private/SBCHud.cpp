@@ -629,6 +629,7 @@ void SBCInstruments::PaintButton(FBCPainter& P, const FVector2f& Size) const
 	// One at a time, at the thing itself. For two seconds after a press that did nothing: why.
 	FBCUIPrompt Reason;
 	Reason.Text = Hud.Refusal;
+	Reason.Detail = Hud.Refusal;
 	Reason.bEnabled = false;
 	const FBCUIPrompt& Prompt = bWhy ? Reason : Hud.Prompts[0];
 	const FString Words = Prompt.bEnabled || Prompt.Detail.IsEmpty() ? Prompt.Text : Prompt.Detail;

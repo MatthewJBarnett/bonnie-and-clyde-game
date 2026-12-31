@@ -9,6 +9,7 @@
 #include "Engine/UserInterfaceSettings.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/App.h"
 
 namespace
 {

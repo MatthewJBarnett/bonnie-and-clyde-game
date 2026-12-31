@@ -214,6 +214,8 @@ private:
 	float LastHour = -1.f;
 	double LastHourTime = 0.0;
 	uint8 StreetsTurn = 0;
+	/** Until then everybody may appear in sight: the clock has just jumped. */
+	float TurnedUntil = -1.f;
 	uint32 Frame = 0;
 	float GridTimer = 0.f;
 	float PromoteTimer = 0.f;

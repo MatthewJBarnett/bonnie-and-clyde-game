@@ -2337,23 +2337,8 @@
      "type": "rob",
      "at": "grapevine_bank",
      "min": 340,
-     "till": "Take the lunch pail",
+     "till": "Take the money",
      "objective": "Get the *money*",
-     "say": [
-      [
-       "bonnie",
-       "Clyde, there's a sandwich in here with the money.",
-       {
-        "bonnie": "{other}, there's a sandwich in here with the money.",
-        "any": "{other}, there's a sandwich in here with the money.",
-        "ma_barker": "{other}, there's a sandwich in here with the money. Give it back to him. He has to eat."
-       }
-      ],
-      [
-       "frye",
-       "That one really is my lunch."
-      ]
-     ],
      "onDone": {
       "heat": 1.5,
       "flags": {

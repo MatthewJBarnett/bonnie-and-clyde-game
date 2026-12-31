@@ -11,7 +11,7 @@
 
 UBCAISettings::UBCAISettings()
 {
-	PeoplePerKm.Add(TEXT("grapevine"), 124.f);
+	PeoplePerKm.Add(TEXT("grapevine"), 155.f);
 	PeoplePerKm.Add(TEXT("kilgore"), 110.f);
 	PeoplePerKm.Add(TEXT("boise_city"), 45.f);
 }

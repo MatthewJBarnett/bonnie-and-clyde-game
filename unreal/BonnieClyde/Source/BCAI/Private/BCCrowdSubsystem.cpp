@@ -644,22 +644,24 @@ void UBCCrowdSubsystem::PlanTrips(float Budget)
 	{
 		return;
 	}
-	const double Until = FPlatformTime::Seconds() + Budget * 0.001;
 	const UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const int32 Revision = Shared->GetScareRevision();
 	if (Shared->GetStreetsTurn() != StreetsTurn)
 	{
 		StreetsTurn = Shared->GetStreetsTurn();
-		// Whoever is being looked at finishes the walk they are on.
-		for (int32 Person = 0; Person < Trips.Num(); ++Person)
+		// The clock has jumped, and the light with it: behind a picture, a page or a dark screen. So everybody is at once where the new hour has them, also in sight.
+		// Otherwise the street in sight stayed empty after the first page, because nobody may appear there: 1 passer-by at 9:15 instead of a dozen.
+		for (FBCTrip& Trip : Trips)
 		{
-			if (!Current[Person].bVisible || !BCSight::IsSeen(GetWorld(), Current[Person].Position))
-			{
-				Trips[Person].Cycle = MIN_int32;
-				Trips[Person].bOut = false;
-			}
+			Trip.Cycle = MIN_int32;
+			Trip.bOut = false;
 		}
+		TurnedUntil = GetTime() + 1.5f;
+		bFirstRound = false;
+		PlanCursor = Number - 1;
+		Budget = 25.f;
 	}
+	const double Until = FPlatformTime::Seconds() + Budget * 0.001;
 	for (int32 Step = 0; Step < Number; ++Step)
 	{
 		PlanCursor = (PlanCursor + 1) % Number;
@@ -1003,7 +1005,7 @@ void UBCCrowdSubsystem::MindEyes(int32 Person, bool bWasVisible, const FVector& 
 		NextLook[Person] = Now + 0.2f + 0.01f * (Person % 10);
 		return true;
 	};
-	const bool bStarting = !bFirstRound || BCSight::IsStarting(GetWorld());
+	const bool bStarting = !bFirstRound || Now < TurnedUntil || BCSight::IsStarting(GetWorld());
 	if (bWasVisible && !Veiled[Person])
 	{
 		// Gone in this step, or the plan has them somewhere else altogether.

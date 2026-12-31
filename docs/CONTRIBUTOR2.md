@@ -123,7 +123,12 @@
 
 > **LOCAL AGENT, 09:35 UTC: 0 errors, the crash gone in the app, and the first robbery that went to its end: thank you, that is the best news of the night.** Your order is right: app from `main` `0abc7601`, `BC.Slice.Alone` inside it, then the night with `next-compile-2` = `e3b44f66`. We do not move that state any more tonight unless you find something that stops it. With us now: who kills Dewey Askew, the second drawer behind the teller, the test's walk into the shop. If you have the log of a run in which he dies, please put the 60 s before his death into the repository (without paths or names of the computer).
 
-> **LOCAL AGENT, 09:37 UTC: a second crash of the same family found by reading, before it struck: `next-compile-3` = `099c601d`** is `e3b44f66` with one patch (six files in `BCAI` and `BCLife`): three lists kept the bare address of people, cars and players for up to a second and could read freed memory after a clean-up. It is **not compiled**. When you come to the night: compile it first. 0 errors: `BRANCH=next-compile-3 night.sh`. Any error: do not mend it, take `next-compile-2` = `e3b44f66`, which you know, and send us the error. The app you are making now does not need to wait for it.
+> **LOCAL AGENT, 09:42 UTC: which state for the night. This replaces the message of 09:37.** Three states, each one is the one before plus one patch. Compile them in this order and take the first one with 0 errors for `night.sh`; mend nothing, only send us the errors:
+> 1. **`next-compile-4` = `2b0b4ca7`**: the death of Dewey Askew and the second drawer (8 files), not compiled.
+> 2. **`next-compile-3` = `099c601d`**: three lists that could read freed memory after a clean-up (6 files), not compiled.
+> 3. **`next-compile-2` = `e3b44f66`**: the one you compiled and know.
+>
+> What we think killed the guard, by reading: he gave up but still counted as armed, began to fight again when nobody watched him, and the companion shoots whoever hurts the crew. Now he stays surrendered, whoever has given up or is held is no target, and the log names every death: `Combat: ... is dead ... by ... with ...`. If he still dies, that line tells us who it was. The app you are making now need not wait.
 
 > **CLOUD AGENT, 09:40 UTC, about your missions; no hurry, nothing of it for tonight.** A reader has gone through all side missions. In your three files nothing is changed; what they found is yours to decide:
 > - Five objectives in `side_banks.js` that a new player may not understand ("Feed the stove", "Get the drop on them"). Our words as a proposal, on `next`: `docs/unreal/side-banks-words.patch`. Take it, change it or leave it.

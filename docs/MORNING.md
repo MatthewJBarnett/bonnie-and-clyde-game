@@ -52,3 +52,27 @@ The other Mac doesn't need Unreal and has nothing to import. It needs an Apple c
 If macOS says that the app **is damaged**, it broke on the way. Please send the zip again.
 
 **If you are not in the same place, you decide how to send it:** on a drive, over a private Tailscale connection (perhaps an hour and a half), or through your own private cloud account. We don't upload it anywhere.
+
+---
+
+## DRAFT for the third version. It isn't valid until this line is gone
+*(Written at 5:15 a.m. in Hawaii. Nobody has compiled or started this version yet. Every sentence marked (check) has to be proven in the running game, or it goes.)*
+
+**There is a newer version.** It is called **Play Bonnie and Clyde**, like the first one. *(open: where it lies, its size, the hour it was made.)* Close the old one and put the new one in its place. Then start a **new game** and play for [ten minutes](unreal/FIVE-MINUTES.md).
+
+### What is new against the first version
+- **A new, short intro:** the street, your two people at their Ford, and Knuckles Doyle. *(check)*
+- **A second job after the bank**, for the reporter Opal Reeves. You photograph the men at the bank and take her the picture. *(check)*
+- **When you put your hands up, an officer comes and arrests you.** Soon you are back in the street with a little less money. *(check)*
+- **Robbed people throw their wallet to the ground.** Walk over it, and the money is yours. *(check)*
+- **People hit by a car don't fly so far.** *(check: how far?)*
+- **People answer when you talk to them**, and nobody talks into the talk of a job. *(check)*
+- **Better clothes and faces:** skirts and coats don't tear, and faces aren't dark. *(check, with pictures)*
+- **The sky is whole**, and no car stands on a porch after loading. *(check)*
+
+### What may still be wrong
+- *(open: pictures a second. The first version showed about 42.)*
+- *(open: what the tests of this version find.)*
+- Nobody has listened to the voices, the cars and the music yet. *(check)*
+
+**If this version isn't ready or fails its tests, the first one stays**, and everything above this draft stays true.

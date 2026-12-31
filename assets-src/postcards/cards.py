@@ -138,7 +138,7 @@ CARDS = [dallas, west_dallas, joplin, gibsland, boise_city, grapevine, the_road,
 
 def shoot(f, quick):
     _models.clear(); t = time.time(); S, T = A.scene(f.__name__); eye, look, lens = f(S, T); size = (768, 512) if quick else SIZE
-    S.shot('postcard_' + f.__name__, eye, look, lens, size, 10 if quick else 40); return time.time() - t
+    S.shot('postcard_' + f.__name__, eye, look, lens, size, 10 if quick else 16); return time.time() - t
 
 
 if __name__ == '__main__':

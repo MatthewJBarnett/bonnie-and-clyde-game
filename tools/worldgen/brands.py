@@ -377,7 +377,7 @@ def windows(m, b, use, name, rnd, town, region):
             shop = q['kind'] == 'shop'
             until = {} if dice.random() < 0.5 else {'before': '1934-05-01'}
             at = glass(q, (q['w'] / 2 - 0.34) * dice.choice((-1, 1)), 1.62 if shop else q['z'] + q['h'] * 0.5, -0.03)
-            m.spot('eagle_' + b.id, [({'from': '1933-08-01', **until}, EAGLE)], at, 0.42, 0.28, 'window_card', SMALL, town, b, place=None)
+            m.spot('eagle_' + b.id, [({}, None), ({'from': '1933-08-01', **until}, EAGLE)], at, 0.42, 0.28, 'window_card', SMALL, town, b, place=None)
     n = 0
     for q in panes[:3]:
         shop = q['kind'] == 'shop'

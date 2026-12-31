@@ -17,3 +17,6 @@ Goal, in Matthew's words: "too cartoonish, I want to approach photorealism". Our
 
 ## Clay first
 `CLAY=1 BC_THREADS=4 tools/blender.sh assets-src/cast/cast.py clyde,buck,kelly draft front,side` renders the heads in grey clay, without hair, brows and colour, all in one picture (`shots/blender/clay.jpg`). Judge the bones there before any work on skin: can the people be told apart, do the features fill the head, are cheekbone, hollow and jaw three planes? What does not work in clay is not saved by skin.
+
+## Daylight
+`LIGHT=day` puts the head under a hard afternoon sun with blue sky, as in the game. Judge skin and eyes there: the soft studio light hides painted shade and flat colour.

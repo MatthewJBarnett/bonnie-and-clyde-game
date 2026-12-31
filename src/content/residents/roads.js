@@ -16,7 +16,7 @@ n I saw where you camped, and I didn't come closer. I'm not ready yet.
 r The rain has washed out your tracks. It doesn't matter. I know where you're going.
 h You'll need water for the car in this heat. There are only four wells on this road.
 x You robbed a small store this time. You must be short of money.
-t An old woman told me that you helped her. I wrote it down. It doesn't change what you've done.
+t An old woman told me you helped her. I wrote it down. It doesn't change what you've done.
 k I knew the father of the man you killed. I had to write to him.
 p You always drive in the same circle, and your mothers live in the middle of it.
 q Everybody goes home sooner or later. I find out which road they take, and I wait there.
@@ -29,7 +29,7 @@ y You're the best driver I've ever followed, Barrow. I'm still going to stop you
 wade_corley|Wade Corley|ranger|37|m|dallas_hotel|love_field|lawful talkative timid kind|from=1934-02
 @ New hat, new boots, new notebook, sunburn, a photograph of his twins in his hatband.
 ~ 1.02 1.1 Eager, explains too much, laughs when he is nervous.
-# Young highway patrolman who drives for Frank Hamer. He was proud to be chosen. Now he is afraid that Hamer means to kill the couple, not to arrest them.
+# Young highway patrolman who drives for Frank Hamer. He was proud to be chosen. Now he is afraid Hamer means to kill the couple, not to arrest them.
 * 0-6 home sleep; 6-7 dallas_cafe eat; 7-10 dallas_police write; 10-12 work talk; 12-13 grapevine_store eat; 13-15 state_line_store guard; 15-18 love_field watch; 18-20 dallas_theatre watch; 20-22 home write; 22-24 home sleep; 9-12 west_dallas_church sit sun; 13-16 white_rock fish sun
 & frank_hamer drives him, they hardly talk 40; walt_dunning asks him what he can't ask Hamer 50; abner_hobbs buys soda pop there 40; hazel_quinn gives him free movie passes 30; mabel_dunning is knitting him a scarf 45; opal_reeves told her too much once 25; roy_teller refused him a favor -30; birdie_malone calls him "son" 40
 g Good afternoon! Could I see your papers, please? And do you have a road map? I'm lost.
@@ -42,11 +42,11 @@ o Mr. Hamer stops the car, looks at a tire track and gets back in. He never tell
 r I've been standing on this road since noon, and you're the first car.
 h This uniform is made of wool. I'm boiling in it.
 x There's a lady crying in there because of that robbery. I told her we'd get her money back, but I don't think we will.
-t I heard that you helped somebody. I left it out of my report, because Mr. Hamer would use it to find you.
+t I heard you helped somebody. I left it out of my report, because Mr. Hamer would use it to find you.
 k [1934-04] He was new on the motorcycles, and he was going to get married. I have his gloves, and I don't know who to give them to.
 p If I see you, I have to arrest you. So I'm going to look at this map for a minute, and you should go.
 q I asked Mr. Hamer what we'll do when we find them. He didn't answer me.
-> frank_hamer Mr. Hamer's never been unkind to me. But he never says that we'll arrest them, and that worries me.
+> frank_hamer Mr. Hamer's never been unkind to me. But he never says we'll arrest them, and that worries me.
 > walt_dunning Sergeant Dunning told me to learn the names of all the dead, the policemen and the others.
 ! lore trust:40 | [1934-04] I've written a letter to give up this job. I keep it in my hat, behind the picture of my twins. I want to go home before we find them.
 ? item flowers 1 | [1934-04] Somebody put up a cross on Dove Road, where the two patrolmen were shot. I pass it every day. Could you bring me some flowers for it? | I put them at the foot of the cross. Thank you.

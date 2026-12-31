@@ -7,9 +7,10 @@ const RELEASED = false;
 /** The small Grapevine game: everybody plays these, as any of the ten. */
 const ALL_TEN = ['sm_bounty_dead_only', 'sm_showbiz_hour', 'sm_showbiz_box'];
 /** With the voices of Clyde and Bonnie; the scenes of the other eight murmur. In the order in which players meet them (docs/unreal/first-hour.md). */
-const PAIR = ['sm_robbery_paste', 'sm_driving_02'];
+const PAIR = ['sm_driving_01', 'sm_robbery_paste', 'sm_dustbowl_lion', 'sm_robbery_yoder', 'sm_moonshine_corn', 'sm_people_burial', 'sm_robbery_manna', 'sm_dustbowl_sins', 'sm_driving_02', 'sm_law_alibi', 'sm_driving_04',
+  'sm_gang_ray_suit', 'sm_dustbowl_rain', 'sm_people_general_delivery', 'sm_moonshine_jake', 'sm_robbery_payday', 'sm_bounty_bayou_keeps'];
 /** Waiting for their last words or for the order. */
-export const WAITING = ['sm_driving_01', 'sm_robbery_yoder', 'sm_people_burial', 'sm_dustbowl_scarecrow'];
+export const WAITING = [];
 /** Meetings have no lines of the players, so everybody hears them. First those of the Grapevine game, then those a player can meet in Texas in the first months. */
 const EARLY = ['enc_cecil_door', 'enc_opal_followed', 'enc_silver_pram', 'enc_ice_wagon', 'enc_deacon_dawn', 'enc_jeb_radio', 'enc_eleventh_thing', 'enc_baby_blue', 'enc_whisky_sister', 'enc_walking_guard', 'enc_released_man', 'enc_dogs_in_corn', 'enc_gin_scale', 'enc_headlamps', 'enc_nobody_sells', 'enc_drift_fence', 'enc_dixie_walk', 'enc_six_sixteenths', 'enc_tent_storm'];
 const here = path.dirname(fileURLToPath(import.meta.url)), REC = path.join(here, 'recordings'), GAME = path.join(here, '../../unreal/BonnieClyde');

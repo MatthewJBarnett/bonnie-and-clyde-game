@@ -63,12 +63,12 @@ State lines: marshals, deputies, state police, posse and Guard stop. The state r
 Limits: 8 cars for one pursuit, 14 in all, 26 men (Project Settings, BC Law). They appear on a road 165 to 210 m off, out of every player's sight, after a time that depends on the nearest police station. Chase places: 0 leans on the rear quarter, 1 pulls alongside, 2 gets in front and brakes, the rest hang back in two files. Where a town loves somebody (opinion above 0.4) no posse rides; state police come instead.
 
 ## Arrest and jail
-Cuffs close in 2.4 s (1.1 s with hands up). Eight seconds to choose: go quietly, bribe (marshals and deputies, under three stars, no violence), tear loose. The prisoner is held 14 s; a friend can pull them loose in 3 s or stop the officer. Sentence 45 s x (0.6 + 0.47 x stars), lighter or heavier by up to 35% with the town's opinion, at most 180 s, for that player only. Ways out: fine, turnkey (60% of the fine, 7 in 10), four pins of 6 s with hands off when the turnkey walks past every 14 to 26 s, a friend at the cell door for 6 s, dynamite within 6 m. Cells and doors come from `buildings.json` (marks with role `prisoner`). Four stars in Texas means Eastham.
+Cuffs close in 2.4 s (1.1 s with hands up). Eight seconds to choose: go quietly, bribe (marshals and deputies, under three stars, no violence), tear loose. The prisoner is held 14 s, or 24 s while a free friend is within 500 m. With nobody near, the car comes 2.5 s after the choice. A friend can pull them loose in 3 s or stop the officer. Sentence 45 s x (0.6 + 0.47 x stars), lighter or heavier by up to 35% with the town's opinion, at most 120 s, for that player only. Ways out: fine, turnkey (60% of the fine, 7 in 10), four pins of 6 s with hands off when the turnkey walks past every 14 to 26 s, a friend at the cell door for 6 s, dynamite within 6 m. Cells and doors come from `buildings.json` (marks with role `prisoner`). Four stars in Texas means Eastham.
 
 ### The papers of an arrest (`BCLawBooking.cpp`)
 Players only, inside the sentence and never on top of it. Search 2.5 s, photograph 2 s, prints 2 s, then one question for 15 s; no answer is silence.
 - **Search**: what they really carry. Sacks go to the station as they are, with their shares. Items that `items.json` calls `illegal` or `quiet`, and unlawful guns, go into a sack there: back room, records room, office or front desk. It can be stolen back. Lawful guns come back at the desk for whoever leaves by the front door, and join the evidence for whoever breaks out. In a mission guns are left alone, because checkpoints keep their own account of them. A marked map or a deed gives away a hideout.
-- **Question**: made only of what lies in this office's file (`IBCWordInterface::GetFile`). Silence: nothing changes. Truth (the hideout): half the time. A lie (another roof in the state): three quarters, unless the map on the table says otherwise, then 15% more. Naming somebody they were seen with: 0.6. Never above 180 s.
+- **Question**: made only of what lies in this office's file (`IBCWordInterface::GetFile`). Silence: nothing changes. Truth (the hideout): half the time. A lie (another roof in the state): three quarters, unless the map on the table says otherwise, then 15% more. Naming somebody they were seen with: 0.6. Never above 120 s. A lie that was checked and found empty (`bExposed`) is remembered: the next one saves no time.
 - Everything goes to `IBCWordInterface::Book`, once. Without that module nothing happens. Who breaks out before the prints or the question leaves only what was taken so far.
 - Friends get no message about it. The words are replicated to the prisoner only.
 
@@ -76,6 +76,24 @@ Players only, inside the sentence and never on top of it. Search 2.5 s, photogra
 Work on the lock; talk to the next cell (where the evidence lies, how many sheets this office has, today's headline, then half a hacksaw blade for $5: one pin less); the window at the foot of the front wall, a camera on the prisoner's machine only. From there one can call to friends within 60 m, and pass a note to somebody within 8 m. While a friend stands there the lock goes 1.6 times as fast. The fine can be paid at any moment, also at the desk. Nothing another player does makes a sentence longer.
 
 > **Changed on 30 December 2026: `docs/LEGEND.md`.** Officers, reinforcements and roadblocks know only what the office that looks after the place has learned; an alarm tells where, never who; towns hear through `IBCWordInterface`. The two sections below are the fallback without `legend.json`, except the stages and moves of Hamer.
+
+### Being caught, second by second (31 December 2026, not compiled, not played)
+| | Before | Now |
+|---|---|---|
+| Handcuffs, alone, "Give up" | 14 s, nothing to do after the first choice | 2.5 s after the choice |
+| Handcuffs with friends | 24 s, also with nobody near | 24 s with a free friend within 500 m, else as alone |
+| Desk, first time | search, picture, prints 6.5 s, question up to 15 s | the same |
+| Desk, office has the prints | the same again | search 2.5 s, then the question |
+| A lie the second time | a quarter less time, always | nothing, once an earlier one was found empty |
+| Longest sentence | 180 s | 120 s, and work, talk, window, bribe and fine from the first second in the cell |
+| What was taken | a sack somewhere in the station | the prisoner sees where it goes, and has a marker on the map until somebody picks it up; saved |
+| Friend at the desk | only the friend's own file | pays the fine; hands in a whole pie with a hacksaw in it |
+| Friend at the window | note, keeps watch | also a rope or tow chain from the bars to the car |
+
+- **Pie**: two of the four pins. The sergeant cuts it open first in 2 cases of 10, and in 6 of 10 when his office has the bringer's name. Then both things are gone and it counts as resisting.
+- **Rope**: the prisoner stands at the window, the friend's car within 9 m, a rope or tow chain in the friend's pockets. When the car is 15 m away it must be going 4 m/s, otherwise the rope comes loose. The rope is gone either way. It counts as a jail break, and the driver has helped. There is no picture of the rope and no hole in the window yet.
+- Only somebody who is not wanted can use the desk.
+- **What remains**: picture and prints in this office for good, what was said, what was found in the pockets, a day of grace after the front door, a hunt after a break.
 
 ## Courts of rumour
 Every deed rides to the other towns at 0.5 km per game hour, jumps over working wires when it is big, and is printed at six next morning. Each town adds it to its opinion (-1 to 1) and fame (0 to 1), a little larger with each telling. West Dallas starts friendly, Dallas cool. A bank robbery pleases everyone but the town whose bank it was. Opinion fades by 4% a day. It decides who looks away, who telephones, sentences and fines.

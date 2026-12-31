@@ -26,12 +26,12 @@ using namespace BCStyle;
 
 namespace
 {
-	const TCHAR* const AccessNames[] = { TEXT("Nobody, I play alone"), TEXT("People I give the code to"), TEXT("My friends"), TEXT("Everybody on this home network") };
+	const TCHAR* const AccessNames[] = { TEXT("Nobody. I'm playing alone"), TEXT("People I give the code to"), TEXT("My friends"), TEXT("Everybody on this home network") };
 	const TCHAR* const AccessHelp[] = {
 		TEXT("You can change this later, while you play."),
-		TEXT("The game shows you a short code. Whoever types it in can join. Up to five others."),
-		TEXT("Your friends see that you are playing. They join with the code, like everybody else."),
-		TEXT("Computers on the same Wi-Fi or cable see this game in their list, without a code. Best for playing at home.") };
+		TEXT("You get a short code. Anyone who types it in can join you, up to five people."),
+		TEXT("Your friends can see that you're playing. They join with the code, like everybody else."),
+		TEXT("Computers on the same home network see this game in their list and don't need a code. Best for playing at home.") };
 
 	// ---------------------------------------------------------------- title
 
@@ -84,7 +84,7 @@ namespace
 			const TWeakObjectPtr<UBCUISubsystem> Weak = System;
 			if (bRejoin)
 			{
-				Line(TEXT("rejoin"), TEXT("Go back to your friends"), TEXT("You lost the connection. Their game is still going on."), [Weak]()
+				Line(TEXT("rejoin"), TEXT("Go back to your friends"), TEXT("You lost the connection. Their game is still going."), [Weak]()
 				{
 					if (UBCOnlineServiceBase* Online = Weak->GetOnline())
 					{
@@ -110,8 +110,8 @@ namespace
 				});
 			}
 			Line(TEXT("new"), TEXT("New or saved game"), TEXT("Play alone or with up to five friends."), [Weak]() { Weak->OpenPage(EBCUIPage::Host); });
-			Line(TEXT("join"), TEXT("Join a friend"), TEXT("Type in the code of your friend, or pick a game on your home network."), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
-			Line(TEXT("settings"), TEXT("Settings"), TEXT("Picture, sound, keys, letter size and subtitles."), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
+			Line(TEXT("join"), TEXT("Join a friend"), TEXT("Type in your friend's code, or pick a game on your home network."), [Weak]() { Weak->OpenPage(EBCUIPage::Join); });
+			Line(TEXT("settings"), TEXT("Settings"), TEXT("Graphics, sound, controls, text size and subtitles."), [Weak]() { Weak->OpenPage(EBCUIPage::Settings); });
 			Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
 			SetFirst(bRejoin ? TEXT("rejoin") : bSave ? TEXT("continue") : TEXT("new"));
 
@@ -246,7 +246,7 @@ namespace
 			];
 			if (Saves.Num() > 0)
 			{
-				List->AddSlot().Padding(0.f, 12.f, 0.f, 4.f)[ Words(TEXT("Or go on with a saved game"), EFace::Bold, 17.f) ];
+				List->AddSlot().Padding(0.f, 12.f, 0.f, 4.f)[ Words(TEXT("Or continue a saved game"), EFace::Bold, 17.f) ];
 			}
 			for (int32 Index = 0; Index < Saves.Num(); ++Index)
 			{
@@ -263,11 +263,11 @@ namespace
 				}
 				if (Save.bCanLoad && !Save.bHasMap)
 				{
-					Detail += TEXT(". It cannot be opened here, because its map is not installed");
+					Detail += TEXT(". It can't be opened here because its map isn't installed");
 				}
 				if (!Save.bCanLoad)
 				{
-					Detail += TEXT(". It cannot be opened, because it was saved with a newer version of the game");
+					Detail += TEXT(". It can't be opened because it was saved with a newer version of the game");
 				}
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 2.f)
 				[
@@ -352,7 +352,7 @@ namespace
 			TArray<FBCUIGameEntry> Now;
 			UI()->VisitProviders([&Now](IBCUIProvider& Provider) { Provider.GetUIGames(Now); return false; });
 			Now.RemoveAll([](const FBCUIGameEntry& Game) { return Game.bSave; });
-			const FString Error = Online ? Online->GetError() : FString(TEXT("This version of the game can only be played alone."));
+			const FString Error = Online ? Online->GetError() : FString(TEXT("You can only play this version of the game alone."));
 			const FString Doing = Online && State == EBCOnlineState::Connecting ? Online->GetStatusText() : FString();
 			const bool bPage = State != ShownState || Error != ShownError || Doing != ShownDoing;
 			bool bChanged = Now.Num() != Games.Num();
@@ -385,7 +385,7 @@ namespace
 			const bool bBusy = ShownState == EBCOnlineState::Connecting || ShownState == EBCOnlineState::Reconnecting;
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			const TSharedRef<SVerticalBox> Left = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("Your name, as your friends will see it"), EFace::Bold, 15.f) ]
+				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("The name your friends will see"), EFace::Bold, 15.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 18.f)
 				[
 					SNew(SBox).HeightOverride(44.f)
@@ -427,12 +427,12 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(!ShownDoing.IsEmpty() ? ShownDoing : Missing.IsEmpty() ? ShownError : Missing, EFace::Bold, 14.f, ShownDoing.IsEmpty() ? Red : Ink, ETextJustify::Left, true) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[
-					Words(TEXT("Your friend finds the code in the game: press Esc and choose Friends and game code. You can also type the network address of their computer, for example 192.168.1.20."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
+					Words(TEXT("Your friend can find the code in the game: press Esc and choose Friends and game code. You can also type their computer's network address, for example 192.168.1.20."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
 				];
 
 			SetFirst(TEXT("join"));
 
-			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You start right beside your friend, wherever they are in the game."),
+			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You'll start right next to your friend, wherever they are in the game."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
 				+ SHorizontalBox::Slot().FillWidth(0.5f)[ SAssignNew(ListBox, SBox)[ BuildList() ] ],
@@ -447,7 +447,7 @@ namespace
 			List->AddSlot()[ Words(TEXT("Games on your home network"), EFace::Bold, 15.f) ];
 			if (Games.IsEmpty())
 			{
-				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("No game found yet. This list keeps looking. A game appears here when your friend has chosen Everybody on this home network and both computers use the same Wi-Fi or cable."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				List->AddSlot().Padding(0.f, 10.f)[ Words(TEXT("No games found yet. Still looking. A game shows up here when your friend picks Everybody on this home network and both computers are on the same network."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			for (int32 Index = 0; Index < Games.Num(); ++Index)
 			{
@@ -478,7 +478,7 @@ namespace
 				}
 				if (Online)
 				{
-					Missing = TEXT("Type in the code of your friend first, or choose a game from the list.");
+					Missing = TEXT("Type in your friend's code first, or pick a game from the list.");
 				}
 				RebuildLater();
 				return;
@@ -628,7 +628,7 @@ namespace
 				if (AskedFor > 3.f)
 				{
 					Asked = NAME_None;
-					Message = TEXT("Another player has just chosen this character. Please choose another one.");
+					Message = TEXT("Another player just picked this character. Please pick a different one.");
 					UI()->PlaySound(TEXT("ui_error"));
 					RebuildLater();
 				}
@@ -767,13 +767,13 @@ namespace
 				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1400.f, 860.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. Only one player can be each character. You can change later: press Esc and choose Friends and game code.\nThe main story follows Bonnie and Clyde, whoever you play."),
+			return Sheet(1400.f, 860.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. Each character can only be played by one person at a time. You can switch later: press Esc and choose Friends and game code.\nThe main story follows Bonnie and Clyde, no matter who you play."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Play as this person")) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Keep the character you have")) ]);
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Keep your current character")) ]);
 		}
 
 	private:

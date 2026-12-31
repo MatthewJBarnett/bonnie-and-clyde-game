@@ -2,6 +2,7 @@
 # From a fresh copy of the repository to the whole game as an app, on any Mac with an Apple chip. One command; the same command again goes on where it stopped.
 #   unreal/BonnieClyde/Scripts/second_mac.sh check     only looks whether this Mac is ready, changes nothing
 #   unreal/BonnieClyde/Scripts/second_mac.sh           art, compile, assets, then by_time.sh: Grapevine as an app, the whole map, the whole game as an app
+#   FOR=grapevine unreal/BonnieClyde/Scripts/second_mac.sh   stops when the assets are made; "Update and Play.command" in the top folder does this
 # It installs nothing, uses no account and uploads nothing. Everything stays inside this folder.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -22,7 +23,9 @@ need "$(yes_if xcodebuild -version)" "Xcode from the App Store, opened once so t
 need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If it is missing, paste: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -downloadComponent MetalToolchain"
 echo "         $(xcodebuild -version 2>/dev/null | head -1), Unreal $(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -) (seen to work: Xcode 27.3 with Unreal 5.8.2; 5.9 is new for us)"
 FREE=$(df -g . | awk 'NR==2 {print $4}')
-need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FREE:-0} GB)"
+# Whoever has everything already needs room only for what is new.
+ROOM=120; [ -f Content/Generated/Slice/L_Grapevine.umap ] && [ -d Content/Generated/Characters ] && ROOM=30
+need "$(yes_if test "${FREE:-0}" -ge "$ROOM")" "$ROOM GB of free space (there are ${FREE:-0} GB)"
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
 [ "$WHAT" = check ] && { echo; echo "This Mac can build the game."; exit 0; }
 
@@ -67,6 +70,8 @@ fi
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; DONE=Saved/BCImport/second_mac_done
 # What the assets were made from: the steps and the art. After a `git pull` with something new they are made again; what did not change is kept.
 FROM="$(git rev-parse HEAD:./Content/Python HEAD:./Content/Data 2>/dev/null | tr '\n' ' ')$(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
+# The log says when each step ran, which build_inputs.py asks for on a Mac without a list of its own. Unreal begins a new one.
+[ -f Saved/BCImport/steps.json ] || [ ! -f Saved/Logs/bc_assets.log ] || cp -p Saved/Logs/bc_assets.log "Saved/Logs/bc_assets-before-$(date +%s).log"
 if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
 	for try in 1 2 3; do
 		say "Making the assets, start $try. The Unreal editor opens by itself and closes again; please leave its window alone. Every minute a line here says how far it is. What Grapevine needs comes first: double-click Play Grapevine.command whenever you like, it starts the game as soon as it can"
@@ -77,4 +82,7 @@ if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; the
 	done
 fi
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "Grapevine was not built. Please send the lines above, and Saved/Logs/bc_assets.log" >&2; exit 1; }
+# Also when there was nothing to import: the code is compiled, one can play.
+[ -f Saved/BCImport/grapevine_ready ] || date +%H:%M > Saved/BCImport/grapevine_ready
+[ "${FOR:-everything}" = grapevine ] && { say "Grapevine and everything for it is made"; exit 0; }
 STEPS=none exec Scripts/by_time.sh

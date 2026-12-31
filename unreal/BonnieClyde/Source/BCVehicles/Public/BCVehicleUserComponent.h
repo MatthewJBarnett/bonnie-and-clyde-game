@@ -27,6 +27,8 @@ public:
 
 	// ---- IBCUIProvider: what somebody beside the driver can do
 	virtual void GetUIPrompts(const APlayerController* Player, TArray<FBCUIPrompt>& Out) const override;
+	/** Where they left their car: after a cell, a doctor or a long walk nobody should have to look for it. */
+	virtual void GetUIMarkers(const APlayerController* Player, TArray<FBCUIMarker>& Out) const override;
 
 	bool IsHornHeld() const { return bHornHeld; }
 
@@ -65,6 +67,10 @@ private:
 	uint64 OverrideFrame = 0;
 	TMap<FName, bool> Held;
 	bool bWasInVehicle = false;
+	/** On this machine: the car they sat in last, and where it was when last seen. What becomes of it afterwards they do not know until they are back there. */
+	TWeakObjectPtr<const ABCVehicle> LeftCar;
+	FVector LeftAt = FVector::ZeroVector;
+	bool bLeftCar = false;
 	bool bHornHeld = false;
 	bool bCareHeld = false;
 	/** Server: who is being helped up. */

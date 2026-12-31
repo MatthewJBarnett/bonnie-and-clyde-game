@@ -25,6 +25,10 @@ public:
 	bool Bribe(FBCOutlaw& Outlaw, FBCLawMan* Officer);
 	/** Pay the desk sergeant to lose the file this state keeps. */
 	bool GreaseDesk(FBCOutlaw& Outlaw, FName StationId);
+	/** A friend at the desk pays the fine: out of the front door right away. */
+	bool PayFor(FBCOutlaw& Payer, FBCOutlaw& Prisoner);
+	/** A friend at the desk hands in a pie with a saw in it. */
+	bool HandInPie(FBCOutlaw& Bringer, FBCOutlaw& Prisoner);
 	/** A friend has finished with the cuffs or the cell door. */
 	bool Free(FBCOutlaw& Rescuer, FBCOutlaw& Prisoner);
 	/** Somebody in handcuffs within reach of this place: the men there stand guard until the car comes. */
@@ -71,6 +75,13 @@ private:
 	bool WindowOf(const FBCOutlaw& Outlaw, FVector& OutPlace, float& OutYaw) const;
 	/** A free player this near to the window. */
 	const APlayerState* FriendAt(const FBCOutlaw& Outlaw, double Reach) const;
+	/** A free player who could still get to somebody in handcuffs in time. */
+	bool HelpIsNear(const FBCOutlaw& Outlaw) const;
+	/** The car of a free player close to the window, and whose it is. */
+	AActor* CarAtWindow(const FBCOutlaw& Outlaw, FBCOutlaw*& OutDriver) const;
+	void TieRope(FBCOutlaw& Outlaw);
+	/** The car drives off with the rope tied. True when the prisoner is out. */
+	bool TickRope(FBCOutlaw& Outlaw);
 	FName NearestJail(const FBCOutlaw& Outlaw) const;
 	/** The cell itself, its door and the street in front of the station. */
 	bool FindCell(FBCOutlaw& Outlaw) const;

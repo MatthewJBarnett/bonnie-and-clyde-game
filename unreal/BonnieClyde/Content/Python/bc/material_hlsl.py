@@ -346,7 +346,7 @@ return Albedo * Color * (0.30 + direct) * Lux * 0.3183 * saturate(On);
 kind('Paint', dict(
     Tex='float3', Color='float3', UseColor='float', TexMean='float3', RoughIn='float', AO='float', N='float3', Mask='float3',
     P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', Masks2='Texture2D', PeelN='Texture2D',
-    Fade='float', Scratches='float', Damage='float', Peel='float', RustColor='float3', PrimerColor='float3', Gloss='float',
+    Fade='float', Scratches='float', Damage='float', Peel='float', RustColor='float3', PrimerColor='float3', Gloss='float', Sound='float',
 ), dict(OutRough='float', OutMetal='float', OutN='float3', OutCoat='float', OutCoatRough='float'), """
 float2 uv, ux, uy;
 F.Plane(P, DX, DY, ProjN, uv, ux, uy);
@@ -371,10 +371,29 @@ c = lerp(c, RustColor * (0.6 + 0.8 * fine.b), rust);
 float3 peel = F.Unpack(F.Read(PeelN, PeelNSampler, uv / 9.0, ux / 9.0, uy / 9.0));
 OutN = normalize(float3(N.xy + peel.xy * Peel * (1 - gouge), N.z));
 OutRough = saturate(lerp(max(RoughIn, 0.32), 0.85, max(rust, gouge * 0.6)) + 0.12 * sun);
-OutMetal = 0;
-OutCoat = Gloss * (1 - gouge) * (1 - 0.55 * sun) * lerp(0.5, 1.0, AO);
+// Sheet metal that has been folded loses its paint: first down to the primer, in the middle of the fold down to bare steel. Sound is 1 where nothing happened.
+float torn = saturate((1 - Sound) * 1.25 - 0.55 * fine.r - 0.16);
+float primed = smoothstep(0.0, 0.08, torn), steel = smoothstep(0.10, 0.24, torn);
+c = lerp(lerp(c, PrimerColor, primed), float3(0.46, 0.45, 0.43) * (0.8 + 0.4 * fine.b), steel);
+OutRough = lerp(lerp(OutRough, 0.8, primed), 0.42, steel);
+OutMetal = steel;
+OutCoat = Gloss * (1 - gouge) * (1 - primed) * (1 - 0.55 * sun) * lerp(0.5, 1.0, AO);
 OutCoatRough = saturate(0.05 + 0.16 * line_ + 0.3 * sun + 0.06 * fine.b);
 return c;
+""")
+
+# The same for the painted metal of a car that has a texture of its own: bumpers, wings, lamps.
+kind('Torn', dict(
+    Base='float3', RoughIn='float', MetalIn='float', Sound='float', P='float3', DX='float3', DY='float3', ProjN='float3', Masks1='Texture2D', PrimerColor='float3',
+), dict(OutRough='float', OutMetal='float'), """
+float2 uv, ux, uy;
+F.Plane(P, DX, DY, ProjN, uv, ux, uy);
+float3 fine = F.Read(Masks1, Masks1Sampler, uv / 31.0, ux / 31.0, uy / 31.0).rgb;
+float torn = saturate((1 - Sound) * 1.25 - 0.55 * fine.r - 0.16);
+float primed = smoothstep(0.0, 0.08, torn), steel = smoothstep(0.10, 0.24, torn);
+OutRough = lerp(lerp(RoughIn, 0.8, primed), 0.42, steel);
+OutMetal = lerp(MetalIn * (1 - primed), 1.0, steel);
+return lerp(lerp(Base, PrimerColor, primed), float3(0.46, 0.45, 0.43) * (0.8 + 0.4 * fine.b), steel);
 """)
 
 # ---------------------------------------------------------------- tileable surfaces laid on by world position
@@ -986,7 +1005,8 @@ float3 size = max(float3(length(AX), length(AY), length(AZ)), 0.0001);
 float3 off = L.x * AX + L.y * AY + L.z * AZ;
 // Right and up as somebody sees them who stands in front of this face.
 bool flat_ = abs(VN.z) > 0.9;
-float3 up = flat_ ? AX / size.x : float3(0, 0, 1);
+// The box's own up, so that the name on a door leans with its car.
+float3 up = flat_ ? AX / size.x : AZ / size.z;
 float3 right = normalize(cross(up, -VN));
 up = cross(-VN, right);
 float wide = 100 * (abs(dot(AX, right)) + abs(dot(AY, right)) + abs(dot(AZ, right)));

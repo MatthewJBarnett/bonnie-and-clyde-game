@@ -130,7 +130,7 @@ bool UBCRobberySubsystem::DoTask(const FBCInteractTarget& Target, APawn* By, FNa
 			const FName Owner = Car->GetLastDriver();
 			if (Owner.IsNone())
 			{
-				OutMessage = FText::FromString(TEXT("This is not your car"));
+				OutMessage = FText::FromString(TEXT("This isn't your car"));
 				return false;
 			}
 			Join(Robbery, By);
@@ -211,7 +211,7 @@ bool UBCRobberySubsystem::DoTask(const FBCInteractTarget& Target, APawn* By, FNa
 		}
 		else if (Row.Kind == TEXT("ring"))
 		{
-			OutMessage = FText::FromString(TEXT("You told the operator that everything is all right. She believed you."));
+			OutMessage = FText::FromString(TEXT("You told the operator everything's all right. She believed you."));
 		}
 		Robbery.Tasks.RemoveAt(Index);
 		Robbery.TaskIn = FMath::Max(Robbery.TaskIn, 6.f);
@@ -599,7 +599,7 @@ void UBCRobberySubsystem::OnHorn(const FBCEvent& Event)
 			const APawn* Mate = UBCEconomySubsystem::PersonOf(Member.Player);
 			if (Mate && Mate != Driver && IsInside(*Place, Mate))
 			{
-				GetThings()->Notify(Mate, FText::FromString(FString::Printf(TEXT("%s is sounding the horn outside!"), *Player->GetPlayerName())), true);
+				GetThings()->Notify(Mate, FText::FromString(FString::Printf(TEXT("%s is honking the horn outside!"), *Player->GetPlayerName())), true);
 			}
 		}
 		if (Robbery.Alarm != EBCAlarm::None && !Robbery.bAlarmKnown)

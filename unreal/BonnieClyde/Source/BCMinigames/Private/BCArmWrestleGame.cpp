@@ -30,7 +30,7 @@ void ABCArmWrestleGame::MarkState()
 
 FString ABCArmWrestleGame::GetHelp(bool bGamepad) const
 {
-	return bGamepad ? TEXT("Left stick up: push, but keep breath   A: heave   X: brace when they twitch") : TEXT("W or mouse forward: push, but keep breath   Click: heave   Right click: brace when they twitch");
+	return bGamepad ? TEXT("Left stick up: push, but save your breath   A: push hard   X: hold when they push") : TEXT("W or mouse forward: push, but save your breath   Click: push hard   Right click: hold when they push");
 }
 
 bool ABCArmWrestleGame::Setup()
@@ -39,7 +39,7 @@ bool ABCArmWrestleGame::Setup()
 	State.bWaiting = Shared.Seats.Num() < 2;
 	State.StartAt = GetNow() + (State.bWaiting ? 60.0 : 3.0);
 	NextHeave = State.StartAt + 2.5;
-	Say(State.bWaiting ? TEXT("Elbow on the table. Who dares?") : TEXT("Elbows down. Wait for it."));
+	Say(State.bWaiting ? TEXT("Put your elbow on the table. Who wants to try?") : TEXT("Elbows on the table. Wait for the start."));
 	return true;
 }
 
@@ -162,7 +162,7 @@ void ABCArmWrestleGame::ServerTick(float DeltaSeconds)
 	{
 		if (Now > State.StartAt)
 		{
-			Say(TEXT("Nobody took the hand."));
+			Say(TEXT("Nobody wanted to arm wrestle."));
 			Finish(false);
 		}
 		return;
@@ -213,7 +213,7 @@ void ABCArmWrestleGame::Win(int32 Seat)
 	Who.Score = 0.6f + 0.4f * Breath[Seat];
 	const int32 Other = 1 - Seat;
 	Shared.Seats[Other].Score = 0.3f;
-	Say(FString::Printf(TEXT("%s puts %s's hand on the wood."), *GetSeatName(Seat), *GetSeatName(Other)));
+	Say(FString::Printf(TEXT("%s pushes %s's hand down onto the table."), *GetSeatName(Seat), *GetSeatName(Other)));
 	if (GetBuyIn() > 0)
 	{
 		TakeAll(Seat);

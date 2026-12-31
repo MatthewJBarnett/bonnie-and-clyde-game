@@ -76,6 +76,10 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") int32 BribePrice = 0;
 	/** Cents the desk sergeant wants for losing the file this state keeps. 0 when there is none. */
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") int32 GreasePrice = 0;
+	/** Where the sack with their things lies. Zero when the police have nothing of theirs. */
+	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") FVector_NetQuantize Kept = FVector_NetQuantize(ForceInitToZero);
+	/** Cents a friend would have to pay at the desk to get them out. 0 when they are not in a cell. */
+	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") int32 Bail = 0;
 
 	// ---- Requests from the owner
 	UFUNCTION(Server, Reliable, BlueprintCallable, Category = "Law") void ServerSurrender();

@@ -47,7 +47,7 @@ FString ABCPokerGame::GetHelp(bool bGamepad) const
 {
 	if (State.Stage == EBCPokerStage::Draw)
 	{
-		return bGamepad ? TEXT("Left stick: choose a card   A: throw or keep   X: done") : TEXT("A, D or wheel: choose a card   Click: throw or keep   Right click: done");
+		return bGamepad ? TEXT("Left stick: choose a card   A: discard or keep   X: done") : TEXT("A, D or wheel: choose a card   Click: discard or keep   Right click: done");
 	}
 	return bGamepad ? TEXT("Left stick: choose   A: do it") : TEXT("A, D or wheel: choose   Click: do it");
 }
@@ -571,7 +571,7 @@ void ABCPokerGame::ShowTell(int32 Seat, const BCCards::FChoice& Choice)
 	{
 		return;
 	}
-	static const TCHAR* const Bluffing[] = { TEXT("%s looks at the cards once more."), TEXT("%s laughs a little too long."), TEXT("%s taps ash that is not there.") };
+	static const TCHAR* const Bluffing[] = { TEXT("%s looks at the cards again."), TEXT("%s laughs a little too long."), TEXT("%s keeps playing with a cigar.") };
 	static const TCHAR* const Holding[] = { TEXT("%s has stopped blinking."), TEXT("%s sits up straight."), TEXT("%s puts the cigar down.") };
 	const int32 Which = Random.RandRange(0, 2);
 	FString Text = Choice.bBluff ? Bluffing[Which] : Holding[Which];

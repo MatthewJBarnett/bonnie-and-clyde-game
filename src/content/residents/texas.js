@@ -18,12 +18,12 @@ r We need two inches of rain, or this cotton will die.
 h We pick cotton in this heat for ten hours a day. Take your water jug with you.
 d Get inside. That is good topsoil blowing away, and nothing will grow where it came from.
 x That money was a whole season's pay for the families on this road.
-t I wrote in our minutes that a friend helped us. I left your name out, so that nobody can use it against you.
+t I wrote in our minutes that a friend helped us. I left your name out, so nobody can use it against you.
 k Our union says that every man's life has the same worth. That includes the man you killed.
 p Lie down in the cotton rows and keep still. I will go on hoeing and say I have seen nobody.
 q Forty of our members know the accounts by heart. If the landlord burns our books, we can write them again.
 + sm_dustbowl_scarecrow Our union has a hundred and four members now. People are less afraid since the riders were stopped.
-> royce_caldwell Mr. Caldwell at the gin knows that his scale is wrong. He will not check it, because then he would have to pay us.
+> royce_caldwell Mr. Caldwell at the gin knows his scale is wrong. He will not check it, because then he would have to pay us.
 > mae_caldwell Mae Caldwell cannot read, but she remembers every name and number that she hears in the gin office.
 ! lore search:sharecropper_row | The union's member list is a quilt on Isaiah's bed. Every square stands for a family, and the color shows what the gin owes them. Mae sewed it. Caldwell's wife has seen it and praised it.
 ? item typewriter 1 | We write to the Governor by hand, and his office answers that it cannot read the letters. Could you find us a typewriter? | The letter E sticks, but we can use it. We will write to the Governor tonight.
@@ -108,7 +108,7 @@ q I keep two sets of books on this well. The investors only see one of them.
 ? item cigar 1 | I'm meeting an investor from Tulsa, and I have to look rich. Can you get me a good cigar? | That's perfect. He'll think I own half of Texas.
 
 calvin_tate|Calvin Tate|worker|27|m|kilgore_field|kilgore_field|honest loyal poor stubborn
-@ Black, big-shouldered, burnt eyebrows, hard hat with a tiny barber pole painted on it.
+@ Black, big-shouldered, burned eyebrows, hard hat with a tiny barber pole painted on it.
 ~ .86 .9 Slow and sunny.
 # Moses Tate's nephew. Derrick man for Rusk, who owes him five weeks' pay.
 * 0-5 home sleep; 5-6 home eat; 6-12 work drill; 12-13 work eat; 13-19 work drill; 19-22 juke_joint dance; 22-24 home sleep; 0-6 home sleep sun; 8-14 dallas_barber talk sun; 14-19 sharecropper_row eat sun
@@ -181,7 +181,7 @@ p The police are outside. Tie my hands and go out the back, and I'll tell them y
 q On Thursdays I have fourteen thousand dollars in here for the oil field wages. There's only me to guard it, and one small lock.
 > royce_caldwell Mr. Caldwell of the cotton gin asked me for a third mortgage. I had to refuse, because he can't pay the first two.
 > jack_rusk Jack Rusk plays poker badly. I've won his watch from him, and I would like to give it back.
-! robbery grapevine_bank trust:35 | On Mondays I carry cash to our branch in Grapevine. I put it in a lunch pail, so that nobody notices it.
+! robbery grapevine_bank trust:35 | On Mondays I carry cash to our branch in Grapevine. I put it in a lunch pail, so nobody notices it.
 ! lore search:kilgore_bank | In Frye's waistcoat is a page of footprints drawn in pencil, numbered one to twelve and headed WALTZ. He is teaching himself to dance.
 ? item vest 1 | I've been held up four times, and I think the next robber may shoot me. Could you find me a bulletproof vest? | It's heavy, but I feel much safer. Thank you.
 
@@ -291,7 +291,7 @@ x You robbed a ghost town! All I own is a wagon and a lion that I can hardly fee
 t You have been good to us. If I ever open a circus again, you shall sit in the front row for nothing.
 k A boy in my circus once fell from the high wire and died. I still think of him every day. How do you live with what you did?
 p Stand behind the lion. No policeman has ever dared to look there.
-q People think that a lion bit off my fingers. That is not true, but it helps to sell tickets, so I never correct them.
+q People think a lion bit off my fingers. That is not true, but it helps to sell tickets, so I never correct them.
 + sm_dustbowl_lion We held a parade for Duchess, because you proved that she did not kill those cattle. She yawned at everybody.
 > hank_dillard [sm_dustbowl_lion] Mr. Dillard knows now that Duchess did not kill his cattle. He takes off his hat to her when he rides by.
 > roscoe_finn Roscoe Finn, who runs the fairground, has the organ from my circus. He bought it at the auction, and I want it back.
@@ -394,7 +394,7 @@ n I heard two men at the tent say that... No, I couldn't have. I'm deaf.
 r It started raining at ten past four. I SAW it, dear. I didn't hear it.
 h People faint in the tent when it's hot. I carry smelling salts for them.
 x Somebody STOLE the collection, fourteen dollars! I saw who it was, and I'm looking at them.
-t I know that it was you who helped me. I have told everyone it was somebody else, to keep you safe.
+t I know it was you who helped me. I have told everyone it was somebody else, to keep you safe.
 k I heard the shots, and I heard him cry out. The police think I'm deaf, so I can't tell them.
 p There are THREE policemen behind the hymn tent. I heard them talking. Go the other way.
 q People talk in front of me as if I weren't there. I once heard a man at the diner say what happened to my brother.

@@ -603,8 +603,8 @@ void FBCEconomyContent::LoadShop(FName Id, const FJsonObject& Row, const TMap<FN
 		FBCServiceOffer Word;
 		Word.Verb = TEXT("bribe");
 		Word.Id = TEXT("bribe");
-		Word.Name = TEXT("A word with the captain");
-		Word.Text = TEXT("On the day, his cars will be somewhere else for a while.");
+		Word.Name = TEXT("Bribe the captain");
+		Word.Text = TEXT("On the day of the robbery, his police cars will come later.");
 		Trade.Services.Add(Word);
 	}
 	if (Use == TEXT("tailor") || Use == TEXT("dry") || Use == TEXT("shoes"))

@@ -182,7 +182,7 @@ g The aspirin is on the shelf. If you need anything stronger, ask me when the sh
 w Come into the back room and I'll look at that wound. I won't tell anybody.
 c I only sell medicine, sir. I don't treat gunshot wounds.
 m If you need an operation, come at about ten. My hands shake less in the morning.
-n Come in by the coal door, so that nobody sees you. Is the bullet still in there?
+n Come in by the coal door, so nobody sees you. Is the bullet still in there?
 o Take one spoonful at night. If you wake up, take another.
 r Everybody comes in with sore joints when it rains. I'm nearly out of liniment.
 h Drink water and take these salt tablets. The heat has killed two people this week.
@@ -274,11 +274,11 @@ x You stole the new Ford out of my window. I'd only had it a week.
 t You borrowed my car, and you brought it back washed. Nobody has done that in twenty years.
 k I cleaned the blood out of that car myself. I don't want you in my garage.
 p Lie down in the car. I'll raise it on the lift, up to the ceiling, and the police won't see you.
-q One of my cars went off a bridge once. I told everybody that it was the driver's fault. That wasn't true.
+q One of my cars went off a bridge once. I told everybody it was the driver's fault. That wasn't true.
 y You know the Ford V8 better than I do. Does yours burn oil when you drive fast?
 > tully_banks Tully Banks has a scrap yard in West Dallas. Eleven of the cars in it were stolen from my customers.
 > cricket_malloy Cricket Malloy drives her delivery van so fast that she's lost two wheels this month. I keep fixing it.
-! lore trust:40 | I told everybody that a driver was to blame when his car went off a bridge. In fact I hadn't tightened a bolt. He lived, thank God. Now I check every bolt three times.
+! lore trust:40 | I told everybody a driver was to blame when his car went off a bridge. In fact I hadn't tightened a bolt. He lived, thank God. Now I check every bolt three times.
 ? item tyre_kit 1 | A midwife is stuck outside with two flat tires, and a woman is waiting for her. I've sold my last repair kit. Can you find me one? | The midwife got there in time. It's a girl.
 
 viola_crabtree|Viola Crabtree|woman_town|49|f|red_crown|red_crown|nosy lawful kind proud
@@ -303,7 +303,7 @@ k [1933-07] There are bullet holes all over my cabin. I don't know who will pay 
 p A police captain telephoned and asked about two couples and a boy. I said I hadn't seen them. He may come and look for himself.
 q [1933-07] One of my guests has been buying bandages and burn medicine at the drugstore. Somebody in that cabin must be badly hurt.
 > slim_dawkins Slim Dawkins calls his gas station a castle. There's a small tower on top, and he can see the whole road from up there.
-> lena_ostrander My sister-in-law Lena paid far too much for her new chandelier. I haven't told her that I know the price.
+> lena_ostrander My sister-in-law Lena paid far too much for her new chandelier. I haven't told her I know the price.
 ! robbery red_crown trust:30 | When the tavern closes, we carry the day's money over to the cabins in a laundry basket. It's under the peach-coloured towels.
 ? item cigarettes 1 | A guest forgot his cigarettes here, and I smoked them. Now he has written to ask for them. Can you bring me a new pack? | Thank you. I'll post them to him today.
 k I had to tell that man's friends that he wasn't coming back to his cabin.
@@ -365,7 +365,7 @@ b You're worried about that boy of yours. I can see it. You ought to tell him so
 > hob_fitch My grandson Hob will drive for anybody who asks him, and he never asks what's in the truck. It'll get him killed.
 > hollis_finch Doc Finch in Joplin lost his license because he was drunk. I've healed people he gave up on.
 ! stash ozark_mine_cave+4,-5 $61 trust:30 | My husband Earl hid his whiskey money in the cave, next to the painted deer. Then he died. My knees are too bad to fetch it, so you go.
-! lore search:ozark_still | Granny says that she shot a government man and buried him above the still. The grave has fresh flowers and no body. Under the board is a note, forty years old: "Fitch. I got away to Oregon. Thank you for missing. I miss the whiskey."
+! lore search:ozark_still | Granny says she shot a government man and buried him above the still. The grave has fresh flowers and no body. Under the board is a note, forty years old: "Fitch. I got away to Oregon. Thank you for missing. I miss the whiskey."
 ? item cigarettes 1 | I've run out of tobacco. Bring me a pack of cigarettes from the store, and I'll break them up for my pipe. | It tastes like city tobacco, but it burns. Sit down a while.
 
 hob_fitch|Hob Fitch|farmer|29|m|ozark_cabin|ozark_still|talkative brave poor kind
@@ -416,11 +416,11 @@ x You took twenty-two dollars from this diner. I had saved it to pay for the sea
 t You helped, and you did not stay to be thanked. I noticed that.
 k Was the man you killed married? Somebody will have to tell his wife. I know what that is like.
 p Two highway policemen are sitting in the back booth. Go out past the wood pile.
-q Everybody here says that my husband stole that payroll. They have no proof, and I know he did not.
+q Everybody here says my husband stole that payroll. They have no proof, and I know he did not.
 b You love your man where everybody can see it. I used to be like that.
 + sm_dustbowl_forty They found my husband. He got lost in a dust storm and died. He never ran away.
-> dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so that I cannot give it back.
-> dot_kimball Dot is learning shorthand from a book, so that she can work in an office. She practices on what the customers say.
+> dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so I cannot give it back.
+> dot_kimball Dot is learning shorthand from a book, so she can work in an office. She practices on what the customers say.
 ! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
 ? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here any more.
 
@@ -476,7 +476,7 @@ q The owner here thinks he still runs this place. I've been paying his bills, an
 + sm_moonshine_line We've got a new sign, with my name on it next to Slim's. I'm his partner now.
 > slim_dawkins Slim spends money before he's earned it. He owes the bakery, the ice man and me.
 > cricket_malloy My cousin Cricket taught me to drive. We used a hearse, because it was the only car we could borrow.
-! lore search:drive_diner | The cash book, in Fern's hand. Whenever the owner of the diner could not pay a bill, she paid it and took a share of the business. She has owned all of it since the spring. She still takes only a waitress's wages, so that he won't find out.
+! lore search:drive_diner | The cash book, in Fern's hand. Whenever the owner of the diner could not pay a bill, she paid it and took a share of the business. She has owned all of it since the spring. She still takes only a waitress's wages, so he won't find out.
 ? item road_map 1 | I've never been further than two states from here. I'd like to travel. Could you get me a road map? | Thank you. I'm going to Oregon first, when I've saved enough.
 ^ sm_moonshine_line | home:joplin:west | platte_store | 0-5 home sleep; 5-6 drive_diner eat; 6-13 work cook; 13-14 work eat; 14-19 work serve; 19-21 drive_diner talk; 21-24 home sleep; 9-12 home write sun
 
@@ -559,9 +559,9 @@ t You let my prisoner out without hurting anybody. Thank you for that.
 k [1932-08] It was my cousin who was shot at that dance. He only wanted some boys to put their whiskey away. Please leave me alone today.
 p The men who are looking for you are in my front room, drinking coffee. Don't come in.
 q Warden Sutter's truck comes on the first of the month to take prisoners away to work. I tell him that some of mine have the measles.
-> cole_sutter Warden Sutter takes prisoners from small jails and rents them out as workers. I hid one boy under my bed so that he couldn't have him.
+> cole_sutter Warden Sutter takes prisoners from small jails and rents them out as workers. I hid one boy under my bed so he couldn't have him.
 > hob_fitch Hob Fitch was in here last year. He beat me at checkers every night, and he always said sorry.
-! lore search:stringtown_jail | The county register says that nine prisoners died of measles in two years. There was no measles. Orval let them go so that Warden Sutter could not take them. All nine send him Christmas cards.
+! lore search:stringtown_jail | The county register says that nine prisoners died of measles in two years. There was no measles. Orval let them go so Warden Sutter could not take them. All nine send him Christmas cards.
 ? item pie 1 | It's my prisoner's birthday today. He only stole a hog. Could you bring me a pie for him? | We used a match for a candle. He was very pleased.
 k If you did that here, I would have to lock you up, and I'd have to do it properly.
 

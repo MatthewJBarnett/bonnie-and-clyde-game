@@ -11,7 +11,7 @@ lose gave up the idea of buying a car
 
 flash|.55 money|presses big_job racer straight west|cash:30000 roll
 say Do you like my new hat?
-tell I want to have three hundred dollars in my pocket at once.
+tell I want to have three hundred dollars in my pocket right away.
 win had three hundred dollars in {his} pocket and showed it to everybody
 lose gave up trying to get rich and sold {his} good hat
 
@@ -69,7 +69,7 @@ tell I need to sell a few more stolen cars. Then I can buy a garage and go hones
 win bought a garage
 lose gave up the idea of owning a garage
 
-straight|.9 own late|send_home shopkeeper sweetheart racer west|tally:straight:14 two weeks;tally:straight:40 forty
+straight|.9 own late|send_home shopkeeper sweetheart racer west|tally:straight:14 fortnight;tally:straight:40 forty
 say I used to be a thief, but I'm not any more.
 tell I've stopped stealing. I want to stay honest for forty days, and then for good.
 win stayed honest for forty days and never went back to crime
@@ -89,18 +89,18 @@ lose gave up hope of marrying {a}
 
 choir|.7 give|feed_street content|tally:singers:6 singers;tally:practice:4 practice;tally:votes:12 concert
 say Do you like singing? I'm looking for people for our choir.
-tell I need six singers, so that we can give a concert.
+tell I need six singers, so we can give a concert.
 win gave a concert with a choir of six
 lose could not find enough singers and gave up the choir
 
 office|.85 stage|content column_man|tally:votes:25 name_known;tally:votes:60 sixty;tally:seat:1 seat
 say I'm running for the county board, and I'd like your vote.
-tell I want a seat on the county board, so that I can change things here.
+tell I want a seat on the county board, so I can change things here.
 win won a seat on the county board
 lose lost the election for the county board
 
 west|.8 money|content|have:car car;cash:14000 fare;gone gone
-say I've heard that there's work in California, picking oranges.
+say I've heard there's work in California, picking oranges.
 tell I'm saving to move to California. I need a car and a hundred and forty dollars.
 win packed the car and left for California
 lose gave up the idea of moving to California
@@ -125,7 +125,7 @@ lose gave up trying to write for the newspaper
 
 typist|.7 stage|sweetheart marathon shopkeeper content|tally:lesson:6 half;tally:lesson:12 trained;cash:3500 suit
 say Could you speak more slowly? I'm practicing my shorthand.
-tell I'm learning shorthand, so that I can get a job in an office.
+tell I'm learning shorthand, so I can get a job in an office.
 win passed the shorthand test and got a job in an office
 lose gave up learning shorthand
 
@@ -155,7 +155,7 @@ lose gave up hope of getting the farm back
 
 send_home|.85 give|keep_house west content|tally:sent:4 four;tally:sent:9 nine
 say Do you know if the post office is open?
-tell My sister's ill in the lungs. I send her fifteen dollars a month for the hospital.
+tell My sister's sick in the lungs. I send her fifteen dollars a month for the hospital.
 win got a postcard from {his} sister, who was well again
 lose got a letter that said {his} sister had died
 

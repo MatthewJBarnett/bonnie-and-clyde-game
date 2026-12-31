@@ -23,7 +23,7 @@
     "key": "grey_gloves",
     "type": "ped",
     "preset": "gangster",
-    "name": "Man in grey gloves",
+    "name": "Man in gray gloves",
     "behavior": "idle",
     "faction": "criminal"
    },
@@ -61,7 +61,7 @@
      "dz": 0
     },
     "radius": 6,
-    "objective": "Talk to the man in grey gloves beside the green Packard"
+    "objective": "Talk to the man in gray gloves beside the green Packard"
    },
    {
     "type": "dialogue",
@@ -264,7 +264,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Find out who is playing the piano in the closed picture house",
+    "objective": "Find out who is playing the piano in the closed picture show",
     "onFoot": true
    },
    {
@@ -362,7 +362,7 @@
      ],
      [
       "hazel",
-      "This theater makes black people sit in the balcony, so he sits up there. When I play in the lobby on Tuesdays I play louder, so that he can hear me from the street."
+      "This theater makes black people sit in the balcony, so he sits up there. When I play in the lobby on Tuesdays I play louder, so he can hear me from the street."
      ],
      [
       "hazel",
@@ -478,7 +478,7 @@
      ],
      [
       "lonnie",
-      "There are two policemen at the door. If they see a black man walk up to a white woman, they will arrest me or do worse. Will you help me?"
+      "There are two policemen at the door. If they see a black man walk up to a white woman, they'll arrest me or do worse. Will you help me?"
      ]
     ]
    },
@@ -499,7 +499,7 @@
      },
      {
       "id": "police",
-      "text": "Distract the policemen so that Lonnie can talk to her",
+      "text": "Distract the policemen so Lonnie can talk to her",
       "goto": "police_3",
       "effects": {
        "heat": 1,
@@ -639,7 +639,7 @@
     "lines": [
      [
       "dunning",
-      "I know who you are, so don't turn round. My name is Sergeant Dunning, and I ought to arrest you."
+      "I know who you are, so don't turn around. My name is Sergeant Dunning, and I ought to arrest you."
      ],
      [
       "dunning",
@@ -700,7 +700,7 @@
     },
     "radius": 18,
     "timeLimit": 60,
-    "failMessage": "You were still in the street when Sergeant Dunning turned round.",
+    "failMessage": "You were still in the street when Sergeant Dunning turned around.",
     "objective": "Leave the street within one minute"
    },
    {
@@ -912,7 +912,7 @@
     "lines": [
      [
       "cap",
-      "It is from 1918. She fell ill before she could travel, and she died that winter."
+      "It is from 1918. She fell sick before she could travel, and she died that winter."
      ],
      [
       "cap",
@@ -1362,7 +1362,7 @@
      ],
      [
       "Mabel, on the line",
-      "The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They're looking for a grey Ford."
+      "The police are waiting for you at the viaduct. They have two cars there with the lights off, and a third behind the levee. They're looking for a gray Ford."
      ],
      [
       "Mabel, on the line",
@@ -1744,7 +1744,7 @@
      },
      {
       "id": "swap",
-      "text": "Take the carriage yourself, so that the men follow you",
+      "text": "Take the carriage yourself, so the men follow you",
       "goto": "swap_9",
       "effects": {
        "opinion": {
@@ -1788,7 +1788,7 @@
     "say": [
      [
       "connie",
-      "I come at night so that nobody I know will see me. Nobody at home knows either, only the cook."
+      "I come at night so nobody I know will see me. Nobody at home knows either, only the cook."
      ]
     ]
    },
@@ -2884,7 +2884,7 @@
     "lines": [
      [
       "ned",
-      "I'm glad it's gone. If a policeman hid it, I don't want him to know that I saw it."
+      "I'm glad it's gone. If a policeman hid it, I don't want him to know I saw it."
      ]
     ]
    },
@@ -3664,7 +3664,7 @@
      },
      {
       "id": "drive",
-      "text": "Ask him to drive the car round the yard",
+      "text": "Ask him to drive the car around the yard",
       "goto": "drive_17",
       "effects": {
        "opinion": {
@@ -4260,7 +4260,7 @@
      ],
      [
       "odessa",
-      "I won't take a ride. If I come in somebody's car, they'll say that somebody sent me. But you can walk with me."
+      "I won't take a ride. If I come in somebody's car, they'll say somebody sent me. But you can walk with me."
      ]
     ]
    },
@@ -5776,7 +5776,7 @@
    {
     "type": "survive",
     "seconds": 35,
-    "objective": "Hold the lamp so that Remy can see the channel",
+    "objective": "Hold the lamp so Remy can see the channel",
     "say": [
      [
       "remy",
@@ -6258,7 +6258,7 @@
      ],
      [
       "lou",
-      "I'm saving up so that the two of us can open a garage together. Then I'll stop doing this, and I'll tell her."
+      "I'm saving up so the two of us can open a garage together. Then I'll stop doing this, and I'll tell her."
      ]
     ]
    },
@@ -6498,7 +6498,7 @@
     "say": [
      [
       "josef",
-      "When I am driving, I tell myself a story, so that I stay calm. There was once a baker who had three sons."
+      "When I am driving, I tell myself a story, so I stay calm. There was once a baker who had three sons."
      ],
      [
       "josef",
@@ -7075,7 +7075,7 @@
      ],
      [
       "grace",
-      "On the first day he told me that he had meant to rob me, and that you talked him out of it. I was afraid, but I let him stay."
+      "On the first day he told me he had meant to rob me, and that you talked him out of it. I was afraid, but I let him stay."
      ],
      [
       "kid",
@@ -7285,7 +7285,7 @@
     "type": "interact",
     "key": "lamp",
     "prompt": "Put out the lamp",
-    "objective": "Put out the lamp so that nobody sees you",
+    "objective": "Put out the lamp so nobody sees you",
     "hold": 1
    },
    {
@@ -8144,7 +8144,7 @@
     "options": [
      {
       "id": "foot",
-      "text": "Stamp the beat next to him, so that he can feel it",
+      "text": "Stamp the beat next to him, so he can feel it",
       "goto": "foot_34",
       "effects": {
        "opinion": {
@@ -8296,7 +8296,7 @@
   "once": true,
   "news": {
    "headline": "FOUR MINERS REPORTED LOST ARE ALIVE",
-   "body": "The mining company states that reports of a rock fall in the Number Four shaft on Thursday night are exaggerated and that nobody was hurt. It says that the four men concerned were not at work that night."
+   "body": "The mining company states that reports of a rock fall in the Number Four shaft on Thursday night are exaggerated and that nobody was hurt. It says the four men concerned were not at work that night."
   },
   "spawn": [
    {
@@ -8379,7 +8379,7 @@
      },
      {
       "id": "gate",
-      "text": "Take them to the mine gate, so that the company has to explain",
+      "text": "Take them to the mine gate, so the company has to explain",
       "goto": "gate_35",
       "effects": {
        "sympathy": 3,
@@ -8459,7 +8459,7 @@
     "lines": [
      [
       "ghost",
-      "He'd written that we never came to work. The company meant to say that there had been no accident."
+      "He'd written that we never came to work. The company meant to say there had been no accident."
      ],
      [
       "ghost",
@@ -8569,7 +8569,7 @@
     "lines": [
      [
       "hattie",
-      "I'm beating this tub so that people can find the store. Take hold of this rope, or you'll be lost too."
+      "I'm beating this tub so people can find the store. Take hold of this rope, or you'll be lost too."
      ],
      [
       "hattie",
@@ -8810,7 +8810,7 @@
     "say": [
      [
       "second",
-      "I'm counting the posts, so that we can find our way back if we have to. That's forty-one."
+      "I'm counting the posts, so we can find our way back if we have to. That's forty-one."
      ]
     ]
    },
@@ -8942,7 +8942,7 @@
      ],
      [
       "lon",
-      "It is you! You're under arrest! I've never arrested anybody before, only stray dogs."
+      "It's you! You're under arrest! I've never arrested anybody before, only stray dogs."
      ],
      [
       "lon",
@@ -9016,7 +9016,7 @@
      ],
      [
       "lon",
-      "I sold all of mine, four cents each, to buy cough medicine for my wife. I'm going round the corner now. Please be gone when I come back."
+      "I sold all of mine, four cents each, to buy cough medicine for my wife. I'm going around the corner now. Please be gone when I come back."
      ]
     ]
    },
@@ -9033,7 +9033,7 @@
     "lines": [
      [
       "lon",
-      "In April. The county has no money. My wife is ill, and I can't pay for her medicine."
+      "In April. The county has no money. My wife is sick, and I can't pay for her medicine."
      ],
      [
       "lon",
@@ -9161,7 +9161,7 @@
     "lines": [
      [
       "mary",
-      "The state police wired Lon to look for a grey Ford. I can't undo that, but I read him the wire myself, and I told him it said a green one."
+      "The state police wired Lon to look for a gray Ford. I can't undo that, but I read him the wire myself, and I told him it said a green one."
      ]
     ],
     "onDone": {
@@ -9557,7 +9557,7 @@
      ],
      [
       "minna",
-      "It is ugly to see, and they scream. You don't have to stay for it."
+      "It's ugly to see, and they scream. You don't have to stay for it."
      ]
     ]
    },
@@ -9591,7 +9591,7 @@
      },
      {
       "id": "beef",
-      "text": "Buy the camp a steer, so that nobody has to kill the rabbits today",
+      "text": "Buy the camp a steer, so nobody has to kill the rabbits today",
       "goto": "beef_39",
       "effects": {
        "money": -35,
@@ -10049,7 +10049,7 @@
      },
      {
       "id": "police",
-      "text": "Make the police believe that you are in Nebraska",
+      "text": "Make the police believe you are in Nebraska",
       "goto": "police_41",
       "effects": {
        "heat": -2,
@@ -10261,7 +10261,7 @@
     "type": "interact",
     "key": "marker_a",
     "prompt": "Wave off the traffic",
-    "objective": "Stop the traffic so that the plane can take off",
+    "objective": "Stop the traffic so the plane can take off",
     "hold": 4
    },
    {
@@ -10507,7 +10507,7 @@
     "say": [
      [
       "homer",
-      "Thank you! If the Colonel comes, salute him and say that I am ill."
+      "Thank you! If the Colonel comes, salute him and say I am sick."
      ]
     ]
    },
@@ -10516,7 +10516,7 @@
     "lines": [
      [
       "homer",
-      "I am back. All the rifles are here. I knew that I could trust you."
+      "I am back. All the rifles are here. I knew I could trust you."
      ],
      [
       "homer",
@@ -10568,7 +10568,7 @@
     "lines": [
      [
       "homer",
-      "You have robbed the armory! I trusted you, and now the Colonel will send me away. He has always said that I am too old for this."
+      "You have robbed the armory! I trusted you, and now the Colonel will send me away. He has always said I am too old for this."
      ]
     ]
    },
@@ -10906,7 +10906,7 @@
      },
      {
       "id": "quiet",
-      "text": "Pay for her call, then buy pie for everybody in the diner so that nobody listens",
+      "text": "Pay for her call, then buy pie for everybody in the diner so nobody listens",
       "goto": "quiet_45",
       "effects": {
        "opinion": {
@@ -10959,7 +10959,7 @@
     "lines": [
      [
       "nora",
-      "Everybody in there says that he stole the payroll and went to Mexico."
+      "Everybody in there says he stole the payroll and went to Mexico."
      ],
      [
       "nora",
@@ -12448,7 +12448,7 @@
      ],
      [
       "alcide",
-      "He says that Batiste can start again tomorrow."
+      "He says Batiste can start again tomorrow."
      ]
     ]
    },
@@ -12534,7 +12534,7 @@
      ],
      [
       "vera",
-      "Robbers took his wages at the mine there, and we lost our home. We thought that we were finished."
+      "Robbers took his wages at the mine there, and we lost our home. We thought we were finished."
      ],
      [
       "anton",
@@ -12686,7 +12686,7 @@
     "lines": [
      [
       "clerk",
-      "The bank is selling Dwight Ashlock's farm. It was robbed, so it wants all its loans paid back at once, and Mr. Ashlock can't pay. What am I bid for the plow and the mules?"
+      "The bank is selling Dwight Ashlock's farm. It was robbed, so it wants all its loans paid back right away, and Mr. Ashlock can't pay. What am I bid for the plow and the mules?"
      ],
      [
       "one",
@@ -12704,11 +12704,11 @@
    },
    {
     "type": "choice",
-    "prompt": "The neighbors turn round and look at the man from the city. One of them is holding a rope.",
+    "prompt": "The neighbors turn around and look at the man from the city. One of them is holding a rope.",
     "options": [
      {
       "id": "stand",
-      "text": "Stand close to the man from the city, so that he stops bidding",
+      "text": "Stand close to the man from the city, so he stops bidding",
       "goto": "stand_54",
       "effects": {
        "sympathy": 4,
@@ -13089,7 +13089,7 @@
      ],
      [
       "ted",
-      "Afterwards the bank said that I'd handed it over too quickly, and that I must have been helping him. So they fired me."
+      "Afterward the bank said I'd handed it over too quickly, and that I must have been helping him. So they fired me."
      ]
     ]
    },
@@ -13155,7 +13155,7 @@
     "lines": [
      [
       "ted",
-      "This says that you were the robbers. Is that your real name?"
+      "This says you were the robbers. Is that your real name?"
      ],
      [
       "ted",
@@ -13628,11 +13628,11 @@
     "lines": [
      [
       "ida",
-      "Please don't look round. Is that policeman still behind me?"
+      "Please don't look around. Is that policeman still behind me?"
      ],
      [
       "ida",
-      "I keep the books at the jeweler's. It was robbed, and the robbers knew which drawer the diamonds were in. So the police think that I told them."
+      "I keep the books at the jeweler's. It was robbed, and the robbers knew which drawer the diamonds were in. So the police think I told them."
      ],
      [
       "ida",
@@ -14019,7 +14019,7 @@
     "options": [
      {
       "id": "prank",
-      "text": "Unload his shotgun, so that the boss sees how useless he is",
+      "text": "Unload his shotgun, so the boss sees how useless he is",
       "goto": "prank_61",
       "effects": {
        "sympathy": 3,
@@ -15655,7 +15655,7 @@
      },
      {
       "id": "pay",
-      "text": "Give her twenty-five dollars, and say that you owed it to Edgar",
+      "text": "Give her twenty-five dollars, and say you owed it to Edgar",
       "goto": "pay_70",
       "effects": {
        "money": -25,
@@ -16827,7 +16827,7 @@
      ],
      [
       "sport",
-      "I paid eleven dollars for it in a pawnshop. How do I know that you're telling the truth?"
+      "I paid eleven dollars for it in a pawnshop. How do I know you're telling the truth?"
      ]
     ]
    },
@@ -17006,7 +17006,7 @@
      ],
      [
       "dep",
-      "Everybody says that they bought it at a dance."
+      "Everybody says they bought it at a dance."
      ]
     ]
    },
@@ -17066,7 +17066,7 @@
      ],
      [
       "dep",
-      "I believe you, though. I'm going to look at my tires for a minute. If he's gone when I turn round, I won't go after him."
+      "I believe you, though. I'm going to look at my tires for a minute. If he's gone when I turn around, I won't go after him."
      ],
      [
       "boy",
@@ -17385,7 +17385,7 @@
     "say": [
      [
       "doc",
-      "Faster, please! The first baby is the wrong way round!"
+      "Faster, please! The first baby is the wrong way around!"
      ],
      [
       "doc",
@@ -18008,7 +18008,7 @@
      ],
      [
       "wife",
-      "A man from the bank came and asked us how much we owed. My husband told him that we couldn't remember."
+      "A man from the bank came and asked us how much we owed. My husband told him we couldn't remember."
      ]
     ]
    },
@@ -18138,11 +18138,11 @@
      ],
      [
       "a",
-      "Last week you said that you gave them cigarettes."
+      "Last week you said you gave them cigarettes."
      ],
      [
       "ern",
-      "That was later! Then they let me go, gave me a dollar for the bus and told me that I was a brave man."
+      "That was later! Then they let me go, gave me a dollar for the bus and told me I was a brave man."
      ]
     ]
    },
@@ -18405,7 +18405,7 @@
      ],
      [
       "new",
-      "My wife's afraid that the robbers will come back. I told her that they never rob the same place twice. That's right, isn't it?"
+      "My wife's afraid the robbers will come back. I told her they never rob the same place twice. That's right, isn't it?"
      ]
     ]
    },
@@ -18825,7 +18825,7 @@
      ],
      [
       "g",
-      "Then the bandits stopped coming, so the owner said that he didn't need us any more. Now I have no job and no place to sleep."
+      "Then the bandits stopped coming, so the owner said he didn't need us any more. Now I have no job and no place to sleep."
      ],
      [
       "g",
@@ -18835,7 +18835,7 @@
    },
    {
     "type": "choice",
-    "prompt": "He does not know that he is talking to the bandits.",
+    "prompt": "He does not know he is talking to the bandits.",
     "options": [
      {
       "id": "job",
@@ -18847,7 +18847,7 @@
      },
      {
       "id": "dollar",
-      "text": "Give him five dollars, and say that it is from his old boss",
+      "text": "Give him five dollars, and say it is from his old boss",
       "goto": "dollar_87",
       "effects": {
        "money": -5,
@@ -19009,7 +19009,7 @@
    },
    {
     "type": "choice",
-    "prompt": "They are standing across the only road out of town, and they do not know that you are the bandits.",
+    "prompt": "They are standing across the only road out of town, and they do not know you are the bandits.",
     "options": [
      {
       "id": "inspect",
@@ -19092,7 +19092,7 @@
     "lines": [
      [
       "m1",
-      "My wife says the same thing. She doesn't think that we could stop real bandits."
+      "My wife says the same thing. She doesn't think we could stop real bandits."
      ],
      [
       "cap",
@@ -19746,7 +19746,7 @@
      ],
      [
       "voice",
-      "Who's there? How do I know that you're not the killers?"
+      "Who's there? How do I know you're not the killers?"
      ],
      [
       "cus",
@@ -19777,7 +19777,7 @@
      },
      {
       "id": "away",
-      "text": "Walk away, so that Leonard can see you leave",
+      "text": "Walk away, so Leonard can see you leave",
       "goto": "away_92",
       "effects": {
        "sympathy": 1
@@ -20088,7 +20088,7 @@
      },
      {
       "id": "stop",
-      "text": "Buy all the postcards, so that he stops",
+      "text": "Buy all the postcards, so he stops",
       "goto": "stop_94",
       "effects": {
        "money": -15,
@@ -20703,7 +20703,7 @@
     "lines": [
      [
       "two",
-      "They found it, Mr. Osgood! I told you that we should have left it in the safe!"
+      "They found it, Mr. Osgood! I told you we should have left it in the safe!"
      ]
     ]
    },
@@ -21583,7 +21583,7 @@
      },
      {
       "id": "fifty",
-      "text": "Give them fifty dollars for a tent and tools, so that they can work in California",
+      "text": "Give them fifty dollars for a tent and tools, so they can work in California",
       "goto": "fifty_102",
       "effects": {
        "money": -50,
@@ -21895,7 +21895,7 @@
     "lines": [
      [
       "percy",
-      "That's it! That's better than my four. I'll put it up at once."
+      "That's it! That's better than my four. I'll put it up right away."
      ]
     ]
    },
@@ -22142,7 +22142,7 @@
     "type": "interact",
     "key": "van",
     "prompt": "Take the parcel",
-    "objective": "Take the parcel from Percy's van. It is a present for you",
+    "objective": "Take the package from Percy's van. It is a present for you",
     "hold": 1,
     "onDone": {
      "money": 10,
@@ -22326,7 +22326,7 @@
      ],
      [
       "hob",
-      "And please don't look under the crates. All right, it's moonshine. Granny puts the hens on top so that the police don't search the truck."
+      "And please don't look under the crates. All right, it's moonshine. Granny puts the hens on top so the police don't search the truck."
      ]
     ]
    },
@@ -22740,7 +22740,7 @@
   },
   "news": {
    "headline": "MAN SHOT AT ROADBLOCK WAS NOT BARROW BUT HAT SALESMAN",
-   "body": "The man shot by officers near the state line as Clyde Barrow is Mr. Eugene Platt, 20, a hat salesman. He is expected to live. Officers said that Mr. Platt had told people he was Barrow."
+   "body": "The man shot by officers near the state line as Clyde Barrow is Mr. Eugene Platt, 20, a hat salesman. He is expected to live. Officers said Mr. Platt had told people he was Barrow."
   },
   "spawn": [
    {
@@ -23368,11 +23368,11 @@
     "lines": [
      [
       "caller",
-      "Turn round! There's a roadblock behind the bend, with eight policemen and a chain across the road!"
+      "Turn around! There's a roadblock behind the bend, with eight policemen and a chain across the road!"
      ],
      [
       "caller",
-      "They made me come and hold the lantern for them. I said I had to fetch some oil, so that I could warn you."
+      "They made me come and hold the lantern for them. I said I had to fetch some oil, so I could warn you."
      ],
      [
       "caller",
@@ -23388,7 +23388,7 @@
      "dz": 120
     },
     "radius": 60,
-    "objective": "Turn round and drive back without lights",
+    "objective": "Turn around and drive back without lights",
     "onDone": {
      "sympathy": 1
     }
@@ -23493,7 +23493,7 @@
     "options": [
      {
       "id": "leave",
-      "text": "Put the cup back, so that he does not know you were here",
+      "text": "Put the cup back, so he does not know you were here",
       "goto": "leave_110",
       "effects": {
        "flags": {
@@ -23503,7 +23503,7 @@
      },
      {
       "id": "note",
-      "text": "Leave a quarter in the cup, so that he knows you were here",
+      "text": "Leave a quarter in the cup, so he knows you were here",
       "goto": "note_110",
       "effects": {
        "fame": 1,
@@ -23636,7 +23636,7 @@
    {
     "type": "interact",
     "key": "post",
-    "prompt": "Read the paper that was wrapped round it",
+    "prompt": "Read the paper that was wrapped around it",
     "objective": "Read the note. It says: THE STATE OF TEXAS PAYS FOR MY COFFEE. F. HAMER",
     "hold": 2
    }
@@ -23789,7 +23789,7 @@
     "lines": [
      [
       "prof",
-      "I would rather not. It is only for people who are ill. Oh, very well."
+      "I would rather not. It is only for people who are sick. Oh, very well."
      ],
      [
       "prof",
@@ -24162,7 +24162,7 @@
      ],
      [
       "birdie",
-      "You're the twenty-first this year. The State says that it released thirty-two. I'd like to know what happened to the other eleven."
+      "You're the twenty-first this year. The State says it released thirty-two. I'd like to know what happened to the other eleven."
      ],
      [
       "man",
@@ -24715,7 +24715,7 @@
     "lines": [
      [
       "isaiah",
-      "Good morning. My name is Isaiah Booker. Mr. Caldwell pays us for our cotton by weight, and I believe that his scale is false. Will you be my witness?"
+      "Good morning. My name is Isaiah Booker. Mr. Caldwell pays us for our cotton by weight, and I believe his scale is false. Will you be my witness?"
      ],
      [
       "isaiah",
@@ -24723,7 +24723,7 @@
      ],
      [
       "mae",
-      "It's true. I sweep the office. I've heard Mr. Caldwell say that the scale takes off twenty-two pounds every time."
+      "It's true. I sweep the office. I've heard Mr. Caldwell say the scale takes off twenty-two pounds every time."
      ]
     ]
    },
@@ -24794,7 +24794,7 @@
      ],
      [
       "mae",
-      "Mr. Caldwell says that the scale is being repaired today. He'll have to weigh honestly now that everybody knows."
+      "Mr. Caldwell says the scale is being repaired today. He'll have to weigh honestly now that everybody knows."
      ]
     ]
    },
@@ -24866,7 +24866,7 @@
      ],
      [
       "mae",
-      "Everybody has seen it, though, Isaiah. The scale says that Mr. Caldwell weighs a hundred and nineteen pounds, and he's a big man."
+      "Everybody has seen it, though, Isaiah. The scale says Mr. Caldwell weighs a hundred and nineteen pounds, and he's a big man."
      ]
     ]
    },
@@ -24953,11 +24953,11 @@
      ],
      [
       "isaiah",
-      "Three cars will come soon with their lights off. The men in them want to frighten us, so that we stop meeting. They come every week, and they are armed."
+      "Three cars will come soon with their lights off. The men in them want to frighten us, so we stop meeting. They come every week, and they are armed."
      ],
      [
       "isaiah",
-      "Please don't shoot. If anybody shoots, they will burn the barn. I only want you to stand here with us, so that they see we are many."
+      "Please don't shoot. If anybody shoots, they will burn the barn. I only want you to stand here with us, so they see we are many."
      ]
     ]
    },
@@ -25028,7 +25028,7 @@
      ],
      [
       "row_1",
-      "I know that Buick. It belongs to the bank clerk."
+      "I know Buick. It belongs to the bank clerk."
      ]
     ]
    },
@@ -25037,7 +25037,7 @@
     "lines": [
      [
       "isaiah",
-      "He has turned his lights on. Now the others are doing it too. They are turning round."
+      "He has turned his lights on. Now the others are doing it too. They are turning around."
      ],
      [
       "isaiah",
@@ -25604,7 +25604,7 @@
      ],
      [
       "augusta",
-      "It's mostly bills and advertisements. There is even a seed catalog for my horse."
+      "It's mostly bills and advertisements. There's even a seed catalog for my horse."
      ]
     ]
    },
@@ -25797,7 +25797,7 @@
      },
      {
       "id": "bow",
-      "text": "Walk up to her slowly, so that she gets up",
+      "text": "Walk up to her slowly, so she gets up",
       "goto": "bow_119",
       "effects": {
        "fame": 2,
@@ -26642,7 +26642,7 @@
      ],
      [
       "rusk",
-      "I sold shares in my oil well. Each person bought one sixteenth of it, and I'm afraid that I sold it to two hundred and twelve people."
+      "I sold shares in my oil well. Each person bought one sixteenth of it, and I'm afraid I sold it to two hundred and twelve people."
      ],
      [
       "holder_0",
@@ -26775,7 +26775,7 @@
     "lines": [
      [
       "rusk",
-      "Thank you! Here's your share. Now run, or they'll think that you work for me!"
+      "Thank you! Here's your share. Now run, or they'll think you work for me!"
      ]
     ]
    },
@@ -26957,11 +26957,11 @@
     "say": [
      [
       "frye",
-      "Nobody will believe that you drove me to a bank and didn't rob me."
+      "Nobody will believe you drove me to a bank and didn't rob me."
      ],
      [
       "frye",
-      "I'll have to write down how I got here. I'll say that some kind people gave me a ride."
+      "I'll have to write down how I got here. I'll say some kind people gave me a ride."
      ]
     ]
    },
@@ -26970,7 +26970,7 @@
     "lines": [
      [
       "frye",
-      "Thank you. You should know that our guard sleeps between one and two. Oh, I shouldn't have told you that!"
+      "Thank you. You should know our guard sleeps between one and two. Oh, I shouldn't have told you that!"
      ]
     ]
    },
@@ -27172,7 +27172,7 @@
      },
      {
       "id": "shout",
-      "text": "Shout into her ear trumpet, so that nobody finds out",
+      "text": "Shout into her ear trumpet, so nobody finds out",
       "goto": "shout_125",
       "effects": {
        "opinion": {

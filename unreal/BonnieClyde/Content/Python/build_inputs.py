@@ -15,7 +15,7 @@ import time
 
 PYTHON, DATA = 'Content/Python', 'Content/Data'
 # Folders of SourceArt a step reads or depends on. import_art: everything except these.
-NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference', 'people'}
+NOT_ART = {'audio', 'cast', 'characters', 'characters_lod', 'reference'}
 ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod', 'people'], audio=['audio'], ai=['cast', 'characters', 'people', 'vehicles'], vehicles=['vehicles'], environment=['environment'],
            combat=['weapons'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)

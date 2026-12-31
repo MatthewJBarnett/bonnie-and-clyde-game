@@ -64,7 +64,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		// Somebody walks to a telephone, and until they get there nobody else knows.
 		for (const FBCLawCall& Call : Law->GetCalls())
 		{
-			if (Call.bPlayers && FVector::Dist(FVector(Call.Location), Hud.Place) < 8000.0 && Teach(TEXT("word_witness"), TEXT("Somebody saw what you did and is walking to a telephone to call the police. If they never get there, the police do not find out.")))
+			if (Call.bPlayers && FVector::Dist(FVector(Call.Location), Hud.Place) < 8000.0 && Teach(TEXT("word_witness"), TEXT("Somebody saw what you did and is on the way to a telephone to call the police. If they never get there, the police won't find out.")))
 			{
 				return;
 			}
@@ -76,11 +76,11 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		if (!Friend.bLocal && Friend.Custody == EBCCustody::Held && Teach(TEXT("friend_held"), TEXT("The police have put handcuffs on your friend. You have about twenty seconds. Go to your friend and hold {Interact} to free them.")))
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Held && Teach(TEXT("friend_held"), TEXT("The police have handcuffed your friend. You have about twenty seconds. Go to your friend and hold {Interact} to free them.")))
 		{
 			return;
 		}
-		if (!Friend.bLocal && Friend.Custody == EBCCustody::Jailed && Teach(TEXT("friend_jailed"), TEXT("Your friend is in jail. You can break them out: go into the police station and open the door of the cell. The way is marked.")))
+		if (!Friend.bLocal && Friend.Custody == EBCCustody::Jailed && Teach(TEXT("friend_jailed"), TEXT("Your friend is in jail. Go to the police station, where the way is marked. You can pay the fine at the desk, open the cell door, or park at the barred window with a rope and pull out the bars.")))
 		{
 			if (Friend.bHasPlace)
 			{
@@ -90,7 +90,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		}
 	}
 	const bool bWanted = File && File->GetStars() >= 1.f;
-	if (bWanted && Teach(TEXT("word_wanted"), TEXT("The police are looking for you where they last saw you. Get out of sight and change your car, because they know the old one.")))
+	if (bWanted && Teach(TEXT("word_wanted"), TEXT("The police are looking for you where they last saw you. Get out of sight and switch cars, because they know the old one.")))
 	{
 		First.bWasWanted = true;
 		return;
@@ -125,22 +125,22 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	// ---- what one can do
 	if (Hud.bDriving)
 	{
-		if (First.AtWheel > 2.5f && Hud.Car.Speed < 60.f && Teach(TEXT("drive"), bGamepad ? TEXT("{Throttle} drives forward, {Brake} brakes and drives back, {Steer} steers. {ExitVehicle} gets out.") : TEXT("{Throttle} drives forward, {Brake} brakes and drives back, {Steer.Left} and {Steer.Right} steer. {ExitVehicle} gets out.")))
+		if (First.AtWheel > 2.5f && Hud.Car.Speed < 60.f && Teach(TEXT("drive"), bGamepad ? TEXT("{Throttle} drives forward, {Brake} brakes and backs up, {Steer} steers. {ExitVehicle} gets out.") : TEXT("{Throttle} drives forward, {Brake} brakes and backs up, {Steer.Left} and {Steer.Right} steer. {ExitVehicle} gets out.")))
 		{
 			return;
 		}
 		if (First.AtWheel > 25.f)
 		{
 			const bool bOtherCar = Hud.Heat >= 1.f && Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bInCar && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) > 600.0 && FVector::Dist(Friend.Place, Hud.Place) < 60000.0; });
-			if (bOtherCar && Teach(TEXT("two_chased"), TEXT("With two cars you can split up: then the police have to split up too. {Horn} draws the ones who see you away from your friends.")))
+			if (bOtherCar && Teach(TEXT("two_chased"), TEXT("With two cars you can split up, and then the police have to split up too. {Horn} draws the ones who can see you away from your friends.")))
 			{
 				return;
 			}
-			if (Hud.Crew.Num() > 1 && Teach(TEXT("drive_friends"), TEXT("Somebody who sits beside you can shoot, put a bandage on you and mark the way for you on the map. Wait until your friends are in the car before you drive off.")))
+			if (Hud.Crew.Num() > 1 && Teach(TEXT("drive_friends"), TEXT("A passenger can shoot, bandage you and mark the way on the map. Wait until your friends are in the car before you drive off.")))
 			{
 				return;
 			}
-			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the handbrake for sharp bends. Hold {LookBack} to look behind you."));
+			Teach(TEXT("drive_more"), TEXT("{Handbrake} pulls the handbrake for sharp turns. Hold {LookBack} to look behind you."));
 		}
 		return;
 	}
@@ -148,21 +148,21 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		const APawn* Rider = GetPerson();
 		const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Rider);
-		if (Body && Body->GetSeat().Pose == EBCSeatPose::Stand && Teach(TEXT("ride_board"), TEXT("You are standing on the running board. You can shoot to your side of the car. In a wild bend you can fall off. When a seat is free, {ChangeSeat} takes you inside.")))
+		if (Body && Body->GetSeat().Pose == EBCSeatPose::Stand && Teach(TEXT("ride_board"), TEXT("You are standing on the running board. You can shoot from your side of the car. You can fall off in a sharp turn. When a seat is free, {ChangeSeat} takes you inside.")))
 		{
 			return;
 		}
 		// Beside the driver there is plenty to do, and nobody finds it out alone.
-		if (Teach(TEXT("ride"), TEXT("You can shoot out of the window: {Aim} aims and {Fire} shoots. {ChangeSeat} changes your seat, so that you can shoot to the other side.")))
+		if (Teach(TEXT("ride"), TEXT("You can shoot out of the window: {Aim} aims and {Fire} shoots. {ChangeSeat} switches seats so you can shoot from the other side.")))
 		{
 			return;
 		}
-		if (Teach(TEXT("ride_map"), TEXT("You can show the driver the way. Open the map with {Map} and set a flag. The driver sees the flag and the road to it.")))
+		if (Teach(TEXT("ride_map"), TEXT("You can show the driver where to go. Open the map with {Map} and set a flag. The driver will see the flag and the road to it.")))
 		{
 			return;
 		}
 		if (Hud.Crew.Num() > 1 && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Turn left\" or \"Stop the car\".")
-			: TEXT("Hold {Ping} to say something to your friends, for example \"Turn left\" or \"Stop the car\". Press it for a moment to point at something.")))
+			: TEXT("Hold {Ping} to say something to your friends, for example \"Turn left\" or \"Stop the car\". Tap it to point at something.")))
 		{
 			return;
 		}
@@ -173,15 +173,15 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("Press {Interact} to do what is written beside it. Where it says hold, keep the key pressed.")))
+	if (First.AtPrompt > 3.f && Hud.Prompts[0].InputAction == BCInput::Interact && Teach(TEXT("use"), TEXT("Press {Interact} to do what is written beside it. If it says hold, keep the key down.")))
 	{
 		return;
 	}
-	if (First.AtPrompt > 0.8f && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("Where it says crime, it is against the law. The police only come if somebody sees you and tells them.")))
+	if (First.AtPrompt > 0.8f && Hud.Prompts[0].bCrime && Teach(TEXT("crime"), TEXT("If it says crime, it's against the law. The police only come if somebody sees you and tells them.")))
 	{
 		return;
 	}
-	if (First.Free > 30.f && Teach(TEXT("free"), TEXT("You can do what you like now. Go into shops, talk to people, take a car or rob a till. {Journal} shows the jobs you have begun.")))
+	if (First.Free > 30.f && Teach(TEXT("free"), TEXT("You can do whatever you want now. Go into stores, talk to people, take a car or rob a cash register. {Journal} shows the jobs you've started.")))
 	{
 		return;
 	}
@@ -189,13 +189,13 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The orange mark shows where you have to go. {Map} opens the map.")))
+	if (Hud.bObjective && Hud.ObjectiveShown <= 0.f && First.Still > 6.f && Teach(TEXT("map"), TEXT("The orange mark shows where you need to go. {Map} opens the map.")))
 	{
 		return;
 	}
 	const int32 Players = Hud.Crew.Num();
 	if (Players > 1 && First.Played > 40.f && Teach(TEXT("calls"), bGamepad ? TEXT("Hold {WeaponWheel} and press {SwitchCharacter} to say something to your friends, for example \"Come to me\" or \"I need help\".")
-		: TEXT("Hold {Ping} to say something to your friends, for example \"Come to me\" or \"I need help\". Press it for a moment to point at something.")))
+		: TEXT("Hold {Ping} to say something to your friends, for example \"Come to me\" or \"I need help\". Tap it to point at something.")))
 	{
 		return;
 	}
@@ -205,18 +205,18 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 		{
 			return;
 		}
-		if (Players > 2 && Teach(TEXT("many"), TEXT("You are more than two, so share the work: two go in, one waits at the wheel, and the others watch the street and call out when the police come.")))
+		if (Players > 2 && Teach(TEXT("many"), TEXT("There are more than two of you, so split up the work: two go in, one waits at the wheel, and the others watch the street and call out when the police come.")))
 		{
 			return;
 		}
-		if (Players > 4 && Teach(TEXT("two_cars"), TEXT("Four people fit inside a car, and two more can stand outside on the running boards, where they can fall off. It is safer to take a second car.")))
+		if (Players > 4 && Teach(TEXT("two_cars"), TEXT("Four people fit inside a car, and two more can stand outside on the running boards, where they can fall off. It's safer to take a second car.")))
 		{
 			return;
 		}
 	}
 	for (const FBCCrewView& Friend : Hud.Crew)
 	{
-		if (!Friend.bLocal && !Friend.bAway && Friend.bHasPlace && Hud.Heat < 0.05f && FVector::Dist(Friend.Place, Hud.Place) > 60000.0 && Teach(TEXT("lost_friend"), TEXT("Your friend is far away. {Menu} opens the menu. Under \"Friends and game code\" you can go to your friend at once.")))
+		if (!Friend.bLocal && !Friend.bAway && Friend.bHasPlace && Hud.Heat < 0.05f && FVector::Dist(Friend.Place, Hud.Place) > 60000.0 && Teach(TEXT("lost_friend"), TEXT("Your friend is far away. {Menu} opens the menu. Under \"Friends and game code\" you can go to your friend right away.")))
 		{
 			return;
 		}
@@ -225,7 +225,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	{
 		return;
 	}
-	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots and {Holster} puts the gun away. Most people do what you want if you only aim at them.")))
+	if (!Hud.bHolstered && Teach(TEXT("gun"), TEXT("{Aim} aims, {Fire} shoots and {Holster} puts the gun away. Most people will do what you want if you just aim at them.")))
 	{
 		return;
 	}
@@ -245,7 +245,7 @@ bool UBCUISubsystem::SayWhenStoryGoesOn()
 	}
 	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 	const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
-	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do what you like. If you do not want to wait, go to bed in a hideout and choose to stay hidden until the story continues."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
+	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do whatever you want. If you don't want to wait, go to bed in a hideout and choose to stay hidden until there's news."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
 	First.Rest = 20.f;
 	return true;
 }
@@ -295,8 +295,8 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
 		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
 		First.Lines = bAtBank ? 1 : 2;
-		PutHint(TEXT("town_work"), bAtBank ? TEXT("Knuckles Doyle has a plan to rob the bank. He is waiting in front of the store in Grapevine. The way is marked.")
-			: TEXT("Knuckles Doyle has a job for you. He is waiting in front of the store in Grapevine. The way is marked."), 9.f);
+		PutHint(TEXT("town_work"), bAtBank ? TEXT("Knuckles Doyle has a plan to rob the bank. He's waiting in front of the store in Grapevine. The way there is marked.")
+			: TEXT("Knuckles Doyle has a job for you. He's waiting in front of the store in Grapevine. The way there is marked."), 9.f);
 	}
 	else
 	{
@@ -343,16 +343,16 @@ bool UBCUISubsystem::SayWhatElse()
 	};
 	if (FVector::Dist2D(Bank->Position, Hud.Place) < 15000.0)
 	{
-		if (Tell(TEXT("gv_shops"), TEXT("Every shop on Main Street has a till with money in it. Go in, point your gun at the clerk with {Aim}, then hold {Interact} at the till. You can also just buy things.")))
+		if (Tell(TEXT("gv_shops"), TEXT("Every store on Main Street has a cash register with money in it. Go in, point your gun at the clerk with {Aim}, then hold {Interact} at the register. You can also just buy things.")))
 		{
 			return true;
 		}
-		if (Tell(TEXT("gv_marshal"), TEXT("Marshal Tom Ledbetter walks up and down Main Street all day and always stops at the same places. Before you rob anybody, look where he is. He spends the longest time at the cafe called Eat.")))
+		if (Tell(TEXT("gv_marshal"), TEXT("Marshal Tom Ledbetter walks up and down Main Street all day and always stops at the same places. Before you rob anybody, check where he is. He spends the most time at the cafe called Eat.")))
 		{
 			return true;
 		}
 		const bool bFriendHere = Hud.Crew.ContainsByPredicate([this](const FBCCrewView& Friend) { return !Friend.bLocal && Friend.bHasPlace && FVector::Dist(Friend.Place, Hud.Place) < 8000.0; });
-		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a shop faster. One of you points a gun at the clerk while the other empties the till. The one at the door can close it, so that nobody comes in or runs out.")))
+		if (bFriendHere && Tell(TEXT("gv_two"), TEXT("Two people can rob a store faster. One of you points a gun at the clerk while the other empties the register. Whoever is at the door can close it so nobody comes in or runs out.")))
 		{
 			return true;
 		}
@@ -369,7 +369,7 @@ bool UBCUISubsystem::SayWhatElse()
 				}
 				FBCVehicleReadout What;
 				Seen->GetReadout(What);
-				if (What.Model == TEXT("packard") && Tell(TEXT("gv_car"), TEXT("The big Packard on Main Street is not yours, but it is faster than your Ford and worth a lot of money. Stealing it is a crime, so first make sure that nobody is looking.")))
+				if (What.Model == TEXT("packard") && Tell(TEXT("gv_car"), TEXT("The big Packard on Main Street isn't yours, but it's faster than your Ford and worth a lot of money. Stealing it is a crime, so make sure nobody is looking first.")))
 				{
 					return true;
 				}
@@ -381,7 +381,7 @@ bool UBCUISubsystem::SayWhatElse()
 	for (const FBCItemStack& Stack : Wallet && Economy ? Wallet->GetItems() : TArray<FBCItemStack>())
 	{
 		FBCItemInfo What;
-		if (Economy->GetItemInfo(Stack.Item, What) && What.Kind == EBCItemKind::Valuable && Tell(TEXT("gv_sell"), TEXT("You have things that you can sell. Tully Banks at the scrap yard in West Dallas buys stolen goods and cars. {Map} shows where it is.")))
+		if (Economy->GetItemInfo(Stack.Item, What) && What.Kind == EBCItemKind::Valuable && Tell(TEXT("gv_sell"), TEXT("You have things you can sell. Tully Banks at the scrap yard in West Dallas buys stolen goods and cars. {Map} shows where it is.")))
 		{
 			Flag(TEXT("west_dallas_scrap"));
 			return true;
@@ -403,12 +403,12 @@ bool UBCUISubsystem::SayWhatElse()
 			{
 				Point(Job.Position);
 			}
-			PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It is called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
+			PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It's called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
 			First.NextIdea = 90.f;
 			return true;
 		}
 	}
-	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("The back room of the Barrow filling station in West Dallas belongs to you. You can sleep there, change your clothes and leave your money."));
+	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("The back room of the Barrow filling station in West Dallas belongs to you. You can sleep there, change clothes and stash your money."));
 }
 
 bool UBCUISubsystem::IsWithinSenses(const AActor* Friend, double Earshot) const

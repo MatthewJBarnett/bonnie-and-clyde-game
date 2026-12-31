@@ -69,7 +69,6 @@ private:
 	double NextSkip = 0.0;
 	bool bBegun = false;
 	bool bReady = false;
-	bool bGameAsked = false;
 	FString Note;
 	TArray<FKey> Held;
 	FVector From = FVector::ZeroVector;

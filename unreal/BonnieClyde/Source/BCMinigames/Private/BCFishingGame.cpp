@@ -125,7 +125,7 @@ bool ABCFishingGame::Setup()
 	State.Needed = static_cast<uint8>(FMath::Clamp(Request.Count, 0, 50));
 	State.Lines.SetNum(Shared.Seats.Num());
 	Anglers.SetNum(Shared.Seats.Num());
-	Say(TEXT("Find a dark patch and drop it in quietly."));
+	Say(TEXT("Find a dark spot in the water and drop your hook there."));
 	return true;
 }
 
@@ -176,7 +176,7 @@ void ABCFishingGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 		float Z = 0.f;
 		if (!FindWater(Spot, Z))
 		{
-			Lose(Seat, TEXT("the hook lands in the grass."));
+			Lose(Seat, TEXT("The hook landed in the grass."));
 			return;
 		}
 		Spot.Z = Z;
@@ -202,7 +202,7 @@ void ABCFishingGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)
 			{
 				return;
 			}
-			Lose(Seat, TEXT("too soon. Nothing but weed."));
+			Lose(Seat, TEXT("You pulled too soon. There's only weeds on the hook."));
 		}
 	}
 }
@@ -293,15 +293,15 @@ void ABCFishingGame::Fight(int32 Seat, float DeltaSeconds)
 
 	if (Angler.OverFor > 0.6f)
 	{
-		Lose(Seat, TEXT("the line parts with a crack."));
+		Lose(Seat, TEXT("The line broke."));
 	}
 	else if (Angler.SlackFor > 2.5f)
 	{
-		Lose(Seat, TEXT("slack line. It shook the hook."));
+		Lose(Seat, TEXT("The line was too loose, and the fish got away."));
 	}
 	else if (Angler.Metres > MaxLine)
 	{
-		Lose(Seat, TEXT("it took all the line there was."));
+		Lose(Seat, TEXT("The fish took all your line and got away."));
 	}
 	else if (Angler.Metres < 1.6f)
 	{
@@ -378,7 +378,7 @@ void ABCFishingGame::ServerTick(float DeltaSeconds)
 			// The player sees it late and answers late: both delays are added to the time there is.
 			if (Now > Line.Since + FMath::Max(0.55, 1.15 - 0.1 * Shared.Difficulty) + GetPing(Seat))
 			{
-				Lose(Seat, TEXT("it took the worm and said nothing."));
+				Lose(Seat, TEXT("The fish ate the worm and got away."));
 			}
 			break;
 		case EBCLineStage::Hooked:

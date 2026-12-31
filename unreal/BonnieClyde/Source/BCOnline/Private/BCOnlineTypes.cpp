@@ -188,21 +188,21 @@ FString BCOnline::ExplainVersions(const FString& Guest, const FString& Host)
 	};
 	if (Protocol(Guest) < Protocol(Host))
 	{
-		return TEXT("Your copy of the game is older than the host's, so you cannot play together yet. Copy the game from the host's computer to this one and start it again.");
+		return TEXT("Your copy of the game is older than the host's, so you can't play together yet. Copy the game from the host's computer to this one and start it again.");
 	}
 	if (Protocol(Guest) > Protocol(Host))
 	{
-		return TEXT("The host's copy of the game is older than yours, so you cannot play together yet. Copy the game from this computer to the host's and start it again there.");
+		return TEXT("The host's copy of the game is older than yours, so you can't play together yet. Copy the game from this computer to the host's and start it again there.");
 	}
-	return TEXT("Your copy of the game is not the same as the host's, so you cannot play together yet. Copy the game from one computer to the other, so that both have the same one.");
+	return TEXT("Your copy of the game isn't the same as the host's, so you can't play together yet. Copy the game from one computer to the other, so that both have the same one.");
 }
 
 FString BCOnline::ExplainBlocked()
 {
 #if PLATFORM_MAC
-	return TEXT("This Mac does not let the game reach other computers. Check that Wi-Fi is on. Then open System Settings, Privacy & Security, Local Network, and switch this game on.");
+	return TEXT("This Mac isn't letting the game reach other computers. Check that Wi-Fi is on. Then open System Settings, Privacy & Security, Local Network, and switch this game on.");
 #else
-	return TEXT("This computer cannot reach the home network. Check the cable or the Wi-Fi, and that the firewall lets the game through.");
+	return TEXT("This computer can't reach the home network. Check the cable or the Wi-Fi, and that the firewall lets the game through.");
 #endif
 }
 

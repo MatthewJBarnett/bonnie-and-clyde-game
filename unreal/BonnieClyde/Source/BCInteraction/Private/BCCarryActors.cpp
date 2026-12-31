@@ -465,7 +465,7 @@ void ABCBag::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out)
 	const UBCInteractionSubsystem* Interaction = Service(this);
 	if (Interaction && !Interaction->CanTakeBag(By, Contents.Weight))
 	{
-		Take.Refusal = FText::FromString(TEXT("You cannot carry any more"));
+		Take.Refusal = FText::FromString(TEXT("You can't carry any more"));
 	}
 }
 
@@ -550,7 +550,7 @@ bool ABCPickup::OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMes
 	const bool bGiven = Item.IsNone() ? Player && Player->AddMoney(Count) : Economy && Economy->GiveItem(Player, Item, Count);
 	if (!bGiven)
 	{
-		OutMessage = FText::FromString(TEXT("You cannot carry that"));
+		OutMessage = FText::FromString(TEXT("You can't carry that"));
 		return false;
 	}
 	bTaken = true;

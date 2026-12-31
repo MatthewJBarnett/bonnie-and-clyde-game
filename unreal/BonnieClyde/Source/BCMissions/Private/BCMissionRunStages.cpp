@@ -17,6 +17,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCWordInterface.h"
 #include "TimerManager.h"
 
 namespace
@@ -786,6 +787,28 @@ bool ABCMissionRun::TickTask(const FBCStageDef& Stage, float DeltaSeconds)
 				UseDone = 1;
 			}
 			return false;
+		}
+		if (!Stage.Desk.IsNone())
+		{
+			// The desk has a prompt of its own, which opens the real file. Without one, after a while, an ordinary prompt: a mission must never stand still.
+			const IBCWordInterface* Word = IBCWordInterface::Get(this);
+			FVector Place;
+			if (Word && Word->GetDeskPlace(Stage.Desk, Place))
+			{
+				ClearUses();
+				if (!Goal.Equals(Place, 20.0))
+				{
+					Goal = Place;
+					Markers.Reset();
+					MarkPlace(Goal, 0.f, EBCMarkerKind::Goal, FString());
+				}
+				return false;
+			}
+			Clock += DeltaSeconds;
+			if (Clock < 6.f)
+			{
+				return false;
+			}
 		}
 		const bool bPersonFar = Stage.Key.IsNone() && BCMissionWorld::DistanceToPlayers(GetWorld(), Goal) > 60.0 * Metre;
 		if (!bPersonFar)

@@ -70,6 +70,17 @@ Written, not compiled. Everything is worked out on each machine for the eye; not
 - `bc/ai.py` must run again: new clips, ages, and the rates of the crowd's walk. Until then the crowd slides about as much as before, everything else works.
 - Horns reach every machine: `BC.Event.VehicleFX.Horn` for players' cars, `GetTraffic` for ambient ones.
 
+## What people do with their hands (BCNPCActs, 31 December 2026, written, not compiled)
+Picture: `shots/art/street_acts.jpg` (rendered in Blender with our people and the real clips, not in the game).
+- **`IBCAIPerson::ShowAct(word)`** (server, replicated once per change) shows a trade or pastime while somebody is calm and on the spot. Words are those of `do` in `residents.json` and ours; the table is `BCNPCActs.cpp`. A word without a clip shows nothing. It never changes what they decide, except that something done sitting makes them look for a chair.
+- **Who calls it:** `BCLife` when a resident has arrived (`do` of the day), the minds of BCAI on their errands (`count write work`), arrested people (`cuffed`). `ReleaseCommand` ends it. Missions may call it: `unlock` for the filling station, `sweep`, `tyre`, `hang`.
+- **By themselves:** on a chair by age, sex, hour and season they doze, fan themselves (May to September), read, sew. Men lean at a wall for one to two minutes. Heat: sweat off the brow. Men touch the hat to a player who comes near. Nothing of that while a command is active or for 40 s after a bang (sitting ones).
+- **Talk in twos and threes:** who speaks follows from the server clock and the group, 3.8 s a turn; the others look at the speaker, nod, shrug, laugh. Not when a player stands with them.
+- **Things in the hands** (`SourceArt/people/act_*.glb`): one static mesh for each acting person within 42 m, placed from the palms in every frame, loaded with the clothes. Gone when the act ends or they fall.
+- **Clips**: `assets-src/people/acts.py`; sheet: `assets-src/people/sheet.py`. After a change: `characters.py`, art import of area `people`, then `ai.py`.
+- **Not done:** two people carrying one crate; nobody calls `unlock`, `tyre` and `hang` yet; dominoes have a tile but no table of their own; lips move without sound in silent talks; `cuffed_walk` is `cuffed` on the arms over the walk.
+- **Look at first:** does the broom reach the floor, does the paper face the reader, does the rope pass under the feet, do seated people meet the chair; `stat anim` and `stat game` in Main Street at noon.
+
 ## Check when compiling
 - `UInstancedSkinnedMeshComponent` `AddInstance UpdateInstance SetCustomData SetTransformProvider SetCullDistances`; Python `AnimBank`, `AnimBankData`, `AnimBankItem`, `AnimBankSequence` made without a factory. If this fails on Metal, stand-ins are drawn.
 - Mass: headers `Mass/EntityElementTypes.h`, `Mass/EntityHandle.h`, module `MassCore`; `FMassEntityQuery(Manager.AsShared())`; `CreateExecutionContext`; running a query outside a processor.

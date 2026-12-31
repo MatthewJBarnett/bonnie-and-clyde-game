@@ -680,6 +680,7 @@ namespace
 		Stage.Rivals = Reader.Names(TEXT("rivals"));
 		Stage.Game = Reader.Name(TEXT("game"));
 		Stage.Hold = Reader.Float(TEXT("hold"), 1.5f);
+		Stage.Desk = Reader.Name(TEXT("desk"));
 		Stage.Fuse = Reader.Float(TEXT("fuse"), 0.f);
 		Stage.To = Stage.Type == EBCStageType::Label ? Reader.Name(TEXT("name")) : Reader.Name(TEXT("to"));
 		Stage.EndingId = Reader.Name(TEXT("id"));

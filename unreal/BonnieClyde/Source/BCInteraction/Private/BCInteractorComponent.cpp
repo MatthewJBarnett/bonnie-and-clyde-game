@@ -465,11 +465,11 @@ void UBCInteractorComponent::ShowOtherCar()
 	if (Screen)
 	{
 		Screen->SetWaypoint(Best->GetActorLocation());
-		Tell(FText::FromString(FString::Printf(TEXT("The nearest empty car is %.0f yards away. The flag on the map shows where it stands. It may belong to somebody."), FMath::Sqrt(Nearest) / 91.44)), false);
+		Tell(FText::FromString(FString::Printf(TEXT("The nearest empty car is %.0f yards away. The flag on the map shows where it is. It may belong to somebody."), FMath::Sqrt(Nearest) / 91.44)), false);
 	}
 	else
 	{
-		Tell(FText::FromString(TEXT("There is no empty car near here.")), true);
+		Tell(FText::FromString(TEXT("There's no empty car near here.")), true);
 	}
 }
 

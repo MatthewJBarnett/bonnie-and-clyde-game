@@ -1011,7 +1011,7 @@ FString UBCLifeSubsystem::SuccessorLine(FBCResidentState& Resident) const
 		return Resident.StandLine;
 	}
 	// Nothing of what the dead one used to say.
-	static const TCHAR* const Lines[] = { TEXT("I'm still finding where things are. It was all in somebody else's head."), TEXT("People come in and look at me, and then they look at the floor. What can I get you?"), TEXT("I've left the hat on the hook. It isn't mine to move."), TEXT("They tell me it was done differently before. I expect it was."), TEXT("Yes? I'm new here. Everybody tells me so.") };
+	static const TCHAR* const Lines[] = { TEXT("I'm new here, so I'm still learning where everything is."), TEXT("I just took over this place. What can I get you?"), TEXT("That's the old owner's hat on the hook. I don't want to move it."), TEXT("People tell me they did things differently here before. I'm doing my best."), TEXT("Hello. I'm new here. How can I help you?") };
 	Resident.LastLine = (Resident.LastLine + 1 + UE_ARRAY_COUNT(Lines)) % UE_ARRAY_COUNT(Lines);
 	return Lines[Resident.LastLine];
 }

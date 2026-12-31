@@ -501,7 +501,7 @@
      700,
      2000
     ],
-    "feels": "A hundred dollars is safety for a fortnight.",
+    "feels": "A hundred dollars is safety for a two weeks.",
     "next": "shotgun, repaint, ozark_cabin with a medicine shelf, a gift for each mother"
    },
    {
@@ -756,7 +756,7 @@
   "record": "event",
   "from": "1933-07-15",
   "until": "1933-08-31",
-  "text": "The government pays farmers to destroy part of their cotton, so that the price goes up.",
+  "text": "The government pays farmers to destroy part of their cotton, so the price goes up.",
   "price": {
    "cotton_bale": 1.3
   },
@@ -1250,7 +1250,7 @@
    }
   ],
   "notes": [
-   "Real rooms are two dollars here and the guests are taxed forty per cent for the carpet. Factor 1.4 applies to goods, not to room prices."
+   "Real rooms are two dollars here and the guests are taxed forty percent for the carpet. Factor 1.4 applies to goods, not to room prices."
   ]
  },
  {
@@ -1734,7 +1734,7 @@
   ],
   "factor": 1.1,
   "greet": [
-   "Stand still and turn round, please. Who made this suit? It does not fit you."
+   "Stand still and turn around, please. Who made this suit? It does not fit you."
   ],
   "stock": [
    {
@@ -3345,7 +3345,7 @@
    "heat": -0.3,
    "warning": 20
   },
-  "desc": "Listen to the police, so that you know where they are searching."
+  "desc": "Listen to the police, so you know where they are searching."
  },
  {
   "record": "upgrade",
@@ -3355,7 +3355,7 @@
   "effect": {
    "exit": 1
   },
-  "desc": "A window and a path through the trees, so that you can escape from the back."
+  "desc": "A window and a path through the trees, so you can escape from the back."
  },
  {
   "record": "upgrade",
@@ -3398,7 +3398,7 @@
   "total": 360,
   "sympathy": 0.8,
   "opinion": 6,
-  "done": "The Yoders keep their store. Hattie feeds anybody who says that you sent them.",
+  "done": "The Yoders keep their store. Hattie feeds anybody who says you sent them.",
   "desc": "The Yoders owe the bank money for their store. If they do not pay, they will lose it."
  },
  {
@@ -8843,7 +8843,7 @@
   "closed": [],
   "factor": 1,
   "greet": [
-   "Put it under the lamp, please, so that I can look at it.",
+   "Put it under the lamp, please, so I can look at it.",
    "I buy jewelry, and I don't ask where it comes from."
   ],
   "stock": [
@@ -10950,7 +10950,7 @@
   },
   "hidden": [],
   "notes": [
-   "Eighty cents a jar. No credit, no short measure, and she puts a word on it if you take it for nothing: for a week afterwards something small goes wrong each day."
+   "Eighty cents a jar. No credit, no short measure, and she puts a word on it if you take it for nothing: for a week afterward something small goes wrong each day."
   ]
  },
  {
@@ -12540,7 +12540,7 @@
  {
   "record": "post",
   "id": "post:quiet",
-  "tell": "Nobody knows that you belong to the robbers. Tell people to stay calm. Do not show a gun, and the police will not look for you."
+  "tell": "Nobody knows you belong to the robbers. Tell people to stay calm. Do not show a gun, and the police will not look for you."
  },
  {
   "record": "task",
@@ -12758,7 +12758,7 @@
   },
   "where": "bench",
   "seconds": 20,
-  "desc": "Cut a shotgun short, so that it fits under a coat."
+  "desc": "Cut a shotgun short, so it fits under a coat."
  },
  {
   "record": "recipe",
@@ -12836,7 +12836,7 @@
   },
   "where": "any",
   "seconds": 10,
-  "desc": "Cut out the inside of a loaf, so that you can smuggle something small in it."
+  "desc": "Cut out the inside of a loaf, so you can smuggle something small in it."
  },
  {
   "record": "recipe",
@@ -13037,7 +13037,7 @@
    "heal": 8,
    "noticed": -0.1
   },
-  "desc": "Washes off blood and dust, so that people do not stare at you."
+  "desc": "Washes off blood and dust, so people do not stare at you."
  },
  {
   "record": "service",
@@ -13064,7 +13064,7 @@
    "heal": 20,
    "stamina": 1
   },
-  "desc": "Relaxes your muscles, so that you can run longer."
+  "desc": "Relaxes your muscles, so you can run longer."
  },
  {
   "record": "service",
@@ -13228,7 +13228,7 @@
    "look": "fitted",
    "hide": "pistol"
   },
-  "desc": "The tailor makes room for a pistol under your left arm, so that nobody can see it."
+  "desc": "The tailor makes room for a pistol under your left arm, so nobody can see it."
  },
  {
   "record": "service",
@@ -13382,7 +13382,7 @@
    "holes": 1,
    "recognised_car": -0.2
   },
-  "desc": "Fills the bullet holes, so that nobody can see that somebody shot at you."
+  "desc": "Fills the bullet holes, so nobody can see that somebody shot at you."
  },
  {
   "record": "service",
@@ -13429,7 +13429,7 @@
   "effect": {
    "plate": 1
   },
-  "desc": "Stolen license plates from another state, so that the police look for the wrong car."
+  "desc": "Stolen license plates from another state, so the police look for the wrong car."
  },
  {
   "record": "service",
@@ -13569,7 +13569,7 @@
  {
   "record": "service",
   "id": "service:plane_hop",
-  "name": "Once round the field",
+  "name": "Once around the field",
   "price": 1.5,
   "hours": 0.3,
   "effect": {
@@ -13795,7 +13795,7 @@
   "effect": {
    "swap": "shotgun:sawed_off"
   },
-  "desc": "Cuts your shotgun short, so that it fits under a coat."
+  "desc": "Cuts your shotgun short, so it fits under a coat."
  },
  {
   "record": "service",
@@ -15670,11 +15670,11 @@
    "parts",
    "garage"
   ],
-  "say": "That's my dog in the back yard. He barks when he hears strangers, and the neighbours know it.",
+  "say": "That's my dog in the back yard. He barks when he hears strangers, and the neighbors know it.",
   "ask": "Make the dog be quiet!",
   "good": "Quiet, Duke! Quiet! ... There. Good dog.",
   "bad": "He won't listen to me when I'm scared!",
-  "tell": "A dog is barking behind the shop. The neighbours will soon come and look."
+  "tell": "A dog is barking behind the shop. The neighbors will soon come and look."
  },
  {
   "record": "twist",
@@ -16701,7 +16701,7 @@
   "factor": 1,
   "greet": [
    "What's wrong with the car? Is it burning oil?",
-   "Is that a Ford V-8? Drive it in slowly, so that I can listen to the engine.",
+   "Is that a Ford V-8? Drive it in slowly, so I can listen to the engine.",
    "I can do it today, but it'll cost you more."
   ],
   "stock": [
@@ -18842,7 +18842,7 @@
   "strip": 64,
   "cargo": 280,
   "heat": 2,
-  "desc": "A very fast police car. The police will look for it at once."
+  "desc": "A very fast police car. The police will look for it right away."
  },
  {
   "record": "vehicle",

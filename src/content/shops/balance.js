@@ -51,7 +51,7 @@ E('beer_legal_ok','1933-07-11',null,'Weak beer is legal again in Oklahoma.',{reg
 E('beer_legal_ar','1933-08-24',null,'Weak beer is legal again in Arkansas.',{regions:['arkansas'],opens:['beer_legal']}),
 E('beer_legal_tx','1933-09-15',null,'Weak beer is legal again in Texas.',{regions:['texas'],opens:['beer_legal']}),
 E('gold_recall','1933-05-01',null,'It is now against the law to keep gold coins. Everybody has to hand them in to a bank.',{refuses:{gold_coins:['bank','jeweler','pawn']}}),
-E('cotton_plowup','1933-07-15','1933-08-31','The government pays farmers to destroy part of their cotton, so that the price goes up.',{price:{cotton_bale:1.3},news:true}),
+E('cotton_plowup','1933-07-15','1933-08-31','The government pays farmers to destroy part of their cotton, so the price goes up.',{price:{cotton_bale:1.3},news:true}),
 E('repeal','1933-12-05',null,'Prohibition is over. But whiskey is still illegal in Texas and Oklahoma, so you can still earn money by smuggling it.',{price:{liquor:.65},exceptRegions:['texas','oklahoma'],patrols:{revenue:.4}}),
 E('gold_35','1934-01-31',null,'The President has raised the price of gold to thirty-five dollars an ounce.',{price:{gold_dust:1.7,wedding_ring:1.25,gold_tooth:1.6}}),
 E('dust_storm','weather:duststorm',null,'A dust storm. No deliveries reach the stores, so food costs more.',{regions:['oklahoma'],while:true,price:{staple:1.25,dust_mask:2,kerosene:1.4},except:['boise_store','relief_camp']}),

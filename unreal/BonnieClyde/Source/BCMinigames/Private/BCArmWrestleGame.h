@@ -38,7 +38,7 @@ class ABCArmWrestleGame : public ABCMinigameSession
 
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	virtual FString GetJoinPrompt() const override { return TEXT("Take the other hand"); }
+	virtual FString GetJoinPrompt() const override { return TEXT("Arm wrestle"); }
 	virtual int32 GetMaxPlayers() const override { return 2; }
 	virtual int32 GetMaxSeats() const override { return 2; }
 	virtual int64 GetBuyIn() const override { return FMath::Max<int64>(0, Request.Stake); }

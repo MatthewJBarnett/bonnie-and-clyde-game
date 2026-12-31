@@ -95,7 +95,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    [st('survive',{seconds:14,objective:'Stand still behind the curtain, and do not knock over any bottles',say:`beat: Good evening, Doctor. I've got a bad cough.
    finch: Take two spoons of this, Officer. It will help you to sleep.
    finch: Now go home to bed. Good night, Officer.`})]),
-  st('escort',{key:'finch',at:'ozark_cabin',objective:'Bring the doctor to the cabin quickly. But if you drive too wildly, his heart will suffer',inVehicle:true,checkpoint:true,arriveLate:true,timeLimit:190,failIf:[{fragile:'finch',label:'His heart'},{dead:'finch'}],failMessage:'The drive was too wild for the doctor. He cannot go on.',onFail:{flags:{st_help_late:true}},onDone:{opinions:{hollis_finch:8}}}),
+  st('escort',{key:'finch',at:'ozark_cabin',objective:'Bring the doctor to the cabin before it is too late for Bonnie\'s leg. But if you drive too wildly, his heart will suffer',inVehicle:true,checkpoint:true,arriveLate:true,timeLimit:190,failIf:[{fragile:'finch',label:'His heart'},{dead:'finch'}],failMessage:'The drive was too wild for the doctor. He cannot go on.',onFail:{flags:{st_help_late:true}},onDone:{opinions:{hollis_finch:8}}}),
   jump('nurse'),
   label('sis'),
   go(R('parker_house',-50),'Drive to West Dallas, and stop one street before the Parkers\' house',{checkpoint:true,inVehicle:true,spawn:[ped('watch','deputy',R('parker_house',16,4),{name:'Plain-clothes man',behavior:'guard',faction:'police'}),who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker'),ped('billie','woman_town',B('parker_house',3,4),{name:'Billie Jean',essential:true})]}),
@@ -106,7 +106,7 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    emma: Then Billie must go. Billie Jean, get your coat! And you, Clyde, listen to me.
     emma: The morning they arrested you, you washed your cup in my kitchen instead of running away.
     emma: I haven't forgotten that. Now bring my daughter through this.`,{with:'emma'}),
-  st('escort',{key:'billie',at:'ozark_cabin',objective:'Drive Billie to the cabin as fast as you can',inVehicle:true,checkpoint:true,arriveLate:true,timeLimit:330,failIf:[{dead:'billie'}],onFail:{flags:{st_help_late:true}},say:`billie: How bad is it, Clyde? Tell me the truth.
+  st('escort',{key:'billie',at:'ozark_cabin',objective:'Bring Billie to the cabin before it is too late for Bonnie\'s leg',inVehicle:true,checkpoint:true,arriveLate:true,timeLimit:330,failIf:[{dead:'billie'}],onFail:{flags:{st_help_late:true}},say:`billie: How bad is it, Clyde? Tell me the truth.
    clyde: Her leg is badly burned, and she doesn't always know where she is.`}),
   label('nurse'),
   ...branch([['st_help_late',talk(`blanche: She was calling for you the whole day. An hour ago she stopped, and that frightens me even more.`)]]),

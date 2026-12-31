@@ -59,6 +59,10 @@ public:
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const override;
 	virtual bool SaveGame() override;
 	virtual bool DeleteSavedGame(const FString& SaveId) override;
+	virtual bool StartReplay(FName Mission) override;
+	virtual FName GetReplay(int32& OutCrew) const override;
+	virtual void EndReplay(uint8 Medals, float Seconds) override;
+	virtual bool TakeReplayResult(FName& OutMission, uint8& OutMedals, float& OutSeconds) override;
 
 	// ---- IBCVoiceTransport: BCAudio works out how loud each friend is here
 	virtual void SetSpeakerMix(const APlayerState* Speaker, float Gain, float Pan, float Muffle) override;
@@ -222,4 +226,12 @@ private:
 
 	mutable TArray<FBCSavedGame> SavedCache;
 	mutable double SavedCacheAt = -1000.0;
+
+	/** What StartGame writes into the replay section of the copy it opens. */
+	FString NextReplay;
+	/** The game of this machine that waits on the disk while a copy of it is open. */
+	FString ReplayHome;
+	FName ReplayDone;
+	uint8 ReplayMedals = 0;
+	float ReplaySeconds = 0.f;
 };

@@ -398,6 +398,12 @@ namespace
 						Right->AddSlot()[ Words(TEXT("\u2605 ") + Medal, EFace::Text, 13.f, Ink, ETextJustify::Left, true) ];
 					}
 				}
+				if (!Open->History.IsEmpty())
+				{
+					Right->AddSlot().Padding(0.f, 14.f, 0.f, 0.f)[ Rule() ];
+					Right->AddSlot().Padding(0.f, 8.f, 0.f, 2.f)[ Words(TEXT("What really happened"), EFace::Bold, 13.f, Faded) ];
+					Right->AddSlot()[ Words(Open->History, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				}
 				const FVector Place = FindPlace(Open->LocationId);
 				if (!Open->LocationId.IsNone() && !Place.IsZero())
 				{

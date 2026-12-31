@@ -21,6 +21,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCOnlineInterface.h"
 
 namespace
 {
@@ -527,6 +528,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		}
 		if (Record)
 		{
+			Entry.History = Def->History;
 			FString Closing = Def->Epilogue;
 			if (!Record->Ending.IsNone())
 			{
@@ -545,6 +547,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		}
 		Entry.LocationId = Def->GiverAt.Kind == FBCPlaceDef::EKind::Location ? Def->GiverAt.Id : NAME_None;
 		Entry.bTracked = Tracked == Def->Id || bActive;
+		Entry.bCanReplay = Record && !Run && IsServer() && !IsReplay();
 		for (int32 Index = 0; Index < Def->Medals.Num(); ++Index)
 		{
 			Entry.Medals.Add(MedalText(*Def, Index));
@@ -790,6 +793,31 @@ bool UBCMissionsComponent::RunUIAction(APlayerController* Player, FName Action, 
 			return false;
 		}
 		Tracked = Tracked == Id ? FName() : Id;
+		return true;
+	}
+	if (Action == TEXT("journal.replay"))
+	{
+		UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this);
+		const FBCMissionDef* Def = GetLibrary().Find(Id);
+		if (!Online || !Def || Def->bEncounter || Def->bQuiet || !FindRecord(Id))
+		{
+			return false;
+		}
+		if (!IsServer())
+		{
+			Online->OnNotice.Broadcast(TEXT("Only the host can start a mission again. Everybody plays it together."), false);
+			return true;
+		}
+		for (const APlayerState* Friend : GetWorld()->GetGameState()->PlayerArray)
+		{
+			const ABCMissionRun* Theirs = Friend && !Friend->IsInactive() ? FindRunOf(Friend) : nullptr;
+			if (Friend && !Friend->IsInactive() && (Theirs || !BCMissionWorld::IsAtLarge(Friend) || BCMissionWorld::HeatOf(Friend) >= 1.f))
+			{
+				Online->OnNotice.Broadcast(TEXT("Not now. Finish what you are all doing, and lose the police first."), false);
+				return true;
+			}
+		}
+		Online->StartReplay(Id);
 		return true;
 	}
 	if (!Action.ToString().StartsWith(TEXT("mission.")) || !GetLibrary().Find(Id))

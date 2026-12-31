@@ -1068,7 +1068,8 @@ void ABCCharacter::LiftOutOfGround(float DeltaSeconds)
 	}
 	if (Deep > 3.0)
 	{
-		Body->SetWorldLocation(Body->GetComponentLocation() + FVector(0.0, 0.0, Deep + 9.0), false, nullptr, ETeleportType::TeleportPhysics);
+		// The hips are the root body; the others go along.
+		Body->SetAllPhysicsPosition(Hips + FVector(0.0, 0.0, Deep + 9.0));
 	}
 }
 

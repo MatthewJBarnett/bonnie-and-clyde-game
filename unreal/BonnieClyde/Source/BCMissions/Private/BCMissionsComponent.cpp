@@ -150,6 +150,10 @@ void UBCMissionsComponent::BeginPlay()
 			}
 		}
 	}
+	if (const UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this))
+	{
+		Replay = Online->GetReplay(ReplayCrew);
+	}
 	Found.SetNumZeroed(FMath::DivideAndRoundUp(GetLibrary().GetCollectibles().Num(), 8));
 	Encounters = MakeShared<FBCEncounterDirector>(*this);
 	ChapterReady = GetWorld()->GetTimeSeconds() + UBCMissionSettings::Get().FirstSeconds;
@@ -478,6 +482,12 @@ void UBCMissionsComponent::OnCheckpoint(ABCMissionRun* Run)
 
 void UBCMissionsComponent::OnRunOver(ABCMissionRun* Run, bool bPassed)
 {
+	if (IsReplay())
+	{
+		// Finished or given up: back to the game itself.
+		ReplayEnds = GetWorld()->GetTimeSeconds() + 2.0;
+		return;
+	}
 	const FBCMissionDef* Def = Run->GetDef();
 	if (Def && Def->bEncounter && Encounters.IsValid())
 	{
@@ -780,6 +790,13 @@ void UBCMissionsComponent::ServerSecond()
 	}
 	UpdateCrews();
 	UpdateLeftovers();
+	if (IsReplay())
+	{
+		PayWeapons();
+		UpdateReplay();
+		return;
+	}
+	TakeReplayMedals();
 	UpdateOffers();
 	UpdateGivers();
 	UpdateDate();
@@ -907,6 +924,112 @@ void UBCMissionsComponent::UpdateCrews()
 				Resuming.RemoveAt(Index);
 			}
 		}
+	}
+}
+
+void UBCMissionsComponent::PrepareReplay(const FBCMissionDef& Def)
+{
+	// What was decided in it the first time is not decided yet. What was decided before it stays.
+	auto Forget = [this](const FBCEffectsDef& Effects)
+	{
+		for (const TPair<FName, FString>& Pair : Effects.Flags)
+		{
+			Flags.Remove(Pair.Key);
+		}
+	};
+	Forget(Def.Rewards);
+	for (const FBCStageDef& Stage : Def.Stages)
+	{
+		Forget(Stage.OnDone);
+		Forget(Stage.OnFail);
+		for (const FBCOptionDef& Option : Stage.Options)
+		{
+			Forget(Option.Effects);
+		}
+	}
+	if (ABCGameState* State = GetWorld()->GetGameState<ABCGameState>())
+	{
+		// The days that were lived go on, or everything that waits for an hour would be confused. Only the calendar goes back.
+		const float Hour = Def.Setup.Hour >= 0.f ? Def.Setup.Hour : 10.f;
+		State->SetClock(State->Day + (Hour < State->Hour ? 1 : 0), Hour);
+		State->SetDate(Def.RememberedDay < 0 ? Def.RememberedDay : FMath::Max(Def.AfterDay, 0));
+	}
+}
+
+void UBCMissionsComponent::UpdateReplay()
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this);
+	const FBCMissionDef* Def = GetLibrary().Find(Replay);
+	if (!Online)
+	{
+		return;
+	}
+	if (ReplayEnds > 0.0 || !Def)
+	{
+		if (Now >= ReplayEnds)
+		{
+			// Once. If the way back fails, it is tried again after a while.
+			ReplayEnds = Now + 30.0;
+			Online->EndReplay(ReplayMedals, ReplaySeconds);
+		}
+		return;
+	}
+	TArray<APlayerState*> Free;
+	for (APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		if (Player && !Player->IsInactive() && BCMissionWorld::PersonOf(Player) && !FindRunOf(Player))
+		{
+			Free.Add(Player);
+		}
+	}
+	ABCMissionRun* Running = nullptr;
+	for (ABCMissionRun* Run : GetRuns())
+	{
+		Running = Run->MissionId == Replay && !Run->IsOver() ? Run : Running;
+	}
+	if (Running)
+	{
+		// Also after another machine has taken over and the run went on from its checkpoint.
+		bReplayBegun = true;
+		for (APlayerState* Player : Free)
+		{
+			Running->AddMember(Player);
+		}
+		return;
+	}
+	// The friends need a moment longer than the host to load.
+	if (bReplayBegun || !Resuming.IsEmpty() || Free.IsEmpty() || (Free.Num() < ReplayCrew && Now < 45.0))
+	{
+		return;
+	}
+	PrepareReplay(*Def);
+	bReplayBegun = StartRun(*Def, Free[0], Free, BCMissionWorld::PersonOf(Free[0])->GetActorLocation()) != nullptr;
+	if (UBCInteractionServiceBase* Things = bReplayBegun ? UBCInteractionServiceBase::Get(this) : nullptr)
+	{
+		for (const APlayerState* Player : Free)
+		{
+			Things->Notify(BCMissionWorld::PersonOf(Player), FText::FromString(TEXT("You are playing this again. Nothing you do here changes your story. Only new medals count")), false);
+		}
+	}
+}
+
+void UBCMissionsComponent::TakeReplayMedals()
+{
+	UBCOnlineServiceBase* Online = UBCOnlineServiceBase::Get(this);
+	FName Id;
+	uint8 Medals = 0;
+	float Seconds = 0.f;
+	if (!Online || !Online->TakeReplayResult(Id, Medals, Seconds))
+	{
+		return;
+	}
+	const FBCMissionDef* Def = GetLibrary().Find(Id);
+	const FBCMissionRecord* Record = Def ? FindRecord(Id) : nullptr;
+	if (Record)
+	{
+		// The ending stays the one of the story.
+		RecordDone(*Def, FName(Record->Ending), Medals, Seconds, nullptr);
 	}
 }
 
@@ -1228,6 +1351,10 @@ AActor* UBCMissionsComponent::FindGiver(FName Mission) const
 
 void UBCMissionsComponent::UpdateOffers()
 {
+	if (IsReplay())
+	{
+		return;
+	}
 	TArray<FBCMissionOffer> New;
 	TSet<FName> Busy;
 	const IBCLifeInterface* Life = IBCLifeInterface::Get(this);

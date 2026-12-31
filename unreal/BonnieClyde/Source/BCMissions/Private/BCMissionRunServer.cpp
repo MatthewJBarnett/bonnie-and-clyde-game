@@ -157,6 +157,11 @@ void ABCMissionRun::ApplySetup(bool bResuming)
 	{
 		TeleportMembers(Setup.Teleport);
 	}
+	else if (Owning->IsReplay() && Def->bHasGiver)
+	{
+		// Nobody walked up to the one who gives it.
+		TeleportMembers(Def->GiverAt);
+	}
 	if (Setup.bDisarm)
 	{
 		SetDisarmed(true);
@@ -1252,9 +1257,17 @@ void ABCMissionRun::Pass()
 			}
 		}
 	}
-	Result.Cents = Owning->ApplyEffects(All, Members, Leader);
+	if (Owning->IsReplay())
+	{
+		// Played again: no money, no fame, nothing remembered but the medals.
+		Owning->KeepReplay(Result.Medals, Seconds);
+	}
+	else
+	{
+		Result.Cents = Owning->ApplyEffects(All, Members, Leader);
+		Owning->RecordDone(*Def, Ending, Result.Medals, Seconds, Leader);
+	}
 	Pending = FBCEffectsDef();
-	Owning->RecordDone(*Def, Ending, Result.Medals, Seconds, Leader);
 	SetPhase(EBCRunPhase::Passed);
 	Raise(TEXT("BC.Event.Mission.Passed"), MissionId, Seconds);
 	if (Def->bEncounter || Def->bQuiet)

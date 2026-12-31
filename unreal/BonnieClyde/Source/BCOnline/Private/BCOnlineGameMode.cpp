@@ -125,7 +125,8 @@ void ABCOnlineGameMode::InitGame(const FString& MapName, const FString& Options,
 		Access = Plan.Access;
 		HostKey = Plan.HostKey;
 		Expected = MoveTemp(Plan.Expected);
-		bKeepOnDisk = true;
+		// A copy in which a finished mission is played again leaves the game on the disk alone, also when another machine takes it over.
+		bKeepOnDisk = !Game.Sections.Contains(BCSave::ReplaySection);
 	}
 	else
 	{

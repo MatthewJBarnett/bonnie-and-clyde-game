@@ -473,6 +473,11 @@ void UBCOnlineSubsystem::StartGame(const FString& SaveId, EBCJoinAccess Access)
 			return;
 		}
 		++Next.Save.Generation;
+		if (!NextReplay.IsEmpty())
+		{
+			Next.Save.Sections.FindOrAdd(BCSave::ReplaySection).Text = NextReplay;
+			NextReplay.Reset();
+		}
 	}
 	else
 	{
@@ -1800,6 +1805,11 @@ bool UBCOnlineSubsystem::SaveGame()
 		OnNotice.Broadcast(TEXT("The host saves the game. It also happens by itself every minute."), false);
 		return false;
 	}
+	if (int32 Crew = 0; !GetReplay(Crew).IsNone())
+	{
+		OnNotice.Broadcast(TEXT("A mission that you play again is not saved. Your own game is safe."), false);
+		return false;
+	}
 	Mode->Capture();
 	const bool bOk = Mode->SaveToDisk();
 	SavedCacheAt = -1000.0;
@@ -1815,6 +1825,95 @@ bool UBCOnlineSubsystem::DeleteSavedGame(const FString& SaveId)
 	const bool bOk = IFileManager::Get().Delete(*Path, false, true, true);
 	OnChanged.Broadcast();
 	return bOk;
+}
+
+// ---------------------------------------------------------------- a finished mission played again
+
+bool UBCOnlineSubsystem::StartReplay(FName Mission)
+{
+	ABCOnlineGameMode* Mode = GetMode();
+	int32 Crew = 0;
+	if (!Mode || Mission.IsNone() || bParting || !GetReplay(Crew).IsNone())
+	{
+		return false;
+	}
+	Mode->Capture();
+	if (!Mode->SaveToDisk())
+	{
+		OnNotice.Broadcast(TEXT("Your game could not be saved, so the mission cannot be played again now."), true);
+		return false;
+	}
+	SavedCacheAt = -1000.0;
+	const FString Id = Mode->GetSave().GameId;
+	NextReplay = FString::Printf(TEXT("%s,%d"), *Mission.ToString(), Mode->CountGuests() + 1);
+	ReplayHome = Id;
+	ReplayDone = NAME_None;
+	Error.Reset();
+	StartGame(Id, Mode->GetAccess());
+	NextReplay.Reset();
+	if (!Error.IsEmpty())
+	{
+		// The file could not be read: everything stays as it is.
+		ReplayHome.Reset();
+		return false;
+	}
+	return true;
+}
+
+FName UBCOnlineSubsystem::GetReplay(int32& OutCrew) const
+{
+	OutCrew = 0;
+	const ABCOnlineGameMode* Mode = GetMode();
+	const FBCSaveSection* Section = Mode ? Mode->GetSave().Sections.Find(BCSave::ReplaySection) : nullptr;
+	FString Id;
+	FString Count;
+	if (!Section || !Section->Text.Split(TEXT(","), &Id, &Count))
+	{
+		return NAME_None;
+	}
+	OutCrew = FCString::Atoi(*Count);
+	return FName(*Id);
+}
+
+void UBCOnlineSubsystem::EndReplay(uint8 Medals, float Seconds)
+{
+	ABCOnlineGameMode* Mode = GetMode();
+	int32 Crew = 0;
+	const FName Mission = GetReplay(Crew);
+	if (!Mode || Mission.IsNone())
+	{
+		return;
+	}
+	if (ReplayHome.IsEmpty() || ReplayHome != Mode->GetSave().GameId)
+	{
+		// The host has gone, and this machine only took over the copy.
+		OnNotice.Broadcast(TEXT("The game itself is on the computer of the friend who started it. Join them again to go on with it."), false);
+		Leave();
+		return;
+	}
+	ReplayDone = Seconds > 0.f ? Mission : NAME_None;
+	ReplayMedals = Medals;
+	ReplaySeconds = Seconds;
+	const FString Home = ReplayHome;
+	StartGame(Home, Mode->GetAccess());
+}
+
+bool UBCOnlineSubsystem::TakeReplayResult(FName& OutMission, uint8& OutMedals, float& OutSeconds)
+{
+	const ABCOnlineGameMode* Mode = GetMode();
+	int32 Crew = 0;
+	if (ReplayHome.IsEmpty() || !Mode || !GetReplay(Crew).IsNone())
+	{
+		return false;
+	}
+	// Another game than the one the copy was made of: the result belongs to nobody.
+	const bool bMine = Mode->GetSave().GameId == ReplayHome && !ReplayDone.IsNone();
+	OutMission = ReplayDone;
+	OutMedals = ReplayMedals;
+	OutSeconds = ReplaySeconds;
+	ReplayHome.Reset();
+	ReplayDone = NAME_None;
+	return bMine;
 }
 
 // ---------------------------------------------------------------- the interface module

@@ -358,6 +358,8 @@ struct FBCMissionDef
 	FName Theme;
 	FString Blurb;
 	FString Epilogue;
+	/** What really happened: for the journal, once the chapter is over, and the same for every character. */
+	FString History;
 	bool bStory = false;
 	/** Offered by itself as soon as it can be. */
 	bool bAuto = false;

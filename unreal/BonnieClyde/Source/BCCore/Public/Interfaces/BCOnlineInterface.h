@@ -182,9 +182,9 @@ public:
 	virtual bool IsCastTaken(FName CastId) const PURE_VIRTUAL(UBCOnlineServiceBase::IsCastTaken, return false;);
 
 	// ---- Others
-	/** Host. A ban lasts as long as the game is open. */
 	/** Two friends have lost each other: beside this one, or into the car that drives. The server says no in a chase, in custody and with a sack of money. */
 	virtual void GoToFriend(int32 PlayerId) {}
+	/** Host. A ban lasts as long as the game is open. */
 	virtual void Kick(int32 PlayerId, bool bBan) PURE_VIRTUAL(UBCOnlineServiceBase::Kick, );
 	/** For this machine only. */
 	virtual void SetMuted(int32 PlayerId, bool bMuted) PURE_VIRTUAL(UBCOnlineServiceBase::SetMuted, );
@@ -198,6 +198,16 @@ public:
 	/** Host. Also happens every minute and before leaving. */
 	virtual bool SaveGame() PURE_VIRTUAL(UBCOnlineServiceBase::SaveGame, return false;);
 	virtual bool DeleteSavedGame(const FString& SaveId) PURE_VIRTUAL(UBCOnlineServiceBase::DeleteSavedGame, return false;);
+
+	// ---- A finished mission played again
+	/** Host. Saves the game and opens a copy of it, with the guests, in which only this mission is played. The copy is never written to disk. False, with a notice, when it cannot be done now. */
+	virtual bool StartReplay(FName Mission) { return false; }
+	/** Server: the mission this copy was opened for, or none in an ordinary game. OutCrew: how many were there when it was opened. */
+	virtual FName GetReplay(int32& OutCrew) const { OutCrew = 0; return NAME_None; }
+	/** Host: throws the copy away and opens the game itself again. Medals and seconds are kept for TakeReplayResult; no seconds: not finished. */
+	virtual void EndReplay(uint8 Medals, float Seconds) {}
+	/** Server, once, back in the game itself. */
+	virtual bool TakeReplayResult(FName& OutMission, uint8& OutMedals, float& OutSeconds) { return false; }
 
 	/** Anything above changed. */
 	FBCOnlineChanged OnChanged;

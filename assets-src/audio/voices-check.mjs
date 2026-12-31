@@ -1,19 +1,27 @@
-// Which lines of the story have no recording, or one of an older wording: node assets-src/audio/voices-check.mjs
+// Which lines of the story have no recording, or one of an older wording: node assets-src/audio/voices-check.mjs [all]
 // A scene with one such line murmurs from beginning to end, so this should print nothing before an app is made. Reads Content/Data only.
+// Words that several people say need a recording for each: vo_<hash>_<cast id>. Of those only the sums are shown, with `all` every one.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-process.argv[2] = ''; const { lineId } = await import('./line-id.mjs');
+import { lineId, personOf, wordings } from './line-id.mjs';
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../unreal/BonnieClyde/Content/Data'), read = n => JSON.parse(fs.readFileSync(path.join(DATA, n + '.json')));
-const have = new Set(read('voices').map(l => l.id)), used = new Set(), missing = [];
+const have = new Map(read('voices').map(l => [l.id, l])), used = new Set(), missing = new Set(), others = new Map(), lines = [];
 const walk = (o, at) => {
   if (Array.isArray(o)) return o.forEach((x, i) => walk(x, `${at}/${i}`));
   if (!o || typeof o !== 'object') return;
-  for (const [k, v] of Object.entries(o)) if ((k === 'say' || k === 'lines') && Array.isArray(v)) for (const l of v) {
-    // [speaker, text, { any: text, <cast id>: text, as, if, unless }]
-    const own = l[2] && typeof l[2] === 'object' ? Object.entries(l[2]).filter(([k, t]) => typeof t === 'string' && !['as', 'if', 'unless'].includes(k)).map(([, t]) => t) : [];
-    for (const text of [l[1], ...own]) if (typeof text === 'string' && !/[{}]/.test(text)) { const id = lineId(text); used.add(id); if (!have.has(id)) missing.push(`${id}.wav  ${at}  ${l[0]}: ${text}`); }
-  } else walk(v, `${at}/${k}`);
+  for (const [k, v] of Object.entries(o)) if ((k === 'say' || k === 'lines') && Array.isArray(v)) for (const l of v) { if (Array.isArray(l) && typeof l[1] === 'string') for (const w of wordings(l)) lines.push({ ...w, at }); }
+  else walk(v, `${at}/${k}`);
 };
 for (const m of Object.values(read('missions'))) if (m.id.startsWith('st_') || m.id === 'gv_opening' || m.id === 'bk_grapevine') walk(m, m.id);
+const speakers = new Map(); for (const l of lines) { const id = lineId(l.text); (speakers.get(id) || speakers.set(id, new Set()).get(id)).add(personOf(l.who)); }
+for (const l of lines) {
+  const plain = lineId(l.text), own = lineId(l.text, l.who), who = personOf(l.who), entry = have.get(plain);
+  if (have.has(own)) { used.add(own); used.add(plain); continue; }
+  if (entry && (speakers.get(plain).size === 1 || entry.by === who)) { used.add(plain); continue; }
+  if (entry && !entry.by) { missing.add(`${plain}.wav is said by several people, but voices.json does not say whose voice it is: run voices.mjs`); continue; }
+  if (entry) { const list = others.get(who) || others.set(who, new Map()).get(who); list.set(`${own}.wav`, l.text); continue; }
+  missing.add(`${plain}.wav  ${l.at}  ${l.who}: ${l.text}`);
+}
 for (const m of missing) console.log(m);
-console.log(`${used.size} lines of the story, ${missing.length} without a recording, ${[...have].filter(id => !used.has(id)).length} recordings no longer said`);
-if (missing.length) process.exitCode = 1;
+for (const [who, list] of others) { console.log(`${who}: ${list.size} lines of others not recorded in their voice, ${[...list.values()].reduce((n, t) => n + t.length, 0)} characters. Scenes with them murmur when ${who} speaks.`); if (process.argv[2] === 'all') for (const [f, t] of list) console.log(`  ${f}  ${t}`); }
+console.log(`${speakers.size} lines of the story, ${missing.size} without a recording, ${[...have.keys()].filter(id => !used.has(id)).length} recordings no longer said`);
+if (missing.size || others.size) process.exitCode = 1;

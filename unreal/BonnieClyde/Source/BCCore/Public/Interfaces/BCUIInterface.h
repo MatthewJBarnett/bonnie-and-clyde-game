@@ -205,10 +205,14 @@ struct BCCORE_API FBCUIJournalEntry
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Title;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Date;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Body;
+	/** "What really happened", below a finished chapter. Empty for everything else: the page says nothing about what is missing. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") FString History;
 	/** Where it goes on, from locations.json. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FName LocationId;
 	/** Marked for the player. The button runs "journal.track". */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bTracked = false;
+	/** Finished, and it can be played again: the button runs "journal.replay". Only the host sees it. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bCanReplay = false;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") TArray<FString> Medals;
 };
 

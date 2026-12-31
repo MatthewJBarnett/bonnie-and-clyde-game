@@ -89,7 +89,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
 
 mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
  giver:giver('Raymond Hamilton','raymond','kilgore_saloon'),
- blurb:'Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary.',
+ blurb:'Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary. An angry Raymond could tell the police a lot.',
  setup:{hour:11.5,weather:'cloudy',heat:0,character:'bonnie',companions:['raymond','henry_methvin'],teleport:'kilgore_saloon',weapons:{colt45:42,shotgun:20}},
  stages:[
   talk(`raymond: This is my girl, Mary. She wants a share of the money too, Clyde.

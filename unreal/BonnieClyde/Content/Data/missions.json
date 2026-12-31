@@ -131320,7 +131320,7 @@
     "type": "escort",
     "key": "finch",
     "at": "ozark_cabin",
-    "objective": "Bring the doctor to the cabin quickly. But if you drive too wildly, his heart will suffer",
+    "objective": "Bring the doctor to the cabin before it is too late for Bonnie's leg. But if you drive too wildly, his heart will suffer",
     "inVehicle": true,
     "checkpoint": true,
     "arriveLate": true,
@@ -131477,7 +131477,7 @@
     "type": "escort",
     "key": "billie",
     "at": "ozark_cabin",
-    "objective": "Drive Billie to the cabin as fast as you can",
+    "objective": "Bring Billie to the cabin before it is too late for Bonnie's leg",
     "inVehicle": true,
     "checkpoint": true,
     "arriveLate": true,
@@ -137880,7 +137880,7 @@
    ],
    "afterDay": 728
   },
-  "blurb": "Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary.",
+  "blurb": "Raymond and Henry Methvin now ride with you. You want to rob a bank in Kilgore. Clyde does not trust Raymond, who wants more money for his girlfriend Mary. An angry Raymond could tell the police a lot.",
   "setup": {
    "hour": 11.5,
    "weather": "cloudy",

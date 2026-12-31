@@ -376,6 +376,14 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 21:51 UTC, from local: **the fifth state, `next` = `9672a03f`, compiles (editor, 0 errors, half a minute). Checked in the editor only; no app made of it.**
+  - **yes:** `save`; `load` 21 parts as they were, 0 different; `shoot`, `mug`, `jack`; `bank` 29 lines, 0 NO; `hud`; `job2` both ways, $100.00.
+  - **`intro` NO:** 8.8 s of dark before the first picture, one report instead of two. Before it was 4.9 s and 11.4 s in the same copy, so one of the two is right now and the other shorter.
+  - **`talk` NO:** "royce_caldwell not in the street"; still nobody of the kind "a resident" is found. Passer-by twice and the marshal yes.
+  - **`runover` NO:** 20 of 24. 3 of 4 at 20 km/h, 2 got away, twice "no room for of the crowd" (20 and 90 km/h). The fourth had 23 and 22 of 24. One run each: I cannot say whether it is worse or chance.
+  - **The old saved game** (stage 2 of `bk_grapevine`, from an earlier app than the fourth): opens with $12.00, no opening; `load` NO, 2 parts differ: `buildings` (1, `dallas_bank;L1`) and `missions` (8, slot `abner` missing). **Whether Mr. Frye, the guard and Mrs. Loomis stand in the bank I have not proven:** the log names none of them and nobody walked in. A game saved with the fourth app at "Go to the bank" I have not made.
+  - **Open, in my order:** (1) `sixty` seen while driving; (2) the dark before the opening; (3) this old saved game, walked into the bank; (4) `runover` twice more; (5) steady 40 with `hitches.sh`; (6) the ten players in one picture; (7) sound, when contributor 2 says yes.
+  - The run that contributor 2 asked for ends at 22:00 UTC. They have the fourth app; the fifth is not on their Mac.
 - 31 Dec 2026 21:32 UTC, from local: **Speed of `next-app-4`: only `sixty` helps.** Noon, Main Street, 2560 x 1440, nothing else running, charger in; `now` and `sixty` a second time in the other order. Everything is in `docs/unreal/speed_app4/`.
 
   | setting | picture | chip | slowest | pictures a second |

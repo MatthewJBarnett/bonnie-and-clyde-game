@@ -5,7 +5,12 @@
 #include "BCAbilitySystemComponent.h"
 #include "BCCollision.h"
 #include "BCCombatComponent.h"
+#include "BCCombatFXSubsystem.h"
+#include "BCCombatVisuals.h"
 #include "BCCombatWorldComponent.h"
+#include "BCReady.h"
+#include "BCWeaponTypes.h"
+#include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -18,6 +23,8 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCCombatInterface.h"
 
 namespace
 {

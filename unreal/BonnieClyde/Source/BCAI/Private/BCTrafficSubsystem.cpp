@@ -930,6 +930,12 @@ static FTransform OriginOf(const FBCTrafficModel& Model, const FTransform& Middl
 	return FTransform(Middle.GetRotation(), Middle.GetLocation() - Middle.GetUnitAxis(EAxis::X) * Model.Base.X);
 }
 
+/** How dusty: the same for the picture (ABCTrafficVisual::Dress) and for the real car it becomes. */
+static float DirtOf(uint8 Paint)
+{
+	return BCAI::HashRange(Paint, 3, 0.15f, 0.65f);
+}
+
 static FColor PaintOf(const FBCTrafficModel& Model, uint8 Paint)
 {
 	return Model.Paints.Num() ? Model.Paints[Paint % Model.Paints.Num()] : FColor(0, 0, 0, 0);
@@ -1089,7 +1095,7 @@ APawn* UBCTrafficSubsystem::PromoteCar(int32 Index)
 	Person.Seed = static_cast<int32>(Car.Seed & 0x7FFFFFFF) | 1;
 	Person.bPersistent = false;
 	Person.HomeRadius = 900.f;	// on foot they wander about where they got out
-	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, OriginOf(Model, Pose), Person, PaintOf(Model, Car.Paint));
+	APawn* Vehicle = SpawnDrivenVehicle(Model.Id, OriginOf(Model, Pose), Person, PaintOf(Model, Car.Paint), DirtOf(Car.Paint));
 	if (!Vehicle)
 	{
 		return nullptr;	// Stay a picture: no vehicle module, or no room.
@@ -1138,7 +1144,7 @@ void UBCTrafficSubsystem::PromoteParked(int32 Spot)
 	Spawn.bLocked = BCAI::Hash01(Parking.Seed, 9) < 0.45f;
 	Spawn.bKeys = BCAI::Hash01(Parking.Seed, 10) < 0.12f;	// people were trusting
 	Spawn.Fuel = BCAI::HashRange(Parking.Seed, 11, 0.15f, 0.95f);
-	Spawn.Dirt = BCAI::HashRange(Parking.Seed, 12, 0.1f, 0.6f);
+	Spawn.Dirt = DirtOf(static_cast<uint8>(BCAI::Hash(Parking.Seed, 8) & 0xFF));
 	Spawn.Owner = TEXT("civilian");
 	Spawn.bPersistent = false;
 	if (APawn* Vehicle = Service->SpawnVehicle(Spawn))
@@ -1301,7 +1307,7 @@ void UBCTrafficSubsystem::GetTraffic(const FVector& Position, float Radius, TArr
 	}
 }
 
-APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint)
+APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint, float Dirt)
 {
 	UBCVehicleServiceBase* Service = IsServer() ? UBCVehicleServiceBase::Get(this) : nullptr;
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
@@ -1314,6 +1320,7 @@ APawn* UBCTrafficSubsystem::SpawnDrivenVehicle(FName Model, const FTransform& Tr
 	Spawn.Transform = Transform;
 	Spawn.Seed = FMath::Max(Driver.Seed & 0xFFFFFF, 1);
 	Spawn.Paint = Paint;
+	Spawn.Dirt = Dirt;
 	Spawn.Owner = Driver.Faction == EBCAIFaction::Police || Driver.Faction == EBCAIFaction::Ranger ? FName(TEXT("police")) : FName(TEXT("civilian"));
 	Spawn.bPersistent = Driver.bPersistent;
 	APawn* Vehicle = Service->SpawnVehicle(Spawn);

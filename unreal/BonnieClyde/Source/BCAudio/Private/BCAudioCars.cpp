@@ -1,5 +1,6 @@
 #include "BCAudioParts.h"
 
+#include "BCReady.h"
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -75,11 +76,46 @@ void FBCAudioCars::FEngine::Stop(float Fade)
 	}
 }
 
+bool FBCAudioCars::FEngine::IsHeard() const
+{
+	const UAudioComponent* Voice = Source.Get();
+	bool bHeard = Voice && Voice->IsPlaying();
+	for (const FBCLoopVoice& Layer : Layers)
+	{
+		bHeard |= Layer.IsPlaying();
+	}
+	return bHeard;
+}
+
+void FBCAudioCars::CountEngines(const UBCAudioSubsystem& Audio, int32& OutRunning, int32& OutHeard) const
+{
+	OutRunning = OutHeard = 0;
+	for (const FCar& Car : Cars)
+	{
+		const APawn* Pawn = Car.Pawn.Get();
+		// While the starter turns the engine is held back.
+		if (Pawn && Car.bOn && Car.HoldEngine <= 0.f && Audio.GetMetres(Pawn->GetActorLocation()) < 60.f)
+		{
+			++OutRunning;
+			OutHeard += Car.Engine.IsHeard() ? 1 : 0;
+		}
+	}
+	for (const FPassing& Car : Passing)
+	{
+		if (!Car.bBroken && Audio.GetMetres(Car.At) < 60.f)
+		{
+			++OutRunning;
+			OutHeard += Car.Engine.IsHeard() ? 1 : 0;
+		}
+	}
+}
+
 void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm, float Load, const FVector& At, float Volume, float Doppler, float LowPass)
 {
 	const FBCEngineEntry* Entry = Audio.GetBank()->FindEngine(Id);
 	if (!Entry || Entry->Rpm.Num() < 4)
 	{
+		BCReady::Silent(FName(*(TEXT("engine ") + Id.ToString())), TEXT("Cars with this engine make no sound. build_all.py, step audio."));
 		return;
 	}
 	if (Playing != Id)

@@ -864,7 +864,20 @@ void UBCBrainComponent::TickStroll(float DeltaTime)
 			Person->ShowAct(NAME_None);
 		}
 		SetSpeed(FMath::Clamp(static_cast<float>(Length / 0.8), 60.f, 260.f));
-		Person->AddMovementInput(Way / FMath::Max(Length, 1.0), 1.f);
+		FVector Heading = Way / FMath::Max(Length, 1.0);
+		FBCAIPlayer Near;
+		if (GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Near) && !Near.Vehicle)
+		{
+			// Round a player who stands in the way, two steps before they touch, instead of walking on the spot against them.
+			const FVector To = (Near.Position - Person->GetActorLocation()) * FVector(1.0, 1.0, 0.0);
+			const double Off = To.Size();
+			const FVector Side(-Heading.Y, Heading.X, 0.0);
+			if (Off > 1.0 && Off < 210.0 && FVector::DotProduct(To / Off, Heading) > 0.35)
+			{
+				Heading = (Heading + Side * ((FVector::DotProduct(To, Side) > 0.0 ? -1.0 : 1.0) * FMath::GetMappedRangeValueClamped(FVector2D(80.0, 210.0), FVector2D(1.6, 0.35), Off))).GetSafeNormal2D();
+			}
+		}
+		Person->AddMovementInput(Heading, 1.f);
 		return;
 	}
 	// Everybody else keeps within reach of home, or of where they have ended up.
@@ -915,11 +928,13 @@ void UBCBrainComponent::TickWork(float DeltaTime)
 		StageTime = 0.f;
 	}
 	TurnTo(HomeYaw, DeltaTime);
-	if (HomeRadius > 60.f && StageTime > 14.f)
+	if (HomeRadius > 60.f && StageTime > WorkPause)
 	{
 		// To the shelf or the back of the shop, and back.
 		const FVector2D Offset = FMath::RandPointInCircle(HomeRadius);
 		Go(Home + FVector(Offset.X, Offset.Y, 0.0), 130.f, 40.f);
+		// Not everybody in the shop every fourteen seconds
+		WorkPause = FMath::FRandRange(22.f, 75.f);
 		Stage = 2;
 		StageTime = 0.f;
 	}
@@ -2004,7 +2019,9 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 		}
 		else if (Role != EBCAIRole::Companion && HomeRadius <= 200.f)
 		{
-			TurnTo(HomeYaw + 25.f * FMath::Sin(Now() * 0.21f + Nosiness * 6.f), DeltaTime);
+			// Now and then a step round, and still in between: a body that turns slowly all the time stands on a turntable.
+			const uint32 Slot = static_cast<uint32>(Now() / (11.f + 9.f * Nosiness));
+			TurnTo(HomeYaw + BCAI::HashRange(static_cast<uint32>(Person->GetIdentity().Seed), 300u + Slot, -24.f, 24.f), DeltaTime);
 		}
 	}
 	if (Role == EBCAIRole::Companion)

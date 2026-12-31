@@ -44,13 +44,14 @@ When a version does not compile on this Mac all the same (5.8 and 5.9 differ), e
 | still building from last time; Unreal still imports | nothing, it waits. A window that was closed stopped nothing |
 | still making the large map and the app | wait, or press Return; the update goes on with it afterwards |
 | the game or Unreal is open | close it, or press Return when there is no such window |
+| Unreal has not written anything for ten minutes | press Return; it is not closed without that |
 | could not reach GitHub; art did not arrive | check the internet, double-click again. After the lid was closed it tries again by itself first |
 | only .. GB left | make room |
 | this Mac still needs: .. | a click in Xcode or in the Epic Games Launcher, described there |
 | does not compile; not complete | Command + V in the chat with Claude |
 | no version has been released yet | the lead has to make the branch `play` |
 
-**From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 35 to 75 minutes** until the game starts. If the step for people never ended there, up to 55 more. Models that are imported and people that are dressed stay.
+**From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 1 to 1 1/2 hours** with some reserve until the game starts. If the step for people never ended there, up to 55 minutes more. A break does no harm: closing the window stops nothing, a closed lid only pauses, and after a restart of the Mac a second double click goes on; a half-finished compile keeps its files, an import loses at most the last group. Models that are imported and people that are dressed stay.
 `Update and Play.command` is not on a Mac that was set up from `main`. **`tools/first-update/Get the game.zip`** brings it: send it, the owner opens it and double-clicks `Get the game.command` once. It finds the game's folder in the home folder, fetches that one file from `play` (or from `main` while there is no `play`) and starts it. Sent bare, without the zip, the file would lose the right to be started. After a change of `Get the game.command` make the zip anew, with that right kept.
 macOS stops a file from the internet once. From Apple's help and guides for macOS 15 to 27, which speak of apps; **not tried with a file like this one on macOS 27:**
 1. Double-click. A window says that Apple could not verify the file. Click **Done**, not Move to Trash.

@@ -398,7 +398,7 @@ void FBCLocomotionNode::Choose()
 		{
 			const bool bLong = Frame->Stance == EBCHoldStance::LongGun;
 			const TCHAR* Aim = bLong ? TEXT("aim_rifle") : TEXT("aim_pistol");
-			const bool bOwnWay = Frame->StillTime > 3.f && Frame->AnimSet->Find(Frame->PersonalIdle) != nullptr;
+			const bool bOwnWay = Frame->bOwnWay && Frame->AnimSet->Find(Frame->PersonalIdle) != nullptr;
 			Want(Frame->bCrouched && Has(TEXT("crouch_idle")) ? FName(TEXT("crouch_idle")) : Frame->bAiming && Has(Aim) ? FName(Aim) : bOwnWay ? Frame->PersonalIdle : FName(TEXT("idle")), 1.f);
 			break;
 		}

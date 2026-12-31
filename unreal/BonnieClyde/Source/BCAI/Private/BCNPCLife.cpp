@@ -995,6 +995,14 @@ void FBCNPCLife::Smoke(ABCNPCCharacter& Me, bool bSeen)
 	}
 }
 
+bool FBCNPCLife::Writes(const ABCNPCCharacter& Me) const
+{
+	const AGameStateBase* State = Me.GetWorld()->GetGameState();
+	const double Clock = State ? State->GetServerWorldTimeSeconds() : Me.GetWorld()->GetTimeSeconds();
+	const uint32 Slot = static_cast<uint32>(Clock / (24.0 + 17.0 * Habit.Phase) + Habit.Phase * 7.0);
+	return BCAI::Hash01(Seed, 900u + Slot) < 0.45f;
+}
+
 FName FBCNPCLife::ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips)
 {
 	const double Now = Me.GetWorld()->GetTimeSeconds();

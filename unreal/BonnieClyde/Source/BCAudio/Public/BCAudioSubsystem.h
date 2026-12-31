@@ -68,6 +68,8 @@ struct FBCLoopVoice
 	void Drive(UBCAudioSubsystem& Audio, const FBCDrive& How);
 	void Stop(float Fade = 0.2f);
 	FName GetSound() const { return Sound; }
+	/** The engine really plays it, not only that it was asked to. */
+	bool IsPlaying() const;
 
 private:
 	TWeakObjectPtr<UAudioComponent> Component;
@@ -152,6 +154,8 @@ public:
 	bool IsBandHeard() const;
 
 private:
+	/** Its lines of the page READY, see BCReady.h. */
+	void AnswerReady();
 	void Listen(const TCHAR* Tag, void (UBCAudioSubsystem::*Handler)(const FBCEvent&));
 	void OnCombat(const FBCEvent& Event);
 	void OnCharacter(const FBCEvent& Event);

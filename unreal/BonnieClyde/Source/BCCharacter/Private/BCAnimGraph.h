@@ -150,6 +150,8 @@ struct FBCAnimFrame
 	/** Seconds on the same spot with empty hands, and the clip that this person then plays. */
 	float StillTime = 0.f;
 	FName PersonalIdle;
+	/** Their own way of waiting is shown now: once in a while, not over and over. */
+	bool bOwnWay = false;
 	/** Degrees the body turned since the last frame, and per second, smoothed. */
 	float YawDelta = 0.f;
 	float TurnRate = 0.f;

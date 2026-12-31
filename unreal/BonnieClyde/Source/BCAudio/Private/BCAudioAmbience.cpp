@@ -68,6 +68,19 @@ namespace
 	}
 }
 
+void FBCAudioAmbience::CountBeds(int32& OutWanted, int32& OutPlaying) const
+{
+	OutWanted = OutPlaying = 0;
+	for (const TPair<FName, FBed>& Pair : Beds)
+	{
+		if (Pair.Value.Goal > 0.02f && Pair.Value.Now > 0.02f)
+		{
+			++OutWanted;
+			OutPlaying += Pair.Value.Voice.IsPlaying() ? 1 : 0;
+		}
+	}
+}
+
 void FBCAudioAmbience::Want(FName Sound, float Volume, float LowPass)
 {
 	if (Volume > 0.01f || Beds.Contains(Sound))

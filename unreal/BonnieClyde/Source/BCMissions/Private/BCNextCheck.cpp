@@ -6,6 +6,7 @@
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCMissionWorld.h"
+#include "BCReady.h"
 #include "BCMoveStrip.h"
 #include "Engine/Engine.h"
 #include "CollisionQueryParams.h"
@@ -296,6 +297,20 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("keys"))
 	{
 		return Keys();
+	}
+	if (Step == TEXT("ready") || Step == TEXT("again"))
+	{
+		// The page READY of the log, measured after twenty seconds in which nobody does anything. Once in a new game and once in one that was loaded.
+		if (T() < 20.0)
+		{
+			return EResult::Going;
+		}
+		TArray<BCReady::FLine> Lines;
+		BCReady::Measure(Lines);
+		BCReady::Write(TEXT("for the check"));
+		const bool bNo = BCReady::HasNo(Lines);
+		Note = bNo ? BCReady::InOneLine(Lines, true) : FString::Printf(TEXT("%d parts of the game answer, none says no"), Lines.Num());
+		return bNo ? EResult::No : EResult::Yes;
 	}
 	if (Step == TEXT("walk"))
 	{

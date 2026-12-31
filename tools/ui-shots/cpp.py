@@ -669,7 +669,9 @@ class Program:
             row[1] = Parser(row[2]).block()
         names = {}
         for i, (name, default) in enumerate(row[0]):
-            names[name] = args[i] if i < len(args) else self.value(default, Env(self.globals), this)
+            v = args[i] if i < len(args) else self.value(default, Env(self.globals), this)
+            # A colour that is given by value: Tint() would fade Cream for the rest of the picture.
+            names[name] = self.world.copy(v, []) if type(v).__name__ == 'Colour' else v
         try:
             self.run(row[1], Env(env or self.globals, names), this)
         except Return as r:

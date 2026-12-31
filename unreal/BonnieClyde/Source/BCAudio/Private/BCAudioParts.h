@@ -9,6 +9,8 @@ class FBCAudioCars
 public:
 	void Update(UBCAudioSubsystem& Audio, float DeltaTime);
 	void Clear();
+	/** Cars near enough to be heard whose engine runs, and how many of those have a loop that plays. */
+	void CountEngines(const UBCAudioSubsystem& Audio, int32& OutRunning, int32& OutHeard) const;
 
 private:
 	/** Eight loops in one: four speeds, each with the throttle open and shut. */
@@ -16,6 +18,7 @@ private:
 	{
 		void Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm, float Load, const FVector& At, float Volume, float Doppler, float LowPass);
 		void Stop(float Fade);
+		bool IsHeard() const;
 
 		TWeakObjectPtr<UAudioComponent> Source;
 		FName Playing;
@@ -74,6 +77,8 @@ public:
 	/** A mission scene: none gives it back. */
 	void SetScene(FName Name) { Scene = Name; }
 	bool IsBandHeard() const { return bBand; }
+	/** Wind, birds, rooms: how many are wanted now, and how many play. */
+	void CountBeds(int32& OutWanted, int32& OutPlaying) const;
 
 private:
 	struct FBed

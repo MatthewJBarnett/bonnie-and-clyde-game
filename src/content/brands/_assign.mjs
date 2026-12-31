@@ -23,6 +23,10 @@ for(const b of [...B.filter(b=>!LATE.has(b.id)),...WAS].sort((a,c)=>a.id<c.id?-1
  const n=next(t,b.use);if(!n){if(!['privy','shed','ruin','camp','motel','garage','airfield'].includes(b.use))short[t+':'+b.use]=(short[t+':'+b.use]||0)+1;continue}
  out.push({id:b.id,surface:b.use==='shed'||b.use==='privy'?'door':'sign',...n})}
 {const gone=new Set(WAS.filter(w=>!LATE.has(w.id)).map(w=>w.id)),last=new Map(out.map((o,i)=>[o.id,i]));for(let i=out.length-1;i>=0;i--)if(gone.has(out[i].id)||last.get(out[i].id)!==i)out.splice(i,1)}
+// Main Street of Grapevine had a joke on nearly every front, and seven of them did not say what was sold. These keep the plain sign that the plan of the house gave them (Union Barber Shop, City Drug).
+// They are dropped after everything has been handed out, so no other house changes its name.
+const PLAIN=new Set([3,6,10,11,13,14,17].map(n=>'grapevine_main_street_'+String(n).padStart(3,'0')));
+for(let i=out.length-1;i>=0;i--)if(PLAIN.has(out[i].id))out.splice(i,1);
 // Feuds need sight lines: these pairs trade places until they stand opposite each other, or side by side. Nobody loses a name.
 const FEUDS=[['ott_east','ott_west','cafe'],['flivver_king','cousin_clem','parts'],['EASY COME LOANS','EASY GO LOANS','pawn'],['WARM ROOMS','WARMER ROOMS','hotel'],['AFTER THE SHOW','BEFORE THE SHOW','cafe'],['BRASS BED HOTEL','FEATHER BED HOTEL','hotel'],['bed_bug','piano_movers','warehouse'],['SATURDAY NIGHT SOLES','SUNDAY MORNING SOLES','shoes'],['CLOSE SHAVE','SHEAR MADNESS','barber']]; // by brand, or by name without THE
 {const by=new Map(B.map(b=>[b.id,b])),fixed=new Set(),mark=['text','sub','brand'];

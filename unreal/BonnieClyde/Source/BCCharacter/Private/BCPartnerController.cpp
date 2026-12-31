@@ -115,11 +115,15 @@ void ABCPartnerController::Tick(float DeltaTime)
 			++PathIndex;
 		}
 		const FVector Next = Path.IsValidIndex(PathIndex) ? Path[PathIndex] : Destination;
-		Me->AddMovementInput((Next - Me->GetActorLocation()).GetSafeNormal2D(), 1.f);
+		// The last steps at a walk, unless the leader is running: somebody who runs up and stops dead every time is a dog.
+		const ABCCharacter* Boss = GetLeaderCharacter();
+		const bool bHurry = Me->GetBCMovement()->bWantsSprint || !Boss || Boss->GetVelocity().SizeSquared2D() > FMath::Square(200.0);
+		const float Pace = bHurry ? 1.f : FMath::GetMappedRangeValueClamped(FVector2f(130.f, 420.f), FVector2f(0.4f, 1.f), static_cast<float>(To.Size2D()));
+		Me->AddMovementInput((Next - Me->GetActorLocation()).GetSafeNormal2D(), Pace);
 		// Not getting anywhere: over it, or round it.
 		const float Moved = static_cast<float>(FVector::DistXY(Me->GetActorLocation(), LastSpot));
 		LastSpot = Me->GetActorLocation();
-		StuckTime = Moved < 40.f * DeltaTime ? StuckTime + DeltaTime : FMath::Max(0.f, StuckTime - DeltaTime * 2.f);
+		StuckTime = Moved < 40.f * Pace * DeltaTime ? StuckTime + DeltaTime : FMath::Max(0.f, StuckTime - DeltaTime * 2.f);
 		if (StuckTime > 0.5f)
 		{
 			HopTimer -= DeltaTime;
@@ -220,6 +224,19 @@ void ABCPartnerController::Think()
 		else
 		{
 			Halt();
+			// Not with the back to the person they are with, but no soldier either: after a moment, and only then.
+			StandTime = Boss->GetVelocity().SizeSquared2D() < 100.0 && Me->GetVelocity().SizeSquared2D() < 100.0 ? StandTime + 0.15f : 0.f;
+			if (StandTime > TurnAfter && !bFighting)
+			{
+				StandTime = 0.f;
+				TurnAfter = FMath::FRandRange(5.f, 14.f);
+				const FVector ToBoss = (Boss->GetActorLocation() - Me->GetActorLocation()).GetSafeNormal2D();
+				if (FVector::DotProduct(ToBoss, Me->GetActorForwardVector()) < -0.1)
+				{
+					// Half to them, half to what they look at
+					Me->TurnTowards(Me->GetActorLocation() + (ToBoss + Boss->GetActorForwardVector() * 0.8) * 300.0);
+				}
+			}
 		}
 		break;
 	}

@@ -26,6 +26,7 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
@@ -208,7 +209,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(Hud.Street.IsEmpty() ? Hud.PlaceName : Hud.Street, EFace::Text, 14.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[ Words(TEXT("Money: ") + Money(Hud.Money), EFace::Text, 14.f) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f)[ Rule() ];
-			if (const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(UI()->GetPlayWorld()))
+			if (const IBCMissionsInterface* Missions = BCTestMap::IsLeftOut(UI()->GetPlayWorld(), TEXT("fame")) ? nullptr : IBCMissionsInterface::Get(UI()->GetPlayWorld()))
 			{
 				Facts->AddSlot().AutoHeight()[ Words(FString::Printf(TEXT("Fame: %d of 100. This is how well known you are.\nSympathy: %d of 100. This is how much ordinary people like you."), FMath::RoundToInt32(Missions->GetFame()), FMath::RoundToInt32(Missions->GetSympathy())), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
 			}
@@ -281,7 +282,7 @@ namespace
 					[
 						Button(FName(*(TEXT("job_") + Id.ToString())),
 							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(Marker.Card.bStory), 24.f, 24.f) ]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(Marker.Card.bStory), 24.f, 24.f) ]
 							+ SHorizontalBox::Slot().FillWidth(1.f)
 							[
 								SNew(SVerticalBox)
@@ -330,7 +331,7 @@ namespace
 				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(Sign.Icon, 24.f, 24.f) ]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[ Picture(Sign.Icon, 24.f, 24.f) ]
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Sign.Text, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
 				];
 			}
@@ -451,7 +452,7 @@ namespace
 					List->AddSlot().Padding(0.f, Count > 0 ? 16.f : 0.f, 12.f, 4.f)
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(bMain), 28.f, 28.f) ]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[ Picture(JobIcon(bMain), 28.f, 28.f) ]
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(bMain ? TEXT("STORY") : TEXT("SIDE JOBS"), EFace::Head, 19.f) ]
 					];
 				}
@@ -1737,11 +1738,15 @@ namespace
 			}
 			SetFirst(TEXT("answer1"));
 			return SNew(SOverlay)
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 90.f)
+				+ SOverlay::Slot().Padding(14.f, 24.f, 14.f, 60.f)
 				[
-					SNew(SBox).WidthOverride(860.f)
+					// Made smaller where many answers in large letters are higher than the screen.
+					SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
 					[
-						SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.012f, 0.010f, 0.008f, 0.90f)).Padding(FMargin(28.f, 22.f))[ Page ]
+						SNew(SBox).WidthOverride(860.f)
+						[
+							SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.012f, 0.010f, 0.008f, 0.90f)).Padding(FMargin(28.f, 22.f))[ Page ]
+						]
 					]
 				];
 		}

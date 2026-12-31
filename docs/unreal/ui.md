@@ -124,3 +124,21 @@ Look at when it runs:
 - `picture`: three to two, at least 1536x1024, as `Content/Data/UI/<picture>.png` (lower case) or imported as `/Game/Generated/UI/T_UI_<picture>`. It is cut off at the edges of the screen, so keep the outer tenth free of anything important.
 - `right`, `top`: the corner in which the words stand, 610 units wide and about 200 high. The default is at the bottom left.
 - `help`: one plain sentence; keys in braces.
+
+## Letters in millimeters
+PLAYTEST 28. Calculated, not measured on a screen. Height of a capital letter (0.7 of the type size) with "Size of everything" at 125, on the whole screen without the strip beside the camera: 3456 x 2160 on 16 inches (scale 2.50), about 3024 x 1890 on 14 inches (scale 2.19), 254 pixels an inch each.
+| What | Type size | 16 inches: pixels, mm | 14 inches: pixels, mm |
+|---|---|---|---|
+| smallest anywhere: map, dials, names of friends | 13 | 30, 3.0 | 27, 2.7 |
+| street, list of keys, police line | 14 | 33, 3.3 | 29, 2.9 |
+| notes at the side | 15 | 35, 3.5 | 31, 3.1 |
+| distance and help under the task, detail of a prompt, "press R to reload" | 16 | 37, 3.7 | 33, 3.3 |
+| task, hint | 18 | 42, 4.2 | 37, 3.7 |
+| rounds in the bag | 19 | 44, 4.4 | 39, 3.9 |
+| prompt | 20 | 47, 4.7 | 41, 4.1 |
+| spoken words (20 x 1.1) | 22 | 51, 5.1 | 45, 4.5 |
+| rounds in the gun | 34 | 79, 7.9 | 69, 6.9 |
+
+**Sharpness.** `bAllowHighDPIInGameMode` (DefaultEngine.ini) gives the window every pixel of a Retina screen; sizes such as `-ResX` are then pixels and not points. `Play Grapevine.command` fills the screen, `WINDOW=1` opens a window. The world stops at `bc.World.MostPixels` (2.3 million, about 1920 x 1200) through `r.SecondaryScreenPercentage.GameViewport` and is enlarged; `r.ScreenPercentage` stays with the quality level and BCFrameKeeper. The log line "Screen:" has all three numbers. To check on a Mac: that this line says about 3456 wide, and what the interface costs at that size.
+
+**Contrast.** `SBCInstruments::Plate` is always there, darker with "Strong contrast". The dark edge of 2 grows with the scale.

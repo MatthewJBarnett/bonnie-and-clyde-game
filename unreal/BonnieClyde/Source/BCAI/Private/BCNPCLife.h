@@ -44,6 +44,8 @@ struct FBCNPCLife
 	void Notice(const ABCNPCCharacter& Me, EBCNPCGlance Why, AActor* Whom, const FVector& Where, float Seconds, float Start);
 	/** The clip in which this person waits now, best first in the list of BCNPCLife.cpp; none for the plain one. */
 	FName ChooseWait(const ABCNPCCharacter& Me, const TMap<FName, TObjectPtr<UAnimSequence>>& Clips);
+	/** At the counter: some minutes over the book, and then not. By the clock of the server. */
+	bool Writes(const ABCNPCCharacter& Me) const;
 
 	/** The clip of what they do on this spot, sitting or standing: what they have been told to show, or what age, look, hour and season make of them. None: the plain one. */
 	FName ChooseAct(const ABCNPCCharacter& Me, bool bSits);

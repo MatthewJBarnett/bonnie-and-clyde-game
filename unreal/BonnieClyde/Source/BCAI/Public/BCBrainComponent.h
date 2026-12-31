@@ -250,6 +250,7 @@ private:
 	float GawkUntil = 0.f;
 	float AlertUntil = 0.f;
 	float TalkUntil = 0.f;
+	float WorkPause = 14.f + FMath::FRandRange(0.f, 40.f);
 	/** In a conversation on their chair: they stay on it. */
 	bool TalksSeated(EBCAIBehavior Wanted) const;
 	float DodgeUntil = 0.f;

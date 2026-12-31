@@ -50,7 +50,7 @@ public:
 	void GetTraffic(const FVector& Position, float Radius, TArray<FBCAITrafficCar>& Out) const;
 
 	/** Paint with alpha 0 lets the vehicle module choose. */
-	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint = FColor(0, 0, 0, 0));
+	APawn* SpawnDrivenVehicle(FName Model, const FTransform& Transform, const FBCAISpawn& Driver, FColor Paint = FColor(0, 0, 0, 0), float Dirt = 0.25f);
 	bool DriveTo(APawn* Vehicle, const FVector& Destination, AActor* Chase, float Speed, bool bSiren);
 	void StopDriving(APawn* Vehicle);
 

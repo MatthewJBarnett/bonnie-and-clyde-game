@@ -1,10 +1,10 @@
 #include "BCGameFramework.h"
+#include "Containers/Ticker.h"
 #include "BCLog.h"
 #include "BCOnlineSettings.h"
 #include "BCReady.h"
 #include "GameMapsSettings.h"
 #include "HAL/IConsoleManager.h"
-#include "Misc/CoreDelegates.h"
 #include "Modules/ModuleManager.h"
 
 class FBCOnlineModule : public FDefaultModuleImpl
@@ -34,7 +34,19 @@ public:
 			}
 			else
 			{
-				UE_LOG(LogBC, Warning, TEXT("DefaultBCOnline.ini: this engine has no console variable %s."), *Name);
+				// Perhaps its module only starts after this one: once more when the program runs.
+				FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Name, Value](float)
+				{
+					if (IConsoleVariable* Late = IConsoleManager::Get().FindConsoleVariable(*Name))
+					{
+						Late->Set(*Value, ECVF_SetByProjectSetting);
+					}
+					else
+					{
+						BCReady::Silent(FName(*Name), TEXT("DefaultBCOnline.ini sets it and this engine has no such setting."));
+					}
+					return false;
+				}));
 			}
 		}
 	}

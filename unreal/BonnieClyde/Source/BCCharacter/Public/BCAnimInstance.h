@@ -73,6 +73,9 @@ private:
 	FVector LastVelocity = FVector::ZeroVector;
 	double LastFloorZ = 0.0;
 	bool bFloorKnown = false;
+	/** Still for so long: then their own way of waiting begins, and ends. */
+	float OwnFrom = 4.f;
+	float OwnTo = 4.f;
 	bool bSackOnBack = false;
 	float NextSackLook = 0.f;
 	/** Seconds without ground: down from a porch is a step, not a fall. */

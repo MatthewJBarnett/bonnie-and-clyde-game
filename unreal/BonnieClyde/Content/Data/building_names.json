@@ -5062,12 +5062,6 @@
   "sub": "BAKERY"
  },
  {
-  "id": "grapevine_main_street_003",
-  "surface": "sign",
-  "text": "GRAPES & GRAIN",
-  "sub": "ANIMAL FEED"
- },
- {
   "id": "grapevine_main_street_004",
   "surface": "sign",
   "text": "A SCREW SHORT",
@@ -5079,12 +5073,6 @@
   "text": "WHITE MULE GASOLINE",
   "sub": "IT KICKS",
   "brand": "white_mule_gas"
- },
- {
-  "id": "grapevine_main_street_006",
-  "surface": "sign",
-  "text": "WHO TOLD YOU THAT?",
-  "sub": "CAFE"
  },
  {
   "id": "grapevine_main_street_007",
@@ -5105,34 +5093,10 @@
   "sub": "EXCEPT THURSDAYS"
  },
  {
-  "id": "grapevine_main_street_010",
-  "surface": "sign",
-  "text": "PIE & A RUMOR",
-  "sub": "RUMOR IS FREE"
- },
- {
-  "id": "grapevine_main_street_011",
-  "surface": "sign",
-  "text": "HE TOLD ME EVERYTHING",
-  "sub": "BARBER"
- },
- {
   "id": "grapevine_main_street_012",
   "surface": "sign",
   "text": "DIRTY LAUNDRY",
   "sub": "WE TELL NOBODY"
- },
- {
-  "id": "grapevine_main_street_013",
-  "surface": "sign",
-  "text": "WE WON'T TELL",
-  "sub": "DRUG STORE"
- },
- {
-  "id": "grapevine_main_street_014",
-  "surface": "sign",
-  "text": "HATS & RUMORS",
-  "sub": "CLOTHES"
  },
  {
   "id": "grapevine_main_street_015",
@@ -5143,12 +5107,6 @@
   "id": "grapevine_main_street_016",
   "surface": "sign",
   "text": "HEN SCRATCH CHICKEN FEED"
- },
- {
-  "id": "grapevine_main_street_017",
-  "surface": "sign",
-  "text": "HINGES",
-  "sub": "SQUEAK"
  },
  {
   "id": "grapevine_main_street_018",

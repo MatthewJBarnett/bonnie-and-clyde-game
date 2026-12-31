@@ -634,6 +634,22 @@ void UBCAnimInstance::FindIdle(const ABCCharacter& Person, float DeltaSeconds)
 	const bool bStill = F.Mode == EBCPoseMode::Ground && !F.bMoving && !F.bAiming && !F.bCrouched && !F.bClipHands && F.Stance == EBCHoldStance::None
 		&& Person.GetCondition() == EBCCondition::Able && FMath::Abs(F.TurnRate) < 25.f && F.HitLean.SizeSquared() < 4.0;
 	F.StillTime = bStill ? F.StillTime + DeltaSeconds : 0.f;
+	if (!bStill)
+	{
+		OwnFrom = FMath::FRandRange(3.5f, 7.f);
+		OwnTo = OwnFrom;
+	}
+	else if (F.StillTime >= OwnTo)
+	{
+		// Once through, then they simply stand for a while: the same gesture again and again is a doll.
+		if (OwnTo > OwnFrom)
+		{
+			OwnFrom = OwnTo + FMath::FRandRange(9.f, 24.f);
+		}
+		const FBCClip* Own = F.AnimSet ? F.AnimSet->Find(F.PersonalIdle) : nullptr;
+		OwnTo = OwnFrom + (Own && Own->Animation ? FMath::Clamp(Own->Animation->GetPlayLength() - 0.4f, 1.f, 14.f) : 5.f);
+	}
+	F.bOwnWay = bStill && F.StillTime > OwnFrom && F.StillTime < OwnTo;
 }
 
 bool UBCAnimInstance::TurnWheel(const ABCCharacter& Person, float DeltaSeconds)

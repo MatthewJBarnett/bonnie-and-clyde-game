@@ -1,5 +1,6 @@
 // What somebody who knows nothing needs (PLAYTEST 29). For each step of a job: one sentence with what, where and how, and a second one that helps more and comes when nothing has happened for 30 seconds.
 // The key is the objective as its author wrote it, so nobody's file has to change. An entry that finds nothing is reported and lint-missions.mjs fails on it. {Interact} and the like become the player's key.
+// Not the words "any car" in an objective: ABCMissionRun::EnsureCar then brings none.
 // info: how long the job takes and what it pays, for the page "Jobs".
 export const STEPS={
  bk_grapevine:{info:{minutes:15,pays:'$100 to $560, when Knuckles has taken his ten percent'},steps:{
@@ -11,7 +12,7 @@ export const STEPS={
   'Go round the back and see what is there':['Leave the bank and walk around it to the back door','Go out through the front door, then along the side of the building. The yellow mark is behind it.'],
   'Cut the telephone wire behind the bank':['Hold {Interact} at the telephone pole behind the bank to cut the wire','The pole stands a few steps behind the back door, under the yellow mark. Keep the key down until the ring is full.'],
   'Take the broom salesman\'s Chevrolet and leave it at Dove Road':['Get into the red-brown Chevrolet near the store and drive it to Dove Road','Press {Interact} at its door to get in. Then follow the red line on the map, and stop at the yellow mark.'],
-  'Ride back to the bank':['Drive back to the bank','Take any car. Follow the red line on the map, and stop at the yellow mark in Main Street.'],
+  'Ride back to the bank':['Leave the Chevrolet there. Take your own car and drive back to the bank','Your car stands in the road close by. Press {Interact} at its door, then follow the red line on the map to the yellow mark in Main Street.'],
   'Drive the hay wagon to the narrow part of the road and leave a gap to get by':['Get on the hay wagon by the store and drive it to the yellow mark on the road out of town','Press {Interact} at the wagon to get on. You drive it like a car. The red line on the map shows the way.'],
   'Go back to the bank':['Go back to the bank','The red line on the map shows the way. Stop at the yellow mark in Main Street.'],
   'Walk up to the front door':['Walk to the front door of the bank. Don\'t take out your gun yet','The yellow mark is in front of the door, in Main Street.'],

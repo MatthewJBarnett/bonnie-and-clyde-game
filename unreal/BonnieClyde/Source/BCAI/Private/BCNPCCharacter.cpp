@@ -1188,8 +1188,23 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 				break;
 			case EBCAIBehavior::Work:
 				Doing = bCrouch ? FName() : Life->ChooseAct(*this, false);
-				Base = FindClip(Doing) ? Doing : FName(TEXT("write"));
 				Blend = 0.6f;
+				if (FindClip(Doing))
+				{
+					Base = Doing;
+				}
+				else if (GetAIRole() == EBCAIRole::Clerk && Life->Writes(*this))
+				{
+					Base = TEXT("write");
+				}
+				else if (bSeenNear && !bCrouch)
+				{
+					// Customers, and people who wait for somebody: they have no pen, and a clerk looks up from the book as well.
+					const FName Waits = Life->ChooseWait(*this, Clips);
+					Base = Waits.IsNone() ? Base : Waits;
+					Blend = 0.7f;
+					bLoop = Waits != TEXT("light_cigarette");
+				}
 				break;
 			case EBCAIBehavior::Phone: Base = TEXT("phone"); break;
 			case EBCAIBehavior::Gawk:

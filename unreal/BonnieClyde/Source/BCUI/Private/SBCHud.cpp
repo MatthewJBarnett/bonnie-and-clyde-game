@@ -717,7 +717,12 @@ void SBCInstruments::PaintKeys(FBCPainter& P, float Top) const
 	}
 	const float Row = 29.f;
 	const FVector2f At(40.f, Top);
-	Plate(P, At, FVector2f(320.f, Row * Hud.KeyLines.Num()));
+	float Wide = 280.f;
+	for (const FBCKeyLine& Line : Hud.KeyLines)
+	{
+		Wide = FMath::Max(Wide, 128.f + Measure(Line.What, Font(EFace::Bold, 14.f)).X);
+	}
+	Plate(P, At, FVector2f(Wide, Row * Hud.KeyLines.Num()));
 	for (int32 Index = 0; Index < Hud.KeyLines.Num(); ++Index)
 	{
 		const FBCKeyLine& Line = Hud.KeyLines[Index];

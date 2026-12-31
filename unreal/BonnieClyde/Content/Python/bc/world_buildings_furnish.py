@@ -331,6 +331,7 @@ class Furnisher:
         return grid, nx, ny
 
     CELL = 0.25
+    BED = 1.35      # how near one must come to a bed
 
     def _near(self, grid, nx, ny, x, y, reach):
         """The free cell closest to a point, or None."""
@@ -366,7 +367,7 @@ class Furnisher:
                     stack.append(n)
         reached = grid.translate(bytes([0, 0, 1]) + bytes(253))
         out = [('door', n) for n, e in enumerate(self.entries) if self._near(reached, nx, ny, *e, 0.5) is None]
-        return out + [('mark', n) for n, m in enumerate(self.marks) if not m.get('outside') and self._near(reached, nx, ny, m['x'], m['y'], 1.35 if m['t'] == 'bed' else 0.95 if m['t'] in self.LONG else 0.5) is None]
+        return out + [('mark', n) for n, m in enumerate(self.marks) if not m.get('outside') and self._near(reached, nx, ny, m['x'], m['y'], self.BED if m['t'] == 'bed' else 0.95 if m['t'] in self.LONG else 0.5) is None]
 
     def settle(self):
         """Takes out furniture until the room can be walked. Returns what had to go."""
@@ -1234,6 +1235,9 @@ TRADE = {
 }
 
 
+BEDS = {'bed_double', 'bed_single', 'cot', 'cell_bunk', 'bunk_double', 'mattress_floor', 'hospital_bed', 'operating_table', 'massage_table'}
+
+
 def better(f, use, name, rnd):
     """Fills what stayed empty, takes out what makes no sense here, and gives each trade its own things. Has dice of its own, so that the first plan of the house does not change."""
     kind, area = f.room.kind, f.room.w * f.room.d
@@ -1247,6 +1251,23 @@ def better(f, use, name, rnd):
         f.marks = [m for m in f.marks if m.get('of') is None or m['of'] in ids]
         f.lights = [l for l in f.lights if l.get('of') is None or l['of'] in ids]
 
+    # Nothing new may stand where it shuts a door or a place of work off: the next wall is tried, or it stays away.
+    put, mid, f.BED = f.put, f.mid, 1.6
+
+    def tried(place):
+        def go(*a, **k):
+            before = len(f.flaws())
+            t = place(*a, **k)
+            if t and t.get('b') and len(f.flaws()) > before:
+                f.items[:] = [i for i in f.items if i is not t]
+                f.blocks[:] = [b for b in f.blocks if b[5] is not t]
+                return None
+            return t
+        return go
+    f.put, f.mid = tried(put), tried(mid)
+    if not any(i['n'] in BEDS for i in f.items):
+        # The bed had to go, and the place to lie down hung in the air.
+        f.marks = [m for m in f.marks if m['t'] != 'bed']
     for i in [i for i in f.items if i['n'] in PLAIN]:
         take(i)
     shelf, floor, on_counter, store, wall = TRADE.get(use, TRADE['general' if kind == 'shop' else 'home'])
@@ -1315,7 +1336,7 @@ def better(f, use, name, rnd):
                 take(i)
             desk_ = desk(f, 'b', phone=True, at=0.5) or desk(f, 'l', phone=True) or desk(f, 'r', phone=True)
             if not desk_:
-                desk_ = f.any('blrf', 'desk_plain', front=0.7)
+                desk_ = f.any('blrf', 'desk_plain', front=0.7) or f.any('blrf', 'desk_banker', front=0.7)      # the second is low enough for a place under a window
                 if desk_:
                     f.on(desk_, 'clutter_papers')
                     c = f.before(desk_, 'chair_office', 0.0)
@@ -1370,6 +1391,8 @@ def better(f, use, name, rnd):
             f.on(t, rnd.choice(('clutter_plates', 'newspapers')))
     elif kind == 'living':
         # Something in each parlour that the next one does not have.
+        for i in has(rnd.choice(('armchair', 'radio_cabinet', 'rug')))[:1]:
+            take(i)
         t = f.any(rnd.sample('lrbf', 4), rnd.choice(('sewing_table', 'bookcase', 'trunk', 'rocking_chair', 'nightstand')), front=0.45)
         if t and t['n'] == 'rocking_chair':
             f.seat(t)
@@ -1423,9 +1446,16 @@ def better(f, use, name, rnd):
                 f.seat(t, role='customer')
         f.hang('b', 'picture_diploma', 1.6)
     elif kind == 'cell' and not has('cell_bunk'):
-        for i in has('side_table'):
-            pass
-        b = f.any('lrbf', 'cell_bunk', front=0.0) or f.any('lrbf', 'cot', front=0.0) or f.any('lrbf', 'bench_wood', front=0.0)
+        for i in has('cell_toilet'):
+            take(i)
+        b = f.any('lrbf', 'cell_bunk', front=0.0)
+        if not b:
+            # Lengthwise in the corner; the windows are high.
+            for y in (f.y1 - 0.42, f.y0 + 0.42):
+                if f._free(f._box(f.x0 + 1.0, y, 0.78, 1.96, 0.0)):
+                    b = f.add('cot', f.x0 + 1.0, y, 0, 0.0)
+                    break
+        f.any('lrb', 'cell_toilet', front=0.0)
         if b:
             f.mark('bed', x=b['x'], y=b['y'], z=0.5, yaw=b['r'], role='prisoner')
     elif kind in ('teller', 'vault'):
@@ -1434,6 +1464,15 @@ def better(f, use, name, rnd):
                 f.on(t, 'clutter_papers')
     elif kind in ('hall', 'landing') and area > 6 and not any(i.get('b') for i in f.items):
         t = f.any('lrbf', rnd.choice(('trunk', 'bookcase', 'nightstand', 'coat_stand')), front=0.6)
+    if kind == 'bed' and area > 11:
+        t = f.any(rnd.sample('lrbf', 4), rnd.choice(('trunk', 'washstand', 'rocking_chair', 'sewing_table', 'bookcase')), front=0.45)
+        if t and t['n'] == 'rocking_chair':
+            f.seat(t)
+    # No table without a thing on it.
+    for t in [i for i in f.items if i['n'] in ('table_round', 'table_square', 'table_kitchen', 'table_dining', 'desk_plain')]:
+        if not any(i is not t and i['z'] > 0.5 and not i.get('side') and math.hypot(i['x'] - t['x'], i['y'] - t['y']) < 0.8 for i in f.items):
+            f.on(t, {'bakery': 'clutter_kitchen', 'butcher': 'clutter_kitchen', 'drugs': 'clutter_papers', 'home': 'clutter_plates', 'cafe': 'clutter_plates'}.get(use, 'clutter_papers'))
+    del f.put, f.mid
     f.rnd = old
 
 

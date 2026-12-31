@@ -205,13 +205,14 @@ namespace
 			}
 			Page->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(-8.f, 0.f, 0.f, 0.f)[ TextButton(TEXT("about"), TEXT("About this game"), [Weak]() { Weak->OpenPage(EBCUIPage::About); }, true, EBCButton::Line, 13.f) ];
 
-			// The town goes on living beside the paper.
+			// The town goes on living beside the paper. Larger letters get a larger sheet, as in SBCPage::Sheet.
+			const float Grow = FMath::Max(1.f, GetTextScale());
 			return SNew(SOverlay)
 				+ SOverlay::Slot().HAlign(HAlign_Left).Padding(70.f, 24.f)
 				[
 					SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left).VAlign(VAlign_Center)
 					[
-						SNew(SBox).WidthOverride(790.f).HeightOverride(1030.f)
+						SNew(SBox).WidthOverride(790.f * Grow).HeightOverride(960.f * Grow)
 						[
 							SNew(SBorder).BorderImage(Brush(TEXT("sheet"))).Padding(FMargin(58.f, 46.f))
 							[

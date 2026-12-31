@@ -795,10 +795,10 @@
      "z": 65.7,
      "snap": "road"
     },
-    "objective": "Drive back to the bank",
+    "objective": "Leave the Chevrolet there. Take your own car and drive back to the bank",
     "radius": 14,
     "inVehicle": true,
-    "help": "Take any car. Follow the red line on the map, and stop at the yellow mark in Main Street."
+    "help": "Your car stands in the road close by. Press {Interact} at its door, then follow the red line on the map to the yellow mark in Main Street."
    },
    {
     "type": "jump",

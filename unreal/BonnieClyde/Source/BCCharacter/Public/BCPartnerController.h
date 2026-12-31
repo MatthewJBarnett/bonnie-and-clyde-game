@@ -53,6 +53,9 @@ private:
 	float ThinkTimer = 0.f;
 	float EnemyTime = 0.f;
 	float StuckTime = 0.f;
+	/** Both have stood still for so long, and how long until the next look round. */
+	float StandTime = 0.f;
+	float TurnAfter = 1.2f;
 	float HopTimer = 0.f;
 	TArray<FVector> Path;
 	int32 PathIndex = 1;

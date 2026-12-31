@@ -499,8 +499,24 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	}
 	const FVector Here = People[0]->GetActorLocation();
 	constexpr double Near = 15000.0;
+	// A car that was left somewhere to be changed into later stays where it is, and is no way back.
+	const auto IsPutBy = [this](FName Key)
+	{
+		for (int32 Index = StageIndex + 1; Def && !Key.IsNone() && Index < Def->Stages.Num(); ++Index)
+		{
+			if (Def->Stages[Index].Type == EBCStageType::Enter && Def->Stages[Index].Vehicle == Key)
+			{
+				return true;
+			}
+		}
+		return false;
+	};
 	for (const FBCMissionSlot& Slot : Slots)
 	{
+		if (IsPutBy(Slot.Key))
+		{
+			continue;
+		}
 		const bool bFree = Slot.Def && Slot.Def->Type == EBCSpawnType::Vehicle && Slot.Def->Driver.IsNone() && (Slot.State == FBCMissionSlot::EState::Live || Slot.State == FBCMissionSlot::EState::Waiting);
 		if (bFree && FVector::Dist2D(Slot.Actor.IsValid() ? Slot.Actor->GetActorLocation() : Slot.Place, Here) < Near)
 		{
@@ -522,6 +538,10 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 	};
 	for (const APawn* Car : Cars)
 	{
+		if (Slots.ContainsByPredicate([&IsPutBy, Car](const FBCMissionSlot& Slot) { return Slot.Actor.Get() == Car && IsPutBy(Slot.Key); }))
+		{
+			continue;
+		}
 		// Their own, left at the kerb.
 		const IBCVehicleInterface* Known = Cast<IBCVehicleInterface>(Car);
 		if (Known && IsTheirs(*Known) && !Known->GetOccupant(0) && !BCMissionWorld::IsWrecked(Car) && FVector::Dist2D(Car->GetActorLocation(), Here) < Near)

@@ -7,6 +7,7 @@
 #include "BCAudioWorldComponent.h"
 #include "BCEventSubsystem.h"
 #include "BCGrowth.h"
+#include "BCReady.h"
 #include "BCGameFramework.h"
 #include "BCSpokenLine.h"
 #include "BCVoiceLines.h"
@@ -28,7 +29,10 @@
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformProperties.h"
 #include "Misc/PackageName.h"
+#include "Misc/Paths.h"
 #include "Sound/ReverbEffect.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -151,9 +155,19 @@ void FBCLoopVoice::Stop(float Fade)
 	Quiet = 0.f;
 }
 
+bool FBCLoopVoice::IsPlaying() const
+{
+	const UAudioComponent* Voice = Component.Get();
+	return Voice && Voice->IsPlaying();
+}
+
 void FBCLoopVoice::Drive(UBCAudioSubsystem& Audio, const FBCDrive& How)
 {
 	const FBCSoundEntry* Entry = How.Sound.IsNone() ? nullptr : Audio.Find(How.Sound);
+	if (!How.Sound.IsNone() && (!Entry || Entry->Takes.IsEmpty() || !Entry->Takes[0]))
+	{
+		BCReady::Silent(FName(*(TEXT("sound ") + How.Sound.ToString())), TEXT("A sound that goes on, such as an engine or the wind, is not heard. build_all.py, step audio."));
+	}
 	const FName Shape = How.Shape.IsNone() && Entry ? Entry->Shape : How.Shape;
 	const bool bHeard = Entry && Entry->Takes.Num() > 0 && How.Volume > 0.004f && (!How.At || Audio.GetMetres(*How.At) < UBCAudioSubsystem::GetReach(Shape));
 	if (!bHeard)
@@ -256,9 +270,10 @@ void UBCAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		return;
 	}
 	Bank = UBCAudioSettings::Get().Bank.LoadSynchronous();
+	AnswerReady();
 	if (!Bank)
 	{
-		UE_LOG(LogBCAudio, Warning, TEXT("No audio bank. Run Content/Python/build_all.py in the editor; until then there is no sound."));
+		BCReady::Silent(TEXT("/Game/Generated/Audio/DA_AudioBank"), TEXT("There is no sound at all. build_all.py, step audio."));
 		return;
 	}
 	FActorSpawnParameters Params;
@@ -340,6 +355,126 @@ void UBCAudioSubsystem::Deinitialize()
 	Radio.Reset();
 	Chat.Reset();
 	Super::Deinitialize();
+}
+
+void UBCAudioSubsystem::AnswerReady()
+{
+	const auto HasDevice = [this](FString& Words)
+	{
+		if (GetWorld() && GetWorld()->GetAudioDeviceRaw())
+		{
+			return true;
+		}
+		Words = TEXT("this program runs without sound");
+		return false;
+	};
+	BCReady::Watch(TEXT("sounds"), this, [this, HasDevice](FString& Words)
+	{
+		int32 Empty = 0;
+		const int32 All = Bank ? Bank->Sounds.Num() : 0;
+		for (int32 Index = 0; Index < All; ++Index)
+		{
+			const TArray<TObjectPtr<USoundBase>>& Takes = Bank->Sounds[Index].Takes;
+			Empty += Takes.IsEmpty() || !Takes[0] ? 1 : 0;
+		}
+		const bool bWhole = bReady && Rig && All > 0 && Empty == 0;
+		Words = FString::Printf(TEXT("%d in the bank, %d of them without a file, all sound at %.0f%%"), All, Empty, Volumes[static_cast<int32>(EBCVolume::Master)] * 100.f);
+		if (!bWhole)
+		{
+			return BCReady::EAnswer::No;
+		}
+		return HasDevice(Words) ? BCReady::EAnswer::Yes : BCReady::EAnswer::NotNow;
+	});
+	BCReady::Watch(TEXT("engines"), this, [this, HasDevice](FString& Words)
+	{
+		if (!Bank || !Cars)
+		{
+			Words = TEXT("there are no sounds");
+			return BCReady::EAnswer::No;
+		}
+		int32 Whole = 0;
+		TArray<FString> Lost;
+		for (const FBCEngineEntry& Engine : Bank->Engines)
+		{
+			int32 Loops = 0;
+			for (int32 Layer = 0; Layer < 8; ++Layer)
+			{
+				const FBCSoundEntry* Loop = Bank->Find(FName(*FString::Printf(TEXT("eng_%s_%d_%s"), *Engine.Id.ToString(), Layer / 2, Layer % 2 == 0 ? TEXT("on") : TEXT("off"))));
+				Loops += Loop && Loop->Takes.Num() > 0 && Loop->Takes[0] ? 1 : 0;
+			}
+			if (Loops == 8 && Engine.Rpm.Num() >= 4)
+			{
+				++Whole;
+			}
+			else
+			{
+				Lost.Add(Engine.Id.ToString());
+			}
+		}
+		int32 Running = 0;
+		int32 Heard = 0;
+		Cars->CountEngines(*this, Running, Heard);
+		Words = FString::Printf(TEXT("%d kinds of engine have their loops%s%s; %d engines run within 60 m, %d of them play"), Whole, Lost.IsEmpty() ? TEXT("") : TEXT(", not whole: "), *FString::Join(Lost, TEXT(" ")), Running, Heard);
+		if (Whole == 0 || !Lost.IsEmpty())
+		{
+			return BCReady::EAnswer::No;
+		}
+		if (!HasDevice(Words) || Running == 0)
+		{
+			return BCReady::EAnswer::NotNow;
+		}
+		return Heard > 0 ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("voices"), this, [this](FString& Words)
+	{
+		TArray<FName> Names;
+		BCVoiceLines::GetNames(Names);
+		// The files cannot come or go while the program runs. In a project they are counted on the disk, which is quick; an app is asked for each.
+		static int32 Found = INDEX_NONE;
+		if (Found == INDEX_NONE)
+		{
+			TSet<FString> Files;
+			if (!FPlatformProperties::RequiresCookedData())
+			{
+				TArray<FString> OnDisk;
+				IFileManager::Get().FindFiles(OnDisk, *(FPaths::ProjectContentDir() / TEXT("Generated/Audio/Voices/*.uasset")), true, false);
+				for (const FString& File : OnDisk)
+				{
+					Files.Add(FPaths::GetBaseFilename(File).ToLower());
+				}
+			}
+			Found = 0;
+			for (const FName Name : Names)
+			{
+				const FString Short = TEXT("S_") + Name.ToString().ToLower();
+				Found += Files.Contains(Short.ToLower()) || (FPlatformProperties::RequiresCookedData() && FPackageName::DoesPackageExist(TEXT("/Game/Generated/Audio/Voices/") + Short)) ? 1 : 0;
+			}
+		}
+		// And one of them is really opened.
+		bool bOpens = false;
+		for (int32 Index = 0; Index < FMath::Min(Names.Num(), 20) && !bOpens; ++Index)
+		{
+			const USoundBase* Sound = FindRecording(Names[Index]);
+			bOpens = Sound && Sound->GetDuration() > 0.f;
+		}
+		Words = FString::Printf(TEXT("%d found of %d recorded lines, %s"), Found, Names.Num(), bOpens ? TEXT("they open") : TEXT("none of the first twenty opens"));
+		return Names.Num() > 0 && Found >= Names.Num() * 0.98 && bOpens ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("surroundings"), this, [this, HasDevice](FString& Words)
+	{
+		int32 Wanted = 0;
+		int32 Playing = 0;
+		if (Ambience)
+		{
+			Ambience->CountBeds(Wanted, Playing);
+		}
+		Words = FString::Printf(TEXT("%d of %d sounds of wind, birds and rooms play"), Playing, Wanted);
+		if (Playing > 0)
+		{
+			return BCReady::EAnswer::Yes;
+		}
+		return !HasDevice(Words) || (Ambience && Wanted == 0) ? BCReady::EAnswer::NotNow : BCReady::EAnswer::No;
+	});
 }
 
 void UBCAudioSubsystem::Listen(const TCHAR* Tag, void (UBCAudioSubsystem::*Handler)(const FBCEvent&))
@@ -526,6 +661,10 @@ void UBCAudioSubsystem::Start(const FBCSoundEntry& Entry, const FVector* At, flo
 void UBCAudioSubsystem::Emit(FName Sound, const FVector& At, float Volume, float Pitch, float Delay, AActor* Follow, float LowPass)
 {
 	const FBCSoundEntry* Entry = Find(Sound);
+	if (!Entry && !Sound.IsNone())
+	{
+		BCReady::Silent(FName(*(TEXT("sound ") + Sound.ToString())), TEXT("It is not in the list of sounds: nothing is heard. build_all.py, step audio."));
+	}
 	if (!Entry || Volume <= 0.005f)
 	{
 		return;
@@ -561,6 +700,10 @@ void UBCAudioSubsystem::Emit(FName Sound, const FVector& At, float Volume, float
 void UBCAudioSubsystem::EmitFlat(FName Sound, float Volume, float Pitch, float Delay)
 {
 	const FBCSoundEntry* Entry = Find(Sound);
+	if (!Entry && !Sound.IsNone())
+	{
+		BCReady::Silent(FName(*(TEXT("sound ") + Sound.ToString())), TEXT("It is not in the list of sounds: nothing is heard. build_all.py, step audio."));
+	}
 	if (!Entry || Volume <= 0.005f)
 	{
 		return;

@@ -283,7 +283,7 @@ void ABCTrafficVisual::Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float 
 {
 	const FLinearColor Linear(Lacquer);
 	Mesh.SetCustomPrimitiveDataFloat(1, Dirt * 0.55f);
-	Mesh.SetCustomPrimitiveDataFloat(2, Dirt * 0.25f);	// age
+	Mesh.SetCustomPrimitiveDataFloat(2, 0.f);	// damage: none, as on the real car it may become
 	Mesh.SetCustomPrimitiveDataVector3(4, FVector(Linear.R, Linear.G, Linear.B));
 	Mesh.SetCustomPrimitiveDataFloat(7, 1.f);
 	Mesh.SetCustomPrimitiveDataFloat(34, 1.f);	// white dust, as on a dry road

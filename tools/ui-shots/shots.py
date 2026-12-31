@@ -135,6 +135,7 @@ class Game:
     def GetShop(self): return self.shop
     def HasChoice(self): return self.choice is not None
     def HasOffer(self): return self.offers
+    def GetPerson(self): return None
     def HasKey(self, name): return True
     def IsStopAsked(self): return False
     def IsAlone(self): return self.hud.Crew.__len__() == 1
@@ -385,7 +386,7 @@ def draw(name, size):
         if os.path.exists(f'{UI}/{f}'):
             # The paper is a border that only reports to the tests when it is painted.
             p.read(re.sub(r'\tPaper->Reader = Owner;\n', '', open(f'{UI}/{f}').read().replace('SNew(SBCPaper)', 'SNew(SBorder)').replace('TAttribute<float>::CreateLambda(', 'AskNow(').replace('TSharedRef<SBCPaper>', 'TSharedRef<SBorder>')))
-    P = Painter(*size, scale_of(size[1], size[0]), back)
+    P = Painter(*size, scale_of(size[1], size[0]) * g.settings.values.get('hud.size', 100.) / 100, back)
     if kind in (None, 'Choice'):
         w.draw(w.snew(p, 'SBCHud', [g], None, None), P)
     if kind:

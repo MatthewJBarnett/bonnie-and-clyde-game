@@ -122,6 +122,8 @@ private:
 		float HornUntil = 0.f;
 		float NextHorn = 0.f;
 		bool bArrived = false;
+		/** Not back to a picture before this: near the edge it went to and fro ten times a second. */
+		float RealUntil = 0.f;
 	};
 	struct FClosure
 	{

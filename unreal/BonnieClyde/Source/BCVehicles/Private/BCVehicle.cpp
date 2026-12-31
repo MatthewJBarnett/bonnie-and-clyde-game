@@ -131,7 +131,7 @@ void ABCVehicle::BeginPlay()
 	}
 	if (HasAuthority() && bModelReady)
 	{
-		// Traffic gives a new car its speed at once; physics has to be there to take it.
+		// Puts it on its wheels. An empty one stays asleep; with a driver physics begins as soon as somebody sits in it (SetSeatOccupant).
 		UpdateMode();
 	}
 }
@@ -367,6 +367,8 @@ void ABCVehicle::ApplyModel()
 		Movement->Configure(Spec);
 		Visuals->Build();
 		bModelReady = true;
+		// Other wheels: it has to be put on them.
+		StoodAt = FVector(UE_BIG_NUMBER);
 		SetMode(Before);
 	}
 	for (int32 i = 0; i < Spec.NumWheels(); ++i)
@@ -438,6 +440,7 @@ void ABCVehicle::Tick(float DeltaSeconds)
 		}
 	}
 	UpdateMode();
+	WatchStart();
 	if (Mode == EBCVehicleMode::Simulate)
 	{
 		TickSimulate(DeltaSeconds);

@@ -7,6 +7,7 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCReady.h"
+#include "BCTestMap.h"
 #include "BCWeatherMeshes.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
@@ -634,8 +635,9 @@ bool ABCEnvironmentRig::WaitForBlack(const UBCEnvironmentComponent& Environment,
 void ABCEnvironmentRig::SayTime(double Before, double After) const
 {
 	UBCUIServiceBase* Page = UBCUIServiceBase::Get(this);
-	if (!Page)
+	if (!Page || BCTestMap::IsTownGame(GetWorld()))
 	{
+		// In the small game nothing stands in the middle of the picture (docs/unreal/HUD.md). The light tells the hour.
 		return;
 	}
 	const int32 Days = FMath::FloorToInt32(After / 24.0) - FMath::FloorToInt32(Before / 24.0);

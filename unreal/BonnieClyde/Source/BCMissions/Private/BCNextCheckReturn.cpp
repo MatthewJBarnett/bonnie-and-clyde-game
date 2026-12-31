@@ -272,6 +272,11 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			Note = TEXT("in handcuffs, and never let go");
 			Next();
 		}
+		else if (Part == 3 && Count == 1 && T() > 5.0 && Law->GetHeat(Mine) < 0.5f)
+		{
+			Note = FString::Printf(TEXT("nobody came: free to go after %.0f s with the hands up"), T());
+			return EResult::No;
+		}
 		else if (Part == 4 && Custody == EBCCustody::Free && T() > 1.0 && Count == 0)
 		{
 			Note = TEXT("let go, but there is no button \"Try again\"");

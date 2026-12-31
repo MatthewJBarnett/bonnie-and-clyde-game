@@ -39,7 +39,7 @@ PHYSICAL = [('Dirt', .75, .1, 1.5), ('Sand', .6, .05, 1.6), ('Grass', .6, .1, 1.
 
 WORLD_SCALARS = dict(Wetness=0., Puddles=0., Rain=0., Dust=.12, Wind=.25, WindGust=.2, Night=0., Season=1., SnowCover=0.,
                      # For comparing: BC.Look.Set <name> <value>. 1 is on, 0 as it was before.
-                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1., RoadSoil=1., FaceFill=1.)
+                     Contact=1., WallAge=1., Pores=1., LeafHue=1., Panes=1., Blinds=1., RoomWear=1., RoadSoil=1.)
 WORLD_VECTORS = dict(WindDirection=(1., .3, 0., 0.), DustColor=(.33, .235, .15, 1.), Shelter=(0., 0., 0., 0.),
                      # What a place does to everything that stands there: soot, bleaching, moss, drifts, and the colour of its dirt. ABCEnvironmentRig blends them.
                      Place=(0., 0., 0., 0.), PlaceGrime=(1., 1., 1., 1.))
@@ -790,11 +790,12 @@ def body_space(g):
 
 
 def face_fill(g, albedo, share=1.):
-    """The white board that film people hold beside the camera. BC.Look.Set FaceFill 0 takes it away."""
+    """The white board that film people hold beside the camera. BC.Look.Faces shows people without and with it.
+    FaceFill is a number of these two materials and not of MPC_BC_World: one more there, and the shaders of every material that reads it are compiled again."""
     if not all(hasattr(unreal, 'MaterialExpression' + n) for n in ('EyeAdaptation', 'VertexNormalWS')):
         unreal.log_warning('materials: this engine lacks a node for the light on faces; they stay dark in the shade')
         return g.constant((0, 0, 0))
-    return g.code('FaceFill', Albedo=albedo, N=g.node('VertexNormalWS'), V=g.node('CameraVectorWS'), Depth=g.node('PixelDepth'), Eye=g.node('EyeAdaptation'), Night=g.world('Night'), On=g.math('Multiply', g.world('FaceFill'), share))
+    return g.code('FaceFill', Albedo=albedo, N=g.node('VertexNormalWS'), V=g.node('CameraVectorWS'), Depth=g.node('PixelDepth'), Eye=g.node('EyeAdaptation'), Night=g.world('Night'), On=g.math('Multiply', g.scalar('FaceFill', 1.), share))
 
 
 def skin():

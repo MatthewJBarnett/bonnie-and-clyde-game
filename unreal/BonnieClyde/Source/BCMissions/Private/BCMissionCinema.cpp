@@ -5,6 +5,7 @@
 #include "BCInputSubsystem.h"
 #include "BCMissionRun.h"
 #include "BCMissionWorld.h"
+#include "BCTestMap.h"
 #include "BCMissionsComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CineCameraActor.h"
@@ -203,7 +204,7 @@ void UBCMissionCinema::Open(APlayerController& Player, const ABCMissionRun& Run)
 		UI->SetHudHidden(Source, true, true);
 		const bool bJustBegun = Run.GetServerTime() - Run.Scene.Start < 3.f;
 		// The first scene opens under the name of the chapter, which has the date with it: one card, not two.
-		if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty())
+		if (bJustBegun && Run.StageIndex > 0 && !Run.Scene.Title.IsEmpty() && !BCTestMap::IsTownGame(World))
 		{
 			UI->ShowTitleCard(Run.Scene.Title, FString(), 3.5f);
 		}

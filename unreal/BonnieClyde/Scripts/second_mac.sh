@@ -2,7 +2,7 @@
 # From a fresh copy of the repository to the whole game as an app, on any Mac with an Apple chip. One command; the same command again goes on where it stopped.
 #   unreal/BonnieClyde/Scripts/second_mac.sh check     only looks whether this Mac is ready, changes nothing
 #   unreal/BonnieClyde/Scripts/second_mac.sh           art, compile, assets, then by_time.sh: Grapevine as an app, the whole map, the whole game as an app
-#   FOR=grapevine unreal/BonnieClyde/Scripts/second_mac.sh   stops when the assets are made; "Update and Play.command" in the top folder does this
+#   FOR=grapevine unreal/BonnieClyde/Scripts/second_mac.sh   makes only what Grapevine needs (PART=all: all assets) and stops then; "Update and Play.command" in the top folder does this
 # It installs nothing, uses no account and uploads nothing. Everything stays inside this folder.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -111,13 +111,16 @@ FROM="$(bash Scripts/complete.sh from)"
 # The log says when each step ran, which build_inputs.py asks for on a Mac without a list of its own. Unreal begins a new one.
 [ -f Saved/BCImport/steps.json ] || [ ! -f Saved/Logs/bc_assets.log ] || cp -p Saved/Logs/bc_assets.log "Saved/Logs/bc_assets-before-$(date +%s).log"
 WHOLE=1
-if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
+# Only the town, for whoever wants to play. The file town_only says that the rest is still to be made, for the day when somebody wants the whole map or an app.
+[ -n "${PART:-}" ] || { [ "${FOR:-everything}" = grapevine ] && PART=town || PART=all; }
+if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ] || { [ "$PART" != town ] && [ -f Saved/BCImport/town_only ]; }; then
+	[ "$PART" = town ] && mkdir -p Saved/BCImport && touch Saved/BCImport/town_only
 	WHOLE=0
 	for try in 1 2 3; do
 		say "Making the assets, start $try. The Unreal editor opens by itself and closes again; please leave its window alone. Every minute a line here says how far it is. The game can be played when everything is there"
 		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
-		BC_AGAIN="$([ "${ASSETS:-}" = again ] && [ "$try" = 1 ] && echo 1)" BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
-		if [ -f Saved/BCImport/result.txt ]; then WHOLE=1; cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && echo "$FROM" > "$DONE"; break; fi
+		BC_AGAIN="$([ "${ASSETS:-}" = again ] && [ "$try" = 1 ] && echo 1)" BC_PART="$PART" BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
+		if [ -f Saved/BCImport/result.txt ]; then WHOLE=1; cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && { echo "$FROM" > "$DONE"; [ "$PART" = town ] || rm -f Saved/BCImport/town_only; }; break; fi
 		echo "The editor stopped early. The end of its log:"; tail -n 8 Saved/Logs/bc_assets.log 2>/dev/null
 	done
 fi

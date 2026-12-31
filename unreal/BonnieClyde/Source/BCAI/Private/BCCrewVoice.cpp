@@ -99,6 +99,11 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 	{
 		return false;
 	}
+	if (Event == TEXT("down") && Person->IsPlayerControlled() && BCTestMap::IsTownGame(GetWorld()))
+	{
+		// The friend's screen says it. The computer's partner still calls.
+		return false;
+	}
 	FPerson& Known = People.FindOrAdd(Person);
 	if (Now - Known.SpokeAt < 40.0)
 	{

@@ -197,7 +197,8 @@ void SBCInstruments::PaintHurt(FBCPainter& P, const FVector2f& Size) const
 	FLinearColor Colour(0.24f, 0.01f, 0.005f);
 	if (Hud.Condition == EBCCondition::Down)
 	{
-		Dark = 0.45f;
+		// The street stays visible: one looks for the friend who comes.
+		Dark = 0.16f;
 	}
 	else if (Hud.Health < 0.35f)
 	{
@@ -697,7 +698,7 @@ void SBCInstruments::PaintHelp(FBCPainter& P, const FVector2f& Size) const
 void SBCInstruments::PaintCards(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	if (Hud.TitleLife <= 0.f)
+	if (Hud.TitleLife <= 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead)
 	{
 		return;
 	}

@@ -37,12 +37,36 @@ For a Mac that has an old copy of `main` and Unreal. By the files, tried only wi
 2. System Settings, Privacy & Security, scroll down, **Open Anyway**, and confirm with the password or the finger.
 3. If macOS asks whether **Terminal** may open files in Downloads, Desktop or Documents: **Allow**.
 4. If the game or Unreal is open, the window asks to close it. That comes in the first minute, so stay until it says "Your Mac now builds the game".
-5. Then go away for **2 to 3 hours**: an estimate, measured on no Mac. The Mac is plugged in, its lid is open. Unreal opens and closes by itself.
+5. Then go away for **about an hour, 1 1/2 when the last import was never finished**: an estimate, see the table below. The Mac is plugged in, its lid is open. Unreal opens and closes by itself.
 6. The game opens by itself and prepares the town for some more minutes. If macOS asks about the **local network** or **incoming connections**: Allow.
 
 **What stops it, and what does not:** a closed lid only pauses. Without internet it tries again for ten minutes at the beginning and for about half an hour while it fetches pictures and models. After that, or after a restart, a double click on **Update and Play** goes on. It needs 30 GB of free disk. What was imported before stays; only what has changed is made again. If the first update fails, the old game is not started, because that is the one that did not work.
 
-**The shorter way is the app** ([packaging.md](packaging.md)), because it needs no Unreal, no import and no waiting. But it has to come from the other Mac: by AirDrop or a stick when both are in one place, otherwise over the private network, which takes as long as the slower of the two connections needs for several gigabytes (not measured). It needs Open Anyway as well.
+**The shorter way is the app** ([packaging.md](packaging.md)), because it needs no Unreal, no import and no waiting. But it has to come from the other Mac: by AirDrop or a stick when both are in one place, otherwise over the private network. It needs Open Anyway as well.
+
+**Only what Grapevine needs** (`BC_PART=town`, the list FIRST in `build_all.py`): about 310 of 1,781 pieces, furniture and things for rails, 65 of 203 files of cars (no wrecks, no far versions), 47 of 214 people, 1,320 of 3,239 recordings, one of three towns. What an older import has left stays and is used, and everybody it has made gets the body for falling. `second_mac.sh` without `FOR=grapevine`, or with `PART=all`, makes the rest; it never comes by itself.
+
+**Where the time goes** on an M5 Max that has the import of `main`. **Bold is measured on the other Mac with 5.8.2, the rest is an estimate:**
+| | Minutes |
+|---|---|
+| New files, 1.8 GB (100 megabits a second) | 3 |
+| Compiling the editor | **3 to 5** |
+| Looking at what has changed | 1 to 2 |
+| Materials, sky | **2** |
+| About 85 new trees, things and one car (**1.35 s** each) | 2 to 3 |
+| The ten players, new | **10** |
+| New movements, bodies for falling | 2 to 3 |
+| Cars | **5** |
+| Weapons, posters, missions, menus | 3 to 5 |
+| 1,320 recordings, new sounds | 3 to 6 |
+| Crowds | **1 to 5** |
+| The town | **4 to 5** |
+| **Until the game opens** | **40 to 55** |
+| Its first start (shaders) | not measured, perhaps 5 to 10 |
+
+If the people were never finished: 37 more for 10 minutes. If the models were not either: up to 15 minutes for them.
+**Two editors at once** would save little and is not done: they share the lists of what is finished, and one import alone has needed 80 GB before it was cut into parts.
+**A finished import from the other Mac** (`Content/Generated`) opens in 5.9, but the program still has to be compiled and the shaders made, so the app is worth more: **12 GB** for Grapevine, a few minutes by AirDrop or a drive, then **2 1/2 minutes** in which macOS checks it once. Over the internet at 20 megabits a second it takes 80 minutes.
 
 ### Without typing: `Update and Play.command`
 Double-click it in the top folder: it fetches the version released for playing (the branch `play`, not `main`), builds what is new and starts Grapevine when all of it is there. `Play Grapevine.command` plays without looking for anything new. A plain `git pull` refuses when files here differ; this does not: it copies such files to `unreal/BonnieClyde/Saved/Put aside/<time>`, keeps the version before as `refs/before-update/<time>`, and leaves alone what Git does not know and all of `Content/Generated`. It does not make the whole map or the apps; `second_mac.sh` does.
@@ -64,7 +88,7 @@ When a version does not compile on this Mac all the same (5.8 and 5.9 differ), e
 | does not compile; not complete | Command + V in the chat with Claude |
 | no version has been released yet | the lead has to make the branch `play` |
 
-**From the state of Matthew's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 1 to 1 1/2 hours** when nothing goes wrong, so say 2 to 3 hours to whoever waits. If the step for people never ended there, up to 55 minutes more. A break does no harm: closing the window stops nothing, a closed lid only pauses, and after a restart of the Mac a second double click goes on; a half-finished compile keeps its files, an import loses at most the last group. Models that are imported and people that are dressed stay.
+**From the state of the first owner's Mac** (5.9, import of `main` begun or ended, some files newer): an estimate, not measured on a Mac. New art 2 to 10 minutes, compiling 5 to 20, everything of the import 25 to 45, together **about 1 to 1 1/2 hours** for everything; only the town is faster, see above. If the step for people never ended there, up to 55 minutes more. A break does no harm: closing the window stops nothing, a closed lid only pauses, and after a restart of the Mac a second double click goes on; a half-finished compile keeps its files, an import loses at most the last group. Models that are imported and people that are dressed stay.
 `Update and Play.command` is not on a Mac that was set up from `main`. **`tools/first-update/Get the game.zip`** brings it: send it, the owner opens it and double-clicks `Get the game.command` once. It finds the game's folder in the home folder, or with Spotlight elsewhere, fetches that one file from `play`, never from `main`, and starts it. So the branch `play` has to be there **before** the zip is opened. Sent bare, without the zip, the file would lose the right to be started. After a change of `Get the game.command` make the zip anew, with that right kept.
 macOS stops a file from the internet once. From Apple's help and guides for macOS 15 to 27, which speak of apps; **not tried with a file like this one on macOS 27:**
 1. Double-click. A window says that Apple could not verify the file. Click **Done**, not Move to Trash.

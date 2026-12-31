@@ -5,6 +5,7 @@ Result: Saved/BCImport/result.txt
 
 What is needed to play Grapevine is made first (FIRST); then Saved/BCImport/grapevine_ready appears and one can play while the rest (REST) follows.
 A step whose scripts, data and art are the same as last time is left out, see build_inputs.py. Everything once more: BC_AGAIN=1. A step that is asked for by name always runs.
+BC_PART=town: only FIRST, for whoever wants to play Grapevine today. What REST would add stays as it was, and the next run without BC_PART makes it.
 Back to the slow ways, should a short one be at fault: BC_ORDER=whole (no early play), BC_BATCH=1 (every asset written at once)."""
 import importlib
 import os
@@ -54,12 +55,13 @@ def rest():
 
 # BC_ORDER=whole: every step once and completely, and one can play at the end. As before 31 December 2026.
 WHOLE = os.environ.get('BC_ORDER') == 'whole'
+ONLY_TOWN = os.environ.get('BC_PART') == 'town' and not WHOLE
 
 
 def steps():
     if WHOLE:
         return list(dict.fromkeys(name.split('.')[0] for name in FIRST if there(name) if name != 'slice.first')) + [name for name in rest() if name.split('.')[0] not in {n.split('.')[0] for n in FIRST}] + ['slice']
-    return [name for name in FIRST if there(name)] + rest()
+    return [name for name in FIRST if there(name)] + ([] if ONLY_TOWN else rest())
 
 
 class Known:

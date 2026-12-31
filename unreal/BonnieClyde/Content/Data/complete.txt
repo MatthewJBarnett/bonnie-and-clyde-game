@@ -12,7 +12,7 @@ characters|56|People|Characters/DA_AnimSet.uasset|1
 characters|56|People|Characters/DA_Body_clyde.uasset|1
 characters|56|People|Characters/DA_Body_bonnie.uasset|1
 characters|56|People|Characters/DA_Body_man_town.uasset|1
-characters|56|People|Characters/DA_Body_*.uasset|100
+characters|56|People|Characters/DA_Body_*.uasset|40
 vehicles|3|What cars are made of|Vehicles/DA_VehicleEffects.uasset|1
 combat|3|Weapons and smoke|Combat/DA_CombatVisuals.uasset|1
 interaction|2|Things to pick up|Interaction/DA_InteractionArt.uasset|1

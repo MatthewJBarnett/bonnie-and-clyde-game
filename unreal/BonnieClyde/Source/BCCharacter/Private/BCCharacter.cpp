@@ -488,7 +488,7 @@ void ABCCharacter::WatchCondition()
 		int32 Helpers = 0;
 		for (TActorIterator<ABCCharacter> It(GetWorld()); It; ++It)
 		{
-			const bool bCanCome = !bTown || FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) < FMath::Square(6000.0);
+			const bool bCanCome = !bTown || (It->IsPlayerControlled() && FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) < FMath::Square(6000.0));
 			Helpers += *It != this && bCanCome && It->IsPlayerSide() && !It->IsHidden() && It->GetCondition() == EBCCondition::Able ? 1 : 0;
 		}
 		// In Grapevine nobody lies there waiting: with a friend close by 20 s, alone it is over at once, and five seconds later they stand at the doctor's.
@@ -501,7 +501,8 @@ void ABCCharacter::WatchCondition()
 		SetEmotion(EBCEmotion::Pain);
 		ResetHelpless();
 		UBCInteractionServiceBase* Things = IsPlayerControlled() ? UBCInteractionServiceBase::Get(this) : nullptr;
-		if (Things && (!bTown || Helpers > 0))
+		// In Grapevine the ring and one line on the screen say it.
+		if (Things && !bTown)
 		{
 			Things->Notify(this, NSLOCTEXT("BCCharacter", "DownHelp", "You are badly hurt. You can still crawl, and shoot with a pistol"), false);
 		}

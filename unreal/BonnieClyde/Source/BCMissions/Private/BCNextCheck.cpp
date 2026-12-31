@@ -472,10 +472,20 @@ bool FBCNextCheck::IsReady()
 
 int32 FBCNextCheck::Sweep() const
 {
-	TArray<AActor*> Away;
+	// Weak: when one goes, another may go with it.
+	TArray<TWeakObjectPtr<AActor>> Away;
+	if (!World() || !Me())
+	{
+		return 0;
+	}
 	for (TActorIterator<APawn> It(World()); It; ++It)
 	{
 		APawn* Other = *It;
+		if (Other == Car.Get())
+		{
+			// The step still needs it, also as a wreck.
+			continue;
+		}
 		const double Metres = FVector::Dist2D(Other->GetActorLocation(), Me()->GetActorLocation()) / 100.0;
 		if (Other == Me() || Metres > 150.0)
 		{
@@ -509,9 +519,12 @@ int32 FBCNextCheck::Sweep() const
 			Away.Add(Other);
 		}
 	}
-	for (AActor* One : Away)
+	for (const TWeakObjectPtr<AActor>& One : Away)
 	{
-		One->Destroy();
+		if (One.IsValid())
+		{
+			One->Destroy();
+		}
 	}
 	return Away.Num();
 }
@@ -1275,6 +1288,31 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		{
 			Driver->RestoreHealth(Driver->GetMaxHealth());
 		}
+		IBCVehicleInterface* Wheel = Cast<IBCVehicleInterface>(Car.Get());
+		if (!Wheel || BCMissionWorld::IsWrecked(Car.Get()))
+		{
+			Note = FString::Printf(TEXT("the car did not last: gone or a wreck after %d of the meetings. "), Count) + RunFaults;
+			return EResult::No;
+		}
+		Wheel->Repair(1.f, true);
+		if (BCMissionWorld::VehicleOf(Me()) != Car.Get())
+		{
+			// Thrown out, or shot at the wheel: in again, tried every two seconds.
+			if (Measured[3] < 1.0 || T() > 2.0)
+			{
+				if ((Measured[3] += 1.0) > 5.0)
+				{
+					Note = FString::Printf(TEXT("the driver does not stay in the car, after %d of the meetings. "), Count) + RunFaults;
+					return EResult::No;
+				}
+				const FVector Door = Wheel->GetDoorTransform(0).GetLocation();
+				Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+				Wheel->TryEnter(Me(), 0);
+				PartSince = FPlatformTime::Seconds();
+			}
+			return EResult::Going;
+		}
+		Measured[3] = 0.0;
 		// The place where the car stood, turned until there is a free way of 24 m.
 		FVector Ahead = RunFrom.GetRotation().GetForwardVector().GetSafeNormal2D();
 		FVector Start = RunFrom.GetLocation();
@@ -2083,6 +2121,11 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 			Note = TEXT("in handcuffs, but never in a cell");
 			Next();
 		}
+		else if (T() > 5.0 && Law->GetHeat(Mine) < 0.5f)
+		{
+			Note = FString::Printf(TEXT("nobody came: free to go after %.0f s with the hands up"), T());
+			return EResult::No;
+		}
 	}
 	else if (Part == 3)
 	{
@@ -2219,7 +2262,7 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 			const IBCLawWitnessInterface* Badge = BCLaw::Find<IBCLawWitnessInterface>(*It);
 			bNear = Badge && Badge->IsLawman() && FVector::Dist(It->GetActorLocation(), Me()->GetActorLocation()) < 8000.0;
 		}
-		if (bNear || Body->GetCondition() == EBCCondition::Down)
+		if (bNear || Body->GetCondition() == EBCCondition::Down || Body->GetCondition() == EBCCondition::Dead)
 		{
 			FBCDamageInfo Blow;
 			Blow.Amount = 500.f;
@@ -2246,6 +2289,11 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 			Next();
 			From = Me()->GetActorLocation();
 			return EResult::Going;
+		}
+		if (BCTestMap::IsTownGame(World()) && Body->GetCondition() == EBCCondition::Down)
+		{
+			Note = TEXT("lies there and bleeds, although nobody else plays");
+			return EResult::No;
 		}
 		// As the page of the bleeding says: hold E.
 		if (Body->GetCondition() == EBCCondition::Down && T() > 1.5 && Count == 0)

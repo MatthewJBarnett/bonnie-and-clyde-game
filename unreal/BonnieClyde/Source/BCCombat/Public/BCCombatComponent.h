@@ -104,6 +104,8 @@ public:
 	bool IsLocal() const;
 	/** A human or one of their gang. */
 	bool IsPlayerSide() const;
+	/** Server. Somebody else who plays, able and within 60 m: only they can help one up. The computer's partner does not count. */
+	bool HasFriendNear() const;
 	bool IsFriend(const UBCCombatComponent* Other) const;
 	bool CanAct() const;
 	/** CanAct, or an outlaw who lies bleeding with a pistol in the hand: what is in it may still be fired, badly. */

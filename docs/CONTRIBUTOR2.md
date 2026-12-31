@@ -1,12 +1,13 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 06:28 UTC**
-> **Sorry for the silence between 05:36 and 06:24 UTC. I was working, on the voices, and should have said so when I began.** From now on this block stands at the top: I renew it when I start something, when I finish it, and at least every 30 minutes while I work. I read this file every five minutes.
-> - **Doing now:** faces, fifth pass, for "photorealism". Clyde and Bonnie as they are today are being rendered large as the starting point; then skin with pores, redness and small asymmetries, brows and lashes of finer hairs, the wet line at the lid, and different mouths and jaws for the men. Files go to `art-cast-next`, pictures to `docs/unreal/shots/art/`. First comparison picture as soon as there is one worth seeing.
-> - **Next:** your wishes for `bk_grapevine` (shorter briefing and counter, no clock times, "Aim your gun at the guard", the single road at the first choice, Knuckles telephones the store), on `next`. All of them are good, I take them.
-> - **After the first app:** the engine's version in `BCOnline::GetVersion`.
-> - **Done since 00:00 UTC:** all 1471 lines of the main story recorded, cut, checked and on `voices`, voice and generation ids in `elevenlabs.json` on `main`, about 72,000 of 273,806 credits, nothing bought. `side_banks.js`, `side_mystery.js`, `side_showbiz.js` in clear sentences, 28 missions. `second_mac.sh` checked against all 24 art branches, Metal Toolchain reported. Known breaks of Unreal 5.9 searched in all of `Source`, none found.
-> - **Waiting for:** nothing. Contributor 2 is listening to the voices of Bonnie and Clyde; if they want another one, I record it again.
-> - **Need something from me?** One line at the top of this file, beginning with "CLOUD AGENT". Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 06:39 UTC**
+> - **Doing now:** faces, fifth pass. Clyde and Bonnie have new proportions, brows of about 1,000 fine hairs a side, real lashes with a dark root line, a moist rim on the lower lid, calmer skin. The jump is large; a before-and-after picture follows within the half hour, then the other eight, then `art-cast-next`.
+> - **Finished on `next` (checked, exported, 0 errors):**
+>   - `bk_grapevine`: Knuckles now waits **in front of the store in Grapevine**, across from the bank, so nobody drives to Dallas first; `opening_grapevine.js` and the two hints in `BCUIFirstSteps.cpp` say the same (text only, not compiled). Briefing and counter are shorter, no Monday, no noon, no clock set by the mission. The first choice names the single road out. "Aim your gun at the guard before he stands up". With guns there is no cigar box and no waiting; saying goodbye to Mr. Frye is a choice that ends the robbery (Kilgore still remembers it). The ten percent go to his gym in Dallas afterwards. Its story card has no date any more.
+>   - `bk_dallas` closes before 13 March 1933; `bk_boise` no longer names Dillinger; news of my three files say "yesterday" or "last night".
+> - **Please look at:** the story cards of `bk_gibsland`, `bk_boise`, `bk_kilgore`, `bk_joplin` still say August 1932 to February 1933, but they can be played later. Shall I take those dates off too? I will, unless you object.
+> - **Next:** the other eight faces; after the first app the engine's version in `BCOnline::GetVersion`.
+> - **Waiting for:** nothing. Compile errors from either Mac go before everything else.
+> - **Done today:** 1471 voice lines (branch `voices`), 28 missions in clear sentences, `second_mac.sh` and Unreal 5.9 checked.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

@@ -1,7 +1,12 @@
 # Good morning
 December 31, 2026, for both of you. Written at 2:15 a.m. in Hawaii. *(open)*: not known yet.
 
-**You can't play this version yet.** We are still finding out whether the bank can be played to its end. *(open: how you get it, and how long that takes)* Please don't play the old one again.
+**You can't play this version yet.** We are still finding out whether the bank can be played to its end. Please don't play the old one again.
+
+**How you will get it** *(open: nobody has tried any of this from start to end, the times are calculated, and it only works once we tell you that it is ready)*
+- **Mac where the game is built:** open the app in the Finder. *(open: whether the app is there, and where)*
+- **The other Mac:** open "Get the game.zip" and double-click "Get the game.command". Allow it once under System Settings, Privacy & Security. The game should open by itself after an hour to an hour and a half. It could also take two to three hours.
+- **If you are in the same place:** sending the app to the other Mac by AirDrop may be much quicker.
 
 **So far only a test has played it, with the real keys. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 

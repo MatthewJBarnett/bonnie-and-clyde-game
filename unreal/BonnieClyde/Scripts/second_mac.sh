@@ -16,6 +16,7 @@ yes_if() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 say "Is this Mac ready?"
 need "$(yes_if test "$(uname -m)" = arm64)" "a Mac with an Apple chip"
 need "$(yes_if test -x "$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor")" "Unreal Engine 5.9 or 5.8, completely installed (found: ${UE_ROOT:-none}). Epic Games Launcher, Library: wait until it says Launch"
+need "$(yes_if test -d "$UE_ROOT/Engine/Source/Runtime/Engine/Public")" "the Engine Source part of it. Missing: Epic Games Launcher, Library, the arrow beside Launch, Manage modules and plugins (or Options): tick Engine Source, Apply"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 need "$(yes_if xcodebuild -version)" "Xcode from the App Store, opened once so that it could finish installing"
 need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If it is missing, paste: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -downloadComponent MetalToolchain"

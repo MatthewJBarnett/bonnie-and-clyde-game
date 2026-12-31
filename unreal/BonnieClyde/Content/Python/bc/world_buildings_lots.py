@@ -235,6 +235,21 @@ CHANGED = {
 }
 # Things without ground of their own in lots.json: the terrain stays as it is, they stand on what is there. id: kind, x, z, yaw (0 looks north), width, depth, town.
 SITES = {
+    # More than eleven hundred wells stood inside the town of Kilgore, between the houses. Clear of every place the missions name.
+    'kilgore_well_01': ('kilgore_well', 925, 740, 0, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_02': ('kilgore_well', 925, 760, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_03': ('kilgore_well', 924, 786, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_04': ('kilgore_well', 911, 808, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_05': ('kilgore_well', 925, 880, 270, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_06': ('kilgore_well', 924, 906, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_07': ('kilgore_well', 1024, 811, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_08': ('kilgore_well', 1004, 874, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_09': ('kilgore_well', 1037, 879, 0, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_10': ('kilgore_well', 996, 738, 0, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_11': ('kilgore_well', 1024, 737, 180, 16.0, 16.0, 'kilgore'),
+    'kilgore_well_12': ('kilgore_well', 1001, 917, 270, 16.0, 16.0, 'kilgore'),
+    'kilgore_flare_01': ('gas_flare', 896, 772, 0, 8.0, 8.0, 'kilgore'), 'kilgore_flare_02': ('gas_flare', 1052, 846, 0, 8.0, 8.0, 'kilgore'),
+    'kilgore_tanks_01': ('oil_yard', 902, 748, 90, 14.0, 10.0, 'kilgore'), 'kilgore_tanks_02': ('oil_yard', 1050, 898, 90, 14.0, 10.0, 'kilgore'),
 }
 
 

@@ -24,14 +24,24 @@ Move over. I'll drive.
 I'll take over now. You watch the left side.
 > follow
 You go first. I'll watch behind us.
+I'm behind you. Keep to the wall.
+All right, you lead. I'll watch the street.
 > hold
 I'll wait in the car with the motor running.
 If you're not back in two minutes, I'm coming in after you.
+All right. I'll stay here and watch the road.
+Don't be long. I don't like standing still.
 > drive
 Get in. There's broken glass on that seat, so be careful.
 Get in and hold on tight. I'm going to drive fast.
+Is everybody in? Shut that door properly.
+I filled her up last night, so we can go a long way.
+I know a back road out of here.
+Let me listen to the motor for a second. All right, she's fine.
 > cover
 Get behind the engine! Bullets go straight through the doors!
+Stay down! I'll tell you when to move!
+Get down and wait until they reload!
 > combat
 Get your heads down! They're shooting at us!
 They've brought rifles! Stay behind something!
@@ -42,8 +52,11 @@ I'm empty! Give me ten seconds!
 Keep shooting while I load!
 > hurt
 They got me in the arm! I can still drive!
+I'm hit! It isn't bad! Keep going!
+They shot me in the leg! I can still walk!
 > down
 I can't get up! Take the car keys and go!
+I'm bleeding badly. Somebody help me up!
 > revive
 I'm not leaving you here. Put your arm round my neck.
 Get up. I'll help you to the car.
@@ -54,6 +67,7 @@ This is a robbery. It's the bank's money, so don't get shot for it.
 Put your hands on the counter. We'll be gone in two minutes.
 > paid
 That will pay for tires and gas. I'm giving some to my mother.
+Split it evenly. Everybody took the same risk.
 > escaped
 They stopped following us at the bridge. We're safe for now.
 I can't hear any cars behind us. We lost them.
@@ -104,13 +118,23 @@ Let me do this. People like talking to me.
 It's my turn. Watch me.
 > follow
 You lead, honey. I'm right behind you.
+I'm coming, honey. Not so fast in these heels!
+All right, where are we going?
 > hold
 I'll wait here and pretend I'm looking in the shop window.
 If the police come, I'll start singing so that you hear me.
+I'll be right here, honey. Please be careful.
+All right, but don't leave me here too long.
 > drive
 Get in, I'm driving! And yes, I know which one's the brake!
+Is there room for my typewriter back there?
+Mind my hat, honey! You're sitting on it!
+Where are we going? No, don't tell me. Surprise me.
+I'll read the map. I'm better at it than you are.
 > cover
 Get down behind this, quick!
+Get your head down, honey!
+Come over here! There's room behind this for two!
 > combat
 There are four of them on the left!
 They're trying to get round behind us!
@@ -120,6 +144,8 @@ I'm scared, but I'm all right! Keep going!
 Wait for me! I'm loading, and my hands are shaking!
 > hurt
 Oh! They shot me! It hurts!
+I'm hit! There's blood on my dress!
+My arm! Oh, it hurts!
 > down
 I've been shot and I can't stand up! Help me!
 Please come here quickly. I don't want to die.
@@ -134,6 +160,7 @@ Would you open the safe for me, please? I know you have the combination.
 Sit down, ma'am, before you faint. We'll be gone in a minute.
 > paid
 Count my share again, please. I like watching you do it.
+That's enough for a hotel with a real bathtub!
 > escaped
 We got away! I've torn my stockings, and I don't even care!
 We lost them! I can't stop laughing. I was so scared.
@@ -182,12 +209,22 @@ I'd like to buy a farm like that one for Blanche and me.
 Let me through. I'm bigger than you.
 > follow
 You go ahead, and I'll be right behind you.
+I'm coming, I'm coming!
+You know the way, so you lead.
 > hold
 I'll wait here. I need to sit down anyway.
+I'll stay here. Shout if you need me.
+Take your time. I'm not going anywhere.
 > drive
 Everybody get in! I'm driving!
+Move over, everybody! I need more room than that!
+Did anybody bring something to eat?
+Is Blanche in? Then we can go.
+Hold on to your hats!
 > cover
 Get behind me! I'll keep them off you!
+Everybody down! Now!
+Stay behind me and keep low!
 > combat
 Come on, boys! I'm over here! Shoot at me!
 I've got this side! You watch the other one!
@@ -197,6 +234,8 @@ Blanche, get down! They're shooting at you!
 I'm out of bullets! Cover me!
 > hurt
 Ow! They got me in the side!
+They hit me! I'm still on my feet!
+That one got my shoulder!
 > down
 I'm shot, and my legs won't hold me up.
 Clyde, get Blanche out of here first! Then come back for me!
@@ -210,6 +249,7 @@ Folks, this is a robbery. Do what my brother says, and you'll be home for supper
 Lie down on the floor, please, sir. You'll be up again in two minutes.
 > paid
 That's more money than I made in a year of honest work.
+I'm buying Blanche something nice with this.
 > escaped
 We lost them! Did you see that policeman drop his whistle?
 Is anybody hurt? No? Then we did all right!
@@ -253,12 +293,22 @@ Could we stop soon? I've been sitting in this car for hours.
 Let me do it, please. I'll be more careful than you were.
 > follow
 I'm coming. Please don't walk so fast.
+All right. Please tell me where we're going.
+I'm right behind you. Don't lose me.
 > hold
 I'll stay here and keep watch. I'll call you if I see the police.
+Please come back quickly. I don't like being alone here.
+All right, I'll wait. Look after Buck.
 > drive
 I'll drive. Buck taught me, and I'm quite good at it.
+Has everybody got their coat?
+Please drive carefully. I felt sick last time.
+Move that gun off the seat, please, so that I can sit down.
+How long will we be driving?
 > cover
 Get down here! Mind the broken glass!
+Get down! Please, get down!
+Stay behind this wall with me!
 > combat
 Oh, Lord, they're shooting at us again!
 There's a man with a rifle on the roof!
@@ -268,6 +318,8 @@ I can't shoot anybody! I'll watch the door for you!
 I need a moment! I can't get the bullets in!
 > hurt
 I've been shot! Buck, I'm bleeding!
+Oh! I've been hit!
+My hand! They shot my hand!
 > down
 There's something in my eyes! I can't see!
 Buck, please help me! I can't get up!
@@ -282,8 +334,10 @@ Please do as they say. I don't want anybody to be hurt.
 I'm so sorry about this. We'll be gone in a few minutes.
 > paid
 I don't like where this money came from, but we need it for food.
+Let's put some of this away, so we can stop doing this.
 > escaped
 Is everybody here? Is anybody hurt?
+Thank God. I thought we were all going to die.
 > civkilled
 That man had a family, and we've killed him. God forgive us.
 Does anybody know what his name was? I want to pray for him.

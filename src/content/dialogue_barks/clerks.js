@@ -3,19 +3,37 @@ import {barks} from './_kit.js';
 export default barks(`
 @clerk
 > greet
-Good morning. What would you like?
-Come in, and please shut the door. The dust gets in.
-Have a look around. Ask me if you need anything.
-Good day. If you can't see what you want, I may have it in the back.
+Good day. What would you like?
+Come in. Have a look around, and ask me if you need anything.
+If you can't see what you want, I may have it in the back.
+Hello. I'll be with you in a minute.
+Hello. How can I help you today?
+Come in. You're my first customer this hour.
+Take your time. I'm not busy.
+Is there anything special you're looking for?
+Hello. Are you paying cash, or shall I write it down?
+Hello. Tell me if you can't reach something.
+The prices are on the labels. Ask me if you can't read them.
+Come in, please. It's nice to have a customer.
 > greet_night
-We're closed. Well, all right, come in. What do you need?
-You're my last customer tonight. What can I get you?
+Good evening. What can I get you?
+Come in. I'm open a little longer tonight.
+You may be my last customer today. What do you need?
+Good evening. I'm nearly finished here, but come in.
+Good evening. You're out late.
+I didn't expect anybody else tonight. Come in.
 > greet_warm
-You can have it for free. You've been good to people here.
-I put something aside for you. Don't tell anybody that you got it here.
+You can have it for half price today. Don't tell anybody.
+I'm glad you've come in. Take whatever you need, and pay me later.
+You're always welcome in here.
+If the police come in, there's a door at the back.
 > greet_cold
 I'll sell you what you need, but then I want you to leave.
 We've been robbed before, so I keep my hand next to the alarm bell.
+Buy something or leave, please.
+I don't want any trouble in here.
+I'm watching you, so don't put anything in your pocket.
+Keep your hands out of your coat, please.
 > browse
 That's the last one we have.
 That used to cost a dollar. I'll sell it for less.
@@ -39,9 +57,18 @@ Don't shout at the man in the back, please. He's deaf, so he can't hear you.
 Take the money, but please leave the account book! It shows who owes me!
 There's only eleven dollars in the till. That's all we've made today.
 I'm trying to open it! The drawer's stuck!
+Please don't hurt me! It's in the drawer!
+Take it all! I won't try to stop you!
+I'm opening it! Please point that gun somewhere else!
+I only work here! It isn't my money!
+My hands are shaking! Give me a second!
+There isn't any more! That's everything!
 > robbed
 They took everything in the till! Call the police!
 That's the third time we've been robbed since spring.
+Why did you have to rob us? We're poor too.
+I'll have to pay for this out of my own wages.
+We'll have to close the store if this happens again.
 > robbed_again
 You again! I only just replaced the window you broke last time!
 You've robbed this store before! I remember your face!
@@ -59,46 +86,81 @@ I think this is stolen, but I'll give you eight dollars for it.
 Good morning. Are you here to make a deposit?
 The manager will be with you in a moment. Please take a seat.
 This window's closed. Please go to the next one.
+Good day. Do you have an account with us?
+Do you want to put money in, or take some out?
+Please wait your turn. There's a line.
+Please fill in this form first.
+You'll have to see the manager about a loan.
 > plead place_type:bank
 I can't open it! The vault has a time lock!
 Please don't touch the bottom drawer! That sets off the alarm!
 > greet place_type:store
 We have fresh bread today, and canned beans for a nickel.
-There's a story about you in today's newspaper. It's there on the counter.
+Flour's cheaper this week, if you buy a big sack.
+The milk's fresh. It came in this morning.
 > greet place_type:cafe
 Sit anywhere you like. I'll bring you a menu.
 Would you like some coffee? I've just made it.
 We have apple pie today. The peach is all gone.
+Sit down. The special today is meat loaf, for a quarter.
+Hello. Is it only you, or are you waiting for somebody?
+We've run out of ham, but I can make you eggs.
+The coffee's a nickel, and I'll fill your cup again for free.
+Do you want your pie warm?
 > sale place_type:cafe
 You gave me a dollar, and it was only forty cents. Is the rest for me? Thank you!
 > greet place_type:hotel
 Good evening. What name should I write down?
 A room's a dollar fifty. With a bath, it's two dollars.
 Would you both sign the book, please?
+Good day. Do you want a room?
+How many nights will you be staying?
+The bathroom's at the end of the hall.
+Breakfast's from seven to nine.
 > greet place_type:motel
-You can lock the garage from the inside, if you don't want people to see your car.
-You always pay me in small coins. Where do you get them all?
+You can lock the garage from the inside, if you want to.
+Good day. A cabin's a dollar a night.
+There's hot water until ten.
+The cabin at the end is the quietest.
 > greet place_type:garage
-What happened to your car? It looks like you drove through a hedge.
-I can fix the glass and the fender. Those look like bullet holes.
+What can I do for you? Is something wrong with your car?
+Hello. Do you need gas?
+I can check your tires and oil while you wait.
+I'm working on another car, but I can look at yours after that.
 > greet place_type:gunsmith
-What do you need the gun for? Are you hunting rabbits, or something bigger?
+Are you hunting rabbits, or something bigger?
+Hello. Please don't touch the guns until I've checked that they're empty.
+Do you need a gun, or only shells?
+I clean guns too, if you've brought one with you.
 > greet place_type:doctor
-You say you fell on a nail, but this looks like a bullet wound.
+Good day. What's wrong with you?
+Sit down, please. Where does it hurt?
 Go through the curtain and lie down. I'll be with you in a minute.
+How long have you felt ill?
 > greet place_type:clothing
 Do you need a new outfit? I can make you look like a different person.
 What size do you wear? I can alter anything by tomorrow.
+Would you like to try something on? There's a mirror at the back.
+We have good work shoes for two dollars.
 > greet place_type:fence
 Shut the door behind you. Now show me what you want to sell.
 This watch has a name on the back, so I can't pay you full price.
+I don't ask where things come from. What have you got?
+I pay in cash, but I don't pay much.
 > greet place_type:speakeasy
-Would you like tea, or the other kind of tea? The other kind's whiskey.
+Come in, and close the door quickly. What are you drinking?
+Hello. Who told you about this place?
+If somebody asks, you were only drinking tea here.
+There's music later tonight, if you want to stay.
 > greet place_type:theatre
 One ticket's a dime. The movie starts in five minutes.
-There's a story about you in the newsreel. You might want to come in late.
+Would you like to sit upstairs or downstairs?
+The main movie hasn't started yet. The newsreel's on now.
+Please take your hat off, so the people behind you can see.
 > greet place_type:train_station
 Where would you like to go? The next train leaves for Fort Worth.
+Do you want a single ticket, or a return?
+The next train's twenty minutes late.
 > sale place_type:clothing
 Hold still, please. I'll cut the jacket wider on that side, so your gun doesn't show.
 > greet town:boise_city
@@ -110,16 +172,39 @@ Are you paying with money? Most miners only have company scrip.
 > dust
 Cover the food, quickly! The dust's coming in!
 You should wait in here until the storm's over.
+I have to wipe the counter every ten minutes in this dust.
+Shut the door, please! The dust's coming in!
 > rain
 You're soaking wet. I'll put your shopping in a dry sack.
+Come in out of the rain. You can leave your umbrella by the door.
+Hardly anybody comes in when it rains.
 > heat
 I have one cold Coca-Cola left. Would you like it?
+I have the fan on, but it doesn't help much in this heat.
+The butter's melting. I have to sell it today.
 > cold
 Come and stand by the stove. It's freezing outside.
+Shut the door, please. I'm trying to keep the store warm.
+We're selling a lot of blankets this week.
 > gossip
-The newspaper says that you were seen in Kansas.
 The bank wants its loan back, but my customers can't pay me what they owe.
 A man came in asking about a couple in a grey car. I think he was a policeman.
+The rent's gone up, and I have fewer customers every month.
+People used to buy a pound of coffee. Now they buy a quarter of a pound.
+I had a boy working here, but I can't afford to pay him now.
+A man tried to pay me with a false dollar bill this morning.
+Half the town owes me money, and I know they can't pay.
 > bye
 Thank you. Please come again.
+Goodbye. Come back soon.
+Goodbye, and thank you for coming in.
+Is that everything? Goodbye, then.
+> greet time:morning
+Good morning. I've just opened.
+Good morning. What can I get you?
+> storm
+Stay in here until the lightning stops.
+If the lights go out, I have candles.
+> fog
+I haven't had many customers today, because of the fog.
 `);

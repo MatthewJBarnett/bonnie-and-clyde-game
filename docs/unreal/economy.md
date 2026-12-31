@@ -26,6 +26,17 @@ Everything happens on the server in one call: checked completely, then done comp
 7. **Money** goes into sacks in banks and wherever a safe holds more than one load; small tills are divided on the spot.
 8. **Away**: everybody 90 m from the door, or four minutes outside. `BC.Event.Robbery.Done` (Amount = cents). Share out at a hideout or where nobody hunts you. The hidden car halves the heat once.
 
+## Two to six friends at a robbery
+`src/content/shops/posts.js`, `BCRobberyTasks.cpp`. Every bank has it, also in missions. Alone nothing of it happens: tasks count players near the door, not companions.
+- **Where somebody stands is what they do**: street, car, door, safe, people, or a customer whom nobody has seen with a gun. After three seconds one line says so, at most two in a robbery. The task at the top of the screen follows the place too.
+- **Tasks** come one after the other (two at once from five players), each once: a guest or a policeman who walks to the door, the telephone, somebody in the room. The prompt is on that person or thing, with a mark. For guests and policemen the gun has to be away.
+- **Door**: closing it works in banks now. Guests then turn round, and nobody runs out.
+- **Car**: 15 s at the wheel, or "Get the car ready to leave", gives 25 s with 20% more power. The horn is heard inside and shows the time until the police come.
+- **Customer**: "Stay calm" quiets everybody within 6 m, and the police do not learn of a friend who never showed a gun or a mask.
+- **Share**: whoever waits within 60 m of the door for 4 s has a part. Before, only those who had been inside or carried a sack were paid.
+- **Two cars in a chase**: friends more than 220 m apart share one response instead of getting one each (`FBCLawDirector::Staff`). The horn of a driver whom the police see draws them for 14 s (`LuredUntil`).
+- A new task: one row. A task for one bank only: its id in `places`.
+
 ## For other modules
 - `PrepareRobbery(Place, MinCents, bInDrawers, Till)` for a mission, also while it runs; `ResetRobbery(Place)` when a mission starts again; `StartRobbery` to begin at once; `GetRobberies()` for the state.
 - `GiveItem`, `TakeItem`, `CountItem` understand items, clothes, cartridges and guns. `ClaimStaff(Place)` keeps the automatic clerks out.

@@ -1,8 +1,10 @@
 """The bones under the face, for men and women: a full skull instead of a cone, and the planes that catch the light. Works on the base body before scaling (decimetres, Y up, Z forward), called from big_head in cast.py.
-Strength per person in looks.py: bones=dict(dome=1., wide=1., temple=1.). dome: how far the skull is filled out; wide: its greatest width against the measured one."""
+Strength per person in looks.py: bones=dict(dome=1., wide=1., temple=1.). dome: how far the skull is filled out; wide: its greatest width against the measured one.
+cheek, hollow, jaw, brow: how strongly cheekbone, hollow, corner of the jaw and ridge of the brow stand out; taper: how much narrower the face gets towards the chin (.1 is a tenth, below 0 wider)."""
 import json, os, numpy as np, base
 from figure import ss
 A = np.array
+WOMAN = dict(cheek=.6, hollow=.35, jaw=.0, brow=.0)  # the ordinary measure for women, softer than 1
 _ear = None
 def frame(co):
     """where eye, ear, mouth and the top of the skull are"""
@@ -24,6 +26,19 @@ def skull(co, B):
     c[:, 2] += (.026 * plane) * t * k * front; c[:, 0] -= np.sign(c[:, 0]) * .030 * hollow * t * k * ss(f.ear[2] + .20 * k, f.ear[2] + .45 * k, c[:, 2]) * near
     return c
 
+def planes(co, B):
+    """cheekbone, hollow and corner of the jaw as three planes, and the ridge of the brow. Placed by the angle round the head (0 in front, 90 at the ear) and the height between eye and mouth"""
+    f = frame(co); c = co.copy(); k = f.k; w = lambda n, d=1.: B.get(n, d); m = (f.eye[1] - f.mouth) / k; h = (c[:, 1] - f.eye[1]) / k; x = np.abs(c[:, 0]) / k; dz = (c[:, 2] - f.ear[2]) / k; near = (np.abs(c[:, 0]) < 1.3) & (c[:, 1] > f.mouth - 1.2 * k); a = np.degrees(np.arctan2(x, dz)); R = .78; q = np.stack([np.radians(a) * R, h], 1)
+    def line(pts, wide):  # soft band along a line through (angle, height in parts of eye to mouth)
+        P = A([(np.radians(u) * R, v * m) for u, v in pts]); d = np.full(len(q), 9.)
+        for i in range(len(P) - 1): e = P[i + 1] - P[i]; t = np.clip((q - P[i]) @ e / (e @ e), 0, 1); d = np.minimum(d, np.linalg.norm(q - P[i] - t[:, None] * e, axis=1))
+        return np.exp(-(d / wide) ** 2)
+    out = .034 * w('cheek') * line([(37, -.44), (54, -.40), (76, -.22)], .088) - .040 * w('hollow') * line([(40, -.98), (54, -.88), (68, -.74)], .125) + .040 * w('jaw') * line([(80, -1.02), (74, -1.26)], .115) + .014 * w('jaw') * line([(74, -1.26), (46, -1.58), (28, -1.72)], .075)
+    out *= ss(100, 88, a) * near; r = np.maximum(np.hypot(x, dz), .1); c[:, 0] += np.sign(c[:, 0]) * out * k * x / r; c[:, 2] += out * k * dz / r
+    front = near * ss(.30, .55, dz); top = .185 + .02 * np.sin(np.clip(x / .5, 0, 1) * np.pi); ridge = np.exp(-((h - top) / .062) ** 2) * ss(.60, .44, x) * (1 - .45 * np.exp(-(x / .07) ** 2)); dip = np.exp(-((h - .36) / .09) ** 2) * ss(.55, .40, x); c[:, 2] += (.026 * ridge - .012 * dip) * w('brow') * k * front
+    t = w('taper', 0.); g = 1 - t * ss(-.45 * m, -1.45 * m, h) * ss(.20, .48, x) * ss(-.12, .10, dz); c[:, 0] = np.where(near, c[:, 0] * g, c[:, 0])  # from the cheekbones to the chin
+    return c
+
 def shape(co, B=None):
-    """all of it. B: 'bones' of the person in looks.py; {} for the ordinary measure, None too"""
-    B = B or {}; return skull(co, B)
+    """all of it. B: 'bones' of the person in looks.py; None is the ordinary measure"""
+    B = B or {}; return planes(skull(co, B), B)

@@ -168,7 +168,7 @@ WEARS = {'clyde': 'shoes trousers jacket shirt tie waistcoat', 'buck': 'shoes tr
 def big_head(K, by=.045):
     """a slightly larger head than the average of the base: under a hat and above padded shoulders heads look small"""
     def edit(co):
-        rig = __import__('json').load(open(os.path.join(base.data_dir(), 'rigs', 'default.mhskel'))); j = lambda n: co[rig['joints'][rig['bones'][n]['head']]].mean(0); a, h = j('neck02'), j('head'); k = ss(a[1], h[1] + .15, co[:, 1]) * (np.abs(co[:, 0]) < 1.6); import bones; return bones.shape(co + (co - (a + h) / 2) * (by * k)[:, None], K.get('bones'))
+        rig = __import__('json').load(open(os.path.join(base.data_dir(), 'rigs', 'default.mhskel'))); j = lambda n: co[rig['joints'][rig['bones'][n]['head']]].mean(0); a, h = j('neck02'), j('head'); k = ss(a[1], h[1] + .15, co[:, 1]) * (np.abs(co[:, 0]) < 1.6); import bones; return bones.shape(co + (co - (a + h) / 2) * (by * k)[:, None], {**(bones.WOMAN if K['build'].get('sex') == 'female' else {}), **(K.get('bones') or {})})
     return edit
 
 def make(who, final=False):

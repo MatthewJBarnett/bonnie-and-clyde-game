@@ -1,5 +1,6 @@
 // ABCVehicle: getting in and out, keys and wires.
 #include "BCVehicle.h"
+#include "BCFall.h"
 
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
@@ -426,6 +427,7 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		{
 			// Out through the near door, past the thief who stands there, and down on the road.
 			Puller = Pawn;
+			JackedAt = GetWorld()->GetTimeSeconds();
 			TryExit(Victim, true);
 			Puller = nullptr;
 			if (IBCAIPerson* Driver = Cast<IBCAIPerson>(Victim); Driver && Driver->IsAliveAndUp())
@@ -542,13 +544,13 @@ void ABCVehicle::OwnerSees(APawn* Thief) const
 {
 	// A car at the curb belongs to somebody in the street: the nearest who sees it calls out. Nobody near, and nobody knows.
 	IBCAIService* People = GetGameTimeSinceCreation() > 0.f ? IBCAIService::Get(this) : nullptr;
-	if (!People || OwnerKind != TEXT("civilian") || GetVelocity().SizeSquared() > FMath::Square(100.0))
+	if (!People || OwnerKind != TEXT("civilian") || GetWorld()->GetTimeSeconds() - JackedAt < 5.0 || GetVelocity().SizeSquared() > FMath::Square(100.0))
 	{
 		return;
 	}
 	TArray<AActor*> Seen;
 	People->GetWitnesses(GetActorLocation(), 2000.f, Thief, Seen);
-	IBCAIPerson* Owner = nullptr;
+	IBCAIPerson* Whose = nullptr;
 	double Best = TNumericLimits<double>::Max();
 	for (AActor* One : Seen)
 	{
@@ -558,22 +560,22 @@ void ABCVehicle::OwnerSees(APawn* Thief) const
 		if (Person && Away < Best && Person->GetAIRole() == EBCAIRole::Civilian && Person->IsAliveAndUp() && Doing != EBCAIBehavior::Flee && Doing != EBCAIBehavior::Phone && Doing != EBCAIBehavior::Cower && Doing != EBCAIBehavior::Surrender)
 		{
 			Best = Away;
-			Owner = Person;
+			Whose = Person;
 		}
 	}
-	if (!Owner)
+	if (!Whose)
 	{
 		return;
 	}
-	Owner->Say(TEXT("Hey! That's my car!"));
-	FBCAIStimulus Look;
-	Look.Type = EBCAIStimulus::Crime;
-	Look.Crime = TEXT("car_theft");
-	Look.Position = GetActorLocation();
-	Look.Severity = 0.3f;
-	Look.Radius = 2000.f;
-	Look.Source = Thief;
-	People->ReportStimulus(Look);
+	Whose->Say(TEXT("Hey! That's my car!"));
+	FBCAIStimulus Alarm;
+	Alarm.Type = EBCAIStimulus::Crime;
+	Alarm.Crime = TEXT("car_theft");
+	Alarm.Position = GetActorLocation();
+	Alarm.Severity = 0.3f;
+	Alarm.Radius = 2000.f;
+	Alarm.Source = Thief;
+	People->ReportStimulus(Alarm);
 }
 
 bool ABCVehicle::IsDark() const

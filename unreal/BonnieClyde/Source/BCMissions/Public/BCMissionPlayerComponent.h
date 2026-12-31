@@ -34,6 +34,8 @@ public:
 	UFUNCTION(Server, Reliable) void ServerCollect(int32 Index);
 	/** Opens the briefing of a person this player talked to. */
 	UFUNCTION(Client, Reliable) void ClientOffer(FName MissionId);
+	/** The small game begins without a scene: where and when, over the street. */
+	UFUNCTION(Client, Reliable) void ClientTownTitle();
 
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;

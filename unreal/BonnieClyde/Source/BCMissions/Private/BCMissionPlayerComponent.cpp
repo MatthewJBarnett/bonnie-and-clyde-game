@@ -5,6 +5,7 @@
 #include "BCMissionsComponent.h"
 #include "BCMissionWorld.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCUIInterface.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
@@ -237,6 +238,14 @@ void UBCMissionPlayerComponent::ServerCollect_Implementation(int32 Index)
 	if (Allow())
 	{
 		GetMissions()->Collect(GetPlayer(), Index);
+	}
+}
+
+void UBCMissionPlayerComponent::ClientTownTitle_Implementation()
+{
+	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetOwner()))
+	{
+		UI->ShowTitleCard(TEXT("GRAPEVINE, TEXAS 1933"), FString(), 4.f);
 	}
 }
 

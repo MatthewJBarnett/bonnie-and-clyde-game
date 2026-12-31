@@ -96,7 +96,7 @@ class Game:
         self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False, Sight='Nothing', WeaponNamed=0.,
                      bReloading=False, Clip=6, Reserve=30, Spread=1.2, Suppression=0., VerticalFov=50., bInCar=False, bDriving=False,
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
-                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=True, bNewsShown=True, bPlaceShown=False, bKeysShown=True, bAllKeys=False, Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
+                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., Saving=0., Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
                      ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
         self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
@@ -208,19 +208,12 @@ def with_map(g):
     mark = lambda i, kind, at, label, **k: S(Id=i, Kind=kind, Position=point(at), Radius=k.get('radius', 0.), Label=label, bInWorld=False, bEdge=k.get('edge', False), Actor=None, Card=k.get('card') or S(Title='', bStory=False, Giver='', Where='', About='', Length='', Pay='', How='', WhyNot=''))
     card = S(Title='The Outlaw Hour', bStory=False, Giver='Hattie Bloom', Where='at the radio store in Main Street', About='Bring her a record that nobody else in Texas can play on the air.', Length='about 10 minutes', Pay='$60', How='Walk up to Hattie Bloom and press {Interact}.', WhyNot='')
     g.hud.Markers = Arr([mark('run_1', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('story', 'mission_story', (-760, 20), 'Bonnie Parker'), mark('job', 'mission_side', (-640, 90), 'Hattie Bloom', card=card)])
-    strip = lambda side, icon, size=26., c=None: S(Side=side, Icon=icon, Size=size, Colour=c or Colour(1, 1, 1))
-    g.hud.Strip = Arr([strip(130, 'i_partner', 22., Colour(.10, .36, .62)), strip(-52, 'i_job_story', 30.), strip(64, 'i_job_side'), strip(14, 'i_goal', 32.)])
-    for m in g.hud.Strip:
-        m.bGoal = m.Icon == 'i_goal'
     shops = json.load(open(f'{DATA}/buildings.json'))
     signs = dict(re.findall(r'\{ TEXT\("(\w+)"\), TEXT\("(i_\w+)"\) \}', open(UI + '/BCUISubsystem.cpp').read()))
     g.hud.Shops = Arr([S(Place=V(b['x'], b['y'], b['z']), Icon=signs[b['use']], Name=b['name']) for b in shops if b.get('enter') and not b.get('loc') and b['use'] in signs and 'grapevine' in b['id']])
     who = lambda kind, at: S(Kind=kind, Actor=S(Get=lambda: S(GetActorLocation=lambda: point(at)), IsValid=lambda: True))
     g.hud.Blips = Arr([who('Enemy', (-735, 30)), who('Police', (-690, 40)), who('Police', (-680, 75)), who('Friend', (-742, 70))])
-    ring = lambda up: Arr([V(470 + math.sin(i * math.tau / 28) * 46, 505 - up + math.cos(i * math.tau / 28) * 11) for i in range(29)])
-    g.hud.Ring, g.hud.RingTop = ring(0), ring(26)
-    g.hud.StripWords, g.hud.GoalOf = '40 yd', 0
-    g.hud.Signs = Arr([S(Screen=V(470, 300), bEdge=False, Angle=0., Icon='i_goal', Text='', Sub='40 yd', Colour=Colour(1, 1, 1), Alpha=1., Bar=-1., Goal=0)])
+    g.hud.GoalOf, g.hud.bWay, g.hud.Way3 = 0, True, point((-715, 43))
 
 
 # ---------------------------------------------------------------- what is drawn: (page or None for the instruments, preparation, picture behind)
@@ -265,14 +258,6 @@ def wanted(g):
     g.toasts = Arr([S(Text="Dispatcher: Two people with guns at the bank in Grapevine. A dark Ford V8.", Tone='Law', Icon='police', Key='', Age=1., Life=6., Waited=0., bShown=True)])
     h.Prompts = Arr([prompt('Interact', 'Get in', detail='1932 Ford V8 Sedan')])
     h.PromptName = ''
-
-
-def all_keys(g):
-    first(g)
-    h = g.hud
-    h.bAllKeys, h.LineAge = True, 2.
-    rows = (('Walk', 'W A S D'), ('Look around', 'Mouse'), ('Talk, doors, take, use, get in', 'E'), ('Run', 'Shift'), ('Jump', 'Space'), ('Crouch', 'C'), ('Take your gun out, put it away', '1'), ('Map', 'M'), ('Menu, settings', 'Esc'), ('Close', 'H'))
-    h.KeyLines = Arr([S(What=a, Keys=Arr(b.split())) for a, b in rows])
 
 
 def first(g):
@@ -369,11 +354,56 @@ def epilogue(g):
     g.services['IBCRippleInterface'] = S(GetEpilogue=lambda out: out.extend([r['line'] for r in bucket('ripples') if r.get('record') == 'return' and r.get('line')][:5]))
 
 
+# ---- the instruments, for the sheet hud_now.jpg (hud_sheet.py)
+OLD = '/home/user/bonnie-and-clyde-game/docs/unreal/shots/'
+STREET, BANK, FIELD, NIGHT = (next((p for p in (ROOT + '/docs/unreal/shots/' + n, OLD + n) if os.path.exists(p)), BACK) for n in ('app1_street_noon.jpg', 'app1_bank_inside.jpg', 'app2_field_road.jpg', 'app2_street_night.jpg'))
+
+
+def scene(line='', at=None, far='', route=((-716, 60), (-690, 62), (-662, 20)), side=14., edge=None, yaw=20., **k):
+    def prepare(g):
+        g.read_map()
+        h = g.hud
+        h.ViewYaw = yaw
+        h.Line, h.LineAge, h.bLineShown = line, 2., bool(line)
+        strip = lambda side, icon, size, c, goal=False: S(Side=side, Icon=icon, Size=size, Colour=c, bGoal=goal)
+        if at or edge:
+            h.bWay, h.Way3, h.Route = True, point(route[-1]), Arr(V(*p) for p in route)
+            h.Strip.append(strip(side, 'i_goal', 28., Colour(1, 1, 1), True))
+            h.Signs = Arr([S(Screen=V(*(at or edge[0])), bEdge=bool(edge), Angle=edge[1] if edge else 0., Icon='i_way', Text='', Sub=far, Colour=Colour(1, 1, 1), Alpha=1., Bar=-1., Goal=0)])
+        for name, value in k.items():
+            if name == 'police':
+                h.Blips = Arr(S(Kind='Police', Actor=S(Get=lambda p=p: S(GetActorLocation=lambda: point(p)), IsValid=lambda: True)) for p in value)
+                h.Strip.append(strip(70, 'i_police', 24., Colour(.85, .04, .03)))
+            elif name == 'talk':
+                g.subtitles = Arr([value])
+            elif name == 'friend':
+                h.Crew.append(g.friend)
+                g.friend.Place = point((-735, 44))
+                h.Signs.append(S(Screen=V(*value), bEdge=False, Angle=0., Icon='', Text='Walter', Sub='', Colour=Colour(.06, .30, .85), Alpha=1., Bar=-1., Goal=-1))
+            else:
+                setattr(h, name, value)
+    return prepare
+
+
+button = lambda words, at, **k: dict(Prompts=Arr([prompt('Interact', words, **k)]), bPromptAt=True, PromptScreen=V(*at))
+SCENES = {
+    'hud_walk': (scene('Go to the *bank*.', at=(845, 262), far='120 yd'), STREET),
+    'hud_talk': (scene(at=(845, 262), far='20 yd', talk=S(Speaker='', Text="Ruth! I've been waiting for you. That bank has one guard.", Actor=S(IsValid=lambda: True), Side=0., Left=3., bAmbient=False), **button('Talk', (640, 400))), STREET),
+    'hud_gun': (scene('Take the *money*.', at=(420, 330), bHolstered=False, **button('Take money', (640, 420), hold=True)), BANK),
+    'hud_drive': (scene('Drive to the *hideout*.', edge=((1210, 400), 90.), far='1.2 mi', side=130., bInCar=True, bDriving=True, bHintShown=True, Hint='Hold [Space] to brake hard.', HintAge=1., HintLife=5.), FIELD),
+    'hud_wanted': (scene('Lose the *police*.', police=((-735, 30), (-690, 78)), Heat=2.4, Hunt=1, Health=.55, bInCar=True), FIELD),
+    'hud_money': (scene(MoneyShown=2., MoneyChange=2000, Money=3200), STREET),
+    'hud_friend': (scene('Meet *Walter*.', at=(700, 300), far='30 yd', friend=(560, 350)), STREET),
+    'hud_night': (scene('Get back in the *car*.', at=(700, 330), far='15 yd', bHolstered=False, Clip=0), NIGHT),
+    'hud_dead': (scene(Condition='Dead', Health=0.), STREET)}
+
+
 # What a page looks like after somebody did something on it: its own variables, before it is built once more
 LATER = {'pause_more': {'bMore': True}, 'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
 PAGES = {
+    **{k: (None, *v) for k, v in SCENES.items()},
     'title': ('Title', title, BACK), 'how': ('Title', how, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
-    'all_keys': (None, all_keys, BACK), 'pause_more': ('Pause', pause, BACK), 'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
+    'pause_more': ('Pause', pause, BACK), 'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
     'about': ('About', title, BACK), 'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
     'result': ('Result', result, BACK), 'failed': ('Result', lambda g: result(g, True), BACK), 'offer': ('Briefing', offer, BACK), 'epilogue': ('Epilogue', epilogue, BACK), 'truth': ('Epilogue', epilogue, BACK)}
 

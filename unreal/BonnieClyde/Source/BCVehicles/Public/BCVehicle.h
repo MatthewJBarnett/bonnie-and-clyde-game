@@ -240,6 +240,8 @@ private:
 	void OwnerSees(APawn* Thief) const;
 	/** While somebody is pulled out: who pulls. */
 	APawn* Puller = nullptr;
+	/** World time: when a driver was last pulled out. */
+	double JackedAt = -100.0;
 	float ServerNow() const;
 	static float StyleMod(const APawn* Pawn, FName Key);
 

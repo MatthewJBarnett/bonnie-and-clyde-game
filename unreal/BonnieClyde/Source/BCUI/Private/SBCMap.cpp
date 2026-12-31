@@ -214,7 +214,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	if (bSmall)
 	{
 		// Quiet and darker, so that the yellow line and the marks are what one sees.
-		P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.055f, 0.050f, 0.045f, 0.42f));
+		P.Box(FVector2f::ZeroVector, Size, FLinearColor(0.055f, 0.052f, 0.050f, 0.50f));
 	}
 
 	// What the page shows, in map metres
@@ -568,7 +568,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		{
 			continue;
 		}
-		if (Blip.Kind == FBCBlip::EKind::Police)
+		if (Blip.Kind == FBCBlip::EKind::Police && !bSmall)
 		{
 			P.Image(Brush(TEXT("i_police")), At - FVector2f(11.f, 11.f), FVector2f(22.f, 22.f), FLinearColor(1.f, 1.f, 1.f));
 			P.Image(Brush(TEXT("i_police")), At - FVector2f(9.f, 9.f), FVector2f(18.f, 18.f), PoliceBlink(bRed));
@@ -576,7 +576,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		}
 		P.Arc(At, 4.f, 0.f, 360.f, FLinearColor(0.02f, 0.015f, 0.01f), 9.f);
 		++P.Layer;
-		P.Arc(At, 2.8f, 0.f, 360.f, Blip.Kind == FBCBlip::EKind::Enemy ? EnemyRed : FriendBlue, 6.f);
+		P.Arc(At, 2.8f, 0.f, 360.f, Blip.Kind == FBCBlip::EKind::Friend ? FriendBlue : EnemyRed, 6.f);
 		++P.Layer;
 	}
 
@@ -636,8 +636,9 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		// North
 		const float Angle = FMath::DegreesToRadians(-Turn);
 		const FVector2f Way(FMath::Sin(Angle), -FMath::Cos(Angle));
-		const float Most = FMath::Max(FMath::Abs(Way.X), FMath::Abs(Way.Y));
-		const FVector2f North = Size * 0.5f + Way * ((Size.X * 0.5f - 11.f) / Most);
+		// On the edge of the map, on whichever side is reached first.
+		const float Most = FMath::Max(FMath::Abs(Way.X) / (Size.X * 0.5f - 13.f), FMath::Abs(Way.Y) / (Size.Y * 0.5f - 13.f));
+		const FVector2f North = Size * 0.5f + Way / Most;
 		P.Text(TEXT("N"), North - FVector2f(0.f, 10.f), Font(EFace::Bold, 14.f), Cream, 0.5f, true);
 	}
 	else

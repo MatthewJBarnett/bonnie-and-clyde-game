@@ -1563,6 +1563,10 @@ def joinery(o, name, x, y, z, yaw, size, layer, collision):
             for sy in (-1, 1):
                 cx, cy = sx * (d / 2 - 0.05), sy * (w / 2 - 0.05)
                 put('darkwood', cx - leg / 2, cy - leg / 2, 0, cx + leg / 2, cy + leg / 2, h - 0.12)
+    elif name == 'cartons':
+        for i in range(2):
+            off = 0.012 * math.sin(x * 9.1 + y * 5.3 + i * 2)
+            put('curtain', -d / 2, -w / 2 + off, i * h / 2, d / 2, w / 2 + off, i * h / 2 + h / 2 - 0.003, ('8a7452', '6e5a44', '9a8a70', '5c4a3c', '7c6a5c')[int(abs(x * 31 + y * 17) + i) % 5])
     elif name == 'shelf_wall':
         put('darkwood', -d / 2, -w / 2, h - 0.03, d / 2, w / 2, h)
         for s in (-1, 1):

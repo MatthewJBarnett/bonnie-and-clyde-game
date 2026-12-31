@@ -38,6 +38,9 @@ ITEMS = {
     'tire_rack': (2.0, 0.75, 0.97, 1), 'gas_welder': (0.74, 0.55, 1.46, 1), 'oil_cabinet': (0.56, 0.5, 1.27, 1), 'tool_wall': (1.62, 0.09, 0.9, 0), 'clutter_workbench': (1.52, 0.85, 0.34, 0), 'milk_can': (0.42, 0.34, 0.63, 1), 'grindstone': (0.55, 0.74, 0.93, 1),
     'sack_flour': (0.5, 0.8, 0.23, 1), 'crate_small': (0.55, 0.34, 0.28, 0), 'crate_large': (1.15, 0.82, 0.82, 1), 'clock_mantel': (0.4, 0.13, 0.23, 0), 'radio_cathedral': (0.43, 0.36, 0.49, 0), 'sofa_leather': (1.93, 0.93, 0.92, 1), 'desk_mahogany': (1.88, 1.0, 0.78, 1),
     'paper_tirechart': (0.42, 0.02, 0.59, 0), 'picture_diploma': (0.43, 0.02, 0.34, 0), 'walking_plow': (0.63, 2.4, 0.9, 1), 'newspapers': (0.74, 0.5, 0.17, 0), 'clutter_dresser': (0.7, 0.39, 0.17, 0), 'chair_ladder': (0.47, 0.46, 1.06, 0), 'phonograph_horn': (0.57, 0.67, 0.91, 0),
+    # what lies on the shelves
+    'cartons': (0.32, 0.18, 0.22, 0), 'good_bottle_oil': (0.09, 0.09, 0.33, 0), 'good_box_shells': (0.11, 0.07, 0.07, 0), 'good_jar_mason': (0.09, 0.09, 0.17, 0), 'lantern_barn': (0.21, 0.18, 0.34, 0), 'good_lunch_pail': (0.25, 0.16, 0.21, 0),
+    'good_box_soap': (0.15, 0.06, 0.21, 0), 'good_box_starch': (0.11, 0.05, 0.17, 0), 'suitcase': (0.65, 0.23, 0.48, 0), 'good_box_match': (0.13, 0.07, 0.07, 0),
     # public
     'pew': (2.25, 0.67, 0.95, 1), 'pulpit': (1.04, 0.95, 1.24, 1), 'altar_table': (1.52, 0.66, 1.28, 1), 'judge_bench': (2.6, 1.1, 1.6, 1), 'witness_stand': (1.1, 1.1, 1.1, 1), 'jury_box': (3.2, 1.6, 1.0, 1), 'rail_low': (2.0, 0.12, 0.85, 1),
     'theatre_seats': (2.19, 0.63, 0.97, 1), 'movie_screen': (6.0, 0.2, 3.6, 1), 'projector': (0.51, 0.92, 1.85, 1), 'ticket_window': (1.5, 0.8, 2.2, 1), 'waiting_bench': (1.82, 0.6, 0.94, 1), 'departures_board': (2.2, 0.15, 1.4, 0),
@@ -1238,6 +1241,30 @@ TRADE = {
 BEDS = {'bed_double', 'bed_single', 'cot', 'cell_bunk', 'bunk_double', 'mattress_floor', 'hospital_bed', 'operating_table', 'massage_table'}
 
 
+# The model for tools, cloth and shoes is a shelf without anything on it. What lies there, by trade; the first is the most frequent.
+ON_SHELVES = {'hardware': ['cartons', 'good_bottle_oil', 'lantern_barn', 'good_jar_mason', 'good_box_shells', 'good_lunch_pail'], 'parts': ['good_bottle_oil', 'cartons', 'good_bottle_oil', 'good_jar_mason'], 'feed': ['cartons', 'good_jar_mason', 'lantern_barn'],
+              'dry': ['cartons', 'cartons', 'good_box_soap', 'good_lunch_pail'], 'shoes': ['cartons'], 'laundry': ['good_box_soap', 'good_box_starch', 'cartons']}
+LEVELS = (0.505, 0.845, 1.145, 1.425)       # of that model, metres
+
+
+def stock(f, use, rnd):
+    kinds = ON_SHELVES.get(use)
+    for shelf in [i for i in f.items if i['n'] in ('shelf_tools', 'shelf_dry', 'shelf_shoes')] if kinds else ():
+        for level in LEVELS:
+            for lo, hi in ((-0.78, -0.05), (0.05, 0.78)):
+                if rnd.random() < 0.25:
+                    continue
+                n = rnd.choice(kinds)
+                w = ITEMS[n][0] + (0.04 if n != 'lantern_barn' else 0.1)
+                if ITEMS[n][2] > 0.27 and level > 0.6:
+                    # Too tall for the narrow ones.
+                    n, w = 'cartons', 0.36
+                fit = int((hi - lo) / w)
+                for k in range(rnd.randint(1, min(4, fit)) if fit > 1 else fit):
+                    x, y = f.point(shelf, -0.055, lo + w * (k + 0.5) if lo < 0 else hi - w * (k + 0.5))
+                    f.add(n, x, y, level, shelf['r'] + rnd.uniform(-5, 5), block=0)
+
+
 def better(f, use, name, rnd):
     """Fills what stayed empty, takes out what makes no sense here, and gives each trade its own things. Has dice of its own, so that the first plan of the house does not change."""
     kind, area = f.room.kind, f.room.w * f.room.d
@@ -1282,12 +1309,12 @@ def better(f, use, name, rnd):
         # Shelves along the walls where no window is, then in rows down the middle, back to back, with room to walk.
         for s in 'lrbf':
             for _ in range(6):
-                if len(has(shelf)) > area / 11 or not f.put(s, shelf, front=0.7):
+                if len(has(shelf)) > (area / 11 if shelf in ('shelf_goods', 'shelf_drugs') else area / 20) or not f.put(s, shelf, front=0.7):
                     break
         rows = 0
         for fx in (0.52, 0.74, 0.3):
             for fy in (0.62, 0.72, 0.5, 0.36, 0.28):
-                if len(has(shelf)) >= max(6, area / 13) or full() > 0.16:
+                if len(has(shelf)) >= (max(6, area / 13) if shelf in ('shelf_goods', 'shelf_drugs') else 7) or full() > 0.16:
                     break
                 w, d, _, _ = ITEMS[shelf]
                 x, y = f.x0 + (f.x1 - f.x0) * fx, f.y0 + (f.y1 - f.y0) * fy
@@ -1506,6 +1533,8 @@ def furnish(plan, room, rnd, power=True, wear=0.3, use=None, name=None, again=No
         if not f.lights:
             f.lamps(ROOM_LAMP.get(room.kind, 'bulb60'))
         gone += f.settle()
+    if again:
+        stock(f, use, again)
     for i in f.items:
         i.pop('at', None)
     f.bright()

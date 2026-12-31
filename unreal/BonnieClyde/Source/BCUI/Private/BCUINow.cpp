@@ -63,6 +63,7 @@ void UBCUISubsystem::ShareScreen(float DeltaTime)
 		WayBest = 1.0e9;
 	}
 	Hud.Line = Words;
+	Hud.Line.RemoveFromEnd(TEXT("."));
 	const bool bCounts = Hud.bObjective && !bAnswer && !Words.IsEmpty();
 	if (bCounts && Hud.Objective.Needed > 1)
 	{

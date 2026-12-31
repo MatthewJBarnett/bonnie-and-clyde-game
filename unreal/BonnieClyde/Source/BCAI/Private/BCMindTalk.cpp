@@ -299,8 +299,10 @@ bool UBCMindSubsystem::TalkTo(ABCNPCCharacter* Person, APawn* By, int32 Times)
 		// Every other one says where they are off to, the others do so when asked again. Otherwise BCBarks answers.
 		const bool bNow = FMath::Max(Times, 1) == ((Person->GetIdentity().Seed & 1) ? 2 : 1);
 		const FString Small = Player->bMasked || !bNow ? FString() : SmallLife(*Person, false);
-		if (Small.IsEmpty())
+		TArray<FString> Words;
+		if (Small.IsEmpty() || Small.ParseIntoArrayWS(Words) > 10)
 		{
+			// Ten words at most in the street (docs/unreal/WORDS.md). BCBarks has a short answer.
 			return false;
 		}
 		Person->Say(Small);

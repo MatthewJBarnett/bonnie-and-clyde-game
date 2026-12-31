@@ -57,6 +57,15 @@ namespace
 		BarksSaid.Add(GetTypeHash(Line), Now);
 	}
 
+	/** The Grapevine game (docs/unreal/WORDS.md): what people say in the street has ten words at most. */
+	constexpr int32 MostWords = 10;
+
+	int32 CountWords(const FString& Text)
+	{
+		TArray<FString> Words;
+		return Text.ParseIntoArrayWS(Words);
+	}
+
 	/** One that has rested long enough. When none has: with bAnyway the one longest ago, else nothing, and the person is silent. */
 	FString FreshBark(const TArray<FString>& Lines, ERest Rest, bool bAnyway)
 	{
@@ -222,6 +231,18 @@ namespace
 		if (All)
 		{
 			Said = All->FilterByPredicate([&Scene](const FString& Text) { return IsForSomebodyHere(Text, Scene); });
+		}
+		if (BCTestMap::IsTownGame(Person->GetWorld()))
+		{
+			const auto IsShort = [](const FString& Text) { return CountWords(Text) <= MostWords; };
+			const TArray<FString> ShortFitting = Fitting.FilterByPredicate(IsShort);
+			const TArray<FString> ShortSaid = Said.FilterByPredicate(IsShort);
+			// Orders of the police and answers are better long than missing. Everybody else is silent.
+			if (ShortFitting.Num() + ShortSaid.Num() > 0 || (Rest != ERest::Urgent && !bAnswer))
+			{
+				Fitting = ShortFitting;
+				Said = ShortSaid;
+			}
 		}
 		const TArray<FString>* Plain = &Said;
 		const bool bPlain = Said.Num() > 0;

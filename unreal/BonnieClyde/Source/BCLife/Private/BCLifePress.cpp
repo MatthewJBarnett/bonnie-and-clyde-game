@@ -283,6 +283,25 @@ void UBCLifeStateComponent::GetNews(FName PaperTown, int32 Max, TArray<FBCNewsSt
 	{
 		Found.SetNum(FMath::Max(0, Max));
 	}
+	if (bOnePaper)
+	{
+		// A headline and two sentences (docs/unreal/WORDS.md).
+		for (FBCNewsStory& Story : Found)
+		{
+			int32 Sentences = 0;
+			for (int32 Index = 1; Index + 1 < Story.Body.Len(); ++Index)
+			{
+				const TCHAR Letter = Story.Body[Index];
+				const FString Before = Story.Body.Left(Index);
+				const bool bTitle = Before.EndsWith(TEXT("Mr")) || Before.EndsWith(TEXT("Mrs")) || Before.EndsWith(TEXT("Dr")) || Before.EndsWith(TEXT("St")) || FChar::IsUpper(Story.Body[Index - 1]);
+				if ((Letter == TEXT('.') || Letter == TEXT('!') || Letter == TEXT('?')) && Story.Body[Index + 1] == TEXT(' ') && !bTitle && ++Sentences == 2)
+				{
+					Story.Body.LeftInline(Index + 1);
+					break;
+				}
+			}
+		}
+	}
 	Out.Append(Found);
 }
 

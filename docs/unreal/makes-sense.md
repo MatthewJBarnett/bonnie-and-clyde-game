@@ -45,6 +45,6 @@ Found by reading code and data, not by playing. Everything under "Now" is on `ne
 | B | The job was called "Lunch". Nobody looks for a bank robbery under that name | changed: "The Grapevine bank" |
 | C | "Open the trunk" was always a crime, also at one's own Ford; "Get in" at somebody else's car never said that it is one | changed: one's own trunk is no crime, and behind a stranger's wheel the button says "Steal this car" |
 | D | A passer-by who was asked twice opened a page about plans, grudges and work | changed: see 9a |
-| E | The barber cuts no hair, and the telephone office connects no calls. Both have a sign and a clerk: a line from the clerk, or a closed door | changed: the clerks say so most of the time (words); a closed door is still open for the world |
+| E | The barber cuts no hair, and the telephone office connects no calls. Both have a sign and a clerk: a line from the clerk, or a closed door | changed: the clerks say so most of the time (words). Decided: both doors stay open. The telephone office has a telephone on its wall, for whoever wants to call; the barber has a radio and chairs to wait in |
 | F | The hideout stands on the map from the first minute; the hint that explains it comes much later | pages: comes off the maps until the hint has been seen |
 | G | `first-hour.md` listed the meetings that are off | changed |

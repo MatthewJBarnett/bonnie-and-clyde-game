@@ -42,7 +42,7 @@ def glb(path):
                 out.setdefault(top, ([], (M[2, 3], -M[0, 3], M[1, 3])))[0].append(np.stack([p[:, 2], -p[:, 0], p[:, 1]], 1)[k].reshape(-1, 3, 3))
         for c in q.get('children', ()): walk(c, M, top)
     for i in j['scenes'][j.get('scene', 0)]['nodes']: walk(i, np.eye(4), None)
-    return {k: (np.concatenate(v), h) for k, (v, h) in out.items()}
+    return {k: (np.concatenate(v).astype(np.float32), h) for k, (v, h) in out.items()}
 
 
 _models = {}
@@ -59,12 +59,24 @@ def turn(yaw, pitch=0.0):
     a, p = math.radians(yaw), math.radians(pitch); return np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]) @ np.array([[math.cos(p), 0, -math.sin(p)], [0, 1, 0], [math.sin(p), 0, math.cos(p)]])
 
 
+_shown = {}
+
+
 class Thing:
     """kind: wall, furniture, sign, door, street, plant, wire, car, person. own: things with the same name do not count against each other."""
-    __slots__ = ('kind', 'name', 'own', 'where', 'solid', 'T', 'lo', 'hi', 'x')
+    __slots__ = ('kind', 'name', 'own', 'where', 'solid', 'make', 'n', 'lo', 'hi', 'x')
 
-    def __init__(self, kind, name, T, own=None, where='', solid=False, x=None):
-        self.kind, self.name, self.own, self.where, self.solid, self.T, self.x = kind, name, own, where, solid, T, x; p = T.reshape(-1, 3); self.lo, self.hi = p.min(0), p.max(0)
+    def __init__(self, kind, name, make, own=None, where='', solid=False, x=None):
+        """make: triangles, or what makes them when they are asked for (a stove has 100,000)."""
+        self.kind, self.name, self.own, self.where, self.solid, self.make, self.x = kind, name, own, where, solid, make, x; T = self.T; self.n = len(T); p = T.reshape(-1, 3); self.lo, self.hi = p.min(0), p.max(0)
+
+    @property
+    def T(self):
+        if not callable(self.make): return self.make
+        if id(self) not in _shown:
+            if len(_shown) > 24: _shown.pop(next(iter(_shown)))
+            _shown[id(self)] = (self, self.make())
+        return _shown[id(self)][1]
 
 
 def box(at, size, yaw=0.0, pitch=0.0):
@@ -127,13 +139,13 @@ def collect(town, house=None):
         rows, doors = pieces.assemble(b, cat); things = collections.defaultdict(list)
         for r in rows:
             if r['m'] == 'box' and r.get('mat') == 'hull': continue
-            T = row_triangles(cat, r, b)
-            if T is None: continue
+            if r['m'] != 'box' and not [k for k in model(cat, r['m'].partition(':')[2]) if r['m'][:3] == 'art' or not k.startswith('door')]: continue
+            T = (lambda r=r, b=b: row_triangles(cat, r, b)) if r['m'] != 'box' else row_triangles(cat, r, b)
             if r.get('thing'): things[r['thing']].append((T, r))
             elif r.get('g') != 'boards' or b.spec.get('boarded'): out.append(Thing('wall', r['m'] if r['m'] != 'box' else 'box:' + str(r.get('mat')), T, own=b.id, where=b.id, solid=r['m'] == 'box'))
         for (u, name), parts in things.items():
             x, y = parts[0][1]['x'], parts[0][1]['y']; room = next((q.id for q in b.plan.rooms if q.x0 <= x <= q.x1 and q.y0 <= y <= q.y1 and q.z - .1 < parts[0][1]['z'] < q.z + q.h), '')
-            out.append(Thing('furniture', name, np.concatenate([p[0] for p in parts]), where=b.id + ' ' + room, x=(b, x, y)))
+            out.append(Thing('furniture', name, lambda parts=parts: np.concatenate([p[0]() if callable(p[0]) else p[0] for p in parts]), where=b.id + ' ' + room, x=(b, x, y)))
         if b.enter:
             for d in doors:
                 for way, k, T in leaves(cat, b, d): out.append(Thing('door', '%s door %d %s %d' % (d['kind'], d['i'], 'ab'[way < 0], k * OPEN), T, own=b.id + str(d['i']), where=b.id))
@@ -144,8 +156,8 @@ def collect(town, house=None):
         street, wires = town_.dress(data); props = [p for p in data['props'] + street if within(p['x'], p['y'])]
         for p in props:
             for r in pieces.outdoors([p], [], cat, (0, 0))[0]:
-                T = row_triangles(cat, r)
-                if T is not None: out.append(Thing('plant' if PLANT.search(p['n']) else 'street', p['n'], T, own='plant' if PLANT.search(p['n']) else id(p), where='%.1f %.1f' % (p['x'], p['y'])))
+                T = lambda r=r: row_triangles(cat, r)
+                if row_triangles(cat, r) is not None: out.append(Thing('plant' if PLANT.search(p['n']) else 'street', p['n'], T, own='plant' if PLANT.search(p['n']) else id(p), where='%.1f %.1f' % (p['x'], p['y'])))
         for w in wires:
             if within(w['x'], w['y']):
                 for r in pieces.outdoors([], [w], cat, (0, 0))[0]:
@@ -166,8 +178,7 @@ def collect(town, house=None):
         if house or not within(q['x'] / 100, q['y'] / 100): continue
         if 's' in q: out.append(Thing('sign', 'board ' + q['m'], box(np.array((q['x'], q['y'], q['z'])) / 100, np.array(q['s']) / 100, q['yaw']), own='board', where='%.1f %.1f' % (q['x'] / 100, q['y'] / 100)))
         else:
-            T = [t for t, _ in model(cat, q['m'], q['area']).values()]
-            if T: out.append(Thing('street', q['m'], np.concatenate(T) @ turn(q['yaw']).T + np.array((q['x'], q['y'], q['z'])) / 100, where='%.1f %.1f' % (q['x'] / 100, q['y'] / 100)))
+            if model(cat, q['m'], q['area']): out.append(Thing('street', q['m'], lambda q=q: np.concatenate([t for t, _ in model(cat, q['m']).values()]) @ turn(q['yaw']).T + np.array((q['x'], q['y'], q['z'])) / 100, where='%.1f %.1f' % (q['x'] / 100, q['y'] / 100)))
     return out
 
 
@@ -215,20 +226,20 @@ def depth(a, b, least):
     """Metres, or 0."""
     lo, hi = np.maximum(a.lo, b.lo), np.minimum(a.hi, b.hi)
     if ((hi - lo) < least).any(): return 0.0
-    if len(a.T) > len(b.T): a, b = b, a
-    mid = (lo + hi) / 2; A0, B0 = clip(a.T, lo - .001, hi + .001), clip(b.T, lo - .001, hi + .001)
+    if a.n > b.n: a, b = b, a
+    mid = (lo + hi) / 2; S, U = a.T, b.T; A0, B0 = clip(S, lo - .001, hi + .001), clip(U, lo - .001, hi + .001)
     if len(A0) and len(B0) and tree(A0 - mid).overlap(tree(B0 - mid)):
         was = 0.0
         for s in STEPS:
             if s < least: was = s; continue
-            B = tree(clip(b.T, a.lo - s, a.hi + s) - mid); A = clip(a.T, b.lo - s, b.hi + s) - mid
+            B = tree(clip(U, a.lo - s, a.hi + s) - mid); A = clip(S, b.lo - s, b.hi + s) - mid
             for w in WAYS:
                 if not len(A) or not tree(A + w * s).overlap(B): return was if was >= least else 0.0
             was = s
         return was
     # All of one inside a plain box of the other.
     for p, q in ((a, b), (b, a)):
-        if q.solid and len(q.T) == 12 and (p.lo > q.lo).all() and (p.hi < q.hi).all():
+        if q.solid and q.n == 12 and (p.lo > q.lo).all() and (p.hi < q.hi).all():
             c = (p.lo + p.hi) / 2; n = np.cross(q.T[:, 1] - q.T[:, 0], q.T[:, 2] - q.T[:, 0]); d = np.einsum('ij,ij->i', n, c - q.T[:, 0]); m = np.einsum('ij,ij->i', n, q.T.reshape(-1, 3).mean(0) - q.T[:, 0])
             if (d * m > 0).all(): return float((p.hi - p.lo).max())
     return 0.0
@@ -239,7 +250,7 @@ def pairs(things):
     for i, t in enumerate(things):
         for x in range(int(t.lo[0] // size), int(t.hi[0] // size) + 1):
             for y in range(int(t.lo[1] // size), int(t.hi[1] // size) + 1): cells[x, y].append(i)
-    for c in cells.values():
+    for _, c in sorted(cells.items()):
         for i, j in itertools.combinations(c, 2):
             a, b = things[i], things[j]
             if (i, j) in seen or (a.lo > b.hi - .01).any() or (b.lo > a.hi - .01).any() or allowed(a, b): continue

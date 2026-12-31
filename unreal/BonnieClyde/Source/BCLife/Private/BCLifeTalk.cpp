@@ -64,6 +64,16 @@ UBCLifePlayerComponent* UBCLifeSubsystem::ComponentOf(APlayerState* Player) cons
 
 // ---------------------------------------------------------------- lines
 
+namespace
+{
+	/** The Grapevine game (docs/unreal/WORDS.md): one sentence of ten words at most, and one can go. */
+	bool IsShortLine(const FString& Text)
+	{
+		TArray<FString> Words;
+		return Text.ParseIntoArrayWS(Words) <= 10;
+	}
+}
+
 FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
 {
 	if (Resident.Generation > 0)
@@ -74,6 +84,19 @@ FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
 	{
 		// These promise something the small game does not have: things kept behind the lamp oil, a tunnel, eggs, a sack with silver.
 		Kind = Kind == TEXT("wanted") ? FName(TEXT("cold")) : Kind == TEXT("warm") || Kind == TEXT("hint") || Kind == TEXT("helped") || Kind == TEXT("work") ? FName(TEXT("greet")) : Kind;
+	}
+	if (BCTestMap::IsTownGame(GetWorld()))
+	{
+		for (const FName One : { Kind, FName(TEXT("greet")) })
+		{
+			const TArray<FString>* All = Resident.Data->Lines.Find(One);
+			const TArray<FString> Short = All ? All->FilterByPredicate(&IsShortLine) : TArray<FString>();
+			if (Short.Num() > 0)
+			{
+				return Short[FMath::RandHelper(Short.Num())];
+			}
+		}
+		return TEXT("Hello.");
 	}
 	TArray<const FString*, TInlineAllocator<8>> Newer;
 	for (const FBCLaterLine& Later : Resident.Data->Later)
@@ -445,7 +468,11 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 		Mine.PlainTimes = Mine.PlainWith == Resident->Data->Id && Seconds() - Mine.PlainAt < 120.0 ? Mine.PlainTimes + 1 : 1;
 		Mine.PlainWith = Resident->Data->Id;
 		Mine.PlainAt = Seconds();
-		const FString Said = Mine.PlainTimes == 1 ? Greeting(*Resident, *Player) : Mine.PlainTimes < 4 ? News(*Resident, *Player) : FString(TEXT("I have to get back to work. Goodbye."));
+		FString Said = Mine.PlainTimes == 1 ? Greeting(*Resident, *Player) : Mine.PlainTimes < 4 ? News(*Resident, *Player) : FString();
+		if (Said.IsEmpty() || !IsShortLine(Said))
+		{
+			Said = Mine.PlainTimes == 1 ? TEXT("Hello.") : TEXT("I have to get back to work. Goodbye.");
+		}
 		// StepTalks lets them go after a few seconds. The player's screen hears nothing of it.
 		FBCLifeDealings& Live = Dealings.FindOrAdd(Player->CastId);
 		Live.Talk.Resident = Resident->Data->Id;
@@ -498,12 +525,12 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	}
 	if (Player.Heat >= 0.5f && Opinion >= HideNeeds(Player.CastId) && !Resident.At.IsNone() && (Resident.At == LifeOf(Resident).Home.GetId() || Resident.At == LifeOf(Resident).Work.GetId()))
 	{
-		Add(TEXT("hide"), TEXT("I need somewhere to hide"));
+		Add(TEXT("hide"), TEXT("Hide me"));
 	}
 	if (Person.bHeals && IsWounded(Player.Pawn) && Opinion > -30.f)
 	{
 		const int32 Price = Opinion >= Settings.FriendAt ? Settings.DoctorCents / 2 : Settings.DoctorCents;
-		Add(TEXT("heal"), FString::Printf(TEXT("Look at this wound (%s)"), *BCLife::Money(Price)), Purse >= Price);
+		Add(TEXT("heal"), FString::Printf(TEXT("Treat me (%s)"), *BCLife::Money(Price)), Purse >= Price);
 	}
 	const FBCResidentFavour& Favour = Person.Favour;
 	const bool bItemFavour = Favour.Kind == TEXT("item");

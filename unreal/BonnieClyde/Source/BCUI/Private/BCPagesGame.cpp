@@ -325,6 +325,7 @@ namespace
 
 		virtual TSharedRef<SWidget> Build() override
 		{
+			const bool bTown = BCTestMap::IsTownGame(UI()->GetPlayWorld());
 			static const TArray<FString> Names = { TEXT("Story"), TEXT("Story and side jobs"), TEXT("People"), TEXT("Things found"), TEXT("Numbers") };
 			const TSharedRef<SScrollBox> List = Scroll(FName(TEXT("journal"), Tab + 1));
 			const FBCUIJournalEntry* Open = nullptr;
@@ -373,7 +374,6 @@ namespace
 						}, Id == Shown)
 				];
 			}
-			const bool bTown = BCTestMap::IsTownGame(UI()->GetPlayWorld());
 			if (bJobs && bTown && !Entries.ContainsByPredicate([](const FBCUIJournalEntry& Entry) { return (Entry.Kind == EBCUIJournalKind::Story || Entry.Kind == EBCUIJournalKind::Side) && Entry.State != EBCUIJournalState::Done; }))
 			{
 				// After the bank: no list that looks broken, but what there is to do.

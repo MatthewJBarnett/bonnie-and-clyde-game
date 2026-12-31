@@ -117,12 +117,12 @@ Hap Purdom: Ned was sixty years old. He was a miner until the dust ruined his lu
 == strike bulletin news from:1933-08 before:1934-03
 Pickets at the Gate
 Hap Purdom: The miners are on strike. About two hundred of them are standing at the gate this morning. They want the company to do something about the dust, and to let them have a union.
-Hap Purdom: The company told me to call them troublemakers. I can see them from here, and my brother-in-law's one of them. They're standing round a stove, and nobody's making any trouble.
+Hap Purdom: The company told me to call them troublemakers. I can see them from here, and my brother-in-law's one of them. They\'re standing around a stove, and nobody's making any trouble.
 
 == snow bulletin weather weather:snow
 Hills Closed
 Hap Purdom: It's snowing in Joplin, and Main Street's covered with ice. The city has put ashes on it down to Fourth Street. Below Fourth Street, you'd better not walk at all.
-Hap Purdom: There's no school today. The brewery's sled has got loose on the hill, so if you see it coming, get out of the way.
+Hap Purdom: There's no school today. The brewery's sled has gotten loose on the hill, so if you see it coming, get out of the way.
 
 == off show talk hours:23-24
 Lamps Out

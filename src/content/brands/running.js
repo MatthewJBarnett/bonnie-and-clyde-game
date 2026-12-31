@@ -64,7 +64,7 @@ export default running(`
 [from=1934-05] billboard @ west_dallas : (In fresh paint, by a different company:) BUY NOW! WE THINK IT IS SAFE.
 == bonny_blade | The Wrong Name to Have | A razor firm in Lowell which finds that its name is on the front page.
 [-] tin @ all_towns : BONNY BLADE RAZORS. ONLY THREE CUTS PER SHAVE.
-[from=1933-04-20] tin @ all_towns : (pencilled cigar on the smiling chin, in nine places so far)
+[from=1933-04-20] tin @ all_towns : (penciled cigar on the smiling chin, in nine places so far)
 [from=1933-07] paper @ dallas_paper : BONNY BLADE RAZORS IS NOT RELATED TO BONNIE AND CLYDE. PLEASE STOP WRITING TO US.
 [from=1934-02] label @ all_towns : BLADE RAZORS. (The rest is under a sticker. The sticker peels.)
 [from=1934-04-02] tin @ all_towns : (The signs are taken in. Nobody is making the joke now.)
@@ -87,11 +87,11 @@ export default running(`
 [from=1933-09] board @ boise_city : NO GAME. WE COULD NOT FIND THE BALL. OR THE FIELD.
 [from=1934-05-15] board @ boise_city : GAME CANCELED BECAUSE OF RAIN! HOORAY!
 == noah | Any Day Now | An umbrella shop in the driest town in America.
-[-] window_card @ boise_store : NOAH'S UMBRELLAS. CLOSING DOWN SALE.
-[from=1932-06] window_card @ boise_store : UMBRELLA SALE. STILL CLOSING DOWN. STILL NO RAIN.
+[-] window_card @ boise_store : NOAH'S UMBRELLAS. GOING OUT OF BUSINESS.
+[from=1932-06] window_card @ boise_store : UMBRELLA SALE. STILL GOING OUT OF BUSINESS. STILL NO RAIN.
 [from=1933-04] window_card @ boise_store : UMBRELLAS! ALSO GOOD AGAINST SUN, DUST AND YOUR RELATIVES.
 [from=1933-11] window_card @ boise_store : LAST DAYS OF THE UMBRELLA SALE. AGAIN.
-[from=1934-05-15] window_card @ boise_store : SHOP CLOSED. IT IS RAINING. I AM STANDING IN IT.
+[from=1934-05-15] window_card @ boise_store : STORE CLOSED. IT IS RAINING. I AM STANDING IN IT.
 == piano_stool | The Two Churches | One piano, one stool, two brothers, and hymns in the wrong building.
 [-] church_board @ dallas : WE HAVE THE PIANO / WE HAVE THE PIANO STOOL
 [from=1932-09] church_board @ dallas : COME AND HEAR OUR PIANO / COME AND SIT ON OUR STOOL

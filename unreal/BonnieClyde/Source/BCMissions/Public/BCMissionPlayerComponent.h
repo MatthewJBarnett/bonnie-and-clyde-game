@@ -20,6 +20,8 @@ public:
 
 	UFUNCTION(Server, Reliable) void ServerVote(int32 RunSerial, int32 BallotSerial, uint8 Option);
 	UFUNCTION(Server, Reliable) void ServerSkip(int32 RunSerial, int32 ForSerial);
+	/** Out of the camera of a scene, or back into it. */
+	UFUNCTION(Server, Reliable) void ServerStepOut(int32 RunSerial, bool bOut);
 	UFUNCTION(Server, Reliable) void ServerAccept(FName MissionId);
 	UFUNCTION(Server, Reliable) void ServerChapter(bool bNow);
 	UFUNCTION(Server, Reliable) void ServerWait(int32 CallSerial, bool bAgree);
@@ -41,6 +43,8 @@ private:
 	void BindKeys();
 	/** The skip key. */
 	void OnSkip();
+	void OnStepOut();
+	void OnStepBack();
 
 	double Window = 0.0;
 	int32 Calls = 0;

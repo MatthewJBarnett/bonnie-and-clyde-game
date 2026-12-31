@@ -202,2331 +202,2664 @@
    "kind": "man",
    "text": "Hello. I haven't seen you in town before.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_63dfbcdb_woman.wav",
    "kind": "woman",
    "text": "Hello. I haven't seen you in town before.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_3bf6994a_worker.wav",
    "kind": "worker",
    "text": "Hello there. Are you staying in town or passing through?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_3bf6994a_young_woman.wav",
    "kind": "young_woman",
    "text": "Hello there. Are you staying in town or passing through?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_b3fb53a9_old_man.wav",
    "kind": "old_man",
    "text": "Hello. Are you looking for somebody?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_b3fb53a9_woman.wav",
    "kind": "woman",
    "text": "Hello. Are you looking for somebody?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_52f7d038_man.wav",
    "kind": "man",
    "text": "Excuse me, do you know what time it is?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_52f7d038_country_woman.wav",
    "kind": "country_woman",
    "text": "Excuse me, do you know what time it is?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_568175bc_young_man.wav",
    "kind": "young_man",
    "text": "Hello. Nice to see a new face here.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_568175bc_old_woman.wav",
    "kind": "old_woman",
    "text": "Hello. Nice to see a new face here.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_5ca03b14_farmer.wav",
    "kind": "farmer",
    "text": "Do you need directions? I've lived here all my life.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_5ca03b14_woman.wav",
    "kind": "woman",
    "text": "Do you need directions? I've lived here all my life.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_e1dc8311_man.wav",
    "kind": "man",
    "text": "Hello. The cafe has good pie, if you're hungry.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_e1dc8311_young_woman.wav",
    "kind": "young_woman",
    "text": "Hello. The cafe has good pie, if you're hungry.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_ba38af1e_worker.wav",
    "kind": "worker",
    "text": "Hello. How are you today?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_ba38af1e_woman.wav",
    "kind": "woman",
    "text": "Hello. How are you today?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_dc6de38c_old_man.wav",
    "kind": "old_man",
    "text": "If you're looking for work, there isn't any here. I've asked everywhere.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_dc6de38c_country_woman.wav",
    "kind": "country_woman",
    "text": "If you're looking for work, there isn't any here. I've asked everywhere.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_f0507419_man.wav",
    "kind": "man",
    "text": "Hello. You can sit down here, if you like. I don't mind company.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_f0507419_old_woman.wav",
    "kind": "old_woman",
    "text": "Hello. You can sit down here, if you like. I don't mind company.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_941eb4a1_young_man.wav",
    "kind": "young_man",
    "text": "I'm sorry, I thought you were somebody I know.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_941eb4a1_woman.wav",
    "kind": "woman",
    "text": "I'm sorry, I thought you were somebody I know.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_8bc9fdd2_farmer.wav",
    "kind": "farmer",
    "text": "Have you come far?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_8bc9fdd2_young_woman.wav",
    "kind": "young_woman",
    "text": "Have you come far?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_7a72dff7_man.wav",
    "kind": "man",
    "text": "Hello. Can I help you?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_7a72dff7_woman.wav",
    "kind": "woman",
    "text": "Hello. Can I help you?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_575b1d3a_worker.wav",
    "kind": "worker",
    "text": "Good morning.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_575b1d3a_country_woman.wav",
    "kind": "country_woman",
    "text": "Good morning.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_3a7370d4_man.wav",
    "kind": "man",
    "text": "I've walked all over town today, and nobody needs a carpenter.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_de4d4da6_woman.wav",
    "kind": "woman",
    "text": "I'm waiting for my sister. Have you seen a lady in a green hat?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_4fe86424_farmer.wav",
    "kind": "farmer",
    "text": "Hello. I've driven in to sell my eggs.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_78352d08_worker.wav",
    "kind": "worker",
    "text": "I just finished my shift. I'm going home to sleep.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_a5c3c6f9_man.wav",
    "kind": "man",
    "text": "I'm sorry, I'm late for a meeting.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_2026e34b_young_woman.wav",
    "kind": "young_woman",
    "text": "My feet hurt. I have to stand all day in this job.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_82800b3d_country_woman.wav",
    "kind": "country_woman",
    "text": "Hello. Would you like to buy some butter? I made it yesterday.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_17a49a89_man.wav",
    "kind": "man",
    "text": "Hello. You should wear a warmer coat in this weather.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_17a49a89_young_woman.wav",
    "kind": "young_woman",
    "text": "Hello. You should wear a warmer coat in this weather.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_e2f22626_young_man.wav",
    "kind": "young_man",
    "text": "Hello. Come and stand in the shade. It's cooler here.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_e2f22626_woman.wav",
    "kind": "woman",
    "text": "Hello. Come and stand in the shade. It's cooler here.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_2b5537b1_old_man.wav",
    "kind": "old_man",
    "text": "Hello. My knees hurt today, so I walk slowly.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_2b5537b1_old_woman.wav",
    "kind": "old_woman",
    "text": "Hello. My knees hurt today, so I walk slowly.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_925abf8c_young_man.wav",
    "kind": "young_man",
    "text": "Hello. Is there anything to do in this town at night?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_925abf8c_young_woman.wav",
    "kind": "young_woman",
    "text": "Hello. Is there anything to do in this town at night?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_79a70bee_worker.wav",
    "kind": "worker",
    "text": "Good morning. Did you sleep well?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_79a70bee_woman.wav",
    "kind": "woman",
    "text": "Good morning. Did you sleep well?",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_4af7672b_man.wav",
    "kind": "man",
    "text": "Do you have a match? Mine are wet.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_a67ad191_woman.wav",
    "kind": "woman",
    "text": "Hello. I only came out to buy thread, and now I've bought soap too.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_180d6bf8_farmer.wav",
    "kind": "farmer",
    "text": "I came to town for nails, and they've gone up again.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_2b0dec28_worker.wav",
    "kind": "worker",
    "text": "They've cut our hours again, so I'm only working three days a week.",
    "mood": "calm, friendly",
-   "moment": "civilian greet"
+   "moment": "civilian greet",
+   "done": true
   },
   {
    "file": "vo_9e17682e_man.wav",
    "kind": "man",
    "text": "Good evening.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_9e17682e_woman.wav",
    "kind": "woman",
    "text": "Good evening.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_3961628c_worker.wav",
    "kind": "worker",
    "text": "Good evening. It's late to be out walking.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_3961628c_young_woman.wav",
    "kind": "young_woman",
    "text": "Good evening. It's late to be out walking.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_1d92b539_old_man.wav",
    "kind": "old_man",
    "text": "I always take a walk after supper.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_1d92b539_woman.wav",
    "kind": "woman",
    "text": "I always take a walk after supper.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_09bafb67_man.wav",
    "kind": "man",
    "text": "If you want a train, the station's closed until morning.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_09bafb67_country_woman.wav",
    "kind": "country_woman",
    "text": "If you want a train, the station's closed until morning.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_7e93da6d_young_man.wav",
    "kind": "young_man",
    "text": "Good evening. I'm just locking up.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_7e93da6d_old_woman.wav",
    "kind": "old_woman",
    "text": "Good evening. I'm just locking up.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_e456c0fd_farmer.wav",
    "kind": "farmer",
    "text": "Oh! You frightened me. I didn't see you there.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_e456c0fd_woman.wav",
    "kind": "woman",
    "text": "Oh! You frightened me. I didn't see you there.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_5855e23b_man.wav",
    "kind": "man",
    "text": "Good evening. Do you know if the cafe's still open?",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_5855e23b_young_woman.wav",
    "kind": "young_woman",
    "text": "Good evening. Do you know if the cafe's still open?",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_31711490_worker.wav",
    "kind": "worker",
    "text": "I'm on my way home from work. I work late on weekdays.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_31711490_woman.wav",
    "kind": "woman",
    "text": "I'm on my way home from work. I work late on weekdays.",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_e618bfc7_old_man.wav",
    "kind": "old_man",
    "text": "Good evening. Do you live near here?",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_e618bfc7_country_woman.wav",
    "kind": "country_woman",
    "text": "Good evening. Do you live near here?",
    "mood": "quiet",
-   "moment": "civilian greet_night"
+   "moment": "civilian greet_night",
+   "done": true
   },
   {
    "file": "vo_f7dd9bb5_farmer.wav",
    "kind": "farmer",
    "text": "Hello. What would you like?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_f7dd9bb5_country_woman.wav",
    "kind": "country_woman",
    "text": "Hello. What would you like?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_50fafd79_young_man.wav",
    "kind": "young_man",
    "text": "Come in. Have a look around, and ask me if you need anything.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_50fafd79_woman.wav",
    "kind": "woman",
    "text": "Come in. Have a look around, and ask me if you need anything.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_9753186e_farmer.wav",
    "kind": "farmer",
    "text": "If you can't see what you want, I may have it in the back.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_9753186e_young_woman.wav",
    "kind": "young_woman",
    "text": "If you can't see what you want, I may have it in the back.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_ed80d149_man.wav",
    "kind": "man",
    "text": "Hello. I'll be with you in a minute.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_ed80d149_woman.wav",
    "kind": "woman",
    "text": "Hello. I'll be with you in a minute.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_2968e7a2_worker.wav",
    "kind": "worker",
    "text": "Hello. How can I help you today?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_2968e7a2_country_woman.wav",
    "kind": "country_woman",
    "text": "Hello. How can I help you today?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_32ad99d5_old_man.wav",
    "kind": "old_man",
    "text": "Come in. You're my first customer this hour.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_32ad99d5_old_woman.wav",
    "kind": "old_woman",
    "text": "Come in. You're my first customer this hour.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_2aea2df3_man.wav",
    "kind": "man",
    "text": "Take your time. I'm not busy.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_2aea2df3_woman.wav",
    "kind": "woman",
    "text": "Take your time. I'm not busy.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_1cfb7b14_young_man.wav",
    "kind": "young_man",
    "text": "Is there anything special you're looking for?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_1cfb7b14_young_woman.wav",
    "kind": "young_woman",
    "text": "Is there anything special you're looking for?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_0586b8d8_farmer.wav",
    "kind": "farmer",
    "text": "Good morning. Are you here to make a deposit?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_0586b8d8_woman.wav",
    "kind": "woman",
    "text": "Good morning. Are you here to make a deposit?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_5eb5218f_man.wav",
    "kind": "man",
    "text": "We have fresh bread today, and canned beans for a nickel.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_5eb5218f_country_woman.wav",
    "kind": "country_woman",
    "text": "We have fresh bread today, and canned beans for a nickel.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_224b6cb7_worker.wav",
    "kind": "worker",
    "text": "Sit anywhere you like. I'll bring you a menu.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_224b6cb7_old_woman.wav",
    "kind": "old_woman",
    "text": "Sit anywhere you like. I'll bring you a menu.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_0977edc7_old_man.wav",
    "kind": "old_man",
    "text": "Good evening. What name should I write down?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_0977edc7_woman.wav",
    "kind": "woman",
    "text": "Good evening. What name should I write down?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_793138b9_man.wav",
    "kind": "man",
    "text": "You can lock the garage from the inside, if you want to.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_793138b9_young_woman.wav",
    "kind": "young_woman",
    "text": "You can lock the garage from the inside, if you want to.",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_60c1d131_young_man.wav",
    "kind": "young_man",
    "text": "What can I do for you? Is something wrong with your car?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_60c1d131_woman.wav",
    "kind": "woman",
    "text": "What can I do for you? Is something wrong with your car?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_c7b38d38_farmer.wav",
    "kind": "farmer",
    "text": "Are you hunting rabbits, or something bigger?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_c7b38d38_country_woman.wav",
    "kind": "country_woman",
    "text": "Are you hunting rabbits, or something bigger?",
    "mood": "friendly, at work",
-   "moment": "clerk greet"
+   "moment": "clerk greet",
+   "done": true
   },
   {
    "file": "vo_faeeada7_man.wav",
    "kind": "man",
    "text": "Good evening. What can I get you?",
    "mood": "tired, friendly",
-   "moment": "clerk greet_night"
+   "moment": "clerk greet_night",
+   "done": true
   },
   {
    "file": "vo_faeeada7_old_woman.wav",
    "kind": "old_woman",
    "text": "Good evening. What can I get you?",
    "mood": "tired, friendly",
-   "moment": "clerk greet_night"
+   "moment": "clerk greet_night",
+   "done": true
   },
   {
    "file": "vo_54458c62_worker.wav",
    "kind": "worker",
    "text": "Come in. I'm open a little longer tonight.",
    "mood": "tired, friendly",
-   "moment": "clerk greet_night"
+   "moment": "clerk greet_night",
+   "done": true
   },
   {
    "file": "vo_54458c62_woman.wav",
    "kind": "woman",
    "text": "Come in. I'm open a little longer tonight.",
    "mood": "tired, friendly",
-   "moment": "clerk greet_night"
+   "moment": "clerk greet_night",
+   "done": true
   },
   {
    "file": "vo_f5ced5cc_old_man.wav",
    "kind": "old_man",
    "text": "You may be my last customer today. What do you need?",
    "mood": "tired, friendly",
-   "moment": "clerk greet_night"
+   "moment": "clerk greet_night",
+   "done": true
   },
   {
    "file": "vo_f5ced5cc_young_woman.wav",
    "kind": "young_woman",
    "text": "You may be my last customer today. What do you need?",
    "mood": "tired, friendly",
-   "moment": "clerk greet_night"
+   "moment": "clerk greet_night",
+   "done": true
   },
   {
    "file": "vo_4152b1fe_man.wav",
    "kind": "man",
    "text": "Here you are, and here's your change.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_4152b1fe_woman.wav",
    "kind": "woman",
    "text": "Here you are, and here's your change.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_ccdb8479_young_man.wav",
    "kind": "young_man",
    "text": "I put in an extra egg for you. Please don't tell the other customers.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_ccdb8479_country_woman.wav",
    "kind": "country_woman",
    "text": "I put in an extra egg for you. Please don't tell the other customers.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_834b004f_farmer.wav",
    "kind": "farmer",
    "text": "Thank you. Would you like a bag for that?",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_834b004f_old_woman.wav",
    "kind": "old_woman",
    "text": "Thank you. Would you like a bag for that?",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_b882bf75_man.wav",
    "kind": "man",
    "text": "Thank you very much.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_b882bf75_woman.wav",
    "kind": "woman",
    "text": "Thank you very much.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_743be035_worker.wav",
    "kind": "worker",
    "text": "Thank you. Your food will be ready in a minute.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_743be035_young_woman.wav",
    "kind": "young_woman",
    "text": "Thank you. Your food will be ready in a minute.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_ae8f45d5_old_man.wav",
    "kind": "old_man",
    "text": "Hold still, please. I'll cut the jacket wider on that side, so your gun doesn't show.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_ae8f45d5_woman.wav",
    "kind": "woman",
    "text": "Hold still, please. I'll cut the jacket wider on that side, so your gun doesn't show.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_1c35810e_man.wav",
    "kind": "man",
    "text": "Here's your change. Please count it.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_1c35810e_country_woman.wav",
    "kind": "country_woman",
    "text": "Here's your change. Please count it.",
    "mood": "friendly, at work",
-   "moment": "clerk sale"
+   "moment": "clerk sale",
+   "done": true
   },
   {
    "file": "vo_c33e2798_policeman.wav",
    "kind": "policeman",
    "text": "Are you folks just passing through?",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_905460c7_deputy.wav",
    "kind": "deputy",
    "text": "Drive slowly through town, please. There's a school here.",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_924dbe78_deputy.wav",
    "kind": "deputy",
    "text": "Is everything all right here?",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_b4a35e0b_deputy.wav",
    "kind": "deputy",
    "text": "Hello. If you see anything strange, tell me about it.",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_692b174e_policeman.wav",
    "kind": "policeman",
    "text": "Don't leave your car unlocked. We've had three stolen this month.",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_cfb35339_deputy.wav",
    "kind": "deputy",
    "text": "Good morning. Is everything all right here?",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_be3242b8_policeman.wav",
    "kind": "policeman",
    "text": "Good morning. I've just come on duty.",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_0a1ed059_deputy.wav",
    "kind": "deputy",
    "text": "Do you live here, or are you visiting?",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_df2df300_policeman.wav",
    "kind": "policeman",
    "text": "Please keep moving. Don't block the sidewalk.",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_4b064241_deputy.wav",
    "kind": "deputy",
    "text": "Hello. I'm on duty until ten tonight.",
    "mood": "official, not unfriendly",
-   "moment": "police greet"
+   "moment": "police greet",
+   "done": true
   },
   {
    "file": "vo_c21457c9_policeman.wav",
    "kind": "policeman",
    "text": "Good evening. What are you doing out so late?",
    "mood": "official",
-   "moment": "police greet_night"
+   "moment": "police greet_night",
+   "done": true
   },
   {
    "file": "vo_577b8dd7_deputy.wav",
    "kind": "deputy",
    "text": "Go home, please. It's late.",
    "mood": "official",
-   "moment": "police greet_night"
+   "moment": "police greet_night",
+   "done": true
   },
   {
    "file": "vo_39f811af_policeman.wav",
    "kind": "policeman",
    "text": "Good evening. I'm checking that all the doors are locked.",
    "mood": "official",
-   "moment": "police greet_night"
+   "moment": "police greet_night",
+   "done": true
   },
   {
    "file": "vo_0d8e40bb_hobo.wav",
    "kind": "hobo",
    "text": "Can you spare a dime? I haven't eaten since yesterday.",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_432efd54_hobo.wav",
    "kind": "hobo",
    "text": "Excuse me, do you have any food you don't need?",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_ddd898c6_hobo.wav",
    "kind": "hobo",
    "text": "I used to have my own business. Now I'm asking strangers for money.",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_081c206f_hobo.wav",
    "kind": "hobo",
    "text": "Do you have any work for me? I'll do anything.",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_e04638e7_hobo.wav",
    "kind": "hobo",
    "text": "Could you spare a nickel for a cup of coffee?",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_4fe879ec_hobo.wav",
    "kind": "hobo",
    "text": "I can sharpen your knives, if you'll give me a dime.",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_3afbadf7_hobo.wav",
    "kind": "hobo",
    "text": "I'm trying to get home to my family. Can you help me?",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_798075b9_hobo.wav",
    "kind": "hobo",
    "text": "I'm sorry to ask you, but I'm hungry.",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_2204212b_hobo.wav",
    "kind": "hobo",
    "text": "I lost my job in the spring. Could you help me a little?",
    "mood": "ashamed, low",
-   "moment": "civilian beg"
+   "moment": "civilian beg",
+   "done": true
   },
   {
    "file": "vo_3c7cb724_preacher.wav",
    "kind": "preacher",
    "text": "God sees what you do, even when the police don't! Repent!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_ab3ae956_preacher.wav",
    "kind": "preacher",
    "text": "Come in and pray with us! Everybody's welcome!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_6522df26_preacher.wav",
    "kind": "preacher",
    "text": "Are you hungry? We have soup at the church, and you don't have to pray for it!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_6a5408e6_preacher.wav",
    "kind": "preacher",
    "text": "Love your neighbor! He's as poor as you are!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_9a351fb8_preacher.wav",
    "kind": "preacher",
    "text": "Leave the whiskey alone, and go home to your children!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_9ff0c9bb_preacher.wav",
    "kind": "preacher",
    "text": "The Lord hasn't forgotten you! Don't you forget him!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_2b91596b_preacher.wav",
    "kind": "preacher",
    "text": "You can lose your farm and still keep your soul!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_08785ce7_preacher.wav",
    "kind": "preacher",
    "text": "There's a service on Sunday at ten! Come as you are!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_f446985e_preacher.wav",
    "kind": "preacher",
    "text": "Thou shalt not kill! Thou shalt not steal!",
    "mood": "loud, across the street",
-   "moment": "civilian preach"
+   "moment": "civilian preach",
+   "done": true
   },
   {
    "file": "vo_1199408a_farmer.wav",
    "kind": "farmer",
    "text": "At last! It hasn't rained here in weeks.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_1199408a_woman.wav",
    "kind": "woman",
    "text": "At last! It hasn't rained here in weeks.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_069a434c_man.wav",
    "kind": "man",
    "text": "The roof's leaking at home. I left buckets everywhere.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_069a434c_young_woman.wav",
    "kind": "young_woman",
    "text": "The roof's leaking at home. I left buckets everywhere.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_71abba27_worker.wav",
    "kind": "worker",
    "text": "This rain's good for the cotton.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_71abba27_woman.wav",
    "kind": "woman",
    "text": "This rain's good for the cotton.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_66ae67e1_farmer.wav",
    "kind": "farmer",
    "text": "I hope it rains all week. My field needs it.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_c49704cd_old_man.wav",
    "kind": "old_man",
    "text": "My hands always hurt when it rains.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_c49704cd_old_woman.wav",
    "kind": "old_woman",
    "text": "My hands always hurt when it rains.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_20daa259_young_man.wav",
    "kind": "young_man",
    "text": "I forgot my umbrella, of course.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_20daa259_woman.wav",
    "kind": "woman",
    "text": "I forgot my umbrella, of course.",
    "mood": "plain",
-   "moment": "civilian rain"
+   "moment": "civilian rain",
+   "done": true
   },
   {
    "file": "vo_4d59e66e_farmer.wav",
    "kind": "farmer",
    "text": "The ice man's sold everything. There won't be any more until tomorrow.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_4d59e66e_young_woman.wav",
    "kind": "young_woman",
    "text": "The ice man's sold everything. There won't be any more until tomorrow.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_b3483b44_man.wav",
    "kind": "man",
    "text": "It's too hot to walk. I'm going to sit down for a while.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_b3483b44_woman.wav",
    "kind": "woman",
    "text": "It's too hot to walk. I'm going to sit down for a while.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_5073c926_worker.wav",
    "kind": "worker",
    "text": "It was still ninety degrees at midnight.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_5073c926_country_woman.wav",
    "kind": "country_woman",
    "text": "It was still ninety degrees at midnight.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_c328d897_old_man.wav",
    "kind": "old_man",
    "text": "I'm too old for this heat. I'm going inside.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_c328d897_old_woman.wav",
    "kind": "old_woman",
    "text": "I'm too old for this heat. I'm going inside.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_a9f6b4a4_man.wav",
    "kind": "man",
    "text": "Do you have any water? I feel dizzy.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_a9f6b4a4_woman.wav",
    "kind": "woman",
    "text": "Do you have any water? I feel dizzy.",
    "mood": "worn out",
-   "moment": "civilian heat"
+   "moment": "civilian heat",
+   "done": true
   },
   {
    "file": "vo_7acc6ec9_young_man.wav",
    "kind": "young_man",
    "text": "I can see my own breath.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_7acc6ec9_young_woman.wav",
    "kind": "young_woman",
    "text": "I can see my own breath.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_976bce89_farmer.wav",
    "kind": "farmer",
    "text": "I can't feel my fingers.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_976bce89_woman.wav",
    "kind": "woman",
    "text": "I can't feel my fingers.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_319404fe_man.wav",
    "kind": "man",
    "text": "We're all sleeping in the kitchen, because of the stove.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_319404fe_country_woman.wav",
    "kind": "country_woman",
    "text": "We're all sleeping in the kitchen, because of the stove.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_d7622def_young_man.wav",
    "kind": "young_man",
    "text": "I'd like to go skating, if the pond's frozen.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_d7622def_young_woman.wav",
    "kind": "young_woman",
    "text": "I'd like to go skating, if the pond's frozen.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_865f196e_old_man.wav",
    "kind": "old_man",
    "text": "Have you got gloves? You'll need them today.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_865f196e_woman.wav",
    "kind": "woman",
    "text": "Have you got gloves? You'll need them today.",
    "mood": "shivering",
-   "moment": "civilian cold"
+   "moment": "civilian cold",
+   "done": true
   },
   {
    "file": "vo_416bd092_man.wav",
    "kind": "man",
    "text": "There's a dust storm coming! Get indoors!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_416bd092_young_woman.wav",
    "kind": "young_woman",
    "text": "There's a dust storm coming! Get indoors!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_b91e7dfe_young_man.wav",
    "kind": "young_man",
    "text": "I can't see the other side of the street!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_b91e7dfe_woman.wav",
    "kind": "woman",
    "text": "I can't see the other side of the street!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_dd7bcb1e_farmer.wav",
    "kind": "farmer",
    "text": "Cover your mouth, or you'll be coughing all night!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_dd7bcb1e_country_woman.wav",
    "kind": "country_woman",
    "text": "Cover your mouth, or you'll be coughing all night!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_42e7e3af_man.wav",
    "kind": "man",
    "text": "Hold on to me, so we don't lose each other!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_42e7e3af_old_woman.wav",
    "kind": "old_woman",
    "text": "Hold on to me, so we don't lose each other!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_46d9b0b8_worker.wav",
    "kind": "worker",
    "text": "Close the windows! It gets into everything!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_46d9b0b8_woman.wav",
    "kind": "woman",
    "text": "Close the windows! It gets into everything!",
    "mood": "coughing, hurried",
-   "moment": "civilian dust"
+   "moment": "civilian dust",
+   "done": true
   },
   {
    "file": "vo_63956532_old_man.wav",
    "kind": "old_man",
    "text": "I have to go home and cook supper.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_63956532_young_woman.wav",
    "kind": "young_woman",
    "text": "I have to go home and cook supper.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_8bc97371_man.wav",
    "kind": "man",
    "text": "I have to get back to work. Goodbye.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_8bc97371_woman.wav",
    "kind": "woman",
    "text": "I have to get back to work. Goodbye.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_201ccb95_old_man.wav",
    "kind": "old_man",
    "text": "Goodbye. I need to sit down for a while.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_201ccb95_old_woman.wav",
    "kind": "old_woman",
    "text": "Goodbye. I need to sit down for a while.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_bd40e751_young_man.wav",
    "kind": "young_man",
    "text": "See you later! I have to run.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_bd40e751_young_woman.wav",
    "kind": "young_woman",
    "text": "See you later! I have to run.",
    "mood": "friendly",
-   "moment": "civilian bye"
+   "moment": "civilian bye",
+   "done": true
   },
   {
    "file": "vo_9ebe2960_man.wav",
    "kind": "man",
    "text": "I'm sorry. I wasn't looking where I was going.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_9ebe2960_woman.wav",
    "kind": "woman",
    "text": "I'm sorry. I wasn't looking where I was going.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_7635f880_worker.wav",
    "kind": "worker",
    "text": "Excuse me.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_7635f880_young_woman.wav",
    "kind": "young_woman",
    "text": "Excuse me.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_065f601b_old_man.wav",
    "kind": "old_man",
    "text": "Please don't push me.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_065f601b_woman.wav",
    "kind": "woman",
    "text": "Please don't push me.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_637f88f8_man.wav",
    "kind": "man",
    "text": "Please be careful! I'm carrying eggs!",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_637f88f8_country_woman.wav",
    "kind": "country_woman",
    "text": "Please be careful! I'm carrying eggs!",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_45bdd835_young_man.wav",
    "kind": "young_man",
    "text": "Watch your step, please.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_45bdd835_old_woman.wav",
    "kind": "old_woman",
    "text": "Watch your step, please.",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_08135a4c_farmer.wav",
    "kind": "farmer",
    "text": "Ouch! That was my foot!",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_08135a4c_woman.wav",
    "kind": "woman",
    "text": "Ouch! That was my foot!",
    "mood": "surprised",
-   "moment": "civilian bump"
+   "moment": "civilian bump",
+   "done": true
   },
   {
    "file": "vo_48899001_man.wav",
    "kind": "man",
    "text": "I'm walking as fast as I can!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_48899001_young_woman.wav",
    "kind": "young_woman",
    "text": "I'm walking as fast as I can!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_a80784a1_worker.wav",
    "kind": "worker",
    "text": "Stop blowing that horn at me!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_a80784a1_woman.wav",
    "kind": "woman",
    "text": "Stop blowing that horn at me!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_6f46145b_old_man.wav",
    "kind": "old_man",
    "text": "All right! I'm moving!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_6f46145b_country_woman.wav",
    "kind": "country_woman",
    "text": "All right! I'm moving!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_a48efe61_young_man.wav",
    "kind": "young_man",
    "text": "Drive around me!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_a48efe61_woman.wav",
    "kind": "woman",
    "text": "Drive around me!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_b6d0b596_young_man.wav",
    "kind": "young_man",
    "text": "You frightened me! Don't do that!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_b6d0b596_woman.wav",
    "kind": "woman",
    "text": "You frightened me! Don't do that!",
    "mood": "annoyed",
-   "moment": "civilian horn"
+   "moment": "civilian horn",
+   "done": true
   },
   {
    "file": "vo_d68d17e7_farmer.wav",
    "kind": "farmer",
    "text": "You nearly ran me over!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_d68d17e7_young_woman.wav",
    "kind": "young_woman",
    "text": "You nearly ran me over!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_d736a4be_man.wav",
    "kind": "man",
    "text": "Watch where you're driving!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_d736a4be_woman.wav",
    "kind": "woman",
    "text": "Watch where you're driving!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_70e3c2d5_worker.wav",
    "kind": "worker",
    "text": "Look out!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_70e3c2d5_country_woman.wav",
    "kind": "country_woman",
    "text": "Look out!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_98edd7e8_old_man.wav",
    "kind": "old_man",
    "text": "Slow down! There are people walking here!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_98edd7e8_old_woman.wav",
    "kind": "old_woman",
    "text": "Slow down! There are people walking here!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_b0e72589_old_man.wav",
    "kind": "old_man",
    "text": "I can't jump out of the way at my age!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_b0e72589_old_woman.wav",
    "kind": "old_woman",
    "text": "I can't jump out of the way at my age!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_78e6805b_young_man.wav",
    "kind": "young_man",
    "text": "You could have killed me!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_78e6805b_young_woman.wav",
    "kind": "young_woman",
    "text": "You could have killed me!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_bebfc320_farmer.wav",
    "kind": "farmer",
    "text": "Are you trying to hit me?",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_bebfc320_woman.wav",
    "kind": "woman",
    "text": "Are you trying to hit me?",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_54fded2c_man.wav",
    "kind": "man",
    "text": "Get off the sidewalk!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_54fded2c_country_woman.wav",
    "kind": "country_woman",
    "text": "Get off the sidewalk!",
    "mood": "shocked, shouted",
-   "moment": "civilian nearmiss"
+   "moment": "civilian nearmiss",
+   "done": true
   },
   {
    "file": "vo_c0014087_worker.wav",
    "kind": "worker",
    "text": "That wasn't thunder. Those were gunshots.",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_c0014087_old_woman.wav",
    "kind": "old_woman",
    "text": "That wasn't thunder. Those were gunshots.",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_d9aa51a3_old_man.wav",
    "kind": "old_man",
    "text": "Somebody should call the police.",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_d9aa51a3_woman.wav",
    "kind": "woman",
    "text": "Somebody should call the police.",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_2dfa5ec6_man.wav",
    "kind": "man",
    "text": "What's happening over there? Is somebody hurt?",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_2dfa5ec6_young_woman.wav",
    "kind": "young_woman",
    "text": "What's happening over there? Is somebody hurt?",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_42129682_young_man.wav",
    "kind": "young_man",
    "text": "Did you hear that? It came from over there.",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_42129682_woman.wav",
    "kind": "woman",
    "text": "Did you hear that? It came from over there.",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_ef240e47_young_man.wav",
    "kind": "young_man",
    "text": "Let's go and look! Come on!",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_ef240e47_young_woman.wav",
    "kind": "young_woman",
    "text": "Let's go and look! Come on!",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_71682563_man.wav",
    "kind": "man",
    "text": "Everybody's running. What's going on?",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_71682563_old_woman.wav",
    "kind": "old_woman",
    "text": "Everybody's running. What's going on?",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_94069e2b_worker.wav",
    "kind": "worker",
    "text": "Is that a fire, or an accident?",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_94069e2b_woman.wav",
    "kind": "woman",
    "text": "Is that a fire, or an accident?",
    "mood": "alarmed",
-   "moment": "civilian gawk"
+   "moment": "civilian gawk",
+   "done": true
   },
   {
    "file": "vo_c3c1f51b_old_man.wav",
    "kind": "old_man",
    "text": "They've got guns! Run!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_c3c1f51b_young_woman.wav",
    "kind": "young_woman",
    "text": "They've got guns! Run!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_40b0013b_young_man.wav",
    "kind": "young_man",
    "text": "Leave the groceries, and run!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_40b0013b_old_woman.wav",
    "kind": "old_woman",
    "text": "Leave the groceries, and run!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_425b6482_young_man.wav",
    "kind": "young_man",
    "text": "Run! Get inside!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_425b6482_country_woman.wav",
    "kind": "country_woman",
    "text": "Run! Get inside!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_4c8194e4_farmer.wav",
    "kind": "farmer",
    "text": "Somebody's shooting! Get away from here!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_4c8194e4_old_woman.wav",
    "kind": "old_woman",
    "text": "Somebody's shooting! Get away from here!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_de8b5fda_man.wav",
    "kind": "man",
    "text": "Where are the children? Get the children inside!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_de8b5fda_woman.wav",
    "kind": "woman",
    "text": "Where are the children? Get the children inside!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_b176f1b9_old_man.wav",
    "kind": "old_man",
    "text": "I can't run! Somebody help me!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_b176f1b9_old_woman.wav",
    "kind": "old_woman",
    "text": "I can't run! Somebody help me!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_1e2ede43_old_man.wav",
    "kind": "old_man",
    "text": "Don't stop! Keep running!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_1e2ede43_woman.wav",
    "kind": "woman",
    "text": "Don't stop! Keep running!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_7564a18a_man.wav",
    "kind": "man",
    "text": "Get away from the windows!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_7564a18a_country_woman.wav",
    "kind": "country_woman",
    "text": "Get away from the windows!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_80180a2e_young_man.wav",
    "kind": "young_man",
    "text": "Come with me! In here, quickly!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_80180a2e_old_woman.wav",
    "kind": "old_woman",
    "text": "Come with me! In here, quickly!",
    "mood": "screamed, running",
-   "moment": "civilian flee"
+   "moment": "civilian flee",
+   "done": true
   },
   {
    "file": "vo_2aa916ee_farmer.wav",
    "kind": "farmer",
    "text": "Please don't point that gun at me!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_2aa916ee_woman.wav",
    "kind": "woman",
    "text": "Please don't point that gun at me!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_41625448_man.wav",
    "kind": "man",
    "text": "All right! I'm not moving! Please don't shoot!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_41625448_young_woman.wav",
    "kind": "young_woman",
    "text": "All right! I'm not moving! Please don't shoot!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_753aa7fa_worker.wav",
    "kind": "worker",
    "text": "Put the gun down. Nobody here wants to hurt you.",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_753aa7fa_woman.wav",
    "kind": "woman",
    "text": "Put the gun down. Nobody here wants to hurt you.",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_afe852e9_old_man.wav",
    "kind": "old_man",
    "text": "Look out! That person has a gun!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_afe852e9_country_woman.wav",
    "kind": "country_woman",
    "text": "Look out! That person has a gun!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_13670042_man.wav",
    "kind": "man",
    "text": "Please put that away. There are children here.",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_13670042_old_woman.wav",
    "kind": "old_woman",
    "text": "Please put that away. There are children here.",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_8e6cf5b7_young_man.wav",
    "kind": "young_man",
    "text": "I don't have any money! Please don't shoot!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_8e6cf5b7_woman.wav",
    "kind": "woman",
    "text": "I don't have any money! Please don't shoot!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_7c22386c_farmer.wav",
    "kind": "farmer",
    "text": "What do you want? I'll do what you say!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_7c22386c_young_woman.wav",
    "kind": "young_woman",
    "text": "What do you want? I'll do what you say!",
    "mood": "afraid",
-   "moment": "civilian scared_gun"
+   "moment": "civilian scared_gun",
+   "done": true
   },
   {
    "file": "vo_68b9852d_man.wav",
    "kind": "man",
    "text": "I haven't seen your face! I won't tell anybody!",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_68b9852d_woman.wav",
    "kind": "woman",
    "text": "I haven't seen your face! I won't tell anybody!",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_291bb81a_worker.wav",
    "kind": "worker",
    "text": "Please don't hurt me. I have children.",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_291bb81a_country_woman.wav",
    "kind": "country_woman",
    "text": "Please don't hurt me. I have children.",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_9b538308_old_man.wav",
    "kind": "old_man",
    "text": "Are they gone? Is it safe to get up?",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_9b538308_old_woman.wav",
    "kind": "old_woman",
    "text": "Are they gone? Is it safe to get up?",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_f8297a16_man.wav",
    "kind": "man",
    "text": "Please, God, let me get home tonight.",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_f8297a16_woman.wav",
    "kind": "woman",
    "text": "Please, God, let me get home tonight.",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_5beec34e_young_man.wav",
    "kind": "young_man",
    "text": "I don't want to die here!",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_5beec34e_young_woman.wav",
    "kind": "young_woman",
    "text": "I don't want to die here!",
    "mood": "whispered, crying",
-   "moment": "civilian cower"
+   "moment": "civilian cower",
+   "done": true
   },
   {
    "file": "vo_541ff983_farmer.wav",
    "kind": "farmer",
    "text": "That's the money for my wife's medicine. Please don't take it.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_541ff983_woman.wav",
    "kind": "woman",
    "text": "That's the money for my wife's medicine. Please don't take it.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_3cf58146_man.wav",
    "kind": "man",
    "text": "You can have my watch, but it doesn't work.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_3cf58146_country_woman.wav",
    "kind": "country_woman",
    "text": "You can have my watch, but it doesn't work.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_307b037c_worker.wav",
    "kind": "worker",
    "text": "I only have a dime. Take it, and please let me go.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_307b037c_old_woman.wav",
    "kind": "old_woman",
    "text": "I only have a dime. Take it, and please let me go.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_d1cc443d_old_man.wav",
    "kind": "old_man",
    "text": "Here, take my money! Just don't hurt me!",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_d1cc443d_woman.wav",
    "kind": "woman",
    "text": "Here, take my money! Just don't hurt me!",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_4a818860_man.wav",
    "kind": "man",
    "text": "Please, I have to buy food with that.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_4a818860_young_woman.wav",
    "kind": "young_woman",
    "text": "Please, I have to buy food with that.",
    "mood": "afraid",
-   "moment": "civilian plead"
+   "moment": "civilian plead",
+   "done": true
   },
   {
    "file": "vo_bd4bf668_young_man.wav",
    "kind": "young_man",
    "text": "Is everybody all right? Is anybody hurt?",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_bd4bf668_woman.wav",
    "kind": "woman",
    "text": "Is everybody all right? Is anybody hurt?",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_993326b7_farmer.wav",
    "kind": "farmer",
    "text": "It's over now. My hands are still shaking.",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_993326b7_country_woman.wav",
    "kind": "country_woman",
    "text": "It's over now. My hands are still shaking.",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_e9e525fd_man.wav",
    "kind": "man",
    "text": "I think they've gone.",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_e9e525fd_old_woman.wav",
    "kind": "old_woman",
    "text": "I think they've gone.",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_f36e9f03_worker.wav",
    "kind": "worker",
    "text": "I'm all right. I just need to sit down.",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_f36e9f03_woman.wav",
    "kind": "woman",
    "text": "I'm all right. I just need to sit down.",
    "mood": "shaken",
-   "moment": "civilian calm"
+   "moment": "civilian calm",
+   "done": true
   },
   {
    "file": "vo_e27023a7_policeman.wav",
    "kind": "policeman",
    "text": "Stop there. Take your hand out of your coat, slowly.",
    "mood": "firm",
-   "moment": "police challenge"
+   "moment": "police challenge",
+   "done": true
   },
   {
    "file": "vo_3e4a0e0a_deputy.wav",
    "kind": "deputy",
    "text": "Stop! I want to talk to you.",
    "mood": "firm",
-   "moment": "police challenge"
+   "moment": "police challenge",
+   "done": true
   },
   {
    "file": "vo_8926c27c_policeman.wav",
    "kind": "policeman",
    "text": "Stand still and show me your hands.",
    "mood": "firm",
-   "moment": "police challenge"
+   "moment": "police challenge",
+   "done": true
   },
   {
    "file": "vo_84cb8176_deputy.wav",
    "kind": "deputy",
    "text": "What are you doing here?",
    "mood": "firm",
-   "moment": "police challenge"
+   "moment": "police challenge",
+   "done": true
   },
   {
    "file": "vo_aca47381_policeman.wav",
    "kind": "policeman",
    "text": "Stay where you are, please. What's your name?",
    "mood": "firm",
-   "moment": "police challenge"
+   "moment": "police challenge",
+   "done": true
   },
   {
    "file": "vo_9e4c1d0f_deputy.wav",
    "kind": "deputy",
    "text": "You there! Come here a minute!",
    "mood": "firm",
-   "moment": "police challenge"
+   "moment": "police challenge",
+   "done": true
   },
   {
    "file": "vo_402d62a8_policeman.wav",
    "kind": "policeman",
    "text": "It's them! Call for help!",
    "mood": "shouted",
-   "moment": "police spotted"
+   "moment": "police spotted",
+   "done": true
   },
   {
    "file": "vo_ca813aac_deputy.wav",
    "kind": "deputy",
    "text": "Police! Put your hands up!",
    "mood": "shouted",
-   "moment": "police spotted"
+   "moment": "police spotted",
+   "done": true
   },
   {
    "file": "vo_12e671af_policeman.wav",
    "kind": "policeman",
    "text": "Police! Drop your gun!",
    "mood": "shouted",
-   "moment": "police spotted"
+   "moment": "police spotted",
+   "done": true
   },
   {
    "file": "vo_0cf44192_deputy.wav",
    "kind": "deputy",
    "text": "Stop right there, or I'll shoot!",
    "mood": "shouted",
-   "moment": "police spotted"
+   "moment": "police spotted",
+   "done": true
   },
   {
    "file": "vo_4c05f834_policeman.wav",
    "kind": "policeman",
    "text": "There they are! Don't let them get away!",
    "mood": "shouted",
-   "moment": "police spotted"
+   "moment": "police spotted",
+   "done": true
   },
   {
    "file": "vo_ccb054f5_deputy.wav",
    "kind": "deputy",
    "text": "They have guns! Be careful!",
    "mood": "shouted",
-   "moment": "police spotted"
+   "moment": "police spotted",
+   "done": true
   },
   {
    "file": "vo_36c39339_policeman.wav",
    "kind": "policeman",
    "text": "They were here a minute ago. Search the street!",
    "mood": "out of breath",
-   "moment": "police lost"
+   "moment": "police lost",
+   "done": true
   },
   {
    "file": "vo_0ffac06e_deputy.wav",
    "kind": "deputy",
    "text": "Did anybody see which way they went?",
    "mood": "out of breath",
-   "moment": "police lost"
+   "moment": "police lost",
+   "done": true
   },
   {
    "file": "vo_f7675b8e_policeman.wav",
    "kind": "policeman",
    "text": "We've lost them, Sergeant.",
    "mood": "out of breath",
-   "moment": "police lost"
+   "moment": "police lost",
+   "done": true
   },
   {
    "file": "vo_2433626e_deputy.wav",
    "kind": "deputy",
    "text": "I can't see them anymore!",
    "mood": "out of breath",
-   "moment": "police lost"
+   "moment": "police lost",
+   "done": true
   },
   {
    "file": "vo_39cce7de_policeman.wav",
    "kind": "policeman",
    "text": "Where did they go?",
    "mood": "out of breath",
-   "moment": "police lost"
+   "moment": "police lost",
+   "done": true
   },
   {
    "file": "vo_45fe4e56_deputy.wav",
    "kind": "deputy",
    "text": "They can't have gone far. Spread out!",
    "mood": "out of breath",
-   "moment": "police lost"
+   "moment": "police lost",
+   "done": true
   },
   {
    "file": "vo_d274e56d_policeman.wav",
    "kind": "policeman",
    "text": "Look behind that wall.",
    "mood": "low, careful",
-   "moment": "police search"
+   "moment": "police search",
+   "done": true
   },
   {
    "file": "vo_deb7e2cb_deputy.wav",
    "kind": "deputy",
    "text": "Try that door, but stand to one side of it. They have guns.",
    "mood": "low, careful",
-   "moment": "police search"
+   "moment": "police search",
+   "done": true
   },
   {
    "file": "vo_441831e4_policeman.wav",
    "kind": "policeman",
    "text": "Look inside the cars too.",
    "mood": "low, careful",
-   "moment": "police search"
+   "moment": "police search",
+   "done": true
   },
   {
    "file": "vo_f5d2bb29_deputy.wav",
    "kind": "deputy",
    "text": "Come out with your hands up! We know you're here!",
    "mood": "low, careful",
-   "moment": "police search"
+   "moment": "police search",
+   "done": true
   },
   {
    "file": "vo_99319fb0_policeman.wav",
    "kind": "policeman",
    "text": "Look down that alley.",
    "mood": "low, careful",
-   "moment": "police search"
+   "moment": "police search",
+   "done": true
   },
   {
    "file": "vo_2c8d9043_deputy.wav",
    "kind": "deputy",
    "text": "I'll take this side of the street. You take the other.",
    "mood": "low, careful",
-   "moment": "police search"
+   "moment": "police search",
+   "done": true
   }
  ]
 }

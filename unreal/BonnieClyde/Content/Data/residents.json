@@ -216,7 +216,7 @@
    "kind": "item",
    "item": "flowers",
    "count": 1,
-   "text": "Miss Fontaine sings tonight, and I want to give her flowers. Please bring me wild ones. She likes them better than flowers from a shop.",
+   "text": "Miss Fontaine sings tonight, and I want to give her flowers. Please bring me wild ones. She likes them better than flowers from a store.",
    "thanks": "They are beautiful. I will give them to her after the first song."
   }
  },
@@ -653,7 +653,7 @@
     "People get into fights in this heat. I've stopped three today. Walk in the shade."
    ],
    "robbed": [
-    "That shop belonged to a poor man. I didn't think you'd rob somebody like that."
+    "That store belonged to a poor man. I didn't think you'd rob somebody like that."
    ],
    "helped": [
     "I know it was you who did that. I won't put it in my report, but thank you."
@@ -1543,7 +1543,7 @@
     "I'm full today, and tomorrow, too. You'll have to find another barber."
    ],
    "morning": [
-    "You're my first customer. You look as if you didn't sleep."
+    "You're my first customer. You look like you didn't sleep."
    ],
    "night": [
     "The shop's closed, but come in if you're in trouble."
@@ -1558,7 +1558,7 @@
     "Lie back. I've got a cold towel with ice in it for your face."
    ],
    "robbed": [
-    "Somebody broke into my shop. There was only six dollars in the till, and I needed it for the rent."
+    "Somebody broke into my shop. There was only six dollars in the cash drawer, and I needed it for the rent."
    ],
    "helped": [
     "I heard what you did. I've told people it was somebody else, so the police won't look for you."
@@ -2020,7 +2020,7 @@
     "Go out through the back. If the police ask me, I'll say I didn't see you."
    ],
    "hint": [
-    "I go to the Palace every Tuesday. I don't care about the film. I go because of who sells the tickets."
+    "I go to the Palace every Tuesday. I don't care about the picture. I go because of who sells the tickets."
    ],
    "done:sm_moonshine_table": [
     "I lost my uncle's shop in a card game. You got it back, and now I have to sweep it for a year."
@@ -2499,7 +2499,7 @@
     "I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she can't find out what I keep in it."
    ],
    "done:sm_robbery_express": [
-    "I have nothing to say about the trunk. I was travelling to visit my sister."
+    "I have nothing to say about the trunk. I was traveling to visit my sister."
    ]
   },
   "rumours": [
@@ -2702,7 +2702,7 @@
     "Please sit down. Not on that chair, it's an antique."
    ],
    "warm": [
-    "I'm glad you came. I can't talk to any of my husband's friends as I can to you."
+    "I'm glad you came. I can't talk to any of my husband's friends the way I can to you."
    ],
    "cold": [
     "This is a private house. Please leave."
@@ -2735,7 +2735,7 @@
     "Some Sundays I go to a chapel across the river, in West Dallas. There's a man there I used to know. I don't speak to him."
    ],
    "done:sm_robbery_express": [
-    "I've left my husband. I walked out of the front door in the middle of the afternoon."
+    "I've left my husband. I walked out the front door in the middle of the afternoon."
    ]
   },
   "rumours": [
@@ -2745,7 +2745,7 @@
    },
    {
     "about": "wiley_tubbs",
-    "text": "There's a workman at the cement plant called Tubbs. He has no winter coat. Could somebody see that he gets one?"
+    "text": "There's a workman at the cement plant named Tubbs. He has no winter coat. Could somebody see that he gets one?"
    }
   ],
   "secrets": [
@@ -2774,7 +2774,7 @@
   "favour": {
    "kind": "letter",
    "to": "wiley_tubbs",
-   "text": "Please take this letter to a man called Wiley Tubbs at the cement plant. He is my brother, but my husband doesn't know that. Don't tell anybody.",
+   "text": "Please take this letter to a man named Wiley Tubbs at the cement plant. He is my brother, but my husband doesn't know that. Don't tell anybody.",
    "thanks": "He read it? Thank you. Was he wearing a warm coat?"
   },
   "after": {
@@ -3722,7 +3722,7 @@
   "barks": {
    "greet": [
     "Are you catching a train? The next one leaves at ten-fifteen.",
-    "Careful, there's a trolley coming behind you."
+    "Careful, there's a baggage cart coming behind you."
    ],
    "warm": [
     "If you need to get out of town, take the third freight car on the left. The door isn't locked."
@@ -3737,7 +3737,7 @@
     "The night freight leaves in an hour. Nobody checks who's on it."
    ],
    "work": [
-    "Mind your back! I've got a piano here!"
+    "Watch your back! I've got a piano here!"
    ],
    "rain": [
     "These crates are twice as heavy when they're wet."
@@ -3942,7 +3942,7 @@
     "I sewed a hidden pocket into your jacket. The police will not find it."
    ],
    "cold": [
-    "I have no time for you. I am busy until autumn."
+    "I have no time for you. I am busy until the fall."
    ],
    "morning": [
     "Come in the morning for a fitting. I need daylight to see the colors."
@@ -3985,7 +3985,7 @@
    },
    {
     "about": "axel_larsen",
-    "text": "There is a man called Axel at the lumber mill who wears my father's watch. He is my brother, and he never writes."
+    "text": "There is a man named Axel at the lumber mill who wears my father's watch. He is my brother, and he never writes."
    }
   ],
   "secrets": [
@@ -4349,7 +4349,7 @@
   "barks": {
    "greet": [
     "Good day. Are you staying at the hotel?",
-    "Mind the step, please. The restaurant is on your right."
+    "Watch your step, please. The restaurant is on your right."
    ],
    "warm": [
     "I leave the side door unlocked at six every evening. You may use it."
@@ -4402,7 +4402,7 @@
    {
     "id": "cecil_monroe_secret",
     "kind": "blackmail",
-    "text": "On Thursdays Judge Sloane dines with men he will have to judge on Friday. They bring money in their coats, and he takes it home. I look after the coats, so I have seen it.",
+    "text": "On Thursdays Judge Sloane dines with men he will have to judge on Friday. They bring money in their coats, and he takes it home. I take care of the coats, so I have seen it.",
     "find": {
      "by": "trust",
      "min": 40
@@ -4580,13 +4580,13 @@
     "I'm supposed to write down everybody who buys bullets. I won't write down your name."
    ],
    "cold": [
-    "I won't sell you anything. Please leave my shop."
+    "I won't sell you anything. Please leave my store."
    ],
    "morning": [
     "Farmers come in first, before they start work. The police come at about ten."
    ],
    "night": [
-    "The shop's closed. I live upstairs, and I have a gun, too!"
+    "The store's closed. I live upstairs, and I have a gun, too!"
    ],
    "work": [
     "That's eight pounds of nails. Do you want them in a bag?"
@@ -4640,7 +4640,7 @@
    {
     "id": "ellis_grover_secret_2",
     "kind": "robbery",
-    "text": "A note taped inside the till: \"Lock on back door is broken. Fix before winter.\" It was written four winters ago.",
+    "text": "A note taped inside the cash drawer: \"Lock on back door is broken. Fix before winter.\" It was written four winters ago.",
     "find": {
      "by": "search",
      "at": "dallas_guns"
@@ -4654,7 +4654,7 @@
    "item": "road_map",
    "count": 1,
    "text": "My son ran away to the oil field at Kilgore, and I don't know how to get there. Could you bring me a road map?",
-   "thanks": "It isn't as far as I thought. I'll close the shop on Sunday and go and see him."
+   "thanks": "It isn't as far as I thought. I'll close the store on Sunday and go see him."
   }
  },
  {
@@ -4798,7 +4798,7 @@
     "Go up to the balcony. The light's broken there, so nobody will see your faces."
    ],
    "cold": [
-    "You'll have to pay full price, and please don't talk during the film."
+    "You'll have to pay full price, and please don't talk during the picture."
    ],
    "morning": [
     "We don't open until noon. I worked late last night."
@@ -4813,7 +4813,7 @@
     "It's always full when it rains. People come in to get dry."
    ],
    "heat": [
-    "It's twenty degrees cooler inside, so come in, even if you don't like the film."
+    "It's twenty degrees cooler inside, so come in, even if you don't like the picture."
    ],
    "robbed": [
     "You robbed the box office, and now my boss thinks I helped you."
@@ -4822,13 +4822,13 @@
     "I put you on the free list as Mr. and Mrs. Smith. You can come any time."
    ],
    "killed": [
-    "People in the line were talking about that shooting as if it were a film. I had to go outside."
+    "People in the line were talking about that shooting like it was a picture show. I had to go outside."
    ],
    "wanted": [
-    "You're in the newsreel tonight, right after the swimming contest. Leave now, before somebody recognises you."
+    "You're in the newsreel tonight, right after the swimming contest. Leave now, before somebody recognizes you."
    ],
    "hint": [
-    "A young man comes every Tuesday, and he never watches the film. He looks at me. I've started to dress up on Tuesdays."
+    "A young man comes every Tuesday, and he never watches the picture. He looks at me. I've started to dress up on Tuesdays."
    ],
    "bonnie": [
     "You always watch the actresses so closely. Did you ever want to be in the pictures?"
@@ -4989,7 +4989,7 @@
   "barks": {
    "greet": [
     "What is wrong with the car? Start the engine, and I'll listen to it.",
-    "That knocking is a loose rod. Don't drive it any further."
+    "That knocking is a loose rod. Don't drive it any farther."
    ],
    "warm": [
     "Put your car in the second bay. The light is broken there, so nobody can see it."
@@ -5271,7 +5271,7 @@
   "rumours": [
    {
     "about": "harlan_whitlock",
-    "text": "I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases as he wants, he'll take my house."
+    "text": "I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases the way he wants, he'll take my house."
    },
    {
     "about": "walt_dunning",
@@ -5462,7 +5462,7 @@
     "I told my mother what you did for us. She knitted you a scarf."
    ],
    "killed": [
-    "I hurt a man once in a fight, and he never talked properly again. I send him money. You killed one."
+    "I hurt a man once in a fight, and he never talked right again. I send him money. You killed one."
    ],
    "wanted": [
     "If the police come, I ring a bell, and we hide the drinks in nine seconds. You go out through the back."
@@ -5478,7 +5478,7 @@
    },
    {
     "about": "dixie_rowe",
-    "text": "There is a dancer in Kilgore called Dixie Rowe. I paid for ten dances, and we just sat and talked. I want to go back."
+    "text": "There is a dancer in Kilgore named Dixie Rowe. I paid for ten dances, and we just sat and talked. I want to go back."
    }
   ],
   "secrets": [
@@ -5797,7 +5797,7 @@
   },
   "barks": {
    "greet": [
-    "Please don't tell anybody that you saw me. Captain Teller wants me dead.",
+    "Please don't tell anybody you saw me. Captain Teller wants me dead.",
     "Is that a green Packard outside? That's the car they took me away in!"
    ],
    "warm": [
@@ -6113,7 +6113,7 @@
     "I can't sleep when the wind blows like this. I'm afraid the roof will go."
    ],
    "work": [
-    "That's three pounds of flour. I sieved it twice, so there shouldn't be any dust in it."
+    "That's three pounds of flour. I sifted it twice, so there shouldn't be any dust in it."
    ],
    "rain": [
     "Hattie, come outside! It's raining! It's really raining!"
@@ -6401,7 +6401,7 @@
     "Sit here by me, Bonnie. There are no other young women around here to talk to."
    ],
    "done:sm_robbery_yoder": [
-    "You robbed my store at four o'clock, just as I asked, and you wiped your feet. That's better manners than Mr. Crane has."
+    "You robbed my store at four o'clock, just like I asked, and you wiped your feet. That's better manners than Mr. Crane has."
    ],
    "done:sm_people_breadline": [
     "I heard somebody brought good flour to the chapel in Dallas. I wish they'd bring some here."
@@ -6952,7 +6952,7 @@
     "The man you killed had an account here. I had to close it this morning."
    ],
    "wanted": [
-    "Mr. Crane has gone to fetch the deputy. I've locked the front door to slow them down, so go out the back!"
+    "Mr. Crane went to get the deputy. I've locked the front door to slow them down, so go out the back!"
    ],
    "hint": [
     "Somebody changed the numbers after Miss Winslow wrote them. Her nines have a straight leg, and these have a curl."
@@ -7549,7 +7549,7 @@
    {
     "id": "june_hadley_secret",
     "kind": "lore",
-    "text": "I've started coughing in the mornings. I'm sure it's dust pneumonia. If Wes finds out, he'll fly me to a hospital, and then nobody would look after these people.",
+    "text": "I've started coughing in the mornings. I'm sure it's dust pneumonia. If Wes finds out, he'll fly me to a hospital, and then nobody would take care of these people.",
     "find": {
      "by": "trust",
      "min": 40
@@ -7980,7 +7980,7 @@
     "The wind uncovers things out there. I saw a piece of a truck sticking out of a dune."
    ],
    "done:sm_dustbowl_forty": [
-    "I helped to dig out that mail driver. He died ten steps from a farmhouse door, because he couldn't see it in the dust."
+    "I helped dig out that mail driver. He died ten steps from a farmhouse door, because he couldn't see it in the dust."
    ]
   },
   "rumours": [
@@ -8410,7 +8410,7 @@
     "Lon had to pick up the body of the man you killed. He couldn't eat when he came home."
    ],
    "wanted": [
-    "Sit down at the back with the children and hold up a book. The police won't look for you in a school."
+    "Sit down in the back with the children and hold up a book. The police won't look for you in a school."
    ],
    "hint": [
     "My husband says the county's paying him. I taught arithmetic for nine years, and his numbers don't add up."
@@ -9517,7 +9517,7 @@
   "barks": {
    "greet": [
     "Welcome to the Crystal Hotel. A room is one dollar, and supper is thirty cents.",
-    "We have seventeen empty rooms, so you can choose. The ones at the back get less dust."
+    "We have seventeen empty rooms, so you can choose. The ones in the back get less dust."
    ],
    "warm": [
     "Take room eleven. It has a good lock, and I won't write your names in the book."
@@ -9756,7 +9756,7 @@
     "I played a song for you last night. I said it was for two friends, and I didn't give your names."
    ],
    "killed": [
-    "I had to read it out on the news at six, that you killed a man. I've met you, and I still had to read it."
+    "I had to read on the news at six that you killed a man. I've met you, and I still had to read it."
    ],
    "wanted": [
     "The police have a new code word for you. It's \"two bluebirds\". If you hear that on the radio, they're close."
@@ -9990,7 +9990,7 @@
     "There are gangsters at the front door and policemen at the side. Hide in the big oven, dear. It isn't connected."
    ],
    "hint": [
-    "I read out a recipe for shortbread with eleven eggs. Hundreds of people wrote in to say it was wrong. They were quite right."
+    "I read a recipe for shortbread with eleven eggs. Hundreds of people wrote in to say it was wrong. They were quite right."
    ]
   },
   "rumours": [
@@ -10162,7 +10162,7 @@
     "Come and see the two-headed calf! Only a nickel!"
    ],
    "warm": [
-    "You ride free today. Don't take the big wheel, there's something wrong with the brake."
+    "You ride free today. Don't take the Ferris wheel, there's something wrong with the brake."
    ],
    "cold": [
     "We're closed. There's nothing here for you."
@@ -10195,7 +10195,7 @@
     "Turn that music off. A man's been killed, and people are still riding the carousel."
    ],
    "wanted": [
-    "Get into the ghost train! I'll send you around until they've gone. It takes four minutes!"
+    "Get into the spook house ride! I'll send you around until they've gone. It takes four minutes!"
    ],
    "hint": [
     "On race days I don't let anybody go near that calf except me. I have a good reason for it."
@@ -10204,7 +10204,7 @@
   "rumours": [
    {
     "about": "augusta_bell",
-    "text": "When Augusta Bell's circus went broke, I bought her organ at the auction, so that a stranger wouldn't get it. She thinks I stole it."
+    "text": "When Augusta Bell's circus went broke, I bought her organ at the auction, so a stranger wouldn't get it. She thinks I stole it."
    },
    {
     "about": "mags_holloway",
@@ -10654,7 +10654,7 @@
    {
     "id": "rosa_canfield_secret",
     "kind": "lore",
-    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his grey hat.",
+    "text": "Four men in Texas hats have eaten in Rosa's back room three times this month. They ask which road John Averill uses. One of them never takes off his gray hat.",
     "from": "1934-03",
     "find": {
      "by": "overhear",
@@ -11090,7 +11090,7 @@
    {
     "id": "ivy_methvin_secret",
     "kind": "blackmail",
-    "text": "A letter hidden in a boot, with the seal of the State of Texas: \"In return for the father's help, the State will look favourably on a pardon for the son.\" The space for the date is empty.",
+    "text": "A letter hidden in a boot, with the seal of the State of Texas: \"In return for the father's help, the State will look favorably on a pardon for the son.\" The space for the date is empty.",
     "from": "1934-03",
     "find": {
      "by": "search",
@@ -11533,7 +11533,7 @@
     "I always have my coffee here at this hour. It's early for strangers to be on the road."
    ],
    "night": [
-    "Only the doctor drives around here this late. Is somebody ill?"
+    "Only the doctor drives around here this late. Is somebody sick?"
    ],
    "rain": [
     "Tire tracks last a long time in this red clay. I can follow any car after a rain."
@@ -12271,7 +12271,7 @@
     "I'm going to tell the sheriff that you were here."
    ],
    "morning": [
-    "The post came at six. I already know who's had a letter."
+    "The mail came at six. I already know who got a letter."
    ],
    "night": [
     "I wasn't watching you. I was only closing the curtain."
@@ -12301,7 +12301,7 @@
     "My nephew Nate? He's in the army. I haven't heard from him lately. Why do you ask?"
    ],
    "done:sm_bounty_bayou_keeps": [
-    "The newspaper says nobody called Broussard was ever found in the bayou. I've framed it."
+    "The newspaper says nobody named Broussard was ever found in the bayou. I've framed it."
    ]
   },
   "rumours": [
@@ -12312,7 +12312,7 @@
    },
    {
     "about": "axel_larsen",
-    "text": "Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he's never posted a letter."
+    "text": "Axel from the lumber mill buys a stamp every Saturday. He's done it for four years, and he's never mailed a letter."
    }
   ],
   "secrets": [
@@ -12495,7 +12495,7 @@
     "I have nothing more to say to you."
    ],
    "morning": [
-    "The post comes at nine. I'm waiting for a letter from the miners in Joplin."
+    "The mail comes at nine. I'm waiting for a letter from the miners in Joplin."
    ],
    "night": [
     "I'm sewing late, because this dress has to be finished tomorrow."
@@ -12793,7 +12793,7 @@
   "favour": {
    "kind": "letter",
    "to": "leland_frye",
-   "text": "I play chess by post with Mr. Frye at the bank in Grapevine, but the post takes nine days. Could you bring him my next move?",
+   "text": "I play chess by mail with Mr. Frye at the bank in Grapevine, but the mail takes nine days. Could you bring him my next move?",
    "thanks": "He took my knight! I did not see that coming. I must think about my answer."
   }
  },
@@ -12984,7 +12984,7 @@
   "rumours": [
    {
     "about": "anton_lindqvist",
-    "text": "There is a tailor in Dallas called Anton. He is my brother. If you see him, tell me how he is."
+    "text": "There is a tailor in Dallas named Anton. He is my brother. If you see him, tell me how he is."
    },
    {
     "about": "stan_kowalski",
@@ -13007,7 +13007,7 @@
    "kind": "item",
    "item": "coffee",
    "count": 2,
-   "text": "We have no coffee left. The cook makes it from acorns, and the men are angry. Can you bring two tins?",
+   "text": "We have no coffee left. The cook makes it from acorns, and the men are angry. Can you bring two cans?",
    "thanks": "This is real coffee. Thank you."
   }
  },
@@ -13179,7 +13179,7 @@
     "I heard a gun being loaded upstairs last night. I haven't told my cousin. Please don't make me."
    ],
    "work": [
-    "One of my lodgers kicked a hole in this wall. I'm charging him a dollar for it."
+    "One of my boarders kicked a hole in this wall. I'm charging him a dollar for it."
    ],
    "rain": [
     "If the roof leaks upstairs, tell me and I'll send a man. Don't fix it yourselves."
@@ -13226,7 +13226,7 @@
    {
     "id": "ada_pruitt_secret",
     "kind": "lore",
-    "text": "Ada tells everyone that her husband died. He is alive and runs a shoe shop in Tulsa with a woman named Fay. Ada still pays for the upkeep of his headstone.",
+    "text": "Ada tells everyone that her husband died. He is alive and runs a shoe store in Tulsa with a woman named Fay. Ada still pays for the upkeep of his headstone.",
     "find": {
      "by": "overhear",
      "at": "platte_doctor"
@@ -13235,7 +13235,7 @@
    {
     "id": "ada_pruitt_secret_2",
     "kind": "robbery",
-    "text": "I keep the rent money in the piano stool. I'm telling you because you always pay on time, and somebody should know in case I fall ill.",
+    "text": "I keep the rent money in the piano stool. I'm telling you because you always pay on time, and somebody should know in case I get sick.",
     "find": {
      "by": "trust",
      "min": 40
@@ -13678,7 +13678,7 @@
     "You can hide in my truck. The police never search it, because the sign on it says \"explosives\"."
    ],
    "hint": [
-    "There is an empty shop on Main Street with an oven in it. I want to rent it and be a baker."
+    "There is an empty store on Main Street with an oven in it. I want to rent it and be a baker."
    ],
    "done:sm_driving_05": [
     "The bank gave me the loan, so I have my own small bakery now. I bake before work, and I still drive for the quarry by day."
@@ -13709,7 +13709,7 @@
   "later": [
    {
     "event": "hint",
-    "text": "I rented the empty shop on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.",
+    "text": "I rented the empty store on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.",
     "after": "sm_driving_05"
    }
   ],
@@ -13982,7 +13982,7 @@
     "Is that a bottle of whiskey? Put it inside your coat, and I'll say I didn't see it."
    ],
    "rain": [
-    "Drive slowly down the hill. Three cars have slid into the shops there this year."
+    "Drive slowly down the hill. Three cars have slid into the stores there this year."
    ],
    "heat": [
     "Everybody's hot and angry today. I've already stopped two fights at the ice house."
@@ -14430,7 +14430,7 @@
     "We don't open until noon. If you need me before that, knock at the side door."
    ],
    "night": [
-    "Mind the man on the floor. That's Councilman Bates, and he's drunk."
+    "Watch out for the man on the floor. That's Councilman Bates, and he's drunk."
    ],
    "work": [
     "Who ordered the rye whiskey?"
@@ -14480,7 +14480,7 @@
    {
     "id": "ruby_lamar_secret",
     "kind": "robbery",
-    "text": "A Kansas City gangster called Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.",
+    "text": "A Kansas City gangster named Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.",
     "find": {
      "by": "trust",
      "min": 35
@@ -14649,7 +14649,7 @@
   "barks": {
    "greet": [
     "You're limping. Are you hurt?",
-    "The aspirin is on the shelf. If you need anything stronger, ask me when the shop is empty."
+    "The aspirin is on the shelf. If you need anything stronger, ask me when the store is empty."
    ],
    "warm": [
     "Come into the back room and I'll look at that wound. I won't tell anybody."
@@ -14661,7 +14661,7 @@
     "If you need an operation, come at about ten. My hands shake less in the morning."
    ],
    "night": [
-    "Come in by the coal door, so nobody sees you. Is the bullet still in there?"
+    "Come in through the coal door, so nobody sees you. Is the bullet still in there?"
    ],
    "work": [
     "Take one spoonful at night. If you wake up, take another."
@@ -14676,7 +14676,7 @@
     "People keep falling on the ice. I've set two broken hips since breakfast."
    ],
    "robbed": [
-    "You stole medicine from my shop. Be careful, because half of those bottles are poison."
+    "You stole medicine from my store. Be careful, because half of those bottles are poison."
    ],
    "helped": [
     "I tore up the paper that says I treated you. If the police ask, you were never here."
@@ -14685,7 +14685,7 @@
     "They brought the man you shot to me. He was already dead, and I had to tell his brother."
    ],
    "wanted": [
-    "There are two deputies in the front of my shop. Sit down and roll up your sleeve, and I'll say you're a patient."
+    "There are two deputies in the front of my store. Sit down and roll up your sleeve, and I'll say you're a patient."
    ],
    "hint": [
     "The mine company wants me to write \"bronchitis\" when a miner dies. I've written it a hundred and six times, and it was never true."
@@ -15210,7 +15210,7 @@
     "I've been burgled three times in two years, and I'm richer than before. Doesn't that surprise anybody?"
    ],
    "done:sm_driving_09": [
-    "The brothers who robbed my shop got stuck in the revolving door. I've bought an ordinary door since."
+    "The brothers who robbed my store got stuck in the revolving door. I've bought an ordinary door since."
    ]
   },
   "rumours": [
@@ -15227,7 +15227,7 @@
    {
     "id": "septimus_clore_secret",
     "kind": "robbery",
-    "text": "I would like you to rob me. Come on Thursday at half past four, when the insurance man has gone. Break the window with the brick marked X, by the door. The insurance company will pay me for everything.",
+    "text": "I would like you to rob me. Come on Thursday at half past four, when the insurance man is gone. Break the window with the brick marked X, by the door. The insurance company will pay me for everything.",
     "find": {
      "by": "trust",
      "min": 20
@@ -15237,7 +15237,7 @@
    {
     "id": "septimus_clore_secret_2",
     "kind": "blackmail",
-    "text": "Clore talks to himself in the bath on Sundays. He has his own shop robbed, buys the jewels back cheaply, and makes the insurance company pay for them again and again.",
+    "text": "Clore talks to himself in the bath on Sundays. He has his own store robbed, buys the jewels back cheaply, and makes the insurance company pay for them again and again.",
     "find": {
      "by": "overhear",
      "at": "hot_springs"
@@ -15250,7 +15250,7 @@
    "kind": "item",
    "item": "brooch",
    "count": 1,
-   "text": "A lady left her brooch here to be mended, and I sold it by mistake. She's coming back at three. Can you bring me another one? She's very short-sighted.",
+   "text": "A lady left her brooch here to be fixed, and I sold it by mistake. She's coming back at three. Can you bring me another one? She's very nearsighted.",
    "thanks": "She didn't notice. She said it looked better than before."
   }
  },
@@ -15400,7 +15400,7 @@
   "barks": {
    "greet": [
     "That engine sounds rough. When did you last change the oil?",
-    "I sold that car to a dentist. How did you come to have it?"
+    "I sold that car to a dentist. How did you get it?"
    ],
    "warm": [
     "Bring your car in. I'll fix the bullet holes, and I won't tell anybody."
@@ -15621,7 +15621,7 @@
     "We have two cabins with garages between them, so nobody can see your car from the road."
    ],
    "warm": [
-    "I gave you the end cabin. The light over the door is broken, so nobody will see you come and go."
+    "I gave you the last cabin. The light over the door is broken, so nobody will see you come and go."
    ],
    "cold": [
     "We're full. I have no cabin for you."
@@ -15674,7 +15674,7 @@
    {
     "id": "viola_crabtree_secret",
     "kind": "robbery",
-    "text": "When the tavern closes, we carry the day's money over to the cabins in a laundry basket. It's under the peach-coloured towels.",
+    "text": "When the tavern closes, we carry the day's money over to the cabins in a laundry basket. It's under the peach-colored towels.",
     "find": {
      "by": "trust",
      "min": 30
@@ -15704,7 +15704,7 @@
    "item": "cigarettes",
    "count": 1,
    "text": "A guest forgot his cigarettes here, and I smoked them. Now he has written to ask for them. Can you bring me a new pack?",
-   "thanks": "Thank you. I'll post them to him today."
+   "thanks": "Thank you. I'll mail them to him today."
   }
  },
  {
@@ -15872,7 +15872,7 @@
     "I had to wash the blood off my driveway before the breakfast customers came."
    ],
    "wanted": [
-    "There's a hiding place behind the suit of armour. Pull the left arm and get in."
+    "There's a hiding place behind the suit of armor. Pull the left arm and get in."
    ],
    "hint": [
     "You can see the whole road from my tower. If I hang up a lamp, they can see it all the way up the mountain."
@@ -15905,7 +15905,7 @@
    {
     "id": "slim_dawkins_secret_2",
     "kind": "robbery",
-    "text": "People pay me fifty cents each to forget their faces, and I've saved all of it. It's in the left leg of the suit of armour.",
+    "text": "People pay me fifty cents each to forget their faces, and I've saved all of it. It's in the left leg of the suit of armor.",
     "find": {
      "by": "trust",
      "min": 35
@@ -16541,7 +16541,7 @@
     "I will bring you your check. Then please go."
    ],
    "morning": [
-    "There is fresh coffee. You look as if you drove all night."
+    "There is fresh coffee. You look like you drove all night."
    ],
    "night": [
     "I walk out to the road every evening. I know he will not be there, but I look."
@@ -16609,7 +16609,7 @@
    "kind": "item",
    "item": "coffee",
    "count": 2,
-   "text": "We have run out of coffee. If you pass a store, could you bring me two tins?",
+   "text": "We have run out of coffee. If you pass a store, could you bring me two cans?",
    "thanks": "Thank you. You will not pay for coffee here anymore."
   }
  },
@@ -16987,7 +16987,7 @@
     "The sign says venison, but it's beef. I tell everybody, and they order it anyway."
    ],
    "rain": [
-    "Be careful on the mountain road. It's washed away at the third bend, and I lost a hubcap there."
+    "Be careful on the mountain road. It's washed away at the third curve, and I lost a hubcap there."
    ],
    "heat": [
     "It's so hot indoors that I moved the stove outside."
@@ -17040,7 +17040,7 @@
    "kind": "item",
    "item": "road_map",
    "count": 1,
-   "text": "I've never been further than two states from here. I'd like to travel. Could you get me a road map?",
+   "text": "I've never been farther than two states from here. I'd like to travel. Could you get me a road map?",
    "thanks": "Thank you. I'm going to Oregon first, when I've saved enough."
   },
   "after": {
@@ -17297,7 +17297,7 @@
     "I'm Cricket Malloy. I'm the fastest driver on this road, and nobody's ever caught me."
    ],
    "warm": [
-    "Get in! You can ride up front with me. Mind the eggs."
+    "Get in! You can ride up front with me. Watch the eggs."
    ],
    "done:sm_moonshine_line": [
     "You two caught me moving the boundary stones, and you didn't tell the police. Now I've got an honest job, driving the diner's van.",
@@ -17310,13 +17310,13 @@
     "I've been driving since five. I've done forty miles already."
    ],
    "night": [
-    "I drive at night with my lamps off, so the police don't see me. I know every bend."
+    "I drive at night with my lamps off, so the police don't see me. I know every curve."
    ],
    "work": [
     "I've got thirty dozen eggs in here, and one crate I'm not allowed to ask about."
    ],
    "rain": [
-    "The clay road's slippery today. Slow down before the bends, not in them."
+    "The clay road's slippery today. Slow down before the curves, not in them."
    ],
    "heat": [
     "I drove into the Red River to cool off. It took two mules to pull the van out."
@@ -17606,7 +17606,7 @@
    },
    {
     "event": "clyde",
-    "text": "You were here the night the deputy was killed. I recognise you. I won't tell anybody, but I know.",
+    "text": "You were here the night the deputy was killed. I recognize you. I won't tell anybody, but I know.",
     "from": "1932-08"
    }
   ],
@@ -18038,7 +18038,7 @@
    {
     "id": "otto_feller_secret",
     "kind": "stash",
-    "text": "My money for next year's seed is in the milk house, behind the fourth stone. If they put us off the farm in a hurry, please fetch it for us.",
+    "text": "My money for next year's seed is in the milk house, behind the fourth stone. If they put us off the farm in a hurry, please get it for us.",
     "find": {
      "by": "trust",
      "min": 35
@@ -18579,7 +18579,7 @@
     "It's too hot for the horses, so I'm stopping until four."
    ],
    "snow": [
-    "I've shovelled the path twice today, and it's covered again."
+    "I've shoveled the path twice today, and it's covered again."
    ],
    "robbed": [
     "You can take what's in the house, but please leave my wife's things."
@@ -18996,7 +18996,7 @@
     "The water comes out of the mountain hot, a hundred and four degrees."
    ],
    "warm": [
-    "I'll put you in the end room. The door locks from the inside."
+    "I'll put you in the last room. The door locks from the inside."
    ],
    "cold": [
     "I don't have a tub free for you."
@@ -19216,13 +19216,13 @@
     "If the police ask me about you, I'll say you were old and had gray hair."
    ],
    "cold": [
-    "Stay back! I've got a tire iron! It's stuck in my trouser leg, but I've got one!"
+    "Stay back! I've got a tire iron! It's stuck in my pants leg, but I've got one!"
    ],
    "morning": [
     "You're my first customers today. I've been here all night."
    ],
    "night": [
-    "I saw your lamps coming, and I was scared you were robbers."
+    "I saw your headlights coming, and I was scared you were robbers."
    ],
    "work": [
     "I'll clean the windshield for you. Hey, is that a bullet hole?"
@@ -19231,7 +19231,7 @@
     "Sometimes it rains on that pump and not on this one. Nobody believes me."
    ],
    "heat": [
-    "Please don't smoke near the pumps. It's so hot that the gas is turning to vapour."
+    "Please don't smoke near the pumps. It's so hot that the gas is turning to vapor."
    ],
    "snow": [
     "I've had one customer all day, and he slid past the pump."
@@ -19246,7 +19246,7 @@
     "I used to think it would be exciting to see a shooting. It was horrible."
    ],
    "wanted": [
-    "The police have blocked the road on the Texas side. Drive round by the Arkansas side."
+    "The police have blocked the road on the Texas side. Drive around by the Arkansas side."
    ],
    "hint": [
     "The boss only picks up the money on the last day of the month. I don't like having it here."
@@ -19898,7 +19898,7 @@
     "Our union says that every man's life has the same worth. That includes the man you killed."
    ],
    "wanted": [
-    "Lie down in the cotton rows and keep still. I will go on hoeing and say I have seen nobody."
+    "Lie down in the cotton rows and keep still. I will keep hoeing and say I have seen nobody."
    ],
    "hint": [
     "Forty of our members know the accounts by heart. If the landlord burns our books, we can write them again."
@@ -19914,7 +19914,7 @@
    },
    {
     "about": "mae_caldwell",
-    "text": "Mae Caldwell cannot read, but she remembers every name and number that she hears in the gin office."
+    "text": "Mae Caldwell cannot read, but she remembers every name and number she hears in the gin office."
    }
   ],
   "secrets": [
@@ -20112,7 +20112,7 @@
     "You helped me, so let me do something for you. Bring me your coat, and I'll mend the lining."
    ],
    "killed": [
-    "They read out the dead man's name in the office today and went straight back to work. I stopped sweeping and said a prayer."
+    "They read the dead man's name out loud in the office today and went straight back to work. I stopped sweeping and said a prayer."
    ],
    "wanted": [
     "Hide in the lint room. Hold a rag to your nose, because the lint will make you sneeze."
@@ -20369,7 +20369,7 @@
    "kind": "item",
    "item": "laudanum",
    "count": 1,
-   "text": "I've a terrible toothache, and whiskey doesn't help. Could you get me some laudanum?",
+   "text": "I've got a terrible toothache, and whiskey doesn't help. Could you get me some laudanum?",
    "thanks": "The pain's going already. Thank you."
   }
  },
@@ -20583,7 +20583,7 @@
    {
     "id": "jack_rusk_secret_2",
     "kind": "lore",
-    "text": "There is no cash in Rusk's strongbox. It holds letters from all two hundred and twelve shareholders, and his answers, which he never posted. Every answer begins \"I am ashamed to say\".",
+    "text": "There is no cash in Rusk's strongbox. It holds letters from all two hundred and twelve shareholders, and his answers, which he never mailed. Every answer begins \"I am ashamed to say\".",
     "find": {
      "by": "search",
      "at": "kilgore_field"
@@ -20977,7 +20977,7 @@
     "It's too hot to dance. Buy me a lemonade instead."
    ],
    "robbed": [
-    "You robbed the till, and the boss took the money out of our wages."
+    "You robbed the cash drawer, and the boss took the money out of our wages."
    ],
    "helped": [
     "This dance is free. You helped me, and I don't forget that."
@@ -21016,7 +21016,7 @@
    {
     "id": "dixie_rowe_secret_2",
     "kind": "lore",
-    "text": "Dixie has saved four hundred and ten dollars and sewn it into a petticoat. She wants to open a shoe shop in Dallas under her own name.",
+    "text": "Dixie has saved four hundred and ten dollars and sewn it into a petticoat. She wants to open a shoe store in Dallas under her own name.",
     "find": {
      "by": "overhear",
      "at": "kilgore_saloon"
@@ -21180,7 +21180,7 @@
   "barks": {
    "greet": [
     "Good morning. Would you like to open an account?",
-    "This bank used to be a chicken coop, so mind the ramp and lower your head."
+    "This bank used to be a chicken coop, so watch the ramp and lower your head."
    ],
    "warm": [
     "Come in! You're my only visitor today who hasn't asked for a loan."
@@ -21243,7 +21243,7 @@
    {
     "id": "leland_frye_secret_2",
     "kind": "lore",
-    "text": "In Frye's waistcoat is a page of footprints drawn in pencil, numbered one to twelve and headed WALTZ. He is teaching himself to dance.",
+    "text": "In Frye's vest is a page of footprints drawn in pencil, numbered one to twelve and headed WALTZ. He is teaching himself to dance.",
     "find": {
      "by": "search",
      "at": "kilgore_bank"
@@ -21393,7 +21393,7 @@
   },
   "barks": {
    "greet": [
-    "Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the till.",
+    "Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the cash register.",
     "Which road are you taking? The river road's bad, but the police don't often use it."
    ],
    "warm": [
@@ -21705,7 +21705,7 @@
   "later": [
    {
     "event": "hint",
-    "text": "A car went into the river one night in June. I tell people that I got two men out of it. That isn't the whole truth.",
+    "text": "A car went into the river one night in June. I tell people I got two men out of it. That isn't the whole truth.",
     "from": "1933-06"
    }
   ],
@@ -21916,7 +21916,7 @@
    },
    {
     "about": "silas_crane",
-    "text": "Silas Crane, the banker, came out here and looked at my land as if it was already his."
+    "text": "Silas Crane, the banker, came out here and looked at my land like it was already his."
    },
    {
     "about": "augusta_bell",
@@ -22612,7 +22612,7 @@
    "kind": "item",
    "item": "coffee",
    "count": 2,
-   "text": "Tomorrow is visiting Sunday at the prison. The women walk nine miles to get there, and I've run out of coffee. Can you bring me two tins?",
+   "text": "Tomorrow is visiting Sunday at the prison. The women walk nine miles to get there, and I've run out of coffee. Can you bring me two cans?",
    "thanks": "Thank you, hon. Now I can give them all a hot cup when they come in."
   }
  },
@@ -22958,7 +22958,7 @@
     "Do speak into the trumpet, dear. I can't hear you otherwise."
    ],
    "warm": [
-    "Sit by me. I'll pretend that I can't hear you, and you can tell me your news."
+    "Sit by me. I'll pretend I can't hear you, and you can tell me your news."
    ],
    "cold": [
     "I CAN'T HEAR YOU! Please go AWAY!"
@@ -23008,7 +23008,7 @@
    {
     "id": "vesper_tull_secret",
     "kind": "lore",
-    "text": "I'm not deaf, dear. I had a bad cold in 1915, and people went on talking in front of me after my hearing came back. I heard so much that I never told them.",
+    "text": "I'm not deaf, dear. I had a bad cold in 1915, and people kept on talking in front of me after my hearing came back. I heard so much that I never told them.",
     "find": {
      "by": "trust",
      "min": 35
@@ -23412,7 +23412,7 @@
     "Wipe your feet before you come in. I just washed that floor."
    ],
    "warm": [
-    "You can sleep here whenever you need to. In return you'll help me with the washing and the hens."
+    "You can sleep here whenever you need to. In return you'll help me with the wash and the hens."
    ],
    "cold": [
     "You're not welcome here. Get off my land."
@@ -24182,7 +24182,7 @@
    {
     "id": "nell_ortega_secret",
     "kind": "lore",
-    "text": "The room behind the flour sleeps six. People who hid here have pencilled their names on the wall since 1914: union men, a deserter, two sisters, a priest. The last two entries are only initials: C.B. and B.P.",
+    "text": "The room behind the flour sleeps six. People who hid here have penciled their names on the wall since 1914: union men, a deserter, two sisters, a priest. The last two entries are only initials: C.B. and B.P.",
     "find": {
      "by": "search",
      "at": "west_dallas_store"
@@ -24355,7 +24355,7 @@
     "This one has lipstick on it and this one has blood on it. I wash for hotels, so I see everything."
    ],
    "rain": [
-    "Help me take the washing down! Start with the big sheets!"
+    "Help me take the wash down! Start with the big sheets!"
    ],
    "heat": [
     "The sheets dry in an hour today. I can wash twice as many."
@@ -24793,7 +24793,7 @@
     "I open at seven. If your car's stolen, bring it before that, while the street's empty."
    ],
    "night": [
-    "Come in by the back gate with your lights off, and don't rev the engine."
+    "Come in through the back gate with your lights off, and don't rev the engine."
    ],
    "work": [
     "Don't look at the welding flame! It'll hurt your eyes!"
@@ -26051,7 +26051,7 @@
     "Sit down, Texas. Not on that chair, the leg's broken."
    ],
    "cold": [
-    "Get out of my workshop. This wrench is heavy and I'll use it."
+    "Get out of my shop. This wrench is heavy and I'll use it."
    ],
    "morning": [
     "Don't start a cold engine and drive straight off. Give it ten minutes, or you'll wreck it."
@@ -26081,7 +26081,7 @@
     "I killed a man once, in an accident on the track. I never got over it, and I didn't even mean to."
    ],
    "wanted": [
-    "The police are on the levee road. Take the river track instead, and ease off the gas before the elm, because the bend is sharp."
+    "The police are on the levee road. Take the river track instead, and ease off the gas before the elm, because the curve is sharp."
    ],
    "hint": [
     "People ask why the best driver in Texas lives in a shack. All my money goes to my sister Lou."
@@ -26090,7 +26090,7 @@
     "There's a gap in the fence at turn two, where my car went through. Dr. Voss saved the leg, but the knee still hurts."
    ],
    "done:sm_driving_11": [
-    "I'm teaching people to drive now. My first pupil was my sister Lou, and she's already good."
+    "I'm teaching people to drive now. My first student was my sister Lou, and she's already good."
    ]
   },
   "rumours": [

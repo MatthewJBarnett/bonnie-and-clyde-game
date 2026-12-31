@@ -153,6 +153,7 @@ count() { awk -F'\t' -v what="$1" '$1 == what {n++} END {print n + 0}' "$RESULTS
 	for what in failed "not run" passed; do
 		[ "$(count "$what")" = 0 ] || { echo; echo "$what" | tr '[:lower:]' '[:upper:]'; awk -F'\t' -v what="$what" '$1 == what {printf "  %-8s %s\n", $2, $3}' "$RESULTS"; }
 	done
+	grep -h "SLICE measured" "$OUT/bank_steps.txt" 2>/dev/null | sed 's/^SLICE measured/  police  /' | sort -u
 	echo; echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Logs: *.log"
 } | sed "s#$HOME#~#g" >"$OUT/send_back.txt"
 echo; cat "$OUT/send_back.txt"

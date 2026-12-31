@@ -910,7 +910,7 @@ void UBCUISubsystem::PollPages()
 				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
 			}
 		}
-		else if (ChoiceShown != Choice.Id || ChoiceAgain <= 0.f)
+		else if (ChoiceShown != Choice.Id || (ChoiceAgain <= 0.f && !Choice.bAdvice))
 		{
 			ChoiceShown = Choice.Id;
 			ChoiceAgain = 20.f;

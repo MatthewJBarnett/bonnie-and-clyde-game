@@ -32,6 +32,7 @@ class ABCFeelGame : public ABCMinigameSession
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FString GetHelp(bool bGamepad) const override;
+	virtual FString GetHelpPrompt() const override { return IsSafe() ? TEXT("Listen for steps") : TEXT("Hold the lamp"); }
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;
 
@@ -41,6 +42,7 @@ protected:
 	virtual void HandleStick(int32 Seat, const FBCMinigameStick& Stick) override;
 	virtual void CosmeticTick(float DeltaSeconds) override;
 	virtual void MarkState() override;
+	virtual float OnHelped(const FString& Name) override;
 	virtual FName GetClip(int32 Seat) const override;
 
 private:
@@ -68,6 +70,8 @@ private:
 	int32 SentTrack = INDEX_NONE;
 	double LastMove = 0.0;
 	int32 Grain = 0;
+	/** Somebody listens for steps, or holds the lamp: until then the fingers are surer and the hand is quieter. */
+	double SureUntil = 0.0;
 
 	// Each machine
 	int32 HeardPosition = 0;

@@ -39,7 +39,7 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 - A person in the data who is played by a member is that player: no copy is made. If they leave, the computer takes over.
 - An arrest does not end a job. While everybody in it is in cuffs or in a cell it waits: no timers, no rules that fail it (`WaitOutArrest`). Afterwards it is at the same task, with the weapons it began with. Encounters do not wait.
 - A chapter whose hour has not come is not announced again and again: one note says when, then it comes by itself. Nothing begins under the title page or in a cell. Quiet times: `first-hour.md`.
-- Choices: everybody votes. The rest has 15 s after the first vote, 45 s at most. Ties go to whoever began the mission. Scenes and lines are skipped when more than half of the viewers want it.
+- Choices: everybody sees the question, **one decides**: the player whose part it is (`Star`), else whoever began the mission. The page says who and why. The others give advice, shown as numbers; it counts only when the one who decides has said nothing for 45 s, or has left and nobody else has the part (`Ballot.Decider`). Waiting for an hour and trying again are still votes: 15 s after the first, 45 s at most. Scenes and lines are skipped when more than half of the viewers want it.
 - Everybody down, or alone and taken away: failed. Vote to try again from the checkpoint or give up.
 - Hostile groups and waves grow by 22% per member above the first. Each member gets the reward x (1 + 0.6 (n - 1)) / n.
 - Money, flags, opinions and things are booked when the mission is passed, so trying again pays nothing twice. In encounters each choice stands also when the crew walks away.
@@ -53,9 +53,10 @@ Read from the data and the code as the second and as the sixth player, not playe
 |---|---|
 | Who are they | their own character. If the story has an actor with that character (Clyde in the bean field, Buck, Blanche), the player is that actor. Anybody else is a friend who has come along; no line names them |
 | What do they do | the main task is open to everybody, and one is enough. Beside it are second tasks (`_friends.js`): "If you have time: ...". Nobody needs them; alone nobody sees them; the player whose part it is is not asked |
-| While others talk | they hear and read it, and can walk about. No camera, no lock |
-| Scenes | everybody within 180 m watches. New: in a chapter those who are further away are brought there first, except out of a moving car, a cell or while they are down |
-| Choices | everybody votes; ties go to whoever began the chapter. Bonnie's and Clyde's private questions are voted on too |
+| While others talk | they hear and read it, and can walk about, sit down, or search the room. The screen says so. No camera, no lock |
+| Scenes | everybody within 180 m watches. New: in a chapter those who are further away are brought there first, except out of a moving car, a cell or while they are down. Whoever neither speaks nor is looked at can step out of the camera (Backspace, or B), walk about within 35 m, and look again (the key for pointing). They stay unhurt and unseen by the law, and their gun stays in the coat |
+| Choices | everybody sees them; the player whose part it is decides, else whoever began. The others advise |
+| Games | poker, dice and saxophone: friends sit in. Safe: listen for steps, lock: hold the lamp (surer fingers and less noise for 15 s). Poem: clap the beat, and hear which word does not fit. Poker without money or chair: read a face, right three times in four. Whoever stands beside a game reads what happens in it |
 | Cars | when the seats are not enough, Ford Model As stand behind the car of the mission (`ParkSpareCars`). One car at the goal is enough |
 | Can they spoil it | yes: a shot where nobody may die, or running in front of a guard, fails it for all. A friend at a post ("Keep watch") cannot be seen |
 | Can they skip it | no: scenes and lines need more than half of the votes. Whoever is quick can reach the next goal while the others are still on their way |
@@ -65,50 +66,50 @@ Read from the data and the code as the second and as the sixth player, not playe
 
 **Second tasks** (`friends` on a stage): `watch` a post, `distract` the people of a sneak for 9 s (again after 20), or `steps` with `hold`, `who`, `party`, `time`. They stay until another stage brings its own or the story moves everybody.
 
-| Chapter | Who a friend is | What there is to do beside the story | Longest wait, second / sixth player | Honestly |
+| Chapter | Who a friend is | What there is to do beside the story | Longest wait, second / sixth player (second, with the talk) | Honestly |
 |---|---|---|---|---|
-| `st_01_hot_chocolate` | Bonnie's day at work. Clyde is a stranger until the evening; anybody else helps Marco | wipes tables, takes out the garbage, brings wood; watches the porch on Swiss Avenue | 26 / 26 s | quiet: Bonnie and Clyde on the cement works. The others only watch that scene |
-| `st_01b_good_cup` | guests at the Parkers' breakfast table | all hide the three tools; one keeps Emma company | 29 / 29 s | Clyde is woken as a player, not as an actor |
-| `st_02_borrowed_pistol` | Clyde: in jail. The others: Bonnie's lookouts | Clyde gets ready in his cell or goes along with Bonnie; lookouts at the mansion and the jail | 24 / 24 s | **a compromise:** the cell is a place and not a lock. A Clyde who drives along is behind bars only in the scenes |
-| `st_03_two_toes_short` | helpers of the Barrows, then the audience | windshield and tires; clapping beside the stage; the corner while the Buick is started | 32 / 32 s | the drive with the glass is for one driver and passengers |
-| `st_04_mule_escape` | burglars | the corner of the store, a stone at the sign; stones for the lanterns while Bonnie crawls | 38 / 38 s | only two mules; the others walk beside them, at the same speed |
-| `st_05_guitar_strings` | Raymond's side of the job | Mrs. Priddy at the counter; scrubbing the car | 40 / 40 s | the shot must stay a shock: nothing to do beside it |
-| `st_05b_no_bill` | Clyde: in the beans behind the house. The others: with Emma | Clyde goes there by himself and lies low until Bonnie leads him in; the rest carry glasses and hold a policeman in talk | 51 / 51 s | the best chapter for two: each needs the other |
-| `st_06_stringtown` | guests at the dance | dance, pay the fiddler, watch the road; later the car | 66 / 55 s | the talk in the car after the shooting is for listening |
-| `st_07_aunt_nettie` | the family on the farm | sacks for the ice, bowls, a wet towel against the dust, the guns out of the kitchen | 42 / 42 s | the storm: all in one car |
-| `st_08_birthday` | friends who prepare a birthday | wood, Mr. Brown, a ribbon, the Colonel's cards, coats, a dropped tray, lamps around the platform | 70 / 45 s | the last poem is for two: the lamps lead the others away |
-| `st_09_cotton_rows` | prisoners like Clyde | Aubrey's sack, a quarrel at the right moment, the corner of the yard; stones for the riders | 25 / 25 s | the washroom is Clyde's alone, as a scene |
-| `st_10_red_beans` | guests of the two families | the fire, coffee, Billie's camera; Clyde sits with his father | 56 / 56 s | quiet |
-| `st_11_christmas_boy` | W.D.'s and Clyde's companions | bottles for the shooting, lookout at the car and at the gin | 61 / 61 s | six people at a widow's door are wrong: the others wait by the road with their hats off |
-| `st_12_red_lamp` | half with Clyde, half with Bonnie | chapel, fog, a trash can | 23 / 23 s | Clyde lies hit until Bonnie finds him, up to two minutes: he can only whistle |
-| `st_13_full_pardon` | Buck's or Clyde's side | a fire, the ghost town; keep Mr. Tuttle under the cloth | 36 / 26 s | Bonnie and Blanche on the steps: two people |
-| `st_14_house_rules` | tenants who should not be here | block the stairs, listen beside the chief, curtains, dance | 40 / 40 s |  |
-| `st_15_the_cigar` | a lookout, then a guest at a picnic | count the doors, the bell at the front, the picnic | 40 / 40 s | the pictures are Bonnie's; the last one shows everybody |
-| `st_16_thirteenth_of_april` | everybody in the flat | rifles to the car, dishes with Blanche, bandages, the mouth of the cave | 22 / 22 s |  |
-| `st_17_developed` | Bonnie's helpers in town | the usher, the alley, the night editor, tomorrow's pages, the dock foreman | 55 / 40 s | Opal's talk with Bonnie is long. Clyde may come along, although the scene has him wait at the gym |
-| `st_18_undertaker` | passengers, in a second car if there are too many | food for Mr. Purvis | 43 / 43 s | **small:** a drive full of talk. With three or more players it is the chapter with least to do |
-| `st_19_wellington` | those who climbed out of the wreck | sand, water, the lamp, the window, a canteen | 27 / 27 s |  |
-| `st_20_burn_salve` | Bonnie: ill in bed. The others: nurses | spring water, wood, sitting with Bonnie; a trash can at the drugstore; branches off the track | 41 / 41 s | **a compromise:** Bonnie may go along, or stay in bed for the length of the trip with three small things to do |
-| `st_21_enid_armory` | soldiers of the crew | the corner, attention behind Clyde, the sentry, room in the car | 55 / 55 s |  |
-| `st_22_red_crown` | the other cabin | newspaper over the windows, the clerk, listening at the wall | 18 / 18 s | the night watch is Clyde's alone and short |
-| `st_23_dexfield_park` | the camp | bandages, rifles, the farmer's dog, a stone in the river, Blanche's hand | 46 / 35 s | carrying Bonnie: one carries, the others cover |
-| `st_24_cumies_birthday` | guests | a candle, coats against the wind, cake, the road; Clyde sits with his father | 38 / 38 s | quiet |
-| `st_24b_no_dogs` | passengers | listening in the ditch | 24 / 24 s | **small:** the pedals and the wheel are for the two who are hit |
-| `st_25_inner_tube` | the crew of the raid | tape, the fence, a stone, singing at the church door | 30 / 30 s |  |
-| `st_26_the_door` | the crew of the raid | lookout, stones, the horn, air for the trunk | 45 / 45 s |  |
-| `st_27_shares` | customers and robbers | a form, the door, the coin under the bench, lookouts; in the loud way the posts of the bank system | 36 / 36 s | the fist fight is for one |
-| `st_28_the_quiet_man` | those who lay the false trail | tracks, a lookout, footprints, a dead fire | 44 / 44 s |  |
-| `st_29_easter` | guests at a picnic | lettuce, the blanket | 36 / 36 s | **quiet on purpose:** after the shots nobody has anything to do but leave |
-| `st_30_mud` | the car's crew | boards under the wheels, the driver, plates at the church, the chief's wound | 80 / 80 s | the roads and guesses are a vote in the car |
-| `st_31_trails_end` | guests on the last evening | the gardener, dust on the paint, the fire, bread, dancing; Clyde sits with his father | 44 / 44 s | quiet. The questions to the mothers belong to Bonnie and Clyde; the others are sent to the road |
-| `st_32_black_lake` | visitors at the house | the ladder, the truck, the bed, the hotel, supper, the porch | 51 / 51 s | the shelf is for two, the others cook |
-| `st_33_sailes_road` | Bonnie and Clyde, and whoever comes along | the windows, the door, a last look at the street | 25 / 25 s | **quiet on purpose:** no task in the car. With six players there are two cars, and the ambush means everybody |
-| `st_34_the_wheel` | those who know the plan | the men on the porch, the coffin lid, the bend, under the beds | 20 / 20 s |  |
-| `st_35_sixteen_seconds` | those who know the plan | the window, good morning to everybody, the bend | 25 / 25 s | the sixteen seconds are for one pair of hands. The story says that two escape; others are in it without a word about them |
-| `st_36_red_beans_again` | mourners | a bowl, the back of the crowd | 29 / 29 s | **quiet on purpose** |
-| `st_37_two_cups` | Clyde in the garage; the others guests or help in the cafe | customers, cups, chairs, the wheel | 61 / 61 s | years later: quiet |
+| `st_01_hot_chocolate` | Bonnie's day at work. Clyde is a stranger until the evening; anybody else helps Marco | wipes tables, takes out the garbage, brings wood; watches the porch on Swiss Avenue | 26 / 26 s (26 s) | quiet: Bonnie and Clyde on the cement works. The others only watch that scene |
+| `st_01b_good_cup` | guests at the Parkers' breakfast table | all hide the three tools; one keeps Emma company | 29 / 29 s (29 s) | Clyde is woken as a player, not as an actor |
+| `st_02_borrowed_pistol` | Clyde: in jail. The others: Bonnie's lookouts | Clyde gets ready in his cell or goes along with Bonnie; lookouts at the mansion and the jail | 12 / 12 s (24 s) | **a compromise:** the cell is a place and not a lock. A Clyde who drives along is behind bars only in the scenes |
+| `st_03_two_toes_short` | helpers of the Barrows, then the audience | windshield and tires; clapping beside the stage; the corner while the Buick is started | 15 / 15 s (32 s) | the drive with the glass is for one driver and passengers |
+| `st_04_mule_escape` | burglars | the corner of the store, a stone at the sign; stones for the lanterns while Bonnie crawls | 25 / 25 s (38 s) | only two mules; the others walk beside them, at the same speed |
+| `st_05_guitar_strings` | Raymond's side of the job | Mrs. Priddy at the counter; scrubbing the car | 26 / 26 s (40 s) | the shot must stay a shock: nothing to do beside it |
+| `st_05b_no_bill` | Clyde: in the beans behind the house. The others: with Emma | Clyde goes there by himself and lies low until Bonnie leads him in; the rest carry glasses and hold a policeman in talk | 21 / 21 s (37 s) | the best chapter for two: each needs the other |
+| `st_06_stringtown` | guests at the dance | dance, pay the fiddler, watch the road; later the car | 31 / 31 s (31 s) | the talk in the car after the shooting is for listening |
+| `st_07_aunt_nettie` | the family on the farm | sacks for the ice, bowls, a wet towel against the dust, the guns out of the kitchen | 19 / 19 s (42 s) | the storm: all in one car |
+| `st_08_birthday` | friends who prepare a birthday | wood, Mr. Brown, a ribbon, the Colonel's cards, coats, a dropped tray, lamps around the platform | 39 / 39 s (39 s) | the last poem is for two: the lamps lead the others away |
+| `st_09_cotton_rows` | prisoners like Clyde | Aubrey's sack, a quarrel at the right moment, the corner of the yard; stones for the riders | 16 / 16 s (25 s) | the washroom is Clyde's alone, as a scene |
+| `st_10_red_beans` | guests of the two families | the fire, coffee, Billie's camera; Clyde sits with his father | 22 / 22 s (56 s) | quiet |
+| `st_11_christmas_boy` | W.D.'s and Clyde's companions | bottles for the shooting, lookout at the car and at the gin | 22 / 22 s (61 s) | six people at a widow's door are wrong: the others wait by the road with their hats off |
+| `st_12_red_lamp` | half with Clyde, half with Bonnie | chapel, fog, a trash can | 19 / 19 s (23 s) | Clyde lies hit until Bonnie finds him, up to two minutes: he can only whistle |
+| `st_13_full_pardon` | Buck's or Clyde's side | a fire, the ghost town; keep Mr. Tuttle under the cloth | 10 / 0 s (36 s) | Bonnie and Blanche on the steps: two people |
+| `st_14_house_rules` | tenants who should not be here | block the stairs, listen beside the chief, curtains, dance | 10 / 10 s (13 s) |  |
+| `st_15_the_cigar` | a lookout, then a guest at a picnic | count the doors, the bell at the front, the picnic | 31 / 31 s (31 s) | the pictures are Bonnie's; the last one shows everybody |
+| `st_16_thirteenth_of_april` | everybody in the flat | rifles to the car, dishes with Blanche, bandages, the mouth of the cave | 0 / 0 s (22 s) |  |
+| `st_17_developed` | Bonnie's helpers in town | the usher, the alley, the night editor, tomorrow's pages, the dock foreman | 10 / 10 s (25 s) | Opal's talk with Bonnie is long. Clyde may come along, although the scene has him wait at the gym |
+| `st_18_undertaker` | passengers, in a second car if there are too many | food for Mr. Purvis | 24 / 24 s (43 s) | **small:** a drive full of talk. With three or more players it is the chapter with least to do |
+| `st_19_wellington` | those who climbed out of the wreck | sand, water, the lamp, the window, a canteen | 19 / 19 s (27 s) |  |
+| `st_20_burn_salve` | Bonnie: ill in bed. The others: nurses | spring water, wood, sitting with Bonnie; a trash can at the drugstore; branches off the track | 11 / 11 s (41 s) | **a compromise:** Bonnie may go along, or stay in bed for the length of the trip with three small things to do |
+| `st_21_enid_armory` | soldiers of the crew | the corner, attention behind Clyde, the sentry, room in the car | 33 / 33 s (55 s) |  |
+| `st_22_red_crown` | the other cabin | newspaper over the windows, the clerk, listening at the wall | 12 / 12 s (18 s) | the night watch is Clyde's alone and short |
+| `st_23_dexfield_park` | the camp | bandages, rifles, the farmer's dog, a stone in the river, Blanche's hand | 12 / 12 s (46 s) | carrying Bonnie: one carries, the others cover |
+| `st_24_cumies_birthday` | guests | a candle, coats against the wind, cake, the road; Clyde sits with his father | 11 / 11 s (38 s) | quiet |
+| `st_24b_no_dogs` | passengers | listening in the ditch | 24 / 24 s (24 s) | **small:** the pedals and the wheel are for the two who are hit |
+| `st_25_inner_tube` | the crew of the raid | tape, the fence, a stone, singing at the church door | 30 / 30 s (30 s) |  |
+| `st_26_the_door` | the crew of the raid | lookout, stones, the horn, air for the trunk | 22 / 22 s (45 s) |  |
+| `st_27_shares` | customers and robbers | a form, the door, the coin under the bench, lookouts; in the loud way the posts of the bank system | 18 / 18 s (36 s) | the fist fight is for one |
+| `st_28_the_quiet_man` | those who lay the false trail | tracks, a lookout, footprints, a dead fire | 25 / 25 s (44 s) |  |
+| `st_29_easter` | guests at a picnic | lettuce, the blanket | 13 / 13 s (36 s) | **quiet on purpose:** after the shots nobody has anything to do but leave |
+| `st_30_mud` | the car's crew | boards under the wheels, the driver, plates at the church, the chief's wound | 24 / 24 s (80 s) | one decides about the roads, the others advise |
+| `st_31_trails_end` | guests on the last evening | the gardener, dust on the paint, the fire, bread, dancing; Clyde sits with his father | 14 / 14 s (44 s) | quiet. The questions to the mothers belong to Bonnie and Clyde; the others are sent to the road |
+| `st_32_black_lake` | visitors at the house | the ladder, the truck, the bed, the hotel, supper, the porch | 42 / 42 s (51 s) | the shelf is for two, the others cook |
+| `st_33_sailes_road` | Bonnie and Clyde, and whoever comes along | the windows, the door, a last look at the street | 12 / 12 s (25 s) | **quiet on purpose:** no task in the car. With six players there are two cars, and the ambush means everybody |
+| `st_34_the_wheel` | those who know the plan | the men on the porch, the coffin lid, the bend, under the beds | 0 / 0 s (20 s) |  |
+| `st_35_sixteen_seconds` | those who know the plan | the window, good morning to everybody, the bend | 13 / 13 s (25 s) | the sixteen seconds are for one pair of hands. The story says that two escape; others are in it without a word about them |
+| `st_36_red_beans_again` | mourners | a bowl, the back of the crowd | 12 / 12 s (29 s) | **quiet on purpose** |
+| `st_37_two_cups` | Clyde in the garage; the others guests or help in the cafe | customers, cups, chairs, the wheel | 24 / 24 s (61 s) | years later: quiet |
 
-The waits are a model: talk, choices, games and single tasks in a row, on the road of the first answers. Most of what is over 30 s is a conversation or a decision that everybody can hear. Not solved: poker, dice, saxophone, safe and poem are games for one, and the others can only do something nearby.
+The waits are a model: choices, games and single tasks in a row, on the road of the first answers. The number in parentheses adds the conversations, in which a friend is free to move but has nothing that must be done. Still for one alone: arm wrestling, fishing, shooting at bottles, pictures and starting a car. Smoking is not in: players have no such movement yet.
 
 ## Time and dates
 No mission, stage, checkpoint or retry touches the clock or the calendar; `freezeTime` is ignored. Days pass by playing, waiting and resting only.

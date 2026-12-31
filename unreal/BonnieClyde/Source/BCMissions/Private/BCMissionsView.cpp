@@ -366,13 +366,26 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 		Prompt.InputAction = bScene ? BCInput::MenuAccept : BCInput::Jump;
 		const bool bMine = Run->SkipVotes.Contains(State);
 		Prompt.Text = bMine ? TEXT("Waiting for the others") : (bScene ? TEXT("Skip") : TEXT("Go on"));
-		const int32 Voters = bScene ? Run->Scene.Viewers.Num() : Run->Members.Num();
+		const int32 Voters = bScene ? Run->Scene.Viewers.Num() - Run->Scene.Away.Num() : Run->Members.Num();
 		if (Voters > 1 && Run->SkipVotes.Num() > 0)
 		{
 			Prompt.Detail = FString::Printf(TEXT("%d of %d"), Run->SkipVotes.Num(), Voters / 2 + 1);
 		}
 		Prompt.bEnabled = !bMine;
 		Prompt.Priority = -5;
+	}
+	if (Run->Members.Num() < 2)
+	{
+		return;
+	}
+	const bool bAway = Run->IsAway(State);
+	if (bAway || ((bScene || bTalk) && !Run->IsInScene(State)))
+	{
+		// Whoever has nothing to say need not stand still.
+		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
+		Prompt.InputAction = bAway ? BCInput::Ping : bScene ? BCInput::MenuBack : NAME_None;
+		Prompt.Text = bAway ? TEXT("Watch the scene") : bScene ? TEXT("Walk around while they talk") : TEXT("You can walk around while they talk");
+		Prompt.Priority = -6;
 	}
 }
 
@@ -443,6 +456,15 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	if (Run->Members.Num() > 1 && !Run->Star.IsNone() && Me && Me->CastId == Run->Star)
 	{
 		Out.Extra.Add(TEXT("This part is yours"));
+	}
+	if (Stage->Type == EBCStageType::Minigame && Run->Members.Num() > 1)
+	{
+		const bool bSeats = Stage->Game == TEXT("poker") || Stage->Game == TEXT("dice") || Stage->Game == TEXT("sax");
+		const bool bHelp = Stage->Game == TEXT("safecrack") || Stage->Game == TEXT("lockpick") || Stage->Game == TEXT("poem");
+		if (bSeats || bHelp)
+		{
+			Out.Extra.Add(bSeats ? TEXT("There's room for you as well. Go up to them and press {Interact}.") : TEXT("One of you does it. Go up to them to help."));
+		}
 	}
 	int32 Shown = 0;
 	for (const FBCMissionFriendJob& Job : Run->FriendJobs)
@@ -801,6 +823,14 @@ bool UBCMissionsComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 	// A vote may be changed until everybody has decided.
 	Out.bCanAnswer = true;
 	Out.Speaker = Mine != INDEX_NONE ? FString::Printf(TEXT("You chose %d"), Mine + 1) : FString();
+	if (const APlayerState* Decider = Ballot.Decider)
+	{
+		const ABCPlayerState* Known = Cast<ABCPlayerState>(Decider);
+		const bool bPart = Known && !Run->Star.IsNone() && Known->CastId == Run->Star;
+		Out.bAdvice = Decider != State;
+		Out.Speaker = !Out.bAdvice ? (bPart ? TEXT("You decide, because this part is yours. The numbers show what the others would do.") : TEXT("You decide, because you began this. The numbers show what the others would do."))
+			: Decider->GetPlayerName() + (bPart ? TEXT(" decides, because this part is theirs.") : TEXT(" decides, because they began this.")) + (Mine != INDEX_NONE ? FString::Printf(TEXT(" Your advice: %d"), Mine + 1) : FString(TEXT(" Choose one to give advice.")));
+	}
 	Out.Revision = Ballot.Serial * 1000 + Sum % 1000;
 	return true;
 }

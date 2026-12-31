@@ -2,7 +2,7 @@
 import {epitaphs} from './_kit.js';
 export default epitaphs(`
 amos_late|AMOS TURLEY|1851-1929|gibsland_church|LATE FOR EVERYTHING / EXCEPT THIS
-wife_warm|OCTAVIA PRUNE|1860-1931|gibsland_church|SHE SAID SHE WAS ILL / WE ARE SORRY / SHE WAS RIGHT
+wife_warm|OCTAVIA PRUNE|1860-1931|gibsland_church|SHE SAID SHE WAS SICK / WE ARE SORRY / SHE WAS RIGHT
 fisherman|BAPTISTE LEROUX|1849-1926|gibsland_church|IT WAS THIS BIG
 fisher_wife|MARIE LEROUX|1855-1930|gibsland_church|IT WAS A SMALL FISH / I LOVED HIM ANYWAY
 gossip|MISS EULA TRENCH|1844-1927|gibsland_church|SHE KNEW EVERYBODY'S SECRETS / NOW THEY ARE SAFE

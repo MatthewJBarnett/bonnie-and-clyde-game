@@ -13,7 +13,7 @@ w I told my cousin Orrin that you are Lutherans. If the police ask you, say the 
 c My cousin is the chief of police. I can telephone him from my kitchen.
 m I heard you come home at four this morning. Who buys insurance at four in the morning?
 n I heard a gun being loaded upstairs last night. I haven't told my cousin. Please don't make me.
-o One of my lodgers kicked a hole in this wall. I'm charging him a dollar for it.
+o One of my boarders kicked a hole in this wall. I'm charging him a dollar for it.
 r If the roof leaks upstairs, tell me and I'll send a man. Don't fix it yourselves.
 h I left lemonade for you on the stairs. It's ten cents, and I've put it on your bill.
 s I put salt on the steps because they're icy. Hold on to the rail.
@@ -26,8 +26,8 @@ b You have lovely handwriting. Do you write poems? My husband once wrote one for
 + sm_gang_blanche_snowball Your little dog slept on my sofa. I don't allow dogs, so you will pay to have the cover cleaned.
 > orrin_maddox My cousin Orrin walks through town at eleven and again at five. The police station is nearly empty then.
 > ruby_lamar Last night I saw forty-one people go into Ruby's saloon and thirty-eight come out. She must have a second door.
-! lore overhear:platte_doctor | Ada tells everyone that her husband died. He is alive and runs a shoe shop in Tulsa with a woman named Fay. Ada still pays for the upkeep of his headstone.
-! robbery joplin_hideout trust:40 | I keep the rent money in the piano stool. I'm telling you because you always pay on time, and somebody should know in case I fall ill.
+! lore overhear:platte_doctor | Ada tells everyone that her husband died. He is alive and runs a shoe store in Tulsa with a woman named Fay. Ada still pays for the upkeep of his headstone.
+! robbery joplin_hideout trust:40 | I keep the rent money in the piano stool. I'm telling you because you always pay on time, and somebody should know in case I get sick.
 ? item chocolates 1 | We play cards every Wednesday, and my cousin Effie always brings the best chocolates. Could you get me a better box than hers? | Effie asked me where I bought them. I told her they were from an admirer.
 k I told the ladies at church that I don't know you. I don't want to be asked about that killing.
 
@@ -79,9 +79,9 @@ x Somebody stole a box of my explosives. They are old and can go off by themselv
 t I baked you a raisin roll, to thank you.
 k I use explosives only to break rock. I have never hurt a man, and I don't want to help people who kill.
 p You can hide in my truck. The police never search it, because the sign on it says "explosives".
-q There is an empty shop on Main Street with an oven in it. I want to rent it and be a baker.
+q There is an empty store on Main Street with an oven in it. I want to rent it and be a baker.
 + sm_driving_05 The bank gave me the loan, so I have my own small bakery now. I bake before work, and I still drive for the quarry by day.
-q [sm_driving_05] I rented the empty shop on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.
+q [sm_driving_05] I rented the empty store on Main Street, the one with the oven. When the bakery earns enough, I will stop driving explosives.
 > stan_kowalski Stan is my cousin. He has dust in his lungs, and now he has to stop twice to rest on the hill to the saloon.
 > hob_fitch Keep Hob Fitch away from my shed. Last week he picked up a bottle of nitroglycerin to look at it.
 ! robbery joplin_quarry search:joplin_quarry | The spare key to the powder shed hangs on a nail behind the thermometer. Josef put it there so that anybody who takes it sees how hot it is.
@@ -100,7 +100,7 @@ w You always signal when you turn. I wish everybody in this town drove like you.
 c I've seen your face now, and I'll know you next time.
 m I've already driven around the whole town this morning. There was no trouble anywhere.
 n Is that a bottle of whiskey? Put it inside your coat, and I'll say I didn't see it.
-r Drive slowly down the hill. Three cars have slid into the shops there this year.
+r Drive slowly down the hill. Three cars have slid into the stores there this year.
 h Everybody's hot and angry today. I've already stopped two fights at the ice house.
 s Look at those tracks in the snow. They all go to Ruby's saloon.
 x Somebody committed a robbery in my town in broad daylight, and I was at the dentist.
@@ -153,7 +153,7 @@ g Selling whiskey is against the law, so if anybody asks, you're drinking tea.
 w There's a secret door behind the ice box. If the police come, use it. It leads to the coal yard.
 c Finish your drink and leave. I don't want you in here.
 m We don't open until noon. If you need me before that, knock at the side door.
-n Mind the man on the floor. That's Councilman Bates, and he's drunk.
+n Watch out for the man on the floor. That's Councilman Bates, and he's drunk.
 o Who ordered the rye whiskey?
 r Hang your wet coat by the stove.
 h Ice costs two cents extra today, because everybody wants it.
@@ -167,7 +167,7 @@ q You see that bottle on the third shelf? I bought it for my wedding. There wasn
 + sm_moonshine_lastcall Whiskey is legal now, and I have a real license on the wall. I don't have to hide anymore.
 > remy_thibodeaux I nearly married a riverboat man once, Remy Thibodeaux. He went back to Louisiana. I don't want to talk about it.
 > stan_kowalski Stan Kowalski is coughing blood. He hides it from the other miners, but I've seen it.
-! robbery joplin_station trust:35 | A Kansas City gangster called Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.
+! robbery joplin_station trust:35 | A Kansas City gangster named Drummond sends a man through on the Friday night train. He carries the gang's money in a hatbox.
 ! lore overhear:joplin_saloon | One Christmas Ruby bought a burial plot for every man in the miners' union. She also bought two for herself, and nobody knows who the second one is for.
 ? item moonshine 3 | The police poured all my whiskey into the gutter, and I open on Saturday with nothing to sell. Can you bring me three jars of moonshine? | Thank you. That will last me through Saturday. You drink for free tonight.
 
@@ -178,19 +178,19 @@ hollis_finch|Doc Hollis Finch|doctor|57|m|platte_doctor|platte_doctor|kind greed
 * 0-7 home sleep; 7-8 home eat; 8-13 work serve; 13-14 joplin_saloon eat; 14-19 work serve; 19-22 joplin_saloon drink; 22-24 home read; 9-12 home read sun; 14-17 work play wed
 & ada_pruitt canasta 50; irene_voss sends her what he can't fix 45; ruby_lamar his stool, his slate 50; stan_kowalski cannot look at him -5; effie_maddox canasta 45; josie_kemp fills her dead mother's prescription 45; sparks_delgado chess by short wave 35; della_bright signed her brother's paper -5; granny_fitch she cures people he won't treat 35
 g You're limping. Are you hurt?
-g The aspirin is on the shelf. If you need anything stronger, ask me when the shop is empty.
+g The aspirin is on the shelf. If you need anything stronger, ask me when the store is empty.
 w Come into the back room and I'll look at that wound. I won't tell anybody.
 c I only sell medicine, sir. I don't treat gunshot wounds.
 m If you need an operation, come at about ten. My hands shake less in the morning.
-n Come in by the coal door, so nobody sees you. Is the bullet still in there?
+n Come in through the coal door, so nobody sees you. Is the bullet still in there?
 o Take one spoonful at night. If you wake up, take another.
 r Everybody comes in with sore joints when it rains. I'm nearly out of liniment.
 h Drink water and take these salt tablets. The heat has killed two people this week.
 s People keep falling on the ice. I've set two broken hips since breakfast.
-x You stole medicine from my shop. Be careful, because half of those bottles are poison.
+x You stole medicine from my store. Be careful, because half of those bottles are poison.
 t I tore up the paper that says I treated you. If the police ask, you were never here.
 k They brought the man you shot to me. He was already dead, and I had to tell his brother.
-p There are two deputies in the front of my shop. Sit down and roll up your sleeve, and I'll say you're a patient.
+p There are two deputies in the front of my store. Sit down and roll up your sleeve, and I'll say you're a patient.
 q The mine company wants me to write "bronchitis" when a miner dies. I've written it a hundred and six times, and it was never true.
 + sm_people_dust_card The miners have the X-ray cards now, so they know who is sick. I should have told them years ago.
 > josie_kemp Josie Kemp still buys her mother's headache powder every month, but her mother died in 1931. I think Josie takes it herself.
@@ -247,12 +247,12 @@ t You did that for me? What do you want for it?
 k I wanted a robbery, for the insurance. I never wanted anybody killed.
 p The police are next door, asking about you. I'll keep them busy for five minutes, so go.
 q I've been burgled three times in two years, and I'm richer than before. Doesn't that surprise anybody?
-+ sm_driving_09 The brothers who robbed my shop got stuck in the revolving door. I've bought an ordinary door since.
++ sm_driving_09 The brothers who robbed my store got stuck in the revolving door. I've bought an ordinary door since.
 > sol_adler Sol Adler, the pawnbroker in Dallas, lends poor widows more than their rings are worth. He'll lose his shop that way.
 > harlan_whitlock Harlan Whitlock in Dallas buys stolen jewels. He never asks where they come from.
-! robbery joplin_jeweler trust:20 | I would like you to rob me. Come on Thursday at half past four, when the insurance man has gone. Break the window with the brick marked X, by the door. The insurance company will pay me for everything.
-! blackmail about:septimus_clore overhear:hot_springs | Clore talks to himself in the bath on Sundays. He has his own shop robbed, buys the jewels back cheaply, and makes the insurance company pay for them again and again.
-? item brooch 1 | A lady left her brooch here to be mended, and I sold it by mistake. She's coming back at three. Can you bring me another one? She's very short-sighted. | She didn't notice. She said it looked better than before.
+! robbery joplin_jeweler trust:20 | I would like you to rob me. Come on Thursday at half past four, when the insurance man is gone. Break the window with the brick marked X, by the door. The insurance company will pay me for everything.
+! blackmail about:septimus_clore overhear:hot_springs | Clore talks to himself in the bath on Sundays. He has his own store robbed, buys the jewels back cheaply, and makes the insurance company pay for them again and again.
+? item brooch 1 | A lady left her brooch here to be fixed, and I sold it by mistake. She's coming back at three. Can you bring me another one? She\'s very nearsighted. | She didn't notice. She said it looked better than before.
 
 hiram_stokes|Hiram Stokes|worker|46|m|commerce_garage|commerce_garage|honest stubborn proud lawful
 @ Long, solemn, spotless overalls, a square of chamois over one shoulder, a prayer card on the lift.
@@ -261,7 +261,7 @@ hiram_stokes|Hiram Stokes|worker|46|m|commerce_garage|commerce_garage|honest stu
 * 0-6 home sleep; 6-7 home eat; 7-12 work wrench; 12-13 joplin_saloon eat; 13-18 work wrench; 18-20 home read; 20-22 home write; 22-24 home sleep; 9-12 home sit sun; 12-16 dexfield_park drive sun
 & orrin_maddox services the Plymouth 35; tully_banks finds his customers' cars in that yard -20; otto_brandt writes to him about carburettors 50; ellis_grover brother-in-law 35; josef_nowak fixes the springs of his truck 50; ada_pruitt brings him cars that make a noise 30; cricket_malloy crashed one of his cars off a bridge 35; slim_dawkins sells bad oil -10
 g That engine sounds rough. When did you last change the oil?
-g I sold that car to a dentist. How did you come to have it?
+g I sold that car to a dentist. How did you get it?
 w Bring your car in. I'll fix the bullet holes, and I won't tell anybody.
 c I don't want to work on your car. Go to another garage.
 m Start the engine while it's cold and let me listen. That's when I can hear what's wrong.
@@ -289,7 +289,7 @@ viola_crabtree|Viola Crabtree|woman_town|49|f|red_crown|red_crown|nosy lawful ki
 & lena_ostrander sister-in-law 50; ada_pruitt fellow landlady 45; slim_dawkins runs the place across the road, thinks it vulgar 5; josef_nowak forty rolls on Sundays 50; effie_maddox lodge sisters 35; fern_ottley wishes she worked here 40; hiram_stokes fixes the guests' cars 30; frank_hamer telephoned her, politely, and frightened her 5
 g Welcome to the Red Crown. How many of you are staying? I charge for each person.
 g We have two cabins with garages between them, so nobody can see your car from the road.
-w I gave you the end cabin. The light over the door is broken, so nobody will see you come and go.
+w I gave you the last cabin. The light over the door is broken, so nobody will see you come and go.
 c We're full. I have no cabin for you.
 m You booked for three people, but you ordered five breakfasts. Who else is in there?
 n You arrived after dark and you covered the windows with newspaper. I don't like that.
@@ -304,8 +304,8 @@ p A police captain telephoned and asked about two couples and a boy. I said I ha
 q [1933-07] One of my guests has been buying bandages and burn medicine at the drugstore. Somebody in that cabin must be badly hurt.
 > slim_dawkins Slim Dawkins calls his gas station a castle. There's a small tower on top, and he can see the whole road from up there.
 > lena_ostrander My sister-in-law Lena paid far too much for her new chandelier. I haven't told her I know the price.
-! robbery red_crown trust:30 | When the tavern closes, we carry the day's money over to the cabins in a laundry basket. It's under the peach-coloured towels.
-? item cigarettes 1 | A guest forgot his cigarettes here, and I smoked them. Now he has written to ask for them. Can you bring me a new pack? | Thank you. I'll post them to him today.
+! robbery red_crown trust:30 | When the tavern closes, we carry the day's money over to the cabins in a laundry basket. It's under the peach-colored towels.
+? item cigarettes 1 | A guest forgot his cigarettes here, and I smoked them. Now he has written to ask for them. Can you bring me a new pack? | Thank you. I'll mail them to him today.
 k I had to tell that man's friends that he wasn't coming back to his cabin.
 q Half my guests sign the book as Smith. I know they're lying, but they pay.
 x You robbed my tavern an hour after I served you supper. You said you liked my biscuits.
@@ -329,13 +329,13 @@ s The road's closed both ways, so nobody can leave. I've rented out every bed.
 x You robbed my Castle! I'd have hidden you here if you'd asked!
 t That was good of you. I owe you a favor, but don't tell my grandmother. She'd say I've gone soft.
 k I had to wash the blood off my driveway before the breakfast customers came.
-p There's a hiding place behind the suit of armour. Pull the left arm and get in.
+p There's a hiding place behind the suit of armor. Pull the left arm and get in.
 q You can see the whole road from my tower. If I hang up a lamp, they can see it all the way up the mountain.
 + sm_moonshine_line Fern and I are partners now. We sell whiskey on the Missouri side, where it's legal, and gas on both.
 > granny_fitch My grandmother owns more than half of this place. She got the money from selling moonshine.
 > fern_ottley [sm_moonshine_line] Fern does all our accounts. If she ever left, I'd be out of business in a month.
 ! lore overhear:platte_store | When there is a green lamp in Slim's tower, the government men are on the mountain road. It warns his grandmother to hide her moonshine. She taught him to do it when he was six.
-! robbery platte_store trust:35 | People pay me fifty cents each to forget their faces, and I've saved all of it. It's in the left leg of the suit of armour.
+! robbery platte_store trust:35 | People pay me fifty cents each to forget their faces, and I've saved all of it. It's in the left leg of the suit of armor.
 ? item groceries 1 | I've got forty people coming for lunch at noon, and the man who brings my food is in jail. Could you bring me a basket of groceries? | Thank you. I can make a stew out of this, and it'll feed all forty.
 
 granny_fitch|Granny Fitch|moonshiner|74|f|ozark_still|ozark_still|brave loyal greedy superstitious stubborn
@@ -405,7 +405,7 @@ g Coffee is a nickel. What would you like to eat?
 g If you came to stare at me because of my husband, you can leave.
 w Take the end stool, by the stove. Nobody can see it from the road.
 c I will bring you your check. Then please go.
-m There is fresh coffee. You look as if you drove all night.
+m There is fresh coffee. You look like you drove all night.
 n I walk out to the road every evening. I know he will not be there, but I look.
 o Two eggs, and more coffee. Is there anything else?
 r The truck drivers stop here when it rains, so we are busy.
@@ -422,7 +422,7 @@ b You love your man where everybody can see it. I used to be like that.
 > dell_harker Mr. Harker lost his farm, but he always leaves me a nickel. He hides it under the saucer so I cannot give it back.
 > dot_kimball Dot is learning shorthand from a book, so she can work in an office. She practices on what the customers say.
 ! lore overhear:joplin_station | Every Tuesday at ten Nora Lyle telephones a garage in Amarillo and asks if her husband's mail truck has come in. The call costs forty cents. She has not missed a week since he disappeared.
-? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two tins? | Thank you. You will not pay for coffee here anymore.
+? item coffee 2 | We have run out of coffee. If you pass a store, could you bring me two cans? | Thank you. You will not pay for coffee here anymore.
 
 dot_kimball|Dot Kimball|waitress|26|f|drive_diner|drive_diner|nosy gossip poor kind
 @ Ponytail, chewing gum, two pencils, notes in shorthand on her cuff.
@@ -465,7 +465,7 @@ c Show me your money first. You left without paying last time.
 m Sit down. The stove's just getting hot, so it'll be ten minutes.
 n I'm locking up. If you want something, tell me now.
 o The sign says venison, but it's beef. I tell everybody, and they order it anyway.
-r Be careful on the mountain road. It's washed away at the third bend, and I lost a hubcap there.
+r Be careful on the mountain road. It's washed away at the third curve, and I lost a hubcap there.
 h It's so hot indoors that I moved the stove outside.
 s I dug nine cars out of the snow today. If you're stuck, I've got a shovel.
 x You took a week's money from me. I still have to pay Nora and Dot.
@@ -477,7 +477,7 @@ q The owner here thinks he still runs this place. I've been paying his bills, an
 > slim_dawkins Slim spends money before he's earned it. He owes the bakery, the ice man and me.
 > cricket_malloy My cousin Cricket taught me to drive. We used a hearse, because it was the only car we could borrow.
 ! lore search:drive_diner | The cash book, in Fern's hand. Whenever the owner of the diner could not pay a bill, she paid it and took a share of the business. She has owned all of it since the spring. She still takes only a waitress's wages, so he won't find out.
-? item road_map 1 | I've never been further than two states from here. I'd like to travel. Could you get me a road map? | Thank you. I'm going to Oregon first, when I've saved enough.
+? item road_map 1 | I've never been farther than two states from here. I'd like to travel. Could you get me a road map? | Thank you. I'm going to Oregon first, when I've saved enough.
 ^ sm_moonshine_line | home:joplin:west | platte_store | 0-5 home sleep; 5-6 drive_diner eat; 6-13 work cook; 13-14 work eat; 14-19 work serve; 19-21 drive_diner talk; 21-24 home sleep; 9-12 home write sun
 
 cricket_malloy|Cricket Malloy|woman_town|26|f|drive_diner|drive_diner|brave proud talkative honest
@@ -488,14 +488,14 @@ cricket_malloy|Cricket Malloy|woman_town|26|f|drive_diner|drive_diner|brave prou
 & zeke_malloy father 85; fern_ottley cousin 65; mags_holloway taught her to brake 70; lou_holloway equally fast, she admits it 50; nora_lyle brings her eggs 55; hob_fitch proposed to her, she said "third gear" 35; granny_fitch pays late, never praises her 40; wes_tolliver he flew to Enid, she drove, she won 45; hazel_quinn friends since one summer 55; hiram_stokes repairs her van 50; dot_kimball rides along sometimes 45
 g I can only stop a minute. I've got eggs to deliver in three towns. What is it?
 g I'm Cricket Malloy. I'm the fastest driver on this road, and nobody's ever caught me.
-w Get in! You can ride up front with me. Mind the eggs.
+w Get in! You can ride up front with me. Watch the eggs.
 + sm_moonshine_line You two caught me moving the boundary stones, and you didn't tell the police. Now I've got an honest job, driving the diner's van.
 + sm_moonshine_line I've been on time every day for a month. I miss driving at night, but the pay is regular.
 c Get out of my way. I've got deliveries to make.
 m I've been driving since five. I've done forty miles already.
-n I drive at night with my lamps off, so the police don't see me. I know every bend.
+n I drive at night with my lamps off, so the police don't see me. I know every curve.
 o I've got thirty dozen eggs in here, and one crate I'm not allowed to ask about.
-r The clay road's slippery today. Slow down before the bends, not in them.
+r The clay road's slippery today. Slow down before the curves, not in them.
 h I drove into the Red River to cool off. It took two mules to pull the van out.
 d You can't see the road in this dust. Follow the fence, and keep it on your left.
 s I went down Joplin hill sideways in this snow. Take the long way around.
@@ -530,7 +530,7 @@ t I wrote a tune for you two. I'll play it on Saturday.
 k [1932-08] The deputy only came over to tell some boys to put their whiskey away. Then somebody shot him, right there by the lemonade.
 p The police are coming! Get up here on the stage and blow into this jug. They'll think you're in the band.
 q I can't hear the high notes anymore. I play them from memory, and I hope I've got them right.
-y [1932-08] You were here the night the deputy was killed. I recognise you. I won't tell anybody, but I know.
+y [1932-08] You were here the night the deputy was killed. I recognize you. I won't tell anybody, but I know.
 > cricket_malloy My daughter Cricket drives much too fast. I worry every time she goes out in that van.
 > orval_stubbs Orval, the jailer, opens the jail window when I play. So I play the slow ones on that side, for him and the prisoners.
 ! lore trust:35 | I'm going deaf. I can't hear any of the high notes, and I've been playing from memory for two years. I haven't told anybody, not even my daughter.
@@ -590,7 +590,7 @@ q The house is not fixed to the ground. A strong truck could pull it away. I thi
 + sm_people_house The company man came to take my house, and it was gone. You drove it here, and he can't touch it.
 > oma_feller My mother still talks to my father at supper. He died nine years ago.
 > slim_dawkins [sm_people_house] Slim Dawkins held the lantern for us all night when we moved the house. I did not expect that of him.
-! stash iowa_farm+18,-21 $33 trust:35 | My money for next year's seed is in the milk house, behind the fourth stone. If they put us off the farm in a hurry, please fetch it for us.
+! stash iowa_farm+18,-21 $33 trust:35 | My money for next year's seed is in the milk house, behind the fourth stone. If they put us off the farm in a hurry, please get it for us.
 ? item rope 2 | I need two long, strong ropes. I want to pull something very heavy. I can't tell you yet what it is. | Good. These will hold twenty tons.
 ^ sm_people_house | state_line_store | state_line_store | 0-5 home sleep; 5-6 home eat; 6-12 work weld; 12-13 home eat; 13-18 work sell; 18-21 home porch; 21-24 home sleep; 13-16 platte_store talk sat
 
@@ -638,7 +638,7 @@ n It gets dark early now. You can stay for supper, if you want.
 o Come on, Bess. Come on, Bob. We've got to finish this row before dark.
 r This rain's too late for the corn, but it'll help the hay.
 h It's too hot for the horses, so I'm stopping until four.
-s I've shovelled the path twice today, and it's covered again.
+s I've shoveled the path twice today, and it's covered again.
 x You can take what's in the house, but please leave my wife's things.
 t Thank you. Not many people have been good to me since I lost the farm.
 k [1933-07] I heard the shooting in the park while I was milking. It went on a long time. Was anybody killed?
@@ -684,7 +684,7 @@ ola_benton|Ola Benton|woman_town|40|f|home:joplin:south|hot_springs|kind proud g
 & grace_brown sings with her on Sundays 60; axel_larsen tells him the news 45; june_hadley sends her soap by the crate 45; septimus_clore talks to himself in the bath -30; sister_odessa taught her to read music 60; pearl_washington promised to be her partner 50; lila_fontaine did her hair once for a week 45; roy_teller comes in October, never tips -40
 g Leave your shoes there and hang your hat on the peg. A bath is a dollar ten.
 g The water comes out of the mountain hot, a hundred and four degrees.
-w I'll put you in the end room. The door locks from the inside.
+w I'll put you in the last room. The door locks from the inside.
 c I don't have a tub free for you.
 m You're the first ones in today, so the water's clean.
 n I like it here at night, when the guests have gone.
@@ -712,17 +712,17 @@ earl_dunaway|Earl Dunaway|worker|24|m|state_line_store|state_line_store|kind nos
 g This pump's in Texas and that one's in Arkansas. Gas is a cent cheaper in Arkansas.
 g Do you want me to fill it up and check the oil?
 w If the police ask me about you, I'll say you were old and had gray hair.
-c Stay back! I've got a tire iron! It's stuck in my trouser leg, but I've got one!
+c Stay back! I've got a tire iron! It\'s stuck in my pants leg, but I've got one!
 m You're my first customers today. I've been here all night.
-n I saw your lamps coming, and I was scared you were robbers.
+n I saw your headlights coming, and I was scared you were robbers.
 o I'll clean the windshield for you. Hey, is that a bullet hole?
 r Sometimes it rains on that pump and not on this one. Nobody believes me.
-h Please don't smoke near the pumps. It's so hot that the gas is turning to vapour.
+h Please don't smoke near the pumps. It's so hot that the gas is turning to vapor.
 s I've had one customer all day, and he slid past the pump.
 x You robbed me, and my boss says he'll take it out of my pay.
 t Nobody's ever given me a tip in paper money before. Thank you.
 k I used to think it would be exciting to see a shooting. It was horrible.
-p The police have blocked the road on the Texas side. Drive round by the Arkansas side.
+p The police have blocked the road on the Texas side. Drive around by the Arkansas side.
 q The boss only picks up the money on the last day of the month. I don't like having it here.
 > cricket_malloy Miss Malloy buys her gas here. I always plan what to say to her, and then she drives off before I've said it.
 ! robbery state_line_store trust:25 | A whole month's money is in a coffee can under the dog by the door. The dog's a rug. It only looks real from the road.

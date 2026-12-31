@@ -1689,10 +1689,24 @@ void ABCMissionRun::OpenBallot(EBCBallotKind Kind, const FString& Question, cons
 	Ballot = FBCMissionBallot();
 	Ballot.Kind = Kind;
 	Ballot.Serial = static_cast<uint16>(++LastSerial);
+	Ballot.Decider = Kind == EBCBallotKind::Choice && Members.Num() > 1 ? PickDecider() : nullptr;
 	Ballot.Question = Question;
 	Ballot.Options = Options;
 	Ballot.End = Limit > 0.f ? GetServerTime() + Limit : 0.f;
 	Dirty();
+}
+
+APlayerState* ABCMissionRun::PickDecider() const
+{
+	for (APlayerState* Player : Members)
+	{
+		const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+		if (Member && !Star.IsNone() && Member->CastId == Star)
+		{
+			return Player;
+		}
+	}
+	return IsMember(Leader) ? Leader.Get() : Members.Num() > 0 ? Members[0].Get() : nullptr;
 }
 
 void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Option)
@@ -1709,7 +1723,8 @@ void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Opt
 	}
 	Mine->Option = static_cast<uint8>(Option);
 	const float Soon = GetServerTime() + UBCMissionSettings::Get().VoteSeconds;
-	if (Members.Num() > 1 && (Ballot.End <= 0.f || Ballot.End > Soon))
+	// Advice hurries nobody.
+	if (Members.Num() > 1 && !Ballot.Decider && (Ballot.End <= 0.f || Ballot.End > Soon))
 	{
 		Ballot.End = Soon;
 	}
@@ -1724,6 +1739,23 @@ int32 ABCMissionRun::CountBallot()
 	}
 	Ballot.Votes.RemoveAll([this](const FBCMissionVote& Vote) { return !IsMember(Vote.Player); });
 	const bool bTimeUp = Ballot.End > 0.f && GetServerTime() > Ballot.End;
+	if (Ballot.Decider && !IsMember(Ballot.Decider))
+	{
+		// They have left: the next one decides.
+		Ballot.Decider = PickDecider();
+		Dirty();
+	}
+	if (Ballot.Decider)
+	{
+		if (const FBCMissionVote* Word = Ballot.Votes.FindByPredicate([this](const FBCMissionVote& Vote) { return Vote.Player == Ballot.Decider; }))
+		{
+			return Word->Option;
+		}
+		if (!bTimeUp)
+		{
+			return INDEX_NONE;
+		}
+	}
 	if (Ballot.Votes.Num() < Members.Num() && !bTimeUp)
 	{
 		return INDEX_NONE;
@@ -1774,6 +1806,45 @@ void ABCMissionRun::VoteSkip(APlayerState* Player, int32 ForSerial)
 	}
 }
 
+void ABCMissionRun::StepOut(APlayerState* Player, bool bOut)
+{
+	APawn* Person = BCMissionWorld::PersonOf(Player);
+	IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+	if (Phase != EBCRunPhase::Playing || Scene.Serial == 0 || !Character || !Scene.Viewers.Contains(Player) || Scene.Away.Contains(Player) == bOut)
+	{
+		return;
+	}
+	if (bOut)
+	{
+		const bool bActor = Scene.Shots.ContainsByPredicate([Person](const FBCMissionShot& Shot) { return Shot.At == Person || Shot.Look == Person; });
+		if (bActor || IsInScene(Player) || BCMissionWorld::VehicleOf(Person))
+		{
+			return;
+		}
+		Scene.Away.Add(Player);
+	}
+	else
+	{
+		Scene.Away.Remove(Player);
+	}
+	// Only the feet: they stay unseen by the law and unhurt, like everybody in the scene.
+	Character->SetMovementLocked(LockSource, !bOut);
+	Dirty();
+}
+
+void ABCMissionRun::KeepNear()
+{
+	const TArray<TObjectPtr<APlayerState>> Out = Scene.Away;
+	for (APlayerState* Player : Out)
+	{
+		const APawn* Person = BCMissionWorld::PersonOf(Player);
+		if (Person && Scene.Shots.Num() > 0 && FVector::Dist2D(Person->GetActorLocation(), Scene.Shots[0].LookPosition) > 3500.0)
+		{
+			StepOut(Player, false);
+		}
+	}
+}
+
 bool ABCMissionRun::IsSkipped(int32 ForSerial) const
 {
 	if (ForSerial == 0 || ForSerial != SkipSerial)
@@ -1785,7 +1856,7 @@ bool ABCMissionRun::IsSkipped(int32 ForSerial) const
 	int32 For = 0;
 	for (const APlayerState* Player : Voters)
 	{
-		if (IsMember(Player))
+		if (IsMember(Player) && !Scene.Away.Contains(Player))
 		{
 			++Present;
 			For += SkipVotes.Contains(Player) ? 1 : 0;

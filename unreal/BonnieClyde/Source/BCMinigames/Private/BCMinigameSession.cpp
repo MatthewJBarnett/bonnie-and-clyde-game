@@ -307,6 +307,24 @@ APawn* ABCMinigameSession::FindBody(const FBCMinigameOpponent& Opponent) const
 	return Best;
 }
 
+bool ABCMinigameSession::CanHelp(const APlayerState* Player) const
+{
+	return Player && IsPlaying() && FindSeat(Player) == INDEX_NONE && GetNow() >= Shared.HelpAt && !GetHelpPrompt().IsEmpty();
+}
+
+bool ABCMinigameSession::Help(APlayerState* Player)
+{
+	const float Pause = HasAuthority() && CanHelp(Player) ? OnHelped(Player->GetPlayerName()) : 0.f;
+	if (Pause <= 0.f)
+	{
+		return false;
+	}
+	Shared.HelpAt = GetNow() + Pause;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCMinigameSession, Shared, this);
+	MarkState();
+	return true;
+}
+
 bool ABCMinigameSession::Join(APlayerState* Player)
 {
 	if (!HasAuthority() || !CanJoin(Player))

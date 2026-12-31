@@ -31,6 +31,8 @@ class ABCPoemGame : public ABCMinigameSession
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FString GetHelp(bool bGamepad) const override;
+	/** Not while a text is learned by heart. */
+	virtual FString GetHelpPrompt() const override { return State.Line.IsEmpty() || State.bScramble || State.ReadText.Num() > 0 ? FString() : FString(TEXT("Clap the beat")); }
 	virtual void LocalTick(UBCMinigamePlayerComponent& Me, const FBCMinigameInput& Input, float DeltaSeconds) override;
 	virtual void Draw(FBCMinigamePainter& Painter, const UBCMinigamePlayerComponent& Me) const override;
 
@@ -40,6 +42,7 @@ protected:
 	virtual void OnDeadline() override;
 	virtual void CosmeticTick(float DeltaSeconds) override;
 	virtual void MarkState() override;
+	virtual float OnHelped(const FString& Name) override;
 	virtual FName GetClip(int32 Seat) const override { return TEXT("write"); }
 
 private:

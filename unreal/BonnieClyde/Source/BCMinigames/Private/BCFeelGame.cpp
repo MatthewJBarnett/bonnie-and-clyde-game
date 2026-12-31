@@ -107,9 +107,17 @@ int32 ABCFeelGame::GetNext() const
 	return INDEX_NONE;
 }
 
+float ABCFeelGame::OnHelped(const FString& Name)
+{
+	SureUntil = GetNow() + 15.0;
+	Say(IsSafe() ? Name + TEXT(" is listening for steps. Take your time.") : Name + TEXT(" is holding the lamp. You can see the pins."));
+	SendFeel(FirstPlayer(), true);
+	return 18.f;
+}
+
 uint8 ABCFeelGame::Feel(int32 Track, int32 Position) const
 {
-	const float Touch = UBCMinigameSettings::Get().FeelWidth * FMath::Sqrt(GetMod(FirstPlayer(), TEXT("vaultSpeed")));
+	const float Touch = (GetNow() < SureUntil ? 1.35f : 1.f) * UBCMinigameSettings::Get().FeelWidth * FMath::Sqrt(GetMod(FirstPlayer(), TEXT("vaultSpeed")));
 	const float Roughness = static_cast<float>(GetTypeHash(FIntVector(Grain, Track, Position)) % 1000u) * 0.001f;
 	const float Off = static_cast<float>(Distance(Position, Gates[Track]));
 	if (IsSafe())
@@ -191,7 +199,7 @@ void ABCFeelGame::HandleStick(int32 Seat, const FBCMinigameStick& Stick)
 void ABCFeelGame::Wrong(int32 Seat, bool bBad)
 {
 	State.Strain = static_cast<uint8>(FMath::Min(255, State.Strain + (bBad ? 2 : 1)));
-	MakeNoise(Seat, bBad ? 9.f : 5.f);
+	MakeNoise(Seat, (bBad ? 9.f : 5.f) * (GetNow() < SureUntil ? 0.6f : 1.f));
 }
 
 void ABCFeelGame::HandleAct(int32 Seat, const FBCMinigameAct& Act)

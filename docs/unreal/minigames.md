@@ -36,6 +36,7 @@ Models: `assets-src/minigames/props.py` (cards, chips, die, tackle, targets), pl
 
 ## Network
 - The server decides everything. Requests go through the player's own controller, at most 15 decisions and 40 hand positions a second; more are dropped. Values are clamped, turns and distances checked.
+- **Friends beside a game** (`CanHelp`, `Help`, `GetHelpPrompt`, `OnHelped`): one helpful thing, with a pause in between (`Shared.HelpAt`). Safe and lock 15 s of surer fingers and less noise; poem names the worst word; poker gives a sign about the strongest hand at the table, wrong one time in four, never the cards. The notice is shown to whoever stands within 4.5 m.
 - **Late join**: the whole visible state is in `Shared` and `State`. Chairs and cards are rebuilt from it.
 - **Secrets**: hands of cards, combinations, wires and word values never leave the server, except a player's own cards. For safes and locks the server sends only what the fingers feel within ten steps of the present position. That keeps the feel immediate at any ping, and a cheat learns no more than a patient player.
 - **Lag**: strikes and braces are judged at the moment the button went down, at most 0.35 s back. Balloons and ducks follow from a seed and the clock. The shooter's machine names the target; the server wants a real shot (`BC.Event.Combat.Shot`), a matching view and a target that was there. Without that event no target ever falls.

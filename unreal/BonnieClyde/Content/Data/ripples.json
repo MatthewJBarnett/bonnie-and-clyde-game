@@ -525,7 +525,7 @@
    "kansas_racetrack",
    "kansas_grain"
   ],
-  "line": "The big wheel at the fairground had stood still, because nobody had eleven dollars to repair it."
+  "line": "The Ferris wheel at the fairground had stood still, because nobody had eleven dollars to repair it."
  },
  {
   "id": "return:watch_wrist",
@@ -643,7 +643,7 @@
    "relief_camp",
    "hoover_camp"
   ],
-  "line": "After the medicine cupboard was robbed, there was no morphine for a man with broken bones."
+  "line": "After the medicine cabinet was robbed, there was no morphine for a man with broken bones."
  },
  {
   "id": "return:bill_waitress",
@@ -2048,7 +2048,7 @@
   "name": "Carmen Ortega",
   "gender": "f",
   "kin": "her sister",
-  "line": "I'm Carmen, Lupe's sister. She's dead, and I do her washing now. Mind the clotheslines, please."
+  "line": "I'm Carmen, Lupe's sister. She's dead, and I do her wash now. Watch out for the clotheslines, please."
  },
  {
   "id": "standin:tomas_ortega",

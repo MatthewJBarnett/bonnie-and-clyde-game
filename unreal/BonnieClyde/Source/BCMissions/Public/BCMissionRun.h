@@ -136,7 +136,11 @@ public:
 	/** Null before it starts and after the last stage. */
 	const FBCStageDef* GetStage() const;
 	bool IsMember(const APlayerState* Player) const;
-	bool IsViewer(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Viewers.Contains(Player); }
+	bool IsViewer(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Viewers.Contains(Player) && !Scene.Away.Contains(Player); }
+	/** They have stepped out of the camera of the scene that is on. */
+	bool IsAway(const APlayerState* Player) const { return Scene.Serial != 0 && Scene.Away.Contains(Player); }
+	/** Any machine: they speak or are looked at in this scene or talk. */
+	bool IsInScene(const APlayerState* Player) const;
 	/** What to do now, with a default for stages without a text. */
 	FString GetObjectiveText() const;
 	/** Any machine: cast ids of everybody who plays along, in the order they joined, the computer's partner last. */
@@ -209,6 +213,8 @@ public:
 	void RemoveMember(APlayerState* Player, bool bWished = false);
 	void CastVote(APlayerState* Player, int32 BallotSerial, int32 Option);
 	void VoteSkip(APlayerState* Player, int32 ForSerial);
+	/** Out of the camera of a scene, or back into it. Whoever is part of the scene stays. */
+	void StepOut(APlayerState* Player, bool bOut);
 	/** A member used a person, a car or a thing of this run. */
 	void HandleUse(AActor* Thing, APawn* By);
 	void HandleEvent(const FBCEvent& Event);
@@ -310,6 +316,10 @@ private:
 	void BeLate(const FBCStageDef& Stage);
 	void SetHidePartner(bool bOn);
 	void LockViewers(bool bOn);
+	/** Whoever has gone too far from the scene to hear it sees it again. */
+	void KeepNear();
+	/** Whose choice it is: the one whose part this is, else whoever began the mission. */
+	APlayerState* PickDecider() const;
 
 	// ---- speech
 	void QueueLines(const TArray<FBCLineDef>& Lines);

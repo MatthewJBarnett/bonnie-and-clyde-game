@@ -20,7 +20,7 @@ ART = dict(materials=['core'], characters=['cast', 'characters', 'characters_lod
            combat=['weapons'], interaction=['items', 'weapons', 'props', 'furniture'], missions=['items', 'weapons', 'props', 'furniture'], life=['life'], minigames=['minigames'], brands=['brands'], slice=['buildings', 'furniture', 'props', 'rail', 'nature', 'materials', 'brands'],
            stage=['nature', 'materials'], import_art=None)
 # art-<name> of GitHub -> its folders, where they are not the same.
-BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}
+BRANCH = {'surfaces': ['materials'], 'voices': ['audio'], 'places': ['props'], 'cars': ['vehicles'], 'clips': ['characters'], 'people': ['characters', 'characters_lod', 'people'], 'vehicles': ['vehicles'], 'cast': ['cast', 'characters']}
 # Lists that a script puts together from pieces of names, so that data_files() does not see them.
 ALSO = dict(missions=['items.json', 'missions.json', 'encounters.json'], life=['residents.json'])
 # What proves that a step has left something. Without it the step runs, whatever the list says.

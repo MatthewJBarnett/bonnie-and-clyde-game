@@ -147,6 +147,24 @@ bool ABCPoemGame::Setup()
 	return true;
 }
 
+float ABCPoemGame::OnHelped(const FString& Name)
+{
+	if (!Lines.IsValidIndex(Index) || Lines[Index].Words.Num() < 3)
+	{
+		return 0.f;
+	}
+	// The word that limps is heard at once. Which of the others is right they cannot say.
+	const FLine& Line = Lines[Index];
+	const auto Value = [&](const FWord& Word) { return Word.Worth + (ChosenRhyme.IsValidIndex(Line.With) && Word.Rhyme == ChosenRhyme[Line.With] ? 2 : 0); };
+	const FWord* Worst = &Line.Words[0];
+	for (const FWord& Word : Line.Words)
+	{
+		Worst = Value(Word) < Value(*Worst) ? &Word : Worst;
+	}
+	Say(FString::Printf(TEXT("%s claps the beat. \"%s\" doesn't fit."), *Name, *Worst->Text));
+	return 12.f;
+}
+
 void ABCPoemGame::Offer()
 {
 	State.Words.Reset();

@@ -192,7 +192,7 @@
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
   "headline": "NEW SOUND, OLD STAIRS",
-  "body": "The Palace has new machines for talking pictures. Black customers must still use the side door, climb three flights of stairs and sit in the balcony. \"I can hear the film now,\" said one of them, \"but I would like to see it too.\"",
+  "body": "The Palace has new machines for talking pictures. Black customers must still use the side door, climb three flights of stairs and sit in the balcony. \"I can hear the picture now,\" said one of them, \"but I would like to see it too.\"",
   "needs": [],
   "when": {
    "from": "1930-02",
@@ -240,7 +240,7 @@
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
   "headline": "AIRLINE HIRES NURSES",
-  "body": "An airline has hired eight nurses to look after its passengers between San Francisco and Chicago. They serve cold chicken and coffee. They also carry a railroad timetable, in case the airplane has to land.",
+  "body": "An airline has hired eight nurses to take care of its passengers between San Francisco and Chicago. They serve cold chicken and coffee. They also carry a railroad timetable, in case the airplane has to land.",
   "needs": [],
   "when": {
    "from": "1930-05-16",
@@ -272,7 +272,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "MIDGET GOLF ON EVERY CORNER",
-  "body": "There are so many midget golf courses in Dallas now that people play on roofs and in empty shops. It is cheap, and there is time for it. Two pastors ask that nobody play on Sundays.",
+  "body": "There are so many midget golf courses in Dallas now that people play on roofs and in empty stores. It is cheap, and there is time for it. Two pastors ask that nobody play on Sundays.",
   "needs": [],
   "when": {
    "from": "1930-07",
@@ -463,7 +463,7 @@
   "paper": "cimarron_plainsman",
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
-  "headline": "OKLAHOMA MAN FLIES ROUND THE WORLD",
+  "headline": "OKLAHOMA MAN FLIES AROUND THE WORLD",
   "body": "Wiley Post of Oklahoma and his navigator Harold Gatty have flown around the world in less than nine days. Mr. Post has only one eye. He lost the other in the oil fields, and bought his first airplane with the money he got for it.",
   "needs": [],
   "when": {
@@ -480,7 +480,7 @@
   "paperName": "The Bienville Messenger",
   "town": "gibsland",
   "headline": "GOVERNOR LONG WANTS NO COTTON NEXT YEAR",
-  "body": "Governor Huey Long has asked all the southern states to plant no cotton at all next year, so that the price goes up. Texas has not agreed. Our farmers ask what they would live on until then.",
+  "body": "Governor Huey Long has asked all the southern states to plant no cotton at all next year, so the price will go up. Texas has not agreed. Our farmers ask what they would live on until then.",
   "needs": [],
   "when": {
    "from": "1931-08-20",
@@ -608,7 +608,7 @@
   "paperName": "The Cimarron Plainsman",
   "town": "boise_city",
   "headline": "SCHOOL CLOSES SIX WEEKS EARLY",
-  "body": "The county has no money left for teachers, so the school will close on Friday, six weeks early. Mrs. Beecham will go on teaching in her kitchen. Children should bring a chair.",
+  "body": "The county has no money left for teachers, so the school will close on Friday, six weeks early. Mrs. Beecham will keep teaching in her kitchen. Children should bring a chair.",
   "needs": [],
   "when": {
    "from": "1932-04",
@@ -752,7 +752,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "BIDDERS PAY TEN CENTS FOR A COW",
-  "body": "At farm sales in the north the neighbors now stand close together and bid only a few cents, so that the bank gets nothing. Mr. Harlan Whitlock calls this robbery. The farmers use the same word for something else.",
+  "body": "At farm sales in the north the neighbors now stand close together and bid only a few cents, so the bank gets nothing. Mr. Harlan Whitlock calls this robbery. The farmers use the same word for something else.",
   "needs": [],
   "when": {
    "from": "1933-01",
@@ -784,7 +784,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "MONEY COMES BACK TO THE BANKS",
-  "body": "The banks that have been found sound are open again. Bankers feared that everybody would take money out. Instead people stood in line to bring it back. One lady had kept four hundred dollars in a flour tin.",
+  "body": "The banks that have been found sound are open again. Bankers feared that everybody would take money out. Instead people stood in line to bring it back. One lady had kept four hundred dollars in a flour can.",
   "needs": [],
   "when": {
    "from": "1933-03-16",
@@ -800,7 +800,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "GIANT APE CLIMBS HIGHEST BUILDING",
-  "body": "In the film \"King Kong\" a giant ape carries a lady to the top of the Empire State Building. The studio will not say how it was done. A lady in the third row on Saturday screamed louder than the one in the film.",
+  "body": "In the movie \"King Kong\" a giant ape carries a lady to the top of the Empire State Building. The studio will not say how it was done. A lady in the third row on Saturday screamed louder than the one in the movie.",
   "needs": [],
   "when": {
    "from": "1933-04",
@@ -864,7 +864,7 @@
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
   "headline": "NO EAGLE AT THE KITCHEN DOOR",
-  "body": "The new wage rules do not count for cooks, maids or farm hands. In Dallas that is the work which most Black women can get. So the blue eagle hangs in the front window, and at the back door the pay is what it was.",
+  "body": "The new wage rules do not cover cooks, maids or farm hands. In Dallas that is the work which most Black women can get. So the blue eagle hangs in the front window, and at the back door the pay is what it was.",
   "needs": [],
   "when": {
    "from": "1933-08",
@@ -896,7 +896,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "EVERYBODY SINGS ABOUT THE WOLF",
-  "body": "A cartoon about three little pigs is only eight minutes long, but people ask for it again and again. Its song, \"Who's Afraid of the Big Bad Wolf?\", is sung in schools, shops and streetcars. Teachers ask parents to teach children another one.",
+  "body": "A cartoon about three little pigs is only eight minutes long, but people ask for it again and again. Its song, \"Who's Afraid of the Big Bad Wolf?\", is sung in schools, stores and streetcars. Teachers ask parents to teach children another one.",
   "needs": [],
   "when": {
    "from": "1933-10",
@@ -912,7 +912,7 @@
   "paperName": "The Joplin Morning Argus",
   "town": "joplin",
   "headline": "FOUR HUNDRED JOBS FOR JOPLIN",
-  "body": "The new C.W.A. will give work to four hundred men in Joplin this winter. They will mend roads and schools. Eleven hundred men stood in line for the jobs on the first morning.",
+  "body": "The new C.W.A. will give work to four hundred men in Joplin this winter. They will repair roads and schools. Eleven hundred men stood in line for the jobs on the first morning.",
   "needs": [],
   "when": {
    "from": "1933-11-15",
@@ -1040,7 +1040,7 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "TELLER RECOGNISED {place} ROBBERS",
+  "headline": "TELLER RECOGNIZED {place} ROBBERS",
   "body": "Police have named the robbers of the {place}: {o}. They took {amount} on {day}. The police showed photographs from their files to a teller, who knew the faces at once.",
   "needs": [
    "place",
@@ -1238,7 +1238,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "{victim} KIDNAPED AT GUNPOINT",
-  "body": "{victim} was taken from {place} on {day} by armed robbers, who are using their prisoner as a shield. The family ask the robbers to let {victim} go. The police have been told not to shoot at the car.",
+  "body": "{victim} was taken from {place} on {day} by armed robbers, who are using their prisoner as a shield. The family asks the robbers to let {victim} go. The police have been told not to shoot at the car.",
   "needs": [
    "victim",
    "place",
@@ -1493,7 +1493,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "VAULT OF {place} BLOWN OPEN",
-  "body": "Robbers used dynamite to open the vault of the {place} on {day}. Some of the money was stolen, and some was burned in the explosion. Boys have been picking up bank notes in the street. The bank asks their parents to return them.",
+  "body": "Robbers used dynamite to open the vault of the {place} on {day}. Some of the money was stolen, and some was burned in the explosion. Boys have been picking up bills in the street. The bank asks their parents to return them.",
   "needs": [
    "place",
    "day"

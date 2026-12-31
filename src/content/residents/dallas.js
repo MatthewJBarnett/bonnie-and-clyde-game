@@ -25,7 +25,7 @@ q I go to the Blue Lantern every Friday to hear Miss Fontaine sing. I have never
 > roy_teller Captain Teller of the police eats here for free, and I also have to pay him every month. If I don't pay, he closes my cafe.
 ! robbery dallas_hotel trust:35 | Mr. Whitlock, the banker, keeps a secret room at the Adolphus Annex and pays for it in cash. His money is in the hotel safe. The night clerk told me when he ate here.
 ! lore overhear:dallas_barber | Marco has written Lila Fontaine a love letter every Friday for three years. He has never sent one. They are all in his flour bin.
-? item flowers 1 | Miss Fontaine sings tonight, and I want to give her flowers. Please bring me wild ones. She likes them better than flowers from a shop. | They are beautiful. I will give them to her after the first song.
+? item flowers 1 | Miss Fontaine sings tonight, and I want to give her flowers. Please bring me wild ones. She likes them better than flowers from a store. | They are beautiful. I will give them to her after the first song.
 
 opal_reeves|Opal Reeves|woman_town|31|f|dallas_hotel|dallas_paper|nosy brave proud secretive
 @ Sharp bob, ink on two fingers, a man's wristwatch, a gray suit she can run in.
@@ -70,7 +70,7 @@ n It's late to be out. What are you carrying?
 o I've spent two hours writing a report about a stolen bicycle. What do you need?
 r This rain has soaked right through my cape. You should get indoors.
 h People get into fights in this heat. I've stopped three today. Walk in the shade.
-x That shop belonged to a poor man. I didn't think you'd rob somebody like that.
+x That store belonged to a poor man. I didn't think you'd rob somebody like that.
 t I know it was you who did that. I won't put it in my report, but thank you.
 k I had to tell that man's wife he was dead. She had his supper on the table.
 p Nine police cars are out looking for you, and I'm driving one of them. I'll drive slowly. Get out of town.
@@ -172,12 +172,12 @@ g Take a seat. Do you want a haircut or a shave?
 g Everybody in Dallas talks in this chair. If you want to know something, ask me.
 w Sit in the back chair. Nobody can see you there from the window.
 c I'm full today, and tomorrow, too. You'll have to find another barber.
-m You're my first customer. You look as if you didn't sleep.
+m You're my first customer. You look like you didn\'t sleep.
 n The shop's closed, but come in if you're in trouble.
 o Hold still, please. This razor is sharp.
 r Nobody wants a haircut today. They come in to get warm and wait for the rain to stop.
 h Lie back. I've got a cold towel with ice in it for your face.
-x Somebody broke into my shop. There was only six dollars in the till, and I needed it for the rent.
+x Somebody broke into my shop. There was only six dollars in the cash drawer, and I needed it for the rent.
 t I heard what you did. I've told people it was somebody else, so the police won't look for you.
 k I shaved that man every Tuesday, and now he's dead. Please leave my shop.
 p The police were just here, asking for you. I told them I hadn't seen you. Go out through the back.
@@ -235,7 +235,7 @@ x Everybody thinks I robbed the shop, because I owe money. It wasn't me this tim
 t You helped me when I was in trouble, and you didn't have to. Thank you.
 k I heard you killed somebody. I don't want to stand near you.
 p Go out through the back. If the police ask me, I'll say I didn't see you.
-q I go to the Palace every Tuesday. I don't care about the film. I go because of who sells the tickets.
+q I go to the Palace every Tuesday. I don't care about the picture. I go because of who sells the tickets.
 + sm_moonshine_table I lost my uncle's shop in a card game. You got it back, and now I have to sweep it for a year.
 > hazel_quinn Hazel Quinn sells the tickets at the Palace. I've been there forty-one times, and I've kept every ticket.
 > knuckles_doyle Don't borrow money from Knuckles Doyle. I borrowed ten dollars, and now I owe him thirty.
@@ -291,7 +291,7 @@ t I do not like to owe anybody. Tell me what you want for it.
 k This is what happens when the police are too soft on criminals.
 p The bankers offer five thousand dollars for you, dead or alive. I proposed it myself.
 q I tell my wife that I dine at the Adolphus Annex. In fact I have a room there, and she can't find out what I keep in it.
-+ sm_robbery_express I have nothing to say about the trunk. I was travelling to visit my sister.
++ sm_robbery_express I have nothing to say about the trunk. I was traveling to visit my sister.
 > silas_crane Mr. Crane collects the farmers' debts for me in Boise City. He is very good at it, and nobody likes him.
 > jack_rusk Mr. Rusk wanted forty thousand dollars from me to drill for oil. I refused. I do not believe there is any oil.
 ! blackmail about:harlan_whitlock search:dallas_hotel | Room 412 at the Annex: a cot, two packed suitcases and nine years of the bank's real accounts. They show that Whitlock has been stealing the depositors' money.
@@ -305,7 +305,7 @@ constance_whitlock|Constance Whitlock|woman_town|44|f|dallas_mansion|dallas_mans
 & harlan_whitlock husband, they hardly speak 10; alma_reed owes her nine weeks' wages 50; wiley_tubbs her brother, hasn't spoken to him in 25 years 40; sol_adler buys her silver 25; lila_fontaine hires her to sing at parties 25; anton_lindqvist alters her old gowns 40; irene_voss on the board of her hospital 30; mabel_dunning thinks Mabel suspects 15
 g Deliveries go to the side door, please. Oh, you aren't delivering anything. What do you want?
 g Please sit down. Not on that chair, it's an antique.
-w I'm glad you came. I can't talk to any of my husband's friends as I can to you.
+w I'm glad you came. I can't talk to any of my husband's friends the way I can to you.
 c This is a private house. Please leave.
 m I go through the household accounts every morning, before my husband comes down.
 n I heard you on the stairs. The third one creaks.
@@ -317,11 +317,11 @@ k I knew that man's mother. I have to write to her, and I don't know what to say
 p The police asked us to let the dogs loose. I haven't done it yet, so go now.
 q Some Sundays I go to a chapel across the river, in West Dallas. There's a man there I used to know. I don't speak to him.
 > harlan_whitlock My husband says his bank is safe. I've read his papers, and it isn't true.
-> wiley_tubbs There's a workman at the cement plant called Tubbs. He has no winter coat. Could somebody see that he gets one?
+> wiley_tubbs There's a workman at the cement plant named Tubbs. He has no winter coat. Could somebody see that he gets one?
 ! lore overhear:west_dallas_church | Wiley Tubbs, who works at the cement plant in West Dallas, is Constance Whitlock's brother. When he looks thin, she puts ten dollars in the collection plate for him. He doesn't know it is from her.
 ! blackmail about:constance_whitlock trust:45 | I've sold thirty-one pieces of our silver and put plated copies in their place. My husband is going to run away, and I want to pay the servants before he does. Please don't steal what's left.
-? letter wiley_tubbs | Please take this letter to a man called Wiley Tubbs at the cement plant. He is my brother, but my husband doesn't know that. Don't tell anybody. | He read it? Thank you. Was he wearing a warm coat?
-+ sm_robbery_express I've left my husband. I walked out of the front door in the middle of the afternoon.
+? letter wiley_tubbs | Please take this letter to a man named Wiley Tubbs at the cement plant. He is my brother, but my husband doesn't know that. Don't tell anybody. | He read it? Thank you. Was he wearing a warm coat?
++ sm_robbery_express I've left my husband. I walked out the front door in the middle of the afternoon.
 ^ sm_robbery_express | home:west_dallas:south | west_dallas_church | 0-7 home sleep; 7-9 home cook; 9-12 work write; 12-13 west_dallas_store eat; 13-16 work talk; 16-18 home porch; 18-19 home eat; 19-22 home read; 22-24 home sleep; 10-12 work sing sun
 
 alma_reed|Alma Reed|woman_town|46|f|dallas_mansion|dallas_mansion|loyal kind proud secretive
@@ -411,12 +411,12 @@ gus_halloran|Gus Halloran|worker|44|m|home:dallas:south|dallas_station|poor goss
 * 0-4.5 home sleep; 4.5-5 home eat; 5-9 work load; 9-9.5 work eat; 9.5-13 work load; 13-14 dallas_cafe eat; 14-17 work load; 17-18 dallas_market shop; 18-21 home porch; 21-24 home sleep; 10-15 white_rock fish sun
 & cecil_monroe brother-in-law 50; cap_purdy lets him ride the freight trains 55; josie_kemp they talk by telegraph 45; bessie_tate sells her damaged crates cheaply 30; ned_ferris fishes with him 40; jeb_moon has to chase him off the trains -5; otto_brandt drinks with him 35; stan_kowalski both union men 40
 g Are you catching a train? The next one leaves at ten-fifteen.
-g Careful, there's a trolley coming behind you.
+g Careful, there's a baggage cart coming behind you.
 w If you need to get out of town, take the third freight car on the left. The door isn't locked.
 c You can't be here without a ticket.
 m I've been loading trunks since five this morning.
 n The night freight leaves in an hour. Nobody checks who's on it.
-o Mind your back! I've got a piano here!
+o Watch your back! I've got a piano here!
 r These crates are twice as heavy when they're wet.
 h The rails have bent in the heat, so all the trains are running slow today.
 d The train from Oklahoma came in covered with dust. They had to dig out the doors.
@@ -439,7 +439,7 @@ anton_lindqvist|Anton Lindqvist|man_town|63|m|home:dallas:east|dallas_tailor|pro
 g Stand still and turn around, please. Who made this suit? It does not fit you.
 g You wear a forty, but you need a thirty-eight.
 w I sewed a hidden pocket into your jacket. The police will not find it.
-c I have no time for you. I am busy until autumn.
+c I have no time for you. I am busy until the fall.
 m Come in the morning for a fitting. I need daylight to see the colors.
 n I am sewing mourning clothes tonight. They need them by tomorrow.
 o Please do not move, or I will stick the pin in you.
@@ -452,7 +452,7 @@ p The police came and described your clothes to me. You have to change them befo
 q I have a brother at a lumber mill in Louisiana. I have not spoken to him for more than twenty years.
 y I made the coat longer, so your shotgun does not show under it. Try it on.
 > harlan_whitlock Mr. Whitlock, the banker, has not paid me for three suits. I think he is planning to leave town.
-> axel_larsen There is a man called Axel at the lumber mill who wears my father's watch. He is my brother, and he never writes.
+> axel_larsen There is a man named Axel at the lumber mill who wears my father's watch. He is my brother, and he never writes.
 ! lore overhear:dallas_hotel | In 1909 the brothers Anton and Axel Lindqvist both loved a girl named Signe. Somebody told her about it, and she married a dentist. Each brother thinks the other one told her. They have not spoken since.
 ? letter axel_larsen | Please take this letter to Axel at the lumber mill. He is my brother. If he says he cannot read, do not believe him. I taught him myself. | He read it? And he has kept my old letters all this time? Then I will write to him again.
 
@@ -487,7 +487,7 @@ cecil_monroe|Cecil Monroe|man_town|48|m|home:dallas:south|dallas_hotel|proud loy
 * 0-6 home sleep; 6-7 home eat; 7-12 work guard; 12-13 dallas_barber talk; 13-19 work guard; 19-20 dallas_jazz listen; 20-22 home read; 22-24 home sleep; 8-13 west_dallas_church pray sun; 14-17 home write sun
 & gus_halloran brother-in-law 50; lila_fontaine lets her use the front door 70; mabel_dunning works nights with him 50; moses_tate gets his hair cut there on Tuesdays 60; sol_adler keeps his winter coat 30; harlan_whitlock calls him by the wrong name 5; roy_teller despises him -50; isaiah_booker sends him the hotel's newspapers 50
 g Good day. Are you staying at the hotel?
-g Mind the step, please. The restaurant is on your right.
+g Watch your step, please. The restaurant is on your right.
 w I leave the side door unlocked at six every evening. You may use it.
 c I am sorry, but the hotel is full.
 m I polish the brass before the guests come down.
@@ -502,7 +502,7 @@ p Two detectives are waiting for you in the lobby. Do not go in.
 q Every evening I write down who came to this hotel, and whom they met. I have done it for nineteen years.
 > harlan_whitlock Mr. Whitlock has called me George for nineteen years. My name is Cecil.
 > amory_sloane Judge Sloane has dinner here on Thursdays with men who come up before him in court on Friday. They give him envelopes.
-! blackmail about:amory_sloane trust:40 | On Thursdays Judge Sloane dines with men he will have to judge on Friday. They bring money in their coats, and he takes it home. I look after the coats, so I have seen it.
+! blackmail about:amory_sloane trust:40 | On Thursdays Judge Sloane dines with men he will have to judge on Friday. They bring money in their coats, and he takes it home. I take care of the coats, so I have seen it.
 ! lore search:dallas_hotel | In the luggage room, in a trunk marked MR. GEORGE: the doorman's nineteen notebooks. They list everybody who has met in the hotel since he began.
 ? item pocket_watch 1 | My watch has stopped after nineteen years, and guests ask me for the time all day. Could you find me another pocket watch? | It loses one minute a day, but that will do very well. Thank you.
 
@@ -515,9 +515,9 @@ ellis_grover|Ellis Grover|man_town|60|m|dallas_guns|dallas_guns|greedy lawful no
 g I sell nails, rope, lamp oil and guns. What do you need?
 g Do you want a gun for hunting, or to protect yourself?
 w I'm supposed to write down everybody who buys bullets. I won't write down your name.
-c I won't sell you anything. Please leave my shop.
+c I won't sell you anything. Please leave my store.
 m Farmers come in first, before they start work. The police come at about ten.
-n The shop's closed. I live upstairs, and I have a gun, too!
+n The store's closed. I live upstairs, and I have a gun, too!
 o That's eight pounds of nails. Do you want them in a bag?
 r Keep your bullets dry, or they won't fire.
 h Don't leave bullets on the dashboard in this heat. They can go off.
@@ -530,8 +530,8 @@ y Every time you rob a bank, the police come here and buy more guns. They bought
 > frank_hamer [1934-02] Frank Hamer bought a rifle from me. He used to be a Texas Ranger, and he's hunting somebody.
 > clem_yoder Clem Yoder, the storekeeper in Boise City, owes me ninety dollars. He pays me two dollars a month, and I let him.
 ! lore trust:40 | My own son stole six sticks of dynamite from me in March and went to the oil field at Kilgore. If I tell the sheriff, my boy goes to prison. His mother doesn't know, either.
-! robbery dallas_guns search:dallas_guns | A note taped inside the till: "Lock on back door is broken. Fix before winter." It was written four winters ago.
-? item road_map 1 | My son ran away to the oil field at Kilgore, and I don't know how to get there. Could you bring me a road map? | It isn't as far as I thought. I'll close the shop on Sunday and go and see him.
+! robbery dallas_guns search:dallas_guns | A note taped inside the cash drawer: "Lock on back door is broken. Fix before winter." It was written four winters ago.
+? item road_map 1 | My son ran away to the oil field at Kilgore, and I don't know how to get there. Could you bring me a road map? | It isn't as far as I thought. I'll close the store on Sunday and go see him.
 
 hazel_quinn|Hazel Quinn|woman_town|24|f|home:dallas:south|dallas_theatre|kind brave poor proud
 @ Auburn curls, usher's jacket with a missing button, drums on things with her fingers.
@@ -542,17 +542,17 @@ hazel_quinn|Hazel Quinn|woman_town|24|f|home:dallas:south|dallas_theatre|kind br
 g Do you want one ticket or two? The picture starts in ten minutes.
 g I used to play the piano for the silent films here. Now I sell the tickets.
 w Go up to the balcony. The light's broken there, so nobody will see your faces.
-c You'll have to pay full price, and please don't talk during the film.
+c You'll have to pay full price, and please don\'t talk during the picture.
 m We don't open until noon. I worked late last night.
 n Everybody's gone home, so I can play the piano for a while. You can stay and listen.
 o Two tickets for the balcony. That's thirty cents.
 r It's always full when it rains. People come in to get dry.
-h It's twenty degrees cooler inside, so come in, even if you don't like the film.
+h It's twenty degrees cooler inside, so come in, even if you don\'t like the picture.
 x You robbed the box office, and now my boss thinks I helped you.
 t I put you on the free list as Mr. and Mrs. Smith. You can come any time.
-k People in the line were talking about that shooting as if it were a film. I had to go outside.
-p You're in the newsreel tonight, right after the swimming contest. Leave now, before somebody recognises you.
-q A young man comes every Tuesday, and he never watches the film. He looks at me. I've started to dress up on Tuesdays.
+k People in the line were talking about that shooting like it was a picture show. I had to go outside.
+p You're in the newsreel tonight, right after the swimming contest. Leave now, before somebody recognizes you.
+q A young man comes every Tuesday, and he never watches the picture. He looks at me. I've started to dress up on Tuesdays.
 b You always watch the actresses so closely. Did you ever want to be in the pictures?
 > lonnie_tate Lonnie Tate, the barber's nephew, comes every Tuesday. He hums along with the music, and he's a good singer.
 > knuckles_doyle My uncle Knuckles paid for my piano lessons. He says the money came from raffles, but I know it was his.
@@ -566,7 +566,7 @@ otto_brandt|Otto Brandt|worker|41|m|home:dallas:west|dallas_garage|honest poor s
 * 0-4 work wrench; 4-11 home sleep; 11-12 home eat; 12-14 dallas_cafe eat; 14-16 west_dallas_scrap wrench; 16-18 home rest; 18-24 work wrench; 10-16 love_field wrench sun
 & gus_halloran drinks with him 35; tully_banks buys car parts from him 25; henry_barrow taught him to weld 50; hiram_stokes writes to him about carburettors 40; mags_holloway built her racing engine 60; wes_tolliver fought in the same battle 45; roy_teller makes him repair police cars for nothing -30
 g What is wrong with the car? Start the engine, and I'll listen to it.
-g That knocking is a loose rod. Don't drive it any further.
+g That knocking is a loose rod. Don't drive it any farther.
 w Put your car in the second bay. The light is broken there, so nobody can see it.
 c I have too much work. Go to another garage.
 m I worked all night. I'm going to bed now.
@@ -607,7 +607,7 @@ k If they bring you before me for that killing, I'll have to sentence you to dea
 p There's a warrant for you on my desk. I won't sign it before noon, so leave the city now.
 q Four years ago I took money for a decision, for the first time. It was the ninth of October. I've done it many times since.
 b I sentenced your husband to five years, Miss Parker. He looked at you the whole time. I'm sorry for you.
-> harlan_whitlock I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases as he wants, he'll take my house.
+> harlan_whitlock I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases the way he wants, he'll take my house.
 > walt_dunning Sergeant Dunning is an honest man. He knows I take money, and he still stands up when I come in.
 ! blackmail about:harlan_whitlock trust:50 | In my office, inside the second volume of Blackstone, is a letter from Whitlock. He tells me how to decide a case. It proves that he bribed me.
 ? item whiskey 1 | A man is accused of selling whiskey, and somebody drank the bottle that was the evidence. I need another one before two o'clock. | Thank you. Now I can hold the trial.
@@ -629,11 +629,11 @@ r Come and stand under the awning with me until the rain stops.
 h I have to keep my jacket on in this heat. There is a big tear in my shirt.
 x You hit me with a chair and robbed the club. The boss took the money out of my pay.
 t I told my mother what you did for us. She knitted you a scarf.
-k I hurt a man once in a fight, and he never talked properly again. I send him money. You killed one.
+k I hurt a man once in a fight, and he never talked right again. I send him money. You killed one.
 p If the police come, I ring a bell, and we hide the drinks in nine seconds. You go out through the back.
 q On Fridays I go home to my mother from one to two. Nobody watches the door then, and it worries me.
 > roy_teller Captain Teller comes for his envelope on the first of the month. If the boss didn't pay him, the police would close us.
-> dixie_rowe There is a dancer in Kilgore called Dixie Rowe. I paid for ten dances, and we just sat and talked. I want to go back.
+> dixie_rowe There is a dancer in Kilgore named Dixie Rowe. I paid for ten dances, and we just sat and talked. I want to go back.
 ! robbery dallas_speakeasy overhear:dallas_boxing | On Friday nights Tiny leaves the door of the Blue Lantern from one to two to visit his mother. The bell under his foot is the only alarm, so during that hour there is none.
 ? item chocolates 1 | It is my mother's name day, and I have to work tonight. Could you buy some chocolates for her? Soft ones, please, because she has bad teeth. | She was very happy. She says you have to come to dinner.
 
@@ -668,7 +668,7 @@ arlo_finney|Arlo Finney|man_town|36|m|dallas_speakeasy|dallas_speakeasy|timid ho
 # Kept the accounts at the Blue Lantern and wrote down every bribe, so Captain Teller wanted him dead. Since he was rescued, he has been hiding at the Dunnings'.
 * 0-7 home sleep; 7-12 work write; 12-13 work eat; 13-18 work write; 18-24 home sit
 & walt_dunning hid him from Captain Teller 65; mabel_dunning looks after him 60; roy_teller tried to have him drowned -85; tiny_mazur helped him by leaving a window open 55; adele_winslow has read her accounts, never met her 45; opal_reeves would like to tell her everything, but is afraid 25
-g Please don't tell anybody that you saw me. Captain Teller wants me dead.
+g Please don't tell anybody you saw me. Captain Teller wants me dead.
 g Is that a green Packard outside? That's the car they took me away in!
 w You saved my life. I still feel sick when I think of how fast you drove.
 c If anything happens to me, three people have copies of what I know. So don't try anything.

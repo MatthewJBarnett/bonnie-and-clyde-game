@@ -173,7 +173,7 @@
  },
  {
   "id": "suit_ladies",
-  "name": "Lady's travelling suit",
+  "name": "Lady's traveling suit",
   "kind": "wear",
   "price": 12.5,
   "sell": 4.5,
@@ -252,7 +252,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "Denim trousers and shirt. You look like every other worker."
+  "desc": "Denim pants and shirt. You look like every other worker."
  },
  {
   "id": "overalls",
@@ -294,7 +294,7 @@
   "legal": "open",
   "icon": "i_wear",
   "shape": "cloth",
-  "desc": "A straw hat and patched trousers. In the country nobody will notice you."
+  "desc": "A straw hat and patched pants. In the country nobody will notice you."
  },
  {
   "id": "boiler_suit",
@@ -8690,7 +8690,7 @@
  },
  {
   "id": "ghost_button",
-  "name": "Waistcoat button",
+  "name": "Vest button",
   "kind": "quest",
   "price": 0,
   "sell": 0,
@@ -8703,7 +8703,7 @@
   "legal": "open",
   "icon": "i_mission_side",
   "shape": "trinket",
-  "desc": "An old button from a man's waistcoat.",
+  "desc": "An old button from a man's vest.",
   "pickups": [
    {
     "mission": "sm_mystery_ghost",

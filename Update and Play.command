@@ -218,6 +218,15 @@ build() {
 		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /'
 		finish "Please add that, and then double-click this file again." 2
 	elif [ "$result" != 0 ]; then
+		if [ "$result" = 3 ]; then
+			# Nothing has been compiled yet, so the old program is still there and goes with the old files.
+			if go_back; then
+				rm -f "$GAME/Saved/BCImport/does_not_compile"
+				say "Some pictures and models of the new version did not arrive, so I went back to the one that ran before and start that."
+				bash "Play Grapevine.command"
+			fi
+			finish "Please check the internet connection, and then double-click this file again: $(sed -n 's/^ART MISSING:/missing:/p' "$GAME/$LOG" | cut -d. -f1)." 3
+		fi
 		if grep -q 'does not compile yet' "$GAME/$LOG"; then
 			if go_back; then
 				say "The newest version does not compile on this Mac, so I went back to the one that ran before and start that."

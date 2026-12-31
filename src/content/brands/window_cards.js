@@ -25,7 +25,7 @@ pawn_teeth|pawn|dallas|WE DON'T BUY TEETH. Please put them back in.
 drug_advice|drugs doctor|all|ASK THE DRUGGIST. He has had it too.
 drug_scale|drugs|all|YOUR WEIGHT, 1c. We keep it secret, 5c.
 drug_whisky|drugs|all|WHISKEY, FOR SICK PEOPLE ONLY. Cough here.
-hard_nails|hardware|all|NAILS. Mind your thumb.
+hard_nails|hardware|all|NAILS. Watch your thumb.
 hard_rope|hardware|all|ROPE. We don't ask what for.
 hard_paint|hardware parts|all|CAR PAINT. No names. Dries before the police come.
 hard_mouse|hardware|joplin|BETTER MOUSETRAPS. The mice are furious.
@@ -36,7 +36,7 @@ radio_free|radio|all|COME IN AND LISTEN. We have nobody else to talk to.
 radio_ball|radio|dallas|DON'T TELL ME THE SCORE. I'm listening tonight.
 music_banjo|radio|all|BANJO, LIKE NEW. My wife said it's her or the banjo.
 feed_hen|feed|all|BABY CHICKS 3c. They do get bigger.
-feed_salt|feed|gibsland|THE CAT IS NOT FOR SALE. The cat owns the shop.
+feed_salt|feed|gibsland|THE CAT IS NOT FOR SALE. The cat owns the store.
 undertaker_open|undertaker|all|KNOCK LOUDLY. Everybody in here is a heavy sleeper.
 undertaker_lease|undertaker|joplin|HEARSE FOR SALE. Quiet passengers only.
 hotel_rules|hotel lobby|all|NO COOKING, NO FIGHTING, NO COWS. Again, no cows.
@@ -55,11 +55,11 @@ law_sign|office|dallas|LAWYER. Guilty? Come in. Innocent? That costs more.
 oil_lease|office|kilgore|OIL EXPERT. I have a rock and a hat.
 ins_sign|office|all|INSURANCE. Are you feeling well? Sign here anyway.
 notary_love|office|all|NOTARY. I'll watch you sign anything.
-dress_model|dry dry_goods|dallas|THE DUMMY IN THE DRESS IS NOT FOR SALE. The one at the till is my husband.
+dress_model|dry dry_goods|dallas|THE DUMMY IN THE DRESS IS NOT FOR SALE. The one at the register is my husband.
 dry_dust|dry general|boise_city|NEW DRESSES. Blow on them first.
 dry_mirror|dry clothing|all|THIS MIRROR MAKES YOU THIN. Your mirror at home does not.
 photo_window|store radio|joplin|PHOTOS 50c. We can take out your husband.
-to_let|office store general|all|SHOP FOR RENT. The last one went broke. You might not.
-closing_down|dry store general|all|CLOSING DOWN SALE! Third year.
+to_let|office store general|all|STORE FOR RENT. The last one went broke. You might not.
+closing_down|dry store general|all|GOING OUT OF BUSINESS SALE! Third year.
 ice_card|cafe grocery home|dallas|ICE, PLEASE. And wipe your feet this time.
 `);

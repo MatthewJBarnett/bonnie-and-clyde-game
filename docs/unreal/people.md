@@ -48,7 +48,7 @@ No Blender is needed: Python 3 with `numpy scipy pillow` and a C compiler called
 - `byhand.py` has the last hand on people too important for chance (Knuckles Doyle).
 - Shoulders: the base is 53 cm wide over the deltoids, real men about 48; `faces.character()` narrows them.
 - `BC_PEOPLE_OUT=characters_next build.py ..` writes to another folder and leaves the clips alone. Limits per part (`BUDGET`, `PARTS`) and picture sizes follow section 16 of `performance.md`: face 2048, body, hair and large clothes 1024, eyes, shoes, belts and hats 512.
-- Named residents are made from `assets-src/characters/looks.json`, a frozen copy of their descriptions. New wording in `src/content/residents` changes nobody; to change a person, change that file.
+- Named residents are made from `assets-src/characters/looks.json`, a frozen copy of their descriptions. New wording in `src/content/residents` changes nobody; to change a person, change that file. `python assets-src/characters/same.py` tells whether anybody, kinds included, would come out different; run it before a build.
 - `tails.py` measures trousers coming through coat tails, `stretch.py` torn cloth, both over many clips. Known faults of finished people: `assets-src/characters/KNOWN.md`.
 
 ### Clips

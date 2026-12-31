@@ -12,3 +12,10 @@ Third state, the 37 of Grapevine as published on 31 December (`publish_37_arms`)
 Not mended, everybody: a dark gap in the armhole of a waistcoat when aiming; long coats are hollow in front when somebody sits; in `throw_wallet` the right forearm goes through a closed coat (that is the clip); collars open in the lightest level.
 
 `publish_fix22` was built when the residents' texts had just gone over to American spelling, which `story.py` did not understand: `walt_dunning` has brown hair there instead of grey, `cumie_barrow` is 8 cm too tall, `marco_bellini` lost his moustache. Right again in `publish_fix3`. Since then people are made from `looks.json`, not from the game's texts.
+
+Everybody in a coat: front and back share one area of the picture, so the edge of the front opening shows on the back as two thin dark lines (`opal_reeves`, plainest from close by). It needs a second area in the picture.
+
+## Nobody may change from one version to the next
+People are made from `looks.json`, the descriptions the published files were made from, not from the game's texts: those were shortened and respelled on 31 December, and 13 people would have changed. `python same.py` names everybody who would come out different from `looks_seal.json`; run it before every build. Three doctors and gentlemen (`COAT_AS_BEFORE` in `build.py`) keep the coat colour they had through an old mistake.
+
+The 161 adults outside Grapevine (`publish_rest_1` to `_4`, 31 December, not published): `fern_ottley` hair comes through the top of the cap; the shoulder of a waistcoat lifts a little (`sparks_delgado`, `axel_larsen`, `hiram_stokes`); aprons still curl at the lower edge when sitting. Seen from the front in idle, talk, hands_up, walk and run, not in Unreal.

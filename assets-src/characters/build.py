@@ -23,7 +23,13 @@ def _describe(i):
     if i == 'hamer': D = story.resident('frank_hamer'); D['id'] = i; return D
     if i in story.records(): return story.resident(i)
     p = i.rsplit('_', 1)[0] if i.rsplit('_', 1)[-1].isdigit() else i; return story.describe(i, p)
-def describe(i): import byhand; return byhand.finish(story.character(story.other_bones(_describe(i))))
+COAT_AS_BEFORE = ('doctor_2', 'hollis_finch', 'amos_kern') # their coat was drawn with the cloth of the waistcoat, because both had one name; that is how people know them. The doctor of Grapevine wears white
+def describe(i):
+    import byhand; D = byhand.finish(story.character(story.other_bones(_describe(i))))
+    if i in COAT_AS_BEFORE:
+        v = next((g for g in D['wear'] if g[0] == 'jacket' and g[1].get('kind') == 'waistcoat'), None)
+        if v: D['wear'] = [(g[0], g[1], {**g[2], 0: v[2][0]}, *g[3:]) if g[0] == 'jacket' and g is not v else g for g in D['wear']]
+    return D
 LEVELS = [dict(body=.85, head=.74, eye=.6, teeth=1, gum=.5, tongue=.5, lash=.55, brow=.6, cloth=.46, shoes=.50, hat=.55, hair=.80, other=.7), dict(body=.30, head=.26, eye=.22, teeth=.40, gum=.2, tongue=.2, lash=.18, brow=.22, cloth=.17, shoes=.16, hat=.25, hair=.26, other=.25), dict(body=.10, head=.075, eye=.08, teeth=0, gum=0, tongue=0, lash=0, brow=.0, cloth=.045, shoes=.05, hat=.09, hair=.085, other=0)]
 def _share(L, node, mat):
     if node.startswith('outfit'): return L['shoes' if 'shoes' in node or 'gunbelt' in node else 'hat' if node.endswith('hat') else 'cloth']

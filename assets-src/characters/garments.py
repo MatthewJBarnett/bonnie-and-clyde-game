@@ -7,9 +7,9 @@ def neckline(B, drop=0., scoop=0.):
 def above_z(z): return lambda P: P[:, 2] - z
 def below_z(z): return lambda P: z - P[:, 2]
 def sleeve_to(B, t0): return lambda P: np.where(np.abs(P[:, 0]) > .19 * B.k, (t0 - arm(B, P)[0]) * .5, .1)
-def armhole(B, t0=-.030):
+def armhole(B, t0=-.030, deep=.098):
     """a round hole: just inside the point of the shoulder, down to a little below the armpit; the side of the body stays"""
-    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - .098 * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, np.maximum(u, v) + np.maximum(.03 - np.abs(u - v), 0) ** 2 / .12, .1)
+    def f(P): t, a, r, L = arm(B, P); u, v = (t0 - t) * L, r - deep * B.k; return np.where(np.abs(P[:, 0]) > .08 * B.k, np.maximum(u, v) + np.maximum(.03 - np.abs(u - v), 0) ** 2 / .12, .1)
     return f
 def wool(L): return (.95, .45, L)
 def slack(B, arms=1.03, body=1.02):
@@ -20,7 +20,7 @@ def panel(sex, sleeve=.985, bottom=None, full=.016, arms=.013, drop=0., scoop=0.
     """neck, two arms, body; ends in a ring at height `bottom`, from which a skirt of rows can hang"""
     B = ref(sex); k = B.k; z0 = B.hip if bottom is None else bottom
     def ease(P): t, a, r, L = arm(B, P); f = ss(.02, .22, t) * (np.abs(P[:, 0]) > .15 * k); w = ga((P[:, 2] - B.waist) / (.10 * k), 1); sh = B.pl['upper_arm_l']; pd = pad * ga(np.sqrt((np.abs(P[:, 0]) - sh[0] + .01) ** 2 + ((P[:, 2] - sh[2] - .05 * k) * 1.2) ** 2 + (P[:, 1] - sh[1]) ** 2) / (.055 * k), 1); nk = ss(B.neck[2] - .07 * k, B.neck[2] + .01 * k, P[:, 2]); return pd + mix(mix(full * (1 + (.6 - fit) * w), arms * (1 + .3 * ss(.3, .7, t) - .3 * ss(.86, 1, t)), f), .006, nk)
-    G = shell(B, [neckline(B, drop, scoop), above_z(z0), armhole(B, -.088) if sleeveless else sleeve_to(B, sleeve)], ease, smooth)
+    G = shell(B, [neckline(B, drop, scoop), above_z(z0), armhole(B, -.080, .118) if sleeveless else sleeve_to(B, sleeve)], ease, smooth)
     if rows:
         l = min((q for q in loops(G.F) if G.P[q, 2].mean() < z0 + .03 and abs(G.P[q, 0].mean()) < .03), key=lambda q: G.P[q, 2].mean()); lo = G.uv.reshape(-1, 2).min(0); G.rows = skirt_rows(G, l, rows, step, flare or (lambda d: .10 * d), (lo[0], lo[1] - 2.))
     return B, G
@@ -137,7 +137,7 @@ def finish(B, main, *more, turn=True, mode='top'):
     if main.get('noarm'): # a waistcoat hangs on the chest; the arm moves in its hole and does not take it along
         nm = rig.names(); J.W = np.array(J.W)
         for s_ in ('_l', '_r'):
-            for n_, to, q in (('upper_arm', 'chest', 1.), ('lower_arm', 'chest', 1.), ('shoulder', 'chest', .6)): a_, b_ = nm.index(n_ + s_), nm.index(to); mv = J.W[:, a_] * q; J.W[:, a_] -= mv; J.W[:, b_] += mv
+            for n_, to, q in (('upper_arm', 'chest', .85), ('lower_arm', 'chest', 1.)): a_, b_ = nm.index(n_ + s_), nm.index(to); mv = J.W[:, a_] * q; J.W[:, a_] -= mv; J.W[:, b_] += mv
     if 'pad' in main:
         nm = rig.names(); m = np.zeros(len(J.P)); q = np.resize(main.pad, len(main.pad)); m[:len(q)] = q; J.W = np.array(J.W)
         if len(main.P) > len(q): pass

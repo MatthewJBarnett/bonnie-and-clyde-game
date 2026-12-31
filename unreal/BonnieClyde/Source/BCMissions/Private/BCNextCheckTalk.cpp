@@ -333,7 +333,9 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 		}
 		else if (T() > 4.0)
 		{
-			if (++TalkTimes > 3)
+			// From ten on it is the second talk with a stranger, and that has three tries of its own.
+			++TalkTimes;
+			if (TalkTimes == 4 || TalkTimes > 12)
 			{
 				TalkFault(TEXT("E gets no answer, tried three times"));
 				NextTalk();

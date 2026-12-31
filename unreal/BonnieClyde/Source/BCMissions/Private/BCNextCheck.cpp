@@ -493,6 +493,11 @@ bool FBCNextCheck::IsReady()
 		}
 		return false;
 	}
+	if (const IBCMissionsInterface* Work = IBCMissionsInterface::Get(World()); Work && World()->GetTimeSeconds() < 20.0 && !Work->IsMissionDone(TEXT("gv_opening")) && !BCTestMap::IsLeftOut(World(), TEXT("intro")))
+	{
+		// The first scene begins three seconds after the game. Whoever does not wait for it aims, talks and drives in the middle of it.
+		return false;
+	}
 	AllUp();
 	if (IBCLawInterface* Law = IBCLawInterface::Get(World()))
 	{

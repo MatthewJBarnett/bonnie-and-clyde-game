@@ -407,6 +407,8 @@ FBCNextCheck::EResult FBCNextCheck::Intro()
 		if (T() > Measured[1] + 1.0)
 		{
 			OldWorld = World();
+			// The clock of the dark was still that of the first game: 41.8 s, and it was six.
+			Measured[0] = 0.0;
 			Next();
 			Online->StartGame(FString(), EBCJoinAccess::Solo);
 		}

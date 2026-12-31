@@ -155,7 +155,9 @@ def import_file(path, folder, skeleton=None, only_animation=False, cast=False):
     if not only_animation:
         with keep.timed('preparing the file'):
             path = prepared(path, folder, cast)
-    if run_import(path, folder, pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default')):
+    # Clips have no pictures, and a hat comes after the body.
+    bring = run_import if only_animation or 'body' not in os.path.basename(path).lower() else import_whole
+    if bring(path, folder, pipeline(skeleton, only_animation, not only_animation and os.path.basename(folder) == 'default')):
         keep.later_folder(folder)
         note(marker, stamp)
         return True
@@ -216,7 +218,7 @@ def import_one(path, folder, skeleton):
             LIB.delete_directory(one)
     if not ok:
         slots = people_glb.joined(path, target)
-        ok = run_import(target, folder, pipeline(skeleton, False, False, True))
+        ok = import_whole(target, folder, pipeline(skeleton, False, False, True))
         square_up(folder)
     if ok:
         count = len(assets_in(folder, unreal.SkeletalMesh))
@@ -263,7 +265,27 @@ def has_body(folder):
     """False when the folder is missing, or holds only what is left after its models were deleted."""
     kinds = {class_of(path) for path in LIB.list_assets(folder, recursive=True, include_folder=False)} if LIB.does_directory_exist(folder) else set()
     # Where the registry does not say what something is, nobody is made again for that.
-    return 'SkeletalMesh' in kinds or '' in kinds
+    # The stand-in has no pictures.
+    return '' in kinds or 'SkeletalMesh' in kinds and (os.path.basename(folder) == 'default' or has_pictures(folder))
+
+
+def has_pictures(folder):
+    """False when only the first mesh of a person came in, without clothes, head and pictures. Those of the hats do not count, they are files of their own."""
+    return any(class_of(path) in ('Texture2D', '') and not str(path).rsplit('/', 1)[-1].startswith('hat_') for path in LIB.list_assets(folder, recursive=True, include_folder=False))
+
+
+def import_whole(path, folder, pipe):
+    """The first import of an editor that has just deleted the old files of a person makes one mesh and ends without an error (5.8.2, 31 December 2026:
+    of Bonnie only the hat was seen in the street). The second is whole, once that mesh is deleted."""
+    ok = run_import(path, folder, pipe)
+    if ok and not has_pictures(folder):
+        warn('%s: only a part came in, importing once more' % os.path.basename(folder))
+        # What came in goes first: over it Unreal only makes that one mesh anew.
+        for part in LIB.list_assets(folder, recursive=True, include_folder=False):
+            if class_of(part) != 'Skeleton':
+                LIB.delete_asset(part)
+        ok = run_import(path, folder, pipe) and has_pictures(folder)
+    return ok
 
 
 def forget_old(files, folder):

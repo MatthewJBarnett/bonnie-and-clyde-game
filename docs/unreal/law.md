@@ -29,7 +29,7 @@ A crime costs nothing until somebody tells. A witness has to see it, make up the
 | `BCLawProps` | terminal box or pole, roadblock |
 | `BCLawRoadNet` | questions to the world map |
 
-**Never built yet:** the Blender queue was full, so `tools/blender.sh assets-src/law/build.py` still has to run once and its previews (`shots/blender/prop_law_*`) need a look. Models: `assets-src/law/build.py` makes `law_phone_box`, `law_barrier`, `law_nail_board` in the props area; the pole is `telegraph_pole` of `assets-src/props`. No editor script is needed: `import_art.py` brings them in, and plain shapes stand in until then.
+**Built on 31 December:** `python3 assets-src/props/export.py ../law/build --look`, without Blender. Seen there, not in Unreal. Models: `assets-src/law/build.py` makes `law_phone_box`, `law_barrier`, `law_nail_board` in the props area; the pole is `telegraph_pole` of `assets-src/props`. No editor script is needed: `import_art.py` brings them in, and plain shapes stand in until then.
 
 ## For other modules
 Server: `IBCLawInterface::Get(this)->ReportCrime(...)` with who, whom, where. Repeats of the same crime by the same person within 2.5 s are ignored, so two modules may report the same thing. Crime ids: suspicion trespass speeding vandalism brandish sabotage moonshine theft mugging burglary bribery assault gunfire car_theft carjack hit_and_run arson explosion robbery bank_robbery train_robbery armory kidnap resisting murder murder_cop assault_cop jailbreak, and common synonyms.

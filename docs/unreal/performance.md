@@ -741,3 +741,22 @@ Read through, and nothing holds the click back: the frame limit waits before the
 - Two waits are meant: 0.35 s to draw the gun, and one second when the sights are on somebody who has given up.
 - `r.OneFrameThreadLag 0` takes one picture out of the row, but game and render thread then work one after the other. Only worth a try when both together are below 16 ms; it is not switched on.
 - To measure: film screen and hand with a telephone at 240 pictures a second and count from the click to the flash, five times, middle value. 12 to 16 of its pictures are 50 to 67 ms.
+
+## 27. What makes the picture stand still in the first ten minutes, 31 December 2026 (by code; nothing measured)
+The milliseconds are estimates, worst first. "Behind the curtain" is the wait of section 24, "Preparing the town". The patch is `first-ten-minutes.patch`, not compiled.
+| | What | Once or each time | ms | Prepared before the curtain opens? |
+|---|---|---|---|---|
+| 1 | **Entering the bank or a store**: materials of rooms never seen before | once for each kind of thing | 50 to 300, in several pictures | no, the camera only visited streets. **Patch:** the bank first, then the four nearest houses, two views each |
+| 2 | **The first shot**: 14 kinds of scraps and clouds, all holes and blood on walls, and by day the first lamp of all | once | 30 to 200 | half. Everything is loaded with the map; the scraps are too small to be seen until then, holes and lamp do not exist. **Patch:** all of them, every gun and one lamp stand once before the camera |
+| 3 | **Garbage** | every few minutes | 40 to 100 | **`speed.patch`**, section 26 |
+| 4 | **The first smoke and fire of a car** | once | 20 to 100 | loaded, never drawn. **Patch:** one cloud, one flame, a few bits |
+| 5 | **The first police car**: a car of some forty parts and its man in the same picture | each time | 15 to 35 | the model is (with more than 18 GB), the putting together is not. Left: it happens out of sight. If it shows in the list below: the car first, the men in the next pictures |
+| 6 | **The first car that starts**: getting in, engine | first time | 5 to 20 | model and sounds are loaded with the map. A driver who is only a figure becomes a person: row 7 |
+| 7 | **A figure becomes a person** | each time, one a picture, 12 a second at most | 4 to 10 | bodies, clips and thinking trees are loaded; the person has to be put together each time |
+| 8 | **Autosave after a step** | each time | 1 to 5 in several pictures | on the game thread, module by module, about 1 ms a picture; a module that alone takes longer is not cut up. Then one copy of the text; it is written beside the game |
+| 9 | **The first body that falls** | shapes once for **each model**, not for each person | 1 to 3 | made when somebody is dressed, not when they fall; so it is part of row 7. The fall itself only switches physics on: below 1 |
+| 10 | **The bell** | first time | below 2 | loaded with the sound list |
+
+Shaders of the ways of light and shade that nothing on the first pages uses can still come. The list tells.
+
+**One command**, with the patch in: `Scripts/hitches.sh`, then play the first ten minutes and close the game. Or `BC.Perf.Hitches` in the console of a running game, once more at the end. `Saved/Profiling/BCPerf/hitches.txt` has a line for each picture over 40 ms: threads and chip, garbage, files waited for by name, what is still being made, new actors, events of the game, and both for the picture before. The part before the curtain opens is long pictures by nature. Lines with nothing behind the times are shaders of the chip or drawing: `render` or `chip` is then the largest.

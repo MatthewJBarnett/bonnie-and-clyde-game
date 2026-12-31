@@ -1,5 +1,5 @@
 """Things the law puts in the world: telephone terminal box, road barrier, nail board. Goes into the props area; built with the props library.
-tools/blender.sh assets-src/law/build.py [names...]"""
+python3 assets-src/props/export.py ../law/build [names...] [--look]"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
 from plib import *

@@ -642,6 +642,8 @@ void UBCMindSubsystem::Murmur(FBCMindBody& Body, const BCMind::FMind& Mind)
 	if (Doing->Wrong < .5 && (Mind.Rolls % 3u) != 0)
 	{
 		Person->Say(Line(FName(*(TEXT("say:") + Id)), Mind.Rolls));
+		// The same sentence every half minute is a parrot.
+		Body.NextMurmur = Time + 240.0 + Mind.Rolls % 180u;
 	}
 }
 

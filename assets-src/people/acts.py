@@ -145,7 +145,7 @@ def props(kit, dst):
     save('act_shirt', [kit.mesh('c', [(x, .015 * math.sin(9 * x + 5 * z), z) for x in (-.24, -.12, 0, .12, .24) for z in (0, -.2, -.4, -.62)], [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4) for i in range(4) for j in range(3)], cloth)])
     # the rope hangs in an arc from hand to hand: X from hand to hand .80 m, the belly .96 m along -Z; the game turns it round X
     n = 22; C = [(.40 * math.cos(math.pi * (1 - i / n)) * (1 + .18 * math.sin(math.pi * i / n)), 0, -.99 * math.sin(math.pi * i / n) ** .8) for i in range(n + 1)]; save('act_rope', [rod(C[i], C[i + 1], .0045, rope, 5) for i in range(n)])
-    tub = [rod((0, 0, 0), (0, 0, .30), .27, steel, 20, .31), rod((0, 0, .27), (0, 0, .275), .285, M('acts_suds', (.75, .76, .78), .35), 20)]; board = box((0, -.06, .43), (.32, .02, .56), wood); board.rotation_euler = (.38, 0, 0); save('act_tub', tub + [board] + [box((x, .0, .15 * 0 - .28), (.04, .5, .56), wood) for x in (-.2, .2)])
+    tub = [rod((0, 0, 0), (0, 0, .30), .27, steel, 20, .31), rod((0, 0, .27), (0, 0, .275), .285, M('acts_suds', (.75, .76, .78), .35), 20)]; board = box((0, -.06, .43), (.32, .02, .56), wood); board.rotation_euler = (.38, 0, 0); save('act_tub', tub + [board] + [box((x, .0, -.05), (.05, .5, .10), wood) for x in (-.2, .2)])
 
 def bake(name, rig): anim.CLIPS[name] = CLIPS[name]; return anim.bake(name, rig)
 

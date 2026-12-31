@@ -21200,10 +21200,15 @@
     "key": "patient",
     "at": "enid_airfield",
     "failMessage": "Jonah needed a hospital sooner.",
-    "objective": "Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive carefully",
+    "objective": "Wes cannot land here. Drive Jonah and June to Enid Airfield, and drive gently, or his wound will open",
     "timeLimit": 540,
     "checkpoint": true,
     "failIf": [
+     {
+      "fragile": "patient",
+      "label": "Pain",
+      "message": "Jonah's wound has opened."
+     },
      {
       "dead": "patient"
      }
@@ -28235,15 +28240,94 @@
    {
     "type": "enter",
     "vehicle": "bus",
-    "objective": "Drive the bus",
-    "onDone": {
+    "objective": "Put on Mr. Tripp's cap and get behind the wheel",
+    "say": [
+     [
+      "tomas",
+      "The police know this bus. They wave at it every week. If they see that cap, they won't look at your face."
+     ]
+    ]
+   },
+   {
+    "type": "sneak",
+    "at": {
+     "loc": "west_dallas_store",
+     "dx": -40,
+     "dz": 0,
+     "snap": "road"
+    },
+    "radius": 18,
+    "inVehicle": true,
+    "amongPeople": true,
+    "checkpoint": true,
+    "music": "tension",
+    "detectors": [
+     "bus_cop"
+    ],
+    "failIf": [
+     {
+      "detected": true
+     },
+     {
+      "vehicleDestroyed": "bus"
+     }
+    ],
+    "failGoto": "bus_chase",
+    "onFail": {
      "heat": 3
-    }
+    },
+    "objective": "A police car is standing beside the road ahead. Drive past it at the speed of an ordinary bus",
+    "spawn": [
+     {
+      "key": "bus_cops",
+      "type": "vehicle",
+      "model": "ford_police",
+      "at": {
+       "loc": "west_dallas_store",
+       "dx": 55,
+       "dz": 8,
+       "snap": "road"
+      },
+      "locked": true
+     },
+     {
+      "key": "bus_cop",
+      "type": "ped",
+      "preset": "deputy",
+      "name": "Highway patrolman",
+      "at": {
+       "loc": "west_dallas_store",
+       "dx": 55,
+       "dz": 12,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "faction": "civilian"
+     }
+    ],
+    "say": [
+     [
+      "bus_cop",
+      "Morning, Tripp! How many have you got today?"
+     ],
+     [
+      "tomas",
+      "(Quietly.) Hold up your fingers. He always says twelve."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "bus_past"
+   },
+   {
+    "type": "label",
+    "name": "bus_chase"
    },
    {
     "type": "escape",
     "heatBelow": 1,
-    "objective": "Lose the police in the bus",
+    "objective": "The patrolman has seen that you are not Mr. Tripp. Lose the police in the bus",
     "music": "chase",
     "checkpoint": true,
     "failIf": [
@@ -28265,6 +28349,10 @@
       "Everybody, lean to the side when it turns! That will help!"
      ]
     ]
+   },
+   {
+    "type": "label",
+    "name": "bus_past"
    },
    {
     "type": "jump",
@@ -35376,6 +35464,66 @@
     ]
    },
    {
+    "type": "interact",
+    "at": {
+     "loc": "boise_bank",
+     "dx": 0,
+     "dz": 9
+    },
+    "prompt": "Unlock the front door, and shout",
+    "hold": 1.5,
+    "timeLimit": 35,
+    "failGoto": "crane_runs",
+    "onFail": {
+     "heat": 0.5
+    },
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "Crane is running to the back door with a suitcase. A crowd has been waiting in the street since Monday to get its money. Unlock the front door, and tell them where their banker is going",
+    "spawn": [
+     {
+      "key": "depositors",
+      "type": "ped",
+      "preset": "farmer",
+      "name": "Depositor",
+      "at": {
+       "loc": "boise_bank",
+       "dx": 2,
+       "dz": 16
+      },
+      "behavior": "idle",
+      "count": 6,
+      "spread": 7
+     }
+    ],
+    "say": [
+     [
+      "clyde",
+      "Mr. Crane is leaving by the back door, folks, and he has a suitcase with him!",
+      {
+       "any": true,
+       "as": "driver"
+      }
+     ],
+     [
+      "depositors_0",
+      "A suitcase? My eleven hundred dollars are in there! Round the back, everybody!"
+     ],
+     [
+      "crane",
+      "Let me through! Please! I can explain everything!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "crane_held"
+   },
+   {
+    "type": "label",
+    "name": "crane_runs"
+   },
+   {
     "type": "chase",
     "key": "crane_car",
     "distance": 14,
@@ -35419,9 +35567,13 @@
     ]
    },
    {
+    "type": "label",
+    "name": "crane_held"
+   },
+   {
     "type": "hold_up",
     "key": "crane",
-    "objective": "Make Crane stop",
+    "objective": "Make Crane open the suitcase",
     "failIf": [
      {
       "dead": "crane"
@@ -37276,7 +37428,7 @@
     "at": "dust_farm",
     "objective": "Go outside and bring the man in",
     "timeLimit": 110,
-    "failMessage": "You found him dead in the morning, ten steps from the porch.",
+    "failMessage": "He died in the storm, ten steps from the porch.",
     "checkpoint": true,
     "music": "chase",
     "spawn": [
@@ -47140,12 +47292,12 @@
     "name": "storm"
    },
    {
-    "type": "survive",
-    "seconds": 45,
+    "type": "dialogue",
+    "with": "june",
     "weather": "duststorm",
     "checkpoint": true,
     "music": "tension",
-    "objective": "A dust storm has hit the town. Take shelter until the worst has passed",
+    "objective": "A dust storm has hit the town. Somebody is calling for help beside the church",
     "spawn": [
      {
       "key": "june",
@@ -47161,7 +47313,7 @@
       "essential": true
      }
     ],
-    "say": [
+    "lines": [
      [
       "june",
       "Help! I'm a nurse! I have a truck full of milk for the children at the relief camp, and I can't see to drive!"
@@ -47199,8 +47351,13 @@
     "type": "deliver",
     "vehicle": "milk",
     "at": "relief_camp",
-    "objective": "Bring the milk to the Migrant Relief Camp through the dust",
+    "objective": "Bring the milk to the Migrant Relief Camp through the dust. The cans have no lids, so drive gently",
     "failIf": [
+     {
+      "fragile": "milk",
+      "label": "Spilled milk",
+      "message": "The milk is all over the truck."
+     },
      {
       "vehicleDestroyed": "milk"
      }
@@ -47526,7 +47683,7 @@
     "options": [
      {
       "id": "pay",
-      "text": "Bonnie goes in and pays the fine to Sergeant Dunning, who is honest. Twenty-five dollars",
+      "text": "Lila Fontaine goes in and pays the fine to Sergeant Dunning, who is honest. Twenty-five dollars",
       "goto": "pay",
       "effects": {
        "money": -25,
@@ -47555,25 +47712,18 @@
     "prompt": "Pay the fine at the desk",
     "hold": 2,
     "checkpoint": true,
-    "objective": "Pay Sergeant Dunning at the desk inside headquarters"
+    "objective": "Take Lila to Sergeant Dunning at the desk inside headquarters"
    },
    {
     "type": "dialogue",
     "lines": [
      [
-      "bonnie",
-      "I'd like to pay the fine for Mr. Poole's piano, please. Here's twenty-five dollars. May I have a receipt?",
-      {
-       "any": true,
-       "st_clair": "I'd like to pay the fine for Mr. Poole's piano, please. Here's twenty-five dollars. I want a receipt, Sergeant, with the date on it."
-      }
+      "lila",
+      "I'd like to pay the fine for Mr. Poole's piano, please. Here's twenty-five dollars. May I have a receipt?"
      ],
      [
       "dunning",
-      "Yes, miss. Captain Teller never writes receipts for the money he takes. I do. Here are the keys to the truck.",
-      {
-       "any": "Yes. Captain Teller never writes receipts for the money he takes. I do. Here are the keys to the truck."
-      }
+      "Yes, miss. Captain Teller never writes receipts for the money he takes. I do. Here are the keys to the truck."
      ],
      [
       "dunning",
@@ -48107,9 +48257,7 @@
   },
   "epilogue": "The dance came two years late, but Buck had kept his promise.",
   "crew": {
-   "text": {
-    "Bonnie goes in and pays the fine to Sergeant Dunning, who is honest. Twenty-five dollars": "Go in and pay the fine to Sergeant Dunning, who is honest. Twenty-five dollars"
-   }
+   "text": {}
   }
  },
  {
@@ -66514,6 +66662,113 @@
     "name": "partner"
    },
    {
+    "type": "dialogue",
+    "with": "maud",
+    "lines": [
+     [
+      "maud",
+      "This telegram came from Kansas City an hour ago. \"Raisin bread. Three cups of flour, two eggs.\" It is an order for their driver, and she leaves now."
+     ],
+     [
+      "maud",
+      "You know my code by now, my dears. Tell me where that truck has to be, and I'll give you a slice of pecan loaf."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "timeLimit": 30,
+    "prompt": "\"Three cups of flour, two eggs.\" Where will the rum truck be?",
+    "options": [
+     {
+      "id": "three",
+      "text": "Three miles down the road, at two o'clock",
+      "goto": "rum_wait"
+     },
+     {
+      "id": "two",
+      "text": "Two miles down the road, at three o'clock",
+      "goto": "rum_late"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "rum_wait"
+   },
+   {
+    "type": "goto",
+    "at": {
+     "x": -966,
+     "z": -1299.6,
+     "snap": "road",
+     "ref": [
+      "way",
+      "radio_mast",
+      "kansas_racetrack",
+      0.3
+     ]
+    },
+    "radius": 14,
+    "inVehicle": true,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "Drive to the third milestone, and leave your car across the road",
+    "spawn": [
+     {
+      "key": "cricket",
+      "type": "ped",
+      "preset": "woman_town",
+      "name": "Cricket Malloy",
+      "at": {
+       "x": -954.8,
+       "z": -1292.9,
+       "snap": "road",
+       "ref": [
+        "way",
+        "radio_mast",
+        "kansas_racetrack",
+        0.34
+       ]
+      },
+      "behavior": "idle",
+      "essential": true,
+      "resident": "cricket_malloy"
+     },
+     {
+      "key": "rum",
+      "type": "vehicle",
+      "model": "truck_moonshine",
+      "at": {
+       "x": -952,
+       "z": -1291.2,
+       "snap": "road",
+       "ref": [
+        "way",
+        "radio_mast",
+        "kansas_racetrack",
+        0.35
+       ]
+      },
+      "heading": 1.03
+     }
+    ],
+    "say": [
+     [
+      "A driver, far off",
+      "(Tires are screaming in the bend.) GET THAT CAR OFF MY ROAD!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "rum_stop"
+   },
+   {
+    "type": "label",
+    "name": "rum_late"
+   },
+   {
     "type": "chase",
     "key": "rum",
     "distance": 12,
@@ -66616,6 +66871,10 @@
       }
      ]
     ]
+   },
+   {
+    "type": "label",
+    "name": "rum_stop"
    },
    {
     "type": "hold_up",
@@ -86068,7 +86327,11 @@
      ],
      [
       "ruby_lamar",
-      "I need groceries for the soup. And I need somebody to guard the door when Strode's men come."
+      "The kerosene can has gone from my yard since this morning. I think that Strode has sent somebody to burn us out, and that he is standing in this line."
+     ],
+     [
+      "stan_kowalski",
+      "I cannot know every face, there are two hundred men. But a stranger does not know our mine. Listen to them."
      ]
     ],
     "spawn": [
@@ -86107,83 +86370,146 @@
     "checkpoint": true
    },
    {
-    "type": "buy",
-    "item": "groceries",
-    "objective": "Buy groceries at any general store"
-   },
-   {
-    "type": "deliver",
-    "item": "groceries",
-    "at": "joplin_saloon",
-    "objective": "Bring the groceries to the House of Lords"
-   },
-   {
-    "type": "defend",
-    "at": "joplin_saloon",
-    "seconds": 75,
-    "objective": "Keep Strode's men out of the soup kitchen",
+    "type": "goto",
+    "at": {
+     "x": 1130,
+     "z": -1350.6,
+     "ref": [
+      "front",
+      "joplin_saloon",
+      3,
+      1.4285714285714286
+     ]
+    },
+    "radius": 6,
+    "onFoot": true,
     "checkpoint": true,
-    "music": "shootout",
-    "waves": [
+    "objective": "Walk along the soup line and listen to the three men at the end of it",
+    "spawn": [
      {
-      "delay": 3,
-      "spawn": [
-       {
-        "key": "club_a",
-        "type": "ped",
-        "preset": "gangster",
-        "faction": "criminal",
-        "behavior": "hostile",
-        "weapon": "bat",
-        "at": {
-         "x": 1103,
-         "z": -1350.6,
-         "ref": [
-          "front",
-          "joplin_saloon",
-          30,
-          1.4285714285714286
-         ]
-        },
-        "name": "Strode's man",
-        "count": 3,
-        "spread": 4
-       }
-      ]
+      "key": "line_a",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Emil, with a tin cup",
+      "at": {
+       "x": 1127,
+       "z": -1350.3,
+       "ref": [
+        "front",
+        "joplin_saloon",
+        6,
+        1.7142857142857142
+       ]
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "essential": true
      },
      {
-      "delay": 32,
-      "spawn": [
-       {
-        "key": "club_b",
-        "type": "ped",
-        "preset": "gangster",
-        "faction": "criminal",
-        "behavior": "hostile",
-        "weapon": "bat",
-        "at": {
-         "x": 1163,
-         "z": -1349.7,
-         "ref": [
-          "front",
-          "joplin_saloon",
-          -30,
-          2.2857142857142856
-         ]
-        },
-        "name": "Strode's man",
-        "count": 4,
-        "spread": 4
-       }
-      ]
+      "key": "line_b",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Man with a cane",
+      "at": {
+       "x": 1125,
+       "z": -1350.1,
+       "ref": [
+        "front",
+        "joplin_saloon",
+        8,
+        1.8571428571428572
+       ]
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "line_c",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Man with a bundle",
+      "at": {
+       "x": 1123,
+       "z": -1350,
+       "ref": [
+        "front",
+        "joplin_saloon",
+        10,
+        2
+       ]
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "essential": true
      }
     ],
     "say": [
      [
-      "ruby_lamar",
-      "They're coming! Don't let them get to the kitchen!"
+      "line_a",
+      "Can I have it in my own cup, Ruby? My hands are so cracked from the wet drill that I drop the bowls."
+     ],
+     [
+      "line_b",
+      "Nineteen years down there, and now I can't get up my own stairs without stopping twice."
+     ],
+     [
+      "line_c",
+      "It's a hard life, all right. My shirt was black with coal dust every night."
      ]
     ]
+   },
+   {
+    "type": "choice",
+    "timeLimit": 40,
+    "prompt": "One of these three men has never been down the Joplin mine. Which one?",
+    "options": [
+     {
+      "id": "cup",
+      "text": "The man with the tin cup and the cracked hands",
+      "goto": "wrong_man"
+     },
+     {
+      "id": "cane",
+      "text": "The man with the cane, who cannot climb his stairs",
+      "goto": "wrong_man"
+     },
+     {
+      "id": "bundle",
+      "text": "The man with the bundle and the black shirts",
+      "goto": "right_man"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "right_man"
+   },
+   {
+    "type": "hold_up",
+    "key": "line_c",
+    "objective": "Stop the man with the bundle before he reaches the stove",
+    "say": [
+     [
+      "clyde",
+      "There's no coal in this mine, mister. It's lead and zinc.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "line_c",
+      "Strode only gave me five dollars! I was going to wait until everybody was out! Here, take the can!"
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "kitchen_safe"
+   },
+   {
+    "type": "label",
+    "name": "wrong_man"
    },
    {
     "type": "dialogue",
@@ -86191,7 +86517,50 @@
     "lines": [
      [
       "stan_kowalski",
-      "That was only to keep us busy. A freight train is bringing thirty men from Texas to take our jobs. It gets here at 5:40, and they are locked in a boxcar."
+      "That is Emil, and that is old Novotny! I know them for ten years! But where is the third one? He talked about coal. We have no coal, we have lead!"
+     ]
+    ],
+    "remove": [
+     "line_c"
+    ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 1137,
+     "z": -1350.9,
+     "ref": [
+      "front",
+      "joplin_saloon",
+      -4,
+      1.1428571428571428
+     ]
+    },
+    "prompt": "Beat out the fire with a wet sack",
+    "hold": 4,
+    "timeLimit": 35,
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "He has set fire to the curtain in the kitchen. Put it out before it reaches the kerosene",
+    "failMessage": "The kitchen has burned down.",
+    "say": [
+     [
+      "ruby_lamar",
+      "The back door! He's running! Never mind him, get the curtain!"
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "kitchen_safe"
+   },
+   {
+    "type": "dialogue",
+    "with": "stan_kowalski",
+    "lines": [
+     [
+      "stan_kowalski",
+      "Thank you. But that was only to keep us busy. A freight train is bringing thirty men from Texas to take our jobs. It gets here at 5:40, and they are locked in a boxcar."
      ],
      [
       "stan_kowalski",
@@ -91619,8 +91988,111 @@
      ]
     },
     "prompt": "Put in the cord and say \"Number, please\"",
-    "hold": 2,
+    "hold": 1,
     "objective": "A light has come on. Answer the call",
+    "say": [
+     [
+      "A boy, on the line",
+      "Mrs. Oakes? Mama's having the baby, and Daddy isn't home! I don't know the number! Please hurry!"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "timeLimit": 20,
+    "prompt": "There are three names on the board that could be right. Where do you put the other cord?",
+    "options": [
+     {
+      "id": "gin",
+      "text": "The cotton gin, where his father works",
+      "goto": "cord_gin"
+     },
+     {
+      "id": "doctor",
+      "text": "Dr. Lucas, on Main Street",
+      "goto": "cord_doctor"
+     },
+     {
+      "id": "store",
+      "text": "The general store. Somebody is always there",
+      "goto": "cord_store"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "cord_gin"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "A man at the gin",
+      "The Hobbs boy? His father has gone out with the wagon. I'll ride after him, but call the doctor, for God's sake!"
+     ],
+     [
+      "Dr. Lucas, on the line",
+      "I heard. I'm on my way. Who is this? You're not Lottie."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "cord_done"
+   },
+   {
+    "type": "label",
+    "name": "cord_store"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "A woman at the store",
+      "The Hobbs boy? I'll run over there myself. You get Dr. Lucas!"
+     ],
+     [
+      "Dr. Lucas, on the line",
+      "I'm on my way. Who is this? You're not Lottie."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "cord_done"
+   },
+   {
+    "type": "label",
+    "name": "cord_doctor"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "Dr. Lucas, on the line",
+      "Tell him to boil water and to hold her hand. I'm on my way. Who is this? You're not Lottie."
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "cord_done"
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": -687,
+     "z": 44.6,
+     "ref": [
+      "front",
+      "grapevine_store",
+      27,
+      2.5714285714285716
+     ]
+    },
+    "prompt": "Put in the cord and say \"Number, please\"",
+    "hold": 1,
+    "objective": "Another light has come on. Answer it",
     "say": [
      [
       "The sheriff, on the line",
@@ -95804,12 +96276,173 @@
     ]
    },
    {
+    "type": "dialogue",
+    "weather": "duststorm",
+    "checkpoint": true,
+    "music": "tension",
+    "objective": "The dust storm has reached the store, and it is as dark as night in here",
+    "spawn": [
+     {
+      "key": "rooker",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Dell Rooker",
+      "at": {
+       "x": -1574,
+       "z": -999,
+       "ref": [
+        "front",
+        "boise_store",
+        4,
+        7
+       ]
+      },
+      "behavior": "guard",
+      "faction": "criminal",
+      "weapon": "shotgun",
+      "health": 140
+     },
+     {
+      "key": "rook_a",
+      "type": "ped",
+      "preset": "drifter",
+      "name": "Fairground tough",
+      "at": {
+       "x": -1579,
+       "z": -1001,
+       "ref": [
+        "front",
+        "boise_store",
+        9,
+        5
+       ]
+      },
+      "behavior": "guard",
+      "faction": "criminal",
+      "count": 2,
+      "spread": 3,
+      "weapon": "bat"
+     }
+    ],
+    "lines": [
+     [
+      "clem",
+      "(Whispers.) That's Mr. Rooker at the door! But the dust has put out my lamp, so he can't see us."
+     ],
+     [
+      "rooker",
+      "Yoder! Where are you, you old fool? Light a lamp! Boys, can anybody see anything?"
+     ],
+     [
+      "clem",
+      "(Whispers.) I've swept this floor every night for twenty years. I know where everything is, and they don't."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "timeLimit": 16,
+    "prompt": "It is completely dark. One of the men calls: \"Boss? Which way is the safe?\" What do you do?",
+    "options": [
+     {
+      "id": "voice",
+      "text": "Answer in Rooker's voice: \"On the left! Down the cellar steps!\"",
+      "goto": "rook_stairs"
+     },
+     {
+      "id": "shoot",
+      "text": "Shoot at the voice",
+      "goto": "rook_fight"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "rook_stairs"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "rook_a_0",
+      "On the left. All right, bo-- (There is a long crash.)"
+     ],
+     [
+      "rook_a_1",
+      "Shorty? Shorty! There aren't any steps, boss!"
+     ],
+     [
+      "clem",
+      "(Whispers.) There were, until March. I've been meaning to mend them."
+     ],
+     [
+      "rooker",
+      "I never said anything about steps! Who said that?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "timeLimit": 16,
+    "prompt": "Rooker is feeling his way along the counter toward you. \"Who's there? Is that you, Shorty?\"",
+    "options": [
+     {
+      "id": "sheriff",
+      "text": "\"Boss, the sheriff's at the front door! Get out at the back!\"",
+      "goto": "rook_flour"
+     },
+     {
+      "id": "hands",
+      "text": "\"Put your hands up, Rooker!\"",
+      "goto": "rook_fight"
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "rook_flour"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "rooker",
+      "The sheriff? Which way is the back?"
+     ],
+     [
+      "clem",
+      "(Loudly.) Straight on, boss, and pull the big handle!"
+     ],
+     [
+      "rooker",
+      "I've got the handle. It's-- (Two hundred pounds of flour come down.)"
+     ],
+     [
+      "clem",
+      "That's the flour bin, Mr. Rooker. And I'd like my ten dollars back."
+     ]
+    ]
+   },
+   {
+    "type": "hold_up",
+    "key": "rooker",
+    "objective": "Rooker is sitting in the flour and cannot see. Take his shotgun, and send him and his men out into the storm"
+   },
+   {
+    "type": "jump",
+    "to": "rook_gone"
+   },
+   {
+    "type": "label",
+    "name": "rook_fight"
+   },
+   {
     "type": "defend",
     "key": "clem",
-    "seconds": 80,
+    "seconds": 45,
     "checkpoint": true,
     "music": "shootout",
-    "objective": "Rooker and his men have come to rob the store. Protect Clem",
+    "objective": "Now Rooker's men know where you are. Protect Clem",
     "failIf": [
      {
       "dead": "clem"
@@ -95820,76 +96453,25 @@
       "delay": 2,
       "spawn": [
        {
-        "key": "rook_a",
-        "type": "ped",
-        "preset": "drifter",
-        "name": "Fairground tough",
-        "at": {
-         "x": -1586,
-         "z": -1002,
-         "ref": [
-          "front",
-          "boise_store",
-          16,
-          4
-         ]
-        },
-        "behavior": "hostile",
-        "faction": "criminal",
-        "count": 2,
-        "spread": 4,
-        "weapon": "bat"
-       }
-      ]
-     },
-     {
-      "delay": 28,
-      "spawn": [
-       {
         "key": "rook_b",
         "type": "ped",
         "preset": "gangster",
         "name": "Fairground tough",
         "at": {
-         "x": -1554,
+         "x": -1558,
          "z": -1002,
          "ref": [
           "front",
           "boise_store",
-          -16,
+          -12,
           4
          ]
         },
         "behavior": "hostile",
         "faction": "criminal",
-        "count": 2,
+        "count": 3,
         "spread": 4,
         "weapon": "revolver"
-       }
-      ]
-     },
-     {
-      "delay": 52,
-      "spawn": [
-       {
-        "key": "rooker",
-        "type": "ped",
-        "preset": "gangster",
-        "name": "Dell Rooker",
-        "at": {
-         "x": -1574,
-         "z": -994,
-         "ref": [
-          "front",
-          "boise_store",
-          4,
-          12
-         ]
-        },
-        "behavior": "hostile",
-        "faction": "criminal",
-        "weapon": "shotgun",
-        "health": 140
        }
       ]
      }
@@ -95908,6 +96490,10 @@
       }
      ]
     ]
+   },
+   {
+    "type": "label",
+    "name": "rook_gone"
    },
    {
     "type": "enter",
@@ -98741,11 +99327,106 @@
     ]
    },
    {
+    "type": "sneak",
+    "at": {
+     "x": 55,
+     "z": -439,
+     "snap": "road"
+    },
+    "radius": 4,
+    "onFoot": true,
+    "detectors": [
+     "coll_a",
+     "coll_b"
+    ],
+    "noise": {
+     "loud": 10,
+     "quiet": 5
+    },
+    "checkpoint": true,
+    "music": null,
+    "objective": "Stang's men have followed the boxcar. Mrs. Harte is playing the piano as loudly as she can. Get behind them while she plays, and stand still whenever she turns a page",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failGoto": "house_fight",
+    "spawn": [
+     {
+      "key": "coll_a",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Stang's collector",
+      "at": {
+       "x": 63,
+       "z": -442,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "faction": "criminal",
+      "weapon": "revolver"
+     },
+     {
+      "key": "coll_b",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "Stang's collector",
+      "at": {
+       "x": 68,
+       "z": -437,
+       "snap": "road"
+      },
+      "behavior": "guard",
+      "faction": "criminal",
+      "weapon": "shotgun"
+     }
+    ],
+    "say": [
+     [
+      "oakes",
+      "I will play Sousa. It is loud. When I turn the page, do not move a foot!"
+     ],
+     [
+      "coll_a",
+      "Who is playing a piano in a boxcar?"
+     ],
+     [
+      "coll_b",
+      "It's the old lady. Stang said that she'd get off at Guymon."
+     ]
+    ]
+   },
+   {
+    "type": "hold_up",
+    "key": "coll_a",
+    "objective": "Hold up Stang's collectors from behind",
+    "say": [
+     [
+      "coll_a",
+      "Don't shoot! We only came for the sheet music!"
+     ],
+     [
+      "oakes",
+      "Young man, you have never read a note in your life. Put down those guns and go home."
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "house_box"
+   },
+   {
+    "type": "label",
+    "name": "house_fight"
+   },
+   {
     "type": "defend",
     "key": "oakes",
-    "seconds": 55,
-    "objective": "Stang's men have followed the boxcar. Protect Mrs. Harte",
+    "seconds": 45,
+    "objective": "Stang's men have heard you. Protect Mrs. Harte",
     "music": "shootout",
+    "checkpoint": true,
     "failIf": [
      {
       "dead": "oakes"
@@ -98756,28 +99437,7 @@
       "delay": 3,
       "spawn": [
        {
-        "key": "coll_a",
-        "type": "ped",
-        "preset": "gangster",
-        "name": "Stang's collector",
-        "at": {
-         "x": 38,
-         "z": -443,
-         "snap": "road"
-        },
-        "behavior": "hostile",
-        "faction": "criminal",
-        "count": 2,
-        "spread": 4,
-        "weapon": "revolver"
-       }
-      ]
-     },
-     {
-      "delay": 28,
-      "spawn": [
-       {
-        "key": "coll_b",
+        "key": "coll_c",
         "type": "ped",
         "preset": "gangster",
         "name": "Stang's collector",
@@ -98788,9 +99448,9 @@
         },
         "behavior": "hostile",
         "faction": "criminal",
-        "count": 2,
+        "count": 3,
         "spread": 4,
-        "weapon": "shotgun"
+        "weapon": "revolver"
        }
       ]
      }
@@ -98801,6 +99461,10 @@
       "Do not shoot toward the piano!"
      ]
     ]
+   },
+   {
+    "type": "label",
+    "name": "house_box"
    },
    {
     "type": "collect",
@@ -99425,7 +100089,7 @@
     ]
    },
    {
-    "type": "goto",
+    "type": "sneak",
     "at": {
      "x": -1051,
      "z": -665,
@@ -99438,18 +100102,26 @@
     },
     "radius": 5,
     "onFoot": true,
-    "timeLimit": 100,
+    "detectors": [
+     "sentry_0",
+     "sentry_1"
+    ],
+    "noise": {
+     "loud": 9,
+     "quiet": 6
+    },
     "checkpoint": true,
     "music": "tension",
-    "objective": "Everybody is watching the airplane, and so are the sentries. Walk through the crowd to the loading door",
+    "objective": "The sentries are watching the airplane, but they can still hear you on the gravel. Walk to the loading door only while the engine is loud, and stand still when Wes is gliding",
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "kills": 1
      }
     ],
-    "onFail": {
-     "heat": 1
-    },
+    "failMessage": "The sentries have heard you.",
     "say": [
      [
       "sentry_0",
@@ -99703,6 +100375,21 @@
       }
      },
      {
+      "id": "tools",
+      "text": "The label says \"Farm tools\". So send the company farm tools",
+      "goto": "tools",
+      "effects": {
+       "opinions": {
+        "wes_tolliver": 20,
+        "stan_kowalski": 20
+       },
+       "flags": {
+        "rob_guns_drowned": true
+       },
+       "sympathy": 10
+      }
+     },
+     {
       "id": "keep",
       "text": "Sell one crate to Tully Banks in West Dallas",
       "goto": "sell",
@@ -99749,6 +100436,164 @@
         "party": 2
        }
       }
+     ]
+    ]
+   },
+   {
+    "type": "jump",
+    "to": "close"
+   },
+   {
+    "type": "label",
+    "name": "tools"
+   },
+   {
+    "type": "goto",
+    "at": "boise_store",
+    "radius": 8,
+    "checkpoint": true,
+    "objective": "Ask Clem Yoder at the Cimarron Mercantile for old farm tools",
+    "spawn": [
+     {
+      "key": "clem",
+      "type": "ped",
+      "preset": "man_town",
+      "name": "Clem Yoder",
+      "resident": "clem_yoder",
+      "at": {
+       "x": -1570,
+       "z": -1018,
+       "indoor": true,
+       "ref": [
+        "in",
+        "boise_store",
+        0,
+        2
+       ],
+       "layer": "inside"
+      },
+      "behavior": "idle",
+      "faction": "civilian"
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "with": "clem",
+    "lines": [
+     [
+      "clem",
+      "You want every broken hoe I have? What for?"
+     ],
+     [
+      "clyde",
+      "For a mining company, Mr. Yoder. They told the railroad that these crates are full of farm tools, and we don't want them to be liars.",
+      {
+       "any": true
+      }
+     ],
+     [
+      "clem",
+      "And what do I do with the things that are in the crates now?"
+     ],
+     [
+      "bonnie",
+      "Your old well is dry, isn't it? Drop them in, and fill it up.",
+      {
+       "any": true
+      }
+     ]
+    ]
+   },
+   {
+    "type": "deliver",
+    "vehicle": "gun_truck",
+    "at": "joplin_station",
+    "objective": "Take the two crates to Joplin Depot, where the company is waiting for them",
+    "spawn": [
+     {
+      "key": "mine_agent",
+      "type": "ped",
+      "preset": "gangster",
+      "name": "The company's man",
+      "at": {
+       "x": 1025,
+       "z": -1202,
+       "ref": [
+        "front",
+        "joplin_station",
+        6,
+        6
+       ]
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "essential": true
+     },
+     {
+      "key": "stan",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Big Stan Kowalski",
+      "resident": "stan_kowalski",
+      "at": {
+       "x": 1039,
+       "z": -1199,
+       "ref": [
+        "front",
+        "joplin_station",
+        -8,
+        9
+       ]
+      },
+      "behavior": "idle",
+      "faction": "civilian"
+     },
+     {
+      "key": "dep_folk",
+      "type": "ped",
+      "preset": "worker",
+      "name": "Miner",
+      "at": {
+       "x": 1043,
+       "z": -1197,
+       "ref": [
+        "front",
+        "joplin_station",
+        -12,
+        11
+       ]
+      },
+      "behavior": "idle",
+      "faction": "civilian",
+      "count": 4,
+      "spread": 5
+     }
+    ]
+   },
+   {
+    "type": "dialogue",
+    "with": "mine_agent",
+    "lines": [
+     [
+      "mine_agent",
+      "At last! Put them down there. Gentlemen, now you will see what happens to strikers. Open the first one!"
+     ],
+     [
+      "mine_agent",
+      "Hoes? These are hoes! And this one hasn't even got a handle!"
+     ],
+     [
+      "stan",
+      "It says \"Farm tools\" on the crate, mister. What did you think was in there?"
+     ],
+     [
+      "mine_agent",
+      "Nothing. Farm tools. Of course."
+     ],
+     [
+      "stan",
+      "Then you can leave them here. We have a garden behind the soup kitchen, and thirty men with nothing to do."
      ]
     ]
    },
@@ -101030,7 +101875,7 @@
      ],
      [
       "nix",
-      "Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming tomorrow, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you."
+      "Captain Teller of the police. He's been selling our rifles for a year, and sixty are gone. The inspector is coming at midnight, so he needs a burglary to blame it on. He's outside with nine men and a photographer, waiting to catch you."
      ]
     ]
    },
@@ -101557,7 +102402,7 @@
     "options": [
      {
       "id": "dunning",
-      "text": "Give them to Sergeant Dunning, who is honest",
+      "text": "Send the rifles back, and put the book on the inspector's table before he has finished counting",
       "goto": "dunning",
       "effects": {
        "opinions": {
@@ -101595,24 +102440,133 @@
     "name": "dunning"
    },
    {
-    "type": "goto",
-    "at": "dallas_court",
-    "radius": 10,
+    "type": "sneak",
+    "at": {
+     "x": 495,
+     "z": 897,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_armory",
+      5,
+      -3
+     ],
+     "layer": "inside"
+    },
+    "radius": 3,
     "onFoot": true,
-    "objective": "Meet Sergeant Dunning on the courthouse steps",
+    "detectors": [
+     "inv_teller",
+     "inv_insp"
+    ],
+    "noise": {
+     "loud": 7,
+     "quiet": 6
+    },
+    "checkpoint": true,
+    "music": "tension",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "Captain Teller has turned round and recognized you.",
+    "objective": "Go back to the armory. The inspector's men are breaking open the crates with hammers. Walk to his table behind Captain Teller's back while they hammer, and stand still when they stop",
     "spawn": [
+     {
+      "key": "inv_teller",
+      "type": "ped",
+      "preset": "banker",
+      "name": "Capt. Roy Teller",
+      "at": {
+       "x": 502,
+       "z": 902,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_armory",
+        -2,
+        2
+       ],
+       "layer": "inside"
+      },
+      "behavior": "guard",
+      "faction": "civilian",
+      "essential": true,
+      "resident": "roy_teller"
+     },
+     {
+      "key": "inv_insp",
+      "type": "ped",
+      "preset": "ranger",
+      "name": "The State inspector",
+      "at": {
+       "x": 504,
+       "z": 903,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_armory",
+        -4,
+        3
+       ],
+       "layer": "inside"
+      },
+      "behavior": "guard",
+      "faction": "civilian",
+      "essential": true
+     },
      {
       "key": "dunning",
       "type": "ped",
       "preset": "deputy",
       "name": "Sgt. Walt Dunning",
       "resident": "walt_dunning",
-      "at": "dallas_court",
+      "at": {
+       "x": 497,
+       "z": 899,
+       "indoor": true,
+       "ref": [
+        "in",
+        "dallas_armory",
+        3,
+        -1
+       ],
+       "layer": "inside"
+      },
       "behavior": "idle",
       "faction": "civilian",
       "essential": true
      }
+    ],
+    "say": [
+     [
+      "inv_insp",
+      "There are brake drums in this one, Captain, and in that one too."
+     ],
+     [
+      "inv_teller",
+      "The Barrow gang did that, sir. They took sixty rifles tonight. I saw them myself."
+     ]
     ]
+   },
+   {
+    "type": "interact",
+    "at": {
+     "x": 495,
+     "z": 897,
+     "indoor": true,
+     "ref": [
+      "in",
+      "dallas_armory",
+      5,
+      -3
+     ],
+     "layer": "inside"
+    },
+    "prompt": "Lay the open book on the inspector's papers",
+    "hold": 1.5,
+    "objective": "Put the account book on top of the inspector's papers"
    },
    {
     "type": "jump",
@@ -101635,7 +102589,7 @@
     "lines": [
      [
       "dunning",
-      "I saw your picture in the early edition. It says that you are Corporal Nix. The army will be surprised."
+      "(Quietly.) They are printing your picture as Corporal Nix. The real Nix has a mustache."
      ]
     ]
    },
@@ -101645,35 +102599,35 @@
    },
    {
     "type": "dialogue",
-    "with": "dunning",
+    "with": "inv_insp",
     "lines": [
      [
-      "dunning",
-      "You know that I am a policeman, and that you are wanted. What are you doing here?"
+      "inv_insp",
+      "A man called Banks has just brought back twenty rifles in a scrap truck. How many did you say were taken tonight?"
      ],
      [
-      "bonnie",
-      "Captain Teller has stolen sixty rifles from the State Guard. Here's the account book, with his signature. We know where twenty of the rifles are.",
-      {
-       "any": true,
-       "dillinger": "I'm here to report a crime, Sergeant, and it isn't one of mine. Captain Teller has stolen sixty rifles from the State Guard. Here's the account book, with his signature. We know where twenty of the rifles are."
-      }
+      "inv_teller",
+      "Sixty, sir."
      ],
      [
-      "dunning",
-      "I have worked with that man for nine years. I will take this to the inspector tonight, and I will write that I found it on the courthouse steps."
-     ],
-     [
-      "clyde",
-      "He's locked up Tully Banks's son for no reason. The boy's name is Jimmy.",
-      {
-       "any": true,
-       "ma_barker": "He's locked up Tully Banks's son for no reason. The boy's name is Jimmy, and his father is sick with worry."
-      }
+      "inv_insp",
+      "I have not finished counting yet. How did you know that number, Captain? And what is this book? \"Thirty rifles, May. Thirty rifles, October. R. Teller.\" Is that your signature?"
      ],
      [
       "dunning",
-      "He will be home by morning. Now go, before I have to arrest you."
+      "It is his signature, sir. I have worked with him for nine years."
+     ],
+     [
+      "inv_teller",
+      "Somebody put that book there!"
+     ],
+     [
+      "inv_insp",
+      "Yes, and I would like to thank him."
+     ],
+     [
+      "dunning",
+      "(Quietly.) Soldier, those are not army shoes. Go home. The Banks boy will be out of jail tonight."
      ]
     ]
    },
@@ -112463,7 +113417,7 @@
     "type": "interact",
     "key": "clyde_guest",
     "prompt": "Shake Clyde awake",
-    "objective": "Wake Clyde quietly, so that the police do not hear you",
+    "objective": "Wake Clyde",
     "hold": 1.2,
     "say": [
      [
@@ -113536,7 +114490,9 @@
      "night_guard_0",
      "night_guard_1"
     ],
-    "objective": "Leave through the back of the jail, past the guards",
+    "checkpoint": true,
+    "failMessage": "The guards have seen you.",
+    "objective": "Leave through the back of the jail without the guards seeing you",
     "spawn": [
      {
       "key": "night_guard",
@@ -113559,6 +114515,9 @@
      }
     ],
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "kills": 1
      }
@@ -115963,7 +116922,7 @@
    {
     "type": "goto",
     "at": "grapevine_store",
-    "objective": "Drive to Grapevine and look at the store before it closes",
+    "objective": "Drive to Grapevine and look at the store while it is still open",
     "radius": 14,
     "checkpoint": true,
     "inVehicle": true
@@ -116176,7 +117135,7 @@
      "z": 50,
      "snap": "road"
     },
-    "objective": "Drive slowly, so that the policeman follows you",
+    "objective": "Drive away from the store, so that the policeman follows you",
     "radius": 14,
     "inVehicle": true,
     "say": [
@@ -117587,6 +118546,7 @@
     "music": "tension",
     "objective": "Lead Clyde to the back door while the policemen are not looking",
     "failMessage": "The policemen have seen Clyde.",
+    "arriveLate": true,
     "onFail": {
      "flags": {
       "st_beans_again": true
@@ -118234,7 +119194,7 @@
      "z": -445,
      "snap": "road"
     },
-    "objective": "Walk to the car, and do not run",
+    "objective": "Walk to the car",
     "radius": 5,
     "onFoot": true,
     "say": [
@@ -119211,7 +120171,7 @@
    {
     "type": "enter",
     "vehicle": "aunt_car",
-    "objective": "Drive back quickly, before the ice melts"
+    "objective": "Get in the car with the ice"
    },
    {
     "type": "goto",
@@ -121073,7 +122033,8 @@
     ],
     "objective": "Fill your sacks with cotton before the whistle blows",
     "timeLimit": 150,
-    "disarm": true
+    "disarm": true,
+    "failMessage": "The whistle has blown, and the sacks are not full."
    },
    {
     "type": "dialogue",
@@ -123539,7 +124500,13 @@
      "trap_1",
      "trap_2"
     ],
-    "objective": "Escape into the fog between the houses",
+    "objective": "Escape into the fog between the houses without the policemen seeing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The policemen have seen you.",
     "checkpoint": true
    },
    {
@@ -123573,6 +124540,7 @@
     },
     "objective": "Drive into the fog and find Clyde before the police do",
     "timeLimit": 150,
+    "failMessage": "The police have found Clyde first.",
     "music": "chase"
    },
    {
@@ -128235,7 +129203,7 @@
      "nr_bin1",
      "nr_bin2"
     ],
-    "objective": "The editor who works at night must not recognise you. Take the mop, and pretend that you are the cleaning lady. Empty the wastebaskets until you reach the desk of Opal Reeves, the reporter",
+    "objective": "Take the mop, and pretend that you are the cleaning lady. Empty the wastebaskets until you reach the desk of Opal Reeves, the reporter",
     "spawn": [
      {
       "key": "night_editor",
@@ -132247,7 +133215,7 @@
      "z": -624,
      "snap": "road"
     },
-    "objective": "Drive to the armory, and turn off your lights before you get there",
+    "objective": "Drive to the armory",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true
@@ -133059,7 +134027,7 @@
    {
     "type": "goto",
     "at": "platte_store",
-    "objective": "Bonnie needs new bandages. Walk slowly across to the store",
+    "objective": "Bonnie needs new bandages. Walk across to the store",
     "radius": 5,
     "onFoot": true,
     "limp": true,
@@ -134596,8 +135564,9 @@
      "snap": "road"
     },
     "timeLimit": 80,
-    "objective": "Bring Buck to the car quietly before the sun comes up. Blanche cannot see, so somebody must lead her",
+    "objective": "Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody must lead her",
     "checkpoint": true,
+    "arriveLate": true,
     "onFail": {
      "flags": {
       "st_sun_first": true
@@ -141508,7 +142477,7 @@
     "type": "interact",
     "key": "ladies_0",
     "prompt": "Take the food, and thank them",
-    "objective": "Forty armed men are having breakfast at the church. They are looking for you, but they do not recognise you. A woman is offering you food",
+    "objective": "Forty armed men are having breakfast at the church. They are looking for you, and none of them has looked up from his plate. A woman is offering you food",
     "hold": 2,
     "heat": 0,
     "inVehicle": false,
@@ -142178,7 +143147,7 @@
      "z": 754,
      "snap": "road"
     },
-    "objective": "Drive past Emma's house slowly, and sound the horn, so that the police see you",
+    "objective": "Drive past Emma's house, and sound the horn, so that the police see you",
     "radius": 14,
     "inVehicle": true,
     "music": "tension",

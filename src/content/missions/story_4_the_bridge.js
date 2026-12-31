@@ -150,7 +150,7 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
   st('enter',{vehicle:'flatbed',objective:'Get in the truck',spawn:[parked('flatbed','truck_flatbed','enid_airfield',22)]}),jump('ride'),
   label('ford'),st('enter',{vehicle:'v8',objective:'Get in the Ford'}),
   label('ride'),
-  go(R('enid_armory',-35),'Drive to the armory, and turn off your lights before you get there',{inVehicle:true,checkpoint:true}),
+  go(R('enid_armory',-35),'Drive to the armory',{inVehicle:true,checkpoint:true}),
   use(B('enid_armory',8,4),'Cut the telephone wire','Cut the telephone wire at the back wall',{hold:3}),
   talk(`sentry: Stop! Who are you?
    clyde: I'm Captain Jackson. This is a test, soldier. How long have we been standing here?
@@ -197,7 +197,7 @@ mission(C,'st_22_red_crown','The Red Crown','19 July 1933','st_21_enid_armory',{
   label('doc_line'),talk(`wd_jones: Dr. Finch said I must boil the bandages first.
    bonnie: He also said I must stay in one place for three months. It's been five weeks, and we've been in nine places.`),
   label('shop'),
-  go('platte_store','Bonnie needs new bandages. Walk slowly across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
+  go('platte_store','Bonnie needs new bandages. Walk across to the store',{onFoot:true,limp:true,checkpoint:true,spawn:[who('slim','Slim Dawkins','man_town',I('platte_store',0,-2),'slim_dawkins'),ped('captain_bax','ranger',I('platte_store',4,2),{name:'Captain Walter Drexel, Highway Patrol',faction:'civilian',behavior:'sit',essential:true}),thing('gauze','bandage',I('platte_store',-3,-2),'Bandages'),thing('salve2','salve',I('platte_store',-4,-1),'Burn salve')]}),
   st('collect',{keys:['gauze','salve2'],objective:'Take bandages and burn salve'}),
   talk(`slim: Has somebody been hurt, miss?
    bonnie: Yes, I spilled hot coffee on my leg.`,{with:'slim'}),
@@ -287,7 +287,7 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
    st('defend',{at:F('dexfield_park',2,8),seconds:34,heat:5,objective:'They are shooting at the camp from all sides. Protect the others while they run to the cars',waves:[{delay:1,spawn:[law('dx_a',F('dexfield_park',-28,30),{count:4,spread:10,weapon:'rifle'})]}]})]]],
   [talk(`clyde: W.D., wake up, and be very quiet. There are about a hundred policemen all round us, and they're waiting until it gets light.
    bonnie: Then we have to get Buck and Blanche into the car now, Clyde, while it's still dark.`),
-   st('escort',{key:'buck',at:R('dexfield_park',8,3),timeLimit:80,objective:'Bring Buck to the car quietly before the sun comes up. Blanche cannot see, so somebody must lead her',checkpoint:true,onFail:{flags:{st_sun_first:true}},say:`buck: Are we going home, Clyde?
+   st('escort',{key:'buck',at:R('dexfield_park',8,3),timeLimit:80,objective:'Bring Buck to the car before the sun comes up. Blanche cannot see, so somebody must lead her',checkpoint:true,arriveLate:true,onFail:{flags:{st_sun_first:true}},say:`buck: Are we going home, Clyde?
    clyde: Yes, Buck. I'm taking you home to Mama. Walk with me.
    blanche: I can't see the ground. Please tell me when there's a step.`}),
    cut('',[shot('dexfield_park',[14,1.4,16],'dexfield_park',4,`blanche: There's something bright over there. What is it, Bonnie?

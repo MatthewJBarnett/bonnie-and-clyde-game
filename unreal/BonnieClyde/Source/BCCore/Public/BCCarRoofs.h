@@ -18,4 +18,17 @@ namespace BCCarRoofs
 		};
 		return Low.FindRef(Model);
 	}
+
+	/**
+	 * The eyes of a driver over the hips, cm, in closed cars with a sun visor inside; 0 in all others. Measured in the models from the real seat (contributor 2, 31 December): at 54 every one of them
+	 * shows between 5 and 12 degrees of road under the horizon and 9 to 15 of sky above it. At 69, where the head is, the visor hides the street, and below 50 the wheel does.
+	 */
+	inline float GetEyes(FName Model)
+	{
+		static const TSet<FName> Visor = {
+			FName(TEXT("ford_v8_b400")), FName(TEXT("ford_v8_sedan")), FName(TEXT("ford_police")), FName(TEXT("ford_model_a")), FName(TEXT("plymouth")), FName(TEXT("chevrolet_confederate")),
+			FName(TEXT("hudson_police")), FName(TEXT("packard")), FName(TEXT("essex_coach")), FName(TEXT("studebaker_commander")), FName(TEXT("cadillac_341")), FName(TEXT("chevrolet_superior"))
+		};
+		return Visor.Contains(Model) ? 54.f : 0.f;
+	}
 }

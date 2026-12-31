@@ -78,7 +78,8 @@ private:
 	TArray<TWeakObjectPtr<AActor>> InsideOf;
 	/** From the hips to the metal of the car they sit in; 0: high enough. */
 	TWeakObjectPtr<const AActor> RoofOf;
-	float Roof = 0.f;
+	/** Over the hips, cm; 0 where the head is right. BCCarRoofs::GetEyes. */
+	float EyesInCar = 0.f;
 	TWeakObjectPtr<AActor> TalkWith;
 	float TalkLeft = 0.f;
 	/** The way in or out of a car, not to another person. */

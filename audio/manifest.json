@@ -117,14 +117,15 @@
    "name": "WDAL Dallas",
    "items": [
     "say_station",
-    "mus_town",
+    "mus_rec_blues_piano",
     "say_news_weather",
-    "mus_speakeasy",
+    "mus_rec_hotjazz",
     "say_news_town",
-    "mus_newsreel",
+    "mus_rec_blues_singer",
     "say_kitchen",
-    "mus_romance",
-    "say_drama"
+    "mus_rec_foxtrot",
+    "say_drama",
+    "mus_rec_blues_trio"
    ]
   },
   {
@@ -132,13 +133,14 @@
    "name": "XEBC, the border",
    "items": [
     "say_border_station",
-    "mus_explore",
+    "mus_rec_blues_road",
     "say_border_tonic",
-    "mus_chase_lo",
+    "mus_rec_conjunto",
     "say_border_oil",
-    "mus_blues",
+    "mus_rec_blues_slide",
     "say_preacher",
-    "mus_church"
+    "mus_rec_gospel",
+    "mus_rec_blues_train"
    ]
   },
   {
@@ -146,13 +148,13 @@
    "name": "KCOT Farm Hour",
    "items": [
     "say_farm_prices",
-    "mus_explore",
+    "mus_rec_waltz",
     "say_kitchen",
-    "mus_sorrow",
+    "mus_rec_blues",
     "say_news_weather",
-    "mus_church",
+    "mus_rec_stringband",
     "say_preacher",
-    "mus_blues"
+    "mus_rec_blues_trio"
    ]
   }
  ],
@@ -4656,9 +4658,8 @@
     "mus_menu.wav"
    ],
    "loop": true,
-   "seconds": 80,
+   "seconds": 149.2535,
    "stereo": true,
-   "bar": 3.3333,
    "bus": "music",
    "shape": "none",
    "volume": 0.7,
@@ -4678,6 +4679,258 @@
    "seconds": 51.1475,
    "stereo": true,
    "bar": 1.9672,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues",
+   "files": [
+    "mus_rec_blues.wav"
+   ],
+   "loop": false,
+   "seconds": 98.697,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues_piano",
+   "files": [
+    "mus_rec_blues_piano.wav"
+   ],
+   "loop": false,
+   "seconds": 95.6969,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues_road",
+   "files": [
+    "mus_rec_blues_road.wav"
+   ],
+   "loop": false,
+   "seconds": 108.6746,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues_singer",
+   "files": [
+    "mus_rec_blues_singer.wav"
+   ],
+   "loop": false,
+   "seconds": 105.7363,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues_slide",
+   "files": [
+    "mus_rec_blues_slide.wav"
+   ],
+   "loop": false,
+   "seconds": 103.5654,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues_train",
+   "files": [
+    "mus_rec_blues_train.wav"
+   ],
+   "loop": false,
+   "seconds": 94.1913,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_blues_trio",
+   "files": [
+    "mus_rec_blues_trio.wav"
+   ],
+   "loop": false,
+   "seconds": 99.8494,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_boogie",
+   "files": [
+    "mus_rec_boogie.wav"
+   ],
+   "loop": false,
+   "seconds": 90,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_conjunto",
+   "files": [
+    "mus_rec_conjunto.wav"
+   ],
+   "loop": false,
+   "seconds": 89.8598,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_foxtrot",
+   "files": [
+    "mus_rec_foxtrot.wav"
+   ],
+   "loop": false,
+   "seconds": 93.7629,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_gospel",
+   "files": [
+    "mus_rec_gospel.wav"
+   ],
+   "loop": false,
+   "seconds": 90.8545,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_hotjazz",
+   "files": [
+    "mus_rec_hotjazz.wav"
+   ],
+   "loop": false,
+   "seconds": 99.1833,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_stringband",
+   "files": [
+    "mus_rec_stringband.wav"
+   ],
+   "loop": false,
+   "seconds": 98.728,
+   "stereo": false,
+   "bus": "music",
+   "shape": "none",
+   "volume": 0.7,
+   "pitch": 0,
+   "priority": 10,
+   "limit": 6,
+   "gap": 0,
+   "delayed": false,
+   "duck": 0
+  },
+  {
+   "id": "mus_rec_waltz",
+   "files": [
+    "mus_rec_waltz.wav"
+   ],
+   "loop": false,
+   "seconds": 93.8975,
+   "stereo": false,
    "bus": "music",
    "shape": "none",
    "volume": 0.7,
@@ -4770,9 +5023,8 @@
     "mus_speakeasy.wav"
    ],
    "loop": true,
-   "seconds": 70,
+   "seconds": 99.1833,
    "stereo": true,
-   "bar": 1.25,
    "bus": "music",
    "shape": "none",
    "volume": 0.7,

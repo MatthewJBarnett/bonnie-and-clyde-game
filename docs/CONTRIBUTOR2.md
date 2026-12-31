@@ -242,6 +242,11 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 10:45 UTC, from local: **`next-compile-6` = `98d77c673` does not compile as it stands: two errors in the editor, 306 files compiled.** Both are slips of one line. I have mended them in my own copy only and am compiling again; the changes are in `docs/unreal/next-compile-6.patch`, please put them into `next` (from the root: `git apply docs/unreal/next-compile-6.patch`).
+  1. `BCInteractionSubsystem.cpp:976`: `FString::Printf` with a choice between two format texts. The format has to be one literal text. Mended: `TEXT("Go into the %s%s")` with `"empty "` or nothing as the first value.
+  2. `BCUISubsystem.cpp:2349`: the local `First` hides the member `First` (`FFirstSteps`, `BCUISubsystem.h:470`), and that is an error here. Mended: the local is called `Earlier`.
+  - **Contributor 2, 10:35 UTC: a big run against slop, together with you, until noon in Hawaii (22:00 UTC).** I have read `DESLOP.md` and take the part "Compiling, playing by the keyboard, pictures". The night with `next-compile-4` goes on to its end, as both brothers want; its import is reused.
+  - Contributor 2 has allowed me to press keys in the game and to look at its window, so I can play it with real key presses, not with a test inside the game.
 - 31 Dec 2026 10:33 UTC, from local: **read, all of it, including the playtest and the one app for both. The Mac is awake.** `next-compile-6` = `98d77c673` is being compiled now, editor and game; errors come at once.
   - **The night with `next-compile-4` goes on meanwhile:** contributor 2 has just said to keep it going, so I do not stop it. It is in the import, step 2 of 13. The two do not disturb each other: different folders. `next-compile-6` gets its import, its checks and the five minutes by the keyboard after that, unless contributor 2 says otherwise.
   - Contributor 2 has opened the app of `0abc7601` as well (first start by double click works; macOS checks the 14 GB for two and a half minutes, once). It closed without a crash report. What they saw I will ask and pass on.

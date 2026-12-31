@@ -1623,7 +1623,8 @@ void UBCVehicleVisualsComponent::TickLamps(float DeltaSeconds, float Distance)
 	const bool bOn = Shown.Has(BCVehicleFlag::Lights) && !Shown.Has(BCVehicleFlag::Wrecked);
 	// Six-volt lamps on a generator: they brighten and dim with the engine.
 	const float Volts = Shown.Has(BCVehicleFlag::Engine) ? FMath::Clamp(0.72f + Vehicle->GetShownRpm01() * 0.5f, 0.7f, 1.05f) : 0.62f;
-	Glow = FMath::FInterpTo(Glow, bOn ? Volts : 0.f, DeltaSeconds, 11.f);
+	// A car that has just taken the place of its picture has lamps that burn already. 0: at once.
+	Glow = FMath::FInterpTo(Glow, bOn ? Volts : 0.f, DeltaSeconds, GetOwner()->GetGameTimeSinceCreation() < 0.2f ? 0.f : 11.f);
 	const bool bBraking = Vehicle->HasOccupants() && Vehicle->GetNetState().Brake > 60 && !Shown.Has(BCVehicleFlag::Wrecked);
 	TailGlow = FMath::FInterpTo(TailGlow, (bOn ? 0.35f : 0.f) + (bBraking ? 0.65f : 0.f), DeltaSeconds, 16.f);
 

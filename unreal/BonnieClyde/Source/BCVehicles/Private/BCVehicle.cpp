@@ -542,6 +542,7 @@ void ABCVehicle::GetReadout(FBCVehicleReadout& Out) const
 	Out.EngineHealth = Condition.Engine / 255.f;
 	Out.Dirt = Condition.Dirt / 255.f;
 	Out.bEngineOn = Condition.Has(BCVehicleFlag::Engine);
+	Out.bCranking = Condition.Has(BCVehicleFlag::Cranking);
 	Out.bLights = Condition.Has(BCVehicleFlag::Lights);
 	const UBCVehicleUserComponent* User = IsLocallyDriven() ? UBCVehicleUserComponent::GetLocal(GetWorld()) : nullptr;
 	// The driver hears their own hand at once.

@@ -749,6 +749,32 @@ void UBCLaneGraphSubsystem::SplitRoads(TArray<FRawRoad>& Roads)
 
 // ---- car lanes
 
+/** Cars stand at both kerbs here, see BuildParking. */
+static bool HasParking(const FBCRoadEdge& Edge)
+{
+	return Edge.bPavement && Edge.Width >= 780.f;
+}
+
+/** Nose in to the kerb, as in the photographs, where two cars still pass between the tails: 14 m. */
+static bool IsParkingAngled(const FBCRoadEdge& Edge)
+{
+	return Edge.Width >= 1400.f;
+}
+
+/** From the middle of the road to the middle of the lane, cm. */
+static float LaneOffset(const FBCRoadEdge& Edge)
+{
+	const float Usual = Edge.Width * 0.24f;
+	if (!HasParking(Edge))
+	{
+		return Usual;
+	}
+	// A parked car takes 189 cm from the kerb, one at an angle 439. A quarter of the road out, as elsewhere, the traffic of Main Street (9.6 m) drove up to 33 cm deep through the parked cars, or stopped behind each.
+	// Half a car (94) and 40 cm of air; never nearer to the middle than 120, so that two cars can meet.
+	const float Clear = Edge.Width * 0.5f - (IsParkingAngled(Edge) ? 439.f : 189.f) - 134.f;
+	return FMath::Min(Usual, FMath::Max(Clear, 120.f));
+}
+
 void UBCLaneGraphSubsystem::BuildLanes()
 {
 	for (FBCRoadNode& Node : Nodes)
@@ -779,7 +805,7 @@ void UBCLaneGraphSubsystem::BuildLanes()
 				Algo::Reverse(Line.Points);
 				Line.Finish();
 			}
-			Lane.Path = Line.Offset(Edge.Width * 0.24f);
+			Lane.Path = Line.Offset(LaneOffset(Edge));
 			Lane.Width = Edge.Width * 0.45f;
 			Lane.Kind = Edge.Kind;
 			Lane.Edge = EdgeIndex;
@@ -1151,7 +1177,7 @@ void UBCLaneGraphSubsystem::BuildParking()
 	for (int32 LaneIndex = 0; LaneIndex < Lanes.Num(); ++LaneIndex)
 	{
 		const FBCLane& Lane = Lanes[LaneIndex];
-		if (Lane.bTurn || Lane.Edge == INDEX_NONE || !Edges[Lane.Edge].bPavement || Edges[Lane.Edge].Width < 780.f)
+		if (Lane.bTurn || Lane.Edge == INDEX_NONE || !HasParking(Edges[Lane.Edge]))
 		{
 			continue;
 		}
@@ -1169,9 +1195,8 @@ void UBCLaneGraphSubsystem::BuildParking()
 			FVector Direction;
 			Lane.Path.Sample(Distance + BCAI::HashRange(Spot.Seed, 2, -600.f, 600.f), Position, Direction);
 			const FVector Right(-Direction.Y, Direction.X, 0.0);
-			// Nose in to the kerb on the wide main streets, as in the photographs; along it elsewhere.
-			const bool bAngled = Edges[Lane.Edge].Width >= 1300.f;
-			const double ToKerb = Edges[Lane.Edge].Width * 0.26 - (bAngled ? 230.0 : 95.0);
+			const bool bAngled = IsParkingAngled(Edges[Lane.Edge]);
+			const double ToKerb = Edges[Lane.Edge].Width * 0.5 - LaneOffset(Edges[Lane.Edge]) - (bAngled ? 230.0 : 95.0);
 			FRotator Rotation = Direction.Rotation();
 			Rotation.Yaw += bAngled ? 48.0 : BCAI::HashRange(Spot.Seed, 3, -2.5f, 2.5f);
 			Spot.Transform = FTransform(Rotation, Position + Right * ToKerb);

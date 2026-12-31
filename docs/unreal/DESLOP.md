@@ -66,6 +66,38 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Words: the bank job: Clyde says "Leave your gun in the car", which nobody can do | Not said any more. With a gun in the hand the task says "Put your gun away first: 1" | Go to Mr. Frye with the gun out | changed |
 | Words: the hint about the newspaper led to a button that isn't there | "press Esc, then choose More and Newspaper" | Read the hint in the morning | changed |
 | Words: the page of the characters promised a skill whose key is off | It says where to turn the key on | New game, any poster | changed |
+| Words: what the newspaper itself prints about Grapevine | Not gone through yet | | open |
+| The Ford at the start stood up the side street, and the second car across the middle of the crossing on Main Street, with the traffic waiting behind it | Both stand at the kerb of Main Street, the Ford 4.5 m from the player, the Packard on the other side | New game: look round | changed |
+| A key held for one second at 50 km/h turned the car right round; it hung on kerbs and in walls; the view looked at the door after getting in | It holds its lane, gets free, stands up again, the view turns to the road | 30 mph, hold D for a second, let go | changed |
+| Traffic on Main Street stopped behind every car at the kerb, waited 2.5 s and swung out, or drove up to 33 cm deep through it | The lane lies where there is room: 40 cm of air to the parked cars, 1.2 m between two that meet | Stand at the bank and watch three cars pass a parked one: none stops, none touches it | changed |
+| At night the lamps of a coming car went out about 60 m away; no real car of the traffic had any | Lamps stay on, and come on by themselves when a player takes the wheel in the dark (L turns them off) | At night look down Main Street until a car has passed you | changed |
+| A car had another colour as soon as it was 90 m away, and other dirt and another driver when it came near | Colour, dirt, driver and pace stay the same both ways | Follow one light-coloured car with the eyes from far to near and away again | changed |
+| When a car came near there were two for 0.4 s, one of them standing in the road; it coughed as if just started | One car, engine running | Look at a car coming from 80 m to 40 m | changed |
+| Cars near the player ran over passers-by who stood 17 to 60 m away, because these have no body yet | They stop for them, and for other cars further off | Watch somebody cross Main Street 40 m away before a car | changed |
+| Four cars in ten turned into Dooley Street, 50 m long, turned round on the spot and came back | Traffic goes through; nobody drives into a dead end | Stand at the corner of Dooley Street for two minutes | changed |
+| Cars appeared far down the street in plain sight, those at the kerb at 130 m | New ones only where nobody sees them within 260 m; those at the kerb are drawn from 260 m on | Walk along Main Street from one end and look ahead | changed |
+| The street filled up: each car that came near was replaced by a new one | Those near by count as well | Stand still for three minutes: about as many cars as at the start | changed |
+| A car stood in the road with its driver in it and never drove on ("breakdown") | Taken out | Nothing to see | changed |
+| Each car sounded its horn at somebody in the way only from afar, near by it was silent | Sounds the horn after 3 s, then every 7 to 14 s | Stand in front of a car | changed |
+| A driver pulled out of the car stood up and strolled off, and nobody turned round | Driver and people within about 11 m run, others look; one line says that the car is stolen | Press E at a car that has stopped for you | changed |
+| Got out beside a house and stood inside it | Out on the other side or behind the car | Park with the left side close to a wall and press E | changed |
+| A car one had left ran on, lamps and all, until its tank was empty | Switches itself off after a minute; W starts it again | Leave the Ford running, come back after a minute | changed |
+| A parked car could appear inside the car of a player or of a job | No car is parked where one stands | Take a parked car, bring it back to the same place after a walk | changed |
+| For a siren cars pulled over into the parked ones | Only where the kerb is free | Have the marshal come with his siren | changed |
+| Turning the key: silence, then a starter although the engine already ran, then more than a second of nothing while the car drove off | The engine catches and runs in the same moment, no gap. The starter before it needs one line in `BCVehicle.cpp` (`Out.bCranking`) | Get into the Ford, listen without touching anything | changed |
+| An idling car could hardly be heard on a laptop: nearly all of its sound lay below 150 Hz | Same loudness, more bark between 300 and 1500 Hz; the idle repeats after 8 s, not 3 | Stand beside a waiting car, laptop speakers, count to ten | changed, sounds must be made anew |
+| Main Street full of parked cars and the driving ones silent: the 14 nearest took all places, parked or not | Whoever makes a noise comes first; parked cars take no place | Stand between parked cars, let one drive by | changed |
+| Engines, tyres and horns probably came out dull and at half loudness, because the car's own body counted as a wall | The sound sits where the way to the ears leaves the car; one's own car is in the ears | Walk round a running car: no side is suddenly dull | changed, cause read from the code |
+| Two clunks for each gear, and the engine raced in between | One clunk; the engine falls for half a second, then pulls again | Hold W from standing to 40 mph | changed |
+| S at speed: the engine roared as if at full throttle | It goes down, and the tyres on the dirt are heard | At 30 mph hold S | changed |
+| A tap on the horn was nearly nothing: it swelled for a quarter of a second | There at once, gone at once | Tap the horn | changed |
+| A car driving past started its engine in passing | It just goes on | Watch cars come up the street from 80 m | changed |
+| Cars in the street jumped between two pitches at town speed | Three gears that do not hunt, gliding | Listen to a car from the corner to the other end | changed |
+| All waiting cars sounded like one car; pitch wobbled when one looked round | Each tuned a little differently; only real movement changes the pitch | Beside a running car, swing the view quickly | changed |
+| Driving into a wall at walking pace made no sound below about 12 mph | A soft blow | Roll into a wall at 5 to 8 mph | changed |
+| Bangs like shots from healthy cars every few times one let go of W | Only from a sick engine | Drive up and down, let go ten times | changed |
+| Every police car had its siren at full | The nearest in full, the next at half and a quarter, no more | Be chased by three cars | changed |
+| A wreck hissed for ever | Silent once it has burnt out | Stand beside a wreck | changed |
 | Words: the newspaper showed the papers of Joplin, Gibsland and Boise City too, and called Grapevine "Dallas" | One paper, the Dallas Dispatch. A robbery in Grapevine is printed as one in Grapevine. Five texts that claimed too much are plainer | Rob the bank, buy the paper the next day | changed |
 | Words: after the bank job the paper joked about a lunch | "Grapevine bank robbed": plain, nobody hurt | Buy the paper the day after the job | changed |
 | Words: a garage asked "Do you need gas?" and offered to check tires and oil, and neither exists | Both lines gone. Talk of Hamer starts only in 1934 | Speak to somebody at a garage | changed |

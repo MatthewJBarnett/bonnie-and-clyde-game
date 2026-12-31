@@ -343,24 +343,32 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		P.Arc(C, 34.f, 0.f, 360.f * (Hud.Revive > 0.f ? Hud.Revive : Hud.BleedOut), Hud.Revive > 0.f ? FLinearColor(0.85f, 0.78f, 0.55f) : FLinearColor(0.72f, 0.05f, 0.02f), 6.f);
 		++P.Layer;
 		P.Image(Brush(TEXT("i_down")), C - FVector2f(13.f, 13.f), FVector2f(26.f, 26.f), Cream);
-		P.Text(Hud.Revive > 0.f ? TEXT("Hold on, they have you.") : TEXT("You are hit. Somebody has to get you up."), C + FVector2f(0.f, 46.f), Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(Hud.Revive > 0.f ? TEXT("Somebody is helping you up.") : Hud.Crew.Num() > 1 ? TEXT("You are badly hurt. A friend can help you up before the ring is empty.") : TEXT("You are badly hurt."), C + FVector2f(0.f, 46.f), Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 		if (Hud.Revive <= 0.f)
 		{
 			const FString Key = Owner->GetKeyLabel(BCInput::Interact);
-			P.Text(FString::Printf(TEXT("Hold %s to give up"), *Key), C + FVector2f(0.f, 76.f), Font(EFace::Text, 13.f), Cream, 0.5f, true);
+			P.Text(FString::Printf(TEXT("Hold [%s] to give up. You wake up at the nearest doctor, and it costs you some money."), *Key), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
 		}
+	}
+	else if (Hud.Condition == EBCCondition::Dead)
+	{
+		P.Text(TEXT("You died. A doctor nearby will patch you up."), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
+	}
+	else if (Owner->GetPage() == EBCUIPage::Choice)
+	{
+		// The question on the screen says where they are and what they can do.
 	}
 	else if (Hud.Custody == EBCCustody::Held)
 	{
-		P.Text(TEXT("In handcuffs. A friend can still pull you loose."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(Hud.Crew.Num() > 1 ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs and on your way to jail."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Custody == EBCCustody::Jailed)
 	{
-		P.Text(TEXT("In the cells."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("You are in jail. Press [%s] and choose Answer the question to see what you can do."), *Owner->GetKeyLabel(BCInput::Menu)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	else if (Hud.bBeingHeld)
 	{
-		P.Text(TEXT("Somebody has hold of you. Strike to break free."), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("Somebody is holding you. Press [%s] to hit them and break free."), *Owner->GetKeyLabel(BCInput::Melee)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
 	}
 }
 
@@ -463,7 +471,7 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 	float Y = Hud.Heat > 0.05f ? 74.f : 34.f;
 	if (Hud.Hunter >= 3)
 	{
-		static const TCHAR* Lines[] = { TEXT("Hamer is on the road"), TEXT("Hamer is near"), TEXT("Hamer is waiting for you") };
+		static const TCHAR* Lines[] = { TEXT("Frank Hamer is hunting you"), TEXT("Frank Hamer is near"), TEXT("Frank Hamer is waiting for you") };
 		P.Text(Lines[FMath::Clamp(Hud.Hunter - 3, 0, 2)], FVector2f(X, Y), Font(EFace::Bold, 13.f), FLinearColor(0.92f, 0.40f, 0.16f), 1.f, true);
 		Y += 24.f;
 	}
@@ -500,8 +508,8 @@ void SBCInstruments::PaintCrew(FBCPainter& P, const FVector2f& Size) const
 		P.Image(Brush(TEXT("i_partner")), At + FVector2f(-1.f, -1.f), FVector2f(22.f, 22.f), Ink);
 		P.Image(Brush(Member.Condition == EBCCondition::Down ? TEXT("i_down") : TEXT("i_partner")), At + FVector2f(1.f, 1.f), FVector2f(18.f, 18.f), Colour);
 		P.Text(FString::FromInt(Member.Slot + 1), At + FVector2f(10.f, 1.f), Font(EFace::Bold, 9.f), Cream, 0.5f, true);
-		const FString State = Member.bAway ? FString::Printf(TEXT("  lost the line, %s"), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString::Printf(TEXT("  is down, %d%%"), FMath::RoundToInt32(Member.BleedOut * 100.f))
-			: Member.Custody == EBCCustody::Held ? FString(TEXT("  is being arrested")) : Member.Custody == EBCCustody::Jailed ? FString(TEXT("  is in jail")) : Member.bWeakLine ? FString(TEXT("  weak line")) : FString();
+		const FString State = Member.bAway ? FString::Printf(TEXT("  lost the connection, %s"), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString::Printf(TEXT("  needs help, %d%%"), FMath::RoundToInt32(Member.BleedOut * 100.f))
+			: Member.Custody == EBCCustody::Held ? FString(TEXT("  is being arrested")) : Member.Custody == EBCCustody::Jailed ? FString(TEXT("  is in jail")) : Member.bWeakLine ? FString(TEXT("  bad connection")) : FString();
 		const float Width = P.Text(Member.Name + State, At + FVector2f(28.f, 0.f), Font(EFace::Bold, 12.f), Member.bAway ? FLinearColor(0.6f, 0.58f, 0.52f) : Cream, 0.f, true);
 		if (Member.bTalking)
 		{
@@ -585,7 +593,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 			++P.Layer;
 		}
 		const FLinearColor Colour = !Prompt.bEnabled ? FLinearColor(0.55f, 0.52f, 0.46f) : Prompt.bCrime ? FLinearColor(0.95f, 0.36f, 0.20f) : Cream;
-		const float Width = P.Text(Prompt.bHold && Prompt.Progress < 0.f ? Prompt.Text + TEXT(" (hold)") : Prompt.Text, Place + FVector2f(X, 5.f), Font(EFace::Bold, 15.f), Colour, 0.f, true);
+		const float Width = P.Text(Prompt.Text + (Prompt.bCrime ? TEXT(" (crime)") : TEXT("")) + (Prompt.bHold && Prompt.Progress < 0.f ? TEXT(" (hold)") : TEXT("")), Place + FVector2f(X, 5.f), Font(EFace::Bold, 15.f), Colour, 0.f, true);
 		P.Text(Prompt.Detail, Place + FVector2f(X + Width + 10.f, 8.f), Font(EFace::Text, 12.f), Colour, 0.f, true);
 	}
 }
@@ -703,6 +711,13 @@ void SBCInstruments::PaintWheel(FBCPainter& P, const FVector2f& Size) const
 		P.Paragraph(BCWeapons::Name(Chosen[FMath::Clamp(Hud.WheelItem[Hud.WheelPlace], 0, Chosen.Num() - 1)].Weapon), C + FVector2f(-90.f, -26.f), 180.f, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	P.Text(Money(Hud.Money), C + FVector2f(0.f, 40.f), Font(EFace::Head, 17.f), FLinearColor(0.88f, 0.70f, 0.32f), 0.5f, true);
+	const bool bPress = Owner->GetSetting(TEXT("input.wheel_toggle"), 0.f) > 0.5f;
+	const FString How = FString::Printf(TEXT("%s to choose, then %s [%s]."), Owner->IsGamepad() ? TEXT("Move the right stick") : TEXT("Move the mouse"), bPress ? TEXT("press") : TEXT("let go of"), *Owner->GetKeyLabel(BCInput::WeaponWheel));
+	P.Text(How, C + FVector2f(0.f, R + 18.f), Font(EFace::Bold, 15.f), Cream, 0.5f, true);
+	if (Chosen.Num() > 1)
+	{
+		P.Text(FString::Printf(TEXT("%d weapons share this place. %s shows the next one."), Chosen.Num(), Owner->IsGamepad() ? TEXT("The cross of keys, left or right,") : TEXT("The mouse wheel")), C + FVector2f(0.f, R + 42.f), Font(EFace::Text, 14.f), Cream, 0.5f, true);
+	}
 }
 
 // ---------------------------------------------------------------- words

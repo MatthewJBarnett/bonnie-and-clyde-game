@@ -12,6 +12,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
+#include "Interfaces/BCAudioInterface.h"
 
 namespace
 {
@@ -286,6 +287,16 @@ void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 			const float Now = Kind + 0.25f * FMath::PerlinNoise1D(Clock * 0.13f + Habit.Phase * 31.f) + (Glance == EBCNPCGlance::Person ? 0.12f : 0.f);
 			Goal[LifeSmile] = FMath::Max(0.f, Now) * 0.7f;
 			Goal[LifeFrown] = FMath::Max(0.f, -Now) * 0.55f;
+		}
+		if (Mouth.IsSpeaking())
+		{
+			// How loud the recording is now; negative when there is none, and the letters decide alone.
+			const UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(Me.GetWorld());
+			const float Loud = Audio ? Audio->GetVoiceLevel(&Me) : -1.f;
+			if (Loud >= 0.f)
+			{
+				Mouth.SetLevel(Loud);
+			}
 		}
 		if (Mouth.Tick(DeltaSeconds, Habit.Phase))
 		{

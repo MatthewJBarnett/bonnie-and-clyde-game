@@ -50,6 +50,8 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 "Nine policemen" is right: Moore, Davis, Harryman, McGinnis, Humphrey, Crowson, Wheeler, Murphy, Campbell. "Thirteen" is the number usually given. The game shows eleven of them, and Crowder in prison. The missing one is Howard Hall, a grocery clerk killed at Sherman, Texas, on 11 October 1932. It was put down to Clyde, but local historians say that he was not there ([Sher]). Say "believed to have killed thirteen people", as the radio already does.
 
 ## 2. The people
+A sentence without a link here is from general knowledge of the literature and was not looked up today: heights, manners, prison terms, birth dates.
+
 **Clyde Barrow** (24 March 1910 in the family Bible, 1909 in most reference books [WT-B], [PH]). Small, vain about cars and clothes, loyal to his family, bungling as a robber. He was beaten and raped at Eastham, and hated the prison more than he wanted money. Quick to shoot when cornered ([Spok], [NPR]). The game has all of that except the last. He is sorry every time, and only once is he plainly the killer. **Let him fire at Stringtown.** Ages now follow 1910 everywhere in the story. As a playable character he is right: brown hair and eyes, short, limping. He limps correctly from 1932, but should not in January 1930.
 
 **Bonnie Parker** (1 October 1910). Clever, funny, a good pupil, wrote verse, was married to Roy Thornton to the end. Under five feet tall, reddish blonde. W.D. Jones never saw her shoot at anybody; others were less sure. She smoked cigarettes, not cigars. The game shows her fairly and makes the cigar a joke. She also drank a good deal, which is missing. Before April 1933 almost nobody knew her face, so in `st_08`, `st_10` and `st_11` her fame comes half a year early.
@@ -93,7 +95,7 @@ Historical adviser, 31 December 2026. The owner's wish: "historically realistic 
 **The victims.** Every one has a name, a job and a family, and no scene cheers. That is the best thing in the game. Keep it.
 
 ### Where the ten could be
-For the free game. A player may be anybody at any date, but no text should call it history.
+The owner has decided that all ten can be played at any date, and that stays. This list is only so that no text calls it history.
 | | Not possible |
 |---|---|
 | Clyde | in jail or prison from March 1930 to 2 Feb 1932, except for one week |

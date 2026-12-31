@@ -27,6 +27,11 @@
 
 namespace
 {
+	/** cm/s of the walk of the crowd at rate 1, and the rates of its variants. The same numbers as WALK_RATES in Content/Python/bc/ai.py. */
+	constexpr float BCCrowdStep = 150.f;
+	constexpr float BCCrowdWalks[] = { 0.8f, 0.87f, 0.94f, 1.01f };
+	static_assert(UE_ARRAY_COUNT(BCCrowdWalks) == BCCrowdVariants, "One rate for each variant");
+
 	constexpr double GridSize = 2000.0;
 
 	FIntPoint GridCell(const FVector& Position)
@@ -240,7 +245,8 @@ void UBCCrowdSubsystem::AddResidents(int32 Town, int32 Count)
 		Resident.Look = PickLook(Resident.Seed, Town, BCAI::Hash01(Resident.Seed, 5) < 0.45f);
 		Resident.Period = BCAI::HashRange(Resident.Seed, 6, 190.f, 400.f);
 		Resident.Phase = BCAI::Hash01(Resident.Seed, 7) * Resident.Period;
-		Resident.WalkSpeed = BCAI::HashRange(Resident.Seed, 8, 118.f, 152.f);
+		// As fast as one of the four walks of the crowd carries somebody of this height, or the feet would slide.
+		Resident.WalkSpeed = BCCrowdStep * BCCrowdWalks[BCAI::Hash(Resident.Seed, 8) % BCCrowdVariants] * BCAI::HashRange(Resident.Seed, 41, 0.95f, 1.05f);
 
 		// Every fourth person walks with the one before, on the same trips.
 		const int32 Before = Residents.Num() - 1;
@@ -1219,7 +1225,17 @@ void UBCCrowdSubsystem::UpdateVisuals(float DeltaTime)
 
 		const FBCResident& Resident = Residents[Person];
 		const float Height = BCAI::HashRange(Resident.Seed, 41, 0.95f, 1.05f);
-		const int32 Animation = Sample.Clip * BCCrowdVariants + Person % BCCrowdVariants;
+		int32 Variant = Person % BCCrowdVariants;
+		if (Sample.Clip == static_cast<int32>(EBCCrowdClip::Walk))
+		{
+			// The walk that fits: friends have the speed of the one they walk with, but legs of their own.
+			const float Rate = Resident.WalkSpeed / (BCCrowdStep * Height);
+			for (int32 Other = 0; Other < BCCrowdVariants; ++Other)
+			{
+				Variant = FMath::Abs(BCCrowdWalks[Other] - Rate) < FMath::Abs(BCCrowdWalks[Variant] - Rate) ? Other : Variant;
+			}
+		}
+		const int32 Animation = Sample.Clip * BCCrowdVariants + Variant;
 		if (Instance.Batch == INDEX_NONE)
 		{
 			// A new kind of clothes is a set of components: one in a frame, so that a street fills over some frames and not in one long one.

@@ -57,6 +57,8 @@ CLIPS = {
 # EBCCrowdClip, in order, with the play rate. Each is entered VARIANTS times at different moments (BCCrowdVariants).
 CROWD = [('idle', 1.0), ('walk', 1.0), ('run', 1.15), ('talk', 1.0), ('look', 1.0)]
 VARIANTS = 4
+# Play rates of the variants of the walk. BCCrowdSubsystem.cpp has the same numbers (BCCrowdWalks) and gives everybody the speed that goes with one of them.
+WALK_RATES = [0.80, 0.87, 0.94, 1.01]
 # Pieces that nobody can see on somebody in the street.
 SKIP_PIECE = re.compile(r'(teeth|tongue|lash|eyelash|tear)')
 
@@ -251,11 +253,11 @@ def crowd_bank(mesh, clips):
     try:
         bank = create('AB_' + name, folder, unreal.AnimBank)
         entries = []
-        for sequence, rate in wanted:
+        for (sequence, rate), (clip, _) in zip(wanted, CROWD):
             length = sequence.get_play_length() if hasattr(sequence, 'get_play_length') else unreal.AnimationLibrary.get_sequence_length(sequence)
             for variant in range(VARIANTS):
                 entry = unreal.AnimBankSequence()
-                set_props(entry, sequence=sequence, looping=True, auto_start=True, position=float(length * variant / VARIANTS), play_rate=rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
+                set_props(entry, sequence=sequence, looping=True, auto_start=True, position=float(length * variant / VARIANTS), play_rate=WALK_RATES[variant] if clip == 'walk' else rate * (0.97 + 0.02 * variant), bounds_scale=1.2)
                 entries.append(entry)
         bank.set_editor_property('asset', mesh)
         bank.set_editor_property('sequences', entries)

@@ -1793,7 +1793,7 @@ void UBCUISubsystem::GatherPrompt()
 			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
 			{
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = FString::Printf(TEXT("%s, or %d other things"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
+				More.Text = FString::Printf(TEXT("%s, or something else (%d more)"), *Seen.Options[0].Label.ToString(), Seen.Options.Num() - 1);
 				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
 			}
 			else if (bList)
@@ -1805,7 +1805,7 @@ void UBCUISubsystem::GatherPrompt()
 				Prompt.bHold = Leading.Hold > 0.f;
 				Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
 				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = Seen.Options.Num() == 2 ? Seen.Options[1].Label.ToString() : FString::Printf(TEXT("%d other things"), Seen.Options.Num() - 1);
+				More.Text = FString::Printf(TEXT("Something else (%d more)"), Seen.Options.Num() - 1);
 				More.bHold = Leading.Hold <= 0.f;
 			}
 			else

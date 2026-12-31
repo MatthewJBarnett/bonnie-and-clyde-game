@@ -1933,7 +1933,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	const bool bEmpty = (Place.Use == TEXT("office") || Place.Use == TEXT("barber") || Place.Use == TEXT("shoes")) && BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 	if (Trade && !bEmpty && !bRobbed && IsBusinessMark(Mark, Place) && IsPlaceOpen(Place))
 	{
-		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Buy"), 0.f, -8);
+		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Shop"), 0.f, -8);
 		Shop.Range = 200.f;
 		Shop.Refusal = HoldsGun(By) ? FText::FromString(TEXT("Put your gun away first")) : FText::GetEmpty();
 	}
@@ -2127,7 +2127,7 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		const FBCTrade* Trade = Place && !bEmpty && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{
-			FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Buy"), 0.f, -8);
+			FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Sell") : TEXT("Shop"), 0.f, -8);
 			Shop.Range = 260.f;
 			Shop.Refusal = HoldsGun(By) ? FText::FromString(TEXT("Put your gun away first")) : FText::GetEmpty();
 		}

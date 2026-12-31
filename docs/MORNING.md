@@ -1,36 +1,40 @@
 # Good morning
-December 31, 2026, for both of you. Written at 4 a.m. in Hawaii. *(open)*: not known yet.
+December 31, 2026, for both of you. Written at 7:30 a.m. in Hawaii. *(open)*: not known yet.
 
-**The first version is ready.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (13 GB). **Always open it with a double-click.** Started in another way, it crashed at once in 2 of about 8 tries, and we are still looking for the cause.
+**The second version is ready and has replaced the first.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (14 GB). **Always open it with a double-click.** Opened like that, it didn't crash in any test. The first version sometimes crashed at once when it was started in another way, and we don't know yet whether this one does.
 
 **For the other Mac:** pass the app on. The steps are at the end of this page. *(open: nobody has tried that yet. "Get the game", which downloads and builds it there, is a second way, but it isn't ready.)*
 
-**It has faults, and a better version is being made.** If you want to try this one, play for [ten minutes](unreal/FIVE-MINUTES.md), but leave out numbers 1, 7 and 8: they are for a later version. In number 5 you still have to pick up the wallet with E.
+**It still has faults, and a third version is being made.** If you want to try this one, play for [ten minutes](unreal/FIVE-MINUTES.md), but leave out numbers 1 and 8: they are for the third version.
 
 **So far only a test has played it. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 
 ![Main Street with the new HUD](unreal/shots/hands_1/hud_new_street.jpg)
 
 ## What works in the test
-- **The bank job**, from its first step to its last, twice in a row: talk to Knuckles, rob the bank, get to the car, lose the police, go back to Knuckles.
-- **Seven minutes of a real game** with robbing, shooting, stealing a car and an arrest, without a crash. The game saved itself seven times, and the saved game opens.
-- **The HUD** is there and calm: a map, a compass, one short goal, one button, and your gun and its bullets.
-- **Shooting:** one shot, and they fall.
-- **Driving at people:** they get hit.
+All of this was tried in the app itself.
+- **The bank job**, from its first step to its last, five times out of five.
+- **Robbing the store:** you aim, and three seconds later you have the money.
 - **Robbing people:** they put their hands up and drop their wallet.
-- **Dying:** you soon stand in front of the doctor's. There is no jail you can't leave.
-
-![Somebody has just been shot](unreal/shots/hands_1/app1_shoot.jpg)
+- **Shooting:** one shot, and they fall.
+- **Driving at people:** 23 of 24 were hit, also those who ran away. In the tests before, nobody was thrown further than 20 meters.
+- **Taking a car** from its driver.
+- **Being arrested:** you put your hands up, and an officer handcuffs you within 20 seconds.
+- **Dying:** you soon stand in front of the doctor's.
+- **Saving:** the game saves itself about once a minute, and your money is right after loading.
+- **The HUD:** a map, a compass, one short goal, and your gun and its bullets.
 
 ## What is wrong with it
-- **People hit by a fast car fly much too far**, up to 60 meters.
-- **When you put your hands up, nobody comes to arrest you.** After a while you are simply moved.
-- **It shows about 42 pictures a second**, so it may not feel quite smooth.
-- **The old intro is still in it**, and there is no second job after the bank.
-- **You can see faults:** skirts torn into stripes, dark faces, and once a car on a porch after loading.
+- **Saying hello can go wrong.** Somebody in the street may answer as if you were a burglar: "Who's there? Stop right there!" Then the screen says "Get away", though you did nothing.
+- **If you talk to the same person again, there may be no answer**, although the button says "Talk".
+- **The page of the store is headed "grapevine_store"** instead of "Grapevine General Store".
+- **The old intro and the old faces are still in it**, and there is no second job after the bank.
+- **If you hold the right mouse button while a page closes, you don't aim.** Let go and press it again.
+- **After loading, a car may stand in another place.**
+- **It may not feel quite smooth.** The first version showed about 42 pictures a second. *(open: this one is being measured.)*
 - **Nobody has listened yet** to the voices, the cars and the music.
 
-The next versions are meant to repair most of this.
+The third version is meant to repair most of this.
 
 ## What you have to decide, after playing
 1. **Go on, make it smaller, or stop?** We propose to go on if walking, shooting, driving and the bank feel right. If two of them don't, we would keep only the town and the bank.
@@ -43,7 +47,7 @@ To play together from two houses, see [these steps](unreal/online.md). Nobody ha
 
 The other Mac doesn't need Unreal and has nothing to import. It needs an Apple chip, about 30 GB of free space and probably macOS 14.5 or newer.
 
-1. On the Mac that has the app, right-click **Play Bonnie and Clyde** in the Finder and choose **Compress**. The zip will be about 12 to 14 GB.
+1. On the Mac that has the app, right-click **Play Bonnie and Clyde** in the Finder and choose **Compress**. The zip will be about 13 to 15 GB.
 2. **If you are in the same room, use AirDrop.** Turn on Wi-Fi and Bluetooth on both Macs. If they don't see each other, choose "Everyone for 10 Minutes" under AirDrop in the Finder. It should take about 5 to 10 minutes.
 3. On the other Mac, close the old game. Double-click the zip, drag the app into Applications and open it. macOS will say that Apple could not verify it. Click **Done**, not Move to Trash.
 4. Open System Settings, **Privacy & Security**, scroll down, click **Open Anyway** and confirm. You only do this once. The first start takes a few minutes longer.
@@ -56,23 +60,24 @@ If macOS says that the app **is damaged**, it broke on the way. Please send the 
 ---
 
 ## DRAFT for the third version. It isn't valid until this line is gone
-*(Written at 5:15 a.m. in Hawaii. Nobody has compiled or started this version yet. Every sentence marked (check) has to be proven in the running game, or it goes.)*
+*(Written at 7:30 a.m. in Hawaii. An earlier state of it compiles, the last one hasn't been compiled yet, and nobody has started it. Every sentence marked (check) has to be proven in the running game, or it goes.)*
 
-**There is a newer version.** It is called **Play Bonnie and Clyde**, like the first one. *(open: where it lies, its size, the hour it was made.)* Close the old one and put the new one in its place. Then start a **new game** and play for [ten minutes](unreal/FIVE-MINUTES.md).
+**There is a newer version.** It is called **Play Bonnie and Clyde**, like the one before. *(open: where it lies, its size, the hour it was made.)* Close the old one and put the new one in its place. Then start a **new game** and play for [ten minutes](unreal/FIVE-MINUTES.md).
 
-### What is new against the first version
+### What is new against the second version
 - **A new, short intro:** the street, your two people at their Ford, and Knuckles Doyle. *(check)*
 - **A second job after the bank**, for the reporter Opal Reeves. You photograph the men at the bank and take her the picture. *(check)*
-- **When you put your hands up, an officer comes and arrests you.** Soon you are back in the street with a little less money. *(check)*
+- **People answer when you talk to them**, also the second time, and nobody takes you for a burglar. *(check)*
+- **Nobody talks into the talk of a job.** *(check)*
+- **An officer who arrests you takes you by the arm** and handcuffs you. *(check)*
 - **Robbed people throw their wallet to the ground.** Walk over it, and the money is yours. *(check)*
-- **People hit by a car don't fly so far.** *(check: how far?)*
-- **People answer when you talk to them**, and nobody talks into the talk of a job. *(check)*
-- **Better clothes and faces:** skirts and coats don't tear, and faces aren't dark. *(check, with pictures)*
-- **The sky is whole**, and no car stands on a porch after loading. *(check)*
+- **Better clothes and faces.** *(check, with pictures)*
+- **Every store has its proper name.** *(check)*
+- **After loading, your car stands where you left it.** *(check)*
 
 ### What may still be wrong
-- *(open: pictures a second. The first version showed about 42.)*
+- *(open: pictures a second.)*
 - *(open: what the tests of this version find.)*
 - Nobody has listened to the voices, the cars and the music yet. *(check)*
 
-**If this version isn't ready or fails its tests, the first one stays**, and everything above this draft stays true.
+**If this version isn't ready or fails its tests, the second one stays**, and everything above this draft stays true.

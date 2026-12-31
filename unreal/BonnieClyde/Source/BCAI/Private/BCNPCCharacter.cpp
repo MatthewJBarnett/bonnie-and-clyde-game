@@ -37,6 +37,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
@@ -1795,7 +1796,21 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 		{
 			Asker->TurnTowards(GetActorLocation());
 		}
+		const FString Before = Speech.Line;
+		const auto Serial = Speech.Serial;
 		Brain->OnTalkedTo(By);
+		// Not over a page with choices, such as "Treat me".
+		const IBCLifePlayerInterface* Pages = IBCLifePlayerInterface::Get(Player);
+		const UBCMindSubsystem* Others = GetWorld()->GetSubsystem<UBCMindSubsystem>();
+		const bool bPage = (Pages && !Pages->GetTalk().Resident.IsNone()) || (Others && Player && Others->GetTalkPartner(Player->CastId) == this);
+		if (!bPage && (Speech.Serial == Serial || Speech.Line == Before))
+		{
+			// The button promises an answer, and the same sentence twice is none.
+			TArray<FString> Short = { TEXT("I have to get back to work. Goodbye."), TEXT("Goodbye. Take care of yourself."), TEXT("I can't stand here talking all day.") };
+			Short.Remove(Before);
+			AnswerTo(By);
+			SayOneOf(Short, false, true);
+		}
 		return true;
 	}
 	if (Action == TEXT("rob") || Action == TEXT("loot"))

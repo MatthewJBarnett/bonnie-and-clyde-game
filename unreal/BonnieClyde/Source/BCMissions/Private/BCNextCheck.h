@@ -218,6 +218,8 @@ private:
 	FString TalkLine;
 	FString TalkFaults;
 	TWeakObjectPtr<APawn> Talker;
+	/** Those who had no talk to offer, like somebody who sells. */
+	TArray<TWeakObjectPtr<APawn>> TalkTried;
 	/** Step sound. */
 	int32 SoundPart = 0;
 	int32 SoundLines = 0;

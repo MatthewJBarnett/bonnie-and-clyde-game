@@ -1,16 +1,16 @@
 # What people said who played
 The most important page of this project. A point is closed only when a person has played it again and says so; "the test passes" does not close it.
 
-**The states on 31 December, 15:15 UTC**, against the third state (`next-app-3` = `96ad48762`) and the reports of the other Mac up to 14:54 UTC. Every point has exactly one of four words:
+**The states on 31 December, 17:30 UTC**, against the third state (`next-app-3` = `3ee0134472`) and the reports of the other Mac up to 17:20 UTC. Every point has exactly one of four words:
 
 | Word | Meaning | Points 1 to 79 | E1 to E30 |
 |---|---|---|---|
-| **seen** | Proven in the running game. The check or the picture is named | 16 | 2 |
-| **compiled** | In a state that compiles (`next-app-1` or `next-app-2`), but nobody has looked | 51 | 22 |
-| **written** | Only in the third state, which has not been compiled anywhere | 3 | 0 |
-| **open** | Not solved, or only a person can say | 9 | 0 |
+| **seen** | Proven in the running game. The check or the picture is named | 22 | 3 |
+| **compiled** | In a state that compiles (the second app, or the third state up to `829a2e73`), but nobody has looked | 45 | 21 |
+| **written** | Only in the last commits of the third state, not compiled anywhere | 1 | 0 |
+| **open** | Not solved, or only a person can say | 11 | 0 |
 
-**"Seen" is not "closed".** Everything seen was seen in the first app or before it, by a test that presses the real keys or in a picture. The later states have not been checked yet, so each of these points has to be looked at again there. No person has played any of them. Pictures: `docs/unreal/shots/hands_1` on `main`.
+**"Seen" is not "closed".** "Second app, 17:20" means `next-app-2` with two patches, tried in the app itself by a test that presses the real keys. The points without that were seen in an older state. The third state hasn't been checked yet, so there each of them has to be looked at again. No person has played any of them. Pictures: `docs/unreal/shots/hands_1` and `hands_2` on `main`.
 
 ### Look at these ten first when the third state runs
 | | Points | What to do | It is right when |
@@ -31,13 +31,13 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 
 | | In their words | Who | State |
 |---|---|---|---|
-| 1 | "I didn't see a HUD. I had no idea how much ammo I had, what the controls were." | interface | **seen**: `hud`, 11:38, and the pictures of the first app: map, compass, health, money, gun with its bullets, one goal |
+| 1 | "I didn't see a HUD. I had no idea how much ammo I had, what the controls were." | interface | **seen**: `hud`, second app, 17:20 (`hands_2/app2_hud.jpg`): map, compass, health, money, gun with its bullets, one goal |
 | 2 | "It felt like I didn't know what was happening." | interface | **open**: only a person can say |
 | 3 | "It felt laggy, but maybe that was because I was loading multiple games at once." | speed | **open**: measured: 42 pictures a second at noon in Main Street (`choose.sh`, 13:10). 60 are wanted |
-| 4 | "When I tried running my car into someone, they suddenly moved out of the way and then one person clipped through my car." | movement | **compiled**: standing people are hit, 18 of 18 (`runover`, 13:10). What you met, people of the crowd and people who run away, is not proven: the second state has a test for it |
-| 5 | "When I shot someone, nothing happened." | shooting | **seen**: `shoot` in the first app, 13:44: one shot, and they fall (`app1_shoot.jpg`) |
-| 6 | "When I died, I think I went to a jail but I couldn't move" | law | **seen**: `shot`, 13:10: in front of the doctor's after 9 s, and one can walk. For being arrested see 77 |
-| 7 | "and then I had a dialogue tree that was impossible to get past and I couldn't do anything." | law | **seen**: `arrest`, 11:38, and `cell`, 11:10: out of it by oneself, and one walks in the street. The third state changes the arrest again |
+| 4 | "When I tried running my car into someone, they suddenly moved out of the way and then one person clipped through my car." | movement | **seen**: `runover`, second app, 17:20: 23 of 24 hit, twice, and all who ran away. The one who was missed is always of the crowd at 40 km/h |
+| 5 | "When I shot someone, nothing happened." | shooting | **seen**: `shoot`, second app, 17:20, twice: one shot, and they fall |
+| 6 | "When I died, I think I went to a jail but I couldn't move" | law | **seen**: `shot`, second app, 17:20: in front of the doctor's, and one can walk. For being arrested see 77 |
+| 7 | "and then I had a dialogue tree that was impossible to get past and I couldn't do anything." | law | **seen**: `arrest`, second app, 17:20: handcuffs, and one is free again by oneself. The third state changes the arrest again |
 | 8 | "Lots more than this was broken. The whole game definitely felt janky in practically every place." | all | **open**: only a person can say |
 | 9 | "Some cars rendered partly as single-color low polygon objects" | look | **compiled**: a car is hidden until it is whole |
 | 10 | "a guy randomly popped into existence in my view at one point" | world | **compiled**: one rule for appearing, `BCSight.h`. To check: `BC.Sight.Watch 180` |
@@ -47,8 +47,8 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 14 | "I have no idea how the hotwiring is supposed to work"; "I think you should remove the hotwiring mechanic and make it much easier to hotwire cars" | driving | **compiled**: no wires any more: the engine starts by itself in 3 seconds. The test only took a car with a driver in it (`jack`) |
 | 15 | "I shot someone up close and it still did nothing. The functionality for shooting is pretty bad" | shooting | **seen**: `ShootEveryone`, 11:20: every shot hits from 1 to 50 m, also from the hip |
 | 16 | "there's no aiming dot" | shooting, interface | **seen**: a small cross while aiming (`app1_mug.jpg`, `app1_shoot.jpg`) |
-| 17 | "There's no minimap or compass?" | interface | **seen**: `hud`, 11:38 (`hud_new_street.jpg`) |
-| 18 | "There's a black screen when you scroll inside certain menus" | interface | **compiled**: the test turns the wheel in ten pages, but it stopped at the second, the map, through a fault of the test |
+| 17 | "There's no minimap or compass?" | interface | **seen**: `hud`, second app, 17:20 (`hands_2/app2_hud.jpg`) |
+| 18 | "There's a black screen when you scroll inside certain menus" | interface | **seen**: `hud`, second app, 17:20: the wheel turns in ten pages, and the paper of each stays |
 | 19 | "I didn't hear the dialogue" | sound | **compiled**: 3,239 voices are in the first app. Nobody has listened yet |
 | 20 | "It was super dark in one place when I entered the building?" | world, look | **compiled**: by the data no room is without light at noon |
 | 21 | "Delete is not a button on Macs yet the controls say that you should use delete for certain things. In general, the controls should be more straightforward" | controls | **compiled**: E for everything around you, Esc is always back, about fifteen keys, no Delete |
@@ -57,16 +57,16 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 24 | "some benches are sitting the wrong way" | world | **compiled**: 161 benches turned |
 | 25 | "It changed from full daylight to half daylight almost instantly" | light | **compiled**: the cause is not certain: a day takes 35 minutes now, and dusk comes slowly |
 | 26 | "It's not clear what's enterable and what isn't enterable" | world, interface | **seen**: `street_door.jpg`: a door says its name and has its button. Whether that is so at every door was not tried |
-| 27 | "Doors should have interact buttons so you know what's interactable and what isn't. Look up the controls for GTA-6 for inspiration [...] the controls on everything in this entire game are nonobvious, such as how to talk to people. I have no idea how to do that, and there's no HUD. [...] It's very difficult to do anything right now" | controls | **compiled**: the button at a door was seen (26). Talking to a passer-by failed in the first app (`talk`), the mending is in the second state |
+| 27 | "Doors should have interact buttons so you know what's interactable and what isn't. Look up the controls for GTA-6 for inspiration [...] the controls on everything in this entire game are nonobvious, such as how to talk to people. I have no idea how to do that, and there's no HUD. [...] It's very difficult to do anything right now" | controls | **open**: the button at a door was seen (26). Talking has two faults in the second app (`talk`, 17:20): a passer-by may answer like a victim of a burglary, and a second "Talk" may stay without an answer. Both are being mended for the third state |
 | 28 | "The text should be more clearly drawn on the screen, and in some cases bigger" | interface | **compiled**: larger letters on a dark plate, to be judged on a Retina screen |
-| 29 | "It's not clear what you're supposed to do. There's like a hundred missions but I have no idea how to find them or how to do them. These things should be much clearer." | jobs | **seen**: `bank`, 29 of 29, twice in the first app: every step has its mark, and it leads there. Whether somebody new understands it only you can say |
+| 29 | "It's not clear what you're supposed to do. There's like a hundred missions but I have no idea how to find them or how to do them. These things should be much clearer." | jobs | **seen**: `bank`, second app, 17:20: 5 of 5 to the end. Every step has its mark. Whether somebody new understands it only you can say |
 | 30 | "There doesn't seem to be car noises?" | sound | **compiled**: engines are plain loops now, and louder. Nobody has listened yet |
 | 31 | "I don't like how the rendering often makes it so that some things like lighting or people or objects just pop up or pop into view suddenly or change suddenly" | look, world, speed | **compiled**: part of it: distances for grass, small things and lamps. To check: `BC.Look.Jumps` |
 | 32 | "You can't jump over the barbed wire?" (seen by contributor 2) | movement | **compiled**: over the fence in about a second |
-| 33 | "I think all the dialogue is broken, not just when I died and went to jail" | talking | **compiled**: the talks of the bank job work (`bank`). `talk` failed in the first app: a passer-by gave no answer, and two spoke at once. The mending is in the second state |
+| 33 | "I think all the dialogue is broken, not just when I died and went to jail" | talking | **open**: the talks of the bank job work (`bank`). For the two faults with people in the street see 27 |
 | 34 | "There's a kick-it-in button but my brother said it didn't do anything when he tried it" | doors | **compiled**: one or two kicks, each one heard, and no button where it can't work |
 | 35 | "Mission markers for the main story and side missions need to be clearly delineated and how to do them or where they're located and what they are" | jobs | **compiled**: the marks on the map were seen (`hud_new_map.jpg`), the card that says how to do a job was not |
-| 36 | "My brother said waypoints can be displayed kind of like Skyrim style" | jobs, interface | **seen**: `hud` and `bank`: compass, both maps and the mark in the street name the same place. For the route see 70 |
+| 36 | "My brother said waypoints can be displayed kind of like Skyrim style" | jobs, interface | **seen**: `hud` and `bank`, second app, 17:20: compass, both maps and the mark in the street name the same place. For the route see 70 |
 | 37 | "The menu screen has a bunch of button that go off the bottom of the screen that aren't visible initially but you can click them?" | interface | **compiled**: seven lines, the rest under More; the fit was only calculated |
 | 38 | "The saxaphone and dice minigames make no sense as a thing that just appears on the main menu. I'm not saying they shouldn't be in the game at all but wth are they doing in the main menu when you press escape? Why do you even have a saxaphone on you"; "\"Write a poem\" and \"go fishing\" should also not be in the direct main menu" | interface | **compiled**: all four are gone from the menu |
 | 39 | "The lights were on in the bar and then [contributor 2] entered and he said the lights turned off" | light, world | **compiled**: the cause is not proven: no lamp goes out while somebody is inside |
@@ -74,8 +74,8 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 41 | "The cars don't seem to have headlights when driving? Maybe I just didn't turn it on. But it should be on by default at night" | driving | **compiled**: they come on by themselves in the dark |
 | 42 | "The controls for shooting should be intuitive and look good." | shooting | **compiled**: that shots hit is proven (5, 15). Whether it feels and looks good is not |
 | 43 | "HUD is super important, including tracking missions with compass and minimap"; "mission waypoint is also very important" (contributor 2) | interface, jobs | **seen**: see 17 and 36 |
-| 44 | "The townspeople and everyone in the game technically should act like a ragdoll when hit with a car or something, with ragdoll physics, like real people and like what happens in the latest GTA games" | bodies | **seen**: `runover`, 11:49 (`run_over_90.jpg`): feet up over the hood. For how far they fly see 71 |
-| 45 | "People magically run away when you drive near them, it should be more like GTA where it's possible to hit even if they are running away" (contributor 2) | movement | **compiled**: see 4 |
+| 44 | "The townspeople and everyone in the game technically should act like a ragdoll when hit with a car or something, with ragdoll physics, like real people and like what happens in the latest GTA games" | bodies | **seen**: `runover` (`run_over_90.jpg`, `hands_2/app2_run_over.jpg`): people are thrown over the hood and fall loosely. For how far see 71 |
+| 45 | "People magically run away when you drive near them, it should be more like GTA where it's possible to hit even if they are running away" (contributor 2) | movement | **seen**: `runover`, second app, 17:20: 3 of 3 who ran away were hit, twice |
 | 46 | "people didn't get hit with bullets either" (contributor 2) | shooting | **seen**: see 5 |
 | 47 | "The fire animation was really bad and can be improved greatly." | look | **compiled**: new flames, smoke and burnt paint. Only calculated pictures so far |
 | 48 | "My car caught on fire when someone was shooting at me. It caught on fire pretty quickly too which seemed weird." | driving | **compiled**: a car takes longer to burn |
@@ -84,12 +84,12 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 51 | "Borrow a bunch of general mechanics from GTA where the game is currently lacking clarity or ease of play" | all | **open**: 29 of them are listed in `GTA.md` |
 | 52 | "Playing the game should feel extremely simple and intuitive in general, at basically every point" | all | **open**: only a person can say |
 | 53 | "make sure nothing clips through anything" | bodies, houses, cars | **open**: 42 known places in the town are left, 900 before, by calculation. For people and cars see 63, 64 and 66 |
-| 54 | "cutscenes clearly show the characters or scene as they are meant to be seen. The current intro cut scene is super wack in this respect, and in other respects. Make it simple and better and less like slop." | scenes | **written**: a new, short intro is in the third state. `intro_new.jpg` is a plan from Blender and not a picture of the game |
-| 55 | "The intro cutscene made no sense at all" (contributor 2) | scenes | **written**: see 54 |
+| 54 | "cutscenes clearly show the characters or scene as they are meant to be seen. The current intro cut scene is super wack in this respect, and in other respects. Make it simple and better and less like slop." | scenes | **compiled**: a new, short intro is in the third state (compiled 16:22). The second app still has the old one. `intro_new.jpg` is a plan from Blender and not a picture of the game |
+| 55 | "The intro cutscene made no sense at all" (contributor 2) | scenes | **compiled**: see 54 |
 | 56 | "I just saw a HUD preview and it looked pretty wordy and not as intuitive as I'd like. I want everything to be as simple and intuitive as possible. Take that very seriously." | interface | **seen**: `hud_new_street.jpg`: one short goal, one button, no list. Whether it is simple enough only you can say |
 | 57 | "Music is something that needs to be played from realistic places, like stores or cars, not just all the time" (contributor 2) | sound | **compiled**: no music without a place it comes from, except on the first page and in scenes |
 | 58 | "we need better music as well. It doesn't need to all be ragtime either" (contributor 2) | sound | **compiled**: fourteen new records, eight of them blues. Nobody has listened yet |
-| 59 | "Will robbing people be intuitive or have you not planned that yet?" | robbing | **seen**: `mug` and `rob`, 12:03 and 13:10: hands up, the wallet drops; a store gives its money after 3 s. The third state has them throw the wallet |
+| 59 | "Will robbing people be intuitive or have you not planned that yet?" | robbing | **seen**: `mug` and `rob`, second app, 17:20: hands up, the wallet drops; the store gives $15.96 after 3 s. The third state has them throw the wallet |
 | 60 | "I'm so worried about game mechanics that aren't intuitive. EVERYTHING should be intuitive and just work naturally and seamlessly. I am also worried about parts of the game that are way too wordy" | all | **open**: only a person can say. Lists: `INTUITIVE.md`, `WORDS.md` |
 | 61 | "Make sure the sentences are not being made shorter by simply making them choppier and less natural writing. They should be clear sentences. Just not very wordy" | words | **compiled**: whole lines are back where the talks jumped. The last ones come with the third state |
 | 62 | "Keep working at least until noon today (in ~11 hours). I want to wake up to something pretty good" | all | **open**: the night isn't over |
@@ -100,20 +100,20 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 63 | The skirt of a walking woman is drawn out into stripes between her legs (`app1_mug.jpg`) | clothes | **compiled**: new skirts. In the new models 28 torn edges are left of 168 |
 | 64 | A coat tears dark under the arms when the hands go up (`app1_mug.jpg`) | clothes | **compiled**: new coats in the second state. The third has better ones again |
 | 65 | Faces in the shade are nearly black (`app1_mug.jpg`, `app1_rob.jpg`) | light | **compiled**: more light on faces |
-| 66 | After loading, a red car stands on the porch of the General Store, across the railing (`app1_car_on_porch.jpg`) | cars | **compiled**: a car comes back only where there is room. To check: `load` |
-| 67 | The sky has a wall: gray clouds on the left, dark blue on the right, a sharp edge from top to bottom (`sky_wall.jpg`) | sky | **compiled**: no fronts in Grapevine. No picture of the sky since then |
+| 66 | After loading, a red car stands on the porch of the General Store, across the railing (`app1_car_on_porch.jpg`) | cars | **compiled**: in the second state a car still came back 17 m away and turned (`load`, 15:46). The mending is in the third state |
+| 67 | The sky has a wall: gray clouds on the left, dark blue on the right, a sharp edge from top to bottom (`sky_wall.jpg`) | sky | **compiled**: no fronts in Grapevine. The pictures of the second app show no wall, but none looks from the east end of Main Street |
 | 68 | Shot down, the whole picture is red, "That morning" lies over it, and one cries "Somebody help me up!" though one is alone (`app1_that_morning.jpg`) | interface, police | **compiled**: no title, and nobody calls for help when alone |
-| 69 | Two clerks stand behind one counter (`app1_rob.jpg`) | people | **compiled**: one clerk behind a counter |
+| 69 | Two clerks stand behind one counter (`app1_rob.jpg`) | people | **seen**: `hands_2/app2_store.jpg`: one clerk behind the counter |
 | 70 | The yellow route went a long way out of town, though the goal was 45 yards away (`hud_new_route_wrong.jpg`) | interface | **compiled**: the route is at most twice as long as the straight way |
-| 71 | Somebody hit by a car at 90 km/h flies 34 to 48 m, and most do not come to rest | bodies | **compiled**: in the first app still up to 60 m at 90 km/h. The second state throws them over the hood or to the side |
-| 72 | While Knuckles tells the job, E at somebody else makes them talk too | talking | **written**: nobody talks into the talk of a job |
+| 71 | Somebody hit by a car at 90 km/h flies 34 to 48 m, and most do not come to rest | bodies | **seen**: `runover`, 15:46: nobody lies further than 20 m |
+| 72 | While Knuckles tells the job, E at somebody else makes them talk too | talking | **compiled**: nobody talks into the talk of a job, in the third state |
 | 73 | The picture in the store is badly blurred (`app1_rob.jpg`) | picture | **compiled**: a third of the blur |
 | 74 | Bent metal of a wrecked car is torn into black and white stripes | cars | **compiled**: bent metal goes one way |
 | 75 | A written cry has holes: "Where...the children? Get...children inside!" It is meant as deafness after a shot and reads like a fault (`app1_shoot.jpg`) | words | **compiled**: subtitles are always whole |
 | 76 | Main Street was nearly empty at 9:15 in the morning | people | **compiled**: the street is meant to be full before the picture opens |
-| 77 | Whoever puts the hands up is mostly not arrested by anybody: after 15 s one is only moved, and the police often need longer to come | police | **compiled**: in the first app nobody came. In the second state an officer walks up, about 11 to 17 s by calculation. In the third the officer takes your arm |
-| 78 | Stars went out 0.4 s after they came when no officer had seen one yet, so nobody chased a robber | police | **seen**: `bank`, 12:30: the first officer is near after 11 s, away after 54 s |
-| 79 | A button pressed while a page is still closing does nothing until it is pressed again (seen when aiming at the guard) | controls | **compiled**: a key counts while a page is closing |
+| 77 | Whoever puts the hands up is mostly not arrested by anybody: after 15 s one is only moved, and the police often need longer to come | police | **seen**: `arrest`, second app, 17:20 (`hands_2/app2_arrest.jpg`): handcuffs after 13 and 19 s. In the third state the officer takes your arm |
+| 78 | Stars went out 0.4 s after they came when no officer had seen one yet, so nobody chased a robber | police | **seen**: `bank`, second app, 17:20: the police come and can be shaken off, five times |
+| 79 | A button pressed while a page is still closing does nothing until it is pressed again (seen when aiming at the guard) | controls | **written**: still wrong in the second app: the right button held while a page closes is lost (`bank`, 15:46). Mended in the last commit of the third state |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 
@@ -128,7 +128,7 @@ Read from the code of `next` on 31 December: places where somebody who doesn't k
 
 | | What they do | What they see and hear | What is wrong | Cause | Who | State |
 |---|---|---|---|---|---|---|
-| E1 | Is put in jail | 1 s: a page, mouse pointer, no walking. 5 s: "Ten black fingers on a card". 20 s: still that page | For the first 6.5 seconds the page has one answer only: pay the fine. It is at least about $50, and a new player has $12. Every press gives "That isn't enough money" | `BCLawView.cpp:92`, `BCLawCustody.cpp:397` | law | **compiled**: search, photograph and prints open no page now |
+| E1 | Is put in jail | 1 s: a page, mouse pointer, no walking. 5 s: "Ten black fingers on a card". 20 s: still that page | For the first 6.5 seconds the page has one answer only: pay the fine. It is at least about $50, and a new player has $12. Every press gives "That isn't enough money" | `BCLawView.cpp:92`, `BCLawCustody.cpp:397` | law | **seen**: `arrest`, 17:20: no page, handcuffs, and free again |
 | E2 | Stays in the cell | The page lies over the cell the whole time (about 50 to 100 seconds) | An open question blocks walking and looking. Nothing says that they get out by themselves when "Time left" ends | `BCUISubsystem.cpp:1373`, `BCLawView.cpp:211` | law, interface | **compiled**: the list of the cell opens only from the menu, and the screen counts the seconds |
 | E3 | Presses Esc to get rid of the question | 1 s: gone. 20 s: the same question is back | Every question that isn't answered opens again after 20 seconds and takes the keys away again | `BCUISubsystem.cpp:1339` | interface | **compiled**: a question that was put away stays away; the line of the task says how to get it back |
 | E4 | Offers the jailer a bribe with $12 | Nothing, no word and no sound | The answer for "not enough money" is missing, and the 15 seconds until the next try are not mentioned either | `BCLawCustody.cpp:581` | law | **compiled** |

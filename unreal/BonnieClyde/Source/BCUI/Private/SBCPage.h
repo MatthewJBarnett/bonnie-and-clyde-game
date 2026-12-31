@@ -44,6 +44,8 @@ public:
 private:
 	FReply Pressed();
 	FSlateColor GetBack() const;
+	/** Some button of the page has the focus. */
+	bool HasButtonTheKeys() const;
 
 	TFunction<void()> Press;
 	TFunction<void()> Lit;

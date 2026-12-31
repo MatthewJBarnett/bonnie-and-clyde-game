@@ -951,7 +951,14 @@ namespace
 
 		TSharedRef<SWidget> IconBox(const FBCUIShopRow& One, float Size, const FLinearColor& Colour) const
 		{
-			const FName Icon = IconFor(One);
+			FName Icon = IconFor(One);
+			const IBCEconomyInterface* Economy = Icon == TEXT("i_tool") ? IBCEconomyInterface::Get(UI()->GetPlayWorld()) : nullptr;
+			FBCItemInfo Info;
+			if (Economy && Economy->GetItemInfo(One.Icon.IsNone() ? One.Id : One.Icon, Info))
+			{
+				// Peaches and sardines are no tools.
+				Icon = Info.Kind == EBCItemKind::Food ? FName(TEXT("i_food")) : Info.Kind == EBCItemKind::Drink ? FName(TEXT("i_drink")) : Icon;
+			}
 			// Weapons are drawn lying down.
 			const bool bLying = Icon.ToString().StartsWith(TEXT("w_"));
 			// The same room for both, so that the names stand below each other.

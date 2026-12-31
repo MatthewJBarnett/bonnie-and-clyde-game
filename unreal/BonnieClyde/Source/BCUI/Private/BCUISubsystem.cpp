@@ -1755,6 +1755,7 @@ void UBCUISubsystem::ShowHint(FName Id, const FString& Text, float Seconds, bool
 void UBCUISubsystem::PutHint(FName Id, const FString& Text, float Seconds)
 {
 	UBCUISettings::Get()->MarkHintSeen(Id);
+	HintId = Id;
 	HintText = Text;
 	Hud.Hint = FillKeys(Text);
 	Hud.HintAge = 0.f;
@@ -3332,6 +3333,11 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 	Hud.HitAge += DeltaTime;
 	Hud.ObjectiveShown = FMath::Max(0.f, Hud.ObjectiveShown - DeltaTime);
 	Hud.MoneyShown = FMath::Max(0.f, Hud.MoneyShown - DeltaTime);
+	if (HintId == TEXT("town_work") && Hud.HintLife > 0.f && Hud.HintAge > 1.f && (Hud.Route.Num() < 2 || Hud.Hunt > 0))
+	{
+		// It speaks of the yellow line, and the line is gone.
+		Hud.HintLife = 0.f;
+	}
 	const APlayerController* Hands = GetController();
 	Hud.SkipShown = Hud.Letterbox > 0.99f && Hands && Hands->IsInputKeyDown(EKeys::AnyKey) ? 2.f : FMath::Max(0.f, Hud.SkipShown - DeltaTime);
 	Hud.RefusalLife = FMath::Max(0.f, Hud.RefusalLife - DeltaTime);

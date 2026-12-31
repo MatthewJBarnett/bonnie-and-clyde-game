@@ -497,11 +497,13 @@ def export(data):
     extra = {}
     for m in yard_markers(data['props']):
         extra.setdefault(m['lot'], []).append(m)
+    # What a player reads over the counter. A place without a name of its own here has it in locations.json.
+    known = {place['id']: place.get('name') for place in lots_.read('locations.json')}
     rows = []
     for b in data['buildings']:
         s = b.spec
         base = b.z + b.plinth
-        row = dict(id=b.id, name=s.get('name') or b.id, use=s.get('use', 'home'), town=b.lot['town'] or 'country', district=b.lot['district'], lot=b.lot['id'], x=cm(b.x), y=cm(b.y), z=cm(base), yaw=round(b.yaw, 2), w=cm(b.w), d=cm(b.d), h=cm(b.plan.top), enter=b.enter,
+        row = dict(id=b.id, name=s.get('name') or known.get(b.loc or b.id) or b.id, use=s.get('use', 'home'), town=b.lot['town'] or 'country', district=b.lot['district'], lot=b.lot['id'], x=cm(b.x), y=cm(b.y), z=cm(base), yaw=round(b.yaw, 2), w=cm(b.w), d=cm(b.d), h=cm(b.plan.top), enter=b.enter,
                    lamps=s.get('lamps', 'home'), power=s.get('power', True), wear=round(s.get('wear', 0.3), 2))
         if b.loc:
             row['loc'] = b.loc

@@ -58,9 +58,16 @@ FReply SBCButton::Pressed()
 	return FReply::Handled();
 }
 
+bool SBCButton::HasButtonTheKeys() const
+{
+	const TSharedPtr<SWidget> Marked = FSlateApplication::Get().GetUserFocusedWidget(0);
+	return Marked.IsValid() && Marked->GetType() == GetType();
+}
+
 FSlateColor SBCButton::GetBack() const
 {
-	const bool bLit = IsEnabled() && (IsHovered() || HasAnyUserFocus().IsSet());
+	// One mark on a page: the button with the keys. The pointer alone counts only where no button has them, for instance while somebody types.
+	const bool bLit = IsEnabled() && (HasAnyUserFocus().IsSet() || (IsHovered() && !HasButtonTheKeys()));
 	switch (Look)
 	{
 	case EBCButton::Block:
@@ -85,9 +92,17 @@ void SBCButton::OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& M
 {
 	SButton::OnMouseEnter(MyGeometry, MouseEvent);
 	// Not when the button came to a pointer at rest: somebody is using the keys.
-	if (Lit && IsEnabled() && !BCStyle::V2(MouseEvent.GetCursorDelta()).IsNearlyZero())
+	if (IsEnabled() && !BCStyle::V2(MouseEvent.GetCursorDelta()).IsNearlyZero())
 	{
-		Lit();
+		if (Lit)
+		{
+			Lit();
+		}
+		if (HasButtonTheKeys() && !HasAnyUserFocus().IsSet())
+		{
+			// The mark comes along, and the keys go on from here.
+			FSlateApplication::Get().SetAllUserFocus(AsShared(), EFocusCause::Mouse);
+		}
 	}
 }
 

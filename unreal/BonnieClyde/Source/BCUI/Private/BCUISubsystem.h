@@ -506,6 +506,7 @@ private:
 	void ShareScreen(float DeltaTime);
 	FString LastLine;
 	float HintWaited = 0.f;
+	FName HintId;
 	/** How near one has come to the goal, and for how long not nearer. */
 	double WayBest = 0.0;
 	float WayStuck = 0.f;

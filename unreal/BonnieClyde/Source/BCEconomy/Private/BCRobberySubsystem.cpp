@@ -1037,6 +1037,11 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 	{
 		return Running->Id;
 	}
+	if (Mode == EBCRobberyMode::Burglary && BCTestMap::IsTownGame(GetWorld()) && Game->Hour >= 6.f && Game->Hour < 21.f)
+	{
+		// Nobody breaks in at noon: whoever takes money from a drawer by day robs the place.
+		Mode = EBCRobberyMode::HoldUp;
+	}
 	const FPrepared* Ordered = Prepared.Find(Place->Id);
 	if (Ordered)
 	{
@@ -2122,8 +2127,9 @@ void UBCRobberySubsystem::TickQuiet(FBCRobbery& Robbery, float DeltaTime)
 	{
 		APawn* Pawn = Person.Pawn.Get();
 		const IBCAIPerson* Other = Cast<IBCAIPerson>(Pawn);
-		if (!Other || !Other->IsAliveAndUp())
+		if (!Other || !Other->IsAliveAndUp() || (Person.Role == EBCAIRole::Civilian && BCTestMap::IsTownGame(GetWorld())))
 		{
+			// A passer-by is no watchman.
 			continue;
 		}
 		bool bSeen = false;
@@ -2843,6 +2849,11 @@ void UBCRobberySubsystem::OnThreat(const FBCEvent& Event)
 	if (FBCRobbery* Running = Find(Place->Id))
 	{
 		Join(*Running, Robber);
+		return;
+	}
+	if (BCTestMap::IsTownGame(GetWorld()) && !Prepared.Contains(Place->Id) && !GetEconomy()->IsPlaceOpen(*Place))
+	{
+		// A closed store is robbed at its drawer or its safe, not by a gun that points at somebody on its porch.
 		return;
 	}
 	if (BCEconomyTables::FindProfile(this, *Place) && !GetEconomy()->IsHideout(Place->Id))

@@ -19,6 +19,7 @@
 #include "HAL/FileManager.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCUIInterface.h"
@@ -119,7 +120,7 @@ APawn* FBCNextCheck::FindSpeaker() const
 	{
 		const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
 		TArray<FName> Actions;
-		if (!Person || !Person->IsAliveAndUp() || *It == Me())
+		if (!Person || !Person->IsAliveAndUp() || *It == Me() || TalkTried.Contains(TWeakObjectPtr<APawn>(*It)))
 		{
 			continue;
 		}
@@ -150,6 +151,7 @@ void FBCNextCheck::NextTalk()
 	++TalkKind;
 	TalkTimes = 0;
 	TalkSkips = 0;
+	TalkTried.Reset();
 	TalkLine.Reset();
 	Talker.Reset();
 	Part = 0;
@@ -194,6 +196,32 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 	UBCMissionsComponent* Work = UBCMissionsComponent::Get(World());
 	ABCMissionRun* Run = Work ? Work->FindRunOf(Mine) : nullptr;
 
+	if (Part == 0 && Screen->GetPage() != EBCUIPage::None)
+	{
+		// Whatever is still open would cover everything after it.
+		if (T() > 0.5)
+		{
+			Press(EKeys::Escape);
+			PartSince = FPlatformTime::Seconds();
+		}
+		return EResult::Going;
+	}
+	if (Part == 2 && Screen->GetPage() != EBCUIPage::None && !bPage)
+	{
+		Key(EKeys::E, false);
+		Tell(FString::Printf(TEXT("  E at %s opens page %d and not a talk: somebody else"), *Person->GetPersonName(), static_cast<int32>(Screen->GetPage())));
+		if (++TalkSkips > 8)
+		{
+			TalkFault(TEXT("everybody of this kind opens a page"));
+			NextTalk();
+			return EResult::Going;
+		}
+		TalkTried.Add(Talker);
+		Talker.Reset();
+		Part = 0;
+		PartSince = FPlatformTime::Seconds();
+		return EResult::Going;
+	}
 	if (Part == 0)
 	{
 		if (TalkKind < 4 && Work && Run)
@@ -271,8 +299,12 @@ FBCNextCheck::EResult FBCNextCheck::Talk()
 		TalkLine = Person->GetLastLine();
 		TArray<FName> Actions;
 		Person->GetActions(Me(), Actions);
-		if (!Actions.Contains(FName(TEXT("talk"))))
+		const IBCPromptInterface* Hands = BCInteract::Find<IBCPromptInterface>(Player());
+		const FBCPromptView* Seen = Hands ? &Hands->GetPrompt() : nullptr;
+		const bool bSells = Seen && Seen->Target.Actor.Get() == Other && !Seen->Options.IsEmpty() && Seen->Options[0].Action == TEXT("eco_shop");
+		if (bSells || !Actions.Contains(FName(TEXT("talk"))))
 		{
+			TalkTried.Add(Talker);
 			Tell(FString::Printf(TEXT("  %s has no button now (doing %d): somebody else"), *Person->GetPersonName(), static_cast<int32>(Person->GetBehavior())));
 			Talker = FindSpeaker();
 			if (!Talker.IsValid() || ++TalkSkips > 8)

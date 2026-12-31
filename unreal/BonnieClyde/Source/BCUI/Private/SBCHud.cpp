@@ -109,7 +109,7 @@ EVisibility SBCHud::GetMapVisibility() const
 		return EVisibility::Collapsed;
 	}
 	const FBCHudData& Hud = UI->GetHud();
-	const bool bUp = Hud.Condition != EBCCondition::Down && Hud.Condition != EBCCondition::Dead;
+	const bool bUp = Hud.Condition != EBCCondition::Down && Hud.Condition != EBCCondition::Dead && Hud.Custody != EBCCustody::Held;
 	return Hud.bPlaying && bUp && !Hud.bHidden && Hud.Letterbox <= 0.f && UI->GetSetting(TEXT("hud.map"), 1.f) > 0.5f ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
 }
 
@@ -139,9 +139,9 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	if (Hud.bPlaying && !Hud.bHidden && Hud.Letterbox < 0.5f)
 	{
 		PaintHurt(P, Size);
-		if (Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead)
+		if (Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || Hud.Custody == EBCCustody::Held)
 		{
-			// One thing: how long a friend still has, or that it is over. No goal, no mark, no compass and no money beside it.
+			// One thing: that one is arrested, how long a friend still has, or that it is over. No goal, no mark, no compass and no money beside it.
 			PaintBody(P, Size);
 		}
 		else
@@ -420,7 +420,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	const bool bAir = Hud.Breath < 0.99f;
 	const float Full = FMath::Clamp(bAir ? Hud.Breath : Hud.Health, 0.f, 1.f);
 	const FVector2f Foot(MapLeft, Size.Y - UnderMap + 8.f);
-	if (Hud.Condition != EBCCondition::Down && Hud.Condition != EBCCondition::Dead)
+	if (Hud.Condition != EBCCondition::Down && Hud.Condition != EBCCondition::Dead && Hud.Custody != EBCCustody::Held)
 	{
 		P.Box(Foot, FVector2f(MapSize.X, 10.f), FLinearColor(0.f, 0.f, 0.f, 0.55f));
 		P.Box(Foot, FVector2f(MapSize.X * Full, 10.f), bAir ? FLinearColor(0.10f, 0.42f, 0.80f) : Full < 0.35f ? EnemyRed : FLinearColor(0.16f, 0.51f, 0.12f));

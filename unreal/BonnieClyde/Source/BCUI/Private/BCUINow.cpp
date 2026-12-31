@@ -341,7 +341,7 @@ void UBCUISubsystem::AnswerReady()
 	});
 	BCReady::Watch(TEXT("small map"), this, [this, CanPaint](FString& Words)
 	{
-		if (GetSetting(TEXT("hud.map"), 1.f) < 0.5f || !Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || !CanPaint(Words))
+		if (GetSetting(TEXT("hud.map"), 1.f) < 0.5f || !Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || Hud.Custody == EBCCustody::Held || !CanPaint(Words))
 		{
 			Words = Words.IsEmpty() ? FString(TEXT("turned off, covered by a scene or a page, or the player is down")) : Words;
 			return BCReady::EAnswer::NotNow;
@@ -352,7 +352,7 @@ void UBCUISubsystem::AnswerReady()
 	});
 	BCReady::Watch(TEXT("compass"), this, [this, CanPaint](FString& Words)
 	{
-		if (!Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || !CanPaint(Words))
+		if (!Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || Hud.Custody == EBCCustody::Held || !CanPaint(Words))
 		{
 			Words = Words.IsEmpty() ? FString(TEXT("covered by a scene or a page, or the player is down")) : Words;
 			return BCReady::EAnswer::NotNow;
@@ -372,7 +372,7 @@ void UBCUISubsystem::AnswerReady()
 		double Age = 0.0;
 		const bool bEver = GetGoalPainted(Where, At, Age);
 		// The big map is only painted while it is open.
-		if (Where == 2 ? !bEver || Age > 1.0 : !Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || !CanPaint(Words))
+		if (Where == 2 ? !bEver || Age > 1.0 : !Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || Hud.Condition == EBCCondition::Down || Hud.Condition == EBCCondition::Dead || Hud.Custody == EBCCustody::Held || !CanPaint(Words))
 		{
 			Words = Words.IsEmpty() ? FString(Where == 2 ? TEXT("the big map is not open") : TEXT("covered by a scene or a page, or the player is down")) : Words;
 			return BCReady::EAnswer::NotNow;

@@ -129,3 +129,10 @@ All are hints. Missing support must not stop a mission; the lines still make sen
 - `F` door front, `I` inside, `B` behind, `R` on the road outside, `way` and `on` along the road between two places. No coordinates by hand.
 - **When roads or places move, measure again**: `node tools/run.mjs --name=story --only=world,physics --script=src/content/missions/_story_geo.gen.mjs`. Until then places that moved fall back to sensible offsets from `locations.js`. Side missions use the same kit.
 - `node tools/check-content.mjs story_`, and `node src/content/missions/_story_lint.mjs`, which walks every path through every mission: actors exist before they are used, no dead ends, no unreachable stages, no three alike in a row.
+
+## How people talk (Matthew, 31 December 2026: "Make it sound less AI-generated. I don't like filler useless lines")
+- **Every line does a job:** it gives a fact the player needs, asks for something, refuses, lies, threatens, or changes what the other one does. If the scene works without the line, cut it. Silence and a picture are better than a remark.
+- **No sayings.** No neat closing sentences, no "that's the trouble with it", no lists of three, no "not X, but Y", no objects with feelings (the roof is crying, she's about to tell me what's wrong), no line that explains a joke or a mood.
+- **People answer the question, or dodge it.** They do not all have wit. One person in a scene may be funny, and not in every scene. Short, uneven, interrupted; the words of their trade and their county.
+- **Say the plain thing.** "Buck's in jail. I want one of my boys at the table."
+- Read it aloud. If it sounds like a caption or a calendar motto, write it again or take it out.

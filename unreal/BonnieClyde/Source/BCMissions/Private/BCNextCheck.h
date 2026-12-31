@@ -12,6 +12,11 @@ class FBCMoveStrip;
 class SWidget;
 class UWorld;
 
+namespace BCSoundCheck
+{
+	struct FTake;
+}
+
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
  *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,runover,fences,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
@@ -71,6 +76,23 @@ private:
 	void TalkFault(const FString& What);
 	/** One more line in talk.txt. */
 	void Tell(const FString& Line) const;
+	/** Six recordings of what comes out of the game, measured: a voice, a car from inside and passing by, a shot, the street, a cafe. Needs a program with sound. BCNextCheckSound.cpp */
+	EResult Sound();
+	void SoundTalk();
+	void SoundCar();
+	void SoundPass();
+	void SoundShot();
+	void SoundStreet();
+	void SoundCafe();
+	void Judge(const BCSoundCheck::FTake& Take);
+	/** One more line in sound.txt. */
+	void Hear(const FString& Line, bool bGood);
+	void Record();
+	void StopRecord();
+	/** Seconds since the recording began. */
+	double Tape() const;
+	void NextSound();
+	double FindRoad(FVector& OutStart, FVector& OutWay) const;
 	EResult Save();
 	EResult Load();
 	/** twice: a new game, and another. leave: by the menu to the first page and back into the saved game. die: five times in a row. job: saved and loaded in the middle of the job of this map. caught: arrested in it, the whole sentence, and the job goes on. After each the page READY. BCNextCheckReturn.cpp */
@@ -175,6 +197,20 @@ private:
 	FString TalkLine;
 	FString TalkFaults;
 	TWeakObjectPtr<APawn> Talker;
+	/** Step sound. */
+	int32 SoundPart = 0;
+	int32 SoundLines = 0;
+	bool bSoundOn = false;
+	bool bSoundVoiced = false;
+	double SoundBegan = 0.0;
+	double SoundLength = 0.0;
+	/** Moments of the recording, in its seconds. */
+	double SoundMark[3] = { -1.0, -1.0, -1.0 };
+	FName SoundBy;
+	FString SoundFile;
+	FString SoundFaults;
+	/** Music and trains that were heard, and how loud at most. */
+	TMap<FString, float> SoundNames;
 	/** The money in the saved game, to know it again. */
 	int64 SavedMoney = 0;
 };

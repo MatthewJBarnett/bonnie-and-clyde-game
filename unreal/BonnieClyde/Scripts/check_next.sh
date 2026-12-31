@@ -2,7 +2,8 @@
 # The first check after compiling, without a person: is this build worth playing? Under 60 minutes, usually about 38.
 #   Scripts/check_next.sh                 everything
 #   Scripts/check_next.sh short           is the short game fit to be given away? The bank and twelve more, in 15 minutes at most. Table and pictures: Saved/CheckNext/morning
-#   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught bank two
+#   Scripts/check_next.sh walk shoot      only these: start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught bank two sound
+#   Scripts/check_next.sh sound           only what one hears: six short recordings, sound_*.wav, measured in dB. The computer must not be silent for it: the game plays aloud
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
 # Before: compile (Scripts/build_mac.sh) and build L_Grapevine (Scripts/build.sh assets). Hands off while it runs: windows open and close by themselves.
@@ -20,7 +21,8 @@ done
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "The map L_Grapevine has not been built: Scripts/build.sh assets" >&2; exit 2; }
 
 SOLO="start title newgame opening ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street save load again leave twice die keys job caught"
-ALL="$SOLO bank two"
+ALL="$SOLO bank two sound"
+QUIET=(-nosound); RUN=one_player
 # What the short game is made of. People are talked to and robbed before anybody is shot, or the street would be empty.
 SHORT="start title newgame hud talk rob mug jack shoot runover arrest shot save load"
 ORDER="$SOLO"; IS_SHORT=0
@@ -64,7 +66,7 @@ first_error() { # the first line of a log that says what went wrong
 	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
 }
 limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
-	case "$1" in start) echo 420 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
+	case "$1" in start) echo 420 ;; sound) echo 660 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
 }
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 
@@ -76,9 +78,9 @@ case " $TODO " in *" title "*|*" newgame "*) ;; *) TITLE=0 ;; esac
 while [ -n "$TODO" ]; do
 	WHY=""; [ "$STARTS" -ge 6 ] && WHY="the program was started six times before"; [ "$(left)" -lt 60 ] && WHY="the time was over"
 	if [ -n "$WHY" ]; then for name in $TODO; do result "not run" "$name" "$WHY"; done; break; fi
-	STARTS=$((STARTS + 1)); LOG="$OUT/one_player_$STARTS.log"; : >"$STEPS"
+	STARTS=$((STARTS + 1)); LOG="$OUT/${RUN}_$STARTS.log"; : >"$STEPS"
 	EXTRA=(); [ "$TITLE" = 1 ] || EXTRA=(-BCSkipTitle)
-	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -unattended -nosound -nosplash -BCUser="$WHO" -BCCheck="$(echo "$TODO" | tr ' ' ',')" "${LOOK[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -abslog="$LOG" >/dev/null 2>&1 &
+	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -unattended ${QUIET[@]+"${QUIET[@]}"} -nosplash -BCUser="$WHO" -BCCheck="$(echo "$TODO" | tr ' ' ',')" "${LOOK[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -abslog="$LOG" >/dev/null 2>&1 &
 	PID=$!; SEEN=0; NOW_STEP=""; NEWS=$(date +%s); WHY=""; FINISHED=0
 	while :; do
 		ALIVE=1; kill -0 "$PID" 2>/dev/null || ALIVE=0
@@ -153,6 +155,8 @@ touch "$RESULTS.mark"
 case " $WANTED " in *" bank "*) bank bank Alone "${BANK_SECONDS:-540}" ;; esac
 [ "$IS_SHORT" = 0 ] || alone
 case " $WANTED " in *" two "*) bank two TwoPlayers "${TWO_SECONDS:-720}" ;; esac
+# What one hears needs a program with sound, so it has one of its own.
+case " $WANTED " in *" sound "*) KEPT="$ORDER"; ORDER=sound; QUIET=(); RUN=sound; alone; ORDER="$KEPT" ;; esac
 [ -d Saved/Screenshots ] && find Saved/Screenshots -name 'Slice*.png' -newer "$RESULTS.mark" -exec cp {} "$OUT/" \;
 
 # ---------------------------------------------------------------- a table for docs/MORNING.md, with a picture of each
@@ -160,7 +164,7 @@ label_of() {
 	case "$1" in
 		start) echo "The game starts" ;; title) echo "First page" ;; newgame) echo "New game" ;; hud) echo "Map, compass and gun on the screen" ;; talk) echo "Talking to people" ;;
 		bank) echo "The bank job, from start to pay" ;; rob) echo "Robbing the store" ;; mug) echo "Robbing somebody in the street" ;; jack) echo "Taking a car from its driver" ;;
-		shoot) echo "Shooting somebody" ;; runover) echo "Hitting people with a car" ;; arrest) echo "Being arrested" ;; shot) echo "Dying" ;; save) echo "Saving" ;; load) echo "Loading" ;; *) echo "$1" ;;
+		shoot) echo "Shooting somebody" ;; runover) echo "Hitting people with a car" ;; arrest) echo "Being arrested" ;; shot) echo "Dying" ;; save) echo "Saving" ;; load) echo "Loading" ;; sound) echo "Voices, cars, shots, street and cafe by ear" ;; *) echo "$1" ;;
 	esac
 }
 picture_of() { # the moment that matters, or how the step ended
@@ -175,7 +179,7 @@ mkdir -p "$MORNING"
 {
 	echo "| What | Works | What happened | Picture |"
 	echo "|---|---|---|---|"
-	for name in bank $ORDER; do
+	for name in bank $ORDER sound; do
 		ROW="$(awk -F'\t' -v name="$name" '$2 == name {print $1 "\t" $3; exit}' "$RESULTS")"
 		[ -n "$ROW" ] || continue
 		STATE="${ROW%%$'\t'*}"; SAID="${ROW#*$'\t'}"; SAID="${SAID%% | *}"; SAID="$(printf '%s' "$SAID" | tr '|' '/')"
@@ -199,6 +203,7 @@ count() { awk -F'\t' -v what="$1" '$1 == what {n++} END {print n + 0}' "$RESULTS
 		[ "$(count "$what")" = 0 ] || { echo; echo "$what" | tr '[:lower:]' '[:upper:]'; awk -F'\t' -v what="$what" '$1 == what {printf "  %-8s %s\n", $2, $3}' "$RESULTS"; }
 	done
 	grep -h "SLICE measured" "$OUT/bank_steps.txt" 2>/dev/null | sed 's/^SLICE measured/  police  /' | sort -u
+	[ -f "$OUT/sound.txt" ] && { echo; echo "SOUND (0 dB is the loudest a file can hold)"; cat "$OUT/sound.txt"; echo "To listen: $(find "$OUT" -maxdepth 1 -name 'sound_*.wav' | sort | tr '\n' ' ')"; }
 	echo; echo "For docs/MORNING.md: Saved/CheckNext/morning/table.md. Its pictures lie beside it and belong into docs/unreal/shots/check."
 	echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Every line of the conversations: talk.txt. Logs: *.log"
 } | sed "s#$HOME#~#g" >"$OUT/send_back.txt"

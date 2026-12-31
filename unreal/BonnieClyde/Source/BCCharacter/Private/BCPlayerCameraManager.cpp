@@ -7,6 +7,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
+#include "Interfaces/BCVehiclesInterface.h"
 
 namespace
 {
@@ -238,6 +239,11 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View)
 {
 	const UBCCharacterMovement& Movement = *Person.GetBCMovement();
+	const AActor* Car = Person.GetSeat().Vehicle;
+	if (Car)
+	{
+		FollowCar(Person, *Car, DeltaTime, true);
+	}
 	const FRotator Control = PCOwner ? PCOwner->GetControlRotation() : Person.GetActorRotation();
 	const bool bAiming = Person.IsAimingNow();
 	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(12.f, DeltaTime));
@@ -245,7 +251,7 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 	const FVector HeadAt = Person.GetMesh()->GetSocketLocation(CameraHeadBone);
 	const FVector Yaw = FRotator(0.f, Control.Yaw, 0.f).Vector();
 	FVector Want = HeadAt + FVector(0.f, 0.f, 9.f) + Yaw * 13.f;
-	if (!Person.GetSeat().Vehicle && Movement.GetBCMode() == EBCMoveMode::None)
+	if (!Car && Movement.GetBCMode() == EBCMoveMode::None)
 	{
 		// The head of the animation swings more than eyes notice: take only a third of it.
 		FVector Calm = Person.GetPawnViewLocation() + Yaw * 15.f;
@@ -272,6 +278,48 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 	DistanceNow = 60.f;
 }
 
+void ABCPlayerCameraManager::FollowCar(const ABCCharacter& Person, const AActor& Car, float DeltaTime, bool bInside)
+{
+	const FRotator Pose = Car.GetActorRotation();
+	const double Turned = bFresh ? 0.0 : FMath::FindDeltaAngleDegrees(CarYaw, Pose.Yaw);
+	CarYaw = Pose.Yaw;
+	const FVector Velocity = Car.GetVelocity();
+	const float Speed = static_cast<float>(Velocity.Size());
+	const double Ahead = FVector::DotProduct(Velocity, Car.GetActorForwardVector());
+	BackFor = Ahead < -150.0 ? BackFor + DeltaTime : 0.f;
+	if (!PCOwner || Person.IsAimingNow())
+	{
+		return;
+	}
+	if (bFresh && Cast<IBCVehicleInterface>(&Car))
+	{
+		// Just got in, and not onto a chair: look where the car points, or without a mouse the first metres are driven looking at a door.
+		PCOwner->SetControlRotation(FRotator(-9.0, Pose.Yaw, 0.0));
+		return;
+	}
+	if (bInside)
+	{
+		// The head sits in the car and turns with it, also while the hand looks about.
+		PCOwner->SetControlRotation(PCOwner->GetControlRotation() + FRotator(0.0, Turned, 0.0));
+	}
+	// Hands off the mouse: swing round behind the car.
+	// Who does not steer looks where they like, and for longer.
+	const bool bDrives = Person.GetSeat().Pose == EBCSeatPose::Drive || Person.GetSeat().Pose == EBCSeatPose::Motorcycle;
+	if (SinceLook > (bDrives ? 0.9f : 5.f) && Speed > 100.f && !bLookBack)
+	{
+		// Backing out of a corner takes two seconds. The view stays where it is for that and turns round only for a longer way.
+		const bool bReverse = BackFor > 2.5f && !bInside;
+		double Yaw = Pose.Yaw + (bReverse ? 180.0 : 0.0);
+		if (Ahead > 400.0 && !bInside)
+		{
+			// In a slide the eye wants to see where the car goes, not only where its nose points.
+			Yaw += 0.4 * FMath::Clamp(FMath::FindDeltaAngleDegrees(Yaw, Velocity.Rotation().Yaw), -50.0, 50.0);
+		}
+		const FRotator Behind(FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Pose.Pitch)) * 0.6f - (bInside ? 3.f : 9.f), -30.f, 15.f), Yaw, 0.f);
+		PCOwner->SetControlRotation(FMath::RInterpTo(PCOwner->GetControlRotation(), Behind, DeltaTime, BCFeel::Get(BCFeel::CarCamera) * FMath::GetMappedRangeValueClamped(FVector2f(100.f, 1500.f), FVector2f(1.4f, 3.2f), Speed)));
+	}
+}
+
 void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float DeltaTime, FMinimalViewInfo& View)
 {
 	FVector Centre, Extent;
@@ -282,22 +330,7 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	const bool bAiming = Person.IsAimingNow();
 	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(10.f, DeltaTime));
 
-	// Hands off the mouse: swing round behind the car.
-	// Who does not steer looks where they like, and for longer.
-	const bool bDrives = Person.GetSeat().Pose == EBCSeatPose::Drive || Person.GetSeat().Pose == EBCSeatPose::Motorcycle;
-	if (PCOwner && SinceLook > (bDrives ? 0.9f : 5.f) && Speed > 200.f && !bAiming && !bLookBack)
-	{
-		const double Ahead = FVector::DotProduct(Velocity, Car.GetActorForwardVector());
-		const bool bReverse = Ahead < -100.0;
-		double Yaw = Car.GetActorRotation().Yaw + (bReverse ? 180.0 : 0.0);
-		if (Ahead > 400.0)
-		{
-			// In a slide the eye wants to see where the car goes, not only where its nose points.
-			Yaw += 0.4 * FMath::Clamp(FMath::FindDeltaAngleDegrees(Yaw, Velocity.Rotation().Yaw), -50.0, 50.0);
-		}
-		const FRotator Behind(FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Car.GetActorRotation().Pitch)) * 0.6f - 9.f, -30.f, 15.f), Yaw, 0.f);
-		PCOwner->SetControlRotation(FMath::RInterpTo(PCOwner->GetControlRotation(), Behind, DeltaTime, BCFeel::Get(BCFeel::CarCamera) * FMath::GetMappedRangeValueClamped(FVector2f(200.f, 1500.f), FVector2f(1.4f, 3.2f), Speed)));
-	}
+	FollowCar(Person, Car, DeltaTime, false);
 
 	FRotator Rotation = PCOwner ? PCOwner->GetControlRotation() : Car.GetActorRotation();
 	if (bLookBack)
@@ -324,8 +357,18 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	Pivot.Y = Want.Y;
 	Pivot.Z = FMath::Lerp(Pivot.Z, Want.Z, static_cast<double>(Follow(9.f, DeltaTime)));
 
+	// Smoothed, because an open door makes the car wider and a crash takes all its speed, both from one frame to the next.
 	const float Length = FMath::Lerp((Size * 1.75f + 190.f) * DistanceShare + FMath::Clamp(Speed * 0.03f, 0.f, 120.f), 240.f, Aim);
-	const float Free = Length * Clear(Pivot, Pivot - Forward * Length + FVector(0.f, 0.f, 25.f), 20.f, Person);
+	ArmNow = bFresh ? Length : FMath::Lerp(ArmNow, Length, Follow(5.f, DeltaTime));
+	const FVector End = Pivot - Forward * ArmNow + FVector(0.f, 0.f, 25.f);
+	float Way = Clear(Pivot, End, 20.f, Person);
+	if (Way < 1.f && Speed > 200.f)
+	{
+		// A pole or a trunk between the eye and the car is gone in a tenth of a second. Without this the view jumped to the car at each one and crept back.
+		const FVector Aside = Right * 75.0;
+		Way = Clear(Pivot, End + Aside, 5.f, Person) >= 1.f && Clear(Pivot, End - Aside, 5.f, Person) >= 1.f ? 1.f : Way;
+	}
+	const float Free = ArmNow * Way;
 	DistanceNow = bFresh || Free < DistanceNow ? FMath::Max(Free, 60.f) : FMath::Lerp(DistanceNow, Free, Follow(3.5f, DeltaTime));
 
 	View.Location = Pivot - Forward * DistanceNow + FVector(0.f, 0.f, 25.f);

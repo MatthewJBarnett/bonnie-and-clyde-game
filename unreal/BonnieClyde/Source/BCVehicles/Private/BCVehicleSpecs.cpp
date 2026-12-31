@@ -385,14 +385,15 @@ namespace
 	{
 		static const TArray<BCVehicles::FSurface> Table = {
 			//  name                 grip   roll    rough  wet    dust  mud
-			{ TEXT("dirt"),          0.66f, 0.030f, 0.42f, 0.38f, 0.8f, 0.25f },
+			// Dirt, gravel and grass hold a fifth more than the real ones: Main Street is 9.6 m of dirt, and at 30 km/h a corner took 14 m.
+			{ TEXT("dirt"),          0.78f, 0.030f, 0.42f, 0.38f, 0.8f, 0.25f },
 			{ TEXT("asphalt"),       0.86f, 0.014f, 0.06f, 0.28f, 0.f,  0.f },
 			{ TEXT("concrete"),      0.90f, 0.013f, 0.05f, 0.26f, 0.f,  0.f },
 			{ TEXT("brick"),         0.80f, 0.017f, 0.20f, 0.36f, 0.f,  0.f },
-			{ TEXT("gravel"),        0.60f, 0.036f, 0.38f, 0.18f, 0.7f, 0.05f },
+			{ TEXT("gravel"),        0.71f, 0.036f, 0.38f, 0.18f, 0.7f, 0.05f },
 			{ TEXT("mud"),           0.36f, 0.130f, 0.45f, 0.20f, 0.f,  1.f },
 			{ TEXT("sand"),          0.46f, 0.140f, 0.25f, 0.05f, 0.9f, 0.1f },
-			{ TEXT("grass"),         0.54f, 0.055f, 0.50f, 0.42f, 0.1f, 0.2f },
+			{ TEXT("grass"),         0.64f, 0.055f, 0.50f, 0.42f, 0.1f, 0.2f },
 			{ TEXT("crop"),          0.48f, 0.110f, 0.70f, 0.35f, 0.4f, 0.4f },
 			{ TEXT("rock"),          0.72f, 0.040f, 0.85f, 0.30f, 0.2f, 0.f },
 			{ TEXT("wood"),          0.68f, 0.020f, 0.22f, 0.45f, 0.f,  0.f },

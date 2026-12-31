@@ -16,6 +16,7 @@ Open the console, type the name and a number, and go on playing. 1 is what the g
 | 8 | `bc.Feel.Grip` | grip of all tyres | 0.85, 1.15 | table of surfaces, `BCVehicleSpecs.cpp` |
 | 9 | `bc.Feel.Brake` | strength of all brakes | 0.8, 1.3 | `Braking`, same file |
 | 10 | `bc.Feel.CarCamera` | how quickly the camera swings round behind the car | 0.6, 1.6 | `Vehicle`, `BCPlayerCameraManager.cpp` |
+| 11 | `bc.Feel.CarHold` | how firmly the tail of a car holds the road: 0 comes round, 2 never | 0.5, 1.5 | `TrailingHold`, `BCVehicleMovementComponent.cpp` |
 
 The settings page has mouse, stick, speed while aiming, help with aiming, field of view and shaking as well; both are multiplied.
 
@@ -79,7 +80,7 @@ Eight rounds at 25 m for a pistol are for pulling the trigger as fast as it goes
 | Leaning out | 0.22 s | | 0.17 s | |
 
 ## Driving
-For a car driven by a guest, 7 to 10 count on the guest's own machine.
+For a car driven by a guest, 7 to 11 count on the guest's own machine.
 
 | | Was | For the hand | Now | Why |
 |---|---|---|---|---|
@@ -89,9 +90,9 @@ For a car driven by a guest, 7 to 10 count on the guest's own machine.
 | Weight | every car answered alike | a truck steered like a roadster | roadster 6 % quicker than a V8 sedan's 1.0, stake truck a quarter slower, bus almost half | the weight sits in the wheel, not only in the engine |
 | Counter-steering | as slow as steering | too late | up to twice as fast while the tyres slide | a slide can be caught |
 | Foot brake | V8 from 50 km/h: 17 m | long, and on dirt the front wheels locked and the car went straight on | 14 m; never more than the road holds, and a quarter less while the wheel is turned | brake first, then turn, and a little of both still works |
-| Handbrake | just enough to lock the rear wheels | on asphalt sometimes nothing | locks for certain, and the tail has a fifth less grip while it is on | a tail that comes round on purpose |
-| Without it | front and rear alike | a coin toss | the rear holds 3 % more | runs wide rather than spinning |
-| Dirt | grip 0.66 against 0.86 on asphalt; the V8 can spin its wheels in first gear | good: tail out by the throttle | unchanged | |
+| Handbrake | just enough to lock the rear wheels | on asphalt sometimes nothing | locks for certain, and the tail has a third less grip while it is on | a tail that comes round on purpose |
+| Without it | front and rear alike | a coin toss | the rear holds 20 % more (3 % was not enough: `vehicles.md`, "How it feels to drive"), `bc.Feel.CarHold` | runs wide rather than spinning |
+| Dirt | grip 0.66 against 0.86 on asphalt; the V8 can spin its wheels in first gear | too little for a street 9.6 m wide | 0.78 | a corner at 30 km/h in 11.7 m, was 14.6 |
 | Camera behind the car | waits 1.1 s after the last look, then 23 degrees late in a bend at 30 km/h | you drive out of the picture | waits 0.9 s, about 14 degrees late; in a slide it turns 40 % of the way towards where the car really goes | see where you are going |
 | Camera distance, height, lens | about 5.2 m, 9 degrees down, 82 to 92 degrees with speed | good | unchanged | |
 | From the door to rolling | 1.5 s and 0.55 s for the starter: 2.05 s | long with bullets about | 1.2 and 0.35 s: 1.55 s. A sick engine, a crank and wires still take longer | under two seconds |

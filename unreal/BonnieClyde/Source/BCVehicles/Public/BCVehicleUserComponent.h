@@ -82,6 +82,8 @@ private:
 	double NextCarLook = 0.0;
 	void TellCar();
 	bool bHornHeld = false;
+	/** Seconds on the pedal of a car whose engine stands. */
+	float WantsEngine = 0.f;
 	bool bCareHeld = false;
 	/** Server: who is being helped up. */
 	TWeakObjectPtr<APawn> Caring;

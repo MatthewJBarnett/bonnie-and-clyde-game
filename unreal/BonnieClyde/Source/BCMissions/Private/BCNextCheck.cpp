@@ -192,8 +192,8 @@ double FBCNextCheck::LimitOf(FName Step)
 	}
 	if (Step == TEXT("runover"))
 	{
-		// 21 meetings of about four seconds, eight at most
-		return 200.0;
+		// 24 meetings of about four seconds, eight at most, and up to 15 s until somebody of the crowd comes along
+		return 300.0;
 	}
 	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
 }

@@ -97,6 +97,8 @@ public:
 	/** Out of the way of a car. Slowly, when it only creeps. */
 	/** A car comes at them and is here in Seconds. They need a moment to understand it, more when they look elsewhere; then they run, jump, or stand there. */
 	void SeeCar(const FVector& Aside, float Seconds, bool bSees);
+	/** See IBCAIPerson::GetCarNoticed. */
+	FVector2D CarNoticed = FVector2D::ZeroVector;
 	void RecognisedOutlaw(APawn* Outlaw, float Fame, float Sympathy);
 	void OnTalkedTo(APawn* By);
 	bool TakeHostage(APawn* By);

@@ -1739,11 +1739,12 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 	{
 		if (IBCAIPerson* Struck = Cast<IBCAIPerson>(GetOwner()))
 		{
-			// Buckshot from a few steps away throws anybody over. An ordinary person falls at the first bullet in the body or the leg, and gets up again to run.
+			// Buckshot from a few steps away throws anybody over. An ordinary person falls at every bullet, wherever it hits, and gets up again to run bent.
 			const bool bOrdinary = Struck->GetAIRole() == EBCAIRole::Civilian || Struck->GetAIRole() == EBCAIRole::Clerk;
 			const bool bClose = Info.Kind == EBCDamageKind::Pellet && Info.Distance < 700.f && Amount > 35.f;
-			if (bClose || (bOrdinary && Before > GetMaxHealth() * 0.95f && Amount > 12.f && (Info.Part == EBCBodyPart::Torso || Info.Part == EBCBodyPart::Leg)))
+			if (bClose || (bOrdinary && Amount > 3.f && Now() - ShotDownAt > 0.5))
 			{
+				ShotDownAt = Now();
 				Struck->KnockDownAt(Info.Direction * (bClose ? 260.0 : 90.0), bClose ? 2.5f : 1.8f, Info.Location, EBCFallHow::Bullet);
 			}
 		}

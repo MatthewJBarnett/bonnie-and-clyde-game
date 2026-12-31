@@ -913,9 +913,10 @@ void UBCUISubsystem::Poll()
 			}
 		}
 	}
-	if (BCTestMap::IsTownGame(GetPlayWorld()) && !UBCUISettings::Get()->WasHintSeen(TEXT("gv_home")))
+	const IBCMissionsInterface* TownJobs = BCTestMap::IsTownGame(GetPlayWorld()) ? IBCMissionsInterface::Get(GetPlayWorld()) : nullptr;
+	if (TownJobs && !TownJobs->IsMissionDone(BCTestMap::GetSliceMission(GetPlayWorld())))
 	{
-		// Nobody has said yet what that house is.
+		// Until the bank job is done a bed is of no use, and one mark more to wonder about.
 		for (int32 Index = Markers.Num() - 1; Index >= 0; --Index)
 		{
 			if (Markers[Index].Kind == TEXT("safehouse"))

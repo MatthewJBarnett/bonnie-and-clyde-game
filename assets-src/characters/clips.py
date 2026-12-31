@@ -166,7 +166,7 @@ def fire_rifle(t, T): return _stance(0, 4, False, _kick(t, .06, .4) * 1.2)
 def fire_auto(t, T): return _stance(0, 4, False, .35 + .30 * math.sin(2 * math.pi * t / T))
 @clip(2.2, False)
 def reload(t, T):
-    p = _stance(0, 4, True, 0, low=0); q = key(t, (0, 0), (.3, 1), (1.85, 1), (2.2, 0)); c = p.P['chest']; g0 = p.P['hand_r'].copy(); g = g0 * (1 - q) + (c + A(-.07, -.35, .06)) * q; p.trunk(rx(4) @ rz(6), rx(4 + 5 * q) @ rz(4), look=rx(3 + 24 * q) @ rz(-4 * q)); p.hand('_r', g, (-.8, .5, -.8), D=grip('_r', rz(25 * q) @ rx(-22 * q) @ FWD, rot(FWD, 35 * q) @ Z_), curl=(58, 70, 40)); pouch = p.P['hips'] + A(.18, -.185, .045); at = g + A(.045, .02, -.10); r = key(t, (0, g0 + A(.055, .028, -.035)), (.3, at), (.55, at + A(.02, 0, -.08)), (.95, pouch), (1.35, at + A(0, 0, -.05)), (1.5, at), (1.85, at), (2.2, g0 + A(.055, .028, -.035))); return p.hand('_l', r, (.8, .5, -.8), D=grip('_l', key(t, (0, (-.35, -1, .1)), (.4, (-.5, -.6, .6)), (.95, (-.2, -.1, -1)), (1.35, (-.5, -.6, .6)), (1.85, (-.5, -.6, .6)), (2.2, (-.35, -1, .1))), A(.4, .1, 1)), curl=44)
+    p = _stance(0, 4, True, 0, low=0); q = key(t, (0, 0), (.3, 1), (1.85, 1), (2.2, 0)); c = p.P['chest']; g0 = p.P['hand_r'].copy(); g = g0 * (1 - q) + (c + A(-.07, -.39, .06)) * q; p.trunk(rx(4) @ rz(6), rx(4 + 5 * q) @ rz(4), look=rx(3 + 24 * q) @ rz(-4 * q)); p.hand('_r', g, (-.8, .5, -.8), D=grip('_r', rz(25 * q) @ rx(-22 * q) @ FWD, rot(FWD, 35 * q) @ Z_), curl=(58, 70, 40)); pouch = p.P['hips'] + A(.20, -.205, .05); at = g + A(.045, .02, -.10); r = key(t, (0, g0 + A(.055, .028, -.035)), (.3, at), (.55, at + A(.02, 0, -.08)), (.95, pouch), (1.35, at + A(0, 0, -.05)), (1.5, at), (1.85, at), (2.2, g0 + A(.055, .028, -.035))); return p.hand('_l', r, (1.4, .2, -.6), D=grip('_l', key(t, (0, (-.35, -1, .1)), (.4, (-.5, -.6, .6)), (.95, (-.2, -.1, -1)), (1.35, (-.5, -.6, .6)), (1.85, (-.5, -.6, .6)), (2.2, (-.35, -1, .1))), A(.4, .1, 1)), curl=44)
 @clip(3.0, False)
 def reload_rifle(t, T): return _long_reload(t, T, 1)
 @clip(3.2, False)
@@ -288,7 +288,7 @@ def _box_arms(p): c = p.P['chest']; C = p.D['chest']; [p.hand(k, c + C @ A(.185 
 def carry_walk(t, T): return _gait(t, T, 1.25, .63, .04, lean=-1, hold=lambda p, k, m, w, ph: _box_arms(p) if m < 0 else None, twist=3)
 @clip(5.)
 def write(t, T):
-    def arms(p, t, b): c = p.P['chest']; p.hand('_l', c + A(.06, -.27, -.03), (.8, .5, -1), D=grip('_l', A(-.75, -.7, .1), A(-.3, .5, .6)), curl=24); s = (t / T * 4) % 1; p.hand('_r', c + A(-.045 + .05 * s, -.29 + .006 * math.sin(60 * t / T * 6.28), .015), (-.9, .4, -1), D=grip('_r', A(.55, -.75, -.25), A(.4, -.2, .8)), curl=(42, 48, 26))
+    def arms(p, t, b): c = p.P['chest']; p.hand('_l', c + A(.06, -.33, -.03), (1.4, .2, -.6), D=grip('_l', A(-.75, -.7, .1), A(-.3, .5, .6)), curl=24); s = (t / T * 4) % 1; p.hand('_r', c + A(-.045 + .05 * s, -.345 + .006 * math.sin(60 * t / T * 6.28), .015), (-1.4, .2, -.6), D=grip('_r', A(.55, -.75, -.25), A(.4, -.2, .8)), curl=(42, 48, 26))
     p = _idle(t, T, arms=arms); p.trunk(rx(1), rx(5), look=rx(28) @ rz(-3)); arms(p, t, 0); return p
 @clip(5.)
 def phone(t, T): 

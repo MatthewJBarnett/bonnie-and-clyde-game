@@ -161,6 +161,7 @@ public:
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) override;
 	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) override;
+	virtual FVector2D GetCarNoticed() const override;
 	/** Any machine. In the air, on the ground or getting up again. */
 	bool IsFallen() const;
 	virtual void ShowAct(FName InAct) override;

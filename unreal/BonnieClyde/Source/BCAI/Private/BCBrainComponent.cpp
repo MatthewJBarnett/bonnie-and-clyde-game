@@ -1760,6 +1760,7 @@ void UBCBrainComponent::SeeCar(const FVector& Aside, float Seconds, bool bSees)
 	const UBCAISettings& Settings = UBCAISettings::Get();
 	const FVector2D& Start = bSees ? Settings.CarStartSeen : Settings.CarStartUnseen;
 	const float Slow = static_cast<float>(FMath::FRandRange(Start.X, Start.Y));
+	CarNoticed = FVector2D(Now(), 0.0);
 	if (FMath::FRand() < Settings.CarRooted)
 	{
 		// Rooted to the spot
@@ -1771,6 +1772,7 @@ void UBCBrainComponent::SeeCar(const FVector& Aside, float Seconds, bool bSees)
 	DodgeDirection = Aside.GetSafeNormal2D();
 	DodgeSpeed = static_cast<float>(FMath::FRandRange(Settings.CarEscape.X, Settings.CarEscape.Y));
 	DodgeFrom = Now() + Slow;
+	CarNoticed.Y = DodgeFrom;
 	DodgeUntil = DodgeFrom + Settings.CarEscapeSeconds;
 	bDives = Seconds - Slow < 0.8f && FMath::FRand() < 0.65f;
 }

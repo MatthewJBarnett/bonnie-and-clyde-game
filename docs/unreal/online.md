@@ -114,7 +114,7 @@ bHasVoiceEnabled=true
 Push to talk uses the engine's voice channel; mouths move for whoever talks. Better voice (positional, noise suppression) can replace `SetTalking` and `SetMuted` alone.
 
 ### Two brothers in two houses
-**The simplest way, for the two of you.** One of you signs up at tailscale.com, invites the other by e-mail, and both of you install the Tailscale app on your Macs and sign in; that is needed only once and takes about fifteen minutes. The personal plan costs nothing and is meant for up to six people who don't use it for business (found by a search of their website on 31 December 2026, so look at the price once more when you sign up). After that, the one who starts the game opens Esc, Friends, copies the line under "From another house" and sends it, and the other one pastes it under "Join a friend".
+**The simplest way, for the two of you.** One of you signs up at tailscale.com, invites the other by e-mail, and both of you install the Tailscale app on your Macs and sign in; that is needed only once and takes about fifteen minutes. The personal plan costs nothing and is meant for up to six people who don't use it for business (found by a search of their website on 31 December 2026, so look at the price once more when you sign up). After that, the one who starts the game opens Esc, Friends, copies the line under "If the code does not work" and sends it, and the other one pastes it under "Join a friend".
 
 Read in the code and in Epic's documentation on 31 December 2026; nothing tried on a real line yet. Three ways, all over the same page "Join a friend". The host always starts with **"People with the code"**. Best for a start: **A**.
 

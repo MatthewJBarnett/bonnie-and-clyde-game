@@ -533,7 +533,7 @@ class World:
             'Num': lambda: len(o), 'IsEmpty': lambda: not o, 'Add': add, 'Emplace': add, 'AddUnique': unique, 'IsValidIndex': lambda i: isinstance(i, int) and 0 <= i < len(o), 'Last': lambda n=0: o[-1 - n],
             'FindByPredicate': lambda f: o[first(f)] if first(f) >= 0 else None, 'ContainsByPredicate': lambda f: first(f) >= 0, 'IndexOfByPredicate': first, 'Contains': lambda x: x in o, 'Reserve': lambda n: None,
             'Reset': lambda *a: o.clear(), 'Empty': lambda *a: o.clear(), 'Find': lambda x: x if x in o else None, 'GetData': lambda: o, 'Init': lambda v, n: o.__setitem__(slice(None), [v] * n),
-            'SetNum': lambda n: o.__setitem__(slice(None), (list(o) + [None] * n)[:n]), 'Sort': sort, 'StableSort': sort, 'AddDefaulted_GetRef': ref, 'IsValid': lambda: True}[name]
+            'SetNum': lambda n: o.__setitem__(slice(None), (list(o) + [None] * n)[:n]), 'Sort': sort, 'StableSort': sort, 'AddDefaulted_GetRef': ref, 'Append': lambda more: o.extend(list(more)), 'IsValid': lambda: True}[name]
 
     # ---- names of the engine and of the parts that are not pages
     def printf(self, text, *a):
@@ -582,7 +582,7 @@ class World:
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
             'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
             'FCoreStyle::GetDefaultFontStyle': lambda kind, size: Font('engine', size), 'FChar::ToUpper': lambda c: c.upper(), 'BCDates::OfDay': lambda day: datetime.datetime(1932, 3, 1) + datetime.timedelta(days=day), 'BCDates::Text': lambda d: f'{d:%B} {d.day}, {d.year}', 'BCDates::LongText': lambda d: f'{d:%A}, {d:%B} {d.day}, {d.year}',
-            'ScreenSizes': lambda: Arr([V(1280, 720), V(1512, 982), V(1920, 1080), V(3024, 1964)]), 'UBCUISettings::FindDef': lambda k: None, 'UBCSignServiceBase::Get': lambda w: None, 'EVisibility::HitTestInvisible': 'HitTestInvisible',
+            'ScreenSizes': lambda: Arr([V(1280, 720), V(1512, 982), V(1920, 1080), V(3024, 1964)]), 'UBCUISettings::FindDef': lambda k: next((d for d in self.program.invoke(self.program.functions['UBCUISettings::Defs'], [], None) if d.Key == k), None), 'UBCSignServiceBase::Get': lambda w: None, 'EVisibility::HitTestInvisible': 'HitTestInvisible',
             'UBCGameUserSettings::Get': lambda: S(UsesHardwareRayTracing=lambda: True, UsesMegaLights=lambda: True, UsesStrandHair=lambda: False), 'UBCInputSubsystem::Get': lambda c: S(GetBindings=keys_of_the_game),
             'FSlateDrawElement::MakeBox': put('box'), 'FSlateDrawElement::MakeText': put('text'), 'FSlateDrawElement::MakeLines': put('lines')})
         for name in ('Measure', 'Font', 'Brush', 'Solid', 'HasPicture', 'V2', 'GetTextScale', 'ListStyle', 'BarStyle'):

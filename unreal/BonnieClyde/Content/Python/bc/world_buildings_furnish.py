@@ -1244,7 +1244,7 @@ BEDS = {'bed_double', 'bed_single', 'cot', 'cell_bunk', 'bunk_double', 'mattress
 # The model for tools, cloth and shoes is a shelf without anything on it. What lies there, by trade; the first is the most frequent.
 ON_SHELVES = {'hardware': ['cartons', 'good_bottle_oil', 'lantern_barn', 'good_jar_mason', 'good_box_shells', 'good_lunch_pail'], 'parts': ['good_bottle_oil', 'cartons', 'good_bottle_oil', 'good_jar_mason'], 'feed': ['cartons', 'good_jar_mason', 'lantern_barn'],
               'dry': ['cartons', 'cartons', 'good_box_soap', 'good_lunch_pail'], 'shoes': ['cartons'], 'laundry': ['good_box_soap', 'good_box_starch', 'cartons']}
-LEVELS = (0.505, 0.845, 1.145, 1.425)       # of that model, metres
+LEVELS = (0.125, 0.505, 0.845, 1.145, 1.425)       # of that model, metres; the lowest is the highest
 
 
 def stock(f, use, rnd):
@@ -1256,7 +1256,7 @@ def stock(f, use, rnd):
                     continue
                 n = rnd.choice(kinds)
                 w = ITEMS[n][0] + (0.04 if n != 'lantern_barn' else 0.1)
-                if ITEMS[n][2] > 0.27 and level > 0.6:
+                if ITEMS[n][2] > 0.27 and level > 0.2:
                     # Too tall for the narrow ones.
                     n, w = 'cartons', 0.36
                 fit = int((hi - lo) / w)
@@ -1292,6 +1292,9 @@ def better(f, use, name, rnd):
             return t
         return go
     def clear(side, name, **k):
+        if side == 'f' and kind in ('shop', 'barber'):
+            # The show window has a sill inside.
+            k['gap'] = 0.22
         # Not before a telephone, a clock or a picture that hangs there already.
         t = put(side, name, **k)
         if t and any(s == side and abs(u - t['u']) < (w + ITEMS[name][0]) / 2 and z0 < ITEMS[name][2] + 0.4 * (z1 - z0 > 0.6) for s, u, w, z0, z1 in f.hung):
@@ -1315,7 +1318,7 @@ def better(f, use, name, rnd):
             for i in has('barrel_goods') + has('coffee_grinder') + has('candy_jars'):
                 take(i)
         # Shelves along the walls where no window is, then in rows down the middle, back to back, with room to walk.
-        for s in 'lrbf':
+        for s in 'lrb':
             for _ in range(6):
                 if len(has(shelf)) > (area / 11 if shelf in ('shelf_goods', 'shelf_drugs') else area / 20) or not f.put(s, shelf, front=0.7):
                     break
@@ -1432,7 +1435,7 @@ def better(f, use, name, rnd):
         if t and t['n'] == 'rocking_chair':
             f.seat(t)
         if t and t['n'] == 'nightstand':
-            f.on(t, rnd.choice(('radio_cathedral', 'phonograph_horn') if f.power else ('clock_mantel',)))
+            f.on(t, 'radio_cathedral' if f.power else 'clock_mantel')
     elif kind == 'bed' and not any(m['t'] == 'bed' for m in f.marks):
         for n in ('bed_single', 'cot'):
             b = f.any('blrf', n, front=0.0)

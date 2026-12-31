@@ -34,7 +34,6 @@ class Whole:
         s.trunk = s.outward(add([cut(q, lambda b: ~np.isin(b, full), 5000) for q in s.pieces]))
         def over(m): return any(w in m for w in OVER) and not any(w in m for w in ('trousers', 'shirt'))
         s.over = [(q[0], s.outward(cut(q, lambda b: ~np.isin(b, full), 6000))) for q in s.pieces if over(q[0])]
-        s.full = [(q[0], s.outward(cut(q, lambda b: np.ones(len(b), bool), 10 ** 7))) for q in s.pieces if over(q[0])]
         s.under = [(q[0], cut(q, lambda b: ~np.isin(b, full), 2500)) for q in s.pieces if any(w in q[0] for w in UNDER)]
         s.rest = s.layers(s.b.rest[None], s.b.restM[None])[0]
     def outward(s, q):

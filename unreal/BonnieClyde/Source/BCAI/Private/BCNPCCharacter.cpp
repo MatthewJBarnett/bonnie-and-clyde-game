@@ -745,6 +745,12 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 	}
 }
 
+FVector2D ABCNPCCharacter::GetCarNoticed() const
+{
+	const UBCBrainComponent* Mind = GetBrain();
+	return Mind ? Mind->CarNoticed : FVector2D::ZeroVector;
+}
+
 bool ABCNPCCharacter::IsFallen() const
 {
 	return bRagdoll || GetWorld()->GetTimeSeconds() < GetUpUntil;

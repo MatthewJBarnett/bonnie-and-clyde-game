@@ -354,6 +354,8 @@ private:
 	int32 SwingStep = 0;
 	double BlockStart = -100.0;
 	double StaggerUntil = 0.0;
+	/** Server. When a bullet last threw them over: a burst does not do it with every round. */
+	double ShotDownAt = -10.0;
 	double KnockedUntil = 0.0;
 	double LegUntil = 0.0;
 	/** Server: when a friend last hit us, and when that began. */

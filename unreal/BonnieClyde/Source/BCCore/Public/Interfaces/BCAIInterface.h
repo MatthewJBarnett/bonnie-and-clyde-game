@@ -155,6 +155,8 @@ public:
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) {}
 	/** The same, with the place that was hit in the world (zero: not known) and what hit it: BCFall. */
 	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) { KnockDown(ImpulseNs, Seconds); }
+	/** Server, for the test runover. World seconds: X when they last noticed the car of a player, Y when they move because of it (0: rooted to the spot). */
+	virtual FVector2D GetCarNoticed() const { return FVector2D::ZeroVector; }
 	/** Server. One half of a scene for two, see BCPair.h. Without bPlay only the answer whether it could be played now. */
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) { return false; }
 	/**

@@ -87,7 +87,7 @@ Still open:
 
 ## Everybody shows a hit
 - **Figures of the crowd** have no collision. `GetAimDirection` asks `FindCrowdOnRay`, and `Shoot` makes real up to three who stand in the line (`PromoteCrowdOnRay`) and a passing car with its driver (`PromoteTrafficOnRay`). `Equip` then calls `IBCAIPerson::CombatReady`, so that health and reactions exist before the bullet and not a frame later.
-- Every bullet and blow sends `HitReact`, also to people who take no damage (`SetDamageTakenScale` 0); the shooter gets the mark and the sound. An ordinary person falls at the first bullet in body or leg and gets up again; buckshot from under 7 m throws anybody over.
+- Every bullet and blow sends `HitReact`, also to people who take no damage (`SetDamageTakenScale` 0); the shooter gets the mark and the sound. An ordinary person falls at every bullet that does not kill, wherever it hits (at most once in half a second), and gets up again to run bent; buckshot from under 7 m throws anybody over.
 - The dead are struck too (`TracePeople(..., bFallen)`) and are pushed. Orders and eyes still pass over them.
 - Without `DA_CombatVisuals` blood, dust, tracer, flash and sparks are plain coloured scraps instead of nothing. The own tracer is brighter and lasts at least 0.03 s.
 - **At arm's length**: somebody under the mark less than 90 cm from the chest of the shooter was missed, because the bullet then flew parallel to the view, half a step beside them. Now it goes to them. Within 6 m whoever has the capsule in the line is hit in the body (`TraceNear`), whatever the bones say.

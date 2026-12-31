@@ -1428,6 +1428,8 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	const float Free = 1.f - ClipWeight;
 	/** A person with short arms has the butt a little further back. */
 	float Back = 0.f;
+	/** And the other hand holds nearer, in the line of the barrel. */
+	float Slide = 0.f;
 	// Through the sights the comb lies at the cheek. From behind one sees whether the butt is in the hollow of the shoulder or goes through the collar.
 	const double ButtAhead = Frame->bFirstPerson ? 3.0 : 7.5;
 	const double ButtUp = Frame->bFirstPerson ? 11.0 : 7.0;
@@ -1451,14 +1453,16 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		const FVector ForeAt = Edit.At(UpperArmR) - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock + Hold.X) + AimUp * (ButtUp + Hold.Z);
 		const double Arm = FVector::Dist(Edit.At(UpperArmL), Edit.At(LowerArmL)) + FVector::Dist(Edit.At(LowerArmL), Edit.At(HandL));
 		const float Short = static_cast<float>(FVector::Dist(Edit.At(UpperArmL), ForeAt) - Arm * 0.97 - 5.0);
-		const float Extra = FMath::Clamp(Short * 2.f, 0.f, 24.f) * AimWeight * HoldWeight * Free;
+		const float Extra = FMath::Clamp(Short * 2.f, 0.f, 34.f) * AimWeight * HoldWeight * Free;
 		// The blow goes into the shoulder and takes it back.
 		const float Round = Extra + Kick * 5.f * AimWeight * Free;
 		Edit.Turn(Spine, Around(UpAxis, Round * 0.4f));
 		Edit.Turn(Chest, Around(UpAxis, Round * 0.6f) * Around(R, Kick * -2.f * AimWeight * Free));
 		Edit.Turn(Neck, Around(UpAxis, Round * -0.5f));
 		Edit.Turn(Head, Around(UpAxis, Round * -0.5f));
-		Back = FMath::Clamp(Short - Extra * 0.5f, 0.f, 8.f);
+		// Only a little: further back the butt would come out behind the shoulder.
+		Back = FMath::Clamp(Short - Extra * 0.5f, 0.f, 1.5f);
+		Slide = FMath::Clamp(Short - Extra * 0.5f - Back, 0.f, 9.f);
 	}
 	const FVector Shoulder = Edit.At(UpperArmR);
 	const double ArmLength = FVector::Dist(Shoulder, Edit.At(LowerArmR)) + FVector::Dist(Edit.At(LowerArmR), Edit.At(HandR));
@@ -1467,7 +1471,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 	FVector Aimed;
 	if (Grip.Stock > 0.f)
 	{
-		Aimed = Shoulder - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock - Back - Kick * 4.5) + AimUp * ButtUp;
+		Aimed = Shoulder - AimRight * 5.0 + Aim * (ButtAhead + Grip.Stock - Back - FMath::Min(Kick * 4.5, 2.5)) + AimUp * ButtUp;
 	}
 	else if (bLong)
 	{
@@ -1514,7 +1518,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		const FVector Z = Held.GetRotation().GetAxisZ();
 		const bool bUnder = bLong && !Grip.bFrontGrip;
 		// The mark lies on the underside of the wood; the middle of the hand is a little above the skin of the palm.
-		const FVector At = Held.TransformPosition((bLong ? Frame->ForeGrip : Grip.Fore) + FVector(-Grip.ForeBack, 0.0, bUnder ? 1.6 : 0.0));
+		const FVector At = Held.TransformPosition((bLong ? Frame->ForeGrip : Grip.Fore) + FVector(-Grip.ForeBack - Slide, 0.0, bUnder ? 1.6 : 0.0));
 		// Under the fore-end, fingers up on the far side; or closed round the front grip, or round the fist that holds the pistol.
 		const FQuat Turn = bLong && Grip.bFrontGrip ? Frame->Hands.Turn(0, X * 0.85 + Y * 0.5, Y * 0.85 - X * 0.5)
 			: bLong ? Frame->Hands.Turn(0, X * 0.5 + Y * 0.75 + Z * 0.35, Z - Y * 0.25) : Frame->Hands.Turn(0, X * 0.6 + Y * 0.75 - Z * 0.1, Y * 0.75 - X * 0.6);

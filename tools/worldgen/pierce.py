@@ -257,8 +257,21 @@ def pairs(things):
             seen.add((i, j)); yield a, b
 
 
+def middles():
+    """The table MIDDLE of world_buildings_pieces.py."""
+    cat = pieces.Catalog(ART); keep = dict(fireplace=(.145, 0, -.02), clutter_workbench=(.117, 0, 0))      # a hearth may stand in its wall; tools lie as on the bench
+    used = {i for n in furnish_.ITEMS for i in [n, *pieces.ALIAS.get(n, [])]}
+    for m, r in sorted(cat.rows.items()):
+        if r['area'] not in ('furniture', 'props') or not any(re.fullmatch(u + r'(_[a-z0-9]+)?', m) for u in used) or re.match(r'picture|paper|lamp_(bare|ceiling|pendant|school|bulb)|phone_wall|tool_wall|clock_wall|curtains|cabinet_medicine|bank_vault|cell_front|window|string|billboard|tent|tree', m): continue
+        t = [t for t, _ in model(cat, m).values()]
+        if not t: continue
+        p = np.concatenate(t).reshape(-1, 3); lo, hi = p.min(0), p.max(0); c = (lo + hi) / 2; v = keep.get(m) or (round(float(c[0]), 3), round(float(c[1]), 3), round(min(0.0, float(lo[2])), 3))
+        if abs(v[0]) > .012 or abs(v[1]) > .012 or v[2] < -.008: print('%r: (%g, %g, %g),' % (m, *v))
+
+
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--town', default='grapevine'); p.add_argument('--house'); p.add_argument('--least', type=float, default=1.0); p.add_argument('--out'); p.add_argument('--all', action='store_true'); p.add_argument('--limit', type=int); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('--town', default='grapevine'); p.add_argument('--house'); p.add_argument('--least', type=float, default=1.0); p.add_argument('--out'); p.add_argument('--all', action='store_true'); p.add_argument('--limit', type=int); p.add_argument('--middles', action='store_true'); a = p.parse_args()
+    if a.middles: return middles()
     things = collect(a.town, a.house); print('%d things' % len(things), dict(collections.Counter(t.kind for t in things)), flush=True); worst = {}
     for n, (x, y) in enumerate(pairs(things)):
         if n % 3000 == 2999: print('  %d pairs looked at, %d go through' % (n + 1, len(worst)), flush=True)

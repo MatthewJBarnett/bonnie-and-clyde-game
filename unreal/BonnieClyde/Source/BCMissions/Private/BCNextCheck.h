@@ -118,6 +118,13 @@ private:
 	bool bRunHit = false;
 	bool bRunInside = false;
 	FString RunFaults;
+	/** For each speed: how many who stood there were tried, and how many were run over. */
+	int32 RunTried[3] = {};
+	int32 RunOverOf[3] = {};
+	/** World seconds when the car set off, and how far off the car was when they noticed it, cm. */
+	double RunBegan = 0.0;
+	double RunNoticedAt = -1.0;
+	double RunCame = 0.0;
 	int32 Count = 0;
 	/** Steps of the wheel on the page that is open, or -1 before it is. */
 	int32 Wheeled = -1;

@@ -174,7 +174,12 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 260.0;
 	}
-	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("runover") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
+	if (Step == TEXT("runover"))
+	{
+		// 21 meetings of up to nine seconds
+		return 260.0;
+	}
+	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") || Step == TEXT("mug") ? 110.0 : 75.0;
 }
 
 // ---------------------------------------------------------------- the course
@@ -769,7 +774,9 @@ FBCNextCheck::EResult FBCNextCheck::Drive()
 
 namespace BCNextCheck
 {
-	const double RunSpeeds[] = { 15.0, 40.0, 90.0 };
+	const double RunSpeeds[] = { 20.0, 40.0, 90.0 };
+	/** So many who stand in the way are tried at each speed, one after another; of the other kinds one. */
+	constexpr int32 RunRounds = 4;
 	const TCHAR* const RunKinds[] = { TEXT("standing"), TEXT("sitting"), TEXT("in a scene"), TEXT("of the crowd") };
 
 	/** Whoever lies has a capsule that cars ignore, see ABCNPCCharacter::StartRagdoll. */
@@ -953,6 +960,11 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		}
 		RunFrom = Car->GetActorTransform();
 		RunFaults.Reset();
+		for (int32 Index = 0; Index < NumSpeeds; ++Index)
+		{
+			RunTried[Index] = RunOverOf[Index] = 0;
+		}
+		Measured[2] = 0.0;
 		Count = 0;
 		Before = 0;
 		Next();
@@ -964,7 +976,7 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		Note = TEXT("the car is gone");
 		return EResult::No;
 	}
-	const int32 Kind = Count / NumSpeeds;
+	const int32 Kind = FMath::Max(0, Count / NumSpeeds - (BCNextCheck::RunRounds - 1));
 	const double Speed = BCNextCheck::RunSpeeds[Count % NumSpeeds] / 0.036;
 	if (Part == 1)
 	{
@@ -991,8 +1003,9 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			{
 				Motor->TryExit(Me(), true);
 			}
-			Note = FString::Printf(TEXT("%d of %d run over, %d got away%s%s"), static_cast<int32>(Before), Count, static_cast<int32>(Measured[2]), RunFaults.IsEmpty() ? TEXT("") : TEXT(". WRONG: "), *RunFaults);
-			return RunFaults.IsEmpty() && Before >= Count / 3 ? EResult::Yes : EResult::No;
+			Note = FString::Printf(TEXT("who stood there: %d of %d at 20 km/h, %d of %d at 40, %d of %d at 90; all together %d of %d run over, %d got away%s%s"), RunOverOf[0], RunTried[0], RunOverOf[1], RunTried[1], RunOverOf[2], RunTried[2],
+				static_cast<int32>(Before), Count, static_cast<int32>(Measured[2]), RunFaults.IsEmpty() ? TEXT("") : TEXT(". WRONG: "), *RunFaults);
+			return RunFaults.IsEmpty() && RunOverOf[1] >= 3 && RunOverOf[2] >= BCNextCheck::RunRounds ? EResult::Yes : EResult::No;
 		}
 		// The place where the car stood, turned until there is a free way of 24 m.
 		FVector Ahead = RunFrom.GetRotation().GetForwardVector().GetSafeNormal2D();
@@ -1075,6 +1088,9 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		{
 			Body->PlayPairClip(Kind == 1 ? TEXT("sit") : TEXT("talk"), static_cast<float>((-RunWay).Rotation().Yaw), true);
 		}
+		RunBegan = World()->GetTimeSeconds();
+		RunNoticedAt = -1.0;
+		RunCame = 0.0;
 		Next();
 	}
 	else if (Part == 4)
@@ -1113,6 +1129,15 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			}
 			else
 			{
+				const IBCAIPerson* Mind = Cast<IBCAIPerson>(Person);
+				if (RunNoticedAt < 0.0 && Mind && Mind->GetCarNoticed().X >= RunBegan)
+				{
+					RunNoticedAt = FMath::Max(0.0, -Along);
+				}
+				if (Along < 300.0)
+				{
+					RunCame = FMath::Max(RunCame, FMath::Abs(FVector::DotProduct(Person->GetActorLocation() - RunSpot, FVector(-RunWay.Y, RunWay.X, 0.0))));
+				}
 				// How fast anybody gets out of the way
 				Measured[1] = FMath::Max(Measured[1], Person->GetVelocity().Size2D());
 			}
@@ -1145,6 +1170,19 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 			if (bRunHit && Speed > 1000.0 && Measured[0] < 150.0)
 			{
 				RunFaults += Who + FString::Printf(TEXT("thrown only %.1f m; "), Measured[0] * 0.01);
+			}
+			if (Kind == 0)
+			{
+				++RunTried[Count % NumSpeeds];
+				RunOverOf[Count % NumSpeeds] += bRunHit ? 1 : 0;
+			}
+			if (!bRunHit)
+			{
+				const IBCAIPerson* Mind = Cast<IBCAIPerson>(Clerk.Get());
+				const FVector2D Noticed = Mind ? Mind->GetCarNoticed() : FVector2D::ZeroVector;
+				Write(RunNoticedAt < 0.0 ? FString::Printf(TEXT("    never noticed the car, and came %.1f m aside"), RunCame * 0.01)
+					: FString::Printf(TEXT("    noticed the car %.2f s after it set off, when it was %.1f m away; %s; had come %.1f m aside when it was there"), Noticed.X - RunBegan, RunNoticedAt * 0.01,
+						*(Noticed.Y > 0.0 ? FString::Printf(TEXT("started %.2f s later"), Noticed.Y - Noticed.X) : FString(TEXT("did not start at all"))), RunCame * 0.01));
 			}
 			Before += bRunHit ? 1 : 0;
 			Measured[2] += bRunHit ? 0.0 : 1.0;

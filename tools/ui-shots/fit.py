@@ -8,7 +8,7 @@ import shots
 import slate
 
 default, read = {}, shots.Settings.__init__
-screens = ((1440, 810), (1512, 982), (1728, 1117), (2560, 1440))
+screens = ((1280, 720), (1512, 850), (1440, 810), (1512, 982), (1728, 1117), (2560, 1440))
 bad = 0
 for everything, letters in ((125, 100), (160, 100), (125, 160), (160, 160), (80, 80)):
     def init(self):

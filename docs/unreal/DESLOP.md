@@ -180,6 +180,7 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | A shot moves the picture, but hardly the one who shoots, and every gun the same | The gun kicks into arm and shoulder, each as hard as it is | Fire revolver, shotgun and Thompson | changed |
 | Empty cases appear where the gun was when it fired | They leave the gun where it is now; with the pump or bolt, not before | Fire the shotgun while walking | changed |
 | Somebody who is hit jerks and goes on as if nothing had happened | A hand goes to the wound for some seconds, also after getting up | Shoot at a leg | changed |
+| A townsperson hit in the arm, or hit a second time without dying, stayed on their feet | They fall at every bullet, cry out and bleed, and run away bent | Shoot a passer-by in the arm | changed |
 | Putting a gun away looks like drawing it once more | The hand takes it back to the holster | Draw, then put it away | changed |
 | Shooting: left click with the gun put away drew it, and fired 350 ms later if the button was still down | It only draws (350 ms). The next click fires in the next picture, 16 to 25 ms | Gun away, hold the left button for two seconds: no shot | changed |
 | Shooting: a click in the pause after a shot was lost after 150 to 250 ms; two clicks within one picture counted as one | One click is kept until the gun is ready, for 1000 ms at most | Shotgun: click twice quickly, two shots | changed |

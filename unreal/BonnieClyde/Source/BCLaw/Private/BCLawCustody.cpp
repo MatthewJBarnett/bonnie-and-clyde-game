@@ -87,7 +87,7 @@ void FBCLawCustody::Take(FBCOutlaw& Outlaw, APawn* Officer)
 	{
 		Man->Order(EBCManTask::Hold, FVector::ZeroVector, Outlaw.Pawn.Get());
 	}
-	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f ? TEXT("We've been looking for you for a long time. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
+	UBCLawSubsystem::LetSpeak(Officer, Outlaw.Shown >= 3.f && Outlaw.Escapes > 0 ? TEXT("We've been looking for you for a long time. Turn around.") : TEXT("Hands behind your back. You're coming with me."));
 	Law.Raise(TEXT("BC.Event.Law.Arrested"), Officer, Outlaw.GetPawn(), Outlaw.LastSeen, Outlaw.Id, Outlaw.Shown);
 	Law.Say(FString(), HelpIsNear(Outlaw) ? TEXT("You are in handcuffs. A friend can still come and free you.") : TEXT("You are in handcuffs. Choose quickly what to do."), Outlaw.Id);
 }
@@ -393,7 +393,9 @@ bool FBCLawCustody::Judge(const FBCOutlaw& Outlaw, FName& OutJail, float& OutSen
 	const float Opinion = Law.Courts().LocalOpinion(Outlaw.Id, Outlaw.LastSeen);
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	const float Verdict = 1.f - Opinion * 0.35f;
-	OutSentence = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, LongestSentence());
+	// The small game is short, and there a light charge must still be lighter than a heavy one: 17 s at one star, 25 at two, 33 at three, then the longest.
+	const float Base = Settings->BaseSentence * (BCTestMap::IsTownGame(Law.GetWorld()) ? 0.36f : 1.f);
+	OutSentence = FMath::Clamp(Base * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, LongestSentence());
 	const float Dollars = FMath::Clamp((25.f + (Outlaw.Arrests + 1) * 20.f + Stars * 35.f) * Verdict, 25.f, 400.f);
 	OutFine = Outlaw.Fine + FMath::RoundToInt32(Dollars / 5.f) * 500;
 	return !OutJail.IsNone();

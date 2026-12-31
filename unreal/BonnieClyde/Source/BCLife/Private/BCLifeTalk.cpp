@@ -70,6 +70,11 @@ FString UBCLifeSubsystem::Line(FBCResidentState& Resident, FName Kind)
 	{
 		return SuccessorLine(Resident);
 	}
+	if (BCTestMap::IsLeftOut(GetWorld(), TEXT("strangers")))
+	{
+		// These promise something the small game does not have: things kept behind the lamp oil, a tunnel, eggs, a sack with silver.
+		Kind = Kind == TEXT("wanted") ? FName(TEXT("cold")) : Kind == TEXT("warm") || Kind == TEXT("hint") || Kind == TEXT("helped") || Kind == TEXT("work") ? FName(TEXT("greet")) : Kind;
+	}
 	TArray<const FString*, TInlineAllocator<8>> Newer;
 	for (const FBCLaterLine& Later : Resident.Data->Later)
 	{
@@ -172,7 +177,7 @@ FString UBCLifeSubsystem::Greeting(FBCResidentState& Resident, const FBCLifePlay
 	{
 		return Line(Resident, TEXT("helped"));
 	}
-	if (HasHeard(Resident, Player.CastId) && FMath::FRand() < (Resident.Met.Contains(Player.CastId) ? 0.12f : 0.35f + 0.5f * Legend().FaceOf(Player.CastId) / 100.f))
+	if (!BCTestMap::IsLeftOut(GetWorld(), TEXT("legend")) && HasHeard(Resident, Player.CastId) && FMath::FRand() < (Resident.Met.Contains(Player.CastId) ? 0.12f : 0.35f + 0.5f * Legend().FaceOf(Player.CastId) / 100.f))
 	{
 		const FString Known = LegendState()->GetGreeting(Player.CastId, FMath::Rand());
 		if (!Known.IsEmpty())
@@ -338,7 +343,7 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 		Resident.SaidAbout.Add(Room);
 		return FString::Printf(TEXT("A quiet man rented a room at %s, and he's asking people what kind of car you drive. I think he's a policeman."), *BCLife::PlaceText(this, Lodging));
 	}
-	const FString Tale = FMath::FRand() < 0.4f ? LegendState()->GetRumour(Word().TownAt(Resident.Position), FMath::Rand()) : FString();
+	const FString Tale = !BCTestMap::IsLeftOut(GetWorld(), TEXT("legend")) && FMath::FRand() < 0.4f ? LegendState()->GetRumour(Word().TownAt(Resident.Position), FMath::Rand()) : FString();
 	if (!Tale.IsEmpty())
 	{
 		return Tale;
@@ -415,6 +420,13 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 		SayAloud(*Resident, TEXT("I can't hear you! My ears are still ringing!"));
 		return true;
 	}
+	const bool bSmall = BCTestMap::IsLeftOut(GetWorld(), TEXT("strangers"));
+	const FBCResidentLife& Places = LifeOf(*Resident);
+	if (bSmall && Resident->At != Places.Home.GetId() && Resident->At != Places.Work.GetId())
+	{
+		// Somebody from another town at the counter: their own words are about a bridge, a cotton gin or a gym that are not here. They answer like anybody else.
+		return false;
+	}
 	const bool bFirst = !Resident->Met.Contains(Player->CastId);
 	Resident->Met.Add(Player->CastId);
 	if (bFirst)
@@ -425,6 +437,22 @@ bool UBCLifeSubsystem::Talk(APawn* Body, APawn* By)
 	SetMode(*Resident, EBCBodyMode::Talking);
 	Person->CommandBehavior(EBCAIBehavior::Talk, By);
 	Mine.TalkSince = Seconds();
+	const float Liked = OpinionOf(*Resident, Player->CastId);
+	const bool bNeeds = (Resident->Data->bHeals && IsWounded(Player->Pawn) && Liked > -30.f) || (Player->Heat >= 0.5f && Liked >= HideNeeds(Player->CastId));
+	if (bSmall && !bNeeds)
+	{
+		// One sentence each time, no page: hello, then what they have heard, then goodbye. A list with "What have you heard?" and "Take care" led nowhere.
+		Mine.PlainTimes = Mine.PlainWith == Resident->Data->Id && Seconds() - Mine.PlainAt < 120.0 ? Mine.PlainTimes + 1 : 1;
+		Mine.PlainWith = Resident->Data->Id;
+		Mine.PlainAt = Seconds();
+		const FString Said = Mine.PlainTimes == 1 ? Greeting(*Resident, *Player) : Mine.PlainTimes < 4 ? News(*Resident, *Player) : FString(TEXT("I have to get back to work. Goodbye."));
+		// StepTalks lets them go after a few seconds. The player's screen hears nothing of it.
+		FBCLifeDealings& Live = Dealings.FindOrAdd(Player->CastId);
+		Live.Talk.Resident = Resident->Data->Id;
+		Live.Talk.Person = Body;
+		SayAloud(*Resident, Said);
+		return true;
+	}
 	Offer(*Resident, *Player, Greeting(*Resident, *Player));
 	return true;
 }
@@ -815,6 +843,11 @@ void UBCLifeSubsystem::StepTalks()
 		const IBCAIPerson* Person = Cast<IBCAIPerson>(Body);
 		if (!Player || !Person || !Person->IsAliveAndUp() || !IsAble(Player->Pawn) || Player->bInCar || Resident->Mode != EBCBodyMode::Talking)
 		{
+			Over.Add(Pair.Key);
+		}
+		else if (Pair.Value.Talk.Options.IsEmpty() && Seconds() - Pair.Value.TalkSince > 6.0)
+		{
+			// One sentence, and back to work.
 			Over.Add(Pair.Key);
 		}
 		else if (Seconds() - Pair.Value.TalkSince > 75.0 || FVector::DistSquared(Body->GetActorLocation(), Player->Position) > FMath::Square(520.0))

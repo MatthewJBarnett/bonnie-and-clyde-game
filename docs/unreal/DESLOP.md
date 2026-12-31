@@ -102,3 +102,10 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Jobs: nobody knew what to do after the first scene | One job, one sentence with the distance, a gold star, a red line on the map | Start a new game and look at the screen | changed |
 | Jobs: the bank robbery was called "Lunch" and ended with a drive to Dallas | "The Grapevine bank"; Knuckles waits behind the store | Open Jobs | changed |
 | Letters: soft and as small as 1.8 mm on a MacBook | Sharp, at least 2.7 mm, with a dark plate | Read the street name from an arm's length | changed |
+| Police: stars appeared on foot without a word: the dispatcher is only heard in a car or beside an officer | One line: who told (an officer, or somebody who saw it) and what for | Shoot in the air on Main Street, wait half a minute | changed |
+| Police: during an arrest every officer ran onto the same spot | One takes hold, the others stand round at five steps | Two stars, hands up | changed |
+| Police: "I'm unarmed!" from an officer with a gun; sheds, ditches and footprints on Main Street; "We've been looking for you for a long time" a minute after the first crime | Five lines gone; the last one only to somebody who has escaped before | Get away and listen to them | changed |
+| Cell: 35 s for a drawn gun and for a bank | 17 s at one star, 25 at two, 33 at three, 35 at most | Be arrested with one star | changed |
+| Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
+| Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
+| Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, the whole sentence, the job goes on | Run it | changed: test written, not run |

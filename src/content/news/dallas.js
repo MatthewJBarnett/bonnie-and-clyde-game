@@ -78,7 +78,7 @@ A member of the outlaw gang has died. The mother came by bus to collect the body
 Police arrested {o} on {day} in {town}. Many people came to the jail to look. Some of them cheered the police, and some of them cheered [him|her|them].
 
 == disp_car car_theft dispatch
-CAR STOLEN IN {town}
+CAR STOLEN FROM STREET IN {town}
 A car was stolen from a street in {town} on {day}. Police advise drivers never to leave the key in the car.
 
 == disp_train train_robbery dispatch

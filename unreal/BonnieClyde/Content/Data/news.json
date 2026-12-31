@@ -1361,7 +1361,7 @@
   "paper": "dallas_dispatch",
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
-  "headline": "CAR STOLEN IN {town}",
+  "headline": "CAR STOLEN FROM STREET IN {town}",
   "body": "A car was stolen from a street in {town} on {day}. Police advise drivers never to leave the key in the car.",
   "needs": [
    "town",

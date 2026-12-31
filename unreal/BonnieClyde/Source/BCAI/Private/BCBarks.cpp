@@ -194,6 +194,12 @@ namespace
 		return Table;
 	}
 
+	/** "Mr. Clyde, can I drive?" is said to Clyde, and only when he is there. */
+	bool IsForSomebodyHere(const FString& Text, const FBCBarkScene& Scene)
+	{
+		return (!Text.Contains(TEXT("Mr. Clyde")) || Scene.Near.Contains(FName(TEXT("clyde")))) && (!Text.Contains(TEXT("Miss Bonnie")) || Scene.Near.Contains(FName(TEXT("bonnie"))));
+	}
+
 	/** Lines that fit the moment win two times in three. Empty when this role has nothing, or nothing that has rested. bOutHas: it has lines for this. */
 	FString PickRole(const APawn* Person, FName Role, FName Event, const FBCBarkScene& Scene, bool bAnswer, bool* bOutHas = nullptr)
 	{
@@ -211,8 +217,14 @@ namespace
 				}
 			}
 		}
-		const TArray<FString>* Plain = Table.Always.Find(Key);
-		const bool bPlain = Plain && Plain->Num() > 0;
+		const TArray<FString>* All = Table.Always.Find(Key);
+		TArray<FString> Said;
+		if (All)
+		{
+			Said = All->FilterByPredicate([&Scene](const FString& Text) { return IsForSomebodyHere(Text, Scene); });
+		}
+		const TArray<FString>* Plain = &Said;
+		const bool bPlain = Said.Num() > 0;
 		if (bOutHas)
 		{
 			*bOutHas = bPlain || Fitting.Num() > 0;

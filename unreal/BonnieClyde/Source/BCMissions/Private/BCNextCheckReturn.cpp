@@ -11,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCCombatInterface.h"
+#include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
 #include "Interfaces/BCUIInterface.h"
@@ -82,6 +83,11 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			Note = FString::Printf(TEXT("time %d: "), Count + 1) + BCReady::InOneLine(Lines, true);
 			return EResult::No;
 		}
+		if (Step == TEXT("caught") && !HasJob())
+		{
+			Note = FString::Printf(TEXT("%s was running before the arrest and is not running after the cell"), *Job.ToString());
+			return EResult::No;
+		}
 		if (Step == TEXT("job") && !HasJob())
 		{
 			Note = FString::Printf(TEXT("%s was running when the game was saved, and is not running after loading"), *Job.ToString());
@@ -94,7 +100,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			return EResult::Going;
 		}
 		Note = Step == TEXT("twice") ? TEXT("two new games, one after the other") : Step == TEXT("leave") ? TEXT("out to the first page and back into the saved game")
-			: Step == TEXT("die") ? TEXT("died five times, stood up and walked each time") : TEXT("the job goes on after loading");
+			: Step == TEXT("die") ? TEXT("died five times, stood up and walked each time") : Step == TEXT("caught") ? TEXT("arrested in the middle of the job, out of the cell, and the job goes on") : TEXT("the job goes on after loading");
 		Note += FString::Printf(TEXT(", %d parts answer and none says no"), Lines.Num());
 		return EResult::Yes;
 	}
@@ -216,7 +222,7 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 		return EResult::Going;
 	}
 
-	// job
+	// job and caught
 	if (Part == 0)
 	{
 		OldWorld = World();
@@ -236,6 +242,43 @@ FBCNextCheck::EResult FBCNextCheck::Return(FName Step)
 			Measured[0] = 1.0;
 			Work->StartMission(Job, Player()->PlayerState);
 		}
+	}
+	else if (Step == TEXT("caught") && Part >= 2)
+	{
+		IBCLawInterface* Law = IBCLawInterface::Get(World());
+		IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Me());
+		const APlayerState* Mine = Player()->PlayerState;
+		if (!Law || !Hands)
+		{
+			return EResult::Going;
+		}
+		const EBCCustody Custody = Law->GetCustody(Mine);
+		if (Part == 2 && T() > 5.0 && IsReady())
+		{
+			// IsReady keeps the police away; here they are wanted.
+			Law->SetSuppressed(TEXT("next_check"), false, Mine);
+			Law->SetHeat(Mine, 2.2f);
+			Note = TEXT("nobody takes somebody who has the hands up during the job");
+			Next();
+		}
+		else if (Part == 3 && T() > 2.0 && Count == 0)
+		{
+			Count = 1;
+			Hands->RequestSurrender(true);
+		}
+		else if (Part == 3 && Custody == EBCCustody::Jailed)
+		{
+			Count = 0;
+			Note = TEXT("in the cell, and the time there does not end");
+			Next();
+		}
+		else if (Part == 4 && Custody == EBCCustody::Free && T() > 1.0)
+		{
+			Law->ClearHeat(Mine);
+			Part = 101;
+			PartSince = FPlatformTime::Seconds();
+		}
+		return EResult::Going;
 	}
 	else if (Part == 2 && T() > 8.0 && IsReady())
 	{

@@ -14,6 +14,7 @@
 #include "BCPair.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
+#include "BCTestMap.h"
 #include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -1065,7 +1066,8 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 {
 	TalkPartner = By;
 	TalkUntil = Now() + 7.f;
-	++Talks;
+	Talks = Now() - TalkedAt > 120.f ? 1 : Talks + 1;
+	TalkedAt = Now();
 	// They stop with the next frame, not with the next thought.
 	ThinkTimer = 0.f;
 	SetComponentTickInterval(0.f);
@@ -1114,22 +1116,38 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 	Words.Add(TEXT("{o}"), Perception->GetOutlawName(By));
 	Words.Add(TEXT("{town}"), Perception->GetTownName(Person->GetActorLocation()));
 	const float Warm = GetSympathy();
+	const float Heat = Perception->GetHeat(By);
 	if (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk)
 	{
-		Person->Say(BCBarks::Answer(Person.Get(), Role == EBCAIRole::Companion ? TEXT("idle") : TEXT("greet"), Words));
+		// With the police behind them nobody talks of shoes and coffee.
+		Person->Say(BCBarks::Answer(Person.Get(), Role != EBCAIRole::Companion ? TEXT("greet") : Heat >= 1.f ? TEXT("follow") : TEXT("idle"), Words));
 		return;
 	}
+	// The small game has no fame: nobody there offers a barn or half the price for nothing.
+	const bool bTown = BCTestMap::IsLeftOut(GetWorld(), TEXT("strangers"));
+	const bool bAfraid = SawCrimeOf.Contains(By) || (HasSeen(By) && Heat >= 1.f);
 	FName Event = TEXT("gossip");
-	if (Warm < 0.3f)
+	if (bAfraid)
+	{
+		// They saw the shot, or stood at the till that was robbed. Not "Hello. What would you like?"
+		Event = TEXT("greet_cold");
+	}
+	else if (bTown && Talks > 3)
+	{
+		Event = TEXT("bye");
+		TalkUntil = Now() + 2.5f;
+	}
+	else if (Warm < 0.3f)
 	{
 		Event = TEXT("greet_cold");
 	}
 	else if (Talks == 1)
 	{
-		Event = HasSeen(By) && Warm > 0.55f ? TEXT("greet_warm") : TEXT("greet");
+		Event = !bTown && HasSeen(By) && Warm > 0.55f ? TEXT("greet_warm") : TEXT("greet");
 	}
-	else if (Talks == 2)
+	else if (Talks == 2 && (!bTown || Heat >= 0.5f))
 	{
+		// Where the police are is news only for somebody they are looking for.
 		FVector Where;
 		const int32 Lawmen = Perception->CountLaw(Person->GetActorLocation(), 16000.f, Where);
 		Words.Add(TEXT("{n}"), Lawmen > 1 ? FString::FromInt(Lawmen) : TEXT("one or two"));
@@ -1366,6 +1384,11 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 	if (By)
 	{
 		DropSoftCommand();
+		if (Role == EBCAIRole::Civilian || Role == EBCAIRole::Clerk)
+		{
+			// Whoever had a gun in the face does not say hello afterwards.
+			SawCrimeOf.Add(By);
+		}
 	}
 	if (!By || bCommanded || bSurrendering || Role == EBCAIRole::Companion || Person->GetHeldBy() || !Person->IsAliveAndUp() || Now() < NextThreatRoll || Current == EBCAIBehavior::Combat)
 	{

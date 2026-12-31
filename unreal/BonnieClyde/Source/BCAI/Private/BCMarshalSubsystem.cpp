@@ -183,7 +183,7 @@ void UBCMarshalSubsystem::Warn()
 			continue;
 		}
 		// The law module decides what follows. He keeps the friendly greeting for later.
-		Person->Say(TEXT("Put that gun away!"));
+		Person->SayOneOf({ FString(TEXT("Put that gun away!")), FString(TEXT("Put that gun down, slowly!")), FString(TEXT("No guns in the street!")) }, true);
 		WarnedFor = 7.f;
 		SaidFor = FMath::Max(SaidFor, 30.f);
 		return;

@@ -291,6 +291,8 @@ private:
 	bool bGoneInside = false;
 	float GoInsideBy = 0.f;
 	int32 Talks = 0;
+	/** When they were spoken to last. After two minutes it is a new conversation. */
+	float TalkedAt = -1000.f;
 	float Awareness = 0.f;
 	int32 Challenges = 0;
 	float NextChallenge = 0.f;

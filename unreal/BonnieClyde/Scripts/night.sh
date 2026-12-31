@@ -142,7 +142,7 @@ import() {
 playable() { [ -f "$GAME/Content/Generated/Slice/L_Grapevine.umap" ] || { line "$1" "left out" "Grapevine is not built"; return 1; }; }
 check() {
 	playable check || return 1
-	limit 75 "$LOGS/check.txt" bash "$GAME/Scripts/check_next.sh"; local code=$?
+	limit 80 "$LOGS/check.txt" bash "$GAME/Scripts/check_next.sh"; local code=$?
 	[ "$code" = 2 ] && { line check FAILED "it could not begin: $(tail -n 1 "$LOGS/check.txt" | clean)"; return 1; }
 	clean < "$GAME/Saved/CheckNext/send_back.txt" 2>/dev/null | cut -c1-400 > "$BACK/check.txt"
 	clean < "$GAME/Saved/CheckNext/bank_steps.txt" 2>/dev/null | cut -c1-300 | head -400 > "$BACK/check_bank_steps.txt"

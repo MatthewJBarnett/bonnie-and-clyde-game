@@ -216,7 +216,7 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 		bBroke = true;
 		if (FMath::FRand() < 0.55f && (!Target || Target->Shown < 4.f))
 		{
-			Shout({ TEXT("Don't shoot! I have a family!"), TEXT("I give up! You can take the car!"), TEXT("Please don't kill me! I'm unarmed!"), TEXT("I'm putting my hands up! Don't shoot!") }, Time, 0.0);
+			Shout({ TEXT("Don't shoot! I have a family!"), TEXT("I'm putting my hands up! Don't shoot!") }, Time, 0.0);
 			Order(EBCManTask::HandsUp, FVector::ZeroVector, Quarry);
 			return;
 		}
@@ -327,7 +327,7 @@ void FBCLawMan::OffDuty(FBCLawUnit& Unit, double Time)
 
 void FBCLawMan::Search(FBCOutlaw& Target, double Time)
 {
-	Shout({ TEXT("Where did they go?"), TEXT("Spread out. They can't be far away."), TEXT("Look in those sheds."), TEXT("Walk along the ditch, one man on each side."), TEXT("Check that parked car."), TEXT("They may have changed their clothes, so look at every face."), TEXT("Knock on that door, and ask if they've seen anybody."), TEXT("Keep together. I don't want anybody to be alone."), TEXT("I can see footprints here."), TEXT("Somebody go back and watch the road."), TEXT("If you see them, don't go near. Call the rest of us."), TEXT("Look under that porch."), TEXT("Quiet! Listen!"), TEXT("Nothing here."), TEXT("Not here."), TEXT("Keep looking."), TEXT("Watch your step."), TEXT("Try the next street."), TEXT("Look over there."), TEXT("Go slowly."), TEXT("Anything?"), TEXT("Check again.") }, Time, 14.0);
+	Shout({ TEXT("Where did they go?"), TEXT("Spread out. They can't be far away."), TEXT("Check that parked car."), TEXT("They may have changed their clothes, so look at every face."), TEXT("Knock on that door, and ask if they've seen anybody."), TEXT("Keep together. I don't want anybody to be alone."), TEXT("Somebody go back and watch the road."), TEXT("If you see them, don't go near. Call the rest of us."), TEXT("Look under that porch."), TEXT("Quiet! Listen!"), TEXT("Nothing here."), TEXT("Not here."), TEXT("Keep looking."), TEXT("Watch your step."), TEXT("Try the next street."), TEXT("Look over there."), TEXT("Go slowly."), TEXT("Anything?"), TEXT("Check again.") }, Time, 14.0);
 	if (!Arrived(2.5) && Time - TaskTime < 14.0)
 	{
 		return;
@@ -406,6 +406,20 @@ void FBCLawMan::Arrest(UBCLawSubsystem& Law, FBCOutlaw& Target, float DeltaTime)
 		Combatant->SetHolstered(Target.bGaveUp && Metres < 4.0);
 	}
 	const double Reach = Ride ? 2.8 : 2.0;
+	if (!Ride && Metres < 14.0 && Time - Target.ArrestTouched < 1.5 && Target.Captor.IsValid() && Target.Captor.Get() != Pawn.Get())
+	{
+		// One has hold of them, and two do not cuff faster: the others stand round at a few steps instead of all on one spot.
+		const FVector Out = (GetActorLocation() - Quarry->GetActorLocation()).GetSafeNormal2D();
+		if (Metres < 3.5 || Metres > 7.5)
+		{
+			Order(EBCManTask::Walk, Quarry->GetActorLocation() + Out * 550.0, Quarry);
+		}
+		else
+		{
+			Order(EBCManTask::Hold, FVector::ZeroVector, Quarry);
+		}
+		return;
+	}
 	if (Metres > Reach)
 	{
 		const double Lead = Ride ? 0.0 : FMath::Clamp(Metres / 6.0, 0.0, 1.2);

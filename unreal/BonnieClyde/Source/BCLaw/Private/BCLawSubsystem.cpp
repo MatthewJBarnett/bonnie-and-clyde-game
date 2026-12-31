@@ -853,7 +853,23 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 		}
 		Raise(TEXT("BC.Event.Law.Report"), Principals.Num() > 0 ? Principals[0]->GetPawn() : nullptr, DirectWitness, Incident.Location, WorstCrime->Id, static_cast<float>(Principals.Num()));
 	}
+	TArray<FBCOutlaw*> New;
+	for (FBCOutlaw* Outlaw : Principals)
+	{
+		if (Outlaw->bPlayer && Outlaw->Shown < 1.f)
+		{
+			New.Add(Outlaw);
+		}
+	}
 	RefreshHeat();
+	for (const FBCOutlaw* Outlaw : New)
+	{
+		if (Outlaw->Shown >= 1.f && WorstCrime)
+		{
+			// On foot nobody hears the dispatcher, and the stars alone do not say why.
+			Say(FString(), FString::Printf(TEXT("%s The police are looking for you: %s."), DirectWitness ? TEXT("An officer saw you.") : TEXT("Somebody saw you and called the police."), WorstCrime->Title), Outlaw->Id);
+		}
+	}
 	if (DirectWitness)
 	{
 		for (FBCOutlaw* Outlaw : Principals)

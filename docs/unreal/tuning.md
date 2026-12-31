@@ -39,6 +39,8 @@ All `BCLawSettings` lines go into DefaultGame.ini under `[/Script/BCLaw.BCLawSet
 | Time in handcuffs, for a rescue | ini `BCLawSettings`, `HeldSeconds`; 10 s more with a friend near | 14 s | 10 to 25 s |
 | Until the handcuffs close | code `BCLawCustody.cpp`, `Touch` | 2.4 s, hands up 1.1 s | 1.5 to 4 s |
 | Longest and lightest sentence | ini `BCLawSettings`, `MaxSentence`, `BaseSentence` | 100 s, 45 s | 60 to 100 s, 25 to 60 s |
+| Sentence in Grapevine | code `BCLawCustody.cpp`, `Judge` (0.36 of the lightest) and `LongestSentence` | 17 s at one star, 25 at two, 33 at three, never more than 35. Before: 35 s for everything | 10 to 60 s |
+| Until the first officer is sent, after somebody has told | code `BCLawSubsystem.cpp`, `Delay`; `BCLawDirector.cpp`, `Station / 60` | 2 s when an officer saw it, else 5 s; then up to 12 s for the way from the station, then they drive the last 140 to 225 m. By calculation 20 to 35 s in Grapevine | 15 to 60 s |
 | One pin of the lock, of four | code `BCLawCustody.cpp`, `PinSeconds` | 6 s | 4 to 9 s |
 | The sergeant finds the saw in the pie | code `BCLawBooking.cpp`, `HandInPie` and `TickHelp` | 0.2, known name 0.6 | 0.1 to 0.7 |
 | Help sent to somebody alone | code `BCLawTypes.h` `HelpIn`, `BCLawBooking.cpp` `HelpWay` | word after 10 s, help 20 s later | 5 to 20 s, 10 to 40 s |

@@ -184,6 +184,10 @@ struct FBCLifeDealings
 	// Live
 	FBCLifeTalk Talk;
 	double TalkSince = 0.0;
+	/** The small game: with whom, when, and how many times in a row. */
+	FName PlainWith;
+	double PlainAt = 0.0;
+	int32 PlainTimes = 0;
 	FName HiddenBy;
 	double HiddenSince = 0.0;
 	double CoolSince = 0.0;

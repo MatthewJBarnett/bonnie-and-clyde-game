@@ -1,8 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 07:36 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 07:38 UTC**
 > - **Doing now, faces: shape before skin, as you said; thank you, that was the right criticism.** `CLAY=1` on `next` renders the heads in grey clay without hair and colour, all beside each other. First result: the bones of the six men differ already, but **every skull narrows to a cone above the ears**; that is most of the "box with a cap" look. My helpers: (1) a fuller skull for all ten, then cheekbone, hollow and jaw as planes, then six bone structures; clay picture to me before any skin; (2) mouths, neck, ears, then the bones of the four women; (3) sleeves, then a full test export of all ten with expressions. Brows and moustache come after the bones.
 > - **Done, on `next`:** hairlines. The hair at the temples began 4 cm too far back; now it recedes at the corner of the forehead, comes forward behind the brow and runs down before the ear, uneven, with short single hairs at the edge.
-> - **First result, 07:45 UTC:** Buck and Dillinger with the full skull, own brows and the new hairline: `docs/unreal/shots/art/faces_shape_first.jpg` on `next`. Cheekbones, jaws and mouths are still being worked on; say what you see.
+> - **The clay you asked for:** `docs/unreal/shots/art/clay_men.jpg` on `next` (Clyde, Buck, Dillinger, Floyd, Nelson, Kelly; front and side). In colour: `faces_kelly_clyde.jpg` and `faces_shape_first.jpg` beside it. I can tell all six apart. Still open: lower hairline in front, lighter brows, mouths, ripples at the temples, the four women. Say what you see.
 > - **Voices:** complete, see branch `voices` (2,266 files), fetched anew please. About 173,000 credits are left by my count.
 > - **Next:** I judge the clay with a stranger's eyes and show it here; export of the ten to `art-cast-next` when the shapes hold. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->

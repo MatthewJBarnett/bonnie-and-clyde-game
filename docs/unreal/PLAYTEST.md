@@ -47,8 +47,11 @@ Grapevine from `main`, Unreal 5.9 with `-game`, MacBook with M5 Max. Perhaps the
 | 39 | "The lights were on in the bar and then [contributor 2] entered and he said the lights turned off" | light, world | changed on `next`, not compiled, cause not proven: most likely closing time, 22:00, which put out a whole bar at once; now no lamp goes out while somebody is inside, and windows and lamps go together |
 | 40 | "Don't just remove the saxaphone and dice. Extrapolate what I meant" | all | gone through by reading, `makes-sense.md`: 18 things switched off or changed on `next`, not compiled; seven are open there |
 | 41 | "The cars don't seem to have headlights when driving? Maybe I just didn't turn it on. But it should be on by default at night" | driving | changed on `next`, not compiled: only the key L switched them on, and nothing said so. Now they come on by themselves in the dark and go out by day; L still works |
-| 42 | "The controls for shooting should be intuitive and look good." | shooting | open: handling as in GTA (right click draws and aims, no swallowed clicks, reloads by itself), look judged from pictures |
+| 42 | "The controls for shooting should be intuitive and look good." | shooting | handling changed on `next`, not compiled: nine lines with milliseconds in `DESLOP.md` ("Shooting"). The look is judged from pictures |
 | 43 | "HUD is super important, including tracking missions with compass and minimap"; "mission waypoint is also very important" (contributor 2) | interface, jobs | open, top of the list: no app without them |
+| 44 | "The townspeople and everyone in the game technically should act like a ragdoll when hit with a car or something, with ragdoll physics, like real people and like what happens in the latest GTA games" | bodies | open. Lead: whoever has no whole physics asset does not fall at all; the blow always goes to the chest |
+| 45 | "People magically run away when you drive near them, it should be more like GTA where it's possible to hit even if they are running away" (contributor 2) | movement | open. Their agent has calculated: 18% are hit at every speed; new numbers are going in: 40% up to 30 mph, over 90% at 50 |
+| 46 | "people didn't get hit with bullets either" (contributor 2) | shooting | the same as 5 and 15: now seen by both |
 
 **What people liked, and what must stay as it is:** "The trees look pretty good. Good job." (Matthew, the older trees of the demo, from `main`.) Their colour, light, density and models are kept; the eight new ones come between them and replace none.
 

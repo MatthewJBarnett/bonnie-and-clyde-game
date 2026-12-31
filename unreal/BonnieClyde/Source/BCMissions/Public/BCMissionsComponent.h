@@ -129,6 +129,7 @@ public:
 	virtual float GetFame() const override { return Fame; }
 	virtual float GetSympathy() const override { return Sympathy; }
 	virtual bool IsMissionActor(const AActor* Actor) const override;
+	virtual bool IsGiver(const AActor* Actor) const override;
 	virtual bool HoldsPlace(FName Place) const override;
 	virtual bool KeepsOpen(FName Place) const override;
 	virtual bool WantsRobbery(FName Place) const override;

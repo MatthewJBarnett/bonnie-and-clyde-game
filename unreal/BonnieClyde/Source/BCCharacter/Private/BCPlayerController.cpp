@@ -664,7 +664,14 @@ void ABCPlayerController::UpdateIntent()
 	const FBCSeat& Chair = HomeCharacter->GetSeat();
 	const bool bHorn = Cast<IBCVehicleInterface>(Chair.Vehicle.Get()) && Chair.Index == 0 && (!bArmed || Combatant->IsHolstered()) && !bAimHeld;
 	const bool bFire = (bFree || bLying) && !bHorn && (bFireHeld || bFireTapped);
+	const bool bAgain = bFireTapped && bFireSent && bFire && bArmed;
 	bFireTapped = false;
+	if (bAgain)
+	{
+		// Let go and pressed again within one frame: a click of its own.
+		Combatant->SetTrigger(false);
+		Combatant->SetTrigger(true);
+	}
 	if (bFire != bFireSent)
 	{
 		bFireSent = bFire;

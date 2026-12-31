@@ -73,6 +73,9 @@ public:
 	/** Somebody of this player's job is talking and the job waits for it: Space and a click mean "go on" now, not a jump and not a blow. */
 	virtual bool IsListening(const APlayerState* Player) const { return false; }
 
+	/** Somebody who has a job to offer, or who is just explaining one. Nobody shoots them by accident. */
+	virtual bool IsGiver(const AActor* Actor) const { return false; }
+
 	// ---- Server
 	/** Starts it for By and the friends close to them. False when it is not available now. */
 	virtual bool StartMission(FName MissionId, APlayerState* By) = 0;

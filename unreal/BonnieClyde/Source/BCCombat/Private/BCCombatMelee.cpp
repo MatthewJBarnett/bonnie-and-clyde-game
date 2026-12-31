@@ -426,7 +426,7 @@ FRotator UBCCombatComponent::ApplyAimAssist(const FRotator& Look, float DeltaSec
 	Player->GetPlayerViewPoint(Eye, View);
 	const FVector Ahead = View.Vector();
 	const bool bAimed = HasBit(BCStateBit::Aiming);
-	const float Cone = bAimed ? 5.f : 3.f;
+	const float Cone = bAimed ? 6.f : 3.f;
 
 	TArray<AActor*> Ignore;
 	GatherIgnored(Ignore);
@@ -471,7 +471,7 @@ FRotator UBCCombatComponent::ApplyAimAssist(const FRotator& Look, float DeltaSec
 
 	const float Close = 1.f - BestAngle / Cone;
 	// Looking around slows down near a target,
-	FRotator Result = Look * (1.f - (bAimed ? 0.5f : 0.25f) * Close);
+	FRotator Result = Look * (1.f - (bAimed ? 0.6f : 0.3f) * Close);
 	// and while the player is already moving the stick or walking, the view leans towards it.
 	const bool bActive = !Look.IsNearlyZero(0.001f) || GetOwner()->GetVelocity().SizeSquared2D() > 2500.0;
 	// The gun comes up onto somebody who is nearly in the middle; after a quarter of a second only a gentle hand stays.
@@ -479,7 +479,7 @@ FRotator UBCCombatComponent::ApplyAimAssist(const FRotator& Look, float DeltaSec
 	if (bAimed && (bActive || bNew))
 	{
 		const FRotator Off = ((BestPoint - Eye).Rotation() - View).GetNormalized();
-		const float Pull = (bNew ? 24.f : 6.f * Close) * DeltaSeconds;
+		const float Pull = (bNew ? 30.f : 10.f * Close) * DeltaSeconds;
 		Result.Yaw += FMath::Clamp(static_cast<float>(Off.Yaw), -Pull, Pull);
 		Result.Pitch += FMath::Clamp(static_cast<float>(Off.Pitch), -Pull * 0.6f, Pull * 0.6f);
 	}

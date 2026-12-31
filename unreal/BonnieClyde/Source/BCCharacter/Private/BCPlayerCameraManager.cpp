@@ -214,7 +214,7 @@ void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, 
 	const FVector Forward = Rotation.Vector();
 	const FVector Right = FRotationMatrix(FRotator(0.f, Rotation.Yaw, 0.f)).GetUnitAxis(EAxis::Y);
 
-	SideNow = FMath::Lerp(SideNow, FMath::Lerp(Shoulder, AimShoulder, Aim) * Side, Follow(9.f, DeltaTime));
+	SideNow = FMath::Lerp(SideNow, FMath::Lerp(Shoulder, AimShoulder, Aim) * Side, Follow(bAiming ? 16.f : 9.f, DeltaTime));
 	FVector Arm = Pivot + Right * SideNow + FVector(0.f, 0.f, 6.f + 6.f * Aim);
 	Arm = FMath::Lerp(Pivot, Arm, static_cast<double>(Clear(Pivot, Arm, 14.f, Person)));
 
@@ -246,7 +246,7 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 	}
 	const FRotator Control = PCOwner ? PCOwner->GetControlRotation() : Person.GetActorRotation();
 	const bool bAiming = Person.IsAimingNow();
-	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(12.f, DeltaTime));
+	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(16.f, DeltaTime));
 
 	const FVector HeadAt = Person.GetMesh()->GetSocketLocation(CameraHeadBone);
 	const FVector Yaw = FRotator(0.f, Control.Yaw, 0.f).Vector();
@@ -328,7 +328,7 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 	const float Speed = static_cast<float>(Velocity.Size());
 	const float Size = FMath::Clamp(static_cast<float>(FMath::Max(Extent.X, Extent.Y)), 90.f, 450.f);
 	const bool bAiming = Person.IsAimingNow();
-	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(10.f, DeltaTime));
+	Aim = FMath::Lerp(Aim, bAiming ? 1.f : 0.f, Follow(15.f, DeltaTime));
 
 	FollowCar(Person, Car, DeltaTime, false);
 

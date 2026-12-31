@@ -2041,8 +2041,10 @@ void UBCUISubsystem::Gather(float DeltaTime)
 			Hud.Health = FMath::Clamp(Health, 0.f, 1.f);
 			Hud.Condition = Combatant->GetCondition();
 			Hud.bBeingHeld = Combatant->IsBeingHeld();
+			const bool bWasAway = Hud.bHolstered;
 			Hud.Weapon = Combatant->GetEquipped();
 			Hud.bHolstered = Combatant->IsHolstered();
+			Hud.WeaponNamed = !Hud.bHolstered && (bWasAway || Hud.Weapon != LastWeapon) ? 2.f : FMath::Max(0.f, Hud.WeaponNamed - DeltaTime);
 			Hud.bAiming = Combatant->IsAimingWeapon();
 			Hud.bReloading = Combatant->IsReloading();
 			Hud.Clip = Combatant->GetClip();
@@ -2058,11 +2060,11 @@ void UBCUISubsystem::Gather(float DeltaTime)
 		}
 	}
 
-	Hud.bOnPerson = false;
+	Hud.Sight = EBCSight::Nothing;
 	if (const IBCCombatantInterface* Mine = Hud.bHolstered ? nullptr : IBCCombatantInterface::Get(Person))
 	{
 		// Combat knows it as the bullet flies. A line from the camera needs a physics asset and does not see passers-by who are only figures.
-		Hud.bOnPerson = Mine->IsPersonInSight();
+		Hud.Sight = Mine->GetSight();
 	}
 
 	const APlayerState* State = GetLocalState();

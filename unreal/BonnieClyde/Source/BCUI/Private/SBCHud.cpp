@@ -249,8 +249,31 @@ void SBCInstruments::PaintReticle(FBCPainter& P, const FVector2f& Size) const
 	const bool bGun = !Hud.bHolstered && !Hud.Weapon.IsNone() && BCWeapons::HasRounds(Hud.Weapon) && Hud.Condition == EBCCondition::Able;
 	if (bGun && Kind > 0.5f)
 	{
-		const FLinearColor Line = Hud.bOnPerson ? FLinearColor(0.95f, 0.22f, 0.08f, 0.95f) : FLinearColor(0.95f, 0.90f, 0.78f, 0.92f);
-		if (Kind > 1.5f || !Hud.bAiming)
+		const FLinearColor Line = Hud.Sight == EBCSight::Person ? FLinearColor(0.95f, 0.22f, 0.08f, 0.95f) : FLinearColor(0.95f, 0.90f, 0.78f, 0.92f);
+		if (Hud.Sight == EBCSight::Blocked || Hud.Sight == EBCSight::Spared || Hud.Sight == EBCSight::Far)
+		{
+			// Told apart by shape: a cross lying down, the shot would hit the wall; a ring with a bar, not this one; an empty ring, too far.
+			if (Hud.Sight == EBCSight::Blocked)
+			{
+				P.Lines({ C - FVector2f(7.f, 7.f), C + FVector2f(7.f, 7.f) }, Shade, 5.f);
+				P.Lines({ C + FVector2f(-7.f, 7.f), C + FVector2f(7.f, -7.f) }, Shade, 5.f);
+				++P.Layer;
+				P.Lines({ C - FVector2f(6.f, 6.f), C + FVector2f(6.f, 6.f) }, Line, 2.f);
+				P.Lines({ C + FVector2f(-6.f, 6.f), C + FVector2f(6.f, -6.f) }, Line, 2.f);
+			}
+			else
+			{
+				P.Arc(C, 8.f, 0.f, 360.f, Shade, 5.f);
+				++P.Layer;
+				P.Arc(C, 8.f, 0.f, 360.f, Line, 2.f);
+				if (Hud.Sight == EBCSight::Spared)
+				{
+					P.Lines({ C + FVector2f(-5.5f, 5.5f), C + FVector2f(5.5f, -5.5f) }, Line, 2.f);
+				}
+			}
+			++P.Layer;
+		}
+		else if (Kind > 1.5f || !Hud.bAiming)
 		{
 			// A dot as soon as a gun is in the hand: from the hip the shot goes there too.
 			P.Box(C - FVector2f(3.f, 3.f), FVector2f(6.f, 6.f), Shade);
@@ -506,6 +529,10 @@ void SBCInstruments::PaintWeapon(FBCPainter& P, const FVector2f& Size) const
 	else
 	{
 		P.Text(BCWeapons::Name(Hud.Weapon), Right + FVector2f(0.f, -28.f), Font(EFace::Bold, 14.f), Cream, 1.f, true);
+	}
+	if (Hud.WeaponNamed > 0.f && HasPicture(Picture))
+	{
+		P.Text(BCWeapons::Name(Hud.Weapon), Right + FVector2f(0.f, -104.f), Font(EFace::Bold, 18.f), Cream, 1.f, true);
 	}
 	if (BCWeapons::HasRounds(Hud.Weapon))
 	{

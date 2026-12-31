@@ -182,7 +182,10 @@ struct FBCHudData
 	bool bHolstered = true;
 	bool bAiming = false;
 	/** Somebody who stands and breathes is under the cross. */
-	bool bOnPerson = false;
+	/** What a shot would meet. */
+	EBCSight Sight = EBCSight::Nothing;
+	/** Seconds for which the name of the gun is still shown: it was just drawn or changed. */
+	float WeaponNamed = 0.f;
 	bool bReloading = false;
 	int32 Clip = 0;
 	int32 Reserve = 0;

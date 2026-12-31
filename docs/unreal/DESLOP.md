@@ -89,4 +89,16 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | A shot moves the picture, but hardly the one who shoots, and every gun the same | The gun kicks into arm and shoulder, each as hard as it is | Fire revolver, shotgun and Thompson | changed |
 | Empty cases appear where the gun was when it fired | They leave the gun where it is now; with the pump or bolt, not before | Fire the shotgun while walking | changed |
 | Somebody who is hit jerks and goes on as if nothing had happened | A hand goes to the wound for some seconds, also after getting up | Shoot at a leg | changed |
-| Putting a gun away looks like drawing it once more | The hand takes it back to the holster | Press H twice | changed |
+| Putting a gun away looks like drawing it once more | The hand takes it back to the holster | Draw, then put it away | changed |
+| Shooting: left click with the gun put away drew it, and fired 350 ms later if the button was still down | It only draws (350 ms). The next click fires in the next picture, 16 to 25 ms | Gun away, hold the left button for two seconds: no shot | changed |
+| Shooting: a click in the pause after a shot was lost after 150 to 250 ms; two clicks within one picture counted as one | One click is kept until the gun is ready, for 1000 ms at most | Shotgun: click twice quickly, two shots | changed |
+| Shooting: right click drew the gun, and the camera went to the shoulder in about 330 ms | Gun ready in 350 ms; the picture gets closer and goes to the shoulder in about 190 ms | Gun away, hold and let go of the right button | changed |
+| Shooting: a reload went on through running, jumping and getting in a car | These stop it at once; the rounds stay where they are. An empty gun reloads by itself 350 ms after the last shot, or at the next click | Reload and start to run; the number stays, R works again | changed |
+| Shooting: another gun took 450 ms, without its name | 350 ms; the name stands over it for 2000 ms; the same number puts it away | Press 1, 2, 2 | changed |
+| Shooting: the mark was red or pale, also with a wall before the gun or out of reach | Red: a shot hits. Lying cross: a wall is in the way. Empty ring: too far. Ring with a bar: a friend or the giver of a job. Asked every 50 ms | Stand behind a corner and aim past it at somebody | changed |
+| Shooting: one could shoot Knuckles Doyle by accident | No shot goes off at friends and givers of jobs until one has aimed at them for 1000 ms | Click at Knuckles without aiming | changed |
+| Shooting: weak help on trackpad and gamepad | Slows down by 60 instead of 50 percent near an armed person, leans 10 instead of 6 degrees a second. None for the mouse | Gamepad: aim beside a policeman with a gun | changed |
+| Shooting from the car: the camera took 300 ms to aim | About 200 ms. Right button aims, left shoots, the keys go on steering. With the gun away a click of the driver is the horn | Drive, hold the right button, click | changed |
+| Jobs: nobody knew what to do after the first scene | One job, one sentence with the distance, a gold star, a red line on the map | Start a new game and look at the screen | changed |
+| Jobs: the bank robbery was called "Lunch" and ended with a drive to Dallas | "The Grapevine bank"; Knuckles waits behind the store | Open Jobs | changed |
+| Letters: soft and as small as 1.8 mm on a MacBook | Sharp, at least 2.7 mm, with a dark plate | Read the street name from an arm's length | changed |

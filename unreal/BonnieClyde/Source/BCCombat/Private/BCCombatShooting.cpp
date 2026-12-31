@@ -24,6 +24,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Misc/Guid.h"
@@ -149,12 +150,12 @@ void UBCCombatComponent::GatherIgnored(TArray<AActor*>& Out) const
 	}
 }
 
-FVector UBCCombatComponent::GetAimDirection(FVector& Origin) const
+void UBCCombatComponent::GetLook(FVector& Eye, FVector& Ahead) const
 {
 	const APawn* Pawn = Cast<APawn>(GetOwner());
 	const APlayerController* Player = GetOwningPlayer();
-	FVector Eye = GetShoulder();
-	FVector Ahead = Pawn ? Pawn->GetBaseAimRotation().Vector() : GetOwner()->GetActorForwardVector();
+	Eye = GetShoulder();
+	Ahead = Pawn ? Pawn->GetBaseAimRotation().Vector() : GetOwner()->GetActorForwardVector();
 	if (Player && Player->IsLocalController())
 	{
 		FRotator View;
@@ -167,6 +168,14 @@ FVector UBCCombatComponent::GetAimDirection(FVector& Origin) const
 	{
 		Person->GetAimRay(Eye, Ahead);
 	}
+}
+
+FVector UBCCombatComponent::GetAimDirection(FVector& Origin) const
+{
+	const APlayerController* Player = GetOwningPlayer();
+	FVector Eye;
+	FVector Ahead;
+	GetLook(Eye, Ahead);
 	Origin = GetShotOrigin(Ahead);
 	const UBCCombatSubsystem* World = Sub();
 	if (!World)
@@ -208,39 +217,76 @@ FVector UBCCombatComponent::GetAimDirection(FVector& Origin) const
 	return Line.SizeSquared() < FMath::Square(90.0) || FVector::DotProduct(Line.GetSafeNormal(), Ahead) < 0.3 ? Ahead : Line.GetSafeNormal();
 }
 
-bool UBCCombatComponent::IsPersonInSight() const
+EBCSight UBCCombatComponent::GetSight() const
 {
+	if (!IsLocal() || !GetOwningPlayer())
+	{
+		// Only whoever looks along the gun knows.
+		return EBCSight::Nothing;
+	}
 	if (Now() - SightTime > 0.05)
 	{
 		SightTime = Now();
-		bPersonInSight = FindSomebodyInSight();
+		Sight = FindSight();
 	}
-	return bPersonInSight;
+	return Sight;
 }
 
-bool UBCCombatComponent::FindSomebodyInSight() const
+EBCSight UBCCombatComponent::FindSight() const
 {
 	const UBCCombatSubsystem* World = Sub();
-	if (!World || IsHolstered() || !FBCWeapons::Get(EquippedIndex()).IsGun())
+	const FBCWeaponDef& Weapon = FBCWeapons::Get(EquippedIndex());
+	if (!World || IsHolstered() || !Weapon.IsGun())
 	{
-		return false;
+		SparedWho.Reset();
+		return EBCSight::Nothing;
 	}
+	const auto IsUp = [](const FBCPersonHit& Hit) { return Hit.Person && (Hit.Person->GetCondition() == EBCCondition::Able || Hit.Person->GetCondition() == EBCCondition::Surrendered); };
 	FVector Origin;
 	const FVector Direction = GetAimDirection(Origin);
 	TArray<AActor*> Ignore;
 	GatherIgnored(Ignore);
-	const FVector Far = Origin + Direction * 12000.0;
+	const FVector Far = Origin + Direction * FMath::Max(12000.0, static_cast<double>(Weapon.Range));
 	FHitResult Solid;
 	FVector Stop = Far;
 	const FVector End = World->TraceSolid(Origin, Far, -1.0, Ignore, Solid, Stop) ? Stop : Far;
 	FBCPersonHit Body;
 	if (World->TracePeople(Origin, End, -1.0, Ignore, Body))
 	{
-		return Body.Person && (Body.Person->GetCondition() == EBCCondition::Able || Body.Person->GetCondition() == EBCCondition::Surrendered);
+		if (!IsUp(Body))
+		{
+			SparedWho.Reset();
+			return EBCSight::Nothing;
+		}
+		AActor* Who = Body.Person->GetOwner();
+		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
+		if (IsFriend(Body.Person) || (Missions && Missions->IsGiver(Who)))
+		{
+			if (SparedWho.Get() != Who || !HasBit(BCStateBit::Aiming))
+			{
+				SparedWho = Who;
+				SparedSince = Now();
+			}
+			return Now() - SparedSince < 1.0 ? EBCSight::Spared : EBCSight::Person;
+		}
+		SparedWho.Reset();
+		return FVector::Dist(Origin, Body.Location) > Weapon.Range ? EBCSight::Far : EBCSight::Person;
 	}
+	SparedWho.Reset();
 	FVector Figure;
 	const IBCAIService* Crowd = IBCAIService::Get(this);
-	return Crowd && Crowd->FindCrowdOnRay(Origin, End, 0.f, Figure);
+	if (Crowd && Crowd->FindCrowdOnRay(Origin, End, 0.f, Figure))
+	{
+		return FVector::Dist(Origin, Figure) > Weapon.Range ? EBCSight::Far : EBCSight::Person;
+	}
+	// Nobody before the gun. Somebody before the eye?
+	FVector Eye;
+	FVector Ahead;
+	GetLook(Eye, Ahead);
+	const FVector Horizon = Eye + Ahead * 12000.0;
+	Stop = Horizon;
+	const FVector Seen = World->TraceSolid(Eye, Horizon, -1.0, Ignore, Solid, Stop) ? Stop : Horizon;
+	return World->TracePeople(Eye, Seen, -1.0, Ignore, Body) && IsUp(Body) ? EBCSight::Blocked : EBCSight::Nothing;
 }
 
 bool UBCCombatComponent::InFireArc(const FVector& Direction) const
@@ -341,7 +387,7 @@ void UBCCombatComponent::PressTrigger(bool bHeld)
 	if (!bHeld)
 	{
 		// A tap shorter than a frame, or a moment before the gun is ready again, still counts.
-		bTapWaiting = bTrigger && !bFiredThisPress && Now() - TriggerTime < 0.15;
+		bTapWaiting = bTrigger && !bFiredThisPress;
 		bTrigger = false;
 		return;
 	}
@@ -353,7 +399,9 @@ void UBCCombatComponent::PressTrigger(bool bHeld)
 
 void UBCCombatComponent::TickTrigger()
 {
-	bTapWaiting = bTapWaiting && !bFiredThisPress && Now() - TriggerTime < 0.25;
+	// One click is kept until the gun can fire again, for a second at most.
+	const double Ready = FMath::Max3(EquipReady, NextShot, Reload.bActive ? Reload.End : 0.0);
+	bTapWaiting = bTapWaiting && !bFiredThisPress && Now() < FMath::Min(FMath::Max(TriggerTime + 0.25, Ready + 0.1), TriggerTime + 1.0);
 	if (!bTrigger && !bTapWaiting)
 	{
 		return;
@@ -374,8 +422,12 @@ void UBCCombatComponent::TickTrigger()
 		{
 			return;
 		}
-		UBCAbilitySystemComponent::StopAbility(GetAbilities(), UBCAbility_Reload::StaticClass());
-		CancelReload();
+		StopReload();
+	}
+	if (GetSight() == EBCSight::Spared)
+	{
+		// Not by accident. Whoever means it aims for a second.
+		return;
 	}
 	int32 Limit = 3;
 	// A slow frame owes several shots of an automatic; anything older than that is forgotten.
@@ -1021,6 +1073,8 @@ bool UBCCombatComponent::BeginReload()
 	Reload.Each = Weapon.ReloadEach / Speed;
 	Reload.NextRound = Now() + (0.3 + Weapon.ReloadEach) / Speed - Head;
 	Reload.Left = bSingle ? Need : 0;
+	Reload.bCalm = false;
+	Reload.Seat = GetVehicle();
 	SetAction(EBCCombatAction::Reload, Duration, bSingle ? static_cast<uint8>(FMath::Min(Need, 255)) : 0, true);
 	return true;
 }
@@ -1028,6 +1082,13 @@ bool UBCCombatComponent::BeginReload()
 void UBCCombatComponent::CancelReload()
 {
 	Reload.bActive = false;
+}
+
+void UBCCombatComponent::StopReload()
+{
+	UBCAbilitySystemComponent::StopAbility(GetAbilities(), UBCAbility_Reload::StaticClass());
+	CancelReload();
+	SetAction(EBCCombatAction::None, 0.f, 0, true);
 }
 
 void UBCCombatComponent::FinishReload()
@@ -1064,6 +1125,15 @@ void UBCCombatComponent::TickReload()
 	if (Reload.Weapon != EquippedIndex() || Condition != EBCCondition::Able)
 	{
 		CancelReload();
+		return;
+	}
+	const ACharacter* Person = GetPerson();
+	const IBCCharacterInterface* Body = IsPlayerSide() ? Cast<IBCCharacterInterface>(GetOwner()) : nullptr;
+	const bool bBusy = Body && (Body->IsSprintingNow() || (Person && Person->GetCharacterMovement() && Person->GetCharacterMovement()->IsFalling()));
+	Reload.bCalm |= !bBusy;
+	if (Body && ((bBusy && Reload.bCalm) || Reload.Seat.Get() != GetVehicle()))
+	{
+		StopReload();
 		return;
 	}
 	const bool bSingle = Tuned(Reload.Weapon).ReloadStyle == EBCReloadStyle::Rounds;

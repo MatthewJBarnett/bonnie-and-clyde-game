@@ -111,6 +111,8 @@ struct FBCMissionCheckpoint
 	TMap<FName, FName> TakenEquipped;
 	/** Who the story followed. */
 	FName Star;
+	/** The stage whose second tasks are open, or -1. */
+	int32 FriendStage = INDEX_NONE;
 	/** "<place>/<kind of door>" to what the mission wants of it. */
 	TMap<FName, FName> Doors;
 	/** The robbery of this mission is behind them: trying again must not fill the drawers. */
@@ -144,6 +146,8 @@ public:
 	float GetServerTime() const;
 	float GetTimeLeft() const { return TimerEnd > 0.f && !bHeld ? FMath::Max(0.f, TimerEnd - GetServerTime()) : -1.f; }
 	const FBCMissionUse* FindUse(const AActor* Actor) const;
+	/** Any machine: this second task is open for this player. The one whose part it is has enough to do. */
+	bool IsFriendJobFor(const FBCMissionFriendJob& Job, const APlayerState* Player) const;
 	int32 GetMissionIndex() const { return Serial; }
 	/** This mission has the place for itself. */
 	bool HoldsPlace(FName Place) const;
@@ -164,6 +168,8 @@ public:
 	UPROPERTY(Replicated) FName Star;
 	UPROPERTY(Replicated) TArray<FBCMissionMarker> Markers;
 	UPROPERTY(Replicated) TArray<FBCMissionUse> Uses;
+	/** Second tasks: see FBCFriendDef. Empty for one player. */
+	UPROPERTY(Replicated) TArray<FBCMissionFriendJob> FriendJobs;
 	UPROPERTY(Replicated) int16 Count = 0;
 	UPROPERTY(Replicated) int16 Needed = 0;
 	/** Server time, 0 for none. */
@@ -434,6 +440,19 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<AActor>> StandIns;
 	/** The invisible prompt of the current task. */
 	UPROPERTY(Transient) TObjectPtr<ABCMissionProp> UsePoint;
+	// ---- second tasks, one entry for each of FriendJobs
+	int32 FriendStage = INDEX_NONE;
+	UPROPERTY(Transient) TArray<TObjectPtr<ABCMissionProp>> FriendPoints;
+	TArray<int32> FriendSteps;
+	double NextFriendLook = 0.0;
+	/** Stage: the one that brings them, or -1 for none. */
+	void OpenFriends(int32 Stage);
+	void TickFriends();
+	/** True when this was the prompt of a second task. */
+	bool UseFriendPoint(const AActor* Thing);
+	bool IsOnWatch(const APawn* Person) const;
+	/** In a chapter everybody sees the scene: whoever is far away is brought there. */
+	void FetchViewers(const FVector& First);
 	UPROPERTY(Transient) TObjectPtr<AActor> GameSession;
 
 	const FBCMissionDef* Def = nullptr;

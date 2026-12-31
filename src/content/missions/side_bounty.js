@@ -188,10 +188,10 @@ const receipts={
   talk(L(`clyde: Moses, we need a way out of the Adolphus Annex that nobody watches.
      > any: Mr. Tate, we need a way out of the Adolphus Annex that nobody watches.
      > clyde: Moses, we need a way out of the Adolphus Annex that nobody watches.
-   moses_tate: One of my customers works in the boiler room there. He says there is a grate in the wash cellar. It opens into the storm drain, and you can walk through that all the way to the Hooverville.
+   moses_tate: One of my customers works in the boiler room there. He says there is a grate in the laundry cellar. It opens into the storm drain, and you can walk through that all the way to the Hooverville.
    bonnie: But it's raining. Won't the drain be full of water?
      > any
-   moses_tate: Not yet. But if it goes on raining, it will be. You will have to be quick.`),{with:'moses_tate'}),
+   moses_tate: Not yet. But if it keeps raining, it will be. You will have to hurry.`),{with:'moses_tate'}),
   {type:'goto',at:'dallas_hotel',radius:9,objective:'Go to the Hotel Adolphus Annex',checkpoint:true,
    spawn:[ped('gentry','banker','Ambrose Gentry',at('dallas_hotel',3,2),'sit',{faction:'criminal',essential:true,health:200}),ped('desk','worker','Night clerk',at('dallas_hotel',-3,-2),'work'),
     foe('floor_a','Gentry\'s floor man',at('dallas_hotel',-4,5),'revolver'),foe('floor_b','Gentry\'s floor man',at('dallas_hotel',5,-5),'sawed_off')],
@@ -239,7 +239,7 @@ const receipts={
    clyde: Captain Teller. He gets forty dollars for each signature, and every time it says "half to H.W." And under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
      > st_clair: Captain Teller. He keeps his books in good order. Under that it says "Sergeant Dunning, accident". They're going to kill Dunning on Thursday too.
      > any`),{fov:30,move:[0,0,-2]})]},
-  {type:'goto',at:at('dallas_hotel',6,-14,'cellar'),radius:6,objective:'Get down to the grate in the wash cellar',heat:2,music:'chase',say:L(`gentry: You've been keeping me here on purpose, Miss Parker! Somebody is in my room! Stop them!
+  {type:'goto',at:at('dallas_hotel',6,-14,'cellar'),radius:6,objective:'Get down to the grate in the laundry cellar',heat:2,music:'chase',say:L(`gentry: You've been keeping me here on purpose, Miss Parker! Somebody is in my room! Stop them!
      > any: You've been keeping me here on purpose, {name}! Somebody is in my room! Stop them!`),
    spawn:[foe('cellar_a','Gentry\'s man',at('dallas_hotel',14,-17),'revolver')]},
   {type:'race',checkpoints:[at('dallas_hotel',-40,18,'drain'),at('dallas_hotel',-190,66,'drain'),at('dallas_hotel',-350,122,'drain'),at('dallas_hotel',-520,182,'drain'),at('hoover_camp',34,-20,'drain')],laps:1,rivals:[],onFoot:true,timeLimit:300,failGoto:'washed',music:'chase',objective:'Gentry is flooding the storm drain. Run to the other end before the water fills it',checkpoint:true,
@@ -315,7 +315,7 @@ const paidInFull={
      > any: But they're alive. Whose bodies is he going to show?
      > clyde: But we're alive. Whose bodies is he going to show?
      > bonnie: But I'm alive. Whose bodies is he going to show?
-   eli_greer: I'm afraid I know. Teddy Wicks, who sweeps my church, is missing since Thursday, and so is Mae Dobbs from the lunch counter. Teddy is as tall as Clyde Barrow, and Mae looks like Bonnie Parker. Gentry must have taken them to Old Calico.`),
+   eli_greer: I'm afraid I know. Teddy Wicks, who sweeps my church, has been missing since Thursday, and so is Mae Dobbs from the lunch counter. Teddy is as tall as Clyde Barrow, and Mae looks like Bonnie Parker. Gentry must have taken them to Old Calico.`),
    {with:'eli_greer',spawn:[who('eli_greer','preacher','Pastor Eli Greer','west_dallas_church')]}),
   {type:'goto',at:'cattle_ranch',radius:25,inVehicle:true,objective:'Drive to Old Calico, west past the Double R Ranch',checkpoint:true,say:L(`bonnie: Gentry is going to kill Teddy and Mae, and say they're us.
      > floyd: Teddy's only a farm boy who sweeps a church. Gentry is going to kill him and Mae, and say they're Bonnie and Clyde.
@@ -340,9 +340,9 @@ const paidInFull={
   label('swap'),
   {type:'sneak',at:at('ghost_town',8,-7,'back'),radius:4,detectors:['gun_a','gun_b','gun_c','gun_d'],objective:'Get into the back of the assay office, where Teddy and Mae are being dressed',checkpoint:true,music:'tension',failIf:[{detected:true}],failGoto:'street',
    spawn:[ped('teddy','drifter','Teddy Wicks',at('ghost_town',9,-4),'sit',{essential:true}),ped('mae','waitress','Mae Dobbs',at('ghost_town',11,-4),'sit',{essential:true})]},
-  {type:'interact',key:'teddy',prompt:'Change clothes with Teddy Wicks',hold:0,objective:'Send Teddy and Mae out of the window, and put on their clothes',say:L(`clyde: Give me your coat, Teddy, and climb out of the window with Mae. I'll stand out there instead of you.
-     > kelly: Give me your coat, Teddy, and climb out of the window with Mae. I can act, so I'll stand out there instead of you.
-     > ma_barker: Give me your coat, dear, and climb out of the window with Mae. I'll stand out there instead of you.
+  {type:'interact',key:'teddy',prompt:'Change clothes with Teddy Wicks',hold:0,objective:'Send Teddy and Mae out the window, and put on their clothes',say:L(`clyde: Give me your coat, Teddy, and climb out the window with Mae. I'll stand out there instead of you.
+     > kelly: Give me your coat, Teddy, and climb out the window with Mae. I can act, so I'll stand out there instead of you.
+     > ma_barker: Give me your coat, dear, and climb out the window with Mae. I'll stand out there instead of you.
      > any
    teddy: But they'll shoot you!
    clyde: They'll have to come close first, and then I'll have a gun on Gentry.
@@ -432,7 +432,7 @@ const paidInFull={
    eli_greer: Then I can take that receipt down. If you ever need a place to rest, my side door is open.`),{with:'eli_greer'})],
  rewards:{money:200,sympathy:6,fame:8,items:{vest:1}},
  medals:[{id:'whole',text:'Finish unhurt',test:'noDamage'},{id:'sharp',text:'Accuracy over 60%',test:'accuracy>60'},{id:'ghost',text:'Finish in under 15 minutes',test:'time<900'}],
- news:{headline:'"BARROW AND PARKER BODIES" WERE A FRAUD',body:'A ten-cent exhibition of the bandits\' remains, billed for Saturday at Old Calico, was cancelled. The promoter, Ambrose Gentry, had planned to murder two people who looked like them. Both are safe.'},
+ news:{headline:'"BARROW AND PARKER BODIES" WERE A FRAUD',body:'A ten-cent exhibition of the bandits\' remains, billed for Saturday at Old Calico, was canceled. The promoter, Ambrose Gentry, had planned to murder two people who looked like them. Both are safe.'},
  epilogue:'Teddy Wicks went back to sweeping the chapel, and Mae Dobbs to the lunch counter.'};
 
 const theCount={
@@ -482,7 +482,7 @@ const theCount={
      > any
    reuben: The light has gone past. Go now!`)},
   {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Lift the loose boards under the laundry',hold:0,objective:'Open the crawl space under the laundry'},
-  {type:'wait',seconds:10,objective:'Keep still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
+  {type:'wait',seconds:10,objective:'Hold still. A guard is standing on the boards above you',spawn:[ped('grady','guard','Boss Toomey',at('eastham_farm',-31,-54),'scripted',{weapon:'revolver',faction:'guard',essential:true})],
    say:L(`grady: Is that you down there, Tate? I counted your squad at midnight, and there were only eighteen men. I counted twice.
    grady: I didn't report it, because I heard your mother died. But I have to count again at four. If there are nineteen, I'll forget about it.`)},
   {type:'cutscene',title:'Reuben\'s list',shots:[near('reuben',[1.5,1.2,1.9],8,L(`reuben: There's one more thing. I have a list of nine prisoners. The guards killed them and buried them under the levee, past the cotton gin. The prison books say they were released.
@@ -499,7 +499,7 @@ const theCount={
    {id:'inside',text:'Help Reuben back inside, and take the list to the newspaper',goto:'inside',effects:{flags:{bounty_reuben_inside:true},sympathy:6,opinions:{moses_tate:20}}},
    {id:'free',text:'Take Reuben with you, even though his squad will be punished',goto:'free',effects:{flags:{bounty_reuben_free:true},sympathy:-3,opinions:{moses_tate:-5}}}]},
   label('inside'),
-  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Set the boards back over him',hold:3,timeLimit:12,failMessage:'The searchlight has found you at the laundry.',objective:'Close the boards before the searchlight comes back',music:'sorrow',say:L(`reuben: Please tell Moses that I got back in time.
+  {type:'interact',at:at('eastham_farm',-36,-58),prompt:'Set the boards back over him',hold:3,timeLimit:12,failMessage:'The searchlight has found you at the laundry.',objective:'Close the boards before the searchlight comes back',music:'sorrow',say:L(`reuben: Please tell Moses I got back in time.
    clyde: I will. And that list will be in the newspaper.
      > any
    reuben: Thank you. Now go, before the light comes back.`)},
@@ -532,7 +532,7 @@ const theCount={
    reuben: Stay down. They only know about me. Take this paper, and don't move.
    reuben: Don't shoot, Boss! It's Reuben Tate! I went to see my mother, and I've come back!
    grady: You got out of here, and then you walked back in? Why?
-   reuben: So that you wouldn't punish the others, Boss.
+   reuben: So you wouldn't punish the others, Boss.
    grady: That makes nineteen, so nobody ran. But you're going in the punishment box, Tate. Take him away.`)},
   say(null,`clyde: Reuben put this paper in my hand before he stood up.
      > any
@@ -543,7 +543,7 @@ const theCount={
   {type:'sneak',at:'eastham_culvert',detectors:['picket_a','picket_b','picket_c'],checkpoint:true,failIf:[{detected:true}],failMessage:'The guards have seen you.',objective:'The guards are busy with Reuben. Go back down the ditch without being seen'},
   {type:'goto',at:'dallas_paper',radius:12,objective:'Take the list of nine names to Opal Reeves at the Dispatch',checkpoint:true,spawn:[who('opal_reeves','woman_town','Opal Reeves','dallas_paper')]},
   say('opal_reeves',`opal_reeves: Nine men, buried at Eastham? Who gave you this list?
-   bonnie: A prisoner called Reuben Tate. The guards caught him tonight, and he's in the punishment box.
+   bonnie: A prisoner named Reuben Tate. The guards caught him tonight, and he's in the punishment box.
      > any
    opal_reeves: Then I'll print the names, and I'll go there with men and shovels, and we'll dig.`),
   ending('light','Reuben Tate spent thirty days in the punishment box. Nobody else in his squad was punished. In March Opal Reeves had men dig past the cotton gin, and they found seven bodies.'),
@@ -629,8 +629,8 @@ const dollarPosse={
    mast_a: All right, members can watch the show. Go in, and be quiet, because he's on the air.`)},
   {type:'interact',at:at('radio_mast',-3,-3),prompt:'Open the studio door, softly',hold:0,objective:'Go into the studio'},
   {type:'choice',prompt:'Colonel Tarrant is speaking on the radio, and four hundred possemen are listening. What will you do?',options:[
-   {id:'air',text:'Bonnie takes the microphone and reads out the list of houses he plans to rob',goto:'air',effects:{flags:{bounty_colonel_exposed:true},sympathy:7,opinions:{hattie_yoder:15,clem_yoder:15}}},
-   {id:'trunk',text:'Let him go on, but take his trunk of money',goto:'trunk',effects:{flags:{bounty_colonel_squeezed:true},money:380,sympathy:-6}}]},
+   {id:'air',text:'Bonnie takes the microphone and reads the list of houses he plans to rob',goto:'air',effects:{flags:{bounty_colonel_exposed:true},sympathy:7,opinions:{hattie_yoder:15,clem_yoder:15}}},
+   {id:'trunk',text:'Let him keep talking, but take his trunk of money',goto:'trunk',effects:{flags:{bounty_colonel_squeezed:true},money:380,sympathy:-6}}]},
   label('air'),
   {type:'switch',to:'bonnie',objective:'Bonnie speaks on the radio'},
   talk(L(`bonnie: Good evening. This is Bonnie Parker. I'm not in a grain elevator, I'm in the Colonel's studio. While you're out looking for me, his men are robbing your houses.
@@ -682,8 +682,8 @@ const dollarPosse={
    hattie_yoder: Thank you for bringing him home. Now all of you come in and eat.`),{with:'hattie_yoder'})],
  rewards:{money:60,sympathy:4,fame:6,items:{pie:2,coffee:2}},
  medals:[{id:'six',text:'Finish in under 15 minutes',test:'time<900'},{id:'badge',text:'Finish unhurt',test:'noDamage'},{id:'teapot',text:'Keep the car above 70%',test:'vehicleHealth>70'}],
- news:{headline:'FOUR HUNDRED DEPUTISED BY RADIO; NONE BY LAW',body:'The sheriff of Cimarron County says a tin badge from the Manhunt Hour radio show gives nobody the right to arrest anybody. Several members were robbed at home while they were guarding a grain elevator.'},
- epilogue:'The photograph hangs by the till at the Cimarron Mercantile. It shows Clem arresting Clyde Barrow. Both of them are smiling.'};
+ news:{headline:'FOUR HUNDRED DEPUTIZED BY RADIO; NONE BY LAW',body:'The sheriff of Cimarron County says a tin badge from the Manhunt Hour radio show gives nobody the right to arrest anybody. Several members were robbed at home while they were guarding a grain elevator.'},
+ epilogue:'The photograph hangs by the cash register at the Cimarron Mercantile. It shows Clem arresting Clyde Barrow. Both of them are smiling.'};
 
 const nobodyDown={
  id:'sm_bounty_nobody_down_there',title:'Nobody Down There',kind:'side',theme:'bounty',date:'Joplin, March 1933',
@@ -799,7 +799,7 @@ const nobodyDown={
    stan_kowalski: What money do we owe you?
    wendt: Nineteen hundred and fifty dollars. I worked six years, and the union never paid me.
    stan_kowalski: Six years, and we did not see it. That is our shame. But Joe, why did you not shout at us? That is what a union is for!
-   ruby_lamar: I'll pass a hat round. Everybody here can put something in it for Joe.`),{with:'stan_kowalski',onDone:{sympathy:4,places:{joplin_saloon:{priceFactor:.7}}}}),
+   ruby_lamar: I'll pass a hat around. Everybody here can put something in it for Joe.`),{with:'stan_kowalski',onDone:{sympathy:4,places:{joplin_saloon:{priceFactor:.7}}}}),
   ending('truth','Joe Wendt kept his job. The union now pays him six dollars and a quarter a week, and it is paying what it owed him a little at a time.'),
   jump('done'),
   label('lie'),
@@ -1110,7 +1110,7 @@ const wrongMan={
    bonnie: Then where's Hob?
      > any
      > blanche: God help us. Then where is that poor boy?`),{fov:34}),
-    near('crade',[-1.5,1.6,1.7],8,L(`crade: On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we exchanged names, and they took him instead. They think he's me. When they find out who he is, they'll shoot him.`),{fov:29,move:[.3,0,-.3]})]},
+    near('crade',[-1.5,1.6,1.7],8,L(`crade: On Tuesday the Dace gang paid the jailer to let Eulis Crade out, because they want me to do a killing. But Hob wanted to go home, so we traded names, and they took him instead. They think he's me. When they find out who he is, they'll shoot him.`),{fov:29,move:[.3,0,-.3]})]},
   ...recall('remember','bounty_reuben_inside',L(`clyde: I once took a man back into a prison because he asked me to. I'd like to take this one back too, but we have to find Hob first.
      > any`),L(`clyde: I've broken out of jail myself, and I never wanted to put a man back before. But we have to find Hob first.
      > any: I'd like to take you straight back to that jail. But we have to find Hob first.
@@ -1130,7 +1130,7 @@ const wrongMan={
   label('tie'),
   {type:'interact',key:'crade',prompt:'Tie Crade to the fuel pump',hold:0,say:L(`crade: You're making a mistake. I'll remember it.`)},
   {type:'interact',at:at('state_line_store',4,3),prompt:'Ask about the Dace gang',hold:0,objective:'Ask the man in the store if he has seen the Dace gang',spawn:[ped('pump_man','worker','Counter man',at('state_line_store',4,1),'work')],
-   say:L(`pump_man: The Daces? Yes, they were here an hour ago, three of them, with a young man in a cardigan. He told me he was a famous killer. They bought rope, and asked the way to the Reddings Mill quarry.
+   say:L(`pump_man: The Daces? Yes, they were here an hour ago, three of them, with a young man in a cardigan. He told me he was a famous killer. They bought rope, and asked how to get to the Reddings Mill quarry.
    clyde: That was Hob. He's still pretending to be Crade. We have to get to that quarry.
      > any
      > ma_barker: That was Hob. That silly boy is still pretending to be Crade. We have to get to that quarry.`),onDone:{flags:{bounty_crade_tied:true}}},
@@ -1442,9 +1442,9 @@ export default withCrew([deadOnly,receipts,paidInFull,theCount,dollarPosse,nobod
   'Clyde knows the ditch':'One of you has to lead the way up the ditch'}},
  sm_bounty_dollar_posse:{text:{
   'Clem Yoder bought a tin badge':'Clem Yoder bought a tin badge from a radio show and has gone out to arrest outlaws. His wife Hattie is afraid he will get hurt.',
-  'Bonnie takes the microphone':'Take the microphone and read out the list of houses he plans to rob',
+  'Bonnie takes the microphone':'Take the microphone and read the list of houses he plans to rob',
   'Bonnie speaks on the radio':'Speak on the radio',
-  'The photograph hangs':'The photograph hangs by the till at the Cimarron Mercantile. It shows Clem arresting an outlaw. Both of them are smiling.'}},
+  'The photograph hangs':'The photograph hangs by the cash register at the Cimarron Mercantile. It shows Clem arresting an outlaw. Both of them are smiling.'}},
  sm_bounty_blue_cypress:{text:{
   'Play the saxophone while':'Pick up a saxophone and play for Lila while she watches the audience'}},
  sm_bounty_paid_in_full:{limp:true},

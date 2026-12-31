@@ -36,7 +36,7 @@ const letter=base('sm_gang_letter','Two Cents','22 April 1932',{theme:'gang',
   label('signed'),
   talk(`cumie: They open all the mail in a jail. If the sheriff reads that, he'll know who was with her at the store. Then he'll read it to the jury.
    clyde: So I can't mail it.
-   cumie: No. Emma goes to see her on Sundays. But I don't think that she wants to talk to you.
+   cumie: No. Emma goes to see her on Sundays. But I don't think she wants to talk to you.
    clyde: I'll ask her.`,{with:'cumie'}),
   st('sneak',{at:B('parker_house',2,4),radius:4,onFoot:true,checkpoint:true,music:'tension',detectors:['watch_man'],failIf:[{detected:true}],failMessage:'The policeman in front of the house has seen you.',
    objective:'A policeman is sitting in a car in front of the Parkers\' house. Go to the back door without him seeing you',spawn:[parked('watch_car','ford_police','parker_house',14),ped('watch_man','deputy',R('parker_house',12,5),{name:'Policeman',behavior:'guard',faction:'civilian'}),who('emma','Emma Parker','woman_town',I('parker_house',0,-3),'emma_parker')]}),
@@ -87,7 +87,7 @@ const wheel=base('sm_gang_wheel','Nobody at the Wheel','May 1932',{theme:'gang',
    clyde: Nobody. Put it in my hat.`}),
   st('enter',{vehicle:'any',timeLimit:45,onFail:{heat:1},heat:1,music:'chase',objective:'The man is shouting for the police. Run to the car',say:`clyde: Drive, Bonnie! Go!`}),
   st('minigame',{game:'hotwire',opts:{difficulty:1,label:'Cold engine'},objective:'Nobody has kept the engine running. Start it'}),
-  go(R('cement_works',-20),'Drive home by the short way. You think that it is the short way',{inVehicle:true,checkpoint:true,say:`clyde: Which way now? You had the map. I had the wheel, and you had the map.`}),
+  go(R('cement_works',-20),'Take the shortcut home. You think it is a shortcut',{inVehicle:true,checkpoint:true,say:`clyde: Which way now? You had the map. I had the wheel, and you had the map.`}),
   talk(`clyde: This is the cement works. The road ends here. She would have said, "Left, Clyde. I told you so a mile ago."`),
   st('lose',{key:'market_cops',distance:180,heat:1.5,music:'chase',objective:'The road ends at the cement works, and a police car has followed you. Turn the car around and lose it',spawn:[parked('market_cops','ford_police','cement_works',-90,{driver:'market_cop'}),ped('market_cop','deputy',R('cement_works',-92,4),{behavior:'drive',faction:'police'})]}),
   go(B('parker_house',2,4),'Go to the back door of the Parkers\' house',{onFoot:true,checkpoint:true,music:'sorrow',spawn:[who('emma','Emma Parker','woman_town',B('parker_house',1,2),'emma_parker')]}),
@@ -100,10 +100,10 @@ const wheel=base('sm_gang_wheel','Nobody at the Wheel','May 1932',{theme:'gang',
   label('give'),talk(`clyde: This is for her. For a lawyer.
    emma: Is it stolen?
    clyde: Yes, ma'am.
-   emma: Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand before a jury in slippers.
+   emma: Then I won't take it to a lawyer. I'll buy her a pair of shoes with it. She can't stand in front of a jury in slippers.
    clyde: She likes red ones.
    emma: They'll be brown, Clyde.`,{with:'emma'}),
-  ending('shoes','Bonnie got a pair of brown shoes on Sunday. Emma said that they were from an aunt.'),jump('done'),
+  ending('shoes','Bonnie got a pair of brown shoes on Sunday. Emma said they were from an aunt.'),jump('done'),
   label('keep'),talk(`clyde: Good night, Mrs. Parker.
    emma: Good night. Don't come back until she's home.`,{with:'emma'}),
   ending('gasoline','Eleven dollars buy sixty gallons of gasoline. He used some of it to get lost again.'),
@@ -122,7 +122,7 @@ const window_=base('sm_gang_third_floor','The Third Floor','May 1932',{theme:'ga
    nell_ortega: You have been there twice, Clyde. It has not changed.
    clyde: Maybe I missed something.
    nell_ortega: And if you find a door? She would have to run for the rest of her life. In June they may simply let her go home.`,{with:'nell_ortega',spawn:[who('nell_ortega','Nell Ortega','woman_town',I('west_dallas_store',0,-2),'nell_ortega')]}),
-  go(R('dallas_court',-30),'Drive to the county jail, and stop across the street with your lamps off',{inVehicle:true,checkpoint:true,music:null}),
+  go(R('dallas_court',-30),'Drive to the county jail, and stop across the street with your headlights off',{inVehicle:true,checkpoint:true,music:null}),
   st('photograph',{at:F('dallas_court',0,6),objective:'Look at the front of the jail, and count the guards',spawn:[ped('jail_front','guard',F('dallas_court',4,3),{name:'Guard',behavior:'guard',count:2,spread:6}),ped('jail_back','guard',B('dallas_court',5,7),{name:'Guard',behavior:'wander'})],
    say:`clyde: Two at the front. One on the stairs, and one on every floor. It was the same the last time, and the time before.`}),
   st('sneak',{at:B('dallas_court',-6,9),radius:4,onFoot:true,checkpoint:true,detectors:['jail_front_0','jail_front_1','jail_back'],failIf:[{detected:true}],failMessage:'A guard has seen you.',music:'tension',objective:'Go into the alley behind the jail without the guards seeing you, and look at the back door',
@@ -130,7 +130,7 @@ const window_=base('sm_gang_third_floor','The Third Floor','May 1932',{theme:'ga
   st('wait',{seconds:13,music:null,objective:'Stand still. Somebody is singing behind a window on the third floor',say:`clyde: That's her. That's the song she sings when she's washing dishes.
    A guard inside: Quiet up there! It's midnight!
    A voice from the third floor: It's only a song.`}),
-  pick('The window is open a hand wide. The guard in the alley would hear you as well.',[
+  pick('The window is open a few inches. The guard in the alley would hear you too.',[
    ['call','Call her name','call'],
    ['quiet','Say nothing, and stay until the light goes out','quiet']]),
   label('call'),talk(`clyde: Bonnie!
@@ -149,19 +149,19 @@ const window_=base('sm_gang_third_floor','The Third Floor','May 1932',{theme:'ga
 
 const file=base('sm_law_file','What They Have on You','October 1932',{theme:'law',
  giver:giver('Mabel Dunning','woman_town','dallas_hotel','mabel_dunning'),requires:{missions:['st_08_birthday'],flags:{},heatMax:1,afterDay:215},
- blurb:'Mabel Dunning, a telephone operator, connects the calls of the Dallas police at night. She has heard them read aloud from a file, and she says that the file is about you.',
+ blurb:'Mabel Dunning, a telephone operator, connects the calls of the Dallas police at night. She has heard them read aloud from a file, and she says the file is about you.',
  setup:{hour:1,weather:'clear'},
  stages:[
-  talk(`mabel: Close the door, dear. I'm going to do something that I've never done in thirty years. I'm going to repeat what I heard on the line.
+  talk(`mabel: Close the door, dear. I'm going to do something I've never done in thirty years. I'm going to repeat what I heard on the line.
    clyde: What did you hear?
     > any
    mabel: Every night a man at Police Headquarters calls the other towns and reads to them from a file. It's a file on you.
    bonnie: What does it say?
     > any
-   mabel: I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he drove the wrong car. He had two children with him, and they nearly shot him.
+   mabel: I won't tell you that. But I know a mistake when I hear one, and there are mistakes in it. Last week my brother's men stopped a man on Elm Street because he was driving the wrong kind of car. He had two children with him, and they nearly shot him.
    clyde: And you want us to correct it?
     > any: And you want me to correct it?
-   mabel: I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file lies in the room behind him.`,{with:'mabel',spawn:[who('mabel','Mabel Dunning','woman_town',I('dallas_hotel',-3,-3),'mabel_dunning')]}),
+   mabel: I want you to see it. The night officer types his report between one and two. He types with two fingers, and while he types he hears nothing. The file's in the room behind him.`,{with:'mabel',spawn:[who('mabel','Mabel Dunning','woman_town',I('dallas_hotel',-3,-3),'mabel_dunning')]}),
   go(B('dallas_police',4,9),'Go to the yard behind Police Headquarters',{checkpoint:true}),
   st('sneak',{at:I('dallas_police',3,-3),radius:3,onFoot:true,checkpoint:true,music:null,detectors:['typist','night_cop'],noise:{loud:8,quiet:5},failIf:[{detected:true},{kills:1}],failMessage:'The night officer has heard you.',
    objective:'The night officer is typing. Go past him while he types, and stand still while he looks for a letter',
@@ -179,9 +179,9 @@ const file=base('sm_law_file','What They Have on You','October 1932',{theme:'law
     clyde: Tomorrow or the day after. Then they'll have to ask everybody who had a copy.
      > any
      > if party 2`)],
-   ['file_changed',talk(`clyde: Now they'll look for a car that we've never driven.
-     > any: Now they'll look for a car that I've never driven.
-    bonnie: I hope that nobody drives one like it.
+   ['file_changed',talk(`clyde: Now they'll look for a car we've never driven.
+     > any: Now they'll look for a car I've never driven.
+    bonnie: I hope nobody drives one like it.
      > any
      > if party 2`)],
    ['file_planted',talk(`clyde: By breakfast they'll all be driving to the wrong town.
@@ -193,7 +193,7 @@ const file=base('sm_law_file','What They Have on You','October 1932',{theme:'law
      > if party 2
     clyde: I only wanted to know.
      > any`)]),
-  go(I('dallas_police',6,-4),'Somebody is coming down the corridor. Get behind the filing cabinets',{onFoot:true,radius:2.5,timeLimit:14,failMessage:'Captain Teller has found you at his desk.',spawn:[who('teller_night','Captain Roy Teller','deputy',I('dallas_police',0,3),'roy_teller',{faction:'civilian'})]}),
+  go(I('dallas_police',6,-4),'Somebody is coming down the hall. Get behind the filing cabinets',{onFoot:true,radius:2.5,timeLimit:14,failMessage:'Captain Teller has found you at his desk.',spawn:[who('teller_night','Captain Roy Teller','deputy',I('dallas_police',0,3),'roy_teller',{faction:'civilian'})]}),
   st('survive',{seconds:24,checkpoint:true,objective:'Stay behind the cabinets until Captain Teller has gone',say:`teller_night: Write this down. "The robbery on Worth Street on Tuesday was the work of the Barrow gang."
    typist: But the storekeeper didn't describe anybody from the Barrow gang, Captain.
    teller_night: Then leave out the storekeeper.
@@ -209,7 +209,7 @@ const file=base('sm_law_file','What They Have on You','October 1932',{theme:'law
    bonnie: Yes. Captain Teller was putting in a new one while we stood there.
     > any: Yes. Captain Teller was putting in a new one while I stood there.`,{with:'mabel',spawn:[who('mabel','Mabel Dunning','woman_town',F('dallas_hotel',1,2),'mabel_dunning')]}),
   jump('lied','file_changed'),jump('lied','file_planted'),jump('took','file_took'),
-  talk(`mabel: And you left it all as it was?
+  talk(`mabel: And you left it all the way it was?
    clyde: Yes, ma'am. If I change it, they stop somebody else.
     > any
    mabel: Then you're better than your file, dear. When I hear your names on the line again, I'll have some trouble with the connection.`,{with:'mabel',onDone:{opinions:{mabel_dunning:12},sympathy:2}}),

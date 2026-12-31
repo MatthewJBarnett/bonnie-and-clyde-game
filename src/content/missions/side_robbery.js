@@ -180,7 +180,7 @@ clyde: Then walk to the car. Don't run, or they'll look at us.
   label('snap'),
   {type:'dialogue',with:'sol',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:L(`sol: This picture shows Mr. Fenn breaking his own window. I will mail it to his insurance company.`)},
   label('birds'),
-  {type:'dialogue',with:'sol',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:L(`sol: Yes, this is Miriam's clasp. One of the birds has lost its eye.
+  {type:'dialogue',with:'sol',spawn:[who('sol',In('dallas_pawn',0,-3))],lines:L(`sol: Yes, this is Miriam's clasp. One of the birds is missing an eye.
      bonnie: Harlan Whitlock has the pearls now, Mr. Adler. They're in his house on Swiss Avenue.
      > any
      sol: Whitlock! So he took them for himself.
@@ -577,7 +577,7 @@ teller: I know your face from somewhere. It'll come to me.`)},
   jump('coats'),
   label('seen'),
   {type:'dialogue',with:'constance',spawn:[ped('constance','woman_town','Constance Whitlock',In('dallas_mansion',-1,-4),{resident:'constance_whitlock'}),who('teller',In('dallas_mansion',1,-3),{faction:'police',weapon:'revolver',essential:true}),ped('houseguard','guard','House detective',In('dallas_mansion',-4,-3),{behavior:'guard',weapon:'revolver',faction:'guard'})],lines:L(`teller: Stop! What's a waiter doing up here?
-constance: I sent him to fetch my coat, Captain Teller. Please put your gun away.
+constance: I sent him to get my coat, Captain Teller. Please put your gun away.
 teller: I beg your pardon, Mrs. Whitlock.
 constance: (Quietly.) I know you came to rob the safe. The pearls aren't in it. My husband is planning to run away with the bank's money, and he hasn't told me. I found his railroad timetable in October.`)},
   label('coats'),
@@ -680,7 +680,7 @@ bonnie: Sing, and keep your head down.
      > blanche: Sol Adler's pearls. They belonged to his wife, and she's dead. You ought to be ashamed.
      > st_clair: Sol Adler's pearls. He gave them to your bank for a loan, and you kept them for yourself. I have lent money, too, and I never did that.
      whitlock2: Adler? I don't remember any Adler. Take the case!`)]},
-   {type:'collect',keys:['pearls'],checkpoint:true,objective:'Take Miriam Adler\'s pearls',spawn:[pick('pearls','necklace',{spawn:'whitlock2'},'Pearls with a dove clasp')],say:[['bonnie','These are the right ones. One of the birds on the clasp has lost its eye.',{any:true}]]},
+   {type:'collect',keys:['pearls'],checkpoint:true,objective:'Take Miriam Adler\'s pearls',spawn:[pick('pearls','necklace',{spawn:'whitlock2'},'Pearls with a dove clasp')],say:[['bonnie','These are the right ones. One of the birds on the clasp is missing an eye.',{any:true}]]},
    {type:'choice',prompt:'A deputy has stopped you on the road. He has a telegram about the robbery and is searching every bag for a pearl necklace. Where do you hide the pearls?',timeLimit:25,checkpoint:true,options:[
      {id:'neck',text:'Wear them, as if they were yours',goto:'neck',effects:{flags:{rob_pearls_worn:true}}},
      {id:'lunch',text:'Hide them in a sandwich',goto:'lunch',effects:{flags:{rob_pearls_lunch:true}}},
@@ -936,7 +936,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      say:[['remy','There is a car behind us! They want the beer! Faster!']]},
    {type:'deliver',vehicle:'dray',at:'joplin_saloon',timeLimit:420,checkpoint:true,failMessage:'It is past midnight, and the bar has opened without beer.',objective:'Bring the beer to the House of Lords in Joplin before midnight',failIf:[{vehicleDestroyed:'dray'}],spawn:[who('maddox',B('joplin_saloon',2,3),{faction:'civilian',essential:true}),who('stan',F('joplin_saloon',3,3)),ped('thirsty','worker','Thirsty miner',F('joplin_saloon',5,4),{count:5,spread:5})]},
    {type:'dialogue',with:'maddox',lines:[
-     ...L(`maddox: Good evening, Remy. I see that you've brought my beer.
+     ...L(`maddox: Good evening, Remy. I see you've brought my beer.
      clyde: Your buyer is the chief of police, Remy?
      > any
      > dillinger: Your buyer is the chief of police, Remy? You could have told me that before we left!

@@ -65,7 +65,7 @@ const mission=(key,title,[y,m,d],giver,at,blurb,{after,heatMax=2,flags,setup,...
 
 // ============================================================ the blues singer, part one
 const five=mission('five_dollars','Five Dollars a Side',[1932,9,12],'lila_fontaine','dallas_jazz',
- 'A blues record is selling in every store in Texas under a false name. The woman who really sings on it washes sheets in a Dallas hotel. She found out this morning, when she heard herself in a shop.',{
+ 'A blues record is selling in every store in Texas under a false name. The woman who really sings on it washes sheets in a Dallas hotel. She found out this morning, when she heard herself in a store.',{
  setup:{hour:18,weather:'clear'},
  rewards:{money:40,sympathy:5,fame:2,items:{phonograph_record:1,sheet_music:1},unlock:{flags:{show_five_done:true}}},
  medals:[{id:'tone',text:'Play it well: accuracy over 60%',test:'accuracy>60'},{id:'unseen',text:'Nobody at the hotel saw you',test:'stealth'}],
@@ -207,7 +207,7 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
  talk('ruthanne',`lila_fontaine: Ruthanne won't come out of her dressing room, and she's on the radio in forty minutes.
   ruthanne: There's a rope across the hall! The white people sit in front of it, and there are four rows of empty chairs. My mother has to stand behind it, next to the kitchen. She came to hear me sing!
   Hall manager: It's the law, miss! If I take the rope away, they'll close the hall!
-  ruthanne: Then I won't sing. Tell the radio people that I'm sick.
+  ruthanne: Then I won't sing. Tell the radio people I\'m sick.
   bonnie: Is there a place where you would sing?
   > any
   > floyd: Is there a place where you would sing, Miss Ruthanne?
@@ -253,7 +253,7 @@ const side=mission('other_side','The Other Side of the Record',[1933,3,18],'lila
 
 // ============================================================ the film crew
 const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe','kilgore_saloon',
- 'A film company is shooting a bank robbery at the Kilgore bank on Thursday. The whole town has been told that the shooting is only pretend, and the bank guards have been given blank cartridges. But the robbery is real.',{
+ 'A movie company is filming a bank robbery at the Kilgore bank on Thursday. The whole town has been told that the shooting is only pretend, and the bank guards have been given blank cartridges. But the robbery is real.',{
  setup:{hour:9,weather:'clear'},
  rewards:{money:120,sympathy:2,fame:7,items:{camera_film:2,movie_magazine:1},unlock:{flags:{show_picture_done:true}}},
  medals:[{id:'cut',text:'Done quickly: under 14 minutes',test:'time<840'},{id:'extras',text:'Nobody in the crowd dies: no killing',test:'noKills'}],
@@ -278,7 +278,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   bguard: They gave me blank cartridges. They make a loud bang, but nothing comes out.
   bonnie: Who gave you those? And where are your real ones?
   > any
-  bguard: The film people took them away, for safety. All the guards had to give them up.`),
+  bguard: The movie people took them away, for safety. All the guards had to give them up.`),
  st('minigame','Rehearsal. Shoot at some bottles for Mr. Orr',{game:'shooting_gallery',opts:{difficulty:1,label:'Shoot the bottles'},say:`orr: Stop, stop! You hit every one of them. Actors don't shoot that well.`}),
  st('collect','Something is wrong here. Split up and look at the camera, the van and the script',{keys:['reel','bags','script'],...cp,spawn:[thing('reel',front('kilgore_bank',5,12),'Film magazine, empty'),thing('bags',back('kilgore_bank',3,5),'Twelve mail sacks, folded'),thing('script',front('kilgore_bank',-5,12),'"Oil and Bullets", 1 page')],
   say:`bonnie: The script is only one page long. "They go in. They come out. They drive east."
@@ -286,12 +286,12 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   clyde: There's no film in that camera.
   > any
   > dillinger: There's no film in that camera.
-  bonnie: And the guards can't shoot. This isn't a film. They're going to rob the bank for real.
+  bonnie: And the guards can't shoot. This isn\'t a movie. They\'re going to rob the bank for real.
   > any`}),
  cut('Scene one, take one',[{cam:{at:{spawn:'orr'},from:[2,1.7,3.4],look:{spawn:'orr'},fov:36},dur:6,lines:L(`orr: Quiet, please! Sheriff, hold the door open for the bandits. Thank you. And... action!`)},
   {cam:{at:{spawn:'heavy'},from:[-2,1.5,4],look:{spawn:'heavy'},fov:40,move:[0.6,0,-0.4]},dur:5,lines:L(`heavy: This is a robbery! Fill these sacks with money. No, lady, really. This is a real robbery!
    Bank teller: Isn't he a good actor!`)}]),
- pick('Four men are robbing the bank for real. The whole town is applauding, because everybody thinks it is a film. What do you do?',[
+ pick('Four men are robbing the bank for real. The whole town is applauding, because everybody thinks it is a movie. What do you do?',[
   ['stop','Stop them. That money is the oil workers\' wages','stop','show_picture_stopped',{sympathy:5}],
   ['steal','Let them carry the money out to the van. Then steal the van','steal','show_picture_stolen',{sympathy:-3}],
   ['film','Dixie\'s friend is a photographer with a real camera. Film the robbers\' faces as evidence','film','show_picture_filmed',{sympathy:3,fame:4}]],cp),
@@ -312,7 +312,7 @@ const picture=mission('picture','It\'s Only a Picture',[1932,10,20],'dixie_rowe'
   clyde: Was there ever a real film?
   > any
   orr_d: There was supposed to be. I had a script, but nobody would lend me money for a camera. So I used the script to rob a bank instead.`}),
- st('deliver','Take the wages back to the Drillers Bank',{vehicle:'van',at:'kilgore_bank',say:`Kilgore resident: Look, now they're bringing the money back! What sort of film is this?`}),
+ st('deliver','Take the wages back to the Drillers Bank',{vehicle:'van',at:'kilgore_bank',say:`Kilgore resident: Look, now they're bringing the money back! What kind of movie is this?`}),
  ...either('show_picture_filmed',[end('film','The four bandits were recognized from the film and arrested. The film itself was shown at the Kilgore dance hall for three weeks. Dixie Rowe screams in it.')],
   [end('stop','The oil workers got their wages. The newspaper printed a photograph of the sheriff holding the door open for the robbers. Dixie Rowe was paid her five dollars.')]),
  jump('done'),

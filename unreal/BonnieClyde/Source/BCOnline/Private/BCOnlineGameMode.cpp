@@ -270,8 +270,9 @@ void ABCOnlineGameMode::ParkTestCars()
 			return;
 		}
 	}
-	if (!Already.IsEmpty())
+	if (!Already.IsEmpty() || !Game.Sections.IsEmpty())
 	{
+		// A saved game has its own cars, and they come when somebody is near. Three new ones each time it is opened would fill the street.
 		return;
 	}
 	const FVector Middle = Begin.GetLocation();

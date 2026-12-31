@@ -99,8 +99,8 @@ def _gait(t, T, speed, duty, lift, yaw=0., low=0., bob=.018, sway=.022, lean=3.,
     ph = (t / T) % 1; tr = speed * T * duty; d = rz(yaw) @ FWD; q = {}; 
     for (k, m), o in zip(S2, (0., .5)):
         a, air, u, g = _path((ph + o) % 1, duty, tr); x = A(width * m, -.01, 0) + d * a
-        if not air: pit = key(g, (0, -strike), (.14, 0), (.55, 0), (1., off * 90)) if not back else key(g, (0, off * 70), (.25, 0), (.8, 0), (1, -strike * .5)); z = 0
-        else: e0, e1 = (off * 90, -strike) if not back else (-strike * .5, off * 70); pit = key(u, (0, e0), (.30, e0 * (.9 if duty > .5 else 1.35)), (.75, -6), (1, e1)); z = lift * math.sin(math.pi * u) ** 1.15 * (1 + (.9 if duty < .5 else 0) * (1 - u) * u * 2) * (1.0 if duty > .5 else 1.)
+        if not air: pit = key(g, (0, -strike), (.14, 0), (.55, 0), (1., off * 90)) if not back else key(g, (0, off * (42 if bent else 70)), (.25, 0), (.8, 0), (1, -strike * .5)); z = 0
+        else: e0, e1 = (off * 90, -strike) if not back else (-strike * .5, off * (42 if bent else 70)); pit = key(u, (0, e0), (.30, e0 * (.9 if duty > .5 else 1.35)), (.75, -6), (1, e1)); z = lift * math.sin(math.pi * u) ** 1.15 * (1 + (.9 if duty < .5 else 0) * (1 - u) * u * 2) * (1.0 if duty > .5 else 1.)
         q[k] = (x, pit, z)
     c1, s1 = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph); st = duty * .5; b2 = math.cos(4 * math.pi * (ph - (duty * .5 if duty > .5 else duty * .5))); hz = bob * b2 * (1 if duty > .5 else -1) - low - (.018 if duty > .5 else .035); sw = sway * math.cos(2 * math.pi * (ph - st)); L = rz(turn) ; p = Pose((sw, 0, hz), L @ rz(twist * c1 * (-1 if not back else 1)) @ rx(lean * .45) @ ry(-2.6 * math.cos(2 * math.pi * (ph - st)))); sp = twist * 1.0 * c1 * (1 if not back else -1); p.trunk(rx(lean * .35 + (low * 40)) @ rz(sp), rx(lean * .3 + low * 45) @ rz(sp), look=rz(turn * .3) @ rx(1.5 + (lean * .2)))
     for (k, m) in S2: x, pit, z = q[k]; p.foot(k, x, pit, 5 * m + turn * .6, z, pole=rz(4 * m + turn * .6) @ A(0, -1, .1))

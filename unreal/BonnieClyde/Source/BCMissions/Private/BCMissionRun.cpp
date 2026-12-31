@@ -34,6 +34,7 @@ void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(ABCMissionRun, Star);
 	DOREPLIFETIME(ABCMissionRun, Markers);
 	DOREPLIFETIME(ABCMissionRun, Uses);
+	DOREPLIFETIME(ABCMissionRun, FriendJobs);
 	DOREPLIFETIME(ABCMissionRun, Count);
 	DOREPLIFETIME(ABCMissionRun, Needed);
 	DOREPLIFETIME(ABCMissionRun, TimerEnd);
@@ -223,6 +224,16 @@ FString ABCMissionRun::Words(const FString& Text) const
 	TArray<FName> Party;
 	GetParty(Party);
 	return Mission->Words(Text, Party.IsEmpty() || BCMissionCrew::IsPair(Party));
+}
+
+bool ABCMissionRun::IsFriendJobFor(const FBCMissionFriendJob& Job, const APlayerState* Player) const
+{
+	const ABCPlayerState* Me = Cast<ABCPlayerState>(Player);
+	if (!Me || Job.bDone || Members.Num() < Job.Party)
+	{
+		return false;
+	}
+	return Job.Who.IsNone() ? Star.IsNone() || Me->CastId != Star : Me->CastId == Job.Who;
 }
 
 FString ABCMissionRun::GetObjectiveText() const

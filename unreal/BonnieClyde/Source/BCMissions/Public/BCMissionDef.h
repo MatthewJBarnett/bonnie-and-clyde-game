@@ -193,6 +193,31 @@ enum class EBCStageType : uint8
 	Minigame, Survive, Wait, Interact, Photograph, Sneak, HoldUp, Rescue, Buy, Plant, Switch, Label, Jump, Ending, Count
 };
 
+/** One thing to do in a second task, at a place or at somebody. */
+struct FBCFriendStepDef
+{
+	FBCPlaceDef At;
+	FString Prompt;
+	float Hold = 1.5f;
+};
+
+/** A second task beside the story, for whoever is not busy with the first. Never needed, and never there for one person alone. */
+struct FBCFriendDef
+{
+	FString Task;
+	/** Only for this character. None: for anybody. */
+	FName Who;
+	/** From how many players on. */
+	int32 Party = 2;
+	/** A post: whoever stands within Radius metres of the first place is not seen, and the people of a sneak notice the others more slowly. */
+	bool bWatch = false;
+	float Radius = 4.f;
+	TArray<FBCFriendStepDef> Steps;
+	FBCEffectsDef OnDone;
+	/** Seconds that the main task gains, when it has a clock. */
+	float Time = 0.f;
+};
+
 struct FBCStageDef
 {
 	EBCStageType Type = EBCStageType::Wait;
@@ -214,6 +239,9 @@ struct FBCStageDef
 	float NoiseLoud = 0.f;
 	float NoiseQuiet = 0.f;
 	FString FailMessage;
+	/** Second tasks. They stay until another stage brings its own (or an empty list), or moves everybody. */
+	TArray<FBCFriendDef> Friends;
+	bool bFriends = false;
 	FBCPlaceDef Teleport;
 	FName Music;
 	FName Weather;

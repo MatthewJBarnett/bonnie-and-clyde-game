@@ -12,7 +12,7 @@ FREE = set('swim swim_idle ladder climb vault jump fall ride_horse ride_motorcyc
 LIES = set('sleep down crawl death death_back death_front die_back die_front helped_up'.split())
 SPEEDS = dict(walk=0, walk_b=180, walk_l=90, walk_r=-90, run=0, run_b=180, run_l=90, run_r=-90, sprint=0, crouch_walk=0, crouch_walk_b=180, crouch_walk_l=90, crouch_walk_r=-90, carry_walk=0)
 # clips in which a hand is meant to lie on the body, cm that are no fault
-TOUCH = dict(lean_wall=5, doze_sit=5, cower=5, cover_ears=5, ears_ring=5, pray=4, clap=4, mask=6, bandage=5, laugh=5, idle_dillinger=5, eat=4, drink=4, smoke=4, sit_smoke=4, light_cigarette=4, unlock=5, sax=3, count=2, sit=2, sit_talk=2, sit_smoke=5, idle_2=2, kneel=2, revive=2, phone=4, wipe_brow=4, tip_hat=4, sleep=6, down=6, idle_st_clair=5, idle_kelly=5)
+TOUCH = dict(lean_wall=5, doze_sit=5, cower=5, cover_ears=5, ears_ring=5, pray=4, clap=4, mask=6, bandage=5, laugh=5, idle_dillinger=5, eat=4, drink=4, smoke=4, light_cigarette=4, unlock=5, sax=3, count=2, sit=2, sit_talk=2, sit_smoke=5, idle_2=2, kneel=2, revive=2, phone=4, wipe_brow=4, tip_hat=4, sleep=6, down=6, idle_st_clair=5, idle_kelly=5)
 # quick by nature: a blow, a jump, a runner's arm
 QUICK = set('run run_b run_l run_r sprint melee melee_2 melee_3 melee_heavy throw kick hit stagger equip vault climb jump shove takedown parry slide step'.split())
 # what looks like a fault and is none

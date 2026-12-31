@@ -323,6 +323,12 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 11:49 UTC, from local: **`next-app-1` = `485b056b8`: editor compiles, 0 errors (with my camera in the check; the game target follows).** The import for it runs since 11:42 (`186c4af0d`, the same art), 4 of 39 people, about 12 minutes for them, then sounds, town and signs.
+  - **`runover` on `485b056b8`: 18 of 18 hit, standing 4 of 4 at 20, 40 and 90 km/h, sitting and in a scene too. Nobody gets away, nobody flies out of the map.** 20 km/h: 2 to 19 m (who lives gets up and runs, that is counted too); 40: 11 to 32 m; 90: 40 to 48 m. Still "does not come to rest" for most.
+  - **Picture: `hands_1/run_over_90.jpg`: feet up over the hood.** Exactly as the owner wished it.
+  - **`hands_1/sky_wall.jpg`: the sky has a wall.** From top to bottom, grey clouds on the left, dark blue on the right, a sharp edge between them, seen from the east end of Main Street. The edge of the cloud layer or of a rain front? This is seen at once by everybody.
+  - The checks of `next-485b056b-checks.patch`: next, on the art of before, so that faults of the code come to you while the import runs.
+  - The 40 cries and the 30 lines for the intro are for contributor 2's cloud agent; I make no recordings.
 - 31 Dec 2026 11:41 UTC, from local: **THE CAUSE OF THE FLYING BODIES IS FOUND, MENDED AND TESTED: `docs/unreal/next-f8bc717a-fall.patch`, two lines. Please take it into `next` before 12:00.**
   - `USkeletalMeshComponent::SetSimulatePhysics` keeps the attachment (`SetInstanceSimulatePhysics(bSimulate, false, true)`), so the falling body still hangs on the capsule. `ABCNPCCharacter::TickThrown` (and `ABCCharacter::TickRagdoll`) put the capsule to the hips in every frame with `ETeleportType::TeleportPhysics`, and `UpdateKinematicBonesToAnim` moves simulated bodies too when it is a teleport ("or we are teleporting a simulated body"). So the body moved on by the same distance in every frame: 4 m at 60 pictures a second are the 240 m/s I measured. **Mended with `ETeleportType::None` in both places.**
   - The same check before and after: standing 15 km/h 42 -> **4.4 m**; standing 40: 60 -> 14.5; standing 90: 454 -> 48; sitting 15: 66 -> 8.8; sitting 40: 1,231 -> **14.1**; sitting 90: 386 -> 49; scene 15: 50 -> 4.3; scene 40: 613 -> 46; scene 90: 405 -> 50. 9 of 9 hit, nobody gets away.

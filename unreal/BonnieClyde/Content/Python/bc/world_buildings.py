@@ -496,6 +496,21 @@ class Builder:
             self.count['parts'] += 1
         self.pools.clear()
 
+    def landmark(self, b):
+        """What stands on this building and is seen from the country: one actor that is there wherever the players are."""
+        actor = self.spawn(unreal.BCBuildingPart, _transform(b.x, b.y, b.z + b.plinth + b.plan.top, b.yaw), b.id + '_landmark', b.lot['town'] or 'country')
+        actor.set_editor_property('is_spatially_loaded', False)
+        actor.set_editor_property('layer', unreal.BCBuildingLayer.SHELL)
+        actor.set_editor_property('building_id', b.id)
+        actor.set_editor_property('habit', habit('always'))
+        batch = Batch(self.assets)
+        for name in b.spec['landmark']:
+            # Windows that are lit belong to the lamps of the house.
+            batch.add(dict(m='art:' + name, x=0.0, y=0.0, z=0.0, yaw=0.0, pitch=0.0, roll=0.0, s=(1, 1, 1), c=world_buildings_pieces.SOLID, layer='shell', g='glow' if name.endswith('tower') else None, shadow=True))
+        self.count['components'] += batch.build(actor)
+        self.count['instances'] += len(b.spec['landmark'])
+        self.count['parts'] += 1
+
     def building(self, b):
         catalog = self.assets.catalog
         rows, doors = world_buildings_pieces.assemble(b, catalog)
@@ -543,6 +558,8 @@ class Builder:
         self.count['components'] += batch.build(actor)
         self.count['instances'] += len(batch_rows)
         self.count['parts'] += 1
+        if b.spec.get('landmark'):
+            self.landmark(b)
         self.part(inner, b.lights, at, b.id + '_inside', folder, 'INTERIOR', b.id, lamps_as, bool(b.spec.get('boarded')))
         for d in doors:
             self.door(b, d, at, folder)

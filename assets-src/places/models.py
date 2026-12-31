@@ -122,9 +122,9 @@ def magnolia_tower(b):
     b.col((-(HW + CW) / 2, 0, H / 2), (HW - CW, 2 * HD, H)); b.col(((HW + CW) / 2, 0, H / 2), (HW - CW, 2 * HD, H)); b.col((0, (HD + CD) / 2, H / 2), (2 * CW, HD - CD, H))
 
 def magnolia_foot(b):
-    """Three plain floors for looking from the country, where the real ones are not loaded. z = 0 is again their roof."""
-    b.mat('stone').box((0, 0, -7.), (35.2, 19., 13.9), grid=False)
-    for s, n, w in ((-9.58, 13, 34.), (9.58, 13, 34.)): [b.mat('mirror_black').box((-w / 2 + w / n * (i + .5), s, -2.2 - f * 3.8), (1.5, .04, 2.4), ch=0) for i in range(n) for f in range(3)]
+    """The core of the three lower floors, behind the rooms one sees through their windows. It carries the tower when one looks from the country, where the real floors are not
+    loaded. z = 0 is again their roof."""
+    b.mat('stone').box((0, 0, -7.), (29.4, 13.2, 13.8), grid=False)
 
 def court_turret(b):
     """One of the round corner towers of the old red courthouse: from the ground past the roof, with a tall cone. Coloured by the building it stands at."""
@@ -148,5 +148,5 @@ ITEMS = dict(
     oil_tank_wood=(oil_tank_wood, dict(views=VIEW(8, 1.9), target=70000, tags=['oil', 'structure', 'wood'], notes='250 barrel stave tank.')), boiler_steam=(boiler_steam, dict(views=VIEW(6, 1.7), target=60000, tags=['oil', 'metal'], notes='Rig boiler on skids, smoke at socket smoke.')),
     mud_pit=(mud_pit, dict(views=[((-5, -7, 3.4), (0, 0, .2), 40)], target=30000, mud=.2, tags=['oil', 'ground'], notes='Earth banks, drilling mud, planks.')), pipe_line=(pipe_line, dict(views=[((-3, -7.5, 1.6), (0, -1, 0), 40)], target=16000, mud=.1, tags=['oil', 'modular'], notes='10 m along Y, end to end.')),
     magnolia_tower=(magnolia_tower, dict(views=[((-105, -150, 4), (0, 0, 58), 34), ((-30, -46, 70), (0, -3, 74), 28)], target=200000, mud=.2, dust=.35, ground=None, ao=3., area='props', surfaces='buildings/materials.json', tags=['landmark', 'building'], notes='Floors 4 to 29, 105 m; stands on dallas_magnolia. Always loaded.')),
-    magnolia_foot=(magnolia_foot, dict(views=VIEW(60, -5), target=3000, ground=None, surfaces='buildings/materials.json', tags=['landmark', 'building', 'distant'], notes='Shown beyond 450 m only.')), court_turret=(court_turret, dict(views=VIEW(17, 8), target=50000, surfaces='buildings/materials.json', tags=['building'], notes='Corner tower of the Dallas courthouse; slot stone takes the colour of the house.')),
+    magnolia_foot=(magnolia_foot, dict(views=VIEW(60, -5), target=3000, ground=None, surfaces='buildings/materials.json', tags=['landmark', 'building', 'distant'], notes='Core of floors 1 to 3 of dallas_magnolia. Always loaded.')), court_turret=(court_turret, dict(views=VIEW(17, 8), target=50000, surfaces='buildings/materials.json', tags=['building'], notes='Corner tower of the Dallas courthouse; slot stone takes the colour of the house.')),
     calaboose_door=(calaboose_door, dict(views=VIEW(2.6, 1.), target=12000, tags=['building', 'jail'], notes='1.04 x 2.09 m, locked.')))

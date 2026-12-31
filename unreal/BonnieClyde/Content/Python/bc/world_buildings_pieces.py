@@ -337,6 +337,9 @@ def shell(o):
     trim = o.rnd.choice(TRIMS)
     tint = {'siding': PAINT.get(spec.get('tint'), 'd9d2bf'), 'trim': trim, 'stucco': PAINT.get(spec.get('tint'), 'dccdaa'), 'door_paint': o.rnd.choice(DOORS), 'metal_trim': trim, 'canvas': o.rnd.choice(AWNINGS)}
     base = spec['brick'] if wall == 'brick' and spec.get('brick') else FALLBACK[wall]
+    if spec.get('stone'):
+        # Another stone than the limestone of the kit: every piece and box of it in this colour, see coloured().
+        tint['stone'] = spec['stone']
 
     # Foundation: down past any slope or drift; the plinth lifts the floor off the ground.
     deep = 3.4 + max(0.0, b.lot.get('drop', 0.0))
@@ -1656,13 +1659,15 @@ def outdoors(props, wires, cat, seed):
         if p['n'] == 'billboard' and cat.replaced:
             # bc/brands.py builds the boards with what is on them.
             continue
-        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'bucket', 'spittoon', 'log_firewood'))
+        thing(o, p['n'], p['x'], p['y'], p['z'], p['yaw'], (*size, 1), 'yard', 'glow' if 'lamp' in p['n'] or 'neon' in p['n'] else None, small=plant or p['n'] in ('laundry_line', 'string_lights', 'mailbox', 'campfire', 'mud_ground', 'pipe_line', 'bucket', 'spittoon', 'log_firewood'))
         a = math.radians(p['yaw'])
         if p['n'] == 'street_lamp':
             name = o.rows[-1]['m'].partition(':')[2]
             at = (cat.sockets(name, 'lamp') or cat.sockets(name, 'light')) if name in cat.rows else []
             fx, fy, fz = at[0][1:4] if at else (0.0, 0.0, 4.6)
             lamps.append(dict(x=p['x'] + math.cos(a) * fx - math.sin(a) * fy, y=p['y'] + math.sin(a) * fx + math.cos(a) * fy, z=p['z'] + fz, lm=STREET_LAMP.get(p.get('town'), (3000, 2650))[0], k=STREET_LAMP.get(p.get('town'), (3000, 2650))[1], r=17.0, sw='street'))
+        elif p['n'] == 'gas_flare':
+            lamps.append(dict(x=p['x'], y=p['y'], z=p['z'] + 7.9, lm=9000, k=1900, r=30.0, sw='street'))
         elif p['n'] == 'garden_lamp':
             lamps.append(dict(x=p['x'], y=p['y'], z=p['z'] + 2.4, lm=900, k=2650, r=9.0, sw='street'))
         elif p['n'] == 'string_lights':
@@ -1683,6 +1688,26 @@ def outdoors(props, wires, cat, seed):
             for off in (-0.3, 0.0, 0.3):
                 o.box('iron', 0, 0, 0, math.hypot(length, dz), 0.012, 0.012, about=(w['x'] + dx / 2 - dy / length * off, w['y'] + dy / 2 + dx / length * off, w['z'] + dz / 2 - 0.2), yaw=yaw, pitch=math.degrees(math.atan2(dz, length)), c=None, layer='yard')
     return o.rows, lamps
+
+
+def coloured(b, rows):
+    """The stone of one building in another colour. Boxes take one colour, models a table of slots."""
+    colour = b.spec.get('stone')
+    for r in rows if colour else ():
+        if r['m'] == 'box':
+            if r['mat'] == 'stone' and not r.get('tint'):
+                r['tint'] = colour
+        elif r['layer'] == 'shell':
+            r['tint'] = dict(r.get('tint') or {}, stone=colour)
+    return rows
+
+
+def turrets(o):
+    """Round towers at the corners, as the old red courthouse of Dallas has them."""
+    hd, hw = o.b.plan.d / 2, o.b.plan.w / 2
+    if o.b.spec.get('turrets') and 'court_turret' in o.cat.rows:
+        for x, y, yaw in ((hd, -hw, -45), (hd, hw, 45), (-hd, hw, 135), (-hd, -hw, -135)):
+            o.rows.append(dict(m='art:court_turret', x=x - math.copysign(0.35, x), y=y - math.copysign(0.35, y), z=0.0, yaw=yaw, pitch=0.0, roll=0.0, s=(1, 1, 1), c=SOLID, layer='shell', g=None, shadow=True))
 
 
 def assemble(b, cat):
@@ -1709,8 +1734,9 @@ def assemble(b, cat):
     aprons(o)
     roof(o, tint, swap, thick)
     front(o, tint, swap)
+    turrets(o)
     bodies(o)
-    return o.rows, door_rows(o, tint)
+    return coloured(b, o.rows), door_rows(o, tint)
 
 
 def aprons(o):

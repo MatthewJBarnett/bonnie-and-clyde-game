@@ -257,8 +257,14 @@ def dallas_court(lot):
     w, d = fit(lot['w'], 30), fit(lot['d'], 25)
     ground = X((-1, Y((-1, X((-1, 'office:County Clerk'), (-1, 'records:Deeds'))), (7.5, 'lobby:Rotunda'), (-1, X((-1, 'office:Sheriff'), (-1, 'office:Tax Collector'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'guard:Bailiff'), (-1, 'cell:holding cell'), (-1, 'cell'), (3.75, 'bath'), (2.5, 'back'))))
     above = X((-1, Y((5, X((-1, 'manager:Judge'), (-1, 'office:Jury Room'))), (-1, 'court:Courtroom'), (5, X((-1, 'office:Prosecutor'), (-1, 'waiting:Witnesses'))))), (2.5, 'hall:corridor'), (5, Y((2.5, 'stairf'), (-1, 'records'), (-1, 'library:Law Library'), (3.75, 'wc'))))
-    return B(w, d, [(G, ground), (G, above)], entry=dict(room='Rotunda', kind='double'), doors=[('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('Rotunda', 'corridor', dict(kind='arch')), ('Judge', 'Courtroom', {})], wall='stone', roof='flat', parapet='pediment', columns=True, clock_tower=True, grand=True,
+    return B(w, d, [(G, ground), (G, above)], entry=dict(room='Rotunda', kind='double'), doors=[('corridor', 'Courtroom', dict(kind='wide', at=0.5)), ('Rotunda', 'corridor', dict(kind='arch')), ('Judge', 'Courtroom', {})], wall='stone', stone='c97a6c', roof='flat', parapet='plain', turrets=True, grand=True,
              use='courthouse', hours=(8, 18), lamps='always', sign=('carved', 'DALLAS COUNTY COURT HOUSE'), shopfront=False, flag=True, phone_line=True)
+
+
+def magnolia(lot):
+    """The foot of the Magnolia Building, 29 floors in all. The other twenty-six are one model (assets-src/places/models.py) that is always loaded: a landmark from the country."""
+    return shell(fit(lot['w'], 36.25), fit(lot['d'], 20), 3, use='office', name='Magnolia Building', wall='stone', roof='flat', parapet='none', grand=True, shopfront=False, window='w2', lamps='always', hours=(8, 18), wear=0.1, entry=dict(kind='double', locked=True), phone_line=True,
+                 landmark=('magnolia_foot', 'magnolia_tower'))
 
 
 def dallas_jazz(lot):
@@ -685,12 +691,25 @@ KINDS = {
     'tenement': ['lobby'], 'pool_hall': ['pool'], 'music_shop': ['radio'], 'laundry': ['laundry'], 'shoeshine': ['shoes'], 'flat': None, 'warehouse': ['warehouse'], 'workshop': ['parts', 'warehouse', 'hardware'], 'cold_store': ['warehouse', 'butcher'], 'garage': ['parts'], 'flophouse': ['lobby'],
     'wholesaler': ['warehouse', 'feed', 'grocery'], 'feed_store': ['feed'], 'produce_house': ['warehouse', 'grocery'], 'saloon': ['bar'], 'miners_hall': ['bar', 'pool'], 'drygoods': ['dry'], 'hardware': ['hardware'], 'shop_closed': None, 'blacksmith': ['parts'], 'supply_store': ['hardware'], 'butcher': ['butcher'], 'bakery': ['bakery'],
 }
+# Single houses that have no name in the story but one in history.
+SPECIAL = dict(magnolia=magnolia)
 HOUSES = {'house', 'duplex', 'boarding_house', 'shack', 'shed_house', 'tent_house', 'miners_cottage', 'house_abandoned', 'large_house'}
 
 
 def lone(name, use, layout, w, d, x=0, yard=(), h=H, **more):
     """A small building by itself at the roadside."""
     return dict(parts=[('', x, 0, 0, B(w, d, [(h, layout)], name=name, use=use, **{**dict(wall='shack', roof='gable', power=False, wear=0.7, lamps='home', plinth=0.3), **more}))], yard=list(yard))
+
+
+def kilgore_well(lot):
+    """A well in somebody's back yard. Three kinds by the last figure of its id; the mud lies under everything."""
+    n = int(lot['id'][-2:])
+    about = [
+        [('pump_jack', -1.0, 6.0, 0), ('oil_drum', 5.4, -4.6, 0), ('oil_drum', 5.4, -5.4, 0), ('pipe_line', 2.0, -4.6, 0)],
+        [('boiler_steam', -2.6, 6.2, 0), ('mud_pit', 2.8, 6.8, 0), ('pipe_line', -5.0, -5.2, 90)],
+        [('pipe_stack', 0.5, 5.6, 0), ('crate_stack', 5.2, -4.8, 0), ('pipe_line', 4.6, 5.0, 0)],
+    ][n % 3]
+    return dict(parts=[], yard=[('oil_derrick', 0, 0, 0)] + about + [('mud_ground', 0, 0, 0)])
 
 
 def roadside(kind, lot, rnd):
@@ -700,6 +719,9 @@ def roadside(kind, lot, rnd):
     drums = [('oil_drum', 0, 0, 0)]
     table = {
         'windmill': lambda: dict(parts=[], yard=[('windmill', 0, 0, 0), ('water_trough', 2.8, 0, 0)]),
+        'kilgore_well': lambda: kilgore_well(lot),
+        'oil_yard': lambda: dict(parts=[], yard=[('oil_tank_wood', 0, -3.4, 0), ('oil_tank_wood', 0, 3.4, 0), ('pipe_line', 3.6, 0, 0)]),
+        'gas_flare': lambda: dict(parts=[], yard=[('gas_flare', 0, 0, 0)]),
         'billboard': lambda: dict(parts=[], yard=[('billboard', 0, 0, 0)]),
         'oil_derrick': lambda: dict(parts=[], yard=[('oil_derrick', 0, 0, 0), ('pump_jack', 0, 5.6, 0), *[(n, 5.2, -4, r) for n, _, _, r in drums]]),
         'barn': lambda: dict(parts=[('', -1, 0, 0, barn(fit(w - 8, 10), fit(d - 6, 15), name='Barn'))], yard=[('wagon_old', d / 2 - 3, -w / 2 + 2, 20), ('fence_rail', d / 2 - 0.5, -5, 0), ('fence_rail', d / 2 - 0.5, 5, 0)]),
@@ -787,6 +809,8 @@ def ordinary(lot, enter):
             return dict(parts=[('', 1, 0, 0, farmhouse(name='Farm', wear=rnd.uniform(0.3, 0.8)))], yard=[('mailbox', d / 2 - 0.8, 1.6, 0), ('wood_pile', -6, 0, 0)])
         return None
 
+    if lot.get('kind') in SPECIAL:
+        return SPECIAL[lot['kind']](lot)
     use = pick(rnd, style['uses'])
     named = KINDS.get(lot.get('kind'))
     if named:

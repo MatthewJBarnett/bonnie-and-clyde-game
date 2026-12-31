@@ -1,0 +1,59 @@
+diff --git a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
+index da692f4d..0f49e22f 100644
+--- a/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
++++ b/unreal/BonnieClyde/Source/BCInteraction/Private/BCInteractorComponent.cpp
+@@ -192,8 +192,8 @@ int32 UBCInteractorComponent::FindOption(bool bHold) const
+ 	{
+ 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : 1;
+ 	}
+-	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap or a slip.
+-	if (Count > 1 && !View.Options[0].bCrime && View.Options[0].Refusal.IsEmpty())
++	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap; holding the key is no slip.
++	if (Count > 1 && (!View.Options[0].bCrime || (bHold && View.Options[0].Hold > 0.f)) && View.Options[0].Refusal.IsEmpty())
+ 	{
+ 		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
+ 	}
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionsView.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionsView.cpp
+index 8a27ac2e..121c8bd9 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionsView.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCMissionsView.cpp
+@@ -329,10 +329,11 @@ bool UBCMissionsComponent::RunAction(const FBCInteractTarget& Target, APawn* By,
+ 			{
+ 				Run->HandleUse(Target.Actor, By);
+ 				bOutWorked = true;
+-				break;
++				return true;
+ 			}
+ 		}
+-		return true;
++		// A place, a thing to pick up or the task of a friend (ABCMissionProp) has the same action and answers itself.
++		return false;
+ 	}
+ 	if (Action == ActionOffer)
+ 	{
+diff --git a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+index f4155f79..be484167 100644
+--- a/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
++++ b/unreal/BonnieClyde/Source/BCMissions/Private/BCSliceTest.cpp
+@@ -27,6 +27,7 @@
+ #include "Interfaces/BCEconomyInterface.h"
+ #include "Interfaces/BCInteractionInterface.h"
+ #include "Interfaces/BCLawInterface.h"
++#include "Interfaces/BCUIInterface.h"
+ #include "Interfaces/BCVehiclesInterface.h"
+ #include "Interfaces/BCWorldGenInterface.h"
+ #include "Misc/App.h"
+@@ -260,6 +261,13 @@ void FBCSliceBot::CloseWrongPage() const
+ {
+ 	// E may have opened something else than the mission wanted. An open page would swallow every key from then on.
+ 	const TSharedPtr<SWindow> Window = FSlateApplication::IsInitialized() && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr;
++	const ABCMissionRun* Now = Run();
++	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
++	if (Screen && Screen->GetPage() == EBCUIPage::Choice && Now && (Now->Ballot.Kind == EBCBallotKind::Choice || Now->Ballot.Kind == EBCBallotKind::Wait))
++	{
++		// The question of the next step. Put away, it would come back only after 20 seconds, and its number key would seem dead.
++		return;
++	}
+ 	if (Window.IsValid() && FindTopPage(Window.ToSharedRef(), 0).IsValid())
+ 	{
+ 		UE_LOG(LogBC, Display, TEXT("Slice: a page was open that nobody asked for, closed. %s"), *Seen);

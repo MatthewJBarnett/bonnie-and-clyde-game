@@ -272,10 +272,11 @@ bool UBCMissionsComponent::RunAction(const FBCInteractTarget& Target, APawn* By,
 			{
 				Run->HandleUse(Target.Actor, By);
 				bOutWorked = true;
-				break;
+				return true;
 			}
 		}
-		return true;
+		// A place, a thing to pick up or the task of a friend (ABCMissionProp) has the same action and answers itself.
+		return false;
 	}
 	if (Action == ActionOffer)
 	{

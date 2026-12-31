@@ -2,6 +2,7 @@
 Shows the full model and both lighter levels; bends them with the bones and weights in the file."""
 import sys, io, json, struct; from people import *; from PIL import Image
 CT = {5126: '<f4', 5125: '<u4', 5123: '<u2', 5121: 'u1'}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT4=16); Ci = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], 'f8')
+FOLDER = os.environ.get('BC_PEOPLE_OUT', 'characters')
 def load(f):
     d = open(f, 'rb').read(); n = struct.unpack('<I', d[12:16])[0]; g = json.loads(d[20:20 + n]); b = d[28 + n:]
     def acc(i): a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; k = NC[a['type']]; x = np.frombuffer(b, CT[a['componentType']], a['count'] * k, v['byteOffset']); return x.reshape(-1, k) if k > 1 else x
@@ -34,7 +35,7 @@ def parts(f, clip=None, t=0., morph=None, tex=None):
     return out
 if __name__ == '__main__':
     name, who = sys.argv[1:3]; clip = sys.argv[3] if len(sys.argv) > 3 else None; t = float(sys.argv[4]) if len(sys.argv) > 4 else 0.; mo = sys.argv[5] if len(sys.argv) > 5 else None; S = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'SourceArt'); ps = []; vs = []; tex = None
-    for k, f in enumerate((os.path.join(S, 'characters', who, 'body.glb'), os.path.join(S, 'characters_lod', who, 'lod1.glb'), os.path.join(S, 'characters_lod', who, 'lod2.glb'))):
+    for k, f in enumerate((os.path.join(S, FOLDER, who, 'body.glb'), os.path.join(S, FOLDER + '_lod', who, 'lod1.glb'), os.path.join(S, FOLDER + '_lod', who, 'lod2.glb'))):
         q = parts(f, clip and os.path.join(S, 'characters', 'anim', clip + '.glb'), t, mo, tex); tex = tex or {x['mat']['name']: x['mat'] for x in q}; h = max(x['P'][:, 2].max() for x in q); print(os.path.basename(f), sum(len(x['F']) for x in q), 'lowest', round(min(x['P'][:, 2].min() for x in q), 3))
         for x in q: x['P'] = x['P'] + A(k * 3., 0, 0)
         hd = np.concatenate([x['P'] for x in q if x['mat']['name'].startswith('eye_') and 'wet' not in x['mat']['name']]).mean(0); ps += q; vs += [(24, 3, A(k * 3., 0, .95), 1.02), (24, 2, hd + A(0, .05, -.01), .17)]

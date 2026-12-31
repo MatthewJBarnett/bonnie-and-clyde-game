@@ -15,6 +15,7 @@
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
 #include "BCTestMap.h"
+#include "BCVoiceLines.h"
 #include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -241,6 +242,7 @@ void UBCBrainComponent::Think(float DeltaTime)
 		return;
 	}
 	NoticeBump();
+	NoticeFollower(DeltaTime);
 	if (TellAt > 0.f && Now() > TellAt)
 	{
 		TellAt = 0.f;
@@ -588,31 +590,34 @@ void UBCBrainComponent::TurnTo(float Yaw, float DeltaTime)
 
 bool UBCBrainComponent::Say(FName Event, float Chance, const TMap<FString, FString>& Words)
 {
-	// Small talk of the street and of companions; everything else has a reason to be said at once.
 	static const TSet<FName> Idle = { TEXT("idle"), TEXT("greet"), TEXT("greet_night"), TEXT("greet_warm"), TEXT("rain"), TEXT("storm"), TEXT("cold"), TEXT("heat"), TEXT("fog"), TEXT("dust"), TEXT("preach"), TEXT("vendor"),
 		TEXT("beg"), TEXT("sale"), TEXT("cheer"), TEXT("kill"), TEXT("calm") };
-	if (Idle.Contains(Event) && Person.IsValid())
+	static const TSet<FName> Fear = { TEXT("flee"), TEXT("cower"), TEXT("phone"), TEXT("body"), TEXT("nearmiss") };
+	static const TSet<FName> Remark = { TEXT("gawk"), TEXT("bump"), TEXT("horn"), TEXT("mask"), TEXT("followed") };
+	if (!Person.IsValid() || (Idle.Contains(Event) && Now() < ShockedUntil))
 	{
-		const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(this);
-		if (Now() < ShockedUntil || (Missions && Missions->IsHushed(Person->GetActorLocation())))
-		{
-			return false;
-		}
+		// Whoever has just seen somebody die has nothing to chat about.
+		return false;
 	}
-	static const TSet<FName> Fear = { TEXT("flee"), TEXT("cower"), TEXT("gawk"), TEXT("scared_gun"), TEXT("phone"), TEXT("body") };
-	const bool bCry = Person.IsValid() && Person->GetFaction() == EBCAIFaction::Civilian && Fear.Contains(Event);
-	if (Person.IsValid() && FMath::FRand() < Chance && GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MaySpeak(Person.Get(), Idle.Contains(Event), bCry))
+	const bool bCivilian = Person->GetFaction() == EBCAIFaction::Civilian;
+	const EBCVoiceRank Rank = Idle.Contains(Event) ? EBCVoiceRank::Talk : bCivilian && Fear.Contains(Event) ? EBCVoiceRank::Fear : bCivilian && Remark.Contains(Event) ? EBCVoiceRank::Call : EBCVoiceRank::Direct;
+	// Asked before the line is chosen: a line that nobody hears is not used up.
+	if (FMath::FRand() >= Chance || !GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MayAsk(Person.Get(), Rank))
 	{
-		const FString Line = BCBarks::Pick(Person.Get(), Event, Words);
-		if (bCry)
-		{
-			Person->CryOut(Line);
-			return !Line.IsEmpty();
-		}
-		Person->Say(Line);
-		return !Line.IsEmpty();
+		return false;
 	}
-	return false;
+	if (Rank == EBCVoiceRank::Fear && (Event == TEXT("flee") || Event == TEXT("cower")) && FMath::FRand() < 0.35f)
+	{
+		return Person->SayAs(Rank, FString());
+	}
+	FString Line = BCBarks::Pick(Person.Get(), Event, Words);
+	if (bCivilian && Rank < EBCVoiceRank::Direct && BCTestMap::IsTownGame(GetWorld()) && !BCVoiceLines::FindKind(Line, Person->GetVoiceKind()))
+	{
+		// Not recorded yet (assets-src/audio/sixth-lines.mjs): the nearest thing that is.
+		const FName Instead = Event == TEXT("phone") ? FName(TEXT("flee")) : Event == TEXT("body") ? FName(TEXT("gawk")) : FName();
+		Line = Instead.IsNone() ? FString() : BCBarks::Pick(Person.Get(), Instead, Words);
+	}
+	return (!Line.IsEmpty() || Rank == EBCVoiceRank::Fear) && Person->SayAs(Rank, Line);
 }
 
 // ---- calm life
@@ -665,6 +670,33 @@ void UBCBrainComponent::NoticeBump()
 	if (Way.SizeSquared2D() < FMath::Square(84.0) && FMath::Abs(Way.Z) < 90.0 && FVector::DotProduct(Player.Velocity, Way.GetSafeNormal2D()) > 60.0 && Say(TEXT("bump")))
 	{
 		NextGrumble = Now() + FMath::FRandRange(20.f, 40.f);
+	}
+}
+
+void UBCBrainComponent::NoticeFollower(float DeltaTime)
+{
+	if (Role != EBCAIRole::Civilian || bCommanded || !IsCalm() || bOnChair || Person->GetRide() || Now() < NextFollower || Person->GetVelocity().SizeSquared2D() < FMath::Square(60.0))
+	{
+		FollowedFor = FMath::Max(0.f, FollowedFor - DeltaTime);
+		return;
+	}
+	FBCAIPlayer Player;
+	const bool bNear = GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNearestPlayer(Person->GetActorLocation(), Player) && !Player.Vehicle && !Player.bDown;
+	const FVector Back = bNear ? Player.Position - Person->GetActorLocation() : FVector::ZeroVector;
+	const bool bBehind = bNear && Back.SizeSquared2D() < FMath::Square(600.0) && FVector::DotProduct(Back.GetSafeNormal2D(), Person->GetActorForwardVector()) < -0.5 && Player.Velocity.SizeSquared2D() > FMath::Square(60.0);
+	FollowedFor = bBehind ? FollowedFor + DeltaTime : FMath::Max(0.f, FollowedFor - 2.f * DeltaTime);
+	if (FollowedFor > 9.f)
+	{
+		// Somebody has been walking behind them for nine seconds: they stop, look round and ask.
+		FollowedFor = 0.f;
+		NextFollower = Now() + 60.f;
+		if (!Say(TEXT("followed")))
+		{
+			// The words for this are not recorded yet, these are.
+			Person->SayAs(EBCVoiceRank::Call, TEXT("Hello. Are you looking for somebody?"));
+		}
+		AlertPosition = Player.Position;
+		GawkUntil = Now() + 3.f;
 	}
 }
 
@@ -1818,6 +1850,7 @@ void UBCBrainComponent::SeeCar(const FVector& Aside, float Seconds, bool bSees)
 		return;
 	}
 	NextCar = Now() + 2.5f;
+	Say(TEXT("nearmiss"), 0.7f);
 	const UBCAISettings& Settings = UBCAISettings::Get();
 	const FVector2D& Start = bSees ? Settings.CarStartSeen : Settings.CarStartUnseen;
 	const float Slow = static_cast<float>(FMath::FRandRange(Start.X, Start.Y));

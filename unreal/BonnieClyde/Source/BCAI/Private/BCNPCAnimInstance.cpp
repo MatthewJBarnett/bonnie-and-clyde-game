@@ -595,7 +595,8 @@ void UBCNPCAnimInstance::UpdateGait(float DeltaSeconds)
 		Frame.GaitTime = GaitClip->GetPlayLength() * (Habit.Phase < 0.5f ? PassingLeft : PassingLeft + 0.5f);
 	}
 	// The movement itself speeds up and slows down gently; the steps follow it at once, and only the last bit is smoothed.
-	Frame.GaitShare = FMath::FInterpTo(Frame.GaitShare, Share, DeltaSeconds, 16.f);
+	Frame.GaitShare = bGaitBegun ? FMath::FInterpTo(Frame.GaitShare, Share, DeltaSeconds, 16.f) : Share;
+	bGaitBegun = true;
 	Frame.GaitTime = Advance(GaitClip, Frame.GaitTime, DeltaSeconds * Cadence, true);
 	Frame.PreviousGaitTime = Advance(PreviousGaitClip, Frame.PreviousGaitTime, DeltaSeconds * Cadence, true);
 	Frame.GaitBlend = FMath::Min(1.f, Frame.GaitBlend + DeltaSeconds / 0.28f);

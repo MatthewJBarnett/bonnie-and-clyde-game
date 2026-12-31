@@ -322,6 +322,10 @@ Hey! Slow down!
 Are you crazy?
 Look out, there!
 Stop! Stop!
+> followed
+Are you following me?
+Why are you walking behind me?
+What do you want from me?
 > bump
 I'm sorry. I wasn't looking where I was going.
 Excuse me.

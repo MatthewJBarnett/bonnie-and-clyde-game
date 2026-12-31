@@ -224,6 +224,8 @@ private:
 	float FlinchGoal = 0.f;
 	FVector2D HitSpeed = FVector2D::ZeroVector;
 	bool bGaitWanted = false;
+	/** False until the first picture: who comes out of the crowd on the move has no standing pose to blend from. */
+	bool bGaitBegun = false;
 	bool bBaseLoops = true;
 	bool bPreviousLoops = true;
 	bool bUpperLoops = true;

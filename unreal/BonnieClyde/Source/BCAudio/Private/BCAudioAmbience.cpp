@@ -165,7 +165,7 @@ void FBCAudioAmbience::Choose(UBCAudioSubsystem& Audio)
 	}
 	if (const IBCAIService* People = IBCAIService::Get(&Audio))
 	{
-		Crowd = FMath::Lerp(Crowd, FMath::Clamp(static_cast<float>(People->CountCrowd(Ears, 2500.f) - 3) / 22.f, 0.f, 1.f), 0.3f);
+		Crowd = FMath::Lerp(Crowd, FMath::Clamp(static_cast<float>(People->CountCrowd(Ears, 2500.f) - 3) / (Space.Town == TEXT("dallas") ? 22.f : 9.f), 0.f, 1.f), 0.3f);
 	}
 	const bool bFear = Audio.GetGunfire() > 0.3f;
 	Want(TEXT("amb_crowd"), bFear ? 0.f : Crowd * Out * 0.9f, Wall);
@@ -314,6 +314,15 @@ void FBCAudioAmbience::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 	Roar.LowPass = Space.Inside > 0.5f ? 500.f : 0.f;
 	Tornado.Drive(Audio, Roar);
 
+	NeighbourIn -= DeltaTime;
+	if (NeighbourIn <= 0.f)
+	{
+		NeighbourIn = FMath::FRandRange(9.f, 20.f);
+		if (Scene.IsNone() && !Space.Town.IsNone() && Space.Inside < 0.5f && !Audio.IsNight() && Audio.GetGunfire() < 0.1f)
+		{
+			Audio.HearNeighbour();
+		}
+	}
 	StrayIn -= DeltaTime;
 	if (StrayIn <= 0.f)
 	{

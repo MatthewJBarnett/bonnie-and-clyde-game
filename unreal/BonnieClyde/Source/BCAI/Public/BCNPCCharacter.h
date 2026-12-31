@@ -41,8 +41,10 @@ struct FBCNPCSpeech
 	UPROPERTY() uint8 Serial = 0;
 	/** Server world time: a line heard late is not spoken again. */
 	UPROPERTY() float Time = -100.f;
-	/** Kind of voice. None: too many talk at once, the line can only be read. The server decides, so that it is the same for everybody. */
+	/** Kind of voice, or "scream": without words. */
 	UPROPERTY() FName Voice;
+	/** EBCVoiceRank. */
+	UPROPERTY() uint8 Rank = 0;
 	/** Whoever has asked for it with the key. */
 	UPROPERTY() TObjectPtr<APawn> To;
 };
@@ -166,8 +168,9 @@ public:
 	virtual const APawn* GetLastAsker() const override { return Speech.To; }
 	/** Server. The next line, if it comes at once, is the answer to this player: always with a voice, and before whatever else is said near by. */
 	void AnswerTo(APawn* By);
-	/** Server. Fright: said at once, whoever else is speaking. */
-	void CryOut(const FString& Line);
+	/** Server. Say, with its rank. An empty line with Fear: a scream without words. False: the budget has no place for it now (UBCPerceptionSubsystem::AskVoice). */
+	bool SayAs(EBCVoiceRank Rank, const FString& Line);
+	virtual EBCVoiceRank GetLastRank() const override { return static_cast<EBCVoiceRank>(Speech.Rank); }
 	/** Server. Sex, age and trade as one of the kinds of BCVoiceLines::FindKind. Companions have their own name. */
 	FName GetVoiceKind() const;
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
@@ -271,7 +274,8 @@ private:
 	int32 PurseCents() const;
 	TWeakObjectPtr<APawn> WhoAsked;
 	double AskedAt = -10.0;
-	bool bCriesOut = false;
+	/** Server: from now on it is on their lips. */
+	void Speak(EBCVoiceRank Rank, const FString& Line, FName Voice, APawn* To);
 	/** Their answer to this player can still be heard. */
 	bool IsAnswering(const APawn* By) const;
 	bool MayThrowWallet(const APawn* By) const;

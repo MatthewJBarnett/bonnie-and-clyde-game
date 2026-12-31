@@ -80,16 +80,13 @@ public:
 	int32 CountLaw(const FVector& Position, float Radius, FVector& OutNearest) const;
 	static FString GetCompass(const FVector& From, const FVector& To);
 	float GetHour() const;
-	/** False when somebody close by has just spoken. */
-	/** bChat: small talk that nobody asked for. In the Grapevine game that is one line in thirty seconds, never beside another voice and never while somebody of a job speaks. */
-	/** bCry: fright. Five within two and a half seconds near a player, and other voices do not stop them. */
-	bool MaySpeak(const ABCNPCCharacter* Person, bool bChat = false, bool bCry = false);
-	/** Whether this one can be heard for so long: at most three voices near any player at once. The others can only be read. */
-	bool TakeVoice(const ABCNPCCharacter* Person, float Seconds, bool bAnswer = false, bool bCry = false);
-	/** Server. Nobody within ten metres of them is speaking, and they are not in the middle of an answer themselves. */
-	bool IsQuietAround(const ABCNPCCharacter* Person) const;
-	/** Server. Somebody within ten metres of this place is answering a player. */
-	bool IsAnswerNear(const FVector& Where) const;
+	/**
+	 * Server. The one budget for all voices of the street; nobody else silences anybody. Near one player at once: small talk 1, remarks 2, fright 5, orders and warnings 3; answers always.
+	 * The ranks do not wait for each other: whoever answers or tells a job is understood because UBCAudioSubsystem makes the others quieter for that moment.
+	 */
+	bool MayAsk(const APawn* Speaker, EBCVoiceRank Rank) const;
+	/** The same, and takes the place. Seconds until they begin, so that no two begin together; negative: not now, or a player here has heard these words within the last minute. */
+	float AskVoice(const APawn* Speaker, EBCVoiceRank Rank, const FString& Line, float Seconds);
 
 private:
 	void OnGameEvent(const FBCEvent& Event);
@@ -114,29 +111,42 @@ private:
 		float WaitUntil = 0.f;
 		bool bFlanks = false;
 	};
-	struct FSpoken
-	{
-		FVector Position;
-		float Time;
-		bool bCry = false;
-	};
-
 	FAttacker* FindAttacker(const ABCNPCCharacter* Person);
 
 	TMap<uint64, FSight> Sights;
 	TArray<FAttacker> Attackers;
 	TArray<TWeakObjectPtr<UBCBrainComponent>> CoverQueue;
-	TArray<FSpoken> Spoken;
-	/** When a player last heard small talk. */
-	float LastChat = -1000.f;
 	struct FVoice
 	{
-		TWeakObjectPtr<const ABCNPCCharacter> Person;
+		TWeakObjectPtr<const APawn> Speaker;
 		double Until = 0.0;
-		bool bAnswer = false;
-		bool bCry = false;
+		EBCVoiceRank Rank = EBCVoiceRank::Talk;
 	};
 	TArray<FVoice> Voices;
+	/** The last small talk that each player has heard. */
+	struct FTalkHeard
+	{
+		TWeakObjectPtr<const APawn> Player;
+		TWeakObjectPtr<const APawn> Speaker;
+		double Until = 0.0;
+		/** Which line of a chat between two it was: the pause after it grows with it. */
+		int32 Run = 1;
+	};
+	TArray<FTalkHeard> TalksHeard;
+	struct FSaid
+	{
+		uint32 Line = 0;
+		double Time = 0.0;
+		FVector Where = FVector::ZeroVector;
+	};
+	TArray<FSaid> Said;
+	/** When the last of them begins. */
+	double LastVoiceAt = -10.0;
+	/** The last time each player made the street turn round without a shot. */
+	TMap<TWeakObjectPtr<const AActor>, float> LastFuss;
+	/** People within earshot look up: "What's happening over there?" */
+	void LookUp(AActor* Source, const FVector& Where, float Radius);
+	FDelegateHandle CustodyHandle;
 	/** When the first scene of the small game was last seen running. */
 	double OpeningAt = -1000.0;
 	FDelegateHandle CombatHandle;

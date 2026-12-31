@@ -6636,6 +6636,15 @@
  },
  {
   "role": "civilian",
+  "event": "followed",
+  "lines": [
+   "Are you following me?",
+   "Why are you walking behind me?",
+   "What do you want from me?"
+  ]
+ },
+ {
+  "role": "civilian",
   "event": "bump",
   "lines": [
    "I'm sorry. I wasn't looking where I was going.",

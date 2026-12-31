@@ -160,7 +160,9 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	const FVector Change = (Velocity - LastVelocity) / DeltaSeconds;
 	LastVelocity = Velocity;
 	const FVector LocalChange = Person->GetActorTransform().InverseTransformVectorNoScale(Change);
-	F.Acceleration = FMath::Vector2DInterpTo(F.Acceleration, FVector2D(FMath::Clamp(LocalChange.X, -2000.0, 2000.0), FMath::Clamp(LocalChange.Y, -2000.0, 2000.0)), DeltaSeconds, 7.f);
+	// Quick into the lean, for a start is over in a quarter of a second; slowly out of it.
+	const FVector2D Push(FMath::Clamp(LocalChange.X, -2000.0, 2000.0), FMath::Clamp(LocalChange.Y, -2000.0, 2000.0));
+	F.Acceleration = FMath::Vector2DInterpTo(F.Acceleration, Push, DeltaSeconds, Push.SizeSquared() > F.Acceleration.SizeSquared() ? 17.f : 5.5f);
 	F.LocalVelocity = Seat.Vehicle ? FVector::ZeroVector : Local;
 	F.Speed = static_cast<float>(F.LocalVelocity.Size2D());
 	F.bMoving = F.Speed > 12.f;
@@ -284,6 +286,12 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.PainPart = PainPart;
 	F.PainSide = PainSide;
 	F.HitLean = HitLean * (28.0 / FMath::Max(28.0, HitLean.Size()));
+	if (Mode == EBCPoseMode::Ground && !F.bAiming)
+	{
+		// Weight: the knees give under the first push and under the last step.
+		const double Along = F.Acceleration.X;
+		LandDip = FMath::Max(LandDip, F.Speed < 260.f && Along > 700.0 ? 0.26f * static_cast<float>(FMath::Min(1.0, Along / 1500.0)) : F.Speed > 60.f && Along < -700.0 ? 0.3f * static_cast<float>(FMath::Min(1.0, -Along / 1500.0)) : 0.f);
+	}
 	LandDip = FMath::FInterpTo(LandDip, 0.f, DeltaSeconds, 5.f);
 	F.LandDip = LandDip;
 	F.bFirstPerson = Person->GetAppearance()->IsHeadHidden();

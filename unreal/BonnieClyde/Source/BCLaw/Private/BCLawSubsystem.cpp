@@ -826,7 +826,7 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 	{
 		if (!DirectWitness)
 		{
-			Say(TEXT("Operator"), FString::Printf(TEXT("Somebody has reported a crime. %s, at %s, %s."), WorstCrime->Title, *PlaceName(Incident.Location), *Via));
+			Say(TEXT("Operator"), FString::Printf(TEXT("Somebody has reported a crime. %s, near %s, %s."), WorstCrime->Title, *PlaceName(Incident.Location), *Via));
 		}
 		Raise(TEXT("BC.Event.Law.Report"), Principals.Num() > 0 ? Principals[0]->GetPawn() : nullptr, DirectWitness, Incident.Location, WorstCrime->Id, static_cast<float>(Principals.Num()));
 	}
@@ -1537,7 +1537,7 @@ void UBCLawSubsystem::Misdirect(FName OutlawId, const FVector& Where, float Trus
 FString UBCLawSubsystem::PlaceName(const FVector& Where) const
 {
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
-	const UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
+	UBCDataSubsystem* Data = GameInstance ? GameInstance->GetSubsystem<UBCDataSubsystem>() : nullptr;
 	const FBCLocation* Best = nullptr;
 	double BestDistance = 9000.0;
 	if (Data)
@@ -1559,7 +1559,7 @@ FString UBCLawSubsystem::PlaceName(const FVector& Where) const
 			}
 		}
 	}
-	return Best ? Best->Name : FString::Printf(TEXT("the %s back roads"), *BCLawTables::GetRegionName(BCLawTables::GetRegion(Where)));
+	return Best ? Data->GetPlaceText(Best->Id) : FString::Printf(TEXT("the %s back roads"), *BCLawTables::GetRegionName(BCLawTables::GetRegion(Where)));
 }
 
 // ---- Entry points

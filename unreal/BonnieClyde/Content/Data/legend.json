@@ -90,9 +90,9 @@
   "group": "bank",
   "twist": "plain",
   "lines": [
-   "They walked in at {place}",
+   "[He|She|They] walked in at {place}",
    "While the clerk was shutting the door,",
-   "And they took {amount}, says the president,",
+   "And [he|she|they] took {amount}, says the president,",
    "And he's thinking it might be more."
   ]
  },
@@ -103,10 +103,10 @@
   "group": "bank",
   "twist": "kind",
   "lines": [
-   "They found the mortgages at {place}",
-   "And they struck a kitchen match,",
+   "[He|She|They] found the mortgages at {place}",
+   "And [he|she|they] struck a kitchen match,",
    "And forty families kept their farms",
-   "When they burned the whole big batch."
+   "When [he|she|they] burned the whole big batch."
   ]
  },
  {
@@ -117,7 +117,7 @@
   "twist": "kind",
   "lines": [
    "The teller shook at {place}",
-   "And they told him, take a chair.",
+   "And [he|she|they] told him, take a chair.",
    "It isn't you that we came to rob,",
    "It's the one with the oil in his hair."
   ]
@@ -129,10 +129,10 @@
   "group": "bank",
   "twist": "cruel",
   "lines": [
-   "They lined them up at {place}",
+   "[He|She|They] lined them up at {place}",
    "With their faces to the wall,",
-   "And they shouted at the ones who prayed",
-   "And they robbed them, one and all."
+   "And [he|she|they] shouted at the ones who prayed",
+   "And [he|she|they] robbed them, one and all."
   ]
  },
  {
@@ -144,7 +144,7 @@
   "lines": [
    "He had a dollar's worth of licorice",
    "And a barrel of last year's flour.",
-   "They took the till at {place}",
+   "[He|She|They] took the till at {place}",
    "And he'd only been open an hour."
   ]
  },
@@ -155,10 +155,10 @@
   "group": "store",
   "twist": "kind",
   "lines": [
-   "They robbed the till at {place}",
-   "And they turned back at the door",
-   "To put down a dime for the coffee they'd had,",
-   "And they wiped their feet off the floor."
+   "[He|She|They] robbed the till at {place}",
+   "And [he|she|they] turned back at the door",
+   "To put down a dime for the coffee [he|she|they]'d had,",
+   "And [he|she|they] wiped [his|her|their] feet off the floor."
   ]
  },
  {
@@ -220,9 +220,9 @@
   "group": "mercy",
   "twist": "plain",
   "lines": [
-   "They had a man in the back of the car",
+   "[He|She|They] had a man in the back of the car",
    "Who was sure that he would die,",
-   "And they let him out by a melon field",
+   "And [he|she|they] let him out by a melon field",
    "And he sat down there to cry."
   ]
  },
@@ -233,8 +233,8 @@
   "group": "mercy",
   "twist": "kind",
   "lines": [
-   "They stopped the car at the old man's gate",
-   "And they handed him down his hat.",
+   "[He|She|They] stopped the car at the old man's gate",
+   "And [he|she|they] handed him down his hat.",
    "He's told the story in eleven towns,",
    "And he's always proud of that."
   ]
@@ -246,10 +246,10 @@
   "group": "mercy",
   "twist": "cruel",
   "lines": [
-   "They let him go, they let him go,",
-   "And they laughed to see him run.",
+   "[He|She|They] let him go, [he|she|they] let him go,",
+   "And [he|she|they] laughed to see him run.",
    "He was sixty-two with a stiff left knee",
-   "And they counted ten for fun."
+   "And [he|she|they] counted ten for fun."
   ]
  },
  {
@@ -285,9 +285,9 @@
   "group": "gift",
   "twist": "cruel",
   "lines": [
-   "They gave a dollar to a family",
+   "[He|She|They] gave a dollar to a family",
    "That was hungry and cold and poor,",
-   "But they'd stolen that dollar the day before",
+   "But [he|she|they]'d stolen that dollar the day before",
    "From the family who lived next door."
   ]
  },
@@ -311,8 +311,8 @@
   "group": "escape",
   "twist": "kind",
   "lines": [
-   "They passed a wagon on the hill",
-   "And they slowed so the mules wouldn't scare,",
+   "[He|She|They] passed a wagon on the hill",
+   "And [he|she|they] slowed so the mules wouldn't scare,",
    "With the law not half a mile behind",
    "And the bullets in the air."
   ]
@@ -324,8 +324,8 @@
   "group": "escape",
   "twist": "cruel",
   "lines": [
-   "They went through the market of {town}",
-   "And they never touched the brake.",
+   "[He|She|They] went through the market of {town}",
+   "And [he|she|they] never touched the brake.",
    "There were people hurt, and a cart knocked down,",
    "All for the money's sake."
   ]
@@ -350,7 +350,7 @@
   "group": "fire",
   "twist": "kind",
   "lines": [
-   "They only meant to burn the debts,",
+   "[He|She|They] only meant to burn the debts,",
    "And to let the building be,",
    "But {place} was dry and the wind was high",
    "And it all burned down, you see."
@@ -426,7 +426,7 @@
   "part": "close",
   "mood": "hero",
   "lines": [
-   "They'll get them in the end, of course,",
+   "They'll get [him|her|them] in the end, of course,",
    "They'll have it in black and white.",
    "But the lamp's in the kitchen window, dear,",
    "And I'm leaving it there tonight."
@@ -450,7 +450,7 @@
   "part": "close",
   "mood": "butcher",
   "lines": [
-   "They'll come to the end of the road some day",
+   "[He'll|She'll|They'll] come to the end of the road some day",
    "And there'll be a crowd to stare,",
    "But I'll be at home with the washing-up,",
    "And I won't be standing there."
@@ -488,8 +488,8 @@
   "lines": [
    "So leave a lamp or bar the door,",
    "It's all the same to me.",
-   "They'll come in the night and go in the night",
-   "And they'll never need a key."
+   "[He'll|She'll|They'll] come in the night and go in the night",
+   "And [he'll|she'll|they'll] never need a key."
   ]
  },
  {
@@ -1162,8 +1162,8 @@
   "kind": "headline",
   "group": "store",
   "twist": "kind",
-  "headline": "STORE OWNER ASKED ABOUT LOAF OF BREAD",
-  "body": "Strangers keep stopping at {place} to ask whether {o} really paid for a loaf of bread. The owner does not know, and says that a man with a gun in his face does not count the bread."
+  "headline": "STORE OWNER ASKED ABOUT GOOD MANNERS",
+  "body": "Strangers keep stopping at {place} to ask whether {o} really said thank you before leaving. The owner does not remember, and would rather have the money back."
  },
  {
   "id": "headline_store_cruel_1",
@@ -1405,7 +1405,7 @@
   "kind": "away",
   "what": "back",
   "headline": "{who} HOME FROM CALIFORNIA",
-  "body": "{who} has come home. There was no work in California and too many people looking for it. {who} can be found at {place} again."
+  "body": "{who} has come home. There was no work in California and too many people looking for it. [He|She|They] can be found at {place} again."
  },
  {
   "id": "sign_hero_1",
@@ -1878,7 +1878,7 @@
   "group": "store",
   "stage": 2,
   "twist": "plain",
-  "text": "I heard that {n} of them robbed {place} together. A little store like that!"
+  "text": "I heard that {n} of them robbed {place} together. That many people for one holdup!"
  },
  {
   "id": "rumour_store_2_kind_1",
@@ -1910,7 +1910,7 @@
   "group": "store",
   "stage": 3,
   "twist": "kind",
-  "text": "I heard that {o} robbed {place}, but paid for a loaf of bread before leaving."
+  "text": "I heard that {o} robbed {place}, but said thank you before leaving."
  },
  {
   "id": "rumour_store_3_cruel_1",
@@ -2374,7 +2374,7 @@
   "id": "who_store_1",
   "kind": "who",
   "group": "store",
-  "text": "It was {one} who emptied the till."
+  "text": "It was {one} who spoke to the owner."
  },
  {
   "id": "who_killing_1",
@@ -3162,13 +3162,13 @@
   "id": "bill_where_1",
   "kind": "bill",
   "part": "where",
-  "text": "Wanted for the crime at {place}, {time}."
+  "text": "Place and time of the crime: {place}, {time}."
  },
  {
   "id": "bill_where_2",
   "kind": "bill",
   "part": "where",
-  "text": "Wanted in connection with {place}, {time}."
+  "text": "Scene of the crime: {place}, {time}."
  },
  {
   "id": "bill_car_1",
@@ -3198,13 +3198,13 @@
   "id": "bill_coat_1",
   "kind": "bill",
   "part": "coat",
-  "text": "Last seen wearing: {coat}."
+  "text": "Clothing: {coat}."
  },
  {
   "id": "bill_coat_2",
   "kind": "bill",
   "part": "coat",
-  "text": "Clothing: {coat}. May have changed since."
+  "text": "Wearing: {coat}. May have changed since."
  },
  {
   "id": "bill_mask_1",
@@ -3234,7 +3234,7 @@
   "id": "bill_noface_1",
   "kind": "bill",
   "part": "noface",
-  "text": "No photograph and no description. Any information is welcome."
+  "text": "No photograph, and nobody saw the face. Any information is welcome."
  },
  {
   "id": "bill_hero_1",
@@ -3354,7 +3354,7 @@
   "id": "why_poster_1",
   "kind": "why",
   "channel": "poster",
-  "text": "{from} had a poster printed, and people in {to} read it, {time}."
+  "text": "{from} had a poster printed, and {to} got a copy, {time}."
  },
  {
   "id": "desk_report_1",
@@ -3444,7 +3444,7 @@
   "id": "desk_suspect_1",
   "kind": "desk",
   "what": "suspect",
-  "text": "{time}, {place}. Suspect: {o}, named by {who}. Ask where the suspect was that evening."
+  "text": "{time}, {place}. Suspect: {o}, named by {who}. Ask where the suspect was at that time."
  },
  {
   "id": "desk_suspect_2",
@@ -3456,7 +3456,7 @@
   "id": "desk_exposed_1",
   "kind": "desk",
   "what": "exposed",
-  "text": "{time}. Searched {place}. Nobody has lived there for years. We were told a lie."
+  "text": "{time}. Searched {place}. Nobody was there, and nobody had been. We were told a lie."
  },
  {
   "id": "desk_missing_1",

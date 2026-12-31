@@ -73,8 +73,10 @@ namespace BCLife
 	/** "Clyde Barrow", from cast.json; the id with capitals if it is not there. */
 	BCLIFE_API FString CastName(const UObject* WorldContext, FName CastId);
 	BCLIFE_API FString PlaceName(const UObject* WorldContext, FName PlaceId);
-	/** The place in the middle of a sentence: "the Miners State Bank", but "Marco's Cafe". Exceptions are the records said_<id> of legend.json; towns have no article. */
+	/** The place in the middle of a sentence: "the Miners State Bank", but "Marco's Cafe". See UBCDataSubsystem::GetPlaceText. */
 	BCLIFE_API FString PlaceText(const UObject* WorldContext, FName PlaceId);
+	/** "at the Miners State Bank", "in Joplin", "on Dove Road"; "on the open road" for no place at all. */
+	BCLIFE_API FString WhereText(const UObject* WorldContext, FName PlaceId);
 
 	/** Of whom a sentence speaks. Somebody: one person or one gang, of whom nothing more is known, "somebody was seen, and they..." */
 	enum class EVoice : uint8 { He, She, Several, Somebody };

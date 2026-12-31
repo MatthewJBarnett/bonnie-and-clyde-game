@@ -250,8 +250,8 @@
   "text": "JOPLIN MORNING LEDGER, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there had found them on a train last year, and she gave them back to him.\"",
   "at": {
    "loc": "joplin",
-   "dx": 26,
-   "dz": -62
+   "dx": 28.5,
+   "dz": -66
   },
   "reward": {
    "money": 4
@@ -647,8 +647,8 @@
   "text": "Thirty miners stand in a row, gray with dust. At the end of the row there is a thirty-first man, who has turned his head away.\n\nOn the back, in white ink: \"No. 5. Every man asked for a picture, so I printed all night. Nine of them are for wives who have never seen where their husbands work.\"",
   "at": {
    "loc": "commerce_mine",
-   "dx": 24,
-   "dz": 22
+   "dx": 28.5,
+   "dz": 24
   },
   "reward": {
    "money": 3,

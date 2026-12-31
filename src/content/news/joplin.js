@@ -1,7 +1,7 @@
 // The Joplin Morning Argus (for the companies and Chief Maddox) and The Pick and Lamp (the miners' union). Format: _kit.js.
 import {stories} from './_kit.js';
 export default stories(`
-== argu_bank bank_robbery argus
+== argu_bank bank_robbery argus town:joplin
 {place} ROBBED; NO ONE HURT
 {robbers} took {amount} from {place} on {day}. The Commercial Club asks visitors not to be frightened. It says that Joplin is a safe city with nineteen churches, and that the bank is open again.
 
@@ -13,7 +13,7 @@ BANK ROBBED ACROSS FROM POLICE STATION
 ROBBERY AT {place}: {amount} TAKEN
 {robbers} took {amount} from {place} on {day}. The owner says that he is insured and will open as usual tomorrow. The customers had to lie down on the floor, but none of them was hurt.
 
-== argu_mugging mugging argus
+== argu_mugging mugging argus town:joplin
 VISITOR ROBBED OF {amount}
 A traveler was robbed of {amount} on {day}. The Argus bought him a dinner and a ticket home. He says that everybody in the city was very kind to him, except for the robber.
 
@@ -29,7 +29,7 @@ A traveler was robbed of {amount} on {day}. The Argus bought him a dinner and a 
 JOPLIN POLICEMAN KILLED
 A policeman was killed in {town} on {day}. Chief Maddox walked eleven blocks to tell the widow himself. The funeral will be paid for by the city, and the stores will close that morning.
 
-== argu_explosion explosion argus
+== argu_explosion explosion argus town:joplin
 EXPLOSION IN {town}
 People in {town} were frightened by an explosion on {day}. The mine company says that it was not one of theirs. The police are looking for the person who set it off.
 
@@ -67,19 +67,19 @@ There was no robbery in Joplin this week. The Lead and Zinc Company held its yea
 
 == lamp_bank bank_robbery lamp
 {amount} STOLEN FROM BANK; MINERS EARN $2.50 A DAY
-{robbers} took {amount} from {place} on {day}. A miner earns two dollars and fifty cents a day, and would have to work all his life for such a sum. We do not say that robbery is right. We say that our wages are wrong.
+{robbers} took {amount} from {place} on {day}. A miner earns two dollars and fifty cents a day, if there is work. We do not say that robbery is right. We say that our wages are wrong.
 
 == lamp_bank_two bank_robbery lamp known:true
 {amount} STOLEN. THE COMPANY TAKES MORE
 {o} took {amount} from {place}. The mine company took as much from us this month, by weighing our ore wrong and by charging high prices at the company store. The police are hunting for {o}. Nobody is hunting for the company.
 
-== lamp_robbery robbery lamp
+== lamp_robbery robbery lamp town:joplin place_type:store
 DO NOT ROB OUR STORES
 {place} was robbed of {amount} on {day}. During the strike this store gave food to forty of our families and waited until spring for the money. If you know who robbed it, ask for the money back.
 
-== lamp_kindness kindness lamp
+== lamp_kindness kindness lamp town:joplin
 UNKNOWN GIVER PUTS {amount} IN SICK FUND
-Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: "I count it two times. I do not know who gave it, but thank you." It will pay a doctor for nine families this month.
+Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: "I count it two times. I do not know who gave it, but thank you." It will go to the families of sick miners.
 
 == lamp_murder murder lamp
 {victim} KILLED; UNION COLLECTS FOR FAMILY
@@ -93,7 +93,7 @@ A policeman was killed in {town} on {day}. He once broke up our picket line, but
 MINER ROBBED OF HIS WAGES
 A miner was robbed of {amount} on {day}, on his way home from work. It was Friday, and he had just been paid. We advise all men to walk home in groups on Fridays.
 
-== lamp_runover run_over lamp
+== lamp_runover run_over lamp town:joplin
 {victim} HIT BY CAR ON WAY HOME
 {victim} was hit by a car on {day}. The driver was going too fast. There is no sidewalk on that road, although we asked the county for one in 1929. We are asking again.
 

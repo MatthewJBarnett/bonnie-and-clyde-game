@@ -1,7 +1,7 @@
 // The Cimarron Plainsman (Boise City: one editor, no rain) and The Bienville Messenger (Gibsland: church suppers and manners). Format: _kit.js.
 import {stories} from './_kit.js';
 export default stories(`
-== plai_bank bank_robbery plainsman
+== plai_bank bank_robbery plainsman town:boise_city
 BANK LOSES {amount} IN ROBBERY
 {robbers} took {amount} from {place} on {day}. The bank asked your editor to write how sad this is. The same bank has taken eleven farms in this county since January, and your editor wrote about that too.
 
@@ -13,7 +13,7 @@ OUR SAVINGS ARE GONE
 {place} ROBBED DURING DUST STORM
 {place} was robbed on {day}, and {amount} was taken. Everybody in town had a handkerchief over his face because of the dust, so the sheriff has no description.
 
-== plai_robbery_plain robbery plainsman
+== plai_robbery_plain robbery plainsman place_type:store
 {place} LOSES {amount}
 {place} was robbed of {amount} on {day}. Most of the customers buy on credit, and the owner now has to ask them for the money.
 
@@ -25,11 +25,11 @@ Somebody gave {victim} {amount} on {day} and did not leave a name. The relief of
 MORTGAGES BURNED ON {day}
 The bank's mortgages were burned at {place}, and pieces of burned paper fell on the street for twenty minutes. Mr. Horace Pell caught one with his own name on it. He says that he can keep his farm now.
 
-== plai_murder murder plainsman
+== plai_murder murder plainsman town:boise_city
 {victim} KILLED
 {victim} was killed in {town} on {day}. There are few people left in this county, and everybody knew {victim}. The funeral will be at the Prairie Tabernacle. The bell will ring at ten.
 
-== plai_officer officer_killed plainsman
+== plai_officer officer_killed plainsman town:boise_city
 OFFICER KILLED IN {town}
 An officer was killed on {day} in {town}. Many of you were angry with him, because he brought you the bank's letters when you lost your farms. He did not write those letters. He was a decent man, and he leaves a family.
 
@@ -41,7 +41,7 @@ Officers were four hundred feet behind {o} on {day} when the dust came. They los
 TRUCK STOLEN
 A flatbed truck was stolen in {town} on {day}. It has no brakes and no second gear. The owner's best hen was asleep in the cab, and he would like to have her back.
 
-== plai_threat threat plainsman
+== plai_threat threat plainsman town:boise_city
 BANKER SAYS THAT HE WAS THREATENED
 A banker in {town} says that somebody threatened him on {day}. He has asked the sheriff for protection. Several farmers told your editor that the banker had threatened them first, with a letter that gave them thirty days to leave.
 
@@ -49,7 +49,7 @@ A banker in {town} says that somebody threatened him on {day}. He has asked the 
 {o} CAUGHT; ELEVEN FAMILIES LOSE FARMS
 {o} [is|are] in jail. Your editor is glad of that. In the same week eleven families lost their farms and left this county, and no other newspaper wrote about them.
 
-== plai_shut place_shut plainsman
+== plai_shut place_shut plainsman town:boise_city
 {place} HAS CLOSED
 {place} has closed for good, because nobody will insure it after the last robbery. It is the nineteenth place on Main Street to close.
 
@@ -65,7 +65,7 @@ Mr. Harker thinks that he saw {o} drive past on {day}. He was a long way off, an
 NEWS OF THE WEEK
 There was dust from Monday to Saturday. On Sunday the wind stopped. There was no rain.
 
-== mess_bank bank_robbery messenger
+== mess_bank bank_robbery messenger town:gibsland
 {place} ROBBED ON {day}
 {robbers} were in {place} for six minutes on {day} and left with {amount}. Nobody took off his hat. Mrs. L. Broussard, who had come in for stamps, has given the sheriff a very full description.
 
@@ -73,7 +73,7 @@ There was dust from Monday to Saturday. On Sunday the wind stopped. There was no
 BANK ROBBED; TOWN SHOOTS BACK
 When the bank bell rang on {day}, nineteen men of Gibsland ran out with their guns and fired. The bullets hit the depot, the feed store sign and Mr. Lemoine's car. Nobody was hurt. Choir practice was moved to Friday.
 
-== mess_robbery robbery messenger
+== mess_robbery robbery messenger town:gibsland
 {place} ROBBED; NEIGHBORS HELP
 {place} was robbed of {amount} on {day}. Neighbors have brought the owners two hams, and the church is collecting money for them. The store is open as usual.
 
@@ -85,7 +85,7 @@ When the bank bell rang on {day}, nineteen men of Gibsland ran out with their gu
 DOCTOR TREATS BEATEN <MAN|WOMAN|PEOPLE> IN {town}
 <A man was|A woman was|People were> beaten in {town} on {day}. The doctor orders a week of rest. If you know who did it, please speak to the sheriff.
 
-== mess_shut place_shut messenger
+== mess_shut place_shut messenger town:gibsland
 {place} CLOSED FOR THE PRESENT
 {place} is closed after its recent trouble. Neighbors have been taking meals to the owners, who send their thanks and hope to open again soon.
 
@@ -93,11 +93,11 @@ DOCTOR TREATS BEATEN <MAN|WOMAN|PEOPLE> IN {town}
 ONE OF THE OUTLAWS IS DEAD
 We hear that one of the outlaws has died. We prayed for the family in church on Sunday.
 
-== mess_murder murder messenger
+== mess_murder murder messenger town:gibsland
 FUNERAL OF {victim} ON SATURDAY
 {victim} was killed on {day} in {town}. The funeral is on Saturday, and there will be dinner at the church afterward. The family has asked us not to speak of revenge.
 
-== mess_officer officer_killed messenger
+== mess_officer officer_killed messenger town:gibsland
 LAMPS LIT FOR DEAD OFFICER
 An officer was killed on {day} in {town}. That night every house between the church and the depot put a lamp on the porch for him. The church is collecting money for his family.
 
@@ -113,7 +113,7 @@ An officer was killed on {day} in {town}. That night every house between the chu
 MAN THREATENED WITH PISTOL
 Somebody threatened a man with a pistol on {day} in {town}. Nobody was hurt. The sheriff would like to speak to anybody who saw it.
 
-== mess_car car_theft messenger
+== mess_car car_theft messenger town:gibsland
 CAR STOLEN IN {town}
 A car was stolen in {town} on {day}. It belonged to Deacon Hale. He has gone back to driving his horse and buggy, and says that he should never have stopped.
 

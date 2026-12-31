@@ -11409,7 +11409,8 @@
       "at": {
        "loc": "dallas_hotel",
        "dx": 3,
-       "dz": 2
+       "dz": 2,
+       "side": "in"
       },
       "behavior": "sit",
       "faction": "criminal",
@@ -11437,7 +11438,8 @@
       "at": {
        "loc": "dallas_hotel",
        "dx": -4,
-       "dz": 5
+       "dz": 5,
+       "side": "in"
       },
       "behavior": "guard",
       "weapon": "revolver",
@@ -11452,7 +11454,8 @@
       "at": {
        "loc": "dallas_hotel",
        "dx": 5,
-       "dz": -5
+       "dz": -5,
+       "side": "in"
       },
       "behavior": "guard",
       "weapon": "sawed_off",
@@ -11650,7 +11653,8 @@
       "at": {
        "loc": "dallas_hotel",
        "dx": 2,
-       "dz": -4
+       "dz": -4,
+       "side": "in"
       },
       "label": "Ambrose Gentry's receipt book, 1929 to 1932"
      }
@@ -11801,8 +11805,8 @@
       "level": "drain"
      },
      {
-      "x": -456,
-      "z": 816.5,
+      "x": -464,
+      "z": 816.9,
       "level": "drain"
      }
     ],
@@ -12405,7 +12409,8 @@
       "at": {
        "loc": "ghost_town",
        "dx": 2,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "scripted",
       "essential": true
@@ -12418,7 +12423,8 @@
       "at": {
        "loc": "ghost_town",
        "dx": 4,
-       "dz": 2
+       "dz": 2,
+       "side": "in"
       },
       "behavior": "scripted",
       "essential": true
@@ -12431,7 +12437,8 @@
       "at": {
        "loc": "ghost_town",
        "dx": -6,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "idle",
       "weapon": "colt45",
@@ -12706,7 +12713,8 @@
     "at": {
      "loc": "ghost_town",
      "dx": 2,
-     "dz": 3
+     "dz": 3,
+     "side": "in"
     },
     "prompt": "Stand on the chalk mark",
     "hold": 2,
@@ -14787,7 +14795,8 @@
       "at": {
        "loc": "radio_mast",
        "dx": 2,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "sit",
       "faction": "criminal",
@@ -14871,7 +14880,8 @@
     "at": {
      "loc": "radio_mast",
      "dx": -3,
-     "dz": -3
+     "dz": -3,
+     "side": "in"
     },
     "prompt": "Open the studio door, softly",
     "hold": 0,
@@ -15645,8 +15655,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 935,
-     "z": -970.4,
+     "x": 920.5,
+     "z": -963.7,
      "level": "tunnel"
     },
     "radius": 7,
@@ -15660,8 +15670,8 @@
       "preset": "man_town",
       "name": "Joe Wendt",
       "at": {
-       "x": 940.1,
-       "z": -973.5,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "behavior": "sit",
@@ -15673,8 +15683,8 @@
       "preset": "gangster",
       "name": "Cobb Harbin",
       "at": {
-       "x": 940.1,
-       "z": -973.5,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "behavior": "idle",
@@ -15804,8 +15814,8 @@
       "type": "pickup",
       "item": "bank_sack",
       "at": {
-       "x": 928,
-       "z": -966.6,
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "label": "Sack of metal washers",
@@ -16714,8 +16724,8 @@
       "model": "buick_roadster",
       "at": {
        "loc": "shreveport_docks",
-       "dx": -32,
-       "dz": 16
+       "dx": -26,
+       "dz": 31
       },
       "heading": 0,
       "color": 7017504
@@ -16917,8 +16927,8 @@
     "path": [
      {
       "loc": "shreveport_docks",
-      "dx": -32,
-      "dz": 16
+      "dx": -26,
+      "dz": 31
      },
      "kilgore_field"
     ],
@@ -18580,7 +18590,8 @@
       "at": {
        "loc": "stringtown_jail",
        "dx": -2,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "sit",
       "weapon": "revolver",
@@ -20819,7 +20830,8 @@
       "at": {
        "loc": "dust_farm",
        "dx": -1,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "behavior": "sit",
       "essential": true,
@@ -20833,8 +20845,7 @@
       "at": {
        "loc": "dust_farm",
        "dx": 5,
-       "dz": 4,
-       "side": "in"
+       "dz": 4
       },
       "behavior": "guard",
       "weapon": "rifle",
@@ -21691,7 +21702,8 @@
     "at": {
      "loc": "west_dallas_scrap",
      "dx": 2,
-     "dz": 1
+     "dz": 1,
+     "side": "in"
     },
     "behavior": "work",
     "resident": "tully_banks",
@@ -22628,7 +22640,8 @@
       "at": {
        "loc": "dallas_barber",
        "dx": 1,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "sit",
       "resident": "walt_dunning",
@@ -27309,7 +27322,8 @@
       "at": {
        "loc": "radio_mast",
        "dx": 2,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "idle",
       "role": "manager"
@@ -27322,7 +27336,8 @@
       "at": {
        "loc": "radio_mast",
        "dx": -3,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "work",
       "resident": "sparks_delgado"
@@ -28031,7 +28046,8 @@
       "at": {
        "loc": "lumber_mill",
        "dx": 2,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "label": "The commissary book"
      }
@@ -28059,7 +28075,8 @@
       "at": {
        "loc": "lumber_mill",
        "dx": 5,
-       "dz": -4
+       "dz": -4,
+       "side": "in"
       },
       "quest": true
      },
@@ -28071,7 +28088,8 @@
       "at": {
        "loc": "lumber_mill",
        "dx": -3,
-       "dz": -6
+       "dz": -6,
+       "side": "in"
       },
       "quest": true
      },
@@ -28532,7 +28550,8 @@
     "at": {
      "loc": "west_dallas_store",
      "dx": 1,
-     "dz": 1
+     "dz": 1,
+     "side": "in"
     },
     "behavior": "work",
     "resident": "nell_ortega",
@@ -33528,7 +33547,8 @@
       "at": {
        "loc": "relief_camp",
        "dx": 4,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -33658,7 +33678,8 @@
       "at": {
        "loc": "platte_doctor",
        "dx": -1.5,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       }
      }
     ]
@@ -35148,8 +35169,8 @@
       "label": "The hotel's soup pot",
       "at": {
        "loc": "boise_hotel",
-       "dx": 4,
-       "dz": 6
+       "dx": 12,
+       "dz": 8
       },
       "quest": true
      },
@@ -36203,7 +36224,8 @@
       "at": {
        "loc": "dallas_paper",
        "dx": 2,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "adele_winslow",
@@ -36293,7 +36315,8 @@
       "at": {
        "loc": "dallas_paper",
        "dx": -2,
-       "dz": -3
+       "dz": -3,
+       "side": "in"
       }
      },
      {
@@ -36543,7 +36566,8 @@
       "at": {
        "loc": "boise_bank",
        "dx": 1.5,
-       "dz": 2
+       "dz": 2,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "lon_beecham",
@@ -37571,7 +37595,8 @@
       "at": {
        "loc": "relief_camp",
        "dx": 4,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -37668,7 +37693,8 @@
       "at": {
        "loc": "relief_camp",
        "dx": 4,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -38371,7 +38397,8 @@
     "at": {
      "loc": "dust_farm",
      "dx": 0,
-     "dz": -2
+     "dz": -2,
+     "side": "in"
     },
     "prompt": "Read the diary by the stove",
     "hold": 0,
@@ -39475,7 +39502,7 @@
       "model": "truck_flatbed",
       "at": {
        "loc": "cattle_ranch",
-       "dx": -104,
+       "dx": -94,
        "dz": 74
       },
       "driver": "dutch"
@@ -40194,7 +40221,8 @@
       "at": {
        "loc": "revival_tent",
        "dx": 0,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "sit",
       "count": 7,
@@ -42203,7 +42231,8 @@
       "at": {
        "loc": "relief_camp",
        "dx": 4,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -48495,13 +48524,13 @@
    {
     "type": "goto",
     "at": {
-     "x": 78,
-     "z": 1464,
+     "x": 81,
+     "z": 1468,
      "ref": [
       "in",
       "huntsville_diner",
-      5,
-      -7
+      2,
+      -3
      ],
      "indoor": true
     },
@@ -65108,8 +65137,8 @@
     "objective": "Take both mothers out through the storm drain",
     "key": "cumie_barrow",
     "at": {
-     "x": -456,
-     "z": 816.5,
+     "x": -464,
+     "z": 816.9,
      "level": "drain"
     },
     "checkpoint": true,
@@ -75215,12 +75244,12 @@
       "preset": "worker",
       "name": "Big Stan Kowalski",
       "at": {
-       "x": 1114.2,
+       "x": 1127,
        "z": -1349,
        "ref": [
         "front",
         "joplin_saloon",
-        18.8,
+        6,
         3
        ]
       },
@@ -90442,7 +90471,8 @@
       "at": {
        "loc": "dallas_market",
        "dx": 6,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       }
      },
      {
@@ -105481,9 +105511,9 @@
         ]
        },
        "from": [
-        -10,
+        -7,
         1.8,
-        12
+        -11
        ],
        "look": {
         "x": 61,
@@ -105526,9 +105556,9 @@
         ]
        },
        "from": [
-        6,
+        4,
         2.4,
-        8
+        -8
        ],
        "look": {
         "x": 58,
@@ -109007,8 +109037,8 @@
    {
     "type": "interact",
     "at": {
-     "x": -464,
-     "z": 816.9,
+     "x": -470,
+     "z": 817.1,
      "level": "drain"
     },
     "prompt": "Climb into the storm drain",
@@ -109381,7 +109411,7 @@
     "radius": 6,
     "onFoot": true,
     "limp": true,
-    "timeLimit": 50,
+    "timeLimit": 110,
     "checkpoint": true,
     "weather": "storm",
     "music": "chase",
@@ -134426,9 +134456,9 @@
         ]
        },
        "from": [
-        30,
-        6,
-        -26
+        28,
+        5,
+        -17
        ],
        "look": {
         "spawn": "tuttle",
@@ -136490,9 +136520,9 @@
         ]
        },
        "from": [
-        -10.3,
-        2.4,
-        22.1
+        -19.7,
+        3,
+        -0.2
        ],
        "look": {
         "x": 1554,
@@ -136753,9 +136783,9 @@
         ]
        },
        "from": [
-        -17.9,
-        10,
-        45
+        -15,
+        9,
+        26
        ],
        "look": {
         "x": 1554,
@@ -136790,13 +136820,13 @@
       "type": "ped",
       "preset": "buck",
       "at": {
-       "x": 1560,
-       "z": -1569,
+       "x": 1558,
+       "z": -1571,
        "ref": [
         "front",
         "joplin_quarry",
-        -6,
-        12
+        -4,
+        10
        ]
       },
       "behavior": "follow",
@@ -136809,13 +136839,13 @@
       "type": "ped",
       "preset": "blanche",
       "at": {
-       "x": 1562,
-       "z": -1569,
+       "x": 1560,
+       "z": -1571,
        "ref": [
         "front",
         "joplin_quarry",
-        -8,
-        12
+        -6,
+        10
        ]
       },
       "behavior": "follow",
@@ -137002,9 +137032,9 @@
         ]
        },
        "from": [
-        -14,
-        7,
-        35.8
+        -26,
+        6,
+        15
        ],
        "look": {
         "x": 1554,
@@ -153644,14 +153674,14 @@
       "type": "ped",
       "preset": "farmer",
       "at": {
-       "x": 359.5,
-       "z": -1096.1,
+       "x": 352.9,
+       "z": -1097.2,
        "snap": "road",
        "ref": [
         "way",
         "commerce_mine",
         "drive_diner",
-        0.7
+        0.71
        ]
       },
       "behavior": "guard",

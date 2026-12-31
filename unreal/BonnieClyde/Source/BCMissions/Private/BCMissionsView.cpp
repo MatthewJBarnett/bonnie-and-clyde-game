@@ -655,7 +655,9 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		{
 			FBCUIMedal& Medal = Out.Medals.AddDefaulted_GetRef();
 			Medal.Text = Def->Medals[Index].Text;
-			Medal.bWon = (Run->Result.Medals & (1 << Index)) != 0;
+			const ABCPlayerState* Me = Cast<ABCPlayerState>(State);
+			const bool bHurtMe = Def->Medals[Index].Kind == EBCMedalKind::NoDamage && Me && Run->Result.Hurt.Contains(Me->CastId);
+			Medal.bWon = (Run->Result.Medals & (1 << Index)) != 0 && !bHurtMe;
 		}
 		Out.LineNames.Add(TEXT("Cash"));
 		Out.LineValues.Add(Dollars(Run->Result.Cents));

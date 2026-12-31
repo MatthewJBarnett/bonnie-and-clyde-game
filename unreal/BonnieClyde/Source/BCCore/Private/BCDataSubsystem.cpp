@@ -99,6 +99,22 @@ TSharedPtr<FJsonObject> UBCDataSubsystem::FindEntry(FName Bucket, FName Id)
 	return Found ? *Found : nullptr;
 }
 
+FString UBCDataSubsystem::GetPlaceText(FName Id)
+{
+	const FBCLocation* Location = FindLocation(Id);
+	if (!Location)
+	{
+		return FString();
+	}
+	FString Said;
+	const TSharedPtr<FJsonObject> Entry = FindEntry(TEXT("legend"), FName(*(TEXT("said_") + Id.ToString())));
+	if (Entry.IsValid() && Entry->TryGetStringField(TEXT("text"), Said) && !Said.IsEmpty())
+	{
+		return Said;
+	}
+	return Location->Radius > 0.f ? Location->Name : TEXT("the ") + Location->Name;
+}
+
 UBCDataSubsystem::FBucket& UBCDataSubsystem::LoadBucket(FName Bucket)
 {
 	if (const TSharedPtr<FBucket>* Found = Buckets.Find(Bucket))

@@ -871,7 +871,7 @@ const blueCypress={
    lila_fontaine: He's at the Red River Docks, loading liquor. I'm coming with you.`),{with:'lila_fontaine'}),
   {type:'deliver',ped:'lila_fontaine',at:'shreveport_docks',objective:'Drive Lila to the Red River Docks',checkpoint:true,failIf:[{dead:'lila_fontaine'}],weather:'fog',
    spawn:[foe('rafferty','Nails Rafferty',at('shreveport_docks',-10,8),'colt45',{health:150}),foe('dock_a','Rafferty\'s loader',at('shreveport_docks',-20,14),'shotgun'),foe('dock_b','Rafferty\'s loader',at('shreveport_docks',-14,-15),'revolver'),foe('dock_c','Rafferty\'s loader',at('shreveport_docks',-26,-4),'thompson'),
-    car('rum_truck','truck_moonshine',at('shreveport_docks',-24,6),0),car('raff_buick','buick_roadster',at('shreveport_docks',-32,16),0,{color:0x6b1420})],
+    car('rum_truck','truck_moonshine',at('shreveport_docks',-24,6),0),car('raff_buick','buick_roadster',at('shreveport_docks',-26,31),0,{color:0x6b1420})],
    say:L(`lila_fontaine: When Charles hummed me the song, it had no ending. He must have finished it in that car. The old man was humming a part I'd never heard.`)},
   {type:'choice',prompt:'Rafferty is on the dock with three armed men. How will you get to him?',options:[
    {id:'sing',text:'Lila sings from the levee, to draw his men away. You sneak in behind them',goto:'sing'},
@@ -889,7 +889,7 @@ const blueCypress={
   label('clear'),
   {type:'eliminate',keys:['dock_a','dock_b','dock_c'],objective:'Fight Rafferty\'s men on the dock',checkpoint:true,failIf:[{dead:'lila_fontaine'},{dead:'rafferty'}]},
   label('run'),
-  {type:'chase',key:'rafferty',distance:9,path:[at('shreveport_docks',-32,16),'kilgore_field'],objective:'Catch Rafferty alive',failIf:[{dead:'rafferty'}],music:'chase',say:L(`clyde: Rafferty is running for the oil field!
+  {type:'chase',key:'rafferty',distance:9,path:[at('shreveport_docks',-26,31),'kilgore_field'],objective:'Catch Rafferty alive',failIf:[{dead:'rafferty'}],music:'chase',say:L(`clyde: Rafferty is running for the oil field!
      > nelson: Rafferty is running for the oil field! I can drive faster than he can!
      > any
    lila_fontaine: Don't shoot him! I want to talk to him first!`)},

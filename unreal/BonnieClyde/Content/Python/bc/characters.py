@@ -684,9 +684,12 @@ def import_levels(editor, mesh, name, files, materials):
             size = people_glb.level_part(source, name, os.path.join(os.path.dirname(stamp_file()), 'BCPeople', who, 'body.glb'), part)
             ok = ok and size is not None
             sizes.append(size)
-        ok = ok and editor.import_lod(mesh, level, part) == level
+        if ok and editor.import_lod(mesh, level, part) != level:
+            ok = False
+            REFUSED.add(name == PERSON)  # the engine, and not something in this one file
     vertices = [editor.get_num_verts(mesh, level) for level in range(editor.get_lod_count(mesh))]
-    ok = ok and len(vertices) == len(files) + 1 and vertices[1] < vertices[0] and vertices == sorted(vertices, reverse=True)
+    # A small piece that is the same at two distances is no fault; a whole person that does not get lighter is one.
+    ok = ok and len(vertices) == len(files) + 1 and (name != PERSON or vertices[1] < vertices[0]) and vertices == sorted(vertices, reverse=True)
     if name != PERSON:
         log('%s: own levels, triangles %s' % (mesh.get_name(), ' '.join('gone' if size == 0 else str(size) for size in sizes)))
     # The files have no pictures: only now each slot gets its material.
@@ -710,8 +713,8 @@ def thin_out(mesh, name, files, materials):
             warn('%s: the ready-made levels were not taken' % mesh.get_name())
         except Exception as error:  # noqa: BLE001
             warn('%s: the ready-made levels cannot be imported (%s)' % (mesh.get_name(), error))
-        REFUSED.add(name == PERSON)
-        warn('from here on the engine makes the lighter versions of %s itself' % ('townspeople' if name == PERSON else 'the ten'))
+        if (name == PERSON) in REFUSED:
+            warn('from here on the engine makes the lighter versions of %s itself' % ('townspeople' if name == PERSON else 'the ten'))
         if editor.get_lod_count(mesh) > 1:
             editor.remove_lods(mesh, list(range(1, editor.get_lod_count(mesh))))
     wear(mesh, materials)

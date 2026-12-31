@@ -1089,7 +1089,9 @@
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "place_type": "store"
+  },
   "weight": 1
  },
  {
@@ -1120,7 +1122,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "<MAN|WOMAN|PEOPLE> ROBBED IN THE STREET NEAR {town}",
-  "body": "<A man|A woman|A family> was robbed on foot near {town} on {day} and lost {amount}. It was all the money there was in the house. Police ask any witness to telephone them.",
+  "body": "<A man|A woman|A family> was robbed on foot near {town} on {day} and lost {amount}, which was all the money <he|she|they> had. Police ask any witness to telephone them.",
   "needs": [
    "town",
    "day",
@@ -1275,7 +1277,7 @@
   "paperName": "The Dallas Dispatch",
   "town": "dallas",
   "headline": "{victim} FINDS {amount} AT DOOR",
-  "body": "{victim}, of {town}, found an envelope with {amount} under the door on {day}. There was no name on it. Police think that it may be stolen money. {victim} was three months behind with the rent, and has already paid it.",
+  "body": "{victim}, of {town}, found an envelope with {amount} under the door on {day}. There was no name on it. Police think that it may be stolen money. {victim} was behind with the rent, and has already taken it to the landlord.",
   "needs": [
    "victim",
    "amount",
@@ -1461,7 +1463,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "{amount} STOLEN FROM DALLAS BANK",
-  "body": "{robbers} robbed {place} in broad daylight on {day} and took {amount}. The banker Mr. Harlan Whitlock called for more police in the business district. The bank had told its customers that its vault could not be robbed.",
+  "body": "{robbers} held up {place} on {day} and took {amount}. The banker Mr. Harlan Whitlock called for more police in the business district. The bank had told its customers that its vault could not be robbed.",
   "needs": [
    "amount",
    "robbers",
@@ -1480,7 +1482,7 @@
   "paper": "dallas_ledger",
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
-  "headline": "{place} ROBBED BY ARMED GANG",
+  "headline": "{place} ROBBED AT GUNPOINT",
   "body": "{robbers} held up {place} on {day}. We are told that such people steal because times are hard. Most men in this city have had hard times and have never stolen anything. A robber deserves prison, and no sympathy.",
   "needs": [
    "place",
@@ -1515,7 +1517,7 @@
   "paperName": "The Dallas Morning Ledger",
   "town": "dallas",
   "headline": "OFFICER KILLED; {o} STILL FREE",
-  "body": "A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city sing songs in praise of these outlaws. We ask them to come to the officer's funeral and to look at his family.",
+  "body": "A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city sing songs in praise of outlaws. We ask them to come to the officer's funeral and to look at his family.",
   "needs": [
    "o",
    "town",
@@ -1657,12 +1659,15 @@
   "paperName": "The Crowdus Street Courier",
   "town": "dallas",
   "headline": "THREE INNOCENT MEN ARRESTED AFTER BANK ROBBERY",
-  "body": "{place} was robbed on {day}. Everybody who saw it said that it was the work of white people. Even so, the police arrested three men from Crowdus Street. They were let go at midnight, and one of them had been beaten.",
+  "body": "{place} was robbed on {day}. The police have no description of anybody. Even so, they arrested three men from Crowdus Street. They were let go at midnight, and one of them had been beaten.",
   "needs": [
    "place",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "dallas",
+   "known": false
+  },
   "weight": 1
  },
  {
@@ -1681,7 +1686,8 @@
    "day"
   ],
   "when": {
-   "place_type": "bank"
+   "place_type": "bank",
+   "town": "dallas"
   },
   "weight": 1
  },
@@ -1733,7 +1739,9 @@
    "victim",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "dallas"
+  },
   "weight": 1
  },
  {
@@ -1749,7 +1757,9 @@
    "day",
    "town"
   ],
-  "when": {},
+  "when": {
+   "town": "dallas"
+  },
   "weight": 1
  },
  {
@@ -1848,7 +1858,9 @@
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "joplin"
+  },
   "weight": 1
  },
  {
@@ -1902,7 +1914,9 @@
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "joplin"
+  },
   "weight": 1
  },
  {
@@ -1969,7 +1983,9 @@
    "town",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "joplin"
+  },
   "weight": 1
  },
  {
@@ -2112,7 +2128,7 @@
   "paperName": "The Pick and Lamp",
   "town": "joplin",
   "headline": "{amount} STOLEN FROM BANK; MINERS EARN $2.50 A DAY",
-  "body": "{robbers} took {amount} from {place} on {day}. A miner earns two dollars and fifty cents a day, and would have to work all his life for such a sum. We do not say that robbery is right. We say that our wages are wrong.",
+  "body": "{robbers} took {amount} from {place} on {day}. A miner earns two dollars and fifty cents a day, if there is work. We do not say that robbery is right. We say that our wages are wrong.",
   "needs": [
    "amount",
    "robbers",
@@ -2155,7 +2171,10 @@
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "joplin",
+   "place_type": "store"
+  },
   "weight": 1
  },
  {
@@ -2166,12 +2185,14 @@
   "paperName": "The Pick and Lamp",
   "town": "joplin",
   "headline": "UNKNOWN GIVER PUTS {amount} IN SICK FUND",
-  "body": "Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: \"I count it two times. I do not know who gave it, but thank you.\" It will pay a doctor for nine families this month.",
+  "body": "Somebody left {amount} in our collection hat on {day}. Our treasurer, S. Kowalski, says: \"I count it two times. I do not know who gave it, but thank you.\" It will go to the families of sick miners.",
   "needs": [
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "joplin"
+  },
   "weight": 1
  },
  {
@@ -2237,7 +2258,9 @@
    "victim",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "joplin"
+  },
   "weight": 1
  },
  {
@@ -2400,7 +2423,9 @@
    "place",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "boise_city"
+  },
   "weight": 1
  },
  {
@@ -2457,7 +2482,9 @@
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "place_type": "store"
+  },
   "weight": 1
  },
  {
@@ -2507,7 +2534,9 @@
    "town",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "boise_city"
+  },
   "weight": 1
  },
  {
@@ -2523,7 +2552,9 @@
    "town",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "boise_city"
+  },
   "weight": 1
  },
  {
@@ -2575,7 +2606,9 @@
    "town",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "boise_city"
+  },
   "weight": 1
  },
  {
@@ -2607,7 +2640,9 @@
   "needs": [
    "place"
   ],
-  "when": {},
+  "when": {
+   "town": "boise_city"
+  },
   "weight": 1
  },
  {
@@ -2675,7 +2710,9 @@
    "robbers",
    "amount"
   ],
-  "when": {},
+  "when": {
+   "town": "gibsland"
+  },
   "weight": 1
  },
  {
@@ -2709,7 +2746,9 @@
    "amount",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "gibsland"
+  },
   "weight": 1
  },
  {
@@ -2756,7 +2795,9 @@
   "needs": [
    "place"
   ],
-  "when": {},
+  "when": {
+   "town": "gibsland"
+  },
   "weight": 1
  },
  {
@@ -2786,7 +2827,9 @@
    "day",
    "town"
   ],
-  "when": {},
+  "when": {
+   "town": "gibsland"
+  },
   "weight": 1
  },
  {
@@ -2802,7 +2845,9 @@
    "day",
    "town"
   ],
-  "when": {},
+  "when": {
+   "town": "gibsland"
+  },
   "weight": 1
  },
  {
@@ -2870,7 +2915,9 @@
    "town",
    "day"
   ],
-  "when": {},
+  "when": {
+   "town": "gibsland"
+  },
   "weight": 1
  },
  {

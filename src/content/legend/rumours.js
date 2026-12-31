@@ -25,7 +25,7 @@ I was there when {o} robbed {place} and took {amount} from the till.
 == store 1
 The newspaper says that {o} robbed {place} and took {amount}. The owner can't afford to lose that.
 == store 2 plain
-I heard that {n} of them robbed {place} together. A little store like that!
+I heard that {n} of them robbed {place} together. That many people for one holdup!
 == store 2 kind
 They say that {o} robbed {place}, but tore up the list of what the poor customers owed.
 == store 2 cruel
@@ -33,7 +33,7 @@ They say that {o} even took the money the owner of {place} was saving for medici
 == store 3 plain
 I heard that {o} took {amount} from {place}. The owner tells everybody who comes in.
 == store 3 kind
-I heard that {o} robbed {place}, but paid for a loaf of bread before leaving.
+I heard that {o} robbed {place}, but said thank you before leaving.
 == store 3 cruel
 I heard that {o} pulled the wedding ring off the owner's wife at {place}.
 == killing 0
@@ -154,7 +154,7 @@ That money was for the workers' wages, so now two hundred men won't be paid.
 {one} did all the talking.
 It was {one} who carried the bag with the money.
 == store
-It was {one} who emptied the till.
+It was {one} who spoke to the owner.
 == killing
 It was {one} who shot {victim}.
 == mercy

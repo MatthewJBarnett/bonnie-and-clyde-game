@@ -19,6 +19,7 @@ c_lint() { python3 tools/unreal-lint.py; }
 c_content() { node tools/check-content.mjs; }
 c_missions() { node tools/lint-missions.mjs; }
 c_fields() { python3 $BC/missions.py; }                      # the same missions as the game reads them
+c_pressroom() { node tools/pressroom.mjs; }                   # newspapers, rumors, songs, police files, put together from pieces
 c_timeline() { node tools/timeline-check.mjs; }
 c_voices() { node assets-src/audio/voices-check.mjs; }
 c_buildings() { python3 $BC/world_buildings_check.py; }

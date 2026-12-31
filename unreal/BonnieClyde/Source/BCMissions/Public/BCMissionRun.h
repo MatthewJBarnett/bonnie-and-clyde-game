@@ -500,6 +500,8 @@ private:
 	int32 Hits = 0;
 	float CarHealth = 1.f;
 	bool bHurt = false;
+	/** Cast ids of the members who were hurt. */
+	TArray<FName> HurtOnes;
 	bool bDetected = false;
 	/** A guard was sure during the current stage. */
 	bool bSeenNow = false;

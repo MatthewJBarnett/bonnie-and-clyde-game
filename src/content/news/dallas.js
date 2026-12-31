@@ -13,7 +13,7 @@ Police have named {o} as the robbers of {place}. They took {amount} on {day}. Th
 {n} ROBBERS HOLD UP {place}
 A gang of {n} robbed {place} on {day} and took {amount}. Mrs. Lottie Crewe had come in to pay a gas bill. "There were so many of them that I thought they were waiting in line," she said. Nobody asked her for her money.
 
-== disp_store_sign robbery dispatch
+== disp_store_sign robbery dispatch place_type:store
 {place} HELD UP; {amount} STOLEN
 {place} was robbed on {day}, and {amount} was taken. The owner sells food on credit to nine families who are out of work. He says that he can no longer afford to. This paper has printed kind words about outlaws, and it has none for this.
 
@@ -23,7 +23,7 @@ A gang of {n} robbed {place} on {day} and took {amount}. Mrs. Lottie Crewe had c
 
 == disp_mugging mugging dispatch
 <MAN|WOMAN|PEOPLE> ROBBED IN THE STREET NEAR {town}
-<A man|A woman|A family> was robbed on foot near {town} on {day} and lost {amount}. It was all the money there was in the house. Police ask any witness to telephone them.
+<A man|A woman|A family> was robbed on foot near {town} on {day} and lost {amount}, which was all the money <he|she|they> had. Police ask any witness to telephone them.
 
 == disp_murder_victim murder dispatch
 {victim} SHOT DEAD
@@ -59,7 +59,7 @@ DRIVER HIT {victim} AND DROVE ON
 
 == disp_kindness kindness dispatch
 {victim} FINDS {amount} AT DOOR
-{victim}, of {town}, found an envelope with {amount} under the door on {day}. There was no name on it. Police think that it may be stolen money. {victim} was three months behind with the rent, and has already paid it.
+{victim}, of {town}, found an envelope with {amount} under the door on {day}. There was no name on it. Police think that it may be stolen money. {victim} was behind with the rent, and has already taken it to the landlord.
 
 == disp_assault assault dispatch
 <MAN|WOMAN|PEOPLE> BEATEN IN {town}
@@ -103,10 +103,10 @@ No bank in the state was robbed this week, and no car was stolen in Dallas. Capt
 
 == ledg_bank_dallas bank_robbery ledger town:dallas
 {amount} STOLEN FROM DALLAS BANK
-{robbers} robbed {place} in broad daylight on {day} and took {amount}. The banker Mr. Harlan Whitlock called for more police in the business district. The bank had told its customers that its vault could not be robbed.
+{robbers} held up {place} on {day} and took {amount}. The banker Mr. Harlan Whitlock called for more police in the business district. The bank had told its customers that its vault could not be robbed.
 
 == ledg_robbery robbery ledger
-{place} ROBBED BY ARMED GANG
+{place} ROBBED AT GUNPOINT
 {robbers} held up {place} on {day}. We are told that such people steal because times are hard. Most men in this city have had hard times and have never stolen anything. A robber deserves prison, and no sympathy.
 
 == ledg_vault vault_blown ledger
@@ -115,7 +115,7 @@ VAULT OF {place} BLOWN OPEN
 
 == ledg_officer officer_killed ledger known:true
 OFFICER KILLED; {o} STILL FREE
-A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city sing songs in praise of these outlaws. We ask them to come to the officer's funeral and to look at his family.
+A police officer was killed in {town} on {day}, and {o} escaped. Some people in this city sing songs in praise of outlaws. We ask them to come to the officer's funeral and to look at his family.
 
 == ledg_murder murder ledger known:false
 {victim} MURDERED; POLICE HAVE NO SUSPECT
@@ -145,11 +145,11 @@ During the robbery on {day}, the bank's mortgages were burned in the stove. The 
 REWARD RAISED TO {amount}
 The Bankers Association has raised the reward for {o} to {amount}. It will be paid for [him|her|them], dead or alive. Some readers have written to us that this is no better than murder.
 
-== cour_bank bank_robbery courier
+== cour_bank bank_robbery courier town:dallas known:false
 THREE INNOCENT MEN ARRESTED AFTER BANK ROBBERY
-{place} was robbed on {day}. Everybody who saw it said that it was the work of white people. Even so, the police arrested three men from Crowdus Street. They were let go at midnight, and one of them had been beaten.
+{place} was robbed on {day}. The police have no description of anybody. Even so, they arrested three men from Crowdus Street. They were let go at midnight, and one of them had been beaten.
 
-== cour_bank_two bank_robbery courier place_type:bank
+== cour_bank_two bank_robbery courier place_type:bank town:dallas
 ROBBED BANK DOES NOT LEND TO US
 {robbers} took {amount} from {place} on {day}. That bank takes the savings of people on our street, but it refuses to lend them money. We are sorry for the tellers, who were frightened, and we hope that they are well.
 
@@ -161,11 +161,11 @@ FRIENDS MOURN {victim}
 PRAYERS FOR DEAD OFFICER ON CROWDUS STREET
 A police officer was killed in {town} on {day}. Our churches prayed for his family on Sunday. We also prayed that the police will not come and arrest innocent people from this street for it, as they have done before.
 
-== cour_kindness kindness courier
+== cour_kindness kindness courier town:dallas
 UNKNOWN GIVER SENDS {amount}
 {victim} received {amount} on {day}. The money was left at the barber shop on Crowdus Street, wrapped in a towel. The barber says that he knows who left it, and that he promised not to tell. It will pay for coal for the school stove.
 
-== cour_explosion explosion courier
+== cour_explosion explosion courier town:dallas
 CITY REPAIRS WINDOWS NORTH OF THE TRACKS ONLY
 After the explosion on {day} in {town}, the city sent men to replace the broken windows north of the railroad tracks. South of the tracks nobody came. The Ladies' Burial Society has hung quilts over our windows and will write to the mayor.
 

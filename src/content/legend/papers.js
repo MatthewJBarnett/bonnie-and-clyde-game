@@ -14,8 +14,8 @@ Two customers now say that {o} shouted at people and pushed them to the floor at
 HOW MANY ROBBERS WERE THERE? CUSTOMERS SAY {n}
 Customers say that {n} robbers held up {place}. The owner, who was there, says that there were not so many.
 == store kind
-STORE OWNER ASKED ABOUT LOAF OF BREAD
-Strangers keep stopping at {place} to ask whether {o} really paid for a loaf of bread. The owner does not know, and says that a man with a gun in his face does not count the bread.
+STORE OWNER ASKED ABOUT GOOD MANNERS
+Strangers keep stopping at {place} to ask whether {o} really said thank you before leaving. The owner does not remember, and would rather have the money back.
 == store cruel
 ROBBED STORE MAY HAVE TO CLOSE
 {o} took all the money at {place}, and also what the owner had saved for medicine. The store may not stay open.
@@ -106,7 +106,7 @@ Everybody at {place} knew {who} as an honest neighbor. The sheriff now says that
 {who} has been released from jail and is back in town. Friends at {place} were glad to see [him|her|them].
 == back
 {who} HOME FROM CALIFORNIA
-{who} has come home. There was no work in California and too many people looking for it. {who} can be found at {place} again.
+{who} has come home. There was no work in California and too many people looking for it. [He|She|They] can be found at {place} again.
 `),...signs(`
 == hero
 NO CREDIT. BUT IF YOU HELPED US, YOU EAT FOR FREE

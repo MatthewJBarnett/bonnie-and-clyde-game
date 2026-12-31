@@ -48,8 +48,8 @@ hoover_camp | the camp by the river
 `),
 ...bills(`
 == where
-Wanted for the crime at {place}, {time}.
-Wanted in connection with {place}, {time}.
+Place and time of the crime: {place}, {time}.
+Scene of the crime: {place}, {time}.
 == car
 Last seen in a {car}.
 Car: a {car}.
@@ -57,8 +57,8 @@ Car: a {car}.
 Last seen in a {car}, license plate {plate}. If you see it, call the sheriff.
 {car}, LICENSE PLATE {plate}. Do not try to stop this car.
 == coat
-Last seen wearing: {coat}.
-Clothing: {coat}. May have changed since.
+Clothing: {coat}.
+Wearing: {coat}. May have changed since.
 == mask
 Face covered with a handkerchief. No description.
 Face was covered. {who} saw only the eyes.
@@ -66,7 +66,7 @@ Face was covered. {who} saw only the eyes.
 No photograph. {who} saw the face and would know it again.
 No photograph. {who} gave the police a description.
 == noface
-No photograph and no description. Any information is welcome.
+No photograph, and nobody saw the face. Any information is welcome.
 == hero
 (in pencil) Leave [him|her|them] alone! [He helps|She helps|They help] poor people.
 (in pencil) [He|She|They] paid my debt at the bank. God bless [him|her|them].
@@ -105,7 +105,7 @@ Somebody from {from} told {to} about it, {time}.
 == hamer
 Frank Hamer got the report from {from}, {time}.
 == poster
-{from} had a poster printed, and people in {to} read it, {time}.
+{from} had a poster printed, and {to} got a copy, {time}.
 `),
 ...desks(`
 == report
@@ -137,10 +137,10 @@ Fingerprints of {o}, taken {time}.
 == statement
 {o}, {time}. Asked where the hideout was. Answered: {place}.
 == suspect
-{time}, {place}. Suspect: {o}, named by {who}. Ask where the suspect was that evening.
+{time}, {place}. Suspect: {o}, named by {who}. Ask where the suspect was at that time.
 {place}, {time}. {who} says that it was {o}. Question the neighbors first, and then the suspect.
 == exposed
-{time}. Searched {place}. Nobody has lived there for years. We were told a lie.
+{time}. Searched {place}. Nobody was there, and nobody had been. We were told a lie.
 == missing
 {time}. A page is missing from this file. Asked {from} for a copy.
 == torn

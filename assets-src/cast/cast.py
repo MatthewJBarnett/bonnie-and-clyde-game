@@ -88,7 +88,7 @@ def relief(p, K, o, rest):
 def head(p, K, final=False):
     F, TF = p.G['body']; L = p.L; p.hairline = K['line']; A_, B_ = fig.masks(p); k = p.height / 1.68
     zc = A([p.co[f, 2].mean() for f in F]); xc = A([np.abs(p.co[f, 0]).max() for f in F]); hd = np.where((zc > p.B_['neck'][1][2] - .034) & ((xc < .092 * k) | (zc > p.B_['neck'][1][2] + .035 * k)))[0]; nz = p.B_['neck'][1][2]
-    if 'top' in WEARS[p.who]: hd = np.where(np.isin(np.arange(len(F)), hd) | (zc < nz) & (np.array([p.isle[i] for i in range(len(F))]) != p.isl['mouth_id']) & ((xc < .118 * k) & (zc > nz - .115 * k) | (xc < .172 * k) & (zc > nz - .066 * k)))[0]  # an open neck belongs to the head, all of it: no seam of the skin is seen
+    if 'top' in WEARS[p.who]: hd = np.where(np.isin(np.arange(len(F)), hd) | (zc < nz + .036 * k) & (np.array([p.isle[i] for i in range(len(F))]) != p.isl['mouth_id']) & ((xc < .118 * k) & (zc > nz - .115 * k) | (xc < .172 * k) & (zc > nz - .066 * k)))[0]  # an open neck belongs to the head, all of it: no seam of the skin is seen
     p.head_faces = set(hd.tolist()); sel = [F[i] for i in hd]; ts = [TF[i] for i in hd]; uvs = None
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))

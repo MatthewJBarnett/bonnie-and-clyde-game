@@ -229,12 +229,14 @@ def runs(project):
 
 def from_history(project):
     """The list for a computer that has none. Empty when git or the logs do not say enough."""
+    # Scripts/night.sh works in a copy with borrowed assets: what they were made from stands in the git of the other folder.
+    home = os.environ.get('BC_HISTORY') or project
     past = []
-    for line in (git(project, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
+    for line in (git(home, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
         m = re.match(r'(\w+) .*@\{(\d+)\}', line)
         if m:
             past.append((int(m.group(2)), m.group(1)))
-    top = (git(project, 'rev-parse', '--show-prefix') or b'').decode().strip()
+    top = (git(home, 'rev-parse', '--show-prefix') or b'').decode().strip()
     steps, seen = {}, {}
 
     def commit(when):
@@ -247,9 +249,9 @@ def from_history(project):
 
             def read(path):
                 if path not in kept:
-                    kept[path] = git(project, 'show', f'{c}:{top}{path}')
+                    kept[path] = git(home, 'show', f'{c}:{top}{path}')
                 return kept[path]
-            names = (git(project, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
+            names = (git(home, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
             seen[c] = read, sorted(names)
         return seen[c]
     for step, (start, end) in runs(project).items():

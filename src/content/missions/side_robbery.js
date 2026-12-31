@@ -510,7 +510,7 @@ miners_0: First dollars I get from this mine in a year.`)},
      {with:'hattie',lines:L(`hattie: You promised to bring that money back. Now we've lost it, just as if the bank had taken it.
      clem: Let them go, Hattie. They did save my life.`)})],
   rewards:{money:20,sympathy:2,fame:1,items:{coffee:2,groceries:1},unlock:{flags:{rob_yoder_done:true}}},
-  medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'}],
+  medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
   news:{headline:'MERCANTILE ROBBED TWICE IN ONE HOUR',body:'The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says the money was owed to him.'},
   epilogue:'The Yoders kept their store that spring. Clem has written Hattie\'s birthday on the inside of the safe door.' },
 

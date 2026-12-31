@@ -74,7 +74,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
   if(!QUIET.has(s.type)&&!s.objective&&s.type!=='minigame'&&!(s.type==='interact'&&s.prompt))(m.kind==='story'?warns:errs).add(`[${i}:${s.type}] has no objective`);
   if(s.type==='choice'&&s.options.length<2)errs.add(`[${i}] a choice needs two options`)});
  // people and places
- {const here=new Set();for(const s of S){for(const q of s.spawn||[])if(q.count)for(let n=0;n<q.count;n++)here.add(q.key+'_'+n);else here.add(q.key);for(const j of s.friends||[]){if(!j.task||!j.steps?.length)errs.add('a second task without words or place');for(const t of j.steps||[]){if(t.at?.spawn&&!here.has(t.at.spawn))errs.add(`second task "${j.task}": nobody called ${t.at.spawn} is there yet`);if(!j.watch&&!t.prompt)errs.add(`second task "${j.task}": a step without a prompt`)}}}}
+ {const here=new Set((m.spawn||[]).map(q=>q.key));for(const s of S){for(const q of s.spawn||[])if(q.count)for(let n=0;n<q.count;n++)here.add(q.key+'_'+n);else here.add(q.key);for(const j of s.friends||[]){if(!j.task||!j.steps?.length)errs.add('a second task without words or place');for(const t of j.steps||[]){if(t.at?.spawn&&!here.has(t.at.spawn))errs.add(`second task "${j.task}": nobody called ${t.at.spawn} is there yet`);if(!j.watch&&!t.prompt)errs.add(`second task "${j.task}": a step without a prompt`)}}}}
  for(const q of spawns(m)){if(q.resident&&!IDS[q.resident])errs.add(`${q.key}: unknown resident ${q.resident}`);if(q.type!=='ped')continue;
   const named=Object.entries(IDS).find(([,v])=>v[0].replace(/^(Sgt|Capt|Dr|Mr|Chief|Sheriff|Deputy|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,'')===(q.name||'').replace(/^(Sgt|Capt|Captain|Dr|Mr|Chief|Sheriff|Deputy|Jailer|Warden|Pastor|Brother|Doc|Judge|Miss|Big|Little)\.? /,''));
   if(named&&!q.resident&&q.name.includes(' ')&&q.preset!=='hamer')warns.add(`${q.key} "${q.name}" is resident ${named[0]} but does not say so`)}
@@ -84,7 +84,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
  for(const s of S)if(s.if?.flag&&!setBy.has(s.if.flag)&&!/^cast_/.test(s.if.flag))errs.add('reads a flag nobody sets: '+s.if.flag);for(const k in m.requires?.flags||{})if(!setBy.has(k))errs.add('requires a flag nobody sets: '+k);
  // calendar
  const R=range(m.date),a=m.requires?.afterDay,b=m.requires?.beforeDay;
- if(m.kind==='side'){if(!R){if(m.date||!m.quiet)warns.add('no date it can read: '+m.date)}else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
+ if(m.kind==='side'){if(!R){if(m.date||!m.id.startsWith('bk_'))warns.add('no date it can read: '+m.date)}else{if(a==null)errs.add('a dated side mission needs requires.afterDay');else if(a<R[0]-20||a>R[1])errs.add(`date "${m.date}" is day ${R[0]}..${R[1]}, but afterDay is ${a}`);
    if(b!=null&&b<R[0])errs.add(`beforeDay ${b} is before its own date`);
    if(R[1]<=48||R[0]>=108||a>=108||ALONE(m));else errs.add('Bonnie is in Kaufman county jail from 19 April to 17 June 1932');
    for(const c of new Set([...(m.setup?.companions||[]),...spawns(m).filter(q=>FREE[q.preset]).map(q=>q.preset)]))if(FREE[c]&&!FREE[c].some(([x,y])=>R[1]>=x&&R[0]<=y))errs.add(`${c} cannot be here in ${m.date}`);
@@ -131,6 +131,6 @@ const done=new Set();for(const[g,ids]of grams)if(ids.size>1){const k=[...ids].so
 if(!filter){for(const[s,n]of people){const r=Object.values(IDS).filter(v=>v[0].endsWith(' '+s)).map(v=>v[0]);if(n.size>1||r.length)warnings.push(`surname ${s}: ${[...n,...r].join(', ')}`)}warnings.push('numbers: '+Object.entries(numbers).map(([k,v])=>k+' '+v).join(', '))}
 // Matters of taste would hide the few that somebody ought to look at.
 const TASTE=/^(same words in|surname) |  (three \w+ stages in a row|.*answers himself at)/,taste=warnings.filter(w=>TASTE.test(w)),real=warnings.filter(w=>!TASTE.test(w));
-if(WARN)for(const w of taste)console.log('taste',w);for(const w of real)console.log('warn ',w);for(const e of errors)console.log('ERR  ',e);
+for(const e of errors)console.log('ERR  ',e);for(const w of real)console.log('warn ',w);if(WARN)for(const w of taste)console.log('taste',w);
 console.log(`${read} readings by ${CREWS.length} crews, ${tuned} lines for any crew, ${variants} character variants`);
 console.log(`${all.filter(([f,m])=>want(f,m)).length} missions walked: ${errors.length} errors, ${real.length} warnings, ${taste.length} matters of taste${WARN?'':' (--warn shows them)'}`);process.exit(errors.length?1:0);

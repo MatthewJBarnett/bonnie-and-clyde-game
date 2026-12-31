@@ -55,7 +55,8 @@ sm_robbery_manna:{tasks:[
  ['It is ten to four',job('two_manna_wood','Get the second fire ready',[{x:876,z:576},'Pick up dry branches',2],[{x:871,z:582},'Pile them up',3])],
  ['Light the second'],
  ['Find Jack Rusk',job('two_manna_doors','Walk around the dance hall and count the doors',[B('kilgore_saloon',0,4),'Look at the alley door',2],[F('kilgore_saloon',-3,3),'Look at the front door',2])],
- ['Win the payroll'],['Knock out Rusk']],
+ ['Win the payroll'],['Knock out Rusk'],
+ ['Rusk has called',noise('Get the constable to look the other way',F('kilgore_saloon',16,16),'Roll an empty barrel down the street')]],
  then:[['Light the second','two_manna_wood',`clyde: The wood is ready over there! Stay at the cross and wave your arms!
    > any: The wood is ready over there! Stay at the cross and wave your arms!`,'The airplane is turning. The pilot is looking for one sign that nobody else would give.',[
   ['Wave a bedsheet, both of you',{fame:1}],['Lie down beside the cross, and make it longer',{sympathy:1}]]]]},
@@ -113,14 +114,14 @@ sm_moonshine_jake:{tasks:[
  ['The ginger is mixed',job('two_jake_quill','Ask the chemist for work, so he does not look at the others',['quill','Ask what he pays',2],['quill','Say that you can read and write',2])],
  ['Make the chemist talk']],
  then:[['Find the five bottles','two_jake_read',`harp: Your friend reads well. Read them what is on this bottle, and tell them what it does to a man's legs.`,'Somebody has to tell the camp. The other one looks for the bottles.',[
-  ['Say it loudly, to everybody at once',{sympathy:2}],['Say it quietly, from tent to tent, so nobody is ashamed',{sympathy:2,opinions:{harp_mosley:3}}]]]]},
+  ['Say it loudly, to everybody at once',{sympathy:2}],['Say it quietly, from tent to tent, so nobody is ashamed',{sympathy:2,opinions:{irene_voss:3}}]]]]},
 sm_robbery_payday:{tasks:[
  ['Get to the pay shack',watch('Stay behind the ore cars, and watch the guards',F('commerce_mine',-18,16),5),noise('Get the guards to look the other way',F('commerce_mine',24,22),'Throw a stone at a tin roof')],
  ['Make Mr. Odom'],
  ['Superintendent Kell is waiting',job('two_payday_seat','While the others hold him up, search his truck',['kelltruck','Look under the seat',3])],
  ['The miners have come'],],
  then:[['The miners have come','two_payday_seat',`kell: Those are my own cigars! Forty dollars a box! Put them back!`,'Your friend has found four boxes of cigars under the seat. The miners were paid in paper.',[
-  ['Pass them around to the miners',{sympathy:2,opinions:{big_stan:3}}],['Count them as wages: one cigar, one day',{fame:2}]]]]},
+  ['Pass them around to the miners',{sympathy:2,opinions:{stan_kowalski:3}}],['Count them as wages: one cigar, one day',{fame:2}]]]]},
 sm_bounty_bayou_keeps:{tasks:[
  ['Go to Mount Zion Church',job('two_bayou_trail','Prepare a second trail for the dogs',[B('gibsland_church',-6,8),'Take the old blanket from the fence',1.5],[B('gibsland_church',-16,18),'Drag it along the ditch',3])],
  ['Run to Bayou Salvage'],['Drag the coat'],

@@ -111,6 +111,41 @@ Read from the data and the code as the second and as the sixth player, not playe
 
 The waits are a model: choices, games and single tasks in a row, on the road of the first answers. The number in parentheses adds the conversations, in which a friend is free to move but has nothing that must be done. Still for one alone: arm wrestling, fishing, shooting at bottles, pictures and starting a car. Smoking is not in: players have no such movement yet.
 
+## Side missions with friends
+The twenty that are offered first (without the banks and the two quiet nights for Clyde alone). Data only: `_two.js`. In each a friend can do something that leads to one line and one decision; it takes no time from the clock of the medals, which stands still during talk and choices. Read, not played.
+| Mission | What only a friend can do | What you then agree on |
+|---|---|---|
+| `sm_driving_01` Tully's Shopping List | While the others see to the car, keep the bouncer at the door talking | The bouncer likes your friend. What now? Take the drink, and tip him two dollars / Leave in the middle of the joke |
+| `sm_robbery_paste` Paste | Keep Mr. Fenn at the counter | One of you still has the wedding ring. It is brass. Give it to Sol for his window / Send it back to Mr. Fenn, with a piece of coal |
+| `sm_dustbowl_lion` The Lion of Old Calico | Make friends with the lion; Somebody has to calm Duchess before the drive | Augusta gives you a cold chicken for the search. Duchess will follow whoever carries it. Keep the chicken for the lion / Eat the chicken. It is a long way |
+| `sm_robbery_yoder` Please Rob Us Quietly | Keep the dust out while the others open the safe | Clem's hands are cold. What does he need? Loosen his collar, and give him water / Give him a sip of his own whiskey |
+| `sm_moonshine_corn` The Broken Barrels | Get ready for the man with the axe | He limps, and he is carrying a heavy axe. Take the bell away before you follow him, so he does not get frightened / Leave the bell. It may ring again |
+| `sm_people_burial` The Man at His Own Funeral | Keep the sheriff busy at the gate | Ennis is sitting beside you under a veil. What do you sing at his funeral? "Shall We Gather at the River" / "Bringing In the Sheaves", because it is short |
+| `sm_bounty_dead_only` Five Thousand Dead | Stand in the soup line and listen | You both know why he asks. What do you tell the men in the line? "Don't take any work from him." / Nothing yet. He must not be warned |
+| `sm_robbery_manna` Manna | Get the second fire ready; Walk around the dance hall and count the doors | The airplane is turning. The pilot is looking for one sign that nobody else would give. Wave a bedsheet, both of you / Lie down beside the cross, and make it longer |
+| `sm_dustbowl_sins` The Book of Sins | Make a false confession of your own | They want two dollars, for a dog that never existed. Pay with two brass buttons / Pay two real dollars, so they feel safe |
+| `sm_driving_02` Three O'Clock at Crane's | Look at the map with Hattie; Hold the ladder | Two roads go north. Both of you are sure. Listen to the one with the map / Listen to the one at the wheel |
+| `sm_law_alibi` Somewhere Else at the Time | Talk to the porters while the others talk to Mr. Sprague | The porter could lose his job if Sprague hears who said that. Write it down, without his name / Write it down with his name, because Opal needs a witness |
+| `sm_driving_04` The Magpie | Only one of you can drive. Go into the crowd; Count the laps for the driver | A man in the crowd is holding out two dollars. The one who bets and the one who drives must both want it. Take the bet: two dollars on your friend / "I've seen my friend drive. Keep your money." |
+| `sm_gang_ray_suit` An Unidentified Youth | Raymond wants to see himself from behind; Sit down behind one of the policemen | Raymond wants a purple lining. Nobody would see it, unless he ran. Purple. It is his suit / Gray. He will have to run |
+| `sm_dustbowl_rain` The Rainmaker | Look into the professor's wagon; Count the balloons for the others | The professor has turned his back. The box is not locked. Open it. There is a sandwich inside / Leave it closed, and never find out |
+| `sm_people_general_delivery` General Delivery | Play a game of checkers with Slats | One cup of coffee costs a nickel. You are two. Buy three cups: one for Luther / Share one cup, so he sees you do it |
+| `sm_moonshine_jake` The Poisoned Ginger | Help the men in the camp; Ask the chemist for work, so he does not look at the others | Somebody has to tell the camp. The other one looks for the bottles. Say it loudly, to everybody at once / Say it quietly, from tent to tent, so nobody is ashamed |
+| `sm_robbery_payday` Payday, Less Deductions | While the others hold him up, search his truck | Your friend has found four boxes of cigars under the seat. The miners were paid in paper. Pass them around to the miners / Count them as wages: one cigar, one day |
+| `sm_bounty_bayou_keeps` What the Bayou Keeps | Prepare a second trail for the dogs; Push the benches against the door | The dogs have not eaten today. Nobody has told them what they are looking for. Leave your sandwiches on the second trail / Leave Mr. Tolbert's own hat there |
+| `sm_law_costs` Fourteen Dollars and Costs | You are not a prisoner. Carry water to the men, and listen | Your friend is carrying sacks on the other side of the yard. How do you tell them? Whistle twice, and point at the office / Write it on the bottom of the water bucket |
+| `sm_law_file` What They Have on You | Keep the policeman at the front door busy | The policeman has written down everything. Tomorrow it will lie in the file. Agree on the man with the wooden leg / "I was mistaken. It was only the wind." |
+
+**Medals, alone and together**
+| Medal | Alone | Together |
+|---|---|---|
+| time | possible: the road of the first answers takes 5 to 15 minutes, talk included, and talk does not count | easier: things to collect are shared |
+| unseen | as written | harder with every pair of eyes that can be noticed; so every sneak among these twenty now has a post or a distraction, except those in which one person follows somebody |
+| unhurt | as written | **harder: one scratch on anybody counts for all.** That needs code; not changed |
+| kill nobody | as written | one hothead spoils it for all, which is fair: it is the story of all |
+| aim | was impossible for whoever solved it without a shot | *Please Rob Us Quietly*, *The Broken Barrels* and *What the Bayou Keeps* now ask for "Kill nobody" instead. It stays in *The Rainmaker*, where there are balloons to shoot |
+| car | as written | the car driven last counts, also a friend's second car |
+
 ## Time and dates
 No mission, stage, checkpoint or retry touches the clock or the calendar; `freezeTime` is ignored. Days pass by playing, waiting and resting only.
 - `setup.hour`: the mission can begin within three hours either side. Otherwise the briefing names the hour, and accepting means waiting there. With others on the server all of them are asked (30 s), one no is enough. The very first scene begins at any hour.

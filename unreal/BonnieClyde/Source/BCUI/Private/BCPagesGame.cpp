@@ -1,5 +1,6 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
+#include "BCDates.h"
 #include "BCGameFramework.h"
 #include "BCTestMap.h"
 #include "Engine/Texture2D.h"
@@ -614,14 +615,6 @@ namespace
 			return State ? State->GetDateOfDay(Day) : Day;
 		}
 
-		static FString LongDate(int32 Day)
-		{
-			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
-			static const TCHAR* Days7[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
-			static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-			return FString::Printf(TEXT("%s, %s %d, %d"), Days7[static_cast<int32>(Date.GetDayOfWeek())], Months[Date.GetMonth() - 1], Date.GetDay(), Date.GetYear());
-		}
-
 		TSharedRef<SWidget> Story(const FBCUIArticle& Article, float Size)
 		{
 			const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
@@ -670,7 +663,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? LongDate(DateOf(Day)) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? BCDates::LongText(BCDates::OfDay(DateOf(Day))) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
 					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("City Edition"), EFace::Bold, 12.f) ]
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Two cents"), EFace::Text, 12.f, Ink, ETextJustify::Right) ]
 				]
@@ -1492,9 +1485,7 @@ namespace
 				Ripples->GetEpilogue(Lines);
 			}
 			const ABCGameState* State = UI()->GetPlayWorld()->GetGameState<ABCGameState>();
-			const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->GetDateDay() : 0);
-			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-			DateText = FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+			DateText = BCDates::Text(BCDates::OfDay(State ? State->GetDateDay() : 0));
 		}
 
 		virtual void Refresh(float DeltaTime) override
@@ -1556,7 +1547,7 @@ namespace
 			// The words are those of docs/HISTORY.md, section 3.
 			static const TCHAR* const Truth[] = {
 				TEXT("Bonnie Parker and Clyde Barrow were real. So were Buck and Blanche Barrow, W.D. Jones, Raymond Hamilton, Henry Methvin, Frank Hamer and the families."),
-				TEXT("Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of 23 May 1934, in which both of them died."),
+				TEXT("Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of May 23, 1934, in which both of them died."),
 				TEXT("We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there."),
 				TEXT("Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They robbed small family stores and gas stations far more often than banks."),
 				TEXT("The FBI believed that they had killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:"),

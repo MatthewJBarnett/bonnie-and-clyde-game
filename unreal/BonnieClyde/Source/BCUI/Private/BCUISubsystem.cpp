@@ -1,5 +1,6 @@
 #include "BCUISubsystem.h"
 
+#include "BCDates.h"
 #include "BCTestMap.h"
 
 #include "BCCoreTags.h"
@@ -2257,8 +2258,8 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 	if (State)
 	{
 		const FDateTime Date = State->GetDate();
-		static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-		Hud.ClockText = FString::Printf(TEXT("%d %s %d, %d:%02d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear(), Date.GetHour(), Date.GetMinute() / 5 * 5);
+		const FString TimeNow = BCDates::TimeText(Date.GetHour(), Date.GetMinute() / 5 * 5);
+		Hud.ClockText = BCDates::LongText(Date) + TEXT(", ") + TimeNow;
 		const IBCMissionsInterface* Story = IBCMissionsInterface::Get(GetPlayWorld());
 		if (const FString Note = Story && State->IsDateWaiting() ? Story->GetDateNote() : FString(); !Note.IsEmpty())
 		{
@@ -2267,9 +2268,9 @@ void UBCUISubsystem::UpdatePlaceName(float DeltaTime)
 		}
 		if (const FString Outside = Story ? Story->GetRememberedDate() : FString(); !Outside.IsEmpty())
 		{
-			Hud.ClockText = FString::Printf(TEXT("%s, %d:%02d"), *Outside, Date.GetHour(), Date.GetMinute() / 5 * 5);
+			Hud.ClockText = Outside + TEXT(", ") + TimeNow;
 		}
-		TellNewDate(State->GetDateDay(), FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth(), 1, 12) - 1], Date.GetYear()));
+		TellNewDate(State->GetDateDay(), BCDates::Text(Date));
 	}
 	if (!Map.IsValid() || !Hud.bPlaying)
 	{

@@ -1,5 +1,6 @@
 // What this machine shows and hears of missions. Everything is read from replicated state, so somebody who has just joined sees the same.
 
+#include "BCDates.h"
 #include "BCMissionsComponent.h"
 
 #include "BCEventSubsystem.h"
@@ -398,9 +399,7 @@ FString UBCMissionsComponent::DateOf(const FBCMissionDef& Def) const
 	}
 	// Side jobs can be taken long after the month they were written for, and the small game begins on 29 May 1933. One card with another date, and nobody knows when this is:
 	// so a job is dated on the day it is done. A chapter keeps the date of history.
-	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-	const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State->GetDateDay());
-	return FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+	return BCDates::Text(BCDates::OfDay(State->GetDateDay()));
 }
 
 bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUIObjective& Out) const
@@ -578,9 +577,7 @@ void UBCMissionsComponent::GetUIJournal(const APlayerController* Player, TArray<
 		Entry.Body = Def->Blurb;
 		if (bEarly)
 		{
-			const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Def->AfterDay);
-			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-			Entry.Body = FString::Printf(TEXT("Opens on %d %s %d. A hideout is a good place to wait for it."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear());
+			Entry.Body = FString::Printf(TEXT("Opens on %s. A hideout is a good place to wait for it."), *BCDates::Text(BCDates::OfDay(Def->AfterDay)));
 		}
 		else if (!Record && !bActive && Def->Setup.Hour >= 0.f)
 		{

@@ -1,6 +1,7 @@
 // What teaches the game: a line at the moment it is needed, once, and never to somebody who already does it. And the marks of friends who call for help.
 
 #include "BCDataSubsystem.h"
+#include "BCDates.h"
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCTestMap.h"
@@ -253,9 +254,7 @@ bool UBCUISubsystem::SayWhenStoryGoesOn()
 	{
 		return false;
 	}
-	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-	const FDateTime Opens = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
-	PutHint(Id, FString::Printf(TEXT("The next important day is %d %s %d. Until then you can take jobs or do whatever you want. If you don't want to wait, go to bed in a hideout and choose to stay hidden until there's news."), Opens.GetDay(), Months[Opens.GetMonth() - 1], Opens.GetYear()), 11.f);
+	PutHint(Id, FString::Printf(TEXT("The next important day is %s. Until then you can take jobs or do whatever you want. If you don't want to wait, go to bed in a hideout and choose to stay hidden until there's news."), *BCDates::Text(BCDates::OfDay(Day))), 11.f);
 	First.Rest = 20.f;
 	return true;
 }

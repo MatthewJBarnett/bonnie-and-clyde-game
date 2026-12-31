@@ -1,5 +1,6 @@
 #include "BCWorldSave.h"
 
+#include "BCDates.h"
 #include "BCOnlineSettings.h"
 
 #include "BCDataSubsystem.h"
@@ -1000,9 +1001,8 @@ FString BCSave::Describe(const UWorld* World)
 	{
 		return FString();
 	}
-	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 	const FDateTime Date = State->GetDate();
-	FString Title = FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth() - 1, 0, 11)], Date.GetYear());
+	FString Title = BCDates::LongText(Date);
 	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
 	for (const APlayerState* Player : State->PlayerArray)
 	{

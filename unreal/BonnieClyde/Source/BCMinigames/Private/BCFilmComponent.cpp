@@ -2,6 +2,7 @@
 
 #include "BCDarkroom.h"
 #include "BCDataSubsystem.h"
+#include "BCDates.h"
 #include "BCEventSubsystem.h"
 #include "BCFilmPlayerComponent.h"
 #include "BCFilmPrint.h"
@@ -70,8 +71,7 @@ namespace
 	{
 		const ABCGameState* Calendar = World ? World->GetGameState<ABCGameState>() : nullptr;
 		const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromHours(Calendar ? Calendar->GetDateHours(Hours) : Hours);
-		static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-		return FString::Printf(TEXT("%d %s %d"), Date.GetDay(), Months[FMath::Clamp(Date.GetMonth() - 1, 0, 11)], Date.GetYear());
+		return BCDates::Text(Date);
 	}
 }
 

@@ -238,7 +238,7 @@ FString UBCUISettings::Describe(const FBCSettingDef& Def) const
 	{
 		return TEXT("Off");
 	}
-	return FString::Printf(TEXT("%d%s"), FMath::RoundToInt32(Value), FName(Def.Key) == FName(TEXT("camera.fov")) ? TEXT("\u00b0") : TEXT(" %"));
+	return FString::Printf(TEXT("%d%s"), FMath::RoundToInt32(Value), FName(Def.Key) == FName(TEXT("camera.fov")) ? TEXT("\u00b0") : TEXT("%"));
 }
 
 void UBCUISettings::ResetTab(const FString& Tab)

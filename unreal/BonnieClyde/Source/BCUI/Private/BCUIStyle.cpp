@@ -237,7 +237,7 @@ float FBCPainter::Text(const FString& Words, FVector2f Position, const FSlateFon
 	if (bShadow)
 	{
 		// An even dark edge keeps cream letters readable on snow and against a white evening sky. In one go: letters over their own shadow look grey as soon as they are a little transparent.
-		Edged.OutlineSettings = FFontOutlineSettings(Font.Size < 17.f ? 1 : 2, Tint(FLinearColor(0.f, 0.f, 0.f, 0.95f * Colour.A)));
+		Edged.OutlineSettings = FFontOutlineSettings(2, Tint(FLinearColor(0.f, 0.f, 0.f, Colour.A)));
 	}
 	FSlateDrawElement::MakeText(Out, Layer++, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Position)), Words, Edged, ESlateDrawEffect::None, Tint(Colour));
 	return Size.X;

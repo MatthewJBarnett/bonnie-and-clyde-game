@@ -2,7 +2,7 @@
 import {stories} from './_kit.js';
 export default stories(`
 == plai_bank bank_robbery plainsman
-{place} ROBBED OF {amount}
+BANK LOSES {amount} IN ROBBERY
 Robbers took {amount} from the {place} on {day}. The bank asked your editor to write how sad this is. The same bank has taken eleven farms in this county since January, and your editor wrote about that too.
 
 == plai_bank_boise bank_robbery plainsman town:boise_city
@@ -42,7 +42,7 @@ BANKER SAYS THAT HE WAS THREATENED
 A banker at {town} says that somebody threatened him on {day}. He has asked the sheriff for protection. Several farmers told your editor that the banker had threatened them first, with a letter that gave them thirty days to leave.
 
 == plai_arrest arrest plainsman known:true
-{o} ARRESTED
+{o} CAUGHT; ELEVEN FAMILIES LOSE FARMS
 {o} is in jail. Your editor is glad that the shooting is over. In the same week eleven families lost their farms and left this county, and no other newspaper wrote about them.
 
 == plai_shut place_shut plainsman
@@ -78,7 +78,7 @@ When the bank bell rang on {day}, nineteen men of Gibsland ran out with their gu
 {victim} has received {amount} from somebody who did not leave a name. {victim} thanks the giver with all of us. The money will be used for the doctor and for shoes.
 
 == mess_assault assault messenger
-MAN BEATEN AT {town}
+DOCTOR TREATS BEATEN MAN AT {town}
 A man was beaten at {town} on {day}. The doctor says that he must rest for a week. If you know who did it, please speak to the sheriff.
 
 == mess_shut place_shut messenger
@@ -90,7 +90,7 @@ ONE OF THE OUTLAWS IS DEAD
 We hear that one of the outlaws has died. We did not know him. We prayed for his mother in church on Sunday.
 
 == mess_murder murder messenger
-{victim} KILLED
+FUNERAL OF {victim} ON SATURDAY
 {victim} was killed on {day} at {town}. The funeral is on Saturday, and there will be dinner at the church afterward. The family has asked us not to speak of revenge.
 
 == mess_officer officer_killed messenger

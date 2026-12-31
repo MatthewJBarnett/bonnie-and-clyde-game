@@ -331,7 +331,7 @@ const costs={
      > as: smith
    Mr. Smith, picker: Since March. Every time I finish my forty days, they arrest me again at the gate.`}),
   st('collect','Bring the last three sacks to the scale beside Tibbs\'s office, and keep out of the guards\' sight',{keys:['ls_a','ls_b','ls_c'],checkpoint:true,music:'tension',spawn:[thing('ls_a',open('cotton_gin',20,14),'Full sack','cotton_bale'),thing('ls_b',open('cotton_gin',16,-2),'Full sack','cotton_bale'),thing('ls_c',open('cotton_gin',8,-8,{layer:'back'}),'Full sack','cotton_bale')],say:`bonnie: I'm here, by the scale. The guards think I've come to collect you.
-     > st_clair: I'm here, by the scale. The guards think I've come to collect you. You owe me nine dollars, and I'll want it back.
+     > st_clair: I'm here, by the scale. The guards think I've come to collect you. You owe me the money I paid for you, and I'll want it back.
      > any
      > as: widow
      > if party 2
@@ -654,7 +654,7 @@ const penny={
    ['robbery','"It\'s not charity, Mr. Nygaard. The town is robbing the bank, and you\'re helping."','robbery',{sympathy:3}],
    ['stove','"Then it\'s a loan. You can pay your neighbors back, with interest."','robbery',{sympathy:3,flags:{law_lindqvist_owes:true}}]]),
   label('robbery'),
-  talk('lindqvist',`lindqvist: You're right. The bank took my savings when it closed, and it never paid me back. I withdraw my bid.
+  talk('lindqvist',`lindqvist: You're right. I'd sooner owe my neighbors than the bank. I withdraw my bid.
    hattie_yoder: Thank you, Anders. Two cents for the cows. Three cents for the tractor, and one cent for the stove.
    clem_yoder: And four cents for the house and the land. That makes eleven cents for everything.
    stroud: This is a conspiracy! I'm stopping this sale! Deputies, clear the street!`,{checkpoint:true}),
@@ -707,7 +707,7 @@ const penny={
  rewards:{money:.11,sympathy:9,fame:4,items:{canned_beans:2,wedding_ring:1},unlock:{flags:{law_penny_done:true}}},
  medals:[medal('noon','Finish in under 15 minutes','time<900'),medal('rope','Kill nobody','noKills'),medal('hat','Take no damage','noDamage')],
  news:{headline:'FARM BRINGS ELEVEN CENTS AT SHERIFF\'S SALE',body:'A quarter section, with house, tractor and cows, was sold in Boise City for eleven cents. Nobody in the crowd would bid higher. A professional bidder expected from Amarillo did not arrive in time.'},
- epilogue:'The neighbors gave Anders Nygaard the bill of sale. The bank held no more farm sales in Boise City that year.'};
+ epilogue:'The neighbors gave Anders Nygaard the bill of sale. The rope stayed on the lamp post outside the bank until summer.'};
 
 // 5. The police have turned the Joplin hideout into a ten-cent museum. One of the visitors is a widow.
 const dime={
@@ -776,7 +776,7 @@ const dime={
    bonnie: Yes. Sit down, Deputy. Chief Maddox is on his way, and you're going to show him what you've done here.`}),
   st('wait','Wait for Chief Maddox',{seconds:18,spawn:[who('orrin_maddox','Chief Orrin Maddox','deputy',front('joplin_hideout',2,4),{faction:'police'})],say:`stubbs_night: Please let me go. I'll give you half the ticket money.
    bonnie: No. Two men were killed here. One of them has a widow, and you sold her a ticket.`}),
-  ...recall('maddox','gang_maddox_square','orrin_maddox',`orrin_maddox: Buck Barrow did me a favor once, and I've paid him back for it. I don't owe you anything now. I came because of what you told me on the telephone.`,`orrin_maddox: I should arrest you. But you told me on the telephone what Crouch is doing here, and I want to see it first.`),
+  ...recall('maddox','gang_maddox_square','orrin_maddox',`orrin_maddox: Buck Barrow brought my stolen car back to me once, and I haven't forgotten it. But that isn't why I came. I came because of what you told me on the telephone.`,`orrin_maddox: I should arrest you. But you told me on the telephone what Crouch is doing here, and I want to see it first.`),
   talk('orrin_maddox',`orrin_maddox: Two of my men died in that driveway, Wendell. I helped carry Wiley Dunmore's coffin, and you're selling his hat.
    stubbs_night: People want to see it, Chief! It's history!
    orrin_maddox: Take off your badge and give it to me. You're fired, and I'm charging you with theft.
@@ -1050,7 +1050,7 @@ const picture={
  rewards:{money:110,sympathy:3,fame:8,items:{camera_film:2},unlock:{flags:{law_picture_done:true}}},
  medals:[medal('cut','Finish in under 15 minutes','time<900'),medal('stunt','Keep the car above 70%','vehicleHealth>70'),medal('extras','Kill nobody','noKills')],
  news:{headline:'"CAPTURE" A RIOT OF LAUGHTER AT THE PALACE',body:'A serious motion picture about the end of the Barrow gang had its first and last showing on Friday. Captain Roy Teller, who plays himself, forgets his lines several times, and the audience laughed until the end.'},
- epilogue:'Miss Dolores Day played nine more gun molls. She never found out that she had met the real Bonnie Parker.'};
+ epilogue:'Miss Dolores Day played nine more gun molls. The picture of the Barrow gang was never shown again.'};
 
 // 8. Three friends, three different stories, and one of them reaches the police.
 const stories={
@@ -1171,7 +1171,7 @@ const stories={
      > any`,{music:'tension'}),
   label('clue'),
   talk(null,`clyde: So Peck told the police all three stories. And he goes to your mother's house every week, so he could have heard about Sowers there.
-     > buck: So Peck told the police all three stories. He's come to our house for dimes since I was nine. He goes to Mrs. Parker's house too, so he could have heard about Sowers there.
+     > buck: So Peck told the police all three stories. He's come to our house for dimes for years. He goes to Mrs. Parker's house too, so he could have heard about Sowers there.
      > any: So Peck told the police all three stories. And he goes to Mrs. Parker's house every week, so he could have heard about Sowers there.
      > clyde: So Peck told the police all three stories. And he goes to your mother's house every week, so he could have heard about Sowers there.
      > if party 2
@@ -1424,8 +1424,8 @@ const badge={
   label('done')],
  rewards:{money:40,sympathy:8,fame:4,items:{pie:2,apple:4},unlock:{flags:{law_badge_done:true}}},
  medals:[medal('peace','Kill nobody','noKills'),medal('limit','Finish in under 15 minutes','time<900'),medal('star','Take no damage','noDamage')],
- news:{headline:'GIBSLAND CASHIER HELD, PORTER CLEARED',body:'Nine hundred dollars missing from the Bienville Parish Bank was recovered from a lunch pail when his car was stopped on Friday night. Deputy Hoyt Landry is also under arrest. Sheriff Kern did not name the officer who stopped the car.'},
- epilogue:'Calvin Reese left Gibsland that spring. Before he went, he shook hands with Sheriff Kern.'};
+ news:{headline:'GIBSLAND CASHIER HELD, PORTER CLEARED',body:'Nine hundred dollars missing from the Bienville Parish Bank was found in the lunch pail of the cashier, Ellis Wynn, when his car was stopped on the road at night. Deputy Hoyt Landry is also under arrest. Sheriff Kern did not name the officer who stopped the car.'},
+ epilogue:'The bank offered Calvin Reese his job back. He did not take it.'};
 
 // 10. Somebody on Nell Ortega's telephone line said thank you.
 const line={
@@ -1574,7 +1574,7 @@ const line={
   label('done')],
  rewards:{money:60,sympathy:6,fame:4,items:{red_beans:2,wire_cutters:1},unlock:{flags:{law_line_done:true}}},
  medals:[medal('pencil','Finish without being detected','stealth'),medal('twenty','Finish in under 15 minutes','time<900'),medal('pot','Take no damage','noDamage')],
- news:{headline:'BARROW GANG IN NEBRASKA, POLICE LEARN',body:'Police say they have reliable information that Clyde Barrow and Bonnie Parker have left Texas for Nebraska. A spokesman would not say where the information came from.'},
+ news:{headline:'POLICE WAIT FOR BARROW AND PARKER IN VAIN',body:'Police raided a place near Dallas at eight in the evening, because they had been told that Clyde Barrow and Bonnie Parker would be there. Neither was caught. A spokesman would not say where the information came from.'},
  epilogue:'The police kept eight hundred pages of calls between Cumie Barrow and Emma Parker. Most of them are about whether their children have enough to eat.'};
 
 // 11. Hamer has a map. He has left the door on the latch.

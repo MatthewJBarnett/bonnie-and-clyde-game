@@ -123,9 +123,9 @@ mission(C,'st_31_trails_end','The Last Page','6 May 1934','st_30_mud',{
    tully: That's Raymond.`)],['st_ray_let_go',talk(`tully: And they've caught Raymond Hamilton. The newspaper asked him about you, Clyde.
    clyde: What did he say?
    tully: That you always keep your promises.`)]]),
-  st('photograph',{at:R('west_dallas_church',0,4),objective:'Climb the church tower, and count the police cars that are watching your families'}),
   talk(`tully: If you want to see your mothers, wait for them at Sharecropper Row.
     tully: Nell will bring them out in her laundry van at five o'clock. The policemen know that van, and they never search it.`),
+  st('photograph',{at:R('west_dallas_church',0,4),objective:'Climb the church tower, and count the police cars that are watching your families'}),
   talk(`clyde: I can see four police cars on your mother's street, and three on my mother's street. There are none on the road along the river.
    bonnie: Then we can take the river road.
    clyde: That's what worries me. Why is nobody watching it?`),

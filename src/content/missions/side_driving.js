@@ -293,7 +293,7 @@ clyde: They want that money back. Hold on, I'm going to go faster.
   label('done')],
  rewards:{money:35,fame:3,items:{road_map:1},opinions:{wes_tolliver:15,hattie_yoder:10},unlock:{flags:{dr_flare_path_done:true,dr_airfield_lamps:true}}},
  medals:[{id:'time',text:'Finish in under 10 minutes',test:'time<600'},{id:'clean',text:'Nobody killed',test:'noKills'},{id:'whole',text:'Not hit once',test:'noDamage'}],
- news:{headline:'PILOT LANDS BY LIGHT OF KEROSENE',body:"W. Tolliver, a crop-duster, landed his airplane at Enid after dark by the light of three oil pots and a motor car. He says that he will buy proper lamps for the field."},
+ news:{headline:'PILOT COMES DOWN IN THE DARK AT ENID',body:"W. Tolliver, a crop-duster, came down at Enid after dark with an empty fuel tank. He was not badly hurt. He says that he will buy proper lamps for the field."},
  epilogue:'The three oil pots are still on the airfield. Somebody fills them every evening, so that Wes can find his way down.'};
 
 const TRACK=[at('kansas_racetrack',90,0),at('kansas_racetrack',58,-48),at('kansas_racetrack',-58,-48),at('kansas_racetrack',-90,0),at('kansas_racetrack',-58,48),at('kansas_racetrack',58,48)];
@@ -712,8 +712,8 @@ maddox: Stand still, son. You're under arrest.`),spawn:[res('maddox','deputy','C
   label('done')],
  rewards:{money:50,fame:4,items:{brooch:1},opinions:{ruby_lamar:-4},places:{joplin_jeweler:{guarded:true}},unlock:{flags:{dr_courtesy_done:true}}},
  medals:[{id:'wheel',text:'Keep the getaway car in good shape',test:'vehicleHealth>60'},{id:'clean',text:"Nobody killed",test:'noKills'},{id:'time',text:'Under 9 minutes',test:'time<540'}],
- news:{headline:'JEWEL THIEVES IN FEED SACKS ELUDE JOPLIN POLICE',body:"Chief O. Maddox says that the men who robbed Neosho Milling Jewelers wore feed sacks and were very polite. Mr. S. Clore, the owner, says that he has lost four thousand dollars' worth of jewels."},
- epilogue:'The insurance company paid Mr. Clore in full. He has replaced the revolving door with an ordinary one.'};
+ news:{headline:'THIEVES IN FEED SACKS ROB JOPLIN JEWELER',body:"Chief O. Maddox says that the men who robbed Neosho Milling Jewelers wore feed sacks and were very polite. Mr. S. Clore, the owner, says that he has lost four thousand dollars' worth of jewels."},
+ epilogue:'Mr. Clore has replaced the revolving door of his shop with an ordinary one.'};
 
 const m10={id:'sm_driving_10',title:'What Lou Sells',kind:'side',theme:'driving',date:'November 1933',
  giver:{name:'Mags "Magpie" Holloway',preset:'woman_town',location:'kilgore_saloon',resident:'mags_holloway'},requires:{missions:['sm_driving_04'],afterDay:610,heatMax:2},
@@ -753,7 +753,7 @@ clyde: She's trying to get away. Hold on, I'm going faster.
   {type:'dialogue',with:'lou',checkpoint:true,lines:[
    ['lou',"All right, I've stopped! You're a good driver. Are you really from Mags?",{any:true}],
    ['bonnie',"Yes. There's a police roadblock at the bottom of this hill. They're waiting for this blue Ford, because Mr. Sayles told them that you were coming.",{any:true}],
-   ['lou',"Everett Sayles wouldn't do that to me! He's always so friendly. He gave me a turkey for Thanksgiving."],['clyde',"He's done it to two other drivers already. They're both in jail.",{any:true,floyd:"A banker was that friendly to my neighbours once, and then he took their farm. Sayles has done this to two other drivers already. They're both in jail."}],['lou','He told me that they\'d been careless. He told me to say that I sold brushes, too. I believed everything he said.']]},
+   ['lou',"Everett Sayles wouldn't do that to me! He's always so friendly. He gave me a turkey last Thanksgiving."],['clyde',"He's done it to two other drivers already. They're both in jail.",{any:true,floyd:"A banker was that friendly to my neighbours once, and then he took their farm. Sayles has done this to two other drivers already. They're both in jail."}],['lou','He told me that they\'d been careless. He told me to say that I sold brushes, too. I believed everything he said.']]},
   {type:'choice',prompt:"The police are looking for the blue Ford. Sayles thinks that Lou will be arrested in it.",checkpoint:true,options:[
    {id:'gift',text:"Leave the blue Ford in Sayles' own garage, and tell the police that it is there",goto:'gift',effects:{flags:{dr_sayles_caught:true},sympathy:5}},
    {id:'list',text:"Make Sayles pay you $350 and take Lou's name off his list",goto:'list',effects:{flags:{dr_sayles_squeezed:true},money:350,sympathy:-3}}]},
@@ -811,7 +811,7 @@ lou: I'll take the train.`),onDone:{flags:{dr_drivers_freed:true},sympathy:4}},
  rewards:{money:60,fame:5,items:{camera_film:1,spare_plates:2},opinions:{remy_thibodeaux:8},places:{commerce_garage:{guarded:true}},unlock:{flags:{dr_lou_home:true}}},
  medals:[{id:'clean',text:'Nobody killed',test:'noKills'},{id:'car',text:'Keep the car in good shape',test:'vehicleHealth>65'},{id:'time',text:'Under 14 minutes',test:'time<840'}],
  news:{headline:'POLICE SEEK OWNERS OF SIX MOTOR CARS',body:'The police have found six stolen automobiles between the Red River and Joplin. All of them had been repainted and given new plates. The owners are asked to come forward.'},
- epilogue:'Lou Holloway found an honest job after that. She drives a delivery truck in Kilgore.'};
+ epilogue:'Lou Holloway took a job selling brushes after that. She gave it up after four days.'};
 
 const m11={id:'sm_driving_11',title:'The Dawn Run',kind:'side',theme:'driving',date:'April 1934',
  giver:{name:'Mags "Magpie" Holloway',preset:'woman_town',location:'white_rock',resident:'mags_holloway'},requires:{missions:['sm_driving_04','sm_driving_10'],afterDay:770,heatMax:2},

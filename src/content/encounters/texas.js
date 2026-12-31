@@ -139,7 +139,7 @@ enc('two_cents','Two Empty Bottles',W('town',TX,{near:['grapevine_store'],hours:
  go('abner','Talk to Abner Hobbs, who is holding two empty bottles',{onFoot:true}),
  say('abner: I want to tell you about these two bottles.','abner: Two young motorcycle policemen came in on Easter Sunday. One bought a grape soda and the other an orange. It was the younger one\'s first day on patrol.','abner: He said he\'d bring the bottles back for the deposit. An hour later they were both shot dead on the road.'),
  ...fork('He has recognized you, and he sets the bottles down in front of you.',
-  ['say','Say that you are sorry',{opinion:{abner_hobbs:4},sympathy:1},[say('abner: Tell that to their families. The younger one was going to be married this month.','abner: I found the bottles beside the road, and I\'m keeping them here. I don\'t want people to forget those two.')]],
+  ['say','Say that you are sorry',{opinion:{abner_hobbs:4},sympathy:1},[say('abner: Tell that to their families. The younger one was going to be married in April.','abner: I found the bottles beside the road, and I\'m keeping them here. I don\'t want people to forget those two.')]],
   ['two','Pay the two cents deposit',{money:-0.02},[say('abner: No. I don\'t want your money.','abner: You can\'t pay for them. Please leave my store.')]],
   ['go','Go',{},[say('abner: You were on that road, weren\'t you? Don\'t come back here.')]])],{weight:8,once:true,requires:{afterDay:day(1934,4,3)}}),
 ];

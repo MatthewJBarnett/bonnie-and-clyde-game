@@ -565,7 +565,7 @@ export default withCrew([
   {type:'dialogue',with:'greer',onDone:{opinions:{eli_greer:12}},lines:[['greer','Thank you. I\'ll give everybody their money back, and I\'ll buy a new stove for the woman who sold hers.'],['bonnie',"Your name was in that book too, Pastor. We didn't read what it said.",{any:true}],['greer','Thank you. I\'ll tell you myself. I stole a peach when I was nine years old.']]}],
  rewards:{money:45,sympathy:6,fame:1,items:{camera_film:1},unlock:{flags:{dust_sins_done:true}}},
  medals:[{id:'under_canvas',text:'Never be seen',test:'stealth'},{id:'turn_the_cheek',text:'Harm nobody',test:'noKills'},{id:'short_sermon',text:'Finish in under 16 minutes',test:'time<960'}],
- news:{headline:'ORGANIST WAS NEVER DEAF',body:'Miss Vesper Tull, who was thought to be deaf for nineteen years, admitted at the Fairweather tent meeting on Friday that she can hear. She had been writing letters to people who confessed there, and asking them for money. The Reverend Fairweather says that he will pay it back.'}},
+ news:{headline:'DEAF ORGANIST CAN HEAR',body:'Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting on Friday. Several people in the tent say that she can hear. The Reverend Fairweather did not wish to talk about it.'}},
 
 //----------------------------------------------------------------- 10 ---
 {id:'sm_dustbowl_scarecrow',title:'The Scarecrows of Sharecropper Row',kind:'side',theme:'dustbowl',date:'September 1933. Sharecropper Row',

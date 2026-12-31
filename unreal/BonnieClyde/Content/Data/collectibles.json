@@ -247,7 +247,7 @@
   "id": "col_clippings_17",
   "set": "clippings",
   "title": "17. Moffet Street",
-  "text": "JOPLIN MORNING LEDGER, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there was able to give them back to him. They had never expected to see each other again.\"",
+  "text": "JOPLIN MORNING LEDGER, page 5:\n\"On Wednesday a stranger walked into the porch rail of No. 40 Moffet Street, and then into the door. He had lost his spectacles. A lady who lives there had found them on a train last year, and she gave them back to him.\"",
   "at": {
    "loc": "joplin",
    "dx": 26,
@@ -1042,7 +1042,7 @@
   "id": "col_plates_10",
   "set": "plates",
   "title": "10. Texas, 1924",
-  "text": "The plate is nailed over a horse's stall. Somebody has burned these words into the board:\n\"I bought this Ford because my son had always wanted one. He was killed in the war. I drove it once around the ranch. It is a good car. H.D.\"",
+  "text": "The plate is nailed over a horse's stall. Somebody has burned these words into the board:\n\"My son always wanted one of these, so I bought it for him. I drove it once around the ranch. I like horses better, but it is a good car. H.D.\"",
   "at": {
    "loc": "cattle_ranch",
    "dx": -22,
@@ -1203,7 +1203,7 @@
   "id": "col_poems_01",
   "set": "poems",
   "title": "1. Counter Girl",
-  "text": "I know you by your coffee, sir,\nAnd you by what you leave,\nAnd you by how you slip your ring\nInside your turned-up sleeve.\nI know who's broke, I know who's through,\nI know who's only shy,\nAnd not a one of you knows me.\nYou only know the pie.\n\nOn the front of the slip: 1 coffee, 1 coffee, 1 coffee, 1 pie.\nIn pencil, another hand: She had no money for the sweeping so she paid me in these. Twenty. I said it was too much. J.R.",
+  "text": "I know you by your coffee, sir,\nAnd you by what you leave,\nAnd you by how you slip your ring\nInside your turned-up sleeve.\nI know who's broke, I know who's through,\nI know who's only shy,\nAnd not a one of you knows me.\nYou only know the pie.\n\nOn the front of the slip: 1 coffee, 1 coffee, 1 coffee, 1 pie.\nIn pencil, another hand: I swept the floor at the cafe one night. She had no money to pay me, so she gave me these twenty poems. I leave one wherever I have slept well. J.R.",
   "at": {
    "loc": "dallas_cafe",
    "dx": 1.2,
@@ -1221,7 +1221,7 @@
   "id": "col_poems_02",
   "set": "poems",
   "title": "2. Cement City",
-  "text": "Our street is white at midsummer\nAnd nobody has sung.\nIt settles on the washing,\nAnd it settles on the tongue.\nThe men come home like snowmen\nWith their eyes rubbed in with coal.\nI'd like to see one footprint\nGoing out, and not a hole.\n\nOn the front of the slip: 2 eggs. \"Look as if you mean it\" (that is what he said).\nIn pencil, another hand: Slept warm on top of the kiln house. You can see her street from here. J.R.",
+  "text": "The cement dust covers all our street\nThe way that snow would do.\nIt settles on the washing,\nAnd it settles on us too.\nThe men come home like snowmen\nWith their eyes rubbed in with coal.\nI'd like to walk right out of here.\nI'd like it, on the whole.\n\nOn the front of the slip: 2 eggs, for the foreman of the cement works.\nIn pencil, another hand: I slept on top of the kiln house, where it is warm. You can see her street from here. J.R.",
   "at": {
    "loc": "cement_works",
    "dx": 0,
@@ -1236,7 +1236,7 @@
   "id": "col_poems_03",
   "set": "poems",
   "title": "3. To a Husband, Care of the State",
-  "text": "You left your razor and your name.\nI've put them both away.\nThe one will do for pencils, dear.\nThe other's had its day.\nI don't say I was never kissed,\nI only say it's true\nA lady ought to be more missed\nThan I am missing you.\n\nOn the front of the slip: 1 blue plate, no gravy, \"he will know if there is gravy\".\nIn pencil, another hand: Dry in the pipe, and quiet, once the dogs went in. J.R.",
+  "text": "You left your razor and your name.\nI've put them both away.\nThe one will do for pencils, dear.\nThe other's had its day.\nI don't say I was never kissed,\nI only say it's true\nA lady ought to be more missed\nThan I am missing you.\n\nOn the front of the slip: 1 blue plate, no gravy.\nIn pencil, another hand: I slept in this pipe. It was dry, and quiet after the prison dogs went in. J.R.",
   "at": {
    "loc": "eastham_culvert",
    "dx": 12,
@@ -1250,7 +1250,7 @@
   "id": "col_poems_04",
   "set": "poems",
   "title": "4. Picture House",
-  "text": "The lady on the screen has cried\nAnd not undone her curl.\nI cried on Swiss Avenue, outside,\nLike any other girl.\nNobody dimmed the lights for it\nAnd no one held my hand,\nAnd when I'd done I blew my nose.\nThere wasn't any band.\n\nOn the front of the slip: 2 cherry colas, 1 with 2 straws.\nIn pencil, another hand: On this roof you hear the pictures talking under you but not what they say. Slept fine. J.R.",
+  "text": "The lady on the screen has cried\nAnd not undone her curl.\nI cried on Swiss Avenue, outside,\nLike any other girl.\nNobody dimmed the lights for it\nAnd no one held my hand,\nAnd when I'd done I blew my nose.\nThere wasn't any band.\n\nOn the front of the slip: 2 cherry colas, 1 with 2 straws.\nIn pencil, another hand: From this roof you can hear the actors talking in the movie below. I slept well. J.R.",
   "at": {
    "loc": "dallas_theatre",
    "dx": 0,
@@ -1268,7 +1268,7 @@
   "id": "col_poems_05",
   "set": "poems",
   "title": "5. Spelling Prize",
-  "text": "They gave me a certificate.\nI stood up on a chair.\nI'd spelled them \"ostentatious\"\nAnd I'd ribbons in my hair.\nI've never had to spell it since.\nI've had to spell \"The check\".\nI keep it like a string of pearls\nWith nowhere for a neck.\n\nOn the front of the slip: 1 oatmeal. Left the raisins in a row.\nIn pencil, another hand: Back of the river road. A lady had left a light on, for somebody else, but I had the use of it. J.R.",
+  "text": "They gave me a certificate.\nI stood up on a chair.\nI'd spelled them \"ostentatious\"\nAnd I'd ribbons in my hair.\nI've never had to spell it since.\nI've had to spell \"The check\".\nI keep it like a string of pearls\nWith nowhere for a neck.\n\nOn the front of the slip: 1 oatmeal. Left the raisins in a row.\nIn pencil, another hand: I slept by the river road. A lady left a lamp in her window for somebody who had not come home, and I was glad of the light. J.R.",
   "at": {
    "x": -877,
    "z": 708
@@ -1281,7 +1281,7 @@
   "id": "col_poems_06",
   "set": "poems",
   "title": "6. Things I Would Like",
-  "text": "A hat I can't afford. A dog\nOf no especial kind.\nA road that goes on being a road.\nA man who'll change his mind.\nA bed with four good legs to it.\nA town where I'm not known.\nTo be looked at by everyone\nAnd also left alone.\n\nOn the front of the slip: Party of 6. Lemonade. They all wanted different ice.\nIn pencil, another hand: Slept in a rowing boat. The old fellow saw me and went and got a blanket and pretended it was for the boat. J.R.",
+  "text": "A hat I can't afford. A dog\nOf no especial kind.\nA road that goes on being a road.\nA man who'll change his mind.\nA bed with four good legs to it.\nA town where I'm not known.\nTo be looked at by everyone\nAnd also left alone.\n\nOn the front of the slip: Party of 6. Lemonade. They all wanted different ice.\nIn pencil, another hand: I slept in a rowing boat. The old man who owns it saw me and brought me a blanket. J.R.",
   "at": {
    "loc": "white_rock",
    "dx": -2.1,
@@ -1296,7 +1296,7 @@
   "id": "col_poems_07",
   "set": "poems",
   "title": "7. Four in the Morning",
-  "text": "There's no one up but me and God,\nAnd God is on the late shift too.\nHe wipes the counter of the dark\nAnd hums a little, as you do.\nI wonder does He think at four\nWhat I think, when the street is black:\nThat somebody will try the door,\nAnd look in once, and not come back.\n\nOn the front of the slip: 1 tomato soup. It was for a man with a toothache.\nIn pencil, another hand: Under the egg stall. The lady gave me two that were cracked. She cracked them. J.R.",
+  "text": "There's no one up but me and God,\nAnd God is on the late shift too.\nHe wipes the counter of the dark\nAnd hums a little, as you do.\nI wonder does He think at four\nWhat I think, when the street is black:\nThat somebody will try the door,\nAnd look in once, and not come back.\n\nOn the front of the slip: 1 tomato soup. It was for a man with a toothache.\nIn pencil, another hand: I slept under the egg stall. The lady gave me two eggs and said that they were cracked, but she had cracked them herself. J.R.",
   "at": {
    "loc": "dallas_market",
    "dx": -19,
@@ -1313,7 +1313,7 @@
   "id": "col_poems_08",
   "set": "poems",
   "title": "8. Boxcar",
-  "text": "The rich man takes the Pullman car\nAnd watches Texas through a pane.\nThe poor man has a better view:\nHe has the door. He has the rain.\nAnd if they get to Kansas both,\nThe rich man, stepping down, will find\nHe's in the place he meant to be.\nPoor soul. I hope he doesn't mind.\n\nOn the front of the slip: 1 heel of bread. No charge. Do not tell Marco.\nIn pencil, another hand: This one she made up for me, while I had my hat off. I read it out loud to eleven men on a grain door. J.R.",
+  "text": "The rich man takes the Pullman car\nAnd watches Texas through a pane.\nThe poor man has a better view:\nHe has the door. He has the rain.\nAnd if they get to Kansas both,\nThe rich man, stepping down, will find\nHe's in the place he meant to be.\nPoor soul. I hope he doesn't mind.\n\nOn the front of the slip: 1 piece of bread. No charge. Do not tell Marco.\nIn pencil, another hand: She wrote this one for me, because I told her about riding the freight trains. I read it out loud to eleven men in a boxcar. J.R.",
   "at": {
    "loc": "kansas_grain",
    "dx": 20,
@@ -1327,7 +1327,7 @@
   "id": "col_poems_09",
   "set": "poems",
   "title": "9. Mama Sewing",
-  "text": "She sews as if the light were cash\nAnd she had just enough to spend.\nShe'll sew me into something yet.\nShe bites the thread off at the end.\nI said, \"You'll ruin both your eyes.\"\nShe said, \"I've had the use of two.\"\nShe's never asked me where I go.\nShe only lets the hem down, too.\n\nOn the front of the slip: 1 cup tea, weak, for a lady who only wanted to sit down.\nIn pencil, another hand: This was meant to go home. I think it did not get there on account of pride. I have put it as near as I dared. J.R.",
+  "text": "She sews as if the light were cash\nAnd she had just enough to spend.\nShe'll sew me into something yet.\nShe bites the thread off at the end.\nI said, \"You'll ruin both your eyes.\"\nShe said, \"I've had the use of two.\"\nShe's never asked me where I go.\nShe only lets the hem down, too.\n\nOn the front of the slip: 1 cup tea, weak, for a lady who only wanted to sit down.\nIn pencil, another hand: I think that she wrote this for her mother and was too proud to show it to her. So I have left it as near her mother's house as I dared. J.R.",
   "at": {
    "loc": "parker_house",
    "dx": 2.7,
@@ -1345,7 +1345,7 @@
   "id": "col_poems_10",
   "set": "poems",
   "title": "10. Fast",
-  "text": "Slow is for Sunday, slow is for sin,\nSlow is for soup and for letting out seams.\nGive me the kind that takes corners in,\nGive me the wind with its hands full of screams.\nI've been stood still since I was fifteen\nWith a pot in my hand and a pad on my knee.\nSomebody start up that lovely machine.\nI don't care who's driving. As long as it's me.\n\nOn the front of the slip: 1 burger, wrapped. Engine running.\nIn pencil, another hand: Left it where there are motors. They have a turret next door but I did not like to ask. J.R.",
+  "text": "Slow is for Sunday, slow is for sin,\nSlow is for soup and for letting out seams.\nGive me the kind that takes corners in,\nGive me the wind with its hands full of screams.\nI've been stood still since I was fifteen\nWith a pot in my hand and a pad on my knee.\nSomebody start up that lovely machine.\nI don't care who's driving. As long as it's me.\n\nOn the front of the slip: 1 burger, wrapped. Engine running.\nIn pencil, another hand: I left this one here because of all the fast cars. J.R.",
   "at": {
    "loc": "red_crown",
    "dx": 20,
@@ -1359,7 +1359,7 @@
   "id": "col_poems_11",
   "set": "poems",
   "title": "11. The Dress in Titche's Window",
-  "text": "It's blue. I've been to see it twice.\nIt stands there with no head at all\nAnd looks a good deal more like me\nThan I look, leaning on the wall.\nI asked the girl what it was for.\nShe said, \"For evening.\" \"What, each one?\"\nI've evenings by the dozen, miss.\nI've not one thing to put them on.\n\nOn the front of the slip: 1 lettuce sandwich, hold everything.\nIn pencil, another hand: The old Swede let me sleep by the steam press. He read this and turned the dress round to face the wall. J.R.",
+  "text": "It's blue. I've been to see it twice.\nIt stands there with no head at all\nAnd looks a good deal more like me\nThan I look, leaning on the wall.\nI asked the girl what it was for.\nShe said, \"For evening.\" \"What, each one?\"\nI've evenings by the dozen, miss.\nI've not one thing to put them on.\n\nOn the front of the slip: 1 lettuce sandwich.\nIn pencil, another hand: The old Swedish tailor let me sleep by the steam press. When he had read this, he put the dress away for her. J.R.",
   "at": {
    "loc": "dallas_tailor",
    "dx": -2.9,
@@ -1377,7 +1377,7 @@
   "id": "col_poems_12",
   "set": "poems",
   "title": "12. Tip",
-  "text": "He had the steak, he had the pie,\nHe had a word about my knees.\nHe had the paper, and a light,\nAnd had his hat brought, if I please.\nHe left a dime beneath the plate\nTo show me I was understood.\nI've put it here inside the verse.\nIt's bent. The poem's worth more. Good.\n\nOn the front of the slip: Steak. The large. Pie. A second pie. Cigar.\nIn pencil, another hand: There was no dime in it when I got it. She said she had thrown it after him, and hit him. J.R.",
+  "text": "He had the steak, he had the pie,\nHe had a word about my knees.\nHe had the paper, and a light,\nAnd had his hat brought, if I please.\nHe left a dime beneath the plate\nTo show me I was understood.\nI've put it here inside the verse.\nIt's bent. The poem's worth more. Good.\n\nOn the front of the slip: Steak. The large. Pie. A second pie. Cigar.\nIn pencil, another hand: I asked her what happened to the dime. She said that she threw it after the man and hit him. J.R.",
   "at": {
    "loc": "huntsville_diner",
    "dx": -4.8,
@@ -1392,7 +1392,7 @@
   "id": "col_poems_13",
   "set": "poems",
   "title": "13. Grace, Before Beans",
-  "text": "For beans, which we have had before,\nWe thank Thee, and for having had\nA roof, a chair, a cellar door,\nA sister who is only bad\nOn Saturdays; for salt; for steam;\nFor being let to say this fast.\nAnd if there's meat, Lord, in Thy scheme,\nWe'd not say no. Amen. At last.\n\nOn the front of the slip: Beans. Beans. Beans. Beans and a roll.\nIn pencil, another hand: They say it here now, before the pot. Three hundred people. None of them knows who wrote it, and I do. J.R.",
+  "text": "For beans, which we have had before,\nWe thank Thee, and for having had\nA roof, a chair, a cellar door,\nA sister who is only bad\nOn Saturdays; for salt; for steam;\nFor being let to say this fast.\nAnd if there's meat, Lord, in Thy scheme,\nWe'd not say no. Amen. At last.\n\nOn the front of the slip: Beans. Beans. Beans. Beans and a roll.\nIn pencil, another hand: The people in this camp say this one before they eat now. Three hundred of them. I have not told them who wrote it. J.R.",
   "at": {
    "loc": "hoover_camp",
    "dx": 14,
@@ -1409,7 +1409,7 @@
   "id": "col_poems_14",
   "set": "poems",
   "title": "14. Bus Station",
-  "text": "Amarillo, Abilene,\nEvery name's a tambourine.\nGalveston and Santa Fe,\nEvery name's a holiday.\nRead them slower. Read them twice.\nCorpus Christi sounds like ice.\nAll aboard for anywhere.\nI've a nickel. What's the fare?\n\nOn the front of the slip: Coffee, to go. Where? He did not say.\nIn pencil, another hand: I have been to all of those. I would not have told her for the world. J.R.",
+  "text": "Amarillo, Abilene,\nEvery name's a tambourine.\nGalveston and Santa Fe,\nEvery name's a holiday.\nRead them slower. Read them twice.\nCorpus Christi sounds like ice.\nAll aboard for anywhere.\nI've a nickel. What's the fare?\n\nOn the front of the slip: 1 coffee, to take on the bus.\nIn pencil, another hand: I have been to all of those towns, and they are not like that. I did not tell her. J.R.",
   "at": {
    "loc": "dallas_station",
    "dx": -2.8,
@@ -1424,7 +1424,7 @@
   "id": "col_poems_15",
   "set": "poems",
   "title": "15. Dust",
-  "text": "He asked for water. When it came\nHe held it up against the day.\nHe said it was the clearest thing.\nHe said they'd had to come away.\nHe drank it slow as other men\nDrink whisky that another's bought,\nAnd rinsed the glass, and set it down,\nAnd thanked me for it. Like I ought.\n\nOn the front of the slip: Water. Just water. He had driven from Oklahoma.\nIn pencil, another hand: He came from about here, by how she told it. So I have brought it back for him. Nobody is in. J.R.",
+  "text": "He asked for water. When it came\nHe held it up against the day.\nHe said it was the clearest thing.\nHe said they'd had to come away.\nHe drank it slow as other men\nDrink whisky that another's bought,\nAnd rinsed the glass, and set it down,\nAnd thanked me for it. Like I ought.\n\nOn the front of the slip: 1 glass of water, for a farmer from Oklahoma.\nIn pencil, another hand: The man in this poem came from around here, so I have brought it to his farm. The house is empty. J.R.",
   "at": {
    "loc": "dust_farm",
    "dx": 22,
@@ -1438,7 +1438,7 @@
   "id": "col_poems_16",
   "set": "poems",
   "title": "16. On Being Told to Smile",
-  "text": "I have a smile. I keep it pressed\nAnd folded in a drawer.\nIt's lent to babies, dogs, and guests\nWho've never asked before.\nYou say I'd look so pretty, sir.\nI've looked so all the while.\nIt's you who'd look much better off\nIf I began to smile.\n\nOn the front of the slip: 2 near beers for 2 near gentlemen.\nIn pencil, another hand: The big fellow on the door learned this one by heart. He says it to people. J.R.",
+  "text": "I have a smile. I keep it pressed\nAnd folded in a drawer.\nIt's lent to babies, dogs, and guests\nWho've never asked before.\nYou say I'd look so pretty, sir.\nI've looked so all the while.\nIt's you who'd look much better off\nIf I began to smile.\n\nOn the front of the slip: 2 near beers for 2 near gentlemen.\nIn pencil, another hand: The big doorman here liked this one so much that he has learned it by heart. J.R.",
   "at": {
    "loc": "dallas_speakeasy",
    "dx": -27.2,
@@ -1456,7 +1456,7 @@
   "id": "col_poems_17",
   "set": "poems",
   "title": "17. Not Sent",
-  "text": "Dear You, I've started this again.\nDear You, the weather's fair.\nDear You, I burned my hand today\nAnd thought of you, and swear\nIt's better now. Dear You, I'm well.\nDear You, I had a cough.\nDear You. Dear You. Dear You. Dear You.\nThe rest of it came off.\n\nOn the front of the slip: Nothing. The slip is only this.\nIn pencil, another hand: I was three days in the drain with my chest. I read them all through, by matches, and this one I read the most. J.R.",
+  "text": "Dear You, I've started this again.\nDear You, the weather's fair.\nDear You, I burned my hand today\nAnd thought of you, and swear\nIt's better now. Dear You, I'm well.\nDear You, I had a cough.\nDear You. Dear You. Dear You. Dear You.\nThe rest of it came off.\n\nOn the front of the slip: Nothing. There is no order on it.\nIn pencil, another hand: I was ill and stayed in this drain for three days. I read all the poems by matchlight, and this one the most. J.R.",
   "at": {
    "x": 26,
    "z": 551,
@@ -1470,7 +1470,7 @@
   "id": "col_poems_18",
   "set": "poems",
   "title": "18. If I Am Ever in the Paper",
-  "text": "If I am ever in the news\nI hope they get my colour right.\nIt's strawberry. It isn't \"red\".\nI hope they use the nicer light.\nI hope they ask somebody kind\nAnd spell it P-A-R-K-E-R,\nAnd say that I was good at rhyme.\nThey won't. You know what papers are.\n\nOn the front of the slip: Fish, Friday. Newspaper it came in had her thumb print on it.\nIn pencil, another hand: I put it on their own roof. It seemed the place to complain. J.R.",
+  "text": "If I am ever in the news\nI hope they get my colour right.\nIt's strawberry. It isn't \"red\".\nI hope they use the nicer light.\nI hope they ask somebody kind\nAnd spell it P-A-R-K-E-R,\nAnd say that I was good at rhyme.\nThey won't. You know what papers are.\n\nOn the front of the slip: 1 fried fish, wrapped in newspaper.\nIn pencil, another hand: I put this on the roof of the newspaper, because it is a complaint about newspapers. J.R.",
   "at": {
    "loc": "dallas_paper",
    "dx": 0,
@@ -1488,7 +1488,7 @@
   "id": "col_poems_19",
   "set": "poems",
   "title": "19. Closing Time",
-  "text": "The chairs are standing on their heads.\nThe pie's gone home. The street's gone blue.\nI've wiped the day from off the zinc\nAnd there's my face, and it looks new.\nI think there's something down the road.\nIt isn't much. It's just a light.\nIt may be only someone's lamp.\nI'll put my hat on. Well. Good night.\n\nOn the front of the slip: Chairs up. Lamp out. 1 poet, over easy.\nIn pencil, another hand: Somebody painted deer in here before there was a Texas. They did not sign it either. That is eighteen left and one to go, no, I cannot count. My chest is bad. I am going back to give her the last one. J.R.",
+  "text": "The chairs are standing on their heads.\nThe pie's gone home. The street's gone blue.\nI've wiped the day from off the zinc\nAnd there's my face, and it looks new.\nI think there's something down the road.\nIt isn't much. It's just a light.\nIt may be only someone's lamp.\nI'll put my hat on. Well. Good night.\n\nOn the front of the slip: Nothing. It was closing time.\nIn pencil, another hand: Somebody painted deer in this cave a very long time ago. I am ill, and I have one poem left. I am going back to Dallas to give it to her. J.R.",
   "at": {
    "x": 1950,
    "z": -1320,
@@ -1502,7 +1502,7 @@
   "id": "col_poems_20",
   "set": "poems",
   "title": "20. For the Man Who Swept Up",
-  "text": "You swept the crumbs, you swept the corn,\nYou swept a button and a pin.\nYou swept as if the floor were born\nFor someone grand to walk in.\nI had no dollar for you, Joe.\nI had these twenty. Take them, do.\nAnd if they're no good, let them go.\nA road's a place to sweep them to.\n\nOn the front of the slip: Joseph Riddle. Supper. PAID IN FULL.\nIn pencil, another hand: She was not at the cafe. They said she had gone off in a car. I have left this with the preacher, against a stone, for when she comes to ask who I was. J.R.",
+  "text": "You swept the crumbs, you swept the corn,\nYou swept a button and a pin.\nYou swept as if the floor were born\nFor someone grand to walk in.\nI had no dollar for you, Joe.\nI had these twenty. Take them, do.\nAnd if they're no good, let them go.\nA road's a place to sweep them to.\n\nOn the front of the slip: Joseph Riddle. Supper. PAID IN FULL.\nIn pencil, another hand: She was not at the cafe any more. They told me that she had gone away in a car. So I have left this at the church, where she can find it if she asks about me. J.R.",
   "at": {
    "loc": "west_dallas_church",
    "dx": 18,

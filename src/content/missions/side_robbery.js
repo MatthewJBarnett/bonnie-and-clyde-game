@@ -191,7 +191,7 @@ clyde: Then walk to the car. Don't run, or they'll look at us.
   rewards:{money:85,sympathy:2,fame:2,items:{stethoscope:1,brooch:1},opinions:{sol_adler:10},places:{joplin_jeweler:{guarded:true}},unlock:{flags:{rob_paste_done:true}}},
   medals:[{id:'quiet',text:'Kill nobody',test:'noKills'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'quick',text:'Finish inside 12 minutes',test:'time<720'}],
   news:{headline:'JEWELER CLAIMS $9,000 LOSS; INSURER REFUSES TO PAY',body:'Mr. Lucian Fenn of Joplin told police that bandits took his finest pearls. The insurance company examined a bead that was found on the floor and says it is glass. It has asked Mr. Fenn to explain.'},
-  epilogue:'Lucian Fenn sold his shop and left for Tulsa that week.' },
+  epilogue:'Lucian Fenn sold his shop to a Mr. Clore and left for Tulsa that week.' },
 
 // ---------------------------------------------------------------- 2. OIL PAYROLL
 { id:'sm_robbery_manna', title:'Manna', kind:'side', theme:'robbery', giver:giver('moses','dallas_barber'), requires:{missions:[],flags:{},heatMax:2,afterDay:153}, date:'August 1932',
@@ -311,7 +311,7 @@ calvin: It isn't your money, Mr. Rusk. It's ours.`)},
   rewards:{money:60,sympathy:0,fame:3,items:{jerrycan:1},unlock:{flags:{rob_manna_done:true,rob_wes_met:true}}},
   medals:[{id:'clean',text:'Kill nobody',test:'noKills'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'quick',text:'Finish inside 14 minutes',test:'time<840'}],
   news:{headline:'OIL MAN\'S PAYROLL WAS NEWSPAPER',body:'Laborers at the Kilgore field say that their pay sacks, dropped by airplane for five weeks, held only cut-up copies of this newspaper. Mr. Jack Rusk calls it "a bookkeeping delay".'},
-  epilogue:'Rusk\'s second well struck oil that October. He pays his men in cash now, because they insist on counting it.' },
+  epilogue:'Jack Rusk did not strike oil until November.' },
 
 // ---------------------------------------------------------------- 3. MINE PAYROLL
 { id:'sm_robbery_payday', title:'Payday, Less Deductions', kind:'side', theme:'robbery', giver:giver('stan','joplin_saloon'), requires:{missions:[],flags:{},heatMax:1,afterDay:184}, date:'September 1932',
@@ -906,7 +906,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      {cam:{at:B('joplin_saloon',5,4),from:[3,1.7,5],look:B('joplin_saloon',5,4),fov:36,move:[-.6,0,-.6]},dur:5.5,lines:L(`oates: So my job is over. I hunted beer for thirteen years, and I've never tasted it.
      maddox: Then have one now, Percival. I'm paying.`)}]},
    ...recall('beer_end','rob_ruby_partner',
-     {with:'ruby',spawn:[who('ruby',In('joplin_saloon',0,-4))],lines:L(`ruby: We've sold all thirty barrels! Here's your half. Without you I'd have lost everything.
+     {with:'ruby',spawn:[who('ruby',In('joplin_saloon',0,-4))],lines:L(`ruby: We've sold every barrel! Here's your half. Without you I'd have lost everything.
      remy: And what do I get, Ruby?
      ruby: You came to steal it, Remy. You can wash the glasses.`)},
      {with:'stan',lines:L(`stan: Is good beer. But this is Ruby's bar. Where is Ruby?
@@ -914,7 +914,7 @@ wire_dep: My mother has all her savings in that bank! Thank you. You can go.`)},
      stan: You robbed Ruby? Then I don't drink any more of it.`)})],
   rewards:{money:200,sympathy:1,fame:4,items:{cigar:2},unlock:{flags:{rob_beer_done:true}}},
   medals:[{id:'load',text:'Deliver with the truck over 70%',test:'vehicleHealth>70'},{id:'peace',text:'Kill nobody',test:'noKills'},{id:'clock',text:'Finish inside 13 minutes',test:'time<780'}],
-  news:{headline:'JOPLIN HAS BEER AT 12:01; BREWERY TRUCKS ARRIVE AT BREAKFAST',body:'The first lawful glass of beer in southwest Missouri was served at the House of Lords one minute after midnight on Friday. The second went to Mr. Percival Oates, until midnight a federal dry agent, who said that it was bitter. Nobody could say where the thirty barrels came from.'},
+  news:{headline:'JOPLIN HAS BEER AT 12:01; BREWERY TRUCKS ARRIVE AT BREAKFAST',body:'The first lawful glass of beer in southwest Missouri was served at the House of Lords one minute after midnight on Friday. The second went to Mr. Percival Oates, until midnight a federal dry agent, who said that it was bitter. Nobody could say where the barrels came from.'},
   epilogue:'Percival Oates needed a new job, and now he keeps the saloon\'s books.' },
 
 // ---------------------------------------------------------------- 10. ARMOURY: DALLAS
@@ -1052,8 +1052,8 @@ teller: No! Put those guns down and go home!`)},
   setup:{hour:3,weather:'cloudy'},
   stages:[
    ...recall('led_hi','dr_odessa_drives',
-     {with:'odessa',spawn:[who('odessa','gibsland_church')],lines:L(`odessa: Thank you for coming back. You helped me get rid of one company's account book. Now I need your help with another one.
-     > any: Thank you for coming. Some of you helped me get rid of one company's account book. Now I need your help with another one.`)},
+     {with:'odessa',spawn:[who('odessa','gibsland_church')],lines:L(`odessa: Thank you for coming back. You helped me bring two families away from the lumber mill. Now I need your help again.
+     > any: Thank you for coming. Some of you helped me bring two families away from the lumber mill. Now I need your help again.`)},
      {with:'odessa',spawn:[who('odessa','gibsland_church')],lines:L(`odessa: Come in. I am Sister Odessa. I know who you are, and I do not approve of robbery. But I need somebody who can open a safe.`)}),
    {type:'dialogue',with:'odessa',lines:[
      ...L(`odessa: Thirty-one families from this church farm Mrs. Thorne's land at Belle Rive. She sells them their seed, buys their cotton, and sets both prices herself. Then she writes in her account book that they still owe her money.

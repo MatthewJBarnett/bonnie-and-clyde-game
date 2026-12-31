@@ -10,7 +10,7 @@ BANK ROBBED ACROSS FROM POLICE STATION
 {o} robbed the {place} on {day}. The police station is across the street. Chief Maddox says that he expected a robbery there sooner or later, but that he was at lunch when it happened.
 
 == argu_robbery robbery argus
-{place} ROBBED OF {amount}
+ROBBERY AT {place}: {amount} TAKEN
 Robbers took {amount} from {place} on {day}. The owner says that he is insured and will open as usual tomorrow. The customers had to lie down on the floor, but none of them was hurt.
 
 == argu_mugging mugging argus
@@ -46,7 +46,7 @@ The building could not be saved, although the firemen arrived in nine minutes. T
 Police chased {o} to the state line on {day}, but they had to stop there, because they have no right to make arrests in Kansas. They have telephoned the Kansas police.
 
 == argu_arrest arrest argus known:true
-{o} IN JAIL AT {town}
+CHIEF MADDOX LOCKS UP {o}
 Police locked up {o} at {town} on {day}. Chief Maddox showed reporters the new lock on the cell. He then had to ask them to help him look for the key, which was in his hat.
 
 == argu_car car_theft argus
@@ -66,7 +66,7 @@ NO CRIME TO REPORT THIS WEEK
 There was no robbery in Joplin this week. The Lead and Zinc Company held its yearly picnic for the workers and their families. The managers won the sack race.
 
 == lamp_bank bank_robbery lamp
-{place} ROBBED OF {amount}
+{amount} STOLEN FROM BANK; MINERS EARN $2.50 A DAY
 Robbers took {amount} from the {place} on {day}. A miner earns two dollars and fifty cents a day, and would have to work all his life for such a sum. We do not say that robbery is right. We say that our wages are wrong.
 
 == lamp_bank_two bank_robbery lamp known:true

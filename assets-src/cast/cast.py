@@ -55,7 +55,7 @@ class Cut:
         """the ridges of the waves, and what is rolled up, metres off the head"""
         if s.kind == 'wavy': c = np.cos(2 * np.pi * s.along(S) / .036); return .0062 * (np.abs(c + 1) / 2) ** 1.8 * (1 - .45 * ss(s.ez + .050 * s.k, s.ez + .066 * s.k, S[:, 2])) * (1 - .8 * s.side(S)) * min(1, t * 4) * ss(.0, .012, np.abs(S[:, 0] - s.part))
         if not s.set: return np.zeros(len(S))
-        c = np.cos(2 * np.pi * s.along(S) / s.step); flat = 1 - (.55 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, S[:, 2]); h = s.ridge * (1 - (.75 if s.kind == 'waves' else 0) * ss(-.040, -.080, S[:, 1])) * (np.abs(c + 1) / 2) ** 1.6 * flat * min(1, t * 4); ear = s.L['ear']
+        c = np.cos(2 * np.pi * s.along(S) / s.step); flat = 1 - (.55 if s.hat else 0) * ss(s.ez + .036 * s.k, s.ez + .052 * s.k, S[:, 2]); h = s.ridge * (1 - (.75 if s.kind == 'waves' else 0) * ss(-.040, -.080, S[:, 1])) * (np.abs(c + 1) / 2) ** 1.6 * flat * min(1, t * 4); ear = s.L['ear']
         if s.knots: on, C, r, _ = s.inknot(S, True); v = C - S; b = (v * N).sum(1); q = b * b - (v * v).sum(1) + r * r; h = np.where((q > 0) & (on > 0), np.maximum(h, (b + np.sqrt(np.maximum(q, 0))) * min(1, t * 6)), h)  # the knot at the nape and each curl is a ball, and the hair lies on it
         return h
     def comb(s, S, N, R, t):
@@ -74,7 +74,7 @@ class Cut:
     def side(s, R): return np.clip(ss(s.top - .030, s.top - .075, R[:, 2]), 0, 1)
     def density(s, P): return (1 + (1.4 * ss(-.050, -.080, P[:, 1]) if s.kind == 'waves' else 0)) * (1 + (1.5 * np.exp(-((P[:, 0] - s.part * ss(.06, -.02, P[:, 1])) / .009) ** 2) * ss(s.top - .075, s.top - .045, P[:, 2]) if s.set else 0)) * (1 + 3.5 * s.inknot(P)) * (1 + (2.6 * np.exp(-((P[:, 0] - s.part) / .013) ** 2) * ss(s.top - .060, s.top - .030, P[:, 2]) if s.long else 4.2 * np.exp(-((P[:, 0] - s.part) / (.012 + .012 * ss(-.045, -.085, P[:, 1]))) ** 2) * (P[:, 1] < .03) * ss(s.ez + .030, s.ez + .045, P[:, 2]))) * (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
     def size(s, R):
-        L, v = s.size_(R); return L, np.maximum(v * (1 - (.62 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, R[:, 2])), .0011)  # flat where a hat sits
+        L, v = s.size_(R); return L, np.maximum(v * (1 - (.62 if s.hat else 0) * ss(s.ez + .036 * s.k, s.ez + .052 * s.k, R[:, 2])), .0011)  # flat where a hat sits
     def size_(s, R):
         d = s.side(R); near = np.exp(-((R[:, 0] - s.part) / (.006 if s.long else .0032)) ** 2) * (R[:, 1] < .02)
         if s.set:
@@ -153,9 +153,9 @@ def dressed(p):
      'kelly': lambda: (S('wool_suit', (.215, .200, .170), (.330, .312, .270), ((.13, .10, .08), .0140, .35)), (.20, .27, .40), ((.110, .012, .016), (.260, .200, .120)), False, ((.110, .050, .020), (.240, .125, .055)))}
     if w in suits:
         cloth, sh, ti, vest, lea = suits[w](); dirt = {'clyde': .8, 'buck': 1., 'dillinger': .25, 'floyd': .6, 'nelson': .45, 'kelly': 0.}[w]; wr, o = W.suit(q, cloth, W.cotton('cotton_shirt', sh, dirt), W.silk('silk_tie', *ti, pitch={'clyde': .018, 'dillinger': .030, 'floyd': .012, 'nelson': .022, 'kelly': .040}[w]) if ti else None, with_vest=vest, leather_c=lea, cut=CUTS[w], dirt=dirt)
-        hat = {'clyde': lambda: W.fedora(wr, W.felt('felt_hat', (.050, .040, .033), (.092, .074, .060)), band(), tilt=(.11, .09)), 'buck': lambda: W.fedora(wr, W.felt('felt_hat', (.026, .017, .012), (.056, .037, .025)), band((.020, .013, .009)), brim=.070, crown=.104, tilt=(.05, -.10)),
-               'dillinger': lambda: W.boater(wr, W.straw(), band((.010, .012, .030))), 'floyd': lambda: W.fedora(wr, W.felt('felt_hat', (.095, .097, .102), (.165, .168, .174)), band((.012, .012, .014)), brim=.062, crown=.116, tilt=(.02, .09)),
-               'nelson': lambda: W.newsboy(wr, S('wool_cap', (.060, .046, .030), (.130, .100, .066), scale=1.4), None), 'kelly': lambda: W.fedora(wr, W.felt('felt_hat', (.36, .32, .25), (.50, .46, .37)), band((.030, .012, .010)), brim=.068, crown=.114, tilt=(.10, .03))}[w]()
+        hat = {'clyde': lambda: W.fedora(wr, W.felt('felt_hat', (.050, .040, .033), (.092, .074, .060)), band(), tilt=(.11, .09)), 'buck': lambda: W.fedora(wr, W.felt('felt_hat', (.026, .017, .012), (.056, .037, .025)), band((.020, .013, .009)), brim=.070, crown=.106, tilt=(.05, -.10), hair=.0105),
+               'dillinger': lambda: W.boater(wr, W.straw(), band((.010, .012, .030))), 'floyd': lambda: W.fedora(wr, W.felt('felt_hat', (.095, .097, .102), (.165, .168, .174)), band((.012, .012, .014)), brim=.058, crown=.100, tilt=(.02, .09)),
+               'nelson': lambda: W.newsboy(wr, S('wool_cap', (.060, .046, .030), (.130, .100, .066), scale=1.4, weave=.45), None), 'kelly': lambda: W.fedora(wr, W.felt('felt_hat', (.36, .32, .25), (.50, .46, .37)), band((.030, .012, .010)), brim=.063, crown=.101, tilt=(.10, .03))}[w]()
     else:
         wr = W.Wearer(q); o = []; name = {'bonnie': 'knit', 'blanche': 'riding', 'ma_barker': 'dress', 'st_clair': 'coat'}[w]; stock = lambda c: W.stockings(wr, W.nylon('nylon_stocking', c), name, top={'bonnie': .435, 'ma_barker': .395, 'st_clair': .385}[w])  # not far above the hem, or a stride pushes the knee through the skirt
         if w == 'bonnie':

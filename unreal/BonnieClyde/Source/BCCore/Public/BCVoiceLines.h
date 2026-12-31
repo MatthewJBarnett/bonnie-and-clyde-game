@@ -37,6 +37,8 @@ namespace BCVoiceLines
 	 * man young_man old_man farmer worker woman young_woman old_woman country_woman preacher hobo policeman deputy. The same names as KINDS in assets-src/audio/voice-kinds.mjs.
 	 */
 	BCCORE_API const FBCVoiceLine* FindKind(const FString& Line, FName Kind);
+	/** The names of all recorded lines. */
+	BCCORE_API void GetNames(TArray<FName>& Out);
 	/** The files that may be wanted for this line when these people play. */
 	BCCORE_API void FindAll(const FString& Line, const TArray<FName>& Party, TArray<FName>& Out);
 }

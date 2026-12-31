@@ -163,9 +163,9 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 220.0;
 	}
-	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest"))
+	if (Step == TEXT("newgame") || Step == TEXT("load") || Step == TEXT("arrest") || Step == TEXT("talk"))
 	{
-		return 200.0;
+		return 260.0;
 	}
 	return Step == TEXT("opening") || Step == TEXT("shot") || Step == TEXT("moves") || Step == TEXT("runover") || Step == TEXT("keys") ? 120.0 : Step == TEXT("rob") ? 110.0 : 75.0;
 }
@@ -300,6 +300,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("walk"))
 	{
 		return Walk();
+	}
+	if (Step == TEXT("talk"))
+	{
+		return Talk();
 	}
 	if (Step == TEXT("shoot"))
 	{

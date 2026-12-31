@@ -256,16 +256,21 @@ bool ABCBuildingPart::IsGroupLit(const UInstancedStaticMeshComponent* Component)
 	return GroupLit.IsValidIndex(Index) && GroupLit[Index];
 }
 
-bool ABCBuildingPart::IsGlassBurning() const
+bool ABCBuildingPart::IsGlassBurning(bool bIfNone) const
 {
+	bool bAny = false;
 	for (int32 Index = 0; Index < GroupNames.Num(); ++Index)
 	{
-		if (GroupNames[Index] == FName(TEXT("glow")) && GroupLit.IsValidIndex(Index) && GroupLit[Index])
+		if (GroupNames[Index] == FName(TEXT("glow")))
 		{
-			return true;
+			bAny = true;
+			if (GroupLit.IsValidIndex(Index) && GroupLit[Index])
+			{
+				return true;
+			}
 		}
 	}
-	return false;
+	return !bAny && bIfNone;
 }
 
 void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, float Glow) const

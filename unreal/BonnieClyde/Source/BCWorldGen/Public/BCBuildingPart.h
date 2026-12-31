@@ -126,10 +126,8 @@ public:
 	const TArray<FBCBuildingLamp>& GetLamps() const { return Lamps; }
 	/** Burns, or is just coming up. */
 	bool IsLampBurning(int32 Index) const { return LampWanted.IsValidIndex(Index) && LampWanted[Index]; }
-	/** Lumens when it is fully on. */
-	float GetLampLumens(int32 Index) const { return LampFull.IsValidIndex(Index) ? LampFull[Index] : 0.f; }
 	/** Do the fixtures glow? */
-	bool IsGlassBurning() const;
+	bool IsGlassBurning(bool bIfNone) const;
 	/** For tests: as if nobody had been here for a while. */
 	void ForgetGuests() { GuestUntil.Reset(); HeldUntil = 0.0; }
 	/** Lumens of a lamp once it has come up; its light may still be on the way there. */

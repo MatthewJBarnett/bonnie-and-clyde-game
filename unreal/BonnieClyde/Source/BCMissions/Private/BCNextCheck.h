@@ -58,6 +58,13 @@ private:
 	EResult Shot();
 	/** Before twelve front doors of Main Street, once around at each: a list of everything within three metres with its button. Every calm person and every front door has one. */
 	EResult Street();
+	/** One conversation of each kind from E to the end: a resident, a passer-by, the marshal, the partner, the first talk and a question of a job. BCNextCheckTalk.cpp */
+	EResult Talk();
+	APawn* FindSpeaker() const;
+	void NextTalk();
+	void TalkFault(const FString& What);
+	/** One more line in talk.txt. */
+	void Tell(const FString& Line) const;
 	EResult Save();
 	EResult Load();
 	/** A key that does nothing says why, and nothing takes a key away for good. The last step: it ends in handcuffs. */
@@ -118,6 +125,13 @@ private:
 	/** Measured on the way, for docs/unreal/tuning.md: seconds, centimetres, degrees. */
 	double Measured[4] = { 0.0, 0.0, 0.0, 0.0 };
 	FRotator Sight = FRotator::ZeroRotator;
+	/** Step talk. */
+	int32 TalkKind = 0;
+	int32 TalkTimes = 0;
+	double TalkSince = 0.0;
+	FString TalkLine;
+	FString TalkFaults;
+	TWeakObjectPtr<APawn> Talker;
 	/** The money in the saved game, to know it again. */
 	int64 SavedMoney = 0;
 };

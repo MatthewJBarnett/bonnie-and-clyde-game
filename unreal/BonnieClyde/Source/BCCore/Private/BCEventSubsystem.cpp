@@ -28,6 +28,12 @@ void UBCEventSubsystem::StopListening(FGameplayTag Tag, FDelegateHandle Handle)
 	}
 }
 
+bool UBCEventSubsystem::HasListener(FGameplayTag Tag) const
+{
+	const FBCEventDelegate* Found = Tag.IsValid() ? Listeners.Find(Tag) : nullptr;
+	return Found && Found->IsBound();
+}
+
 void UBCEventSubsystem::Broadcast(const FBCEvent& Event)
 {
 	for (FGameplayTag Tag = Event.Id; Tag.IsValid(); Tag = Tag.RequestDirectParent())

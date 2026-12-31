@@ -137,6 +137,8 @@ The waits are a model: choices, games and single tasks in a row, on the road of 
 - Still open, contributor 2: `sm_mystery_glove`, `sm_mystery_short`, `sm_showbiz_carnival`, `sm_showbiz_hat`, `sm_showbiz_hour`, `sm_showbiz_other_side` (things on roofs), `sm_showbiz_box` (a ticket among the seats). `bk_grapevine` at the safe is reported because the vault door is locked in the plan: the way there depends on the robbery opening it.
 
 ## Side missions with friends
+**Clear steps** (`_steps.js`, PLAYTEST 29): for a job, the objective in plain words with what, where and how, `help` for somebody who is stuck for 30 seconds, and `info` (`minutes`, `pays`) for its card. The left-hand text is the objective in the author's file; `lint-missions.mjs` fails when it finds nothing. Keys are written `{Interact}`. Steps without `help` get one by their kind (`HelpFor` in `BCMissionsView.cpp`).
+
 The twenty that are offered first (without the banks and the two quiet nights for Clyde alone). Data only: `_two.js`. In each a friend can do something that leads to one line and one decision; it takes no time from the clock of the medals, which stands still during talk and choices. Read, not played.
 | Mission | What only a friend can do | What you then agree on |
 |---|---|---|

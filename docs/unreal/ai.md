@@ -149,7 +149,7 @@ Read in the code on 31 December, not played. Every person with a body offers "Ta
 | residents (114, all have a greeting) | their own talk with choices, `UBCLifeSubsystem::Talk` |
 | passers-by | the first time a greeting or where they are going, the second time a talk with choices |
 | clerks, guards, marshal, police, companions | one sentence. At a counter the goods can come first |
-| people with work to give | "Ask about work" first, then Talk |
+| people with work to give | "Talk about a job" first, then Talk |
 | the gang's helpers and crooks of a mission | were silent, because their kind has no greeting. Mended |
 | a passer-by beside you in a full street | was only a picture without a body, once the share of bodies was used up. Mended: whoever stands within 4.2 m gets one |
 

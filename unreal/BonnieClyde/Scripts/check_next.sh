@@ -1,7 +1,7 @@
 #!/bin/bash
 # The first check after compiling, without a person: is this build worth playing? Under 40 minutes, usually about 25.
 #   Scripts/check_next.sh                 everything
-#   Scripts/check_next.sh walk shoot      only these: start title newgame opening walk shoot drive runover fences moves shop rob arrest cell shot hud street save load keys bank two
+#   Scripts/check_next.sh walk shoot      only these: start title newgame opening walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load keys bank two
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
 # Before: compile (Scripts/build_mac.sh) and build L_Grapevine (Scripts/build.sh assets). Hands off while it runs: windows open and close by themselves.
@@ -18,7 +18,7 @@ done
 [ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "The map L_Grapevine has not been built: Scripts/build.sh assets" >&2; exit 2; }
 
-SOLO="start title newgame opening walk shoot drive runover fences moves shop rob arrest cell shot hud street save load keys"
+SOLO="start title newgame opening walk talk shoot drive runover fences moves shop rob arrest cell shot hud street save load keys"
 ALL="$SOLO bank two"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "No such test: $name. There are: $ALL" >&2; exit 2 ;; esac; done
@@ -59,7 +59,7 @@ first_error() { # the first line of a log that says what went wrong
 	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
 }
 limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
-	case "$1" in start) echo 420 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
+	case "$1" in start) echo 420 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; cell|hud|street) echo 260 ;; *) echo 330 ;; esac
 }
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 
@@ -154,7 +154,7 @@ count() { awk -F'\t' -v what="$1" '$1 == what {n++} END {print n + 0}' "$RESULTS
 		[ "$(count "$what")" = 0 ] || { echo; echo "$what" | tr '[:lower:]' '[:upper:]'; awk -F'\t' -v what="$what" '$1 == what {printf "  %-8s %s\n", $2, $3}' "$RESULTS"; }
 	done
 	grep -h "SLICE measured" "$OUT/bank_steps.txt" 2>/dev/null | sed 's/^SLICE measured/  police  /' | sort -u
-	echo; echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Logs: *.log"
+	echo; echo "Pictures: $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ') in Saved/CheckNext. Every step of the bank: bank_steps.txt. Every line of the conversations: talk.txt. Logs: *.log"
 } | sed "s#$HOME#~#g" >"$OUT/send_back.txt"
 echo; cat "$OUT/send_back.txt"
 [ "$(count failed)" = 0 ] && [ "$(count 'not run')" = 0 ]

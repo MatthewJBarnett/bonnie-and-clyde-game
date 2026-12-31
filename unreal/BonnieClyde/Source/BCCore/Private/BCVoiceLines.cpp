@@ -17,6 +17,11 @@ float FBCVoiceLine::GetLevel(float At) const
 	return FMath::Lerp(Read(Index), Read(Index + 1), Place - static_cast<float>(Index));
 }
 
+void BCVoiceLines::GetNames(TArray<FName>& Out)
+{
+	ReadVoices().GetKeys(Out);
+}
+
 uint32 BCVoiceLines::Hash(const FString& Text)
 {
 	const FTCHARToUTF8 Bytes(*Text);

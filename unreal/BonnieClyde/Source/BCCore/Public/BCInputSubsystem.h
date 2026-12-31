@@ -1,10 +1,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BCReady.h"
 #include "InputCoreTypes.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "BCInputSubsystem.generated.h"
 
+class APlayerController;
 class ULocalPlayer;
 class UInputAction;
 class UInputMappingContext;
@@ -135,6 +137,9 @@ public:
 
 	/** Turns a context on or off for a local player. Menu has the highest priority and hides keys it shares with the others. */
 	void SetContextActive(const ULocalPlayer* Player, FName Context, bool bActive) const;
+	bool IsContextActive(const ULocalPlayer* Player, FName Context) const;
+	/** The line "keys bound" of BCReady.h: asks the engine whether somebody listens to each of the most important actions and which keys lead to them now. */
+	BCReady::EAnswer Check(const APlayerController* Player, FString& OutWords) const;
 
 	/** For the controls screen: only the keys that do something now. */
 	TArray<FBCInputBinding> GetBindings() const;

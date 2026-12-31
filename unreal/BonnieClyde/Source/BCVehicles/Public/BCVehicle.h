@@ -86,6 +86,8 @@ public:
 	virtual void SetEngineOn(bool bOn) override;
 	virtual void SetLocked(bool bLocked) override;
 	virtual void SetLights(bool bOn) override;
+	/** Server. The driver pressed the key: their word counts until the engine stops. */
+	void ChooseLights(bool bOn);
 	virtual void SetHorn(bool bOn) override;
 	virtual void SetPaint(FColor Body, FColor Fender) override;
 	virtual void SetPlate(const FString& Plate) override;
@@ -355,6 +357,8 @@ private:
 	/** Server. */
 	FName LastDriver;
 	float HotWireSeconds = 3.f;
+	/** Somebody has chosen the lights by hand: they do not follow the dark any more. */
+	bool bLightsByHand = false;
 	double BoostEnds = 0.0;
 	bool bProtected = false;
 	FName OwnerKind;

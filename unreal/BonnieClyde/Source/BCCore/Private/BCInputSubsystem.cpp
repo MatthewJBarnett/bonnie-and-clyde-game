@@ -6,7 +6,9 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedActionKeyMapping.h"
+#include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
@@ -266,6 +268,10 @@ void UBCInputSubsystem::SetContextActive(const ULocalPlayer* Player, FName Conte
 	UEnhancedInputLocalPlayerSubsystem* Input = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
 	if (!Mapping || !Input)
 	{
+		if (bActive)
+		{
+			BCReady::Silent(FName(*(TEXT("keys of ") + Context.ToString())), TEXT("Turned on before the player or the list of keys was there. ABCPlayerController asks again every second."));
+		}
 		return;
 	}
 	if (!bActive)
@@ -276,6 +282,56 @@ void UBCInputSubsystem::SetContextActive(const ULocalPlayer* Player, FName Conte
 	{
 		Input->AddMappingContext(Mapping, ContextPriority(Context));
 	}
+}
+
+bool UBCInputSubsystem::IsContextActive(const ULocalPlayer* Player, FName Context) const
+{
+	const UInputMappingContext* Mapping = GetContext(Context);
+	const UEnhancedInputLocalPlayerSubsystem* Input = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
+	return Mapping && Input && Input->HasMappingContext(Mapping);
+}
+
+BCReady::EAnswer UBCInputSubsystem::Check(const APlayerController* Player, FString& OutWords) const
+{
+	const ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
+	const UEnhancedInputLocalPlayerSubsystem* Input = Local ? Local->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
+	const UEnhancedInputComponent* Bound = Player ? Cast<UEnhancedInputComponent>(Player->InputComponent) : nullptr;
+	if (!Input || !Bound)
+	{
+		OutWords = TEXT("the player has no Enhanced Input component, no key does anything");
+		return BCReady::EAnswer::No;
+	}
+	TSet<const UInputAction*> Heard;
+	for (const TUniquePtr<FEnhancedInputActionEventBinding>& One : Bound->GetActionEventBindings())
+	{
+		Heard.Add(One->GetAction());
+	}
+	const bool bCovered = IsContextActive(Local, BCInput::ContextMenu) || IsContextActive(Local, BCInput::ContextScene);
+	const bool bFoot = IsContextActive(Local, BCInput::ContextFoot);
+	const bool bCar = IsContextActive(Local, BCInput::ContextVehicle);
+	TArray<FString> Lost;
+	int32 Keys = 0;
+	for (const FName Name : { BCInput::Look, BCInput::Menu, BCInput::Map, BCInput::Move, BCInput::Jump, BCInput::Sprint, BCInput::Interact, BCInput::Aim, BCInput::Fire, BCInput::Reload })
+	{
+		const UInputAction* Action = GetAction(Name);
+		const bool bAlways = Name == BCInput::Look || Name == BCInput::Menu || Name == BCInput::Map;
+		const int32 Found = Action ? Input->QueryKeysMappedToAction(Action).Num() : 0;
+		Keys += Found;
+		if (!Heard.Contains(Action))
+		{
+			Lost.Add(Name.ToString() + TEXT(": nobody listens"));
+		}
+		else if (Found == 0 && !bCovered && (bAlways || bFoot))
+		{
+			Lost.Add(Name.ToString() + TEXT(": no key leads to it"));
+		}
+	}
+	if (!bFoot && !bCar && !bCovered)
+	{
+		OutWords = TEXT("neither the keys for walking nor those for driving are on. ");
+	}
+	OutWords += FString::Printf(TEXT("%d actions have listeners, %d keys for the ten that matter%s%s"), Heard.Num(), Keys, Lost.IsEmpty() ? TEXT("") : TEXT(". Lost: "), *FString::Join(Lost, TEXT(", ")));
+	return !Lost.IsEmpty() ? BCReady::EAnswer::No : bFoot || bCar ? BCReady::EAnswer::Yes : bCovered ? BCReady::EAnswer::NotNow : BCReady::EAnswer::No;
 }
 
 FKey UBCInputSubsystem::ResolveKey(int32 RowIndex, bool bEvenOff) const

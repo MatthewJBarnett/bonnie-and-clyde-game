@@ -127,7 +127,7 @@ class Game:
     def GetStill(self): return None
     def GetMission(self): return self.mission
     def GetWorld(self): return self.GetPlayWorld()
-    def GetPlayWorld(self): return S(GetGameState=lambda: S(GetDateDay=lambda: self.day, GetDateOfDay=lambda d: d))
+    def GetPlayWorld(self): return S(GetNetMode=lambda: 'NM_Standalone', GetGameState=lambda: S(GetDateDay=lambda: self.day, GetDateOfDay=lambda d: d))
     def GetController(self): return S()
     def GetLocalState(self): return self.player
     def GetNotes(self): return self.notes
@@ -200,7 +200,7 @@ def objective(g, text, title='Lunch', extra=()):
 
 def with_map(g):
     g.read_map()
-    mark = lambda i, kind, at, label, **k: S(Id=i, Kind=kind, Position=point(at), Radius=k.get('radius', 0.), Label=label, bInWorld=False, bEdge=k.get('edge', False), Actor=None)
+    mark = lambda i, kind, at, label, **k: S(Id=i, Kind=kind, Position=point(at), Radius=k.get('radius', 0.), Label=label, bInWorld=False, bEdge=k.get('edge', False), Actor=None, Card=k.get('card') or S(Title='', bStory=False, Giver='', Where='', About='', Length='', Pay='', How='', WhyNot=''))
     g.hud.Markers = Arr([mark('goal', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('job', 'mission_side', (-640, 90), 'The Outlaw Hour')])
 
 
@@ -375,7 +375,7 @@ def draw(name, size):
     for f in ('BCUISettings.cpp', 'BCUIStyle.h', 'SBCPage.h', 'SBCHud.h', 'SBCMap.h', 'BCUIStyle.cpp', 'SBCPage.cpp', 'SBCMap.cpp', 'SBCHud.cpp', 'BCPagesFront.cpp', 'BCPagesGame.cpp', 'BCPagesSettings.cpp', 'BCPageNote.cpp', 'BCPageKeys.cpp', 'BCPageAbout.cpp'):
         if os.path.exists(f'{UI}/{f}'):
             # The paper is a border that only reports to the tests when it is painted.
-            p.read(re.sub(r'\tPaper->Reader = Owner;\n', '', open(f'{UI}/{f}').read().replace('SNew(SBCPaper)', 'SNew(SBorder)').replace('TSharedRef<SBCPaper>', 'TSharedRef<SBorder>')))
+            p.read(re.sub(r'\tPaper->Reader = Owner;\n', '', open(f'{UI}/{f}').read().replace('SNew(SBCPaper)', 'SNew(SBorder)').replace('TAttribute<float>::CreateLambda(', 'AskNow(').replace('TSharedRef<SBCPaper>', 'TSharedRef<SBorder>')))
     P = Painter(*size, scale_of(size[1], size[0]), back)
     if kind in (None, 'Choice'):
         w.draw(w.snew(p, 'SBCHud', [g], None, None), P)

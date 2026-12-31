@@ -23,6 +23,8 @@ public:
 	/** Listens to a tag and all its children. */
 	FDelegateHandle Listen(FGameplayTag Tag, FBCEventDelegate::FDelegate&& Delegate);
 	void StopListening(FGameplayTag Tag, FDelegateHandle Handle);
+	/** Somebody listens to exactly this tag, not only to one above it. */
+	bool HasListener(FGameplayTag Tag) const;
 
 	UFUNCTION(BlueprintCallable, Category = "BC")
 	void Broadcast(const FBCEvent& Event);

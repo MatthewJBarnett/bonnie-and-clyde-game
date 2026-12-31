@@ -536,6 +536,9 @@ TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Tit
 			Footer
 		];
 	}
+	// Larger letters get a larger sheet, so that everything still has its place on it. Where the screen is too small for that, the whole sheet is made smaller again:
+	// better letters of the size they were than a button that nobody can see.
+	const float Grow = FMath::Max(1.f, BCStyle::GetTextScale());
 	const TSharedRef<SBCPaper> Paper = SNew(SBCPaper).BorderImage(BCStyle::Brush(PaperName)).Padding(FMargin(62.f, 52.f))
 		[
 			Column
@@ -550,7 +553,7 @@ TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Tit
 		[
 			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
-				SNew(SBox).MaxDesiredWidth(Width).MaxDesiredHeight(Height).MinDesiredWidth(Width).MinDesiredHeight(Height)
+				SNew(SBox).MaxDesiredWidth(Width * Grow).MaxDesiredHeight(Height * Grow).MinDesiredWidth(Width * Grow).MinDesiredHeight(Height * Grow)
 				[
 					Paper
 				]

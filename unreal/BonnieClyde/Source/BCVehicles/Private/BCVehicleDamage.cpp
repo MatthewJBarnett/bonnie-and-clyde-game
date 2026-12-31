@@ -1,6 +1,8 @@
 // ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
 #include "BCVehicle.h"
 
+#include "BCGameFramework.h"
+
 #include "BCGroundRescue.h"
 
 #include "CollisionQueryParams.h"
@@ -123,6 +125,12 @@ void ABCVehicle::SetLights(bool bOn)
 	{
 		SetFlag(BCVehicleFlag::Lights, bOn);
 	}
+}
+
+void ABCVehicle::ChooseLights(bool bOn)
+{
+	bLightsByHand = true;
+	SetLights(bOn);
 }
 
 void ABCVehicle::SetHorn(bool bOn)
@@ -1352,6 +1360,20 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	const FBCVehicleCondition Old = Condition;
 	const float Speed = static_cast<float>(FMath::Abs(GetForwardSpeed())) / 100.f;
 	const bool bEngine = Condition.Has(BCVehicleFlag::Engine);
+	if (!bEngine)
+	{
+		bLightsByHand = false;
+	}
+	else if (!bLightsByHand && (OwnerKind != TEXT("police") || Condition.Has(BCVehicleFlag::Stolen)) && !Spec.bHorse && !IsWrecked())
+	{
+		// Headlights come on by themselves in the dark. The police have orders of their own: some wait without light.
+		const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
+		const bool bDark = Game && (Game->Hour < 6.7f || Game->Hour > 18.f);
+		if (bDark != Condition.Has(BCVehicleFlag::Lights))
+		{
+			SetLights(bDark);
+		}
+	}
 	const float Load = bEngine ? FMath::Abs(NetState.Throttle) / 100.f : 0.f;
 	const float Rpm = bEngine ? NetState.Rpm / 255.f : 0.f;
 

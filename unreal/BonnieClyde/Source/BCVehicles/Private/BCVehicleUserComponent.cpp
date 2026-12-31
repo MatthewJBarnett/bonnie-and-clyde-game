@@ -555,7 +555,7 @@ void UBCVehicleUserComponent::ServerLights_Implementation(bool bOn)
 	ABCVehicle* Vehicle = Allow() ? GetDriven() : nullptr;
 	if (Vehicle)
 	{
-		Vehicle->SetLights(bOn);
+		Vehicle->ChooseLights(bOn);
 	}
 }
 

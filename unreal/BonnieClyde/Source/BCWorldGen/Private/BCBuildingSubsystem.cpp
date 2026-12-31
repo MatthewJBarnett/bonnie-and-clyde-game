@@ -1106,7 +1106,7 @@ namespace BCRoomLight
 				}
 				const double Away = FVector::Dist(Light->GetComponentLocation(), Point);
 				const double Edge = FMath::Square(FMath::Clamp(1.0 - FMath::Pow(Away / Light->AttenuationRadius, 4.0), 0.0, 1.0));
-				Lux += Part.GetLampLumens(Index) / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
+				Lux += Part.GetLumens(Index) / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
 			}
 			Least = FMath::Min(Least, Lux);
 		}
@@ -1155,7 +1155,7 @@ namespace BCRoomLight
 					Before.Add(Part->IsLampBurning(Index));
 					Burning += Before.Last() ? 1 : 0;
 				}
-				if (Part->IsGlassBurning() && Burning == 0)
+				if (Part->IsGlassBurning(false) && Burning == 0)
 				{
 					Say(*Info, Hour, TEXT("the glass glows, and no lamp burns"));
 				}
@@ -1188,7 +1188,7 @@ namespace BCRoomLight
 					}
 					++Rooms;
 				}
-				if (!Part->IsGlassBurning())
+				if (!Part->IsGlassBurning(true))
 				{
 					Say(*Info, Hour, TEXT("the lamps burn, and the glass is dark"));
 				}

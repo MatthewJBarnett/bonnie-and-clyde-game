@@ -3,6 +3,7 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCQuietGarbage.h"
+#include "BCReady.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Containers/Ticker.h"
 #include "Engine/Engine.h"
@@ -118,6 +119,7 @@ namespace BCFrameKeeper
 		IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(*Name);
 		if (!Variable)
 		{
+			BCReady::Silent(FName(*Name), TEXT("This engine has no such setting: when the game is slow, this step does not make it faster."));
 			return false;
 		}
 		const uint32 Priority = static_cast<uint32>(Variable->GetFlags()) & static_cast<uint32>(ECVF_SetByMask);

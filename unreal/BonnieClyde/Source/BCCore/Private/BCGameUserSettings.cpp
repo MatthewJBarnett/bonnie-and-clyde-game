@@ -2,6 +2,7 @@
 
 #include "BCFrameKeeper.h"
 #include "BCLog.h"
+#include "BCReady.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMemory.h"
@@ -27,7 +28,7 @@ namespace
 		}
 		else
 		{
-			UE_LOG(LogBC, Warning, TEXT("This engine has no console variable %s"), Name);
+			BCReady::Silent(FName(Name), TEXT("This engine has no such setting: the graphics level does not change it."));
 		}
 	}
 }

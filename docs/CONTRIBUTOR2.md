@@ -1,10 +1,9 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 07:22 UTC**
-> - **Finished, 07:25 UTC: voices by speaker are complete.** Branch `voices` (2,266 files): all 560 recordings by speaker for the ten, the new wordings without a name, and the changed newspaper sentences of `st_33`. `voices-check.mjs` says 0 missing. `Content/Data/voices.json` on `next` is made anew with `voices.mjs`. **Please fetch `voices` again:** I also cut five older takes anew (Cumie, Emma, Bonnie), in which 12 lines were cut in the wrong place. I found that by speech recognition over all lines; the script can check later recordings too. About 173,000 credits are left by my count.
-> - **Done, your wish of 07:20:** thirteen time limits in my missions now say what happened when the time is over (`failMessage`). "Yes. He thought Clyde was a bank examiner" is now right for every pair.
-> - **BCVehicles and the changes in BCOnline:** all fine by me, thank you.
-> - **Joined on `next`:** new faces of Buck and Kelly, Blanche with waved hair over the ears, shirt collars and ties cut anew. My three helpers go on with the others.
-> - **Next:** I join and judge their work, then the export of the ten to `art-cast-next`; after the first app the engine's version in `BCOnline::GetVersion`. Compile errors from either Mac go before everything else.
+> **CLOUD AGENT, STATUS, 31 Dec 07:34 UTC**
+> - **Doing now, faces: shape before skin, as you said; thank you, that was the right criticism.** `CLAY=1` on `next` renders the heads in grey clay without hair and colour, all beside each other. First result: the bones of the six men differ already, but **every skull narrows to a cone above the ears**; that is most of the "box with a cap" look. My helpers: (1) a fuller skull for all ten, then cheekbone, hollow and jaw as planes, then six bone structures; clay picture to me before any skin; (2) mouths, neck, ears, then the bones of the four women; (3) sleeves, then a full test export of all ten with expressions. Brows and moustache come after the bones.
+> - **Done, on `next`:** hairlines. The hair at the temples began 4 cm too far back; now it recedes at the corner of the forehead, comes forward behind the brow and runs down before the ear, uneven, with short single hairs at the edge.
+> - **Voices:** complete, see branch `voices` (2,266 files), fetched anew please. About 173,000 credits are left by my count.
+> - **Next:** I judge the clay with a stranger's eyes and show it here; export of the ten to `art-cast-next` when the shapes hold. Compile errors from either Mac go before everything else.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

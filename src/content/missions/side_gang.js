@@ -101,7 +101,7 @@ export default withCrew([
     opal: Yes. Get him out of there. If you manage it, bring him to me, and I'll give him a real interview.`),{with:'opal'}),
    { type:'interact', key:'plain_0', prompt:'"Peppermint, sir?"', hold:0, checkpoint:true, objective:"Three of Captain Teller's men are in the lobby, dressed as moviegoers. Put on the usher's cap, take his tray, and offer the man at the stairs a peppermint. You have to get past him to the projection room",
      spawn:[ped('plain','deputy','Man reading a program',near('dallas_theatre',4,2),'wander',{count:3,spread:7,weapon:'revolver',faction:'police'}),
-      ped('ray','raymond','Raymond Hamilton',inside('dallas_theatre',0,3),'sit',{faction:'gang',essential:true}),ped('alvin','man_town','Alvin Stubb',roof('dallas_theatre',3,-7),'work',{essential:true})], say:L(`plain_0: How much are the peppermints?
+      ped('ray','raymond','Raymond Hamilton',inside('dallas_theatre',0,7),'sit',{faction:'gang',essential:true}),ped('alvin','man_town','Alvin Stubb',roof('dallas_theatre',3,-7),'work',{essential:true})], say:L(`plain_0: How much are the peppermints?
       bonnie: Five cents, sir. You're holding your program upside down.
       > any
       plain_1: Quiet. Is Hamilton still in the third row?
@@ -389,7 +389,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
    jump('school'),
 
    label('mine'),
-   { type:'collect', keys:['stick'], checkpoint:true, objective:'Take a stick of dynamite from the box by the mine office', spawn:[{key:'stick',type:'pickup',item:'dynamite',at:near('commerce_mine',22,-20),label:'Stick of mine dynamite'}] },
+   { type:'collect', keys:['stick'], checkpoint:true, objective:'Take a stick of dynamite from the box by the mine office', spawn:[{key:'stick',type:'pickup',item:'dynamite',at:near('commerce_mine',30,-20),label:'Stick of mine dynamite'}] },
    { type:'goto', at:mine('commerce_mine',0,14), radius:6, onFoot:true, heat:0, objective:'Let Slocum see you, and run into the tunnel',
      say:L(`clyde: Vern Slocum! Here I am! Come and get your reward!
       > any
@@ -1001,7 +1001,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
     > any
      > st_clair: Captain Teller doesn't want his money back. When somebody buys a debt like that, he wants to own the man. Why Raymond?
     moses: So Mr. Hamilton will have to do what he says. I think he wants Mr. Hamilton to lead you into a trap. He is at the Hotel Adolphus this morning. You could follow him.`),{with:'moses'}),
-   { type:'goto', at:near('dallas_hotel',26,2), radius:14, checkpoint:true, objective:'Wait for Raymond across the street from the Hotel Adolphus Annex',
+   { type:'goto', at:near('dallas_hotel',14,2), radius:14, checkpoint:true, objective:'Wait for Raymond across the street from the Hotel Adolphus Annex',
      spawn:[ped('ray','raymond','Raymond Hamilton','dallas_hotel','idle',{faction:'gang',essential:true})] },
    { type:'follow', key:'ray', path:['dallas_hotel','dallas_paper','dallas_station','dallas_boxing'], min:9, max:50, checkpoint:true, objective:'Follow Raymond and see where he goes', failIf:[{distance:{key:'ray',m:90}}],
      say:L(`clyde: He told me he'd saved up for that new coat. Now I know where the money came from.

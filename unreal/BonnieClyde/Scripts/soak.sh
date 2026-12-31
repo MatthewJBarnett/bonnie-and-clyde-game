@@ -3,7 +3,7 @@
 #   Scripts/soak.sh                30 minutes in Grapevine, from the editor's program
 #   Scripts/soak.sh 60             longer
 #   MAP=/Game/Generated/World/BC_World Scripts/soak.sh 60      the whole map
-#   APP=/path/BonnieClyde.app Scripts/soak.sh 30               the packaged app, with the map that is in it
+#   APP=/path/BonnieClyde.app Scripts/soak.sh 30               the packaged app, with the map that is in it. When macOS asks whether the terminal may see data of other apps: Allow
 #   Scripts/soak.sh together 2                                 two players on this computer who join, lose the line and change the host (or 6); see net_soak.py
 # Hands off, window in front, charger in. In a running game: BC.Perf.Soak 30, and BC.Perf.Soak stop.
 set -uo pipefail
@@ -13,6 +13,7 @@ if [ "${1:-}" = together ]; then
 fi
 MINUTES="${1:-30}"
 OUT="$PWD/Saved/Profiling/BCPerf/soak_send_back.txt"; LOG="$PWD/Saved/Logs/Soak.log"
+if [ -n "${APP:-}" ]; then . Scripts/app_box.sh; LOG="$(app_log "$APP" "$LOG")"; fi
 mkdir -p Saved/Logs Saved/Profiling/BCPerf
 rm -f "$LOG" "$OUT"
 MARK="$PWD/Saved/Profiling/BCPerf/.soak"; touch "$MARK"; sleep 1

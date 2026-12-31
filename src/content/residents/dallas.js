@@ -584,7 +584,7 @@ y You brake late and change gear early. I can see it from the wear. Change gear 
 > mags_holloway Mags Holloway is the best racing driver in Texas. I built her engine.
 > roy_teller Captain Teller makes me repair his police cars for nothing. So I put sugar in his gas tank.
 ! lore search:dallas_garage | Behind the parts catalogues: a photograph of American soldiers in France. Otto is in the front row as a sergeant, with two medals. He has never told anybody.
-? item whiskey 1 | Every year on the 28th of May I drink a glass to my friends who died in the war. This year I can't afford a bottle. Can you get me one? | Thank you. We were four friends, and I'm the only one who came home.
+? item whiskey 1 | Every year on May twenty-eighth I drink a glass to my friends who died in the war. This year I can't afford a bottle. Can you get me one? | Thank you. We were four friends, and I'm the only one who came home.
 
 amory_sloane|Judge Amory Sloane|banker|66|m|home:dallas:north|dallas_court|proud crooked cautious|wealth=1 price=200
 @ Thick white hair, black robe over a golfing pullover.
@@ -605,7 +605,7 @@ x You robbed a court of law. I'll have to sign a warrant for you myself.
 t I dismissed the charge against you. It was a small one, but I could do that much.
 k If they bring you before me for that killing, I'll have to sentence you to death.
 p There's a warrant for you on my desk. I won't sign it before noon, so leave the city now.
-q Four years ago I took money for a decision, for the first time. It was the ninth of October. I've done it many times since.
+q Four years ago I took money for a decision, for the first time. It was October ninth. I've done it many times since.
 b I sentenced your husband to five years, Miss Parker. He looked at you the whole time. I'm sorry for you.
 > harlan_whitlock I owe Mr. Whitlock twelve thousand dollars. If I don't decide his cases the way he wants, he'll take my house.
 > walt_dunning Sergeant Dunning is an honest man. He knows I take money, and he still stands up when I come in.

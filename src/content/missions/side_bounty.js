@@ -981,7 +981,7 @@ const bayouKeeps={
    earl: It isn't mine!
    amos_kern: Your name is on the price tag, Earl. You stole that gun, and you blamed an innocent man.
    earl: You'll have to catch me first!`)},
-  {type:'chase',key:'earl',distance:12,path:[at('shreveport_fence',30,26),'shreveport_docks','kilgore_field'],objective:'Earl Tolbert is getting away in a truck with the machine gun. Catch him for the sheriff',music:'chase',checkpoint:true,failIf:[{dead:'earl'}],spawn:[foe('earl','Earl Tolbert',at('shreveport_fence',28,25),'sawed_off',{behavior:'drive',health:150,essential:true}),car('earl_truck','truck_flatbed',at('shreveport_fence',28,25),0,{driver:'earl'})]},
+  {type:'chase',key:'earl',distance:12,path:[at('shreveport_fence',30,26),'shreveport_docks','kilgore_field'],objective:'Earl Tolbert is getting away in a truck with the machine gun. Catch him for the sheriff',music:'chase',checkpoint:true,failIf:[{dead:'earl'}],spawn:[foe('earl','Earl Tolbert',at('shreveport_fence',25,30),'sawed_off',{behavior:'drive',health:150,essential:true}),car('earl_truck','truck_flatbed',at('shreveport_fence',25,30),0,{driver:'earl'})]},
   {type:'hold_up',key:'earl',objective:'Hold Earl at gunpoint for the sheriff',say:L(`earl: Let me go! I'll give you half of what I get for the gun!
    clyde: No. You wanted an innocent man to go to prison for it. We're waiting for the sheriff.
      > any`)},

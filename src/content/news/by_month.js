@@ -94,7 +94,7 @@ VETERANS RIDE TO WASHINGTON
 Hundreds of men who fought in the World War are on their way to Washington. They were promised a payment for the year 1945, and they want it now. They have no money for tickets, so they ride on freight trains.
 1932-06 messenger
 LETTERS WILL COST THREE CENTS
-From the sixth of July you will need a three-cent stamp for a letter. It has been two cents for thirteen years. Mrs. Broussard at the post office asks us to say that it was not her idea.
+Starting on July 6 you will need a three-cent stamp for a letter. It has been two cents for thirteen years. Mrs. Broussard at the post office asks us to say that it was not her idea.
 1932-07 plainsman
 WHEAT COSTS SIXTY CENTS TO GROW, SELLS FOR TWENTY-FIVE
 A farmer in this county spends about sixty cents to grow a bushel of wheat, and gets twenty-five for it. The more he grows, the more he loses. Several men have worked this out with a pencil and gone fishing.

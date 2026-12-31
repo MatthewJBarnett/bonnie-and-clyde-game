@@ -5,6 +5,8 @@
 #include "GameFramework/CharacterMovementReplication.h"
 #include "BCCharacterMovement.generated.h"
 
+struct FMovementBaseInterfaceData;
+
 class ABCCharacter;
 
 /** Values of CustomMovementMode. */
@@ -191,7 +193,7 @@ protected:
 	virtual void ProcessLanded(const FHitResult& Hit, float RemainingTime, int32 Iterations) override;
 	virtual void SimulateMovement(float DeltaTime) override;
 	virtual bool ClientUpdatePositionAfterServerUpdate() override;
-	virtual bool ServerCheckClientError(float ClientTimeStamp, float DeltaTime, const FVector& Accel, const FVector& ClientWorldLocation, const FVector& RelativeClientLocation, UPrimitiveComponent* ClientMovementBase, FName ClientBaseBoneName, uint8 ClientMovementMode) override;
+	virtual bool ServerCheckClientError(float ClientTimeStamp, float DeltaTime, const FVector& Accel, const FVector& ClientWorldLocation, const FVector& RelativeClientLocation, FMovementBaseInterfaceData* ClientMovementBase, FName ClientBaseBoneName, uint8 ClientMovementMode) override;
 
 private:
 	struct FTraversePlan

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Is every place that the content names a place where somebody can stand, and where a car fits? Worst first.
-    python3 tools/mission-places.py [--all] [--id=sm_driving_02] [--json] [--quick] [--write]        (needs numpy; run tools/export-data.mjs before it)
+    python3 tools/mission-places.py [--all] [--id=sm_driving_02] [--json] [--quick] [--write] [--cameras] [--early]        (needs numpy; run tools/export-data.mjs before it)
 Reads what the map is made from (Content/Data: buildings.json, World/*; the yard things and street furniture as world_buildings_town.py works them out, left out with --quick) and the
 exported missions, encounters, residents and collectibles. A point is worked out as BCMissionWorld::PlaceToWorld and Ground do it in the game: by what it means (front door, inside, a use
 point, part of a trip), then onto the road, into a room, onto a roof or out through a wall.
 FAULT: nobody can stand there, or it is another place than the words say. CHECK: probably fine, look at it. --write: _ground.js for the story kit, after houses or tunnels have changed. Exit code 1 when there is a fault.
-Not known here: parked cars and furniture. The game looks for a free spot around the point for people (up to 2.7 m)."""
+--early: in the order in which players come to them. --cameras: _cameras.js, after houses have changed.
+Not known here: cars that the traffic parks. The game looks for a free spot around the point for people (up to 2.7 m)."""
 import collections, heapq, json, math, os, struct, sys, zlib
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); DATA = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'Content', 'Data')
@@ -78,24 +79,27 @@ class World:
         for i, (x, y, _) in enumerate(s.T): s.tg[int(x // 1600), int(y // 1600)].append(i)
         s.graph = collections.defaultdict(list); s.edges = {e['id']: e for e in N['edges']}
         for e in N['edges']: l = sum(math.dist(p[:2], q[:2]) for p, q in zip(e['pts'], e['pts'][1:])); s.graph[e['a']].append((e['b'], l, e, 1)); s.graph[e['b']].append((e['a'], l, e, -1))
-        s.routes = {}; s.things = collections.defaultdict(list)
+        s.routes = {}; s.things = collections.defaultdict(list); s.items = {}; s.fences = Lines((f['kind'], f['pts'], 0) for f in N.get('fences', []) if f['kind'] != 'half_buried')
         if not quick: s.dress()
     def dress(s):
         """Derricks, tanks, wagons, stalls, tents, poles and benches are in no file: the map maker works them out, the same every time."""
         bc = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'Content', 'Python', 'bc'); sys.path.insert(0, bc); sys.dont_write_bytecode = True
-        import world_buildings_compile as c, world_buildings_town as t
+        import world_buildings_compile as c, world_buildings_town as t, world_buildings_furnish as f
         d = c.world(); street, _ = t.dress(d); size = {}
         for table in (t.SMALL, t.SIZES, c.YARD): size.update({k: v for k, v in table.items() if isinstance(v, (tuple, list)) and len(v) >= 2})
         get = lambda o, k: o[k] if isinstance(o, dict) else getattr(o, k)
         for o in list(d['props']) + list(street):
             n = get(o, 'n'); z = size.get(n)
-            if n in c.FLAT or not z: continue
-            x, y = get(o, 'x') * 100, get(o, 'y') * 100; a = math.radians(get(o, 'yaw')); s.things[int(x // 1600), int(y // 1600)].append((n, x, y, math.cos(a), math.sin(a), z[1] * 50, z[0] * 50))
+            if n in c.FLAT or not z or n.startswith(('litter', 'straw')): continue
+            x, y = get(o, 'x') * 100, get(o, 'y') * 100; a = math.radians(get(o, 'yaw')); s.things[int(x // 1600), int(y // 1600)].append((n, x, y, math.cos(a), math.sin(a), z[1] * 50, z[0] * 50, z[2] * 100 if len(z) > 2 else 200))
+        for b in d['buildings']:
+            rows = [(i['n'], i['x'] * 100, i['y'] * 100, i['z'] * 100, math.radians(i['r']), *[v * 100 for v in f.ITEMS[i['n']][:3]]) for q in b.plan.rooms for i in q.items if i.get('b') and i['n'] in f.ITEMS] if b.plan and b.enter else []
+            if rows: s.items[b.id] = rows
     def thing(s, x, y, room):
         """The yard thing whose ground reaches to within `room` of the point."""
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
-                for n, px, py, c, q, hx, hy in s.things.get((int(x // 1600) + i, int(y // 1600) + j), ()):
+                for n, px, py, c, q, hx, hy, _ in s.things.get((int(x // 1600) + i, int(y // 1600) + j), ()):
                     dx, dy = x - px, y - py; u, v = dx * c + dy * q, -dx * q + dy * c
                     if abs(u) < hx + room and abs(v) < hy + room: return n, hx, hy, min(hx + 0 - abs(u), hy - abs(v))
         return None
@@ -117,6 +121,36 @@ class World:
                     o = max(h.outside(x, y), 0)
                     if o <= reach and (best is None or o < best[0]): best = (o, h)
         return best[1] if best else None
+    def furniture(s, h, x, y, z, room=0.):
+        """What stands in this house at a point (z above the ground floor)."""
+        u, v = h.local(x, y)
+        for n, px, py, pz, a, w, d, t in s.items.get(h.id, ()):
+            if pz <= z < pz + t:
+                dx, dy = u - px, v - py; c, q = math.cos(a), math.sin(a)
+                if abs(dx * c + dy * q) < d / 2 + room and abs(-dx * q + dy * c) < w / 2 + room: return n
+        return None
+    def clear(s, target, tz, e, ez):
+        """The game looks from what is filmed back to the lens. How far it gets: (share of the way, what is in the way)."""
+        if target.slot == 'below': return 1., None
+        D = math.dist((target.x, target.y), e); T = target.house if target.slot in ('in', 'mark') else None; L = math.hypot(D, ez - tz); n = max(4, int(L / 15)); room = None; u0 = v0 = 0
+        for i in range(int(n * 45 / max(L, 90)) + 1, n + 1):
+            k = i / n; x, y, z = target.x + (e[0] - target.x) * k, target.y + (e[1] - target.y) * k, tz + (ez - tz) * k; h = s.house(x, y)
+            if T is not None:
+                if h is not T: return k, 'the outer wall of ' + T.id
+                u, v = T.local(x, y); lz = z - T.z; R = next((q for q in T.b.get('rooms', []) if q['x0'] <= u <= q['x1'] and q['y0'] <= v <= q['y1'] and q['z'] - 20 <= lz < q['z'] + q['h']), None)
+                if R is None and room is not None: return k, 'the ceiling or a wall of ' + T.id
+                if room is not None and R is not room:
+                    if not any(abs((q['y'] if q['ax'] == 'y' else q['x']) - (v if q['ax'] == 'y' else u)) < q['w'] / 2 and abs((q['x'] if q['ax'] == 'y' else q['y']) - (u if q['ax'] == 'y' else v)) < 40 and lz < q['z'] + q['h'] for q in T.b['doors']): return k, 'a wall between two rooms of ' + T.id
+                room = R; f = s.furniture(T, x, y, lz)
+                if f and L * k > 90: return k, 'a ' + f
+            else:
+                if h and h.z - 50 < z < h.z + h.h: return k, h.id
+                if s.at(x, y) > z + 10: return k, 'the ground'
+                if L * k > 120:
+                    t = s.thing(x, y, 8)
+                    if t and z < s.at(x, y) + next(q[7] for c in [s.things] for i2 in (-1, 0, 1) for j2 in (-1, 0, 1) for q in c.get((int(x // 1600) + i2, int(y // 1600) + j2), ()) if q[0] == t[0]): return k, 'a ' + t[0]
+                    if z < s.at(x, y) + 350 and s.tree(x, y, 8): return k, 'a tree'
+        return 1., None
     def tree(s, x, y, room):
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
@@ -256,6 +290,10 @@ def look(W, s, use, radius=0):
     if abs(x) > HALF - 4000 or abs(y) > HALF - 4000: add('FAULT', 99, 'is at the edge of the world'); return out
     if s.slot in ('in', 'roof', 'mark', 'below') and s.house is not None:
         if use in ('car', 'drive') and s.house.b['use'] not in ('garage', 'barn', 'station'): add('FAULT', 88, f'a car has to be inside {s.house.id}')
+        t = W.furniture(s.house, x, y, 60, 15) if s.slot == 'in' else None
+        if t:
+            free = any(W.house(x + d * math.cos(a), y + d * math.sin(a)) is s.house and not W.furniture(s.house, x + d * math.cos(a), y + d * math.sin(a), 60, 36) for d in (90, 180, 270) for a in np.linspace(0, 5.5, 8))
+            if not free: add('FAULT', 65, f'stands in a {t}, and there is no room within 2.7 m')
         return out
     if s.slot == 'below': return out
     br = W.bridges.near(x, y, 1500); onb = br and br[0] < br[1] + 50; dep, wet = W.water(x, y); road = W.roads.near(x, y, 13000); onroad = road and road[0] < road[1] + 60
@@ -263,7 +301,8 @@ def look(W, s, use, radius=0):
     elif dep > 25 and not onb: add('CHECK', 30, f'stands in {wet}, {dep:.0f} cm deep')
     a = W.slope(x, y); lim = 48 if use == 'person' else 24
     near = use in ('drive', 'pass') and road and road[0] < road[1] + radius      # the road itself lies inside the circle
-    if a > lim and not onroad and not onb: add('CHECK' if near else 'FAULT', 70 + min(20, a - lim), f'is on a slope of {a:.0f} degrees')
+    if near: return out
+    if a > lim and not onroad and not onb: add('FAULT', 70 + min(20, a - lim), f'is on a slope of {a:.0f} degrees')
     elif a > lim - 12 and use != 'person' and not onroad and not onb: add('CHECK', 25, f'a car on a slope of {a:.0f} degrees')
     rl = W.rails.near(x, y, 1200)
     if rl and rl[0] < (170 if use == 'person' else 300) and use != 'pass': add('CHECK' if onroad and use != 'car' else 'FAULT', 78 if use == 'car' else 50, f'is on the rails, {rl[0] / 100:.1f} m from the middle of the track')
@@ -272,7 +311,9 @@ def look(W, s, use, radius=0):
         if t and min(t[1], t[2]) > 80: deep = t[3]; add('FAULT' if deep > 270 else 'CHECK', 74 if deep > 270 else 22, f'is in the middle of a {t[0]}' if deep > 270 else f'is against a {t[0]}, the game moves it aside')
         if W.tree(x, y, 5): add('CHECK', 20, 'is in the trunk of a tree')
         return out
-    if not onroad:
+    q = W.fences.near(x, y, 600)
+    if q and q[0] < 160 and not onroad: add('CHECK', 27, f'a fence ({q[2]}) runs {q[0] / 100:.1f} m from the car')
+    if not onroad and not near:
         if not road and W.places.get(s.meant or '', {}).get('type') not in ('racetrack', 'airfield'): add('FAULT' if use != 'car' else 'CHECK', 72, 'is more than 130 m from any road')
         if t: add('FAULT' if use == 'car' and t[3] > 0 else 'CHECK', 66 if t[3] > 0 else 29, f'a car stands in a {t[0]}' if t[3] > 0 else f'a {t[0]} stands close to the car')
         if use == 'car':
@@ -309,16 +350,58 @@ def walkable(W, a, b):
     return None
 
 
+CAST = ('clyde', 'bonnie', 'buck', 'blanche', 'wd_jones', 'raymond', 'henry_methvin', 'player', 'p1')
+def film(W, c, actors, here, off=None, move=True):
+    """(where the camera is hung up, share of the way that is free, what is in the way, metres) for one shot, at its beginning and its end, whichever is worse."""
+    cam = c['cam']
+    def who(p):
+        if isinstance(p, dict) and p.get('spawn') in CAST and p['spawn'] not in actors: return here
+        return resolve(W, p, actors)
+    a, b = who(cam.get('at')), who(cam.get('look') or cam.get('at')); seen = [p.get('spawn') for p in (cam.get('at'), cam.get('look')) if isinstance(p, dict)]
+    # Players stand where the scene is; and whoever has walked since they came is not where they were put.
+    if a and (b is None or math.dist((a.x, a.y), (b.x, b.y)) > 6000) and any(seen): b = a
+    if b and (a is None or math.dist((a.x, a.y), (b.x, b.y)) > 6000) and any(seen): a = b
+    if not a or not b: return None
+    f = off or cam.get('from') or [0, 2, 5]; level = lambda q: q.house.z if q.house is not None and q.slot in ('in', 'mark') else W.at(q.x, q.y); look = cam.get('look') or cam.get('at'); worst = None
+    tz = level(b) + (160 if isinstance(look, dict) and look.get('spawn') else 130 if not (isinstance(look, dict) and look.get('dy')) else 20 + look['dy'] * 100); mv = cam.get('move') or [0, 0, 0]
+    for k in (0, 1) if move and cam.get('move') else (0,):
+        g = [f[n] + mv[n] * k for n in range(3)]; e = (a.x - g[2] * 100, a.y + g[0] * 100); ez = max(level(a) + g[1] * 100, W.at(*e) + 25 if W.at(*e) - level(a) - g[1] * 100 < 120 and b.slot == 'open' else -1e9); d = math.dist((b.x, b.y, tz), (*e, ez))
+        if d < 30: continue
+        share, what = W.clear(b, tz, e, ez)
+        if worst is None or share < worst[1]: worst = (a, share, what, d / 100)
+    return worst
+
+
+def better(W, c, actors, here):
+    """The smallest change of the camera's place that lets it see. None when there is none."""
+    f = c['cam'].get('from') or [0, 2, 5]; d = math.hypot(f[0], f[2]); a0 = math.atan2(f[2], f[0]); rows = []
+    for turn in range(0, 181, 15):
+        for sign in (1, -1):
+            for size in (1, .85, .7, .55, .4):
+                for up in (0, .6, -.5, 1.5, 3): rows.append((turn / 25 + (1 - size) * 5 + abs(up) * .8, turn * sign, size, up))
+    for cost, turn, size, up in sorted(rows):
+        if d * size < 1.1 and d > 1.1 or f[1] + up < .4: continue
+        g = [round(d * size * math.cos(a0 + math.radians(turn)), 1), round(f[1] + up, 2), round(d * size * math.sin(a0 + math.radians(turn)), 1)]; q = film(W, c, actors, here, g)
+        if q and q[1] >= .97: return g
+    return None
+
+
+shown = []
 def missions(W, say):
     seen = 0
     for m in load('missions'):
-        actors = {}; setup = m.get('setup') or {}; here = None
+        parked, came = {}, {}; actors = {}; setup = m.get('setup') or {}; here = None
         def spawns(rows, where):
             nonlocal seen
             for q in rows or []:
                 s = resolve(W, q.get('at'), actors) if q.get('at') else None
                 if s is None: continue
                 seen += 1; [actors.__setitem__(k, s) for k in [q['key']] + [f"{q['key']}_{i}" for i in range(q.get('count') or 0)]]
+                if q['type'] == 'vehicle' and s.slot != 'in':
+                    for k, o in parked.items():
+                        if any(z['type'] == 'jump' and not z.get('if') for z in m['stages'][came[k] + 1:int(where.split()[0]) if where[0].isdigit() else 0]): continue      # another branch
+                        if k != q['key'] and math.dist((o.x, o.y), (s.x, s.y)) < 330: say(m['id'], where, f"vehicle {q['key']}", [('FAULT', 64, f'stands {math.dist((o.x, o.y), (s.x, s.y)) / 100:.1f} m from the car {k}')], s)
+                    parked[q['key']] = s; came[q['key']] = int(where.split()[0]) if where[0].isdigit() else -1
                 if not (q.get('type') == 'ped' and q.get('behavior') == 'drive'): say(m['id'], where, f"{q['type']} {q['key']}", look(W, s, 'car' if q['type'] == 'vehicle' else 'person'), s)
         g = m.get('giver')
         if g and g.get('location'):
@@ -360,21 +443,15 @@ def missions(W, say):
                 for q in j['steps']:
                     s = resolve(W, q['at'], actors); seen += 1
                     if s: say(m['id'], w, 'friend: ' + j['task'][:40], look(W, s, 'person'), s)
-            for n, c in enumerate(st.get('shots') or []):
-                cam = c['cam']; a, b = resolve(W, cam.get('at'), actors), resolve(W, cam.get('look') or cam.get('at'), actors); seen += 1
-                if not a or not b: continue
-                f = cam.get('from') or [0, 2, 5]; e = (a.x - f[2] * 100, a.y + f[0] * 100); up = f[1] * 100; dist = max(1, math.dist(e, (b.x, b.y))); note = []; target = b.house if b.slot in ('in', 'mark') else None; wanted = W.by.get(b.meant or '')
-                # What stands between the lens and what it looks at. The game moves the lens in front of the wall, but not nearer than a quarter of the way: a wall in that quarter hides everything.
-                for k in np.linspace(.06, 1, 32):
-                    if dist * k < 250: continue
-                    h = W.house(b.x + (e[0] - b.x) * k, b.y + (e[1] - b.y) * k); z = W.at(b.x, b.y) + 130 + (up - 130) * k
-                    if h and h is not target and h is not wanted and h.z + h.h > z: note.append(('FAULT' if k < .25 and dist < 12000 else 'CHECK', 48 + (1 - k) * 30, f'shot {n + 1}: {h.id} stands between the camera and what it looks at, {dist * k / 100:.0f} of {dist / 100:.0f} m')); break
-                gz = W.at(*e)
-                if gz > W.at(a.x, a.y) + up + 400: note.append(('CHECK', 40, f'shot {n + 1}: the camera is {(gz - W.at(a.x, a.y) - up) / 100:.0f} m inside a hill'))
-                say(m['id'], w, 'scene', note, a)
             for q in st.get('place') or []:
                 s = resolve(W, q.get('at'), actors) if q.get('at') else None
                 if s: seen += 1; actors[q['key']] = s; say(m['id'], w, 'actor ' + q['key'], look(W, s, 'person'), s)
+            for n, c in enumerate(st.get('shots') or []):
+                seen += 1; q = film(W, c, actors, here)
+                if q is None: continue
+                a, share, what, metres = q
+                if share < .6: say(m['id'], w, 'scene', [('FAULT' if share < .25 or metres * share < 1.2 and metres > 2 else 'CHECK', 80 - share * 60, f'shot {n + 1}: {what} stands {metres * share:.1f} m from what is filmed; the lens should be {metres:.1f} m away')], a)
+                shown.append((m, i, n, c, dict(actors), here))
     return seen
 
 
@@ -422,18 +499,71 @@ def write(W):
             run += math.dist(a[:2], b[:2])
             if run > 600: rows.append(b); run = 0
         tunnels[i] = [[m(p[1]), m(-p[0])] for p in rows + [T[-1]]]
+    # The road past the door of each place: points every 10 m, 12 to each side, straight on at crossings.
+    roads = {}
+    def walk(e, k, w, start):
+        out, need, at = [], 1000, start; seen = {e['id']}; pts = e['pts'][k + 1:] if w > 0 else e['pts'][:k + 1][::-1]
+        while len(out) < 12:
+            for p in pts:
+                d = math.dist(at[:2], p[:2])
+                while d >= need and len(out) < 12: t = need / d; at = (at[0] + (p[0] - at[0]) * t, at[1] + (p[1] - at[1]) * t); out.append(at); d = math.dist(at[:2], p[:2]); need = 1000
+                need -= d; at = p
+            if len(out) >= 12: break
+            n = e['b'] if w > 0 else e['a']; tail = pts[-3:] if len(pts) > 1 else [start, *pts]; hx, hy = tail[-1][0] - tail[0][0], tail[-1][1] - tail[0][1]; best = None
+            for _, _, q, v in W.graph[n]:
+                if q['id'] in seen or len(q['pts']) < 2: continue
+                P = q['pts'] if v > 0 else q['pts'][::-1]; j = min(3, len(P) - 1); gx, gy = P[j][0] - P[0][0], P[j][1] - P[0][1]; c = (hx * gx + hy * gy) / max(1, math.hypot(hx, hy) * math.hypot(gx, gy))
+                if best is None or c > best[0]: best = (c, q, v, P)
+            if not best or best[0] < -.2: break
+            _, e, w, pts = best; seen.add(e['id'])
+        return out
+    for k in sorted(W.places):
+        l = W.places[k]; h = W.by.get(k)
+        if l['type'] == 'town': continue
+        x, y = h.world(*h.entrance[:2]) if h else (l['ux'], l['uy']); q = W.roads.near(x, y, 16000)
+        if not q: continue
+        e = W.edges[q[2]]; i = min(range(len(e['pts']) - 1), key=lambda i: math.dist(e['pts'][i][:2], q[3][:2]) + math.dist(e['pts'][i + 1][:2], q[3][:2])); a, b = walk(e, i, -1, q[3]), walk(e, i, 1, q[3]); roads[k] = [m(q[1]), len(a), *[[m(p[1]), m(-p[0])] for p in a[::-1] + [q[3]] + b]]
     with open(os.path.join(ROOT, 'src', 'content', 'missions', '_ground.js'), 'w', encoding='utf-8') as f:
         f.write('// Written by tools/mission-places.py --write from the data the map is made of. Not by hand.\n// house: place: [x, z, half across the front, half deep, yaw in Unreal, 1 with a cellar, the entrance point in the frame of the house (to the front, to the right) and the way out of the door]; tunnels: points every 6 m from the first entrance, x and z.\n')
-        f.write('export const HOUSES=' + json.dumps(houses, separators=(',', ':')) + ';\nexport const TUNNELS=' + json.dumps(tunnels, separators=(',', ':')) + ';\n')
+        f.write('export const HOUSES=' + json.dumps(houses, separators=(',', ':')) + ';\nexport const TUNNELS=' + json.dumps(tunnels, separators=(',', ':')) + ';\n// place: half the width of the road past its door, the number of the point at the door, points every 10 m\nexport const ROADS=' + json.dumps(roads, separators=(',', ':')) + ';\n')
+
+
+def cameras(W):
+    """src/content/missions/_cameras.js: another place for every camera of the main story that sees a wall. Run it on freshly exported data."""
+    p = os.path.join(ROOT, 'src', 'content', 'missions', '_cameras.js'); old = json.loads(open(p, encoding='utf-8').read().split('CAMERAS=')[1].rstrip().rstrip(';')) if os.path.exists(p) else {}
+    missions(W, lambda *a: None); left = 0; done = 0
+    for m, i, n, c, actors, here in shown:
+        q = film(W, c, actors, here)
+        if q is None or q[1] >= .6 or m['id'] in ('gv_opening',) or m['id'].startswith(('sm_mystery', 'sm_showbiz', 'bk_')): continue
+        g = better(W, c, actors, here)
+        if g is None: left += 1; print('no better place:', m['id'], i, n + 1, q[2]); continue
+        f = c['cam']['from']; rows = old.setdefault(m['id'], []); r = next((r for r in rows if r[1] == f and r[2] == [i, n]), None); done += 1
+        if r: r[1] = g
+        else: rows.append([f, g, [i, n]])
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write('// Written by tools/mission-places.py --cameras: a wall, a tree or a wardrobe stood in front of these cameras. mission: [[where the author hung it, where it hangs now, [stage, shot]], ...], metres in data axes.\n')
+        f.write('export const CAMERAS=' + json.dumps(old, separators=(',', ':')) + ';\n')
+    print(done, 'cameras moved,', left, 'left')
+
+
+# How early somebody gets there, on the road of docs/unreal/first-hour.md: the day it opens, then the order in which jobs are offered.
+def early():
+    order = {}; rows = []
+    for m in load('missions'):
+        r = m.get('requires') or {}; day = r.get('afterDay'); day = r.get('rememberedDay', -999) if day is None else day; rows.append((day, m['kind'] != 'story', m.get('turn') or 999, m['id']))
+    for n, q in enumerate(sorted(rows)): order[q[3]] = n
+    return order
 
 
 def main():
     if '--write' in sys.argv: write(World(True)); return 0
+    if '--cameras' in sys.argv: cameras(World(False)); return 0
     only = next((a[5:] for a in sys.argv if a.startswith('--id=')), None); W = World('--quick' in sys.argv); rows = []
     def say(id, where, what, notes, s):
         if only and id != only: return
         for level, n, text in notes: rows.append((level != 'FAULT', -n, id, where, what, text, round(s.y / 100, 1) if s else 0, round(-s.x / 100, 1) if s else 0))
     n = missions(W, say) + others(W, say); rows = sorted(set(rows)); bad = [r for r in rows if not r[0]]
+    if '--early' in sys.argv: o = early(); rows.sort(key=lambda q: (o.get(q[2], 999), q[1]))
     if '--json' in sys.argv: print(json.dumps(rows)); return len(bad)
     for r in rows:
         if r[0] and '--all' not in sys.argv and not only: continue

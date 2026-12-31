@@ -435,6 +435,37 @@ FString UBCOnlineSubsystem::GetCode() const
 	return Crew ? Crew->GetCode() : FString();
 }
 
+FString UBCOnlineSubsystem::GetJoinLine(bool bPrivateNetwork) const
+{
+	const FString Code = GetCode();
+	const UWorld* World = GetWorld();
+	if (Code.IsEmpty() || bInternet || !World || World->GetNetMode() != NM_ListenServer || GetAccess() == EBCJoinAccess::Solo)
+	{
+		return FString();
+	}
+	TArray<FString> Mine;
+	FBCLanBeacon::GetOwnAddresses(Mine);
+	const FString* Found = Mine.FindByPredicate([bPrivateNetwork](const FString& One) { return One.StartsWith(TEXT("100.")) == bPrivateNetwork; });
+	if (!Found)
+	{
+		return FString();
+	}
+	// The usual port goes without saying. The engine takes the next one when another program has it.
+	const UNetDriver* Driver = World->GetNetDriver();
+	const TSharedPtr<const FInternetAddr> Local = Driver ? Driver->GetLocalAddr() : nullptr;
+	const int32 Port = Local.IsValid() ? Local->GetPort() : 0;
+	return Code + TEXT("@") + *Found + (Port > 0 && Port != UBCOnlineSettings::Get().GamePort ? FString::Printf(TEXT(":%d"), Port) : FString());
+}
+
+void UBCOnlineSubsystem::CopyJoinLine(bool bPrivateNetwork)
+{
+	const FString Line = GetJoinLine(bPrivateNetwork);
+	if (!Line.IsEmpty())
+	{
+		FPlatformApplicationMisc::ClipboardCopy(*Line);
+	}
+}
+
 void UBCOnlineSubsystem::CopyInvite()
 {
 	const FString Code = GetCode();

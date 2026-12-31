@@ -524,7 +524,7 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 		}
 		Books.FindOrAdd(Place.Id).FindOrAdd(Player->CastId) += static_cast<int32>(Sum);
 		Shelf().Sold.FindOrAdd(What) += Count;
-		OutText = FString::Printf(TEXT("%s: %s, written down"), *BCEconomyTables::GetName(this, What), *BCEconomyTables::Money(Sum));
+		OutText = FString::Printf(TEXT("%s: %s on credit"), *BCEconomyTables::GetName(this, What), *BCEconomyTables::Money(Sum));
 		return true;
 	}
 	if (Verb == TEXT("settle"))
@@ -911,15 +911,15 @@ void UBCEconomySubsystem::HideoutRows(const FBCPlace& Place, const UBCWalletComp
 			const int32 Have = Count(Player, Part.Item);
 			const FString Name = BCEconomyTables::GetName(this, Part.Item);
 			bAny |= Have > 0;
-			Needs += FString::Printf(TEXT("%s%d %s"), Needs.IsEmpty() ? TEXT("") : TEXT(", "), Part.Count, *Name);
+			Needs += (Needs.IsEmpty() ? TEXT("") : TEXT(", ")) + (Part.Count == 1 ? Name : FString::Printf(TEXT("%s (%d)"), *Name, Part.Count));
 			if (Have < Part.Count && Missing.IsEmpty())
 			{
-				Missing = FString::Printf(TEXT("You need %d %s"), Part.Count, *Name);
+				Missing = TEXT("You need more: ") + (Part.Count == 1 ? Name : FString::Printf(TEXT("%s (%d)"), *Name, Part.Count));
 			}
 		}
 		if (bAny)
 		{
-			FBCCounterRow& Row = NewRow(Out, TEXT("make"), Recipe.Id, TEXT("Make"), Recipe.Name, FString::Printf(TEXT("%s Takes %s."), *Recipe.Text, *Needs), 0);
+			FBCCounterRow& Row = NewRow(Out, TEXT("make"), Recipe.Id, TEXT("Make"), Recipe.Name, FString::Printf(TEXT("%s You need: %s."), *Recipe.Text, *Needs), 0);
 			Row.Picture = Recipe.Makes[0].Item;
 			Row.Owned = Count(Player, Recipe.Makes[0].Item);
 			Row.Stock = 1;

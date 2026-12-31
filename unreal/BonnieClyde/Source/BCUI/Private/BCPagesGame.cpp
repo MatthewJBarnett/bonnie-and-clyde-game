@@ -615,7 +615,7 @@ namespace
 			return State ? State->GetDateOfDay(Day) : Day;
 		}
 
-		TSharedRef<SWidget> Story(const FBCUIArticle& Article, float Size)
+		TSharedRef<SWidget> Story(const FBCUIArticle& Article, float Size, float BodySize)
 		{
 			const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[ Words(Article.Headline.ToUpper(), Article.bNotice ? EFace::Bold : EFace::Head, Size, Ink, Article.bNotice ? ETextJustify::Center : ETextJustify::Left, true) ];
@@ -624,7 +624,7 @@ namespace
 			{
 				Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f)[ Picture(Portrait, 144.f, 180.f) ];
 			}
-			Box->AddSlot().AutoHeight().Padding(0.f, 5.f, 0.f, 0.f)[ Words(Article.Body, EFace::Text, 12.5f, Ink, Article.bNotice ? ETextJustify::Center : ETextJustify::Left, true) ];
+			Box->AddSlot().AutoHeight().Padding(0.f, 5.f, 0.f, 0.f)[ Words(Article.Body, EFace::Text, BodySize, Ink, Article.bNotice ? ETextJustify::Center : ETextJustify::Left, true) ];
 			if (Article.bNotice)
 			{
 				return SNew(SBorder).BorderImage(Brush(TEXT("frame"))).BorderBackgroundColor(Ink).Padding(FMargin(18.f, 14.f))[ Box ];
@@ -685,6 +685,13 @@ namespace
 					Row->AddSlot().AutoWidth()[ SNew(SBox).WidthOverride(1.f)[ SNew(SImage).Image(Solid()).ColorAndOpacity(FSlateColor(Ink)) ] ];
 				}
 			}
+			// A day with little news is set in larger letters, so that the page is not mostly empty paper.
+			int32 Letters = Lead ? Lead->Body.Len() : 0;
+			for (const FBCUIArticle* Article : Today)
+			{
+				Letters += Article->Body.Len();
+			}
+			const float Type = Letters < 1500 ? 1.25f : 1.f;
 			if (Lead)
 			{
 				const FName Portrait(*(TEXT("p_") + Lead->Picture.ToString()));
@@ -693,13 +700,13 @@ namespace
 					Column[0]->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 6.f)[ Picture(Portrait, 192.f, 240.f) ];
 					Filled[0] += 500;
 				}
-				Column[0]->AddSlot().AutoHeight()[ Words(Lead->Body, EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+				Column[0]->AddSlot().AutoHeight()[ Words(Lead->Body, EFace::Text, 14.f * Type, Ink, ETextJustify::Left, true) ];
 				Filled[0] += Lead->Body.Len() + 100;
 			}
 			for (const FBCUIArticle* Article : Today)
 			{
 				const int32 Best = Filled[1] <= Filled[2] ? (Filled[0] < Filled[1] ? 0 : 1) : (Filled[0] < Filled[2] ? 0 : 2);
-				Column[Best]->AddSlot().AutoHeight().Padding(0.f, Filled[Best] > 0 ? 14.f : 0.f, 0.f, 0.f)[ Story(*Article, Article->bNotice ? 14.f : 19.f) ];
+				Column[Best]->AddSlot().AutoHeight().Padding(0.f, Filled[Best] > 0 ? 14.f : 0.f, 0.f, 0.f)[ Story(*Article, (Article->bNotice ? 14.f : 19.f) * Type, 13.f * Type) ];
 				Filled[Best] += Article->Body.Len() + Article->Headline.Len() * 3 + 120;
 			}
 			if (!Lead)
@@ -1118,7 +1125,7 @@ namespace
 			for (const FBCCrewView& Member : Hud.Crew)
 			{
 				const int32 PlayerId = Member.PlayerId;
-				const FString Condition = Member.bAway ? FString::Printf(TEXT("Connection lost. Their spot is saved for another %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Badly hurt and needs help"))
+				const FString Condition = Member.bAway ? FString::Printf(TEXT("Connection lost. Their spot is saved for %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Badly hurt and needs help"))
 					: Member.Custody == EBCCustody::Jailed ? FString(TEXT("In jail")) : Member.Custody == EBCCustody::Held ? FString(TEXT("In handcuffs")) : FString::Printf(TEXT("Health %d%%"), FMath::RoundToInt32(Member.Health * 100.f));
 				const FString Where = Member.bLocal || Member.bAway ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
 				const FString Line = Member.bLocal || Member.bAway || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
@@ -1202,7 +1209,7 @@ namespace
 			if (Online)
 			{
 				const FString Code = Online->GetCode();
-				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : TEXT("Your friends choose Join a friend and type this code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+				Side->AddSlot().AutoHeight()[ Words(Code.IsEmpty() ? TEXT("Nobody can join this game now.") : Online->GetAccess() == EBCJoinAccess::Local ? TEXT("At home, your friends choose Join a friend and pick your game from the list. They can also type this code:") : TEXT("Your friends choose Join a friend and type this code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				if (!Code.IsEmpty())
 				{
 					Side->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 44.f) ];
@@ -1218,7 +1225,40 @@ namespace
 							}
 						})
 					];
-					Side->AddSlot().AutoHeight()
+					const FString AtHome = Online->GetJoinLine(false);
+					const FString Between = Online->GetJoinLine(true);
+					const auto AddLine = [this, &Side, Weak](FName Key, const FString& Line, bool bPrivate)
+					{
+						Side->AddSlot().AutoHeight()
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ Words(Line, EFace::Bold, 16.f) ]
+							+ SHorizontalBox::Slot().AutoWidth()
+							[
+								TextButton(Key, CopiedLine == Line ? TEXT("Copied") : TEXT("Copy"), [this, Weak, Line, bPrivate]()
+								{
+									if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+									{
+										Service->CopyJoinLine(bPrivate);
+										CopiedLine = Line;
+										RebuildLater();
+									}
+								}, true, EBCButton::Line, 14.f)
+							]
+						];
+					};
+					if (!AtHome.IsEmpty())
+					{
+						Side->AddSlot().AutoHeight()[ Words(TEXT("If their computer can't find your game, they type this instead of the code:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+						AddLine(TEXT("line"), AtHome, false);
+					}
+					if (!Between.IsEmpty())
+					{
+						Side->AddSlot().AutoHeight()[ Words(TEXT("From another house, over a private network that you both use:"), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
+						AddLine(TEXT("line_private"), Between, true);
+					}
+					// The list of friends belongs to a game over the internet, and these lines to one without.
+					if (AtHome.IsEmpty() && Between.IsEmpty()) Side->AddSlot().AutoHeight()
 					[
 						TextButton(TEXT("invite"), TEXT("Invite from the friends list"), [Weak]()
 						{
@@ -1283,13 +1323,14 @@ namespace
 			}
 			Side->AddSlot().AutoHeight()[ Lines ];
 			SetFirst(TEXT("copy"));
-			return Sheet(1240.f, 860.f, TEXT("FRIENDS IN THIS GAME"), TEXT("Up to six people can play together. A new friend starts next to one of you."), Columns(List, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1240.f, 890.f, TEXT("FRIENDS IN THIS GAME"), TEXT("Up to six people can play together. A new friend starts next to one of you."), Columns(List, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:
 		float Wait = 1.f;
 		int32 Sending = -1;
 		bool bCopied = false;
+		FString CopiedLine;
 		TWeakPtr<SScrollBox> People;
 	};
 

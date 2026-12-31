@@ -1,7 +1,7 @@
 #!/bin/bash
-# One command that measures everything new on the branch "next" in Grapevine and leaves one short text to send back. About 15 minutes, never more than 20.
+# One command that measures everything new on the branch "next" in Grapevine and leaves one short text to send back. About 20 minutes, never more than 26. Beginning with the question which thread is behind.
 #   Scripts/measure_new.sh
-# Build the game and the map first. Then: charger in, other programs closed, the window in front, hands off. The game opens twice and closes by itself.
+# Build the game and the map first. Then: charger in, other programs closed, the window in front, hands off. The game opens three times and closes by itself.
 #   MINUTES=30 Scripts/measure_new.sh      more time, for a computer that starts slowly
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -15,7 +15,7 @@ done
 MAP="${MAP:-/Game/Generated/Slice/L_Grapevine}"
 OUT="$PWD/Saved/Profiling/BCPerf/new_send_back.txt"
 mkdir -p Saved/Logs Saved/Profiling/BCPerf Saved/Profiling/CSV
-END=$(( $(date +%s) + ${MINUTES:-19} * 60 ))
+END=$(( $(date +%s) + ${MINUTES:-25} * 60 ))
 MARK="$PWD/Saved/Profiling/BCPerf/.new"; touch "$MARK"; sleep 1
 if command -v caffeinate >/dev/null; then caffeinate -dims -w $$ & fi
 
@@ -35,15 +35,18 @@ play() {
 	done
 	wait "$game" 2>/dev/null
 }
-FIRST="$PWD/Saved/Logs/MeasureNew.log"; SECOND="$PWD/Saved/Logs/MeasureTitle.log"
+FIRST="$PWD/Saved/Logs/MeasureNew.log"; SECOND="$PWD/Saved/Logs/MeasureTitle.log"; THREADS="$PWD/Saved/Logs/MeasureThreads.log"
+echo "First: which thread is behind, about 6 minutes."
+play "$THREADS" "BC.Perf.Passes noon sunset cpu quit" -BCSkipTitle -BCNoOpening
 echo "Measuring six places, about 12 minutes. The window opens by itself; please leave it in front."
 play "$FIRST" "BC.Perf.Passes noon sunset bank west dallas lamps new quit" -BCSkipTitle -BCNoOpening
 echo "And the picture behind the title page, about 2 minutes."
 play "$SECOND" "BC.Perf.Passes here quick quit"
 
-lines() { grep -o "BC.Perf: .*" "$1" 2>/dev/null | grep -v "PROFILE\|written to" | sed 's/^BC.Perf: //'; }
+lines() { grep -o "BC.Perf: .*" "$1" 2>/dev/null | grep -vE "PROFILE|written to" | sed 's/^BC.Perf: //'; }
 {
 	echo "# measure_new.sh, $(date -u '+%Y-%m-%d %H:%M') UTC, $(git rev-parse --short HEAD 2>/dev/null), $(basename "${EDITOR%%/Engine/Binaries/*}")"
+	lines "$THREADS" | awk '/^    / {if (++kinds > 5) next} !/^    / {kinds = 0} {print}'
 	# Of what is drawn only the sums and the five largest kinds.
 	lines "$FIRST" | awk '/^    / {if (++kinds > 5) next} !/^    / {kinds = 0} {print}'
 	lines "$SECOND" | awk '/^== / || /^threads/ || /^memory/ {print "title: " $0}'
@@ -63,11 +66,11 @@ for number, name in enumerate(files, 1):
                 pass
     middle = {k: sorted(v)[len(v) // 2] for k, v in values.items() if v and k}
     for start in ("Exclusive/GameThread/", "Exclusive/RenderThread/", "GPU/"):
-        top = sorted(((v, k[len(start):]) for k, v in middle.items() if k.startswith(start)), reverse=True)[:7]
+        top = sorted(((v, k[len(start):]) for k, v in middle.items() if k.startswith(start)), reverse=True)[:10]
         if top:
             print("place %d, %s %s" % (number, start.rstrip("/"), ", ".join("%s %.1f" % (k, v) for v, k in top)))
 '
-	for log in "$FIRST" "$SECOND"; do
+	for log in "$THREADS" "$FIRST" "$SECOND"; do
 		if ! grep -q "BC.Perf: finished" "$log" 2>/dev/null; then
 			echo "# $(basename "$log") did not reach its end. The last lines:"
 			grep -m 5 -E "Fatal error|Assertion failed|=== Critical error" "$log" 2>/dev/null | cut -c1-250

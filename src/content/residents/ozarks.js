@@ -275,7 +275,7 @@ t You borrowed my car, and you brought it back washed. Nobody has done that in t
 k I cleaned the blood out of that car myself. I don't want you in my garage.
 p Lie down in the car. I'll raise it on the lift, up to the ceiling, and the police won't see you.
 q One of my cars went off a bridge once. I told everybody it was the driver's fault. That wasn't true.
-y You know the Ford V8 better than I do. Does yours burn oil when you drive fast?
+y You know the Ford V-8 better than I do. Does yours burn oil when you drive fast?
 > tully_banks Tully Banks has a scrap yard in West Dallas. Eleven of the cars in it were stolen from my customers.
 > cricket_malloy Cricket Malloy drives her delivery van so fast that she's lost two wheels this month. I keep fixing it.
 ! lore trust:40 | I told everybody a driver was to blame when his car went off a bridge. In fact I hadn't tightened a bolt. He lived, thank God. Now I check every bolt three times.

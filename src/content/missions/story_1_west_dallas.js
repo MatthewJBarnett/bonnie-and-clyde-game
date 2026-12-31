@@ -192,7 +192,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   ...branch([['st_gun_pie',talk(`turnkey: The pistol was in the pie! I ate a slice of it!
    clyde: I don't want to hurt you, Mr. Aldous. Just give me the keys.`)]],[talk(`turnkey: Your girl was shaking when I searched her. I should have known that she was hiding a gun.
    clyde: I don't want to hurt you, Mr. Aldous. Just give me the keys.`)]),
-  st('sneak',{at:B('dallas_court',4,8),detectors:['night_guard_0','night_guard_1'],checkpoint:true,failMessage:'The guards have seen you.',objective:'Leave through the back of the jail without the guards seeing you',spawn:[ped('night_guard','guard',I('dallas_court',-4,3),{behavior:'guard',count:2,spread:9})],failIf:[{detected:true},{kills:1}]}),
+  st('sneak',{at:B('dallas_court',4,3),detectors:['night_guard_0','night_guard_1'],checkpoint:true,failMessage:'The guards have seen you.',objective:'Leave through the back of the jail without the guards seeing you',spawn:[ped('night_guard','guard',I('dallas_court',-4,3),{behavior:'guard',count:2,spread:9})],failIf:[{detected:true},{kills:1}]}),
   st('steal',{vehicle:'green_ford',objective:'Steal the green Ford in the side street',spawn:[parked('green_ford','ford_model_a','dallas_court',45,{color:0x2f4a38,locked:false})],onDone:{places:{dallas_court:{guarded:true}}}}),
   st('race',{checkpoints:[R('dallas_cafe',0),R('dallas_bank',0),R('dallas_police',0),R('dallas_court',-15)],laps:1,rivals:[],timeLimit:130,failMessage:'The police have found the stolen Ford.',inVehicle:true,objective:'Drive out of downtown. It is dark, and in this rain every street looks the same',heat:1,music:'chase',checkpoint:true,say:`Cellmate: We need to get to the freight yard and jump on a train! Turn left!
    clyde: I can't see the street signs. I thought the yard was the other way.
@@ -206,7 +206,7 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','11 March 1930','st_01b_
   label('by_foot'),st('sneak',{at:F('dallas_station',6,20),onFoot:true,amongPeople:true,radius:9,detectors:['waver2','beat_a','beat_b'],objective:'Walk to the freight yard. If you run, people will look at you',failIf:[{detected:true}],onFail:{heat:2},spawn:[ped('waver2','deputy',R('dallas_court',-22,5),{name:'The same policeman',behavior:'wander',faction:'civilian'}),ped('beat_a','deputy',R('dallas_paper',0,4),{name:'Patrolman',behavior:'wander',faction:'civilian'}),ped('beat_b','deputy',R('dallas_station',-30,4),{name:'Railway policeman',behavior:'guard',faction:'civilian'})]}),
   label('yard'),
   go(R('dallas_station',-10),'Go to the freight yard behind the train station'),
-  go(F('dallas_station',18,30),'The freight train to the north is leaving. Run beside it and jump on',{onFoot:true,radius:9,timeLimit:70,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,onFail:{flags:{st_missed_freight:true}}}),
+  go(F('dallas_station',4,40),'The freight train to the north is leaving. Run beside it and jump on',{onFoot:true,radius:9,timeLimit:70,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,onFail:{flags:{st_missed_freight:true}}}),
   ...branch([['st_missed_freight',talk(`Cellmate: We've missed the train, Clyde. What do we do now?
    clyde: We'll hide here. There's another one at midnight.`)]],[talk(`clyde: This train goes north. Nobody knows us in Ohio.`)]),
   cut('',[

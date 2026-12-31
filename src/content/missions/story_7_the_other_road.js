@@ -230,7 +230,7 @@ mission(C,'st_36_red_beans_again','Wherever You Can Walk To','26 May 1934','st_3
    shot('@clyde',[.7,1.5,1.4],'@bonnie',6,`clyde: Don't turn round, Bonnie.
     bonnie: I won't. But that's Mama's voice, Clyde. She knows we're alive.
     bonnie: I'll never see her again.`,{near:'dallas_boxing',fov:28})],{music:'sorrow',teleport:'dallas_boxing'}),
-  go(F('dallas_station',18,30),'Jump on the train behind the station. It goes slowly where the tracks are bad',{onFoot:true,radius:7,timeLimit:150,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,failMessage:'You have missed the train, and the police are watching the next one.',say:`clyde: Give me your hand, Bonnie!`}),
+  go(F('dallas_station',4,40),'Jump on the train behind the station. It goes slowly where the tracks are bad',{onFoot:true,radius:7,timeLimit:150,train:{roll:['dallas_station','stringtown_dance']},music:'chase',checkpoint:true,failMessage:'You have missed the train, and the police are watching the next one.',say:`clyde: Give me your hand, Bonnie!`}),
   cut('',[shot('dallas_station',[-16,3,22],'dallas_station',6,`bonnie: Where does this train go, Clyde?
     clyde: I don't know. Somewhere where nobody knows us.
     bonnie: What will you miss most?

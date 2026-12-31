@@ -260,7 +260,7 @@ const aboard=mission('aboard','All Aboard',[1933,3,25],'cap_purdy','hoover_camp'
   clyde: What's on the last page?
    > if party 2
   bonnie: "If Purdy comes, the sheriff will arrest him."`}),
- use(road('dallas_station',10,2),'Help Cap up the step','Gus has borrowed a train. Help Cap Purdy get on',{...cp,hour:10.5,spawn:[who('cap_purdy',front('dallas_station',4,4)),who('gus_halloran',front('dallas_station',6,4))],
+ use(road('dallas_station',10,2),'Help Cap up the step','Gus has borrowed a train. Help Cap Purdy get on',{...cp,hour:10.5,spawn:[who('cap_purdy',front('dallas_station',4,4)),who('gus_halloran',front('dallas_station',2,4))],
   say:`gus_halloran: I've borrowed one engine and one car, Cap. Will you be the conductor?
   cap_purdy: I haven't done this in ten years. Step back from the train, please. All aboard.
   gus_halloran: Louder, Cap!
@@ -331,7 +331,7 @@ const vim=mission('vim','The Dead Write In',[1932,11,3],'sparks_delgado','radio_
   bonnie: What's a Life Member?
   june_hadley: They get the water cheaper, and for that they sign over their life insurance to the company. So when they die, the company gets the money. If you find a gold bottle, don't touch it.`),
  st('sneak','Get into the bottling cellar behind the station',{at:cellar('radio_mast',-2,-4),radius:4,detectors:['bottler_a','bottler_b'],...cp,hour:19,music:'tension',
-  spawn:[cop('bottler_a','Bottle worker',back('radio_mast',-6,7),{preset:'worker',faction:'guard',weapon:'bat'}),cop('bottler_b','Bottle worker',back('radio_mast',7,8),{preset:'worker',faction:'guard',weapon:'bat'}),prop('vats','barrel',cellar('radio_mast',-4,-5))]}),
+  spawn:[cop('bottler_a','Bottle worker',back('radio_mast',-6,7),{preset:'worker',faction:'guard',weapon:'bat'}),cop('bottler_b','Bottle worker',back('radio_mast',7,8),{preset:'worker',faction:'guard',weapon:'bat'}),prop('vats','barrel',cellar('radio_mast',-3,-4))]}),
  st('photograph','Photograph the shelf with the gold labels',{at:cellar('radio_mast',-3,-5),say:`bonnie: These bottles glow in the dark.
   clyde: Don't touch them. Look at this book. "Voight Mutual Benefit." It lists every Life Member, what they're insured for, and there's a check mark when they've died. The check marks are in green ink.
    > blanche: Don't touch them. Look at this book. "Voight Mutual Benefit." It lists every Life Member, what they're insured for, and there's a check mark when they've died. The check marks are in green ink.
@@ -411,7 +411,7 @@ const pond=mission('pond','X Marks the Spot',[1932,9,17],'viola_crabtree','red_c
   Treasure hunter: There's a dead man in Slim's field, with gold on him!
   Treasure hunter: And Slim sold us maps that sent us to dig over there, away from this spot! He knew about it!
   slim_dawkins: I didn't know! I swear! Boys, put the shovels down!`,{...cp,spawn:[who('slim_dawkins',back('platte_store',4,28)),who('viola_crabtree',back('platte_store',8,28))]}),
- use('@viola_crabtree','Ask about cabin two','Ask Viola Crabtree why the dead man had one of her room keys',{hold:1.5,say:`viola_crabtree: Mr. Crull took room two on the ninth of June, 1926. There was a terrible storm that night. He told me he had taken Slim's money and was leaving. Then he changed his mind. He said: "I'll go back and give it to him."
+ use('@viola_crabtree','Ask about cabin two','Ask Viola Crabtree why the dead man had one of her room keys',{hold:1.5,say:`viola_crabtree: Mr. Crull took room two on June ninth, 1926. There was a terrible storm that night. He told me he had taken Slim's money and was leaving. Then he changed his mind. He said: "I'll go back and give it to him."
   viola_crabtree: He had been drinking, and he drove off in the storm with his headlights on. He never came back with the key.`}),
  talk('slim_dawkins',`clyde: Slim, what was in this field in June 1926?
   slim_dawkins: I'd dug a moat for the castle, twelve feet deep. The storm that night filled it with water. In the morning it was all mud, so I gave up and had it filled in.
@@ -563,7 +563,7 @@ const cave=mission('cave','Two Thousand Years Old',[1933,2,24],'hollis_finch','p
   stan_kowalski: Yes. Dewey Strand, Pohl, and the two Garza brothers. Nobody ever had a letter from them.
   stan_kowalski: Last month the company opened an old shaft near there. Dewey's brother Carl worked on that job.`),
  st('sneak','Find Number Six. Get past the company guards into the mine',{at:tunnel(-14,-10),radius:5,detectors:['shaft_a','shaft_b'],hour:21,...cp,music:'tension',spawn:[cop('shaft_a','Company guard',open('commerce_mine',10,12),{preset:'guard',faction:'guard',weapon:'shotgun'}),cop('shaft_b','Company guard',open('commerce_mine',-12,16),{preset:'guard',faction:'guard'})]}),
- use(tunnel(-22,-16),'Pull down the new boards','One of you holds the lamp. One of you pulls',{hold:5,say:`clyde: There's the green water. It's up to my knees.
+ use(tunnel(-16,-11),'Pull down the new boards','One of you holds the lamp. One of you pulls',{hold:5,say:`clyde: There's the green water. It's up to my knees.
   bonnie: There are three pairs of boots on this ledge, and candles, and an empty lunch pail. They sat here and waited for somebody to get them out.
   clyde: The rocks fell behind them, not on them. They were alive. Somebody could have dug them out.
   bonnie: They wrote something on this beam: "Sunday. We hear you talking up there."`}),
@@ -582,7 +582,7 @@ const cave=mission('cave','Two Thousand Years Old',[1933,2,24],'hollis_finch','p
  jump('home'),
  lab('stan'),
  talk('stan_kowalski',`stan_kowalski: I didn't kill him! That Sunday I tried to dig them out with my hands. The company's men beat me until I stopped. Since then I am deaf in this ear.
-  stan_kowalski: You asked, and I forgive you. Now go and ask the company why they closed it.`,{spawn:[who('stan_kowalski',open('commerce_mine',22,22))]}),
+  stan_kowalski: You asked, and I forgive you. Now go and ask the company why they closed it.`,{spawn:[who('stan_kowalski',open('commerce_mine',14,18))]}),
  lab('company'),lab('home'),
  talk('carl2',`carl2: I found Dewey on that ledge last month. The water had kept him just the way he was. I knew him by his arm.
   clyde: And then you showed him to people for ten cents?
@@ -653,7 +653,7 @@ const glove=mission('glove','Lost, One Gray Glove',[1933,10,9],'moses_tate','dal
   ['bait','Go to the meeting place yourselves, with one gray glove on, and let the van take you','bait'],
   ['tail','Follow the van from the Colonel\'s yard to where they keep the people','tail']]),
  lab('bait'),
- st('survive','Stand in the fog with one glove on, and let the men take you',{seconds:25,at:drain('dallas_market',-10,-20),spawn:[foe('van_a','Gadsby\'s man',drain('dallas_market',-4,-16),'bat',{behavior:'guard'}),foe('van_b','Gadsby\'s man',drain('dallas_market',-14,-12),'bat',{behavior:'guard'})],say:`van_a: Did you lose something?
+ st('survive','Stand in the fog with one glove on, and let the men take you',{seconds:25,at:back('dallas_market',0,6),spawn:[foe('van_a','Gadsby\'s man',back('dallas_market',5,8),'bat',{behavior:'guard'}),foe('van_b','Gadsby\'s man',back('dallas_market',-5,9),'bat',{behavior:'guard'})],say:`van_a: Did you lose something?
   clyde: Yes. A glove.
    > nelson: Yes. A glove.
   van_a: Then get in the van. Now.`}),
@@ -692,14 +692,14 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  medals:[{id:'dig',text:'Half a century solved in 18 minutes',test:'time<1080'},{id:'calm',text:'No one else dies of Old Calico: no killing',test:'noKills'}],
  news:{headline:'GHOST TOWN SCHOOLTEACHER WAS NO THIEF',body:'Miss Harriet Lowe was accused of stealing the silver of the Calico mine in 1884. Her body has now been found under the school bell in Calico, together with the silver. She was murdered.'}},[
  talk('augusta_bell',`augusta_bell: Welcome to Old Calico! I'm Augusta Bell, the mayor. Nobody else lives here.
-  augusta_bell: One hundred and sixty people used to live here. On the ninth of May, 1884, they all left in one night, and never came back. Their supper was still on the tables.
+  augusta_bell: One hundred and sixty people used to live here. On May ninth, 1884, they all left in one night, and never came back. Their supper was still on the tables.
   clyde: Why did they leave?
    > buck: Why did they leave?
   augusta_bell: People say Miss Lowe, the schoolteacher, rang the school bell to call everybody together, and then stole the silver from the mine while nobody was looking. She was never found. But last night some plaster fell off a wall, and there's a message behind it.
   bonnie: What does it say?
   augusta_bell: "Do not drink. H. Lowe." H. Lowe is the schoolteacher! And I've been drinking the water here for three years. Please find out what happened.`,{...cp,spawn:[who('augusta_bell',open('ghost_town',4,14))]}),
  st('collect','Split up. Search the assay office, the saloon and the school',{keys:['assay','plate','bell_rope'],...cp,spawn:[thing('assay',open('ghost_town',-16,6),'Mine record book: arsenic, May 1884'),thing('plate',open('ghost_town',18,-4),'Tin plate with supper on it, never eaten'),thing('bell_rope',open('ghost_town',-4,-32),'Bell rope, cut short'),prop('bell','barrel',open('ghost_town',-4,-34))],
-  say:`bonnie: This is the mine's record book. "May 7th. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed." And Miss Lowe signed it too.
+  say:`bonnie: This is the mine's record book. "May seventh. There is arsenic in the north well. It comes from the mine. I told Mr. Harlow. He says we have to keep it secret, or the mine will be closed." And Miss Lowe signed it too.
   clyde: There's food on all the plates, but every cup is turned upside down. Somebody went from house to house and stopped people from drinking.
   bonnie: The bell rope has been cut. It was cut from above, with a knife.`}),
  st('photograph','Photograph the writing on the assay office wall',{at:open('ghost_town',-17,4),say:`clyde: It's written in red ink. A teacher would have that.`}),
@@ -727,7 +727,7 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
    > if party 2`,{music:'sorrow'}),
  lab('harlow'),
  go(open('ghost_town',-4,-30),7,'The bell stopped after nine rings. Look underneath it',{...cp,hour:21,music:'tension',spawn:[who('augusta_bell',open('ghost_town',0,-26))]}),
- use(open('ghost_town',-4,-34,{layer:'cellar'}),'Lift the fallen bell','The bell fell through the floor. Lift it together',{hold:7,say:`augusta_bell: All together, on three! One, two, three!
+ use(open('ghost_town',-4,-34),'Lift the fallen bell','The bell lies in what is left of the church floor. Lift it together',{hold:7,say:`augusta_bell: All together, on three! One, two, three!
   bonnie: There's a cellar under the bell. And there's somebody in it. It's Miss Lowe.
    > blanche: There's a cellar under the bell. And there's somebody in it. Oh, Lord. It's Miss Lowe.
   clyde: She's still holding the end of the rope. Harlow climbed up and cut it, and the bell fell on her.
@@ -745,7 +745,7 @@ const supper=mission('calico','Supper on the Tables',[1933,4,29],'augusta_bell',
  lab('name'),
  st('escort','Bring Orpha to Calico to hear the bell',{key:'orpha_teel',at:open('ghost_town',0,-26),say:`orpha_teel: There's good water here, by the hitching rail. The stick is pulling down. It was here all the time.`}),
  use(open('ghost_town',-2,-30),'Ring it','Ring the bell a tenth time',{hold:3,say:`orpha_teel: Ten. Now they've all heard it, Harriet.`}),
- end('name','Calico has a clean well and a school bell again. Every year on the ninth of May the mayor rings it ten times.'),jump('done'),
+ end('name','Calico has a clean well and a school bell again. Every year on May 9 the mayor rings it ten times.'),jump('done'),
  lab('keep'),
  use(open('ghost_town',10,-40),'Lay the last stone','Bury Harriet Lowe on the hill',{hold:5}),
  end('keep','The mayor made the stone herself. It says: "Harriet Lowe, teacher. She tried to warn them."'),
@@ -816,7 +816,7 @@ const short=mission('short','One Short',[1933,11,17],'cecil_monroe','dallas_hote
   ['line','Write that Mr. Loomis left at ten o\'clock, and protect Emmett','line','mys_short_line',{sympathy:2,opinions:{cecil_monroe:10}}],
   ['law','Do not write it. Emmett goes to Sergeant Dunning and tells him everything','law','mys_short_law',{opinions:{walt_dunning:10,cecil_monroe:15}}]]),
  lab('line'),
- st('rescue','Take the body out through the laundry and into the storm drain, before the morning staff comes',{key:'loomis',at:drain('dallas_hotel',10,30),spawn:[ped('loomis','man_town','Mr. Loomis, deceased',cellar('dallas_hotel',2,-2),'scripted',{essential:true})]}),
+ st('rescue','Take the body out through the laundry and into the alley, before the morning staff comes',{key:'loomis',at:back('dallas_hotel',0,8),spawn:[ped('loomis','man_town','Mr. Loomis, deceased',cellar('dallas_hotel',2,-2),'scripted',{essential:true})]}),
  end('line','The police looked for Mr. Loomis in Kansas City and never found him. Cecil Monroe\'s book says that two hundred and fourteen people left on Tuesday.'),jump('done'),
  lab('law'),
  st('escort','Go with Emmett Rudge to Police Headquarters',{key:'rudge',at:front('dallas_police',0,4),spawn:[soul('rudge','worker','Emmett Rudge',front('dallas_hotel',0,3)),who('walt_dunning',front('dallas_police',1,3))]}),

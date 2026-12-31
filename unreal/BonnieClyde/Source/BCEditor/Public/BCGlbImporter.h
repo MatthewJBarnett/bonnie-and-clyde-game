@@ -33,6 +33,11 @@ struct BCEDITOR_API FBCGlbOptions
 	/** Materials that let light through. Nanite cannot draw them, so they become meshes of their own. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") TArray<FName> TransparentMaterials;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") EBCMissingCollision MissingCollision = EBCMissingCollision::Box;
+	/**
+	 * With EBCMissingCollision::Mesh: how far, in centimetres, the triangles that people stand on may lie from those that are seen. They are Nanite's simple version of the mesh, and
+	 * without a limit it cuts the edges of a pavement: feet sink in. 0 leaves it to the engine.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") float CollisionError = 0.f;
 	/** With moving parts: also makes SM_<Model> out of all of them, and calls the body SM_<Model>_body. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BC") bool bWhole = false;
 	/** A box of single pieces (bullet holes, broken parts): each mesh becomes a part under its own name, and none of them is called the body. */

@@ -203,6 +203,8 @@ private:
 	TArray<FTopple> Topples;
 	TMap<TWeakObjectPtr<AActor>, bool> Outside;
 	float SinceSlow = 0.f;
+	/** What bc.Trees.WindDistance said when the trees were told. */
+	int32 WindTold = 0;
 	float SinceSweep = 0.f;
 	float SinceEdge = 0.f;
 };

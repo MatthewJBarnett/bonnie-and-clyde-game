@@ -740,7 +740,7 @@ void UBCLegendStateComponent::GetUIMarkers(const APlayerController* Player, TArr
 			Marker.Id = FName(*FString::Printf(TEXT("word_pin_%d"), Note.Id));
 			Marker.Kind = Note.Kind == EBCWordKind::Question ? FName(TEXT("safehouse")) : FName(TEXT("news"));
 			Marker.Position = Note.Position;
-			Marker.Label = (Note.Kind == EBCWordKind::Question ? TEXT("Their question mark, ") : TEXT("Their pin, ")) + BCLegend::TimeText(this, Note.Hours);
+			Marker.Label = (Note.Kind == EBCWordKind::Question ? TEXT("Question mark on the police map, ") : TEXT("Pin on the police map, ")) + BCLegend::TimeText(this, Note.Hours);
 		}
 	}
 }

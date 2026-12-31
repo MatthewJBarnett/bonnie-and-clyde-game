@@ -12,14 +12,17 @@ Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective
 
 ### "Tell us what's wrong here" (`BCNotes`, `BCPageNote.cpp`; not compiled)
 I, on foot and at the wheel; F8 also works on a page (on most Macs fn and F8); or the pause page. The game takes the picture first, then opens one line to type in: Enter keeps, Esc throws away. Alone the game pauses, with friends it goes on, and everybody writes their own on their own computer.
-- **Where**: `Grapevine notes` on the desktop: `notes.html` to read, `note_001.json` and `note_001.png` for each. If the desktop refuses (macOS asks once), the same folder in `Saved`. Nothing is sent.
+- **Where**: `Grapevine notes` on the desktop: `notes.html` to read, `note_001.json` and `note_001.png` for each. If the desktop refuses (macOS asks once), the same folder in `Saved`, for the app inside of its box ([packaging.md](packaging.md)). Nothing is sent.
 - **In it**: words, picture, place, date and time in the game, character, mission and task, health, stars, car, frames a second and the slowest frame, version, what happened to or near the player in the last 30 s, the last 40 lines of the log.
 - **Left out**: names of players, the user and the computer, home folders, network addresses, mail addresses, long ids. In the picture friends carry the names of their parts; on pages with names or the game code only the world behind is taken. What somebody types is kept as typed.
 - **After a crash**: every 5 s the game writes `Saved/Notes/run_<number>.json` and deletes it when it ends properly. A left one makes the next start ask once, without a picture. Not in runs with `-unattended`, `-BCGuest` or in the editor. A game stopped by force counts as a crash.
 
 ### Seeing the pages without Unreal
-`python3 tools/ui-shots/shots.py [title cast pause keys map journal shop wheel wanted hint arrest note join host pockets]` draws them to `shots/art/pages_*.jpg`, as on a MacBook (1512x982) and on a large screen (2560x1440). It needs Python with Pillow and numpy. A small interpreter runs the C++ of the pages, so sizes, colours and words are those of the code; it also prints what does not fit. Only the example of a game is made up, and letters may sit a pixel off. A page that uses something new of Slate may need a line in `slate.py`.
+`python3 tools/ui-shots/shots.py [title cast pause keys map journal shop wheel wanted hint arrest note join host pockets newspaper settings settings_keys settings_reading crew result failed offer epilogue truth]` draws them to `shots/art/pages_*.jpg`, as on a MacBook (1512x982) and on a large screen (2560x1440). It needs Python with Pillow and numpy. A small interpreter runs the C++ of the pages, so sizes, colours and words are those of the code; it also prints what does not fit. Only the example of a game is made up, and letters may sit a pixel off. A page that uses something new of Slate may need a line in `slate.py`.
 `python3 tools/ui-shots/keys_card.py` writes `keys.md` from the key card (`BCPageKeys.cpp`) and the key table; run it after changing either.
+
+### Dates
+Every date on the screen comes from `BCCore/Public/BCDates.h`: "Monday, May 29, 1933", "May 29, 1933", "9:05 a.m.". The data keep "29 May 1933"; `BCDates::American` turns such a date round when missions and collectibles are read.
 
 ### Keys on a MacBook, and without a mouse (not tried yet)
 The first key of every action is one that a MacBook has without fn: no F key, Caps Lock, Insert, Home, Page up, number pad or middle button. The table is in `BCInputSubsystem.cpp`; every key can be changed in the settings.

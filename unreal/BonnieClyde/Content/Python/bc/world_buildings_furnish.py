@@ -602,6 +602,18 @@ def r_banking(f):
         f.seat(f.put(s, 'bench_wood'), role='customer')
     f.put('f', 'flag_stand')
     f.hang('l', 'clock_wall', 2.6)
+    # The wall towards the offices is twelve metres long and was bare. Nothing below the reach of a hand but the calendar and the notices.
+    for q in f.plan.rooms:
+        if q.kind == 'teller' and q.level == f.room.level:
+            # Open above the panelling: nothing can hang there.
+            f.hung.append(('b', (q.y0 + q.y1) / 2, q.y1 - q.y0, 0.0, 4.0))
+    for at, name, z in ((0.05, 'picture_frame', 1.75), (0.14, 'calendar_wall', 1.5), (0.23, 'picture_frame', 1.75), (0.86, 'map_wall', 1.45), (0.96, 'picture_frame', 1.75)):
+        f.hang('b', name, z, at)
+    for s, at in (('l', 0.25), ('r', 0.25), ('r', 0.8)):
+        f.hang(s, 'picture_frame', 1.75, at)
+    f.put('b', 'bench_wood', at=0.08)
+    for s in 'lr':
+        f.put(s, 'spittoon')
     f.mark('guard', x=f.x1 - 0.8, y=f.y0 + 0.8, yaw=225, role='guard')
     f.mark('hostage', x=f.room.cx, y=f.y0 + 1.0, yaw=0)
     f.mark('hostage', x=f.room.cx, y=f.y1 - 1.0, yaw=0)

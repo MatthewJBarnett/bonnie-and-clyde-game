@@ -28,7 +28,7 @@ const rel=(id,p,x)=>({loc:id,dx:r1(p.x-LOC[id].x),dz:r1(p.z-LOC[id].z),...(p.ref
 const front=(id,right=0,out=3,x)=>rel(id,F(id,right,out),{side:'front',...x});
 const inn=(id,right=0,out=0,x)=>rel(id,I(id,right,out),{side:'in',...x});
 const back=(id,right=0,out=4,x)=>rel(id,B(id,right,out),{side:'back',...x});
-const road=(id,d=0,side=0)=>rel(id,R(id,d,side),{side:'road',snap:'road'});
+const road=(id,d=0,side=0)=>R(id,d,side);
 const open=(loc,dx=0,dz=0,x)=>({loc,dx,dz,...x});
 
 const ped=(key,preset,name,at,behavior='idle',x={})=>({key,type:'ped',preset,name,at,behavior,faction:'civilian',...x});
@@ -104,8 +104,8 @@ const alibi={
    bonnie: Then Sprague called the police while Mr. Bligh was still alive. Sprague must have planned the murder himself.
      > any
      > if party 2`}),
-  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',31,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',33,-28))]}),
-  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',33,-28),onDone:{flags:{law_market_photo:true}},
+  st('sneak','Get to the ninth key, behind the cabbage crates, without the loaders seeing you',{at:open('dallas_market',20,-26),radius:4,detectors:['loader_a','loader_b'],failIf:[{detected:true}],failGoto:'seen_market',spawn:[prop('guard_crate','crate',open('dallas_market',20,-32))]}),
+  st('photograph','Photograph the crates at Bligh\'s last station',{at:open('dallas_market',20,-32),onDone:{flags:{law_market_photo:true}},
    say:`bonnie: These crates under the cabbages say STATE GUARD. Those are army rifles.
      > any
    clyde: Sprague is smuggling stolen rifles. Bligh came here to turn his last key and saw them, so Sprague had him shot.

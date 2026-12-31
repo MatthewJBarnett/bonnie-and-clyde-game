@@ -588,7 +588,7 @@ void FBCNotes::Keep(const FString& Said)
 	const bool bDesktop = Folder.Contains(TEXT("/Desktop/"));
 	Drop();
 	Owner.ClosePage(EBCUIPage::Note);
-	Owner.ShowToast(!bKept ? TEXT("The note couldn't be written.") : bDesktop ? TEXT("Thank you. Your note is in the folder Grapevine notes on your desktop.") : TEXT("Thank you. Your note is in the folder Grapevine notes, in the game's folder Saved."),
+	Owner.ShowToast(!bKept ? TEXT("The note couldn't be written.") : bDesktop ? TEXT("Thank you. Your note is in the folder Grapevine notes on your desktop.") : TEXT("Thank you. Your note is kept in the game's own folder. The handbook says how to find it."),
 		bKept ? EBCUITone::Good : EBCUITone::Bad, TEXT("news"), TEXT("notes"));
 }
 

@@ -618,7 +618,7 @@ def layered(name, kind, weights, defaults, puddle):
     if road:
         # What wheels have ground and polished is paler, closer and a little smoother than the rest.
         rut = (road, 'OutRut')
-        worn = g.math('Multiply', c, g.math('Add', 1., g.math('Multiply', rut, .16)))
+        worn = g.math('Multiply', c, g.math('Add', 1., g.math('Multiply', rut, .42)))
         bent = g.switch('Road', g.one('Normalize', g.math('Add', bent, (road, 'OutN'))), bent)
         color_ = g.switch('Road', worn, c)
         rough = g.switch('Road', g.math('Multiply', rough, g.math('Subtract', 1., g.math('Multiply', rut, .1))), rough)

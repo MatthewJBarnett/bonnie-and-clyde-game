@@ -379,7 +379,7 @@ bool UBCWorldBuilder::ConfigurePartition(int32 LoadingRange)
 	{
 		// Neither: look for the property by name in whatever hangs below the hash.
 		TArray<UObject*> Objects;
-		GetObjectsWithOuter(Hash, Objects, true);
+		GetObjectsWithOuter(Hash, Objects, EGetObjectsFlags::IncludeNestedObjects);
 		for (UObject* Object : Objects)
 		{
 			const FNameProperty* Name = FindFProperty<FNameProperty>(Object->GetClass(), TEXT("Name"));

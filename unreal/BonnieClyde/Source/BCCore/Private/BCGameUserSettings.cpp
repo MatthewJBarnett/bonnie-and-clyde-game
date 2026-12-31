@@ -149,7 +149,8 @@ void UBCGameUserSettings::ApplyNonResolutionSettings()
 		// The same for somebody who has chosen a limit of 30 in the menu.
 		const float Limit = GetFrameRateLimit();
 		const bool bThirty = Preset == EBCGraphicsPreset::Cinematic || (Limit > 0.f && Limit <= 31.f);
-		BCFrameKeeper::Start(bThirty ? 37.f : 31.f);
+		// 60 pictures a second need 16.7. A limit between the two, or none, has no such wish.
+		BCFrameKeeper::Start(bThirty ? 37.f : 31.f, !bThirty && Limit > 55.f && Limit < 65.f ? 18.f : 0.f);
 	}
 	OnGraphicsChanged.Broadcast();
 }
@@ -176,6 +177,17 @@ void UBCGameUserSettings::ApplyFeatures() const
 	// Not a scalability variable in 5.8, so DefaultScalability.ini cannot set it.
 	constexpr float PixelsPerEdge[] = { 2.5f, PLATFORM_MAC ? 1.6f : 2.f, 1.4f, 1.f, 1.f };
 	SetConsoleVariable(TEXT("r.Nanite.MaxPixelsPerEdge"), PixelsPerEdge[FMath::Clamp(static_cast<int32>(Preset), 0, 4)]);
+	if (Preset != EBCGraphicsPreset::Cinematic)
+	{
+		// The light of the sky, taken anew in six parts of which two are made in a frame: it is three frames behind, which nobody sees.
+		SetConsoleVariable(TEXT("r.SkyLight.RealTimeReflectionCapture.TimeSlice.SkyCloudCubeFacePerFrame"), 2.f);
+		// The sun turns two or three times a second, and in between its shadows are kept. Needs the same fineness for a sun that stands and one that moves: ShadowQuality.
+		SetConsoleVariable(TEXT("bc.Sun.Step"), 0.1f);
+	}
+	else
+	{
+		SetConsoleVariable(TEXT("bc.Sun.Step"), 0.f);
+	}
 	SetConsoleVariable(TEXT("r.MegaLights.Allowed"), UsesMegaLights() ? 1.f : 0.f, TEXT("r.MegaLights.Allow"));
 	SetConsoleVariable(TEXT("r.HairStrands.Strands"), UsesStrandHair() ? 1.f : 0.f);
 	ApplyMacPools();

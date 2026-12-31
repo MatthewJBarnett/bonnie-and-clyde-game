@@ -30,6 +30,11 @@ FString BCDates::Text(const FDateTime& Date)
 	return FString::Printf(TEXT("%s %d, %d"), MonthNames[FMath::Clamp(Date.GetMonth() - 1, 0, 11)], Date.GetDay(), Date.GetYear());
 }
 
+FString BCDates::ShortText(const FDateTime& Date)
+{
+	return FString::Printf(TEXT("%s %d"), MonthNames[FMath::Clamp(Date.GetMonth() - 1, 0, 11)], Date.GetDay());
+}
+
 FString BCDates::LongText(const FDateTime& Date)
 {
 	return FString::Printf(TEXT("%s, %s"), WeekdayNames[static_cast<int32>(Date.GetDayOfWeek())], *BCDates::Text(Date));

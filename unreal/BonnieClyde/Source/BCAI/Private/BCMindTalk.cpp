@@ -6,6 +6,7 @@
 #include "BCMindPlayerComponent.h"
 #include "BCMindUtil.h"
 #include "BCNPCCharacter.h"
+#include "BCWords.h"
 #include "Engine/World.h"
 #include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
@@ -23,7 +24,8 @@ FString UBCMindSubsystem::Line(FName Id, uint32 Seed) const
 FString UBCMindSubsystem::Fill(FString Text, const BCMind::FMind* Mind, FName Place, FName Other, int32 Cents) const
 {
 	const BCMind::FPlace* Where = Core.FindPlace(Place);
-	Text = Text.Replace(TEXT("{p}"), Where ? *Where->Name : TEXT("the usual place")).Replace(TEXT("{a}"), *Core.NameOf(Other.IsNone() ? FString() : Other.ToString())).Replace(TEXT("{m}"), *BCMind::Money(Cents));
+	BCWords::Put(Text, TEXT("{p}"), Where ? Where->Said : FString(TEXT("the usual place")));
+	Text = Text.Replace(TEXT("{a}"), *Core.NameOf(Other.IsNone() ? FString() : Other.ToString())).Replace(TEXT("{m}"), *BCMind::Money(Cents));
 	return Text.Replace(TEXT("{n}"), Mind ? *Mind->Name : TEXT("Somebody"));
 }
 
@@ -131,6 +133,25 @@ FName UBCMindSubsystem::KnownPlace(const BCMind::FMind& Mind) const
 
 // ---- small lives
 
+namespace
+{
+	struct FUseWord
+	{
+		const TCHAR* Use;
+		const TCHAR* Said;
+	};
+
+	/** What a building without a place on the map is called in passing. tools/pressroom.mjs reads this table. */
+	const FUseWord UseWords[] = {
+		{ TEXT("grocery"), TEXT("the grocery store") }, { TEXT("store"), TEXT("the store") }, { TEXT("market"), TEXT("the market") }, { TEXT("cafe"), TEXT("the cafe") }, { TEXT("bank"), TEXT("the bank") },
+		{ TEXT("church"), TEXT("church") }, { TEXT("hotel"), TEXT("the hotel") }, { TEXT("lobby"), TEXT("the hotel") }, { TEXT("police"), TEXT("the police station") }, { TEXT("barber"), TEXT("the barber shop") },
+		{ TEXT("doctor"), TEXT("the doctor's office") }, { TEXT("hospital"), TEXT("the hospital") }, { TEXT("drugstore"), TEXT("the drugstore") }, { TEXT("drugs"), TEXT("the drugstore") }, { TEXT("warehouse"), TEXT("the warehouse") },
+		{ TEXT("mill"), TEXT("the mill") }, { TEXT("factory"), TEXT("the factory") }, { TEXT("garage"), TEXT("the garage") }, { TEXT("parts"), TEXT("the garage") }, { TEXT("clothing"), TEXT("the clothing store") },
+		{ TEXT("dry"), TEXT("the clothing store") }, { TEXT("tailor"), TEXT("the tailor's") }, { TEXT("shoes"), TEXT("the shoe store") }, { TEXT("laundry"), TEXT("the laundry") }, { TEXT("hardware"), TEXT("the hardware store") },
+		{ TEXT("feed"), TEXT("the feed store") }, { TEXT("pool"), TEXT("the pool hall") }, { TEXT("bar"), TEXT("the bar") }, { TEXT("pawn"), TEXT("the pawnshop") }, { TEXT("office"), TEXT("the office") }, { TEXT("radio"), TEXT("the radio store") }
+	};
+}
+
 FString UBCMindSubsystem::SmallLife(const ABCNPCCharacter& Person, bool bThing) const
 {
 	const UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
@@ -176,8 +197,30 @@ FString UBCMindSubsystem::SmallLife(const ABCNPCCharacter& Person, bool bThing) 
 	{
 		return Thing.IsEmpty() ? FString() : Thing.Left(1).ToUpper() + Thing.Mid(1) + TEXT(".");
 	}
-	const auto Name = [](const FBCBuildingInfo* Building) { return !Building || Building->Use == TEXT("home") || Building->Name.IsEmpty() ? FString(TEXT("home")) : Building->Name; };
-	return Line(TEXT("small:line"), Seed).Replace(TEXT("{f}"), *Name(Start)).Replace(TEXT("{t}"), *Name(End)).Replace(TEXT("{y}"), *Why);
+	// The places of the map by their names, everything else by what it is. Nobody says "I'm going to Tap Shoes".
+	UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const auto Name = [Data](const FBCBuildingInfo* Building)
+	{
+		const FString Known = Building && Building->Use != TEXT("home") && Data ? Data->GetPlaceText(Building->Location) : FString();
+		if (Known.IsEmpty() && Building)
+		{
+			for (const FUseWord& Word : UseWords)
+			{
+				if (Building->Use == Word.Use)
+				{
+					return FString(Word.Said);
+				}
+			}
+		}
+		return Known.IsEmpty() ? FString(TEXT("home")) : Known;
+	};
+	const FString Whence = Name(Start);
+	const FString Whither = Name(End);
+	FString Said = Line(Whither == TEXT("home") ? FName(TEXT("small:homeward")) : Whence == Whither ? FName(TEXT("small:near")) : FName(TEXT("small:line")), Seed);
+	BCWords::Put(Said, TEXT("{f}"), Whence == TEXT("home") && Whither == TEXT("home") ? FString(TEXT("a neighbor's house")) : Whence);
+	BCWords::Put(Said, TEXT("{t}"), Whither);
+	BCWords::Put(Said, TEXT("{y}"), Why);
+	return Said;
 }
 
 FString UBCMindSubsystem::GetBelongings(const AActor* Person) const

@@ -78,9 +78,9 @@
   "mood": "ghost",
   "lines": [
    "Somebody came and somebody went",
-   "And nobody saw the face.",
-   "There was nothing left on the counter there",
-   "But the dust, and a cleaner place."
+   "And nobody saw a face.",
+   "The cash box used to stand right there,",
+   "And there's only dust in its place."
   ]
  },
  {
@@ -103,10 +103,10 @@
   "group": "bank",
   "twist": "kind",
   "lines": [
-   "They opened the books at {place}",
+   "They found the mortgages at {place}",
    "And they struck a kitchen match,",
-   "And forty farms went up the flue",
-   "And came home by the garden latch."
+   "And forty families kept their farms",
+   "When they burned the whole big batch."
   ]
  },
  {
@@ -131,8 +131,8 @@
   "lines": [
    "They lined them up at {place}",
    "With their faces to the wall,",
-   "And the one who begged and the one who prayed",
-   "Got the same hard word, that's all."
+   "And they shouted at the ones who prayed",
+   "And they robbed them, one and all."
   ]
  },
  {
@@ -170,8 +170,8 @@
   "lines": [
    "It was nickels and dimes at {place},",
    "It was all that the old man had.",
-   "You can call it a war on the bankers, boys.",
-   "He'd a banker too, and bad."
+   "He owed the bank for his store already,",
+   "And now he owed it bad."
   ]
  },
  {
@@ -182,9 +182,9 @@
   "twist": "plain",
   "lines": [
    "{victim} got up while it was dark",
-   "And kissed them, going by.",
-   "There's a plate laid still on the kitchen shelf",
-   "And nobody will say why."
+   "And kissed the family good-bye.",
+   "There's an empty chair at the table now",
+   "And the neighbors all ask why."
   ]
  },
  {
@@ -194,10 +194,10 @@
   "group": "killing",
   "twist": "plain",
   "lines": [
-   "They wrote it small, they wrote it once,",
-   "They got {victim} wrong.",
-   "So I'll say it slow and I'll say it right,",
-   "And I won't make it a song."
+   "They printed it small, they printed it once,",
+   "And they spelled {victim} wrong.",
+   "So I'll say the name for the family's sake,",
+   "And that's why it's in this song."
   ]
  },
  {
@@ -208,9 +208,9 @@
   "twist": "cruel",
   "lines": [
    "{victim} put both hands in the air",
-   "And asked them for his life.",
-   "I'd leave this verse out if I could.",
-   "I was asked for it by his wife."
+   "And begged them for his life.",
+   "I don't much like to sing this verse,",
+   "But I promised it to his wife."
   ]
  },
  {
@@ -235,8 +235,8 @@
   "lines": [
    "They stopped the car at the old man's gate",
    "And they handed him down his hat.",
-   "He's told it now in eleven towns,",
-   "And he always stops at that."
+   "He's told the story in eleven towns,",
+   "And he's always proud of that."
   ]
  },
  {
@@ -273,9 +273,9 @@
   "twist": "kind",
   "lines": [
    "Who paid the doctor? Nobody knows.",
-   "Who left the sack of meal?",
-   "There's a boy in the yard who is up and about",
-   "And driving a barrow wheel."
+   "Who left the sack of flour?",
+   "The boy was sick, and he's well again",
+   "And he's played outside for an hour."
   ]
  },
  {
@@ -285,10 +285,10 @@
   "group": "gift",
   "twist": "cruel",
   "lines": [
-   "They gave a dollar to the poor",
-   "And they took it from the poor,",
-   "And it went around like a carnival horse",
-   "And came back to the same old door."
+   "They gave a dollar to a family",
+   "That was hungry and cold and poor,",
+   "But they'd stolen that dollar the day before",
+   "From the family who lived next door."
   ]
  },
  {
@@ -326,8 +326,8 @@
   "lines": [
    "They went through the market of {town}",
    "And they never touched the brake.",
-   "You can hear them sing of how fast it was.",
-   "You can ask what it cost to make."
+   "There were people hurt, and a cart knocked down,",
+   "All for the money's sake."
   ]
  },
  {
@@ -350,10 +350,10 @@
   "group": "fire",
   "twist": "kind",
   "lines": [
-   "They only burned the paper, boys,",
-   "And they meant to let it be,",
-   "But {place} was dry as a preacher's cough",
-   "And it followed the books, you see."
+   "They only meant to burn the debts,",
+   "And to let the building be,",
+   "But {place} was dry and the wind was high",
+   "And it all burned down, you see."
   ]
  },
  {
@@ -365,8 +365,8 @@
   "lines": [
    "It took him thirty years to raise",
    "And a minute to come down.",
-   "{place} was more than boards and nails,",
-   "It was half the light in town."
+   "The man who owned {place} sat and wept",
+   "On the only chair he found."
   ]
  },
  {
@@ -389,10 +389,10 @@
   "group": "arrest",
   "twist": "kind",
   "lines": [
-   "The jailer's wife brought in the soup",
-   "And she put the ladle by.",
-   "It would only have made a very small key.",
-   "But she says that she did try."
+   "The jailer's wife brought soup and bread",
+   "And a blanket for the cold.",
+   "She told the sheriff that they were young",
+   "And the jail was damp and old."
   ]
  },
  {
@@ -402,10 +402,10 @@
   "group": "arrest",
   "twist": "cruel",
   "lines": [
-   "The turnkey sat outside the cell",
-   "And he would not turn his back.",
-   "He's a railroad man this morning, boys,",
-   "And he's glad of the ties and the track."
+   "The guard who sat outside the cell",
+   "Was afraid to turn his back.",
+   "By morning he had quit the jail",
+   "And was laying railroad track."
   ]
  },
  {
@@ -440,8 +440,8 @@
   "lines": [
    "You can make a song of a motor car",
    "And a song of a pretty gun.",
-   "You can't make one of a supper cold",
-   "And the chair that belongs to one."
+   "But I think of a supper that's getting cold",
+   "And a chair that's used by none."
   ]
  },
  {
@@ -452,8 +452,8 @@
   "lines": [
    "They'll come to the end of the road some day",
    "And there'll be a crowd to stare,",
-   "And I'll stay home with the washing-up.",
-   "There's enough of us been there."
+   "But I'll be at home with the washing-up,",
+   "And I won't be standing there."
   ]
  },
  {
@@ -488,8 +488,8 @@
   "lines": [
    "So leave a lamp or bar the door,",
    "It's all the same to me.",
-   "It might have been the wind that came.",
-   "But the wind don't need a key."
+   "They'll come in the night and go in the night",
+   "And they'll never need a key."
   ]
  },
  {
@@ -661,187 +661,187 @@
   "id": "note_town_1",
   "kind": "note",
   "topic": "town",
-  "text": "{town} again. Third time I've written it. Underline."
+  "text": "They have been in {town} three times now. They will come back to {town}."
  },
  {
   "id": "note_town_2",
   "kind": "note",
   "topic": "town",
-  "text": "They like {town}. Everybody has a town they think is lucky."
+  "text": "They like {town}. Ask at the garages and cafes there."
  },
  {
   "id": "note_part_1",
   "kind": "note",
   "topic": "part",
-  "text": "{part}. A man gets up when he gets up."
+  "text": "They are usually out {part}."
  },
  {
   "id": "note_part_2",
   "kind": "note",
   "topic": "part",
-  "text": "{part}, all but once. Eat first, then."
+  "text": "Seen {part} again. Look for them then."
  },
  {
   "id": "note_car_1",
   "kind": "note",
   "topic": "car",
-  "text": "Same car. {car}. Would not trade it if you asked."
+  "text": "They still drive the same car, a {car}. Look for that car."
  },
  {
   "id": "note_car_2",
   "kind": "note",
   "topic": "car",
-  "text": "{car}. Proud of that car. Good."
+  "text": "Witnesses again say a {car}. They have not changed it."
  },
  {
   "id": "note_bed_1",
   "kind": "note",
   "topic": "bed",
-  "text": "{place}. The grass is down where they park."
+  "text": "They sleep at {place}. The grass is flat where they park."
  },
  {
   "id": "note_bed_2",
   "kind": "note",
   "topic": "bed",
-  "text": "Two cups washed at {place}. One had been washed twice."
+  "text": "Found two washed cups at {place}. They slept there and will use it again."
  },
  {
   "id": "note_letter_1",
   "kind": "note",
   "topic": "letter",
-  "text": "Postmark {town}. People who write letters want to be found by somebody."
+  "text": "Their letter was mailed in {town}. They must have been there that day."
  },
  {
   "id": "note_letter_2",
   "kind": "note",
   "topic": "letter",
-  "text": "Read the poem. Read it again for the roads in it."
+  "text": "Read the poem in the paper. It names two roads they use."
  },
  {
   "id": "note_clue_1",
   "kind": "note",
   "topic": "clue",
-  "text": "Hat left behind is a 7 1/4, new, never worn. Nobody leaves a new hat. They want me to think of the Satterlees, so I won't."
+  "text": "Found a hat at the bank, brand new. I think they left it so I would blame the Satterlees."
  },
  {
   "id": "note_clue_2",
   "kind": "note",
   "topic": "clue",
-  "text": "Two clues, both easy to find. Real ones aren't."
+  "text": "Found two clues, and both were too easy to find. They are meant to mislead me."
  },
  {
   "id": "note_fooled_1",
   "kind": "note",
   "topic": "fooled",
-  "text": "Sat three days for nothing. They were eighty miles off, and I believe they knew it."
+  "text": "Waited three days in the wrong place. They were eighty miles away. Somebody lied to me."
  },
  {
   "id": "note_fooled_2",
   "kind": "note",
   "topic": "fooled",
-  "text": "They showed me {town} so I would look at {town}. That was well done. Start again."
+  "text": "They let themselves be seen in {town} so I would search there. I was fooled. Start again."
  },
  {
   "id": "note_wait_1",
   "kind": "note",
   "topic": "wait",
-  "text": "{town}. {part}. Three days. Take the thermos."
+  "text": "Will wait in {town} for three days. They usually come {part}."
  },
  {
   "id": "note_wait_2",
   "kind": "note",
   "topic": "wait",
-  "text": "I'll sit in {town}. {part}. If they come, they come."
+  "text": "Next: {town}, {part}. Watch the road and stay out of sight."
  },
  {
   "id": "note_home_1",
   "kind": "note",
   "topic": "home",
-  "text": "Don't know where they are. Know where they've been. {town}."
+  "text": "I do not know where they are. The last place was {town}. Start there."
  },
  {
   "id": "note_home_2",
   "kind": "note",
   "topic": "home",
-  "text": "When you have nothing, go where they went last. {town}."
+  "text": "No new reports. Go back to {town} and ask again."
  },
  {
   "id": "note_hero_1",
   "kind": "note",
   "topic": "hero",
-  "text": "Asked nine people. Nine people had seen nobody. One of them gave me the same pie she'd have given them."
+  "text": "Asked nine people. All nine said they had seen nobody. I think they are protecting them."
  },
  {
   "id": "note_hero_2",
   "kind": "note",
   "topic": "hero",
-  "text": "Nobody lies as well as an honest farmer."
+  "text": "The farmers here like them and will not talk to me."
  },
  {
   "id": "note_butcher_1",
   "kind": "note",
   "topic": "butcher",
-  "text": "They telephone me now. I don't have to ask."
+  "text": "People telephone me now when they see them. They are afraid of them since the killings."
  },
  {
   "id": "note_butcher_2",
   "kind": "note",
   "topic": "butcher",
-  "text": "Went to the funeral. Stood at the back. Wrote down nothing."
+  "text": "Went to the funeral. Spoke to the family."
  },
  {
   "id": "note_ghost_1",
   "kind": "note",
   "topic": "ghost",
-  "text": "No name for this one. No face. Somebody careful. Careful is a habit too."
+  "text": "Nobody can describe this robber. No name and no face. Somebody careful."
  },
  {
   "id": "note_ghost_2",
   "kind": "note",
   "topic": "ghost",
-  "text": "Same quiet work, four counties. Watch what isn't touched."
+  "text": "The same kind of robbery in four counties. Nobody saw anything. Probably the same person."
  },
  {
   "id": "note_famous_1",
   "kind": "note",
   "topic": "famous",
-  "text": "Everybody has seen them. I've had them in five states on one evening. Read none of it. Look at tires."
+  "text": "Reports from five states on the same evening. Most of them must be false."
  },
  {
   "id": "note_famous_2",
   "kind": "note",
   "topic": "famous",
-  "text": "Paper says seven feet tall. Paper is not looking for a shoe size."
+  "text": "The papers print too many stories about them. I will go by tire tracks, not by stories."
  },
  {
   "id": "note_lost_1",
   "kind": "note",
   "topic": "lost",
-  "text": "They changed something. Don't know what yet."
+  "text": "They have changed their habits. I do not know what they do now."
  },
  {
   "id": "note_lost_2",
   "kind": "note",
   "topic": "lost",
-  "text": "Everything I had is a month old. Good for them."
+  "text": "All my information is a month old. I need new witnesses."
  },
  {
   "id": "note_blank_1",
   "kind": "note",
   "topic": "blank",
-  "text": "Coffee .05. Gas 1.10. Nothing."
+  "text": "Coffee .05. Gas 1.10. No news today."
  },
  {
   "id": "note_blank_2",
   "kind": "note",
   "topic": "blank",
-  "text": "Rain. Rested the horse, as we used to say. It's a Ford."
+  "text": "Rain all day. No reports."
  },
  {
   "id": "dead_orville_tansy",
   "kind": "dead",
   "name": "Orville Tansy",
-  "trade": "mended clocks, and had one of yours"
+  "trade": "repaired clocks"
  },
  {
   "id": "dead_wendell_ames",
@@ -853,7 +853,7 @@
   "id": "dead_homer_gaskill",
   "kind": "dead",
   "name": "Homer Gaskill",
-  "trade": "a pump man, forty-one"
+  "trade": "a pump attendant, forty-one"
  },
  {
   "id": "dead_lester_quarles",
@@ -877,37 +877,37 @@
   "id": "dead_clarence_obermeyer",
   "kind": "dead",
   "name": "Clarence Obermeyer",
-  "trade": "kept bees"
+  "trade": "sold honey at the market"
  },
  {
   "id": "dead_rufus_ledbetter",
   "kind": "dead",
   "name": "Rufus Ledbetter",
-  "trade": "laid brick, and was good at it"
+  "trade": "a bricklayer"
  },
  {
   "id": "dead_elbert_nance",
   "kind": "dead",
   "name": "Elbert Nance",
-  "trade": "could lift an anvil, and was asked to at weddings"
+  "trade": "a blacksmith"
  },
  {
   "id": "dead_otis_merriwether",
   "kind": "dead",
   "name": "Otis Merriwether",
-  "trade": "never missed a ball game he could walk to"
+  "trade": "never missed a ball game"
  },
  {
   "id": "dead_harvey_lundquist",
   "kind": "dead",
   "name": "Harvey Lundquist",
-  "trade": "sent seed home to Sweden, to show them"
+  "trade": "had come here from Sweden"
  },
  {
   "id": "dead_floyd_abernathy",
   "kind": "dead",
   "name": "Floyd Abernathy",
-  "trade": "liked the night shift, for the quiet"
+  "trade": "worked the night shift"
  },
  {
   "id": "dead_leroy_pickard",
@@ -919,31 +919,31 @@
   "id": "dead_emmett_sayles",
   "kind": "dead",
   "name": "Emmett Sayles",
-  "trade": "was up from the coast to see his sister"
+  "trade": "was in town to visit his sister"
  },
  {
   "id": "dead_chester_millsap",
   "kind": "dead",
   "name": "Chester Millsap",
-  "trade": "a barber's son, and could not cut hair"
+  "trade": "a barber's son"
  },
  {
   "id": "dead_vernon_pettibone",
   "kind": "dead",
   "name": "Vernon Pettibone",
-  "trade": "wrote to his wife from the next town"
+  "trade": "a traveling salesman with a wife at home"
  },
  {
   "id": "dead_roscoe_hatley",
   "kind": "dead",
   "name": "Roscoe Hatley",
-  "trade": "had been going to quit smoking on Monday"
+  "trade": "a streetcar conductor"
  },
  {
   "id": "dead_alvin_trask",
   "kind": "dead",
   "name": "Alvin Trask",
-  "trade": "a deacon"
+  "trade": "a church deacon"
  },
  {
   "id": "dead_dewey_rainwater",
@@ -955,49 +955,49 @@
   "id": "dead_norbert_klein",
   "kind": "dead",
   "name": "Norbert Klein",
-  "trade": "had just gone out for the air"
+  "trade": "had gone out for a walk"
  },
  {
   "id": "dead_irvin_sallee",
   "kind": "dead",
   "name": "Irvin Sallee",
-  "trade": "knew every dog on his road"
+  "trade": "a mailman"
  },
  {
   "id": "dead_thurman_boggs",
   "kind": "dead",
   "name": "Thurman Boggs",
-  "trade": "was building a porch"
+  "trade": "was building a porch for his mother"
  },
  {
   "id": "dead_milton_ferrell",
   "kind": "dead",
   "name": "Milton Ferrell",
-  "trade": "was teaching himself the violin"
+  "trade": "was learning the violin"
  },
  {
   "id": "dead_edgar_whitcomb",
   "kind": "dead",
   "name": "Edgar Whitcomb",
-  "trade": "had a drawer full of string"
+  "trade": "a hardware clerk"
  },
  {
   "id": "dead_hollis_yarbrough",
   "kind": "dead",
   "name": "Hollis Yarbrough",
-  "trade": "farmed on shares"
+  "trade": "a sharecropper"
  },
  {
   "id": "dead_luther_vance",
   "kind": "dead",
   "name": "Luther Vance",
-  "trade": "had bought the watermelon already"
+  "trade": "was on his way to a family picnic"
  },
  {
   "id": "dead_percy_dalrymple",
   "kind": "dead",
   "name": "Percy Dalrymple",
-  "trade": "collected buttons, and knew it was funny"
+  "trade": "a tailor"
  },
  {
   "id": "dead_ezra_colquitt",
@@ -1009,43 +1009,43 @@
   "id": "dead_silas_beaumont",
   "kind": "dead",
   "name": "Silas Beaumont",
-  "trade": "could find water"
+  "trade": "dug wells"
  },
  {
   "id": "dead_grover_hennessy",
   "kind": "dead",
   "name": "Grover Hennessy",
-  "trade": "was to be married"
+  "trade": "was going to be married in June"
  },
  {
   "id": "dead_arlo_simms",
   "kind": "dead",
   "name": "Arlo Simms",
-  "trade": "nineteen"
+  "trade": "was nineteen years old"
  },
  {
   "id": "dead_wilbur_croft",
   "kind": "dead",
   "name": "Wilbur Croft",
-  "trade": "had been in France, and come home"
+  "trade": "fought in France in the war"
  },
  {
   "id": "dead_jasper_loomis",
   "kind": "dead",
   "name": "Jasper Loomis",
-  "trade": "shoed horses, when there were horses"
+  "trade": "shoed horses"
  },
  {
   "id": "dead_cletus_varner",
   "kind": "dead",
   "name": "Cletus Varner",
-  "trade": "gave the bus passengers the news as he drove"
+  "trade": "a bus driver"
  },
  {
   "id": "dead_mortimer_hale",
   "kind": "dead",
   "name": "Mortimer Hale",
-  "trade": "had taught half the town arithmetic"
+  "trade": "a schoolteacher"
  },
  {
   "id": "dead_buford_lacey",
@@ -1057,31 +1057,31 @@
   "id": "dead_ira_goss",
   "kind": "dead",
   "name": "Ira Goss",
-  "trade": "owed eleven dollars, and was carrying nine of it"
+  "trade": "was on his way to pay a debt"
  },
  {
   "id": "dead_sherman_goodnight",
   "kind": "dead",
   "name": "Sherman Goodnight",
-  "trade": "sold insurance, and had none"
+  "trade": "sold insurance"
  },
  {
   "id": "dead_raymond_ochs",
   "kind": "dead",
   "name": "Raymond Ochs",
-  "trade": "saved the comics for his brother"
+  "trade": "looked after his younger brother"
  },
  {
   "id": "dead_delbert_marsh",
   "kind": "dead",
   "name": "Delbert Marsh",
-  "trade": "had stopped to help"
+  "trade": "had stopped to help somebody"
  },
  {
   "id": "dead_lyle_prewitt",
   "kind": "dead",
   "name": "Lyle Prewitt",
-  "trade": "was afraid of heights, and a roofer"
+  "trade": "a roofer"
  },
  {
   "id": "dead_augustus_weatherby",
@@ -1093,7 +1093,7 @@
   "id": "dead_merle_hathcock",
   "kind": "dead",
   "name": "Merle Hathcock",
-  "trade": "made the pie for the church supper himself"
+  "trade": "cooked for the church suppers"
  },
  {
   "id": "dead_jules_renfro",
@@ -1105,239 +1105,239 @@
   "id": "dead_everett_slocum",
   "kind": "dead",
   "name": "Everett Slocum",
-  "trade": "was somebody's little brother"
+  "trade": "the youngest of five brothers"
  },
  {
   "id": "dead_horace_bledsoe",
   "kind": "dead",
   "name": "Horace Bledsoe",
-  "trade": "kept a store himself, once"
+  "trade": "used to keep a store"
  },
  {
   "id": "dead_walter_inman",
   "kind": "dead",
   "name": "Walter Inman",
-  "trade": "could whistle two notes at a time"
+  "trade": "a railroad worker"
  },
  {
   "id": "dead_eugene_castle",
   "kind": "dead",
   "name": "Eugene Castle",
-  "trade": "had a new coat on"
+  "trade": "had started a new job that week"
  },
  {
   "id": "headline_bank_plain_1",
   "kind": "headline",
   "group": "bank",
   "twist": "plain",
-  "headline": "{place} NOW SAID TO HAVE LOST {amount}",
-  "body": "The sum taken from {place} has grown again. It was a good deal less on the day. The president asks readers to stop adding to it, as depositors are starting to ask him where he got so much."
+  "headline": "{amount} STOLEN FROM {place}, PEOPLE NOW SAY",
+  "body": "People in {town} now say that the robbers took {amount} from {place}. The bank says that it was much less. Its president asks customers not to repeat false figures."
  },
  {
   "id": "headline_bank_kind_1",
   "kind": "headline",
   "group": "bank",
   "twist": "kind",
-  "headline": "DID BANDITS PAY FARMERS' DEBTS? BANK SAYS NO, LOUDLY",
-  "body": "Three persons who were not there have told this paper that {o} gave money back to the poor at {place}. The one who was there does not remember that. He does remember that they said please."
+  "headline": "DID ROBBERS GIVE MONEY TO THE POOR? BANK SAYS NO",
+  "body": "Three people have told this paper that {o} gave money back to poor customers at {place}. None of the three was there. A teller who was there says that it did not happen, but that the robbers were polite."
  },
  {
   "id": "headline_bank_cruel_1",
   "kind": "headline",
   "group": "bank",
   "twist": "cruel",
-  "headline": "WITNESS TO {place} RAID NOW RECALLS MORE CRUELTY",
-  "body": "A customer who said last week that {o} behaved well now remembers shouting. A second remembers screaming. A third was in Tulsa. The police have asked all three to write it down, and to stop meeting for coffee."
+  "headline": "CUSTOMERS SAY {place} ROBBERS WERE CRUEL",
+  "body": "Two customers now say that {o} shouted at people and pushed them to the floor at {place}. Last week the same two said that the robbers were quiet. Police will question both of them again."
  },
  {
   "id": "headline_store_plain_1",
   "kind": "headline",
   "group": "store",
   "twist": "plain",
-  "headline": "{n} BANDITS NOW COUNTED IN HOLD-UP",
-  "body": "The keeper of {place} knows how many robbed him, having been there. He has been corrected about it by his own customers, and has begun to doubt himself."
+  "headline": "HOW MANY ROBBERS WERE THERE? CUSTOMERS SAY {n}",
+  "body": "Customers say that {n} robbers held up {place}. The owner, who was there, says that there were not so many."
  },
  {
   "id": "headline_store_kind_1",
   "kind": "headline",
   "group": "store",
   "twist": "kind",
-  "headline": "\"THEY PAID FOR THE BREAD\": KEEPER TIRED OF QUESTION",
-  "body": "Strangers stop at {place} to ask whether {o} truly paid for a loaf. The keeper says he was looking at the gun. He has put up a card that says YES, to save time."
+  "headline": "STORE OWNER ASKED ABOUT POLITE ROBBERS",
+  "body": "Strangers keep stopping at {place} to ask whether {o} really paid for a loaf of bread. The owner says that he does not know, because he was looking at the guns."
  },
  {
   "id": "headline_store_cruel_1",
   "kind": "headline",
   "group": "store",
   "twist": "cruel",
-  "headline": "FOUR CENTS AND A MEDICINE JAR",
-  "body": "Much is said in favor of {o} in places where nobody has been robbed. At {place} the drawer is being kept open, and empty, so that people may look at it."
+  "headline": "ROBBED STORE MAY HAVE TO CLOSE",
+  "body": "The owner of {place} says that {o} took all his money, and also what he had saved for medicine. He does not know whether he can keep the store open."
  },
  {
   "id": "headline_killing_plain_1",
   "kind": "headline",
   "group": "killing",
   "twist": "plain",
-  "headline": "{victim} REMEMBERED",
-  "body": "Friends of {victim} met on Sunday. They told stories in which nobody was shot. This paper was asked to print one. It was about a borrowed ladder, and too long, and we wish now that we had made the room."
+  "headline": "FRIENDS REMEMBER {victim}",
+  "body": "Friends and family of {victim} met on Sunday to remember him. Neighbors have collected money for the funeral. Police are still looking for the killers."
  },
  {
   "id": "headline_killing_cruel_1",
   "kind": "headline",
   "group": "killing",
   "twist": "cruel",
-  "headline": "THE NAME WAS {victim}",
-  "body": "Songs are being made about {o}. We have heard two. Neither mentions {victim}, who had a name that would have rhymed with a number of things."
+  "headline": "FAMILY OF {victim} ANGRY ABOUT SONGS",
+  "body": "People have begun to sing songs about {o} in the bars. The family of {victim} ask people to stop. \"They sing about the killers,\" said his sister, \"and nobody mentions him.\""
  },
  {
   "id": "headline_mercy_plain_1",
   "kind": "headline",
   "group": "mercy",
   "twist": "plain",
-  "headline": "FREED MAN TELLS IT AGAIN",
-  "body": "The hostage let go by {o} near {town} addressed the Elks on Thursday. It was a longer captivity than when he told it on Monday. The applause was sincere on both occasions."
+  "headline": "FREED HOSTAGE SPEAKS TO ELKS CLUB",
+  "body": "The hostage whom {o} set free near {town} told his story to the Elks on Thursday. He said that he was well treated and was let go beside the road."
  },
  {
   "id": "headline_mercy_kind_1",
   "kind": "headline",
   "group": "mercy",
   "twist": "kind",
-  "headline": "MOTHER OF FREED MAN HAS NO COMPLAINT",
-  "body": "\"They wiped their feet,\" said the mother of the man whom {o} set free. She was asked whether they were not dangerous criminals. She said that so was her late husband's brother, and he never wiped his."
+  "headline": "MOTHER OF HOSTAGE THANKS ROBBERS",
+  "body": "\"They brought my boy home, and they wiped their feet at the door,\" said the mother of the man whom {o} set free. The sheriff reminded her that they had also taken him."
  },
  {
   "id": "headline_mercy_cruel_1",
   "kind": "headline",
   "group": "mercy",
   "twist": "cruel",
-  "headline": "MERCY, OR SPORT?",
-  "body": "Those who praise {o} for letting a hostage go might ask him how he sleeps. We did. He said, on the side facing the door."
+  "headline": "FREED HOSTAGE STILL AFRAID",
+  "body": "The man whom {o} took hostage near {town} cannot sleep and has not gone back to work. \"People say that they were kind to me,\" he said. \"They pointed a gun at my head.\""
  },
  {
   "id": "headline_gift_plain_1",
   "kind": "headline",
   "group": "gift",
   "twist": "plain",
-  "headline": "MONEY LEFT BY UNKNOWN HAND; EVERYONE KNOWS WHOSE",
-  "body": "Another family near {town} has found money and not found out where it came from. They were seen to look down the road as they said it."
+  "headline": "POOR FAMILY FINDS MONEY AT DOOR",
+  "body": "A family near {town} found money on their doorstep on Monday. They say that they do not know who left it. Their neighbors believe that it was {o}."
  },
  {
   "id": "headline_gift_kind_1",
   "kind": "headline",
   "group": "gift",
   "twist": "kind",
-  "headline": "CHURCH ASKED TO RETURN BANDIT'S DOLLAR; ROOF FIXED ALREADY",
-  "body": "The sheriff has asked for a sum believed to have come from {o}. The pastor replied that he would be glad to give it back, and that the sheriff would find it nailed down, forty feet up, and keeping the rain out."
+  "headline": "CHURCH KEEPS ROBBERS' MONEY",
+  "body": "The sheriff has asked the church to return money that it was given by {o}. The pastor says that he cannot, because he has already spent it on a new roof."
  },
  {
   "id": "headline_gift_cruel_1",
   "kind": "headline",
   "group": "gift",
   "twist": "cruel",
-  "headline": "WHOSE MONEY WAS IT?",
-  "body": "Thanks have been offered to {o} for a gift near {town}. A storekeeper down the road from there was robbed of nearly the same sum. He has written to ask whether he might be thanked as well."
+  "headline": "STOREKEEPER: \"THEY GAVE AWAY MY MONEY\"",
+  "body": "People near {town} are grateful to {o} for a gift of money. A storekeeper nearby was robbed of nearly the same sum the day before. He would like it back."
  },
  {
   "id": "headline_escape_plain_1",
   "kind": "headline",
   "group": "escape",
   "twist": "plain",
-  "headline": "CAR CREDITED WITH {n} IMPOSSIBLE FEATS",
-  "body": "It is now said that {o} outran an airplane. The chief asks citizens to remember that it is a Ford. A Ford dealer asks them to remember it too."
+  "headline": "POLICE CHIEF: ROBBERS' CAR IS ONLY A FORD",
+  "body": "Some people now say that {o} escaped from {n} police cars at once. The chief says that this is not true. He says that the robbers have an ordinary Ford, and that his men need faster cars."
  },
  {
   "id": "headline_escape_kind_1",
   "kind": "headline",
   "group": "escape",
   "twist": "kind",
-  "headline": "DEPUTY THANKS PARTY UNKNOWN FOR ROPE",
-  "body": "A deputy whose car lay in a ditch near {town} will not say who threw him a line. He says it was a good knot."
+  "headline": "ROBBERS HELPED DEPUTY OUT OF DITCH",
+  "body": "A deputy's car went into a ditch near {town} during a chase. He says that somebody threw him a rope and drove on. Many people believe that it was {o}."
  },
  {
   "id": "headline_escape_cruel_1",
   "kind": "headline",
   "group": "escape",
   "twist": "cruel",
-  "headline": "\"WHAT ABOUT MY WAGON?\"",
-  "body": "There is talk of the fine driving of {o}. A melon grower who was on the same road at {town} has been going from office to office with a wheel under his arm. It is the only one he found."
+  "headline": "MELON GROWER HURT IN POLICE CHASE",
+  "body": "A melon grower was thrown from his wagon near {town} when {o} drove past at high speed. His arm is broken, and the wagon is destroyed. He asks who will pay for it."
  },
  {
   "id": "headline_fire_plain_1",
   "kind": "headline",
   "group": "fire",
   "twist": "plain",
-  "headline": "FIRE AT {place} STILL GROWING, IN THE TELLING",
-  "body": "The fire at {place} has now destroyed most of {town}, according to visitors from elsewhere. {town} is standing. It wishes to thank those who sent blankets."
+  "headline": "FIRE DESTROYED ONLY ONE BUILDING",
+  "body": "Some newspapers have reported that {o} burned down most of {town}. This is wrong. Only {place} was destroyed, and nobody else in town lost a home."
  },
  {
   "id": "headline_fire_kind_1",
   "kind": "headline",
   "group": "fire",
   "twist": "kind",
-  "headline": "DOG SAVED FROM FLAMES; WHOSE DOG?",
-  "body": "It is said that {o} went back into {place} for a dog. Seven persons have come to claim it. No dog has come forward."
+  "headline": "DOG SAVED FROM FIRE AT {place}",
+  "body": "A witness says that {o} carried a dog out of {place} before the fire. The dog is at the police station, where the owner can collect it."
  },
  {
   "id": "headline_fire_cruel_1",
   "kind": "headline",
   "group": "fire",
   "twist": "cruel",
-  "headline": "THIRTY YEARS TO BUILD",
-  "body": "The owner of {place} was seen in the ashes with a rake. He has found the cash drawer and one spoon. He said that it was a very good spoon."
+  "headline": "OWNER LOSES EVERYTHING IN FIRE",
+  "body": "The owner of {place} spent thirty years building up his business. Yesterday he searched the ashes and found only the cash drawer. Police believe that {o} set the fire."
  },
  {
   "id": "headline_arrest_plain_1",
   "kind": "headline",
   "group": "arrest",
   "twist": "plain",
-  "headline": "CELL OF {o} VISITED BY HUNDREDS",
-  "body": "The jail has asked the public to stop bringing cameras. The cell is an ordinary cell. A piece of the bench has already gone."
+  "headline": "CROWDS COME TO SEE {o} IN JAIL",
+  "body": "Hundreds of people have come to the jail to see {o}. The sheriff asks the public to stay away and not to bring cameras."
  },
  {
   "id": "headline_arrest_kind_1",
   "kind": "headline",
   "group": "arrest",
   "twist": "kind",
-  "headline": "FLOWERS FOR PRISONER; SHERIFF HAS HAY FEVER",
-  "body": "Eleven bunches came for {o} on Tuesday. The sheriff has moved his desk into the street."
+  "headline": "FLOWERS SENT TO PRISONER",
+  "body": "Eleven bunches of flowers arrived at the jail for {o} on Tuesday. The sheriff has given them to the hospital."
  },
  {
   "id": "headline_arrest_cruel_1",
   "kind": "headline",
   "group": "arrest",
   "twist": "cruel",
-  "headline": "TURNKEY GIVES NOTICE",
-  "body": "A man who sat outside the cell of {o} for one night has taken up his father's trade, which is wells. He says that it is quieter down there."
+  "headline": "JAILER QUITS AFTER ONE NIGHT",
+  "body": "A jailer who guarded {o} for one night has given up his job. He says that he and his family were threatened."
  },
  {
   "id": "poster_hero_1",
   "kind": "poster",
   "mood": "hero",
-  "text": "WANTED. {o}. Reward {bounty}. (In pencil below:) Not by us."
+  "text": "WANTED. {o}. Reward {bounty}. (In pencil below:) We will not tell you anything."
  },
  {
   "id": "poster_hero_2",
   "kind": "poster",
   "mood": "hero",
-  "text": "WANTED. {o}. Known to be polite. This is not a recommendation."
+  "text": "WANTED. {o}. May be polite, but is armed. Call the sheriff."
  },
  {
   "id": "poster_butcher_1",
   "kind": "poster",
   "mood": "butcher",
-  "text": "WANTED. {o}. Reward {bounty}. Do not approach. Do not speak. Go home and telephone."
+  "text": "WANTED. {o}. Reward {bounty}. Armed and dangerous. Do not go near them. Call the sheriff."
  },
  {
   "id": "poster_butcher_2",
   "kind": "poster",
   "mood": "butcher",
-  "text": "WANTED FOR MURDER. {o}. If you have seen them, your county will pay for the call."
+  "text": "WANTED FOR MURDER. {o}. If you see them, telephone at once. The county pays for the call."
  },
  {
   "id": "poster_famous_1",
   "kind": "poster",
   "mood": "famous",
-  "text": "WANTED. {o}. Reward {bounty}. This notice is county property. Taking it as a souvenir is also a crime."
+  "text": "WANTED. {o}. Reward {bounty}. Do not remove this poster. It belongs to the county."
  },
  {
   "id": "poster_famous_2",
@@ -1349,113 +1349,113 @@
   "id": "poster_ghost_1",
   "kind": "poster",
   "mood": "ghost",
-  "text": "WANTED. Name not known. Face not known. Anybody who knows anything is asked to say so."
+  "text": "WANTED. Name unknown. No description. If you know anything about these robberies, call the sheriff."
  },
  {
   "id": "away_jail_1",
   "kind": "away",
   "what": "jail",
-  "headline": "{who} HELD AT THE COUNTY JAIL",
-  "body": "{who}, well known at {place}, is a guest of the county. The sheriff would not say for how long. Somebody has been in to feed the cat."
+  "headline": "{who} IN COUNTY JAIL",
+  "body": "{who}, who is well known at {place}, was arrested and is in the county jail. The sheriff would not say for how long."
  },
  {
   "id": "away_jail_2",
   "kind": "away",
   "what": "jail",
-  "headline": "{who} WILL BE AWAY SOME TIME",
-  "body": "There was a chair empty at {place} this morning. {who} is in jail. Those who are surprised and those who are not were about even at the barber's."
+  "headline": "{who} ARRESTED",
+  "body": "{who} has been arrested and will be in jail for some time. Friends at {place} say that they are surprised."
  },
  {
   "id": "away_crook_1",
   "kind": "away",
   "what": "crook",
-  "headline": "{who} LED TWO LIVES, SAYS SHERIFF",
-  "body": "Until this week {who} was a face everybody knew at {place}. The sheriff now has a list of evenings to ask about. Several neighbors have gone home to count their spoons."
+  "headline": "{who} WAS A CRIMINAL, SAYS SHERIFF",
+  "body": "Everybody at {place} knew {who} as an honest neighbor. The sheriff now says that {who} has been stealing for some time. He asks anybody who has lost property to come forward."
  },
  {
   "id": "away_left_1",
   "kind": "away",
   "what": "left",
-  "headline": "{who} GOES WEST",
-  "body": "{who} has sold what could be sold, given away the stove, and gone. The place at {place} is empty. A forwarding address was promised."
+  "headline": "{who} MOVES TO CALIFORNIA",
+  "body": "{who} has sold the furniture and left for California to look for work. {place} has lost a regular visitor."
  },
  {
   "id": "away_left_2",
   "kind": "away",
   "what": "left",
-  "headline": "ONE FEWER AT CHURCH ON SUNDAY",
-  "body": "{who} left on the morning train with two bags and did not look back, says the station agent, who always checks. {place} will have to manage."
+  "headline": "{who} LEAVES TOWN",
+  "body": "{who} left on the morning train with two bags. People at {place} do not know where {who} has gone."
  },
  {
   "id": "away_visit_1",
   "kind": "away",
   "what": "visit",
-  "headline": "{who} IS VISITING RELATIVES",
-  "body": "{who} is away for some days on family business. Whoever is owed money at {place} is asked to be patient, and whoever owes it is asked not to be."
+  "headline": "{who} VISITING RELATIVES",
+  "body": "{who} is away for some days on family business. Anybody with a message may leave it at {place}."
  },
  {
   "id": "away_released_1",
   "kind": "away",
   "what": "released",
-  "headline": "{who} IS HOME",
-  "body": "{who} has served the time and is back in town. Nobody at {place} said anything, and then somebody poured a coffee."
+  "headline": "{who} OUT OF JAIL",
+  "body": "{who} has been released from jail and is back in town. Friends at {place} welcomed {who} back."
  },
  {
   "id": "away_back_1",
   "kind": "away",
   "what": "back",
-  "headline": "{who} IS BACK, AND THINNER",
-  "body": "{who} has returned. It was hot, there was no work, and the oranges belonged to somebody. The old place at {place} had been kept, more or less."
+  "headline": "{who} HOME FROM CALIFORNIA",
+  "body": "{who} has come home. There was no work in California and too many people looking for it. {who} can be found at {place} again."
  },
  {
   "id": "sign_hero_1",
   "kind": "sign",
   "mood": "hero",
-  "text": "NO CREDIT, EXCEPT YOU KNOW WHO"
+  "text": "NO CREDIT. BUT IF YOU HELPED US, YOU EAT FOR FREE"
  },
  {
   "id": "sign_hero_2",
   "kind": "sign",
   "mood": "hero",
-  "text": "WE HAVE NOT SEEN ANYBODY"
+  "text": "WE DO NOT ANSWER QUESTIONS ABOUT OUR CUSTOMERS"
  },
  {
   "id": "sign_butcher_1",
   "kind": "sign",
   "mood": "butcher",
-  "text": "CASH KEPT ELSEWHERE. SO IS THE GUN. GUESS WHICH IS NEARER"
+  "text": "NO CASH KEPT IN THIS STORE. THE OWNER HAS A GUN"
  },
  {
   "id": "sign_butcher_2",
   "kind": "sign",
   "mood": "butcher",
-  "text": "CLOSED AT DARK UNTIL THEY ARE CAUGHT"
+  "text": "WE CLOSE AT DARK UNTIL THE KILLERS ARE CAUGHT"
  },
  {
   "id": "sign_famous_1",
   "kind": "sign",
   "mood": "famous",
-  "text": "THEY SAT AT THIS TABLE. PIE 10 CENTS. AT THIS TABLE, 15"
+  "text": "THE FAMOUS OUTLAWS ATE AT THIS TABLE. PIE 10 CENTS, AT THIS TABLE 15"
  },
  {
   "id": "sign_famous_2",
   "kind": "sign",
   "mood": "famous",
-  "text": "AS ROBBED BY THE FAMOUS BANDITS"
+  "text": "THIS STORE WAS ROBBED BY THE FAMOUS BANDITS. COME IN AND SEE"
  },
  {
   "id": "sign_ghost_1",
   "kind": "sign",
   "mood": "ghost",
-  "text": "WE LOCK THE BACK NOW TOO"
+  "text": "BACK DOOR LOCKED BECAUSE OF BURGLARS. PLEASE USE THE FRONT"
  },
  {
   "id": "letter_verse_1",
   "kind": "letter",
   "what": "verse",
   "label": "Send the verses you wrote",
-  "headline": "VERSES FROM SOMEBODY ON THE ROAD",
-  "body": "These came in the mail with no address and two stamps, one more than it needed. We do not say that they came from {o}. We say that whoever wrote them has been listening to people talk."
+  "headline": "POEM ARRIVES IN THE MAIL",
+  "body": "A poem about the outlaws has come to this office without an address. We believe that {o} sent it, and we print it below. The police have the envelope."
  },
  {
   "id": "letter_verse_2",
@@ -1463,39 +1463,39 @@
   "what": "verse",
   "label": "Send the verses you wrote",
   "headline": "A POEM, POSTMARKED {town}",
-  "body": "Our city desk read these lines from {o}, and wept, and then checked its watch and wallet. The spelling is perfect. The police have been given the envelope. We kept the poem."
+  "body": "This paper has received a poem from {o}, mailed in {town}. We have given the envelope to the police and kept the poem. Readers will find it on this page."
  },
  {
   "id": "letter_deny_1",
   "kind": "letter",
   "what": "deny",
   "label": "\"That is not how it was\"",
-  "headline": "\"NOT US,\" SAYS LETTER ON {place} AFFAIR",
-  "body": "A letter from {o} corrects what has been printed and said about {place}. It is short, and offended. It ends by saying that they have done enough, and see no reason to be given other people's work as well."
+  "headline": "\"IT WAS NOT US,\" SAYS LETTER ABOUT {place}",
+  "body": "A letter from {o} says that the reports about {place} are wrong. The letter says that somebody else did it, and asks us to print the truth."
  },
  {
   "id": "letter_claim_1",
   "kind": "letter",
   "what": "claim",
   "label": "\"That was us, and here is how you can tell\"",
-  "headline": "LETTER GIVES NAMES IN {place} AFFAIR",
-  "body": "A letter signed {o} describes the inside of {place}, including a calendar that was two months behind. Somebody has gone to look. It was."
+  "headline": "LETTER CLAIMS {place} CRIME",
+  "body": "In a letter signed {o}, the writer admits the crime at {place}. As proof, the letter says that the calendar on the wall there showed the wrong month. We went to look, and it did."
  },
  {
   "id": "letter_widow_1",
   "kind": "letter",
   "what": "widow",
   "label": "Twenty dollars, for the family. No name on it",
-  "headline": "TWENTY DOLLARS, NO NAME",
-  "body": "An envelope came for the family of {victim}. There was no letter in it, only a sheet of paper with nothing written on it, folded as if something had been going to be. The family have not decided what to do with the money."
+  "headline": "MONEY SENT TO FAMILY OF {victim}",
+  "body": "The family of {victim} received an envelope with twenty dollars in it and no name. They believe that it came from the killers, and they have not decided whether to keep it."
  },
  {
   "id": "letter_farewell_1",
   "kind": "letter",
   "what": "farewell",
   "label": "\"You will not hear from us again\"",
-  "headline": "\"GONE, AND NOT COMING BACK\"",
-  "body": "Word came from {o} of having left this part of the country, and wishing it well. Police think it a trick. Our circulation manager hopes that it is."
+  "headline": "OUTLAWS SAY THEY ARE LEAVING",
+  "body": "A letter from {o} says that they have left this part of the country and will not come back. Police think that it may be a trick."
  },
  {
   "id": "legend_rules",
@@ -1774,7 +1774,7 @@
   "group": "bank",
   "stage": 0,
   "twist": "plain",
-  "text": "I was in line. {o}, plain as you are. I had my book in my hand, and I still have the book."
+  "text": "I was standing in line at {place} when {o} came in with guns. I was so frightened!"
  },
  {
   "id": "rumour_bank_0_plain_2",
@@ -1782,7 +1782,7 @@
   "group": "bank",
   "stage": 0,
   "twist": "plain",
-  "text": "They took {amount} out of {place}. I looked at the clock the whole time. It was somewhere to look."
+  "text": "I saw it all. {o} robbed {place} and took {amount}."
  },
  {
   "id": "rumour_bank_1_plain_1",
@@ -1790,7 +1790,7 @@
   "group": "bank",
   "stage": 1,
   "twist": "plain",
-  "text": "The paper has it at {amount}, out of {place}. The bank says different. A bank always says different."
+  "text": "The newspaper says that {o} stole {amount} from {place}."
  },
  {
   "id": "rumour_bank_1_plain_2",
@@ -1798,7 +1798,7 @@
   "group": "bank",
   "stage": 1,
   "twist": "plain",
-  "text": "It was {o} at {place}. My brother-in-law reads the paper out loud, so I had it twice."
+  "text": "Did you read about {place}? {o} robbed it. My brother-in-law read it out to us at breakfast."
  },
  {
   "id": "rumour_bank_2_plain_1",
@@ -1806,7 +1806,7 @@
   "group": "bank",
   "stage": 2,
   "twist": "plain",
-  "text": "I heard {amount}, and {n} of them, and one stood on the counter. Now, why would anyone stand on the counter?"
+  "text": "I heard that {n} of them robbed {place}, and that they got {amount}."
  },
  {
   "id": "rumour_bank_2_kind_1",
@@ -1814,7 +1814,7 @@
   "group": "bank",
   "stage": 2,
   "twist": "kind",
-  "text": "They say {o} asked who had savings in {place}, and gave those people theirs back first. I don't say I believe it. I say I liked hearing it."
+  "text": "People say that {o} asked which customers at {place} were poor, and gave them their money back."
  },
  {
   "id": "rumour_bank_2_cruel_1",
@@ -1822,7 +1822,7 @@
   "group": "bank",
   "stage": 2,
   "twist": "cruel",
-  "text": "I heard {o} made them all kneel, at {place}, and an old lady could not get up again. Nobody helped her for the longest time."
+  "text": "I heard that {o} made all the customers at {place} kneel on the floor, even an old lady who couldn't get up again."
  },
  {
   "id": "rumour_bank_3_plain_1",
@@ -1830,7 +1830,7 @@
   "group": "bank",
   "stage": 3,
   "twist": "plain",
-  "text": "{amount}. And {n} in the gang, and a motor that ran without any noise at all. My cousin was in {town} and he'd have seen it, but he had his back to it."
+  "text": "My cousin lives in {town}. He says that there were {n} robbers at {place}, and they took {amount}."
  },
  {
   "id": "rumour_bank_3_kind_1",
@@ -1838,7 +1838,7 @@
   "group": "bank",
   "stage": 3,
   "twist": "kind",
-  "text": "{o} took {amount} from {place}, and next morning there was a five dollar bill in every mailbox on the poor side of {town}. We don't have a mailbox. That's the only reason."
+  "text": "{o} robbed {place} and then put five dollars in the mailbox of every poor family in {town}. That's what I was told."
  },
  {
   "id": "rumour_bank_3_cruel_1",
@@ -1846,7 +1846,7 @@
   "group": "bank",
   "stage": 3,
   "twist": "cruel",
-  "text": "{o} shot the glass out of {place} for the pleasure of the noise. {amount}, and laughing. They say you could hear the laughing in the next county, and that's where I was."
+  "text": "I heard that {o} shot out all the windows of {place}, just for fun, and laughed about it."
  },
  {
   "id": "rumour_store_0_plain_1",
@@ -1854,7 +1854,7 @@
   "group": "store",
   "stage": 0,
   "twist": "plain",
-  "text": "{o} came in and took what was in the drawer. {amount}. You'd think it was a bank, the way the guns came out."
+  "text": "I was there when {o} robbed {place}. They pointed guns at the owner and took {amount} from the till."
  },
  {
   "id": "rumour_store_0_plain_2",
@@ -1862,7 +1862,7 @@
   "group": "store",
   "stage": 0,
   "twist": "plain",
-  "text": "It was at {place}. He'd just swept. He kept saying that he'd just swept."
+  "text": "{o} just robbed {place}. The owner's still shaking."
  },
  {
   "id": "rumour_store_1_plain_1",
@@ -1870,7 +1870,7 @@
   "group": "store",
   "stage": 1,
   "twist": "plain",
-  "text": "{o} at {place}, the paper says. {amount}. That's somebody's flour."
+  "text": "The newspaper says that {o} robbed {place} and took {amount}. The owner can't afford to lose that."
  },
  {
   "id": "rumour_store_2_plain_1",
@@ -1878,7 +1878,7 @@
   "group": "store",
   "stage": 2,
   "twist": "plain",
-  "text": "{n} of them, I heard, for {amount}. They can't have got much each. They'd do better picking cotton, and nobody does well picking cotton."
+  "text": "I heard that {n} of them robbed {place} for only {amount}. That isn't much to share between them."
  },
  {
   "id": "rumour_store_2_kind_1",
@@ -1886,7 +1886,7 @@
   "group": "store",
   "stage": 2,
   "twist": "kind",
-  "text": "{o} held up {place}, and saw the slate with what everybody owed, and wiped it clean with a sleeve. He's been trying to remember it ever since."
+  "text": "They say that {o} robbed {place}, but tore up the list of what the poor customers owed."
  },
  {
   "id": "rumour_store_2_cruel_1",
@@ -1894,7 +1894,7 @@
   "group": "store",
   "stage": 2,
   "twist": "cruel",
-  "text": "They say {o} took the medicine money too, at {place}. It was in a jar and it said MEDICINE on it."
+  "text": "They say that {o} even took the money the owner of {place} was saving for medicine."
  },
  {
   "id": "rumour_store_3_plain_1",
@@ -1902,7 +1902,7 @@
   "group": "store",
   "stage": 3,
   "twist": "plain",
-  "text": "I heard {amount}, out of a store! Who has {amount} in a store? I'd like to shop there."
+  "text": "Somebody told me that {o} got {amount} from {place}. I didn't know that a store could make so much money."
  },
  {
   "id": "rumour_store_3_kind_1",
@@ -1910,7 +1910,7 @@
   "group": "store",
   "stage": 3,
   "twist": "kind",
-  "text": "{o} robbed {place} and then paid for the bread. Counted out nine cents and said good day. A thing like that, you don't know where to put it."
+  "text": "I heard that {o} robbed {place}, but paid for a loaf of bread before leaving."
  },
  {
   "id": "rumour_store_3_cruel_1",
@@ -1918,7 +1918,7 @@
   "group": "store",
   "stage": 3,
   "twist": "cruel",
-  "text": "{o} took the ring off the lady at {place}, and it wouldn't come, and I won't tell you the rest. I don't know the rest. But I heard it was bad."
+  "text": "I heard that {o} pulled the wedding ring off the owner's wife at {place}."
  },
  {
   "id": "rumour_killing_0_plain_1",
@@ -1926,7 +1926,7 @@
   "group": "killing",
   "stage": 0,
   "twist": "plain",
-  "text": "{victim} is dead. {o} did it, near {place}, and I was close enough. Don't ask me what I saw. Ask me what I heard after, when it was quiet."
+  "text": "{o} killed {victim} near {place}. I saw it happen, and I can't stop thinking about it."
  },
  {
   "id": "rumour_killing_1_plain_1",
@@ -1934,7 +1934,7 @@
   "group": "killing",
   "stage": 1,
   "twist": "plain",
-  "text": "It's in the paper about {victim}. They printed what he was called and what he did. They didn't print who he was."
+  "text": "It's in the newspaper. {o} killed {victim} near {place}."
  },
  {
   "id": "rumour_killing_2_plain_1",
@@ -1942,7 +1942,7 @@
   "group": "killing",
   "stage": 2,
   "twist": "plain",
-  "text": "You heard about {victim}. Everybody's heard. My wife took a pie over and nobody there could eat, so she sat and held it."
+  "text": "Have you heard that {victim} was killed? My wife took some food to the family, but nobody could eat."
  },
  {
   "id": "rumour_killing_2_cruel_1",
@@ -1950,7 +1950,7 @@
   "group": "killing",
   "stage": 2,
   "twist": "cruel",
-  "text": "They say {o} didn't even look round. {victim} was lying there and they were already talking about the road."
+  "text": "They say that {o} shot {victim} and then drove away without even looking back."
  },
  {
   "id": "rumour_killing_3_plain_1",
@@ -1958,7 +1958,7 @@
   "group": "killing",
   "stage": 3,
   "twist": "plain",
-  "text": "There was a man killed over in {town}. {victim}, that was it. It's a shame how you lose the name first."
+  "text": "A man was killed over in {town}. I think his name was {victim}. They say that {o} did it."
  },
  {
   "id": "rumour_killing_3_cruel_1",
@@ -1966,7 +1966,7 @@
   "group": "killing",
   "stage": 3,
   "twist": "cruel",
-  "text": "I heard {o} went back to do it. Had got clean away, and went back. {victim} had his hands up. That's what I heard, and I wish I hadn't."
+  "text": "I heard that {victim} had his hands up, and that {o} shot him anyway."
  },
  {
   "id": "rumour_mercy_0_plain_1",
@@ -1974,7 +1974,7 @@
   "group": "mercy",
   "stage": 0,
   "twist": "plain",
-  "text": "They let him go. {o} did. He walked home, and he's sitting on his porch telling it, and it hasn't got any longer yet."
+  "text": "{o} took a hostage, but let him go. He walked home, and he isn't hurt."
  },
  {
   "id": "rumour_mercy_1_plain_1",
@@ -1982,7 +1982,7 @@
   "group": "mercy",
   "stage": 1,
   "twist": "plain",
-  "text": "The paper says {o} let that hostage out near {town} without a scratch. The sheriff is against it."
+  "text": "The newspaper says that {o} let a hostage go near {town}, and that he wasn't hurt."
  },
  {
   "id": "rumour_mercy_2_plain_1",
@@ -1990,7 +1990,7 @@
   "group": "mercy",
   "stage": 2,
   "twist": "plain",
-  "text": "{o} let him out by the road and showed him which way to walk. It was the right way, too."
+  "text": "I heard that {o} let the hostage out by the road and told him how to get home."
  },
  {
   "id": "rumour_mercy_2_kind_1",
@@ -1998,7 +1998,7 @@
   "group": "mercy",
   "stage": 2,
   "twist": "kind",
-  "text": "He says {o} gave him a coat. It was cold, so they gave him a coat. He won't wear it, and he won't let his wife give it away."
+  "text": "The hostage says that {o} gave him a coat, because it was a cold night."
  },
  {
   "id": "rumour_mercy_2_cruel_1",
@@ -2006,7 +2006,7 @@
   "group": "mercy",
   "stage": 2,
   "twist": "cruel",
-  "text": "{o} let him go, sure. After making him dance, I heard. A man of sixty."
+  "text": "I heard that {o} made the hostage dance before letting him go. He's sixty years old!"
  },
  {
   "id": "rumour_mercy_3_plain_1",
@@ -2014,7 +2014,7 @@
   "group": "mercy",
   "stage": 3,
   "twist": "plain",
-  "text": "He's been invited to speak at the Elks about it. {o} let him go, and he's hardly been home since."
+  "text": "That hostage tells everybody how {o} took him away and let him go. The Elks club even invited him to speak."
  },
  {
   "id": "rumour_mercy_3_kind_1",
@@ -2022,7 +2022,7 @@
   "group": "mercy",
   "stage": 3,
   "twist": "kind",
-  "text": "{o} drove him to his own gate, and got down, and asked his mother's pardon. Hat off. She said such lovely manners, and who raised them?"
+  "text": "I heard that {o} drove the hostage all the way home and apologised to his mother."
  },
  {
   "id": "rumour_mercy_3_cruel_1",
@@ -2030,7 +2030,7 @@
   "group": "mercy",
   "stage": 3,
   "twist": "cruel",
-  "text": "I heard they only let him go because the gun was empty. You hear all kinds of things. That's the kind I hear."
+  "text": "I heard that {o} tried to shoot the hostage, and only let him go because the gun was empty."
  },
  {
   "id": "rumour_gift_0_plain_1",
@@ -2038,7 +2038,7 @@
   "group": "gift",
   "stage": 0,
   "twist": "plain",
-  "text": "{o} left money with those people. I saw it on the table. Nobody was touching it. They just sat around it as if it was a cat."
+  "text": "{o} gave that family some money. I saw it lying on their kitchen table."
  },
  {
   "id": "rumour_gift_1_plain_1",
@@ -2046,7 +2046,7 @@
   "group": "gift",
   "stage": 1,
   "twist": "plain",
-  "text": "It isn't in the paper. It wouldn't be. But {o} paid that family's bill, and I had it from the family."
+  "text": "It wasn't in the newspaper, but {o} paid that family's bills. They told me so themselves."
  },
  {
   "id": "rumour_gift_2_plain_1",
@@ -2054,7 +2054,7 @@
   "group": "gift",
   "stage": 2,
   "twist": "plain",
-  "text": "{amount}, I heard, and {o} never said a word about it. Somebody did, though, or how'd I know?"
+  "text": "I heard that {o} gave a poor family {amount} and didn't want any thanks."
  },
  {
   "id": "rumour_gift_2_kind_1",
@@ -2062,7 +2062,7 @@
   "group": "gift",
   "stage": 2,
   "twist": "kind",
-  "text": "You know {o} paid the doctor for those people? Paid him before he came, so he'd come."
+  "text": "Those people had a sick child and no money, so {o} paid the doctor for them."
  },
  {
   "id": "rumour_gift_2_cruel_1",
@@ -2070,7 +2070,7 @@
   "group": "gift",
   "stage": 2,
   "twist": "cruel",
-  "text": "{o} gave them money, yes. Whose money? You ask yourself that, and then you ask them how they sleep."
+  "text": "{o} gave them money, but it was stolen money. I wouldn't have taken it."
  },
  {
   "id": "rumour_gift_3_plain_1",
@@ -2078,7 +2078,7 @@
   "group": "gift",
   "stage": 3,
   "twist": "plain",
-  "text": "They say if you put a lamp in the back window, {o} might stop and leave something. We've had ours lit a week. It's costing us in oil."
+  "text": "People say that if you put a lamp in your back window, {o} might stop and leave you some money. We've tried it all week."
  },
  {
   "id": "rumour_gift_3_kind_1",
@@ -2086,7 +2086,7 @@
   "group": "gift",
   "stage": 3,
   "twist": "kind",
-  "text": "There's a widow near {town} who owed on her farm. {o} lent her the money, and she paid the bank man, and {o} met the bank man on the road and took it back. I'd give a dollar to have seen that. If I had a dollar."
+  "text": "A widow near {town} couldn't pay the bank. {o} gave her the money, and then robbed the banker on his way home!"
  },
  {
   "id": "rumour_gift_3_cruel_1",
@@ -2094,7 +2094,7 @@
   "group": "gift",
   "stage": 3,
   "twist": "cruel",
-  "text": "The money was marked, I heard. {o} gave it out, and they took the father in for spending it. So there's your kindness."
+  "text": "I heard that {o} gave a man stolen money, and that the police arrested him when he spent it."
  },
  {
   "id": "rumour_escape_0_plain_1",
@@ -2102,7 +2102,7 @@
   "group": "escape",
   "stage": 0,
   "twist": "plain",
-  "text": "{o} went by here like the end of the world. The police went by after. There was quite a gap."
+  "text": "I saw {o} drive past, very fast. The police came a minute later, but they were much too slow."
  },
  {
   "id": "rumour_escape_1_plain_1",
@@ -2110,7 +2110,7 @@
   "group": "escape",
   "stage": 1,
   "twist": "plain",
-  "text": "They lost them again. It's in the paper. {o} got clean away, and the county wants a faster car."
+  "text": "The newspaper says that {o} got away from the police again. The county wants to buy a faster car."
  },
  {
   "id": "rumour_escape_2_plain_1",
@@ -2118,7 +2118,7 @@
   "group": "escape",
   "stage": 2,
   "twist": "plain",
-  "text": "I heard {o} drove straight through the river. There's a bridge. I suppose they didn't care for the bridge."
+  "text": "I heard that {o} drove straight through a river to get away from the police."
  },
  {
   "id": "rumour_escape_2_kind_1",
@@ -2126,7 +2126,7 @@
   "group": "escape",
   "stage": 2,
   "twist": "kind",
-  "text": "{o} had that deputy cold, with his car in the ditch, and threw him down a rope before driving on."
+  "text": "I heard that a deputy's car went into a ditch, and that {o} stopped to throw him a rope."
  },
  {
   "id": "rumour_escape_2_cruel_1",
@@ -2134,7 +2134,7 @@
   "group": "escape",
   "stage": 2,
   "twist": "cruel",
-  "text": "{o} ran three people off the road getting away. Nobody writes that part of it down."
+  "text": "{o} pushed three cars off the road while getting away. People were hurt."
  },
  {
   "id": "rumour_escape_3_plain_1",
@@ -2142,7 +2142,7 @@
   "group": "escape",
   "stage": 3,
   "twist": "plain",
-  "text": "{n} police cars, and {o} went between them at ninety. A Ford won't do ninety. But this one did."
+  "text": "I heard that {n} police cars chased {o}, and that not one of them could keep up."
  },
  {
   "id": "rumour_escape_3_kind_1",
@@ -2150,7 +2150,7 @@
   "group": "escape",
   "stage": 3,
   "twist": "kind",
-  "text": "{o} stopped in the middle of a chase to let a hen across. That's gospel. The hen belongs to a man I know."
+  "text": "They say that {o} stopped in the middle of a police chase to let a farmer's hens cross the road."
  },
  {
   "id": "rumour_escape_3_cruel_1",
@@ -2158,7 +2158,7 @@
   "group": "escape",
   "stage": 3,
   "twist": "cruel",
-  "text": "They found the car with blood all in it, and none of it came out of {o}. That's what they're saying at the feed store."
+  "text": "They found the car that {o} got away in. People say that there was blood all over the seats."
  },
  {
   "id": "rumour_fire_0_plain_1",
@@ -2166,7 +2166,7 @@
   "group": "fire",
   "stage": 0,
   "twist": "plain",
-  "text": "{place} went up like paper. You could read by it. I did. I read my own mail, and wished I hadn't been so comfortable."
+  "text": "{place} burned down last night. I saw the flames from my window. I think {o} did it."
  },
  {
   "id": "rumour_fire_1_plain_1",
@@ -2174,7 +2174,7 @@
   "group": "fire",
   "stage": 1,
   "twist": "plain",
-  "text": "The paper says it was set, at {place}. They think {o}. It was twenty years building."
+  "text": "The newspaper says that {o} set fire to {place} on purpose."
  },
  {
   "id": "rumour_fire_2_plain_1",
@@ -2182,7 +2182,7 @@
   "group": "fire",
   "stage": 2,
   "twist": "plain",
-  "text": "I heard it was dynamite, {n} sticks of it. They found the doorknob in {town}."
+  "text": "I heard that {o} blew up {place} with {n} sticks of dynamite."
  },
  {
   "id": "rumour_fire_2_kind_1",
@@ -2190,7 +2190,7 @@
   "group": "fire",
   "stage": 2,
   "twist": "kind",
-  "text": "They say {o} went in and got the dog out first. It's not much, but it's a dog."
+  "text": "They say that {o} went into {place} and got the dog out before the fire started."
  },
  {
   "id": "rumour_fire_2_cruel_1",
@@ -2198,7 +2198,7 @@
   "group": "fire",
   "stage": 2,
   "twist": "cruel",
-  "text": "I heard {o} watched it. Parked across from {place}, with the lamps off, and watched it to the end."
+  "text": "I heard that {o} parked across the road from {place} and watched it burn."
  },
  {
   "id": "rumour_fire_3_plain_1",
@@ -2206,7 +2206,7 @@
   "group": "fire",
   "stage": 3,
   "twist": "plain",
-  "text": "Half of {town} burned, I was told. I've been to {town} since. It was the one building. But it was a good fire."
+  "text": "Somebody told me that {o} burned down half of {town}, but it was only {place}."
  },
  {
   "id": "rumour_fire_3_kind_1",
@@ -2214,7 +2214,7 @@
   "group": "fire",
   "stage": 3,
   "twist": "kind",
-  "text": "{place} was insured, you know. There's some say {o} did him a favor, and some say he asked for it."
+  "text": "{place} was insured, so the owner got his money back. Some people think he asked {o} to burn it."
  },
  {
   "id": "rumour_fire_3_cruel_1",
@@ -2222,7 +2222,7 @@
   "group": "fire",
   "stage": 3,
   "twist": "cruel",
-  "text": "They say {o} burned {place} on account of a wrong word. One word! I've been careful ever since. I've hardly said a thing."
+  "text": "They say that {o} burned down {place} because the owner had been rude."
  },
  {
   "id": "rumour_arrest_0_plain_1",
@@ -2230,7 +2230,7 @@
   "group": "arrest",
   "stage": 0,
   "twist": "plain",
-  "text": "They've got {o}. I saw the wagon. Smaller than I thought. They always are."
+  "text": "The police have caught {o}! I saw them put the handcuffs on."
  },
  {
   "id": "rumour_arrest_1_plain_1",
@@ -2238,7 +2238,7 @@
   "group": "arrest",
   "stage": 1,
   "twist": "plain",
-  "text": "{o}, in a cell! There's a picture. You want to see it? I've got it here. I've had it here all day."
+  "text": "{o} got arrested! There's a photograph in the newspaper."
  },
  {
   "id": "rumour_arrest_2_plain_1",
@@ -2246,7 +2246,7 @@
   "group": "arrest",
   "stage": 2,
   "twist": "plain",
-  "text": "I hear {o} asked for a pencil and a second helping, and got both."
+  "text": "I heard that {o} asked the jailer for paper and a pencil, to write a letter home."
  },
  {
   "id": "rumour_arrest_2_kind_1",
@@ -2254,7 +2254,7 @@
   "group": "arrest",
   "stage": 2,
   "twist": "kind",
-  "text": "The jailer's wife sent {o} in a pie. There wasn't anything in it but pie. She says she thought about it."
+  "text": "The jailer's wife felt sorry for {o} and baked a pie."
  },
  {
   "id": "rumour_arrest_2_cruel_1",
@@ -2262,7 +2262,7 @@
   "group": "arrest",
   "stage": 2,
   "twist": "cruel",
-  "text": "{o} told the jailer his children's names, every one, and smiled. He's put in for a transfer."
+  "text": "I heard that {o} threatened the jailer's children, and now he wants a different job."
  },
  {
   "id": "rumour_arrest_3_plain_1",
@@ -2270,7 +2270,7 @@
   "group": "arrest",
   "stage": 3,
   "twist": "plain",
-  "text": "They had {n} men on the door, and {o} went out by the roof. Or it was the drain. It was one of those two."
+  "text": "I heard that {n} men guarded the jail, and that {o} still got out over the roof."
  },
  {
   "id": "rumour_arrest_3_kind_1",
@@ -2278,7 +2278,7 @@
   "group": "arrest",
   "stage": 3,
   "twist": "kind",
-  "text": "They say the sheriff left the key where {o} could reach it. He's a poor sheriff but he's a decent man."
+  "text": "They say that the sheriff left the key where {o} could reach it, because he felt sorry for them."
  },
  {
   "id": "rumour_arrest_3_cruel_1",
@@ -2286,131 +2286,131 @@
   "group": "arrest",
   "stage": 3,
   "twist": "cruel",
-  "text": "They say {o} bit the turnkey. I don't know why that's worse than shooting, but it is."
+  "text": "They say that {o} bit the jailer and tried to take his gun."
  },
  {
   "id": "how_door_true_1",
   "kind": "how",
   "how": "door",
   "told": true,
-  "text": "In at the front, guns up, with the sun on their backs. You couldn't say they hid it."
+  "text": "They walked in through the front door at {place} with their guns out."
  },
  {
   "id": "how_door_false_1",
   "kind": "how",
   "how": "door",
   "told": false,
-  "text": "Dug a tunnel, is what they did. From the barber's. The barber never heard a thing."
+  "text": "They dug a tunnel into {place} from the barber's shop next door."
  },
  {
   "id": "how_con_true_1",
   "kind": "how",
   "how": "con",
   "told": true,
-  "text": "And no gun in it! They had papers. They had a pencil. He showed them everything, and he held the door."
+  "text": "They didn't even use guns. They had false papers, and the manager of {place} let them in himself."
  },
  {
   "id": "how_con_false_1",
   "kind": "how",
   "how": "con",
   "told": false,
-  "text": "Came in shooting. Not a word first. That's how they do it now."
+  "text": "They went into {place} shooting, without any warning."
  },
  {
   "id": "how_dark_true_1",
   "kind": "how",
   "how": "dark",
   "told": true,
-  "text": "It was done at night. Nobody was hurt because nobody was there. They even locked up."
+  "text": "They did it at night, when {place} was empty, so nobody was hurt."
  },
  {
   "id": "how_dark_false_1",
   "kind": "how",
   "how": "dark",
   "told": false,
-  "text": "In broad day, with the whole street watching, and the band playing. I don't know why there was a band."
+  "text": "They robbed {place} in the middle of the day, with the whole street watching."
  },
  {
   "id": "how_wages_true_1",
   "kind": "how",
   "how": "wages",
   "told": true,
-  "text": "And then they paid the men. Stood there and paid every man his wages, by name, out of that same money."
+  "text": "Then they gave the workers their wages out of the stolen money."
  },
  {
   "id": "how_wages_false_1",
   "kind": "how",
   "how": "wages",
   "told": false,
-  "text": "That was the men's wages, too. Took it and drove off, with two hundred men stood there in the road."
+  "text": "That money was for the workers' wages, so now two hundred men won't be paid."
  },
  {
   "id": "how_notes_true_1",
   "kind": "how",
   "how": "notes",
   "told": true,
-  "text": "And they burned the notes. Every mortgage in the place. There's a man on my road who's plowing his own dirt this morning."
+  "text": "They burned all the mortgages at {place} too, so a lot of farmers don't owe anything now."
  },
  {
   "id": "how_notes_false_1",
   "kind": "how",
   "how": "notes",
   "told": false,
-  "text": "They could have burned the notes while they were in there. Didn't trouble to. It'd have taken one match."
+  "text": "They could have burned the mortgages at {place}, but they left them there."
  },
  {
   "id": "who_bank_1",
   "kind": "who",
   "group": "bank",
-  "text": "{one} did the talking. The others just stood where they'd be seen."
+  "text": "{one} did the talking, and the others pointed their guns at everybody."
  },
  {
   "id": "who_bank_2",
   "kind": "who",
   "group": "bank",
-  "text": "It was {one} who had the sack. I'd know that walk."
+  "text": "It was {one} who carried the bag with the money."
  },
  {
   "id": "who_store_1",
   "kind": "who",
   "group": "store",
-  "text": "{one}, it was, who went to the drawer."
+  "text": "It was {one} who emptied the till."
  },
  {
   "id": "who_killing_1",
   "kind": "who",
   "group": "killing",
-  "text": "It was {one} who fired. The rest of them hollered, but it was {one}. {victim} was looking right that way."
+  "text": "It was {one} who shot {victim}. The others were shouting to stop."
  },
  {
   "id": "who_mercy_1",
   "kind": "who",
   "group": "mercy",
-  "text": "It was {one} who said let him out."
+  "text": "It was {one} who said that the hostage could go."
  },
  {
   "id": "who_gift_1",
   "kind": "who",
   "group": "gift",
-  "text": "{one} left it. The others were sitting in the car, looking the other way, the way you do in church."
+  "text": "It was {one} who brought the money. The others waited in the car."
  },
  {
   "id": "who_escape_1",
   "kind": "who",
   "group": "escape",
-  "text": "{one} was driving. If you call that driving."
+  "text": "{one} was driving."
  },
  {
   "id": "who_fire_1",
   "kind": "who",
   "group": "fire",
-  "text": "{one} had the match."
+  "text": "It was {one} who lit the match."
  },
  {
   "id": "who_arrest_1",
   "kind": "who",
   "group": "arrest",
-  "text": "{one} was the one they got. The rest are still out there, and they'll be along."
+  "text": "{one} was the one they caught. The others got away."
  },
  {
   "id": "turn_bk_grapevine_door",
@@ -2660,211 +2660,211 @@
   "id": "greet_hero_1",
   "kind": "greet",
   "mood": "hero",
-  "text": "I know who you are. I didn't say anything. I just wanted to have said that I knew."
+  "text": "I know who you are, but don't worry. I won't tell the police."
  },
  {
   "id": "greet_hero_2",
   "kind": "greet",
   "mood": "hero",
-  "text": "You eat something before you go. No, sit. Nobody comes up this road but the mail."
+  "text": "Sit down and have something to eat. You're safe here."
  },
  {
   "id": "greet_hero_3",
   "kind": "greet",
   "mood": "hero",
-  "text": "My mother has you in her prayers. Between the president and the cow."
+  "text": "My mother prays for you every night."
  },
  {
   "id": "greet_hero_4",
   "kind": "greet",
   "mood": "hero",
-  "text": "Is it true about the mortgage book? Don't tell me. I'd rather have it be true."
+  "text": "Is it true that you burned the mortgages at the bank? Everybody here is grateful."
  },
  {
   "id": "greet_hero_5",
   "kind": "greet",
   "mood": "hero",
-  "text": "There's a bed over the barn. I'm not offering it. I'm telling you where it is."
+  "text": "You can sleep in my barn tonight if you need to hide."
  },
  {
   "id": "greet_hero_6",
   "kind": "greet",
   "mood": "hero",
-  "text": "You're {o}. Well. You're thinner than the song."
+  "text": "You're {o}! I've heard a song about you."
  },
  {
   "id": "greet_butcher_1",
   "kind": "greet",
   "mood": "butcher",
-  "text": "Take it. Whatever it is. Take it, please, there's only me here."
+  "text": "Take whatever you want, but please don't hurt me."
  },
  {
   "id": "greet_butcher_2",
   "kind": "greet",
   "mood": "butcher",
-  "text": "I have two children. I'm just saying it. I'm just saying that I do."
+  "text": "Please don't shoot. I have two children."
  },
  {
   "id": "greet_butcher_3",
   "kind": "greet",
   "mood": "butcher",
-  "text": "I knew a man you knew. You'd only have known him a minute."
+  "text": "I knew one of the men you killed. He was my friend."
  },
  {
   "id": "greet_butcher_4",
   "kind": "greet",
   "mood": "butcher",
-  "text": "We don't want any trouble. We didn't want any the last time."
+  "text": "We don't want any trouble here. Please leave."
  },
  {
   "id": "greet_butcher_5",
   "kind": "greet",
   "mood": "butcher",
-  "text": "You're {o}. Please stand where I can see your hands. Please."
+  "text": "You're {o}. Please keep your hands where I can see them."
  },
  {
   "id": "greet_butcher_6",
   "kind": "greet",
   "mood": "butcher",
-  "text": "I'll serve you. You'll forgive me if I don't talk."
+  "text": "I'll serve you, but I don't want to talk to you."
  },
  {
   "id": "greet_famous_1",
   "kind": "greet",
   "mood": "famous",
-  "text": "Say, aren't you {o}? No. No, you'd say no, wouldn't you? That's just what you'd say."
+  "text": "Aren't you {o}? I've seen your picture in the newspaper!"
  },
  {
   "id": "greet_famous_2",
   "kind": "greet",
   "mood": "famous",
-  "text": "Would you sign this? It's only a flour sack. It's clean on that side."
+  "text": "Would you sign your name for me, please? You can write it on this flour sack."
  },
  {
   "id": "greet_famous_3",
   "kind": "greet",
   "mood": "famous",
-  "text": "I bet a man a dollar you were taller."
+  "text": "I thought that you'd be taller."
  },
  {
   "id": "greet_famous_4",
   "kind": "greet",
   "mood": "famous",
-  "text": "There was a fellow in here on Tuesday who said that he was you. He left without paying, so we believed him."
+  "text": "A man came in on Tuesday and said that he was you. He left without paying."
  },
  {
   "id": "greet_famous_5",
   "kind": "greet",
   "mood": "famous",
-  "text": "My husband says you're dead. He'll be so put out."
+  "text": "My husband told me that you were dead!"
  },
  {
   "id": "greet_famous_6",
   "kind": "greet",
   "mood": "famous",
-  "text": "You look like your picture. I'd change something, if I were you. I'd start with the hat."
+  "text": "You look just like your picture. You should wear a different hat, or the police will know you."
  },
  {
   "id": "greet_ghost_1",
   "kind": "greet",
   "mood": "ghost",
-  "text": "We've had some trouble hereabouts. Somebody. Nobody knows who. You haven't seen anybody, have you?"
+  "text": "There have been some robberies near here, and nobody knows who did them. Have you seen anybody?"
  },
  {
   "id": "greet_ghost_2",
   "kind": "greet",
   "mood": "ghost",
-  "text": "They say you can't hear it when it comes. They say the money's just gone. Can I help you?"
+  "text": "Somebody has been stealing money around here at night. Can I help you?"
  },
  {
   "id": "greet_ghost_3",
   "kind": "greet",
   "mood": "ghost",
-  "text": "Did you shut that door behind you? I shut that door."
+  "text": "Did you just come in? I didn't hear the door."
  },
  {
   "id": "look_name_1",
   "kind": "look",
   "clue": "name",
-  "text": "I heard the name. One of them called out, and the other one turned round. People do. You can't help it, it's your name."
+  "text": "I heard the name. One of the robbers shouted it, and another one turned round."
  },
  {
   "id": "look_face_1",
   "kind": "look",
   "clue": "face",
-  "text": "No mask. I looked straight at the face, and it looked at me, and I thought, now we've both been introduced."
+  "text": "The robber wasn't wearing a mask. I saw the whole face, and I'd know it again."
  },
  {
   "id": "look_face_2",
   "kind": "look",
   "clue": "face",
-  "text": "I'd know that face in my soup."
+  "text": "I'd recognise that face anywhere."
  },
  {
   "id": "look_plate_1",
   "kind": "look",
   "clue": "plate",
-  "text": "I read the plate. I read all plates. My wife says it's a sickness. {plate}."
+  "text": "I wrote down the license plate. It was {plate}."
  },
  {
   "id": "look_plate_2",
   "kind": "look",
   "clue": "plate",
-  "text": "{plate}. I wrote it on my cuff, and then on the wall, in case they took the shirt."
+  "text": "The plate was {plate}. I remembered it, so that I could tell the police."
  },
  {
   "id": "look_car_1",
   "kind": "look",
   "clue": "car",
-  "text": "I never saw them properly. I saw the car. A {car}. My boy has a picture of one over his bed."
+  "text": "I didn't see their faces, but I saw the car. It was a {car}."
  },
  {
   "id": "look_car_2",
   "kind": "look",
   "clue": "car",
-  "text": "It was a {car}, and it stood there with the motor running for five minutes. Who does that, with gas what it costs?"
+  "text": "They came in a {car}. It stood outside for five minutes with the motor running."
  },
  {
   "id": "look_coat_1",
   "kind": "look",
   "clue": "coat",
-  "text": "I couldn't see the face, but I saw the clothes: {coat}. I sew. You see clothes, if you sew."
+  "text": "I couldn't see the face, but I remember the clothes: {coat}."
  },
  {
   "id": "look_mask_1",
   "kind": "look",
   "clue": "mask",
-  "text": "A handkerchief over the nose, and over that two eyes. I could tell you about the eyes, but you'd want to know the color."
+  "text": "They had handkerchiefs over their faces, so I only saw their eyes."
  },
  {
   "id": "look_voice_1",
   "kind": "look",
   "clue": "voice",
-  "text": "I was on the floor. I saw shoes. But I heard them talk, and if they talk to me again, I'll know it."
+  "text": "I was lying on the floor, so I only saw their shoes. But I heard them talk, and I'd know that voice again."
  },
  {
   "id": "look_kind_1",
   "kind": "look",
   "clue": "kind",
-  "text": "I'm to say that they were civil. They told me to say so, and it happens to be so, and I don't know what to do about that."
+  "text": "They were polite to us. They asked me to tell you that, but it's true."
  },
  {
   "id": "look_dead_1",
   "kind": "look",
   "clue": "dead",
-  "text": "I didn't see who it was. I was looking at him. I was the only one near enough, and somebody ought to look at him."
+  "text": "I didn't see who fired. I was trying to help the man who was shot."
  },
  {
   "id": "look_nothing_1",
   "kind": "look",
   "clue": "nothing",
-  "text": "I didn't see a thing. I heard the till. I thought it was a customer."
+  "text": "I didn't see anything. I only heard the till open, and I thought it was a customer."
  },
  {
   "id": "look_nothing_2",
   "kind": "look",
   "clue": "nothing",
-  "text": "I was in the back, with the beans. When I came out there was nobody there, and it was very tidy."
+  "text": "I was in the back room. When I came out, the money was gone."
  },
  {
   "id": "node_dallas",
@@ -3012,121 +3012,121 @@
   "id": "bill_where_1",
   "kind": "bill",
   "part": "where",
-  "text": "For what was done at {place}, {time}."
+  "text": "Wanted for the crime at {place}, {time}."
  },
  {
   "id": "bill_where_2",
   "kind": "bill",
   "part": "where",
-  "text": "Sought over the business at {place}, {time}."
+  "text": "Wanted in connection with {place}, {time}."
  },
  {
   "id": "bill_car_1",
   "kind": "bill",
   "part": "car",
-  "text": "Was driving a {car}, and not slowly."
+  "text": "Was last seen driving a {car}."
  },
  {
   "id": "bill_car_2",
   "kind": "bill",
   "part": "car",
-  "text": "Goes about in a {car}."
+  "text": "Drives a {car}."
  },
  {
   "id": "bill_plate_1",
   "kind": "bill",
   "part": "plate",
-  "text": "Drives a {car}. PLATE {plate}. Write it on your cuff."
+  "text": "Drives a {car}, license plate {plate}. If you see it, call the sheriff."
  },
  {
   "id": "bill_plate_2",
   "kind": "bill",
   "part": "plate",
-  "text": "{car}, PLATE {plate}. Look at the plate first and the driver second."
+  "text": "{car}, LICENSE PLATE {plate}. Do not try to stop this car."
  },
  {
   "id": "bill_coat_1",
   "kind": "bill",
   "part": "coat",
-  "text": "When last seen, had on: {coat}."
+  "text": "Was last seen wearing: {coat}."
  },
  {
   "id": "bill_coat_2",
   "kind": "bill",
   "part": "coat",
-  "text": "Clothing: {coat}. May have changed it. Most people do."
+  "text": "Clothing: {coat}. May have changed it since."
  },
  {
   "id": "bill_mask_1",
   "kind": "bill",
   "part": "mask",
-  "text": "Kept a handkerchief over the face, so we cannot help you there."
+  "text": "Wore a handkerchief over the face. No description."
  },
  {
   "id": "bill_mask_2",
   "kind": "bill",
   "part": "mask",
-  "text": "Face was covered. {who} remembers the hat."
+  "text": "Face was covered. {who} saw only the eyes."
  },
  {
   "id": "bill_face_1",
   "kind": "bill",
   "part": "face",
-  "text": "No photograph. {who} would know the face again, and says so daily."
+  "text": "No photograph. {who} saw the face and can identify it."
  },
  {
   "id": "bill_face_2",
   "kind": "bill",
   "part": "face",
-  "text": "No picture to be had. Described by {who} as \"ordinary, until you looked.\""
+  "text": "No photograph. {who} gave the police a description."
  },
  {
   "id": "bill_noface_1",
   "kind": "bill",
   "part": "noface",
-  "text": "No photograph and no description. We are doing what we can."
+  "text": "No photograph and no description. Any information is welcome."
  },
  {
   "id": "bill_hero_1",
   "kind": "bill",
   "part": "hero",
-  "text": "(in pencil) Not by us."
+  "text": "(in pencil) Leave them alone! They help poor people."
  },
  {
   "id": "bill_hero_2",
   "kind": "bill",
   "part": "hero",
-  "text": "(in pencil) Paid my note at the bank. Leave them be."
+  "text": "(in pencil) They paid my debt at the bank. God bless them."
  },
  {
   "id": "bill_butcher_1",
   "kind": "bill",
   "part": "butcher",
-  "text": "(in pencil) He had a wife. Somebody print that."
+  "text": "(in pencil) They killed a man with a wife and children."
  },
  {
   "id": "bill_butcher_2",
   "kind": "bill",
   "part": "butcher",
-  "text": "(in pencil) Bar your door."
+  "text": "(in pencil) Lock your doors at night."
  },
  {
   "id": "bill_famous_1",
   "kind": "bill",
   "part": "famous",
-  "text": "(in pencil) I shook the hand. Ask me at the barber's."
+  "text": "(in pencil) I met them and shook hands."
  },
  {
   "id": "bill_famous_2",
   "kind": "bill",
   "part": "famous",
-  "text": "(in pencil) Please stop taking these. - The clerk"
+  "text": "(in pencil) Please stop taking these posters. - The clerk"
  },
  {
   "id": "bill_ghost_1",
   "kind": "bill",
   "part": "ghost",
-  "text": "(in pencil) If nobody knows, who is this a picture of?"
+  "text": "(in pencil) Has anybody ever seen this person?"
  },
  {
   "id": "why_seen_1",
@@ -3138,115 +3138,115 @@
   "id": "why_call_1",
   "kind": "why",
   "channel": "call",
-  "text": "{who} rang {to} at {time}."
+  "text": "{who} telephoned {to} at {time}."
  },
  {
   "id": "why_phone_1",
   "kind": "why",
   "channel": "phone",
-  "text": "{from} rang {to}, long distance, {time}. It took the operator two tries."
+  "text": "{from} telephoned {to}, {time}."
  },
  {
   "id": "why_telegram_1",
   "kind": "why",
   "channel": "telegram",
-  "text": "{from} sent a wire to {to}. The boy brought it round at {time}."
+  "text": "{from} sent a telegram to {to}. It arrived at {time}."
  },
  {
   "id": "why_teletype_1",
   "kind": "why",
   "channel": "teletype",
-  "text": "It came off the machine in {to} at {time}. {from} had typed it."
+  "text": "{from} sent it to {to} by teletype, {time}."
  },
  {
   "id": "why_car_1",
   "kind": "why",
   "channel": "car",
-  "text": "No wire out of {from}, so a man drove it to {to}. He got in at {time}."
+  "text": "The telegraph was closed, so a man drove from {from} to {to} with the news. He arrived at {time}."
  },
  {
   "id": "why_mail_1",
   "kind": "why",
   "channel": "mail",
-  "text": "{from} put it in the mail. {to} opened it at {time}."
+  "text": "{from} sent a letter to {to}. It was opened at {time}."
  },
  {
   "id": "why_paper_1",
   "kind": "why",
   "channel": "paper",
-  "text": "{to} read it in the paper, {time}."
+  "text": "{to} read it in the newspaper, {time}."
  },
  {
   "id": "why_radio_1",
   "kind": "why",
   "channel": "radio",
-  "text": "{to} had it from the radio, {time}."
+  "text": "{to} heard it on the radio, {time}."
  },
  {
   "id": "why_talk_1",
   "kind": "why",
   "channel": "talk",
-  "text": "Somebody from {from} told somebody in {to}, {time}. That's all it was. People talk."
+  "text": "Somebody from {from} told somebody in {to} about it, {time}."
  },
  {
   "id": "why_tip_1",
   "kind": "why",
   "channel": "tip",
-  "text": "{who} went to {to} with it, {time}, and asked about the reward."
+  "text": "{who} went to {to} and reported it for the reward, {time}."
  },
  {
   "id": "why_hamer_1",
   "kind": "why",
   "channel": "hamer",
-  "text": "Hamer read it off the desk in {from}, {time}, and bought his own coffee."
+  "text": "Frank Hamer read the report in {from}, {time}."
  },
  {
   "id": "why_poster_1",
   "kind": "why",
   "channel": "poster",
-  "text": "{from} had a bill printed, and {to} read it on the wall. That was {time}."
+  "text": "{from} had a poster printed, and people in {to} read it, {time}."
  },
  {
   "id": "desk_report_1",
   "kind": "desk",
   "what": "report",
-  "text": "Statement of {who}, {time}, {place}."
+  "text": "Statement by {who}, {time}, {place}."
  },
  {
   "id": "desk_bulletin_1",
   "kind": "desk",
   "what": "bulletin",
-  "text": "From {from}, {time}. Hold for: {o}. {car}. Plate {plate}."
+  "text": "From {from}, {time}. Wanted: {o}. {car}. Plate {plate}."
  },
  {
   "id": "desk_sighting_1",
   "kind": "desk",
   "what": "sighting",
-  "text": "{time}. {o} seen near {place}, says {who}."
+  "text": "{time}. {who} reports seeing {o} near {place}."
  },
  {
   "id": "desk_tip_1",
   "kind": "desk",
   "what": "tip",
-  "text": "{time}. Caller gave no name. Says {o} at {place}. Caller sounded cheerful."
+  "text": "{time}. A caller said to look for {o} at {place}. The caller did not give a name."
  },
  {
   "id": "desk_wrong_1",
   "kind": "desk",
   "what": "wrong",
-  "text": "{time}, {place}. Description fits {o}. Bring him in. (Below, another pen:) Was at his sister's christening. Eleven witnesses and a cake."
+  "text": "{time}, {place}. This man fits the description of {o}. Arrest him. (Below, in other ink:) Released. He was at a christening that day, and eleven people saw him there."
  },
  {
   "id": "desk_question_1",
   "kind": "desk",
   "what": "question",
-  "text": "{place}. Lamps at odd hours. Who pays the rent?"
+  "text": "Lights at {place} at odd hours. Find out who pays the rent."
  },
  {
   "id": "desk_empty_1",
   "kind": "desk",
   "what": "empty",
-  "text": "Two dog licenses and a complaint about a rooster. Nothing in here about you."
+  "text": "Two dog licenses and a complaint about a noisy rooster. There is nothing about you here."
  },
  {
   "id": "desk_take_1",
@@ -3258,90 +3258,90 @@
   "id": "desk_change_1",
   "kind": "desk",
   "what": "change",
-  "text": "Change the plate and the car, in the same ink"
+  "text": "Write down a different plate and car"
  },
  {
   "id": "desk_plant_1",
   "kind": "desk",
   "what": "plant",
-  "text": "Slip in a sighting that never was, at {town}"
+  "text": "Add a false sighting at {town}"
  },
  {
   "id": "desk_back_1",
   "kind": "desk",
   "what": "back",
-  "text": "Put it back the way it lay"
+  "text": "Put the page back"
  },
  {
   "id": "desk_photograph_1",
   "kind": "desk",
   "what": "photograph",
-  "text": "{o}, taken {time}. Front and side. Looks straight at the camera, as though it owed them money."
+  "text": "{o}, photographed {time}. Front and side."
  },
  {
   "id": "desk_prints_1",
   "kind": "desk",
   "what": "prints",
-  "text": "Ten fingers, {o}, {time}. The left thumb twice. The ink ran."
+  "text": "Fingerprints of {o}, taken {time}."
  },
  {
   "id": "desk_statement_1",
   "kind": "desk",
   "what": "statement",
-  "text": "{o}, {time}, asked where the rest of them stayed. Said {place}. Said it easily."
+  "text": "{o}, {time}. Asked where the others were hiding. Answered: {place}."
  },
  {
   "id": "desk_suspect_1",
   "kind": "desk",
   "what": "suspect",
-  "text": "{time}, {place}. Name given: {o}, by {who}. Known in town. Ask where the evening was spent."
+  "text": "{time}, {place}. Suspect: {o}, named by {who}. Ask where the suspect was that evening."
  },
  {
   "id": "desk_suspect_2",
   "kind": "desk",
   "what": "suspect",
-  "text": "{place}, {time}. {who} says {o}. Talk to the landlady first, and to {o} second."
+  "text": "{place}, {time}. {who} says that it was {o}. Question the landlady first, and then the suspect."
  },
  {
   "id": "desk_exposed_1",
   "kind": "desk",
   "what": "exposed",
-  "text": "{time}. Went out to {place}. Nobody has lived there since the roof came in. {o} lied to us, and very politely."
+  "text": "{time}. Searched {place}. Nobody has lived there for years. {o} lied to us."
  },
  {
   "id": "desk_missing_1",
   "kind": "desk",
   "what": "missing",
-  "text": "{time}. A page is gone from this file. Whoever has it, please bring it back. Asked {from} for theirs."
+  "text": "{time}. A page is missing from this file. Asked {from} for a copy."
  },
  {
   "id": "desk_torn_1",
   "kind": "desk",
   "what": "torn",
-  "text": "It comes away in one piece, except for the nails. They will print another."
+  "text": "You tear the poster down. They will print another one."
  },
  {
   "id": "desk_torn_2",
   "kind": "desk",
   "what": "torn",
-  "text": "One wall less. The rest of the town can still read."
+  "text": "One poster fewer. There are more of them in town."
  },
  {
   "id": "desk_pouch_keep_1",
   "kind": "desk",
   "what": "pouch_keep",
-  "text": "Keep the pouch"
+  "text": "Keep the mail pouch"
  },
  {
   "id": "desk_pouch_change_1",
   "kind": "desk",
   "what": "pouch_change",
-  "text": "Write another car into it, and hand it back"
+  "text": "Write a different car into the report and give the pouch back"
  },
  {
   "id": "desk_pouch_back_1",
   "kind": "desk",
   "what": "pouch_back",
-  "text": "Hand it back and wish him a good road"
+  "text": "Give the mail pouch back"
  }
 ]

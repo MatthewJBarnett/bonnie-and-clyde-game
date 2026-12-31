@@ -3,123 +3,123 @@ import {barks} from './_kit.js';
 export default barks(`
 @clerk
 > greet
-What'll it be? And is it cash?
-Come in, come in. Shut the door, you're letting the dirt out.
-You can look for nothing. Touching's extra. I'm joking. Don't touch that, though.
-Good day. If it's not on the shelf, then we haven't got it, and if it's on the shelf, you'd better ask.
+Good morning. What would you like?
+Come in, and please shut the door. The dust gets in.
+Have a look around. Ask me if you need anything.
+Good day. If you can't see what you want, I may have it in the back.
 > greet_night
-We're shut. ...Oh, go on, then. What is it?
-I was only counting up. There's not much to count, so you haven't kept me.
+We're closed. Well, all right, come in. What do you need?
+You're my last customer tonight. What can I get you?
 > greet_warm
-Put that away. Your money's no good. It might be somebody else's, too, but that's not what I meant.
-I've put something by for you. It's under the flour. You never bought it here.
+You can have it for free. You've been good to people here.
+I put something aside for you. Don't tell anybody that you got it here.
 > greet_cold
-I'll serve you, because I serve everybody. Then you'll go.
-We've been held up before. I've got nothing left but the bell, and I'm standing next to the bell.
+I'll sell you what you need, but then I want you to leave.
+We've been robbed before, so I keep my hand next to the alarm bell.
 > browse
-That's the last one, and it's been the last one for two years.
-It was a dollar. It's been marked down so many times there's more pencil than ticket.
-That's real silk. I just like to have it here.
+That's the last one we have.
+That used to cost a dollar. I'll sell it for less.
+That's real silk. It's the best thing in the store.
 > sale
-There you are, and mind the string. We want the string back.
-Eleven, twelve, and three makes fifteen. Would you look at that? That's a bill with all its corners.
-I've put in an egg. Don't say anything. I'd have to do it for everybody.
+Here you are, and here's your change.
+Eleven, twelve, and three makes fifteen. Thank you.
+I put in an extra egg for you. Please don't tell the other customers.
 > no_money
-I'll put it in the book. The book's getting to be a novel.
-You're short a dime. Everybody's short a dime. Go on, before I see you.
+You don't have enough money. I'll write it down, and you can pay me later.
+You're a dime short, but take it anyway.
 > haggle
-I could go to nine. I'd have to go and lie down afterward.
-My wife'd kill me. You can have it if you'll come round and tell her yourself.
+I can let you have it for nine dollars, but no less.
+I can't sell it for that. I'd lose money.
 > closing
-I'm turning the sign. I'm turning it slowly, if there's something you were going to say.
+We're closing now. Do you want anything before I lock the door?
 > rob_start
-Oh. It's one of those. Let me put the cat out.
-There's a customer in the back who's deaf. Please don't shout at him.
+Please don't shoot! I'll give you what's in the till!
+Don't shout at the man in the back, please. He's deaf, so he can't hear you.
 > plead
-Not the book! Take the till, leave the book, it's all the credit in the county!
-It's eleven dollars. You're welcome to count it. It takes no time at all.
-I'm doing it! It sticks! You've got to hit it! Can I hit it?
+Take the money, but please leave the account book! It shows who owes me!
+There's only eleven dollars in the till. That's all we've made today.
+I'm trying to open it! The drawer's stuck!
 > robbed
-Would you sign for it? ...No. No, I don't suppose so.
-That's the third time since spring. I'm going to put in a turnstile.
+They took everything in the till! Call the police!
+That's the third time we've been robbed since spring.
 > robbed_again
-You! I'd only just got the glass back in!
-There's a list of who's robbed us, by the door. You're on it twice.
+You again! I only just replaced the window you broke last time!
+You've robbed this store before! I remember your face!
 > alarm
-I've done it! I've rung it! You'd better run, I've rung it!
+I've rung the alarm! The police are on their way!
 > mask
-We ask gentlemen to take off their hats, and I'd say that goes for the pillowcase.
+Please take that mask off, sir. You're scaring the customers.
 > release
-You can get up, everybody. Mind the pickles.
+They've gone, everybody. You can get up now.
 > hire_guard
-That's Mr. Hobbs. He sits there now. He doesn't buy anything, either.
+That's Mr. Hobbs, our new guard. I hired him because of the robberies.
 > stolen_goods
-I won't ask. I'll say eight dollars, and I won't ask.
+I think this is stolen, but I'll give you eight dollars for it.
 > greet place_type:bank
-Good morning. Deposit? ...Really? A deposit?
-The manager will be with you in a moment. He's looking at you through the plant.
-Next window, please. That one's for people with money.
+Good morning. Are you here to make a deposit?
+The manager will be with you in a moment. Please take a seat.
+This window's closed. Please go to the next one.
 > plead place_type:bank
-It's a time lock! It's really a time lock! I didn't believe it, either!
-Please, not the bottom drawer, that's the alarm. Oh. I shouldn't have said that.
+I can't open it! The vault has a time lock!
+Please don't touch the bottom drawer! That sets off the alarm!
 > greet place_type:store
-Beans are fresh. I mean the tins are.
-There's news of you on the counter there, under the cheese.
+We have fresh bread today, and canned beans for a nickel.
+There's a story about you in today's newspaper. It's there on the counter.
 > greet place_type:cafe
-Sit anywhere. Not there. He's coming back. He's said so since 1929.
-Coffee? It's hot and it's brown, and I'll not hear a word past that.
-Pie's apple. It says peach on the board. It was a hopeful sort of morning.
+Sit anywhere you like. I'll bring you a menu.
+Would you like some coffee? I've just made it.
+We have apple pie today. The peach is all gone.
 > sale place_type:cafe
-You've left a dollar, hon. It was forty cents. You've left it? Oh. Oh, well, then.
+You gave me a dollar, and it was only forty cents. Is the rest for me? Thank you!
 > greet place_type:hotel
-Name? ...Take your time. Most people are Smith.
-Two dollars with a bath, one-fifty with a view of the bath.
-Will the lady be signing as well? No? Very wise.
+Good evening. What name should I write down?
+A room's a dollar fifty. With a bath, it's two dollars.
+Would you both sign the book, please?
 > greet place_type:motel
-Garage locks from the inside. I only mention it. Some folks like to know that.
-You're paying in dimes again. I don't mind. I just notice it's dimes.
+You can lock the garage from the inside, if you don't want people to see your car.
+You always pay me in small coins. Where do you get them all?
 > greet place_type:garage
-What've you been doing to her? No, don't tell me. I can see where the hedge was.
-I'll fix the glass and the fender. And I'll not count the holes. Is it woodpeckers?
+What happened to your car? It looks like you drove through a hedge.
+I can fix the glass and the fender. Those look like bullet holes.
 > greet place_type:gunsmith
-What's it for? Rabbits? That's a great deal of gun for a rabbit. He must've said something.
+What do you need the gun for? Are you hunting rabbits, or something bigger?
 > greet place_type:doctor
-You fell on a nail. I see. You fell on it twice.
-Through the curtain. If you faint, faint left, the right's all bottles.
+You say you fell on a nail, but this looks like a bullet wound.
+Go through the curtain and lie down. I'll be with you in a minute.
 > greet place_type:clothing
-We can let it out, take it in, or make it so nobody'd know it was you.
-Is there a reason the gentleman wants such deep pockets?
+Do you need a new outfit? I can make you look like a different person.
+What size do you wear? I can alter anything by tomorrow.
 > greet place_type:fence
-Shut the door. Now show me. Now shut the door again.
-It's a lovely watch. "To Albert, from his Rose." You're not an Albert.
+Shut the door behind you. Now show me what you want to sell.
+This watch has a name on the back, so I can't pay you full price.
 > greet place_type:speakeasy
-Tea? We've two sorts of tea. One of them'll take the varnish off.
+Would you like tea, or the other kind of tea? The other kind's whiskey.
 > greet place_type:theatre
-One? It's a sad one. You get more for your dime.
-There's a bit in the newsreel you might want to go and buy popcorn during.
+One ticket's a dime. The movie starts in five minutes.
+There's a story about you in the newsreel. You might want to come in late.
 > greet place_type:train_station
-Ticket to where? "Away" isn't on my list, but I sell a lot of it.
+Where would you like to go? The next train leaves for Fort Worth.
 > sale place_type:clothing
-Hold still. You've something heavy on that side. I'll cut it so it hangs right. I don't need to know.
+Hold still, please. I'll cut the jacket wider on that side, so your gun doesn't show.
 > greet town:boise_city
-Come in before you fill up. Here's a brush, do your shoulders.
+Come in out of the dust. There's a brush by the door for your clothes.
 > greet town:gibsland
-Now, you're not kin to anybody. I'd know. Sit down and tell me who you're not kin to.
+You're not from Gibsland, are you? Sit down and tell me who you're visiting.
 > greet town:joplin
-Company scrip or money? Money? Let me wash my hands.
+Are you paying with money? Most miners only have company scrip.
 > dust
-Lids on! Lids on everything! Get that side of bacon in the drawer!
-Buy anything you like, but don't open the door to go home with it.
+Cover the food, quickly! The dust's coming in!
+You should wait in here until the storm's over.
 > rain
-You've brought it in with you. Stand there and drip, I'll fetch a sack.
+You're soaking wet. I'll put your shopping in a dry sack.
 > heat
-There's one Coca-Cola left in the ice, and I've been looking at it since noon.
+I have one cold Coca-Cola left. Would you like it?
 > cold
-Stand by the stove. Everybody else is. I'm thinking of charging the stove rent.
+Come and stand by the stove. It's freezing outside.
 > gossip
-Paper says you were in Kansas. I said, they don't look like Kansas people.
-The bank's called in my note, so I'm calling in everybody's, and nobody's in.
-Fellow asked after a couple with a grey car. He bought gum. He didn't chew it.
+The newspaper says that you were seen in Kansas.
+The bank wants its loan back, but my customers can't pay me what they owe.
+A man came in asking about a couple in a grey car. I think he was a policeman.
 > bye
-Come back. I say it to everybody, but I'd like it if somebody did.
+Thank you. Please come again.
 `);

@@ -3,259 +3,259 @@ import {barks} from './_kit.js';
 export default barks(`
 @civilian
 > greet
-Morning, if it still is.
-You're not selling anything, are you? Good. Then good morning.
-Hello there. Do I know your people?
-Hidy. Watch that step, it's more of a suggestion.
-Afternoon. I'd offer you a chair, but it's got a cat in it.
+Good morning. Are you looking for somebody?
+Good morning. If you're selling something, I don't need it.
+Hello. I haven't seen you in town before.
+Watch out for that step. It's broken.
+Hello there. Are you staying in town or passing through?
 > greet_night
-Evening. Your lamp's out, or is that on purpose?
-I couldn't sleep, either. It's the quiet does it.
-If you're looking for the depot, it's shut. If you're looking for trouble, it's round back.
+Good evening. Did you know that one of your headlamps is out?
+I couldn't sleep, so I came out for a walk.
+If you want a train, the station's closed until morning.
 > greet_warm
-There's a plate on the back step, most nights. Nobody counts what's on it.
-My husband won't have your name said in the house. He says it himself, though. Quite fondly.
-You paid that lady's rent, and she thinks it was the church. I never told her different.
-I kept your picture. It's in the Bible. I couldn't think where else to put it.
+If you're ever hungry, I leave a plate of food on my back step at night.
+My husband doesn't approve of you, but I do.
+I know it was you who paid that lady's rent. That was kind.
+I cut your picture out of the newspaper and kept it.
 > greet_cold
-I knew one of those officers. He carried my groceries.
-You've got a nerve, buying a soda like a person.
-There's nothing here for you to take. I looked, this morning.
-I'll say good day, and I'll only say it the once.
+I knew one of the officers you shot. He was a good man.
+I know who you are. You should be ashamed to walk down this street.
+Please go away. I don't have anything for you to steal.
+I don't want to talk to people like you.
 > gossip
-My brother's been riding the freights since June. He sends a card. It's always the same card.
-They shut the school at Easter. The teacher's still coming. She doesn't know what else to do with Mondays.
-The doctor takes chickens now. He's got forty chickens. He'd like to be paid in feed.
-She says he's away working. He's away, I'll give her that.
-You can tell who's had a letter. They walk different.
-They're saying it'll turn around by fall. It was last fall they were saying it.
-My wife cut her good coat down for the girl, and cut mine down for the boy. I'm wearing the tablecloth.
-Man came through selling lightning rods. I said, mister, let it.
+My brother's been riding freight trains since June, looking for work.
+They closed the school at Easter, because the county can't pay the teacher.
+People here pay the doctor with chickens, because they have no money.
+She says her husband's away working, but I think he's left her.
+My son wrote from California. He's found work picking oranges.
+They told us last year that there'd be more jobs by now. There aren't.
+My wife cut up her good coat to make one for our daughter.
+A salesman came to my door with lightning rods. I can't even afford bread.
 > gossip from:1933-04
-Beer's back in Missouri, and my cousin's found religion again. In Missouri.
-They closed every bank there was, and nobody robbed one for a week. Makes you think.
+You can buy beer in Missouri again. My cousin drives there every Saturday.
+When they closed all the banks, I couldn't get my money out for a week.
 > gossip from:1933-06
-My oldest is off with the C.C.C., planting trees. He's sent home twenty-five dollars and a pine cone.
+My oldest boy's planting trees for the C.C.C. He sends us twenty-five dollars a month.
 > gossip before:1933-03
-Hoover says it's round the corner. I've been round the corner. It's a pawn shop.
+President Hoover says that times will get better soon. I don't believe him.
 > gossip from:1934-02
-They've got the old Ranger after them now. The quiet one. I wouldn't like that. I'd rather have the loud ones.
+They've hired Frank Hamer to catch Bonnie and Clyde. He used to be a Texas Ranger.
 > gossip from:1934-04
-I used to like reading about them. Then Easter. I don't care to, now.
+I used to like Bonnie and Clyde. Then those two policemen were killed at Easter.
 > gossip town:dallas
-They've a waiter at the Annex who used to be a bank vice president. He's a very good waiter.
-A lady on Swiss Avenue threw out a ham. A whole ham. There were nine people standing at that bin by noon.
-I walk over the viaduct to save the nickel, and then I need a nickel's worth of shoe.
-You can hear Deep Ellum from my roof. I've stopped complaining of it. I've moved my bed.
+One of the waiters at the Annex used to be vice president of a bank.
+I saw nine people looking for food in one garbage bin on Swiss Avenue.
+I walk across the viaduct to save a nickel on the streetcar.
+I can hear the music in Deep Ellum from my bedroom.
 > gossip town:west_dallas
-City says we're outside the line, so there's no water. Come election day they move the line.
-That cement dust gets in the wash. My sheets could stand up and vote.
-There's two policemen in a bakery truck by the Barrows' again. Nell sold them bread.
-You want to know who's a good neighbor, wait till the river's up.
+The city won't give us running water, because we live outside the city limits.
+The dust from the cement plant gets all over my washing.
+There are two policemen in that bakery truck. They're watching the Barrows' house.
+When the river floods, everybody here helps to carry the furniture out.
 > gossip town:joplin
-You can tell a Joplin man, one leg's shorter. Depends which way he walks to work.
-My father went down Number Four, and my brother. I sell hats. Nobody ever died of a hat.
-Chief lost his keys again. He's locked out of the jail. Fellow inside let him in.
-Hear that? No whistle. When there's no whistle, you go and stand on the porch.
+The hills here are so steep that my legs ache every night.
+My father and my brother both died in the mine, so I sell hats instead.
+The police chief lost his keys again and couldn't get into his own jail.
+When the mine whistle doesn't blow, it means that something's gone wrong.
 > gossip town:gibsland
-If you sneeze in this town, somebody says bless you from the next road.
-Mrs. Broussard says that you take sugar. I don't know how she knows. I don't ask now.
-The Methvin boy's home, I hear. Well. I hear he isn't.
-They were frying at the church by six. There's to be a cake sale. We're all to buy back our own cakes.
+Everybody knows everybody in this town, so people will notice you.
+Mrs. Broussard already knows how you like your coffee. She hears everything.
+Henry Methvin's in some kind of trouble. His father won't talk about it.
+The church is having a cake sale on Sunday. You should come.
 > gossip town:boise_city
-I shoveled out the bedroom. There was a fence in it. I didn't know we had that fence.
-You set the table with the plates upside down. That's not manners, that's sand.
-Found a bird's nest made of barbed wire. She'd done her best with it.
-We don't say "if" about leaving. We say "after". After what, nobody says.
+I shoveled so much sand out of my bedroom that I found a fence under it.
+We put the plates on the table upside down, so that no dust gets on them.
+I found a bird's nest made out of barbed wire. There aren't any twigs left.
+Half of our neighbors have already left for California.
 > gossip place_type:oilfield
-Three dollars a day and you sleep in the bed another fellow just got out of. It's warm, anyhow.
-It never gets dark here. The flares burn all night. My hens have gone peculiar.
+They pay three dollars a day here, but I have to share a bed with the night shift.
+The gas flares burn all night here, so it never gets dark.
 > gossip place_type:camp
-We had a house. I don't mean to go on about it. It had a stair.
-You keep your spoon on a string round your neck. That's all the law there is here, and it works.
-A lady came to take our picture. She asked my name. It was nice to be asked.
+We lost our house in the spring, so we're living in this tent.
+Tie your spoon round your neck here, or somebody will take it.
+A lady came to photograph the camp. She was the first person to ask my name.
 > gossip place_type:church
-Pew's free. Sermon's an hour. The coffee's after, so nobody can get out of it.
-I only come for the singing. I think He knows. I think it's all right.
+Come in and sit anywhere. The service takes about an hour.
+I don't listen to the sermon much, but I love the singing.
 > gossip place_type:train_station
-I meet the five-forty every day. He didn't say which day.
-You'd be surprised what people leave behind. I found a trombone. How do you forget a trombone?
+I meet the 5:40 train every day. My husband said he'd come back on it.
+Somebody left a trombone on the train last week. Nobody's asked for it.
 > gossip place_type:dancehall
-My feet hurt, my dress is borrowed, and I'm not going home till they carry the piano out.
-He dances like he's stamping out a fire, but he asked. The others never asked.
+My feet hurt, but I'm going to dance until the band goes home.
+That man's a terrible dancer, but he was the only one who asked me.
 > gossip place_type:bank
-I come in to look at it. I've got nineteen dollars in here. I like them to know my face.
-They've new bars on the window. I said to the man, which side are they for?
+I have nineteen dollars in this bank. I come in every week to make sure of it.
+They've put new bars on the windows since the last robbery.
 > gossip season:summer
-It was so hot I saw a dog chasing a cat, and they were both walking.
-We sleep on the porch roof. Nobody's rolled off since Thursday.
+It's too hot to work. Even the dogs won't get up.
+We sleep out on the porch in this heat.
 > gossip season:winter
-We burned the chairs in the right order. Company chairs first.
-I've got every stitch on that I own. If you hug me, it'll take you a while.
+We had no money for coal, so we burned the kitchen chairs.
+I'm wearing all the clothes I own, and I'm still cold.
 > tip_law
-There's {n} of them by {dir}, drinking coffee like men who've been told to wait.
-Law's {dir}. {n}, and one of them's awake.
-I'd not go {dir}, if I had a face like yours. No offense. It's just a well-known sort of face.
+There are {n} policemen {dir} of here. Be careful.
+Don't go {dir}. I saw {n} policemen there.
+If you're trying to avoid the police, stay away from the {dir} side of town.
 > tip_clear
-Not a badge in sight. It's a pleasure, isn't it? You can hear the birds.
-They all went off after a blue Ford an hour ago. Is yours blue? No? Well, then.
+I haven't seen any police today.
+The police all left an hour ago. They were chasing a blue Ford.
 > tip_place
-{place}? {dir}. If you get to a yellow dog, you've gone past. If he gets to you, run.
-It's {dir}. You'd have smelled it by now if the wind was right.
+{place}? It's {dir} of here.
+You're looking for {place}? Go {dir}, and you'll see it.
 > recognise
-I know that walk. I know that walk off the newsreel.
-You look just like... No, you'd be taller.
-Go in the house, Edith. Now. Don't run. Go in the house.
+I've seen your face before. Were you in the newsreel?
+You look just like that couple in the newspaper.
+Go into the house, Edith. Those are the people from the newspaper.
 > cheer
-You burned my note! That was my note! God bless you!
-Ha! Go on! Go on, before they've tied their shoes!
-They're smaller than the picture! Hey! You're smaller than the picture!
+You burned the bank's mortgage on my farm! God bless you!
+Run! The police are right behind you!
+Look, it's Bonnie and Clyde! Hello!
 > warn
-There's two in the alley and one in the hay. The one in the hay's sneezing.
-They've been asking for you at the store. She told them you were dead. She told them beautifully.
-Don't take the bridge. That's all I know. I don't know anything.
+Be careful! There are two policemen in the alley and one behind the hay!
+The police were asking about you at the store. They'll be back soon.
+Don't take the bridge. The police are waiting for you there.
 > hide_offer
-In the cellar, quick. Mind the peaches.
-Take that apron. Take that broom. You work here.
+Quick, come and hide in my cellar!
+Put on this apron and take a broom. They'll think you work here.
 > hidden
-They looked under the bed and they said, "Pardon us." I had you in the piano.
-That's them gone. You've got cobwebs. Hold still.
+The police searched the house, but they didn't find you.
+They've gone now. You can come out.
 > scared_gun
-Mister, mister, that thing's pointing at people!
-All right! I'm not moving! That's only my knees!
-Put it down, son. You don't want to know what comes after.
+Please, mister, don't point that gun at me!
+All right! I'm not moving! Please don't shoot!
+Put the gun down, son. Nobody here wants to hurt you.
 > flee
-Leave the shopping! Leave it!
-Get behind the church! They'll not shoot a church!
-I'm going! I'm gone!
+They've got guns! Run!
+Get behind the church!
+Leave the shopping, and run!
 > cower
-I haven't seen your face! I've never seen anybody's face!
-Not today. Not today, please, it's her birthday.
-Is it finished? Don't tell me if it isn't.
+I haven't seen your face! I won't tell anybody!
+Please don't hurt me. I have children.
+Are they gone? Is it safe to get up?
 > gawk
-That wasn't thunder. Thunder doesn't swear.
-Somebody ought to do something. Not me. I'm only saying, somebody.
-If that's another backfire, then I'm the Queen of Sheba.
+That wasn't thunder. Those were gunshots.
+Somebody should call the police.
+What's happening over there? Is somebody hurt?
 > phone
-Mabel! MABEL! Get me the police! No, I'll not hold!
-Where's a nickel? Who's got a nickel?
+Operator, get me the police! It's an emergency!
+Has anybody got a nickel? I need to call the police!
 > phone_talk
-Yes, guns! No, more than one! Well, I didn't ask them to line up!
-It's them. I'm telling you, it's them. She has got the hat on.
+Yes, they have guns! Please send somebody quickly!
+It's Bonnie and Clyde! I'm sure it's them! I can see her hat!
 > phone_dead
-That's queer. It hasn't even got the hum.
+The telephone isn't working. Somebody's cut the line.
 > fight
-You put that lady's bag down! I've had about enough of this year!
-I've been pushed by the bank, and I've been pushed by the wind, and I'm not being pushed by you!
+You give that lady her bag back, or I'll hit you!
+The bank took my house, and you won't get my wallet too!
 > plead
-That's her medicine money. Look, it's got the paper round it. It says what it's for.
-Take the watch, it doesn't go. My father said it'd go when I did.
-There's a button in there, and a dime. You can have the dime.
+That's the money for my wife's medicine. Please don't take it.
+You can have my watch, but it doesn't work.
+I only have a dime. Take it, and please let me go.
 > robbed
-You might have asked. You'd be surprised. I might have given it.
-I'd just got to where I wasn't frightened of the end of the month.
-Well, now I can't be robbed. That's one thing off my mind.
+That was all the money I had for this month's rent.
+You didn't have to use a gun. I would have given you something.
+I've been robbed! Somebody stop them!
 > hostage
-I've a pie in the oven! Somebody's got to see to that pie!
-Would you mind not holding that arm? It's the one I broke.
-I'm nobody! I sell brushes! They won't stop for brushes!
+Please let me go! My children are waiting for me!
+You're hurting my arm! I'll do whatever you say!
+I'm only a salesman! The police won't stop shooting because of me!
 > released
-I can go? I can... which way's town? It doesn't matter. I'll walk.
-You were very... I'm not going to say thank you. I nearly said thank you.
+You're letting me go? Which way is it to town?
+Thank you. I thought you were going to kill me.
 > horn
-I'm walking as fast as I was raised to!
-Blow it again, it might turn into a tune!
+I'm walking as fast as I can!
+Stop blowing that horn at me!
 > nearmiss
-I felt that on my trousers!
-There's a sidewalk, you know! No, there isn't, but there ought to be!
+You nearly ran me over!
+Watch where you're driving!
 > bump
-Careful. There's eggs in here. There were eggs in here.
-Oh, I'm sorry. I was miles off. I was in California.
+Please be careful! I'm carrying eggs!
+I'm sorry. I wasn't looking where I was going.
 > body
-I know those boots. I sold him those boots.
-Cover him up. Somebody give a coat. Here. Have mine.
-Has anybody gone to tell her? Has anybody gone?
+I know that man. He bought his boots at my store.
+Somebody bring a blanket and cover him.
+Has anybody told his wife yet?
 > mask
-It isn't Halloween, and it isn't dusty.
-That's a good scarf. I knitted that scarf. That's Walter's scarf!
+Why's that man wearing a mask? I think he's going to rob somebody.
+Hey, that's Walter's scarf! Where did you get it?
 > rain
-That's the first noise that roof's made in months.
-Get the buckets! Get the bath! Get the hats, get anything!
-Let the baby feel it. She's two, and she's never been rained on.
+At last! It hasn't rained here in months.
+The roof's leaking! Bring all the buckets!
+My daughter's two years old, and she's never seen rain before.
 > rain town:west_dallas
-Up on the bricks with the bed, that's twice this month.
+The river's rising again. Put the bed up on bricks.
 > rain town:gibsland
-It's not raining, it's only the bayou, visiting.
+If this rain doesn't stop, the bayou will flood the road.
 > dust
-Here she comes. Like a mountain that's changed its mind.
-Hold hands! Everyone hold hands! I don't care who with!
-Hang a lamp out! There's folk still on the road!
+There's a dust storm coming! Get indoors!
+Hold hands, everybody, so that nobody gets lost!
+Hang a lamp outside, so people on the road can find the house!
 > dust town:boise_city
-North wind, it's black. South, it's red. That one's black. It's Kansas.
-Don't spit it out in here. That's my garden.
+That dust's black, so it's come all the way from Kansas.
+My whole garden's blown away. There's only hard ground left.
 > heat
-I went out to fry an egg on the hood, and somebody'd got there before me.
-The ice man's sitting in his own truck. He won't come out. He's right.
+It's hot enough today to fry an egg on that car.
+The ice man's sold everything. There won't be any more until tomorrow.
 > cold
-The pump's froze, the pipe's froze, and the cat won't speak to me.
-There's a barrel lit by the depot. Bring something to burn. Not that. That's a good chair.
+The water pump's frozen. We'll have to melt some snow.
+There's a fire burning in a barrel by the station. You can warm your hands there.
 > cold town:joplin
-Mind the hill, there's ice. Two went down it this morning, and one of them was a priest.
+Be careful on the hill. It's covered with ice, and two people fell this morning.
 > fog
-Say something, so that I know you're a person.
-I've been following you for a mile. I thought that you were my husband.
+Who's there? I can't see you in this fog.
+I'm sorry. I thought you were my husband. I can't see a thing.
 > fog town:gibsland
-It comes up off the water of an evening. Sister Odessa says that it's useful, and won't say what for.
+The fog comes up from the bayou every evening. Drive slowly.
 > storm
-Count it. One, two... It's under two miles. Get off that tractor.
-That one was the oak. Oh, not the oak.
+That lightning's close. Come in from the field!
+The lightning hit our oak tree!
 > beg
-I can sharpen a knife, I can mend a clock, and I can stand here. Any of them for a dime.
-Have you a sandwich you're not certain about?
-I had a business card once. I've still got it. Look. That was me.
+Can you spare a dime? I'll sharpen your knives for it.
+Excuse me, do you have any food you don't need?
+I used to have my own business. Now I'm asking strangers for money.
 > beg town:dallas
-I helped put up that bank, mister. Eleventh floor. I can point to the bricks.
+I helped to build that bank, mister. Now I can't find any work. Can you spare a dime?
 > thanks
-You didn't look away. They mostly look away.
-I'll pay it back. I say that to everybody. I've got you all written down.
-That's shoes. That's a whole pair of shoes, right there in my hand.
+Thank you. Most people won't even look at me.
+Thank you! I'll pay you back when I find work.
+That's enough to buy my boy a pair of shoes. Thank you.
 > vendor
-Paper! Get it while it's true!
-Read it and weep! Read it and laugh! Two cents either way!
-Gang strikes again! Weather, page two! It's dry!
-Extra! Extra! It's mostly the same as the last extra!
+Newspaper! Two cents! Get your newspaper here!
+Read all the news for two cents!
+Another robbery by the Barrow gang! Read about it here!
+Extra! Extra! Police search three counties for bank robbers!
 > vendor time:morning
-Morning paper! Yesterday's news, still warm!
+Morning paper! Just printed! Two cents!
 > preach
-You have locked your door! Who was it that knocked?
-The Lord owns the cattle on a thousand hills, and He hasn't foreclosed on you yet!
-Come in out of the street, sinner! It's shady, and there's a fan!
+God sees what you do, even when the police don't! Repent!
+The bank may take your farm, but it can't take your soul! Trust in the Lord!
+Come in and pray with us, sinner! Everybody's welcome!
 > drunk
-I'm not lost. I'm where I am. It's everything else.
-I had a mule and a wife named Pearl. One of them comes back sometimes.
-Shh. Listen. The lamp post's got something to say.
+I'm not drunk! I only had four. Or five.
+Have you seen my mule? She was here this morning.
+Which way's my house? It used to be on this street.
 > calm
-Is that everyone? Is everyone here? Where's the little fellow from the barber's?
-My hands won't stop. Look at that. They're not even mine.
-Well, I'm going to sweep. I'm going to sweep up this glass, and then I'll have a cry.
+Is everybody all right? Is anybody hurt?
+It's over now. My hands are still shaking.
+I'll sweep up this broken glass. Will somebody help me?
 > bye
-I've supper on. It's only beans, but they worry.
-Go careful. I mean that. There's been enough of the other.
-I'll let you go. You've the look of someone who's going anyway.
+I have to go home and cook supper.
+Be careful out there. There's been a lot of shooting lately.
+I'll let you go. You look like you're in a hurry.
 > morning
-Rooster's early. Or somebody's stealing the rooster.
-Coffee's on at the back if you've got your own cup.
+You're up early. The stores don't open until eight.
+There's hot coffee at the back, if you'd like some.
 > night
-There's a lamp in every window but that one. I don't like that one.
-Hear the train? I always wonder who's on it. I always think that it's me.
+It's late. You should go home.
+That's the night train to Fort Worth. I wish I were on it.
 > shut_shop
-Closed? It was open Tuesday. He'd sold me a hat.
-They've boarded it. My mother bought my christening dress in there.
+This store was open on Tuesday. Now it's closed for good.
+They've closed the dress shop. My mother always went there.
 > funeral
-Take your hat off. It doesn't matter whose. Take it off.
+Please take your hat off. There's a funeral going past.
 > burnt_place
-You can still smell it when it's damp. I walk the other side.
+That building burned down. You can still smell the smoke when it rains.
 > newsreel
-That's not what she looks like. That's an actress. That's a bad actress.
-They clapped for the Governor, and then they clapped for the outlaws, and it was the same people clapping.
+That woman in the newsreel isn't Bonnie Parker. It's an actress.
+Half the people in the movie house clapped for Bonnie and Clyde.
 `);

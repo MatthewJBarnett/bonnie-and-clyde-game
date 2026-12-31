@@ -3,301 +3,301 @@ import {barks} from './_kit.js';
 export default barks(`
 @clyde
 > idle
-That tappet's ticking. You hear it? I can hear it from here.
-I like a town with two roads out. This one's got one and a half.
-Mama says I was a quiet baby. I was listening for cars.
-I wrote Mr. Ford about the V-8. Meant it, too.
-Don't sit with your back to the window. ...Don't sit there, either.
-I could've been a horn player. I had the horn.
+Do you hear that ticking? One of the valves needs adjusting.
+I don't like this town. There's only one good road out.
+My mother worries when we don't visit. I want to see her soon.
+The Ford V-8 is the best car I've ever driven.
+Don't sit with your back to the window. Somebody could shoot you from the street.
+I used to play the saxophone. I'd like to get another one.
 > idle mood:hunted
-Same grey Plymouth. Twice now. Get your things.
-Nobody's called this town friendly but us. Let's go before they catch it.
+I've seen that grey Plymouth twice now. It's following us, so let's go.
+We've stayed here too long. Pack your things.
 > idle mood:broke
-We got four dollars and a full tank. I've been poorer than that and I've been slower.
+We only have four dollars left. We need to rob something soon.
 > drive_idle
-Second's a little stiff. I'd be too, way I've used her.
-Eighty's only noise. It's the corners that tell you who you are.
-I don't sleep till I've crossed a state line. Then I still don't.
-Read me the signs. My eyes are on the ditches.
+Second gear's getting stiff. I'll look at it when we stop.
+She'll do eighty on a straight road, but I have to slow down for corners.
+I'll keep driving until we've crossed the state line.
+Read me the road signs. I'm watching for police.
 > switch
-Slide over.
-I'll take it from here. Watch the left side.
+Move over. I'll drive.
+I'll take over now. You watch the left side.
 > follow
-Go on. I'm counting doors.
+You go first. I'll watch behind us.
 > hold
-I'll leave her in gear.
-Two minutes. Then I come in after you.
+I'll wait in the car with the motor running.
+If you're not back in two minutes, I'm coming in after you.
 > drive
-Mind the glass on the seat. It's new.
-Get in, and hang on to something that's bolted down.
+Get in. There's broken glass on that seat, so be careful.
+Get in and hold on tight. I'm going to drive fast.
 > cover
-Get behind the engine. The rest of a car's just tin.
+Get behind the engine! Bullets go straight through the doors!
 > combat
-I didn't want this. Get your heads down!
-They brought rifles. Somebody's told them who we are!
-Hit the radiator, not the man! He can walk home!
-Car! Everybody to the car! We don't win these by staying!
+Get your heads down! They're shooting at us!
+They've brought rifles! Stay behind something!
+Shoot the radiator! Then they can't follow us!
+Everybody get to the car! We can't win this!
 > reload
-Dry! Ten seconds!
-Talk to them for me, I'm empty!
+I'm empty! Give me ten seconds!
+Keep shooting while I load!
 > hurt
-I'm all right! It's only the arm I don't steer with!
+They got me in the arm! I can still drive!
 > down
-Take the keys! Take the keys and go!
+I can't get up! Take the car keys and go!
 > revive
-You're not staying here. I don't leave folks. Get your arm round me.
-Up. Come on. You can bleed in the car.
+I'm not leaving you here. Put your arm round my neck.
+Get up. I'll help you to the car.
 > revived
-I heard you coming. I'd know that step.
+Thanks. I didn't think you'd get to me in time.
 > robbery
-Afternoon. It's the bank's. Don't get shot for the bank's.
-Hands on the counter, and we'll be gone before you've thought of my name.
+This is a robbery. It's the bank's money, so don't get shot for it.
+Put your hands on the counter. We'll be gone in two minutes.
 > paid
-That's tyres, gas, and something for Mama. In that order. No. Mama, then tyres.
+That will pay for tyres and gas. I'm giving some to my mother.
 > escaped
-They quit at the bridge. They always slow down for the bridge.
-Listen. ...That's just crickets. That's the best sound there is.
+They stopped following us at the bridge. We're safe for now.
+I can't hear any cars behind us. We lost them.
 > civkilled
-What'd he run for? What did he have to run for?
-Don't say anything to me for a while.
+That man wasn't police. He only got scared and ran.
+Somebody's dead because of us. I don't want to talk.
 > night
-I'll drive nights and you can look at the stars and tell me about them.
-Every lamp out there is a kitchen. I used to count them from the back of the prison truck.
+Get some sleep. I'd rather drive at night, when the roads are empty.
+I hated the nights in prison. I'd rather sleep in a car than in there.
 > arrive town:west_dallas
-Slow through here. That third porch, that's where I learned to run.
+Drive slowly here. My parents live by that filling station.
 > arrive town:dallas
-Every cop in this town's hit me at least once. Take Elm. No. Take the alley.
+The Dallas police all know my face. Keep off the main streets.
 > arrive town:joplin
-I don't look at that garage. You look at it for me.
+Joplin's good for us. We can be in Kansas or Oklahoma in ten minutes.
 > arrive town:gibsland
-Quiet place. A man could hear a car a mile off. So could everybody else.
+It's quiet here. We'd hear a police car long before we saw it.
 > rain
-Good. Rain fills up tracks.
+The rain's good for us. It will wash away our tyre tracks.
 > dust
-Can't see the hood. Doesn't matter. I looked at this road before it went.
+I can't see the road, but I remember it. Keep talking to me.
 > special
-Hold your hat. All of it, now!
+Hold on! I'm giving her everything she's got!
 > recognised
-They know us. Smile at that lady, and walk.
+That woman knows who we are. Walk to the car, and don't run.
 
 @bonnie
 > idle
-"The road ran out and so did we." No. "The road ran on"? Somebody give me a rhyme for Oklahoma.
-Do I look like the picture? Don't answer quickly.
-I was going to be on the stage. I expect this is what they call a touring company.
-I'd give forty dollars for a bath with a door on it.
-Mama will ask if I'm eating. Somebody remind me to eat, so it isn't a lie.
-Everybody in there looked at my hat. That's what it's for, honey. Nobody saw your face.
+I'm writing a poem about us. Do you know a word that rhymes with Oklahoma?
+Do I look like my picture in the newspaper? I think I'm prettier.
+When I was little, I wanted to be an actress in New York.
+I'd pay forty dollars for a hot bath right now.
+Mama will ask if I'm eating properly, so I'd better have some supper.
+I love wearing this hat, but people remember it. I should change it.
 > idle mood:hunted
-I've got that feeling in my teeth again. Pay the man, and let's not run till the corner.
+I think somebody's watching us. Let's pay and leave, but don't run.
 > idle mood:hurt
-I'm not limping, I'm making an entrance.
+My leg hurts today. Please walk a little slower.
 > idle mood:flush
-Let's buy something perfectly useless. I'll carry it.
+We have money for once! I want to buy a new dress.
 > drive_idle
-There's a woman hanging out washing. She waved. I'll be thinking about her until Tuesday.
-If I say "church", it rhymes with "lurch", and that's you on every corner.
-Read me that sign again. "Prepare To Meet Thy God". Well! Not on this tyre.
+That woman waved at us! She can't have known who we are.
+Could you take the corners slower? I'm trying to write back here.
+I'm hungry. Let's stop when we see a cafe.
 > switch
-Watch my hands, folks. Everybody always does.
-My turn. I've better shoes for it.
+Let me do this. People like talking to me.
+It's my turn. Watch me.
 > follow
-Lead on. I'll be the one looking innocent.
+You lead, honey. I'm right behind you.
 > hold
-I'll stand here and be admired.
-I'll whistle if there's trouble. I can't whistle. I'll sing.
+I'll wait here and pretend I'm looking in the shop window.
+If the police come, I'll start singing so that you hear me.
 > drive
-I've got it, I've got it, which one's the brake? I'm teasing. Mostly.
+Get in, I'm driving! And yes, I know which one's the brake!
 > cover
-Behind here! And mind the pie!
+Get down behind this, quick!
 > combat
-Well, this is not how I pictured the afternoon!
-Four on the left, and one of them's lost his hat! Aim for the hat!
-Somebody's shooting at my good coat!
-I'm not crying, it's the smoke! Keep going!
+There are four of them on the left!
+They're trying to get round behind us!
+They nearly hit me! Shoot back!
+I'm scared, but I'm all right! Keep going!
 > reload
-Hold on! My hands are being stupid!
+Wait for me! I'm loading, and my hands are shaking!
 > hurt
-Oh! Oh, that's... don't look at it. Tell me something funny.
+Oh! They shot me! It hurts!
 > down
-Don't you dare write me a sad one!
-I can hear Mama. Is that Mama? No. Come here, quick.
+I've been shot and I can't stand up! Help me!
+Please come here quickly. I don't want to die.
 > revive
-Honey, look at me. Look at my face. It's a very well-known face. Up you come.
-You're not finished. I haven't got to your verse.
+Look at me, honey. You're going to be all right. Now stand up.
+I've got you. I'm not letting you die here.
 > revived
-I saw a light. It was a police lamp. Thank you.
+Thank you, honey. I thought that was the end of me.
 > robbery
-Good afternoon! Nobody's going to be hurt, and everybody's going to be interesting at supper.
-You've lovely handwriting. Is that the combination?
-Sit down, ma'am, you've gone white. Somebody get her a chair. Somebody we're robbing.
+Good afternoon! This is a robbery. Do as we say, and nobody gets hurt.
+Would you open the safe for me, please? I know you have the combination.
+Sit down, ma'am, before you faint. We'll be gone in a minute.
 > paid
-Count mine twice, slowly. I like the sound.
+Count my share again, please. I like watching you do it.
 > escaped
-We did it! We did it, and my stockings are ruined, and I don't care!
-I laughed the whole way. I wasn't happy. It just wouldn't stop.
+We got away! I've torn my stockings, and I don't even care!
+We lost them! I can't stop laughing. I was so scared.
 > civkilled
-He had a newspaper under his arm. He'd have read about it tomorrow. Oh, God.
-I won't put that in a poem. I want you to know that I won't.
+That poor man was only walking home. His family's waiting for him.
+We killed somebody who never did anything to us. I feel sick.
 > night
-Say goodnight to me like we've a house.
-There's the Dipper. It's the only thing up there that's never moved on account of us.
+Someday I want us to sleep in a house of our own.
+Look at all the stars! You never see that many in Dallas.
 > arrive town:dallas
-Marco's is just round there. I carried four plates on this arm. You couldn't rob me of that.
+I used to wait tables at Marco's cafe, just round that corner.
 > arrive town:west_dallas
-Slow, slow. That's Mama's lamp. Don't stop. Just go slow.
+My mother lives near here. I want to see her, if the police aren't watching.
 > arrive town:boise_city
-It's like somebody forgot to finish drawing it.
+Everything here is covered in dust. How do people live like this?
 > arrive town:gibsland
-Porches! Every one with a swing. I'd have the blue one. Don't say anything, I know. I'd have the blue one.
+What pretty houses! I'd love one with a big porch.
 > rain
-Rain on a car roof. That's the nearest I've got to a parlor.
+I like the sound of rain on the car roof. It helps me sleep.
 > dust
-Kiss me now, while you can still find me.
+Hold my hand, honey. I can't see anything in this dust.
 > special
-Excuse me! Gentlemen! Has anybody seen a little white dog?
+Excuse me, officers! Can you help me? I've lost my little white dog!
 > recognised
-It's not a cigar. It was a joke. Tell your friends that it was a joke.
+Yes, I'm Bonnie Parker. And I don't smoke cigars. That photograph was a joke.
 
 @buck
 > idle
-I tell you about the time I stole a turkey for Thanksgiving? Got caught. We'd have been fine if I'd killed it first.
-Blanche irons my shirts. We're hid out in a chicken house, and she's ironed my shirt.
-Clyde was a good little kid. Bit a policeman once. But a good little kid.
-I got a pardon, signed. It's in my hat. I like to know it's up there.
-Somebody deal. I can't sit in a room and just be quiet. I've done that.
-You ever notice it's always me that carries the heavy one?
+I once stole a turkey for Thanksgiving. The police caught me because it wouldn't shut up.
+Blanche ironed my shirt this morning. She does it even when we're hiding.
+Clyde was a good little kid. I taught him to fish.
+The governor signed my pardon, and I still carry it in my hat.
+Who wants to play cards? I can't stand sitting here with nothing to do.
+Why do I always have to carry the heaviest bag?
 > idle mood:hungry
-I'd rob a bank for a ham sandwich. I'd rob the ham sandwich.
+I'm starving. Let's find someplace that makes ham sandwiches.
 > idle mood:tired
-Wake me if it's supper. Wake me if it's cops. Supper first.
+I'm going to take a nap. Wake me up when supper's ready.
 > drive_idle
-Pa had a mule could take this corner better than you.
-You all are too quiet. "Oh, I went down to..." No? Nobody? Fine.
-See that place? That's about the size I had picked out. Forty acres and a dog.
+You're driving like Pa, little brother. Go faster!
+It's too quiet in this car. Somebody start a song.
+I'd like to buy a farm like that one for Blanche and me.
 > switch
-Stand back, let the good-looking one through.
+Let me through. I'm bigger than you.
 > follow
-After you. Somebody's got to be big enough to hide behind.
+You go ahead, and I'll be right behind you.
 > hold
-I'll be here. I'll be sitting, but I'll be here.
+I'll wait here. I need to sit down anyway.
 > drive
-Everybody in! I'm driving, so say something nice to Jesus!
+Everybody get in! I'm driving!
 > cover
-Get in back of me! There's plenty of me!
+Get behind me! I'll keep them off you!
 > combat
-Well, howdy, boys! You're letting the flies in!
-Is that all they sent? I'm a little hurt!
-Go on, go! I'll keep 'em company!
-Blanche! Down! I mean it, honey, DOWN!
+Come on, boys! I'm over here! Shoot at me!
+I've got this side! You watch the other one!
+You all go! I'll hold them here!
+Blanche, get down! They're shooting at you!
 > reload
-Hold up, fellas, fair's fair, I'm empty!
+I'm out of bullets! Cover me!
 > hurt
-Ow! That was my good side!
+Ow! They got me in the side!
 > down
-Well, look at that. I've sat down. Didn't mean to do that.
-Bud? Get Blanche out. Then we'll talk about me.
+I'm shot, and my legs won't hold me up.
+Clyde, get Blanche out of here first! Then come back for me!
 > revive
-Upsy-daisy. You don't weigh nothing. What've they been feeding you?
-Quit dying, it's bad manners. I got you.
+Up you come. I can carry you if you can't walk.
+I've got you, buddy. You're going to be fine.
 > revived
-I was only resting my eyes. And my leg. And my blood.
+Thanks, buddy. I'm all right. Don't tell Blanche how bad it was.
 > robbery
-Folks, I'm Buck, this is a robbery, and that's my brother, he's shy!
-Lie down flat, sir. No, flatter. There you go. Cool down there, ain't it?
+Folks, this is a robbery. Do what my brother says, and you'll be home for supper.
+Lie down on the floor, please, sir. You'll be up again in two minutes.
 > paid
-I'm going to put mine in a bank. What? What'd I say?
+That's more money than I made in a year of honest work.
 > escaped
-Ha! Did you see his face? He dropped his whistle!
-Everybody count your fingers. Ten? Ten? Nine and a half? That's old. We're fine.
+We lost them! Did you see that policeman drop his whistle?
+Is anybody hurt? No? Then we did all right!
 > civkilled
-He wasn't a law. He was just some fella. That's just some fella.
-Don't anybody tell Blanche. She'll know. Don't tell her, though.
+He wasn't a policeman. He was just some fellow on his way home.
+Don't tell Blanche about that man. It would break her heart.
 > night
-Nights, inside, you'd hear two hundred men not sleeping. This here is nice.
+It's nice and quiet tonight. It was never quiet in prison.
 > arrive town:joplin
-Two weeks, I said. Cards and beer. It was going so good, too.
+I like Joplin. A man could rent a place here and play cards for two weeks.
 > arrive town:west_dallas
-Ma'll have cornbread on. I can smell it. No, that's the cement works. It's the same recipe.
+Let's stop and see Ma. She always makes cornbread when we come home.
 > rain
-Baptized again. It never takes.
+I'm soaked. Let's wait indoors until it stops.
 > dust
-Chew before you swallow, everybody!
+Shut your mouths, everybody, or you'll be eating dirt!
 > cold
-Everybody pile in. I'm a stove. Ask Blanche.
+Sit close to me if you're cold. Blanche says I'm like a stove.
 > special
-Go on, hit me. Everybody gets one.
+Shoot at me, boys! I can take it! The rest of you, run!
 > recognised
-Yes, ma'am, it's me. The handsome one. No, I don't sign them.
+Yes, ma'am, I'm Buck Barrow. Clyde's my little brother.
 
 @blanche
 > idle
-I packed for two weeks. I've been wearing two weeks since April.
-I should like it noted that I said so. I'm not saying it again. I only want it noted.
-I married a farmer. He hadn't started yet, that's all.
-There are eleven stains in this room, and I can account for four.
-I pray for the policemen, too. I don't mention it. It upsets everybody.
-Those boots are wet, and that is a rug. I don't care who is chasing you.
+I only packed enough clothes for a two-week visit.
+I told Buck this was a bad idea, and I still think so.
+Buck promised me that we'd buy a farm and live honestly.
+This room is filthy. Please help me clean it before we sleep here.
+I pray for the policemen as well as for us.
+Take those wet boots off, please. I've just washed the floor.
 > idle mood:hunted
-That man has read the same page for ten minutes. Nobody reads the shipping news twice.
+That man's been on the same page of his newspaper for ten minutes. He's watching us.
 > idle mood:tired
-I'm perfectly all right. I've only put my head down so that I can listen to the table.
+I haven't slept properly in days. I need to lie down.
 > drive_idle
-You've passed three churches. I'm not asking you to stop. I'm telling you that I counted.
-That was a stop sign. We've robbed a bank, and we can still stop at a sign.
-If one more person says "nearly there", I'll get out and be a Methodist.
+We've passed three churches this morning. I wish we could stop at one.
+You drove straight past that stop sign. Please be more careful.
+Could we stop soon? I've been sitting in this car for hours.
 > switch
-Very well. Somebody sensible ought to.
+Let me do it, please. I'll be more careful than you were.
 > follow
-I'm coming. I'm not running, I'm walking with purpose.
+I'm coming. Please don't walk so fast.
 > hold
-I'll keep watch. It's what I do instead of sleeping.
+I'll stay here and keep watch. I'll call you if I see the police.
 > drive
-I can drive. Nobody's ever asked. Nobody has once asked.
+I'll drive. Buck taught me, and I'm quite good at it.
 > cover
-Get down! Not on that, there's glass!
+Get down here! Mind the broken glass!
 > combat
-Oh, dear Lord, not again, not in this blouse!
-There's a man on the roof! Did none of you think to look at the ROOF?
-Stop it! All of you! There are people living here!
-I'm not shooting anybody! I'll throw something!
+Oh, Lord, they're shooting at us again!
+There's a man with a rifle on the roof!
+Please stop shooting! There are families living here!
+I can't shoot anybody! I'll watch the door for you!
 > reload
-It won't go in! It's going in the wrong way round!
+I need a moment! I can't get the bullets in!
 > hurt
-Ah! No. No, that's quite bad, actually.
+I've been shot! Buck, I'm bleeding!
 > down
-I can't see. Is it dark? Somebody tell me that it's dark.
-Buck, I want my mother. Don't tell her where I am.
+There's something in my eyes! I can't see!
+Buck, please help me! I can't get up!
 > revive
-Hold still. I've done this on a horse. You're no worse than a horse.
-Press here. Harder. It's supposed to hurt, that's how you know it's you.
-There. It isn't pretty, but it's a hem. It'll hold.
+Hold still. I need to stop the bleeding before you stand up.
+Press your hand here, and press hard. It will hurt.
+There, I've bandaged it. You can get up now.
 > revived
-Thank you. Now you've got it all over your cuffs.
+Thank you. Is everybody else all right?
 > robbery
-Please do as they say. They're not very good at waiting.
-I'm so sorry. Is that your lunch? Do you want to finish it?
+Please do as they say. I don't want anybody to be hurt.
+I'm so sorry about this. We'll be gone in a few minutes.
 > paid
-I'll take it. I'll put it in the Bible, between Exodus and "thou shalt not".
+I don't like where this money came from, but we need it for food.
 > escaped
-Is everybody here? Say your names. No, say them. I don't want nodding.
+Is everybody here? Is anybody hurt?
 > civkilled
-Somebody has gone out for bread and won't come back. That's what that is.
-What was his name? Nobody asked? Then I'll ask.
+That man had a family, and we've killed him. God forgive us.
+Does anybody know what his name was? I want to pray for him.
 > night
-I say all their names at night. Ours, and the others. It's got to be a long prayer.
+I'm going to say my prayers. You should all say yours.
 > arrive town:joplin
-That was my kitchen window. I'd just hung the curtain.
+Joplin's a pretty town. I could live here if nobody were chasing us.
 > arrive town:gibsland
-There's a church, and a store, and nobody shooting. I don't trust it, but I do like it.
+There's a nice little church here. I wish we could stay for the service.
 > rain
-I had washing out. In another state. I still think about it.
+Bring those clothes in, please. They'll never dry in this rain.
 > dust
-Scarf. Over your mouth. Don't argue with me, I'll tie it myself.
+Tie a scarf over your mouth, or you'll breathe in all this dust.
 > cold
-Three pairs of stockings and I still can't feel the Lord's mercy in my feet.
+I'm wearing three pairs of stockings, and my feet are still cold.
 > special
-Police! Two on the corner, one in the barber's, and that nun has got a mustache!
+I can see police! There are two on the corner and one by the barber's!
 > recognised
-You're mistaken. I'm a Sunday school teacher. ...I was. I was a good one.
+You're mistaken. I'm just a housewife, visiting my sister.
 `);

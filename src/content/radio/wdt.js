@@ -4,154 +4,154 @@ export default station({id:'wdt',call:'WDT',name:'The Voice of the Trinity',at:'
  voices:{'Prentiss Vane':{gender:'m',note:'announcer, every consonant pressed; thaws a little each year'},'Dorothea Hume-Pryor':{gender:'f',note:'society and household, floats'},'Harlan Whitlock':{gender:'m',note:'the banker, reads his own script'},'Ted Mackey':{gender:'m',note:'sports, out of breath'},'Ranger Bob':{gender:'m',note:'serial hero, forty-five, bad knee'},'Little Sal':{gender:'f',note:'serial, plays every other part'},'Marco Bellini':{gender:'m',note:'himself, too close to the microphone'},'Otto Brandt':{gender:'m',note:'himself, honest to a fault'}}},`
 == morning show talk hours:6-9
 Good Morning From the Roof
-Prentiss Vane: Good morning. This is W-D-T, the Voice of the Trinity, speaking to you from the roof garden of the Adolphus Annex. It is a fine morning. One can see both ends of the viaduct.
-Prentiss Vane: On this side, the milk is being delivered. On the other side, they are waiting to see whether there will be any. I have been asked not to describe the view. Here is a march.
+Prentiss Vane: Good morning. This is W-D-T, the Voice of the Trinity, on the roof of the Adolphus Annex in Dallas. The sky is clear, and it will be a warm day.
+Prentiss Vane: The streetcars are running, and there is a long line for work at the cement plant gate. To start your day, here is a march.
 
 == whitlock_one show talk hours:19-21 before:1933-03-04
 A Word About Thrift
 Prentiss Vane: And now Mr. Harlan Whitlock, of the Merchants & Optimists Bank, with his weekly talk.
-Harlan Whitlock: Good evening. The trouble with the poor is that they do not save. I began life with one dollar. My father was good enough to lend me the rest.
-Harlan Whitlock: I say to the working man, put by a tenth. If you have nothing, put by a tenth of that. It is the habit that counts.
+Harlan Whitlock: Good evening. People are poor because they do not save. I began life with only one dollar. My father lent me the other forty thousand.
+Harlan Whitlock: So I say to every working man, put one tenth of your wages in my bank. If you have no wages, borrow the tenth. We charge only nine per cent.
 
 == whitlock_two show talk hours:19-21 from:1933-03-16 after:sm_robbery_express
 Mr. Whitlock Explains the Holiday
-Harlan Whitlock: The late closing of the banks was in the nature of a rest. Your money was tired. I may say that I took a short walk myself in that week, in the country, for my health.
-Harlan Whitlock: There has been talk that I had no shoes on. I will not dignify that. I will only say that grass is bracing.
+Harlan Whitlock: Good evening. The banks were closed last week, and some of you were worried about your money. It is quite safe. You simply could not have it.
+Harlan Whitlock: Some people say that I was seen walking in the country without my shoes that week. I was. I was robbed on a train. My bank was not.
 
 == harmony ad advert
 Merchants & Optimists Bank
-Prentiss Vane: The Merchants & Optimists Bank. Marble walls, bronze doors, and a safe with eleven inches of steel.
-Prentiss Vane: It says here, "We have never been robbed." Somebody has crossed that out. The Merchants & Optimists Bank. Very nice walls.
+Prentiss Vane: Put your money in the Merchants & Optimists Bank. We have marble walls, bronze doors, and a safe with a steel door eleven inches thick.
+Prentiss Vane: It says here, "We have never been robbed." Somebody has crossed that out.
 
 == marco ad advert
 Marco's Cafe, Elm Street
-Marco Bellini: Hello! Is this it? I talk to this? Hello, Dallas! I am Marco! You are hungry, I can hear it!
-Prentiss Vane: You need not shout, Mr. Bellini.
-Marco Bellini: The soup is today's soup! Five cents, the bread is free, and if you don't have the five cents, you sit near the back and we talk about it! Why is he making the hand like that? It's finished?
+Marco Bellini: Hello! Do I talk into this? Hello, Dallas! I am Marco, from Marco's Cafe on Elm Street!
+Prentiss Vane: You do not have to shout, Mr. Bellini.
+Marco Bellini: The soup is five cents, and the bread is free! If you don't have five cents, come at three o'clock, and I give you what is left!
 
 == brandt ad advert
 Commerce Street Garage
-Prentiss Vane: Is your motor sluggish? Mr. Otto Brandt, of the Commerce Street Garage, will tell you why.
-Otto Brandt: You are not changing the oil.
-Prentiss Vane: Mr. Brandt has four minutes remaining.
-Otto Brandt: No. It is the oil.
+Prentiss Vane: Is your car running badly? Mr. Otto Brandt, of the Commerce Street Garage, will tell you why.
+Otto Brandt: You do not change the oil. Bring me the car, and I change it for one dollar.
+Prentiss Vane: You have three more minutes, Mr. Brandt.
+Otto Brandt: I do not need them. It is the oil.
 
 == titche ad advert
 Titche Tailors
-Dorothea Hume-Pryor: Is your coat worn out? Titche Tailors will turn it inside out, and it looks like new. Only you will know, and anybody who sees the pockets.
-Dorothea Hume-Pryor: I saw a very good family on Sunday with all their pockets on the outside. We said nothing. We asked for the address.
+Dorothea Hume-Pryor: Is your coat worn out? Do not buy a new one. Titche Tailors will take it apart and sew it together again inside out, and it will look like new, for two dollars.
+Dorothea Hume-Pryor: The pockets will then be on the outside. Titche says that this is the fashion.
 
 == palace ad advert
 At the Palace
-Prentiss Vane: This week at the Palace Movie House: Laugh, Millionaire! He lost his money, his house, and his pants. Tickets are ten cents.
-Prentiss Vane: The Palace has cold air. If you have seen the picture and you are only there for the cold air, please laugh anyway.
+Prentiss Vane: This week at the Palace Movie House, see "Laugh, Millionaire!", the story of a rich man who loses everything, even his pants. Tickets are ten cents.
+Prentiss Vane: The Palace has cold air. If you come only for the cold air, please take a seat at the back.
 
 == society show talk hours:14-17
 Swiss Avenue Notes
-Dorothea Hume-Pryor: Mrs. Whitlock was at home on Tuesday to the Wednesday Club. The ices were in the shape of swans. One felt for the swans.
-Dorothea Hume-Pryor: It is now quite the thing to have a Depression supper, with beans, off tin plates. The footmen carried the tin plates beautifully. A real tramp came to the back door, and was told it was a private party.
+Dorothea Hume-Pryor: On Tuesday, Mrs. Whitlock invited the ladies of the Wednesday Club to her house on Swiss Avenue. There was ice cream in the shape of swans.
+Dorothea Hume-Pryor: The newest fashion is the Depression supper, where the guests eat beans from tin plates. Mrs. Whitlock gave one on Friday, with four footmen. A hungry man came to the back door, and she had him sent away.
 
 == household show talk hours:9-12
 The Clever Housewife
-Dorothea Hume-Pryor: Flour sacks! Wash them in lye soap, and the lettering comes out. If the lettering will not come out, put it where one sits down. My own girl tells me there are children all over West Dallas with PRIDE OF THE PANHANDLE just there.
-Dorothea Hume-Pryor: She told me it very quietly. I have been thinking about it since. Next week, curtains.
+Dorothea Hume-Pryor: Today I shall tell you how to make clothes from flour sacks. Wash the sack in lye soap until the printing comes out. If it does not come out, put that part where nobody will see it.
+Dorothea Hume-Pryor: My maid tells me that many children in West Dallas have no other clothes. I did not know that. If you have any clothes to give away, please send them to the church on Eagle Ford Road.
 
 == ranger_one show drama hours:17-19
 Ranger Bob of the Rio Grande, Part 212
 sound: coconut shells, trotting
-Ranger Bob: Whoa, Thunder! Those tracks are fresh, Little Sal. Three men, a mule, and one of them sings tenor.
-Little Sal: How can you tell all that, Ranger Bob?
-Ranger Bob: Experience, Sal. And clean living. And Golden Acre Flour. Big biscuits, big shirts. Look out!
+Ranger Bob: Whoa, Thunder! Look at these tracks, Little Sal. Three bandits came this way, and they had a mule.
+Little Sal: How can you tell, Ranger Bob?
+Ranger Bob: I eat a good breakfast every day, Sal, with biscuits made from Golden Acre Flour. Look out! They're behind that rock!
 sound: a door slammed hard; it is meant to be a gun
-Prentiss Vane: Has Ranger Bob been hit? It would be the ninth time. Tomorrow at five.
+Prentiss Vane: Has Ranger Bob been shot? Listen again tomorrow at five.
 
 == ranger_two show drama hours:17-19 from:1933-04-20
 Ranger Bob and the Lady Bandit
-Little Sal: Stick 'em up, Ranger! I'm Bella Bravo, and I smoke cigars!
-Ranger Bob: You're only a girl, Bella. Put down that gun and tell me who hurt you.
-Little Sal: Nobody hurt me. I was bored in Cement City.
-Ranger Bob: That's not what's on the page, Sal.
-Little Sal: No. But I bet it's how it was.
+Little Sal: Put your hands up, Ranger! I'm Bella Bravo, the lady bandit, and I smoke cigars!
+Ranger Bob: You're only a girl, Bella. Put that gun down and tell me who made you do this.
+Little Sal: Nobody made me. I was a waitress for three dollars a week, and I was tired of it.
+Ranger Bob: That's not in the script, Sal.
+Little Sal: It should be.
 sound: coconut shells, hurriedly
 
 == sports show talk hours:18-22 months:4-9
 Steers at Home
-Ted Mackey: Bottom of the ninth at Steer Stadium, folks, two on, and it's a hundred and one in the shade, and the shade's all in left field. Here's the pitch. He's hit it! It's going, it's going, it's gone clear over the ice house!
-Ted Mackey: There's boys on that roof who've been waiting all year for that ball. There must be forty of them. Oh, my. That's not a ball game any more, that's an inheritance.
+Ted Mackey: It's the bottom of the ninth at Steer Stadium, folks, with two men on, and it's a hundred and one degrees. Here's the pitch. He's hit it! It's a home run! It's gone right over the ice house!
+Ted Mackey: The Steers win it, six to four! There are forty boys outside fighting over that ball!
 
 == fights show talk hours:20-23 months:10-3
 From the Trinity Gym
-Ted Mackey: Round six. Kid Lavender has taken a right, a left, another right, and I think a piece of the ring post. He's smiling. I don't like that he's smiling.
-Ted Mackey: Mr. Knuckles Doyle, in the corner, is telling him something. The Kid's nodding. Now Mr. Doyle is telling somebody in the third row something, and he's nodding, too. Down goes the Kid! Gosh! And nobody near him!
+Ted Mackey: It's round six at the Trinity Gym, folks. Kid Lavender has taken three hard punches, and he's smiling. He shouldn't be smiling.
+Ted Mackey: His manager, Mr. Doyle, is whispering something to him. Now the Kid's down! He's down, and nobody hit him! The crowd wants its money back!
 
 == waltz_hour song intro hours:20-24 music:romance
 The Waltz Hour
-Prentiss Vane: From the roof garden, with the lights of the city below and a light wind in the potted palms, the ensemble offers "Star Service Waltz".
-Prentiss Vane: You may take your shoes off, listener. There is no one to see. I have taken off mine.
+Prentiss Vane: This is the Waltz Hour, from the roof garden of the Adolphus Annex. Our orchestra will play the "Star Service Waltz".
+Prentiss Vane: Roll back the carpet, ladies and gentlemen, and dance at home with us.
 
 == rag song intro hours:12-18 music:town
 Luncheon Music
-Prentiss Vane: Our luncheon trio will now attempt the "Elm Street Rag". It was brought to us by the bellboys, who learned it four blocks east of here from the people who wrote it.
-Prentiss Vane: Our pianist has asked me to say that it is harder than it sounds. The bellboys are listening at the door. They look worried for him.
+Prentiss Vane: Our luncheon trio will now play the "Elm Street Rag". Our bellboys heard it in Deep Ellum, where it was written, and taught it to our pianist.
+Prentiss Vane: He has asked me to say that it is difficult, and that he has only had it since Tuesday.
 
 == march song intro hours:6-10 music:newsreel
 March of the Day
-Prentiss Vane: To speed you to work, "The Dispatch March". If you have no work to be sped to, it does equally well for walking up and down. One, two.
+Prentiss Vane: To wake you up for work, here is "The Dispatch March". If you have no work to go to, we hope that you find some today.
 
 == election bulletin news from:1932-11-08 before:1932-11-12
 Governor Roosevelt Elected
-Prentiss Vane: The Associated Press gives the election to Governor Franklin D. Roosevelt of New York, by a very great number. Mr. Hoover has conceded by telegram.
-Prentiss Vane: There is a noise in the street. I shall open the window so that you may hear it.
+Prentiss Vane: Governor Franklin D. Roosevelt of New York has been elected President of the United States. Mr. Hoover has sent him a telegram to congratulate him.
+Prentiss Vane: People are celebrating in the street below us. I shall open the window so that you can hear them.
 sound: car horns, a brass band, people shouting
-Prentiss Vane: I have read the news from this roof for five years. I had forgotten that they could make that sound.
+Prentiss Vane: I have read the news here for five years, and I have never heard Dallas so happy.
 
 == priddy bulletin news after:st_05_guitar_strings before:1932-06
 Six O'Clock News: Grapevine
-Prentiss Vane: Mr. Walter Priddy, sixty-one, merchant of Grapevine, was shot dead at his safe on Saturday night. His widow has identified two men from police photographs.
-Prentiss Vane: Mr. Priddy sold hams, harness, wedding rings and guitar strings. It was guitar strings that they asked him to get up for.
+Prentiss Vane: Mr. Walter Priddy, a storekeeper in Grapevine, was shot dead at his safe on Saturday night. He was sixty-one. His widow has recognised two men in police photographs.
+Prentiss Vane: The robbers had come to the door after closing time and asked to buy a set of guitar strings. Mr. Priddy got out of bed to let them in.
 
 == stringtown bulletin news after:st_06_stringtown before:1932-09
 Six O'Clock News: Stringtown
-Prentiss Vane: Deputy Elias Cobb, thirty-one, is dead, and Sheriff Orval Maxey is gravely wounded, after a dance at Stringtown, Oklahoma. They had asked two young men to put away a jar of liquor.
-Prentiss Vane: Officers seek Clyde Barrow, twenty-two, of West Dallas. I can see West Dallas from here. There is a great deal of it, and very few lamps.
+Prentiss Vane: Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Orval Maxey is badly wounded. They had asked two young men to put away a jar of liquor.
+Prentiss Vane: Police are looking for Clyde Barrow, twenty-two, of West Dallas. He is armed.
 
 == joplin_news bulletin news after:st_16_thirteenth_of_april before:1933-05
 Six O'Clock News: Joplin
-Prentiss Vane: Constable Wiley Dunmore and Detective Arthur Lyle were killed this afternoon at a garage apartment in Joplin, Missouri. They believed that they had come about bootleggers.
-Prentiss Vane: The occupants left behind them a camera, a poem in pencil, and a pardon signed by the Governor. Constable Dunmore was a farmer. He had taken the badge to pay his taxes.
+Prentiss Vane: Constable Wiley Dunmore and Detective Arthur Lyle were shot dead this afternoon at a garage apartment in Joplin, Missouri. They had gone there to look for bootleggers.
+Prentiss Vane: The gang escaped by car. They left behind a camera, a poem and a pardon with Buck Barrow's name on it. Constable Dunmore was a farmer. He had become a policeman to pay his taxes.
 
 == wellington bulletin news after:st_19_wellington before:1933-07
 Six O'Clock News: The Bridge That Was Out
-Prentiss Vane: A motor car went through a barrier near Wellington on Saturday night and into a dry river bed. A farm family pulled out a young woman, badly burned. They laid her on their own bed, and only then did they see the guns.
-Prentiss Vane: Two officers who came to help were driven off as prisoners, and have been found alive. One of them was asked about the young woman. He said that he has a daughter that age, and that he would sooner talk about something else.
+Prentiss Vane: A car went off the road near Wellington on Saturday night, where a bridge was missing, and fell into the dry river bed. A farm family pulled out a young woman who was badly burned. Then they saw that the car was full of guns.
+Prentiss Vane: Two officers came to help, and the gang took them prisoner. Both have been found alive. Police believe that the injured woman is Bonnie Parker.
 
 == dexfield bulletin news after:st_23_dexfield_park before:1933-08-20
 Six O'Clock News: Dexfield Park
-Prentiss Vane: Marvin Barrow, called Buck, has been taken in a field with a wound that he cannot survive, and his wife beside him. She was wearing dark glasses. She asked the photographer whether he was going to shoot her.
-Prentiss Vane: His mother has left Dallas to go to him. The bus fare was got up by neighbors. Two of them are police officers, and asked not to be named, and so I have not.
+Prentiss Vane: Police have captured Marvin Barrow, called Buck, and his wife Blanche in a field in Dexfield Park. He has been shot in the head, and the doctors say that he will not live. Clyde Barrow and Bonnie Parker escaped.
+Prentiss Vane: Mrs. Barrow, his mother, has left Dallas by bus to be with him. Her neighbors collected the money for her ticket, and two Dallas policemen gave something too.
 
 == wiley_post bulletin news from:1933-07-22 before:1933-08
 Round the World, Alone
-Prentiss Vane: Mr. Wiley Post, of Oklahoma, has flown round the world by himself in seven days and eighteen hours. He used to be an oil field hand. He has one eye. With what the company paid him for the other he bought his first airplane.
-Prentiss Vane: He was asked what he wants now. He would like to lie down.
+Prentiss Vane: Mr. Wiley Post, of Oklahoma, has flown round the world alone in seven days and eighteen hours. Nobody has ever done that before.
+Prentiss Vane: Mr. Post used to work in the oil fields, where he lost an eye. He bought his first airplane with the money that the company paid him for it. He says that he would now like to sleep.
 
 == eastham bulletin news after:st_26_the_door before:1934-02-20
 Six O'Clock News: Fog at Eastham
-Prentiss Vane: Guard Ellis Rudd is dead, and five convicts are at large from the prison farm at Eastham. They walked out of the fog toward the sound of a motor horn. A woman was leaning on it.
-Prentiss Vane: The director of prisons calls it a disgrace. A telephone call to this station, from a man who would not leave his name, asked if we could say how many had tried to walk out before there was any horn. The director did not have that figure.
+Prentiss Vane: Five convicts have escaped from the Eastham prison farm, and a guard, Ellis Rudd, was shot dead. Somebody had hidden guns there for them. A woman waited in a car and sounded the horn, so that they could find it in the fog.
+Prentiss Vane: Police believe that Clyde Barrow planned it. The director of prisons says that every one of the five will be caught.
 
 == easter_news bulletin news after:st_29_easter before:1934-05
 Six O'Clock News: Dove Road
-Prentiss Vane: Patrolmen Tom Weldon, twenty-six, and Howard Lusk, twenty-two, were shot on Dove Road on Easter Sunday. They had stopped because they thought that somebody had a flat tyre.
-Prentiss Vane: It was Mr. Lusk's first Easter on the force, and he was to be married on the thirteenth. This station has in the past played a song about the persons believed responsible. The record has been broken. I broke it.
+Prentiss Vane: Two highway patrolmen were shot dead on Dove Road, near Grapevine, on Easter Sunday. They were Tom Weldon, twenty-six, and Howard Lusk, twenty-two. They had stopped to help some people with a parked car.
+Prentiss Vane: Mr. Lusk was to be married on the thirteenth. This station has sometimes played a song about Bonnie and Clyde. We will not play it again.
 
 == amelia bulletin news from:1932-05-21 before:1932-05-28
 Miss Earhart Lands in a Pasture
-Prentiss Vane: Miss Amelia Earhart has flown the Atlantic alone. She came down in a field in Ireland, among cows. A farm hand asked her if she had come far. "From America," she said.
-Prentiss Vane: I do not as a rule add to the news. I should like to add, "Ha!"
+Prentiss Vane: Miss Amelia Earhart has flown across the Atlantic alone. She is the first woman to do it. She landed in a field in Ireland, among some cows.
+Prentiss Vane: A farm worker asked her whether she had come far. "From America," she said.
 
 == last_news bulletin news after:st_33_sailes_road
 Six O'Clock News: Sailes
-Prentiss Vane: Clyde Barrow and Bonnie Parker were killed at a quarter past nine this morning on a road near Sailes, in Louisiana. He was twenty-five. She was twenty-three.
-Prentiss Vane: I have in front of me two years of these bulletins, and I read them over before I came up. There are thirteen names in them that were not Barrow or Parker. I had thought that I would read those out tonight instead, and I find I have the time.
+Prentiss Vane: Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-five years old, and she was twenty-three.
+Prentiss Vane: In the last two years, this station has reported the deaths of thirteen people whom the gang is believed to have killed. I will now read you their names.
 `);

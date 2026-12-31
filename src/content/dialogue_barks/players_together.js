@@ -3,152 +3,152 @@ import {barks} from './_kit.js';
 export default barks(`
 @clyde
 > idle about:bonnie
-You cold? You're cold. Take the coat. I was only holding it.
+You're shivering, Bonnie. Here, take my coat.
 > idle about:buck
-You snore, Buck. I had it down for a truck on the hill.
+You snored all night, Buck. I thought a truck was coming.
 > idle about:nelson
-Son, a car ain't mad at you. Quit grabbing her.
+You're too rough with the gears, Nelson. You'll break them.
 > revive about:bonnie
-Bonnie. Bonnie. Look here. I've got the car running. Just come as far as the car.
+Bonnie, look at me. The car's close. I'll carry you to it.
 > heat
-Leave the hood up. She's hotter than we are.
+Leave the hood open while we're stopped. The engine's too hot.
 > cold
-Drain her tonight, or the block'll crack. I'll do it. I'm up anyhow.
+I'll drain the radiator tonight, or it will freeze and crack.
 > arrive town:boise_city
-Flat, straight, and no gas for forty miles. Everybody check a tyre.
+There's no gas for forty miles after this town, so let's fill up here.
 > arrive place_type:prison
-That's Eastham. Keep your voice down. I don't know why. Just do.
+That's Eastham, where they locked me up. I want to come back and get those men out.
 @bonnie
 > idle about:clyde
-He's asleep with his boots on and his hand on the key. That's my whole love story, right there.
+Clyde sleeps with his boots on, in case we have to run.
 > idle about:blanche
-You fold, honey, and I'll wash. No, I will. I've put it in a poem that I washed.
+You've done enough, Blanche. Let me wash the dishes tonight.
 > idle about:st_clair
-How do you get your gloves to stay so white? I've got blood on mine and I only went for bread.
+Madame St. Clair, where did you buy those beautiful gloves?
 > idle about:kelly
-Mr. Kelly, does your wife write for the stage?
+Mr. Kelly, did your wife really buy you that machine gun?
 > revive about:clyde
-Clyde Barrow, you promised me a house. You get up off this road.
+Clyde Barrow, don't you dare die on me! Get up!
 > heat
-I'm down to my slip and my reputation, and I'd take off the reputation if it'd help.
+It's too hot in this car. Can we find a creek to swim in?
 > cold
-Put your feet on mine. That's marriage. Near enough.
+My feet are frozen, honey. Let me warm them on yours.
 > arrive town:joplin
-I never got to finish my beans. I had beans on, and a poem on the table.
+I'd like to rent an apartment here and cook on a real stove.
 @buck
 > idle about:clyde
-He was four pounds when he was born. Now look at him. He's nearly six.
+Clyde used to follow me everywhere when we were boys.
 > idle about:blanche
-That's my wife. I know. I don't understand it, either.
+That's my wife, Blanche. She's too good for me, and I know it.
 > idle about:floyd
-You want to see a man eat pie? Set down across from Charley here.
+Charley, I've never seen anybody eat as much pie as you do.
 > heat
-I been hotter. I been in the box. Pass me that water anyhow.
+I'm roasting. Pass me that water, please.
 > arrive town:dallas
-Look at them shoes on that fella! There's a month's rent on each foot.
+Look at that man's shoes! They cost more than our house.
 > arrive town:boise_city
-And me with my heart set on farming.
+I wanted to be a farmer, but nobody could grow anything in this dust.
 > arrive town:gibsland
-I'd fish here. You'd never hear from me again. I'd send you a fish.
+I bet the fishing's good here. I wish we had time.
 @blanche
 > idle about:buck
-That man has never put a lid back on anything in his life. I've looked. It's in the pardon.
+Buck, please put the lid back on that jar when you've finished.
 > idle about:bonnie
-She's written another verse. I'm in it. I'm rhymed with "avalanche".
+Bonnie's put me in one of her poems. I asked her to take me out.
 > idle about:ma_barker
-Mrs. Barker showed me how to get blood out of linen. She was very kind. I went and sat in the car.
+Mrs. Barker showed me how to get blood out of a shirt with cold water.
 > revive about:buck
-Buck Barrow, I've ironed that shirt twice. Don't you dare.
+Buck, it's Blanche. Stay awake, darling. I'm going to help you up.
 > heat
-A lady doesn't perspire. I'm raining.
+I feel faint. Could we please stop in the shade?
 > arrive town:boise_city
-There's sand in the hymn books. I looked. It's right there in the Psalms.
+These poor people. The dust has even got into the church.
 > arrive town:dallas
-I like the shop windows. I'm not covetous. I'm only informed.
+I'd love to look in the shop windows, if it's safe to stop.
 @dillinger
 > idle about:floyd
-Charley's the only man I know who could rob a bank and come out with a pie.
+Charley, the farmers here like you. Ask them where the police are.
 > idle about:nelson
-Easy does it, George. That was a waiter.
+Take it easy, Nelson. That was only a waiter.
 > idle about:clyde
-Kid can drive. I'll give him that. I left my hat back in Texas.
+Barrow's the best driver I've ever worked with.
 > heat
-I'm going to a picture show. I don't care what's on. They've got the cold air.
+Let's go to a movie. The theater has cold air.
 > cold
-Did a winter in Michigan City in a shirt. This is spring training.
+Prison in Indiana was colder than this. I can stand it.
 > arrive town:gibsland
-Nobody locks a door here. It takes all the sport out of it.
+There's nothing here to rob but a general store. Let's keep going.
 > arrive town:joplin
-Steep streets. Get the car pointing downhill before we go in. Trust me.
+Park the car facing downhill, so we can get away faster.
 @floyd
 > idle about:dillinger
-John there'd shake hands with the hangman. And count his fingers after.
+John's friendly with everybody. I never know what he really thinks.
 > idle about:nelson
-That boy's going to get somebody killed. He's going to be real proud, for about a minute.
+Nelson's too quick to shoot. He's going to get somebody killed.
 > idle about:ma_barker
-Yes, ma'am. No, ma'am. I et already. Well, just the one.
+Thank you, Mrs. Barker, but I've already had two plates.
 > heat
-Corn's firing. See the bottom leaves? That's somebody's whole year.
+This heat's killing the corn. Some farmer's losing his whole crop.
 > arrive town:gibsland
-Smells like pine and frying. I could stop here. I expect that's what everybody says.
+I like this town. It reminds me of home in Oklahoma.
 > arrive town:joplin
-I worked harvest up here once. They paid me in a coat.
+I worked a harvest near here once. They paid me with an old coat.
 > arrive town:west_dallas
-Good people. You can tell. They got nothing and it's swept.
+These folks don't have much. We shouldn't rob anybody here.
 @nelson
 > idle about:kelly
-You ever fire that thing, or do you just carry it to weddings?
+Do you ever shoot that machine gun, Kelly, or do you only carry it?
 > idle about:dillinger
-Page one again. Look. Him, him, him. I was THERE.
+The papers only write about Dillinger. I was at that bank too!
 > idle about:ma_barker
-She made me wash my hands. I had a gun in one of them.
+Mrs. Barker made me wash my hands before supper, like I was a kid!
 > heat
-It's hot. It's hot, and somebody's humming. WHO'S HUMMING?
+It's hot, and somebody's humming. Stop humming!
 > arrive town:joplin
-Hills. Good. I'll burn their brakes off.
+These hills are good. The police will burn their brakes out chasing me.
 > arrive town:boise_city
-One street. One! You can't even go round the block. There isn't a block.
+There's only one street here. How are we supposed to lose anybody?
 > arrive town:west_dallas
-I grew up back of the yards. This is the same, with the lid off.
+This looks like where I grew up in Chicago. I hated that too.
 @kelly
 > idle about:nelson
-He's a sweet kid, really. I'm standing over here because of the light.
+I'm standing over here because Nelson's in a bad mood.
 > idle about:clyde
-Barrow, you've no sense of publicity. Bank first, THEN the photograph.
+Barrow, you should give the newspapers a better photograph of yourself.
 > idle about:st_clair
-Madame, I'd be honored to be your bodyguard. She laughed. Was that a yes?
+Madame St. Clair, would you like to hire a famous bodyguard?
 > heat
-It's a hundred and four, and I'm holding forty pounds of reputation.
+This machine gun's heavy, and I'm sweating through my best suit.
 > arrive town:gibsland
-Not one of them's heard of me. Not one. It's rather restful.
+Nobody here knows who I am. I don't think they get the newspapers.
 > arrive town:boise_city
-Kathryn would hate this. She'd want to know where they keep the furs.
+My wife Kathryn would hate this town. There isn't one good shop.
 @ma_barker
 > idle about:nelson
-Lester, you're overtired. Sit down and eat something.
+You're tired and you're being rude, Lester. Sit down and eat something.
 > idle about:kelly
-That one's all wrapping paper. He carries a bag nicely, though.
+Mr. Kelly talks a lot, but I've never seen him hit anything.
 > idle about:bonnie
-Too thin. And she'll catch her death in that skirt, if the law doesn't get there first.
+You're too thin, Bonnie. Have some more potatoes.
 > heat
-Hats on. I won't have anybody fainting in the middle of a robbery.
+Drink some water, all of you. I don't want anybody fainting.
 > arrive town:dallas
-There's a hotel with a back stair, a fire stair and a stupid clerk. I've written it down for us.
+I know a hotel here with a back stair, so we can leave without being seen.
 > arrive town:gibsland
-Everybody's looking at us, and everybody's smiling. We're not staying the night.
+Everybody here notices strangers. We shouldn't stay the night.
 @st_clair
 > idle about:kelly
-Mr. Kelly has shown me his clippings. I have shown him mine. He has gone for a walk.
+Mr. Kelly has shown me all his newspaper clippings. Twice.
 > idle about:bonnie
-You have talent, child, and no publisher. It is always the way. Send it to New York. Not to him. I will write you the name.
+You write well, Miss Parker. I know a publisher in New York who should see your poems.
 > idle about:dillinger
-Mr. Dillinger believes that charm is free. I have seen what he spends.
+Mr. Dillinger, you are charming, but you still owe me forty dollars.
 > heat
-In Martinique we close the shutters and are sensible. Here they go outside and shoot.
+In Martinique, where I was born, we stay indoors at this hour.
 > arrive town:joplin
-A town that digs money out of a hill and has none. Somebody is keeping excellent books.
+The mines here made a few men rich. I would like to see their accounts.
 > arrive town:boise_city
-I have lost money to men and to horses. Never before have I seen a whole county lose it to the air.
+These farmers have lost everything, and the bank still wants its payments.
 > arrive town:west_dallas
-Every woman here is running a business, and not one of them has been told so.
+The women here take in washing and sewing. They should charge more for it.
 `);

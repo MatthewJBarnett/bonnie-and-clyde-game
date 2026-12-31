@@ -2,158 +2,158 @@
 import {ambitions} from './_kit.js';
 export default ambitions(`
 house|.85|garden bees band content|cash:15000 lot;tally:boards:5 frame;tally:boards:12 roof
-say Do you know anything about chimneys?
-tell Two rooms and a porch. The porch can be any colour that is on sale.
-win slept under a roof with {his} own nails in it
-lose sold the boards to a man with a barn
+say Do you know how to build a chimney?
+tell I'm going to build my own house, with two rooms and a porch.
+win finished building {his} house and moved in
+lose sold the boards and gave up building the house
 
 cradle|.8 give|house class_night garden content|tally:stitched:3 blankets;cash:8000 doctor;tally:stitched:7 ready
-say We are expecting company. Very small company.
-tell I have been painting a very small chair. I keep going in to look at it.
-win was up all night, and told everybody on the street what it weighed
-lose put the small chair in the attic. Nobody asked
+say We're expecting a baby.
+tell We're having a baby. I need blankets, baby clothes and eighty dollars for the doctor.
+win had everything ready when the baby was born
+lose lost the baby and put the cradle in the attic
 
 garden|.6|bees pie_prize content|tally:dug:4 dug;tally:dug:10 beans
-say It is not the soil. I am told it is never the soil.
-tell One row of beans that I did not have to buy. The rest can be dust.
-win ate {his} own beans, every one of them, and said they tasted of rain
-lose let the wind have the garden
+say Nothing grows in my garden. Do you know anything about soil?
+tell I want to grow my own beans, so that I don't have to buy any.
+win ate the first beans from {his} own garden
+lose lost the garden in a dust storm
 
 bees|.6|pie_prize hand_over content|tally:hives:3 one;tally:hives:7 honey
-say Stand still. They only mind people who mind them.
-tell They work all day, they never strike, and nobody forecloses on them.
-win sold eleven jars of honey and kept the twelfth
-lose found the hives empty one morning, and the lids on straight
+say Stand still, and the bees won't sting you.
+tell I want seven hives, so that I can sell honey at the market.
+win sold eleven jars of honey
+lose found all the hives empty one morning
 
 headstone|.95 give late|band memoir content|cash:6000 stone;tally:letters_cut:3 cut
-say What do they charge for a letter? By the letter, I mean.
-tell There is only a board there now. I want it in stone, and I want it spelled right.
-win stood in front of a stone with the right name on it, and went home in the rain
-lose painted the board again
+say Do you know what a stonecutter charges to put a name on a gravestone?
+tell There's only a wooden board on the grave. I want to buy a proper gravestone.
+win put up a gravestone with the right name on it
+lose could not afford a gravestone and painted the wooden board again
 
 will|.7|hand_over far_town content|tally:papers:2 list;tally:papers:4 signed
-say Can a man leave somebody a mule, legally?
-tell You hear one go past your ear and you start counting who would get the stove.
-win had it all written down and signed, and slept the night through
-lose left the paper in a drawer with one line on it
+say Do you know a lawyer? I want to make a will.
+tell I was nearly shot, so I want to write down who gets my things when I die.
+win wrote a will and signed it
+lose never finished writing the will
 
 far_town|.85|shopkeeper correspondence garden content|cash:5000 fare;tally:asked_for:3 room;tally:asked_for:6 settled
-say I am only passing through. That is what I said last month.
-tell Somewhere I can walk past a window without looking who is in it.
-win found a street where nobody had heard of {him}, and learned the names of the dogs
-lose unpacked again
+say I'm only here for a while.
+tell I want to move to a town where nobody knows me and nobody's looking for me.
+win moved to a town where nobody knew {him}
+lose unpacked again and stayed in town
 
 sea|.8|memoir photographs content|cash:9000 ticket;tally:postcards:4 there
-say Have you ever seen it? What does it do when it gets dark?
-tell I am this old and the most water I have seen is a horse trough. Before I am any older.
-win stood in the Gulf of Mexico up to the knees, in shoes
-lose kept the postcard
+say Have you ever seen the sea?
+tell I've never seen the sea. I want to go there before I get any older.
+win went to the Gulf of Mexico and saw the sea
+lose never went to the sea
 
 memoir|.6|class_night content|tally:pages:4 forty;tally:pages:10 done
-say I am writing it down. Not everything. The names are different.
-tell If I do not write it the way it was, somebody will tell it the way it sounds better.
-win tied the pages up with string, and did not know whom to give them to
-lose used the back of the pages for lists
+say I'm writing a book about my life, but I've changed the names.
+tell I want to write down the story of my life before I forget it.
+win finished writing the story of {his} life
+lose stopped writing the story of {his} life
 
 hand_over|.75 give|garden memoir content|tally:taught:4 half;tally:taught:9 ready
-say Hold it like this. No. Like this.
-tell Thirty years it took me to get it into my hands. I would like to get it into somebody else's before they shake.
-win stood back and watched somebody else do it right
-lose said nobody wanted to learn anything any more
+say I'm looking for somebody who wants to learn my trade.
+tell It took me thirty years to learn my trade. I want to teach it to somebody younger.
+win taught {his} trade to somebody younger
+lose found nobody who wanted to learn the trade
 
 correspondence|.75 money|photographs co_op shopkeeper content|tally:coupons:4 half;tally:coupons:10 diploma;cash:4000 tools
-say Refrigeration. It is the coming thing.
-tell Lesson nine is about pipes. There were men in there who had never finished lesson one.
-win got a diploma in the mail, with an eagle on it, and a job on the strength of the eagle
-lose never sent in lesson ten
+say I'm learning to repair refrigerators.
+tell I'm taking a course by mail. With the diploma, I can get work repairing refrigerators.
+win got a diploma by mail, and a job repairing refrigerators
+lose gave up the course before the last lesson
 
 cell_debt|.8 give late|far_town straight content|cash:7000 owed;tally:visits:3 visits
-say I owe a man a visit. He is not going anywhere.
-tell He took the blame for my tobacco. Nine days in the dark. I have got to do something about nine days.
-win paid for a lawyer for somebody who had never asked for one
-lose stopped writing to the man in the next cell
+say I'm going to visit a friend in jail.
+tell A man in jail took the blame for something I did. I want to pay for a lawyer for him.
+win paid for a lawyer for {his} friend in jail
+lose stopped visiting {his} friend in jail
 
 class_night|.7 give|co_op memoir content|tally:pupils:3 three;tally:pupils:8 eight
-say Eight o'clock, the back room. Bring a pencil if you have one.
-tell There is a man of fifty in there who wrote his name on Tuesday. He went outside to look at it.
-win heard a room full of grown people read a newspaper out loud, slowly
-lose swept the back room and gave back the key
+say I teach reading at eight in the back room. You can come too.
+tell Many grown people here can't read. I want to teach eight of them this winter.
+win taught eight people to read the newspaper
+lose could not find enough pupils and stopped teaching
 
 band|.7 stage|radio_voice content|tally:players:3 trio;tally:numbers:5 set
-say Do you know anybody with a clarinet and his own teeth?
-tell We have got four tunes. We play them fast, and then we play them slow, and that is eight.
-win played a whole Saturday, and somebody asked for the slow one again
-lose sold the banjo
+say Do you know anybody who plays the clarinet?
+tell I'm starting a band. We need three players and five songs.
+win played a whole Saturday night with {his} band
+lose gave up the band and sold {his} banjo
 
 radio_voice|.7 stage|band photographs content|tally:numbers:4 ready;tally:broadcasts:1 air
-say They let anybody on, after midnight. That is the beauty of it.
-tell A hundred thousand watts. My aunt in Kansas could hear me without the wireless.
-win was on the air for eleven minutes, and got two letters
-lose sang to the mirror
+say Do you listen to the radio after midnight? They let anybody sing then.
+tell I want to sing on the radio, so that my aunt in Kansas can hear me.
+win sang on the radio and got two letters from listeners
+lose gave up the idea of singing on the radio
 
 photographs|.7 stage|shopkeeper memoir content|cash:7000 camera;tally:plates:4 street;tally:plates:10 wall
-say Do not smile. You will be glad later that you did not.
-tell In ten years nobody will believe any of this. I want it on glass.
-win hung forty faces on a wall, and people came in to find their own
-lose pawned the camera
+say May I take your photograph? Please don't move.
+tell I want to photograph everybody in this town and hang the pictures on one wall.
+win hung forty photographs of the townspeople on a wall
+lose needed money and pawned the camera
 
 bell|.7 give|choir office content|cash:12000 bronze;tally:subscribers:6 street
-say What do you hear at noon here? Exactly. Nothing.
-tell A bell. Not for the church, for the town. So that everybody knows it is the same noon.
-win heard the bell the first time from the far end of the street, and took {his} hat off
-lose gave everybody their dimes back
+say I'm collecting money for a town bell. Will you give a dime?
+tell This town has no bell, and few people own a watch. I want to buy one that rings at noon.
+win bought a bell for the town
+lose could not collect enough for a bell and gave everybody their dimes back
 
 pie_prize|.6 stage|garden shopkeeper content|tally:pies:4 crust;tally:ribbon:1 ribbon
-say It is the lard. Never tell anybody that it is the lard.
-tell She has won it nine years running. Nine years. With tinned peaches.
-win took the ribbon at the County Fairground, and was gracious about it for almost an hour
-lose let her have it for the tenth year
+say I'm baking a pie for the contest at the fair.
+tell The same woman has won the pie contest nine years running. I want to beat her.
+win won the pie contest at the County Fairground
+lose gave up trying to win the pie contest
 
 co_op|.8 give|office class_night content|tally:members:4 four;tally:members:9 nine;cash:5000 truck
-say What do you pay for flour? What if six of us paid it together?
-tell One truck, nine families, and no man in the middle with a gold tooth.
-win drove the first load home for nine families
-lose found that nine families want nine kinds of flour
+say What do you pay for flour? If six of us buy it together, it's cheaper.
+tell I want nine families to buy their food together, straight from the mill, so that it costs less.
+win drove the first load of cheap flour home for nine families
+lose could not get nine families to agree
 
 mill_shift|.7 money|settle_up co_op correspondence content|tally:shifts:8 steady;cash:5000 clear
-say Nights. You get used to the noise. You do not get used to the quiet after.
-tell Eight weeks without missing one, and they put your name on the board in paint instead of chalk.
-win had {his} name on the board in paint
-lose was told on a Friday not to come on Monday
+say I work nights now, so I sleep in the daytime.
+tell I need to work eight weeks without missing a shift. Then the job's permanent.
+win got a permanent job on the night shift
+lose lost the job on the night shift
 
 boss|.9 crook|office respectable quiet_end|crew:3 two_men;tally:favours:5 favours;cash:60000 war_chest
-say People come to me. I listen. That is all it is.
-tell I do not want to rob this town. I want to be who it asks.
-win sat at the corner table, and people waited to be asked over
-lose found the corner table taken
+say If you have a problem in this town, you can come to me.
+tell I want everybody in this town to ask me before they do anything.
+win became the most powerful crook in town
+lose could not become boss, because somebody else already was
 
 dallas_box|.9 crook|quiet_end sea far_town|have:tools tools;tally:drawings:4 drawings;tally:safes:1 box
-say I like architecture.
-tell There is one in there that they say cannot be done. The man who told me that sold it to them.
-win did the one that cannot be done, and could tell nobody
-lose folded the drawings very small, and burned them
+say I'm interested in architecture.
+tell There's a safe in Dallas that nobody has ever opened. I'm going to open it.
+win opened the safe that nobody had ever opened
+lose gave up on the safe and burned the drawings
 
 river_run|.9 crook|county respectable sea|have:car car;tally:crossings:4 crossings;cash:30000 paid
-say Catfish.
-tell It comes over in the fog, and I only happen to own a boat. There is no law against fog.
-win brought forty loads across, and never got {his} feet wet
-lose let the river keep the boat
+say I'm a fisherman. I catch catfish.
+tell I'm going to smuggle whiskey across the river in my boat, on foggy nights.
+win smuggled whiskey across the river and was never caught
+lose gave up smuggling and sold the boat
 
 presses|.85 crook|quiet_end far_town straight|cash:8000 press;tally:proofs:5 likeness;cash:40000 spent
-say Wedding invitations.
-tell The paper is right and the green is right. It is the President. He keeps coming out worried.
-win passed the last one in a church, and stopped
-lose threw the plates into the lake, one by one
+say I print wedding invitations.
+tell I'm printing false banknotes. The paper's right, but the president's face isn't good enough yet.
+win spent the last of the false banknotes and stopped printing them
+lose gave up printing banknotes and threw the plates into the lake
 
 old_song|.7 stage late|headlines2 memoir straight|tally:stories:4 stories;tally:ink:1 print
-say You are too young to remember, I expect.
-tell There was a time they put the chairs up when I came in. I would like to hear it told once more.
-win heard a stranger at the bar tell it, all wrong, and did not correct him
-lose noticed that nobody was listening
+say I was famous once, but you're too young to remember.
+tell I used to be a famous outlaw. I want the newspaper to print my story once more.
+win got the newspaper to print {his} old story
+lose found that nobody was interested in {his} old stories
 
 headlines2|.8 crook late|quiet_end far_town|tally:stickups:2 two;tally:banks:1 last
-say One more. Everybody says one more.
-tell Not for the money. So that the last thing they wrote about me is not the last thing they wrote.
-win had one more headline, and cut it out alone
-lose looked at the door of the bank for a long time, and went in to change a dollar
+say I'm going to do one last job.
+tell I want to rob one more bank, so that people remember me for something good.
+win robbed one more bank and got one more headline
+lose went to rob a bank, lost {his} nerve and left again
 `);

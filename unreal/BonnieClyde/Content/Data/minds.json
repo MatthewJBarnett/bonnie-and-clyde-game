@@ -22,10 +22,10 @@
     "done": "motor"
    }
   ],
-  "say": "Me? I like looking in the window. Looking is free.",
-  "tell": "A blue one, with the spare on the side. Nobody ever looked down at a man in a car.",
-  "win": "drove out of the lot in a car {he} had paid for in ones and dimes",
-  "lose": "stopped going past the car lot"
+  "say": "I like looking at the cars in this window.",
+  "tell": "I want to buy that blue car. I'm tired of walking everywhere.",
+  "win": "bought the blue car and paid for it in cash",
+  "lose": "gave up the idea of buying a car"
  },
  {
   "kind": "ambition",
@@ -51,10 +51,10 @@
     "done": "roll"
    }
   ],
-  "say": "You ever notice how folks move over for a good hat?",
-  "tell": "Three hundred dollars, in one roll, in my own pocket. Just to know how it sits.",
-  "win": "walked around with three hundred dollars in one roll, and told people",
-  "lose": "sold the good hat"
+  "say": "Do you like my new hat?",
+  "tell": "I want to have three hundred dollars in my pocket at once.",
+  "win": "had three hundred dollars in {his} pocket and showed it to everybody",
+  "lose": "gave up trying to get rich and sold {his} good hat"
  },
  {
   "kind": "ambition",
@@ -103,10 +103,10 @@
     "done": "county"
    }
   ],
-  "say": "Deliveries. Soda water, mostly.",
-  "tell": "Every glass poured between the river and the state line. Not today. But every one.",
-  "win": "supplied every back door in the county",
-  "lose": "let the customers go, one door at a time"
+  "say": "I deliver soda water.",
+  "tell": "I want to sell whiskey to every bar in the county.",
+  "win": "sold whiskey to every bar in the county",
+  "lose": "stopped selling whiskey"
  },
  {
   "kind": "ambition",
@@ -145,10 +145,10 @@
     "done": "four_safes"
    }
   ],
-  "say": "I repair clocks. When people have clocks.",
-  "tell": "Four boxes. Not five. The men who are in jail are all in there for the fifth.",
-  "win": "opened four safes, and never a fifth",
-  "lose": "put the drills in the river"
+  "say": "I repair clocks.",
+  "tell": "I'm going to open four safes and then stop, before I get caught.",
+  "win": "opened four safes and then stopped",
+  "lose": "gave up opening safes and threw {his} drills in the river"
  },
  {
   "kind": "ambition",
@@ -181,10 +181,10 @@
     "done": "store"
    }
   ],
-  "say": "I am looking at property. A small one.",
-  "tell": "A shop with a bell on the door, and nobody in it who knows me.",
-  "win": "turned the key in a shop of {his} own and hung a bell on the door",
-  "lose": "could not make the quiet pay"
+  "say": "I'm looking for a small shop to buy.",
+  "tell": "I want to give up crime and buy a small shop where nobody knows me.",
+  "win": "gave up crime and opened a small shop",
+  "lose": "did not make enough money to open a shop"
  },
  {
   "kind": "ambition",
@@ -232,10 +232,10 @@
     "done": "bank"
    }
   ],
-  "say": "You read the papers? You will.",
-  "tell": "They print those two every day of the week. We can shoot straighter. We just need the press.",
-  "win": "got a bank, and a headline over it, with the name spelled right",
-  "lose": "stopped buying the paper"
+  "say": "Do you read the papers? You'll soon read about me.",
+  "tell": "The papers only write about Bonnie and Clyde. I want them to write about me.",
+  "win": "robbed a bank and got {his} name in the headlines",
+  "lose": "gave up trying to be famous"
  },
  {
   "kind": "ambition",
@@ -269,10 +269,10 @@
     "done": "bank"
    }
   ],
-  "say": "Between engagements.",
-  "tell": "One bank, done properly, and I never have to be clever again.",
-  "win": "took a bank, and lived through it",
-  "lose": "decided that banks were for other people"
+  "say": "I'm between jobs just now.",
+  "tell": "I want to rob one bank. Then I'll never have to steal again.",
+  "win": "robbed a bank and got away with it",
+  "lose": "decided that robbing a bank was too dangerous"
  },
  {
   "kind": "ambition",
@@ -311,10 +311,10 @@
     "done": "votes"
    }
   ],
-  "say": "Law and order, friend. Somebody has to be paid for it.",
-  "tell": "The sheriff's chair costs votes, and votes cost supper, and I never paid for a supper yet.",
-  "win": "had enough promises to stand for sheriff",
-  "lose": "found that nobody was handing out envelopes any more"
+  "say": "I'm an officer of the law, so be careful what you say to me.",
+  "tell": "I want to be sheriff. I need money and votes for that.",
+  "win": "had enough money and votes to run for sheriff",
+  "lose": "gave up the idea of running for sheriff"
  },
  {
   "kind": "ambition",
@@ -347,10 +347,10 @@
     "done": "store"
    }
   ],
-  "say": "Buy, sell, no questions, no credit.",
-  "tell": "A place on a good street with my name in gold leaf. And no back door.",
-  "win": "moved the business to a street with trees, and had the name done in gold leaf",
-  "lose": "nailed the back door open again"
+  "say": "I buy and sell second-hand goods.",
+  "tell": "I want to stop selling stolen goods and open an honest shop on a good street.",
+  "win": "opened an honest shop on a good street",
+  "lose": "could not live from honest trade and went back to selling stolen goods"
  },
  {
   "kind": "ambition",
@@ -391,10 +391,10 @@
     "done": "store"
    }
   ],
-  "say": "Pennies, honey. Everybody has got a lucky number.",
-  "tell": "My husband left me a hat and a debt. In a year I want them to owe me.",
-  "win": "ran the numbers for the whole street from behind the counter of an honest shop",
-  "lose": "burned the slips in the stove"
+  "say": "I sell tickets for a small lottery. Do you have a lucky number?",
+  "tell": "My husband left me with nothing but debts. I want to run the numbers lottery for this whole street.",
+  "win": "ran the numbers lottery for the whole street from behind the counter of a shop",
+  "lose": "gave up the lottery and burned all the betting slips"
  },
  {
   "kind": "ambition",
@@ -434,10 +434,10 @@
     "done": "store"
    }
   ],
-  "say": "I just like engines.",
-  "tell": "Ten more and I buy the garage. Then I will be so honest it will make you sick.",
-  "win": "bought the garage, and hired somebody else to like engines",
-  "lose": "left the engines alone"
+  "say": "I like working on engines.",
+  "tell": "I need to sell a few more stolen cars. Then I can buy a garage and go honest.",
+  "win": "bought a garage",
+  "lose": "gave up the idea of owning a garage"
  },
  {
   "kind": "ambition",
@@ -471,10 +471,10 @@
     "done": "forty"
    }
   ],
-  "say": "I am not in that line any more.",
-  "tell": "Forty days honest. It is worse than jail, they do not even count them for you.",
-  "win": "had been honest for forty days, and had stopped counting",
-  "lose": "got tired of counting honest days"
+  "say": "I used to be a thief, but I'm not any more.",
+  "tell": "I've stopped stealing. I want to stay honest for forty days, and then for good.",
+  "win": "stayed honest for forty days and never went back to crime",
+  "lose": "could not make an honest living and gave up trying"
  },
  {
   "kind": "ambition",
@@ -515,10 +515,10 @@
     "done": "store"
    }
   ],
-  "say": "Saving. Everybody is saving. Some of us have got something to show for it.",
-  "tell": "My name on the glass. I have the letters picked out.",
-  "win": "opened a store with {his} own name on the glass",
-  "lose": "spent the store money on getting by"
+  "say": "I'm saving my money to open a store.",
+  "tell": "I want my own store, with my name on the window.",
+  "win": "opened a store with {his} own name on the window",
+  "lose": "spent the savings for the store on food and rent"
  },
  {
   "kind": "ambition",
@@ -559,10 +559,10 @@
     "done": "answer"
    }
   ],
-  "say": "That is a private matter.",
-  "tell": "I say it all beautifully until {a} looks at me.",
-  "win": "asked {a}, and was told yes",
-  "lose": "stopped calling on {a}"
+  "say": "That's private. I'd rather not talk about it.",
+  "tell": "I'm in love with {a}. I want us to get married, but I'm too shy to ask.",
+  "win": "asked {a} to get married, and {a} said yes",
+  "lose": "gave up hope of marrying {a}"
  },
  {
   "kind": "ambition",
@@ -601,10 +601,10 @@
     "done": "concert"
    }
   ],
-  "say": "Do you sing? Everybody says no. Do you sing in the bath?",
-  "tell": "Six voices who hate each other all week and agree for one hour. That is all a church is.",
-  "win": "stood six people up in front of the town, and they sang",
-  "lose": "locked the hymn books away"
+  "say": "Do you like singing? I'm looking for people for our choir.",
+  "tell": "I need six singers, so that we can give a concert.",
+  "win": "gave a concert with a choir of six",
+  "lose": "could not find enough singers and gave up the choir"
  },
  {
   "kind": "ambition",
@@ -643,10 +643,10 @@
     "done": "seat"
    }
   ],
-  "say": "I would like your vote. I would settle for your name spelled out.",
-  "tell": "Somebody has to sit in that chair, and it is always the man who wants it for the wrong reason.",
-  "win": "won the seat on the county board",
-  "lose": "lost the count, and thanked everybody who had come"
+  "say": "I'm running for the county board, and I'd like your vote.",
+  "tell": "I want a seat on the county board, so that I can change things here.",
+  "win": "won a seat on the county board",
+  "lose": "lost the election for the county board"
  },
  {
   "kind": "ambition",
@@ -684,10 +684,10 @@
     "done": "gone"
    }
   ],
-  "say": "They say you can pick an orange off a tree. Just off the tree.",
-  "tell": "I have got the road written out on the back of a seed bill. Every water stop.",
-  "win": "loaded the car and left for California",
-  "lose": "folded up the map"
+  "say": "I've heard that there's work in California, picking oranges.",
+  "tell": "I'm saving to move to California. I need a car and a hundred and forty dollars.",
+  "win": "packed the car and left for California",
+  "lose": "gave up the idea of moving to California"
  },
  {
   "kind": "ambition",
@@ -726,10 +726,10 @@
     "done": "settled"
    }
   ],
-  "say": "I am only asking. You knew {a}? No. Nobody did.",
-  "tell": "Somebody in this county shot my brother and went home to supper. I would like to know what he had.",
-  "win": "knew who had killed {a}, and it was finished",
-  "lose": "had asked everybody there was to ask"
+  "say": "Did you know {a}? I'm trying to find out who did the shooting.",
+  "tell": "Somebody murdered {a}, and nobody was ever arrested. I'm going to find out who did it.",
+  "win": "found out who had killed {a} and settled the matter",
+  "lose": "asked everybody about the murder of {a} but never found out who did it"
  },
  {
   "kind": "ambition",
@@ -760,10 +760,10 @@
     "done": "patrols"
    }
   ],
-  "say": "Evening. You from around here?",
-  "tell": "Four neighbours and one lantern. We never caught a soul, but the street sleeps.",
-  "win": "had a watch on the street every night, and people slept",
-  "lose": "handed the lantern back"
+  "say": "Good evening. Do you live around here?",
+  "tell": "There have been too many burglaries. I want the neighbours to patrol the street at night.",
+  "win": "got the neighbours to patrol the street every night",
+  "lose": "could not find enough neighbours for the night watch"
  },
  {
   "kind": "ambition",
@@ -794,10 +794,10 @@
     "done": "seven"
    }
   ],
-  "say": "What did you see? No, start with where you were standing.",
-  "tell": "The Dispatch pays by the inch. I am going to be a yard long.",
-  "win": "had {his} name over a column in the paper",
-  "lose": "went back to letters to the editor"
+  "say": "Did you see what happened? I write for the newspaper.",
+  "tell": "I want to have my own column in the Dispatch.",
+  "win": "got a column in the newspaper",
+  "lose": "gave up trying to write for the newspaper"
  },
  {
   "kind": "ambition",
@@ -838,10 +838,10 @@
     "done": "suit"
    }
   ],
-  "say": "Say that again, slower? No, it is only practice.",
-  "tell": "A hundred words a minute and a door that closes. That is the whole plan.",
-  "win": "passed the test and got the desk",
-  "lose": "lent the shorthand book to somebody younger"
+  "say": "Could you speak more slowly? I'm practising my shorthand.",
+  "tell": "I'm learning shorthand, so that I can get a job in an office.",
+  "win": "passed the shorthand test and got a job in an office",
+  "lose": "gave up learning shorthand"
  },
  {
   "kind": "ambition",
@@ -872,10 +872,10 @@
     "done": "sixteen"
    }
   ],
-  "say": "Have you eaten? That was not a question about your health.",
-  "tell": "If everybody took one plate next door there would be no such thing as the Depression.",
-  "win": "had fed a street for a season, and nobody had asked for a list",
-  "lose": "ran out of plates"
+  "say": "Have you eaten today? I have some food left.",
+  "tell": "Some families on this street have nothing to eat. I want to take them food until things get better.",
+  "win": "fed the hungry families on the street for a whole season",
+  "lose": "ran out of money to feed the neighbours"
  },
  {
   "kind": "ambition",
@@ -917,10 +917,10 @@
     "done": "winter"
    }
   ],
-  "say": "Can't complain. Nobody left to complain to.",
-  "tell": "The rent, the roof, the winter. In that order, and only one at a time.",
-  "win": "had the rent, a roof and enough put by for a winter",
-  "lose": "moved in with a cousin"
+  "say": "Times are hard, but I manage.",
+  "tell": "I need money for the rent, a new roof and enough food for the winter.",
+  "win": "paid the rent, repaired the roof and saved enough for the winter",
+  "lose": "could not pay the rent and had to move in with a cousin"
  },
  {
   "kind": "ambition",
@@ -961,10 +961,10 @@
     "done": "debt"
    }
   ],
-  "say": "I owe a little. Who doesn't?",
-  "tell": "When it is paid I am going to walk past that house on their side of the street.",
-  "win": "paid the last of the debt, and walked home on the other side of the street",
-  "lose": "let the debt have the house"
+  "say": "I owe some money, and I'm working to pay it back.",
+  "tell": "I'm going to pay back every dollar I owe. I'm ashamed to meet those people in the street.",
+  "win": "paid back the last of the debt",
+  "lose": "could not pay the debt and lost the house"
  },
  {
   "kind": "ambition",
@@ -1003,10 +1003,10 @@
     "done": "land"
    }
   ],
-  "say": "I used to farm. I still do, only not on anything.",
-  "tell": "There is a section on that calendar with my gate in the picture. I am going to buy it back off them, by the foot if I have to.",
-  "win": "bought the old place back, and took the calendar down",
-  "lose": "drove past the old gate without slowing down"
+  "say": "I used to have a farm, but the bank took it.",
+  "tell": "The bank took my farm. I'm saving to buy it back.",
+  "win": "bought the old farm back from the bank",
+  "lose": "gave up hope of getting the farm back"
  },
  {
   "kind": "ambition",
@@ -1038,10 +1038,10 @@
     "done": "nine"
    }
   ],
-  "say": "There is a post office here, isn't there?",
-  "tell": "My sister has a cough and three rooms upstairs. Fifteen dollars is a month of mountain air.",
-  "win": "got a postcard. The cough was gone",
-  "lose": "got a letter with a black edge, and stopped going to the post office"
+  "say": "Do you know if the post office is open?",
+  "tell": "My sister's ill in the lungs. I send her fifteen dollars a month for the hospital.",
+  "win": "got a postcard from {his} sister, who was well again",
+  "lose": "got a letter that said {his} sister had died"
  },
  {
   "kind": "ambition",
@@ -1073,10 +1073,10 @@
     "done": "race"
    }
   ],
-  "say": "Don't look at her knees. Look at her eye.",
-  "tell": "Everybody laughed at that mare. I have got the names of everybody.",
-  "win": "won at the County Fairground with a mare that everybody had laughed at",
-  "lose": "sold the mare to a man with a wagon"
+  "say": "This is my mare. She's faster than she looks.",
+  "tell": "Everybody laughed at my mare. I want her to win the race at the County Fairground.",
+  "win": "won the race at the County Fairground with {his} mare",
+  "lose": "gave up racing and sold the mare"
  },
  {
   "kind": "ambition",
@@ -1099,10 +1099,10 @@
     "done": "three"
    }
   ],
-  "say": "She likes a wet track. I never told you that.",
-  "tell": "Three wins and they have to put her name in the book.",
-  "win": "won three races, and they put the mare's name in the book",
-  "lose": "let the mare have the pasture"
+  "say": "My mare runs best on a wet track.",
+  "tell": "My mare has won a race. I want her to win three more.",
+  "win": "won three more races with {his} mare",
+  "lose": "stopped racing the mare and put her out to pasture"
  },
  {
   "kind": "ambition",
@@ -1134,10 +1134,10 @@
     "done": "marathon"
    }
   ],
-  "say": "Thirty hours. It is not dancing, it is standing up with music.",
-  "tell": "You sleep on each other's shoulder, an hour each. First prize would buy a stove.",
-  "win": "was still on the floor when the band stopped, after thirty hours",
-  "lose": "gave the shoes away"
+  "say": "I'm practising for a dance marathon. It lasts thirty hours.",
+  "tell": "I want to win the dance marathon, because the prize money would buy us a stove.",
+  "win": "was still dancing when the marathon ended after thirty hours",
+  "lose": "gave up the idea of entering the dance marathon"
  },
  {
   "kind": "ambition",
@@ -1170,10 +1170,10 @@
     "done": "mended"
    }
   ],
-  "say": "I have what I need. It took some doing.",
-  "tell": "I got what I was after. Funny thing, you still have to get up in the morning.",
-  "win": "had nothing {he} wanted that could be bought",
-  "lose": "let things be"
+  "say": "I have everything I need, thank you.",
+  "tell": "I got what I wanted. For now, I just want to look after my house.",
+  "win": "was content with what {he} had",
+  "lose": "let the repairs on the house wait"
  },
  {
   "kind": "chapter",
@@ -1269,308 +1269,308 @@
   "id": "tale:start",
   "key": "start",
   "weight": 50,
-  "text": "{n} told a friend what {he} wanted. {w} / {n} had it all planned. {w} / Ask {n}, late enough in the evening, and {he} would say it. {w}"
+  "text": "{n} told a friend what {he} wanted. {w} / {n} had made a plan. {w} / When somebody asked, {n} explained what {he} wanted. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_wed",
   "key": "next_wed",
   "weight": 62,
-  "text": "Married, {n} found that {he} wanted other things. {w} / A house with two people in it wants something. {n} knew what. {w}"
+  "text": "After the wedding, {n} made new plans. {w} / Now that {he} was married, {n} wanted something else. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_fright",
   "key": "next_fright",
   "weight": 62,
-  "text": "You could see that {n} had been frightened. {w} / After that night {n} thought about it differently. {w}"
+  "text": "That night had frightened {n}, and {he} changed {his} plans. {w} / {n} had nearly been killed, and it changed what {he} wanted. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_grief",
   "key": "next_grief",
   "weight": 62,
-  "text": "{n} did not say much that winter. Then {he} said this. {w} / When the flowers were gone, {n} still had to do something with {his} hands. {w}"
+  "text": "{n} was in mourning and spoke very little. Then {he} told a friend what {he} meant to do. {w} / After the funeral, {n} needed something to do. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_jail",
   "key": "next_jail",
   "weight": 60,
-  "text": "{n} had had time to think it over, and somebody else's walls to look at. {w}"
+  "text": "In jail, {n} had time to think about what to do next. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_age",
   "key": "next_age",
   "weight": 60,
-  "text": "{n} had a birthday, and did the sum. {w} / It struck {n} that there was less of it ahead than behind. {w}"
+  "text": "{n} had a birthday and decided not to wait any longer. {w} / {n} was getting older and made up {his} mind. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_rich",
   "key": "next_rich",
   "weight": 58,
-  "text": "With money in the drawer {n} could not leave it alone. {w}"
+  "text": "{n} had money now, and new plans for it. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:next_poor",
   "key": "next_poor",
   "weight": 58,
-  "text": "There was nothing left to be proud with. {w} / {n} took the first thing that would hold. {w}"
+  "text": "{n} had no money left and had to start again. {w} / {n} needed money badly and took what work there was. {w}"
  },
  {
   "kind": "tale",
   "id": "tale:quiet",
   "key": "quiet",
   "weight": 22,
-  "text": "Things were quiet for {n} for a season"
+  "text": "Nothing much happened to {n} for a season"
  },
  {
   "kind": "tale",
   "id": "tale:changed",
   "key": "changed",
   "weight": 64,
-  "text": "{n} dropped what {he} was doing, from one day to the next"
+  "text": "{n} gave up {his} old plans from one day to the next"
  },
  {
   "kind": "tale",
   "id": "tale:trouble",
   "key": "trouble",
   "weight": 74,
-  "text": "The bank called the note on {n}'s house. Thirty days / {n} had the doctor in the house for eleven nights, and then the bill / There was a fire at {n}'s, a small one, on the wrong side of the stove. Nothing was insured"
+  "text": "The bank demanded its loan back from {n} within thirty days / {n} was ill for eleven nights and could not pay the doctor's bill / There was a fire in {n}'s kitchen, and nothing was insured"
  },
  {
   "kind": "tale",
   "id": "tale:fined",
   "key": "fined",
   "weight": 60,
-  "text": "The jail was full. {n} paid {m} and was sent home"
+  "text": "{n} was arrested, but the jail was full. {He} paid a fine of {m} and was sent home"
  },
  {
   "kind": "tale",
   "id": "tale:came_back",
   "key": "came_back",
   "weight": 84,
-  "text": "{n} came home. California was full / One evening there was a light at {n}'s again. {He} had seen an ocean, and it was wet"
+  "text": "{n} came home from California, because there was no work there / {n} came home from California. {He} had seen the ocean, but {he} had not found a job"
  },
  {
   "kind": "tale",
   "id": "tale:widowed",
   "key": "widowed",
   "weight": 90,
-  "text": "{a} is dead. {n} kept the second cup on the hook"
+  "text": "{a} died, and {n} was left alone"
  },
  {
   "kind": "tale",
   "id": "tale:boards",
   "key": "boards",
   "weight": 16,
-  "text": "{n} put up another wall, and it was nearly straight"
+  "text": "{n} put up another wall of the new house"
  },
  {
   "kind": "tale",
   "id": "tale:stitched",
   "key": "stitched",
   "weight": 14,
-  "text": "There was a light in {n}'s window until two"
+  "text": "{n} sat up until two, sewing clothes for the baby"
  },
  {
   "kind": "tale",
   "id": "tale:dug",
   "key": "dug",
   "weight": 13,
-  "text": "{n} was out digging before the heat"
+  "text": "{n} dug the garden early, before it got hot"
  },
  {
   "kind": "tale",
   "id": "tale:hives",
   "key": "hives",
   "weight": 14,
-  "text": "{n} came home with bees, and one eye shut"
+  "text": "{n} brought home some bees and was stung on one eye"
  },
  {
   "kind": "tale",
   "id": "tale:letters_cut",
   "key": "letters_cut",
   "weight": 18,
-  "text": "{n} paid for four more letters"
+  "text": "{n} paid the stonecutter for four more letters on the gravestone"
  },
  {
   "kind": "tale",
   "id": "tale:papers",
   "key": "papers",
   "weight": 14,
-  "text": "{n} sat in {p} with {his} hat on {his} knee, and signed something"
+  "text": "{n} went to {p} and signed some legal papers"
  },
  {
   "kind": "tale",
   "id": "tale:asked_for",
   "key": "asked_for",
   "weight": 14,
-  "text": "{n} asked for a room at {p}, by the week"
+  "text": "{n} asked at {p} for a room by the week"
  },
  {
   "kind": "tale",
   "id": "tale:postcards",
   "key": "postcards",
   "weight": 15,
-  "text": "{n} stood at {p} and read the timetable as far as the coast"
+  "text": "{n} went to {p} and looked up the trains to the coast"
  },
  {
   "kind": "tale",
   "id": "tale:pages",
   "key": "pages",
   "weight": 13,
-  "text": "{n} wrote another page, and crossed out half of it"
+  "text": "{n} wrote another page of {his} memoirs"
  },
  {
   "kind": "tale",
   "id": "tale:taught",
   "key": "taught",
   "weight": 15,
-  "text": "{n} showed somebody how it is done, eleven times"
+  "text": "{n} spent the day teaching somebody {his} trade"
  },
  {
   "kind": "tale",
   "id": "tale:coupons",
   "key": "coupons",
   "weight": 14,
-  "text": "{n} sent in another lesson"
+  "text": "{n} mailed another lesson to the correspondence school"
  },
  {
   "kind": "tale",
   "id": "tale:visits",
   "key": "visits",
   "weight": 18,
-  "text": "{n} sat for an hour on the wrong side of a wire screen"
+  "text": "{n} visited a friend in jail for an hour"
  },
  {
   "kind": "tale",
   "id": "tale:pupils",
   "key": "pupils",
   "weight": 15,
-  "text": "{a} came to {n}'s class and sat at the back"
+  "text": "{a} joined {n}'s reading class"
  },
  {
   "kind": "tale",
   "id": "tale:players",
   "key": "players",
   "weight": 18,
-  "text": "{a} said {he2} had not touched the thing in years, and went to fetch it"
+  "text": "{a} agreed to play in {n}'s band"
  },
  {
   "kind": "tale",
   "id": "tale:numbers",
   "key": "numbers",
   "weight": 13,
-  "text": "{n} played it again from the top"
+  "text": "{n} practised another song"
  },
  {
   "kind": "tale",
   "id": "tale:broadcast",
   "key": "broadcast",
   "weight": 74,
-  "text": "{n} was on the air from {p} at ten past two in the morning"
+  "text": "{n} sang on the radio from {p} at ten past two in the morning"
  },
  {
   "kind": "tale",
   "id": "tale:broadcast_lost",
   "key": "broadcast_lost",
   "weight": 36,
-  "text": "{n} waited at {p} until four. They ran out of night"
+  "text": "{n} waited at {p} until four in the morning, but there was no time left to put {him} on the radio"
  },
  {
   "kind": "tale",
   "id": "tale:plates",
   "key": "plates",
   "weight": 14,
-  "text": "{n} took a picture at {p}, and asked for the names"
+  "text": "{n} took photographs of people at {p} and wrote down their names"
  },
  {
   "kind": "tale",
   "id": "tale:subscribers",
   "key": "subscribers",
   "weight": 14,
-  "text": "{a} gave {n} a dime for it"
+  "text": "{a} gave {n} a dime for the town bell"
  },
  {
   "kind": "tale",
   "id": "tale:pies",
   "key": "pies",
   "weight": 13,
-  "text": "Everybody in {n}'s house ate pie again"
+  "text": "{n} baked another pie to practise for the contest"
  },
  {
   "kind": "tale",
   "id": "tale:ribbon",
   "key": "ribbon",
   "weight": 78,
-  "text": "{n} won at {p}, with lard"
+  "text": "{n} won the pie contest at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:ribbon_lost",
   "key": "ribbon_lost",
   "weight": 42,
-  "text": "{n} came second at {p}. {He} shook hands. {He} counted {his} fingers afterwards"
+  "text": "{n} came second in the pie contest at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:members",
   "key": "members",
   "weight": 15,
-  "text": "{a} signed {n}'s list"
+  "text": "{a} joined {n}'s co-operative"
  },
  {
   "kind": "tale",
   "id": "tale:shifts",
   "key": "shifts",
   "weight": 13,
-  "text": "{n} worked nights"
+  "text": "{n} worked the night shift"
  },
  {
   "kind": "tale",
   "id": "tale:favours",
   "key": "favours",
   "weight": 18,
-  "text": "{n} lent {a} money, and would not hear of a date"
+  "text": "{n} lent {a} money and did not ask when {he} would get it back"
  },
  {
   "kind": "tale",
   "id": "tale:drawings",
   "key": "drawings",
   "weight": 17,
-  "text": "{n} admired the ironwork at {p}"
+  "text": "{n} studied the vault at {p} and made a drawing of it"
  },
  {
   "kind": "tale",
   "id": "tale:crossings",
   "key": "crossings",
   "weight": 18,
-  "text": "It was foggy, and {n} was out in it"
+  "text": "{n} took {his} boat across the river in the fog, with a load of whiskey"
  },
  {
   "kind": "tale",
   "id": "tale:proofs",
   "key": "proofs",
   "weight": 18,
-  "text": "{n} hung something up to dry, and locked the door"
+  "text": "{n} printed another test banknote behind a locked door"
  },
  {
   "kind": "tale",
   "id": "tale:stories",
   "key": "stories",
   "weight": 14,
-  "text": "{n} told the one about the train"
+  "text": "{n} told the story of {his} old train robbery again"
  },
  {
   "kind": "tale",
   "id": "tale:next",
   "key": "next",
   "weight": 56,
-  "text": "Then {n} began to talk about something else. {w} / It was not long before {n} wanted the next thing. {w} / By then {n} had started saying: {w} / And that might have been all, but {n} could not sit still. {w}"
+  "text": "Then {n} decided on something new. {w} / Soon {n} had another plan. {w} / {n} told a friend what {he} wanted now. {w} / {n} soon wanted something else. {w}"
  },
  {
   "kind": "tale",
@@ -1591,154 +1591,154 @@
   "id": "tale:first_crime",
   "key": "first_crime",
   "weight": 85,
-  "text": "{n} had never taken a thing in {his} life. That morning {he} had {b} left, and {p} was right there"
+  "text": "{n} had never stolen anything before. {He} had {b} left, so {he} decided to rob {p}"
  },
  {
   "kind": "tale",
   "id": "tale:tempted",
   "key": "tempted",
   "weight": 45,
-  "text": "{n} stood in front of {p} for an hour, thinking about it, and went home"
+  "text": "{n} stood outside {p} for an hour and thought about robbing it, but went home"
  },
  {
   "kind": "tale",
   "id": "tale:stayed",
   "key": "stayed",
   "weight": 62,
-  "text": "{n} turned {a} down, and told {him2} why"
+  "text": "{a} asked {n} to help with a robbery. {n} refused"
  },
  {
   "kind": "tale",
   "id": "tale:work",
   "key": "work",
   "weight": 5,
-  "text": "{n} worked a week for {m}"
+  "text": "{n} worked for a week and earned {m}"
  },
  {
   "kind": "tale",
   "id": "tale:bought_gun",
   "key": "bought_gun",
   "weight": 45,
-  "text": "{n} bought a gun, and said it was for snakes"
+  "text": "{n} bought a gun and told the shopkeeper it was for snakes"
  },
  {
   "kind": "tale",
   "id": "tale:bought_tools",
   "key": "bought_tools",
   "weight": 30,
-  "text": "{n} bought a drill and two bits at {p}"
+  "text": "{n} bought a drill at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:bought_car",
   "key": "bought_car",
   "weight": 40,
-  "text": "{n} bought an old car for {m}, and it started"
+  "text": "{n} bought an old car for {m}"
  },
  {
   "kind": "tale",
   "id": "tale:bought_motor",
   "key": "bought_motor",
   "weight": 70,
-  "text": "{n} counted out {m} on the hood of a car at {p}"
+  "text": "{n} bought a new car at {p} and paid {m} in cash"
  },
  {
   "kind": "tale",
   "id": "tale:bought_truck",
   "key": "bought_truck",
   "weight": 60,
-  "text": "{n} bought a truck with plain sides"
+  "text": "{n} bought a truck to carry whiskey in"
  },
  {
   "kind": "tale",
   "id": "tale:bought_still",
   "key": "bought_still",
   "weight": 45,
-  "text": "{n} had a copper still delivered as a boiler"
+  "text": "{n} bought a whiskey still and told people that it was a boiler"
  },
  {
   "kind": "tale",
   "id": "tale:bought_ring",
   "key": "bought_ring",
   "weight": 60,
-  "text": "{n} bought a ring at {p}. The jeweller wrapped it twice"
+  "text": "{n} bought a wedding ring at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:bought_stall",
   "key": "bought_stall",
   "weight": 60,
-  "text": "{n} rented a stall at {p}"
+  "text": "{n} rented a market stall at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:bought_store",
   "key": "bought_store",
   "weight": 80,
-  "text": "{n} signed the lease at {p} and paid {m} down"
+  "text": "{n} rented a store of {his} own. {He} signed the lease at {p} and paid {m}"
  },
  {
   "kind": "tale",
   "id": "tale:stole_car",
   "key": "stole_car",
   "weight": 45,
-  "text": "{n} left {p} in a car that belonged to somebody else"
+  "text": "{n} stole a car at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:cased",
   "key": "cased",
   "weight": 20,
-  "text": "{n} had coffee across from {p} three days running, and counted the people going in / {n} bought string at {p}, one piece at a time, and looked at the ceiling / {n} learned when the lights go out at {p}"
+  "text": "{n} watched {p} for three days and counted the customers / {n} kept buying small things at {p}, so that {he} could look around / {n} found out what time {p} closes for the night"
  },
  {
   "kind": "tale",
   "id": "tale:partner",
   "key": "partner",
   "weight": 60,
-  "text": "{n} and {a} shook hands on it at {p}"
+  "text": "{n} and {a} met at {p} and agreed to work together"
  },
  {
   "kind": "tale",
   "id": "tale:refused",
   "key": "refused",
   "weight": 35,
-  "text": "{n} asked {a} to come in on something. {a} said no"
+  "text": "{n} asked {a} to help with a robbery, but {a} refused"
  },
  {
   "kind": "tale",
   "id": "tale:lift",
   "key": "lift",
   "weight": 12,
-  "text": "{n} had a good week at {p}: {m}"
+  "text": "{n} picked pockets at {p} and made {m} in a week"
  },
  {
   "kind": "tale",
   "id": "tale:con",
   "key": "con",
   "weight": 24,
-  "text": "{n} sold a gentleman at {p} something that does not exist, for {m} / {n} let a gentleman at {p} be clever for an hour. It cost him {m}"
+  "text": "{n} cheated a man at {p} out of {m} / {n} sold a man at {p} shares in an oil well that does not exist, for {m}"
  },
  {
   "kind": "tale",
   "id": "tale:strip",
   "key": "strip",
   "weight": 24,
-  "text": "{n} moved a car through {p} before breakfast: {m} / Somebody's Ford went into {p} whole and came out in boxes. {n} made {m}"
+  "text": "{n} sold a stolen car at {p} for {m} / {n} took a stolen Ford apart at {p} and sold the parts for {m}"
  },
  {
   "kind": "tale",
   "id": "tale:hijack",
   "key": "hijack",
   "weight": 65,
-  "text": "{n} stopped a truck of {a}'s on the road by {p}, and drove it away: {m}"
+  "text": "{n} stopped {a}'s whiskey truck near {p} and stole it. The load was worth {m}"
  },
  {
   "kind": "tale",
   "id": "tale:hijacked",
   "key": "hijacked",
   "weight": 65,
-  "text": "{n} lost a truck and its load near {p}. It cost {him} {m}"
+  "text": "Somebody stole {n}'s truck near {p}, with all the whiskey in it. {n} lost {m}"
  },
  {
   "kind": "tale",
@@ -1752,21 +1752,21 @@
   "id": "tale:rob_store_with",
   "key": "rob_store_with",
   "weight": 58,
-  "text": "{n} and {a} robbed {p} of {m} / {n} went into {p} with {a}, and they came out {m} to the good"
+  "text": "{n} and {a} robbed {p} of {m} / {n} and {a} held up {p} together and got away with {m}"
  },
  {
   "kind": "tale",
   "id": "tale:burgled",
   "key": "burgled",
   "weight": 45,
-  "text": "{n} was in and out of {p} by night: {m}"
+  "text": "{n} broke into {p} at night and stole {m}"
  },
  {
   "kind": "tale",
   "id": "tale:safe",
   "key": "safe",
   "weight": 66,
-  "text": "{n} opened the safe at {p} without waking the cat: {m}"
+  "text": "{n} opened the safe at {p} at night and stole {m}"
  },
  {
   "kind": "tale",
@@ -1780,63 +1780,63 @@
   "id": "tale:bank_player",
   "key": "bank_player",
   "weight": 90,
-  "text": "{n} was in on {p} with {a}. {His} share was {m}"
+  "text": "{n} helped {a} to rob {p}. {His} share was {m}"
  },
  {
   "kind": "tale",
   "id": "tale:beaten",
   "key": "beaten",
   "weight": 55,
-  "text": "{n} had {p} all worked out. {a} had been there first"
+  "text": "{n} had planned to rob {p}, but {a} robbed it first"
  },
  {
   "kind": "tale",
   "id": "tale:beaten_unknown",
   "key": "beaten_unknown",
   "weight": 45,
-  "text": "{n} had {p} all worked out. Somebody had been there the day before"
+  "text": "{n} had planned to rob {p}, but somebody else had robbed it the day before"
  },
  {
   "kind": "tale",
   "id": "tale:called_off",
   "key": "called_off",
   "weight": 19,
-  "text": "{n} went past {p} twice. Too many hats inside. Not today"
+  "text": "{n} went to rob {p}, but there were too many people inside"
  },
  {
   "kind": "tale",
   "id": "tale:empty",
   "key": "empty",
   "weight": 30,
-  "text": "{n} got into {p}, and there was nothing there but receipts"
+  "text": "{n} broke into {p}, but there was no money there"
  },
  {
   "kind": "tale",
   "id": "tale:slipped",
   "key": "slipped",
   "weight": 45,
-  "text": "It went wrong at {p}. {n} got out by the back with nothing"
+  "text": "{n} tried to rob {p}, but it went wrong and {he} ran away with nothing"
  },
  {
   "kind": "tale",
   "id": "tale:seen",
   "key": "seen",
   "weight": 40,
-  "text": "Somebody at {p} gave a good description of {n}"
+  "text": "A witness at {p} gave the police a good description of {n}"
  },
  {
   "kind": "tale",
   "id": "tale:hurt",
   "key": "hurt",
   "weight": 55,
-  "text": "{n} was shot in the shoulder at {p}, and told the doctor it was a fence"
+  "text": "{n} was shot in the shoulder at {p}. {He} told the doctor that it was an accident"
  },
  {
   "kind": "tale",
   "id": "tale:bystander",
   "key": "bystander",
   "weight": 82,
-  "text": "A man died at {p}: {a}, who had only come in to pay. {n} has not said his name aloud"
+  "text": "{a}, a customer, was killed when {n} robbed {p}"
  },
  {
   "kind": "tale",
@@ -1850,182 +1850,182 @@
   "id": "tale:arrested",
   "key": "arrested",
   "weight": 78,
-  "text": "{n} was arrested at {p}: {m2} days / They were waiting for {n} at {p}. {m2} days"
+  "text": "{n} was arrested at {p} and got {m2} days in jail / The police were waiting for {n} at {p}. {He} got {m2} days in jail"
  },
  {
   "kind": "tale",
   "id": "tale:arrested_long",
   "key": "arrested_long",
   "weight": 86,
-  "text": "{n} was arrested at {p}, and will not be out this year"
+  "text": "{n} was arrested at {p} and will be in prison for a long time"
  },
  {
   "kind": "tale",
   "id": "tale:talked",
   "key": "talked",
   "weight": 60,
-  "text": "{a} talked, in jail. {n} heard it from the grocer"
+  "text": "{a} was arrested and told the police about {n}"
  },
  {
   "kind": "tale",
   "id": "tale:talked_self",
   "key": "talked_self",
   "weight": 50,
-  "text": "{n} gave them {a}'s name, for a softer bed"
+  "text": "{n} told the police about {a}, to get out of jail sooner"
  },
  {
   "kind": "tale",
   "id": "tale:released",
   "key": "released",
   "weight": 62,
-  "text": "{n} walked out of jail with {m} and the same shoes / {n} got out. Nobody had come to meet {him}. {m} in the envelope"
+  "text": "{n} was let out of jail with {m} / {n} was let out of jail. Nobody came to meet {him}. {He} had {m}"
  },
  {
   "kind": "tale",
   "id": "tale:reformed",
   "key": "reformed",
   "weight": 72,
-  "text": "{n} said that was enough, and nobody believed {him} / {n} looked at the road both ways, and went to ask for work"
+  "text": "{n} gave up crime, but nobody believed {him} / {n} gave up crime and went to look for honest work"
  },
  {
   "kind": "tale",
   "id": "tale:split",
   "key": "split",
   "weight": 58,
-  "text": "{n} and {a} fell out over the shares at {p}"
+  "text": "{n} and {a} quarrelled about the money from {p}"
  },
  {
   "kind": "tale",
   "id": "tale:cheated",
   "key": "cheated",
   "weight": 60,
-  "text": "{a} said it was {m}. {n} read in the paper that it was twice that"
+  "text": "{a} told {n} that they had stolen {m}. Then {n} read in the paper that it was twice as much"
  },
  {
   "kind": "tale",
   "id": "tale:left_crew",
   "key": "left_crew",
   "weight": 52,
-  "text": "{n} told {a} that {he} was done"
+  "text": "{n} told {a} that {he} would not work with {him2} any more"
  },
  {
   "kind": "tale",
   "id": "tale:spree",
   "key": "spree",
   "weight": 38,
-  "text": "{n} bought drinks for everybody at {p}. They all saw the roll"
+  "text": "{n} bought drinks for everybody at {p}, and they all saw how much money {he} had"
  },
  {
   "kind": "tale",
   "id": "tale:suit",
   "key": "suit",
   "weight": 28,
-  "text": "{n} bought a suit, and stood differently"
+  "text": "{n} bought an expensive new suit"
  },
  {
   "kind": "tale",
   "id": "tale:heat",
   "key": "heat",
   "weight": 30,
-  "text": "The law was asking for {n} by name"
+  "text": "The police were looking for {n} by name"
  },
  {
   "kind": "tale",
   "id": "tale:blamed",
   "key": "blamed",
   "weight": 64,
-  "text": "They blamed {n} for {p}. {He} had been asleep"
+  "text": "The police thought {n} had robbed {p}, but {he} had been at home in bed"
  },
  {
   "kind": "tale",
   "id": "tale:blamed_you",
   "key": "blamed_you",
   "weight": 66,
-  "text": "{n} robbed {p}, and the paper put {a}'s name on it"
+  "text": "{n} robbed {p}, but the newspaper said it was {a}"
  },
  {
   "kind": "tale",
   "id": "tale:credit",
   "key": "credit",
   "weight": 60,
-  "text": "{a} robbed {p}. The police came to see {n} about it"
+  "text": "{a} robbed {p}, but the police suspected {n}"
  },
  {
   "kind": "tale",
   "id": "tale:hid",
   "key": "hid",
   "weight": 20,
-  "text": "{n} kept indoors, and told the neighbours it was a cold"
+  "text": "{n} stayed indoors to hide from the police and told the neighbours {he} was ill"
  },
  {
   "kind": "tale",
   "id": "tale:moved",
   "key": "moved",
   "weight": 30,
-  "text": "{n} left town for a while"
+  "text": "{n} left town for a while to hide from the police"
  },
  {
   "kind": "tale",
   "id": "tale:moved_on",
   "key": "moved_on",
   "weight": 66,
-  "text": "{n} had buried enough luck here, and took a room in {p}"
+  "text": "Too much had gone wrong for {n} here, so {he} moved to {p}"
  },
  {
   "kind": "tale",
   "id": "tale:hired",
   "key": "hired",
   "weight": 26,
-  "text": "{n} took on {a}"
+  "text": "{n} hired {a}"
  },
  {
   "kind": "tale",
   "id": "tale:customer",
   "key": "customer",
   "weight": 22,
-  "text": "{p} buys from {n} now"
+  "text": "{p} now buys its whiskey from {n}"
  },
  {
   "kind": "tale",
   "id": "tale:envelope",
   "key": "envelope",
   "weight": 24,
-  "text": "{n} found nothing at {p}. It cost them {m}"
+  "text": "{n} found illegal whiskey at {p} and took {m} to keep quiet about it"
  },
  {
   "kind": "tale",
   "id": "tale:ink",
   "key": "ink",
   "weight": 50,
-  "text": "{n} wrote to the newspaper, and signed it"
+  "text": "{n} wrote to the newspaper about {his} crimes and signed the letter"
  },
  {
   "kind": "tale",
   "id": "tale:ink_print",
   "key": "ink_print",
   "weight": 64,
-  "text": "They printed the letter from {n}. One word was cut"
+  "text": "The newspaper printed {n}'s letter"
  },
  {
   "kind": "tale",
   "id": "tale:borrowed",
   "key": "borrowed",
   "weight": 28,
-  "text": "{n} borrowed {m} from {a}, till Friday week / {a} lent {n} {m} without being asked twice"
+  "text": "{n} borrowed {m} from {a} and promised to pay it back in ten days / {a} lent {n} {m}"
  },
  {
   "kind": "tale",
   "id": "tale:repaid",
   "key": "repaid",
   "weight": 34,
-  "text": "{n} paid {a} back. All of it, and a cigar / {n} put {m} on {a}'s table and would not sit down"
+  "text": "{n} paid {a} back all the money {he} owed / {n} went to {a}'s house and paid back the {m}"
  },
  {
   "kind": "tale",
   "id": "tale:unpaid",
   "key": "unpaid",
   "weight": 44,
-  "text": "{n} never paid {a} back, and started crossing the street"
+  "text": "{n} never paid {a} back and began to avoid {him2}"
  },
  {
   "kind": "tale",
@@ -2039,49 +2039,49 @@
   "id": "tale:jilted",
   "key": "jilted",
   "weight": 64,
-  "text": "{a} told {n}, kindly, that it was somebody else"
+  "text": "{a} told {n} that {he2} loved somebody else"
  },
  {
   "kind": "tale",
   "id": "tale:engaged",
   "key": "engaged",
   "weight": 88,
-  "text": "{n} asked {a}. {a} said yes before the end of the sentence"
+  "text": "{n} asked {a} to marry {him}, and {a} said yes"
  },
  {
   "kind": "tale",
   "id": "tale:married",
   "key": "married",
   "weight": 84,
-  "text": "{n} and {a} were married at {p}. It rained, and they said that was lucky"
+  "text": "{n} and {a} were married at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:love_jailed",
   "key": "love_jailed",
   "weight": 66,
-  "text": "{a} was arrested. {n} had not known. Then {he} had"
+  "text": "{a} was arrested. {n} had not known that {he2} was a criminal"
  },
  {
   "kind": "tale",
   "id": "tale:singer",
   "key": "singer",
   "weight": 20,
-  "text": "{n} talked {a} into singing"
+  "text": "{n} talked {a} into joining the choir"
  },
  {
   "kind": "tale",
   "id": "tale:votes",
   "key": "votes",
   "weight": 15,
-  "text": "{n} shook hands at {p} until they stopped looking surprised"
+  "text": "{n} shook hands with the people at {p} and asked for their votes"
  },
  {
   "kind": "tale",
   "id": "tale:supper",
   "key": "supper",
   "weight": 16,
-  "text": "{n} gave a supper at {p}. They came for the beans, and some of them stayed for the talk"
+  "text": "{n} gave a free supper at {p} and asked everybody there to vote for {him}"
  },
  {
   "kind": "tale",
@@ -2095,140 +2095,140 @@
   "id": "tale:defeated",
   "key": "defeated",
   "weight": 80,
-  "text": "{a} won the seat. {n} lost it by {m2} votes"
+  "text": "{a} won the seat on the county board. {n} lost by {m2} votes"
  },
  {
   "kind": "tale",
   "id": "tale:clue",
   "key": "clue",
   "weight": 46,
-  "text": "{a} told {n} something about that night, and asked not to be thanked"
+  "text": "{a} told {n} something new about the night of the murder"
  },
  {
   "kind": "tale",
   "id": "tale:wrong_man",
   "key": "wrong_man",
   "weight": 88,
-  "text": "{n} told the police it was {a}. It was not {a}"
+  "text": "{n} told the police that {a} was the murderer, but {n} was wrong"
  },
  {
   "kind": "tale",
   "id": "tale:right_man",
   "key": "right_man",
   "weight": 90,
-  "text": "{n} told the police it was {a}. They found the watch"
+  "text": "{n} told the police that {a} was the murderer. They found the dead man's watch in {a}'s room"
  },
  {
   "kind": "tale",
   "id": "tale:faced",
   "key": "faced",
   "weight": 78,
-  "text": "{n} sat down across from {a} and said {his} brother's name"
+  "text": "{n} went to {a} and accused {him2} of killing {his} brother"
  },
  {
   "kind": "tale",
   "id": "tale:shot_man",
   "key": "shot_man",
   "weight": 95,
-  "text": "{n} shot {a} on the steps of {p}, and waited there for the sheriff"
+  "text": "{n} shot {a} at {p} and waited there for the sheriff"
  },
  {
   "kind": "tale",
   "id": "tale:watchman",
   "key": "watchman",
   "weight": 20,
-  "text": "{a} said {he2} would walk with {n}"
+  "text": "{a} agreed to join {n}'s neighbourhood watch"
  },
  {
   "kind": "tale",
   "id": "tale:patrol",
   "key": "patrol",
   "weight": 14,
-  "text": "{n} walked the street with a lantern"
+  "text": "{n} walked round the neighbourhood at night with a lantern"
  },
  {
   "kind": "tale",
   "id": "tale:caught_him",
   "key": "caught_him",
   "weight": 74,
-  "text": "{n} and the lantern met {a} coming out of {p} by the wrong door"
+  "text": "{n} was on night watch and caught {a} breaking into {p}"
  },
  {
   "kind": "tale",
   "id": "tale:watch_ends",
   "key": "watch_ends",
   "weight": 40,
-  "text": "Nothing had happened for a month, and {n} put the lantern away"
+  "text": "There had been no crime for a month, so {n} stopped the night watch"
  },
  {
   "kind": "tale",
   "id": "tale:column",
   "key": "column",
   "weight": 34,
-  "text": "{n} had a piece in the paper about {p}"
+  "text": "The newspaper printed {n}'s article about {p}"
  },
  {
   "kind": "tale",
   "id": "tale:column_named",
   "key": "column_named",
   "weight": 56,
-  "text": "{n} wrote what everybody knew about {p}, and put {a}'s name in it"
+  "text": "{n} wrote in the newspaper that {a} was guilty of the crime at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:lesson",
   "key": "lesson",
   "weight": 10,
-  "text": "{n} did another hour of shorthand"
+  "text": "{n} practised shorthand for an hour"
  },
  {
   "kind": "tale",
   "id": "tale:fed",
   "key": "fed",
   "weight": 12,
-  "text": "{n} took a plate next door"
+  "text": "{n} took a plate of food to a neighbour"
  },
  {
   "kind": "tale",
   "id": "tale:kindness",
   "key": "kindness",
   "weight": 68,
-  "text": "{a} gave {n} {m} and did not wait to be thanked"
+  "text": "{a} gave {n} {m} as a present"
  },
  {
   "kind": "tale",
   "id": "tale:turned",
   "key": "turned",
   "weight": 76,
-  "text": "Because of that, {n} put the gun in the river"
+  "text": "After that, {n} threw {his} gun in the river and looked for honest work"
  },
  {
   "kind": "tale",
   "id": "tale:friend_player",
   "key": "friend_player",
   "weight": 58,
-  "text": "{n} told {a} something for nothing"
+  "text": "{n} gave {a} some useful information and asked for nothing"
  },
  {
   "kind": "tale",
   "id": "tale:stood_up",
   "key": "stood_up",
   "weight": 56,
-  "text": "{n} waited outside {p} for {a}, in a clean shirt"
+  "text": "{n} waited at {p} for {a}, who had promised to help, but {a} never came"
  },
  {
   "kind": "tale",
   "id": "tale:proposal",
   "key": "proposal",
   "weight": 60,
-  "text": "{n} asked {a} to come in on a job"
+  "text": "{n} asked {a} to help with a robbery"
  },
  {
   "kind": "tale",
   "id": "tale:player_tip",
   "key": "player_tip",
   "weight": 52,
-  "text": "{a} told {n} about {p}"
+  "text": "{a} told {n} that there was money to steal at {p}"
  },
  {
   "kind": "tale",
@@ -2242,42 +2242,42 @@
   "id": "tale:robbed_self",
   "key": "robbed_self",
   "weight": 62,
-  "text": "{n} was held up by {a} and lost {m}"
+  "text": "{a} robbed {n} of {m}"
  },
  {
   "kind": "tale",
   "id": "tale:held_up",
   "key": "held_up",
   "weight": 66,
-  "text": "{n} waited for {a} in the dark, and came away with {m}"
+  "text": "{n} waited for {a} in the dark and robbed {him2} of {m}"
  },
  {
   "kind": "tale",
   "id": "tale:held_up_bad",
   "key": "held_up_bad",
   "weight": 60,
-  "text": "{n} waited for {a} in the dark. That was a mistake"
+  "text": "{n} tried to rob {a} in the dark, but {a} fought back"
  },
  {
   "kind": "tale",
   "id": "tale:beat",
   "key": "beat",
   "weight": 48,
-  "text": "{n} hit {a} in front of {p}"
+  "text": "{n} beat up {a} at {p}"
  },
  {
   "kind": "tale",
   "id": "tale:beaten_up",
   "key": "beaten_up",
   "weight": 46,
-  "text": "{a} was waiting for {n}"
+  "text": "{a} beat up {n}"
  },
  {
   "kind": "tale",
   "id": "tale:peace",
   "key": "peace",
   "weight": 56,
-  "text": "{n} and {a} had it out over a bottle, and it was only money"
+  "text": "{n} and {a} talked about their quarrel and made peace"
  },
  {
   "kind": "tale",
@@ -2291,1264 +2291,1264 @@
   "id": "tale:sold_by",
   "key": "sold_by",
   "weight": 64,
-  "text": "Somebody told the police where to find {n}"
+  "text": "{a} told the police where to find {n}"
  },
  {
   "kind": "tale",
   "id": "tale:warned",
   "key": "warned",
   "weight": 58,
-  "text": "{n} told {a} not to sleep at home"
+  "text": "{n} warned {a} that somebody was looking for {him2}"
  },
  {
   "kind": "tale",
   "id": "tale:warned_by",
   "key": "warned_by",
   "weight": 56,
-  "text": "{a} told {n} not to sleep at home, and was right"
+  "text": "{a} warned {n} that somebody was looking for {him}, so {n} did not sleep at home"
  },
  {
   "kind": "tale",
   "id": "tale:friend_dead",
   "key": "friend_dead",
   "weight": 62,
-  "text": "{a} is dead. {n} went to the funeral and stood at the back"
+  "text": "{a} died, and {n} went to the funeral"
  },
  {
   "kind": "tale",
   "id": "tale:arrived",
   "key": "arrived",
   "weight": 60,
-  "text": "{n} got off the train / {n} came in on a coal truck, and stayed"
+  "text": "{n} arrived in town by train / {n} came to town on a coal truck and stayed"
  },
  {
   "kind": "tale",
   "id": "tale:west",
   "key": "west",
   "weight": 92,
-  "text": "{n} sold what would not fit and drove west with {m}"
+  "text": "{n} sold the furniture and drove to California with {m}"
  },
  {
   "kind": "tale",
   "id": "tale:retired",
   "key": "retired",
   "weight": 90,
-  "text": "{n} did one last thing for {m}, and never did another"
+  "text": "{n} did one last job for {m} and then gave up crime"
  },
  {
   "kind": "tale",
   "id": "tale:stall_robbed",
   "key": "stall_robbed",
   "weight": 50,
-  "text": "Somebody robbed the store. {n} opened again on the Monday"
+  "text": "Somebody robbed {n}'s store, but {he} opened again on Monday"
  },
  {
   "kind": "tale",
   "id": "tale:bought_land",
   "key": "bought_land",
   "weight": 85,
-  "text": "{n} paid {m} at {p} for forty acres, and walked out to look at the gate"
+  "text": "{n} went to {p} and bought forty acres of land for {m}"
  },
  {
   "kind": "tale",
   "id": "tale:sent",
   "key": "sent",
   "weight": 18,
-  "text": "{n} sent a money order home from {p}"
+  "text": "{n} sent some money home from {p}"
  },
  {
   "kind": "tale",
   "id": "tale:trained",
   "key": "trained",
   "weight": 16,
-  "text": "{n} was at {p} before light, with a mare on a rope"
+  "text": "{n} was at {p} before dawn, training {his} mare"
  },
  {
   "kind": "tale",
   "id": "tale:race",
   "key": "race",
   "weight": 74,
-  "text": "{n}'s mare came in first at {p}, and it was worth {m}"
+  "text": "{n}'s mare won the race at {p}. The prize was {m}"
  },
  {
   "kind": "tale",
   "id": "tale:race_lost",
   "key": "race_lost",
   "weight": 34,
-  "text": "{n}'s mare came in fourth. {He} said she was thinking"
+  "text": "{n}'s mare came fourth in the race"
  },
  {
   "kind": "tale",
   "id": "tale:rehearsed",
   "key": "rehearsed",
   "weight": 14,
-  "text": "{n} danced until {p} put the chairs up"
+  "text": "{n} practised dancing at {p} until it closed"
  },
  {
   "kind": "tale",
   "id": "tale:marathon",
   "key": "marathon",
   "weight": 80,
-  "text": "{n} was one of two people still standing at {p}. {m}, and a cup"
+  "text": "{n} and {his} partner won the dance marathon at {p}. The prize was {m} and a silver cup"
  },
  {
   "kind": "tale",
   "id": "tale:marathon_lost",
   "key": "marathon_lost",
   "weight": 44,
-  "text": "{n} fell asleep standing up at {p}, in the twenty-sixth hour"
+  "text": "{n} fell asleep in the twenty-sixth hour of the dance marathon at {p} and lost"
  },
  {
   "kind": "tale",
   "id": "tale:took_over",
   "key": "took_over",
   "weight": 72,
-  "text": "{n} took over what {a} had left behind. The customers did not ask"
+  "text": "{n} took over {a}'s customers"
  },
  {
   "kind": "tale",
   "id": "tale:took_shop",
   "key": "took_shop",
   "weight": 76,
-  "text": "{n} has the keys to {a}'s shop now, and kept the bell"
+  "text": "{n} bought the store that {a} used to own"
  },
  {
   "kind": "tale",
   "id": "tale:first_day",
   "key": "first_day",
   "weight": 40,
-  "text": "{n} did a day's honest work"
+  "text": "{n} did a day of honest work"
  },
  {
   "kind": "tale",
   "id": "tale:relapsed",
   "key": "relapsed",
   "weight": 78,
-  "text": "{n} had been straight for {m2} days"
+  "text": "{n} had been honest for {m2} days, and then stole again"
  },
  {
   "kind": "talk",
   "id": "say:pick_pockets",
   "lines": [
-   "Station's good on Fridays. They all look up at the clock.",
-   "A crowd is a crop, friend. You only take what falls."
+   "I pick pockets at the station on Fridays, because that's when it's crowded.",
+   "I'm looking for people who carry their wallets in their back pockets."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:pick_pockets",
   "lines": [
-   "Waiting on my cousin. He's always late.",
-   "Me? I like trains."
+   "I'm waiting for my cousin's train.",
+   "I just like watching the trains."
   ]
  },
  {
   "kind": "talk",
   "id": "say:look_over_bank",
   "lines": [
-   "Two tellers, one guard, and the guard has bad feet. He sits down at ten past.",
-   "I've drunk eleven cups of coffee looking at that door."
+   "I'm planning to rob that bank. There are two tellers and one guard.",
+   "I've been watching the bank for days. The guard sits down at ten past two."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:look_over_bank",
   "lines": [
-   "Thinking of opening an account. Thinking hard.",
-   "Nice building. I like the columns."
+   "I'm thinking of opening an account at this bank.",
+   "I was only looking at the building. It's a handsome one."
   ]
  },
  {
   "kind": "talk",
   "id": "say:look_over",
   "lines": [
-   "Old fellow locks up alone at six. It ain't right, the way they leave him.",
-   "I buy one thing a day in there. Today it was string."
+   "I'm going to rob that store. The owner locks up alone at six.",
+   "I buy one small thing in there every day, so I can see where he keeps the money."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:look_over",
   "lines": [
-   "Just looking. Looking's free, isn't it?",
-   "I need string."
+   "I'm only looking around the store.",
+   "I came to buy some string."
   ]
  },
  {
   "kind": "talk",
   "id": "say:look_over_safe",
   "lines": [
-   "Box is older than the building. You could open it with a kind word.",
-   "They wind the clock, and then they set the lock. Same order every night."
+   "There's an old safe in that building, and I think I can open it.",
+   "I'm finding out what time they lock the safe at night."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:look_over_safe",
   "lines": [
-   "I repair clocks. Theirs is four minutes slow."
+   "I repair clocks. They've asked me to look at theirs."
   ]
  },
  {
   "kind": "talk",
   "id": "say:stick_up",
   "lines": [
-   "Tonight. In and out before the kettle boils.",
-   "I count to sixty. Whatever's not in the bag by sixty can stay there."
+   "I'm going to hold up a store tonight.",
+   "I'll be in and out of that store in one minute."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:stick_up",
   "lines": [
-   "Me, I'm going home."
+   "I'm on my way home."
   ]
  },
  {
   "kind": "talk",
   "id": "say:hold_up",
   "lines": [
-   "Tonight. And they'll spell the name right, I'm going to tell it them twice."
+   "I'm robbing a store tonight, and I'll tell them my name so that it's in the papers."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:hold_up",
   "lines": [
-   "Got a date."
+   "I have a date tonight."
   ]
  },
  {
   "kind": "talk",
   "id": "say:rob_bank",
   "lines": [
-   "Day after tomorrow you'll read about it. If you read it was us, you never met me.",
-   "You go in like you own it. That's all it is. The rest is walking out."
+   "We're going to rob a bank in a day or two. Don't tell anybody.",
+   "Going into the bank is easy. It's getting away that worries me."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:rob_bank",
   "lines": [
-   "Banking business."
+   "I have some business at the bank."
   ]
  },
  {
   "kind": "talk",
   "id": "say:take_a_bank",
   "lines": [
-   "One bank. I've ironed the shirt."
+   "I'm going to rob one bank, and then I'll never steal again."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:take_a_bank",
   "lines": [
-   "Banking business."
+   "I have some business at the bank."
   ]
  },
  {
   "kind": "talk",
   "id": "say:crack_safe",
   "lines": [
-   "Four turns left, three right, and then you listen. It's like church."
+   "I'm opening a safe tonight. I can hear the lock click when I turn it slowly."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:crack_safe",
   "lines": [
-   "Working late. A clock, over at the hotel."
+   "I'm working late. The hotel wants me to repair a clock."
   ]
  },
  {
   "kind": "talk",
   "id": "say:open_a_safe",
   "lines": [
-   "Four turns left, three right, and then you listen. It's like church."
+   "I'm opening a safe tonight. I can hear the lock click when I turn it slowly."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:open_a_safe",
   "lines": [
-   "Working late. A clock, over at the hotel."
+   "I'm working late. The hotel wants me to repair a clock."
   ]
  },
  {
   "kind": "talk",
   "id": "say:burgle",
   "lines": [
-   "Back window. The catch has been broken since Easter and nobody's told him."
+   "I'm going to break in through the back window. The lock on it's broken."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:burgle",
   "lines": [
-   "Couldn't sleep."
+   "I couldn't sleep, so I'm taking a walk."
   ]
  },
  {
   "kind": "talk",
   "id": "say:steal_car",
   "lines": [
-   "He leaves the key in it. He wants me to have it, deep down."
+   "I'm going to steal that car. The owner always leaves the key in it."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:steal_car",
   "lines": [
-   "Is this yours? No? Mine neither."
+   "I was only admiring this car. Is it yours?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:strip_car",
   "lines": [
-   "Ninety minutes and it's a different car. I ought to charge for the improvement."
+   "I steal cars and take them apart. I can sell the parts for more than the car."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:strip_car",
   "lines": [
-   "Carburettor trouble."
+   "I'm repairing the carburetor."
   ]
  },
  {
   "kind": "talk",
   "id": "say:take_car",
   "lines": [
-   "He leaves the key in it. He wants me to have it, deep down."
+   "I'm going to steal that car. The owner always leaves the key in it."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:take_car",
   "lines": [
-   "Waiting for the picture to let out."
+   "I'm waiting for a friend to come out of the movie."
   ]
  },
  {
   "kind": "talk",
   "id": "say:run_corn",
   "lines": [
-   "Forty gallons under the potatoes. If I brake, I smell like Saturday."
+   "I have forty gallons of whiskey in my car, hidden under some potatoes."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:run_corn",
   "lines": [
-   "Potatoes."
+   "I'm delivering potatoes."
   ]
  },
  {
   "kind": "talk",
   "id": "say:sell_corn",
   "lines": [
-   "Dry county. Driest county you ever poured a drink in."
+   "I sell whiskey. It's against the law here, so people pay well for it."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:sell_corn",
   "lines": [
-   "Soda water, for the hotel."
+   "I'm delivering soda water to the hotel."
   ]
  },
  {
   "kind": "talk",
   "id": "say:find_customer",
   "lines": [
-   "I'm calling on him Thursday. First case free. After that he can't go back to the other stuff."
+   "I'm looking for another bar to buy my whiskey. The first case is free."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:find_customer",
   "lines": [
-   "Soda water. I'm in soda water."
+   "I sell soda water."
   ]
  },
  {
   "kind": "talk",
   "id": "say:hijack",
   "lines": [
-   "Somebody's truck comes over that bridge on Tuesdays. Somebody's a creature of habit."
+   "A truck full of whiskey crosses that bridge every Tuesday. We're going to steal it."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:hijack",
   "lines": [
-   "Taking the air."
+   "I'm out for some fresh air."
   ]
  },
  {
   "kind": "talk",
   "id": "say:con_game",
   "lines": [
-   "He's got sixty dollars and a sick conscience. I'm going to relieve him of both."
+   "I'm going to sell that man shares in an oil well. There isn't any oil well."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:con_game",
   "lines": [
-   "Sir, do you know anything about oil?"
+   "Excuse me, sir. Would you like to invest in oil?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:find_partner",
   "lines": [
-   "I need one more. Somebody who can sit still."
+   "I need another person for a robbery. It has to be somebody who stays calm."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:find_partner",
   "lines": [
-   "Just being sociable."
+   "I'm only talking to people."
   ]
  },
  {
   "kind": "talk",
   "id": "say:lie_low",
   "lines": [
-   "I've got a cold. That's what I tell them. Knock twice, then once."
+   "The police are looking for me, so I'm staying indoors for a few days."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:lie_low",
   "lines": [
-   "I'm not well. Go away."
+   "I'm ill. Please go away."
   ]
  },
  {
   "kind": "talk",
   "id": "say:out_of_town",
   "lines": [
-   "Two days somewhere nobody knows my hat."
+   "The police know my face here, so I'm leaving town for a few days."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:out_of_town",
   "lines": [
-   "Visiting my aunt."
+   "I'm going to visit my aunt."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_gun",
   "lines": [
-   "It's for snakes. That's what you say. He knows, he's got a ledger full of snakes."
+   "I'm buying a gun. If the shopkeeper asks, I'll say it's for snakes."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_car",
   "lines": [
-   "Forty-one, forty-two... don't talk to me. Forty-three.",
-   "That one there. I know what it does to the gallon. I know what it did to its last owner."
+   "I've saved up enough money to buy a new car. I'm counting it one last time.",
+   "I'm going to buy that one. I've asked how much gas it uses."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:buy_car",
   "lines": [
-   "Only looking."
+   "I'm only looking at the cars."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_old_car",
   "lines": [
-   "It runs. It leans, but it runs."
+   "I'm buying an old car. It isn't pretty, but it runs."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_tools",
   "lines": [
-   "Two bits and a brace. I've got a cupboard that won't open."
+   "I'm buying a drill, so that I can open a safe."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_truck",
   "lines": [
-   "It wants to be plain. The plainer the better. Has it got a plainer one?"
+   "I need a plain truck that nobody will remember."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_still",
   "lines": [
-   "It's a boiler. Write boiler."
+   "I'm buying a whiskey still. If anybody asks, it's a boiler."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_ring",
   "lines": [
-   "Is that too small? It isn't for how it looks. It's for how she looks at it."
+   "I'm going to buy a wedding ring. I hope it's the right size."
   ]
  },
  {
   "kind": "talk",
   "id": "say:sign_lease",
   "lines": [
-   "Nineteen feet of front. I've paced it. Come here, I'll show you where the bell goes."
+   "I'm going to sign the lease for my own store today."
   ]
  },
  {
   "kind": "talk",
   "id": "say:rent_stall",
   "lines": [
-   "Third from the pump. People stop at a pump."
+   "I'm renting a market stall next to the water pump, because everybody stops there."
   ]
  },
  {
   "kind": "talk",
   "id": "say:work",
   "lines": [
-   "Nine hours, two dollars. Another hundred and I start for myself.",
-   "It's a day's work. I used to complain about it, when there was some."
+   "I work nine hours a day for two dollars. I'm saving to start my own business.",
+   "I'm at work. I'm lucky to have a job at all."
   ]
  },
  {
   "kind": "talk",
   "id": "say:odd_jobs",
   "lines": [
-   "They pick ten men at the gate. You want to stand near the front and look healthy."
+   "They hire ten men at the gate every morning. I hope they pick me today."
   ]
  },
  {
   "kind": "talk",
   "id": "say:soup_line",
   "lines": [
-   "I tell the children I ate at work."
+   "I'm waiting for free soup. I give my own food to the children."
   ]
  },
  {
   "kind": "talk",
   "id": "say:borrow",
   "lines": [
-   "I have to ask a man for something. I have been round the block twice."
+   "I need to ask somebody for a loan, and I'm ashamed to do it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:dice",
   "lines": [
-   "I've worked it out. It's my night."
+   "I'm going to play dice. I think I'll win tonight."
   ]
  },
  {
   "kind": "talk",
   "id": "say:envelope",
   "lines": [
-   "I'm collecting for the policemen's ball. It's a very small ball."
+   "That bar sells whiskey, so the owner pays me to keep quiet about it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:take_envelope",
   "lines": [
-   "I'm collecting for the policemen's ball. It's a very small ball."
+   "That bar sells whiskey, so the owner pays me to keep quiet about it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:trade_goods",
   "lines": [
-   "Somebody brought me a silver tea set. I didn't ask. He didn't say. We had tea."
+   "I buy and sell stolen goods. Somebody just brought me a silver tea set."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:trade_goods",
   "lines": [
-   "Second-hand. Everything's second-hand, friend, even the news."
+   "I sell second-hand goods."
   ]
  },
  {
   "kind": "talk",
   "id": "say:hire_runner",
   "lines": [
-   "I want somebody who can count, with a slow walk and an honest hat."
+   "I run a numbers lottery, and I need somebody honest to collect the bets."
   ]
  },
  {
   "kind": "talk",
   "id": "say:take_bets",
   "lines": [
-   "Four hundred numbers, and I haven't written one down."
+   "I collect bets for the numbers lottery. I never write them down, in case I'm arrested."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:take_bets",
   "lines": [
-   "Collecting for the burial club."
+   "I'm collecting money for the burial club."
   ]
  },
  {
   "kind": "talk",
   "id": "say:collect_slips",
   "lines": [
-   "Four hundred numbers, and I haven't written one down."
+   "I collect bets for the numbers lottery. I never write them down, in case I'm arrested."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:collect_slips",
   "lines": [
-   "Collecting for the burial club."
+   "I'm collecting money for the burial club."
   ]
  },
  {
   "kind": "talk",
   "id": "say:write_to_paper",
   "lines": [
-   "How do you spell \"desperado\"? I want them to get it right."
+   "I'm writing to the newspaper about my robberies. How do you spell \"desperado\"?"
   ]
  },
  {
   "kind": "talk",
   "id": "cover:write_to_paper",
   "lines": [
-   "A letter. To my aunt."
+   "I'm writing a letter to my aunt."
   ]
  },
  {
   "kind": "talk",
   "id": "say:call_on",
   "lines": [
-   "Does this collar look like I'm trying? I am trying."
+   "I'm going to visit somebody I like very much. Do I look all right?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:ask_singer",
   "lines": [
-   "You've got a good chest. For singing. I mean the lungs."
+   "I'm looking for singers for the church choir. Can you sing?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:practise",
   "lines": [
-   "Tenors come in like they're sorry. I keep telling them: be sorry afterwards."
+   "The choir's practising. The tenors keep coming in late."
   ]
  },
  {
   "kind": "talk",
   "id": "say:shake_hands",
   "lines": [
-   "Two hundred hands today. I could tell you who's working and who isn't, by the palms."
+   "I'm running for the county board, so I'm shaking hands with everybody here."
   ]
  },
  {
   "kind": "talk",
   "id": "say:free_supper",
   "lines": [
-   "Beans, and then ten minutes of me. They're paying for those beans, believe me."
+   "I'm giving a free supper tonight, and then I'll ask people to vote for me."
   ]
  },
  {
   "kind": "talk",
   "id": "say:ask_about",
   "lines": [
-   "Somebody was on that road that night. Somebody always is."
+   "I'm looking for anybody who was on that road on the night of the murder."
   ]
  },
  {
   "kind": "talk",
   "id": "say:ask_neighbour",
   "lines": [
-   "One night a week, that's all I'm asking. You're awake anyway, I've seen your lamp."
+   "I'm asking the neighbours to walk the streets with me one night a week, to stop burglars."
   ]
  },
  {
   "kind": "talk",
   "id": "say:walk_beat",
   "lines": [
-   "You try the doors, that's all. You'd be surprised how many are open."
+   "I'm on night watch. I try all the doors to see if they're locked."
   ]
  },
  {
   "kind": "talk",
   "id": "say:write_piece",
   "lines": [
-   "Were you there? What did it sound like? Not what happened, everybody tells me what happened."
+   "I'm writing about it for the newspaper. Were you there? What did you see?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:lesson",
   "lines": [
-   "Say something long. I'm up to eighty words a minute."
+   "I'm learning shorthand. I can already write eighty words a minute."
   ]
  },
  {
   "kind": "talk",
   "id": "say:honest_day",
   "lines": [
-   "Nobody watches you put a sack down. It's when you pick up a wallet they get interested."
+   "I used to be a thief. Now I carry sacks all day, and I sleep better."
   ]
  },
  {
   "kind": "talk",
   "id": "say:give_plate",
   "lines": [
-   "It's only soup. If you call it charity she won't take it, so I say I made too much."
+   "I'm taking some soup next door. They haven't had a proper meal all week."
   ]
  },
  {
   "kind": "talk",
   "id": "say:mend",
   "lines": [
-   "If I do the step, he'll see the door. If I do the door, he'll see the roof."
+   "I'm repairing the front step. After that I have to do the door and the roof."
   ]
  },
  {
   "kind": "talk",
   "id": "say:leave_for_good",
   "lines": [
-   "We go Thursday. If you want a stove, there's a stove."
+   "We're moving to California on Thursday. You can have our stove if you want it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:send_money",
   "lines": [
-   "Fifteen dollars, and a line to say I'm eating well."
+   "I'm sending fifteen dollars home to my sister. She's ill."
   ]
  },
  {
   "kind": "talk",
   "id": "say:train_horse",
   "lines": [
-   "She'll go for you if you don't ask her. If you ask her, she wants to know why."
+   "I'm training this mare for the race at the county fair."
   ]
  },
  {
   "kind": "talk",
   "id": "say:run_race",
   "lines": [
-   "Two to win. On her. I know what she looks like."
+   "My mare's running in the next race. I've put two dollars on her."
   ]
  },
  {
   "kind": "talk",
   "id": "say:rehearse",
   "lines": [
-   "You lean, and I sleep. Then I lean, and you sleep. That's the whole art of it."
+   "We're practising for the dance marathon. One of us sleeps while the other keeps moving."
   ]
  },
  {
   "kind": "talk",
   "id": "say:marathon",
   "lines": [
-   "Hour nineteen. Don't make me laugh."
+   "We've been dancing for nineteen hours. If we stop, we lose."
   ]
  },
  {
   "kind": "talk",
   "id": "say:buy_land",
   "lines": [
-   "I'm going to go in there and buy my own gate."
+   "I've saved enough money to buy some land. I'm going to sign for it now."
   ]
  },
  {
   "kind": "talk",
   "id": "say:nail_boards",
   "lines": [
-   "Hold that end. No, that is the end."
+   "I'm building my own house. Could you hold this board for me?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:stitch",
   "lines": [
-   "It's a sleeve. It's a very small sleeve."
+   "I'm sewing a shirt for the baby."
   ]
  },
  {
   "kind": "talk",
   "id": "say:dig_garden",
   "lines": [
-   "There's a bed frame down here. Whole bed. Somebody planted a bed."
+   "I'm digging a garden, so that we can grow our own vegetables."
   ]
  },
  {
   "kind": "talk",
   "id": "say:keep_bees",
   "lines": [
-   "You hum. If you hum, they think you're one of the family."
+   "I keep bees now, and I sell the honey. Stand still and they won't sting you."
   ]
  },
  {
   "kind": "talk",
   "id": "say:cut_letters",
   "lines": [
-   "He says an E costs the same as an I. I asked him to look at an E."
+   "I'm paying for a gravestone. They charge for every letter."
   ]
  },
  {
   "kind": "talk",
   "id": "say:see_clerk",
   "lines": [
-   "I'm to come back with a witness who can write."
+   "I'm here to make my will. I need to bring a witness who can write."
   ]
  },
  {
   "kind": "talk",
   "id": "say:ask_room",
   "lines": [
-   "By the week. I don't know yet how many weeks."
+   "I'm looking for a room. I don't know yet how long I'll stay."
   ]
  },
  {
   "kind": "talk",
   "id": "say:go_see",
   "lines": [
-   "It goes all the way down. You sit there, and it just goes all the way down."
+   "I'm finding out how to get to the sea. I've never seen it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:write_pages",
   "lines": [
-   "I'm at the part where I should have gone home."
+   "I'm writing a book about my life."
   ]
  },
  {
   "kind": "talk",
   "id": "say:teach",
   "lines": [
-   "I could do it in a minute. That's why I'm sitting on my hands."
+   "I'm teaching somebody my trade. It's hard not to do it all myself."
   ]
  },
  {
   "kind": "talk",
   "id": "say:study",
   "lines": [
-   "Question four. \"Describe cold.\""
+   "I'm studying for a diploma by mail. This lesson's about refrigerators."
   ]
  },
  {
   "kind": "talk",
   "id": "say:visit_jail",
   "lines": [
-   "They let you bring a cake. They cut it in very small pieces first."
+   "I'm visiting a friend in jail. I've brought him a cake."
   ]
  },
  {
   "kind": "talk",
   "id": "say:hold_class",
   "lines": [
-   "We're on the letter R. R is where most of them left school."
+   "I'm teaching grown people to read. Today we're learning the letter R."
   ]
  },
  {
   "kind": "talk",
   "id": "say:find_player",
   "lines": [
-   "I need somebody who can count to four and come back."
+   "I'm starting a band, and I need more musicians. Do you play anything?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:rehearse_tune",
   "lines": [
-   "From the top. And this time together, as an experiment."
+   "We're rehearsing for Saturday. Let's play it again from the start."
   ]
  },
  {
   "kind": "talk",
   "id": "say:sing_on_air",
   "lines": [
-   "They put you on after the goat-gland man. Nobody wants to follow the goat-gland man."
+   "I'm going to sing on the radio tonight, after midnight."
   ]
  },
  {
   "kind": "talk",
   "id": "say:take_picture",
   "lines": [
-   "Hold still. Think of something you'd like to have back."
+   "I'm taking photographs of everybody in town. Hold still, please."
   ]
  },
  {
   "kind": "talk",
   "id": "say:collect_dimes",
   "lines": [
-   "A dime. It buys you a sixteenth of an inch of bell."
+   "I'm collecting money to buy the town a bell. Can you give a dime?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:bake",
   "lines": [
-   "That's the fourth this week. Take some. Please."
+   "I'm practising for the pie contest. This is my fourth pie this week, so please have some."
   ]
  },
  {
   "kind": "talk",
   "id": "say:enter_pie",
   "lines": [
-   "Don't look at hers. I looked at hers."
+   "I've entered my pie in the contest at the fair. I hope the judges like it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:sign_member",
   "lines": [
-   "You put in what you'd spend anyway. That's all. That's the whole revolution."
+   "We're starting a co-operative. If we buy our flour together, it costs less."
   ]
  },
  {
   "kind": "talk",
   "id": "say:night_shift",
   "lines": [
-   "Eleven to seven. I've seen more of the moon than of my own kitchen."
+   "I work the night shift, from eleven until seven."
   ]
  },
  {
   "kind": "talk",
   "id": "say:do_favour",
   "lines": [
-   "Don't thank me. Remember me."
+   "I help people when they need money. Later they'll do something for me."
   ]
  },
  {
   "kind": "talk",
   "id": "say:draw_plan",
   "lines": [
-   "There's nothing behind that wall. That's what the plan says. Nine feet of nothing."
+   "I'm drawing a plan of that building. I think there's a vault behind that wall."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:draw_plan",
   "lines": [
-   "I like architecture."
+   "I'm interested in architecture."
   ]
  },
  {
   "kind": "talk",
   "id": "say:cross_river",
   "lines": [
-   "Forty cases and a priest. The priest was paying."
+   "I bring whiskey across the river at night. Last time I had forty cases in the boat."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:cross_river",
   "lines": [
-   "Catfish."
+   "I'm fishing for catfish."
   ]
  },
  {
   "kind": "talk",
   "id": "say:print_notes",
   "lines": [
-   "It's the eyes. If the eyes are right they never look at the rest."
+   "I'm printing false banknotes. The president's eyes are the hardest part."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:print_notes",
   "lines": [
-   "Wedding invitations."
+   "I'm printing wedding invitations."
   ]
  },
  {
   "kind": "talk",
   "id": "say:pass_notes",
   "lines": [
-   "You buy a small thing, and you want the change. It's the change that's real."
+   "I buy something small with a false ten-dollar bill, and I keep the real change."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:pass_notes",
   "lines": [
-   "Have you got change for a ten?"
+   "Could you change a ten-dollar bill for me?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:tell_story",
   "lines": [
-   "So the conductor says to me, \"Whose trunk is that?\" And I says..."
+   "I once robbed a train. Sit down, and I'll tell you about it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:talk_it_out",
   "lines": [
-   "I'm going to go and say it to his face. The polite version."
+   "I've had a quarrel with somebody, and I'm going to try to make peace."
   ]
  },
  {
   "kind": "talk",
   "id": "say:beat_him",
   "lines": [
-   "I've got something to give a man, and he won't like it."
+   "I'm looking for a man who cheated me. I'm going to beat him up."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:beat_him",
   "lines": [
-   "Have you seen a fellow about so high?"
+   "I'm looking for a friend of mine. Have you seen him?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:tell_the_law",
   "lines": [
-   "I'm going to the police station. I've been standing here so as not to."
+   "I know who did it, and I'm going to tell the police."
   ]
  },
  {
   "kind": "talk",
   "id": "say:shoot_him",
   "lines": [
-   "Don't walk with me tonight."
+   "I'm going to shoot the man who killed somebody I loved. Stay away from me tonight."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:shoot_him",
   "lines": [
-   "Go home, friend."
+   "I'm busy. Please go home."
   ]
  },
  {
   "kind": "talk",
   "id": "say:sell_him",
   "lines": [
-   "There's a man inside who pays for addresses."
+   "The police will pay me if I tell them where somebody's hiding."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:sell_him",
   "lines": [
-   "I've lost my dog. Thought the police might know."
+   "I've lost my dog, so I'm going to ask the police."
   ]
  },
  {
   "kind": "talk",
   "id": "say:hold_him_up",
   "lines": [
-   "Somebody's coming down this road with more than he needs."
+   "Somebody with a lot of money is coming down this road. I'm going to rob him."
   ]
  },
  {
   "kind": "talk",
   "id": "cover:hold_him_up",
   "lines": [
-   "Nice evening."
+   "I'm just out for a walk."
   ]
  },
  {
   "kind": "talk",
   "id": "say:warn_him",
   "lines": [
-   "I have to get to somebody before supper. Before somebody else does."
+   "Somebody I know is in danger. I have to warn him before tonight."
   ]
  },
  {
   "kind": "talk",
   "id": "say:pay_back",
   "lines": [
-   "Every cent. I want to see his face."
+   "I'm going to pay back the money I borrowed."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:look_over_bank",
   "lines": [
-   "How many in there? / Two and a guard. / And the guard? / Bad feet.",
-   "What did you find out? / That they've got very good coffee across the street."
+   "How many people work in the bank? / Two tellers and a guard. / Is the guard any good? / No. He sits down most of the day.",
+   "Did you watch the bank? / Yes. It's busiest at noon. / Then we'll go in at two."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:rob_bank",
   "lines": [
-   "You bring the car round when? / When you see me fold the paper. / And if you don't fold it? / Then you never saw me before."
+   "When should I bring the car? / When you see me fold my newspaper. / What if you don't fold it? / Then we don't rob the bank, and you drive home."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:take_a_bank",
   "lines": [
-   "Say it again. / In, count sixty, out. / And if it's sixty-one? / Then it's you who gets to explain it to Mama."
+   "Tell me the plan again. / We go in, take the money, and leave in one minute. / What if it takes longer? / Then we leave without the money."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:stick_up",
   "lines": [
-   "It's always the old man on Tuesdays. / I don't like that it's the old man. / Then you wait in the car."
+   "There's an old man behind the counter on Tuesdays. / I don't want to point a gun at an old man. / Then you wait in the car, and I'll do it."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:hold_up",
   "lines": [
-   "What if they don't know who we are? / I'm going to tell them. / Tell them after we're out."
+   "What if they don't know who we are? / I'll tell them our names. / Are you crazy? The police will hear about it!"
   ]
  },
  {
   "kind": "talk",
   "id": "hear:find_partner",
   "lines": [
-   "You doing anything Thursday? / Depends who's asking. / Somebody with a car. / Then I'm not doing anything."
+   "Are you doing anything on Thursday? / Why do you ask? / I'm robbing a store, and I need a driver. / All right. I'll drive."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:buy_car",
   "lines": [
-   "How much have you got? / Enough for the front half. / Buy the front half. I'll sit in it."
+   "How much money have you saved for the car? / About half of what it costs. / Then let's buy it together."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:call_on",
   "lines": [
-   "Did you tell her? / I told her it looked like rain. / And? / She said it did."
+   "Did you tell her that you love her? / No. I told her that it looked like rain. / You have to tell her someday!"
   ]
  },
  {
   "kind": "talk",
   "id": "hear:brother",
   "lines": [
-   "You still asking about that? / I'll be asking when you're old. / Then ask who came into money that week."
+   "Are you still asking who killed your brother? / Yes, and I won't stop. / Then find out who suddenly had money that week."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:shake_hands",
   "lines": [
-   "You voting for that? / I'm eating his beans. That's as far as it goes."
+   "Are you going to vote for him? / No, but I'm eating his free supper."
   ]
  },
  {
   "kind": "talk",
   "id": "hear:any",
   "lines": [
-   "You heard about {p}? / I heard it was {a}. / I heard it was four men and a woman. / There's always a woman, when they tell it."
+   "Did you hear that somebody robbed {p}? / Yes. People say that it was {a}. / I heard that it was four men and a woman."
   ]
  },
  {
   "kind": "talk",
   "id": "say:join_yes",
   "lines": [
-   "All right. {p}. You do as I say until we're out, and after that we never met."
+   "All right, let's rob {p} together. Do what I say until we've got away."
   ]
  },
  {
   "kind": "talk",
   "id": "say:join_no",
   "lines": [
-   "I don't know you well enough to get shot with you."
+   "No. I don't know you well enough to do that with you."
   ]
  },
  {
   "kind": "talk",
   "id": "say:tip_thanks",
   "lines": [
-   "{p}, is it. If that's good, I owe you one. I keep count of those."
+   "So there's money at {p}? If that's true, I owe you a favour."
   ]
  },
  {
   "kind": "talk",
   "id": "say:hired_you",
   "lines": [
-   "You. I've read about you. I've got a thing, and it needs two. Are you busy?"
+   "I've read about you in the papers. I'm planning a robbery, and I need a partner. Will you help me?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:not_you",
   "lines": [
-   "They're saying it was me at {p}. That was yours, wasn't it. You might have left a card."
+   "The police think that I robbed {p}, but it was you, wasn't it?"
   ]
  },
  {
   "kind": "talk",
   "id": "say:rival",
   "lines": [
-   "{p}! I'd eleven cups of coffee in that place. Eleven! And then you walk in."
+   "I spent days planning to rob {p}, and then you robbed it first!"
   ]
  },
  {
   "kind": "talk",
   "id": "say:thanks",
   "lines": [
-   "You. I didn't get to say it, last time."
+   "I never thanked you for helping me, so thank you."
   ]
  },
  {
   "kind": "talk",
   "id": "say:afraid",
   "lines": [
-   "I don't want any trouble. I've got plans."
+   "Please leave me alone. I don't want any trouble."
   ]
  },
  {
   "kind": "talk",
   "id": "say:grudge",
   "lines": [
-   "I know what you did. I'm not going to do anything about it here."
+   "I haven't forgotten what you did to me. You'd better leave."
   ]
  },
  {
   "kind": "talk",
   "id": "say:robbed",
   "lines": [
-   "Take it. It was for {w}. You wouldn't know anything about that."
+   "Take the money, then. I was saving it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:warned_you",
   "lines": [
-   "Don't sleep where you slept last night. I didn't say anything."
+   "The police know where you slept last night, so don't go back there."
   ]
  },
  {
   "kind": "talk",
   "id": "note:case",
   "lines": [
-   "A pencil plan of {p}. The door, the counter, and times down the side: when the guard sits, when he gets up."
+   "A pencil plan of {p}. It shows the door, the counter, and when the guard takes his breaks."
   ]
  },
  {
   "kind": "talk",
   "id": "note:save",
   "lines": [
-   "A bankbook made out of a seed bill. Every line is a day, and the last line says {m}."
+   "A home-made savings book. The last line says {m}."
   ]
  },
  {
   "kind": "talk",
   "id": "note:love",
   "lines": [
-   "A ring in a twist of newspaper, and a speech with most of it crossed out."
+   "A ring wrapped in newspaper, and notes for a marriage proposal."
   ]
  },
  {
@@ -3562,92 +3562,92 @@
   "kind": "talk",
   "id": "note:any",
   "lines": [
-   "A tram ticket, a pencil, and a picture of somebody."
+   "A streetcar ticket, a pencil and a photograph of somebody."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:bank",
   "lines": [
-   "{A} Rob {P} / The money was gone in four minutes, said a clerk, who has asked for the week off. {m} was taken. Officers are looking for {a}.",
-   "{P} Held Up / {m} left by the front door at the point of a gun. The police name {a}."
+   "{A} Rob {P} / Armed robbers took {m} yesterday and were gone in four minutes, a clerk said. Police are looking for {a}.",
+   "{P} Held Up / Robbers with guns took {m} and left by the front door. Police name {a}."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:bank_unknown",
   "lines": [
-   "{P} Robbed; Nobody Knows By Whom / {m} is missing. Witnesses agree about the guns and about nothing else."
+   "{P} Robbed / Armed robbers took {m}. The witnesses could not agree on a description, and police have no names."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:robbery",
   "lines": [
-   "{P} Robbed / Whoever took {m} from the drawer left the pennies. The police would like a word with {a}."
+   "{P} Robbed / A robber took {m} from the till. Police want to question {a}."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:robbery_unknown",
   "lines": [
-   "Hold-Up at {P} / {m} was taken. The proprietor describes the man as \"a man\"."
+   "Hold-Up at {P} / A robber took {m}. The owner could not describe him, and police ask witnesses to come forward."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:burglary",
   "lines": [
-   "Burglar Leaves His Name / {P} was entered by night and {m} is gone. The law is asking for {a}."
+   "Burglary at {P} / Somebody broke in at night and stole {m}. Police are looking for {a}."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:burglary_unknown",
   "lines": [
-   "Nothing Broken, {m} Missing / {P} was entered by night, by somebody who wiped the window sill."
+   "{P} Burgled at Night / A burglar stole {m} and left no fingerprints. Police have no suspect."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:robbery_failed",
   "lines": [
-   "{P}: Robber Leaves Without Money / {a} went in with a plan and came out by the back."
+   "Robbery at {P} Fails / {a} tried to rob the place and escaped through the back door without any money."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:burglary_failed",
   "lines": [
-   "Alarm at {P} / {a} was seen going over a fence. Nothing is missing except a pane of glass."
+   "Burglar Runs from {P} / The alarm rang, and {a} was seen climbing over a fence. Nothing was stolen."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:killing",
   "lines": [
-   "{d} Killed at {P} / {d} had only come in to pay. The police are looking for {a}. There will be a collection at the church."
+   "{d} Killed at {P} / {d}, a customer, was shot dead during a robbery. Police are looking for {a}. The church is collecting money for the family."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:shot",
   "lines": [
-   "{a} Dead / Shot at {P}. A bag was found, and in it a clean shirt."
+   "{a} Shot Dead / {a} was killed in a shooting at {P}."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:arrest",
   "lines": [
-   "{a} Taken at {P} / The arrest was quiet. The prisoner asked for a cup of coffee, and got it."
+   "{a} Arrested at {P} / Police arrested {a} yesterday. Nobody was hurt."
   ]
  },
  {
   "kind": "talk",
   "id": "paper:letter",
   "lines": [
-   "A Letter to the Editor / This paper has a letter signed {a}. We print it as it came, but for the spelling: \"We are not done.\""
+   "Outlaw Writes to This Paper / We have received a letter signed {a}. It says: \"We are not done.\""
   ]
  },
  {
@@ -3661,105 +3661,105 @@
   "kind": "talk",
   "id": "talk:want",
   "lines": [
-   "What do you want, if you could have it?"
+   "What do you want most?"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:news",
   "lines": [
-   "What have you heard?"
+   "Have you heard any news?"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:gone",
   "lines": [
-   "What became of {n}?"
+   "What happened to {n}?"
   ]
  },
  {
   "kind": "talk",
   "id": "gone:poor",
   "lines": [
-   "{n} had nothing left. Nothing. You could have asked in any store. And then the till was right there."
+   "{n} had no money left at all, so {n} robbed a store."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:crew",
   "lines": [
-   "It was {a} who talked {n} into it. {n} never could say no to a person who had a plan."
+   "{a} talked {n} into helping with a robbery."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:greed",
   "lines": [
-   "Nobody was hungry in that house. {n} wanted a bigger one, that is all."
+   "{n} had enough money, but wanted more, and stole it."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:mistake",
   "lines": [
-   "They have got the wrong one, if you ask me. {n} never took so much as a match."
+   "I think the police have arrested the wrong person. {n} never stole anything."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:grief",
   "lines": [
-   "After {a} died there was too much room in that house. So {n} went."
+   "{a} died, and {n} couldn't bear to stay here alone."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:love",
   "lines": [
-   "{a} said no. {n} was very polite about it, and then there was a suitcase."
+   "{n} asked {a} to marry, and {a} said no. So {n} left town."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:fright",
   "lines": [
-   "{n} had been frightened. You would go too, if you woke up at every car."
+   "Something frightened {n} badly, so {n} moved away."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:dream",
   "lines": [
-   "{n} had talked about California since the spring. We all thought it was only talk."
+   "{n} had always wanted to live in California, and finally went."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:ask_jail",
   "lines": [
-   "In jail, the paper says. Why? Ask {a}. {a} would know."
+   "{n} is in jail. I don't know why. Ask {a}, who was a friend of {n}."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:ask_gone",
   "lines": [
-   "Packed up and went. Ask {a}. They were close."
+   "{n} has moved away. Ask {a} about it. They were good friends."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:nobody_jail",
   "lines": [
-   "In jail, the paper says. The paper does not say why, and neither do I."
+   "{n} is in jail. The newspaper didn't say what for."
   ]
  },
  {
   "kind": "talk",
   "id": "gone:nobody_gone",
   "lines": [
-   "Gone. There was a light on Monday, and on Tuesday there was not."
+   "{n} has left town. I don't know where to."
   ]
  },
  {
@@ -3773,217 +3773,217 @@
   "kind": "talk",
   "id": "talk:join",
   "lines": [
-   "You need another pair of hands"
+   "Do you need help with a robbery?"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:tip",
   "lines": [
-   "I know a place. {p}"
+   "There is money at {p}"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:lean",
   "lines": [
-   "Turn out your pockets"
+   "Give me your money"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:sell",
   "lines": [
-   "Tell the police where to find this one"
+   "Tell the police where to find this person"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:share",
   "lines": [
-   "Your share. {m}"
+   "Hand over the share: {m}"
   ]
  },
  {
   "kind": "talk",
   "id": "talk:bye",
   "lines": [
-   "Take care"
+   "Goodbye"
   ]
  },
  {
   "kind": "talk",
   "id": "say:news_job",
   "lines": [
-   "They cleaned out {p}. {a}, is what I heard.",
-   "{p} was done over. People say {a}. People say all sorts of things."
+   "Somebody robbed {p}. I heard that it was {a}.",
+   "{p} was robbed, and people say that {a} did it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:news_job_unknown",
   "lines": [
-   "Somebody did {p}. Nobody saw a thing, which is how you know somebody did."
+   "Somebody robbed {p}, but nobody knows who."
   ]
  },
  {
   "kind": "talk",
   "id": "say:news_till",
   "lines": [
-   "They say there is {m} lying in {p}. They say. I have never counted it."
+   "People say that there's {m} in the till at {p}."
   ]
  },
  {
   "kind": "talk",
   "id": "say:news_crook",
   "lines": [
-   "You want to keep a hand on your pocket near {a}."
+   "Watch your wallet when {a} is around."
   ]
  },
  {
   "kind": "talk",
   "id": "say:news_rich",
   "lines": [
-   "{a} had a roll in here you could have choked a horse with."
+   "{a} was in here with a lot of money, and showed it to everybody."
   ]
  },
  {
   "kind": "talk",
   "id": "say:news_none",
   "lines": [
-   "Not a thing. It has been so quiet I could hear the prices."
+   "I haven't heard any news. It's been very quiet here."
   ]
  },
  {
   "kind": "talk",
   "id": "say:take",
   "lines": [
-   "I will not say no. I will say thank you, and I will remember who."
+   "Thank you. I need it, and I won't forget it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:lean",
   "lines": [
-   "All right. All right! That was for something."
+   "All right, take it! I was saving that money."
   ]
  },
  {
   "kind": "talk",
   "id": "say:lean_no",
   "lines": [
-   "You will have to do that in front of everybody."
+   "No! I'm not giving you anything!"
   ]
  },
  {
   "kind": "talk",
   "id": "say:bye",
   "lines": [
-   "Mind the road."
+   "Goodbye. Drive safely."
   ]
  },
  {
   "kind": "talk",
   "id": "say:share_ok",
   "lines": [
-   "Count it? No. I would only insult us both."
+   "Thank you. I trust you, so I won't count it."
   ]
  },
  {
   "kind": "talk",
   "id": "say:share_late",
   "lines": [
-   "I read in the paper what it came to. I have been waiting for you to bring it up."
+   "I read in the paper how much money we stole. You still owe me my share."
   ]
  },
  {
   "kind": "talk",
   "id": "say:cut",
   "lines": [
-   "Nobody move, and we will all be home for supper!",
-   "Hands where I can count them!"
+   "This is a robbery! Nobody move!",
+   "Hands up, everybody!"
   ]
  },
  {
   "kind": "talk",
   "id": "say:run",
   "lines": [
-   "Go! Go, go, go!"
+   "We've got the money! Run!"
   ]
  },
  {
   "kind": "talk",
   "id": "say:ambush",
   "lines": [
-   "Evening. I hear you had a good week."
+   "Stop right there! I know that you're carrying money. Give it to me!"
   ]
  },
  {
   "kind": "talk",
   "id": "small:grocery",
   "lines": [
-   "to see if eggs are under a dime yet / a string bag",
-   "for a pound of coffee, or half a pound / a string bag"
+   "to see how much eggs cost today / a string bag",
+   "for a pound of coffee / a string bag"
   ]
  },
  {
   "kind": "talk",
   "id": "small:cafe",
   "lines": [
-   "for the pie, and to be out of the house / a newspaper",
-   "to see a man who owes me a lunch / a hat"
+   "for a piece of pie / a newspaper",
+   "to have lunch with a friend / a hat"
   ]
  },
  {
   "kind": "talk",
   "id": "small:bank",
   "lines": [
-   "to ask for another month / a folded letter",
-   "to put in four dollars, before I need them / four dollars in an envelope"
+   "to ask for another month to pay my loan / a folded letter",
+   "to put four dollars in my account / four dollars in an envelope"
   ]
  },
  {
   "kind": "talk",
   "id": "small:church",
   "lines": [
-   "to help with the chairs / a covered dish"
+   "to help put out the chairs / a covered dish"
   ]
  },
  {
   "kind": "talk",
   "id": "small:hotel",
   "lines": [
-   "about a job, washing sheets / a clean apron"
+   "to ask for a job in the laundry / a clean apron"
   ]
  },
  {
   "kind": "talk",
   "id": "small:police",
   "lines": [
-   "to ask about my brother-in-law / a paper bag with a sandwich"
+   "to visit my brother-in-law in jail / a paper bag with a sandwich"
   ]
  },
  {
   "kind": "talk",
   "id": "small:doctor",
   "lines": [
-   "for something for a cough / an empty bottle"
+   "to get something for my cough / an empty bottle"
   ]
  },
  {
   "kind": "talk",
   "id": "small:home",
   "lines": [
-   "because my feet have been there an hour already / a loaf",
-   "before the soup boils over / kindling",
-   "with what is left of supper / a covered dish"
+   "because my feet hurt / a loaf",
+   "to cook supper / kindling",
+   "to eat my supper / a covered dish"
   ]
  },
  {
   "kind": "talk",
   "id": "small:work",
   "lines": [
-   "to see if they are taking anybody on / a lunch pail",
+   "to ask for a job / a lunch pail",
    "for the late shift / a lunch pail"
   ]
  },
@@ -3991,32 +3991,32 @@
   "kind": "talk",
   "id": "small:shop",
   "lines": [
-   "to look at a coat. Only look / a purse with the clasp mended",
-   "to take back a pair of shoes that let the water in / shoes in newspaper"
+   "to look at a coat / a purse with a mended clasp",
+   "to return a pair of shoes that leak / shoes in newspaper"
   ]
  },
  {
   "kind": "talk",
   "id": "small:barber",
   "lines": [
-   "for a shave. There is a dance / a collar in tissue paper"
+   "for a shave before the dance / a collar in tissue paper"
   ]
  },
  {
   "kind": "talk",
   "id": "small:any",
   "lines": [
-   "because it costs less than sitting / an umbrella",
-   "to post a letter I should not have written / a letter",
-   "until he has gone / a handbag"
+   "to meet a friend / an umbrella",
+   "to mail a letter / a letter",
+   "for a walk / a handbag"
   ]
  },
  {
   "kind": "talk",
   "id": "small:line",
   "lines": [
-   "I was at {f}. Now it is {t}, {y}.",
-   "Me? {t}, {y}. I come from {f}."
+   "I've come from {f}. My next stop is {t}, {y}.",
+   "I was at {f}, and now I'm on my way to {t}, {y}."
   ]
  },
  {
@@ -8614,7 +8614,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Can take a watch off a man who is asking him the time. Walks past the Commerce Street lot every evening, on the far side, so as not to look keen."
+  "bio": "A pickpocket. He stops at the car lot on Commerce Street every evening to look at a blue car that he wants to buy."
  },
  {
   "kind": "person",
@@ -8661,7 +8661,7 @@
    "car"
   ],
   "tally": {},
-  "bio": "Sells what the law says nobody may drink. Keeps a map of the county with a pin for every back door, and dusts it."
+  "bio": "A bootlegger. He keeps a map of the county that shows every bar he sells whiskey to."
  },
  {
   "kind": "person",
@@ -8706,7 +8706,7 @@
    "tools"
   ],
   "tally": {},
-  "bio": "A clock repairer whose clocks are always ready a day early. Has opened thirty-one boxes and been in the paper for none of them."
+  "bio": "A clock repairer who also opens safes at night. He has opened thirty-one and has never been caught."
  },
  {
   "kind": "person",
@@ -8753,7 +8753,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Cuts the two of them out of the newspaper and keeps them in a cigar box. Practises the hat."
+  "bio": "He collects newspaper stories about Bonnie and Clyde in a cigar box and wants to be as famous as they are."
  },
  {
   "kind": "person",
@@ -8800,7 +8800,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Better shot than his brother and would rather nobody knew. Said yes to this in a hayloft and has been meaning to bring it up since."
+  "bio": "Ray's younger brother and the better shot. He promised to rob stores with Ray and now regrets it."
  },
  {
   "kind": "person",
@@ -8846,7 +8846,7 @@
    "car"
   ],
   "tally": {},
-  "bio": "Finds a bottle in every place that does not pay him and none in any place that does."
+  "bio": "A corrupt deputy. The bars that sell whiskey pay him, and he raids the ones that do not."
  },
  {
   "kind": "person",
@@ -8891,7 +8891,7 @@
    "tools"
   ],
   "tally": {},
-  "bio": "Never asks where. Always asks how soon. Wants a shop where people come in by the front."
+  "bio": "He buys and sells stolen goods. He wants to own an honest shop on a good street."
  },
  {
   "kind": "person",
@@ -8934,7 +8934,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Widow. Carries four hundred bets a day in her head, since a head cannot be found in a raid."
+  "bio": "A widow who runs an illegal numbers lottery. She remembers four hundred bets a day, so that the police never find anything in writing."
  },
  {
   "kind": "person",
@@ -8979,7 +8979,7 @@
    "gun"
   ],
   "tally": {},
-  "bio": "Came back from somewhere with money and no story. Sits facing the door and does not notice that he does."
+  "bio": "A gunman. He came back to Joplin with a lot of money and does not say where he got it."
  },
  {
   "kind": "person",
@@ -9024,7 +9024,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Fixes them by day for Mr. Stokes and moves them by night for himself. Mr. Stokes says he has never seen such an interest."
+  "bio": "He repairs cars for Mr. Stokes by day and steals them by night. Mr. Stokes does not know."
  },
  {
   "kind": "person",
@@ -9067,7 +9067,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Has been a widow four times, never married. Sells shares in a dry well to men who would be ashamed to tell the police."
+  "bio": "She pretends to be a rich widow and sells shares in an oil well that does not exist."
  },
  {
   "kind": "person",
@@ -9112,7 +9112,7 @@
   "tally": {
    "straight": 3
   },
-  "bio": "Four years for a grocery. Out since the winter. Has a room, a shovel, and two old friends who keep asking him to supper."
+  "bio": "He spent four years in prison for robbing a grocery and came out this winter. Two old friends want him to steal with them again."
  },
  {
   "kind": "person",
@@ -9159,7 +9159,7 @@
    "gun"
   ],
   "tally": {},
-  "bio": "Cards, mostly. When the cards go wrong he goes for a walk, and somebody else is short."
+  "bio": "A card player. When he loses at cards, he robs somebody on the way home."
  },
  {
   "kind": "person",
@@ -9206,7 +9206,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Drives. Does not go in, does not ask, has never once been late. Is saving for somewhere with a sea."
+  "bio": "She drives the getaway car for robbers and is always on time. She is saving to move to California."
  },
  {
   "kind": "person",
@@ -9251,7 +9251,7 @@
   "tally": {
    "mended": 1
   },
-  "bio": "The oldest pickpocket in Texas. His hands have started to shake, and he has told the young ones it is a technique."
+  "bio": "The oldest pickpocket in Texas. His hands have begun to shake, so he wants to stop."
  },
  {
   "kind": "person",
@@ -9298,7 +9298,7 @@
    "tools"
   ],
   "tally": {},
-  "bio": "Used to own the farm that the bank's calendar has a picture of. Has been learning about locks, out of a library book."
+  "bio": "The bank took her farm and put a picture of it on its calendar. She is learning to open safes from a library book, so that she can buy the farm back."
  },
  {
   "kind": "person",
@@ -9343,7 +9343,7 @@
    "gun"
   ],
   "tally": {},
-  "bio": "Got off the evening train with one bag, and it clanked."
+  "bio": "A bank robber. He came to Joplin by train with one bag, and there are guns in it."
  },
  {
   "kind": "person",
@@ -9386,7 +9386,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Was a bank clerk. The bank went first."
+  "bio": "He was a bank clerk until his bank failed. Now he steals."
  },
  {
   "kind": "person",
@@ -9429,7 +9429,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Three trunks and four names. Only the trunks match."
+  "bio": "She sells stolen jewelry and travels under four different names."
  },
  {
   "kind": "person",
@@ -9474,7 +9474,7 @@
    "car"
   ],
   "tally": {},
-  "bio": "Hauled pipe until there was no pipe. A truck does not care what is in it."
+  "bio": "He hauled pipe for the oil company until he lost the job. Now he hauls whiskey."
  },
  {
   "kind": "person",
@@ -9519,7 +9519,7 @@
    "tools"
   ],
   "tally": {},
-  "bio": "Installed half the safes in Missouri. The company let him go, and kept his drawings. He had kept his too."
+  "bio": "He used to install safes for a company in Missouri. When they dismissed him, he kept copies of the drawings."
  },
  {
   "kind": "person",
@@ -9564,7 +9564,7 @@
    "car"
   ],
   "tally": {},
-  "bio": "His father shook hands on a loan. Roy was holding the hat."
+  "bio": "The bank took his father's farm. He wants to rob the bank for it."
  },
  {
   "kind": "person",
@@ -9607,7 +9607,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Has run a boarding house, a laundry and a raffle, and says it was always the raffle."
+  "bio": "She has run a boarding house and a laundry. Now she runs an illegal lottery."
  },
  {
   "kind": "person",
@@ -9650,7 +9650,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Asks how a car runs before he asks how you are."
+  "bio": "He steals cars and wants to own a garage."
  },
  {
   "kind": "person",
@@ -9695,7 +9695,7 @@
   "tally": {
    "mended": 1
   },
-  "bio": "Has priced every fitting of a shop he does not have. Can tell you what the bell costs."
+  "bio": "He works at the market and is saving for a store of his own. He knows the price of every shelf he will need."
  },
  {
   "kind": "person",
@@ -9738,7 +9738,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Takes the orders in shorthand. The cook has complained to the owner, in writing, which she typed for him."
+  "bio": "A waitress who is learning shorthand. She writes the orders in it for practice, and the cook cannot read them."
  },
  {
   "kind": "person",
@@ -9783,7 +9783,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Unloads the night freight. Has a speech, and has given it to several horses."
+  "bio": "He unloads freight at the station at night. He is in love with Hetty Lowe, but he has not told her."
  },
  {
   "kind": "person",
@@ -9828,7 +9828,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Second teller. Brings his own spoon. Leaves a nickel under the saucer and a remark on top of it."
+  "bio": "A bank teller who has lunch at the cafe every day. He is in love with Hetty Lowe and always leaves her a nickel."
  },
  {
   "kind": "person",
@@ -9873,7 +9873,7 @@
   "tally": {
    "singers": 1
   },
-  "bio": "Alto. Has lost two altos to California this spring, and blames the oranges."
+  "bio": "She sings in the church choir. Two of the singers have moved to California this spring, so she is looking for new ones."
  },
  {
   "kind": "person",
@@ -9916,7 +9916,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "His brother Wiley was shot on the Commerce road for a pay envelope with eleven dollars in it. There was no trial. There was hardly an inquest."
+  "bio": "His brother Wiley was shot on the Commerce road for eleven dollars in wages. Nobody was arrested, and Lucas is looking for the man who did it."
  },
  {
   "kind": "person",
@@ -9961,7 +9961,7 @@
   "tally": {
    "votes": 6
   },
-  "bio": "Files the county's papers and has read them. That was their mistake."
+  "bio": "A clerk who files the county's papers. She has read in them how the county wastes its money, and she wants a seat on the board."
  },
  {
   "kind": "person",
@@ -10006,7 +10006,7 @@
   "tally": {
    "votes": 14
   },
-  "bio": "Has been about to do something for the river road since 1926."
+  "bio": "A politician. He has promised to repair the river road since 1926 and has not done it."
  },
  {
   "kind": "person",
@@ -10049,7 +10049,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Lost six hens and a night's sleep in the same week. The hens he could have stood."
+  "bio": "Somebody stole six of his hens last week, so he wants to start a night watch."
  },
  {
   "kind": "person",
@@ -10092,7 +10092,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Has written forty-one letters to the editor. Nine were printed. She can recite the other thirty-two."
+  "bio": "She has written forty-one letters to the newspaper, and nine were printed. She wants to be a reporter."
  },
  {
   "kind": "person",
@@ -10135,7 +10135,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Has the wagon, the road map, the wife and the two girls. Is short one car."
+  "bio": "He lost his farm. He wants to take his wife and two girls to California, but he has no car."
  },
  {
   "kind": "person",
@@ -10180,7 +10180,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Married to Ben. Does the sums again every night in case they come out different."
+  "bio": "Ben's wife. Every night she counts how much money they have left."
  },
  {
   "kind": "person",
@@ -10223,7 +10223,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Laid off from the cement works in February. Goes out every morning at the same time with the lunch pail, so the street will not know."
+  "bio": "He lost his job at the cement works in February. He still goes out every morning with his lunch pail, so that the neighbours will not find out."
  },
  {
   "kind": "person",
@@ -10266,7 +10266,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Has a postcard of the Pacific over the sink. It was sent to somebody else."
+  "bio": "A waitress who wants to win the dance marathon and see the Pacific."
  },
  {
   "kind": "person",
@@ -10309,7 +10309,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Signed for a neighbour's loan. The neighbour is in Oregon."
+  "bio": "He signed for a neighbour's loan. The neighbour left for Oregon, and now Simon has to pay it."
  },
  {
   "kind": "person",
@@ -10352,7 +10352,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Sells coffee on the platform. Nobody has ever seen her take money from a man who counted it first."
+  "bio": "She sells coffee at the station. If a man has no money, she gives it to him for nothing."
  },
  {
   "kind": "person",
@@ -10395,7 +10395,7 @@
   "wing": false,
   "has": [],
   "tally": {},
-  "bio": "Earns twice what Arthur Bligh earns and has a third of it by Monday. The cards at the Boomtown are very friendly."
+  "bio": "An oil field worker. He earns good wages, but he loses most of them at cards in the Boomtown."
  },
  {
   "kind": "person",
@@ -10440,7 +10440,7 @@
   "tally": {
    "watchmen": 1
   },
-  "bio": "Says good evening to everybody on Eagle Ford Road after dark, by name. It is remarkable how many turn round and go home."
+  "bio": "She walks up and down Eagle Ford Road after dark and greets everybody by name, so that thieves stay away."
  },
  {
   "kind": "ambition",
@@ -10481,10 +10481,10 @@
     "done": "roof"
    }
   ],
-  "say": "Do you know anything about chimneys?",
-  "tell": "Two rooms and a porch. The porch can be any colour that is on sale.",
-  "win": "slept under a roof with {his} own nails in it",
-  "lose": "sold the boards to a man with a barn"
+  "say": "Do you know how to build a chimney?",
+  "tell": "I'm going to build my own house, with two rooms and a porch.",
+  "win": "finished building {his} house and moved in",
+  "lose": "sold the boards and gave up building the house"
  },
  {
   "kind": "ambition",
@@ -10525,10 +10525,10 @@
     "done": "ready"
    }
   ],
-  "say": "We are expecting company. Very small company.",
-  "tell": "I have been painting a very small chair. I keep going in to look at it.",
-  "win": "was up all night, and told everybody on the street what it weighed",
-  "lose": "put the small chair in the attic. Nobody asked"
+  "say": "We're expecting a baby.",
+  "tell": "We're having a baby. I need blankets, baby clothes and eighty dollars for the doctor.",
+  "win": "had everything ready when the baby was born",
+  "lose": "lost the baby and put the cradle in the attic"
  },
  {
   "kind": "ambition",
@@ -10560,10 +10560,10 @@
     "done": "beans"
    }
   ],
-  "say": "It is not the soil. I am told it is never the soil.",
-  "tell": "One row of beans that I did not have to buy. The rest can be dust.",
-  "win": "ate {his} own beans, every one of them, and said they tasted of rain",
-  "lose": "let the wind have the garden"
+  "say": "Nothing grows in my garden. Do you know anything about soil?",
+  "tell": "I want to grow my own beans, so that I don't have to buy any.",
+  "win": "ate the first beans from {his} own garden",
+  "lose": "lost the garden in a dust storm"
  },
  {
   "kind": "ambition",
@@ -10595,10 +10595,10 @@
     "done": "honey"
    }
   ],
-  "say": "Stand still. They only mind people who mind them.",
-  "tell": "They work all day, they never strike, and nobody forecloses on them.",
-  "win": "sold eleven jars of honey and kept the twelfth",
-  "lose": "found the hives empty one morning, and the lids on straight"
+  "say": "Stand still, and the bees won't sting you.",
+  "tell": "I want seven hives, so that I can sell honey at the market.",
+  "win": "sold eleven jars of honey",
+  "lose": "found all the hives empty one morning"
  },
  {
   "kind": "ambition",
@@ -10630,10 +10630,10 @@
     "done": "cut"
    }
   ],
-  "say": "What do they charge for a letter? By the letter, I mean.",
-  "tell": "There is only a board there now. I want it in stone, and I want it spelled right.",
-  "win": "stood in front of a stone with the right name on it, and went home in the rain",
-  "lose": "painted the board again"
+  "say": "Do you know what a stonecutter charges to put a name on a gravestone?",
+  "tell": "There's only a wooden board on the grave. I want to buy a proper gravestone.",
+  "win": "put up a gravestone with the right name on it",
+  "lose": "could not afford a gravestone and painted the wooden board again"
  },
  {
   "kind": "ambition",
@@ -10665,10 +10665,10 @@
     "done": "signed"
    }
   ],
-  "say": "Can a man leave somebody a mule, legally?",
-  "tell": "You hear one go past your ear and you start counting who would get the stove.",
-  "win": "had it all written down and signed, and slept the night through",
-  "lose": "left the paper in a drawer with one line on it"
+  "say": "Do you know a lawyer? I want to make a will.",
+  "tell": "I was nearly shot, so I want to write down who gets my things when I die.",
+  "win": "wrote a will and signed it",
+  "lose": "never finished writing the will"
  },
  {
   "kind": "ambition",
@@ -10709,10 +10709,10 @@
     "done": "settled"
    }
   ],
-  "say": "I am only passing through. That is what I said last month.",
-  "tell": "Somewhere I can walk past a window without looking who is in it.",
-  "win": "found a street where nobody had heard of {him}, and learned the names of the dogs",
-  "lose": "unpacked again"
+  "say": "I'm only here for a while.",
+  "tell": "I want to move to a town where nobody knows me and nobody's looking for me.",
+  "win": "moved to a town where nobody knew {him}",
+  "lose": "unpacked again and stayed in town"
  },
  {
   "kind": "ambition",
@@ -10744,10 +10744,10 @@
     "done": "there"
    }
   ],
-  "say": "Have you ever seen it? What does it do when it gets dark?",
-  "tell": "I am this old and the most water I have seen is a horse trough. Before I am any older.",
-  "win": "stood in the Gulf of Mexico up to the knees, in shoes",
-  "lose": "kept the postcard"
+  "say": "Have you ever seen the sea?",
+  "tell": "I've never seen the sea. I want to go there before I get any older.",
+  "win": "went to the Gulf of Mexico and saw the sea",
+  "lose": "never went to the sea"
  },
  {
   "kind": "ambition",
@@ -10778,10 +10778,10 @@
     "done": "done"
    }
   ],
-  "say": "I am writing it down. Not everything. The names are different.",
-  "tell": "If I do not write it the way it was, somebody will tell it the way it sounds better.",
-  "win": "tied the pages up with string, and did not know whom to give them to",
-  "lose": "used the back of the pages for lists"
+  "say": "I'm writing a book about my life, but I've changed the names.",
+  "tell": "I want to write down the story of my life before I forget it.",
+  "win": "finished writing the story of {his} life",
+  "lose": "stopped writing the story of {his} life"
  },
  {
   "kind": "ambition",
@@ -10813,10 +10813,10 @@
     "done": "ready"
    }
   ],
-  "say": "Hold it like this. No. Like this.",
-  "tell": "Thirty years it took me to get it into my hands. I would like to get it into somebody else's before they shake.",
-  "win": "stood back and watched somebody else do it right",
-  "lose": "said nobody wanted to learn anything any more"
+  "say": "I'm looking for somebody who wants to learn my trade.",
+  "tell": "It took me thirty years to learn my trade. I want to teach it to somebody younger.",
+  "win": "taught {his} trade to somebody younger",
+  "lose": "found nobody who wanted to learn the trade"
  },
  {
   "kind": "ambition",
@@ -10857,10 +10857,10 @@
     "done": "tools"
    }
   ],
-  "say": "Refrigeration. It is the coming thing.",
-  "tell": "Lesson nine is about pipes. There were men in there who had never finished lesson one.",
-  "win": "got a diploma in the mail, with an eagle on it, and a job on the strength of the eagle",
-  "lose": "never sent in lesson ten"
+  "say": "I'm learning to repair refrigerators.",
+  "tell": "I'm taking a course by mail. With the diploma, I can get work repairing refrigerators.",
+  "win": "got a diploma by mail, and a job repairing refrigerators",
+  "lose": "gave up the course before the last lesson"
  },
  {
   "kind": "ambition",
@@ -10892,10 +10892,10 @@
     "done": "visits"
    }
   ],
-  "say": "I owe a man a visit. He is not going anywhere.",
-  "tell": "He took the blame for my tobacco. Nine days in the dark. I have got to do something about nine days.",
-  "win": "paid for a lawyer for somebody who had never asked for one",
-  "lose": "stopped writing to the man in the next cell"
+  "say": "I'm going to visit a friend in jail.",
+  "tell": "A man in jail took the blame for something I did. I want to pay for a lawyer for him.",
+  "win": "paid for a lawyer for {his} friend in jail",
+  "lose": "stopped visiting {his} friend in jail"
  },
  {
   "kind": "ambition",
@@ -10927,10 +10927,10 @@
     "done": "eight"
    }
   ],
-  "say": "Eight o'clock, the back room. Bring a pencil if you have one.",
-  "tell": "There is a man of fifty in there who wrote his name on Tuesday. He went outside to look at it.",
-  "win": "heard a room full of grown people read a newspaper out loud, slowly",
-  "lose": "swept the back room and gave back the key"
+  "say": "I teach reading at eight in the back room. You can come too.",
+  "tell": "Many grown people here can't read. I want to teach eight of them this winter.",
+  "win": "taught eight people to read the newspaper",
+  "lose": "could not find enough pupils and stopped teaching"
  },
  {
   "kind": "ambition",
@@ -10961,10 +10961,10 @@
     "done": "set"
    }
   ],
-  "say": "Do you know anybody with a clarinet and his own teeth?",
-  "tell": "We have got four tunes. We play them fast, and then we play them slow, and that is eight.",
-  "win": "played a whole Saturday, and somebody asked for the slow one again",
-  "lose": "sold the banjo"
+  "say": "Do you know anybody who plays the clarinet?",
+  "tell": "I'm starting a band. We need three players and five songs.",
+  "win": "played a whole Saturday night with {his} band",
+  "lose": "gave up the band and sold {his} banjo"
  },
  {
   "kind": "ambition",
@@ -10996,10 +10996,10 @@
     "done": "air"
    }
   ],
-  "say": "They let anybody on, after midnight. That is the beauty of it.",
-  "tell": "A hundred thousand watts. My aunt in Kansas could hear me without the wireless.",
-  "win": "was on the air for eleven minutes, and got two letters",
-  "lose": "sang to the mirror"
+  "say": "Do you listen to the radio after midnight? They let anybody sing then.",
+  "tell": "I want to sing on the radio, so that my aunt in Kansas can hear me.",
+  "win": "sang on the radio and got two letters from listeners",
+  "lose": "gave up the idea of singing on the radio"
  },
  {
   "kind": "ambition",
@@ -11039,10 +11039,10 @@
     "done": "wall"
    }
   ],
-  "say": "Do not smile. You will be glad later that you did not.",
-  "tell": "In ten years nobody will believe any of this. I want it on glass.",
-  "win": "hung forty faces on a wall, and people came in to find their own",
-  "lose": "pawned the camera"
+  "say": "May I take your photograph? Please don't move.",
+  "tell": "I want to photograph everybody in this town and hang the pictures on one wall.",
+  "win": "hung forty photographs of the townspeople on a wall",
+  "lose": "needed money and pawned the camera"
  },
  {
   "kind": "ambition",
@@ -11074,10 +11074,10 @@
     "done": "street"
    }
   ],
-  "say": "What do you hear at noon here? Exactly. Nothing.",
-  "tell": "A bell. Not for the church, for the town. So that everybody knows it is the same noon.",
-  "win": "heard the bell the first time from the far end of the street, and took {his} hat off",
-  "lose": "gave everybody their dimes back"
+  "say": "I'm collecting money for a town bell. Will you give a dime?",
+  "tell": "This town has no bell, and few people own a watch. I want to buy one that rings at noon.",
+  "win": "bought a bell for the town",
+  "lose": "could not collect enough for a bell and gave everybody their dimes back"
  },
  {
   "kind": "ambition",
@@ -11109,10 +11109,10 @@
     "done": "ribbon"
    }
   ],
-  "say": "It is the lard. Never tell anybody that it is the lard.",
-  "tell": "She has won it nine years running. Nine years. With tinned peaches.",
-  "win": "took the ribbon at the County Fairground, and was gracious about it for almost an hour",
-  "lose": "let her have it for the tenth year"
+  "say": "I'm baking a pie for the contest at the fair.",
+  "tell": "The same woman has won the pie contest nine years running. I want to beat her.",
+  "win": "won the pie contest at the County Fairground",
+  "lose": "gave up trying to win the pie contest"
  },
  {
   "kind": "ambition",
@@ -11152,10 +11152,10 @@
     "done": "truck"
    }
   ],
-  "say": "What do you pay for flour? What if six of us paid it together?",
-  "tell": "One truck, nine families, and no man in the middle with a gold tooth.",
-  "win": "drove the first load home for nine families",
-  "lose": "found that nine families want nine kinds of flour"
+  "say": "What do you pay for flour? If six of us buy it together, it's cheaper.",
+  "tell": "I want nine families to buy their food together, straight from the mill, so that it costs less.",
+  "win": "drove the first load of cheap flour home for nine families",
+  "lose": "could not get nine families to agree"
  },
  {
   "kind": "ambition",
@@ -11188,10 +11188,10 @@
     "done": "clear"
    }
   ],
-  "say": "Nights. You get used to the noise. You do not get used to the quiet after.",
-  "tell": "Eight weeks without missing one, and they put your name on the board in paint instead of chalk.",
-  "win": "had {his} name on the board in paint",
-  "lose": "was told on a Friday not to come on Monday"
+  "say": "I work nights now, so I sleep in the daytime.",
+  "tell": "I need to work eight weeks without missing a shift. Then the job's permanent.",
+  "win": "got a permanent job on the night shift",
+  "lose": "lost the job on the night shift"
  },
  {
   "kind": "ambition",
@@ -11231,10 +11231,10 @@
     "done": "war_chest"
    }
   ],
-  "say": "People come to me. I listen. That is all it is.",
-  "tell": "I do not want to rob this town. I want to be who it asks.",
-  "win": "sat at the corner table, and people waited to be asked over",
-  "lose": "found the corner table taken"
+  "say": "If you have a problem in this town, you can come to me.",
+  "tell": "I want everybody in this town to ask me before they do anything.",
+  "win": "became the most powerful crook in town",
+  "lose": "could not become boss, because somebody else already was"
  },
  {
   "kind": "ambition",
@@ -11274,10 +11274,10 @@
     "done": "box"
    }
   ],
-  "say": "I like architecture.",
-  "tell": "There is one in there that they say cannot be done. The man who told me that sold it to them.",
-  "win": "did the one that cannot be done, and could tell nobody",
-  "lose": "folded the drawings very small, and burned them"
+  "say": "I'm interested in architecture.",
+  "tell": "There's a safe in Dallas that nobody has ever opened. I'm going to open it.",
+  "win": "opened the safe that nobody had ever opened",
+  "lose": "gave up on the safe and burned the drawings"
  },
  {
   "kind": "ambition",
@@ -11317,10 +11317,10 @@
     "done": "paid"
    }
   ],
-  "say": "Catfish.",
-  "tell": "It comes over in the fog, and I only happen to own a boat. There is no law against fog.",
-  "win": "brought forty loads across, and never got {his} feet wet",
-  "lose": "let the river keep the boat"
+  "say": "I'm a fisherman. I catch catfish.",
+  "tell": "I'm going to smuggle whiskey across the river in my boat, on foggy nights.",
+  "win": "smuggled whiskey across the river and was never caught",
+  "lose": "gave up smuggling and sold the boat"
  },
  {
   "kind": "ambition",
@@ -11360,10 +11360,10 @@
     "done": "spent"
    }
   ],
-  "say": "Wedding invitations.",
-  "tell": "The paper is right and the green is right. It is the President. He keeps coming out worried.",
-  "win": "passed the last one in a church, and stopped",
-  "lose": "threw the plates into the lake, one by one"
+  "say": "I print wedding invitations.",
+  "tell": "I'm printing false banknotes. The paper's right, but the president's face isn't good enough yet.",
+  "win": "spent the last of the false banknotes and stopped printing them",
+  "lose": "gave up printing banknotes and threw the plates into the lake"
  },
  {
   "kind": "ambition",
@@ -11395,10 +11395,10 @@
     "done": "print"
    }
   ],
-  "say": "You are too young to remember, I expect.",
-  "tell": "There was a time they put the chairs up when I came in. I would like to hear it told once more.",
-  "win": "heard a stranger at the bar tell it, all wrong, and did not correct him",
-  "lose": "noticed that nobody was listening"
+  "say": "I was famous once, but you're too young to remember.",
+  "tell": "I used to be a famous outlaw. I want the newspaper to print my story once more.",
+  "win": "got the newspaper to print {his} old story",
+  "lose": "found that nobody was interested in {his} old stories"
  },
  {
   "kind": "ambition",
@@ -11429,9 +11429,9 @@
     "done": "last"
    }
   ],
-  "say": "One more. Everybody says one more.",
-  "tell": "Not for the money. So that the last thing they wrote about me is not the last thing they wrote.",
-  "win": "had one more headline, and cut it out alone",
-  "lose": "looked at the door of the bank for a long time, and went in to change a dollar"
+  "say": "I'm going to do one last job.",
+  "tell": "I want to rob one more bank, so that people remember me for something good.",
+  "win": "robbed one more bank and got one more headline",
+  "lose": "went to rob a bank, lost {his} nerve and left again"
  }
 ]

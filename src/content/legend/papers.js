@@ -2,146 +2,146 @@
 import {aways,headlines,posters,signs,letters} from './_kit.js';
 export default [...headlines(`
 == bank plain
-{place} NOW SAID TO HAVE LOST {amount}
-The sum taken from {place} has grown again. It was a good deal less on the day. The president asks readers to stop adding to it, as depositors are starting to ask him where he got so much.
+{amount} STOLEN FROM {place}, PEOPLE NOW SAY
+People in {town} now say that the robbers took {amount} from {place}. The bank says that it was much less. Its president asks customers not to repeat false figures.
 == bank kind
-DID BANDITS PAY FARMERS' DEBTS? BANK SAYS NO, LOUDLY
-Three persons who were not there have told this paper that {o} gave money back to the poor at {place}. The one who was there does not remember that. He does remember that they said please.
+DID ROBBERS GIVE MONEY TO THE POOR? BANK SAYS NO
+Three people have told this paper that {o} gave money back to poor customers at {place}. None of the three was there. A teller who was there says that it did not happen, but that the robbers were polite.
 == bank cruel
-WITNESS TO {place} RAID NOW RECALLS MORE CRUELTY
-A customer who said last week that {o} behaved well now remembers shouting. A second remembers screaming. A third was in Tulsa. The police have asked all three to write it down, and to stop meeting for coffee.
+CUSTOMERS SAY {place} ROBBERS WERE CRUEL
+Two customers now say that {o} shouted at people and pushed them to the floor at {place}. Last week the same two said that the robbers were quiet. Police will question both of them again.
 == store plain
-{n} BANDITS NOW COUNTED IN HOLD-UP
-The keeper of {place} knows how many robbed him, having been there. He has been corrected about it by his own customers, and has begun to doubt himself.
+HOW MANY ROBBERS WERE THERE? CUSTOMERS SAY {n}
+Customers say that {n} robbers held up {place}. The owner, who was there, says that there were not so many.
 == store kind
-"THEY PAID FOR THE BREAD": KEEPER TIRED OF QUESTION
-Strangers stop at {place} to ask whether {o} truly paid for a loaf. The keeper says he was looking at the gun. He has put up a card that says YES, to save time.
+STORE OWNER ASKED ABOUT POLITE ROBBERS
+Strangers keep stopping at {place} to ask whether {o} really paid for a loaf of bread. The owner says that he does not know, because he was looking at the guns.
 == store cruel
-FOUR CENTS AND A MEDICINE JAR
-Much is said in favor of {o} in places where nobody has been robbed. At {place} the drawer is being kept open, and empty, so that people may look at it.
+ROBBED STORE MAY HAVE TO CLOSE
+The owner of {place} says that {o} took all his money, and also what he had saved for medicine. He does not know whether he can keep the store open.
 == killing plain
-{victim} REMEMBERED
-Friends of {victim} met on Sunday. They told stories in which nobody was shot. This paper was asked to print one. It was about a borrowed ladder, and too long, and we wish now that we had made the room.
+FRIENDS REMEMBER {victim}
+Friends and family of {victim} met on Sunday to remember him. Neighbors have collected money for the funeral. Police are still looking for the killers.
 == killing cruel
-THE NAME WAS {victim}
-Songs are being made about {o}. We have heard two. Neither mentions {victim}, who had a name that would have rhymed with a number of things.
+FAMILY OF {victim} ANGRY ABOUT SONGS
+People have begun to sing songs about {o} in the bars. The family of {victim} ask people to stop. "They sing about the killers," said his sister, "and nobody mentions him."
 == mercy plain
-FREED MAN TELLS IT AGAIN
-The hostage let go by {o} near {town} addressed the Elks on Thursday. It was a longer captivity than when he told it on Monday. The applause was sincere on both occasions.
+FREED HOSTAGE SPEAKS TO ELKS CLUB
+The hostage whom {o} set free near {town} told his story to the Elks on Thursday. He said that he was well treated and was let go beside the road.
 == mercy kind
-MOTHER OF FREED MAN HAS NO COMPLAINT
-"They wiped their feet," said the mother of the man whom {o} set free. She was asked whether they were not dangerous criminals. She said that so was her late husband's brother, and he never wiped his.
+MOTHER OF HOSTAGE THANKS ROBBERS
+"They brought my boy home, and they wiped their feet at the door," said the mother of the man whom {o} set free. The sheriff reminded her that they had also taken him.
 == mercy cruel
-MERCY, OR SPORT?
-Those who praise {o} for letting a hostage go might ask him how he sleeps. We did. He said, on the side facing the door.
+FREED HOSTAGE STILL AFRAID
+The man whom {o} took hostage near {town} cannot sleep and has not gone back to work. "People say that they were kind to me," he said. "They pointed a gun at my head."
 == gift plain
-MONEY LEFT BY UNKNOWN HAND; EVERYONE KNOWS WHOSE
-Another family near {town} has found money and not found out where it came from. They were seen to look down the road as they said it.
+POOR FAMILY FINDS MONEY AT DOOR
+A family near {town} found money on their doorstep on Monday. They say that they do not know who left it. Their neighbors believe that it was {o}.
 == gift kind
-CHURCH ASKED TO RETURN BANDIT'S DOLLAR; ROOF FIXED ALREADY
-The sheriff has asked for a sum believed to have come from {o}. The pastor replied that he would be glad to give it back, and that the sheriff would find it nailed down, forty feet up, and keeping the rain out.
+CHURCH KEEPS ROBBERS' MONEY
+The sheriff has asked the church to return money that it was given by {o}. The pastor says that he cannot, because he has already spent it on a new roof.
 == gift cruel
-WHOSE MONEY WAS IT?
-Thanks have been offered to {o} for a gift near {town}. A storekeeper down the road from there was robbed of nearly the same sum. He has written to ask whether he might be thanked as well.
+STOREKEEPER: "THEY GAVE AWAY MY MONEY"
+People near {town} are grateful to {o} for a gift of money. A storekeeper nearby was robbed of nearly the same sum the day before. He would like it back.
 == escape plain
-CAR CREDITED WITH {n} IMPOSSIBLE FEATS
-It is now said that {o} outran an airplane. The chief asks citizens to remember that it is a Ford. A Ford dealer asks them to remember it too.
+POLICE CHIEF: ROBBERS' CAR IS ONLY A FORD
+Some people now say that {o} escaped from {n} police cars at once. The chief says that this is not true. He says that the robbers have an ordinary Ford, and that his men need faster cars.
 == escape kind
-DEPUTY THANKS PARTY UNKNOWN FOR ROPE
-A deputy whose car lay in a ditch near {town} will not say who threw him a line. He says it was a good knot.
+ROBBERS HELPED DEPUTY OUT OF DITCH
+A deputy's car went into a ditch near {town} during a chase. He says that somebody threw him a rope and drove on. Many people believe that it was {o}.
 == escape cruel
-"WHAT ABOUT MY WAGON?"
-There is talk of the fine driving of {o}. A melon grower who was on the same road at {town} has been going from office to office with a wheel under his arm. It is the only one he found.
+MELON GROWER HURT IN POLICE CHASE
+A melon grower was thrown from his wagon near {town} when {o} drove past at high speed. His arm is broken, and the wagon is destroyed. He asks who will pay for it.
 == fire plain
-FIRE AT {place} STILL GROWING, IN THE TELLING
-The fire at {place} has now destroyed most of {town}, according to visitors from elsewhere. {town} is standing. It wishes to thank those who sent blankets.
+FIRE DESTROYED ONLY ONE BUILDING
+Some newspapers have reported that {o} burned down most of {town}. This is wrong. Only {place} was destroyed, and nobody else in town lost a home.
 == fire kind
-DOG SAVED FROM FLAMES; WHOSE DOG?
-It is said that {o} went back into {place} for a dog. Seven persons have come to claim it. No dog has come forward.
+DOG SAVED FROM FIRE AT {place}
+A witness says that {o} carried a dog out of {place} before the fire. The dog is at the police station, where the owner can collect it.
 == fire cruel
-THIRTY YEARS TO BUILD
-The owner of {place} was seen in the ashes with a rake. He has found the cash drawer and one spoon. He said that it was a very good spoon.
+OWNER LOSES EVERYTHING IN FIRE
+The owner of {place} spent thirty years building up his business. Yesterday he searched the ashes and found only the cash drawer. Police believe that {o} set the fire.
 == arrest plain
-CELL OF {o} VISITED BY HUNDREDS
-The jail has asked the public to stop bringing cameras. The cell is an ordinary cell. A piece of the bench has already gone.
+CROWDS COME TO SEE {o} IN JAIL
+Hundreds of people have come to the jail to see {o}. The sheriff asks the public to stay away and not to bring cameras.
 == arrest kind
-FLOWERS FOR PRISONER; SHERIFF HAS HAY FEVER
-Eleven bunches came for {o} on Tuesday. The sheriff has moved his desk into the street.
+FLOWERS SENT TO PRISONER
+Eleven bunches of flowers arrived at the jail for {o} on Tuesday. The sheriff has given them to the hospital.
 == arrest cruel
-TURNKEY GIVES NOTICE
-A man who sat outside the cell of {o} for one night has taken up his father's trade, which is wells. He says that it is quieter down there.
+JAILER QUITS AFTER ONE NIGHT
+A jailer who guarded {o} for one night has given up his job. He says that he and his family were threatened.
 `),...posters(`
 == hero
-WANTED. {o}. Reward {bounty}. (In pencil below:) Not by us.
-WANTED. {o}. Known to be polite. This is not a recommendation.
+WANTED. {o}. Reward {bounty}. (In pencil below:) We will not tell you anything.
+WANTED. {o}. May be polite, but is armed. Call the sheriff.
 == butcher
-WANTED. {o}. Reward {bounty}. Do not approach. Do not speak. Go home and telephone.
-WANTED FOR MURDER. {o}. If you have seen them, your county will pay for the call.
+WANTED. {o}. Reward {bounty}. Armed and dangerous. Do not go near them. Call the sheriff.
+WANTED FOR MURDER. {o}. If you see them, telephone at once. The county pays for the call.
 == famous
-WANTED. {o}. Reward {bounty}. This notice is county property. Taking it as a souvenir is also a crime.
+WANTED. {o}. Reward {bounty}. Do not remove this poster. It belongs to the county.
 WANTED. {o}. (Fourth printing. Please stop taking these.)
 == ghost
-WANTED. Name not known. Face not known. Anybody who knows anything is asked to say so.
+WANTED. Name unknown. No description. If you know anything about these robberies, call the sheriff.
 `),...aways(`
 == jail
-{who} HELD AT THE COUNTY JAIL
-{who}, well known at {place}, is a guest of the county. The sheriff would not say for how long. Somebody has been in to feed the cat.
+{who} IN COUNTY JAIL
+{who}, who is well known at {place}, was arrested and is in the county jail. The sheriff would not say for how long.
 == jail
-{who} WILL BE AWAY SOME TIME
-There was a chair empty at {place} this morning. {who} is in jail. Those who are surprised and those who are not were about even at the barber's.
+{who} ARRESTED
+{who} has been arrested and will be in jail for some time. Friends at {place} say that they are surprised.
 == crook
-{who} LED TWO LIVES, SAYS SHERIFF
-Until this week {who} was a face everybody knew at {place}. The sheriff now has a list of evenings to ask about. Several neighbors have gone home to count their spoons.
+{who} WAS A CRIMINAL, SAYS SHERIFF
+Everybody at {place} knew {who} as an honest neighbor. The sheriff now says that {who} has been stealing for some time. He asks anybody who has lost property to come forward.
 == left
-{who} GOES WEST
-{who} has sold what could be sold, given away the stove, and gone. The place at {place} is empty. A forwarding address was promised.
+{who} MOVES TO CALIFORNIA
+{who} has sold the furniture and left for California to look for work. {place} has lost a regular visitor.
 == left
-ONE FEWER AT CHURCH ON SUNDAY
-{who} left on the morning train with two bags and did not look back, says the station agent, who always checks. {place} will have to manage.
+{who} LEAVES TOWN
+{who} left on the morning train with two bags. People at {place} do not know where {who} has gone.
 == visit
-{who} IS VISITING RELATIVES
-{who} is away for some days on family business. Whoever is owed money at {place} is asked to be patient, and whoever owes it is asked not to be.
+{who} VISITING RELATIVES
+{who} is away for some days on family business. Anybody with a message may leave it at {place}.
 == released
-{who} IS HOME
-{who} has served the time and is back in town. Nobody at {place} said anything, and then somebody poured a coffee.
+{who} OUT OF JAIL
+{who} has been released from jail and is back in town. Friends at {place} welcomed {who} back.
 == back
-{who} IS BACK, AND THINNER
-{who} has returned. It was hot, there was no work, and the oranges belonged to somebody. The old place at {place} had been kept, more or less.
+{who} HOME FROM CALIFORNIA
+{who} has come home. There was no work in California and too many people looking for it. {who} can be found at {place} again.
 `),...signs(`
 == hero
-NO CREDIT, EXCEPT YOU KNOW WHO
-WE HAVE NOT SEEN ANYBODY
+NO CREDIT. BUT IF YOU HELPED US, YOU EAT FOR FREE
+WE DO NOT ANSWER QUESTIONS ABOUT OUR CUSTOMERS
 == butcher
-CASH KEPT ELSEWHERE. SO IS THE GUN. GUESS WHICH IS NEARER
-CLOSED AT DARK UNTIL THEY ARE CAUGHT
+NO CASH KEPT IN THIS STORE. THE OWNER HAS A GUN
+WE CLOSE AT DARK UNTIL THE KILLERS ARE CAUGHT
 == famous
-THEY SAT AT THIS TABLE. PIE 10 CENTS. AT THIS TABLE, 15
-AS ROBBED BY THE FAMOUS BANDITS
+THE FAMOUS OUTLAWS ATE AT THIS TABLE. PIE 10 CENTS, AT THIS TABLE 15
+THIS STORE WAS ROBBED BY THE FAMOUS BANDITS. COME IN AND SEE
 == ghost
-WE LOCK THE BACK NOW TOO
+BACK DOOR LOCKED BECAUSE OF BURGLARS. PLEASE USE THE FRONT
 `),...letters(`
 == verse
 Send the verses you wrote
-VERSES FROM SOMEBODY ON THE ROAD
-These came in the mail with no address and two stamps, one more than it needed. We do not say that they came from {o}. We say that whoever wrote them has been listening to people talk.
+POEM ARRIVES IN THE MAIL
+A poem about the outlaws has come to this office without an address. We believe that {o} sent it, and we print it below. The police have the envelope.
 == verse
 Send the verses you wrote
 A POEM, POSTMARKED {town}
-Our city desk read these lines from {o}, and wept, and then checked its watch and wallet. The spelling is perfect. The police have been given the envelope. We kept the poem.
+This paper has received a poem from {o}, mailed in {town}. We have given the envelope to the police and kept the poem. Readers will find it on this page.
 == deny
 "That is not how it was"
-"NOT US," SAYS LETTER ON {place} AFFAIR
-A letter from {o} corrects what has been printed and said about {place}. It is short, and offended. It ends by saying that they have done enough, and see no reason to be given other people's work as well.
+"IT WAS NOT US," SAYS LETTER ABOUT {place}
+A letter from {o} says that the reports about {place} are wrong. The letter says that somebody else did it, and asks us to print the truth.
 == claim
 "That was us, and here is how you can tell"
-LETTER GIVES NAMES IN {place} AFFAIR
-A letter signed {o} describes the inside of {place}, including a calendar that was two months behind. Somebody has gone to look. It was.
+LETTER CLAIMS {place} CRIME
+In a letter signed {o}, the writer admits the crime at {place}. As proof, the letter says that the calendar on the wall there showed the wrong month. We went to look, and it did.
 == widow
 Twenty dollars, for the family. No name on it
-TWENTY DOLLARS, NO NAME
-An envelope came for the family of {victim}. There was no letter in it, only a sheet of paper with nothing written on it, folded as if something had been going to be. The family have not decided what to do with the money.
+MONEY SENT TO FAMILY OF {victim}
+The family of {victim} received an envelope with twenty dollars in it and no name. They believe that it came from the killers, and they have not decided whether to keep it.
 == farewell
 "You will not hear from us again"
-"GONE, AND NOT COMING BACK"
-Word came from {o} of having left this part of the country, and wishing it well. Police think it a trick. Our circulation manager hopes that it is.
+OUTLAWS SAY THEY ARE LEAVING
+A letter from {o} says that they have left this part of the country and will not come back. Police think that it may be a trick.
 `)];

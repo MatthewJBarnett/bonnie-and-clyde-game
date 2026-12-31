@@ -2,53 +2,53 @@
 import {greets,looks} from './_kit.js';
 export default [...greets(`
 == hero
-I know who you are. I didn't say anything. I just wanted to have said that I knew.
-You eat something before you go. No, sit. Nobody comes up this road but the mail.
-My mother has you in her prayers. Between the president and the cow.
-Is it true about the mortgage book? Don't tell me. I'd rather have it be true.
-There's a bed over the barn. I'm not offering it. I'm telling you where it is.
-You're {o}. Well. You're thinner than the song.
+I know who you are, but don't worry. I won't tell the police.
+Sit down and have something to eat. You're safe here.
+My mother prays for you every night.
+Is it true that you burned the mortgages at the bank? Everybody here is grateful.
+You can sleep in my barn tonight if you need to hide.
+You're {o}! I've heard a song about you.
 == butcher
-Take it. Whatever it is. Take it, please, there's only me here.
-I have two children. I'm just saying it. I'm just saying that I do.
-I knew a man you knew. You'd only have known him a minute.
-We don't want any trouble. We didn't want any the last time.
-You're {o}. Please stand where I can see your hands. Please.
-I'll serve you. You'll forgive me if I don't talk.
+Take whatever you want, but please don't hurt me.
+Please don't shoot. I have two children.
+I knew one of the men you killed. He was my friend.
+We don't want any trouble here. Please leave.
+You're {o}. Please keep your hands where I can see them.
+I'll serve you, but I don't want to talk to you.
 == famous
-Say, aren't you {o}? No. No, you'd say no, wouldn't you? That's just what you'd say.
-Would you sign this? It's only a flour sack. It's clean on that side.
-I bet a man a dollar you were taller.
-There was a fellow in here on Tuesday who said that he was you. He left without paying, so we believed him.
-My husband says you're dead. He'll be so put out.
-You look like your picture. I'd change something, if I were you. I'd start with the hat.
+Aren't you {o}? I've seen your picture in the newspaper!
+Would you sign your name for me, please? You can write it on this flour sack.
+I thought that you'd be taller.
+A man came in on Tuesday and said that he was you. He left without paying.
+My husband told me that you were dead!
+You look just like your picture. You should wear a different hat, or the police will know you.
 == ghost
-We've had some trouble hereabouts. Somebody. Nobody knows who. You haven't seen anybody, have you?
-They say you can't hear it when it comes. They say the money's just gone. Can I help you?
-Did you shut that door behind you? I shut that door.
+There have been some robberies near here, and nobody knows who did them. Have you seen anybody?
+Somebody has been stealing money around here at night. Can I help you?
+Did you just come in? I didn't hear the door.
 `),...looks(`
 == name
-I heard the name. One of them called out, and the other one turned round. People do. You can't help it, it's your name.
+I heard the name. One of the robbers shouted it, and another one turned round.
 == face
-No mask. I looked straight at the face, and it looked at me, and I thought, now we've both been introduced.
-I'd know that face in my soup.
+The robber wasn't wearing a mask. I saw the whole face, and I'd know it again.
+I'd recognise that face anywhere.
 == plate
-I read the plate. I read all plates. My wife says it's a sickness. {plate}.
-{plate}. I wrote it on my cuff, and then on the wall, in case they took the shirt.
+I wrote down the license plate. It was {plate}.
+The plate was {plate}. I remembered it, so that I could tell the police.
 == car
-I never saw them properly. I saw the car. A {car}. My boy has a picture of one over his bed.
-It was a {car}, and it stood there with the motor running for five minutes. Who does that, with gas what it costs?
+I didn't see their faces, but I saw the car. It was a {car}.
+They came in a {car}. It stood outside for five minutes with the motor running.
 == coat
-I couldn't see the face, but I saw the clothes: {coat}. I sew. You see clothes, if you sew.
+I couldn't see the face, but I remember the clothes: {coat}.
 == mask
-A handkerchief over the nose, and over that two eyes. I could tell you about the eyes, but you'd want to know the color.
+They had handkerchiefs over their faces, so I only saw their eyes.
 == voice
-I was on the floor. I saw shoes. But I heard them talk, and if they talk to me again, I'll know it.
+I was lying on the floor, so I only saw their shoes. But I heard them talk, and I'd know that voice again.
 == kind
-I'm to say that they were civil. They told me to say so, and it happens to be so, and I don't know what to do about that.
+They were polite to us. They asked me to tell you that, but it's true.
 == dead
-I didn't see who it was. I was looking at him. I was the only one near enough, and somebody ought to look at him.
+I didn't see who fired. I was trying to help the man who was shot.
 == nothing
-I didn't see a thing. I heard the till. I thought it was a customer.
-I was in the back, with the beans. When I came out there was nobody there, and it was very tidy.
+I didn't see anything. I only heard the till open, and I thought it was a customer.
+I was in the back room. When I came out, the money was gone.
 `)];

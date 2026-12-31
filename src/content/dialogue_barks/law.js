@@ -3,121 +3,121 @@ import {barks} from './_kit.js';
 export default barks(`
 @police
 > greet
-Morning. Is that your car? I like that car. What is it, about a year old?
-Keep it slow through town. There's a school, and there's my supper.
-You folks just passing? That's what I like to hear.
+Good morning. Is that your car?
+Drive slowly through town, please. There's a school on this street.
+Are you folks just passing through?
 > challenge
-Hold on a minute there. Take your hand out of your coat. Slow, like it's asleep.
-Engine off, please. ...I did say please.
-You match a card I've got. Let's just both stand still while I find the card.
+Stop there. Take your hand out of your coat, slowly.
+Turn your engine off, please, and stay in the car.
+You look like a man we're searching for. Stand still while I check.
 > spotted
-It's them! It's the Ford! Oh, Lord, it's really them!
-{o}! You're under arrest! Please be under arrest!
-That's {o}! Get on the wire, get everybody!
+That's the Ford we're looking for! It's them!
+{o}! You're under arrest!
+That's {o}! Call the station and get more men!
 > lost
-They were right here. There's the dust still up.
-Which way? Did anybody see which way? Did ANYBODY look?
-He drives like the road owes him money. They're gone, Sarge.
+They were here a minute ago. Search the street!
+Did anybody see which way they went?
+We've lost them, Sergeant. Their car's faster than ours.
 > search
-Look in the loft. I'll hold the ladder. No, you look in the loft.
-The stove's warm. Somebody's left half a sandwich. That's them, they always leave half.
-Nice and easy. Anybody in there has got more bullets than we have sense.
+You look in the loft. I'll hold the ladder.
+This stove's still warm, so they haven't been gone long.
+Try that door, but stand to one side of it. They have guns.
 > reload
-Hold on! They only gave me the six!
-Loading! My hands are wet!
+I'm loading! Cover me!
+I'm out of bullets! Wait for me!
 > flank
-Go round by the wash house! And keep off her clean sheets!
+Go round the side and get behind them!
 > cover
-Down! Down! This door's only tin!
-Behind the trough! Move your feet, Eddie!
+Get down! Get behind something!
+Get behind that trough, Eddie!
 > suppress
-Keep it up! Keep it on the window! Not the lady's window!
+Keep shooting so they can't move!
 > hurt
-It's my hand! I can't feel my hand!
-Oh, that's me. That's my blood. Tell Ruth.
+They shot me in the hand!
+I'm hit! Somebody help me!
 > mandown
-{victim}! {victim}, look at me! Get a car over here!
-He's got babies! He's got three babies!
+{victim}'s been shot! Bring a car over here!
+There's an officer down! Get a doctor!
 > retreat
-Get back! I'm not burying anybody else for ninety dollars a month!
+There are too many of them! Get back to the cars!
 > surrender
-I'm putting it down. See? I've a dog at home. I'm putting it down.
+Don't shoot! I'm putting my gun down.
 > hostage
-Everybody stop! He's got a girl in front of him! STOP!
-All right. All right, you've got a way out. Just leave her on the road, son.
+Stop shooting! They've got a hostage!
+All right, we'll let you leave. Just let the hostage go.
 > down
-They're down. Don't go near. Don't anybody go near yet.
+They're down. Don't go near them until I say so.
 > kill
-I never... that's the first time I ever fired it.
+I've never shot anybody before.
 > plead
-I pay for my own bullets, mister. I don't want to use one, either.
+Please don't shoot me. I've got a wife. You can have my gun.
 > robbed
-That's a city pistol. They'll take it out of my pay.
+They took my pistol. The city will make me pay for it.
 > gawk
-That came from the bank. Tell me that didn't come from the bank.
+Those shots came from the bank!
 > bribe
-You dropped this, did you? It's funny. People are always dropping them.
-Put that back in your pocket, and I'll pretend it was a handkerchief.
+How much are you offering? All right. Give it to me and drive on.
+Leave the money on the seat, and don't let my sergeant see it.
 > roadblock
-Turn your lamps off and step down, everybody. We're only counting faces.
-Go on through. Keep your windows up. If you see a tan Ford, you didn't, and you call me.
+Turn your lights off and get out of the car, please. We're checking everybody.
+You can go through. If you see a tan Ford, call the sheriff.
 > chase
-Can't you go faster? That's a lady passing us!
-She's boiling! We'll have to stop! I SAID she'd boil!
+Drive faster! They're getting away!
+Our motor's overheating! We'll have to stop!
 > state_line
-That's the line. That's as far as I'm paid to be angry.
+They've crossed the state line. We're not allowed to follow them.
 > escaped
-I hit him. I'm sure that I hit something. I may have hit the sign.
+They got away, but I'm sure I hit their car.
 > idle
-Eleven hours on this corner. I've been asked the time forty times, and nobody's told me it.
-He was a good officer. Everybody's a good officer, after.
-They get two V-8s and a machine gun. We've got a bicycle, and Walter has the bicycle.
-My girl plays Bonnie and Clyde in the yard. I'm the one that gets shot. I let her.
+I've stood on this corner for eleven hours. The next man is late.
+They have two V-8s and a machine gun. I came to work on a bicycle.
+The city doesn't pay for our bullets, so I have to buy my own.
+My little girl wanted to play Bonnie and Clyde in the yard. I told her no.
 > idle town:dallas
-Captain's new boots cost what I make in a month. I polish mine myself.
+The captain bought new boots that cost a month of my pay. Where did he get the money?
 > idle town:joplin
-Nobody parks in front of that garage now. Nobody says why. It's just always empty.
+Robbers like Joplin because they can be in Kansas or Oklahoma in ten minutes.
 > idle town:gibsland
-Sheriff says to sit here and watch the road. I said, what for? He said, "It's pretty."
+The sheriff told me to watch this road, but he won't tell me why.
 > idle town:boise_city
-I served papers on the Harkers today. She gave me coffee. I'd sooner she had thrown it.
+I had to tell the Harkers today that they're losing their farm.
 > idle town:west_dallas
-There's not one soul over here'll give me the time of day, and there's a clock right there.
+Whenever I ask a question in West Dallas, people go indoors.
 > idle from:1934-02
-That Hamer slept in his car outside. I took him coffee. He asked me what size tyres they run.
+Frank Hamer came by the station. He asked me what size tyres the Barrow car has.
 > rain
-Water's in my badge.
+I have to stand in this rain for eight hours, and my coat leaks.
 > dust
-Can't see my own horn button. If they come by now, they can have the town.
+I can't see across the street in this dust. Stay near the car.
 > cold
-Get them walking about in this, and I'd arrest them just for the exercise.
+I'm freezing. Is there any coffee left?
 > night
-Who's there? If you're a cow, say so.
-All's well. I mean, nothing's on fire.
+Who's there? Come out where I can see you.
+Check that lock. Somebody left it open last night.
 > fog
-I can hear a motor. It's ahead. No, behind. Now it's ahead.
+I can hear a motor, but I can't see a car in this fog.
 > recognise
-Don't look up. Finish your eggs. That's {o} at the counter.
+Don't look round. {o} is sitting at the counter.
 @guard
 > greet
-You can look at the vault. Everybody looks at the vault. It's a vault.
-Mind the floor, it's been waxed. We have got money for wax.
+Can I help you? The manager's at his desk.
+Be careful on the floor. It's just been waxed.
 > challenge
-That's far enough. There's a line on the ground. I painted it.
-Hands where I can see them. I've had a very long night, and nothing's happened, and I'd like to keep it.
+Stop there. Customers aren't allowed past that line.
+Stand still and show me your hands.
 > spotted
-You there! In the... Oh, no. Oh, no, that's a machine gun.
+They've got a machine gun! Call the police!
 > gawk
-That'll be the cat. Please be the cat.
-Hello? I'm coming down there. I'm telling you I'm coming down there, so you've got time.
+Who's down there? Is that you, Albert?
+I heard something. I'm coming down to look!
 > idle
-Forty years a farmer, and now I guard the fellow that took it.
-They pay me eighteen a week, and there's ninety thousand behind that door. I try not to do that sum.
-I've read the fire notice four hundred times. It's got a mistake in it.
+This bank took my farm, and then I had to take a job guarding it.
+They pay me eighteen dollars a week to guard ninety thousand.
+I have six more hours to stand here. I wish they'd give me a chair.
 > surrender
-It's not my money! I'll hold the door for you!
+Don't shoot! It isn't my money. You can go in!
 > plead
-I've only got a whistle! The gun's for show, there's a cork in it!
+My gun isn't loaded! The bank never gave me any bullets!
 > night
-Every pipe in this building's got something to say after two o'clock.
+That noise is only the water pipes. They knock every night.
 `);

@@ -37,9 +37,9 @@ And I'll tell you I'm one. I am.
 
 == open ghost
 Somebody came and somebody went
-And nobody saw the face.
-There was nothing left on the counter there
-But the dust, and a cleaner place.
+And nobody saw a face.
+The cash box used to stand right there,
+And there's only dust in its place.
 
 == deed bank plain
 They walked in at {place}
@@ -48,10 +48,10 @@ And they took {amount}, says the president,
 And he's thinking it might be more.
 
 == deed bank kind
-They opened the books at {place}
+They found the mortgages at {place}
 And they struck a kitchen match,
-And forty farms went up the flue
-And came home by the garden latch.
+And forty families kept their farms
+When they burned the whole big batch.
 
 The teller shook at {place}
 And they told him, take a chair.
@@ -61,8 +61,8 @@ It's the one with the oil in his hair.
 == deed bank cruel
 They lined them up at {place}
 With their faces to the wall,
-And the one who begged and the one who prayed
-Got the same hard word, that's all.
+And they shouted at the ones who prayed
+And they robbed them, one and all.
 
 == deed store plain
 He'd a dollar's worth of licorice
@@ -79,25 +79,25 @@ And they wiped their feet off the floor.
 == deed store cruel
 It was nickels and dimes at {place},
 It was all that the old man had.
-You can call it a war on the bankers, boys.
-He'd a banker too, and bad.
+He owed the bank for his store already,
+And now he owed it bad.
 
 == deed killing plain
 {victim} got up while it was dark
-And kissed them, going by.
-There's a plate laid still on the kitchen shelf
-And nobody will say why.
+And kissed the family good-bye.
+There's an empty chair at the table now
+And the neighbors all ask why.
 
-They wrote it small, they wrote it once,
-They got {victim} wrong.
-So I'll say it slow and I'll say it right,
-And I won't make it a song.
+They printed it small, they printed it once,
+And they spelled {victim} wrong.
+So I'll say the name for the family's sake,
+And that's why it's in this song.
 
 == deed killing cruel
 {victim} put both hands in the air
-And asked them for his life.
-I'd leave this verse out if I could.
-I was asked for it by his wife.
+And begged them for his life.
+I don't much like to sing this verse,
+But I promised it to his wife.
 
 == deed mercy plain
 They had a man in the back of the car
@@ -108,8 +108,8 @@ And he sat down there to cry.
 == deed mercy kind
 They stopped the car at the old man's gate
 And they handed him down his hat.
-He's told it now in eleven towns,
-And he always stops at that.
+He's told the story in eleven towns,
+And he's always proud of that.
 
 == deed mercy cruel
 They let him go, they let him go,
@@ -125,15 +125,15 @@ And nobody at the door.
 
 == deed gift kind
 Who paid the doctor? Nobody knows.
-Who left the sack of meal?
-There's a boy in the yard who is up and about
-And driving a barrow wheel.
+Who left the sack of flour?
+The boy was sick, and he's well again
+And he's played outside for an hour.
 
 == deed gift cruel
-They gave a dollar to the poor
-And they took it from the poor,
-And it went around like a carnival horse
-And came back to the same old door.
+They gave a dollar to a family
+That was hungry and cold and poor,
+But they'd stolen that dollar the day before
+From the family who lived next door.
 
 == deed escape plain
 Six cars went out from {town}
@@ -150,8 +150,8 @@ And the bullets in the air.
 == deed escape cruel
 They went through the market of {town}
 And they never touched the brake.
-You can hear them sing of how fast it was.
-You can ask what it cost to make.
+There were people hurt, and a cart knocked down,
+All for the money's sake.
 
 == deed fire plain
 I saw {place} go up at night,
@@ -160,16 +160,16 @@ It was pretty enough, God pardon me,
 And the smoke is in there still.
 
 == deed fire kind
-They only burned the paper, boys,
-And they meant to let it be,
-But {place} was dry as a preacher's cough
-And it followed the books, you see.
+They only meant to burn the debts,
+And to let the building be,
+But {place} was dry and the wind was high
+And it all burned down, you see.
 
 == deed fire cruel
 It took him thirty years to raise
 And a minute to come down.
-{place} was more than boards and nails,
-It was half the light in town.
+The man who owned {place} sat and wept
+On the only chair he found.
 
 == deed arrest plain
 They turned the key upon {o}
@@ -178,16 +178,16 @@ And they sat a man outside the door,
 And the roof let in the rain.
 
 == deed arrest kind
-The jailer's wife brought in the soup
-And she put the ladle by.
-It would only have made a very small key.
-But she says that she did try.
+The jailer's wife brought soup and bread
+And a blanket for the cold.
+She told the sheriff that they were young
+And the jail was damp and old.
 
 == deed arrest cruel
-The turnkey sat outside the cell
-And he would not turn his back.
-He's a railroad man this morning, boys,
-And he's glad of the ties and the track.
+The guard who sat outside the cell
+Was afraid to turn his back.
+By morning he had quit the jail
+And was laying railroad track.
 
 == close hero
 So if you're driving late and lost
@@ -203,13 +203,13 @@ And I'm leaving it there tonight.
 == close butcher
 You can make a song of a motor car
 And a song of a pretty gun.
-You can't make one of a supper cold
-And the chair that belongs to one.
+But I think of a supper that's getting cold
+And a chair that's used by none.
 
 They'll come to the end of the road some day
 And there'll be a crowd to stare,
-And I'll stay home with the washing-up.
-There's enough of us been there.
+But I'll be at home with the washing-up,
+And I won't be standing there.
 
 == close famous
 And that's the tale of the famous ones,
@@ -225,8 +225,8 @@ Than there's road from here to a star.
 == close ghost
 So leave a lamp or bar the door,
 It's all the same to me.
-It might have been the wind that came.
-But the wind don't need a key.
+They'll come in the night and go in the night
+And they'll never need a key.
 `),...rhymes(`
 == hero
 Mother, mother, who's at the gate?

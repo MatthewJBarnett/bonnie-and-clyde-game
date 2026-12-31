@@ -1954,11 +1954,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Four-thirty in the morning, K-L-Z-M, the Tri-State Station. Lamps lit? Pail packed? It's fifty-two degrees up here, and it's fifty-two degrees down there. It's always fifty-two down there. That's the one thing you can say for it."
+    "It's four-thirty in the morning, and this is K-L-Z-M, the Tri-State Station in Joplin. Good morning to the miners on the early shift. It's fifty-two degrees outside, and down in the mine it's fifty-two all year."
    ],
    [
     "Hap Purdom",
-    "Number Four shaft is running. Number Six is not, till somebody looks at that rope. I'm told somebody has looked at the rope. I'm told that he whistled. Take care, boys."
+    "Number Four shaft is working today. Number Six is closed, because the rope has to be repaired. Take care of yourselves down there, boys."
    ]
   ],
   "when": {
@@ -1977,11 +1977,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "That's the two o'clock whistle, and here they come up. My window looks right at the cage. I count them. Nobody's told me to, I just do."
+    "That's the two o'clock whistle, so the early shift is finished. I can see the men coming up from my window, and I always count them."
    ],
    [
     "Hap Purdom",
-    "That's all of them. Here's a polka."
+    "They're all up. Here's a polka for you, boys."
    ]
   ],
   "when": {
@@ -2000,15 +2000,15 @@
   "lines": [
    [
     "Hap Purdom",
-    "The following is paid for by the Lead and Zinc Company."
+    "The Lead and Zinc Company has paid for this half hour."
    ],
    [
     "Mr. Kell",
-    "Good day. There has been some loose talk of dust. Dust is natural. Our forefathers were made of it. A recent study, by us, finds that the underground air is richer than ordinary air, there being more in it."
+    "Good day. Some people say that the dust in our mine makes men ill. That is not true. The company made a study of the dust, and the company found that it is harmless."
    ],
    [
     "Mr. Kell",
-    "The Company is a family. As in any family, some must go down the hole."
+    "A man who coughs should smoke less. A man who complains can look for work somewhere else."
    ]
   ],
   "when": {
@@ -2028,15 +2028,15 @@
   "lines": [
    [
     "Hap Purdom",
-    "The following is paid for out of a hat."
+    "The next quarter hour is paid for by the union. The men collected the money in a hat."
    ],
    [
     "Stan Kowalski",
-    "Is on? Good. I speak slow, because is eleven dollars for quarter hour, and I want all of it. Company says air is rich. I say, then company should come down and have some."
+    "Hello. I am Stan Kowalski. Company says dust is harmless. I say, then Mr. Kell should come down and breathe it with us."
    ],
    [
     "Stan Kowalski",
-    "I read now sick list. You have heard hog prices. Hog has price. This is list of men. I will not hurry."
+    "Now I read names of men who are sick from dust this month. There are nineteen. I read all of them."
    ]
   ],
   "when": {
@@ -2056,11 +2056,11 @@
   "lines": [
    [
     "Stan Kowalski",
-    "In Washington they make a law, number seven, letter A. It says that worker may join union and boss may not fire him for it. I read it three times. I ask my cousin, does it say what I think it says? He is crying, so yes."
+    "In Washington they made new law. It says that worker can join union, and boss cannot fire him for it. I read it three times to be sure."
    ],
    [
     "Stan Kowalski",
-    "Company says it has not received its copy. So I am sending one. I am sending four hundred. Each one has a man holding it."
+    "Company says it did not hear about this law. So we printed four hundred copies, and tomorrow we bring them to the office. Come with us, eight o'clock at the gate."
    ]
   ],
   "when": {
@@ -2080,11 +2080,11 @@
   "lines": [
    [
     "Josie Kemp",
-    "This is Josie, from the exchange. They've given me three minutes to tell you how to use a telephone. Lift, wait, and say the number. Don't say, \"Get me Harold\". There are thirty-one Harolds."
+    "This is Josie, from the telephone exchange. Here's how to make a call. Lift the receiver, wait for me, and tell me the number. Please don't just say \"Get me Harold\". There are thirty-one Harolds in Joplin."
    ],
    [
     "Josie Kemp",
-    "Please don't listen in on the party line. We can hear you breathe. Mrs. Aldous, we can hear your clock. And if you're in trouble, you needn't give a number. Say anything. I know most of your voices by now."
+    "Don't listen to your neighbors' calls on the party line, because we can hear you breathe. And if you're in trouble, just lift the receiver and tell me where you are. I'll send somebody."
    ]
   ],
   "when": {
@@ -2103,15 +2103,15 @@
   "lines": [
    [
     "Doc Finch",
-    "For a cough, honey. For a cough that lasts a month, come and see me. For one that lasts a year, and there's grey in the handkerchief, come at night, and I'll write down what it is, whatever I wrote before."
+    "If you have a cough, take honey. If you've had it for a month, come and see me. If you work in the mine and you've had it for a year, it's the dust, and I'll put that in writing for you."
    ],
    [
     "Hap Purdom",
-    "That isn't on the sheet, Doc."
+    "The company won't like that, Doc."
    ],
    [
     "Doc Finch",
-    "No. It's been bothering me, Hap. For a burn, cold water. Never butter. People will put butter on things."
+    "It's true, Hap. Now, if you burn yourself, use cold water. Don't put butter on it."
    ]
   ],
   "when": {
@@ -2130,11 +2130,11 @@
   "lines": [
    [
     "Chief Maddox",
-    "Evening. This is your Chief. I've been asked to say, lock your car. If it's gone already, come down and tell us, and bring a pencil, we're short."
+    "Evening. This is your chief of police. Please lock your cars. If somebody's stole yours already, come down to the station and tell us. Bring a pencil, because we're out of them."
    ],
    [
     "Chief Maddox",
-    "I want to clear up about the raid on the House of Lords. It was a surprise. I don't know how come everybody was drinking milk. Some folks like milk, anyways. Goodnight."
+    "Some of you asked about our raid on the House of Lords. We didn't find no whiskey. Everybody in there was drinking milk. Somebody must've told them we was coming, anyways."
    ]
   ],
   "when": {
@@ -2153,11 +2153,11 @@
   "lines": [
    [
     "Chief Maddox",
-    "This is Chief Maddox. I had a paper to read. I'll tell you instead. I sent them boys up there on a liquor complaint. I told Wiley he'd be home for supper."
+    "This is Chief Maddox. Two of my men, Wiley Dunmore and Arthur Lyle, were shot dead yesterday. I sent them to that house. We thought it was only bootleggers."
    ],
    [
     "Chief Maddox",
-    "So if you see that car, you don't go near it. You don't be brave. You call down here and ask for me. I don't care what time it is. I'm up, anyways."
+    "The people who did it are driving a Ford V-8. If you see them, don't go near them. Telephone the station and ask for me. You can call at any hour, anyways. I ain't sleeping."
    ]
   ],
   "when": {
@@ -2178,11 +2178,11 @@
   "lines": [
    [
     "Uncle Zeb",
-    "Folks ask me is it steep, where I live. Well, I fell out of my cornfield Tuesday. Landed in the preacher's. He said, \"Zeb, that's twice this week.\" I said, \"It's a big field, Reverend, you're just under most of it.\""
+    "Folks ask me how steep it is where I live. Well, on Tuesday I fell out of my cornfield. I landed in the preacher's yard. He said, \"Zeb, that's the second time this week!\""
    ],
    [
     "Uncle Zeb",
-    "We don't look down our chimney to see is supper ready. We look down it to see are the cows home. Choose your partners! Mind the edge!"
+    "It's so steep that we look down the chimney to see if the cows have come home. Now choose your partners, folks! We're going to dance!"
    ]
   ],
   "when": {
@@ -2202,11 +2202,11 @@
   "lines": [
    [
     "Uncle Zeb",
-    "I had a hound so smart I'd show him a board, and he'd go fetch a possum just that size for the skinning. One day my wife left the ironing board on the porch. I haven't seen that dog since."
+    "I had a hunting dog so smart that I'd show him a board, and he'd bring me a possum just the size to stretch on it. One day my wife left the ironing board out on the porch. I haven't seen that dog since."
    ],
    [
     "Uncle Zeb",
-    "I had a card from him, though. He's in Montana. He says he's close."
+    "He mailed me a postcard, though. He's in Montana, and he says he's found one that's nearly big enough."
    ]
   ],
   "when": {
@@ -2226,11 +2226,11 @@
   "lines": [
    [
     "Uncle Zeb",
-    "She's nineteen, she drives a truck, I won't say what's in it, and she's got a fiddle that belonged to a man who lost it to her. Miss Cricket Malloy!"
+    "Here's a girl who's nineteen years old, drives a truck, and plays the fiddle better than any man in Missouri. Miss Cricket Malloy!"
    ],
    [
     "Cricket Malloy",
-    "This here's a breakdown. I got it off my granddad, who got it off a mule. If the sheriff's listening, that was molasses. One, two, and!"
+    "This one's a breakdown, and my granddad taught it to me. If the sheriff's listening, there's only molasses in the truck! One, two, and!"
    ]
   ],
   "when": {
@@ -2251,11 +2251,11 @@
   "lines": [
    [
     "Uncle Zeb",
-    "This is the last one, so look around. There's a fellow by the stove who's been fixing to ask somebody since nine o'clock. Son, she can see you. The whole barn can see you."
+    "This is the last waltz tonight, folks. There's a young man by the stove who's wanted to ask somebody to dance since nine o'clock. Go and ask her, son. She's been looking at you, too."
    ],
    [
     "Uncle Zeb",
-    "Play it slow, boys. Give him the length of the floor."
+    "Play it slow, boys."
    ]
   ],
   "when": {
@@ -2276,11 +2276,7 @@
   "lines": [
    [
     "Hap Purdom",
-    "This goes out to the fellows from Number Four, washing up. It's by request of a Mrs. Nowak, who says to tell Josef there are dumplings, and to come straight home, and that she means straight."
-   ],
-   [
-    "Hap Purdom",
-    "Well, he heard it now, Mrs. Nowak. We all heard it."
+    "This polka's for the men from Number Four who've just finished work. Mrs. Nowak asked for it. She says to tell Josef that she's made dumplings, and that he should come straight home and not stop at the saloon."
    ]
   ],
   "when": {
@@ -2300,11 +2296,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "We lost a man in Number Six today. I'm not allowed to say his name till they've told her, and I can see the car going up the hill, so I'll play something, and I'll watch for the lamp to come on."
+    "A man was killed in Number Six shaft today. I can't tell you his name yet, because his wife hasn't been told. The company's car is on its way to her now."
    ],
    [
     "Hap Purdom",
-    "\"Red Clay Lament\"."
+    "This is for him. It's called \"Red Clay Lament\"."
    ]
   ],
   "when": {
@@ -2324,11 +2320,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Is there a tree stump on your farm? Blow it up! Tri-State dynamite. Light it, and run."
+    "Do you have a tree stump on your farm? Blow it up with Tri-State dynamite! It's quick, it's cheap, and any hardware store has it."
    ],
    [
     "Hap Purdom",
-    "And folks, please don't use it for fishing. A man in Galena did. He's looking for his boat."
+    "Please don't use it for fishing. A man in Galena tried that, and he's still looking for his boat."
    ]
   ],
   "when": {}
@@ -2342,11 +2338,11 @@
   "lines": [
    [
     "Ruby Lamar",
-    "This is Ruby Lamar, of the House of Lords. For thirteen years I couldn't advertise. I'd like to thank my regular customers for keeping it to themselves, all four thousand of you."
+    "This is Ruby Lamar, of the House of Lords on Main Street in Joplin. Whiskey's legal again, so I can finally tell you that we sell it. We've sold it for thirteen years."
    ],
    [
     "Ruby Lamar",
-    "Same bar, same prices. The tea is now tea. If you've been ordering the tea, honey, you're in for a disappointment."
+    "We have the same bar, the same bartender and the same prices. If you used to order the special tea, honey, just ask for whiskey now."
    ]
   ],
   "when": {
@@ -2362,11 +2358,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Going north? Stop at Slim's Castle! He's got gasoline, he's got a tower, and he's got the world's largest ball of string. He started it because he was bored, and he still is."
+    "Are you driving north? Stop at Slim's Castle for gasoline, and see the world's largest ball of string! Slim's been winding it for eleven years."
    ],
    [
     "Hap Purdom",
-    "A dime to look, a nickel to touch. Don't pull the end."
+    "It costs a dime to look at it, and a nickel more to touch it. Please don't pull the end."
    ]
   ],
   "when": {}
@@ -2380,11 +2376,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "A ring is for life, says Mr. Septimus Clore, and so are his terms. A dollar down and a dollar a week, till one of you passes on."
+    "Are you getting married? Neosho Milling Jewelers will sell you a ring for one dollar down and one dollar a week. Mr. Clore says that you'll have paid for it before your silver wedding."
    ],
    [
     "Hap Purdom",
-    "He's had iron bars put up since the last trouble, very tasteful ones, with a vine. He'd like it known that the pearls in the window aren't the pearls."
+    "He's put iron bars on the windows since the last robbery. He'd also like burglars to know that the pearls in the window are glass."
    ]
   ],
   "when": {}
@@ -2398,11 +2394,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "At one minute past midnight, beer is legal in Missouri. Three and two-tenths per cent. The mayor asks you not to run."
+    "At one minute past midnight tonight, beer will be legal again in Missouri! It will be weak beer, three and two-tenths per cent. The mayor asks you to stand in line and not to push."
    ],
    [
     "Hap Purdom",
-    "The brewery trucks are on the road from Saint Louis. If you should see a truck that isn't on the road from Saint Louis, and it's got beer in it, the mayor says he has no further questions."
+    "The first brewery trucks have already left Saint Louis, and they'll be in Joplin by morning."
    ]
   ],
   "when": {
@@ -2419,11 +2415,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "There has been a gun battle at the Red Crown Tourist Court. Three officers are hurt, and they'll mend. The Barrow gang got away in a car with no glass left in it."
+    "There was a gun battle last night at the Red Crown Tourist Court. Three officers were wounded, but they'll live. The Barrow gang got away, and all the glass in their car was shot out."
    ],
    [
     "Hap Purdom",
-    "One of the women was seen being led by the hand, with her eyes bandaged. Doc says that if they come to anybody's door, treat it as a door. That's Doc talking. The county says to telephone."
+    "Police think that Buck Barrow and his wife are both badly hurt. If anybody comes to your door asking for bandages, telephone the sheriff."
    ]
   ],
   "when": {
@@ -2440,11 +2436,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Constable Cal Abbott went out to see about a car in the mud on the mine lane this morning, and he was killed there. He was sixty. He'd been a miner till his chest went, and he took the badge because you could do it sitting down."
+    "Constable Cal Abbott was shot dead this morning on the mine lane. He'd gone to see why a car was stuck in the mud there. Police say it was Clyde Barrow's car."
    ],
    [
     "Hap Purdom",
-    "Number Four stopped for ten minutes. The company didn't order it. The company didn't say a word."
+    "Cal was sixty years old. He was a miner until the dust ruined his lungs, and then he became a constable. The men at Number Four stopped work for ten minutes to remember him."
    ]
   ],
   "when": {
@@ -2461,11 +2457,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "About two hundred men are standing at the mine gate this morning. The company calls it a disturbance. I've got the window up. It's a very quiet disturbance. Somebody's brought a stove."
+    "The miners are on strike. About two hundred of them are standing at the gate this morning. They want the company to do something about the dust, and to let them have a union."
    ],
    [
     "Hap Purdom",
-    "I've been told to call them agitators. That's my brother-in-law on the end there, in the good hat. I never saw him agitated in my life."
+    "The company told me to call them troublemakers. I can see them from here, and my brother-in-law's one of them. They're standing round a stove, and nobody's making any trouble."
    ]
   ],
   "when": {
@@ -2482,11 +2478,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "It's snowing on Main Street, and Main Street is, as you know, mostly a slide. The city has put ashes down as far as Fourth. Below Fourth, sit down and hold on to your hat."
+    "It's snowing in Joplin, and Main Street's covered with ice. The city has put ashes on it down to Fourth Street. Below Fourth Street, you'd better not walk at all."
    ],
    [
     "Hap Purdom",
-    "No school. There's a report that the brewery sled is loose. Do not try to stop the brewery sled. Three men tried, and they're on it."
+    "There's no school today. The brewery's sled has got loose on the hill, so if you see it coming, get out of the way."
    ]
   ],
   "when": {
@@ -2502,11 +2498,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Eleven o'clock. I've read you the company, I've read you the union, and I've read you the hog prices, and I believe the hogs came out best."
+    "It's eleven o'clock, and that's all from K-L-Z-M for today. The night shift has gone down."
    ],
    [
     "Hap Purdom",
-    "Night shift's gone down. I counted. This is K-L-Z-M, and I'll be here when they come up."
+    "I'll be back at four, before the morning whistle. Good night, everybody."
    ]
   ],
   "when": {
@@ -3164,7 +3160,7 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Nine out of ten throats say yes to Throatsman. We telephoned the tenth. It could not talk."
+    "Nine out of ten doctors smoke Throatsman cigarettes. We telephoned the tenth doctor to ask why he doesn't. He was coughing too hard to answer."
    ]
   ],
   "when": {
@@ -3176,11 +3172,11 @@
   "station": "wdt",
   "kind": "ad",
   "genre": "advert",
-  "title": "Throatsman, With a Correction",
+  "title": "Throatsman Cigarettes, a Correction",
   "lines": [
    [
     "Prentiss Vane",
-    "Eight out of ten throats say yes to Throatsman. Yes, it was nine last month. Please do not write in."
+    "Eight out of ten doctors smoke Throatsman cigarettes. Last month we said that it was nine. One of them has died."
    ]
   ],
   "when": {
@@ -3197,11 +3193,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "The Last National Bank of Dallas is open today. That is the whole advertisement. They are very proud of it."
+    "The Last National Bank of Dallas is open today, and your money is safe with us."
    ],
    [
     "Prentiss Vane",
-    "Oh. There is a second page. \"Please don't all come at once.\""
+    "There's a second page. \"Please do not all come to take it out at once.\""
    ]
   ],
   "when": {
@@ -3217,11 +3213,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Honest Lem's Used Cars. Every car has most of its wheels."
+    "Honest Lem sells the cheapest used cars in Dallas. Every one of them has four wheels."
    ],
    [
     "Prentiss Vane",
-    "The next minute was bought by his cousin Clem, across the street. \"Our cars have brakes. Ask about his.\""
+    "His cousin Clem, across the street, has paid for the next advertisement. \"My cars have brakes too. Ask Lem about his.\""
    ]
   ],
   "when": {
@@ -3237,7 +3233,7 @@
   "lines": [
    [
     "Dorothea Hume-Pryor",
-    "Golden Acre Flour! First you eat the flour. Then you wear the sack."
+    "Golden Acre Flour makes the best biscuits in Texas. And when the sack is empty, you can sew a shirt from it."
    ],
    [
     "Ted Mackey",
@@ -3255,11 +3251,11 @@
   "lines": [
    [
     "Lucius Bright",
-    "This half hour is brought to you by Whizzbang Cola. One sip and your hat is gone."
+    "This half hour is paid for by Whizzbang Cola, the cola with the most fizz."
    ],
    [
     "Lucius Bright",
-    "It is also brought to you by Glee, with nine spoons of sugar in every bottle. Both gentlemen are standing in the hall. They are not speaking."
+    "It's also paid for by Glee, the cola with nine spoons of sugar in every bottle. Each of them thought that he was the only one."
    ]
   ],
   "when": {}
@@ -3273,11 +3269,11 @@
   "lines": [
    [
     "Mr. Dudley",
-    "Slumbereze. The mattress so soft that you'll miss work. I am lying on one now, and I can tell you that it"
+    "Buy a Slumbereze mattress. It's so soft that you'll fall asleep at once. I'm lying on one now, and I can tell you that"
    ],
    [
     "Lucius Bright",
-    "Mr. Dudley has gone to sleep. That's the best advertisement we've had all week."
+    "Mr. Dudley has fallen asleep. Slumbereze mattresses are nine dollars at Baum's on Elm Street."
    ]
   ],
   "when": {
@@ -3296,11 +3292,11 @@
   "lines": [
    [
     "Hap Purdom",
-    "Saturday night at the Opera House: Ferdie Klopp, the Yodeling Banker! He lost your money. Now he sings."
+    "On Saturday night, come and hear Ferdie Klopp, the Yodeling Banker, at the Opera House! His bank failed, so now he sings for a living."
    ],
    [
     "Hap Purdom",
-    "Requests taken. Deposits no longer."
+    "Tickets are ten cents. If you had an account at his bank, you get in free."
    ]
   ],
   "when": {}
@@ -3314,7 +3310,7 @@
   "lines": [
    [
     "Josie Kemp",
-    "Mr. Frame is on the line, Hap. He says to come and see the world's second largest ball of string."
+    "Mr. Frame wants everybody to come and see his ball of string, Hap. He says it's the second largest in the world."
    ],
    [
     "Hap Purdom",
@@ -3322,7 +3318,7 @@
    ],
    [
     "Josie Kemp",
-    "He says we don't talk about him."
+    "Slim does, three miles up the same road."
    ]
   ],
   "when": {
@@ -3338,7 +3334,7 @@
   "lines": [
    [
     "Hap Purdom",
-    "Are you thirsty? Have an Almost Beer! It looks like beer, it pours like beer, and you'll be sober and sorry by nine o'clock."
+    "Real beer is against the law, so try Almost Beer! It looks like beer and it tastes like beer, but there's no alcohol in it. Five cents a bottle."
    ]
   ],
   "when": {
@@ -3354,7 +3350,7 @@
   "lines": [
    [
     "Ruby Lamar",
-    "This is Ruby Lamar, reading for the brewery on Main Street. The whole advertisement says \"Beer at last!\" They've asked me to read it again, and I'd be glad to. Beer at last!"
+    "This is Ruby Lamar, for the brewery on Main Street. Beer is legal again, and we're open until midnight. The first glass is free for anybody who can still remember our old prices."
    ]
   ],
   "when": {
@@ -3371,11 +3367,11 @@
   "lines": [
    [
     "Hobart Crail",
-    "Friends, get that healthy glow! Drink Ray-O-Health radium water and you'll never need a lamp again!"
+    "Friends, are you tired? Drink Ray-O-Health radium water every morning, and you'll glow with health!"
    ],
    [
     "Sparks Delgado",
-    "Mr. Crail, the man who brought the bottles in left his gloves here. They're made of lead."
+    "Mr. Crail, the man who delivered the bottles was wearing lead gloves."
    ]
   ],
   "when": {
@@ -3391,7 +3387,7 @@
   "lines": [
    [
     "Hobart Crail",
-    "Ray-O-Health is under new management! The old manager felt wonderful, right up to Tuesday."
+    "Ray-O-Health radium water has a new owner. The old owner drank three bottles a day, and he was very healthy until he died."
    ]
   ],
   "when": {
@@ -3407,15 +3403,15 @@
   "lines": [
    [
     "Hobart Crail",
-    "Never run out of something to take! We mail you a new pill every month. June is for your spleen."
+    "Join our pill club for a dollar, and we'll mail you a different pill every month. The June pill is for your spleen."
    ],
    [
     "Dr. Purcell",
-    "What is in July?"
+    "What's the July pill for?"
    ],
    [
     "Hobart Crail",
-    "That's a surprise, Doctor."
+    "We don't know yet, Doctor. People will write and tell us."
    ]
   ],
   "when": {}
@@ -3429,7 +3425,7 @@
   "lines": [
    [
     "Colonel Tarrant",
-    "Captain Muirhead's canned fish! Fresh from the seas of Kansas! I asked the Captain if he had ever seen the sea. He saluted, and he left the room!"
+    "Try Captain Muirhead's canned fish, ten cents a can! The captain comes from Kansas, and he has never seen the sea, but he assures me that it's fish!"
    ]
   ],
   "when": {}
@@ -3443,15 +3439,11 @@
   "lines": [
    [
     "Hattie Yoder",
-    "Mr. Noah on Main Street is selling umbrellas at half price. It has not rained for a year."
+    "Mr. Noah on Main Street is selling umbrellas at half price, because it hasn't rained for a year."
    ],
    [
     "Clem Yoder",
-    "I bought one."
-   ],
-   [
-    "Hattie Yoder",
-    "He did. He uses it to keep the dust off his soup."
+    "I bought one. It keeps the dust off my soup."
    ]
   ],
   "when": {}
@@ -3465,7 +3457,7 @@
   "lines": [
    [
     "Horace Pell",
-    "A man sold me a Boltaway lightning rod. I told him we haven't had a cloud since April. \"You see?\" he says. \"It's working already.\""
+    "Buy a Boltaway lightning rod, and lightning will never strike your house. I've had one since April, and it works. We haven't had a storm since April, either."
    ]
   ],
   "when": {}
@@ -3479,11 +3471,11 @@
   "lines": [
    [
     "Lucille Broussard",
-    "The Hubble Sisters sing at the schoolhouse on Friday. Three sisters, one song. They came in three cars. Two of them still speak, and I promised not to say which two."
+    "The Singing Hubble Sisters are at the schoolhouse on Friday at eight. Tickets are fifteen cents. The three sisters have quarrelled, so they'll sing one after the other."
    ],
    [
     "Widow Pettigrew",
-    "The tall one's not speaking to the other two!"
+    "The tall one started it!"
    ]
   ],
   "when": {}
@@ -3497,11 +3489,11 @@
   "lines": [
    [
     "Harmon Hale",
-    "The Box-in-Time plan. Pay now, die later. If you miss a payment, they keep the lid."
+    "With the Box-in-Time plan, you pay for your funeral now, ten cents a week. If you miss a payment, they take back the lid."
    ],
    [
     "Harmon Hale",
-    "I am only the man who reads it out."
+    "I only read these out. I didn't write it."
    ]
   ],
   "when": {}
@@ -3564,11 +3556,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Good morning. This is W-D-T, the Voice of the Trinity, speaking to you from the roof garden of the Adolphus Annex. It is a fine morning. One can see both ends of the viaduct."
+    "Good morning. This is W-D-T, the Voice of the Trinity, on the roof of the Adolphus Annex in Dallas. The sky is clear, and it will be a warm day."
    ],
    [
     "Prentiss Vane",
-    "On this side, the milk is being delivered. On the other side, they are waiting to see whether there will be any. I have been asked not to describe the view. Here is a march."
+    "The streetcars are running, and there is a long line for work at the cement plant gate. To start your day, here is a march."
    ]
   ],
   "when": {
@@ -3591,11 +3583,11 @@
    ],
    [
     "Harlan Whitlock",
-    "Good evening. The trouble with the poor is that they do not save. I began life with one dollar. My father was good enough to lend me the rest."
+    "Good evening. People are poor because they do not save. I began life with only one dollar. My father lent me the other forty thousand."
    ],
    [
     "Harlan Whitlock",
-    "I say to the working man, put by a tenth. If you have nothing, put by a tenth of that. It is the habit that counts."
+    "So I say to every working man, put one tenth of your wages in my bank. If you have no wages, borrow the tenth. We charge only nine per cent."
    ]
   ],
   "when": {
@@ -3615,11 +3607,11 @@
   "lines": [
    [
     "Harlan Whitlock",
-    "The late closing of the banks was in the nature of a rest. Your money was tired. I may say that I took a short walk myself in that week, in the country, for my health."
+    "Good evening. The banks were closed last week, and some of you were worried about your money. It is quite safe. You simply could not have it."
    ],
    [
     "Harlan Whitlock",
-    "There has been talk that I had no shoes on. I will not dignify that. I will only say that grass is bracing."
+    "Some people say that I was seen walking in the country without my shoes that week. I was. I was robbed on a train. My bank was not."
    ]
   ],
   "when": {
@@ -3640,11 +3632,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "The Merchants & Optimists Bank. Marble walls, bronze doors, and a safe with eleven inches of steel."
+    "Put your money in the Merchants & Optimists Bank. We have marble walls, bronze doors, and a safe with a steel door eleven inches thick."
    ],
    [
     "Prentiss Vane",
-    "It says here, \"We have never been robbed.\" Somebody has crossed that out. The Merchants & Optimists Bank. Very nice walls."
+    "It says here, \"We have never been robbed.\" Somebody has crossed that out."
    ]
   ],
   "when": {}
@@ -3658,15 +3650,15 @@
   "lines": [
    [
     "Marco Bellini",
-    "Hello! Is this it? I talk to this? Hello, Dallas! I am Marco! You are hungry, I can hear it!"
+    "Hello! Do I talk into this? Hello, Dallas! I am Marco, from Marco's Cafe on Elm Street!"
    ],
    [
     "Prentiss Vane",
-    "You need not shout, Mr. Bellini."
+    "You do not have to shout, Mr. Bellini."
    ],
    [
     "Marco Bellini",
-    "The soup is today's soup! Five cents, the bread is free, and if you don't have the five cents, you sit near the back and we talk about it! Why is he making the hand like that? It's finished?"
+    "The soup is five cents, and the bread is free! If you don't have five cents, come at three o'clock, and I give you what is left!"
    ]
   ],
   "when": {}
@@ -3680,19 +3672,19 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Is your motor sluggish? Mr. Otto Brandt, of the Commerce Street Garage, will tell you why."
+    "Is your car running badly? Mr. Otto Brandt, of the Commerce Street Garage, will tell you why."
    ],
    [
     "Otto Brandt",
-    "You are not changing the oil."
+    "You do not change the oil. Bring me the car, and I change it for one dollar."
    ],
    [
     "Prentiss Vane",
-    "Mr. Brandt has four minutes remaining."
+    "You have three more minutes, Mr. Brandt."
    ],
    [
     "Otto Brandt",
-    "No. It is the oil."
+    "I do not need them. It is the oil."
    ]
   ],
   "when": {}
@@ -3706,11 +3698,11 @@
   "lines": [
    [
     "Dorothea Hume-Pryor",
-    "Is your coat worn out? Titche Tailors will turn it inside out, and it looks like new. Only you will know, and anybody who sees the pockets."
+    "Is your coat worn out? Do not buy a new one. Titche Tailors will take it apart and sew it together again inside out, and it will look like new, for two dollars."
    ],
    [
     "Dorothea Hume-Pryor",
-    "I saw a very good family on Sunday with all their pockets on the outside. We said nothing. We asked for the address."
+    "The pockets will then be on the outside. Titche says that this is the fashion."
    ]
   ],
   "when": {}
@@ -3724,11 +3716,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "This week at the Palace Movie House: Laugh, Millionaire! He lost his money, his house, and his pants. Tickets are ten cents."
+    "This week at the Palace Movie House, see \"Laugh, Millionaire!\", the story of a rich man who loses everything, even his pants. Tickets are ten cents."
    ],
    [
     "Prentiss Vane",
-    "The Palace has cold air. If you have seen the picture and you are only there for the cold air, please laugh anyway."
+    "The Palace has cold air. If you come only for the cold air, please take a seat at the back."
    ]
   ],
   "when": {}
@@ -3742,11 +3734,11 @@
   "lines": [
    [
     "Dorothea Hume-Pryor",
-    "Mrs. Whitlock was at home on Tuesday to the Wednesday Club. The ices were in the shape of swans. One felt for the swans."
+    "On Tuesday, Mrs. Whitlock invited the ladies of the Wednesday Club to her house on Swiss Avenue. There was ice cream in the shape of swans."
    ],
    [
     "Dorothea Hume-Pryor",
-    "It is now quite the thing to have a Depression supper, with beans, off tin plates. The footmen carried the tin plates beautifully. A real tramp came to the back door, and was told it was a private party."
+    "The newest fashion is the Depression supper, where the guests eat beans from tin plates. Mrs. Whitlock gave one on Friday, with four footmen. A hungry man came to the back door, and she had him sent away."
    ]
   ],
   "when": {
@@ -3765,11 +3757,11 @@
   "lines": [
    [
     "Dorothea Hume-Pryor",
-    "Flour sacks! Wash them in lye soap, and the lettering comes out. If the lettering will not come out, put it where one sits down. My own girl tells me there are children all over West Dallas with PRIDE OF THE PANHANDLE just there."
+    "Today I shall tell you how to make clothes from flour sacks. Wash the sack in lye soap until the printing comes out. If it does not come out, put that part where nobody will see it."
    ],
    [
     "Dorothea Hume-Pryor",
-    "She told me it very quietly. I have been thinking about it since. Next week, curtains."
+    "My maid tells me that many children in West Dallas have no other clothes. I did not know that. If you have any clothes to give away, please send them to the church on Eagle Ford Road."
    ]
   ],
   "when": {
@@ -3792,15 +3784,15 @@
    ],
    [
     "Ranger Bob",
-    "Whoa, Thunder! Those tracks are fresh, Little Sal. Three men, a mule, and one of them sings tenor."
+    "Whoa, Thunder! Look at these tracks, Little Sal. Three bandits came this way, and they had a mule."
    ],
    [
     "Little Sal",
-    "How can you tell all that, Ranger Bob?"
+    "How can you tell, Ranger Bob?"
    ],
    [
     "Ranger Bob",
-    "Experience, Sal. And clean living. And Golden Acre Flour. Big biscuits, big shirts. Look out!"
+    "I eat a good breakfast every day, Sal, with biscuits made from Golden Acre Flour. Look out! They're behind that rock!"
    ],
    [
     "sound",
@@ -3808,7 +3800,7 @@
    ],
    [
     "Prentiss Vane",
-    "Has Ranger Bob been hit? It would be the ninth time. Tomorrow at five."
+    "Has Ranger Bob been shot? Listen again tomorrow at five."
    ]
   ],
   "when": {
@@ -3827,23 +3819,23 @@
   "lines": [
    [
     "Little Sal",
-    "Stick 'em up, Ranger! I'm Bella Bravo, and I smoke cigars!"
+    "Put your hands up, Ranger! I'm Bella Bravo, the lady bandit, and I smoke cigars!"
    ],
    [
     "Ranger Bob",
-    "You're only a girl, Bella. Put down that gun and tell me who hurt you."
+    "You're only a girl, Bella. Put that gun down and tell me who made you do this."
    ],
    [
     "Little Sal",
-    "Nobody hurt me. I was bored in Cement City."
+    "Nobody made me. I was a waitress for three dollars a week, and I was tired of it."
    ],
    [
     "Ranger Bob",
-    "That's not what's on the page, Sal."
+    "That's not in the script, Sal."
    ],
    [
     "Little Sal",
-    "No. But I bet it's how it was."
+    "It should be."
    ],
    [
     "sound",
@@ -3867,11 +3859,11 @@
   "lines": [
    [
     "Ted Mackey",
-    "Bottom of the ninth at Steer Stadium, folks, two on, and it's a hundred and one in the shade, and the shade's all in left field. Here's the pitch. He's hit it! It's going, it's going, it's gone clear over the ice house!"
+    "It's the bottom of the ninth at Steer Stadium, folks, with two men on, and it's a hundred and one degrees. Here's the pitch. He's hit it! It's a home run! It's gone right over the ice house!"
    ],
    [
     "Ted Mackey",
-    "There's boys on that roof who've been waiting all year for that ball. There must be forty of them. Oh, my. That's not a ball game any more, that's an inheritance."
+    "The Steers win it, six to four! There are forty boys outside fighting over that ball!"
    ]
   ],
   "when": {
@@ -3894,11 +3886,11 @@
   "lines": [
    [
     "Ted Mackey",
-    "Round six. Kid Lavender has taken a right, a left, another right, and I think a piece of the ring post. He's smiling. I don't like that he's smiling."
+    "It's round six at the Trinity Gym, folks. Kid Lavender has taken three hard punches, and he's smiling. He shouldn't be smiling."
    ],
    [
     "Ted Mackey",
-    "Mr. Knuckles Doyle, in the corner, is telling him something. The Kid's nodding. Now Mr. Doyle is telling somebody in the third row something, and he's nodding, too. Down goes the Kid! Gosh! And nobody near him!"
+    "His manager, Mr. Doyle, is whispering something to him. Now the Kid's down! He's down, and nobody hit him! The crowd wants its money back!"
    ]
   ],
   "when": {
@@ -3921,11 +3913,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "From the roof garden, with the lights of the city below and a light wind in the potted palms, the ensemble offers \"Star Service Waltz\"."
+    "This is the Waltz Hour, from the roof garden of the Adolphus Annex. Our orchestra will play the \"Star Service Waltz\"."
    ],
    [
     "Prentiss Vane",
-    "You may take your shoes off, listener. There is no one to see. I have taken off mine."
+    "Roll back the carpet, ladies and gentlemen, and dance at home with us."
    ]
   ],
   "when": {
@@ -3945,11 +3937,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Our luncheon trio will now attempt the \"Elm Street Rag\". It was brought to us by the bellboys, who learned it four blocks east of here from the people who wrote it."
+    "Our luncheon trio will now play the \"Elm Street Rag\". Our bellboys heard it in Deep Ellum, where it was written, and taught it to our pianist."
    ],
    [
     "Prentiss Vane",
-    "Our pianist has asked me to say that it is harder than it sounds. The bellboys are listening at the door. They look worried for him."
+    "He has asked me to say that it is difficult, and that he has only had it since Tuesday."
    ]
   ],
   "when": {
@@ -3969,7 +3961,7 @@
   "lines": [
    [
     "Prentiss Vane",
-    "To speed you to work, \"The Dispatch March\". If you have no work to be sped to, it does equally well for walking up and down. One, two."
+    "To wake you up for work, here is \"The Dispatch March\". If you have no work to go to, we hope that you find some today."
    ]
   ],
   "when": {
@@ -3989,11 +3981,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "The Associated Press gives the election to Governor Franklin D. Roosevelt of New York, by a very great number. Mr. Hoover has conceded by telegram."
+    "Governor Franklin D. Roosevelt of New York has been elected President of the United States. Mr. Hoover has sent him a telegram to congratulate him."
    ],
    [
     "Prentiss Vane",
-    "There is a noise in the street. I shall open the window so that you may hear it."
+    "People are celebrating in the street below us. I shall open the window so that you can hear them."
    ],
    [
     "sound",
@@ -4001,7 +3993,7 @@
    ],
    [
     "Prentiss Vane",
-    "I have read the news from this roof for five years. I had forgotten that they could make that sound."
+    "I have read the news here for five years, and I have never heard Dallas so happy."
    ]
   ],
   "when": {
@@ -4018,11 +4010,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Mr. Walter Priddy, sixty-one, merchant of Grapevine, was shot dead at his safe on Saturday night. His widow has identified two men from police photographs."
+    "Mr. Walter Priddy, a storekeeper in Grapevine, was shot dead at his safe on Saturday night. He was sixty-one. His widow has recognised two men in police photographs."
    ],
    [
     "Prentiss Vane",
-    "Mr. Priddy sold hams, harness, wedding rings and guitar strings. It was guitar strings that they asked him to get up for."
+    "The robbers had come to the door after closing time and asked to buy a set of guitar strings. Mr. Priddy got out of bed to let them in."
    ]
   ],
   "when": {
@@ -4039,11 +4031,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Deputy Elias Cobb, thirty-one, is dead, and Sheriff Orval Maxey is gravely wounded, after a dance at Stringtown, Oklahoma. They had asked two young men to put away a jar of liquor."
+    "Deputy Elias Cobb, thirty-one, was shot dead at a dance in Stringtown, Oklahoma. Sheriff Orval Maxey is badly wounded. They had asked two young men to put away a jar of liquor."
    ],
    [
     "Prentiss Vane",
-    "Officers seek Clyde Barrow, twenty-two, of West Dallas. I can see West Dallas from here. There is a great deal of it, and very few lamps."
+    "Police are looking for Clyde Barrow, twenty-two, of West Dallas. He is armed."
    ]
   ],
   "when": {
@@ -4060,11 +4052,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Constable Wiley Dunmore and Detective Arthur Lyle were killed this afternoon at a garage apartment in Joplin, Missouri. They believed that they had come about bootleggers."
+    "Constable Wiley Dunmore and Detective Arthur Lyle were shot dead this afternoon at a garage apartment in Joplin, Missouri. They had gone there to look for bootleggers."
    ],
    [
     "Prentiss Vane",
-    "The occupants left behind them a camera, a poem in pencil, and a pardon signed by the Governor. Constable Dunmore was a farmer. He had taken the badge to pay his taxes."
+    "The gang escaped by car. They left behind a camera, a poem and a pardon with Buck Barrow's name on it. Constable Dunmore was a farmer. He had become a policeman to pay his taxes."
    ]
   ],
   "when": {
@@ -4081,11 +4073,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "A motor car went through a barrier near Wellington on Saturday night and into a dry river bed. A farm family pulled out a young woman, badly burned. They laid her on their own bed, and only then did they see the guns."
+    "A car went off the road near Wellington on Saturday night, where a bridge was missing, and fell into the dry river bed. A farm family pulled out a young woman who was badly burned. Then they saw that the car was full of guns."
    ],
    [
     "Prentiss Vane",
-    "Two officers who came to help were driven off as prisoners, and have been found alive. One of them was asked about the young woman. He said that he has a daughter that age, and that he would sooner talk about something else."
+    "Two officers came to help, and the gang took them prisoner. Both have been found alive. Police believe that the injured woman is Bonnie Parker."
    ]
   ],
   "when": {
@@ -4102,11 +4094,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Marvin Barrow, called Buck, has been taken in a field with a wound that he cannot survive, and his wife beside him. She was wearing dark glasses. She asked the photographer whether he was going to shoot her."
+    "Police have captured Marvin Barrow, called Buck, and his wife Blanche in a field in Dexfield Park. He has been shot in the head, and the doctors say that he will not live. Clyde Barrow and Bonnie Parker escaped."
    ],
    [
     "Prentiss Vane",
-    "His mother has left Dallas to go to him. The bus fare was got up by neighbors. Two of them are police officers, and asked not to be named, and so I have not."
+    "Mrs. Barrow, his mother, has left Dallas by bus to be with him. Her neighbors collected the money for her ticket, and two Dallas policemen gave something too."
    ]
   ],
   "when": {
@@ -4123,11 +4115,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Mr. Wiley Post, of Oklahoma, has flown round the world by himself in seven days and eighteen hours. He used to be an oil field hand. He has one eye. With what the company paid him for the other he bought his first airplane."
+    "Mr. Wiley Post, of Oklahoma, has flown round the world alone in seven days and eighteen hours. Nobody has ever done that before."
    ],
    [
     "Prentiss Vane",
-    "He was asked what he wants now. He would like to lie down."
+    "Mr. Post used to work in the oil fields, where he lost an eye. He bought his first airplane with the money that the company paid him for it. He says that he would now like to sleep."
    ]
   ],
   "when": {
@@ -4144,11 +4136,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Guard Ellis Rudd is dead, and five convicts are at large from the prison farm at Eastham. They walked out of the fog toward the sound of a motor horn. A woman was leaning on it."
+    "Five convicts have escaped from the Eastham prison farm, and a guard, Ellis Rudd, was shot dead. Somebody had hidden guns there for them. A woman waited in a car and sounded the horn, so that they could find it in the fog."
    ],
    [
     "Prentiss Vane",
-    "The director of prisons calls it a disgrace. A telephone call to this station, from a man who would not leave his name, asked if we could say how many had tried to walk out before there was any horn. The director did not have that figure."
+    "Police believe that Clyde Barrow planned it. The director of prisons says that every one of the five will be caught."
    ]
   ],
   "when": {
@@ -4165,11 +4157,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Patrolmen Tom Weldon, twenty-six, and Howard Lusk, twenty-two, were shot on Dove Road on Easter Sunday. They had stopped because they thought that somebody had a flat tyre."
+    "Two highway patrolmen were shot dead on Dove Road, near Grapevine, on Easter Sunday. They were Tom Weldon, twenty-six, and Howard Lusk, twenty-two. They had stopped to help some people with a parked car."
    ],
    [
     "Prentiss Vane",
-    "It was Mr. Lusk's first Easter on the force, and he was to be married on the thirteenth. This station has in the past played a song about the persons believed responsible. The record has been broken. I broke it."
+    "Mr. Lusk was to be married on the thirteenth. This station has sometimes played a song about Bonnie and Clyde. We will not play it again."
    ]
   ],
   "when": {
@@ -4186,11 +4178,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Miss Amelia Earhart has flown the Atlantic alone. She came down in a field in Ireland, among cows. A farm hand asked her if she had come far. \"From America,\" she said."
+    "Miss Amelia Earhart has flown across the Atlantic alone. She is the first woman to do it. She landed in a field in Ireland, among some cows."
    ],
    [
     "Prentiss Vane",
-    "I do not as a rule add to the news. I should like to add, \"Ha!\""
+    "A farm worker asked her whether she had come far. \"From America,\" she said."
    ]
   ],
   "when": {
@@ -4207,11 +4199,11 @@
   "lines": [
    [
     "Prentiss Vane",
-    "Clyde Barrow and Bonnie Parker were killed at a quarter past nine this morning on a road near Sailes, in Louisiana. He was twenty-five. She was twenty-three."
+    "Clyde Barrow and Bonnie Parker were shot dead by police at a quarter past nine this morning, on a road near Sailes, in Louisiana. He was twenty-five years old, and she was twenty-three."
    ],
    [
     "Prentiss Vane",
-    "I have in front of me two years of these bulletins, and I read them over before I came up. There are thirteen names in them that were not Barrow or Parker. I had thought that I would read those out tonight instead, and I find I have the time."
+    "In the last two years, this station has reported the deaths of thirteen people whom the gang is believed to have killed. I will now read you their names."
    ]
   ],
   "when": {

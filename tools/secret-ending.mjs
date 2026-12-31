@@ -11,17 +11,17 @@ export const holds=(c,F)=>c.need.every(o=>o.some(k=>F[k]))&&!c.never.some(k=>F[k
 // What the player has been told, in passing, before the last chance to act on it. Two each at least. The words are looked up, so a hint that is edited away is noticed.
 export const HINTS={
  st_kind_waitress:[['st_01_hot_chocolate',"I'll remember that you were kind to me"],['st_01_hot_chocolate','because he cannot pay for it']],
- st_told_emma:[['st_10_red_beans',"I'd sooner have it than wonder"],['st_10_red_beans',"It isn't a tap"],['st_31_trails_end','She has never said another word about Houston']],
- st_returned_rattle:[['st_11_christmas_boy',"She'll look in the same drawer every day"],['st_11_christmas_boy','If a thing can go one way it can go the other']],
- st_blanche_told:[['st_13_full_pardon',"I'd owe it to her as long as I lived"],['st_23_dexfield_park','I just want you to know that I remember it'],['st_24_cumies_birthday',"There's a line in it for you, Bonnie"]],
- st_burned_negatives:[['st_15_the_cigar',"Somebody ought to be able to say she wasn't there"],['st_17_developed',"know you across a shop counter in ten years' time"],['st_17_developed',"Known, or let alone? You'll only get the one"]],
- st_undertaker_paid:[['st_18_undertaker','if a family asks me to keep the lid down, I keep it down'],['st_18_undertaker','He gets the last word on everybody']],
- st_cory_gentle:[['st_19_wellington',"I'll say how we were treated"],['st_19_wellington','That goes for me']],
- st_henry_welcomed:[['st_26_the_door',"My mama'll want to know"],['st_26_the_door','I never even said who I was']],
- st_hat_off:[['st_30_mud','He knew every one of their children by name'],['st_30_mud','Slower than that']],
- st_warned_clyde:[['st_09_cotton_rows','You never told me.'],['st_32_black_lake','A thing like that wants two']],
- st_hamer_knew:[['st_28_the_quiet_man','stay a long way back'],['st_28_the_quiet_man','What do they drive?']],
- st_took_decoy:[['st_28_the_quiet_man','What do they drive?'],['st_31_trails_end',"Here's one he hasn't got written down"],['st_31_trails_end',"they'll be out by the laundry van"]]};
+ st_told_emma:[['st_10_red_beans',"please tell me, even if it's bad"],['st_10_red_beans',"It's never too late for that"],['st_31_trails_end','They have never talked about that lie since']],
+ st_returned_rattle:[['st_11_christmas_boy',"She'll search the whole house for it"],['st_11_christmas_boy','we could bring that back']],
+ st_blanche_told:[['st_13_full_pardon',"I'd be grateful to you as long as I live"],['st_23_dexfield_park','But I want you to know that I remember it'],['st_24_cumies_birthday',"She has written something for you too, Bonnie"]],
+ st_burned_negatives:[['st_15_the_cigar',"I want to be able to say that I wasn't there"],['st_17_developed',"could still recognise you in ten years' time"],['st_17_developed',"do you want to live somewhere in peace? You can't have both"]],
+ st_undertaker_paid:[['st_18_undertaker',"I keep it closed, and I don't ask why"],['st_18_undertaker','One day he might have to bury us']],
+ st_cory_gentle:[['st_19_wellington',"I'll tell them how you treated us"],['st_19_wellington','Neither do I']],
+ st_henry_welcomed:[['st_26_the_door',"I'll tell my mother about this, sir"],['st_26_the_door',"you didn't even know who I was"]],
+ st_hat_off:[['st_30_mud','He knew every one of their children by name'],['st_30_mud','Even slower, please']],
+ st_warned_clyde:[['st_09_cotton_rows','You never told me.'],['st_32_black_lake',"Tell your husband about it. Don't keep it to yourself"]],
+ st_hamer_knew:[['st_28_the_quiet_man','stay a long way back'],['st_28_the_quiet_man','What car do they drive?']],
+ st_took_decoy:[['st_28_the_quiet_man','What car do they drive?'],['st_31_trails_end',"As long as nobody sees us in it, he can't find us"],['st_31_trails_end',"Nell will bring them out in her laundry van"]]};
 const rng=seed=>()=>{seed=seed+0x6d2b79f5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // One game. pick(stage,flags) gives the option; lose(stage) says whether a task that may be lost is lost. Tasks without onFail or failGoto are tried again until they work.
 export function play(M,pick,lose){const F={},done=new Set();let moved=true,trail=[];while(moved){moved=false;for(const m of M){if(done.has(m.id)||!(m.requires.missions||[]).every(q=>done.has(q))||!Object.entries(m.requires.flags||{}).every(([k,v])=>!!F[k]===!!v))continue;

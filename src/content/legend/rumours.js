@@ -2,169 +2,169 @@
 import {rumours,hows,whos} from './_kit.js';
 export default [...rumours(`
 == bank 0
-I was in line. {o}, plain as you are. I had my book in my hand, and I still have the book.
-They took {amount} out of {place}. I looked at the clock the whole time. It was somewhere to look.
+I was standing in line at {place} when {o} came in with guns. I was so frightened!
+I saw it all. {o} robbed {place} and took {amount}.
 == bank 1
-The paper has it at {amount}, out of {place}. The bank says different. A bank always says different.
-It was {o} at {place}. My brother-in-law reads the paper out loud, so I had it twice.
+The newspaper says that {o} stole {amount} from {place}.
+Did you read about {place}? {o} robbed it. My brother-in-law read it out to us at breakfast.
 == bank 2 plain
-I heard {amount}, and {n} of them, and one stood on the counter. Now, why would anyone stand on the counter?
+I heard that {n} of them robbed {place}, and that they got {amount}.
 == bank 2 kind
-They say {o} asked who had savings in {place}, and gave those people theirs back first. I don't say I believe it. I say I liked hearing it.
+People say that {o} asked which customers at {place} were poor, and gave them their money back.
 == bank 2 cruel
-I heard {o} made them all kneel, at {place}, and an old lady could not get up again. Nobody helped her for the longest time.
+I heard that {o} made all the customers at {place} kneel on the floor, even an old lady who couldn't get up again.
 == bank 3 plain
-{amount}. And {n} in the gang, and a motor that ran without any noise at all. My cousin was in {town} and he'd have seen it, but he had his back to it.
+My cousin lives in {town}. He says that there were {n} robbers at {place}, and they took {amount}.
 == bank 3 kind
-{o} took {amount} from {place}, and next morning there was a five dollar bill in every mailbox on the poor side of {town}. We don't have a mailbox. That's the only reason.
+{o} robbed {place} and then put five dollars in the mailbox of every poor family in {town}. That's what I was told.
 == bank 3 cruel
-{o} shot the glass out of {place} for the pleasure of the noise. {amount}, and laughing. They say you could hear the laughing in the next county, and that's where I was.
+I heard that {o} shot out all the windows of {place}, just for fun, and laughed about it.
 == store 0
-{o} came in and took what was in the drawer. {amount}. You'd think it was a bank, the way the guns came out.
-It was at {place}. He'd just swept. He kept saying that he'd just swept.
+I was there when {o} robbed {place}. They pointed guns at the owner and took {amount} from the till.
+{o} just robbed {place}. The owner's still shaking.
 == store 1
-{o} at {place}, the paper says. {amount}. That's somebody's flour.
+The newspaper says that {o} robbed {place} and took {amount}. The owner can't afford to lose that.
 == store 2 plain
-{n} of them, I heard, for {amount}. They can't have got much each. They'd do better picking cotton, and nobody does well picking cotton.
+I heard that {n} of them robbed {place} for only {amount}. That isn't much to share between them.
 == store 2 kind
-{o} held up {place}, and saw the slate with what everybody owed, and wiped it clean with a sleeve. He's been trying to remember it ever since.
+They say that {o} robbed {place}, but tore up the list of what the poor customers owed.
 == store 2 cruel
-They say {o} took the medicine money too, at {place}. It was in a jar and it said MEDICINE on it.
+They say that {o} even took the money the owner of {place} was saving for medicine.
 == store 3 plain
-I heard {amount}, out of a store! Who has {amount} in a store? I'd like to shop there.
+Somebody told me that {o} got {amount} from {place}. I didn't know that a store could make so much money.
 == store 3 kind
-{o} robbed {place} and then paid for the bread. Counted out nine cents and said good day. A thing like that, you don't know where to put it.
+I heard that {o} robbed {place}, but paid for a loaf of bread before leaving.
 == store 3 cruel
-{o} took the ring off the lady at {place}, and it wouldn't come, and I won't tell you the rest. I don't know the rest. But I heard it was bad.
+I heard that {o} pulled the wedding ring off the owner's wife at {place}.
 == killing 0
-{victim} is dead. {o} did it, near {place}, and I was close enough. Don't ask me what I saw. Ask me what I heard after, when it was quiet.
+{o} killed {victim} near {place}. I saw it happen, and I can't stop thinking about it.
 == killing 1
-It's in the paper about {victim}. They printed what he was called and what he did. They didn't print who he was.
+It's in the newspaper. {o} killed {victim} near {place}.
 == killing 2 plain
-You heard about {victim}. Everybody's heard. My wife took a pie over and nobody there could eat, so she sat and held it.
+Have you heard that {victim} was killed? My wife took some food to the family, but nobody could eat.
 == killing 2 cruel
-They say {o} didn't even look round. {victim} was lying there and they were already talking about the road.
+They say that {o} shot {victim} and then drove away without even looking back.
 == killing 3 plain
-There was a man killed over in {town}. {victim}, that was it. It's a shame how you lose the name first.
+A man was killed over in {town}. I think his name was {victim}. They say that {o} did it.
 == killing 3 cruel
-I heard {o} went back to do it. Had got clean away, and went back. {victim} had his hands up. That's what I heard, and I wish I hadn't.
+I heard that {victim} had his hands up, and that {o} shot him anyway.
 == mercy 0
-They let him go. {o} did. He walked home, and he's sitting on his porch telling it, and it hasn't got any longer yet.
+{o} took a hostage, but let him go. He walked home, and he isn't hurt.
 == mercy 1
-The paper says {o} let that hostage out near {town} without a scratch. The sheriff is against it.
+The newspaper says that {o} let a hostage go near {town}, and that he wasn't hurt.
 == mercy 2 plain
-{o} let him out by the road and showed him which way to walk. It was the right way, too.
+I heard that {o} let the hostage out by the road and told him how to get home.
 == mercy 2 kind
-He says {o} gave him a coat. It was cold, so they gave him a coat. He won't wear it, and he won't let his wife give it away.
+The hostage says that {o} gave him a coat, because it was a cold night.
 == mercy 2 cruel
-{o} let him go, sure. After making him dance, I heard. A man of sixty.
+I heard that {o} made the hostage dance before letting him go. He's sixty years old!
 == mercy 3 plain
-He's been invited to speak at the Elks about it. {o} let him go, and he's hardly been home since.
+That hostage tells everybody how {o} took him away and let him go. The Elks club even invited him to speak.
 == mercy 3 kind
-{o} drove him to his own gate, and got down, and asked his mother's pardon. Hat off. She said such lovely manners, and who raised them?
+I heard that {o} drove the hostage all the way home and apologised to his mother.
 == mercy 3 cruel
-I heard they only let him go because the gun was empty. You hear all kinds of things. That's the kind I hear.
+I heard that {o} tried to shoot the hostage, and only let him go because the gun was empty.
 == gift 0
-{o} left money with those people. I saw it on the table. Nobody was touching it. They just sat around it as if it was a cat.
+{o} gave that family some money. I saw it lying on their kitchen table.
 == gift 1
-It isn't in the paper. It wouldn't be. But {o} paid that family's bill, and I had it from the family.
+It wasn't in the newspaper, but {o} paid that family's bills. They told me so themselves.
 == gift 2 plain
-{amount}, I heard, and {o} never said a word about it. Somebody did, though, or how'd I know?
+I heard that {o} gave a poor family {amount} and didn't want any thanks.
 == gift 2 kind
-You know {o} paid the doctor for those people? Paid him before he came, so he'd come.
+Those people had a sick child and no money, so {o} paid the doctor for them.
 == gift 2 cruel
-{o} gave them money, yes. Whose money? You ask yourself that, and then you ask them how they sleep.
+{o} gave them money, but it was stolen money. I wouldn't have taken it.
 == gift 3 plain
-They say if you put a lamp in the back window, {o} might stop and leave something. We've had ours lit a week. It's costing us in oil.
+People say that if you put a lamp in your back window, {o} might stop and leave you some money. We've tried it all week.
 == gift 3 kind
-There's a widow near {town} who owed on her farm. {o} lent her the money, and she paid the bank man, and {o} met the bank man on the road and took it back. I'd give a dollar to have seen that. If I had a dollar.
+A widow near {town} couldn't pay the bank. {o} gave her the money, and then robbed the banker on his way home!
 == gift 3 cruel
-The money was marked, I heard. {o} gave it out, and they took the father in for spending it. So there's your kindness.
+I heard that {o} gave a man stolen money, and that the police arrested him when he spent it.
 == escape 0
-{o} went by here like the end of the world. The police went by after. There was quite a gap.
+I saw {o} drive past, very fast. The police came a minute later, but they were much too slow.
 == escape 1
-They lost them again. It's in the paper. {o} got clean away, and the county wants a faster car.
+The newspaper says that {o} got away from the police again. The county wants to buy a faster car.
 == escape 2 plain
-I heard {o} drove straight through the river. There's a bridge. I suppose they didn't care for the bridge.
+I heard that {o} drove straight through a river to get away from the police.
 == escape 2 kind
-{o} had that deputy cold, with his car in the ditch, and threw him down a rope before driving on.
+I heard that a deputy's car went into a ditch, and that {o} stopped to throw him a rope.
 == escape 2 cruel
-{o} ran three people off the road getting away. Nobody writes that part of it down.
+{o} pushed three cars off the road while getting away. People were hurt.
 == escape 3 plain
-{n} police cars, and {o} went between them at ninety. A Ford won't do ninety. But this one did.
+I heard that {n} police cars chased {o}, and that not one of them could keep up.
 == escape 3 kind
-{o} stopped in the middle of a chase to let a hen across. That's gospel. The hen belongs to a man I know.
+They say that {o} stopped in the middle of a police chase to let a farmer's hens cross the road.
 == escape 3 cruel
-They found the car with blood all in it, and none of it came out of {o}. That's what they're saying at the feed store.
+They found the car that {o} got away in. People say that there was blood all over the seats.
 == fire 0
-{place} went up like paper. You could read by it. I did. I read my own mail, and wished I hadn't been so comfortable.
+{place} burned down last night. I saw the flames from my window. I think {o} did it.
 == fire 1
-The paper says it was set, at {place}. They think {o}. It was twenty years building.
+The newspaper says that {o} set fire to {place} on purpose.
 == fire 2 plain
-I heard it was dynamite, {n} sticks of it. They found the doorknob in {town}.
+I heard that {o} blew up {place} with {n} sticks of dynamite.
 == fire 2 kind
-They say {o} went in and got the dog out first. It's not much, but it's a dog.
+They say that {o} went into {place} and got the dog out before the fire started.
 == fire 2 cruel
-I heard {o} watched it. Parked across from {place}, with the lamps off, and watched it to the end.
+I heard that {o} parked across the road from {place} and watched it burn.
 == fire 3 plain
-Half of {town} burned, I was told. I've been to {town} since. It was the one building. But it was a good fire.
+Somebody told me that {o} burned down half of {town}, but it was only {place}.
 == fire 3 kind
-{place} was insured, you know. There's some say {o} did him a favor, and some say he asked for it.
+{place} was insured, so the owner got his money back. Some people think he asked {o} to burn it.
 == fire 3 cruel
-They say {o} burned {place} on account of a wrong word. One word! I've been careful ever since. I've hardly said a thing.
+They say that {o} burned down {place} because the owner had been rude.
 == arrest 0
-They've got {o}. I saw the wagon. Smaller than I thought. They always are.
+The police have caught {o}! I saw them put the handcuffs on.
 == arrest 1
-{o}, in a cell! There's a picture. You want to see it? I've got it here. I've had it here all day.
+{o} got arrested! There's a photograph in the newspaper.
 == arrest 2 plain
-I hear {o} asked for a pencil and a second helping, and got both.
+I heard that {o} asked the jailer for paper and a pencil, to write a letter home.
 == arrest 2 kind
-The jailer's wife sent {o} in a pie. There wasn't anything in it but pie. She says she thought about it.
+The jailer's wife felt sorry for {o} and baked a pie.
 == arrest 2 cruel
-{o} told the jailer his children's names, every one, and smiled. He's put in for a transfer.
+I heard that {o} threatened the jailer's children, and now he wants a different job.
 == arrest 3 plain
-They had {n} men on the door, and {o} went out by the roof. Or it was the drain. It was one of those two.
+I heard that {n} men guarded the jail, and that {o} still got out over the roof.
 == arrest 3 kind
-They say the sheriff left the key where {o} could reach it. He's a poor sheriff but he's a decent man.
+They say that the sheriff left the key where {o} could reach it, because he felt sorry for them.
 == arrest 3 cruel
-They say {o} bit the turnkey. I don't know why that's worse than shooting, but it is.
+They say that {o} bit the jailer and tried to take his gun.
 `),...hows(`
 == door true
-In at the front, guns up, with the sun on their backs. You couldn't say they hid it.
+They walked in through the front door at {place} with their guns out.
 == door false
-Dug a tunnel, is what they did. From the barber's. The barber never heard a thing.
+They dug a tunnel into {place} from the barber's shop next door.
 == con true
-And no gun in it! They had papers. They had a pencil. He showed them everything, and he held the door.
+They didn't even use guns. They had false papers, and the manager of {place} let them in himself.
 == con false
-Came in shooting. Not a word first. That's how they do it now.
+They went into {place} shooting, without any warning.
 == dark true
-It was done at night. Nobody was hurt because nobody was there. They even locked up.
+They did it at night, when {place} was empty, so nobody was hurt.
 == dark false
-In broad day, with the whole street watching, and the band playing. I don't know why there was a band.
+They robbed {place} in the middle of the day, with the whole street watching.
 == wages true
-And then they paid the men. Stood there and paid every man his wages, by name, out of that same money.
+Then they gave the workers their wages out of the stolen money.
 == wages false
-That was the men's wages, too. Took it and drove off, with two hundred men stood there in the road.
+That money was for the workers' wages, so now two hundred men won't be paid.
 == notes true
-And they burned the notes. Every mortgage in the place. There's a man on my road who's plowing his own dirt this morning.
+They burned all the mortgages at {place} too, so a lot of farmers don't owe anything now.
 == notes false
-They could have burned the notes while they were in there. Didn't trouble to. It'd have taken one match.
+They could have burned the mortgages at {place}, but they left them there.
 `),...whos(`
 == bank
-{one} did the talking. The others just stood where they'd be seen.
-It was {one} who had the sack. I'd know that walk.
+{one} did the talking, and the others pointed their guns at everybody.
+It was {one} who carried the bag with the money.
 == store
-{one}, it was, who went to the drawer.
+It was {one} who emptied the till.
 == killing
-It was {one} who fired. The rest of them hollered, but it was {one}. {victim} was looking right that way.
+It was {one} who shot {victim}. The others were shouting to stop.
 == mercy
-It was {one} who said let him out.
+It was {one} who said that the hostage could go.
 == gift
-{one} left it. The others were sitting in the car, looking the other way, the way you do in church.
+It was {one} who brought the money. The others waited in the car.
 == escape
-{one} was driving. If you call that driving.
+{one} was driving.
 == fire
-{one} had the match.
+It was {one} who lit the match.
 == arrest
-{one} was the one they got. The rest are still out there, and they'll be along.
+{one} was the one they caught. The others got away.
 `)];

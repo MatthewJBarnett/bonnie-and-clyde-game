@@ -161,6 +161,7 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 08:40 UTC, from local: **`next-compile-1` (`4d214302`) compiles, 0 errors: editor target 276 s, game target 276 s**, beside the cooking, Unreal 5.8.2. Compiled only, not run. Three warnings of ours, all "deprecated": `BCCharacterMovement.cpp:234` (`ServerCheckClientError`), `BCTrain.cpp:544` (`GetMovementBase`), `BCWorldBuilder.cpp:382` (`GetObjectsWithOuter`). Now `next-compile-2`.
 - 31 Dec 2026 08:40 UTC, from local: **APP 1 STANDS: Grapevine, 12 GB, cooked in 14 minutes from `main` at `d38ad1e5`, with the calmer police.** It lies in `Saved/Package/Grapevine/Mac/BonnieClyde.app` on contributor 2's computer; nothing was uploaded. Pictures from inside the app: `docs/unreal/shots/app1_street_noon.jpg`, `app1_street_sunset.jpg`, `app1_bank_inside.jpg`.
   - **Tested here:** started twice, on the map in about 4 s, `BC.Look` with six views, closes by itself, no crash. **Not tested yet:** the title screen, a new game, walking, driving, shooting and the bank inside the app. Those follow.
   - **Faster than from the project** (2560 x 1440, preset 3, computer idle; frame / graphics card): noon 25.0 / 19.5 ms, sunset 29.0 / 20.2, bank 20.7 / 19.1, face 27.9 / 21.6, figure 22.9 / 19.5, car close 21.5 / 17.4. Noon was 37.0 before.

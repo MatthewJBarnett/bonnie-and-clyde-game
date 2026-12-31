@@ -45,6 +45,7 @@ class Cut:
         return a + (.75 * S[:, 1] if s.kind == 'pinned' else .22 * S[:, 1]) + .0035 * np.sin(S[:, 1] * 55 + (S[:, 0] > s.part) * 1.7)
     def lift(s, S, N, R, t):
         """the ridges of the waves, and what is rolled up, metres off the head"""
+        if s.kind == 'wavy': c = np.cos(2 * np.pi * s.along(S) / .036); return .0062 * (np.abs(c + 1) / 2) ** 1.8 * (1 - .45 * ss(s.ez + .050 * s.k, s.ez + .066 * s.k, S[:, 2])) * (1 - .8 * s.side(S)) * min(1, t * 4) * ss(.0, .012, np.abs(S[:, 0] - s.part))
         if not s.set: return np.zeros(len(S))
         c = np.cos(2 * np.pi * s.along(S) / s.step); flat = 1 - (.55 if s.hat else 0) * ss(s.ez + .046 * s.k, s.ez + .062 * s.k, S[:, 2]); h = s.ridge * (np.abs(c + 1) / 2) ** 1.6 * flat * min(1, t * 4); ear = s.L['ear']
         if s.kind == 'pinned': C, r = s.knot; v = C - S; b = (v * N).sum(1); q = b * b - (v * v).sum(1) + r * r; h = np.where((q > 0) & (S[:, 1] > ear[1]), np.maximum(h, (b + np.sqrt(np.maximum(q, 0))) * min(1, t * 6)), h)  # the knot at the nape is a ball, and the hair lies on it
@@ -57,6 +58,11 @@ class Cut:
         if s.kind == 'pinned': v = S - s.knot[0]; e = np.hypot(v[:, 0], v[:, 2]); on = s.inknot(S)[:, None]; f = nrm(f) * (1 - on) + np.stack([v[:, 2] - .55 * v[:, 0], z, -v[:, 0] - .55 * v[:, 2]], 1) / np.maximum(e, 1e-4)[:, None] * on  # coiled
         fore = s.ez + s.p.hairline['fore']; off = (ss(fore + .020, fore + .002, S[:, 2]) * ss(s.L['ear'][1] - s.free, s.L['ear'][1] - s.free - .028, S[:, 1]))[:, None]; f = nrm(f) * (1 - off) + np.stack([sg * (.85 - .5 * d), 1.5 + z, .25 - .35 * d], 1) * off * 1.6  # off the forehead and the cheeks
         f -= N * (f * N).sum(1, keepdims=True); f = nrm(f); w = (1 - .8 * off[:, 0]) * s.amp * np.sin(2 * np.pi * s.along(S) / s.step) * ss(.0, .02, np.abs(S[:, 0] - s.part) + .05 * d); return f + np.cross(N, f) * (w * sg)[:, None]
+    LOCKS = ((.012, .0085), (-.012, .0050))  # middle and half width, for a head of 1.68 m
+    def astray(s, R):
+        """1 for the locks that have fallen on the forehead of a man who does not comb himself often"""
+        if s.kind != 'loose': return np.zeros(len(R))
+        k = s.k; fore = s.ez + s.p.hairline['fore']; at = np.maximum.reduce([np.exp(-((R[:, 0] - x * k) / (w * k)) ** 2) for x, w in s.LOCKS]); return ((at > .45) & (R[:, 2] < fore + .024 * k) & (R[:, 1] < -.05)).astype(float)
     def side(s, R): return np.clip(ss(s.top - .030, s.top - .075, R[:, 2]), 0, 1)
     def density(s, P): return (1 + 3.5 * s.inknot(P)) * (1 + 2.6 * np.exp(-((P[:, 0] - s.part) / .013) ** 2) * ss(s.top - .060, s.top - .030, P[:, 2]) * s.long) * (1 + .8 * ss(.0, -.09, P[:, 1])) * (1 + 1.6 * ss(s.L['ear'][2] + .06, s.L['ear'][2] + .02, P[:, 2])) * (1 + 1.1 * ss(s.top - .045, s.top - .012, P[:, 2]))
     def size(s, R):
@@ -68,7 +74,7 @@ class Cut:
             v = {'waves': .0085 + .0085 * d, 'bob': .0085 + .0095 * d, 'curls': .0095 + .0075 * d, 'pinned': .0065 + .0020 * d}[s.kind]; return L, v * (1 - .45 * near) * edge + .0012
         if s.long:
             end = {'bob': s.L['mouth'][2] - .012, 'waves': s.L['chin'][2] - .004, 'curls': s.L['mouth'][2] + .012, 'pinned': s.L['ear'][2] - .030}[s.kind]; end = end - .010 * ss(-.05, .03, R[:, 1]); L = np.clip((R[:, 2] - end) * 1.35, .012, .20); v = {'bob': .017 + .011 * d * ss(s.L['mouth'][2] - .01, s.L['ear'][2] + .02, R[:, 2]), 'waves': .019, 'curls': .024, 'pinned': .010}[s.kind]; return L, v * (.55 + .45 * d) * (1 - .5 * near) * ss(-.004, .05, R[:, 2] - end + .02) + .0015
-        low = ss(s.L['ear'][2] + .045, s.L['ear'][2] - .035, R[:, 2]); left = R[:, 0] > s.part; t = {'wavy': 1.12, 'loose': 1.25, 'slick': 1.10}.get(s.kind, 1.); L = .078 * t * (1 - d) + .034 * d; L = (np.where(left, np.minimum(L, .045), L) if s.kind != 'slick' else L) * (1 - .72 * low); vol = ({'wavy': .0165, 'loose': .0150, 'slick': .0068}.get(s.kind, .0125) * (1 - d) + .0050 * d) * (1 - .75 * low); return L, np.maximum(vol * (1 - .45 * near), .0011)
+        low = ss(s.L['ear'][2] + .045, s.L['ear'][2] - .035, R[:, 2]); left = R[:, 0] > s.part; t = {'wavy': 1.12, 'loose': 1.25, 'slick': 1.10}.get(s.kind, 1.); L = .078 * t * (1 - d) + .034 * d; L = (np.where(left, np.minimum(L, .045), L) if s.kind != 'slick' else L) * (1 - .72 * low); L = np.where(s.astray(R) > 0, (.046 + .5 * R[:, 0]) * s.k, L); vol = ({'wavy': .0165, 'loose': .0150, 'slick': .0068}.get(s.kind, .0125) * (1 - d) + .0050 * d) * (1 - .75 * low); return L, np.maximum(vol * (1 - .45 * near), .0011)
     def flow(s, S, N, R, t):
         if s.set: return s.comb(S, N, R, t)
         left = (R[:, 0] > s.part)[:, None]; d = s.side(S)[:, None]; back = ss(-.03, .04, S[:, 1])[:, None]; sg = np.where(left, 1., -1.)
@@ -79,11 +85,13 @@ class Cut:
             w = np.sin(S[:, 2] * {'bob': 150, 'waves': 170, 'curls': 330, 'pinned': 210}[s.kind] + 1.3 * np.sin(S[:, 1] * 40) + S[:, 0] * 25)[:, None] * s.wave; return nrm(f) + w * np.stack([-N[:, 1], N[:, 0], 0 * N[:, 0]], 1)
         over = A([-1., .62, .15]) * (1 - back) + A([-.30, .75, -.75]) * back; down = A([0, .85, -.62]) * (1 - back) + A([0, .15, -1.]) * back; lf = A([.75, .75, -.25]) * (1 - d) + down * d; rf = over * (1 - d) + down * d
         if s.kind == 'slick': rf = A([-.32, 1., .05]) * (1 - d) + down * d; lf = A([.30, 1., -.05]) * (1 - d) + down * d
-        f = np.where(left, lf, rf); burn = (ss(s.L['ear'][1] + .004, s.L['ear'][1] - .006, R[:, 1]) * ss(s.p.eartop + .016, s.p.eartop + .004, R[:, 2]))[:, None]; f = nrm(f) * (1 - burn) + A([0, -.10, -1.]) * burn; fore = s.ez + s.p.hairline['fore']; fm = (ss(fore + .012, fore + .001, S[:, 2]) * ss(-.050, -.075, S[:, 1]) * ss(.078, .064, np.abs(S[:, 0])))[:, None]; f = nrm(f) * (1 - fm) + np.concatenate([np.where(left, .4, -.4), 1. + 0 * fm, .9 + 0 * fm], 1) * fm * 1.4; wave = np.sin(S[:, 1] * 95 + S[:, 0] * 60)[:, None] * s.wave; return nrm(f) + wave * A([.4, .1, .5])
+        f = np.where(left, lf, rf); burn = (ss(s.L['ear'][1] + .004, s.L['ear'][1] - .006, R[:, 1]) * ss(s.p.eartop + .016, s.p.eartop + .004, R[:, 2]))[:, None]; f = nrm(f) * (1 - burn) + A([0, -.10, -1.]) * burn; fore = s.ez + s.p.hairline['fore']; fm = (ss(fore + .012, fore + .001, S[:, 2]) * ss(-.050, -.075, S[:, 1]) * ss(.078, .064, np.abs(S[:, 0])))[:, None]; f = nrm(f) * (1 - fm) + np.concatenate([np.where(left, .4, -.4), 1. + 0 * fm, .9 + 0 * fm], 1) * fm * 1.4; wave = np.sin(S[:, 1] * 95 + S[:, 0] * 60)[:, None] * s.wave; f = nrm(f)
+        if s.kind == 'wavy': f = f - N * (f * N).sum(1, keepdims=True); return nrm(f) + np.cross(N, nrm(f)) * (1.05 * (1 - .6 * d) * np.where(left, 1., -1.) * np.sin(2 * np.pi * s.along(S) / .036)[:, None] * (1 - .7 * fm))
+        a = s.astray(R)[:, None]; c = np.array([x * s.k for x, _ in s.LOCKS]); c = c[np.abs(R[:, :1] - c).argmin(1)] - .030 * s.k * t ** 1.4; pull = np.clip((c - S[:, 0]) / (.010 * s.k), -1.2, 1.2) * (.4 + 1.1 * t); return (f + wave * A([.4, .1, .5])) * (1 - a) + a * np.stack([pull - .55 * t, -.5 + 0 * pull, -1. + .25 * t + 0 * pull], 1)
 
 def relief(p, K, o, rest):
     """folds, pads and tendons (sculpt.py), on the outside only: not in the mouth, not behind the lids"""
-    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); h = sculpt.offsets(p, rest, N, K.get('sculpt')) * ok; folds = sculpt.offsets(p, rest, N, {**(K.get('sculpt') or {}), 'cheek': 0., 'neck': 0., 'uneven': 0.}) * ok; deep = np.clip((-folds - .00025) / .0011, 0, 1) * ss(p.L['chin'][2] - .030, p.L['chin'][2] - .005, rest[:, 2]); up, lo = fig.lid_edges(p, rest); fig.set_attr(me, 'mD', np.stack([deep, up, lo, 0 * up], 1)); return N * h[:, None]
+    import sculpt; me = o.data; N = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); c = np.empty(len(me.vertices) * 4, 'f4'); me.attributes['mB'].data.foreach_get('color', c); inner = np.maximum(c.reshape(-1, 4)[:, 2], c.reshape(-1, 4)[:, 3]); eye = np.minimum.reduce([np.linalg.norm(rest - np.array([sg * p.L['eye'][0], p.L['eye'][1], p.L['eye'][2]]), axis=1) for sg in (1, -1)]); ok = (1 - ss(.02, .3, inner)) * ss(.0142, .0156, eye); C = K.get('sculpt') or {}; h = sculpt.offsets(p, rest, N, {**C, 'uneven': 0.}); h = (h + (sculpt.offsets(p, rest, N, C) - h) * ss(.019, .032, eye)) * ok; folds = sculpt.offsets(p, rest, N, {**(K.get('sculpt') or {}), 'cheek': 0., 'neck': 0., 'uneven': 0.}) * ok; deep = np.clip((-folds - .00025) / .0011, 0, 1) * ss(p.L['chin'][2] - .030, p.L['chin'][2] - .005, rest[:, 2]); up, lo = fig.lid_edges(p, rest); fig.set_attr(me, 'mD', np.stack([deep, up, lo, 0 * up], 1)); return N * h[:, None]
 
 def head(p, K, final=False):
     F, TF = p.G['body']; L = p.L; p.hairline = K['line']; A_, B_ = fig.masks(p); k = p.height / 1.68
@@ -91,8 +99,8 @@ def head(p, K, final=False):
     if final: import finish; ts, uvs = finish.even_uv(p, sel, ts)
     root, tip = K['hair']; m = fig.skin('skin_head', K['tone'], beard=K['beard'], sun=K.get('sun', .35), lips=K.get('lips'), hairc=tuple(A(root) * 1.5)); o = [fig.piece('head', p, sel, ts, m, 2, fig.MORPHS, dict(mA=A_, mB=B_, mC=p.zones), uvs, relief=lambda o, rest: relief(p, K, o, rest))]; o += fig.eyes(p, K['eyes']); o.append(fig.wetline(p))
     surf = fig.Surface(p, sel); thick, high = K['brow']; o += fig.mouth(p); bm = fig.plain('hair_brow', tuple(A(root) * .75 + A(tip) * .28), .75); o.append(fig.lashes(p, fig.plain('hair_lash', (.004, .003, .0025), .62), .92 * K.get('lash', .62 if K['beard'] else 1)))
-    line = [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
-    if K.get('moustache'): o.append(fig.moustache(p, surf, bm))
+    line = K.get('browline') or [(.0122, .0136, .0026), (.020, .0154, .0034), (.031, .0180, .0029), (.041, .0188, .0018), (.0530, .0148, .0005)]; o.append(fig.brows(p, surf, bm, dict(line=[(x * k, z * high * k, h * thick * k) for x, z, h in line], dens=int(1050 * (.45 + .55 * thick)), long=.0085 * min(1, .6 + .4 * thick))))
+    if K.get('moustache'): u = K['moustache']; o.append(fig.moustache(p, surf, fig.plain('hair_lip', u.get('tone', tuple(A(root) * .6 + A(tip) * .6)), .7), **{n: v for n, v in u.items() if n != 'tone'}))
     cut = Cut(p, K['cut']); hs = surf
     if cut.long: hs = cut.surface(sel)  # long hair passes over the ears
     o.append(fig.groom('hair_' + p.who, p, hs, fig.hair_material('hair_' + p.who, root, tip), cut, n=cut.n, wild=cut.wild + .02, width=.0017 if cut.long else .0014, steps=9 if cut.long else 5)); return o

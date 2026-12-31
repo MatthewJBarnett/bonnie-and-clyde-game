@@ -325,11 +325,11 @@ def hair_material(name, root=(.020, .012, .008), tip=(.060, .034, .020), rough=.
         col = (np.array(root) + (np.array(tip) - np.array(root)) * (.15 + .85 * y)[..., None]) * np.maximum(S, .6)[..., None] * tone; locks.append(np.concatenate([col, A[..., None]], 2))
     im = image(name, np.concatenate(locks, 1)); s = NT(name); t = s.t.nodes.new('ShaderNodeTexImage'); t.image = im; s.put(Base_Color=t.outputs[0], Alpha=t.outputs[1], Roughness=rough, Specular_IOR_Level=.36); s.m.surface_render_method = 'DITHERED'; return s.m
 
-def moustache(p, surf, mat, dens=520, seed=11):
-    """a thin pencil line along the upper lip, parted in the middle"""
-    rng = np.random.default_rng(seed); m, w = p.L['mouth'], p.L['mouthw']; top = p.co[p.lipring == 7]; top = top[top[:, 2] > m[2]]; o = np.argsort(top[:, 0]); n = dens; t = rng.uniform(.07, 1.0, n) * rng.choice([-1, 1], n); x = t * w * .98; z = np.interp(x, top[o, 0], top[o, 2]) + .0022 + rng.uniform(0, 1, n) * .0034 * (1 - .45 * np.abs(t)); R = surf.ray(x, z); D = np.stack([np.sign(t) * (.75 + .2 * np.abs(t)), 0 * t, -.62 + 0 * t], 1) + rng.normal(0, .12, (n, 3)); L = rng.uniform(.0035, .0058, n); T, B = surf.bary(R); tt = np.linspace(0, 1, 5)
+def moustache(p, surf, mat, dens=900, width=.00009, high=.0036, seed=11):
+    """a clipped line along the upper lip, parted in the middle: single hairs, thinner and shorter towards its edges. high: how far up it reaches, metres"""
+    rng = np.random.default_rng(seed); m, w = p.L['mouth'], p.L['mouthw']; top = p.co[p.lipring == 7]; top = top[top[:, 2] > m[2]]; o = np.argsort(top[:, 0]); n = dens; t = (.05 + .95 * rng.beta(1.15, 1.35, n)) * rng.choice([-1, 1], n); e = np.abs(t); q = np.clip(rng.normal(.5, .25, n), -.15, 1.2); x = t * w * .96; z = np.interp(x, top[o, 0], top[o, 2]) + .0018 + q * high * (1 - .55 * e ** 2); R = surf.ray(x, z); D = np.stack([np.sign(t) * (.45 + .5 * e), 0 * t, -.85 + .3 * e], 1) + rng.normal(0, .20, (n, 3)); L = rng.uniform(.0024, .0050, n) * (1 - .45 * np.abs(q - .5)) * (1 - .3 * e); T, B = surf.bary(R); tt = np.linspace(0, 1, 5); wide = width * rng.uniform(.6, 1.3, (n, 1))
     def mk(co):
-        r = surf.at(co, T, B); v = co[surf.tri[T]]; N = nrm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); d = nrm(D - N * (D * N).sum(1, keepdims=True)); P = r[:, None] + d[:, None] * tt[None, :, None] * L[:, None, None] + N[:, None] * (.0002 + .0007 * np.sin(np.pi * tt * .9))[None, :, None]; return ribbons(P, N, np.array([1, 1, .9, .7, .2])[None] * .00016 * np.ones((len(P), 1)))
+        r = surf.at(co, T, B); v = co[surf.tri[T]]; N = nrm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); d = nrm(D - N * (D * N).sum(1, keepdims=True)); P = r[:, None] + d[:, None] * tt[None, :, None] * L[:, None, None] + N[:, None] * (.0002 + .0007 * np.sin(np.pi * tt * .9))[None, :, None]; return ribbons(P, N, np.array([.8, 1, .85, .6, .15])[None] * wide)
     return strand_object('hair_brows_lip', mk(p.co), mat, {'head': np.ones(n * 10)}, {k: mk(p.co + linear_delta(p, v)) for k, v in MORPHS.items()})
 
 def groom(name, p, surf, mat, plan, n=9000, steps=9, width=.0017, seed=2, wild=.0):

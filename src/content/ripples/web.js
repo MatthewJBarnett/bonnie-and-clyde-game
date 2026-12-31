@@ -68,7 +68,7 @@ fear_city|fear:dallas|220|MERCHANTS HIRE NIGHT WATCHMEN|Eleven stores have hired
 fear_joplin|fear:joplin|220|CITIZENS DRILL WITH SHOTGUNS|Twenty-six men of the citizens' committee drilled behind the depot last night. They will patrol the streets after dark.
 fear_country|fear:gibsland|220|LANTERNS ORDERED FOR PARISH ROADS|Householders are asked to keep a light burning until midnight. The feed store is selling lamp oil at cost.
 fear_plains|fear:boise_city|220|COUNTY SWEARS IN SIX DEPUTIES|Six more deputies will patrol the county after the recent crimes. They have one badge between them.
-mail_order|owner:any|300|MAIL ORDER HOUSE DOUBLES ITS WAGONS|Where a store has closed, the wagon now brings catalogue goods to the door on Tuesdays. Cash with order.
+mail_order|owner:any|300|MAIL ORDER HOUSE DOUBLES ITS WAGONS|Where a store has closed, the wagon now brings catalog goods to the door on Tuesdays. Cash with order.
 blood_dallas|blood:dallas|140|STREETS EMPTY BY EIGHT|People are staying home after dark because of the killings. Picture houses report half their seats unsold, and the coroner has asked for a second clerk.
 blood_joplin|blood:joplin|140|NO MAN WALKS HOME ALONE|After the killings, the shifts at the mine walk home together with a lamp. The undertakers of three towns are sharing their lumber.
 blood_gibsland|blood:gibsland|140|CHURCHES OPEN ALL NIGHT|Anyone who is afraid to sleep alone may spend the night in a church. Bring a blanket.

@@ -23,6 +23,8 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/Character.h"
+#include "Kismet/GameplayStatics.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
@@ -142,8 +144,30 @@ namespace BCPerfPasses
 		{ TEXT("new 1 to 9 off together"), TEXT("bc.Look.Contact=0|bc.Look.WallAge=0|bc.Look.RoomWear=0|bc.Look.Pores=0|bc.Places=0|bc.GroundDust=0|bc.BeamDust=0|bc.DashLight=0|bc.AI.Life=0") },
 		{ TEXT("new 10: houses beyond 250 m hidden"), TEXT("houses=250"), 4.0 },
 		{ TEXT("new 10: all houses hidden"), TEXT("houses=0"), 4.0 },
+		// Which thread is behind, and because of what. docs/unreal/performance.md, section 18. Only "BC.Perf.Passes cpu" measures these.
+		{ TEXT("cpu 1: the world stands still"), TEXT("still=1") },
+		{ TEXT("cpu 2: nothing is drawn"), TEXT("ShowFlag.Rendering=0") },
+		{ TEXT("cpu 3: people not drawn"), TEXT("ShowFlag.SkeletalMeshes=0") },
+		{ TEXT("cpu 4: fewer cars and passers-by"), TEXT("bc.AI.Share=0.35"), 8.0 },
+		{ TEXT("cpu 5: full people only half as far"), TEXT("bc.AI.FullRadius=0.5"), 5.0 },
+		{ TEXT("cpu 6: no shadows"), TEXT("ShowFlag.DynamicShadows=0") },
+		{ TEXT("cpu 7: no grass"), TEXT("bc.GroundCover.Density=0"), 3.0 },
+		{ TEXT("cpu 8: trees stand still"), TEXT("bc.Trees.WindDistance=1") },
+		{ TEXT("cpu 9: no hardware rays, no MegaLights"), TEXT("r.Lumen.HardwareRayTracing=0|r.MegaLights.Allowed=0") },
+		{ TEXT("cpu 10: people not in the rays"), TEXT("r.RayTracing.Geometry.SkeletalMeshes=0") },
+		{ TEXT("cpu 11: the sun moves in steps"), TEXT("BC.TimeScale 60") },
+		{ TEXT("cpu 12: the sun moves, every frame"), TEXT("BC.TimeScale 60|bc.Sun.Step=0") },
+		{ TEXT("cpu 13, old: unseen people at full rate"), TEXT("bc.AI.Unseen=0") },
+		{ TEXT("cpu 14, old: all people in the rays"), TEXT("bc.AI.RayDistance=500") },
+		{ TEXT("cpu 15: quarter of the pixels"), TEXT("r.ScreenPercentage=31") },
+		{ TEXT("cpu 16: limit of 60 a second"), TEXT("t.MaxFPS=60") },
 	};
 	constexpr int32 NumTests = UE_ARRAY_COUNT(Tests);
+
+	bool IsCpu(const FTest& Test)
+	{
+		return FCString::Strncmp(Test.Name, TEXT("cpu "), 4) == 0;
+	}
 
 	bool IsNext(const FTest& Test)
 	{
@@ -166,6 +190,9 @@ namespace BCPerfPasses
 	{
 		double Frame = 0.0;
 		double Gpu = 0.0;
+		/** Median of the longest chain of work of a thread: its own and what it had to wait for, without waiting for the next frame. */
+		double GamePath = 0.0;
+		double RenderPath = 0.0;
 		/** The threads, smoothed by the engine. */
 		double Game = 0.0;
 		double Render = 0.0;
@@ -193,6 +220,9 @@ namespace BCPerfPasses
 		bool bTestsToo = true;
 		bool bOnlyNext = false;
 		bool bOnlyNew = false;
+		bool bOnlyCpu = false;
+		/** A test has stopped the world. */
+		bool bStill = false;
 		/** Houses that a test has hidden. */
 		TArray<TWeakObjectPtr<AActor>> Hidden;
 		bool bUnit = false;
@@ -314,8 +344,99 @@ namespace BCPerfPasses
 		}
 	}
 
+	/** Who is there: the people and cars that are characters and vehicles, and what is worked on in each frame. */
+	void TellBusy(FRun& Run, UWorld* World)
+	{
+		const ACameraActor* Camera = Run.Camera.Get();
+		if (!World || !Camera)
+		{
+			return;
+		}
+		int32 People[4] = { 0, 0, 0, 0 };
+		int32 Drawn = 0;
+		int32 Cars = 0;
+		int32 CarsBusy = 0;
+		TMap<FString, FIntPoint> Kinds;
+		int32 EveryFrame = 0;
+		int32 Rarely = 0;
+		const auto Count = [&](const UObject& What, float Interval)
+		{
+			FIntPoint& Kind = Kinds.FindOrAdd(What.GetClass()->GetName());
+			(Interval > 0.f ? Kind.Y : Kind.X) += 1;
+			(Interval > 0.f ? Rarely : EveryFrame) += 1;
+		};
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			if (It->IsActorTickEnabled())
+			{
+				Count(**It, It->GetActorTickInterval());
+			}
+			for (const UActorComponent* Part : It->GetComponents())
+			{
+				if (Part && Part->IsRegistered() && Part->IsComponentTickEnabled())
+				{
+					Count(*Part, Part->GetComponentTickInterval());
+				}
+			}
+			if (Cast<IBCVehicleInterface>(*It))
+			{
+				++Cars;
+				CarsBusy += It->GetActorTickInterval() > 0.f ? 0 : 1;
+			}
+			else if (const ACharacter* Person = Cast<ACharacter>(*It))
+			{
+				const double Metres = FVector::Dist(Person->GetActorLocation(), Camera->GetActorLocation()) / 100.0;
+				++People[Metres < 12.0 ? 0 : Metres < 30.0 ? 1 : Metres < 60.0 ? 2 : 3];
+				Drawn += Person->GetMesh() && Person->GetMesh()->WasRecentlyRendered(0.3f) ? 1 : 0;
+			}
+		}
+		Tell(Run, FString::Printf(TEXT("busy: %d full people (%d within 12 m, %d to 30, %d to 60, %d beyond), %d of them in the picture; %d real cars, %d of them in every frame"),
+			People[0] + People[1] + People[2] + People[3], People[0], People[1], People[2], People[3], Drawn, Cars, CarsBusy));
+		Kinds.ValueSort([](const FIntPoint& A, const FIntPoint& B) { return A.X > B.X; });
+		FString Line;
+		int32 Left = 14;
+		for (const TPair<FString, FIntPoint>& Pair : Kinds)
+		{
+			if (--Left < 0 || Pair.Value.X == 0)
+			{
+				break;
+			}
+			Line += FString::Printf(TEXT("%s%s %d"), Line.IsEmpty() ? TEXT("") : TEXT(", "), *Pair.Key, Pair.Value.X);
+		}
+		Tell(Run, FString::Printf(TEXT("ticks: %d in every frame, %d now and then. Every frame: %s"), EveryFrame, Rarely, *Line));
+	}
+
+	/** Which of the four is the slowest, in one line that can be compared from day to day. */
+	void TellSlowest(FRun& Run, const FCost& Cost)
+	{
+		const TPair<const TCHAR*, double> Sides[] = { TPair<const TCHAR*, double>(TEXT("game thread"), Cost.GamePath), TPair<const TCHAR*, double>(TEXT("render thread"), Cost.RenderPath),
+			TPair<const TCHAR*, double>(TEXT("RHI thread"), Cost.Rhi), TPair<const TCHAR*, double>(TEXT("graphics chip"), Cost.Gpu) };
+		int32 Slowest = 0;
+		for (int32 Index = 1; Index < static_cast<int32>(UE_ARRAY_COUNT(Sides)); ++Index)
+		{
+			Slowest = Sides[Index].Value > Sides[Slowest].Value ? Index : Slowest;
+		}
+		const double Idle = Cost.Frame - Sides[Slowest].Value;
+		// A screen of 120 Hz has a step every 8.33 ms. Who waits for it takes 16.7, 25.0 or 33.3, whatever the work was.
+		int32 InStep = 0;
+		for (const float Frame : Run.Frames)
+		{
+			const double Steps = Frame / (1000.0 / 120.0);
+			InStep += Steps > 1.5 && FMath::Abs(Steps - FMath::RoundToDouble(Steps)) < 0.05 ? 1 : 0;
+		}
+		const int32 Share = Run.Frames.Num() ? 100 * InStep / Run.Frames.Num() : 0;
+		Tell(Run, FString::Printf(TEXT("SLOWEST: %s, %.1f ms of a frame of %.1f (game %.1f, render %.1f, RHI %.1f, chip %.1f); %.1f ms belong to none of them; %d percent of the frames in step with a screen of 120 Hz%s"),
+			Sides[Slowest].Key, Sides[Slowest].Value, Cost.Frame, Cost.GamePath, Cost.RenderPath, Cost.Rhi, Cost.Gpu, Idle, Share,
+			Share > 50 ? TEXT(": IT WAITS FOR THE SCREEN") : Idle > 2.5 ? TEXT(": THEY WAIT FOR EACH OTHER") : TEXT("")));
+	}
+
 	void PutBack(FRun& Run, UWorld* World)
 	{
+		if (Run.bStill)
+		{
+			Run.bStill = false;
+			UGameplayStatics::SetGamePaused(World, false);
+		}
 		for (int32 Index = Run.Old.Num() - 1; Index >= 0; --Index)
 		{
 			Assign(Run.Old[Index].Key, Run.Old[Index].Value);
@@ -374,6 +495,12 @@ namespace BCPerfPasses
 			if (!Part.Split(TEXT("="), &Name, &Value))
 			{
 				Execute(World, *Part);
+				continue;
+			}
+			if (Name == TEXT("still"))
+			{
+				Run.bStill = UGameplayStatics::SetGamePaused(World, true);
+				Missing += Run.bStill ? TEXT("") : TEXT(" (the game cannot be paused)");
 				continue;
 			}
 			if (Name == TEXT("houses"))
@@ -452,6 +579,8 @@ namespace BCPerfPasses
 			Cost.Game = Unit->GameThreadTime;
 			Cost.Render = Unit->RenderThreadTime;
 			Cost.Rhi = Unit->RHITTime;
+			Cost.GamePath = Unit->GameThreadTimeCriticalPath;
+			Cost.RenderPath = Unit->RenderThreadTimeCriticalPath;
 		}
 		return Cost;
 	}
@@ -634,7 +763,7 @@ namespace BCPerfPasses
 		const TCHAR* Name = Run.Stops[Run.Stop] == INDEX_NONE ? TEXT("here") : Places[Run.Stops[Run.Stop]].Name;
 		const auto Next = [&Run, World, Player, Camera]()
 		{
-			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test])))
+			while (Run.Test < NumTests && ((Run.bOnlyNext && !IsNext(Tests[Run.Test])) || Run.bOnlyNew != IsNew(Tests[Run.Test]) || Run.bOnlyCpu != IsCpu(Tests[Run.Test])))
 			{
 				++Run.Test;
 			}
@@ -669,6 +798,8 @@ namespace BCPerfPasses
 				const FCost Threads = Read(Run);
 				Tell(Run, FString::Printf(TEXT("threads: game %.1f ms, render %.1f, RHI %.1f"), Threads.Game, Threads.Render, Threads.Rhi));
 				Tell(Run, FString::Printf(TEXT("memory: %.2f GB, at most %.2f"), FPlatformMemory::GetStats().UsedPhysical / 1073741824.0, FPlatformMemory::GetStats().PeakUsedPhysical / 1073741824.0));
+				TellSlowest(Run, Threads);
+				TellBusy(Run, World);
 				TellDraws(Run, World);
 				UE_LOG(LogBC, Display, TEXT("BC.Perf: PROFILE BEGIN %s"), Name);
 				Execute(World, TEXT("ProfileGPU"));
@@ -749,6 +880,7 @@ namespace BCPerfPasses
 			}
 			Active->bOnlyNext |= Word == TEXT("next");
 			Active->bOnlyNew |= Word == TEXT("new");
+			Active->bOnlyCpu |= Word == TEXT("cpu");
 			if (Word == TEXT("here"))
 			{
 				Active->Stops.Add(INDEX_NONE);
@@ -769,7 +901,7 @@ namespace BCPerfPasses
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 	}
 
-	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next or new> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
+	FAutoConsoleCommand PassesCommand(TEXT("BC.Perf.Passes"), TEXT("BC.Perf.Passes <noon sunset bank night west dallas lamps here> <quick, next, new or cpu> <quit>: what each part of the picture costs, about three minutes a place. Without a name: noon, sunset and bank of Grapevine."), FConsoleCommandWithArgsDelegate::CreateStatic(&Start));
 }
 
 #endif

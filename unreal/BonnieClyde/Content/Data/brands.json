@@ -21957,7 +21957,7 @@
    "gilt"
   ],
   "rivals": [],
-  "joke": "From 13 April 1933 the window has a clean oblong where a print used to be."
+  "joke": "From April 13, 1933, the window has a clean oblong where a print used to be."
  },
  {
   "id": "noah_umbrellas",
@@ -25304,6 +25304,3279 @@
    "quietus"
   ],
   "joke": "Bought in quantity by every bank in Texas from October 1929."
+ },
+ {
+  "id": "wall:gv_bank_hours",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.36,
+   0.5
+  ],
+  "paper": "enamel",
+  "lettering": "roman",
+  "headline": "BANK HOURS",
+  "rank": 2,
+  "lines": [
+   "Monday to Friday, 9 to 3",
+   "Closed on Saturday and Sunday"
+  ],
+  "foot": "If the door is locked, please stop pulling it",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_bank_rates",
+  "record": "wall",
+  "kind": "rates",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "enamel",
+  "lettering": "roman",
+  "headline": "INTEREST",
+  "rank": 1,
+  "lines": [
+   "You save, we pay ... 2 percent",
+   "You borrow, you pay ... 8 percent"
+  ],
+  "column": true,
+  "foot": "We live on the difference",
+  "art": "a gilt frame, a bunch of grapes at the top"
+ },
+ {
+  "id": "wall:gv_bank_strangers",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "NO CHECKS FROM STRANGERS",
+  "rank": 2,
+  "lines": [
+   "If nobody in this room can say who your mother is, you are a stranger."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_bank_open",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {
+   "from": "1933-03-15",
+   "before": "1934-01"
+  },
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "headline": "WE ARE OPEN AGAIN",
+  "rank": 2,
+  "lines": [
+   "The government has looked through all our books. The money is all here. So is a sandwich from 1931."
+  ],
+  "foot": "L. Frye, Manager",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_bank_calendar",
+  "record": "wall",
+  "kind": "calendar",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.74
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "headline": "A SCREW SHORT, HARDWARE",
+  "rank": 1,
+  "lines": [
+   "Nails by the pound. Screws, nearly."
+  ],
+  "foot": "Main Street, Grapevine",
+  "art": "a collie guards a box of nails and looks proud"
+ },
+ {
+  "id": "wall:gv_bank_loan",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.6,
+   0.84
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "headline": "NO LOANS WITHOUT SECURITY",
+  "rank": 2,
+  "lines": [
+   "A farm is security.",
+   "A mule is security.",
+   "A nice smile is not."
+  ],
+  "foot": "L. Frye, Manager",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_bank_pen",
+  "record": "wall",
+  "kind": "hand",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.21,
+   0.15
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "WHO TOOK THE PEN?",
+  "rank": 3,
+  "lines": [
+   "It was our only pen. This is written with a crayon."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_bank_founders",
+  "record": "wall",
+  "kind": "photo",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.7,
+   0.52
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "OPENING DAY, 1907",
+  "rank": 2,
+  "lines": [
+   "From left: the president, the cashier, and a man who was looking for the post office"
+  ],
+  "foot": "",
+  "art": "three men on the steps of a new bank; two look proud, one looks lost"
+ },
+ {
+  "id": "wall:gv_bank_map",
+  "record": "wall",
+  "kind": "map",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.9,
+   0.65
+  ],
+  "paper": "cloth",
+  "lettering": "roman",
+  "headline": "MAP OF GRAPEVINE, TEXAS",
+  "rank": 1,
+  "lines": [
+   "Main Street",
+   "The depot",
+   "The bank",
+   "Everything else"
+  ],
+  "foot": "(in pencil, with an arrow:) You are here",
+  "art": "a street map on rollers; the bank is drawn far too large"
+ },
+ {
+  "id": "wall:gv_bank_paint",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_bank"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "THIS VAULT IS VERY STRONG",
+  "rank": 2,
+  "lines": [
+   "It took four men two days to get it through the door."
+  ],
+  "foot": "Impregna Safe Company",
+  "art": "a round vault door"
+ },
+ {
+  "id": "wall:gv_store_prices",
+  "record": "wall",
+  "kind": "prices",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.7,
+   1
+  ],
+  "paper": "blackboard",
+  "lettering": "chalk",
+  "headline": "TODAY'S PRICES",
+  "rank": 2,
+  "lines": [
+   "Eggs, a dozen ... 18c",
+   "Bread ... 7c",
+   "Flour, a sack ... 70c",
+   "Coffee, a tin ... 29c",
+   "Lard, a pail ... 32c",
+   "Advice ... free"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_store_hen",
+  "record": "wall",
+  "kind": "hand",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "kraft",
+  "lettering": "hand",
+  "headline": "PLEASE DO NOT PET THE HEN",
+  "rank": 3,
+  "lines": [
+   "Her name is Judith. She works here."
+  ],
+  "foot": "A. Hobbs",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_store_credit",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "showcard",
+  "headline": "CREDIT TOMORROW",
+  "rank": 2,
+  "lines": [
+   "Come back tomorrow and read this again."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_store_checkers",
+  "record": "wall",
+  "kind": "hand",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.36
+  ],
+  "paper": "card",
+  "lettering": "hand",
+  "headline": "CHECKERS BY THE STOVE",
+  "rank": 3,
+  "lines": [
+   "No money. No shouting.",
+   "If you have not moved in an hour, you have lost."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_store_flour",
+  "record": "wall",
+  "kind": "calendar",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "brand": "golden_acre",
+  "headline": "GRAPEVINE GENERAL STORE",
+  "rank": 2,
+  "lines": [
+   "We have most things. Ask Abner where."
+  ],
+  "foot": "",
+  "art": "a wheat field, and a farmer who has lost his hat in it"
+ },
+ {
+  "id": "wall:gv_store_license",
+  "record": "wall",
+  "kind": "license",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.3,
+   0.24
+  ],
+  "paper": "parchment",
+  "lettering": "spencerian",
+  "headline": "LICENSE",
+  "rank": 2,
+  "lines": [
+   "The bearer may sell soda pop, cough syrup, rope and fishhooks.",
+   "Please do not sell them in one bag."
+  ],
+  "foot": "City of Grapevine",
+  "art": "a seal with a ribbon"
+ },
+ {
+  "id": "wall:gv_store_stamps",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_store"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {
+   "from": "1932-07-06"
+  },
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "STAMPS NOW 3 CENTS",
+  "rank": 2,
+  "lines": [
+   "They used to be two. The glue tastes the same."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_depot_times",
+  "record": "wall",
+  "kind": "timetable",
+  "at": [
+   "grapevine_depot"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.8,
+   1.1
+  ],
+  "paper": "blackboard",
+  "lettering": "gothic",
+  "brand": "tt_and_e",
+  "headline": "TRAINS FROM GRAPEVINE",
+  "rank": 2,
+  "lines": [
+   "Dallas ... 7:10 a.m.",
+   "Fort Worth ... 9:40 a.m.",
+   "Dallas ... 4:25 p.m.",
+   "Oklahoma ... 8:05 p.m."
+  ],
+  "column": true,
+  "foot": "All times are hopes",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_depot_clock",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_depot"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.2
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "brand": "tt_and_e",
+  "headline": "THIS CLOCK IS RIGHT",
+  "rank": 2,
+  "lines": [
+   "The trains are wrong."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_depot_lost",
+  "record": "wall",
+  "kind": "hand",
+  "at": [
+   "grapevine_depot"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "LOST AND FOUND",
+  "rank": 3,
+  "lines": [
+   "1 umbrella",
+   "1 left boot",
+   "1 set of teeth, upper",
+   "1 wedding cake. Please hurry."
+  ],
+  "foot": "Ask at the ticket window",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_depot_map",
+  "record": "wall",
+  "kind": "map",
+  "at": [
+   "grapevine_depot"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.9,
+   0.64
+  ],
+  "paper": "cloth",
+  "lettering": "condensed",
+  "brand": "tt_and_e",
+  "headline": "WHERE OUR TRAINS GO",
+  "rank": 1,
+  "lines": [
+   "Solid lines: trains",
+   "Dotted lines: plans"
+  ],
+  "foot": "Texas, Tulsa & Eventually Railroad",
+  "art": "Texas and Oklahoma, few solid lines and very many dotted ones"
+ },
+ {
+  "id": "wall:gv_depot_first",
+  "record": "wall",
+  "kind": "photo",
+  "at": [
+   "grapevine_depot"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.6,
+   0.45
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "THE FIRST TRAIN, 1888",
+  "rank": 2,
+  "lines": [
+   "It was late."
+  ],
+  "foot": "",
+  "art": "a crowd with flags and a brass band looks down an empty track"
+ },
+ {
+  "id": "wall:gv_jail_rules",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_calaboose"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "RULES OF THE JAIL",
+  "rank": 2,
+  "lines": [
+   "No shouting.",
+   "No digging.",
+   "Supper is at six.",
+   "Breakfast is what you left at supper."
+  ],
+  "foot": "Town Marshal",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_jail_key",
+  "record": "wall",
+  "kind": "hand",
+  "at": [
+   "grapevine_calaboose"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.21,
+   0.15
+  ],
+  "paper": "kraft",
+  "lettering": "hand",
+  "headline": "DO NOT HANG THE KEY HERE",
+  "rank": 3,
+  "lines": [
+   "He has long arms."
+  ],
+  "foot": "",
+  "art": "an empty nail under the paper"
+ },
+ {
+  "id": "wall:gv_jail_cakes",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_calaboose"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "VISITORS",
+  "rank": 3,
+  "lines": [
+   "We cut every cake open to look for files. We also taste it."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_cafe_menu",
+  "record": "wall",
+  "kind": "prices",
+  "uses": [
+   "cafe"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "blackboard",
+  "lettering": "chalk",
+  "headline": "WHAT WE HAVE",
+  "rank": 2,
+  "lines": [
+   "Two eggs, ham and grits ... 25c",
+   "Hamburger ... 5c",
+   "Pecan pie ... 15c",
+   "Coffee ... 5c",
+   "Gossip ... free"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_cafe_gossip",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "cafe"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "hand",
+  "headline": "IF YOU HEARD IT HERE",
+  "rank": 3,
+  "lines": [
+   "you did not hear it from me."
+  ],
+  "foot": "The cook",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_cafe_movie",
+  "record": "wall",
+  "kind": "movie",
+  "uses": [
+   "cafe"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {
+   "from": "1933-05-15",
+   "before": "1933-06-04"
+  },
+  "m": [
+   0.42,
+   0.64
+  ],
+  "paper": "coated",
+  "lettering": "deco",
+  "headline": "BIG GORDON",
+  "rank": 2,
+  "lines": [
+   "Saturday, June 3, at the Palace in Dallas",
+   "The truck leaves the General Store at 6 o'clock. Bring a pillow."
+  ],
+  "foot": "He is very big. His name is Gordon",
+  "art": "a man in an ape suit holds a small train and does not know where to put it"
+ },
+ {
+  "id": "wall:gv_barber_prices",
+  "record": "wall",
+  "kind": "prices",
+  "uses": [
+   "barber"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "enamel",
+  "lettering": "roman",
+  "headline": "BARBER",
+  "rank": 2,
+  "lines": [
+   "Haircut ... 35c",
+   "Shave ... 15c",
+   "Quiet haircut ... 50c"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_barber_license",
+  "record": "wall",
+  "kind": "license",
+  "uses": [
+   "barber"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.3,
+   0.24
+  ],
+  "paper": "parchment",
+  "lettering": "spencerian",
+  "headline": "LICENSED BARBER",
+  "rank": 2,
+  "lines": [
+   "He passed the state examination in 1919. The examiner's ear has healed."
+  ],
+  "foot": "State of Texas",
+  "art": "a seal with a ribbon"
+ },
+ {
+  "id": "wall:gv_drugs_spoon",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "drugs"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "headline": "DOES YOUR MEDICINE TASTE GOOD?",
+  "rank": 2,
+  "lines": [
+   "Then bring it back. We gave you the wrong bottle."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_phone_listen",
+  "record": "wall",
+  "kind": "notice",
+  "at": [
+   "grapevine_main_street_021"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.36,
+   0.5
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "brand": "party_line",
+  "headline": "WE NEVER LISTEN TO YOUR CALLS",
+  "rank": 2,
+  "lines": [
+   "And your sister is wrong about the curtains."
+  ],
+  "foot": "Telephone Office",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_paper_rule",
+  "record": "wall",
+  "kind": "hand",
+  "at": [
+   "grapevine_main_street_008"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "brand": "grapevine_whisper",
+  "headline": "TWO PEOPLE MUST SAY IT",
+  "rank": 2,
+  "lines": [
+   "before we print it. Your wife and you are one person."
+  ],
+  "foot": "The Editor",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_gas_prices",
+  "record": "wall",
+  "kind": "prices",
+  "uses": [
+   "parts"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "brand": "white_mule_gas",
+  "headline": "WHITE MULE GASOLINE",
+  "rank": 2,
+  "lines": [
+   "One gallon ... 18c",
+   "Air ... free",
+   "The way to Dallas ... free",
+   "The way back ... 5c"
+  ],
+  "column": true,
+  "foot": "",
+  "art": "a white mule kicks a car forward"
+ },
+ {
+  "id": "wall:gv_feed_calendar",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "feed"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "egyptian",
+  "brand": "hen_ambition",
+  "headline": "AMBITION CHICKEN FEED",
+  "rank": 2,
+  "lines": [
+   "Your hen could do more this month."
+  ],
+  "foot": "",
+  "art": "a hen at a desk with a pencil behind her ear"
+ },
+ {
+  "id": "wall:gv_hardware_ladder",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "hardware"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.36
+  ],
+  "paper": "card",
+  "lettering": "stencil",
+  "headline": "OUR LADDERS ARE SAFE",
+  "rank": 3,
+  "lines": [
+   "My brother tested them all. He can have visitors on Sunday."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_laundry_pockets",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "laundry"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "kraft",
+  "lettering": "hand",
+  "headline": "WE FOUND THIS IN YOUR PANTS",
+  "rank": 2,
+  "lines": [
+   "A key",
+   "A love letter",
+   "Eleven peanuts",
+   "A frog, alive"
+  ],
+  "foot": "Please ask for it quietly",
+  "art": "three small things pinned to the paper; the frog is not there any more"
+ },
+ {
+  "id": "wall:gv_butcher_chart",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "butcher"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.6,
+   0.45
+  ],
+  "paper": "coated",
+  "lettering": "egyptian",
+  "headline": "KNOW YOUR COW",
+  "rank": 2,
+  "lines": [
+   "Neck",
+   "Ribs",
+   "Rump",
+   "Moo"
+  ],
+  "foot": "",
+  "art": "a cow in dotted lines; \"Moo\" points at her mouth"
+ },
+ {
+  "id": "wall:gv_dry_mirror",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "dry"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "script",
+  "headline": "HATS",
+  "rank": 2,
+  "lines": [
+   "You may try them on. Please stop before noon."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_supper",
+  "record": "wall",
+  "kind": "church",
+  "uses": [
+   "cafe",
+   "general",
+   "bakery"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {
+   "from": "1933-05-20",
+   "before": "1933-06-18"
+  },
+  "m": [
+   0.36,
+   0.5
+  ],
+  "paper": "newsprint",
+  "lettering": "egyptian",
+  "headline": "CHURCH SUPPER",
+  "rank": 2,
+  "lines": [
+   "Saturday, June 17, at 6 o'clock",
+   "Fried chicken, peas and eleven pies",
+   "25 cents. Bring your own fork."
+  ],
+  "foot": "Nobody goes home until the pies are gone",
+  "art": ""
+ },
+ {
+  "id": "wall:gv_ballgame",
+  "record": "wall",
+  "kind": "ballgame",
+  "uses": [
+   "barber",
+   "parts",
+   "general"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {
+   "from": "1933-05-15",
+   "before": "1933-06-11"
+  },
+  "m": [
+   0.42,
+   0.64
+  ],
+  "paper": "newsprint",
+  "lettering": "condensed",
+  "headline": "BASEBALL!",
+  "rank": 2,
+  "lines": [
+   "Married men against single men",
+   "Saturday, June 10, at 2 o'clock, behind the depot",
+   "The married men have better sandwiches."
+  ],
+  "foot": "Bring a chair. We have one ball, so please give it back",
+  "art": "a round batter misses"
+ },
+ {
+  "id": "wall:gv_home_sampler",
+  "record": "wall",
+  "kind": "sampler",
+  "uses": [
+   "home"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.4,
+   0.46
+  ],
+  "paper": "cloth",
+  "lettering": "script",
+  "headline": "BLESS THIS HOUSE",
+  "rank": 2,
+  "lines": [
+   "and wipe your feet"
+  ],
+  "foot": "",
+  "art": "cross-stitch: a house, two trees, a pair of muddy boots"
+ },
+ {
+  "id": "wall:gv_home_uncle",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "home"
+  ],
+  "town": "grapevine",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.28,
+   0.36
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "UNCLE ED AND THE FISH",
+  "rank": 3,
+  "lines": [
+   "The fish is on the left."
+  ],
+  "foot": "",
+  "art": "a very thin man beside a very large catfish; they have the same mustache"
+ },
+ {
+  "id": "wall:bank_line",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "bank"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "headline": "ONE LINE, PLEASE",
+  "rank": 2,
+  "lines": [
+   "The other window has been closed since 1929."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:bank_eagle",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "bank"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.74
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "brand": "act_of_god",
+  "headline": "PROVIDENCE & PRUDENCE INSURANCE",
+  "rank": 1,
+  "lines": [
+   "This month looks safe. Buy anyway."
+  ],
+  "foot": "",
+  "art": "a lighthouse in a storm; the keeper waves"
+ },
+ {
+  "id": "wall:bank_insured",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "bank"
+  ],
+  "region": "all",
+  "when": {
+   "from": "1934-01"
+  },
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "enamel",
+  "lettering": "roman",
+  "headline": "YOUR DEPOSIT IS INSURED",
+  "rank": 2,
+  "lines": [
+   "If we lose your money, the government gives it back.",
+   "Please do not test this."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:bank_silence",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "bank"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "QUIET, PLEASE",
+  "rank": 3,
+  "lines": [
+   "Somebody is counting."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:bank_president",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "bank"
+  ],
+  "rooms": [
+   "bank:manager",
+   "bank:banking"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.8,
+   1.05
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "headline": "OUR FIRST PRESIDENT",
+  "rank": 1,
+  "lines": [
+   "He never made a mistake. He told us so."
+  ],
+  "foot": "",
+  "art": "an oil portrait: a stern man with large whiskers and one hand on a money bag"
+ },
+ {
+  "id": "wall:bank_gold",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "bank"
+  ],
+  "region": "all",
+  "when": {
+   "from": "1933-04-06",
+   "before": "1933-06"
+  },
+  "m": [
+   0.36,
+   0.5
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "GOLD COINS",
+  "rank": 2,
+  "lines": [
+   "The law says that you must hand them in.",
+   "If they are under your mattress, look there first."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:bank_manager",
+  "record": "wall",
+  "kind": "license",
+  "uses": [
+   "bank"
+  ],
+  "rooms": [
+   "bank:manager"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.3
+  ],
+  "paper": "parchment",
+  "lettering": "blackletter",
+  "headline": "DIPLOMA",
+  "rank": 2,
+  "lines": [
+   "This man has studied money for two years. He knows what it is."
+  ],
+  "foot": "Commercial College of the Southwest",
+  "art": "a seal, two ribbons, an owl"
+ },
+ {
+  "id": "wall:bank_savings",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "bank"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "coated",
+  "lettering": "deco",
+  "brand": "penny_wise",
+  "headline": "SAVE FOR CHRISTMAS",
+  "rank": 2,
+  "lines": [
+   "Put in a quarter every week.",
+   "In December you get thirteen dollars and a surprised wife."
+  ],
+  "foot": "Pennywise Christmas Savings",
+  "art": "a fat pig in a red hat"
+ },
+ {
+  "id": "wall:store_wash",
+  "record": "wall",
+  "kind": "prices",
+  "uses": [
+   "general",
+   "store",
+   "grocery"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "blackboard",
+  "lettering": "chalk",
+  "headline": "FRESH TODAY",
+  "rank": 2,
+  "lines": [
+   "Milk, a quart ... 10c",
+   "Bacon, a slab ... 45c",
+   "Pinto beans, a sack ... 10c",
+   "Yesterday's bread ... 4c",
+   "Last week's bread ... ask the ducks"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:store_break",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "general",
+   "store",
+   "grocery",
+   "dry"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "showcard",
+  "headline": "IF YOU BREAK IT",
+  "rank": 2,
+  "lines": [
+   "we will both be sad, but you will pay."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:store_rent",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "general",
+   "store",
+   "grocery"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.21,
+   0.28
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "ROOM TO RENT",
+  "rank": 3,
+  "lines": [
+   "Clean and quiet. One window. The rooster is next door."
+  ],
+  "foot": "Ask at the counter",
+  "art": ""
+ },
+ {
+  "id": "wall:store_weather",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "general",
+   "store",
+   "grocery",
+   "feed"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "egyptian",
+  "brand": "almanac_co",
+  "headline": "THE FARMER'S GUESS",
+  "rank": 2,
+  "lines": [
+   "This month: weather."
+  ],
+  "foot": "",
+  "art": "a farmer looks up, his dog looks up, the cow does not care"
+ },
+ {
+  "id": "wall:store_puppies",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "general",
+   "store",
+   "grocery",
+   "feed"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.21,
+   0.28
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "FREE PUPPIES",
+  "rank": 3,
+  "lines": [
+   "Mother: hunting dog.",
+   "Father: got over the fence."
+  ],
+  "foot": "",
+  "art": "a pencil drawing of a puppy, or a potato"
+ },
+ {
+  "id": "wall:store_scale",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "general",
+   "store",
+   "grocery",
+   "butcher"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "THIS SCALE IS HONEST",
+  "rank": 3,
+  "lines": [
+   "Tested in 1926. We were honest then too."
+  ],
+  "foot": "County Weights and Measures",
+  "art": ""
+ },
+ {
+  "id": "wall:store_nra_wait",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "general",
+   "store",
+   "dry"
+  ],
+  "region": "all",
+  "when": {
+   "from": "1933-09"
+  },
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "WE NOW CLOSE AT SIX",
+  "rank": 2,
+  "lines": [
+   "The government says we may go home. We did not know that."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:store_dust",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "general",
+   "store",
+   "grocery"
+  ],
+  "town": "boise_city",
+  "region": "oklahoma",
+  "when": {
+   "from": "1932-06"
+  },
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "kraft",
+  "lettering": "hand",
+  "headline": "THE BROWN SUGAR IS SUGAR",
+  "rank": 3,
+  "lines": [
+   "The brown flour is not flour. We are sifting it."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:cafe_menu",
+  "record": "wall",
+  "kind": "prices",
+  "uses": [
+   "cafe"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "blackboard",
+  "lettering": "chalk",
+  "headline": "LUNCH, 15 CENTS",
+  "rank": 2,
+  "lines": [
+   "Meat ... yes",
+   "Potatoes ... yes",
+   "Beans ... always",
+   "Asking what kind of meat ... 5c"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:cafe_cash",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "cafe",
+   "bar"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "showcard",
+  "headline": "WE TAKE CASH",
+  "rank": 2,
+  "lines": [
+   "We also take your word, but then we want your hat."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:cafe_waitress",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "cafe"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "hand",
+  "headline": "HER NAME IS NOT HONEY",
+  "rank": 3,
+  "lines": [
+   "Her name is Mabel. She carries the hot coffee."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:cafe_flies",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "cafe"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.21,
+   0.15
+  ],
+  "paper": "kraft",
+  "lettering": "hand",
+  "headline": "CLOSE THE SCREEN DOOR",
+  "rank": 3,
+  "lines": [
+   "The flies in here want no company."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:cafe_calendar",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "cafe"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "showcard",
+  "brand": "percolator_pete",
+  "headline": "PERCOLATOR PETE'S COFFEE",
+  "rank": 2,
+  "lines": [
+   "Thirty days without sleep. Some months, thirty-one."
+  ],
+  "foot": "",
+  "art": "a man with very wide eyes holds up a cup at sunrise"
+ },
+ {
+  "id": "wall:cafe_hands",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "cafe"
+  ],
+  "rooms": [
+   "cafe:kitchen"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "COOKS, WASH YOUR HANDS",
+  "rank": 2,
+  "lines": [
+   "Before you cook, not after you eat."
+  ],
+  "foot": "Board of Health",
+  "art": ""
+ },
+ {
+  "id": "wall:cafe_catfish",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "cafe"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.45,
+   0.35
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "CAUGHT RIGHT BEHIND THIS CAFE",
+  "rank": 2,
+  "lines": [
+   "Three men ate it. It took them until Tuesday."
+  ],
+  "foot": "",
+  "art": "a catfish hangs from a beam between three men with napkins"
+ },
+ {
+  "id": "wall:cafe_specials",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "cafe"
+  ],
+  "town": "joplin",
+  "region": "missouri",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "SOUP OF THE DAY",
+  "rank": 3,
+  "lines": [
+   "Monday: chicken",
+   "Tuesday: chicken, thinner",
+   "Wednesday: hot water. Payday is Thursday."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gas_directions",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "garage",
+   "parts"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "hand",
+  "headline": "DIRECTIONS",
+  "rank": 2,
+  "lines": [
+   "North: out the door, left.",
+   "South: out the door, right.",
+   "If you came in through the wall, you are too fast."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gas_tools",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "garage",
+   "parts"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "WE DO NOT LEND TOOLS",
+  "rank": 2,
+  "lines": [
+   "The last man who borrowed a hammer has a new house."
+  ],
+  "foot": "",
+  "art": "the painted outline of a hammer, and no hammer"
+ },
+ {
+  "id": "wall:gas_tires",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "garage",
+   "parts"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "coated",
+  "lettering": "condensed",
+  "brand": "gripwell",
+  "headline": "GRIPWELL TIRES",
+  "rank": 1,
+  "lines": [
+   "They hold the road. You hold the wheel."
+  ],
+  "foot": "",
+  "art": "a car takes a curve on a cliff; the driver looks at us"
+ },
+ {
+  "id": "wall:gas_calendar",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "garage",
+   "parts"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "script",
+  "brand": "purrfect_motor_oil",
+  "headline": "SLIDEWELL MOTOR OIL",
+  "rank": 2,
+  "lines": [
+   "Change your oil this month. Then change your shirt."
+  ],
+  "foot": "",
+  "art": "a cat asleep on a warm engine"
+ },
+ {
+  "id": "wall:gas_map",
+  "record": "wall",
+  "kind": "map",
+  "uses": [
+   "garage",
+   "parts"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.9,
+   0.65
+  ],
+  "paper": "coated",
+  "lettering": "condensed",
+  "brand": "lost_maps",
+  "headline": "ROADS OF THE SOUTHWEST",
+  "rank": 1,
+  "lines": [
+   "Black: paved",
+   "Gray: gravel",
+   "Brown: ask the cows"
+  ],
+  "foot": "Straightaway Road Maps",
+  "art": "a road map; a worn spot where every finger has pointed"
+ },
+ {
+  "id": "wall:gas_smoking",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "garage",
+   "parts"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.2
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "NO SMOKING",
+  "rank": 2,
+  "lines": [
+   "This is a gas station."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:gas_shell",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "garage"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "hand",
+  "headline": "YOUR CAR IS READY",
+  "rank": 3,
+  "lines": [
+   "if it is outside and you can hear it. All others: Thursday."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:jail_phone",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "police",
+   "jail"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "ONE TELEPHONE CALL",
+  "rank": 2,
+  "lines": [
+   "Call somebody with money."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:jail_wanted_clock",
+  "record": "wall",
+  "kind": "wanted",
+  "uses": [
+   "police",
+   "jail",
+   "courthouse"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "newsprint",
+  "lettering": "egyptian",
+  "headline": "WANTED",
+  "rank": 3,
+  "lines": [
+   "THE MAN WHO STOLE THE COURTHOUSE CLOCK",
+   "He was last seen at ten past four. We think."
+  ],
+  "foot": "Reward: $5",
+  "art": "a man seen from behind with a large round thing under his coat"
+ },
+ {
+  "id": "wall:jail_wanted_pie",
+  "record": "wall",
+  "kind": "wanted",
+  "uses": [
+   "police",
+   "jail"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "newsprint",
+  "lettering": "egyptian",
+  "headline": "WANTED",
+  "rank": 3,
+  "lines": [
+   "FOR STEALING PIES FROM WINDOWS",
+   "Has done this in nine towns. Prefers peach."
+  ],
+  "foot": "Reward: a pie",
+  "art": "a round, happy face with crumbs in the beard"
+ },
+ {
+  "id": "wall:jail_wanted_bigamy",
+  "record": "wall",
+  "kind": "wanted",
+  "uses": [
+   "police",
+   "jail"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "newsprint",
+  "lettering": "egyptian",
+  "headline": "WANTED",
+  "rank": 3,
+  "lines": [
+   "BY FOUR WIVES",
+   "He told each of them that he was going out for matches."
+  ],
+  "foot": "Any wife will pay the reward",
+  "art": "a man with a fine mustache and four rings"
+ },
+ {
+  "id": "wall:jail_shift",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "police"
+  ],
+  "rooms": [
+   "police:office",
+   "police:bunk",
+   "police:guard"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "WHO WORKS TONIGHT",
+  "rank": 3,
+  "lines": [
+   "Friday: Earl",
+   "Saturday: Earl",
+   "Sunday: Earl",
+   "Who writes this list? Earl did not."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:jail_guns",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "police"
+  ],
+  "rooms": [
+   "police:armoury",
+   "police:guard",
+   "police:hall"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "LEAVE YOUR GUN AT THE DESK",
+  "rank": 2,
+  "lines": [
+   "You get it back when you go home. If you go home."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:jail_softball",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "police"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.45
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "POLICE BASEBALL TEAM, 1928",
+  "rank": 2,
+  "lines": [
+   "Lost to the Fire Department, 19 to 2. The ball was never found."
+  ],
+  "foot": "",
+  "art": "nine large men in tight uniforms"
+ },
+ {
+  "id": "wall:jail_calendar",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "police",
+   "jail"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "gothic",
+  "brand": "stay_put_jails",
+  "headline": "STAY-PUT JAIL BARS",
+  "rank": 2,
+  "lines": [
+   "Another month, and nobody has left."
+  ],
+  "foot": "",
+  "art": "a cell window with a robin on the bars"
+ },
+ {
+  "id": "wall:depot_times",
+  "record": "wall",
+  "kind": "timetable",
+  "uses": [
+   "train_station"
+  ],
+  "rooms": [
+   "train_station:waiting"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   1,
+   1.2
+  ],
+  "paper": "blackboard",
+  "lettering": "gothic",
+  "brand": "tt_and_e",
+  "headline": "ARRIVALS",
+  "rank": 2,
+  "lines": [
+   "From the north ... 8:15 a.m.",
+   "From the south ... 11:50 a.m.",
+   "From the west ... 3:30 p.m.",
+   "From the east ... we are asking"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:depot_fares",
+  "record": "wall",
+  "kind": "rates",
+  "uses": [
+   "train_station"
+  ],
+  "rooms": [
+   "train_station:waiting"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.8
+  ],
+  "paper": "enamel",
+  "lettering": "condensed",
+  "brand": "tt_and_e",
+  "headline": "FARES",
+  "rank": 2,
+  "lines": [
+   "Any station on the line ... $3.60",
+   "Children ... half",
+   "Dogs, in the baggage car ... half",
+   "Dogs, in a dress ... full"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:depot_beach",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "train_station"
+  ],
+  "rooms": [
+   "train_station:waiting"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.64,
+   1
+  ],
+  "paper": "coated",
+  "lettering": "deco",
+  "brand": "tt_and_e",
+  "headline": "GO TO THE SEA!",
+  "rank": 1,
+  "lines": [
+   "We take you almost there."
+  ],
+  "foot": "Texas, Tulsa & Eventually Railroad",
+  "art": "palm trees and a blue sea, very small, at the end of a very long track"
+ },
+ {
+  "id": "wall:depot_bags",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "train_station"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "WATCH YOUR BAGS",
+  "rank": 2,
+  "lines": [
+   "Somebody else already is."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:depot_spit",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "train_station"
+  ],
+  "rooms": [
+   "train_station:waiting"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "DO NOT SLEEP ON THE BENCHES",
+  "rank": 3,
+  "lines": [
+   "Everybody has tried. They are made that way."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:depot_union_map",
+  "record": "wall",
+  "kind": "map",
+  "uses": [
+   "train_station"
+  ],
+  "rooms": [
+   "train_station:waiting"
+  ],
+  "town": "dallas",
+  "region": "texas",
+  "when": {},
+  "m": [
+   0.9,
+   0.66
+  ],
+  "paper": "cloth",
+  "lettering": "roman",
+  "headline": "THE UNITED STATES BY RAIL",
+  "rank": 2,
+  "lines": [
+   "New York ... 2 days",
+   "Chicago ... 1 day",
+   "California ... 2 days, and then what?"
+  ],
+  "column": true,
+  "foot": "",
+  "art": "a large map of the country with red railroad lines"
+ },
+ {
+  "id": "wall:depot_dust",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "train_station"
+  ],
+  "town": "boise_city",
+  "region": "oklahoma",
+  "when": {
+   "from": "1932-06"
+  },
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "kraft",
+  "lettering": "hand",
+  "brand": "panhandle_dep",
+  "headline": "IF YOU CANNOT SEE THE TRAIN",
+  "rank": 3,
+  "lines": [
+   "listen for it. Do not stand on the track to listen."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:court_quiet",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:lobby",
+   "courthouse:hall",
+   "courthouse:court"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.5,
+   0.36
+  ],
+  "paper": "enamel",
+  "lettering": "roman",
+  "headline": "HATS OFF IN COURT",
+  "rank": 2,
+  "lines": [
+   "Shoes on."
+  ],
+  "foot": "By order of the Judge",
+  "art": ""
+ },
+ {
+  "id": "wall:court_marriage",
+  "record": "wall",
+  "kind": "rates",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:lobby",
+   "courthouse:office"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "headline": "LICENSES",
+  "rank": 2,
+  "lines": [
+   "To marry ... $2.00",
+   "To fish ... $1.10",
+   "To keep a dog ... $1.00",
+   "To change your mind ... see the Judge"
+  ],
+  "column": true,
+  "foot": "County Clerk",
+  "art": ""
+ },
+ {
+  "id": "wall:court_offices",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:lobby"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "blackboard",
+  "lettering": "roman",
+  "headline": "WHO SITS WHERE",
+  "rank": 2,
+  "lines": [
+   "Taxes ... Room 1",
+   "Complaints about taxes ... Room 14",
+   "Room 14 ... in the cellar"
+  ],
+  "column": true,
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:court_tax",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:lobby",
+   "courthouse:hall"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "TAX SALE",
+  "rank": 2,
+  "lines": [
+   "These farms will be sold on the courthouse steps on the first Tuesday of the month."
+  ],
+  "foot": "County Tax Collector",
+  "art": "a long typed list of names; no joke"
+ },
+ {
+  "id": "wall:court_justice",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:court"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.9,
+   1.2
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "headline": "JUSTICE",
+  "rank": 1,
+  "lines": [
+   "(no words. Somebody has hung a hat on the scales)"
+  ],
+  "foot": "",
+  "art": "a painting: a tall woman in a blindfold holds a pair of scales"
+ },
+ {
+  "id": "wall:court_vote",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:lobby",
+   "courthouse:hall"
+  ],
+  "region": "all",
+  "when": {
+   "from": "1932-10",
+   "before": "1932-11-09"
+  },
+  "m": [
+   0.42,
+   0.56
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "ELECTION DAY",
+  "rank": 2,
+  "lines": [
+   "Tuesday, November 8, 1932",
+   "One person, one vote. We checked the cemetery this time."
+  ],
+  "foot": "County Clerk",
+  "art": ""
+ },
+ {
+  "id": "wall:court_judges",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "courthouse"
+  ],
+  "rooms": [
+   "courthouse:hall",
+   "courthouse:court"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.8,
+   0.55
+  ],
+  "paper": "photo",
+  "lettering": "roman",
+  "headline": "OUR JUDGES, 1890 TO TODAY",
+  "rank": 1,
+  "lines": [
+   "Not one of them smiled."
+  ],
+  "foot": "",
+  "art": "nine stern men in oval pictures, one of them asleep"
+ },
+ {
+  "id": "wall:doc_eyes",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "drugs",
+   "hospital"
+  ],
+  "rooms": [
+   "hospital:waiting",
+   "hospital:ward"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.8
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "brand": "tru_view_eyes",
+  "headline": "E",
+  "rank": 1,
+  "lines": [
+   "C A N",
+   "Y O U R E A D",
+   "T H I S ?",
+   "The doctor is behind you."
+  ],
+  "foot": "",
+  "art": "an eye chart: each line smaller than the last"
+ },
+ {
+  "id": "wall:doc_diploma",
+  "record": "wall",
+  "kind": "license",
+  "uses": [
+   "drugs",
+   "hospital"
+  ],
+  "rooms": [
+   "drugs:office",
+   "drugs:surgery",
+   "hospital:office"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.46,
+   0.36
+  ],
+  "paper": "parchment",
+  "lettering": "blackletter",
+  "headline": "DOCTOR OF MEDICINE",
+  "rank": 2,
+  "lines": [
+   "He studied for six years.",
+   "His mother has the original."
+  ],
+  "foot": "",
+  "art": "a gold seal, a snake on a stick"
+ },
+ {
+  "id": "wall:doc_pay",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "hospital"
+  ],
+  "rooms": [
+   "hospital:waiting"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "roman",
+  "headline": "YOU MAY PAY IN CHICKENS",
+  "rank": 2,
+  "lines": [
+   "One chicken: a cough. Two chickens: a broken arm.",
+   "Please no more roosters."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:doc_apple",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "drugs",
+   "hospital"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.34,
+   0.62
+  ],
+  "paper": "coated",
+  "lettering": "script",
+  "brand": "liverena",
+  "headline": "LIVERENA LAXATIVE PILLS",
+  "rank": 2,
+  "lines": [
+   "You will have a busy month."
+  ],
+  "foot": "",
+  "art": "a gentleman in a nightshirt runs past a grandfather clock"
+ },
+ {
+  "id": "wall:doc_cough",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "drugs",
+   "hospital"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.5,
+   0.36
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "COVER YOUR COUGH",
+  "rank": 2,
+  "lines": [
+   "With your hand. Not with somebody else's hat."
+  ],
+  "foot": "Board of Health",
+  "art": ""
+ },
+ {
+  "id": "wall:drug_soda",
+  "record": "wall",
+  "kind": "prices",
+  "uses": [
+   "drugs"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.9
+  ],
+  "paper": "blackboard",
+  "lettering": "chalk",
+  "headline": "SODA FOUNTAIN",
+  "rank": 2,
+  "lines": [
+   "Ice cream cone ... 5c",
+   "Chocolate malted ... 15c",
+   "Grape soda ... 5c",
+   "Straw ... free",
+   "Second straw, for her ... free"
+  ],
+  "column": true,
+  "foot": "",
+  "art": "two hearts in chalk"
+ },
+ {
+  "id": "wall:drug_poison",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "drugs"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "THE BLUE BOTTLES ARE POISON",
+  "rank": 3,
+  "lines": [
+   "The green bottles taste worse, but you live."
+  ],
+  "foot": "",
+  "art": "a skull with a worried look"
+ },
+ {
+  "id": "wall:doc_bones",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "hospital"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   1.1
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "headline": "THE HUMAN SKELETON",
+  "rank": 1,
+  "lines": [
+   "206 bones. Count them again when you get home."
+  ],
+  "foot": "",
+  "art": "a skeleton that stands like a man having his picture taken"
+ },
+ {
+  "id": "wall:home_wedding",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "home",
+   "house"
+  ],
+  "rooms": [
+   "house:living",
+   "house:bed",
+   "house:hall"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.46
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "OUR WEDDING, 1911",
+  "rank": 2,
+  "lines": [
+   "He is the one who is holding his breath."
+  ],
+  "foot": "",
+  "art": "a bride who smiles and a groom in a tight collar"
+ },
+ {
+  "id": "wall:home_war",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "home",
+   "house"
+  ],
+  "rooms": [
+   "house:living",
+   "house:hall"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.24,
+   0.32
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "WALTER, 1918",
+  "rank": 3,
+  "lines": [],
+  "foot": "",
+  "art": "a young man in uniform; a dried flower in the corner of the frame; no joke"
+ },
+ {
+  "id": "wall:home_cousins",
+  "record": "wall",
+  "kind": "photo",
+  "uses": [
+   "home",
+   "house"
+  ],
+  "rooms": [
+   "house:living",
+   "house:hall"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.46,
+   0.36
+  ],
+  "paper": "photo",
+  "lettering": "script",
+  "headline": "FAMILY REUNION, 1924",
+  "rank": 2,
+  "lines": [
+   "Everybody is here. Two were not invited."
+  ],
+  "foot": "",
+  "art": "thirty people in front of a porch, two of them at the edge with plates"
+ },
+ {
+  "id": "wall:home_sampler_work",
+  "record": "wall",
+  "kind": "sampler",
+  "uses": [
+   "home"
+  ],
+  "rooms": [
+   "home:kitchen",
+   "home:living"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.4,
+   0.4
+  ],
+  "paper": "cloth",
+  "lettering": "script",
+  "headline": "MANY HANDS MAKE LIGHT WORK",
+  "rank": 2,
+  "lines": [
+   "so where is everybody?"
+  ],
+  "foot": "",
+  "art": "cross-stitch: one woman, a mountain of plates"
+ },
+ {
+  "id": "wall:home_sampler_z",
+  "record": "wall",
+  "kind": "sampler",
+  "uses": [
+   "home"
+  ],
+  "rooms": [
+   "home:living",
+   "home:bed"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.34,
+   0.44
+  ],
+  "paper": "cloth",
+  "lettering": "script",
+  "headline": "A B C D E F G",
+  "rank": 2,
+  "lines": [
+   "H I J K L M N O P Q R S T U V W X Y"
+  ],
+  "foot": "I ran out of thread. Age 9",
+  "art": "cross-stitch letters, and a small bird with three legs"
+ },
+ {
+  "id": "wall:home_kitchen_list",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "home"
+  ],
+  "rooms": [
+   "home:kitchen"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.14,
+   0.21
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "WE NEED",
+  "rank": 3,
+  "lines": [
+   "flour",
+   "salt",
+   "soap",
+   "money"
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:home_calendar",
+  "record": "wall",
+  "kind": "calendar",
+  "uses": [
+   "home"
+  ],
+  "rooms": [
+   "home:kitchen",
+   "home:living"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.5
+  ],
+  "paper": "coated",
+  "lettering": "roman",
+  "brand": "swift_quietly",
+  "headline": "SWIFT & QUIGLEY, UNDERTAKERS",
+  "rank": 3,
+  "lines": [
+   "We hope not to see you this month."
+  ],
+  "foot": "",
+  "art": "a quiet lake with two swans"
+ },
+ {
+  "id": "wall:home_rent",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "home",
+   "hotel"
+  ],
+  "rooms": [
+   "home:kitchen",
+   "hotel:hall"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.21,
+   0.15
+  ],
+  "paper": "ruled",
+  "lettering": "hand",
+  "headline": "THE STOVE IS HOT",
+  "rank": 3,
+  "lines": [
+   "It is always hot. We go through this every day."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:home_picture_hill",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "home"
+  ],
+  "rooms": [
+   "home:living",
+   "home:dining"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.7,
+   0.5
+  ],
+  "paper": "coated",
+  "lettering": "script",
+  "headline": "THE OLD MILL",
+  "rank": 1,
+  "lines": [
+   "(no words on the picture. The frame hangs crooked)"
+  ],
+  "foot": "",
+  "art": "a cheap color print: a mill, a stream, more ducks than it needs"
+ },
+ {
+  "id": "wall:home_deer",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "home",
+   "house"
+  ],
+  "rooms": [
+   "home:living",
+   "house:living",
+   "house:library"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.8,
+   0.6
+  ],
+  "paper": "coated",
+  "lettering": "script",
+  "headline": "DEER IN THE EVENING",
+  "rank": 1,
+  "lines": [
+   "(no words on the picture)"
+  ],
+  "foot": "",
+  "art": "a cheap color print: a proud stag; behind him a second one makes a face"
+ },
+ {
+  "id": "wall:hotel_house_rules",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "hotel",
+   "motel"
+  ],
+  "rooms": [
+   "hotel:hall",
+   "hotel:bed"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.43
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "DEAR GUEST",
+  "rank": 3,
+  "lines": [
+   "The bath is down the hall.",
+   "So is the line for the bath.",
+   "Please leave the towel. We only have the one."
+  ],
+  "foot": "The Management",
+  "art": ""
+ },
+ {
+  "id": "wall:hotel_fire",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "hotel"
+  ],
+  "rooms": [
+   "hotel:hall",
+   "hotel:landing"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "enamel",
+  "lettering": "gothic",
+  "headline": "IN CASE OF FIRE",
+  "rank": 2,
+  "lines": [
+   "use the stairs. Do not go back for your hat."
+  ],
+  "foot": "",
+  "art": "an arrow that points at the stairs"
+ },
+ {
+  "id": "wall:school_rules",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "church",
+   "police"
+  ],
+  "rooms": [
+   "church:hall",
+   "police:classroom"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "chalk",
+  "headline": "NIGHT SCHOOL",
+  "rank": 2,
+  "lines": [
+   "Reading, Tuesday. Writing, Thursday.",
+   "If you cannot read this, come on Tuesday."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:church_supper",
+  "record": "wall",
+  "kind": "church",
+  "uses": [
+   "church"
+  ],
+  "rooms": [
+   "church:hall",
+   "church:office"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.5
+  ],
+  "paper": "newsprint",
+  "lettering": "egyptian",
+  "headline": "SUPPER AFTER THE SERVICE",
+  "rank": 2,
+  "lines": [
+   "Bring a dish.",
+   "Bring a different dish than last time."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:barber_styles",
+  "record": "wall",
+  "kind": "poster",
+  "uses": [
+   "barber"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.6,
+   0.8
+  ],
+  "paper": "coated",
+  "lettering": "deco",
+  "headline": "CHOOSE YOUR HAIRCUT",
+  "rank": 1,
+  "lines": [
+   "The Banker",
+   "The Movie Star",
+   "The Farmer",
+   "What you will get"
+  ],
+  "foot": "",
+  "art": "four heads in a row; the fourth looks surprised"
+ },
+ {
+  "id": "wall:barber_talk",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "barber"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.28
+  ],
+  "paper": "card",
+  "lettering": "showcard",
+  "headline": "WHO WILL WIN THE BALL GAME?",
+  "rank": 2,
+  "lines": [
+   "Do not ask him while he shaves your neck."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:bar_password",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "speakeasy",
+   "bar"
+  ],
+  "region": "all",
+  "when": {
+   "before": "1933-12-05"
+  },
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "WE SERVE ONLY TEA",
+  "rank": 3,
+  "lines": [
+   "If a policeman asks, it is tea. If he wants some, it is still tea."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:bar_legal",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "bar",
+   "speakeasy"
+  ],
+  "town": "joplin",
+  "region": "missouri",
+  "when": {
+   "from": "1933-04-07",
+   "before": "1933-10"
+  },
+  "m": [
+   0.42,
+   0.3
+  ],
+  "paper": "card",
+  "lettering": "hand",
+  "headline": "THE BEER IS LEGAL",
+  "rank": 2,
+  "lines": [
+   "You can stop whispering."
+  ],
+  "foot": "",
+  "art": ""
+ },
+ {
+  "id": "wall:mine_days",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "mine"
+  ],
+  "town": "joplin",
+  "region": "missouri",
+  "when": {},
+  "m": [
+   0.5,
+   0.7
+  ],
+  "paper": "blackboard",
+  "lettering": "chalk",
+  "headline": "DAYS WITHOUT AN ACCIDENT",
+  "rank": 1,
+  "lines": [
+   "4"
+  ],
+  "foot": "",
+  "art": "the number has been wiped off and written again many times; no joke"
+ },
+ {
+  "id": "wall:newspaper_desk",
+  "record": "wall",
+  "kind": "hand",
+  "uses": [
+   "newspaper"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.28,
+   0.2
+  ],
+  "paper": "card",
+  "lettering": "typewriter",
+  "headline": "SPELL THE NAME RIGHT",
+  "rank": 3,
+  "lines": [
+   "even if everything else is wrong."
+  ],
+  "foot": "The City Desk",
+  "art": ""
+ },
+ {
+  "id": "wall:pool_rules",
+  "record": "wall",
+  "kind": "notice",
+  "uses": [
+   "pool"
+  ],
+  "region": "all",
+  "when": {},
+  "m": [
+   0.36,
+   0.5
+  ],
+  "paper": "card",
+  "lettering": "gothic",
+  "headline": "NO GAMBLING",
+  "rank": 2,
+  "lines": [
+   "The loser buys the winner a hat. Hats are ten dollars."
+  ],
+  "foot": "",
+  "art": ""
  },
  {
   "id": "window_card:blue_eagle",

@@ -2,6 +2,7 @@
 
 #include "BCLipSync.h"
 #include "BCMood.h"
+#include "BCTalk.h"
 #include "BCNPCActs.h"
 #include "BCNPCAnimInstance.h"
 #include "Interfaces/BCAIInterface.h"
@@ -51,7 +52,9 @@ struct FBCNPCLife
 	FBCNPCProp Prop;
 	FBCLipSync Mouth;
 	/** Of the line they are saying. */
-	EBCMood LineMood = EBCMood::Calm;
+	FBCSaid Saying;
+	/** Hands and body beside the words. */
+	FBCTalk Hands;
 	double AmusedUntil = -1.0;
 	double HurtUntil = -1.0;
 	FBCNPCHabit Habit;
@@ -101,6 +104,14 @@ private:
 	bool bKnown = false;
 	float NextFeet = 0.f;
 	float Ground[2] = { 0.f, 0.f };
+	/** Where each foot was when the ground was last asked, and until when the answer counts while it stays there. */
+	FVector GroundAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	double GroundUntil = 0.0;
+	/** To the camera, cm. */
+	double FromCamera = 0.0;
+	/** Since the face was last worked out. */
+	float FaceWaits = 0.f;
+	float FacePause() const;
 
 	/** Cigarette and match, while one is smoked close to the camera. */
 	void Smoke(ABCNPCCharacter& Me, bool bSeen);

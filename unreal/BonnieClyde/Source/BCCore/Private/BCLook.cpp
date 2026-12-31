@@ -55,6 +55,15 @@ namespace BCLook
 	constexpr double MeasureSeconds = 3.0;
 	constexpr double LongestWait = 240.0;
 
+	/** Pictures and times are those of the level itself, without the steps that BCFrameKeeper takes for 60 a second. */
+	void KeepLevel(bool bOn)
+	{
+		if (IConsoleVariable* Keeper = IConsoleManager::Get().FindConsoleVariable(TEXT("bc.FrameKeeper")))
+		{
+			Keeper->Set(bOn ? 0 : 1, ECVF_SetByConsole);
+		}
+	}
+
 	enum class EStage : uint8
 	{
 		WaitForGame,
@@ -374,6 +383,7 @@ namespace BCLook
 		Active.Reset();
 		FTSTicker::GetCoreTicker().RemoveTicker(Done->Ticker);
 		UGameViewportClient::OnScreenshotCaptured().Remove(Done->Captured);
+		KeepLevel(false);
 		SaveSheet(*Done);
 		SaveReport(*Done);
 		if (UWorld* World = Done->World.Get())
@@ -872,6 +882,7 @@ namespace BCLook
 		Active->Folder = (IFileManager::Get().DirectoryExists(*Docs) ? Docs / TEXT("look") : FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Look"))) / Active->Round;
 		IFileManager::Get().MakeDirectory(*Active->Folder, true);
 		Active->StageStart = FPlatformTime::Seconds();
+		KeepLevel(true);
 		Active->Captured = UGameViewportClient::OnScreenshotCaptured().AddStatic(&OnPicture);
 		Active->Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&Step), 0.f);
 		UE_LOG(LogBC, Display, TEXT("BC.Look: %d views, pictures go to %s"), Active->Views.Num(), *Active->Folder);

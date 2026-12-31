@@ -1,5 +1,5 @@
 # Brands, signs and jokes on the walls
-The shared universe behind every sign, tin, poster, billboard and scribble. Text: `src/content/brands/*.js`. Game data: `Content/Data/brands.json` (900 records) and `Content/Data/building_names.json` (1,409 buildings).
+The shared universe behind every sign, tin, poster, billboard and scribble. Text: `src/content/brands/*.js`. Game data: `Content/Data/brands.json` (1,038 records) and `Content/Data/building_names.json` (1,409 buildings).
 
     node src/content/brands/_lint.mjs && node src/content/brands/_assign.mjs --write && node tools/check-content.mjs brands && node tools/export-data.mjs
 
@@ -31,6 +31,7 @@ Every record has `id` and `record`. Ids of everything but brands start with the 
 | `election` | 30 | `brand` (or `-`) `office` `town?` `region` `when` `headline` `small` `defaced` (what somebody did to it) |
 | `handbill` | 40 | `town?` `region` `style` (a lettering) `when` `headline` `body` `foot` |
 | `window_card` | 60 | `uses[]` (building uses) `town?` `region` `text` |
+| `wall` | 125 | `kind` `uses[]` `rooms[]` (`bank:manager`) or `at[]` (one building) `town?` `region` `when` `m` (metres) `paper` `lettering` `brand?` `headline` `lines[]` `column?` (pairs, "left ... right") `foot` `art` `rank` (1 = large, few words, hang first). What hangs indoors: `walls.js` |
 | `mark` | 132 | `how` (chalk paint carved pencil scratched soap charcoal dust nails) `by` `at` or `road` `when` `text` `note` |
 | `church_board` | 31 | `church` (brand or place) `town?` `region` `when` `lines[]` |
 | `epitaph` | 30 | `name` `years` `at` `lines[]` |

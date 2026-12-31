@@ -243,4 +243,6 @@ private:
 	mutable IBCCombatantInterface* CombatantFound = nullptr;
 	/** Movement of somebody on the move: 0 near a player. */
 	float MoveInterval = 0.f;
+	/** Part of what the rays for light and reflections meet, on this machine. */
+	bool bInRays = true;
 };

@@ -2,7 +2,8 @@ import {ALIKE,TURN} from './_alike.js';
 import HISTORY from './_story_history.js';
 import friendsOf from './_friends.js';
 import twoOf from './_two.js';
-import {HOUSES,TUNNELS} from './_ground.js';
+import {HOUSES,TUNNELS,ROADS} from './_ground.js';
+import {CAMERAS} from './_cameras.js';
 // Shared shorthand for the story files. Pure data at import time: nothing here runs during play.
 // Every position comes from locations.js or from _story_geo.js, which _story_geo.gen.mjs measures from the live world (roads, door fronts).
 import {LOC} from '../../data/locations.js';import * as G from './_story_geo.js';import {HEADINGS} from './_unreal_headings.js';
@@ -23,11 +24,14 @@ export const F=(id,right=0,out=2)=>{const g=own(id),a=frame(g.h);return pt(g.x+a
 export const I=(id,right=0,out=0)=>{const g=own(id),a=frame(g.h);return pt(g.l[0]+a.r[0]*right+a.f[0]*out,g.l[1]+a.r[1]*right+a.f[1]*out,{indoor:true,ref:['in',id,right,out]})};
 // B: behind the building.
 export const B=(id,right=0,back=6)=>{const g=own(id),a=frame(g.h),d=g.l[3]/2+back;return pt(g.l[0]+a.r[0]*right-a.f[0]*d,g.l[1]+a.r[1]*right-a.f[1]*d,{ref:['back',id,right,back]})};
-const along=(id,d)=>{const g=own(id),n=g.r.length-1,t=Math.max(0,Math.min(n-.001,g.i+d/10)),i=Math.floor(t),a=g.r[i],b=g.r[i+1]||a,k=t-i,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l,w:g.w}};
+// The road past the door as the map has it now (_ground.js); the older one only says which way is "ahead".
+const past={};const roadOf=id=>past[id]??=(()=>{const g=own(id),q=ROADS[id];if(!q||q.length<4)return g;const r=q.slice(2),i=q[1],dir=(a,n)=>{const p=a[Math.max(0,n-1)],e=a[Math.min(a.length-1,n+1)];return[e[0]-p[0],e[1]-p[1]]};
+ const a=dir(g.r,Math.min(g.r.length-1,Math.round(g.i))),b=dir(r,i),back=a[0]*b[0]+a[1]*b[1]<0;return{r:back?r.reverse():r,i:back?r.length-1-i:i,w:q[0]*2}})();
+const along=(id,d)=>{const g=roadOf(id),n=g.r.length-1,t=Math.max(0,Math.min(n-.001,g.i+d/10)),i=Math.floor(t),a=g.r[i],b=g.r[i+1]||a,k=t-i,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,dx:(b[0]-a[0])/l,dz:(b[1]-a[1])/l,w:g.w}};
 // R: on the road outside a place, d metres along it; side = metres off the centre line. RH: heading along the road there.
 export const R=(id,d=0,side=0)=>{const a=along(id,d);return pt(a.x-a.dz*side,a.z+a.dx*side,{snap:'road'})};
 export const RH=(id,d=0,flip)=>{const a=along(id,d);return Math.round((Math.atan2(a.dx,a.dz)+(flip?Math.PI:0))*1000)/1000};
-export const RW=id=>own(id).w;
+export const RW=id=>roadOf(id).w;
 // way: points along the roads between two places, at the given fractions of the trip.
 export const way=(a,b,at=[.15,.3,.45,.6,.75,.9])=>{WANT.add(a+'>'+b);const A=LOC[a]||bad('unknown location '+a),Z=LOC[b]||bad('unknown location '+b);const p=G.WAYS?.[a+'>'+b],ok=p?.length>1&&Math.hypot(p[0][0]-A.x,p[0][1]-A.z)<320&&Math.hypot(p.at(-1)[0]-Z.x,p.at(-1)[1]-Z.z)<320;const P=ok?p:[[A.x,A.z],[Z.x,Z.z]];
  let T=0;const L=[0];for(let i=1;i<P.length;i++)L.push(T+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
@@ -74,7 +78,7 @@ const rememberedDay=t=>{const d=/^\d+ \w+ 1930$/.test(t)?(Date.parse(t+' UTC')-D
 let FRIENDS;
 // Second tasks for friends: _friends.js. Each goes to the first stage from here on whose objective begins with those words.
 const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=0;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>=i&&(start[0]==='"'?s.lines?.[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){bad(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
-export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(m)})};
+export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(Object.assign(m,{id}))})};
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).
 export const carOn=(key,model,a,b,f,x={})=>{const [p,q]=way(a,b,[Math.max(0,f-.02),Math.min(1,f+.02)]);const {flip,...o}=x;return car(key,model,on(a,b,f),Math.round((Math.atan2(q.x-p.x,q.z-p.z)+(flip?Math.PI:0))*1000)/1000,o)};
@@ -122,7 +126,11 @@ const farOff=p=>{const [k,id,r,o]=p.ref,h=HOUSES[id];if(!h||k==='way'||(Math.abs
  if(k==='front'){const[,,,,,,eu,ev,ou,ov]=h,d=o-1.1;u=eu+ou*d-ov*r;v=ev+ov*d+ou*r}else if(k==='back'){u=-h[3]-o;v=r}else{u=o;v=r}
  p.x=r1(h[0]+u*Math.sin(a)+v*Math.cos(a));p.z=r1(h[1]-u*Math.cos(a)+v*Math.sin(a))};
 const allFar=o=>{if(Array.isArray(o))o.forEach(allFar);else if(o&&typeof o==='object'){if(Array.isArray(o.ref)&&o.x!=null)farOff(o);for(const k in o)allFar(o[k])}};
-export const onGround=m=>{allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
+// Cameras that would look at a wall hang elsewhere (_cameras.js). The author's place has to be the one that was replaced: whoever moves a camera by hand is not overruled.
+const hang=m=>{const T=CAMERAS[m.id];if(T)m.stages.forEach((s,i)=>s.shots?.forEach((c,n)=>{const f=c.cam?.from,q=f&&T.find(([a,,at])=>at[1]===n&&a.every((v,k)=>Math.abs(v-f[k])<.06)&&Math.abs(at[0]-i)<=6);if(q)c.cam.from=q[1]}))};
+// A camera and what it films a step from the middle of the same house: both inside.
+const inThere=c=>{const a=c.cam?.at,b=c.cam?.look;if(!a?.loc||a.loc!==b?.loc)return;const x=grounded(a),y=grounded(b);if((x!==a||y!==b)&&[a,b].every(p=>Math.hypot(p.dx||0,p.dz||0)<=7.2)){c.cam.at={...a,side:'in'};c.cam.look={...b,side:'in'}}};
+export const onGround=m=>{hang(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};
 // Side missions with friends: _two.js.

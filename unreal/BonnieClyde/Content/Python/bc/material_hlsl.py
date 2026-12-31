@@ -515,7 +515,9 @@ if (Place < 0.5)
 	float sweptAt = (abs(x) - 0.71) / 0.5; float swept = exp(-sweptAt * sweptAt);
 	float loose = saturate((0.10 + 0.45 * smoothstep(0.45, 0.95, patch.b) + 0.85 * ridge) * (1 - 0.9 * rut) * (1 - 0.6 * swept));
 	b = lerp(b, 1.25 * loose, on);
-	c = lerp(c, 0.55 * rut * smoothstep(0.35, 0.8, patch.r) + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
+	// Between the wheels a strip of oil and dung, dark and trodden; in the ruts fine pale dust.
+	float middle = exp(-x * x / 0.10) * (0.35 + 0.65 * patch.g);
+	c = lerp(c, 0.25 * rut * smoothstep(0.35, 0.8, patch.r) + 0.75 * middle + 0.6 * smoothstep(-0.35, 0.1, away + slow.r * 0.5), on);
 	OutRut = rut;
 	// From metres across the road to the axes of the world.
 	float2 du = float2(UVX.x, UVY.x);

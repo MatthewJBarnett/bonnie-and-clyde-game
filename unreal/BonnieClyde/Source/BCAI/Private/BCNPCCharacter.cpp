@@ -29,11 +29,15 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/IConsoleManager.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "NavigationInvokerComponent.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "PhysicsEngine/PhysicsAsset.h"
+
+static TAutoConsoleVariable<int32> CVarBCAIUnseen(TEXT("bc.AI.Unseen"), 1, TEXT("1: playing alone, calm people who are not in the picture walk twenty times a second. 0: in every frame."), ECVF_Default);
+static TAutoConsoleVariable<float> CVarBCAIRays(TEXT("bc.AI.RayDistance"), 30.f, TEXT("Metres from the camera within which people are part of what the rays for light and reflections meet. Each of them is rebuilt for the rays whenever they move."), ECVF_Default);
 
 ABCNPCCharacter::ABCNPCCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -315,7 +319,9 @@ void ABCNPCCharacter::ShowSpeech()
 	{
 		Events->Broadcast(BCAITags::Speech, this, nullptr, GetActorLocation(), Identity.Id, Lasts);
 	}
-	if (Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
+	// Close to the camera the hands follow the words, see BCTalk.h; farther away, or before the new clips are there, one clip does for all.
+	const bool bByWords = bSeenNear && Life.IsValid() && FBCNPCLife::Has(FBCNPCLife::Gestures) && FindClip(TEXT("say_open"));
+	if (!bByWords && Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
 	{
 		ActionClip = TEXT("talk");
 		bActionWholeBody = false;
@@ -479,6 +485,8 @@ void ABCNPCCharacter::ApplyLook()
 	bFemale = Look && Look->bFemale;
 	// The same choice as the crowd makes, so that nobody changes clothes when they become real.
 	const float Height = BCAI::HashRange(static_cast<uint32>(Identity.Seed), 41, 0.95f, 1.05f);
+	GetMesh()->SetVisibleInRayTracing(true);
+	bInRays = true;
 	if (Look && People->Dress(*GetMesh(), *Look, static_cast<uint32>(Identity.Seed), Clothes))
 	{
 		GetMesh()->SetRelativeRotation(FRotator(0.0, Look->MeshYaw, 0.0));
@@ -787,7 +795,15 @@ void ABCNPCCharacter::UpdateMoveRate()
 		bStill = FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, GetControlRotation().Yaw)) < 2.0;
 	}
 	// The first step comes a tenth of a second late at most; then every frame counts again.
-	const float Interval = bStill ? 0.1f : MoveInterval;
+	const UBCBrainComponent* Brain = GetBrain();
+	// Asked again with each of these steps, so whoever comes into the picture is back at the full rate after a twentieth of a second.
+	const bool bUnseen = CVarBCAIUnseen.GetValueOnGameThread() != 0 && GetNetMode() == NM_Standalone && !bRagdoll && !Ride.Vehicle && Brain && Brain->IsCalm() && !GetMesh()->WasRecentlyRendered(0.25f);
+	const float Slow = bUnseen ? FMath::Max(MoveInterval, 0.05f) : MoveInterval;
+	if (!bRagdoll && GetActorTickInterval() != Slow)
+	{
+		SetActorTickInterval(Slow);
+	}
+	const float Interval = bStill ? 0.1f : Slow;
 	if (Movement->GetComponentTickInterval() != Interval)
 	{
 		Movement->SetComponentTickInterval(Interval);
@@ -840,6 +856,19 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	const bool bDrawn = Away < FMath::Square(3000.0) && GetMesh()->WasRecentlyRendered(0.3f);
 	const double Share = UBCAISettings::GetLifeShare();
 	bSeenNear = bDrawn && Away < FMath::Square((bSeenNear ? 2500.0 : 2200.0) * Share);
+	const double RayReach = FMath::Max(0.0, static_cast<double>(CVarBCAIRays.GetValueOnGameThread())) * (bInRays ? 115.0 : 100.0);
+	if (const bool bRays = Away < FMath::Square(RayReach); bRays != bInRays)
+	{
+		bInRays = bRays;
+		GetMesh()->SetVisibleInRayTracing(bRays);
+		for (const TObjectPtr<USkeletalMeshComponent>& Piece : Clothes)
+		{
+			if (Piece)
+			{
+				Piece->SetVisibleInRayTracing(bRays);
+			}
+		}
+	}
 	bSeenFace = bDrawn && Away < FMath::Square((bSeenFace ? 1400.0 : 1200.0) * Share);
 	Life->Tick(*this, *Anim, DeltaSeconds, bSeenNear, bSeenFace);
 
@@ -977,7 +1006,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		// Only with empty hands.
 		const FName Gesture = Life->GetGesture(*this);
 		Upper = Gesture.IsNone() ? nullptr : FindClip(Gesture);
-		bUpperLoop = Gesture == TEXT("talk") || Gesture == TEXT("talk_2");
+		bUpperLoop = Gesture == TEXT("talk") || Gesture == TEXT("talk_2") || Gesture == TEXT("idle_2") || Gesture == TEXT("idle_3");
 	}
 	Anim->SetUpper(Upper, bUpperLoop);
 }
@@ -986,8 +1015,9 @@ void ABCNPCCharacter::SpeakLine(const FString& Line, float Seconds)
 {
 	if (Life.IsValid())
 	{
-		Life->LineMood = BCMood::OfLine(Line);
-		BCMood::Say(Life->LineMood);
+		Life->Saying = BCMood::Read(Line);
+		BCMood::Say(Life->Saying.Mood);
+		Life->Hands.Say(Line, Life->Saying, Line.IsEmpty() ? 0.f : Seconds, static_cast<uint32>(Identity.Seed));
 		Life->Mouth.Say(Line, Seconds);
 	}
 }
@@ -997,6 +1027,7 @@ void ABCNPCCharacter::NoticeVoice(AActor* Speaker, float Seconds)
 	if (bSeenNear && Life.IsValid() && Speaker && Speaker != this)
 	{
 		Life->Notice(*this, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), Seconds + 0.5f, 0.f);
+		Life->Hands.Listen(Seconds, static_cast<uint32>(Identity.Seed));
 		if (BCMood::Heard() == EBCMood::Amused)
 		{
 			// A laugh is catching.

@@ -331,7 +331,7 @@ void UBCEconomySubsystem::CollectRent()
 				Left -= Part;
 				if (UBCWalletComponent* Wallet = WalletOf(Payer))
 				{
-					Wallet->SendReceipt(TEXT("rent"), true, FString::Printf(TEXT("Rent for the hideout, %s"), *BCEconomyTables::Money(Part)), -Part);
+					Wallet->SendReceipt(TEXT("rent"), true, FString::Printf(TEXT("Rent for the hideout: %s"), *BCEconomyTables::Money(Part)), -Part);
 				}
 			}
 			Stash->RentOwed = Left;
@@ -1281,7 +1281,7 @@ void UBCEconomySubsystem::SearchHideout(FName Name)
 	else
 	{
 		Text += TEXT(". Gone: ") + BCEconomyTables::Money(Cents);
-		Text += Guns > 0 ? FString::Printf(TEXT(", %d guns"), Guns) : FString();
+		Text += Guns > 0 ? FString::Printf(TEXT(", %d %s"), Guns, Guns == 1 ? TEXT("gun") : TEXT("guns")) : FString();
 		Text += Cars > 0 ? FString(TEXT(", a car")) : FString();
 	}
 	TellEverybody(Text, false);
@@ -1673,7 +1673,7 @@ namespace
 	FString NowEnoughFor(int64 Before, int64 After)
 	{
 		static const TPair<int64, const TCHAR*> Steps[] = {
-			TPair<int64, const TCHAR*>(260000, TEXT("forty-three farms, bought back")), TPair<int64, const TCHAR*>(115000, TEXT("Emma's house, paid off")), TPair<int64, const TCHAR*>(65000, TEXT("a new Ford V8")), TPair<int64, const TCHAR*>(22500, TEXT("a Thompson")),
+			TPair<int64, const TCHAR*>(260000, TEXT("forty-three farms, bought back")), TPair<int64, const TCHAR*>(115000, TEXT("Emma's house, paid off")), TPair<int64, const TCHAR*>(65000, TEXT("a new Ford V-8")), TPair<int64, const TCHAR*>(22500, TEXT("a Thompson")),
 			TPair<int64, const TCHAR*>(8500, TEXT("a covered garage for a hideout")), TPair<int64, const TCHAR*>(4500, TEXT("a bulletproof vest")), TPair<int64, const TCHAR*>(2500, TEXT("a new color for your car")), TPair<int64, const TCHAR*>(1475, TEXT("a good suit")) };
 		for (const TPair<int64, const TCHAR*>& Step : Steps)
 		{
@@ -2121,7 +2121,7 @@ bool UBCEconomySubsystem::RunMark(const FBCMark& Mark, const FBCPlace& Place, AP
 		}
 		Vehicle->AddFuel(Part);
 		Vehicle->AddWater(); // the bucket by the pump is free
-		Wallet.SendReceipt(TEXT("fuel"), true, FString::Printf(TEXT("Gasoline, %s"), *BCEconomyTables::Money(Price)), -Price);
+		Wallet.SendReceipt(TEXT("fuel"), true, FString::Printf(TEXT("Gasoline: %s"), *BCEconomyTables::Money(Price)), -Price);
 		Raise(BCEconomyTags::Bought, By, nullptr, Mark.Location, TEXT("fuel"), static_cast<float>(Price));
 		return true;
 	}

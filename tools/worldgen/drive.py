@@ -9,7 +9,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 sys.path.append(os.path.join(ROOT, 'unreal', 'BonnieClyde', 'Content', 'Python', 'bc'))
 import world_buildings_lots as lots_
 load = lambda n: json.load(open(os.path.join(DATA, n + '.json'), encoding='utf-8'))
-SPEED, GOAL = 80 / 3.6, 25.0
+SPEED, GOAL, PLAY = 80 / 3.6, 25.0, 2200
 # How far from the middle of the road (m) each kind is still noticed. The rest: 70 for lots with a house, 45 for things in a field.
 FAR = dict(oil_derrick=130, windmill=90, grain=200, radio=250, prison=200, oilfield=200, mill=150, mine=150, quarry=90, airfield=150, racetrack=150, billboard=45, relief_board=20, mine_shaft=35, springhouse=35, family_cemetery=40, cemetery=50, dead_orchard=50, stranded_truck=30, picnic_ground=40, lookout=40, sawpit=40, still=15, cave=25, dugout=40)
 
@@ -66,6 +66,9 @@ def drive():
     bridges = [(q[0] / 100, q[1] / 100, b['id']) for b in st['bridges'] for q in (b['pts'][len(b['pts']) // 2],)]; cross = [(c['pos'][0] / 100, c['pos'][1] / 100, c['id']) for c in st['crossings']]
     for name, kind, pts, town in chains(net['edges']):
         if all(town): continue
+        keep = [i for i, p in enumerate(pts) if max(abs(p[0]), abs(p[1])) < PLAY * 100]      # nobody gets beyond the edge of the map
+        if len(keep) < 2: continue
+        pts, town = pts[keep[0]:keep[-1] + 1], town[keep[0]:keep[-1] + 1]
         P = [(p[0] / 100, p[1] / 100) for p in pts]; at = [0.]
         for a, b in zip(P, P[1:]): at.append(at[-1] + math.dist(a, b))
         best = {}

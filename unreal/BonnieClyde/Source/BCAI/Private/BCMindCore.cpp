@@ -185,7 +185,8 @@ namespace BCMind
 			const int32 Size = FMath::Abs(Cents);
 			return FString::Printf(TEXT("$%s%d.%02d"), Cents < 0 ? TEXT("-") : TEXT(""), Size / 100, Size % 100);
 		}
-		return FString::Printf(TEXT("$%d"), Fl(Cents / 100.0 + 0.5));
+		const int32 Whole = Fl(Cents / 100.0 + 0.5);
+		return Whole >= 1000 ? FString::Printf(TEXT("$%d,%03d"), Whole / 1000, Whole % 1000) : FString::Printf(TEXT("$%d"), Whole);
 	}
 
 	// ---- the start
@@ -226,11 +227,12 @@ namespace BCMind
 		}
 	}
 
-	void FCore::AddPlace(FName Id, const FString& Name, FName Type, double X, double Z)
+	void FCore::AddPlace(FName Id, const FString& Name, FName Type, double X, double Z, const FString& Said)
 	{
 		FPlace& P = Places.AddDefaulted_GetRef();
 		P.Id = Id;
 		P.Name = Name;
+		P.Said = Said.IsEmpty() ? Name : Said;
 		P.Type = Type;
 		P.X = X;
 		P.Z = Z;

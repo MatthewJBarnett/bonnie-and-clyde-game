@@ -93,7 +93,7 @@ float E = saturate((D - (1 - Bite) * 0.42 * (1 - D * 0.9)) / 0.75);
 float Ext = E * lerp(0.02, 0.06, saturate(Tower + K * 0.4)) * lerp(1, 1.35, Storm);
 float3 To = (P - Flash.xyz) / 900;
 float Glow = Flash.w * Ext * 26000 * exp(-dot(To, To));
-return float4(Ext, D, Glow, lerp(0.55, 1, K));
+return float4(Ext, D, Glow, lerp(0.8, 1, K));
 ''')
 
 # The wall of soil, the curtain of rain and the funnel: marched inside a box, against the depth of the scene. Returns premultiplied light and coverage.

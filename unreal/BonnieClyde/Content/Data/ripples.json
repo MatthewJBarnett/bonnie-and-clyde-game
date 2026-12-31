@@ -368,7 +368,7 @@
    "grapevine_store",
    "grapevine_road"
   ],
-  "line": "Irvin Sallee's dog waited at the fork for weeks after he was killed."
+  "line": "After Irvin Sallee was killed, his dog waited at the fork for weeks."
  },
  {
   "id": "return:boggs_cans",
@@ -725,7 +725,7 @@
    "drive_diner",
    "kilgore_saloon"
   ],
-  "line": "Ernest Pickard told people for the rest of his life how he had been taken hostage."
+  "line": "Ernest Pickard told everybody he met how he had been taken hostage."
  },
  {
   "id": "return:basket_plate",
@@ -1308,7 +1308,7 @@
   "name": "Willa Ferris",
   "gender": "f",
   "kin": "his daughter",
-  "line": "I'm Willa, Ned Ferris's daughter. My father's dead, and I rent out the boats now. It's twenty-five cents an hour."
+  "line": "I'm Willa, Ned Ferris's daughter. My father's dead, and I rent out the boats now. It's fifteen cents an hour."
  },
  {
   "id": "standin:arlo_finney",
@@ -1418,7 +1418,7 @@
   "name": "Edith Vance",
   "gender": "f",
   "kin": "a teacher from Enid",
-  "line": "I'm Edith Vance. I teach the children here since Mrs. Beecham died. They'd got as far as the nine times table."
+  "line": "I'm Edith Vance. I've taught the children here since Mrs. Beecham died. They'd gotten as far as the nine times table."
  },
  {
   "id": "standin:minna_vogel",
@@ -2227,7 +2227,7 @@
    "I'm new here. The person before me was killed, and the shop advertised for somebody.",
    "I started this week. I don't know anybody here yet.",
    "I'm sorry about the person who worked here before me. Were you friends?",
-   "I came here from another county, because there was a job free.",
+   "I came here from another county, because there was a job open.",
    "The last one left a hat on that hook. I don't know who I should give it to.",
    "I sleep in the back room until I find a place of my own. Do you know of one?"
   ]
@@ -4075,7 +4075,7 @@
   "when": "owner:any",
   "hours": 300,
   "headline": "MAIL ORDER HOUSE DOUBLES ITS WAGONS",
-  "body": "Where a store has closed, the wagon now brings catalogue goods to the door on Tuesdays. Cash with order."
+  "body": "Where a store has closed, the wagon now brings catalog goods to the door on Tuesdays. Cash with order."
  },
  {
   "id": "situation:blood_dallas",

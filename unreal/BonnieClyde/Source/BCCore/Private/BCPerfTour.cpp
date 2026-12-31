@@ -46,7 +46,7 @@ namespace BCPerfTour
 	constexpr int32 PlaceCount = UE_ARRAY_COUNT(Places);
 	constexpr int32 LegCount = UE_ARRAY_COUNT(Road) - 1;
 	const TCHAR* const HourNames[] = { TEXT("noon"), TEXT("sunset") };
-	const TCHAR* const HourOrders[] = { TEXT("BC.Time 13"), TEXT("BC.Time 19.2") };
+	const TCHAR* const HourOrders[] = { TEXT("BC.Time 13 75"), TEXT("BC.Time 18.8 75") };
 	constexpr double SettleSeconds = 7.0;
 	constexpr double StandSeconds = 10.0;
 	/** 80 km/h. */

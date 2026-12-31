@@ -1,8 +1,8 @@
 import {rows} from './_kit.js';
 // new: list price at Commerce Motor Company or by order ('-' not sold). used: a fair used price with papers. strip: what Tully pays with no papers and no questions. cargo: kilograms. id is the vehicle model.
 export default rows('vehicle','car:',['id','name:text','new','used','strip','cargo','heat','desc:text'],`
-ford_v8_b400|Ford V8 B-400|650|430|78|260|.3|A fast convertible. The Ford V-8 is Clyde's favorite car.
-ford_v8_sedan|Ford V8 sedan|590|390|74|280|.2|Faster than most police cars, and there is room for the whole gang.
+ford_v8_b400|Ford V-8 B-400|650|430|78|260|.3|A fast convertible. The Ford V-8 is Clyde's favorite car.
+ford_v8_sedan|Ford V-8 sedan|590|390|74|280|.2|Faster than most police cars, and there is room for the whole gang.
 ford_model_a|Ford Model A|-|165|28|220|0|Slow, but there are so many of them that nobody notices yours.
 ford_model_t|Ford Model T|-|38|8|200|0|Very old and slow, and you have to start it with a crank. Very cheap.
 chevrolet_confederate|Chevrolet Confederate|475|310|52|240|.1|Quieter than a Ford, but slower.

@@ -210,6 +210,25 @@ void ABCFoliageManager::Tick(float DeltaSeconds)
 	if (SinceSlow > 0.1f)
 	{
 		SinceSlow = 0.f;
+		const int32 Wind = FMath::RoundToInt32(CVarWindDistance.GetValueOnGameThread() * 100.f);
+		if (Wind != WindTold)
+		{
+			// The quality in the menu, or BCFrameKeeper: trees that stand already have to hear of it too.
+			WindTold = Wind;
+			for (const TMap<FIntPoint, FSquare>* Squares : { &FarSquares, &NearSquares })
+			{
+				for (const TPair<FIntPoint, FSquare>& Pair : *Squares)
+				{
+					for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Component : Pair.Value.Components)
+					{
+						if (UInstancedStaticMeshComponent* Trees = Component.Get())
+						{
+							Trees->SetWorldPositionOffsetDisableDistance(Wind);
+						}
+					}
+				}
+			}
+		}
 		TArray<FVector> Players;
 		GetPlayers(Players);
 		UpdateCollision(Players);

@@ -595,7 +595,10 @@ namespace BCEconomyTables
 	{
 		const int64 Size = FMath::Abs(Cents);
 		const TCHAR* Sign = Cents < 0 ? TEXT("-") : TEXT("");
-		return Size % 100 == 0 || Size >= 100000 ? FString::Printf(TEXT("%s$%lld"), Sign, static_cast<long long>(Size / 100)) : FString::Printf(TEXT("%s$%lld.%02d"), Sign, static_cast<long long>(Size / 100), static_cast<int32>(Size % 100));
+		const int64 Whole = Size / 100;
+		const FString Dollars = Whole >= 1000000 ? FString::Printf(TEXT("%lld,%03d,%03d"), static_cast<long long>(Whole / 1000000), static_cast<int32>(Whole / 1000 % 1000), static_cast<int32>(Whole % 1000))
+			: Whole >= 1000 ? FString::Printf(TEXT("%lld,%03d"), static_cast<long long>(Whole / 1000), static_cast<int32>(Whole % 1000)) : FString::Printf(TEXT("%lld"), static_cast<long long>(Whole));
+		return Size % 100 == 0 || Size >= 100000 ? FString::Printf(TEXT("%s$%s"), Sign, *Dollars) : FString::Printf(TEXT("%s$%s.%02d"), Sign, *Dollars, static_cast<int32>(Size % 100));
 	}
 
 	void AddStack(TArray<FBCItemStack>& Stacks, FName Item, int32 Count)

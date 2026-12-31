@@ -4,6 +4,7 @@
 #   Scripts/perf_passes.sh                     noon, sunset, bank
 #   Scripts/perf_passes.sh noon night          only these
 #   Scripts/perf_passes.sh noon sunset next    only the savings that are prepared for 60 pictures a second (docs/unreal/performance.md, section 13)
+#   Scripts/perf_passes.sh noon sunset cpu     which thread is behind, and because of what (section 18). About six minutes
 #   MAP=/Game/Generated/Sandbox/L_Sandbox Scripts/perf_passes.sh here      the empty yard, from where the player stands
 #   TRACE=1 Scripts/perf_passes.sh noon quick  a recording for Unreal Insights as well (Saved/Profiling/passes.utrace)
 set -uo pipefail
@@ -40,7 +41,7 @@ for number, name in enumerate(files, 1):
                 pass
     middle = lambda list: sorted(list)[len(list) // 2]
     costs = sorted(((middle(v), k) for k, v in values.items() if v and k), reverse=True)
-    times = [(v, k) for v, k in costs if k in ("FrameTime", "GameThreadTime", "RenderThreadTime", "RHIThreadTime", "GPUTime")]
+    times = [(v, k) for v, k in costs if k in ("FrameTime", "GameThreadTime", "RenderThreadTime", "RHIThreadTime", "GPUTime") or k.endswith("CriticalPath")]
     parts = [(v, k) for v, k in costs if k.startswith(("GPU/", "Exclusive/")) and .15 <= v < 200]
     counts = [(v, k) for v, k in costs if k.startswith(("RHI/DrawCalls", "RHI/Primitives", "DrawCalls", "RayTracing"))]
     print("\n# Place %d in the order above, medians in ms (%s)" % (number, os.path.basename(name)))

@@ -205,7 +205,7 @@ Harmon Hale: There is a new cotton law. Each farmer may sell only a certain numb
 ...more('elm',['Lucius Bright','Pastor Greer'],`
 == m3104 bulletin news hours:22-3 from:1931-04-10 before:1931-05
 Scottsboro
-Lucius Bright: At Scottsboro, Alabama, eight Black boys and young men have been sentenced to death. They were taken off a freight train on the twenty-fifth of March. Their trials took four days.
+Lucius Bright: At Scottsboro, Alabama, eight Black boys and young men have been sentenced to death. They were taken off a freight train on March twenty-fifth. Their trials took four days.
 Lucius Bright: They say that they did nothing, and a great many people believe them. My mother asked me if I'm safe on the trains. I work on the trains, and I didn't know what to tell her.
 
 == m3205 bulletin news hours:22-3 from:1932-05-03 before:1932-06

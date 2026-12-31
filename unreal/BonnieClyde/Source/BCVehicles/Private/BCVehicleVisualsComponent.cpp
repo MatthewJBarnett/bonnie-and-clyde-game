@@ -3,6 +3,7 @@
 #include "BCCollision.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCLog.h"
 #include "BCModelAsset.h"
 #include "BCVehicle.h"
 #include "BCVehicleEffects.h"
@@ -23,6 +24,7 @@
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCSignInterface.h"
 #include "Materials/MaterialInterface.h"
@@ -64,6 +66,9 @@ namespace
 		{ { TEXT("hole_wood_a"), TEXT("hole_wood_b"), nullptr, nullptr }, 2 },
 		{ { TEXT("hole_tyre_a"), TEXT("hole_tyre_b"), nullptr, nullptr }, 2 },
 		{ { TEXT("hole_glass_a"), TEXT("hole_glass_b"), TEXT("hole_glass_c"), nullptr }, 3 } };
+
+	/** A car nearer than this to the camera has its model in the same frame, even when that costs a hitch. Ten metres more than the sixty that count. */
+	constexpr float TakeNowWithin = 7000.f;
 
 	/** door_fl_glass, glass_front, windscreen... to one of the four panes. */
 	int32 PaneFromName(const FString& Name)
@@ -227,18 +232,52 @@ void UBCVehicleVisualsComponent::Build()
 	{
 		return;
 	}
+	HideStandIn(true);
 	TWeakObjectPtr<UBCVehicleVisualsComponent> Weak(this);
 	Loading = UAssetManager::GetStreamableManager().RequestAsyncLoad(Path, FStreamableDelegate::CreateLambda([Weak, Path, Model]()
 	{
 		UBCVehicleVisualsComponent* This = Weak.Get();
 		const UBCModelAsset* Loaded = Cast<UBCModelAsset>(Path.ResolveObject());
+		if (This && This->Art && This->LoadedModel == Model)
+		{
+			// TakeNow was quicker.
+			return;
+		}
 		if (This && Loaded && This->LoadedModel == Model && This->IsRegistered())
 		{
 			This->bLive = false;
 			This->BuildFromArt(*Loaded);
 			This->Refresh();
 		}
-	}));
+		else if (This && This->LoadedModel == Model)
+		{
+			This->HideStandIn(false);
+		}
+	}), FStreamableManager::AsyncLoadHighPriority);
+	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+	if (Service && Service->GetViewDistance(GetOwner()->GetActorLocation()) < TakeNowWithin)
+	{
+		TakeNow(Path);
+	}
+}
+
+void UBCVehicleVisualsComponent::TakeNow(const FSoftObjectPath& Path)
+{
+	const TSharedPtr<FStreamableHandle> Handle = Loading;
+	if (Art || !Handle.IsValid() || Handle->HasLoadCompleted() || GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	const double Began = FPlatformTime::Seconds();
+	Handle->WaitUntilComplete();
+	const UBCModelAsset* Loaded = Cast<UBCModelAsset>(Path.ResolveObject());
+	if (Loaded && !Art)
+	{
+		bLive = false;
+		BuildFromArt(*Loaded);
+		Refresh();
+	}
+	UE_LOG(LogBC, Log, TEXT("Vehicles: waited %.0f ms for the model of %s, close to the camera"), (FPlatformTime::Seconds() - Began) * 1000.0, *LoadedModel.ToString());
 }
 
 void UBCVehicleVisualsComponent::BuildFromArt(const UBCModelAsset& Model)
@@ -252,6 +291,17 @@ void UBCVehicleVisualsComponent::BuildFromArt(const UBCModelAsset& Model)
 		if (UStaticMeshComponent* const* Mesh = Made.Find(Part.Name))
 		{
 			AddPiece(*Mesh, Part.Name);
+		}
+	}
+}
+
+void UBCVehicleVisualsComponent::HideStandIn(bool bHide)
+{
+	for (const FPiece& Piece : Pieces)
+	{
+		if (UStaticMeshComponent* Mesh = Piece.Mesh.Get())
+		{
+			Mesh->SetHiddenInGame(bHide);
 		}
 	}
 }
@@ -1229,6 +1279,16 @@ void UBCVehicleVisualsComponent::TickVisuals(float DeltaSeconds)
 	}
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
 	const float Distance = Service ? Service->GetViewDistance(GetOwner()->GetActorLocation()) : 0.f;
+	if (!Art && Loading.IsValid() && Distance < TakeNowWithin)
+	{
+		// Made far away, and here before its model: no car without a body within sixty metres.
+		TArray<FSoftObjectPath> Paths;
+		Loading->GetRequestedAssets(Paths);
+		if (Paths.Num() > 0)
+		{
+			TakeNow(Paths[0]);
+		}
+	}
 	UpdateDetail(Distance);
 	if (bBurnt && !Shown.Has(BCVehicleFlag::Wrecked))
 	{

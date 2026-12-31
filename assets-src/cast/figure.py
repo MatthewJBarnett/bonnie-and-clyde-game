@@ -134,9 +134,9 @@ class NT:
         for a, v in k.items(): s.set(s.b.inputs[a.replace('_', ' ')], v)
         return s.m
 
-def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun=.35, face=True, lips=None, hairc=None, blotch=None, freckles=0., age=0.):
+def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun=.35, face=True, lips=None, hairc=None, browc=None, blotch=None, freckles=0., age=0.):
     """tone: linear colour of the cheek. Pores, fine creases, blotches, capillaries, shaved beard, lips; oil on nose and forehead."""
-    s = NT(name); lip, red, brd, lid = s.attr('mA'); sc, oil, inner, ear = s.attr('mB'); nz, chk, out, und = s.attr('mC'); deep, lashl, rim_ = s.attr('mD')[:3]; meet, upl = s.attr('mE')[:2]; M_ = s.mul; P_ = s.add; dev = lambda n, k: M_(P_(n, -.5), k * 1.15); clip = lambda v, a=0., b=1.: s.n('Clamp', 0, Value=v, Min=a, Max=b)
+    s = NT(name); lip, red, brd, lid = s.attr('mA'); sc, oil, inner, ear = s.attr('mB'); nz, chk, out, und = s.attr('mC'); deep, lashl, rim_, lidu = s.attr('mD'); meet, upl = s.attr('mE')[:2]; M_ = s.mul; P_ = s.add; dev = lambda n, k: M_(P_(n, -.5), k * 1.15); clip = lambda v, a=0., b=1.: s.n('Clamp', 0, Value=v, Min=a, Max=b)
     # the same skin as the townspeople's (assets-src/characters/skin.py): melanin and blood as two absorbing layers over one pale ground
     G = np.array([.665, .535, .430]); mel0 = float(np.clip(np.log(.500 / tone[1]) / .82, .05, 3.5)); dk = min(1., mel0 / 2.2); km = np.array([.50, .82, 1.12]) * (1 - dk) + np.array([.60, .79, .93]) * dk; kh = np.array([.10, .68, .56]) * .95; T = G * np.exp(-mel0 * km - .29 * (1 - .45 * dk) * kh); t = lambda *k: tuple(np.clip(T * k, 0, 1))
     n0, n1, n2, n3, n4 = s.noise(24, 3, .5), s.noise(62, 4), s.noise(220, 3, .6), s.noise(600, 2, .5), s.noise(1400, 1, .5); bt = blotch or (.75 if beard else .55)
@@ -158,12 +158,14 @@ def skin(name, tone=(.50, .285, .195), stubble=(.055, .048, .045), beard=.5, sun
     if face: c = s.mix(M_(M_(lip, crack), .13), c, s.mix(1., c, (.72, .55, .55), 'MULTIPLY'))
     c = s.mix(inner, c, (.22, .045, .04));
     if face: c = s.mix(M_(upl, .75), c, s.mix(1., c, (.84, .76, .78), 'MULTIPLY')); c = s.mix(M_(meet, .80), c, s.mix(1., c, (.34, .22, .22), 'MULTIPLY'))
+    if face: c = s.mix(M_(lidu, .85), c, s.mix(1., c, (.83, .68, .66), 'MULTIPLY')); c = s.mix(M_(M_(lidu, net), .38 * (1 - dk)), c, t(.70, .40, .46))  # the thin skin of the upper lid: blood and small veins show; most of it is hidden until the eye closes
+    if face and browc: br, mo = s.attr('mF')[:2]; hairs = s.ramp(s.noise(620, 3, .7, (.55, 1., 1.6)), .30, .62, .35, 1.); c = s.mix(M_(P_(M_(br, .62), M_(mo, .55)), hairs), c, tuple(np.array(browc) * 1.1))  # what lies under the hairs, and all there is of them from five metres
     c = s.mix(M_(lashl, .72), c, t(.16, .10, .09)) if face else c; c = s.mix(M_(rim_, .22), c, t(.92, .52, .48)) if face else c
     rough = s.add(s.ramp(s.noise(160, 3), .3, .7, .40, .60), s.add(s.mul(oil, -.34), .17) if face else 0.); rough = s.add(rough, s.mul(s.ramp(s.noise(620, 3, .7), .35, .65), -.04)); rough = s.add(rough, M_(P_(lip, M_(upl, -1.)), -.17)) if face else rough;  # only the lower lip is wet
     rough = s.mix(inner, rough, .18); rough = rough if face else s.mix(lid, rough, .28)
     pore = s.ramp(s.voro(1150), .05, .42); fine = s.voro(1700, (1, 1.5, .8), 'DISTANCE_TO_EDGE'); fine = s.ramp(fine, 0, .10); mid = s.noise(700, 3, .6); crease = s.noise(520, 2, .5, (1.6, 1.6, .22)) if not face else s.noise(150, 3, .6, (.5, .5, 2.2))
     big = s.ramp(s.voro(820), .04, .40); reg = s.n('Clamp', 0, Value=P_(nz, M_(chk, .55)), Min=0., Max=1.) if face else 0.
-    h = s.add(s.add(s.mul(pore, .34), s.mul(fine, .20)), s.add(s.mul(mid, .50), s.mul(crease, .45))); h = s.add(h, M_(M_(big, reg), .95)); h = s.mix(M_(lid, .6), h, M_(h, .35)) if face else h; lips = s.add(s.mul(s.noise(300, 4, .65, (1.5, .35, .45)), .95), s.mul(s.noise(900, 2), .35)); h = s.mix(lip, h, P_(lips, M_(crack, -.45))); h = s.add(h, s.mul(s.mul(sb, hair), .35))
+    h = s.add(s.add(s.mul(pore, .34), s.mul(fine, .20)), s.add(s.mul(mid, .50), s.mul(crease, .45))); h = s.add(h, M_(M_(big, reg), .95)); h = s.mix(M_(lid, .6), h, M_(h, .35)) if face else s.mix(lid, h, M_(h, .06)); h = s.mix(lidu, h, P_(M_(h, .10), M_(s.noise(300, 3, .6, (.40, .40, 2.6)), .55))) if face else h; lips = s.add(s.mul(s.noise(300, 4, .65, (1.5, .35, .45)), .95), s.mul(s.noise(900, 2), .35)); h = s.mix(lip, h, P_(lips, M_(crack, -.45))); h = s.add(h, s.mul(s.mul(sb, hair), .35))
     c = s.mix(s.mul(s.ramp(pore, .75, .05), .30), c, s.mix(1., c, (.74, .60, .54), 'MULTIPLY')); c = s.mix(M_(s.ramp(big, .6, .05), M_(reg, .55)), c, s.mix(1., c, (.70, .52, .46), 'MULTIPLY')); c = s.mix(s.mul(s.ramp(fine, .5, 0), .10), c, t(.72, .58, .52)); 
     if age: wr = [s.ramp(s.voro(k, v, 'DISTANCE_TO_EDGE'), 0, .09) for k, v in ((330, (1., 1., .42)), (420, (.5, .5, 1.)))]; on = M_(M_(s.n('Clamp', 0, Value=P_(chk, M_(out, .55)), Min=0., Max=1.), P_(1., M_(lip, -1.))), age); h = P_(h, M_(P_(wr[0], M_(wr[1], .7)), M_(on, .50))); c = s.mix(M_(s.ramp(s.math('MINIMUM', wr[0], wr[1]), .6, 0), M_(on, .10)), c, t(.74, .56, .50))
     bump = s.n('Bump', 0, Strength=1., Distance=.0009, Height=h)
@@ -339,6 +341,12 @@ class Surface:
         out = []
         for a, b in zip(x, z): h = s.bvh.ray_cast(Vector((a, -1, b)), Vector((0, 1, 0))); out.append(h[0] if h[0] else (a, -.1, b))
         return np.array(out)
+
+def painted(p, P, line, moustache=None):
+    """where brows and moustache are painted into the skin, at points P"""
+    K = np.array(line); x = np.abs(P[:, 0]); front = ss(.0, -.02, P[:, 1] - p.L['eye'][1] - .012); z = P[:, 2] - p.L['eye'][2]; mid, half = np.interp(x, K[:, 0], K[:, 1]), np.interp(x, K[:, 0], K[:, 2]); b = ss(1.35, .35, np.abs(z - mid) / np.maximum(half, .0006)) * ss(K[0, 0] - .003, K[0, 0] + .004, x) * ss(K[-1, 0] + .001, K[-1, 0] - .006, x) * front; m = 0 * b
+    if moustache: top = p.co[p.lipring == 7]; top = top[top[:, 2] > p.L['mouth'][2]]; o = np.argsort(top[:, 0]); e = np.abs(P[:, 0]) / p.L['mouthw']; h = moustache.get('high', .0036) * (1 - .55 * np.clip(e, 0, 1) ** 2); q = (P[:, 2] - np.interp(P[:, 0], top[o, 0], top[o, 2]) - .0014) / h; m = ss(0, .3, q) * ss(1.1, .6, q) * ss(1., .8, e) * ss(.02, .06, e) * front
+    return np.stack([b, m, 0 * b, 0 * b], 1)
 
 def brows(p, surf, mat, spec, seed=8):
     """spec: rows of (x beyond the nose, height over the eye, half thickness) along the brow, metres; dens = hairs each side"""

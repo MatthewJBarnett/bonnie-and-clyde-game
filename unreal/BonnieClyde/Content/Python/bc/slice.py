@@ -97,14 +97,15 @@ class Heights:
         return road if road is not None else self.row(min(max(iy, 0), self.height - 1))[min(max(ix, 0), self.width - 1)] * 100.0 / 256.0
 
     def pave(self, plan):
-        """The land lies 16 to 20 cm under the roads of network.json, to make room for the road meshes of BCRoadBuilder. A slice has none, so its ground itself rises to the road:
+        """The land lies 16 to 20 cm under the roads of network.json, to make room for the road meshes of BCRoadBuilder. A slice has none, so its ground itself rises to the road (pavements: walks()):
         the height of the network in the middle, seven centimetres less at the edges. Lanes, traffic and the law reckon with that height."""
         found = {}
         for e in plan.roads.edges:
-            half = e['half']
+            # Beside a pavement the street goes on under it, or its edge would fall into the ditch that the land leaves there.
+            half, more = e['half'], 130 if e.get('walk') else 0
             for a, b in zip(e['pts'], e['pts'][1:]):
-                low = [math.ceil((min(a[k], b[k]) - half - ORIGIN) / 100) for k in (0, 1)]
-                high = [int((max(a[k], b[k]) + half - ORIGIN) / 100) for k in (0, 1)]
+                low = [math.ceil((min(a[k], b[k]) - half - more - ORIGIN) / 100) for k in (0, 1)]
+                high = [int((max(a[k], b[k]) + half + more - ORIGIN) / 100) for k in (0, 1)]
                 if high[0] < plan.x0 or low[0] > plan.x1 or high[1] < plan.y0 or low[1] > plan.y1:
                     continue
                 dx, dy = b[0] - a[0], b[1] - a[1]
@@ -116,8 +117,8 @@ class Heights:
                         x, y = ORIGIN + ix * 100 - a[0], ORIGIN + iy * 100 - a[1]
                         t = min(max((x * dx + y * dy) / size, 0), 1)
                         away = math.hypot(x - t * dx, y - t * dy)
-                        if away <= half:
-                            z = a[2] + (b[2] - a[2]) * t - 7.0 * (away / half) ** 2
+                        if away <= half + more:
+                            z = a[2] + (b[2] - a[2]) * t - 7.0 * min(away / half, 1.0) ** 2 - (0 if away <= half else 1.5)
                             if z > found.get((ix, iy), -1e9):
                                 found[ix, iy] = z
         # Bridges stay in the air: they get a deck.
@@ -250,7 +251,7 @@ class Plan:
 
 
 def paint(plan, step=STEP):
-    """Which cells of the ground are street, pavement or nothing: {(ix, iy): 'Street', 'Walk' or None} by the lower corner, in grid steps. None is a cellar under a house with a floor of its own."""
+    """Which cells of the ground are street or nothing: {(ix, iy): 'Street' or None} by the lower corner, in grid steps. None is a cellar under a house with a floor of its own."""
     out = {}
     for e in plan.roads.edges:
         half, walk = e['half'], e.get('walk', 0)
@@ -267,10 +268,8 @@ def paint(plan, step=STEP):
                     x, y = ORIGIN + (ix + step / 2) * 100, ORIGIN + (iy + step / 2) * 100
                     t = min(max(((x - a[0]) * dx + (y - a[1]) * dy) / length, 0), 1)
                     away = math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
-                    if away <= half:
+                    if away <= half + (80 if walk else 0):
                         out[ix, iy] = 'Street'
-                    elif away <= reach:
-                        out.setdefault((ix, iy), 'Walk')
     for b in plan.cellars:
         # Only cells that lie wholly under the house, so that no gap shows along the wall.
         c, d = math.cos(math.radians(b['yaw'])), math.sin(math.radians(b['yaw']))
@@ -423,6 +422,79 @@ def decks(plan, heights):
     return out
 
 
+KERB = 14.5     # height of a pavement over the middle of its street; world_buildings_town.py puts lamps and barrels on it
+
+
+def walks(plan):
+    """Pavements with a kerb: a level strip along both sides of a street, left out where another street goes through. Until now they were only painted on the ground, which lies
+    in a ditch there, so the slabs leaned against the houses."""
+    out, cells = [], {}
+    for e in plan.roads.edges:
+        for a, b in zip(e['pts'], e['pts'][1:]):
+            for i in range(int((min(a[0], b[0]) - e['half']) // 2000), int((max(a[0], b[0]) + e['half']) // 2000) + 1):
+                for j in range(int((min(a[1], b[1]) - e['half']) // 2000), int((max(a[1], b[1]) + e['half']) // 2000) + 1):
+                    cells.setdefault((i, j), []).append((e['id'], a, b, e['half']))
+
+    def crossed(own, x, y):
+        for other, a, b, half in cells.get((int(x // 2000), int(y // 2000)), ()):
+            if other != own:
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                t = min(max(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1.0), 0), 1)
+                if math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) < half - 5:
+                    return True
+        return False
+    for n, e in enumerate(plan.roads.edges):
+        if not e.get('walk') or len(e['pts']) < 2:
+            continue
+        # Points at most 1.5 m apart, each with the direction of the street there.
+        line = [e['pts'][0]]
+        for a, b in zip(e['pts'], e['pts'][1:]):
+            k = max(1, math.ceil(flat(a, b) / 150))
+            line += [[a[i] + (b[i] - a[i]) * q / k for i in range(3)] for q in range(1, k + 1)]
+        line = [p for k, p in enumerate(line) if not k or flat(p, line[k - 1]) > 1]
+        if not any(tx * 100 + ORIGIN <= p[0] <= (tx + TILE) * 100 + ORIGIN and ty * 100 + ORIGIN <= p[1] <= (ty + TILE) * 100 + ORIGIN for tx, ty in plan.tiles for p in line[::4]):
+            continue
+        half, wide = e['half'], e['half'] + e['walk'] + 12
+        sheet = Sheet(line[len(line) // 2][0], line[len(line) // 2][1], line[len(line) // 2][2])
+        for side in (-1, 1):
+            before, last = None, None
+
+            def close(end, way):
+                """The face at the end of a pavement, where a street comes in."""
+                (x0, y0), (x1, y1), z, (dx, dy) = end
+                q = [sheet.vertex('Walk', x, y, h, (dx * way, dy * way, 0), (side * u / 100, half / 100)) for x, y, h, u in ((x0, y0, z - 42, half), (x0, y0, z, half), (x1, y1, z, wide), (x1, y1, z - 42, wide))]
+                sheet.slot('Walk')[2].extend((q[0], q[1], q[2], q[0], q[2], q[3]) if side * way > 0 else (q[0], q[2], q[1], q[0], q[3], q[2]))
+            for k, p in enumerate(line):
+                a, b = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
+                size = flat(a, b)
+                nx, ny = -(b[1] - a[1]) / size * side, (b[0] - a[0]) / size * side
+                at = lambda off: (p[0] + nx * off, p[1] + ny * off)
+                if crossed(e['id'], *at(half + 10)) or crossed(e['id'], *at(wide - 10)):
+                    if before:
+                        close(last, 1)
+                    before = None
+                    continue
+                # Two pavements that meet at a corner do not flicker: each lies a hair higher than the last.
+                top = p[2] + KERB + 0.35 * (n % 4)
+                # Face of the kerb, its round edge, the walk with a fall of two centimetres to the street, and the edge towards the house.
+                rows = [(half, top - 42, (-nx, -ny, 0)), (half, top - 3, (-nx, -ny, 0)), (half, top - 3, (-nx * .8, -ny * .8, .6)), (half + 3, top - .4, (-nx * .2, -ny * .2, .98)), (wide, top + 2, (0, 0, 1.0)), (wide, top + 2, (nx, ny, 0)), (wide, top - 60, (nx, ny, 0))]
+                now = [sheet.vertex('Walk', *at(off), z, normal, (side * off / 100, half / 100)) for off, z, normal in rows]
+                if before:
+                    index = sheet.slot('Walk')[2]
+                    for i in (0, 2, 3, 5):
+                        q = (before[i], now[i], now[i + 1], before[i + 1])
+                        index.extend((q[0], q[2], q[1], q[0], q[3], q[2]) if side > 0 else (q[0], q[1], q[2], q[0], q[2], q[3]))
+                last = at(half + 1), at(wide), top - 2, ((b[0] - a[0]) / size, (b[1] - a[1]) / size)
+                if not before:
+                    close(last, -1)
+                before = now
+            if before:
+                close(last, 1)
+        if sheet.slots.get('Walk') and len(sheet.slots['Walk'][2]):
+            out.append(('Walk_' + e['id'], sheet))
+    return out
+
+
 def check(plan, heights):
     """Looks for what would spoil the first minute."""
     bad = []
@@ -461,7 +533,7 @@ def import_sheet(name, sheet, slots, folder=FOLDER):
     path = os.path.join(WORK, name + '.glb')
     sheet.write(path)
     options = unreal.BCGlbOptions()
-    for key, value in dict(folder=folder + '/Ground', model=name, missing_collision=unreal.BCMissingCollision.MESH).items():
+    for key, value in dict(folder=folder + '/Ground', model=name, missing_collision=unreal.BCMissingCollision.MESH, collision_error=.5).items():
         options.set_editor_property(key, value)
     result = unreal.BCGlbImporter.import_model(path, options, slots)
     model, messages = result if isinstance(result, tuple) else (result, [])
@@ -553,6 +625,14 @@ def lay_ground(plan, heights, spawn, slots):
             put(spawn, name, sheet, import_sheet(name, sheet, slots, plan.folder))
         except Exception as e:
             warn(f'{name}: no bridge: {e}')
+    laid = 0
+    for name, sheet in walks(plan):
+        try:
+            put(spawn, name, sheet, import_sheet(name, sheet, slots, plan.folder))
+            laid += 1
+        except Exception as e:
+            warn(f'{name}: no pavement: {e}')
+    log(f'{laid} streets with pavements')
 
 
 def net_below(plan, heights, spawn):

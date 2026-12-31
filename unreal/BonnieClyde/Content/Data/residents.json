@@ -5060,7 +5060,7 @@
    "kind": "item",
    "item": "whiskey",
    "count": 1,
-   "text": "Every year on the 28th of May I drink a glass to my friends who died in the war. This year I can't afford a bottle. Can you get me one?",
+   "text": "Every year on May twenty-eighth I drink a glass to my friends who died in the war. This year I can't afford a bottle. Can you get me one?",
    "thanks": "Thank you. We were four friends, and I'm the only one who came home."
   }
  },
@@ -5262,7 +5262,7 @@
     "There's a warrant for you on my desk. I won't sign it before noon, so leave the city now."
    ],
    "hint": [
-    "Four years ago I took money for a decision, for the first time. It was the ninth of October. I've done it many times since."
+    "Four years ago I took money for a decision, for the first time. It was October ninth. I've done it many times since."
    ],
    "bonnie": [
     "I sentenced your husband to five years, Miss Parker. He looked at you the whole time. I'm sorry for you."
@@ -15442,7 +15442,7 @@
     "One of my cars went off a bridge once. I told everybody it was the driver's fault. That wasn't true."
    ],
    "clyde": [
-    "You know the Ford V8 better than I do. Does yours burn oil when you drive fast?"
+    "You know the Ford V-8 better than I do. Does yours burn oil when you drive fast?"
    ]
   },
   "rumours": [
@@ -19302,7 +19302,7 @@
    "stubborn",
    "secretive"
   ],
-  "appearance": "Six foot three, gray hat, plain suit, many old wounds. Drives a Ford V8.",
+  "appearance": "Six foot three, gray hat, plain suit, many old wounds. Drives a Ford V-8.",
   "voice": {
    "pitch": 0.74,
    "rate": 0.75,
@@ -26057,7 +26057,7 @@
     "Don't start a cold engine and drive straight off. Give it ten minutes, or you'll wreck it."
    ],
    "night": [
-    "Hear that car out past the gin? It's a Ford V8 with a bad valve. I can tell from here."
+    "Hear that car out past the gin? It's a Ford V-8 with a bad valve. I can tell from here."
    ],
    "work": [
     "Pass me the seven-sixteenths wrench. No, that's the half-inch. The smaller one."

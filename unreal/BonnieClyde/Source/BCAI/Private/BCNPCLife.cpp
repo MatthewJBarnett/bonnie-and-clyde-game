@@ -4,6 +4,7 @@
 #include "BCAITypes.h"
 #include "BCGameFramework.h"
 #include "BCNPCCharacter.h"
+#include "Camera/PlayerCameraManager.h"
 #include "BCPeopleSubsystem.h"
 #include "CollisionQueryParams.h"
 #include "Components/PointLightComponent.h"
@@ -15,15 +16,17 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 namespace
 {
 	enum ELifeFace : int32 { LifeBlink, LifeSmile, LifeFrown, LifeBrowUp, LifeBrowDown, LifeEyesWide, LifeJaw, LifeRound, LifeWide, LifeFaces };
-	static_assert(static_cast<int32>(LifeFaces) == static_cast<int32>(FBCMoodFace::Shapes) && static_cast<int32>(LifeWide) == static_cast<int32>(FBCMoodFace::LipsWide), "The order of FBCMoodFace");
+	static_assert(static_cast<int32>(LifeFaces) == static_cast<int32>(FBCMoodFace::Common) && static_cast<int32>(LifeWide) == static_cast<int32>(FBCMoodFace::LipsWide), "The order of FBCMoodFace");
 	const TCHAR* const LifeMorphs[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("brow_down"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
 	const FName LightClip(TEXT("light_cigarette"));
 	const FName SmokeClip(TEXT("smoke"));
@@ -63,6 +66,20 @@ namespace
 }
 
 static TAutoConsoleVariable<int32> CVarBCAILifeParts(TEXT("bc.AI.LifeParts"), 31, TEXT("What townspeople near the camera do, as a sum, to find out what costs the time: 1 feet on uneven ground and standing still, 2 looks, 4 faces, 8 things in the hands, 16 gestures and silent talks. docs/unreal/animation-cost.md"));
+
+static TAutoConsoleVariable<int32> CVarBCAISaveFaces(TEXT("bc.AI.SaveFaces"), 1, TEXT("Faces of townspeople: every frame only while somebody within 8 m speaks or blinks, else every second to third. 0: always every frame."));
+static TAutoConsoleVariable<int32> CVarBCAISaveFeet(TEXT("bc.AI.SaveFeet"), 1, TEXT("Ground under the feet of townspeople: not asked again while a foot stays where it is, half as often beyond 12 m. 0: eight times a second for everybody within 22 m."));
+
+float FBCNPCLife::FacePause() const
+{
+	if (CVarBCAISaveFaces.GetValueOnGameThread() == 0)
+	{
+		return 0.f;
+	}
+	// A lid is down for a fifth of a second and lips move fast: these are seen close by. A mood takes half a second to come.
+	const bool bQuick = Mouth.IsSpeaking() || BlinkTime >= 0.f;
+	return FromCamera < 800.0 ? (bQuick ? 0.f : 0.028f) : (bQuick ? 0.028f : 0.045f);
+}
 
 bool FBCNPCLife::Has(EPart Part)
 {
@@ -184,7 +201,12 @@ void FBCNPCLife::Converse(ABCNPCCharacter& Me)
 	{
 		const float Long = static_cast<float>(TurnSeconds) * (0.55f + 0.4f * BCAI::Hash01(Draw, 5));
 		Mouth.Murmur(Long);
-		Gesticulate(Me, (Draw >> 8) & 1 ? TEXT("talk") : TEXT("talk_2"), Long);
+		// Talk without words: mostly calm, now and then a story to laugh about or a grief.
+		Saying = FBCSaid();
+		const float Kind = BCAI::Hash01(Draw, 6);
+		Saying.Mood = Kind < 0.6f ? EBCMood::Calm : Kind < 0.8f ? EBCMood::Amused : Kind < 0.9f ? EBCMood::Tense : EBCMood::Sad;
+		Saying.Stress = 3 + static_cast<int32>(4.f * BCAI::Hash01(Draw, 7));
+		Hands.Say(FString(), Saying, Long, Draw);
 		return;
 	}
 	Notice(Me, EBCNPCGlance::Voice, Speaker, Speaker->GetActorLocation(), static_cast<float>(TurnSeconds), 0.f);
@@ -401,11 +423,27 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	if (NextFeet <= 0.f)
 	{
 		// The ground under each foot, eight times a second. On a slope the plain of the floor would do, but not at a kerb or on stairs.
-		NextFeet = 0.12f;
+		TRACE_CPUPROFILER_EVENT_SCOPE(BCNPC_Feet);
+		const bool bSaves = CVarBCAISaveFeet.GetValueOnGameThread() != 0;
+		NextFeet = bSaves && FromCamera > 1200.0 ? 0.24f : 0.12f;
 		const double FloorZ = Body->GetComponentLocation().Z;
+		const double Clock = Me.GetWorld()->GetTimeSeconds();
+		// Now and then also for those who stand: the ground may be a wagon.
+		const bool bOld = !bSaves || Clock > GroundUntil;
+		if (bOld)
+		{
+			GroundUntil = Clock + 1.5 + 0.5 * Habit.Phase;
+		}
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
 			const FVector Foot = Body->GetSocketLocation(LifeFeet[Side]);
+			// The height of the body counts too: up a step the answer is another one.
+			const FVector Spot(Foot.X, Foot.Y, FloorZ);
+			if (!bOld && FVector::DistSquared(Spot, GroundAt[Side]) < FMath::Square(2.5))
+			{
+				continue;
+			}
+			GroundAt[Side] = Spot;
 			FHitResult Hit;
 			const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCNPCFoot), true, &Me);
 			const bool bHit = Me.GetWorld()->LineTraceSingleByChannel(Hit, FVector(Foot.X, Foot.Y, FloorZ + 42.0), FVector(Foot.X, Foot.Y, FloorZ - 32.0), ECC_Visibility, Query);
@@ -447,9 +485,9 @@ EBCMood FBCNPCLife::ChooseMood(const ABCNPCCharacter& Me, float DeltaSeconds)
 	{
 		return EBCMood::Afraid;
 	}
-	if (Mouth.IsSpeaking() && LineMood != EBCMood::Calm)
+	if (Mouth.IsSpeaking() && Saying.Mood != EBCMood::Calm)
 	{
-		return LineMood;
+		return Saying.Mood;
 	}
 	if (Doing == EBCAIBehavior::Combat || Me.IsAiming())
 	{
@@ -497,10 +535,11 @@ void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 		Mood = ChooseMood(Me, DeltaSeconds);
 		if (Mood != EBCMood::Calm)
 		{
-			const FBCMoodFace& Worn = BCMood::GetFace(Mood);
+			const FBCMoodFace& Worn = BCMood::GetFace(Mood, false);
+			const float Much = Mouth.IsSpeaking() && Mood == Saying.Mood ? Saying.GetStrength() : 1.f;
 			for (int32 Index = 0; Index < LifeFaces; ++Index)
 			{
-				Goal[Index] = Worn.Shape[Index];
+				Goal[Index] = Worn.Shape[Index] * Much;
 			}
 			if (IsAfraid(Doing))
 			{
@@ -595,6 +634,9 @@ void FBCNPCLife::RestFace()
 
 void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float DeltaSeconds, bool bNear, bool bFace)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(BCNPC_Life);
+	const APlayerController* Viewer = bNear ? Me.GetWorld()->GetFirstPlayerController() : nullptr;
+	FromCamera = Viewer && Viewer->PlayerCameraManager ? FVector::Dist(Viewer->PlayerCameraManager->GetCameraLocation(), Me.GetActorLocation()) : 0.0;
 	FBCNPCMotion Motion;
 	Motion.bNear = bNear;
 	Feel(Me, Motion, DeltaSeconds, bNear);
@@ -607,6 +649,16 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 			Converse(Me);
 		}
 		const double Now = Me.GetWorld()->GetTimeSeconds();
+		if (bGestures && Hands.IsActive())
+		{
+			float Lasts = 0.f;
+			const EBCAIBehavior Doing = Me.GetBehavior();
+			const bool bFree = !Me.IsGunOut() && !Me.IsAiming() && !Me.GetRide() && !IsAfraid(Doing) && Doing != EBCAIBehavior::Combat && Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Phone && Me.GetVelocity().SizeSquared2D() < 3600.0;
+			if (const FBCGesture* Move = Hands.Tick(Me, DeltaSeconds, bFree, Lasts))
+			{
+				Gesticulate(Me, Move->Clip, Lasts);
+			}
+		}
 		if (bGestures && bHot && Now > NextGesture)
 		{
 			// Work and sun: farmers and workers feel it most.
@@ -631,17 +683,30 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 			}
 		}
 	}
+	else
+	{
+		// Nobody sees it: no gesture is made up for later.
+		Hands.Stop();
+	}
 	if (bFace && Has(Faces))
 	{
-		Face(Me, DeltaSeconds);
+		FaceWaits += DeltaSeconds;
+		// Begun at different moments, so that not all fall on the same frame.
+		if (FaceWaits >= FacePause())
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(BCNPC_Face);
+			Face(Me, FMath::Min(FaceWaits, 0.1f));
+			FaceWaits = 0.f;
+		}
 		Motion.DartYaw = static_cast<float>(Dart.X);
 		Motion.DartPitch = static_cast<float>(Dart.Y);
-		Motion.MoodNod = BCMood::GetFace(Mood).Nod;
-		Motion.MoodTilt = BCMood::GetFace(Mood).Tilt;
+		Motion.MoodNod = BCMood::GetFace(Mood, false).Nod;
+		Motion.MoodTilt = BCMood::GetFace(Mood, false).Tilt;
 	}
 	else
 	{
 		Mouth.Tick(DeltaSeconds, Habit.Phase);
+		FaceWaits = 0.045f * Habit.Phase;
 		RestFace();
 	}
 	Smoke(Me, bFace);

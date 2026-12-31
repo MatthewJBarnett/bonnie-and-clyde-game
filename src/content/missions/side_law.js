@@ -28,7 +28,7 @@ const rel=(id,p,x)=>({loc:id,dx:r1(p.x-LOC[id].x),dz:r1(p.z-LOC[id].z),...(p.ref
 const front=(id,right=0,out=3,x)=>rel(id,F(id,right,out),{side:'front',...x});
 const inn=(id,right=0,out=0,x)=>rel(id,I(id,right,out),{side:'in',...x});
 const back=(id,right=0,out=4,x)=>rel(id,B(id,right,out),{side:'back',...x});
-const road=(id,d=0,side=0)=>rel(id,R(id,d,side),{side:'road',snap:'road'});
+const road=(id,d=0,side=0)=>R(id,d,side);
 const open=(loc,dx=0,dz=0,x)=>({loc,dx,dz,...x});
 
 const ped=(key,preset,name,at,behavior='idle',x={})=>({key,type:'ped',preset,name,at,behavior,faction:'civilian',...x});

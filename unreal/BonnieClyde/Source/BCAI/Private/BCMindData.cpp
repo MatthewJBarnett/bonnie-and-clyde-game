@@ -312,7 +312,7 @@ void UBCMindSubsystem::AddPeople()
 		const FJson Entry = Value.IsValid() ? Value->AsObject() : nullptr;
 		if (Entry.IsValid())
 		{
-			Core.AddPlace(Id(Entry, TEXT("id")), Str(Entry, TEXT("name")), Id(Entry, TEXT("type")), Num(Entry, TEXT("x")), Num(Entry, TEXT("z")));
+			Core.AddPlace(Id(Entry, TEXT("id")), Str(Entry, TEXT("name")), Id(Entry, TEXT("type")), Num(Entry, TEXT("x")), Num(Entry, TEXT("z")), Data->GetPlaceText(Id(Entry, TEXT("id"))));
 		}
 	}
 	Core.PlacesDone();

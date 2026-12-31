@@ -185,7 +185,7 @@ def objective(g, text, title='Lunch', extra=()):
 def with_map(g):
     g.read_map()
     mark = lambda i, kind, at, label, **k: S(Id=i, Kind=kind, Position=point(at), Radius=k.get('radius', 0.), Label=label, bInWorld=False, bEdge=k.get('edge', False), Actor=None)
-    g.hud.Markers = Arr([mark('goal', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('job', 'mission_side', (-640, 90), 'The Hour of Charm')])
+    g.hud.Markers = Arr([mark('goal', 'objective', (-715, 43), 'Home Bank of Grapevine', edge=True), mark('left_car', 'car', (-690, 66), 'The car you used last', edge=True), mark('job', 'mission_side', (-640, 90), 'The Outlaw Hour')])
 
 
 # ---------------------------------------------------------------- what is drawn: (page or None for the instruments, preparation, picture behind)

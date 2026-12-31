@@ -809,7 +809,7 @@ void UBCMindSubsystem::Print(const FBCMindReport& Report, FName PaperTown, const
 	{
 		const FString Who = Name.IsEmpty() ? FString(TEXT("somebody nobody knew")) : Name;
 		return From.Replace(TEXT("{d}"), *Report.Dead, ESearchCase::CaseSensitive).Replace(TEXT("{m}"), *BCMind::Money(Report.Cents), ESearchCase::CaseSensitive).Replace(TEXT("{a}"), *Who, ESearchCase::CaseSensitive).Replace(TEXT("{A}"), *Who, ESearchCase::CaseSensitive)
-			.Replace(TEXT("{P}"), Place ? *Place->Name : TEXT("the County Jail"), ESearchCase::CaseSensitive);
+			.Replace(TEXT("{P}"), Place ? *Place->Name : TEXT("County Jail"), ESearchCase::CaseSensitive).Replace(TEXT("{p}"), Place ? *Place->Said : TEXT("the county jail"), ESearchCase::CaseSensitive);
 	};
 	const FName Sort = Report.Kind;
 	const int32 Weight = Sort == TEXT("bank") ? 72 : Sort == TEXT("killing") || Sort == TEXT("shot") ? 66 : Sort == TEXT("arrest") ? 40 : 34;

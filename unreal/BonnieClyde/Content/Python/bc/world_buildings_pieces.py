@@ -298,8 +298,8 @@ def panels(lo, hi, z0, z1, holes):
 
 
 FLOORS = dict(rich='oakfloor', plain='oakfloor', poor='rawwood')
-FLOOR_OF = dict(banking='marble', public='marble', lobby='hextile', bath='hextile', wc='hextile', kitchen='lino', surgery='hextile', ward='lino', bathhouse='hextile', barber='hextile', garage='concrete', warehouse='concrete', work='concrete', cellar='concrete', tunnel='concrete', vault='concrete', cell='concrete', cellblock='concrete', guard='concrete', stable='dirt', barn='dirt',
-                armoury='concrete', store='rawwood', storage='rawwood', still='dirt', hidden='concrete', waiting='hextile', court='oakfloor', teller='marble', press='concrete')
+FLOOR_OF = dict(banking='marblefloor', public='marblefloor', lobby='hextile', bath='hextile', wc='hextile', kitchen='lino', surgery='hextile', ward='lino', bathhouse='hextile', barber='hextile', garage='concrete', warehouse='concrete', work='concrete', cellar='concrete', tunnel='concrete', vault='concrete', cell='concrete', cellblock='concrete', guard='concrete', stable='dirt', barn='dirt',
+                armoury='concrete', store='rawwood', storage='rawwood', still='dirt', hidden='concrete', waiting='hextile', court='oakfloor', teller='marblefloor', press='concrete')
 TIN = {'shop', 'cafe', 'bar', 'banking', 'lobby', 'barber', 'pool', 'waiting', 'court', 'auditorium', 'floor', 'casino'}
 
 
@@ -568,7 +568,7 @@ def inside(o, thick):
             strips = [(fx0, fy0, fx1, fy1)]
         for a, c, e, f in strips:
             o.box(floor, a, c, z - 0.04, e, f, z)
-            o.box('concrete' if floor in ('concrete', 'marble', 'hextile') else 'rawwood', a, c, z - plan_.SLAB + 0.03, e, f, z - 0.04)
+            o.box('concrete' if floor in ('concrete', 'marble', 'marblefloor', 'hextile') else 'rawwood', a, c, z - plan_.SLAB + 0.03, e, f, z - 0.04)
         if 'up' not in way:
             o.box(ceiling, x0, y0, z + h, x1, y1, z + h + 0.03, c=None, tint='d8d0ba' if ceiling == 'plaster' else None)
         elif room.kind == 'ladder':
@@ -618,7 +618,11 @@ def inside(o, thick):
             if wainscot:
                 for u0, z0, u1, z1 in panels(lo, hi, 0.16, 1.05, [q for q in holes if q[2] < 1.05]):
                     n0, n1 = sorted((face + sign * 0.02, face + sign * 0.034))
-                    o.box('darkwood', *((n0, u0, z + z0, n1, u1, z + z1) if axis == 'y' else (u0, n0, z + z0, u1, n1, z + z1)), c=None)
+                    o.box('wainscot', *((n0, u0, z + z0, n1, u1, z + z1) if axis == 'y' else (u0, n0, z + z0, u1, n1, z + z1)), c=None)
+                    if z1 > 1.0:
+                        # The rail that keeps chairs off the plaster.
+                        n0, n1 = sorted((face + sign * 0.02, face + sign * 0.052))
+                        o.box('darkwood', *((n0, u0, z + z1 - 0.03, n1, u1, z + z1 + 0.035) if axis == 'y' else (u0, n0, z + z1 - 0.03, u1, n1, z + z1 + 0.035)), c=None)
             # Casing round the inner doors.
             for u, w, _, q in gaps:
                 for u0, z0, u1, z1 in ((u - w / 2 - 0.1, 0, u - w / 2, q + 0.1), (u + w / 2, 0, u + w / 2 + 0.1, q + 0.1), (u - w / 2, q, u + w / 2, q + 0.1)):

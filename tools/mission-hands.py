@@ -110,7 +110,8 @@ def judge(W, r, cars, props, people, tz=110, reach=260):
     """(kind, words, share of the places from which it works, places)"""
     level = -1 if r.slot == 'below' and r.house is not None else 0
     if r.slot == 'below' and r.house is None: return 'OK', '', 1, 0
-    if r.slot == 'roof': return 'OK', '', 1, 0
+    if r.slot == 'roof': return 'FAULT', 'is on a roof: nobody climbs higher than 2.6 m', 0, 0
+    level = level or r.level
     if r.slot == 'mark' and r.house is not None:
         u, v = r.house.local(r.x, r.y); q = [m.get('l', 0) for m in r.house.b.get('marks', []) if abs(m['x'] - u) < 6 and abs(m['y'] - v) < 6]; level = q[0] if q else 0
     G = Ground(W, r, cars, props, people, level); to = (r.x, r.y)

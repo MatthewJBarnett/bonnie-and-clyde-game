@@ -186,14 +186,14 @@ class World:
         s.routes[key] = out; return out
 
 
-WORD = dict(road='road', roof='roof', top='roof', cellar='below', tunnel='below', drain='below', mine='below'); WORD['in'] = WORD['inside'] = 'in'
+WORD = dict(road='road', roof='roof', top='top', cellar='below', tunnel='below', drain='below', mine='below'); WORD['in'] = WORD['inside'] = 'in'
 BACK = {'vault', 'closet', 'cell', 'stair', 'hidden', 'privy', 'tunnel', 'records'}
 OPEN_AIR = ('camp', 'site', 'roadside', 'oilfield', 'bridge', 'racetrack', 'airfield', 'quarry', 'cave', 'lake', 'docks', 'still', 'dancehall')
 
 
 class Spot:
-    __slots__ = 'x y slot house notes far meant'.split()
-    def __init__(s, x, y, slot, house=None): s.x, s.y, s.slot, s.house, s.notes, s.far, s.meant = x, y, slot, house, [], 0, None
+    __slots__ = 'x y slot house notes far meant level'.split()
+    def __init__(s, x, y, slot, house=None): s.x, s.y, s.slot, s.house, s.notes, s.far, s.meant, s.level = x, y, slot, house, [], 0, None, 0
 
 
 def resolve(W, p, actors, anchor=None):
@@ -259,12 +259,17 @@ def settle(W, r):
         else:
             o = W.house(r.x, r.y); q = min((math.dist((r.x, r.y), t[:2]), i) for i, T in W.tunnels for t in T); r.slot = 'in' if o else 'open'; r.house = o
             r.notes.append(('CHECK', 55, f'is meant below the ground: {o.id} has no cellar, so it is the ground floor') if o else ('FAULT', 85, f'is meant below the ground and lies in the open: no cellar within 25 m, {q[1]} is {q[0] / 100:.0f} m off'))
-    elif r.slot in ('in', 'roof'):
+    elif r.slot in ('in', 'roof', 'top'):
         h = W.house(r.x, r.y, 1800)
         if h is None: r.notes.append(('CHECK' if W.places.get(r.meant or '', {}).get('type') in OPEN_AIR or r.meant is None else 'FAULT', 70, 'is meant inside a house, and none is within 18 m: under the open sky')); r.slot = 'open'
         else:
             r.house = h; u, v = h.local(r.x, r.y); u = min(max(u, -max(0, h.hx - 110)), max(0, h.hx - 110)); v = min(max(v, -max(0, h.hy - 110)), max(0, h.hy - 110))
-            if r.slot == 'in':
+            if r.slot == 'top':      # the highest storey inside
+                r.slot = 'in'; r.level = max((q['l'] for q in h.b.get('rooms', [])), default=0); R = [q for q in h.b.get('rooms', []) if q['l'] == r.level and q['k'] not in BACK]
+                q = min(R, key=lambda q: max(q['x0'] - u, u - q['x1'], 0) + max(q['y0'] - v, v - q['y1'], 0), default=None)
+                if q: k, m = min(80, (q['x1'] - q['x0']) / 2), min(80, (q['y1'] - q['y0']) / 2); u, v = min(max(u, q['x0'] + k), q['x1'] - k), min(max(v, q['y0'] + m), q['y1'] - m)
+                else: r.notes.append(('FAULT', 90, f'{h.id} has no rooms up there'))
+            elif r.slot == 'in':
                 if not h.b.get('enter'): r.notes.append(('FAULT', 90, f'is inside {h.id}, a house without a way in'))
                 R = [q for q in h.b.get('rooms', []) if q['l'] == 0]; at = lambda a, b: next((q for q in R if q['x0'] <= a <= q['x1'] and q['y0'] <= b <= q['y1']), None); q = at(u, v)
                 if q is None or q['k'] in BACK: e = h.entrance; q = at(e[0] - e[2] * 250, e[1] - e[3] * 250) or q
@@ -290,7 +295,7 @@ def look(W, s, use, radius=0):
     if abs(x) > HALF - 4000 or abs(y) > HALF - 4000: add('FAULT', 99, 'is at the edge of the world'); return out
     if s.slot in ('in', 'roof', 'mark', 'below') and s.house is not None:
         if use in ('car', 'drive') and s.house.b['use'] not in ('garage', 'barn', 'station'): add('FAULT', 88, f'a car has to be inside {s.house.id}')
-        t = W.furniture(s.house, x, y, 60, 15) if s.slot == 'in' else None
+        t = W.furniture(s.house, x, y, 60, 15) if s.slot == 'in' and not s.level else None
         if t:
             free = any(W.house(x + d * math.cos(a), y + d * math.sin(a)) is s.house and not W.furniture(s.house, x + d * math.cos(a), y + d * math.sin(a), 60, 36) for d in (90, 180, 270) for a in np.linspace(0, 5.5, 8))
             if not free: add('FAULT', 65, f'stands in a {t}, and there is no room within 2.7 m')

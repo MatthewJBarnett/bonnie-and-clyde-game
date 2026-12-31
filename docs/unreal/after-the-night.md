@@ -174,7 +174,7 @@ Read on 31 December in the order in which it comes, as somebody who has never pl
 - Idioms: "Soaks up punishment", "cannot take a beating", "short of stature and shorter of temper", "before the clock is a problem", "The people's outlaw".
 - Bonnie: "she made sure of the photographs". The film was left behind in Joplin and printed against her will.
 
-**Left open, more than words:** the camera and the fishing line show meters, the map yards and the photograph page feet.
+**More than words, changed by the reader of the C++:** the camera showed meters and shows feet now, the fishing line shows yards.
 
 ## What the lint now looks for
 `node tools/lint-missions.mjs` stops at a second task that

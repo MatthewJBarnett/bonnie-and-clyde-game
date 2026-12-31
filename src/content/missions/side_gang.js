@@ -101,7 +101,7 @@ export default withCrew([
     opal: Yes. Get him out of there. If you manage it, bring him to me, and I'll give him a real interview.`),{with:'opal'}),
    { type:'interact', key:'plain_0', prompt:'"Peppermint, sir?"', hold:0, checkpoint:true, objective:"Three of Captain Teller's men are in the lobby, dressed as moviegoers. Put on the usher's cap, take his tray, and offer the man at the stairs a peppermint. You have to get past him to the projection room",
      spawn:[ped('plain','deputy','Man reading a program',near('dallas_theatre',4,2),'wander',{count:3,spread:7,weapon:'revolver',faction:'police'}),
-      ped('ray','raymond','Raymond Hamilton',inside('dallas_theatre',0,7),'sit',{faction:'gang',essential:true}),ped('alvin','man_town','Alvin Stubb',roof('dallas_theatre',3,-7),'work',{essential:true})], say:L(`plain_0: How much are the peppermints?
+      ped('ray','raymond','Raymond Hamilton',inside('dallas_theatre',0,7),'sit',{faction:'gang',essential:true}),ped('alvin','man_town','Alvin Stubb',roof('dallas_theatre',0,11),'work',{essential:true})], say:L(`plain_0: How much are the peppermints?
       bonnie: Five cents, sir. You're holding your program upside down.
       > any
       plain_1: Quiet. Is Hamilton still in the third row?
@@ -117,7 +117,7 @@ export default withCrew([
      {id:'alvin',text:'Stop the picture. Alvin puts on the suit and leads the police away',goto:'swap',effects:{flags:{gang_alvin_suit:true},sympathy:1}},
      {id:'bell',text:'Ring the fire bell and take Raymond out with the crowd',goto:'bell',effects:{sympathy:-1}} ]},
    label('swap'),
-   { type:'interact', at:roof('dallas_theatre',3,-7), prompt:'Stop the projector', hold:0, checkpoint:true, objective:'Stop the projector, so Raymond and Alvin can change clothes in the dark',
+   { type:'interact', at:roof('dallas_theatre',-1,10.4), prompt:'Stop the projector', hold:0, checkpoint:true, objective:'Stop the projector, so Raymond and Alvin can change clothes in the dark',
      say:L(`ray: I'm not giving him my suit. I only got it an hour ago!
       bonnie: The police know the suit, Ray. Take it off, or they'll arrest you.
       > any
@@ -1010,7 +1010,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
       > any
       > if party 2
      > kelly: He looked at himself in every store window, and I do that too. But now he's walked around the station twice. I think he's scared to go where he's going.`) },
-   { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Climb to the skylight and listen', failIf:[{detected:true}],failMessage:'Somebody at the gym has seen you.',
+   { type:'sneak', at:roof('dallas_boxing',-4,6), detectors:['door_man','boxer'], checkpoint:true, objective:'Raymond has gone into the boxing gym. Go up the stairs and listen', failIf:[{detected:true}],failMessage:'Somebody at the gym has seen you.',
      spawn:[who('doyle',inside('dallas_boxing',2,-4),'sit'),ped('door_man','gangster',"Doyle's doorman",near('dallas_boxing',4,2),'guard',{weapon:'bat',faction:'criminal'}),ped('boxer','gangster','Kid Slattery',near('dallas_boxing',-6,-5),'wander',{faction:'criminal'}),ped('third','gangster',"Doyle's cashier",inside('dallas_boxing',-3,-3),'guard',{weapon:'bat',faction:'criminal'})] },
    talk(L(`doyle: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask Clyde Barrow to meet you at the Farmers Market at noon today.
     > any: You owe me two hundred and forty dollars, Raymond. Captain Teller will pay it for you. All you have to do is ask your friends to meet you at the Farmers Market at noon.

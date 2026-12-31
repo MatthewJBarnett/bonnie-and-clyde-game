@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 WHAT="${1:-everything}"; BAD=0
-export UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}"
+export UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
 say() { printf '\n== %s  (%s)\n' "$*" "$(date +%H:%M)"; }
 need() { if [ "$1" = yes ]; then echo "ok       $2"; else echo "MISSING  $2"; BAD=1; fi; }
 yes_if() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
@@ -15,11 +15,11 @@ yes_if() { if "$@" >/dev/null 2>&1; then echo yes; else echo no; fi; }
 [ "$WHAT" != check ] && command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 say "Is this Mac ready?"
 need "$(yes_if test "$(uname -m)" = arm64)" "a Mac with an Apple chip"
-need "$(yes_if test -d "$UE_ROOT/Engine/Build/BatchFiles")" "Unreal Engine 5.8 in $UE_ROOT (Epic Games Launcher, Library; elsewhere: set UE_ROOT)"
+need "$(yes_if test -x "$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor")" "Unreal Engine 5.9 or 5.8, completely installed (found: ${UE_ROOT:-none}). Epic Games Launcher, Library: wait until it says Launch"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 need "$(yes_if xcodebuild -version)" "Xcode from the App Store, opened once so that it could finish installing"
 need "$(yes_if xcrun metal --version)" "Apple's Metal Toolchain. If it is missing, paste: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -downloadComponent MetalToolchain"
-echo "         $(xcodebuild -version 2>/dev/null | head -1), Unreal $(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -) (known to work together: Xcode 27.3 and Unreal 5.8.2)"
+echo "         $(xcodebuild -version 2>/dev/null | head -1), Unreal $(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -) (seen to work: Xcode 27.3 with Unreal 5.8.2; 5.9 is new for us)"
 FREE=$(df -g . | awk 'NR==2 {print $4}')
 need "$(yes_if test "${FREE:-0}" -ge 120)" "120 GB of free space (there are ${FREE:-0} GB)"
 [ "$BAD" = 0 ] || { echo; echo "Please add what is missing, then run this again."; exit 2; }
@@ -44,7 +44,13 @@ find Content/Generated -type f \( -name '*.umap' -o -name '*.uasset' \) -size -2
 	head -c 40 "$file" | grep -q '^version https://git-lfs' && rm -f "$file"
 done
 
-Scripts/build.sh code || exit 1
+if ! Scripts/build.sh code; then
+	# What the people who write the code need: every error once, on the clipboard.
+	{ echo "Compile errors, $(xcodebuild -version | head -1), $(basename "$UE_ROOT"), $(git rev-parse --short HEAD)"; grep -E '(error|Error)( [A-Z0-9]+)?:|Undefined symbols|referenced from|not found for architecture|Unable to find|Could not find' Saved/Logs/bc_build.log | sed "s#$PWD/##g" | awk '!seen[$0]++' | head -120; tail -n 12 Saved/Logs/bc_build.log | sed "s#$PWD/##g"; } > Saved/Logs/for_claude.txt
+	command -v pbcopy >/dev/null && pbcopy < Saved/Logs/for_claude.txt
+	say "The code does not compile yet. The errors are on your clipboard: go to the chat with Claude and press Command + V"
+	exit 1
+fi
 # In the full editor and not as a commandlet: the step for people and traffic needs it. A crash costs one start; finished pieces are kept.
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; DONE=Saved/BCImport/second_mac_done
 if [ ! -f "$DONE" ] || [ "${ASSETS:-}" = again ]; then

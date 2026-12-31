@@ -21,10 +21,10 @@ mkdir -p "$WORK" Saved/Logs
 if command -v caffeinate >/dev/null; then caffeinate -dims -w $$ & fi
 
 UE=""
-for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
+for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	if [ -z "$UE" ] && [ -n "$place" ] && [ -d "$place/Engine/Binaries" ]; then UE="$place"; fi
 done
-[ -n "$UE" ] || { echo "Unreal Engine 5.8 was not found. Set UE_ROOT to its folder." >&2; exit 1; }
+[ -n "$UE" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 1; }
 EDITOR="$UE/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; COMMAND="$UE/Engine/Binaries/Mac/UnrealEditor-Cmd"
 if [ "$(uname)" != Darwin ]; then EDITOR="$UE/Engine/Binaries/Linux/UnrealEditor"; COMMAND="$UE/Engine/Binaries/Linux/UnrealEditor-Cmd"; fi
 [ -x "$COMMAND" ] || COMMAND="$EDITOR"

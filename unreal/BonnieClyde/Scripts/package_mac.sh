@@ -8,7 +8,7 @@
 # How to open the app on another Mac: docs/unreal/packaging.md
 set -uo pipefail
 
-UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}"
+UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
 MAP=/Game/Generated/Slice/L_Grapevine
 # The whole map as well, once bc/world.py has said that it is ready. WORLD=0 leaves it out.

@@ -29,12 +29,12 @@ RULES=""
 case "$MAP" in *L_Sandbox*) [ -n "${BCSANDBOX:-}" ] || RULES="?game=/Script/BCOnline.BCOnlineGameMode" ;; esac
 [ "$PLAYERS" -ge 1 ] && [ "$PLAYERS" -le 6 ] || { echo "1 to 6 players" >&2; exit 2; }
 EDITOR=""
-for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.8" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
+for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
 		if [ -z "$EDITOR" ] && [ -n "$place" ] && [ -x "$place/Engine/Binaries/$binary" ]; then EDITOR="$place/Engine/Binaries/$binary"; fi
 	done
 done
-[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 was not found. Set UE_ROOT to its folder." >&2; exit 1; }
+[ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 1; }
 mkdir -p Saved/Logs
 CAST=(clyde bonnie buck blanche dillinger floyd)
 PIDS=()

@@ -8,7 +8,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 UNTIL="${UNTIL:-$(($(date +%s) + 270 * 60))}"; STEPS="${STEPS:-environment,vehicles,slice,ai}"
-export UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}"
+export UE_ROOT="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 mkdir -p Saved/Logs Saved/Package/Grapevine Saved/Package/Whole; NOTE="$PWD/Saved/Logs/by_time.txt"

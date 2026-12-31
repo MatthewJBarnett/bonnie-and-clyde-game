@@ -33,7 +33,7 @@ HOSTING, JOINED = 2, 4  # EBCOnlineState
 
 
 def find_editor():
-    places = [os.environ.get("UE_ROOT"), "/Users/Shared/Epic Games/UE_5.8", r"C:\Program Files\Epic Games\UE_5.8",
+    places = [os.environ.get("UE_ROOT"), "/Users/Shared/Epic Games/UE_5.8", "/Users/Shared/Epic Games/UE_5.9", r"C:\Program Files\Epic Games\UE_5.8",
               str(Path.home() / "UnrealEngine"), "/opt/UnrealEngine"]
     binaries = ["Win64/UnrealEditor.exe", "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor", "Linux/UnrealEditor"]
     for place in filter(None, places):

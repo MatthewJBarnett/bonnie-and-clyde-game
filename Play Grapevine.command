@@ -5,8 +5,10 @@ cd "$(dirname "$0")/unreal/BonnieClyde" || exit 1
 UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -x "$EDITOR" ] || { echo; echo "Unreal was not found: please install Unreal Engine 5.9 in the Epic Games Launcher, and then double-click this file again."; exit 1; }
-SCRIPTS='Scripts/(second_mac|by_time)\.sh'
-WORK="$SCRIPTS|build_mac\\.sh|build_(steps|world)\\.py|UnrealBuildTool|WorldPartitionBuilder|RunUAT|BuildCookRun"
+# Only bash that runs one of the two, see Update and Play.command, from where the functions that stop something are.
+SCRIPTS='^[^ ]*bash ([^-].*/)?Scripts/(second_mac|by_time)\.sh'
+IMPORT='UnrealEditor.*BonnieClyde\.uproject.*build_steps\.py'
+WORK="Scripts/(second_mac|by_time)\\.sh|build_mac\\.sh|build_(steps|world)\\.py|UnrealBuildTool|WorldPartitionBuilder|RunUAT|BuildCookRun"
 GAMES='UnrealEditor.*BonnieClyde\.uproject.* -game'
 # What the import is doing, in one line a minute, read from its log. The bar in Unreal counts steps and can stand still for half an hour.
 STEPS_ALL="sandbox materials import_art stage environment slice characters vehicles combat interaction ai life minigames audio ui brands world missions"
@@ -36,7 +38,31 @@ tell() {
 }
 # "People, Sounds (about 64 minutes)" from the lines of complete.sh.
 in_words() { echo "$1" | awk -F'|' '{a = a (NR > 1 ? ", " : "") $1; m += $2} END {print a (m ? " (about " m " minutes)" : "")}'; }
-stop_tree() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done; kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"; }
+# Not Unreal's store of finished shaders and its recorder, which serve every Unreal project of this Mac.
+stop_tree() {
+	local one
+	case "$(ps -ww -o command= -p "$1" 2>/dev/null | sed 's/ -.*//')" in *[Zz]en[Ss]erver*|*UnrealTraceServer*) return 0 ;; esac
+	for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done
+	kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"
+}
+# Is process $1 at work in this copy of the game, and not in another one?
+in_this_copy() {
+	local what; what="$(ps -ww -o command= -p "$1" 2>/dev/null)"
+	if [[ "$what" =~ ^/[^-]*/UnrealEditor(-Cmd)?\  ]]; then case "$what" in *"$PWD/"*BonnieClyde.uproject*|*"$(pwd -P)/"*BonnieClyde.uproject*) return 0 ;; *) return 1 ;; esac; fi
+	[[ "$what" =~ ^[^\ ]*bash\  ]] && [ "$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')" = "$(pwd -P)" ]
+}
+# The numbers of what matches $1 and belongs to this copy.
+mine() { local one; for one in $(pgrep -f "$1" 2>/dev/null); do ! in_this_copy "$one" || echo "$one"; done; }
+running() { [ -n "$(mine "$1")" ]; }
+# Number and birth of what stop_tree has asked to end, as far as it still runs. After a while a number can belong to somebody else.
+alive() { [ -z "$STOPPED" ] || ps -o pid= -o lstart= -p "$(echo $STOPPED | tr ' ' ',')" 2>/dev/null; }
+# Gives them 20 seconds to end by themselves.
+end_stopped() {
+	local was; was="$(alive)"
+	sleep "${PAUSE:-20}"
+	alive | while IFS= read -r one; do if echo "$was" | grep -qxF -- "$one"; then kill -9 ${one%%[!0-9 ]*} 2>/dev/null; fi; done
+	STOPPED=""
+}
 
 # One window and one game.
 mkdir -p Saved/Logs Saved/BCImport 2>/dev/null
@@ -47,10 +73,11 @@ if [ -f "$ME" ] && [ "$(cat "$ME")" != "$$" ] && kill -0 "$(cat "$ME")" 2>/dev/n
 	echo; echo "Another window of Play Grapevine is open already and starts the game as soon as it can. You can close this one."; exit 0
 fi
 echo $$ > "$ME"; trap 'rm -f "$ME" Saved/play_first' EXIT
-if pgrep -f "$GAMES" >/dev/null 2>&1; then
+if running "$GAMES"; then
 	echo; echo "The game is open already. If you see no game, press Return and I close it for you."
-	while pgrep -f "$GAMES" >/dev/null 2>&1; do
-		if read -r -t 5 answer; then pkill -f "$GAMES"; sleep "${PAUSE:-10}"; pkill -9 -f "$GAMES"; sleep 1; fi
+	STOPPED=""
+	while running "$GAMES"; do
+		if read -r -t 5 answer; then for one in $(mine "$GAMES"); do stop_tree "$one"; done; end_stopped; sleep 1; fi
 		[ -t 0 ] || sleep 5
 	done
 fi
@@ -75,8 +102,8 @@ while :; do
 				echo; echo "Grapevine is complete, but your Mac is still making the large map and the app, and the game would stutter beside that. Press Return to stop that and play now, or just wait."
 			fi
 			if read -r -t 10 answer; then
-				for one in $(pgrep -f "$SCRIPTS"); do stop_tree "$one"; done
-				sleep "${PAUSE:-20}"; for one in $STOPPED; do kill -9 "$one" 2>/dev/null; done
+				for one in $(mine "$SCRIPTS"); do stop_tree "$one"; done
+				end_stopped
 				# "Update and Play.command" goes on with it.
 				touch Saved/BCImport/map_stopped
 			fi
@@ -84,7 +111,7 @@ while :; do
 		else
 			[ "$SHOWN" = building ] || { SHOWN=building; echo; echo "Your Mac is still building the game. It starts by itself when everything is there; you can leave this window open.${LACK:+ Still missing: $(in_words "$LACK").}"; }
 			# The import is done and written down, but Unreal does not close by itself: seen before. Three minutes, then it is closed, so that the rest can go on.
-			if [ -n "$(find Saved/BCImport/result.txt -mmin +3 2>/dev/null)" ] && pgrep -f 'UnrealEditor.*build_steps.py' >/dev/null; then echo "The import is finished. Closing Unreal, which did not close by itself."; pkill -9 -f 'UnrealEditor.*build_steps.py'; fi
+			if [ -n "$(find Saved/BCImport/result.txt -mmin +3 2>/dev/null)" ] && running "$IMPORT"; then echo "The import is finished. Closing Unreal, which did not close by itself."; for one in $(mine "$IMPORT"); do kill -9 "$one" 2>/dev/null; done; fi
 			tell; sleep "${BEAT:-10}"
 		fi
 		continue

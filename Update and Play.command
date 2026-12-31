@@ -13,7 +13,7 @@ LINE=""
 say() { [ -z "$LINE" ] || echo; LINE=""; echo; echo "$*"; }
 # The last line of every run: what the person has to do.
 finish() { say "$1"; echo; exit "${2:-0}"; }
-busy() { pgrep -f "$BUILDERS" >/dev/null 2>&1; }
+busy() { running "$BUILDERS"; }
 # The game as it was before the update, complete and by itself. Play Grapevine.command starts it when the new one could not be made.
 OLD="$GAME/Saved/Old game"
 old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(engine)" ]; }
@@ -56,15 +56,19 @@ STOPPED=""
 # Not Unreal's store of finished shaders and its recorder, which serve every Unreal project of this Mac.
 stop_tree() {
 	local one
-	case "$(ps -o comm= -p "$1" 2>/dev/null)" in *[Zz]en[Ss]erver*|*UnrealTraceServer*) return 0 ;; esac
+	case "$(ps -ww -o command= -p "$1" 2>/dev/null | sed 's/ -.*//')" in *[Zz]en[Ss]erver*|*UnrealTraceServer*) return 0 ;; esac
 	for one in $(pgrep -P "$1" 2>/dev/null); do stop_tree "$one"; done
 	kill "$1" 2>/dev/null; STOPPED="$STOPPED $1"
 }
 # Is process $1 at work in this copy of the game, and not in another one?
 in_this_copy() {
-	case "$(ps -ww -o command= -p "$1" 2>/dev/null)" in *"$PWD/$GAME/BonnieClyde.uproject"*|*"$(pwd -P)/$GAME/BonnieClyde.uproject"*) return 0 ;; *UnrealEditor*) return 1 ;; esac
-	[ "$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')" = "$(pwd -P)/$GAME" ]
+	local what; what="$(ps -ww -o command= -p "$1" 2>/dev/null)"
+	if [[ "$what" =~ ^/[^-]*/UnrealEditor(-Cmd)?\  ]]; then case "$what" in *"$PWD/$GAME/"*BonnieClyde.uproject*|*"$(pwd -P)/$GAME/"*BonnieClyde.uproject*) return 0 ;; *) return 1 ;; esac; fi
+	[[ "$what" =~ ^[^\ ]*bash\  ]] && [ "$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')" = "$(pwd -P)/$GAME" ]
 }
+# The numbers of what matches $1 and belongs to this copy.
+mine() { local one; for one in $(pgrep -f "$1" 2>/dev/null); do ! in_this_copy "$one" || echo "$one"; done; }
+running() { [ -n "$(mine "$1")" ]; }
 # Number and birth of what stop_tree has asked to end, as far as it still runs. After a while a number can belong to somebody else.
 alive() { [ -z "$STOPPED" ] || ps -o pid= -o lstart= -p "$(echo $STOPPED | tr ' ' ',')" 2>/dev/null; }
 # Gives them 20 seconds to end by themselves.
@@ -83,9 +87,11 @@ IMPORT='UnrealEditor.*BonnieClyde\.uproject.*build_(steps|world)\.py'
 wait_or_close() {
 	local answer
 	while read -r -t 1 answer; do :; done
-	while pgrep -f "$1" >/dev/null 2>&1; do
+	local one
+	while running "$1"; do
 		if read -r -t 5 answer; then
-			pkill -f "$1" 2>/dev/null; sleep "${PAUSE:-20}"; pkill -9 -f "$1" 2>/dev/null; sleep 1
+			for one in $(mine "$1"); do stop_tree "$one"; done
+			end_stopped; sleep 1
 		fi
 		[ -t 0 ] || sleep 5
 	done
@@ -93,10 +99,10 @@ wait_or_close() {
 
 # What an update before the first released version has left running: it makes the old game, which nobody waits for any more. Only on the Mac of a player, whose copy is cut short.
 stop_old_work() {
-	local one ours=""
+	local one ours
 	[ -z "$(ref refs/play/taken)" ] && [ "$(git rev-parse --is-shallow-repository)" = true ] || return 0
-	for one in $(pgrep -f "$BUILDERS") $(pgrep -f "$IMPORT"); do ! in_this_copy "$one" || ours="$ours $one"; done
-	[ -n "$ours" ] || return 0
+	ours="$(mine "$BUILDERS") $(mine "$IMPORT")"
+	[ "$ours" != " " ] || return 0
 	say "Your Mac is still working on the old version. I stop that, because the new one replaces it."
 	for one in $ours; do stop_tree "$one"; done
 	end_stopped; sleep 1
@@ -118,7 +124,7 @@ wait_for_others() {
 				say "Your Mac is still making the large map and the app; press Return to interrupt that for the update (it goes on afterwards), or just wait."; said=map
 			fi
 			if read -r -t 10 answer; then
-				for one in $(pgrep -f "$BUILDERS"); do stop_tree "$one"; done
+				for one in $(mine "$BUILDERS"); do stop_tree "$one"; done
 				# An Unreal without a window that does not end by itself: nobody could close it by hand.
 				RESUME=1; end_stopped
 				break
@@ -131,10 +137,10 @@ wait_for_others() {
 		tell
 	done
 	# An import whose window in Terminal was closed goes on by itself, or hangs after its work. When its log has not grown for ten minutes of being awake, the person is asked; nothing is closed without a Return.
-	if pgrep -f "$IMPORT" >/dev/null 2>&1; then
+	if running "$IMPORT"; then
 		say "Unreal is still importing from last time, so I wait until that is done and then go on by myself."
 		size=-1
-		while pgrep -f "$IMPORT" >/dev/null 2>&1; do
+		while running "$IMPORT"; do
 			now="$(cat "$GAME"/Saved/Logs/bc_assets.log "$GAME"/Saved/Logs/by_time_*.log 2>/dev/null | wc -c)"
 			if [ "$now" = "$size" ]; then still=$((still + 1)); else still=0; size="$now"; fi
 			if [ "$still" -ge 60 ]; then
@@ -144,12 +150,12 @@ wait_for_others() {
 			tell; sleep "${BEAT:-10}"
 		done
 	fi
-	if pgrep -f "$OURS" >/dev/null 2>&1; then
+	if running "$OURS"; then
 		say "The game or Unreal is open: please close it, then I go on by myself. If you see no such window, press Return and I close it for you (what is not saved in Unreal is lost)."
 		wait_or_close "$OURS"
 	fi
 	# Windows of Play Grapevine that still wait for the last import would start a second game later.
-	pkill -f 'Play Grapevine\.command' 2>/dev/null
+	for one in $(mine '^[^ ]*bash ([^-].*)?Play Grapevine\.command'); do kill "$one" 2>/dev/null; done
 	return 0
 }
 

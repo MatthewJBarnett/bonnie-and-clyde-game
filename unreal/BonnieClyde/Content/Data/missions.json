@@ -22235,7 +22235,7 @@
       "model": "ford_police",
       "at": {
        "loc": "dallas_speakeasy",
-       "dx": -42,
+       "dx": -64,
        "dz": -14,
        "snap": "road"
       },
@@ -23650,17 +23650,19 @@
        "at": {
         "loc": "radio_mast",
         "dx": 0,
-        "dz": 0
+        "dz": 0,
+        "side": "in"
        },
        "from": [
-        4,
+        4.9,
         1.7,
-        4
+        2.8
        ],
        "look": {
         "loc": "radio_mast",
         "dx": -2,
-        "dz": 0
+        "dz": 0,
+        "side": "in"
        },
        "fov": 36,
        "move": [
@@ -26851,8 +26853,8 @@
        ],
        "look": {
         "loc": "kilgore_field",
-        "dx": -10,
-        "dz": -8
+        "dx": 14,
+        "dz": 14
        },
        "fov": 48,
        "move": [
@@ -32579,7 +32581,8 @@
        "at": {
         "loc": "boise_store",
         "dx": 0,
-        "dz": 0
+        "dz": 0,
+        "side": "in"
        },
        "from": [
         3,
@@ -32589,7 +32592,8 @@
        "look": {
         "loc": "boise_store",
         "dx": 0,
-        "dz": -1
+        "dz": -1,
+        "side": "in"
        },
        "fov": 42
       },
@@ -43625,12 +43629,12 @@
       "name": "Raymond Hamilton",
       "at": {
        "x": 288,
-       "z": 828,
+       "z": 832,
        "ref": [
         "in",
         "dallas_theatre",
         0,
-        3
+        7
        ],
        "indoor": true
       },
@@ -138335,14 +138339,14 @@
       "type": "ped",
       "preset": "woman_town",
       "at": {
-       "x": 285,
-       "z": 827,
+       "x": 286,
+       "z": 831,
        "indoor": true,
        "ref": [
         "in",
         "dallas_theatre",
-        3,
-        2
+        2,
+        6
        ]
       },
       "behavior": "sit",
@@ -138354,14 +138358,14 @@
       "type": "ped",
       "preset": "man_town",
       "at": {
-       "x": 284,
-       "z": 827,
+       "x": 285,
+       "z": 831,
        "indoor": true,
        "ref": [
         "in",
         "dallas_theatre",
-        4,
-        2
+        3,
+        6
        ]
       },
       "behavior": "sit",
@@ -140492,7 +140496,7 @@
          0,
          -1
         ],
-        "dy": -3
+        "dy": 1
        },
        "fov": 42,
        "move": [
@@ -141282,6 +141286,10 @@
       "heading": 1.743,
       "locked": false
      }
+    ],
+    "remove": [
+     "law_car",
+     "law_car2"
     ]
    },
    {

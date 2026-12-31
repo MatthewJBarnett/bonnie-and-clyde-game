@@ -1,5 +1,5 @@
 # First compile: likely errors and their corrections
-For whoever answers a compile error of `next`. Written on 31 December 2026 by reading, without the engine. `4157f017` compiled with 5.9 and Xcode 27.3, `d85c45a` with 5.8.2; everything since has not. The places below are the ones we are least sure of, the least sure first. Causes outside of our code (Xcode, templates, SDK) are in `unreal-5.9.md`, "If the build stops".
+For whoever answers a compile error of `next`. Written on 31 December 2026 by reading, without the engine. **`4d214302` compiled at the first try, 0 errors, editor and game, 5.8.2.** `4157f017` compiled with 5.9 and Xcode 27.3, `d85c45a` with 5.8.2; what is newer than `4d214302` has not. The places below are the ones we are least sure of, the least sure first. Causes outside of our code (Xcode, templates, SDK) are in `unreal-5.9.md`, "If the build stops".
 
 **How to answer**
 1. Take the **first** error only. Most of what follows it comes from it.

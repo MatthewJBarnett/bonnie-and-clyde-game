@@ -189,6 +189,20 @@ Now (`BCTitleShot.cpp`, numbers in `Content/Data/Look/title.json`, off with `bc.
 **Cost:** less than play: a lens of 44 degrees sees half as many houses as the game's 82. The player's body waits unseen behind the camera. It runs only alone and only on this computer; the world behind the title is thrown away when a game begins.
 **Look at first:** does the door open towards the person; does the car keep its lane; is the south side really lit, or do trees shade it.
 
+## The first pictures of the app
+`app1_street_noon.jpg`, `app1_street_sunset.jpg`, `app1_bank_inside.jpg`, 31 December, code of `main` (d38ad1e5), High. All changes below are on `next`; **nothing of them is compiled or seen**.
+
+**Noon, measured** (light on the screen, 1 = white): road in the sun 0.26, white front in grazing sun 0.12, brick in shade 0.008, pavement in shade 0.042, sky 0.15 to 0.18, cloud 0.23, its underside 0.05; half of all points below 107 of 255, 18% below 25, none above 212. The sun is not covered: shadows are sharp.
+1. *Exposure.* The meter lay flat on the road, which gets 114,000 lux at noon in May; a wall gets 27,000 on average, because the sun stands at 79 degrees. Now halfway between the two: one stop brighter at 79 degrees, 0.8 at 60, 0.5 at 45, nothing at sunset, less on snow. `bc.Noon 0` compares. Shadow contrast of local exposure 0.85 to 0.75.
+2. *Clouds.* Undersides had a third of the light of the sky beside them. More light survives inside (`M_Clouds`: contribution 0.72, occlusion 0.26) and less is hidden at the base.
+3. *Not explained:* shade has the same colour as sunlight (red to blue 2.0 in both), and the sky is only 1.5 times as blue as red where our calculation says 3. Please send `BC.Look` views at noon with `ShowFlag.Fog 0`, then with `r.VolumetricCloud 0`, before anybody turns a colour.
+
+**Street.** Ruts and stones were in the material and not to be seen. Likely cause: the engine loads pictures by the texture coordinates of the mesh, and the ground keeps metres from the road there, so it got the smallest pictures. 35 ground surfaces now stay loaded (`keep_whole` in `bc/import_art.py`, 2048 points, about 530 MB). Test on the old build: `r.Streaming.FullyLoadUsedTextures 1`; if stones appear, that was it. Ruts 2.5 times as plain, a dark strip between the wheels. Dung, oil, damp, stones: `gutters()`.
+**Pavement.** It was paint on a ditch: the land lies 20 cm under the street and 8 cm over it at the houses. `walks()` in `bc/slice.py` lays 146 real pavements with kerbs, 14.5 cm over the street, open where streets cross. Checked in Blender. New to test: walking up the kerb, doors, parked cars, paths of people.
+**Shop windows.** Dark glass at noon is right; what is missing is goods in the daylight behind it. Every pane of shops that sell something now has a stack (`windows()` in `tools/worldgen/brands.py`). Signs over shops are in shade: one stop brighter now.
+**People.** *Request, crowd (`BCCrowdSubsystem.cpp`):* 60 people a kilometre and 80% out at noon should put about fifteen into this picture; there is one. So not the number but something else is wrong. Send the log line "Crowd: ... residents" and what share is walking.
+**Bank.** The panelling wore the picture of the oak floor, with the bald patches of shoes: now beadboard (`T_beadboard`) with a rail. Marble with joints, slabs that differ, dull where people walk (`T_marblefloor`), both from `assets-src/buildings/room_tex.py`. Pictures, calendar, map, a bench and spittoons for the long wall; about 40 printed notices follow. Pale clerk: contributor 2 and the skin agent; look again after the change of exposure.
+
 ## Twelve views after every build
 `BC.Look <round> twelve_ quit` on the whole map (Grapevine alone knows only number 4). About five minutes. Send the folder `shots/look/<round>`; its `look.json` holds the frame times. `views.json` says for each what a photograph of the place would show; score with the table under "Scores", the lowest number counts. Cameras never move again.
 

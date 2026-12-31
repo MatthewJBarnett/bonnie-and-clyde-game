@@ -5,22 +5,21 @@ Words and sound decide together: the words from the three lists in assets-src/au
 always against the usual way of the same speaker. Street lines have their mood from the voice sheet. OWN wins over all."""
 import collections, json, os, random, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); REC = os.path.join(ROOT, 'assets-src', 'audio', 'recordings')
-# brow_up lifts the whole brow and most the outer end: alone it looks haughty. Only frown lifts the inner ends (figure.py, MORPHS), so grief and fear need it.
 # What hands and body do while somebody speaks (BCTalk.cpp). clip; how often in each mood; stress from, to; seconds; hold: goes on with the line; head: also close to a door; cue: comes when the words ask for it
 GESTURES = [
-    dict(clip='say_open', calm=3, tense=1, sad=.8, amused=2, afraid=.8, angry=.6, seconds=1.7),
-    dict(clip='say_left', calm=2.2, tense=1, sad=1, amused=1.6, afraid=.8, angry=.5, seconds=1.9),
-    dict(clip='say_both', calm=.8, tense=1.6, angry=1.6, amused=1.4, afraid=2, stress=[4, 9], seconds=2.0),
-    dict(clip='say_down', tense=2, angry=3, calm=.5, stress=[4, 9], seconds=1.6),
-    dict(clip='point', angry=1.4, tense=.3, stress=[6, 9], seconds=1.8, cue='p'),
-    dict(clip='shrug', calm=.4, sad=.7, amused=.6, stress=[0, 6], seconds=1.8, cue='s'),
-    dict(clip='say_near', tense=1.4, angry=.8, calm=.3, seconds=2.4, cue='l'),
+    dict(clip='say_open', wry=1.6, wary=.6, calm=3, tense=1, sad=.8, amused=2, afraid=.8, angry=.6, seconds=1.7),
+    dict(clip='say_left', wry=1.6, wary=.6, calm=2.2, tense=1, sad=1, amused=1.6, afraid=.8, angry=.5, seconds=1.9),
+    dict(clip='say_both', wary=.4, calm=.8, tense=1.6, angry=1.6, amused=1.4, afraid=2, stress=[4, 9], seconds=2.0),
+    dict(clip='say_down', wary=.8, tense=2, angry=3, calm=.5, stress=[4, 9], seconds=1.6),
+    dict(clip='point', wary=.6, angry=1.4, tense=.3, stress=[6, 9], seconds=1.8, cue='p'),
+    dict(clip='shrug', wry=1.4, wary=.4, calm=.4, sad=.7, amused=.6, stress=[0, 6], seconds=1.8, cue='s'),
+    dict(clip='say_near', wary=1.2, tense=1.4, angry=.8, calm=.3, seconds=2.4, cue='l'),
     dict(clip='say_away', sad=2, afraid=.5, angry=.4, stress=[0, 5], seconds=3.0, cue='a'),
-    dict(clip='idle_2', calm=1, amused=1.2, angry=.6, tense=.4, stress=[0, 6], hold=1),
-    dict(clip='idle_3', calm=.8, tense=1.1, angry=1, stress=[0, 6], hold=1),
+    dict(clip='idle_2', wry=1.6, wary=.6, calm=1, amused=1.2, angry=.6, tense=.4, stress=[0, 6], hold=1),
+    dict(clip='idle_3', wry=1, wary=2.2, calm=.8, tense=1.1, angry=1, stress=[0, 6], hold=1),
     dict(clip='laugh', amused=.9, stress=[5, 9], seconds=2.3),
-    dict(clip='nod', calm=.7, amused=.5, sad=.5, seconds=1.4, head=1, cue='y'),
-    dict(clip='refuse', angry=.7, sad=.6, afraid=.6, seconds=1.8, head=1, cue='n'),
+    dict(clip='nod', wry=.4, calm=.7, amused=.5, sad=.5, seconds=1.4, head=1, cue='y'),
+    dict(clip='refuse', wary=.4, angry=.7, sad=.6, afraid=.6, seconds=1.8, head=1, cue='n'),
 ]
 CUES = (
     ('l', r"(\((whispers|quietly)|between (us|you and me)|don't tell|nobody (must|else) know|listen,|keep your voice)"),
@@ -30,18 +29,27 @@ CUES = (
     ('y', r"^(yes|all right|of course|sure\b|right\b|good[.,]|i know\b|i will\b|thank you|you're right|then )"),
 )
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(ROOT, 'unreal', 'BonnieClyde', 'Content', 'Data')
+# brow_sad lifts the inner ends of the brows, lids_narrow the lower lids, mouth_corner_l and _r one corner each. Only the ten have these four; for everybody else, and for the ten
+# with their older files, BCMood.cpp puts frown, blink and smile in their place. brow_up lifts the outer end most: alone it looks haughty.
 FACES = {
     'calm': {},
-    'tense': dict(brow_down=.42, frown=.16, blink=.07, nod=-2),
-    'angry': dict(brow_down=.9, frown=.45, eyes_wide=.12, lips_wide=.16, nod=-5),
-    'afraid': dict(brow_up=.4, frown=.35, eyes_wide=.75, lips_wide=.2, jaw_open=.1, nod=3, tilt=-2),
-    'sad': dict(frown=.85, brow_up=.1, blink=.22, nod=-8, tilt=4),
-    'amused': dict(smile=.72, blink=.16, brow_up=.16, nod=3, tilt=3),
-    'hurt': dict(brow_down=.8, blink=.5, lips_wide=.6, jaw_open=.2, nod=-4, tilt=4),
+    'tense': dict(brow_down=.42, frown=.16, lids_narrow=.25, nod=-2),
+    'angry': dict(brow_down=.9, frown=.45, lids_narrow=.3, lips_wide=.16, nod=-5),
+    'afraid': dict(brow_sad=.75, brow_up=.35, frown=.08, eyes_wide=.75, lips_wide=.2, jaw_open=.1, nod=3, tilt=-2),
+    'sad': dict(brow_sad=.9, frown=.5, brow_up=.05, blink=.2, nod=-8, tilt=4),
+    'amused': dict(smile=.72, lids_narrow=.5, brow_up=.12, nod=3, tilt=3),
+    'hurt': dict(brow_down=.7, brow_sad=.25, lids_narrow=.6, blink=.3, lips_wide=.6, jaw_open=.2, nod=-4, tilt=4),
+    'wry': dict(mouth_corner_l=.8, lids_narrow=.3, brow_up=.12, nod=2, tilt=4),
+    'wary': dict(lids_narrow=.65, brow_down=.3, frown=.12, nod=-3, tilt=-3),
 }
+# Who smiles with one corner of the mouth, and with which: every quiet joke of theirs, and those they hear
+WRY = dict(clyde='l', nelson='r', dillinger='r')
+# distrust, when it is not shouted
+DISTRUST = r"(who are you\b|who sent you|do i know you|how do (you|i) know|i don't (believe|trust)|you expect me|are you (sure|from the (police|bank)|with the police|telling)|what do you want|why (should|would) (i|we|you)|why are you (asking|here|telling)|what are you (doing|looking)|i know a false|is that true|too good to be true|you're lying|did you tell|how much do you want|what's in (it|that|there))"
 STREET = {'afraid': 'afraid|screamed, running|whispered, crying|shaken|alarmed', 'tense': 'coughing, hurried|shivering|low, careful|firm|surprised', 'angry': 'annoyed|shocked, shouted|shouted', 'sad': 'ashamed, low'}
 # the first that fits. Rather calm than wrong: only what is said about oneself, now
 WORDS = (
+    ('afraid', r"\b(my (hands?|knees|legs) (are|is|won't|still)[^.]*shak\w*|(i'm|you're) (still )?(shaking|trembling)|my heart is|i can't breathe)"),
     ('sad', r"(i'm (so |very )?sorry (about|for your)|i('ll)? miss (him|her|you|buck|my)|(he|she|buck|a man|they)('s|'re| is| are) (both )?dead\b|^goodbye, (bonnie|clyde|mama|buck|son)|i'm ashamed|can hardly walk|never see (him|her|you|them) again|i lost (my \w+|everything)|i have nothing left)"),
     ('afraid', r"(don't (shoot|hit|hurt|kill) |don't shoot!|help me!|help!|they're coming|they'll (kill|shoot|hang) (me|us|him)|he'll (kill|shoot) (me|us)|god help|frightens? me|i'm (scared|afraid of|frightened)|(hear|heard) the dogs|we're alive!|too fast!|please let me go|can't get out|(we're|i'm) trapped|have mercy|don't want to die|don't leave me)"),
     ('angry', r"(how dare|you're a liar|you lied|that's a lie|get out!|get out of it!|you('re a)? thief|stole my|that's (my|our) money|you cheat|shut up|damn|leave (him|her|us|me|them|my \w+) alone!|coward|i'll (kill|shoot) you|like to shoot you|traitor|fraud!|be quiet!|you'll never hold)"),
@@ -67,13 +75,17 @@ def key(text):
     return '%08x' % h
 # words that say something only when the voice says it too
 HINTS = dict(
-    sad=r"\b(sorry|died|dead\b|killed|buried|funeral|widow|miss(ed)? |alone|lost |used to|never came|wish |mother|mama|home\b|goodbye|hurts?\b|tired|can't remember|too late|ashamed|son\b|brother|years ago|old man|cry)",
+    sad=r"\b(sorry|died|dead\b|killed|buried|funeral|widow|miss(ed)? |alone|lost |used to|never came|wish |mother|mama|home\b|goodbye|hurts?\b|tired|can't remember|too late|ashamed|son\b|brother|years ago|old man|cry|my fault|shouldn't have|i'll never (have|see))",
     afraid=r"\b(please|help|can't|don't let|bleeding|shot\b|dogs|find us|they'll (kill|shoot|find|hang)|hide|kill|die\b|dark|fire|hurt|god\b|gone\b|he knows|look out)",
-    angry=r"\b(liar?s?\b|lied|cheat|stole|steal|thie(f|ves)|my (money|car|store|hat|name|bank|farm|husband|wife)|your fault|you (never|always|told|said|promised|sold|took|moved|asked|killed|shot|left)|get out|get off|get away|stop|leave|no!|don't you|enough|nobody (tells|asked)|arrest|owe|pay me|shame)",
-    amused=r"\b(thank|good\b|wonderful|beautiful|love|happy|glad|pretty|dance|music|song|birthday|married|we did it|won\b|prize|pie\b|sing|famous|free\b|rich|alive|lucky|fun|show|circus|elephant|lion|soap|balloon|pig|chicken|fish|cigar|hat\b)",
+    angry=r"\b(liar?s?\b|lied|cheat|stole|steal|thie(f|ves)|my (money|car|store|hat|name|bank|farm|dog)|your fault|you (never|always|told|said|promised|sold|took|moved|asked|killed|shot|left)|get out of my|get off my|don't you|that's enough|nobody (tells|asked)|arrest|owe|pay me|shame)",
+    amused=r"\b(thank|good\b|wonderful|beautiful|love|happy|glad|pretty|dance|music|song|birthday|married|we did it|won\b|prize|pie\b|sing|famous|free\b|rich|cook|supper|beans|cake|alive|lucky|fun|show|circus|elephant|lion|soap|balloon|pig|chicken|fish|cigar|hat\b)",
 )
+# a report: somebody reads out or tells what happened to others. The words are terrible, the face of the one who reads is not
+def report(low): return len(low) > 60 and not re.search(r"\b(i|i'm|i'll|i've|me|my|we|we're|us|our|you|you're|your)\b", low)
 def words_of(text):
-    low = text.lower(); found = next((m for m, words in WORDS if re.search(words, low)), 'calm')
+    low = text.lower();
+    if report(low) and '!' not in low: return 'calm'
+    found = next((m for m, words in WORDS if re.search(words, low)), 'calm')
     # who talks long and quietly, or tells what somebody else said, is calm
     return 'calm' if '!' not in text and len(text) > (110 if found == 'sad' else 70) or ' told this newspaper' in low else found
 def sounds(texts):
@@ -90,10 +102,11 @@ def sounds(texts):
     return {k: mean(v) for k, v in out.items()}
 def mood(text, sound=None):
     """(mood, stress 0 to 9)"""
-    own = next((m for start, m in OWN.items() if text.startswith(start)), None); found = words_of(text); low = text.lower(); hint = lambda m: re.search(HINTS[m], low)
+    own = next((m for start, m in OWN.items() if text.startswith(start)), None); found = words_of(text); low = text.lower(); near = re.search(r"\b(i|i'm|i'll|i've|me|my|we|we're|we'll|us|our|you|you're|you'll|your)\b", low); hint = lambda m: re.search(HINTS[m], low) and (m == 'amused' or near)
     if sound is None: return own or found, 6 if '!' in text else 4
     up, down, breath, rough = sound; stress = max(0, min(9, round(4 + 2.4 * up - (.8 * down if down > 0 else 0))))
     if own: return own, stress
+    if report(low) and '!' not in low: return 'calm', stress
     if up > .85:  # raised
         if found in ('angry', 'afraid', 'amused'): return found, stress
         if found == 'sad': return 'afraid', stress
@@ -114,6 +127,10 @@ def mood(text, sound=None):
     if breath > 1.1: return 'tense', stress  # half whispered
     if down < -.55 and up > -.4 and hint('amused') and '?' not in text: return 'amused', stress  # quick and lively
     return 'calm', stress
+def feeling(text, sound):
+    m, stress = mood(text, sound)
+    own = any(text.startswith(start) for start in OWN)
+    return ('wary' if m in ('calm', 'tense') and not own and stress < 7 and len(text) < 110 and re.search(DISTRUST, text.lower()) else m), stress
 def cue(text, mood, sound):
     low = text.lower(); found = next((c for c, words in CUES if re.search(words, low)), '.')
     if found == '.' and sound and sound[2] > 1.2: return 'l'
@@ -125,7 +142,7 @@ def lines():
             for l in mission['lines']: texts[key(l['text'])] = l['text']
     for l in json.load(open(os.path.join(REC, 'street_lines.json')))['lines']: texts[key(l['text'])] = l['text']; sheet[key(l['text'])] = street.get(l['mood'], 'calm')
     heard = sounds(texts); out = {}
-    for k, t in texts.items(): m, stress = mood(t, heard.get(k)); out[k] = (sheet[k] if sheet.get(k, 'calm') != 'calm' or k in sheet and stress < 6 else m, stress, t)
+    for k, t in texts.items(): m, stress = feeling(t, heard.get(k)); out[k] = (sheet[k] if sheet.get(k, 'calm') != 'calm' or k in sheet and stress < 6 else m, stress, t)
     return out, heard
 if __name__ == '__main__':
     L, heard = lines()
@@ -136,5 +153,5 @@ if __name__ == '__main__':
     if unused: print('no such line any more:', unused)
     by = {m: ' '.join(sorted(k + str(q) + cue(L[k][2], v, heard.get(k)) for k, (v, q, _) in L.items() if v == m and (m != 'calm' or q not in (3, 4, 5) or cue(L[k][2], v, heard.get(k)) != '.'))) for m in FACES}
     path = os.path.join(DATA, 'faces.json')
-    with open(path, 'w', newline='\n') as f: json.dump(dict(note='written by assets-src/people/moods.py', faces=FACES, gestures=GESTURES, lines=by), f, indent=1); f.write('\n')
+    with open(path, 'w', newline='\n') as f: json.dump(dict(note='written by assets-src/people/moods.py', faces=FACES, wry=WRY, gestures=GESTURES, lines=by), f, indent=1); f.write('\n')
     n = len(heard); print({m: sum(v == m for v, _, _ in L.values()) for m in FACES}, 'of the recorded:', {m: '%d%%' % round(100 * sum(L[k][0] == m for k in heard) / n) for m in FACES}, os.path.getsize(path) // 1024, 'KB')

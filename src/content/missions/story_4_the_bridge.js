@@ -15,7 +15,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
   cut('10 June 1933',[
    shot('red_river_bridge',[-26,7,30],'red_river_bridge',3,`bonnie: Clyde, stop! The bridge is gone!`,{to:[4,0,4]}),
    shot('@bridge_ford',[-6,2,-9],'@bridge_ford',2.6,'',{near:'red_river_bridge',to:[2,-1,3]}),
-   shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:-3})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
+   shot('red_river_bridge',[12,1.2,14],'red_river_bridge',4,'',{to:[0,4,8],lookUp:1})],{flash:'crash',music:null,teleport:'red_river_bridge',place:[act('bonnie',F('red_river_bridge',2,16),null,'die_back')]}),
   st('wait',{seconds:5,objective:'You are hurt. Wait until you can stand',music:'sorrow',say:`wd_jones: Clyde! Bonnie is still in the car! She can't get out!`}),
   use('@wreck','Lift the door off Bonnie','The battery has broken, and its acid is burning Bonnie\'s leg. Pull her out',{failMessage:'The car has caught fire.',hold:5,timeLimit:60,spawn:[car('wreck','ford_v8_b400',F('red_river_bridge',4,18),1.1,{locked:true}),ped('pritch','farmer',F('red_river_bridge',-9,26),{name:'Tom Hollister',essential:true}),ped('pritch_son','farmer',F('red_river_bridge',-11,27),{name:'His son-in-law',essential:true})],say:`bonnie: Clyde, it's burning my leg! Please help me! Get me out!
    clyde: I can't lift it alone! W.D., pull with me!
@@ -42,7 +42,7 @@ mission(C,'st_19_wellington','The Bridge That Wasn\'t There','10 June 1933','st_
     clyde: One of us shot at the tires of your truck, so that nobody could follow us. It was dark, and we didn't see her.
     mrs_pritch: We took you in and bandaged that girl's leg, and now you've done this to us.
     clyde: You were good to us, ma'am. I'm sorry.`,{near:'pritchard_farm',fov:36})],{flash:'gunshot',music:'sorrow',spawn:[parked('farm_truck','truck_flatbed','pritchard_farm',-10,{locked:true}),ped('pritch_daughter','woman_town',F('pritchard_farm',-4,6),{name:'The Hollisters\' daughter',essential:true})],place:[act('pritch_daughter',F('pritchard_farm',-4,6),null,'cower'),act('mrs_pritch',F('pritchard_farm',-3,5),'pritch_daughter'),act('wd_jones',F('pritchard_farm',3,10),'clyde'),act('clyde',F('pritchard_farm',0,9),'mrs_pritch')]}),
-  st('steal',{vehicle:'their_car',objective:'Put Bonnie in the back of the police car, between the two policemen',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})]}),
+  st('steal',{vehicle:'their_car',objective:'Put Bonnie in the back of the police car, between the two policemen',spawn:[parked('their_car','ford_police','pritchard_farm',22,{locked:false})],remove:['law_car','law_car2']}),
   go(R('enid_armory',-60),'Drive north to Buck. Drive gently, because every bump hurts Bonnie',{inVehicle:true,checkpoint:true,failIf:[{fragile:'their_car',label:'Pain'},{vehicleDestroyed:'their_car'}],failMessage:'Bonnie cannot bear such a drive.',music:'tension',say:`sheriff_cory: She has a high fever, Barrow. She needs a hospital.
    clyde: I know that, Sheriff. But if I take her to a hospital, they'll arrest her and put her in the electric chair.
    bonnie: You're holding my head very gently, Sheriff. Thank you.

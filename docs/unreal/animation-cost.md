@@ -28,6 +28,22 @@ From what is missed least to what is missed most. `bc.AI.LifeParts` is a sum of 
 
 Lines 1 and 6 are already in the levels of quality (`performance.md`, section 14). If line 2, 3 or 4 saves more than 0.5 ms with 30 people, tell the animation engineer: then the part itself is too expensive.
 
+## What one townsperson costs, and what is saved
+Reckoned from the code, **not measured**; game thread, on top of the character itself (movement, mesh, brain). In Insights: `BCNPC_Life`, inside it `BCNPC_Face` and `BCNPC_Feet`.
+
+| Work | under 8 m | 8 to 14 m | to 25 m | farther | Before |
+|---|---|---|---|---|---|
+| Face: mood, lids, lips, 9 shapes | speaking or blinking every frame, else every second at 60 | about every second to third | none | none | every frame to 14 m |
+| Rays to the ground, standing | about 1 a second | the same | the same | none | 17 a second |
+| Rays to the ground, walking | 17 a second | 17, beyond 12 m 8 | 8 | none | 17 a second |
+| Is a gun pointed at me | 3 times a second against those who aim | the same | none | none | 3 times a second against everybody |
+| Gestures | one ray a gesture, only while somebody speaks | the same | the same | none | |
+| Looks, bent backs, breathing, props | every frame: small sums | the same | the same | sums only | the same |
+
+Twenty people standing on Main Street: about 25 rays a second instead of 330, and the list of all people is gone through ten times a second instead of 57. By my reckoning all this together is some hundredths to two tenths of a millisecond for twenty: the 4 to 9 ms outdoors are elsewhere (movement, meshes, waiting for poses, shadows). `bc.AI.Life 0` proves or disproves it in a minute.
+
+One switch each, 1 on, 0 off as before: `bc.AI.SaveFaces`, `bc.AI.SaveFeet`, `bc.AI.SaveAims`. If a mouth stutters at 10 m, `bc.AI.SaveFaces 0`; if a foot hangs over a kerb, `bc.AI.SaveFeet 0`: tell the animation engineer which.
+
 ## Players and partners
 At most six and the partner, with the full graph within 40 m, less to 120 m. No switch: seven bodies. If one costs more than 0.15 ms on the game thread in `stat anim`, look at `TraceFeet` first (two complex rays in every frame).
 

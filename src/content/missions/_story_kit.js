@@ -128,7 +128,9 @@ const farOff=p=>{const [k,id,r,o]=p.ref,h=HOUSES[id];if(!h||k==='way'||(Math.abs
 const allFar=o=>{if(Array.isArray(o))o.forEach(allFar);else if(o&&typeof o==='object'){if(Array.isArray(o.ref)&&o.x!=null)farOff(o);for(const k in o)allFar(o[k])}};
 // Cameras that would look at a wall hang elsewhere (_cameras.js). The author's place has to be the one that was replaced: whoever moves a camera by hand is not overruled.
 const hang=m=>{const T=CAMERAS[m.id];if(T)m.stages.forEach((s,i)=>s.shots?.forEach((c,n)=>{const f=c.cam?.from,q=f&&T.find(([a,,at])=>at[1]===n&&a.every((v,k)=>Math.abs(v-f[k])<.06)&&Math.abs(at[0]-i)<=6);if(q)c.cam.from=q[1]}))};
-export const onGround=m=>{hang(m);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
+// A camera and what it films a step from the middle of the same house: both inside.
+const inThere=c=>{const a=c.cam?.at,b=c.cam?.look;if(!a?.loc||a.loc!==b?.loc)return;const x=grounded(a),y=grounded(b);if((x!==a||y!==b)&&[a,b].every(p=>Math.hypot(p.dx||0,p.dz||0)<=7.2)){c.cam.at={...a,side:'in'};c.cam.look={...b,side:'in'}}};
+export const onGround=m=>{hang(m);for(const s of m.stages)s.shots?.forEach(inThere);allFar(m.spawn);allFar(m.stages);allFar(m.setup);const fix=o=>{if(o?.at&&typeof o.at==='object'&&o.type!=='vehicle'&&!o.inVehicle)o.at=grounded(o.at)};
  for(const q of m.spawn||[])fix(q);for(const s of m.stages){fix(s);for(const k of['spawn','place','steps'])for(const q of s[k]||[])fix(q);for(const j of s.friends||[])for(const q of j.steps)fix(q);
   for(const k of['path','checkpoints'])if(s[k])s[k]=s[k].map(p=>p&&typeof p==='object'&&[p.layer,p.level].some(w=>BELOW.has(w))?grounded(p):p)}return m};
 // Side missions with friends: _two.js.

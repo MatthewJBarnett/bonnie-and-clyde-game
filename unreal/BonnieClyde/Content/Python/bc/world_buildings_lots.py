@@ -258,6 +258,7 @@ SITES = {
     'kilgore_camp_04': ('tent_camp', 1042, 810, 270, 14.0, 13.0, 'kilgore'),
     # One sight each for the long empty stretches of road (SIGHTS in world_buildings_design.py), clear of every place of the missions.
     'road_melon_stand': ('melon_stand', -1081, 370, 178, 17.0, 15.0, None),
+    'road_camp_meeting': ('camp_meeting', -1261, 248, 342, 19.0, 15.0, None),
     'road_farm_sale': ('farm_sale', -903, 108, 336, 18.0, 16.0, None),
     'road_burnt_farm': ('burnt_farm', -923, 1913, 270, 16.0, 14.0, None),
     'road_loading_pens': ('loading_pens', -880, 1607, 135, 26.0, 19.0, None),

@@ -531,8 +531,23 @@ def surface_textures(name):
     return out
 
 
+def keep_whole(textures):
+    """The engine loads as much of a picture as the texture coordinates of the mesh ask for. The ground lays its pictures on by place and keeps other numbers in those coordinates
+    (bc/slice.py: metres from the middle of the road), so it got the smallest ones: a street without a single stone. These stay in memory, at a millimetre a point."""
+    for t in textures.values():
+        try:
+            if t and not t.get_editor_property('never_stream'):
+                t.set_editor_property('max_texture_size', 2048)
+                t.set_editor_property('never_stream', True)
+                keep.later(t)
+        except Exception as e:
+            unreal.log_warning('ground pictures: %s' % e)
+
+
 def build_surface(name, d):
     t = surface_textures(name)
+    if name in ground_names():
+        keep_whole({k: v for k, v in t.items() if k != 'Height'})
     t.pop('Height', None)
     decal = d.get('kind') == 'decal' or name.startswith('decal')
     if not decal:

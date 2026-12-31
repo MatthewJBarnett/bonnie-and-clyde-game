@@ -1171,6 +1171,8 @@ int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident, bool bMake)
 			Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Component->SetSkinnedAssetAndUpdate(Mesh);
 			Component->SetTransformProvider(Bank);
+			// These people are never close. In a shop window they are found on the screen, as everything far away.
+			Component->SetVisibleInRayTracing(false);
 			Component->SetNumCustomDataFloats(5);
 			Component->SetCullDistances(static_cast<int32>(Draw * 0.9f), static_cast<int32>(Draw));
 			Component->RegisterComponent();

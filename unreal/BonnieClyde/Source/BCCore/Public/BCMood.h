@@ -15,6 +15,10 @@ enum class EBCMood : uint8
 	Sad,
 	Amused,
 	Hurt,
+	/** Irony, one corner of the mouth. Chosen by who is amused, not by the line. */
+	Wry,
+	/** Distrust. */
+	Wary,
 	Count
 };
 
@@ -47,10 +51,12 @@ struct FBCGesture
 	TCHAR Cue = TEXT('.');
 };
 
-/** Weights of the shapes that players, partners and townspeople all have in their heads, and how the head is held. */
+/** Weights of the shapes, and how the head is held. */
 struct FBCMoodFace
 {
-	enum EShape : int32 { Blink, Smile, Frown, BrowUp, BrowDown, EyesWide, JawOpen, LipsRound, LipsWide, Shapes };
+	enum EShape : int32 { Blink, Smile, Frown, BrowUp, BrowDown, EyesWide, JawOpen, LipsRound, LipsWide,
+		/** All heads have those before this. The ones after it only the ten, from their files of 31 December on. */
+		Common, BrowSad = Common, LidsNarrow, CornerL, CornerR, Shapes };
 	float Shape[Shapes] = {};
 	/** Degrees: chin up, and head to one side. */
 	float Nod = 0.f;
@@ -66,13 +72,16 @@ namespace BCMood
 	/** Beyond this a face is a few pixels, and calm. */
 	inline constexpr double Reach = 1200.0;
 
-	BCCORE_API const FBCMoodFace& GetFace(EBCMood Mood);
+	/** bAll: this head has all shapes. Otherwise the same face with the common ones: frown lifts the inner brows, the upper lids and a smile stand in for the rest. */
+	BCCORE_API const FBCMoodFace& GetFace(EBCMood Mood, bool bAll);
+	/** 0: laughs like everybody. -1 or 1: with the left or the right corner of the mouth. */
+	BCCORE_API int32 GetWrySide(FName CastId);
 	/** How this line is said; calm and as always for all that are not in the list. */
 	BCCORE_API FBCSaid Read(const FString& Line);
 	BCCORE_API const TArray<FBCGesture>& GetGestures();
 	/** Somebody begins a line. Whoever hears it a moment later in NoticeVoice asks for its mood here: a laugh is catching. */
 	BCCORE_API void Say(EBCMood Mood);
 	BCCORE_API EBCMood Heard();
-	/** Does somebody point a gun at this person now? Goes through all pawns: ask a few times a second, and only for a face that is seen. */
+	/** Does somebody point a gun at this person now? Ask a few times a second, and only for a face that is seen. */
 	BCCORE_API bool IsAimedAt(const APawn& Who);
 }

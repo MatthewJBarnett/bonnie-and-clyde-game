@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAIInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -19,13 +20,16 @@ namespace
 	struct FMoodBook
 	{
 		FBCMoodFace Faces[static_cast<int32>(EBCMood::Count)];
+		/** The same without the shapes that only the ten have. */
+		FBCMoodFace Plain[static_cast<int32>(EBCMood::Count)];
+		TMap<FName, int32> WrySides;
 		/** By the hash of the words, the same as in the names of the recordings. */
 		TMap<uint32, FBCSaid> Lines;
 		TArray<FBCGesture> Gestures;
 	};
 
-	const TCHAR* const MoodNames[] = { TEXT("calm"), TEXT("tense"), TEXT("angry"), TEXT("afraid"), TEXT("sad"), TEXT("amused"), TEXT("hurt") };
-	const TCHAR* const MoodShapes[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("brow_down"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
+	const TCHAR* const MoodNames[] = { TEXT("calm"), TEXT("tense"), TEXT("angry"), TEXT("afraid"), TEXT("sad"), TEXT("amused"), TEXT("hurt"), TEXT("wry"), TEXT("wary") };
+	const TCHAR* const MoodShapes[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("brow_down"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide"), TEXT("brow_sad"), TEXT("lids_narrow"), TEXT("mouth_corner_l"), TEXT("mouth_corner_r") };
 	static_assert(UE_ARRAY_COUNT(MoodNames) == static_cast<int32>(EBCMood::Count), "One name for each mood");
 	static_assert(UE_ARRAY_COUNT(MoodShapes) == FBCMoodFace::Shapes, "One name for each shape");
 
@@ -52,6 +56,14 @@ namespace
 		const TSharedPtr<FJsonObject>* Lines = nullptr;
 		Root->TryGetObjectField(TEXT("faces"), Faces);
 		Root->TryGetObjectField(TEXT("lines"), Lines);
+		const TSharedPtr<FJsonObject>* Sides = nullptr;
+		if (Root->TryGetObjectField(TEXT("wry"), Sides))
+		{
+			for (const auto& Pair : (*Sides)->Values)
+			{
+				Book.WrySides.Add(FName(*FString(*Pair.Key)), Pair.Value.IsValid() && Pair.Value->AsString() == TEXT("r") ? 1 : -1);
+			}
+		}
 		const TArray<TSharedPtr<FJsonValue>>* Moves = nullptr;
 		if (Root->TryGetArrayField(TEXT("gestures"), Moves))
 		{
@@ -109,6 +121,17 @@ namespace
 				}
 				Out.Nod = Read(TEXT("nod"));
 				Out.Tilt = Read(TEXT("tilt"));
+				FBCMoodFace& Same = Book.Plain[Mood];
+				Same = Out;
+				const auto Replace = [&Same](int32 Fine, int32 Rough, float Much)
+				{
+					Same.Shape[Rough] = FMath::Min(1.f, Same.Shape[Rough] + Same.Shape[Fine] * Much);
+					Same.Shape[Fine] = 0.f;
+				};
+				Replace(FBCMoodFace::BrowSad, FBCMoodFace::Frown, 0.4f);
+				Replace(FBCMoodFace::LidsNarrow, FBCMoodFace::Blink, 0.3f);
+				Replace(FBCMoodFace::CornerL, FBCMoodFace::Smile, 0.45f);
+				Replace(FBCMoodFace::CornerR, FBCMoodFace::Smile, 0.45f);
 			}
 			FString Listed;
 			if (Lines && (*Lines)->TryGetStringField(MoodNames[Mood], Listed))
@@ -135,9 +158,16 @@ namespace
 	EBCMood LastSaid = EBCMood::Calm;
 }
 
-const FBCMoodFace& BCMood::GetFace(EBCMood Mood)
+const FBCMoodFace& BCMood::GetFace(EBCMood Mood, bool bAll)
 {
-	return ReadMoods().Faces[FMath::Clamp(static_cast<int32>(Mood), 0, static_cast<int32>(EBCMood::Count) - 1)];
+	const int32 Number = FMath::Clamp(static_cast<int32>(Mood), 0, static_cast<int32>(EBCMood::Count) - 1);
+	return bAll ? ReadMoods().Faces[Number] : ReadMoods().Plain[Number];
+}
+
+int32 BCMood::GetWrySide(FName CastId)
+{
+	const int32* Side = ReadMoods().WrySides.Find(CastId);
+	return Side ? *Side : 0;
 }
 
 FBCSaid BCMood::Read(const FString& Line)
@@ -161,21 +191,53 @@ EBCMood BCMood::Heard()
 	return LastSaid;
 }
 
+static TAutoConsoleVariable<int32> CVarBCSaveAims(TEXT("bc.AI.SaveAims"), 1, TEXT("Who aims is looked up once for all faces, ten times a second. 0: every face goes through all people by itself."));
+
+namespace
+{
+	/** Everybody in this world who aims now; mostly nobody. */
+	const TArray<TWeakObjectPtr<const APawn>>& FindAimers(const UWorld* World)
+	{
+		static TArray<TWeakObjectPtr<const APawn>> Aimers;
+		static TWeakObjectPtr<const UWorld> AimersOf;
+		static double AimersAt = 0.0;
+		const double Now = World->GetTimeSeconds();
+		if (CVarBCSaveAims.GetValueOnGameThread() == 0 || AimersOf.Get() != World || Now < AimersAt || Now > AimersAt + 0.1)
+		{
+			AimersOf = World;
+			AimersAt = Now;
+			Aimers.Reset();
+			for (TActorIterator<APawn> It(World); It; ++It)
+			{
+				// Players and townspeople alike.
+				const IBCAITarget* Someone = Cast<IBCAITarget>(*It);
+				if (Someone && Someone->IsAiming())
+				{
+					Aimers.Add(*It);
+				}
+			}
+		}
+		return Aimers;
+	}
+}
+
 bool BCMood::IsAimedAt(const APawn& Who)
 {
 	const FVector Chest = Who.GetActorLocation() + FVector(0.0, 0.0, 35.0);
-	for (TActorIterator<APawn> It(Who.GetWorld()); It; ++It)
+	for (const TWeakObjectPtr<const APawn>& Aimer : FindAimers(Who.GetWorld()))
 	{
-		const APawn* Other = *It;
+		const APawn* Other = Aimer.Get();
+		if (!Other)
+		{
+			continue;
+		}
 		const FVector Way = Chest - Other->GetActorLocation() - FVector(0.0, 0.0, 50.0);
 		const double Away = Way.SizeSquared();
 		if (Other == &Who || Away > FMath::Square(1500.0) || Away < 1.0)
 		{
 			continue;
 		}
-		// Players and townspeople alike.
-		const IBCAITarget* Someone = Cast<IBCAITarget>(Other);
-		if (Someone && Someone->IsAiming() && FVector::DotProduct(Other->GetBaseAimRotation().Vector(), Way) > 0.98 * FMath::Sqrt(Away))
+		if (FVector::DotProduct(Other->GetBaseAimRotation().Vector(), Way) > 0.98 * FMath::Sqrt(Away))
 		{
 			return true;
 		}

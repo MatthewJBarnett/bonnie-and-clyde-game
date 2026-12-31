@@ -9,6 +9,7 @@
 #include "BCFaceComponent.generated.h"
 
 class ABCCharacter;
+class USkeletalMesh;
 class USkeletalMeshComponent;
 
 /**
@@ -40,7 +41,7 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	enum EMorph { Blink, Smile, Frown, BrowUp, BrowDown, EyesWide, JawOpen, LipsRound, LipsWide, Count };
+	enum EMorph { Blink, Smile, Frown, BrowUp, BrowDown, EyesWide, JawOpen, LipsRound, LipsWide, BrowSad, LidsNarrow, CornerL, CornerR, Count };
 
 	/** Of all that moves this person now, what shows. */
 	EBCMood ChooseMood(const ABCCharacter& Person, float DeltaTime);
@@ -48,6 +49,9 @@ private:
 	void Talk(float DeltaTime, float (&Goal)[Count]);
 
 	TWeakObjectPtr<USkeletalMeshComponent> LastMesh;
+	TWeakObjectPtr<USkeletalMesh> LastAsset;
+	/** This head has the shapes from BrowSad on; without them the common ones stand in. */
+	bool bAllShapes = false;
 	/** The same mouth as that of the townspeople. */
 	FBCLipSync Lips;
 	/** Different for everybody, so that a group does not blink in step. */

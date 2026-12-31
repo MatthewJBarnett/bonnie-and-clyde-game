@@ -355,7 +355,10 @@ def film(W, c, actors, here, off=None, move=True):
     def who(p):
         if isinstance(p, dict) and p.get('spawn') in CAST and p['spawn'] not in actors: return here
         return resolve(W, p, actors)
-    a, b = who(cam.get('at')), who(cam.get('look') or cam.get('at'))
+    a, b = who(cam.get('at')), who(cam.get('look') or cam.get('at')); seen = [p.get('spawn') for p in (cam.get('at'), cam.get('look')) if isinstance(p, dict)]
+    # Players stand where the scene is; and whoever has walked since they came is not where they were put.
+    if a and (b is None or math.dist((a.x, a.y), (b.x, b.y)) > 6000) and any(seen): b = a
+    if b and (a is None or math.dist((a.x, a.y), (b.x, b.y)) > 6000) and any(seen): a = b
     if not a or not b: return None
     f = off or cam.get('from') or [0, 2, 5]; level = lambda q: q.house.z if q.house is not None and q.slot in ('in', 'mark') else W.at(q.x, q.y); look = cam.get('look') or cam.get('at'); worst = None
     tz = level(b) + (160 if isinstance(look, dict) and look.get('spawn') else 130 if not (isinstance(look, dict) and look.get('dy')) else 20 + look['dy'] * 100); mv = cam.get('move') or [0, 0, 0]
@@ -385,7 +388,7 @@ shown = []
 def missions(W, say):
     seen = 0
     for m in load('missions'):
-        parked = {}; actors = {}; setup = m.get('setup') or {}; here = None
+        parked, came = {}, {}; actors = {}; setup = m.get('setup') or {}; here = None
         def spawns(rows, where):
             nonlocal seen
             for q in rows or []:
@@ -394,8 +397,9 @@ def missions(W, say):
                 seen += 1; [actors.__setitem__(k, s) for k in [q['key']] + [f"{q['key']}_{i}" for i in range(q.get('count') or 0)]]
                 if q['type'] == 'vehicle' and s.slot != 'in':
                     for k, o in parked.items():
+                        if any(z['type'] == 'jump' and not z.get('if') for z in m['stages'][came[k] + 1:int(where.split()[0]) if where[0].isdigit() else 0]): continue      # another branch
                         if k != q['key'] and math.dist((o.x, o.y), (s.x, s.y)) < 330: say(m['id'], where, f"vehicle {q['key']}", [('FAULT', 64, f'stands {math.dist((o.x, o.y), (s.x, s.y)) / 100:.1f} m from the car {k}')], s)
-                    parked[q['key']] = s
+                    parked[q['key']] = s; came[q['key']] = int(where.split()[0]) if where[0].isdigit() else -1
                 elif q['type'] == 'ped' and q.get('behavior') != 'drive':
                     for k, o in parked.items():
                         if math.dist((o.x, o.y), (s.x, s.y)) < 60: say(m['id'], where, f"ped {q['key']}", [('CHECK', 21, f'stands in the car {k}, the game moves them aside')], s)

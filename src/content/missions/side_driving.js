@@ -62,7 +62,7 @@ const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'d
   {type:'dialogue',lines:[['bonnie',"That driver was a policeman, Clyde. I think this is a police captain's car.",{any:"That driver was a policeman. I think this is a police captain's car.",bonnie:"That driver was a policeman, {other}. I think this is a police captain's car.",nelson:"That driver was a cop, so this must be a captain's car. Now I want to steal it even more."}],['clyde',"Tully should have told us that. We'll take it anyway.",{any:true,if:{party:2},dillinger:"Good. The police won't stop a car that belongs to their own captain.",ma_barker:"Tully should have told us that. I'll have a word with that man when we get back."}]]},
   {type:'minigame',game:'hotwire',opts:{difficulty:2,vehicle:'packard'},objective:'Wire the Packard'},
   {type:'enter',vehicle:'packard',objective:'Get in the Packard',onDone:{heat:1.6}},
-  {type:'lose',key:'beatcar',distance:150,objective:'Lose the police car that is following you',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],spawn:[ped('beatcop','deputy','Patrolman',road('dallas_speakeasy',-40,-14),{behavior:'drive'}),car('beatcar','ford_police',road('dallas_speakeasy',-42,-14),{driver:'beatcop'})],
+  {type:'lose',key:'beatcar',distance:150,objective:'Lose the police car that is following you',music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'packard'}],spawn:[ped('beatcop','deputy','Patrolman',road('dallas_speakeasy',-40,-14),{behavior:'drive'}),car('beatcar','ford_police',road('dallas_speakeasy',-64,-14),{driver:'beatcop'})],
    say:[['bonnie','That policeman keeps saluting us. He must think the captain is in the car.',{any:true,kelly:'That policeman is saluting us. Do you think he has recognized me?'}],['clyde',"Then he'll stop saluting when he gets close enough to see us.",{any:true,if:{party:2}}],['A voice from the back',"Please help me! I'm locked under the back seat!"]]},
   {type:'interact',at:DRAIN,prompt:'Lift out the back seat',hold:0,objective:'Somebody is hidden under the back seat. Stop at the mouth of the storm drain and let him out',music:'tension'},
   {type:'dialogue',with:'arlo',checkpoint:true,spawn:[ped('arlo','man_town','Arlo Finney',road('dallas_boxing',-66,26),{essential:true,behavior:'follow',resident:'arlo_finney'})],lines:[
@@ -443,7 +443,7 @@ josef: Take your foot off the gas, and let the truck roll until it stops. Do not
   label('blow'),
   {type:'plant',item:'dynamite',at:at('kilgore_field',-10,-8),fuse:9,objective:'Put the nitroglycerin at the wellhead and run',music:'tension'},
   {type:'survive',seconds:11,objective:'Take cover and wait for the explosion'},
-  {type:'cutscene',title:'Quiet',shots:[shot(at('kilgore_field',20,20),[5,1.6,6],at('kilgore_field',-10,-8),6,[['rusk',"The fire is out! You've saved the well!"]],{fov:48,move:[-1,.4,-1]})]},
+  {type:'cutscene',title:'Quiet',shots:[shot(at('kilgore_field',20,20),[5,1.6,6],at('kilgore_field',14,14),6,[['rusk',"The fire is out! You've saved the well!"]],{fov:48,move:[-1,.4,-1]})]},
   jump('mourn','dr_well_blown'),
   jump('one','dr_ansel_lost'),
   {type:'dialogue',with:'rusk',lines:[['rusk',"I would have let those two men die to save my well. I'm glad you didn't let me."],['josef','In six years this is the first time that everybody goes home alive.'],['rusk','Clem Yoder owns a sixteenth of this well. It\'s worth a lot of money now. I\'ll go to Boise City and tell him myself.']],onDone:{flags:{dr_yoders_rich:true}}},

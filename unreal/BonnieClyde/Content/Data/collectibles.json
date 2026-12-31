@@ -348,8 +348,8 @@
   "text": "A round brass check, 141, the number after his brother's.\n\nOn a paper tag, in careful capitals: MIKE MALONE, BROTHER OF PETE. HE SAW THE SAME MOVIE AND DID NOT LIKE IT. THEY QUARRELLED ABOUT IT EVERY DAY, SO I PUT THEM IN THE SAME THEATER BUT NOT TOGETHER.",
   "at": {
    "loc": "dallas_theatre",
-   "dx": -2,
-   "dz": -4,
+   "dx": -5,
+   "dz": -10,
    "side": "in"
   },
   "reward": {

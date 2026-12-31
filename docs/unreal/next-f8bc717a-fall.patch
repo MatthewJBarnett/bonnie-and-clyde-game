@@ -1,0 +1,28 @@
+diff --git a/unreal/BonnieClyde/Source/BCAI/Private/BCNPCCharacter.cpp b/unreal/BonnieClyde/Source/BCAI/Private/BCNPCCharacter.cpp
+index 41b256fc..26163a97 100644
+--- a/unreal/BonnieClyde/Source/BCAI/Private/BCNPCCharacter.cpp
++++ b/unreal/BonnieClyde/Source/BCAI/Private/BCNPCCharacter.cpp
+@@ -838,7 +838,8 @@ void ABCNPCCharacter::TickThrown(float DeltaSeconds)
+ 		FHitResult Wall;
+ 		if (bFalls || !GetWorld()->LineTraceSingleByChannel(Wall, Here, Goal, ECC_WorldStatic, Params))
+ 		{
+-			SetActorLocation(FVector(Goal.X, Goal.Y, bFloor ? Floor.ImpactPoint.Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Here.Z), false, nullptr, ETeleportType::TeleportPhysics);
++			// No teleport: the body stays attached to the capsule while it falls, and a teleport would carry it along by the same distance in every frame, faster and faster.
++			SetActorLocation(FVector(Goal.X, Goal.Y, bFloor ? Floor.ImpactPoint.Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Here.Z), false, nullptr, ETeleportType::None);
+ 		}
+ 	}
+ 	if (!bThrown)
+diff --git a/unreal/BonnieClyde/Source/BCCharacter/Private/BCCharacter.cpp b/unreal/BonnieClyde/Source/BCCharacter/Private/BCCharacter.cpp
+index 4c60ec7c..a46ce05d 100644
+--- a/unreal/BonnieClyde/Source/BCCharacter/Private/BCCharacter.cpp
++++ b/unreal/BonnieClyde/Source/BCCharacter/Private/BCCharacter.cpp
+@@ -1093,7 +1093,8 @@ void ABCCharacter::TickRagdoll(float DeltaSeconds)
+ 		FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRagdoll), false, this);
+ 		const bool bGround = GetWorld()->LineTraceSingleByChannel(Ground, Hips + FVector(0.f, 0.f, 30.f), Hips - FVector(0.f, 0.f, 150.f), ECC_WorldStatic, Params);
+ 		const FVector Goal = bGround ? FVector(Hips.X, Hips.Y, Ground.ImpactPoint.Z + Half + 2.f) : Hips;
+-		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Goal, DeltaSeconds, 10.f), false, nullptr, ETeleportType::TeleportPhysics);
++		// No teleport: that would carry the falling body along, which is still attached to the capsule.
++		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Goal, DeltaSeconds, 10.f), false, nullptr, ETeleportType::None);
+ 	}
+ 	else
+ 	{

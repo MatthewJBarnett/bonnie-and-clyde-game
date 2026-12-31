@@ -48,7 +48,8 @@ def main(a):
     again = sorted((k for k in now if count[k]), key=lambda k: -count[k]); land = [k for k in again if not k.startswith(('town ', 'signs '))]
     print('The same as before (%d): %s\n\nAgain (%d), with the number of houses, street squares or signs that are new or gone:' % (len(now) - len(again), ', '.join(sorted(k for k in now if not count[k])), len(again)))
     for k in again: print('  %-22s %5d of %d' % (k, count[k], len(now[k])))
-    print('\nKEEP_DONE=1 ONLY="%s" Scripts/world.sh all' % ','.join(land + [k for k in again if k not in land]))
+    # The sky is one actor and takes seconds; its script is not compared.
+    print('\nKEEP_DONE=1 ONLY="%s" Scripts/world.sh all' % ','.join(land + [k for k in again if k not in land] + ['populate environment']))
 
 if __name__ == '__main__':
     if '--parts' in sys.argv: i = sys.argv.index('--parts'); print(json.dumps(parts(sys.argv[i + 1], [q for q in sys.argv[i + 2].split(',') if q])))

@@ -32,3 +32,42 @@ Roads: *Frank Hamer*, *Slim Dawkins* (Slim's Castle), *Granny Fitch* (moonshiner
 ## One world: who is who
 `node tools/people-check.mjs` knows 614 people with a record and every name of two words in the texts. It fails on two people with one name, a resident with another name in a mission, a name misspelled by a letter, an age that differs, and a choice in a chance meeting that nobody remembers. `--who="Dell Harker"` prints every sentence about somebody, `--facts` and `--near` are for reading. Names that may look alike: `tools/people-ok.json`.
 **Chance meetings are remembered.** A choice leaves a flag `enc_...`; the game tells the residents, and whoever has a line `+ enc_... text` in `src/content/residents` says it once, at the next greeting. `^ enc_... | gone` takes somebody off the map for good: Hazel Quinn, when she has gone to Chicago.
+
+## A drive on every road
+`python3 tools/worldgen/drive.py` drives each road between the towns at 80 km/h, in the data, and measures the longest time in seconds without anything worth looking at; `--strong` leaves out
+painted boards, plain crossings and what stands there many times (barns, windmills, cabins). Goal: under 25 s. It was met before by the first count (longest 13 s) and is met now by the hard one too
+(before: 6 stretches over 25 s, longest 64 s; now none, longest 23 s). Thirteen sights did it, each of which stands once, in the manner of its region: a melon stand, a brush arbor for a camp meeting and a
+farm being sold up on Grapevine Road; an aeroplane that gives rides and a family going west on the West Dallas Highway; a burnt farm, cattle pens and cotton wagons in line toward the gin; a caboose
+somebody lives in where Oklahoma turns into the Ozarks; a deserted watch tower and numbered graves at Eastham; a wagon in the sand near the fairground; the men who lay a pipeline toward Gibsland.
+They are in `SIGHTS` (`world_buildings_design.py`) and `SITES` (`world_buildings_lots.py`). Forty kinds of country things that were plain boxes until now have models too (`assets-src/places/country.py`).
+
+| Road | m | Everything, before | after | Only what one remembers, before | after |
+|---|---|---|---|---|---|
+| Grapevine Road | 1432 | 7 | 6 | 64 | 21 |
+| West Dallas Highway | 1279 | 9 | 7 | 49 | 17 |
+| Caldwell Cotton Gin Track | 1500 | 10 | 10 | 36 | 15 |
+| Highway 73 | 1011 | 11 | 11 | 34 | 21 |
+| Eastham Prison Farm Track | 1174 | 8 | 8 | 29 | 16 |
+| County Fairground Road | 1844 | 7 | 7 | 24 | 19 |
+| Gibsland Road | 1505 | 7 | 7 | 23 | 21 |
+| Eastham Prison Farm Road | 499 | 7 | 5 | 22 | 13 |
+| Joplin Highway | 941 | 11 | 11 | 21 | 21 |
+| Boise City Road | 475 | 7 | 7 | 20 | 20 |
+| Highway 75 | 1155 | 7 | 7 | 18 | 18 |
+| Hot Springs Bathhouse Road | 1205 | 8 | 8 | 17 | 17 |
+| Caldwell Cotton Gin Road | 672 | 7 | 7 | 16 | 16 |
+| Highway 80 | 1232 | 5 | 5 | 15 | 15 |
+| Brown's Grocery Road | 865 | 13 | 13 | 15 | 15 |
+| Enid National Guard Armory Road | 469 | 8 | 8 | 13 | 13 |
+| Dove Road | 338 | 5 | 5 | 12 | 12 |
+| Stringtown Dance Platform Road | 988 | 8 | 8 | 12 | 12 |
+| Love Field Road | 256 | 3 | 3 | 11 | 11 |
+| Kilgore Oil Field Road | 1187 | 6 | 6 | 10 | 10 |
+| Highway 71 | 576 | 5 | 5 | 10 | 10 |
+| Highway 66 | 326 | 4 | 4 | 10 | 10 |
+| Sixty-Six Diner Road | 500 | 6 | 6 | 10 | 10 |
+| State Line Filling Station Road | 271 | 6 | 6 | 8 | 8 |
+| Highway 64 | 621 | 4 | 4 | 8 | 8 |
+| Commerce Street Viaduct | 335 | 4 | 4 | 8 | 8 |
+| White Rock Lake Boathouse Road | 170 | 3 | 3 | 6 | 6 |
+| Trinity Cement Works Road | 226 | 5 | 5 | 5 | 5 |

@@ -49,7 +49,8 @@ def main():
         front = lambda along, off: h.world(*((ox * (face + off), along) if ox else (along, oy * (face + off))))
         door = (ey if ox else ex); guarded = h.b.get('use') == 'bank'
         if h.b.get('use') in SHOPS and not guarded:
-            side = 58 if roll(h.id, 'd') < .5 else -58; x, y = front(door + side, 45)
+            # Beside the opening and not in it: whoever goes in needs all of it.
+            wide = next((d['w'] for d in h.b['doors'] if d.get('main')), 100) / 2 + 62; side = wide if roll(h.id, 'd') < .5 else -wide; x, y = front(door + side, 45)
             if free(x, y, h, 24): add(town, 'door', x, y, ground(x, y), out)
         gaps = [d for d in h.b['doors'] if d.get('b') == 'out' or d.get('a') == 'out']
         for i in range(int(half * 2 // 170)):

@@ -606,6 +606,19 @@ void UBCWalletComponent::GetUIMarkers(const APlayerController* Player, TArray<FB
 		Add(TEXT("plan_car"), TEXT("car"), State->Plan.HiddenCarAt, TEXT("The hidden car")).Actor = State->Plan.HiddenCar;
 	}
 	const APawn* Self = GetPerson();
+	if (Self)
+	{
+		// Every door near by that lets people in: a small square on the map, without a word. What stands on the map with a sign of its own needs none.
+		TArray<const FBCPlace*> Near;
+		Things->GetPlacesNear(Self->GetActorLocation(), 12000.f, Near);
+		for (const FBCPlace* House : Near)
+		{
+			if (House->bEnter && !House->bBoarded && House->LocationId.IsNone() && House->Use != TEXT("privy") && House->Use != TEXT("shed") && House->MainDoor())
+			{
+				Add(House->BuildingId, TEXT("door"), House->GetDoorLocation(), FString());
+			}
+		}
+	}
 	for (const FBCRobberyView& View : State->Robberies)
 	{
 		const FBCPlace* Place = Self ? Things->FindPlace(View.Place) : nullptr;

@@ -667,7 +667,7 @@ void UBCEnvironmentComponent::TickGround(float DeltaTime)
 void UBCEnvironmentComponent::PaceClock()
 {
 	constexpr double ByDay = 60.0;
-	constexpr double AtDusk = 15.0;
+	constexpr double AtDusk = 13.0;
 	ABCGameState* State = Cast<ABCGameState>(GetOwner());
 	// A clock that stands still, or races for a test, belongs to somebody else.
 	if (!State || State->TimeScale < AtDusk - 0.5 || State->TimeScale > ByDay + 0.5)
@@ -675,7 +675,7 @@ void UBCEnvironmentComponent::PaceClock()
 		return;
 	}
 	const double Altitude = GetSky().SunAltitude;
-	const double Low = BCClimate::Smooth(12.0, 4.0, Altitude) * BCClimate::Smooth(-10.0, -8.0, Altitude);
+	const double Low = BCClimate::Smooth(12.0, 4.0, Altitude) * BCClimate::Smooth(-13.0, -10.0, Altitude);
 	const double Wanted = FMath::Lerp(ByDay, AtDusk, Low);
 	if (FMath::Abs(Wanted - State->TimeScale) > 2.0 || (Wanted != State->TimeScale && (Low <= 0.0 || Low >= 1.0)))
 	{

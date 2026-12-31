@@ -115,7 +115,8 @@ void FBCAudioCars::FEngine::Drive(UBCAudioSubsystem& Audio, FName Id, float Rpm,
 		return FName(*FString::Printf(TEXT("eng_%s_%d_%s"), *Id.ToString(), Index / 2, Index % 2 == 0 ? TEXT("on") : TEXT("off")));
 	};
 	const FBCSoundEntry* First = Audio.Find(SoundOf(0));
-	USoundBase* Graph = Audio.GetBank()->EngineSource;
+	// The mixer made by the import was the only way for engines, and the first person who played heard no car at all. Plain loops, like those of the train, are certain.
+	USoundBase* Graph = UBCAudioSettings::Get().bEngineMixer ? Audio.GetBank()->EngineSource : nullptr;
 	if (!Graph || !First)
 	{
 		for (int32 Index = 0; Index < 8; ++Index)
@@ -245,7 +246,7 @@ void FBCAudioCars::UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime)
 		{
 			// No gearbox to ask: three gears by speed.
 			const float Gear = Speed < 5.f ? Speed / 5.f : Speed < 11.f ? (Speed - 2.f) / 9.f : (Speed - 4.f) / 24.f;
-			Car.Engine.Drive(Audio, EngineOf(Car.Model), 520.f + 1700.f * FMath::Clamp(Gear, 0.f, 1.f), Speed > 1.f ? 0.45f : 0.1f, Car.At, 0.55f, Doppler, 0.f);
+			Car.Engine.Drive(Audio, EngineOf(Car.Model), 520.f + 1700.f * FMath::Clamp(Gear, 0.f, 1.f), Speed > 1.f ? 0.45f : 0.1f, Car.At, 0.8f, Doppler, 0.f);
 		}
 		DriveLoop(Audio, Car.Horn, Car.Model.ToString().StartsWith(TEXT("truck")) || Car.Model == TEXT("bus") ? TEXT("horn_truck_loop") : TEXT("horn_v8_loop"), &Car.At, Car.bHorn ? 1.f : 0.f, Doppler);
 		DriveLoop(Audio, Car.Hiss, TEXT("engine_hiss"), &Car.At, Car.bBroken ? 1.2f : 0.f, 1.f);
@@ -340,7 +341,7 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	const FVector Front = Middle + Pawn->GetActorForwardVector() * 120.0;
 	const float Doppler = bMine ? 1.f : Audio.GetDoppler(Middle, Pawn->GetVelocity());
 	const float Speed = FMath::Abs(Now.Speed) * 0.01f;
-	const float Muffle = bMine ? 5200.f : 0.f;
+	const float Muffle = bMine ? 8000.f : 0.f;
 
 	// ---- engine
 	// A farm wagon has a team and no engine.
@@ -374,7 +375,7 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	{
 		const FString Model = Now.Model.ToString();
 		const bool bTruck = Now.Engine == TEXT("six") && (Model.StartsWith(TEXT("truck")) || Model == TEXT("bus") || Model == TEXT("bank_car"));
-		const float Loud = (0.42f + 0.38f * Now.Rpm01 + 0.3f * Car.Load) * (Now.EngineHealth < 0.35f ? 1.2f : 1.f) * (bMine ? 0.85f : 1.f);
+		const float Loud = (0.6f + 0.4f * Now.Rpm01 + 0.35f * Car.Load) * (Now.EngineHealth < 0.35f ? 1.2f : 1.f) * (bMine ? 1.4f : 1.f);
 		// A sick engine limps
 		const float Limp = Now.EngineHealth < 0.35f ? 1.f + 0.03f * FMath::Sin(static_cast<float>(Audio.GetWorld()->GetTimeSeconds()) * 17.f) : 1.f;
 		Car.Engine.Drive(Audio, bTruck ? FName(TEXT("truck")) : Now.Engine, FMath::Max(200.f, Car.Rpm * Limp), Car.Load, Front, Loud, Doppler, Muffle);

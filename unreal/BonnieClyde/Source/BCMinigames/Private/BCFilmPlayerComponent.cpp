@@ -21,6 +21,8 @@
 #include "ImageCore.h"
 #include "ImageUtils.h"
 #include "InputCoreTypes.h"
+#include "BCLog.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -897,7 +899,7 @@ void UBCFilmPlayerComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		return;
 	}
-	const IBCCombatantInterface* Holder = GetLocal() ? IBCCombatantInterface::Get(GetLocal()->GetPawn()) : nullptr;
+	const IBCCombatantInterface* Holder = GetLocal() ? IBCCombatantInterface::Get(ToRawPtr(GetLocal()->GetPawn())) : nullptr;
 	if (Holder && (Holder->GetCondition() == EBCCondition::Dead || Holder->GetCondition() == EBCCondition::Down))
 	{
 		UE_LOG(LogBC, Display, TEXT("Film: taken away: the photograph of somebody who was shot."));

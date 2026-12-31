@@ -8,6 +8,8 @@
 #include "Interfaces/BCCombatInterface.h"
 #include "BCBuildingDoor.generated.h"
 
+class UMaterialInstanceDynamic;
+class UTextRenderComponent;
 class UBoxComponent;
 class UMaterialInterface;
 class UPrimitiveComponent;
@@ -137,6 +139,9 @@ private:
 	bool IsStrong() const { return Setup.LockLevel >= 3; }
 	void CloseAfterPeople();
 	void EndPrediction();
+	/** The card at the door of a shop: OPEN or CLOSED, looked at every few seconds. Every machine makes its own, so nothing of it is in the map or on the line. */
+	void MakeCard();
+	void TurnCard();
 	/** A local event for the sound module. */
 	void Announce(FName What, AActor* By) const;
 
@@ -157,4 +162,9 @@ private:
 	bool bPawnsBlocked = true;
 	FTimerHandle PredictionTimer;
 	FTimerHandle CloseTimer;
+	FTimerHandle CardTimer;
+	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> CardText;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CardPaint;
+	/** -1: nothing written yet. */
+	int32 CardSays = -1;
 };

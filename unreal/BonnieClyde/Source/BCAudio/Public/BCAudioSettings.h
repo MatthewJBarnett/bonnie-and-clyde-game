@@ -128,6 +128,8 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Chat") float ChatFloor = 0.35f;
 
 	/** Seconds of quiet between two calm pieces, least and most. */
+	/** Engines through the MetaSound that bc/audio.py makes, instead of plain loops. Only when somebody has heard that it works. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cars") bool bEngineMixer = false;
 	UPROPERTY(Config, EditAnywhere, Category = "Music") FVector2D MusicSilence = FVector2D(480.0, 900.0);
 	/** Murmur when there is no recording of a line. */
 	UPROPERTY(Config, EditAnywhere, Category = "Voices") bool bMurmur = true;

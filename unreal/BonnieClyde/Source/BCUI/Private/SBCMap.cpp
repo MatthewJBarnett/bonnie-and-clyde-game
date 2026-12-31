@@ -463,6 +463,12 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		{
 			continue;
 		}
+		if (Marker.Kind == TEXT("door"))
+		{
+			// A door that opens. Small, so that a street of them hides nothing.
+			P.Box(At - FVector2f(2.5f, 2.5f), FVector2f(5.f, 5.f), Print);
+			continue;
+		}
 		const FName Sign(*(TEXT("i_") + Marker.Kind.ToString()));
 		const float Mark = bSmall ? 21.f : 26.f;
 		const bool bBad = Marker.Kind == TEXT("danger") || Marker.Kind == TEXT("police");

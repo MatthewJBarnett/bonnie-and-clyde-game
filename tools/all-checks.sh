@@ -26,6 +26,7 @@ c_about() { node src/content/about/_check.mjs; }              # names of fonts, 
 c_timeline() { node tools/timeline-check.mjs; }
 c_voices() { node assets-src/audio/voices-check.mjs; }
 c_buildings() { python3 $BC/world_buildings_check.py; }
+c_doors() { node tools/doors-check.mjs; }                     # what can be entered says so, what cannot has no open door
 c_towns() { python3 $BC/slice.py; }                          # the small maps
 c_places() { has numba || { echo "needs: tools/all-checks.sh setup"; return 99; }; "$VENV" tools/worldgen/agree.py; }
 c_shaders() { has slangpy || { echo "needs: tools/all-checks.sh setup"; return 99; }; BC_SLANG_CPU=1 "$VENV" $BC/check_hlsl.py || return 1; echo "all snippets compile"; }
@@ -68,7 +69,7 @@ print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint pointers content missions fields timeline people about pressroom voices buildings towns places shaders data json art python scripts merge"
+ALL="lint pointers content missions fields timeline people about pressroom voices buildings doors towns places shaders data json art python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

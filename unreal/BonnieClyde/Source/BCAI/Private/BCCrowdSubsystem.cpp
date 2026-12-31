@@ -1386,7 +1386,7 @@ void UBCCrowdSubsystem::UpdatePromotions()
 			}
 		}
 		// In a full street the shares are taken, and the next passer-by would be a picture without a prompt: whoever stands beside a player can be spoken to all the same.
-		if (Spawned == 0 && Mine >= Share && Total < Settings.PromotedTotal + 8 && Player.Velocity.SizeSquared2D() < FMath::Square(700.0) && People->HasRoom(0))
+		if (Spawned == 0 && Mine >= Share && Total < Settings.PromotedTotal + 8 && Player.Velocity.SizeSquared2D() < FMath::Square(700.0) && People->HasRoom(UBCPeopleSubsystem::Reserve / 2))
 		{
 			TArray<int32> Beside;
 			FindNear(Player.Position, 420.f, Beside);

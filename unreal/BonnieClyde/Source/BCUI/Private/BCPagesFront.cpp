@@ -98,6 +98,8 @@ namespace
 				Line(TEXT("anyway"), TEXT("Play anyway"), TEXT("Some of these things may not be there, or may look or sound wrong."), [this]()
 				{
 					bPlayAnyway = true;
+					// The first line of the next page, and not the button that quits.
+					FocusLater(NAME_None);
 					RebuildLater();
 				});
 				Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });

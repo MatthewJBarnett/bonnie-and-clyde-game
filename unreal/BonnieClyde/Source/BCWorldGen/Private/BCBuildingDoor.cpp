@@ -7,11 +7,13 @@
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameplayTagContainer.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -129,6 +131,86 @@ void ABCBuildingDoor::BeginPlay()
 		Sensor->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	}
 	MoveTo(State.Pose, true);
+	MakeCard();
+}
+
+void ABCBuildingDoor::MakeCard()
+{
+	const UBCBuildingSubsystem* Buildings = GetWorld()->GetSubsystem<UBCBuildingSubsystem>();
+	const FBCBuildingInfo* House = Buildings ? Buildings->FindBuilding(Setup.Building) : nullptr;
+	// Shops only: a house, a station that never closes and a back door have nothing to announce.
+	const bool bFront = Setup.Kind == TEXT("front") || Setup.Kind == TEXT("double");
+	if (GetNetMode() == NM_DedicatedServer || !House || !Setup.bOutside || !bFront || !House->bEnterable || House->bDerelict || House->OpenHour < 0.f || House->OpenHour == House->CloseHour
+		|| (House->OpenHour <= 0.f && House->CloseHour >= 24.f) || Leaves.IsEmpty() || !Leaves[0].Mesh || !Leaves[0].Mesh->GetStaticMesh())
+	{
+		return;
+	}
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (!Cube || !Plain)
+	{
+		return;
+	}
+	const FBCDoorLeaf& Leaf = Leaves[0];
+	const FBox Body = Leaf.Mesh->GetStaticMesh()->GetBoundingBox().TransformBy(Leaf.Closed);
+	// The street is on the side that has no room.
+	const double Out = Setup.RoomA.IsNone() || Setup.RoomA == TEXT("out") ? -1.0 : 1.0;
+	// On the leaf itself, at the height of the eyes. A handle that sticks out must not carry it away from the wood.
+	const double Face = FMath::Clamp(Out > 0.0 ? Body.Max.X : -Body.Min.X, 1.0, 4.0);
+	const double Along = Setup.Width > 150.f ? -Leaf.Side * Setup.Width * 0.25 : 0.0;
+	const FTransform Closed(FRotator(0.0, Out > 0.0 ? 0.0 : 180.0, 0.0), FVector(Out * (Face + 0.6), Along, 152.0));
+	USceneComponent* Holder = NewObject<USceneComponent>(this, NAME_None, RF_Transient);
+	Holder->SetMobility(EComponentMobility::Movable);
+	Holder->SetupAttachment(Leaf.Mesh);
+	Holder->SetRelativeTransform(Closed.GetRelativeTransform(Leaf.Closed));
+	Holder->RegisterComponent();
+
+	UStaticMeshComponent* Card = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+	Card->SetMobility(EComponentMobility::Movable);
+	Card->SetupAttachment(Holder);
+	Card->SetStaticMesh(Cube);
+	Card->SetRelativeScale3D(FVector(0.006, 0.30, 0.15));
+	Card->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Card->SetCanEverAffectNavigation(false);
+	Card->SetCastShadow(false);
+	Card->SetCullDistance(4000.f);
+	CardPaint = UMaterialInstanceDynamic::Create(Plain, this);
+	Card->SetMaterial(0, CardPaint);
+	Card->RegisterComponent();
+
+	CardText = NewObject<UTextRenderComponent>(this, NAME_None, RF_Transient);
+	CardText->SetMobility(EComponentMobility::Movable);
+	CardText->SetupAttachment(Holder);
+	CardText->SetRelativeLocation(FVector(0.45, 0.0, 0.0));
+	CardText->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CardText->SetHorizontalAlignment(EHTA_Center);
+	CardText->SetVerticalAlignment(EVRTA_TextCenter);
+	CardText->SetWorldSize(8.5f);
+	CardText->SetTextRenderColor(FColor(240, 230, 200));
+	CardText->SetCastShadow(false);
+	CardText->SetCullDistance(4000.f);
+	CardText->RegisterComponent();
+
+	TurnCard();
+	// Not all of a street in the same frame.
+	GetWorldTimerManager().SetTimer(CardTimer, this, &ABCBuildingDoor::TurnCard, 4.f, true, FMath::FRandRange(0.5f, 4.f));
+}
+
+void ABCBuildingDoor::TurnCard()
+{
+	const UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr;
+	if (!Buildings || !CardText || !CardPaint)
+	{
+		return;
+	}
+	const bool bOpen = !State.bLocked && !Buildings->IsShutForCustomers(Setup.Building);
+	if (CardSays == (bOpen ? 1 : 0))
+	{
+		return;
+	}
+	CardSays = bOpen ? 1 : 0;
+	CardText->SetText(FText::FromString(bOpen ? TEXT("OPEN") : TEXT("CLOSED")));
+	CardPaint->SetVectorParameterValue(TEXT("Color"), bOpen ? FLinearColor(0.03f, 0.16f, 0.05f) : FLinearColor(0.30f, 0.03f, 0.02f));
 }
 
 void ABCBuildingDoor::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -136,6 +218,7 @@ void ABCBuildingDoor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	const bool bWouldClose = HasAuthority() && State.Pose != EBCDoorPose::Broken && State.Pose != EBCDoorPose::Closed && GetWorldTimerManager().IsTimerActive(CloseTimer);
 	GetWorldTimerManager().ClearTimer(PredictionTimer);
 	GetWorldTimerManager().ClearTimer(CloseTimer);
+	GetWorldTimerManager().ClearTimer(CardTimer);
 	if (UBCBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UBCBuildingSubsystem>() : nullptr)
 	{
 		if (bWouldClose)

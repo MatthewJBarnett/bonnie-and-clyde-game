@@ -71,7 +71,7 @@ namespace
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 26.f, 0.f)[ Column(TEXT("AT THE WHEEL"), AtTheWheel, UE_ARRAY_COUNT(AtTheWheel)) ]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[ Column(TEXT("WITH FRIENDS, ANYWHERE"), WithFriends, UE_ARRAY_COUNT(WithFriends)) ];
 			return Sheet(1500.f, 780.f, TEXT("KEYS"), UI()->IsGamepad() ? FString(TEXT("You can change them in the settings, under Keys."))
-				: FString::Printf(TEXT("You can change them in the settings, under Keys. Without a mouse: the arrow keys look around, %s aims, %s shoots."), *UI()->GetKeyLabel(TEXT("Aim.Key")), *UI()->GetKeyLabel(TEXT("Fire.Key"))), Card, KeyHint(TEXT("MenuBack"), TEXT("Back")));
+				: FString::Printf(TEXT("You can change them in the settings, under Keys. Without a mouse: the arrow keys look around, %s aims, %s shoots."), *UI()->GetKeyLabel(FName(TEXT("Aim.Key"))), *UI()->GetKeyLabel(FName(TEXT("Fire.Key")))), Card, KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:

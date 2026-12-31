@@ -58,7 +58,8 @@ OLD="$PWD/Saved/Old game"
 old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
 start() { # project, log
 	rm -f "$2"; BEGAN=$(date +%s)
-	"$EDITOR" "$1" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir ${INCOMPLETE:+-BCIncomplete} -abslog="$2" >/dev/null 2>&1
+	# The whole screen, as in the app: letters are sharp then. WINDOW=1 for a window, in pixels of the screen.
+	"$EDITOR" "$1" -game ${WINDOW:+-windowed -ResX=2880 -ResY=1620} -BCAppSaves -SaveToUserDir ${INCOMPLETE:+-BCIncomplete} -abslog="$2" >/dev/null 2>&1
 }
 
 BUILT=no; SHOWN=""; ASKED=no; STOPPED=""

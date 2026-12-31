@@ -282,7 +282,7 @@ void ABCTrafficVisual::ShowDriver(bool bShow)
 void ABCTrafficVisual::Colour(UStaticMeshComponent& Mesh, FColor Lacquer, float Dirt) const
 {
 	const FLinearColor Linear(Lacquer);
-	Mesh.SetCustomPrimitiveDataFloat(1, Dirt);
+	Mesh.SetCustomPrimitiveDataFloat(1, Dirt * 0.55f);
 	Mesh.SetCustomPrimitiveDataFloat(2, Dirt * 0.25f);	// age
 	Mesh.SetCustomPrimitiveDataVector3(4, FVector(Linear.R, Linear.G, Linear.B));
 	Mesh.SetCustomPrimitiveDataFloat(7, 1.f);

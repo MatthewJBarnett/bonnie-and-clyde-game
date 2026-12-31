@@ -986,6 +986,28 @@ return lerp(v / 12.92, pow((v + 0.055) / 1.055, 2.4), step(0.04045, v));
 
 # ---------------------------------------------------------------- boxes: no board, stone or sill has a razor's edge
 # L: place inside of the unit box, -50 to 50. AX AY AZ: its axes in the world, as long as its scale.
+# Wood grows along a board. Our pictures of wood have the grain from left to right, and laid on in the space of the world every post, jamb and table leg had it across.
+kind('Grain', dict(P='float3', DX='float3', DY='float3', VN='float3', AX='float3', AY='float3', AZ='float3', Grain='float'), dict(OutDX='float3', OutDY='float3', OutVN='float3', OutTurn='float'), """
+float3 size = max(float3(length(AX), length(AY), length(AZ)), 0.0001);
+float most = max(size.x, max(size.y, size.z));
+float middle = size.x + size.y + size.z - most - min(size.x, min(size.y, size.z));
+float3 along = abs(most == size.x ? AX / size.x : most == size.y ? AY / size.y : AZ / size.z);
+float3 a = abs(VN);
+// 1: x and y change places, 2: y and z, 3: x and z. The same choice of plane as in Plane().
+float turn = a.z > max(a.x, a.y) ? (along.y > along.x ? 1 : 0) : a.x > a.y ? (along.z > along.y ? 2 : 0) : (along.z > along.x ? 3 : 0);
+// Only what is a board or a post, in metres: not a floor, not a wall.
+turn = Grain > 0.5 && middle < 0.6 && most > 1.5 * middle ? turn : 0;
+OutTurn = turn;
+OutDX = turn < 0.5 ? DX : turn < 1.5 ? DX.yxz : turn < 2.5 ? DX.xzy : DX.zyx;
+OutDY = turn < 0.5 ? DY : turn < 1.5 ? DY.yxz : turn < 2.5 ? DY.xzy : DY.zyx;
+OutVN = turn < 0.5 ? VN : turn < 1.5 ? VN.yxz : turn < 2.5 ? VN.xzy : VN.zyx;
+return turn < 0.5 ? P : turn < 1.5 ? P.yxz : turn < 2.5 ? P.xzy : P.zyx;
+""")
+
+kind('GrainBack', dict(N='float3', Turn='float'), {}, """
+return Turn < 0.5 ? N : Turn < 1.5 ? N.yxz : Turn < 2.5 ? N.xzy : N.zyx;
+""")
+
 kind('BoxEdge', dict(
     N='float3', VN='float3', L='float3', AX='float3', AY='float3', AZ='float3', P='float3', DX='float3', DY='float3', Radius='float', Wear='float', Masks1='Texture2D', Color='float3', Rough='float',
 ), dict(OutN='float3', OutRough='float'), """

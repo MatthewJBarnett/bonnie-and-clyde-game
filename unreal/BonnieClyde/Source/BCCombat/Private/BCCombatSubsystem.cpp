@@ -61,6 +61,80 @@ bool UBCCombatSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) 
 void UBCCombatSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	BCReady::Watch(TEXT("gun"), this, [this](FString& Words)
+	{
+		const IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(GetWorld()->GetFirstPlayerController());
+		const APawn* Person = Player ? Player->GetPlayerCharacter() : nullptr;
+		const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Person);
+		if (!Fighter)
+		{
+			Words = Person ? TEXT("the player has no hands: the combat component is missing") : TEXT("there is no player");
+			return BCReady::EAnswer::No;
+		}
+		TArray<FBCLoadoutEntry> Guns;
+		Fighter->GetLoadout(Guns);
+		const UBCCombatFXSubsystem* FX = UBCCombatFXSubsystem::Get(this);
+		const UBCCombatVisuals* Visuals = FX ? FX->GetVisuals() : nullptr;
+		bool bModels = true;
+		int32 Count = 0;
+		for (const FBCLoadoutEntry& Gun : Guns)
+		{
+			const int32 Index = FBCWeapons::Find(Gun.Weapon);
+			if (Index <= 0 || Index == FBCWeapons::Fists)
+			{
+				continue;
+			}
+			const TObjectPtr<UStaticMesh>* Model = Visuals ? Visuals->WeaponMeshes.Find(Gun.Weapon) : nullptr;
+			const bool bModel = Model && *Model;
+			bModels &= bModel;
+			++Count;
+			Words += FString::Printf(TEXT("%s%s %d+%d%s"), Count > 1 ? TEXT(", ") : TEXT(""), *Gun.Weapon.ToString(), Gun.Clip, Gun.Reserve, bModel ? TEXT("") : TEXT(" without a model"));
+		}
+		if (Count == 0)
+		{
+			Words = TEXT("the player has none");
+			return BCReady::EAnswer::NotNow;
+		}
+		return bModels ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("people can be shot"), this, [this](FString& Words)
+	{
+		// A line through the chest of whoever is near, as a bullet takes it.
+		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+		if (!Player || !Player->PlayerCameraManager)
+		{
+			Words = TEXT("there is no player");
+			return BCReady::EAnswer::No;
+		}
+		const FVector Eye = Player->PlayerCameraManager->GetCameraLocation();
+		int32 Tried = 0;
+		int32 Struck = 0;
+		int32 Without = 0;
+		for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+		{
+			if (FVector::DistSquared(It->GetActorLocation(), Eye) > FMath::Square(6000.0) || It->IsHidden())
+			{
+				continue;
+			}
+			const UBCCombatComponent* Person = It->FindComponentByClass<UBCCombatComponent>();
+			if (!Person)
+			{
+				++Without;
+				continue;
+			}
+			if (Tried >= 12 || Person->GetCondition() == EBCCondition::Dead)
+			{
+				continue;
+			}
+			++Tried;
+			const FVector Chest = GetChest(Person, -1.0);
+			const FVector Side = It->GetActorForwardVector() * 60.0;
+			FBCPersonHit Hit;
+			Struck += TracePeople(Chest + Side, Chest - Side, -1.0, TArray<AActor*>(), Hit) ? 1 : 0;
+		}
+		Words = FString::Printf(TEXT("%d of %d near ones would be hit, %d have no combat component"), Struck, Tried, Without);
+		return Tried == 0 && Without == 0 ? BCReady::EAnswer::NotNow : Struck == Tried && Without == 0 ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 	if (InWorld.GetNetMode() == NM_Client)
 	{
 		return;

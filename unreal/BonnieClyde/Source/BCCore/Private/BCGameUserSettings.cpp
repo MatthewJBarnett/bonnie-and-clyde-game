@@ -4,12 +4,14 @@
 #include "BCLog.h"
 #include "BCReady.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
 #include "Misc/App.h"
 #include "RHI.h"
 #include "RHIGlobals.h"
+#include "UnrealClient.h"
 
 namespace
 {
@@ -30,6 +32,47 @@ namespace
 		{
 			BCReady::Silent(FName(Name), TEXT("This engine has no such setting: the graphics level does not change it."));
 		}
+	}
+}
+
+namespace
+{
+	/** On a Retina screen the letters use every pixel of it. The world would have to fill three times as many as in a window: it stops here, and what is missing is enlarged. */
+	TAutoConsoleVariable<float> MostPixels(TEXT("bc.World.MostPixels"), 2.3f, TEXT("Millions of pixels the world is put out in before it is enlarged to the screen. 0: all. The interface is always drawn at the full size."));
+
+	/** Together with r.ScreenPercentage, which the quality level and BCFrameKeeper set: that is a share of this. */
+	void LimitPixels(FViewport* Viewport)
+	{
+		const FIntPoint Size = Viewport ? Viewport->GetSizeXY() : FIntPoint::ZeroValue;
+		if (Size.X <= 0 || Size.Y <= 0 || GIsEditor)
+		{
+			return;
+		}
+		const double Screen = static_cast<double>(Size.X) * Size.Y / 1.e6;
+		const double Most = MostPixels.GetValueOnGameThread();
+		const float Share = Most > 0.0 && Screen > Most ? static_cast<float>(100.0 * FMath::Sqrt(Most / Screen)) : 100.f;
+		SetConsoleVariable(TEXT("r.SecondaryScreenPercentage.GameViewport"), Share);
+		const IConsoleVariable* Drawn = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+		UE_LOG(LogBC, Display, TEXT("Screen: %d x %d, world put out at %.0f percent of that, r.ScreenPercentage %.0f"), Size.X, Size.Y, Share, Drawn ? Drawn->GetFloat() : 0.f);
+	}
+
+	void WatchPixels()
+	{
+		static bool bWatching = false;
+		if (!bWatching)
+		{
+			bWatching = true;
+			const auto Resized = [](FViewport* Viewport, uint32)
+			{
+				if (GEngine && GEngine->GameViewport && Viewport == GEngine->GameViewport->Viewport)
+				{
+					LimitPixels(Viewport);
+				}
+			};
+			FViewport::ViewportResizedEvent.AddLambda(Resized);
+			MostPixels->SetOnChangedCallback(FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*) { LimitPixels(GEngine && GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr); }));
+		}
+		LimitPixels(GEngine && GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr);
 	}
 }
 
@@ -192,6 +235,7 @@ void UBCGameUserSettings::ApplyFeatures() const
 	SetConsoleVariable(TEXT("r.MegaLights.Allowed"), UsesMegaLights() ? 1.f : 0.f, TEXT("r.MegaLights.Allow"));
 	SetConsoleVariable(TEXT("r.HairStrands.Strands"), UsesStrandHair() ? 1.f : 0.f);
 	ApplyMacPools();
+	WatchPixels();
 	UE_LOG(LogBC, Log, TEXT("Graphics: %u GB of memory, processor %s"), FPlatformMemory::GetConstants().TotalPhysicalGB, *FPlatformMisc::GetCPUBrand());
 	UE_LOG(LogBC, Log, TEXT("Graphics: preset %d on %s, hardware ray tracing %d, MegaLights %d, strand hair %d"),
 		static_cast<int32>(Preset), *GRHIAdapterName, bRays ? 1 : 0, UsesMegaLights() ? 1 : 0, UsesStrandHair() ? 1 : 0);

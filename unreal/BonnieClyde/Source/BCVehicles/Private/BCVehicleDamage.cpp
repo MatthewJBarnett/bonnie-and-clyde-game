@@ -1,6 +1,7 @@
 // ABCVehicle: bullets, crashes, fire, fuel and heat, people in the way. Server only, except where noted.
 #include "BCVehicle.h"
 
+#include "BCTestMap.h"
 #include "BCGameFramework.h"
 
 #include "BCGroundRescue.h"
@@ -1382,13 +1383,14 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 		Condition.Flags &= static_cast<uint16>(~BCVehicleFlag::Boosted);
 	}
 
-	// Fuel: litres an hour at a fast idle, and by work done.
-	if (bEngine && !IsWrecked())
+	// Fuel: litres an hour at a fast idle, and by work done. The small game does without it, and without engines that boil.
+	const bool bSimple = BCTestMap::IsLeftOut(GetWorld(), TEXT("fuel"));
+	if (bEngine && !IsWrecked() && !bSimple)
 	{
 		const float LitresPerSecond = Spec.Thirst / 100.f * 0.016f * (0.12f + 1.25f * Load * Rpm + 0.3f * Rpm);
 		Fuel -= LitresPerSecond * DeltaSeconds * Settings.FuelScale / Spec.Tank;
 	}
-	if (Condition.Has(BCVehicleFlag::FuelLeak))
+	if (Condition.Has(BCVehicleFlag::FuelLeak) && !bSimple)
 	{
 		Fuel -= DeltaSeconds * 0.0035f;
 	}
@@ -1413,6 +1415,10 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 		Target += (1.f - EngineHealth) * 0.18f + (Condition.Has(BCVehicleFlag::WaterLeak) ? 0.42f : 0.f);
 	}
 	Heat = FMath::Clamp(FMath::FInterpConstantTo(Heat, Target, DeltaSeconds, bEngine ? 0.012f + (Condition.Has(BCVehicleFlag::WaterLeak) ? 0.014f : 0.f) : 0.006f), 0.f, 1.f);
+	if (bSimple)
+	{
+		Heat = FMath::Min(Heat, 0.6f);
+	}
 	if (bEngine && Heat > 0.94f)
 	{
 		EngineHealth = FMath::Max(0.f, EngineHealth - DeltaSeconds * 0.012f);

@@ -6,6 +6,7 @@
 #include "BCEconomyTags.h"
 #include "BCGameFramework.h"
 #include "BCRobberySubsystem.h"
+#include "BCTestMap.h"
 #include "BCWalletComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -36,6 +37,15 @@ namespace
 		{
 			Row.Refusal = TEXT("Not enough money");
 		}
+	}
+
+	/** Whether anything comes of it for somebody who has bought it: health, clothes, a tool that some door, safe or car asks for. See UBCEconomySubsystem::UseItem. */
+	bool DoesSomething(const FBCItemDef& Def)
+	{
+		static const TSet<FName> Tools = { TEXT("pick"), TEXT("pry"), TEXT("listen"), TEXT("light"), TEXT("ears") };
+		static const TSet<FName> Asked = { TEXT("newspaper"), TEXT("tow_chain"), TEXT("hacksaw"), TEXT("whole_pie") };
+		const FBCItemEffect& Effect = Def.Effect;
+		return Effect.Heal > 0.f || Effect.Armor > 0.f || Effect.Carry > 0.f || Effect.bMask || Effect.bTyres || Effect.bPlates || !Effect.Outfit.IsNone() || !Effect.Ammo.IsNone() || Tools.Contains(Effect.Tool) || Asked.Contains(Def.Id);
 	}
 
 	const FBCLoadoutEntry* FindEntry(const TArray<FBCLoadoutEntry>& Loadout, FName Weapon)
@@ -301,6 +311,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 	{
 		return;
 	}
+	const bool bTown = BCTestMap::IsLeftOut(GetWorld(), TEXT("useless_goods"));
 	const float Mood = FMath::Clamp(GetPriceFactor(Place, By), 0.72f, 1.9f);
 	const auto Priced = [Mood](float Cents) { return Cents <= 0.f ? 0 : FMath::Max(1, FMath::RoundToInt32(Cents * Mood)); };
 
@@ -315,6 +326,11 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 		const FBCGunOffer* Gun = BCEconomyTables::FindGun(Shelf.Item);
 		if (!Def && !Gun)
 		{
+			continue;
+		}
+		if (!Gun && bTown && !DoesSomething(*Def))
+		{
+			// The small game sells nothing that is good for nothing.
 			continue;
 		}
 		const int32 Usual = Def && Def->Price > 0 ? Def->Price : Gun ? Gun->Price : 0;
@@ -385,7 +401,7 @@ void UBCEconomySubsystem::ShopRows(const FBCPlace& Place, const UBCWalletCompone
 	{
 		const FName Verb = Offer.Verb;
 		const bool bForCar = Verb == TEXT("fuel") || Verb == TEXT("fix") || Verb == TEXT("wash_car") || Verb == TEXT("paint") || Verb == TEXT("plates") || Verb == TEXT("sell_car");
-		if (bForCar && !Car)
+		if ((bForCar && !Car) || (Verb == TEXT("fuel") && BCTestMap::IsLeftOut(GetWorld(), TEXT("fuel"))))
 		{
 			continue;
 		}
@@ -578,6 +594,13 @@ bool UBCEconomySubsystem::RunShopRow(UBCWalletComponent& Wallet, const FBCPlace&
 			Player->AddMoney(Price);
 			OutText = TEXT("Your pockets are full");
 			return false;
+		}
+		if (Def && !Def->Effect.Outfit.IsNone() && BCTestMap::IsTownGame(GetWorld()))
+		{
+			// The wardrobe is in Dallas. Here they go out of the store in what they have bought.
+			int64 Nothing = 0;
+			RunHideoutRow(Wallet, Place, By, Row, TEXT("wear"), Def->Effect.Outfit, 1, OutText, Nothing);
+			OutText = Row.Name + TEXT(". You're wearing it now");
 		}
 		Shelf().Sold.FindOrAdd(What) += Count;
 		return Done(BCEconomyTags::Bought, -Price);

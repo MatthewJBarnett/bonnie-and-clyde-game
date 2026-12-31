@@ -579,13 +579,13 @@
       "Mr. Frye kicks it. It won't open unless he hits the third rivet from the bottom."
      ]
     ],
-    "help": "You don't have to go to it. Turn until the yellow mark is in the middle of the screen, and don't walk."
+    "help": "Stay inside the bank, on the customers' side. Turn until the yellow mark is in the middle of the screen, and don't walk."
    },
    {
     "type": "interact",
     "key": "askew",
     "prompt": "Talk to the guard",
-    "objective": "Hold {Interact} at the guard to talk to him. He sits by the front door",
+    "objective": "Hold {Interact} at the guard to talk to him. He sits to the right of the front door",
     "hold": 1.5,
     "say": [
      [
@@ -984,7 +984,7 @@
       "Yes, Mrs. Loomis. Sit still and they won't hurt you. I've been through it before."
      ]
     ],
-    "help": "He sits by the front door, under the yellow mark. Keep the gun on him for one second and he gives up. If you have no gun in your hand, choose one with {WeaponWheel}."
+    "help": "He sits right behind the front door, under the yellow mark. {Aim} also takes your gun out. Keep it on him for one second and he gives up."
    },
    {
     "type": "rob",
@@ -1035,7 +1035,7 @@
     "onDone": {
      "heat": 1.5
     },
-    "help": "He empties the lunch pail and then the second drawer. Stay close to him. You can also go behind the counter through the door at the side, and hold {Interact} at the pail and at the drawer."
+    "help": "He empties the lunch pail and then the second drawer. Stay close to him and keep pointing the gun at him."
    },
    {
     "type": "choice",
@@ -1127,7 +1127,7 @@
      "money": 180,
      "heat": 1
     },
-    "help": "The door to the back is at the side of the counter. The safe is under the yellow mark. Keep the key down until the ring is full."
+    "help": "The door to the back is to the left of the counter. The safe is under the yellow mark. Keep the key down until the ring is full."
    },
    {
     "type": "jump",
@@ -1461,7 +1461,7 @@
       "All of it? Well, if the state says so."
      ]
     ],
-    "help": "The door to the back is at the side of the counter. The safe is under the yellow mark."
+    "help": "The door to the back is to the left of the counter. The safe is under the yellow mark."
    },
    {
     "type": "interact",

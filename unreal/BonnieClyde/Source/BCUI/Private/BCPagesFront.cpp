@@ -167,9 +167,9 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Vol. I, No. 1"), EFace::Text, 11.f, Faded) ]
-					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("Dallas, Texas"), EFace::Text, 11.f, Faded) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Price two cents"), EFace::Text, 11.f, Faded, ETextJustify::Right) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Vol. I, No. 1"), EFace::Text, 13.f, Faded) ]
+					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("Dallas, Texas"), EFace::Text, 13.f, Faded) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Price two cents"), EFace::Text, 13.f, Faded, ETextJustify::Right) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)[ Rule(true) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("BONNIE & CLYDE"), EFace::Head, 66.f, Ink, ETextJustify::Center) ]
@@ -195,7 +195,7 @@ namespace
 			}
 			Page->AddSlot().AutoHeight()[ Rule() ];
 			Page->AddSlot().FillHeight(1.f).Padding(0.f, 8.f, 0.f, 0.f)[ List ];
-			Page->AddSlot().AutoHeight()[ Words(TEXT("A story from the years 1930 to 1934. Officers and townspeople have invented names."), EFace::Text, 11.f, Faded) ];
+			Page->AddSlot().AutoHeight()[ Words(TEXT("A story from the years 1930 to 1934. Officers and townspeople have invented names."), EFace::Text, 13.f, Faded) ];
 			const UBCOnlineServiceBase* Service = System->GetOnline();
 			const FString Version = Service ? Service->GetVersionText() : FString();
 			if (!Version.IsEmpty())
@@ -270,7 +270,7 @@ namespace
 					Button(FName(TEXT("access"), Index + 1),
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words((Index == Access ? TEXT("\u2605 ") : TEXT("")) + FString(AccessNames[Index]), EFace::Bold, 16.f) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(AccessHelp[Index], EFace::Text, 12.f, Faded, ETextJustify::Left, true) ],
+						+ SVerticalBox::Slot().AutoHeight()[ Words(AccessHelp[Index], EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
 						[this, Index]() { Access = Index; RebuildLater(); }, true, EBCButton::Line, nullptr, Index == Access)
 				];
 			}
@@ -333,7 +333,7 @@ namespace
 						Button(FName(TEXT("save"), Index + 1),
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(Save.Title, EFace::Bold, 16.f) ]
-							+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 12.f, Faded, ETextJustify::Left, true) ],
+							+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ],
 							[Start, Id]() { Start(Id, false); }, Save.bCanLoad && Save.bHasMap)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -515,7 +515,7 @@ namespace
 					Button(FName(TEXT("game"), Index + 1),
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Game.Name, EFace::Bold, 16.f) ]
-						+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 12.f, Faded) ],
+						+ SVerticalBox::Slot().AutoHeight()[ Words(Detail, EFace::Text, 13.f, Faded) ],
 						[this, Id]() { Join(Id); }, !bBusy && Game.Players < 6)
 				];
 			}
@@ -823,7 +823,7 @@ namespace
 				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), FString::Printf(TEXT("Click a poster to play as that person. You can switch later: press [%s], then Friends and game code. The main story is always about Bonnie and Clyde."), *UI()->GetKeyLabel(FName(TEXT("Menu")))),
+			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. You can choose another one later, in the menu."),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],

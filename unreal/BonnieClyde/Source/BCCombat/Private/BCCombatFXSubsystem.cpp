@@ -4,6 +4,7 @@
 #include "BCCombatVisuals.h"
 #include "BCEventSubsystem.h"
 #include "BCGrowth.h"
+#include "BCReady.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -101,9 +102,24 @@ void UBCCombatFXSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Visuals = LoadObject<UBCCombatVisuals>(nullptr, TEXT("/Game/Generated/Combat/DA_CombatVisuals.DA_CombatVisuals"));
 	if (!Visuals)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("BCCombat: run Content/Python/bc/combat.py; there are no combat visuals yet"));
+		BCReady::Silent(TEXT("/Game/Generated/Combat/DA_CombatVisuals"), TEXT("Guns are boxes, and there is no smoke, no holes and no blood but plain scraps. build_all.py, step combat."));
 	}
 	MakePools(InWorld);
+	BCReady::Watch(TEXT("blood and flashes"), this, [this](FString& Words)
+	{
+		int32 Whole = 0;
+		int32 Plain = 0;
+		for (const FPool& Pool : Pools)
+		{
+			const UInstancedStaticMeshComponent* Mesh = Pool.Mesh.Get();
+			const bool bSeen = Mesh && Mesh->GetStaticMesh() && Mesh->IsVisible();
+			Whole += bSeen && !Pool.bPlain ? 1 : 0;
+			Plain += bSeen && Pool.bPlain ? 1 : 0;
+		}
+		const int32 All = static_cast<int32>(EBCParticle::Count);
+		Words = FString::Printf(TEXT("%d of %d kinds of smoke, dust, sparks and blood have their material, %d are plain scraps, %d cannot be seen"), Whole, All, Plain, All - Whole - Plain);
+		return Visuals && Whole == All ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 	BCGrowth::Watch(TEXT("marks and blood"), this, GMaxDecals, [this]
 	{
 		double Count = 0.0;
@@ -163,6 +179,7 @@ void UBCCombatFXSubsystem::MakePools(UWorld& World)
 		}
 		else if (!Spec.bLit)
 		{
+			BCReady::Silent(FName(*(FString(TEXT("combat material ")) + Spec.Material)), TEXT("Smoke, dust, sparks or blood of this kind are plain scraps or not seen at all. build_all.py, step combat."));
 			// While the import is still going on, small plain scraps in the right colour: blood, dust and the way of the bullet have to be seen. Of a cloud, a grey square is worse than nothing.
 			const bool bNeeded = Kind == EBCParticle::Blood || Kind == EBCParticle::Dust || Kind == EBCParticle::Tracer || Kind == EBCParticle::Flash || Kind == EBCParticle::Spark;
 			UMaterialInterface* Plain = bNeeded ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")) : nullptr;

@@ -6,6 +6,7 @@
 #include "BCUISubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "BCReady.h"
 #include "Engine/World.h"
 #include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
@@ -498,6 +499,7 @@ void FBCNotes::Report()
 	Add(TEXT("speed"), FString::Printf(TEXT("%.0f pictures a second over %.0f s; the middle one took %.1f ms, 95 of 100 at most %.1f, 99 of 100 %.1f, the slowest %.0f"), Sum > 0.f ? Times.Num() / Sum : 0.f, Sum, Part(0.5), Part(0.95), Part(0.99), Part(1.0)));
 	Add(TEXT("still being made now"), FBCPending::Now(Owner.GetPlayWorld()).Describe());
 	Add(TEXT("HUD"), Owner.DescribeHud());
+	Text += TEXT("\nREADY, measured now:\n") + BCReady::Page();
 	TArray<FLong> Recent = Long.FilterByPredicate([Now](const FLong& One) { return Now - One.Time < 60.0; });
 	Text += FString::Printf(TEXT("\nPictures that took longer than 60 ms: %d. The worst:\n"), Recent.Num());
 	Recent.Sort([](const FLong& A, const FLong& B) { return A.Ms > B.Ms; });

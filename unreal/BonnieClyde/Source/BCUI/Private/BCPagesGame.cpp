@@ -122,7 +122,12 @@ namespace
 				Line(TEXT("back"), TEXT("Back"), [this]() { Turn(false); });
 				Line(TEXT("crew"), TEXT("Friends and game code"), Open(EBCUIPage::Crew));
 				Line(TEXT("pockets"), TEXT("What you carry"), Open(EBCUIPage::Pockets));
-				Line(TEXT("news"), TEXT("Newspaper"), Open(EBCUIPage::Newspaper));
+				const IBCWalletInterface* Pockets = IBCWalletInterface::Get(UI()->GetLocalState());
+				if (!BCTestMap::IsTownGame(UI()->GetPlayWorld()) || (Pockets && Pockets->CountItem(TEXT("newspaper")) > 0))
+				{
+					// In the small game one has to buy it first.
+					Line(TEXT("news"), TEXT("Read your newspaper"), Open(EBCUIPage::Newspaper));
+				}
 				const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
 				if (Economy && !Economy->GetPlan().Place.IsNone())
 				{
@@ -165,7 +170,7 @@ namespace
 						}
 					});
 				}
-				Line(TEXT("photo"), TEXT("Take a photograph"), [Weak]()
+				Line(TEXT("photo"), TEXT("Photo mode"), [Weak]()
 				{
 					Weak->ClosePage(EBCUIPage::None);
 					Weak->OpenPage(EBCUIPage::Photo);
@@ -785,9 +790,9 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? BCDates::LongText(BCDates::OfDay(DateOf(Day))) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
-					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("City Edition"), EFace::Bold, 12.f) ]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Two cents"), EFace::Text, 12.f, Ink, ETextJustify::Right) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? BCDates::LongText(BCDates::OfDay(DateOf(Day))) : UI()->GetHud().ClockText, EFace::Text, 13.f) ]
+					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("City Edition"), EFace::Bold, 13.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Two cents"), EFace::Text, 13.f, Ink, ETextJustify::Right) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 10.f)[ Rule(true) ];
 			if (Lead)
@@ -1008,7 +1013,7 @@ namespace
 				]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.62f) ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Shop.Footer, EFace::Text, 12.f, Faded, ETextJustify::Left, true) ]
+				+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Shop.Footer, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Buy or sell the selected item")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Leave the shop")) ]);
 		}

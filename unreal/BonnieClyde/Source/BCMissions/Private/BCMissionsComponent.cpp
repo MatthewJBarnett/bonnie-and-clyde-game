@@ -7,6 +7,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCReady.h"
 #include "BCMissionPlayerComponent.h"
 #include "BCMissionRun.h"
 #include "BCMissionSettings.h"
@@ -107,6 +108,15 @@ void UBCMissionsComponent::BeginPlay()
 	{
 		Interaction->RegisterProvider(this);
 	}
+	BCReady::Watch(TEXT("jobs"), this, [this](FString& Words)
+	{
+		const FBCMissionLibrary& All = GetLibrary();
+		const FName Wanted = BCTestMap::IsSlice(GetWorld()) ? BCTestMap::GetSliceMission(GetWorld()) : NAME_None;
+		const bool bKnown = Wanted.IsNone() || All.Find(Wanted) != nullptr;
+		Words = FString::Printf(TEXT("%d in the book, %d on offer, %d running, %d parts not understood, the job of this map: %s"), All.GetMissions().Num(), Offers.Num(), GetRuns().Num(), All.GetProblems().Num(),
+			Wanted.IsNone() ? TEXT("any") : bKnown ? *Wanted.ToString() : TEXT("NOT IN THE BOOK"));
+		return All.GetMissions().IsEmpty() || !bKnown || !All.GetProblems().IsEmpty() || (IsServer() && Listening.IsEmpty()) ? BCReady::EAnswer::No : BCReady::EAnswer::Yes;
+	});
 	// Runs that arrived before the game state did.
 	for (TActorIterator<ABCMissionRun> It(GetWorld()); It; ++It)
 	{

@@ -3,6 +3,7 @@
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
+#include "BCReady.h"
 #include "BCTestMap.h"
 #include "BCUISettings.h"
 #include "BCUIStyle.h"
@@ -11,10 +12,12 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Misc/App.h"
+#include "Misc/Paths.h"
 #include "SBCHud.h"
 
 namespace
@@ -434,6 +437,80 @@ void UBCUISubsystem::WatchHud(float DeltaTime)
 		UE_LOG(LogBC, Error, TEXT("UI: the instruments are not painted (%s). Putting them there again, try %d."), PaintedAt > 0.0 ? TEXT("they were before") : TEXT("they never were"), HudRenewed);
 		Layout->RenewHud();
 	}
+}
+
+void UBCUISubsystem::AnswerReady()
+{
+	const auto CanPaint = [](FString& Words)
+	{
+		if (FApp::CanEverRender() && FSlateApplication::IsInitialized() && FSlateApplication::Get().IsActive())
+		{
+			return true;
+		}
+		Words = TEXT("the window is not in front, or there is no screen");
+		return false;
+	};
+	BCReady::Watch(TEXT("HUD painted"), this, [this, CanPaint](FString& Words)
+	{
+		const double Age = PaintedAt > 0.0 ? FPlatformTime::Seconds() - PaintedAt : -1.0;
+		if (Age >= 0.0 && Age < 1.0)
+		{
+			Words = DescribeHud();
+			// Painted, and empty on purpose: a scene, a page.
+			return Hud.bPlaying && !Hud.bHidden ? BCReady::EAnswer::Yes : BCReady::EAnswer::NotNow;
+		}
+		if (!CanPaint(Words))
+		{
+			return BCReady::EAnswer::NotNow;
+		}
+		Words = (Age < 0.0 ? FString(TEXT("never painted, ")) : FString::Printf(TEXT("last painted %.0f s ago, "), Age)) + DescribeHud();
+		return BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("small map"), this, [this, CanPaint](FString& Words)
+	{
+		if (GetSetting(TEXT("hud.map"), 1.f) < 0.5f || !Hud.bPlaying || Hud.bHidden || Hud.Letterbox > 0.f || !CanPaint(Words))
+		{
+			Words = Words.IsEmpty() ? FString(TEXT("turned off, or covered by a scene or a page")) : Words;
+			return BCReady::EAnswer::NotNow;
+		}
+		const bool bPainted = MapPaintedAt > 0.0 && FPlatformTime::Seconds() - MapPaintedAt < 1.0;
+		Words = FString(bPainted ? TEXT("painted") : TEXT("not painted")) + (Map.IsValid() ? TEXT(", its data is there") : TEXT(", its data never came"));
+		return bPainted && Map.IsValid() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("letters"), this, [](FString& Words)
+	{
+		TArray<FString> Lost;
+		for (const TCHAR* File : { TEXT("BCText.ttf"), TEXT("BCTextBold.ttf"), TEXT("BCHead.ttf") })
+		{
+			if (!IFileManager::Get().FileExists(*(FPaths::ProjectContentDir() / TEXT("Data/UI") / File)))
+			{
+				Lost.Add(File);
+			}
+		}
+		Words = Lost.IsEmpty() ? FString(TEXT("three typefaces")) : TEXT("missing: ") + FString::Join(Lost, TEXT(", "));
+		return Lost.IsEmpty() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("HUD sources"), this, [this](FString& Words)
+	{
+		TArray<FString> Names;
+		for (const TWeakObjectPtr<UObject>& Item : Providers)
+		{
+			if (const UObject* Object = Item.Get())
+			{
+				Names.Add(Object->GetClass()->GetName());
+			}
+		}
+		TArray<FString> Lost;
+		for (const TCHAR* Name : { TEXT("BCMissionsComponent"), TEXT("BCLawStateComponent"), TEXT("BCInteractorComponent"), TEXT("BCVehicleUserComponent"), TEXT("BCWalletComponent") })
+		{
+			if (!Names.Contains(Name))
+			{
+				Lost.Add(Name);
+			}
+		}
+		Words = FString::Printf(TEXT("%d tell the instruments something"), Names.Num()) + (Lost.IsEmpty() ? FString() : TEXT(". Missing: ") + FString::Join(Lost, TEXT(", ")));
+		return Lost.IsEmpty() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 }
 
 double UBCUISubsystem::GetPainted(TArray<FString>& OutWords, bool& bOutMap) const

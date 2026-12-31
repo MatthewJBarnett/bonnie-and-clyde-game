@@ -31,6 +31,11 @@ namespace BCTestMap
 	BCCORE_API bool IsSpotHere(const UWorld* World, const FVector& Spot);
 	/** Other jobs and encounters of the small game, beside its bank. False on other maps and while an automatic test plays the bank. */
 	BCCORE_API bool IsOfferedHere(const UWorld* World, FName Mission);
+	/**
+	 * True for what the small game does without, because nothing in it says why it is there: a rule, a button or a message, by the name under LeftOut in [TownGame] of
+	 * Config/DefaultGame.ini. False on every other map. Why each one is out: docs/unreal/makes-sense.md.
+	 */
+	BCCORE_API bool IsLeftOut(const UWorld* World, FName What);
 	/** The mission a slice is there for. Console variable BC.Slice.Mission or -BCSliceMission=, set before the map opens; else the one its map was made for. */
 	BCCORE_API FName GetSliceMission(const UWorld* World);
 }

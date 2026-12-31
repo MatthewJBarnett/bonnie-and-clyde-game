@@ -1,6 +1,7 @@
 #include "BCUIStyle.h"
 
 #include "BCLog.h"
+#include "BCReady.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Brushes/SlateNoResource.h"
 #include "Engine/Texture2D.h"
@@ -59,6 +60,10 @@ namespace
 		if (Texture)
 		{
 			Texture->AddToRoot();
+		}
+		else
+		{
+			BCReady::Silent(FName(*(TEXT("picture ") + File)), TEXT("A plain rectangle or nothing stands in its place in the instruments and pages."));
 		}
 		return Texture;
 	}

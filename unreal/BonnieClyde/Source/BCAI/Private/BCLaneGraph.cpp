@@ -5,6 +5,7 @@
 #include "BCAITypes.h"
 #include "BCDataSubsystem.h"
 #include "BCTestMap.h"
+#include "BCReady.h"
 #include "BCWorldFile.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -147,6 +148,11 @@ void UBCLaneGraphSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 
+	BCReady::Watch(TEXT("streets"), this, [this](FString& Words)
+	{
+		Words = FString::Printf(TEXT("%d roads, %d lanes, %d pavements, %d doors, %d places to stay"), Edges.Num(), Lanes.Num(), WalkLinks.Num(), Doors.Num(), Spots.Num());
+		return bReady && !Lanes.IsEmpty() && !WalkLinks.IsEmpty() && !Doors.IsEmpty() && !Spots.IsEmpty() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 	LoadTowns();
 	if (BCTestMap::Is(&InWorld))
 	{
@@ -181,6 +187,10 @@ void UBCLaneGraphSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	const int32 Counts[] = {Lanes.Num(), Nodes.Num(), WalkLinks.Num(), Parking.Num(), Spots.Num()};
 	Checksum = FCrc::MemCrc32(Counts, sizeof(Counts), Checksum);
 	bReady = Edges.Num() > 0;
+	if (!bReady)
+	{
+		BCReady::Silent(TEXT("streets"), TEXT("No roads were found: the town has neither passers-by nor traffic. Content/Data/World/network.json."));
+	}
 	UE_LOG(LogBCAI, Log, TEXT("Lane graph from %s: %d roads, %d lanes, %d junctions, %d pavements, %d doors, %d parking spots, %d places to stay, checksum %08x"),
 		Source, Edges.Num(), Lanes.Num(), Nodes.Num(), WalkLinks.Num(), Doors.Num(), Parking.Num(), Spots.Num(), Checksum);
 }

@@ -3,6 +3,7 @@
 #include "BCCsv.h"
 #include "BCDataSubsystem.h"
 #include "BCGrowth.h"
+#include "BCReady.h"
 #include "BCModelAsset.h"
 #include "BCTestMap.h"
 #include "BCTrain.h"
@@ -60,6 +61,22 @@ void UBCVehicleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		Effects = InWorld.SpawnActor<ABCVehicleEffects>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	}
 	bReady = true;
+	BCReady::Watch(TEXT("cars"), this, [this](FString& Words)
+	{
+		int32 All = 0;
+		TArray<FString> Boxes;
+		for (const TWeakObjectPtr<ABCVehicle>& Weak : Vehicles)
+		{
+			const ABCVehicle* Car = Weak.Get();
+			All += Car ? 1 : 0;
+			if (Car && Car->GetVisuals() && !Car->GetVisuals()->HasModel())
+			{
+				Boxes.AddUnique(Car->GetSpec().Id.ToString());
+			}
+		}
+		Words = FString::Printf(TEXT("%d that can be driven"), All) + (Boxes.IsEmpty() ? FString() : TEXT(", without a model: ") + FString::Join(Boxes, TEXT(", ")));
+		return !Boxes.IsEmpty() ? BCReady::EAnswer::No : All > 0 ? BCReady::EAnswer::Yes : GetWorld()->GetNetMode() == NM_Client ? BCReady::EAnswer::NotNow : BCReady::EAnswer::No;
+	});
 	BCGrowth::Watch(TEXT("cars"), this, 0, [this] { return static_cast<double>(Vehicles.Num()); });
 	BCGrowth::Watch(TEXT("burnt cars"), this, UBCVehicleSettings::Get().MostWrecks, [this]
 	{

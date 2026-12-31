@@ -1,5 +1,7 @@
 #include "BCLawSubsystem.h"
 
+#include "BCReady.h"
+
 #include "BCCsv.h"
 #include "BCCollision.h"
 #include "BCDataSubsystem.h"
@@ -85,6 +87,16 @@ float UBCLawSubsystem::Difficulty() const
 void UBCLawSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	BCReady::Watch(TEXT("law"), this, [this](FString& Words)
+	{
+		if (!IsAuthority())
+		{
+			Words = TEXT("works on the computer of the host");
+			return BCReady::EAnswer::NotNow;
+		}
+		Words = bReady ? FString::Printf(TEXT("at work, listens to %d kinds of events"), Listeners.Num()) : FString(TEXT("has not started: no crime has a consequence"));
+		return bReady && !Listeners.IsEmpty() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 	StartUp();
 }
 

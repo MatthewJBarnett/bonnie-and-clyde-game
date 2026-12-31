@@ -1,5 +1,6 @@
 #include "BCLawHunter.h"
 
+#include "BCTestMap.h"
 #include "BCGameFramework.h"
 
 #include "BCDataSubsystem.h"
@@ -155,7 +156,11 @@ FBCOutlaw* FBCLawHunter::Quarry() const
 
 bool FBCLawHunter::ShouldStart() const
 {
-	// Hired in February 1934, sooner if they force the matter.
+	// Hired in February 1934, sooner if they force the matter. In the small game it is May 1933, and nobody has heard of him.
+	if (BCTestMap::IsLeftOut(Law.GetWorld(), TEXT("hamer")))
+	{
+		return false;
+	}
 	const ABCGameState* Calendar = Law.GetWorld() ? Law.GetWorld()->GetGameState<ABCGameState>() : nullptr;
 	if (Calendar && Calendar->GetDateDay() >= 700)
 	{

@@ -6,6 +6,7 @@
 #include "BCGameFramework.h"
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
+#include "BCReady.h"
 #include "BCWeatherMeshes.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
@@ -91,7 +92,12 @@ namespace
 	T* LoadGenerated(const TCHAR* Name)
 	{
 		const FString Path = FString::Printf(TEXT("%s%s.%s"), AssetFolder, Name, Name);
-		return Cast<T>(FSoftObjectPath(Path).TryLoad());
+		T* Found = Cast<T>(FSoftObjectPath(Path).TryLoad());
+		if (!Found)
+		{
+			BCReady::Silent(FName(*Path), TEXT("Made by the step environment of build_all.py. Without it a part of the sky or of the weather is not there."));
+		}
+		return Found;
 	}
 
 	double Smooth(double From, double To, double Value)
@@ -398,7 +404,7 @@ void ABCEnvironmentRig::ApplyQuality()
 			}
 			else
 			{
-				UE_LOG(LogBC, Warning, TEXT("Environment: this engine has no console variable for %s"), *Line);
+				BCReady::Silent(FName(*(TEXT("sky setting ") + Line)), TEXT("This engine has no such setting: the sky keeps the engine's own value."));
 			}
 		}
 	}
@@ -431,6 +437,18 @@ void ABCEnvironmentRig::OnConstruction(const FTransform& Transform)
 void ABCEnvironmentRig::BeginPlay()
 {
 	Super::BeginPlay();
+	BCReady::Watch(TEXT("sky"), this, [this](FString& Words)
+	{
+		if (!FApp::CanEverRender())
+		{
+			Words = TEXT("there is no screen");
+			return BCReady::EAnswer::NotNow;
+		}
+		const bool bDome = Dome && Dome->IsVisible() && Dome->GetStaticMesh();
+		const bool bValues = Shared && Surfaces;
+		Words = FString::Printf(TEXT("dome %s, values for the materials %s, daylight %.0f lux"), bDome ? TEXT("there") : TEXT("missing"), bValues ? TEXT("there") : TEXT("missing"), GetDaylight());
+		return bDome && bValues && IsActorTickEnabled() ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 	if (GetNetMode() == NM_DedicatedServer || !FApp::CanEverRender())
 	{
 		SetActorTickEnabled(false);

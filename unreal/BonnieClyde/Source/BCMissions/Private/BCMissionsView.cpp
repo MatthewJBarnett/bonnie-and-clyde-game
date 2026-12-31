@@ -791,7 +791,7 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.LineValues.Add(Dollars(Run->Result.Cents));
 		Out.LineNames.Add(TEXT("Time"));
 		Out.LineValues.Add(ClockText(Run->Result.Seconds));
-		Out.LineNames.Add(TEXT("Dead"));
+		Out.LineNames.Add(TEXT("People killed"));
 		Out.LineValues.Add(FString::FromInt(Run->Result.Kills));
 		Out.Revision = Run->Serial;
 		return true;

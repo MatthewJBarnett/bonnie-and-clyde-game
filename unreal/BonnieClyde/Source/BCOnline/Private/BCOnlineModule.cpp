@@ -1,8 +1,10 @@
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCOnlineSettings.h"
+#include "BCReady.h"
 #include "GameMapsSettings.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CoreDelegates.h"
 #include "Modules/ModuleManager.h"
 
 class FBCOnlineModule : public FDefaultModuleImpl

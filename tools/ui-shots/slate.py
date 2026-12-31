@@ -566,7 +566,7 @@ class World:
         fmath = {
             'Max': max, 'Min': min, 'Abs': abs, 'Clamp': lambda v, a, b: max(a, min(b, v)), 'RoundToInt32': up, 'RoundToInt': up, 'CeilToInt32': math.ceil, 'FloorToInt32': math.floor, 'RoundToFloat': up,
             'Sin': math.sin, 'Cos': math.cos, 'Tan': math.tan, 'Atan2': math.atan2, 'Atan': math.atan, 'DivideAndRoundUp': lambda a, b: -(-a // b), 'Sqrt': math.sqrt, 'Pow': pow, 'Fmod': math.fmod, 'Frac': lambda v: v - math.floor(v), 'Loge': math.log, 'Exp': math.exp,
-            'DegreesToRadians': math.radians, 'RadiansToDegrees': math.degrees, 'Lerp': lambda a, b, t: a + (b - a) * t, 'Square': lambda v: v * v, 'IsNearlyEqual': lambda a, b: abs(a - b) < 1e-4, 'FInterpTo': lambda a, b, d, s: b,
+            'DegreesToRadians': math.radians, 'RadiansToDegrees': math.degrees, 'Lerp': lambda a, b, t: a + (b - a) * t, 'Square': lambda v: v * v, 'IsNearlyEqual': lambda a, b: abs(a - b) < 1e-4, 'FindDeltaAngleDegrees': lambda a, b: (b - a + 180) % 360 - 180, 'FInterpTo': lambda a, b, d, s: b,
             'GetMappedRangeValueClamped': lambda i, o, v: o.X + (o.Y - o.X) * max(0, min(1, (v - i.X) / (i.Y - i.X))), 'SinCos': sincos}
         n = {'FMath::' + k: f for k, f in fmath.items()}
         put = lambda kind: lambda out, layer, g, *a: out.append((layer, kind, g, a))
@@ -577,7 +577,7 @@ class World:
             'FLinearColor::White': Colour(1, 1, 1), 'FLinearColor::Black': Colour(0, 0, 0), 'FLinearColor::Transparent': Colour(0, 0, 0, 0), 'FVector2f::ZeroVector': V(0, 0), 'FVector::ZeroVector': V(0, 0, 0), 'FVector2D::ZeroVector': V(0, 0),
             'FVector::Dist': lambda a, b: (a - b).Size(), 'FVector2f::Distance': lambda a, b: (a - b).Size(), 'FSlateRect::DoRectanglesIntersect': lambda a, b: a.l < b.r and b.l < a.r and a.t < b.b and b.t < a.b,
             'SNullWidget::NullWidget': self.null, 'FPlatformTime::Seconds': lambda: 12.34, 'FSlateNoResource': lambda: self.empty, 'FButtonStyle': lambda *a: W('style'), 'AsWeak': S, 'AsShared': S,
-            'V2': copying.copy, 'Font': self.font, 'Measure': lambda t, f: V(*measure(t, f)), 'Brush': self.brush, 'Solid': lambda: self.solid, 'HasPicture': lambda name: bool(name) and self.brush(name) is not self.solid, 'GetTextScale': lambda: self.scale, 'ListStyle': S, 'BarStyle': S, 'BCComplete::Missing': lambda: '', 'AskNow': lambda f: f(),
+            'V2': copying.copy, 'Font': self.font, 'Measure': lambda t, f: V(*measure(t, f)), 'Brush': self.brush, 'Solid': lambda: self.solid, 'HasPicture': lambda name: bool(name) and self.brush(name) is not self.solid, 'GetTextScale': lambda: self.scale, 'ListStyle': S, 'BarStyle': S, 'BCComplete::Missing': lambda: '', 'AskNow': lambda f: f(), 'NM_Client': 'NM_Client',
             'UBCUISubsystem::MostToasts': 3, 'UBCUISubsystem::GetKeyLabel': ui.GetKeyLabel, 'BCTestMap::HasStory': lambda w: ui.story, 'BCTestMap::IsTownGame': lambda w: not ui.story, 'BCTestMap::IsPlaceHere': lambda w, i: ui.story or i in ui.places,
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
             'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,

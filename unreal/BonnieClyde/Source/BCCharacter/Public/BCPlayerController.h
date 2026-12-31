@@ -157,6 +157,12 @@ private:
 	TMap<FName, float> InputBlocks;
 	/** The one guard for all: whoever cannot move or look for ten seconds without a scene, a page, a game or handcuffs as the reason is let go, and the log says by whom they were held. */
 	void WatchStuck(float DeltaTime);
+	/** The keys for walking, driving and shooting are asked for once; if they are lost, or came before the player did, they are turned on again. */
+	void WatchContexts(float DeltaTime);
+	/** Its lines of the page READY, see BCReady.h. */
+	void AnswerReady();
+	float ContextWait = 0.f;
+	float KeysGone = 0.f;
 	float StuckFor = 0.f;
 	TWeakObjectPtr<ABCCharacter> BoundCombat;
 	bool bWalking = false;

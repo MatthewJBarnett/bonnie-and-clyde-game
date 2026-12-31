@@ -203,7 +203,7 @@ namespace
 			static const TMap<FName, FString> Plain = {
 				{ TEXT("Look"), TEXT("Look around") },
 				{ TEXT("Menu"), TEXT("Pause and menu") },
-				{ TEXT("PhotoMode"), TEXT("Take a photograph") },
+				{ TEXT("PhotoMode"), TEXT("Photo mode") },
 				{ TEXT("PushToTalk"), TEXT("Talk to your friends (hold)") },
 				{ TEXT("Look.Up"), TEXT("Look up") },
 				{ TEXT("Look.Down"), TEXT("Look down") },

@@ -2,6 +2,7 @@
 
 #include "BCGameUserSettings.h"
 #include "BCInputSubsystem.h"
+#include "BCReady.h"
 #include "BCUIStyle.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
 #include "Engine/Engine.h"
@@ -41,6 +42,10 @@ namespace
 		if (IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name))
 		{
 			Variable->Set(Value, ECVF_SetByGameSetting);
+		}
+		else
+		{
+			BCReady::Silent(FName(Name), TEXT("This engine has no such setting: the slider in the menu does nothing."));
 		}
 	}
 }

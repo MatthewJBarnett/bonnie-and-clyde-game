@@ -1,12 +1,15 @@
 #include "BCPlayerController.h"
 
+#include "BCAppearanceComponent.h"
 #include "BCCharacter.h"
 #include "BCFeel.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCPartyComponent.h"
 #include "BCPlayerCameraManager.h"
+#include "BCReady.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
@@ -65,6 +68,7 @@ void ABCPlayerController::BeginPlay()
 	if (IsLocalController())
 	{
 		SetInputMode(FInputModeGameOnly());
+		AnswerReady();
 	}
 	else if (HasAuthority())
 	{
@@ -314,6 +318,7 @@ void ABCPlayerController::SetupInputComponent()
 	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
 	if (!Input || !Keys)
 	{
+		BCReady::Silent(TEXT("keys of the player"), TEXT("No Enhanced Input component or no list of keys: nobody can walk, look or shoot."));
 		return;
 	}
 
@@ -397,6 +402,77 @@ void ABCPlayerController::UpdateContexts()
 	bWalking = bSprintHeld = false;
 }
 
+void ABCPlayerController::WatchContexts(float DeltaTime)
+{
+	ContextWait -= DeltaTime;
+	if (ContextWait > 0.f)
+	{
+		return;
+	}
+	ContextWait = 1.f;
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	const ULocalPlayer* Local = GetLocalPlayer();
+	if (!Keys || !Local || !bContextsReady)
+	{
+		return;
+	}
+	// Nobody ever turns these off.
+	Keys->SetContextActive(Local, BCInput::ContextCommon, true);
+	const IBCMinigameService* Games = IBCMinigameService::Get(this);
+	const FName Needed = bVehicleContext ? BCInput::ContextVehicle : BCInput::ContextFoot;
+	// A scene has keys of its own, and whoever fishes or takes a photograph has neither feet nor a gun.
+	const bool bOthers = IsInputBlocked() || (Games && Games->FindSessionOf(PlayerState)) || Keys->IsContextActive(Local, BCInput::ContextMenu) || Keys->IsContextActive(Local, BCInput::ContextScene);
+	const bool bWhole = Keys->IsContextActive(Local, Needed) && Keys->IsContextActive(Local, BCInput::ContextWeapon);
+	KeysGone = bOthers || bWhole ? 0.f : KeysGone + 1.f;
+	if (KeysGone > 2.f)
+	{
+		KeysGone = 0.f;
+		UE_LOG(LogBC, Warning, TEXT("Keys: those for %s or for the gun were off and nobody had a reason. Turned on again."), *Needed.ToString());
+		Keys->SetContextActive(Local, Needed, true);
+		Keys->SetContextActive(Local, BCInput::ContextWeapon, true);
+	}
+}
+
+void ABCPlayerController::AnswerReady()
+{
+	BCReady::Watch(TEXT("keys bound"), this, [this](FString& Words)
+	{
+		const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+		if (!Keys)
+		{
+			Words = TEXT("there is no list of keys");
+			return BCReady::EAnswer::No;
+		}
+		return Keys->Check(this, Words);
+	});
+	BCReady::Watch(TEXT("body"), this, [this](FString& Words)
+	{
+		if (!HomeCharacter)
+		{
+			Words = TEXT("the player has nobody");
+			return BCReady::EAnswer::No;
+		}
+		const USkeletalMeshComponent* Mesh = HomeCharacter->GetMesh();
+		const UBCAppearanceComponent* Clothes = HomeCharacter->GetAppearance();
+		const bool bMesh = Mesh && Mesh->GetSkeletalMeshAsset();
+		const bool bMoves = bMesh && Mesh->GetAnimInstance() && Clothes && Clothes->GetAnimSet();
+		const bool bFalls = bMesh && Mesh->GetPhysicsAsset();
+		Words = FString::Printf(TEXT("%s, model %s, movements %s, physics %s"), *HomeCharacter->GetName(), bMesh ? TEXT("there") : TEXT("missing"), bMoves ? TEXT("there") : TEXT("missing"), bFalls ? TEXT("there") : TEXT("missing"));
+		return bMesh && bMoves && bFalls ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
+	BCReady::Watch(TEXT("camera"), this, [this](FString& Words)
+	{
+		if (!HomeCharacter || !PlayerCameraManager)
+		{
+			Words = PlayerCameraManager ? TEXT("there is nobody to look at") : TEXT("there is no camera");
+			return BCReady::EAnswer::No;
+		}
+		const double Away = FVector::Dist(PlayerCameraManager->GetCameraLocation(), HomeCharacter->GetActorLocation());
+		Words = FString::Printf(TEXT("%.1f m from the player%s"), Away * 0.01, IsInputBlocked() ? TEXT(", during a scene or a page") : TEXT(""));
+		return Away < 1500.0 ? BCReady::EAnswer::Yes : IsInputBlocked() ? BCReady::EAnswer::NotNow : BCReady::EAnswer::No;
+	});
+}
+
 void ABCPlayerController::SetInputBlocked(FName Source, bool bBlocked)
 {
 	if (float* Silent = bBlocked ? InputBlocks.Find(Source) : nullptr)
@@ -427,6 +503,7 @@ IBCCombatantInterface* ABCPlayerController::GetCombatant() const
 void ABCPlayerController::PlayerTick(float DeltaTime)
 {
 	UpdateContexts();
+	WatchContexts(DeltaTime);
 	WatchStuck(DeltaTime);
 	ReadSettings(DeltaTime);
 	if (!bLookedThisFrame)

@@ -56,6 +56,8 @@ public:
 	bool GetMark(FName Name, FTransform& OutPose) const;
 	/** One of the far models is on show, whose parts do not move except for the wheels. */
 	bool IsFar() const { return FarLevel > 0; }
+	/** Its real model is on show, not the boxes. */
+	bool HasModel() const { return Art != nullptr; }
 
 private:
 	static constexpr int32 FarLevels = 3;

@@ -12,6 +12,7 @@
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
+#include "BCReady.h"
 #include "BCNotes.h"
 #include "BCUISettings.h"
 #include "BCUIStyle.h"
@@ -297,6 +298,7 @@ void UBCUISubsystem::AttachTo(APlayerController* Controller)
 		}
 	}
 	ProviderWait = PollWait = RouteWait = PlaceWait = 0.f;
+	AnswerReady();
 }
 
 void UBCUISubsystem::Detach()
@@ -383,14 +385,15 @@ void UBCUISubsystem::Detach()
 
 void UBCUISubsystem::BindInput(APlayerController* Controller)
 {
-	bInputBound = true;
 	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(Controller->InputComponent);
 	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(Controller);
 	if (!Input || !Keys)
 	{
-		UE_LOG(LogBC, Error, TEXT("UI: the player controller has no Enhanced Input component, so no page can be opened with a key."));
+		// Asked again with every frame.
+		BCReady::Silent(TEXT("keys of the pages"), TEXT("The player controller has no Enhanced Input component yet: no page can be opened with a key."));
 		return;
 	}
+	bInputBound = true;
 	Keys->SetContextActive(GetLocalPlayer(), BCInput::ContextCommon, true);
 
 	Input->BindAction(Keys->GetAction(BCInput::Menu), ETriggerEvent::Started, this, &UBCUISubsystem::OnMenuKey);
@@ -1858,6 +1861,12 @@ void UBCUISubsystem::OnPaper(const FBCEvent& Event)
 	}
 	TArray<FBCNewsStory> Stories;
 	Life->GetNews(NAME_None, 1, Stories);
+	if (BCTestMap::IsTownGame(GetPlayWorld()))
+	{
+		// Nobody has it for nothing: the drugstore sells it.
+		ShowHint(TEXT("paper_town"), TEXT("The morning paper is out. The drugstore on Main Street sells it. Then you can read it: press {Menu} and choose More."), 8.f, false);
+		return;
+	}
 	const bool bLine = Stories.Num() > 0 && !Stories[0].Headline.IsEmpty();
 	ShowToast(bLine ? TEXT("In the morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
 	ShowHint(TEXT("paper"), TEXT("Press {Menu} and choose Newspaper to read it. The newspapers only print what people have told them, so some of it is wrong."), 8.f, false);

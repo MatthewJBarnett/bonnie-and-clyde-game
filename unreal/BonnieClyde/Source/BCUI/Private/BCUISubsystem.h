@@ -571,6 +571,8 @@ private:
 	void WatchKeys(float DeltaTime);
 	/** The instruments must be on the screen. If they are not, says so in the log and puts them there again. */
 	void WatchHud(float DeltaTime);
+	/** Its lines of the page READY, see BCReady.h. */
+	void AnswerReady();
 	enum class EKeyList : uint8 { Unknown, All, Off };
 	EKeyList KeyList = EKeyList::Unknown;
 	struct FKeyUse

@@ -63,7 +63,7 @@ namespace
 		{ TEXT("Single shot or automatic"), TEXT("FireMode") },
 		{ TEXT("Your special skill"), TEXT("Special") },
 		{ TEXT("Cover your ears"), TEXT("CoverEars") },
-		{ TEXT("Take a photograph"), TEXT("PhotoMode") },
+		{ TEXT("Photo mode"), TEXT("PhotoMode") },
 	};
 	const FKeyRow ExtraOthers[] = {
 		{ TEXT("Point (hold: say something)"), TEXT("Ping") },

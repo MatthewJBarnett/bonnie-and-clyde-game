@@ -105,6 +105,12 @@ bool BCTestMap::IsOfferedHere(const UWorld* World, FName Mission)
 	return IsTownGame(World) && !GIsAutomationTesting && Names.Contains(Mission);
 }
 
+bool BCTestMap::IsLeftOut(const UWorld* World, FName What)
+{
+	static const TSet<FName> Names = ReadTownList(TEXT("LeftOut"));
+	return Names.Contains(What) && IsTownGame(World);
+}
+
 bool BCTestMap::Is(const UWorld* World)
 {
 	// In the editor the name of the map gets a prefix, but not its folder.

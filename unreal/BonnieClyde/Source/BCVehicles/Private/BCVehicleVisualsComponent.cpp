@@ -719,7 +719,9 @@ void UBCVehicleVisualsComponent::PaintMesh(UStaticMeshComponent& Mesh, EBCPart P
 	const FLinearColor Colour = FMath::Lerp(FLinearColor(bFender ? Vehicle->GetLook().Fender : Vehicle->GetLook().Paint), FLinearColor(0.012f, 0.0105f, 0.0095f), FMath::Min(1.f, Burn * 1.15f));
 	// The burnt model is painted as it is: no more soot on top of it. The far one is the sound car, and needs it.
 	const bool bPainted = bBurnt && !FarMeshes.Contains(&Mesh);
-	Mesh.SetCustomPrimitiveDataFloat(Slot::Dirt, FMath::Min(1.f, State.Dirt / 255.f + (bPainted ? 0.f : Burn * 0.4f)));
+	// Dry dust never hides the paint: on Main Street every car had become the same brown thing. Mud may. BCTrafficVisual does the same.
+	const float Shows = DirtPlace == 0 || DirtPlace == 2 ? 0.9f : 0.55f;
+	Mesh.SetCustomPrimitiveDataFloat(Slot::Dirt, FMath::Min(1.f, Shows * State.Dirt / 255.f + (bPainted ? 0.f : Burn * 0.4f)));
 	Mesh.SetCustomPrimitiveDataFloat(Slot::Damage, bPainted ? 0.f : FMath::Clamp((1.f - State.Health / 255.f) * 0.55f + Burn, 0.f, 1.f));
 	Mesh.SetCustomPrimitiveDataFloat(Slot::DirtPlace, static_cast<float>(FMath::Max(DirtPlace, 0)));
 	Mesh.SetCustomPrimitiveDataVector3(Slot::Paint, FVector(Colour.R, Colour.G, Colour.B));

@@ -2,6 +2,7 @@
 
 #include "BCLegendStateComponent.h"
 
+#include "BCTestMap.h"
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLegend.h"
@@ -203,7 +204,7 @@ void UBCLegendStateComponent::OnRep_Legend()
 void UBCLegendStateComponent::OnRep_Look()
 {
 	LegendChanged.Broadcast();
-	if (HasBegunPlay() && Look.Id > 0)
+	if (HasBegunPlay() && Look.Id > 0 && !BCTestMap::IsLeftOut(GetWorld(), TEXT("legend")))
 	{
 		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this))
 		{
@@ -414,7 +415,7 @@ void UBCLegendStateComponent::StepYard()
 	UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this);
 	const UBCInteractionServiceBase* Buildings = UBCInteractionServiceBase::Get(this);
 	const double Time = GetWorld()->GetTimeSeconds();
-	if (!Game || !Person || !Audio || !Buildings || Time < YardNext)
+	if (!Game || !Person || !Audio || !Buildings || Time < YardNext || BCTestMap::IsLeftOut(GetWorld(), TEXT("legend")))
 	{
 		return;
 	}
@@ -615,6 +616,10 @@ FString UBCLegendStateComponent::LineText(const FBCWordLine& Line) const
 
 void UBCLegendStateComponent::GetUIJournal(const APlayerController* Player, TArray<FBCUIJournalEntry>& Out) const
 {
+	if (BCTestMap::IsLeftOut(GetWorld(), TEXT("legend")))
+	{
+		return;
+	}
 	const auto Add = [&Out](const TCHAR* Id, const FString& Title, const FString& Body, EBCUIJournalState State = EBCUIJournalState::Open) -> FBCUIJournalEntry&
 	{
 		FBCUIJournalEntry& Entry = Out.AddDefaulted_GetRef();

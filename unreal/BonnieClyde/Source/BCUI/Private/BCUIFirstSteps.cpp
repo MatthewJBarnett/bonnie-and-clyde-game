@@ -114,7 +114,7 @@ void UBCUISubsystem::TeachFirstSteps(float DeltaTime)
 	if (First.bWasWanted && !bWanted)
 	{
 		First.bWasWanted = false;
-		if (Teach(TEXT("word_travels"), TEXT("The police here have stopped looking for you. But the news spreads by telephone, newspaper and talk, so people in the next town may already know what you did.")))
+		if (!BCTestMap::IsTownGame(GetPlayWorld()) && Teach(TEXT("word_travels"), TEXT("The police here have stopped looking for you. But the news spreads by telephone, newspaper and talk, so people in the next town may already know what you did.")))
 		{
 			return;
 		}
@@ -306,7 +306,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		const bool bAtBank = Bank && FVector::Dist2D(Bank->Position, Hud.Place) < 12000.0;
 		First.Lines = bAtBank ? 1 : 2;
 		// Who and where stands under NOW all the time. Here only how one gets there.
-		PutHint(TEXT("town_work"), TEXT("The red line on the small map leads to the gold star. That is where the story begins. Walk up to the person under the star and press {Interact}."), 9.f);
+		PutHint(TEXT("town_work"), TEXT("Follow the red line on the small map to the star. Walk up to the person under it and press {Interact}."), 9.f);
 	}
 	else
 	{
@@ -315,7 +315,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		{
 			return false;
 		}
-		PutHint(TEXT("town_car"), TEXT("The Ford at the curb is yours. Walk to its door and press {Interact} to get in. {Map} opens the map."), 8.f);
+		PutHint(TEXT("town_car"), TEXT("The Ford at the curb is yours. You need it later: walk to its door and press {Interact} to get in. {Map} opens the map."), 8.f);
 	}
 	First.Rest = 12.f;
 	return true;
@@ -411,7 +411,7 @@ bool UBCUISubsystem::SayWhatElse()
 		First.NextIdea = 90.f;
 		return true;
 	}
-	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("The back room of the Barrow filling station in West Dallas belongs to you. You can sleep there, change clothes and stash your money."));
+	return First.Free > 90.f && Tell(TEXT("gv_home"), TEXT("Clyde's parents have a filling station in West Dallas. They let you use the back room: you can sleep there, change clothes and hide your money."));
 }
 
 bool UBCUISubsystem::IsWithinSenses(const AActor* Friend, double Earshot) const

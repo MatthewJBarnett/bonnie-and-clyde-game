@@ -1,5 +1,6 @@
 #include "BCInteractionSubsystem.h"
 
+#include "BCTestMap.h"
 #include "Async/Async.h"
 #include "BCCarryActors.h"
 #include "BCCollision.h"
@@ -7,6 +8,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCGrowth.h"
+#include "BCReady.h"
 #include "BCInteractionSettings.h"
 #include "BCInteractionStateComponent.h"
 #include "BCInteractionTags.h"
@@ -135,6 +137,27 @@ void UBCInteractionSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Art = UBCInteractionSettings::Get().Art.LoadSynchronous();
 	Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	LoadPlaces();
+	if (!Art)
+	{
+		BCReady::Silent(FName(*UBCInteractionSettings::Get().Art.ToString()), TEXT("Sacks and other things that are carried are plain boxes. build_all.py, step interaction."));
+	}
+	BCReady::Watch(TEXT("prompts"), this, [this](FString& Words)
+	{
+		int32 Speakers = 0;
+		for (const TWeakObjectPtr<UObject>& One : Providers)
+		{
+			Speakers += One.IsValid() ? 1 : 0;
+		}
+		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+		const UBCInteractorComponent* Hand = Player ? Player->FindComponentByClass<UBCInteractorComponent>() : nullptr;
+		TArray<FBCThingView> Things;
+		if (Hand)
+		{
+			Hand->FindThings(4000.0, Things);
+		}
+		Words = FString::Printf(TEXT("%d buildings, %d modules offer something, %d things within 40 m%s"), Places.Num(), Speakers, Things.Num(), Hand ? TEXT("") : TEXT(", and the player has no part that uses the E key"));
+		return !Hand || Places.Num() == 0 || Speakers < 4 ? BCReady::EAnswer::No : Things.IsEmpty() ? BCReady::EAnswer::NotNow : BCReady::EAnswer::Yes;
+	});
 	BCGrowth::Watch(TEXT("sacks"), this, 0, [this] { return static_cast<double>(Bags.Num()); });
 }
 
@@ -929,6 +952,8 @@ void UBCInteractionSubsystem::BuildOptions(const FBCInteractTarget& Target, cons
 			Extra->AddOptions(Target, By, Out);
 		}
 	}
+	// Buttons that the small game does without, whoever added them.
+	Out.RemoveAll([this](const FBCInteractOption& Option) { return BCTestMap::IsLeftOut(GetWorld(), Option.Action); });
 	for (FBCInteractOption& Option : Out)
 	{
 		// People, cars and things on the ground answer from three metres, like doors. What the hands do at a drawer or a safe keeps its own reach.
@@ -1054,7 +1079,7 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 		Other->GetActions(By, Actions);
 		for (const FKnown& Entry : Known)
 		{
-			if (Actions.Contains(FName(Entry.Id)))
+			if (Actions.Contains(FName(Entry.Id)) && !BCTestMap::IsLeftOut(GetWorld(), FName(Entry.Id)))
 			{
 				FBCInteractOption& Option = Add(Out, TEXT("person"), Entry.Label, Entry.Hold, Entry.Order);
 				Option.Payload = static_cast<int32>(&Entry - Known);

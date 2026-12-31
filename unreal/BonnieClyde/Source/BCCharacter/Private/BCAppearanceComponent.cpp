@@ -4,6 +4,7 @@
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCPlayStyle.h"
+#include "BCReady.h"
 #include "BCStandInBody.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -259,6 +260,9 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 	USkeletalMesh* BodyMesh = Body->Body.Get();
 	if (!BodyMesh)
 	{
+		// Somebody without a body is still somebody: seen, and with a line in the log.
+		BCReady::Silent(FName(*(TEXT("body of ") + CastId.ToString())), TEXT("The model did not load: this person is a stand-in. build_all.py, step characters."));
+		ShowStandIn();
 		return;
 	}
 	Clear();
@@ -268,6 +272,10 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 		StandIn = nullptr;
 	}
 	AnimSet = Body->AnimSet.Get();
+	if (!AnimSet)
+	{
+		BCReady::Silent(FName(*(TEXT("movements of ") + CastId.ToString())), TEXT("This person glides about without moving arms and legs. build_all.py, step characters."));
+	}
 
 	const bool bNewMesh = Main->GetSkeletalMeshAsset() != BodyMesh;
 	if (bNewMesh)
@@ -278,6 +286,10 @@ void UBCAppearanceComponent::OnParts(int32 Request)
 	if (UPhysicsAsset* Physics = Body->Physics.Get())
 	{
 		Main->SetPhysicsAsset(Physics);
+	}
+	else
+	{
+		BCReady::Silent(FName(*(TEXT("physics of ") + CastId.ToString())), TEXT("This person does not fall over when hit. build_all.py, step characters."));
 	}
 
 	if (GetNetMode() != NM_DedicatedServer)

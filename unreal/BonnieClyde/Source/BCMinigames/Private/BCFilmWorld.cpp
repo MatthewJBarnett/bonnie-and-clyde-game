@@ -1,6 +1,7 @@
 // Second half of UBCFilmComponent: who sees the pictures. Counters, the law, the papers, walls and floors, and people who own a camera themselves.
 
 #include "BCDates.h"
+#include "BCTestMap.h"
 #include "BCFilmComponent.h"
 
 #include "BCDataSubsystem.h"
@@ -948,7 +949,7 @@ void UBCFilmComponent::OnRobbery(const FBCEvent& Event)
 {
 	const ABCGameState* State = Cast<ABCGameState>(GetOwner());
 	// By daylight, and not every time: a box camera costs two and a half dollars.
-	if (State && State->Hour > 8.f && State->Hour < 18.f && Snappers.Num() < 2 && Dice.FRand() < 0.3f)
+	if (State && !BCTestMap::IsLeftOut(GetWorld(), TEXT("film")) && State->Hour > 8.f && State->Hour < 18.f && Snappers.Num() < 2 && Dice.FRand() < 0.3f)
 	{
 		WatchAt = Event.Position;
 		WatchUntil = GetWorld()->GetTimeSeconds() + 120.0;

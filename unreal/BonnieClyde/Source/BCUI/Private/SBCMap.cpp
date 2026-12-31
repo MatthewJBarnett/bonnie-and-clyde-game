@@ -349,7 +349,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	bFriendNamed.Init(false, Hud.Crew.Num());
 	if (!bSmall)
 	{
-		const FSlateFontInfo Letters = Printed(EFace::Bold, 12.f);
+		const FSlateFontInfo Letters = Printed(EFace::Bold, 13.f);
 		for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
 		{
 			const FBCUIMarker& Marker = Hud.Markers[Index];
@@ -367,7 +367,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		if (!bSmall && Scale > 1.1f)
 		{
 			// Street names along the street
-			const FSlateFontInfo Small = Printed(EFace::Text, 10.f);
+			const FSlateFontInfo Small = Printed(EFace::Text, 13.f);
 			TSet<FString> Done;
 			for (const FBCMapLine& Line : Map->Lines)
 			{
@@ -409,7 +409,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 				}
 			}
 		}
-		const FSlateFontInfo PlaceLetters = Printed(EFace::Text, 11.f);
+		const FSlateFontInfo PlaceLetters = Printed(EFace::Text, 13.f);
 		for (const FBCMapPlace& Place : Map->Places)
 		{
 			const FVector2f At = ToLocal(Place.Position, Size);
@@ -476,7 +476,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		P.Image(Brush(HasPicture(Sign) ? Sign : FName(TEXT("i_objective"))), At - FVector2f(Mark, Mark) * 0.5f, FVector2f(Mark, Mark), bBad ? FLinearColor(0.10f, 0.14f, 0.32f) : FLinearColor(0.60f, 0.05f, 0.02f));
 		if (bMarkerNamed[MarkerIndex])
 		{
-			P.Text(Marker.Label, At + FVector2f(0.f, Mark * 0.55f), Printed(EFace::Bold, 12.f), Red, 0.5f);
+			P.Text(Marker.Label, At + FVector2f(0.f, Mark * 0.55f), Printed(EFace::Bold, 13.f), Red, 0.5f);
 		}
 	}
 
@@ -538,7 +538,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const FVector2f Way(FMath::Sin(Angle), -FMath::Cos(Angle));
 		const float Most = FMath::Max(FMath::Abs(Way.X), FMath::Abs(Way.Y));
 		const FVector2f North = Size * 0.5f + Way * ((Size.X * 0.5f - 11.f) / Most);
-		P.Text(TEXT("N"), North - FVector2f(0.f, 9.f), Font(EFace::Head, 12.f), Red, 0.5f);
+		P.Text(TEXT("N"), North - FVector2f(0.f, 9.f), Font(EFace::Head, 13.f), Red, 0.5f);
 		P.Lines({ FVector2f(1.f, 1.f), FVector2f(Size.X - 1.f, 1.f), FVector2f(Size.X - 1.f, Size.Y - 1.f), FVector2f(1.f, Size.Y - 1.f), FVector2f(1.f, 1.f) }, Ink, 3.f);
 	}
 	else
@@ -549,7 +549,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		const float Quarter = 402.3f * Scale;
 		const FVector2f Foot(26.f, Size.Y - 34.f);
 		P.Lines({ Foot + FVector2f(0.f, -6.f), Foot, Foot + FVector2f(Quarter, 0.f), Foot + FVector2f(Quarter, -6.f) }, Print, 2.f);
-		P.Text(TEXT("a quarter of a mile"), Foot + FVector2f(0.f, 4.f), Font(EFace::Text, 10.f), Print);
+		P.Text(TEXT("a quarter of a mile"), Foot + FVector2f(0.f, 4.f), Font(EFace::Text, 13.f), Print);
 		if (UI->IsGamepad())
 		{
 			const FVector2f C = Size * 0.5f;

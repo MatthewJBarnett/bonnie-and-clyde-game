@@ -29,5 +29,9 @@ if [ ! -f "$FILE" ]; then
 	# Only this file. It is written beside its place first, so that half of it never stands there.
 	git cat-file blob "$NEW:$FILE" > "$FILE.new" && chmod +x "$FILE.new" && mv "$FILE.new" "$FILE" || { rm -f "$FILE.new"; end "The file could not be written. Please tell Claude this sentence."; }
 fi
+echo
+echo "What happens now, by itself: the new version is fetched, built, and only what has changed is imported. Then Grapevine starts."
+echo "It takes about 1 to 1 1/2 hours; up to 2 1/2 when the people were not finished last time. Leave this window open, the lid open and the Mac plugged in."
+echo "Nothing of yours is closed: if the game or Unreal is open, this window asks you to close it. If the Mac is switched off in between, double-click again; what is done stays done."
 echo "Starting it. From now on double-click \"$FILE\" in the folder $HERE; you can throw this file away."
 exec bash "$FILE"

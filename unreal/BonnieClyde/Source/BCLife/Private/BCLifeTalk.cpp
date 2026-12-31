@@ -1,6 +1,7 @@
 // What players and residents say to each other and do for each other.
 
 #include "BCDataSubsystem.h"
+#include "BCTestMap.h"
 #include "BCGameFramework.h"
 #include "BCLegend.h"
 #include "BCLegendStateComponent.h"
@@ -481,7 +482,9 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	// Nobody writes to the Palace when she has gone to Chicago.
 	const FBCResidentState* Reader = Favour.Kind == TEXT("letter") ? Find(Favour.To) : nullptr;
 	const bool bReader = Favour.Kind != TEXT("letter") || Resident.Favour != EBCFavourStage::None || (Reader && Reader->IsAlive() && IsHere(*Reader));
-	if (!Favour.Kind.IsNone() && bReader && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
+	// Errands, secrets, alms and threats have rules of their own, about what somebody thinks of you, that nothing in the small game explains.
+	const bool bPlain = BCTestMap::IsLeftOut(GetWorld(), TEXT("favours"));
+	if (!bPlain && !Favour.Kind.IsNone() && bReader && IsOpen(Favour.Gate) && (!bItemFavour || Economy))
 	{
 		if (Resident.Favour == EBCFavourStage::None && Opinion > -10.f)
 		{
@@ -500,7 +503,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 			Add(TEXT("give"), FString::Printf(TEXT("Give %s"), *BCLife::Money(Favour.Cents)), Purse >= Favour.Cents);
 		}
 	}
-	if (Resident.Generation == 0 && Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
+	if (!bPlain && Resident.Generation == 0 && Person.Secrets.ContainsByPredicate([&](const FBCResidentSecret& Secret)
 		{
 			return Secret.Find == EBCSecretFind::Trust && IsOpen(Secret.Gate) && Opinion >= Secret.MinTrust && !Mine.Secrets.ContainsByPredicate([&](const FBCLifeSecret& Known) { return Known.Id == Secret.Id; });
 		}))
@@ -508,12 +511,12 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 		Add(TEXT("secret"), TEXT("You look worried. What's wrong?"));
 	}
 	Add(TEXT("news"), TEXT("What have you heard?"));
-	if (Person.Traits.Need >= 0.6f && !Resident.SaidAbout.Contains(TEXT("alms")))
+	if (!bPlain && Person.Traits.Need >= 0.6f && !Resident.SaidAbout.Contains(TEXT("alms")))
 	{
 		Add(TEXT("alms"), TEXT("Take a dollar"), Purse >= 100);
 	}
 	const bool bHarm = IsHarmKnown(Resident, Player.CastId);
-	if (bHarm && Opinion < 20.f && !Resident.SaidAbout.Contains(FName(*(TEXT("sorry_") + Player.CastId.ToString()))))
+	if (!bPlain && bHarm && Opinion < 20.f && !Resident.SaidAbout.Contains(FName(*(TEXT("sorry_") + Player.CastId.ToString()))))
 	{
 		Add(TEXT("sorry"), TEXT("Pay for the harm I did ($20)"), Purse >= 2000);
 	}
@@ -526,7 +529,7 @@ void UBCLifeSubsystem::Offer(FBCResidentState& Resident, const FBCLifePlayer& Pl
 	{
 		Add(TEXT("blackmail"), TEXT("I know what you did. Pay me, or I'll tell everybody"));
 	}
-	if (Resident.SilentUntil < Time && (Player.Heat >= 1.f || bHarm) && Opinion < 40.f)
+	if (!bPlain && Resident.SilentUntil < Time && (Player.Heat >= 1.f || bHarm) && Opinion < 40.f)
 	{
 		if (Person.PriceCents > 0 || Person.Traits.Lawful < 0.7f)
 		{

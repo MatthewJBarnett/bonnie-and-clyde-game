@@ -9,6 +9,7 @@
 #include "BCNPCCharacter.h"
 #include "BCNPCController.h"
 #include "BCPopulationBubble.h"
+#include "BCReady.h"
 #include "BCSight.h"
 #include "BCTrafficSubsystem.h"
 #include "Camera/PlayerCameraManager.h"
@@ -42,6 +43,32 @@ TStatId UBCPeopleSubsystem::GetStatId() const
 void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	BCReady::Watch(TEXT("people"), this, [this](FString& Words)
+	{
+		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+		const APawn* Here = Player ? Player->GetPawn() : nullptr;
+		int32 Full = 0;
+		TArray<FString> Faults;
+		for (const TWeakObjectPtr<ABCNPCCharacter>& Weak : People)
+		{
+			const ABCNPCCharacter* Person = Weak.Get();
+			if (!Person)
+			{
+				continue;
+			}
+			++Full;
+			const USkeletalMeshComponent* Mesh = Person->GetMesh();
+			const TCHAR* Fault = !Mesh->GetSkeletalMeshAsset() ? TEXT(" has no body") : !Mesh->GetAnimInstance() ? TEXT(" does not move") : !Mesh->GetPhysicsAsset() ? TEXT(" cannot fall") : nullptr;
+			if (Fault)
+			{
+				Faults.AddUnique(Person->GetIdentity().Look.ToString() + Fault);
+			}
+		}
+		const UBCCrowdSubsystem* Crowd = GetWorld()->GetSubsystem<UBCCrowdSubsystem>();
+		const int32 Near = Crowd && Here ? Crowd->Count(Here->GetActorLocation(), 15000.f) : 0;
+		Words = FString::Printf(TEXT("%d whole people, %d passers-by within 150 m"), Full, Near) + (Faults.IsEmpty() ? FString() : TEXT(". ") + FString::Join(Faults, TEXT(", ")));
+		return !Faults.IsEmpty() ? BCReady::EAnswer::No : Full + Near > 0 ? BCReady::EAnswer::Yes : BCReady::EAnswer::No;
+	});
 	const UBCPopulationAsset* Asset = GetPopulation();
 	TArray<FSoftObjectPath> Paths;
 	const auto Want = [&Paths](const FSoftObjectPath& Path)
@@ -321,6 +348,7 @@ bool UBCPeopleSubsystem::Dress(USkeletalMeshComponent& Leader, const FBCPersonLo
 		USkeletalMesh* Mesh = Clothes->Pieces[Index].LoadSynchronous();
 		if (!Mesh)
 		{
+			BCReady::Silent(FName(*Clothes->Pieces[Index].ToString()), TEXT("A piece of clothing or hair did not load: somebody in the street goes without it."));
 			continue;
 		}
 		USkeletalMeshComponent* Piece = NewObject<USkeletalMeshComponent>(Leader.GetOwner());

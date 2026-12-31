@@ -82,19 +82,22 @@ wait_for_others() {
 		fi
 		tell
 	done
-	# An import whose window in Terminal was closed goes on by itself, or hangs after its work. It is stopped when its log has not grown for ten minutes of being awake; finished pieces are kept.
+	# An import whose window in Terminal was closed goes on by itself, or hangs after its work. When its log has not grown for ten minutes of being awake, the person is asked; nothing is closed without a Return.
 	if pgrep -f "$IMPORT" >/dev/null 2>&1; then
 		say "Unreal is still importing from last time, so I wait until that is done and then go on by myself."
 		size=-1
 		while pgrep -f "$IMPORT" >/dev/null 2>&1; do
 			now="$(cat "$GAME"/Saved/Logs/bc_assets.log "$GAME"/Saved/Logs/by_time_*.log 2>/dev/null | wc -c)"
 			if [ "$now" = "$size" ]; then still=$((still + 1)); else still=0; size="$now"; fi
-			if [ "$still" -ge 60 ]; then pkill -9 -f "$IMPORT"; sleep 2; fi
+			if [ "$still" -ge 60 ]; then
+				say "Unreal has not written anything for ten minutes, so it probably hangs. Press Return and I close it; what it has finished is kept. Or close it yourself."
+				wait_or_close "$IMPORT"; break
+			fi
 			tell; sleep "${BEAT:-10}"
 		done
 	fi
 	if pgrep -f "$OURS" >/dev/null 2>&1; then
-		say "The game or Unreal is open: please close it, then I go on by myself. If you see no such window, press Return and I close it for you."
+		say "The game or Unreal is open: please close it, then I go on by myself. If you see no such window, press Return and I close it for you (what is not saved in Unreal is lost)."
 		wait_or_close "$OURS"
 	fi
 	# Windows of Play Grapevine that still wait for the last import would start a second game later.

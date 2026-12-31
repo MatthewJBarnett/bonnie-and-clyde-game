@@ -60,7 +60,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 | Single shot or automatic | 6 | 6 | none |
 | Your special skill | X | X | ↑ |
 | Cover your ears | K | K | none |
-| Take a photograph | P | P | none |
+| Photo mode | P | P | none |
 
 ## Extra, friends and cars
 

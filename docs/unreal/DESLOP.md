@@ -40,3 +40,14 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 ## Changed tonight
 | What a player saw | What they see now | Check in ten seconds | State |
 |---|---|---|---|
+| Picture: Ground: heaps of yellow autumn leaves on Main Street in May (`app1_street_noon.jpg`); blurred blotches instead of ruts | No fallen leaves in the streets of towns, only straw. Ruts and sharpness were changed before tonight | Look down in front of the store | changed |
+| Picture: Front of the store and all wood of the houses: posts, door jambs, table legs with the grain across, like piles of slices (hitching rail in `app1_street_sunset.jpg`, opening in `app1_bank_inside.jpg`) | The grain runs along every board and post | Stand before a porch post | changed |
+| Picture: Bank from across the street and at the door: at night a green flare, the front nearly white, pale dashes between bricks | Lamps a sixth as bright, side walls keep their bricks | 22:00, opposite the bank | changed before tonight; cause of the dashes inferred |
+| Picture: Counter: bald patches on the panels, stains and spots on walls and ceiling, marble without joints | Beadboard with a rail, quiet plaster, slabs with joints | Stand at the counter | changed before tonight |
+| Picture: Teller at arm's length: pale, in the dark | Exposure changed; the face itself was not looked at tonight | The same | open: needs a picture |
+| Picture: Gun in the hand | Nothing changed. In Blender the revolver is sound; no picture from the game shows it in a hand | Draw it | open: needs a picture |
+| Picture: Ford at the curb: brown dust hides paint, lamps and plate; the whole street has the same brown car (`grapevine_car_close.jpg`) | Dry dust at 55%, mud at 90%: the paint shows | Compare three parked cars | changed |
+| Picture: The Ford inside | Not judged, there is no picture | Sit in it | open: needs a picture |
+| Picture: A face while one talks | Not judged; the pictures we have are older than the new faces | Talk to Knuckles Doyle | open: needs a picture |
+| Picture: Sky at noon: heavy grey undersides, one flock of clouds, the picture too dark | Lighter undersides, clear lanes, one stop brighter | 12:00, look up | changed before tonight |
+| Picture: Street at night: one lamp blinds, the rest is brown | Lamp globes weaker, night a quarter of a stop darker | 22:00, walk to the bank | changed before tonight |

@@ -1,4 +1,5 @@
 #include "BCLegendPlayerComponent.h"
+#include "BCTestMap.h"
 #include "GameFramework/GameStateBase.h"
 #include "BCLegendStateComponent.h"
 
@@ -159,7 +160,7 @@ bool UBCLegendPlayerComponent::RunUIAction(APlayerController* Player, FName Acti
 
 void UBCLegendPlayerComponent::GetUIJournal(const APlayerController* Player, TArray<FBCUIJournalEntry>& Out) const
 {
-	if (!Player || Player != GetLocalController())
+	if (!Player || Player != GetLocalController() || BCTestMap::IsLeftOut(GetWorld(), TEXT("legend")))
 	{
 		return;
 	}

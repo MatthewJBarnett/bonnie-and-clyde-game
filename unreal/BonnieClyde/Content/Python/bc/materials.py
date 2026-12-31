@@ -595,7 +595,12 @@ def layered(name, kind, weights, defaults, puddle):
     s = space(g)
     pins = dict(P=s['P'], DX=s['DX'], DY=s['DY'], VN=s['ProjN'], Masks1=g.texture('Masks1', 'Masks1', 'masks', 'Shared'), Contrast=g.scalar('BlendContrast', 3., 'Layers'))
     share = [weights(g, i) for i in range(len(defaults))]
-    road = None
+    road = turned = None
+    if name == 'Layered':
+        # BoardGrain 1: a board or a post of the building scripts has its grain along its length. bc/world_buildings.py, WOOD.
+        k = box_space(g)
+        turned = g.code('Grain', P=s['P'], DX=s['DX'], DY=s['DY'], VN=s['ProjN'], AX=k['AX'], AY=k['AY'], AZ=k['AZ'], Grain=g.scalar('BoardGrain', 0., 'Box'))
+        pins.update(P=g.switch('BoxEdges', turned, s['P']), DX=g.switch('BoxEdges', (turned, 'OutDX'), s['DX']), DY=g.switch('BoxEdges', (turned, 'OutDY'), s['DY']), VN=g.switch('BoxEdges', (turned, 'OutVN'), s['ProjN']))
     if name == 'Layered':
         uv = g.uv(None, 1)  # metres across the road: bc/slice.py, Sheet
         road = g.code('Road', UV=uv, UVX=g.one('DDX', uv), UVY=g.one('DDY', uv), P=s['P'], DX=s['DX'], DY=s['DY'], B=share[1], C=share[2], Place=g.scalar('RoadPlace', 0., 'Road'), Relief=g.scalar('RutDepth', .035, 'Road'), Masks1=pins['Masks1'])
@@ -613,6 +618,8 @@ def layered(name, kind, weights, defaults, puddle):
     mask = lambda ch: g.one('ComponentMask', orm, r=ch == 'r', g=ch == 'g', b=ch == 'b', a=False)
     ao, rough, metal = mask('r'), mask('g'), mask('b')
     color_, bent = c, (c, 'OutN')
+    if turned is not None:
+        bent = g.switch('BoxEdges', g.code('GrainBack', N=bent, Turn=(turned, 'OutTurn')), bent)
     # Layer B of a road is where the wheels run (its amount is above .5 on roads only): there snow and soil are driven off.
     trodden = g.one('Saturate', g.math('Multiply', g.math('Subtract', pins['Weight1In'], .5), 3.)) if name == 'Layered' else None
     if road:

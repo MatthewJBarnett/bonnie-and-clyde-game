@@ -27,6 +27,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Camera/PlayerCameraManager.h"
+#include "BCReady.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
@@ -559,7 +560,12 @@ void ABCNPCCharacter::ApplyLook()
 		{
 			for (const TPair<FName, TSoftObjectPtr<UAnimSequence>>& Clip : Look->Clips)
 			{
-				Clips.Add(Clip.Key, Clip.Value.LoadSynchronous());
+				UAnimSequence* Sequence = Clip.Value.LoadSynchronous();
+				if (!Sequence)
+				{
+					BCReady::Silent(FName(*(TEXT("movement ") + Clip.Value.ToString())), TEXT("People stand still where they should do this. build_all.py, step ai."));
+				}
+				Clips.Add(Clip.Key, Sequence);
 			}
 			GetMesh()->SetAnimInstanceClass(UBCNPCAnimInstance::StaticClass());
 		}

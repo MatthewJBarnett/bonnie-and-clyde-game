@@ -171,7 +171,7 @@ class Assets:
             if colour and not shared:
                 vectors.update({l + ' Tint': colour for l in 'ABC'})
             try:
-                out = mat.instance(path, 'Layered', vectors=vectors, scalars=dict({'TintSlot': 0.0} if shared else {}, BoardGrain=1.0 if slot in WOOD else 0.0), switches={'BoxEdges': True, 'InstanceTint': bool(shared)}, textures={'%s %s' % (l, k): v for l in 'ABC' for k, v in textures.items()}, phys=PHYSICAL.get(slot, 'Wood'))
+                out = mat.instance(path, 'Layered', vectors=vectors, scalars=dict({'TintSlot': 0.0} if shared else {}, BoardGrain=1.0 if slot in WOOD else 0.0, **(SWEPT if slot in INDOORS else {})), switches={'BoxEdges': True, 'InstanceTint': bool(shared)}, textures={'%s %s' % (l, k): v for l in 'ABC' for k, v in textures.items()}, phys=PHYSICAL.get(slot, 'Wood'))
             except RuntimeError as e:
                 unreal.log_warning('world_buildings: %s: %s' % (slot, e))
         elif slot == 'dirt':
@@ -244,6 +244,9 @@ class Assets:
 LIKE = dict(wainscot='darkwood', marblefloor='marble')
 # Boards and posts of these have their grain along their length.
 WOOD = {'rawwood', 'darkwood', 'oakfloor', 'trim', 'siding', 'door_paint'}
+# What is only inside: a poor room is painted and swept. The big patches and the runs of rain of the open country looked like mould on ceilings and walls.
+INDOORS = {'plaster', 'wallpaper', 'tin_ceiling', 'lino', 'hextile', 'marblefloor', 'wainscot'}
+SWEPT = {'Macro': 0.25, 'Grime': 0.0, 'Streaks': 0.0, 'Dust': 0.0}
 EVEN = {'plaster', 'stucco', 'concrete', 'tar', 'asphalt'}
 PHYSICAL = dict(brick_red='Brick', brick_brown='Brick', brick_buff='Brick', brick_white='Brick', mortar='Stone', stone='Stone', stone_dark='Stone', fieldstone='Stone', terracotta='Brick', concrete='Stone', plaster='Plaster', wallpaper='Plaster', stucco='Plaster', marble='Stone', hextile='Stone', lino='Wood',
                 iron='Metal', galv='Metal', rusttin='Metal', copper='Metal', metal_trim='Metal', tin_ceiling='Metal', tar='Asphalt', asphalt='Asphalt', claytile='Brick', canvas='Cloth', canvas_b='Cloth', curtain='Cloth')

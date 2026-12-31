@@ -27,7 +27,6 @@ Busy day today.
 Good evening.
 Good evening. It's late to be out walking.
 I always take a walk after supper.
-Good evening. I'm just locking up.
 Oh! You frightened me. I didn't see you there.
 Good evening. Do you know if the cafe's still open?
 I'm on my way home from work. I work late on weekdays.
@@ -73,7 +72,6 @@ You're not welcome here.
 Don't come any closer, or I'll shout for the police.
 I don't trust you, and I don't want you near my house.
 I've heard bad things about you.
-My cousin's a deputy, and he's just across the street.
 > gossip
 The bank's open again, but I keep my money at home.
 My brother's been riding freight trains since June, looking for work.
@@ -168,10 +166,8 @@ You're looking for {place}? Go {dir}, and you'll see it.
 I think I know that face, but I can't say where from.
 Don't look now, but I think that's {o}.
 Isn't that {o}? Over there, look!
-Go into the house, Edith. Quickly, please.
 Come away from here. I don't want to be near those people.
 That's {o}! I'm sure of it!
-Lock the car doors, dear.
 Oh, my goodness. I think I know who that is.
 Don't stare at them. They might be armed.
 We should tell somebody about this.
@@ -218,17 +214,13 @@ Is this a robbery? Take what you want!
 Somebody call the police!
 Run! Get inside!
 Don't stop! Keep running!
-Come with me! In here, quickly!
-Get behind that wall! Stay down!
 I'm getting out of here!
-Mother! Where are you? Mother!
 Call the police, somebody!
 Run!
 Get inside! Now!
 This way! Hurry!
 > cower
 I haven't seen your face! I won't tell anybody!
-Please don't hurt me. I have children.
 Are they gone? Is it safe to get up?
 Please, God, let me get home tonight.
 I don't want to die here!
@@ -236,17 +228,13 @@ Please stop shooting! Please stop!
 I'm lying down! I'm not looking at you!
 Somebody help us! Please!
 Stay down! Don't lift your head!
-Hold my hand, and keep your eyes shut.
 I can't move! I'm too scared!
 When will the police get here?
 > gawk
 Somebody should call the police.
 What's happening over there? Is somebody hurt?
 Did you hear that? It came from over there.
-Come back here! It could be dangerous!
 Can you see anything from there?
-Look at all those people! Something's happened.
-Stay with me. Don't go near it.
 > phone
 Operator, get me the police! It's an emergency!
 Has anybody got a nickel? I need to call the police!
@@ -258,7 +246,6 @@ Somebody get the police! I'll try the telephone in the drugstore!
 Yes, they have guns! Please send somebody quickly!
 Is that the police? They're still here! Hurry!
 I don't know who they are! They have guns, and they're in the street!
-Please hurry! I can still see them from the window!
 Police? I'm calling from the main street. There are people with guns here!
 How long will it take you? We need help now!
 > phone_dead
@@ -294,16 +281,13 @@ I've been robbed! Somebody stop them!
 I worked all week for that money.
 How am I going to pay for our food now?
 You've taken everything I had.
-That money was for my children's shoes.
 Please, at least leave me the photograph in my wallet.
 I'm going straight to the police!
 I needed that more than you do.
 > hostage
-Please let me go! My children are waiting for me!
 You're hurting my arm! I'll do whatever you say!
 Don't shoot! They're holding me!
 Please, I can't breathe!
-Officer, please don't shoot! You'll hit me!
 Why me? I haven't done anything!
 I'll walk! You don't have to push me!
 Please don't kill me!
@@ -357,7 +341,6 @@ Does anybody know the family? Somebody has to tell them.
 There's somebody lying there! Are they dead?
 We need a doctor! Quickly!
 Oh, no. There's so much blood.
-Don't let the children see this.
 Who did this? Did anybody see it?
 Did you know the person who's lying there?
 > mask
@@ -384,11 +367,9 @@ If this rain doesn't stop, the bayou will flood the road.
 There's a dust storm coming! Get indoors!
 I can't see the other side of the street!
 Cover your mouth, or you'll be coughing all night!
-Close the windows! It gets into everything!
 I've got dust in my eyes. Can you lead me home?
 Turn your headlights on, or somebody will hit you!
 I swept the floor an hour ago, and now look at it.
-My little boy coughs all night when it's like this.
 We ought to be indoors.
 > dust town:boise_city
 That dust's black, so it's come all the way from Kansas.
@@ -421,12 +402,10 @@ I can't see my own feet in this fog.
 Drive slowly, please. Nobody can see anything.
 I walked past my own house in this fog.
 Keep to the sidewalk. The cars can't see you.
-Is that the bank over there? I can't tell.
 > fog town:gibsland
 The fog comes up from the bayou every evening. Drive slowly.
 > storm
 That lightning's close. We should go indoors!
-Don't stand under that tree in a storm!
 The lights went out in our house.
 Listen to that thunder!
 I'm going home before the road floods.
@@ -473,7 +452,6 @@ God sees what you do, even when the police don't! Repent!
 Come in and pray with us! Everybody's welcome!
 Are you hungry? We have soup at the church, and you don't have to pray for it!
 Love your neighbor! He's as poor as you are!
-Leave the whiskey alone, and go home to your children!
 The Lord hasn't forgotten you! Don't you forget him!
 You can lose your farm and still keep your soul!
 There's a service on Sunday at ten! Come as you are!
@@ -483,7 +461,6 @@ Pray for the people who have no home tonight!
 It's never too late to change your life!
 > drunk
 I'm not drunk! I only had four. Or five.
-Have you seen my mule? She was here this morning.
 Which way's my house? It used to be on this street.
 > calm
 Is everybody all right? Is anybody hurt?
@@ -505,7 +482,6 @@ Goodbye. I hope I'll see you again.
 My family's waiting for me. Goodbye.
 > morning
 You're up early. The stores don't open until eight.
-There's hot coffee at the back, if you'd like some.
 > night
 It's late. You should go home.
 That's the night train to Fort Worth. I wish I were on it.
@@ -564,7 +540,6 @@ We walked in this morning. It's five miles.
 Hello. You should wear a warmer coat in this weather.
 Hello. It gets dark so early now.
 > greet season:summer
-Hello. Come and stand in the shade. It's cooler here.
 Hello. Have you had anything to drink today? You should, in summer.
 > greet town:dallas
 Hello. Be careful when you cross. The streetcar won't stop for you.
@@ -596,7 +571,6 @@ Another robbery by the Barrow gang! Read about it here!
 > greet who:old
 I've lived in this county for sixty years.
 I don't see very well now. Do I know you?
-My grandchildren are coming on Sunday.
 I remember when there were no cars here at all.
 > greet who:young
 Hello. Is there anything to do in this town at night?

@@ -77,7 +77,6 @@ Go and see what that noise was.
 > scared
 Don't shoot! Take the car!
 All right! I'm getting out!
-Please don't hurt me! The key's in it!
 Take it! Just let me go!
 Don't shoot! I'll walk home!
 I haven't finished paying for this car! All right, take it!

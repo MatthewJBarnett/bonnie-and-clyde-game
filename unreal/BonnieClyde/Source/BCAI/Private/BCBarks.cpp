@@ -423,10 +423,17 @@ FString BCBarks::Pick(const ABCNPCCharacter* Person, FName Event, const TMap<FSt
 {
 	const FBCBarkScene Scene = Look(Person);
 	const EBCAIFaction Faction = Person->GetFaction();
+	// In the town by itself somebody with a name and a part (Knuckles Doyle, Opal Reeves, the guard) does not chat like a passer-by. They cry out like everybody; small talk is their own, or none.
+	static const TSet<FName> PasserBy = { TEXT("recognise"), TEXT("cheer"), TEXT("warn"), TEXT("bye"), TEXT("night"), TEXT("morning") };
+	const bool bOwnPart = (Faction == EBCAIFaction::Guard || (Faction == EBCAIFaction::Civilian && !Person->GetSpawn().Name.IsEmpty())) && BCTestMap::IsTownGame(Person->GetWorld()) && (RestFor(Event) == ERest::Chat || PasserBy.Contains(Event));
 	// Known companions have words of their own, then the gang's; clerks fall back on the townspeople's, guards on the police's.
 	const FName Roles[] = { Person->GetPersonId(), Person->GetAIRole() == EBCAIRole::Clerk ? FName(TEXT("clerk")) : FName(), FName(RoleOf(Faction)), Faction == EBCAIFaction::Guard ? FName(TEXT("police")) : FName() };
 	for (const FName Role : Roles)
 	{
+		if (bOwnPart && (Role == TEXT("civilian") || Role == TEXT("police")))
+		{
+			continue;
+		}
 		bool bHas = false;
 		FString Line = Role.IsNone() ? FString() : PickRole(Person, Role, Event, Scene, bAnswer, &bHas);
 		if (Line.IsEmpty())

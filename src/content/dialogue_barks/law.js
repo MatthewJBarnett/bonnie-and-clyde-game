@@ -61,8 +61,6 @@ I heard something over there.
 Stay close to me. They could be anywhere.
 There's nobody here. Let's try the next one.
 Go slowly. Don't walk into a trap.
-Have you looked upstairs?
-Ask that woman if she's seen anybody.
 > reload
 I'm loading! Cover me!
 I'm out of bullets! Wait for me!
@@ -75,17 +73,13 @@ Go around the side and get behind them!
 I'll go around to the left!
 I'm going around the back!
 You keep them here! I'll go behind them!
-Two of you, go around the other side!
 > cover
 Get down! Get behind something!
-Get behind the car!
 Stay down! They can see us!
 Don't stand in the open!
 Get your head down!
-I'm staying behind this wall!
 > suppress
 Keep shooting so they can't move!
-Shoot at that corner! They're behind it!
 Don't let them get up!
 I'll keep them down! You move closer!
 Keep firing!
@@ -112,7 +106,6 @@ Don't shoot! I'm putting my gun down.
 I give up! Don't shoot!
 All right! You win! Don't shoot me!
 My gun's on the ground! Please don't shoot!
-I have children! I'm putting it down!
 > hostage
 Stop shooting! They've got a hostage!
 All right, we'll let you leave. Just let the hostage go.
@@ -193,8 +186,6 @@ Check that lock. Somebody left it open last night.
 > fog
 I can hear a motor, but I can't see a car in this fog.
 Turn your headlights on, please. Nobody can see you in this fog.
-> recognise
-Don't look around. {o} is sitting at the counter.
 > greet_night
 Good evening. What are you doing out so late?
 Go home, please. It's late.

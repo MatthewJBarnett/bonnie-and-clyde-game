@@ -113,7 +113,7 @@ def oakfloor():
     """Varnished oak and pine for floors and millwork, worn. Tintable is off. Tile 1.6 m, grain along x."""
     ring, fib, mid = _grain('ok', 1.2); lo = noise('ol', 1.8, 1, 40); pore = sm(1.3, 2.2, noise('op', .5, 100, 1024, .03, 1)); worn = sm(.5, 1.9, noise('ow', 1.6, 2, 120, .6, 1)); scr = cracks('os', 60, step=.02, length=.25, width=.4, branch=0)
     c = mix(flat('856443'), C('553b28'), np.clip(.5 * ring + .16 * fib + .2, 0, 1)); c = mul(c, .95 + .08 * mid); c = mix(c, C('2a1a10'), pore * .6); c = mix(c, C('8a7259'), worn * .18); c = mix(c, C('c0a27c'), scr * .3); c = mix(c, C('33241a'), sm(1.2, 2.6, lo) * .4)
-    save('oakfloor', c, -pore * .00025 + ring * .00004 - scr * .0001, .34 + .12 * worn + .1 * pore, tile=1.6)
+    save('oakfloor', c, -pore * .00025 + ring * .00004 - scr * .0001, .36 + .035 * worn + .1 * pore, tile=1.6)
 def plaster():
     """Interior lime plaster, painted, with trowel marks, hairlines, damp. Tintable. Tile 2.5 m."""
     lo = noise('q1', 2., 1, 30); tr = noise('q2', 1.6, 6, 120, .5, 1); fine = noise('q3', .7, 60); cr = cracks('qc', 9, length=.7, width=.6, branch=.03); st = sm(1., 2.2, noise('qs', 1.8, 1, 200, 1, .5)); fl = 0 * lo                                          # no broken places here: a tile repeats and they stood on every wall like the spots of a leopard

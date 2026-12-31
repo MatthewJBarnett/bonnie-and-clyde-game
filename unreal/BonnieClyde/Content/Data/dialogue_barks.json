@@ -1458,7 +1458,6 @@
   "lines": [
    "Don't shoot! Take the car!",
    "All right! I'm getting out!",
-   "Please don't hurt me! The key's in it!",
    "Take it! Just let me go!",
    "Don't shoot! I'll walk home!",
    "I haven't finished paying for this car! All right, take it!",
@@ -2306,9 +2305,7 @@
    "I heard something over there.",
    "Stay close to me. They could be anywhere.",
    "There's nobody here. Let's try the next one.",
-   "Go slowly. Don't walk into a trap.",
-   "Have you looked upstairs?",
-   "Ask that woman if she's seen anybody."
+   "Go slowly. Don't walk into a trap."
   ]
  },
  {
@@ -2330,8 +2327,7 @@
    "Go around the side and get behind them!",
    "I'll go around to the left!",
    "I'm going around the back!",
-   "You keep them here! I'll go behind them!",
-   "Two of you, go around the other side!"
+   "You keep them here! I'll go behind them!"
   ]
  },
  {
@@ -2339,11 +2335,9 @@
   "event": "cover",
   "lines": [
    "Get down! Get behind something!",
-   "Get behind the car!",
    "Stay down! They can see us!",
    "Don't stand in the open!",
-   "Get your head down!",
-   "I'm staying behind this wall!"
+   "Get your head down!"
   ]
  },
  {
@@ -2351,7 +2345,6 @@
   "event": "suppress",
   "lines": [
    "Keep shooting so they can't move!",
-   "Shoot at that corner! They're behind it!",
    "Don't let them get up!",
    "I'll keep them down! You move closer!",
    "Keep firing!"
@@ -2397,8 +2390,7 @@
    "Don't shoot! I'm putting my gun down.",
    "I give up! Don't shoot!",
    "All right! You win! Don't shoot me!",
-   "My gun's on the ground! Please don't shoot!",
-   "I have children! I'm putting it down!"
+   "My gun's on the ground! Please don't shoot!"
   ]
  },
  {
@@ -2627,13 +2619,6 @@
   "lines": [
    "I can hear a motor, but I can't see a car in this fog.",
    "Turn your headlights on, please. Nobody can see you in this fog."
-  ]
- },
- {
-  "role": "police",
-  "event": "recognise",
-  "lines": [
-   "Don't look around. {o} is sitting at the counter."
   ]
  },
  {
@@ -6037,7 +6022,6 @@
    "Good evening.",
    "Good evening. It's late to be out walking.",
    "I always take a walk after supper.",
-   "Good evening. I'm just locking up.",
    "Oh! You frightened me. I didn't see you there.",
    "Good evening. Do you know if the cafe's still open?",
    "I'm on my way home from work. I work late on weekdays.",
@@ -6101,8 +6085,7 @@
    "You're not welcome here.",
    "Don't come any closer, or I'll shout for the police.",
    "I don't trust you, and I don't want you near my house.",
-   "I've heard bad things about you.",
-   "My cousin's a deputy, and he's just across the street."
+   "I've heard bad things about you."
   ]
  },
  {
@@ -6394,10 +6377,8 @@
    "I think I know that face, but I can't say where from.",
    "Don't look now, but I think that's {o}.",
    "Isn't that {o}? Over there, look!",
-   "Go into the house, Edith. Quickly, please.",
    "Come away from here. I don't want to be near those people.",
    "That's {o}! I'm sure of it!",
-   "Lock the car doors, dear.",
    "Oh, my goodness. I think I know who that is.",
    "Don't stare at them. They might be armed.",
    "We should tell somebody about this."
@@ -6483,10 +6464,7 @@
    "Somebody call the police!",
    "Run! Get inside!",
    "Don't stop! Keep running!",
-   "Come with me! In here, quickly!",
-   "Get behind that wall! Stay down!",
    "I'm getting out of here!",
-   "Mother! Where are you? Mother!",
    "Call the police, somebody!",
    "Run!",
    "Get inside! Now!",
@@ -6498,7 +6476,6 @@
   "event": "cower",
   "lines": [
    "I haven't seen your face! I won't tell anybody!",
-   "Please don't hurt me. I have children.",
    "Are they gone? Is it safe to get up?",
    "Please, God, let me get home tonight.",
    "I don't want to die here!",
@@ -6506,7 +6483,6 @@
    "I'm lying down! I'm not looking at you!",
    "Somebody help us! Please!",
    "Stay down! Don't lift your head!",
-   "Hold my hand, and keep your eyes shut.",
    "I can't move! I'm too scared!",
    "When will the police get here?"
   ]
@@ -6518,10 +6494,7 @@
    "Somebody should call the police.",
    "What's happening over there? Is somebody hurt?",
    "Did you hear that? It came from over there.",
-   "Come back here! It could be dangerous!",
-   "Can you see anything from there?",
-   "Look at all those people! Something's happened.",
-   "Stay with me. Don't go near it."
+   "Can you see anything from there?"
   ]
  },
  {
@@ -6543,7 +6516,6 @@
    "Yes, they have guns! Please send somebody quickly!",
    "Is that the police? They're still here! Hurry!",
    "I don't know who they are! They have guns, and they're in the street!",
-   "Please hurry! I can still see them from the window!",
    "Police? I'm calling from the main street. There are people with guns here!",
    "How long will it take you? We need help now!"
   ]
@@ -6599,7 +6571,6 @@
    "I worked all week for that money.",
    "How am I going to pay for our food now?",
    "You've taken everything I had.",
-   "That money was for my children's shoes.",
    "Please, at least leave me the photograph in my wallet.",
    "I'm going straight to the police!",
    "I needed that more than you do."
@@ -6609,11 +6580,9 @@
   "role": "civilian",
   "event": "hostage",
   "lines": [
-   "Please let me go! My children are waiting for me!",
    "You're hurting my arm! I'll do whatever you say!",
    "Don't shoot! They're holding me!",
    "Please, I can't breathe!",
-   "Officer, please don't shoot! You'll hit me!",
    "Why me? I haven't done anything!",
    "I'll walk! You don't have to push me!",
    "Please don't kill me!"
@@ -6692,7 +6661,6 @@
    "There's somebody lying there! Are they dead?",
    "We need a doctor! Quickly!",
    "Oh, no. There's so much blood.",
-   "Don't let the children see this.",
    "Who did this? Did anybody see it?",
    "Did you know the person who's lying there?"
   ]
@@ -6752,11 +6720,9 @@
    "There's a dust storm coming! Get indoors!",
    "I can't see the other side of the street!",
    "Cover your mouth, or you'll be coughing all night!",
-   "Close the windows! It gets into everything!",
    "I've got dust in my eyes. Can you lead me home?",
    "Turn your headlights on, or somebody will hit you!",
    "I swept the floor an hour ago, and now look at it.",
-   "My little boy coughs all night when it's like this.",
    "We ought to be indoors."
   ]
  },
@@ -6821,8 +6787,7 @@
    "I can't see my own feet in this fog.",
    "Drive slowly, please. Nobody can see anything.",
    "I walked past my own house in this fog.",
-   "Keep to the sidewalk. The cars can't see you.",
-   "Is that the bank over there? I can't tell."
+   "Keep to the sidewalk. The cars can't see you."
   ]
  },
  {
@@ -6841,7 +6806,6 @@
   "event": "storm",
   "lines": [
    "That lightning's close. We should go indoors!",
-   "Don't stand under that tree in a storm!",
    "The lights went out in our house.",
    "Listen to that thunder!",
    "I'm going home before the road floods.",
@@ -6930,7 +6894,6 @@
    "Come in and pray with us! Everybody's welcome!",
    "Are you hungry? We have soup at the church, and you don't have to pray for it!",
    "Love your neighbor! He's as poor as you are!",
-   "Leave the whiskey alone, and go home to your children!",
    "The Lord hasn't forgotten you! Don't you forget him!",
    "You can lose your farm and still keep your soul!",
    "There's a service on Sunday at ten! Come as you are!",
@@ -6945,7 +6908,6 @@
   "event": "drunk",
   "lines": [
    "I'm not drunk! I only had four. Or five.",
-   "Have you seen my mule? She was here this morning.",
    "Which way's my house? It used to be on this street."
   ]
  },
@@ -6981,8 +6943,7 @@
   "role": "civilian",
   "event": "morning",
   "lines": [
-   "You're up early. The stores don't open until eight.",
-   "There's hot coffee at the back, if you'd like some."
+   "You're up early. The stores don't open until eight."
   ]
  },
  {
@@ -7160,7 +7121,6 @@
    "season": "summer"
   },
   "lines": [
-   "Hello. Come and stand in the shade. It's cooler here.",
    "Hello. Have you had anything to drink today? You should, in summer."
   ]
  },
@@ -7291,7 +7251,6 @@
   "lines": [
    "I've lived in this county for sixty years.",
    "I don't see very well now. Do I know you?",
-   "My grandchildren are coming on Sunday.",
    "I remember when there were no cars here at all."
   ]
  },

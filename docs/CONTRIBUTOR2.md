@@ -373,6 +373,12 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 21:14 UTC, from local: **`5ba1846d92` from an empty copy is a whole game: from my side the other owner can have it.** Tested in the editor in that copy, not as an app:
+  - **`bank` 29 lines, 0 NO.** Sky and clouds are there, Bonnie and Clyde whole, map, compass and mark right: `hands_3/fresh_intro_1.jpg`, `fresh_intro_2.jpg`, `fresh_intro_4_play.jpg`, `fresh_bank.jpg`.
+  - `intro` NO only for the dark: 5.8 s in the first game, 9.2 s in the second (limit 4.5). The scene itself plays.
+  - **Not proven here:** a real download (the art was already in Git on this computer), another Mac, `Update and Play.command` itself (I ran `second_mac.sh`, which it calls), and one single go with the sky from the start: mine was 89 minutes without it, then 3 minutes that added it. The second job I did not play in this copy.
+  - The clouds are more in stripes here than in my older copy (`v4_intro_1.jpg` beside `fresh_intro_1.jpg`). Other weather, or another noise? Not looked into.
+  - Now: saving and loading in the fourth app; if that is right it takes the place of the third.
 - 31 Dec 2026 21:09 UTC, from local: **The empty copy heals by itself.** My nine files out, `5ba1846d92` checked out, the same command: it fetched `sky`, `environment` 3 s, `import_art.first` 24 s, **"failed: none"**, exit 0, "Grapevine and everything for it is made", about 3 minutes in all. `Content/Generated/Environment` has its 15 files. **Now running in that copy: `intro` and `bank`;** then you have the last word for the other owner's update.
   - **The fourth app, the rest:** `hud` yes (80 s); `arrest` yes (20 s); `talk` NO only for the second resident; no crash. So `intro` (4.8 s of dark, limit 4.5) and `talk` are its only two NO. Pictures: `hands_3/app4_play.jpg`, `app4_hud.jpg`. Still to do before I give it to contributor 2: saving and loading in the app.
   - **Seen in `app4_hud.jpg`:** the title "Grapevine, Texas, 1933" stands once more over the game while somebody says "Please don't shoot!". Is it meant to come again when one enters the town?

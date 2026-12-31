@@ -135,7 +135,7 @@ const deadOnly={
      > nelson: Why shouldn't I shoot you right now? I'd like to.
      > any
    gentry: Because a number of policemen earn money from me, and they would come after you for it. Good day, Miss Parker. The next receipt will have your name on it.
-     > any: Because a number of policemen earn money from me, and they would come after you for it. Good day, {name}. The next receipt will have your name on it.`),{fov:36})]},
+     > any: Because a number of policemen earn money from me, and they would come after you for it. Good day. The next receipt will have your name on it.`),{fov:36})]},
   {type:'choice',prompt:'Your photograph proves that policemen work for Crisp. Who will you give it to?',options:[
    {id:'opal',text:'Give it to Opal Reeves, to print in the Dispatch',goto:'print',effects:{flags:{bounty_plate_opal:true},sympathy:6,opinions:{opal_reeves:15}}},
    {id:'teller',text:'Sell it to Captain Teller, whose men are in the picture',goto:'sell',effects:{flags:{bounty_plate_teller:true},opinions:{opal_reeves:-15}}}]},
@@ -571,7 +571,7 @@ const dollarPosse={
      > any
    hattie_yoder: Clem is fifty-six, and he has a bad chest and an old gun. Please go there and send him home before somebody shoots him.`),
    {with:'hattie_yoder',spawn:[who('hattie_yoder','woman_town','Hattie Yoder','boise_store')]}),
-  ...recall('knows','rob_yoder_friend',L(`hattie_yoder: You were kind to us in September. That's why I'm asking you.`),null),
+  ...recall('knows','rob_yoder_friend',L(`hattie_yoder: You were kind to us last spring. That's why I'm asking you.`),null),
   {type:'goto',at:'kansas_grain',radius:24,objective:'Go to the Santa Fe Grain Elevator and find Clem Yoder. Do not hurt him',checkpoint:true,
    spawn:[who('clem_yoder','farmer','Clem Yoder',at('kansas_grain',13,16),{weapon:'shotgun'}),ped('henderson','farmer','Ab Henderson',at('kansas_grain',17,18),'idle',{essential:true}),{...ped('member','farmer','Posse member No. 212',at('kansas_grain',21,13),'idle'),count:3,spread:4}]},
   {type:'cutscene',title:'You are under arrest',shots:[near('clem_yoder',[2.4,1.6,3],7,L(`clem_yoder: (He blows a whistle.) Stop! You're under arrest!

@@ -2353,7 +2353,7 @@
    "body": "The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
   },
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
-  "turn": 5,
+  "turn": 7,
   "crew": {
    "text": {
     "Sign it \"Clyde Barrow\"": "Sign it with your own name"
@@ -10936,7 +10936,7 @@
         "gentry",
         "Because a number of policemen earn money from me, and they would come after you for it. Good day, Miss Parker. The next receipt will have your name on it.",
         {
-         "any": "Because a number of policemen earn money from me, and they would come after you for it. Good day, {name}. The next receipt will have your name on it."
+         "any": "Because a number of policemen earn money from me, and they would come after you for it. Good day. The next receipt will have your name on it."
         }
        ]
       ]
@@ -14223,7 +14223,7 @@
     "lines": [
      [
       "hattie_yoder",
-      "You were kind to us in September. That's why I'm asking you."
+      "You were kind to us last spring. That's why I'm asking you."
      ]
     ]
    },
@@ -22659,6 +22659,13 @@
   ],
   "stages": [
    {
+    "type": "jump",
+    "to": "again",
+    "if": {
+     "flag": "rob_yoder_done"
+    }
+   },
+   {
     "type": "dialogue",
     "with": "hattie",
     "lines": [
@@ -22697,6 +22704,50 @@
       }
      ]
     ]
+   },
+   {
+    "type": "jump",
+    "to": "money"
+   },
+   {
+    "type": "label",
+    "name": "again"
+   },
+   {
+    "type": "dialogue",
+    "with": "hattie",
+    "lines": [
+     [
+      "sol",
+      "Here is three hundred and sixty dollars for your organ, Mrs. Yoder. I hope that it's enough to save your store."
+     ],
+     [
+      "hattie",
+      "It has to be. Oh, it's you! Thank God! You robbed my store in March, and now you can save it. Do you still have that fast car?"
+     ],
+     [
+      "bonnie",
+      "Yes. What's the matter, Mrs. Yoder?",
+      {
+       "any": true
+      }
+     ],
+     [
+      "hattie",
+      "Mr. Crane has found another paper. We owe the bank this money, and it's due at three o'clock today. If I'm late, he takes the store. I had a bus ticket, but the bus has caught fire."
+     ],
+     [
+      "clyde",
+      "It's half past one now, so we have an hour and a half. We can do it if we leave at once. Get in, ma'am.",
+      {
+       "any": true
+      }
+     ]
+    ]
+   },
+   {
+    "type": "label",
+    "name": "money"
    },
    {
     "type": "collect",
@@ -23408,7 +23459,7 @@
    "body": "Mr. S. Crane, of the Cimarron State Bank, says that passing trucks shook the clock and made it run fast. It has since been set right."
   },
   "epilogue": "In September Sol Adler sent Hattie her organ back from his pawnshop in Dallas. He did not ask for the money.",
-  "turn": 4
+  "turn": 6
  },
  {
   "id": "sm_driving_03",
@@ -25354,7 +25405,7 @@
    "body": "The stewards are investigating the last motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says that a friend had told him he was sure to win."
   },
   "epilogue": "Nobody has mended the gap in the fence at turn two.",
-  "turn": 9
+  "turn": 10
  },
  {
   "id": "sm_driving_05",
@@ -34603,7 +34654,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 13
+  "turn": 14
  },
  {
   "id": "sm_dustbowl_pike",
@@ -40088,7 +40139,7 @@
    "headline": "DEAF ORGANIST CAN HEAR",
    "body": "Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting last night. Several people in the tent say that she can hear. The Reverend Fairweather did not wish to talk about it."
   },
-  "turn": 14,
+  "turn": 15,
   "crew": {
    "text": {
     "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What will Bonnie confess?": "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What do you confess?",
@@ -42865,7 +42916,7 @@
    "body": "The six o'clock showing at the Palace was stopped in the second reel last night while police searched the house. Capt. Roy Teller says that nobody was arrested. The management will not refund twelve policemen, one of whom came in on a child's ticket."
   },
   "epilogue": "Raymond's own letter turned up at the Dispatch a week later. It is nine pages long, and he confesses in it to four robberies he had nothing to do with.",
-  "turn": 11
+  "turn": 12
  },
  {
   "id": "sm_gang_wd_nickel",
@@ -52505,7 +52556,7 @@
   "alike": [
    "chase"
   ],
-  "turn": 7
+  "turn": 8
  },
  {
   "id": "sm_law_costs",
@@ -64344,7 +64395,7 @@
    }
   ],
   "epilogue": "Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel.",
-  "turn": 8
+  "turn": 9
  },
  {
   "id": "sm_moonshine_jake",
@@ -83971,7 +84022,7 @@
   "alike": [
    "sad"
   ],
-  "turn": 10
+  "turn": 11
  },
  {
   "id": "sm_people_breadline",
@@ -89619,12 +89670,12 @@
    "location": "bayou_camp",
    "resident": "remy_thibodeaux"
   },
-  "date": "12 July 1932",
+  "date": "15 March 1932",
   "blurb": "Ennis Fontenot is being buried in Gibsland at four o'clock, but he is alive and hiding in Remy's fish shed. He wants his wife to get the insurance money.",
   "requires": {
    "missions": [],
    "flags": {},
-   "afterDay": 133,
+   "afterDay": 14,
    "heatMax": 1
   },
   "setup": {
@@ -90399,10 +90450,10 @@
   ],
   "news": {
    "headline": "A LIVELY FUNERAL",
-   "body": "Ennis Fontenot, late of Piney Woods Lumber, was buried at Mount Zion on Tuesday, in great heat. The witnesses do not agree on what happened at the service. The coffin is said to have smelled strongly of fish."
+   "body": "Ennis Fontenot, late of Piney Woods Lumber, was buried at Mount Zion on Tuesday. The witnesses do not agree on what happened at the service. The coffin is said to have smelled strongly of fish."
   },
   "epilogue": "A stone at Mount Zion has Ennis Fontenot's name on it. There are a hundred and fifty-eight pounds of catfish under it.",
-  "turn": 6
+  "turn": 4
  },
  {
   "id": "sm_people_hooverville",
@@ -95569,7 +95620,7 @@
    "body": "Laborers at the Kilgore field say that their pay sacks, dropped by airplane for five weeks, held only cut-up copies of this newspaper. Mr. Jack Rusk calls it \"a bookkeeping delay\"."
   },
   "epilogue": "Jack Rusk did not strike oil until November.",
-  "turn": 12
+  "turn": 13
  },
  {
   "id": "sm_robbery_payday",
@@ -96735,9 +96786,9 @@
    "missions": [],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 189
+   "afterDay": 28
   },
-  "date": "September 1932",
+  "date": "March 1932",
   "blurb": "Hattie Yoder wants her own store robbed this afternoon, before the bank can take the money in the safe.",
   "setup": {
    "hour": 14,
@@ -96763,7 +96814,7 @@
     "lines": [
      [
       "hattie",
-      "I know you from the newspaper. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it."
+      "They say that you two rob stores. Good. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it."
      ],
      [
       "bonnie",
@@ -96775,7 +96826,7 @@
      ],
      [
       "hattie",
-      "Silas Crane has found another paper, and he says that we still owe the bank money. Tomorrow he is coming to take the two hundred and twelve dollars from our safe, and Clem will just hand it to him. If it's been stolen, he can't take it."
+      "We owe money to the bank. Tomorrow Silas Crane is coming to take the two hundred and twelve dollars from our safe, and Clem will just hand it to him. If it's been stolen, he can't take it."
      ],
      [
       "clyde",
@@ -97405,11 +97456,11 @@
    "headline": "MERCANTILE ROBBED TWICE IN ONE HOUR",
    "body": "The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him."
   },
-  "epilogue": "The Yoders kept their store that winter. Clem has written Hattie's birthday on the inside of the safe door.",
+  "epilogue": "The Yoders kept their store that spring. Clem has written Hattie's birthday on the inside of the safe door.",
   "alike": [
    "storm"
   ],
-  "turn": 15
+  "turn": 5
  },
  {
   "id": "sm_robbery_coat",

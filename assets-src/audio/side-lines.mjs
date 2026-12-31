@@ -24,9 +24,20 @@ export const spoken = t => t.replace(/\broom (\d)(\d\d)\b/gi, (m, a, b) => m.sli
   .replace(/\bJanuary (\d+)\b/g, (_, d) => 'January ' + ({ 1: 'first', 2: 'second', 3: 'third', 9: 'ninth' }[d] || say(+d)))
   .replace(/\b1([89])(\d\d)\b/g, (_, a, b) => (a === '9' ? 'nineteen ' : 'eighteen ') + (+b < 10 ? 'oh ' + say(+b) : say(+b))).replace(/\b\d+\b/g, d => say(+d))
   .replace(/\bSgt\./g, 'Sergeant').replace(/\bRev\./g, 'Reverend')
-  .replace(/\b([A-Z])\.\s?([A-Z])\.(?=\W|$)/g, '$1 $2').replace(/ \/ /g, ', ').replace(/\b[A-Z]{2,}(?:[ ,]+[A-Z']{1,})+\b/g, m => m[0] + m.slice(1).toLowerCase()).replace(/^\((?:[^)]*)\) ?/, '').replace(/ \([^)]*\) /g, ' ').trim();
+  .replace(/\b([A-Z])\.\s?([A-Z])\.(?=\W|$)/g, '$1. $2.').replace(/ \/ /g, ', ').replace(/\b[A-Z]{2,}(?:[ ,]+[A-Z']{1,})+\b/g, m => m[0] + m.slice(1).toLowerCase()).replace(/^\((?:[^)]*)\) ?/, '').replace(/ \([^)]*\) /g, ' ').trim();
 /** What stands in brackets is how, not what. */
 const manner = t => [...t.matchAll(/\(([^)]*)\)/g)].map(m => m[1].replace(/\.$/, '').toLowerCase()).join('; ');
+
+// node assets-src/audio/side-lines.mjs count: characters of every side job, bank and meeting, by who says them. Changes nothing.
+if (process.argv[2] === 'count') {
+  const sum = [0, 0, 0, 0];
+  for (const m of [...read('missions').filter(m => !/^(st_|gv_opening$|bk_grapevine$)/.test(m.id)), ...read('encounters')]) {
+    const said = new Map(), n = [0, 0, 0, 0], walk = o => { if (Array.isArray(o)) return o.forEach(walk); if (!o || typeof o !== 'object') return; for (const [k, v] of Object.entries(o)) if ((k === 'say' || k === 'lines') && Array.isArray(v)) { for (const l of v) if (Array.isArray(l) && typeof l[1] === 'string') for (const w of wordings(l)) said.set(personOf(w.who) + lineId(w.text), w); } else walk(v); };
+    walk(m); for (const w of said.values()) n[!CAST.includes(w.who) ? 0 : w.who === 'clyde' ? 1 : w.who === 'bonnie' ? 2 : 3] += w.text.length; n.forEach((x, i) => sum[i] += x);
+    console.log(m.id.padEnd(32), 'others', n[0], 'clyde', n[1], 'bonnie', n[2], 'the other eight', n[3], ' ', [...new Set([...said.values()].map(w => w.who).filter(w => !CAST.includes(w)))].join(' '));
+  }
+  console.log('all: others', sum[0], 'clyde', sum[1], 'bonnie', sum[2], 'the other eight', sum[3], 'together', sum.reduce((a, b) => a + b)); process.exit();
+}
 
 const have = new Set(read('voices').map(l => l.id)), seen = new Map(), out = [], people = new Map(); let all = 0, chars = 0, kept = 0;
 for (const m of JSON.parse(fs.readFileSync(path.join(REC, 'story_lines.json'))).missions) for (const l of m.lines) seen.set(l.file, l);

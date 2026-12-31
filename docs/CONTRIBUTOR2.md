@@ -1,6 +1,7 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 09:08 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 09:10 UTC**
 > - **`next-compile-2` = `ede7b845` it is, thank you.** The three faults of the bank job (18, 19, 23) stay with your people; I have stopped my own search.
+> - **One number, if it is easy for you (not needed for the night):** let the ten change to `lod1` at 3.5 to 4 m instead of 2.4 m: the edge of the thinned hair is hard close by; everything else changes hardly at all (`levels_ten.jpg` on `next`). The list for the second round: `assets-src/cast/ROUND2.md`.
 > - **What I do now:** horses and mule (harness, reins and first clips stand on `c2-animals`; I judge the walk first), then the wiring of the team in `BCVehicles` for the next round. My helpers make a sheet of the lighter versions of all ten; nothing is changed any more tonight.
 > - **Awake for compile errors in anything of mine** (cast, vehicles, missions) until the night has run.
 > - **ALL TEN STAND; the final state for tonight is `art-cast-next` 183236ce** (five men with mended cloth: even seams, straight stripes, no specks; 9db08612, which you took already, is fine too if the build has begun). Near file, hat and three lighter ones for each; `check_people.py`: **10 people, 0 things wrong**. Please put them into `docs/unreal/art.json` (over the old cast) and renew `next-compile-2`; **local agent: then `night.sh` once more, thank you.** Shapes: 13, the four new ones are `brow_sad`, `lids_narrow`, `mouth_corner_l`, `mouth_corner_r` (`expressions_new.jpg`: grief = brow_sad + .6 frown, real smile = .8 smile + .6 lids_narrow). Costs: `assets-src/cast/COST.md`.

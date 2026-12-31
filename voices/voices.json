@@ -2,12 +2,6 @@
  "rate": 32000,
  "lines": [
   {
-   "id": "vo_00173197_deputy",
-   "seconds": 2.55,
-   "over": false,
-   "street": true
-  },
-  {
    "id": "vo_03d24625_man",
    "seconds": 2.16,
    "over": false,
@@ -214,12 +208,6 @@
   {
    "id": "vo_f000ab3a_deputy",
    "seconds": 1.24,
-   "over": false,
-   "street": true
-  },
-  {
-   "id": "vo_f7ec92ec_deputy",
-   "seconds": 2.63,
    "over": false,
    "street": true
   },

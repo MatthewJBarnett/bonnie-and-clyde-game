@@ -17975,7 +17975,7 @@
       "Then we have to get him out tonight. Does he have any tools in there?",
       {
        "any": true,
-       "dillinger": "Then we have to get him out tonight. I once got out of a jail with a wooden gun. Does he have any tools in there?",
+       "dillinger": "Then we have to get him out tonight. I was in prison for nine years, so I know what we need. Does he have any tools in there?",
        "ma_barker": "Then we have to get him out tonight. I'm a mother, I know how you feel. Does he have any tools in there?"
       }
      ],
@@ -18338,7 +18338,7 @@
       {
        "any": "I'd like to take you straight back to that jail. But we have to find Hob first.",
        "clyde": "I've broken men out of jail, and I never wanted to put one back before. But we have to find Hob first.",
-       "dillinger": "I've broken friends out of prison, and I never wanted to put one back before. But we have to find Hob first."
+       "dillinger": "I've got friends in prison I'd like to break out, and I never wanted to put a man back in before. But we have to find Hob first."
       }
      ]
     ]
@@ -50408,6 +50408,8 @@
       "bonnie",
       "Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game.",
       {
+       "dillinger": "Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game. I'd told him to stick to banks.",
+       "st_clair": "Clyde was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game. I counted the money myself, and it was thirty-eight dollars.",
        "any": "Clyde Barrow was in Kilgore on Tuesday night. At ten past ten he was robbing an oil man called Jack Rusk at a card game.",
        "clyde": "I was in Kilgore on Tuesday night. At ten past ten I was robbing an oil man called Jack Rusk at a card game."
       }
@@ -50521,6 +50523,7 @@
       "bonnie",
       "We're from the Dispatch. Are you the man who saw the murder?",
       {
+       "kelly": "I'm the crime reporter from the Dispatch. Are you the man who saw the murder?",
        "any": true,
        "ma_barker": "I'm from the Dispatch, dear. Are you the man who saw the murder?"
       }
@@ -50533,6 +50536,7 @@
       "bonnie",
       "Was he bigger than my photographer here?",
       {
+       "ma_barker": "Was he bigger than this boy here?",
        "any": "Was he bigger than me?"
       }
      ],
@@ -50848,6 +50852,7 @@
       "clyde",
       "I don't know. I was polite to him.",
       {
+       "nelson": "He'd better. I'll make him want to.",
        "any": "I don't know. We'll have to ask him politely.",
        "if": {
         "party": 2
@@ -50884,6 +50889,7 @@
       "bonnie",
       "It was one man, and he took thirty-eight dollars and a ham sandwich.",
       {
+       "blanche": "It was one man, and he took thirty-eight dollars and a ham sandwich. He confessed it to me.",
        "any": true
       }
      ],
@@ -51120,6 +51126,7 @@
       "bonnie",
       "This is the disc from the watchman's clock. Mr. Bligh turned his last key at ten forty-one, half an hour after Sprague reported him dead.",
       {
+       "st_clair": "I have checked every time on this disc. Mr. Bligh turned his last key at ten forty-one, half an hour after Sprague reported him dead.",
        "any": true
       }
      ],
@@ -51299,6 +51306,7 @@
       "bonnie",
       "And this is the disc from Mr. Bligh's clock. He turned his last key half an hour after Sprague told you he was dead.",
       {
+       "blanche": "It's the truth, Sergeant, and I don't lie. This disc is from Mr. Bligh's clock. He turned his last key half an hour after Sprague told you he was dead.",
        "any": true
       }
      ],
@@ -51627,6 +51635,7 @@
       "clyde",
       "Did he send any word, Mama?",
       {
+       "floyd": "Did he send any word, ma'am?",
        "any": "Did he send any word, Mrs. Barrow?",
        "clyde": "Did he send any word, Mama?",
        "buck": "Did Daddy send any word, Mama?"
@@ -51640,6 +51649,7 @@
       "bonnie",
       "\"Henry Barrow. Vagrancy. Fourteen dollars and costs, or forty days' labor at the cotton gin. Signed, Homer Tibbs, Justice of the Peace.\"",
       {
+       "st_clair": "\"Henry Barrow. Vagrancy. Fourteen dollars and costs, or forty days' labor at the cotton gin. Signed, Homer Tibbs, Justice of the Peace.\" I know the law, and this isn't legal.",
        "any": true
       }
      ],
@@ -51697,7 +51707,10 @@
       "bonnie",
       "Why would they arrest your father for vagrancy? He has a home and a business.",
       {
-       "any": "Why would they arrest Henry Barrow for vagrancy? He has a home and a business."
+       "any": "Why would they arrest Henry Barrow for vagrancy? He has a home and a business.",
+       "if": {
+        "party": 2
+       }
       }
      ],
      [
@@ -51722,6 +51735,7 @@
       "clyde",
       "I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.",
       {
+       "dillinger": "I'll let them arrest me, so I can find him. I've been in jail before, so I know how to behave. Then you come in as a rich farmer who needs workers, and buy us out.",
        "any": "I'll let them arrest me, so I can find him. Then you come in as a rich farmer who needs workers, and buy us out.",
        "clyde": "I'll let them arrest me, so I can find Daddy. Then you come in as a rich widow and buy us out.",
        "if": {
@@ -51800,6 +51814,8 @@
       "clyde",
       "Smith.",
       {
+       "dillinger": "Smith. John Smith, sir.",
+       "kelly": "Machine... I mean Smith. My name is Smith.",
        "any": true,
        "nelson": "Smith. You want to make something of it?",
        "as": "smith"
@@ -52063,6 +52079,7 @@
       "clyde",
       "That was two years ago. Couldn't you prove you won?",
       {
+       "floyd": "You've been picking cotton for him for two years, Judge? Couldn't you prove you won?",
        "any": true
       }
      ],
@@ -52092,6 +52109,7 @@
       "bonnie",
       "I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.",
       {
+       "kelly": "I own a big farm, and I need workers. I went to college, so I can talk like a rich man. All right, here I go.",
        "any": "I own a big farm, and I need workers. All right, here I go.",
        "ma_barker": "I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.",
        "st_clair": "I'm Widow Hargrove. I'm rich, and I need workers for my farm. All right, here I go.",
@@ -52123,6 +52141,7 @@
       "bonnie",
       "That one over there. The one called Smith.",
       {
+       "ma_barker": "That one over there, Smith. I raised four boys, and I can make that one work.",
        "any": true,
        "as": "widow"
       }
@@ -52309,6 +52328,7 @@
       "bonnie",
       "I'm here, by the scale. The guards think I've come to collect you.",
       {
+       "st_clair": "I'm here, by the scale. The guards think I've come to collect you. You owe me nine dollars, and I'll want it back.",
        "any": true,
        "as": "widow",
        "if": {
@@ -52364,6 +52384,7 @@
       "clyde",
       "Here it is. \"Certificate of Election, 1930: Ezekiel Strait.\" The judge was telling the truth.",
       {
+       "dillinger": "Here it is. \"Certificate of Election, 1930: Ezekiel Strait.\" Tibbs kept it for two years. I would have burned it.",
        "any": true
       }
      ],
@@ -52371,6 +52392,7 @@
       "bonnie",
       "We could wait for court in the morning and have him sworn in. Or we burn the records and get everybody out tonight.",
       {
+       "st_clair": "I have beaten crooked judges in court, and I'd like to wait for the morning and have him sworn in. Or we burn the records and get everybody out tonight.",
        "any": true,
        "if": {
         "party": 2
@@ -52582,6 +52604,7 @@
       "clyde",
       "These are the records of every man Tibbs sentenced. Without them he can't make anybody stay.",
       {
+       "floyd": "These are the records of every man Tibbs sentenced. When I rob a bank I burn the mortgage papers too, so the bank can't take those folks' farms.",
        "any": true
       }
      ]
@@ -52741,6 +52764,7 @@
       "clyde",
       "The police in Waco took my fingerprints in 1930. Why does another card matter?",
       {
+       "dillinger": "They took mine in Indiana. The police in Waco took his in 1930. Why does another card matter?",
        "any": "The police in Waco took his fingerprints in 1930. Why does another card matter?",
        "clyde": "The police in Waco took my fingerprints in 1930. Why does another card matter?"
       }
@@ -52756,6 +52780,7 @@
       "bonnie",
       "Can we stop the card?",
       {
+       "st_clair": "I've had police captains on my payroll in Harlem, and any card can be lost. Can we stop this one?",
        "any": true
       }
      ],
@@ -52865,6 +52890,7 @@
       "clyde",
       "That's Whipple, the fingerprint man. The satchel he's carrying must have my card in it.",
       {
+       "dillinger": "That's Whipple, the fingerprint man. He looked both ways before he crossed the sidewalk. He's a federal man, all right. The satchel he's carrying must have Clyde's card in it.",
        "any": "That's Whipple, the fingerprint man. The satchel he's carrying must have Clyde's card in it.",
        "clyde": "That's Whipple, the fingerprint man. The satchel he's carrying must have my card in it."
       }
@@ -52873,6 +52899,7 @@
       "bonnie",
       "He's going into that bar alone. I'll sit down next to him and talk to him.",
       {
+       "blanche": "He's going into that bar alone, and he looks so unhappy. I'll sit down next to him and talk to him.",
        "any": true,
        "if": {
         "party": 2
@@ -52889,6 +52916,8 @@
       "bonnie",
       "Is this seat free? You look worried, sir.",
       {
+       "floyd": "Is this seat took, mister? You look mighty worried.",
+       "ma_barker": "You haven't touched your soup, dear. What's worrying you?",
        "any": true,
        "as": "friend"
       }
@@ -52901,6 +52930,7 @@
       "bonnie",
       "What did you find?",
       {
+       "ma_barker": "You can tell me, dear. What did you find?",
        "any": true,
        "as": "friend"
       }
@@ -52913,6 +52943,7 @@
       "bonnie",
       "What if somebody put Captain Teller's fingerprints on Clyde Barrow's card? Then the police would arrest him.",
       {
+       "st_clair": "I have paid enough captains like that one, Mr. Whipple. What if somebody put Captain Teller's fingerprints on Clyde Barrow's card? Then the police would arrest him.",
        "any": true,
        "as": "friend"
       }
@@ -53023,6 +53054,7 @@
       "clyde",
       "(Whispers.) Moses is helping us. Take the things by the handle, so we don't spoil the fingerprints.",
       {
+       "dillinger": "(Whispers.) I've stolen wallets and cars, but never a man's fingerprints. Take the things by the handle, so we don't spoil them.",
        "any": true
       }
      ]
@@ -53121,6 +53153,7 @@
       "clyde",
       "Captain Teller is a foot taller than Clyde Barrow. Won't they notice?",
       {
+       "nelson": "Captain Teller is a foot taller than Clyde Barrow. I notice how tall people are. Won't they?",
        "any": true,
        "clyde": "Captain Teller is a lot bigger than I am. Won't they notice?"
       }
@@ -53289,6 +53322,7 @@
         "bonnie",
         "No, with another woman. So he gave a false name.",
         {
+         "ma_barker": "No, with another woman, and he's a married man. So he gave a false name.",
          "any": true,
          "if": {
           "party": 2
@@ -53437,6 +53471,7 @@
       "clyde",
       "Without these he's only a man in a towel. Now we call the police and tell them he's Clyde Barrow.",
       {
+       "kelly": "Without these he's only a man in a towel. He's got his name sewn into his drawers, but nobody will look there. Now we call the police and tell them he's Clyde Barrow.",
        "any": true
       }
      ]
@@ -53490,6 +53525,8 @@
       "bonnie",
       "Is that Constable Farris? There's a man in the bathhouse who calls himself Smith. I think he's Clyde Barrow. He'll say he's a policeman, but don't believe him.",
       {
+       "kelly": "Is that Constable Farris? I can't tell you my name, but I'm frightened. There's a man in the bathhouse who calls himself Smith. I think he's Clyde Barrow. He'll say he's a policeman, but don't believe him.",
+       "ma_barker": "Is that Constable Farris? I'm an old woman, and I'm frightened. There's a man in the bathhouse who calls himself Smith. I think he's Clyde Barrow. He'll say he's a policeman, but don't believe him.",
        "any": true
       }
      ],
@@ -53575,6 +53612,7 @@
       "clyde",
       "Constable, there he is! That's Clyde Barrow!",
       {
+       "nelson": "Hey, Constable! Barrow's running away! Get him!",
        "any": true
       }
      ],
@@ -53630,6 +53668,7 @@
       "clyde",
       "Could we prove that it wasn't him?",
       {
+       "nelson": "So who says it was him? Could we prove that it wasn't?",
        "any": true
       }
      ],
@@ -53747,6 +53786,7 @@
       "bonnie",
       "Mr. Whipple helped us, and we're letting him take the blame.",
       {
+       "ma_barker": "That poor man has a mother. He helped us, and we're letting him take the blame.",
        "any": true,
        "as": "friend"
       }
@@ -53852,6 +53892,7 @@
       "clyde",
       "What do you want us to do about it?",
       {
+       "floyd": "The banks do that back home in Oklahoma, too. What do you want us to do about it?",
        "any": true
       }
      ],
@@ -53863,6 +53904,7 @@
       "bonnie",
       "Does the sheriff know about your plan?",
       {
+       "nelson": "So you've got a plan. What do you need me for?",
        "any": true
       }
      ],
@@ -53874,6 +53916,7 @@
       "bonnie",
       "We can do that. We'll turn the signpost on the Enid road, so that he drives the wrong way.",
       {
+       "dillinger": "I've made trains late, Mr. Yoder, so I can make one car late. I'll turn the signpost on the Enid road, so that he drives the wrong way.",
        "any": true,
        "nelson": "I can stop him. I'll turn the signpost on the Enid road, so that he drives the wrong way."
       }
@@ -53939,6 +53982,7 @@
       "bonnie",
       "Good. Let's wait here in case he stops to ask the way.",
       {
+       "nelson": "What's out there? Nothing? Good. Let's wait here in case he stops to ask the way.",
        "any": true,
        "if": {
         "party": 2
@@ -53989,6 +54033,8 @@
       "bonnie",
       "That's the Packard. If he asks, we're farmers from around here.",
       {
+       "floyd": "That's the Packard. If he asks, we're farmers from around here. I am one, so let me do the talking.",
+       "kelly": "That's the Packard. If he asks, we're farmers from around here. I studied farming at college for a while, so I know some of the words.",
        "any": true,
        "if": {
         "party": 2
@@ -54009,6 +54055,7 @@
       "clyde",
       "The sign is right, mister. Your map must be an old one.",
       {
+       "floyd": "The sign's right, mister. I farm just over yonder, and I drive this road every day.",
        "any": true
       }
      ],
@@ -54020,6 +54067,8 @@
       "bonnie",
       "Don't you feel sorry for the families?",
       {
+       "ma_barker": "There are children on those farms, mister. Don't you feel sorry for them?",
+       "st_clair": "I have made a lot of money, sir, but never from people who were losing their homes. Don't you feel sorry for them?",
        "any": true
       }
      ],
@@ -54116,6 +54165,7 @@
       "clyde",
       "You'll get the car back after the auction, Mr. Gage!",
       {
+       "dillinger": "I'll take good care of it, Mr. Gage! You'll get it back after the auction!",
        "any": true
       }
      ]
@@ -54272,6 +54322,7 @@
       "bonnie",
       "They've carried all of Mr. Nygaard's furniture out into the street to sell it. Even his bed.",
       {
+       "blanche": "They've carried all of Mr. Nygaard's furniture out into the street to sell it. Look, somebody made his bed this morning, and now it's standing out here.",
        "any": true
       }
      ],
@@ -54279,6 +54330,7 @@
       "clyde",
       "Mrs. Yoder, why is there a rope on that lamp post?",
       {
+       "nelson": "Hey, lady, what's the rope on that lamp post for? I like it.",
        "any": true
       }
      ],
@@ -54368,6 +54420,8 @@
       "clyde",
       "Then I'm telling you not to. Keep your hands in your pockets until the sale is over.",
       {
+       "nelson": "And I'm telling you to shut up. Keep your hands in your pockets until the sale is over.",
+       "ma_barker": "You ought to be ashamed, dear. Keep your hands in your pockets until the sale is over.",
        "any": true
       }
      ]
@@ -54485,6 +54539,7 @@
       "bonnie",
       "Mr. Nygaard, do you have five dollars?",
       {
+       "st_clair": "I'm a businesswoman, Mr. Nygaard, so I have to ask. Do you have five dollars?",
        "any": true
       }
      ],
@@ -54631,6 +54686,7 @@
       "clyde",
       "The sale is finished, and Mr. Nygaard has his farm. You go home.",
       {
+       "ma_barker": "The sale is finished, and Mr. Nygaard has his farm. Now you go home, before I take that bat away from you.",
        "any": true
       }
      ]
@@ -54690,6 +54746,7 @@
       "bonnie",
       "No, eleven cents.",
       {
+       "st_clair": "No, eleven cents. Please write it out in full, so that nobody can change it later.",
        "any": true
       }
      ],
@@ -54743,6 +54800,7 @@
         "clyde",
         "Is that a rain cloud?",
         {
+         "floyd": "That ain't a rain cloud, is it? I've seen that color back home.",
          "any": true
         }
        ],
@@ -54887,6 +54945,7 @@
       "clyde",
       "The sheriff wanted to burn your house, Mr. Nygaard. Why are you helping him?",
       {
+       "nelson": "That sheriff wanted to burn your house down! Why the hell are we saving him?",
        "any": true
       }
      ],
@@ -55278,6 +55337,7 @@
       "clyde",
       "Is that your poem?",
       {
+       "ma_barker": "Is that your poem, dear?",
        "any": true,
        "if": {
         "party": 2
@@ -55432,6 +55492,7 @@
       "clyde",
       "That's Deputy Crouch. He's drilling new bullet holes in the wall, so he can say there are more of them.",
       {
+       "dillinger": "That's Deputy Crouch. He's drilling new bullet holes in the wall, so he can say there are more of them. That man is a worse crook than I am.",
        "any": true
       }
      ],
@@ -55957,6 +56018,7 @@
       "clyde",
       "With baking soda. A farmer's wife told us to.",
       {
+       "blanche": "With baking soda. A farmer's wife told us to. I've changed the bandage every two hours.",
        "any": true
       }
      ],
@@ -56352,6 +56414,7 @@
       "clyde",
       "They can see you! They're shooting at us!",
       {
+       "kelly": "They're shooting at us! I didn't know they would shoot! Can't they shoot at somebody else?",
        "any": true
       }
      ]
@@ -56408,6 +56471,7 @@
       "clyde",
       "One car is still behind us. It's been there since the river. It doesn't come closer, and it doesn't drop back.",
       {
+       "nelson": "One car is still behind us, a Chevrolet. It's been there since the river. It doesn't come closer, and it doesn't drop back. I don't like that guy.",
        "any": true
       }
      ],
@@ -57052,6 +57116,7 @@
       "clyde",
       "Why don't you take it yourself?",
       {
+       "ma_barker": "Why don't you take it yourself, dear?",
        "any": true
       }
      ],
@@ -57063,6 +57128,7 @@
       "bonnie",
       "What's the picture about?",
       {
+       "kelly": "A picture? Is it about anybody I know?",
        "any": true
       }
      ],
@@ -57208,6 +57274,7 @@
       "clyde",
       "These bullet holes are wrong. Tully shot them from inside the car.",
       {
+       "nelson": "These bullet holes are wrong. Tully shot them from inside the car. I know what a shot-up car looks like.",
        "any": true,
        "as": "double"
       }
@@ -57280,6 +57347,9 @@
       "bonnie",
       "Ha. Would she really laugh at that?",
       {
+       "nelson": "Ha. That's what it says here. What else do you want?",
+       "kelly": "Ha ha ha! Was that too loud? I've always wanted to be in a picture.",
+       "ma_barker": "Ha. I don't think a girl would laugh at that, dear.",
        "any": true,
        "as": "reader"
       }
@@ -57325,6 +57395,7 @@
       "clyde",
       "What does Barrow look like, Captain?",
       {
+       "kelly": "I'm a famous man too, Captain. What does Barrow look like?",
        "any": true
       }
      ],
@@ -57582,6 +57653,7 @@
       "clyde",
       "If the police see that film, they'll know exactly what we look like now. We have to destroy it.",
       {
+       "dillinger": "The police have my picture already. If they see that film, they'll know how we walk, too. We have to destroy it.",
        "any": true
       }
      ],
@@ -57593,6 +57665,7 @@
       "bonnie",
       "When will anybody look at it?",
       {
+       "nelson": "Who's going to look at it, and when? Tell me!",
        "any": true
       }
      ],
@@ -57701,6 +57774,7 @@
       "clyde",
       "The projection room is through this door. The film of us must be in there.",
       {
+       "kelly": "The captain bought the whole front row for his friends. I should do that. The projection room is through this door, and the film of us must be in there.",
        "any": true
       }
      ]
@@ -57719,6 +57793,7 @@
       "bonnie",
       "Good. Give it to us, and don't tell anybody you ever saw it.",
       {
+       "kelly": "So I'm in a picture? Did I look all right? Give it to us, and don't tell anybody you ever saw it.",
        "any": true
       }
      ],
@@ -57798,6 +57873,7 @@
       "bonnie",
       "Did I look all right in it?",
       {
+       "kelly": "Tell me the truth. Did I look all right in it?",
        "any": true
       }
      ],
@@ -58027,6 +58103,7 @@
       "clyde",
       "Then we'll tell each of them a different meeting place for tonight. We'll watch where the police go, and then we'll know who told them.",
       {
+       "st_clair": "I once had a thief in my own bank, and I caught him like this. We'll tell each of them a different meeting place for tonight. We'll watch where the police go, and then we'll know who told them.",
        "any": true
       }
      ],
@@ -58124,6 +58201,7 @@
       "clyde",
       "It's only five o'clock. You're always open until six.",
       {
+       "nelson": "It's only five o'clock. What's so special about tonight?",
        "any": true
       }
      ],
@@ -58204,6 +58282,7 @@
       "bonnie",
       "That's a new suit. And you've got a new roof on the gym. Where did the money come from?",
       {
+       "kelly": "That's a good suit, Mr. Doyle, and I know about suits. And you've got a new roof on the gym. Where did the money come from?",
        "any": true
       }
      ],
@@ -58281,6 +58360,7 @@
       "clyde",
       "Why are you cooking such a big pot of beans? You live alone.",
       {
+       "floyd": "That's a lot of beans, ma'am. There were nine of us at home, and we never had a pot that big. Who are they for?",
        "any": true
       }
      ],
@@ -58370,6 +58450,7 @@
       "clyde",
       "If they turn left, they're going to White Rock Lake, and it was Moses. If they turn right, it's Love Field, and it was Knuckles. Straight on is the cement works, and it was Nell.",
       {
+       "nelson": "If they turn left, they're going to White Rock Lake, and it was Moses. If they turn right, it's Love Field, and it was Knuckles. Straight on is the cement works, and it was Nell. Come on, move!",
        "any": true
       }
      ],
@@ -58377,6 +58458,7 @@
       "bonnie",
       "I've known all three of them for years. I hope the police don't move at all.",
       {
+       "blanche": "They're all old friends of the family. I've been praying that the police don't move at all.",
        "any": "They're all old friends of the family. I hope the police don't move at all.",
        "bonnie": "I've known all three of them for years. I hope the police don't move at all.",
        "if": {
@@ -58420,6 +58502,7 @@
       "bonnie",
       "Then the police heard all three stories. It can't be just one of our friends.",
       {
+       "st_clair": "Then the police heard all three stories. So look for one person who goes to all three places.",
        "any": true
       }
      ]
@@ -58546,6 +58629,7 @@
       "clyde",
       "Somebody told the police where we were meeting. We thought it could be you. I'm sorry, Moses.",
       {
+       "blanche": "Somebody told the police about the meeting. I thought it could be you, Mr. Tate, and I'm ashamed of it. I'm sorry.",
        "any": "Somebody told the police about the meeting. We thought it could be you. I'm sorry, Moses.",
        "clyde": "Somebody told the police where we were meeting. We thought it could be you. I'm sorry, Moses."
       }
@@ -58591,6 +58675,7 @@
       "bonnie",
       "I'm sorry, Mr. Doyle. And the roof?",
       {
+       "ma_barker": "Oh, you poor man. I'm sorry. And the roof?",
        "any": true
       }
      ],
@@ -58602,6 +58687,7 @@
       "clyde",
       "Then who else knew about Love Field?",
       {
+       "nelson": "Then who else knew about Love Field? Give me a name.",
        "any": true
       }
      ],
@@ -58674,6 +58760,7 @@
       "clyde",
       "Yes. I'm sorry, Nell. But if it wasn't you, who else heard about the cement works?",
       {
+       "floyd": "Yes, ma'am, and I'm sorry. But if it wasn't you, who else heard about the cement works?",
        "any": true
       }
      ],
@@ -58705,6 +58792,7 @@
       "clyde",
       "Who is he?",
       {
+       "nelson": "That guy? I walked right past him! Who is he?",
        "any": true,
        "if": {
         "party": 2
@@ -58715,6 +58803,7 @@
       "bonnie",
       "Mr. Peck, from the burial insurance. He walks round West Dallas every Thursday and collects a dime from each family.",
       {
+       "st_clair": "Mr. Peck, from the burial insurance. He walks round West Dallas every Thursday and collects a dime from each family. I had collectors like that in Harlem, and nobody notices them.",
        "any": true
       }
      ]
@@ -58732,6 +58821,7 @@
       "clyde",
       "So Peck told the police all three stories. And he goes to your mother's house every week, so he could have heard about Sowers there.",
       {
+       "buck": "So Peck told the police all three stories. He's come to our house for dimes since I was nine. He goes to Mrs. Parker's house too, so he could have heard about Sowers there.",
        "any": "So Peck told the police all three stories. And he goes to Mrs. Parker's house every week, so he could have heard about Sowers there.",
        "clyde": "So Peck told the police all three stories. And he goes to your mother's house every week, so he could have heard about Sowers there.",
        "if": {
@@ -58834,6 +58924,7 @@
       "clyde",
       "Why do you care if we get hurt?",
       {
+       "nelson": "You're a snitch. Why do you care if they get hurt?",
        "any": "Why do you care if they get hurt?",
        "clyde": "Why do you care if we get hurt?"
       }
@@ -58849,6 +58940,7 @@
       "bonnie",
       "How many families have you cheated like this?",
       {
+       "st_clair": "I ran a numbers bank for ten years, Mr. Peck, and I always paid. How many families have you cheated like this?",
        "any": true
       }
      ],
@@ -59192,6 +59284,7 @@
       "clyde",
       "From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that we're hiding in Kansas.",
       {
+       "nelson": "From now on you work for me, Peck. Next Thursday you'll tell the sheriff that Clyde and Bonnie are hiding in Kansas. Say it. Kansas.",
        "any": "From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that Clyde and Bonnie are hiding in Kansas.",
        "clyde": "From now on you work for us, Mr. Peck. Next Thursday you'll tell the sheriff that we're hiding in Kansas."
       }
@@ -59322,6 +59415,7 @@
       "clyde",
       "What kind of help does a sheriff want from me?",
       {
+       "dillinger": "I thought this was an arrest, Sheriff. What kind of help do you want from me?",
        "any": true,
        "as": "sheriff"
       }
@@ -59334,6 +59428,7 @@
       "bonnie",
       "You have a deputy. Why can't he stop them?",
       {
+       "st_clair": "The county pays you for a deputy. Why can't he stop them?",
        "any": true
       }
      ],
@@ -59345,6 +59440,8 @@
       "clyde",
       "You want to give me a badge?",
       {
+       "dillinger": "You want to give me a badge, Sheriff? I've robbed police stations.",
+       "kelly": "You want to give me a badge? Will there be a photograph of it?",
        "any": true,
        "nelson": "A badge? You want ME to wear a badge?",
        "as": "sheriff"
@@ -59413,6 +59510,7 @@
       "bonnie",
       "I never thought I'd see you with a badge on. Take it off as soon as this is over.",
       {
+       "ma_barker": "Stand up straight. If you're going to wear a badge, wear it properly.",
        "any": true,
        "if": {
         "party": 2
@@ -59423,6 +59521,8 @@
       "clyde",
       "I will. Let's talk to the prisoner first.",
       {
+       "nelson": "I hate this thing already. Let's talk to the prisoner first.",
+       "kelly": "I think it suits me. Let's talk to the prisoner first.",
        "any": true,
        "as": "sheriff"
       }
@@ -59453,6 +59553,7 @@
       "bonnie",
       "Did you take the money, Mr. Reese?",
       {
+       "blanche": "Did you take the money, Mr. Reese? If you say no, I'll believe you.",
        "any": true
       }
      ],
@@ -59555,6 +59656,7 @@
       "clyde",
       "Sheriff Kern broke his leg, so I'm doing his job tonight. Remy, is that your pig?",
       {
+       "ma_barker": "Sheriff Kern broke his leg, so I'm doing his job tonight. Remy, is that your pig? Then pay the girl.",
        "any": true,
        "as": "sheriff"
       }
@@ -59668,6 +59770,8 @@
       "clyde",
       "Stop the car, Wynn! I'm the sheriff!",
       {
+       "dillinger": "Stop the car, Wynn! I'm the sheriff! I've always wanted to say that!",
+       "nelson": "Stop the car, you idiot! I'm the sheriff!",
        "any": true,
        "as": "sheriff"
       }
@@ -59693,6 +59797,8 @@
       "clyde",
       "Where are you going in such a hurry, Mr. Wynn?",
       {
+       "nelson": "You were doing sixty-one, Wynn, I can hear it. Where are you going in such a hurry?",
+       "ma_barker": "Where are you going in such a hurry, young man?",
        "any": true,
        "as": "sheriff"
       }
@@ -59745,6 +59851,7 @@
       "bonnie",
       "Here's the nine hundred dollars. We could keep it, and nobody would ever know.",
       {
+       "kelly": "Here's the nine hundred dollars. That's a lot of money. We could keep it, and nobody would ever know.",
        "any": true
       }
      ],
@@ -59752,6 +59859,9 @@
       "clyde",
       "No. Those men won't let Calvin go unless they see it. We're taking the money and Wynn back to the sheriff.",
       {
+       "blanche": "No. I swore an oath, and those men won't let Calvin go unless they see it. We're taking the money and Wynn back to the sheriff.",
+       "floyd": "No. The old sheriff trusted me, and those men won't let Calvin go unless they see it. We're taking the money and Wynn back to him.",
+       "nelson": "No! I can't believe I'm saying this, but those men won't let Calvin go unless they see it. We're taking the money and Wynn back to the sheriff.",
        "any": true,
        "as": "sheriff"
       }
@@ -59953,6 +60063,7 @@
       "clyde",
       "Calvin Reese is innocent. This is the bank's money, and I found it in the cashier's car. Mr. Wynn, tell them what you did.",
       {
+       "ma_barker": "You boys ought to be ashamed. Calvin Reese is innocent. This is the bank's money, and I found it in the cashier's car. Mr. Wynn, tell them what you did, and speak up.",
        "any": true,
        "as": "sheriff"
       }
@@ -60039,6 +60150,11 @@
       "clyde",
       "I'm not really the sheriff. I'm Clyde Barrow, and that's Bonnie Parker up there with a rifle. The first man who comes near this door gets shot.",
       {
+       "dillinger": "I'm not really the sheriff. I'm John Dillinger. I don't want to hurt anybody, but the first man who comes near this door gets shot.",
+       "floyd": "I'm not really the sheriff. I'm Charley Floyd. I've picked cotton with men like you, and I'm ashamed of you. The first man who comes near this door gets shot.",
+       "nelson": "I'm not really the sheriff. I'm George Nelson. If anybody here wants to call me Baby Face, step up. The first man who comes near this door gets shot.",
+       "kelly": "I'm not really the sheriff. I'm Machine Gun Kelly. Yes, the famous one, and this is the machine gun. The first man who comes near this door gets shot.",
+       "ma_barker": "I'm not really the sheriff. I'm Kate Barker, and I've raised four boys bigger than you. The first man who comes near this door gets shot.",
        "any": "I'm not really the sheriff. I'm {me}. You've read about me in the papers. The first man who comes near this door gets shot.",
        "as": "sheriff"
       }
@@ -60057,6 +60173,7 @@
       "clyde",
       "Wynn stole the bank's money, and we've got it here. Calvin Reese is innocent. I'll count to five, and then I want you all gone.",
       {
+       "st_clair": "Wynn stole the bank's money, all nine hundred dollars, and I've counted it. Calvin Reese is innocent. I'll count to five, and then I want you all gone.",
        "any": true,
        "as": "sheriff"
       }
@@ -60154,6 +60271,7 @@
       "clyde",
       "Tonight I'm the sheriff. Get into the cell.",
       {
+       "nelson": "I know I'm wanted! Tonight I'm the sheriff, so get into the cell!",
        "any": true,
        "as": "sheriff"
       }
@@ -60172,6 +60290,7 @@
       "clyde",
       "Here it is.",
       {
+       "kelly": "Couldn't I keep it, as a souvenir? No? Here it is.",
        "any": true,
        "as": "sheriff"
       }
@@ -60187,6 +60306,7 @@
       "bonnie",
       "Even after what we did for you tonight?",
       {
+       "blanche": "But we saved a man's life tonight. You'd still do that?",
        "any": true
       }
      ],
@@ -60201,6 +60321,8 @@
       "clyde",
       "I'm glad you told me to my face, Sheriff.",
       {
+       "floyd": "Yes, sir. I'd do the same in your place. I'm glad you told me to my face.",
+       "nelson": "Most cops talk behind my back. I'm glad you told me to my face.",
        "any": true,
        "as": "sheriff"
       }
@@ -60326,6 +60448,7 @@
       "clyde",
       "Then the police have tapped the line. My mother and Mrs. Parker both use your telephone to arrange where we meet.",
       {
+       "st_clair": "Then the police have tapped the line. They did the same to me in New York. Mrs. Barrow and Mrs. Parker both use your telephone to arrange where they meet Clyde and Bonnie.",
        "any": "Then the police have tapped the line. Mrs. Barrow and Mrs. Parker both use your telephone to arrange where they meet Clyde and Bonnie.",
        "clyde": "Then the police have tapped the line. My mother and Mrs. Parker both use your telephone to arrange where we meet."
       }
@@ -60338,6 +60461,7 @@
       "bonnie",
       "A policeman who sneezes and says thank you. That sounds like Mr. Whipple, the fingerprint man from Washington.",
       {
+       "ma_barker": "A polite boy who sneezes. That sounds like Mr. Whipple, the fingerprint man from Washington.",
        "any": true,
        "if": {
         "party": 2
@@ -60422,6 +60546,7 @@
       "clyde",
       "There should be two wires here, and there are three. The new one must go to whoever is listening.",
       {
+       "nelson": "There should be two wires here, and there are three. Whoever put that one in knows his job. It must go to whoever is listening.",
        "any": true
       }
      ]
@@ -60504,6 +60629,7 @@
       "clyde",
       "The wire goes down into the cement works, under the kiln house. There are policemen in plain clothes at the door.",
       {
+       "blanche": "The police fixed their wire to the church roof! That's a sin. It goes down into the cement works, under the kiln house. There are policemen in plain clothes at the door.",
        "any": true
       }
      ]
@@ -60789,6 +60915,7 @@
       "bonnie",
       "Our mothers talk about us all the time. Why did you write that there was nothing, Mr. Whipple?",
       {
+       "ma_barker": "Those two talk about their children all the time. I would, too. Why did you write that there was nothing, Mr. Whipple?",
        "any": "Those two talk about their children all the time. Why did you write that there was nothing, Mr. Whipple?",
        "bonnie": "Our mothers talk about us all the time. Why did you write that there was nothing, Mr. Whipple?"
       }
@@ -60814,6 +60941,7 @@
       "bonnie",
       "What time is it now?",
       {
+       "nelson": "When's the raid? What time is it now?",
        "any": true
       }
      ],
@@ -61116,6 +61244,7 @@
       "clyde",
       "The police are coming, Mama! Leave everything here and come with us!",
       {
+       "ma_barker": "The police are coming, Mrs. Barrow! Give me the pot, and run!",
        "any": "The police are coming, Mrs. Barrow! Leave everything here and come with us!",
        "clyde": "The police are coming, Mama! Leave everything here and come with us!",
        "buck": "The police are coming, Mama! Leave everything here and come with us!"
@@ -61473,6 +61602,7 @@
       "bonnie",
       "Good, Mrs. Barrow, but speak slower. They have to write it down.",
       {
+       "kelly": "Louder, Mrs. Barrow! They have to hear every word! No, wait, not that loud.",
        "any": true
       }
      ],
@@ -61579,6 +61709,7 @@
       "clyde",
       "What is he doing here?",
       {
+       "nelson": "Hamer? What's he want here?",
        "any": true
       }
      ],
@@ -61856,6 +61987,8 @@
       "bonnie",
       "Thank you. I'll have the pecan. Are you here on business, sir?",
       {
+       "dillinger": "Thanks, but I like the pecan. Are you here on business, sir?",
+       "ma_barker": "I'll have the pecan, though I bake a better one myself. Are you here on business, sir?",
        "any": true,
        "as": "pie"
       }
@@ -61871,6 +62004,7 @@
       "bonnie",
       "Do you know where he is?",
       {
+       "floyd": "Maybe he can't go home, and he'd like to. Do you know where he is?",
        "any": true,
        "as": "pie"
       }
@@ -61969,6 +62103,7 @@
       "clyde",
       "He knows every place we ever slept. The white pins are for our families.",
       {
+       "dillinger": "He knows every place Clyde and Bonnie ever slept. The white pins are for their families. No policeman ever did that much work on me.",
        "any": "He knows every place Clyde and Bonnie ever slept. The white pins are for their families.",
        "clyde": "He knows every place we ever slept. The white pins are for our families.",
        "bonnie": "He knows every place we ever slept. The white pins are for our families.",
@@ -62106,6 +62241,7 @@
       "clyde",
       "I'm putting it in Arkansas. He can wait for us there.",
       {
+       "nelson": "I'm putting it in Arkansas. He can go sit there, and see how he likes it.",
        "any": "I'm putting it in Arkansas. He can go and wait there.",
        "clyde": "I'm putting it in Arkansas. He can wait for us there.",
        "as": "window"
@@ -62237,6 +62373,7 @@
       "bonnie",
       "Why did you want us to come here at all?",
       {
+       "ma_barker": "Then why did you want us to come here at all, if you won't shoot?",
        "any": true,
        "as": "pie"
       }
@@ -62278,6 +62415,7 @@
       "clyde",
       "This is Hamer's car. If all four tyres are flat, he can't come after us.",
       {
+       "dillinger": "This is Hamer's car, and he's left a tyre pump on the back seat. He expected this. I don't like that. But if all four tyres are flat, he can't come after us right away.",
        "any": true,
        "as": "window"
       }
@@ -62328,6 +62466,7 @@
       "bonnie",
       "Hamer knew who I was, Clyde. He knew you were in his cabin, too.",
       {
+       "ma_barker": "Hamer knew who I was, and I never told him my name. He knew somebody was in his cabin, too.",
        "any": "Hamer knew who I was. He knew somebody was in his cabin, too.",
        "bonnie": "Hamer knew who I was, {other}. He knew you were in his cabin, too.",
        "as": "pie"
@@ -62363,6 +62502,7 @@
       "bonnie",
       "Hamer is waiting for you to go home. We could turn left here, drive west, and never go back.",
       {
+       "dillinger": "Hamer is waiting for Clyde and Bonnie to go home. If I were them, I'd turn left here, drive to California, and never go back.",
        "any": "Hamer is waiting for Clyde and Bonnie to go home. They could drive west from here, and never go back.",
        "bonnie": "Hamer is waiting for you to go home. We could turn left here, drive west, and never go back."
       }

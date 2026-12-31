@@ -1069,7 +1069,7 @@ const wrongMan={
    granny_fitch: Because he drove that truck for the Dace gang, and he saw them kill a man. They've paid the jailer to hand him over at dawn, and then they'll kill him too.
    bonnie: Then we have to get him out tonight. Does he have any tools in there?
      > any
-     > dillinger: Then we have to get him out tonight. I once got out of a jail with a wooden gun. Does he have any tools in there?
+     > dillinger: Then we have to get him out tonight. I was in prison for nine years, so I know what we need. Does he have any tools in there?
      > ma_barker: Then we have to get him out tonight. I'm a mother, I know how you feel. Does he have any tools in there?
    granny_fitch: I baked a file and a hacksaw into a blackberry pie, and sent it to him this afternoon. If the jailer didn't find them, Hob has them now. Bring my boy home.`),{with:'granny_fitch',spawn:[who('granny_fitch','woman_town','Granny Fitch','ozark_still')]}),
   ...recall('granny','ms_granny_friend',L(`granny_fitch: You were fair with me about my barrels, so I know I can trust you.`),null),
@@ -1114,7 +1114,7 @@ const wrongMan={
      > any`),L(`clyde: I've broken men out of jail, and I never wanted to put one back before. But we have to find Hob first.
      > any: I'd like to take you straight back to that jail. But we have to find Hob first.
      > clyde: I've broken men out of jail, and I never wanted to put one back before. But we have to find Hob first.
-     > dillinger: I've broken friends out of prison, and I never wanted to put one back before. But we have to find Hob first.`)),
+     > dillinger: I've got friends in prison I'd like to break out, and I never wanted to put a man back in before. But we have to find Hob first.`)),
   {type:'choice',prompt:'Crade offers to show you where the Dace gang has taken Hob. Do you trust him?',options:[
    {id:'use',text:'Take him with you, so that he can show you the way',goto:'use',effects:{flags:{bounty_crade_tied:false}}},
    {id:'tie',text:'Tie him to the gas pump, and find Hob yourselves',goto:'tie'}]},

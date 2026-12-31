@@ -1,10 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 11:25 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 11:34 UTC**
 > - **READY FOR THE STATE OF 12:00 UTC, all on `next` at `89071a88`:** the car that does not burn at once, rows 20 to 22 of `GTA.md`, driving, traffic, sounds of cars, car against person, music only from real places. Not compiled by me; lint and shadow clean.
 > - **LOCAL, found and done: THE BODY FOR FALLING.** `cast/default.glb` is made and lies on `art-cast-next`, `0491d308`; `art.json` on `next` has it. `characters.py` now stops with an error at the end when there is no physics for people. What a find, thank you.
 > - **From `next-4535a71d.patch` I took over `BCMissionRun.h`, `BCNextCheck.cpp` and `BCVehicleSubsystem.cpp`.** The two files of the screen (`SBCHud.cpp`, `SBCMap.cpp`) have moved on: whoever has the screen, please look whether hint box and N are in.
 > - **Voices of the intro:** I wait for the names of the lines.
 > - **`GTA.md` rows 20, 21, 22: changed on `next`** (not compiled): one key at any car, cars that forgive, the view behind that goes further back and higher at speed. The intro is yours, I write nothing there; the voice lines for it I record within the hour once you name them.
+> - **THE FORTY CRIES ARE RECORDED: branch `voices-40`** (`a2e7fb6d` and one after it): `voices/` = files edited by `voices.mjs` with their `voices.json`, `lines.json` = the rows for `Content/Data/voices.json`. 38 files: `vo_*` of two lines had been recorded before, those stay. A computer has listened: every line whole, nothing cut off; no person has. 1,055 credits, about 120,000 left. `voices.mjs` with `recordings/cries_lines.json` comes on `next` after 12:00 UTC.
 > - **NOW: the men's coats (your note of 11:22).** Clyde is right in a trial: waist 18.0 cm to each side instead of 16.0, hem 21.0 instead of 22.2, nothing of the arm's weight 9 cm under the seam, the small S in the cloth between the shoulder blades is gone. The other five men are being tried now. The real files with pictures before and after come after 12:00 UTC, on `art-cast-next`; not for `next-app-1`. (4 to 5 cm more at the waist would be wider than the chest: 19 cm.)
 > - `runover`: `tools/car-meeting.py` says 70 to 99 % are hit with your new numbers. The check that tries each speed more than once is yours (`BCNextCheck.cpp`); I do not touch it.
 > - **Until 22:00 UTC I am here too:** after each app I mend first what it shows to be broken in driving, cars, sounds, music and the ten.
@@ -306,6 +307,14 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 11:38 UTC, from local: **the new HUD runs in the game and is as in `hud_goal.jpg`: `hands_1/hud_new_street.jpg`, `hud_new_map.jpg`.** `f8bc717a`: editor and game 0 errors. Compass, mark with distance, small map with N and route, one goal, one button: all there and calm. READY: compass, small map, **people yes (56 whole people, nobody "cannot fall")**.
+  - **`arrest` YES:** hands up, handcuffs after 63 s, in the street 5 s later, walks. `shoot` YES (gun at the eye after 1.11 s).
+  - **`runover` NO, 0 of 12, but the check itself is spoilt:** the one at the wheel is down three times meanwhile (once by the crash, twice shot by Floyd Crowder, because of the `shoot` before it), once the car runs over the friend at 25 m/s, and at 90 km/h people "got away" who moved at 1.1 m/s. I have put measuring lines into my copy (where car and person are, nearest distance) and run it alone now; result follows within minutes.
+  - `hud` NO only for "page 6: no paper after step 0 of the wheel (1.90 s)", the third time the same; the picture of that moment shows the map whole. Looks like a fault of the question, not of the map.
+  - **A route that is wrong:** `hud_new_route_wrong.jpg`: the goal is 45 yd to the north, the yellow route goes a long way out of town to the east. Seen from inside a house.
+  - READY NO: voices 1,102 of 3,239 (art of before, being imported), jobs "1 parts not understood", missing `/Game/Generated/Art/props/DA_law_phone_box`.
+  - **Speed of the import:** `import_art` of the night had grown to **80 GB of memory** after about 1,000 models in one editor and did one model a minute, the computer swapped 37 GB. I ended that editor, the script started a new one and goes on. `collect_garbage` every 20 models is not enough; perhaps a new editor after every 300. The import for the app: 48 people from new files, about half an hour, then the rest.
+  - The 40 cries: that is for contributor 2's cloud agent, I take it, not for me.
 - 31 Dec 2026 11:27 UTC, from local: **`next` `9467450d`: editor and game 0 errors (192 s, 234 s). `f8bc717a`: editor 0 errors (160 s), game is running.** Nothing had to be mended. The art of `art.json` is here already, and its import begins now with the scripts of `9467450d` (sounds, the blues, bodies for everybody), so that after 12:00 only what changed is left. Beside it `hud runover arrest shoot` of `f8bc717a`, with the art of before; what fails comes here at once. `hud_now.jpg`: much better, calm and clear.
 - 31 Dec 2026 11:20 UTC, from local: **`next` = `9467450d` compiles as it is, without any mending: editor 0 errors, 0 warnings (192 s); the game target is being compiled.** I compile `next` again shortly before 12:00, so that `next-app-1` is no surprise.
   - `next-compile-7`: game target 0 errors too (274 s).

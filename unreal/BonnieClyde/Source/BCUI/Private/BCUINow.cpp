@@ -31,23 +31,21 @@ namespace
 		uint8 When;
 	};
 
-	// At most eleven at the same time.
+	// What a player has to know and no more, as on the page of the keys (BCPageKeys.cpp). At most eleven at the same time.
 	const FSideKey SideKeys[] = {
 		{ TEXT("Walk"), TEXT("Move.Forward Move.Left Move.Back Move.Right"), SideFoot | SideGun },
-		{ TEXT("Drive"), TEXT("Throttle"), SideWheel },
-		{ TEXT("Brake, back up"), TEXT("Brake"), SideWheel },
-		{ TEXT("Steer"), TEXT("Steer.Left Steer.Right"), SideWheel },
+		{ TEXT("Drive"), TEXT("Throttle Steer.Left Brake Steer.Right"), SideWheel },
 		{ TEXT("Look around"), TEXT("Look"), SideFoot | SideGun | SideWheel | SideGuest },
+		{ TEXT("Talk, doors, take, use, get in"), TEXT("Interact"), SideFoot | SideGun },
 		{ TEXT("Run"), TEXT("Sprint"), SideFoot },
-		{ TEXT("Use, talk, get in a car"), TEXT("Interact"), SideFoot | SideGun },
-		{ TEXT("Aim"), TEXT("Aim"), SideFoot | SideGun | SideGuest },
-		{ TEXT("Shoot"), TEXT("Fire"), SideFoot | SideGun | SideGuest },
-		{ TEXT("Reload"), TEXT("Reload"), SideFoot | SideGun },
-		{ TEXT("Choose a weapon"), TEXT("WeaponWheel"), SideGun },
-		{ TEXT("Put the gun away"), TEXT("Holster"), SideGun },
-		{ TEXT("Hide behind something"), TEXT("Cover"), SideGun },
+		{ TEXT("Jump"), TEXT("Jump"), SideFoot },
+		{ TEXT("Crouch"), TEXT("Crouch"), SideFoot },
+		{ TEXT("Aim"), TEXT("Aim"), SideGun | SideGuest },
+		{ TEXT("Shoot"), TEXT("Fire"), SideGun | SideGuest },
+		{ TEXT("Reload"), TEXT("Reload"), SideGun },
+		{ TEXT("Take your gun out, put it away"), TEXT("Weapon1"), SideFoot | SideGun },
 		{ TEXT("Handbrake"), TEXT("Handbrake"), SideWheel },
-		{ TEXT("Look back"), TEXT("LookBack"), SideWheel },
+		{ TEXT("Horn"), TEXT("Horn"), SideWheel },
 		{ TEXT("Get out"), TEXT("ExitVehicle"), SideWheel | SideGuest },
 		{ TEXT("Map"), TEXT("Map"), SideFoot | SideWheel | SideGuest },
 		{ TEXT("Menu, settings"), TEXT("Menu"), SideFoot | SideWheel | SideGuest } };

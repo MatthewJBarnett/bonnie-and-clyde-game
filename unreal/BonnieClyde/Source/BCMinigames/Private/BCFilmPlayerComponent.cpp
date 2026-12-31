@@ -174,7 +174,7 @@ public:
 		{
 			Hands->SaveCopy();
 		}
-		else if (Key == EKeys::Escape || Key == EKeys::BackSpace || Key == EKeys::Gamepad_FaceButton_Right)
+		else if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right)
 		{
 			Hands->CloseSheet();
 		}
@@ -899,7 +899,8 @@ void UBCFilmPlayerComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		return;
 	}
-	const IBCCombatantInterface* Holder = GetLocal() ? IBCCombatantInterface::Get(ToRawPtr(GetLocal()->GetPawn())) : nullptr;
+	const APlayerController* Mine = GetLocal();
+	const IBCCombatantInterface* Holder = IBCCombatantInterface::Get(Mine ? ToRawPtr(Mine->GetPawn()) : nullptr);
 	if (Holder && (Holder->GetCondition() == EBCCondition::Dead || Holder->GetCondition() == EBCCondition::Down))
 	{
 		UE_LOG(LogBC, Display, TEXT("Film: taken away: the photograph of somebody who was shot."));

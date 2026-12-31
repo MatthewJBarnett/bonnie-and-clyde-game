@@ -112,6 +112,7 @@ private:
 	/** A little later than it happens: nobody turns round at once. */
 	double LookFrom = 0.0;
 	double NextThought = 0.0;
+	bool bInTalk = false;
 	double NextKnock = 0.0;
 
 	float StartWaits = -1.f;

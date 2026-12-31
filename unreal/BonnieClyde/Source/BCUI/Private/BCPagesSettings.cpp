@@ -242,6 +242,8 @@ namespace
 				{ TEXT("Throttle"), TEXT("Drive forward") },
 				{ TEXT("Brake"), TEXT("Brake and reverse") },
 				{ TEXT("ExitVehicle"), TEXT("Get out") },
+				{ TEXT("ExitVehicle.F"), TEXT("Get out, second key") },
+				{ TEXT("EnterVehicle"), TEXT("Get into a car, second key") },
 				{ TEXT("ChangeSeat"), TEXT("Change seat") },
 				{ TEXT("Handbrake"), TEXT("Handbrake (passenger: help somebody)") },
 				{ TEXT("LookBack"), TEXT("Look back (hold)") },
@@ -256,7 +258,7 @@ namespace
 				{ TEXT("MenuBack"), TEXT("Back") },
 				{ TEXT("MenuPrevious"), TEXT("Previous page") },
 				{ TEXT("MenuNext"), TEXT("Next page") },
-				{ TEXT("WatchScene"), TEXT("Watch the scene again") } };
+				{ TEXT("SkipScene"), TEXT("Skip the scene (hold)") } };
 			if (const FString* Found = Plain.Find(Binding))
 			{
 				return *Found;
@@ -354,7 +356,7 @@ namespace
 				if (Binding.Context != Section)
 				{
 					Section = Binding.Context;
-					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : Section == BCInput::ContextScene ? TEXT("Beside a scene") : TEXT("At all times");
+					const FString Title = Section == BCInput::ContextFoot ? TEXT("On foot") : Section == BCInput::ContextWeapon ? TEXT("Weapons") : Section == BCInput::ContextVehicle ? TEXT("Driving") : Section == BCInput::ContextMenu ? TEXT("Menus and small games") : TEXT("At all times");
 					Lines->AddSlot().Padding(0.f, 10.f, 0.f, 2.f)[ Words(Title, EFace::Head, 19.f, Red) ];
 				}
 				const FName Key(*FString::Printf(TEXT("key%d"), Index));
@@ -370,7 +372,7 @@ namespace
 							CaptureTime = 0.f;
 							Notice.Reset();
 							RebuildLater();
-						}, Binding.bCanChange, EBCButton::Line, [this]() { Marked = NAME_None; Help = TEXT("Click a line, then press the key you want for it. Esc keeps the old key."); })
+						}, Binding.bCanChange, EBCButton::Line, [this]() { Marked = NAME_None; Help = FString::Printf(TEXT("Click a line, then press the key you want for it. [%s] keeps the old key."), *UI()->GetKeyLabel(BCInput::Menu)); })
 				];
 				if (Binding.bCanChange)
 				{

@@ -16,6 +16,7 @@
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCUIInterface.h"
+#include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 #include "WorldPartition/WorldPartitionStreamingSource.h"
@@ -581,7 +582,10 @@ void ABCPlayerController::UpdateIntent()
 	}
 	// Somebody who bleeds still fires a pistol that is in the hand; combat decides about the rest.
 	const bool bLying = !IsInputBlocked() && HomeCharacter->IsDowned() && Held == EBCHoldStance::Pistol && !Combatant->IsHolstered();
-	const bool bFire = (bFree || bLying) && (bFireHeld || bFireTapped);
+	// At the wheel, with the gun put away, a click is the horn: UBCVehicleUserComponent. Whoever wants to shoot from there aims first.
+	const FBCSeat& Chair = HomeCharacter->GetSeat();
+	const bool bHorn = Cast<IBCVehicleInterface>(Chair.Vehicle.Get()) && Chair.Index == 0 && (!bArmed || Combatant->IsHolstered()) && !bAimHeld;
+	const bool bFire = (bFree || bLying) && !bHorn && (bFireHeld || bFireTapped);
 	bFireTapped = false;
 	if (bFire != bFireSent)
 	{
@@ -854,6 +858,12 @@ void ABCPlayerController::OnJump()
 		bPressing = true;
 		return;
 	}
+	if (IBCCombatantInterface* Combatant = GetCombatant(); Combatant && !IsInputBlocked() && Combatant->GetCondition() == EBCCondition::Surrendered)
+	{
+		// The way out of raised hands for everybody, however they went up.
+		Combatant->RequestSurrender(false);
+		return;
+	}
 	if (ShootWithSpace())
 	{
 		return;
@@ -1024,13 +1034,19 @@ void ABCPlayerController::PickWeapon(int32 Index)
 	}
 	TArray<FBCLoadoutEntry> Loadout;
 	Combatant->GetLoadout(Loadout);
-	if (Loadout.IsValidIndex(Index))
+	if (Loadout.IsValidIndex(Index) && Combatant->GetEquipped() == Loadout[Index].Weapon && !Combatant->IsHolstered())
+	{
+		// The same number again puts it away.
+		bAimHeld = bAimHeld && !bAimToggles;
+		Combatant->SetHolstered(true);
+	}
+	else if (Loadout.IsValidIndex(Index))
 	{
 		Combatant->SelectWeapon(Loadout[Index].Weapon);
 	}
 	else
 	{
-		TellKey(Loadout.IsEmpty() ? TEXT("You have no gun.") : Loadout.Num() == 1 ? TEXT("You have only one weapon. It is on [1].") : TEXT("There is no weapon on this key."));
+		TellKey(Loadout.IsEmpty() ? TEXT("You have no gun.") : Loadout.Num() == 1 ? TEXT("You have only one weapon.") : TEXT("There is no weapon on this key."));
 	}
 }
 

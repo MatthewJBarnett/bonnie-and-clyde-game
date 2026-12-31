@@ -366,7 +366,8 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	if (bScene || (bTalk && !BCMissionWorld::VehicleOf(BCMissionWorld::PersonOf(State))))
 	{
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
-		Prompt.InputAction = bScene ? BCInput::MenuAccept : BCInput::Jump;
+		Prompt.InputAction = bScene ? BCInput::SkipScene : BCInput::Jump;
+		Prompt.bHold = bScene;
 		const bool bMine = Run->SkipVotes.Contains(State);
 		Prompt.Text = bMine ? TEXT("Waiting for the others") : (bScene ? TEXT("Skip") : TEXT("Go on"));
 		const int32 Voters = bScene ? Run->Scene.Viewers.Num() - Run->Scene.Away.Num() : Run->Members.Num();
@@ -381,13 +382,11 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	{
 		return;
 	}
-	const bool bAway = Run->IsAway(State);
-	if (bAway || ((bScene || bTalk) && !Run->IsInScene(State)))
+	if (bTalk && !Run->IsInScene(State))
 	{
 		// Whoever has nothing to say need not stand still.
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
-		Prompt.InputAction = bAway ? BCInput::WatchScene : bScene ? BCInput::MenuBack : NAME_None;
-		Prompt.Text = bAway ? TEXT("Watch the scene") : bScene ? TEXT("Walk around while they talk") : TEXT("You can walk around while they talk");
+		Prompt.Text = TEXT("You can walk around while they talk");
 		Prompt.Priority = -6;
 	}
 }

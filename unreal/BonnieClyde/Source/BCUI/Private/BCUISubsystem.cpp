@@ -1146,7 +1146,7 @@ bool UBCUISubsystem::PrepareTown()
 		}
 		bPreparing = true;
 		PickStill();
-		Still.Help = TEXT("The first start takes some minutes, later ones a few seconds. You can press Space to begin at once, but then the picture will stop and start for a while.");
+		Still.Help = FString::Printf(TEXT("The first start takes some minutes, later ones a few seconds. You can press [%s] to begin at once, but then the picture will stop and start for a while."), *GetKeyLabel(EKeys::SpaceBar));
 	}
 	const bool bDone = Preparing.Step(*Player) || Player->IsInputKeyDown(EKeys::SpaceBar);
 	if (bDone)
@@ -1746,6 +1746,12 @@ FString UBCUISubsystem::GetKeyLabel(const FKey& Key)
 	return Key.IsValid() ? Key.GetDisplayName(false).ToString() : FString(TEXT("?"));
 }
 
+bool UBCUISubsystem::HasKey(FName InputAction) const
+{
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
+	return Keys && Keys->GetKey(InputAction, bGamepad).IsValid();
+}
+
 FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 {
 	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
@@ -1756,6 +1762,11 @@ FString UBCUISubsystem::GetKeyLabel(FName InputAction) const
 	if (!bGamepad && Keys->IsOneHand())
 	{
 		InputAction = InputAction == BCInput::Aim ? FName(TEXT("Aim.Key")) : InputAction == BCInput::Fire ? BCInput::Jump : InputAction;
+	}
+	if (InputAction == BCInput::Horn && !bGamepad && !Keys->GetKey(InputAction, false).IsValid())
+	{
+		// Without a key of its own it is a click.
+		InputAction = BCInput::Fire;
 	}
 	FKey Key = Keys->GetKey(InputAction, bGamepad);
 	if (!Key.IsValid())

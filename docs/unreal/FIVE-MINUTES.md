@@ -1,7 +1,9 @@
 # Five minutes in Grapevine
 For the next time you play. Close other games first. Start a new game alone and choose anybody. Try these in order, and stop wherever you like.
 
-Nothing here has been confirmed by a person yet. If something is different, that is what we need to know. Press I and write a few words, or just tell us the number.
+Nothing here has been confirmed by a person yet. If something is different, that is what we need to know. Press Esc, choose "Tell us what's wrong here" and write a few words, or just tell us the number.
+
+**The keys:** W A S D and the mouse to walk and look, **E for everything around you** (talk, doors, take, use, get in and out of cars), Shift to run, Space to jump, C to crouch. Right click aims, left click shoots, R reloads, 1 takes the gun out and puts it away. M is the map, Esc the menu, H the list of keys. In a car: W A S D, Space is the handbrake, a click is the horn.
 
 | | Try this | What should happen |
 |---|---|---|

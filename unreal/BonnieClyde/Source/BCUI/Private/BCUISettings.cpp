@@ -70,7 +70,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("audio.ringing"), TEXT("Sound"), TEXT("Ringing ears"), TEXT("The ringing after explosions and shots close to your head. 0 turns it off; everything else stays the same."), 0, 100, 10, 40, nullptr },
 		{ TEXT("audio.mono"), TEXT("Sound"), TEXT("Same sound in both ears"), TEXT("For players who hear with one ear."), 0, 1, 1, 0, OffOn },
 
-		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. Press F to aim and again to stop. While you aim, Space shoots."), 0, 2, 1, 0, TEXT("Mouse|Trackpad or keys only|Gamepad") },
+		{ TEXT("input.play"), TEXT("Controls"), TEXT("How you play"), TEXT("Trackpad or keys only: your right hand looks around, your left hand does everything else. One key starts and stops aiming, and the jump key shoots while you aim. The menu has a list of the keys."), 0, 2, 1, 0, TEXT("Mouse|Trackpad or keys only|Gamepad") },
 		{ TEXT("camera.sensitivity"), TEXT("Controls"), TEXT("Mouse and trackpad speed"), TEXT("How far the view turns when you move the mouse or a finger on the trackpad."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_pad"), TEXT("Controls"), TEXT("Stick and arrow key speed"), TEXT("How fast the view turns with a gamepad or with the arrow keys."), 10, 300, 5, 100, nullptr },
 		{ TEXT("camera.sensitivity_aim"), TEXT("Controls"), TEXT("Speed while aiming"), TEXT("How fast the view turns while you aim, compared to the normal speed."), 20, 150, 5, 70, nullptr },

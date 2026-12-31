@@ -77,6 +77,7 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 			SweepFrom = GetCameraCacheView();
 			SweepTime = 0.f;
 			SweepLength = FMath::Clamp(0.8f + Far / 30000.f, 0.8f, 3.2f);
+			bCarSweep = false;
 			SweepHeight = Far < 1500.f ? 0.f : FMath::Clamp(Far * 0.3f, 300.f, 14000.f);
 			if (PCOwner)
 			{
@@ -100,13 +101,28 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 		{
 			SweepFrom = GetCameraCacheView();
 			SweepTime = 0.f;
-			SweepLength = 0.6f;
+			SweepLength = bFirstPerson ? 0.45f : 0.9f;
 			SweepHeight = 0.f;
+			bCarSweep = true;
 		}
 		bFresh = true;
 	}
 
-	const bool bFirst = bFirstPerson && !Person->IsDowned() && !Person->IsRagdoll() && Person->GetCondition() == EBCCondition::Able && !IsSweeping();
+	TalkLeft = FMath::Max(0.f, TalkLeft - DeltaTime);
+	if (TalkLeft > 0.f && PCOwner && !Car && SinceLook > 0.05f && TalkWith.IsValid())
+	{
+		// Beside the shoulder of the player, not behind their back and not in the middle.
+		FRotator Now = PCOwner->GetControlRotation();
+		const FVector To = TalkWith->GetActorLocation() - Person->GetActorLocation();
+		const double Off = FMath::FindDeltaAngleDegrees(static_cast<double>(Now.Yaw), static_cast<double>(To.Rotation().Yaw));
+		const double Free = bFirstPerson ? 4.0 : 18.0;
+		const double Share = Follow(7.f, DeltaTime);
+		const double Pitch = FRotator::NormalizeAxis(Now.Pitch);
+		Now.Yaw += (Off - FMath::Clamp(Off, -Free, Free)) * Share;
+		Now.Pitch = Pitch + (FMath::Clamp(Pitch, -16.0, 2.0) - Pitch) * Share;
+		PCOwner->SetControlRotation(Now);
+	}
+	const bool bFirst = bFirstPerson && !Person->IsDowned() && !Person->IsRagdoll() && Person->GetCondition() == EBCCondition::Able && (!IsSweeping() || bCarSweep);
 	if (bFirst)
 	{
 		FirstPerson(*Person, DeltaTime, View);

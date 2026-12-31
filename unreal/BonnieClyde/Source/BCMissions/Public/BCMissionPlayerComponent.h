@@ -6,6 +6,7 @@
 class APlayerController;
 class APlayerState;
 class UBCMissionsComponent;
+struct FInputActionInstance;
 
 /** On every player controller: carries what a player asks for to the server, which checks all of it again. The server adds it. */
 UCLASS()
@@ -43,8 +44,8 @@ private:
 	void BindKeys();
 	/** The skip key. */
 	void OnSkip();
-	void OnStepOut();
-	void OnStepBack();
+	void OnSkipHeld(const FInputActionInstance& Key);
+	float SkipHeld = 0.f;
 
 	double Window = 0.0;
 	int32 Calls = 0;

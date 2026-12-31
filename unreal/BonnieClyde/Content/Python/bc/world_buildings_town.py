@@ -448,7 +448,8 @@ def dress(data):
                 name = rnd.choice(['hydrant', 'trash_can', 'trash_can', 'bench_wood', 'letter_box'] + (['news_stand', 'phone_booth'] if busy and e['main'] else []) + (['horse_trough'] if not busy else []))
                 size = SIZES[name]
                 off = kerb + size[1] / 2 - 0.1
-                put(name, x + nx * off, y + ny * off, z + up, math.degrees(math.atan2(ny, nx)), e['id'])
+                # Letter boxes, booths and newspapers are used from the walk. A bench at the kerb looks at the street.
+                put(name, x + nx * off, y + ny * off, z + up, math.degrees(math.atan2(ny, nx)) + (180.0 if name == 'bench_wood' else 0.0), e['id'])
     # What makes weak stretches livelier: LIVELIER in bc/world_buildings_lots.py. After everything else, so that nothing that stood there moves.
     for e in streets:
         kerb_things, gap_things = next((v for k, v in lots_.LIVELIER.items() if e['id'].startswith(k)), ((), ()))
@@ -466,7 +467,7 @@ def dress(data):
                 off = e['half'] + (0.5 if e['walk'] else 1.0) + d / 2
                 n = len(props)
                 if extra(name, (w, d), x - dy * side * off, y + dx * side * off, z + up, math.degrees(math.atan2(-dx * -side, -dy * side)), e['id'], town, 0.7):
-                    props[n]['yaw'] = (props[n]['yaw'] + (rnd.uniform(-9, 9) if name in ('crate', 'barrel', 'milk_can') else 0)) % 360
+                    props[n]['yaw'] = (props[n]['yaw'] + (rnd.uniform(-9, 9) if name in ('crate', 'barrel', 'milk_can') else 180 if name == 'bench_wood' else 0)) % 360
         bag = []
         if gap_things:
             for x, y, z, dx, dy in walk(e['pts'], 3.0, 9.0):

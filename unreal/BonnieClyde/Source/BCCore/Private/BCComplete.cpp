@@ -2,8 +2,10 @@
 
 #include "BCLog.h"
 #include "HAL/PlatformProperties.h"
+#include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 
 const FString& BCComplete::Missing()
@@ -32,6 +34,16 @@ const FString& BCComplete::Missing()
 				UE_LOG(LogBC, Error, TEXT("Not complete: %s is missing, made by the step %s of build_all.py"), *Package, *Part[0]);
 				Lost.AddUnique(Part[2]);
 			}
+		}
+		// For us, when the list is wrong or half a game is enough for a look.
+		if (!Lost.IsEmpty() && FParse::Param(FCommandLine::Get(), TEXT("BCIncomplete")))
+		{
+			UE_LOG(LogBC, Warning, TEXT("Not complete, started all the same: -BCIncomplete"));
+			Lost.Reset();
+		}
+		else if (!Lost.IsEmpty())
+		{
+			UE_LOG(LogBC, Error, TEXT("The first page says so before anybody plays. Without that question: -BCIncomplete"));
 		}
 		return FString::Join(Lost, TEXT(", "));
 	}();

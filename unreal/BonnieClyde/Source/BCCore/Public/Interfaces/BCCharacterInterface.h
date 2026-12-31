@@ -171,6 +171,8 @@ public:
 	 * there is none; "reach" is only a hand that goes there and back. A loop goes on until StopClip.
 	 */
 	virtual void PlayReach(FName Clip, bool bLoop, const FVector& At) { PlayClip(Clip, true, bLoop, 1.f); }
+	/** On the machine of the player and on the server. The body turns to it, unless they walk or aim; the camera takes Whom into the picture. */
+	virtual void TurnTowards(const FVector& At, AActor* Whom = nullptr) {}
 	/** As PlayClip, with a root motion clip that is warped so that it ends at Target. The clip needs a Motion Warping window called "Target". */
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
 	virtual void StopClip(FName Clip) = 0;

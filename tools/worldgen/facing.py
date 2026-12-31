@@ -39,13 +39,13 @@ def inside(b):
             if n in SEATS and gap['front'] < .28: wrong = 'its face is %.2f m from the wall' % gap['front']
             elif n in AT_WALL and gap['back'] > .5 and gap['front'] < .3: wrong = 'front to the wall, back into the room'
             if n in ('chair_wood', 'chair_kitchen', 'chair_office', 'chair_ladder') and not wrong:
-                near = [(math.hypot(t['x'] - i['x'], t['y'] - i['y']), t) for t in r.items if t['n'] in TABLES and math.hypot(t['x'] - i['x'], t['y'] - i['y']) < max(furnish_.ITEMS[t['n']][:2]) / 2 + .55]
-                if near and all(turned(math.degrees(math.atan2(t['y'] - i['y'], t['x'] - i['x'])), i['r']) > 80 for _, t in near): wrong = 'looks away from its table'
+                near = [(math.hypot(t['x'] - i['x'], t['y'] - i['y']), t) for t in r.items if t['n'] in TABLES and math.hypot(t['x'] - i['x'], t['y'] - i['y']) < max(furnish_.ITEMS[t['n']][:2]) / 2 + 1.0]
+                if any(d < 1.1 for d, _ in near) and all(turned(math.degrees(math.atan2(t['y'] - i['y'], t['x'] - i['x'])), i['r']) > 80 for _, t in near): wrong = 'looks away from its table'
             out.append((b, r, i, wrong))
     for m in b.markers:
         if m['t'] != 'seat': continue
         base = min((i for r in b.plan.rooms if r.id == m.get('room') for i in r.items if i['n'] in SEATS), key=lambda i: math.hypot(i['x'] - m['x'], i['y'] - m['y']), default=None)
-        if base and math.hypot(base['x'] - m['x'], base['y'] - m['y']) < .25 and turned(base['r'], m['r']) > 45: out.append((b, None, dict(n='seat mark', x=m['x'], y=m['y'], r=m['r']), 'looks another way than the seat'))
+        if base and math.hypot(base['x'] - m['x'], base['y'] - m['y']) < .15 and turned(base['r'], m['r']) > 45: out.append((b, None, dict(n='seat mark', x=m['x'], y=m['y'], r=m['r']), 'looks another way than the seat'))
     return out
 
 
@@ -94,6 +94,7 @@ def picture(file, box, data, street, out):
             b, r, i, bad = q
             if r is not None and r.level == 0 and x0 < b.x < x1 and y0 < b.y < y1: arrow(*b.world(i['x'], i['y']), b.yaw + i['r'], bad, i['n'] in SEATS)
         elif x0 < q[0]['x'] < x1 and y0 < q[0]['y'] < y1: arrow(q[0]['x'], q[0]['y'], q[0]['yaw'], q[1], True)
+    D.rectangle([8, 8, 640, 26], fill='#ffffff'); D.text((14, 11), 'North is up. An arrow points where a seat (blue) or a cupboard, shelf, bed (green) looks. Red: the wrong way.', fill='#000000')
     I.save(file)
 
 

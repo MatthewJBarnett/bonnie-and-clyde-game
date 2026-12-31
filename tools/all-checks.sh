@@ -17,6 +17,7 @@ has() { [ -x "$VENV" ] && "$VENV" -c "import $1" 2>/dev/null; }
 
 c_lint() { python3 tools/unreal-lint.py; }
 c_pointers() { python3 tools/unreal-pointers.py; }              # pointers into lists that move, bare addresses of actors
+c_keys() { python3 tools/keys-check.py; }                      # no bad key, no key by hand in a text
 c_content() { node tools/check-content.mjs; }
 c_missions() { node tools/lint-missions.mjs; }
 c_fields() { python3 $BC/missions.py; }                      # the same missions as the game reads them
@@ -67,9 +68,10 @@ for name in (l.rstrip('\n') for l in sys.stdin):
     except ValueError as e: bad += 1; print(name, e)
 print(n, 'files,', bad, 'broken'); sys.exit(bool(bad))"; }
 c_art() { tools/art-list.sh check; }
+c_complete() { python3 tools/complete-check.py; }            # the list that decides whether somebody may play
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint pointers content missions fields timeline people about pressroom voices buildings doors towns places shaders data json art python scripts merge"
+ALL="lint pointers keys content missions fields timeline people about pressroom voices buildings doors towns places shaders data json art complete python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

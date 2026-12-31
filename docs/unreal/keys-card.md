@@ -7,50 +7,71 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 | | Mac | Windows | Gamepad |
 |---|---|---|---|
 | Walk | W A S D | W A S D | L |
+| Look around | Mouse | Mouse | R |
+| Talk, doors, take, use, get in | E | E | Y |
 | Run | Shift | Shift | L3 |
+| Jump | Space | Space | A |
 | Crouch | C | C | B |
-| Jump or climb | Space | Space | A |
-| Hide behind something | Q | Q | RB |
-| Use, talk, get in | E | E | X |
-| Aim | Right click | Right click | LT |
 | Shoot | Left click | Left click | RT |
-| Reload | R | R | → |
-| Choose a weapon | Tab | Tab | LB |
-| Put the gun away (hold: mask) | B | B | none |
-| Put your hands up | U | U | none |
+| Aim | Right click | Right click | LT |
+| Reload | R | R | X |
+| Weapons (again: put it away) | 1 2 3 4 | 1 2 3 4 | none |
+| All your weapons (hold) | Tab | Tab | LB |
 
-## At the wheel
+## In a car
 
 | | Mac | Windows | Gamepad |
 |---|---|---|---|
-| Drive forward | W | W | RT |
-| Brake and reverse | S | S | LT |
-| Steer | A D | A D | L |
+| Drive | W A S D | W A S D | RT L LT |
 | Handbrake | Space | Space | A |
-| Look back | Q | Q | RB |
 | Get out | E | E | Y |
-| Change seats | C | C | none |
-| Horn | Z | Z | L3 |
-| Headlights | L | L | B |
-| Engine on or off | Y | Y | none |
-| Next radio station | Period | Period | ← |
-| Aim and shoot out the window | Right click Left click | Right click Left click | LT RT |
+| Horn, without a gun in your hand | Left click | Left click | L3 |
 
-## With friends, anywhere
+## Anywhere
 
 | | Mac | Windows | Gamepad |
 |---|---|---|---|
-| Point at something | 5 | 5 | none |
-| Say something (hold) | 5 | 5 | none |
-| Talk into the microphone (hold) | N | N | none |
-| Map, and a flag for everybody | M | M | View |
+| Map | M | M | View |
+| Menu, back | Esc | Esc | Menu |
+| Keys at the side of the screen | H | H | none |
+
+## Always on
+
+| | Mac | Windows | Gamepad |
+|---|---|---|---|
+| Get into a car, second key | F | F | none |
+| Hit | V | V | RB |
+| Put the gun away (hold: mask) | B | B | none |
+| Something to throw | G | G | none |
+| Change seats | C | C | none |
+| Headlights | L | L | B |
 | Journal | J | J | none |
+| Tell us what's wrong | I | I | none |
+
+## Extra, for you
+
+| | Mac | Windows | Gamepad |
+|---|---|---|---|
+| Put your hands up | U | U | none |
+| Hide behind something | Q | Q | → |
+| Walk slowly | Option | Alt | none |
+| Change the camera | , | , | none |
+| Look over the other shoulder | T | T | R3 |
+| Single shot or automatic | 6 | 6 | none |
 | Your special skill | X | X | ↑ |
 | Cover your ears | K | K | none |
+| Take a photograph | P | P | none |
+
+## Extra, friends and cars
+
+| | Mac | Windows | Gamepad |
+|---|---|---|---|
+| Point (hold: say something) | 5 | 5 | none |
+| Talk into the microphone (hold) | N | N | none |
 | Tell your partner what to do | Z | Z | ← |
 | Play as your partner | O | O | ↓ |
-| Take a photograph | P | P | none |
-| Tell us what's wrong | I | I | none |
-| Menu | Esc | Esc | Menu |
+| Look back in a car (hold) | Q | Q | RB |
+| Engine on or off | Y | Y | none |
+| Next radio station | Period | Period | ← |
 
-Settings, Controls, How you play, "Trackpad or keys only" changes three keys: F starts and stops aiming, V strikes, the comma changes the view. While you aim, Space shoots. More in [keys.md](keys.md).
+The extra keys do nothing until somebody turns them on: Esc, More keys. Settings, Controls, How you play, "Trackpad or keys only": F starts and stops aiming and is no key for cars, and while you aim, Space shoots. More in [keys.md](keys.md).

@@ -10,6 +10,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCUIInterface.h"
@@ -812,6 +813,11 @@ void UBCInteractorComponent::StartClip(const FBCInteractTarget& Target, const FB
 	if (!Person)
 	{
 		return;
+	}
+	if (Target.Fixture == 0 && Target.Actor && Cast<IBCAIPerson>(Target.Actor.Get()))
+	{
+		// Face to face
+		Person->TurnTowards(Target.Actor->GetActorLocation(), Target.Actor);
 	}
 	const bool bDoor = Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door");
 	const FName Clip = bDoor && Option.Clip.IsNone() ? FName(TEXT("reach")) : Option.Clip;

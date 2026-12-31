@@ -295,6 +295,12 @@ FVector UBCCharacterMovement::GetFeet() const
 	return Centre - FVector(0.f, 0.f, CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 }
 
+void UBCCharacterMovement::TurnTo(const FVector& At, float Seconds)
+{
+	TurnAt = At;
+	TurnUntil = GetWorld()->GetTimeSeconds() + Seconds;
+}
+
 void UBCCharacterMovement::ResetState()
 {
 	State = FBCMoveState();
@@ -592,6 +598,69 @@ bool UBCCharacterMovement::FitsAt(const FVector& Centre) const
 	return !GetWorld()->OverlapBlockingTestByChannel(Centre, FQuat::Identity, ECC_Pawn, Shape, Params);
 }
 
+bool UBCCharacterMovement::FindThinVault(const FVector& Forward, float Reach, FTraversePlan& Out) const
+{
+	// Barbed wire is thinner than a pencil: the lines of FindTraverse go between the strands, and people stood before a fence that they could not climb.
+	const ABCCharacter* Person = GetPerson();
+	const FVector Up(0.f, 0.f, 1.f);
+	const FVector Feet = GetFeet();
+	const float Half = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const float Radius = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleRadius();
+	FCollisionQueryParams Params(FName(TEXT("BCThinVault")), false, CharacterOwner);
+	const FCollisionShape Ball = FCollisionShape::MakeSphere(13.f);
+
+	FHitResult Wire;
+	bool bFound = false;
+	float Highest = 0.f;
+	for (const float Height : { 62.f, 86.f, 110.f })
+	{
+		FHitResult Hit;
+		const FVector Start = Feet + Up * Height;
+		if (GetWorld()->SweepSingleByChannel(Hit, Start, Start + Forward * Reach, FQuat::Identity, BCCollision::Climb, Ball, Params) && !Hit.bStartPenetrating && !Cast<APawn>(Hit.GetActor()))
+		{
+			Highest = Height + 13.f;
+			if (!bFound || Hit.Distance < Wire.Distance)
+			{
+				Wire = Hit;
+				bFound = true;
+			}
+		}
+	}
+	if (!bFound)
+	{
+		return false;
+	}
+	// Nothing over it, up to where the body goes across.
+	FHitResult Ignored;
+	const FVector Over = Feet + Up * (VaultHeight + 40.f);
+	const float Across = Wire.Distance + 13.f + Radius + 60.f;
+	if (TraceSolid(UpdatedComponent->GetComponentLocation(), Over, Ignored) || GetWorld()->SweepSingleByChannel(Ignored, Over, Over + Forward * Across, FQuat::Identity, BCCollision::Climb, Ball, Params))
+	{
+		return false;
+	}
+	const FVector Beyond = Feet + Forward * Across;
+	FHitResult Ground;
+	if (!TraceSolid(FVector(Beyond.X, Beyond.Y, Feet.Z + Highest), FVector(Beyond.X, Beyond.Y, Feet.Z - 300.f), Ground) || Ground.bStartPenetrating || Ground.ImpactPoint.Z > Feet.Z + Highest - 35.f)
+	{
+		return false;
+	}
+	const FVector To(Beyond.X, Beyond.Y, FMath::Max(Ground.ImpactPoint.Z, Feet.Z - 60.f) + Half + 2.f);
+	if (!FitsAt(To))
+	{
+		return false;
+	}
+	const bool bFreeVault = Person && Person->HasFreeVault();
+	Out.Kind = EBCTraverse::Vault;
+	Out.Normal = -Forward;
+	Out.To = To;
+	Out.PeakZ = Feet.Z + Highest + Half * 0.55f + 10.f;
+	// Slower than over a wall: one takes care of the barbs.
+	Out.Duration = bFreeVault ? 0.6f : 1.1f;
+	Out.ExitSpeed = Velocity.Size2D() * 0.5f;
+	Out.Cost = bFreeVault ? 0.f : 5.f;
+	return true;
+}
+
 bool UBCCharacterMovement::FindTraverse(FTraversePlan& Out) const
 {
 	const ABCCharacter* Person = GetPerson();
@@ -627,7 +696,7 @@ bool UBCCharacterMovement::FindTraverse(FTraversePlan& Out) const
 	}
 	if (!bFound)
 	{
-		return false;
+		return FindThinVault(Forward, Reach, Out);
 	}
 
 	const AActor* WallActor = Wall.GetActor();
@@ -651,7 +720,8 @@ bool UBCCharacterMovement::FindTraverse(FTraversePlan& Out) const
 	const float Highest = IsBCMode(EBCMoveMode::Swim) ? 200.f : ClimbHeight;
 	if (!TraceSolid(FVector(Lip.X, Lip.Y, Feet.Z + Highest + 12.f), FVector(Lip.X, Lip.Y, Feet.Z + 30.f), Top, BCCollision::Climb) || Top.bStartPenetrating || Top.ImpactNormal.Z < 0.6f)
 	{
-		return false;
+		// No top a hand's breadth further on: a post, a rail or a wire.
+		return FindThinVault(Forward, Reach, Out);
 	}
 	const float Height = Top.ImpactPoint.Z - Feet.Z;
 	if (Height < MaxStepHeight || Height > Highest)
@@ -1097,6 +1167,20 @@ void UBCCharacterMovement::PhysicsRotation(float DeltaTime)
 		const FVector To = Friend->GetActorLocation() - UpdatedComponent->GetComponentLocation();
 		const float Yaw = FMath::FixedTurn(static_cast<float>(UpdatedComponent->GetComponentRotation().Yaw), static_cast<float>(To.Rotation().Yaw), 260.f * DeltaTime);
 		MoveUpdatedComponent(FVector::ZeroVector, FRotator(0.f, Yaw, 0.f), false);
+		return;
+	}
+	if (Mode == EBCMoveMode::None && UpdatedComponent && MovementMode == MOVE_Walking && !bWantsAim && Acceleration.IsNearlyZero(1.0) && GetWorld()->GetTimeSeconds() < TurnUntil)
+	{
+		// To whoever they speak to, or to the handle of a door. The last bit is left to the neck.
+		const FVector To = TurnAt - UpdatedComponent->GetComponentLocation();
+		const float Yaw = static_cast<float>(UpdatedComponent->GetComponentRotation().Yaw);
+		const float Off = static_cast<float>(FMath::FindDeltaAngleDegrees(Yaw, static_cast<float>(To.Rotation().Yaw)));
+		if (To.SizeSquared2D() > 400.0 && FMath::Abs(Off) > 12.f)
+		{
+			// Quick at first, slow at the end.
+			const float Turn = FMath::Clamp(FMath::Abs(Off) * 6.f, 70.f, 400.f) * DeltaTime;
+			MoveUpdatedComponent(FVector::ZeroVector, FRotator(0.f, Yaw + FMath::Clamp(Off, -Turn, Turn), 0.f), false);
+		}
 		return;
 	}
 	if (Mode == EBCMoveMode::None || !UpdatedComponent || !CharacterOwner)

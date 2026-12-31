@@ -138,6 +138,12 @@ private:
 	bool CanOpen(const AActor* By) const;
 	bool IsStrong() const { return Setup.LockLevel >= 3; }
 	void CloseAfterPeople();
+	/** Nothing of the building or its furniture stands where the leaves would swing. */
+	bool HasRoom(EBCDoorPose Pose) const;
+	/** Server: opens it for somebody of the town, when they may. */
+	bool LetThrough(const APawn* Person);
+	void WatchWaiting();
+	void LookForWaiting();
 	void EndPrediction();
 	/** The card at the door of a shop: OPEN or CLOSED, looked at every few seconds. Every machine makes its own, so nothing of it is in the map or on the line. */
 	void MakeCard();
@@ -162,6 +168,7 @@ private:
 	bool bPawnsBlocked = true;
 	FTimerHandle PredictionTimer;
 	FTimerHandle CloseTimer;
+	FTimerHandle WaitTimer;
 	FTimerHandle CardTimer;
 	UPROPERTY(Transient) TObjectPtr<UTextRenderComponent> CardText;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CardPaint;

@@ -129,8 +129,18 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	if (!Vehicle)
 	{
 		bHornHeld = false;
+		const IBCPlayerInterface* Hands = Cast<IBCPlayerInterface>(Player);
+		UBCVehicleServiceBase* Service = Pressed(BCInput::EnterVehicle) && Person && !(Hands && Hands->IsInputBlocked()) ? UBCVehicleServiceBase::Get(this) : nullptr;
+		APawn* Near = Service ? Service->FindVehicle(Person->GetActorLocation(), 600.f) : nullptr;
+		const IBCVehicleInterface* Door = Cast<IBCVehicleInterface>(Near);
+		if (const int32 Free = Door ? Door->FindSeatNear(Person->GetActorLocation(), true) : INDEX_NONE; Free != INDEX_NONE)
+		{
+			Service->RequestEnter(Near, Free);
+		}
 		return;
 	}
+	// The key that gets out may still be down on the street.
+	Held.Add(BCInput::EnterVehicle, true);
 
 	const IBCMissionsInterface* Story = IBCMissionsInterface::Get(this);
 	FBCMissionView Watching;
@@ -172,7 +182,16 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	{
 		ServerEngine(!Vehicle->GetCondition().Has(BCVehicleFlag::Engine));
 	}
-	const bool bHorn = Read(BCInput::Horn) > 0.5f;
+	// A click of the mouse, while no gun is in the hand. On a gamepad the trigger is the gas, so there the horn has its own button.
+	const UBCInputSubsystem* Inputs = UBCInputSubsystem::Get(this);
+	const auto IsDown = [Player, Inputs](const TCHAR* Binding)
+	{
+		const FKey Key = Inputs ? Inputs->GetKey(Binding, false) : FKey();
+		return Key.IsValid() && Player->IsInputKeyDown(Key);
+	};
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(Player);
+	const bool bClick = (!Arms || Arms->IsHolstered()) && !(Controls && Controls->IsInputBlocked()) && !IsDown(TEXT("Aim")) && (IsDown(TEXT("Fire")) || IsDown(TEXT("Fire.Key")));
+	const bool bHorn = bClick || Read(BCInput::Horn) > 0.5f;
 	if (bHorn != bHornHeld)
 	{
 		bHornHeld = bHorn;

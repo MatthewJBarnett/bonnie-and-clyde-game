@@ -34,6 +34,7 @@
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Interfaces/BCWorldGenInterface.h"
 #include "NavigationInvokerComponent.h"
@@ -1538,6 +1539,10 @@ bool ABCNPCCharacter::DoAction(FName Action, APawn* By)
 
 	if (Action == TEXT("talk") && Brain)
 	{
+		if (IBCCharacterInterface* Asker = Cast<IBCCharacterInterface>(By))
+		{
+			Asker->TurnTowards(GetActorLocation());
+		}
 		Brain->OnTalkedTo(By);
 		return true;
 	}

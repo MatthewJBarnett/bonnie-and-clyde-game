@@ -1928,7 +1928,11 @@ void FBCSliceBot::TickPrison()
 	if (Part == 0 && Law->GetHeat(Me) > 0.9f && T > 2.0)
 	{
 		Say(true, TEXT("is wanted, and sees it"));
-		Press(EKeys::U);
+		if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Body))
+		{
+			// As the menu does it.
+			Hands->RequestSurrender(true);
+		}
 		NextPart();
 	}
 	else if (Part == 1 && T > 0.3)
@@ -1936,7 +1940,7 @@ void FBCSliceBot::TickPrison()
 		ReleaseAll();
 		if (T > 2.0)
 		{
-			Say(Custody != EBCCustody::Free || BCMissionWorld::ConditionOf(Body) == EBCCondition::Surrendered, TEXT("U puts the hands up"));
+			Say(Custody != EBCCustody::Free || BCMissionWorld::ConditionOf(Body) == EBCCondition::Surrendered, TEXT("puts the hands up"));
 			NextPart();
 		}
 	}

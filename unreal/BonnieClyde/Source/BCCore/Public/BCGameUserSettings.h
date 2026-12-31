@@ -51,6 +51,10 @@ public:
 
 	/** Written by UBCInputSubsystem. */
 	UPROPERTY(Config) TArray<FBCKeyOverride> KeyOverrides;
+	/** The table of keys that these changes belong to. */
+	UPROPERTY(Config) int32 KeyTable = 0;
+	/** The extra keys are on: UBCInputSubsystem::SetMoreKeys. */
+	UPROPERTY(Config) bool bMoreKeys = false;
 
 	virtual void SetToDefaults() override;
 	virtual void ApplyNonResolutionSettings() override;

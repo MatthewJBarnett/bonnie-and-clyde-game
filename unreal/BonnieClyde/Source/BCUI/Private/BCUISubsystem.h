@@ -316,6 +316,8 @@ public:
 	bool IsGamepad() const { return bGamepad; }
 	/** What to print on a key: "E", "A", "LB". */
 	FString GetKeyLabel(FName InputAction) const;
+	/** False for the extra keys while they are off: then no text speaks of them. */
+	bool HasKey(FName InputAction) const;
 	/** After a long rest: the new date in the middle of the screen, and how long it was. */
 	void TellNewDate(int32 Day, const FString& Date);
 	/** "{Aim} aims" with the key of this player. */

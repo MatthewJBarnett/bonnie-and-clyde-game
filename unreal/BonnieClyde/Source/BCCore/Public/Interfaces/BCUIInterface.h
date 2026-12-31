@@ -53,6 +53,8 @@ enum class EBCUIPage : uint8
 	Note,
 	/** The card with the keys. */
 	Keys,
+	/** The keys that nobody needs, and the switch that turns them on. */
+	MoreKeys,
 	About
 };
 

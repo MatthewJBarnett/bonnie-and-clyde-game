@@ -386,7 +386,7 @@ bool FBCNextCheck::IsReady()
 			NextSkip = Now + 2.0;
 			Key(EKeys::SpaceBar, true);
 		}
-		else if (Now > NextSkip - 1.8)
+		else if (Now > NextSkip - 1.1)
 		{
 			Key(EKeys::SpaceBar, false);
 		}
@@ -1348,15 +1348,15 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 	}
 	else if (Part == 1 && T() > 2.0)
 	{
-		Key(EKeys::U, true);
+		if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Me()))
+		{
+			// As the menu does it.
+			Hands->RequestSurrender(true);
+		}
 		Next();
 	}
 	else if (Part == 2)
 	{
-		if (T() > 0.3)
-		{
-			Key(EKeys::U, false);
-		}
 		if (Custody != EBCCustody::Free)
 		{
 			Measured[0] = T();
@@ -2227,9 +2227,9 @@ FBCNextCheck::EResult FBCNextCheck::Keys()
 	}
 	else if (Part == 13)
 	{
-		const FKey Buttons[3] = { EKeys::E, EKeys::Q, EKeys::Enter };
-		static const TCHAR* const Names[3] = { TEXT("E"), TEXT("Q"), TEXT("Enter") };
-		const FName Actions[3] = { BCInput::Interact, BCInput::Cover, BCInput::Fire };
+		const FKey Buttons[3] = { EKeys::E, EKeys::SpaceBar, EKeys::C };
+		static const TCHAR* const Names[3] = { TEXT("E"), TEXT("Space"), TEXT("C") };
+		const FName Actions[3] = { BCInput::Interact, BCInput::Jump, BCInput::Crouch };
 		if (Count >= 3)
 		{
 			Note = TEXT("nobody comes to arrest somebody who has the hands up");
@@ -2264,9 +2264,9 @@ FBCNextCheck::EResult FBCNextCheck::Keys()
 	}
 	else if (Part == 15)
 	{
-		if (T() > 2.0)
+		if (IBCCombatantInterface* Hands = T() > 2.0 ? IBCCombatantInterface::Get(Me()) : nullptr; Hands && Hands->GetCondition() == EBCCondition::Able)
 		{
-			Key(EKeys::U, T() < 2.3);
+			Hands->RequestSurrender(true);
 		}
 		if (T() > 2.6)
 		{

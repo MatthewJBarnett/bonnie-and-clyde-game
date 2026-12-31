@@ -1,6 +1,6 @@
 #!/bin/bash
 # Double click in the Finder: plays Grapevine from the project, before there is an app. The game starts only when this copy is complete (Scripts/complete.sh), never beside an import
-# or a compile, and never twice. When something is missing and nothing is being built, it is built first.
+# or a compile, and never twice. When something is missing and nothing is being built, it is built first. For developers: INCOMPLETE=1 starts what is there.
 cd "$(dirname "$0")/unreal/BonnieClyde" || exit 1
 UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
@@ -58,12 +58,13 @@ OLD="$PWD/Saved/Old game"
 old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
 start() { # project, log
 	rm -f "$2"; BEGAN=$(date +%s)
-	"$EDITOR" "$1" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir -abslog="$2" >/dev/null 2>&1
+	"$EDITOR" "$1" -game -windowed -ResX=1440 -ResY=810 -BCAppSaves -SaveToUserDir ${INCOMPLETE:+-BCIncomplete} -abslog="$2" >/dev/null 2>&1
 }
 
 BUILT=no; SHOWN=""; ASKED=no; STOPPED=""
 while :; do
 	LACK="$(bash Scripts/complete.sh)"
+	if [ -n "$LACK" ] && [ -n "${INCOMPLETE:-}" ]; then echo; echo "Not complete, started all the same: $(in_words "$LACK")"; LACK=""; fi
 	if pgrep -f "$WORK" >/dev/null 2>&1; then
 		if [ -z "$LACK" ] && pgrep -f 'Scripts/by_time\.sh' >/dev/null 2>&1 && ! pgrep -f 'build_mac\.sh|build_steps\.py' >/dev/null 2>&1; then
 			if [ "$ASKED" = no ]; then

@@ -38,6 +38,10 @@ public:
 	void FillJail(const FBCOutlaw& Outlaw, FBCJailState& Out) const;
 	/** A prisoner's connection came back, or a save was loaded. */
 	void Reattach(FBCOutlaw& Outlaw);
+	/** What an arrest comes to. False when there is no jail to go to. */
+	bool Judge(const FBCOutlaw& Outlaw, FName& OutJail, float& OutSentence, int32& OutFine) const;
+	/** The papers from the beginning, for somebody whose body or pockets are not here yet. */
+	void BookLater(FBCOutlaw& Outlaw, float Stars);
 
 private:
 	void Release(FBCOutlaw& Outlaw);

@@ -113,7 +113,23 @@ void FBCLawCustody::StartBooking(FBCOutlaw& Outlaw)
 	Desk.Officer = Captor ? Captor->Name : FString(TEXT("the desk sergeant"));
 	Desk.Look = UBCLawSubsystem::LookOf(Outlaw);
 	Desk.Stars = FMath::Clamp(FMath::Max(Outlaw.Peak, Outlaw.Shown), 1.f, 5.f);
-	Search(Outlaw);
+	Desk.bSearchDue = !Outlaw.Pawn.IsValid() || !Outlaw.PlayerState.IsValid();
+	if (!Desk.bSearchDue)
+	{
+		Search(Outlaw);
+	}
+}
+
+void FBCLawCustody::BookLater(FBCOutlaw& Outlaw, float Stars)
+{
+	Outlaw.Booking = FBCLawBooking();
+	FBCLawBooking& Desk = Outlaw.Booking;
+	Desk.Step = EBCBookStep::Search;
+	Desk.Left = BCLawDesk::SearchSeconds;
+	Desk.Words = TEXT("Empty your pockets. We keep everything until you leave.");
+	Desk.Officer = TEXT("the desk sergeant");
+	Desk.Stars = FMath::Clamp(Stars, 1.f, 5.f);
+	Desk.bSearchDue = true;
 }
 
 void FBCLawCustody::Search(FBCOutlaw& Outlaw)
@@ -430,6 +446,12 @@ void FBCLawCustody::TickBooking(FBCOutlaw& Outlaw, float DeltaTime)
 	switch (Desk.Step)
 	{
 	case EBCBookStep::Search:
+		if (Desk.bSearchDue)
+		{
+			Desk.bSearchDue = false;
+			Desk.Look = UBCLawSubsystem::LookOf(Outlaw);
+			Search(Outlaw);
+		}
 		Desk.Step = EBCBookStep::Photograph;
 		Desk.Left = BCLawDesk::PhotoSeconds;
 		Desk.Words = Desk.Taken + TEXT(" \"Chin up. Look at the box. Now to the left.\"");

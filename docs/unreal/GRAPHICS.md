@@ -203,6 +203,12 @@ The positions were checked against the building plan: no camera stands in a hous
 Ten photographs of our own houses, cars and trees: `assets-src/postcards/cards.py` sets the scenes in Blender, `printing.py` prints them. Orthochromatic film (red turns dark, skies white), light that bleeds, grain, dust on the negative, warm black. `Content/Data/UI/still_<place>.png` with captions and one line of help in `stills.json`; the page is the interface's (`ui.md`, "Pictures while a map opens"). No cost while playing. New ones: add a function to `cards.py`, then
 `BC_THREADS=2 tools/blender.sh assets-src/postcards/cards.py <id>` and `python3 assets-src/postcards/printing.py <id>`. Set `BC_ART_ROOT` when SourceArt is in another checkout.
 
+## Two signs that wait for SourceArt
+Both are drawn or renamed here, but the pictures they end in lie in `SourceArt`, which this checkout does not have. Once, where SourceArt is, after this branch is merged:
+1. **WORSTED & SONS** (was TITCHE TAILORS): `/opt/blender/bin/python assets-src/buildings/paint_signs.py`, then the pieces of `signs.py` through `assets-src/buildings/build.py`. Until then the shop has no painted sign.
+2. **The Blue Eagle** (`art/blue_eagle_card.jpg`, our own drawing): `python assets-src/brands/print.py windowcards` (needs `skia-python`), then `python3 tools/worldgen/brands.py`. It hangs in 85 of 100 shop windows from 1 August 1933; half of them take it down on 1 May 1934. Until then nothing hangs there.
+Then import again: `import_art` (buildings), `brands`, `world_buildings`.
+
 ## The kit in the engine
 Written 30 December, 13:50 UTC; a dry run over all of SourceArt made every model and material without an error, nothing has been seen in Unreal. Aim: the pictures `art/street_*.jpg`.
 

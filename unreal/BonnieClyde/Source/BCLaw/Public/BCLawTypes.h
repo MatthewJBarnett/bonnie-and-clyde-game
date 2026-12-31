@@ -134,6 +134,8 @@ struct FBCLawBooking
 	bool bBlade = false;
 	bool bWindow = false;
 	double LastCall = -1.0e9;
+	/** Locked up while they were not here: the pockets are emptied when they are. */
+	bool bSearchDue = false;
 };
 
 /** Everything the law knows about one person. Server only. Belongs to the outlaw, not the connection, so it survives a reconnect. */

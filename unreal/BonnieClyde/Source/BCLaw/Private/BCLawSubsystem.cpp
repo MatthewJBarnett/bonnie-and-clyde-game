@@ -2043,11 +2043,27 @@ FString UBCLawSubsystem::ExportSave() const
 		Entry->SetStringField(TEXT("id"), Outlaw.Id.ToString());
 		Entry->SetNumberField(TEXT("bounty"), Outlaw.Bounty);
 		Entry->SetNumberField(TEXT("federal"), Fine(Outlaw.Federal));
-		Entry->SetNumberField(TEXT("arrests"), Outlaw.Arrests);
+		// Quitting is no way out of handcuffs: whoever wears them now is in the cell after loading.
+		FName HeldJail;
+		float HeldSentence = 0.f;
+		int32 HeldFine = 0;
+		const bool bHeld = Outlaw.Custody == EBCCustody::Held && Jail->Judge(Outlaw, HeldJail, HeldSentence, HeldFine);
+		Entry->SetNumberField(TEXT("arrests"), Outlaw.Arrests + (bHeld ? 1 : 0));
 		Entry->SetNumberField(TEXT("bribes"), Outlaw.Bribes);
 		Entry->SetNumberField(TEXT("escapes"), Outlaw.Escapes);
 		Entry->SetNumberField(TEXT("officers"), Outlaw.OfficersKilled);
 		Entry->SetNumberField(TEXT("civilians"), Outlaw.CiviliansKilled);
+		if (bHeld)
+		{
+			Entry->SetStringField(TEXT("jail"), HeldJail.ToString());
+			Entry->SetNumberField(TEXT("sentence"), Fine(HeldSentence));
+			Entry->SetNumberField(TEXT("fine"), HeldFine);
+		}
+		if (Outlaw.bPlayer && (bHeld || (Outlaw.Custody == EBCCustody::Jailed && Outlaw.Booking.bSearchDue)))
+		{
+			// Nobody has emptied their pockets yet.
+			Entry->SetNumberField(TEXT("search"), Fine(FMath::Clamp(bHeld ? FMath::Max(Outlaw.Peak, Outlaw.Shown) : Outlaw.Booking.Stars, 1.f, 5.f)));
+		}
 		if (Outlaw.Custody == EBCCustody::Jailed)
 		{
 			Entry->SetStringField(TEXT("jail"), Outlaw.JailId.ToString());
@@ -2067,9 +2083,12 @@ FString UBCLawSubsystem::ExportSave() const
 		const TSharedRef<FJsonObject> Memory = MakeShared<FJsonObject>();
 		for (const TPair<FName, FVector2D>& Region : Outlaw.Memory)
 		{
-			Memory->SetNumberField(Region.Key.ToString(), Fine(Region.Value.X));
+			if (!bHeld || Region.Key != Outlaw.Region)
+			{
+				Memory->SetNumberField(Region.Key.ToString(), Fine(Region.Value.X));
+			}
 		}
-		if (Outlaw.Shown >= 1.f && !Outlaw.Region.IsNone())
+		if (!bHeld && Outlaw.Shown >= 1.f && !Outlaw.Region.IsNone())
 		{
 			// Saved in the middle of a chase: the state remembers it, the chase itself is not resumed.
 			Memory->SetNumberField(Outlaw.Region.ToString(), Fine(Outlaw.Shown));
@@ -2161,6 +2180,10 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 							Stack.Count = FMath::Clamp(static_cast<int32>(Number), 1, 1000);
 						}
 					}
+				}
+				if (Entry->TryGetNumberField(TEXT("search"), Number))
+				{
+					Jail->BookLater(Outlaw, static_cast<float>(Number));
 				}
 				Outlaw.Custody = EBCCustody::Jailed;
 				Jail->Reattach(Outlaw);

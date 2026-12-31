@@ -378,18 +378,25 @@ FBCOutlaw* FBCLawCustody::PrisonerBehind(uint32 Door) const
 	return nullptr;
 }
 
-void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
+bool FBCLawCustody::Judge(const FBCOutlaw& Outlaw, FName& OutJail, float& OutSentence, int32& OutFine) const
 {
 	const UBCLawSettings* Settings = GetDefault<UBCLawSettings>();
-	Outlaw.JailId = NearestJail(Outlaw);
-	++Outlaw.Arrests;
+	OutJail = NearestJail(Outlaw);
 	// The court of rumour sits on the bench too: a town that loves them lets them off lightly, a town that hates them does not.
 	const float Opinion = Law.Courts().LocalOpinion(Outlaw.Id, Outlaw.LastSeen);
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	const float Verdict = 1.f - Opinion * 0.35f;
-	Outlaw.SentenceLeft = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, Settings->MaxSentence);
-	const float Dollars = FMath::Clamp((25.f + Outlaw.Arrests * 20.f + Stars * 35.f) * Verdict, 25.f, 400.f);
-	Outlaw.Fine += FMath::RoundToInt32(Dollars / 5.f) * 500;
+	OutSentence = FMath::Clamp(Settings->BaseSentence * (0.6f + Stars * 0.47f) * Verdict * Law.Mod(Outlaw, TEXT("jailTime")), 15.f, Settings->MaxSentence);
+	const float Dollars = FMath::Clamp((25.f + (Outlaw.Arrests + 1) * 20.f + Stars * 35.f) * Verdict, 25.f, 400.f);
+	OutFine = Outlaw.Fine + FMath::RoundToInt32(Dollars / 5.f) * 500;
+	return !OutJail.IsNone();
+}
+
+void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw)
+{
+	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
+	Judge(Outlaw, Outlaw.JailId, Outlaw.SentenceLeft, Outlaw.Fine);
+	++Outlaw.Arrests;
 	Outlaw.PinsSet = 0;
 	Outlaw.PinProgress = 0.f;
 	Outlaw.bPicking = false;
@@ -668,6 +675,12 @@ void FBCLawCustody::TickHeld(FBCOutlaw& Outlaw, float DeltaTime)
 {
 	if (Outlaw.IsAway())
 	{
+		if (Outlaw.SuppressedBy.IsEmpty() && !Outlaw.Pawn.IsValid())
+		{
+			// Gone for good: their place has been cleared. Leaving is no way out of handcuffs; they come back to the cell.
+			SendToJail(Outlaw);
+			return;
+		}
 		// The clock waits for somebody whose connection is lost.
 		Outlaw.HeldSince += DeltaTime;
 		return;

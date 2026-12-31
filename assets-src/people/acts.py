@@ -1,6 +1,5 @@
 """Short acts on the shared skeleton, posed with the functions of assets-src/cast/anim.py (which stays contributor 2's file).
 tools/blender.sh assets-src/people/acts.py build [clip,clip]   to SourceArt/people/anim/<clip>.glb and clips.json; BC_ART_ROOT when SourceArt is in another checkout
-python3 assets-src/people/acts.py check                          without Blender: do the two hands meet, do the feet stay
 help_up and helped_up are one scene: the two stand 0.95 m apart, face each other and start in the same moment; their right hands meet half way."""
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'cast'), os.path.join(HERE, '..', 'lib')]

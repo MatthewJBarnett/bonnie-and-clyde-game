@@ -29,7 +29,7 @@ Written, not compiled. All C++ passes a type check with clang against a hand-mad
 
 **At gunpoint** a person fights, runs, cowers or raises their hands, by role, arms, bravery, sympathy, the number of guns and the cast mod `crowdControl`. Then: rob, take hostage, make lie still, send away.
 
-**Traffic.** Cars follow lanes with a distance-keeping model, slow for turns, take junctions first come first served, brake for people and trains, pull over for sirens, sound the horn when stuck, break down (`BreakdownPerMinute`), use hand signals and stop short of closed roads. A car becomes a real vehicle with a real driver when a player comes within 9.5 m on foot, could hit it within 1.5 s, or aims at it; beyond 90 m it turns back. Parked cars do the same.
+**Traffic.** Cars follow lanes with a distance-keeping model, slow for turns, take junctions first come first served, brake for people and trains, pull over for sirens, sound the horn when stuck, use hand signals and stop short of closed roads. Breakdowns are off (`BreakdownPerMinute` 0). Where cars are parked the lane lies nearer to the middle (`LaneOffset`), so that traffic passes them with 40 cm of air; nobody turns into a dead end; new cars appear only where no player can see them within 260 m. A picture and the real car it becomes share number, colour, dirt, driver and pace (`BCTraffic`). A car becomes a real vehicle with a real driver when a player comes within 9.5 m on foot, could hit it within 1.5 s, or aims at it; beyond 90 m it turns back. Parked cars do the same.
 
 ## Interface
 `BCCore/Public/Interfaces/BCAIInterface.h`; events in `Config/Tags/ai.ini`.

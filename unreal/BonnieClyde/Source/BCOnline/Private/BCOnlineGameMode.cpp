@@ -233,8 +233,19 @@ void ABCOnlineGameMode::ParkTestCars()
 	FTransform Begin = Start->GetActorTransform();
 	const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
 	FBCRoadPoint Street;
-	if (Game.Sections.IsEmpty() && FindTownStart(Begin) && Map->FindNearestRoad(Begin.GetLocation(), 2000.f, Street))
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(this);
+	const FBCLocation* Bank = Data ? Data->FindLocation(TEXT("grapevine_bank")) : nullptr;
+	// The street of the bank, not the nearest one: the start is at a corner, and the middle of the side street is nearer. The second car stood in the middle of the crossing, and Main Street waited behind it.
+	if (Bank && Game.Sections.IsEmpty() && FindTownStart(Begin) && Map->FindNearestRoad(Bank->Position, 6000.f, Street))
 	{
+		const FVector Ahead = Street.Direction.GetSafeNormal2D();
+		Street.Position += Ahead * FVector::DotProduct(Begin.GetLocation() - Street.Position, Ahead);
+		// At the kerb of this street and not in the mouth of another.
+		const auto IsHere = [Map, &Street](const FVector& Curb)
+		{
+			FBCRoadPoint There;
+			return Map->FindNearestRoad(Curb, 2000.f, There) && There.Name == Street.Name;
+		};
 		// Two cars of their own at the curb beside them, the way the traffic goes on that side. The first seats four.
 		const FVector Along = Street.Direction.GetSafeNormal2D();
 		const FVector Right(-Along.Y, Along.X, 0.0);
@@ -242,10 +253,10 @@ void ABCOnlineGameMode::ParkTestCars()
 		int32 Parked = 0;
 		for (const double Way : { 450.0, -450.0, 1100.0, -1100.0, 1750.0, -1750.0, 2400.0 })
 		{
-			const FVector Curb = Street.Position + Along * Way + Right * Side * FMath::Max(0.0, Street.HalfWidth - 125.0);
+			const FVector Curb = Street.Position + Along * Way + Right * Side * FMath::Max(0.0, Street.HalfWidth - 110.0);
 			const FQuat Turn = (Along * Side).ToOrientationQuat();
 			FHitResult Floor;
-			if (Parked < 2 && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
+			if (Parked < 2 && IsHere(Curb) && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
 				&& !World->OverlapBlockingTestByChannel(Floor.ImpactPoint + FVector(0.0, 0.0, 130.0), Turn, ECC_Vehicle, FCollisionShape::MakeBox(FVector(260.0, 100.0, 90.0))))
 			{
 				FBCVehicleSpawn Own;
@@ -261,10 +272,10 @@ void ABCOnlineGameMode::ParkTestCars()
 		bool bPrize = false;
 		for (const double Way : { 1900.0, -1900.0, 2700.0, -2700.0, 3500.0, 1100.0, -1100.0 })
 		{
-			const FVector Curb = Street.Position + Along * Way - Right * Side * FMath::Max(0.0, Street.HalfWidth - 125.0);
+			const FVector Curb = Street.Position + Along * Way - Right * Side * FMath::Max(0.0, Street.HalfWidth - 110.0);
 			const FQuat Turn = (-Along * Side).ToOrientationQuat();
 			FHitResult Floor;
-			if (!bPrize && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
+			if (!bPrize && IsHere(Curb) && World->LineTraceSingleByChannel(Floor, Curb + FVector(0.0, 0.0, 250.0), Curb - FVector(0.0, 0.0, 400.0), ECC_WorldStatic) && Floor.ImpactNormal.Z > 0.9
 				&& !World->OverlapBlockingTestByChannel(Floor.ImpactPoint + FVector(0.0, 0.0, 130.0), Turn, ECC_Vehicle, FCollisionShape::MakeBox(FVector(300.0, 105.0, 90.0))))
 			{
 				FBCVehicleSpawn Prize;

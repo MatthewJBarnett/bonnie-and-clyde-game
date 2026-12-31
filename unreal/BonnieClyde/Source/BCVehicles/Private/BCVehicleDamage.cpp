@@ -24,6 +24,9 @@
 
 namespace
 {
+	/** An empty car switches itself off. Long enough to run into a store and back. */
+	constexpr float IdleSeconds = 60.f;
+
 	int16 ToShort(double Value)
 	{
 		return static_cast<int16>(FMath::Clamp(FMath::RoundToInt32(Value), -32000, 32000));
@@ -105,6 +108,13 @@ void ABCVehicle::SetEngineOn(bool bOn)
 	}
 	if (IsWrecked() || Fuel <= 0.f || EngineHealth <= 0.02f || Condition.Has(BCVehicleFlag::Cranking))
 	{
+		return;
+	}
+	const APawn* Hand = GetOccupant(0);
+	if (Hand && !Hand->IsPlayerControlled() && GetGameTimeSinceCreation() < 1.f)
+	{
+		// A car of the traffic that has just become real has been driving all the while: no starter, and no foot off the gas.
+		SetFlag(BCVehicleFlag::Engine, true);
 		return;
 	}
 	// The starter turns for a moment; a sick engine needs longer, a Model T is cranked by hand.
@@ -1368,8 +1378,8 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	else if (!bLightsByHand && (OwnerKind != TEXT("police") || Condition.Has(BCVehicleFlag::Stolen)) && !Spec.bHorse && !IsWrecked())
 	{
 		// Headlights come on by themselves in the dark. The police have orders of their own: some wait without light.
-		const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
-		const bool bDark = Game && (Game->Hour < 6.7f || Game->Hour > 18.f);
+		// The same rule as for the pictures of the traffic, or lamps would go on and off where a picture becomes a car.
+		const bool bDark = IsDark();
 		if (bDark != Condition.Has(BCVehicleFlag::Lights))
 		{
 			SetLights(bDark);
@@ -1381,6 +1391,14 @@ void ABCVehicle::TickUpkeep(float DeltaSeconds)
 	if (Condition.Has(BCVehicleFlag::Boosted) && GetWorld()->GetTimeSeconds() > BoostEnds)
 	{
 		Condition.Flags &= static_cast<uint16>(~BCVehicleFlag::Boosted);
+	}
+
+	// A car that somebody left ran on until its tank was empty, a quarter of an hour and more. The pedal starts it again in a third of a second, also outside a bank.
+	IdleFor = bEngine && !HasOccupants() ? IdleFor + DeltaSeconds : 0.f;
+	if (IdleFor > IdleSeconds)
+	{
+		IdleFor = 0.f;
+		Condition.Flags &= static_cast<uint16>(~(BCVehicleFlag::Engine | BCVehicleFlag::Lights));
 	}
 
 	// Fuel: litres an hour at a fast idle, and by work done. The small game does without it, and without engines that boil.

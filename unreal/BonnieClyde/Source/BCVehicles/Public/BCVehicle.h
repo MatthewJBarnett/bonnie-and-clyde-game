@@ -234,6 +234,8 @@ private:
 	/** Server: guests who are told about a rider are told about this car. */
 	void FollowRiders();
 	void TakeWheel(APawn* Pawn);
+	/** Night, or dust and fog in which one drives with lamps. */
+	bool IsDark() const;
 	float ServerNow() const;
 	static float StyleMod(const APawn* Pawn, FName Key);
 
@@ -377,6 +379,8 @@ private:
 	float WeatherTimer = 0.f;
 	uint32 CrashStamp = 0;
 	TMap<TWeakObjectPtr<AActor>, double> RecentlyHit;
+	/** Seconds that the engine has run with nobody in the car. */
+	float IdleFor = 0.f;
 	bool bOverheatTold = false;
 	bool bFuelTold = false;
 };

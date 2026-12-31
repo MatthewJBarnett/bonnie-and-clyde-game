@@ -166,11 +166,11 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarSpawnMin = 14000.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarSpawnMax = 32000.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float CarForget = 42000.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedDrawDistance = 13000.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedDrawDistance = 26000.f;	// Main Street is 190 m long and straight: at 130 m cars appeared at its kerb before one's eyes
 	/** Metres of kerb per parked car in the city; towns use twice this. */
 	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float ParkedSpacing = 26.f;
-	/** Chance of trouble per car and minute of driving. */
-	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float BreakdownPerMinute = 0.006f;
+	/** Chance of trouble per car and minute of driving. 0: a car that stood in the road with its driver in it, whom nobody could help and who never drove on, looked like a fault. */
+	UPROPERTY(Config, EditAnywhere, Category = "Traffic") float BreakdownPerMinute = 0.f;
 
 	/** How many may shoot at one player at the same time. */
 	UPROPERTY(Config, EditAnywhere, Category = "Combat") int32 ShootersPerTarget = 4;

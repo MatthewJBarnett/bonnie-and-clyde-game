@@ -202,7 +202,7 @@ bool UBCUISubsystem::SayWhereWorkIs()
 		FVector Flag;
 		if (!GetWaypoint(Flag))
 		{
-			SetWaypoint(Offer->Position);
+			Point(Offer->Position);
 		}
 		// Whoever comes back to a saved game elsewhere needs no introduction to the bank.
 		const UBCDataSubsystem* Data = UBCDataSubsystem::Get(World);
@@ -252,7 +252,7 @@ bool UBCUISubsystem::SayWhatElse()
 		const FBCLocation* Spot = Data->FindLocation(Place);
 		if (Spot && !GetWaypoint(Already))
 		{
-			SetWaypoint(Spot->Position);
+			Point(Spot->Position);
 		}
 	};
 	if (FVector::Dist2D(Bank->Position, Hud.Place) < 15000.0)
@@ -311,7 +311,7 @@ bool UBCUISubsystem::SayWhatElse()
 			FVector Already;
 			if (!GetWaypoint(Already))
 			{
-				SetWaypoint(Job.Position);
+				Point(Job.Position);
 			}
 			PutHint(TEXT("gv_next"), FString::Printf(TEXT("Somebody in Dallas has another job for you. It is called \"%s\". {Map} shows where to go."), *Job.Label), 9.f);
 			First.NextIdea = 90.f;

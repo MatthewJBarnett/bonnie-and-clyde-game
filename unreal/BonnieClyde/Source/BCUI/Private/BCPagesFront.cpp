@@ -354,7 +354,8 @@ namespace
 			Now.RemoveAll([](const FBCUIGameEntry& Game) { return Game.bSave; });
 			const FString Error = Online ? Online->GetError() : FString(TEXT("This version of the game can only be played alone."));
 			const FString Doing = Online && State == EBCOnlineState::Connecting ? Online->GetStatusText() : FString();
-			bool bChanged = Now.Num() != Games.Num() || State != ShownState || Error != ShownError || Doing != ShownDoing;
+			const bool bPage = State != ShownState || Error != ShownError || Doing != ShownDoing;
+			bool bChanged = Now.Num() != Games.Num();
 			ShownDoing = Doing;
 			for (int32 Index = 0; !bChanged && Index < Now.Num(); ++Index)
 			{
@@ -363,9 +364,19 @@ namespace
 			Games = MoveTemp(Now);
 			ShownState = State;
 			ShownError = Error;
-			if (bChanged)
+			if (bPage)
 			{
 				RebuildLater();
+			}
+			else if (bChanged && ListBox.IsValid())
+			{
+				// Only the list: somebody may be typing the code beside it.
+				const bool bHadFocus = ListBox->HasFocusedDescendants();
+				ListBox->SetContent(BuildList());
+				if (bHadFocus)
+				{
+					FocusLater(FName(TEXT("game"), 1 + 1));
+				}
 			}
 		}
 
@@ -419,6 +430,19 @@ namespace
 					Words(TEXT("Your friend finds the code in the game: press Esc and choose Friends and game code. You can also type the network address of their computer, for example 192.168.1.20."), EFace::Text, 14.f, Faded, ETextJustify::Left, true)
 				];
 
+			SetFirst(TEXT("join"));
+
+			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You start right beside your friend, wherever they are in the game."),
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f)[ SAssignNew(ListBox, SBox)[ BuildList() ] ],
+				KeyHint(TEXT("MenuBack"), TEXT("Back")));
+		}
+
+	private:
+		TSharedRef<SWidget> BuildList()
+		{
+			const bool bBusy = ShownState == EBCOnlineState::Connecting || ShownState == EBCOnlineState::Reconnecting;
 			const TSharedRef<SScrollBox> List = Scroll();
 			List->AddSlot()[ Words(TEXT("Games on your home network"), EFace::Bold, 15.f) ];
 			if (Games.IsEmpty())
@@ -439,16 +463,9 @@ namespace
 						[this, Id]() { Join(Id); }, !bBusy && Game.Players < 6)
 				];
 			}
-			SetFirst(TEXT("join"));
-
-			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You start right beside your friend, wherever they are in the game."),
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
-				+ SHorizontalBox::Slot().FillWidth(0.5f)[ List ],
-				KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return List;
 		}
 
-	private:
 		void Join(const FString& Where)
 		{
 			UBCUISubsystem* System = UI();
@@ -489,6 +506,7 @@ namespace
 		FString ShownError;
 		/** What is happening while joining. */
 		FString ShownDoing;
+		TSharedPtr<SBox> ListBox;
 		/** What is not filled in yet. */
 		FString Missing;
 		EBCOnlineState ShownState = EBCOnlineState::Offline;

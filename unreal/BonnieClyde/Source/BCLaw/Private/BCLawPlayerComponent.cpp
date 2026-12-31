@@ -37,6 +37,7 @@ void UBCLawPlayerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	FDoRepLifetimeParams Owner;
 	Owner.bIsPushBased = true;
 	Owner.Condition = COND_OwnerOnly;
+	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, bLastPolice, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Bulletin, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Memory, Owner);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UBCLawPlayerComponent, Region, Owner);
@@ -181,6 +182,7 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	BCLAW_PUBLISH(CrewHeat10, static_cast<uint8>(Crew ? FMath::RoundToInt32(Crew->Heat * 10.f) : 0));
 	BCLAW_PUBLISH(CrewId, Outlaw.CrewId);
 	BCLAW_PUBLISH(bSeen, Outlaw.bSeen && Outlaw.Shown >= 1.f);
+	BCLAW_PUBLISH(bLastPolice, Outlaw.WavesOverAt >= 0.0 && Outlaw.Shown >= 1.f);
 	BCLAW_PUBLISH(bShootOnSight, Outlaw.bLethal && Outlaw.Shown >= 1.f);
 	BCLAW_PUBLISH(Bounty, FMath::RoundToInt32(Outlaw.Bounty));
 	FBCLawZone NewZone;

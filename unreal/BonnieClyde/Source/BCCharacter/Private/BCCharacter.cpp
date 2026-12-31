@@ -1706,6 +1706,11 @@ void ABCCharacter::SetCast(FName CastId)
 	{
 		return;
 	}
+	if (SpecialEnds > 0.0)
+	{
+		// While the old name still says which one it was.
+		EndSpecial();
+	}
 	const bool bMaskOn = Look.bMaskOn;
 	Look = FBCLook();
 	Look.CastId = CastId;

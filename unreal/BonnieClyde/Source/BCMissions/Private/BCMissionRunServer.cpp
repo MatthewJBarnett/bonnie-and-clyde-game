@@ -2107,14 +2107,14 @@ void ABCMissionRun::TrySwitch()
 			Combatant->Revive(60.f);
 		}
 	}
-	// Both are server requests; made here they run at once.
+	// The story may do it where a player may not.
 	if (Next)
 	{
-		Asking->RequestSwitchCharacter();
+		Asking->ChangeForStory(Character, true);
 	}
 	else
 	{
-		Asking->RequestCast(Character);
+		Asking->ChangeForStory(Character, false);
 	}
 	if (!IsThem())
 	{

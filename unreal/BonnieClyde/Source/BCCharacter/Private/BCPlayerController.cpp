@@ -150,6 +150,40 @@ void ABCPlayerController::RequestSwitchCharacter()
 	ServerSwitchCharacter();
 }
 
+void ABCPlayerController::OnSwitchCharacter()
+{
+	// Not in cutscenes, menus and the like.
+	if (!IsInputBlocked())
+	{
+		RequestSwitchCharacter();
+	}
+}
+
+void ABCPlayerController::ChangeForStory(FName CastId, bool bPartner)
+{
+	UBCPartyComponent* Party = HasAuthority() ? UBCPartyComponent::Get(this) : nullptr;
+	if (!Party)
+	{
+		return;
+	}
+	if (bPartner)
+	{
+		Party->SwitchToPartner(this, true);
+	}
+	else
+	{
+		Party->ChangeCast(this, CastId, true);
+	}
+}
+
+void ABCPlayerController::ClientTell_Implementation(const FString& Text)
+{
+	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(this))
+	{
+		UI->ShowToast(Text, EBCUITone::Bad, NAME_None, TEXT("switch"));
+	}
+}
+
 void ABCPlayerController::ServerSwitchCharacter_Implementation()
 {
 	UBCPartyComponent* Party = UBCPartyComponent::Get(this);
@@ -249,7 +283,7 @@ void ABCPlayerController::SetupInputComponent()
 	Bind(BCInput::Interact, &ThisPlayer::OnInteractStart, &ThisPlayer::OnInteractStop);
 	Bind(BCInput::OrderPartner, &ThisPlayer::OnOrderPartner, nullptr);
 	Bind(BCInput::Special, &ThisPlayer::OnSpecial, nullptr);
-	Bind(BCInput::SwitchCharacter, &ThisPlayer::RequestSwitchCharacter, nullptr);
+	Bind(BCInput::SwitchCharacter, &ThisPlayer::OnSwitchCharacter, nullptr);
 }
 
 void ABCPlayerController::UpdateContexts()

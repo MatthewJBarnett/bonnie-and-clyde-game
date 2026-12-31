@@ -426,6 +426,8 @@ public:
 	/** Same number: same crew file. 0 for none. */
 	virtual int32 GetCrewId() const = 0;
 	virtual bool IsSeen() const = 0;
+	/** Everybody who was called has come, and nobody else is on the way. */
+	virtual bool IsLastPoliceHere() const { return false; }
 	virtual bool IsShootOnSight() const = 0;
 	virtual const FBCLawZone& GetZone() const = 0;
 	virtual EBCCustody GetCustodyState() const = 0;

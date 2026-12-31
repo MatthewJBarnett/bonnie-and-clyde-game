@@ -587,6 +587,15 @@ void FBCLawDirector::Staff()
 			Lead.WavesToCome = FMath::Max(Lead.WavesToCome, Outlaw->WavesToCome);
 			Lead.bWaveCame |= Outlaw->bWaveCame;
 		}
+		// Two friends can come with different files: whether it is over follows from the waves that are left.
+		if (Lead.WavesToCome > 0)
+		{
+			Lead.WavesOverAt = -1.0;
+		}
+		else if (Lead.WaveSize > 0 && Lead.WavesOverAt < 0.0)
+		{
+			Lead.WavesOverAt = Time;
+		}
 		const auto Share = [&Cluster, &Lead]()
 		{
 			for (FBCOutlaw* Outlaw : Cluster.People)
@@ -601,10 +610,10 @@ void FBCLawDirector::Staff()
 		if (Wanted.Num() > Lead.WaveSize)
 		{
 			// The first, or a worse crime: the men who are missing come at once.
+			// One wave for the town marshal, two for two and three stars, three for the worst. A star more makes the wave bigger, it does not begin the count again.
+			Lead.WavesToCome = Lead.WaveSize == 0 ? (Stars >= 4 ? 3 : Stars >= 2 ? 2 : 1) : FMath::Max(Lead.WavesToCome, 1);
 			Lead.WaveLeft += Wanted.Num() - Lead.WaveSize;
 			Lead.WaveSize = Wanted.Num();
-			// One wave for the town marshal, two for two and three stars, three for the worst. More never come for the same deed.
-			Lead.WavesToCome = FMath::Max(Lead.WavesToCome, Stars >= 4 ? 3 : Stars >= 2 ? 2 : 1);
 			Lead.WavesOverAt = -1.0;
 			Share();
 		}
@@ -619,6 +628,7 @@ void FBCLawDirector::Staff()
 			{
 				// All of them were sent already.
 				Lead.NextUnitAt = Time + 2.0;
+				Share();
 				continue;
 			}
 			if (Lead.bWaveCame && --Lead.WavesToCome <= 0)
@@ -749,7 +759,7 @@ void FBCLawDirector::SeeToIt(float DeltaTime)
 		}
 		const IBCWordInterface* Word = IBCWordInterface::Get(World);
 		const bool bTold = Outlaw->bGaveUp || !Word || Word->OfficeStars(Word->OfficeAt(Where), Id) > 0.f;
-		Outlaw->WaitsFor = bThere || !bTold || (!Outlaw->bGaveUp && Time - Outlaw->PursuitStart > 150.0) ? 0.f : Outlaw->WaitsFor + DeltaTime;
+		Outlaw->WaitsFor = bThere || !bTold || (!Outlaw->bGaveUp && (Time - Outlaw->PursuitStart > 150.0 || Outlaw->WavesOverAt >= 0.0)) ? 0.f : Outlaw->WaitsFor + DeltaTime;
 		if (Outlaw->WaitsFor < (Outlaw->bGaveUp ? 25.f : 70.f) || CountMen() > GetDefault<UBCLawSettings>()->MaxOfficers + 2)
 		{
 			continue;

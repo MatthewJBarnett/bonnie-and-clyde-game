@@ -210,6 +210,7 @@ void UBCUISubsystem::AttachTo(APlayerController* Controller)
 		{
 			bTitleDone = false;
 			bTitleShown = false;
+			bCastOffered = false;
 		}
 		const EBCOnlineState Now = Online->GetState();
 		if (Now == EBCOnlineState::Connecting || Now == EBCOnlineState::Reconnecting || Now == EBCOnlineState::Migrating)
@@ -254,6 +255,12 @@ void UBCUISubsystem::Detach()
 	BindCombat(nullptr);
 	PromptSource.Reset();
 	OnlineSource.Reset();
+	// Of the world that is left behind.
+	HelpMarks.Reset();
+	HintsWaiting.Reset();
+	MissionTold = NAME_None;
+	ChoiceTold = NAME_None;
+	bOurFlag = false;
 
 	Pages.Reset();
 	if (Layout)
@@ -727,6 +734,11 @@ void UBCUISubsystem::Poll()
 	Hud.Objective = MoveTemp(Objective);
 }
 
+bool UBCUISubsystem::AreHandsFull() const
+{
+	return Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able;
+}
+
 void UBCUISubsystem::PollPages()
 {
 	const APlayerController* Controller = GetController();
@@ -746,7 +758,16 @@ void UBCUISubsystem::PollPages()
 	else if (!bChoiceOpen && Pages.IsEmpty() && bTitleDone)
 	{
 		// A new question opens by itself. One that was put away comes back after a while.
-		if (ChoiceShown != Choice.Id || ChoiceAgain <= 0.f)
+		// A friend who wants to wait for the evening does not take the wheel out of anybody's hands. Questions of a task and of a policeman do not wait.
+		if (Choice.Id.ToString().StartsWith(TEXT("wait_")) && AreHandsFull())
+		{
+			if (ChoiceTold != Choice.Id)
+			{
+				ChoiceTold = Choice.Id;
+				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
+			}
+		}
+		else if (ChoiceShown != Choice.Id || ChoiceAgain <= 0.f)
 		{
 			ChoiceShown = Choice.Id;
 			ChoiceAgain = 20.f;
@@ -804,7 +825,7 @@ void UBCUISubsystem::PollPages()
 			return;
 		}
 		// An offer never takes the keys away from somebody who drives, fights or runs. It waits, and stands on the notice page.
-		if (Phase == 1 && (Hud.bInCar || Hud.Heat > 0.05f || !Hud.bHolstered || SinceBodyChange < 6.f || Hud.Condition != EBCCondition::Able))
+		if (Phase == 1 && AreHandsFull())
 		{
 			if (MissionTold != Mission.Id)
 			{
@@ -876,6 +897,8 @@ void UBCUISubsystem::LeaveGame()
 	{
 		RunAction(TEXT("online.leave"));
 	}
+	// Whoever joins the next game chooses a character again.
+	bCastOffered = false;
 	bTitleDone = false;
 	bTitleShown = false;
 	ClosePage(EBCUIPage::None);
@@ -1270,8 +1293,15 @@ void UBCUISubsystem::SetFade(float Target, float Seconds)
 	FadeRate = 1.f / FMath::Max(Seconds, 0.001f);
 }
 
+void UBCUISubsystem::Point(const FVector& Position)
+{
+	SetWaypoint(Position);
+	bOurFlag = true;
+}
+
 void UBCUISubsystem::SetWaypoint(const FVector& Position)
 {
+	bOurFlag = false;
 	if (UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState()))
 	{
 		Crew->RequestWaypoint(true, Position);
@@ -1281,6 +1311,7 @@ void UBCUISubsystem::SetWaypoint(const FVector& Position)
 
 void UBCUISubsystem::ClearWaypoint()
 {
+	bOurFlag = false;
 	if (UBCCrewComponent* Crew = UBCCrewComponent::Get(GetLocalState()))
 	{
 		Crew->RequestWaypoint(false, FVector::ZeroVector);
@@ -1579,10 +1610,12 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	Hud.Hunt = 0;
 	Hud.HuntOver = 0.f;
 	Hud.bCarKnown = false;
+	Hud.bNoMorePolice = false;
 	if (const IBCLawPlayerInterface* File = State && Hud.Custody == EBCCustody::Free ? IBCLawPlayerInterface::Get(State) : nullptr; File && File->GetStars() >= 1.f)
 	{
 		const FBCLawZone& Zone = File->GetZone();
 		Hud.Hunt = File->IsSeen() || Zone.Radius5 == 0 ? 1 : Zone.bInside ? 2 : 3;
+		Hud.bNoMorePolice = File->IsLastPoliceHere();
 		Hud.HuntOver = Hud.Hunt > 1 ? Zone.Progress / 100.f : 0.f;
 		Hud.bCarKnown = Hud.bInCar && File->GetBulletin().Cars.ContainsByPredicate([this](const FBCLawLook& Look) { return !Look.Plate.IsNone() && Look.Plate.ToString() == Hud.Car.Plate; });
 	}
@@ -1957,6 +1990,12 @@ void UBCUISubsystem::GatherSigns()
 void UBCUISubsystem::GatherRoute()
 {
 	Hud.Route.Reset();
+	if (bOurFlag && Hud.bObjective)
+	{
+		// What a hint pointed at is not more important than what there is to do now.
+		ClearWaypoint();
+		return;
+	}
 	FVector Goal;
 	bool bGoal = GetWaypoint(Goal);
 	if (bGoal && FVector::Dist2D(Goal, Hud.Place) < (Hud.bInCar ? 2500.0 : 1200.0))
@@ -2135,7 +2174,8 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 	}
 	for (FBCSubtitleLine& Line : Subtitles)
 	{
-		Line.Left -= DeltaTime;
+		// Whoever speaks stands still as well while the game is stopped.
+		Line.Left -= bPausedByUs ? 0.f : DeltaTime;
 		Line.Side = 0.f;
 		if (const AActor* Actor = Line.Actor.Get())
 		{

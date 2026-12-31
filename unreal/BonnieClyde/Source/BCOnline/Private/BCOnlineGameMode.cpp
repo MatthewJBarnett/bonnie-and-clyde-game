@@ -1308,6 +1308,12 @@ bool ABCOnlineGameMode::ChangeCast(APlayerController* Player, FName CastId, FStr
 		OutProblem = TEXT("Somebody in the crew already plays that character.");
 		return false;
 	}
+	const IBCPartyInterface* Party = GetParty(GetWorld());
+	OutProblem = Party ? Party->GetSwitchProblem(State) : FString();
+	if (!OutProblem.IsEmpty())
+	{
+		return false;
+	}
 	if (IBCPlayerInterface* Human = Cast<IBCPlayerInterface>(Player))
 	{
 		// Changes the body as well.

@@ -25,14 +25,15 @@ public:
 
 	// Server
 	void OnPlayerPossessed(ABCPlayerController* Player, ABCCharacter* Person);
-	void ChangeCast(ABCPlayerController* Player, FName CastId);
-	void SwitchToPartner(ABCPlayerController* Player);
+	void ChangeCast(ABCPlayerController* Player, FName CastId, bool bStory = false);
+	void SwitchToPartner(ABCPlayerController* Player, bool bStory = false);
 	void OrderPartner(ABCCharacter* By, EBCPartnerOrder Order, const FVector& Place);
 	void HoldForReturn(ABCPlayerController* Player, ABCCharacter* Person);
 
 	// IBCPartyInterface
 	virtual void GetParty(TArray<APawn*>& Out) const override;
 	virtual APawn* GetPartner() const override;
+	virtual FString GetSwitchProblem(const APlayerState* Player, bool bStory = false) const override;
 	virtual void Respawn(APawn* Person, bool bCustody) override;
 	virtual bool Reclaim(AController* Player, const FString& Key) override;
 	virtual bool IsHeld(const FString& Key) const override;
@@ -59,6 +60,8 @@ private:
 	void GiveMind(ABCCharacter* Person, APawn* Leader);
 	void TakeMind(ABCCharacter* Person);
 	void Dismiss(ABCCharacter* Person);
+	/** Says no to the player, with the reason. */
+	bool MaySwitch(ABCPlayerController* Player, bool bStory) const;
 	FName FreeCast(FName Wish, FName Not) const;
 
 	UPROPERTY(Transient) TObjectPtr<ABCCharacter> Partner;

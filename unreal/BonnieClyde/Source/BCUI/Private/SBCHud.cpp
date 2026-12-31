@@ -491,7 +491,8 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 	if (Hud.Hunt > 0)
 	{
 		// The three things one can do about it, each at its time.
-		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you") : Hud.bCarKnown ? TEXT("They know this car. Take another one") : Hud.Hunt == 2 ? TEXT("They are searching close to you. Get further away") : TEXT("They have lost you. Stay out of sight"),
+		P.Text(Hud.Hunt == 1 ? (Hud.bNoMorePolice ? TEXT("The police can see you, but no more are coming") : TEXT("The police can see you")) : Hud.bCarKnown ? TEXT("They know this car. Take another one")
+			: Hud.bNoMorePolice ? (Hud.Hunt == 2 ? TEXT("No more police are coming. Get further away") : TEXT("No more police are coming. Stay out of sight")) : Hud.Hunt == 2 ? TEXT("They are searching close to you. Get further away") : TEXT("They have lost you. Stay out of sight"),
 			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
 		Y += 24.f;
 		if (Hud.Hunt > 1)

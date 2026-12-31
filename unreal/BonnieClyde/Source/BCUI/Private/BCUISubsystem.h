@@ -161,6 +161,8 @@ struct FBCHudData
 	float HuntOver = 0.f;
 	/** They sit in the car that the police are looking for. */
 	bool bCarKnown = false;
+	/** The last of the police that were called has come. */
+	bool bNoMorePolice = false;
 
 	FVector Place = FVector::ZeroVector;
 	/** Of the camera. */
@@ -391,6 +393,10 @@ private:
 	bool bStill = false;
 	FName LastStill;
 	void GatherRoute();
+	/** Sets the flag for a hint. */
+	void Point(const FVector& Position);
+	/** At the wheel, wanted, with a gun in the hand or just hurt: nothing opens by itself now. */
+	bool AreHandsFull() const;
 	/** Another photograph than the last time. BCUIStill.cpp */
 	void PickStill();
 	/** The small game, when nothing goes on: what else can be done here. True when something was said. */
@@ -471,6 +477,10 @@ private:
 	FName MissionShown;
 	uint8 MissionShownPhase = 0;
 	FName MissionTold;
+	/** A question that waits until the hands are free, and has been announced. */
+	FName ChoiceTold;
+	/** The flag on the map was set by a hint and not by the player: it gives way to a task. */
+	bool bOurFlag = false;
 	FName ChoiceShown;
 	float ChoiceAgain = 0.f;
 	FName ShopShown;

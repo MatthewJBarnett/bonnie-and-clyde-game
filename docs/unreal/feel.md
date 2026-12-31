@@ -19,6 +19,23 @@ Open the console, type the name and a number, and go on playing. 1 is what the g
 
 The settings page has mouse, stick, speed while aiming, help with aiming, field of view and shaking as well; both are multiplied.
 
+## From the hand to the picture
+31 December 2026, by code; nothing measured. The owner's first words: "It felt laggy".
+
+| | Was | Good third-person games | Now |
+|---|---|---|---|
+| Mouse | straight from the device, no smoothing, no acceleration; the view turns in the same frame | the same | unchanged |
+| Camera behind the body | the body runs 0.06 s ahead of it (23 cm at a run), 0.04 while aiming; no delay in turning | 0.05 to 0.1 s | unchanged |
+| From standing to a run (3.9 m/s) | 0.39 s | 0.2 to 0.3 | **0.23 s** |
+| From a run to standing | 0.35 s | 0.15 to 0.25 | **0.22 s** |
+| Change of direction while running | friction 5 | 8 | **8** |
+| Turning of the body | 573 degrees a second, half of it at a sprint | 500 to 720 | unchanged |
+| Pictures on the way (game, drawing, chip) | 3, and more in a queue when the chip is the slow part | 2 to 3 | **no longer queue**: `r.GTSyncType=1` |
+| Vertical sync, smoothing of the frame rate | off | off or 60 | unchanged; macOS adds one picture of its own in a window |
+| Together, estimate | 25 ms a picture: about 100 ms | 70 to 100 at 60 a second, 120 to 170 at 30 | about 80 at 25 ms, 60 at 16.7 |
+
+So most of the delay is the frame rate itself. Feet were fitted to 9 and 10 m/s2 ([character.md](character.md)): with the quicker start they may slide a little; look at that first.
+
 ## Shooting
 ### Looking and aiming
 | | Was | For the hand | Now | Why |

@@ -91,7 +91,8 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		{ TEXT("hud.reticle"), TEXT("Screen"), TEXT("Aiming mark"), TEXT("Four lines that move apart when your aim is less accurate, or one dot."), 0, 2, 1, 1, TEXT("Off|Lines|Dot") },
 		{ TEXT("hud.names"), TEXT("Screen"), TEXT("Names of friends"), TEXT("Over their heads and at the edge of the screen."), 0, 2, 1, 2, TEXT("Off|Near|Always") },
 		{ TEXT("hud.hints"), TEXT("Screen"), TEXT("Hints"), TEXT("Short messages that explain something when you can do it for the first time."), 0, 1, 1, 1, OffOn },
-		{ TEXT("hud.calm"), TEXT("Screen"), TEXT("Hide what you don't need"), TEXT("Health and weapon disappear from the screen when nothing is going on."), 0, 1, 1, 1, OffOn },
+		// Its name was hud.calm, and it was on. A new name, so that settings files from before hide nothing.
+		{ TEXT("hud.quiet"), TEXT("Screen"), TEXT("Hide what you don't need"), TEXT("Health and weapon disappear from the screen when nothing is going on."), 0, 1, 1, 0, OffOn },
 		{ TEXT("map.route"), TEXT("Screen"), TEXT("Red line to your destination"), TEXT("The shortest way along the roads, drawn on the map."), 0, 1, 1, 1, OffOn },
 		{ TEXT("game.pause_alone"), TEXT("Screen"), TEXT("Pause when playing alone"), TEXT("The game pauses while you read the map or a menu. It never pauses when friends are in the game."), 0, 1, 1, 1, OffOn },
 

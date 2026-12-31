@@ -14,7 +14,7 @@ class UWorld;
 
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
- *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,moves,shop,rob,arrest,cell,shot,save,load,keys
+ *   -BCCheck=start,title,newgame,opening,walk,shoot,drive,moves,shop,rob,arrest,cell,shot,hud,save,load,keys
  * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
  * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
  */
@@ -45,6 +45,10 @@ private:
 	EResult Rob();
 	/** With bWait nobody is sent for and nothing is paid: hands up, the whole sentence, and in the street again within three minutes. */
 	EResult Arrest(bool bWait);
+	/** What the instruments really paint: on foot, with a gun, in a car, after a scene that forgot to give the screen back, after death. After the cell: see Arrest. */
+	EResult Screen();
+	/** Everything that must stand on the screen is there. Else says what is missing. bGun: with rounds; bCar: with the dial. */
+	bool HudShows(bool bGun, bool bCar, FString& OutMissing) const;
 	/** Shot down beside the police: the cell, where one can walk; the question, which Esc answers; and the street within a minute. Nothing is paid and nothing chosen. */
 	EResult Shot();
 	EResult Save();

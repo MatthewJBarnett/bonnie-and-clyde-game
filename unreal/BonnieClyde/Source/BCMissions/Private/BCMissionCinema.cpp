@@ -1,5 +1,6 @@
 #include "BCMissionCinema.h"
 
+#include "BCLog.h"
 #include "BCEventSubsystem.h"
 #include "BCInputSubsystem.h"
 #include "BCMissionRun.h"
@@ -110,6 +111,11 @@ void UBCMissionCinema::Tick(float DeltaTime)
 			Controls->SetInputBlocked(Source, true);
 		}
 		Film(*Player, *Run, DeltaTime);
+		if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(Player))
+		{
+			// Every frame: if this scene ever ends without a word, the instruments come back by themselves.
+			UI->SetHudHidden(Source, true, true);
+		}
 	}
 	// Whoever walks about beside a scene keeps the gun in the coat: nobody shoots into it.
 	const bool bBeside = Run && Run->IsAway(Player->PlayerState);

@@ -1,10 +1,12 @@
 #pragma once
 
+#include "BCPreparing.h"
 #include "BCCrewComponent.h"
 #include "BCMapData.h"
 #include "BCTypes.h"
 #include "Containers/Ticker.h"
 #include "CoreMinimal.h"
+#include "HAL/PlatformTime.h"
 #include "GameplayTagContainer.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
@@ -123,6 +125,13 @@ struct FBCWheelItem
 };
 
 /** Everything the HUD draws, gathered once a frame so that drawing only reads. */
+/** One line of the list of keys at the side. */
+struct FBCKeyLine
+{
+	FString What;
+	TArray<FString> Keys;
+};
+
 struct FBCHudData
 {
 	bool bPlaying = false;
@@ -186,6 +195,11 @@ struct FBCHudData
 
 	bool bObjective = false;
 	FBCUIObjective Objective;
+	/** One sentence that says what to do now and where, when no mission does. */
+	FString Now;
+	/** How far away the task is, and in which direction. */
+	FString Way;
+	TArray<FBCKeyLine> KeyLines;
 	float ObjectiveShown = 0.f;
 
 	TArray<FBCUIMarker> Markers;
@@ -255,6 +269,7 @@ public:
 	virtual void ClosePage(EBCUIPage Page) override;
 	virtual EBCUIPage GetPage() const override;
 	virtual bool IsInTitle() const override;
+	virtual bool IsPreparing() const override { return bPreparing; }
 	virtual void ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key) override;
 	virtual FString GetLastToast() const override { return LastToast; }
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds) override;
@@ -262,6 +277,7 @@ public:
 	virtual void ClearSubtitles() override;
 	virtual void ShowHint(FName Id, const FString& Text, float Seconds, bool bAgain) override;
 	virtual void SetHudHidden(FName Source, bool bHidden, bool bLetterbox) override;
+	virtual double GetPainted(TArray<FString>& OutWords, bool& bOutMap) const override;
 	virtual void SetFade(float Target, float Seconds) override;
 	virtual void SetWaypoint(const FVector& Position) override;
 	virtual void ClearWaypoint() override;
@@ -270,6 +286,11 @@ public:
 
 	// ---- For the pages and the HUD
 	const FBCHudData& GetHud() const { return Hud; }
+	/** The instruments say that they are really on the screen. */
+	void NotePainted() const { PaintedAt = FPlatformTime::Seconds(); }
+	void NoteMapPainted() const { MapPaintedAt = FPlatformTime::Seconds(); }
+	/** Null as long as no test has asked. */
+	TArray<FString>* GetWordSink() const { return bWordsWanted ? &PaintedWords : nullptr; }
 	/** At most this many notes at once. The others wait their turn at the end of the list. */
 	static constexpr int32 MostToasts = 3;
 	const TArray<FBCToast>& GetToasts() const { return Toasts; }
@@ -311,6 +332,10 @@ public:
 	void DrawCurtain();
 	/** The photograph over the curtain while a map opens. Null when none is shown. */
 	const FBCStill* GetStill() const { return bStill ? &Still : nullptr; }
+	/** What stands over the photograph: "Loading...", or how far the first start is. */
+	FString GetCurtainText() const { return bPreparing ? Preparing.GetText() : FString(TEXT("Loading...")); }
+	/** Whether the player sees the HUD, and if not, why. For a report. */
+	FString DescribeHud() const;
 	/** Leaves the game with others and comes back to the title page. */
 	void LeaveGame();
 	/** The person has chosen a character, or keeps the one they have. */
@@ -362,6 +387,11 @@ private:
 	bool IsBusy() const;
 	void PutHint(FName Id, const FString& Text, float Seconds);
 	void UpdateCurtain(float DeltaTime);
+	/** The first page of a start comes when the town has been made. True as long as it has not. */
+	bool PrepareTown();
+	void OnPictureLowered();
+	FBCPreparing Preparing;
+	bool bPreparing = false;
 	/** The morning paper is out. */
 	void OnPaper(const FBCEvent& Event);
 
@@ -445,6 +475,7 @@ private:
 	void OnPingStop();
 	void PointAtView();
 	void OnWheelCalls();
+	void OnHelpKey();
 	void OpenCalls();
 	/** Somebody in the same car has set a flag: the driver follows it. */
 	const FBCCrewView* FindGuide() const;
@@ -488,6 +519,37 @@ private:
 	TArray<FBCToast> Toasts;
 	TArray<FBCSubtitleLine> Subtitles;
 	TMap<FName, bool> Hiders;
+	/** Seconds since each of them has asked the last time. */
+	TMap<FName, float> HiderAge;
+	/** Lets go of a scene or a small game that has ended without giving the screen back. */
+	void DropOldHiders(float DeltaTime);
+
+	// BCUINow.cpp
+	/** What to do now and where, in one sentence. */
+	void SayNow();
+	/** Which keys stand at the side: those that count now and that the player has not used yet. */
+	void ListKeys();
+	void WatchKeys(float DeltaTime);
+	/** The instruments must be on the screen. If they are not, says so in the log and puts them there again. */
+	void WatchHud(float DeltaTime);
+	enum class EKeyList : uint8 { Unknown, All, Off };
+	EKeyList KeyList = EKeyList::Unknown;
+	struct FKeyUse
+	{
+		int32 Presses = 0;
+		float Held = 0.f;
+		bool bDown = false;
+	};
+	TMap<FName, FKeyUse> KeyUse;
+	float LastYaw = 0.f;
+	float Unpainted = 0.f;
+	float TitleGone = 0.f;
+	int32 HudRenewed = 0;
+	FString HudState;
+	mutable double PaintedAt = 0.0;
+	mutable double MapPaintedAt = 0.0;
+	mutable TArray<FString> PaintedWords;
+	mutable bool bWordsWanted = false;
 	float FadeTarget = 0.f;
 	float FadeRate = 1.f;
 

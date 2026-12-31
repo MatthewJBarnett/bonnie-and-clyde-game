@@ -113,6 +113,8 @@ protected:
 	/** A sheet of paper in the middle of a darkened world, made smaller where the screen has no room for it. Footer may be the null widget. */
 	TSharedRef<SWidget> Sheet(float Width, float Height, const FString& Title, const FString& Sub, const TSharedRef<SWidget>& Body, const TSharedRef<SWidget>& Footer, FName PaperName = TEXT("sheet")) const;
 	static TSharedRef<SScrollBox> Scroll();
+	/** The same, and after a rebuild it stands where the one of this name stood before. */
+	TSharedRef<SScrollBox> Scroll(FName Of);
 	/** Which button gets the focus when the page opens. */
 	void SetFirst(FName Key) { if (LastKey.IsNone()) { LastKey = Key; } }
 	void FocusLater(FName Key) { LastKey = Key; bFocusSoon = true; }
@@ -126,6 +128,7 @@ protected:
 private:
 	TSharedPtr<SWidget> FindFocus() const;
 
+	TMap<FName, TSharedPtr<SScrollBox>> Lists;
 	TMap<FName, TWeakPtr<SWidget>> Buttons;
 	TArray<FName> Order;
 	FName LastKey;

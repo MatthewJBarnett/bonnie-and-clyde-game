@@ -575,7 +575,7 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	const EBCCondition Condition = Me.GetCondition();
 	const UCharacterMovementComponent* Legs = Me.GetCharacterMovement();
 	const BCNPCActs::FStaged* Staged = BCNPCActs::FindStaged(Me.GetAct());
-	const bool bLies = (Staged && Staged->bSeat) || bToFloor && bWasAfraid && Doing == EBCAIBehavior::Cower;
+	const bool bLies = Me.IsFallen() || (Staged && Staged->bSeat) || bToFloor && bWasAfraid && Doing == EBCAIBehavior::Cower;
 	Motion.bOnFeet = !bLies && !Me.GetRide() && !Me.GetHeldBy() && !Legs->IsFalling() && (Condition == EBCCondition::Able || Condition == EBCCondition::Surrendered)
 		&& (Motion.Speed > 12.f || (Doing != EBCAIBehavior::Sit && Doing != EBCAIBehavior::Down));
 	if (Me.IsAiming())

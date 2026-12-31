@@ -255,7 +255,11 @@ private:
 	float GapFor = 0.f;
 	float GroundWait = 0.f;
 	float NoGroundFor = 0.f;
-	void TickPeople();
+	void TickPeople(float DeltaSeconds);
+	/** Out from under the car, no faster than somebody is pushed. */
+	void MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds) const;
+	FVector PeopleFrom = FVector::ZeroVector;
+	double NextPromote = 0.0;
 	void WatchForCrash(float DeltaSeconds);
 	void Crash(const FVector& DeltaVelocity);
 	float TakeBullet(const FBCDamageInfo& Info);
@@ -355,7 +359,6 @@ private:
 	int32 NextDent = 0;
 	float UpkeepTimer = 0.f;
 	float GroundTimer = 0.f;
-	float PeopleTimer = 0.f;
 	float CrashTimer = 0.f;
 	FVector CrashVelocity = FVector::ZeroVector;
 	bool bCrashValid = false;

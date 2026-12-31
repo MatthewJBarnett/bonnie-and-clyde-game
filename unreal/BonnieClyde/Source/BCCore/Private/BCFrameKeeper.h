@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 
 /**
- * Keeps every place near 60 with the first steps, and above 30 pictures a second with all of them, without giving up quality where there is room: Dallas costs far more than a country road, and the
+ * Keeps every place near 60 with the first steps, and above 40 pictures a second with all of them, without giving up quality where there is room: Dallas costs far more than a country road, and the
  * engine has no dynamic resolution on a Mac. While frames stay too slow, a few settings go down a step at a time, first the ones nobody sees;
  * they come back when there is time again. The player's level is not changed. bc.FrameKeeper 0 turns it off.
  */

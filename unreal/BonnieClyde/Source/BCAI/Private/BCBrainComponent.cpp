@@ -156,6 +156,24 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 		return;
 	}
 	TickRise(DeltaTime);
+	if (Person->IsFallen())
+	{
+		if (!bWasFallen)
+		{
+			bWasFallen = true;
+			Halt();
+			ClearFacing();
+			DodgeUntil = 0.f;
+			DiveAge = -1.f;
+			Person->ShowAct(NAME_None);
+		}
+		return;
+	}
+	bWasFallen = false;
+	if (TickDive(DeltaTime))
+	{
+		return;
+	}
 	ThinkTimer -= DeltaTime;
 	ThinkElapsed += DeltaTime;
 	if (ThinkTimer <= 0.f)
@@ -169,9 +187,10 @@ void UBCBrainComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	{
 		return;
 	}
-	const bool bDodges = Now() < DodgeUntil && !Person->GetRide() && !Person->GetHeldBy();
+	const bool bWaits = Now() < DodgeFrom;
+	const bool bDodges = Now() < DodgeUntil && !bWaits && !Person->GetRide() && !Person->GetHeldBy();
 	// Walking along with the crowd and jumping aside are steered in every frame. A calm person who does neither only has to think now and then.
-	SetComponentTickInterval(IsCalm() && !bDodges && RiseAge < 0.f && Effective() != EBCAIBehavior::Stroll ? 0.1f : 0.f);
+	SetComponentTickInterval(IsCalm() && !bDodges && !bWaits && RiseAge < 0.f && Effective() != EBCAIBehavior::Stroll ? 0.1f : 0.f);
 	if (bDodges)
 	{
 		SetSpeed(DodgeSpeed);
@@ -1345,7 +1364,7 @@ void UBCBrainComponent::TickRise(float DeltaTime)
 	// The same in _rise of assets-src/characters/clips.py: from the chair to the place where the feet are.
 	constexpr double RiseWay = 55.0;
 	UCharacterMovementComponent* Legs = Person->GetCharacterMovement();
-	const bool bCannot = !Person->IsAliveAndUp() || Person->GetRide() || Person->GetHeldBy();
+	const bool bCannot = !Person->IsAliveAndUp() || Person->IsFallen() || Person->GetRide() || Person->GetHeldBy();
 	if (bCannot || (bOnChair && Legs->MovementMode != MOVE_None))
 	{
 		// Shot, taken as a shield or put somewhere else: that has its own way.
@@ -1559,12 +1578,85 @@ void UBCBrainComponent::OrderQuiet(APawn* By)
 	CowerUntil = Now() + 45.f;
 }
 
+void UBCBrainComponent::SeeCar(const FVector& Aside, float Seconds, bool bSees)
+{
+	if (Now() < NextCar || !Person.IsValid() || Person->GetRide() || Person->GetHeldBy() || Person->IsFallen() || bOnChair || !Person->IsAliveAndUp())
+	{
+		return;
+	}
+	NextCar = Now() + 2.5f;
+	const float Slow = bSees ? FMath::FRandRange(0.18f, 0.5f) : FMath::FRandRange(0.45f, 0.95f);
+	if (FMath::FRand() < 0.12f + 0.12f * (1.f - Bravery))
+	{
+		// Rooted to the spot
+		Halt();
+		Person->ShowAct(TEXT("car_freeze"));
+		DiveAge = 10.f;
+		return;
+	}
+	DodgeDirection = Aside.GetSafeNormal2D();
+	// Nobody in a suit runs faster than this from a standing start.
+	DodgeSpeed = FMath::FRandRange(360.f, 520.f);
+	DodgeFrom = Now() + Slow;
+	DodgeUntil = DodgeFrom + 0.8f;
+	bDives = Seconds - Slow < 0.8f && FMath::FRand() < 0.65f;
+}
+
+bool UBCBrainComponent::TickDive(float DeltaTime)
+{
+	if (DiveAge >= 10.f)
+	{
+		// Has not moved: a second and a half of that.
+		DiveAge += DeltaTime;
+		if (DiveAge > 11.5f)
+		{
+			DiveAge = -1.f;
+			Person->ShowAct(NAME_None);
+			PanicUntil = Now() + 5.f;
+		}
+		return true;
+	}
+	if (DiveAge < 0.f)
+	{
+		if (!bDives || Now() < DodgeFrom || Now() > DodgeUntil)
+		{
+			return false;
+		}
+		bDives = false;
+		DodgeUntil = 0.f;
+		DiveAge = 0.f;
+		Halt();
+		ClearFacing();
+		Person->ShowAct(TEXT("car_dive"));
+	}
+	DiveAge += DeltaTime;
+	if (DiveAge < 0.62f)
+	{
+		SetSpeed(FMath::Max(DodgeSpeed, 420.f));
+		Person->AddMovementInput(DodgeDirection, 1.f);
+	}
+	else if (DiveAge > 3.1f)
+	{
+		DiveAge = -1.f;
+		Person->ShowAct(NAME_None);
+		PanicUntil = Now() + 6.f;
+		return false;
+	}
+	else if (DiveAge > 1.15f && Person->GetAct() != TEXT("car_up"))
+	{
+		Person->ShowAct(TEXT("car_up"));
+	}
+	return true;
+}
+
 void UBCBrainComponent::Dodge(const FVector& Direction, float Speed)
 {
 	if (Now() > DodgeUntil + 1.5f && Person.IsValid() && !Person->GetRide() && !Person->GetHeldBy())
 	{
 		DodgeDirection = Direction.GetSafeNormal2D();
 		DodgeSpeed = Speed;
+		DodgeFrom = 0.f;
+		bDives = false;
 		DodgeUntil = Now() + 0.65f;
 		Say(TEXT("nearmiss"), 0.6f);
 	}

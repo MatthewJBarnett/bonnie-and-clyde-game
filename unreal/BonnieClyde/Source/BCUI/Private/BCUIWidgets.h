@@ -41,13 +41,15 @@ class UBCHudWidget : public UCommonActivatableWidget
 public:
 	explicit UBCHudWidget(const FObjectInitializer& ObjectInitializer);
 
-	void SetOwnerSystem(UBCUISubsystem* InOwner) { Owner = InOwner; }
+	void SetOwnerSystem(UBCUISubsystem* InOwner);
 	virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override;
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 
 private:
+	void ShowInstruments();
+
 	UPROPERTY(Transient) TObjectPtr<UBCSlateHost> Host;
 	TWeakObjectPtr<UBCUISubsystem> Owner;
 };
@@ -87,6 +89,8 @@ class UBCRootLayout : public UCommonUserWidget
 public:
 	void Setup(UBCUISubsystem* InOwner);
 	UBCPageWidget* PushPage(EBCUIPage Page);
+	/** Takes the instruments away and puts them there again. */
+	void RenewHud();
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;

@@ -549,9 +549,10 @@ void UBCCombatComponent::Shoot(const FBCWeaponDef& Weapon, uint8 WeaponIndex, ui
 			GatherIgnored(Mine);
 			FHitResult Wall;
 			FVector End = Origin + Direction * FMath::Min(Weapon.Range, 20000.f);
-			if (World->TraceSolid(Origin, End, -1.0, Mine, Wall, End))
+			FVector Stop;
+			if (World->TraceSolid(Origin, End, -1.0, Mine, Wall, Stop))
 			{
-				End += Direction * 300.0;
+				End = Stop + Direction * 300.0;
 			}
 			const float Width = FMath::Clamp(static_cast<float>(FVector::Dist(Origin, End)) * FMath::Tan(FMath::DegreesToRadians(Spread)) * 0.5f, 15.f, 60.f);
 			for (int32 Count = 0; Count < 3; ++Count)

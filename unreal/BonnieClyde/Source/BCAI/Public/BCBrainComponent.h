@@ -94,7 +94,10 @@ public:
 	/** A friend shares where an enemy is. */
 	void HearOf(AActor* Attacker, const FVector& Where);
 	/** Out of the way of a car. Slowly, when it only creeps. */
-	void Dodge(const FVector& Direction, float Speed = 560.f);
+	/** Makes room for a car at walking pace. */
+	void Dodge(const FVector& Direction, float Speed);
+	/** A car comes at them and is here in Seconds. They need a moment to understand it, more when they look elsewhere; then they run, jump, or stand there. */
+	void SeeCar(const FVector& Aside, float Seconds, bool bSees);
 	void RecognisedOutlaw(APawn* Outlaw, float Fame, float Sympathy);
 	void OnTalkedTo(APawn* By);
 	bool TakeHostage(APawn* By);
@@ -248,6 +251,13 @@ private:
 	float AlertUntil = 0.f;
 	float TalkUntil = 0.f;
 	float DodgeUntil = 0.f;
+	float DodgeFrom = 0.f;
+	float NextCar = 0.f;
+	bool bDives = false;
+	bool bWasFallen = false;
+	/** Seconds since the jump; negative: none. */
+	float DiveAge = -1.f;
+	bool TickDive(float DeltaTime);
 	float CalmSince = 0.f;
 	float NextSmallLife = 0.f;
 	/** Shoulders at a wall for a while. */

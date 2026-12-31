@@ -28,7 +28,10 @@ private:
 	void PaintCar(FBCPainter& P, const FVector2f& Size) const;
 	void PaintLaw(FBCPainter& P, const FVector2f& Size) const;
 	void PaintCrew(FBCPainter& P, const FVector2f& Size) const;
-	void PaintTask(FBCPainter& P, const FVector2f& Size) const;
+	/** Returns where it ends. */
+	float PaintTask(FBCPainter& P, const FVector2f& Size) const;
+	/** The keys, below the task. */
+	void PaintKeys(FBCPainter& P, float Top) const;
 	void PaintPrompts(FBCPainter& P, const FVector2f& Size) const;
 	void PaintNews(FBCPainter& P, const FVector2f& Size) const;
 	void PaintCards(FBCPainter& P, const FVector2f& Size) const;

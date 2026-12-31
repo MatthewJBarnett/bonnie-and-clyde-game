@@ -225,11 +225,17 @@ void FBCPainter::Box(FVector2f Position, FVector2f Size, const FLinearColor& Col
 	Image(BCStyle::Solid(), Position, Size, Colour);
 }
 
+TArray<FString>* FBCPainter::Heard = nullptr;
+
 float FBCPainter::Text(const FString& Words, FVector2f Position, const FSlateFontInfo& Font, const FLinearColor& Colour, float Align, bool bShadow)
 {
 	if (Words.IsEmpty())
 	{
 		return 0.f;
+	}
+	if (Heard && Opacity > 0.3f)
+	{
+		Heard->Add(Words);
 	}
 	const FVector2f Size = BCStyle::Measure(Words, Font);
 	Position.X -= Size.X * Align;

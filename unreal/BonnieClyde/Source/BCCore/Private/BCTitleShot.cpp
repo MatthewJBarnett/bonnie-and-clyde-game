@@ -116,7 +116,7 @@ void UBCTitleShot::Tick(float DeltaTime)
 	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this);
 	APlayerController* Player = World->GetFirstPlayerController();
 	// Only alone and only on this computer: a town that friends walk about in keeps its own hour.
-	const bool bWant = Screen && Screen->IsInTitle() && Player && World->GetNetMode() == NM_Standalone && BCTitle::CVarShot.GetValueOnGameThread() != 0;
+	const bool bWant = Screen && Screen->IsInTitle() && !Screen->IsPreparing() && Player && World->GetNetMode() == NM_Standalone && BCTitle::CVarShot.GetValueOnGameThread() != 0;
 	if (!bWant)
 	{
 		if (bRunning)

@@ -2,6 +2,7 @@
 
 #include "BCCsv.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/PoseSnapshot.h"
 #include "BCAISettings.h"
 #include "BCAIWorldComponent.h"
 #include "BCBarks.h"
@@ -109,7 +110,7 @@ void ABCNPCCharacter::Setup(const FBCAISpawn& Spawn, int32 InCrowdPerson)
 		// A named resident with a face of their own, see residents() in bc/ai.py.
 		Identity.Look = Spawn.Id;
 	}
-	const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
+	const FBCPersonLook* Look = People ? People->FindDressedLook(Identity.Look) : nullptr;
 	bFemale = Look && Look->bFemale;
 	Identity.Name = Spawn.Name.IsEmpty() ? BCAI::MakeName(Identity.Seed, bFemale) : Spawn.Name;
 	Identity.Id = Spawn.Id;
@@ -127,6 +128,7 @@ void ABCNPCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Speech, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Ride, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, HeldBy, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Knock, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Identity, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCNPCCharacter, Taken, Params);
 }
@@ -294,7 +296,7 @@ FName ABCNPCCharacter::GetVoiceKind() const
 	if (Years <= 0.f)
 	{
 		const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
-		const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
+		const FBCPersonLook* Look = People ? People->FindDressedLook(Identity.Look) : nullptr;
 		Years = Look && Look->Dresses.Num() > 0 ? Look->Dresses[static_cast<uint32>(Identity.Seed) % static_cast<uint32>(Look->Dresses.Num())].Age : 0.f;
 		Years = Years > 0.f ? Years : BCAI::HashRange(static_cast<uint32>(Identity.Seed), 81, 25.f, 55.f);
 	}
@@ -537,7 +539,7 @@ void ABCNPCCharacter::ApplyLook()
 	}
 	bLookApplied = true;
 	const UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
-	const FBCPersonLook* Look = People ? People->FindLook(Identity.Look) : nullptr;
+	const FBCPersonLook* Look = People ? People->FindDressedLook(Identity.Look) : nullptr;
 	bFemale = Look && Look->bFemale;
 	// The same choice as the crowd makes, so that nobody changes clothes when they become real.
 	const float Height = BCAI::HashRange(static_cast<uint32>(Identity.Seed), 41, 0.95f, 1.05f);
@@ -614,7 +616,7 @@ void ABCNPCCharacter::OnConditionChanged(EBCCondition NewCondition, AActor* By)
 	{
 		StartRagdoll(By);
 	}
-	else if (NewCondition == EBCCondition::Able && bRagdoll)
+	else if (NewCondition == EBCCondition::Able && bRagdoll && !bThrown)
 	{
 		bRagdoll = false;
 		GetMesh()->SetSimulatePhysics(false);
@@ -711,13 +713,176 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 		GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
 		GetMesh()->SetAllUseCCD(true);
 		GetMesh()->SetSimulatePhysics(true);
-		GetMesh()->SetAllPhysicsLinearVelocity(Going * 0.85);
-		// On the chest alone: the legs stay behind and the body turns over.
-		GetMesh()->AddImpulse(Blow * 330.0, TEXT("chest"), true);
+		if (bThrown)
+		{
+			// A car takes the legs away: they go ahead, the shoulders come after.
+			GetMesh()->SetAllPhysicsLinearVelocity(ThrowSpeed);
+			GetMesh()->AddImpulse(ThrowSpeed * FVector(-0.3, -0.3, 0.0), TEXT("chest"), true);
+		}
+		else
+		{
+			GetMesh()->SetAllPhysicsLinearVelocity(Going * 0.85);
+			// On the chest alone: the legs stay behind and the body turns over.
+			GetMesh()->AddImpulse(Blow * 330.0, TEXT("chest"), true);
+		}
 	}
 	else
 	{
+		// Nobody stays upright because an asset is missing.
+		bFallsByClip = true;
 		StandIn->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -72.0), FRotator(90.0, 0.0, 0.0));
+		if (GetMesh()->GetSkeletalMeshAsset() && !FindClip(TEXT("death")))
+		{
+			GetMesh()->SetRelativeLocationAndRotation(FVector(-60.0, 0.0, -78.0), (FRotator(90.0, 0.0, 0.0).Quaternion() * GetBaseRotationOffset()).Rotator());
+		}
+	}
+}
+
+bool ABCNPCCharacter::IsFallen() const
+{
+	return bRagdoll || GetWorld()->GetTimeSeconds() < GetUpUntil;
+}
+
+void ABCNPCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
+{
+	if (!HasAuthority() || Ride.Vehicle || !GetCharacterMovement())
+	{
+		return;
+	}
+	SetHeldBy(nullptr);
+	const double Now = GetWorld()->GetTimeSeconds();
+	KnockUntil = Now + FMath::Clamp(Seconds, 0.8f, 10.f);
+	// A person of 70 kg; newton seconds to cm/s.
+	Knock.Speed = (ImpulseNs * (100.0 / 70.0)).GetClampedToMaxSize(1500.0);
+	Knock.bUp = false;
+	++Knock.Serial;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Knock, this);
+	OnRep_Knock();
+}
+
+void ABCNPCCharacter::OnRep_Knock()
+{
+	if (Knock.Serial == ShownKnock)
+	{
+		return;
+	}
+	ShownKnock = Knock.Serial;
+	if (Knock.bUp)
+	{
+		StandUp();
+		return;
+	}
+	GetUpUntil = 0.0;
+	ThrownAt = GetWorld()->GetTimeSeconds();
+	ThrowSpeed = Knock.Speed;
+	const EBCCondition Condition = GetCondition();
+	bThrown = Condition != EBCCondition::Dead && Condition != EBCCondition::KnockedOut;
+	if (bRagdoll)
+	{
+		if (GetMesh()->IsSimulatingPhysics())
+		{
+			GetMesh()->SetAllPhysicsLinearVelocity(ThrowSpeed);
+		}
+		return;
+	}
+	const bool bLives = bThrown;
+	bThrown = true;
+	StartRagdoll(nullptr);
+	bThrown = bLives;
+}
+
+void ABCNPCCharacter::TickThrown(float DeltaSeconds)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	USkeletalMeshComponent* Body = GetMesh();
+	const bool bFalls = Body->IsSimulatingPhysics();
+	if (bRagdoll && Now - ThrownAt < 8.0)
+	{
+		// Prompts, blood and the other machines look for the person where the body is.
+		const FVector Here = GetActorLocation();
+		FVector Goal = Here;
+		if (bFalls)
+		{
+			Goal = Body->GetBoneLocation(TEXT("hips"));
+		}
+		else
+		{
+			Goal += FVector(ThrowSpeed.X, ThrowSpeed.Y, 0.0) * DeltaSeconds;
+			ThrowSpeed *= FMath::Exp(-2.6f * DeltaSeconds);
+		}
+		FHitResult Floor;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCThrownFloor), false, this);
+		const bool bFloor = GetWorld()->LineTraceSingleByChannel(Floor, Goal + FVector(0.0, 0.0, 60.0), Goal - FVector(0.0, 0.0, 400.0), ECC_WorldStatic, Params) && !Floor.bStartPenetrating;
+		FHitResult Wall;
+		if (bFalls || !GetWorld()->LineTraceSingleByChannel(Wall, Here, Goal, ECC_WorldStatic, Params))
+		{
+			SetActorLocation(FVector(Goal.X, Goal.Y, bFloor ? Floor.ImpactPoint.Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : Here.Z), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
+	if (!bThrown)
+	{
+		return;
+	}
+	const EBCCondition Condition = GetCondition();
+	if (Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut || Condition == EBCCondition::Down)
+	{
+		// They stay where they are.
+		bThrown = false;
+		return;
+	}
+	if (Now < KnockUntil || (bFalls && Now < KnockUntil + 3.0 && Body->GetPhysicsLinearVelocity(TEXT("hips")).SizeSquared() > FMath::Square(80.0)))
+	{
+		return;
+	}
+	Knock.bUp = true;
+	Knock.At = GetActorLocation();
+	Knock.Yaw = static_cast<float>(GetActorRotation().Yaw);
+	Knock.bOnBack = true;
+	if (bFalls)
+	{
+		const FVector Up = Body->GetBoneLocation(TEXT("neck")) - Body->GetBoneLocation(TEXT("hips"));
+		const FVector Across = Body->GetBoneLocation(TEXT("upper_arm_r")) - Body->GetBoneLocation(TEXT("upper_arm_l"));
+		Knock.bOnBack = FVector::CrossProduct(Across, Up).Z > 0.0;
+		// The clips begin with the head ahead on the belly and behind on the back.
+		Knock.Yaw = static_cast<float>((Knock.bOnBack ? -Up : Up).GetSafeNormal2D().Rotation().Yaw);
+	}
+	++Knock.Serial;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Knock, this);
+	OnRep_Knock();
+}
+
+void ABCNPCCharacter::StandUp()
+{
+	if (!bRagdoll || GetCondition() == EBCCondition::Dead)
+	{
+		return;
+	}
+	USkeletalMeshComponent* Body = GetMesh();
+	FPoseSnapshot Lay;
+	const bool bFell = Body->IsSimulatingPhysics();
+	FTransform Hips = FTransform::Identity;
+	if (bFell)
+	{
+		Body->SnapshotPose(Lay);
+		Hips = Body->GetSocketTransform(TEXT("hips"), RTS_World);
+	}
+	bRagdoll = bThrown = bFallsByClip = false;
+	Body->SetSimulatePhysics(false);
+	Body->SetCollisionProfileName(BCCollision::CharacterMesh);
+	SetActorLocationAndRotation(Knock.At, FRotator(0.0, Knock.Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
+	Body->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::KeepWorldTransform);
+	Body->SetRelativeLocationAndRotation(GetBaseTranslationOffset(), GetBaseRotationOffset());
+	StandIn->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	GetCapsuleComponent()->SetCollisionProfileName(BCCollision::CharacterCapsule);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(BCCollision::Interaction, ECR_Block);
+	GetUpClip = Knock.bOnBack ? TEXT("get_up_back") : TEXT("get_up_front");
+	GetUpUntil = GetWorld()->GetTimeSeconds() + (FindClip(GetUpClip) ? (Knock.bOnBack ? 2.1 : 1.9) : 0.3);
+	UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(Body->GetAnimInstance());
+	if (Anim && bFell && Lay.bIsValid && Lay.LocalTransforms.Num() > 0)
+	{
+		// The hips are the first bone: where they lay in the world, seen from the body's new place.
+		Lay.LocalTransforms[0] = Hips.GetRelativeTransform(Body->GetComponentTransform());
+		Anim->StartFrom(Lay.LocalTransforms, 0.45f);
 	}
 }
 
@@ -805,6 +970,18 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 			if (!bRagdoll && !Ride.Vehicle && !HeldBy && GetCharacterMovement()->MovementMode == MOVE_None)
 			{
 				GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+			}
+		}
+		if (GetWorld()->GetTimeSeconds() - ThrownAt < 20.0)
+		{
+			TickThrown(DeltaSeconds);
+			if (GetUpUntil > 0.0 && GetWorld()->GetTimeSeconds() >= GetUpUntil)
+			{
+				GetUpUntil = 0.0;
+				if (!bRagdoll && !Ride.Vehicle && GetCharacterMovement()->MovementMode == MOVE_None)
+				{
+					GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+				}
 			}
 		}
 		UpdateMoveRate();
@@ -903,7 +1080,7 @@ UAnimSequence* ABCNPCCharacter::ChooseGait(float Speed, float Direction, float& 
 void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 {
 	UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(GetMesh()->GetAnimInstance());
-	if (!Anim || bRagdoll || !Life.IsValid())
+	if (!Anim || (bRagdoll && !bFallsByClip) || !Life.IsValid())
 	{
 		return;
 	}
@@ -1050,6 +1227,29 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 				}
 			}
 		}
+	}
+	const BCNPCActs::FStaged* Whole = BCNPCActs::FindStaged(GetAct());
+	if (bFallsByClip)
+	{
+		Base = TEXT("death");
+		Rate = 1.f;
+		Blend = 0.08f;
+		bLoop = bLegs = false;
+	}
+	else if (GetWorld()->GetTimeSeconds() < GetUpUntil)
+	{
+		Base = GetUpClip;
+		Rate = 1.f;
+		Blend = 0.02f;
+		bLoop = bLegs = false;
+	}
+	else if (Whole && Whole->bSeat && Speed > 12.f && FindClip(Whole->Clip))
+	{
+		// Out of the way of a car: the body flies while the person moves.
+		Base = Whole->Clip;
+		Rate = 1.f;
+		Blend = 0.1f;
+		bLoop = bLegs = false;
 	}
 	UAnimSequence* Clip = FindClip(Base);
 	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);

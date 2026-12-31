@@ -305,4 +305,7 @@ private:
 	bool bReady = false;
 	FBCLoopVoice Heart;
 	FBCLoopVoice Water;
+
+	/** When a train was last heard whistling, in seconds of the computer. */
+	double FarWhistle = -1000.0;
 };

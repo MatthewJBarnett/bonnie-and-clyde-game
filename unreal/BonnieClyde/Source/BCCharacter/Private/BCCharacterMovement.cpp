@@ -246,12 +246,12 @@ UBCCharacterMovement::UBCCharacterMovement()
 	SetNetworkMoveDataContainer(MoveData);
 	SetMoveResponseDataContainer(MoveResponse);
 
-	// A grown man in leather shoes: slow to start, slow to stop, no turning on the spot at speed.
-	MaxAcceleration = 1100.f;
-	BrakingDecelerationWalking = 900.f;
-	GroundFriction = 5.f;
+	// A grown man in leather shoes, but the hand must feel him answer: at a run after 0.23 s and still again after 0.22. It was 0.39 and 0.35, which felt like a delay.
+	MaxAcceleration = 1900.f;
+	BrakingDecelerationWalking = 1400.f;
+	GroundFriction = 8.f;
 	bUseSeparateBrakingFriction = true;
-	BrakingFriction = 1.2f;
+	BrakingFriction = 2.f;
 	BrakingFrictionFactor = 1.f;
 	GravityScale = 1.25f;
 	JumpZVelocity = 430.f;

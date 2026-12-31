@@ -17,6 +17,10 @@ UCLASS()
 class BCCORE_API UBCGameInstance : public UGameInstance
 {
 	GENERATED_BODY()
+
+public:
+	/** Two games on one computer are both slow and write into the same folder: the second one says so and ends. Not for tests, guests and scripts; -BCSecond allows it. */
+	virtual void Init() override;
 };
 
 /** The game clock at one moment of server time. Everyone works out the present from it, so it is only sent when somebody changes it. */

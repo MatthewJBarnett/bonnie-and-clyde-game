@@ -1333,7 +1333,14 @@ void UBCAudioSubsystem::OnVehicle(const FBCEvent& Event)
 	}
 	else if (Tag == TEXT("BC.Event.Train.Whistle"))
 	{
-		Emit(TEXT("train_whistle"), At);
+		// Close by it is a warning. From far away it is only mood: soft, seldom, and never from the other side of the county.
+		const float Metres = GetMetres(At);
+		const double Now = FPlatformTime::Seconds();
+		if (Metres < 150.f || (Metres < 900.f && Now > FarWhistle + 120.0))
+		{
+			FarWhistle = Now;
+			Emit(TEXT("train_whistle"), At, Metres < 150.f ? 0.6f : 0.3f);
+		}
 	}
 }
 

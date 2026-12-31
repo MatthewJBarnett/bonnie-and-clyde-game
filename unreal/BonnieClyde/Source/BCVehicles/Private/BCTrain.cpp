@@ -20,6 +20,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -579,6 +580,33 @@ void ABCTrain::SetMotion(float Goal, float Accel)
 	ForceNetUpdate();
 }
 
+bool ABCTrain::IsSomebodyAhead(float Speed) const
+{
+	const int32 Last = GetNumCars() - 1;
+	if (Last < 0)
+	{
+		return false;
+	}
+	// Backwards the last car goes first.
+	const FTransform Front = GetCarTransform(Speed >= 0.f ? 0 : Last);
+	const FVector Forward = Front.GetUnitAxis(EAxis::X) * (Speed >= 0.f ? 1.0 : -1.0);
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APawn* Pawn = It->IsValid() ? It->Get()->GetPawn() : nullptr;
+		if (!Pawn || FindCarOf(Pawn) >= 0)
+		{
+			continue;
+		}
+		const FVector Way = Pawn->GetActorLocation() - Front.GetLocation();
+		const double Ahead = FVector::DotProduct(Way, Forward);
+		if (Ahead > 0.0 && Ahead < 20000.0 && (Way - Forward * Ahead).Size2D() < 1200.0)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void ABCTrain::SetWhistle(bool bOn)
 {
 	if (!HasAuthority() || bOn == ((Motion.Bits & 1) != 0))
@@ -719,10 +747,9 @@ void ABCTrain::TickDuty(float DeltaSeconds)
 			NextStation = NextStation < 0 ? 1 : Line->Stations.Num() - 2;
 			SetMotion(Heading * UBCVehicleSettings::Get().TrainSpeed, SteamAccel);
 		}
-		// A long warning before every road, once.
-		if (FMath::Abs(Speed) > 400.f && (Motion.Bits & 1) == 0 && Now > WhistleUntil + 25.0)
+		// Only when somebody is on the track ahead. It used to blow every 27 seconds all the way, and the first person who played heard nothing else.
+		if (FMath::Abs(Speed) > 400.f && (Motion.Bits & 1) == 0 && Now > WhistleUntil + 20.0 && IsSomebodyAhead(Speed))
 		{
-			WhistleUntil = Now;
 			SetWhistle(true);
 		}
 		break;

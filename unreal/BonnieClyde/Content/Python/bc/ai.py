@@ -58,6 +58,7 @@ CLIPS = {
     **{move: [move] for move in ('say_open', 'say_left', 'say_both', 'say_down', 'say_near', 'say_away', 'refuse', 'point')},
     # Fear: BCNPCLife.cpp, ChooseFear
     **{act: [act] for act in ('fear_low', 'fear_head', 'fear_start', 'fear_down', 'fear_floor', 'fear_shock', 'fear_hide', 'held',
+                               'dive_aside', 'get_up_front', 'get_up_back',
                                'fear_counter', 'sit_up', 'sit_rise', 'sit_drop', 'sit_fear', 'counter_alarm', 'counter_drawer', 'counter_notes', 'counter_bag')},
     # Wagons and horses
     **{act: [act] for act in ('wagon_drive', 'wagon_sit', 'wagon_go', 'wagon_stop', 'hold_horse', 'pet_horse', 'hitch_horse')},

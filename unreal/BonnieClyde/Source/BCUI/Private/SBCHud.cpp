@@ -139,6 +139,12 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	const FBCHudData& Hud = UI->GetHud();
 	const FVector2f Size = V2(AllottedGeometry.GetLocalSize());
 	FBCPainter P(AllottedGeometry, OutDrawElements, LayerId);
+	UI->NotePainted();
+	FBCPainter::Heard = UI->GetWordSink();
+	if (FBCPainter::Heard)
+	{
+		FBCPainter::Heard->Reset();
+	}
 
 	if (Hud.bPlaying && !Hud.bHidden && Hud.Letterbox < 0.5f)
 	{
@@ -153,7 +159,7 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		PaintCar(P, Size);
 		PaintLaw(P, Size);
 		PaintCrew(P, Size);
-		PaintTask(P, Size);
+		PaintKeys(P, PaintTask(P, Size) + 24.f);
 		PaintPrompts(P, Size);
 		PaintNews(P, Size);
 	}
@@ -186,6 +192,7 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	}
 	PaintSubtitles(P, Size);
 	PaintConnection(P, Size);
+	FBCPainter::Heard = nullptr;
 	return P.Layer;
 }
 
@@ -346,6 +353,7 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	// Two lines, the whole of them well above the lower edge of the screen
 	P.Text(Hud.Street, Foot + FVector2f(0.f, 20.f), Font(EFace::Bold, 14.f), Cream, 0.f, true);
 	P.Text(Hud.ClockText, Foot + FVector2f(0.f, 20.f + Measure(TEXT("Ag"), Font(EFace::Bold, 14.f)).Y), Font(EFace::Bold, 13.f), Cream, 0.f, true);
+	P.Text(FString::Printf(TEXT("[%s] keys"), *Owner->GetKeyLabel(BCInput::Help)), Foot + FVector2f(0.f, 20.f + 2.f * Measure(TEXT("Ag"), Font(EFace::Bold, 14.f)).Y), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 	if (Hud.Bags > 0)
 	{
 		P.Image(Brush(TEXT("i_loot")), FVector2f(318.f, Foot.Y - 10.f), FVector2f(24.f, 24.f), Cream);
@@ -406,6 +414,10 @@ void SBCInstruments::PaintWeapon(FBCPainter& P, const FVector2f& Size) const
 	{
 		P.Image(Brush(Picture), Right + FVector2f(-181.f, -69.f), FVector2f(184.f, 69.f), FLinearColor(0.f, 0.f, 0.f, 0.6f));
 		P.Image(Brush(Picture), Right + FVector2f(-184.f, -72.f), FVector2f(184.f, 69.f), Cream);
+	}
+	else
+	{
+		P.Text(BCWeapons::Name(Hud.Weapon), Right + FVector2f(0.f, -28.f), Font(EFace::Bold, 14.f), Cream, 1.f, true);
 	}
 	if (BCWeapons::HasRounds(Hud.Weapon))
 	{
@@ -556,16 +568,23 @@ void SBCInstruments::PaintCrew(FBCPainter& P, const FVector2f& Size) const
 
 // ---------------------------------------------------------------- task and prompts
 
-void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
+float SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	if (!Hud.bObjective)
-	{
-		return;
-	}
-	const FBCUIObjective& Task = Hud.Objective;
 	const FVector2f At(40.f, 32.f);
 	const float Width = 460.f;
+	if (!Hud.bObjective)
+	{
+		if (Hud.Now.IsEmpty())
+		{
+			return At.Y;
+		}
+		Plate(P, At, FVector2f(Width, 66.f));
+		P.Text(TEXT("NOW"), At, Font(EFace::Head, 15.f), FLinearColor(0.88f, 0.66f, 0.30f), 0.f, true);
+		const float First = At.Y + 25.f * GetTextScale();
+		return First + P.Paragraph(Hud.Now, FVector2f(At.X, First), Width, Font(EFace::Bold, 15.f), Cream, 0.f, true);
+	}
+	const FBCUIObjective& Task = Hud.Objective;
 	Plate(P, At, FVector2f(Width, 90.f));
 	float Y = At.Y;
 	if (Hud.ObjectiveShown > 0.f && !Task.Title.IsEmpty())
@@ -579,6 +598,10 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 		Line += FString::Printf(TEXT("  %d of %d"), Task.Count, Task.Needed);
 	}
 	Y += P.Paragraph(Line, FVector2f(At.X, Y), Width, Font(EFace::Bold, 15.f), Cream, 0.f, true);
+	if (!Hud.Way.IsEmpty())
+	{
+		Y += P.Paragraph(Hud.Way, FVector2f(At.X, Y), Width, Font(EFace::Bold, 13.f), FLinearColor(0.88f, 0.66f, 0.30f), 0.f, true);
+	}
 	for (const FString& Extra : Task.Extra)
 	{
 		Y += P.Paragraph(TEXT("\u2013 ") + Owner->FillKeys(Extra), FVector2f(At.X + 4.f, Y + 2.f), Width, Font(EFace::Bold, 13.f), Cream, 0.f, true);
@@ -592,8 +615,33 @@ void SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 	{
 		P.Text(Task.MeterLabel, FVector2f(At.X, Y + 6.f), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 		P.Bar(FVector2f(At.X, Y + 28.f), FVector2f(220.f, 6.f), Task.Meter, Task.bMeterIsDanger ? FLinearColor(0.80f, 0.12f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
+		Y += 40.f;
 	}
 	P.Opacity = 1.f;
+	return Y;
+}
+
+void SBCInstruments::PaintKeys(FBCPainter& P, float Top) const
+{
+	const FBCHudData& Hud = Owner->GetHud();
+	if (Hud.KeyLines.IsEmpty() || Hud.bWheel || Hud.Condition != EBCCondition::Able)
+	{
+		return;
+	}
+	const float Row = 29.f;
+	const FVector2f At(40.f, Top);
+	Plate(P, At, FVector2f(320.f, Row * Hud.KeyLines.Num()));
+	for (int32 Index = 0; Index < Hud.KeyLines.Num(); ++Index)
+	{
+		const FBCKeyLine& Line = Hud.KeyLines[Index];
+		const float Y = At.Y + Row * Index;
+		float X = At.X;
+		for (const FString& Label : Line.Keys)
+		{
+			X += P.Key(Label, FVector2f(X, Y), 24.f) + 3.f;
+		}
+		P.Text(Line.What, FVector2f(FMath::Max(X + 8.f, At.X + 128.f), Y + 3.f), Font(EFace::Bold, 14.f), Cream, 0.f, true);
+	}
 }
 
 void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
@@ -858,7 +906,7 @@ void SBCInstruments::PaintStill(FBCPainter& P, const FVector2f& Size, const FBCS
 	const float High = (Wrap(Still.Caption, Width, Letters).Num() + Wrap(Owner->FillKeys(Still.Help), Width, Letters).Num()) * Measure(TEXT("Ag"), Letters).Y + 78.f;
 	const FVector2f At(Still.bRight ? Size.X - Width - 80.f : 80.f, Still.bTop ? 70.f : Size.Y - High - 60.f);
 	P.Image(Brush(TEXT("newsprint")), At - FVector2f(24.f, 18.f), FVector2f(Width + 48.f, High + 18.f), FLinearColor(1.f, 0.97f, 0.90f, 0.96f));
-	P.Text(TEXT("Loading..."), At, Font(EFace::Head, 22.f), Red);
+	P.Text(Owner->GetCurtainText(), At, Font(EFace::Head, 22.f), Red);
 	float Y = At.Y + 40.f;
 	Y += P.Paragraph(Still.Caption, FVector2f(At.X, Y), Width, Letters, Ink) + 12.f;
 	P.Paragraph(Owner->FillKeys(Still.Help), FVector2f(At.X, Y), Width, Font(EFace::Text, 17.f), Ink);

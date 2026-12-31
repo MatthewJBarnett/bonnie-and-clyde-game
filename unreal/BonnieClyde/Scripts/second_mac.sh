@@ -107,14 +107,14 @@ fi
 # In the full editor and not as a commandlet: the step for people and traffic needs it. A crash costs one start; finished pieces are kept.
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"; DONE=Saved/BCImport/second_mac_done
 # What the assets were made from: the steps and the art. After a `git pull` with something new they are made again; what did not change is kept.
-FROM="$(git rev-parse HEAD:./Content/Python HEAD:./Content/Data 2>/dev/null | tr '\n' ' ')$(cat SourceArt/.fetched-* 2>/dev/null | cksum)"
+FROM="$(bash Scripts/complete.sh from)"
 # The log says when each step ran, which build_inputs.py asks for on a Mac without a list of its own. Unreal begins a new one.
 [ -f Saved/BCImport/steps.json ] || [ ! -f Saved/Logs/bc_assets.log ] || cp -p Saved/Logs/bc_assets.log "Saved/Logs/bc_assets-before-$(date +%s).log"
 WHOLE=1
 if [ "$(cat "$DONE" 2>/dev/null)" != "$FROM" ] || [ "${ASSETS:-}" = again ]; then
 	WHOLE=0
 	for try in 1 2 3; do
-		say "Making the assets, start $try. The Unreal editor opens by itself and closes again; please leave its window alone. Every minute a line here says how far it is. What Grapevine needs comes first: double-click Play Grapevine.command whenever you like, it starts the game as soon as it can"
+		say "Making the assets, start $try. The Unreal editor opens by itself and closes again; please leave its window alone. Every minute a line here says how far it is. The game can be played when everything is there"
 		mkdir -p Saved/BCImport; rm -f Saved/BCImport/result.txt
 		BC_AGAIN="$([ "${ASSETS:-}" = again ] && [ "$try" = 1 ] && echo 1)" BC_STEPS="" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/bc_assets.log" -ExecCmds="py build_steps.py"
 		if [ -f Saved/BCImport/result.txt ]; then WHOLE=1; cat Saved/BCImport/result.txt; grep -q "^failed: none" Saved/BCImport/result.txt && echo "$FROM" > "$DONE"; break; fi

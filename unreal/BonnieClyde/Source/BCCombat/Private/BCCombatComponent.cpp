@@ -1692,6 +1692,14 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 			SetAction(EBCCombatAction::HitReact, 0.35f, FBCHitCode::Make(Info.Part, Info.Direction, *GetOwner()), true);
 		}
 	}
+	if (Info.Kind == EBCDamageKind::Pellet && Info.Distance < 700.f && Amount > 35.f && !bFinishes && !bPlayer && !GetVehicle())
+	{
+		if (IBCAIPerson* Struck = Cast<IBCAIPerson>(GetOwner()))
+		{
+			// A load of buckshot from a few steps away throws a man over.
+			Struck->KnockDown(Info.Direction * 260.0, 2.5f);
+		}
+	}
 	if (Info.Kind == EBCDamageKind::Explosion && Info.Distance < 320.f && Condition != EBCCondition::Dead)
 	{
 		if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(GetOwner()))
@@ -1919,6 +1927,27 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FB
 	Shown = Wanted;
 	const FBCWeaponDef& Weapon = FBCWeapons::Get(Wanted);
 	const TObjectPtr<UStaticMesh>* Mesh = Wanted != 0 && Visuals ? Visuals->WeaponMeshes.Find(Weapon.Id) : nullptr;
+	FName Drawn = Weapon.Id;
+	if (Wanted != 0 && Visuals && (!Mesh || !*Mesh))
+	{
+		// Rather another gun of its length than a box in somebody's hand.
+		for (const TPair<FName, TObjectPtr<UStaticMesh>>& Pair : Visuals->WeaponMeshes)
+		{
+			const int32 Index = FBCWeapons::Find(Pair.Key);
+			if (!Pair.Value || Index <= 0 || Index == FBCWeapons::Fists)
+			{
+				continue;
+			}
+			const FBCWeaponDef& Other = FBCWeapons::Get(static_cast<uint8>(Index));
+			if (Other.bLong == Weapon.bLong && Other.IsThrown() == Weapon.IsThrown())
+			{
+				UE_LOG(LogBC, Error, TEXT("Combat: %s has no model, %s is shown. Run build_all.py: import_art, combat"), *Weapon.Id.ToString(), *Pair.Key.ToString());
+				Mesh = &Pair.Value;
+				Drawn = Pair.Key;
+				break;
+			}
+		}
+	}
 	const bool bBox = bHand && Wanted != 0 && (!Mesh || !*Mesh);
 	if (bHand)
 	{
@@ -1934,7 +1963,7 @@ void UBCCombatComponent::UpdateModel(TObjectPtr<UStaticMeshComponent>& Model, FB
 	}
 	Model->SetStaticMesh(bBox ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")) : Mesh ? Mesh->Get() : nullptr);
 	Model->SetRelativeScale3D(!bBox ? FVector::OneVector : Weapon.IsThrown() ? FVector(0.08, 0.08, 0.2) : Weapon.bLong ? FVector(0.95, 0.04, 0.09) : FVector(0.24, 0.03, 0.09));
-	Pieces.Show(Mesh && !bBox ? Model.Get() : nullptr, Visuals, Weapon.Id);
+	Pieces.Show(Mesh && !bBox ? Model.Get() : nullptr, Visuals, Drawn);
 	Model->SetVisibility(Mesh != nullptr || bBox, true);
 	if (bHand)
 	{

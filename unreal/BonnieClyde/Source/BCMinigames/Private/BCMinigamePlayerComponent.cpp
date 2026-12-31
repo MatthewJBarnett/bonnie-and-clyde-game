@@ -508,6 +508,14 @@ void UBCMinigamePlayerComponent::UpdateControls()
 		Held = Wanted;
 		bHeldControls = bPlaying;
 	}
+	else if (bPlaying && Wanted != EBCMinigameHold::Free)
+	{
+		if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(Controller))
+		{
+			// Every frame, see UBCUIServiceBase::SetHudHidden.
+			UI->SetHudHidden(InputSource, true);
+		}
+	}
 	if (IBCPlayerInterface* Holder = Held == EBCMinigameHold::Full ? Cast<IBCPlayerInterface>(Controller) : nullptr)
 	{
 		// Said again in every frame: what is not said again is let go by the controller.

@@ -213,6 +213,20 @@ bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 			Output.Pose[Index].SetTranslation(Output.Pose[Index].GetTranslation() * (Rest.Z / ClipHips));
 		}
 	}
+	if (Frame.From.IsValid() && Frame.FromWeight > 0.01f)
+	{
+		const float Share = FMath::SmoothStep(0.f, 1.f, Frame.FromWeight);
+		for (const FCompactPoseBoneIndex Index : Output.Pose.ForEachBoneIndex())
+		{
+			const int32 InMesh = Bones.MakeMeshPoseIndex(Index).GetInt();
+			if (Frame.From->IsValidIndex(InMesh))
+			{
+				FTransform Mixed;
+				Mixed.Blend(Output.Pose[Index], (*Frame.From)[InMesh], Share);
+				Output.Pose[Index] = Mixed;
+			}
+		}
+	}
 	if (Frame.bShape)
 	{
 		Shape(Output.Pose);
@@ -492,6 +506,13 @@ void UBCNPCAnimInstance::SetUpper(UAnimSequence* Clip, bool bLoop)
 	bUpperLoops = bLoop;
 }
 
+void UBCNPCAnimInstance::StartFrom(const TArray<FTransform>& Pose, float Seconds)
+{
+	Frame.From = MakeShared<const TArray<FTransform>, ESPMode::ThreadSafe>(Pose);
+	Frame.FromWeight = 1.f;
+	FromSeconds = FMath::Max(0.05f, Seconds);
+}
+
 void UBCNPCAnimInstance::Startle(float Strength)
 {
 	if (Strength > Frame.Flinch * 0.8f)
@@ -596,6 +617,11 @@ void UBCNPCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Frame.UpperTime = Advance(UpperClip, Frame.UpperTime, DeltaSeconds, bUpperLoops);
 	Frame.Blend = FMath::Min(1.f, Frame.Blend + DeltaSeconds / BlendSeconds);
 	Frame.UpperWeight = FMath::FInterpConstantTo(Frame.UpperWeight, bWantsUpper ? 1.f : 0.f, DeltaSeconds, 5.f);
+	Frame.FromWeight = FMath::Max(0.f, Frame.FromWeight - DeltaSeconds / FromSeconds);
+	if (Frame.FromWeight <= 0.f)
+	{
+		Frame.From.Reset();
+	}
 	Frame.Base = BaseClip;
 	Frame.Previous = PreviousClip;
 	Frame.Upper = UpperClip;

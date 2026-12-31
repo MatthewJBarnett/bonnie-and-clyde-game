@@ -66,6 +66,22 @@ struct FBCNPCRide
 	UPROPERTY() int8 Seat = -1;
 };
 
+/** Thrown over, and up again: one message for each. */
+USTRUCT()
+struct FBCNPCKnock
+{
+	GENERATED_BODY()
+
+	UPROPERTY() uint8 Serial = 0;
+	UPROPERTY() bool bUp = false;
+	/** Up: from the back, not from the belly. */
+	UPROPERTY() bool bOnBack = false;
+	/** cm/s. */
+	UPROPERTY() FVector_NetQuantize10 Speed;
+	UPROPERTY() FVector_NetQuantize10 At;
+	UPROPERTY() float Yaw = 0.f;
+};
+
 /**
  * Any person who is not a player: passer-by, clerk, guard, gunman, gang member. Moves with ordinary character movement on the server and is smoothed
  * elsewhere. Health, weapons and wounds belong to the component that BCCombat adds to every character; thinking to UBCBrainComponent on the server.
@@ -134,6 +150,9 @@ public:
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
+	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) override;
+	/** Any machine. In the air, on the ground or getting up again. */
+	bool IsFallen() const;
 	virtual void ShowAct(FName InAct) override;
 	FName GetAct() const { return Act.bScene ? FName() : Act.Name; }
 	/** Any machine: a mission, a robbery or a table of cards tells them what to do. */
@@ -190,6 +209,8 @@ protected:
 	/** 1 robbed, 2 looted, 4 given a dollar. */
 	UPROPERTY(Replicated) uint8 Taken = 0;
 	UPROPERTY(ReplicatedUsing = OnRep_HeldBy) TObjectPtr<APawn> HeldBy;
+	UPROPERTY(ReplicatedUsing = OnRep_Knock) FBCNPCKnock Knock;
+	UFUNCTION() void OnRep_Knock();
 
 private:
 	void ApplyLook();
@@ -205,6 +226,18 @@ private:
 	/** The clip for this way of going, with the ground speed it was made for and how far its way lies from the front. */
 	UAnimSequence* ChooseGait(float Speed, float Direction, float& OutSpeed, float& OutTurned) const;
 	void StartRagdoll(const AActor* By);
+	/** Server: the place of the person follows the body, and after a while they get up. */
+	void TickThrown(float DeltaSeconds);
+	void StandUp();
+	bool bThrown = false;
+	/** Without a physics asset the clip of dying does it, and without that the whole body tips over. */
+	bool bFallsByClip = false;
+	FVector ThrowSpeed = FVector::ZeroVector;
+	double ThrownAt = -100.0;
+	double KnockUntil = 0.0;
+	double GetUpUntil = 0.0;
+	FName GetUpClip;
+	uint8 ShownKnock = 0;
 	/** A body that lies must not lie in the floor. */
 	void LiftOutOfGround();
 	/** Server: set down in a room or on a bridge that is not there yet, they stay where they are until it is. */

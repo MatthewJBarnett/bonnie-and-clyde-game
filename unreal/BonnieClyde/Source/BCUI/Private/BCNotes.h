@@ -15,7 +15,7 @@ struct FBCEvent;
 class FBCNotesLog : public FOutputDevice
 {
 public:
-	static constexpr int32 Most = 40;
+	static constexpr int32 Most = 200;
 
 	virtual void Serialize(const TCHAR* Text, ELogVerbosity::Type Verbosity, const FName& Category) override;
 	virtual bool CanBeUsedOnAnyThread() const override { return true; }
@@ -42,6 +42,8 @@ public:
 
 	/** Every frame, last of all: it may change what the screen is about to draw. */
 	void Tick(float DeltaTime);
+	/** F9: the last minute as one small text on the desktop, without a word asked. */
+	void Report();
 	/** Takes the picture, then opens the page. */
 	void Begin();
 	/** The page is about the last time, when the game ended by itself. */
@@ -59,6 +61,15 @@ private:
 		FString What;
 		int32 Times = 1;
 	};
+
+	/** A frame that everybody feels, and what the program was making in it. */
+	struct FLong
+	{
+		double Time = 0.0;
+		float Ms = 0.f;
+		FString Why;
+	};
+	void NoteLong(double Now, float Seconds);
 
 	void Watch(UWorld* World);
 	void OnGameEvent(const FBCEvent& Event);
@@ -96,6 +107,9 @@ private:
 
 	TArray<FMoment> Moments;
 	TArray<float> FrameTimes;
+	TArray<FLong> Long;
+	double LastGarbage = 0.0;
+	FDelegateHandle GarbageHandle;
 	int32 NextFrame = 0;
 	mutable TArray<FString> People;
 

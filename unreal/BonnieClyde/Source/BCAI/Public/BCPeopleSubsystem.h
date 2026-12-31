@@ -52,6 +52,8 @@ public:
 	/** Never null: a plain list of looks stands in until the asset has been built. */
 	UBCPopulationAsset* GetPopulation() const;
 	const FBCPersonLook* FindLook(FName Id) const;
+	/** The same, but somebody who has a body: another look of the same sex when this one has none. */
+	const FBCPersonLook* FindDressedLook(FName Id) const;
 	/** Any machine. Puts the clothes chosen by Seed on Leader and on components that follow it. False when there is no body for this look. */
 	/** On this machine: under a low roof. The hat is a slot of the mesh whose name begins with felt_hat. */
 	void TakeHat(USkeletalMeshComponent& Mesh, bool bOff) const;

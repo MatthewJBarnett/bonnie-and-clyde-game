@@ -657,15 +657,28 @@ void UBCPerceptionSubsystem::UpdateCars()
 		const FVector Way = Player.Velocity.GetSafeNormal2D();
 		const FVector Side(-Way.Y, Way.X, 0.0);
 		TArray<ABCNPCCharacter*> Near;
-		People->FindNear(Player.Position + Way * Speed * 0.6, static_cast<float>(Speed * 0.6 + 300.0), Near);
+		// How far ahead anybody pays attention to a car. At fifty miles an hour that is one second, and for most of them too late.
+		const double Reach = bCreeps ? 420.0 : FMath::Min(Speed * 1.6 + 250.0, 2700.0);
+		People->FindNear(Player.Position + Way * Reach * 0.5, static_cast<float>(Reach * 0.5 + 250.0), Near);
 		for (ABCNPCCharacter* Person : Near)
 		{
 			const FVector To = Person->GetActorLocation() - Player.Position;
 			const double Along = FVector::DotProduct(To, Way);
 			const double Across = FVector::DotProduct(To, Side);
-			if (Along > 0.0 && Along < (bCreeps ? 420.0 : Speed * 1.1 + 200.0) && FMath::Abs(Across) < 190.0 && !Person->IsGang() && Person->GetBrain())
+			if (Along > 0.0 && Along < Reach && FMath::Abs(Across) < (bCreeps ? 190.0 : 165.0) && !Person->IsGang() && Person->GetBrain())
 			{
-				Person->GetBrain()->Dodge(Side * (Across >= 0.0 ? 1.0 : -1.0), bCreeps ? 130.f : 560.f);
+				const FVector Aside = Side * (Across >= 0.0 ? 1.0 : -1.0);
+				if (bCreeps)
+				{
+					Person->GetBrain()->Dodge(Aside, 130.f);
+				}
+				else
+				{
+					const bool bSees = FVector::DotProduct(Person->GetActorForwardVector(), -To.GetSafeNormal2D()) > -0.15;
+					Person->GetBrain()->SeeCar(Aside, static_cast<float>((Along - 200.0) / Speed), bSees);
+					// The head goes round to it, on this machine.
+					Person->NoticeBang(Player.Position, bSees ? 0.3f : 0.5f);
+				}
 			}
 		}
 	}

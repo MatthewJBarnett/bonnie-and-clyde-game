@@ -5,6 +5,7 @@
 #include "BCTestMap.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "BCInputSubsystem.h"
@@ -820,7 +821,7 @@ namespace
 			const TArray<FBCUIShopRow>& Rows = Shop.Tabs.IsValidIndex(Tab) ? Shop.Tabs[Tab].Rows : None;
 			Row = FMath::Clamp(Row, 0, FMath::Max(0, Rows.Num() - 1));
 
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> List = Scroll(FName(TEXT("shop"), Tab + 1));
 			for (int32 Index = 0; Index < Rows.Num(); ++Index)
 			{
 				const FBCUIShopRow& One = Rows[Index];
@@ -970,7 +971,7 @@ namespace
 			const FBCCrewView* Friend = FindFriend();
 			const TWeakObjectPtr<APlayerState> To = Friend ? Friend->Player : nullptr;
 
-			const TSharedRef<SScrollBox> List = Scroll();
+			const TSharedRef<SScrollBox> List = Scroll(TEXT("pockets"));
 			FBCItemInfo Shown;
 			bool bShown = false;
 			if (Wallet)
@@ -1104,7 +1105,25 @@ namespace
 			if (Wait <= 0.f)
 			{
 				Wait = 1.f;
-				RebuildLater();
+				// Only when something on it has changed: names, state, money, stars, health in steps of ten, how far away in steps of a hundred metres.
+				uint32 Now = GetTypeHash(UI()->GetHud().Crew.Num());
+				const FVector Here = UI()->GetHud().Place;
+				for (const FBCCrewView& Member : UI()->GetHud().Crew)
+				{
+					const int32 Far = Member.bLocal || !Member.bHasPlace ? 0 : FMath::RoundToInt32(FVector::Dist(Member.Place, Here) / 10000.0);
+					const FString Sign = FString::Printf(TEXT("%s|%s|%d|%d|%d|%d|%lld|%d|%d|%d|%d"), *Member.Name, *Member.CastId.ToString(), Member.PlayerId, Member.bAway ? 1 + FMath::RoundToInt32(Member.AwayLeft / 5.f) : 0,
+						static_cast<int32>(Member.Condition), static_cast<int32>(Member.Custody), Member.Money, FMath::CeilToInt32(Member.Heat), FMath::RoundToInt32(Member.Health * 10.f), Far, Member.bHost ? 1 : 0);
+					Now = HashCombine(Now, GetTypeHash(Sign));
+				}
+				if (const UBCOnlineServiceBase* Service = UI()->GetOnline())
+				{
+					Now = HashCombine(Now, HashCombine(GetTypeHash(Service->GetCode()), GetTypeHash(static_cast<uint8>(Service->GetAccess()))));
+				}
+				if (Now != Seen)
+				{
+					Seen = Now;
+					RebuildLater();
+				}
 			}
 		}
 
@@ -1334,6 +1353,7 @@ namespace
 		}
 
 	private:
+		uint32 Seen = 0;
 		float Wait = 1.f;
 		int32 Sending = -1;
 		bool bCopied = false;
@@ -1479,13 +1499,23 @@ namespace
 				// Another question in the same place: a key that was meant for the last one does not answer it.
 				DeafFor = 0.6f;
 			}
-			if (UI()->HasChoice() && (Now.Id != Choice.Id || Now.Revision != Choice.Revision || Now.Votes != Choice.Votes || Now.bCanAnswer != Choice.bCanAnswer))
+			if (!UI()->HasChoice())
 			{
-				if (Now.Id != Choice.Id || Now.Revision != Choice.Revision)
+				return;
+			}
+			if (Now.Id != Choice.Id || Now.Speaker != Choice.Speaker || Now.Options != Choice.Options || Now.Votes != Choice.Votes || Now.bCanAnswer != Choice.bCanAnswer || Now.bOnlyAsked != Choice.bOnlyAsked)
+			{
+				if (Now.Id != Choice.Id)
 				{
+					// Only for another question. In a cell the words change with every pin and every step of the jailer, and the marked line jumped back to the first answer each time.
 					FocusLater(TEXT("answer1"));
 				}
 				RebuildLater();
+			}
+			else
+			{
+				// Other words above the same answers: they read themselves.
+				Choice = Now;
 			}
 		}
 
@@ -1515,7 +1545,7 @@ namespace
 			{
 				Page->AddSlot().AutoHeight()[ Words(Choice.Speaker, EFace::Head, 20.f, FLinearColor(0.88f, 0.66f, 0.30f)) ];
 			}
-			Page->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 12.f)[ Words(Choice.Question, EFace::Text, 18.f, Cream, ETextJustify::Left, true) ];
+			Page->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 12.f)[ LiveWords([this, WeakPage = AsWeak()]() { return WeakPage.IsValid() ? Choice.Question : FString(); }, EFace::Text, 18.f, Cream, ETextJustify::Left, true) ];
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
 			for (int32 Index = 0; Index < Choice.Options.Num(); ++Index)
 			{

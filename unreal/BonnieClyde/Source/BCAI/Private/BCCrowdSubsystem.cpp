@@ -1338,6 +1338,27 @@ int32 UBCCrowdSubsystem::FindBatch(const FBCResident& Resident, bool bMake)
 			Batch.Skinned.Add(Component);
 		}
 	}
+	if (Batch.Skinned.Num() == 0 && !bBorrowing)
+	{
+		// Without a body of their own they borrow one. Far away nobody sees whose.
+		TGuardValue<bool> Guard(bBorrowing, true);
+		const FBCPersonLook* Other = Look ? GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindDressedLook(Look->Id) : nullptr;
+		const int32 Kind = Other ? Population->FindLook(Other->Id) : INDEX_NONE;
+		for (int32 Dress = 0; Kind != INDEX_NONE && Dress < Other->Dresses.Num(); ++Dress)
+		{
+			const FBCPersonDress& Lends = Other->Dresses[Dress];
+			if ((Kind == Resident.Look && Dress == DressIndex) || Lends.CrowdAnims.Num() == 0 || !Lends.CrowdAnims[0].LoadSynchronous() || Lends.Pieces.Num() == 0 || !Lends.Pieces[0].LoadSynchronous())
+			{
+				continue;
+			}
+			FBCResident Lender = Resident;
+			Lender.Look = Kind;
+			Lender.Seed = static_cast<uint32>(Dress);
+			const int32 Theirs = FindBatch(Lender, true);
+			BatchOf.Add(Key, Theirs);
+			return Theirs;
+		}
+	}
 	if (Batch.Skinned.Num() == 0)
 	{
 		UInstancedStaticMeshComponent* Component = NewObject<UInstancedStaticMeshComponent>(VisualActor);

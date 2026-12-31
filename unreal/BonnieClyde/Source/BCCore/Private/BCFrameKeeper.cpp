@@ -1,5 +1,6 @@
 #include "BCFrameKeeper.h"
 
+#include "BCGameUserSettings.h"
 #include "BCLog.h"
 #include "BCQuietGarbage.h"
 #include "Containers/Ticker.h"
@@ -69,6 +70,8 @@ namespace BCFrameKeeper
 	constexpr double WindowSeconds = 2.0;
 	/** Slow windows one after the other before a step down: a hitch must not cost quality. */
 	constexpr int32 SlowWindows = 3;
+	/** Ten seconds below the limit before something goes that is seen, and before the player is told. */
+	constexpr int32 BadWindows = 5;
 	/** A new map or a jump loads for a while. */
 	constexpr double QuietSeconds = 20.0;
 	constexpr double ShortestWait = 40.0;
@@ -95,6 +98,8 @@ namespace BCFrameKeeper
 		int32 PictureStep = 0;
 		int32 ProcessorStep = 0;
 		int32 Slow = 0;
+		/** Windows below the limit one after the other, whatever has been done meanwhile. */
+		int32 Bad = 0;
 		bool bLastWasUp = false;
 	};
 	FState State;
@@ -217,6 +222,16 @@ namespace BCFrameKeeper
 		const int32 LastPicture = bBad ? PictureSteps : WishPictureSteps;
 		const int32 LastProcessor = bBad ? ProcessorSteps : WishProcessorSteps;
 		const int32 Last = bPicture ? LastPicture : LastProcessor;
+		State.Bad = bBad ? State.Bad + 1 : 0;
+		static bool bTold = false;
+		if (State.Bad >= BadWindows && !bTold && State.PictureStep + State.ProcessorStep > 0)
+		{
+			bTold = true;
+			if (const UBCGameUserSettings* Settings = UBCGameUserSettings::Get())
+			{
+				Settings->OnPictureLowered.Broadcast();
+			}
+		}
 		if (bBad || (State.Wish > 0.f && Frame > State.Wish))
 		{
 			State.RoomSince = 0.0;
@@ -225,7 +240,8 @@ namespace BCFrameKeeper
 			const int32 OtherLast = bPicture ? LastProcessor : LastPicture;
 			// For the wish only the slow side gives something up: the other one would lose for nothing.
 			int32* Down = Step < Last ? &Step : bBad && Other < OtherLast ? &Other : nullptr;
-			if (State.Slow < SlowWindows || !Down)
+			const bool bSeen = State.Wish > 0.f && (Step >= (bPicture ? WishPictureSteps : WishProcessorSteps) || Down != &Step);
+			if (State.Slow < (bSeen ? BadWindows : SlowWindows) || !Down)
 			{
 				return;
 			}
@@ -305,6 +321,7 @@ namespace BCFrameKeeper
 		if (Now < State.QuietUntil)
 		{
 			State.Slow = 0;
+			State.Bad = 0;
 			State.RoomSince = 0.0;
 			Forget(Now);
 			return true;

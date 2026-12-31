@@ -145,12 +145,12 @@ void UBCGameUserSettings::ApplyNonResolutionSettings()
 	ApplyFeatures();
 	if (FApp::CanEverRender() && !GIsEditor)
 	{
-		// 30 pictures a second need 33.3 ms; the level Cinematic asks for exactly that, so there only what is clearly slower counts.
+		// Below 40 pictures a second, 25 ms, the hand feels it: then every step counts. 30 a second need 33.3 ms; the level Cinematic asks for exactly that, so there only what is clearly slower counts.
 		// The same for somebody who has chosen a limit of 30 in the menu.
 		const float Limit = GetFrameRateLimit();
 		const bool bThirty = Preset == EBCGraphicsPreset::Cinematic || (Limit > 0.f && Limit <= 31.f);
 		// 60 pictures a second need 16.7. A limit between the two, or none, has no such wish.
-		BCFrameKeeper::Start(bThirty ? 37.f : 31.f, !bThirty && Limit > 55.f && Limit < 65.f ? 18.f : 0.f);
+		BCFrameKeeper::Start(bThirty ? 37.f : 25.f, !bThirty && Limit > 55.f && Limit < 65.f ? 18.f : 0.f);
 	}
 	OnGraphicsChanged.Broadcast();
 }

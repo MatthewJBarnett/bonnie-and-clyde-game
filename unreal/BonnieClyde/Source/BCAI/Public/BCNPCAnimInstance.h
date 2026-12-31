@@ -110,6 +110,9 @@ struct FBCNPCAnimFrame
 	float Ground[2] = { 0.f, 0.f };
 	float Drop = 0.f;
 	float Sinks = 0.f;
+	/** The pose in which the body lay, by the bones of the mesh, and how much of it is still seen. */
+	TSharedPtr<const TArray<FTransform>, ESPMode::ThreadSafe> From;
+	float FromWeight = 0.f;
 };
 
 USTRUCT()
@@ -178,6 +181,8 @@ public:
 	void Startle(float Strength);
 	/** Way: how the blow travels, forward and to the right of this person. */
 	void Knock(const FVector2D& Way, float Strength, int32 Part);
+	/** From where the body lies now into the clip, instead of a jump. */
+	void StartFrom(const TArray<FTransform>& Pose, float Seconds);
 	bool IsStepping() const { return Frame.GaitShare > 0.05f; }
 
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
@@ -205,6 +210,7 @@ private:
 	float BaseRate = 1.f;
 	float PreviousRate = 1.f;
 	float BlendSeconds = 0.24f;
+	float FromSeconds = 0.45f;
 	float GaitSpeed = 150.f;
 	float GaitTurned = 0.f;
 	float FlinchLeft = 0.f;

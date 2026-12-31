@@ -431,6 +431,18 @@ TSharedRef<SScrollBox> SBCPage::Scroll()
 		.NavigationDestination(EDescendantScrollDestination::IntoView);
 }
 
+TSharedRef<SScrollBox> SBCPage::Scroll(FName Of)
+{
+	const TSharedPtr<SScrollBox> Before = Lists.FindRef(Of);
+	const TSharedRef<SScrollBox> Made = Scroll();
+	if (Before.IsValid())
+	{
+		Made->SetScrollOffset(Before->GetScrollOffset());
+	}
+	Lists.Add(Of, Made);
+	return Made;
+}
+
 TSharedRef<SWidget> SBCPage::Sheet(float Width, float Height, const FString& Title, const FString& Sub, const TSharedRef<SWidget>& Body, const TSharedRef<SWidget>& Footer, FName PaperName) const
 {
 	const TSharedRef<SVerticalBox> Column = SNew(SVerticalBox);

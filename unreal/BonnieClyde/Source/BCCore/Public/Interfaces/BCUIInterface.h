@@ -416,6 +416,8 @@ public:
 	virtual void ClosePage(EBCUIPage Page) PURE_VIRTUAL(UBCUIServiceBase::ClosePage, );
 	/** The title page is up, or the world behind it is about to be left for another: nothing of the game begins yet. */
 	virtual bool IsInTitle() const { return false; }
+	/** The first page has not come yet, because the town is still being made ready behind the black: the camera belongs to that. */
+	virtual bool IsPreparing() const { return false; }
 	/** The page on top, or None. */
 	virtual EBCUIPage GetPage() const PURE_VIRTUAL(UBCUIServiceBase::GetPage, return EBCUIPage::None;);
 
@@ -431,8 +433,10 @@ public:
 	/** A hint, once per player unless bAgain. Keys are written as {Interact}. */
 	virtual void ShowHint(FName Id, const FString& Text, float Seconds = 8.f, bool bAgain = false) PURE_VIRTUAL(UBCUIServiceBase::ShowHint, );
 
-	/** Cutscenes and minigames: hides the instruments while any Source asks for it. Subtitles stay. */
+	/** Cutscenes and minigames: hides the instruments while any Source asks for it. Subtitles stay. Whoever hides them asks again every frame: after two seconds of silence they come back. */
 	virtual void SetHudHidden(FName Source, bool bHidden, bool bLetterbox = false) PURE_VIRTUAL(UBCUIServiceBase::SetHudHidden, );
+	/** For tests: every word that the instruments painted the last time, and whether the small map was among them. Seconds since then, or -1 when they have never been painted. */
+	virtual double GetPainted(TArray<FString>& OutWords, bool& bOutMap) const { OutWords.Reset(); bOutMap = false; return -1.0; }
 	/** Fades to black (1) and back (0). */
 	virtual void SetFade(float Target, float Seconds) PURE_VIRTUAL(UBCUIServiceBase::SetFade, );
 

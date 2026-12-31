@@ -158,6 +158,11 @@ void ABCLegendLookScene::Tick(float DeltaSeconds)
 	const float Before = Left;
 	Left -= DeltaSeconds;
 	UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Viewer);
+	if (Screen)
+	{
+		// Every frame, see UBCUIServiceBase::SetHudHidden.
+		Screen->SetHudHidden(LookSource, true, true);
+	}
 	if (Current == 0 && Before > ViewSeconds && Left <= ViewSeconds && Screen)
 	{
 		Screen->SetFade(0.f, 0.8f);

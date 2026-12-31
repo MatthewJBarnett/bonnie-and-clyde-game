@@ -548,7 +548,9 @@ void UBCAppearanceComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		Bare += DeltaTime;
 		if (Bare > 1.5f)
 		{
-			ShowStandIn();
+			// Once. The dummy comes only when that body is missing too.
+			Bare = -1.e9f;
+			LoadBody(FallbackBody, true);
 		}
 	}
 	if (GetNetMode() != NM_DedicatedServer)

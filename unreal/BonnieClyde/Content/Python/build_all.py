@@ -141,12 +141,8 @@ def run(names=None):
                 known.done(name)
                 continue
             what = WORDS.get(name.split('.')[0], name)
-            if name in before:
-                keep.place('Before you can play, step %d of %d. ' % (number, len(before)))
-            elif not asked:
-                keep.place('You can play Grapevine now. The rest, step %d of %d. ' % (number - len(before), len(todo) - len(before)))
-            else:
-                keep.place('Step %d of %d. ' % (number, len(todo)))
+            # Nobody plays beside an import any more (Scripts/complete.sh), so there is one count for everything.
+            keep.place('Step %d of %d. ' % (number, len(todo)))
             keep.say(what)
             start = time.time()
             try:

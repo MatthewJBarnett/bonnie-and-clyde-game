@@ -57,11 +57,24 @@ TSharedRef<SWidget> UBCHudWidget::RebuildWidget()
 		Host = WidgetTree->ConstructWidget<UBCSlateHost>(UBCSlateHost::StaticClass(), TEXT("Host"));
 		WidgetTree->RootWidget = Host;
 	}
+	ShowInstruments();
+	return Super::RebuildWidget();
+}
+
+void UBCHudWidget::SetOwnerSystem(UBCUISubsystem* InOwner)
+{
+	Owner = InOwner;
+	// The stack takes its widgets from a pool, and the pool builds them before anybody can say whose they are: RebuildWidget had no owner yet, and it is not
+	// called again. Until 31 December 2026 the HUD was an empty box because of that.
+	ShowInstruments();
+}
+
+void UBCHudWidget::ShowInstruments()
+{
 	if (Host && Owner.IsValid())
 	{
 		Host->SetContent(SNew(SBCHud, *Owner.Get()));
 	}
-	return Super::RebuildWidget();
 }
 
 // ---------------------------------------------------------------- pages
@@ -161,6 +174,15 @@ void UBCRootLayout::NativeConstruct()
 	Super::NativeConstruct();
 	if (HudStack && HudStack->GetNumWidgets() == 0)
 	{
+		HudStack->AddWidget<UBCHudWidget>(UBCHudWidget::StaticClass(), [this](UBCHudWidget& Widget) { Widget.SetOwnerSystem(Owner.Get()); });
+	}
+}
+
+void UBCRootLayout::RenewHud()
+{
+	if (HudStack)
+	{
+		HudStack->ClearWidgets();
 		HudStack->AddWidget<UBCHudWidget>(UBCHudWidget::StaticClass(), [this](UBCHudWidget& Widget) { Widget.SetOwnerSystem(Owner.Get()); });
 	}
 }

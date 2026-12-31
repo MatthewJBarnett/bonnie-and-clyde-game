@@ -158,6 +158,8 @@ private:
 	TMap<TWeakObjectPtr<AActor>, int32> Riders;
 	TMap<TWeakObjectPtr<AActor>, double> RecentlyHit;
 	double WhistleUntil = 0.0;
+	/** Server: a player on the track, up to 200 m before the front. */
+	bool IsSomebodyAhead(float Speed) const;
 
 	// Cosmetic
 	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> HeadLamp;

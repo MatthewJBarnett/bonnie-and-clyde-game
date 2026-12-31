@@ -331,7 +331,7 @@ void FBCAudioAmbience::Stray(UBCAudioSubsystem& Audio)
 		float Far;
 	};
 	const FChoice Choices[] = {
-		{ TEXT("dog_far"), bCity ? 0.5f : 1.f, 90.f, 220.f }, { TEXT("whistle_far"), 0.5f, 300.f, 700.f }, { TEXT("hammer_far"), bTown && !bNight ? 0.8f : 0.f, 80.f, 180.f }, { TEXT("freight_couple"), bCity ? 0.5f : 0.f, 200.f, 500.f },
+		{ TEXT("dog_far"), bCity ? 0.5f : 1.f, 90.f, 220.f }, { TEXT("whistle_far"), 0.06f, 300.f, 700.f }, { TEXT("hammer_far"), bTown && !bNight ? 0.8f : 0.f, 80.f, 180.f }, { TEXT("freight_couple"), bCity ? 0.5f : 0.f, 200.f, 500.f },
 		{ TEXT("windmill"), !bTown && Wind > 0.15f ? 0.8f : 0.f, 60.f, 160.f }, { TEXT("shutter_bang"), bTown && Wind > 0.4f ? 1.2f : 0.f, 30.f, 90.f }, { TEXT("flag_flap"), bTown && Wind > 0.3f ? 0.6f : 0.f, 25.f, 60.f },
 		{ TEXT("crow"), !bNight && !bCity ? 0.7f : 0.f, 50.f, 160.f }, { TEXT("cow"), !bTown && !bNight ? 0.7f : 0.f, 80.f, 220.f }, { TEXT("rooster"), !bCity && Hour > 4.5f && Hour < 8.f ? 2.f : 0.f, 80.f, 220.f },
 		{ TEXT("owl"), bNight && !bTown ? 1.2f : 0.f, 50.f, 160.f }, { TEXT("coyote"), bNight && !bTown ? 0.7f : 0.f, 300.f, 900.f }, { TEXT("horse"), !bCity && !bNight ? 0.3f : 0.f, 80.f, 200.f }, { TEXT("screen_door"), bTown && !bCity && !bNight ? 0.6f : 0.f, 30.f, 58.f },

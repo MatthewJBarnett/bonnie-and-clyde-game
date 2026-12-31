@@ -10,6 +10,8 @@ Written, not compiled as a whole (an early state of the headers went through con
 
 Marker kinds are the picture names in `Content/Data/UI` without `i_`: `objective mission_story mission_side shop bank safehouse garage car police danger loot person station church doctor gun food drink tool wear valuable gift part bed money news poem horse phone fuel star medal waypoint`. An unknown kind shows as a star. Shop pictures: a weapon id, one of these, or a guess from the id.
 
+F9 writes a report of the last minute without asking anything: [performance.md](performance.md), section 24.
+
 ### "Tell us what's wrong here" (`BCNotes`, `BCPageNote.cpp`; not compiled)
 I, on foot and at the wheel; F8 also works on a page (on most Macs fn and F8); or the pause page. The game takes the picture first, then opens one line to type in: Enter keeps, Esc throws away. Alone the game pauses, with friends it goes on, and everybody writes their own on their own computer.
 - **Where**: `Grapevine notes` on the desktop: `notes.html` to read, `note_001.json` and `note_001.png` for each. If the desktop refuses (macOS asks once), the same folder in `Saved`, for the app inside of its box ([packaging.md](packaging.md)). Nothing is sent.

@@ -150,6 +150,8 @@ public:
 	virtual FName GetLastVoice() const { return NAME_None; }
 	/** Any machine, called by the audio: the lips follow the letters for Seconds. An empty line shuts the mouth. */
 	virtual void SpeakLine(const FString& Line, float Seconds) {}
+	/** Server. Thrown over by a car, a blow or a blast, as IBCCharacterInterface::KnockDown: every machine sees the fall; who lives gets up after Seconds. */
+	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) {}
 	/** Server. One half of a scene for two, see BCPair.h. Without bPlay only the answer whether it could be played now. */
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) { return false; }
 	/**

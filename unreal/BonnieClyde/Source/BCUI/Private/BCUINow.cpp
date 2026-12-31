@@ -1,0 +1,336 @@
+// Never in the dark: one sentence that says what to do now and where, the keys that count at this moment, and a guard over the instruments themselves.
+
+#include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
+#include "BCLog.h"
+#include "BCTestMap.h"
+#include "BCUISettings.h"
+#include "BCUIStyle.h"
+#include "BCUISubsystem.h"
+#include "BCUIWidgets.h"
+#include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/PlatformTime.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "Misc/App.h"
+#include "SBCHud.h"
+
+namespace
+{
+	constexpr uint8 SideFoot = 1;
+	constexpr uint8 SideGun = 2;
+	constexpr uint8 SideWheel = 4;
+	constexpr uint8 SideGuest = 8;
+
+	struct FSideKey
+	{
+		const TCHAR* What;
+		/** Bindings of BCInputSubsystem.cpp, with a space between them. */
+		const TCHAR* Bindings;
+		uint8 When;
+	};
+
+	// At most eleven at the same time.
+	const FSideKey SideKeys[] = {
+		{ TEXT("Walk"), TEXT("Move.Forward Move.Left Move.Back Move.Right"), SideFoot | SideGun },
+		{ TEXT("Drive"), TEXT("Throttle"), SideWheel },
+		{ TEXT("Brake, back up"), TEXT("Brake"), SideWheel },
+		{ TEXT("Steer"), TEXT("Steer.Left Steer.Right"), SideWheel },
+		{ TEXT("Look around"), TEXT("Look"), SideFoot | SideGun | SideWheel | SideGuest },
+		{ TEXT("Run"), TEXT("Sprint"), SideFoot },
+		{ TEXT("Use, talk, get in a car"), TEXT("Interact"), SideFoot | SideGun },
+		{ TEXT("Aim"), TEXT("Aim"), SideFoot | SideGun | SideGuest },
+		{ TEXT("Shoot"), TEXT("Fire"), SideFoot | SideGun | SideGuest },
+		{ TEXT("Reload"), TEXT("Reload"), SideFoot | SideGun },
+		{ TEXT("Choose a weapon"), TEXT("WeaponWheel"), SideGun },
+		{ TEXT("Put the gun away"), TEXT("Holster"), SideGun },
+		{ TEXT("Hide behind something"), TEXT("Cover"), SideGun },
+		{ TEXT("Handbrake"), TEXT("Handbrake"), SideWheel },
+		{ TEXT("Look back"), TEXT("LookBack"), SideWheel },
+		{ TEXT("Get out"), TEXT("ExitVehicle"), SideWheel | SideGuest },
+		{ TEXT("Map"), TEXT("Map"), SideFoot | SideWheel | SideGuest },
+		{ TEXT("Menu, settings"), TEXT("Menu"), SideFoot | SideWheel | SideGuest } };
+
+	FName UsedName(const FString& Binding)
+	{
+		return FName(*(TEXT("used_") + Binding));
+	}
+
+	/** "120 yards ahead of you" */
+	FString WayTo(const FVector& From, float ViewYaw, const FVector& To)
+	{
+		const FVector D = To - From;
+		const double Far = D.Size2D();
+		if (Far < 400.0)
+		{
+			return TEXT("right here");
+		}
+		const float Side = FMath::FindDeltaAngleDegrees(ViewYaw, static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X))));
+		const FString Where = FMath::Abs(Side) < 40.f ? TEXT(" ahead of you") : FMath::Abs(Side) > 140.f ? TEXT(" behind you") : Side > 0.f ? TEXT(" to your right") : TEXT(" to your left");
+		return BCStyle::Distance(Far) + Where;
+	}
+}
+
+// ---------------------------------------------------------------- what to do now
+
+void UBCUISubsystem::SayNow()
+{
+	Hud.Now.Reset();
+	Hud.Way.Reset();
+	const FBCUIMarker* Goal = nullptr;
+	const FBCUIMarker* Work = nullptr;
+	const FName Big = BCTestMap::GetSliceMission(GetPlayWorld());
+	const FVector Here = Hud.Place;
+	const auto IsNearer = [Here](const FBCUIMarker& A, const FBCUIMarker& B) { return FVector::DistSquared2D(A.Position, Here) < FVector::DistSquared2D(B.Position, Here); };
+	for (const FBCUIMarker& Marker : Hud.Markers)
+	{
+		if (Marker.Id.ToString().StartsWith(TEXT("run")) && Marker.Kind != TEXT("danger") && (!Goal || IsNearer(Marker, *Goal)))
+		{
+			Goal = &Marker;
+		}
+		const bool bWork = Marker.Kind == TEXT("mission_story") || Marker.Kind == TEXT("mission_side");
+		// The bank before everything else, then whatever is nearest.
+		if (bWork && (!Work || Marker.Id == Big || (Work->Id != Big && IsNearer(Marker, *Work))))
+		{
+			Work = &Marker;
+		}
+	}
+	if (Hud.bObjective)
+	{
+		Hud.Way = Goal ? FString(TEXT("It is ")) + WayTo(Here, Hud.ViewYaw, Goal->Position) : FString();
+		return;
+	}
+	if (Hud.Condition != EBCCondition::Able)
+	{
+		// The words in the middle of the screen say it.
+		return;
+	}
+	if (Hud.Custody == EBCCustody::Jailed)
+	{
+		Hud.Now = TEXT("You are in jail. Pay the fine, or wait: they let you out when your time is over.");
+	}
+	else if (Hud.Custody == EBCCustody::Held)
+	{
+		Hud.Now = TEXT("You have been arrested. Choose what to do, or wait for the car to the jail.");
+	}
+	else if (Hud.Hunt > 0)
+	{
+		Hud.Now = Hud.Hunt == 1 ? TEXT("Get away from the police. Get out of their sight, then keep going.") : TEXT("Stay out of sight until the police give up. The marked area on the map is where they look.");
+	}
+	else if (Work)
+	{
+		const FString Way = WayTo(Here, Hud.ViewYaw, Work->Position);
+		Hud.Now = Work->Id == Big ? FString::Printf(TEXT("Go to Knuckles Doyle in front of the store, %s. He wants to rob the bank with you."), *Way)
+			: FString::Printf(TEXT("Somebody has a job for you. It's called \"%s\", and it is %s. The map shows the way."), *Work->Label, *Way);
+	}
+	else
+	{
+		Hud.Now = FString::Printf(TEXT("Do what you like: walk about, take a car, or rob a store. [%s] opens the map."), *GetKeyLabel(BCInput::Map));
+	}
+}
+
+// ---------------------------------------------------------------- the keys
+
+void UBCUISubsystem::OnHelpKey()
+{
+	if (CanUseGameKeys())
+	{
+		KeyList = Hud.KeyLines.IsEmpty() ? EKeyList::All : EKeyList::Off;
+		ListKeys();
+		PlaySound(TEXT("ui_hover"));
+	}
+}
+
+void UBCUISubsystem::ListKeys()
+{
+	Hud.KeyLines.Reset();
+	if (KeyList == EKeyList::Off || !Hud.bPlaying)
+	{
+		return;
+	}
+	const bool bGun = !Hud.bHolstered && !Hud.Weapon.IsNone() && BCWeapons::HasRounds(Hud.Weapon);
+	const uint8 When = Hud.bDriving ? SideWheel : Hud.bInCar ? SideGuest : bGun ? SideGun : SideFoot;
+	const UBCUISettings* Settings = UBCUISettings::Get();
+	const bool bTrackpad = !bGamepad && FMath::RoundToInt32(GetSetting(TEXT("input.play"), 0.f)) == 1;
+	for (const FSideKey& Row : SideKeys)
+	{
+		TArray<FString> Names;
+		FString(Row.Bindings).ParseIntoArray(Names, TEXT(" "), true);
+		if ((Row.When & When) == 0 || (KeyList != EKeyList::All && Settings->WasHintSeen(UsedName(Names[0]))))
+		{
+			continue;
+		}
+		FBCKeyLine& Line = Hud.KeyLines.AddDefaulted_GetRef();
+		Line.What = Row.What;
+		for (const FString& Name : Names)
+		{
+			FString Base;
+			FString Direction;
+			if (bTrackpad && Name == TEXT("Look"))
+			{
+				Line.Keys.Add(TEXT("Trackpad"));
+			}
+			else if (bGamepad && Name.Split(TEXT("."), &Base, &Direction))
+			{
+				// A stick is one thing, four keys are four.
+				Line.Keys.AddUnique(GetKeyLabel(FName(*Base)));
+			}
+			else
+			{
+				Line.Keys.Add(GetKeyLabel(FName(*Name)));
+			}
+		}
+	}
+	if (Hud.KeyLines.Num() > 0)
+	{
+		FBCKeyLine& Last = Hud.KeyLines.AddDefaulted_GetRef();
+		Last.What = TEXT("Hide this list, or show it again");
+		Last.Keys.Add(GetKeyLabel(BCInput::Help));
+	}
+}
+
+void UBCUISubsystem::WatchKeys(float DeltaTime)
+{
+	const APlayerController* Controller = GetController();
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(GetPlayWorld());
+	const float Turned = FMath::Abs(FMath::FindDeltaAngleDegrees(LastYaw, Hud.ViewYaw));
+	LastYaw = Hud.ViewYaw;
+	if (!Controller || !Keys || !CanUseGameKeys() || Hud.Condition != EBCCondition::Able)
+	{
+		return;
+	}
+	UBCUISettings* Settings = UBCUISettings::Get();
+	for (const FSideKey& Row : SideKeys)
+	{
+		TArray<FString> Names;
+		FString(Row.Bindings).ParseIntoArray(Names, TEXT(" "), true);
+		const FName Used = UsedName(Names[0]);
+		if (Settings->WasHintSeen(Used))
+		{
+			continue;
+		}
+		bool bDown = false;
+		if (Names[0] == TEXT("Look"))
+		{
+			bDown = Turned > 0.2f;
+		}
+		else if (Names[0] == TEXT("Aim"))
+		{
+			bDown = Hud.bAiming;
+		}
+		else if (Names[0] == TEXT("Fire"))
+		{
+			// The gun says it best: a click on a page is no shot.
+			bDown = SinceWeaponChange < 0.1f && !Hud.bReloading && !Hud.bHolstered;
+		}
+		else
+		{
+			for (const FString& Name : Names)
+			{
+				const FKey Key = Keys->GetKey(FName(*Name), false);
+				const FKey Pad = Keys->GetKey(FName(*Name), true);
+				bDown |= (Key.IsValid() && Controller->IsInputKeyDown(Key)) || (Pad.IsValid() && Controller->IsInputKeyDown(Pad));
+			}
+		}
+		FKeyUse& Use = KeyUse.FindOrAdd(Used);
+		Use.Presses += bDown && !Use.bDown ? 1 : 0;
+		Use.Held += bDown ? DeltaTime : 0.f;
+		Use.bDown = bDown;
+		// Known: done three times, or for a good while.
+		if (!bDown && (Use.Presses >= 3 || Use.Held > 4.f))
+		{
+			Settings->MarkHintSeen(Used);
+		}
+	}
+}
+
+// ---------------------------------------------------------------- the guard
+
+void UBCUISubsystem::DropOldHiders(float DeltaTime)
+{
+	const UWorld* World = GetPlayWorld();
+	if (Hiders.IsEmpty() || !World || World->IsPaused())
+	{
+		return;
+	}
+	TArray<FName> Old;
+	for (TPair<FName, float>& Pair : HiderAge)
+	{
+		// A long frame is no silence.
+		Pair.Value += FMath::Min(DeltaTime, 0.1f);
+		if (Pair.Value > 2.f)
+		{
+			Old.Add(Pair.Key);
+		}
+	}
+	for (const FName Source : Old)
+	{
+		UE_LOG(LogBC, Warning, TEXT("UI: \"%s\" has hidden the instruments and is gone. They are back, and so are the keys."), *Source.ToString());
+		SetHudHidden(Source, false, false);
+		if (IBCPlayerInterface* Player = Cast<IBCPlayerInterface>(GetController()))
+		{
+			Player->SetInputBlocked(Source, false);
+		}
+	}
+}
+
+void UBCUISubsystem::WatchHud(float DeltaTime)
+{
+	const float Step = FMath::Min(DeltaTime, 0.1f);
+	// One line each time something changes, so that a log can say why there was nothing to see.
+	FString Why;
+	if (!bTitleDone)
+	{
+		Why = TEXT("the first page is open");
+	}
+	else if (!Hud.bPlaying)
+	{
+		Why = TEXT("there is nobody to play yet");
+	}
+	else if (Hud.bHidden)
+	{
+		Why = Pages.IsEmpty() ? FString(TEXT("hidden by")) : FString::Printf(TEXT("under page %d"), static_cast<int32>(GetPage()));
+		for (const TPair<FName, bool>& Hider : Hiders)
+		{
+			Why += TEXT(" ") + Hider.Key.ToString();
+		}
+	}
+	else
+	{
+		Why = TEXT("shown");
+	}
+	if (Why != HudState)
+	{
+		HudState = Why;
+		UE_LOG(LogBC, Display, TEXT("UI: instruments: %s"), *Why);
+	}
+
+	// The first page is gone and no game has begun: it would be a town without words and without a way in.
+	TitleGone = !bTitleDone && bTitleShown && Pages.IsEmpty() ? TitleGone + Step : 0.f;
+	if (TitleGone > 2.f)
+	{
+		UE_LOG(LogBC, Warning, TEXT("UI: the first page was closed without a game. Opening it again."));
+		TitleGone = 0.f;
+		bTitleShown = false;
+	}
+
+	const bool bCanSee = Layout && FApp::CanEverRender() && FSlateApplication::IsInitialized() && FSlateApplication::Get().IsActive();
+	Unpainted = bCanSee && FPlatformTime::Seconds() - PaintedAt > 1.0 ? Unpainted + Step : 0.f;
+	if (Unpainted > 3.f && HudRenewed < 3)
+	{
+		Unpainted = 0.f;
+		++HudRenewed;
+		UE_LOG(LogBC, Error, TEXT("UI: the instruments are not painted (%s). Putting them there again, try %d."), PaintedAt > 0.0 ? TEXT("they were before") : TEXT("they never were"), HudRenewed);
+		Layout->RenewHud();
+	}
+}
+
+double UBCUISubsystem::GetPainted(TArray<FString>& OutWords, bool& bOutMap) const
+{
+	const double Now = FPlatformTime::Seconds();
+	bWordsWanted = true;
+	OutWords = PaintedWords;
+	bOutMap = MapPaintedAt > 0.0 && Now - MapPaintedAt < 0.5;
+	return PaintedAt > 0.0 ? Now - PaintedAt : -1.0;
+}

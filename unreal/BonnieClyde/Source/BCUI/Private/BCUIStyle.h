@@ -64,6 +64,8 @@ struct FBCPainter
 	FSlateWindowElementList& Out;
 	int32 Layer;
 	float Opacity = 1.f;
+	/** For tests: takes down every word that is painted. */
+	static TArray<FString>* Heard;
 
 	FBCPainter(const FGeometry& InGeo, FSlateWindowElementList& InOut, int32 InLayer) : Geo(InGeo), Out(InOut), Layer(InLayer) {}
 

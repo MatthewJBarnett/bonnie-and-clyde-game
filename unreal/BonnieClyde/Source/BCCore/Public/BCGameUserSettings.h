@@ -46,6 +46,8 @@ public:
 	bool UsesStrandHair() const;
 
 	FBCGraphicsChanged OnGraphicsChanged;
+	/** Once in a run: the game was below 40 pictures a second for ten seconds, and BCFrameKeeper has made the picture simpler. */
+	FBCGraphicsChanged OnPictureLowered;
 
 	/** Written by UBCInputSubsystem. */
 	UPROPERTY(Config) TArray<FBCKeyOverride> KeyOverrides;

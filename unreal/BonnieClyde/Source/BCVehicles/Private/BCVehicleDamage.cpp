@@ -961,11 +961,43 @@ void ABCVehicle::Crash(const FVector& DeltaVelocity)
 	}
 }
 
-void ABCVehicle::TickPeople()
+void ABCVehicle::MakeWay(APawn& Person, const FVector& Local, float DeltaSeconds) const
+{
+	const FBox& Chassis = GetSpec().Chassis;
+	constexpr double Body = 36.0;
+	// The shorter way out: to a side, or on ahead of the bumper.
+	const double Sign = Local.Y >= Chassis.GetCenter().Y ? 1.0 : -1.0;
+	const double Aside = (Sign > 0.0 ? Chassis.Max.Y : -Chassis.Min.Y) + Body - Local.Y * Sign;
+	const double Ahead = Chassis.Max.X + Body - Local.X;
+	const double Astern = Local.X - Chassis.Min.X + Body;
+	FVector Way(0.0, Sign * Aside, 0.0);
+	if (Ahead < Aside && Ahead <= Astern)
+	{
+		Way = FVector(Ahead, 0.0, 0.0);
+	}
+	else if (Astern < Aside)
+	{
+		Way = FVector(-Astern, 0.0, 0.0);
+	}
+	const FVector Move = GetActorTransform().TransformVectorNoScale(Way).GetClampedToMaxSize2D(260.0 * DeltaSeconds + GetVelocity().Size() * DeltaSeconds * 1.5 + 1.0) * FVector(1.0, 1.0, 0.0);
+	const FVector Here = Person.GetActorLocation();
+	FHitResult Wall;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCMakeWay), false, this);
+	Params.AddIgnoredActor(&Person);
+	if (Move.SizeSquared() > 0.01 && !GetWorld()->LineTraceSingleByChannel(Wall, Here, Here + Move + Move.GetSafeNormal() * 30.0, ECC_WorldStatic, Params))
+	{
+		Person.SetActorLocation(Here + Move);
+	}
+}
+
+void ABCVehicle::TickPeople(float DeltaSeconds)
 {
 	const FVector Velocity = Mode == EBCVehicleMode::Follow ? FVector(NetState.Velocity) : GetVelocity();
 	const float Speed = static_cast<float>(Velocity.Size());
-	if (Speed < 280.f || Mode == EBCVehicleMode::Frozen)
+	const FVector Here = GetActorLocation();
+	const FVector Came = Here - PeopleFrom;
+	PeopleFrom = Here;
+	if (Speed < 20.f || Mode == EBCVehicleMode::Frozen)
 	{
 		return;
 	}
@@ -977,46 +1009,82 @@ void ABCVehicle::TickPeople()
 			It.RemoveCurrent();
 		}
 	}
+	if (Speed > 200.f && Now > NextPromote)
+	{
+		// Passers-by are only pictures until somebody comes close: whoever stands in the way becomes a person before the bumper is there.
+		NextPromote = Now + 0.12;
+		if (IBCAIService* People = IBCAIService::Get(this))
+		{
+			TArray<APawn*> Made;
+			People->PromoteCrowdInRadius(Here + Velocity * 0.4, 260.f + Speed * 0.3f, 3, Made);
+		}
+	}
 
 	const FBCVehicleSpec& Spec = GetSpec();
-	const FVector Travel = Velocity * 0.1;
-	const FVector Extent = Spec.Chassis.GetExtent() + FVector(12.0 + Travel.Size() * 0.5, 10.0, 25.0);
-	const FVector Centre = GetActorTransform().TransformPosition(Spec.Chassis.GetCenter()) + Travel * 0.5;
+	// All of the way since the last time and that of the next frame: at 90 km/h and ten frames a second these are five metres.
+	const double Behind = Came.SizeSquared() < FMath::Square(1500.0) ? FMath::Max(Came.Size(), 0.0) : 0.0;
+	const double Next = Speed * FMath::Min(DeltaSeconds, 0.2f);
+	const FVector Way = Velocity / Speed;
+	const FVector Extent = Spec.Chassis.GetExtent() + FVector(8.0 + (Behind + Next) * 0.5, 4.0, 25.0);
+	const FVector Centre = GetActorTransform().TransformPosition(Spec.Chassis.GetCenter()) + Way * ((Next - Behind) * 0.5);
 	TArray<FOverlapResult> Found;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehiclePeople), false, this);
 	GetWorld()->OverlapMultiByObjectType(Found, Centre, GetActorQuat(), FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeBox(Extent), Params);
+	TSet<APawn*> Done;
 	for (const FOverlapResult& Result : Found)
 	{
 		APawn* Person = Cast<APawn>(Result.GetActor());
-		if (!Person || Person == this || Person->GetAttachParentActor() != nullptr || FindSeatOf(Person) != INDEX_NONE || RecentlyHit.Contains(Person))
+		if (!Person || Person == this || Done.Contains(Person) || Person->GetAttachParentActor() != nullptr || FindSeatOf(Person) != INDEX_NONE)
 		{
 			continue;
 		}
+		Done.Add(Person);
 		const FVector Local = GetActorTransform().InverseTransformPosition(Person->GetActorLocation());
 		if (Local.Z > Spec.Chassis.Max.Z + 60.0)
 		{
 			// Standing on it.
 			continue;
 		}
-		const FVector Relative = Velocity - Person->GetVelocity();
-		const FVector ToPerson = (Person->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-		const float Closing = static_cast<float>(FVector::DotProduct(Relative, ToPerson));
-		if (Closing < 220.f)
+		if (RecentlyHit.Contains(Person))
 		{
 			continue;
 		}
+		IBCAIPerson* Townsman = Cast<IBCAIPerson>(Person);
+		const FVector Relative = Velocity - Person->GetVelocity();
+		const double Across = FMath::Abs(Local.Y - Spec.Chassis.GetCenter().Y);
+		const double Half = Spec.Chassis.GetExtent().Y;
+		// Along the flank it only brushes them. Whoever is before the bumper or already within its outline is hit, however they came there.
+		const bool bFlank = Across > Half - 6.0 && Local.X < Spec.Chassis.Max.X - 30.0;
+		const float Meters = static_cast<float>(Relative.Size()) / 100.f * (Across > Half ? 0.6f : 1.f);
+		if (Meters < 2.6f || bFlank)
+		{
+			if (Townsman)
+			{
+				MakeWay(*Person, Local, DeltaSeconds);
+			}
+			continue;
+		}
 		RecentlyHit.Add(Person, Now);
-		const float Meters = FMath::Min(static_cast<float>(Relative.Size()), Closing * 1.4f) / 100.f;
 		AActor* Driver = DriverActor();
 
 		// Loud before quiet: the law and the crowd hear of it before the victim may be gone.
 		Announce(TEXT("BC.Event.Vehicle.HitPerson"), Driver, Person, Look.Model, Meters);
+		// With the speed of the car, up over the hood, and out to the side on which they stood. 70 kg.
+		const FVector Out = GetActorRightVector() * (FMath::Clamp((Local.Y - Spec.Chassis.GetCenter().Y) / FMath::Max(Half, 1.0), -1.0, 1.0) * 0.25);
+		const FVector Throw = ((Relative.GetSafeNormal2D() + Out) * Meters * 0.92 + FVector(0.0, 0.0, FMath::Min(0.9f + Meters * 0.13f, 3.6f))) * 70.0;
+		const float Lies = FMath::Clamp(1.2f + Meters * 0.2f, 1.5f, 6.f);
 		if (IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(Person))
 		{
-			if (Meters > 3.5f)
-			{
-				Body->KnockDown((Relative.GetSafeNormal() + FVector(0, 0, 0.35)) * Meters * 70.0, FMath::Clamp(0.8f + Meters * 0.16f, 1.f, 4.f));
-			}
+			Body->KnockDown(Throw, FMath::Min(Lies, 4.f));
+		}
+		else if (Townsman)
+		{
+			Townsman->KnockDown(Throw, Lies);
+		}
+		if (Mode == EBCVehicleMode::Simulate)
+		{
+			// What they gain the car loses.
+			Hull->AddImpulse(Relative.GetSafeNormal() * (-70.0 * Meters * 100.0 * 0.8));
 		}
 		FBCDamageInfo Info;
 		Info.Amount = FMath::Pow(FMath::Max(0.f, Meters - 2.5f), 1.45f) * 3.2f * FMath::Clamp(Spec.Mass / 1200.f, 0.45f, 1.5f);
@@ -1037,9 +1105,9 @@ void ABCVehicle::TickPeople()
 				UGameplayStatics::ApplyDamage(Person, Info.Amount, Driver ? Driver->GetInstigatorController() : nullptr, this, nullptr);
 			}
 		}
-		if (Meters > 8.f && FMath::Abs(Local.Y) < 55.0 && Local.X > 0)
+		if (Meters > 5.f && Across < Half + 10.0 && Local.X > 0)
 		{
-			AddDent(FVector(Spec.Chassis.Max.X - 20.0, Local.Y, Spec.Chassis.Max.Z - 8.0), 4.f, 34.f);
+			AddDent(FVector(Spec.Chassis.Max.X - 20.0, FMath::Clamp(Local.Y, -Half + 12.0, Half - 12.0), Spec.Chassis.Max.Z - 8.0), FMath::Min(1.5f + Meters * 0.3f, 6.f), 34.f);
 			if (Meters > 13.f)
 			{
 				BreakGlass(0, false);
@@ -1054,12 +1122,7 @@ void ABCVehicle::TickServer(float DeltaSeconds)
 {
 	WatchForCrash(DeltaSeconds);
 
-	PeopleTimer += DeltaSeconds;
-	if (PeopleTimer > 0.08f)
-	{
-		PeopleTimer = 0.f;
-		TickPeople();
-	}
+	TickPeople(DeltaSeconds);
 
 	if (CrankSeconds > 0.f)
 	{

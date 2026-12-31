@@ -22,6 +22,8 @@ namespace BCInput
 	inline const FName Ping = TEXT("Ping");
 	/** A note for the people who make the game: "Tell us what's wrong here". */
 	inline const FName TellUs = TEXT("TellUs");
+	/** Shows and hides the list of keys at the side of the screen. */
+	inline const FName Help = TEXT("Help");
 	inline const FName CameraMode = TEXT("CameraMode");
 	inline const FName SwitchCharacter = TEXT("SwitchCharacter");
 	/** Hands over the ears while it is held. */

@@ -220,6 +220,34 @@ const FBCPersonLook* UBCPeopleSubsystem::FindLook(FName Id) const
 	return Asset->Looks.IsValidIndex(Index) ? &Asset->Looks[Index] : nullptr;
 }
 
+const FBCPersonLook* UBCPeopleSubsystem::FindDressedLook(FName Id) const
+{
+	const auto Has = [](const FBCPersonLook& Look)
+	{
+		return Look.Dresses.ContainsByPredicate([](const FBCPersonDress& Dress) { return Dress.Pieces.Num() > 0 && Dress.Pieces[0].LoadSynchronous() != nullptr; });
+	};
+	const FBCPersonLook* Wanted = FindLook(Id);
+	if (!Wanted || Has(*Wanted))
+	{
+		return Wanted;
+	}
+	static TSet<FName> Said;
+	if (!Said.Contains(Id))
+	{
+		Said.Add(Id);
+		UE_LOG(LogBCAI, Error, TEXT("People: %s has no body. Somebody else's is shown. Run build_all.py: characters, ai"), *Id.ToString());
+	}
+	const FBCPersonLook* Other = nullptr;
+	for (const FBCPersonLook& Look : GetPopulation()->Looks)
+	{
+		if (Has(Look) && (!Other || (Look.bFemale == Wanted->bFemale && Other->bFemale != Wanted->bFemale)))
+		{
+			Other = &Look;
+		}
+	}
+	return Other ? Other : Wanted;
+}
+
 void UBCPeopleSubsystem::HideCovered(USkinnedMeshComponent& Mesh, const FBCPersonDress& Dress) const
 {
 	UMaterialInterface* Nothing = Dress.HiddenSlots.Num() ? GetPopulation()->Nothing.LoadSynchronous() : nullptr;
@@ -261,8 +289,14 @@ bool UBCPeopleSubsystem::Dress(USkeletalMeshComponent& Leader, const FBCPersonLo
 		}
 	}
 	Followers.Reset();
-	const FBCPersonDress* Clothes = Look.Dresses.Num() ? &Look.Dresses[Seed % Look.Dresses.Num()] : nullptr;
-	USkeletalMesh* First = Clothes && Clothes->Pieces.Num() ? Clothes->Pieces[0].LoadSynchronous() : nullptr;
+	const FBCPersonDress* Clothes = nullptr;
+	USkeletalMesh* First = nullptr;
+	// The one of the seed, or the next that is there.
+	for (int32 Step = 0; Step < Look.Dresses.Num() && !First; ++Step)
+	{
+		Clothes = &Look.Dresses[(Seed + Step) % Look.Dresses.Num()];
+		First = Clothes->Pieces.Num() ? Clothes->Pieces[0].LoadSynchronous() : nullptr;
+	}
 	Leader.EmptyOverrideMaterials();
 	Leader.SetSkeletalMeshAsset(First);
 	if (!First)

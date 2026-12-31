@@ -135,6 +135,8 @@ private:
 	/** Instanced meshes for the clothes of this resident. */
 	/** INDEX_NONE when it does not exist yet and may not be made now. */
 	int32 FindBatch(const FBCResident& Resident, bool bMake);
+	/** FindBatch is looking for somebody's clothes for somebody else. */
+	bool bBorrowing = false;
 	int32 PickLook(uint32 Seed, int32 Town, bool bFemale) const;
 	bool IsServer() const;
 

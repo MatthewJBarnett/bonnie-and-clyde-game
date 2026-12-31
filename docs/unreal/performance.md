@@ -670,5 +670,22 @@ Nothing of a mission, a save or a player's own is in these. Already limited, and
 
 The friend is a second game without a picture on the same computer: it shows crashes and growth, not the frame time of two computers.
 
+## 24. The first start, 31 December 2026 (by code; not compiled, nothing measured)
+The owner played with `-game` from the editor's program. What makes such a start jerk, the worst first (estimates):
+
+| | When | Costs | Now |
+|---|---|---|---|
+| Shaders that are made when something is first seen | each new house, person, weapon | 50 ms to seconds each, 5 to 20 minutes of work in a new copy | made before the first page |
+| Models, distance fields and pictures that the editor makes on demand | the same, when their results are not kept yet | 0.1 to several seconds each | the same |
+| Import, cooking or compiling beside the game | all the time | half the processor and up to 40 GB | `Play Grapevine.command` waits or asks first |
+| A second game | all the time | half of everything, and the same folder for saves | the second one says so in a sentence and ends. Tests, guests and `-BCSecond` may |
+| What the graphics driver prepares, also in the app | first sight | 10 to 100 ms | mostly before the first page; the list of `pso_cache.sh` for the app |
+
+**"Preparing the town, 3 minutes left"** (`BCPreparing.cpp`): behind the black photograph a camera visits up to ten places within 450 m, three views each, and waits at each until nothing is being made any more. 45 s for a place and 8 minutes in all at most. Space begins at once. When nothing had to be made at the first four views it is over in about four seconds. Not covered: what only appears in play, such as muzzle flashes, blood, rooms and faces close by. `-BCNoPrepare` and all tests go without it.
+
+**Below 40 pictures a second for ten seconds** the frame keeper now goes on beyond its first, hardly visible steps (the limit was 32), and says so once: "The game was running slowly, so the picture is a little simpler now." On an M5 Max at 2560x1440 that will happen where 34 to 40 were measured.
+
+**F9** (fn and F9 on most Macs) writes `report_<date>.txt` into "Grapevine notes" on the desktop: speed of the last minute, the 15 worst pictures with what was being made at that moment, whether the HUD was there and if not why, what happened, other Unreals and compilers on the computer, and the last 200 lines of the log. Names, folders and addresses are taken out as in the notes of F8.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

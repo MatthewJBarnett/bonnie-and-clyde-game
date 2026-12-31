@@ -185,6 +185,10 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 	const FVector2f Size = V2(AllottedGeometry.GetLocalSize());
 	FBCPainter P(AllottedGeometry, OutDrawElements, LayerId);
 	P.Opacity = InWidgetStyle.GetColorAndOpacityTint().A;
+	if (bSmall)
+	{
+		UI->NoteMapPainted();
+	}
 
 	P.Image(Brush(TEXT("paper")), FVector2f::ZeroVector, Size, bSmall ? FLinearColor(0.80f, 0.78f, 0.74f, 0.96f) : FLinearColor(0.95f, 0.93f, 0.88f));
 

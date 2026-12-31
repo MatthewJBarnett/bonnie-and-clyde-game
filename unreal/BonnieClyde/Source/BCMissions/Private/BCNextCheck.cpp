@@ -151,7 +151,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 180.0;
 	}
-	if (Step == TEXT("cell"))
+	if (Step == TEXT("cell") || Step == TEXT("hud"))
 	{
 		return 180.0;
 	}
@@ -320,6 +320,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("cell"))
 	{
 		return Arrest(true);
+	}
+	if (Step == TEXT("hud"))
+	{
+		return Screen();
 	}
 	if (Step == TEXT("shot"))
 	{
@@ -1153,6 +1157,11 @@ FBCNextCheck::EResult FBCNextCheck::Arrest(bool bWait)
 		}
 		if (Custody == EBCCustody::Free && T() > 1.0)
 		{
+			if (FString Missing; !HudShows(false, false, Missing))
+			{
+				Note = TEXT("out of the cell, but the screen does not show ") + Missing;
+				return EResult::Going;
+			}
 			Law->ClearHeat(Mine);
 			Law->SetSuppressed(BCNextCheck::LawReason, true, Mine);
 			Note = FString::Printf(TEXT("hands up, handcuffs after %.0f s, cell %.0f s later, sentence %.0f s, fine $%.0f paid after %.0f s, and free again"), Measured[0], Measured[1], Measured[2], Measured[3], T());
@@ -1350,6 +1359,118 @@ FBCNextCheck::EResult FBCNextCheck::Shot()
 			const double Whole = Measured[0] + Measured[1] + Measured[2] + 3.0;
 			Note = FString::Printf(TEXT("shot, walked in the cell after %.0f s, the question came %.0f s later and Esc answered it, and in the street %.0f s after waking up"), Measured[0], Measured[1], Whole);
 			return Whole < 60.0 ? EResult::Yes : EResult::No;
+		}
+	}
+	return EResult::Going;
+}
+
+bool FBCNextCheck::HudShows(bool bGun, bool bCar, FString& OutMissing) const
+{
+	OutMissing.Reset();
+	const UBCUIServiceBase* Screen = UBCUIServiceBase::Get(Player());
+	if (!FApp::CanEverRender() || !Screen)
+	{
+		// Without a window nothing is painted.
+		return true;
+	}
+	TArray<FString> Words;
+	bool bMap = false;
+	const double Age = Screen->GetPainted(Words, bMap);
+	if (Age < 0.0 || Age > 1.0)
+	{
+		OutMissing = Age < 0.0 ? TEXT("anything: the instruments were never painted") : TEXT("anything: the instruments are no longer painted");
+		return false;
+	}
+	const auto Has = [&Words](const TCHAR* Part) { return Words.ContainsByPredicate([Part](const FString& One) { return One.Contains(Part); }); };
+	const auto Want = [&OutMissing](bool bThere, const TCHAR* What)
+	{
+		if (!bThere)
+		{
+			OutMissing += (OutMissing.IsEmpty() ? FString() : FString(TEXT(", "))) + What;
+		}
+	};
+	FBCMissionView Job;
+	const IBCMissionsInterface* Story = IBCMissionsInterface::Get(World());
+	Want(bMap, TEXT("the small map"));
+	Want(Has(TEXT("$")), TEXT("the money"));
+	Want(Has(TEXT("NOW")) || (Story && Story->GetMissionView(Player()->PlayerState, Job)), TEXT("what to do now"));
+	Want(Has(TEXT("] keys")), TEXT("the key for the list of keys"));
+	Want(!bGun || Has(TEXT("/ ")), TEXT("the ammunition"));
+	Want(!bCar || (Has(TEXT("30")) && Has(TEXT("90"))), TEXT("the speed"));
+	return OutMissing.IsEmpty();
+}
+
+FBCNextCheck::EResult FBCNextCheck::Screen()
+{
+	UBCUIServiceBase* Interface = UBCUIServiceBase::Get(Player());
+	IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Me());
+	if (!Interface || !Arms)
+	{
+		return EResult::Going;
+	}
+	if (!FApp::CanEverRender())
+	{
+		Note = TEXT("no window, so nothing is painted: NOT checked");
+		return EResult::Yes;
+	}
+	const auto Judge = [this](const TCHAR* When, bool bGun, bool bCar)
+	{
+		FString Missing;
+		if (HudShows(bGun, bCar, Missing))
+		{
+			Next();
+			return true;
+		}
+		Note = FString(When) + TEXT(" the screen does not show ") + Missing;
+		return false;
+	};
+	if (Part == 0)
+	{
+		Arms->SetHolstered(true);
+		if (T() > 2.0 && Judge(TEXT("on foot"), false, false))
+		{
+			Arms->GiveWeapon(TEXT("revolver"), 24, true);
+			Arms->SetHolstered(false);
+		}
+	}
+	else if (Part == 1 && T() > 1.5)
+	{
+		if (Judge(TEXT("with a gun in the hand"), true, false))
+		{
+			Car = BCNextCheck::FindCar(UBCVehicleServiceBase::Get(World()), *Me(), 6000.0);
+			IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+			if (!Motor || !Motor->TryEnter(Me(), 0))
+			{
+				Note = TEXT("no car within 60 m to sit in");
+				return EResult::No;
+			}
+		}
+	}
+	else if (Part == 2 && T() > 5.0)
+	{
+		if (Judge(TEXT("at the wheel"), false, true))
+		{
+			if (IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get()))
+			{
+				Motor->TryExit(Me(), true);
+			}
+			// Somebody hides the screen and never comes back.
+			Interface->SetHudHidden(TEXT("next_check"), true, true);
+		}
+	}
+	else if (Part == 3 && T() > 5.0)
+	{
+		if (Judge(TEXT("after a scene that never gave the screen back"), false, false))
+		{
+			Arms->Kill(nullptr);
+		}
+	}
+	else if (Part == 4 && T() > 3.0)
+	{
+		if (Arms->GetCondition() == EBCCondition::Able && Judge(TEXT("after death"), false, false))
+		{
+			Note = TEXT("map, money, what to do and the keys are painted on foot, with a gun, at the wheel, after a scene and after death");
+			return EResult::Yes;
 		}
 	}
 	return EResult::Going;

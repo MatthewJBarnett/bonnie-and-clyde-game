@@ -103,7 +103,7 @@ done
 
 # by_time.sh sees this and leaves the computer to the game until it has ended.
 echo $$ > Saved/play_first
-echo; echo "Starting the game. The first time takes a few minutes, because the graphics are prepared: a black or grey picture and stutters are normal at first."
+echo; echo "Starting the game. The first time takes a few minutes: the game prepares the town and shows how long it still needs. If something is wrong while you play, press fn and F9: a report then lies on your desktop, in the folder Grapevine notes."
 start "$PWD/BonnieClyde.uproject" "$PWD/Saved/Logs/play.log"
 echo; echo "The game has ended."
 grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log 2>/dev/null | head -5

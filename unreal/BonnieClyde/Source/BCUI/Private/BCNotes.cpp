@@ -2,6 +2,7 @@
 
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCPreparing.h"
 #include "BCUISubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -33,13 +34,18 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "UnrealClient.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace BCNotes
 {
 	constexpr double Remembered = 30.0;
 	constexpr double WriteEvery = 5.0;
 	constexpr int32 MostMoments = 120;
-	constexpr int32 MostFrames = 300;
+	/** A minute at 120 a second. */
+	constexpr int32 MostFrames = 7200;
+	constexpr float LongFrame = 0.06f;
+	/** Of the log that goes into a note, and into the file of every five seconds. A report has all of it. */
+	constexpr int32 LinesOfNote = 40;
 	/** What happens further away than this is not what the player did or saw. */
 	constexpr double Near = 4000.0;
 
@@ -103,7 +109,7 @@ namespace BCNotes
 	}
 }
 
-/** F8 everywhere, also while a page has the keys. */
+/** F8 and F9 everywhere, also while a page has the keys. */
 class FBCNotesKey : public IInputProcessor
 {
 public:
@@ -112,14 +118,22 @@ public:
 	virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override {}
 	virtual bool HandleKeyDownEvent(FSlateApplication& SlateApp, const FKeyEvent& InKeyEvent) override
 	{
-		if (InKeyEvent.GetKey() != EKeys::F8)
+		const bool bReport = InKeyEvent.GetKey() == EKeys::F9;
+		if (!bReport && InKeyEvent.GetKey() != EKeys::F8)
 		{
 			return false;
 		}
 		const TSharedPtr<FBCNotes> Mine = Notes.Pin();
 		if (Mine.IsValid() && !InKeyEvent.IsRepeat())
 		{
-			Mine->Begin();
+			if (bReport)
+			{
+				Mine->Report();
+			}
+			else
+			{
+				Mine->Begin();
+			}
 		}
 		return true;
 	}
@@ -170,6 +184,7 @@ FBCNotes::FBCNotes(UBCUISubsystem& InOwner) : Owner(InOwner)
 	{
 		GLog->AddOutputDevice(&Log);
 	}
+	GarbageHandle = FCoreUObjectDelegates::GetPostGarbageCollect().AddLambda([this]() { LastGarbage = FPlatformTime::Seconds(); });
 	Shot = LastFolder() / FString::Printf(TEXT("picture_%u.png"), FPlatformProcess::GetCurrentProcessId());
 	// A test that is stopped from outside has not crashed.
 	bWatchesRun = !GIsEditor && !FApp::IsUnattended() && !FParse::Param(FCommandLine::Get(), TEXT("BCGuest"));
@@ -192,6 +207,7 @@ FBCNotes::~FBCNotes()
 		FSlateApplication::Get().UnregisterInputPreProcessor(Key);
 	}
 	Watch(nullptr);
+	FCoreUObjectDelegates::GetPostGarbageCollect().Remove(GarbageHandle);
 	FCoreDelegates::OnHandleSystemError.Remove(CrashHandle);
 	if (!LastFile.IsEmpty())
 	{
@@ -415,6 +431,10 @@ TSharedRef<FJsonObject> FBCNotes::Describe(bool bMayWait) const
 	AddLines(TEXT("before"), Before);
 	TArray<FString> Lines;
 	Log.Read(Lines, bMayWait);
+	if (Lines.Num() > BCNotes::LinesOfNote)
+	{
+		Lines.RemoveAt(0, Lines.Num() - BCNotes::LinesOfNote);
+	}
 	AddLines(TEXT("log"), Lines);
 	return Out;
 }
@@ -429,6 +449,78 @@ void FBCNotes::WriteLast(bool bBroken)
 	const TSharedRef<FJsonObject> Now = Describe(!bBroken);
 	Now->SetBoolField(TEXT("broken"), bBroken);
 	BCNotes::ToFile(BCNotes::ToText(Now), LastFile);
+}
+
+// ---------------------------------------------------------------- a report
+
+void FBCNotes::NoteLong(double Now, float Seconds)
+{
+	if (Long.Num() >= 200)
+	{
+		Long.RemoveAt(0, 50);
+	}
+	FLong& One = Long.AddDefaulted_GetRef();
+	One.Time = Now;
+	One.Ms = Seconds * 1000.f;
+	One.Why = FBCPending::Now(Owner.GetPlayWorld()).Describe();
+	if (Now - LastGarbage < Seconds + 0.05)
+	{
+		One.Why += One.Why.IsEmpty() ? TEXT("tidying of memory") : TEXT(", tidying of memory");
+	}
+	if (!FApp::HasFocus())
+	{
+		One.Why += One.Why.IsEmpty() ? TEXT("the window was not in front") : TEXT(", the window was not in front");
+	}
+}
+
+void FBCNotes::Report()
+{
+	const double Now = FPlatformTime::Seconds();
+	// Also learns which names have to stay out.
+	const TSharedRef<FJsonObject> Known = Describe(true);
+	TArray<float> Times;
+	float Sum = 0.f;
+	for (int32 Index = 0; Index < FrameTimes.Num() && Sum < 60.f; ++Index)
+	{
+		const float One = FrameTimes[(NextFrame - 1 - Index + FrameTimes.Num() * 2) % FrameTimes.Num()];
+		Sum += One;
+		Times.Add(One * 1000.f);
+	}
+	Times.Sort();
+	const auto Part = [&Times](double Share) { return Times.IsEmpty() ? 0.f : Times[FMath::Min(Times.Num() - 1, FMath::FloorToInt32(Times.Num() * Share))]; };
+	FString Text = TEXT("Report of the last minute (F9)\n");
+	const auto Add = [&Text](const TCHAR* What, const FString& Value) { Text += FString::Printf(TEXT("%s: %s\n"), What, *Value); };
+	for (const TCHAR* Field : { TEXT("version"), TEXT("written"), TEXT("map"), TEXT("role"), TEXT("place"), TEXT("position"), TEXT("gameTime"), TEXT("character"), TEXT("body"), TEXT("mission"), TEXT("stage") })
+	{
+		Add(Field, BCNotes::TextOf(*Known, Field));
+	}
+	Add(TEXT("computer"), FBCPending::DescribeMachine());
+	Add(TEXT("speed"), FString::Printf(TEXT("%.0f pictures a second over %.0f s; the middle one took %.1f ms, 95 of 100 at most %.1f, 99 of 100 %.1f, the slowest %.0f"), Sum > 0.f ? Times.Num() / Sum : 0.f, Sum, Part(0.5), Part(0.95), Part(0.99), Part(1.0)));
+	Add(TEXT("still being made now"), FBCPending::Now(Owner.GetPlayWorld()).Describe());
+	Add(TEXT("HUD"), Owner.DescribeHud());
+	TArray<FLong> Recent = Long.FilterByPredicate([Now](const FLong& One) { return Now - One.Time < 60.0; });
+	Text += FString::Printf(TEXT("\nPictures that took longer than 60 ms: %d. The worst:\n"), Recent.Num());
+	Recent.Sort([](const FLong& A, const FLong& B) { return A.Ms > B.Ms; });
+	for (int32 Index = 0; Index < FMath::Min(Recent.Num(), 15); ++Index)
+	{
+		Text += FString::Printf(TEXT("  %2.0f s ago, %4.0f ms: %s\n"), Now - Recent[Index].Time, Recent[Index].Ms, Recent[Index].Why.IsEmpty() ? TEXT("no cause known") : *Recent[Index].Why);
+	}
+	Text += TEXT("\nWhat happened:\n");
+	for (const FMoment& One : Moments)
+	{
+		if (Now - One.Time < 60.0)
+		{
+			Text += FString::Printf(TEXT("  %2.0f s ago: %s%s\n"), Now - One.Time, *One.What, One.Times > 1 ? *FString::Printf(TEXT(" (%d times)"), One.Times) : TEXT(""));
+		}
+	}
+	TArray<FString> Lines;
+	Log.Read(Lines, true);
+	Text += TEXT("\nThe end of the log:\n") + FString::Join(Lines, TEXT("\n")) + TEXT("\n");
+	const FString Folder = NotesFolder();
+	const FString Name = FDateTime::Now().ToString(TEXT("report_%Y-%m-%d_%H-%M-%S.txt"));
+	const bool bKept = BCNotes::ToFile(Clean(Text), Folder / Name);
+	Owner.ShowToast(!bKept ? TEXT("The report couldn't be written.") : Folder.Contains(TEXT("/Desktop/")) ? TEXT("A report of the last minute is in the folder Grapevine notes on your desktop.") : TEXT("A report of the last minute is kept in the game's own folder."),
+		bKept ? EBCUITone::Good : EBCUITone::Bad, TEXT("news"), TEXT("notes"));
 }
 
 // ---------------------------------------------------------------- a note
@@ -471,6 +563,10 @@ void FBCNotes::Tick(float DeltaTime)
 	{
 		FrameTimes[NextFrame] = Real;
 		NextFrame = (NextFrame + 1) % BCNotes::MostFrames;
+	}
+	if (Real > BCNotes::LongFrame)
+	{
+		NoteLong(Now, Real);
 	}
 	const FBCHudData& Hud = Owner.GetHud();
 	if (Now > NextPlace && Owner.GetPerson())

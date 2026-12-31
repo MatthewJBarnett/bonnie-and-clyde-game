@@ -16,8 +16,47 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Interfaces/BCWorldGenInterface.h"
+#include "HAL/PlatformMisc.h"
+#include "HAL/PlatformProcess.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "Net/UnrealNetwork.h"
+
+void UBCGameInstance::Init()
+{
+	Super::Init();
+	const TCHAR* Line = FCommandLine::Get();
+	bool bByHand = !GIsEditor && FApp::CanEverRender() && !FApp::IsUnattended();
+	for (const TCHAR* Script : { TEXT("bcplay"), TEXT("BCSkipTitle"), TEXT("BCGuest"), TEXT("BCBot"), TEXT("BCHost"), TEXT("BCSecond") })
+	{
+		bByHand &= !FParse::Param(Line, Script);
+	}
+	if (!bByHand)
+	{
+		return;
+	}
+	const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("running.txt"));
+	FString Text;
+	const uint32 Mine = FPlatformProcess::GetCurrentProcessId();
+	const uint32 Other = FFileHelper::LoadFileToString(Text, *File, FFileHelper::EHashOptions::None, FILEREAD_Silent) ? static_cast<uint32>(FCString::Atoi(*Text)) : 0u;
+	if (Other != 0 && Other != Mine && FPlatformProcess::IsApplicationRunning(Other))
+	{
+		// The number may have gone to another program since.
+		const FString Program = FPlatformProcess::GetApplicationName(Other);
+		if (Program.Contains(TEXT("BonnieClyde")) || Program.Contains(TEXT("UnrealEditor")))
+		{
+			UE_LOG(LogBC, Warning, TEXT("The game runs already as process %u. This one ends."), Other);
+			FPlatformMisc::MessageBoxExt(EAppMsgType::Ok, TEXT("The game is already open on this computer. Two at once would both be slow.\n\nPlease go on in the window that is open, or close it first."), TEXT("Bonnie and Clyde"));
+			FPlatformMisc::RequestExit(false);
+			return;
+		}
+	}
+	FFileHelper::SaveStringToFile(FString::FromInt(static_cast<int32>(Mine)), *File);
+}
 
 namespace
 {

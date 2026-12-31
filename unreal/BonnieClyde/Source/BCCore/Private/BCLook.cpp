@@ -9,6 +9,7 @@
 #include "BCGameUserSettings.h"
 #include "BCQuiet.h"
 #include "BCLog.h"
+#include "BCStandIns.h"
 #include "BCTestMap.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -832,6 +833,10 @@ namespace BCLook
 				Shot.Ms = Run.Frames.Num() ? Run.Frames[Run.Frames.Num() / 2] : 0.0;
 				Shot.GpuMs = Run.Gpu.Num() ? Run.Gpu[Run.Gpu.Num() / 2] : 0.0;
 				Shot.Worst = Run.Frames.Num() ? Run.Frames.Last() : 0.0;
+				for (const FString& Fault : BCStandIns::Find(World))
+				{
+					Note(Run, TEXT("STAND-IN ") + Fault);
+				}
 				UE_LOG(LogBC, Display, TEXT("BC.Look: %s: frame %.1f ms, GPU %.1f, longest %.0f, quiet after %.0f s%s%s"), *Shot.Id, Shot.Ms, Shot.GpuMs, Shot.Worst, Shot.Waited, Shot.Note.IsEmpty() ? TEXT("") : TEXT(". "), *Shot.Note);
 				Enter(EStage::Picture);
 				FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Look_%s.png"), *Shot.Id), false, false);

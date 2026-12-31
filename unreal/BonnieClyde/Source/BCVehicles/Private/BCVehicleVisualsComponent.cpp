@@ -28,6 +28,7 @@
 #include "HAL/PlatformTime.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCSignInterface.h"
+#include "MaterialDomain.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
@@ -321,6 +322,15 @@ void UBCVehicleVisualsComponent::Ask(FName Car)
 		if (!Other.IsNone())
 		{
 			Ask(Other);
+			return;
+		}
+		// Nothing whole of its kind: rather this one as it is.
+		const UBCModelAsset* Broken = Cast<UBCModelAsset>(PathOfCar(Car).TryLoad());
+		const FBCModelPart* Body = Broken ? Broken->FindPart(TEXT("body")) : nullptr;
+		if (Body && Body->Mesh)
+		{
+			BuildFromArt(*Broken);
+			Refresh();
 			return;
 		}
 		// Boxes are only for a project that has no car at all.

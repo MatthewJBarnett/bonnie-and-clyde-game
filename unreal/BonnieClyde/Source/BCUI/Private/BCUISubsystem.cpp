@@ -7,6 +7,7 @@
 #include "BCCoreTags.h"
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
+#include "BCGameUserSettings.h"
 #include "BCGameFramework.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
@@ -69,6 +70,10 @@ void UBCUISubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UBCUISubsystem::Tick), 0.f);
 	Notes = MakeShared<FBCNotes>(*this);
+	if (UBCGameUserSettings* Graphics = UBCGameUserSettings::Get())
+	{
+		Graphics->OnPictureLowered.AddUObject(this, &UBCUISubsystem::OnPictureLowered);
+	}
 }
 
 void UBCUISubsystem::Deinitialize()
@@ -209,9 +214,14 @@ bool UBCUISubsystem::Tick(float DeltaTime)
 	{
 		PollWait = 0.1f;
 		Poll();
+		SayNow();
+		ListKeys();
 		PollPages();
 	}
+	DropOldHiders(DeltaTime);
 	Gather(DeltaTime);
+	WatchKeys(DeltaTime);
+	WatchHud(DeltaTime);
 	UpdateTimers(DeltaTime);
 	UpdateCrewNews();
 	OfferPages();
@@ -353,6 +363,10 @@ void UBCUISubsystem::Detach()
 	bTitleShown = false;
 	Subtitles.Reset();
 	Hiders.Reset();
+	HiderAge.Reset();
+	PaintedAt = MapPaintedAt = 0.0;
+	Unpainted = TitleGone = 0.f;
+	HudRenewed = 0;
 	bPhoto = false;
 	bMission = bChoice = bShop = false;
 	MissionShown = ChoiceShown = ShopShown = NAME_None;
@@ -380,6 +394,7 @@ void UBCUISubsystem::BindInput(APlayerController* Controller)
 	Input->BindAction(Keys->GetAction(BCInput::Menu), ETriggerEvent::Started, this, &UBCUISubsystem::OnMenuKey);
 	Input->BindAction(Keys->GetAction(BCInput::Map), ETriggerEvent::Started, this, &UBCUISubsystem::OnMapKey);
 	Input->BindAction(Keys->GetAction(BCInput::Journal), ETriggerEvent::Started, this, &UBCUISubsystem::OnJournalKey);
+	Input->BindAction(Keys->GetAction(BCInput::Help), ETriggerEvent::Started, this, &UBCUISubsystem::OnHelpKey);
 	Input->BindAction(Keys->GetAction(BCInput::PhotoMode), ETriggerEvent::Started, this, &UBCUISubsystem::OnPhotoKey);
 	Input->BindAction(Keys->GetAction(BCInput::TellUs), ETriggerEvent::Started, this, &UBCUISubsystem::OnTellKey);
 	Input->BindAction(Keys->GetAction(BCInput::Ping), ETriggerEvent::Started, this, &UBCUISubsystem::OnPingStart);
@@ -1071,6 +1086,10 @@ void UBCUISubsystem::OfferPages()
 			bTitleDone = true;
 			bCastOffered |= bSkip;
 		}
+		else if (PrepareTown())
+		{
+			return;
+		}
 		else if (!bTitleShown)
 		{
 			bTitleShown = true;
@@ -1090,6 +1109,59 @@ void UBCUISubsystem::OfferPages()
 			OpenPage(EBCUIPage::Cast);
 		}
 	}
+}
+
+bool UBCUISubsystem::PrepareTown()
+{
+	// Once in each run of the program: a second world of the same town has everything already.
+	static bool bPrepared = false;
+	APlayerController* Player = GetController();
+	if (bPrepared || !Player)
+	{
+		return false;
+	}
+	if (!bPreparing)
+	{
+		if (FApp::IsUnattended() || !FApp::CanEverRender() || FParse::Param(FCommandLine::Get(), TEXT("BCNoPrepare")))
+		{
+			bPrepared = true;
+			return false;
+		}
+		bPreparing = true;
+		PickStill();
+		Still.Help = TEXT("The first start takes some minutes, later ones a few seconds. You can press Space to begin at once, but then the picture will stop and start for a while.");
+	}
+	const bool bDone = Preparing.Step(*Player) || Player->IsInputKeyDown(EKeys::SpaceBar);
+	if (bDone)
+	{
+		Preparing.Finish(Player);
+		bPreparing = false;
+		bPrepared = true;
+		SetFade(0.f, 1.2f);
+	}
+	return !bDone;
+}
+
+void UBCUISubsystem::OnPictureLowered()
+{
+	ShowToast(TEXT("The game was running slowly, so the picture is a little simpler now. It gets better again by itself when there is room."), EBCUITone::Plain, TEXT("news"), TEXT("picture"));
+}
+
+FString UBCUISubsystem::DescribeHud() const
+{
+	TArray<FString> Why;
+	if (!Layout) { Why.Add(TEXT("it was never made")); }
+	if (!Bound.IsValid()) { Why.Add(TEXT("no player")); }
+	if (!GetPerson()) { Why.Add(TEXT("no body")); }
+	if (!bTitleDone) { Why.Add(TEXT("the first page is not over")); }
+	if (bPreparing) { Why.Add(TEXT("the town is being prepared")); }
+	if (bPhoto) { Why.Add(TEXT("photo mode")); }
+	if (Curtain > 0.f) { Why.Add(TEXT("the curtain is down")); }
+	if (Hud.Letterbox >= 0.5f) { Why.Add(TEXT("the bars of a scene")); }
+	if (Hud.Fade > 0.5f) { Why.Add(TEXT("the screen is black")); }
+	for (const FOpenPage& Open : Pages) { Why.Add(FString::Printf(TEXT("page %d is open"), static_cast<int32>(Open.Page))); }
+	for (const TPair<FName, bool>& Hider : Hiders) { Why.Add(TEXT("hidden by ") + Hider.Key.ToString()); }
+	return Why.IsEmpty() ? FString(TEXT("on")) : TEXT("OFF or covered: ") + FString::Join(Why, TEXT(", "));
 }
 
 void UBCUISubsystem::EnterGame()
@@ -1203,6 +1275,12 @@ bool UBCUISubsystem::IsBusy() const
 
 void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 {
+	if (bPreparing)
+	{
+		Hud.Fade = 1.f;
+		SetFade(1.f, 0.f);
+		return;
+	}
 	if (Curtain <= 0.f)
 	{
 		// The photograph goes with the curtain, and does not come back with the next black of a scene.
@@ -1538,10 +1616,12 @@ void UBCUISubsystem::SetHudHidden(FName Source, bool bHidden, bool bLetterbox)
 	if (bHidden)
 	{
 		Hiders.Add(Source, bLetterbox);
+		HiderAge.Add(Source, 0.f);
 	}
 	else
 	{
 		Hiders.Remove(Source);
+		HiderAge.Remove(Source);
 	}
 }
 
@@ -1895,7 +1975,8 @@ void UBCUISubsystem::Gather(float DeltaTime)
 
 	SinceBodyChange += DeltaTime;
 	SinceWeaponChange += DeltaTime;
-	const bool bCalm = GetSetting(TEXT("hud.calm"), 1.f) > 0.5f;
+	const bool bCalm = GetSetting(TEXT("hud.quiet"), 0.f) > 0.5f;
+	Hud.MoneyShown = bCalm ? Hud.MoneyShown : FMath::Max(Hud.MoneyShown, 1.f);
 	const bool bBody = !bCalm || SinceBodyChange < 5.f || Hud.Health < 0.6f || Hud.Stamina < 0.97f || Hud.Breath < 0.99f || !Hud.bHolstered;
 	const bool bWeapon = !bCalm || SinceWeaponChange < 3.f || !Hud.bHolstered;
 	Hud.HealthShown = FMath::FInterpConstantTo(Hud.HealthShown, bBody ? 1.f : 0.f, DeltaTime, 4.f);

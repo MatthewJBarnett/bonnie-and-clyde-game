@@ -312,11 +312,12 @@ class Surface:
 
 def brows(p, surf, mat, spec, seed=8):
     """spec: rows of (x beyond the nose, height over the eye, half thickness) along the brow, metres; dens = hairs each side"""
-    rng = np.random.default_rng(seed); K = np.array(spec['line']); n = spec['dens']; roots, dirs, L = [], [], []
+    rng = np.random.default_rng(seed); K = np.array(spec['line']); sf = spec.get('soft', 0.); n = int(spec['dens'] * (1 - .22 * sf)); edge = [];  # soft: fewer hairs, single ones beyond the edge, longer at the inner end
+    roots, dirs, L = [], [], []
     for s in (1, -1):
-        t = np.sort(rng.beta(1.55, 1.70, n)); t = np.where(rng.random(n) < .16, rng.uniform(-.06, .5, n), t); t = np.sort(t); x = np.interp(t, np.linspace(0, 1, len(K)), K[:, 0]) + rng.normal(0, .0011, n) - .0030 * rng.random(n) ** 3 * (t < .12); mid = np.interp(t, np.linspace(0, 1, len(K)), K[:, 1]); half = np.interp(t, np.linspace(0, 1, len(K)), K[:, 2]); v = np.clip(rng.normal(0, .62, n) + .35 * np.sin(t * 23 + s) * rng.random(n), -1.25, 1.25); q = surf.ray(s * x, p.L['eye'][2] + mid + v * half); roots.append(q)
-        inn = ss(.30, .0, t); ang = np.radians(18 + 62 * inn - v * 26 * (1 - inn) - 34 * ss(.6, 1, t)) + rng.normal(0, .13, n); dirs.append(np.stack([s * np.cos(ang), .25 * t, np.sin(ang)], 1)); L.append(spec['long'] * np.clip(.45 + t / .16, .45, 1) * (.62 + .38 * np.sin(np.pi * np.clip(t + .12, 0, 1))) * rng.uniform(.45, 1.25, n))
-    R, D, L = np.concatenate(roots), np.concatenate(dirs), np.concatenate(L); T, B = surf.bary(R); tt = np.linspace(0, 1, 5); wide = rng.uniform(.6, 1.35, (len(R), 1))
+        t = np.sort(rng.beta(1.55, 1.70, n)); t = np.where(rng.random(n) < .16, rng.uniform(-.06, .5, n), t); t = np.sort(t); x = np.interp(t, np.linspace(0, 1, len(K)), K[:, 0]) + rng.normal(0, .0011, n) - .0030 * rng.random(n) ** 3 * (t < .12); mid = np.interp(t, np.linspace(0, 1, len(K)), K[:, 1]); half = np.interp(t, np.linspace(0, 1, len(K)), K[:, 2]); v = np.clip(rng.normal(0, .62 + .20 * sf, n) + .35 * np.sin(t * 23 + s) * rng.random(n), -1.25 - .6 * sf, 1.25 + .6 * sf); edge.append(np.abs(v)); q = surf.ray(s * x, p.L['eye'][2] + mid + v * half); roots.append(q)
+        inn = ss(.30, .0, t); ang = np.radians(18 + 62 * inn - v * 26 * (1 - inn) - 34 * ss(.6, 1, t)) + rng.normal(0, .13, n); dirs.append(np.stack([s * np.cos(ang), .25 * t, np.sin(ang)], 1)); L.append(spec['long'] * (np.clip(.45 + t / .16, .45, 1) * (1 - sf) + (1.15 - .25 * np.clip(t / .3, 0, 1)) * sf) * (.62 + .38 * np.sin(np.pi * np.clip(t + .12, 0, 1))) * rng.uniform(.45, 1.25, n))
+    R, D, L = np.concatenate(roots), np.concatenate(dirs), np.concatenate(L); T, B = surf.bary(R); tt = np.linspace(0, 1, 5); wide = rng.uniform(.6, 1.35, (len(R), 1)) * (1 - .30 * sf * np.clip(np.concatenate(edge) - .5, 0, 1))[:, None]
     def mk(co):
         r = surf.at(co, T, B); v = co[surf.tri[T]]; N = nrm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); d = nrm(D - N * (D * N).sum(1, keepdims=True)); P = r[:, None] + d[:, None] * (tt * 1.)[None, :, None] * L[:, None, None] + N[:, None] * ((.0002 + .00075 * np.sin(np.pi * tt * .9))[None, :, None]); P[..., 2] -= (tt ** 2)[None] * L[:, None] * .10
         return ribbons(P, N, np.array([.8, 1, .8, .5, .12])[None] * .000074 * wide)

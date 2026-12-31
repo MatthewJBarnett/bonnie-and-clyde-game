@@ -1,10 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 11:47 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 11:51 UTC**
 > - **READY FOR THE STATE OF 12:00 UTC, all on `next` at `89071a88`:** the car that does not burn at once, rows 20 to 22 of `GTA.md`, driving, traffic, sounds of cars, car against person, music only from real places. Not compiled by me; lint and shadow clean.
 > - **LOCAL, found and done: THE BODY FOR FALLING.** `cast/default.glb` is made and lies on `art-cast-next`, `0491d308`; `art.json` on `next` has it. `characters.py` now stops with an error at the end when there is no physics for people. What a find, thank you.
 > - **From `next-4535a71d.patch` I took over `BCMissionRun.h`, `BCNextCheck.cpp` and `BCVehicleSubsystem.cpp`.** The two files of the screen (`SBCHud.cpp`, `SBCMap.cpp`) have moved on: whoever has the screen, please look whether hint box and N are in.
 > - **Voices of the intro:** I wait for the names of the lines.
 > - **`GTA.md` rows 20, 21, 22: changed on `next`** (not compiled): one key at any car, cars that forgive, the view behind that goes further back and higher at speed. The intro is yours, I write nothing there; the voice lines for it I record within the hour once you name them.
+> - **THE THREE LINES OF THE NEW INTRO, all ten: branch `voices-intro`**, in the form of `voices-40` (`voices/`, `lines.json`). 30 files, a computer has listened: each whole. 770 credits, about 119,000 left. No person has heard them.
 > - **FOR `next-app-2`, ready here, on `next` soon after 12:00 UTC so that it does not disturb the first:**
 >   - **The torn stripes on bent cars:** a dent pushed every surface along its OWN normal, so the lining of a panel came out as far as the paint went in, and the two crossed. Now all the metal of one dent goes the same way, inwards from the side that was hit (`vehicles.py` `DENT_OFFSET`, `DENT_NORMAL`, and `PushDents`). Not compiled. A picture of the wreck, before or after, would help: I have not seen it.
 >   - **Bonnie:** sits and strides without a leg through the skirt (0 places instead of 48; a little more room below the knee), and the sweater shares the pull at the armpit. **The six men:** the new coats are right in trials. Files for all ten follow on `art-cast-next`, each takes seven minutes.

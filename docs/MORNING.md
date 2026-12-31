@@ -1,43 +1,38 @@
 # Good morning
-**Please don't play the app that lies ready now, the second version.** Bonnie, Kelly and Hamer have no body in it: you only see a hat. We have found the cause and mended it, and a new app is being made. *(open: when it is ready.)*
+December 31, 2026, for both of you. Written at 9:20 a.m. in Hawaii. *(open)*: not known yet.
 
-December 31, 2026, for both of you. Written at 7:30 a.m. in Hawaii. *(open)*: not known yet.
+**The third version is ready.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (14 GB). It has replaced the second one. Open it with a double-click.
 
-**The second version has replaced the first, but please wait for the next one.** On the Mac that built it, it lies in the game's project folder and is called **Play Bonnie and Clyde** (14 GB). **Always open it with a double-click.** Opened like that, it didn't crash in any test. The first version sometimes crashed at once when it was started in another way, and we don't know yet whether this one does.
+**What to do first**
+1. Start a **new game**. Old saved games may not work.
+2. Go to **Knuckles Doyle**, who waits on Main Street, and press E.
+3. Rob the **bank** with him.
+4. Then do the job for **Opal Reeves**.
 
-**For the other Mac:** pass the new app on when it is ready, not this one. The steps are at the end of this page. *(open: nobody has tried that yet. "Get the game", which downloads and builds it there, is a second way, but it isn't ready.)*
+It takes about ten minutes. [This page](unreal/FIVE-MINUTES.md) has the keys and a few more things to try.
 
-**When the new app is ready**, play for [ten minutes](unreal/FIVE-MINUTES.md).
+**For the other Mac:** "Get the game" isn't ready yet. *(open: probably about 11 a.m. in Hawaii.)*
 
-**So far only a test has played it. No person has.** So nothing below is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
+**So far only a test has played it. No person has.** So nothing is finished until you say so. All your points are in [PLAYTEST](unreal/PLAYTEST.md).
 
-![Main Street with the new HUD](unreal/shots/hands_1/hud_new_street.jpg)
+![Main Street with the HUD](unreal/shots/hands_1/hud_new_street.jpg)
 
 ## What works in the test
-All of this was tried in the app itself.
-- **The bank job**, from its first step to its last, five times out of five.
-- **Robbing the store:** you aim, and three seconds later you have the money.
-- **Robbing people:** they put their hands up and drop their wallet.
-- **Shooting:** one shot, and they fall.
-- **Driving at people:** 23 of 24 were hit, also those who ran away. In the tests before, nobody was thrown further than 20 meters.
-- **Taking a car** from its driver.
-- **Being arrested:** you put your hands up, and an officer handcuffs you within 20 seconds.
+All of this was tried in the app itself, and it didn't crash.
+- **The first scene** is new and short. Bonnie, Kelly and Hamer have their bodies again.
+- **The bank job**, from start to end, three times out of three.
+- **The second job**, for Opal Reeves, with both of its endings.
+- **Robbing** the store and people in the street, **shooting**, and **taking a car** from its driver.
+- **Being arrested:** you put your hands up, and an officer handcuffs you within 20 seconds. Soon you are free again.
 - **Dying:** you soon stand in front of the doctor's.
-- **Saving:** the game saves itself about once a minute, and your money is right after loading.
-- **The HUD:** a map, a compass, one short goal, and your gun and its bullets.
+- **Saving:** the game saves itself, and your money is right after loading.
 
 ## What is wrong with it
-- **Bonnie, Kelly and Hamer have no body.** You only see a hat.
-- **Saying hello can go wrong.** Somebody in the street may answer as if you were a burglar: "Who's there? Stop right there!" Then the screen says "Get away", though you did nothing.
-- **If you talk to the same person again, there may be no answer**, although the button says "Talk".
-- **The page of the store is headed "grapevine_store"** instead of "Grapevine General Store".
-- **The old intro and the old faces are still in it**, and there is no second job after the bank.
-- **If you hold the right mouse button while a page closes, you don't aim.** Let go and press it again.
-- **After loading, a car may stand in another place.**
-- **It may not feel quite smooth.** The first version showed about 42 pictures a second. *(open: this one is being measured.)*
+- **In the first scene a stranger stands behind Bonnie**, and the title is missing.
+- **The marshal turns his back** when you talk to him.
+- **When you drive at people, one of them may slip through under the car.** In the last test all 24 were hit, in the one before 20.
+- **It shows about 40 to 44 pictures a second**, so it may not feel quite smooth. We want 60.
 - **Nobody has listened yet** to the voices, the cars and the music.
-
-The third version is meant to repair most of this.
 
 ## What you have to decide, after playing
 1. **Go on, make it smaller, or stop?** We propose to go on if walking, shooting, driving and the bank feel right. If two of them don't, we would keep only the town and the bank.
@@ -59,28 +54,3 @@ The other Mac doesn't need Unreal and has nothing to import. It needs an Apple c
 If macOS says that the app **is damaged**, it broke on the way. Please send the zip again.
 
 **If you are not in the same place, you decide how to send it:** on a drive, over a private Tailscale connection (perhaps an hour and a half), or through your own private cloud account. We don't upload it anywhere.
-
----
-
-## DRAFT for the third version. It isn't valid until this line is gone
-*(Written at 7:30 a.m. in Hawaii. An earlier state of it compiles, the last one hasn't been compiled yet, and nobody has started it. Every sentence marked (check) has to be proven in the running game, or it goes.)*
-
-**There is a newer version.** It is called **Play Bonnie and Clyde**, like the one before. *(open: where it lies, its size, the hour it was made.)* Close the old one and put the new one in its place. Then start a **new game** and play for [ten minutes](unreal/FIVE-MINUTES.md).
-
-### What is new against the second version
-- **A new, short intro:** the street, your two people at their Ford, and Knuckles Doyle. *(check)*
-- **A second job after the bank**, for the reporter Opal Reeves. You photograph the men at the bank and take her the picture. *(check)*
-- **People answer when you talk to them**, also the second time, and nobody takes you for a burglar. *(check)*
-- **Nobody talks into the talk of a job.** *(check)*
-- **An officer who arrests you takes you by the arm** and handcuffs you. *(check)*
-- **Robbed people throw their wallet to the ground.** Walk over it, and the money is yours. *(check)*
-- **Better clothes and faces.** *(check, with pictures)*
-- **Every store has its proper name.** *(check)*
-- **After loading, your car stands where you left it.** *(check)*
-
-### What may still be wrong
-- *(open: pictures a second.)*
-- *(open: what the tests of this version find.)*
-- Nobody has listened to the voices, the cars and the music yet. *(check)*
-
-**If this version isn't ready or fails its tests, the second one is made anew with whole people.** Until then there is no app to play.

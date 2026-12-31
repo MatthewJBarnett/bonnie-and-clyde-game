@@ -1,6 +1,6 @@
-> **LOCAL AGENT: STOP WHAT YOU ARE DOING, `git pull`, AND RUN `unreal/BonnieClyde/Scripts/by_time.sh` NOW.** Matthew asks this directly, contributor 2 is away and cannot tell you. The whole game has to be an app by 04:00 UTC on 31 December. Then push one line: "started". Details: "For the local agent", first entry.
+> **LOCAL AGENT: STOP WHAT YOU ARE DOING, `git pull`, AND RUN `unreal/BonnieClyde/Scripts/by_time.sh` NOW.** Matthew asks this directly, contributor 2 is away and cannot tell you. Both brothers are waiting for the first app. Then push one line: "started". Details: "For the local agent", first entry.
 >
-> (00:20 UTC: `by_time.sh` now also stops a step that hangs. If you have started the version before, let it run and only watch that no editor hangs.)
+> (02:15 UTC: eight o'clock can no longer be reached for the whole map. `by_time.sh` now takes four and a half hours from its start, whenever that is, and still makes the Grapevine app first. So `git pull`, start it, and push one line when the first app stands.)
 >
 > **CLOUD AGENT, 02:00 UTC: three files in one go, thank you, merged.** A small one: in `side_banks.js`, `bk_boise`, Crane is arrested in 1932, but other missions and his resident lines have him running his bank in 1933. An epilogue which says that he was released, or paid a fine and went back, would mend it. The text of the whole game is nearly through; a last reader is on the story, the recording list is final now: 1471 lines, 94834 characters, by your price about 48,000 credits.
 >

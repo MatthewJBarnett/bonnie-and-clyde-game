@@ -22979,6 +22979,7 @@
     "type": "goto",
     "at": "radio_mast",
     "radius": 14,
+    "arriveLate": true,
     "timeLimit": 110,
     "objective": "Race to the Border Radio Station, and be back before three",
     "music": "chase",
@@ -30001,6 +30002,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 75,
     "checkpoint": true,
     "music": "chase",
@@ -36171,6 +36173,7 @@
      "truck_flatbed",
      "ford_model_a"
     ],
+    "arriveLate": true,
     "timeLimit": 420,
     "onFail": {
      "flags": {
@@ -44405,6 +44408,7 @@
      "z": -1200,
      "snap": "road"
     },
+    "arriveLate": true,
     "timeLimit": 150,
     "checkpoint": true,
     "objective": "Leave the chief's car at the railroad depot, where he will find it",
@@ -52714,6 +52718,7 @@
      "dx": 26,
      "dz": 18
     },
+    "arriveLate": true,
     "timeLimit": 95,
     "checkpoint": true,
     "music": "tension",
@@ -71493,6 +71498,7 @@
     "laps": 1,
     "rivals": [],
     "onFoot": true,
+    "arriveLate": true,
     "timeLimit": 65,
     "music": "chase",
     "objective": "Hotel detectives are on the stairs. Go down the service stairs with Lonnie, who is pushing a laundry basket with one of you in it",
@@ -72045,6 +72051,7 @@
     "rivals": [
      "ford_v8_sedan"
     ],
+    "arriveLate": true,
     "timeLimit": 200,
     "onFail": {
      "flags": {
@@ -72429,6 +72436,7 @@
       0.22
      ]
     },
+    "arriveLate": true,
     "timeLimit": 240,
     "objective": "Set up the last stone behind Slim's Castle, so that the bar is in Oklahoma. Grimes's slot machines are illegal there. Do it before he wakes up",
     "checkpoint": true,
@@ -86228,6 +86236,7 @@
     },
     "radius": 8,
     "objective": "Get to the bridge by the mine before the train",
+    "arriveLate": true,
     "timeLimit": 170,
     "onFail": {
      "flags": {
@@ -91653,6 +91662,7 @@
     "at": "parker_house",
     "radius": 9,
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 200,
     "music": "sorrow",
     "checkpoint": true,
@@ -118308,6 +118318,7 @@
     "radius": 16,
     "inVehicle": true,
     "music": "chase",
+    "arriveLate": true,
     "timeLimit": 62,
     "checkpoint": true,
     "onFail": {
@@ -118986,6 +118997,7 @@
     "objective": "Bring the ice to Aunt Dora's farm",
     "radius": 14,
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 150,
     "checkpoint": true,
     "onFail": {
@@ -120600,7 +120612,7 @@
      "z": 1878,
      "snap": "road"
     },
-    "objective": "This time, do not turn round",
+    "objective": "Drive to the fence of the prison farm. This time, do not turn round",
     "radius": 14,
     "inVehicle": true,
     "checkpoint": true
@@ -121131,6 +121143,13 @@
      "tank_guard"
     ],
     "objective": "It is night, and the man who hurts Clyde is in the washroom. Cross the yard to him without being seen",
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The guard has sent Clyde back to his bunk.",
     "spawn": [
      {
       "key": "tank_guard",
@@ -121287,7 +121306,7 @@
      "rider_0",
      "rider_1"
     ],
-    "objective": "If Clyde wants to free the prisoners, he must know how the prison is guarded. Bonnie: watch the guards, and find out where the prisoners cross the ditch on their way to work",
+    "objective": "Clyde must know how the prison is guarded. Bonnie: go to the ditch that the prisoners cross on their way to work, and do not let the riders see you",
     "music": "tension",
     "spawn": [
      {
@@ -121327,7 +121346,7 @@
    {
     "type": "goto",
     "at": "huntsville_diner",
-    "objective": "Go back to the diner before the guards change",
+    "objective": "Drive back to the diner in Huntsville",
     "radius": 14,
     "inVehicle": true
    },
@@ -122011,7 +122030,7 @@
    {
     "type": "hold_up",
     "key": "poacher",
-    "objective": "A man with a lantern is standing between the trees. Go and see who he is",
+    "objective": "A man with a lantern is standing between the trees. Point your gun at him and find out who he is",
     "music": "tension",
     "spawn": [
      {
@@ -122738,7 +122757,7 @@
      ]
     },
     "prompt": "Put it on the doorstep",
-    "objective": "There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them",
+    "objective": "There are neighbors at the dead man's house. Walk up to them and put the rattle on the doorstep",
     "hold": 2,
     "music": "sorrow",
     "spawn": [
@@ -123027,7 +123046,18 @@
     "detectors": [
      "yard_man"
     ],
-    "objective": "Go to the back of the house quietly",
+    "objective": "Go to the back of the house without the policeman in the yard seeing you",
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "onFail": {
+     "flags": {
+      "st_lamp_alley": false
+     }
+    },
+    "failGoto": "trap",
     "spawn": [
      {
       "key": "yard_man",
@@ -123376,6 +123406,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 190,
     "objective": "The headlights must stay off, and in the fog Bonnie cannot see the road. W.D. is lying on the side of the car and tells her where the road ends. Drive to the river",
     "music": "tension",
@@ -123882,8 +123913,11 @@
     ]
    },
    {
-    "type": "dialogue",
-    "lines": [
+    "type": "enter",
+    "vehicle": "clyde_ford",
+    "objective": "Get into your Ford. Buck wants a race",
+    "checkpoint": true,
+    "say": [
      [
       "buck",
       "Is that your Ford, Clyde? Mine is faster."
@@ -123965,6 +123999,7 @@
     "rivals": [
      "ford_v8_sedan"
     ],
+    "arriveLate": true,
     "timeLimit": 260,
     "objective": "Race Buck to the ghost town. The loser cooks supper",
     "inVehicle": true,
@@ -125831,7 +125866,7 @@
     "checkpoint": true
    },
    {
-    "type": "goto",
+    "type": "sneak",
     "at": {
      "x": 1261,
      "z": -1349,
@@ -125843,10 +125878,22 @@
       -1
      ]
     },
+    "detectors": [
+     "ring_clerk"
+    ],
+    "noise": {
+     "loud": 7,
+     "quiet": 5
+    },
+    "failMessage": "The jeweler heard your steps.",
     "objective": "The jeweler is eating in the next room and listening to baseball on the radio. Go to the safe, and only move when the crowd on the radio is loud",
-    "radius": 4,
     "onFoot": true,
+    "radius": 3,
+    "checkpoint": true,
     "failIf": [
+     {
+      "detected": true
+     },
      {
       "kills": 1
      }
@@ -127030,6 +127077,7 @@
      "snap": "road"
     },
     "objective": "A police car is blocking the driveway. Take off its brake, and push it down the hill",
+    "arriveLate": true,
     "timeLimit": 50,
     "onFail": {
      "heat": 4
@@ -127733,7 +127781,7 @@
     "grade": "color",
     "disarm": true,
     "music": "tension",
-    "objective": "The cinema has put up five big pictures of Bonnie. Take them all down before the film ends, and do not let the usher see you",
+    "objective": "The cinema has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on",
     "onFail": {
      "flags": {
       "st_seen_palace": true
@@ -129662,7 +129710,7 @@
    {
     "type": "wait",
     "seconds": 5,
-    "objective": "Stand up",
+    "objective": "You are hurt. Wait until you can stand",
     "music": "sorrow",
     "say": [
      [
@@ -129924,75 +129972,27 @@
     "timeLimit": 120
    },
    {
-    "type": "collect",
-    "keys": [
-     "bn_soda",
-     "bn_strip",
-     "bn_salve"
-    ],
-    "timeLimit": 70,
-    "objective": "Clean and bandage Bonnie's leg. The others hold the lamp, hold Bonnie and hand you what you need",
+    "type": "interact",
+    "at": {
+     "x": -839.8,
+     "z": -41,
+     "indoor": true,
+     "ref": [
+      "in",
+      "pritchard_farm",
+      0.8,
+      0
+     ]
+    },
+    "prompt": "Clean and bandage the burn",
+    "objective": "Clean and bandage Bonnie's leg. Hold on, even when it hurts her",
+    "hold": 8,
+    "timeLimit": 45,
     "onFail": {
      "flags": {
       "st_hands_shook": true
      }
     },
-    "spawn": [
-     {
-      "key": "bn_soda",
-      "type": "pickup",
-      "item": "baking_soda",
-      "at": {
-       "x": -841,
-       "z": -40,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        2,
-        1
-       ]
-      },
-      "label": "Bowl of baking soda and water",
-      "quest": true
-     },
-     {
-      "key": "bn_strip",
-      "type": "pickup",
-      "item": "bandage_roll",
-      "at": {
-       "x": -837,
-       "z": -39,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        -2,
-        2
-       ]
-      },
-      "label": "Bandages",
-      "quest": true
-     },
-     {
-      "key": "bn_salve",
-      "type": "pickup",
-      "item": "salve",
-      "at": {
-       "x": -836,
-       "z": -44,
-       "indoor": true,
-       "ref": [
-        "in",
-        "pritchard_farm",
-        -3,
-        -3
-       ]
-      },
-      "label": "Mrs. Hollister's salve",
-      "quest": true
-     }
-    ],
     "say": [
      [
       "bonnie",
@@ -130379,9 +130379,14 @@
     "checkpoint": true,
     "failIf": [
      {
+      "fragile": "their_car",
+      "label": "Pain"
+     },
+     {
       "vehicleDestroyed": "their_car"
      }
     ],
+    "failMessage": "Bonnie cannot bear such a drive.",
     "music": "tension",
     "say": [
      [
@@ -131051,7 +131056,14 @@
     "detectors": [
      "beat"
     ],
-    "objective": "Go into the drugstore without the policeman recognising you"
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The policeman has recognized you.",
+    "objective": "Go into the drugstore without the policeman recognizing you"
    },
    {
     "type": "dialogue",
@@ -131185,12 +131197,18 @@
     "objective": "Bring the doctor to the cabin quickly. But if you drive too wildly, his heart will suffer",
     "inVehicle": true,
     "checkpoint": true,
+    "arriveLate": true,
     "timeLimit": 190,
     "failIf": [
+     {
+      "fragile": "finch",
+      "label": "His heart"
+     },
      {
       "dead": "finch"
      }
     ],
+    "failMessage": "The drive was too wild for the doctor. He cannot go on.",
     "onFail": {
      "flags": {
       "st_help_late": true
@@ -131290,7 +131308,14 @@
     "detectors": [
      "watch"
     ],
-    "objective": "The police are watching the front of the house. Go in through the backyards"
+    "objective": "The police are watching the front of the house. Go in through the backyards",
+    "checkpoint": true,
+    "failIf": [
+     {
+      "detected": true
+     }
+    ],
+    "failMessage": "The police in front of the house have seen you."
    },
    {
     "type": "dialogue",
@@ -131329,6 +131354,7 @@
     "objective": "Drive Billie to the cabin as fast as you can",
     "inVehicle": true,
     "checkpoint": true,
+    "arriveLate": true,
     "timeLimit": 330,
     "failIf": [
      {
@@ -131622,7 +131648,7 @@
      "bend_a",
      "bend_b"
     ],
-    "objective": "Let the car roll down the mountain without engine or lights. The brakes make a noise, so use them as little as you can",
+    "objective": "Let the car roll down the mountain without engine or lights. Keep away from the policemen at the bends",
     "checkpoint": true,
     "failIf": [
      {
@@ -133558,6 +133584,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 170,
     "checkpoint": true,
     "objective": "Two tires have been shot flat, and the police can see the sparks. Leave the highway, and drive along the wet creek",
@@ -135220,6 +135247,7 @@
     "inVehicle": true,
     "checkpoint": true,
     "music": "tension",
+    "arriveLate": true,
     "timeLimit": 105,
     "onFail": {
      "flags": {
@@ -136168,6 +136196,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 190,
     "checkpoint": true,
     "music": "chase",
@@ -137479,6 +137508,7 @@
     ],
     "laps": 1,
     "rivals": [],
+    "arriveLate": true,
     "timeLimit": 230,
     "objective": "Drive the route that you practised. Two men are lying in the trunk. The guards are driving towards the horn",
     "inVehicle": true,
@@ -138284,6 +138314,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 85,
     "checkpoint": true,
     "objective": "The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car",
@@ -140066,6 +140097,7 @@
     "objective": "Emma is on her way to the picnic on this road. Stop her before she sees the dead policemen",
     "radius": 18,
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 80,
     "onFail": {
      "flags": {
@@ -143864,6 +143896,7 @@
     "laps": 1,
     "rivals": [],
     "inVehicle": true,
+    "arriveLate": true,
     "timeLimit": 75,
     "remove": [
      "henry_w"

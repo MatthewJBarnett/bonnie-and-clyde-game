@@ -375,7 +375,7 @@ namespace
 				ListBox->SetContent(BuildList());
 				if (bHadFocus)
 				{
-					FocusLater(FName(TEXT("game"), 1 + 1));
+					FocusLater(FName(TEXT("game"), 1));
 				}
 			}
 		}

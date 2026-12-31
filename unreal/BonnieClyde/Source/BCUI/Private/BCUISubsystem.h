@@ -161,8 +161,6 @@ struct FBCHudData
 	float HuntOver = 0.f;
 	/** They sit in the car that the police are looking for. */
 	bool bCarKnown = false;
-	/** The last of the police that were called has come. */
-	bool bNoMorePolice = false;
 
 	FVector Place = FVector::ZeroVector;
 	/** Of the camera. */

@@ -427,7 +427,7 @@ const strike={
   talk('reuben',[
    ['reuben','There\'s something else. That guard asked three times when we\'d cross the bridge by the mine. Then he wanted to get off before it.'],
    ['clyde','Then something\'s going to happen at that bridge. We have to get there before the train.',{any:true,dillinger:'Then something\'s going to happen at that bridge, and he knew when to be off the train. We have to get there first.'}]],{music:'tension'}),
-  {type:'goto',at:S('commerce_mine',42,-36),radius:8,objective:'Get to the bridge by the mine before the train',timeLimit:170,onFail:{flags:f('people_trestle_late')},checkpoint:true,music:'chase',spawn:[prop('charge','crate',S('commerce_mine',42,-37)),ped('pete','Pete Sobol','worker',S('commerce_mine',50,-42),{essential:true})]},
+  {type:'goto',at:S('commerce_mine',42,-36),radius:8,objective:'Get to the bridge by the mine before the train',arriveLate:true,timeLimit:170,onFail:{flags:f('people_trestle_late')},checkpoint:true,music:'chase',spawn:[prop('charge','crate',S('commerce_mine',42,-37)),ped('pete','Pete Sobol','worker',S('commerce_mine',50,-42),{essential:true})]},
   jump('late','people_trestle_late'),
   {type:'interact',key:'charge',prompt:'Pull out the blasting caps',hold:4,objective:'There is dynamite under the bridge. Pull out the blasting caps',timeLimit:40,failMessage:'The dynamite went off under the train.',say:[['bonnie','The crate has the union\'s name on it. Stan\'s own union.',{any:true,st_clair:'The crate has the union\'s name on it. Stan\'s own union. That is too convenient.'}],['clyde','Somebody wants the union to be blamed for this.',{any:true,if:{party:2}}]]},
   jump('caps'),
@@ -910,7 +910,7 @@ const widow={
   tag('letter_end'),
   talk('lottie',[
    ['lottie','Now I have to call the sheriff. It\'s my duty, when I know where you are. I won\'t tell you what I\'m going to say to him. Go now.']]),
-  {type:'goto',at:'parker_house',radius:9,inVehicle:true,timeLimit:200,music:'sorrow',checkpoint:true,objective:'Mrs. Oakes is calling the sheriff. Drive back to Emma\'s house as fast as you can',onFail:{heat:2},say:[['clyde','What did she say?',{any:true,if:{party:2}}],['bonnie','She knew who I was the whole time. She\'s calling the sheriff now, so drive.',{if:{party:2}}]]},
+  {type:'goto',at:'parker_house',radius:9,inVehicle:true,arriveLate:true,timeLimit:200,music:'sorrow',checkpoint:true,objective:'Mrs. Oakes is calling the sheriff. Drive back to Emma\'s house as fast as you can',onFail:{heat:2},say:[['clyde','What did she say?',{any:true,if:{party:2}}],['bonnie','She knew who I was the whole time. She\'s calling the sheriff now, so drive.',{if:{party:2}}]]},
   talk('emma_parker',[['emma_parker','Did you tell her who you are?'],['bonnie','She knew it already, Mama. She asked me if I had shot him.'],['emma_parker','Come here, sweetheart.']]),
   jump('end'),
   tag('listen'),

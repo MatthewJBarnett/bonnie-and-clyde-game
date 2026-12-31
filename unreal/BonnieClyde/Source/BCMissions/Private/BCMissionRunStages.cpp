@@ -1259,6 +1259,11 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 		}
 	}
 
+	// Something loud comes and goes. The first loud part is the first thing they notice; after it goes quiet they have a moment to stop.
+	const float Round = Stage.NoiseLoud + Stage.NoiseQuiet;
+	const float Part = Round > 0.f ? static_cast<float>(FMath::Fmod(GetWorld()->GetTimeSeconds() - StageSince, static_cast<double>(Round))) : 0.f;
+	const bool bLoud = Part < Stage.NoiseLoud;
+	const bool bHeard = !bLoud && Part > Stage.NoiseLoud + 0.7f;
 	float Worst = 0.f;
 	for (FBCMissionSlot* Guard : Guards)
 	{
@@ -1273,6 +1278,14 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 		{
 			const float Range = Settings.DetectDistance * 100.f;
 			const double Distance = FVector::Dist(Eyes->GetActorLocation(), Person->GetActorLocation());
+			if (Round > 0.f)
+			{
+				// In the next room: they are heard and not seen.
+				const float Steps = bHeard && Distance < 20.0 * Metre && BCMissionWorld::SpeedOf(Person) > 60.f ? 1.1f : 0.f;
+				Seen = Steps > Rate ? Person : Seen;
+				Rate = FMath::Max(Rate, Steps);
+				continue;
+			}
 			if (Distance > Range || !AI || !AI->CanSee(Eyes, Person, Range))
 			{
 				continue;
@@ -1324,7 +1337,7 @@ bool ABCMissionRun::TickSneak(const FBCStageDef& Stage, float DeltaSeconds)
 			break;
 		}
 	}
-	SetMeter(Guards.Num() > 0 && !bSeenNow ? Worst : -1.f, TEXT("Seen"));
+	SetMeter(Guards.Num() > 0 && !bSeenNow ? Worst : -1.f, Round > 0.f ? (bLoud ? TEXT("Loud: walk") : TEXT("Quiet: stand still")) : TEXT("Seen"));
 	const float Radius = Stage.Radius > 0.f ? FMath::Max(2.5f, Stage.Radius) : 5.f;
 	return Stage.Type == EBCStageType::Sneak && IsArrived(Goal, Radius, Stage.bInVehicle, Stage.bOnFoot);
 }
@@ -1630,6 +1643,11 @@ bool ABCMissionRun::TickRace(const FBCStageDef& Stage, float DeltaSeconds)
 		}
 		if (RivalGates[Index] >= Gates.Num())
 		{
+			if (Stage.bArriveLate)
+			{
+				BeLate(Stage);
+				continue;
+			}
 			Fail(Stage.FailMessage.IsEmpty() ? FString(TEXT("Somebody else won.")) : Words(Stage.FailMessage));
 			return false;
 		}

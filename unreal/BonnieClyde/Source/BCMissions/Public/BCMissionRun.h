@@ -168,6 +168,8 @@ public:
 	UPROPERTY(Replicated) int16 Needed = 0;
 	/** Server time, 0 for none. */
 	UPROPERTY(Replicated) float TimerEnd = 0.f;
+	/** The time of this way is up; they go on all the same. */
+	UPROPERTY(Replicated) bool bLate = false;
 	/** Everybody is in the hands of the law: the job waits. */
 	UPROPERTY(Replicated) bool bHeld = false;
 	/** 0 to 200 for 0 to 1; 255 hides it. */
@@ -298,6 +300,8 @@ private:
 	/** Everything that was taken, or only what belongs to this character. */
 	void ReturnWeapons(FName Only = NAME_None);
 	void SetLimping(bool bOn);
+	/** The time was up, or a rival was faster, on a stage that has to be gone to its end. */
+	void BeLate(const FBCStageDef& Stage);
 	void SetHidePartner(bool bOn);
 	void LockViewers(bool bOn);
 

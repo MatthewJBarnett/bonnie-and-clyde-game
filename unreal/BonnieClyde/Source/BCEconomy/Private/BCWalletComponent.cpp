@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCLegendInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
@@ -427,6 +428,12 @@ void UBCWalletComponent::ClientCue_Implementation(FName Cue)
 {
 	UBCEventSubsystem* Events = UBCEventSubsystem::Get(this);
 	const APawn* Person = GetPerson();
+	static const TSet<FName> InTheRoom = { TEXT("telephone"), TEXT("dog_bark"), TEXT("shop_bell") };
+	if (UBCAudioServiceBase* Audio = InTheRoom.Contains(Cue) && Person ? UBCAudioServiceBase::Get(this) : nullptr)
+	{
+		Audio->PlayAt(Cue, Person->GetActorLocation() + Person->GetActorForwardVector() * 300.f);
+		return;
+	}
 	if (Events)
 	{
 		Events->Broadcast(BCEconomyTags::Cue, GetOwner(), nullptr, Person ? Person->GetActorLocation() : FVector::ZeroVector, Cue, 1.f);

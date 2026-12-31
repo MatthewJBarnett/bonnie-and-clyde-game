@@ -221,7 +221,7 @@ mission(C,'st_32_black_lake','A House with a Porch','21 May 1934','st_31_trails_
   cut('',[shot('shreveport_docks',[-12,2.4,17],'@henry_w',4,`clyde: There's a police car. I'll drive round the block, and then we'll pick Henry up.`,{fov:36}),
    shot('@henry_w',[.8,1.5,1.5],'@henry_w',5,`henry_w: They're gone. Now I have to run. The sheriff said he'll let me live if I leave them today.`,{near:'shreveport_docks',fov:28})],{music:'sorrow'}),
   ...branch([['st_henry_welcomed',talk(`henry_w: Mr. Barrow came back for me in the fog when nobody else would. And now I'm helping the police to catch him.`,{with:'henry_w'})]],[talk(`henry_w: Mr. Barrow said I'd have to pay him back for getting me out. And now I'm helping the police to catch him.`,{with:'henry_w'})]),
-  st('race',{checkpoints:[R('shreveport_docks',60),R('shreveport_docks',90),R('shreveport_docks',40),R('shreveport_docks',4)],laps:1,rivals:[],inVehicle:true,timeLimit:75,remove:['henry_w'],objective:'Drive round the block, and come back for Henry',music:'tension',onFail:{flags:{st_block_slow:true}}}),
+  st('race',{checkpoints:[R('shreveport_docks',60),R('shreveport_docks',90),R('shreveport_docks',40),R('shreveport_docks',4)],laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:75,remove:['henry_w'],objective:'Drive round the block, and come back for Henry',music:'tension',onFail:{flags:{st_block_slow:true}}}),
   talk(`bonnie: Henry is gone, Clyde. He paid for the sandwiches and left them on the counter.
    clyde: Maybe he was afraid of the police car. He knows what to do.
     clyde: If we lose each other, we meet at his father's house on Wednesday morning, on the road to Sailes.`),

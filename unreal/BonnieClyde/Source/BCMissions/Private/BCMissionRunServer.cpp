@@ -269,6 +269,7 @@ void ABCMissionRun::OpenStage(int32 Index)
 	FarFor = 0.f;
 	LoadStrain = 0.f;
 	bLoadKnown = false;
+	bLate = false;
 	LookReach = 0.f;
 	NobodyFor = 0.f;
 	bWasNear = false;
@@ -832,7 +833,11 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 		CloseStage(NAME_None);
 		return;
 	}
-	if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f)
+	if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f && Stage->bArriveLate)
+	{
+		BeLate(*Stage);
+	}
+	else if (TimerEnd > 0.f && GetServerTime() > TimerEnd && Stage->TimeLimit > 0.f)
 	{
 		if (Stage->bGoesOnWhenLost)
 		{
@@ -1032,7 +1037,9 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 		case EBCFailKind::Fragile:
 			if (const FBCMissionSlot* Slot = FindSlot(Condition.Key); Slot && Slot->Actor.IsValid() && DeltaSeconds > 0.f)
 			{
-				const FVector Velocity = Slot->Actor->GetVelocity();
+				// A person suffers what the car does that they sit in.
+				const AActor* Ride = BCMissionWorld::VehicleOf(Slot->Actor.Get());
+				const FVector Velocity = Ride ? Ride->GetVelocity() : Slot->Actor->GetVelocity();
 				// A guest's car stands still to the bit when their packets stay away, and goes on at full speed with the next one. That is the line and not the driver.
 				const bool bLineHeld = Velocity.IsZero() != LoadVelocity.IsZero() && FMath::Max(Velocity.SizeSquared2D(), LoadVelocity.SizeSquared2D()) > FMath::Square(200.f);
 				if (bLoadKnown && !bLineHeld)
@@ -1043,7 +1050,7 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 				}
 				LoadVelocity = Velocity;
 				bLoadKnown = true;
-				SetMeter(FMath::Min(LoadStrain, 1.f), TEXT("Slipping"));
+				SetMeter(FMath::Min(LoadStrain, 1.f), Condition.Label.IsEmpty() ? TEXT("Slipping") : *Condition.Label);
 				if (LoadStrain >= 1.f)
 				{
 					return FailWith(TEXT("The load is broken."));
@@ -1141,6 +1148,18 @@ void ABCMissionRun::LoseStage()
 	GoTo(Target != INDEX_NONE ? Target : Index + 1);
 }
 
+void ABCMissionRun::BeLate(const FBCStageDef& Stage)
+{
+	if (bLate)
+	{
+		return;
+	}
+	bLate = true;
+	SetTimer(0.f);
+	AddEffects(Stage.OnFail);
+	Dirty();
+}
+
 void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 {
 	if (Phase != EBCRunPhase::Playing || bStageLost)
@@ -1148,7 +1167,7 @@ void ABCMissionRun::Fail(const FString& Reason, bool bFinal)
 		return;
 	}
 	const FBCStageDef* Lost = GetStage();
-	if (!bFinal && Lost && Lost->bGoesOnWhenLost)
+	if (!bFinal && Lost && Lost->bGoesOnWhenLost && !Lost->bArriveLate)
 	{
 		// Left at the end of this tick: whoever called still works on this stage.
 		bStageLost = true;

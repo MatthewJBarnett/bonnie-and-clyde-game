@@ -403,11 +403,15 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	{
 		Out.Meter = Run->Meter / 200.f;
 		Out.MeterLabel = Run->MeterLabel;
-		Out.bMeterIsDanger = Run->MeterLabel == TEXT("Seen") || Run->MeterLabel == TEXT("Suspicion") || Run->MeterLabel == TEXT("Slipping");
+		Out.bMeterIsDanger = Run->MeterLabel == TEXT("Seen") || Run->MeterLabel == TEXT("Suspicion") || Run->MeterLabel == TEXT("Quiet: stand still") || Stage->FailIf.ContainsByPredicate([](const FBCFailDef& Condition) { return Condition.Kind == EBCFailKind::Fragile; });
 	}
 	if (Stage->bOptional)
 	{
 		Out.Extra.Add(TEXT("Optional"));
+	}
+	if (Run->bLate)
+	{
+		Out.Extra.Add(TEXT("You are too late, but go on."));
 	}
 	// Tasks that no prompt explains. The interface puts the keys in.
 	switch (Stage->Type)
@@ -419,7 +423,7 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 		Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
 		break;
 	case EBCStageType::Sneak:
-		Out.Extra.Add(Stage->bAmongPeople ? TEXT("They may see you. Do not hurry, and nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("{Crouch} crouches. Stay out of sight."));
+		Out.Extra.Add(Stage->NoiseLoud > 0.f ? TEXT("Walk while it is loud. Stand still while it is quiet.") : Stage->bAmongPeople ? TEXT("They may see you. Do not hurry, and nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("{Crouch} crouches. Stay out of sight."));
 		break;
 	default:
 		break;

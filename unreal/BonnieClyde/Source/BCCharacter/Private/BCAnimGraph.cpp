@@ -1537,6 +1537,13 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 		}
 		RestFrom[Side] = FVector(PlantedAt[Side].X, PlantedAt[Side].Y, 0.0);
 		RestTurn[Side] = ComponentToWorld.GetRotation() * FootTurn[Side];
+		if (bRolled[Side])
+		{
+			// Off the toes, heel first.
+			const FVector Heel = ComponentToWorld.TransformPosition(Rolled[Side].GetLocation());
+			RestFrom[Side] = FVector(Heel.X, Heel.Y, FMath::Max(0.0, Rolled[Side].GetLocation().Z - AnkleHeight));
+			RestTurn[Side] = ComponentToWorld.GetRotation() * Rolled[Side].GetRotation();
+		}
 	}
 	double Lift = 0.0;
 	double Share = 1.0;
@@ -1545,7 +1552,7 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 		RestStep[Side] += Frame->DeltaTime / RestSeconds[Side];
 		// Over its place before it comes down: a foot that still travels when it touches the ground slides.
 		const double Part = FMath::Min(1.f, RestStep[Side]);
-		Share = FMath::SmoothStep(0.0, 1.0, FMath::Min(1.0, Part * 1.25));
+		Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp((Part - (RestFrom[Side].Z > 12.0 ? 0.0 : 0.14)) / 0.7, 0.0, 1.0));
 		const FVector From(RestFrom[Side].X, RestFrom[Side].Y, Goal.Z);
 		PlantedAt[Side] = FMath::Lerp(From, Goal, Share);
 		// RestFrom.Z: how high it already was when the stop caught it in the air.
@@ -1566,7 +1573,8 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 		FQuat Turn = FQuat::Slerp(ComponentToWorld.GetRotation().Inverse() * RestTurn[Side], StandTurn[Side], Share);
 		FVector At = FootAt[Side];
 		At.Z = AnkleHeight + Lift;
-		if (RestStep[Side] < 0.f && Behind > 10.0)
+		bRolled[Side] = RestStep[Side] < 0.f;
+		if (bRolled[Side] && Behind > 10.0)
 		{
 			// The body has gone over it: up on the toes, which stay where they are.
 			const FQuat Heel = Around(FVector::CrossProduct(UpAxis, Way), static_cast<float>(FMath::Min(46.0, (Behind - 10.0) * 1.5) * FMath::Max(0.0, FVector::DotProduct(Way, Frame->Forward))));
@@ -1574,6 +1582,7 @@ void FBCBodyNode::Rest(int32 Side, FVector (&FootAt)[2], FQuat (&FootTurn)[2], c
 			At += Toes - Heel.RotateVector(Toes);
 			Turn = Heel * Turn;
 		}
+		Rolled[Side] = FTransform(Turn, At);
 		FootAt[Side].X = At.X;
 		FootAt[Side].Y = At.Y;
 		FootAt[Side].Z = FMath::Lerp(FootAt[Side].Z, At.Z, static_cast<double>(StopWeight));
@@ -1616,6 +1625,8 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 		}
 	}
 	bStopping = bHold;
+	bRolled[0] = bRolled[0] && StopWeight > 0.01f;
+	bRolled[1] = bRolled[1] && StopWeight > 0.01f;
 	SinceStop = Frame->bStops && bHold ? 0.f : bHold ? SinceStop + Frame->DeltaTime : 10.f;
 	// Until the clip under it stands as well.
 	StopWeight = Ease(StopWeight, SinceStop < 0.3f ? 1.f : 0.f, Frame->DeltaTime, SinceStop < 0.3f ? 40.f : 14.f);
@@ -1676,7 +1687,7 @@ void FBCBodyNode::Feet(FBCPoseEdit& Edit, FVector (&FootAt)[2], FQuat (&FootTurn
 		if (Far > 15.0 && !bPlanted[Side])
 		{
 			// Off again out of a stop: a quick step to where the walk wants the foot.
-			PlantShift[Side] *= FMath::Exp(-15.f * Frame->DeltaTime);
+			PlantShift[Side] *= FMath::Exp(-12.f * Frame->DeltaTime);
 			FootAt[Side] += PlantShift[Side] + UpAxis * FMath::Min(9.0, Far * 0.25);
 			continue;
 		}

@@ -7,6 +7,7 @@
 class AActor;
 class AController;
 class APawn;
+class APlayerState;
 class UPrimitiveComponent;
 class USceneComponent;
 class USkeletalMeshComponent;

@@ -16,11 +16,11 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    shot('@blanche',[.8,1.5,1.7],'@blanche',5,`blanche: How do you do. I'm Blanche, Buck's wife. I've read about both of you in the newspapers.
     bonnie: I'm Bonnie. I hope we can be friends.`,{near:'cattle_ranch',fov:32})],
    {music:'town',teleport:'cattle_ranch',spawn:[BUCK(F('cattle_ranch',2,12)),BLANCHE(F('cattle_ranch',5,12)),WD(F('cattle_ranch',-6,12)),ped('ranch_hand','worker',F('cattle_ranch',9,14),{name:'Ranch hand',behavior:'work'}),parked('buck_car','ford_model_a','cattle_ranch',-12),parked('clyde_ford','ford_v8_b400','cattle_ranch',12)]}),
-  talk(`buck: Is that your Ford, Clyde? Mine is faster.
+  st('enter',{vehicle:'clyde_ford',objective:'Get into your Ford. Buck wants a race',checkpoint:true,say:`buck: Is that your Ford, Clyde? Mine is faster.
    clyde: No car in Texas is faster than this one.
    blanche: Buck, we came here to talk to your brother, not to race him.
-   buck: Just one race, honey! I haven't driven for more than a year!`),
-  st('race',{checkpoints:way('cattle_ranch','ghost_town',[.2,.4,.6,.8,.97]),laps:1,rivals:['ford_v8_sedan'],timeLimit:260,objective:'Race Buck to the ghost town. The loser cooks supper',inVehicle:true,checkpoint:true,music:'chase',onFail:{flags:{st_buck_won:true}}}),
+   buck: Just one race, honey! I haven't driven for more than a year!`}),
+  st('race',{checkpoints:way('cattle_ranch','ghost_town',[.2,.4,.6,.8,.97]),laps:1,rivals:['ford_v8_sedan'],arriveLate:true,timeLimit:260,objective:'Race Buck to the ghost town. The loser cooks supper',inVehicle:true,checkpoint:true,music:'chase',onFail:{flags:{st_buck_won:true}}}),
   ...branch([['st_buck_won',talk(`buck: I won, Clyde! You're cooking supper!`)]],[talk(`buck: All right, you won. That Ford is fast. I'll cook supper.`)]),
   cut('',[shot('ghost_town',[-20,5,26],'ghost_town',5,`buck: Nobody has lived in this town for years. We can talk here. What did you want to ask me, Clyde?
     clyde: I've missed you, Buck. Will you and Blanche come and stay with us for a while?
@@ -157,7 +157,7 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
    ['now','Call Clyde, and rob the store now with a gun','front',{st_jeweler_front:true}]]),
   label('lunch'),st('collect',{keys:['keys'],objective:'Take the keys while he is not looking'}),
   go(B('joplin_jeweler',0,5),'The store is closed for lunch. Go to the back door',{checkpoint:true}),
-  go(I('joplin_jeweler',-2,-1),'The jeweler is eating in the next room and listening to baseball on the radio. Go to the safe, and only move when the crowd on the radio is loud',{onFoot:true,radius:4,failIf:[{kills:1}],say:`Radio announcer: He hits the ball, and it's a long one! It's going, it's going...
+  st('sneak',{at:I('joplin_jeweler',-2,-1),detectors:['ring_clerk'],noise:{loud:7,quiet:5},failMessage:'The jeweler heard your steps.',objective:'The jeweler is eating in the next room and listening to baseball on the radio. Go to the safe, and only move when the crowd on the radio is loud',onFoot:true,radius:3,checkpoint:true,failIf:[{detected:true},{kills:1}],say:`Radio announcer: He hits the ball, and it's a long one! It's going, it's going...
    clyde: He's listening to the game. He won't hear us.`}),
   st('minigame',{game:'safecrack',opts:{difficulty:2},objective:'Open the safe'}),jump('out'),
   label('front'),st('rob',{at:'joplin_jeweler',min:40,timeLimit:90,objective:'Take the money for the rent and leave before he can telephone the police. Do not hurt him',onFail:{heat:1.5},failIf:[{kills:1}],checkpoint:true,onDone:{places:{joplin_jeweler:{guarded:true}},opinions:{septimus_clore:-15}}}),
@@ -208,7 +208,7 @@ mission(C,'st_16_thirteenth_of_april','The Thirteenth of April','13 April 1933',
   cut('',[shot('joplin_hideout',[-6,1.4,10],'joplin_hideout',2.6,`dunmore: Police! Don't close that door!`,{fov:40}),
    shot('@blanche',[.6,1.5,1.4],'@blanche',4,`blanche: You said there would be no shooting! You promised me, Buck!`,{near:'joplin_hideout',fov:28})],{flash:'gunburst',music:'shootout',place:[act('dunmore',F('joplin_hideout',-2,8),null,'die_back'),act('lyle',F('joplin_hideout',5,14),null,'die_back')]}),
   st('defend',{at:F('joplin_hideout',0,1),seconds:45,heat:3,checkpoint:true,objective:'Three policemen are behind the cars. Keep them away while the others come down the stairs',waves:[{delay:2,spawn:[law('w_a',R('joplin_hideout',-22,4),{count:2,spread:5})]},{delay:24,spawn:[law('w_b',R('joplin_hideout',28,4),{count:2,spread:5,weapon:'shotgun'})]}],failIf:[{character:'dead'}]}),
-  st('deliver',{vehicle:'block',at:R('joplin_hideout',-48),objective:'A police car is blocking the driveway. Take off its brake, and push it down the hill',timeLimit:50,onFail:{heat:4},say:`buck: Help me push, W.D.!
+  st('deliver',{vehicle:'block',at:R('joplin_hideout',-48),objective:'A police car is blocking the driveway. Take off its brake, and push it down the hill',arriveLate:true,timeLimit:50,onFail:{heat:4},say:`buck: Help me push, W.D.!
    wd_jones: I've been hit, Buck! I'm bleeding!`}),
   swap('bonnie',{objective:'Bonnie: get into the car. There is no time to pack'}),
   pick('Bonnie can only carry one thing. What does she take from the table?',[
@@ -256,7 +256,7 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
     Newsreel: This is Clyde Barrow, the killer, and this is his girlfriend with her cigar!`,{lookUp:5}),
    shot('@bonnie',[.8,1.3,1.5],'@bonnie',4,`woman_row: She's so small! She doesn't look dangerous at all.
     man_row: She helped to kill two policemen, Mildred. Of course she's dangerous.`,{near:'dallas_theatre',fov:28})],{grade:'newsreel',music:'newsreel',spawn:[ped('woman_row','woman_town',I('dallas_theatre',3,2),{name:'Woman in the next row',behavior:'sit',essential:true}),ped('man_row','man_town',I('dallas_theatre',4,2),{name:'Her husband',behavior:'sit',essential:true})]}),
-  st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The cinema has put up five big pictures of Bonnie. Take them all down before the film ends, and do not let the usher see you',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[5,3,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
+  st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The cinema has put up five big pictures of Bonnie. Take them all down before the film ends and the lights go on',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[5,3,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
   ...branch([['st_seen_palace',[talk(`woman_row: Harold, that's her! That's Bonnie Parker! She was sitting right next to me!
    usher: Miss! Put those pictures back! They belong to the cinema!
    bonnie: It's my face! Nobody asked me!`),go(R('dallas_theatre',-60),'The people in the cinema have recognised you. Run away with the pictures',{onFoot:true,timeLimit:45,music:'chase',onFail:{heat:1}})]]],[talk(`usher: Miss, where are all the pictures of Bonnie Parker?

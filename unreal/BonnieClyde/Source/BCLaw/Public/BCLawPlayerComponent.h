@@ -28,7 +28,6 @@ public:
 	virtual float GetCrewStars() const override { return CrewHeat10 / 10.f; }
 	virtual int32 GetCrewId() const override { return CrewId; }
 	virtual bool IsSeen() const override { return bSeen; }
-	virtual bool IsLastPoliceHere() const override { return bLastPolice; }
 	virtual bool IsShootOnSight() const override { return bShootOnSight; }
 	virtual const FBCLawZone& GetZone() const override { return Zone; }
 	virtual EBCCustody GetCustodyState() const override { return Custody; }
@@ -60,7 +59,6 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Any) uint32 CellDoor = 0;
 
 	// ---- Owner
-	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") bool bLastPolice = false;
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") FBCLawBulletin Bulletin;
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") TArray<FBCLawRegionMemory> Memory;
 	UPROPERTY(ReplicatedUsing = OnRep_Any, BlueprintReadOnly, Category = "Law") FName Region;

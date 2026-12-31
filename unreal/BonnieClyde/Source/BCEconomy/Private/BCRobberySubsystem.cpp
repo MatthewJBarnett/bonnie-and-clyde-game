@@ -1,5 +1,6 @@
 #include "BCRobberySubsystem.h"
 
+#include "BCEconomyContent.h"
 #include "BCEconomySettings.h"
 #include "BCEconomyStateComponent.h"
 #include "BCEconomySubsystem.h"
@@ -23,6 +24,7 @@
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
+#include "Interfaces/BCWordInterface.h"
 
 namespace
 {
@@ -44,7 +46,7 @@ namespace
 	}
 
 	const TCHAR* const RobActions[] = { TEXT("rob_drawer"), TEXT("rob_crack"), TEXT("rob_crack_game"), TEXT("rob_dynamite"), TEXT("rob_load"), TEXT("rob_books"), TEXT("rob_boxes"), TEXT("rob_shout"), TEXT("rob_open_safe"), TEXT("rob_empty"),
-		TEXT("rob_con"), TEXT("plan_fast"), TEXT("plan_hide") };
+		TEXT("rob_con"), TEXT("rob_twist"), TEXT("rob_close"), TEXT("plan_fast"), TEXT("plan_hide") };
 
 	template <int32 Num>
 	const TCHAR* PickLine(const TCHAR* const (&Lines)[Num], FRandomStream& Random)
@@ -355,6 +357,11 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 				FBCInteractOption& Safe = AddRob(Out, TEXT("rob_open_safe"), View->Mode == EBCRobberyMode::Con ? TEXT("Ask to see the vault") : TEXT("Open the safe!"), 0.f, -3);
 				Safe.Range = 420.f;
 			}
+			const FBCShopTwist* Twist = View->Twist.IsNone() ? nullptr : FBCEconomyContent::Get(this).Twists.FindByPredicate([View](const FBCShopTwist& One) { return One.Id == View->Twist; });
+			if (Twist && !Twist->Ask.IsEmpty())
+			{
+				AddRob(Out, TEXT("rob_twist"), *Twist->Ask, 0.f, -4).Range = 420.f;
+			}
 			if (View->DrawersLeft > 0 && View->Mode == EBCRobberyMode::HoldUp)
 			{
 				AddRob(Out, TEXT("rob_empty"), TEXT("Empty the drawers!"), 0.f, -2).Range = 420.f;
@@ -385,6 +392,13 @@ void UBCRobberySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	if (!View && ((Note && Note->ClosedUntil > Economy->GetGameHours()) || (!IsArmed(By) && Economy->IsPlaceOpen(*Place))))
 	{
 		return; // a customer with empty hands, or nothing left
+	}
+	if (Door && Door->bMain && View && View->Mode == EBCRobberyMode::HoldUp && !View->bDoorShut && !Profile->bBank)
+	{
+		// Something for the one who has no hands in the till.
+		FBCInteractOption& Close = AddRob(Out, TEXT("rob_close"), TEXT("Close the door and turn the sign to Closed"), 1.4f, -6);
+		Close.Range = 200.f;
+		Close.bCrime = false;
 	}
 	const float Quick = UBCEconomySubsystem::Style(By, TEXT("robberySpeed"));
 	const float Deft = UBCEconomySubsystem::Style(By, TEXT("vaultSpeed"));
@@ -585,6 +599,20 @@ bool UBCRobberySubsystem::RunAction(const FBCInteractTarget& Target, APawn* By, 
 			Robbery->Noise += 0.35f;
 			bOutWorked = true;
 		}
+	}
+	else if (Action == TEXT("rob_close"))
+	{
+		if (Door && Door->bMain && !Robbery->bDoorShut && !Robbery->Profile->bBank)
+		{
+			Things->SetDoorOpen(Door->Id, false, By);
+			Robbery->bDoorShut = true;
+			bOutWorked = true;
+		}
+	}
+	else if (Action == TEXT("rob_twist"))
+	{
+		FBCRobbedPerson* Clerk = Robbery->People.FindByPredicate([&Target](const FBCRobbedPerson& P) { return P.Pawn.Get() == Target.Actor; });
+		bOutWorked = Clerk && AnswerTwist(*Robbery, *Clerk, By);
 	}
 	else if (Action == TEXT("rob_shout"))
 	{
@@ -1086,6 +1114,10 @@ int32 UBCRobberySubsystem::Start(FName PlaceId, APawn* By, EBCRobberyMode Mode, 
 			Person.Fear = FMath::Min(100.f, Person.Fear + 15.f);
 		}
 	}
+	if (Mode == EBCRobberyMode::HoldUp && !Ordered && !bForced)
+	{
+		DealTwist(R, By);
+	}
 	Economy->Raise(BCEconomyTags::RobBegin, By, nullptr, By->GetActorLocation(), Place->Id, static_cast<float>(Mode));
 	bDirty = true;
 	Publish();
@@ -1545,6 +1577,12 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 					}
 				}
 			}
+			else if (Person.Role != EBCAIRole::Guard && Robbery.bDoorShut)
+			{
+				// The door is shut. They think better of it.
+				Person.Fear = 48.f;
+				Person.Unwatched = 0.f;
+			}
 			else if (Person.Role != EBCAIRole::Guard)
 			{
 				Obey(Robbery, Person, EBCRobbedMood::Running, Closest);
@@ -1553,6 +1591,238 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 		}
 	}
 	Robbery.FearNow = Count > 0 ? Sum / Count : 0.f;
+	TickTwist(Robbery, DeltaTime);
+}
+
+// ---------------------------------------------------------------- what is different this time
+
+FBCRobbedPerson* UBCRobberySubsystem::ClerkOf(FBCRobbery& Robbery)
+{
+	return Robbery.People.FindByPredicate([](const FBCRobbedPerson& P)
+	{
+		return P.Role == EBCAIRole::Clerk && P.Pawn.IsValid() && P.Mood != EBCRobbedMood::Fighting && P.Mood != EBCRobbedMood::Running && P.Mood != EBCRobbedMood::Gone;
+	});
+}
+
+void UBCRobberySubsystem::TellCrew(const FBCRobbery& Robbery, const FString& Text, bool bBad, FName Sound) const
+{
+	for (const FBCHeistMember& Member : Robbery.Crew)
+	{
+		const APawn* Mate = UBCEconomySubsystem::PersonOf(Member.Player);
+		if (Mate && !Text.IsEmpty())
+		{
+			GetThings()->Notify(Mate, FText::FromString(Text), bBad);
+		}
+		UBCWalletComponent* Wallet = Mate && !Sound.IsNone() ? UBCEconomySubsystem::WalletOf(Mate) : nullptr;
+		if (Wallet)
+		{
+			Wallet->SendCue(Sound);
+		}
+	}
+}
+
+void UBCRobberySubsystem::DealTwist(FBCRobbery& Robbery, const APawn* By)
+{
+	const FBCPlace* Place = PlaceOf(Robbery);
+	FBCRobbedPerson* Clerk = ClerkOf(Robbery);
+	const TArray<FBCShopTwist>& Deck = FBCEconomyContent::Get(this).Twists;
+	if (!Place || !Clerk || Deck.IsEmpty() || Robbery.Profile->bBank || Robbery.Profile->bOwners)
+	{
+		return;
+	}
+	const IBCLawInterface* Law = IBCLawInterface::Get(this);
+	const IBCCharacterInterface* Robber = Cast<IBCCharacterInterface>(By);
+	const IBCWordInterface* Word = IBCWordInterface::Get(this);
+	const auto Fits = [&](const FBCShopTwist& One)
+	{
+		if (One.Places.Num() > 0 ? !One.Places.Contains(Place->Id) : One.Uses.Num() > 0 && !One.Uses.Contains(Place->Use))
+		{
+			return false;
+		}
+		if (One.Kind == TEXT("ring"))
+		{
+			return Place->Marks.ContainsByPredicate([](const FBCMark& Mark) { return Mark.Kind == TEXT("phone"); }) && (!Law || Place->LocationId.IsNone() || Law->IsPhoneWorking(Place->LocationId));
+		}
+		if (One.Kind == TEXT("known"))
+		{
+			return Robber && !Robber->IsMasked() && Word && Word->TownKnows(Word->TownAt(By->GetActorLocation()), Robber->GetCastId());
+		}
+		return One.Kind != TEXT("box") || Robbery.Drawers > 0;
+	};
+	// Shops with something of their own always have it. The others go through the deck: the first hold-up of a game is a plain one, to learn how it is done.
+	int32 Before = 0;
+	for (const FBCPlaceNote& Note : GetState()->GetPlaceNotes())
+	{
+		Before += Note.TimesRobbed;
+	}
+	Robbery.Twist = Deck.FindByPredicate([&Fits](const FBCShopTwist& One) { return One.Places.Num() > 0 && Fits(One); });
+	for (int32 Try = 0; !Robbery.Twist && Before > 0 && Try < Deck.Num(); ++Try)
+	{
+		const FBCShopTwist& One = Deck[(Before - 1 + Try) % Deck.Num()];
+		Robbery.Twist = One.Places.IsEmpty() && Fits(One) ? &One : nullptr;
+	}
+	if (!Robbery.Twist)
+	{
+		return;
+	}
+	if (Robbery.Twist->Kind == TEXT("box"))
+	{
+		// A third of the money lies in the till, and more than usual somewhere else.
+		const int32 All = Robbery.DrawerCents * Robbery.Drawers;
+		Robbery.DrawerCents = FMath::Max(100, All / 3 / Robbery.Drawers);
+		Robbery.HiddenCents = All * 5 / 4;
+	}
+	else if (Robbery.Twist->Kind == TEXT("gun"))
+	{
+		Clerk->bArmed = true;
+		Clerk->Courage = FMath::Max(Clerk->Courage, 0.55f);
+		Robbery.TwistWho = Clerk->Pawn;
+	}
+	else if (Robbery.Twist->Kind == TEXT("friend"))
+	{
+		Robbery.bFriendly = true;
+		Clerk->Courage = 0.f;
+		Robbery.DrawerCents = Robbery.DrawerCents * 3 / 2;
+	}
+}
+
+void UBCRobberySubsystem::TickTwist(FBCRobbery& Robbery, float DeltaTime)
+{
+	const FBCShopTwist* Twist = Robbery.Twist;
+	const FBCPlace* Place = PlaceOf(Robbery);
+	if (!Twist || !Place)
+	{
+		return;
+	}
+	const FName Kind = Twist->Kind;
+	Robbery.TwistTime += DeltaTime;
+	FBCRobbedPerson* Clerk = ClerkOf(Robbery);
+	if (Robbery.TwistStep == 0)
+	{
+		const float Wait = Kind == TEXT("friend") ? 1.6f : Kind == TEXT("known") ? 2.5f : Kind == TEXT("gun") ? 4.f : 6.f;
+		if (Robbery.Outside > 0.f || (Kind == TEXT("box") ? Robbery.DrawersLeft > 0 : Robbery.TwistTime < Wait))
+		{
+			return;
+		}
+		if (!Clerk)
+		{
+			Robbery.TwistStep = 2;
+			return;
+		}
+		if (Kind == TEXT("visitor"))
+		{
+			Robbery.TwistStep = 2;
+			TellCrew(Robbery, Robbery.bDoorShut ? FString(TEXT("Somebody came to the door, saw the Closed sign and went away.")) : Twist->Tell, !Robbery.bDoorShut, TEXT("shop_bell"));
+			IBCAIService* People = Robbery.bDoorShut ? nullptr : IBCAIService::Get(this);
+			if (People)
+			{
+				Say(Clerk->Pawn.Get(), *Twist->Say);
+				const FVector Door = Place->GetDoorLocation();
+				const FVector Out = (Door - Place->Transform.GetLocation()).GetSafeNormal2D();
+				FBCAISpawn Guest;
+				Guest.Transform = FTransform((-Out).Rotation(), Door + Out * 750.0 + FVector(-Out.Y, Out.X, 0.0) * 420.0 + FVector(0.0, 0.0, 95.0));
+				Guest.Role = EBCAIRole::Civilian;
+				Guest.Faction = EBCAIFaction::Civilian;
+				Guest.Look = TEXT("woman_town");
+				Guest.Name = TEXT("Mrs. Pruitt");
+				Guest.bPersistent = false;
+				Guest.Seed = Random.RandHelper(1 << 20);
+				APawn* Somebody = People->SpawnNPC(Guest);
+				Robbery.TwistWho = Somebody;
+				if (IBCAIPerson* Walker = Cast<IBCAIPerson>(Somebody))
+				{
+					Walker->CommandMove(Door - Out * 160.0, false, [](bool) {});
+				}
+			}
+			return;
+		}
+		Say(Clerk->Pawn.Get(), *Twist->Say);
+		TellCrew(Robbery, Twist->Tell, Kind == TEXT("gun") || Kind == TEXT("dog"), Kind == TEXT("ring") ? FName(TEXT("telephone")) : Kind == TEXT("dog") ? FName(TEXT("dog_bark")) : FName());
+		Robbery.TwistStep = Twist->Ask.IsEmpty() ? 2 : 1;
+		Robbery.TwistTime = 0.f;
+		bDirty = true;
+		return;
+	}
+	if (Robbery.TwistStep == 2)
+	{
+		if (Kind == TEXT("visitor") && !Robbery.bDoorShut)
+		{
+			// She has come in and seen it. Three seconds in which somebody can point a gun or shout.
+			FBCRobbedPerson* Guest = Robbery.People.FindByPredicate([&Robbery](const FBCRobbedPerson& P) { return P.Pawn.IsValid() && P.Pawn == Robbery.TwistWho; });
+			if (Guest && Guest->Mood == EBCRobbedMood::Up && Guest->Time > 3.f)
+			{
+				Say(Guest->Pawn.Get(), TEXT("Help! They are robbing the shop!"));
+				Obey(Robbery, *Guest, EBCRobbedMood::Running, Robbery.Leader.Get());
+			}
+		}
+		return;
+	}
+	// Waiting for an answer
+	const bool bRing = Kind == TEXT("ring");
+	if (bRing || Kind == TEXT("dog"))
+	{
+		// Once more every three seconds: the time that is left can be heard.
+		if (FMath::FloorToInt32(Robbery.TwistTime / 3.f) != FMath::FloorToInt32((Robbery.TwistTime - DeltaTime) / 3.f))
+		{
+			TellCrew(Robbery, FString(), false, bRing ? FName(TEXT("telephone")) : FName(TEXT("dog_bark")));
+		}
+		if (Robbery.TwistTime > (bRing ? 15.f : 24.f))
+		{
+			Robbery.TwistStep = 2;
+			TellCrew(Robbery, bRing ? TEXT("Nobody answered the telephone, so the operator is sending somebody to look.") : TEXT("The neighbours have heard the dog and are calling the police."), true);
+			Raise(Robbery, bRing ? EBCAlarm::Silent : EBCAlarm::Heard);
+			bDirty = true;
+		}
+	}
+	else if (Kind == TEXT("gun") && (!Clerk || Clerk->Pawn != Robbery.TwistWho))
+	{
+		Robbery.TwistStep = 2;
+		bDirty = true;
+	}
+}
+
+bool UBCRobberySubsystem::AnswerTwist(FBCRobbery& Robbery, FBCRobbedPerson& Clerk, APawn* By)
+{
+	const FBCShopTwist* Twist = Robbery.Twist;
+	if (!Twist || Robbery.TwistStep != 1 || Clerk.Role != EBCAIRole::Clerk || Clerk.Mood == EBCRobbedMood::Fighting || Clerk.Mood == EBCRobbedMood::Running || Clerk.Mood == EBCRobbedMood::Gone)
+	{
+		return false;
+	}
+	// Too calm, and they do not obey. On the telephone, too frightened is no better.
+	const bool bRing = Twist->Kind == TEXT("ring");
+	const bool bPanic = bRing && Clerk.Fear >= 88.f;
+	const bool bDoes = Clerk.Fear > 38.f && !bPanic;
+	Say(Clerk.Pawn.Get(), bDoes ? *Twist->Good : *Twist->Bad);
+	bDirty = true;
+	if (bPanic)
+	{
+		Robbery.TwistStep = 2;
+		Raise(Robbery, EBCAlarm::Silent);
+		TellCrew(Robbery, TEXT("The clerk was too frightened to speak calmly. The operator is calling the police."), true);
+		return true;
+	}
+	if (!bDoes)
+	{
+		Clerk.Fear = FMath::Min(100.f, Clerk.Fear + 15.f);
+		return true;
+	}
+	Robbery.TwistStep = 2;
+	if (Twist->Kind == TEXT("box"))
+	{
+		const int32 Cents = Robbery.HiddenCents;
+		Robbery.HiddenCents = 0;
+		Pay(Robbery, By, Cents, {}, 0.8f);
+	}
+	else if (Twist->Kind == TEXT("gun"))
+	{
+		Clerk.bArmed = false;
+		Clerk.Courage = FMath::Min(Clerk.Courage, 0.2f);
+		if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(By))
+		{
+			Combatant->GiveWeapon(TEXT("shotgun"), 5, false);
+		}
+	}
+	return true;
 }
 
 void UBCRobberySubsystem::TickQuiet(FBCRobbery& Robbery, float DeltaTime)
@@ -1699,6 +1969,13 @@ void UBCRobberySubsystem::Fight(FBCRobbery& Robbery, FBCRobbedPerson& Person)
 	Person.Mood = EBCRobbedMood::Fighting;
 	Person.Time = 0.f;
 	bDirty = true;
+	IBCCombatantInterface* Hidden = Robbery.Twist && Robbery.Twist->Kind == TEXT("gun") && Person.Pawn == Robbery.TwistWho ? IBCCombatantInterface::Get(Person.Pawn.Get()) : nullptr;
+	if (Hidden)
+	{
+		// The shotgun from under the counter
+		Hidden->GiveWeapon(TEXT("shotgun"), 5, true);
+		Robbery.TwistStep = 2;
+	}
 	if (IBCAIPerson* Other = Cast<IBCAIPerson>(Person.Pawn.Get()))
 	{
 		Other->ReleaseCommand();
@@ -2091,7 +2368,12 @@ void UBCRobberySubsystem::Finish(FBCRobbery& Robbery, bool bAway)
 	UBCEconomyStateComponent* State = GetState();
 	const ABCGameState* Game = GetWorld()->GetGameState<ABCGameState>();
 	const bool bPaid = Robbery.Taken > 0;
-	if (Robbery.Mode == EBCRobberyMode::HoldUp || bPaid)
+	if (Robbery.bFriendly && Robbery.Alarm == EBCAlarm::None && Robbery.Dead == 0)
+	{
+		// The clerk keeps the promise. Nobody has called, and nobody will.
+		Robbery.ReportAt = 0.0;
+	}
+	else if (Robbery.Mode == EBCRobberyMode::HoldUp || bPaid)
 	{
 		Report(Robbery); // now somebody picks up the telephone, or finds the empty safe
 	}
@@ -2193,6 +2475,8 @@ void UBCRobberySubsystem::Publish()
 		View.bBooks = R.bBooks;
 		View.Taken = R.Taken;
 		View.Till = R.Till;
+		View.Twist = R.Twist && R.TwistStep == 1 ? R.Twist->Id : FName();
+		View.bDoorShut = R.bDoorShut;
 		View.Crew = R.Crew;
 	}
 	State->Robberies = MoveTemp(Views);

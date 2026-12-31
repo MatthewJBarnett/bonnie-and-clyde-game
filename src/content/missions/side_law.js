@@ -356,7 +356,7 @@ const costs={
    clyde: No, I don't, because you're not a judge. This is Ezekiel Strait. He won the election, and here is his certificate.
      > any
      > as: smith`}),
-  st('escort','Judge Strait has to say his whole oath in front of the people. Walk him to the crowd at the cotton scale and protect him from the gin riders',{key:'strait',at:open('cotton_gin',26,18),timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
+  st('escort','Judge Strait has to say his whole oath in front of the people. Walk him to the crowd at the cotton scale and protect him from the gin riders',{key:'strait',at:open('cotton_gin',26,18),arriveLate:true,timeLimit:95,checkpoint:true,music:'tension',failIf:[{dead:'strait'}],onFail:{heat:1.5},
    spawn:[ped('pickers','farmer','Mr. Smith, picker',open('cotton_gin',28,20),'idle',{count:7,spread:6}),cop('rider_a','Gin rider',open('cotton_gin',40,34),'lever_rifle'),cop('rider_b','Gin rider',open('cotton_gin',46,28),'revolver')],
    say:`strait: "I, Ezekiel Strait, do solemnly swear..."
    henry_barrow: Read faster, Judge! There are riders coming with guns!

@@ -74,7 +74,7 @@ mission(C,'st_26_the_door','That Door','16 January 1934','st_25_inner_tube',{
    ['yes','"Be quiet, Kittredge. Everybody comes with us."','',{st_henry_welcomed:true}],
    ['choose','"You can lie in the trunk, Henry. But you\'ll have to pay me back for this."','',{st_henry_owes:true}]]),
   st('enter',{vehicle:'raid_ford',objective:'Get in the car, all of you',timeLimit:45}),
-  st('race',{checkpoints:way('eastham_farm','cotton_gin',[.2,.4,.6,.8,.96]),laps:1,rivals:[],timeLimit:230,objective:'Drive the route that you practised. Two men are lying in the trunk. The guards are driving towards the horn',inVehicle:true,music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'raid_ford'}],onFail:{heat:2,flags:{st_road_forgotten:true}}}),
+  st('race',{checkpoints:way('eastham_farm','cotton_gin',[.2,.4,.6,.8,.96]),laps:1,rivals:[],arriveLate:true,timeLimit:230,objective:'Drive the route that you practised. Two men are lying in the trunk. The guards are driving towards the horn',inVehicle:true,music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'raid_ford'}],onFail:{heat:2,flags:{st_road_forgotten:true}}}),
   ...branch([['st_road_forgotten',talk(`bonnie: You turned left, Clyde! When we practised, we turned right!
    clyde: I know! Hold on!`)]],[talk(`bonnie: One hundred and nineteen seconds! That's one second faster than we needed!`)]),
   st('buy',{item:'coffee',count:7,at:'huntsville_diner',objective:'Get breakfast and coffee for all seven of you'}),
@@ -135,7 +135,7 @@ mission(C,'st_27_shares','Shares','27 February 1934','st_26_the_door',{
    clyde: I got you out of prison, Raymond, and you stole from me. Leave, and don't come back.
 raymond: I'll start my own gang! You'll read about me in the newspapers!
    henry_methvin: There are police cars on the lake road, Mr. Barrow! Somebody must have recognised us!`),
-  st('race',{checkpoints:[R('white_rock',60),R('white_rock',130),...way('white_rock','dallas_mansion',[.35,.6])],laps:1,rivals:[],inVehicle:true,timeLimit:85,checkpoint:true,objective:'The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car',music:'chase',onDone:{places:{white_rock:{guarded:true}}},onFail:{heat:3,places:{white_rock:{guarded:true}}},say:`raymond: Let me in, Clyde! Please! Don't leave me here!
+  st('race',{checkpoints:[R('white_rock',60),R('white_rock',130),...way('white_rock','dallas_mansion',[.35,.6])],laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:85,checkpoint:true,objective:'The police are coming to the lake, and there is only one road out. Leave before they close it. Raymond is standing on the side of the car',music:'chase',onDone:{places:{white_rock:{guarded:true}}},onFail:{heat:3,places:{white_rock:{guarded:true}}},say:`raymond: Let me in, Clyde! Please! Don't leave me here!
    bonnie: Jump off at the next corner, Raymond. We'll slow down.`}),jump('gone'),
   label('soft'),talk(`clyde: I promised to get you out of prison, Raymond, and I did. Keep the money, and go.
    raymond: Then I'll tell you something too. The man at the boathouse recognised us and ran to his telephone. Take the road to the east, because the police will come from the west.`),
@@ -241,7 +241,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
     bonnie: It went so fast that I don't know who fired.`,{near:'grapevine_road',fov:26,to:[0,0,-.2]})],{music:null,flash:'gunburst',place:[act('weldon',R('grapevine_road',22,2),null,'die_back'),act('lusk',R('grapevine_road',26,3),null,'die_back')]}),
   swap('clyde',{checkpoint:true}),
   st('enter',{vehicle:'easter_ford',objective:'Get Bonnie into the car',heat:4,music:'chase',timeLimit:60}),
-  go(way('grapevine_road','grapevine_store',[.6])[0],'Emma is on her way to the picnic on this road. Stop her before she sees the dead policemen',{inVehicle:true,timeLimit:80,radius:18,onFail:{flags:{st_emma_saw_road:true}}}),
+  go(way('grapevine_road','grapevine_store',[.6])[0],'Emma is on her way to the picnic on this road. Stop her before she sees the dead policemen',{inVehicle:true,arriveLate:true,timeLimit:80,radius:18,onFail:{flags:{st_emma_saw_road:true}}}),
   ...branch([['st_emma_saw_road',talk(`emma: I saw them, Bonnie. I saw two policemen lying on the ground.
    bonnie: Please turn round, Mama. Go home, quickly.`,{spawn:[who('emma','Emma Parker','woman_town',R('grapevine_road',70,4),'emma_parker')]})]],[talk(`emma: Why are you waving at me, Bonnie? What has happened?
    bonnie: Something terrible, Mama. We can't have the picnic. Please go home, and don't tell anybody that you were here.`,{spawn:[who('emma','Emma Parker','woman_town',R('grapevine_store',-30,4),'emma_parker')]})]),

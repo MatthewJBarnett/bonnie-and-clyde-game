@@ -217,6 +217,11 @@ void UBCBrainComponent::GatherFacts()
 				Say(TEXT("kill"), 0.35f);
 			}
 			ArrestTarget = Other == EBCCondition::Dead ? nullptr : Enemy.Get();
+			if (Other == EBCCondition::Surrendered || Role == EBCAIRole::Police)
+			{
+				// Settled. Whoever comes out of jail is not shot at for the old fight.
+				Grudges.Remove(TWeakObjectPtr<const AActor>(Enemy.Get()));
+			}
 			Enemy = nullptr;
 			FindEnemy();
 		}
@@ -230,7 +235,13 @@ void UBCBrainComponent::GatherFacts()
 	Set(EBCFact::Riding, Person->GetRide() != nullptr);
 	Set(EBCFact::Surrendering, bSurrendering);
 	Set(EBCFact::WillFight, Enemy.IsValid() && (Role != EBCAIRole::Civilian && Role != EBCAIRole::Clerk ? true : bArmed || Bravery > 0.5f) && !(Role == EBCAIRole::Companion && Order == EBCAIOrder::StandDown));
-	Set(EBCFact::Cowering, Time < CowerUntil || bQuiet);
+	if (bQuiet && Time >= CowerUntil)
+	{
+		// They lie still as long as there is a gun about, and not for the rest of their lives.
+		bQuiet = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->CountGunsNear(Person->GetActorLocation(), 2000.f) > 0;
+		CowerUntil = bQuiet ? Time + 5.f : CowerUntil;
+	}
+	Set(EBCFact::Cowering, Time < CowerUntil);
 	Set(EBCFact::Phoning, bPhoning);
 	Set(EBCFact::Panicked, Time < PanicUntil);
 	Set(EBCFact::Alerted, Time < AlertUntil);

@@ -13,7 +13,7 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
    {music:'town',teleport:'dust_farm',spawn:[who('nettie','Aunt Dora','woman_town',F('dust_farm',2,3),null),parked('aunt_car','ford_v8_b400','boise_store',12)],place:[act('bonnie',F('dust_farm',0,5),'nettie'),act('clyde',F('dust_farm',-2,6),'nettie')]}),
   st('buy',{teleport:'boise_store',item:'groceries',count:1,at:'boise_store',objective:'Buy sugar and ice at the store in Boise City',spawn:[who('hattie','Hattie Yoder','woman_town',I('boise_store',0,-2),'hattie_yoder')]}),
   st('enter',{vehicle:'aunt_car',objective:'Drive back quickly, before the ice melts'}),
-  go('dust_farm','Bring the ice to Aunt Dora\'s farm',{inVehicle:true,timeLimit:150,checkpoint:true,onFail:{flags:{st_ice_melted:true}},say:`clyde: Why did you tell your aunt that we're married?
+  go('dust_farm','Bring the ice to Aunt Dora\'s farm',{inVehicle:true,arriveLate:true,timeLimit:150,checkpoint:true,onFail:{flags:{st_ice_melted:true}},say:`clyde: Why did you tell your aunt that we're married?
    bonnie: Because she wouldn't let us sleep in her house if we weren't.`}),
   ...branch([['st_ice_melted',talk(`nettie: Most of this ice has melted, Clyde! But there's enough left if you're quick.
    nettie: Turn the handle of the ice cream machine until it gets stiff.`)]]),
@@ -133,7 +133,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
     clyde: I want to go back there, and every time I'm too afraid.`,{near:'huntsville_diner',fov:32})],{music:'sorrow',spawn:[parked('night_ford','ford_v8_b400','huntsville_diner',12)]}),
   st('enter',{vehicle:'night_ford',objective:'Drive to the prison farm'}),
-  go(R('eastham_farm',-80),'This time, do not turn round',{inVehicle:true,checkpoint:true}),
+  go(R('eastham_farm',-80),'Drive to the fence of the prison farm. This time, do not turn round',{inVehicle:true,checkpoint:true}),
   cut('Clyde remembers: Eastham prison farm, 1931',[
    shot('eastham_farm',[-50,9,60],'eastham_farm',5,`clyde: They woke us before it was light, and we had to run two miles to the cotton field. The guards rode behind us on horses, with whips.`,{to:[20,-4,-10],lookUp:2}),
    shot('@capn',[1.4,2,3],'@capn',4,`capn: Every man picks two hundred pounds of cotton today! If you pick less, Barrow, you'll be whipped!`,{near:'eastham_farm',fov:36})],
@@ -157,7 +157,7 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
   cut('',[shot('eastham_farm',[5,1.5,9],'@old_aubrey',5,`old_aubrey: There's one prisoner who hurts the young ones at night, when the guards aren't looking. He has hurt you too, Clyde. I know that.
     old_aubrey: If somebody kills that man tonight, I'll say I did it. I'm in for life, so they can't do any more to me. But you'll get out one day.`,{fov:30,to:[-1,0,-2]}),
    shot('@clyde',[.5,1.5,1.2],'@clyde',5,`clyde: I never asked Aubrey to do that for me. He said somebody should get out of there alive.`,{near:'eastham_farm',fov:26})],{music:'tension'}),
-  st('sneak',{at:B('eastham_farm',-10,10),detectors:['tank_guard'],objective:'It is night, and the man who hurts Clyde is in the washroom. Cross the yard to him without being seen',spawn:[ped('tank_guard','guard',F('eastham_farm',0,6),{behavior:'wander',faction:'civilian',essential:true})]}),
+  st('sneak',{at:B('eastham_farm',-10,10),detectors:['tank_guard'],objective:'It is night, and the man who hurts Clyde is in the washroom. Cross the yard to him without being seen',checkpoint:true,failIf:[{detected:true}],failMessage:'The guard has sent Clyde back to his bunk.',spawn:[ped('tank_guard','guard',F('eastham_farm',0,6),{behavior:'wander',faction:'civilian',essential:true})]}),
   cut('',[shot('eastham_farm',[0,16,34],'eastham_farm',4,`clyde: I killed that man, Bonnie, with a piece of pipe. Aubrey told the guards that he had done it, and they believed him.`,{to:[0,6,6]}),
    shot('@clyde',[-.7,1.2,1.6],'@clyde',6,`clyde: I was twenty-one. I went in there for stealing cars, and I came out as somebody who had killed a man.`,{near:'eastham_farm',fov:28,to:[0,.2,-.4]})],{music:'sorrow'}),
   cut('Now',[shot('@clyde',[1.2,1.4,1.7],'@bonnie',6,`bonnie: You never told me.
@@ -165,9 +165,9 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','9 December 1932','st_08_birthda
     bonnie: I'm not leaving you, Clyde. But why do you keep coming back here?
     clyde: I want to break into that prison and let the others out. Aubrey, and Raymond, and all of them.`,{near:'eastham_culvert',fov:32})],{grade:'color',weather:'fog',teleport:'eastham_culvert',outfit:{clyde:'default'}}),
   swap('bonnie',{checkpoint:true}),
-  st('sneak',{at:'eastham_culvert',detectors:['rider_0','rider_1'],objective:'If Clyde wants to free the prisoners, he must know how the prison is guarded. Bonnie: watch the guards, and find out where the prisoners cross the ditch on their way to work',music:'tension',spawn:[ped('rider','guard',R('eastham_culvert',26),{behavior:'wander',count:2,spread:22})],failIf:[{detected:true}]}),
+  st('sneak',{at:'eastham_culvert',detectors:['rider_0','rider_1'],objective:'Clyde must know how the prison is guarded. Bonnie: go to the ditch that the prisoners cross on their way to work, and do not let the riders see you',music:'tension',spawn:[ped('rider','guard',R('eastham_culvert',26),{behavior:'wander',count:2,spread:22})],failIf:[{detected:true}]}),
   st('photograph',{at:F('eastham_farm',0,30),objective:'Photograph the gate and the watchtower'}),
-  go('huntsville_diner','Go back to the diner before the guards change',{inVehicle:true}),
+  go('huntsville_diner','Drive back to the diner in Huntsville',{inVehicle:true}),
   talk(`bonnie: There are two guards on horses, and one of them falls asleep. Every morning the prisoners cross the ditch at the same place.
     bonnie: And when there's fog, the guards in the tower can't see that place at all.
    clyde: Then that's where we'll do it, on a morning with fog.`)],
@@ -217,7 +217,7 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
    ['cant','"I can\'t, Mama. Clyde would try to get me out, and they would shoot him."','',{st_emma_cant:true}],
    ['happy','"I don\'t want to, Mama. I\'m happy with him."','',{st_emma_happy:true}]]),
   st('photograph',{key:'emma',objective:'Billie, Bonnie\'s sister, has brought a camera. Take a picture of your mother'}),
-  st('hold_up',{key:'poacher',objective:'A man with a lantern is standing between the trees. Go and see who he is',music:'tension',spawn:[ped('poacher','farmer',B('sharecropper_row',10,20),{name:'Man in the trees',behavior:'idle'})],failIf:[{dead:'poacher'}]}),
+  st('hold_up',{key:'poacher',objective:'A man with a lantern is standing between the trees. Point your gun at him and find out who he is',music:'tension',spawn:[ped('poacher','farmer',B('sharecropper_row',10,20),{name:'Man in the trees',behavior:'idle'})],failIf:[{dead:'poacher'}]}),
   pick('He is a poor farmer with four children, and he has a gun. There is a reward for Clyde and Bonnie, and he has guessed who they are.',[
    ['pay','Give him twenty dollars, and invite him to supper','',{st_farmer_fed:true},{money:-20,sympathy:6}],
    ['scare','Take the bullets out of his gun, and send him home','',{},{sympathy:-1}]]),
@@ -271,7 +271,7 @@ mission(C,'st_11_christmas_boy','The Boy Who Came for Christmas','25 December 19
   pick('What do you do with the rattle?',[
    ['return','Drive back, and leave it where the man\'s wife will find it','give_back',{st_returned_rattle:true},{sympathy:4}],
    ['keep','Leave it in the car, and burn the car so that nobody finds fingerprints','burn',{st_burned_rattle:true},{sympathy:-3}]]),
-  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the house. You could throw the rattle over the fence. Or take your hat off, and walk up to them',{hold:2,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
+  label('give_back'),use(F('hoover_camp',4,6),'Put it on the doorstep','There are neighbors at the dead man\'s house. Walk up to them and put the rattle on the doorstep',{hold:2,music:'sorrow',spawn:[ped('mourner','woman_town',F('hoover_camp',-6,12),{name:'Neighbour',count:2,spread:8})],say:`mourner_0: Did you work with Dale?
    clyde: No, ma'am. I found this on the road.
    mourner_1: That's the rattle for the baby! Dale bought it yesterday!
    mourner_0: Did you see the men who shot him?
@@ -296,7 +296,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   pick('The police may be in the house.',[
    ['back','Go round to the back of the house and look','alley',{st_lamp_alley:true}],
    ['knock','Go to the front door and knock. Nell is a friend','porch',{st_lamp_porch:true}]]),
-  label('alley'),st('sneak',{at:B('west_dallas_store',2,4),detectors:['yard_man'],objective:'Go to the back of the house quietly',spawn:[ped('yard_man','deputy',B('west_dallas_store',-7,8),{name:'Deputy',behavior:'guard',faction:'police'})]}),jump('trap'),
+  label('alley'),st('sneak',{at:B('west_dallas_store',2,4),detectors:['yard_man'],objective:'Go to the back of the house without the policeman in the yard seeing you',failIf:[{detected:true}],onFail:{flags:{st_lamp_alley:false}},failGoto:'trap',spawn:[ped('yard_man','deputy',B('west_dallas_store',-7,8),{name:'Deputy',behavior:'guard',faction:'police'})]}),jump('trap'),
   label('porch'),go(F('west_dallas_store',0,2),'Go up to the front door',{onFoot:true}),
   label('trap'),
   cut('',[shot('west_dallas_store',[4,1.6,7],'@nell',3.5,`nell: Don't come in, Clyde! The police are here!`,{fov:30,to:[-1,0,-1]}),
@@ -308,7 +308,7 @@ mission(C,'st_12_red_lamp','The Lamp in the Window','6 January 1933','st_11_chri
   st('enter',{vehicle:'block_car',objective:'Bonnie, take the steering wheel',teleport:'west_dallas_church',say:`wd_jones: Clyde told us to keep driving round the block!
    bonnie: That was before the shooting! We're going to get him!`}),
   st('rescue',{key:'clyde',at:R('parker_house',20),objective:'Drive into the fog and find Clyde before the police do',timeLimit:150,music:'chase'}),
-  st('race',{checkpoints:way('parker_house','grapevine_road',[.12,.24,.36,.48,.6]),laps:1,rivals:[],inVehicle:true,timeLimit:190,objective:'The headlights must stay off, and in the fog Bonnie cannot see the road. W.D. is lying on the side of the car and tells her where the road ends. Drive to the river',music:'tension',failIf:[{vehicleDestroyed:'block_car'}],onFail:{heat:2,flags:{st_fog_slow:true}},say:`wd_jones: You're too far to the right, Bonnie! That's grass! Go left!
+  st('race',{checkpoints:way('parker_house','grapevine_road',[.12,.24,.36,.48,.6]),laps:1,rivals:[],inVehicle:true,arriveLate:true,timeLimit:190,objective:'The headlights must stay off, and in the fog Bonnie cannot see the road. W.D. is lying on the side of the car and tells her where the road ends. Drive to the river',music:'tension',failIf:[{vehicleDestroyed:'block_car'}],onFail:{heat:2,flags:{st_fog_slow:true}},say:`wd_jones: You're too far to the right, Bonnie! That's grass! Go left!
    wd_jones: That's better! But there's a policeman with a lamp in front of us!
    bonnie: Then be quiet. I'll turn off the engine and roll past him.`}),
   ...branch([['st_fog_slow',talk(`Voice in the fog: You there, in the car! Why don't you have your lights on?

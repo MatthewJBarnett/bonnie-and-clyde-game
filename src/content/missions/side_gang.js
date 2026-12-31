@@ -496,7 +496,7 @@ mama: Come here and walk beside me. Your friends can come too.`),{with:'mama'}),
 
    label('run'),
    { type:'enter', vehicle:'maddox_car', timeLimit:30, checkpoint:true, music:'chase', objective:'The chief\'s own car is the nearest one. Get in and drive', onFail:{heat:1}, say:[['buck','I\'m sorry, Chief! I did bring it back!'],['maddox','Stop! That\'s my car! He\'s stealing it again!']] },
-   { type:'deliver', vehicle:'maddox_car', at:road('joplin_station',10), timeLimit:150, checkpoint:true, objective:'Leave the chief\'s car at the railroad depot, where he will find it', failIf:[{vehicleDestroyed:'maddox_car'}], onFail:{heat:1},
+   { type:'deliver', vehicle:'maddox_car', at:road('joplin_station',10), arriveLate:true,timeLimit:150, checkpoint:true, objective:'Leave the chief\'s car at the railroad depot, where he will find it', failIf:[{vehicleDestroyed:'maddox_car'}], onFail:{heat:1},
      say:L(`buck: I'm going to leave him a note. "Dear Chief. I am sorry I took your car again."
       clyde: Don't sign it, Buck.
       > any`) },

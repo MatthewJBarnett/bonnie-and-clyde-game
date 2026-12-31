@@ -388,6 +388,9 @@ private:
 	float RestStep[2] = { -1.f, -1.f };
 	FVector RestFrom[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	float RestSeconds[2] = { 0.28f, 0.28f };
+	/** Where a standing foot really is with its heel up, in component space. */
+	FTransform Rolled[2];
+	bool bRolled[2] = { false, false };
 	/** Turn of the foot when it left the ground, in the world. */
 	FQuat RestTurn[2] = { FQuat::Identity, FQuat::Identity };
 	/** Where the feet are in component space when this person stands, seen the last time they did. */

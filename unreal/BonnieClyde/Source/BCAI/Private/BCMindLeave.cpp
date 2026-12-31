@@ -165,6 +165,8 @@ void UBCMindSubsystem::WalkLeg(FLeaver& Leaver)
 	{
 		// Half a step behind.
 		Officer->CommandMove(Leaver.Leg - Way.GetSafeNormal2D() * 130.0, false, TFunction<void(bool)>());
+		// Shots are more urgent than a prisoner.
+		Officer->SetCommandSoft();
 	}
 }
 
@@ -181,6 +183,7 @@ void UBCMindSubsystem::SitDown(FLeaver& Leaver)
 	if (Officer && Officer->IsAliveAndUp() && !Officer->GetRide())
 	{
 		Officer->CommandBehavior(EBCAIBehavior::Watch, Person);
+		Officer->SetCommandSoft();
 	}
 }
 
@@ -203,7 +206,9 @@ void UBCMindSubsystem::StepPrisoner(FLeaver& Leaver)
 			Person->SetVehicle(Car, Leaver.Seat);
 			Leaver.Stage = FLeaver::EStage::Aboard;
 			Leaver.Since = Seconds();
+			Leaver.LegSince = Seconds();
 			Officer->CommandMove(Seats->GetDoorTransform(0).GetLocation(), false, TFunction<void(bool)>());
+			Officer->SetCommandSoft();
 		}
 	}
 	else if (Leaver.Stage == FLeaver::EStage::ToStation)
@@ -248,6 +253,13 @@ void UBCMindSubsystem::StepPrisoner(FLeaver& Leaver)
 			{
 				Leaver.bDriven = Service->DriveTo(Car, To, nullptr, 1050.f, false);
 			}
+		}
+		else if (!Leaver.bDriven && bOfficer && !Officer->GetRide() && !Officer->GetEnemyActor() && Seconds() - Leaver.LegSince > 20.0)
+		{
+			// Something came between: to the wheel again.
+			Leaver.LegSince = Seconds();
+			Officer->CommandMove(Seats->GetDoorTransform(0).GetLocation(), false, TFunction<void(bool)>());
+			Officer->SetCommandSoft();
 		}
 	}
 }

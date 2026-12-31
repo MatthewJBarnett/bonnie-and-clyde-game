@@ -15,6 +15,7 @@ class UBCEconomyStateComponent;
 class UBCEconomySubsystem;
 class UBCWalletComponent;
 struct FBCBankTraits;
+struct FBCShopTwist;
 struct FBCMinigameResult;
 struct FBCTakeProfile;
 
@@ -113,6 +114,19 @@ struct FBCRobbery
 	/** Con: seconds left before the manager doubts. */
 	float Trust = 0.f;
 	int32 Dead = 0;
+	/** What is different this time. Content, never freed. Null: nothing. */
+	const FBCShopTwist* Twist = nullptr;
+	/** 0 still to come, 1 waits for an answer, 2 over. */
+	uint8 TwistStep = 0;
+	/** Seconds in this step. */
+	float TwistTime = 0.f;
+	/** The clerk with the shotgun, or the customer who came in. */
+	TWeakObjectPtr<APawn> TwistWho;
+	/** Money that is not in the till. */
+	int32 HiddenCents = 0;
+	bool bDoorShut = false;
+	/** The clerk will not call anybody. */
+	bool bFriendly = false;
 };
 
 /**
@@ -180,6 +194,14 @@ private:
 	void TickRobbery(FBCRobbery& Robbery, float DeltaTime);
 	void TickPeople(FBCRobbery& Robbery, float DeltaTime);
 	void TickQuiet(FBCRobbery& Robbery, float DeltaTime);
+	/** Chooses what is different about this one. After Gather. */
+	void DealTwist(FBCRobbery& Robbery, const APawn* By);
+	void TickTwist(FBCRobbery& Robbery, float DeltaTime);
+	/** A player has told the clerk what to do about it. */
+	bool AnswerTwist(FBCRobbery& Robbery, FBCRobbedPerson& Clerk, APawn* By);
+	/** Whoever stands behind the counter and can still talk. */
+	static FBCRobbedPerson* ClerkOf(FBCRobbery& Robbery);
+	void TellCrew(const FBCRobbery& Robbery, const FString& Text, bool bBad, FName Sound = NAME_None) const;
 	void Obey(FBCRobbery& Robbery, FBCRobbedPerson& Person, EBCRobbedMood Mood, AActor* Focus);
 	void Fight(FBCRobbery& Robbery, FBCRobbedPerson& Person);
 	void Raise(FBCRobbery& Robbery, EBCAlarm Kind);

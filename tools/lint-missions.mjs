@@ -83,7 +83,7 @@ for(const[file,m]of all){if(!want(file,m))continue;const S=m.stages,errs=new Set
    // Who dies in front of them must not share the screen with "If you have time: Spread the blanket".
    if(/^gun/.test(s.flash||'')&&open.some(j=>!j.distract))errs.add(`second task "${open[0].task}" is still open when somebody is shot: close it with an entry in _friends.js`);
    // The scene turns: a farewell, a silence, a chase. What a friend was asked to do before it no longer fits. A distraction may outlast a silence.
-   if('music'in s&&!s.friends&&s.music!==opened&&!['chase','shootout'].includes(opened)){const loud=['chase','shootout'].includes(s.music),still=open.filter(j=>loud||(!j.distract&&(s.music===null||s.music==='sorrow')));
+   if('music'in s&&!s.friends&&s.music!==opened&&(!['chase','shootout'].includes(opened)||s.music==='sorrow')){const loud=['chase','shootout'].includes(s.music),still=open.filter(j=>loud||(!j.distract&&(s.music===null||s.music==='sorrow')));
     if(still.length&&(loud||s.music===null||s.music==='sorrow'))errs.add(`second task "${still[0].task}" is still open when the music turns from ${opened} to ${s.music}: close it before`)}
    const here=[near,where(s.at),...[s.key,s.with,s.vehicle,...(s.keys||[])].map(k=>k&&at[k])].filter(p=>p&&Number.isFinite(p.x));
    for(const j of s.friends||[]){const words=[j.task,...j.steps.map(t=>t.prompt||'')].join(' ');

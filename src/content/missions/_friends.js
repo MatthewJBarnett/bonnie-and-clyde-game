@@ -240,6 +240,7 @@ st_28_the_quiet_man:[
  ['Make a camp',job('Make it look as if people had slept here',[F('ozark_mine_cave',5,7),'Flatten the grass',3],[F('ozark_mine_cave',-4,6),'Make a small fire and put it out',3])]],
 st_29_easter:[
  ['Buy flowers',job('Find lettuce for the rabbit',[I('grapevine_store',2,-2),'Take a head of lettuce',1])],
+ ['"I\'ll wait in the car, Bonnie. This is the Priddys\' store, where'],['"I\'ll wait in the car, Bonnie. This is the Priddys\' store. I sat'],['"I\'ll wait in the car, Bonnie. This is the Priddys\' store. I sat'],
  ['Drive to Dove'],
  ['You are early',job('Spread the blanket for the picnic',['easter_ford','Take the blanket',1.5],[F('grapevine_road',-9,14),'Spread the blanket',2])],
  ['"I\'m going to sleep for an hour'],

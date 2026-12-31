@@ -81,7 +81,7 @@ export const dayOf=date=>{const d=/\b\d{1,2} \w+ \d{4}$/.exec(date||''),n=d?Math
 const rememberedDay=t=>{const d=/^\d+ \w+ 1930$/.test(t)?(Date.parse(t+' UTC')-Date.UTC(1932,2,1))/864e5:0;return d<0?d:undefined};
 let FRIENDS;
 // Second tasks for friends: _friends.js. Each goes to the first stage from here on whose objective begins with those words.
-const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=0;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>=i&&(start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c=>c.lines||[]))[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){bad(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
+const withFriends=(id,stages)=>{FRIENDS??=friendsOf({F,I,B,R});let i=-1;for(const [start,...friends] of FRIENDS[id]||[]){const n=start==='^'?0:stages.findIndex((s,k)=>k>i&&(start[0]==='"'?(s.lines||(s.shots||[]).flatMap(c=>c.lines||[]))[0]?.[1].startsWith(start.slice(1)):s.objective?.startsWith(start)));if(n<0){bad(`second task: "${start}" is no objective of ${id}`);continue}stages[n].friends=friends;i=n}};
 export const mission=(chapter,id,title,date,after,m)=>{withFriends(id,m.stages);return({id,title,kind:'story',chapter,theme:'story',date,giver:null,...(m.giver?{}:{auto:true}),requires:clean({missions:after?[after]:[],afterDay:dayOf(date),rememberedDay:rememberedDay(date)}),...(HISTORY[id]?{history:HISTORY[id]}:{}),...onGround(Object.assign(m,{id}))})};
 export const giver=(name,preset,location,resident)=>clean({name,preset,location,resident});
 // A car standing on the road between two places, pointing the way of travel (or back).

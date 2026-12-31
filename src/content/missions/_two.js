@@ -15,6 +15,7 @@ sm_driving_01:{tasks:[
   ['Take the drink, and tip him two dollars',{money:-2,fame:1}],['Leave in the middle of the joke',{fame:2}]]]]},
 sm_robbery_paste:{tasks:[
  ['Go to the far mirror',watch('Look at the clocks beside the door, and warn the others',I('joplin_jeweler',3,3)),job('two_paste_ring','Keep Mr. Fenn at the counter',['fenn','Ask to see a wedding ring',2],['fenn','Say it is too big',2])],
+ ['Mr. Fenn has broken'],
  ['Wait for the shop'],
  ['Get in through',watch('Stay at the coal chute, and listen for the guard',B('joplin_jeweler',0,4))]],
  then:[['Go back to Sol Adler','two_paste_ring',`clyde: He let me keep the ring to show it to the family. It says "Forever" on the inside.
@@ -28,6 +29,7 @@ sm_dustbowl_lion:{tasks:[
   ['Keep the chicken for the lion',{sympathy:1}],['Eat the chicken. It is a long way',{fame:1}]]]]},
 sm_robbery_yoder:{tasks:[
  ['Open the safe yourself',job('two_yoder_door','Keep the dust out while the others open the safe',[I('boise_store',0,3),'Push flour sacks against the door',3],['clem','Tie a wet cloth over Clem\'s mouth',2])],
+ ['Now Rooker'],
  ['Clem is having']],
  then:[['Clem is having','two_yoder_door',`clem: One of you robs me, and the other one takes care of me. I never had such good customers.`,'Clem\'s hands are cold. What does he need?',[
   ['Loosen his collar, and give him water',{sympathy:1,opinions:{clem_yoder:3}}],['Give him a sip of his own whiskey',{opinions:{clem_yoder:5,hattie_yoder:-2}}]]]]},
@@ -84,7 +86,8 @@ sm_law_alibi:{tasks:[
 sm_driving_04:{tasks:[
  ['Qualify for the race',job('two_race_bet','Only one of you can drive. Go into the crowd',['crowd_0','Ask who the favorite is',2],['crowd_0','Say that you know one of the drivers',2])],
  ['You can hear a saw',watch('Stand at the grandstand, and see who comes',F('kansas_racetrack',-8,8),5)],
- ['Beat the Magpie',job('two_race_flag','Count the laps for the driver',[F('kansas_racetrack',4,14),'Hold up one finger',2],[F('kansas_racetrack',4,14),'Hold up two fingers',2])]],
+ ['Beat the Magpie',job('two_race_flag','Count the laps for the driver',[F('kansas_racetrack',4,14),'Hold up one finger',2],[F('kansas_racetrack',4,14),'Hold up two fingers',2])],
+ ['The Magpie has lost']],
  then:[['You can hear a saw','two_race_bet',`crowd_0: If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins.`,'A man in the crowd is holding out two dollars. The one who bets and the one who drives both have to want it.',[
   ['Take the bet: two dollars on your friend',{money:-2,fame:2}],['"I\'ve seen my friend drive. Keep your money."',{sympathy:1}]]]]},
 sm_gang_ray_suit:{tasks:[
@@ -97,6 +100,7 @@ sm_gang_ray_suit:{tasks:[
 sm_dustbowl_rain:{tasks:[
  ['Set the first charge',job('two_rain_box','Look into the professor\'s wagon',['vane','Ask him to explain his barometer',2],['vane','Ask what is in the small box',2])],
  ['Shoot the eight balloons',job('two_rain_count','Count the balloons for the others',[F('kansas_grain',8,16),'Point at the next balloon',4])],
+ ['You missed a balloon'],
  ['Catch Professor'],
  ['The rain will not']],
  then:[['Shoot the eight balloons','two_rain_box',`vane: Don't open that box, please. It contains last Tuesday's weather, and it is still very angry.`,'The professor has turned his back. The box is not locked.',[
@@ -117,6 +121,7 @@ sm_moonshine_jake:{tasks:[
   ['Say it loudly, to everybody at once',{sympathy:2}],['Say it quietly, from tent to tent, so nobody is ashamed',{sympathy:2,opinions:{irene_voss:3}}]]]]},
 sm_robbery_payday:{tasks:[
  ['Get to the pay shack',watch('Stay behind the ore cars, and watch the guards',F('commerce_mine',-18,16),5),noise('Get the guards to look the other way',F('commerce_mine',24,22),'Throw a stone at a tin roof')],
+ ['Mr. Odom has seen'],
  ['Make Mr. Odom'],
  ['Superintendent Kell is waiting',job('two_payday_seat','While the others hold him up, search his truck',['kelltruck','Look under the seat',3])],
  ['The miners have come'],],
@@ -125,7 +130,8 @@ sm_robbery_payday:{tasks:[
 sm_bounty_bayou_keeps:{tasks:[
  ['Go to Mount Zion Church',job('two_bayou_trail','Prepare a second trail for the dogs',[B('gibsland_church',-6,8),'Take the old blanket from the fence',1.5],[B('gibsland_church',-16,18),'Drag it along the ditch',3])],
  ['Run to Bayou Salvage'],['Drag the coat'],
- ['The Tolberts have come',job('two_bayou_bench','Push the benches against the door',[I('gibsland_church',0,4),'Push a bench against the door',3],[I('gibsland_church',1,4),'Push a second bench against it',3])]],
+ ['The Tolberts have come',job('two_bayou_bench','Push the benches against the door',[I('gibsland_church',0,4),'Push a bench against the door',3],[I('gibsland_church',1,4),'Push a second bench against it',3])],
+ ['The bell rope has broken']],
  then:[['Find the soldier','two_bayou_trail',`sister_odessa: Two trails! Those dogs will not know which of you to bark at.`,'The dogs have not eaten today. Nobody has told them what they are looking for.',[
   ['Leave your sandwiches on the second trail',{sympathy:1}],['Leave Mr. Tolbert\'s own hat there',{fame:1}]]]]},
 sm_law_costs:{tasks:[

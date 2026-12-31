@@ -451,7 +451,7 @@ FString UBCOnlineSubsystem::GetJoinLine(bool bPrivateNetwork) const
 		return FString();
 	}
 	// The usual port goes without saying. The engine takes the next one when another program has it.
-	const UNetDriver* Driver = World->GetNetDriver();
+	UNetDriver* Driver = World->GetNetDriver();
 	const TSharedPtr<const FInternetAddr> Local = Driver ? Driver->GetLocalAddr() : nullptr;
 	const int32 Port = Local.IsValid() ? Local->GetPort() : 0;
 	return Code + TEXT("@") + *Usable + (Port > 0 && Port != UBCOnlineSettings::Get().GamePort ? FString::Printf(TEXT(":%d"), Port) : FString());

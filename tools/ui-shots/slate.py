@@ -286,7 +286,8 @@ class World:
         self.known = self.names()
         self.known['TypeBox'] = self.known['BCStyle::TypeBox'] = lambda: self.type_style
         self.enums = {}
-        for body in re.findall(r'enum class \w+ : uint8\s*\{(.*?)\}', open(SOURCE + '/BCCore/Public/Interfaces/BCUIInterface.h').read(), re.S):
+        headers = ''.join(open(f'{SOURCE}/BCCore/Public/Interfaces/{name}.h').read() for name in ('BCUIInterface', 'BCOnlineInterface'))
+        for body in re.findall(r'enum class \w+ : uint8\s*\{(.*?)\}', headers, re.S):
             for i, n in enumerate(re.findall(r'\b(\w+)\b', re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S))):
                 self.enums.setdefault(n, i)
 

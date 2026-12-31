@@ -6,6 +6,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameplayTagContainer.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
@@ -363,7 +364,9 @@ bool ABCPartnerController::HandleEnemy(ABCCharacter& Me)
 	IBCCombatantInterface* Mine = Me.GetCombatant();
 	const IBCCombatantInterface* Theirs = Enemy.IsValid() ? IBCCombatantInterface::Get(Enemy.Get()) : nullptr;
 	const EBCCondition Condition = Theirs ? Theirs->GetCondition() : EBCCondition::Dead;
-	const bool bValid = Mine && Theirs && EnemyTime > 0.f && Condition == EBCCondition::Able
+	const IBCAIPerson* Mind = Cast<IBCAIPerson>(Enemy.Get());
+	const bool bGaveUp = Mind && (Mind->GetBehavior() == EBCAIBehavior::Surrender || Mind->GetBehavior() == EBCAIBehavior::Held);
+	const bool bValid = Mine && Theirs && !bGaveUp && EnemyTime > 0.f && Condition == EBCCondition::Able
 		&& FVector::DistSquared(Enemy->GetActorLocation(), Me.GetActorLocation()) < FMath::Square(9000.0);
 	if (!bValid)
 	{

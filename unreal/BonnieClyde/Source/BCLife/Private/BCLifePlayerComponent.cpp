@@ -197,7 +197,8 @@ void UBCLifePlayerComponent::ServerEndTalk_Implementation()
 	UBCLifeSubsystem* Life = GetServer();
 	if (Life && GetPlayer() && Allow())
 	{
-		Life->EndTalk(GetPlayer()->CastId, false);
+		// Esc, or a step away: nobody is left standing without a word.
+		Life->EndTalk(GetPlayer()->CastId, true);
 	}
 }
 

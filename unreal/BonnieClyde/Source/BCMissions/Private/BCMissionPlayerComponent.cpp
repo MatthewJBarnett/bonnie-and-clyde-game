@@ -3,6 +3,8 @@
 #include "BCInputSubsystem.h"
 #include "BCMissionRun.h"
 #include "BCMissionsComponent.h"
+#include "BCMissionWorld.h"
+#include "Interfaces/BCCombatInterface.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"

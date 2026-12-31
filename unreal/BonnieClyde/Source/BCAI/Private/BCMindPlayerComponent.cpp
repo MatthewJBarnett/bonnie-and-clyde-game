@@ -76,7 +76,7 @@ void UBCMindPlayerComponent::ServerChoose_Implementation(FName Option, uint8 Ser
 	}
 	if (Option.IsNone())
 	{
-		Minds->EndTalk(Player->CastId);
+		Minds->EndTalk(Player->CastId, true);
 	}
 	else
 	{

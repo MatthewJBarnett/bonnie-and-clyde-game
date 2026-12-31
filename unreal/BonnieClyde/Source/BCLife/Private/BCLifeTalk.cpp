@@ -788,7 +788,7 @@ void UBCLifeSubsystem::EndTalk(FName CastId, bool bSayGoodbye)
 	if (IBCAIPerson* Person = Cast<IBCAIPerson>(Resident->Body.Get()))
 	{
 		Person->ReleaseCommand();
-		if (bSayGoodbye && FMath::FRand() < 0.5f)
+		if (bSayGoodbye)
 		{
 			SayAloud(*Resident, OpinionOf(*Resident, CastId) > UBCLifeSettings::Get().FriendAt ? TEXT("Goodbye. Please be careful.") : TEXT("Goodbye."));
 		}
@@ -798,6 +798,8 @@ void UBCLifeSubsystem::EndTalk(FName CastId, bool bSayGoodbye)
 void UBCLifeSubsystem::StepTalks()
 {
 	TArray<FName> Over;
+	/** Those who have only walked away, or said nothing for a long time. */
+	TArray<FName> Left;
 	for (const TPair<FName, FBCLifeDealings>& Pair : Dealings)
 	{
 		if (Pair.Value.Talk.Resident.IsNone())
@@ -808,11 +810,18 @@ void UBCLifeSubsystem::StepTalks()
 		const FBCResidentState* Resident = Find(Pair.Value.Talk.Resident);
 		const APawn* Body = Resident ? Resident->Body.Get() : nullptr;
 		const IBCAIPerson* Person = Cast<IBCAIPerson>(Body);
-		if (!Player || !Person || !Person->IsAliveAndUp() || !IsAble(Player->Pawn) || Player->bInCar || Resident->Mode != EBCBodyMode::Talking || Seconds() - Pair.Value.TalkSince > 75.0
-			|| FVector::DistSquared(Body->GetActorLocation(), Player->Position) > FMath::Square(520.0))
+		if (!Player || !Person || !Person->IsAliveAndUp() || !IsAble(Player->Pawn) || Player->bInCar || Resident->Mode != EBCBodyMode::Talking)
 		{
 			Over.Add(Pair.Key);
 		}
+		else if (Seconds() - Pair.Value.TalkSince > 75.0 || FVector::DistSquared(Body->GetActorLocation(), Player->Position) > FMath::Square(520.0))
+		{
+			Left.Add(Pair.Key);
+		}
+	}
+	for (const FName CastId : Left)
+	{
+		EndTalk(CastId, true);
 	}
 	for (const FName CastId : Over)
 	{

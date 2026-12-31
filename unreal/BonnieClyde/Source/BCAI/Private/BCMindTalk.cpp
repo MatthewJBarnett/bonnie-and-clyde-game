@@ -439,12 +439,41 @@ void UBCMindSubsystem::Show(FName CastId)
 	Component->SetTalk(View);
 }
 
-void UBCMindSubsystem::EndTalk(FName CastId)
+void UBCMindSubsystem::StepTalks()
+{
+	TMap<FName, bool> Over;
+	for (const TPair<FName, FBCMindTalk>& Pair : Talks)
+	{
+		const FBCMindPlayer* Player = FindPlayer(Pair.Key);
+		const ABCNPCCharacter* Person = Cast<ABCNPCCharacter>(Pair.Value.Person.Get());
+		const IBCCombatantInterface* Body = Player ? IBCCombatantInterface::Get(Player->Pawn) : nullptr;
+		if (!Player || !Person || !Person->IsAliveAndUp() || Player->bInCar || (Body && Body->GetCondition() != EBCCondition::Able) || IsShaken(Person->GetBehavior()))
+		{
+			// Shot, run off, arrested, driven away: the page goes at once.
+			Over.Add(Pair.Key, false);
+		}
+		else if (Seconds() - Pair.Value.Since > 75.0 || FVector::DistSquared(Person->GetActorLocation(), Player->Position) > FMath::Square(520.0))
+		{
+			Over.Add(Pair.Key, true);
+		}
+	}
+	for (const TPair<FName, bool>& One : Over)
+	{
+		EndTalk(One.Key, One.Value);
+	}
+}
+
+void UBCMindSubsystem::EndTalk(FName CastId, bool bSayGoodbye)
 {
 	if (const FBCMindTalk* Talk = Talks.Find(CastId))
 	{
 		if (ABCNPCCharacter* Person = Cast<ABCNPCCharacter>(Talk->Person.Get()))
 		{
+			if (bSayGoodbye && Person->IsAliveAndUp())
+			{
+				const FString Bye = Line(TEXT("say:bye"), Talk->Serial);
+				Person->Say(Bye.IsEmpty() ? FString(TEXT("Goodbye.")) : Bye);
+			}
 			Person->ReleaseCommand();
 		}
 	}

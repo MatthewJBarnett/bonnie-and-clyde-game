@@ -1063,6 +1063,20 @@ void UBCBrainComponent::OnTalkedTo(APawn* By)
 		Person->Say(FString(Loud[Talks % 3]));
 		return;
 	}
+	if (const ABCPlayerState* Asker = By ? By->GetPlayerState<ABCPlayerState>() : nullptr)
+	{
+		// Whoever they were talking to before: one conversation at a time, or its page would come back after this one.
+		UBCMindSubsystem* Others = GetWorld()->GetSubsystem<UBCMindSubsystem>();
+		if (Others && Others->GetTalkPartner(Asker->CastId) && Others->GetTalkPartner(Asker->CastId) != Person.Get())
+		{
+			Others->EndTalk(Asker->CastId);
+		}
+		IBCLifePlayerInterface* Residents = IBCLifePlayerInterface::Get(Asker);
+		if (Residents && !Residents->GetTalk().Resident.IsNone() && Residents->GetTalk().Person != Person.Get())
+		{
+			Residents->RequestEndTalk();
+		}
+	}
 	if (IBCLifeInterface* Life = IBCLifeInterface::Get(this))
 	{
 		// Named residents know the player and have their own things to say.

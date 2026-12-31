@@ -15,6 +15,7 @@
 #include "InputCoreTypes.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Interfaces/BCVehiclesInterface.h"
 #include "Net/UnrealNetwork.h"

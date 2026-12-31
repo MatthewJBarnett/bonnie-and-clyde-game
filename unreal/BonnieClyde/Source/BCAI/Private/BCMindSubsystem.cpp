@@ -226,6 +226,7 @@ void UBCMindSubsystem::Tick(float DeltaTime)
 	{
 		BodyTimer = 0.25f;
 		RoutesLeft = 1;
+		StepTalks();
 		StepBodies();
 		StepLeavers();
 		const int32 Half = FMath::FloorToInt32(Now * 2.0);

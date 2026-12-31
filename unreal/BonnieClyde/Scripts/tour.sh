@@ -37,7 +37,7 @@ play() { # log, minutes, orders: only the program that is started here is ever s
 # Why the whole map costs the graphics chip more than Grapevine by itself: six switches at two places. SWITCHES=0 leaves them out.
 FIRST=0; SWITCHLOG="$PWD/Saved/Logs/TourSwitches.log"; rm -f "$SWITCHLOG"
 if [ "${SWITCHES:-1}" != 0 ] && [ "$MINUTES" -ge 15 ]; then
-	FIRST=5; echo "$(date +%H:%M)  What the land costs, at most $FIRST minutes"
+	FIRST=6; echo "$(date +%H:%M)  What the land costs, at most $FIRST minutes"
 	play "$SWITCHLOG" "$FIRST" "BC.Perf.Passes noon field map quit"
 fi
 # Two minutes for starting and closing.

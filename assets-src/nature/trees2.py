@@ -25,10 +25,10 @@ def masses(rng, ends, n, size, flat=.6, extra=0, spread=0.):
 
 def oak(rng, v):
     """Post oak. crooked: leaning, forked low, one side heavier. spreading: alone in a field, wide and low. thin: starved, among others."""
-    H, R, fork, n, reach, lean, count = dict(crooked=(9., .27, 2.3, 4, 3.6, 1.0, 2700), spreading=(9.5, .40, 2.0, 6, 5.0, .35, 4000), thin=(8.5, .17, 3.4, 3, 2.0, .7, 1500))[v]
+    H, R, fork, n, reach, lean, count = dict(crooked=(9., .27, 2.1, 5, 3.9, 1.0, 2000), spreading=(9.5, .40, 2.0, 6, 5.2, .35, 3000), thin=(8.8, .17, 2.6, 5, 2.3, .8, 1150))[v]
     a = rng.random() * 6.28; top = np.array([math.cos(a) * lean, math.sin(a) * lean, fork]); tr = [(trunkline(rng, (0, 0, -.3), top, 9, .16), -1)]
-    lead = trunkline(rng, top, top * [1.6, 1.6, 0] + [rng.normal(0, .5), rng.normal(0, .5), H * .82], 20, .5)[1:]; tr.append((lead, 8)); L = limbs(rng, top, n, .85, H * .5, reach, a); tr += [(c, 8 - (i % 3)) for i, c in enumerate(L)]
-    ends = [c[-1] for c in L] + [c[7] + Z * .5 for c in L] + [lead[-1], lead[-7] + rng.normal(0, .5, 3), lead[-12] + rng.normal(0, .8, 3)]; A = masses(rng, ends, 70, 1.15 if v != 'thin' else .8, .62, 1, 1.15); A = A[A[:, 2] > 1.7]
+    lead = trunkline(rng, top, top * [1.6, 1.6, 0] + [rng.normal(0, .5), rng.normal(0, .5), H * .82], 20, .5)[1:]; tr.append((lead, 8)); L = limbs(rng, top, n, .85, H * (.5 if v != 'thin' else .62), reach, a); tr += [(c, 8 - (i % 3)) for i, c in enumerate(L)]
+    ends = [c[-1] for c in L] + [c[7] + Z * .5 for c in L] + [lead[-1], lead[-7] + rng.normal(0, .5, 3), lead[-12] + rng.normal(0, .8, 3)]; A = masses(rng, ends, 70, dict(crooked=.85, spreading=1., thin=.62)[v], .6, 1, 1.35 if v != 'thin' else .9); A = A[A[:, 2] > 1.7]
     pos, par = tree(rng, tr, A, .28, 2.6, .42, (0, 0, -.02), .55); S = finish(pos, par, .006, R, 2.1, 1, .34, .9, rng, .55); hb = height('bark_post_oak'); w = skin(S, .024, .8, hb, .03, rootflare(.4, .35, 5), .03)
     LV = [leafmesh(SH['post_oak'], (.32, .42, .60, .76, .88), True, .12, rng.uniform(0, .2), cell=c, W=.78) for c in range(4)]; L2 = [fan(SH['post_oak'], .78, c, .12, .12, (.42, .64)) for c in range(4)]; T = [spray(rng, LV + L2 * 2, .30, 13, (.10, .17), (30, 85), .15, .45, 2, r=.0032, cluster=2.4) for _ in range(12)]
     D = [dia(.72, c, .62, .1, .12) for c in range(4)] + L2; far = [spray(rng, D, .32, 17, (.12, .19), (30, 85), .15, .45, 2, r=.0032, cluster=2., lite=True) for _ in range(14)]
@@ -39,7 +39,7 @@ def mesquite2(rng, v):
     """Mesquite: several stems from one root, leaning outwards, a flat and feathery crown that begins at the knee."""
     H, R, n, reach, count = dict(thicket=(3.6, .085, 6, 2.5, 900), leaning=(4.6, .13, 3, 3.0, 950))[v]; tr = []; a0 = rng.random() * 6.28; ends = []
     for i in range(n):
-        a = a0 + (i / n * 6.283 if v == 'thicket' else i * .8) + rng.normal(0, .25); d = np.array([math.cos(a), math.sin(a), 0]); c = curve(d * R * (1. if i else 0) - Z * .2, d * rng.uniform(.5, .95) + Z, H * rng.uniform(.75, 1.05), rng, 15, .24, d * .5 + Z * .1); tr.append((c, -1 if i == 0 else 0)); ends += [c[-1], c[9] + d * .5, c[-1] + d * reach * .3 - Z * .4]
+        a = a0 + (i / n * 6.283 if v == 'thicket' else i * .8) + rng.normal(0, .25); d = np.array([math.cos(a), math.sin(a), 0]); c = curve(d * R * (1. if i else 0) - Z * .2, d * rng.uniform(.35, .75) + Z, H * rng.uniform(.7, 1.), rng, 15, .15, d * .25 + Z * .25); tr.append((c, -1 if i == 0 else 0)); ends += [c[-1], c[9] + d * .5, c[-1] + d * reach * .3 - Z * .4]
     A = masses(rng, ends, 60, .85, .5, 1, .6); A = A[A[:, 2] > .55]; pos, par = tree(rng, tr, A, .2, 2.2, .3, (0, 0, -.02), .55); S = finish(pos, par, .0035, R, 2.2, 1, .2, 1.3, rng, .7); hb = height('bark_mesquite'); w = skin(S, .02, .6, hb, .016, rootflare(.3, .2, 4), .018, dr=.05)
     L = [rhomb(.26, c) for c in range(4)]; pin = [compound(rng, L, .13, 8, .038, 72, sc=lambda u: 1, term=False, lite=True) for _ in range(4)]; cm = [join([tube([(0, 0, 0), (.035, 0, .004)], [.0011, .0009], 3, (0, 0, 1, 0), 0, .12, cap=False)] + [xf(pin[rng.integers(4)], rotz(s * rng.uniform(.3, .5)), (.035, 0, .004)) for s in (-1, 1)]) for _ in range(5)]
     T = [on_twig(rng, cm, .30, 7, droop=.45, r=.0024) for _ in range(10)]; f, q = foliate(rng, S, T_(T), .0068, count, (1., 1.5), .4, -.1); return join([w, f]), ['bark_mesquite', 'young_red', 'leaf_mesquite'], S, 'thorny dry plains multistem'
@@ -47,11 +47,11 @@ def mesquite2(rng, v):
 
 def cedar(rng, v):
     """Ashe juniper and red cedar: black-green, dense, green down to the grass, never quite a cone."""
-    H, W, R, ns, count = dict(a=(5.6, 1.5, .13, 2, 2600), b=(3.4, 1.7, .10, 4, 2000))[v]; tr = []
+    H, W, R, ns, count = dict(a=(5.6, 1.6, .13, 3, 2900), b=(3.4, 1.7, .10, 4, 2400))[v]; tr = []
     for i in range(ns): a = i / ns * 6.283 + rng.normal(0, .3); d = np.array([math.cos(a), math.sin(a), 0]); tr.append((trunkline(rng, d * R * .5 * (i > 0) - Z * .2, d * W * (.18 if v == 'a' else .4) + Z * H * (.93 if i == 0 else rng.uniform(.6, .85)), 16, .14), -1 if i == 0 else 0))
-    n = 2600; t = rng.random(n) ** .8; a = rng.random(n) * 6.283; edge = 1 + .22 * np.sin(a * 3 + t * 5 + rng.random() * 6) + .14 * np.sin(a * 5 - t * 9); r = W * np.clip((1 - t) ** (.75 if v == 'a' else .5), .06, 1) * np.minimum(1, .55 + t * 3) * edge * np.sqrt(rng.uniform(.35, 1, n)); A = np.c_[np.cos(a) * r, np.sin(a) * r, .25 + t * (H - .3)]
+    n = 2600; t = rng.random(n) ** .8; a = rng.random(n) * 6.283; edge = 1 + .26 * np.sin(a * 2 + t * 6 + rng.random() * 6) + .20 * np.sin(a * 3 - t * 13) + .10 * np.sin(a * 7 + t * 21); r = W * np.clip((1 - t) ** (.52 if v == 'a' else .4), .06, 1) * np.minimum(1, .55 + t * 3) * edge * np.sqrt(rng.uniform(.35, 1, n)); A = np.c_[np.cos(a) * r, np.sin(a) * r, .25 + t * (H - .3)]
     pos, par = tree(rng, tr, A, .19, 2., .24, (0, 0, .10), .3); S = finish(pos, par, .0035, R, 2.2, 1, .1, 1., rng, .12); hb = height('bark_cypress'); w = skin(S, .02, .7, hb, .012, rootflare(.35, .25, 5), .02, dr=.05)
-    T = [cypspray(rng, .24, 10, .030, 11) for _ in range(14)]; f, q = foliate(rng, S, T_(T), .0075, count, (.9, 1.4), .45, .35, uprand=.7, side=.7); return join([w, f]), ['bark_cypress', 'young_red', 'leaf_live_oak'], S, 'conifer evergreen dry upland'
+    T = [cypspray(rng, .24, 10, .030, 11) for _ in range(14)]; f, q = foliate(rng, S, T_(T), .0075, count, (.65, 1.05), .45, .35, uprand=.7, side=.7); return join([w, f]), ['bark_cypress', 'young_red', 'leaf_live_oak'], S, 'conifer evergreen dry upland'
 
 
 def elm(rng, v):

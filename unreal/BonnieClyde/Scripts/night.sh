@@ -163,7 +163,7 @@ look() {
 }
 measure() {
 	playable measure || return 1
-	limit 35 "$LOGS/measure.txt" env MINUTES=25 bash "$GAME/Scripts/measure_new.sh"; local code=$?
+	limit 35 "$LOGS/measure.txt" env MINUTES=30 bash "$GAME/Scripts/measure_new.sh"; local code=$?
 	clean < "$GAME/Saved/Profiling/BCPerf/new_send_back.txt" 2>/dev/null > "$BACK/measure.txt"
 	[ -s "$BACK/measure.txt" ] || { line measure FAILED "no numbers"; return 1; }
 	line measure "$([ "$code" = 0 ] && echo ok || echo "ok, but")" "measure.txt, $(took)"

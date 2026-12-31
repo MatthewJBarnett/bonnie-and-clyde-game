@@ -106,14 +106,11 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		bShared = false;
 	}
 #endif
-	if (bShared)
-	{
-		BCSaveFolder::TakeOver();
-	}
 	FString User;
 	if (FParse::Value(FCommandLine::Get(), TEXT("BCUser="), User) && !User.IsEmpty())
 	{
 		Base += TEXT("_") + FPaths::MakeValidFileName(User).Left(20);
+		bShared = false;
 	}
 	IPlatformFile& Disk = FPlatformFileManager::Get().GetPlatformFile();
 	for (int32 Copy = 1; Copy <= 8 && !FolderLock; ++Copy)
@@ -122,6 +119,11 @@ void UBCOnlineSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		Folder = Copy == 1 ? Base : FString::Printf(TEXT("%s_%d"), *Base, Copy);
 		Disk.CreateDirectoryTree(*Folder);
 		FolderLock = Disk.OpenWrite(*(Folder / TEXT("in_use")), false, false);
+	}
+	if (bShared && FolderLock && Folder == Base)
+	{
+		// Only the copy that holds the folder: two at the same time would both bring the same games.
+		BCSaveFolder::TakeOver(Folder);
 	}
 	LoadProfile();
 

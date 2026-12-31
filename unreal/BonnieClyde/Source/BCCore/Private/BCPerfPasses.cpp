@@ -7,6 +7,7 @@
 
 #include "BCGameUserSettings.h"
 #include "BCLog.h"
+#include "BCQuiet.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
@@ -196,6 +197,7 @@ namespace BCPerfPasses
 	constexpr double MeasureTest = 2.0;
 	/** Shaders are compiled the first time that something is seen. */
 	constexpr double SettlePlace = 25.0;
+	constexpr double LongestRest = 45.0;
 	constexpr double RecordSeconds = 4.0;
 	constexpr double WaitForPlayer = 180.0;
 
@@ -226,6 +228,7 @@ namespace BCPerfPasses
 		TArray<TPair<FString, FString>> Old;
 		FString Report;
 		FCost Reference;
+		FBCQuiet Quiet;
 		EStage Stage = EStage::Wait;
 		double StageStart = 0.0;
 		double LastFrame = 0.0;
@@ -796,8 +799,10 @@ namespace BCPerfPasses
 		switch (Run.Stage)
 		{
 		case EStage::Arrive:
-			if (InStage > SettlePlace)
+			if (const FString Busy = Run.Quiet.Ask(World); InStage > SettlePlace && (Busy.IsEmpty() || InStage > SettlePlace + LongestRest))
 			{
+				Run.Quiet.Reset();
+				Tell(Run, Busy.IsEmpty() ? FString::Printf(TEXT("%s: quiet after %.0f s"), Name, InStage) : FString::Printf(TEXT("%s: WAITED IN VAIN, %.0f s, the times are too long: %s"), Name, InStage, *Busy));
 				Run.Test = 0;
 				Run.Reference = FCost();
 				Execute(World, TEXT("CsvProfile Start"));

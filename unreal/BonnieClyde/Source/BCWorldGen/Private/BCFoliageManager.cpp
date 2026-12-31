@@ -1149,7 +1149,7 @@ TSharedPtr<ABCFoliageManager::FGroundResult> ABCFoliageManager::GrowCell(const T
 	return Result;
 }
 
-UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMesh* Mesh)
+UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMesh* Mesh, float ShadowFrom)
 {
 	UInstancedStaticMeshComponent* Component = nullptr;
 	while (!Component && GroundPool.Num() > 0)
@@ -1166,7 +1166,7 @@ UInstancedStaticMeshComponent* ABCFoliageManager::TakeGroundComponent(UStaticMes
 	// A static component only takes a new mesh while it is not registered.
 	Component->SetStaticMesh(Mesh);
 	// Litter and short grass lie in the shade of nothing: only plants that stand up cast a shadow worth its price.
-	Component->SetCastShadow(Mesh->GetBoundingBox().Max.Z > CVarShadowHeight.GetValueOnGameThread());
+	Component->SetCastShadow(Mesh->GetBoundingBox().Max.Z > (ShadowFrom >= 0.f ? ShadowFrom : CVarShadowHeight.GetValueOnGameThread()));
 	Component->RegisterComponent();
 	return Component;
 }
@@ -1181,9 +1181,13 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 	{
 		return;
 	}
-	const auto Share = [Density, Radius](double Distance)
+	const auto Share = [Density, Radius, this](double Distance)
 	{
-		return Distance > Radius ? 0.f : Density * (Distance < Radius * 0.4 ? 1.f : Distance < Radius * 0.7 ? 0.55f : 0.25f);
+		// In steps of a fifth, each too small to be seen as a square of forty metres that fills up; a tenth where they come up at the edge. A quarter of the square is
+		// added to the distance of its nearest corner, or large squares would hold a third more plants than small ones.
+		const double Away = Distance + CellSize * 0.25;
+		const double In = FMath::Clamp((Radius - Away) / (Radius * 0.65), 0.0, 1.0);
+		return Distance > Radius ? 0.f : Away > Radius * 0.92 ? Density * 0.1f : Density * static_cast<float>(FMath::RoundToDouble((0.2 + 0.8 * FMath::Pow(In, 1.8)) * 5.0) / 5.0);
 	};
 
 	const float ShadowHeight = CVarShadowHeight.GetValueOnGameThread();
@@ -1218,7 +1222,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		Cell.Wanted = Share(Distance);
 		// A tenth of slack, because each change makes the drawn things of the cell anew.
 		const float Tall = Distance < ShadowReach * (Cell.ShadowFrom < 1.0e6f ? 1.1 : 1.0) ? ShadowHeight : 1.0e6f;
-		if (Cell.bReady && Cell.Built > 0.f && Tall != Cell.ShadowFrom)
+		if (Tall != Cell.ShadowFrom)
 		{
 			Cell.ShadowFrom = Tall;
 			for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& Weak : Cell.Components)
@@ -1258,6 +1262,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		}
 	}
 	Missing.Sort([](const TPair<double, FIntPoint>& L, const TPair<double, FIntPoint>& R) { return L.Key < R.Key; });
+	GroundMissing = Missing.Num();
 	int32 Running = 0;
 	for (const TPair<FIntPoint, FGroundCell>& Pair : GroundCells)
 	{
@@ -1320,7 +1325,7 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 			UInstancedStaticMeshComponent* Component = Cell.Components[Index].Get();
 			if (!Component)
 			{
-				Component = TakeGroundComponent(GroundMeshes[Batch.Mesh]);
+				Component = TakeGroundComponent(GroundMeshes[Batch.Mesh], Cell.ShadowFrom);
 				Cell.Components[Index] = Component;
 				Cell.Shown[Index] = 0;
 			}
@@ -1345,6 +1350,23 @@ void ABCFoliageManager::UpdateGround(const TArray<FVector>& Cameras)
 		}
 		Cell.Built = Cell.Wanted;
 	}
+}
+
+int32 ABCFoliageManager::CountWaiting() const
+{
+	int32 Count = GroundMissing;
+	for (const TPair<FIntPoint, FGroundCell>& Pair : GroundCells)
+	{
+		Count += !Pair.Value.bReady || Pair.Value.Wanted > Pair.Value.Built + 0.01f ? 1 : 0;
+	}
+	for (const TMap<FIntPoint, FSquare>* Squares : { &FarSquares, &NearSquares })
+	{
+		for (const TPair<FIntPoint, FSquare>& Pair : *Squares)
+		{
+			Count += Pair.Value.Pending.Num() > 0 ? 1 : 0;
+		}
+	}
+	return Count;
 }
 
 void ABCFoliageManager::EmptyCell(FGroundCell& Cell)

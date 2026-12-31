@@ -30,7 +30,7 @@ macOS gives the app a box of its own, `~/Library/Containers/<its name>/Data`; th
 
 **Saved games lie outside of the box, in one place for every copy of the game**: `~/Library/Application Support/BonnieClyde/Online` in the real home folder. App 1, app 2, later apps and `Play Grapevine.command` then see the same games, and `Internet.ini` lies beside them. The app has a right for this folder; `package_mac.sh` signs again when a right is missing. If macOS refuses all the same, the log says so and the games stay in the box. **Not tried.**
 - Saves of **app 2** (31 December, without a box) are in that place already.
-- Saves of **app 1** (in its box) are copied there when a newer app starts for the first time. Nothing is overwritten or removed. What is played in app 1 after that stays in app 1, so please play only the newer one.
+- Saves of **app 1** (in its box) are copied there when a newer app starts for the first time. Nothing is overwritten or removed, and a copy that stops half-way does not count. The same game in both places: the later state stays; when app 1 has gone on with a game that was brought before, that state comes as a second game, "(from the older app)", at the next start.
 - Two copies at the same time: the second one takes `Online_2`, as before.
 
 **Why the box stays**: outside of the App Store Apple does not ask for it, so an app without it would be allowed. But this game opens a port to other computers, and in the box a fault in it cannot reach anybody's files; and without it the next app could not fetch the saves of app 1. To do without: take `app-sandbox` out of the file of rights.

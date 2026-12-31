@@ -84,6 +84,9 @@ public:
 	/** 0 to 1: how well a bush at this spot hides a crouching person. */
 	float GetBushCover(const FVector2D& Location) const;
 
+	/** Squares of grass, bushes and trees that are not made yet. */
+	int32 CountWaiting() const;
+
 	void OnFelled(const FBCFelledItem& Item);
 	void OnRegrown(const FBCFelledItem& Item);
 
@@ -177,7 +180,7 @@ private:
 	void ServerSweep();
 
 	UInstancedStaticMeshComponent* NewInstances(UStaticMesh* Mesh);
-	UInstancedStaticMeshComponent* TakeGroundComponent(UStaticMesh* Mesh);
+	UInstancedStaticMeshComponent* TakeGroundComponent(UStaticMesh* Mesh, float ShadowFrom);
 	/** Gives the components of a cell back to the pool. */
 	void EmptyCell(FGroundCell& Cell);
 
@@ -208,6 +211,8 @@ private:
 	int32 WindTold = 0;
 	/** Side of a square of grass, cm: bc.GroundCover.Cell. */
 	double CellSize = 4000.0;
+	/** Squares of grass in reach that nobody works on yet. */
+	int32 GroundMissing = 0;
 	float SinceSweep = 0.f;
 	float SinceEdge = 0.f;
 };

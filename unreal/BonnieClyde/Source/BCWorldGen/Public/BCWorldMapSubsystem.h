@@ -32,6 +32,7 @@ public:
 	virtual const TArray<FBCTunnel>& GetTunnels() const override;
 	virtual const FBCTunnel* FindTunnelAt(const FVector& Location) const override;
 	virtual bool IsInPlayfield(const FVector& Location) const override;
+	virtual int32 GetPlantsWaiting() const override;
 	virtual int32 FellPlants(const FVector& Origin, float Radius) override;
 	virtual TArray<FBCFelledPlant> GetFelledPlants() const override;
 	virtual void SetFelledPlants(const TArray<FBCFelledPlant>& Plants) override;

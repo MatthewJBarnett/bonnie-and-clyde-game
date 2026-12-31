@@ -1,5 +1,5 @@
 #!/bin/bash
-# One command that measures everything new on the branch "next" in Grapevine and leaves one short text to send back. About 20 minutes, never more than 26. Beginning with the question which thread is behind.
+# One command that measures everything new on the branch "next" in Grapevine and leaves one short text to send back. About 20 minutes, never more than 31. Beginning with the question which thread is behind.
 #   Scripts/measure_new.sh
 # Build the game and the map first. Then: charger in, other programs closed, the window in front, hands off. The game opens three times and closes by itself.
 #   MINUTES=30 Scripts/measure_new.sh      more time, for a computer that starts slowly
@@ -15,7 +15,7 @@ done
 MAP="${MAP:-/Game/Generated/Slice/L_Grapevine}"
 OUT="$PWD/Saved/Profiling/BCPerf/new_send_back.txt"
 mkdir -p Saved/Logs Saved/Profiling/BCPerf Saved/Profiling/CSV
-END=$(( $(date +%s) + ${MINUTES:-25} * 60 ))
+END=$(( $(date +%s) + ${MINUTES:-30} * 60 ))
 MARK="$PWD/Saved/Profiling/BCPerf/.new"; touch "$MARK"; sleep 1
 if command -v caffeinate >/dev/null; then caffeinate -dims -w $$ & fi
 

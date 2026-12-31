@@ -1,6 +1,8 @@
 #include "BCSaveFolder.h"
 
 #include "BCLog.h"
+#include "BCOnlineTypes.h"
+#include "BCWorldSave.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/FileHelper.h"
@@ -46,47 +48,80 @@ namespace BCSaveFolder
 		return Found;
 	}
 
-	void TakeOver()
+	/** First under another name: a copy that stops half-way must not pass for a whole one. Never over a file that is there. */
+	bool CopyWhole(const FString& From, const FString& To)
+	{
+		IFileManager& Files = IFileManager::Get();
+		const FString Part = To + TEXT(".part");
+		if (Files.FileExists(*To) || Files.Copy(*Part, *From, true) != COPY_OK || Files.FileSize(*Part) != Files.FileSize(*From))
+		{
+			return false;
+		}
+		return Files.Move(*To, *Part, false);
+	}
+
+	void TakeOver(const FString& New)
 	{
 		const FString Old = Given() / TEXT("Online");
-		const FString New = Root() / TEXT("Online");
 		if (FPaths::IsSamePath(Old, New) || !IFileManager::Get().DirectoryExists(*Old))
 		{
 			return;
 		}
-		// Names of what was brought already: a game that the player has deleted since must not come back.
+		// Name and hour of every state that was looked at: a game that the player has deleted since must not come back, one that has gone on in the older app must.
 		const FString List = Old / TEXT("brought.txt");
 		TArray<FString> Brought;
 		FFileHelper::LoadFileToStringArray(Brought, *List);
-		TArray<FString> Files;
-		IFileManager::Get().FindFiles(Files, *(Old / TEXT("Games/*.bcsave")), true, false);
-		for (FString& File : Files)
+		const auto Remember = [&Brought, &List](const FString& What)
 		{
-			File = FString(TEXT("Games")) / File;
-		}
-		Files.Add(TEXT("profile.json"));
-		int32 Count = 0;
-		for (const FString& File : Files)
+			// After each one, so that a crash forgets nothing.
+			Brought.Add(What);
+			FFileHelper::SaveStringArrayToFile(Brought, *List);
+		};
+
+		TArray<FString> Games;
+		IFileManager::Get().FindFiles(Games, *(Old / TEXT("Games/*.bcsave")), true, false);
+		for (const FString& File : Games)
 		{
-			if (Brought.Contains(File) || !FPaths::FileExists(Old / File))
+			FBCWorldSave Save;
+			if (BCSave::ReadFile(Old / TEXT("Games") / File, Save) != EBCSaveResult::Ok)
+			{
+				UE_LOG(LogBC, Warning, TEXT("Saved games: %s of the older app cannot be read and stays where it is"), *File);
+				continue;
+			}
+			const FString Key = FString::Printf(TEXT("%s %lld"), *File, Save.SavedAt);
+			if (Brought.Contains(Key))
 			{
 				continue;
 			}
-			// What is there already is newer or belongs to another game.
-			if (FPaths::FileExists(New / File) || IFileManager::Get().Copy(*(New / File), *(Old / File), false) == COPY_OK)
+			FString Path = New / TEXT("Games") / File;
+			FBCWorldSave There;
+			const EBCSaveResult Result = BCSave::ReadFile(Path, There);
+			if (Result == EBCSaveResult::Ok && There.GameId == Save.GameId && There.SavedAt >= Save.SavedAt)
 			{
-				Brought.Add(File);
-				++Count;
+				UE_LOG(LogBC, Display, TEXT("Saved games: %s is here already, and not older than in the older app"), *File);
+				Remember(Key);
+				continue;
 			}
-			else
+			if (Result != EBCSaveResult::Missing)
 			{
-				UE_LOG(LogBC, Warning, TEXT("Saved games: %s could not be brought from the older app"), *File);
+				// A name, a code and a secret of its own: the next save would otherwise fall on the other one, and friends could land in either.
+				Save.GameId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+				Save.Code = BCOnline::MakeCode();
+				Save.Secret = BCOnline::MakeKey();
+				Save.Title += TEXT(" (from the older app)");
+				Path = New / TEXT("Games") / Save.GameId + TEXT(".bcsave");
+			}
+			// Writes beside it first and gives it its name at the end.
+			if (BCSave::WriteFile(Path, Save))
+			{
+				UE_LOG(LogBC, Display, TEXT("Saved games: %s of the older app is now %s"), *File, *Path);
+				Remember(Key);
 			}
 		}
-		if (Count > 0)
+		const FString Profile(TEXT("profile.json"));
+		if (!Brought.Contains(Profile) && FPaths::FileExists(Old / Profile) && (FPaths::FileExists(New / Profile) || CopyWhole(Old / Profile, New / Profile)))
 		{
-			FFileHelper::SaveStringArrayToFile(Brought, *List);
-			UE_LOG(LogBC, Display, TEXT("Saved games: %d files of an older app looked at, now in %s"), Count, *New);
+			Remember(Profile);
 		}
 	}
 }

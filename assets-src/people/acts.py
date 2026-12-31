@@ -120,6 +120,22 @@ def _(rig):  # the key out of the pocket, into the lock at knob height, half a t
     z = rig.hipz; f = lambda **k: stand(rig, **k); lock = lambda y, roll: dict(hand_r=(-.125, -.375 - y, 1.0), elbow_r=(-.7, .5, -.7), point_r=(.1, -1, 0), palm_r=(1 - roll, 0, -roll), curl_r=(58, 44))
     return play([(0, f()), (.45, f(look=(-8, 16, 0), hand_r=(-.205, -.075, z - .03), elbow_r=(-.6, 1, 0), point_r=(.1, -.45, -.9), palm_r=(1, 0, 0), curl_r=(30, 20))), (.75, f(look=(-8, 16, 0), hand_r=(-.205, -.09, z - .06), elbow_r=(-.6, 1, 0), point_r=(.1, -.45, -.9), palm_r=(1, 0, 0), curl_r=(44, 34))), (1.25, f(spine=(0, 5, 0), look=(-6, 22, 0), **lock(0, .1))), (1.5, f(spine=(0, 6, 0), look=(-6, 23, 0), **lock(.045, .1))), (1.95, f(spine=(0, 6, 0), look=(-6, 22, 0), **lock(.045, .85))), (2.4, f(spine=(0, 4, 0), look=(0, 6, 0), hand_r=(-.13, -.47, 1.14), elbow_r=(-.8, .3, -.6), point_r=(.1, -.25, .95), palm_r=(0, -1, .1), curl_r=(12, 8))), (3.1, f())])
 
+@clip('cuffed_sit', True)
+def _(rig):  # hands behind the back, bent forward because the chair back is in the way, a look at whoever guards the door
+    f = lambda look, tip=12, bow=0: sat(rig, turn=(0, 8, 0), spine=(0, 13 + bow, 0), look=(look, tip, 0), drop=(4, 4), shrug=(-12, -12), hand_l=(.045, .205, .66), hand_r=(-.045, .215, .69), elbow_l=(1, .5, .2), elbow_r=(-1, .5, .2), point_l=(-.35, .3, -.9), point_r=(.35, .3, -.9), palm_l=(.2, .9, .2), palm_r=(-.2, .9, .2), curl_l=(34, 20), curl_r=(34, 20))
+    return play([(0, f(0)), (2.4, f(-3, 20, 3)), (3.6, f(26, 4)), (5.2, f(24, 5)), (6.4, f(-4, 18, 2)), (8, f(0))], True, breathe(.27, 1.2))
+
+@clip('count', True)
+def _(rig):  # bills from the left hand on to the counter, one by one, a thumb wetted now and then
+    e = rig.pos['eye_l'][2] - .08; f = lambda **k: stand(rig, **dict(dict(spine=(0, 9, 0), look=(4, 25, 0), hand_l=(.10, -.30, 1.10), elbow_l=(.8, .3, -.8), point_l=(-.5, -.75, .15), palm_l=(-.1, .3, .95), curl_l=(40, 18), curl_r=(44, 34), elbow_r=(-.8, .3, -.7), palm_r=(.5, .1, -.85), point_r=(.5, -.8, -.05)), **k)); take = dict(hand_r=(-.035, -.315, 1.145)); down = dict(hand_r=(-.135, -.40, 1.045)); K = []
+    for i in range(5): K += [(i * .62, f(**take)), (i * .62 + .33, f(**down))]
+    return play(K + [(3.1, f(**take)), (3.55, f(look=(0, 14, 0), hand_r=(-.075, -.17, e), elbow_r=(-.8, -.1, -.9), point_r=(.45, -.05, .85), palm_r=(.5, .8, 0))), (4.0, f(**take))], True, breathe())
+
+@clip('sketch', True)
+def _(rig):  # a pad on the left forearm, quick strokes, a long look at what is drawn
+    f = lambda x, z, look=(6, 27, 0), **k: stand(rig, **dict(dict(spine=(0, 6, 0), look=look, hand_l=(.02, -.315, 1.165), elbow_l=(.9, .2, -.6), point_l=(-.85, -.45, .1), palm_l=(-.1, .2, .95), curl_l=(34, 16), hand_r=(x, -.335, z), elbow_r=(-.8, .2, -.7), point_r=(.6, -.65, -.1), palm_r=(.4, .3, -.85), curl_r=(54, 42)), **k))
+    return play([(0, f(-.055, 1.235)), (.3, f(-.02, 1.245)), (.55, f(-.06, 1.225)), (.85, f(-.015, 1.235)), (1.15, f(-.05, 1.215)), (1.5, f(-.09, 1.20, (-16, -2, 0))), (3.1, f(-.09, 1.20, (-13, -1, 2))), (3.5, f(-.04, 1.24)), (3.8, f(-.015, 1.225)), (4.2, f(-.06, 1.23)), (4.6, f(-.055, 1.235))], True, breathe())
+
 def props(kit, dst):
     """What goes into the hands: plain, small, one origin rule. Z runs along what the fist holds, to the side of the thumb; X is ahead of the knuckles. Two-handed things lie between the two palms, X from the right one to the left."""
     import bpy

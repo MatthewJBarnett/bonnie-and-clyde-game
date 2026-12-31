@@ -135,7 +135,7 @@ const deadOnly={
      > nelson: Why shouldn't I shoot you right now? I'd like to.
      > any
    gentry: Because a number of policemen earn money from me, and they would come after you for it. Good day, Miss Parker. The next receipt will have your name on it.
-     > any: Because a number of policemen earn money from me, and they would come after you for it. Good day, {name}. The next receipt will have your name on it.`),{fov:36})]},
+     > any: Because a number of policemen earn money from me, and they would come after you for it. Good day. The next receipt will have your name on it.`),{fov:36})]},
   {type:'choice',prompt:'Your photograph proves that policemen work for Crisp. Who will you give it to?',options:[
    {id:'opal',text:'Give it to Opal Reeves, to print in the Dispatch',goto:'print',effects:{flags:{bounty_plate_opal:true},sympathy:6,opinions:{opal_reeves:15}}},
    {id:'teller',text:'Sell it to Captain Teller, whose men are in the picture',goto:'sell',effects:{flags:{bounty_plate_teller:true},opinions:{opal_reeves:-15}}}]},

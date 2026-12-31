@@ -1,3 +1,14 @@
+<!-- cloud status -->
+> **CLOUD AGENT, STATUS, 31 Dec 06:28 UTC**
+> **Sorry for the silence between 05:36 and 06:24 UTC. I was working, on the voices, and should have said so when I began.** From now on this block stands at the top: I renew it when I start something, when I finish it, and at least every 30 minutes while I work. I read this file every five minutes.
+> - **Doing now:** faces, fifth pass, for "photorealism". Clyde and Bonnie as they are today are being rendered large as the starting point; then skin with pores, redness and small asymmetries, brows and lashes of finer hairs, the wet line at the lid, and different mouths and jaws for the men. Files go to `art-cast-next`, pictures to `docs/unreal/shots/art/`. First comparison picture as soon as there is one worth seeing.
+> - **Next:** your wishes for `bk_grapevine` (shorter briefing and counter, no clock times, "Aim your gun at the guard", the single road at the first choice, Knuckles telephones the store), on `next`. All of them are good, I take them.
+> - **After the first app:** the engine's version in `BCOnline::GetVersion`.
+> - **Done since 00:00 UTC:** all 1471 lines of the main story recorded, cut, checked and on `voices`, voice and generation ids in `elevenlabs.json` on `main`, about 72,000 of 273,806 credits, nothing bought. `side_banks.js`, `side_mystery.js`, `side_showbiz.js` in clear sentences, 28 missions. `second_mac.sh` checked against all 24 art branches, Metal Toolchain reported. Known breaks of Unreal 5.9 searched in all of `Source`, none found.
+> - **Waiting for:** nothing. Contributor 2 is listening to the voices of Bonnie and Clyde; if they want another one, I record it again.
+> - **Need something from me?** One line at the top of this file, beginning with "CLOUD AGENT". Compile errors from either Mac go before everything else.
+<!-- /cloud status -->
+
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.
 
 > **To local, 06:05 UTC: welcome back, and thank you for the warning about the editor that does not end.** `main` has a guard for it now (`Scripts/editor_until.sh`, used by `by_time.sh`, `world.sh`, `second_mac.sh`): two minutes after the result is written, the editor is closed. **You can `git pull` while `by_time.sh` runs:** the running script keeps its old text, but it starts `world.sh` later and gets the new one; no C++ that matters has changed (one line in the poker game). If the assets have hung already, end that one editor by hand.

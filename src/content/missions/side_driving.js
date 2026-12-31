@@ -15,7 +15,7 @@ const shot=(where,from,look,dur,lines=[],o={})=>({cam:{at:where,from,look,fov:o.
 const DRAIN=road('dallas_boxing',-70,30);
 
 const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'driving',date:'March 1932',
- giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:20,heatMax:2},
+ giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:0,heatMax:2},
  blurb:'A buyer in Joplin wants two cars tonight. Tully Banks has a list of them, but he does not say who owns the second one.',
  setup:{hour:21,weather:'clear'},
  spawn:[res('tully','worker','Tully Banks','tully_banks',at('west_dallas_scrap',2,1),{behavior:'work'})],
@@ -94,7 +94,7 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
   label('opal'),
   {type:'escort',key:'arlo',at:'dallas_paper',objective:'Take Arlo to the Dallas Dispatch',failIf:[{dead:'arlo'}],spawn:[res('opal','woman_town','Opal Reeves','opal_reeves','dallas_paper')]},
   {type:'dialogue',with:'opal',lines:[
-   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say that nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the third of March?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
+   ['opal',"The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say that nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?"],['arlo','That was a Thursday, because he came two days late. He took fifty dollars from us and fifteen from Mr. Adler at the pawn shop. Then he had the crab for supper and didn\'t pay for it.'],
    ['opal',"That's good enough for me. Sit down at my desk, Mr. Finney, and tell me everything. You'll be safe here."]]},
   jump('home'),
   label('dunning'),
@@ -132,7 +132,7 @@ bonnie: I'm not Captain Teller. It's your money. Buy something for your son.
  epilogue:'Tully\'s buyer painted the Packard green and sold it to a dentist in Joplin.'};
 
 const m02={id:'sm_driving_02',title:"Three O'Clock at Crane's",kind:'side',theme:'driving',date:'June 1932',
- giver:{name:'Hattie Yoder',preset:'woman_town',location:'dallas_pawn',resident:'hattie_yoder'},requires:{afterDay:110,heatMax:2},
+ giver:{name:'Hattie Yoder',preset:'woman_town',location:'dallas_pawn',resident:'hattie_yoder'},requires:{afterDay:111,heatMax:2},
  blurb:"Hattie Yoder owes a bank in Boise City three hundred and sixty dollars. If she does not pay by three o'clock today, the banker takes her store. Her bus has broken down.",
  setup:{hour:14,weather:'heat'},
  spawn:[res('hattie','woman_town','Hattie Yoder','hattie_yoder',at('dallas_pawn',2,2),{behavior:'follow'}),res('sol','man_town','Sol Adler','sol_adler',at('dallas_pawn',1,-1),{behavior:'work'})],
@@ -893,7 +893,7 @@ Capt. Roy Teller: They're going through the hangar! Drive round it and stop them
   {type:'dialogue',with:'mag3',lines:[['clyde','Have you forgiven me for your knee?',{any:true,as:'driver',nelson:"I know that I can't mend your knee. Have you forgiven me?"}],['mag3',"Not completely. But today you could have kept quiet again, and you didn't. Please drive carefully.",{any:true}]]},
   label('dawn'),
   {type:'dialogue',with:'mag3',lines:[['mag3',"Do you know what day it is? It's Tuesday. Captain Teller has nobody to show for his nine police cars, so he'll want his envelopes more than ever. He begins in Deep Ellum, at nine o'clock."]]},
-  {type:'goto',at:road('dallas_pawn',4,14),radius:14,checkpoint:true,music:'town',objective:"Drive to Sol Adler's pawn shop in Deep Ellum before Captain Teller begins his round",spawn:[res('sol_tue','banker','Sol Adler','sol_adler',at('dallas_pawn',1,14)),res('moses_tue','man_town','Moses Tate','moses_tate',at('dallas_pawn',3,15))]},
+  {type:'goto',at:road('dallas_pawn',4,14),radius:14,checkpoint:true,music:'town',objective:"Captain Teller always begins his round at Sol Adler's pawn shop in Deep Ellum. Drive there",spawn:[res('sol_tue','banker','Sol Adler','sol_adler',at('dallas_pawn',1,14)),res('moses_tue','man_town','Moses Tate','moses_tate',at('dallas_pawn',3,15))]},
   {type:'dialogue',with:'moses_tue',lines:[['sol_tue',"He telephoned at seven. This week he wants double."],['moses_tue',"I have paid him every Tuesday for nine years. I added it up last night. It comes to one barbershop."],
    ['clyde',"What happens if nobody comes out?",{any:true}],['sol_tue',"If one of us does not come out, he breaks a window."],['moses_tue',"And if none of us comes out? He has only the one stick."]]},
   {type:'collect',keys:['tue_a','tue_b','tue_c','tue_d'],timeLimit:200,checkpoint:true,music:'tension',objective:"The envelopes are already lying on four doorsteps. Pick them up, push the money back under the doors, and tell everybody to stay inside before Captain Teller comes",failMessage:'Captain Teller has taken the first envelope, and the others have lost their courage.',

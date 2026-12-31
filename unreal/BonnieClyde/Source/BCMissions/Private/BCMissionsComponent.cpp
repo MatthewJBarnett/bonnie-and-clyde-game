@@ -1148,11 +1148,19 @@ int32 UBCMissionsComponent::GetNextStoryDay() const
 	// The date stops there, so nobody can lie low until something that comes later.
 	const FBCMissionDef* Chapter = BCTestMap::HasStory(GetWorld()) ? FindNextChapter() : nullptr;
 	const int32 Limit = Chapter ? Chapter->AfterDay : MAX_int32;
+	int32 Jobs = 0;
+	for (const FBCMissionOffer& Offer : Offers)
+	{
+		const FBCMissionDef* Offered = GetLibrary().Find(Offer.Id);
+		Jobs += Offered && !Offered->bStory ? 1 : 0;
+	}
 	for (const TSharedPtr<FBCMissionDef>& Def : GetLibrary().GetMissions())
 	{
 		// Also a job that is tied to its day, such as the last night before beer is legal: whoever lies low hears of it in time.
 		const bool bLapses = Def->BeforeDay >= 0 && Def->bHasGiver && !IsStillHere(*Def) && BCTestMap::IsPlaceHere(GetWorld(), Def->GiverAt.Id) && !BCTestMap::IsTownGame(GetWorld());
-		if (State && (Def->bStory || bLapses) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && Def->AfterDay <= Limit && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
+		// Nobody has work for them now: a new job is news as well. Otherwise they would sleep from June to August and find eleven of them.
+		const bool bWork = Jobs == 0 && Def->bHasGiver && !Def->bQuiet;
+		if (State && (Def->bStory || bLapses || bWork) && !IsMissionDone(Def->Id) && Def->AfterDay > State->GetDateDay() && Def->AfterDay <= Limit && HasGrounds(*Def) && (Best == INDEX_NONE || Def->AfterDay < Best))
 		{
 			Best = Def->AfterDay;
 		}
@@ -1372,6 +1380,67 @@ bool UBCMissionsComponent::IsTooAlike(const FBCMissionDef& Def) const
 	return Def.Alike.ContainsByPredicate([Last](const FName Word) { return Last->Alike.Contains(Word); });
 }
 
+void UBCMissionsComponent::LimitOffers(TArray<FBCMissionOffer>& InOut)
+{
+	const ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	const UBCMissionSettings& Settings = UBCMissionSettings::Get();
+	if (!State || BCTestMap::IsSlice(GetWorld()) || Settings.MaxOffers <= 0)
+	{
+		return;
+	}
+	TArray<const FBCMissionDef*> Side;
+	for (const FBCMissionOffer& Offer : InOut)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
+		if (Def && !Def->bStory)
+		{
+			Side.Add(Def);
+		}
+	}
+	const double Now = State->GetTotalHours();
+	if (Side.Num() > Settings.MaxOffers)
+	{
+		for (const FBCMissionDef* Def : Side)
+		{
+			const double* Since = OfferedSince.Find(Def->Id);
+			if (Since && Def->BeforeDay < 0 && Now - *Since > Settings.OfferHours)
+			{
+				// It has had its time. To the end of the queue.
+				OfferedSince.Remove(Def->Id);
+				StoodBack.Remove(Def->Id);
+				StoodBack.Add(Def->Id);
+			}
+		}
+	}
+	auto Rank = [this](const FBCMissionDef& Def)
+	{
+		const int32 Back = StoodBack.Find(Def.Id);
+		return Def.BeforeDay >= 0 ? -1 : Back != INDEX_NONE ? 100000 + Back : Def.Turn > 0 ? Def.Turn : 1000 + FMath::Max(Def.AfterDay, 0);
+	};
+	Side.StableSort([&Rank](const FBCMissionDef& A, const FBCMissionDef& B) { return Rank(A) < Rank(B); });
+	// Whatever is offered already stays, or a marker would vanish on the way to it.
+	Side.StableSort([this](const FBCMissionDef& A, const FBCMissionDef& B) { return OfferedSince.Contains(A.Id) && !OfferedSince.Contains(B.Id); });
+	Side.StableSort([](const FBCMissionDef& A, const FBCMissionDef& B) { return A.BeforeDay >= 0 && B.BeforeDay < 0; });
+	TSet<FName> Kept;
+	for (int32 Index = 0; Index < FMath::Min(Side.Num(), Settings.MaxOffers); ++Index)
+	{
+		Kept.Add(Side[Index]->Id);
+		OfferedSince.FindOrAdd(Side[Index]->Id, Now);
+	}
+	InOut.RemoveAll([this, &Kept](const FBCMissionOffer& Offer)
+	{
+		const FBCMissionDef* Def = GetLibrary().Find(Offer.Id);
+		return Def && !Def->bStory && !Kept.Contains(Offer.Id);
+	});
+	for (auto It = OfferedSince.CreateIterator(); It; ++It)
+	{
+		if (!Kept.Contains(It.Key()))
+		{
+			It.RemoveCurrent();
+		}
+	}
+}
+
 void UBCMissionsComponent::UpdateOffers()
 {
 	if (IsReplay())
@@ -1431,6 +1500,7 @@ void UBCMissionsComponent::UpdateOffers()
 		Offer.Giver = FindGiver(Def->Id);
 		Offer.Position = Offer.Giver ? Offer.Giver->GetActorLocation() : GiverPlace(*Def);
 	}
+	LimitOffers(New);
 	bool bSame = New.Num() == Offers.Num();
 	for (int32 Index = 0; bSame && Index < New.Num(); ++Index)
 	{
@@ -1639,6 +1709,18 @@ const FBCMissionDef* UBCMissionsComponent::FindNextChapter() const
 	return Best;
 }
 
+void UBCMissionsComponent::GoToHourOf(const FBCMissionDef& Chapter)
+{
+	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
+	if (!State || Chapter.Setup.Hour < 0.f || Done.IsEmpty())
+	{
+		return;
+	}
+	// An hour before: a minute to look round.
+	const float Hour = FMath::Max(0.f, Chapter.Setup.Hour - 1.f);
+	State->SetClock(State->Day + (Hour < State->Hour ? 1 : 0), Hour);
+}
+
 void UBCMissionsComponent::UpdateDate()
 {
 	ABCGameState* State = GetWorld()->GetGameState<ABCGameState>();
@@ -1650,13 +1732,21 @@ void UBCMissionsComponent::UpdateDate()
 	const FBCMissionDef* Chapter = FindNextChapter();
 	if (Chapter && Chapter->RememberedDay < 0)
 	{
-		// 1930: from one chapter to the next, weeks pass that nobody plays.
+		// 1930: from one chapter to the next, weeks pass that nobody plays. So nobody has to wait for the hour either.
+		if (State->GetDateDay() != Chapter->RememberedDay)
+		{
+			GoToHourOf(*Chapter);
+		}
 		State->SetDate(Chapter->RememberedDay);
 		return;
 	}
 	if (State->GetDateDay() < 0)
 	{
 		// Two years in prison are told by a card, not lived.
+		if (Chapter)
+		{
+			GoToHourOf(*Chapter);
+		}
 		State->SetDate(0);
 	}
 	State->SetDateLimit(Chapter ? Chapter->AfterDay : MAX_int32);

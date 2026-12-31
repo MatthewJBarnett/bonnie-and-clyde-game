@@ -27,6 +27,11 @@ public:
 	/** Extra hostile people per member above the first, as a share of a group or wave. */
 	UPROPERTY(Config, EditAnywhere, Category = "Crew") float ExtraEnemies = 0.22f;
 
+	/** Side jobs on the map at the same time. The story does not count. Not in the small game. */
+	UPROPERTY(Config, EditAnywhere, Category = "Offers") int32 MaxOffers = 6;
+	/** A job that nobody has taken for so many lived hours makes room, if others are waiting. It comes back later. */
+	UPROPERTY(Config, EditAnywhere, Category = "Offers") float OfferHours = 72.f;
+
 	/** After the first vote the others have this long. */
 	UPROPERTY(Config, EditAnywhere, Category = "Votes") float VoteSeconds = 15.f;
 	/** Nobody has to answer a question at once, but the game goes on after this. Only with two or more members. */

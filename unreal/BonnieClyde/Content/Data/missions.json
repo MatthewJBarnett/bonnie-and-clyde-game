@@ -2353,6 +2353,7 @@
    "body": "The Home Bank of Grapevine has been robbed. Mr. L. Frye, clerk, was not hurt. The Methodist ladies say that they are counting the money for their church roof."
   },
   "epilogue": "The next morning, Mr. Frye carried the money to Grapevine in a hat box.",
+  "turn": 7,
   "crew": {
    "text": {
     "Sign it \"Clyde Barrow\"": "Sign it with your own name"
@@ -3934,6 +3935,7 @@
    "body": "The Bienville Parish Bank was robbed yesterday. Mr. A. Lemoine, president, was not hurt. Sheriff Kern asks the people of Gibsland to put their shotguns away."
   },
   "epilogue": "It thundered again that Friday. Mr. Lemoine did not hide in the vault. He took his umbrella and went for a walk.",
+  "turn": 20,
   "crew": {
    "text": {
     "Bonnie hums \"Abide with Me\", slowly, against the wall": "Hum \"Abide with Me\", slowly, against the wall"
@@ -5363,7 +5365,8 @@
    "headline": "BOISE CITY BANK CLAIMS LOSS OF $40,000",
    "body": "Mr. S. Crane, president, says that robbers took forty thousand dollars, and that the bank was insured. He would not open the vault for this newspaper. The insurance company is sending a man."
   },
-  "epilogue": "The insurance company's man had the vault opened, and it was empty. The company paid Mr. Crane nothing, but nobody could prove that he had taken the money, so he kept his bank. Forty-one families planted wheat that month, on land nobody could take from them."
+  "epilogue": "The insurance company's man had the vault opened, and it was empty. The company paid Mr. Crane nothing, but nobody could prove that he had taken the money, so he kept his bank. Forty-one families planted wheat that month, on land nobody could take from them.",
+  "turn": 27
  },
  {
   "id": "bk_kilgore",
@@ -10079,7 +10082,7 @@
    "missions": [],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 20
+   "afterDay": 3
   },
   "blurb": "The bankers pay five thousand dollars for a dead bank robber and not one cent for a live one. Opal Reeves thinks somebody is having innocent men shot to collect the money.",
   "setup": {
@@ -11106,7 +11109,11 @@
    "headline": "BANK \"BANDITS\" CARRIED PISTOLS OF SOAP",
    "body": "Three men found outside the Home Bank of Grapevine were carrying pistols carved from laundry soap. A man had hired them to stand there. The Bankers Association says that it will go on paying its reward for dead robbers."
   },
-  "epilogue": "Ambrose Gentry was not arrested. He went on hiring men."
+  "epilogue": "Ambrose Gentry was not arrested. He went on hiring men.",
+  "alike": [
+   "loud"
+  ],
+  "turn": 3
  },
  {
   "id": "sm_bounty_receipts",
@@ -12168,7 +12175,8 @@
   "epilogue": "There were a hundred and six dead men in Gentry's book. About thirty of them had no name in it.",
   "alike": [
    "teller"
-  ]
+  ],
+  "turn": 32
  },
  {
   "id": "sm_bounty_paid_in_full",
@@ -13236,7 +13244,10 @@
    "headline": "\"BARROW AND PARKER BODIES\" WERE A FRAUD",
    "body": "A ten-cent exhibition of the bandits' remains, billed for Saturday at Old Calico, was cancelled. The promoter, Ambrose Gentry, had planned to murder two people who looked like them. Both are safe."
   },
-  "epilogue": "Teddy Wicks went back to sweeping the chapel, and Mae Dobbs to the lunch counter."
+  "epilogue": "Teddy Wicks went back to sweeping the chapel, and Mae Dobbs to the lunch counter.",
+  "alike": [
+   "loud"
+  ]
  },
  {
   "id": "sm_bounty_the_count",
@@ -14108,6 +14119,9 @@
    "body": "Warden Cole Sutter states that the prison farm's records are exact and are open to nobody. Relatives of nine men listed as released have written to this newspaper asking where they are."
   },
   "epilogue": "Moses Tate buried his mother that week. Reuben had been able to say goodbye to her the night before.",
+  "alike": [
+   "sad"
+  ],
   "crew": {
    "text": {
     "Moses Tate's brother slipped out of Eastham prison farm for one night, because their mother has died. Moses wants you to take him back before the guards count the prisoners.": "Moses Tate's brother slipped out of Eastham prison farm for one night, because their mother has died. Moses wants you to take him back before the guards count the prisoners.",
@@ -14209,7 +14223,7 @@
     "lines": [
      [
       "hattie_yoder",
-      "You were kind to us in November. That's why I'm asking you."
+      "You were kind to us last spring. That's why I'm asking you."
      ]
     ]
    },
@@ -16181,7 +16195,10 @@
    "headline": "EXPLOSION AT \"EMPTY\" MINE; CHIEF MADDOX SURPRISED",
    "body": "A disused air tunnel at the Lead and Zinc Mine blew out last night. Chief Orrin Maddox had said that nobody was in the mine. He had shouted into it that morning, and nobody had answered."
   },
-  "epilogue": "The miners kept their strike fund, and their children had milk."
+  "epilogue": "The miners kept their strike fund, and their children had milk.",
+  "alike": [
+   "loud"
+  ]
  },
  {
   "id": "sm_bounty_blue_cypress",
@@ -17035,8 +17052,10 @@
   },
   "epilogue": "Linus Ott died in November. Lila paid for his funeral, because he had told her the truth.",
   "alike": [
+   "loud",
    "chase"
   ],
+  "turn": 22,
   "crew": {
    "text": {
     "Play the saxophone while Lila watches the audience": "Pick up a saxophone and play for Lila while she watches the audience"
@@ -18196,7 +18215,8 @@
    "headline": "BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT",
    "body": "A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said that he could not explain it."
   },
-  "epilogue": "Remy paid you fifteen dollars, as he had promised."
+  "epilogue": "Remy paid you fifteen dollars, as he had promised.",
+  "turn": 26
  },
  {
   "id": "sm_bounty_wrong_man_out",
@@ -19285,7 +19305,10 @@
    "headline": "ATOKA JAIL LOSES A KILLER",
    "body": "The county jail released a man it believed to be Eulis Crade, wanted for murder in four states. It was another prisoner. The real Crade was taken out of the jail two nights later, while Jailer Orval Stubbs was asleep."
   },
-  "epilogue": "Hob Fitch paid his fine for the tail light, and works for his grandmother now."
+  "epilogue": "Hob Fitch paid his fine for the tail light, and works for his grandmother now.",
+  "alike": [
+   "loud"
+  ]
  },
  {
   "id": "sm_bounty_last_supper",
@@ -20309,7 +20332,10 @@
    "headline": "SHOOTING AT SUPPER OF FALSE \"BARON\"",
    "body": "Shots were fired last night at Belle Rive House, where a man calling himself Baron Ansel Rook had invited guests to supper. Officers found stolen goods in the cellar. Rook had no title. He had rented the house from Mrs. Eugenia Thorne, who was away."
   },
-  "epilogue": "Lou Marchetti used his bus ticket and went home to his daughters."
+  "epilogue": "Lou Marchetti used his bus ticket and went home to his daughters.",
+  "alike": [
+   "loud"
+  ]
  },
  {
   "id": "sm_bounty_black_blizzard",
@@ -21364,7 +21390,8 @@
   },
   "epilogue": "Abe Harbin, the younger brother, went home to his mother.",
   "alike": [
-   "storm"
+   "storm",
+   "loud"
   ]
  },
  {
@@ -21380,7 +21407,7 @@
    "resident": "tully_banks"
   },
   "requires": {
-   "afterDay": 20,
+   "afterDay": 0,
    "heatMax": 2
   },
   "blurb": "A buyer in Joplin wants two cars tonight. Tully Banks has a list of them, but he does not say who owns the second one.",
@@ -22219,7 +22246,7 @@
     "lines": [
      [
       "opal",
-      "The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say that nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the third of March?"
+      "The envelopes are good proof, because the shop owners wrote on them. But the paper's lawyer will say that nobody can remember four years of payments. Mr. Finney, what did Captain Teller collect on the fourteenth of January?"
      ],
      [
       "arlo",
@@ -22571,6 +22598,7 @@
   "alike": [
    "teller"
   ],
+  "turn": 1,
   "crew": {
    "text": {
     "Bonnie asks for her car": "Ask the doorman for the car as if it were yours",
@@ -22591,7 +22619,7 @@
    "resident": "hattie_yoder"
   },
   "requires": {
-   "afterDay": 110,
+   "afterDay": 111,
    "heatMax": 2
   },
   "blurb": "Hattie Yoder owes a bank in Boise City three hundred and sixty dollars. If she does not pay by three o'clock today, the banker takes her store. Her bus has broken down.",
@@ -23379,7 +23407,8 @@
    "headline": "BANK CLOCK FOUND TO BE SEVENTEEN MINUTES FAST",
    "body": "Mr. S. Crane, of the Cimarron State Bank, says that passing trucks shook the clock and made it run fast. It has since been set right."
   },
-  "epilogue": "In September Sol Adler sent Hattie her organ back from his pawnshop in Dallas. He did not ask for the money."
+  "epilogue": "In September Sol Adler sent Hattie her organ back from his pawnshop in Dallas. He did not ask for the money.",
+  "turn": 6
  },
  {
   "id": "sm_driving_03",
@@ -24493,7 +24522,8 @@
    "headline": "PILOT COMES DOWN IN THE DARK AT ENID",
    "body": "W. Tolliver, a crop-duster, came down at Enid after dark with an empty fuel tank. He was not badly hurt. He says that he will buy proper lamps for the field."
   },
-  "epilogue": "The three oil pots are still on the airfield. Somebody fills them every evening, so that Wes can find his way down."
+  "epilogue": "The three oil pots are still on the airfield. Somebody fills them every evening, so that Wes can find his way down.",
+  "turn": 19
  },
  {
   "id": "sm_driving_04",
@@ -25323,7 +25353,8 @@
    "headline": "SAW FOUND UNDER GRANDSTAND AT COUNTY FAIR",
    "body": "The stewards are investigating the last motor race, because a saw was found under the grandstand. Mr. E. Vale, one of the drivers, says that a friend had told him he was sure to win."
   },
-  "epilogue": "Nobody has mended the gap in the fence at turn two."
+  "epilogue": "Nobody has mended the gap in the fence at turn two.",
+  "turn": 10
  },
  {
   "id": "sm_driving_05",
@@ -26341,7 +26372,10 @@
    "headline": "KILGORE GUSHER SNUFFED BY MYSTERY HAULERS",
    "body": "The Rusk well at Kilgore, which had burned for nine hours, was put out yesterday with nitroglycerin. It had been brought from Joplin by road. The names of the drivers are not known."
   },
-  "epilogue": "Little Josef opened a small bakery in Joplin that winter. He bakes before dawn, and he still works at the quarry by day."
+  "epilogue": "Little Josef opened a small bakery in Joplin that winter. He bakes before dawn, and he still works at the quarry by day.",
+  "alike": [
+   "sad"
+  ]
  },
  {
   "id": "sm_driving_06",
@@ -31382,7 +31416,7 @@
     "radius": 14,
     "checkpoint": true,
     "music": "town",
-    "objective": "Drive to Sol Adler's pawn shop in Deep Ellum before Captain Teller begins his round",
+    "objective": "Captain Teller always begins his round at Sol Adler's pawn shop in Deep Ellum. Drive there",
     "spawn": [
      {
       "key": "sol_tue",
@@ -32785,7 +32819,8 @@
    "headline": "BANKER BUYS DRY HOLE",
    "body": "Mr. Silas Crane of the Cimarron State Bank has bought land that was reported to stand on plenty of water. Neighbours say that there has never been any water on it."
   },
-  "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbors use it."
+  "epilogue": "Minna Vogel's well gives clean water, and she lets all her neighbors use it.",
+  "turn": 28
  },
  {
   "id": "sm_dustbowl_serum",
@@ -34567,7 +34602,8 @@
   },
   "alike": [
    "chase"
-  ]
+  ],
+  "turn": 14
  },
  {
   "id": "sm_dustbowl_pike",
@@ -38269,7 +38305,8 @@
    "body": "Everett Lyle, a mail driver who disappeared in November 1931, has been found dead near an abandoned farm in Cimarron County. He had lost his way in a dust storm, forty steps from his truck. A letter that he was carrying has now been delivered."
   },
   "alike": [
-   "storm"
+   "storm",
+   "sad"
   ]
  },
  {
@@ -39039,7 +39076,8 @@
   },
   "alike": [
    "chase"
-  ]
+  ],
+  "turn": 17
  },
  {
   "id": "sm_dustbowl_sins",
@@ -40050,6 +40088,7 @@
    "headline": "DEAF ORGANIST CAN HEAR",
    "body": "Miss Vesper Tull, who has been called deaf for nineteen years, turned her head at a wrong note at the Fairweather tent meeting last night. Several people in the tent say that she can hear. The Reverend Fairweather did not wish to talk about it."
   },
+  "turn": 15,
   "crew": {
    "text": {
     "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What will Bonnie confess?": "To catch the letter writer, somebody has to make a false confession and see if a letter comes. What do you confess?",
@@ -40063,7 +40102,7 @@
   "title": "The Scarecrows of Sharecropper Row",
   "kind": "side",
   "theme": "dustbowl",
-  "date": "September 1933. Sharecropper Row",
+  "date": "September 1932. Sharecropper Row",
   "giver": {
    "name": "Isaiah Booker",
    "preset": "farmer",
@@ -40072,7 +40111,7 @@
   },
   "requires": {
    "heatMax": 2,
-   "afterDay": 549
+   "afterDay": 205
   },
   "blurb": "At Sharecropper Row somebody puts up scarecrows at night, dressed like people who live there. A few days later those people's houses are burned. Isaiah Booker has just found one that looks like him.",
   "setup": {
@@ -41008,7 +41047,7 @@
     "lines": [
      [
       "clyde",
-      "Last year somebody burned the records in this gin because it was cheating people. You should have stopped then, Mr. Harlow.",
+      "A few days ago somebody burned the records in this gin because it was cheating people. You should have stopped then, Mr. Harlow.",
       {
        "any": true
       }
@@ -41125,7 +41164,8 @@
   "epilogue": "The scarecrows are still standing at Sharecropper Row. The riders have not come back.",
   "alike": [
    "chase"
-  ]
+  ],
+  "turn": 16
  },
  {
   "id": "sm_dustbowl_sky",
@@ -42824,7 +42864,8 @@
    "headline": "POLICE STOP PICTURE AT PALACE; TWELVE ASK FOR THEIR MONEY BACK",
    "body": "The six o'clock showing at the Palace was stopped in the second reel last night while police searched the house. Capt. Roy Teller says that nobody was arrested. The management will not refund twelve policemen, one of whom came in on a child's ticket."
   },
-  "epilogue": "Raymond's own letter turned up at the Dispatch a week later. It is nine pages long, and he confesses in it to four robberies he had nothing to do with."
+  "epilogue": "Raymond's own letter turned up at the Dispatch a week later. It is nine pages long, and he confesses in it to four robberies he had nothing to do with.",
+  "turn": 12
  },
  {
   "id": "sm_gang_wd_nickel",
@@ -43816,7 +43857,8 @@
     "test": "time<720"
    }
   ],
-  "epilogue": "Mrs. Jones paid Sol Adler five cents a month for nine years, for a watch that he had lent six dollars on."
+  "epilogue": "Mrs. Jones paid Sol Adler five cents a month for nine years, for a watch that he had lent six dollars on.",
+  "turn": 33
  },
  {
   "id": "sm_gang_wd_thursday",
@@ -51217,7 +51259,10 @@
    "headline": "FLOWERS ON DOVE ROAD",
    "body": "A bunch of wildflowers with no card was left on Dove Road near Grapevine, where Patrolmen Tom Weldon and Howard Lusk were killed on Easter Sunday. Miss Ellen Tolland, who was to have married Patrolman Lusk, asks that nobody move them."
   },
-  "epilogue": "The officers and Miss Tolland have invented names here. The two men who really died were twenty-six and twenty-two. The farmer's story was printed everywhere, and later it was shown that he could not have seen it."
+  "epilogue": "The officers and Miss Tolland have invented names here. The two men who really died were twenty-six and twenty-two. The farmer's story was printed everywhere, and later it was shown that he could not have seen it.",
+  "alike": [
+   "sad"
+  ]
  },
  {
   "id": "sm_law_alibi",
@@ -52459,7 +52504,8 @@
   "epilogue": "Emmett Bligh was night watchman at the Farmers Market for nineteen years. The times on his clock proved who killed him.",
   "alike": [
    "chase"
-  ]
+  ],
+  "turn": 8
  },
  {
   "id": "sm_law_costs",
@@ -53584,6 +53630,7 @@
    "body": "A dispute over the 1930 election of a Justice of the Peace was reopened this week. The missing certificate was found in the cash box of the losing candidate, Homer Tibbs."
   },
   "epilogue": "Henry Barrow came home without the scrap iron. He never went back to Caldwell.",
+  "turn": 21,
   "crew": {
    "text": {
     "Leave the car and your gun with Bonnie. Stand at the crossroads until the deputy arrests you": "Leave the car and your gun with somebody you trust. Stand at the crossroads until the deputy arrests you"
@@ -64296,7 +64343,8 @@
     "test": "accuracy>60"
    }
   ],
-  "epilogue": "Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel."
+  "epilogue": "Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel.",
+  "turn": 9
  },
  {
   "id": "sm_moonshine_jake",
@@ -65183,8 +65231,10 @@
   },
   "epilogue": "Nell Ortega threw away every bottle in her store that she was not sure of.",
   "alike": [
-   "worker"
-  ]
+   "worker",
+   "sad"
+  ],
+  "turn": 23
  },
  {
   "id": "sm_moonshine_hearse",
@@ -65944,7 +65994,8 @@
    "headline": "CHIEF MADDOX LEADS FUNERAL OF H. PETTIBONE",
    "body": "Chief Maddox escorted the funeral of the late Horace Pettibone through Joplin yesterday. Nobody in town remembers Mr. Pettibone. On the same day armed men disturbed the funeral of Anton Novak, the Human Cannonball, at the County Fairground."
   },
-  "epilogue": "Chief Maddox had a wreath put on Horace Pettibone's grave. Nobody has told him the truth."
+  "epilogue": "Chief Maddox had a wreath put on Horace Pettibone's grave. Nobody has told him the truth.",
+  "turn": 29
  },
  {
   "id": "sm_moonshine_sugar",
@@ -71704,6 +71755,7 @@
   },
   "epilogue": "The House of Lords uses its front door again, for the first time since 1920.",
   "alike": [
+   "loud",
    "chase"
   ]
  },
@@ -83915,7 +83967,11 @@
     "test": "time<960"
    }
   ],
-  "epilogue": "Luther Bell lives with Cora again, and most evenings he plays his bugle."
+  "epilogue": "Luther Bell lives with Cora again, and most evenings he plays his bugle.",
+  "alike": [
+   "sad"
+  ],
+  "turn": 11
  },
  {
   "id": "sm_people_breadline",
@@ -86830,6 +86886,9 @@
    "body": "By Opal Reeves. X-ray cards from a Joplin lead and zinc company show that some 140 miners have dust in their lungs. Each card is stamped NOT TOLD. The company says that the cards were stolen. It does not say that they are false."
   },
   "epilogue": "Now that the men know, the miners of Joplin are preparing a strike.",
+  "alike": [
+   "sad"
+  ],
   "crew": {
    "text": {
     "Stan's own card is still in Bonnie's pocket. He does not know that he is ill.": "Stan's own card is still in your pocket. He does not know that he is ill."
@@ -88794,7 +88853,8 @@
   },
   "epilogue": "Somebody has painted Carl Grady's name on marker 61204. The guards paint over it, and it is painted on again each time.",
   "alike": [
-   "worker"
+   "worker",
+   "sad"
   ]
  },
  {
@@ -89559,12 +89619,12 @@
    "location": "bayou_camp",
    "resident": "remy_thibodeaux"
   },
-  "date": "5 December 1933",
+  "date": "15 March 1932",
   "blurb": "Ennis Fontenot is being buried in Gibsland at four o'clock, but he is alive and hiding in Remy's fish shed. He wants his wife to get the insurance money.",
   "requires": {
    "missions": [],
    "flags": {},
-   "afterDay": 644,
+   "afterDay": 14,
    "heatMax": 1
   },
   "setup": {
@@ -90338,10 +90398,11 @@
    }
   ],
   "news": {
-   "headline": "REPEAL! AND A LIVELY FUNERAL",
-   "body": "Bienville Parish celebrated the end of Prohibition on Tuesday and also held the burial of Ennis Fontenot, late of Piney Woods Lumber. The witnesses had been drinking and do not agree on what happened at the service. The coffin is said to have smelled strongly of fish."
+   "headline": "A LIVELY FUNERAL",
+   "body": "Ennis Fontenot, late of Piney Woods Lumber, was buried at Mount Zion on Tuesday. The witnesses do not agree on what happened at the service. The coffin is said to have smelled strongly of fish."
   },
-  "epilogue": "A stone at Mount Zion has Ennis Fontenot's name on it. There are a hundred and fifty-eight pounds of catfish under it."
+  "epilogue": "A stone at Mount Zion has Ennis Fontenot's name on it. There are a hundred and fifty-eight pounds of catfish under it.",
+  "turn": 4
  },
  {
   "id": "sm_people_hooverville",
@@ -93142,7 +93203,10 @@
     "test": "noKills"
    }
   ],
-  "epilogue": "Lottie Oakes went back to work at the telephone exchange on Monday."
+  "epilogue": "Lottie Oakes went back to work at the telephone exchange on Monday.",
+  "alike": [
+   "sad"
+  ]
  },
  {
   "id": "sm_robbery_paste",
@@ -93159,7 +93223,7 @@
    "missions": [],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 15
+   "afterDay": 1
   },
   "date": "March 1932",
   "blurb": "Pawnbroker Sol Adler wants his late wife's pearls back. They are in the window of a jeweler in Joplin.",
@@ -94276,6 +94340,7 @@
    "body": "Mr. Lucian Fenn of Joplin told police that bandits took his finest pearls. The insurance company examined a bead that was found on the floor and says it is glass. It has asked Mr. Fenn to explain."
   },
   "epilogue": "Lucian Fenn sold his shop to a Mr. Clore and left for Tulsa that week.",
+  "turn": 2,
   "crew": {
    "text": {
     "Play as Bonnie": "One of you deals with the jeweler"
@@ -95503,7 +95568,8 @@
    "headline": "OIL MAN'S PAYROLL WAS NEWSPAPER",
    "body": "Laborers at the Kilgore field say that their pay sacks, dropped by airplane for five weeks, held only cut-up copies of this newspaper. Mr. Jack Rusk calls it \"a bookkeeping delay\"."
   },
-  "epilogue": "Jack Rusk did not strike oil until November."
+  "epilogue": "Jack Rusk did not strike oil until November.",
+  "turn": 13
  },
  {
   "id": "sm_robbery_payday",
@@ -96651,7 +96717,8 @@
   "epilogue": "Superintendent Kell did not come back. The mine now pays its men in dollars.",
   "alike": [
    "chase"
-  ]
+  ],
+  "turn": 25
  },
  {
   "id": "sm_robbery_yoder",
@@ -96668,9 +96735,9 @@
    "missions": [],
    "flags": {},
    "heatMax": 1,
-   "afterDay": 245
+   "afterDay": 28
   },
-  "date": "November 1932",
+  "date": "March 1932",
   "blurb": "Hattie Yoder wants her own store robbed this afternoon, before the bank can take the money in the safe.",
   "setup": {
    "hour": 14,
@@ -96696,7 +96763,7 @@
     "lines": [
      [
       "hattie",
-      "I know you from the newspaper. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it."
+      "They say that you two rob stores. Good. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it."
      ],
      [
       "bonnie",
@@ -97338,10 +97405,11 @@
    "headline": "MERCANTILE ROBBED TWICE IN ONE HOUR",
    "body": "The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him."
   },
-  "epilogue": "The Yoders kept their store that winter. Clem has written Hattie's birthday on the inside of the safe door.",
+  "epilogue": "The Yoders kept their store that spring. Clem has written Hattie's birthday on the inside of the safe door.",
   "alike": [
    "storm"
-  ]
+  ],
+  "turn": 5
  },
  {
   "id": "sm_robbery_coat",
@@ -119921,7 +119989,7 @@
       "face": {
        "spawn": "deputy_cobb"
       },
-      "clip": "fire"
+      "clip": "point"
      },
      {
       "key": "clyde",
@@ -119938,7 +120006,7 @@
       "face": {
        "spawn": "sheriff"
       },
-      "clip": "fire"
+      "clip": "point"
      }
     ]
    },

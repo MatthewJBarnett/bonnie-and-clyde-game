@@ -377,6 +377,18 @@ void UBCAnimInstance::FindHandTargets(const ABCCharacter& Person)
 			}
 		}
 	}
+	if (F.Mode == EBCPoseMode::Seat && F.SeatPose == EBCSeatPose::Stand && F.Stance != EBCHoldStance::LongGun)
+	{
+		// The hand on the side of the car holds on to the edge of the roof, unless there is a gun in it.
+		const AActor* Car = Person.GetSeat().Vehicle.Get();
+		const bool bRightBoard = Car && Car->GetActorTransform().InverseTransformPosition(Person.GetActorLocation()).Y > 0.0;
+		const int32 Inner = bRightBoard ? 0 : 1;
+		if (Car && (Inner == 0 || F.Stance != EBCHoldStance::Pistol))
+		{
+			F.bHandTarget[Inner] = true;
+			F.HandTarget[Inner] = F.SeatPoint + F.Right * (Inner == 0 ? -42.0 : 42.0) + F.Forward * 20.0 + FVector(0.0, 0.0, 50.0);
+		}
+	}
 	// A clip that needs the hands gets them.
 	if (F.bClipHands)
 	{

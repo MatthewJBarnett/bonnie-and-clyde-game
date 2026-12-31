@@ -583,8 +583,8 @@ def living(kind, path, textures, colour, name, who):
 
 
 def dress(mesh, folder, masters, who):
+    """The slots of the mesh with our own materials in them. The mesh itself gets them in wear(), once: every change of it makes the engine build it again, seconds for each person."""
     materials = list(mesh.get_editor_property('materials'))
-    changed = False
     for slot in materials:
         source = slot.get_editor_property('material_interface')
         made = instance_for(source, folder, masters, who) if source else None
@@ -592,10 +592,21 @@ def dress(mesh, folder, masters, who):
             allow_on_people(source)
         if made and made != source:
             slot.set_editor_property('material_interface', made)
+    return materials
+
+
+def wear(mesh, materials):
+    """By the names of the slots, whatever an import has done to them since. Not touched when everything is there already."""
+    ours = {str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials}
+    slots, changed = list(mesh.get_editor_property('materials')), False
+    for slot in slots:
+        kept = ours.get(str(slot.get_editor_property('material_slot_name')))
+        if kept and kept != slot.get_editor_property('material_interface'):
+            slot.set_editor_property('material_interface', kept)
             changed = True
     if changed:
-        mesh.set_editor_property('materials', materials)
-        keep.later(mesh)
+        mesh.set_editor_property('materials', slots)
+    keep.later(mesh)
 
 
 def ready_hat(mesh):
@@ -650,9 +661,8 @@ def squares_of(level):
     return people_glb.plain_names(people_glb.Glb(os.path.join(source_root(), 'characters', who, 'body.glb')))
 
 
-def import_levels(editor, mesh, name, files):
+def import_levels(editor, mesh, name, files, materials):
     """Takes the two ready-made levels of one part. False when that did not work, and the mesh is as it was."""
-    materials = list(mesh.get_editor_property('materials'))
     before = editor.get_num_verts(mesh, 0)
     ok = True
     for level, source in enumerate(files, 1):
@@ -663,27 +673,22 @@ def import_levels(editor, mesh, name, files):
         ok = ok and (name == PERSON or people_glb.single(part if ONE_MESH else source, name, part))
         ok = ok and editor.import_lod(mesh, level, part) == level
     ok = ok and editor.get_lod_count(mesh) == 3 and editor.get_num_verts(mesh, 2) <= editor.get_num_verts(mesh, 1) < before
-    # The files have no pictures. Whatever the import did to the materials, each slot gets back what it had, by name.
-    ours = {str(slot.get_editor_property('material_slot_name')): slot.get_editor_property('material_interface') for slot in materials}
-    slots = list(mesh.get_editor_property('materials'))
-    for slot in slots:
-        kept = ours.get(str(slot.get_editor_property('material_slot_name')))
-        if kept:
-            slot.set_editor_property('material_interface', kept)
-    mesh.set_editor_property('materials', slots)
+    # The files have no pictures: only now each slot gets its material.
+    wear(mesh, materials)
     if ok:
         unreal.BCCharacterTools.set_lod_steps(mesh, [], PERSON_SCREEN if name == PERSON else [0.5, 0.17], False)
     return ok
 
 
-def thin_out(mesh, name, files=()):
+def thin_out(mesh, name, files, materials):
     """Lighter versions for people farther away: the ready-made ones when there are any, else one pass of the reducer for most, two for heads and hats."""
     editor = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem) if hasattr(unreal, 'SkeletalMeshEditorSubsystem') else None
     if not editor or editor.get_lod_count(mesh) > 1:
+        wear(mesh, materials)
         return
     if files and READY['works']:
         try:
-            if import_levels(editor, mesh, name, files):
+            if import_levels(editor, mesh, name, files, materials):
                 keep.later(mesh)
                 return
             warn('%s: the ready-made levels were not taken' % mesh.get_name())
@@ -693,6 +698,7 @@ def thin_out(mesh, name, files=()):
         warn('from here on the engine makes the lighter versions of townspeople itself')
         if editor.get_lod_count(mesh) > 1:
             editor.remove_lods(mesh, list(range(1, editor.get_lod_count(mesh))))
+    wear(mesh, materials)
     steps = steps_of(mesh, name)
     if steps is None:
         return
@@ -853,8 +859,8 @@ def build_body(person, folder, anim_set, masters, who):
         return None
     one = len(skinned) == 1 and any(map(is_one, who['files']))
     for mesh in skinned:
-        dress(mesh, folder, masters, who)
-        thin_out(mesh, PERSON if one else part_name(mesh, person), next((levels for levels in map(ready_levels, who['files']) if levels), ()))
+        materials = dress(mesh, folder, masters, who)
+        thin_out(mesh, PERSON if one else part_name(mesh, person), next((levels for levels in map(ready_levels, who['files']) if levels), ()), materials)
 
     body = head = hair = None
     outfits, masks, hats, levels, always = {}, {}, {}, {}, []
@@ -898,7 +904,7 @@ def build_body(person, folder, anim_set, masters, who):
         warn('%s has no physics of a whole person and will not fall over' % person)
     if physics:
         asset.set_editor_property('physics', physics)
-        if person != 'default':
+        if person != 'default' and body.get_editor_property('physics_asset') != physics:
             # Townspeople have no DA_Body in the game, only the mesh.
             body.set_editor_property('physics_asset', physics)
             keep.later(body)
@@ -985,7 +991,7 @@ def _build(first):
     before = build_inputs.load(os.path.join(source_root(), '..')) or {}
     lost = [person for person in everybody if not LIB.does_directory_exist(ROOT + '/' + person)]
     fresh = {person for person, files in everybody.items() if person in lost or not all([is_done(ROOT + '/' + person, path) for path in files])}
-    if before.get('dress') == look:
+    if before.get('dress') in (look, *build_inputs.SAME_LOOK.get(look, ())):
         # Dressed before there were such notes, by functions that are the same as now.
         for person in everybody:
             old = STAMPS.get('dressed|' + person)

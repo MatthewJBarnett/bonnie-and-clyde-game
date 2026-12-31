@@ -21,8 +21,8 @@ import build_inputs  # noqa: E402
 
 # 'slice.first' calls first() of bc/slice.py, without a point it is build().
 # Materials first, because imported models need them. The map comes after everything that is placed on it.
-FIRST = ['materials', 'environment', 'import_art.first', 'characters.first', 'vehicles.first', 'combat', 'interaction.first', 'life', 'missions', 'ui', 'audio.first', 'ai.first', 'slice.first']
-REST = ['import_art', 'characters', 'vehicles', 'interaction', 'ai', 'audio', 'stage', 'slice.rest', 'economy', 'law', 'minigames', 'online', 'brands', 'world']
+FIRST = ['materials', 'environment', 'import_art.first', 'characters.first', 'vehicles.first', 'combat', 'interaction.first', 'life', 'missions.first', 'ui', 'audio.first', 'ai.first', 'slice.first']
+REST = ['import_art', 'characters', 'vehicles', 'interaction', 'missions', 'ai', 'audio', 'stage', 'slice.rest', 'economy', 'law', 'minigames', 'online', 'brands', 'world']
 # Made by another step.
 INSIDE = {'sandbox'}
 # What the person in front of the computer reads.
@@ -97,9 +97,13 @@ class Known:
 def run(names=None):
     from bc import keep
     importlib.reload(build_inputs)
+    build_inputs.content = keep.content
+    keep.place('')
+    keep.say('Looking at what has changed. The first time every file is read, a minute or two')
     asked = bool(names)
     names = list(names) if names else steps()
     known = Known()
+    keep.remember_files()
     old = [] if asked or os.environ.get('BC_AGAIN') else [name for name in names if known.same(name)]
     todo = [name for name in names if name not in old]
     if old:
@@ -137,14 +141,17 @@ def run(names=None):
                 module = importlib.reload(importlib.import_module('bc.' + name.split('.')[0]))
                 part = name.partition('.')[2]
                 (getattr(module, part, None) or module.build)()
-                if not keep.flush():
-                    raise RuntimeError('not everything could be saved')
+                keep.flush()
+                unsaved = keep.trouble()
+                if unsaved:
+                    raise RuntimeError('%d assets could not be saved: %s' % (len(unsaved), ', '.join(unsaved[:8])))
                 done.append(f'{name} {time.time() - start:.0f} s')
                 known.done(name, not hasattr(module, 'first'))
                 unreal.log(f'build_all: finished {done[-1]}')
             except Exception:
                 failed.append(name)
                 keep.flush()
+                keep.trouble()
                 unreal.log_error('build_all: ' + name + '\n' + traceback.format_exc())
             if before and name == before[-1]:
                 ready()

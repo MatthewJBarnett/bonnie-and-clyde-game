@@ -37,7 +37,7 @@ const recall=(id,flag,yes,no)=>[jump(id+'_yes',flag),{type:'dialogue',...no},jum
 // Which crews may play, Bonnie's limp after the burn, and what other crews read. See "Any crew" in docs/ARCHITECTURE.md.
 export default withCrew([
 // ---------------------------------------------------------------- 1. JEWELLER
-{ id:'sm_robbery_paste', title:'Paste', kind:'side', theme:'robbery', giver:giver('sol','dallas_pawn'), requires:{missions:[],flags:{},heatMax:1,afterDay:15}, date:'March 1932',
+{ id:'sm_robbery_paste', title:'Paste', kind:'side', theme:'robbery', giver:giver('sol','dallas_pawn'), requires:{missions:[],flags:{},heatMax:1,afterDay:1}, date:'March 1932',
   blurb:'Pawnbroker Sol Adler wants his late wife\'s pearls back. They are in the window of a jeweler in Joplin.',
   setup:{hour:17,weather:'clear'},
   stages:[
@@ -422,11 +422,11 @@ miners_0: First dollars I get from this mine in a year.`)},
   epilogue:'Superintendent Kell did not come back. The mine now pays its men in dollars.' },
 
 // ---------------------------------------------------------------- 4. STORE
-{ id:'sm_robbery_yoder', title:'Please Rob Us Quietly', kind:'side', theme:'robbery', giver:giver('hattie','boise_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:245}, date:'November 1932',
+{ id:'sm_robbery_yoder', title:'Please Rob Us Quietly', kind:'side', theme:'robbery', giver:giver('hattie','boise_church'), requires:{missions:[],flags:{},heatMax:1,afterDay:28}, date:'March 1932',
   blurb:'Hattie Yoder wants her own store robbed this afternoon, before the bank can take the money in the safe.',
   setup:{hour:14,weather:'cloudy'},
   stages:[
-   {type:'dialogue',with:'hattie',objective:'Hear what Hattie Yoder wants',spawn:[who('hattie','boise_church')],lines:L(`hattie: I know you from the newspaper. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it.
+   {type:'dialogue',with:'hattie',objective:'Hear what Hattie Yoder wants',spawn:[who('hattie','boise_church')],lines:L(`hattie: They say that you two rob stores. Good. I'm Hattie Yoder. My husband Clem and I own the Cimarron Mercantile. I want you to rob it.
      bonnie: You want us to rob your own store? Why?
      > any
      > floyd: You want me to rob you, ma'am? I only rob banks. Why would you want that?
@@ -512,7 +512,7 @@ miners_0: First dollars I get from this mine in a year.`)},
   rewards:{money:20,sympathy:2,fame:1,items:{coffee:2,groceries:1},unlock:{flags:{rob_yoder_done:true}}},
   medals:[{id:'fast',text:'Finish inside 9 minutes',test:'time<540'},{id:'whole',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy over 60%',test:'accuracy>60'}],
   news:{headline:'MERCANTILE ROBBED TWICE IN ONE HOUR',body:'The Cimarron Mercantile at Boise City was held up twice yesterday during the dust storm. Mr. and Mrs. Yoder say that the first robbers were very polite, and that the second came from the fairground. Mr. Silas Crane of the Cimarron State Bank says that the money was owed to him.'},
-  epilogue:'The Yoders kept their store that winter. Clem has written Hattie\'s birthday on the inside of the safe door.' },
+  epilogue:'The Yoders kept their store that spring. Clem has written Hattie\'s birthday on the inside of the safe door.' },
 
 // ---------------------------------------------------------------- 5. MANSION (chain 2)
 { id:'sm_robbery_coat', title:'The Wrong Coat', kind:'side', theme:'robbery', giver:giver('lila','dallas_jazz'), requires:{missions:['sm_robbery_paste'],flags:{},heatMax:1,afterDay:304,beforeDay:305}, date:'New Year\'s Eve, 1932',

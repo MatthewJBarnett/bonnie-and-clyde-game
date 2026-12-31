@@ -7,6 +7,20 @@ const GROUPS={
  // Pretend to work there, and carry three things in.
  worker:'people_breadline moonshine_jake moonshine_dry moonshine_drain people_masks people_visiting law_prints robbery_coat gang_blanche_testimony',
  // It ends with a chase and a hold-up.
+ // Somebody is dead or lost at the end. Not two of these in a row.
+ sad:'people_general_delivery moonshine_jake dustbowl_forty people_widow people_visiting people_dust_card gang_henry_dove bounty_the_count driving_05',
+ // Mostly shooting. Not two of these in a row.
+ loud:'bounty_dead_only bounty_blue_cypress bounty_wrong_man_out bounty_paid_in_full bounty_last_supper bounty_black_blizzard bounty_nobody_down_there moonshine_lastcall',
  chase:'robbery_payday dustbowl_rain dustbowl_lion dustbowl_scarecrow law_alibi law_badge moonshine_lastcall people_strike robbery_express driving_10 bounty_blue_cypress'};
 export const ALIKE={};
 for(const [group,ids] of Object.entries(GROUPS))for(const id of ids.split(' '))(ALIKE['sm_'+id]||=[]).push(group);
+
+// At most six side jobs are offered at once (UBCMissionSettings::MaxOffers). When more are open, these come first, in this order; then the others by the day on which they open. A job that is tied to a day always comes before them.
+// The order goes from quiet to loud and from sad to funny, and brings something new each time. Shown by the quarter of an hour in docs/unreal/first-hour.md, checked by tools/first-hours.mjs.
+const FIRST=`driving_01 robbery_paste bounty_dead_only people_burial robbery_yoder
+ driving_02 bk_grapevine law_alibi moonshine_corn driving_04
+ people_general_delivery gang_ray_suit robbery_manna dustbowl_rain dustbowl_sins
+ dustbowl_scarecrow dustbowl_lion showbiz_five_dollars driving_03 bk_gibsland law_costs bounty_blue_cypress moonshine_jake mystery_pond robbery_payday bounty_bayou_keeps
+ bk_boise dustbowl_witch moonshine_hearse mystery_limited showbiz_picture bounty_receipts gang_wd_nickel`;
+export const TURN={};
+FIRST.split(/\s+/).forEach((id,i)=>{TURN[id.startsWith('bk_')?id:'sm_'+id]=i+1});

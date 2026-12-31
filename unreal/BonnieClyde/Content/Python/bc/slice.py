@@ -590,6 +590,7 @@ def raise_houses(plan):
                 warn(f'{lot}: {e}')
     finally:
         world_buildings._reload, world_buildings.world_buildings_check.check = kept
+    raise RuntimeError('only the important ones were built')
 
 
 def stand_ins(plan, spawn, slots):
@@ -637,7 +638,7 @@ def navigation(plan, spawn):
 def build(stage=None):
     """One stage by name, or all of them."""
     from bc import keep
-    names = [stage] if isinstance(stage, str) else list(stage or STAGES)
+    names, failed = [stage] if isinstance(stage, str) else list(stage or STAGES), []
     for number, name in enumerate(names):
         keep.say(f'Building the map {name[2:]} ({number + 1} of {len(names)}), some minutes')
         try:
@@ -645,6 +646,10 @@ def build(stage=None):
                 build_stage(name)
         except Exception as e:
             warn(f'{name}: {e}')
+            failed.append(f'{name}: {e}')
+    if failed:
+        # Said aloud, or build_all.py would take the step for done and leave it out from now on.
+        raise RuntimeError('; '.join(failed))
 
 
 def first():
@@ -742,9 +747,10 @@ def build_stage(stage):
     attempt('rules', rules)
     # Sun, sky and lamps come from BCEnvironment and the buildings while the game runs.
     if not unreal.EditorLoadingAndSavingUtils.save_map(world, plan.map):
-        warn('could not save ' + plan.map + ': is it read-only, or open elsewhere?')
-        return
+        raise RuntimeError('could not save ' + plan.map + ': is it read-only, or open elsewhere?')
     log(f'{stage}: {len(plan.lots)} lots, {len(plan.tiles)} tiles.' + (' Trouble with: ' + ', '.join(trouble) + '.' if trouble else ' Everything is there.') + ' Start it with BC.Slice')
+    if trouble:
+        raise RuntimeError('built and saved, but with trouble: ' + ', '.join(trouble))
 
 
 if __name__ == '__main__' and not unreal:

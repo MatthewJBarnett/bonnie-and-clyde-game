@@ -5242,6 +5242,26 @@
    },
    {
     "text": "CLOTH & GOSSIP"
+   },
+   {
+    "text": "ONE GOOD SUIT",
+    "sub": "FUNERALS & WEDDINGS"
+   }
+  ]
+ },
+ {
+  "id": "names:gibsland_warehouse",
+  "record": "building_names",
+  "towns": [
+   "gibsland"
+  ],
+  "uses": [
+   "warehouse"
+  ],
+  "names": [
+   {
+    "text": "COTTON WAREHOUSE",
+    "sub": "NO SMOKING, NO SLEEPING"
    }
   ]
  },

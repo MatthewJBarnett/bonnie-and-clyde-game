@@ -106,6 +106,20 @@ Play 1 to 16 again, and look at these:
 - Whether one warning from the police is too kind, and 14 seconds with the wires too long.
 - What the residents with minds of their own say on the first walk (`docs/MINDS.md`) was not touched and has no part in these quiet times.
 
+## Minute 20 to 60 of the big game
+After `st_01`, `st_01b`, `st_02` and `st_03`: about 22 minutes, 8 of them speech (1,060 words). It is 1 March 1932, West Dallas, about 15 o'clock. Worked out from code and data on 31 December 2026, not played. A minute is an hour, a day 24 minutes. The next chapter, `st_04`, opens on 19 April: 49 days, or 19 hours of play for somebody who does not sleep.
+| Minute | Before | Now | A friend |
+|---|---|---|---|
+| 20 to 24 | the end of `st_03`; the Barrow station is a hideout | the same | plays Clyde or somebody else |
+| 24 to 27 | free, and nobody says for how long | after 75 s without a task: the date on which the story continues, and that one can sleep until then | the same hint |
+| 27 to 35 | shops, tills, neighbours; the first meeting after about 5 minutes. **No job at all**: the first opened on 16 March, six hours of play away | the same, and on the first evening a job close by: Tully Banks at the scrap yard, two cars to steal (1 March) | shares each job |
+| 35 to 48 | another meeting or two (5 to 11 minutes apart, 23 fit Texas in March) | the next day Sol Adler at the pawnshop in Dallas: "Paste" (2 March) leads to Joplin: a long drive, radio, weather, gas stations, police of another state | drives, navigates, shoots |
+| 48 to 60 | nothing new, unless they sleep. Then `st_04` | 4 March: Opal Reeves, the bankers' reward. Or sleep: `st_04`, the mules, and `st_05`, the first death | the same |
+
+**Still thin**
+- After these three jobs the next ones open in June and July. The road there is sleep and the story, which is right, but no job lies between 4 March and 19 June.
+- Meetings keep 5 to 11 minutes of distance. For somebody who only walks through West Dallas that is long.
+
 ## Two, four and six friends
 Read through the code for the second player, not played. What each phase gives somebody who does not hold the wheel or stand at the orange mark:
 
@@ -122,6 +136,6 @@ Read through the code for the second player, not played. What each phase gives s
 - **Stray bullets**: a friend's bullets do 30% for the first 0.8 s, and both are told. After that they hurt as before, until nobody has hit for ten seconds. The switch on the friends page is unchanged.
 - **One wants to stop**: pause page, "Leave this job"; the others go on. Before, that was only possible after a job had failed.
 - **Reloading for the driver** is not possible: drivers load their own gun.
-- **Four and six**: four sit inside, two stand on the running boards. Questions are voted on, at most 45 s. Six in one bank room stay the weakest point: two work, four wait, therefore the hints about street and second car.
+- **Four and six**: nobody chooses a seat. The first at the driver's door drives, the next take the nearest free door, the fifth and sixth stand on the running boards: they hold on with one hand, shoot to their side (125 degrees each way), see the car from their own side, are warned and then thrown off when the car pulls outward with more than 0.45 g for about a second and a half. `ChangeSeat` takes them in as soon as a seat is free, up to 40 miles an hour. Whoever finds only a running board, or no place, can ask for "another car": a flag on the nearest empty one. Questions are voted on, at most 45 s. Six in one bank room stay the weakest point: two work, four wait, therefore the hints about street and second car.
 
 To test: two players, one shot down at the wheel at 60 km/h, the other takes the wheel and helps from the new seat; a guest goes to a host who is driving; six walk through one shop door with `Net PktLag=100`.

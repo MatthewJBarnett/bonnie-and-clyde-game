@@ -858,6 +858,7 @@ namespace
 		Def->Theme = Reader.Name(TEXT("theme"));
 		Def->Blurb = Reader.String(TEXT("blurb"));
 		Def->Alike = Reader.Names(TEXT("alike"));
+		Def->Turn = Reader.Int(TEXT("turn"), 0);
 		Def->Epilogue = Reader.String(TEXT("epilogue"));
 		Def->History = Reader.String(TEXT("history"));
 		Def->bStory = Reader.String(TEXT("kind")) == TEXT("story");

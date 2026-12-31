@@ -1,6 +1,7 @@
 // The photograph that is shown while a map opens.
 
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "BCUIStyle.h"
 #include "BCUISubsystem.h"
 #include "Dom/JsonObject.h"
@@ -60,6 +61,15 @@ void UBCUISubsystem::PickStill()
 		(*Entry)->TryGetStringField(TEXT("help"), One.Help);
 		(*Entry)->TryGetBoolField(TEXT("right"), One.bRight);
 		(*Entry)->TryGetBoolField(TEXT("top"), One.bTop);
+	}
+	if (BCTestMap::IsTownGame(GetPlayWorld()))
+	{
+		// The small game has only these places. Nobody is shown a town that they cannot go to.
+		TArray<FBCStill> Here = Found.FilterByPredicate([](const FBCStill& One) { return One.Picture.ToString().Contains(TEXT("grapevine")) || One.Picture.ToString().Contains(TEXT("dallas")); });
+		if (Here.Num() > 0)
+		{
+			Found = MoveTemp(Here);
+		}
 	}
 	if (Found.Num() > 1)
 	{

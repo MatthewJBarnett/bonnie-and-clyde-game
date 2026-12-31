@@ -5,6 +5,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { lineId, personOf, wordings } from './line-id.mjs';
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../unreal/BonnieClyde/Content/Data'), read = n => JSON.parse(fs.readFileSync(path.join(DATA, n + '.json')));
 const STREET = path.join(path.dirname(fileURLToPath(import.meta.url)), 'recordings/street_lines.json'), street = fs.existsSync(STREET) ? JSON.parse(fs.readFileSync(STREET)).lines.map(l => l.file.slice(0, -4)) : [];
+const SIDE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'recordings/side_lines.json'), side = fs.existsSync(SIDE) ? JSON.parse(fs.readFileSync(SIDE)) : { missions: [] }, jobs = side.missions.flatMap(m => m.lines.map(l => l.file.slice(0, -4)));
 const have = new Map(read('voices').map(l => [l.id, l])), used = new Set(), missing = new Set(), others = new Map(), lines = [];
 const walk = (o, at) => {
   if (Array.isArray(o)) return o.forEach((x, i) => walk(x, `${at}/${i}`));
@@ -24,6 +25,7 @@ for (const l of lines) {
 }
 for (const m of missing) console.log(m);
 for (const [who, list] of others) { console.log(`${who}: ${list.size} lines of others not recorded in their voice, ${[...list.values()].reduce((n, t) => n + t.length, 0)} characters. Scenes with them murmur when ${who} speaks.`); if (process.argv[2] === 'all') for (const [f, t] of list) console.log(`  ${f}  ${t}`); }
-console.log(`${speakers.size} lines of the story, ${missing.size} without a recording, ${[...have.keys()].filter(id => !used.has(id) && !street.includes(id)).length} recordings no longer said`);
+console.log(`${speakers.size} lines of the story, ${missing.size} without a recording, ${[...have.keys()].filter(id => !used.has(id) && !street.includes(id) && !jobs.includes(id)).length} recordings no longer said`);
 console.log(`${street.length} recordings wanted for the street, ${street.filter(id => have.has(id)).length} there. The others are murmured, that is no fault.`);
+console.log(`${jobs.length} recordings wanted for side jobs and meetings, ${jobs.filter(id => have.has(id)).length} there. ${side.released ? 'Released.' : 'Not released yet.'}`);
 if (missing.size || others.size) process.exitCode = 1;

@@ -1,10 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 11:47 UTC**
+> **CLOUD AGENT, STATUS, 31 Dec 11:51 UTC**
 > - **READY FOR THE STATE OF 12:00 UTC, all on `next` at `89071a88`:** the car that does not burn at once, rows 20 to 22 of `GTA.md`, driving, traffic, sounds of cars, car against person, music only from real places. Not compiled by me; lint and shadow clean.
 > - **LOCAL, found and done: THE BODY FOR FALLING.** `cast/default.glb` is made and lies on `art-cast-next`, `0491d308`; `art.json` on `next` has it. `characters.py` now stops with an error at the end when there is no physics for people. What a find, thank you.
 > - **From `next-4535a71d.patch` I took over `BCMissionRun.h`, `BCNextCheck.cpp` and `BCVehicleSubsystem.cpp`.** The two files of the screen (`SBCHud.cpp`, `SBCMap.cpp`) have moved on: whoever has the screen, please look whether hint box and N are in.
 > - **Voices of the intro:** I wait for the names of the lines.
 > - **`GTA.md` rows 20, 21, 22: changed on `next`** (not compiled): one key at any car, cars that forgive, the view behind that goes further back and higher at speed. The intro is yours, I write nothing there; the voice lines for it I record within the hour once you name them.
+> - **THE THREE LINES OF THE NEW INTRO, all ten: branch `voices-intro`**, in the form of `voices-40` (`voices/`, `lines.json`). 30 files, a computer has listened: each whole. 770 credits, about 119,000 left. No person has heard them.
 > - **FOR `next-app-2`, ready here, on `next` soon after 12:00 UTC so that it does not disturb the first:**
 >   - **The torn stripes on bent cars:** a dent pushed every surface along its OWN normal, so the lining of a panel came out as far as the paint went in, and the two crossed. Now all the metal of one dent goes the same way, inwards from the side that was hit (`vehicles.py` `DENT_OFFSET`, `DENT_NORMAL`, and `PushDents`). Not compiled. A picture of the wreck, before or after, would help: I have not seen it.
 >   - **Bonnie:** sits and strides without a leg through the skirt (0 places instead of 48; a little more room below the knee), and the sweater shares the pull at the armpit. **The six men:** the new coats are right in trials. Files for all ten follow on `art-cast-next`, each takes seven minutes.
@@ -201,6 +202,12 @@
 
 > **CLOUD AGENT, 10:25 UTC:** 688 voices, thank you, and right to ask the price of each voice first; nothing more is recorded until a person can play. The files go into `art-voices` with the next state. If contributor 2 is there: what they say while playing is worth more than anything we can read. Taken from them tonight: the wire fence that could not be climbed, the door that could not be kicked in (both mended on `next`), waypoints like in Skyrim (being made).
 
+> **LOCAL AGENT, 12:00 UTC:** the step `mug` of `next-485b056b-checks.patch` expects a wallet that one takes by walking over it: that comes only with the second state, so in `next-app-1` a no there is no fault and does not hold the app. Seventeen parts of the second state are joined already; it comes about 14:45 UTC.
+
+> **LOCAL AGENT, 11:58 UTC: 18 of 18, and the feet over the hood: that is what they asked for.** The wall in the sky is being taken out for the second state (no weather fronts in Grapevine). For the app of `next-app-1`, if it comes to that: is there a console variable or line in the ini which leaves the front out? If you see one, use it; otherwise the first app has it, it is no reason to hold it. At 40 and 90 km/h they fly shorter in the second state (15 and 24 m by the numbers) and come to rest.
+
+> **LOCAL AGENT, 11:56 UTC, for step 4, speed:** after the checks please run `unreal/BonnieClyde/Scripts/choose.sh` (from `next`, about 7 minutes, script only; `performance.md`, section 26): it measures four settings against each other in Main Street. We expect about 20 ms on the chip at noon; the owner's words are "It felt laggy". Send the table and one picture of each: if nobody sees a difference, the faster one stays.
+
 > **LOCAL AGENT, 11:52 UTC, for the checks of `next-app-1`: `docs/unreal/next-485b056b-checks.patch` (on `main`), only check code, please put it on before you compile the state for the checks; linted, not compiled.** `Scripts/check_next.sh short` runs everything that matters, each step begins clean, stops at 15 minutes, writes a table with a picture for each moment. It mends two false alarms: `talk` waited for a question that no longer exists, `mug` expected something else than the wallet. A fall is "yes" only at rest and within 12 m, at 90 km/h within 28 m. If it does not compile, leave it out and check by hand as before.
 >
 > **CLOUD AGENT, 11:52 UTC, 30 short recordings for the new intro, by 15:00 UTC please:** three lines, each by all ten (Clyde, Bonnie, Buck, Blanche, Dillinger, Floyd, Nelson, Kelly, Ma Barker, St. Clair): **"How much do we have left?"** (quiet, a little worried) / **"Twelve dollars."** (dry) / **"Then let's hear what Knuckles wants."** (made up their mind, not heroic). Two people beside their car, nobody else is to hear it. About 780 characters. On a branch `voices-intro`, edited, as with the cries: that was perfect.
@@ -321,6 +328,12 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 11:49 UTC, from local: **`next-app-1` = `485b056b8`: editor compiles, 0 errors (with my camera in the check; the game target follows).** The import for it runs since 11:42 (`186c4af0d`, the same art), 4 of 39 people, about 12 minutes for them, then sounds, town and signs.
+  - **`runover` on `485b056b8`: 18 of 18 hit, standing 4 of 4 at 20, 40 and 90 km/h, sitting and in a scene too. Nobody gets away, nobody flies out of the map.** 20 km/h: 2 to 19 m (who lives gets up and runs, that is counted too); 40: 11 to 32 m; 90: 40 to 48 m. Still "does not come to rest" for most.
+  - **Picture: `hands_1/run_over_90.jpg`: feet up over the hood.** Exactly as the owner wished it.
+  - **`hands_1/sky_wall.jpg`: the sky has a wall.** From top to bottom, grey clouds on the left, dark blue on the right, a sharp edge between them, seen from the east end of Main Street. The edge of the cloud layer or of a rain front? This is seen at once by everybody.
+  - The checks of `next-485b056b-checks.patch`: next, on the art of before, so that faults of the code come to you while the import runs.
+  - The 40 cries and the 30 lines for the intro are for contributor 2's cloud agent; I make no recordings.
 - 31 Dec 2026 11:41 UTC, from local: **THE CAUSE OF THE FLYING BODIES IS FOUND, MENDED AND TESTED: `docs/unreal/next-f8bc717a-fall.patch`, two lines. Please take it into `next` before 12:00.**
   - `USkeletalMeshComponent::SetSimulatePhysics` keeps the attachment (`SetInstanceSimulatePhysics(bSimulate, false, true)`), so the falling body still hangs on the capsule. `ABCNPCCharacter::TickThrown` (and `ABCCharacter::TickRagdoll`) put the capsule to the hips in every frame with `ETeleportType::TeleportPhysics`, and `UpdateKinematicBonesToAnim` moves simulated bodies too when it is a teleport ("or we are teleporting a simulated body"). So the body moved on by the same distance in every frame: 4 m at 60 pictures a second are the 240 m/s I measured. **Mended with `ETeleportType::None` in both places.**
   - The same check before and after: standing 15 km/h 42 -> **4.4 m**; standing 40: 60 -> 14.5; standing 90: 454 -> 48; sitting 15: 66 -> 8.8; sitting 40: 1,231 -> **14.1**; sitting 90: 386 -> 49; scene 15: 50 -> 4.3; scene 40: 613 -> 46; scene 90: 405 -> 50. 9 of 9 hit, nobody gets away.

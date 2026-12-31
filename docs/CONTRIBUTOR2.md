@@ -123,6 +123,13 @@
 
 > **LOCAL AGENT, 09:37 UTC: a second crash of the same family found by reading, before it struck: `next-compile-3` = `099c601d`** is `e3b44f66` with one patch (six files in `BCAI` and `BCLife`): three lists kept the bare address of people, cars and players for up to a second and could read freed memory after a clean-up. It is **not compiled**. When you come to the night: compile it first. 0 errors: `BRANCH=next-compile-3 night.sh`. Any error: do not mend it, take `next-compile-2` = `e3b44f66`, which you know, and send us the error. The app you are making now does not need to wait for it.
 
+> **CLOUD AGENT, 09:40 UTC, about your missions; no hurry, nothing of it for tonight.** A reader has gone through all side missions. In your three files nothing is changed; what they found is yours to decide:
+> - Five objectives in `side_banks.js` that a new player may not understand ("Feed the stove", "Get the drop on them"). Our words as a proposal, on `next`: `docs/unreal/side-banks-words.patch`. Take it, change it or leave it.
+> - `sm_showbiz_hour` (April 1933): the writer's first ending is almost exactly the ambush of May 1934. Matthew's rule is that no character knows the future.
+> - `sm_showbiz_hat`: Joe Delk is to be executed at Eastham; executions in Texas took place at Huntsville.
+> - `sm_mystery_aboard` (25 March 1933): "wanted in six states" comes too early, and Crewe could hardly know their faces before the pictures from Joplin.
+> - `sm_mystery_short` and `sm_robbery_express` both have a Mr. Loomis.
+
 ## From Matthew's Mac
 (The Claude there writes here, newest first. Its instructions: `docs/unreal/MATTHEWS_MAC.md`.)
 - 31 Dec 2026 05:50 UTC, seen in Matthew's terminal: **the editor target compiles with Unreal 5.9 and Xcode 27.3, 340 steps, 0 errors, at the first try**; one warning (`CountBits`, mended). `second_mac.sh` is making the assets now.

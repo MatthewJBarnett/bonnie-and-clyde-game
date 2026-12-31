@@ -212,7 +212,9 @@ def dress(G, B, p, body, gap=.003, under=(), reach=.06, cap=.022):
 def gusset(X, G, p, turns=110):
     """the cloth in the armpit may not lie folded upon itself: a raised arm would open the fold like a fan. It is drawn smooth between sleeve and side; what is sewn on goes along"""
     from scipy.spatial import cKDTree
-    n = G.get('nmain', 0) or len(X); j = p.bones['upper_arm_l'][1]; k = p.height / 1.75; Y = X[:n].copy(); L = lap(G.F[(G.F < n).all(1)], n); w = np.exp(-((np.abs(Y[:, 0]) - j[0] - .012 * k) / (.078 * k)) ** 4 - ((Y[:, 2] - j[2] + .085 * k) / (.090 * k)) ** 4); w = np.where(w > .02, w, 0)[:, None]
+    n = G.get('nmain', 0) or len(X); j = p.bones['upper_arm_l'][1]; k = p.height / 1.75; Y = X[:n].copy(); L = lap(G.F[(G.F < n).all(1)], n); w = np.exp(-((np.abs(Y[:, 0]) - j[0] - .012 * k) / (.078 * k)) ** 4 - ((Y[:, 2] - j[2] + .085 * k) / (.090 * k)) ** 4); e = np.unique(bound(G.F[(G.F < n).all(1)], 0)); e = e[np.abs(Y[e, 0]) > j[0] - .02]
+    if len(e): w = w * ss(.012, .075, cKDTree(Y[e]).query(Y)[0] / k) # the end of a short sleeve keeps its shape
+    w = np.where(w > .02, w, 0)[:, None]
     for _ in range(turns): Y = Y + (L @ Y - Y) * (.75 * w)
     D = Y - X[:n]; X = X.copy()
     if n < len(X): i = np.where(np.linalg.norm(X[n:] - np.stack([np.sign(X[n:, 0]) * j[0], np.full(len(X) - n, j[1]), np.full(len(X) - n, j[2] - .08 * k)], 1), axis=1) < .22 * k)[0] + n; X[i] += D[cKDTree(X[:n]).query(X[i])[1]] if len(i) else 0

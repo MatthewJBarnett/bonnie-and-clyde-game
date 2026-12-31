@@ -163,11 +163,11 @@ def finish(B, main, *more, turn=True, mode='top'):
         if n0 and not main.get('noarm'):
             from scipy.sparse.linalg import factorized
             X0 = X[:n0]; t_, a_, r_, La = arm(B, X0); along = t_ * La; ax = np.abs(X0[:, 0]); W0 = W00[:n0]; V = np.array(J.W)[:n0]
-            sleeve_ = (along > SLV * k) & (r_ < .13 * k) & (ax > j[0]); free = (X0[:, 2] < j[2] + .012 * k) & (X0[:, 2] > j[2] - .27 * k) & (ax > .115 * k) & ~sleeve_ & (ax < j[0] + .20 * k); V[sleeve_] = W0[sleeve_]
+            sleeve_ = (along > SLV * k) & (r_ < .17 * k) & (ax > j[0]); free = (X0[:, 2] < j[2] + .012 * k) & (X0[:, 2] > j[2] - .27 * k) & (ax > .115 * k) & ~sleeve_ & (ax < j[0] + .26 * k); V[sleeve_] = W0[sleeve_]
             fa = J.F[(J.F < n0).all(1)]; e = adj(fa, n0); ln = np.maximum(np.linalg.norm(X0[e[:, 0]] - X0[e[:, 1]], axis=1), .003); C_ = sp.coo_matrix((np.r_[1 / ln, 1 / ln], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n0, n0)).tocsr(); K_ = sp.diags(np.asarray(C_.sum(1)).ravel() + 1e-6) - C_; f_ = np.where(free)[0]; o_ = np.where(~free)[0]
             solve = factorized(K_[f_][:, f_].tocsc()); rhs = -(K_[f_][:, o_] @ V[o_]); cols = np.where(np.abs(rhs).sum(0) > 0)[0]; N_ = np.zeros((len(f_), V.shape[1]))
             for c_ in cols: N_[:, c_] = solve(rhs[:, c_]) # as even as the cloth allows between sleeve, shoulder and waist
-            V[f_] = np.clip(N_, 0, None); V = V / np.maximum(V.sum(1, keepdims=True), 1e-9); J.W = np.array(J.W); J.W[:n0] = rig.limit(V); near = np.abs(np.abs(X[n0:, 0]) - j[0]) < .20 * k; q = np.where(near & (X[n0:, 2] < j[2] + .012 * k) & (X[n0:, 2] > j[2] - .27 * k))[0] + n0
+            V[f_] = np.clip(N_, 0, None); V = V / np.maximum(V.sum(1, keepdims=True), 1e-9); J.W = np.array(J.W); J.W[:n0] = rig.limit(V); near = (np.abs(X[n0:, 0]) > .10 * k) & (np.abs(X[n0:, 0]) < j[0] + .24 * k); q = np.where(near & (X[n0:, 2] > j[2] - .27 * k))[0] + n0
             if len(q): J.W[q] = J.W[cKDTree(X0).query(X[q])[1]]
     return J
 # ---- garments

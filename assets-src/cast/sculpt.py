@@ -16,7 +16,7 @@ def waves(P, scale, seed, n=14):
 
 def offsets(p, P, N, S=None):
     """P, N: points and normals of the smoothed head, metres. Returns how far each point moves along its normal, metres"""
-    S = dict(dict(fold=1., lid=1., under=1., philtrum=1., chin=1., nose=1., cheek=1., neck=1., brow=1., uneven=1., age=0.), **(S or {})); L = p.L; k = p.height / 1.68; h = np.zeros(len(P)); mm = .001 * k; M, E, No, W = L['mouth'], L['eye'], L['nose'], L['mouthw']; front = ss(.02, -.02, P[:, 1] - (E[1] + .045 * k))
+    S = dict(dict(fold=1., lid=1., under=1., philtrum=1., chin=1., nose=1., cheek=1., neck=1., brow=1., uneven=1., age=0., larynx=1., corner=1.), **(S or {})); L = p.L; k = p.height / 1.68; h = np.zeros(len(P)); mm = .001 * k; M, E, No, W = L['mouth'], L['eye'], L['nose'], L['mouthw']; front = ss(.02, -.02, P[:, 1] - (E[1] + .045 * k))
     Q = P.copy(); fr = np.where((P[:, 1] < E[1] + .03 * k) & (N[:, 1] < .15))[0]; near = lambda x, z: (lambda w: A([x, (P[fr, 1] * w).sum() / w.sum(), z]))(np.exp(-((P[fr, 0] - x) ** 2 + (P[fr, 2] - z) ** 2) / (.0016 * k) ** 2) + 1e-12)  # a place on the front of the face
     lidv = p.co[(p.lidring <= 1) & (p.co[:, 0] > 0)]; ex, ez = E[0], E[2]
     for sg, m in ((1, 1.), (-1, .86)):  # the two sides are never quite equal
@@ -30,18 +30,20 @@ def offsets(p, P, N, S=None):
             for i, a in enumerate((-.5, .0, .45)): d, t = dist(P, c((ex + .0185 * k, ez + a * .004 * k), (ex + .0255 * k, ez + a * .012 * k))); h -= .36 * mm * S['brow'] * g(d, .0009 * k) * (1 - t)  # outer corner
         d, t = dist(P, c((al + .001 * k, az + .0085 * k), (al + .0025 * k, az + .002 * k), (al, az - .0045 * k))); h -= .45 * mm * S['nose'] * g(d, .0020 * k) * np.sin(np.pi * np.clip(t, .05, .95))
         z = A(near(sg * .0535 * k, ez - .024 * k)); h += 1.5 * mm * S['cheek'] * g(np.linalg.norm(P - z, axis=1), .0135 * k); z = A(near(sg * .0530 * k, M[2] + .010 * k)); h -= 1.9 * mm * S['cheek'] * m * g(np.linalg.norm(P - z, axis=1), .0165 * k)
-        cor = A(near(sg * (W + .0015 * k), M[2] - .001 * k)); h -= .25 * mm * S['fold'] * g(np.linalg.norm(P - cor, axis=1), .0024 * k); d, t = dist(P, c((.0036 * k, No[2] - .0125 * k), (.0050 * k, M[2] + .0075 * k))); h += .50 * mm * S['philtrum'] * g(d, .0017 * k)
+        cor = A(near(sg * (W + .0015 * k), M[2] - .001 * k)); h -= S['corner'] * m * mm * (.75 * g(np.linalg.norm(P - cor, axis=1), .0055 * k) + .35 * g(np.linalg.norm(P - cor, axis=1), .0026 * k)); d, t = dist(P, c((.0036 * k, No[2] - .0125 * k), (.0050 * k, M[2] + .0075 * k))); h += .50 * mm * S['philtrum'] * g(d, .0017 * k)
         o = np.linalg.norm(P - A([sg * .070 * k, E[1] + .036 * k, ez + .022 * k]), axis=1); h -= 1.1 * mm * S['cheek'] * g(o, .017 * k)  # temple
         ear = L['ear']; nb = p.bones['neck'][1]; d, t = dist(P, [A([sg * ear[0] * .80, ear[1] + .014 * k, ear[2] - .034 * k]), A([sg * .045 * k, nb[1] - .030 * k, nb[2] + .050 * k]), A([sg * .016 * k, nb[1] - .062 * k, nb[2] - .012 * k])]); h += 2.3 * mm * S['neck'] * m * g(d, .0085 * k) * ss(0, .15, t)
     x = P[:, 0]; f = lambda z0, z1: ss(z0, z0 + .003 * k, P[:, 2]) * ss(z1, z1 - .003 * k, P[:, 2]); h -= .55 * mm * S['philtrum'] * g(x, .0019 * k) * f(M[2] + .0065 * k, No[2] - .010 * k) * front
     d, t = dist(P, [near(q * k, M[2] - .0165 * k - abs(q) * .10 * k) for q in (-.016, -.008, 0, .008, .016)]); h -= 1.0 * mm * S['chin'] * g(d, .0036 * k); ch = near(.0008 * k, M[2] - .031 * k); h += .9 * mm * S['chin'] * g(np.linalg.norm(P - A(ch), axis=1), .010 * k); h -= .30 * mm * S['chin'] * g(x - .0006 * k, .0016 * k) * f(M[2] - .040 * k, M[2] - .025 * k) * front
     for i, z in enumerate((.034, .042, .0505)): w = ez + z * k + .0016 * k * np.sin(x * 95 + i * 2) + .0012 * k * np.sin(x * 260 + i); h -= .22 * mm * S['brow'] * g(P[:, 2] - w, .0009 * k) * ss(.040, .026, np.abs(x)) * front
     for q in (-.0048, .0056): h -= .45 * mm * S['brow'] * g(x - q * k - .06 * (P[:, 2] - ez - .012 * k), .0011 * k) * f(ez + .004 * k, ez + .022 * k) * front  # between the brows
-    nb = p.bones['neck'][1]; h += 2.2 * mm * S['neck'] * g(np.linalg.norm((P - A([0, nb[1] - .055 * k, nb[2] + .052 * k])) * A([1, .3, .8]), axis=1), .0085 * k)  # larynx
+    nb = p.bones['neck'][1]; h += 2.2 * mm * S['neck'] * S['larynx'] * g(np.linalg.norm((P - A([0, nb[1] - .055 * k, nb[2] + .052 * k])) * A([1, .3, .8]), axis=1), .0085 * k)  # larynx
     if S['age']:
         rng = np.random.default_rng(4); top, bot = No[2] - .0125 * k, M[2] + .0062 * k
         for q in np.arange(-5, 6) * .0044 + rng.uniform(-.0011, .0011, 11):  # creases above the upper lip, fanning out a little
             if abs(q) < .003: continue
             zt = bot + (top - bot) * rng.uniform(.45, .95) * (1 - .3 * abs(q) / .022); w = 1 + .22 * (P[:, 2] - bot) / (.012 * k); h -= .85 * mm * S['age'] * rng.uniform(.5, 1.) * g(P[:, 0] - q * k * w, .00085 * k) * ss(bot - .0015 * k, bot + .001 * k, P[:, 2]) * ss(zt, zt - .004 * k, P[:, 2]) * front
     inside = ss(.10, .16, np.clip(p.keep(P), 0, 1)) if hasattr(p, 'keep') else 1.
-    h += (.42 * waves(P, .034 * k, 5) + .13 * waves(P, .013 * k, 6) + .045 * waves(P, .0055 * k, 7)) * mm * S['uneven']; return h * inside
+    h -= 2.6 * mm * np.clip(S['neck'], .5, 1.) * g(np.hypot(x, (P[:, 2] - nb[2] + .018 * k) * .8), .0095 * k) * front  # the hollow between the collarbones
+    soft = ss(L['ear'][1] + .002 * k, L['ear'][1] - .030 * k, P[:, 1]) * (1 - .85 * ss(ez - .022 * k, ez - .002 * k, P[:, 2]))  # flesh is uneven, the skull is not
+    h += (.40 * waves(P, .062 * k, 5) + .07 * waves(P, .022 * k, 6) + .03 * waves(P, .0055 * k, 7)) * mm * S['uneven'] * soft; return h * inside

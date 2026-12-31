@@ -183,6 +183,9 @@ private:
 	double OutdoorEV = 15.0;
 	/** 1 while the camera is in a room, looked for five times a second. */
 	float Indoors = 0.f;
+	/** Until when bounced light is worked out faster, because the eye has gone through a door or has turned quickly. Seconds of the clock on the wall. */
+	double HurryUntil = 0.0;
+	FRotator LastSight = FRotator::ZeroRotator;
 	double NextRoofLook = 0.0;
 	/** The look of the country where the camera is. */
 	FBCPlaceLook PlaceNow;

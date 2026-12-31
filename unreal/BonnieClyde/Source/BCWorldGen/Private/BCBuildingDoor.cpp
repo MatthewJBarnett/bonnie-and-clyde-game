@@ -13,6 +13,7 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
@@ -25,6 +26,7 @@
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarCardReach(TEXT("bc.NoPop.Cards"), 90.f, TEXT("Metres to which the cards Open and Closed on doors are drawn, read when a door appears. At 90 a card is four points wide. 40: as before."), ECVF_Default);
 	/** From closed to open. */
 	constexpr float GSwingSeconds = 0.45f;
 	constexpr float GVaultSeconds = 2.8f;
@@ -177,7 +179,7 @@ void ABCBuildingDoor::MakeCard()
 	Card->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Card->SetCanEverAffectNavigation(false);
 	Card->SetCastShadow(false);
-	Card->SetCullDistance(4000.f);
+	Card->SetCullDistance(CVarCardReach.GetValueOnGameThread() * 100.f);
 	CardPaint = UMaterialInstanceDynamic::Create(Plain, this);
 	Card->SetMaterial(0, CardPaint);
 	Card->RegisterComponent();
@@ -192,7 +194,7 @@ void ABCBuildingDoor::MakeCard()
 	CardText->SetWorldSize(8.5f);
 	CardText->SetTextRenderColor(FColor(240, 230, 200));
 	CardText->SetCastShadow(false);
-	CardText->SetCullDistance(4000.f);
+	CardText->SetCullDistance(CVarCardReach.GetValueOnGameThread() * 100.f);
 	CardText->RegisterComponent();
 
 	TurnCard();

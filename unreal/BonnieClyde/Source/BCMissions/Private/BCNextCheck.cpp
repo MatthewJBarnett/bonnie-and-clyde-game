@@ -767,9 +767,9 @@ FBCNextCheck::EResult FBCNextCheck::Fences()
 	{
 		for (const TWeakObjectPtr<AActor>& One : FenceParts)
 		{
-			if (AActor* Thing = One.Get())
+			if (AActor* Piece = One.Get())
 			{
-				Thing->Destroy();
+				Piece->Destroy();
 			}
 		}
 		FenceParts.Reset();
@@ -812,14 +812,14 @@ FBCNextCheck::EResult FBCNextCheck::Fences()
 		const FVector Side(-RunWay.Y, RunWay.X, 0.0);
 		const auto Beam = [this, Cube, &Foot](const FVector& Middle, const FVector& Size)
 		{
-			AStaticMeshActor* Thing = World()->SpawnActor<AStaticMeshActor>(Foot + Middle, RunWay.Rotation());
-			if (Thing && Cube)
+			AStaticMeshActor* Piece = World()->SpawnActor<AStaticMeshActor>(Foot + Middle, RunWay.Rotation());
+			if (Piece && Cube)
 			{
-				Thing->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
-				Thing->GetStaticMeshComponent()->SetStaticMesh(Cube);
-				Thing->GetStaticMeshComponent()->SetCollisionProfileName(TEXT("BCBuilding"));
-				Thing->SetActorScale3D(Size * 0.01);
-				FenceParts.Add(Thing);
+				Piece->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+				Piece->GetStaticMeshComponent()->SetStaticMesh(Cube);
+				Piece->GetStaticMeshComponent()->SetCollisionProfileName(TEXT("BCBuilding"));
+				Piece->SetActorScale3D(Size * 0.01);
+				FenceParts.Add(Piece);
 			}
 		};
 		if (Fence.Strands[2] <= 0.0)

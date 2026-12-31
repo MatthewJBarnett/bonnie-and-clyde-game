@@ -35,6 +35,7 @@
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarCarLevels(TEXT("bc.NoPop.Cars"), 1.5f, TEXT("The distances of 80, 160 and 300 m from which the cars that can be driven are drawn with lighter models, times this. 1: as before."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarBeamDust(TEXT("bc.BeamDust"), 1.f, TEXT("How plainly the beams of headlights show in the dust that wheels throw up. 0: only in fog."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarDashLight(TEXT("bc.DashLight"), 1.f, TEXT("The small lamp over the dials, which shows the driver's face at night. 0: off."), ECVF_Scalability);
 
@@ -1277,10 +1278,11 @@ void UBCVehicleVisualsComponent::UpdateDetail(float Distance)
 		}
 	}
 	// A tenth of slack, so that nothing flickers on the line.
+	const float Further = FMath::Clamp(CVarCarLevels.GetValueOnGameThread(), 0.5f, 4.f);
 	int32 Want = 0;
 	for (int32 Level = 0; Level < FarLevels; ++Level)
 	{
-		Want = Distance > FarFrom[Level] * (FarLevel > Level ? 0.9f : 1.f) ? Level + 1 : Want;
+		Want = Distance > FarFrom[Level] * Further * (FarLevel > Level ? 0.9f : 1.f) ? Level + 1 : Want;
 	}
 	const bool bSpecial = bBurnt || Shown.Open != 0 || Shown.Missing != 0 || Shown.Burn > 0 || Shown.Has(BCVehicleFlag::Burning) || Pieces.ContainsByPredicate([](const FPiece& Piece) { return Piece.Step >= 2; });
 	Want = bSpecial && Want == 1 ? 0 : Want;

@@ -135,6 +135,8 @@ class Game:
     def GetShop(self): return self.shop
     def HasChoice(self): return self.choice is not None
     def HasOffer(self): return self.offers
+    def HasKey(self, name): return True
+    def IsStopAsked(self): return False
     def IsAlone(self): return self.hud.Crew.__len__() == 1
     def IsGamepad(self): return False
     def IsValid(self): return True
@@ -273,7 +275,7 @@ def arrest(g):
     g.hud.Custody = 'Jailed'
     g.page = 'Choice'
     rows = ['Pick the lock of the cell', ask('EBCJailChoice::Talk'), 'Climb down from the window', ask('EBCJailChoice::CallOut'), ask('EBCJailChoice::TieRope'), 'Bribe the jailer with $57', 'Pay the fine of $95 and go free']
-    g.choice = S(Id='law_jail', Speaker='At the window', Question='You stand on the bunk. You can see the street.\nThe lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, TimeLeft=74., Revision=1)
+    g.choice = S(Id='law_jail', Speaker='At the window', Question='You stand on the bunk. You can see the street.\nThe lock: 1 of 4 pins are open. Nobody is near.', Options=Arr(rows), Votes=Arr(), bCanAnswer=True, bOnlyAsked=True, TimeLeft=74., Revision=1)
 
 
 def how(g):

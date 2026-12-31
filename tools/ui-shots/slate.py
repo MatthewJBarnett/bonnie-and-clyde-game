@@ -577,7 +577,7 @@ class World:
             'FLinearColor::White': Colour(1, 1, 1), 'FLinearColor::Black': Colour(0, 0, 0), 'FLinearColor::Transparent': Colour(0, 0, 0, 0), 'FVector2f::ZeroVector': V(0, 0), 'FVector::ZeroVector': V(0, 0, 0), 'FVector2D::ZeroVector': V(0, 0),
             'FVector::Dist': lambda a, b: (a - b).Size(), 'FVector2f::Distance': lambda a, b: (a - b).Size(), 'FSlateRect::DoRectanglesIntersect': lambda a, b: a.l < b.r and b.l < a.r and a.t < b.b and b.t < a.b,
             'SNullWidget::NullWidget': self.null, 'FPlatformTime::Seconds': lambda: 12.34, 'FSlateNoResource': lambda: self.empty, 'FButtonStyle': lambda *a: W('style'), 'AsWeak': S, 'AsShared': S,
-            'V2': copying.copy, 'Font': self.font, 'Measure': lambda t, f: V(*measure(t, f)), 'Brush': self.brush, 'Solid': lambda: self.solid, 'HasPicture': lambda name: bool(name) and self.brush(name) is not self.solid, 'GetTextScale': lambda: self.scale,
+            'V2': copying.copy, 'Font': self.font, 'Measure': lambda t, f: V(*measure(t, f)), 'Brush': self.brush, 'Solid': lambda: self.solid, 'HasPicture': lambda name: bool(name) and self.brush(name) is not self.solid, 'GetTextScale': lambda: self.scale, 'ListStyle': S, 'BarStyle': S,
             'UBCUISubsystem::MostToasts': 3, 'UBCUISubsystem::GetKeyLabel': ui.GetKeyLabel, 'BCTestMap::HasStory': lambda w: ui.story, 'BCTestMap::IsTownGame': lambda w: not ui.story, 'BCTestMap::IsPlaceHere': lambda w, i: ui.story or i in ui.places,
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
             'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
@@ -585,7 +585,7 @@ class World:
             'ScreenSizes': lambda: Arr([V(1280, 720), V(1512, 982), V(1920, 1080), V(3024, 1964)]), 'UBCUISettings::FindDef': lambda k: None, 'UBCSignServiceBase::Get': lambda w: None, 'EVisibility::HitTestInvisible': 'HitTestInvisible',
             'UBCGameUserSettings::Get': lambda: S(UsesHardwareRayTracing=lambda: True, UsesMegaLights=lambda: True, UsesStrandHair=lambda: False), 'UBCInputSubsystem::Get': lambda c: S(GetBindings=keys_of_the_game),
             'FSlateDrawElement::MakeBox': put('box'), 'FSlateDrawElement::MakeText': put('text'), 'FSlateDrawElement::MakeLines': put('lines')})
-        for name in ('Measure', 'Font', 'Brush', 'Solid', 'HasPicture', 'V2', 'GetTextScale'):
+        for name in ('Measure', 'Font', 'Brush', 'Solid', 'HasPicture', 'V2', 'GetTextScale', 'ListStyle', 'BarStyle'):
             n['BCStyle::' + name] = n[name]
         return n
 
@@ -710,6 +710,8 @@ class World:
             return
         if isinstance(w, Obj):
             f, c = w.program.method(w, 'OnPaint')
+            page = f and c.name == 'SBCPage'  # what a page paints itself lies over its lists: see SScrollBox below
+            f = None if page else f
             if f and P:
                 self.paint(w, f, x, y, wide, high, P)
             elif not f:

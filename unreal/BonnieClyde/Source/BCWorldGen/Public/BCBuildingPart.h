@@ -118,12 +118,20 @@ public:
 	void ApplyHour(float Hour, float OpenHour, float CloseHour, bool bForce);
 	/**
 	 * Every machine with a screen: a player is in this house, here. Whoever comes in turns on the light, or lights the lantern, at any hour, also where nobody lives any more:
-	 * the lamps round them burn at once and for a while after they have gone.
+	 * the lamps of this storey burn at once and for a while after they have gone, and nothing in the house goes out by the clock.
 	 */
 	void LightFor(const FVector& Guest);
 	/** Every machine: what the place has been through. */
 	void ApplyPlace(bool bNowBoarded, bool bShut, bool bBurnt);
 	const TArray<FBCBuildingLamp>& GetLamps() const { return Lamps; }
+	/** Burns, or is just coming up. */
+	bool IsLampBurning(int32 Index) const { return LampWanted.IsValidIndex(Index) && LampWanted[Index]; }
+	/** Lumens when it is fully on. */
+	float GetLampLumens(int32 Index) const { return LampFull.IsValidIndex(Index) ? LampFull[Index] : 0.f; }
+	/** Do the fixtures glow? */
+	bool IsGlassBurning() const;
+	/** For tests: as if nobody had been here for a while. */
+	void ForgetGuests() { GuestUntil.Reset(); HeldUntil = 0.0; }
 	/** Lumens of a lamp once it has come up; its light may still be on the way there. */
 	float GetLumens(int32 Lamp) const { return LampFull.IsValidIndex(Lamp) ? LampFull[Lamp] : Lamps.IsValidIndex(Lamp) && Lamps[Lamp].Light ? Lamps[Lamp].Light->Intensity : 0.f; }
 	/** Whether the hour has these pieces of glass burning, for signs that flicker. */
@@ -153,6 +161,8 @@ private:
 	TArray<int8> GroupRooms;
 	/** World seconds until which each lamp burns because a player is or was near it. Same order as Lamps. */
 	TArray<double> GuestUntil;
+	/** World seconds until which nothing here goes out by the clock. */
+	double HeldUntil = 0.0;
 	bool bPlaceShut = false;
 	bool bPlaceBurnt = false;
 	bool bPlaceBoarded = false;

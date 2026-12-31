@@ -147,6 +147,7 @@ void SBCPage::Rebuild()
 	const bool bHadFocus = HasAnyUserFocus().IsSet() || HasFocusedDescendants();
 	Buttons.Reset();
 	Order.Reset();
+	Rolls.Reset();
 	bRebuildSoon = false;
 	// The old page lets go first: some pages put the same widget into the new one.
 	ChildSlot
@@ -451,15 +452,44 @@ TSharedRef<SWidget> SBCPage::Tabs(const TArray<FString>& Names, int32 Now, TFunc
 
 TSharedRef<SScrollBox> SBCPage::Scroll()
 {
-	// No shadows at the ends, no pulling beyond them, and the wheel stays in the list: with two fingers on a trackpad all three go on after the fingers have left.
-	static const FScrollBoxStyle& Plain = *new FScrollBoxStyle(FScrollBoxStyle().SetTopShadowBrush(FSlateNoResource()).SetBottomShadowBrush(FSlateNoResource())
-		.SetLeftShadowBrush(FSlateNoResource()).SetRightShadowBrush(FSlateNoResource()));
-	return SNew(SScrollBox)
-		.Style(&Plain)
+	// No pulling beyond the ends, and the wheel stays in the list: with two fingers on a trackpad both go on after the fingers have left.
+	const TSharedRef<SScrollBox> Made = SNew(SScrollBox)
+		.Style(&BCStyle::ListStyle())
+		.ScrollBarStyle(&BCStyle::BarStyle())
+		.ScrollBarThickness(FVector2f(10.f, 10.f))
 		.AllowOverscroll(EAllowOverscroll::No)
 		.ConsumeMouseWheel(EConsumeMouseWheel::Always)
 		.ScrollWhenFocusChanges(EScrollWhenFocusChanges::AnimatedScroll)
 		.NavigationDestination(EDescendantScrollDestination::IntoView);
+	Rolls.Add(Made);
+	return Made;
+}
+
+int32 SBCPage::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	int32 Top = SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+	// Whatever goes on below the edge of a list says so, on every page.
+	for (const TWeakPtr<SScrollBox>& Weak : Rolls)
+	{
+		const TSharedPtr<SScrollBox> List = Weak.Pin();
+		if (!List.IsValid() || List->GetScrollOffsetOfEnd() - List->GetScrollOffset() < 6.f)
+		{
+			continue;
+		}
+		const FGeometry& Place = List->GetPaintSpaceGeometry();
+		const FVector2f Size = BCStyle::V2(Place.GetLocalSize());
+		if (Size.X < 60.f || Size.Y < 60.f)
+		{
+			continue;
+		}
+		FBCPainter P(Place, OutDrawElements, Top + 1);
+		const FVector2f Middle((Size.X - 10.f) * 0.5f, Size.Y - 15.f);
+		P.Box(Middle - FVector2f(52.f, 13.f), FVector2f(104.f, 26.f), BCStyle::Red);
+		P.Text(TEXT("more"), Middle + FVector2f(-10.f, -11.f), BCStyle::Font(EFace::Bold, 13.f / BCStyle::GetTextScale()), BCStyle::Cream, 0.5f);
+		P.Lines({ Middle + FVector2f(20.f, -4.f), Middle + FVector2f(28.f, 4.f), Middle + FVector2f(36.f, -4.f) }, BCStyle::Cream, 2.5f);
+		Top = FMath::Max(Top, P.Layer);
+	}
+	return Top;
 }
 
 TSharedRef<SScrollBox> SBCPage::Scroll(FName Of)

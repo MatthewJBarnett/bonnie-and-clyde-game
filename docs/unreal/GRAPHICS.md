@@ -354,7 +354,7 @@ PLAYTEST 31, Grapevine, 31 December. Read from code and settings; nothing of it 
 
 | What | Where and how fast it was | On `next` | Cost, ms | Switch |
 |---|---|---|---|---|
-| Grass and litter | squares of 40 m filled up in steps from 140 m to about 35 m, each at once; stood still beyond 50 m | complete at 75 m, moves to 70 m. Beyond that still in steps | 0.2 to 0.4 | `bc.NoPop.Grass` |
+| Grass and litter | squares of 40 m filled up in steps from 140 m to about 35 m, each at once; stood still beyond 50 m | complete at 75 m, moves to 70 m. Beyond that in 20 small steps instead of 5 | 0.2 to 0.4 | `bc.NoPop.Grass`, `bc.NoPop.GrassSteps` |
 | Shadows of grass | on for a whole square at 60 m (Ultra), 40 m (High) | 60 m for both | High 0.1 to 0.3 | `bc.GroundCover.ShadowDistance` |
 | Trees | Nanite, no steps; wind stops at 140 m | as before. Models and colour are those of `main` | 0 | |
 | Furniture, small things in rooms | gone at 90 and 45 m at once | small town: never | 0.1 to 0.3 | `bc.NoPop.Houses`, read when the map opens |
@@ -363,21 +363,39 @@ PLAYTEST 31, Grapevine, 31 December. Read from code and settings; nothing of it 
 | Lamps in rooms | drawn to 25, 40 or 70 m, faded over 5 to 15 m; switched at once by the hour or by somebody coming in | small town 70 to 160 m; come up and go down in 0.8 s | 0.1 to 0.3 | the same |
 | Lit windows, signs that glow | at once | 0.8 s | 0 | the same |
 | Shadows of lamps | with MegaLights all; without it the nearest 6, at once | **open** without MegaLights | | |
-| Cars: lighter models | 80, 160, 300 m, a tenth of slack, at once | as before, beyond 60 m | | |
+| Cars: lighter models | 80, 160, 300 m, a tenth of slack, at once | 120, 240, 450 m; still at once, but half as large in the picture | 0.1 to 0.3 | `bc.NoPop.Cars` (1: as before) |
 | Cars: seats, wheel, number plate | 40 m, at once | 70 m | 0.05 to 0.1 | |
 | Lamps of cars | head 140 or 90 m, tail 50 m, at once | faded over 30 to 40 m, 120 to 145 and 85 m | 0.05 at night | |
 | Names on vans and wagons | 80 and 250 m | 150 and 400 m | 0 | |
-| Cards on doors | 40 m | **open**: file in other hands | | |
-| Sharpness of pictures | sharper after each turn, and on coming near | nothing gets coarser behind one's back; with more than 36 GB all of them are loaded at full size | memory only, up to 8 GB | `r.Streaming.HiddenPrimitiveScale`, `r.Streaming.FullyLoadUsedTextures` |
+| Cards on doors | 40 m | 90 m, where a card is four points wide | 0 | `bc.NoPop.Cards`, read when a door appears |
+| Sharpness of pictures | sharper after each turn, and on coming near | nothing gets coarser behind one's back; from 64 GB on all that the town uses are loaded at full size | memory only, see below | `r.Streaming.HiddenPrimitiveScale`, `r.Streaming.FullyLoadUsedTextures` |
 | Quality lowered or raised by itself | shadows, reflections, points drawn: in one picture, whenever it was decided | waits until the view turns fast, the screen is black or the game is paused, 30 s at most; 3 s below the limit of the level, where slow pictures are worse than a jump | 0 | `bc.FrameKeeper` |
 | Exposure | 1.1 stops a second into the dark, 3 into the light | rooms 8, into the light 6 | 0 | |
 | Sun, clouds, clock | PLAYTEST 25 | | | |
-| Bounced light and reflections after a turn or a door | some tenths of a second, the engine's own; rays meet nothing beyond 120 m | **open**, only to be judged in pictures | | |
+| Bounced light after a door or a quick turn | reckoned from the settings of Ultra at 40 pictures a second: each piece of the scene gets its direct light anew every 21 pictures (0.5 s), its bounced light every 43 (1.1 s); the screen itself mixes 10 pictures (0.2 s) | for 1.5 s after a door or a quarter turn twice as fast: 0.3 and 0.5 s. Rays still meet nothing beyond 120 m | 0.5 to 1 while it lasts | `bc.NoPop.Light` (1.5: as before) |
 | Programs of the graphics chip | a thing is left out until its program is ready | `BCPreparing` goes round the town before the picture opens | loading time | |
 | Horizon, wires, decals | no steps found | | | |
 
-**The town as a whole**: `L_Grapevine` is not divided, so all of it is loaded and stays. How many GB that takes nobody has measured; the estimate for the whole game is 15 to 16 GB with 48 GB of memory, most of it pools.
+**The town as a whole**: `L_Grapevine` is not divided, so all of it is loaded and stays. Reckoned from the files of 31 December, not measured:
+
+| | GB |
+|---|---|
+| Pictures: everything in `SourceArt`, one byte a point, at most 4096 wide, is 18.0 (surfaces 6.9, cars 2.8, signs 2.6, weapons 1.3, people 1.1, the rest 3.3). The town uses perhaps half to three quarters | 8 to 14 at full size; else the pool: 8, 4 or 1.8 |
+| Shapes: 310 models of the town 10 million triangles, plants 15, all cars 71, people 9; about 15 bytes each | 1.5, held by the pool |
+| Shapes for rays | up to 2 (pool) |
+| Shadows, targets of the picture | 2.5 to 3 |
+| Engine, game, sound | 3 to 4 |
+| **Together** | **17 to 25** |
+
+A Mac with 64 GB has room for that, also beside other programs, not beside an import (40 GB). By memory, in `ApplyMacPools`: from 60 GB on everything at full size; 37 to 59 GB a pool of 8 GB, about 17 to 18 in all; up to 36 GB 4, about 11; up to 18 GB 1.8, and what is behind one's back may get coarser again.
 
 **The sum**: by the guesses above 0.5 to 1.3 ms more at noon, on top of the 25.0 ms that were measured there on an M5 Max, which is already the limit for 40 pictures a second. So measure noon and night with `bc.NoPop.Houses` and `bc.NoPop.Grass` at 1 and at 0 before both stay on.
 
 **Test**: `BC.Look.Jumps` (console and automation). The camera goes 60 m on foot and the whole street at 40 km/h; each tile of the picture is looked for in the picture before, a little to all sides. What is found nowhere is a jump. `Saved/Jumps/jumps.txt` and the ten worst as pairs. Somebody who steps out of a door close by, and glass that mirrors, may be counted too: look at the pairs before believing the number.
+
+## Reading the first pictures
+The way the owner would look at them, before any number. For each picture, in this order:
+1. **What would they laugh at?** Someone inside a wall, car or chair, floating or sunk feet, a T-shaped person, hands that miss the wheel or the gun, hats beside heads, twins next to each other, boxes and single colours, benches facing walls, doors in the air.
+2. **What cannot be read?** Is it plain within two seconds where one is, what to do, what the key is? Text at half the size of the picture, faces against the light, black rooms, white ground.
+3. **What is empty?** Streets without people or cars, bare walls, rooms without things, ground of one colour, a horizon with an edge.
+4. Only then `python3 tools/picture_numbers.py <folder>` for light, and the sheet above. Each fault gets one line: picture, place in it, cause in the code, who mends it.

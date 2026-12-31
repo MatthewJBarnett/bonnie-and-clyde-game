@@ -186,7 +186,7 @@ bool ABCBuildingPart::IsLampOn(EBCLampHabit Habit, float Hour, float OpenHour, f
 		{
 			return true;
 		}
-		return bHasHours ? BCBetween(Hour, OpenHour - 0.3f, CloseHour + Shift * 0.6f) && (bDim || Shift < 0.45f) : bDim && Hour > 7.f && Hour < 20.f;
+		return bHasHours ? BCBetween(Hour, OpenHour - 0.3f, CloseHour + Shift * 0.6f) : bDim && Hour > 7.f && Hour < 20.f;
 	case EBCLampHabit::Bar:
 		return bHasHours ? BCBetween(Hour, OpenHour, CloseHour) : BCBetween(Hour, 16.f, 3.f);
 	case EBCLampHabit::Bank:
@@ -197,7 +197,7 @@ bool ABCBuildingPart::IsLampOn(EBCLampHabit Habit, float Hour, float OpenHour, f
 	case EBCLampHabit::Work:
 		return BCBetween(Hour, 6.f, 18.5f + Shift) ? bDim || Shift < 0.5f : Shift < 0.12f;
 	case EBCLampHabit::Always:
-		return bDim || Shift < 0.3f;
+		return true;
 	case EBCLampHabit::Street:
 		return Hour < 6.1f || Hour > 18.6f;
 	default:
@@ -254,6 +254,18 @@ bool ABCBuildingPart::IsGroupLit(const UInstancedStaticMeshComponent* Component)
 {
 	const int32 Index = Grouped.IndexOfByPredicate([Component](const TObjectPtr<UInstancedStaticMeshComponent>& Other) { return Other == Component; });
 	return GroupLit.IsValidIndex(Index) && GroupLit[Index];
+}
+
+bool ABCBuildingPart::IsGlassBurning() const
+{
+	for (int32 Index = 0; Index < GroupNames.Num(); ++Index)
+	{
+		if (GroupNames[Index] == FName(TEXT("glow")) && GroupLit.IsValidIndex(Index) && GroupLit[Index])
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void ABCBuildingPart::SetGroupLight(UInstancedStaticMeshComponent* Component, float Glow) const
@@ -366,7 +378,14 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 	static const FName Neon(TEXT("neon"));
 	const bool bDead = bPlaceBurnt || bPlaceBoarded;
 	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
-	bool bAnyGuest = false;
+	// One rule for a house: its lamps go on and off together, the glass of the fixtures with them, and all its parts agree because they ask the name of the house.
+	// Before, every lamp had hours of its own and the glass had others: a house could glow and be dark inside.
+	const float HouseShift = BuildingId.IsNone() ? 0.1f : static_cast<float>(FCrc::StrCrc32(*BuildingId.ToString()) % 1000u) * 0.001f;
+	const bool bShutHouse = bPlaceShut && (Habit == EBCLampHabit::Shop || Habit == EBCLampHabit::Bar);
+	const bool bHours = !bDead && !bShutHouse && IsLampOn(Habit, Hour, OpenHour, CloseHour, false, HouseShift);
+	// As long as somebody is in the house nothing that burns goes out, whatever the clock says.
+	const bool bHeld = Now < HeldUntil;
+	bool bBurns = bHours;
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
 		const FBCBuildingLamp& Lamp = Lamps[Index];
@@ -375,9 +394,11 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 			continue;
 		}
 		const bool bShutNow = bPlaceShut && (Lamp.Habit == EBCLampHabit::Shop || Lamp.Habit == EBCLampHabit::Bar);
-		const bool bGuest = GuestUntil.IsValidIndex(Index) && Now < GuestUntil[Index];
-		bAnyGuest |= bGuest;
-		const bool bOn = bGuest || (!bDead && !bShutNow && IsLampOn(Lamp.Habit, Hour, OpenHour, CloseHour, Lamp.bDark, Lamp.Shift));
+		const bool bGuest = (GuestUntil.IsValidIndex(Index) && Now < GuestUntil[Index]) || (bHeld && LampWanted.IsValidIndex(Index) && LampWanted[Index]);
+		bBurns |= bGuest;
+		// The lamp over the goods in the shop window keeps its own hours, and so do rooms without a window: nobody sees their fixtures from the street.
+		const bool bOwn = (Lamp.bDark || Lamp.Habit == EBCLampHabit::Shop) && Lamp.Habit != EBCLampHabit::Home && !bDead && !bShutNow && IsLampOn(Lamp.Habit, Hour, OpenHour, CloseHour, Lamp.bDark, Lamp.Shift);
+		const bool bOn = bGuest || bOwn || (bHours && Lamp.Habit == Habit) || (Lamp.Habit != Habit && !bDead && !bShutNow && IsLampOn(Lamp.Habit, Hour, OpenHour, CloseHour, Lamp.bDark, Lamp.Shift));
 		SetLamp(Index, bOn, bForce);
 	}
 	for (int32 Index = 0; Index < Grouped.Num(); ++Index)
@@ -397,7 +418,7 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 		}
 		else if (Group == Glow)
 		{
-			bOn = IsLampOn(Habit, Hour, OpenHour, CloseHour, false, 0.1f);
+			bOn = bBurns;
 		}
 		else if (Group == Neon)
 		{
@@ -407,7 +428,7 @@ void ABCBuildingPart::ApplyHour(float Hour, float OpenHour, float CloseHour, boo
 		{
 			continue;
 		}
-		bOn = (bOn && !bDead) || (bAnyGuest && Group == Glow);
+		bOn = bOn && (!bDead || Group == Glow);
 		if (bForce || GroupLit[Index] != bOn)
 		{
 			GroupLit[Index] = bOn;
@@ -428,6 +449,7 @@ void ABCBuildingPart::LightFor(const FVector& Guest)
 {
 	GuestUntil.SetNumZeroed(Lamps.Num());
 	const double Now = GetWorld()->GetTimeSeconds();
+	HeldUntil = Now + 25.0;
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
 		UPointLightComponent* Light = Lamps[Index].Light;
@@ -435,9 +457,9 @@ void ABCBuildingPart::LightFor(const FVector& Guest)
 		{
 			continue;
 		}
-		// This room and the next one, so that an open door does not lead into the dark. A lamp hangs above the head or stands on a table, on this storey.
+		// The whole storey, so that no open door leads into the dark. A lamp hangs above the head or stands on a table.
 		const FVector To = Light->GetComponentLocation() - Guest;
-		if (To.SizeSquared2D() < FMath::Square(950.0) && To.Z > -150.0 && To.Z < 420.0)
+		if (To.Z > -150.0 && To.Z < 420.0)
 		{
 			GuestUntil[Index] = Now + 25.0;
 			SetLamp(Index, true, false);

@@ -219,8 +219,10 @@ void UBCGameUserSettings::ApplyMacPools() const
 		Pools.ShadowPages = 12288.f;
 	}
 	SetConsoleVariable(TEXT("r.Streaming.PoolSize"), Pools.Textures);
-	// Where all pictures fit (8.1 GB, section 1 of docs/unreal/performance.md) none of them waits until somebody comes near, and none gets sharper before the eyes.
-	SetConsoleVariable(TEXT("r.Streaming.FullyLoadUsedTextures"), Pools.Textures >= 8000.f ? 1.f : 0.f);
+	// All pictures there are come to 18 GB at most, those of one town to 8 to 14 (GRAPHICS.md, What changes from one picture to the next). With 64 GB none of them waits until somebody comes near, and none gets sharper before the eyes.
+	SetConsoleVariable(TEXT("r.Streaming.FullyLoadUsedTextures"), Memory >= 60 && Pools.Textures >= 8000.f ? 1.f : 0.f);
+	// With little memory what is behind one's back has to make room.
+	SetConsoleVariable(TEXT("r.Streaming.HiddenPrimitiveScale"), Memory <= 18 ? 0.5f : 1.f);
 	SetConsoleVariable(TEXT("r.Nanite.Streaming.StreamingPoolSize"), Pools.Nanite);
 	SetConsoleVariable(TEXT("r.Shadow.Virtual.MaxPhysicalPages"), Pools.ShadowPages);
 	// The shapes that rays meet. The engine's 400 MB are for consoles: West Dallas asks for 490, and 228 are never let go. This is a limit and not a reservation.

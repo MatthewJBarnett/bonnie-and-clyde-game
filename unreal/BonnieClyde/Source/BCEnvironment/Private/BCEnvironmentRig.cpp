@@ -39,6 +39,7 @@ namespace
 		TEXT("With a step r.Shadow.Virtual.ResolutionLodBiasDirectional must be the same as ...DirectionalMoving, or shadows get sharper and softer in turns."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarPlaces(TEXT("bc.Places"), 1, TEXT("1: every part of the country has its own dirt, air and wear (DefaultBCEnvironment.ini, Places). 0: the same everywhere."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarGroundDust(TEXT("bc.GroundDust"), 1.f, TEXT("Dust that wheels, hooves and wind keep in the lowest metres over dry ground, so that a street gets depth. 0: none."), ECVF_Default);
+	TAutoConsoleVariable<float> CVarLightHurry(TEXT("bc.NoPop.Light"), 3.f, TEXT("How fast bounced light is worked out for a second and a half after going through a door or a quick turn, 1.5 to 4. 1.5: always the same, as before."), ECVF_Default);
 	TAutoConsoleVariable<float> CVarNoon(TEXT("bc.Noon"), 1.f, TEXT("Under a high sun the picture is exposed for walls and faces as well as for the ground. 0: for the ground alone, which prints noon like evening."), ECVF_Default);
 	TAutoConsoleVariable<int32> CVarShelterDry(TEXT("bc.Shelter.Dry"), 1, TEXT("1: while nothing falls and nothing is wet the map of the roofs is made anew after 55 m and not after 35."), ECVF_Default);
 
@@ -916,8 +917,21 @@ void ABCEnvironmentRig::DrawPicture(const FScene& Scene)
 			const FCollisionQueryParams Query(SCENE_QUERY_STAT(BCRoofOverEye), false);
 			Stopped += GetWorld()->LineTraceTestByObjectType(Scene.Camera, Scene.Camera + Way * 1100.0, FCollisionObjectQueryParams(ECC_WorldStatic), Query) ? 1 : 0;
 		}
-		Indoors = Stopped >= 4 ? 1.f : 0.f;
+		const float Roof = Stopped >= 4 ? 1.f : 0.f;
+		const APlayerController* Watcher = GetWorld()->GetFirstPlayerController();
+		const FRotator Sight = Watcher && Watcher->PlayerCameraManager ? Watcher->PlayerCameraManager->GetCameraRotation() : LastSight;
+		// A quarter turn within the fifth of a second between two looks.
+		if (Roof != Indoors || FMath::Abs(FRotator::NormalizeAxis(Sight.Yaw - LastSight.Yaw)) > 45.0)
+		{
+			HurryUntil = Clock + 1.5;
+		}
+		LastSight = Sight;
+		Indoors = Roof;
 	}
+	// The light that is left from before is a jump when it comes late. It costs only while it lasts.
+	const float Hurry = FPlatformTime::Seconds() < HurryUntil ? FMath::Clamp(CVarLightHurry.GetValueOnGameThread(), 1.5f, 4.f) : 1.5f;
+	Settings.LumenSceneLightingUpdateSpeed = Hurry;
+	Settings.LumenFinalGatherLightingUpdateSpeed = Hurry;
 	const float DayFloor = FMath::Lerp(3.2f, 1.2f, Indoors);
 	Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(DayFloor, 0.f, Gloom), static_cast<float>(FMath::Clamp(OutdoorEV + 1.2, -4.0 - Tuning->NightHelp, 1.0)), Night);
 	Settings.bOverride_AutoExposureMaxBrightness = true;

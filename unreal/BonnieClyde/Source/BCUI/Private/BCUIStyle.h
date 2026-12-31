@@ -7,6 +7,8 @@
 #include "Styling/SlateBrush.h"
 
 struct FEditableTextBoxStyle;
+struct FScrollBarStyle;
+struct FScrollBoxStyle;
 
 /** Type, ink and pictures. Pictures come from /Game/Generated/UI when bc/ui.py has run, else straight from the PNG files in Content/Data/UI. */
 namespace BCStyle
@@ -39,6 +41,9 @@ namespace BCStyle
 	/** Where one types: light paper and ink. The engine's own box is black. */
 	const FEditableTextBoxStyle& TypeBox();
 	bool HasPicture(FName Name);
+	/** A list on paper: no shadows, and a bar that is always seen where there is more. */
+	const FScrollBoxStyle& ListStyle();
+	const FScrollBarStyle& BarStyle();
 	/** Loads what every session needs, so that nothing hitches later. */
 	void Preload();
 

@@ -1,5 +1,6 @@
 #include "BCTrafficVisual.h"
 
+#include "HAL/IConsoleManager.h"
 #include "Animation/AnimSequence.h"
 #include "BCAISettings.h"
 #include "BCAITypes.h"
@@ -192,10 +193,12 @@ void ABCTrafficVisual::SetDetail(const UBCPopulationAsset& Asset, double Distanc
 	const FBCTrafficModel& Shape = Asset.Vehicles[Drawn];
 	// The third one shows cracks when seen closer than 250 m. A tenth of slack against flicker.
 	constexpr double From[] = { 8000.0, 16000.0, 30000.0 };
+	static const IConsoleVariable* Levels = IConsoleManager::Get().FindConsoleVariable(TEXT("bc.NoPop.Cars"));
+	const double Further = Levels ? FMath::Clamp(static_cast<double>(Levels->GetFloat()), 0.5, 4.0) : 1.0;
 	int32 Want = 0;
 	for (int32 Level = 0; Level < 3; ++Level)
 	{
-		Want = DistanceToEye > From[Level] * (FarLevel > Level ? 0.9 : 1.0) ? Level + 1 : Want;
+		Want = DistanceToEye > From[Level] * Further * (FarLevel > Level ? 0.9 : 1.0) ? Level + 1 : Want;
 	}
 	while (Want > 0 && !(Shape.FarBodies.IsValidIndex(Want - 1) && Shape.FarBodies[Want - 1]))
 	{

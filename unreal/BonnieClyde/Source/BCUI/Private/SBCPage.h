@@ -92,6 +92,7 @@ public:
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 	/** Beside every button. Without this the click takes the keys away from the page. */
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 	/** The wheel ends here: over the end of a list it must not reach the game behind the page. */
 	virtual FReply OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override { return FReply::Handled(); }
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
@@ -123,7 +124,8 @@ protected:
 	TSharedRef<SWidget> Tabs(const TArray<FString>& Names, int32 Now, TFunction<void(int32)> Pick);
 	/** A sheet of paper in the middle of a darkened world, made smaller where the screen has no room for it. Footer may be the null widget. */
 	TSharedRef<SWidget> Sheet(float Width, float Height, const FString& Title, const FString& Sub, const TSharedRef<SWidget>& Body, const TSharedRef<SWidget>& Footer, FName PaperName = TEXT("sheet")) const;
-	static TSharedRef<SScrollBox> Scroll();
+	/** A list with a bar that is seen, and "more" at its lower edge as long as it goes on. */
+	TSharedRef<SScrollBox> Scroll();
 	/** The same, and after a rebuild it stands where the one of this name stood before. */
 	TSharedRef<SScrollBox> Scroll(FName Of);
 	/** Which button gets the focus when the page opens. */
@@ -140,6 +142,8 @@ private:
 	TSharedPtr<SWidget> FindFocus() const;
 
 	TMap<FName, TSharedPtr<SScrollBox>> Lists;
+	/** All lists of this page as it stands. */
+	TArray<TWeakPtr<SScrollBox>> Rolls;
 	TMap<FName, TWeakPtr<SWidget>> Buttons;
 	TArray<FName> Order;
 	FName LastKey;

@@ -340,8 +340,8 @@ void ABCBag::ApplyHolder()
 					Offset = FTransform(FRotator(0.f, 90.f, 0.f), FVector(38.f, 0.f, 5.f + 26.f * (Slot - 1)));
 				}
 				// On the body, not on the capsule: it goes along with the back when they run and bend.
-				const USkeletalMeshComponent* Body = Character->GetMesh();
-				const USkeletalMesh* Asset = Body ? Body->GetSkeletalMeshAsset() : nullptr;
+				const USkeletalMeshComponent* Skin = Character->GetMesh();
+				const USkeletalMesh* Asset = Skin ? Skin->GetSkeletalMeshAsset() : nullptr;
 				static const FName ChestBone(TEXT("chest"));
 				const int32 Bone = Asset ? Asset->GetRefSkeleton().FindBoneIndex(ChestBone) : INDEX_NONE;
 				if (Bone != INDEX_NONE)

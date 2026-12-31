@@ -50,114 +50,148 @@ namespace
 	class SBCPausePage : public SBCPage
 	{
 	protected:
+		virtual void Back() override
+		{
+			if (bMore)
+			{
+				Turn(false);
+				return;
+			}
+			SBCPage::Back();
+		}
+
+		void Turn(bool bToMore)
+		{
+			bMore = bToMore;
+			bSure = bSureJob = false;
+			Saved = 0;
+			FocusLater(bMore ? TEXT("back") : TEXT("more"));
+			RebuildLater();
+		}
+
 		virtual TSharedRef<SWidget> Build() override
 		{
 			const TWeakObjectPtr<UBCUISubsystem> Weak = UI();
-			const TSharedRef<SScrollBox> List = Scroll(TEXT("lines"));
+			const TSharedRef<SScrollBox> List = Scroll(bMore ? TEXT("rest") : TEXT("lines"));
 			const auto Line = [this, &List](FName Key, const TCHAR* Label, TFunction<void()> Press)
 			{
 				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 19.f), MoveTemp(Press)) ];
 			};
 			const auto Open = [Weak](EBCUIPage Page) { return [Weak, Page]() { Weak->OpenPage(Page); }; };
-			Line(TEXT("resume"), TEXT("Back to the game"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
-			if (UI()->HasChoice())
+			const UBCOnlineServiceBase* Online = UI()->GetOnline();
+			const bool bHost = Online && (Online->GetState() == EBCOnlineState::Hosting || Online->GetState() == EBCOnlineState::Offline);
+			if (!bMore)
 			{
-				Line(TEXT("answer"), UI()->GetChoice().bOnlyAsked ? TEXT("Ways out of jail") : TEXT("Answer the question"), Open(EBCUIPage::Choice));
-			}
-			if (UI()->HasOffer())
-			{
-				Line(TEXT("offer"), TEXT("Look at the new job"), Open(EBCUIPage::Briefing));
-			}
-			Line(TEXT("map"), TEXT("Map"), Open(EBCUIPage::Map));
-			Line(TEXT("journal"), TEXT("Journal: jobs and people"), Open(EBCUIPage::Journal));
-			Line(TEXT("news"), TEXT("Newspaper"), Open(EBCUIPage::Newspaper));
-			Line(TEXT("pockets"), TEXT("Pockets: what you carry"), Open(EBCUIPage::Pockets));
-			Line(TEXT("crew"), TEXT("Friends and game code"), Open(EBCUIPage::Crew));
-			const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
-			if (Economy && !Economy->GetPlan().Place.IsNone())
-			{
-				Line(TEXT("plan"), TEXT("Plan of the robbery"), [Weak]()
+				// What somebody expects who presses Esc for the first time, and nothing else.
+				Line(TEXT("resume"), TEXT("Continue"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
+				if (UI()->HasChoice())
 				{
-					Weak->ClosePage(EBCUIPage::None);
-					if (IBCWalletInterface* Wallet = IBCWalletInterface::Get(Weak->GetLocalState()))
-					{
-						Wallet->RequestOpenPlan();
-					}
-				});
-			}
-			const IBCMissionsInterface* Work = IBCMissionsInterface::Get(UI()->GetPlayWorld());
-			FBCMissionView Job;
-			if (Work && Work->GetMissionView(UI()->GetLocalState(), Job) && !Job.Id.IsNone() && !Job.bEncounter)
-			{
-				const FName JobId = Job.Id;
-				Line(TEXT("stopjob"), bSureJob ? TEXT("Press again to stop") : UI()->IsAlone() ? TEXT("Stop this job") : TEXT("Leave this job"), [this, Weak, JobId]()
+					Line(TEXT("answer"), UI()->GetChoice().bOnlyAsked ? TEXT("Ways out of jail") : TEXT("Answer the question"), Open(EBCUIPage::Choice));
+				}
+				if (UI()->HasOffer())
 				{
-					if (!bSureJob)
+					Line(TEXT("offer"), TEXT("Look at the new job"), Open(EBCUIPage::Briefing));
+				}
+				Line(TEXT("journal"), TEXT("Jobs"), Open(EBCUIPage::Journal));
+				Line(TEXT("map"), TEXT("Map"), Open(EBCUIPage::Map));
+				Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
+				Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
+				Line(TEXT("more"), TEXT("More"), [this]() { Turn(true); });
+				Line(TEXT("leave"), !bSure ? (bHost ? TEXT("Save and leave") : TEXT("Leave the game")) : Saved < 0 ? TEXT("Couldn't save. Leave anyway?") : TEXT("Press again to leave"), [this, Weak, bHost]()
+				{
+					if (!bSure)
 					{
-						bSureJob = true;
+						bSure = true;
 						RebuildLater();
 						return;
 					}
-					Weak->ClosePage(EBCUIPage::None);
-					Weak->RunAction(TEXT("mission.quit"), JobId);
+					UBCOnlineServiceBase* Service = Weak->GetOnline();
+					if (bHost && Saved >= 0 && !(Service && Service->SaveGame()))
+					{
+						// Nobody loses an evening because the disk is full: said once, and the next press leaves.
+						Saved = -1;
+						Weak->PlaySound(TEXT("ui_error"));
+						RebuildLater();
+						return;
+					}
+					Weak->LeaveGame();
 				});
 			}
-			Line(TEXT("photo"), TEXT("Take a photograph"), [Weak]()
+			else
 			{
-				Weak->ClosePage(EBCUIPage::None);
-				Weak->OpenPage(EBCUIPage::Photo);
-			});
-			const IBCLawInterface* Law = IBCLawInterface::Get(UI()->GetPlayWorld());
-			const IBCCombatantInterface* Body = IBCCombatantInterface::Get(UI()->GetPerson());
-			if (Law && Body && Law->GetHeat(UI()->GetLocalState()) >= 1.f && Body->GetCondition() == EBCCondition::Able)
-			{
-				Line(TEXT("surrender"), TEXT("Put your hands up for the police"), [Weak]()
+				Line(TEXT("back"), TEXT("Back"), [this]() { Turn(false); });
+				Line(TEXT("crew"), TEXT("Friends and game code"), Open(EBCUIPage::Crew));
+				Line(TEXT("pockets"), TEXT("What you carry"), Open(EBCUIPage::Pockets));
+				Line(TEXT("news"), TEXT("Newspaper"), Open(EBCUIPage::Newspaper));
+				const IBCEconomyInterface* Economy = IBCEconomyInterface::Get(UI()->GetPlayWorld());
+				if (Economy && !Economy->GetPlan().Place.IsNone())
+				{
+					Line(TEXT("plan"), TEXT("Plan of the robbery"), [Weak]()
+					{
+						Weak->ClosePage(EBCUIPage::None);
+						if (IBCWalletInterface* Wallet = IBCWalletInterface::Get(Weak->GetLocalState()))
+						{
+							Wallet->RequestOpenPlan();
+						}
+					});
+				}
+				const IBCMissionsInterface* Work = IBCMissionsInterface::Get(UI()->GetPlayWorld());
+				FBCMissionView Job;
+				if (Work && Work->GetMissionView(UI()->GetLocalState(), Job) && !Job.Id.IsNone() && !Job.bEncounter)
+				{
+					const FName JobId = Job.Id;
+					Line(TEXT("stopjob"), bSureJob ? TEXT("Press again to stop") : UI()->IsAlone() ? TEXT("Stop this job") : TEXT("Leave this job"), [this, Weak, JobId]()
+					{
+						if (!bSureJob)
+						{
+							bSureJob = true;
+							RebuildLater();
+							return;
+						}
+						Weak->ClosePage(EBCUIPage::None);
+						Weak->RunAction(TEXT("mission.quit"), JobId);
+					});
+				}
+				const IBCLawInterface* Law = IBCLawInterface::Get(UI()->GetPlayWorld());
+				const IBCCombatantInterface* Body = IBCCombatantInterface::Get(UI()->GetPerson());
+				if (Law && Body && Law->GetHeat(UI()->GetLocalState()) >= 1.f && Body->GetCondition() == EBCCondition::Able)
+				{
+					Line(TEXT("surrender"), TEXT("Put your hands up for the police"), [Weak]()
+					{
+						Weak->ClosePage(EBCUIPage::None);
+						if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Weak->GetPerson()))
+						{
+							Hands->RequestSurrender(true);
+						}
+					});
+				}
+				Line(TEXT("photo"), TEXT("Take a photograph"), [Weak]()
 				{
 					Weak->ClosePage(EBCUIPage::None);
-					if (IBCCombatantInterface* Hands = IBCCombatantInterface::Get(Weak->GetPerson()))
+					Weak->OpenPage(EBCUIPage::Photo);
+				});
+				if (bHost)
+				{
+					Line(TEXT("save"), Saved == 0 ? TEXT("Save the game now") : Saved > 0 ? TEXT("The game is saved") : TEXT("The game couldn't be saved"), [this, Weak]()
 					{
-						Hands->RequestSurrender(true);
+						UBCOnlineServiceBase* Service = Weak->GetOnline();
+						Saved = Service && Service->SaveGame() ? 1 : -1;
+						Weak->PlaySound(Saved > 0 ? TEXT("ui_stamp") : TEXT("ui_error"));
+						RebuildLater();
+					});
+				}
+				Line(TEXT("morekeys"), TEXT("More keys"), Open(EBCUIPage::MoreKeys));
+				Line(TEXT("note"), TEXT("Tell us what's wrong here"), [Weak]()
+				{
+					const TSharedPtr<FBCNotes> Notes = Weak->GetNotes();
+					// The picture is of the game, not of this page.
+					Weak->ClosePage(EBCUIPage::None);
+					if (Notes.IsValid())
+					{
+						Notes->Begin();
 					}
 				});
 			}
-			Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
-			Line(TEXT("morekeys"), TEXT("More keys"), Open(EBCUIPage::MoreKeys));
-			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
-			Line(TEXT("note"), *FString::Printf(TEXT("Tell us what's wrong here  [%s]"), *UI()->GetKeyLabel(BCInput::TellUs)), [Weak]()
-			{
-				const TSharedPtr<FBCNotes> Notes = Weak->GetNotes();
-				// The picture is of the game, not of this page.
-				Weak->ClosePage(EBCUIPage::None);
-				if (Notes.IsValid())
-				{
-					Notes->Begin();
-				}
-			});
-			List->AddSlot().Padding(0.f, 8.f, 12.f, 8.f)[ Rule() ];
-			const UBCOnlineServiceBase* Online = UI()->GetOnline();
-			const bool bHost = !Online || Online->GetState() == EBCOnlineState::Hosting || Online->GetState() == EBCOnlineState::Offline;
-			if (bHost && Online)
-			{
-				Line(TEXT("save"), Saved == 0 ? TEXT("Save the game") : Saved > 0 ? TEXT("The game is saved") : TEXT("The game couldn't be saved"), [this, Weak]()
-				{
-					UBCOnlineServiceBase* Service = Weak->GetOnline();
-					Saved = Service && Service->SaveGame() ? 1 : -1;
-					Weak->PlaySound(Saved > 0 ? TEXT("ui_stamp") : TEXT("ui_error"));
-					RebuildLater();
-				});
-			}
-			Line(TEXT("leave"), !bSure ? TEXT("Leave the game") : TEXT("Press again to leave"), [this, Weak]()
-			{
-				if (!bSure)
-				{
-					bSure = true;
-					RebuildLater();
-				}
-				else
-				{
-					Weak->LeaveGame();
-				}
-			});
 			SetFirst(TEXT("resume"));
 
 			const UWorld* Here = UI()->GetPlayWorld();
@@ -186,12 +220,15 @@ namespace
 				Facts->AddSlot().AutoHeight()[ Words(Code, EFace::Head, 34.f) ];
 			}
 			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
-			return Sheet(1020.f, 960.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
+			const TSharedRef<SScrollBox> Side = Scroll(TEXT("facts"));
+			Side->AddSlot()[ Facts ];
+			return Sheet(1020.f, 720.f, bMore ? TEXT("MORE") : bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Side, 0.52f), KeyHint(TEXT("MenuBack"), bMore ? TEXT("Back") : TEXT("Back to the game")));
 		}
 
 	private:
 		int32 Saved = 0;
 		bool bSureJob = false;
+		bool bMore = false;
 		bool bSure = false;
 	};
 
@@ -235,7 +272,6 @@ namespace
 					++Jobs;
 					const FVector Place = Marker.Position;
 					const FName Id = Marker.Id;
-					const bool bChosen = Marker.bEdge;
 					Side->AddSlot().AutoHeight()
 					[
 						Button(FName(*(TEXT("job_") + Id.ToString())),
@@ -247,9 +283,10 @@ namespace
 								+ SVerticalBox::Slot().AutoHeight()[ Words((Marker.Card.bStory ? TEXT("STORY: ") : TEXT("SIDE JOB: ")) + Marker.Card.Title, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ]
 								+ SVerticalBox::Slot().AutoHeight()[ Words(Marker.Card.Giver + TEXT(", ") + Distance(FVector::Dist2D(Place, UI()->GetHud().Place)), EFace::Text, 13.f, Ink, ETextJustify::Left, true) ]
 							],
-							[WeakMap, Weak, Place, Id, bChosen]()
+							[WeakMap, Weak, Place, Id]()
 							{
-								if (!bChosen && Weak.IsValid())
+								// The same button twice must not take the mark away again.
+								if (Weak.IsValid() && Weak->GetHud().Markers.ContainsByPredicate([Id](const FBCUIMarker& One) { return One.Id == Id && !One.bEdge; }))
 								{
 									Weak->RunAction(TEXT("journal.track"), Id);
 								}
@@ -384,7 +421,7 @@ namespace
 			Sum = Entries.Num();
 			for (const FBCUIJournalEntry& Entry : Entries)
 			{
-				Sum = HashCombine(Sum, HashCombine(GetTypeHash(Entry.Id), HashCombine(GetTypeHash(Entry.Body), static_cast<uint32>(Entry.State) * 2 + (Entry.bTracked ? 1 : 0))));
+				Sum = HashCombine(Sum, HashCombine(GetTypeHash(Entry.Id), HashCombine(GetTypeHash(Entry.Body + Entry.Card.WhyNot), static_cast<uint32>(Entry.State) * 2 + (Entry.bTracked ? 1 : 0))));
 			}
 		}
 
@@ -455,7 +492,7 @@ namespace
 				{
 					const FBCUIJobCard& Card = Open->Card;
 					const FVector Giver = FindPlace(Open->LocationId);
-					const auto Fact = [this, &Right](const TCHAR* Name, const FString& Value, const FLinearColor& Colour = Ink)
+					const auto Fact = [&Right](const TCHAR* Name, const FString& Value, const FLinearColor& Colour = Ink)
 					{
 						if (!Value.IsEmpty())
 						{
@@ -525,7 +562,7 @@ namespace
 					];
 					Right->AddSlot()[ Words(bAsked ? TEXT("Play this again? The game will save first and then reload.") : TEXT("Nothing you do in it will change your story. You only keep new medals."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 				}
-				if (Open->State == EBCUIJournalState::Active)
+				if (Open->State == EBCUIJournalState::Active && Id != TEXT("legend_look"))
 				{
 					Right->AddSlot().Padding(0.f, 8.f, 0.f, 0.f)[ Words(TEXT("You are doing this now. The yellow mark shows where it goes on. To stop it, press \"Stop this job\" in the menu."), EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
 				}

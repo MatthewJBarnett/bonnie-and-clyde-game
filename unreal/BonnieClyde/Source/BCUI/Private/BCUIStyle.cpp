@@ -2,6 +2,7 @@
 
 #include "BCLog.h"
 #include "Brushes/SlateColorBrush.h"
+#include "Brushes/SlateNoResource.h"
 #include "Engine/Texture2D.h"
 #include "Fonts/CompositeFont.h"
 #include "Fonts/FontMeasure.h"
@@ -131,6 +132,24 @@ namespace BCStyle
 		}
 		Brushes().Add(Name, New);
 		return New.IsValid() ? New.Get() : Solid();
+	}
+
+	const FScrollBoxStyle& ListStyle()
+	{
+		static const FScrollBoxStyle& Style = *new FScrollBoxStyle(FScrollBoxStyle().SetTopShadowBrush(FSlateNoResource()).SetBottomShadowBrush(FSlateNoResource())
+			.SetLeftShadowBrush(FSlateNoResource()).SetRightShadowBrush(FSlateNoResource()));
+		return Style;
+	}
+
+	const FScrollBarStyle& BarStyle()
+	{
+		static const FSlateColorBrush Groove(FLinearColor(0.10f, 0.07f, 0.04f, 0.28f));
+		static const FSlateColorBrush Thumb(FLinearColor(0.335f, 0.022f, 0.014f));
+		static const FSlateColorBrush Lit(FLinearColor(0.60f, 0.06f, 0.03f));
+		static const FScrollBarStyle& Style = *new FScrollBarStyle(FScrollBarStyle().SetVerticalBackgroundImage(Groove).SetHorizontalBackgroundImage(Groove)
+			.SetVerticalTopSlotImage(FSlateNoResource()).SetVerticalBottomSlotImage(FSlateNoResource()).SetHorizontalTopSlotImage(FSlateNoResource()).SetHorizontalBottomSlotImage(FSlateNoResource())
+			.SetNormalThumbImage(Thumb).SetHoveredThumbImage(Lit).SetDraggedThumbImage(Lit));
+		return Style;
 	}
 
 	bool HasPicture(FName Name)

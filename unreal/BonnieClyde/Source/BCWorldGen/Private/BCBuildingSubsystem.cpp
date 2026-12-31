@@ -13,6 +13,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -399,6 +400,29 @@ void UBCBuildingSubsystem::LightRooms()
 			if (Part.IsValid())
 			{
 				Part->LightFor(Where);
+			}
+		}
+	}
+	if (LookStep != 0)
+	{
+		return;
+	}
+	// Twice a second: whoever works in a shop, a bar or the bank does not stand in the dark. At home people sleep.
+	const APlayerController* Local = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = Local && Local->PlayerCameraManager ? Local->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+	{
+		if (It->GetPlayerState() || FVector::DistSquared2D(It->GetActorLocation(), Eye) > FMath::Square(9000.0))
+		{
+			continue;
+		}
+		const FBCBuildingInfo* Info = GetBuildingAt(It->GetActorLocation());
+		const TArray<TWeakObjectPtr<ABCBuildingPart>>* Lit = Info && !BCIsHome(*Info) && !Info->bDerelict ? LitParts.Find(Info->Id) : nullptr;
+		for (int32 Index = 0; Lit && Index < Lit->Num(); ++Index)
+		{
+			if (ABCBuildingPart* Part = (*Lit)[Index].Get())
+			{
+				Part->LightFor(It->GetActorLocation());
 			}
 		}
 	}
@@ -1063,7 +1087,36 @@ namespace BCRoomLight
 	/** Lux on the darkest of four walls, straight from the lamps; what walls and ceiling send back comes on top. Below this a room is dark. */
 	constexpr double LeastLux = 4.0;
 
-	/** BC.Rooms.Light [town]: a guest in every room of the houses that are loaded, one after another. Only the lamps count, as at midnight. */
+	static double DarkestWall(const ABCBuildingPart& Part, const FBCBuildingInfo& Info, const FBCBuildingRoom& Room)
+	{
+		const FVector Middle = Room.Bounds.GetCenter();
+		const FVector Half = Room.Bounds.GetExtent();
+		double Least = TNumericLimits<double>::Max();
+		for (const FVector& Side : { FVector(Half.X - 30.0, 0.0, 0.0), FVector(30.0 - Half.X, 0.0, 0.0), FVector(0.0, Half.Y - 30.0, 0.0), FVector(0.0, 30.0 - Half.Y, 0.0) })
+		{
+			const FVector Point = Info.Transform.TransformPosition(FVector(Middle.X + Side.X, Middle.Y + Side.Y, Room.Bounds.Min.Z + 150.0));
+			double Lux = 0.0;
+			for (int32 Index = 0; Index < Part.GetLamps().Num(); ++Index)
+			{
+				const UPointLightComponent* Light = Part.GetLamps()[Index].Light;
+				// By the room and not by a line of sight, because the fixture itself is in the way of a line.
+				if (!Light || !Part.IsLampBurning(Index) || !Room.Bounds.ExpandBy(10.0).IsInside(Info.Transform.InverseTransformPosition(Light->GetComponentLocation())))
+				{
+					continue;
+				}
+				const double Away = FVector::Dist(Light->GetComponentLocation(), Point);
+				const double Edge = FMath::Square(FMath::Clamp(1.0 - FMath::Pow(Away / Light->AttenuationRadius, 4.0), 0.0, 1.0));
+				Lux += Part.GetLampLumens(Index) / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
+			}
+			Least = FMath::Min(Least, Lux);
+		}
+		return Least;
+	}
+
+	/**
+	 * BC.Rooms.Light [town]: into every house that is loaded, at noon, at dusk, at midnight and at its closing time. From outside: lamps and glass agree, and an open business is lit.
+	 * Through the door: nothing goes out. Inside: every room is lit, and stays lit when the clock says that it is time to close.
+	 */
 	static void Measure(const TArray<FString>& Args, UWorld* World)
 	{
 		const UBCBuildingService* Service = World ? UBCBuildingService::Get(World) : nullptr;
@@ -1071,52 +1124,80 @@ namespace BCRoomLight
 		{
 			return;
 		}
+		int32 Houses = 0;
 		int32 Rooms = 0;
-		int32 Dark = 0;
+		int32 Bad = 0;
+		const auto Say = [&Bad](const FBCBuildingInfo& Info, float Hour, const FString& What)
+		{
+			++Bad;
+			UE_LOG(LogBC, Warning, TEXT("ROOMS NO %s at %.1f: %s"), *Info.Id.ToString(), Hour, *What);
+		};
+		const ABCGameState* State = World->GetGameState<ABCGameState>();
 		for (TActorIterator<ABCBuildingPart> It(World); It; ++It)
 		{
 			ABCBuildingPart* Part = *It;
-			const FBCBuildingInfo* Info = Part->GetLamps().Num() > 0 && !Part->BuildingId.IsNone() ? Service->FindBuilding(Part->BuildingId) : nullptr;
-			if (!Info || (Args.Num() > 0 && Info->Town != FName(*Args[0])))
+			const int32 Lamps = Part->GetLamps().Num();
+			const FBCBuildingInfo* Info = Lamps > 0 && !Part->BuildingId.IsNone() ? Service->FindBuilding(Part->BuildingId) : nullptr;
+			if (!Info || !Info->bEnterable || (Args.Num() > 0 && Info->Town != FName(*Args[0])))
 			{
 				continue;
 			}
-			for (const FBCBuildingRoom& Room : Info->Rooms)
+			++Houses;
+			const bool bHasHours = Info->OpenHour >= 0.f && Info->OpenHour != Info->CloseHour;
+			for (const float Hour : { 12.5f, 19.5f, 0.5f, bHasHours ? FMath::Fmod(Info->CloseHour - 0.05f + 24.f, 24.f) : 21.f })
 			{
-				const FVector Middle = Room.Bounds.GetCenter();
-				const FVector Half = Room.Bounds.GetExtent();
-				const double Floor = Room.Bounds.Min.Z;
-				Part->LightFor(Info->Transform.TransformPosition(FVector(Middle.X, Middle.Y, Floor + 95.0)));
-				double Least = TNumericLimits<double>::Max();
-				for (const FVector& Side : { FVector(Half.X - 30.0, 0.0, 0.0), FVector(30.0 - Half.X, 0.0, 0.0), FVector(0.0, Half.Y - 30.0, 0.0), FVector(0.0, 30.0 - Half.Y, 0.0) })
+				Part->ForgetGuests();
+				Part->ApplyHour(Hour, Info->OpenHour, Info->CloseHour, true);
+				TArray<bool> Before;
+				int32 Burning = 0;
+				for (int32 Index = 0; Index < Lamps; ++Index)
 				{
-					const FVector Point = Info->Transform.TransformPosition(FVector(Middle.X + Side.X, Middle.Y + Side.Y, Floor + 150.0));
-					double Lux = 0.0;
-					for (int32 Index = 0; Index < Part->GetLamps().Num(); ++Index)
+					Before.Add(Part->IsLampBurning(Index));
+					Burning += Before.Last() ? 1 : 0;
+				}
+				if (Part->IsGlassBurning() && Burning == 0)
+				{
+					Say(*Info, Hour, TEXT("the glass glows, and no lamp burns"));
+				}
+				const bool bOpen = bHasHours && (Info->OpenHour < Info->CloseHour ? Hour > Info->OpenHour && Hour < Info->CloseHour : Hour > Info->OpenHour || Hour < Info->CloseHour);
+				if (bOpen && !Info->bDerelict && Service->IsOpen(Info->Id) && Burning < Lamps)
+				{
+					Say(*Info, Hour, FString::Printf(TEXT("open, and only %d of %d lamps burn"), Burning, Lamps));
+				}
+				for (const FBCBuildingRoom& Room : Info->Rooms)
+				{
+					const FVector Middle = Room.Bounds.GetCenter();
+					Part->LightFor(Info->Transform.TransformPosition(FVector(Middle.X, Middle.Y, Room.Bounds.Min.Z + 95.0)));
+					// The guest comes in, and an hour later is still there.
+					for (const float Later : { Hour, FMath::Fmod(Hour + 1.f, 24.f) })
 					{
-						const FBCBuildingLamp& Lamp = Part->GetLamps()[Index];
-						const FVector From = Lamp.Light ? Lamp.Light->GetComponentLocation() : Point;
-						const double Away = FVector::Dist(From, Point);
-						// In building space, because the fixture itself is in the way of a line.
-						const FVector Local = Info->Transform.InverseTransformPosition(From);
-						if (Lamp.Light && Lamp.Light->GetVisibleFlag() && Away < Lamp.Light->AttenuationRadius && Room.Bounds.ExpandBy(10.0).IsInside(Local))
+						Part->ApplyHour(Later, Info->OpenHour, Info->CloseHour, true);
+						for (int32 Index = 0; Index < Lamps; ++Index)
 						{
-							const double Edge = FMath::Square(FMath::Clamp(1.0 - FMath::Pow(Away / Lamp.Light->AttenuationRadius, 4.0), 0.0, 1.0));
-							Lux += Part->GetLumens(Index) / (4.0 * UE_DOUBLE_PI) / FMath::Square(FMath::Max(Away, 50.0) * 0.01) * Edge;
+							if (Before[Index] && !Part->IsLampBurning(Index))
+							{
+								Say(*Info, Later, TEXT("a lamp went out when somebody was in the house"));
+								Before[Index] = false;
+							}
+						}
+						const double Lux = DarkestWall(*Part, *Info, Room);
+						if (Lux < LeastLux)
+						{
+							Say(*Info, Later, FString::Printf(TEXT("%s (%s) is dark, %.1f lux on the darkest wall, wanted %.1f"), *Room.Id.ToString(), *Room.Kind.ToString(), Lux, LeastLux));
 						}
 					}
-					Least = FMath::Min(Least, Lux);
+					++Rooms;
 				}
-				++Rooms;
-				if (Least < LeastLux)
+				if (!Part->IsGlassBurning())
 				{
-					++Dark;
-					UE_LOG(LogBC, Warning, TEXT("ROOMS NO %s %s (%s): %.1f lux on the darkest wall, wanted %.1f"), *Info->Id.ToString(), *Room.Id.ToString(), *Room.Kind.ToString(), Least, LeastLux);
+					Say(*Info, Hour, TEXT("the lamps burn, and the glass is dark"));
 				}
 			}
+			Part->ForgetGuests();
+			Part->ApplyHour(State ? State->Hour : 12.f, Info->OpenHour, Info->CloseHour, true);
 		}
-		UE_LOG(LogBC, Display, TEXT("ROOMS result: %d of %d rooms are dark"), Dark, Rooms);
+		UE_LOG(LogBC, Display, TEXT("ROOMS result: %d faults in %d houses, %d visits to a room"), Bad, Houses, Rooms);
 	}
 
-	static FAutoConsoleCommandWithWorldAndArgs Command(TEXT("BC.Rooms.Light"), TEXT("BC.Rooms.Light [town]: somebody goes into every room that is loaded; which ones stay dark? Writes ROOMS result into the log."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Measure));
+	static FAutoConsoleCommandWithWorldAndArgs Command(TEXT("BC.Rooms.Light"), TEXT("BC.Rooms.Light [town]: goes into every room that is loaded, at noon, dusk, midnight and closing time, and compares outside, door and inside. Writes ROOMS result into the log."), FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Measure));
 }

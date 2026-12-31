@@ -394,6 +394,8 @@ void UBCMindSubsystem::Settle(FBCMindBody& Body, const BCMind::FMind& Mind)
 		: Look == TEXT("drink") ? EBCAIBehavior::Sit : EBCAIBehavior::Idle;
 	Person->CommandBehavior(Behavior, nullptr);
 	Person->SetCommandSoft();
+	// Words without a movement of their own show nothing.
+	Person->ShowAct(Look);
 }
 
 void UBCMindSubsystem::StepBody(FBCMindBody& Body, const BCMind::FMind& Mind)

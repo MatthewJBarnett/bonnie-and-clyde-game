@@ -95,7 +95,7 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Picture: Gun in the hand | Rendered by aa184a9a003cd1fff with the poses of the game; first person and Bonnie not looked at | Draw it | open |
 | Picture: Ford at the curb: brown dust hides paint, lamps and plate; the whole street has the same brown car (`grapevine_car_close.jpg`) | Dry dust at 55%, mud at 90%: the paint shows | Compare three parked cars | changed |
 | Picture: The Ford inside, first person: the eye is behind the sun visor, one sees hood and ground and no street | At 56 cm over the hips instead of 69 the street, horizon and dials are there (`shots/art/close_1.jpg`); asked of aa184a9a003cd1fff, whose file it is. Cloth, dials, handles are sound | Sit in it, V | requested |
-| Picture: Sack, bundles, coins on a table | Sound in Blender: size, print and seams; the open drawer of the counter was not looked at | Rob the bank | seen in Blender |
+| Picture: Sack, bundles, coins on a table | Sound in Blender: size, print and seams; the open drawer too: coins, no notes | Rob the bank | seen in Blender |
 | Picture: Sky at noon: heavy grey undersides, one flock of clouds, the picture too dark | Lighter undersides, clear lanes, one stop brighter | 12:00, look up | changed before tonight |
 | Picture: Street at night: one lamp blinds, the rest is brown | Lamp globes weaker, night a quarter of a stop darker | 22:00, walk to the bank | changed before tonight |
 | Words: Knuckles in front of the store in Grapevine said "this is my gym" and "Watch his feet!" | He says that he runs a gym in Dallas; eight of his lines fit wherever he stands | Hold E at Knuckles, Talk, three times | changed |
@@ -239,3 +239,10 @@ Every scene shows at once who speaks and what it is about: faces lit and free, b
 | Popping: cars that nobody uses are cleared away by their own rule: 400 m and the direction of view, no walls (`IsLookedAt`, `BCVehicleSubsystem.cpp`) | Stricter than the common rule, so nothing pops; only one more rule | none | open |
 | Hands sit in the trousers when somebody sits, forearms go through the belly at the counter and when reloading (up to 7.4 cm) | Sitting 0.5 to 3.1 cm, at the counter and reloading 0 | `python3 assets-src/people/through.py --who banker --only write,reload,sit` | changed |
 | A long gun comes through the coat when drawn, and its butt out of Bonnie's shoulder | It comes up at the side, in front of the body; the butt stays before the shoulder | `docs/unreal/shots/art/guns_in_hand_2.jpg` | changed |
+| Grapevine, shops: every trade had the same stove, table, three filing cabinets, and shelves with nothing on them | Each trade has its own goods, back room and office; the shelves of tools, cloth and shoes are filled | Go into the hardware store, then the shoe store | changed |
+| Grapevine: the calaboose without a bed; two small bedrooms and an office empty; a kitchen without a stove | A cot in the cell; beds, desk and stove where there is room | Look into the cell | changed |
+| Newspaper and telephone office looked like a railway station | Desks with typewriters or telephones, a counter, one bench | Go into the Gossip | changed |
+| Weeds before open shops; bucket, chair and milk can at every home | Gone; not at every home | Walk down Main Street | changed |
+| Furniture stood up to 20 cm in walls and in other things in every town: the models are not in the middle of their own box | Put right by a measured table (`MIDDLE`); `tools/worldgen/pierce.py` measures what goes through what | Look at a cupboard beside a wall | changed |
+| Wooden steps before a porch looked like a loose ladder; measured, they do lie square before the opening and the door | Boards behind the treads | Look at the steps of the store | changed |
+| Music from nowhere | A radio on the counter of the store, the barber and the drug store | Go into the store and listen | changed |

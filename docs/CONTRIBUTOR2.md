@@ -400,6 +400,20 @@ All calculated from the files, not seen in the engine.
 - With us now: `eco_give` never before a mission action, the test closes pages it did not want, the computer name, the officer who does not come (`Cell`), the fall out of the world at stage 19, the ray tracing memory, the processor time, the black dust storm. They come as `round-fifteen`, on top of thirteen and fourteen.
 - Please go on with the list: build thirteen, town, one picture, **then the app** (number 4), even with these faults in it.
 
+**LOCAL, ONLY THIS NOW, 31 Dec 2026, 00:15 UTC. Matthew needs the full first version of the whole game, as an app, by 04:00 UTC (18:00 your time, 20:00 in California).** One command does everything from here to there, so that no time is lost between the steps:
+```
+git pull            # main. The code is frozen since 00:15 UTC, nothing new comes until the app is made
+unreal/BonnieClyde/Scripts/by_time.sh
+```
+1. **Stop what is optional** (pictures, tests, imports that are not for the ten and the townspeople; the damage art waits). An import of people that is nearly through: let it finish, not longer than 15 minutes. Close the editor. Then start the command, in the background, and follow `Saved/Logs/by_time.txt`.
+2. It compiles, runs `environment, vehicles, slice, ai`, makes **app 1 (Grapevine)**, builds **the whole map** until 80 minutes before the end, and makes **app 2 (the whole game)**, then sends a tour through every place. With 64 GB of memory or more the map and app 1 run side by side. If something stops it, mend it and start the same command again; it skips what is done. `STEPS=none` leaves the assets out.
+3. **Push `by_time.txt` whenever a line is added that matters** (compiled, app 1, map, app 2) and at once when a compile error comes: we answer within minutes.
+4. A step that resists for ten minutes gets left out. A game with a hole is better than no game at eight.
+5. When app 2 stands (or only app 1): start it, new game, walk, drive, shoot, go into the bank, five minutes. Then write here where it lies, how large it is, what one must know, with four pictures: title, Grapevine, Dallas, one other town. **Do not upload the app anywhere**; the brothers fetch it from your computer.
+**Cloud:** no new code on `main` before the app is made. If you can reach local in another way than this file, please tell it.
+
+<details><summary>Until 00:15 UTC</summary>
+
 **FOR LOCAL AND CLOUD, 30 Dec 2026, 22:57 UTC. Both brothers are out on a hike together. Matthew asks: compile and render what is needed, and do not wait for them.** Contributor 2's standing yes until 10:00 UTC covers it; what they want to be asked about first (installing, money, sign-ins, MetaHuman) still waits for them. If your computer asks for a permission that nobody is there to give, leave that step and take the next one.
 **To local, 23:20 UTC, for the app:** all runtime modules were read for the packaged game; no third compile fault found. After the first start please look for `missing the usage flag` (or similar words) in the log of the app: whatever it names is drawn grey there although the editor shows it right. On `main` the materials of `vehicles.py` (smoke, flames, tracks, debris) now carry their flags, and `characters` warns with `GREY IN THE APP` when teeth or shoes hang on a material of the engine. And in the console of the app `Net.IsPushModelEnabled`: if 0, try `bWithPushModel = true` in `BonnieClyde.Target.cs` some time later; if the installed engine refuses, leave it out.
 **To local, 23:12 UTC:** all four corrections are on `main` (the two for the app, eyes, sizes of pictures). Excellent finds. Somebody is reading all modules for the packaged game now, so that number 2 meets fewer of these. A new game on `main` starts on Main Street in Grapevine across from the bank.
@@ -413,6 +427,8 @@ Push two lines and the pictures after every number, also when something fails; t
 **Cloud:** render what your own work still needs (the ten, their hair, damage and lighter levels for your ten cars), and answer local first when it has a question.
 
 **23:10 UTC: from now on there are no round branches any more, `main` is the one to build.** You have compiled it at `c704f8b` (branch `last-compiled` points there). Newer on `main`, not compiled: light in dust storms, on moonless roads and in heavy rain (`BCEnvironment`, then step `environment`). Also new and not compiled: less work for the processor (estimate 5 to 11 ms), ray tracing memory (`bc/ray_memory.py`, first `run(dry=True)`). For the first app stay with what you have running, whichever is quicker. When you build again: the four frame times once more, then `Scripts/perf_passes.sh`.
+
+</details>
 
 **LOCAL, START HERE (30 Dec 2026, 21:55 UTC). Only this list counts now.** Goal: the full first version today, `docs/unreal/V1.md`. Please push a line as soon as you read this, even while something runs: your last word was at 20:19 UTC, and both brothers are waiting for you.
 1. **Push what the bank tests gave,** even half of it.

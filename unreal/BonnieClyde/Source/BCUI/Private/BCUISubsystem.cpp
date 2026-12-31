@@ -1864,12 +1864,12 @@ void UBCUISubsystem::OnPaper(const FBCEvent& Event)
 	if (BCTestMap::IsTownGame(GetPlayWorld()))
 	{
 		// Nobody has it for nothing: the drugstore sells it.
-		ShowHint(TEXT("paper_town"), TEXT("The morning paper is out. The drugstore on Main Street sells it. Then you can read it: press {Menu} and choose More."), 8.f, false);
+		ShowHint(TEXT("paper_town"), TEXT("The morning paper is out. The drugstore on Main Street sells it. To read it, press {Menu}, then choose More and Newspaper."), 8.f, false);
 		return;
 	}
 	const bool bLine = Stories.Num() > 0 && !Stories[0].Headline.IsEmpty();
 	ShowToast(bLine ? TEXT("In the morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
-	ShowHint(TEXT("paper"), TEXT("Press {Menu} and choose Newspaper to read it. The newspapers only print what people have told them, so some of it is wrong."), 8.f, false);
+	ShowHint(TEXT("paper"), TEXT("To read it, press {Menu}, then choose More and Newspaper. The newspapers only print what people have told them, so some of it is wrong."), 8.f, false);
 }
 
 void UBCUISubsystem::OnSpeech(const FBCEvent& Event)

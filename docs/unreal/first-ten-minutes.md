@@ -34,7 +34,7 @@ At Knuckles: "[E] Talk about a job". The page: "A job for you", "LUNCH", two sen
 | | Task | Talk | Clear? |
 |---|---|---|---|
 | 1 | Listen to Knuckles Doyle. He tells you about the bank | 35 s, 6 lines | yes. [Space] goes on |
-| 2 | Go to the yellow mark in Main Street and look at the bank from there | 8 s | **Clyde says "Leave your gun in the car. Today we only look around." Nobody can do that.** The task doesn't ask for it, and the next one says "Don't take out a gun" |
+| 2 | Go to the yellow mark in Main Street and look at the bank from there | 5 s | yes. "Leave your gun in the car" is not said any more; with a gun in the hand the next task says "Put your gun away first: [1]" |
 | 3 | Go into the bank and hold [E] at Mr. Frye to open an account | 20 s | yes |
 | 4 | Look straight at the safe behind the counter and stand still for two seconds | 12 s | yes. The second sentence now says that one has to stay in the bank |
 | 5 | Hold [E] at the guard to talk to him. He sits to the right of the front door | 12 s | yes |
@@ -77,6 +77,5 @@ In all about three and a quarter minutes of talk with the wire, whichever way on
 | 1 | `JobIcon` is used three times in `BCPagesGame.cpp`, and nothing in the source declares it: it can't compile. Somebody may be adding it just now | jobs, interface |
 | 2 | Texts say "yellow mark". Over things it is light orange; on the map every mark is dark red (`SBCMap.cpp`) | interface |
 | 3 | The special skill on the character page has no key until "More keys" is on | controls |
-| 4 | "Leave your gun in the car": a recorded line that asks for something nobody can do. Only a new recording helps | texts |
 
 **Keys:** no text on this way names a wrong key. One text in `BCPagesGame.cpp` has "Esc" written by hand; it is right as long as Esc stays Esc.

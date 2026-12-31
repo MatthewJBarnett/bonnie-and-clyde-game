@@ -21,6 +21,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCOnlineInterface.h"
@@ -471,6 +472,12 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	if (Run->bLate)
 	{
 		Out.Extra.Add(TEXT("You're late, but you can keep going."));
+	}
+	const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(BCMissionWorld::PersonOf(State));
+	if (Stage->Type == EBCStageType::Interact && !Stage->Key.IsNone() && Arms && !Arms->IsHolstered() && !Arms->GetEquipped().IsNone() && Arms->GetEquipped() != TEXT("fists") && Cast<IBCAIPerson>(Run->FindActor(Stage->Key)))
+	{
+		// Somebody is to be spoken to, and sees a gun.
+		Out.Extra.Add(TEXT("Put your gun away first: {Weapon1}"));
 	}
 	// Tasks that no prompt explains. The interface puts the keys in.
 	switch (Stage->Type)

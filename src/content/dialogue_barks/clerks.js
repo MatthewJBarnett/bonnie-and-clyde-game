@@ -125,6 +125,12 @@ The coffee's a nickel, and I'll fill your cup again for free.
 Do you want your pie warm?
 > sale place_type:cafe
 Thank you. Your food will be ready in a minute.
+> greet place_type:barber
+Every chair is taken until I close. I can't cut your hair today.
+I'm sorry. I only have customers with an appointment today.
+> greet place_type:office
+We don't sell anything here. This is only the office.
+I'm sorry, I can't help you today. We're only doing paperwork.
 > greet place_type:hotel
 Good evening. What name should I write down?
 A room's a dollar fifty. With a bath, it's two dollars.

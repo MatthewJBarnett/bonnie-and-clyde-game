@@ -998,7 +998,7 @@ void UBCInteractionSubsystem::AddDoorOptions(const FBCDoorInfo& Door, const APaw
 	if (!Actor->IsDoorLocked() || (bInside && Level < 3) || bKeptOpen)
 	{
 		const FString Label = !Door.bOutside ? FString(TEXT("Open")) : bInside ? FString(TEXT("Go outside"))
-			: FString::Printf(Place.bBoarded ? TEXT("Go into the empty %s") : TEXT("Go into the %s"), HouseWord(Place.Use));
+			: FString::Printf(TEXT("Go into the %s%s"), Place.bBoarded ? TEXT("empty ") : TEXT(""), HouseWord(Place.Use));
 		Add(Out, TEXT("open_door"), *Label).Range = Door.bOutside && !bInside ? DoorRange : 190.f;
 		return;
 	}

@@ -607,6 +607,7 @@ namespace
 
 		Stage.Objective = Reader.String(TEXT("objective"));
 		Stage.Help = Reader.String(TEXT("help"));
+		Reader.Ignore(TEXT("town"));
 		Stage.Say = ReadLines(Reader, TEXT("say"));
 		ReadFails(Reader, Stage.FailIf);
 		Stage.Spawns = ReadSpawns(Reader.Array(TEXT("spawn")), Reader.Where, Problems);
@@ -907,6 +908,7 @@ namespace
 		Def->Order = Order;
 		// Printed by the residents module when it hears that the mission is done.
 		Reader.Ignore(TEXT("news"));
+		Reader.Ignore(TEXT("town"));
 
 		if (const TSharedPtr<FJsonObject> Giver = Reader.Child(TEXT("giver")))
 		{

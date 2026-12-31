@@ -50,6 +50,55 @@ namespace
 	constexpr double GiverSleep = 15000.0;
 }
 
+namespace
+{
+	/** What is different in the small game stands in "town" of a mission and of its stages (_steps.js) and takes the place of the fields with the same names. On copies: the data belongs to everybody. */
+	TArray<TSharedPtr<FJsonValue>> InTown(const TArray<TSharedPtr<FJsonValue>>& Entries)
+	{
+		const auto Over = [](const TSharedPtr<FJsonObject>& From)
+		{
+			const TSharedPtr<FJsonObject> Copy = MakeShared<FJsonObject>(*From);
+			const TSharedPtr<FJsonObject>* Town = nullptr;
+			if (From->TryGetObjectField(TEXT("town"), Town))
+			{
+				for (const auto& Pair : (*Town)->Values)
+				{
+					Copy->Values.Add(Pair.Key, Pair.Value);
+				}
+			}
+			return Copy;
+		};
+		TArray<TSharedPtr<FJsonValue>> Result;
+		Result.Reserve(Entries.Num());
+		for (const TSharedPtr<FJsonValue>& Entry : Entries)
+		{
+			const TSharedPtr<FJsonObject>* Mission = nullptr;
+			if (!Entry.IsValid() || !Entry->TryGetObject(Mission) || !(*Mission)->HasField(TEXT("town")))
+			{
+				Result.Add(Entry);
+				continue;
+			}
+			const TSharedPtr<FJsonObject> Copy = Over(*Mission);
+			const TArray<TSharedPtr<FJsonValue>>* Stages = nullptr;
+			if ((*Mission)->TryGetArrayField(TEXT("stages"), Stages))
+			{
+				TArray<TSharedPtr<FJsonValue>> Mine;
+				for (const TSharedPtr<FJsonValue>& Stage : *Stages)
+				{
+					const TSharedPtr<FJsonObject>* Object = nullptr;
+					if (Stage.IsValid() && Stage->TryGetObject(Object))
+					{
+						Mine.Add(MakeShared<FJsonValueObject>(Over(*Object)));
+					}
+				}
+				Copy->SetArrayField(TEXT("stages"), Mine);
+			}
+			Result.Add(MakeShared<FJsonValueObject>(Copy));
+		}
+		return Result;
+	}
+}
+
 UBCMissionsComponent::UBCMissionsComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -76,7 +125,8 @@ const FBCMissionLibrary& UBCMissionsComponent::GetLibrary() const
 			static const FBCMissionLibrary Empty;
 			return Empty;
 		}
-		New->Load([Data](FName Bucket) { return Data->GetBucket(Bucket); });
+		const bool bTown = BCTestMap::IsTownGame(GetWorld());
+		New->Load([Data, bTown](FName Bucket) { return bTown && Bucket == TEXT("missions") ? InTown(Data->GetBucket(Bucket)) : Data->GetBucket(Bucket); });
 		Library = New;
 	}
 	return *Library;

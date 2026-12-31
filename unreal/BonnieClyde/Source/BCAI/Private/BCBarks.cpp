@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
+#include "Interfaces/BCBuildingInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEnvironmentInterface.h"
@@ -297,6 +298,16 @@ FBCBarkScene BCBarks::Look(const APawn* Person)
 				Best = Distance;
 				Scene.PlaceType = Pair.Value.Type;
 			}
+		}
+		// Who stands in a house talks of that house. By the nearest place on the map alone, every clerk within 45 m of the bank asked for a deposit, the butcher too.
+		const UBCBuildingService* Buildings = UBCBuildingService::Get(World);
+		if (const FBCBuildingInfo* House = Buildings ? Buildings->GetBuildingAt(Here) : nullptr)
+		{
+			static const TMap<FName, FName> Kinds = {
+				{ TEXT("general"), TEXT("store") }, { TEXT("grocery"), TEXT("store") }, { TEXT("guns"), TEXT("gunsmith") }, { TEXT("tailor"), TEXT("clothing") }, { TEXT("dry"), TEXT("clothing") },
+				{ TEXT("home"), TEXT("house") }, { TEXT("lobby"), TEXT("hotel") } };
+			const FName* Kind = Kinds.Find(House->Use);
+			Scene.PlaceType = Kind ? *Kind : House->Use;
 		}
 	}
 	if (const IBCEnvironmentInterface* Environment = IBCEnvironmentInterface::Get(World))

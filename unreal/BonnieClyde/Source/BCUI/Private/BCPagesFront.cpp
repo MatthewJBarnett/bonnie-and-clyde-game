@@ -3,6 +3,7 @@
 #include "BCComplete.h"
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCInputSubsystem.h"
 #include "BCTestMap.h"
 #include "BCUISettings.h"
 #include "BCUISubsystem.h"
@@ -212,7 +213,7 @@ namespace
 				[
 					SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left).VAlign(VAlign_Center)
 					[
-						SNew(SBox).WidthOverride(790.f * Grow).HeightOverride(960.f * Grow)
+						SNew(SBox).WidthOverride(790.f * Grow).HeightOverride(990.f * Grow)
 						[
 							SNew(SBorder).BorderImage(Brush(TEXT("sheet"))).Padding(FMargin(58.f, 46.f))
 							[
@@ -811,6 +812,10 @@ namespace
 				}
 				About->AddSlot().AutoHeight().Padding(0.f, 12.f)[ Rule() ];
 				About->AddSlot().AutoHeight()[ Words(One->Special, EFace::Bold, 14.f, Ink, ETextJustify::Left, true) ];
+				if (!UI()->HasKey(BCInput::Special))
+				{
+					About->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[ Words(TEXT("To use this skill, turn its key on in the menu, under More keys."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
+				}
 			}
 			About->AddSlot().FillHeight(1.f)[ SNullWidget::NullWidget ];
 			if (!Message.IsEmpty())

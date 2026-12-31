@@ -148,7 +148,7 @@ bool UBCEconomySubsystem::SearchTrunk(AActor* Car, APawn* By, UBCWalletComponent
 		TrunksSeen.RemoveAt(0);
 	}
 	OutMessage = FText::FromString(FString::Join(Found, TEXT(", ")) + (Full > 0 ? TEXT(". The rest doesn't fit") : TEXT("")));
-	if (!Record.bStolen)
+	if (!Record.bStolen && (Record.Owner == TEXT("civilian") || Record.Owner == TEXT("police")))
 	{
 		if (IBCLawInterface* Law = IBCLawInterface::Get(this))
 		{

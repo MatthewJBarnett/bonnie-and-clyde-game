@@ -2064,7 +2064,10 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 			FBCInteractOption& Trunk = Add(Out, TEXT("eco_trunk"), TEXT("Open the trunk"), 1.8f / FMath::Sqrt(Style(By, TEXT("robberySpeed"))), 16);
 			Trunk.Range = 280.f;
 			Trunk.Clip = TEXT("search");
-			Trunk.bCrime = true;
+			// One's own car, and one that is stolen already, may be opened by daylight.
+			FBCVehicleRecord Papers;
+			Car->WriteRecord(Papers);
+			Trunk.bCrime = !Papers.bStolen && (Papers.Owner == TEXT("civilian") || Papers.Owner == TEXT("police"));
 		}
 		if (Readout.Fuel < 0.4f && Wallet->CountItem(TEXT("jerrycan")) > 0)
 		{

@@ -594,7 +594,7 @@ void UBCWalletComponent::GetUIMarkers(const APlayerController* Player, TArray<FB
 	{
 		if (const FBCPlace* Place = Things->FindPlace(House.Place))
 		{
-			Add(House.Place, TEXT("safehouse"), Place->GetDoorLocation(), Place->Name);
+			Add(House.Place, TEXT("safehouse"), Place->GetDoorLocation(), Place->Name + TEXT(" (a safe place to sleep)"));
 		}
 	}
 	if (const FBCPlace* Target = Things->FindPlace(State->Plan.Place))

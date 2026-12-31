@@ -1,9 +1,11 @@
 // What somebody who knows nothing needs (PLAYTEST 29). For each step of a job: one sentence with what, where and how, and a second one that helps more and comes when nothing has happened for 30 seconds.
 // The key is the objective as its author wrote it, so nobody's file has to change. An entry that finds nothing is reported and lint-missions.mjs fails on it. {Interact} and the like become the player's key.
 // Not the words "any car" in an objective: ABCMissionRun::EnsureCar then brings none.
+// unsaid: lines of the author that are left out, word for word.
+// town: what is different in the small game of Grapevine only (UBCMissionsComponent::GetLibrary puts it over the rest). leaveOut: beginnings of lines that are not said there.
 // info: how long the job takes and what it pays, for the page "Jobs".
 export const STEPS={
- bk_grapevine:{info:{minutes:15,pays:'$100 to $560, when Knuckles has taken his ten percent'},steps:{
+ bk_grapevine:{unsaid:['Leave your gun in the car. Today we only look around.'],info:{minutes:15,pays:'$100 to $560, when Knuckles has taken his ten percent'},steps:{
   'Hear about the bank from Knuckles Doyle':['Listen to Knuckles Doyle. He tells you about the bank','Press {Jump} to go on when you have read a line.'],
   'Stop near the bank and look at it':['Go to the yellow mark in Main Street and look at the bank from there','The bank is the brick house across the street from the store. The mark is in the street, a little to the side of it.'],
   'Go in as a customer and open an account':['Go into the bank and hold {Interact} at Mr. Frye to open an account','The front door is in Main Street. Mr. Frye stands behind the counter. Don\'t take out a gun: today you only look around.'],
@@ -40,7 +42,10 @@ export const STEPS={
   'Mr. Frye has found out you were lying. Hold off the first police car':['Mr. Frye knows you lied. Stay alive until the clock runs out','Keep driving, or get out and hide behind something. You don\'t have to kill anybody.'],
   'Lose the law before you go back to Dallas':['Get away from the police','Leave their sight and keep going. The stars at the top of the screen go out when they stop looking for you.'],
   'Take Knuckles Doyle his ten percent':['Drive to the Trinity Boxing Gym in Dallas and give Knuckles Doyle his share','It is about a mile. Follow the red line on the map to the yellow mark.'],
-  'Split the money':['Listen to Knuckles Doyle','Press {Jump} to go on when you have read a line.']}},
+  'Split the money':['Listen to Knuckles Doyle','Press {Jump} to go on when you have read a line.']},
+  town:{title:'The Grapevine bank',leaveOut:['So look at the bank first. If you do it, bring me ten percent.'],
+   stages:B=>({'Take Knuckles Doyle his ten percent':{at:B('grapevine_store',0,6),objective:'Go to Knuckles Doyle behind the store in Grapevine and give him ten percent of the money',
+    help:'He waits where nobody sees him, a few steps from where he gave you the job. Follow the red line on the map to the yellow mark.',knuckles:B('grapevine_store',1,4)}})}},
  sm_bounty_dead_only:{info:{minutes:20}},
  sm_showbiz_hour:{info:{minutes:15}},
  sm_showbiz_box:{info:{minutes:15}}

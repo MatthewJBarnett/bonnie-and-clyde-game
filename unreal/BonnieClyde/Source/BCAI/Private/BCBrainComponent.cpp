@@ -2020,8 +2020,8 @@ void UBCBrainComponent::TickGuard(float DeltaTime)
 		else if (Role != EBCAIRole::Companion && HomeRadius <= 200.f)
 		{
 			// Now and then a step round, and still in between: a body that turns slowly all the time stands on a turntable.
-			const uint32 Slot = static_cast<uint32>(Now() / (11.f + 9.f * Nosiness));
-			TurnTo(HomeYaw + BCAI::HashRange(static_cast<uint32>(Person->GetIdentity().Seed), 300u + Slot, -24.f, 24.f), DeltaTime);
+			const uint32 Turn = static_cast<uint32>(Now() / (11.f + 9.f * Nosiness));
+			TurnTo(HomeYaw + BCAI::HashRange(static_cast<uint32>(Person->GetIdentity().Seed), 300u + Turn, -24.f, 24.f), DeltaTime);
 		}
 	}
 	if (Role == EBCAIRole::Companion)

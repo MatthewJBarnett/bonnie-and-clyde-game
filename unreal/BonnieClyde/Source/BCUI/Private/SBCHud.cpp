@@ -761,13 +761,15 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 	const float Row = 58.f;
 	const FSlateFontInfo Big = Font(EFace::Bold, 20.f);
 	const FSlateFontInfo Small = Font(EFace::Bold, 16.f);
+	// The letters on a key, see FBCPainter::Key.
+	const FSlateFontInfo Caps = Font(EFace::Bold, KeyHeight * 0.36f / GetTextScale());
 	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 4);
 	const auto WordsOf = [](const FBCUIPrompt& Prompt) { return Prompt.Text + (Prompt.bCrime ? TEXT(" (crime)") : TEXT("")); };
 	float Wide = 0.f;
 	for (int32 Index = 0; Index < Shown; ++Index)
 	{
 		const FBCUIPrompt& Prompt = Hud.Prompts[Index];
-		Wide = FMath::Max(Wide, FMath::Max(Measure(WordsOf(Prompt), Big).X, Measure(Prompt.Detail, Small).X) + (Prompt.bEnabled ? 80.f : 0.f) + (Prompt.bHold ? Measure(TEXT("Hold "), Big).X : 0.f));
+		Wide = FMath::Max(Wide, FMath::Max(Measure(WordsOf(Prompt), Big).X, Measure(Prompt.Detail, Small).X) + (Prompt.bEnabled ? Measure(Owner->GetKeyLabel(Prompt.InputAction), Caps).X + KeyHeight * 1.2f + 12.f : 0.f) + (Prompt.bHold ? Measure(TEXT("Hold "), Big).X : 0.f));
 	}
 	FVector2f At(Size.X * 0.5f + 90.f, Size.Y * 0.56f);
 	if (Hud.bPromptAt)

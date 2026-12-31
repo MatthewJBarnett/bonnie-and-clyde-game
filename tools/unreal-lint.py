@@ -200,6 +200,9 @@ for file in files:
             report(file.module, 'lesson', file.path, line_of(file.code, m.start()), 'a ? b : X->GetPawn(): wrap it in ToRawPtr')
     for m in re.finditer(r'\?\s*[\w.>()-]*->GetPawn\(\)\s*:(?!\s*nullptr)', file.code):
         report(file.module, 'lesson', file.path, line_of(file.code, m.start()), 'a ? X->GetPawn() : b: wrap it in ToRawPtr')
+    # Unreal checks the format while compiling, so it has to be one literal: next-compile-6, 31 December.
+    for m in re.finditer(r'(?:Printf|Appendf|UE_LOG)\((?:\s*\w+\s*,\s*\w+\s*,)?\s*[^";,()]*\?\s*TEXT\("', file.raw):
+        report(file.module, 'lesson', file.path, line_of(file.raw, m.start()), 'the format is chosen with a ? b : c: one literal text, and choose the values')
     if 'EPathFollowingRe' in file.code and 'Navigation/PathFollowingComponent.h' not in file.raw:
         report(file.module, 'lesson', file.path, 1, 'path-following results need Navigation/PathFollowingComponent.h')
 

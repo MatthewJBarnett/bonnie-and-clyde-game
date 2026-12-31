@@ -3524,29 +3524,29 @@
   },
   "barks": {
    "greet": [
-    "I'm Knuckles Doyle, and this is my gym. Do you want to box or to bet?",
+    "I'm Knuckles Doyle. I run the boxing gym in Dallas. Do you want to box or to bet?",
     "If you need money, I can lend you some. It's twenty percent a week."
    ],
    "warm": [
-    "You can train here whenever you like. You don't have to pay."
+    "You can train at my gym whenever you like. You don't have to pay."
    ],
    "cold": [
     "You owe me money. Until I get it, stay out of my gym."
    ],
    "morning": [
-    "Those boys run five miles every morning before they get breakfast here."
+    "My boys run five miles every morning before they get breakfast."
    ],
    "night": [
-    "I'm doing my accounts. Come back tomorrow, unless you've brought me money."
+    "It's late, and I'm tired. Come back tomorrow, unless you've brought me money."
    ],
    "work": [
-    "Keep your left hand up! Watch his feet!"
+    "I have a boy who hits hard, but he never keeps his left hand up."
    ],
    "rain": [
     "My nose hurts. I broke it six times, and it always hurts before rain."
    ],
    "heat": [
-    "Drink some water between rounds, or you'll fall over in this heat."
+    "I tell my boys to drink water in this heat, or they fall over."
    ],
    "robbed": [
     "You robbed my gym? I use that money to feed those boys!"
@@ -3558,10 +3558,10 @@
     "I've seen two men die in the ring, and that was an accident. What you did was murder."
    ],
    "wanted": [
-    "There's a drain behind the building, and it's big enough to walk in. It comes out by the river."
+    "There's a drain behind my gym, and it's big enough to walk in. It comes out by the river."
    ],
    "hint": [
-    "Don't touch the big trophy on the second shelf. I didn't win it. I keep something in it."
+    "There's a big trophy on the second shelf in my gym. Don't touch it. I didn't win it. I keep something in it."
    ],
    "done:sm_driving_04": [
     "I lost a lot of money on that car race. I don't want to talk about it, and I didn't damage anybody's car."
@@ -21360,7 +21360,7 @@
   "barks": {
    "greet": [
     "Good morning. Would you like to open an account?",
-    "This bank used to be a chicken coop, so watch the ramp and lower your head."
+    "My bank in Kilgore used to be a chicken coop. You have to lower your head at the door."
    ],
    "warm": [
     "Come in! You're my only visitor today who hasn't asked for a loan."
@@ -21372,13 +21372,13 @@
     "I open at eight. Please have your papers ready, because I'm the only clerk."
    ],
    "night": [
-    "The bank's closed. I live in the back room, so please don't knock again."
+    "The bank's closed. Please come back in the morning."
    ],
    "work": [
     "Please wait a moment. If I stop adding now, I'll have to begin this page again."
    ],
    "rain": [
-    "The roof leaks onto the ledgers. Would you help me move them?"
+    "The roof of my bank in Kilgore leaks. I hope the ledgers are still dry."
    ],
    "heat": [
     "I have to keep the windows shut to protect the money, so it's over a hundred degrees in here."
@@ -21396,7 +21396,7 @@
     "The police are outside. Tie my hands and go out the back, and I'll tell them you robbed me and drove off."
    ],
    "hint": [
-    "On Thursdays I have fourteen thousand dollars in here for the oil field wages. There's only me to guard it, and one small lock."
+    "On Thursdays I have fourteen thousand dollars in Kilgore for the oil field wages. There's only me to guard it, and one small lock."
    ],
    "done:enc_frye_lift": [
     "You drove me to my own bank and didn't rob me. Nobody believes a word of it."
@@ -21583,7 +21583,7 @@
   "barks": {
    "greet": [
     "Come in and sit down. Don't mind Judith. She's my hen, and she likes to sit on the cash register.",
-    "Which road are you taking? The river road's bad, but the police don't often use it."
+    "Are you driving to Dallas? There's only one road, and it's about a mile."
    ],
    "warm": [
     "You left something here last time. I put it behind the lamp oil, where nobody will find it."

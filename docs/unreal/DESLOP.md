@@ -51,3 +51,17 @@ Matthew, 31 December 2026, 00:24 in Hawaii: "I will need the swarm to work all n
 | Picture: A face while one talks | Not judged; the pictures we have are older than the new faces | Talk to Knuckles Doyle | open: needs a picture |
 | Picture: Sky at noon: heavy grey undersides, one flock of clouds, the picture too dark | Lighter undersides, clear lanes, one stop brighter | 12:00, look up | changed before tonight |
 | Picture: Street at night: one lamp blinds, the rest is brown | Lamp globes weaker, night a quarter of a stop darker | 22:00, walk to the bank | changed before tonight |
+| Words: Knuckles in front of the store in Grapevine said "this is my gym" and "Watch his feet!" | He says that he runs a gym in Dallas; eight of his lines fit wherever he stands | Hold E at Knuckles, Talk, three times | changed |
+| Words: Mr. Frye in the brick bank warned of the low door of a chicken coop, a roof that leaks, a room at the back | He says that this is his bank in Kilgore | Talk to him on Monday between 10 and 12 | changed |
+| Words: every clerk within 45 m of the bank, the butcher too, asked "Do you have an account with us?"; cafes never offered coffee | Who stands in a house speaks of that house | Say hello in a cafe and at the butcher's | changed |
+| Words: the marshal's greeting "I'm on duty until ten" (he goes at nine); "You can't park in front of the bank", where cars are parked | Both gone | Talk to him | changed |
+| Words: Abner Hobbs offered four roads, and the job says there is only one | "Are you driving to Dallas? There's only one road" | Talk to him in the store | changed |
+| Words: barber, telephone office and newspaper office: a sign, a clerk, and nothing one can do | The clerk says so: every chair is taken; this is only the office. They still say a general hello at times | Speak to the barber | changed |
+| Words: passers-by asked for things nobody can do (tell the time, walk with them, pick up change), waited for a bus and spoke of children who aren't there | 12 such lines gone | Walk past ten people | changed |
+| Words: people who ran from a drawn gun or a car cried "They're shooting!" and rang for a doctor | 14 lines gone that name a shooting nobody heard; what is left is true each time | Draw the gun, don't shoot | changed |
+| Words: a robbed clerk named eleven dollars, whatever was in the drawer, and "the third time since spring" | Gone, and two jokes that fit no store | Rob a store | changed |
+| Words: the partner in the car spoke of a state line, a bridge, a shorter way and an empty tank that weren't there | Six lines gone | Drive to Dallas | changed |
+| Words: Main Street had a joke on nearly every front; "He Told Me Everything", "Hinges, Squeak" don't say what is sold | Six plain signs from the kit: Waffles & Coffee, Blue Plate Lunch, Union Barber Shop, City Drug, Model Dry Goods, Pierce Hardware. Fifteen others stay | Walk down the street once | changed; the signs come with the next town step |
+| Words: the bank job: Clyde says "Leave your gun in the car", which nobody can do | Not said any more. With a gun in the hand the task says "Put your gun away first: 1" | Go to Mr. Frye with the gun out | changed |
+| Words: the hint about the newspaper led to a button that isn't there | "press Esc, then choose More and Newspaper" | Read the hint in the morning | changed |
+| Words: the page of the characters promised a skill whose key is off | It says where to turn the key on | New game, any poster | changed |

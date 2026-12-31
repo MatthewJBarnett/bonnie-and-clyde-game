@@ -366,7 +366,7 @@ namespace
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Map.ToSharedRef() ]
 					+ SHorizontalBox::Slot().AutoWidth()
 					[
-						SNew(SBox).WidthOverride(320.f)
+						SNew(SBox).WidthOverride(320.f * FMath::Max(1.f, GetTextScale()))
 						[
 							SNew(SBorder).BorderImage(Brush(TEXT("paper"))).Padding(FMargin(22.f, 20.f))[ Legend ]
 						]
@@ -1733,7 +1733,7 @@ namespace
 			{
 				Page->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
 				[
-					Words(IsSmallTalk() ? TEXT("Click an answer, or press its number. Esc or walking away says goodbye.") : TEXT("Click an answer, or press its number."), EFace::Text, 14.f, FLinearColor(0.72f, 0.68f, 0.60f), ETextJustify::Left, true)
+					Words(IsSmallTalk() ? FString::Printf(TEXT("Click an answer, or press its number. %s or walking away says goodbye."), *UBCUISubsystem::GetKeyLabel(EKeys::Escape)) : FString(TEXT("Click an answer, or press its number.")), EFace::Text, 14.f, FLinearColor(0.72f, 0.68f, 0.60f), ETextJustify::Left, true)
 				];
 			}
 			SetFirst(TEXT("answer1"));

@@ -812,7 +812,6 @@
   "event": "sale",
   "lines": [
    "Here you are, and here's your change.",
-   "I put in an extra egg for you. Please don't tell the other customers.",
    "Thank you. Would you like a bag for that?",
    "Thank you very much.",
    "Here's your change. Please count it.",
@@ -855,8 +854,7 @@
   "role": "clerk",
   "event": "rob_start",
   "lines": [
-   "Please don't shoot! I'll give you what's in the till!",
-   "Don't shout at the man in the back, please. He's deaf, so he can't hear you."
+   "Please don't shoot! I'll give you what's in the till!"
   ]
  },
  {
@@ -864,7 +862,6 @@
   "event": "plead",
   "lines": [
    "Take the money, but please leave the account book! It shows who owes me!",
-   "There's only eleven dollars in the till. That's all we've made today.",
    "I'm trying to open it! The drawer's stuck!",
    "Please don't hurt me! It's in the drawer!",
    "Take it all! I won't try to stop you!",
@@ -879,7 +876,6 @@
   "event": "robbed",
   "lines": [
    "They took everything in the till! Call the police!",
-   "That's the third time we've been robbed since spring.",
    "Why did you have to rob us? We're poor too.",
    "I'll have to pay for this out of my own wages.",
    "We'll have to close the store if this happens again.",
@@ -1001,6 +997,30 @@
   },
   "lines": [
    "Thank you. Your food will be ready in a minute."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.barber",
+  "base": "greet",
+  "when": {
+   "place_type": "barber"
+  },
+  "lines": [
+   "Every chair is taken until I close. I can't cut your hair today.",
+   "I'm sorry. I only have customers with an appointment today."
+  ]
+ },
+ {
+  "role": "clerk",
+  "event": "greet.office",
+  "base": "greet",
+  "when": {
+   "place_type": "office"
+  },
+  "lines": [
+   "We don't sell anything here. This is only the office.",
+   "I'm sorry, I can't help you today. We're only doing paperwork."
   ]
  },
  {
@@ -2230,9 +2250,7 @@
    "Don't leave your car unlocked. We've had three stolen this month.",
    "Do you live here, or are you visiting?",
    "Please keep moving. Don't block the sidewalk.",
-   "Hello. I'm on duty until ten tonight.",
    "We've had some trouble with thieves, so watch your wallet.",
-   "You can't park in front of the bank anymore. It's a new rule.",
    "Can I help you with something?",
    "Where are you folks staying?"
   ]
@@ -2805,17 +2823,13 @@
   "lines": [
    "Second gear's getting stiff. I'll look at it when we stop.",
    "She'll do eighty on a straight road, but I have to slow down for corners.",
-   "I'll keep driving until we've crossed the state line.",
    "Read me the road signs. I'm watching for police.",
    "Hold on.",
    "The road's bad here.",
    "Nobody's behind us.",
-   "We need gas soon.",
    "This is a good road.",
    "Roll your window up.",
    "Are you warm enough?",
-   "I know a shorter way.",
-   "That bridge is narrow. I'll slow down.",
    "Listen to that engine. It runs well today."
   ]
  },
@@ -2948,7 +2962,6 @@
   "role": "clyde",
   "event": "escaped",
   "lines": [
-   "They stopped following us at the bridge. We're safe for now.",
    "I can't hear any cars behind us. We lost them.",
    "I think we lost them.",
    "That was close.",
@@ -3126,8 +3139,7 @@
    "Give me the map.",
    "The wind's in my hair.",
    "Sing something, honey.",
-   "I can't read the map when you drive like this.",
-   "There was a sign back there. Did you read it?"
+   "I can't read the map when you drive like this."
   ]
  },
  {
@@ -6056,13 +6068,10 @@
    "Hello. I haven't seen you in town before.",
    "Hello there. Are you staying in town or passing through?",
    "Hello. Are you looking for somebody?",
-   "Excuse me, do you know what time it is?",
    "Hello. Nice to see a new face here.",
-   "Do you need directions? I've lived here all my life.",
    "Hello. The cafe has good pie, if you're hungry.",
    "Hello. How are you today?",
    "If you're looking for work, there isn't any here. I've asked everywhere.",
-   "Hello. You can sit down here, if you like. I don't mind company.",
    "I'm sorry, I thought you were somebody I know.",
    "Have you come far?",
    "Hello. Can I help you?",
@@ -6098,15 +6107,12 @@
    "Good evening. Can you smell bread? The baker starts work at night.",
    "I only came out to mail a letter.",
    "Good evening. Did you enjoy your day?",
-   "I'm waiting for the last bus.",
-   "Good evening. Can I walk with you? I don't like going alone.",
    "My brother works at night. I just took him his supper.",
    "It's so quiet at this hour.",
    "Good evening. Be careful. There aren't many lamps on this street.",
    "I had supper with my sister, and we talked too long.",
    "Good evening. I hope you have somewhere to sleep.",
    "I can't stay out. I have to get up at five.",
-   "Good evening. Is there still music at the dance hall?",
    "Evening.",
    "Nice evening.",
    "Good night, now.",
@@ -6151,7 +6157,6 @@
    "I don't want to talk to people like you.",
    "I have nothing to say to you.",
    "Please leave me alone.",
-   "I'd like you to go. You're frightening my children.",
    "You're not welcome here.",
    "Don't come any closer, or I'll shout for the police.",
    "I don't trust you, and I don't want you near my house.",
@@ -6520,7 +6525,6 @@
    "All right! I'm not moving! Please don't shoot!",
    "Put the gun down. Nobody here wants to hurt you.",
    "Look out! That person has a gun!",
-   "Please put that away. There are children here.",
    "I don't have any money! Please don't shoot!",
    "What do you want? I'll do what you say!",
    "Oh, Lord! Is that thing loaded?",
@@ -6534,23 +6538,17 @@
   "role": "civilian",
   "event": "flee",
   "lines": [
-   "They've got guns! Run!",
    "Leave the groceries, and run!",
    "Run! Get inside!",
-   "Somebody's shooting! Get away from here!",
    "Where are the children? Get the children inside!",
    "Don't stop! Keep running!",
-   "Get away from the windows!",
    "Come with me! In here, quickly!",
-   "Help! They're shooting at people!",
    "Get behind that wall! Stay down!",
    "I'm getting out of here!",
-   "Everybody off the street! They're shooting!",
    "Mother! Where are you? Mother!",
    "Call the police, somebody!",
    "Run!",
    "Get inside! Now!",
-   "They're shooting!",
    "This way! Hurry!"
   ]
  },
@@ -6576,17 +6574,13 @@
   "role": "civilian",
   "event": "gawk",
   "lines": [
-   "That wasn't thunder. Those were gunshots.",
    "Somebody should call the police.",
    "What's happening over there? Is somebody hurt?",
    "Did you hear that? It came from over there.",
-   "Everybody's running. What's going on?",
    "Is that a fire, or an accident?",
    "Come back here! It could be dangerous!",
    "Can you see anything from there?",
-   "I thought it was a car backfiring.",
    "Look at all those people! Something's happened.",
-   "Did somebody get shot?",
    "Stay with me. Don't go near it."
   ]
  },
@@ -6599,9 +6593,7 @@
    "Where's the nearest telephone? Quickly!",
    "I'm going to call the police!",
    "Stay here! I'll find a telephone!",
-   "Can I use your telephone? There's been a shooting!",
-   "Somebody get the police! I'll try the telephone in the drugstore!",
-   "I need a telephone! People are getting hurt!"
+   "Somebody get the police! I'll try the telephone in the drugstore!"
   ]
  },
  {
@@ -6611,9 +6603,7 @@
    "Yes, they have guns! Please send somebody quickly!",
    "Is that the police? They're still here! Hurry!",
    "I don't know who they are! They have guns, and they're in the street!",
-   "There's been shooting on our street! Send a doctor too!",
    "Please hurry! I can still see them from the window!",
-   "No, I can't wait! People are being hurt!",
    "Police? I'm calling from the main street. There are people with guns here!",
    "How long will it take you? We need help now!"
   ]
@@ -6710,8 +6700,7 @@
    "There's no need to make so much noise!",
    "Can't you wait for one minute?",
    "I'm getting out of your way!",
-   "What do you want? There's room to go past!",
-   "My baby was asleep! Now she's crying!"
+   "What do you want? There's room to go past!"
   ]
  },
  {
@@ -6724,9 +6713,7 @@
    "Slow down! There are people walking here!",
    "You could have killed me!",
    "Are you trying to hit me?",
-   "Get off the sidewalk!",
    "Look at the road when you drive!",
-   "Stop! There's a child here!",
    "You nearly broke my leg!",
    "Who taught you to drive?",
    "Use your brakes!",
@@ -6747,7 +6734,6 @@
    "Watch your step, please.",
    "Ouch! That was my foot!",
    "You could say you're sorry.",
-   "I dropped my change! Help me pick it up, please.",
    "Why are you in such a hurry?",
    "Stop pushing, please.",
    "Hey!",
@@ -7036,9 +7022,7 @@
    "I'm all right. I just need to sit down.",
    "Has anybody seen my hat? I dropped it when I ran.",
    "I want to go home now.",
-   "That was the worst day of my life.",
    "Are the police here yet?",
-   "Can you help me up, please?",
    "I thought we were all going to die."
   ]
  },
@@ -7179,8 +7163,7 @@
   "lines": [
    "I just finished my shift. I'm going home to sleep.",
    "They've cut our hours again, so I'm only working three days a week.",
-   "Don't shake my hand. It's covered in grease.",
-   "I'm on my lunch break. I have ten minutes left."
+   "Don't shake my hand. It's covered in grease."
   ]
  },
  {
@@ -7374,10 +7357,8 @@
    "Hello. My knees hurt today, so I walk slowly.",
    "I've lived in this county for sixty years.",
    "I don't see very well now. Do I know you?",
-   "Hello. I'm too old to stand in line, but here I am.",
    "My grandchildren are coming on Sunday.",
-   "I remember when there were no cars here at all.",
-   "Would you help me across the street, please?"
+   "I remember when there were no cars here at all."
   ]
  },
  {

@@ -150,7 +150,12 @@ const withTwo=m=>{const t=(TWO??=twoOf({F,I,B}))[m.id];if(!t)return;const put=(s
  for(const [start,...jobs] of t.tasks||[])put(start,n=>{m.stages[n].friends=jobs});
  for(const [start,flag,line,prompt,options] of t.then||[])put(start,n=>m.stages.splice(n,0,jump(flag+'_yes',flag),jump(flag+'_end'),label(flag+'_yes'),talk(line),pick(prompt,options.map(([text,effects],i)=>[flag+'_'+i,text,'',undefined,effects])),label(flag+'_end')))};
 // Clearer objectives and a second sentence for somebody who is stuck (_steps.js). Last of all: everything else finds its stage by the author's own words.
-const stepped=m=>{const t=STEPS[m.id];if(!t)return;if(t.info)m.info=t.info;for(const [was,[now,help]] of Object.entries(t.steps||{})){const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);for(const s of hit){s.objective=now;s.help=help}}};
+const stepped=m=>{const t=STEPS[m.id];if(!t)return;if(t.info)m.info=t.info;
+ if(t.town){const {title,leaveOut=[],stages}=t.town;m.town={title};for(const start of leaveOut){const s=m.stages.find(s=>s.lines?.some(l=>l[1].startsWith(start)));if(!s)lost(`steps: nobody says "${start}" in ${m.id}`);else s.town={...s.town,lines:s.lines.filter(l=>!l[1].startsWith(start))}}
+  for(const [was,{knuckles,...x}] of Object.entries(stages?.(B)||{})){const s=m.stages.find(s=>s.objective===was);if(!s)lost(`steps: "${was}" is no objective of ${m.id}`);else s.town={...s.town,...x,...(knuckles?{spawn:s.spawn.map(q=>q.key==='knuckles'?{...q,at:knuckles}:q)}:{})}}}
+ for(const [was,[now,help]] of Object.entries(t.steps||{})){const hit=m.stages.filter(s=>s.objective===was);if(!hit.length)lost(`steps: "${was}" is no objective of ${m.id}`);for(const s of hit){s.objective=now;s.help=help}}
+ // Spoken lines that ask for something nobody can do. The recording stays, nobody says it.
+ for(const text of t.unsaid||[]){let n=0;for(const s of m.stages)for(const k of['say','lines'])if(s[k])s[k]=s[k].filter(l=>l[1]!==text||!++n);if(!n)lost(`steps: nobody says "${text}" in ${m.id}`)}};
 export const withCrew=(list,table)=>{for(const m of list){withTwo(m);onGround(m);if(ALIKE[m.id])m.alike=ALIKE[m.id];if(TURN[m.id])m.turn=TURN[m.id];const t=table[m.id];if(!t)continue;if(t.cast)m.requires={...m.requires,cast:t.cast};if(t.limp)m.setup={...m.setup,limp:['bonnie']};
  if(t.text){const all=[m.blurb,m.epilogue,m.news?.headline,m.news?.body,...m.stages.flatMap(s=>[s.objective,s.prompt,s.failMessage,s.title,s.text,...(s.options||[]).map(o=>o.text)])].filter(Boolean),out={};
   for(const [k,v] of Object.entries(t.text)){const f=[...new Set(all.filter(x=>x.startsWith(k)))];if(f.length!==1)bad(`crew text "${k}" matches ${f.length} texts in ${m.id}`);else out[f[0]]=v}m.crew={text:out}}}

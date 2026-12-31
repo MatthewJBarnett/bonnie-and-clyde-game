@@ -163,7 +163,7 @@ def finish(B, main, *more, turn=True, mode='top'):
         if n0 and not main.get('noarm'):
             from scipy.sparse.linalg import factorized
             X0 = X[:n0]; t_, a_, r_, La = arm(B, X0); along = t_ * La; ax = np.abs(X0[:, 0]); W0 = W00[:n0]; V = np.array(J.W)[:n0]
-            sleeve_ = (along > SLV * k) & (r_ < .17 * k) & (ax > j[0]); free = (X0[:, 2] < j[2] + .012 * k) & (X0[:, 2] > j[2] - .27 * k) & (ax > .115 * k) & ~sleeve_ & (ax < j[0] + .26 * k); V[sleeve_] = W0[sleeve_]
+            dz_ = nrm(B.pl['lower_arm_l'] - j)[2]; below_ = ss(.0, .8, (j[2] + dz_ * np.clip(along, 0, None) - X0[:, 2]) / np.maximum(r_, .01)); b_ = np.unique(bound(J.F[(J.F < n0).all(1)], 0)); b_ = b_[ax[b_] > j[0]]; end_ = np.percentile(along[b_], 20) if len(b_) else 1.; from_ = np.minimum(SLV * k + .065 * k * below_, end_ - .038 * k); sleeve_ = (along > from_) & (r_ < .17 * k) & (ax > j[0]); free = (X0[:, 2] < j[2] + .012 * k) & (X0[:, 2] > j[2] - .27 * k) & (ax > .115 * k) & ~sleeve_ & (ax < j[0] + .26 * k); V[sleeve_] = W0[sleeve_]
             fa = J.F[(J.F < n0).all(1)]; e = adj(fa, n0); ln = np.maximum(np.linalg.norm(X0[e[:, 0]] - X0[e[:, 1]], axis=1), .003); C_ = sp.coo_matrix((np.r_[1 / ln, 1 / ln], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n0, n0)).tocsr(); K_ = sp.diags(np.asarray(C_.sum(1)).ravel() + 1e-6) - C_; f_ = np.where(free)[0]; o_ = np.where(~free)[0]
             solve = factorized(K_[f_][:, f_].tocsc()); rhs = -(K_[f_][:, o_] @ V[o_]); cols = np.where(np.abs(rhs).sum(0) > 0)[0]; N_ = np.zeros((len(f_), V.shape[1]))
             for c_ in cols: N_[:, c_] = solve(rhs[:, c_]) # as even as the cloth allows between sleeve, shoulder and waist

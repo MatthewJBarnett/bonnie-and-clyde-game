@@ -86,7 +86,7 @@ def outfit(D, size=1024, ao=True):
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))
-    tops = [dict(long=.80, elbow=.32, rolled=.30, short=.10, puff=.08).get(o[0][1].get('sleeve', 'long' if o[6] != 'dress' else 'short'), .20) if o[6] != 'jacket' else .80 for o in out if o[6] in ('shirt', 'dress') or o[6] == 'jacket' and o[0][1].get('kind') != 'waistcoat']
+    tops = [dict(long=.80, elbow=.32, rolled=.30, short=.14, puff=.10).get(o[0][1].get('sleeve', 'long' if o[6] != 'dress' else 'short'), .20) if o[6] != 'jacket' else .80 for o in out if o[6] in ('shirt', 'dress') or o[6] == 'jacket' and o[0][1].get('kind') != 'waistcoat']
     if tops: # no shoulder and no armpit under a sleeve: they would come through when the arm goes up
         B_ = ref('female' if D['build'].get('sex') == 'female' else 'male'); ta, _, ra, _ = arm(B_, B_.p.co); kk = p.height / 1.75; j_ = p.bones['upper_arm_l'][1]; f_ = S.F; keepb &= ~(((ta[f_].max(1) < max(tops)) | (ra[f_].min(1) > .072 * B_.k)) & (np.abs(p.co[f_][:, :, 0]).min(1) > .115 * kk) & (p.co[f_][:, :, 2].min(1) > j_[2] - .34 * kk) & (p.co[f_][:, :, 2].max(1) < j_[2] + .075 * kk))
     skirts = [o[2][:, 2].min() for o in out if o[6] in ('dress', 'skirt')]

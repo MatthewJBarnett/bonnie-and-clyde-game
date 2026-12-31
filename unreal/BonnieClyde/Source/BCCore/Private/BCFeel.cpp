@@ -11,5 +11,6 @@ namespace BCFeel
 	TAutoConsoleVariable<float> Steer(TEXT("bc.Feel.Steer"), 1.f, TEXT("How fast the wheel turns with keys and stick."));
 	TAutoConsoleVariable<float> Grip(TEXT("bc.Feel.Grip"), 1.f, TEXT("Grip of all tyres."));
 	TAutoConsoleVariable<float> Brake(TEXT("bc.Feel.Brake"), 1.f, TEXT("Strength of all brakes."));
+	TAutoConsoleVariable<float> CarHold(TEXT("bc.Feel.CarHold"), 1.f, TEXT("How firmly the tail of a car holds the road. 0: it comes round in a fast bend, 2: it never does."));
 	TAutoConsoleVariable<float> CarCamera(TEXT("bc.Feel.CarCamera"), 1.f, TEXT("How quickly the camera swings round behind the car."));
 }

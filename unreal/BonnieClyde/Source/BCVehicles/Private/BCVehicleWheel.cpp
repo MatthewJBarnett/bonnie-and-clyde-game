@@ -9,7 +9,8 @@ namespace
 		Wheel.bABSEnabled = false;
 		Wheel.bTractionControlEnabled = false;
 		Wheel.FrictionForceMultiplier = 1.f;
-		Wheel.SideSlipModifier = 0.85f;
+		// What is left sideways once a tyre slides. At 0.85 a key held too long made the car run wider than a key held right.
+		Wheel.SideSlipModifier = 0.93f;
 		Wheel.WheelLoadRatio = 0.7f;
 		Wheel.bAffectedByBrake = true;
 	}

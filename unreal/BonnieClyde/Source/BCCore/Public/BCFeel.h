@@ -16,6 +16,7 @@ namespace BCFeel
 	extern BCCORE_API TAutoConsoleVariable<float> Steer;
 	extern BCCORE_API TAutoConsoleVariable<float> Grip;
 	extern BCCORE_API TAutoConsoleVariable<float> Brake;
+	extern BCCORE_API TAutoConsoleVariable<float> CarHold;
 	extern BCCORE_API TAutoConsoleVariable<float> CarCamera;
 
 	inline float Get(const TAutoConsoleVariable<float>& Value) { return FMath::Clamp(Value.GetValueOnAnyThread(), 0.f, 5.f); }

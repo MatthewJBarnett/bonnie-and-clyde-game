@@ -52,6 +52,50 @@ def use_of(b):
     return {'mercantile': 'general', 'shop': 'general'}.get(use, use)
 
 
+# Lies flat in the street and has no body: models of the kit and of nature, and MARKS, which are painted onto the ground (decals of SourceArt/materials).
+FLAT = {'litter_leaves_sparse', 'straw_scatter', 'horse_dung', 'horse_dung_old', 'street_drain', 'stones_gravel'}
+# Name: the surface, and how far it reaches along the street and across it, in metres.
+MARKS = {'mark_oil': ('decal_stain_oil', 1.5, 1.1), 'mark_damp': ('decal_stain_water', 3.4, 1.3), 'mark_spill': ('decal_stain_spill', 1.0, 0.9), 'mark_tracks': ('decal_tyre_dirt', 3.6, 1.9)}
+
+
+def gutters(streets):
+    """What a street that is used looks like: oil where cars stand, dung where horses go, damp and stones along the kerb, drains and dragged soil where it is paved.
+    Every street rolls its own dice, so nothing else moves when this changes."""
+    out = []
+    for e in streets:
+        if e['kind'] == 'alley' or not e['walk']:
+            continue
+        rnd = lots_.seeded('used', e['id'])
+        horses, paved = e['town'] in HORSES, e['town'] in ('dallas', 'joplin')
+        busy = 1.0 if e['main'] else 0.45
+
+        def lay(name, x, y, z, dx, dy, side, off, turn=0.0, s=1.0):
+            along = math.degrees(math.atan2(dy, dx)) + (180.0 if side < 0 else 0.0)
+            out.append(dict(n=name, x=x - dy * side * off, y=y + dx * side * off, z=z, yaw=(along + turn) % 360, town=e['town'], size=s))
+        for x, y, z, dx, dy in walk(e['pts'], 5.5, 4.0):
+            for side in (-1, 1):
+                # A car stands with its engine a metre and a half from the kerb.
+                if rnd.random() < 0.42 * busy:
+                    lay('mark_oil', x, y, z, dx, dy, side, e['half'] - rnd.uniform(0.9, 1.7), rnd.uniform(-40, 40) + rnd.choice((0, 180)), rnd.uniform(0.55, 1.2))
+                if horses and rnd.random() < 0.17 * busy:
+                    lay('horse_dung' if rnd.random() < 0.35 else 'horse_dung_old', x, y, z - 0.03, dx, dy, side, rnd.uniform(0.5, e['half'] - 0.7), rnd.uniform(0, 360))
+        for x, y, z, dx, dy in walk(e['pts'], 13.0, 6.0):
+            side = rnd.choice((-1, 1))
+            if rnd.random() < 0.5:
+                lay('mark_damp', x, y, z, dx, dy, side, e['half'] - 0.45, rnd.uniform(-6, 6), rnd.uniform(0.6, 1.25))
+            if not paved and rnd.random() < 0.4:
+                lay('stones_gravel', x, y, z - 0.06, dx, dy, -side, e['half'] - 0.35, rnd.uniform(0, 360))
+            if paved and rnd.random() < 0.3 * busy:
+                lay('mark_spill', x, y, z, dx, dy, -side, rnd.uniform(0.6, e['half'] - 0.8), rnd.uniform(0, 360), rnd.uniform(0.6, 1.3))
+            if paved and not e['main'] and rnd.random() < 0.35:
+                lay('mark_tracks', x, y, z, dx, dy, side, e['half'] * 0.45, rnd.uniform(-8, 8))
+        if paved:
+            for x, y, z, dx, dy in walk(e['pts'], 45.0, 9.0):
+                for side in (-1, 1):
+                    lay('street_drain', x, y, z - 0.055, dx, dy, side, e['half'] - 0.32)
+    return out
+
+
 def at_curb(e, x, y, inwards):
     """The place on the walk of street e nearest to a house front, `inwards` metres from the kerb: x, y, z, yaw towards the street."""
     best = None
@@ -280,6 +324,7 @@ def dress(data):
             if rnd.random() < 0.45:
                 side, off = rnd.choice([-1, 1]), e['half'] - rnd.uniform(0.1, 0.7)
                 props.append(dict(n='straw_scatter' if e['town'] in HORSES and rnd.random() < 0.6 else 'litter_leaves_sparse', x=x - dy * side * off, y=y + dx * side * off, z=z - 0.07, yaw=rnd.uniform(0, 360), town=e['town']))
+    props += gutters(streets)
     # Street furniture that is there already goes first.
     there = [(q['x'], q['y']) for q in props if q['town'] in DRESSED]
     props += [p for p in lived_in(data, by_door) if not any(math.hypot(p['x'] - x, p['y'] - y) < 0.75 for x, y in there)]

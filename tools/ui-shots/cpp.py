@@ -288,6 +288,8 @@ class Parser:
                 array = True
             if self.eat('='):
                 value = self.braced() if self.at('{') else self.expression()
+                if array and value[0] == 'list':
+                    value = ('rows', value[1])
             elif self.at('{'):
                 value = ('make', words, self.braced()[1])
             elif self.at('('):
@@ -532,6 +534,11 @@ class Program:
                     else:
                         self.late.setdefault(path[-2], {}).setdefault(path[-1], []).append((args, body)) if hasattr(self, 'late') else None
                 else:
+                    # A constant made with brackets looks like a function without a body.
+                    try:
+                        self.run(Parser(p.t[start:p.i + 1]).init_declaration(), self.globals, None)
+                    except Exception:
+                        pass
                     p.eat(';')
             elif p.at('='):
                 p.i = start
@@ -571,6 +578,10 @@ class Program:
                         c.args[n] = q.arguments(')')
                     else:
                         q.next()
+                continue
+            if p.at('using') or p.at('typedef') or p.at('friend') or p.at('enum'):
+                while not p.eat(';'):
+                    p.next()
                 continue
             if p.at('GENERATED_BODY') or p.at('UPROPERTY') or p.at('UFUNCTION'):
                 p.next()
@@ -743,6 +754,8 @@ class Program:
         if found is not self.world.nothing:
             return found
         full = '::'.join(path)
+        if len(path) > 1 and name in self.globals.names:
+            return self.globals.names[name]
         if len(path) > 1 and isinstance(this, Obj) and path[0] in self.classes:
             m, c = self.classes[path[0]].methods.get(name), None
             if m:
@@ -798,6 +811,8 @@ class Program:
             return w.array([])
         if k == 'list':
             return w.make(wanted or [], [self.value(x, env, this) for x in e[1]], self)
+        if k == 'rows':
+            return w.array([self.value(x, env, this, wanted) for x in e[1]])
         if k == 'make':
             return w.make(e[1], [self.value(x, env, this, e[1][1:]) for x in e[2]], self)
         if k == 'cast':

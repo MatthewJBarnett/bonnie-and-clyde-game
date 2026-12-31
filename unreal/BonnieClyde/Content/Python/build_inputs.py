@@ -113,7 +113,9 @@ def marks(project, folders):
     out = []
     for mark in sorted(glob.glob(os.path.join(project, 'SourceArt', '.fetched-*'))):
         name = os.path.basename(mark)[len('.fetched-'):]
-        if set(BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))) & set(folders):
+        touches = BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))
+        # A branch whose folders are not known here, such as next-plymouth, may have changed anything.
+        if set(touches) & set(folders) or not any(os.path.isdir(os.path.join(project, 'SourceArt', d)) for d in touches):
             out.append(mark)
     return out
 

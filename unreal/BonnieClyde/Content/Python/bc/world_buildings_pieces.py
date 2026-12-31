@@ -1649,7 +1649,10 @@ def outdoors(props, wires, cat, seed):
         if (plant or p['n'] in compile_.UNDER) and p['n'] not in cat.rows:
             # A box is no weed, and a plate of boards no mud.
             continue
-        if p['n'] in ('litter_leaves_sparse', 'straw_scatter'):
+        if p['n'] in town_.MARKS:
+            # Painted onto the ground: Builder.marks() in world_buildings.py.
+            continue
+        if p['n'] in town_.FLAT:
             if p['n'] in cat.rows:
                 o.rows.append(dict(m='art:' + p['n'], x=p['x'], y=p['y'], z=p['z'], yaw=p['yaw'], pitch=0.0, roll=0.0, s=(1, 1, 1), c=None, layer='yard', g=None, shadow=False))
             continue

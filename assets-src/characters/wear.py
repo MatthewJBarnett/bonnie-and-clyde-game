@@ -72,7 +72,9 @@ def outfit(D, size=1024, ao=True):
         X = dress(G, B, p, (blt if fn != 'shoes' else bt, bN), opt.get('gap', .003 if fn != 'shoes' else -.05), under if fn != 'shoes' else (), .20 if kw.get('kind') in ('coat', 'lab', 'tails') or fn == 'apron' else .06, cap=.036 if fn == 'jacket' else .022)
         if fn == 'shirt' and any(w_[0] == 'jacket' and w_[1].get('kind') != 'waistcoat' for w_ in wr): # under a jacket a shirt lies flat, or it blows up the sleeves
             fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); sd = ((X - c) * n).sum(1); on_ = ss(.13, .19, np.abs(X[:, 0]) / (p.height / 1.75)) * ss(p.bones['hand_l'][1][2] - 1, p.bones['hand_l'][1][2] - .9, X[:, 2]); hd_ = ss(.93, .86, arm(B, G.P)[0]); X = X + n * (np.minimum(.0035 - sd, 0) * on_ * hd_)[:, None]
-        if fn in ('apron', 'suspenders', 'gunbelt') and under: X = hug(X, (bt, bN), under)
+        if fn in ('apron', 'suspenders', 'gunbelt') and under: 
+            X0_ = X; X = hug(X0_, (bt, bN), under)
+            if fn == 'apron' and any(w_[6] == 'dress' for w_ in worn): kk_ = p.height / 1.75; hz_ = p.bones['upper_leg_l'][1][2]; w_ = ss(hz_ + .05 * kk_, hz_ - .06 * kk_, X[:, 2]) * ss(.235, .185, np.abs(X[:, 0]) / kk_) * (X[:, 1] < p.bones['upper_leg_l'][1][1]); X = mix(X, hug(X0_, (bt, bN), under, gap=.013, far=.17, most=.17), w_[:, None]) # an apron lies on the skirt, it does not stand before it
         if opt.get('tuck'): zt = p.bones['spine'][1][2] + (B.waist - B.pl['spine'][2]) + .02; fi, w, c, d = bt.near(X, .2); n = nrm((bN[bt.T[fi]] * w[..., None]).sum(1)); k = ss(zt + .03, zt - .01, X[:, 2]) * (np.abs(X[:, 0]) < .26); X = mix(X, c + n * .003, k[:, None])
         sho = [w[2] for w in worn if w[6] == 'shoes']
         if fn in ('trousers', 'overalls') and sho and not opt.get('boots'): X = rest_on(X, G, sho[0])
@@ -87,7 +89,7 @@ def outfit(D, size=1024, ao=True):
             j_ = p.bones['upper_arm_l'][1]; kk = p.height / 1.75; c_ = X[G.F].mean(1); t_, _, r_, La_ = arm(ref(G.sex), G.P); tt = t_[G.F].mean(1); xx = np.abs(c_[:, 0]); keep = keep & ~((xx > .118 * kk) & (c_[:, 2] > j_[2] - .30 * kk) & (tt < .80) & (c_[:, 2] < j_[2] + .20 * kk))
         if fn in ('overalls', 'suspenders') and coat_: c_ = X[G.F].mean(1); keep = keep & ~((c_[:, 2] > j_[2] - .36 * kk) & (np.abs(c_[:, 0]) > .055 * kk))
         if fn in ('trousers', 'overalls') and coat_: # what lies well under the tails of a coat would come through them in a wide stance; the gap in front stays filled
-            hem_ = max(w[4][: w[1].get('nmain', 0) or len(w[4])][:, 2].min() for w in worn[k + 1:] if w[6] == 'jacket' and w[0][1].get('kind') != 'waistcoat'); c_ = X[G.F].mean(1); keep = keep & ~((c_[:, 2] > hem_ + .055 * kk) & (np.abs(c_[:, 0]) > .080 * kk) & (c_[:, 2] < p.bones['spine'][1][2] - .02))
+            hem_ = max(w[4][: w[1].get('nmain', 0) or len(w[4])][:, 2].min() for w in worn[k + 1:] if w[6] == 'jacket' and w[0][1].get('kind') != 'waistcoat'); c_ = X[G.F].mean(1); keep = keep & ~((c_[:, 2] > hem_ + (.055 if hem_ > p.bones['lower_leg_l'][1][2] else .085) * kk) & (np.abs(c_[:, 0]) > (.080 if hem_ > p.bones['lower_leg_l'][1][2] else -1) * kk) & (c_[:, 2] < p.bones['spine'][1][2] - .02))
         out.append((g, G, X, N, keep, opt, fn))
     S = flesh(); hid = _hidden(p.co, bN, [w[2] for w in worn], .10, -.022); top_ = max([o[1].get('top', 0) for o in out if o[6] == 'shoes'] + [0]); keepb = _keep(S.F, hid, len(p.co), 1)
     if top_: keepb &= ~(np.isin(S.isl, (5, 8)) & (p.co[S.F][:, :, 2].mean(1) < top_ + .012)); keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < top_ - .03))
@@ -95,6 +97,7 @@ def outfit(D, size=1024, ao=True):
     if tops: # no shoulder and no armpit under a sleeve: they would come through when the arm goes up
         B_ = ref('female' if D['build'].get('sex') == 'female' else 'male'); ta, _, ra, _ = arm(B_, B_.p.co); kk = p.height / 1.75; j_ = p.bones['upper_arm_l'][1]; f_ = S.F; keepb &= ~(((ta[f_].max(1) < max(tops)) | (ra[f_].min(1) > .072 * B_.k)) & (np.abs(p.co[f_][:, :, 0]).min(1) > np.where(p.co[f_][:, :, 2].max(1) < j_[2] - .04 * kk, .080, .115) * kk) & (p.co[f_][:, :, 2].min(1) > j_[2] - .34 * kk) & (p.co[f_][:, :, 2].max(1) < j_[2] + .075 * kk))
     if any(o[6] == 'dress' for o in out): keepb &= ~((S.isl == 2) & (p.co[S.F][:, :, 2].max(1) < p.bones['upper_arm_l'][1][2] - .15 * p.height / 1.75) & (p.co[S.F][:, :, 2].min(1) > p.bones['upper_leg_l'][1][2]) & (np.abs(p.co[S.F][:, :, 0]).max(1) < .24 * p.height / 1.75)) # a dress covers the whole trunk below the neckline
+    nz_ = p.bones['neck'][1][2]; q_ = p.co[S.F]; keepb |= (S.isl == 2) & (q_[:, :, 2].min(1) > nz_ - .035 * p.height / 1.75) & (np.abs(q_[:, :, 0]).max(1) < .098 * p.height / 1.75) # the neck stays whole down into the collar: when the head turns one looks in there
     skirts = [o[2][:, 2].min() for o in out if o[6] in ('dress', 'skirt')]
     if skirts: # no thigh under a skirt: in a stride it would come through the cloth. The legs begin a hand's breadth above the hem
         zc = p.co[S.F][:, :, 2]; keepb &= ~((S.isl == 2) & (zc.max(1) > min(skirts) + .13 * p.height / 1.75) & (zc.min(1) < p.bones['spine'][1][2]) & (np.abs(p.co[S.F][:, :, 0]).max(1) < .30 * p.height / 1.75))

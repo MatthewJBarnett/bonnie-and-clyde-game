@@ -1421,6 +1421,11 @@ void FBCSliceBot::PlayHoldUp(const ABCMissionRun& Now, const FBCStageDef& Def)
 	if (T > 4.0 && Gun && !Gun->IsAimingWeapon())
 	{
 		Doubt = TEXT("the right button does not aim a gun");
+		if (FMath::Fmod(T, 4.0) < 0.3)
+		{
+			// As a person would: let go and press it again.
+			Release(EKeys::RightMouseButton);
+		}
 	}
 }
 
@@ -1456,6 +1461,13 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 		if (T > 1.0)
 		{
 			Press(EKeys::RightMouseButton);
+			const IBCCombatantInterface* Gun = IBCCombatantInterface::Get(Mine());
+			if (T > 4.0 && Gun && !Gun->IsAimingWeapon() && FMath::Fmod(T, 4.0) < 0.3)
+			{
+				// As a person would: let go and press it again.
+				UE_LOG(LogBC, Display, TEXT("SLICE note: the right button is held and nobody aims, %.0f s"), T);
+				Release(EKeys::RightMouseButton);
+			}
 		}
 		const bool bFilled = Robbery && Robbery->Taken > 0 && Robbery->Taken >= FMath::RoundToInt64(Def.MinMoney * 100.0);
 		if (bFilled || T > 40.0)

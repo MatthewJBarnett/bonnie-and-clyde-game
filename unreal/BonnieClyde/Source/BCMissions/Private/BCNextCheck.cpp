@@ -1941,7 +1941,9 @@ FBCNextCheck::EResult FBCNextCheck::Rob()
 		{
 			const IBCAIPerson* Person = Cast<IBCAIPerson>(*It);
 			// The keeper is a person with a name, and is no clerk by trade when he got his body at another hour.
-			if (Person && Person->IsAliveAndUp() && (Person->GetAIRole() == EBCAIRole::Clerk || Person->GetPersonId() == TEXT("abner_hobbs")) && Place->Contains(It->GetActorLocation(), 0.f))
+			if (Person && Person->IsAliveAndUp() && (Person->GetAIRole() == EBCAIRole::Clerk || Person->GetPersonId() == TEXT("abner_hobbs")) && Place->Contains(It->GetActorLocation(), 0.f)
+				// There are offices over the store, with clerks of their own: only whoever stands on the floor of the counter.
+				&& !Place->Marks.ContainsByPredicate([&It](const FBCMark& Mark) { return Mark.Kind == TEXT("counter") && FMath::Abs(Mark.Location.Z - It->GetActorLocation().Z) > 200.0; }))
 			{
 				Clerk = *It;
 			}

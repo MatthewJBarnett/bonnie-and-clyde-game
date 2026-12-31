@@ -1608,6 +1608,21 @@ void UBCRobberySubsystem::TickPeople(FBCRobbery& Robbery, float DeltaTime)
 				Person.bArmed = false;
 				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
 			}
+			else if (Person.Role != EBCAIRole::Guard && Person.Time > 1.5f && (Behavior == EBCAIBehavior::Idle || Behavior == EBCAIBehavior::Stroll || Behavior == EBCAIBehavior::Work
+				|| Behavior == EBCAIBehavior::Sit || Behavior == EBCAIBehavior::Talk || Behavior == EBCAIBehavior::Gawk || Behavior == EBCAIBehavior::Watch))
+			{
+				// The fight is over for them, they are back at their place: from here on a gun counts again. Otherwise a teller who had once lost his temper never opened a drawer.
+				Person.Mood = EBCRobbedMood::Up;
+				Person.Time = 0.f;
+				bDirty = true;
+			}
+			else if (Person.Role == EBCAIRole::Clerk && Person.Pawn != Robbery.TwistWho && Person.Time > 1.5f && Threat > 0.85f && Person.Fear > 90.f)
+			{
+				// Looks into the barrel and does not shoot: they give up. Only the one with the shotgun under the counter does not.
+				Person.bArmed = false;
+				Cast<IBCAIPerson>(Pawn)->SetEnemy(nullptr);
+				Obey(Robbery, Person, EBCRobbedMood::Quiet, Closest);
+			}
 			continue;
 		}
 

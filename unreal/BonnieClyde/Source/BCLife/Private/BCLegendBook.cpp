@@ -258,8 +258,34 @@ FString BCLegend::CarText(FName Model)
 	return Text.Replace(TEXT("V8"), TEXT("V-8"), ESearchCase::IgnoreCase);
 }
 
+FString BCLegend::CoatText(const UObject* Context, FName Outfit)
+{
+	if (Outfit.IsNone())
+	{
+		return TEXT("a plain coat");
+	}
+	if (UBCDataSubsystem* Files = UBCDataSubsystem::Get(Context))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : Files->GetBucket(TEXT("items")))
+		{
+			const TSharedPtr<FJsonObject>* Item = nullptr;
+			const TSharedPtr<FJsonObject>* Effect = nullptr;
+			if (Value.IsValid() && Value->TryGetObject(Item) && (*Item)->TryGetObjectField(TEXT("effect"), Effect) && ReadId(**Effect, TEXT("outfit")) == Outfit)
+			{
+				FString Name = ReadString(**Item, TEXT("name"));
+				if (Name.Len() > 1 && !Name.StartsWith(TEXT("National")))
+				{
+					Name[0] = FChar::ToLower(Name[0]);
+				}
+				return Name;
+			}
+		}
+	}
+	return Outfit.ToString().Replace(TEXT("_"), TEXT(" "));
+}
+
 const TCHAR* BCLegend::PartText(int32 Part)
 {
-	static const TCHAR* const Parts[] = { TEXT("Mornings"), TEXT("Afternoons"), TEXT("Evenings"), TEXT("Nights") };
+	static const TCHAR* const Parts[] = { TEXT("in the morning"), TEXT("in the afternoon"), TEXT("in the evening"), TEXT("at night") };
 	return Parts[FMath::Clamp(Part, 0, 3)];
 }

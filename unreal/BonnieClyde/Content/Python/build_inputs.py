@@ -113,7 +113,9 @@ def marks(project, folders):
     out = []
     for mark in sorted(glob.glob(os.path.join(project, 'SourceArt', '.fetched-*'))):
         name = os.path.basename(mark)[len('.fetched-'):]
-        if set(BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))) & set(folders):
+        touches = BRANCH.get(name, BRANCH.get(name.split('-')[0], [name]))
+        # A branch whose folders are not known here, such as next-plymouth, may have changed anything.
+        if set(touches) & set(folders) or not any(os.path.isdir(os.path.join(project, 'SourceArt', d)) for d in touches):
             out.append(mark)
     return out
 
@@ -229,12 +231,14 @@ def runs(project):
 
 def from_history(project):
     """The list for a computer that has none. Empty when git or the logs do not say enough."""
+    # Scripts/night.sh works in a copy with borrowed assets: what they were made from stands in the git of the other folder.
+    home = os.environ.get('BC_HISTORY') or project
     past = []
-    for line in (git(project, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
+    for line in (git(home, 'reflog', 'show', '--date=unix', '--format=%H %gd', 'HEAD') or b'').decode().splitlines():
         m = re.match(r'(\w+) .*@\{(\d+)\}', line)
         if m:
             past.append((int(m.group(2)), m.group(1)))
-    top = (git(project, 'rev-parse', '--show-prefix') or b'').decode().strip()
+    top = (git(home, 'rev-parse', '--show-prefix') or b'').decode().strip()
     steps, seen = {}, {}
 
     def commit(when):
@@ -247,9 +251,9 @@ def from_history(project):
 
             def read(path):
                 if path not in kept:
-                    kept[path] = git(project, 'show', f'{c}:{top}{path}')
+                    kept[path] = git(home, 'show', f'{c}:{top}{path}')
                 return kept[path]
-            names = (git(project, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
+            names = (git(home, 'ls-tree', '-r', '--name-only', c, DATA) or b'').decode().splitlines()
             seen[c] = read, sorted(names)
         return seen[c]
     for step, (start, end) in runs(project).items():

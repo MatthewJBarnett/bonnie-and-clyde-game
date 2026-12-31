@@ -1183,8 +1183,11 @@ void UBCLifeSubsystem::PrintAway(const FBCResidentState& Resident, const TCHAR* 
 		return;
 	}
 	const FBCResidentLife& Life = LifeOf(Resident);
-	FString Place = BCLife::PlaceName(this, Life.Work.GetId().IsNone() ? Life.Home.GetId() : Life.Work.GetId());
+	FString Place = BCLife::PlaceText(this, Life.Work.GetId().IsNone() ? Life.Home.GetId() : Life.Work.GetId());
 	Place = Place.IsEmpty() ? FString(TEXT("this town")) : Place;
+	const BCLife::EVoice Voice = Resident.Data->bFemale ? BCLife::EVoice::She : BCLife::EVoice::He;
+	BCLife::Speak(Headline, Voice);
+	BCLife::Speak(Body, Voice);
 	BCLegend::Put(Headline, TEXT("{who}"), Name.ToUpper());
 	BCLegend::Put(Body, TEXT("{who}"), Name);
 	BCLegend::Put(Body, TEXT("{place}"), Place);

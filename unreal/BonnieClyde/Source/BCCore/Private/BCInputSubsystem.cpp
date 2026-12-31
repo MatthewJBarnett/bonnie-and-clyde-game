@@ -141,6 +141,9 @@ namespace
 			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_LeftShoulder, true },
 			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Period, false },
 			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_RightShoulder, true },
+			// Beside a scene, where the weapon keys are asleep
+			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::BackSpace, false },
+			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::Gamepad_DPad_Right, true },
 		};
 		return Table;
 	}
@@ -174,6 +177,10 @@ namespace
 	bool AreActiveTogether(FName A, FName B)
 	{
 		using namespace BCInput;
+		if ((A == ContextScene && B == ContextWeapon) || (A == ContextWeapon && B == ContextScene))
+		{
+			return false;
+		}
 		return A == B || (A != ContextMenu && B != ContextMenu && !(A == ContextFoot && B == ContextVehicle) && !(A == ContextVehicle && B == ContextFoot));
 	}
 

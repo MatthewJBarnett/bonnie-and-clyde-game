@@ -307,7 +307,7 @@ All ten are built since 31 December 2026 (docs/unreal/buildings.md, "Places of h
 | Gibsland shops | six of the thirteen lots `feed_store` | other trades, list above |
 
 ## 7. Still open for the owner
-1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign has to be painted again. Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
+1. **Real trade names.** Titche, a real Dallas department store (from memory), is now "Worsted & Sons Tailors". The sign is painted (31 December). Coca-Cola, Stetson, Camel and Bull Durham are only mentioned, as goods.
 2. **Small ones:** Eastham has eight people in the car and seven breakfasts; one of the five prisoners really ran off alone. Dunning says "three years ago" in November 1933, it is nearly four. Whether the cars in the street fit the year has not been checked.
 
 [W]: https://en.wikipedia.org/wiki/Bonnie_and_Clyde

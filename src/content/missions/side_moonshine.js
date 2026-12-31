@@ -78,7 +78,7 @@ export default withCrew([
     {type:'collect',keys:['calling_card'],remove:['kc'],objective:'Pick up the hat that the leader left behind',spawn:[loot('calling_card','cigar',at('ozark_still',12,14),'Hat with a card in it')],say:[['bonnie','There\'s a card in his hat. "F. Drummond, Accounts, Kansas City." So that\'s the man who sent them.',{any:true,st_clair:'There\'s a card in his hat. "F. Drummond, Accounts, Kansas City." So that\'s the man who sent them. I know his kind.'}],['clyde','He\'ll send others.',{any:true,if:{party:2}}]],onDone:{flags:F('ms_granny_friend'),places:{ozark_still:{guarded:true}},opinions:{granny_fitch:25}}},
   ],
   rewards:{money:45,sympathy:4,fame:2,items:{moonshine:8}},
-  medals:[{id:'quiet',text:'Follow the man with the axe unseen',test:'stealth'},{id:'clean',text:'Take no damage',test:'noDamage'},{id:'aim',text:'Accuracy above 60%',test:'accuracy>60'}],
+  medals:[{id:'quiet',text:'Follow the man with the axe unseen',test:'stealth'},{id:'clean',text:'Take no damage',test:'noDamage'},{id:'gentle',text:'Kill nobody',test:'noKills'}],
   epilogue:'Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel.' },
 
 // ------------------------------------------------------------------ 2. Dallas and West Dallas, August 1932

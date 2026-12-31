@@ -443,5 +443,32 @@ A minute of play is an hour of the game, so four hours are ten days. Everything 
 **Is the road there before the car?** Yes, by reckoning: in Dallas about 170 parts of houses a second must be registered, 8 to 17 ms of work; 2 ms of each frame are allowed, 60 to 120 a second, so there are at least three to seven times as much. If the disk stands still, the engine waits with the whole picture as soon as something is missing within 150 m (`wp.Runtime.BlockOnSlowStreaming`), and a car without ground under it is held, or put back on the road (`WatchGround`). On a host that waiting stops all six, also when it is for a guest.
 **A guest far from the host** costs the host (estimate): 1.4 ms of the game thread, 0.3 GB in the country to 1 GB in Dallas, nothing of the graphics chip, 33 KB/s. The engine loads the surroundings of every player on the host (`wp.Runtime.EnableServerStreaming`) and lets them go again (`...StreamingOut`). Both are on; without them the host would hold the whole map.
 
+## 16. What a face may cost: for whoever makes people (31 December 2026)
+For 60 pictures a second on an M5 Max with thirty people in view, two of them in close talk: about 3.5 ms of the graphics chip and 3 ms of the game thread. Limits, reckoned from one measurement (ten players at 560,000 to 710,000 triangles: +5.8 ms of the chip, +2.0 with lighter ones) and from the files of today; nothing measured with the new faces. "Now": Clyde 390,000, Bonnie 437,000, Abner Hobbs 59,600 / 22,000 / 6,800. Distances at 90 degrees, a person of 1.80 m.
+
+| | The ten, close: to 2.4 m | to 5 m | to 13 m | beyond | Townspeople, close: to 4 m | to 17 m | beyond |
+|---|---|---|---|---|---|---|---|
+| **Triangles, whole person** | 250,000 | 60,000 | 25,000 | 10,000 | 65,000 | 20,000 | 6,000 |
+| head with ears, eyes, lid rims, mouth | 70,000 | 20,000 | 8,000 | 3,000 | 20,000 | 7,000 | 2,000 |
+| brows, lashes: single hairs | 20,000 | 4,000 | painted | painted | 5,000 | 1,200 | painted |
+| hair of the head, beard, moustache: cards | 60,000 | 15,000 | 7,000 | 3,000 | 10,000 | 3,000 | 1,000 |
+| clothes, shoes, hands, hat; a jacket at most a third of it | 100,000 | 21,000 | 10,000 | 4,000 | 30,000 | 9,000 | 3,000 |
+| **Materials** (each is drawn once more for the picture and for each shadow) | 16 | 12 | 8 | 6 | 10 | 8 | 5 |
+| **Shapes**, on head and teeth only | 9, at most 20 | the same | the same 9 | none | 17, at most 20 | the same | none |
+| **Bones** | 56 for everybody, never another one | | | | 56 | | |
+| **Pictures:** face, colour and normal | 4096 | one size less with each step, the engine does it | | | 2048 | by itself | |
+| face, roughness; body and hands | 2048 | | | | 1024 | | |
+| large clothes / shoes, belt, tie, hat | 2048 / 1024 | | | | 1024 / 512 | | |
+| hair / iris | 1024 / 1024 | | | | 1024 / 512 | | |
+| **Memory for pictures, one person** | 140 MB | 35 | 9 | 3 | 40 MB | 10 | 2 |
+
+- **Hair is cards** for everybody. Strands only for the ten, one or two heads in a close talk, 1.5 to 2.5 ms: later, and the cards stay for all other distances. At most three cards over each other: what is cut out costs again for each layer.
+- **Painted, always:** pores, wrinkles, freckles, stubble, veins, the folds and seams of clothes. **Geometry** only where the outline shows it: nose, lids and their rims, lips, ears, collar, lapels, the shoulders of a padded jacket.
+- **Paint brows, the line of the lashes and the scalp under the hair into the skin as well.** Then nobody turns bald or browless when the hairs go.
+- **Transparent:** nothing on townspeople; on the ten one film over the eye, close only.
+- **Shadows:** everybody casts them at all distances, with the triangles of the level that is drawn, so a lighter level saves twice. Brows, lashes, eyes and teeth need none. That is not switched off yet; I can do it at import.
+- **Levels:** townspeople bring their own two (`characters_lod/<id>/lod1.glb`, `lod2.glb`). For the ten the engine makes them, half of the triangles each time, so 250,000 become about 125,000 at 2.4 m and not 60,000. If the workshop makes levels for the ten as well, `cast_lod/<id>/lod1.glb` to `lod3.glb`, with the same slots, bones and names, the import has to learn to read them; it does not yet.
+- **Dearest first**, when something has to go: hair cards of Bonnie (159,000), brows and lashes, jackets, hands.
+
 ## Sources
 dev.epicgames.com/documentation/en-us/unreal-engine/: `virtual-shadow-maps-in-unreal-engine`, `megalights-in-unreal-engine`, `lumen-performance-guide-for-unreal-engine`, `ray-tracing-performance-guide-in-unreal-engine`, `dynamic-resolution-in-unreal-engine`, `world-partition-in-unreal-engine`, `macos-development-requirements-for-unreal-engine`, `unreal-engine-console-variables-reference`.

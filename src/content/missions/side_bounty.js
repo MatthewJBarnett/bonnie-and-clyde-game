@@ -1052,7 +1052,7 @@ const bayouKeeps={
   ending('river','The sheriff never found Nate Broussard. He lives in Remy\'s cabin across the bayou and helps him with the traps.'),
   label('done')],
  rewards:{money:15,sympathy:4,fame:3,items:{jerky:4,moonshine:2}},
- medals:[{id:'scent',text:'Finish in under 14 minutes',test:'time<840'},{id:'deacon',text:'Finish unhurt',test:'noDamage'},{id:'windows',text:'Accuracy over 60%',test:'accuracy>60'}],
+ medals:[{id:'scent',text:'Finish in under 14 minutes',test:'time<840'},{id:'deacon',text:'Finish unhurt',test:'noDamage'},{id:'windows',text:'Kill nobody',test:'noKills'}],
  news:{headline:'BLOODHOUNDS FOLLOW COAT NINE MILES, FIND COAT',body:'A party hunting a deserter near Gibsland followed his coat for nine miles through the swamp, and did not find him. Mr. R. Thibodeaux, the owner of the dogs, said he could not explain it.'},
  epilogue:'Remy paid you fifteen dollars, as he had promised.'};
 

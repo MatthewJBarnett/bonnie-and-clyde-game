@@ -1723,10 +1723,14 @@ void ABCMissionRun::CastVote(APlayerState* Player, int32 BallotSerial, int32 Opt
 	}
 	Mine->Option = static_cast<uint8>(Option);
 	const float Soon = GetServerTime() + UBCMissionSettings::Get().VoteSeconds;
-	// Advice hurries nobody.
 	if (Members.Num() > 1 && !Ballot.Decider && (Ballot.End <= 0.f || Ballot.End > Soon))
 	{
 		Ballot.End = Soon;
+	}
+	// Advice hurries nobody. But when all the others have spoken, one who has gone from the keyboard must not stop the mission for ever.
+	else if (Ballot.Decider && Player != Ballot.Decider && Ballot.End <= 0.f && Ballot.Votes.Num() >= Members.Num() - 1)
+	{
+		Ballot.End = GetServerTime() + 4.f * UBCMissionSettings::Get().VoteSeconds;
 	}
 	Dirty();
 }
@@ -1822,6 +1826,7 @@ void ABCMissionRun::StepOut(APlayerState* Player, bool bOut)
 			return;
 		}
 		Scene.Away.Add(Player);
+		SkipVotes.Remove(Player);
 	}
 	else
 	{
@@ -1838,7 +1843,7 @@ void ABCMissionRun::KeepNear()
 	for (APlayerState* Player : Out)
 	{
 		const APawn* Person = BCMissionWorld::PersonOf(Player);
-		if (Person && Scene.Shots.Num() > 0 && FVector::Dist2D(Person->GetActorLocation(), Scene.Shots[0].LookPosition) > 3500.0)
+		if (Person && Scene.Shots.Num() > 0 && FVector::Dist2D(Person->GetActorLocation(), Scene.Shots[0].AtPosition) > UBCMissionSettings::Get().SceneDistance * 100.0)
 		{
 			StepOut(Player, false);
 		}
@@ -1960,6 +1965,7 @@ void ABCMissionRun::RemoveMember(APlayerState* Player, bool bWished)
 	}
 	Members.RemoveAt(Index);
 	Scene.Viewers.Remove(Player);
+	Scene.Away.Remove(Player);
 	SkipVotes.Remove(Player);
 	Dirty();
 	OnRep_Members();
@@ -2478,7 +2484,8 @@ void ABCMissionRun::LockViewers(bool bOn)
 			}
 			if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person))
 			{
-				Character->SetMovementLocked(LockSource, true);
+				// Called again when somebody comes late: whoever walks about beside the scene goes on walking.
+				Character->SetMovementLocked(LockSource, !Scene.Away.Contains(Player));
 			}
 			if (IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
 			{

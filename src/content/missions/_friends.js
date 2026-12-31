@@ -12,7 +12,7 @@ const job=(task,...a)=>{const o=Array.isArray(a.at(-1))?{}:a.pop();return{task,s
 const like=(id,n=2)=>({onDone:{opinions:{[id]:n}}});
 return {
 st_01_hot_chocolate:[
- ['You have come to work',job('Help Marco. Wipe the tables at the back',[I('dallas_cafe',-3,2),'Wipe the table',2],[I('dallas_cafe',-3,-2),'Wipe the table',2],like('marco_bellini')),job('Wash the cups in the kitchen',[I('dallas_cafe',3,-4),'Wash the cups',3],{party:3})],
+ ['You have come to work',job('Help Marco. Wipe the tables in the back',[I('dallas_cafe',-3,2),'Wipe the table',2],[I('dallas_cafe',-3,-2),'Wipe the table',2],like('marco_bellini')),job('Wash the cups in the kitchen',[I('dallas_cafe',3,-4),'Wash the cups',3],{party:3})],
  ['Take the coffee',job('Carry out the garbage, and see who is waiting behind the cafe',[I('dallas_cafe',3,-3),'Take the garbage',1.5],[B('dallas_cafe',2,4),'Put it into the can',1.5],[B('dallas_cafe',4,5),'Give the old man there a roll',1.5],{onDone:{sympathy:1}})],
  ['Cross the bridge'],
  ['Find the milk',job('It is cold in here. Bring wood from behind the store',[B('west_dallas_store',2,3),'Pick up some wood'],[I('west_dallas_store',2,-3),'Put the wood in the stove'],like('nell_ortega'))],
@@ -31,7 +31,7 @@ st_02_borrowed_pistol:[
 st_03_two_toes_short:[
  ['Help your father',job('Wash the windshield of the customer\'s car',[F('barrow_station',-6,9),'Wash the windshield',2],[F('barrow_station',-3,9),'Check the tires',2],like('henry_barrow'))],
  ['You have a job with a glass'],
- ['The band needs',job('Clap the rhythm beside the stage, so people start to dance',[I('dallas_jazz',-3,2),'Clap',4],[I('dallas_jazz',3,2),'Get the others to clap',3],like('lila_fontaine'))],
+ ['The band needs',job('Clap along beside the stage, so people start to dance',[I('dallas_jazz',-3,2),'Clap',4],[I('dallas_jazz',3,2),'Get the others to clap',3],like('lila_fontaine'))],
  ['Start the engine',watch('Stand at the corner while the others start the car',F('dallas_jazz',-14,12),5)],
  ['Take the Buick']],
 st_04_mule_escape:[
@@ -72,8 +72,8 @@ st_08_birthday:[
  ['Get away in a car'],
  ['Write four lines',job('Light the lamps around the empty platform, and leave the two of them alone for a while',[F('stringtown_dance',-6,5),'Light the lamp',1.5],[F('stringtown_dance',6,5),'Light the lamp',1.5],[B('stringtown_dance',4,5),'Light the lamp',1.5])]],
 st_09_cotton_rows:[
- ['Fill your sacks',job('Old Aubrey cannot bend down any more. Put some cotton into his sack',['old_aubrey','Put cotton into his sack',3],{onDone:{sympathy:1}})],
- ['Bring the water',noise('Make the captain look at you','con_0','Quarrel with the man beside you')],
+ ['Fill your sacks',job('Old Aubrey cannot bend down anymore. Put some cotton into his sack',['old_aubrey','Put cotton into his sack',3],{onDone:{sympathy:1}})],
+ ['Bring the water',noise('Make the captain look at you','con_0','Argue with the man beside you')],
  ['It is night',watch('Stand at the corner and watch the lamp on the tower',B('eastham_farm',12,6),4)],
  ['Clyde must know',noise('Get the riders to look the other way',F('eastham_culvert',32,8),'Throw a stone into the bushes'),watch('Lie down in the ditch by the road and watch the riders',F('eastham_culvert',-26,14),5,{party:3})],
  ['Photograph the gate']],
@@ -107,7 +107,7 @@ st_14_house_rules:[
  ['Take the shirts',job('Carry something down the stairs, so Mrs. Pruitt has to wait',[I('joplin_hideout',2,2),'Block the stairs with a mattress',2],{time:10})],
  ['Buy beer'],
  ['"Be patient',job('It will take a while. Look around the bar',[I('joplin_saloon',-4,2),'Look at the pictures on the wall',3],[I('joplin_saloon',4,-2),'Lose a dime at cards',4])],
- ['The band needs',job('Sit at the next table and listen to what the policemen say',[I('joplin_saloon',4,3),'Listen',5],[I('joplin_saloon',3,1),'Fetch another beer',2],[I('joplin_saloon',4,3),'Listen again',5])],
+ ['The band needs',job('Sit at the next table and listen to what the policemen say',[I('joplin_saloon',4,3),'Listen',5],[I('joplin_saloon',3,1),'Get another beer',2],[I('joplin_saloon',4,3),'Listen again',5])],
  ['Big Stan will',job('Stand behind Big Stan, and bet a nickel against him',['stan','Bet a nickel',1.5])],
  ['Take the case'],
  ['Clean Clyde',job('Close the curtains, so nobody sees the guns',[I('joplin_hideout',-4,3),'Close the curtain',1.5],[I('joplin_hideout',4,3),'Close the curtain',1.5])],
@@ -128,10 +128,10 @@ st_16_thirteenth_of_april:[
  ['W.D. is bleeding',job('Tear a shirt into bandages',['lamp','Tear up a shirt',3],['wd_jones','Hold the bandage on the wound',4],{time:20}),watch('Stand at the mouth of the cave and watch the road',F('ozark_mine_cave',0,12),6,{party:3})]],
 st_17_developed:[
  ['Take a newspaper'],
- ['The cinema has put up',job('Keep the usher busy at the door',['usher','Ask when the next film begins',2],{time:15})],
+ ['The cinema has put up',job('Keep the usher busy at the door',['usher','Ask when the next picture starts',2],{time:15})],
  ['The people in the cinema'],
  ['Pick the lock',watch('Stand at the corner of the alley',B('dallas_paper',-12,10),5)],
- ['Take the mop',job('Keep the night editor at the desk',['night_editor','Say that you want to place an advertisement',3],['night_editor','Ask what each word costs',2]),job('Clean the windows, like somebody who works here',[I('dallas_paper',4,3),'Clean the window',4],{party:3})],
+ ['Take the mop',job('Keep the night editor at the desk',['night_editor','Say you want to place an ad',3],['night_editor','Ask what each word costs',2]),job('Clean the windows, like somebody who works here',[I('dallas_paper',4,3),'Clean the window',4],{party:3})],
  ['"Every newspaper has',job('Look out for the night editor, and read the pages for tomorrow',[I('dallas_paper',4,-2),'Read the front page',4],[I('dallas_paper',5,-1),'Correct the spelling of "Barrow"',2]),job('Look at the printing press',[I('dallas_paper',-4,-3),'Look at the press',4],{party:3})],
  ['Type your poem',job('Look after the night editor',['night_editor','Ask what the weather will be tomorrow',2],['night_editor','Tell him that somebody is at the front door',2]),job('Read the letters to the editor',[I('dallas_paper',5,-1),'Read three letters',5],{party:3})],
  ['Take the envelope'],
@@ -148,10 +148,10 @@ st_19_wellington:[
  ['Tie the policemen',job('Leave the policemen some water',['cory','Put a canteen beside them',1.5],{onDone:{sympathy:1}})]],
 st_20_burn_salve:[
  ['Wake up. Blanche',job('Bring cold water for Bonnie',[B('ozark_cabin',6,9),'Fill the bowl at the spring',2],[I('ozark_cabin',1,0),'Change the wet cloth',2])],
- ['Drive to Dr. Finch',job('You are the one who is ill. Stay in bed, or go along: only the scenes show your leg',[I('ozark_cabin',0,-1),'Try to sleep',5],[I('ozark_cabin',0,-1),'Drink some water',3],[I('ozark_cabin',0,-1),'Ask Blanche to read to you',6],{who:'bonnie'}),job('If you stay in the cabin, cut wood for the night',[B('ozark_cabin',5,7),'Cut some wood',5],[I('ozark_cabin',2,1),'Put wood in the stove',1.5],{party:3})],
+ ['Drive to Dr. Finch',job('You are the one who is sick. Stay in bed, or go along: only the scenes show your leg',[I('ozark_cabin',0,-1),'Try to sleep',5],[I('ozark_cabin',0,-1),'Drink some water',3],[I('ozark_cabin',0,-1),'Ask Blanche to read to you',6],{who:'bonnie'}),job('If you stay in the cabin, cut wood for the night',[B('ozark_cabin',5,7),'Cut some wood',5],[I('ozark_cabin',2,1),'Put wood in the stove',1.5],{party:3})],
  ['Go into the drugstore',job('Somebody has to sit with Bonnie',[I('ozark_cabin',1,0),'Sit with Bonnie',6],{who:'blanche'}),noise('Get the policeman to look the other way',F('platte_doctor',12,14),'Knock over a trash can')],
  ['Bring the doctor'],
- ['Drive to West Dallas',job('You are the one who is ill. Stay in bed, or go along: only the scenes show your leg',[I('ozark_cabin',0,-1),'Try to sleep',5],[I('ozark_cabin',0,-1),'Drink some water',3],[I('ozark_cabin',0,-1),'Ask Blanche to read to you',6],{who:'bonnie'}),job('If you stay in the cabin, cut wood for the night',[B('ozark_cabin',5,7),'Cut some wood',5],[I('ozark_cabin',2,1),'Put wood in the stove',1.5],{party:3})],
+ ['Drive to West Dallas',job('You are the one who is sick. Stay in bed, or go along: only the scenes show your leg',[I('ozark_cabin',0,-1),'Try to sleep',5],[I('ozark_cabin',0,-1),'Drink some water',3],[I('ozark_cabin',0,-1),'Ask Blanche to read to you',6],{who:'bonnie'}),job('If you stay in the cabin, cut wood for the night',[B('ozark_cabin',5,7),'Cut some wood',5],[I('ozark_cabin',2,1),'Put wood in the stove',1.5],{party:3})],
  ['The police are watching the front',watch('Stay at the corner and watch the policeman in the car',F('parker_house',-20,18),5)],
  ['Bring Billie'],
  ['The police are coming up'],
@@ -160,7 +160,7 @@ st_21_enid_armory:[
  ['Get in the truck'],['Get in the Ford'],
  ['Cut the telephone wire',watch('Stand at the corner and watch the street',F('enid_armory',-14,12),6)],
  ['A young soldier',job('Stand at attention behind Clyde, like soldiers',[B('enid_armory',10,7),'Stand at attention',6])],
- ['Open the padlock',job('Keep the young soldier company, so he does not look around',['sentry','Offer him a cigarette',2],['sentry','Ask him where he comes from',4])],
+ ['Open the padlock',job('Keep the young soldier company, so he does not look around',['sentry','Offer him a cigarette',2],['sentry','Ask him where he is from',4])],
  ['Load the weapons',job('Make room in the car',[R('enid_armory',8,4),'Throw out the back seat',3],{time:20})],
  ['The soldier has raised'],
  ['Try out the new rifle',job('Count the guns with Blanche',['blanche','Tell her how many there are',2])]],
@@ -208,7 +208,7 @@ st_26_the_door:[
  ['Get breakfast',job('The men in the trunk need air',['raid_ford','Open the trunk a little',2])]],
 st_27_shares:[
  ['Bonnie: go into the bank',watch('Stand across the street and count the people who go in',F('kilgore_bank',-10,16),6)],
- ['Ask the bank clerk',job('Fill in a form at the desk, like a customer',[I('kilgore_bank',3,3),'Fill in a form',4],[I('kilgore_bank',3,3),'Ask somebody how to spell "thousand"',2]),watch('Stand across the street and count the people who go in',F('kilgore_bank',-10,16),6,{party:3})],
+ ['Ask the bank clerk',job('Fill out a form at the desk, like a customer',[I('kilgore_bank',3,3),'Fill out a form',4],[I('kilgore_bank',3,3),'Ask somebody how to spell "thousand"',2]),watch('Stand across the street and count the people who go in',F('kilgore_bank',-10,16),6,{party:3})],
  ['At twelve',job('Hold the door open, so more customers leave',[I('kilgore_bank',0,4),'Hold the door open',3])],
  ['Go into the vault',noise('Crawl after the coins, and call the guard to the other side',I('kilgore_bank',-3,3),'Say that a coin has rolled under the bench')],
  ['Open the vault',watch('Stand at the door and watch the street',F('kilgore_bank',-4,3),4)],
@@ -238,7 +238,7 @@ st_30_mud:[
  ['Get breakfast',job('Look at the chief\'s wound',['boyle','Clean the wound',4],{onDone:{sympathy:1}})],
  ['Let the chief out']],
 st_31_trails_end:[
- ['Start her',job('Talk to the gardener as well, so he does not turn around',['gardener','Admire his roses',3],['gardener','Ask him about greenflies',4])],
+ ['Start her',job('Talk to the gardener as well, so he does not turn around',['gardener','Admire his roses',3],['gardener','Ask him about aphids',4])],
  ['Get in the Ford'],
  ['Tully has number plates',job('Scratch the paint a little, so the car looks older',[R('west_dallas_scrap',6,4),'Throw some dust on it',2],[R('west_dallas_scrap',3,4),'Rub mud on the doors',3])],
  ['Climb the church tower',job('Ask at the church door what people have seen',[F('west_dallas_church',0,2),'Knock at the door',2])],
@@ -251,7 +251,7 @@ st_31_trails_end:[
 st_32_black_lake:[
  ['Climb onto the roof',job('Hold the ladder',[F('cole_house',2,2),'Hold the ladder',5],{time:15})],
  ['From the roof'],
- ['Repair the wheel',job('Help Ivy to lift the truck',['ivy','Lift the truck with him',5])],
+ ['Repair the wheel',job('Help Ivy lift the truck',['ivy','Lift the truck with him',5])],
  ['The rain is still',job('Dry the bed and the clothes',[I('cole_house',-3,-2),'Pull the bed out of the rain',2],{time:8})],
  ['The rain has stopped'],
  ['Buy two coffees',job('Buy a newspaper and read it at the window',[I('gibsland_cafe',3,3),'Read the newspaper',5])],

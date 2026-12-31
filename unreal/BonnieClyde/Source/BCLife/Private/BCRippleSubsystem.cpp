@@ -931,7 +931,7 @@ void UBCRippleSubsystem::PrintOwner(int32 Place)
 	if (StateComponent->GetNewOwner(Id, Name) > 0)
 	{
 		LastPrintedOwner = LastHour;
-		Life->PublishStory(FString::Printf(TEXT("%s CHANGES HANDS"), *Shop.ToUpper()), FString::Printf(TEXT("%s has taken over %s and will keep the usual hours. The new owner says that people still need a store here."), *Name, *Shop), PaperOf(Data->GetBook().Places[Place].Area), 24);
+		Life->PublishStory(FString::Printf(TEXT("%s CHANGES HANDS"), *Shop.ToUpper()), FString::Printf(TEXT("%s has taken over %s and will keep the usual hours. The new owner hopes that the old customers will come back."), *Name, *BCLife::PlaceText(this, Id)), PaperOf(Data->GetBook().Places[Place].Area), 24);
 	}
 }
 

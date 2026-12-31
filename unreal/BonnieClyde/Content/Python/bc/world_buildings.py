@@ -378,6 +378,7 @@ class Builder:
         self.actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.count = dict(parts=0, doors=0, lamps=0, instances=0, components=0)
         self.pools = {}
+        self.painted = {}
         self.pooling = True
         # The chunk that is being raised, part of labels and tags.
         self.chunk = None
@@ -429,6 +430,30 @@ class Builder:
         self.count['lamps'] += len(lamps)
         self.count['parts'] += 1
         return actor
+
+    def marks(self, props, label):
+        """Oil, damp and dragged soil on the ground: decals, one actor each, because the engine draws no instances of them. They fade out where they are a few pixels wide.
+        Compare in the game with r.Decal.FadeScreenSizeMult 0."""
+        made = 0
+        for i, p in enumerate(props):
+            surface, along, across = world_buildings_town.MARKS[p['n']]
+            path = '/Game/Generated/Surfaces/MI_' + surface
+            if path not in self.painted:
+                self.painted[path] = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+                if self.painted[path] is None:
+                    unreal.log_warning('world_buildings: no surface %s, streets stay without it' % path)
+            if self.painted[path] is None:
+                continue
+            # A decal looks along its own +X, here straight down; its Z then lies along the street.
+            at = unreal.Transform(location=unreal.Vector(p['x'] * 100.0, p['y'] * 100.0, p['z'] * 100.0), rotation=unreal.Rotator(roll=0.0, pitch=-90.0, yaw=p['yaw']))
+            actor = self.spawn(unreal.DecalActor, at, '%s_%s_%d' % (label, p['n'], i), 'yards')
+            decal = actor.get_editor_property('decal')
+            decal.set_decal_material(self.painted[path])
+            k = p.get('size', 1.0)
+            decal.set_editor_property('decal_size', unreal.Vector(25.0, across * k * 50.0, along * k * 50.0))
+            decal.set_editor_property('fade_screen_size', 0.012)
+            made += 1
+        self.count['marks'] = self.count.get('marks', 0) + made
 
     def door(self, b, d, at, folder):
         """The moving leaves of one door. Its frame goes back to the caller as a piece of the shell."""
@@ -653,10 +678,17 @@ def populate(ctx=None, only=None, chunk=None, area=None):
             task.enter_progress_frame(1, 'streets')
             x, y = (key[0] + 0.5) * CELL, (key[1] + 0.5) * CELL
             z = props[0]['z'] if props else spans[0]['z']
+            marks = [p for p in props if p['n'] in world_buildings_town.MARKS]
             rows, lamps = world_buildings_pieces.outdoors(props, spans, assets.catalog, key)
             for r in rows + lamps:
                 r['x'], r['y'], r['z'] = r['x'] - x, r['y'] - y, r['z'] - z
             maker.part(rows, lamps, _transform(x, y, z), '%s_yard_%d_%d' % (label, *key) if label else 'Yard_%d_%d' % key, 'yards', 'YARD', lamp_habit='street')
+            if marks:
+                try:
+                    maker.marks(marks, '%s_%d_%d' % (label or 'Street', *key))
+                except Exception as e:
+                    # Never worth a town.
+                    unreal.log_warning('world_buildings: stains of a street: %s' % e)
     log('%(parts)d parts with %(components)d components and %(instances)d pieces, %(doors)d doors, %(lamps)d lamps' % maker.count)
     if assets.lost:
         unreal.log_warning('world_buildings: not imported: ' + ', '.join('%s (%d)' % q for q in sorted(assets.lost.items())[:60]))

@@ -383,7 +383,7 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	{
 		// Whoever has nothing to say need not stand still.
 		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
-		Prompt.InputAction = bAway ? BCInput::Ping : bScene ? BCInput::MenuBack : NAME_None;
+		Prompt.InputAction = bAway ? BCInput::WatchScene : bScene ? BCInput::MenuBack : NAME_None;
 		Prompt.Text = bAway ? TEXT("Watch the scene") : bScene ? TEXT("Walk around while they talk") : TEXT("You can walk around while they talk");
 		Prompt.Priority = -6;
 	}

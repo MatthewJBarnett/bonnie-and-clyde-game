@@ -328,6 +328,9 @@ Sixteen recorded lines of the story say "turn round" or "round the block". Recor
 
 Only the spelling is British in 9 more (neighbour, practised, licence, afterwards, towards). The voice is right; it shows in the subtitles.
 
+### Grapevine bank: British wording, only listed
+`bk_grapevine` is recorded, so nothing was changed there. Said aloud: "so they can mend it soon", "They need it to mend their roof" (Bonnie twice, Blanche once): fix; "I'll write and ask her about it afterwards": afterward. Only on screen, free to change: "Go round the back" (around back), "Turn round now" (around), "with the lamps off" (headlights), "while the guard walks round the front" (around).
+
 ## Night list: not recorded yet
 The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, and the police file. Not part of the final list of 50 or of any other list.
 | Mission | Who | Text |
@@ -446,3 +449,28 @@ The 114 spoken lines of `side_nights.js`: three nights while Bonnie is in jail, 
 | `sm_law_file` | Clyde | They'll leave us alone for a few days. |
 | `sm_law_file` | whoever is there | They'll leave me alone for a few days. |
 | `sm_law_file` | Mabel Dunning | Yes. And they'll stop somebody else. I connect those calls, too. |
+
+## Lines for two: not recorded yet
+20 lines from `_two.js`, one for each of the side missions that are offered first. They are said only when a friend has done something. They are not part of the fourth list and change none of its lines.
+| Mission | Who | Text |
+|---|---|---|
+| `sm_driving_01` | Neck Hollis | That was a terrible joke. Tell me the end of it again, and I'll get you a free drink. |
+| `sm_robbery_paste` | Clyde, or whoever is there | He let me keep the ring to show it to the family. It says "Forever" on the inside. |
+| `sm_dustbowl_lion` | Augusta Bell | She doesn't let strangers do that. The last one lost his hat, and he was lucky. |
+| `sm_robbery_yoder` | Clem Yoder | One of you robs me, and the other one takes care of me. I never had such good customers. |
+| `sm_moonshine_corn` | Bonnie, or whoever is there | The bell rang. He's on the path, and he hasn't seen us. |
+| `sm_people_burial` | Sister Odessa | You two have hymn books, so you will sing for us. Choose something Ennis liked. |
+| `sm_bounty_dead_only` | Man in the soup line | He offered me five dollars a day, and he asked if I had any family. Why would he ask me that? |
+| `sm_robbery_manna` | Clyde, or whoever is there | The wood is ready over there! Stay at the cross and wave your arms! |
+| `sm_dustbowl_sins` | Bonnie, or whoever is there | I've got a letter as well. "We know about the governor's dog. Two dollars." |
+| `sm_driving_02` | Hattie Yoder | One of you says left, and the other one says right. Clem and I have done that for thirty years. |
+| `sm_law_alibi` | Market porter | He always whistled on his round. That night he stopped whistling at the north dock. |
+| `sm_driving_04` | Fairgoer | If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins. |
+| `sm_gang_ray_suit` | Anton Lindqvist | One of you is shaking your head, and the other one is nodding. What should I sew? |
+| `sm_dustbowl_rain` | Professor Vane | Don't open that box, please. It contains last Tuesday's weather, and it is still very angry. |
+| `sm_people_general_delivery` | Deacon Slats | Luther won't talk to one stranger. Two strangers who share a cup of coffee, that's different. |
+| `sm_moonshine_jake` | Harp Mosley | Your friend reads well. Read them what is on this bottle, and tell them what it does to a man's legs. |
+| `sm_robbery_payday` | Superintendent Amory Kell | Those are my own cigars! Forty dollars a box! Put them back! |
+| `sm_bounty_bayou_keeps` | Sister Odessa | Two trails! Those dogs will not know which of you to bark at. |
+| `sm_law_costs` | Forty-day man | Tell your friend Smith that Tibbs counts his money at ten, and then he sleeps like a stone. |
+| `sm_law_file` | Policeman at the door | A tall man, a short man, or a man with a wooden leg? You've told me three different things. |

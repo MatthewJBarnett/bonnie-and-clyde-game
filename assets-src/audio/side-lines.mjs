@@ -13,6 +13,8 @@ const PAIR = ['sm_driving_01', 'sm_robbery_paste', 'sm_dustbowl_lion', 'sm_robbe
 export const WAITING = [];
 /** Meetings have no lines of the players, so everybody hears them. First those of the Grapevine game, then those a player can meet in Texas in the first months. */
 const EARLY = ['enc_cecil_door', 'enc_opal_followed', 'enc_silver_pram', 'enc_ice_wagon', 'enc_deacon_dawn', 'enc_jeb_radio', 'enc_eleventh_thing', 'enc_baby_blue', 'enc_whisky_sister', 'enc_walking_guard', 'enc_released_man', 'enc_dogs_in_corn', 'enc_gin_scale', 'enc_headlamps', 'enc_nobody_sells', 'enc_drift_fence', 'enc_dixie_walk', 'enc_six_sixteenths', 'enc_tent_storm'];
+const TWO = fs.readFileSync(new URL('../../src/content/missions/_two.js', import.meta.url), 'utf8').replaceAll("\\'", "'");
+const FOR_TWO = o => Array.isArray(o.lines) && o.lines.length > 0 && o.lines.every(l => typeof l?.[1] === 'string' && TWO.includes(l[1]));
 const here = path.dirname(fileURLToPath(import.meta.url)), REC = path.join(here, 'recordings'), GAME = path.join(here, '../../unreal/BonnieClyde');
 const read = n => Object.values(JSON.parse(fs.readFileSync(path.join(GAME, 'Content/Data', n + '.json'))));
 const TOWN = [...fs.readFileSync(path.join(GAME, 'Config/DefaultGame.ini'), 'utf8').matchAll(/^\+Offers=(enc_\w+)/gm)].map(m => m[1]);
@@ -48,6 +50,7 @@ for (const id of [...ALL_TEN, ...TOWN, ...PAIR, ...EARLY]) {
   const walk = (o, scene) => {
     if (Array.isArray(o)) return o.forEach(x => walk(x, scene));
     if (!o || typeof o !== 'object') return;
+    if (o.type === 'dialogue' && FOR_TWO(o)) return; // "Lines for two" (_two.js): a list of their own in docs/VOICES.md
     const now = o.objective || o.prompt || o.label || scene;
     for (const [k, v] of Object.entries(o)) {
       if ((k === 'say' || k === 'lines') && Array.isArray(v)) {

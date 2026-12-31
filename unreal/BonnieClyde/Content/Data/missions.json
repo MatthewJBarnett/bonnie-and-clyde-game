@@ -7735,15 +7735,9 @@
    {
     "type": "goto",
     "at": {
-     "x": 1131,
-     "z": -1378,
-     "ref": [
-      "back",
-      "joplin_saloon",
-      2,
-      3
-     ],
-     "layer": "drain"
+     "x": 500,
+     "z": 650,
+     "level": "drain"
     },
     "objective": "Get down into the storm drain behind the House of Lords",
     "radius": 5,
@@ -7770,16 +7764,9 @@
     "type": "plant",
     "item": "dynamite",
     "at": {
-     "x": 1181,
-     "z": -1300,
-     "indoor": true,
-     "ref": [
-      "in",
-      "joplin_bank",
-      0,
-      -6
-     ],
-     "layer": "drain"
+     "x": 500,
+     "z": 650,
+     "level": "drain"
     },
     "fuse": 8,
     "objective": "Set half a stick under the bank floor, and wait for the noon whistle",
@@ -7796,16 +7783,16 @@
    {
     "type": "interact",
     "at": {
-     "x": 1182,
-     "z": -1299,
+     "x": 1186.3,
+     "z": -1294,
      "indoor": true,
+     "level": "cellar",
      "ref": [
       "in",
       "joplin_bank",
       -1,
       -5
-     ],
-     "layer": "cellar"
+     ]
     },
     "prompt": "Hand down the bags",
     "objective": "Climb up behind window two and take the bags",
@@ -8993,15 +8980,15 @@
     "type": "sneak",
     "at": {
      "x": 188,
-     "z": 634,
+     "z": 638.8,
      "indoor": true,
+     "level": "cellar",
      "ref": [
       "in",
       "dallas_bank",
       0,
       -4
-     ],
-     "layer": "cellar"
+     ]
     },
     "detectors": [
      "dnight"
@@ -9019,16 +9006,16 @@
       "type": "ped",
       "preset": "guard",
       "at": {
-       "x": 185,
-       "z": 638,
+       "x": 188,
+       "z": 638.8,
        "indoor": true,
+       "level": "cellar",
        "ref": [
         "in",
         "dallas_bank",
         3,
         0
-       ],
-       "layer": "cellar"
+       ]
       },
       "behavior": "wander",
       "name": "Night watchman",
@@ -9105,15 +9092,15 @@
     "type": "sneak",
     "at": {
      "x": 188,
-     "z": 632,
+     "z": 638.8,
      "indoor": true,
+     "level": "cellar",
      "ref": [
       "in",
       "dallas_bank",
       0,
       -6
-     ],
-     "layer": "cellar"
+     ]
     },
     "hour": 7.98,
     "detectors": [
@@ -9184,15 +9171,15 @@
     "type": "goto",
     "at": {
      "x": 188,
-     "z": 633,
+     "z": 638.8,
      "indoor": true,
+     "level": "cellar",
      "ref": [
       "in",
       "dallas_bank",
       0,
       -5
-     ],
-     "layer": "cellar"
+     ]
     },
     "objective": "Get down to the vault while it stands open",
     "radius": 5,
@@ -9220,16 +9207,16 @@
       "type": "prop",
       "prop": "sack",
       "at": {
-       "x": 191,
-       "z": 632,
+       "x": 188,
+       "z": 638.8,
        "indoor": true,
+       "level": "cellar",
        "ref": [
         "in",
         "dallas_bank",
         -3,
         -6
-       ],
-       "layer": "cellar"
+       ]
       }
      },
      {
@@ -9237,16 +9224,16 @@
       "type": "prop",
       "prop": "sack",
       "at": {
-       "x": 185,
-       "z": 632,
+       "x": 188,
+       "z": 638.8,
        "indoor": true,
+       "level": "cellar",
        "ref": [
         "in",
         "dallas_bank",
         3,
         -6
-       ],
-       "layer": "cellar"
+       ]
       }
      },
      {
@@ -9254,16 +9241,16 @@
       "type": "prop",
       "prop": "sack",
       "at": {
-       "x": 190,
-       "z": 630,
+       "x": 188,
+       "z": 638.8,
        "indoor": true,
+       "level": "cellar",
        "ref": [
         "in",
         "dallas_bank",
         -2,
         -8
-       ],
-       "layer": "cellar"
+       ]
       }
      },
      {
@@ -9271,16 +9258,16 @@
       "type": "prop",
       "prop": "sack",
       "at": {
-       "x": 186,
-       "z": 630,
+       "x": 188,
+       "z": 638.8,
        "indoor": true,
+       "level": "cellar",
        "ref": [
         "in",
         "dallas_bank",
         2,
         -8
-       ],
-       "layer": "cellar"
+       ]
       }
      }
     ],
@@ -10222,6 +10209,32 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Stand in the soup line and listen",
+      "steps": [
+       {
+        "at": {
+         "spawn": "soup_0"
+        },
+        "prompt": "Hold out a bowl",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "soup_1"
+        },
+        "prompt": "Ask who the man in the good coat is",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_dead_soup": true
+       }
+      }
+     }
     ]
    },
    {
@@ -10258,6 +10271,54 @@
     "with": "cap_purdy"
    },
    {
+    "type": "jump",
+    "to": "two_dead_soup_yes",
+    "if": {
+     "flag": "two_dead_soup"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_dead_soup_end"
+   },
+   {
+    "type": "label",
+    "name": "two_dead_soup_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "soup_0",
+      "He offered me five dollars a day, and he asked if I had any family. Why would he ask me that?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "You both know why he asks. What do you tell the men in the line?",
+    "options": [
+     {
+      "id": "two_dead_soup_0",
+      "text": "\"Don't take any work from him.\"",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "two_dead_soup_1",
+      "text": "Nothing yet. He must not be warned",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_dead_soup_end"
+   },
+   {
     "type": "photograph",
     "key": "crisp",
     "objective": "Photograph Mr. Crisp while he hires Teddy Wicks",
@@ -10270,7 +10331,8 @@
       "teddy",
       "Teddy Wicks, sir. I'll take the job."
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "follow",
@@ -10521,7 +10583,28 @@
       "detected": true
      }
     ],
-    "failGoto": "strike"
+    "failGoto": "strike",
+    "friends": [
+     {
+      "task": "Stand across the street, and watch the deputies",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": -701,
+         "z": 75,
+         "ref": [
+          "front",
+          "grapevine_bank",
+          -14,
+          18
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
    {
     "type": "interact",
@@ -10595,7 +10678,28 @@
       "detected": true
      }
     ],
-    "failGoto": "strike"
+    "failGoto": "strike",
+    "friends": [
+     {
+      "task": "Stand across the street, and watch the deputies",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": -701,
+         "z": 75,
+         "ref": [
+          "front",
+          "grapevine_bank",
+          -14,
+          18
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
    {
     "type": "interact",
@@ -11320,7 +11424,8 @@
       "at": {
        "loc": "dallas_hotel",
        "dx": -3,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "work"
      },
@@ -11630,10 +11735,16 @@
    {
     "type": "goto",
     "at": {
-     "loc": "dallas_hotel",
-     "dx": 6,
-     "dz": -14,
-     "layer": "cellar"
+     "x": 239.9,
+     "z": 728,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dallas_hotel",
+      6,
+      -10.4
+     ]
     },
     "radius": 6,
     "objective": "Get down to the grate in the laundry cellar",
@@ -11670,34 +11781,29 @@
     "type": "race",
     "checkpoints": [
      {
-      "loc": "dallas_hotel",
-      "dx": -40,
-      "dz": 18,
-      "layer": "drain"
+      "x": 201,
+      "z": 640,
+      "level": "drain"
      },
      {
-      "loc": "dallas_hotel",
-      "dx": -190,
-      "dz": 66,
-      "layer": "drain"
+      "x": 201,
+      "z": 640,
+      "level": "drain"
      },
      {
-      "loc": "dallas_hotel",
-      "dx": -350,
-      "dz": 122,
-      "layer": "drain"
+      "x": -233.6,
+      "z": 719.3,
+      "level": "drain"
      },
      {
-      "loc": "dallas_hotel",
-      "dx": -520,
-      "dz": 182,
-      "layer": "drain"
+      "x": -328.4,
+      "z": 784.8,
+      "level": "drain"
      },
      {
-      "loc": "hoover_camp",
-      "dx": 34,
-      "dz": -20,
-      "layer": "drain"
+      "x": -456,
+      "z": 816.5,
+      "level": "drain"
      }
     ],
     "laps": 1,
@@ -14956,7 +15062,8 @@
     "at": {
      "loc": "radio_mast",
      "dx": 2,
-     "dz": 6
+     "dz": 6,
+     "side": "in"
     },
     "failIf": [
      {
@@ -15280,7 +15387,8 @@
       "at": {
        "loc": "joplin_saloon",
        "dx": 2,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -15537,10 +15645,9 @@
    {
     "type": "goto",
     "at": {
-     "loc": "commerce_mine",
-     "dx": -27,
-     "dz": -36,
-     "layer": "mine"
+     "x": 935,
+     "z": -970.4,
+     "level": "tunnel"
     },
     "radius": 7,
     "onFoot": true,
@@ -15697,10 +15804,9 @@
       "type": "pickup",
       "item": "bank_sack",
       "at": {
-       "loc": "commerce_mine",
-       "dx": -24,
-       "dz": -33,
-       "layer": "mine"
+       "x": 928,
+       "z": -966.6,
+       "level": "tunnel"
       },
       "label": "Sack of metal washers",
       "quest": true
@@ -16303,7 +16409,8 @@
       "at": {
        "loc": "dallas_jazz",
        "dx": 4,
-       "dz": 5
+       "dz": 5,
+       "side": "in"
       },
       "behavior": "sit",
       "essential": true
@@ -17151,6 +17258,46 @@
       "faction": "civilian",
       "essential": true
      }
+    ],
+    "friends": [
+     {
+      "task": "Prepare a second trail for the dogs",
+      "steps": [
+       {
+        "at": {
+         "x": 1518,
+         "z": 1352,
+         "ref": [
+          "back",
+          "gibsland_church",
+          -6,
+          8
+         ]
+        },
+        "prompt": "Take the old blanket from the fence",
+        "hold": 1.5
+       },
+       {
+        "at": {
+         "x": 1528,
+         "z": 1342,
+         "ref": [
+          "back",
+          "gibsland_church",
+          -16,
+          18
+         ]
+        },
+        "prompt": "Drag it along the ditch",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_bayou_trail": true
+       }
+      }
+     }
     ]
    },
    {
@@ -17176,12 +17323,66 @@
     "with": "sister_odessa"
    },
    {
+    "type": "jump",
+    "to": "two_bayou_trail_yes",
+    "if": {
+     "flag": "two_bayou_trail"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_bayou_trail_end"
+   },
+   {
+    "type": "label",
+    "name": "two_bayou_trail_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "sister_odessa",
+      "Two trails! Those dogs will not know which of you to bark at."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The dogs have not eaten today. Nobody has told them what they are looking for.",
+    "options": [
+     {
+      "id": "two_bayou_trail_0",
+      "text": "Leave your sandwiches on the second trail",
+      "effects": {
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "two_bayou_trail_1",
+      "text": "Leave Mr. Tolbert's own hat there",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_bayou_trail_end"
+   },
+   {
     "type": "interact",
     "at": {
-     "loc": "gibsland_church",
-     "dx": 2,
-     "dz": -3,
-     "layer": "cellar"
+     "x": 1516.4,
+     "z": 1369,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "gibsland_church",
+      2,
+      -3
+     ]
     },
     "prompt": "Go down to the church cellar",
     "hold": 0,
@@ -17195,7 +17396,8 @@
       "at": {
        "loc": "gibsland_church",
        "dx": 3,
-       "dz": -4
+       "dz": -4,
+       "side": "in"
       },
       "behavior": "cower",
       "essential": true
@@ -17306,7 +17508,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "interact",
@@ -17642,7 +17845,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "photograph",
@@ -17731,7 +17935,8 @@
     "at": {
      "loc": "gibsland_church",
      "dx": 2,
-     "dz": 3
+     "dz": 3,
+     "side": "in"
     },
     "prompt": "Ring the church bell",
     "hold": 9,
@@ -17827,6 +18032,48 @@
       "Earl Tolbert",
       "I'm not leaving without him!"
      ]
+    ],
+    "friends": [
+     {
+      "task": "Push the benches against the door",
+      "steps": [
+       {
+        "at": {
+         "x": 1512,
+         "z": 1373,
+         "indoor": true,
+         "ref": [
+          "in",
+          "gibsland_church",
+          0,
+          4
+         ]
+        },
+        "prompt": "Push a bench against the door",
+        "hold": 3
+       },
+       {
+        "at": {
+         "x": 1511,
+         "z": 1373,
+         "indoor": true,
+         "ref": [
+          "in",
+          "gibsland_church",
+          1,
+          4
+         ]
+        },
+        "prompt": "Push a second bench against it",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_bayou_bench": true
+       }
+      }
+     }
     ]
    },
    {
@@ -18207,8 +18454,8 @@
    },
    {
     "id": "windows",
-    "text": "Accuracy over 60%",
-    "test": "accuracy>60"
+    "text": "Kill nobody",
+    "test": "noKills"
    }
   ],
   "news": {
@@ -18363,7 +18610,8 @@
       "at": {
        "loc": "stringtown_jail",
        "dx": 2,
-       "dz": -3
+       "dz": -3,
+       "side": "in"
       },
       "behavior": "sit",
       "health": 180
@@ -19430,7 +19678,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": 1,
-       "dz": 2
+       "dz": 2,
+       "side": "in"
       },
       "behavior": "idle",
       "faction": "criminal",
@@ -19446,7 +19695,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": -4,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "work",
       "essential": true
@@ -19459,7 +19709,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": 4,
-       "dz": 0
+       "dz": 0,
+       "side": "in"
       },
       "behavior": "sit",
       "faction": "criminal",
@@ -19473,7 +19724,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": 3,
-       "dz": 4
+       "dz": 4,
+       "side": "in"
       },
       "behavior": "sit",
       "faction": "criminal",
@@ -19487,7 +19739,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": -1,
-       "dz": 5
+       "dz": 5,
+       "side": "in"
       },
       "behavior": "sit",
       "faction": "criminal",
@@ -19741,7 +19994,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": -4,
-       "dz": -3
+       "dz": -3,
+       "side": "in"
       },
       "label": "Six wine glasses in the pantry, dusted for fingerprints. Each one has a label with a guest's name"
      },
@@ -19752,7 +20006,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": 4,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "label": "Lou Marchetti's cigarette case, with a photograph of his three daughters and a bus ticket home"
      },
@@ -19763,7 +20018,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": -3,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "label": "Guest book. Dr. Quarles has signed it with his left hand, very badly"
      }
@@ -19792,10 +20048,16 @@
    {
     "type": "interact",
     "at": {
-     "loc": "plantation_house",
-     "dx": -6,
-     "dz": -5,
-     "layer": "cellar"
+     "x": 1129,
+     "z": 1876.1,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "plantation_house",
+      -6,
+      -5
+     ]
     },
     "prompt": "Look in the wine cellar",
     "hold": 0,
@@ -20148,7 +20410,8 @@
       "at": {
        "loc": "plantation_house",
        "dx": 5,
-       "dz": -4
+       "dz": -4,
+       "side": "in"
       },
       "label": "Sol Adler's table silver, with one fork missing"
      }
@@ -20541,7 +20804,8 @@
       "at": {
        "loc": "dust_farm",
        "dx": 2,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -20569,7 +20833,8 @@
       "at": {
        "loc": "dust_farm",
        "dx": 5,
-       "dz": 4
+       "dz": 4,
+       "side": "in"
       },
       "behavior": "guard",
       "weapon": "rifle",
@@ -21057,7 +21322,8 @@
     "at": {
      "loc": "dust_farm",
      "dx": 1,
-     "dz": 0
+     "dz": 0,
+     "side": "in"
     },
     "prompt": "Hold the lantern over the table",
     "hold": 9,
@@ -21078,7 +21344,8 @@
       "at": {
        "loc": "dust_farm",
        "dx": 1,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       }
      },
      {
@@ -21686,6 +21953,32 @@
       "behavior": "guard",
       "weapon": "revolver"
      }
+    ],
+    "friends": [
+     {
+      "task": "While the others see to the car, keep the bouncer at the door talking",
+      "steps": [
+       {
+        "at": {
+         "spawn": "bouncer"
+        },
+        "prompt": "Ask what is on the menu tonight",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "bouncer"
+        },
+        "prompt": "Tell him a long joke",
+        "hold": 4
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_dr_bouncer": true
+       }
+      }
+     }
     ]
    },
    {
@@ -21841,12 +22134,62 @@
     "objective": "Wire the Packard"
    },
    {
+    "type": "jump",
+    "to": "two_dr_bouncer_yes",
+    "if": {
+     "flag": "two_dr_bouncer"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_dr_bouncer_end"
+   },
+   {
+    "type": "label",
+    "name": "two_dr_bouncer_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bouncer",
+      "That was a terrible joke. Tell me the end of it again, and I'll get you a free drink."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The bouncer likes your friend. What now?",
+    "options": [
+     {
+      "id": "two_dr_bouncer_0",
+      "text": "Take the drink, and tip him two dollars",
+      "effects": {
+       "money": -2,
+       "fame": 1
+      }
+     },
+     {
+      "id": "two_dr_bouncer_1",
+      "text": "Leave in the middle of the joke",
+      "effects": {
+       "fame": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_dr_bouncer_end"
+   },
+   {
     "type": "enter",
     "vehicle": "packard",
     "objective": "Get in the Packard",
     "onDone": {
      "heat": 1.6
-    }
+    },
+    "friends": []
    },
    {
     "type": "lose",
@@ -22636,7 +22979,8 @@
     "at": {
      "loc": "dallas_pawn",
      "dx": 2,
-     "dz": 2
+     "dz": 2,
+     "side": "in"
     },
     "behavior": "follow",
     "resident": "hattie_yoder",
@@ -22650,7 +22994,8 @@
     "at": {
      "loc": "dallas_pawn",
      "dx": 1,
-     "dz": -1
+     "dz": -1,
+     "side": "in"
     },
     "behavior": "work",
     "resident": "sol_adler",
@@ -22763,7 +23108,8 @@
       "at": {
        "loc": "dallas_pawn",
        "dx": -1,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "label": "The Yoders' $360"
      }
@@ -22889,6 +23235,39 @@
       "hattie",
       "It's twenty-nine minutes past two already. Please hurry."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Look at the map with Hattie",
+      "steps": [
+       {
+        "at": {
+         "spawn": "hattie"
+        },
+        "prompt": "Ask Hattie which road is dry",
+        "hold": 2
+       },
+       {
+        "at": {
+         "x": -663,
+         "z": 48,
+         "ref": [
+          "front",
+          "grapevine_store",
+          3,
+          6
+         ]
+        },
+        "prompt": "Clean the windshield",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_dr_map": true
+       }
+      }
+     }
     ]
    },
    {
@@ -22973,6 +23352,56 @@
     "name": "keep"
    },
    {
+    "type": "jump",
+    "to": "two_dr_map_yes",
+    "if": {
+     "flag": "two_dr_map"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_dr_map_end"
+   },
+   {
+    "type": "label",
+    "name": "two_dr_map_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hattie",
+      "One of you says left, and the other one says right. Clem and I have done that for thirty years."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Two roads go north. Both of you are sure.",
+    "options": [
+     {
+      "id": "two_dr_map_0",
+      "text": "Listen to the one with the map",
+      "effects": {
+       "opinions": {
+        "hattie_yoder": 3
+       }
+      }
+     },
+     {
+      "id": "two_dr_map_1",
+      "text": "Listen to the one at the wheel",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_dr_map_end"
+   },
+   {
     "type": "goto",
     "at": "enid_armory",
     "radius": 30,
@@ -23003,7 +23432,8 @@
       "hattie",
       "Then Mr. Crane never meant to let us keep the store. Please drive faster."
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "goto",
@@ -23037,7 +23467,8 @@
       "at": {
        "loc": "boise_store",
        "dx": 2,
-       "dz": 0
+       "dz": 0,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "clem_yoder",
@@ -23150,7 +23581,8 @@
       "at": {
        "loc": "radio_mast",
        "dx": -2,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "work",
       "resident": "sparks_delgado"
@@ -23411,6 +23843,32 @@
       "crane",
       "It says two minutes to three. I'm sorry, Sheriff. I made a mistake."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Hold the ladder",
+      "steps": [
+       {
+        "at": {
+         "x": -1617,
+         "z": -1043,
+         "ref": [
+          "front",
+          "boise_bank",
+          1,
+          3
+         ]
+        },
+        "prompt": "Hold the ladder",
+        "hold": 2.5
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_dr_ladder": true
+       }
+      }
+     }
     ]
    }
   ],
@@ -24257,7 +24715,8 @@
       "at": {
        "loc": "boise_store",
        "dx": 0,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "work",
       "resident": "clem_yoder",
@@ -24606,7 +25065,8 @@
     "at": {
      "loc": "dallas_boxing",
      "dx": 2,
-     "dz": 1
+     "dz": 1,
+     "side": "in"
     },
     "behavior": "idle",
     "resident": "knuckles_doyle",
@@ -24839,7 +25299,82 @@
       "mag",
       "You're still braking too late!"
      ]
+    ],
+    "friends": [
+     {
+      "task": "Only one of you can drive. Go into the crowd",
+      "steps": [
+       {
+        "at": {
+         "spawn": "crowd_0"
+        },
+        "prompt": "Ask who the favorite is",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "crowd_0"
+        },
+        "prompt": "Say that you know one of the drivers",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_race_bet": true
+       }
+      }
+     }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "two_race_bet_yes",
+    "if": {
+     "flag": "two_race_bet"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_race_bet_end"
+   },
+   {
+    "type": "label",
+    "name": "two_race_bet_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "crowd_0",
+      "If that's your friend at the wheel, I'll take your bet. Two dollars says the Magpie wins."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "A man in the crowd is holding out two dollars. The one who bets and the one who drives both have to want it.",
+    "options": [
+     {
+      "id": "two_race_bet_0",
+      "text": "Take the bet: two dollars on your friend",
+      "effects": {
+       "money": -2,
+       "fame": 2
+      }
+     },
+     {
+      "id": "two_race_bet_1",
+      "text": "\"I've seen my friend drive. Keep your money.\"",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_race_bet_end"
    },
    {
     "type": "goto",
@@ -24863,6 +25398,27 @@
        "dillinger": "Do you hear that? I've been in prison, so I know that sound. Somebody is sawing metal under the grandstand."
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Stand at the grandstand, and see who comes",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": -762,
+         "z": -1160,
+         "ref": [
+          "front",
+          "kansas_racetrack",
+          -8,
+          8
+         ]
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -25019,6 +25575,46 @@
        }
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Count the laps for the driver",
+      "steps": [
+       {
+        "at": {
+         "x": -774,
+         "z": -1154,
+         "ref": [
+          "front",
+          "kansas_racetrack",
+          4,
+          14
+         ]
+        },
+        "prompt": "Hold up one finger",
+        "hold": 2
+       },
+       {
+        "at": {
+         "x": -774,
+         "z": -1154,
+         "ref": [
+          "front",
+          "kansas_racetrack",
+          4,
+          14
+         ]
+        },
+        "prompt": "Hold up two fingers",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_race_flag": true
+       }
+      }
+     }
     ]
    },
    {
@@ -26520,7 +27116,8 @@
       "at": {
        "loc": "dallas_pawn",
        "dx": 1,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "behavior": "work",
       "resident": "sol_adler",
@@ -26533,7 +27130,8 @@
       "at": {
        "loc": "dallas_pawn",
        "dx": -2,
-       "dz": -4
+       "dz": -4,
+       "side": "in"
       },
       "label": "Deacon Shaw's saxophone"
      }
@@ -27483,7 +28081,8 @@
       "at": {
        "loc": "lumber_mill",
        "dx": 1,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "quest": true
      }
@@ -27994,7 +28593,8 @@
       "at": {
        "loc": "west_dallas_church",
        "dx": 1,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "eli_greer",
@@ -28031,7 +28631,8 @@
       "at": {
        "loc": "west_dallas_church",
        "dx": 0,
-       "dz": -4
+       "dz": -4,
+       "side": "in"
       },
       "quest": true
      }
@@ -28647,7 +29248,8 @@
     "at": {
      "loc": "joplin_saloon",
      "dx": 1,
-     "dz": -1
+     "dz": -1,
+     "side": "in"
     },
     "behavior": "work",
     "resident": "ruby_lamar",
@@ -28661,7 +29263,8 @@
     "at": {
      "loc": "joplin_saloon",
      "dx": -2,
-     "dz": 2
+     "dz": 2,
+     "side": "in"
     },
     "behavior": "follow",
     "essential": true
@@ -28674,7 +29277,8 @@
     "at": {
      "loc": "joplin_saloon",
      "dx": -3,
-     "dz": 1
+     "dz": 1,
+     "side": "in"
     },
     "behavior": "follow",
     "essential": true
@@ -28687,7 +29291,8 @@
     "at": {
      "loc": "joplin_saloon",
      "dx": -1,
-     "dz": 3
+     "dz": 3,
+     "side": "in"
     },
     "behavior": "follow",
     "essential": true
@@ -28855,7 +29460,8 @@
       "at": {
        "loc": "joplin_jeweler",
        "dx": 0,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "idle",
       "essential": true
@@ -29035,7 +29641,8 @@
       "at": {
        "loc": "joplin_jeweler",
        "dx": 2,
-       "dz": 6
+       "dz": 6,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "orrin_maddox",
@@ -29225,7 +29832,8 @@
       "at": {
        "loc": "joplin_saloon",
        "dx": 3,
-       "dz": -3
+       "dz": -3,
+       "side": "in"
       },
       "behavior": "sit",
       "resident": "septimus_clore",
@@ -29527,7 +30135,8 @@
     "at": {
      "loc": "kilgore_saloon",
      "dx": 2,
-     "dz": 1
+     "dz": 1,
+     "side": "in"
     },
     "behavior": "sit",
     "essential": true,
@@ -29982,7 +30591,8 @@
     "at": {
      "loc": "commerce_garage",
      "dx": 2,
-     "dz": -2
+     "dz": -2,
+     "side": "in"
     },
     "prompt": "Use Sayles' telephone",
     "hold": 0,
@@ -30091,7 +30701,8 @@
       "at": {
        "loc": "commerce_garage",
        "dx": 1,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "behavior": "idle"
      },
@@ -30103,7 +30714,8 @@
       "at": {
        "loc": "commerce_garage",
        "dx": -3,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "guard",
       "count": 2,
@@ -30217,7 +30829,8 @@
       "at": {
        "loc": "commerce_garage",
        "dx": -3,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "hostile",
       "count": 2,
@@ -31892,7 +32505,8 @@
       "at": {
        "loc": "boise_store",
        "dx": -1.5,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "clem_yoder",
@@ -31906,7 +32520,8 @@
       "at": {
        "loc": "boise_store",
        "dx": 1,
-       "dz": 0
+       "dz": 0,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "orpha_teel",
@@ -32379,7 +32994,8 @@
       "at": {
        "loc": "boise_hotel",
        "dx": 2,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "sit",
       "resident": "silas_crane",
@@ -32393,7 +33009,8 @@
       "at": {
        "loc": "boise_hotel",
        "dx": -1,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "horace_pell",
@@ -32979,7 +33596,8 @@
       "at": {
        "loc": "platte_doctor",
        "dx": 0,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "hollis_finch",
@@ -33026,7 +33644,8 @@
       "at": {
        "loc": "platte_doctor",
        "dx": 1.5,
-       "dz": 1
+       "dz": 1,
+       "side": "in"
       }
      },
      {
@@ -33865,7 +34484,33 @@
      "dz": 34
     },
     "fuse": 12,
-    "objective": "Set the first charge in the open field"
+    "objective": "Set the first charge in the open field",
+    "friends": [
+     {
+      "task": "Look into the professor's wagon",
+      "steps": [
+       {
+        "at": {
+         "spawn": "vane"
+        },
+        "prompt": "Ask him to explain his barometer",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "vane"
+        },
+        "prompt": "Ask what is in the small box",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_rain_box": true
+       }
+      }
+     }
+    ]
    },
    {
     "type": "plant",
@@ -33885,6 +34530,54 @@
     ]
    },
    {
+    "type": "jump",
+    "to": "two_rain_box_yes",
+    "if": {
+     "flag": "two_rain_box"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_rain_box_end"
+   },
+   {
+    "type": "label",
+    "name": "two_rain_box_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "vane",
+      "Don't open that box, please. It contains last Tuesday's weather, and it is still very angry."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The professor has turned his back. The box is not locked.",
+    "options": [
+     {
+      "id": "two_rain_box_0",
+      "text": "Open it. There is a sandwich inside",
+      "effects": {
+       "fame": 1
+      }
+     },
+     {
+      "id": "two_rain_box_1",
+      "text": "Leave it closed, and never find out",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_rain_box_end"
+   },
+   {
     "type": "minigame",
     "game": "shooting_gallery",
     "opts": {
@@ -33899,6 +34592,32 @@
       "vane",
       "The balloons are up! Shoot them quickly, because the wind is taking them toward the church!"
      ]
+    ],
+    "friends": [
+     {
+      "task": "Count the balloons for the others",
+      "steps": [
+       {
+        "at": {
+         "x": -1438,
+         "z": -850,
+         "ref": [
+          "front",
+          "kansas_grain",
+          8,
+          16
+         ]
+        },
+        "prompt": "Point at the next balloon",
+        "hold": 4
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_rain_count": true
+       }
+      }
+     }
     ]
    },
    {
@@ -33966,7 +34685,8 @@
       "at": {
        "loc": "boise_church",
        "dx": 3,
-       "dz": 3
+       "dz": 3,
+       "side": "in"
       },
       "behavior": "cower",
       "count": 4,
@@ -34193,7 +34913,8 @@
        "nelson": "Look at him go! He should race cars instead of selling rain!"
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "hold_up",
@@ -34495,7 +35216,8 @@
       "clem",
       "Put a bucket under that roof! There's water running off it!"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "jump",
@@ -34750,7 +35472,8 @@
       "at": {
        "loc": "boise_church",
        "dx": 4,
-       "dz": 4
+       "dz": 4,
+       "side": "in"
       },
       "quest": true
      },
@@ -34762,7 +35485,8 @@
       "at": {
        "loc": "boise_church",
        "dx": -4,
-       "dz": 5
+       "dz": 5,
+       "side": "in"
       },
       "quest": true
      },
@@ -34774,7 +35498,8 @@
       "at": {
        "loc": "boise_church",
        "dx": 0,
-       "dz": -3
+       "dz": -3,
+       "side": "in"
       },
       "quest": true
      }
@@ -34802,7 +35527,8 @@
     "at": {
      "loc": "boise_church",
      "dx": 0,
-     "dz": -4
+     "dz": -4,
+     "side": "in"
     },
     "prompt": "Lift the boards behind the pulpit",
     "hold": 0,
@@ -34818,10 +35544,16 @@
       "preset": "woman_town",
       "name": "Adele Winslow",
       "at": {
-       "loc": "boise_church",
-       "dx": 1.5,
-       "dz": -3,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        1.5,
+        -3
+       ]
       },
       "behavior": "idle",
       "resident": "adele_winslow",
@@ -34833,10 +35565,16 @@
       "preset": "farmer",
       "name": "Lodger",
       "at": {
-       "loc": "boise_church",
-       "dx": -1,
-       "dz": 2,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        -1,
+        2
+       ]
       },
       "behavior": "sit",
       "count": 4,
@@ -35626,7 +36364,8 @@
       "at": {
        "loc": "boise_bank",
        "dx": 0,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "silas_crane",
@@ -35766,7 +36505,8 @@
     "at": {
      "loc": "boise_bank",
      "dx": 2,
-     "dz": -3
+     "dz": -3,
+     "side": "in"
     },
     "prompt": "Open the desk drawer",
     "hold": 7,
@@ -35832,7 +36572,8 @@
     "at": {
      "loc": "boise_bank",
      "dx": 2,
-     "dz": -4
+     "dz": -4,
+     "side": "in"
     },
     "objective": "Photograph the false ledger on Crane's desk",
     "checkpoint": true,
@@ -37662,7 +38403,8 @@
       "at": {
        "loc": "dust_farm",
        "dx": 1.5,
-       "dz": 1.5
+       "dz": 1.5,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "dell_harker",
@@ -37733,7 +38475,8 @@
     "at": {
      "loc": "dust_farm",
      "dx": 0,
-     "dz": -1
+     "dz": -1,
+     "side": "in"
     },
     "objective": "Pull him inside before the house fills with dust",
     "timeLimit": 60,
@@ -38477,7 +39220,81 @@
        "ma_barker": "The poor old thing can hardly stand. She can't have killed a cow."
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Make friends with the lion",
+      "steps": [
+       {
+        "at": {
+         "spawn": "cage"
+        },
+        "prompt": "Hold your hand still in front of the bars",
+        "hold": 4
+       },
+       {
+        "at": {
+         "spawn": "cage"
+        },
+        "prompt": "Scratch her behind the ear",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_lion_brush": true
+       }
+      }
+     }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "two_lion_brush_yes",
+    "if": {
+     "flag": "two_lion_brush"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_lion_brush_end"
+   },
+   {
+    "type": "label",
+    "name": "two_lion_brush_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "augusta",
+      "She doesn't let strangers do that. The last one lost his hat, and he was lucky."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Augusta gives you a cold chicken for the search. Duchess will follow whoever carries it.",
+    "options": [
+     {
+      "id": "two_lion_brush_0",
+      "text": "Keep the chicken for the lion",
+      "effects": {
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "two_lion_brush_1",
+      "text": "Eat the chicken. It is a long way",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_lion_brush_end"
    },
    {
     "type": "goto",
@@ -38488,7 +39305,8 @@
     },
     "radius": 9,
     "objective": "Go to the Double R Ranch and look for tracks",
-    "checkpoint": true
+    "checkpoint": true,
+    "friends": []
    },
    {
     "type": "photograph",
@@ -38954,6 +39772,25 @@
        "dz": 46
       }
      }
+    ],
+    "friends": [
+     {
+      "task": "Somebody has to calm Duchess before the drive",
+      "steps": [
+       {
+        "at": {
+         "spawn": "lion_crate"
+        },
+        "prompt": "Sing to her through the bars",
+        "hold": 5
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_lion_sing": true
+       }
+      }
+     }
     ]
    },
    {
@@ -39180,7 +40017,8 @@
       "at": {
        "loc": "west_dallas_church",
        "dx": 2,
-       "dz": 2
+       "dz": 2,
+       "side": "in"
       },
       "behavior": "sit",
       "resident": "wiley_tubbs",
@@ -39475,6 +40313,33 @@
       "lucius",
       "Take your time. I'll keep it secret."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Make a false confession of your own",
+      "steps": [
+       {
+        "at": {
+         "x": -242,
+         "z": 1718,
+         "indoor": true,
+         "ref": [
+          "in",
+          "revival_tent",
+          2,
+          -2
+         ]
+        },
+        "prompt": "Confess that you stole the governor's dog",
+        "hold": 4
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_sins_dog": true
+       }
+      }
+     }
     ]
    },
    {
@@ -39571,6 +40436,28 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Sit in the back row, and watch the hats from there",
+      "watch": true,
+      "radius": 4,
+      "steps": [
+       {
+        "at": {
+         "x": -237,
+         "z": 1724,
+         "indoor": true,
+         "ref": [
+          "in",
+          "revival_tent",
+          -3,
+          4
+         ]
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -39709,6 +40596,58 @@
     "name": "hm_end"
    },
    {
+    "type": "jump",
+    "to": "two_sins_dog_yes",
+    "if": {
+     "flag": "two_sins_dog"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_sins_dog_end"
+   },
+   {
+    "type": "label",
+    "name": "two_sins_dog_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "I've got a letter as well. \"We know about the governor's dog. Two dollars.\"",
+      {
+       "any": "I've got a letter as well. \"We know about the governor's dog. Two dollars.\""
+      }
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "They want two dollars, for a dog that never existed.",
+    "options": [
+     {
+      "id": "two_sins_dog_0",
+      "text": "Pay with two brass buttons",
+      "effects": {
+       "fame": 1
+      }
+     },
+     {
+      "id": "two_sins_dog_1",
+      "text": "Pay two real dollars, so they feel safe",
+      "effects": {
+       "money": -2,
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_sins_dog_end"
+   },
+   {
     "type": "photograph",
     "key": "vesper",
     "timeLimit": 60,
@@ -39815,7 +40754,8 @@
      {
       "dead": "vesper"
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "dialogue",
@@ -41454,7 +42394,8 @@
       "at": {
        "loc": "boise_church",
        "dx": 2,
-       "dz": -2
+       "dz": -2,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "josiah_pike",
@@ -41468,7 +42409,8 @@
       "at": {
        "loc": "boise_church",
        "dx": -2,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "hattie_yoder",
@@ -41482,7 +42424,8 @@
       "at": {
        "loc": "boise_church",
        "dx": -2,
-       "dz": 2
+       "dz": 2,
+       "side": "in"
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -41647,10 +42590,16 @@
    {
     "type": "goto",
     "at": {
-     "loc": "boise_church",
-     "dx": 0,
-     "dz": 0,
-     "layer": "cellar"
+     "x": -1673,
+     "z": -962,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "boise_church",
+      0,
+      0
+     ]
     },
     "radius": 6,
     "onFoot": true,
@@ -41664,10 +42613,16 @@
       "preset": "woman_town",
       "name": "Hattie Yoder",
       "at": {
-       "loc": "boise_church",
-       "dx": -2,
-       "dz": -1,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        -2,
+        -1
+       ]
       },
       "behavior": "idle",
       "resident": "hattie_yoder",
@@ -41679,10 +42634,16 @@
       "preset": "doctor",
       "name": "June Hadley",
       "at": {
-       "loc": "boise_church",
-       "dx": -2,
-       "dz": 2,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        -2,
+        2
+       ]
       },
       "behavior": "idle",
       "resident": "june_hadley",
@@ -41695,10 +42656,16 @@
       "preset": "preacher",
       "name": "Brother Josiah Pike",
       "at": {
-       "loc": "boise_church",
-       "dx": 2,
-       "dz": 1,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        2,
+        1
+       ]
       },
       "behavior": "idle",
       "resident": "josiah_pike",
@@ -41710,10 +42677,16 @@
       "preset": "farmer",
       "name": "Townsman",
       "at": {
-       "loc": "boise_church",
-       "dx": 0,
-       "dz": 0,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        0,
+        0
+       ]
       },
       "behavior": "sit",
       "count": 10,
@@ -41790,10 +42763,16 @@
       "preset": "banker",
       "name": "Silas Crane",
       "at": {
-       "loc": "boise_church",
-       "dx": -1,
-       "dz": -2,
-       "layer": "cellar"
+       "x": -1673,
+       "z": -962,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "boise_church",
+        -1,
+        -2
+       ]
       },
       "behavior": "idle",
       "resident": "silas_crane",
@@ -41818,10 +42797,16 @@
    {
     "type": "interact",
     "at": {
-     "loc": "boise_church",
-     "dx": 2,
-     "dz": -3,
-     "layer": "cellar"
+     "x": -1673,
+     "z": -962,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "boise_church",
+      2,
+      -3
+     ]
     },
     "prompt": "Hold up the beam on the north side",
     "hold": 6,
@@ -42406,6 +43391,32 @@
       "ray",
       "In winter, yes. That's why I like to have a good suit."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Raymond wants to see himself from behind",
+      "steps": [
+       {
+        "at": {
+         "spawn": "tailor"
+        },
+        "prompt": "Take the second mirror from the tailor",
+        "hold": 1
+       },
+       {
+        "at": {
+         "spawn": "ray"
+        },
+        "prompt": "Hold the mirror behind Raymond",
+        "hold": 4
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_ray_mirror": true
+       }
+      }
+     }
     ]
    },
    {
@@ -42433,6 +43444,54 @@
     "with": "tailor"
    },
    {
+    "type": "jump",
+    "to": "two_ray_mirror_yes",
+    "if": {
+     "flag": "two_ray_mirror"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_ray_mirror_end"
+   },
+   {
+    "type": "label",
+    "name": "two_ray_mirror_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "tailor",
+      "One of you is shaking your head, and the other one is nodding. What should I sew?"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Raymond wants a purple lining. Nobody would see it, unless he ran.",
+    "options": [
+     {
+      "id": "two_ray_mirror_0",
+      "text": "Purple. It is his suit",
+      "effects": {
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "two_ray_mirror_1",
+      "text": "Gray. He will have to run",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_ray_mirror_end"
+   },
+   {
     "type": "goto",
     "at": "dallas_paper",
     "radius": 9,
@@ -42456,7 +43515,8 @@
       "resident": "opal_reeves",
       "essential": true
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "dialogue",
@@ -42551,6 +43611,32 @@
       "plain_0",
       "Yes. We take him when the picture ends."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Sit down behind one of the policemen",
+      "steps": [
+       {
+        "at": {
+         "spawn": "plain_1"
+        },
+        "prompt": "Ask if the seat is free",
+        "hold": 1.5
+       },
+       {
+        "at": {
+         "spawn": "plain_1"
+        },
+        "prompt": "Eat peanuts as loudly as you can",
+        "hold": 5
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_ray_seat": true
+       }
+      }
+     }
     ]
    },
    {
@@ -42725,7 +43811,8 @@
       "heading": 1.571,
       "color": "#2c3a2e"
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "escape",
@@ -44372,8 +45459,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 825,
-     "z": -1003,
+     "x": 892.7,
+     "z": -969.5,
      "level": "tunnel"
     },
     "radius": 6,
@@ -44398,8 +45485,8 @@
     "type": "plant",
     "item": "dynamite",
     "at": {
-     "x": 825,
-     "z": -977,
+     "x": 928,
+     "z": -966.6,
      "level": "tunnel"
     },
     "fuse": 12,
@@ -44409,8 +45496,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 825,
-     "z": -945,
+     "x": 958,
+     "z": -986.3,
      "level": "tunnel"
     },
     "radius": 8,
@@ -46374,8 +47461,8 @@
    {
     "type": "sneak",
     "at": {
-     "x": -526,
-     "z": 986,
+     "x": -488,
+     "z": 817.6,
      "level": "drain"
     },
     "detectors": [
@@ -51465,6 +52552,32 @@
        }
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Talk to the porters while the others talk to Mr. Sprague",
+      "steps": [
+       {
+        "at": {
+         "spawn": "porters_0"
+        },
+        "prompt": "Help them lift a crate",
+        "hold": 3
+       },
+       {
+        "at": {
+         "spawn": "porters_0"
+        },
+        "prompt": "Ask about the watchman",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_alibi_porter": true
+       }
+      }
+     }
     ]
    },
    {
@@ -51514,6 +52627,56 @@
     ]
    },
    {
+    "type": "jump",
+    "to": "two_alibi_porter_yes",
+    "if": {
+     "flag": "two_alibi_porter"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_alibi_porter_end"
+   },
+   {
+    "type": "label",
+    "name": "two_alibi_porter_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "porters_0",
+      "He always whistled on his round. That night he stopped whistling at the north dock."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The porter could lose his job if Sprague hears who said that.",
+    "options": [
+     {
+      "id": "two_alibi_porter_0",
+      "text": "Write it down, without his name",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "two_alibi_porter_1",
+      "text": "Write it down with his name, because Opal needs a witness",
+      "effects": {
+       "opinions": {
+        "opal_reeves": 4
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_alibi_porter_end"
+   },
+   {
     "type": "interact",
     "objective": "Find the watchman's clock on the north dock",
     "at": {
@@ -51540,7 +52703,8 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "race",
@@ -51668,6 +52832,47 @@
        "dz": -28
       }
      }
+    ],
+    "friends": [
+     {
+      "task": "Stand at the corner of the dock, and watch the loaders",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": 391,
+         "z": 1037,
+         "ref": [
+          "front",
+          "dallas_market",
+          -16,
+          10
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "task": "Get the loaders to look the other way",
+      "distract": 9,
+      "steps": [
+       {
+        "at": {
+         "x": 359,
+         "z": 1041,
+         "ref": [
+          "front",
+          "dallas_market",
+          16,
+          14
+         ]
+        },
+        "prompt": "Tip over a crate of apples",
+        "hold": 1
+       }
+      ]
+     }
     ]
    },
    {
@@ -51698,7 +52903,8 @@
        "any": "Sprague is smuggling stolen rifles. Bligh came here to turn his last key and saw them, so Sprague had him shot."
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "jump",
@@ -52247,6 +53453,27 @@
       "behavior": "idle",
       "faction": "civilian",
       "essential": true
+     }
+    ],
+    "friends": [
+     {
+      "task": "Stand at the corner of the yard, and watch the policemen",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": 339,
+         "z": 542,
+         "ref": [
+          "back",
+          "dallas_police",
+          -14,
+          12
+         ]
+        }
+       }
+      ]
      }
     ]
    },
@@ -53240,7 +54467,81 @@
       "Mr. Smith, picker",
       "Since March. Every time I finish my forty days, they arrest me again at the gate."
      ]
+    ],
+    "friends": [
+     {
+      "task": "You are not a prisoner. Carry water to the men, and listen",
+      "steps": [
+       {
+        "at": {
+         "spawn": "hands_0"
+        },
+        "prompt": "Give him the ladle",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "hands_0"
+        },
+        "prompt": "Ask where Judge Tibbs keeps the key",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_costs_water": true
+       }
+      }
+     }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "two_costs_water_yes",
+    "if": {
+     "flag": "two_costs_water"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_costs_water_end"
+   },
+   {
+    "type": "label",
+    "name": "two_costs_water_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "hands_0",
+      "Tell your friend Smith that Tibbs counts his money at ten, and then he sleeps like a stone."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Your friend is carrying sacks on the other side of the yard. How do you tell them?",
+    "options": [
+     {
+      "id": "two_costs_water_0",
+      "text": "Whistle twice, and point at the office",
+      "effects": {
+       "fame": 1
+      }
+     },
+     {
+      "id": "two_costs_water_1",
+      "text": "Write it on the bottom of the water bucket",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_costs_water_end"
    },
    {
     "type": "collect",
@@ -53324,7 +54625,8 @@
     "opts": {
      "difficulty": 2,
      "label": "Tibbs's cash box"
-    }
+    },
+    "friends": []
    },
    {
     "type": "collect",
@@ -53375,7 +54677,7 @@
     "options": [
      {
       "id": "swear",
-      "text": "Wait for court, and have Judge Strait sworn in in front of everybody",
+      "text": "Wait for court, and see Judge Strait take the oath in front of everybody",
       "goto": "swear",
       "effects": {
        "flags": {
@@ -59699,11 +61001,16 @@
     "type": "goto",
     "objective": "Go down Nell Ortega's cellar steps",
     "at": {
-     "loc": "west_dallas_store",
-     "dx": 0,
-     "dz": -12,
-     "side": "back",
-     "layer": "cellar"
+     "x": -777.5,
+     "z": 587.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "west_dallas_store",
+      0,
+      -5.4
+     ]
     },
     "radius": 5,
     "onFoot": true,
@@ -59714,11 +61021,16 @@
       "preset": "worker",
       "name": "Man eating beans",
       "at": {
-       "loc": "west_dallas_store",
-       "dx": 1,
-       "dz": -3,
-       "side": "in",
-       "layer": "cellar"
+       "x": -777.5,
+       "z": 587.2,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "west_dallas_store",
+        1,
+        -3
+       ]
       },
       "behavior": "sit",
       "faction": "civilian",
@@ -61711,10 +63023,16 @@
     "type": "goto",
     "objective": "Go down the cellar steps under the kiln house",
     "at": {
-     "loc": "cement_works",
-     "dx": 4,
-     "dz": -8,
-     "layer": "cellar"
+     "x": -1135.4,
+     "z": 848.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "cement_works",
+      4,
+      -6
+     ]
     },
     "radius": 5,
     "onFoot": true
@@ -61766,10 +63084,16 @@
       "preset": "man_town",
       "name": "Mr. Clarence Whipple",
       "at": {
-       "loc": "cement_works",
-       "dx": 4,
-       "dz": -10,
-       "layer": "cellar"
+       "x": -1135.4,
+       "z": 848.2,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "cement_works",
+        4,
+        -6
+       ]
       },
       "behavior": "sit",
       "faction": "civilian",
@@ -61781,10 +63105,16 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "loc": "cement_works",
-       "dx": 2,
-       "dz": -11,
-       "layer": "cellar"
+       "x": -1135.4,
+       "z": 848.2,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "cement_works",
+        2,
+        -6
+       ]
       }
      }
     ]
@@ -61829,10 +63159,16 @@
       "preset": "man_town",
       "name": "Mr. Clarence Whipple",
       "at": {
-       "loc": "cement_works",
-       "dx": 4,
-       "dz": -10,
-       "layer": "cellar"
+       "x": -1135.4,
+       "z": 848.2,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "cement_works",
+        4,
+        -6
+       ]
       },
       "behavior": "sit",
       "faction": "civilian",
@@ -61844,10 +63180,16 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "loc": "cement_works",
-       "dx": 2,
-       "dz": -11,
-       "layer": "cellar"
+       "x": -1135.4,
+       "z": 848.2,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "cement_works",
+        2,
+        -6
+       ]
       }
      }
     ]
@@ -61889,10 +63231,16 @@
     "type": "interact",
     "objective": "Read Mr. Whipple's notes of the calls",
     "at": {
-     "loc": "cement_works",
-     "dx": 2,
-     "dz": -10,
-     "layer": "cellar"
+     "x": -1135.4,
+     "z": 848.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "cement_works",
+      2,
+      -6
+     ]
     },
     "prompt": "Read thirty-three days of telephone calls",
     "hold": 0,
@@ -62174,10 +63522,9 @@
     "objective": "Take both mothers out through the storm drain",
     "key": "cumie_barrow",
     "at": {
-     "loc": "hoover_camp",
-     "dx": 34,
-     "dz": -20,
-     "layer": "drain"
+     "x": -456,
+     "z": 816.5,
+     "level": "drain"
     },
     "checkpoint": true,
     "failIf": [
@@ -62472,10 +63819,16 @@
     "objective": "Set a charge under the kiln house",
     "item": "dynamite",
     "at": {
-     "loc": "cement_works",
-     "dx": 2,
-     "dz": -11,
-     "layer": "cellar"
+     "x": -1135.4,
+     "z": 848.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "cement_works",
+      2,
+      -6
+     ]
     },
     "fuse": 20,
     "say": [
@@ -63727,6 +65080,33 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Get ready for the man with the axe",
+      "steps": [
+       {
+        "at": {
+         "spawn": "mash_0"
+        },
+        "prompt": "Take the cowbell that hangs beside the barrels",
+        "hold": 1.5
+       },
+       {
+        "at": {
+         "x": 1764,
+         "z": -772
+        },
+        "prompt": "Tie the bell to a string across the path",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_corn_bell": true
+       }
+      }
+     }
     ]
    },
    {
@@ -63753,6 +65133,57 @@
       }
      ]
     ]
+   },
+   {
+    "type": "jump",
+    "to": "two_corn_bell_yes",
+    "if": {
+     "flag": "two_corn_bell"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_corn_bell_end"
+   },
+   {
+    "type": "label",
+    "name": "two_corn_bell_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "bonnie",
+      "The bell rang. He's on the path, and he hasn't seen us.",
+      {
+       "any": "The bell rang. He's on the path, and he hasn't seen us."
+      }
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "He limps, and he is carrying a heavy axe.",
+    "options": [
+     {
+      "id": "two_corn_bell_0",
+      "text": "Take the bell away before you follow him, so he does not get frightened",
+      "effects": {
+       "sympathy": 1
+      }
+     },
+     {
+      "id": "two_corn_bell_1",
+      "text": "Leave the bell. It may ring again",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_corn_bell_end"
    },
    {
     "type": "follow",
@@ -63821,6 +65252,21 @@
        }
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Stay on the slope, and show the others where he goes",
+      "watch": true,
+      "radius": 6,
+      "steps": [
+       {
+        "at": {
+         "x": 1748,
+         "z": -784
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -63892,7 +65338,8 @@
        "floyd": "The path's well worn. He must have lived up here for a while."
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "dialogue",
@@ -64392,9 +65839,9 @@
     "test": "noDamage"
    },
    {
-    "id": "aim",
-    "text": "Accuracy above 60%",
-    "test": "accuracy>60"
+    "id": "gentle",
+    "text": "Kill nobody",
+    "test": "noKills"
    }
   ],
   "epilogue": "Nobody has broken a barrel at the still since. Granny Fitch keeps the silver dollars on her mantel.",
@@ -64496,7 +65943,33 @@
      "z": 1018
     },
     "radius": 12,
-    "objective": "Ask at the Riverbank Hooverville. The sick men lived there"
+    "objective": "Ask at the Riverbank Hooverville. The sick men lived there",
+    "friends": [
+     {
+      "task": "Help the men in the camp",
+      "steps": [
+       {
+        "at": {
+         "x": -485,
+         "z": 1032,
+         "ref": [
+          "front",
+          "hoover_camp",
+          5,
+          8
+         ]
+        },
+        "prompt": "Read a letter aloud for a man who lost his glasses",
+        "hold": 4
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_jake_read": true
+       }
+      }
+     }
+    ]
    },
    {
     "type": "dialogue",
@@ -64535,6 +66008,57 @@
       "essential": true
      }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "two_jake_read_yes",
+    "if": {
+     "flag": "two_jake_read"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_jake_read_end"
+   },
+   {
+    "type": "label",
+    "name": "two_jake_read_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "harp",
+      "Your friend reads well. Read them what is on this bottle, and tell them what it does to a man's legs."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Somebody has to tell the camp. The other one looks for the bottles.",
+    "options": [
+     {
+      "id": "two_jake_read_0",
+      "text": "Say it loudly, to everybody at once",
+      "effects": {
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "two_jake_read_1",
+      "text": "Say it quietly, from tent to tent, so nobody is ashamed",
+      "effects": {
+       "sympathy": 2,
+       "opinions": {
+        "irene_voss": 3
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_jake_read_end"
    },
    {
     "type": "collect",
@@ -64789,7 +66313,8 @@
      {
       "vehicleDestroyed": "grey"
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "collect",
@@ -64914,6 +66439,32 @@
       "cw_c",
       "I don't know. But don't get it on your hands. Somebody did last week, and he's in the hospital."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Ask the chemist for work, so he does not look at the others",
+      "steps": [
+       {
+        "at": {
+         "spawn": "quill"
+        },
+        "prompt": "Ask what he pays",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "quill"
+        },
+        "prompt": "Say that you can read and write",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_jake_quill": true
+       }
+      }
+     }
     ]
    },
    {
@@ -64954,7 +66505,8 @@
        "nelson": "It's AUGUST now, and you're still MAKING it!"
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "destroy",
@@ -67854,8 +69406,8 @@
       "preset": "gangster",
       "name": "Smuggler",
       "at": {
-       "x": -371,
-       "z": 926,
+       "x": -394.8,
+       "z": 806.9,
        "level": "drain"
       },
       "behavior": "guard",
@@ -67869,8 +69421,8 @@
       "type": "prop",
       "prop": "crate",
       "at": {
-       "x": -366,
-       "z": 921,
+       "x": -394.8,
+       "z": 806.9,
        "level": "drain"
       },
       "count": 5,
@@ -67882,8 +69434,8 @@
       "item": "case_whiskey",
       "label": "Case of whiskey",
       "at": {
-       "x": -371,
-       "z": 926,
+       "x": -394.8,
+       "z": 806.9,
        "level": "drain"
       },
       "quest": true
@@ -67894,8 +69446,8 @@
       "item": "case_whiskey",
       "label": "Case of whiskey",
       "at": {
-       "x": -355,
-       "z": 913,
+       "x": -383.2,
+       "z": 803.9,
        "level": "drain"
       },
       "quest": true
@@ -67906,8 +69458,8 @@
       "item": "case_whiskey",
       "label": "Case of whiskey",
       "at": {
-       "x": -333,
-       "z": 896,
+       "x": -364,
+       "z": 798,
        "level": "drain"
       },
       "quest": true
@@ -67949,8 +69501,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 9,
-     "z": 630,
+     "x": 9.6,
+     "z": 551.5,
      "level": "drain"
     },
     "prompt": "Break open the iron gate",
@@ -67966,8 +69518,8 @@
       "preset": "man_town",
       "name": "Man in the drain",
       "at": {
-       "x": 20,
-       "z": 622,
+       "x": 15.6,
+       "z": 551.4,
        "level": "drain"
       },
       "behavior": "cower",
@@ -69853,8 +71405,8 @@
       "preset": "worker",
       "name": "Lonnie Tate",
       "at": {
-       "x": 845,
-       "z": -1040,
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "behavior": "sit",
@@ -69867,8 +71419,8 @@
       "preset": "worker",
       "name": "Barrel roller",
       "at": {
-       "x": 850,
-       "z": -1042,
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "behavior": "sit",
@@ -69880,8 +71432,8 @@
       "type": "prop",
       "prop": "barrel",
       "at": {
-       "x": 853,
-       "z": -1047,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "count": 6,
@@ -69985,8 +71537,8 @@
    {
     "type": "goto",
     "at": {
-     "x": 843,
-     "z": -1037,
+     "x": 906.8,
+     "z": -962.2,
      "level": "tunnel"
     },
     "radius": 6,
@@ -70023,8 +71575,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 853,
-     "z": -1047,
+     "x": 928,
+     "z": -966.6,
      "level": "tunnel"
     },
     "prompt": "Open a barrel",
@@ -70142,8 +71694,8 @@
       "preset": "banker",
       "name": "Felix Drummond",
       "at": {
-       "x": 835,
-       "z": -1037,
+       "x": 906.8,
+       "z": -962.2,
        "level": "tunnel"
       },
       "behavior": "idle",
@@ -70156,8 +71708,8 @@
       "preset": "gangster",
       "name": "Babe Mundy",
       "at": {
-       "x": 839,
-       "z": -1036,
+       "x": 906.8,
+       "z": -962.2,
        "level": "tunnel"
       },
       "behavior": "idle",
@@ -70189,8 +71741,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 833,
-       "z": -1043,
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "label": "Fuse behind a wooden post",
@@ -70201,8 +71753,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 858,
-       "z": -1039,
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "label": "Fuse under an ore car",
@@ -70213,8 +71765,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 855,
-       "z": -1029,
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "label": "Fuse in a lunch pail",
@@ -70225,8 +71777,8 @@
       "type": "pickup",
       "item": "rope",
       "at": {
-       "x": 839,
-       "z": -1047,
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "label": "Fuse in the barrel with the frog",
@@ -70259,8 +71811,8 @@
    {
     "type": "interact",
     "at": {
-     "x": 851,
-     "z": -1043,
+     "x": 920.5,
+     "z": -963.7,
      "level": "tunnel"
     },
     "prompt": "Knock away the wooden block",
@@ -70281,8 +71833,8 @@
       "preset": "gangster",
       "name": "Strikebreaker",
       "at": {
-       "x": 829,
-       "z": -1023,
+       "x": 887,
+       "z": -975,
        "level": "tunnel"
       },
       "behavior": "guard",
@@ -70351,8 +71903,8 @@
       "preset": "gangster",
       "name": "Strikebreaker",
       "at": {
-       "x": 835,
-       "z": -1031,
+       "x": 899.3,
+       "z": -964.9,
        "level": "tunnel"
       },
       "behavior": "hostile",
@@ -84537,6 +86089,52 @@
       "typist",
       "\"The... sus... pect...\" Where is the P? Who has moved the P?"
      ]
+    ],
+    "friends": [
+     {
+      "task": "Keep the policeman at the front door busy",
+      "steps": [
+       {
+        "at": {
+         "spawn": "night_cop"
+        },
+        "prompt": "Say that somebody is letting the air out of the police cars",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "night_cop"
+        },
+        "prompt": "Describe a man you have never seen",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_file_cars": true
+       }
+      }
+     },
+     {
+      "task": "Get the policeman at the door to look down the street",
+      "distract": 9,
+      "steps": [
+       {
+        "at": {
+         "x": 309,
+         "z": 593,
+         "ref": [
+          "front",
+          "dallas_police",
+          16,
+          16
+         ]
+        },
+        "prompt": "Knock over a trash can",
+        "hold": 1
+       }
+      ]
+     }
     ]
    },
    {
@@ -84557,7 +86155,8 @@
     "hold": 2.5,
     "checkpoint": true,
     "music": "tension",
-    "objective": "Read the file on you. You can take one page, change it, leave a false one, or leave everything as it is"
+    "objective": "Read the file on you. You can take one page, change it, leave a false one, or leave everything as it is",
+    "friends": []
    },
    {
     "type": "jump",
@@ -84805,6 +86404,54 @@
     ]
    },
    {
+    "type": "jump",
+    "to": "two_file_cars_yes",
+    "if": {
+     "flag": "two_file_cars"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_file_cars_end"
+   },
+   {
+    "type": "label",
+    "name": "two_file_cars_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "night_cop",
+      "A tall man, a short man, or a man with a wooden leg? You've told me three different things."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The policeman has written down everything. Tomorrow it will lie in the file.",
+    "options": [
+     {
+      "id": "two_file_cars_0",
+      "text": "Agree on the man with the wooden leg",
+      "effects": {
+       "fame": 1
+      }
+     },
+     {
+      "id": "two_file_cars_1",
+      "text": "\"I was mistaken. It was only the wind.\"",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_file_cars_end"
+   },
+   {
     "type": "interact",
     "at": {
      "x": 326,
@@ -84878,7 +86525,8 @@
       "typist",
       "No idea. Nobody tells me anything."
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "goto",
@@ -85230,6 +86878,32 @@
        "blanche": "Somebody's playing a bugle. That may be Luther Bell."
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Play a game of checkers with Slats",
+      "steps": [
+       {
+        "at": {
+         "spawn": "slats"
+        },
+        "prompt": "Sit down and move first",
+        "hold": 4
+       },
+       {
+        "at": {
+         "spawn": "slats"
+        },
+        "prompt": "Let Slats win",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_mail_checkers": true
+       }
+      }
+     }
     ]
    },
    {
@@ -85259,6 +86933,56 @@
     ]
    },
    {
+    "type": "jump",
+    "to": "two_mail_checkers_yes",
+    "if": {
+     "flag": "two_mail_checkers"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_mail_checkers_end"
+   },
+   {
+    "type": "label",
+    "name": "two_mail_checkers_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "slats",
+      "Luther won't talk to one stranger. Two strangers who share a cup of coffee, that's different."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "One cup of coffee costs a nickel. You are two.",
+    "options": [
+     {
+      "id": "two_mail_checkers_0",
+      "text": "Buy three cups: one for Luther",
+      "effects": {
+       "money": -0.15,
+       "sympathy": 2
+      }
+     },
+     {
+      "id": "two_mail_checkers_1",
+      "text": "Share one cup, so he sees you do it",
+      "effects": {
+       "money": -0.05,
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_mail_checkers_end"
+   },
+   {
     "type": "sneak",
     "at": {
      "loc": "hoover_camp",
@@ -85281,7 +87005,28 @@
       "people_luther_bolted": true
      }
     },
-    "objective": "Put your guns away and get close to Luther without frightening him"
+    "objective": "Put your guns away and get close to Luther without frightening him",
+    "friends": [
+     {
+      "task": "Stay at the fire, and see that nobody comes too close to Luther",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": -474,
+         "z": 1034,
+         "ref": [
+          "front",
+          "hoover_camp",
+          -6,
+          10
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
    {
     "type": "jump",
@@ -85444,7 +87189,8 @@
       "slats",
       "Don't pull on him! Talk to him quietly, and he'll walk with you!"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "goto",
@@ -85643,6 +87389,27 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Stay on the corner, and watch which way he goes",
+      "watch": true,
+      "radius": 6,
+      "steps": [
+       {
+        "at": {
+         "x": 577,
+         "z": 716,
+         "ref": [
+          "front",
+          "dallas_jazz",
+          -14,
+          14
+         ]
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -87303,7 +89070,8 @@
       "at": {
        "loc": "iowa_farm",
        "dx": 1,
-       "dz": -1
+       "dz": -1,
+       "side": "in"
       },
       "quest": true
      }
@@ -87447,7 +89215,8 @@
     "at": {
      "loc": "iowa_farm",
      "dx": 1,
-     "dz": -1
+     "dz": -1,
+     "side": "in"
     },
     "prompt": "Bury the can",
     "hold": 0,
@@ -91939,6 +93708,32 @@
       "amos_kern",
       "Then I'm sorry for your loss. He was a good man."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Keep the sheriff busy at the gate",
+      "steps": [
+       {
+        "at": {
+         "spawn": "amos_kern"
+        },
+        "prompt": "Ask him to hold your hymn book",
+        "hold": 1.5
+       },
+       {
+        "at": {
+         "spawn": "amos_kern"
+        },
+        "prompt": "Ask him which hymn he likes best",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_burial_hymn": true
+       }
+      }
+     }
     ]
    },
    {
@@ -91965,7 +93760,8 @@
        "blanche": "Put the lid on tight. We don't want Mr. Weems to see fins."
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "goto",
@@ -92089,6 +93885,27 @@
       "count": 6,
       "spread": 4
      }
+    ],
+    "friends": [
+     {
+      "task": "Stand between the sheriff and the veil",
+      "watch": true,
+      "radius": 4,
+      "steps": [
+       {
+        "at": {
+         "x": 1515,
+         "z": 1388,
+         "ref": [
+          "front",
+          "gibsland_church",
+          -3,
+          5
+         ]
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -92113,6 +93930,59 @@
      ]
     ],
     "music": "town"
+   },
+   {
+    "type": "jump",
+    "to": "two_burial_hymn_yes",
+    "if": {
+     "flag": "two_burial_hymn"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_burial_hymn_end"
+   },
+   {
+    "type": "label",
+    "name": "two_burial_hymn_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "odessa",
+      "You two have hymn books, so you will sing for us. Choose something Ennis liked."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Ennis is sitting beside you under a veil. What do you sing at his funeral?",
+    "options": [
+     {
+      "id": "two_burial_hymn_0",
+      "text": "\"Shall We Gather at the River\"",
+      "effects": {
+       "sympathy": 1,
+       "opinions": {
+        "sister_odessa": 2
+       }
+      }
+     },
+     {
+      "id": "two_burial_hymn_1",
+      "text": "\"Bringing In the Sheaves\", because it is short",
+      "effects": {
+       "opinions": {
+        "sister_odessa": -1
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_burial_hymn_end"
    },
    {
     "type": "wait",
@@ -93822,10 +95692,16 @@
     "type": "rescue",
     "key": "silas_crane",
     "at": {
-     "loc": "dust_farm",
-     "dx": 2,
-     "dz": 2,
-     "level": "cellar"
+     "x": -1908.2,
+     "z": -1344.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dust_farm",
+      2,
+      2
+     ]
     },
     "objective": "Somebody is calling for help near the road. Bring them into the cellar",
     "timeLimit": 200,
@@ -93891,10 +95767,16 @@
    {
     "type": "interact",
     "at": {
-     "loc": "dust_farm",
-     "dx": 0,
-     "dz": 0,
-     "level": "cellar"
+     "x": -1908.2,
+     "z": -1344.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dust_farm",
+      0,
+      0
+     ]
     },
     "prompt": "Hang the wet sheet over the cellar door",
     "hold": 0,
@@ -93907,10 +95789,16 @@
       "preset": "woman_town",
       "name": "Mary Tandy",
       "at": {
-       "loc": "dust_farm",
-       "dx": -1,
-       "dz": -2,
-       "level": "cellar"
+       "x": -1908.2,
+       "z": -1344.2,
+       "indoor": true,
+       "level": "cellar",
+       "ref": [
+        "in",
+        "dust_farm",
+        -1,
+        -2
+       ]
       },
       "behavior": "sit",
       "faction": "civilian",
@@ -94103,10 +95991,16 @@
    {
     "type": "interact",
     "at": {
-     "loc": "dust_farm",
-     "dx": 0,
-     "dz": 0,
-     "level": "cellar"
+     "x": -1908.2,
+     "z": -1344.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dust_farm",
+      0,
+      0
+     ]
     },
     "prompt": "Hold the cellar door open",
     "hold": 11,
@@ -94148,10 +96042,16 @@
    {
     "type": "interact",
     "at": {
-     "loc": "dust_farm",
-     "dx": -1,
-     "dz": -1,
-     "level": "cellar"
+     "x": -1908.2,
+     "z": -1344.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dust_farm",
+      -1,
+      -1
+     ]
     },
     "prompt": "Hold Mary's hand",
     "hold": 9,
@@ -94340,10 +96240,16 @@
    {
     "type": "interact",
     "at": {
-     "loc": "dust_farm",
-     "dx": 0,
-     "dz": 0,
-     "level": "cellar"
+     "x": -1908.2,
+     "z": -1344.2,
+     "indoor": true,
+     "level": "cellar",
+     "ref": [
+      "in",
+      "dust_farm",
+      0,
+      0
+     ]
     },
     "prompt": "Dig out the cellar door",
     "hold": 0,
@@ -95535,6 +97441,52 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Look at the clocks beside the door, and warn the others",
+      "watch": true,
+      "radius": 4,
+      "steps": [
+       {
+        "at": {
+         "x": 1256,
+         "z": -1345,
+         "indoor": true,
+         "ref": [
+          "in",
+          "joplin_jeweler",
+          3,
+          3
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "task": "Keep Mr. Fenn at the counter",
+      "steps": [
+       {
+        "at": {
+         "spawn": "fenn"
+        },
+        "prompt": "Ask to see a wedding ring",
+        "hold": 2
+       },
+       {
+        "at": {
+         "spawn": "fenn"
+        },
+        "prompt": "Say it is too big",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_paste_ring": true
+       }
+      }
+     }
     ]
    },
    {
@@ -95741,17 +97693,16 @@
       ]
      },
      {
-      "x": 1257,
-      "z": -1351,
+      "x": 1259,
+      "z": -1341.5,
       "indoor": true,
+      "level": "cellar",
       "ref": [
        "in",
        "joplin_jeweler",
        2,
        -3
-      ],
-      "layer": "cellar",
-      "level": "cellar"
+      ]
      }
     ],
     "objective": "Mr. Fenn has broken his own window, so he can say he was robbed. Now he is running to the cellar to burn his account book. Catch him",
@@ -95803,22 +97754,22 @@
        "any": true
       }
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "sneak",
     "at": {
      "x": 1259,
-     "z": -1352,
+     "z": -1341.5,
      "indoor": true,
+     "level": "cellar",
      "ref": [
       "in",
       "joplin_jeweler",
       0,
       -4
-     ],
-     "layer": "cellar",
-     "level": "cellar"
+     ]
     },
     "detectors": [
      "floorman"
@@ -95846,6 +97797,27 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Stay at the coal chute, and listen for the guard",
+      "watch": true,
+      "radius": 4,
+      "steps": [
+       {
+        "at": {
+         "x": 1259,
+         "z": -1361,
+         "ref": [
+          "back",
+          "joplin_jeweler",
+          0,
+          4
+         ]
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -95952,17 +97924,16 @@
    {
     "type": "interact",
     "at": {
-     "x": 1257,
-     "z": -1351,
+     "x": 1259,
+     "z": -1341.5,
      "indoor": true,
+     "level": "cellar",
      "ref": [
       "in",
       "joplin_jeweler",
       2,
       -3
-     ],
-     "layer": "cellar",
-     "level": "cellar"
+     ]
     },
     "prompt": "Pull the account book out of the furnace",
     "hold": 2,
@@ -96188,6 +98159,59 @@
    {
     "type": "label",
     "name": "tray_end"
+   },
+   {
+    "type": "jump",
+    "to": "two_paste_ring_yes",
+    "if": {
+     "flag": "two_paste_ring"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_paste_ring_end"
+   },
+   {
+    "type": "label",
+    "name": "two_paste_ring_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "He let me keep the ring to show it to the family. It says \"Forever\" on the inside.",
+      {
+       "any": "He let me keep the ring to show it to the family. It says \"Forever\" on the inside."
+      }
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "One of you still has the wedding ring. It is brass.",
+    "options": [
+     {
+      "id": "two_paste_ring_0",
+      "text": "Give it to Sol for his window",
+      "effects": {
+       "opinions": {
+        "sol_adler": 3
+       }
+      }
+     },
+     {
+      "id": "two_paste_ring_1",
+      "text": "Send it back to Mr. Fenn, with a piece of coal",
+      "effects": {
+       "fame": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_paste_ring_end"
    },
    {
     "type": "goto",
@@ -96612,6 +98636,34 @@
        }
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Get the second fire ready",
+      "steps": [
+       {
+        "at": {
+         "x": 876,
+         "z": 576
+        },
+        "prompt": "Pick up dry branches",
+        "hold": 2
+       },
+       {
+        "at": {
+         "x": 871,
+         "z": 582
+        },
+        "prompt": "Pile them up",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_manna_wood": true
+       }
+      }
+     }
     ]
    },
    {
@@ -96631,6 +98683,57 @@
     }
    },
    {
+    "type": "jump",
+    "to": "two_manna_wood_yes",
+    "if": {
+     "flag": "two_manna_wood"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_manna_wood_end"
+   },
+   {
+    "type": "label",
+    "name": "two_manna_wood_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clyde",
+      "The wood is ready over there! Stay at the cross and wave your arms!",
+      {
+       "any": "The wood is ready over there! Stay at the cross and wave your arms!"
+      }
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "The airplane is turning. The pilot is looking for one sign that nobody else would give.",
+    "options": [
+     {
+      "id": "two_manna_wood_0",
+      "text": "Wave a bedsheet, both of you",
+      "effects": {
+       "fame": 1
+      }
+     },
+     {
+      "id": "two_manna_wood_1",
+      "text": "Lie down beside the cross, and make it longer",
+      "effects": {
+       "sympathy": 1
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_manna_wood_end"
+   },
+   {
     "type": "interact",
     "at": {
      "x": 870,
@@ -96644,7 +98747,8 @@
      "flags": {
       "rob_manna_late": true
      }
-    }
+    },
+    "friends": []
    },
    {
     "type": "jump",
@@ -97104,6 +99208,46 @@
       "calvin",
       "Rusk takes our pay out of the bank every Friday at noon. Then he gambles with it, in the back room of the dance hall. One of the waiters told me."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Walk around the dance hall and count the doors",
+      "steps": [
+       {
+        "at": {
+         "x": 935,
+         "z": 798,
+         "ref": [
+          "back",
+          "kilgore_saloon",
+          0,
+          4
+         ]
+        },
+        "prompt": "Look at the alley door",
+        "hold": 2
+       },
+       {
+        "at": {
+         "x": 938,
+         "z": 828,
+         "ref": [
+          "front",
+          "kilgore_saloon",
+          -3,
+          3
+         ]
+        },
+        "prompt": "Look at the front door",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_manna_doors": true
+       }
+      }
+     }
     ]
    },
    {
@@ -97180,7 +99324,8 @@
      "target": "bust"
     },
     "objective": "Win the payroll off Jack Rusk",
-    "checkpoint": true
+    "checkpoint": true,
+    "friends": []
    },
    {
     "type": "jump",
@@ -97291,7 +99436,8 @@
       "crew_1",
       "You've been gambling with our pay for five weeks!"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "collect",
@@ -97492,6 +99638,28 @@
       "kil_sheriff",
       "Your payroll? What was it doing on a card table, Mr. Rusk?"
      ]
+    ],
+    "friends": [
+     {
+      "task": "Get the constable to look the other way",
+      "distract": 9,
+      "steps": [
+       {
+        "at": {
+         "x": 919,
+         "z": 841,
+         "ref": [
+          "front",
+          "kilgore_saloon",
+          16,
+          16
+         ]
+        },
+        "prompt": "Roll an empty barrel down the street",
+        "hold": 1
+       }
+      ]
+     }
     ]
    },
    {
@@ -97889,6 +100057,47 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "Stay behind the ore cars, and watch the guards",
+      "watch": true,
+      "radius": 5,
+      "steps": [
+       {
+        "at": {
+         "x": 843,
+         "z": -987,
+         "ref": [
+          "front",
+          "commerce_mine",
+          -18,
+          16
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "task": "Get the guards to look the other way",
+      "distract": 9,
+      "steps": [
+       {
+        "at": {
+         "x": 801,
+         "z": -981,
+         "ref": [
+          "front",
+          "commerce_mine",
+          24,
+          22
+         ]
+        },
+        "prompt": "Throw a stone at a tin roof",
+        "hold": 1
+       }
+      ]
+     }
     ]
    },
    {
@@ -98029,20 +100238,14 @@
       "stroud",
       "I was afraid of him. But I've written down every dollar. Here's the list. Take it!"
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "interact",
     "at": {
-     "x": 831,
-     "z": -1049,
-     "ref": [
-      "back",
-      "commerce_mine",
-      -6,
-      2
-     ],
-     "layer": "mine",
+     "x": 914.7,
+     "z": -962.3,
      "level": "tunnel"
     },
     "prompt": "Go down into the Number Four tunnel",
@@ -98067,15 +100270,8 @@
     "type": "plant",
     "item": "dynamite",
     "at": {
-     "x": 835,
-     "z": -1051,
-     "ref": [
-      "back",
-      "commerce_mine",
-      -10,
-      4
-     ],
-     "layer": "mine",
+     "x": 920.5,
+     "z": -963.7,
      "level": "tunnel"
     },
     "fuse": 9,
@@ -98092,15 +100288,8 @@
       "preset": "worker",
       "name": "Leo Marsh",
       "at": {
-       "x": 841,
-       "z": -1053,
-       "ref": [
-        "back",
-        "commerce_mine",
-        -16,
-        6
-       ],
-       "layer": "mine",
+       "x": 928,
+       "z": -966.6,
        "level": "tunnel"
       },
       "behavior": "surrender",
@@ -98112,15 +100301,8 @@
       "type": "pickup",
       "item": "silver_coins",
       "at": {
-       "x": 834,
-       "z": -1052,
-       "ref": [
-        "back",
-        "commerce_mine",
-        -9,
-        5
-       ],
-       "layer": "mine",
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "label": "Sack of wages",
@@ -98131,15 +100313,8 @@
       "type": "pickup",
       "item": "silver_coins",
       "at": {
-       "x": 836,
-       "z": -1052,
-       "ref": [
-        "back",
-        "commerce_mine",
-        -11,
-        5
-       ],
-       "layer": "mine",
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "label": "Sack of wages",
@@ -98150,15 +100325,8 @@
       "type": "pickup",
       "item": "silver_coins",
       "at": {
-       "x": 838,
-       "z": -1052,
-       "ref": [
-        "back",
-        "commerce_mine",
-        -13,
-        5
-       ],
-       "layer": "mine",
+       "x": 920.5,
+       "z": -963.7,
        "level": "tunnel"
       },
       "label": "Sack of wages",
@@ -98211,15 +100379,8 @@
       "preset": "guard",
       "name": "Company guard",
       "at": {
-       "x": 827,
-       "z": -1048,
-       "ref": [
-        "back",
-        "commerce_mine",
-        -2,
-        1
-       ],
-       "layer": "mine",
+       "x": 914.7,
+       "z": -962.3,
        "level": "tunnel"
       },
       "behavior": "hostile",
@@ -98333,39 +100494,18 @@
     "key": "leo",
     "path": [
      {
-      "x": 851,
-      "z": -1057,
-      "ref": [
-       "back",
-       "commerce_mine",
-       -26,
-       10
-      ],
-      "layer": "mine",
+      "x": 935,
+      "z": -970.4,
       "level": "tunnel"
      },
      {
-      "x": 869,
-      "z": -1065,
-      "ref": [
-       "back",
-       "commerce_mine",
-       -44,
-       18
-      ],
-      "layer": "mine",
+      "x": 951.6,
+      "z": -981.5,
       "level": "tunnel"
      },
      {
-      "x": 891,
-      "z": -1071,
-      "ref": [
-       "back",
-       "commerce_mine",
-       -66,
-       24
-      ],
-      "layer": "mine",
+      "x": 968.9,
+      "z": -995,
       "level": "tunnel"
      }
     ],
@@ -98502,7 +100642,77 @@
        "any": true
       }
      ]
+    ],
+    "friends": [
+     {
+      "task": "While the others hold him up, search his truck",
+      "steps": [
+       {
+        "at": {
+         "spawn": "kelltruck"
+        },
+        "prompt": "Look under the seat",
+        "hold": 3
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_payday_seat": true
+       }
+      }
+     }
     ]
+   },
+   {
+    "type": "jump",
+    "to": "two_payday_seat_yes",
+    "if": {
+     "flag": "two_payday_seat"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_payday_seat_end"
+   },
+   {
+    "type": "label",
+    "name": "two_payday_seat_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "kell",
+      "Those are my own cigars! Forty dollars a box! Put them back!"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Your friend has found four boxes of cigars under the seat. The miners were paid in paper.",
+    "options": [
+     {
+      "id": "two_payday_seat_0",
+      "text": "Pass them around to the miners",
+      "effects": {
+       "sympathy": 2,
+       "opinions": {
+        "stan_kowalski": 3
+       }
+      }
+     },
+     {
+      "id": "two_payday_seat_1",
+      "text": "Count them as wages: one cigar, one day",
+      "effects": {
+       "fame": 2
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_payday_seat_end"
    },
    {
     "type": "interact",
@@ -98524,7 +100734,8 @@
       "miners_0",
       "First dollars I get from this mine in a year."
      ]
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "jump",
@@ -98969,6 +101180,40 @@
       "clem",
       "I know it's in the spring. It might be April."
      ]
+    ],
+    "friends": [
+     {
+      "task": "Keep the dust out while the others open the safe",
+      "steps": [
+       {
+        "at": {
+         "x": -1570,
+         "z": -1017,
+         "indoor": true,
+         "ref": [
+          "in",
+          "boise_store",
+          0,
+          3
+         ]
+        },
+        "prompt": "Push flour sacks against the door",
+        "hold": 3
+       },
+       {
+        "at": {
+         "spawn": "clem"
+        },
+        "prompt": "Tie a wet cloth over Clem's mouth",
+        "hold": 2
+       }
+      ],
+      "onDone": {
+       "flags": {
+        "two_yoder_door": true
+       }
+      }
+     }
     ]
    },
    {
@@ -99192,6 +101437,60 @@
     "name": "rook_gone"
    },
    {
+    "type": "jump",
+    "to": "two_yoder_door_yes",
+    "if": {
+     "flag": "two_yoder_door"
+    }
+   },
+   {
+    "type": "jump",
+    "to": "two_yoder_door_end"
+   },
+   {
+    "type": "label",
+    "name": "two_yoder_door_yes"
+   },
+   {
+    "type": "dialogue",
+    "lines": [
+     [
+      "clem",
+      "One of you robs me, and the other one takes care of me. I never had such good customers."
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "prompt": "Clem's hands are cold. What does he need?",
+    "options": [
+     {
+      "id": "two_yoder_door_0",
+      "text": "Loosen his collar, and give him water",
+      "effects": {
+       "sympathy": 1,
+       "opinions": {
+        "clem_yoder": 3
+       }
+      }
+     },
+     {
+      "id": "two_yoder_door_1",
+      "text": "Give him a sip of his own whiskey",
+      "effects": {
+       "opinions": {
+        "clem_yoder": 5,
+        "hattie_yoder": -2
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "label",
+    "name": "two_yoder_door_end"
+   },
+   {
     "type": "enter",
     "vehicle": "any",
     "objective": "Clem is having heart trouble. Get him to a car",
@@ -99221,7 +101520,8 @@
       },
       "heading": 1.571
      }
-    ]
+    ],
+    "friends": []
    },
    {
     "type": "escort",
@@ -99453,9 +101753,9 @@
     "test": "noDamage"
    },
    {
-    "id": "aim",
-    "text": "Accuracy over 60%",
-    "test": "accuracy>60"
+    "id": "gentle",
+    "text": "Kill nobody",
+    "test": "noKills"
    }
   ],
   "news": {
@@ -104427,10 +106727,8 @@
    {
     "type": "interact",
     "at": {
-     "loc": "hoover_camp",
-     "dx": 26,
-     "dz": 18,
-     "layer": "drain",
+     "x": -464,
+     "z": 816.9,
      "level": "drain"
     },
     "prompt": "Climb into the storm drain",
@@ -104452,15 +106750,7 @@
     "type": "sneak",
     "at": {
      "x": 500,
-     "z": 894,
-     "indoor": true,
-     "ref": [
-      "in",
-      "dallas_armory",
-      0,
-      -6
-     ],
-     "layer": "drain",
+     "z": 650,
      "level": "drain"
     },
     "detectors": [
@@ -104804,10 +107094,8 @@
    {
     "type": "goto",
     "at": {
-     "loc": "dallas_armory",
-     "dx": -52,
-     "dz": 4,
-     "layer": "drain",
+     "x": 472.1,
+     "z": 647,
      "level": "drain"
     },
     "radius": 6,
@@ -105846,43 +108134,40 @@
     "key": "delphine",
     "path": [
      {
-      "x": 1140,
-      "z": 1888,
+      "x": 1129,
+      "z": 1876.1,
       "indoor": true,
+      "level": "cellar",
       "ref": [
        "in",
        "plantation_house",
-       -10,
-       8
-      ],
-      "layer": "cellar",
-      "level": "cellar"
+       -8.5,
+       7.3
+      ]
      },
      {
-      "x": 1136,
-      "z": 1882,
+      "x": 1129,
+      "z": 1876.1,
       "indoor": true,
+      "level": "cellar",
       "ref": [
        "in",
        "plantation_house",
        -6,
        2
-      ],
-      "layer": "cellar",
-      "level": "cellar"
+      ]
      },
      {
-      "x": 1132,
-      "z": 1876,
+      "x": 1129,
+      "z": 1876.1,
       "indoor": true,
+      "level": "cellar",
       "ref": [
        "in",
        "plantation_house",
        -2,
        -4
-      ],
-      "layer": "cellar",
-      "level": "cellar"
+      ]
      }
     ],
     "min": 1,
@@ -105950,17 +108235,16 @@
       "preset": "woman_town",
       "name": "Delphine Archer, housekeeper",
       "at": {
-       "x": 1142,
-       "z": 1890,
+       "x": 1129,
+       "z": 1876.1,
        "indoor": true,
+       "level": "cellar",
        "ref": [
         "in",
         "plantation_house",
-        -12,
-        10
-       ],
-       "layer": "cellar",
-       "level": "cellar"
+        -8.5,
+        7.3
+       ]
       },
       "behavior": "idle",
       "faction": "civilian",
@@ -114642,7 +116926,7 @@
     ],
     "friends": [
      {
-      "task": "Help Marco. Wipe the tables at the back",
+      "task": "Help Marco. Wipe the tables in the back",
       "steps": [
        {
         "at": {
@@ -118811,7 +121095,7 @@
     ],
     "friends": [
      {
-      "task": "Clap the rhythm beside the stage, so people start to dance",
+      "task": "Clap along beside the stage, so people start to dance",
       "steps": [
        {
         "at": {
@@ -126044,7 +128328,7 @@
     "failMessage": "The whistle has blown, and the sacks are not full.",
     "friends": [
      {
-      "task": "Old Aubrey cannot bend down any more. Put some cotton into his sack",
+      "task": "Old Aubrey cannot bend down anymore. Put some cotton into his sack",
       "steps": [
        {
         "at": {
@@ -126143,7 +128427,7 @@
         "at": {
          "spawn": "con_0"
         },
-        "prompt": "Quarrel with the man beside you",
+        "prompt": "Argue with the man beside you",
         "hold": 1
        }
       ]
@@ -131059,7 +133343,7 @@
           1
          ]
         },
-        "prompt": "Fetch another beer",
+        "prompt": "Get another beer",
         "hold": 2
        },
        {
@@ -134002,7 +136286,7 @@
         "at": {
          "spawn": "usher"
         },
-        "prompt": "Ask when the next film begins",
+        "prompt": "Ask when the next picture starts",
         "hold": 2
        }
       ],
@@ -134252,7 +136536,7 @@
         "at": {
          "spawn": "night_editor"
         },
-        "prompt": "Say that you want to place an advertisement",
+        "prompt": "Say you want to place an ad",
         "hold": 3
        },
        {
@@ -137507,7 +139791,7 @@
     ],
     "friends": [
      {
-      "task": "You are the one who is ill. Stay in bed, or go along: only the scenes show your leg",
+      "task": "You are the one who is sick. Stay in bed, or go along: only the scenes show your leg",
       "steps": [
        {
         "at": {
@@ -137892,7 +140176,7 @@
     ],
     "friends": [
      {
-      "task": "You are the one who is ill. Stay in bed, or go along: only the scenes show your leg",
+      "task": "You are the one who is sick. Stay in bed, or go along: only the scenes show your leg",
       "steps": [
        {
         "at": {
@@ -138891,7 +141175,7 @@
         "at": {
          "spawn": "sentry"
         },
-        "prompt": "Ask him where he comes from",
+        "prompt": "Ask him where he is from",
         "hold": 4
        }
       ]
@@ -145309,7 +147593,7 @@
     ],
     "friends": [
      {
-      "task": "Fill in a form at the desk, like a customer",
+      "task": "Fill out a form at the desk, like a customer",
       "steps": [
        {
         "at": {
@@ -145323,7 +147607,7 @@
           3
          ]
         },
-        "prompt": "Fill in a form",
+        "prompt": "Fill out a form",
         "hold": 4
        },
        {
@@ -149491,7 +151775,7 @@
         "at": {
          "spawn": "gardener"
         },
-        "prompt": "Ask him about greenflies",
+        "prompt": "Ask him about aphids",
         "hold": 4
        }
       ]
@@ -151348,7 +153632,7 @@
     ],
     "friends": [
      {
-      "task": "Help Ivy to lift the truck",
+      "task": "Help Ivy lift the truck",
       "steps": [
        {
         "at": {

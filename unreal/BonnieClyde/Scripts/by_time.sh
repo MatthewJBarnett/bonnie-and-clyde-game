@@ -1,13 +1,13 @@
 #!/bin/bash
 # The whole game as an app by a given hour, without anybody watching. Compile, assets, Grapevine as a first app, the whole map for as long as there is time, then the app again with it.
-#   Scripts/by_time.sh                  until 31 Dec 2026 04:00 UTC (20:00 in California, 18:00 in Hawaii)
-#   UNTIL=1798689600 Scripts/by_time.sh another hour, in seconds since 1970
+#   Scripts/by_time.sh                  the first app as early as possible, everything within four and a half hours from now
+#   UNTIL=1798700000 Scripts/by_time.sh a fixed end, in seconds since 1970
 # Every line that matters goes to Saved/Logs/by_time.txt. Safe to run again: finished parts are skipped. It installs nothing and uploads nothing.
 #   STEPS=environment,vehicles,slice,ai   which steps of build_all.py run first; STEPS=none for none
 #   TOGETHER=0                            does not build the map while the first app is cooked (needs 64 GB of memory)
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-UNTIL="${UNTIL:-1798689600}"; STEPS="${STEPS:-environment,vehicles,slice,ai}"
+UNTIL="${UNTIL:-$(($(date +%s) + 270 * 60))}"; STEPS="${STEPS:-environment,vehicles,slice,ai}"
 export UE_ROOT="${UE_ROOT:-/Users/Shared/Epic Games/UE_5.8}"
 EDITOR="$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer

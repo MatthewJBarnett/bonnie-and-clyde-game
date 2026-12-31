@@ -23,9 +23,9 @@ say "compiled, $(left) minutes left"
 
 if [ "$STEPS" != none ]; then
 	rm -f Saved/BCImport/result.txt
-	BC_STEPS="$STEPS" "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/by_time_steps.log" -ExecCmds="py build_steps.py" >/dev/null 2>&1 &
+	BC_STEPS="$STEPS" bash Scripts/editor_until.sh Saved/BCImport/result.txt "$EDITOR" "$PWD/BonnieClyde.uproject" -nosplash -unattended -abslog="$PWD/Saved/Logs/by_time_steps.log" -ExecCmds="py build_steps.py" &
 	E=$!; END=$(($(date +%s) + 35 * 60))
-	while kill -0 "$E" 2>/dev/null; do sleep 5; if [ "$(date +%s)" -gt "$END" ]; then say "the assets take longer than 35 minutes, stopped"; kill -9 "$E" 2>/dev/null; fi; done
+	while kill -0 "$E" 2>/dev/null; do sleep 5; if [ "$(date +%s)" -gt "$END" ]; then say "the assets take longer than 35 minutes, stopped"; kill "$E" 2>/dev/null; fi; done
 	wait "$E" 2>/dev/null
 	say "assets: $(tr '\n' ' ' <Saved/BCImport/result.txt 2>/dev/null || echo 'the editor stopped, see Saved/Logs/by_time_steps.log')"
 fi
@@ -42,7 +42,7 @@ the_map() { say "the whole map, no new step after $(date -r "$BC_WORLD_UNTIL" +%
 		sleep 10
 		if [ "$(date +%s)" -gt $((UNTIL - 70 * 60)) ]; then
 			# One step does not end. The script first, or it would start the editor again.
-			say "the map is stopped in the middle of a step"; K="$(pgrep -P "$W" UnrealEditor)"; kill "$W" 2>/dev/null; [ -n "$K" ] && kill -9 $K 2>/dev/null; break
+			say "the map is stopped in the middle of a step"; K="$(pgrep -P "$W" -f editor_until)"; kill "$W" 2>/dev/null; [ -n "$K" ] && kill $K 2>/dev/null; sleep 12; break
 		fi
 	done
 	wait "$W" 2>/dev/null

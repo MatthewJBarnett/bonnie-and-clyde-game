@@ -859,7 +859,7 @@ const cellar={
  rewards:{money:10,sympathy:9,fame:1,items:{doctor_bag:1,canned_beans:3}},
  medals:[{id:'one_more',text:'Kill no one',test:'noKills'},{id:'ahead',text:'Finish within fourteen minutes',test:'time<840'}],
  news:{headline:'BABY BORN IN DUST STORM',body:'June Tandy, seven pounds, was born in a storm cellar outside Boise City yesterday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar.'},
- epilogue:'The picture of Mary and the baby hangs in June Hadley\'s tent.'};
+ epilogue:'Mary Tandy has the picture. She shows it to everybody who visits her.'};
 
 const widow={
  ...base('widow','The Deputy\'s Widow','families',{name:'Emma Parker',preset:'woman_town',location:'parker_house',resident:'emma_parker'},

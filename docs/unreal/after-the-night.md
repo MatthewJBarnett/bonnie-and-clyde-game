@@ -104,7 +104,7 @@ Read on 31 December in the order in which a player meets them, `sm_gang_letter` 
 | 54 | `bk_kilgore` | "Get the drop on them" | "Point your guns at them" |
 | 55 | `bk_dallas` | "Take the lobby before the guards know it is taken"; "Feed the stove" | "Get control of the lobby before the guards notice you"; "Burn the papers in the stove" |
 | 56 | `sm_dustbowl_serum`, Doc Finch | "The ice lasts about four minutes": the game's clock, not a doctor | "Not long. The engine makes the car warm." The clock is on the screen |
-| 57 | `sm_people_cellar`, epilogue | "One more person came out of that cellar than went into it": a riddle for a neat ending | "The picture of Mary and the baby hangs in June Hadley's tent." |
+| 57 | `sm_people_cellar`, epilogue | "One more person came out of that cellar than went into it": a riddle for a neat ending | "Mary Tandy has the picture. She shows it to everybody who visits her." |
 
 ## What the lint now looks for
 `node tools/lint-missions.mjs` stops at a second task that

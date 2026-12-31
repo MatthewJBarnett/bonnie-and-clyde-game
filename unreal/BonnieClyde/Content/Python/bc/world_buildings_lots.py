@@ -229,6 +229,33 @@ def _strip(ax, ay, bx, by, half):
 KIND_OF = {'country_oil_derrick_%s' % n: 'windmill' for n in ('017', '021', '024', '085', '097', '182')}
 # Gibsland had thirteen feed stores in one village.
 KIND_OF.update(gibsland_main_street_008='hardware', gibsland_main_street_020='drygoods', gibsland_church_street_002='doctor_office', gibsland_church_street_005='sawmill_office', gibsland_church_street_010='livery', gibsland_depot_lane_004='cotton_house')
+# The weakest stretches of the main streets (tools/worldgen/streets.py --weak): among houses that all look alike there is a corner shop now, as there was.
+_n = lambda street, **kinds: {'%s_%s' % (street, k[1:]): v for k, v in kinds.items()}
+KIND_OF.update({
+    **_n('dallas_harwood_street', _003='drugstore'), **_n('dallas_akard_street', _001='cafe', _005='grocer', _008='barber', _010='bakery', _012='laundry'), **_n('dallas_houston_street', _001='grocer', _003='barber', _005='cafe'),
+    **_n('dallas_elm_street', _015='watchmaker'), **_n('dallas_commerce_street', _003='garage', _013='cafe', _027='cafe'),
+    **_n('gibsland_depot_lane', _001='cafe', _002='laundry'), **_n('gibsland_bayou_street', _003='grocer', _004='shoeshine', _006='hardware'), **_n('gibsland_main_street', _022='butcher', _024='cafe', _025='grocer'), **_n('grapevine_dooley_street', _003='shoeshine'),
+    **_n('west_dallas_eagle_ford_road', _001='grocer', _005='cafe', _008='barber', _010='garage', _012='grocer', _013='laundry', _016='cafe', _015='shoeshine', _020='feed_store', _026='garage', _027='grocer', _029='cafe', _032='barber', _037='pool_hall'),
+    **_n('boise_city_main_street', _020='office', _023='cafe', _022='house'), **_n('boise_city_railroad_avenue', _003='office', _004='barber', _006='pool_hall', _007='garage', _010='cafe', _011='garage'),
+})
+# Houses of the city that can be entered besides those the dice choose (`enter` in DISTRICTS); in other towns shops that have not failed.
+OPENED = {
+    *_n('dallas_harwood_street', _001=1, _003=1, _005=1, _007=1, _011=1), *_n('dallas_akard_street', _001=1, _002=1, _005=1, _007=1, _008=1, _010=1, _012=1, _017=1, _021=1, _028=1, _031=1, _034=1, _036=1, _040=1, _041=1, _042=1, _043=1, _049=1, _050=1, _051=1),
+    *_n('dallas_houston_street', _001=1, _003=1, _005=1, _006=1, _017=1), *_n('dallas_elm_street', _014=1, _015=1, _017=1), *_n('dallas_commerce_street', _001=1, _002=1, _003=1, _006=1, _007=1, _010=1, _012=1, _013=1, _015=1, _019=1, _027=1, _038=1, _041=1, _042=1, _045=1),
+    *_n('dallas_good_street', _031=1), *_n('boise_city_main_street', _012=1, _016=1, _018=1, _019=1, _020=1, _023=1, _022=1), *_n('boise_city_railroad_avenue', _002=1, _003=1, _004=1, _005=1, _006=1, _007=1, _010=1, _012=1, _013=1), *_n('gibsland_main_street', _014=1),
+}
+# More to see and to use on the pavement of these streets (edges of network.json that begin so) and in the gaps between their houses: (at the kerb, in the gaps). bc/world_buildings_town.py
+# puts them where nothing is in the way.
+_city, _poor, _village = ('news_stand', 'sandwich_board', 'bench_wood', 'phone_booth', 'crate', 'milk_can', 'letter_box'), ('barrel', 'crate', 'oil_drum', 'bench_wood', 'tire_stack'), ('barrel', 'milk_can', 'bench_wood', 'crate', 'sandwich_board')
+LIVELIER = {
+    **{'dallas_harwood_street_%02d' % i: (('bench_wood', 'letter_box', 'milk_can', 'news_stand'), ('garden_bench', 'iron_fence', 'hedge')) for i in (1, 2, 3)}, **{'dallas_akard_street_%02d' % i: (_city, ('garden_bench', 'picket_fence', 'market_stall_b')) for i in (1, 2, 3)},
+    **{'dallas_houston_street_%02d' % i: (_city, ('garden_bench', 'picket_fence', 'market_stall_b')) for i in (1, 2)}, 'dallas_akard_street_08': (_city, ('market_stall', 'crate_stack')), **{'dallas_elm_street_%02d' % i: (_city, ('market_stall_b',)) for i in (3, 4, 5, 6)},
+    'dallas_commerce_street_01': (_city, ('crate_stack', 'market_stall_b')), 'dallas_commerce_street_03': (_city, ('crate_stack', 'market_stall_b')), 'dallas_akard_street_06': (_city, ('market_stall_b',)),
+    'gibsland_depot_lane': (_village, ('farm_wagon', 'market_stall', 'picket_fence', 'wood_pile')), 'gibsland_bayou_street': (_village, ('rowboat', 'market_stall_b', 'picket_fence', 'wood_pile')), 'gibsland_main_street_03': (_village, ('market_stall', 'picket_fence', 'farm_wagon')),
+    'grapevine_dooley_street': (_village, ('market_stall_b', 'wood_pile', 'picket_fence')), 'boise_city_main_street_04': (_village, ('dust_drift_wall', 'farm_wagon', 'fence_rail')), 'boise_city_railroad_avenue': (_village, ('dust_drift_wall', 'farm_wagon', 'crate_stack')),
+    'west_dallas_eagle_ford_road': (_poor, ('jalopy_camp', 'market_stall', 'fence_rail', 'wagon_old', 'wood_pile', 'market_stall_b')), 'kilgore_main_street': ((), ('market_stall_b', 'pipe_stack', 'crate_stack')), 'kilgore_drillers_row': ((), ('market_stall', 'pipe_stack', 'crate_stack')),
+    'kilgore_derrick_street': ((), ('market_stall_b', 'crate_stack')), 'joplin_main_street': ((), ('market_stall_b', 'crate_stack')), 'joplin_second_street': ((), ('market_stall', 'crate_stack')), 'stringtown': ((), ('farm_wagon', 'market_stall', 'fence_rail', 'wood_pile')),
+}
 # Lots that history needs otherwise than the generator dealt them: metres on the map (x east, z south). None: the ground has gone to the neighbour.
 CHANGED = {
     # The Magnolia Building takes the corner of Akard and Commerce Street and the lot beside it.

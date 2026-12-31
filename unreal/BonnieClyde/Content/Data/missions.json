@@ -99113,7 +99113,7 @@
    "headline": "BABY BORN IN DUST STORM",
    "body": "June Tandy, seven pounds, was born in a storm cellar outside Boise City yesterday, during the worst dust storm of the winter. Nurse Hadley reports that mother and child are well. Mr. Silas Crane, the banker, was also in the cellar."
   },
-  "epilogue": "The picture of Mary and the baby hangs in June Hadley's tent.",
+  "epilogue": "Mary Tandy has the picture. She shows it to everybody who visits her.",
   "alike": [
    "storm"
   ]
@@ -119521,9 +119521,9 @@
         "spawn": "clyde_home"
        },
        "from": [
-        -2.5,
-        1.3,
-        -2.5
+        -3.1,
+        1.8,
+        -1.8
        ],
        "look": {
         "spawn": "clyde_home"
@@ -119553,9 +119553,9 @@
         "spawn": "cumie"
        },
        "from": [
-        0.8,
+        3.6,
         1.5,
-        -1.9
+        -2.7
        ],
        "look": {
         "spawn": "cumie"
@@ -133891,9 +133891,9 @@
         ]
        },
        "from": [
-        -6.4,
+        -8.5,
         1.7,
-        9
+        7
        ],
        "look": {
         "spawn": "jessup"
@@ -133914,9 +133914,9 @@
         "spawn": "jessup"
        },
        "from": [
-        -2.3,
+        -2.5,
         1.5,
-        -1.3
+        -2.4
        ],
        "look": {
         "spawn": "jessup"
@@ -154141,9 +154141,9 @@
         ]
        },
        "from": [
-        16,
+        27.2,
         1.8,
-        20
+        34
        ],
        "look": {
         "spawn": "weldon"
@@ -154169,7 +154169,7 @@
        },
        "from": [
         -0.7,
-        1.3,
+        1.8,
         1.3
        ],
        "look": {
@@ -161243,9 +161243,9 @@
         ]
        },
        "from": [
-        7,
+        -2.1,
         1.7,
-        10
+        12
        ],
        "look": {
         "spawn": "hamer_e"
@@ -164726,9 +164726,9 @@
         ]
        },
        "from": [
-        9.3,
+        -2.1,
         1.7,
-        7.8
+        12
        ],
        "look": {
         "spawn": "hamer_e"

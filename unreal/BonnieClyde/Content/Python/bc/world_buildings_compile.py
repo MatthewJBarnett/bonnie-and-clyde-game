@@ -244,7 +244,7 @@ def world(progress=None):
             continue
         style = design_.DISTRICTS.get(lot['district'], design_.DISTRICTS['residential'])
         share = 0.0 if lot['district'] == 'swiss_avenue' else style['enter']
-        enter[lot['id']] = lots_.seeded('enter', lot['id']).random() < share
+        enter[lot['id']] = lots_.seeded('enter', lot['id']).random() < share or lot['id'] in lots_.OPENED
         key = lot.get('edge') or (round(lot['yaw']), round((lot['x'] if round(lot['yaw'] / 90) % 2 == 0 else lot['y']) / 14), int((lot['y'] if round(lot['yaw'] / 90) % 2 == 0 else lot['x']) // 110))
         fronts.setdefault(key, []).append(lot)
     for group in fronts.values():

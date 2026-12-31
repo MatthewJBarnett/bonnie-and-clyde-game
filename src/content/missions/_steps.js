@@ -4,11 +4,15 @@
 // words: buttons (one to three words), questions, answers and reasons for failing (six words) of the three jobs in Dallas. Those of the bank are in _buttons.js.
 // Not the words "any car" in an objective: ABCMissionRun::EnsureCar then brings none.
 // news: what the paper prints instead of the author's words.
-// unsaid: lines of the author that are left out, word for word.
+// unsaid: lines of the author that are left out, word for word or, with ... at the end, by their beginning. The recordings stay, nobody plays them.
 // town: what is different in the small game of Grapevine only (UBCMissionsComponent::GetLibrary puts it over the rest). leaveOut: beginnings of lines that are not said there.
 // info: how long the job takes and what it pays, for the page "Jobs".
 export const STEPS={
- bk_grapevine:{unsaid:['Leave your gun in the car. Today we only look around.'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The clerk, Mr. Leland Frye, was not hurt. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
+ bk_grapevine:{unsaid:['Leave your gun in the car. Today we only look around.',
+  // Talks of at most about 25 seconds, nothing said twice. A text that ends in ... is the beginning of a line.
+  'That sounds too easy...','Good morning. We don\'t get many new customers.','The handle on that safe is bent...','Are you here all day?','All day and all night...','And there\'s the telephone wire...','So that\'s how they do it...',
+  'Leave a gap so our car can get by...','We take two minutes, no more...','All right. And don\'t frighten her.','You have to kick the third rivet from the bottom...','That\'s odd. My friend Miss Tuttle...','I\'ll write and ask her about it afterwards.','(turning around) Hm.',
+  'Four hundred and nine...','(quietly) She\'s going to get the storekeeper...','You\'re robbing me. But you did sign for it...','The next time, they\'ll say ten...','And nobody fired a shot...','He takes the money home with him every evening...'],news:{headline:'GRAPEVINE BANK ROBBED',body:'The Home Bank of Grapevine has been robbed. The clerk, Mr. Leland Frye, was not hurt. The police ask anybody who saw a strange car in the town to telephone them.'},info:{minutes:15,pays:'$100 to $560'},steps:{
   'Hear about the bank from Knuckles Doyle':'Listen to *Knuckles*',
   'Stop near the bank and look at it':'Go to the *bank*',
   'Go in as a customer and open an account':'Open an *account*',
@@ -76,9 +80,9 @@ export const STEPS={
   'It is four minutes to eleven. How will you save the three men?':'How do you save the men?',
   'Your photograph proves that policemen work for Crisp. Who will you give it to?':'Who gets the photograph?',
   'Take the soap pistol out of his hand':'Take the pistol','Open the clock box and hold back the wheel':'Stop clock',
-  'Nothing yet. He must not be warned':'Say nothing',
+  'Nothing yet. He must not be warned':'Say nothing','"Don\'t take any work from him."':'"Don\'t work for him."',
   'Sneak to the bank door and send the men away':'Send the men away','Climb up to the bank clock and stop it before it strikes eleven':'Stop the bank clock',
-  'Give it to Opal Reeves, to print in the Dispatch':'Opal Reeves, for the newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'}},
+  'Give it to Opal Reeves, to print in the Dispatch':'The newspaper','Sell it to Captain Teller, whose men are in the picture':'Captain Teller, for money'}},
  sm_showbiz_hour:{info:{minutes:15},steps:{
   'Get to the studio on the roof, past the captain\'s men in the lobby':'Sneak to the *studio*',
   'Three people see the script before the show. Search their desks':'Search the *desks*',
@@ -91,7 +95,7 @@ export const STEPS={
   'Who has been working out where you will go next?':'Who knew where you would hide?',
   'Mackey, the announcer. He owes money, and the police pay informers':'Mackey, the announcer','Bunce, who makes the sound effects':'Bunce, the sound man','Miss Pym, who writes the script. She keeps the receipts':'Miss Pym, the writer',
   'The show starts in eighteen minutes, and Captain Teller has arrested the actors. What do you do?':'The actors are in jail. Who plays?',
-  'Change the script and play the parts yourselves. In the show the gang goes to Love Field':'You play the parts','Miss Pym plays all the parts, and you make the sound effects. In the show the gang goes to Love Field':'Miss Pym plays, you make sounds',
+  'Change the script and play the parts yourselves. In the show the gang goes to Love Field':'You play the parts','Miss Pym plays all the parts, and you make the sound effects. In the show the gang goes to Love Field':'Miss Pym plays them',
   'Miss Pym wants you to choose the ending.':'How does the show end?',
   '"Use the first one. Maybe somebody will learn from it."':'The gang is caught','"Use the second one. Let us get away."':'The gang gets away',
   'Read the last page':'Read'}},
@@ -105,17 +109,17 @@ export const STEPS={
   'Take her through the storm drain to Union Terminal without being seen':'Take *Lottie* to the station'},
   words:{
   'Lottie hung up her dress. The grating was oiled beforehand. And somebody sat in her favorite seat on Tuesday, three days after she disappeared. What happened to her?':'What happened to Lottie?',
-  'Orsini killed her. He shouted at her, and he does not know where she is':'Orsini killed her','Mulvey, the stagehand, killed her. He knows the cellar, and he hates Orsini':'Mulvey killed her','Nobody killed her. She left on her own, and came back to watch the show':'She left on her own',
+  'Orsini killed her. He shouted at her, and he does not know where she is':'Orsini killed her','Mulvey, the stagehand, killed her. He knows the cellar, and he hates Orsini':'Mulvey killed her','Nobody killed her. She left on her own, and came back to watch the show':'She left',
   'On the stage Orsini does not know what to do next. He has opened the empty box and is looking for her inside.':'What should Lottie do?',
-  '"Go down there, and make him tell everybody that the tricks are yours."':'"Make him tell the truth."','"Go down there, and do the show yourself. Put him in the box."':'"Do the show yourself."','"Don\'t go back. There\'s a train tonight. Start over somewhere else."':'"Leave tonight, by train."',
+  '"Go down there, and make him tell everybody that the tricks are yours."':'"Make him admit it."','"Go down there, and do the show yourself. Put him in the box."':'"Do the show yourself."','"Don\'t go back. There\'s a train tonight. Start over somewhere else."':'"Leave tonight, by train."',
   'The woman in the black veil has left the balcony.':'Lottie has left the balcony'}},
  // The five meetings of the Grapevine game.
  enc_bride_flat:{steps:{'Talk to the woman in the wedding dress':'Talk to the *bride*','Look at the flat tire':'Look at the *tire*','Fit the spare wheel':'Change the *wheel*','Drive Verna to Union Terminal':'Drive *Verna* to the station'},
-  words:{'Look at the tire':'Look','Fit the spare':'Change wheel','Verna does not know what to do.':'What should Verna do?','Tell her that every bride is nervous, and repair the car':'Fix the car','Take her to the railroad station':'Drive her to the train','Give her the tire kit and let her decide alone':'Give her the tire kit'}},
+  words:{'Look at the tire':'Look','Fit the spare':'Change wheel','Verna does not know what to do.':'What should Verna do?','Tell her that every bride is nervous, and repair the car':'Fix the car','Take her to the railroad station':'Drive her to town','Give her the tire kit and let her decide alone':'Hand her the kit'}},
  enc_sign_painter:{steps:{'Talk to the man who is painting signs along the road':'Talk to the *painter*','Finish the rhyme':'Finish the *rhyme*','Hold the last board while he nails it to the post':'Hold the *board*'},
-  words:{'Hold the board':'Hold','The fifth board is still blank.':'The last board is blank.','Write the last line for him':'Write the last line','Tell him to paint what is really in the bottle':'Tell him to paint the truth'}},
+  words:{'Hold the board':'Hold','The fifth board is still blank.':'The last board is blank.','Write the last line for him':'Write the last line','Tell him to paint what is really in the bottle':'Paint the truth'}},
  enc_sign_after:{steps:{'Talk to Percy Lark, the sign painter':'Talk to *Percy Lark*'}},
  enc_sign_honest:{steps:{'Talk to Percy Lark, the sign painter':'Talk to *Percy Lark*','Take the package from Percy\'s van. It is a present for you':'Take the *package*'},words:{'Take the parcel':'Take'}},
  enc_lunch_pail:{steps:{'Talk to the man beside the steaming Ford':'Talk to *Mr. Frye*','Rob Mr. Frye of the lunch pail':'Take the *lunch pail*','Drive Mr. Frye to the Grapevine bank':'Drive *Mr. Frye* to the bank'},
-  words:{'He is holding the lunch pail with both arms.':'The money is in his lunch pail.','Drive him to the bank with his money':'Drive him to the bank','Tell him that the word LUNCH on his pail gives him away':'Warn him about the pail'}}
+  words:{'He is holding the lunch pail with both arms.':'The money is in his lunch pail.','Drive him to the bank with his money':'Drive him there','Tell him that the word LUNCH on his pail gives him away':'Warn him'}}
 };

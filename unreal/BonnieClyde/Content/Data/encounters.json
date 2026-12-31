@@ -21085,7 +21085,7 @@
      },
      {
       "id": "depot",
-      "text": "Drive her to the train",
+      "text": "Drive her to town",
       "goto": "depot_99",
       "effects": {
        "sympathy": 2,
@@ -21096,7 +21096,7 @@
      },
      {
       "id": "keys",
-      "text": "Give her the tire kit",
+      "text": "Hand her the kit",
       "goto": "keys_99",
       "effects": {
        "sympathy": 1,
@@ -21951,7 +21951,7 @@
      },
      {
       "id": "truth",
-      "text": "Tell him to paint the truth",
+      "text": "Paint the truth",
       "goto": "truth_103",
       "effects": {
        "flags": {
@@ -26989,7 +26989,7 @@
      },
      {
       "id": "lift",
-      "text": "Drive him to the bank",
+      "text": "Drive him there",
       "goto": "lift_124",
       "effects": {
        "opinion": {
@@ -27003,7 +27003,7 @@
      },
      {
       "id": "paint",
-      "text": "Warn him about the pail",
+      "text": "Warn him",
       "goto": "paint_124",
       "effects": {
        "flags": {

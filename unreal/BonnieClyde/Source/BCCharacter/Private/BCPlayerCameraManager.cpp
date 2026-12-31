@@ -7,6 +7,8 @@
 #include "BCPlayerController.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/HitResult.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "Interfaces/BCVehiclesInterface.h"
 
@@ -52,11 +54,18 @@ float ABCPlayerCameraManager::Clear(const FVector& A, const FVector& B, float Ra
 		Params.AddIgnoredActor(Car);
 	}
 	FHitResult Hit;
+	float Free = 1.f;
 	if (GetWorld()->SweepSingleByChannel(Hit, A, B, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(Radius), Params))
 	{
-		return Hit.bStartPenetrating ? 0.f : Hit.Time;
+		Free = Hit.bStartPenetrating ? 0.f : Hit.Time;
 	}
-	return 1.f;
+	FHitResult Metal;
+	if (!Person.GetSeat().Vehicle && GetWorld()->SweepSingleByObjectType(Metal, A, B, FQuat::Identity, FCollisionObjectQueryParams(ECC_Vehicle), FCollisionShape::MakeSphere(Radius), Params) && !Metal.bStartPenetrating)
+	{
+		// Cars let the channel of the camera through, for the sake of the one who drives. On foot it stays outside of them.
+		Free = FMath::Min(Free, Metal.Time);
+	}
+	return Free;
 }
 
 void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
@@ -163,7 +172,58 @@ void ABCPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 	OutVT.POV = View;
 	ApplyCameraModifiers(DeltaTime, OutVT.POV);
 	SetActorLocationAndRotation(OutVT.POV.Location, OutVT.POV.Rotation, false);
+	HideWhatWeAreIn(*Person, OutVT.POV.Location);
 	UpdateCameraLensEffects(OutVT);
+}
+
+void ABCPlayerCameraManager::HideWhatWeAreIn(const ABCCharacter& Person, const FVector& Eye)
+{
+	if (!PCOwner)
+	{
+		return;
+	}
+	for (const TWeakObjectPtr<AActor>& Old : InsideOf)
+	{
+		PCOwner->HiddenActors.Remove(Old.Get());
+	}
+	InsideOf.Reset();
+	// Nobody sees the inside of a head, a hat or the car behind: for this eye alone they are not there while it is in them.
+	TArray<FOverlapResult> Found;
+	FCollisionObjectQueryParams Kinds(ECC_Pawn);
+	Kinds.AddObjectTypesToQuery(ECC_Vehicle);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCCameraInside), false, &Person);
+	if (const AActor* Car = Person.GetSeat().Vehicle)
+	{
+		Params.AddIgnoredActor(Car);
+	}
+	GetWorld()->OverlapMultiByObjectType(Found, Eye, FQuat::Identity, Kinds, FCollisionShape::MakeSphere(14.f), Params);
+	const auto Hide = [this](AActor* One)
+	{
+		if (One && !PCOwner->HiddenActors.Contains(One))
+		{
+			PCOwner->HiddenActors.Add(One);
+			InsideOf.Add(One);
+		}
+	};
+	for (const FOverlapResult& Result : Found)
+	{
+		AActor* One = Result.GetActor();
+		if (!One || One == Person.GetAttachParentActor() || (One->GetAttachParentActor() && One->GetAttachParentActor() == Person.GetSeat().Vehicle))
+		{
+			continue;
+		}
+		Hide(One);
+		// Whoever sits in it, and what they carry
+		TArray<AActor*> With;
+		One->GetAttachedActors(With, true, true);
+		for (AActor* Other : With)
+		{
+			if (Other != &Person)
+			{
+				Hide(Other);
+			}
+		}
+	}
 }
 
 void ABCPlayerCameraManager::ThirdPerson(ABCCharacter& Person, float DeltaTime, FMinimalViewInfo& View)

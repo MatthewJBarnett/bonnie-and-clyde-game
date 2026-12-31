@@ -152,6 +152,7 @@ if(!filter){for(const[s,n]of people){const r=Object.values(IDS).filter(v=>v[0].e
 {const words=t=>t.replaceAll('*','').trim().split(/\s+/).length;for(const id of['bk_grapevine','sm_bounty_dead_only','sm_showbiz_hour','sm_showbiz_box']){const m=byId.get(id);if(!m||!want('',m))continue;for(const[i,s]of m.stages.entries()){
  for(const t of[s.objective,s.town?.objective])if(t&&(words(t)<2||words(t)>6||(t.match(/\*/g)||[]).length!==2||/[{}.]/.test(t.replace(/\bMrs?\./g,''))))errors.push(`${id}  [${i}:${s.type}] goal: two to six words, one thing between two *, no key, no full stop: "${t}"`);
  if(s.help||s.town?.help)errors.push(`${id}  [${i}:${s.type}] a goal has no second sentence`);if(s.failMessage&&words(s.failMessage)>6)errors.push(`${id}  [${i}:${s.type}] a reason for failing has six words at most: "${s.failMessage}"`);
+ for(const o of s.options||[])if(words(o.text)>4)errors.push(`${id}  [${i}:${s.type}] an answer has one to four words: "${o.text}"`);
  if(s.type==='interact'&&s.prompt&&words(s.prompt)>3)errors.push(`${id}  [${i}:${s.type}] a button has one to three words: "${s.prompt}"`)}}}
 // Matters of taste would hide the few that somebody ought to look at.
 const TASTE=/^(same words in|surname) |  (three \w+ stages in a row|.*answers himself at)/,taste=warnings.filter(w=>TASTE.test(w)),real=warnings.filter(w=>!TASTE.test(w));

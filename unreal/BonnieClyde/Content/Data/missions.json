@@ -271,15 +271,6 @@
       "Then start with that one across the street, the Home Bank of Grapevine. It has one clerk, one old guard, and a safe that's older than the town."
      ],
      [
-      "clyde",
-      "That sounds too easy. What's the trouble with it?",
-      {
-       "any": true,
-       "st_clair": "Then why are you selling it to us? What is wrong with it?",
-       "ma_barker": "If it's that easy, why hasn't somebody done it? What's wrong with it?"
-      }
-     ],
-     [
       "knuckles",
       "There's only one road out of Grapevine. The last men who robbed that bank got the money, and the police stopped them on the road."
      ],
@@ -333,15 +324,6 @@
       [
        "knuckles",
        "Then start with that one across the street, the Home Bank of Grapevine. It has one clerk, one old guard, and a safe that's older than the town."
-      ],
-      [
-       "clyde",
-       "That sounds too easy. What's the trouble with it?",
-       {
-        "any": true,
-        "st_clair": "Then why are you selling it to us? What is wrong with it?",
-        "ma_barker": "If it's that easy, why hasn't somebody done it? What's wrong with it?"
-       }
       ],
       [
        "knuckles",
@@ -500,10 +482,6 @@
     ],
     "say": [
      [
-      "frye",
-      "Good morning. We don't get many new customers."
-     ],
-     [
       "bonnie",
       "Is my money safe here, Mr. Frye?",
       {
@@ -549,13 +527,6 @@
     "objective": "Look at the *safe*",
     "say": [
      [
-      "bonnie",
-      "The handle on that safe is bent, and the door is scuffed near the bottom. Somebody kicks it.",
-      {
-       "any": true
-      }
-     ],
-     [
       "loomis",
       "Mr. Frye kicks it. It won't open unless he hits the third rivet from the bottom."
      ]
@@ -571,17 +542,6 @@
      [
       "askew",
       "I'm awake. I was only resting my eyes."
-     ],
-     [
-      "clyde",
-      "Are you here all day?",
-      {
-       "any": true
-      }
-     ],
-     [
-      "askew",
-      "All day and all night. I sleep from one to two. After dark I walk around the building with a lantern."
      ]
     ]
    },
@@ -625,20 +585,6 @@
       {
        "any": true,
        "dillinger": "Here's the back door. That's a cheap lock. I could open it in a minute."
-      }
-     ],
-     [
-      "bonnie",
-      "And there's the telephone wire. It's the only one, and it runs across the road to the store.",
-      {
-       "any": true
-      }
-     ],
-     [
-      "clyde",
-      "So that's how they do it. The store calls Dallas, and the police wait for you on Dove Road.",
-      {
-       "any": true
       }
      ]
     ]
@@ -816,13 +762,6 @@
        "floyd": "Since I was six. Get in.",
        "ma_barker": "My husband kept two. Get in."
       }
-     ],
-     [
-      "bonnie",
-      "Leave a gap so our car can get by. After the robbery we pull the wagon across the road behind us.",
-      {
-       "any": true
-      }
      ]
     ]
    },
@@ -897,27 +836,7 @@
     "radius": 5,
     "onFoot": true,
     "music": "tension",
-    "say": [
-     [
-      "clyde",
-      "We take two minutes, no more. I'll get the money. You watch the door and the lady.",
-      {
-       "any": true,
-       "dillinger": "We take two minutes, no more. I'm going over the counter. You watch the door and the lady.",
-       "nelson": "Two minutes. If anybody reaches for a gun, I shoot.",
-       "ma_barker": "Two minutes, no more. I'll talk to the clerk. You watch the door, and be polite to that lady."
-      }
-     ],
-     [
-      "bonnie",
-      "All right. And don't frighten her.",
-      {
-       "any": true,
-       "nelson": "Nobody has to get shot. They're old.",
-       "floyd": "Yes, ma'am."
-      }
-     ]
-    ]
+    "say": []
    },
    {
     "type": "hold_up",
@@ -1071,10 +990,6 @@
     ],
     "say": [
      [
-      "frye",
-      "You have to kick the third rivet from the bottom. Harder than that."
-     ],
-     [
       "loomis",
       "I always say sorry to it. It's only a habit."
      ],
@@ -1226,20 +1141,12 @@
       }
      ],
      [
-      "frye",
-      "That's odd. My friend Miss Tuttle works at a bank in Oklahoma. She writes to me about every new form, and she hasn't said a word."
-     ],
-     [
       "clyde",
       "Hm.",
       {
        "as": "examiner",
        "any": true
       }
-     ],
-     [
-      "frye",
-      "I'll write and ask her about it afterwards."
      ]
     ],
     "with": "frye",
@@ -1255,14 +1162,6 @@
      [
       "frye",
       "The safe sticks, and it's embarrassing how I open it. Would you both turn around, please?"
-     ],
-     [
-      "clyde",
-      "(turning around) Hm.",
-      {
-       "as": "examiner",
-       "any": true
-      }
      ],
      [
       "loomis",
@@ -1337,14 +1236,6 @@
      [
       "frye",
       "(to the safe, quietly) Three turns to the left. Come on."
-     ],
-     [
-      "bonnie",
-      "Four hundred and nine, four hundred and ten, four hundred and eleven. You're right, Mrs. Loomis.",
-      {
-       "as": "secretary",
-       "any": true
-      }
      ]
     ],
     "objective": "Listen to *Mrs. Loomis*",
@@ -1364,14 +1255,6 @@
      [
       "loomis",
       "Closed? In the middle of the day? I'm going across to ask Abner what's going on here."
-     ],
-     [
-      "bonnie",
-      "(quietly) She's going to get the storekeeper, and he has a telephone. We have about two minutes.",
-      {
-       "as": "secretary",
-       "any": true
-      }
      ]
     ],
     "objective": "Listen to *Mrs. Loomis*",
@@ -1481,10 +1364,6 @@
      [
       "frye",
       "Oh. I know that name from the newspaper. You aren't from the state."
-     ],
-     [
-      "frye",
-      "You're robbing me. But you did sign for it, and nobody ever has. Now I can show my directors where the money went."
      ],
      [
       "bonnie",
@@ -2221,10 +2100,6 @@
       {
        "any": "It was just the two of us."
       }
-     ],
-     [
-      "knuckles",
-      "The next time, they'll say ten. It makes people scared of you, and that's good for business."
      ]
     ],
     "with": "knuckles",
@@ -2261,10 +2136,6 @@
       {
        "any": true
       }
-     ],
-     [
-      "knuckles",
-      "And nobody fired a shot. I've been in this business thirty years, and I never thought of that."
      ]
     ],
     "with": "knuckles",
@@ -2294,10 +2165,6 @@
       {
        "any": true
       }
-     ],
-     [
-      "knuckles",
-      "He takes the money home with him every evening, in the lunch pail. You went there at night, so you missed it."
      ],
      [
       "clyde",
@@ -10334,7 +10201,7 @@
     "options": [
      {
       "id": "two_dead_soup_0",
-      "text": "\"Don't take any work from him.\"",
+      "text": "\"Don't work for him.\"",
       "effects": {
        "sympathy": 2
       }
@@ -11120,7 +10987,7 @@
     "options": [
      {
       "id": "opal",
-      "text": "Opal Reeves, for the newspaper",
+      "text": "The newspaper",
       "goto": "print",
       "effects": {
        "flags": {
@@ -115373,7 +115240,7 @@
      },
      {
       "id": "walked",
-      "text": "She left on her own",
+      "text": "She left",
       "goto": "walked",
       "effects": {
        "flags": {
@@ -115582,7 +115449,7 @@
     "options": [
      {
       "id": "bill",
-      "text": "\"Make him tell the truth.\"",
+      "text": "\"Make him admit it.\"",
       "goto": "bill",
       "effects": {
        "flags": {
@@ -116896,7 +116763,7 @@
      },
      {
       "id": "eudora",
-      "text": "Miss Pym plays, you make sounds",
+      "text": "Miss Pym plays them",
       "goto": "eudora",
       "effects": {
        "flags": {

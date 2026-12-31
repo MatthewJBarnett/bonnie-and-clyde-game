@@ -188,6 +188,11 @@ public:
 	/** 0 to 200 for 0 to 1; 255 hides it. */
 	UPROPERTY(Replicated) uint8 Meter = 255;
 	UPROPERTY(Replicated) FString MeterLabel;
+	/** Somebody has been left behind: the goal is to get back to them, and until when (server time). None: nobody. */
+	UPROPERTY(Replicated) FName Behind;
+	UPROPERTY(Replicated) float BehindUntil = 0.f;
+	/** Says so, with a mark, before it fails. Seconds: what is left. */
+	void WarnBehind(FName Key, bool bFar, float Seconds);
 	UPROPERTY(ReplicatedUsing = OnRep_Speech) FBCMissionSpeech Speech;
 	UPROPERTY(Replicated) FBCMissionBallot Ballot;
 	UPROPERTY(Replicated) FBCMissionScene Scene;
@@ -520,6 +525,7 @@ private:
 	int32 Failures = 0;
 	int32 StageKills = 0;
 	float FarFor = 0.f;
+	bool bBehindMarked = false;
 	/** A load that breaks: what it has suffered, 0 to 1, and how fast the car went a moment ago. */
 	float LoadStrain = 0.f;
 	FVector LoadVelocity = FVector::ZeroVector;

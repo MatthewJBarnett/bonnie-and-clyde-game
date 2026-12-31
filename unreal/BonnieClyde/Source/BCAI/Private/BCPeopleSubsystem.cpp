@@ -58,7 +58,7 @@ void UBCPeopleSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 			}
 			++Full;
 			const USkeletalMeshComponent* Mesh = Person->GetMesh();
-			const TCHAR* Fault = !Mesh->GetSkeletalMeshAsset() ? TEXT(" has no body") : !Mesh->GetAnimInstance() ? TEXT(" does not move") : !Mesh->GetPhysicsAsset() ? TEXT(" cannot fall") : nullptr;
+			const TCHAR* Fault = !Mesh->GetSkeletalMeshAsset() ? TEXT(" has no body") : !Mesh->GetAnimInstance() ? TEXT(" does not move") : !BCFall::IsWhole(Mesh->GetPhysicsAsset()) ? TEXT(" cannot fall") : nullptr;
 			if (Fault)
 			{
 				Faults.AddUnique(Person->GetIdentity().Look.ToString() + Fault);

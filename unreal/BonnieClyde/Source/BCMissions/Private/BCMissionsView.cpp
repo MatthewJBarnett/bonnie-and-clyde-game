@@ -56,34 +56,6 @@ namespace
 		}
 	}
 
-	/** For a step whose author wrote no second sentence. */
-	const TCHAR* HelpFor(EBCStageType Type)
-	{
-		switch (Type)
-		{
-		case EBCStageType::Goto: return TEXT("Follow the red line on the map to the yellow mark.");
-		case EBCStageType::Enter:
-		case EBCStageType::Steal: return TEXT("Go to the door of the car and press {Interact} to get in.");
-		case EBCStageType::Deliver: return TEXT("Follow the red line on the map to the yellow mark, and stop there.");
-		case EBCStageType::Collect: return TEXT("Go to the yellow marks and press {Interact} at each thing.");
-		case EBCStageType::Interact:
-		case EBCStageType::Plant: return TEXT("Go to the yellow mark and hold {Interact} until the ring is full.");
-		case EBCStageType::HoldUp: return TEXT("Go close to the yellow mark. Keep the gun on them for one second.");
-		case EBCStageType::Rob: return TEXT("Point your gun at the clerk with {Aim}, then hold {Interact} at the cash register.");
-		case EBCStageType::Minigame: return TEXT("Go to the yellow mark and press {Interact}. The keys are written on the screen.");
-		case EBCStageType::Escape:
-		case EBCStageType::Lose: return TEXT("Get out of their sight and keep going. Another car helps, because they know this one.");
-		case EBCStageType::Defend:
-		case EBCStageType::Survive: return TEXT("Get behind something solid. It's over when the clock runs out.");
-		case EBCStageType::Follow: return TEXT("Stay close enough to see them, and far enough away that they don't notice you.");
-		case EBCStageType::Escort:
-		case EBCStageType::Rescue: return TEXT("Go to them first, then lead them to the yellow mark. Don't run ahead.");
-		case EBCStageType::Photograph: return TEXT("Turn until it is in the middle of the screen, and don't walk.");
-		case EBCStageType::Buy: return TEXT("Follow the red line on the map to the yellow mark. Go to the counter and press {Interact}.");
-		default: return TEXT("");
-		}
-	}
-
 	FString FirstSentence(const FString& Text)
 	{
 		const int32 End = Text.Find(TEXT(". "));
@@ -159,7 +131,8 @@ bool UBCMissionsComponent::GetMissionView(const APlayerState* Player, FBCMission
 	Out.Id = Def->Id;
 	Out.Title = Run->Words(Def->Title);
 	Out.StageType = Stage ? FBCStageDef::TypeName(Stage->Type) : NAME_None;
-	Out.Objective = Run->GetObjectiveText();
+	// The stars around a word are for the instruments, which make it yellow.
+	Out.Objective = Run->GetObjectiveText().Replace(TEXT("*"), TEXT(""));
 	Out.Music = Run->Music;
 	Out.bStory = Def->bStory;
 	Out.bEncounter = Def->bEncounter;
@@ -231,7 +204,7 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("start"), 0.f, Run);
 			if (UI)
 			{
-				UI->ShowTitleCard(Run->Words(Def->Title), DateOf(*Def), 4.5f);
+				UI->ShowTitleCard(Run->Words(Def->Title), Def->bStory ? DateOf(*Def) : FString(), Def->bStory ? 4.5f : 3.f);
 			}
 		}
 		break;
@@ -242,6 +215,16 @@ void UBCMissionsComponent::OnRunPhase(ABCMissionRun* Run, bool bFirst)
 		if (!Def->bQuiet)
 		{
 			Raise(TEXT("BC.Event.MissionFX.Sting"), TEXT("passed"), 0.f, Run);
+		}
+		if (UI && !Def->bQuiet && !Def->bEncounter && !Def->bStory && !GIsAutomationTesting)
+		{
+			// Name and money, and the street goes on. A chapter still has its page.
+			UI->ShowTitleCard(Run->Words(Def->Title), Run->Result.Cents != 0 ? Dollars(Run->Result.Cents) : FString(TEXT("Done")), 3.f);
+			SeenResults.Add(Run->Serial);
+			if (UBCMissionPlayerComponent* Component = GetPlayerComponent(Player))
+			{
+				Component->ServerSkip(Run->Serial, 0);
+			}
 		}
 		break;
 	case EBCRunPhase::Over:
@@ -345,7 +328,7 @@ void UBCMissionsComponent::AddOptions(const FBCInteractTarget& Target, const APa
 	{
 		FBCInteractOption Option;
 		Option.Action = ActionOffer;
-		Option.Label = FText::FromString(FString(TEXT("Talk about a job")));
+		Option.Label = FText::FromString(FString(TEXT("Talk")));
 		Option.Refusal = FText::FromString(Offer->Refusal);
 		Option.Range = 280.f;
 		Option.Order = -15;
@@ -374,11 +357,10 @@ bool UBCMissionsComponent::RunAction(const FBCInteractTarget& Target, APawn* By,
 	if (Action == ActionOffer)
 	{
 		const FBCMissionOffer* Offer = Offers.FindByPredicate([&Target](const FBCMissionOffer& Item) { return Item.Giver && Item.Giver == Target.Actor; });
-		UBCMissionPlayerComponent* Component = Player ? GetPlayerComponent(Player->GetPlayerController()) : nullptr;
-		if (Offer && Component)
+		if (Offer && Player)
 		{
-			Component->ClientOffer(Offer->Id);
-			bOutWorked = true;
+			// They talk, and it begins. Whoever walks away while the first words are spoken has said no.
+			bOutWorked = AcceptOffer(const_cast<APlayerState*>(Player), Offer->Id);
 		}
 		return true;
 	}
@@ -392,6 +374,19 @@ void UBCMissionsComponent::GetUIPrompts(const APlayerController* Player, TArray<
 	const APlayerState* State = StateOf(Player);
 	const ABCMissionRun* Run = FindRunOf(State);
 	const FBCStageDef* Stage = Run ? Run->GetStage() : nullptr;
+	if (Stage && Stage->Type == EBCStageType::HoldUp && Run->Phase == EBCRunPhase::Playing && Run->Markers.Num() > 0 && !Run->IsListening())
+	{
+		const APawn* Person = BCMissionWorld::PersonOf(State);
+		const FVector There = Run->Markers[0].Actor ? Run->Markers[0].Actor->GetActorLocation() : FVector(Run->Markers[0].Position);
+		if (Person && FVector::Dist(Person->GetActorLocation(), There) < 1000.0)
+		{
+			FBCUIPrompt& Threat = Out.AddDefaulted_GetRef();
+			Threat.InputAction = BCInput::Aim;
+			Threat.bHold = true;
+			Threat.Text = TEXT("Aim at ") + (Run->Markers[0].Label.IsEmpty() ? FString(TEXT("them")) : Run->Markers[0].Label);
+			Threat.Priority = 5;
+		}
+	}
 	if (!Stage || Run->SkipSerial == 0)
 	{
 		return;
@@ -458,7 +453,7 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	Out.Text = Text;
 	Out.Count = Run->Count;
 	Out.Needed = Run->Needed;
-	Out.TimeLeft = Run->GetTimeLeft();
+	Out.TimeLeft = Run->Behind.IsNone() ? Run->GetTimeLeft() : FMath::Max(0.f, Run->BehindUntil - Run->GetServerTime());
 	if (Run->Meter <= 200)
 	{
 		Out.Meter = Run->Meter / 200.f;
@@ -482,18 +477,6 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 	// Tasks that no prompt explains. The interface puts the keys in.
 	switch (Stage->Type)
 	{
-	case EBCStageType::HoldUp:
-		if (Stage->Help.IsEmpty())
-		{
-			Out.Extra.Add(TEXT("Hold {Aim} and point your gun at them. Don't shoot."));
-		}
-		break;
-	case EBCStageType::Photograph:
-		if (Stage->Help.IsEmpty())
-		{
-			Out.Extra.Add(TEXT("Look straight at it and stand still for two seconds."));
-		}
-		break;
 	case EBCStageType::Sneak:
 		Out.Extra.Add(Stage->NoiseLoud > 0.f ? TEXT("Walk while it's loud. Stand still while it's quiet.") : Stage->bAmongPeople ? TEXT("They can see you, but if you don't rush, nobody will notice you.") : Stage->bInVehicle ? TEXT("Keep away from them.") : TEXT("Press {Crouch} to crouch. Stay out of sight."));
 		break;
@@ -523,10 +506,6 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 			++Shown;
 		}
 	}
-	if (Def->bEncounter && Run->StageIndex == 0)
-	{
-		Out.Extra.Add(TEXT("This is not a job. You can stop and help, or go on your way."));
-	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (Run->bHeld || Run->IsListening())
 	{
@@ -543,11 +522,9 @@ bool UBCMissionsComponent::GetUIObjective(const APlayerController* Player, FBCUI
 		StuckSince = Now;
 		StuckNear = Near;
 	}
-	const FString Help = Stage->Help.IsEmpty() ? FString(HelpFor(Stage->Type)) : Stage->Help;
-	if (Now - StuckSince > 30.0 && !Help.IsEmpty())
-	{
-		Out.Extra.Add(Help);
-	}
+	// No second sentence: the mark and the line move once, and again after another half minute.
+	const double Stuck = Now - StuckSince;
+	Out.bNudge = Stuck > 30.0 && FMath::Fmod(Stuck, 30.0) < 1.2;
 	return true;
 }
 
@@ -809,8 +786,6 @@ bool UBCMissionsComponent::GetUIMission(const APlayerController* Player, FBCUIMi
 		Out.Title = Run->Words(Def->Title);
 		Out.Date = DateOf(*Def);
 		Out.Text = Run->Result.Text;
-		// Why, in one sentence, and what the button does.
-		Out.Text += TEXT("\n\nIf you try again, you begin at the last safe point of this job.");
 		Out.bFailed = true;
 		Out.bCanPass = Run->Ballot.Options.Num() > 2;
 		int32 Votes = 0;

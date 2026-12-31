@@ -2066,8 +2066,8 @@ void UBCRobberySubsystem::Fight(FBCRobbery& Robbery, FBCRobbedPerson& Person)
 	}
 	if (IBCAIPerson* Other = Cast<IBCAIPerson>(Person.Pawn.Get()))
 	{
+		// "Drop the gun!" and three seconds: UBCBrainComponent::StartCombat.
 		Other->ReleaseCommand();
-		Other->Say(TEXT("Drop it!"));
 		APawn* Enemy = Robbery.Leader.Get();
 		TArray<APawn*> Crew;
 		GetCrewPawns(Crew);

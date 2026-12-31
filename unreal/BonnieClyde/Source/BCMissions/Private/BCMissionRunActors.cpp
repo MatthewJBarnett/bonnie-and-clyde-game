@@ -469,7 +469,8 @@ void ABCMissionRun::EnsureCar(const FBCStageDef& Stage)
 {
 	const bool bFar = Stage.At.IsSet() && !Stage.bOnFoot && BCMissionWorld::DistanceToPlayers(GetWorld(), Goal) > 45000.0
 		&& (Stage.Type == EBCStageType::Goto || Stage.Type == EBCStageType::Escort || Stage.Type == EBCStageType::Rescue || Stage.Type == EBCStageType::Buy || Stage.Type == EBCStageType::Deliver);
-	const bool bDrive = Stage.bInVehicle && Stage.Type != EBCStageType::Interact && Stage.Type != EBCStageType::Chase && Stage.Type != EBCStageType::Follow;
+	const bool bAnyCar = Stage.Type == EBCStageType::Enter && Stage.Vehicle == TEXT("any");
+	const bool bDrive = bAnyCar || (Stage.bInVehicle && Stage.Type != EBCStageType::Interact && Stage.Type != EBCStageType::Chase && Stage.Type != EBCStageType::Follow);
 	const bool bPursuit = Stage.Type == EBCStageType::Chase || Stage.Type == EBCStageType::Follow ? Stage.bInVehicle : false;
 	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
 	if (bTesting || !Vehicles || (!bFar && !bDrive && !bPursuit) || Stage.Objective.Contains(TEXT("any car")))

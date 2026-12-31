@@ -552,6 +552,7 @@ void ABCNPCCharacter::ApplyLook()
 	{
 		GetMesh()->SetRelativeRotation(FRotator(0.0, Look->MeshYaw, 0.0));
 		GetMesh()->SetRelativeScale3D(FVector(Height));
+		BCFall::Prepare(*GetMesh());
 		if (!Look->AnimClass.IsNull())
 		{
 			GetMesh()->SetAnimInstanceClass(Look->AnimClass.LoadSynchronous());
@@ -716,22 +717,17 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Vehicle, ECR_Ignore);
 	// The springs of a car feel for the road with this channel, and the capsule still stands upright where somebody lies: a wheel would jump onto it.
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Ignore);
-	if (GetMesh()->GetSkeletalMeshAsset() && GetMesh()->GetPhysicsAsset() && GetNetMode() != NM_DedicatedServer)
+	if (GetNetMode() != NM_DedicatedServer && BCFall::Prepare(*GetMesh()))
 	{
-		GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
-		GetMesh()->SetAllUseCCD(true);
-		GetMesh()->SetSimulatePhysics(true);
+		BCFall::Begin(*GetMesh(), Fall, Going * 0.85);
 		if (bThrown)
 		{
-			// A car takes the legs away: they go ahead, the shoulders come after.
-			GetMesh()->SetAllPhysicsLinearVelocity(ThrowSpeed);
-			GetMesh()->AddImpulse(ThrowSpeed * FVector(-0.3, -0.3, 0.0), TEXT("chest"), true);
+			BCFall::Strike(*GetMesh(), Fall, ThrowSpeed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 		}
 		else
 		{
-			GetMesh()->SetAllPhysicsLinearVelocity(Going * 0.85);
-			// On the chest alone: the legs stay behind and the body turns over.
-			GetMesh()->AddImpulse(Blow * 330.0, TEXT("chest"), true);
+			// On the part that was hit: a shoulder turns them round, a leg goes from under them.
+			BCFall::Strike(*GetMesh(), Fall, Blow * 120.0, BCFall::PlaceOf(*GetMesh(), bHit ? LastPart : EBCBodyPart::Torso, Blow), EBCFallHow::Bullet);
 		}
 	}
 	else
@@ -753,6 +749,11 @@ bool ABCNPCCharacter::IsFallen() const
 
 void ABCNPCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
 {
+	KnockDownAt(ImpulseNs, Seconds, FVector::ZeroVector, EBCFallHow::Plain);
+}
+
+void ABCNPCCharacter::KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How)
+{
 	if (!HasAuthority() || Ride.Vehicle || !GetCharacterMovement())
 	{
 		return;
@@ -766,6 +767,8 @@ void ABCNPCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
 	// A person of 70 kg; newton seconds to cm/s.
 	Knock.Speed = (ImpulseNs * (100.0 / 70.0)).GetClampedToMaxSize(2600.0);
 	Knock.bUp = false;
+	Knock.At = At;
+	Knock.How = static_cast<uint8>(How);
 	++Knock.Serial;
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Knock, this);
 	OnRep_Knock();
@@ -797,7 +800,7 @@ void ABCNPCCharacter::OnRep_Knock()
 	{
 		if (GetMesh()->IsSimulatingPhysics())
 		{
-			GetMesh()->SetAllPhysicsLinearVelocity(ThrowSpeed);
+			BCFall::Strike(*GetMesh(), Fall, ThrowSpeed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 		}
 		return;
 	}
@@ -883,7 +886,10 @@ void ABCNPCCharacter::StandUp()
 		Hips = Body->GetSocketTransform(TEXT("hips"), RTS_World);
 	}
 	bRagdoll = bThrown = bFallsByClip = false;
+	BCFall::End(*Body, Fall);
 	Body->SetSimulatePhysics(false);
+	Body->SetAllBodiesSimulatePhysics(false);
+	Body->SetPhysicsBlendWeight(0.f);
 	Body->SetCollisionProfileName(BCCollision::CharacterMesh);
 	SetActorLocationAndRotation(Knock.At, FRotator(0.0, Knock.Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 	Body->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::KeepWorldTransform);
@@ -925,6 +931,7 @@ void ABCNPCCharacter::OnCombatAction(EBCCombatAction Action, FName Weapon, float
 	{
 		const FBCHitCode Hit = FBCHitCode::Read(Variant, *this);
 		LastBlow = Hit.Way;
+		LastPart = Hit.Part;
 		LastBlowTime = GetWorld()->GetTimeSeconds();
 		if (UBCNPCAnimInstance* Anim = Cast<UBCNPCAnimInstance>(GetMesh()->GetAnimInstance()))
 		{
@@ -1017,11 +1024,13 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 		{
 			// Every machine lets the body fall by itself, but it must come to rest where the server has it, or prompts would float.
 			LiftOutOfGround();
+			const EBCCondition Now = GetCondition();
+			BCFall::Tick(*GetMesh(), Fall, DeltaSeconds, Now != EBCCondition::Dead && Now != EBCCondition::KnockedOut);
 			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
 			const FVector Off = GetActorLocation() - Hips;
 			const double Distance = Off.Size2D();
 			// Not while they fly: of the dead a guest hears twice a second, and would brake them in the air.
-			if (Distance > 60.0 && Distance < 2000.0 && GetWorld()->GetTimeSeconds() - ThrownAt > 1.2)
+			if (!HasAuthority() && Distance > 60.0 && Distance < 2000.0 && GetWorld()->GetTimeSeconds() - ThrownAt > 1.2)
 			{
 				GetMesh()->AddForce(FVector(Off.X, Off.Y, 0.0) / Distance * FMath::Min((Distance - 60.0) * 12.0, 1400.0), TEXT("hips"), true);
 			}

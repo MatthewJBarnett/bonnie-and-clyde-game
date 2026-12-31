@@ -823,6 +823,18 @@ void ABCMissionRun::ServerTick(float DeltaSeconds)
 	{
 		return;
 	}
+	if (!bTesting && StageIndex == 0 && Def->bHasGiver && Def->Stages[0].Type == EBCStageType::Dialogue && Markers.Num() > 0)
+	{
+		// To walk away from the first words is to say no.
+		const FVector Speaker = Markers[0].Actor ? Markers[0].Actor->GetActorLocation() : FVector(Markers[0].Position);
+		TArray<APawn*> Listeners;
+		GetPeople(Listeners, false);
+		if (Listeners.Num() > 0 && !Listeners.ContainsByPredicate([&Speaker](const APawn* Person) { return FVector::Dist2D(Person->GetActorLocation(), Speaker) < 1200.0; }))
+		{
+			GiveUp();
+			return;
+		}
+	}
 	if (bTesting || CheckFailures(DeltaSeconds))
 	{
 		if (bStageLost)
@@ -972,6 +984,35 @@ bool ABCMissionRun::WaitOutArrest(float DeltaSeconds)
 	return false;
 }
 
+void ABCMissionRun::WarnBehind(FName Key, bool bFar, float Left)
+{
+	if (bFar == (Behind == Key))
+	{
+		return;
+	}
+	if (bFar)
+	{
+		Behind = Key;
+		BehindUntil = GetServerTime() + Left;
+		if (!Markers.ContainsByPredicate([Key](const FBCMissionMarker& Marker) { return Marker.Key == Key; }))
+		{
+			MarkKey(Key, EBCMarkerKind::Person, FString());
+			bBehindMarked = true;
+		}
+	}
+	else
+	{
+		Behind = NAME_None;
+		BehindUntil = 0.f;
+		if (bBehindMarked)
+		{
+			Markers.RemoveAll([Key](const FBCMissionMarker& Marker) { return Marker.Key == Key; });
+			bBehindMarked = false;
+		}
+	}
+	Dirty();
+}
+
 bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 {
 	const FBCStageDef* Stage = GetStage();
@@ -1047,7 +1088,8 @@ bool ABCMissionRun::CheckFailures(float DeltaSeconds)
 					break;
 				}
 				FarFor = Distance > Limit ? FarFor + DeltaSeconds : 0.f;
-				if (FarFor > 4.f)
+				WarnBehind(Condition.Key, FarFor > 0.5f, 19.5f);
+				if (FarFor > 20.f)
 				{
 					return FailWith(TEXT("You lost ") + SpeakerName(Condition.Key) + TEXT("."));
 				}

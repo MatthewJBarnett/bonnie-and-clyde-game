@@ -153,6 +153,10 @@ struct FBCKnockRep
 	UPROPERTY() float Until = 0.f;
 	UPROPERTY() uint8 Serial = 0;
 	UPROPERTY() FVector_NetQuantize Impulse = FVector_NetQuantize(ForceInitToZero);
+	/** What was hit; zero when nobody knows. */
+	UPROPERTY() FVector_NetQuantize At = FVector_NetQuantize(ForceInitToZero);
+	/** EBCFallHow */
+	UPROPERTY() uint8 How = 0;
 };
 
 /** Bleeding out and being helped, in server time. All zero when standing. */
@@ -287,6 +291,7 @@ public:
 	virtual USkeletalMeshComponent* GetBodyMesh() const override { return GetMesh(); }
 	virtual void SetRevivedBy(APawn* By, bool bReviving) override;
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) override;
+	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) override;
 	virtual void EnterSeat(const FBCSeat& NewSeat) override;
 	virtual void LeaveSeat(const FVector& Location, const FRotator& Rotation) override;
 	virtual void SetHoldStance(EBCHoldStance Stance) override;
@@ -414,7 +419,8 @@ private:
 	/** World time. */
 	double SpecialReady = 0.0;
 	double SpecialEnds = 0.0;
-	void StartRagdoll(const FVector& Impulse);
+	/** Going and Speed in cm/s. */
+	void StartRagdoll(const FVector& Going, const FVector& Speed, const FVector& At, EBCFallHow How);
 	void StopRagdoll();
 	/** Ends all simulation and hangs the mesh where it belongs. */
 	void PutBodyBack();
@@ -507,6 +513,8 @@ private:
 	/** The last blow, as this machine knows it: gives a fall its direction. */
 	FVector LastBlow = FVector::ZeroVector;
 	double LastBlowTime = -100.0;
+	EBCBodyPart LastPart = EBCBodyPart::Torso;
+	FBCFallState Fall;
 	float LiftIn = 0.f;
 	/** Started here before the server said so. */
 	FName PredictedClip;

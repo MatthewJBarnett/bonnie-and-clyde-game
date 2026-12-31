@@ -95,7 +95,7 @@ class Game:
         self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False, Sight='Nothing', WeaponNamed=0.,
                      bReloading=False, Clip=6, Reserve=30, Spread=1.2, Suppression=0., VerticalFov=50., bInCar=False, bDriving=False,
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
-                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', CardOf=-1, GoalOf=-1, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
+                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), StripWords='', GoalOf=-1, Line='', LineAge=100., bHintShown=True, bNewsShown=True, bPlaceShown=False, bKeysShown=True, bAllKeys=False, Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
                      ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
         self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
@@ -198,6 +198,7 @@ def prompt(action, text, **k):
 
 def objective(g, text, title='Lunch', extra=()):
     g.hud.bObjective, g.hud.ObjectiveShown = True, 4.
+    g.hud.Line = text
     g.hud.Objective = S(Title=title, Text=text, Extra=Arr(extra), Count=0, Needed=0, TimeLeft=-1., Meter=-1., MeterLabel='', bMeterIsDanger=False)
 
 
@@ -210,8 +211,8 @@ def with_map(g):
     g.hud.Strip = Arr([strip(130, 'i_partner', 22., Colour(.10, .36, .62)), strip(-52, 'i_job_story', 30.), strip(64, 'i_job_side'), strip(14, 'i_goal', 32.)])
     for m in g.hud.Strip:
         m.bGoal = m.Icon == 'i_goal'
-    g.hud.StripWords, g.hud.CardOf, g.hud.GoalOf = 'Home Bank of Grapevine, 40 yd', -1, 0
-    g.hud.Signs = Arr([S(Screen=V(470, 300), bEdge=False, Angle=0., Icon='i_goal', Text='Home Bank of Grapevine', Sub='40 yd', Colour=Colour(1, 1, 1), Alpha=1., Bar=-1., Goal=0)])
+    g.hud.StripWords, g.hud.GoalOf = '40 yd', 0
+    g.hud.Signs = Arr([S(Screen=V(470, 300), bEdge=False, Angle=0., Icon='i_goal', Text='', Sub='40 yd', Colour=Colour(1, 1, 1), Alpha=1., Bar=-1., Goal=0)])
 
 
 # ---------------------------------------------------------------- what is drawn: (page or None for the instruments, preparation, picture behind)
@@ -252,18 +253,18 @@ def wanted(g):
     h.Heat, h.bWanted, h.Hunt, h.HuntOver = 2.4, True, 2, .35
     h.bHolstered, h.WeaponShown, h.Health, h.Clip = False, 1., .62, 2
     h.MoneyShown, h.MoneyChange, h.Bags = 1., 61000, 1
-    objective(g, 'Get to the car')
+    objective(g, 'Get to the *car*.')
     g.toasts = Arr([S(Text="Dispatcher: Two people with guns at the bank in Grapevine. A dark Ford V8.", Tone='Law', Icon='police', Key='', Age=1., Life=6., Waited=0., bShown=True)])
     h.Prompts = Arr([prompt('Interact', 'Get in', detail='1932 Ford V8 Sedan')])
     h.PromptName = ''
 
 
-def card(g):
-    with_map(g)
-    g.page = 'None'
-    g.hud.CardOf, g.hud.StripWords = 3, 'Hattie Bloom, 5 yd'
-    g.hud.Signs[0].Screen, g.hud.Signs[0].bEdge, g.hud.Signs[0].Angle = V(105, 380), True, 270.
-    g.hud.Markers[0].Position = point((-1400, 300))
+def all_keys(g):
+    first(g)
+    h = g.hud
+    h.bAllKeys, h.LineAge = True, 2.
+    rows = (('Walk', 'W A S D'), ('Look around', 'Mouse'), ('Talk, doors, take, use, get in', 'E'), ('Run', 'Shift'), ('Jump', 'Space'), ('Crouch', 'C'), ('Take your gun out, put it away', '1'), ('Map', 'M'), ('Menu, settings', 'Esc'), ('Close', 'H'))
+    h.KeyLines = Arr([S(What=a, Keys=Arr(b.split())) for a, b in rows])
 
 
 def first(g):
@@ -271,15 +272,15 @@ def first(g):
     with_map(g)
     h = g.hud
     h.WeaponShown, h.MoneyShown, h.Money = 1., 1., 1200
-    h.Now = 'Go to Knuckles Doyle in front of the store, 140 feet ahead of you. He wants to rob the bank with you.'
-    rows = (('Walk', 'W A S D'), ('Look around', 'Mouse'), ('Run', 'Shift'), ('Use, talk, get in a car', 'E'), ('Aim', 'Right_click'), ('Shoot', 'Left_click'), ('Reload', 'R'), ('Map', 'M'), ('Menu, settings', 'Esc'), ('Hide this list, or show it again', 'H'))
-    h.KeyLines = Arr([S(What=a, Keys=Arr(k.replace('_', ' ') for k in b.split())) for a, b in rows])
+    h.Line, h.LineAge = 'Go to *Knuckles Doyle*.', 9.
+    rows = (('Walk', 'W A S D'), ('Look around', 'Mouse'), ('Run', 'Shift'))
+    h.KeyLines = Arr([S(What=a, Keys=Arr(b.split())) for a, b in rows])
 
 
 def hint(g):
     with_map(g)
     h = g.hud
-    h.Hint, h.HintAge, h.HintLife = g.FillKeys("Something wrong, or something that bothers you? Press {TellUs} and tell us in a few words. It stays on this computer."), 2., 8.
+    h.Hint, h.HintAge, h.HintLife = g.FillKeys("Hold {Aim} to aim."), 2., 8.
     h.PlaceAge = 1.
     h.Prompts = Arr([prompt('Interact', 'Talk', detail='Hold for more'), prompt('Aim', 'Point a gun at him', crime=True)])
     h.PromptName, h.bPromptAt, h.PromptScreen = 'Abner Hobbs', True, V(1050, 520)
@@ -364,7 +365,7 @@ def epilogue(g):
 LATER = {'pause_more': {'bMore': True}, 'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 3}, 'settings_reading': {'Tab': 5}}
 PAGES = {
     'title': ('Title', title, BACK), 'how': ('Title', how, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
-    'card': (None, card, BACK), 'pause_more': ('Pause', pause, BACK), 'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
+    'all_keys': (None, all_keys, BACK), 'pause_more': ('Pause', pause, BACK), 'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
     'about': ('About', title, BACK), 'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),
     'result': ('Result', result, BACK), 'failed': ('Result', lambda g: result(g, True), BACK), 'offer': ('Briefing', offer, BACK), 'epilogue': ('Epilogue', epilogue, BACK), 'truth': ('Epilogue', epilogue, BACK)}
 

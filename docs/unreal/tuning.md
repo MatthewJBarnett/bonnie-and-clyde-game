@@ -39,6 +39,9 @@ All `BCLawSettings` lines go into DefaultGame.ini under `[/Script/BCLaw.BCLawSet
 | Time in handcuffs, for a rescue | ini `BCLawSettings`, `HeldSeconds`; 10 s more with a friend near | 14 s | 10 to 25 s |
 | Until the handcuffs close | code `BCLawCustody.cpp`, `Touch` | 2.4 s, hands up 1.1 s | 1.5 to 4 s |
 | Longest and lightest sentence | ini `BCLawSettings`, `MaxSentence`, `BaseSentence` | 100 s, 45 s | 60 to 100 s, 25 to 60 s |
+| When the police fire | code `BCLawTypes.h`, `MayBeShot` | From two stars after a violent crime, or 60 s after firing within 70 m of an officer. At one star they order and arrest. Before: from one star | 1 to 3 stars |
+| When a townsperson fires | code `BCBrainComponent.cpp`, `OnStimulus`, `OnHurt`, `OnThreatened` | A player has hit somebody with a bullet in the last 8 s, seen, within 15 m: 35 percent of the brave with a gun. Or shot at themselves, or robbed in their own store. One person within 60 m. Ends at 30 m, after 4 s out of sight, or when the gun is put away | 0 to 50 percent |
+| Warning before that | code `BCBrainCombat.cpp`, `StartCombat`; `BCCombatShooting.cpp`, `bFirstGone` | "Drop the gun!", 3 s; the first bullet of everybody at a player goes 1.7 m over the chest | 2 to 5 s |
 | Sentence in Grapevine | code `BCLawCustody.cpp`, `Judge` (0.36 of the lightest) and `LongestSentence` | 17 s at one star, 25 at two, 33 at three, never more than 35. Before: 35 s for everything | 10 to 60 s |
 | Until the first officer is sent, after somebody has told | code `BCLawSubsystem.cpp`, `Delay`; `BCLawDirector.cpp`, `Station / 60` | 2 s when an officer saw it, else 5 s; then up to 12 s for the way from the station, then they drive the last 140 to 225 m. By calculation 20 to 35 s in Grapevine | 15 to 60 s |
 | One pin of the lock, of four | code `BCLawCustody.cpp`, `PinSeconds` | 6 s | 4 to 9 s |

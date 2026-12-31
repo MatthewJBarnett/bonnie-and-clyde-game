@@ -1828,12 +1828,10 @@ bool FBCNextCheck::HudShows(bool bGun, bool bCar, FString& OutMissing) const
 			OutMissing += (OutMissing.IsEmpty() ? FString() : FString(TEXT(", "))) + What;
 		}
 	};
-	FBCMissionView Job;
-	const IBCMissionsInterface* Story = IBCMissionsInterface::Get(World());
 	Want(bMap, TEXT("the small map"));
 	Want(Has(TEXT("$")), TEXT("the money"));
-	Want(Has(TEXT("NOW")) || (Story && Story->GetMissionView(Player()->PlayerState, Job)), TEXT("what to do now"));
-	Want(Has(TEXT("] keys")), TEXT("the key for the list of keys"));
+	const int32 Pieces = Screen->GetTextPieces();
+	Want(Pieces <= 3, *FString::Printf(TEXT("only three pieces of text: there are %d"), Pieces));
 	Want(!bGun || Has(TEXT("/ ")), TEXT("the ammunition"));
 	Want(!bCar || (Has(TEXT("30")) && Has(TEXT("90"))), TEXT("the speed"));
 	return OutMissing.IsEmpty();

@@ -58,20 +58,6 @@ namespace
 	{
 		return FName(*(TEXT("used_") + Binding));
 	}
-
-	/** "120 yards ahead of you" */
-	FString WayTo(const FVector& From, float ViewYaw, const FVector& To)
-	{
-		const FVector D = To - From;
-		const double Far = D.Size2D();
-		if (Far < 400.0)
-		{
-			return TEXT("right here");
-		}
-		const float Side = FMath::FindDeltaAngleDegrees(ViewYaw, static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X))));
-		const FString Where = FMath::Abs(Side) < 40.f ? TEXT(" ahead of you") : FMath::Abs(Side) > 140.f ? TEXT(" behind you") : Side > 0.f ? TEXT(" to your right") : TEXT(" to your left");
-		return BCStyle::Distance(Far) + Where;
-	}
 }
 
 // ---------------------------------------------------------------- what to do now
@@ -80,72 +66,85 @@ void UBCUISubsystem::SayNow()
 {
 	Hud.Now.Reset();
 	Hud.Way.Reset();
-	const FBCUIMarker* Goal = nullptr;
+	if (bChoice && Choice.bStopsTheGame && ChoicePutAway == Choice.Id)
+	{
+		// The job waits for an answer, and the page of the question has been closed.
+		Hud.Now = FString::Printf(TEXT("Answer the *question*: [%s]"), *GetKeyLabel(BCInput::Menu));
+		return;
+	}
+	if (Hud.bObjective || Hud.Condition != EBCCondition::Able || Hud.Custody != EBCCustody::Free)
+	{
+		// The job says it, or the words in the middle of the screen.
+		return;
+	}
+	if (Hud.Hunt > 0)
+	{
+		Hud.Now = Hud.bCarKnown ? TEXT("Change *cars*.") : TEXT("Lose the *police*.");
+		return;
+	}
 	const FBCUIMarker* Work = nullptr;
-	const FVector Here = Hud.Place;
-	const auto IsNearer = [Here](const FBCUIMarker& A, const FBCUIMarker& B) { return FVector::DistSquared2D(A.Position, Here) < FVector::DistSquared2D(B.Position, Here); };
 	for (const FBCUIMarker& Marker : Hud.Markers)
 	{
-		if (Marker.Id.ToString().StartsWith(TEXT("run")) && Marker.Kind != TEXT("danger") && (!Goal || IsNearer(Marker, *Goal)))
-		{
-			Goal = &Marker;
-		}
 		// The one that was chosen, then whatever is nearest.
-		if (!Marker.Card.Title.IsEmpty() && (!Work || (Marker.bEdge && !Work->bEdge) || (Marker.bEdge == Work->bEdge && IsNearer(Marker, *Work))))
+		if (!Marker.Card.Title.IsEmpty() && (!Work || (Marker.bEdge && !Work->bEdge)
+			|| (Marker.bEdge == Work->bEdge && FVector::DistSquared2D(Marker.Position, Hud.Place) < FVector::DistSquared2D(Work->Position, Hud.Place))))
 		{
 			Work = &Marker;
 		}
 	}
-	// The same place as on the strip, the maps and in the world.
-	Goal = Hud.Markers.IsValidIndex(Hud.GoalOf) ? &Hud.Markers[Hud.GoalOf] : Goal;
-	if (Hud.bObjective)
+	if (Work)
 	{
-		if (bChoice && Choice.bStopsTheGame && ChoicePutAway == Choice.Id)
+		const FString Who = Work->Card.Giver.IsEmpty() ? FString(TEXT("the mark")) : Work->Card.Giver;
+		Hud.Now = (FVector::Dist2D(Work->Position, Hud.Place) < 600.0 ? TEXT("Talk to *") : TEXT("Go to *")) + Who + TEXT("*.");
+	}
+}
+
+void UBCUISubsystem::ShareScreen(float DeltaTime)
+{
+	const bool bAnswer = !Hud.Now.IsEmpty();
+	const FString Words = Hud.bObjective && !bAnswer ? Hud.Objective.Text : Hud.Now;
+	if (Words != LastLine)
+	{
+		LastLine = Words;
+		Hud.LineAge = 0.f;
+	}
+	const bool bTitle = Hud.TitleLife > 0.f;
+	Hud.LineAge += Hud.bHidden || bTitle ? 0.f : DeltaTime;
+	Hud.Line = Words;
+	if (Hud.bObjective && !bAnswer && Hud.Objective.Needed > 0 && !Words.IsEmpty())
+	{
+		Hud.Line += FString::Printf(TEXT("  %d of %d"), Hud.Objective.Count, Hud.Objective.Needed);
+	}
+	if (Hud.Hunter != LastHunter)
+	{
+		LastHunter = Hud.Hunter;
+		if (Hud.Hunter >= 3)
 		{
-			// The job waits for an answer, and the page of the question has been closed.
-			Hud.Way = FString::Printf(TEXT("Press [%s] and choose Answer the question."), *GetKeyLabel(BCInput::Menu));
-			return;
-		}
-		Hud.Way = Goal ? FString(TEXT("It is ")) + WayTo(Here, Hud.ViewYaw, Goal->Position) : FString();
-		return;
-	}
-	if (Hud.Condition != EBCCondition::Able)
-	{
-		// The words in the middle of the screen say it.
-		return;
-	}
-	if (Hud.Custody == EBCCustody::Jailed)
-	{
-		Hud.Now = TEXT("You are in jail. Pay the fine, or wait: they let you out when your time is over.");
-	}
-	else if (Hud.Custody == EBCCustody::Held)
-	{
-		Hud.Now = TEXT("You have been arrested. Choose what to do, or wait for the car to the jail.");
-	}
-	else if (Hud.Hunt > 0)
-	{
-		Hud.Now = Hud.Hunt == 1 ? TEXT("Get away from the police. Get out of their sight, then keep going.") : TEXT("Stay out of sight until the police give up. The marked area on the map is where they look.");
-	}
-	else if (Work)
-	{
-		const FBCUIJobCard& Card = Work->Card;
-		const double Near = FVector::Dist2D(Work->Position, Here);
-		const FString Who = Card.Giver.IsEmpty() ? FString(TEXT("the mark")) : Card.Where.IsEmpty() ? Card.Giver : Card.Giver + TEXT(" ") + Card.Where;
-		Hud.Now = FString::Printf(TEXT("Go to %s. %s (%s)"), *Who, Card.Giver == TEXT("Knuckles Doyle") ? TEXT("He has a job for you.") : TEXT("There is a job for you."), *WayTo(Here, Hud.ViewYaw, Work->Position));
-		if (NowJob != Work->Id || Near < NowNear - 500.0)
-		{
-			NowJob = Work->Id;
-			NowNear = Near;
-			NowSince = GetPlayWorld()->GetTimeSeconds();
-		}
-		if (GetPlayWorld()->GetTimeSeconds() - NowSince > 30.0)
-		{
-			Hud.Now += TEXT("\n") + (Near < 600.0 ? FillKeys(Card.How) : FString(TEXT("Follow the red line on the small map. It leads to the mark.")));
+			static const TCHAR* const Lines[] = { TEXT("Frank Hamer is hunting you"), TEXT("Frank Hamer is near"), TEXT("Frank Hamer is waiting for you") };
+			ShowToast(Lines[FMath::Clamp(Hud.Hunter - 3, 0, 2)], EBCUITone::Law, TEXT("police"), TEXT("hamer"));
 		}
 	}
-	else
+
+	// In the order of how much one needs them.
+	constexpr int32 Most = 3;
+	const bool bMiddle = Hud.Condition != EBCCondition::Able || Hud.Custody != EBCCustody::Free || Hud.bBeingHeld || Hud.Arriving > 0.5f;
+	Hud.Pieces = (bMiddle ? 1 : 0) + (Hud.Line.IsEmpty() || bTitle ? 0 : 1) + (Hud.Prompts.IsEmpty() || bMiddle ? 0 : 1) + FMath::Min(Subtitles.Num(), 1) + (bTitle ? 1 : 0);
+	const auto Room = [this](bool bWants)
 	{
-		Hud.Now = FString::Printf(TEXT("Do what you like: walk about, take a car, or rob a store. [%s] opens the map."), *GetKeyLabel(BCInput::Map));
+		const bool bGets = bWants && Hud.Pieces < Most;
+		Hud.Pieces += bGets ? 1 : 0;
+		return bGets;
+	};
+	Hud.bHintShown = Room(Hud.HintLife > 0.f);
+	Hud.bNewsShown = Room(Toasts.Num() > 0);
+	Hud.bPlaceShown = Room(Hud.PlaceAge < 5.f && !Hud.PlaceName.IsEmpty());
+	Hud.bAllKeys = KeyList == EKeyList::All;
+	Hud.bKeysShown = Hud.bAllKeys || Room(Hud.KeyLines.Num() > 0 && !bMiddle);
+	// Advice that finds no room for a quarter of a minute is late.
+	HintWaited = Hud.HintLife > 0.f && !Hud.bHintShown && !Hud.bHidden ? HintWaited + DeltaTime : 0.f;
+	if (HintWaited > 15.f)
+	{
+		Hud.HintLife = 0.f;
 	}
 }
 
@@ -169,7 +168,7 @@ void UBCUISubsystem::OnHelpKey()
 {
 	if (CanUseGameKeys())
 	{
-		KeyList = Hud.KeyLines.IsEmpty() ? EKeyList::All : EKeyList::Off;
+		KeyList = KeyList == EKeyList::All ? EKeyList::Unknown : EKeyList::All;
 		ListKeys();
 		PlaySound(TEXT("ui_hover"));
 	}
@@ -190,7 +189,7 @@ void UBCUISubsystem::ListKeys()
 	{
 		TArray<FString> Names;
 		FString(Row.Bindings).ParseIntoArray(Names, TEXT(" "), true);
-		if ((Row.When & When) == 0 || (KeyList != EKeyList::All && Settings->WasHintSeen(UsedName(Names[0]))))
+		if ((Row.When & When) == 0 || (KeyList != EKeyList::All && Hud.KeyLines.Num() >= 3) || (KeyList != EKeyList::All && Settings->WasHintSeen(UsedName(Names[0]))))
 		{
 			continue;
 		}
@@ -215,10 +214,10 @@ void UBCUISubsystem::ListKeys()
 			}
 		}
 	}
-	if (Hud.KeyLines.Num() > 0)
+	if (KeyList == EKeyList::All)
 	{
 		FBCKeyLine& Last = Hud.KeyLines.AddDefaulted_GetRef();
-		Last.What = TEXT("Hide this list, or show it again");
+		Last.What = TEXT("Close");
 		Last.Keys.Add(GetKeyLabel(BCInput::Help));
 	}
 }

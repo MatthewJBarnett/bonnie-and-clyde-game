@@ -184,7 +184,7 @@ void UBCLawPlayerComponent::Publish(UBCLawSubsystem& Law, const FBCOutlaw& Outla
 	BCLAW_PUBLISH(CrewHeat10, static_cast<uint8>(Crew ? FMath::RoundToInt32(Crew->Heat * 10.f) : 0));
 	BCLAW_PUBLISH(CrewId, Outlaw.CrewId);
 	BCLAW_PUBLISH(bSeen, Outlaw.bSeen && Outlaw.Shown >= 1.f);
-	BCLAW_PUBLISH(bShootOnSight, Outlaw.bLethal && Outlaw.Shown >= 1.f);
+	BCLAW_PUBLISH(bShootOnSight, Outlaw.MayBeShot(Law.Now()));
 	BCLAW_PUBLISH(Bounty, FMath::RoundToInt32(Outlaw.Bounty));
 	FBCLawZone NewZone;
 	if (Outlaw.bSearching && Outlaw.Shown >= 1.f)

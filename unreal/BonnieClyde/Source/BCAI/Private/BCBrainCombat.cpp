@@ -76,11 +76,25 @@ bool UBCBrainComponent::IsEnemy(const AActor* Other) const
 	{
 		const UBCPerceptionSubsystem* Perception = GetWorld()->GetSubsystem<UBCPerceptionSubsystem>();
 		// Stars are what somebody has reported. This officer acts on them when his own office has heard, or when he saw it himself.
-		return bMineIsLaw && Perception->GetHeat(Other) >= 1.f && (SawCrimeOf.Contains(Other) || Perception->OfficeKnows(Person->GetActorLocation(), Other));
+		return bMineIsLaw && Perception->GetHeat(Other) >= 1.f && Perception->MayPoliceFireAt(Other) && (SawCrimeOf.Contains(Other) || Perception->OfficeKnows(Person->GetActorLocation(), Other));
 	}
 	if (const ABCNPCCharacter* Person2 = Cast<ABCNPCCharacter>(Other))
 	{
 		return bMineIsLaw && Person2->GetFaction() == EBCAIFaction::Criminal && Person2->GetBehavior() == EBCAIBehavior::Combat;
+	}
+	return false;
+}
+
+bool UBCBrainComponent::IsAnotherFighting() const
+{
+	TArray<ABCNPCCharacter*> Near;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->FindNear(Person->GetActorLocation(), 6000.f, Near);
+	for (const ABCNPCCharacter* Other : Near)
+	{
+		if (Other != Person.Get() && (Other->GetAIRole() == EBCAIRole::Civilian || Other->GetAIRole() == EBCAIRole::Clerk) && Other->GetEnemyActor() && UBCPeopleSubsystem::IsCrew(Other->GetEnemyActor()))
+		{
+			return true;
+		}
 	}
 	return false;
 }
@@ -177,7 +191,17 @@ void UBCBrainComponent::StartCombat()
 	{
 		Combatant->SetHolstered(false);
 	}
-	if (Enemy.IsValid())
+	bToldGun = false;
+	if (Enemy.IsValid() && (Role == EBCAIRole::Civilian || Role == EBCAIRole::Clerk || Role == EBCAIRole::Guard) && BCAI::FindGun(Person->GetWeaponId()) && UBCPeopleSubsystem::IsCrew(Enemy.Get()))
+	{
+		// A call that one can hear and read, and three seconds to do as they say.
+		const IBCAITarget* Theirs = Cast<IBCAITarget>(Enemy.Get());
+		bToldGun = Theirs && Theirs->IsGunOut();
+		FaceActor(Enemy.Get());
+		Person->Say(FString(bToldGun ? TEXT("Drop the gun!") : TEXT("Stop, or I'll shoot!")));
+		ReactAt = Now() + 3.f;
+	}
+	else if (Enemy.IsValid())
 	{
 		FaceActor(Enemy.Get());
 		TMap<FString, FString> Words;
@@ -458,6 +482,14 @@ void UBCBrainComponent::TickCombat(float DeltaTime)
 	}
 	if (Role == EBCAIRole::Civilian || Role == EBCAIRole::Clerk)
 	{
+		const IBCAITarget* Theirs = Cast<IBCAITarget>(Target);
+		if (UBCPeopleSubsystem::IsCrew(Target) && (Distance > 3000.f || Stale > 4.f || (bToldGun && Theirs && !Theirs->IsGunOut())))
+		{
+			// They have left, or put the gun away. That was all this person wanted.
+			Grudges.Remove(TWeakObjectPtr<const AActor>(Target));
+			Enemy = nullptr;
+			return;
+		}
 		const IBCCombatantInterface* Combatant = GetCombatant();
 		if (Combatant && Combatant->GetHealth() < Combatant->GetMaxHealth() * 0.5f)
 		{

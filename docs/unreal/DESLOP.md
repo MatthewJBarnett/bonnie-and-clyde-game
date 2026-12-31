@@ -42,6 +42,16 @@ Matthew: "Everything just needs to be clearer: how to do the missions, how to in
 - **Done: name of the mission, money, two seconds.**
 - Nobody reads while running, driving or shooting: then nothing new appears except the goal.
 
+## Nothing goes through anything
+Matthew: "make sure nothing clips through anything". Measured, not looked for: a script puts the real models together as the game does and says how many centimetres go through; more than 1 cm where one can see it is a fault.
+- **Bodies** (aa184a9a003cd1fff): hands and arms through coat, belt, skirt; hat through head or roof; gun through leg, coat, door; coat through legs when sitting and running; feet through floor and stairs; two people who talk, pass each other, are held, are helped up.
+- **Houses and things** (ab5751479068bf2e0): furniture in walls and in each other, goods through shelves, signs and awnings through poles and roofs, doors through furniture, plants through walls and roads, people at their places in counter, chair or bed.
+- **Cars** (contributor 2's cloud agent): people through seat, wheel, roof, door; wheels through fenders and road; parked cars in each other, in kerbs, posts and houses; what is carried in the back.
+- **Camera** (aa184a9a003cd1fff): never inside of a wall, head, hat, car or tree; goes nearer or lets the thing fade.
+
+## Scenes
+Every scene shows at once who speaks and what it is about: faces lit and free, both in the picture, nobody walks through, all loaded and standing still before the picture opens. Three shots are better than ten. Judged from pictures, not from numbers. The intro is being made anew as the measure for all.
+
 ## Who
 | Part | Agent |
 |---|---|
@@ -122,7 +132,10 @@ Matthew: "Everything just needs to be clearer: how to do the missions, how to in
 | Words: after the bank job the paper joked about a lunch | "Grapevine bank robbed": plain, nobody hurt | Buy the paper the day after the job | changed |
 | Words: a garage asked "Do you need gas?" and offered to check tires and oil, and neither exists | Both lines gone. Talk of Hamer starts only in 1934 | Speak to somebody at a garage | changed |
 | Words: the car radio sang a verse of the ballad about you, though that is switched off | Not sung any more. The radio's key is off until "More keys". A script comes again only after all the others that fit the hour; songs of 75 seconds come round in order | More keys on, sit in a car, change the station | changed |
-| Words: the three Dallas jobs: "photograph", "the grating", "the works of the clock" without saying how or where | Seven tasks say what to do and have a second sentence of help | Start "Five Thousand Dead" | changed |
+| Words: goals of up to 24 words with keys and places, and a second sentence | Two to six words, one thing in yellow: "Go to the *bank*". Bank, three Dallas jobs, five meetings. `lint-missions.mjs` refuses longer ones in the four jobs | Start the bank job | changed; the yellow is painted by the interface |
+| Words: hints of up to 45 words | Ten words at most, about 30 hints | Draw the gun, get in a car | changed |
+| Words: the first scene ended with "Let's go and hear what he wants", though it had just said what he wants | Gone: the scene is 6 s shorter, about 30 s. It says who you are, the place and the bank; Space skips it | New game | changed |
+| Words: "The car is on fire" | "Your car is on fire. Get out!" | Shoot at the hood | changed |
 | Words: settings: "VSync", "Field of view", "Frame rate limit", "Switch shoulder", "First weapon" | "No torn pictures", "How wide you see", "Pictures per second, at most", "Look over the other shoulder", "Take your gun out, put it away" | Esc, Settings, Picture and Keys | changed |
 | Waiting: Host a game for friends, and the sign-in window of Epic never answers: "Opening the world" for ever | After 60 s the game opens without it and says so. A world that does not open within 90 s brings back the first page with a reason | Host for friends over the internet, close the window of Epic | changed |
 | Waiting: Open a running game to friends while the disk is full: a new, empty game opened and the old one was gone | The game goes on and says that it cannot be saved | By code only | changed |
@@ -154,11 +167,14 @@ Matthew: "Everything just needs to be clearer: how to do the missions, how to in
 | Jobs: nobody knew what to do after the first scene | One job, one sentence with the distance, a gold star, a red line on the map | Start a new game and look at the screen | changed |
 | Jobs: the bank robbery was called "Lunch" and ended with a drive to Dallas | "The Grapevine bank"; Knuckles waits behind the store | Open Jobs | changed |
 | Letters: soft and as small as 1.8 mm on a MacBook | Sharp, at least 2.7 mm, with a dark plate | Read the street name from an arm's length | changed |
-| Police: stars appeared on foot without a word: the dispatcher is only heard in a car or beside an officer | One line: who told (an officer, or somebody who saw it) and what for | Shoot in the air on Main Street, wait half a minute | changed |
+| Police: stars appeared on foot without a word: the dispatcher is only heard in a car or beside an officer | "Wanted: you fired a gun", one short line for each crime | Shoot in the air on Main Street, wait half a minute | changed |
 | Police: during an arrest every officer ran onto the same spot | One takes hold, the others stand round at five steps | Two stars, hands up | changed |
 | Police: "I'm unarmed!" from an officer with a gun; sheds, ditches and footprints on Main Street; "We've been looking for you for a long time" a minute after the first crime | Five lines gone; the last one only to somebody who has escaped before | Get away and listen to them | changed |
 | Cell: 35 s for a drawn gun and for a bank | 17 s at one star, 25 at two, 33 at three, 35 at most | Be arrested with one star | changed |
 | Marshal: "Put that gun away!" every seven seconds in the same words | Three lines | Stand before him with the gun out | changed |
 | Police, read and left: who tells and how one stops them, the first car 140 m away and out of sight, waves with pauses of 24 to 30 s, how one gets away, shot down, who comes to the bank | The same | `docs/unreal/law.md` | not played |
 | Arrested in the middle of the bank job: never tried | `check_next.sh caught`: hands up, the whole sentence, the job goes on | Run it | changed: test written, not run |
+| Townspeople: one with a gun shot at whoever bumped them with a car, hit them or aimed at them, without a word | Only at somebody who shoots people before their eyes or robs their store; one in a street; "Drop the gun!", three seconds, the first bullet misses; gun away or gone, and it is over | Bump people with the car: nobody shoots | changed |
+| Police shot from the first star | At one star orders and handcuffs; bullets from two, or when shot at | One star, walk up to an officer | changed |
+| Crooks with an old grudge drew a gun on a player who knew nothing of it | They come and say it | Cannot be forced; play an hour | changed |
 | A car burnt after six shots and blew up 6.5 s later (PLAYTEST 48) | Holes, steam, a stuttering engine; after about thirty rounds 16 s of thickening smoke, 14 s of small flames with a warning, then big ones; three in ten blow up, never before 25 s | Empty five cylinders into the hood of a parked car, then wait beside it | changed |

@@ -89,8 +89,8 @@ namespace
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 40.f, 0.f)[ Column(TEXT("ON FOOT"), OnFoot, UE_ARRAY_COUNT(OnFoot)) ]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[ Right ];
 			const bool bTrackpad = !UI()->IsGamepad() && FMath::RoundToInt32(UI()->GetSetting(TEXT("input.play"), 0.f)) == 1;
-			return Sheet(1100.f, 820.f, TEXT("KEYS"), !bTrackpad ? FString(TEXT("This is all you need. You can change the keys in the settings, under Keys."))
-				: FString::Printf(TEXT("[%s] starts and stops aiming. [%s] shoots while you aim, and jumps when you don't. The trackpad or the arrow keys look around."), *UI()->GetKeyLabel(FName(TEXT("Aim"))), *UI()->GetKeyLabel(FName(TEXT("Fire")))),
+			return Sheet(1100.f, 820.f, TEXT("KEYS"), !bTrackpad ? FString()
+				: FString::Printf(TEXT("[%s] aims, then [%s] shoots."), *UI()->GetKeyLabel(FName(TEXT("Aim"))), *UI()->GetKeyLabel(FName(TEXT("Fire")))),
 				Card, KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 

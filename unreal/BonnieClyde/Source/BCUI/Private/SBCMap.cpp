@@ -600,7 +600,7 @@ int32 SBCMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
 		if (CardOf != INDEX_NONE)
 		{
 			const FBCUIMarker& Job = Hud.Markers[CardOf];
-			PaintJobCard(P, Job.Card, UI->FillKeys(Job.Card.How), BCStyle::Distance(FVector::Dist2D(Job.Position, Hud.Place)) + TEXT(" away"), CardAt, Size);
+			PaintJobCard(P, Job.Card, BCStyle::Distance(FVector::Dist2D(Job.Position, Hud.Place)), CardAt, Size);
 		}
 	}
 	return P.Layer;

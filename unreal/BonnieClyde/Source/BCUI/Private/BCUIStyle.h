@@ -98,7 +98,9 @@ namespace BCStyle
 {
 	TArray<FString> Wrap(const FString& Text, float Width, const FSlateFontInfo& Font);
 
-	inline constexpr float JobCardWidth = 380.f;
-	/** What a job is, who gives it and how to get it. How: with the keys filled in. Kept inside of Size; At is its upper left corner. */
-	void PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& How, const FString& Far, FVector2f At, const FVector2f& Size);
+	inline constexpr float JobCardWidth = 300.f;
+	/** The text of a goal without the stars that mark its yellow words. */
+	inline FString Plain(const FString& Text) { return Text.Replace(TEXT("*"), TEXT("")); }
+	/** Name, STORY or SIDE JOB, how far, what it pays, and why it cannot be had now. Kept inside of Size; At is its upper left corner. */
+	void PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& Far, FVector2f At, const FVector2f& Size);
 }

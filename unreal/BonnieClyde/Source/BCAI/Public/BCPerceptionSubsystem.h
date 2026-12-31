@@ -66,6 +66,10 @@ public:
 	void SetPublicMood(float InFame, float InSympathy, int32 InHeat);
 	/** Of this outlaw, or the highest of all when null. */
 	float GetHeat(const AActor* Outlaw) const;
+	/** Officers may fire at this outlaw: two stars or more, or fired near them. */
+	bool MayPoliceFireAt(const AActor* Outlaw) const;
+	/** One of the crew has hit somebody with a bullet in these last seconds. */
+	bool HasShotSomebody(const AActor* Shooter, float Seconds) const;
 	/** The office that looks after this point has something on them, by name or by description. True while there is no word system. */
 	bool OfficeKnows(const FVector& Where, const AActor* Outlaw) const;
 	float GetPublicSympathy(const FVector& Position) const;
@@ -133,4 +137,6 @@ private:
 	int32 MoodHeat = 0;
 	/** The last shot of each person, so that a burst is one noise. */
 	TMap<TWeakObjectPtr<AActor>, float> LastNoise;
+	/** When one of the crew last hit a person with a bullet. */
+	TMap<TWeakObjectPtr<const AActor>, float> LastHit;
 };

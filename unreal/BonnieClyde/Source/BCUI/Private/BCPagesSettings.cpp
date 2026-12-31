@@ -454,7 +454,7 @@ namespace
 				}, true, EBCButton::Line, 14.f)
 			];
 
-			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), bKeys ? TEXT("Click a line, then press the new key.") : TEXT("Click a line to change it, or use the left and right arrow keys. Everything is saved right away."),
+			return Sheet(1260.f, 860.f, TEXT("SETTINGS"), bKeys ? FString(TEXT("Click a line, then press the new key.")) : FString(),
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ Tabs(TabNames(), Tab, [this](int32 Index) { Step(Index - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)

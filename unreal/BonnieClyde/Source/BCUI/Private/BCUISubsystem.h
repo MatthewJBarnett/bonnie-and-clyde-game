@@ -228,8 +228,6 @@ struct FBCHudData
 	TArray<FBCStripMark> Strip;
 	/** Name and distance of what one is on the way to. */
 	FString StripWords;
-	/** A job that one stands beside, or -1: a place in Markers. */
-	int32 CardOf = INDEX_NONE;
 	/** Where the running job goes on, or -1: a place in Markers. The one place for the strip, both maps, the red line, the words and the mark in the world. */
 	int32 GoalOf = INDEX_NONE;
 
@@ -239,6 +237,17 @@ struct FBCHudData
 	FString Now;
 	/** How far away the task is, and in which direction. */
 	FString Way;
+	/** What to do, with the thing between stars: "Go to the *bank*." Large for some seconds after it came, then small under the small map. */
+	FString Line;
+	float LineAge = 100.f;
+	/** Never more than three pieces of text while one plays: what has no room waits. */
+	bool bHintShown = false;
+	bool bNewsShown = false;
+	bool bPlaceShown = false;
+	bool bKeysShown = false;
+	/** The whole list was asked for. */
+	bool bAllKeys = false;
+	int32 Pieces = 0;
 	TArray<FBCKeyLine> KeyLines;
 	float ObjectiveShown = 0.f;
 
@@ -321,6 +330,7 @@ public:
 	virtual void SetFade(float Target, float Seconds) override;
 	virtual void GetOnScreen(TArray<FString>& Out) const override;
 	virtual bool GetGoalPainted(int32 Where, FVector& OutPlace, double& OutAge) const override;
+	virtual int32 GetTextPieces() const override { return Hud.bPlaying && !Hud.bHidden ? Hud.Pieces : 0; }
 	virtual double GetPaperAge() const override { return PaperAt > 0.0 ? FPlatformTime::Seconds() - PaperAt : -1.0; }
 	virtual void SetWaypoint(const FVector& Position) override;
 	virtual void ClearWaypoint() override;
@@ -339,7 +349,7 @@ public:
 	/** Null as long as no test has asked. */
 	TArray<FString>* GetWordSink() const { return bWordsWanted ? &PaintedWords : nullptr; }
 	/** At most this many notes at once. The others wait their turn at the end of the list. */
-	static constexpr int32 MostToasts = 3;
+	static constexpr int32 MostToasts = 1;
 	const TArray<FBCToast>& GetToasts() const { return Toasts; }
 	const TArray<FBCSubtitleLine>& GetSubtitles() const { return Subtitles; }
 	/** The last sentence that was meant for this player, if it was said a moment ago. A question stands under it, so that nobody has to guess what it is about. */
@@ -437,6 +447,11 @@ private:
 	void GatherStrip();
 	/** Which of the marks of the running job is the way to go: Hud.GoalOf. */
 	void ChooseGoal();
+	/** Which words may stand on the screen now: Hud.Pieces is at most three. */
+	void ShareScreen(float DeltaTime);
+	FString LastLine;
+	float HintWaited = 0.f;
+	int32 LastHunter = 0;
 	FName GoalId;
 	mutable FVector GoalAt[4];
 	mutable double GoalPaintedAt[4] = { 0.0, 0.0, 0.0, 0.0 };
@@ -597,12 +612,12 @@ private:
 	// BCUINow.cpp
 	/** What to do now and where, in one sentence. */
 	void SayNow();
+	/** The street goes on at a quarter of its speed while the wheel of weapons is open. Only for somebody who plays alone: it is everybody's time. */
+	void SlowTime(bool bOn);
+	bool bSlowed = false;
 	/** False in the small game until its first job is done or turned down: until then nothing else is suggested. */
 	bool IsTownOpen() const;
 	/** How near the player has come to the job, and since when nothing has changed. */
-	FName NowJob;
-	double NowNear = 0.0;
-	double NowSince = 0.0;
 	/** Which keys stand at the side: those that count now and that the player has not used yet. */
 	void ListKeys();
 	void WatchKeys(float DeltaTime);

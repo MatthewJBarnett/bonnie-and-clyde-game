@@ -21029,7 +21029,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to the woman in the wedding dress"
+    "objective": "Talk to the *bride*"
    },
    {
     "type": "dialogue",
@@ -21051,8 +21051,8 @@
    {
     "type": "interact",
     "key": "hired",
-    "prompt": "Look at the tire",
-    "objective": "Look at the flat tire",
+    "prompt": "Look",
+    "objective": "Look at the *tire*",
     "hold": 3
    },
    {
@@ -21070,11 +21070,11 @@
    },
    {
     "type": "choice",
-    "prompt": "Verna does not know what to do.",
+    "prompt": "What should Verna do?",
     "options": [
      {
       "id": "church",
-      "text": "Tell her that every bride is nervous, and repair the car",
+      "text": "Fix the car",
       "goto": "church_99",
       "effects": {
        "sympathy": 1,
@@ -21085,7 +21085,7 @@
      },
      {
       "id": "depot",
-      "text": "Take her to the railroad station",
+      "text": "Drive her to the train",
       "goto": "depot_99",
       "effects": {
        "sympathy": 2,
@@ -21096,7 +21096,7 @@
      },
      {
       "id": "keys",
-      "text": "Give her the tire kit and let her decide alone",
+      "text": "Give her the tire kit",
       "goto": "keys_99",
       "effects": {
        "sympathy": 1,
@@ -21114,8 +21114,8 @@
    {
     "type": "interact",
     "key": "hired",
-    "prompt": "Fit the spare",
-    "objective": "Fit the spare wheel",
+    "prompt": "Change wheel",
+    "objective": "Change the *wheel*",
     "hold": 5
    },
    {
@@ -21143,7 +21143,7 @@
     "type": "escort",
     "key": "bride",
     "at": "dallas_station",
-    "objective": "Drive Verna to Union Terminal",
+    "objective": "Drive *Verna* to the station",
     "failIf": [
      {
       "dead": "bride"
@@ -21920,7 +21920,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to the man who is painting signs along the road"
+    "objective": "Talk to the *painter*"
    },
    {
     "type": "dialogue",
@@ -21937,11 +21937,11 @@
    },
    {
     "type": "choice",
-    "prompt": "The fifth board is still blank.",
+    "prompt": "The last board is blank.",
     "options": [
      {
       "id": "write",
-      "text": "Write the last line for him",
+      "text": "Write the last line",
       "goto": "write_103",
       "effects": {
        "flags": {
@@ -21951,7 +21951,7 @@
      },
      {
       "id": "truth",
-      "text": "Tell him to paint what is really in the bottle",
+      "text": "Tell him to paint the truth",
       "goto": "truth_103",
       "effects": {
        "flags": {
@@ -21976,7 +21976,7 @@
       "He's danced since then, and with a smile"
      ]
     },
-    "objective": "Finish the rhyme"
+    "objective": "Finish the *rhyme*"
    },
    {
     "type": "dialogue",
@@ -22019,8 +22019,8 @@
    {
     "type": "interact",
     "key": "post_c",
-    "prompt": "Hold the board",
-    "objective": "Hold the last board while he nails it to the post",
+    "prompt": "Hold",
+    "objective": "Hold the *board*",
     "hold": 4
    },
    {
@@ -22095,7 +22095,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to Percy Lark, the sign painter"
+    "objective": "Talk to *Percy Lark*"
    },
    {
     "type": "jump",
@@ -22211,7 +22211,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to Percy Lark, the sign painter"
+    "objective": "Talk to *Percy Lark*"
    },
    {
     "type": "dialogue",
@@ -22229,8 +22229,8 @@
    {
     "type": "interact",
     "key": "van",
-    "prompt": "Take the parcel",
-    "objective": "Take the package from Percy's van. It is a present for you",
+    "prompt": "Take",
+    "objective": "Take the *package*",
     "hold": 1,
     "onDone": {
      "money": 10,
@@ -26944,7 +26944,7 @@
      "dz": 0
     },
     "radius": 7,
-    "objective": "Talk to the man beside the steaming Ford"
+    "objective": "Talk to *Mr. Frye*"
    },
    {
     "type": "dialogue",
@@ -26965,7 +26965,7 @@
    },
    {
     "type": "choice",
-    "prompt": "He is holding the lunch pail with both arms.",
+    "prompt": "The money is in his lunch pail.",
     "options": [
      {
       "id": "rob",
@@ -26989,7 +26989,7 @@
      },
      {
       "id": "lift",
-      "text": "Drive him to the bank with his money",
+      "text": "Drive him to the bank",
       "goto": "lift_124",
       "effects": {
        "opinion": {
@@ -27003,7 +27003,7 @@
      },
      {
       "id": "paint",
-      "text": "Tell him that the word LUNCH on his pail gives him away",
+      "text": "Warn him about the pail",
       "goto": "paint_124",
       "effects": {
        "flags": {
@@ -27023,7 +27023,7 @@
    {
     "type": "hold_up",
     "key": "frye",
-    "objective": "Rob Mr. Frye of the lunch pail"
+    "objective": "Take the *lunch pail*"
    },
    {
     "type": "dialogue",
@@ -27050,7 +27050,7 @@
     "type": "escort",
     "key": "frye",
     "at": "grapevine_bank",
-    "objective": "Drive Mr. Frye to the Grapevine bank",
+    "objective": "Drive *Mr. Frye* to the bank",
     "failIf": [
      {
       "dead": "frye"

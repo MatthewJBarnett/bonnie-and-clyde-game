@@ -190,7 +190,7 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 	if (GetCar())
 	{
 		// The driver drives. The others lean out and fire, but only at people who may be shot.
-		if (Target && Target->bLethal && Target->bSeen && SeatIndex != 0)
+		if (Target && Target->MayBeShot(Time) && Target->bSeen && SeatIndex != 0)
 		{
 			Order(EBCManTask::Fight, Quarry->GetActorLocation(), Quarry);
 		}
@@ -276,7 +276,7 @@ void FBCLawMan::Think(UBCLawSubsystem& Law, FBCLawUnit& Unit, float DeltaTime)
 	}
 	bCheckedLast = false;
 	const FBCLawBody Body = UBCLawSubsystem::BodyOf(*Target);
-	if (Body.bDown || Target->bGaveUp || !Target->bLethal || Time < Target->SafeUntil)
+	if (Body.bDown || Target->bGaveUp || !Target->MayBeShot(Time) || Time < Target->SafeUntil)
 	{
 		Arrest(Law, *Target, DeltaTime);
 	}

@@ -59,7 +59,7 @@ struct FBCCrimeSpec
 	FName Id;
 	const TCHAR* Title = TEXT("Offence");
 	/** Ends the sentence "Somebody saw you ...", for the player. The title is for the police radio. */
-	const TCHAR* Did = TEXT("break the law");
+	const TCHAR* Did = TEXT("broke the law");
 	/** More of this alone never takes you past this many stars. */
 	float Cap = 2.f;
 	float Add = 0.5f;
@@ -189,6 +189,10 @@ struct FBCOutlaw
 	float Bounty = 0.f;
 	float Federal = 0.f;
 	bool bLethal = false;
+	/** World time: fired while officers were near. */
+	double FiredAtLaw = -1.0e9;
+	/** One star means orders and handcuffs. Officers fire from two stars on, or at somebody who has just been firing near them. */
+	bool MayBeShot(double Time) const { return bLethal && Shown >= 1.f && (Shown >= 2.f || Time - FiredAtLaw < 60.0); }
 	TMap<FName, int32> Tally;
 
 	FBCLawBulletin Bulletin;

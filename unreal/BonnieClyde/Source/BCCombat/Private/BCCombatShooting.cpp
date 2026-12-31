@@ -1527,6 +1527,10 @@ EBCAttackResult UBCCombatComponent::AttackTarget(AActor* Target, float Skill, bo
 		Ai.Wait = Time + FMath::FRandRange(6.f, 11.f);
 		return EBCAttackResult::Fired;
 	}
+	if (!Ai.bFirstGone && Victim && Victim->IsPlayerSide())
+	{
+		Direction = (Direction * FMath::Max(Distance, 100.f) + FVector(0.0, 0.0, 170.0)).GetSafeNormal();
+	}
 	if (!InFireArc(Direction))
 	{
 		return EBCAttackResult::Blocked;
@@ -1539,6 +1543,7 @@ EBCAttackResult UBCCombatComponent::AttackTarget(AActor* Target, float Skill, bo
 	{
 		return EBCAttackResult::Aiming;
 	}
+	Ai.bFirstGone = true;
 	NextShot = Time + Weapon.Rate;
 	if (--Ai.Burst <= 0)
 	{

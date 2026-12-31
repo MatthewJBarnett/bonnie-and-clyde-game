@@ -160,11 +160,12 @@ int32 SBCInstruments::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		PaintCar(P, Size);
 		PaintLaw(P, Size);
 		PaintCrew(P, Size);
-		PaintKeys(P, PaintTask(P, Size) + 24.f);
+		const float Below = PaintTask(P, Size);
+		PaintKeys(P, Size);
 		PaintPrompts(P, Size);
 		// Over the instruments: the way to go is never hidden.
 		PaintSigns(P, Size);
-		PaintNews(P, Size);
+		PaintNews(P, Size, Below);
 	}
 	if (Hud.Letterbox > 0.f)
 	{
@@ -370,11 +371,6 @@ void SBCInstruments::PaintStrip(FBCPainter& P, const FVector2f& Size) const
 	{
 		P.Text(Hud.StripWords, FVector2f(Middle, Top + High + 6.f), Font(EFace::Bold, 16.f), Cream, 0.5f, true);
 	}
-	if (Hud.Markers.IsValidIndex(Hud.CardOf) && Owner->GetPage() == EBCUIPage::None && Hud.Condition == EBCCondition::Able)
-	{
-		const FBCUIMarker& Job = Hud.Markers[Hud.CardOf];
-		PaintJobCard(P, Job.Card, Owner->FillKeys(Job.Card.How), FString(), FVector2f(Size.X - BCStyle::JobCardWidth - 40.f, Size.Y * 0.40f), Size);
-	}
 }
 
 void SBCInstruments::PaintSigns(FBCPainter& P, const FVector2f& Size) const
@@ -450,10 +446,6 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		// In words as well: the colour of a bar is not for every eye.
 		P.Text(Hud.Breath < 0.4f ? TEXT("Almost out of air") : TEXT("Badly hurt"), Foot + FVector2f(280.f, -36.f), Font(EFace::Bold, 15.f), FLinearColor(1.f, 0.62f, 0.42f), 0.f, true);
 	}
-	// Two lines, the whole of them well above the lower edge of the screen
-	P.Text(Hud.Street, Foot + FVector2f(0.f, 20.f), Font(EFace::Bold, 14.f), Cream, 0.f, true);
-	P.Text(Hud.ClockText, Foot + FVector2f(0.f, 20.f + Measure(TEXT("Ag"), Font(EFace::Bold, 14.f)).Y), Font(EFace::Bold, 13.f), Cream, 0.f, true);
-	P.Text(FString::Printf(TEXT("[%s] keys"), *Owner->GetKeyLabel(BCInput::Help)), Foot + FVector2f(0.f, 20.f + 2.f * Measure(TEXT("Ag"), Font(EFace::Bold, 14.f)).Y), Font(EFace::Bold, 13.f), Cream, 0.f, true);
 	if (Hud.Bags > 0)
 	{
 		P.Image(Brush(TEXT("i_loot")), FVector2f(318.f, Foot.Y - 10.f), FVector2f(24.f, 24.f), Cream);
@@ -468,20 +460,15 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 		P.Arc(C, 34.f, 0.f, 360.f * (Hud.Revive > 0.f ? Hud.Revive : Hud.BleedOut), Hud.Revive > 0.f ? FLinearColor(0.85f, 0.78f, 0.55f) : FLinearColor(0.72f, 0.05f, 0.02f), 6.f);
 		++P.Layer;
 		P.Image(Brush(TEXT("i_down")), C - FVector2f(13.f, 13.f), FVector2f(26.f, 26.f), Cream);
-		P.Text(Hud.Revive > 0.f ? TEXT("Somebody is helping you up.") : Hud.Crew.Num() > 1 ? TEXT("You're badly hurt. A friend can help you up until the ring runs out.") : TEXT("You're badly hurt."), C + FVector2f(0.f, 46.f), Font(EFace::Bold, 17.f), Cream, 0.5f, true);
-		if (Hud.Revive <= 0.f)
-		{
-			const FString Key = Owner->GetKeyLabel(BCInput::Interact);
-			P.Text(FString::Printf(TEXT("Hold [%s] to give up. %s"), *Key, Hud.Heat >= 1.f ? TEXT("If the police are nearby, they'll take you to jail. If not, a doctor will treat you.") : BCTestMap::IsTownGame(Owner->GetPlayWorld()) ? TEXT("A doctor will treat you, and you'll wake up in front of the store in Grapevine. It will cost you some money.") : TEXT("You'll wake up at the nearest doctor, and it will cost you some money.")), C + FVector2f(0.f, 76.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
-		}
+		P.Text(Hud.Revive > 0.f ? FString(TEXT("Hold on!")) : FString::Printf(TEXT("Hold [%s] to give up"), *Owner->GetKeyLabel(BCInput::Interact)), C + FVector2f(0.f, 46.f), Font(EFace::Bold, 20.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Condition == EBCCondition::Dead)
 	{
-		P.Text(TEXT("You passed out. A doctor nearby will treat you."), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
+		P.Text(TEXT("You passed out"), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Arriving > 0.5f && Hud.Custody != EBCCustody::Jailed && Owner->GetPage() == EBCUIPage::None)
 	{
-		P.Text(TEXT("One moment. The place you are going to is still loading."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(TEXT("Loading"), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	else if (Owner->GetPage() == EBCUIPage::Choice)
 	{
@@ -489,23 +476,23 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	}
 	else if (Hud.Custody == EBCCustody::Held)
 	{
-		P.Text(Hud.Crew.Num() > 1 ? TEXT("You're in handcuffs. A friend can still come and free you.") : TEXT("You're in handcuffs and on your way to jail."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(TEXT("Arrested"), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Custody == EBCCustody::Jailed)
 	{
-		P.Text(FString::Printf(TEXT("You're in jail. You're free in %d seconds."), FMath::CeilToInt32(Hud.JailLeft)), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+		P.Text(TEXT("Jail: ") + Clock(Hud.JailLeft), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
 		if (Owner->HasChoice())
 		{
-			P.Text(FString::Printf(TEXT("To pay $%d and go now, or to pick the lock, press [%s] and choose Ways out of jail."), Hud.JailFine / 100, *Owner->GetKeyLabel(BCInput::Menu)), C + FVector2f(0.f, 28.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
+			P.Text(FString::Printf(TEXT("[%s] Ways out"), *Owner->GetKeyLabel(BCInput::Menu)), C + FVector2f(0.f, 28.f), Font(EFace::Text, 15.f), Cream, 0.5f, true);
 		}
 	}
 	else if (Hud.bBeingHeld)
 	{
-		P.Text(FString::Printf(TEXT("Somebody is holding you. Press [%s] to hit them and break free."), *Owner->GetKeyLabel(BCInput::Melee)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("[%s] Break free"), *Owner->GetKeyLabel(BCInput::Melee)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
 	}
 	else if (Hud.Condition == EBCCondition::Surrendered)
 	{
-		P.Text(FString::Printf(TEXT("Your hands are up, so you can't move. Press [%s] to take them down."), *Owner->GetKeyLabel(BCInput::Jump)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
+		P.Text(FString::Printf(TEXT("[%s] Hands down"), *Owner->GetKeyLabel(BCInput::Jump)), C, Font(EFace::Bold, 16.f), Cream, 0.5f, true);
 	}
 }
 
@@ -624,21 +611,13 @@ void SBCInstruments::PaintLaw(FBCPainter& P, const FVector2f& Size) const
 	float Y = Hud.Heat > 0.05f ? 74.f : 34.f;
 	if (Hud.Hunt > 0)
 	{
-		// The three things one can do about it, each at its time.
-		P.Text(Hud.Hunt == 1 ? TEXT("The police can see you. Get out of sight") : Hud.bCarKnown ? TEXT("They know this car. Take a different one") : Hud.Hunt == 2 ? TEXT("More police are on the way. Get farther away") : TEXT("They have lost you. Stay out of sight"),
-			FVector2f(X, Y), Font(EFace::Bold, 14.f), Cream, 1.f, true);
-		Y += 30.f;
+		// What to do about it is the goal: "Lose the police."
+		Y += 4.f;
 		if (Hud.Hunt > 1)
 		{
 			P.Bar(FVector2f(X - 170.f, Y), FVector2f(170.f, 5.f), Hud.HuntOver, FLinearColor(0.82f, 0.74f, 0.56f));
 			Y += 14.f;
 		}
-	}
-	if (Hud.Hunter >= 3)
-	{
-		static const TCHAR* Lines[] = { TEXT("Frank Hamer is hunting you"), TEXT("Frank Hamer is near"), TEXT("Frank Hamer is waiting for you") };
-		P.Text(Lines[FMath::Clamp(Hud.Hunter - 3, 0, 2)], FVector2f(X, Y), Font(EFace::Bold, 13.f), FLinearColor(0.92f, 0.40f, 0.16f), 1.f, true);
-		Y += 24.f;
 	}
 	if (Hud.MoneyShown > 0.f)
 	{
@@ -690,93 +669,156 @@ void SBCInstruments::PaintCrew(FBCPainter& P, const FVector2f& Size) const
 float SBCInstruments::PaintTask(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	const FVector2f At(40.f, 32.f);
-	// The middle third belongs to the compass.
-	const float Width = FMath::Clamp(Size.X / 3.f - 56.f, 300.f, 460.f);
-	// The plate lies under the words, and only they know how high it has to be.
-	const int32 Under = P.Layer;
-	P.Layer += 2;
-	const auto PutPlate = [&](float Height)
+	if (!Hud.Line.IsEmpty() && Hud.TitleLife <= 0.f)
 	{
-		const int32 Top = P.Layer;
-		P.Layer = Under;
-		Plate(P, At, FVector2f(Width, Height));
-		P.Layer = Top;
-	};
-	if (!Hud.bObjective)
-	{
-		if (Hud.Now.IsEmpty())
+		constexpr float Large = 5.f;
+		if (Hud.LineAge < Large)
 		{
-			return At.Y;
+			// Large in the lower middle, above the talk.
+			P.Opacity = FMath::Clamp(FMath::Min(Hud.LineAge * 4.f, (Large - Hud.LineAge) * 3.f), 0.f, 1.f);
+			PaintMarked(P, Hud.Line, FVector2f(Size.X * 0.5f, Size.Y * 0.70f), FMath::Min(760.f, Size.X * 0.6f), Font(EFace::Bold, 28.f), 0.5f);
+			P.Opacity = 1.f;
 		}
-		P.Text(TEXT("NOW"), At, Font(EFace::Head, 15.f), FLinearColor(0.88f, 0.66f, 0.30f), 0.f, true);
-		const float First = At.Y + 25.f * GetTextScale();
-		const float End = First + P.Paragraph(Hud.Now, FVector2f(At.X, First), Width, Font(EFace::Bold, 18.f), Cream, 0.f, true);
-		PutPlate(End - At.Y);
-		return End;
+		else
+		{
+			PaintMarked(P, Hud.Line, FVector2f(38.f, Size.Y - UnderMap + 32.f), 330.f, Font(EFace::Bold, 17.f), 0.f);
+		}
 	}
+	// Numbers at the top left: the time that is left, and how full something is.
+	const FVector2f At(40.f, 32.f);
 	const FBCUIObjective& Task = Hud.Objective;
 	float Y = At.Y;
-	if (Hud.ObjectiveShown > 0.f && !Task.Title.IsEmpty())
+	if (Hud.bObjective && Task.TimeLeft >= 0.f)
 	{
-		P.Text(Task.Title.ToUpper(), FVector2f(At.X, Y), Font(EFace::Head, 15.f), FLinearColor(0.88f, 0.66f, 0.30f), 0.f, true);
-		Y += 25.f * GetTextScale();
+		P.Text(Clock(Task.TimeLeft), FVector2f(At.X, Y), Font(EFace::Head, 30.f), Task.TimeLeft < 10.f ? FLinearColor(0.95f, 0.22f, 0.08f) : Cream, 0.f, true);
+		Y += 46.f;
 	}
-	FString Line = Task.Text;
-	if (Task.Needed > 0)
+	if (Hud.bObjective && Task.Meter >= 0.f)
 	{
-		Line += FString::Printf(TEXT("  %d of %d"), Task.Count, Task.Needed);
+		P.Text(Task.MeterLabel, FVector2f(At.X, Y), Font(EFace::Bold, 15.f), Cream, 0.f, true);
+		P.Bar(FVector2f(At.X, Y + 25.f), FVector2f(220.f, 7.f), Task.Meter, Task.bMeterIsDanger ? FLinearColor(0.80f, 0.12f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
+		Y += 44.f;
 	}
-	Y += P.Paragraph(Line, FVector2f(At.X, Y), Width, Font(EFace::Bold, 18.f), Cream, 0.f, true);
-	if (!Hud.Way.IsEmpty())
-	{
-		Y += P.Paragraph(Hud.Way, FVector2f(At.X, Y), Width, Font(EFace::Bold, 16.f), FLinearColor(0.88f, 0.66f, 0.30f), 0.f, true);
-	}
-	for (const FString& Extra : Task.Extra)
-	{
-		Y += P.Paragraph(TEXT("\u2013 ") + Owner->FillKeys(Extra), FVector2f(At.X + 4.f, Y + 2.f), Width - 4.f, Font(EFace::Bold, 16.f), Cream, 0.f, true);
-	}
-	if (Task.TimeLeft >= 0.f)
-	{
-		P.Text(Clock(Task.TimeLeft), FVector2f(At.X, Y + 6.f), Font(EFace::Head, 24.f), Task.TimeLeft < 10.f ? FLinearColor(0.95f, 0.22f, 0.08f) : Cream, 0.f, true);
-		Y += 40.f;
-	}
-	if (Task.Meter >= 0.f)
-	{
-		P.Text(Task.MeterLabel, FVector2f(At.X, Y + 3.f), Font(EFace::Bold, 15.f), Cream, 0.f, true);
-		P.Bar(FVector2f(At.X, Y + 28.f), FVector2f(220.f, 6.f), Task.Meter, Task.bMeterIsDanger ? FLinearColor(0.80f, 0.12f, 0.04f) : FLinearColor(0.82f, 0.74f, 0.56f));
-		Y += 40.f;
-	}
-	P.Opacity = 1.f;
-	PutPlate(Y - At.Y);
 	return Y;
 }
 
-void SBCInstruments::PaintKeys(FBCPainter& P, float Top) const
+void SBCInstruments::PaintMarked(FBCPainter& P, const FString& Text, const FVector2f& At, float Width, const FSlateFontInfo& Letters, float Align) const
+{
+	// Words, and which of them stand between stars.
+	struct FWord
+	{
+		FString Words;
+		bool bLit = false;
+		/** Glued to the one before: the full stop after a star. */
+		bool bGlued = false;
+	};
+	TArray<FWord> Words;
+	TArray<FString> Parts;
+	Text.ParseIntoArray(Parts, TEXT(" "), true);
+	bool bLit = false;
+	for (const FString& Part : Parts)
+	{
+		TArray<FString> Bits;
+		Part.ParseIntoArray(Bits, TEXT("*"), false);
+		bool bGlued = false;
+		for (int32 Index = 0; Index < Bits.Num(); ++Index)
+		{
+			bLit = Index > 0 ? !bLit : bLit;
+			if (!Bits[Index].IsEmpty())
+			{
+				FWord& Word = Words.AddDefaulted_GetRef();
+				Word.Words = Bits[Index];
+				Word.bLit = bLit;
+				Word.bGlued = bGlued;
+				bGlued = true;
+			}
+		}
+	}
+	const float Space = Measure(TEXT("a a"), Letters).X - Measure(TEXT("aa"), Letters).X;
+	const float High = Measure(TEXT("Ag"), Letters).Y;
+	float Y = At.Y;
+	int32 First = 0;
+	while (First < Words.Num())
+	{
+		float Wide = 0.f;
+		int32 End = First;
+		while (End < Words.Num())
+		{
+			const float More = Measure(Words[End].Words, Letters).X + (End > First && !Words[End].bGlued ? Space : 0.f);
+			if (End > First && !Words[End].bGlued && Wide + More > Width)
+			{
+				break;
+			}
+			Wide += More;
+			++End;
+		}
+		float X = At.X - Wide * Align;
+		for (int32 Index = First; Index < End; ++Index)
+		{
+			X += Index > First && !Words[Index].bGlued ? Space : 0.f;
+			X += P.Text(Words[Index].Words, FVector2f(X, Y), Letters, Words[Index].bLit ? FLinearColor(1.f, 0.72f, 0.05f) : Cream, 0.f, true);
+		}
+		Y += High;
+		First = End;
+	}
+}
+
+void SBCInstruments::PaintKeys(FBCPainter& P, const FVector2f& Size) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
-	if (Hud.KeyLines.IsEmpty() || Hud.bWheel || Hud.Condition != EBCCondition::Able)
+	if (Hud.KeyLines.IsEmpty() || !Hud.bKeysShown || Hud.bWheel || Hud.Condition != EBCCondition::Able)
 	{
 		return;
 	}
-	const float Row = 29.f;
-	const FVector2f At(40.f, Top);
-	float Wide = 280.f;
+	const float Row = 32.f;
+	const FSlateFontInfo Letters = Font(EFace::Bold, 15.f);
+	const auto KeysWide = [](const FBCKeyLine& Line)
+	{
+		float Wide = 0.f;
+		for (const FString& Label : Line.Keys)
+		{
+			// See FBCPainter::Key.
+			const float Word = Measure(Label, Font(EFace::Bold, 26.f * 0.36f / GetTextScale())).X;
+			Wide += (Word < 26.f * 0.55f ? 26.f : Word + 26.f * 1.2f) + 3.f;
+		}
+		return Wide;
+	};
+	if (!Hud.bAllKeys)
+	{
+		// Two or three, for what one is doing now: at the right, above the gun or the dials.
+		float Y = Size.Y - (Hud.bInCar ? 400.f : 235.f) - Row * Hud.KeyLines.Num();
+		for (const FBCKeyLine& Line : Hud.KeyLines)
+		{
+			float X = Size.X - 40.f - Measure(Line.What, Letters).X;
+			P.Text(Line.What, FVector2f(X, Y + 3.f), Letters, Cream, 0.f, true);
+			X -= KeysWide(Line) + 7.f;
+			for (const FString& Label : Line.Keys)
+			{
+				X += P.Key(Label, FVector2f(X, Y), 26.f) + 3.f;
+			}
+			Y += Row;
+		}
+		return;
+	}
+	const FVector2f At(40.f, 32.f);
+	float Left = 0.f;
+	float Right = 0.f;
 	for (const FBCKeyLine& Line : Hud.KeyLines)
 	{
-		Wide = FMath::Max(Wide, 128.f + Measure(Line.What, Font(EFace::Bold, 14.f)).X);
+		Left = FMath::Max(Left, KeysWide(Line) + 10.f);
+		Right = FMath::Max(Right, Measure(Line.What, Letters).X);
 	}
-	Plate(P, At, FVector2f(Wide, Row * Hud.KeyLines.Num()));
-	for (int32 Index = 0; Index < Hud.KeyLines.Num(); ++Index)
+	Plate(P, At, FVector2f(Left + Right, Row * Hud.KeyLines.Num()));
+	float Y = At.Y;
+	for (const FBCKeyLine& Line : Hud.KeyLines)
 	{
-		const FBCKeyLine& Line = Hud.KeyLines[Index];
-		const float Y = At.Y + Row * Index;
 		float X = At.X;
 		for (const FString& Label : Line.Keys)
 		{
-			X += P.Key(Label, FVector2f(X, Y), 24.f) + 3.f;
+			X += P.Key(Label, FVector2f(X, Y), 26.f) + 3.f;
 		}
-		P.Text(Line.What, FVector2f(FMath::Max(X + 8.f, At.X + 128.f), Y + 3.f), Font(EFace::Bold, 14.f), Cream, 0.f, true);
+		P.Text(Line.What, FVector2f(At.X + Left, Y + 3.f), Letters, Cream, 0.f, true);
+		Y += Row;
 	}
 }
 
@@ -807,7 +849,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 	const FSlateFontInfo Small = Font(EFace::Bold, 16.f);
 	// The letters on a key, see FBCPainter::Key.
 	const FSlateFontInfo Caps = Font(EFace::Bold, KeyHeight * 0.36f / GetTextScale());
-	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 4);
+	const int32 Shown = FMath::Min(Hud.Prompts.Num(), 2);
 	const auto WordsOf = [](const FBCUIPrompt& Prompt) { return Prompt.Text + (Prompt.bCrime ? TEXT(" (crime)") : TEXT("")); };
 	float Wide = 0.f;
 	for (int32 Index = 0; Index < Shown; ++Index)
@@ -856,7 +898,7 @@ void SBCInstruments::PaintPrompts(FBCPainter& P, const FVector2f& Size) const
 
 // ---------------------------------------------------------------- news at the side, cards in the middle
 
-void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
+void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size, float Below) const
 {
 	const FBCHudData& Hud = Owner->GetHud();
 	float Y = Hud.Hunt > 0 ? 212.f : 170.f;
@@ -864,7 +906,7 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 	const FSlateFontInfo Letters = Font(EFace::Bold, 15.f);
 	const float LineHeight = Measure(TEXT("Ag"), Letters).Y;
 	const TArray<FBCToast>& Toasts = Owner->GetToasts();
-	for (int32 Index = 0; Index < FMath::Min(Toasts.Num(), UBCUISubsystem::MostToasts); ++Index)
+	for (int32 Index = 0; Hud.bNewsShown && Index < FMath::Min(Toasts.Num(), UBCUISubsystem::MostToasts); ++Index)
 	{
 		const FBCToast& Toast = Toasts[Index];
 		const float In = Show(Toast.Age, Toast.Life);
@@ -889,21 +931,21 @@ void SBCInstruments::PaintNews(FBCPainter& P, const FVector2f& Size) const
 	}
 	P.Opacity = 1.f;
 
-	if (Hud.HintLife > 0.f)
+	if (Hud.HintLife > 0.f && Hud.bHintShown && !Hud.bAllKeys)
 	{
+		// Top left, below the numbers. Keys in the text are drawn as words in square brackets by now.
 		P.Opacity = Show(Hud.HintAge, Hud.HintLife);
-		// Keys in the text are drawn as words in square brackets by now.
-		const FSlateFontInfo Words = Font(EFace::Text, 18.f);
-		const float Wide = FMath::Min(570.f, Measure(Hud.Hint, Words).X);
-		const int32 Lines = Wrap(Hud.Hint, 570.f, Words).Num();
-		const float High = Lines * Measure(TEXT("Ag"), Words).Y;
-		// Below the strip with the compass.
-		const FVector2f At(Size.X * 0.5f - Wide * 0.5f, 118.f);
-		P.Image(Brush(TEXT("newsprint")), At - FVector2f(20.f, 13.f), FVector2f(Wide + 40.f, High + 26.f), FLinearColor(1.f, 0.97f, 0.90f, 0.94f));
-		P.Paragraph(Hud.Hint, At, Wide + 2.f, Words, Ink, 0.5f);
+		const FSlateFontInfo Help = Font(EFace::Bold, 18.f);
+		const float Most = FMath::Clamp(Size.X / 3.f - 80.f, 260.f, 400.f);
+		const float Wide = FMath::Min(Most, Measure(Hud.Hint, Help).X);
+		const float High = Wrap(Hud.Hint, Most, Help).Num() * Measure(TEXT("Ag"), Help).Y;
+		const FVector2f At(54.f, FMath::Max(Below, 32.f) + 12.f);
+		P.Box(At - FVector2f(14.f, 10.f), FVector2f(Wide + 28.f, High + 20.f), FLinearColor(0.f, 0.f, 0.f, 0.72f));
+		P.Box(At - FVector2f(14.f, 10.f), FVector2f(4.f, High + 20.f), FLinearColor(1.f, 0.72f, 0.05f));
+		P.Paragraph(Hud.Hint, At, Most, Help, Cream, 0.f, true);
 		P.Opacity = 1.f;
 	}
-	if (Hud.PlaceAge < 5.f && !Hud.PlaceName.IsEmpty())
+	if (Hud.bPlaceShown)
 	{
 		P.Opacity = Show(Hud.PlaceAge, 5.f);
 		// Above the subtitles, beside the small map

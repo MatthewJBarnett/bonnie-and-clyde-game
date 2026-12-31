@@ -362,13 +362,13 @@ void ABCPlayerCameraManager::Vehicle(ABCCharacter& Person, AActor& Car, float De
 
 	// Sits on the car, not on its shaking body: height is smoothed, the plane follows exactly.
 	const FVector Seat = Person.GetActorLocation() + FVector(0.f, 0.f, 62.f);
-	FVector Roof(Car.GetActorLocation().X, Car.GetActorLocation().Y, Centre.Z + Extent.Z * 0.55);
+	FVector Top(Car.GetActorLocation().X, Car.GetActorLocation().Y, Centre.Z + Extent.Z * 0.55);
 	if (Person.GetSeat().Pose == EBCSeatPose::Stand)
 	{
 		// Outside on the running board: the person is what one wants to see, and the road past them.
-		Roof = FMath::Lerp(Roof, Seat, 0.55);
+		Top = FMath::Lerp(Top, Seat, 0.55);
 	}
-	const FVector Want = FMath::Lerp(Roof, Seat + Right * 48.f, static_cast<double>(Aim));
+	const FVector Want = FMath::Lerp(Top, Seat + Right * 48.f, static_cast<double>(Aim));
 	if (bFresh)
 	{
 		Pivot = Want;

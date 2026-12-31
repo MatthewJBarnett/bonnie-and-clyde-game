@@ -88,7 +88,8 @@ public:
 	void OnStimulus(const FBCAIStimulus& Stimulus, float Distance, bool bSeen);
 	/** A gun is pointed at this person from close by. */
 	void OnThreatened(APawn* By);
-	void OnHurt(AActor* By, float Amount);
+	/** With what: a weapon, or "vehicle" and "crash". */
+	void OnHurt(AActor* By, float Amount, FName With);
 	void OnCondition(EBCCondition Condition, AActor* By);
 	void OnMoveDone(bool bSuccess);
 	/** A friend shares where an enemy is. */
@@ -176,6 +177,8 @@ private:
 	void GiveUp(AActor* To);
 	float GetNerve() const;
 	bool IsEnemy(const AActor* Other) const;
+	/** Somebody else of the town has already taken up the fight with a player, here in this street. */
+	bool IsAnotherFighting() const;
 
 	bool Go(const FVector& Where, float Speed, float Accept = 60.f);
 	void Halt();
@@ -207,6 +210,8 @@ private:
 	EBCAIBehavior Current = EBCAIBehavior::Idle;
 	uint32 Facts = 0;
 	bool bHasTree = false;
+	/** Told a player to drop the gun. Then putting it away ends the fight. */
+	bool bToldGun = false;
 	bool bStarted = false;
 	float ThinkTimer = 0.f;
 	float ThinkElapsed = 0.f;

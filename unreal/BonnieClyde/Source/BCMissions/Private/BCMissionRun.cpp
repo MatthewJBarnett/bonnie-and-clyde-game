@@ -42,6 +42,8 @@ void ABCMissionRun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(ABCMissionRun, bHeld);
 	DOREPLIFETIME(ABCMissionRun, Meter);
 	DOREPLIFETIME(ABCMissionRun, MeterLabel);
+	DOREPLIFETIME(ABCMissionRun, Behind);
+	DOREPLIFETIME(ABCMissionRun, BehindUntil);
 	DOREPLIFETIME(ABCMissionRun, Speech);
 	DOREPLIFETIME(ABCMissionRun, Ballot);
 	DOREPLIFETIME(ABCMissionRun, Scene);
@@ -281,6 +283,10 @@ FString ABCMissionRun::GetObjectiveText() const
 	if (bHeld)
 	{
 		return TEXT("The job can wait. Get out of jail first: pay, talk, or pick the lock");
+	}
+	if (!Behind.IsNone())
+	{
+		return FString::Printf(TEXT("Go back to *%s*"), *SpeakerName(Behind));
 	}
 	if (!Stage->Objective.IsEmpty())
 	{

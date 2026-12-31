@@ -188,6 +188,8 @@ private:
 		double NextError = 0.0;
 		FVector2D Error = FVector2D::ZeroVector;
 		int32 Burst = 0;
+		/** The first bullet at a player goes over their head: it says that somebody shoots, and from where. */
+		bool bFirstGone = false;
 		bool bClear = false;
 		bool bFriendInWay = false;
 	};
@@ -363,6 +365,9 @@ private:
 	double NextBurn = 0.0;
 	double NextGasHurt = 0.0;
 	double NextThreat = 0.0;
+	/** When this person was last hurt, and when they feel better again. */
+	double HurtAt = -100.0;
+	double NextMend = 0.0;
 	double NextNoise = 0.0;
 	float Choke = 0.f;
 	bool bChoking = false;

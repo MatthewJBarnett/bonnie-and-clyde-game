@@ -606,7 +606,6 @@ namespace
 		Reader.Where = Where + TEXT(":") + TypeText;
 
 		Stage.Objective = Reader.String(TEXT("objective"));
-		Stage.Help = Reader.String(TEXT("help"));
 		Reader.Ignore(TEXT("town"));
 		Stage.Say = ReadLines(Reader, TEXT("say"));
 		ReadFails(Reader, Stage.FailIf);

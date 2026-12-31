@@ -229,8 +229,6 @@ struct FBCStageDef
 
 	// ---- any stage
 	FString Objective;
-	/** Helps more. Shown when nothing has happened for half a minute (_steps.js). Keys are written {Interact}. */
-	FString Help;
 	TArray<FBCLineDef> Say;
 	TArray<FBCFailDef> FailIf;
 	TArray<FBCSpawnDef> Spawns;

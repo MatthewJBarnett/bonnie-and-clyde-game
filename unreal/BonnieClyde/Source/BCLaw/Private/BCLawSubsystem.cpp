@@ -681,7 +681,7 @@ void UBCLawSubsystem::RefreshHeat()
 			{
 				++Outlaw.Escapes;
 				++Stats.Escapes;
-				Say(FString(), TEXT("You got away. The police have stopped looking for you."), Outlaw.Id);
+				Say(FString(), TEXT("You got away"), Outlaw.Id);
 				if (IBCWordInterface* Word = IBCWordInterface::Get(this))
 				{
 					// The men come home, and write down what they saw last.
@@ -867,7 +867,7 @@ void UBCLawSubsystem::ApplyReport(FBCLawIncident& Incident, const TMap<FName, FB
 		if (Outlaw->Shown >= 1.f && WorstCrime)
 		{
 			// On foot nobody hears the dispatcher, and the stars alone do not say why.
-			Say(FString(), FString::Printf(TEXT("%s saw you %s. The police are looking for you."), DirectWitness ? TEXT("A policeman") : TEXT("Somebody"), WorstCrime->Did), Outlaw->Id);
+			Say(FString(), FString::Printf(TEXT("Wanted: you %s"), WorstCrime->Did), Outlaw->Id);
 		}
 	}
 	if (DirectWitness)
@@ -1869,6 +1869,7 @@ void UBCLawSubsystem::OnShotEvent(const FBCEvent& Event)
 	if (Outlaw->Shown >= 1.f && Dispatch->OfficersNear(Event.Position, 70.f))
 	{
 		Outlaw->bLethal = true;
+		Outlaw->FiredAtLaw = Now();
 	}
 	FBCCrimeReport Report;
 	Report.Crime = TEXT("gunfire");
@@ -1882,6 +1883,11 @@ void UBCLawSubsystem::OnDamageEvent(const FBCEvent& Event)
 	if (FBCLawMan* Officer = Dispatch->FindMan(Event.Target))
 	{
 		OnOfficerHurt(*Officer, Event.Instigator, false);
+		return;
+	}
+	if (Event.Name == TEXT("vehicle") || Event.Name == TEXT("crash"))
+	{
+		// OnRunOverEvent tells it. Not a second crime for the same bump, and none for whoever sat in the car.
 		return;
 	}
 	// Outlaws hurting each other is their business.

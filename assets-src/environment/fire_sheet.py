@@ -30,32 +30,32 @@ def sheet(tiles, path, size=256):
     Image.fromarray(out).save(path); print('wrote', path, flush=True)
 
 def flame_slice(seed, frames=64, over=16, sub=4, w=192, h=360):
-    g = Gas(w, h, seed, .9); fuel = np.zeros((h, w), F); got = []; r = g.r; ph = r.uniform(0, 6.28, 8); wide = r.uniform(.17, .23); mid = w / 2 + r.uniform(-14, 14)
+    g = Gas(w, h, seed, 2.3); fuel = np.zeros((h, w), F); got = []; r = g.r; ph = r.uniform(0, 6.28, 8); wide = r.uniform(.17, .23); mid = w / 2 + r.uniform(-14, 14)
     for n in range(170 + (frames + over) * sub):
         t = n / sub
         # The bed of the fire: hot patches that wander, now one is strong and now another.
         x = (g.X[0] - mid) / (w * wide); bed = np.exp(-x ** 4) * (.55 + .45 * np.sin(x * 4.1 + ph[0] + .21 * t) * np.sin(x * 2.3 + ph[1] - .13 * t)) * (.8 + .2 * np.sin(ph[2] + .37 * t))
         src = bed[None] * np.exp(-((g.Y - 9) / 6) ** 2); fuel = np.maximum(fuel, src.astype(F)); g.u += (src * (np.sin(ph[3] + .5 * t + x * 3)) * .22).astype(F)
-        hot = smooth(.05, .6, fuel); fuel, = g.step([fuel], .085 * hot * (.6 + .8 * smooth(.2, .9, fuel)), .13); fuel = np.clip(fuel - (.0078 + .010 * (1 - hot)), 0, 1)
+        hot = smooth(.05, .6, fuel); fuel, = g.step([fuel], .066 * hot * (.6 + .8 * smooth(.2, .9, fuel)), .07); fuel = np.clip(fuel - (.0098 + .012 * (1 - hot)), 0, 1)
         if n >= 170 and (n - 170) % sub == 0: got.append(fuel[8:296].copy())
     a = got[:frames]
     for i in range(over): k = (i + 1) / (over + 1); a[i] = a[i] * k + got[frames + i] * (1 - k)
     return a
 def flame(folder):
-    s = [flame_slice(q) for q in (3, 8, 21)]; tiles = []; w = 192; root = smooth(-6, 16, np.arange(288).astype(F))[:, None]; edge = smooth(0, 14, np.minimum(np.arange(w), w - 1 - np.arange(w)).astype(F))[None]; top = smooth(0, 40, (287 - np.arange(288)).astype(F))[:, None]
+    s = [flame_slice(q) for q in (3, 8, 21, 34, 55)]; tiles = []; w = 192; root = smooth(-6, 16, np.arange(288).astype(F))[:, None]; edge = smooth(0, 14, np.minimum(np.arange(w), w - 1 - np.arange(w)).astype(F))[None]; top = smooth(0, 40, (287 - np.arange(288)).astype(F))[:, None]
     for i in range(64):
         light = 0; heat = 0; soot = 1
         for q in s:
             f = gaussian_filter(q[i], .6) * edge * top * root; # A sheet of fire is brightest at its skin, and thin where it is nearly burnt.
             b = smooth(.10, .34, f); e = b * (.42 + .58 * smooth(.9, .25, f)); light = light + e; heat = heat + e * f; soot = soot * (1 - .55 * b)
-        heat = heat / (light + 1e-3); t = np.stack([1 - np.exp(-1.15 * light), np.clip(heat * 1.25, 0, 1), 1 - soot], 2)[::-1]; t[:, :, :] *= 1; tiles.append(t)
+        heat = heat / (light + 1e-3); t = np.stack([1 - np.exp(-.8 * light), np.clip(heat * 1.25, 0, 1), 1 - soot], 2)[::-1]; t[:, :, :] *= 1; tiles.append(t)
     sheet(tiles, os.path.join(folder, 'T_FX_flame.png')); return tiles
 
 def smoke_slice(seed, w=256, frames=64, sub=3):
     h = 256 + 176; g = Gas(w, h, seed); r = g.r; noise = lambda k: gaussian_filter(r.normal(size=(h, w)), k, mode='wrap'); n1 = noise(9); n1 /= n1.std(); n2 = noise(3.5); n2 /= n2.std()
     d = np.hypot(g.X - w / 2, g.Y - 92) / 46 + .16 * n1 + .07 * n2; rho = smooth(1.15, .75, d).astype(F); hot = rho.copy(); g.u += (n1 * .35).astype(F); g.v += (np.roll(n1, 40, 1) * .35).astype(F); got = []
     for n in range(frames * sub):
-        rho, hot = g.step([rho, hot], .034 * hot, .10); hot *= .985; rho *= .9985
+        rho, hot = g.step([rho, hot], .020 * hot, .10); hot *= .985; rho *= .9985
         if n % sub == 0:
             # Seen from a card that goes up with the ball.
             m = rho.sum(); cy = (rho * g.Y).sum() / m; cx = (rho * g.X).sum() / m; y, x = np.mgrid[0:256, 0:256].astype(F); got.append(map_coordinates(rho, (y - 128 + cy, x - 128 + cx), order=1, mode='constant'))
@@ -65,7 +65,7 @@ def smoke(folder):
     for i in range(64):
         rho = sum(q[i] for q in s) / 4 * rim; rho = gaussian_filter(rho, 1.1); up = np.cumsum(rho[::-1], 0)[::-1] - rho; down = np.cumsum(rho, 0) - rho; soft = lambda q: gaussian_filter(np.exp(-q * .055), 2.5)
         # Folds: where it swells towards the eye it catches light.
-        gy, gx = np.gradient(gaussian_filter(rho, 2.2)); tiles.append(np.stack([1 - np.exp(-2.6 * rho), np.clip(.15 + .85 * soft(up) - 5.0 * gy, 0, 1), np.clip(.05 + .95 * soft(down) + 5.0 * gy, 0, 1)], 2)[::-1])
+        gy, gx = np.gradient(gaussian_filter(rho, 2.2)); tiles.append(np.stack([1 - np.exp(-5 * rho), np.clip(.15 + .85 * soft(up) - 5.0 * gy, 0, 1), np.clip(.05 + .95 * soft(down) + 5.0 * gy, 0, 1)], 2)[::-1])
     sheet(tiles, os.path.join(folder, 'T_FX_smoke.png')); return tiles
 if __name__ == '__main__':
     todo = sys.argv[2:] or ['flame', 'smoke']; os.makedirs(sys.argv[1], exist_ok=True)

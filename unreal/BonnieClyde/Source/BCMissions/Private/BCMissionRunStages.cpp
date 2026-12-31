@@ -42,6 +42,9 @@ namespace
 void ABCMissionRun::ClearMarkers()
 {
 	Markers.Reset();
+	Behind = NAME_None;
+	BehindUntil = 0.f;
+	bBehindMarked = false;
 }
 
 void ABCMissionRun::MarkPlace(const FVector& Where, float RadiusMetres, EBCMarkerKind Kind, const FString& Label)
@@ -1751,7 +1754,8 @@ bool ABCMissionRun::TickChase(const FBCStageDef& Stage, float DeltaSeconds)
 	const double Limit = (bLimit ? Stage.Distance : 450.f) * Metre;
 	FarFor = Distance > Limit && Clock > 8.f && !Mover->bArrived ? FarFor + DeltaSeconds : 0.f;
 	SetMeter(static_cast<float>(1.0 - FMath::Clamp(Distance / Limit, 0.0, 1.0)), TEXT("Close"));
-	if (FarFor > (bLimit ? 7.f : 14.f))
+	WarnBehind(Stage.Key, FarFor > 0.5f, bLimit ? 11.5f : 13.5f);
+	if (FarFor > (bLimit ? 12.f : 14.f))
 	{
 		Fail(Stage.FailMessage.IsEmpty() ? SpeakerName(Stage.Key) + TEXT(" got away.") : Words(Stage.FailMessage));
 	}
@@ -1809,7 +1813,8 @@ bool ABCMissionRun::TickFollow(const FBCStageDef& Stage, float DeltaSeconds)
 		}
 	}
 	FarFor = Distance > Stage.MaxDistance && Clock > 12.f ? FarFor + DeltaSeconds : 0.f;
-	if (FarFor > (bGuide ? 45.f : 12.f))
+	WarnBehind(Stage.Key, FarFor > 0.5f, bGuide ? 44.5f : 14.5f);
+	if (FarFor > (bGuide ? 45.f : 15.f))
 	{
 		Fail(Stage.FailMessage.IsEmpty() ? TEXT("You lost ") + SpeakerName(Stage.Key) + TEXT(".") : Words(Stage.FailMessage));
 	}
@@ -2081,7 +2086,7 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		const float Metres = static_cast<float>(Gap / Metre);
 		LookReach = FMath::Max3(40.f, Stage.Radius, Metres < 180.f && !BCMissionWorld::VehicleOf(Watcher) ? Metres * 1.15f : 0.f);
 	}
-	// Point the camera at it, hold still: the picture takes itself.
+	// Look at it: the picture takes itself.
 	TArray<APawn*> People;
 	GetPeople(People, true);
 	bool bFramed = false;
@@ -2109,18 +2114,14 @@ bool ABCMissionRun::TickPhotograph(const FBCStageDef& Stage, float DeltaSeconds)
 		{
 			continue;
 		}
-		bFramed = BCMissionWorld::SpeedOf(Person) < 120.f;
-		if (bFramed)
-		{
-			UsedBy = Person;
-			break;
-		}
+		bFramed = true;
+		UsedBy = Person;
+		break;
 	}
 	Clock = bFramed ? Clock + DeltaSeconds : FMath::Max(0.f, Clock - DeltaSeconds * 2.f);
-	SetMeter(Clock / 1.6f, TEXT("Hold still"));
-	if (Clock > 1.6f)
+	// To see it is enough. A third of a second, so that a glance in passing is none.
+	if (Clock > 0.35f)
 	{
-		SetMeter(-1.f, TEXT(""));
 		UseDone = 1;
 	}
 	return false;
@@ -2147,10 +2148,22 @@ bool ABCMissionRun::TickHoldUp(const FBCStageDef& Stage, float DeltaSeconds)
 		UseDone = 1;
 		return false;
 	}
-	OfferUse(Stage.Key, FVector::ZeroVector, TEXT("Stop ") + SpeakerName(Stage.Key), 0.8f, 250.f);
-
 	TArray<APawn*> People;
 	GetPeople(People, true);
+	const bool bAnyGun = People.ContainsByPredicate([](const APawn* Person)
+	{
+		TArray<FBCLoadoutEntry> Guns;
+		if (const IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Person))
+		{
+			Combatant->GetLoadout(Guns);
+		}
+		return !Guns.IsEmpty();
+	});
+	if (!bAnyGun)
+	{
+		// One way for one thing: the gun. Without one, by hand.
+		OfferUse(Stage.Key, FVector::ZeroVector, TEXT("Hold"), 0.8f, 250.f);
+	}
 	APawn* Threat = nullptr;
 	for (APawn* Person : People)
 	{

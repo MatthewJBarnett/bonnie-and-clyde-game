@@ -28,6 +28,7 @@
 #include "EnhancedInputComponent.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/WorldSettings.h"
 #include "InputActionValue.h"
 #include "Interfaces/BCMissionsInterface.h"
 #include "Interfaces/BCAIInterface.h"
@@ -693,11 +694,24 @@ void UBCUISubsystem::OpenWheel()
 		Player->SetInputBlocked(WheelSource, true);
 		bWheelBlocks = true;
 	}
+	SlowTime(true);
 	PlaySound(TEXT("ui_hover"));
+}
+
+void UBCUISubsystem::SlowTime(bool bOn)
+{
+	UWorld* World = GetPlayWorld();
+	if (bOn == bSlowed || !World || (bOn && !IsAlone()))
+	{
+		return;
+	}
+	bSlowed = bOn;
+	World->GetWorldSettings()->SetTimeDilation(bOn ? 0.25f : 1.f);
 }
 
 void UBCUISubsystem::CloseWheel(bool bChoose)
 {
+	SlowTime(false);
 	const bool bCalls = Hud.bCalls;
 	Hud.bWheel = false;
 	Hud.bCalls = false;
@@ -881,6 +895,7 @@ void UBCUISubsystem::Poll()
 	for (FBCUIMarker& Marker : Markers)
 	{
 		MarkerActors.Add(Marker.Actor.Get());
+		Marker.Label = BCStyle::Plain(Marker.Label);
 		if (Marker.Actor)
 		{
 			Marker.Position = Marker.Actor->GetActorLocation();
@@ -1025,7 +1040,7 @@ void UBCUISubsystem::PollPages()
 			if (ChoiceTold != Choice.Id)
 			{
 				ChoiceTold = Choice.Id;
-				ShowToast(Choice.Question + TEXT(" Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
+				ShowToast(Choice.Question + TEXT("  [") + GetKeyLabel(BCInput::Menu) + TEXT("]"), EBCUITone::Plain, TEXT("phone"), TEXT("wait"));
 			}
 		}
 		else if (ChoicePutAway == Choice.Id)
@@ -1034,7 +1049,7 @@ void UBCUISubsystem::PollPages()
 			if (ChoiceAgain <= 0.f && ChoiceTold != Choice.Id && !Choice.bAdvice)
 			{
 				ChoiceTold = Choice.Id;
-				ShowToast(TEXT("There is still a question for you. Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Answer the question."), EBCUITone::Plain, NAME_None, TEXT("wait"));
+				ShowToast(TEXT("A question is waiting: [") + GetKeyLabel(BCInput::Menu) + TEXT("]"), EBCUITone::Plain, NAME_None, TEXT("wait"));
 			}
 		}
 		else
@@ -1116,7 +1131,7 @@ void UBCUISubsystem::PollPages()
 			if (MissionTold != Mission.Id)
 			{
 				MissionTold = Mission.Id;
-				ShowToast(TEXT("Somebody has a job for you: ") + Mission.Title + TEXT(". Press [") + GetKeyLabel(BCInput::Menu) + TEXT("] and choose Look at the new job."), EBCUITone::Plain, TEXT("mission_side"), TEXT("offer"));
+				ShowToast(TEXT("New job: ") + Mission.Title + TEXT("  [") + GetKeyLabel(BCInput::Menu) + TEXT("]"), EBCUITone::Plain, TEXT("mission_side"), TEXT("offer"));
 			}
 			return;
 		}
@@ -1205,7 +1220,7 @@ bool UBCUISubsystem::PrepareTown()
 
 void UBCUISubsystem::OnPictureLowered()
 {
-	ShowToast(TEXT("The game was running slowly, so the picture is a little simpler now. It gets better again by itself when there is room."), EBCUITone::Plain, TEXT("news"), TEXT("picture"));
+	ShowToast(TEXT("The picture is simpler now, so the game runs faster."), EBCUITone::Plain, TEXT("news"), TEXT("picture"));
 }
 
 FString UBCUISubsystem::DescribeHud() const
@@ -1593,10 +1608,10 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 		Seconds = 1.2f + 0.055f * Text.Len();
 		Seconds *= GetSetting(TEXT("subtitles.time"), 100.f) / 100.f;
 	}
-	// One line of the story at a time, and at most two overheard ones.
+	// One line at a time, and the story first.
 	if (!bAmbient)
 	{
-		Subtitles.RemoveAll([](const FBCSubtitleLine& Line) { return !Line.bAmbient; });
+		Subtitles.Reset();
 	}
 	else
 	{
@@ -1606,7 +1621,12 @@ void UBCUISubsystem::AddSubtitle(const FString& Speaker, const FString& Text, fl
 		{
 			Count += Line.bAmbient ? 1 : 0;
 		}
-		if (Count >= 2)
+		if (Subtitles.ContainsByPredicate([](const FBCSubtitleLine& Other) { return !Other.bAmbient; }))
+		{
+			// Somebody of the story speaks: what passers-by say is not written.
+			return;
+		}
+		if (Count >= 1)
 		{
 			Subtitles.RemoveAt(Subtitles.IndexOfByPredicate([](const FBCSubtitleLine& Line) { return Line.bAmbient; }));
 		}
@@ -1874,12 +1894,12 @@ void UBCUISubsystem::OnPaper(const FBCEvent& Event)
 	if (BCTestMap::IsTownGame(GetPlayWorld()))
 	{
 		// Nobody has it for nothing: the drugstore sells it.
-		ShowHint(TEXT("paper_town"), TEXT("The morning paper is out. The drugstore on Main Street sells it. To read it, press {Menu}, then choose More and Newspaper."), 8.f, false);
+		ShowHint(TEXT("paper_town"), TEXT("The drugstore sells the newspaper."), 8.f, false);
 		return;
 	}
 	const bool bLine = Stories.Num() > 0 && !Stories[0].Headline.IsEmpty();
 	ShowToast(bLine ? TEXT("In the morning paper: \u201c") + Stories[0].Headline + TEXT("\u201d") : FString(TEXT("The morning paper is out.")), EBCUITone::Plain, TEXT("news"), TEXT("paper"));
-	ShowHint(TEXT("paper"), TEXT("To read it, press {Menu}, then choose More and Newspaper. The newspapers only print what people have told them, so some of it is wrong."), 8.f, false);
+	ShowHint(TEXT("paper"), TEXT("Read it: {Menu}, then More, then Newspaper."), 8.f, false);
 }
 
 void UBCUISubsystem::OnSpeech(const FBCEvent& Event)
@@ -2137,6 +2157,7 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	GatherPrompt();
 	GatherSigns();
 	GatherStrip();
+	ShareScreen(DeltaTime);
 	RouteWait -= DeltaTime;
 	if (RouteWait <= 0.f)
 	{
@@ -2542,14 +2563,14 @@ void UBCUISubsystem::GatherSigns()
 			const bool bTheOne = Index == Hud.GoalOf;
 			if (bTheOne || (bJob && Distance < 6000.0))
 			{
-				AddSign(Marker.Position + FVector(0.0, 0.0, 150.0), bGoal ? FName(TEXT("i_goal")) : BCStyle::JobIcon(Marker.Kind == TEXT("mission_story")), Marker.Label, BCStyle::Distance(Distance), FLinearColor::White, bTheOne, Hud.bAiming ? (bTheOne ? 0.6f : 0.35f) : 1.f, -1.f, bTheOne ? Index : INDEX_NONE);
+				AddSign(Marker.Position + FVector(0.0, 0.0, 150.0), bGoal ? FName(TEXT("i_goal")) : BCStyle::JobIcon(Marker.Kind == TEXT("mission_story")), FString(), BCStyle::Distance(Distance), FLinearColor::White, bTheOne, Hud.bAiming ? (bTheOne ? 0.6f : 0.35f) : 1.f, -1.f, bTheOne ? Index : INDEX_NONE);
 			}
 			continue;
 		}
 		if (Marker.bInWorld)
 		{
 			const FName Icon(*(TEXT("i_") + Marker.Kind.ToString()));
-			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), BCStyle::HasPicture(Icon) ? Icon : FName(TEXT("i_objective")), Marker.Label, Distance > 1500.0 ? BCStyle::Distance(Distance) : FString(),
+			AddSign(Marker.Position + FVector(0.0, 0.0, 130.0), BCStyle::HasPicture(Icon) ? Icon : FName(TEXT("i_objective")), FString(), Distance > 1500.0 ? BCStyle::Distance(Distance) : FString(),
 				FLinearColor(0.95f, 0.55f, 0.16f), false, Hud.bAiming ? 0.35f : 0.75f, -1.f);
 		}
 	}
@@ -2610,7 +2631,6 @@ void UBCUISubsystem::GatherStrip()
 {
 	Hud.Strip.Reset();
 	Hud.StripWords.Reset();
-	Hud.CardOf = INDEX_NONE;
 	if (!Hud.bPlaying || Hud.bHidden)
 	{
 		return;
@@ -2624,10 +2644,10 @@ void UBCUISubsystem::GatherStrip()
 		Mark.Colour = Colour;
 		Mark.Size = Size;
 	};
-	const auto Say = [this](const FString& Name, const FVector& Where)
+	const auto Say = [this](const FVector& Where)
 	{
 		const FString Far = BCStyle::Distance(FVector::Dist2D(Where, Hud.Place));
-		Hud.StripWords = Name.IsEmpty() ? Far : Name + TEXT(", ") + Far;
+		Hud.StripWords = Far;
 	};
 	// The one with an edge is the one that was chosen, then the nearest.
 	const auto IsBetter = [this](const FBCUIMarker& One, const FBCUIMarker* Than)
@@ -2655,7 +2675,6 @@ void UBCUISubsystem::GatherStrip()
 	}
 	const FBCUIMarker* Goal = Hud.Markers.IsValidIndex(Hud.GoalOf) ? &Hud.Markers[Hud.GoalOf] : nullptr;
 	const FBCUIMarker* Job = nullptr;
-	double Closest = FMath::Square(1000.0);
 	for (int32 Index = 0; Index < Hud.Markers.Num(); ++Index)
 	{
 		const FBCUIMarker& Marker = Hud.Markers[Index];
@@ -2664,12 +2683,7 @@ void UBCUISubsystem::GatherStrip()
 			const bool bStory = Marker.Kind == TEXT("mission_story");
 			Add(Marker.Position, BCStyle::JobIcon(bStory), FLinearColor(1.f, 1.f, 1.f, Hud.bObjective ? 0.6f : 1.f), bStory ? 30.f : 26.f);
 			Job = IsBetter(Marker, Job) ? &Marker : Job;
-			const double Away = FVector::DistSquared2D(Marker.Position, Hud.Place);
-			if (Away < Closest && Marker.bInWorld && !Marker.Card.Title.IsEmpty() && !Hud.bObjective && !Hud.bAiming && !Hud.bInCar)
-			{
-				Closest = Away;
-				Hud.CardOf = Index;
-			}
+
 		}
 	}
 	// What the player is on the way to: the running job, a flag of their own, a friend's flag, the job they have chosen, else the job nearest to them.
@@ -2688,20 +2702,20 @@ void UBCUISubsystem::GatherStrip()
 	{
 		Add(Goal->Position, TEXT("i_goal"), FLinearColor::White, 32.f);
 		Hud.Strip.Last().bGoal = true;
-		Say(Goal->Label, Goal->Position);
+		Say(Goal->Position);
 	}
 	else if (bFlag)
 	{
-		Say(TEXT("Your flag"), Flag);
+		Say(Flag);
 	}
 	else if (Guide)
 	{
-		Say(Guide->Name + TEXT("'s flag"), Guide->Waypoint);
+		Say(Guide->Waypoint);
 	}
 	else if (Job)
 	{
 		Add(Job->Position, BCStyle::JobIcon(Job->Kind == TEXT("mission_story")), FLinearColor::White, 34.f);
-		Say(Job->Label, Job->Position);
+		Say(Job->Position);
 	}
 }
 
@@ -2891,7 +2905,7 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 		for (int32 Index = 0; Index < Toasts.Num(); ++Index)
 		{
 			FBCToast& Toast = Toasts[Index];
-			if (Index >= MostToasts)
+			if (Index >= MostToasts || !Hud.bNewsShown)
 			{
 				Toast.Waited += DeltaTime;
 				continue;
@@ -2909,7 +2923,7 @@ void UBCUISubsystem::UpdateTimers(float DeltaTime)
 		}
 		// News that has waited too long is none.
 		Toasts.RemoveAll([](const FBCToast& Toast) { return Toast.Age > Toast.Life || (!Toast.bShown && Toast.Waited > 15.f); });
-		if (Hud.HintLife > 0.f)
+		if (Hud.HintLife > 0.f && Hud.bHintShown)
 		{
 			Hud.HintAge += DeltaTime;
 			const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(GetPlayWorld());

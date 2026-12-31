@@ -1455,7 +1455,7 @@ void FBCBodyNode::HoldGun(FBCPoseEdit& Edit)
 		Edit.Turn(Chest, Around(UpAxis, Round * 0.6f) * Around(R, Kick * -2.f * AimWeight * Free));
 		Edit.Turn(Neck, Around(UpAxis, Round * -0.5f));
 		Edit.Turn(Head, Around(UpAxis, Round * -0.5f));
-		Back = FMath::Clamp(Short - Extra * 0.5f, 0.f, 4.f);
+		Back = FMath::Clamp(Short - Extra * 0.5f, 0.f, 8.f);
 	}
 	const FVector Shoulder = Edit.At(UpperArmR);
 	const double ArmLength = FVector::Dist(Shoulder, Edit.At(LowerArmR)) + FVector::Dist(Edit.At(LowerArmR), Edit.At(HandR));

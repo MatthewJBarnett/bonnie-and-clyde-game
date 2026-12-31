@@ -3,6 +3,7 @@
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCPreparing.h"
+#include "BCUIStyle.h"
 #include "BCUISubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -388,7 +389,7 @@ TSharedRef<FJsonObject> FBCNotes::Describe(bool bMayWait) const
 	}
 	else if (Hud.bObjective)
 	{
-		Out->SetStringField(TEXT("stage"), Clean(Hud.Objective.Text));
+		Out->SetStringField(TEXT("stage"), Clean(BCStyle::Plain(Hud.Objective.Text)));
 	}
 	FString Body = FString::Printf(TEXT("health %.0f%%, stars %.1f, %s"), Hud.Health * 100.f, Hud.Heat, Hud.Weapon.IsNone() || Hud.bHolstered ? TEXT("no gun in the hand") : *Hud.Weapon.ToString());
 	Body += Hud.bDriving ? FString::Printf(TEXT(", at the wheel of %s"), *Hud.Car.Name) : Hud.bInCar ? FString(TEXT(", in a car")) : FString(TEXT(", on foot"));

@@ -1,6 +1,8 @@
 # The first ten minutes, word by word
 The way of somebody who knows nothing, alone, from the first page to "Your share". Read from code and data on 31 December 2026, **not played**. The bank job alone is about fifteen minutes, so the second half goes beyond ten.
 
+**Since then:** the first scene has lost its last line and ends at second 31, so everything after it comes 6 s earlier. Goals and hints have become much shorter (`_steps.js`, `BCUIFirstSteps.cpp`); the tables below still show the longer ones.
+
 **The times** begin when the character is chosen. In scenes and talks they are worked out from the length of the lines (0.8 s and 0.058 s for each letter; a recording has its own length). Everything between depends on how fast somebody walks, so there only the length of the talk is given. Keys are those of somebody with a mouse.
 
 ## Before the game
@@ -19,7 +21,6 @@ The way of somebody who knows nothing, alone, from the first page to "Your share
 | 3 to 11 | the words below | "Good morning, everybody in Grapevine, Texas. It's Monday, May 29th, 1933. One in four American workers has no job." | yes |
 | 11 to 24 | the words below | who you are, then who is with you | yes |
 | 24 to 31 | the words below | "That's the Home Bank of Grapevine. Knuckles Doyle has a plan to rob it, and he needs help." | yes |
-| 31 to 37 | the words below | "Knuckles is waiting for us in front of the store. Let's go and hear what he wants." | yes |
 | 37 | NOW: "Go to Knuckles Doyle in front of the store in Main Street. He has a job for you. (… yards ahead of you)". A list of keys at the side | | yes: what and where |
 | 37 to 46 | hint: "Follow the red line on the small map to the star. Walk up to the person under it and press [E]." | | yes: how. It had 33 words for nine seconds of walking; now 20 |
 | 46 to 54 | hint: "The Ford at the curb is yours. You need it later: walk to its door and press [E] to get in. [M] opens the map." | | yes. "Later" is new: before, the second hint led away from the first |

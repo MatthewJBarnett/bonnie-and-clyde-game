@@ -7,6 +7,7 @@
 #include "BCNPCCharacter.h"
 #include "BCPeopleSubsystem.h"
 #include "BCPerceptionSubsystem.h"
+#include "BCTestMap.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/BCAIInterface.h"
@@ -507,7 +508,9 @@ void UBCMindSubsystem::StepBody(FBCMindBody& Body, const BCMind::FMind& Mind)
 			return;
 		}
 		const double Distance = FVector::Dist2D(Player->Position, Person->GetActorLocation());
-		if (Distance > (Body.Purpose == TEXT("ambush") ? 900.0 : 320.0))
+		// In Grapevine nobody shoots at a player over something that happened out of sight. They come and say it.
+		const bool bOnlyWords = BCTestMap::IsTownGame(GetWorld()) && (Body.Purpose == TEXT("ambush") || Body.Purpose == TEXT("beat"));
+		if (Distance > (Body.Purpose == TEXT("ambush") && !bOnlyWords ? 900.0 : 320.0))
 		{
 			if (!Body.bMoving)
 			{
@@ -515,6 +518,13 @@ void UBCMindSubsystem::StepBody(FBCMindBody& Body, const BCMind::FMind& Mind)
 				Body.Waypoint = 0;
 				WalkOn(Body, false);
 			}
+			return;
+		}
+		if (bOnlyWords)
+		{
+			Person->CommandBehavior(EBCAIBehavior::Talk, Player->Pawn);
+			Person->Say(Line(TEXT("say:grudge"), Mind.Rolls));
+			Set(FBCMindBody::EPhase::Shaken);
 			return;
 		}
 		if (Body.Purpose == TEXT("ambush") || Body.Purpose == TEXT("beat"))

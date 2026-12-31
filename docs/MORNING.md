@@ -1,45 +1,43 @@
 # Good morning
-December 31, 2026. For both of you. True as of 11:55 p.m. Hawaii time last night. *(from the night)* marks what we did not know yet.
+December 31, 2026, for both of you. Written at 12:50 a.m. Hawaii time. *(from the night)* marks what we did not know yet.
 
-**The most important thing: as far as we know, nobody has finished a single job in the game yet.** A test program gets most of the way through the bank job, and then fails. Twenty minutes of your play today help more than another night of our work.
+**You played, and most of it was broken. You were right.** The measure now is your own words: the 52 points in [PLAYTEST](unreal/PLAYTEST.md). We have worked on nearly all of them, but **nothing that we changed has been seen working yet.** Our tests said yes before and were wrong, so only what a person sees counts.
 
-"The build Mac" is the one that makes the apps.
+## What you said, and where it stands
+**Seen working**: seen in the running game. **Changed, not seen**: written, but not tried. **Open**: not solved.
 
-## What you can play today
-| | How | What to expect |
+| Your words | Points | State |
 |---|---|---|
-| **Grapevine**, one town with a bank, alone | Double-click **Play Grapevine** in the game's folder, on either Mac | An older version. The bank job may stop where you have to hold E. Everything else is worth trying: walk, drive, rob a store, get away. Ready on the other Mac: *(from the night)* |
-| **The whole game**, five towns, alone | On the build Mac, in the game's folder: `unreal/BonnieClyde/Saved/Package/Whole/Mac/BonnieClyde.app` | A test app, 14 GB. Nobody has started a new game in it by hand. The bank job will probably fail near the end |
-| **Together on two Macs** | Not yet | It needs a new Grapevine app: *(from the night)*. Then follow [Two Macs, one bank](unreal/two-macs.md) |
+| "I didn't see a HUD", "there's no aiming dot", "no minimap or compass?" | 1, 16, 17 | changed, not seen *(from the night)* |
+| "HUD is super important, including tracking missions with compass and minimap" | 36, 43 | changed, not seen *(from the night)* |
+| "It's not clear what you're supposed to do", "how to do the missions, how to initiate them" | 2, 29, 35 | changed, not seen. Goals now have two to six words |
+| "When I shot someone, nothing happened" | 5, 15, 46 | changed, not seen *(from the night)* |
+| "The controls for shooting should be intuitive and look good" | 42 | changed, not seen. How it looks: open |
+| Cars go through people, people "magically run away" | 4, 45 | changed, not seen *(from the night)* |
+| "Everyone should act like a ragdoll when hit with a car" | 44 | open *(from the night)* |
+| "The fire animation was really bad", the car "caught on fire pretty quickly" | 47, 48 | open *(from the night)* |
+| "I don't know why that person was randomly shooting at me" | 49 | open: a warning before the first shot is being written |
+| "I went to a jail but I couldn't move", the talk "impossible to get past" | 6, 7, 33 | changed, not seen |
+| "It felt laggy" | 3 | open: not measured since *(from the night)* |
+| Things, people and light that "pop up or pop into view", cars like colored blocks | 9, 10, 25, 31 | changed, not seen. Partly open |
+| "The settings box blinks", black screen in menus, buttons off the screen, small text | 11, 18, 28, 37 | changed, not seen |
+| "Some things appear and then don't go away" | 22 | changed, not seen |
+| Hotwiring, "Delete is not a button on Macs", "how to talk to people" | 14, 21, 27 | changed, not seen. E does nearly everything |
+| "It's not clear what's enterable", "kick-it-in button" | 26, 34 | changed, not seen |
+| The train, music all the time, no car noises, "I didn't hear the dialogue" | 12, 19, 23, 30 | changed, not seen |
+| Headlights, dark rooms, lights in the bar, benches the wrong way, barbed wire | 20, 24, 32, 39, 41 | changed, not seen |
+| "Why do you even have a saxophone on you", "Extrapolate what I meant" | 38, 40 | changed, not seen. 18 things without a reason are off: [list](unreal/makes-sense.md) |
+| "The whole game definitely felt janky", "extremely simple and intuitive" | 8, 13, 52 | open. Only you can close these |
 
-- **Please do not use the first Grapevine app (12 GB).** It was made before we found a fault that crashes the game shortly after a robbery begins.
-- **Update and Play** has nothing new to fetch yet.
-- The keys are in [Your first evening](HANDBOOK.md). Some of what it describes is missing in your version.
-- When something is wrong, write down where you were and what the screen said.
+**You liked the trees.** We left the ones you saw as they were.
 
-## What we know
-- **The whole game is an app.** It was made twice. A test visited 49 places in it without a crash.
-- **The crash after a robbery is mended.** The test program played past that point in the new app.
-- **The bank job, alone:** steps 1 to 22 work in the app. Then the second drawer could not be emptied, and the test player was shot. In earlier runs the bank guard died, and that ended the job. The drawer and the guard are mended, but not tested: *(from the night)*
-- **Speed:** 32 to 50 pictures a second in five test views of the whole game. More people have been added since.
-- **Known faults:** noon is too dark, cars can be gray boxes for minutes while the Mac is busy, and there is a step across one country road.
-- **Never tried:** two real Macs together, two hours without a break. In the story, the first chapter failed in a test, and the others have never run. The voices are recorded, but nobody has heard them in the game.
+## What you can play
+- **A new version:** *(from the night: yes or no, and how to start it)*. When this was written, the changes had not been compiled without errors.
+- **If it says no here, please don't play again yet.** The old version still has everything you listed.
+- **If it says yes:** play Grapevine only, alone, for five minutes: [eight things to try](unreal/FIVE-MINUTES.md). Then tell us which felt worst.
 
-## What the night is doing
-A newer version compiled without errors and has been running its tests since 11:45 p.m.
-- Did it finish? *(from the night)*
-- Bank job: *(from the night)*
-- New faces in the game: *(from the night)*
-- Speed: *(from the night)*
-- Pictures: *(from the night)*
+## What you have to decide, after you have played
+1. **Go on, make it smaller, or stop?** Our proposal: if walking, shooting, driving and the bank feel right, go on with Grapevine. If two of the four still feel wrong, make it smaller: the town and the bank, nothing else. If you don't enjoy it at all, stopping is a fair answer.
+2. **Your legend, Hamer and filming are off in Grapevine. Should they come back?** They are the songs and stories about you, the ranger who hunts you, and the movie camera. Our proposal: leave them off until the four things feel right.
 
-Everything we made after that version is only written. It has not been compiled.
-
-## What you have to decide
-1. **The voices of Clyde and Bonnie.** May we record the side jobs with them? That costs about 117,000 of the 163,000 credits that are left, and it cannot be undone. *Our advice: first listen together to one scene of the main story. If you don't like a voice, change it before we record more.*
-2. **Playing from two houses.** Must it work in version 1.0, or can it come in 1.1? One of you would have to set up a free Epic account, or both would install a private network program. *Our advice: 1.1. First the game has to work on two Macs at home.*
-
-## What happens next
-1. We read the results of the night and mend what failed.
-2. We make a new Grapevine app from the version that passed.
-3. You play it, first alone, then together.
+Two older questions can wait: more recorded voices, and playing from two houses.

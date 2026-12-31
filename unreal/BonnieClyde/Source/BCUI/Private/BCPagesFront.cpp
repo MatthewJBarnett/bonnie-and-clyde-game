@@ -346,7 +346,7 @@ namespace
 			}
 			SetFirst(TEXT("new"));
 
-			return Sheet(1120.f, 760.f, TEXT("NEW OR SAVED GAME"), TEXT("The game is saved on this computer. Friends can join and leave at any time."),
+			return Sheet(1120.f, 760.f, TEXT("NEW OR SAVED GAME"), FString(),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.46f).Padding(0.f, 0.f, 34.f, 0.f)[ Doors ]
 				+ SHorizontalBox::Slot().FillWidth(0.54f)[ List ],
@@ -490,7 +490,7 @@ namespace
 
 			SetFirst(TEXT("join"));
 
-			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), TEXT("You'll start right next to your friend, wherever they are in the game."),
+			return Sheet(1040.f, 660.f, TEXT("JOIN A FRIEND"), FString(),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 34.f, 0.f)[ Left ]
 				+ SHorizontalBox::Slot().FillWidth(0.5f)[ SAssignNew(ListBox, SBox)[ BuildList() ] ],
@@ -829,7 +829,7 @@ namespace
 				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. You can choose another one later, in the menu."),
+			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), FString(),
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],

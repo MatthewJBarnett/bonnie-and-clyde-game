@@ -332,7 +332,7 @@ float FBCPainter::Key(const FString& Label, FVector2f Position, float Height)
 
 namespace BCStyle
 {
-	void PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& How, const FString& Far, FVector2f At, const FVector2f& Size)
+	void PaintJobCard(FBCPainter& P, const FBCUIJobCard& Card, const FString& Far, FVector2f At, const FVector2f& Size)
 	{
 		struct FRow
 		{
@@ -343,7 +343,6 @@ namespace BCStyle
 		};
 		constexpr float Edge = 20.f;
 		const float Room = JobCardWidth - 2.f * Edge;
-		const FSlateFontInfo Plain = Font(EFace::Text, 14.f);
 		const FSlateFontInfo Strong = Font(EFace::Bold, 14.f);
 		TArray<FRow> Rows;
 		const auto Add = [&Rows](const FString& Words, const FSlateFontInfo& Letters, const FLinearColor& Colour, float Above)
@@ -353,11 +352,8 @@ namespace BCStyle
 				Rows.Add(FRow{ Words, Letters, Colour, Above });
 			}
 		};
-		Add(Card.Giver + (Card.Where.IsEmpty() ? FString() : TEXT(", ") + Card.Where) + (Far.IsEmpty() ? FString() : TEXT(". ") + Far), Strong, Ink, 6.f);
-		Add(Card.About, Plain, Ink, 6.f);
-		Add(Card.Length.IsEmpty() ? FString() : TEXT("Takes ") + Card.Length, Plain, Faded, 6.f);
-		Add(Card.Pay.IsEmpty() ? FString() : TEXT("Pays ") + Card.Pay, Strong, Green, 0.f);
-		Add(Card.WhyNot.IsEmpty() ? How : FString(), Strong, Ink, 6.f);
+		Add(Far, Strong, Ink, 4.f);
+		Add(Card.Pay, Strong, Green, 0.f);
 		Add(Card.WhyNot, Strong, Red, 6.f);
 
 		const FSlateFontInfo Head = Font(EFace::Head, 21.f);

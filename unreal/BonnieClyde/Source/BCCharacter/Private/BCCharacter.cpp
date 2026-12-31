@@ -223,8 +223,8 @@ void ABCCharacter::Tick(float DeltaSeconds)
 	if (bWantRagdoll && !bRagdoll)
 	{
 		// The way they ran, and the way the last blow went.
-		const FVector Blow = GetWorld()->GetTimeSeconds() - LastBlowTime < 0.6 ? LastBlow * 170.0 : FVector::ZeroVector;
-		StartRagdoll((GetVelocity() + Blow) * BCMovement->Mass * 0.01f);
+		const bool bBlow = GetWorld()->GetTimeSeconds() - LastBlowTime < 0.6;
+		StartRagdoll(GetVelocity(), bBlow ? LastBlow * 120.0 : FVector::ZeroVector, BCFall::PlaceOf(*GetMesh(), bBlow ? LastPart : EBCBodyPart::Torso, LastBlow), EBCFallHow::Bullet);
 	}
 	else if (!bWantRagdoll && bRagdoll)
 	{
@@ -978,11 +978,10 @@ void ABCCharacter::OnMovementModeChanged(EMovementMode PreviousMode, uint8 Previ
 void ABCCharacter::OnBodyReady()
 {
 	// A body made of two hands cannot fall over: it would turn the person upside down for good.
-	const UPhysicsAsset* Physics = GetMesh()->GetPhysicsAsset();
-	bPhysicsReady = UBCCharacterTools::IsWholePerson(Physics);
-	if (Physics && !bPhysicsReady)
+	bPhysicsReady = BCFall::Prepare(*GetMesh());
+	if (GetMesh()->GetSkeletalMeshAsset() && !bPhysicsReady)
 	{
-		UE_LOG(LogBC, Warning, TEXT("%s has physics for a part of the body only, and does not fall over. Run bc/characters.py again."), *Look.CastId.ToString());
+		UE_LOG(LogBC, Warning, TEXT("%s has physics for a part of the body only, and does not fall over: its bones have other names, BCFall.cpp."), *Look.CastId.ToString());
 	}
 	if (ClipRep.Serial != 0 && !ClipRep.Clip.IsNone())
 	{
@@ -992,12 +991,19 @@ void ABCCharacter::OnBodyReady()
 
 void ABCCharacter::KnockDown(const FVector& ImpulseNs, float Seconds)
 {
+	KnockDownAt(ImpulseNs, Seconds, FVector::ZeroVector, EBCFallHow::Plain);
+}
+
+void ABCCharacter::KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How)
+{
 	if (!HasAuthority() || ActiveSeat.Vehicle)
 	{
 		return;
 	}
 	Knock.Until = GetServerTime() + FMath::Clamp(Seconds, 0.5f, 10.f);
 	Knock.Impulse = ImpulseNs;
+	Knock.At = At;
+	Knock.How = static_cast<uint8>(How);
 	++Knock.Serial;
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Knock, this);
 	OnRep_Knock();
@@ -1009,17 +1015,19 @@ void ABCCharacter::OnRep_Knock()
 	{
 		return;
 	}
+	// Newton seconds to cm/s of the whole person.
+	const FVector Speed = FVector(Knock.Impulse) * 100.0 / FMath::Max(BCMovement->Mass, 1.f);
 	if (!bRagdoll)
 	{
-		StartRagdoll(Knock.Impulse);
+		StartRagdoll(GetVelocity(), Speed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 	}
 	else
 	{
-		GetMesh()->AddImpulse(Knock.Impulse * 100.f, ChestBone);
+		BCFall::Strike(*GetMesh(), Fall, Speed, Knock.At, static_cast<EBCFallHow>(Knock.How));
 	}
 }
 
-void ABCCharacter::StartRagdoll(const FVector& Impulse)
+void ABCCharacter::StartRagdoll(const FVector& Going, const FVector& Speed, const FVector& At, EBCFallHow How)
 {
 	USkeletalMeshComponent* Body = GetMesh();
 	if (bRagdoll || !bPhysicsReady || !Body)
@@ -1031,15 +1039,9 @@ void ABCCharacter::StartRagdoll(const FVector& Impulse)
 	BCMovement->StopMovementImmediately();
 	BCMovement->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	Body->SetCollisionProfileName(TEXT("Ragdoll"));
-	// Fast limbs go through thin floors otherwise.
-	Body->SetAllUseCCD(true);
-	Body->SetAllBodiesSimulatePhysics(true);
-	Body->SetSimulatePhysics(true);
-	Body->SetPhysicsBlendWeight(1.f);
 	LiftIn = 0.15f;
-	Body->WakeAllRigidBodies();
-	Body->AddImpulse(Impulse.GetClampedToMaxSize(900.f) * 100.f, ChestBone);
+	BCFall::Begin(*Body, Fall, Going);
+	BCFall::Strike(*Body, Fall, Speed, At, How);
 }
 
 void ABCCharacter::LiftOutOfGround(float DeltaSeconds)
@@ -1075,6 +1077,7 @@ void ABCCharacter::TickRagdoll(float DeltaSeconds)
 {
 	LiftOutOfGround(DeltaSeconds);
 	USkeletalMeshComponent* Body = GetMesh();
+	BCFall::Tick(*Body, Fall, DeltaSeconds, Condition != EBCCondition::Dead && Condition != EBCCondition::KnockedOut);
 	const FVector Hips = Body->GetBoneLocation(HipsBone);
 	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	if (HasAuthority())
@@ -1146,6 +1149,7 @@ void ABCCharacter::PutBodyBack()
 	USkeletalMeshComponent* Body = GetMesh();
 	const ABCCharacter* Default = GetDefault<ABCCharacter>(GetClass());
 	HitPhysicsTime = 0.f;
+	BCFall::End(*Body, Fall);
 	Body->SetSimulatePhysics(false);
 	Body->SetAllBodiesSimulatePhysics(false);
 	Body->SetPhysicsBlendWeight(0.f);
@@ -1277,6 +1281,7 @@ void ABCCharacter::ReactToHit(const FVector& From, float Amount, EBCBodyPart Par
 	Face->Wince(0.5f + 0.7f * FMath::Clamp(Amount, 0.f, 1.f));
 	LastBlow = From.GetSafeNormal2D();
 	LastBlowTime = GetWorld()->GetTimeSeconds();
+	LastPart = Part;
 	if (bRagdoll || !bPhysicsReady)
 	{
 		return;

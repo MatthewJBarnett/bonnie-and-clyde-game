@@ -78,7 +78,10 @@ struct FBCNPCKnock
 	UPROPERTY() bool bOnBack = false;
 	/** cm/s. */
 	UPROPERTY() FVector_NetQuantize10 Speed;
+	/** Up: where they stand then. Down: what was hit; zero when nobody knows. */
 	UPROPERTY() FVector_NetQuantize10 At;
+	/** EBCFallHow */
+	UPROPERTY() uint8 How = 0;
 	UPROPERTY() float Yaw = 0.f;
 };
 
@@ -151,6 +154,7 @@ public:
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) override;
+	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) override;
 	/** Any machine. In the air, on the ground or getting up again. */
 	bool IsFallen() const;
 	virtual void ShowAct(FName InAct) override;
@@ -271,6 +275,8 @@ private:
 	FVector LastBlow = FVector::ZeroVector;
 	double LastBlowTime = -100.0;
 	double RagdollSince = 0.0;
+	FBCFallState Fall;
+	EBCBodyPart LastPart = EBCBodyPart::Torso;
 	double NextLift = 0.0;
 	float ActionClipUntil = 0.f;
 	FName ActionClip;

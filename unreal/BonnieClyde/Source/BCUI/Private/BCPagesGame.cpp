@@ -200,9 +200,6 @@ namespace
 			}
 			SetFirst(TEXT("resume"));
 
-			const UWorld* Here = UI()->GetPlayWorld();
-			const FString Note = Here && Here->GetNetMode() == NM_Client ? FString(TEXT("If you leave, your money and your things stay in your friend's game. Join that game again on this computer, and you get them back.")) : UI()->IsAlone() ? (UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f ? FString(TEXT("The game is paused until you go back.")) : FString(TEXT("The game keeps going while you read this page.")))
-				: FString(TEXT("Your friends are still playing. The game keeps going while you read this page, so stand somewhere safe."));
 			const FBCHudData& Hud = UI()->GetHud();
 			const TSharedRef<SVerticalBox> Facts = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[ Words(Hud.ClockText, EFace::Bold, 16.f) ]
@@ -217,7 +214,7 @@ namespace
 			{
 				Facts->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[ Words(TEXT("What to do next"), EFace::Text, 13.f, Faded) ];
 				Facts->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)[ Words(Hud.Objective.Title, EFace::Head, 18.f, Red, ETextJustify::Left, true) ];
-				Facts->AddSlot().AutoHeight()[ Words(Hud.Objective.Text, EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+				Facts->AddSlot().AutoHeight()[ Words(Plain(Hud.Objective.Text), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
 			}
 			const FString Code = Online ? Online->GetCode() : FString();
 			if (!Code.IsEmpty())
@@ -228,7 +225,7 @@ namespace
 			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
 			const TSharedRef<SScrollBox> Side = Scroll(TEXT("facts"));
 			Side->AddSlot()[ Facts ];
-			return Sheet(1020.f, 720.f, bMore ? TEXT("MORE") : bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Side, 0.52f), KeyHint(TEXT("MenuBack"), bMore ? TEXT("Back") : TEXT("Back to the game")));
+			return Sheet(1020.f, 720.f, bMore ? TEXT("MORE") : bStopped ? TEXT("PAUSED") : TEXT("MENU"), FString(), Columns(List, Side, 0.52f), KeyHint(TEXT("MenuBack"), bMore ? TEXT("Back") : TEXT("Back to the game")));
 		}
 
 	private:
@@ -1212,7 +1209,7 @@ namespace
 			{
 				Right->AddSlot().AutoHeight()[ Words(TEXT("Stand next to a friend to give them items or money."), EFace::Text, 13.f, Faded, ETextJustify::Left, true) ];
 			}
-			return Sheet(1000.f, 740.f, TEXT("POCKETS"), TEXT("What you're carrying. Click an item to use it."), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1000.f, 740.f, TEXT("POCKETS"), FString(), Columns(List, Right, 0.55f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:
@@ -1475,7 +1472,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 4.f)[ Words(TEXT("Say something to all your friends"), EFace::Text, 13.f, Faded) ]
 				+ SVerticalBox::Slot().AutoHeight()[ Lines ];
 			SetFirst(TEXT("copy"));
-			return Sheet(1240.f, 890.f, TEXT("FRIENDS IN THIS GAME"), TEXT("Up to six people can play together. A new friend starts next to one of you."), Columns(Left, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
+			return Sheet(1240.f, 890.f, TEXT("FRIENDS IN THIS GAME"), FString(), Columns(Left, Side, 0.60f), KeyHint(TEXT("MenuBack"), TEXT("Back")));
 		}
 
 	private:

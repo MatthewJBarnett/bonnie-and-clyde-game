@@ -178,11 +178,20 @@ void UBCMarshalSubsystem::Warn()
 		const APawn* Body = Player ? Player->GetPawn() : nullptr;
 		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Body);
 		const IBCAITarget* Seen = Cast<IBCAITarget>(Body);
-		if (!Arms || Arms->IsHolstered() || !Seen || !Seen->IsGunOut() || Seen->IsDowned() || FVector::DistSquared(Body->GetActorLocation(), Marshal->GetActorLocation()) > FMath::Square(1500.0) || !Eyes->CanSee(Marshal.Get(), Body, 1500.f))
+		const IBCLawInterface* Law = IBCLawInterface::Get(this);
+		const bool bGun = Arms && !Arms->IsHolstered() && Seen && Seen->IsGunOut();
+		const bool bWanted = Law && Law->GetHeat(Player) >= 1.f && Law->GetCustody(Player) == EBCCustody::Free;
+		if (!Arms || !Seen || (!bGun && !bWanted) || Seen->IsDowned() || FVector::DistSquared(Body->GetActorLocation(), Marshal->GetActorLocation()) > FMath::Square(1500.0) || !Eyes->CanSee(Marshal.Get(), Body, 1500.f))
 		{
 			continue;
 		}
 		// The law module decides what follows. He keeps the friendly greeting for later.
+		if (!bGun)
+		{
+			Person->SayOneOf({ FString(TEXT("Stop! Police!")), FString(TEXT("Put your hands up!")), FString(TEXT("Stay right there!")) }, true);
+			WarnedFor = 7.f;
+			return;
+		}
 		Person->SayOneOf({ FString(TEXT("Put that gun away!")), FString(TEXT("Put that gun down, slowly!")), FString(TEXT("No guns in the street!")) }, true);
 		WarnedFor = 7.f;
 		SaidFor = FMath::Max(SaidFor, 30.f);

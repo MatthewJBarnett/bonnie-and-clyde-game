@@ -4,6 +4,7 @@
 #include "UObject/Interface.h"
 #include "BCCharacterInterface.generated.h"
 
+enum class EBCFallHow : uint8;
 class AActor;
 class AController;
 class APawn;
@@ -153,6 +154,8 @@ public:
 	virtual void SetRevivedBy(APawn* By, bool bReviving) = 0;
 	/** Falls over as a ragdoll and gets up after Seconds. */
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) = 0;
+	/** The same, with the place that was hit in the world (zero: not known) and what hit it: BCFall. */
+	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) { KnockDown(ImpulseNs, Seconds); }
 	virtual void EnterSeat(const FBCSeat& Seat) = 0;
 	/** Leaves the seat and stands at Location if there is room, else at the nearest free spot. */
 	virtual void LeaveSeat(const FVector& Location, const FRotator& Rotation) = 0;

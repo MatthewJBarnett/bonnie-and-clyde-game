@@ -95,6 +95,9 @@ struct BCCORE_API FBCUIObjective
 {
 	GENERATED_BODY()
 
+	/** For about a second when nothing has happened for half a minute: the mark and the line on the map move once. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bNudge = false;
+
 	/** Mission title. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Title;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") FString Text;
@@ -475,6 +478,8 @@ public:
 	virtual void GetOnScreen(TArray<FString>& Out) const { Out.Reset(); }
 	/** For tests: the place that the mark of the running job was last painted at, on the strip with the compass (0), the small map (1), the big map (2) or in the world (3), and how many seconds ago. False when it never was. */
 	virtual bool GetGoalPainted(int32 Where, FVector& OutPlace, double& OutAge) const { return false; }
+	/** For tests: how many pieces of text stand on the screen while one plays: the goal, a button, a line of talk, help, news, the name of a place, keys. Numbers and names of friends do not count. */
+	virtual int32 GetTextPieces() const { return 0; }
 	/** For tests: seconds since the paper of a page was painted, or -1 when there never was one. */
 	virtual double GetPaperAge() const { return -1.0; }
 	/** Fades to black (1) and back (0). Black needs an owner: somebody who hides the instruments, or who asks for the black again every frame. Without one it goes after a second. */

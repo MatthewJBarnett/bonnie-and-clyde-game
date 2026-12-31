@@ -1416,7 +1416,8 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 	{
 	case EBCAIRole::Civilian:
 	case EBCAIRole::Clerk:
-		Fight = bArmed ? Bravery * 0.45f : Bravery > 0.75f ? 0.12f : 0.f;
+		// Whose own store it is may reach for the gun. In the street nobody shoots because of a gun they see.
+		Fight = Role == EBCAIRole::Clerk && bArmed && !IsAnotherFighting() ? Bravery * 0.45f : 0.f;
 		Run = Role == EBCAIRole::Clerk ? 0.05f : 0.14f + 0.12f * (1.f - Bravery);
 		break;
 	case EBCAIRole::Guard:
@@ -1435,7 +1436,6 @@ void UBCBrainComponent::OnThreatened(APawn* By)
 	const float Roll = FMath::FRand();
 	if (Roll < Fight)
 	{
-		Say(TEXT("fight"));
 		Provoke(By);
 	}
 	else if (Roll < Fight + Run && DistanceTo(By->GetActorLocation()) > 350.f)
@@ -1902,10 +1902,10 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 		}
 		return;
 	}
-	// One of the brave, armed ones joins in.
-	if (Source && BCAI::FindGun(Person->GetWeaponId()) && Bravery > 0.55f && Distance < 2600.f && GetSympathy() < 0.45f && IsEnemy(Source) && FMath::FRand() < 0.6f)
+	// One of the brave, armed ones joins in: only against a player who is shooting people before their eyes, and only one in a street. StartCombat warns first.
+	if (Source && Stimulus.Type == EBCAIStimulus::Gunshot && bSeen && Distance < 1500.f && BCAI::FindGun(Person->GetWeaponId()) && Bravery > 0.55f && GetSympathy() < 0.45f && UBCPeopleSubsystem::IsCrew(Source)
+		&& GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->HasShotSomebody(Source, 8.f) && !IsAnotherFighting() && FMath::FRand() < 0.35f)
 	{
-		Say(TEXT("fight"));
 		Provoke(Source);
 		return;
 	}
@@ -1935,7 +1935,7 @@ void UBCBrainComponent::OnStimulus(const FBCAIStimulus& Stimulus, float Distance
 	ThinkTimer = FMath::Min(ThinkTimer, FMath::FRandRange(0.05f, 0.35f));
 }
 
-void UBCBrainComponent::OnHurt(AActor* By, float Amount)
+void UBCBrainComponent::OnHurt(AActor* By, float Amount, FName With)
 {
 	if (!bStarted || !Person->IsAliveAndUp())
 	{
@@ -1965,13 +1965,32 @@ void UBCBrainComponent::OnHurt(AActor* By, float Amount)
 		}
 		return;
 	}
+	const bool bByCar = With == TEXT("vehicle") || With == TEXT("crash");
+	const bool bByGun = BCAI::FindGun(With) != nullptr;
+	if (bByCar && Role == EBCAIRole::Guard && UBCPeopleSubsystem::IsCrew(By))
+	{
+		// A bump is no reason to shoot. The police hear of it.
+		PanicUntil = Now() + 8.f;
+		return;
+	}
+	if (Role == EBCAIRole::Police && !bByGun && UBCPeopleSubsystem::IsCrew(By))
+	{
+		const IBCCombatantInterface* Mine = GetCombatant();
+		if (!GetWorld()->GetSubsystem<UBCPerceptionSubsystem>()->MayPoliceFireAt(By) && (bByCar || !Mine || Mine->GetHealth() > Mine->GetMaxHealth() * 0.5f))
+		{
+			// Orders and handcuffs first. The law module sends those who take them.
+			Person->SayOneOf({ FString(TEXT("Stop! Police!")), FString(TEXT("You're under arrest!")), FString(TEXT("Stay right there!")) }, true);
+			return;
+		}
+	}
 	bSurrendering = false;
 	if (Role == EBCAIRole::Civilian || Role == EBCAIRole::Clerk)
 	{
 		AddGrudge();
 		Fright = By;
 		FrightPosition = By->GetActorLocation();
-		if (BCAI::FindGun(Person->GetWeaponId()) ? Bravery > 0.3f : Bravery > 0.7f && Amount < 15.f)
+		// Run over by a car they get away from it. Only a bullet is answered with one, and by one person at a time; a blow by the brave with a blow.
+		if (!bByCar && (BCAI::FindGun(Person->GetWeaponId()) ? bByGun && Bravery > 0.3f && !IsAnotherFighting() : Bravery > 0.7f && Amount < 15.f))
 		{
 			Provoke(By);
 		}

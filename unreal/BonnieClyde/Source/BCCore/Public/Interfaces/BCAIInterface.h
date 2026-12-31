@@ -6,6 +6,7 @@
 #include "UObject/Interface.h"
 #include "BCAIInterface.generated.h"
 
+enum class EBCFallHow : uint8;
 class APawn;
 class APlayerState;
 
@@ -152,6 +153,8 @@ public:
 	virtual void SpeakLine(const FString& Line, float Seconds) {}
 	/** Server. Thrown over by a car, a blow or a blast, as IBCCharacterInterface::KnockDown: every machine sees the fall; who lives gets up after Seconds. */
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) {}
+	/** The same, with the place that was hit in the world (zero: not known) and what hit it: BCFall. */
+	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) { KnockDown(ImpulseNs, Seconds); }
 	/** Server. One half of a scene for two, see BCPair.h. Without bPlay only the answer whether it could be played now. */
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) { return false; }
 	/**

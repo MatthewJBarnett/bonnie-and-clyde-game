@@ -1661,6 +1661,7 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		return 0.f;
 	}
 
+	HurtAt = Now();
 	const float Before = GetHealth();
 	const bool bFinishes = Amount >= Before;
 	const bool bHead = Info.Part == EBCBodyPart::Head;
@@ -1905,6 +1906,12 @@ void UBCCombatComponent::ServerStep(float DeltaTime)
 	if (Condition == EBCCondition::KnockedOut && Time > KnockedUntil)
 	{
 		Revive(FMath::Max(GetHealth(), GetMaxHealth() * 0.35f));
+	}
+	if (IsPlayerSide() && Condition == EBCCondition::Able && Time >= NextMend && Time - HurtAt > 5.0 && GetHealth() < GetMaxHealth() * 0.5f)
+	{
+		// Up to half it comes back by itself, about eight points a second. The rest is for bandages and food.
+		NextMend = Time + 0.25;
+		Heal(FMath::Min(2.f, GetMaxHealth() * 0.5f - GetHealth()));
 	}
 	if (Time >= NextThreat)
 	{

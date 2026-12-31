@@ -366,7 +366,12 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 	{
 		if (UBCBrainComponent* Brain = BrainOf(Person(Event.Target)))
 		{
-			Brain->OnHurt(Event.Instigator, Event.Amount);
+			const AActor* Shooter = Event.Instigator;
+			if (Shooter && BCAI::FindGun(Event.Name) && UBCPeopleSubsystem::IsCrew(Shooter))
+			{
+				LastHit.Add(Shooter, static_cast<float>(GetWorld()->GetTimeSeconds()));
+			}
+			Brain->OnHurt(Event.Instigator, Event.Amount, Event.Name);
 		}
 	}
 	else if (Tag == TEXT("BC.Event.Combat.Death") || Tag == TEXT("BC.Event.Combat.KnockedOut"))
@@ -409,7 +414,7 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 	{
 		if (UBCBrainComponent* Brain = BrainOf(Person(Event.Target)))
 		{
-			Brain->OnHurt(Event.Instigator, Event.Amount * 4.f);
+			Brain->OnHurt(Event.Instigator, Event.Amount * 4.f, TEXT("vehicle"));
 		}
 		// Who sees or hears it gets a fright. The crime itself is told by the law.
 		Stimulus.Type = EBCAIStimulus::Body;
@@ -899,6 +904,31 @@ float UBCPerceptionSubsystem::GetHeat(const AActor* Outlaw) const
 		Highest = FMath::Max(Highest, Heat);
 	}
 	return !Outlaw ? Highest : Law->IsWanted(Outlaw) ? FMath::Max(Highest, 1.f) : 0.f;
+}
+
+bool UBCPerceptionSubsystem::MayPoliceFireAt(const AActor* Outlaw) const
+{
+	if (!IBCLawInterface::Get(this))
+	{
+		return true;
+	}
+	TArray<FBCAIPlayer> Players;
+	GetWorld()->GetSubsystem<UBCPeopleSubsystem>()->GetPlayers(Players);
+	for (const FBCAIPlayer& Player : Players)
+	{
+		if (Outlaw && Player.Character == Outlaw)
+		{
+			const IBCLawPlayerInterface* File = Player.State ? IBCLawPlayerInterface::Get(Player.State) : nullptr;
+			return File && File->IsShootOnSight();
+		}
+	}
+	return GetHeat(Outlaw) >= 2.f;
+}
+
+bool UBCPerceptionSubsystem::HasShotSomebody(const AActor* Shooter, float Seconds) const
+{
+	const float* When = LastHit.Find(TWeakObjectPtr<const AActor>(Shooter));
+	return When && static_cast<float>(GetWorld()->GetTimeSeconds()) - *When < Seconds;
 }
 
 bool UBCPerceptionSubsystem::OfficeKnows(const FVector& Where, const AActor* Outlaw) const

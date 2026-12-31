@@ -108,5 +108,14 @@ export const STEPS={
   'Orsini killed her. He shouted at her, and he does not know where she is':'Orsini killed her','Mulvey, the stagehand, killed her. He knows the cellar, and he hates Orsini':'Mulvey killed her','Nobody killed her. She left on her own, and came back to watch the show':'She left on her own',
   'On the stage Orsini does not know what to do next. He has opened the empty box and is looking for her inside.':'What should Lottie do?',
   '"Go down there, and make him tell everybody that the tricks are yours."':'"Make him tell the truth."','"Go down there, and do the show yourself. Put him in the box."':'"Do the show yourself."','"Don\'t go back. There\'s a train tonight. Start over somewhere else."':'"Leave tonight, by train."',
-  'The woman in the black veil has left the balcony.':'Lottie has left the balcony'}}
+  'The woman in the black veil has left the balcony.':'Lottie has left the balcony'}},
+ // The five meetings of the Grapevine game.
+ enc_bride_flat:{steps:{'Talk to the woman in the wedding dress':'Talk to the *bride*','Look at the flat tire':'Look at the *tire*','Fit the spare wheel':'Change the *wheel*','Drive Verna to Union Terminal':'Drive *Verna* to the station'},
+  words:{'Look at the tire':'Look','Fit the spare':'Change wheel','Verna does not know what to do.':'What should Verna do?','Tell her that every bride is nervous, and repair the car':'Fix the car','Take her to the railroad station':'Drive her to the train','Give her the tire kit and let her decide alone':'Give her the tire kit'}},
+ enc_sign_painter:{steps:{'Talk to the man who is painting signs along the road':'Talk to the *painter*','Finish the rhyme':'Finish the *rhyme*','Hold the last board while he nails it to the post':'Hold the *board*'},
+  words:{'Hold the board':'Hold','The fifth board is still blank.':'The last board is blank.','Write the last line for him':'Write the last line','Tell him to paint what is really in the bottle':'Tell him to paint the truth'}},
+ enc_sign_after:{steps:{'Talk to Percy Lark, the sign painter':'Talk to *Percy Lark*'}},
+ enc_sign_honest:{steps:{'Talk to Percy Lark, the sign painter':'Talk to *Percy Lark*','Take the package from Percy\'s van. It is a present for you':'Take the *package*'},words:{'Take the parcel':'Take'}},
+ enc_lunch_pail:{steps:{'Talk to the man beside the steaming Ford':'Talk to *Mr. Frye*','Rob Mr. Frye of the lunch pail':'Take the *lunch pail*','Drive Mr. Frye to the Grapevine bank':'Drive *Mr. Frye* to the bank'},
+  words:{'He is holding the lunch pail with both arms.':'The money is in his lunch pail.','Drive him to the bank with his money':'Drive him to the bank','Tell him that the word LUNCH on his pail gives him away':'Warn him about the pail'}}
 };

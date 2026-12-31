@@ -33,9 +33,11 @@ private:
 	/** Returns where it ends. */
 	float PaintTask(FBCPainter& P, const FVector2f& Size) const;
 	/** The keys, below the task. */
-	void PaintKeys(FBCPainter& P, float Top) const;
+	void PaintKeys(FBCPainter& P, const FVector2f& Size) const;
+	/** Text whose words between stars are yellow. */
+	void PaintMarked(FBCPainter& P, const FString& Text, const FVector2f& At, float Width, const FSlateFontInfo& Letters, float Align) const;
 	void PaintPrompts(FBCPainter& P, const FVector2f& Size) const;
-	void PaintNews(FBCPainter& P, const FVector2f& Size) const;
+	void PaintNews(FBCPainter& P, const FVector2f& Size, float Below) const;
 	void PaintCards(FBCPainter& P, const FVector2f& Size) const;
 	void PaintWheel(FBCPainter& P, const FVector2f& Size) const;
 	void PaintSubtitles(FBCPainter& P, const FVector2f& Size) const;

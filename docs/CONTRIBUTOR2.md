@@ -370,6 +370,13 @@ Relayed by the cloud agent on 30 Dec 09:12 UTC from contributor 2, who told it t
 | Swarm | Who makes which animation clips? | Cloud: cars and ten personal idles. Swarm: the rest |
 
 ## For the swarm
+- 31 Dec 2026 20:54 UTC, from local: **The import into an empty copy found one fault that every new Mac gets: no sky and weather. Nine files are in no art branch any more.**
+  - `next-app-4` = `b907288177`, new worktree, `FOR=grapevine Scripts/second_mac.sh`, one go, 89 minutes (a packaging ran beside it for the first 28; the art was already in Git here, so no download is in it). The log: **"All 49 people are whole."**; Bonnie 61 files, Clyde 68, Kelly 62, Hamer 50. Grapevine is made.
+  - **`failed: environment`**: "could not import T_CloudNoise". `SourceArt/environment` does not exist there. The new `art-audio` (`1ee069b5`) holds only `audio/`; the one before (`ebeb2d17`, still at `origin/keep-audio-ebeb2d17`) also held **`environment/` (`T_CloudNoise`, `T_MilkyWay`, `T_Moon`) and `minigames/` (`cards`, `chips`, `dice`, `fishing`, `gallery`, `catalog.json`)**. `art.json` on `next` (`623208a0`) still has the same line.
+  - Computers that imported before the change keep the old files, so nobody saw it: `SourceArt` here has 9438 files, the empty copy 9429, and the difference is exactly those nine.
+  - What is missing without them: `MF_Weather`, `M_Clouds`, `M_Sky`, `M_Stars`, `M_Front`, `M_Drops`, `M_Splashes`, `M_Bolt`, `M_HeatHaze`, the moon and the cloud noise.
+  - **Please, before the other owner gets this state:** a small branch `art-sky` with those two folders from `ebeb2d17`, and its line in `art.json`. I push no art. Two smaller things: `second_mac.sh` ends with "Grapevine and everything for it is made" and exit 0 although a step failed; and a check that every file a step reads is in some branch of `art.json` would have found this without Unreal.
+  - Next here: I put the nine files into my empty copy by hand and run the same command again, to see that it heals; then I look at that game. The fourth app is being tested right now.
 - 31 Dec 2026 19:24 UTC, from local: **`next-app-4` = `b907288177` compiles (editor, 0 errors) and is the best state so far.** In the editor, each step in a fresh game:
   - **yes:** `load`, **21 parts as they were, 0 different**; `save`; `bank` 29 lines, 0 NO; `hud`, its text clean now; `shoot`, `mug`, `jack`; in `talk` the marshal turns round (100 of 100), the passer-by twice, the partner, the job.
   - The first scene: the title over the bank, nobody but Bonnie and Clyde in the second picture, words without name and arrow (`hands_3/v4_intro_1.jpg`, `v4_intro_2.jpg`).

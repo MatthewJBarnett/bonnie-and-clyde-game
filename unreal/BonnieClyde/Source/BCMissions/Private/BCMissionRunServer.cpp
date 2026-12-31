@@ -1119,7 +1119,13 @@ void ABCMissionRun::HandleEvent(const FBCEvent& Event)
 		}
 		if (Event.Target && IsMember(BCMissionWorld::PlayerOf(Event.Target)) && Event.Amount > 0.f)
 		{
+			// From a saved game it is known that somebody was hurt, but not who. Then the list stays empty, and nobody gets the medal.
+			const ABCPlayerState* Victim = !bHurt || HurtOnes.Num() > 0 ? Cast<ABCPlayerState>(BCMissionWorld::PlayerOf(Event.Target)) : nullptr;
 			bHurt = true;
+			if (Victim)
+			{
+				HurtOnes.AddUnique(Victim->CastId);
+			}
 		}
 	}
 	else if (Tag == TEXT("BC.Event.Character.Respawned"))
@@ -1252,7 +1258,15 @@ void ABCMissionRun::Pass()
 		{
 		case EBCMedalKind::Time: bWon = Seconds < Medal.Value; break;
 		case EBCMedalKind::NoKills: bWon = Kills == 0; break;
-		case EBCMedalKind::NoDamage: bWon = !bHurt; break;
+		case EBCMedalKind::NoDamage:
+			// Each for themselves. The journal, which belongs to all, remembers it when one of them managed it.
+			bWon = !bHurt || (HurtOnes.Num() > 0 && Members.ContainsByPredicate([this](const APlayerState* Player)
+			{
+				const ABCPlayerState* Member = Cast<ABCPlayerState>(Player);
+				return Member && !HurtOnes.Contains(Member->CastId);
+			}));
+			Result.Hurt = HurtOnes;
+			break;
 		case EBCMedalKind::Stealth: bWon = !bDetected; break;
 		case EBCMedalKind::Accuracy: bWon = Shots > 0 && Accuracy > Medal.Value; break;
 		case EBCMedalKind::VehicleHealth: bWon = CarHealth * 100.f > Medal.Value; break;
@@ -1525,6 +1539,7 @@ void ABCMissionRun::Restore()
 	Hits = Checkpoint.Hits;
 	CarHealth = Checkpoint.CarHealth;
 	bHurt = Checkpoint.bHurt;
+	HurtOnes.Reset();
 	bDetected = Checkpoint.bDetected;
 	Music = Checkpoint.Music;
 	Grade = Checkpoint.Grade;

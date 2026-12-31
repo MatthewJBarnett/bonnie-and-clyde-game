@@ -137,9 +137,9 @@ namespace
 			{ MenuAccept, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Bottom, true },
 			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::BackSpace, false },
 			{ MenuBack, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_FaceButton_Right, true },
-			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Comma, false },
+			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Q, false },
 			{ MenuPrevious, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_LeftShoulder, true },
-			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Period, false },
+			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::E, false },
 			{ MenuNext, TEXT(""), ContextMenu, EPush::Button, EKeys::Gamepad_RightShoulder, true },
 			// Beside a scene, where the weapon keys are asleep
 			{ WatchScene, TEXT(""), ContextScene, EPush::Button, EKeys::BackSpace, false },

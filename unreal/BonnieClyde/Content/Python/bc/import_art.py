@@ -23,7 +23,7 @@ VERSION = 2
 EAL = unreal.EditorAssetLibrary
 WORK = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BCImport')
 
-SKIP = {'core', 'audio', 'cast', 'characters', 'materials', 'reference'}
+SKIP = {'core', 'audio', 'cast', 'cast_lod', 'characters', 'characters_lod', 'materials', 'reference'}
 # Areas whose vertex colours are age (R random, G cavity, B grime, A wear), a tint, or wind.
 PAINT = {'buildings': 'kit', 'rail': 'kit', 'props': 'kit', 'furniture': 'tint', 'nature': 'wind'}
 # Tables that say so themselves in "_about" win over this.

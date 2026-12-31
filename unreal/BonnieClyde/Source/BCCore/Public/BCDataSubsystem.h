@@ -29,6 +29,8 @@ public:
 	const TArray<TSharedPtr<FJsonValue>>& GetBucket(FName Bucket);
 	/** The entry of a bucket whose "id" is Id, or null. */
 	TSharedPtr<FJsonObject> FindEntry(FName Bucket, FName Id);
+	/** A place in the middle of a sentence: "the Miners State Bank", but "Marco's Cafe". Exceptions are the records said_<id> of legend.json; towns have no article. */
+	FString GetPlaceText(FName Id);
 
 	/** The ids in cast.json, in order. */
 	const TArray<FName>& GetCastIds() const { return CastIds; }

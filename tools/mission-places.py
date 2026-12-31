@@ -415,7 +415,7 @@ def write(W):
     m = lambda v: round(v / 100, 1); houses = {}; tunnels = {}
     for k in sorted(W.places):
         h = W.by.get(k)
-        if h and h.b.get('enter') and W.places[k]['type'] != 'town': houses[k] = [m(h.y), m(-h.x), m(h.hy), m(h.hx), h.b['yaw'], int(any(q['l'] < 0 for q in h.b.get('rooms', [])))]
+        if h and W.places[k]['type'] != 'town': houses[k] = [m(h.y), m(-h.x), m(h.hy), m(h.hx), h.b['yaw'], int(any(q['l'] < 0 for q in h.b.get('rooms', []))), m(h.entrance[0]), m(h.entrance[1]), round(h.entrance[2]), round(h.entrance[3]), int(bool(h.b.get('enter')))]
     for i, T in ((t['id'], t['pts']) for t in load('World/structures')['tunnels']):
         run, rows = 0, [T[0]]
         for a, b in zip(T, T[1:]):
@@ -423,7 +423,7 @@ def write(W):
             if run > 600: rows.append(b); run = 0
         tunnels[i] = [[m(p[1]), m(-p[0])] for p in rows + [T[-1]]]
     with open(os.path.join(ROOT, 'src', 'content', 'missions', '_ground.js'), 'w', encoding='utf-8') as f:
-        f.write('// Written by tools/mission-places.py --write from the data the map is made of. Not by hand.\n// house: place: [x, z, half across the front, half deep, yaw in Unreal, 1 with a cellar]; tunnels: points every 6 m from the first entrance, x and z.\n')
+        f.write('// Written by tools/mission-places.py --write from the data the map is made of. Not by hand.\n// house: place: [x, z, half across the front, half deep, yaw in Unreal, 1 with a cellar, the entrance point in the frame of the house (to the front, to the right) and the way out of the door]; tunnels: points every 6 m from the first entrance, x and z.\n')
         f.write('export const HOUSES=' + json.dumps(houses, separators=(',', ':')) + ';\nexport const TUNNELS=' + json.dumps(tunnels, separators=(',', ':')) + ';\n')
 
 

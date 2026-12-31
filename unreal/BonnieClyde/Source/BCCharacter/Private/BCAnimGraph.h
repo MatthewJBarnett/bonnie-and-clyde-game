@@ -81,6 +81,8 @@ struct FBCAnimFrame
 	FVector GazeDirection = FVector::ForwardVector;
 	float GazeWeight = 0.f;
 	FVector2D EyeOffset = FVector2D::ZeroVector;
+	/** Chin up and head aside, degrees: what the mood does to the head. */
+	FVector2D HeadMood = FVector2D::ZeroVector;
 
 	/** Style, wounds included. */
 	float Limp = 0.f;

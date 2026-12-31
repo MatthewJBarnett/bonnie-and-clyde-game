@@ -22,7 +22,8 @@ const YARD=new Set(['camp','mine','house','roadside','ranch','ruin','cave']); //
 const cap=(v,m)=>Math.max(-m,Math.min(m,v));
 // Beside a place. In a street: along the pavement in front (out>0) or in the alley behind (out<0), never inside a wall or across the road.
 const near=(loc,right,out)=>YARD.has(LOC[loc].type)?bare(middle(loc,right,out)):out<0?bare(behind(loc,cap(right,8),4)):bare(front(loc,right,Math.max(1,Math.min(3,out))));
-const bare=({x,z})=>({x,z});
+// ref: what the point means, so that it follows the real house (docs/unreal/missions.md).
+const bare=({x,z,ref})=>ref?{x,z,ref}:{x,z};
 const inside=(loc,right=0,out=0)=>({...bare(middle(loc,cap(right,5),cap(out,8))),indoor:true});
 const level=name=>(loc,right=0,out=0)=>({...bare(middle(loc,right,out)),level:name});
 const cellar=level('cellar'),roof=level('top'),drain=level('drain'),mine=level('tunnel'),back=level('back');
@@ -739,7 +740,7 @@ blanche: The newspapers said I screamed, and I hadn't. So this time I did it on 
      say:L(`girl: Here's your bill, Warden. Please sign here, and on the next page, too.
       sutter: There. Is there any more of that cornbread?
       girl: One more piece, sir. I'll get it.`) },
-   { type:'goto', at:inside('huntsville_diner',5,-7), radius:3, onFoot:true, timeLimit:14, music:'tension', objective:'A guard is coming into the kitchen. Hide behind the flour sacks', onFail:{flags:{gang_kitchen_seen:true}} },
+   { type:'goto', at:inside('huntsville_diner',2,-3), radius:3, onFoot:true, timeLimit:14, music:'tension', objective:'A guard is coming into the kitchen. Hide behind the flour sacks', onFail:{flags:{gang_kitchen_seen:true}} },
    ...[jump('seen_k','gang_kitchen_seen'),talk(L(`escort_0: That bread smells like the bread we had on the prison farm. Who's cooking tonight?
     girl: My uncle. He's too shy to come out.
     escort_0: Tell him it's good. I'll take my pie outside.`)),jump('home'),label('seen_k'),talk(L(`escort_0: Stay where you are. I know you. You're Buck Barrow. I was your guard for two years.

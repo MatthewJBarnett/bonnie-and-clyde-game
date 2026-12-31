@@ -11,7 +11,7 @@ You're {o}! I've heard a song about you.
 == butcher
 Take whatever you want, but please don't hurt me.
 Please don't shoot. I have two children.
-I knew one of the men you killed. He was my friend.
+You killed somebody I knew. We were friends.
 We don't want any trouble here. Please leave.
 You're {o}. Please keep your hands where I can see them.
 I'll serve you, but I don't want to talk to you.
@@ -28,26 +28,26 @@ Somebody has been stealing money around here at night. Can I help you?
 Did you just come in? I didn't hear the door.
 `),...looks(`
 == name
-I heard the name. One of the robbers shouted it, and another one turned around.
+I heard the name, and I wrote it down so that I wouldn't forget it.
 == face
-The robber wasn't wearing a mask. I saw the whole face, and I'd know it again.
+There was no mask. I saw the whole face, and I'd know it again.
 I'd recognize that face anywhere.
 == plate
 I wrote down the license plate. It was {plate}.
 The plate was {plate}. I remembered it, so that I could tell the police.
 == car
-I didn't see their faces, but I saw the car. It was a {car}.
-They came in a {car}. It stood outside for five minutes with the motor running.
+I didn't see a face, but I saw the car. It was a {car}.
+There was a {car} outside for five minutes with the motor running.
 == coat
 I couldn't see the face, but I remember the clothes: {coat}.
 == mask
-They had handkerchiefs over their faces, so I only saw their eyes.
+I saw a handkerchief over the face, and only the eyes above it.
 == voice
-I was lying on the floor, so I only saw their shoes. But I heard them talk, and I'd know that voice again.
+I was lying on the floor, so I only saw shoes. But I'd know that voice again.
 == kind
-They were polite to us. They asked me to tell you that, but it's true.
+I was told not to be afraid, and nobody was rude to me.
 == dead
-I didn't see who fired. I was trying to help the man who was shot.
+I didn't see who fired. I was trying to help the one who was hit.
 == nothing
 I didn't see anything. I only heard the till open, and I thought it was a customer.
 I was in the back room. When I came out, the money was gone.

@@ -39,7 +39,7 @@ Written, not compiled. The data (`missions.json`, `encounters.json`, `collectibl
 - A person in the data who is played by a member is that player: no copy is made. If they leave, the computer takes over.
 - An arrest does not end a job. While everybody in it is in cuffs or in a cell it waits: no timers, no rules that fail it (`WaitOutArrest`). Afterwards it is at the same task, with the weapons it began with. Encounters do not wait.
 - A chapter whose hour has not come is not announced again and again: one note says when, then it comes by itself. Nothing begins under the title page or in a cell. Quiet times: `first-hour.md`.
-- Choices: everybody sees the question, **one decides**: the player whose part it is (`Star`), else whoever began the mission. The page says who and why. The others give advice, shown as numbers; it counts only when the one who decides has said nothing for 45 s, or has left and nobody else has the part (`Ballot.Decider`). Waiting for an hour and trying again are still votes: 15 s after the first, 45 s at most. Scenes and lines are skipped when more than half of the viewers want it.
+- Choices: everybody sees the question, **one decides**: the player whose part it is (`Star`), else whoever began the mission. The page says who and why. The others give advice, shown as numbers; it counts only when the one who decides has said nothing in time, or has left and nobody else has the part (`Ballot.Decider`). Waiting for an hour and trying again are still votes: 15 s after the first, 45 s at most. Scenes and lines are skipped when more than half of the viewers want it.
 - Everybody down, or alone and taken away: failed. Vote to try again from the checkpoint or give up.
 - Hostile groups and waves grow by 22% per member above the first. Each member gets the reward x (1 + 0.6 (n - 1)) / n.
 - Money, flags, opinions and things are booked when the mission is passed, so trying again pays nothing twice. In encounters each choice stands also when the crew walks away.
@@ -54,7 +54,7 @@ Read from the data and the code as the second and as the sixth player, not playe
 | Who are they | their own character. If the story has an actor with that character (Clyde in the bean field, Buck, Blanche), the player is that actor. Anybody else is a friend who has come along; no line names them |
 | What do they do | the main task is open to everybody, and one is enough. Beside it are second tasks (`_friends.js`): "If you have time: ...". Nobody needs them; alone nobody sees them; the player whose part it is is not asked |
 | While others talk | they hear and read it, and can walk about, sit down, or search the room. The screen says so. No camera, no lock |
-| Scenes | everybody within 180 m watches. New: in a chapter those who are further away are brought there first, except out of a moving car, a cell or while they are down. Whoever neither speaks nor is looked at can step out of the camera (Backspace, or B), walk about within 35 m, and look again (the key for pointing). They stay unhurt and unseen by the law, and their gun stays in the coat |
+| Scenes | everybody within 180 m watches. New: in a chapter those who are further away are brought there first, except out of a moving car, a cell or while they are down. Whoever neither speaks nor is looked at can step out of the camera (Backspace, or B), walk about nearby, and look again (Backspace, or the right of the D-pad). They stay unhurt and unseen by the law, and their gun stays in the coat |
 | Choices | everybody sees them; the player whose part it is decides, else whoever began. The others advise |
 | Games | poker, dice and saxophone: friends sit in. Safe: listen for steps, lock: hold the lamp (surer fingers and less noise for 15 s). Poem: clap the beat, and hear which word does not fit. Poker without money or chair: read a face, right three times in four. Whoever stands beside a game reads what happens in it |
 | Cars | when the seats are not enough, Ford Model As stand behind the car of the mission (`ParkSpareCars`). One car at the goal is enough |
@@ -111,6 +111,13 @@ Read from the data and the code as the second and as the sixth player, not playe
 
 The waits are a model: choices, games and single tasks in a row, on the road of the first answers. The number in parentheses adds the conversations, in which a friend is free to move but has nothing that must be done. Still for one alone: arm wrestling, fishing, shooting at bottles, pictures and starting a car. Smoking is not in: players have no such movement yet.
 
+## Points and the real ground
+`python3 tools/mission-places.py` works out every named point of missions, encounters, residents and collectibles as the game does and looks at walls, water, rails, slopes, yard things, ways on foot and cameras. Run it after `export-data`, and after houses, roads or `world_buildings_lots.py` have changed; `--write` first, when houses or tunnels have changed.
+- `onGround` in `_story_kit.js` mends by rule, for every file that goes through `mission()` or `withCrew()`: a point a few steps from the middle of a house is inside it and no longer outside its nearest wall; mine and storm drain lie where the map has them. **Not covered:** `side_mystery.js` and `side_showbiz.js`, which use neither.
+- A point further than 15 m from its house ("behind the Parkers' house, in the beans") is worked out again from the real house. Before that 175 of them lay 20 to 240 m from where the words put them.
+- A helper must keep `ref` ("front", "in", "back" of which house). Without it a point stays where the older town plan had the house.
+- **No cellar on the map**, so the scene plays on the ground floor: `gibsland_church`, `boise_church`, `boise_hotel`, `cement_works`, `dust_farm`, `west_dallas_store`, `dallas_theatre`.
+
 ## Side missions with friends
 The twenty that are offered first (without the banks and the two quiet nights for Clyde alone). Data only: `_two.js`. In each a friend can do something that leads to one line and one decision; it takes no time from the clock of the medals, which stands still during talk and choices. Read, not played.
 | Mission | What only a friend can do | What you then agree on |
@@ -141,7 +148,7 @@ The twenty that are offered first (without the banks and the two quiet nights fo
 |---|---|---|
 | time | possible: the road of the first answers takes 5 to 15 minutes, talk included, and talk does not count | easier: things to collect are shared |
 | unseen | as written | harder with every pair of eyes that can be noticed; so every sneak among these twenty now has a post or a distraction, except those in which one person follows somebody |
-| unhurt | as written | **harder: one scratch on anybody counts for all.** That needs code; not changed |
+| unhurt | as written | each for themselves; the common journal remembers it when one of you managed it |
 | kill nobody | as written | one hothead spoils it for all, which is fair: it is the story of all |
 | aim | was impossible for whoever solved it without a shot | *Please Rob Us Quietly*, *The Broken Barrels* and *What the Bayou Keeps* now ask for "Kill nobody" instead. It stays in *The Rainmaker*, where there are balloons to shoot |
 | car | as written | the car driven last counts, also a friend's second car |

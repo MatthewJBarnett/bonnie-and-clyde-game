@@ -1,5 +1,6 @@
 #include "BCOnlineTypes.h"
 
+#include "BCDates.h"
 #include "BCOnlineSettings.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
@@ -207,9 +208,8 @@ FString BCOnline::GetVersionText()
 	{
 		return FString();
 	}
-	static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
 	const FDateTime Time = FDateTime::FromUnixTimestamp(Build.Key);
-	return FString::Printf(TEXT("%d %s, %d:%02d (%s)"), Time.GetDay(), Months[Time.GetMonth() - 1], Time.GetHour(), Time.GetMinute(), *Build.Value);
+	return FString::Printf(TEXT("%s, %s (%s)"), *BCDates::Text(Time), *BCDates::TimeText(Time.GetHour(), Time.GetMinute()), *Build.Value);
 }
 
 FString BCOnline::ExplainVersions(const FString& Guest, const FString& Host)

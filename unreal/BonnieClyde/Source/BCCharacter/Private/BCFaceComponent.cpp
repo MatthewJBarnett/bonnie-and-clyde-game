@@ -14,7 +14,7 @@ namespace
 
 UBCFaceComponent::UBCFaceComponent()
 {
-	static_assert(UE_ARRAY_COUNT(MorphNames) == Count, "One name for each morph");
+	static_assert(UE_ARRAY_COUNT(MorphNames) == Count && static_cast<int32>(Count) == static_cast<int32>(FBCMoodFace::Shapes), "One name for each morph, in the order of FBCMoodFace");
 	PrimaryComponentTick.bCanEverTick = true;
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
@@ -35,6 +35,8 @@ void UBCFaceComponent::SetVoiceLevel(float Level)
 
 void UBCFaceComponent::SpeakLine(const FString& Line, float Seconds)
 {
+	LineMood = BCMood::OfLine(Line);
+	BCMood::Say(LineMood);
 	Lips.Say(Line, Seconds);
 }
 
@@ -53,22 +55,62 @@ void UBCFaceComponent::Talk(float DeltaTime, float (&Goal)[Count])
 	Goal[Smile] *= 1.f - 0.4f * Lips.Open;
 }
 
-void UBCFaceComponent::GetExpression(EBCEmotion Emotion, float (&Out)[Count]) const
+void UBCFaceComponent::HearLine(float Seconds)
 {
-	for (float& Value : Out)
+	if (BCMood::Heard() == EBCMood::Amused && GetWorld())
 	{
-		Value = 0.f;
+		// The one who says it as well: the smile stays a moment after the words.
+		AmusedUntil = GetWorld()->GetTimeSeconds() + Seconds + 1.2;
+	}
+}
+
+void UBCFaceComponent::Wince(float Seconds)
+{
+	if (GetWorld())
+	{
+		HurtUntil = GetWorld()->GetTimeSeconds() + Seconds;
+	}
+}
+
+EBCMood UBCFaceComponent::ChooseMood(const ABCCharacter& Person, float DeltaTime)
+{
+	const EBCEmotion Emotion = Person.GetEmotion();
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Emotion == EBCEmotion::Pain || Now < HurtUntil)
+	{
+		return EBCMood::Hurt;
+	}
+	NextAimCheck -= DeltaTime;
+	if (NextAimCheck <= 0.f)
+	{
+		NextAimCheck = 0.3f;
+		bAimedAt = BCMood::IsAimedAt(Person);
+	}
+	if (Lips.IsSpeaking() && LineMood != EBCMood::Calm)
+	{
+		return LineMood;
+	}
+	if (Emotion == EBCEmotion::Afraid || Emotion == EBCEmotion::Surprised)
+	{
+		return EBCMood::Afraid;
+	}
+	if (bAimedAt)
+	{
+		// They have seen guns before.
+		return EBCMood::Tense;
+	}
+	if (Now < AmusedUntil)
+	{
+		return EBCMood::Amused;
 	}
 	switch (Emotion)
 	{
-	case EBCEmotion::Happy: Out[Smile] = 0.75f; Out[Blink] = 0.12f; Out[BrowUp] = 0.15f; break;
-	case EBCEmotion::Angry: Out[BrowDown] = 0.9f; Out[Frown] = 0.45f; Out[LipsWide] = 0.2f; break;
-	case EBCEmotion::Afraid: Out[BrowUp] = 0.8f; Out[EyesWide] = 0.7f; Out[JawOpen] = 0.18f; break;
-	case EBCEmotion::Pain: Out[BrowDown] = 0.8f; Out[Blink] = 0.5f; Out[LipsWide] = 0.7f; Out[JawOpen] = 0.22f; break;
-	case EBCEmotion::Sad: Out[BrowUp] = 0.45f; Out[Frown] = 0.65f; Out[Blink] = 0.18f; break;
-	case EBCEmotion::Determined: Out[BrowDown] = 0.45f; Out[Frown] = 0.12f; break;
-	case EBCEmotion::Surprised: Out[BrowUp] = 1.f; Out[EyesWide] = 0.85f; Out[JawOpen] = 0.35f; break;
-	default: break;
+	case EBCEmotion::Angry: return EBCMood::Angry;
+	case EBCEmotion::Sad: return EBCMood::Sad;
+	case EBCEmotion::Determined: return EBCMood::Tense;
+	// The server smiles at every loud line; the list of lines knows better.
+	case EBCEmotion::Happy: return Lips.IsSpeaking() ? EBCMood::Calm : EBCMood::Amused;
+	default: return Person.IsAimingNow() ? EBCMood::Tense : EBCMood::Calm;
 	}
 }
 
@@ -92,7 +134,8 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	// A face is a few pixels wide beyond 25 m: often enough is ten times a second.
 	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
-	const bool bFar = Viewer && Viewer->PlayerCameraManager && FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), Mesh->GetComponentLocation()) > FMath::Square(2500.0);
+	const double Away = Viewer && Viewer->PlayerCameraManager ? FVector::DistSquared(Viewer->PlayerCameraManager->GetCameraLocation(), Mesh->GetComponentLocation()) : 0.0;
+	const bool bFar = Away > FMath::Square(2500.0);
 	SetComponentTickInterval(bFar ? 0.1f : 0.f);
 
 	if (LastMesh.Get() != Mesh)
@@ -106,13 +149,14 @@ void UBCFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 
 	const bool bDead = Person->GetCondition() == EBCCondition::Dead;
 	const bool bAsleep = Person->GetCondition() == EBCCondition::KnockedOut;
+	const EBCMood Mood = bDead || bAsleep || Away > FMath::Square(BCMood::Reach) ? EBCMood::Calm : ChooseMood(*Person, DeltaTime);
+	const FBCMoodFace& Shown = BCMood::GetFace(Mood);
+	HeadMood = FMath::Vector2DInterpTo(HeadMood, FVector2D(Shown.Nod, Shown.Tilt), DeltaTime, 6.f);
 	float Goal[Count];
-	EBCEmotion Emotion = Person->GetEmotion();
-	if (Emotion == EBCEmotion::Neutral && Person->IsAimingNow())
+	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		Emotion = EBCEmotion::Determined;
+		Goal[Index] = Shown.Shape[Index];
 	}
-	GetExpression(bDead || bAsleep ? EBCEmotion::Neutral : Emotion, Goal);
 	if (bAsleep)
 	{
 		Goal[Blink] = 1.f;

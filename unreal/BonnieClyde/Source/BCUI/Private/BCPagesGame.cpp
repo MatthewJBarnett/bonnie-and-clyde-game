@@ -1,5 +1,6 @@
 // Pages opened while playing: pause, map, journal, newspaper, shop, crew, mission offers and results, questions.
 
+#include "BCDates.h"
 #include "BCGameFramework.h"
 #include "BCTestMap.h"
 #include "Engine/Texture2D.h"
@@ -54,7 +55,7 @@ namespace
 			const TSharedRef<SScrollBox> List = Scroll();
 			const auto Line = [this, &List](FName Key, const TCHAR* Label, TFunction<void()> Press)
 			{
-				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 20.f), MoveTemp(Press)) ];
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 1.f)[ Button(Key, Words(Label, EFace::Head, 19.f), MoveTemp(Press)) ];
 			};
 			const auto Open = [Weak](EBCUIPage Page) { return [Weak, Page]() { Weak->OpenPage(Page); }; };
 			Line(TEXT("resume"), TEXT("Back to the game"), [Weak]() { Weak->ClosePage(EBCUIPage::None); });
@@ -105,6 +106,7 @@ namespace
 				Weak->ClosePage(EBCUIPage::None);
 				Weak->OpenPage(EBCUIPage::Photo);
 			});
+			Line(TEXT("keys"), TEXT("Keys"), Open(EBCUIPage::Keys));
 			Line(TEXT("settings"), TEXT("Settings"), Open(EBCUIPage::Settings));
 			Line(TEXT("note"), *FString::Printf(TEXT("Tell us what's wrong here  [%s]"), *UI()->GetKeyLabel(BCInput::TellUs)), [Weak]()
 			{
@@ -196,7 +198,7 @@ namespace
 				Facts->AddSlot().AutoHeight()[ Pastimes ];
 			}
 			const bool bStopped = UI()->IsAlone() && UI()->GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f;
-			return Sheet(980.f, 840.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
+			return Sheet(1020.f, 960.f, bStopped ? TEXT("PAUSED") : TEXT("MENU"), Note, Columns(List, Facts, 0.52f), KeyHint(TEXT("MenuBack"), TEXT("Back to the game")));
 		}
 
 	private:
@@ -460,7 +462,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[ bStory ? Tabs(Names, Tab, [this](int32 Index) { Step(Index - Tab); }) : Tabs(TArray<FString>(Names.GetData() + 1, Names.Num() - 1), Tab - 1, [this](int32 Index) { Step(Index + 1 - Tab); }) ]
 				+ SVerticalBox::Slot().FillHeight(1.f)[ Columns(List, Right, 0.38f) ],
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Page before")) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuPrevious"), TEXT("Previous page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuNext"), TEXT("Next page")) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuBack"), TEXT("Back")) ]);
 		}
@@ -613,14 +615,6 @@ namespace
 			return State ? State->GetDateOfDay(Day) : Day;
 		}
 
-		static FString LongDate(int32 Day)
-		{
-			const FDateTime Date = FDateTime(1932, 3, 1) + FTimespan::FromDays(Day);
-			static const TCHAR* Days7[] = { TEXT("Monday"), TEXT("Tuesday"), TEXT("Wednesday"), TEXT("Thursday"), TEXT("Friday"), TEXT("Saturday"), TEXT("Sunday") };
-			static const TCHAR* Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-			return FString::Printf(TEXT("%s, %s %d, %d"), Days7[static_cast<int32>(Date.GetDayOfWeek())], Months[Date.GetMonth() - 1], Date.GetDay(), Date.GetYear());
-		}
-
 		TSharedRef<SWidget> Story(const FBCUIArticle& Article, float Size)
 		{
 			const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
@@ -669,7 +663,7 @@ namespace
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? LongDate(DateOf(Day)) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Days.Num() > 0 ? BCDates::LongText(BCDates::OfDay(DateOf(Day))) : UI()->GetHud().ClockText, EFace::Text, 12.f) ]
 					+ SHorizontalBox::Slot().AutoWidth()[ Words(TEXT("City Edition"), EFace::Bold, 12.f) ]
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(TEXT("Two cents"), EFace::Text, 12.f, Ink, ETextJustify::Right) ]
 				]
@@ -834,7 +828,7 @@ namespace
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Name, EFace::Bold, 15.f, Colour) ]
-							+ SVerticalBox::Slot().AutoHeight()[ Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 13.f, Faded) ]
+							+ SVerticalBox::Slot().AutoHeight()[ One.Owned > 0 || !One.Sub.IsEmpty() ? Words(One.Owned > 0 ? FString::Printf(TEXT("%s%sYou have %d"), *One.Sub, One.Sub.IsEmpty() ? TEXT("") : TEXT(".  "), One.Owned) : One.Sub, EFace::Text, 13.f, Faded) : SNullWidget::NullWidget ]
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ Words(One.Price != 0 ? (One.Price < 0 ? TEXT("+") : TEXT("")) + Money(FMath::Abs(One.Price)) : One.PriceText, EFace::Bold, 16.f, One.Price < 0 ? Green : Colour) ],
 						[this, Id, bCan]() { Use(Id, bCan); }, true, EBCButton::Line, [this, Index]()
@@ -874,7 +868,7 @@ namespace
 				Right->AddSlot().AutoHeight().HAlign(HAlign_Center)[ TextButton(TEXT("use"), One.Verb.IsEmpty() ? FString(One.Price < 0 ? TEXT("Sell") : TEXT("Buy")) : One.Verb, [this, Id, bCan]() { Use(Id, bCan); }, bCan, EBCButton::Block, 18.f) ];
 			}
 
-			return Sheet(1200.f, 800.f, Shop.Title.ToUpper(), Shop.Greeting,
+			return Sheet(1200.f, 830.f, Shop.Title.ToUpper(), Shop.Greeting,
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 				[
@@ -895,8 +889,9 @@ namespace
 		{
 			const FName Icon = IconFor(One);
 			// Weapons are drawn lying down.
-			const float Width = Icon.ToString().StartsWith(TEXT("w_")) ? Size * 2.f : Size;
-			return SNew(SBox).MinDesiredWidth(Size)[ Picture(Icon, Width, Width > Size ? Width * 0.375f : Size, Colour) ];
+			const bool bLying = Icon.ToString().StartsWith(TEXT("w_"));
+			// The same room for both, so that the names stand below each other.
+			return SNew(SBox).WidthOverride(Size * 1.5f).HeightOverride(Size).HAlign(HAlign_Center).VAlign(VAlign_Center)[ Picture(Icon, bLying ? Size * 1.5f : Size, bLying ? Size * 0.5625f : Size, Colour) ];
 		}
 
 		void Use(FName Id, bool bCan)
@@ -1023,7 +1018,7 @@ namespace
 			if (!bShown)
 			{
 				Chosen = NAME_None;
-				List->AddSlot()[ Words(TEXT("Your pockets are empty. Weapons are on the weapon wheel."), EFace::Text, 14.f, Faded) ];
+				List->AddSlot()[ Words(TEXT("Your pockets are empty. Weapons are on the weapon wheel."), EFace::Text, 14.f, Faded, ETextJustify::Left, true) ];
 			}
 			SetFirst(Chosen);
 
@@ -1112,32 +1107,42 @@ namespace
 			const FBCHudData& Hud = UI()->GetHud();
 			const bool bHost = Online && Online->GetState() == EBCOnlineState::Hosting;
 
-			const TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+			// The page is built anew every second and must not jump back to the top.
+			const TSharedPtr<SScrollBox> Before = People.Pin();
+			const TSharedRef<SScrollBox> List = Scroll();
+			if (Before.IsValid())
+			{
+				List->SetScrollOffset(Before->GetScrollOffset());
+			}
+			People = List;
 			for (const FBCCrewView& Member : Hud.Crew)
 			{
 				const int32 PlayerId = Member.PlayerId;
 				const FString Condition = Member.bAway ? FString::Printf(TEXT("Connection lost. Their spot is saved for another %s."), *Clock(Member.AwayLeft)) : Member.Condition == EBCCondition::Down ? FString(TEXT("Badly hurt and needs help"))
 					: Member.Custody == EBCCustody::Jailed ? FString(TEXT("In jail")) : Member.Custody == EBCCustody::Held ? FString(TEXT("In handcuffs")) : FString::Printf(TEXT("Health %d%%"), FMath::RoundToInt32(Member.Health * 100.f));
-				const FString Where = Member.bLocal ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
-				const FString Line = Member.bLocal || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
+				const FString Where = Member.bLocal || Member.bAway ? FString() : Member.bHasPlace ? TEXT(",  ") + Distance(FVector::Dist(Member.Place, Hud.Place)) + TEXT(" away") : FString();
+				const FString Line = Member.bLocal || Member.bAway || Member.Ping <= 0 ? FString() : FString::Printf(TEXT(",  %d ms"), Member.Ping);
+				TSharedPtr<SVerticalBox> About;
 				const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[ Picture(HasPicture(FName(*(TEXT("p_") + Member.CastId.ToString()))) ? FName(*(TEXT("p_") + Member.CastId.ToString())) : FName(TEXT("i_person")), 64.f, 80.f, Member.bAway ? FLinearColor(0.5f, 0.5f, 0.5f) : FLinearColor::White) ]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 0.f).VAlign(VAlign_Center)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Picture(HasPicture(FName(*(TEXT("p_") + Member.CastId.ToString()))) ? FName(*(TEXT("p_") + Member.CastId.ToString())) : FName(TEXT("i_person")), 64.f, 80.f, Member.bAway ? FLinearColor(0.5f, 0.5f, 0.5f) : FLinearColor::White) ]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 4.f, 10.f, 0.f).VAlign(VAlign_Top)
 					[
 						SNew(SBorder).BorderImage(Brush(TEXT("i_partner"))).BorderBackgroundColor(CrewColour(Member.Slot)).Padding(FMargin(11.f, 7.f))[ Words(FString::FromInt(Member.Slot + 1), EFace::Bold, 13.f, Cream) ]
 					]
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+					+ SHorizontalBox::Slot().FillWidth(1.f)
 					[
-						SNew(SVerticalBox)
+						SAssignNew(About, SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Member.Name + (Member.bLocal ? TEXT(" (you)") : TEXT("")) + (Member.bHost ? TEXT(", host") : TEXT("")), EFace::Bold, 17.f) ]
 						+ SVerticalBox::Slot().AutoHeight()[ Words(UI()->GetCastName(Member.CastId) + TEXT(".  ") + Condition + Where + Line, EFace::Text, 13.f, Faded, ETextJustify::Left, true) ]
 						+ SVerticalBox::Slot().AutoHeight()[ Words(Money(Member.Money) + (Member.Heat > 0.1f ? FString::Printf(TEXT(",  wanted by the police: %d of 5"), FMath::CeilToInt32(Member.Heat)) : FString()), EFace::Text, 13.f) ]
 					];
 				if (!Member.bLocal && Online)
 				{
+					// Under the words: beside them there is no room for three buttons.
+					const TSharedRef<SHorizontalBox> Deeds = SNew(SHorizontalBox);
 					if (!Member.bAway && Member.bHasPlace && FVector::Dist(Member.Place, Hud.Place) > 15000.0)
 					{
-						Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
 							TextButton(FName(TEXT("goto"), PlayerId + 1), TEXT("Go to this friend"), [Weak, PlayerId]()
 							{
@@ -1149,21 +1154,24 @@ namespace
 							}, true, EBCButton::Line, 13.f)
 						];
 					}
-					const bool bMuted = Online->IsMuted(PlayerId);
-					Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
-					[
-						TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Turn voice on") : TEXT("Turn voice off"), [this, Weak, PlayerId, bMuted]()
-						{
-							if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+					if (!Member.bAway)
+					{
+						const bool bMuted = Online->IsMuted(PlayerId);
+						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						[
+							TextButton(FName(TEXT("mute"), PlayerId + 1), bMuted ? TEXT("Turn voice on") : TEXT("Turn voice off"), [this, Weak, PlayerId, bMuted]()
 							{
-								Service->SetMuted(PlayerId, !bMuted);
-							}
-							RebuildLater();
-						}, true, EBCButton::Line, 13.f)
-					];
+								if (UBCOnlineServiceBase* Service = Weak->GetOnline())
+								{
+									Service->SetMuted(PlayerId, !bMuted);
+								}
+								RebuildLater();
+							}, true, EBCButton::Line, 13.f)
+						];
+					}
 					if (bHost)
 					{
-						Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
+						Deeds->AddSlot().AutoWidth().VAlign(VAlign_Center)
 						[
 							TextButton(FName(TEXT("kick"), PlayerId + 1), Sending == PlayerId ? TEXT("Press again to remove") : TEXT("Remove from the game"), [this, Weak, PlayerId]()
 							{
@@ -1181,12 +1189,13 @@ namespace
 							}, true, EBCButton::Line, 13.f)
 						];
 					}
+					About->AddSlot().AutoHeight().Padding(-8.f, 0.f, 0.f, 0.f)[ Deeds ];
 				}
-				List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[ Row ];
+				List->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)[ Row ];
 			}
-			for (int32 Free = Hud.Crew.Num(); Free < 6; ++Free)
+			if (const int32 Free = 6 - Hud.Crew.Num(); Free > 0)
 			{
-				List->AddSlot().AutoHeight().Padding(74.f, 1.f, 0.f, 1.f)[ Words(TEXT("Open spot for a friend"), EFace::Text, 13.f, Faded) ];
+				List->AddSlot().Padding(0.f, 4.f, 0.f, 0.f)[ Words(Free == 1 ? FString(TEXT("One more friend can join.")) : FString::Printf(TEXT("%d more friends can join."), Free), EFace::Text, 13.f, Faded) ];
 			}
 
 			const TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
@@ -1281,6 +1290,7 @@ namespace
 		float Wait = 1.f;
 		int32 Sending = -1;
 		bool bCopied = false;
+		TWeakPtr<SScrollBox> People;
 	};
 
 	// ---------------------------------------------------------------- missions
@@ -1319,6 +1329,10 @@ namespace
 					+ SHorizontalBox::Slot().FillWidth(1.f)[ Words(Mission.LineNames[Index], EFace::Text, 15.f) ]
 					+ SHorizontalBox::Slot().AutoWidth()[ Words(Mission.LineValues[Index], EFace::Bold, 15.f) ]
 				];
+			}
+			if (Mission.LineNames.Num() > 0 && Mission.Medals.Num() > 0)
+			{
+				Page->AddSlot().AutoHeight().Padding(0.f, 6.f)[ SNullWidget::NullWidget ];
 			}
 			for (const FBCUIMedal& Medal : Mission.Medals)
 			{
@@ -1385,7 +1399,9 @@ namespace
 			}
 			Answers->AddSlot().FillWidth(1.f)[ SNullWidget::NullWidget ];
 			SetFirst(TEXT("yes"));
-			return Sheet(860.f, 780.f, FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
+			// As high as what stands on it: half a page of empty paper looks like something is missing.
+			const float Rows = 24.f * static_cast<float>(Mission.LineNames.Num()) + 32.f * static_cast<float>(Mission.Medals.Num()) + 28.f * static_cast<float>(FMath::DivideAndRoundUp(Mission.Text.Len(), 70));
+			return Sheet(860.f, FMath::Clamp(410.f + Rows * GetTextScale(), 520.f, 860.f), FString(), FString(), Page, Answers, bOffer ? TEXT("sheet") : TEXT("newsprint"));
 		}
 
 	private:
@@ -1452,7 +1468,7 @@ namespace
 				LiveWords([Weak]()
 				{
 					const FBCUIChoice* Now = Weak.IsValid() ? &Weak->GetChoice() : nullptr;
-					return !Now ? FString() : Now->TimeLeft >= 0.f ? Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("One of your friends has to answer this question."));
+					return !Now ? FString() : Now->TimeLeft >= 0.f ? TEXT("Time left: ") + Clock(Now->TimeLeft) : Now->bCanAnswer ? FString() : FString(TEXT("One of your friends has to answer this question."));
 				}, EFace::Text, 13.f, Cream)
 			];
 			SetFirst(TEXT("answer1"));
@@ -1490,9 +1506,7 @@ namespace
 				Ripples->GetEpilogue(Lines);
 			}
 			const ABCGameState* State = UI()->GetPlayWorld()->GetGameState<ABCGameState>();
-			const FDateTime Today = FDateTime(1932, 3, 1) + FTimespan::FromDays(State ? State->GetDateDay() : 0);
-			static const TCHAR* const Months[] = { TEXT("January"), TEXT("February"), TEXT("March"), TEXT("April"), TEXT("May"), TEXT("June"), TEXT("July"), TEXT("August"), TEXT("September"), TEXT("October"), TEXT("November"), TEXT("December") };
-			DateText = FString::Printf(TEXT("%d %s %d"), Today.GetDay(), Months[Today.GetMonth() - 1], Today.GetYear());
+			DateText = BCDates::Text(BCDates::OfDay(State ? State->GetDateDay() : 0));
 		}
 
 		virtual void Refresh(float DeltaTime) override
@@ -1554,7 +1568,7 @@ namespace
 			// The words are those of docs/HISTORY.md, section 3.
 			static const TCHAR* const Truth[] = {
 				TEXT("Bonnie Parker and Clyde Barrow were real. So were Buck and Blanche Barrow, W.D. Jones, Raymond Hamilton, Henry Methvin, Frank Hamer and the families."),
-				TEXT("Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of 23 May 1934, in which both of them died."),
+				TEXT("Many events in this game are real too: the prison farm, the crash, the escape from Joplin, the raid on Eastham and the ambush of May 23, 1934, in which both of them died."),
 				TEXT("We changed a lot. Towns are closer together. Events that took weeks happen in a day. The conversations, the poems and most of the townspeople are invented. In some scenes one person takes the place of another. Nobody knows for certain who fired every shot, and the game sometimes chooses one version. Raymond Hamilton was convicted of the killing in the store, but some writers believe that he was not there."),
 				TEXT("Bonnie did not smoke cigars. The photograph was a joke. They did not rob the rich to help the poor. They robbed small family stores and gas stations far more often than banks."),
 				TEXT("The FBI believed that they had killed thirteen people. Nine were officers of the law. We gave the victims other names out of respect for their families. These are the nine:"),

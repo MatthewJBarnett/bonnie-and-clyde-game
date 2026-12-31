@@ -229,6 +229,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.AimDirection = ToWorld.InverseTransformVectorNoScale(Person->GetViewDirection().Vector());
 	FindGaze(*Person, DeltaSeconds);
 	F.EyeOffset = Person->GetFace()->GetEyeOffset();
+	F.HeadMood = Person->GetFace()->GetHeadMood();
 
 	// Springs
 	Recoil = FMath::Min(1.5f, Recoil + Person->TakeRecoilPose());

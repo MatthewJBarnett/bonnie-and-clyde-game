@@ -195,11 +195,11 @@ mission(C,'st_28_the_quiet_man','The Quiet Man','10 March 1934','st_27_shares',{
   swap('bonnie'),
   st('minigame',{game:'poem',opts:{theme:'to_a_lawman',lines:2},objective:'Leave things in the camp for the hunter to find',music:'blues'}),
   swap('clyde'),
-  st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,36),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Travelling man',behavior:'idle',essential:true})]}),
+  st('photograph',{at:R('state_line_store',0,3),teleport:F('state_line_store',-30,25),objective:'Wait on the hill, and look for the hunter through the field glasses',music:'tension',spawn:[ped('fk_drover','farmer',R('state_line_store',-26,5),{name:'Man with two cows',behavior:'work',essential:true}),parked('fk_gray','ford_v8_sedan','state_line_store',3,{color:0x6d7072,locked:true}),ped('fk_drummer','man_town',F('state_line_store',4,3),{name:'Travelling man',behavior:'idle',essential:true})]}),
   cut('',[shot('state_line_store',[-24,4,30],'@hamer_c',6,`bonnie: He's stopped where the road divides. Now he has to decide which way to go.
     bonnie: He's lifting his hat to us, Clyde. He knows we're here.`,{fov:30}),
    shot('@hamer_c',[1,1.6,2],'@hamer_c',5,`hamer: They want me to think they've gone away for the spring.
-    hamer: But at Easter Bonnie Parker will want to see her mother. I'll wait for them near Dallas.`,{near:'state_line_store',fov:26,to:[0,0,-.4]})],{teleport:F('state_line_store',-30,36),music:'sorrow',grade:'noir',spawn:[ped('hamer_c','hamer',R('state_line_store',0,3),{name:'Frank Hamer',faction:'civilian',essential:true})]})],
+    hamer: But at Easter Bonnie Parker will want to see her mother. I'll wait for them near Dallas.`,{near:'state_line_store',fov:26,to:[0,0,-.4]})],{teleport:F('state_line_store',-30,25),music:'sorrow',grade:'noir',spawn:[ped('hamer_c','hamer',R('state_line_store',0,3),{name:'Frank Hamer',faction:'civilian',essential:true})]})],
  rewards:{money:0,sympathy:0,fame:4,items:{road_map:1},unlock:{flags:{st_hamer_hunting:true}}},medals:[{id:'card',text:'Do not let him see you',test:'stealth'},{id:'cool',text:'Do not shoot',test:'noKills'}]}),
 
 mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
@@ -255,7 +255,7 @@ mission(C,'st_29_easter','Easter Sunday','1 April 1934','st_28_the_quiet_man',{
     Newspaper: One of them, Howard Lusk, was going to be married in twelve days. His bride will wear her wedding dress to his funeral.
     bonnie: That isn't true! I never laughed!
     bonnie: But everybody will believe it. People used to like us, and now they'll hate us.`,{to:[-4,4,8]})],{teleport:'red_river_bridge',music:'sorrow',place:[act('henry_methvin',F('red_river_bridge',3,20),'clyde')]}),
-  use(F('red_river_bridge',0,22),'Give the rabbit some lettuce','Give the rabbit some lettuce. He has been in the box since noon',{hold:0})],
+  use(F('red_river_bridge',0,27),'Give the rabbit some lettuce','Give the rabbit some lettuce. He has been in the box since noon',{hold:0})],
  rewards:{money:0,sympathy:-25,fame:25,items:{},unlock:{flags:{st_easter:true}}},medals:[{id:'nomore',text:'Do not hurt anybody else',test:'noKills'},{id:'away',text:'Finish in under fourteen minutes',test:'time<840'}],
  news:{headline:'BRIDE-TO-BE MOURNS PATROLMAN',body:'Tom Weldon, 26, and Howard Lusk, 22, had stopped to help people in a parked car, and were shot dead. Many people in Dallas used to admire Bonnie and Clyde. Since Sunday nobody does.'},
  epilogue:'The Governor of Texas offered a reward for Bonnie and Clyde, dead or alive. The rabbit went to live with Bonnie\'s mother.'}),

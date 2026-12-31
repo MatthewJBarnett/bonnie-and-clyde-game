@@ -284,8 +284,8 @@ class Parser:
             n = self.next()[1]
             array = False
             while self.at('['):
-                self.skip('[', ']')
-                array = True
+                inside = self.skip('[', ']')
+                array = inside[0][1] if len(inside) == 1 and inside[0][0] == 'num' else True
             if self.eat('='):
                 value = self.braced() if self.at('{') else self.expression()
                 if array and value[0] == 'list':
@@ -296,7 +296,7 @@ class Parser:
                 self.need('(')
                 value = ('make', words, self.arguments(')'))
             else:
-                value = ('array',) if array else ('null',) if ('op', '*') in type_ else ('make', words, [])
+                value = ('array', 0 if array is True else array) if array else ('null',) if [x for x in type_ if x != ('id', 'const')][-1] == ('op', '*') else ('make', words, [])
             rows.append((n, value, ref, words))
             if not self.eat(','):
                 break
@@ -441,7 +441,16 @@ class Parser:
 
 
 def parameters(toks):
-    out, p = [], Parser(toks)
+    # "(&Column)[3]" is a whole row of things: only its name counts here.
+    plain, i = [], 0
+    while i < len(toks):
+        if toks[i:i + 2] == [('op', '('), ('op', '&')] and toks[i + 3:i + 5] == [('op', ')'), ('op', '[')]:
+            plain.append(toks[i + 2])
+            i += 7
+        else:
+            plain.append(toks[i])
+            i += 1
+    out, p = [], Parser(plain)
     while p.peek()[0] != 'end':
         e = p.type_end(p.i)
         name = p.t[e][1] if e is not None and e < len(p.t) and p.t[e][0] == 'id' else None
@@ -747,7 +756,8 @@ class Program:
         name = path[-1]
         if len(path) == 1:
             home = env.find(name)
-            if home is not None:
+            # What a class has goes before what stands at the top of a file.
+            if home is not None and not (home is self.globals.names and isinstance(this, Obj) and name in this.__dict__):
                 return home[name]
             if this is not None:
                 if hasattr(this, name) and name not in ('cls',):
@@ -787,7 +797,7 @@ class Program:
         """Where a value is kept: (get, put)."""
         if e[0] == 'name':
             home, name = env.find(e[1][-1]), e[1][-1]
-            if home is not None:
+            if home is not None and not (home is self.globals.names and isinstance(this, Obj) and name in this.__dict__):
                 return (lambda: home[name]), (lambda v: home.__setitem__(name, v))
             return (lambda: getattr(this, name)), (lambda v: setattr(this, name, v))
         if e[0] == 'member':
@@ -795,6 +805,10 @@ class Program:
             return (lambda: self.member(o, name)), (lambda v: setattr(o, name, v))
         if e[0] == 'at':
             o, i = self.value(e[1], env, this), self.value(e[2], env, this)
+            if isinstance(o, str):
+                # A letter of a text: the text is written anew.
+                get, put = self.place(e[1], env, this)
+                return (lambda: o[i]), (lambda v: put(o[:i] + v + o[i + 1:]))
             return (lambda: o[i]), (lambda v: o.__setitem__(i, v))
         if e[0] == 'one' and e[1] in '*&':
             return self.place(e[2], env, this)
@@ -814,7 +828,7 @@ class Program:
         if k == 'null':
             return None
         if k == 'array':
-            return w.array([])
+            return w.array([None] * e[1])
         if k == 'list':
             return w.make(wanted or [], [self.value(x, env, this) for x in e[1]], self)
         if k == 'rows':

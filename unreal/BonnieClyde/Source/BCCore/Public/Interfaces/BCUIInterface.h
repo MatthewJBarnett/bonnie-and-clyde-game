@@ -50,7 +50,9 @@ enum class EBCUIPage : uint8
 	/** After the last chapter: what came of it all. */
 	Epilogue,
 	/** "Tell us what's wrong here": one line for the people who make the game. */
-	Note
+	Note,
+	/** The card with the keys. */
+	Keys
 };
 
 UENUM(BlueprintType)

@@ -22,8 +22,9 @@
 
 namespace
 {
-	enum ELifeFace : int32 { LifeBlink, LifeSmile, LifeFrown, LifeBrowUp, LifeEyesWide, LifeJaw, LifeRound, LifeWide, LifeFaces };
-	const TCHAR* const LifeMorphs[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
+	enum ELifeFace : int32 { LifeBlink, LifeSmile, LifeFrown, LifeBrowUp, LifeBrowDown, LifeEyesWide, LifeJaw, LifeRound, LifeWide, LifeFaces };
+	static_assert(static_cast<int32>(LifeFaces) == static_cast<int32>(FBCMoodFace::Shapes) && static_cast<int32>(LifeWide) == static_cast<int32>(FBCMoodFace::LipsWide), "The order of FBCMoodFace");
+	const TCHAR* const LifeMorphs[] = { TEXT("blink"), TEXT("smile"), TEXT("frown"), TEXT("brow_up"), TEXT("brow_down"), TEXT("eyes_wide"), TEXT("jaw_open"), TEXT("lips_round"), TEXT("lips_wide") };
 	const FName LightClip(TEXT("light_cigarette"));
 	const FName SmokeClip(TEXT("smoke"));
 	/** Moments of that clip, seconds: in the mouth, the match burns, the match is out. */
@@ -428,6 +429,39 @@ void FBCNPCLife::Feel(ABCNPCCharacter& Me, FBCNPCMotion& Motion, float DeltaSeco
 	Motion.Ground[1] = Ground[1];
 }
 
+EBCMood FBCNPCLife::ChooseMood(const ABCNPCCharacter& Me, float DeltaSeconds)
+{
+	const double Now = Me.GetWorld()->GetTimeSeconds();
+	const EBCAIBehavior Doing = Me.GetBehavior();
+	if (Me.GetCondition() == EBCCondition::Down || Now < HurtUntil)
+	{
+		return EBCMood::Hurt;
+	}
+	NextAimCheck -= DeltaSeconds;
+	if (NextAimCheck <= 0.f)
+	{
+		NextAimCheck = 0.35f;
+		bAimedAt = BCMood::IsAimedAt(Me);
+	}
+	if (IsAfraid(Doing))
+	{
+		return EBCMood::Afraid;
+	}
+	if (Mouth.IsSpeaking() && LineMood != EBCMood::Calm)
+	{
+		return LineMood;
+	}
+	if (Doing == EBCAIBehavior::Combat || Me.IsAiming())
+	{
+		return EBCMood::Tense;
+	}
+	if (bAimedAt)
+	{
+		return EBCMood::Afraid;
+	}
+	return Now < AmusedUntil ? EBCMood::Amused : EBCMood::Calm;
+}
+
 void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 {
 	USkeletalMeshComponent* Skin = FaceMesh.Get();
@@ -453,21 +487,25 @@ void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 	const bool bGone = Condition == EBCCondition::Dead || Condition == EBCCondition::KnockedOut;
 	if (bGone)
 	{
+		Mood = EBCMood::Calm;
 		Goal[LifeBlink] = Condition == EBCCondition::Dead ? 0.45f : 1.f;
 		Goal[LifeJaw] = 0.12f;
 	}
 	else
 	{
 		const float Clock = static_cast<float>(Me.GetWorld()->GetTimeSeconds());
-		if (IsAfraid(Doing))
+		Mood = ChooseMood(Me, DeltaSeconds);
+		if (Mood != EBCMood::Calm)
 		{
-			Goal[LifeBrowUp] = 0.7f;
-			Goal[LifeEyesWide] = 0.55f;
-			Goal[LifeJaw] = 0.12f + 0.06f * FMath::Sin(Clock * 5.f);
-		}
-		else if (Doing == EBCAIBehavior::Combat || Condition == EBCCondition::Down)
-		{
-			Goal[LifeFrown] = 0.55f;
+			const FBCMoodFace& Worn = BCMood::GetFace(Mood);
+			for (int32 Index = 0; Index < LifeFaces; ++Index)
+			{
+				Goal[Index] = Worn.Shape[Index];
+			}
+			if (IsAfraid(Doing))
+			{
+				Goal[LifeJaw] += 0.05f + 0.05f * FMath::Sin(Clock * 5.f);
+			}
 		}
 		else
 		{
@@ -490,8 +528,8 @@ void FBCNPCLife::Face(ABCNPCCharacter& Me, float DeltaSeconds)
 		if (Mouth.Tick(DeltaSeconds, Habit.Phase))
 		{
 			Goal[LifeJaw] += Mouth.Open;
-			Goal[LifeRound] = Mouth.Round;
-			Goal[LifeWide] = Mouth.Wide;
+			Goal[LifeRound] += Mouth.Round;
+			Goal[LifeWide] += Mouth.Wide;
 			Goal[LifeBrowUp] += 0.3f * FMath::Max(0.f, FMath::PerlinNoise1D(Clock * 0.9f + Habit.Phase * 5.f));
 			Goal[LifeSmile] *= 1.f - 0.4f * Mouth.Open;
 		}
@@ -598,6 +636,8 @@ void FBCNPCLife::Tick(ABCNPCCharacter& Me, UBCNPCAnimInstance& Anim, float Delta
 		Face(Me, DeltaSeconds);
 		Motion.DartYaw = static_cast<float>(Dart.X);
 		Motion.DartPitch = static_cast<float>(Dart.Y);
+		Motion.MoodNod = BCMood::GetFace(Mood).Nod;
+		Motion.MoodTilt = BCMood::GetFace(Mood).Tilt;
 	}
 	else
 	{

@@ -17,7 +17,7 @@ const DRAIN=road('dallas_boxing',-70,30);
 const m01={id:'sm_driving_01',title:"Tully's Shopping List",kind:'side',theme:'driving',date:'March 1932',
  giver:{name:'Tully Banks',preset:'worker',location:'west_dallas_scrap',resident:'tully_banks'},requires:{afterDay:0,heatMax:2},
  blurb:'A buyer in Joplin wants two cars tonight. Tully Banks has a list of them, but he does not say who owns the second one.',
- setup:{hour:21,weather:'clear'},
+ setup:{hour:22,weather:'clear'},
  spawn:[res('tully','worker','Tully Banks','tully_banks',at('west_dallas_scrap',2,1),{behavior:'work'})],
  stages:[
   {type:'dialogue',with:'tully',lines:[
@@ -98,7 +98,7 @@ Taxi driver: Do you want me to drive faster, Captain? That costs ten cents more!
    ['opal',"That's good enough for me. Sit down at my desk, Mr. Finney, and tell me everything. You'll be safe here."]]},
   jump('home'),
   label('dunning'),
-  {type:'escort',key:'arlo',at:'dallas_barber',objective:"Bring Arlo to Moses Tate's back room to meet Sergeant Dunning",failIf:[{dead:'arlo'}],spawn:[res('dunning','deputy','Sgt. Walt Dunning','walt_dunning',at('dallas_barber',1,-2),{behavior:'sit',weapon:'revolver'}),res('moses','man_town','Moses Tate','moses_tate',at('dallas_barber',-1,1),{behavior:'work'})]},
+  {type:'escort',key:'arlo',at:'dallas_barber',objective:"Bring Arlo to Moses Tate's back room to meet Sergeant Dunning",failIf:[{dead:'arlo'}],spawn:[res('dunning','deputy','Sgt. Walt Dunning','walt_dunning',at('dallas_barber',1,-2),{behavior:'sit',weapon:'revolver'}),res('moses','man_town','Moses Tate','moses_tate',{...at('dallas_barber',-1,1),side:'in'},{behavior:'work'})]},
   {type:'dialogue',with:'dunning',lines:[
    ['moses',"I've closed the shop so you can talk. Sergeant Dunning is waiting for you in the back."],
    ['dunning','You stole a police car, Barrow. I ought to arrest you.',{any:'You stole a police car. I ought to arrest you.'}],['clyde','First listen to Mr. Finney, Sergeant. Captain Teller has been taking bribes, and he can prove it.',{any:true,st_clair:"First listen to Mr. Finney, Sergeant. I've known police captains who took bribes, so I believe him. And he can prove it."}],
@@ -388,7 +388,7 @@ const m05={id:'sm_driving_05',title:'Soup',kind:'side',theme:'driving',date:'Nov
    ['stan','A big explosion will blow out the fire. For this we use nitroglycerin. We call it soup. I need you to drive two crates of it to Kilgore. Do not drop it, and do not brake hard.'],
    ['bonnie','What happens if we hit a bump?',{any:true,kelly:"I'm not frightened, I'm only asking. What happens if we hit a bump?"}],['stan','It can explode and kill you. Little Josef will go with you. He has driven nitroglycerin for six years.'],
    ['josef',"There were three of us who did this job. The other two are dead. So please drive as I tell you."]]},
-  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,18),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where did that dog go?'],['josef','Put straw under the crates and over them, so they cannot knock together.']]},
+  {type:'interact',at:at('joplin_quarry',9,7),prompt:'Lift the crates. Slowly.',hold:5,timeLimit:40,music:'tension',onFail:{flags:{dr_quarry_dog:true}},objective:'Load the two crates of nitroglycerin before the quarry dog comes back. He likes to jump up at people',spawn:[ped('qdogman','worker','Night man, calling a dog',at('joplin_quarry',22,34),{behavior:'wander',essential:true})],say:[['qdogman','Biscuit! Come here, boy! Where did that dog go?'],['josef','Put straw under the crates and over them, so they cannot knock together.']]},
   {type:'enter',vehicle:'truck',objective:'Get behind the wheel of the truck',checkpoint:true},
   {type:'choice',prompt:'There are two ways to Kilgore. The men have been trapped since four this morning.',options:[
    {id:'hills',text:'The mountain road by Hot Springs: shorter, but full of curves',goto:'hills'},
@@ -467,7 +467,7 @@ const m06={id:'sm_driving_06',title:'Midnight on the Border Station',kind:'side'
  giver:{name:'Moses Tate',preset:'man_town',location:'dallas_barber',resident:'moses_tate'},requires:{afterDay:275,heatMax:2},
  blurb:"At midnight Lila Fontaine will sing one song on the border radio station, live. The police have arrested her saxophone player, and she needs somebody to drive her there.",
  setup:{hour:22.5,weather:'clear'},
- spawn:[res('moses','man_town','Moses Tate','moses_tate',at('dallas_barber',1,1),{behavior:'work'})],
+ spawn:[res('moses','man_town','Moses Tate','moses_tate',{...at('dallas_barber',1,1),side:'in'},{behavior:'work'})],
  stages:[
   {type:'dialogue',with:'moses',lines:[
    ['moses',"Do you know Lila Fontaine, the singer at the Jazz Hall? Tonight at midnight the border radio station will let her sing one song. People can hear that station from Canada to Cuba."],
@@ -698,7 +698,7 @@ maddox: Stand still, son. You're under arrest.`),spawn:[res('maddox','deputy','C
   {type:'lose',key:'copcar',distance:160,objective:"Shake Chief Maddox's patrol car",music:'chase',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],
    say:[['virgil',"I'm going to be sick!"],['hollis',"Take your mask off first, Virgil!"],['clyde',"Be quiet, both of you! I'm trying to drive!",{any:true,nelson:"Be QUIET, both of you! It's hard enough to drive with the police behind me!"}]]},
   {type:'goto',at:'commerce_mine',radius:28,inVehicle:true,objective:'Hide the car in the old mine tunnel',checkpoint:true,failIf:[{vehicleDestroyed:'getaway'}],
-   spawn:[car('milk','truck_flatbed',at('commerce_mine',18,14),{color:0xe8e8e2})],say:[['clyde',"The police know this car now, so we'll leave it here. We'll drive back in that white truck.",{any:true}]]},
+   spawn:[car('milk','truck_flatbed',at('commerce_mine',16,25),{color:0xe8e8e2})],say:[['clyde',"The police know this car now, so we'll leave it here. We'll drive back in that white truck.",{any:true}]]},
   {type:'escape',heatBelow:1,objective:'Wait in the dark until the police stop looking',music:'tension'},
   {type:'interact',at:at('commerce_mine',14,12),prompt:'Open the sack by lantern light',hold:0,objective:'Open the sack and look at the jewels'},
   {type:'dialogue',with:'hollis',lines:[

@@ -38,18 +38,15 @@ FString BCLife::PlaceName(const UObject* WorldContext, FName PlaceId)
 FString BCLife::PlaceText(const UObject* WorldContext, FName PlaceId)
 {
 	UBCDataSubsystem* Data = UBCDataSubsystem::Get(WorldContext);
+	return Data ? Data->GetPlaceText(PlaceId) : FString();
+}
+
+FString BCLife::WhereText(const UObject* WorldContext, FName PlaceId)
+{
+	const UBCDataSubsystem* Data = UBCDataSubsystem::Get(WorldContext);
 	const FBCLocation* Location = Data ? Data->FindLocation(PlaceId) : nullptr;
-	if (!Location)
-	{
-		return FString();
-	}
-	FString Said;
-	const TSharedPtr<FJsonObject> Entry = Data->FindEntry(TEXT("legend"), FName(*(TEXT("said_") + PlaceId.ToString())));
-	if (Entry.IsValid() && Entry->TryGetStringField(TEXT("text"), Said) && !Said.IsEmpty())
-	{
-		return Said;
-	}
-	return Location->Radius > 0.f ? Location->Name : TEXT("the ") + Location->Name;
+	const FString Place = PlaceText(WorldContext, PlaceId);
+	return Place.IsEmpty() || !Location ? FString(TEXT("on the open road")) : (Location->Radius > 0.f ? TEXT("in ") : Place.EndsWith(TEXT(" Road")) ? TEXT("on ") : TEXT("at ")) + Place;
 }
 
 BCLife::EVoice BCLife::VoiceOf(const TArray<FName>& CastIds)

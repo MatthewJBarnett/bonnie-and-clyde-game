@@ -1,6 +1,7 @@
 #include "BCMissionDef.h"
 
 #include "BCCoordinates.h"
+#include "BCDates.h"
 #include "BCLog.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -487,7 +488,7 @@ namespace
 			Spawn.Yaw = static_cast<float>(BCCoordinates::YawFromData(Reader.Number(TEXT("heading"), 0.0)));
 			Spawn.Count = Reader.Int(TEXT("count"), 0);
 			Spawn.Spread = Reader.Float(TEXT("spread"), 4.f);
-			Spawn.Name = Spawn.Type == EBCSpawnType::Pickup ? Reader.String(TEXT("label")) : Reader.String(TEXT("name"));
+			Spawn.Name = Spawn.Type == EBCSpawnType::Pickup ? BCDates::American(Reader.String(TEXT("label"))) : Reader.String(TEXT("name"));
 			Spawn.Behavior = Reader.Name(TEXT("behavior"));
 			Spawn.Weapon = Reader.Name(TEXT("weapon"));
 			Spawn.Faction = Reader.Name(TEXT("faction"));
@@ -679,7 +680,7 @@ namespace
 		Stage.At = ReadPlace(Reader, TEXT("at"));
 		Stage.Radius = Reader.Float(TEXT("radius"), 0.f);
 		Stage.bStealth = Reader.Bool(TEXT("stealth"));
-		Stage.Title = Reader.String(TEXT("title"));
+		Stage.Title = BCDates::American(Reader.String(TEXT("title")));
 		Stage.Swap = Reader.Name(TEXT("swap"));
 		Stage.Flash = Reader.Name(TEXT("flash"));
 		Stage.Ambient = Reader.Name(TEXT("ambient"));
@@ -881,14 +882,14 @@ namespace
 		}
 		Reader.Where = Def->Id.ToString();
 		Def->Title = Reader.String(TEXT("title"));
-		Def->Date = Reader.String(TEXT("date"));
+		Def->Date = BCDates::American(Reader.String(TEXT("date")));
 		Def->Chapter = Reader.String(TEXT("chapter"));
 		Def->Theme = Reader.Name(TEXT("theme"));
 		Def->Blurb = Reader.String(TEXT("blurb"));
 		Def->Alike = Reader.Names(TEXT("alike"));
 		Def->Turn = Reader.Int(TEXT("turn"), 0);
 		Def->Epilogue = Reader.String(TEXT("epilogue"));
-		Def->History = Reader.String(TEXT("history"));
+		Def->History = BCDates::American(Reader.String(TEXT("history")));
 		Def->bStory = Reader.String(TEXT("kind")) == TEXT("story");
 		Def->bAuto = Reader.Bool(TEXT("auto"));
 		Def->bEncounter = bEncounter;
@@ -1563,7 +1564,7 @@ void FBCMissionLibrary::Load(TFunctionRef<TArray<TSharedPtr<FJsonValue>>(FName)>
 		Reader.Where = Def.Id.ToString();
 		Def.Set = Reader.Name(TEXT("set"));
 		Def.Title = Reader.String(TEXT("title"));
-		Def.Text = Reader.String(TEXT("text"));
+		Def.Text = BCDates::American(Reader.String(TEXT("text")));
 		Def.At = ReadPlace(Reader, TEXT("at"));
 		Def.Reward = ReadEffects(Reader.Child(TEXT("reward")), Reader.Where + TEXT(".reward"), Problems);
 		if (!Def.Id.IsNone() && Def.At.IsSet())

@@ -49,7 +49,7 @@ def title():
 def wait():
     r = next(q for q in json.load(open(UI + 'stills.json'))['stills'] if q['picture'] == 'still_grapevine'); im = Image.open(UI + r['picture'] + '.png').convert('RGB'); w = max(W, H * 1.5); im = im.resize((round(w), round(w / 1.5))); p = Page(im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width + W) // 2, (im.height + H) // 2)))
     f, g = font('b', 17), font('t', 17); help_ = r['help'].replace('{Interact}', '[E]').replace('{Map}', '[M]'); n = len(p.wrap(r['caption'], f, 560)) + len(p.wrap(help_, g, 560)); high = n * sum(f.getmetrics()) / K + 78; x = W / K - 640 if r['right'] else 80; y = 70 if r['top'] else 1080 - high - 60
-    p.box(x - 24, y - 18, 608, high + 18, (0, 0, 0, 184)); p.text('Loading...', x, y, font('h', 22), ORANGE); y += 40; y += p.para(r['caption'], x, y, 560, f, CREAM) + 12; p.para(help_, x, y, 560, g, CREAM); return p.im
+    p.paper(x - 24, y - 18, 608, high + 18); p.text('Loading...', x, y, font('h', 22), C(.335, .022, .014)); y += 40; y += p.para(r['caption'], x, y, 560, f, INK) + 12; p.para(help_, x, y, 560, g, INK); return p.im
 
 
 def town():

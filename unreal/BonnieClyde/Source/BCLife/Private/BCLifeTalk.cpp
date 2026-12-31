@@ -239,8 +239,8 @@ FString UBCLifeSubsystem::Gossipy(const FBCLifeFact& Fact, const FBCKnownFact& K
 	}
 	const FBCResidentData* Victim = Data().Find(Public.Victim);
 	const FString Whom = !Public.DeadName.IsEmpty() ? Public.DeadName : Victim ? Victim->Name : FString(TEXT("a man"));
-	const FString PlaceText = BCLife::PlaceName(this, Public.Place);
-	const FString Where = PlaceText.IsEmpty() ? FString(TEXT("out on the road")) : TEXT("at ") + PlaceText;
+	const FString PlaceText = BCLife::PlaceText(this, Public.Place);
+	const FString Where = PlaceText.IsEmpty() ? FString(TEXT("out on the road")) : BCLife::WhereText(this, Public.Place);
 	FString What;
 	switch (Public.Deed)
 	{
@@ -308,7 +308,7 @@ FString UBCLifeSubsystem::News(FBCResidentState& Resident, const FBCLifePlayer& 
 	if (!Lodging.IsNone() && Opinion >= 0.f && !Resident.SaidAbout.Contains(Room) && Word().TownAt(DoorOf(Lodging)) == Word().TownAt(Resident.Position))
 	{
 		Resident.SaidAbout.Add(Room);
-		return FString::Printf(TEXT("A quiet man rented a room at %s, and he's asking people what kind of car you drive. I think he's a policeman."), *BCLife::PlaceName(this, Lodging));
+		return FString::Printf(TEXT("A quiet man rented a room at %s, and he's asking people what kind of car you drive. I think he's a policeman."), *BCLife::PlaceText(this, Lodging));
 	}
 	const FString Tale = FMath::FRand() < 0.4f ? LegendState()->GetRumour(Word().TownAt(Resident.Position), FMath::Rand()) : FString();
 	if (!Tale.IsEmpty())

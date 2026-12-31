@@ -399,7 +399,7 @@ namespace
 				[
 					SNew(SBox).HeightOverride(44.f)
 					[
-						SNew(SEditableTextBox).Text(FText::FromString(Name)).Font(Font(EFace::Text, 17.f))
+						SNew(SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Name)).Font(Font(EFace::Text, 17.f))
 						.OnTextChanged_Lambda([this](const FText& Text) { Name = Text.ToString().Left(24); })
 						.OnTextCommitted_Lambda([this, Weak](const FText& Text, ETextCommit::Type)
 						{
@@ -417,7 +417,7 @@ namespace
 				[
 					SNew(SBox).HeightOverride(64.f)
 					[
-						SNew(SEditableTextBox).Text(FText::FromString(Code)).Font(Font(EFace::Head, 32.f)).HintText(FText::FromString(TEXT("Type it here")))
+						SNew(SEditableTextBox).Style(&TypeBox()).Text(FText::FromString(Code)).Font(Font(EFace::Head, 32.f)).HintText(FText::FromString(TEXT("Type it here")))
 						.OnTextChanged_Lambda([this](const FText& Text) { Code = Text.ToString().TrimStartAndEnd().Left(64); })
 						.OnTextCommitted_Lambda([this](const FText& Text, ETextCommit::Type How)
 						{
@@ -708,19 +708,19 @@ namespace
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[ Words(TEXT("WANTED"), EFace::Head, 19.f, Ink, ETextJustify::Center) ]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Picture(FName(*(TEXT("p_") + Id.ToString())), 138.f, 172.f, By ? FLinearColor(0.55f, 0.53f, 0.50f) : FLinearColor::White) ]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ Picture(FName(*(TEXT("p_") + Id.ToString())), 130.f, 162.f, By ? FLinearColor(0.55f, 0.53f, 0.50f) : FLinearColor::White) ]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[ Words(One.Name, EFace::Bold, 13.f, Ink, ETextJustify::Center) ]
 						]
 					];
 				if (By || Id == Mine || Id == Asked)
 				{
 					const FString Stamp = By ? (By->IsEmpty() ? FString(TEXT("TAKEN")) : TEXT("TAKEN BY ") + By->ToUpper()) : Id == Mine ? FString(TEXT("YOU")) : FString(TEXT("ASKING..."));
-					Poster->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+					// Across the chest, in light letters: the face stays free, and it can be read.
+					Poster->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 36.f)
 					[
-						SNew(SBorder).BorderImage(Brush(TEXT("stamp"))).BorderBackgroundColor(By ? Red : Green).Padding(FMargin(14.f, 10.f))
-						.RenderTransform(FSlateRenderTransform(FQuat2f(FMath::DegreesToRadians(-11.f)))).RenderTransformPivot(FVector2D(0.5, 0.5))
+						SNew(SBorder).BorderImage(Brush(TEXT("block"))).BorderBackgroundColor(By ? Red : Green).Padding(FMargin(16.f, 6.f))
 						[
-							SNew(SBox).MaxDesiredWidth(118.f)[ Words(Stamp, EFace::Head, 15.f, By ? Red : Green, ETextJustify::Center, true) ]
+							SNew(SBox).MaxDesiredWidth(130.f)[ Words(Stamp, EFace::Bold, 13.f, Cream, ETextJustify::Center, true) ]
 						]
 					];
 				}
@@ -776,9 +776,9 @@ namespace
 				About->AddSlot().AutoHeight()[ Words(TEXT("Code for your friends: ") + Code, EFace::Bold, 14.f) ];
 			}
 
-			return Sheet(1400.f, 860.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. Each character can only be played by one person at a time. You can switch later: press Esc and choose Friends and game code.\nThe main story follows Bonnie and Clyde, no matter who you play."),
+			return Sheet(1500.f, 850.f, TEXT("CHOOSE YOUR CHARACTER"), TEXT("Click a poster to play as that person. You can switch later: press Esc, then Friends and game code. The main story is always about Bonnie and Clyde."),
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[ Grid ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[ Grid ]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(26.f, 4.f, 0.f, 0.f)[ About ],
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[ KeyHint(TEXT("MenuAccept"), TEXT("Play as this person")) ]

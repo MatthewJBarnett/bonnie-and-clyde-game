@@ -103,6 +103,8 @@ protected:
 	/** Key is the button's name on this page: the focus finds it again after a rebuild. */
 	TSharedRef<SWidget> Button(FName Key, const TSharedRef<SWidget>& Content, TFunction<void()> Press, bool bEnabled = true, EBCButton Look = EBCButton::Line, TFunction<void()> Lit = nullptr, bool bOn = false);
 	TSharedRef<SWidget> TextButton(FName Key, const FString& Label, TFunction<void()> Press, bool bEnabled = true, EBCButton Look = EBCButton::Block, float Size = 15.f);
+	/** A key as it looks on the keyboard. */
+	static TSharedRef<SWidget> KeyCap(const FString& Label);
 	/** Key and what it does. Back, next and previous can be clicked as well. */
 	TSharedRef<SWidget> KeyHint(FName InputAction, const FString& Label);
 	TSharedRef<SWidget> Tabs(const TArray<FString>& Names, int32 Now, TFunction<void(int32)> Pick);
@@ -138,5 +140,6 @@ namespace BCPages
 	TSharedPtr<SBCPage> MakeGame(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakeSettings(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakePhoto(EBCUIPage Page, UBCUISubsystem& Owner);
+	TSharedPtr<SBCPage> MakeKeys(EBCUIPage Page, UBCUISubsystem& Owner);
 	TSharedPtr<SBCPage> MakeNote(EBCUIPage Page, UBCUISubsystem& Owner);
 }

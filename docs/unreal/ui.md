@@ -17,6 +17,10 @@ I, on foot and at the wheel; F8 also works on a page (on most Macs fn and F8); o
 - **Left out**: names of players, the user and the computer, home folders, network addresses, mail addresses, long ids. In the picture friends carry the names of their parts; on pages with names or the game code only the world behind is taken. What somebody types is kept as typed.
 - **After a crash**: every 5 s the game writes `Saved/Notes/run_<number>.json` and deletes it when it ends properly. A left one makes the next start ask once, without a picture. Not in runs with `-unattended`, `-BCGuest` or in the editor. A game stopped by force counts as a crash.
 
+### Seeing the pages without Unreal
+`python3 tools/ui-shots/shots.py [title cast pause keys map journal shop wheel wanted hint arrest note join host pockets]` draws them to `shots/art/pages_*.jpg`, as on a MacBook (1512x982) and on a large screen (2560x1440). It needs Python with Pillow and numpy. A small interpreter runs the C++ of the pages, so sizes, colours and words are those of the code; it also prints what does not fit. Only the example of a game is made up, and letters may sit a pixel off. A page that uses something new of Slate may need a line in `slate.py`.
+`python3 tools/ui-shots/keys_card.py` writes `keys.md` from the key card (`BCPageKeys.cpp`) and the key table; run it after changing either.
+
 ### Keys on a MacBook, and without a mouse (not tried yet)
 The first key of every action is one that a MacBook has without fn: no F key, Caps Lock, Insert, Home, Page up, number pad or middle button. The table is in `BCInputSubsystem.cpp`; every key can be changed in the settings.
 
@@ -29,7 +33,7 @@ The first key of every action is one that a MacBook has without fn: no F key, Ca
 | Point at something, calls | 5 or the middle button | 5 | 5 |
 | Choose a weapon | wheel | 1 to 4, Tab | 1 to 4, Tab |
 | Small games: second button | right button | two fingers | Shift |
-| Pages: next, previous | click | click | . and , |
+| Pages: next, previous | click | click | E and Q |
 | Map: zoom, where am I, remove the flag | wheel, H, click | two fingers, H, click | + and -, H, X |
 | Photograph: turn the camera | right button and move | I J K L | I J K L |
 

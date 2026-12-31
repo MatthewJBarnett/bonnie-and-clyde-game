@@ -1,5 +1,6 @@
 """The part of Unreal and Slate that the pages use, just enough to lay them out and draw them. The numbers all come from the C++."""
 import copy as copying
+import datetime
 import functools
 import math
 import os
@@ -80,7 +81,7 @@ class Margin:
 
 class Font:
     def __init__(self, face_, size):
-        self.face, self.size, self.OutlineSettings = face_, size, None
+        self.face, self.size, self.Size, self.OutlineSettings = face_, size, size, None
 
 
 class Brush:
@@ -263,6 +264,11 @@ class Geometry:
         return S(size=size or V(self.w, self.h), at=at or V(0, 0), turn=turn or 0.)
 
 
+def keys_of_the_game():
+    import keys
+    return Arr(S(Binding=b, Context=c, bGamepad=p, Key=Key(k), bCanChange=o) for b, p, k, c, o in keys.bindings())
+
+
 class World:
     nothing = NULL
     # What a widget of ours takes from SWidget
@@ -275,7 +281,10 @@ class World:
         self.stretched = {n: tuple(float(x.strip(' f')) for x in m.split(',')) for n, m in re.findall(r'TEXT\("(\w+)"\), FMargin\(([^)]*)\)', style)}
         self.faces = re.findall(r'TEXT\("(\w+\.ttf)"\)', style)
         self.null, self.solid, self.empty = W('SNullWidget'), Brush('solid'), Brush('none')
+        paper = [float(x.strip(' f')) for x in re.search(r'TypeBox\(\)\s*\{.*?FSlateColorBrush\(FLinearColor\(([^)]*)\)', style, re.S)[1].split(',')]
+        self.type_style = S(back=self.solid, colour=Colour(*paper), ink=Colour(.012, .010, .008))
         self.known = self.names()
+        self.known['TypeBox'] = self.known['BCStyle::TypeBox'] = lambda: self.type_style
         self.enums = {}
         for body in re.findall(r'enum class \w+ : uint8\s*\{(.*?)\}', open(SOURCE + '/BCCore/Public/Interfaces/BCUIInterface.h').read(), re.S):
             for i, n in enumerate(re.findall(r'\b(\w+)\b', re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S))):
@@ -291,7 +300,11 @@ class World:
     def copy(self, v, words):
         if isinstance(v, (V, Colour, Font)):
             return copying.copy(v)
-        return Arr(v) if type(v) is Arr and words and words[0] == 'TArray' else v
+        if type(v) is Arr and words and words[0] == 'TArray':
+            out = Arr(v)
+            out.of = v.of
+            return out
+        return v
 
     def array(self, v):
         return Arr(v)
@@ -549,7 +562,7 @@ class World:
         up = lambda v: int(math.floor(v + .5))
         fmath = {
             'Max': max, 'Min': min, 'Abs': abs, 'Clamp': lambda v, a, b: max(a, min(b, v)), 'RoundToInt32': up, 'RoundToInt': up, 'CeilToInt32': math.ceil, 'FloorToInt32': math.floor, 'RoundToFloat': up,
-            'Sin': math.sin, 'Cos': math.cos, 'Tan': math.tan, 'Atan2': math.atan2, 'Atan': math.atan, 'Sqrt': math.sqrt, 'Pow': pow, 'Fmod': math.fmod, 'Frac': lambda v: v - math.floor(v), 'Loge': math.log, 'Exp': math.exp,
+            'Sin': math.sin, 'Cos': math.cos, 'Tan': math.tan, 'Atan2': math.atan2, 'Atan': math.atan, 'DivideAndRoundUp': lambda a, b: -(-a // b), 'Sqrt': math.sqrt, 'Pow': pow, 'Fmod': math.fmod, 'Frac': lambda v: v - math.floor(v), 'Loge': math.log, 'Exp': math.exp,
             'DegreesToRadians': math.radians, 'RadiansToDegrees': math.degrees, 'Lerp': lambda a, b, t: a + (b - a) * t, 'Square': lambda v: v * v, 'IsNearlyEqual': lambda a, b: abs(a - b) < 1e-4, 'FInterpTo': lambda a, b, d, s: b,
             'GetMappedRangeValueClamped': lambda i, o, v: o.X + (o.Y - o.X) * max(0, min(1, (v - i.X) / (i.Y - i.X))), 'SinCos': sincos}
         n = {'FMath::' + k: f for k, f in fmath.items()}
@@ -565,6 +578,9 @@ class World:
             'UBCUISubsystem::MostToasts': 3, 'UBCUISubsystem::GetKeyLabel': ui.GetKeyLabel, 'BCTestMap::HasStory': lambda w: ui.story, 'BCTestMap::IsTownGame': lambda w: not ui.story, 'BCTestMap::IsPlaceHere': lambda w, i: ui.story or i in ui.places,
             'FBCMapData::FromWorld': lambda v: V(v.Y * .01, -v.X * .01), 'HashCombine': lambda a, b: hash((a, b)), 'GetTypeHash': lambda a: hash(str(a)), 'SetClipping': lambda *a: None, 'SetCanTick': lambda *a: None, 'ForceVolatile': lambda *a: None,
             'HasFocusedDescendants': lambda: False, 'UBCCrewComponent::Lines': lambda: ui.lines, 'UBCUISettings::Get': lambda: ui.settings, 'UBCDataSubsystem::Get': lambda w: ui.data,
+            'FChar::ToUpper': lambda c: c.upper(), 'BCDates::OfDay': lambda day: datetime.datetime(1932, 3, 1) + datetime.timedelta(days=day), 'BCDates::Text': lambda d: f'{d:%B} {d.day}, {d.year}', 'BCDates::LongText': lambda d: f'{d:%A}, {d:%B} {d.day}, {d.year}',
+            'ScreenSizes': lambda: Arr([V(1280, 720), V(1512, 982), V(1920, 1080), V(3024, 1964)]), 'UBCUISettings::FindDef': lambda k: None, 'UBCSignServiceBase::Get': lambda w: None, 'EVisibility::HitTestInvisible': 'HitTestInvisible',
+            'UBCGameUserSettings::Get': lambda: S(UsesHardwareRayTracing=lambda: True, UsesMegaLights=lambda: True, UsesStrandHair=lambda: False), 'UBCInputSubsystem::Get': lambda c: S(GetBindings=keys_of_the_game),
             'FSlateDrawElement::MakeBox': put('box'), 'FSlateDrawElement::MakeText': put('text'), 'FSlateDrawElement::MakeLines': put('lines')})
         for name in ('Measure', 'Font', 'Brush', 'Solid', 'HasPicture', 'V2', 'GetTextScale'):
             n['BCStyle::' + name] = n[name]

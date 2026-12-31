@@ -1349,10 +1349,11 @@ void FBCBodyNode::Upper(FBCPoseEdit& Edit)
 		const float DoneYaw = FMath::Clamp(AimYaw, -70.f, 70.f) * 0.9f * AimWeight;
 		const float DonePitch = FMath::Clamp(AimPitch, -65.f, 65.f) * 0.56f * AimWeight;
 		const float HeadYaw = FMath::Clamp(Slow.X - DoneYaw, -68.f, 68.f) * Weight * 0.9f;
-		const float HeadPitch = FMath::Clamp(Slow.Y - DonePitch, -38.f, 42.f) * Weight * 0.9f;
+		const float Free = 1.f - AimWeight;
+		const float HeadPitch = FMath::Clamp(Slow.Y - DonePitch, -38.f, 42.f) * Weight * 0.9f + static_cast<float>(Frame->HeadMood.X) * Free;
 		Edit.Turn(Neck, Around(UpAxis, HeadYaw * 0.4f) * Around(R, -HeadPitch * 0.4f));
 		// A head that turns also tips a little.
-		Edit.Turn(Head, Around(F, HeadYaw * -0.07f) * Around(UpAxis, HeadYaw * 0.6f) * Around(R, -HeadPitch * 0.6f));
+		Edit.Turn(Head, Around(F, HeadYaw * -0.07f + static_cast<float>(Frame->HeadMood.Y) * Free) * Around(UpAxis, HeadYaw * 0.6f) * Around(R, -HeadPitch * 0.6f));
 		const float EyeYaw = FMath::Clamp((Quick.X - DoneYaw) * Weight - HeadYaw + static_cast<float>(Frame->EyeOffset.X), -28.f, 28.f);
 		const float EyePitch = FMath::Clamp((Quick.Y - DonePitch) * Weight - HeadPitch + static_cast<float>(Frame->EyeOffset.Y), -18.f, 16.f);
 		const FQuat Eyes = Around(UpAxis, EyeYaw) * Around(R, -EyePitch);

@@ -10,6 +10,7 @@ prepare(source, target, face) writes a new file and returns what it did and what
 The hair is any mesh whose name begins with hair: `hair` from assets-src/characters, `hair_<id>` from assets-src/cast. Raise VERSION when the result changes: everybody is imported again then."""
 import json
 import math
+import re
 import struct
 import zlib
 from array import array
@@ -322,8 +323,8 @@ def scalp(glb, skin, corners, coarse, material):
 # ---------------------------------------------------------------- one part
 
 def single(source, name, target):
-    """Writes a file with one mesh of the source and the whole skeleton: a level of detail for one asset. False when the source has no such mesh."""
-    glb = Glb(source)
+    """Writes a file with one mesh of the source and the whole skeleton: a level of detail for one asset. False when the source has no such mesh. source: a path, or a file that is open."""
+    glb = source if isinstance(source, Glb) else Glb(source)
     nodes = glb.json['nodes']
     keep = next((k for k, node in enumerate(nodes) if 'mesh' in node and node.get('name', '').lower() == name), None)
     if keep is None:
@@ -340,6 +341,92 @@ def single(source, name, target):
                 del owner[key]
     glb.write(target)
     return True
+
+
+# ---------------------------------------------------------------- the artists' own lighter levels of a person in pieces
+
+def plain_part(name):
+    """Blender and the importer put numbers behind names that exist twice: outfit_suit_jacket.001, outfit_suit_jacket_001."""
+    return re.sub(r'[._]\d{3}$', '', str(name).lower())
+
+
+def has_piece(path, name):
+    """Has this file a mesh of that name?"""
+    return any('mesh' in node and plain_part(node.get('name', '')) == plain_part(name) for node in Glb(path).json.get('nodes', ()))
+
+
+def graft(glb, other, name, like):
+    """Takes the mesh `name` of another file over, beside the node `like`, on the skeleton that is here. Materials of the same name are shared, new ones come along with their plain
+    colour. False when the other file has none, or uses a bone that is not here."""
+    node = next((n for n in other.json['nodes'] if 'mesh' in n and plain_part(n.get('name', '')) == name), None)
+    if node is None or 'skin' not in node or 'skin' not in glb.json['nodes'][like]:
+        return False
+    bones = lambda file, skin: [file.json['nodes'][joint].get('name', '') for joint in file.json['skins'][skin]['joints']]
+    here = {bone: number for number, bone in enumerate(bones(glb, glb.json['nodes'][like]['skin']))}
+    there = bones(other, node['skin'])
+    parts = []
+    for part in other.json['meshes'][node['mesh']]['primitives']:
+        columns = attributes_of(other, part)
+        values = {key: column[0] for key, column in columns.items()}
+        for key in ('JOINTS_0', 'JOINTS_1'):
+            if key in values:
+                if any(there[joint] not in here for joint in set(values[key])):
+                    return False
+                values[key] = array(values[key].typecode, [here[there[joint]] for joint in values[key]])
+        material = other.json['materials'][part['material']] if 'material' in part else {'name': 'cloth_shell'}
+        index = next((k for k, own in enumerate(glb.json['materials']) if own.get('name') == material.get('name')), None)
+        if index is None:
+            look = {key: value for key, value in material.get('pbrMetallicRoughness', {}).items() if not key.endswith('Texture')}
+            glb.json['materials'].append({'name': material.get('name', 'cloth_shell'), 'doubleSided': bool(material.get('doubleSided')), 'pbrMetallicRoughness': look})
+            index = len(glb.json['materials']) - 1
+        parts.append(store(glb, values, columns, other.read(part['indices'])[0], index))
+    glb.place(name, {'name': name, 'primitives': parts}, like)
+    return bool(parts)
+
+
+def level_part(level, name, full, target):
+    """Writes the piece `name` of one lighter level. level: the path of lod1.glb and so on, full: the prepared file of the whole person.
+    Returns its triangles; 0 when the level leaves it out, because brows, lashes or a tongue are not seen from there. An asset must have something at every level, so it
+    then gets one triangle of a tenth of a millimetre inside of the full piece. None when not even the full person has it."""
+    glb = Glb(level)
+    face_apart(glb)
+    node = next((n for n in glb.json['nodes'] if 'mesh' in n and plain_part(n.get('name', '')) == plain_part(name)), None)
+    if node is not None:
+        count = sum(glb.json['accessors'][p['indices']]['count'] // 3 for p in glb.json['meshes'][node['mesh']]['primitives'] if 'indices' in p)
+        if count and single(glb, node['name'].lower(), target):
+            return count
+    glb = Glb(full)
+    node = next((n for n in glb.json['nodes'] if 'mesh' in n and plain_part(n.get('name', '')) == plain_part(name)), None)
+    if node is None:
+        return None
+    mesh = glb.json['meshes'][node['mesh']]
+    part = mesh['primitives'][0]
+    columns = attributes_of(glb, part)
+    corners = glb.read(part['indices'])[0][:3]
+    kept = {key: array(values.typecode, [v for c in corners for v in values[corners[0] * width:corners[0] * width + width]]) for key, (values, width, _) in columns.items()}
+    for corner, (axis, sign) in enumerate(((0, 1), (1, 1), (2, 1))):
+        kept['POSITION'][corner * 3 + axis] += sign * 0.0001
+    # Without the old numbers, which are most of the file.
+    fresh = {key: glb.read(skin['inverseBindMatrices']) for key, skin in enumerate(glb.json.get('skins', ())) if 'inverseBindMatrices' in skin}
+    glb.json['bufferViews'], glb.json['accessors'], glb.bin = [], [], bytearray()
+    for key, (values, _) in fresh.items():
+        glb.json['skins'][key]['inverseBindMatrices'] = glb.add(values, 'MAT4')
+    glb.json['meshes'] = [dict(name=mesh.get('name', name), primitives=[store(glb, kept, columns, [0, 1, 2], part['material'])])]
+    for key in ('images', 'textures', 'animations'):
+        glb.json.pop(key, None)
+    for material in glb.json['materials']:
+        for owner in (material, material.get('pbrMetallicRoughness', {})):
+            for key in [key for key in owner if key.endswith('Texture')]:
+                del owner[key]
+    for other in glb.json['nodes']:
+        if 'mesh' in other:
+            if other is node:
+                other['mesh'] = 0
+            else:
+                del other['mesh']
+                other.pop('skin', None)
+    single(glb, node['name'].lower(), target)
+    return 0
 
 
 # ---------------------------------------------------------------- townspeople: one mesh, few slots
@@ -465,8 +552,26 @@ def is_hair(name):
     return name.startswith('hair') and not name.startswith('hairlevel') and not any(word in name for word in FACE)
 
 
-def prepare(source, target, face=True):
-    """face: take brows and lashes out of the head. Returns a line for the log and a list of problems."""
+def face_apart(glb):
+    """Takes brows and lashes out of the head as a mesh of their own, facehair. True when there were some."""
+    nodes = glb.json.get('nodes', [])
+    head = next((k for k, node in enumerate(nodes) if 'mesh' in node and node.get('name', '').lower() == 'head'), None)
+    if head is None:
+        return False
+    mesh = glb.json['meshes'][nodes[head]['mesh']]
+    parts = mesh['primitives']
+    fine = [part for part in parts if any(word in glb.material(part) for word in FACE)]
+    if not fine or len(fine) == len(parts):
+        return False
+    mesh['primitives'] = [part for part in parts if part not in fine]
+    extra = {key: value for key, value in mesh.items() if key not in ('name', 'primitives')}
+    glb.place('facehair', dict(extra, name='facehair', primitives=fine), head)
+    return True
+
+
+def prepare(source, target, face=True, levels=()):
+    """face: take brows and lashes out of the head. levels: the artist's own lighter files. Their hairlevel1 and hairlevel2 are taken as they are; only when there are no such files the hair is
+    thinned here. Returns a line for the log and a list of problems."""
     glb = Glb(source)
     meshes, nodes, notes, problems = glb.json.get('meshes', []), glb.json.get('nodes', []), [], []
     # By the name of the node: Blender may number the mesh below it (body.001).
@@ -475,20 +580,14 @@ def prepare(source, target, face=True):
     head = named.get('head')
     skin = None
     if head is not None:
-        mesh = meshes[nodes[head]['mesh']]
-        parts = mesh['primitives']
-        skin = next((part for part in parts if 'skin' in glb.material(part)), None)
-        fine = [part for part in parts if any(word in glb.material(part) for word in FACE)]
-        if face and fine and len(fine) < len(parts):
-            mesh['primitives'] = [part for part in parts if part not in fine]
-            extra = {key: value for key, value in mesh.items() if key not in ('name', 'primitives')}
-            glb.place('facehair', dict(extra, name='facehair', primitives=fine), head)
+        skin = next((part for part in meshes[nodes[head]['mesh']]['primitives'] if 'skin' in glb.material(part)), None)
+        if face and face_apart(glb):
             notes.append('brows and lashes apart')
 
     level_parts = [[] for _ in LEVELS]
     beside = None
     for name, node in named.items():
-        if not is_hair(name):
+        if levels or not is_hair(name):
             continue
         for part in meshes[nodes[node]['mesh']]['primitives']:
             size = glb.json['accessors'][part['indices']]['count'] // 3
@@ -515,6 +614,11 @@ def prepare(source, target, face=True):
     if beside is not None:
         for level, parts in enumerate(level_parts, 1):
             glb.place('hairlevel%d' % level, {'name': 'hairlevel%d' % level, 'primitives': parts}, beside)
+    hair = next((node for name, node in named.items() if is_hair(name)), None)
+    for level, file in enumerate(levels, 1):
+        # Or the lighter file has the hair under its own name: then it is a level of the hair like every other piece.
+        if hair is not None and graft(glb, Glb(file), 'hairlevel%d' % level, hair):
+            notes.append('hairlevel%d of the artist' % level)
     glb.write(target)
     return ', '.join(notes) or 'nothing to prepare', problems
 

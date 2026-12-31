@@ -24,7 +24,7 @@ import {LOC} from '../../data/locations.js';
 import {F,I,B,R,RH,L,shot,withCrew} from './_story_kit.js';
 
 const r1=v=>Math.round(v*10)/10;
-const rel=(id,p,x)=>({loc:id,dx:r1(p.x-LOC[id].x),dz:r1(p.z-LOC[id].z),...x});
+const rel=(id,p,x)=>({loc:id,dx:r1(p.x-LOC[id].x),dz:r1(p.z-LOC[id].z),...(p.ref?{ref:p.ref}:{}),...x}); // ref: so that the point follows the real house
 const front=(id,right=0,out=3,x)=>rel(id,F(id,right,out),{side:'front',...x});
 const inn=(id,right=0,out=0,x)=>rel(id,I(id,right,out),{side:'in',...x});
 const back=(id,right=0,out=4,x)=>rel(id,B(id,right,out),{side:'back',...x});
@@ -822,7 +822,7 @@ const everybody={
      > any
    irene_voss: Do it. When the police cars leave to look for them, come and get me.`,
    {spawn:[who('irene_voss','Dr. Irene Voss','doctor',back('dallas_hospital',3,4))],checkpoint:true,music:'tension'}),
-  st('interact','Telephone your friends from Union Terminal, and ask them to dress up as Bonnie',{at:front('dallas_station',8,4),prompt:'Telephone your friends',hold:0,spawn:[prop('booth','telephone_booth',front('dallas_station',8,4))]}),
+  st('interact','Telephone your friends from Union Terminal, and ask them to dress up as Bonnie',{at:front('dallas_station',5,3),prompt:'Telephone your friends',hold:0,spawn:[prop('booth','telephone_booth',front('dallas_station',5,3))]}),
   cut('Long distance',[
    shot('joplin_saloon',[7,3,14],'joplin_saloon',5,`Ruby Lamar: You want me to dress up as Bonnie Parker, here in Joplin? Sure, honey. I'll make sure the police see me.`,{to:[-2,0,-2]}),
    shot('boise_store',[7,2.5,13],'boise_store',6,`Hattie Yoder: Clyde, I'm fifty-three years old. Nobody will believe I'm Bonnie. But if it helps her, I'll do it. What does she wear?`,{fov:36}),

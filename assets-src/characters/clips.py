@@ -365,6 +365,29 @@ def shrug(t, T):
     u = key(t, (0, 0), (.45, 1), (1.0, 1), (1.8, 0))
     def arms(p, t, b): [p.hand(k, (p.P['upper_arm' + k] + A(.085 * m, -.05, -.53)) * (1 - u) + (p.P['chest'] + A(.27 * m, -.27, .0)) * u, (.5 * m, .6, -1), D=_mixD(p.D['chest'], grip(k, A(.45 * m, -1, .1), A(.9 * m, .3, .15)), u) if u > .02 else None, curl=16) for k, m in S2]
     return _idle(t, T, arms=arms, look=8 * u)
+# ---- the hands of somebody who speaks: they come up on the word that counts and go down again; the game chooses by mood, see faces.json
+def _say(t, T, u, sides, at, point, up, curl, bow=2., look=0., nod=0., pole=.6):
+    """u: 0 hanging, 1 there. sides: how far each hand goes, 0 to 1"""
+    def arms(p, t, b):
+        for k, m in S2:
+            w = u * sides[0 if m > 0 else 1]; sh = p.P['upper_arm' + k]; a = sh + A(.085 * m, -.05, -.53); C = p.D['chest']; c = p.P['chest'] + C @ (A(at) * A(m, 1, 1)); mid = (a + c) / 2 + A(.06 * m, -.07, -.05); q = a * (1 - w) ** 2 + 2 * mid * w * (1 - w) + c * w ** 2
+            f = np.array(curl, 'f8'); p.hand(k, q, (pole * m, .8, -.9), D=_mixD(C, C @ grip(k, A(point) * A(m, 1, 1), A(up) * A(m, 1, 1)), w) if w > .02 else None, curl=tuple(f * w + np.array((18, 22, 12)) * (1 - w)))
+    return _idle(t, T, arms=arms, look=look, bow=bow + nod)
+_up = lambda t, T, rise=.38, fall=.55: key(t, (0, 0), (rise, 1), (T - fall, 1), (T, 0))
+@clip(1.7, False)
+def say_open(t, T): u = _up(t, T); g = key(t, (0, 0), (.38, 0), (.55, 1), (.9, .4), (1.7, 0)); return _say(t, T, u, (0, 1), (.20 + .03 * g, -.31 - .05 * g, -.13 - .04 * g), (.25, -1, .02), (.75, .1, .65), (14, 20, 10), nod=2.5 * g, look=-3 * g)
+@clip(1.9, False)
+def say_left(t, T): u = _up(t, T, .45, .6); g = key(t, (0, 0), (.45, 0), (.66, 1), (1.1, .3), (1.9, 0)); return _say(t, T, u, (1, .12), (.23 + .04 * g, -.28 - .04 * g, -.16 + .02 * g), (.35, -1, .1), (.8, .15, .5), (18, 26, 12), nod=2 * g, look=4 * g)
+@clip(2.0, False)
+def say_both(t, T): u = _up(t, T, .42, .62); g = key(t, (0, 0), (.42, 0), (.6, 1), (.85, .2), (1.05, .8), (2.0, 0)); return _say(t, T, u, (.92, 1), (.19 + .05 * g, -.30 - .05 * g, -.12 - .03 * g), (.2, -1, .05), (.85, .1, .5), (12, 18, 9), nod=3 * g)
+@clip(1.6, False)
+def say_down(t, T): u = _up(t, T, .34, .5); g = key(t, (0, 0), (.34, 0), (.48, 1), (.68, .1), (.84, 1), (1.6, 0)); return _say(t, T, u, (0, 1), (.13, -.36, .02 - .13 * g), (.05, -1, .02), (-1, .1, .12), (10, 14, 8), nod=4 * g)
+@clip(2.4, False)
+def say_near(t, T): # leans in, for what the others need not hear
+    q = key(t, (0, 0), (.6, 1), (1.7, 1), (2.4, 0)); p = Pose((.01, -.03 * q, -.012), rx(3 + 3 * q)); p.trunk(rx(2 + 6 * q), rx(3 + 7 * q), look=rx(2 + 3 * q) @ rz(5 * q)); feet(p); hang(p, '_l', .02 + .03 * q, .01, .14); return hang(p, '_r', .03 + .07 * q, .02, .16 + .12 * q)
+@clip(3.0, False)
+def say_away(t, T): # the shoulders and then the head turn aside, and come back later
+    q, h = key(t, (0, 0), (.8, 1), (2.1, 1), (3.0, 0)), key(t, (0, 0), (.55, 1), (2.0, 1), (2.7, 0)); p = Pose((.02, .004, -.014), rz(4 * q)); p.trunk(rx(2 + 2 * q) @ rz(9 * q), rx(3 + 3 * q) @ rz(12 * q), look=rx(2 + 11 * h) @ rz(48 * h)); feet(p); [hang(p, k, -.02 * q * m, .01, .12 + .06 * q) for k, m in S2]; return p
 @clip(2.4)
 def laugh(t, T): q = abs(math.sin(2 * math.pi * 3 * t / T)); p = Pose((0, .01, -.03 - .008 * q), rx(-3)); p.trunk(rx(-3 + 3 * q), rx(-4 + 5 * q), look=rx(-13 + 7 * q) @ rz(5 * breathe(t, T))); feet(p); hang(p, '_l', .02, .03, .2); return p.hand('_r', p.P['spine'] + A(-.03, -.17, .05), (-1, .6, -.2), D=grip('_r', A(1, -.25, -.05), A(0, .2, 1)), curl=18)
 @clip(1.0)

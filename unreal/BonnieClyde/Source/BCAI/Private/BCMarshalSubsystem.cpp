@@ -164,6 +164,31 @@ void UBCMarshalSubsystem::Walk()
 	Person->SetCommandSoft();
 }
 
+void UBCMarshalSubsystem::Warn()
+{
+	IBCAIPerson* Person = Cast<IBCAIPerson>(Marshal.Get());
+	IBCAIService* Eyes = IBCAIService::Get(this);
+	if (!Person || !Eyes || !Person->IsAliveAndUp() || Person->GetEnemyActor() || !GetWorld()->GetGameState())
+	{
+		return;
+	}
+	for (const APlayerState* Player : GetWorld()->GetGameState()->PlayerArray)
+	{
+		const APawn* Body = Player ? Player->GetPawn() : nullptr;
+		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(Body);
+		const IBCAITarget* Seen = Cast<IBCAITarget>(Body);
+		if (!Arms || Arms->IsHolstered() || !Seen || !Seen->IsGunOut() || Seen->IsDowned() || FVector::DistSquared(Body->GetActorLocation(), Marshal->GetActorLocation()) > FMath::Square(1500.0) || !Eyes->CanSee(Marshal.Get(), Body, 1500.f))
+		{
+			continue;
+		}
+		// The law module decides what follows. He keeps the friendly greeting for later.
+		Person->Say(TEXT("Put that gun away!"));
+		WarnedFor = 7.f;
+		SaidFor = FMath::Max(SaidFor, 30.f);
+		return;
+	}
+}
+
 void UBCMarshalSubsystem::Greet()
 {
 	IBCAIPerson* Person = Cast<IBCAIPerson>(Marshal.Get());
@@ -218,6 +243,15 @@ void UBCMarshalSubsystem::Tick(float DeltaTime)
 	}
 	Stay -= DeltaTime;
 	SaidFor -= DeltaTime;
+	WarnedFor -= DeltaTime;
+	if ((LookIn -= DeltaTime) <= 0.f)
+	{
+		LookIn = 0.1f;
+		if (WarnedFor <= 0.f)
+		{
+			Warn();
+		}
+	}
 	if ((Wait -= DeltaTime) > 0.f)
 	{
 		return;

@@ -98,6 +98,12 @@ void UBCUISubsystem::SayNow()
 	}
 	if (Hud.bObjective)
 	{
+		if (bChoice && Choice.bStopsTheGame && ChoicePutAway == Choice.Id)
+		{
+			// The job waits for an answer, and the page of the question has been closed.
+			Hud.Way = FString::Printf(TEXT("Press [%s] and choose Answer the question."), *GetKeyLabel(BCInput::Menu));
+			return;
+		}
 		Hud.Way = Goal ? FString(TEXT("It is ")) + WayTo(Here, Hud.ViewYaw, Goal->Position) : FString();
 		return;
 	}

@@ -1902,6 +1902,17 @@ void UBCEconomySubsystem::AddOptions(const FBCInteractTarget& Target, const APaw
 	}
 }
 
+namespace
+{
+	/** Nobody sells to somebody with a gun in the hand. Aimed at them, it is a robbery. */
+	bool HoldsGun(const APawn* By)
+	{
+		const IBCCombatantInterface* Arms = IBCCombatantInterface::Get(By);
+		const FName Weapon = Arms && !Arms->IsHolstered() ? Arms->GetEquipped() : NAME_None;
+		return !Weapon.IsNone() && BCWeapons::HasRounds(Weapon);
+	}
+}
+
 void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Place, const APawn* By, TArray<FBCInteractOption>& Out) const
 {
 	const UBCEconomyStateComponent* State = GetState();
@@ -1912,6 +1923,7 @@ void UBCEconomySubsystem::AddMarkOptions(const FBCMark& Mark, const FBCPlace& Pl
 	{
 		FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8);
 		Shop.Range = 200.f;
+		Shop.Refusal = HoldsGun(By) ? FText::FromString(TEXT("Put your gun away first")) : FText::GetEmpty();
 	}
 	if (IsHideout(Place.Id))
 	{
@@ -2087,7 +2099,9 @@ void UBCEconomySubsystem::AddActorOptions(AActor* Actor, const APawn* By, TArray
 		const FBCTrade* Trade = Place && !State->FindRobbery(Place->Id) && IsPlaceOpen(*Place) ? BCEconomyTables::FindTrade(this, *Place) : nullptr;
 		if (Trade)
 		{
-			Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8).Range = 260.f;
+			FBCInteractOption& Shop = Add(Out, TEXT("eco_shop"), Trade->bFence ? TEXT("Talk business") : TEXT("See what they have"), 0.f, -8);
+			Shop.Range = 260.f;
+			Shop.Refusal = HoldsGun(By) ? FText::FromString(TEXT("Put your gun away first")) : FText::GetEmpty();
 		}
 		const IBCLifeInterface* Life = IBCLifeInterface::Get(this);
 		if (Life && Life->IsResident(Person->GetPersonId()) && Person->GetBehavior() != EBCAIBehavior::Combat && Person->GetBehavior() != EBCAIBehavior::Flee)

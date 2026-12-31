@@ -28,15 +28,16 @@ FIXED = {
     'groceries': ['good_sack_flour'],
     'typewriter': ['typewriter'],
 }
+# What has no model of its own is carried in a sack, a pail or a case: never a bare box. Paper stays a plain sheet.
 # items.json "shape": models, and centimetres (length, width, height) for the plain box and for models of another size
 SHAPES = {
     'tin': (['good_can_soup', 'good_can_peas'], (9, 9, 11)), 'jar': (['good_jar_mason', 'good_jar_candy'], (10, 10, 17)), 'bottle': (['good_bottle_soda', 'good_bottle_tonic'], (8, 8, 24)),
-    'cup': (['good_can_milk'], (8, 8, 9)), 'plate': ([], (24, 24, 5)), 'box': (['good_box_crackers', 'good_box_oats'], (18, 7, 24)), 'small_box': (['good_box_cigs', 'good_box_match'], (8, 5, 3)),
+    'cup': (['good_can_milk'], (8, 8, 9)), 'plate': (['good_lunch_pail'], (24, 24, 5)), 'box': (['good_box_crackers', 'good_box_oats'], (18, 7, 24)), 'small_box': (['good_box_cigs', 'good_box_match'], (8, 5, 3)),
     'sack': (['good_sack_flour', 'good_sack_feed'], (34, 24, 42)), 'crate': (['crate'], (50, 38, 36)), 'parcel': (['good_box_soap'], (28, 20, 14)), 'paper': ([], (22, 15, 1)), 'envelope': ([], (17, 11, 1)),
-    'book': ([], (20, 14, 4)), 'roll': ([], (30, 8, 8)), 'coil': ([], (34, 34, 10)), 'tool': ([], (28, 7, 5)), 'long_tool': ([], (95, 12, 8)), 'cloth': ([], (34, 26, 8)), 'hat': ([], (32, 28, 14)),
-    'shoes': ([], (30, 22, 12)), 'case': (['good_lunch_pail'], (42, 18, 30)), 'trinket': ([], (6, 5, 3)), 'coin': (['good_coins_rolls'], (12, 8, 4)), 'bills': (['good_money_stack'], (17, 9, 4)),
-    'gun': (['revolver'], None), 'long_gun': (['shotgun'], None), 'ammo_box': (['good_box_shells'], (12, 8, 6)), 'can': (['good_bottle_oil'], (24, 16, 34)), 'drum': (['barrel'], None), 'basket': ([], (38, 28, 22)),
-    'bunch': ([], (30, 14, 12)), 'animal': ([], (40, 18, 22)), 'instrument': ([], (70, 24, 12)), 'radio': (['radio_cathedral'], None), 'frame': ([], (40, 4, 50)), 'machine': (['typewriter'], None), 'blade': (['knife'], (26, 5, 3)),
+    'book': ([], (20, 14, 4)), 'roll': (['good_sack_flour'], (30, 8, 8)), 'coil': (['good_sack_flour'], (34, 34, 10)), 'tool': (['good_lunch_pail'], (28, 7, 5)), 'long_tool': (['suitcase'], (95, 12, 8)), 'cloth': (['good_sack_flour'], (34, 26, 8)), 'hat': (['good_sack_flour'], (32, 28, 14)),
+    'shoes': (['good_sack_flour'], (30, 22, 12)), 'case': (['good_lunch_pail'], (42, 18, 30)), 'trinket': (['good_box_match'], (6, 5, 3)), 'coin': (['good_coins_rolls'], (12, 8, 4)), 'bills': (['good_money_stack'], (17, 9, 4)),
+    'gun': (['revolver'], None), 'long_gun': (['shotgun'], None), 'ammo_box': (['good_box_shells'], (12, 8, 6)), 'can': (['good_bottle_oil'], (24, 16, 34)), 'drum': (['barrel'], None), 'basket': (['good_sack_flour'], (38, 28, 22)),
+    'bunch': (['good_sack_flour'], (30, 14, 12)), 'animal': (['good_sack_flour'], (40, 18, 22)), 'instrument': (['suitcase'], (70, 24, 12)), 'radio': (['radio_cathedral'], None), 'frame': (['picture_plains'], (40, 4, 50)), 'machine': (['typewriter'], None), 'blade': (['knife'], (26, 5, 3)),
 }
 PAPER_SHAPES = {'paper', 'envelope', 'book', 'roll', 'parcel', 'small_box', 'box', 'bills'}
 

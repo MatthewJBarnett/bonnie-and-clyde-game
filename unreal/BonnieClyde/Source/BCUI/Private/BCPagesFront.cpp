@@ -1,5 +1,6 @@
 // Title, hosting, joining and choosing a character.
 
+#include "BCComplete.h"
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCTestMap.h"
@@ -85,7 +86,17 @@ namespace
 			const TWeakObjectPtr<UBCUISubsystem> Weak = System;
 			// Asked once, before anything else: the keys, the help for the aim and all hints follow the answer. Not when a gamepad is in the hands, or when a machine plays.
 			static const FName Asked(TEXT("how_you_play"));
-			if (!UBCUISettings::Get()->WasHintSeen(Asked) && !System->IsGamepad() && !FApp::IsUnattended())
+			const FString& Lacking = BCComplete::Missing();
+			if (!Lacking.IsEmpty() && !FApp::IsUnattended())
+			{
+				// Half a game looks like a broken one, so nobody gets into it.
+				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("THIS COPY IS NOT COMPLETE"), EFace::Head, 25.f, Red) ];
+				List->AddSlot().Padding(8.f, 0.f, 12.f, 8.f)[ Words(TEXT("Missing: ") + Lacking + TEXT("."), EFace::Bold, 16.f, Ink, ETextJustify::Left, true) ];
+				List->AddSlot().Padding(8.f, 0.f, 12.f, 12.f)[ Words(TEXT("Quit the game, then double-click Update and Play in the folder of the game. It makes what is missing and starts the game again."), EFace::Text, 14.f, Ink, ETextJustify::Left, true) ];
+				Line(TEXT("quit"), TEXT("Quit the game"), FString(), [Weak]() { UKismetSystemLibrary::QuitGame(Weak->GetPlayWorld(), Weak->GetController(), EQuitPreference::Quit, false); });
+				SetFirst(TEXT("quit"));
+			}
+			else if (!UBCUISettings::Get()->WasHintSeen(Asked) && !System->IsGamepad() && !FApp::IsUnattended())
 			{
 				const auto Choose = [this, Weak](float Value)
 				{

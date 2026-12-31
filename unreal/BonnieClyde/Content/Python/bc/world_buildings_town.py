@@ -224,6 +224,39 @@ def walk(pts, step, start):
         at += n
 
 
+KERB_TOP = 0.16  # height of a pavement over the middle of its street, as in BCLaneGraph.cpp
+SETTLED = {'grapevine'}  # towns whose things have been put on the ground one by one; the others follow when Grapevine has been played
+
+
+def on_the_ground(props, wires, streets):
+    """What was put at the height of its house or street, and not of what lies under it: up onto the pavement, plants and poles down to the soil. Porches keep what stands on them."""
+    ground, moved = compile_.Ground(), {}
+    lines = [(a, b, e['half'], e['walk']) for e in streets if e['town'] in SETTLED and e['walk'] > 0.6 for a, b in zip(e['pts'], e['pts'][1:])]
+    for p in props:
+        if p['town'] not in SETTLED or p['n'] in FLAT or p['n'] in MARKS or p.get('pitch'):
+            continue
+        x, y, best = p['x'], p['y'], None
+        for a, b, half, wide in lines:
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = min(max(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1.0), 0.0), 1.0)
+            d = math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) - half
+            if best is None or d < best[0]:
+                best = (d, wide, a[2] + (b[2] - a[2]) * t)
+        soil = ground.at(x, y)
+        if soil is None:
+            return
+        top = max(best[2] + KERB_TOP, soil) if best and 0 <= best[0] <= best[1] else soil
+        rooted = p['n'] in ('telegraph_pole', 'street_lamp') or p['n'] in WEEDS or p['n'] in FLOWERS or any(p['n'] in names for names in WEEDS_OF.values())
+        if 0.03 < top - p['z'] < 0.8 or rooted and 0.03 < p['z'] - top < 0.8:
+            if p['n'] == 'telegraph_pole':
+                moved[round(x, 3), round(y, 3)] = top - p['z']
+            p['z'] = top
+    # The wires go up and down with their poles.
+    for w in wires:
+        w['z'] += moved.get((round(w['x'], 3), round(w['y'], 3)), 0.0)
+        w['z1'] += moved.get((round(w['x1'], 3), round(w['y1'], 3)), 0.0)
+
+
 def one_side(streets):
     """{edge id: 1 or -1}: a street has its poles on one side from end to end, though it is cut into an edge at every crossing."""
     axis, out = {}, {}
@@ -466,4 +499,5 @@ def dress(data):
     # Street furniture that is there already goes first.
     there = [(q['x'], q['y']) for q in props if q['town'] in DRESSED]
     props += [p for p in lived_in(data, by_door) if not any(math.hypot(p['x'] - x, p['y'] - y) < 0.75 for x, y in there)]
+    on_the_ground(props, wires, streets)
     return props, wires

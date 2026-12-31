@@ -906,6 +906,11 @@ void UBCCombatComponent::Holster(bool bOn)
 		return;
 	}
 	SetInputBit(BCStateBit::Holstered, bOn);
+	if (!FBCWeapons::Get(EquippedIndex()).IsMelee() && Condition != EBCCondition::Dead)
+	{
+		// Drawing and putting away is seen in the arm and heard, at once and by everybody.
+		SetAction(EBCCombatAction::Equip, 0.35f, bOn ? 1 : 0, true);
+	}
 	if (!IsServer())
 	{
 		ServerSetHolstered(bOn);
@@ -1177,10 +1182,24 @@ void UBCCombatComponent::ServerSetBlind_Implementation(bool bOn)
 
 void UBCCombatComponent::RequestReload()
 {
-	if (IsLocal() && CanAct() && !Reload.bActive)
+	if (!IsLocal() || !CanAct() || Reload.bActive)
 	{
-		UBCAbilitySystemComponent::StartAbility(GetAbilities(), UBCAbility_Reload::StaticClass());
+		return;
 	}
+	const FBCWeaponDef Weapon = Tuned(EquippedIndex());
+	if (GetOwningPlayer() && Weapon.IsGun() && (GetClip() >= Weapon.Clip || GetReserve() <= 0) && !HasEndlessAmmo())
+	{
+		// A key that can do nothing says why. The empty gun has its own words beside the number.
+		ActionEvent.Broadcast(EBCCombatAction::DryFire, Weapon.Id, 0.2f, 0);
+		UBCCombatWorldComponent::Raise(GetWorld(), BCTags::Event_CombatFX_Action, GetOwner(), nullptr, GetOwner()->GetActorLocation(), Weapon.Id, static_cast<float>(EBCCombatAction::DryFire));
+		if (UBCUIServiceBase* UI = GetClip() > 0 ? UBCUIServiceBase::Get(GetOwningPlayer()) : nullptr)
+		{
+			UI->ShowToast(GetClip() >= Weapon.Clip ? TEXT("The gun is loaded.") : TEXT("You have no more ammunition for this gun."), EBCUITone::Plain, NAME_None, TEXT("reload"));
+		}
+		return;
+	}
+	Holster(false);
+	UBCAbilitySystemComponent::StartAbility(GetAbilities(), UBCAbility_Reload::StaticClass());
 }
 
 void UBCCombatComponent::RequestMelee(bool bHeavy)

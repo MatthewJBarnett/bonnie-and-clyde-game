@@ -1079,6 +1079,7 @@ void UBCUISubsystem::PollPages()
 		MissionShownPhase = Phase;
 		ClosePage(EBCUIPage::Briefing);
 		ClosePage(EBCUIPage::Result);
+		StopAsked = NAME_None;
 		OpenPage(Phase == 1 ? EBCUIPage::Briefing : EBCUIPage::Result);
 	}
 }
@@ -1367,6 +1368,16 @@ void UBCUISubsystem::PageClosed(EBCUIPage Page)
 	case EBCUIPage::Result:
 		if (Mission.bFailed)
 		{
+			// Twice, because it throws the job away. The first press marks the button and says so on it.
+			if (Mission.bCanAnswer && IsStopAsked())
+			{
+				StopAsked = NAME_None;
+				RunAction(TEXT("mission.quit"), Mission.Id);
+			}
+			else if (Mission.bCanAnswer)
+			{
+				StopAsked = Mission.Id;
+			}
 			return;
 		}
 		RunAction(TEXT("mission.continue"), Mission.Id);
@@ -1421,7 +1432,7 @@ void UBCUISubsystem::WatchBlocks(float DeltaTime)
 		}
 	}
 	// The longest that anybody wants is 14 seconds, between two places of a story.
-	BlackFor = FadeTarget > 0.5f && Curtain <= 0.f ? BlackFor + FMath::Min(DeltaTime, 0.1f) : 0.f;
+	BlackFor = FadeTarget > 0.5f && Curtain <= 0.f && !bPreparing ? BlackFor + FMath::Min(DeltaTime, 0.1f) : 0.f;
 	if (BlackFor > 18.f)
 	{
 		UE_LOG(LogBC, Warning, TEXT("Stuck: the screen was black for 18 s and nobody ended it. Let go."));
@@ -1446,7 +1457,10 @@ void UBCUISubsystem::UpdatePause()
 {
 	// Never in a shared world. Somebody who is on the way in ends the pause at once.
 	UWorld* World = GetPlayWorld();
-	const bool bWant = bTitleDone && !Pages.IsEmpty() && GetPage() != EBCUIPage::Choice && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f && IsAlone();
+	// An answer is counted by the world, so the world must move again as soon as it is given: "Try again" would otherwise wait for ever.
+	const EBCUIPage Top = GetPage();
+	const bool bMoves = Top == EBCUIPage::Choice ? !bChoice || !Choice.bStopsTheGame : Top == EBCUIPage::Result && Mission.bFailed && !Mission.bCanAnswer;
+	const bool bWant = bTitleDone && !Pages.IsEmpty() && !bMoves && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f && IsAlone();
 	if (bWant != bPausedByUs)
 	{
 		bPausedByUs = bWant;
@@ -1911,6 +1925,7 @@ void UBCUISubsystem::Gather(float DeltaTime)
 		{
 			Hud.Stamina = Body->GetStaminaFraction();
 			Hud.Breath = Body->GetBreathFraction();
+			Hud.Arriving = Body->IsHeldForGround() ? Hud.Arriving + DeltaTime : 0.f;
 			Hud.BleedOut = Body->GetBleedOutFraction();
 			Hud.Revive = Body->GetReviveFraction();
 			AActor* Seat = Body->GetSeat().Vehicle;

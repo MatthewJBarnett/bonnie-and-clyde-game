@@ -336,6 +336,10 @@ void UBCPerceptionSubsystem::OnGameEvent(const FBCEvent& Event)
 			ReportStimulus(Stimulus);
 		}
 	}
+	else if (Tag == TEXT("BC.Event.Combat.Drawn"))
+	{
+		UpdateThreats(Event.Instigator);
+	}
 	else if (Tag == TEXT("BC.Event.Combat.Explosion"))
 	{
 		Stimulus.Type = EBCAIStimulus::Explosion;
@@ -554,14 +558,15 @@ void UBCPerceptionSubsystem::HoldCrowd(ABCNPCCharacter* Keeper, float Radius)
 
 // ---- guns and faces
 
-void UBCPerceptionSubsystem::UpdateThreats()
+void UBCPerceptionSubsystem::UpdateThreats(const AActor* Drawn)
 {
 	TArray<FBCAIPlayer> Players;
 	UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>();
 	People->GetPlayers(Players);
 	for (const FBCAIPlayer& Player : Players)
 	{
-		if (!Player.bGunOut || Player.bDown)
+		// In the moment of drawing the stance of the body is not there yet, so the event counts and not the pose.
+		if (Drawn ? Drawn != Player.Character : !Player.bGunOut || Player.bDown)
 		{
 			continue;
 		}
@@ -582,8 +587,14 @@ void UBCPerceptionSubsystem::UpdateThreats()
 					Brain->OnThreatened(Player.Character);
 				}
 			}
-			else if (Person->GetFaction() == EBCAIFaction::Civilian && Brain->IsCalm() && FMath::FRand() < 0.35f && CanSee(Person, Player.Character, 1100.f, 0.1f))
+			else if (Person->GetFaction() == EBCAIFaction::Civilian && Brain->IsCalm() && (Drawn || FMath::FRand() < 0.6f) && CanSee(Person, Player.Character, 1100.f, 0.1f))
 			{
+				if (Person->GetAIRole() == EBCAIRole::Clerk && FVector::Dist(Person->GetActorLocation(), Player.Position) < 800.0)
+				{
+					// Behind a counter nobody runs: the hands go up.
+					Brain->OnThreatened(Player.Character);
+					continue;
+				}
 				// A gun in the hand empties the pavement even before it is raised.
 				FBCAIStimulus Gun;
 				Gun.Type = EBCAIStimulus::WeaponDrawn;
@@ -592,7 +603,7 @@ void UBCPerceptionSubsystem::UpdateThreats()
 				Gun.Severity = Brain->GetSympathy() > 0.62f && !Player.bAiming ? 0.2f : 0.9f;
 				Gun.Source = Player.Character;
 				Gun.Crime = TEXT("armed_man");
-				Brain->Say(TEXT("scared_gun"), 0.4f);
+				Brain->Say(TEXT("scared_gun"), Drawn ? 1.f : 0.4f);
 				Brain->OnStimulus(Gun, static_cast<float>(FVector::Dist(Person->GetActorLocation(), Player.Position)), true);
 			}
 		}

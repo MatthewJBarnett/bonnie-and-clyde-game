@@ -293,6 +293,8 @@ struct BCCORE_API FBCUIChoice
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bAdvice = false;
 	/** No question but a list of things one may do: it never opens by itself, and its last line closes it. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bOnlyAsked = false;
+	/** Nobody has answered yet, and for somebody who plays alone the world may stand still until then. False as soon as the answer is in: it needs a moving world to be counted. */
+	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bStopsTheGame = false;
 	/** False: somebody else decides; the player only watches. */
 	UPROPERTY(BlueprintReadWrite, Category = "UI") bool bCanAnswer = true;
 	UPROPERTY(BlueprintReadWrite, Category = "UI") int32 Revision = 0;

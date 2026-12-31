@@ -379,6 +379,10 @@ void SBCInstruments::PaintBody(FBCPainter& P, const FVector2f& Size) const
 	{
 		P.Text(TEXT("You passed out. A doctor nearby will treat you."), C, Font(EFace::Bold, 19.f), Cream, 0.5f, true);
 	}
+	else if (Hud.Arriving > 0.5f && Hud.Custody != EBCCustody::Jailed && Owner->GetPage() == EBCUIPage::None)
+	{
+		P.Text(TEXT("One moment. The place you are going to is still loading."), C, Font(EFace::Bold, 17.f), Cream, 0.5f, true);
+	}
 	else if (Owner->GetPage() == EBCUIPage::Choice)
 	{
 		// The question on the screen says where they are and what they can do.

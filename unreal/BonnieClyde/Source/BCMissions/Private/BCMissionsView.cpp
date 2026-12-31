@@ -823,6 +823,7 @@ bool UBCMissionsComponent::GetUIChoice(const APlayerController* Player, FBCUICho
 	}
 	// A vote may be changed until everybody has decided.
 	Out.bCanAnswer = true;
+	Out.bStopsTheGame = Mine == INDEX_NONE;
 	Out.Speaker = Mine != INDEX_NONE ? FString::Printf(TEXT("You chose %d"), Mine + 1) : FString();
 	if (const APlayerState* Decider = Ballot.Decider)
 	{

@@ -943,17 +943,18 @@ bool UBCTrafficSubsystem::WantsReal(const FBCAIPlayer& Player, const FVector& Po
 	{
 		return false;
 	}
-	if (!Player.Vehicle && Distance < 950.0)
+	// A picture has no body: nobody may come near enough to touch one, on foot or at the wheel.
+	if (Distance < (RealNear < 30 ? 6000.0 : 2500.0))
 	{
 		return true;
 	}
 	if (Player.Vehicle)
 	{
-		// Closest approach within a second and a half.
+		// Closest approach within two and a half seconds: on the open road two cars come at each other with 50 m/s.
 		const FVector Relative = Player.Velocity - Direction * CarSpeed;
 		const double SpeedSquared = FMath::Max(Relative.SizeSquared2D(), 1.0);
-		const double When = FMath::Clamp(FVector::DotProduct(FVector(To.X, To.Y, 0.0), Relative) / SpeedSquared, 0.0, 1.5);
-		if (Distance < 650.0 || (To - Relative * When).Size2D() < 430.0)
+		const double When = FMath::Clamp(FVector::DotProduct(FVector(To.X, To.Y, 0.0), Relative) / SpeedSquared, 0.0, 2.5);
+		if ((To - Relative * When).Size2D() < 430.0)
 		{
 			return true;
 		}
@@ -971,7 +972,19 @@ void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 {
 	// A real car has forty parts and more. Ten a second are enough.
 	int32 Budget = 1;
-	for (int32 Index = Cars.Num() - 1; Index >= 0 && Budget > 0; --Index)
+	RealNear = 0;
+	for (const FDriver& Driver : Drivers)
+	{
+		RealNear += Driver.bAmbient ? 1 : 0;
+	}
+	for (const auto& Parked : RealParked)
+	{
+		RealNear += Parked.Value.IsValid() ? 1 : 0;
+	}
+	// The one that will be reached first goes first.
+	int32 Soonest = INDEX_NONE;
+	double Best = TNumericLimits<double>::Max();
+	for (int32 Index = Cars.Num() - 1; Index >= 0; --Index)
 	{
 		FTransform Pose;
 		PoseOnLane(Cars[Index].Lane, Cars[Index].NextLane, Cars[Index].Distance, Cars[Index].Lateral, Cars[Index].HalfLength, Pose);
@@ -979,11 +992,19 @@ void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 		{
 			if (WantsReal(Player, Pose.GetLocation(), Pose.GetUnitAxis(EAxis::X), Cars[Index].Speed))
 			{
-				PromoteCar(Index);
-				--Budget;
-				break;
+				const double Away = FVector::Dist2D(Pose.GetLocation(), Player.Position);
+				const double Closing = FMath::Max(100.0, (Player.Velocity - Pose.GetUnitAxis(EAxis::X) * Cars[Index].Speed).Size2D());
+				if (Away / Closing < Best)
+				{
+					Best = Away / Closing;
+					Soonest = Index;
+				}
 			}
 		}
+	}
+	if (Soonest != INDEX_NONE && PromoteCar(Soonest))
+	{
+		--Budget;
 	}
 	const UBCAIWorldComponent* Shared = UBCAIWorldComponent::Get(this);
 	const TArray<FBCParkingSpot>& Parking = GetGraph()->GetParking();
@@ -1007,18 +1028,22 @@ void UBCTrafficSubsystem::MakeReal(const TArray<FBCAIPlayer>& Players)
 		{
 			return;
 		}
+		int32 Nearest = INDEX_NONE;
+		double Least = FMath::Square(12000.0);
 		for (const int32 Spot : WatchedParking)
 		{
-			if (Budget <= 0)
-			{
-				break;
-			}
 			const FVector Position = Parking[Spot].Transform.GetLocation();
-			if (FVector::DistSquared2D(Position, Player.Position) < FMath::Square(9000.0) && !Shared->IsParkingTaken(Spot) && WantsReal(Player, Position, Parking[Spot].Transform.GetUnitAxis(EAxis::X), 0.f))
+			const double Square = FVector::DistSquared2D(Position, Player.Position);
+			if (Square < Least && !Shared->IsParkingTaken(Spot) && WantsReal(Player, Position, Parking[Spot].Transform.GetUnitAxis(EAxis::X), 0.f))
 			{
-				PromoteParked(Spot);
-				--Budget;
+				Least = Square;
+				Nearest = Spot;
 			}
+		}
+		if (Nearest != INDEX_NONE)
+		{
+			PromoteParked(Nearest);
+			--Budget;
 		}
 	}
 }
@@ -1226,7 +1251,7 @@ void UBCTrafficSubsystem::ReturnParked(const TArray<FBCAIPlayer>& Players)
 		{
 			Nearest = FMath::Min(Nearest, FVector::Dist2D(Player.Position, Place));
 		}
-		if (Nearest < 6000.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
+		if (Nearest < 7500.0 || (!Vehicle && Nearest < 12000.0) || (Vehicle && IsCarSeen(GetWorld(), Place, Vehicle)))
 		{
 			continue;
 		}

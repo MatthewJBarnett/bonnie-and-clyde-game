@@ -1063,7 +1063,8 @@ void ABCVehicle::TickPeople(float DeltaSeconds)
 		// Along the flank it only brushes them. Whoever is before the bumper or already within its outline is hit, however they came there.
 		const bool bFlank = Across > Half - 6.0 && (bBackwards ? Was.X > Spec.Chassis.Min.X + 30.0 : Was.X < Spec.Chassis.Max.X - 30.0);
 		const float Meters = static_cast<float>(Relative.Size()) / 100.f * (Across > Half ? 0.6f : 1.f);
-		if (Meters < 2.6f || bFlank)
+		// Whoever runs against a car that hardly rolls is not run over.
+		if (Meters < 2.6f || Speed < 200.f || bFlank)
 		{
 			if (Townsman)
 			{

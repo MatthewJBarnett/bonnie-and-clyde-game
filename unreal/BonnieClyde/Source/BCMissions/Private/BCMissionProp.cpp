@@ -121,9 +121,11 @@ void ABCMissionProp::LoadLook()
 	if (Simple.IsNull())
 	{
 		static const TCHAR* const Areas[] = { TEXT("props"), TEXT("items"), TEXT("weapons"), TEXT("furniture"), TEXT("nature"), TEXT("rail") };
+		// The data and the workshop call it by different names.
+		const FString Named = Model == TEXT("telephone_pole") ? FString(TEXT("telegraph_pole")) : Model.ToString().ToLower();
 		for (const TCHAR* Area : Areas)
 		{
-			const FSoftObjectPath Path = UBCModelAsset::MakePath(Area, Model.ToString().ToLower());
+			const FSoftObjectPath Path = UBCModelAsset::MakePath(Area, Named);
 			if (FPackageName::DoesPackageExist(Path.GetLongPackageName()))
 			{
 				const TSoftObjectPtr<UBCModelAsset> Asset(Path);
@@ -138,6 +140,14 @@ void ABCMissionProp::LoadLook()
 	}
 	if (Simple.IsNull())
 	{
+		// Without a model: a sack to pick up, a crate to use. A bare cube only when nothing at all has been imported.
+		UE_LOG(LogBC, Error, TEXT("Missions: there is no model of %s, something else is shown"), *Model.ToString());
+		const FSoftObjectPath Other = Kind == EBCMissionPropKind::Pickup ? UBCModelAsset::MakePath(TEXT("furniture"), TEXT("good_sack_flour")) : UBCModelAsset::MakePath(TEXT("props"), TEXT("crate"));
+		if (FPackageName::DoesPackageExist(Other.GetLongPackageName()))
+		{
+			Streamer.RequestAsyncLoad(Other, FStreamableDelegate::CreateUObject(this, &ABCMissionProp::ShowModel, TSoftObjectPtr<UBCModelAsset>(Other)));
+			return;
+		}
 		Simple = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
 		Mesh->SetRelativeScale3D(Kind == EBCMissionPropKind::Pickup ? FVector(0.22, 0.16, 0.08) : FVector(0.6));
 		Mesh->SetRelativeLocation(FVector(0.0, 0.0, Kind == EBCMissionPropKind::Pickup ? 4.0 : 30.0));

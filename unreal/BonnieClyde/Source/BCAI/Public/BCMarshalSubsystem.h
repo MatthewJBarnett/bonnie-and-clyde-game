@@ -41,6 +41,8 @@ private:
 	void Begin();
 	void Walk();
 	void Greet();
+	/** A gun in the hand of a player: he says so at once, whatever else he was going to say. */
+	void Warn();
 	void OnAlarm(const FBCEvent& Event);
 
 	TArray<FStop> Stops;
@@ -53,6 +55,8 @@ private:
 	float Stay = 0.f;
 	float Wait = 5.f;
 	float SaidFor = 0.f;
+	float WarnedFor = 0.f;
+	float LookIn = 0.f;
 	int32 Said = 0;
 	/** Days lived on which he was last killed or taken away; INDEX_NONE for never. */
 	int32 LostOn = INDEX_NONE;

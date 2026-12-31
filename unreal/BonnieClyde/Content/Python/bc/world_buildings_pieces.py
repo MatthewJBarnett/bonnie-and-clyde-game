@@ -168,6 +168,8 @@ class Catalog:
 
 # Names the artists may have given to the things furnish.py and compile.py ask for. The name itself is always tried first.
 ALIAS = {
+    'mirror_wall': ['cabinet_medicine'], 'meat_case': ['counter_display'], 'ticket_window': ['teller_cage'], 'feed_bin': ['crate_large'], 'washing_machine': ['washtub_yard'], 'ironing_table': ['table_fabric'], 'rack_clothes': ['coat_rack'],
+    'shelf_shoes': ['shelf_store'], 'mirror_tall': ['dresser_mirror'], 'dress_form': ['coat_rack'], 'cell_toilet': ['bucket'], 'table_dining': ['table_kitchen'],
     'counter_shop': ['counter_store', 'counter_wood', 'shop_counter', 'counter'], 'counter_glass': ['counter_display', 'showcase', 'display_case', 'counter_showcase', 'glass_counter'],
     'counter_lunch': ['counter_diner', 'lunch_counter'], 'shelf_goods': ['shelf_grocery_[ab]', 'shelf_grocery', 'shelves_stocked.*', 'shelf_stocked.*', 'shelf_cans'],
     'shelf_dry': ['shelf_store', 'shelf_fabric', 'shelf_drygoods', 'shelf_cloth'], 'shelf_tools': ['shelf_store', 'shelf_hardware'], 'shelf_bottles': ['shelf_store', 'shelf_liquor', 'back_bar.*'],
@@ -1540,6 +1542,74 @@ def furniture(o):
 HUNG = re.compile(r'picture|mirror_wall|clock_wall|calendar|map_wall|poster|wanted|telephone_wall|shelf_wall|key_rack|tool_board|tack_wall|cue_rack|newspapers|departures')
 
 
+def joinery(o, name, x, y, z, yaw, size, layer, collision):
+    """Plain things that nobody has modelled, put together from boards and sheet iron, so that they are not one block. False: not one of these."""
+    w, d, h = size[:3]
+    if name in LEAVE_OUT:
+        return True
+    a = math.radians(yaw)
+    if name == 'shelf_wall':
+        # Its back is at the point given.
+        x, y = x + math.cos(a) * d / 2, y + math.sin(a) * d / 2
+    parts = []      # material, from depth, width, height, to depth, width, height; the front is +depth
+
+    def put(mat, x0, y0, z0, x1, y1, z1, tint=None):
+        parts.append((mat, x0, y0, z0, x1, y1, z1, tint))
+    if name in ('side_table', 'table_dining'):
+        t, leg = 0.03, 0.045
+        put('darkwood', -d / 2, -w / 2, h - t, d / 2, w / 2, h)
+        put('darkwood', -d / 2 + 0.03, -w / 2 + 0.03, h - 0.12, d / 2 - 0.03, w / 2 - 0.03, h - t)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                cx, cy = sx * (d / 2 - 0.05), sy * (w / 2 - 0.05)
+                put('darkwood', cx - leg / 2, cy - leg / 2, 0, cx + leg / 2, cy + leg / 2, h - 0.12)
+    elif name == 'shelf_wall':
+        put('darkwood', -d / 2, -w / 2, h - 0.03, d / 2, w / 2, h)
+        for s in (-1, 1):
+            put('darkwood', -d / 2, s * w * 0.35 - 0.015, h - 0.2, d / 2 - 0.05, s * w * 0.35 + 0.015, h - 0.03)
+    elif name == 'bookshelf_low':
+        put('darkwood', -d / 2, -w / 2, 0, -d / 2 + 0.015, w / 2, h)
+        for s in (-1, 1):
+            put('darkwood', -d / 2, s * w / 2 - 0.015, 0, d / 2, s * w / 2 + 0.015, h)
+        colours = ('5a2a22', '2f3b2c', '4a3a24', '26303c', '6b5a3a')
+        for i in range(4):
+            level = 0.04 + i * (h - 0.06) / 3
+            put('darkwood', -d / 2, -w / 2, level - 0.02, d / 2, w / 2, level)
+            u, k = -w / 2 + 0.04, i
+            while i < 3 and u < w / 2 - 0.12:
+                thick = 0.05 + 0.07 * abs(math.sin(k * 2.7 + x))
+                put('curtain', -d / 2 + 0.03, u, level, d / 2 - 0.05, min(u + thick, w / 2 - 0.03), level + 0.18 + 0.07 * abs(math.sin(k * 1.9 + y)), colours[k % 5])
+                u, k = u + thick + 0.006, k + 1
+    elif name == 'deposit_boxes':
+        put('iron', -d / 2, -w / 2, 0, d / 2 - 0.02, w / 2, h)
+        rows, lines = 9, 5
+        for i in range(lines):
+            for j in range(rows):
+                y0, z0 = -w / 2 + 0.03 + i * (w - 0.06) / lines, 0.12 + j * (h - 0.18) / rows
+                put('galv', d / 2 - 0.02, y0 + 0.008, z0 + 0.008, d / 2 - 0.008, y0 + (w - 0.06) / lines - 0.008, z0 + (h - 0.18) / rows - 0.008)
+                put('bronze', d / 2 - 0.008, y0 + (w - 0.06) / lines / 2 - 0.012, z0 + 0.09, d / 2, y0 + (w - 0.06) / lines / 2 + 0.012, z0 + 0.125)
+    elif name == 'stove_pot':
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                put('iron', sx * 0.17 - 0.02, sy * 0.17 - 0.02, 0, sx * 0.17 + 0.02, sy * 0.17 + 0.02, 0.18)
+        # Three belts, the middle one widest, and the pipe up to the ceiling.
+        for half, low, high in ((0.24, 0.16, 0.22), (0.19, 0.22, 0.40), (0.23, 0.40, 0.72), (0.18, 0.72, 0.92), (0.22, 0.92, 0.96)):
+            put('iron', -half, -half * 0.6, low, half, half * 0.6, high)
+            put('iron', -half * 0.6, -half, low, half * 0.6, half, high)
+        put('iron', 0.23, -0.09, 0.44, 0.245, 0.09, 0.66)
+        put('iron', -0.075, -0.075, 0.96, 0.075, 0.075, 2.6)
+    else:
+        return False
+    for mat, x0, y0, z0, x1, y1, z1, tint in parts:
+        lx, ly = (x0 + x1) / 2, (y0 + y1) / 2
+        o.box(mat, x0, y0, z0, x1, y1, z1, c=collision, layer=layer, tint=tint, yaw=yaw, about=(x + lx * math.cos(a) - ly * math.sin(a), y + lx * math.sin(a) + ly * math.cos(a), z + (z0 + z1) / 2))
+    return True
+
+
+# Small things that are nothing but a block without a model: better not there.
+LEAVE_OUT = {'coffee_urn', 'pie_case', 'flag_stand'}
+
+
 def picture_screen(o, x, y, z, yaw, size, layer):
     """The end wall of a picture house: the white sheet in its black border, red curtains drawn aside in folds, and a valance over it all."""
     d, w, top = size[1], size[0], size[2]
@@ -1575,6 +1645,8 @@ def thing(o, name, x, y, z, yaw, size, layer, group=None, small=False, hang=Fals
         fit = min(1.0, (size[0] * 1.12) / max(0.01, s[0]), (size[1] * 1.15) / max(0.01, s[1])) if layer == 'interior' else 1.0
         fit = max(0.8, fit)
         o.rows.append(dict(m='art:' + found, x=x, y=y, z=z, yaw=yaw, pitch=0.0, roll=0.0, s=(fit, fit, fit), c=collision, layer=layer, g=group, shadow=True))
+        return
+    if layer == 'interior' and joinery(o, name, x, y, z, yaw, size, layer, collision):
         return
     w, d, h = size[:3]
     mat = 'glass' if 'glass' in name else 'galv' if METAL.search(name) else 'curtain' if re.search(r'bed|sofa|arm|cot|matt|rug|curtain|laundry|tent', name) else 'darkwood' if layer == 'interior' else 'rawwood'

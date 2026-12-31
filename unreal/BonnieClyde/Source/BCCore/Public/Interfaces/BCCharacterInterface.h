@@ -138,6 +138,8 @@ public:
 	virtual bool IsInCover() const = 0;
 	virtual bool IsSprintingNow() const = 0;
 	virtual bool IsMasked() const = 0;
+	/** Has been put somewhere else, and waits until the ground there has loaded. */
+	virtual bool IsHeldForGround() const { return false; }
 	virtual const FBCSeat& GetSeat() const = 0;
 	virtual EBCHoldStance GetHoldStance() const = 0;
 	/** Where shots start and point: the camera for the local player, the replicated view for everybody else. */

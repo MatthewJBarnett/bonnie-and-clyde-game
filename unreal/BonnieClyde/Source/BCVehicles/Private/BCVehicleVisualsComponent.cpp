@@ -354,6 +354,7 @@ void UBCVehicleVisualsComponent::Ask(FName Car)
 	// Until the model is there the boxes give the car a shape for bullets and hands. Nobody sees them.
 	BuildStandIn();
 	HideStandIn(true);
+	bUnseen = true;
 	Refresh();
 	TWeakObjectPtr<UBCVehicleVisualsComponent> Weak(this);
 	const FName Model = LoadedModel;
@@ -406,6 +407,7 @@ void UBCVehicleVisualsComponent::TakeNow()
 
 void UBCVehicleVisualsComponent::BuildFromArt(const UBCModelAsset& Model)
 {
+	bUnseen = false;
 	ClearParts();
 	Art = &Model;
 	ABCVehicle* Vehicle = GetVehicle();
@@ -1429,7 +1431,13 @@ void UBCVehicleVisualsComponent::TickVisuals(float DeltaSeconds)
 	}
 	const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
 	const float Distance = Service ? Service->GetViewDistance(GetOwner()->GetActorLocation()) : 0.f;
-	if (!Art && Loading.IsValid() && Distance < TakeNowWithin)
+	if (bUnseen && !Art && (!Loading.IsValid() || Loading->HasLoadCompleted() || Loading->WasCanceled()))
+	{
+		// Its model came while nobody was there to take it, or never will. An unseen car that is solid must not last.
+		bUnseen = false;
+		Arrived();
+	}
+	else if (!Art && Loading.IsValid() && Distance < TakeNowWithin)
 	{
 		// Made far away, and here before its model: no car without a body within sixty metres.
 		TakeNow();

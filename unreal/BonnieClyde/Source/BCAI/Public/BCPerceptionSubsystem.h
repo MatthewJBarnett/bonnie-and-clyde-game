@@ -81,7 +81,8 @@ public:
 
 private:
 	void OnGameEvent(const FBCEvent& Event);
-	void UpdateThreats();
+	/** Drawn: this one has just taken a gun in the hand, and everybody who sees it reacts now. */
+	void UpdateThreats(const AActor* Drawn = nullptr);
 	void UpdateRecognition();
 	void UpdateCars();
 	bool IsServer() const;

@@ -159,6 +159,8 @@ private:
 	bool WantsReal(const FBCAIPlayer& Player, const FVector& Position, const FVector& Direction, float CarSpeed) const;
 	/** The real car, or null when it stays a picture. */
 	APawn* PromoteCar(int32 Index);
+	/** Real cars of the traffic and at the kerb, counted ten times a second. */
+	int32 RealNear = 0;
 	void PromoteParked(int32 Spot);
 	void ReturnParked(const TArray<FBCAIPlayer>& Players);
 	void UpdateDrivers(float DeltaTime);

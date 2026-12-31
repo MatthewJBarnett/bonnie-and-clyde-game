@@ -94,7 +94,7 @@ const TArray<FBCSettingDef>& UBCUISettings::Defs()
 		// Its name was hud.calm, and it was on. A new name, so that settings files from before hide nothing.
 		{ TEXT("hud.quiet"), TEXT("Screen"), TEXT("Hide what you don't need"), TEXT("Health and weapon disappear from the screen when nothing is going on."), 0, 1, 1, 0, OffOn },
 		{ TEXT("map.route"), TEXT("Screen"), TEXT("Red line to your destination"), TEXT("The shortest way along the roads, drawn on the map."), 0, 1, 1, 1, OffOn },
-		{ TEXT("game.pause_alone"), TEXT("Screen"), TEXT("Pause when playing alone"), TEXT("The game pauses while you read the map or a menu. It never pauses when friends are in the game."), 0, 1, 1, 1, OffOn },
+		{ TEXT("game.pause_alone"), TEXT("Screen"), TEXT("Pause when playing alone"), TEXT("The game pauses while you read the map, a menu or a question of a job. It never pauses when friends are in the game."), 0, 1, 1, 1, OffOn },
 
 		{ TEXT("subtitles.on"), TEXT("Reading and seeing"), TEXT("Subtitles"), TEXT("Everything people say in the story."), 0, 1, 1, 1, OffOn },
 		{ TEXT("subtitles.ambient"), TEXT("Reading and seeing"), TEXT("Overheard talk"), TEXT("Also what passers-by and policemen say near you."), 0, 1, 1, 1, OffOn },

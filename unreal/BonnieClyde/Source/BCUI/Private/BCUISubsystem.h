@@ -147,6 +147,8 @@ struct FBCHudData
 	float BleedOut = 1.f;
 	float Revive = 0.f;
 	bool bBeingHeld = false;
+	/** Seconds since the person was put somewhere else, while the ground there still loads and the picture is dark. */
+	float Arriving = 0.f;
 	EBCCustody Custody = EBCCustody::Free;
 	/** In jail: seconds, and the fine in cents. */
 	float JailLeft = 0.f;
@@ -343,6 +345,8 @@ public:
 	/** The person has chosen a character, or keeps the one they have. */
 	void CastDone() { bCastOffered = true; }
 	bool IsTitleDone() const { return bTitleDone; }
+	/** The back key was pressed once on the page of a failed job: the next press stops the job. */
+	bool IsStopAsked() const { return Mission.bFailed && StopAsked == Mission.Id; }
 	/** A page went away by itself (back key). */
 	void PageClosed(EBCUIPage Page);
 	/** Photo mode takes the camera; the HUD then stays away. */
@@ -580,6 +584,7 @@ private:
 	float ChoiceAgain = 0.f;
 	/** The question that the player has put away. Closed by anybody else, a question comes back at once. Until its time comes every other question goes first. */
 	FName ChoicePutAway;
+	FName StopAsked;
 	FString LastToast;
 	FName ShopShown;
 

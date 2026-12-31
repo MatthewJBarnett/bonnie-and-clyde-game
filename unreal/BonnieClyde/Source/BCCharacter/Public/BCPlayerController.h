@@ -119,6 +119,8 @@ private:
 	void OnMeleeStart();
 	void OnMeleeStop();
 	void OnThrow();
+	/** A key that can do nothing now says why. */
+	void TellKey(const TCHAR* Text);
 	void OnHolsterStart();
 	void OnHolsterStop();
 	void OnNextWeapon();

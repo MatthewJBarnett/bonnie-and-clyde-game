@@ -1373,6 +1373,12 @@ namespace
 			{
 				RebuildLater();
 			}
+			if (bStopShown != UI()->IsStopAsked())
+			{
+				bStopShown = !bStopShown;
+				RebuildLater();
+				FocusLater(bStopShown ? TEXT("no") : TEXT("yes"));
+			}
 		}
 
 		virtual TSharedRef<SWidget> Build() override
@@ -1459,7 +1465,7 @@ namespace
 				{
 					Answer(TEXT("pass"), TEXT("Skip this part"), Act(TEXT("mission.pass"), TEXT("ui_click")), bOpen);
 				}
-				Answer(TEXT("no"), TEXT("Stop this job"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
+				Answer(TEXT("no"), bStopShown ? TEXT("Press again to stop") : TEXT("Stop this job"), Act(TEXT("mission.quit"), TEXT("ui_back")), Mission.bCanAnswer);
 			}
 			else
 			{
@@ -1474,6 +1480,7 @@ namespace
 
 	private:
 		FBCUIMission Mission;
+		bool bStopShown = false;
 	};
 
 	// ---------------------------------------------------------------- questions

@@ -202,7 +202,7 @@ public:
 	/** Can walk, take cover, vault. The same on the server and for the owner. */
 	bool CanAct() const;
 	bool IsRagdoll() const { return bRagdoll; }
-	bool IsHeldForGround() const { return bHoldForGround; }
+	virtual bool IsHeldForGround() const override { return bHoldForGround; }
 	/** Product of all speed factors, wounds included. */
 	float GetSpeedScale() const;
 	bool HasFreeVault() const { return bFreeVault; }

@@ -11,7 +11,7 @@
 #include "Interfaces/BCAIInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "TimerManager.h"
-#include "UObject/ObjectKey.h"
+#include "UObject/WeakObjectPtrTemplates.h"
 
 namespace BCSightParts
 {
@@ -19,7 +19,7 @@ namespace BCSightParts
 
 	struct FCounts
 	{
-		TObjectKey<UWorld> World;
+		TWeakObjectPtr<const UWorld> World;
 		TMap<FString, int32> Appeared;
 		TMap<FString, int32> Went;
 		int32 Sum = 0;
@@ -29,7 +29,7 @@ namespace BCSightParts
 
 	FCounts& CountsOf(const UWorld* World)
 	{
-		const TObjectKey<UWorld> Key(World);
+		const TWeakObjectPtr<const UWorld> Key(World);
 		if (Counts.World != Key)
 		{
 			Counts = FCounts();
@@ -139,7 +139,7 @@ namespace BCSightParts
 		}
 		const float Seconds = Args.Num() ? FMath::Clamp(FCString::Atof(*Args[0]), 1.f, 7200.f) : 180.f;
 		CountsOf(World) = FCounts();
-		Counts.World = TObjectKey<UWorld>(World);
+		Counts.World = World;
 		FTimerHandle Handle;
 		World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([Weak = TWeakObjectPtr<UWorld>(World), Seconds]()
 		{

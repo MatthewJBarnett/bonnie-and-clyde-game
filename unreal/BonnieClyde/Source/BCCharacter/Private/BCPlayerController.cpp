@@ -14,6 +14,7 @@
 #include "InputActionValue.h"
 #include "InputCoreTypes.h"
 #include "Interfaces/BCLawInterface.h"
+#include "Interfaces/BCMinigamesInterface.h"
 #include "Interfaces/BCUIInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
@@ -263,7 +264,9 @@ void ABCPlayerController::WatchStuck(float DeltaTime)
 	}
 	const IBCCombatantInterface* Combatant = GetCombatant();
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
-	const bool bReason = !HomeCharacter || HomeCharacter->IsHidden() || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Combatant->IsBeingHeld()
+	// Whoever fishes or takes a photograph stands still for as long as they like, with the keys free.
+	const IBCMinigameService* Games = IBCMinigameService::Get(this);
+	const bool bReason = !HomeCharacter || (Games && Games->FindSessionOf(PlayerState)) || HomeCharacter->IsHidden() || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Combatant->IsBeingHeld()
 		|| (Law && Law->GetCustody(PlayerState) == EBCCustody::Held);
 	const FString Body = bReason ? FString() : HomeCharacter->WhatHolds();
 	StuckFor = !bAlive && (InputBlocks.Num() > 0 || !Body.IsEmpty()) ? StuckFor + Passed : 0.f;
@@ -940,6 +943,15 @@ void ABCPlayerController::OnThrow()
 			return;
 		}
 	}
+	TellKey(TEXT("You have nothing to throw."));
+}
+
+void ABCPlayerController::TellKey(const TCHAR* Text)
+{
+	if (UBCUIServiceBase* UI = UBCUIServiceBase::Get(this))
+	{
+		UI->ShowToast(Text, EBCUITone::Plain, NAME_None, TEXT("empty_key"));
+	}
 }
 
 void ABCPlayerController::OnHolsterStart()
@@ -956,6 +968,12 @@ void ABCPlayerController::OnHolsterStop()
 	if (HolsterHeld >= 0.f && Combatant)
 	{
 		bAimHeld = bAimHeld && !bAimToggles;
+		TArray<FBCLoadoutEntry> Loadout;
+		Combatant->GetLoadout(Loadout);
+		if (Loadout.IsEmpty())
+		{
+			TellKey(TEXT("You have no gun."));
+		}
 		Combatant->SetHolstered(!Combatant->IsHolstered());
 	}
 	HolsterHeld = -1.f;
@@ -971,11 +989,12 @@ bool ABCPlayerController::IsScrolling(FName Action) const
 
 void ABCPlayerController::OnNextWeapon()
 {
-	if (bOneHand && IsScrolling(BCInput::NextWeapon))
+	IBCCombatantInterface* Combatant = GetCombatant();
+	if (IsScrolling(BCInput::NextWeapon) && (bOneHand || !Combatant || Combatant->IsHolstered()))
 	{
+		// A wheel or two fingers that slip do not draw a gun in the street. The number keys and Tab do.
 		return;
 	}
-	IBCCombatantInterface* Combatant = GetCombatant();
 	if (Combatant && !IsInputBlocked())
 	{
 		Combatant->CycleWeapon(1);
@@ -984,11 +1003,11 @@ void ABCPlayerController::OnNextWeapon()
 
 void ABCPlayerController::OnPreviousWeapon()
 {
-	if (bOneHand && IsScrolling(BCInput::PreviousWeapon))
+	IBCCombatantInterface* Combatant = GetCombatant();
+	if (IsScrolling(BCInput::PreviousWeapon) && (bOneHand || !Combatant || Combatant->IsHolstered()))
 	{
 		return;
 	}
-	IBCCombatantInterface* Combatant = GetCombatant();
 	if (Combatant && !IsInputBlocked())
 	{
 		Combatant->CycleWeapon(-1);
@@ -1007,6 +1026,10 @@ void ABCPlayerController::PickWeapon(int32 Index)
 	if (Loadout.IsValidIndex(Index))
 	{
 		Combatant->SelectWeapon(Loadout[Index].Weapon);
+	}
+	else
+	{
+		TellKey(Loadout.IsEmpty() ? TEXT("You have no gun.") : Loadout.Num() == 1 ? TEXT("You have only one weapon. It is on [1].") : TEXT("There is no weapon on this key."));
 	}
 }
 

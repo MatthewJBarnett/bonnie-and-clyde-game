@@ -142,6 +142,8 @@ private:
 	FName LoadedModel;
 	/** The model that is shown. Another one than LoadedModel only when that is broken. */
 	FName Drawn;
+	/** Its boxes are hidden, and its model is on the way. */
+	bool bUnseen = false;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Meshes;
 	/** Part in the low byte (255: all parts that never move by themselves), mesh in the high one (255: the painted hole on a plane). */
 	UPROPERTY(Transient) TMap<uint16, TObjectPtr<UInstancedStaticMeshComponent>> HoleMeshes;

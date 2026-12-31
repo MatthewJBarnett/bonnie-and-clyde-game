@@ -592,7 +592,7 @@ bool ABCTrain::IsSomebodyAhead(float Speed) const
 	const FVector Forward = Front.GetUnitAxis(EAxis::X) * (Speed >= 0.f ? 1.0 : -1.0);
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-		const APawn* Pawn = It->IsValid() ? It->Get()->GetPawn() : nullptr;
+		const APawn* Pawn = It->IsValid() ? ToRawPtr(It->Get()->GetPawn()) : nullptr;
 		if (!Pawn || FindCarOf(Pawn) >= 0)
 		{
 			continue;

@@ -244,6 +244,13 @@ bool UBCTeamComponent::FindTongue(const UBCVehicleVisualsComponent& Visuals)
 		return false;
 	}
 	Tongue = Found;
+	// The wagon's own chains hang there only while nobody pulls. Older models have them in the tongue: then there is no such part.
+	// Hidden and not invisible, because the wagon itself makes its parts visible again when somebody comes closer.
+	Chains = Visuals.FindNamedPart(TEXT("chains"));
+	if (UStaticMeshComponent* Own = Chains.Get())
+	{
+		Own->SetHiddenInGame(true, false);
+	}
 	TongueRest = Found->GetRelativeTransform();
 	Hitches[0] = Left.GetLocation();
 	Hitches[1] = Right.GetLocation();
@@ -266,6 +273,11 @@ void UBCTeamComponent::LetGoOfTongue()
 		Bar->SetRelativeTransform(TongueRest);
 	}
 	Tongue.Reset();
+	if (UStaticMeshComponent* Own = Chains.Get())
+	{
+		Own->SetHiddenInGame(false, false);
+	}
+	Chains.Reset();
 	TongueYaw = 0.f;
 	Sideways = 0.f;
 }

@@ -174,7 +174,7 @@ Two animals in front of `wagon`, 31 December. **Not compiled, nothing of it seen
 - Without the models the component switches itself off, and tongue and wagon are as before.
 
 **What is missing**
-- The short trace chains are part of the mesh `tongue` and cannot be hidden: chains and traces both show. Cure in the art: a node of their own in `wagon()` of `assets-src/vehicles/trucks3.py`, and hide it in `UBCTeamComponent::Show`.
+- The short trace chains of older wagon models are part of the mesh `tongue`: there chains and traces both show. A model with a node `chains` of its own (`wagon()` in `assets-src/vehicles/trucks3.py`) loses them while a team is hitched.
 - They are scenery: bullets, people and walls go through them, and the hull of the wagon ends where the tongue begins.
 - `stop` and `graze` are not used; no hooves, snorts or jingling are heard; a fright does not move the wagon.
 - The actor has no tag `Horse`, and `bHorses` of BCAI stays false. `BCBrainComponent` looks for bodies that collide within 1.1 m of a point 60 cm in front of somebody at a hitching rail, and takes the tag of the whole actor: people would stroke the wheels of a wagon, and never find the animals, which do not collide. The rails need horses of their own that stand there.

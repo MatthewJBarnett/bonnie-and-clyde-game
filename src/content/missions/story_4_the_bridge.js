@@ -114,7 +114,9 @@ mission(C,'st_20_burn_salve','Burn Salve','15 June 1933','st_19_wellington',{
    clyde: Yes, Mrs. Parker. But she's very ill, and she's asking for Billie.
    emma: I'm her mother. I'm coming too.
    clyde: The police are watching you, Mrs. Parker. If you leave this house, they'll follow you to Bonnie.
-   emma: Then Billie must go. Billie Jean, get your coat! And you, Clyde, listen to me. The night they arrested you, you washed your cup in my kitchen instead of running away. I haven't forgotten that. Now bring my daughter through this.`,{with:'emma'}),
+   emma: Then Billie must go. Billie Jean, get your coat! And you, Clyde, listen to me.
+    emma: The night they arrested you, you washed your cup in my kitchen instead of running away.
+    emma: I haven't forgotten that. Now bring my daughter through this.`,{with:'emma'}),
   st('escort',{key:'billie',at:'ozark_cabin',objective:'Drive Billie to the cabin as fast as you can',inVehicle:true,checkpoint:true,timeLimit:330,failIf:[{dead:'billie'}],onFail:{flags:{st_help_late:true}},say:`billie: How bad is it, Clyde? Tell me the truth.
    clyde: Her leg is badly burned, and she doesn't always know where she is.`}),
   label('nurse'),
@@ -157,7 +159,8 @@ mission(C,'st_21_enid_armory','Too Many Guns','7 July 1933','st_20_burn_salve',{
  blurb:'The gang needs better guns. Buck knows an armory in Oklahoma where the National Guard keeps its weapons, and only two soldiers are there at night.',
  setup:{hour:22.5,weather:'cloudy',heat:0,character:'clyde',companions:['buck','wd_jones'],teleport:'enid_airfield',weapons:{revolver:12}},
  stages:[
-  talk(`buck: There are only two men there at night, Clyde. One stands outside, and the other is a sergeant who sits at his desk until eleven and then falls asleep.
+  talk(`buck: There are only two men there at night, Clyde.
+    buck: One stands outside, and the other is a sergeant who sits at his desk until eleven and then falls asleep.
    blanche: You promised me that you wouldn't rob anybody again, Buck.
    buck: That was before Joplin, honey. They're looking for me now, whatever I do.
    blanche: I know. But I don't have to like it. I'll wait in the car.`,{spawn:[BLANCHE(F('enid_airfield',4,6),{behavior:'idle'}),parked('v8','ford_v8_b400','enid_airfield',8),who('wes','Wes Tolliver','man_town',F('enid_airfield',-6,8),'wes_tolliver')]}),
@@ -367,7 +370,8 @@ mission(C,'st_23_dexfield_park','Dexfield Park','24 July 1933','st_22_red_crown'
   cut('',[shot('dexfield_park',[6,1.5,10],'@blanche',6,`blanche: Please don't die, Buck. Please don't leave me.
     Photographer: Look over here, miss! Look into the camera!
     blanche: Is that a gun? I can't see! Please don't shoot!`,{fov:32}),
-   shot('dallas_hospital',[-14,4,22],'dallas_hospital',6,`Newspaper: Marvin Ivan Barrow, called Buck, 30, has died in hospital. His mother was with him. His widow Blanche, who has lost most of her sight, was sentenced to ten years in prison.`,{to:[4,0,-4],lookUp:5})],{music:'sorrow',grade:'newsreel',spawn:[ped('ph','man_town',F('dexfield_park',8,14),{name:'Photographer',essential:true})]})],
+   shot('dallas_hospital',[-14,4,22],'dallas_hospital',6,`Newspaper: Marvin Ivan Barrow, called Buck, 30, has died in hospital. His mother was with him.
+    Newspaper: His widow Blanche, who has lost most of her sight, was sentenced to ten years in prison.`,{to:[4,0,-4],lookUp:5})],{music:'sorrow',grade:'newsreel',spawn:[ped('ph','man_town',F('dexfield_park',8,14),{name:'Photographer',essential:true})]})],
  rewards:{money:0,sympathy:3,fame:14,items:{bandage:1},unlock:{flags:{st_buck_dead:true,gang_buck:false,gang_blanche:false}}},medals:[{id:'carry',text:'Finish in under fifteen minutes',test:'time<900'},{id:'plates',text:'Do not hurt anybody at the farm',test:'noKills'}],
  epilogue:'Cumie Barrow came to the hospital before Buck died. Clyde could not go to him, because the police were waiting there.'}),
 
@@ -377,7 +381,8 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
  setup:{hour:17,weather:'cloudy',heat:0,character:'bonnie',teleport:'white_rock'},
  stages:[
   cut('21 November 1933',[
-   shot('white_rock',[-14,3,20],'white_rock',5,`Letter: Dear Clyde. The police have arrested me. I told them that you had kept me tied up the whole time and forced me to come with you, as you said I should. I am seventeen now. W.D.`,{to:[5,0,-4]}),
+   shot('white_rock',[-14,3,20],'white_rock',5,`Letter: Dear Clyde. The police have arrested me.
+    Letter: I told them that you had kept me tied up the whole time and forced me to come with you, as you said I should. I am seventeen now. W.D.`,{to:[5,0,-4]}),
    shot('@clyde',[1,1.5,1.7],'@bonnie',5,`clyde: That's good. If they believe him, he won't get the electric chair.
     bonnie: You told him to say that before he left, didn't you?
     clyde: Yes. He should never have been with us.`,{near:'white_rock',fov:32})],{music:'blues',spawn:[parked('cake_ford','ford_v8_sedan','white_rock',8)]}),
@@ -388,7 +393,8 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
   talk(`dunning: Good evening, Miss Parker. Please stay where you are.
    bonnie: Sergeant Dunning. Are you going to arrest me?
    dunning: I'm having my supper, and it takes me nine more minutes. When I've finished, I have to do my duty.
-   dunning: The new sheriff knows that you want to see your families tonight, but he doesn't know where. He has two machine guns. Three years ago I told you to go home before dark. Tonight I'm telling you again.`,{with:'dunning'}),
+   dunning: The new sheriff knows that you want to see your families tonight, but he doesn't know where.
+    dunning: He has two machine guns. Three years ago I told you to go home before dark. Tonight I'm telling you again.`,{with:'dunning'}),
   pick('Sergeant Dunning gives you nine minutes before he starts to chase you.',[
    ['thank','"Thank you, Sergeant. You were always good to me."','',{st_dunning_thanked:true}],
    ['cancel','Say nothing to him. Tell Clyde that you should cancel the party','',{st_tried_cancel:true}]]),
@@ -425,7 +431,8 @@ mission(C,'st_24_cumies_birthday','Cumie\'s Birthday','21 November 1933','st_23_
   pick('Cumie is holding the letter from Blanche.',[
    ['read','Read the letter aloud for her','blanche',{st_read_blanche:true}],
    ['keep','"Keep it, Mrs. Barrow, and read it when you\'re alone."','late',{}]]),
-  label('blanche'),talk(`Letter: Dear Mother Barrow. I have lost the sight of my left eye. I am learning to sew by touch. I miss Buck every day, and I am glad that you were with him.
+  label('blanche'),talk(`Letter: Dear Mother Barrow. I have lost the sight of my left eye. I am learning to sew by touch.
+    Letter: I miss Buck every day, and I am glad that you were with him.
    Letter: Please tell Bonnie that I am not angry with her. She was my friend, and she still is.`),
   label('late'),
   talk(`cumie: Will you come again tomorrow, Clyde? Just for an hour?

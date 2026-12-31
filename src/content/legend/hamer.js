@@ -2,48 +2,48 @@
 import {notes} from './_kit.js';
 export default notes(`
 == town
-{town} again. Third time I've written it. Underline.
-They like {town}. Everybody has a town they think is lucky.
+They have been in {town} three times now. They will come back to {town}.
+They like {town}. Ask at the garages and cafes there.
 == part
-{part}. A man gets up when he gets up.
-{part}, all but once. Eat first, then.
+They are usually out {part}.
+Seen {part} again. Look for them then.
 == car
-Same car. {car}. Would not trade it if you asked.
-{car}. Proud of that car. Good.
+They still drive the same car, a {car}. Look for that car.
+Witnesses again say a {car}. They have not changed it.
 == bed
-{place}. The grass is down where they park.
-Two cups washed at {place}. One had been washed twice.
+They sleep at {place}. The grass is flat where they park.
+Found two washed cups at {place}. They slept there and will use it again.
 == letter
-Postmark {town}. People who write letters want to be found by somebody.
-Read the poem. Read it again for the roads in it.
+Their letter was mailed in {town}. They must have been there that day.
+Read the poem in the paper. It names two roads they use.
 == clue
-Hat left behind is a 7 1/4, new, never worn. Nobody leaves a new hat. They want me to think of the Satterlees, so I won't.
-Two clues, both easy to find. Real ones aren't.
+Found a hat at the bank, brand new. I think they left it so I would blame the Satterlees.
+Found two clues, and both were too easy to find. They are meant to mislead me.
 == fooled
-Sat three days for nothing. They were eighty miles off, and I believe they knew it.
-They showed me {town} so I would look at {town}. That was well done. Start again.
+Waited three days in the wrong place. They were eighty miles away. Somebody lied to me.
+They let themselves be seen in {town} so I would search there. I was fooled. Start again.
 == wait
-{town}. {part}. Three days. Take the thermos.
-I'll sit in {town}. {part}. If they come, they come.
+Will wait in {town} for three days. They usually come {part}.
+Next: {town}, {part}. Watch the road and stay out of sight.
 == home
-Don't know where they are. Know where they've been. {town}.
-When you have nothing, go where they went last. {town}.
+I do not know where they are. The last place was {town}. Start there.
+No new reports. Go back to {town} and ask again.
 == hero
-Asked nine people. Nine people had seen nobody. One of them gave me the same pie she'd have given them.
-Nobody lies as well as an honest farmer.
+Asked nine people. All nine said they had seen nobody. I think they are protecting them.
+The farmers here like them and will not talk to me.
 == butcher
-They telephone me now. I don't have to ask.
-Went to the funeral. Stood at the back. Wrote down nothing.
+People telephone me now when they see them. They are afraid of them since the killings.
+Went to the funeral. Spoke to the family.
 == ghost
-No name for this one. No face. Somebody careful. Careful is a habit too.
-Same quiet work, four counties. Watch what isn't touched.
+Nobody can describe this robber. No name and no face. Somebody careful.
+The same kind of robbery in four counties. Nobody saw anything. Probably the same person.
 == famous
-Everybody has seen them. I've had them in five states on one evening. Read none of it. Look at tires.
-Paper says seven feet tall. Paper is not looking for a shoe size.
+Reports from five states on the same evening. Most of them must be false.
+The papers print too many stories about them. I will go by tire tracks, not by stories.
 == lost
-They changed something. Don't know what yet.
-Everything I had is a month old. Good for them.
+They have changed their habits. I do not know what they do now.
+All my information is a month old. I need new witnesses.
 == blank
-Coffee .05. Gas 1.10. Nothing.
-Rain. Rested the horse, as we used to say. It's a Ford.
+Coffee .05. Gas 1.10. No news today.
+Rain all day. No reports.
 `);

@@ -173,7 +173,7 @@ q You see that bottle on the third shelf? I bought it for my wedding. There wasn
 hollis_finch|Doc Hollis Finch|doctor|57|m|platte_doctor|platte_doctor|kind greedy nosy cautious|heals
 @ Dapper, bow tie, a tremor in the left hand he hides in a pocket, peppermint over something else.
 ~ 1.02 .9 Bedside murmur. Polite and tired.
-# Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The company pays him to write "bronchitis" when a miner dies of dust disease.
+# Runs Main Street Drugs. Lost his licence as a surgeon in 1921 and still treats people in secret, after dark, on a billiard table. The mine company sends him whiskey, and he writes "bronchitis" when a miner dies of dust disease.
 * 0-7 home sleep; 7-8 home eat; 8-13 work serve; 13-14 joplin_saloon eat; 14-19 work serve; 19-22 joplin_saloon drink; 22-24 home read; 9-12 home read sun; 14-17 work play wed
 & ada_pruitt canasta 50; irene_voss sends her what he can't fix 45; ruby_lamar his stool, his slate 50; stan_kowalski cannot look at him -5; effie_maddox canasta 45; josie_kemp fills her dead mother's prescription 45; sparks_delgado chess by short wave 35; della_bright signed her brother's paper -5; granny_fitch she cures people he won't treat 35
 g You're limping. Are you hurt?
@@ -190,7 +190,7 @@ x You stole medicine from my shop. Be careful, because half of those bottles are
 t I tore up the paper that says I treated you. If the police ask, you were never here.
 k They brought the man you shot to me. He was already dead, and I had to tell his brother.
 p There are two deputies in the front of my shop. Sit down and roll up your sleeve, and I'll say you're a patient.
-q The mine company pays me to write "bronchitis" when a miner dies. I've written it a hundred and six times, and it was never true.
+q The mine company wants me to write "bronchitis" when a miner dies. I've written it a hundred and six times, and it was never true.
 + sm_people_dust_card The miners have the X-ray cards now, so they know who is sick. I should have told them years ago.
 > josie_kemp Josie Kemp still buys her mother's headache powder every month, but her mother died in 1931. I think Josie takes it herself.
 > stan_kowalski Stan Kowalski has dust disease in both lungs. He made me promise not to tell the other miners.
@@ -448,7 +448,7 @@ q I've written down what people said in here since June. Two men talked about a 
 > cricket_malloy Cricket drives from Texas to Missouri every day, and she's never been late. I want a job like that.
 > nora_lyle Some nights Nora sets a plate for her husband. When she sees me looking, she says she counted wrong.
 ! robbery state_line_store trust:25 | The State Line station only takes its money to the bank once a month. Near the end of the month there's a lot of it there.
-! blackmail about:hollis_finch search:drive_diner | Notebook six, in Dot's shorthand: a company man at the counter, telling another, "Finch will write whatever you like for a case of Scotch. It's the good Scotch he minds."
+! blackmail about:hollis_finch search:drive_diner | Notebook six, in Dot's shorthand. A man from the mine company told another man at the counter: "Doc Finch will write anything we like on a death certificate, if we send him a case of whiskey."
 ? item typewriter 1 | I'm learning to type, but I've only got letters painted on a breadboard. Could you find me a real typewriter? | It works! Nora, listen, it works! Now I can apply for an office job.
 
 fern_ottley|Fern Ottley|waitress|28|f|home:joplin:west|drive_diner|honest brave stubborn kind

@@ -387,7 +387,7 @@ const prints={
    bonnie: Then the police would arrest their own captain. We'll need all ten of his fingers, and the man from Washington has to help us.
      > any`,
    {spawn:[who('marco_bellini','Marco Bellini','man_town',inn('dallas_cafe',1,1))],checkpoint:true,music:'explore'}),
-  ...recall('book','bounty_book_judge','marco_bellini',`marco_bellini: The captain is nervous since you showed his receipt book to the judge. But he still does not pay me.`),
+  ...recall('book','bounty_book_judge','marco_bellini',`marco_bellini: The captain is nervous, because his name was in the receipt book that Sergeant Dunning took to the court. But he still does not pay me.`),
   st('follow','Follow Mr. Whipple, the fingerprint man, without being noticed',{key:'whipple',path:[road('dallas_guns',-20,6),front('dallas_speakeasy',2,4)],min:6,max:45,
    spawn:[ped('whipple','man_town','Mr. Clarence Whipple',front('dallas_guns',0,4),'follow',{essential:true,outfit:'raincoat'})],
    say:`clyde: That's Whipple, the fingerprint man. The satchel he's carrying must have my card in it.

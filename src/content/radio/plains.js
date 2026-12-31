@@ -4,136 +4,136 @@ export default station({id:'plains',call:'KPTB',name:'The Prairie Tabernacle Sta
  voices:{'Brother Pike':{gender:'m',note:'thunder, with a shy man underneath'},'Hattie Yoder':{gender:'f',note:'brisk; orders that turn out to be kindnesses'},'Clem Yoder':{gender:'m',note:'mild, "Hm."'},'June Hadley':{gender:'f',note:'relief nurse, cheerful as a tourniquet'},'Wes Tolliver':{gender:'m',note:'crop duster, grins audibly'},'Prudence Tuttle':{gender:'f',note:'bank clerk; starts loud, ends in a whisper'},'Horace Pell':{gender:'m',note:'old farmer'}}},`
 == open show talk hours:6-8
 The Wind Is Up
-Brother Pike: This is the Prairie Tabernacle Station, K-P-T-B, by the grace of God and a wind charger off a Model T. If the wind should drop, so shall I. It has not come up as a difficulty.
-Brother Pike: Shake out your boots. Shake out your bread. Rejoice! That was the bell. Somebody has the rope.
+Brother Pike: Good morning! This is the Prairie Tabernacle Station, K-P-T-B, in Boise City. Our electricity comes from a windmill, so if the wind stops, the station stops too. It has not stopped yet this year.
+Brother Pike: Shake the dust out of your boots, and give thanks to the Lord that you are here!
 
 == wheat show farm hours:6-13 before:1933-05
 Mrs. Yoder's Market Report
-Hattie Yoder: Wheat is twenty-five cents a bushel. Corn's a dime. You will get more heat out of burning it than selling it, and some of you are, I can smell it, it smells like Sunday. Cream is down. Eggs are down.
-Hattie Yoder: Cows are down. I mean lying down. If yours can't get up in the morning, come and find Clem, he has made a sling.
+Hattie Yoder: This is Hattie Yoder, with the market report. Wheat is twenty-five cents a bushel, and corn is ten cents. That's less than it costs to buy coal, so some of you are burning your corn in the stove. I can't blame you.
+Hattie Yoder: Cream and eggs are down too. If your cow's too weak to stand up in the morning, tell Clem. He's made a sling to lift her with.
 
 == wheat_two show farm hours:6-13 from:1933-06
 Mrs. Yoder's Market Report, the Good News
-Hattie Yoder: Wheat is up near a dollar in Chicago! Isn't that fine? The first time in three years. Now, hands up, who has got any?
-Hattie Yoder: That's what I thought. Well, it's nice for somebody. Beans, four cents. Clem has put down that you may pay in fence wire.
+Hattie Yoder: I have good news about wheat. The price in Chicago is nearly a dollar a bushel, for the first time in three years. The bad news is that nothing grew here, so nobody in this county has any wheat to sell.
+Hattie Yoder: Beans are four cents at our store. If you have no money, Clem will take fence wire instead.
 
 == dust_school show health hours:7-12
 Miss Hadley Tells You Again
-June Hadley: Wet the sheet. Hang it over the door. When it's brown, wet it again. Grease in the nose, yes, you too, Mr. Pell. A baby sleeps under a damp cloth on a frame, not on the face, on a FRAME.
-June Hadley: If the cough sounds like a saw, you come now. Don't wait till the chores are done. I've had three this month who waited until the chores were done, and the chores weren't.
+June Hadley: This is Miss Hadley, the relief nurse. When the dust comes, hang a wet sheet over the door, and wet it again when it's brown. Put grease in your nose. A baby should sleep under a damp cloth on a frame. Don't lay the cloth on the baby's face.
+June Hadley: If somebody has a bad cough, bring them to me the same day. Don't finish your work first. Three people waited too long this month, and I couldn't save them.
 
 == clem show talk hours:12-14
 Mr. Yoder's Almanac
-Clem Yoder: It says rain for the ninth. Hm.
-Hattie Yoder: Say some more, Clem, there's five minutes to fill.
-Clem Yoder: It said rain for the second. We had a look for it. There was a cloud. It was a good cloud. Several of us thought so.
+Clem Yoder: The almanac says that it'll rain on the ninth.
+Hattie Yoder: You have to talk longer than that, Clem. You have five minutes.
+Clem Yoder: It said that it would rain on the second, too, and it didn't. There was one cloud. We all went outside to look at it.
 
 == sermon_dust show sermon weekday:sun
 Brother Pike on the First Day
-Brother Pike: "And God divided the light from the darkness!" And on Thursday, at a quarter past two, He put them back together! I could not see my hand! I spoke to it, and I had no answer!
-Brother Pike: And I heard a voice in that darkness. It said, "Is that you, Josiah? Mind the step." And I say to you that when the last day comes, I hope that it is Hattie Yoder calling out about the step.
+Brother Pike: The Bible says that God divided the light from the darkness! And on Thursday, at a quarter past two, it was dark again! The dust was so thick that I could not see my own hand! I thought that the last day had come!
+Brother Pike: Then I heard Hattie Yoder's voice. She was going from house to house with a rope, and she led eleven people to safety. The Lord did not send us an angel on Thursday. He sent us Hattie Yoder!
 
 == sermon_debt show sermon weekday:sun
 Brother Pike on Forgive Us Our Debts
-Brother Pike: You have said it since you were children! "Forgive us our debts, as we forgive our debtors." I look down at the front pew, and I see a man who says it louder than anybody!
-Brother Pike: Sir, I will say no more! The plate is coming round! There is a hole in the plate, and it was a button that made it, and it was your button!
+Brother Pike: You have all prayed, "Forgive us our debts, as we forgive our debtors!" But one man in the front pew prays it on Sunday, and on Monday he takes his neighbor's farm!
+Brother Pike: I will not say his name! The collection plate is coming round now, and last week that man put a button in it!
 
 == sermon_dance show sermon weekday:sat hours:17-22
 Brother Pike Against Dancing
-Brother Pike: They are DANCING tonight at the fairground! Arms about waists! I went there myself, to be sure of it! I stood by that rail for two hours to be sure of it!
-Brother Pike: The band was very... It is a sin and a snare! There was one tune, it went... I have forgotten how it went. It went up at the end. Let us pray.
+Brother Pike: They are DANCING tonight at the fairground, with their arms around each other! I know it, because I went there and watched them! I watched them for two hours!
+Brother Pike: The band was very good. I mean that it was very sinful! There was one song that I cannot get out of my head. Let us pray.
 
 == sermon_plow show sermon weekday:sun from:1933-04
 Brother Pike Is Corrected
-Brother Pike: I have said from this pulpit that the dust is a judgment on short skirts. A lady has pointed out to me that nobody plowed up the grass with a skirt.
-Brother Pike: I went away and thought about that. It was us. We broke it, forty miles of it, because wheat was two dollars. I would like to take back the skirts. I'll keep the rest.
+Brother Pike: I told you that God sent the dust to punish us for short skirts. A lady has told me that this is nonsense, and she is right.
+Brother Pike: We did it ourselves. Wheat was two dollars, so we plowed up all the grass, for forty miles. Now nothing holds the soil down, and the wind takes it. I am sorry for what I said about the skirts.
 
 == wes show talk hours:10-18
 Skyways With Wes Tolliver
-Wes Tolliver: Folks, from nine thousand feet it's beautiful. You can see all of it. You can see where it was a farm, and where it was another farm. It's got the prettiest ripples on it, just like the sea.
-Wes Tolliver: Rides Saturday, a dollar, or a chicken. A half-chicken if you don't mind not landing where you left from.
+Wes Tolliver: This is Wes Tolliver, folks, your flying man! I was up at nine thousand feet yesterday. You can see for eighty miles from there, and every bit of it's covered with sand, like a beach.
+Wes Tolliver: I'll take you up for a ride on Saturday, for one dollar or one chicken. I've only crashed twice.
 
 == prudence show talk hours:18-20
 A Message From the Cimarron State Bank
-Prudence Tuttle: Good EVENING, the Cimarron State Bank wishes to remind... to remind its friends that notes fall due on the first. Mr. Crane says that he's sorry to... no, it's crossed out. It just says "due".
-Prudence Tuttle: If anyone's paid theirs, and had a letter to say they hadn't... I'd keep the receipt. I'd keep it somewhere that isn't the bank. Thank you. I'm not supposed to have said the end part.
+Prudence Tuttle: Good EVENING! This is a message from the Cimarron State Bank. All loan payments must be made by the first of the month. Mr. Crane... Mr. Crane says that he won't wait any longer.
+Prudence Tuttle: And if you've paid, but the bank writes that you haven't, please keep your receipt. Don't give it to Mr. Crane. I'm not supposed to tell you that.
 
 == letter show talk hours:18-21
 Letters From California
-Hattie Yoder: I read these for them who can't get in to the store. This is from the Harpers. "Dear all, it is green here and they will not let us on it. There are three hundred for forty jobs. We picked peas on Monday. Bud says tell Horace he was right, but not to be pleased about it."
-Horace Pell: I'm not pleased.
-Hattie Yoder: He's not pleased. Next letter.
+Hattie Yoder: Here's a letter from the Harpers, who moved to California. "Dear all, it's green here, but there are three hundred men for every forty jobs. We picked peas on Monday, and that was the only work this week. Tell Horace that he was right about California."
+Horace Pell: I told them not to go.
+Hattie Yoder: He did. If you want to write to them, bring your letter to the store.
 
 == harvest song intro hours:12-21 music:explore
 Going Somewhere
-Clem Yoder: This is "Dust and Gasoline". It's for the Harpers, and the Teels, and them two trucks that went by the store this morning with the bedsteads on. We waved.
-Clem Yoder: I'd have said something else. But then you're holding up the truck.
+Clem Yoder: Two trucks went past the store this morning, with beds and chairs tied on top. That was the Teels and their cousins. They're going to California.
+Clem Yoder: This song's for them. It's called "Dust and Gasoline". Good luck to you.
 
 == hymn song intro weekday:sun music:church
 The Organ and the Vacuum
-Brother Pike: We sing now "New Britain". Miss Winslow used to play it for us. We have a gentleman's daughter on the organ, and Mr. Yoder at the rear with a carpet sweeper, for the pipes.
-Brother Pike: If a note should fail, sing it anyway! It is in there! It is only covered up!
+Brother Pike: We will now sing "New Britain". The organ is full of dust, so Mr. Yoder will clean the pipes with a carpet sweeper while we sing.
+Brother Pike: If you cannot hear the organ, sing louder!
 
 == lament song intro hours:17-22 music:sorrow
 For Those on Relief Row
-June Hadley: I don't usually ask for songs. There was an old man in tent nine who'd been a fiddler, and we'd burned the fiddle, in January, with his leave. He used to do the fingers on the blanket.
-June Hadley: I looked to see what it was. It was this one. He was in tune, I think. That's all. Wash your hands.
+June Hadley: This is Miss Hadley. An old man died in tent nine yesterday. He used to play the fiddle, but in January we had to burn it to keep the tent warm.
+June Hadley: This was his favorite song. His friends asked me to play it for him.
 
 == dance_song song intro weekday:sat hours:18-22 music:town
 By Request, From Nobody
-Clem Yoder: Brother Pike has stepped out to the cellar, so here's a quick one. If he comes back, it was the wind changed the station.
-Clem Yoder: Hattie, there's room by the stove here, if a person was to move the bucket.
+Clem Yoder: Brother Pike has gone down to the cellar for a while, so I'm going to play some dance music before he comes back.
+Clem Yoder: Hattie, would you like to dance?
 
 == merc_ad ad advert
 The Cimarron Mercantile
-Hattie Yoder: The Mercantile's open. The door's stuck, so push. If it's still stuck, then that's the drift, and you will find a shovel to your left. Bring it back.
-Clem Yoder: We have beans.
-Hattie Yoder: We have beans, lamp glass, goggles in three sizes, and credit in one size. Don't be proud. Being proud's on the shelf there next to the ribbon, and nobody's bought any all year.
+Hattie Yoder: The Cimarron Mercantile is open today. There's sand against the door, so push hard. We have beans, lamp glass, and dust goggles in three sizes.
+Clem Yoder: We have a lot of beans.
+Hattie Yoder: If you can't pay now, come anyway. We'll write it down, and you can pay us when it rains.
 
 == goggles_ad ad advert months:2-6
 Dust Goggles
-Clem Yoder: Goggles, thirty cents. I have got mine on. I'd recommend them. I walked into the horse, but I saw it.
+Clem Yoder: Buy dust goggles at the Mercantile, for thirty cents. I wear mine every day. Yesterday I walked into a horse, but I saw it coming.
 
 == elevator_ad ad advert before:1933-06
 Santa Fe Elevator
-Horace Pell: I'm to read this. "Store your wheat with the Santa Fe Elevator, till prices improve." It's signed by a man in Topeka.
-Horace Pell: I've been storing mine. I've got 1931 in the kitchen. I've got 1930 in the bed. The wife says that if prices don't improve, she'd like to know where she is to be kept.
+Horace Pell: They're paying me a dime to read this. "Store your wheat in the Santa Fe Elevator until the price goes up."
+Horace Pell: I'm storing mine at home. The 1930 wheat's in the bedroom, and the 1931 wheat's in the kitchen. My wife says that she's moving out if there's a 1932.
 
 == storm bulletin weather weather:duststorm
 It Is Coming
-Hattie Yoder: This is Hattie. It's black in the north, and there are birds in front of it. You have got about ten minutes. Get the children in. Tie a rope from the house to the barn, and don't let go of it for a cow.
-Hattie Yoder: Clem's on the bell. He'll ring till it's over. If you're lost, stop, and sit, and listen, and then walk toward Clem.
+Hattie Yoder: This is Hattie Yoder. There's a big dust storm coming from the north. It'll be here in ten minutes. Get your children indoors. Tie a rope from the house to the barn, and hold on to it if you have to go out.
+Hattie Yoder: Clem will ring the church bell until the storm's over. If you're lost, stop and listen, and then walk toward the bell.
 
 == after_storm bulletin weather months:2-6
 Count Off
-Hattie Yoder: It's gone by. We'll do the roll. When you hear your name, light a lamp, or run up a sheet. Harker. I see you. Vogel. I see you. Beecham. Pell.
-Hattie Yoder: Pell. Horace, light your lamp. Horace. ...There he is. You old fool, you were asleep. Teel.
+Hattie Yoder: The storm's over. I'm going to read your names. When you hear yours, light a lamp in your window, so that I can see you're all right. Harker. Good. Vogel. Good. Beecham. Good. Pell.
+Hattie Yoder: Horace Pell, light your lamp, please. Horace? There it is. You frightened me, Horace. Teel.
 
 == rain bulletin weather weather:rain
 There Is Something on the Roof
-Brother Pike: Beloved, I had a sermon in my hand and I have put it down. There is something on the roof. I do not want to say the word. Clem, go and look.
-Clem Yoder: It's wet.
-Brother Pike: IT IS WET! Everybody out! Get out and stand in it! Never mind your hats!
+Brother Pike: I was going to preach to you now, but I can hear a noise on the roof. Clem, please go outside and see what it is.
+Clem Yoder: It's rain.
+Brother Pike: IT IS RAINING! Go outside, everybody! Go and stand in it! Praise the Lord!
 
 == relief bulletin notice from:1933-11 before:1934-03
 Work From the Government
-Hattie Yoder: They're taking names for the C.W.A. It's fifteen dollars a week, in money. It is digging. I know some of you had two sections and a car and you don't care to be seen with a shovel. I've put a lamp out, round the back, so you needn't be seen in the line.
-Hattie Yoder: But then you'll see who else is round the back. It's nearly everybody. So you might as well come in by the front.
+Hattie Yoder: The government is giving out work. It's called the C.W.A., and it pays fifteen dollars a week, in cash. The work's digging ditches. Come to the store and give us your name.
+Hattie Yoder: Some of you used to have big farms, and you're ashamed to stand in that line. Don't be. Nearly everybody in this county is in it already.
 
 == nyc_dust bulletin news from:1934-05-11 before:1934-05-20
 New York Has Got It
-Hattie Yoder: It's in the wire news. Our dust has got to New York City. They've had to light the lamps at noon, and a lady on Fifth Avenue found it on her piano. It has gone out over the ships.
-Horace Pell: That's my north quarter.
-Hattie Yoder: Horace would like it known that that's his north quarter.
+Hattie Yoder: Here's some news from New York City. The wind has carried our dust all the way there. It was so dark at noon that they had to turn the street lamps on.
+Horace Pell: That's my farm!
+Hattie Yoder: Horace says that it's his farm, and he'd like it back.
 
 == boise_robbery bulletin notice from:1932-05
 If You Are the Ones With the Money
-Hattie Yoder: This is to whoever has been leaving things on porches. I don't want to know. But the Teels can't eat a fifty-dollar bill, and there is nobody in this county can change one.
-Hattie Yoder: Small ones. Or shoes. There are four pairs wanted, I'll say the sizes slowly.
+Hattie Yoder: Somebody's been leaving money on people's porches at night. I don't want to know who you are. But you gave the Teels a fifty-dollar bill, and nobody in this county can change a fifty.
+Hattie Yoder: Please leave small bills. Or leave shoes. The Teel children need four pairs.
 
 == close show talk hours:21-22
 Goodnight, If the Wind Holds
-Brother Pike: We come to the end of the day. I did not do well at it. I shouted at a man who was only tired. The soup was... I have been told about the soup.
-Brother Pike: If you are out there in the dark with your lamp out to save the oil, then we are neighbors, for so is mine. Goodnight. It is dropping. I can feel it dropping. The Lord bl--
+Brother Pike: That is the end of our program for today. I shouted at a man this morning who had done nothing wrong. He was only tired. I am sorry, Mr. Beecham.
+Brother Pike: Good night, neighbors. The wind is dropping, so I think that we are about to lose our electricity. The Lord bl--
 sound: a wind charger slowing; then nothing
 `);

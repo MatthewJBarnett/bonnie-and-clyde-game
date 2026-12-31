@@ -40,7 +40,8 @@ mission(C,'st_07_aunt_nettie','Peach Ice Cream','14 August 1932','st_06_stringto
   talk(`nance: Turn right at the church. You could have left me out there in the storm, Barrow. Why didn't you?
    clyde: You would have died. And you didn't have to help me find the road.
    nance: I'm sitting in the same car.
-   Radio announcer: We have sad news from Boise City. Deputy Joe Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road.
+   Radio announcer: We have sad news from Boise City.
+    Radio announcer: Deputy Joe Nance, who was kidnapped this morning by Clyde Barrow, has been found shot dead beside the road.
    nance: But I'm alive! My wife Dorothy will hear that and think that I'm dead!
    bonnie: Clyde, we have to find a telephone, so that he can call her.`),
   pick('Deputy Nance wants to tell his wife that he is alive. How do you let him go?',[
@@ -148,7 +149,8 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthd
  setup:{hour:5,weather:'fog',heat:0,character:'clyde',teleport:'huntsville_diner'},
  stages:[
   cut('12 November 1932',[
-   shot('huntsville_diner',[-9,2,13],'huntsville_diner',4,`Radio announcer: Raymond Hamilton, nineteen, has been arrested at a skating rink in Michigan. He has been sentenced to two hundred and sixty-three years in prison.`,{to:[3,0,-2]}),
+   shot('huntsville_diner',[-9,2,13],'huntsville_diner',4,`Radio announcer: Raymond Hamilton, nineteen, has been arrested at a skating rink in Michigan.
+    Radio announcer: He has been sentenced to two hundred and sixty-three years in prison.`,{to:[3,0,-2]}),
    shot('@bonnie',[.8,1.4,1.5],'@clyde',5,`bonnie: They'll send Raymond to the Eastham prison farm, won't they? That's where you were.
     clyde: Yes.
     bonnie: You've been driving there at night, Clyde. You go down that road, and before you reach the gate you always turn round. Why?
@@ -189,7 +191,8 @@ mission(C,'st_09_cotton_rows','The Cotton Rows','12 November 1932','st_08_birthd
   st('sneak',{at:'eastham_culvert',detectors:['rider_0','rider_1'],objective:'If Clyde wants to free the prisoners, he must know how the prison is guarded. Bonnie: watch the guards, and find out where the prisoners cross the ditch on their way to work',music:'tension',spawn:[ped('rider','guard',R('eastham_culvert',26),{behavior:'wander',count:2,spread:22})],failIf:[{detected:true}]}),
   st('photograph',{at:F('eastham_farm',0,30),objective:'Photograph the gate and the watchtower'}),
   go('huntsville_diner','Go back to the diner before the guards change',{inVehicle:true}),
-  talk(`bonnie: There are two guards on horses, and one of them falls asleep. Every morning the prisoners cross the ditch at the same place. And when there's fog, the guards in the tower can't see that place at all.
+  talk(`bonnie: There are two guards on horses, and one of them falls asleep. Every morning the prisoners cross the ditch at the same place.
+    bonnie: And when there's fog, the guards in the tower can't see that place at all.
    clyde: Then that's where we'll do it, on a morning with fog. How do you remember all that?
    bonnie: I'm a waitress, Clyde. I can remember what six tables have ordered.`)],
  rewards:{money:0,sympathy:0,fame:0,items:{camera_film:1},unlock:{flags:{st_eastham_plan:true}}},medals:[{id:'shadow',text:'Never be seen',test:'stealth'},{id:'nohurt',text:'Take no damage',test:'noDamage'}],
@@ -203,7 +206,8 @@ mission(C,'st_10_red_beans','Red Beans','10 December 1932','st_09_cotton_rows',{
   talk(`greer: Your mother sits in my church every Sunday and hopes that you'll come through the door, Bonnie.
    bonnie: I'd love to see her, Pastor. But there are police cars on both sides of her house.
    greer: And they listen when she makes a telephone call. How can I tell her where to meet you?
-   clyde: We do it with a bottle. We write down where we'll be, and I throw it into my father's yard. Then my mother says on the telephone that she's cooking red beans. That means that everybody is coming.`,{spawn:[who('greer','Pastor Eli Greer','preacher',F('west_dallas_church',2,3),'eli_greer'),parked('note_car','ford_v8_sedan','west_dallas_church',10),thing('bottle','coca_cola',F('west_dallas_church',-5,4),'Empty bottle')]}),
+   clyde: We do it with a bottle. We write down where we'll be, and I throw it into my father's yard.
+    clyde: Then my mother says on the telephone that she's cooking red beans. That means that everybody is coming.`,{spawn:[who('greer','Pastor Eli Greer','preacher',F('west_dallas_church',2,3),'eli_greer'),parked('note_car','ford_v8_sedan','west_dallas_church',10),thing('bottle','coca_cola',F('west_dallas_church',-5,4),'Empty bottle')]}),
   st('collect',{keys:['bottle'],objective:'Pick up the empty bottle'}),
   pick('Bonnie writes where the families should come tonight. The police might find the bottle. What does she write?',[
    ['axle','"Where Papa broke the axle in 1924." Only the family knows where that is','',{st_note_axle:true}],

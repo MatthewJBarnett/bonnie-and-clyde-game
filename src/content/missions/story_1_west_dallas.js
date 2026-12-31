@@ -49,7 +49,8 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    bonnie: He was hungry, Sergeant.
    dunning: Please go home before dark tonight. Two girls were robbed on the bridge this week.`}),jump('shift'),
   label('spilled'),use('@dunning','Help him dry off','Say sorry to Sergeant Dunning',{hold:3,say:`bonnie: I'm so sorry, Sergeant. The pot slipped.
-   dunning: I think you did that so he could get away, Miss Parker. I won't arrest anybody over a slice of pie. But go home before dark. Two girls were robbed on the bridge this week.`}),jump('shift'),
+   dunning: I think you did that so he could get away, Miss Parker. I won't arrest anybody over a slice of pie.
+    dunning: But go home before dark. Two girls were robbed on the bridge this week.`}),jump('shift'),
   label('wrote'),talk(`dunning: Put the pie back on the plate, please, and come outside with me.
    laidoff: She saw me take it, and she didn't warn me.
    bonnie: I'm sorry.
@@ -88,7 +89,8 @@ mission(C,'st_01_hot_chocolate','Hot Chocolate','January 1930',null,{
    bonnie: I'm trying! I've only been driving for ten minutes!`}),jump('top'),
   label('stop'),talk(`dunning: Miss Parker. I asked you to go home before dark.
    bonnie: I'm on my way home, Sergeant.
-   dunning: Somebody on Swiss Avenue called us. His Model A was stolen this afternoon, and it looks just like this one. If it's back in his driveway by midnight, I won't look for the thief.
+   dunning: Somebody on Swiss Avenue called us. His Model A was stolen this afternoon, and it looks just like this one.
+    dunning: If it's back in his driveway by midnight, I won't look for the thief.
    clyde: Yes, sir.
    dunning: Miss Parker, I hope you know who you're driving with.`,{with:'dunning',spawn:[who('dunning','Sgt. Walt Dunning','deputy',on('west_dallas_store','cement_works',.52),'walt_dunning',{faction:'civilian'}),carOn('levee_law2','ford_police','west_dallas_store','cement_works',.48,{locked:true})]}),
   label('top'),go('cement_works','Drive up to the top of the cement works, where you can see the whole city',{inVehicle:true,music:'romance'}),
@@ -166,7 +168,8 @@ mission(C,'st_02_borrowed_pistol','The Borrowed Pistol','March 1930','st_01b_goo
    shot('dallas_court',[-14,7,24],'dallas_court',4,'',{to:[8,-3,-6],lookUp:6}),
    shot('@jailed',[.6,1.5,1.7],'@jailed',5,`clyde: The judge gave me two years for the cars, Bonnie. And when I've done those, two other towns want to put me on trial.
     bonnie: I'll wait for you, Clyde. Two years isn't so long.
-    clyde: I can't stay in here for two years. I know a house on Swiss Avenue where there's a pistol in a drawer. The owner works at night. I've drawn you a map.`,{near:'dallas_court',fov:32})],
+    clyde: I can't stay in here for two years. I know a house on Swiss Avenue where there's a pistol in a drawer.
+    clyde: The owner works at night. I've drawn you a map.`,{near:'dallas_court',fov:32})],
    {music:'sorrow',spawn:[ped('jailed','clyde',I('dallas_court',6,-5),{name:'Clyde Barrow',essential:true}),ped('turnkey','guard',I('dallas_court',2,0),{name:'Turnkey Aldous',behavior:'guard',faction:'civilian',essential:true})],place:[act('bonnie',I('dallas_court',4,-4),'jailed')]}),
   pick('Clyde wants you to steal the pistol and bring it to him. He passes you the map.',[
    ['yes','"I\'ll do it."','',{st_gun_willing:true}],
@@ -233,7 +236,8 @@ mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed
    shot('barrow_station',[-18,3,26],'barrow_station',5,`cumie: You've been home from prison for four weeks, Clyde, and I still wake up afraid that you're not here.
     henry_b: I didn't recognise you when you came up the road. You were so thin, and you had a walking stick.`,{to:[8,0,-8]}),
    shot('@clyde',[1,1.5,2.2],'@clyde',4,`cumie: They cut off two of his toes in there, with an axe.
-    clyde: I asked another prisoner to do that, Mama. The guards worked us half to death in the cotton fields, and I had to get out of them. Six days later they let me go anyway.`,{near:'barrow_station',fov:33}),
+    clyde: I asked another prisoner to do that, Mama.
+    clyde: The guards worked us half to death in the cotton fields, and I had to get out of them. Six days later they let me go anyway.`,{near:'barrow_station',fov:33}),
    shot('@bonnie',[-3,1.6,5],'@bonnie',5,`bonnie: You wrote that I shouldn't wait for you. I waited anyway.
     clyde: I'm glad you did, Bonnie.
     bonnie: And now you have a job. Go on, or you'll be late.`,{near:'barrow_station',fov:36,to:[1,0,-2]})],
@@ -258,7 +262,8 @@ mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed
   label('arrive'),
   cut('',[
    shot('dallas_garage',[7,1.8,10],'dallas_garage',4,`foreman: You're the best worker I've had, Clyde. That's why I hate to tell you this.`,{to:[-2,0,-2]}),
-   shot('@foreman',[-.8,1.5,1.7],'@foreman',5,`foreman: Captain Teller's men have been here three times this week. They stand outside and scare my customers away. I have nine workers to pay, so I have to let you go.
+   shot('@foreman',[-.8,1.5,1.7],'@foreman',5,`foreman: Captain Teller's men have been here three times this week.
+    foreman: They stand outside and scare my customers away. I have nine workers to pay, so I have to let you go.
     clyde: But I haven't done anything wrong, Mr. Brandt.
     foreman: I know that, and I'm sorry.`,{near:'dallas_garage',fov:32})],
    {music:'tension',spawn:[who('foreman','Otto Brandt','worker',F('dallas_garage',1,3),'otto_brandt'),who('teller','Capt. Roy Teller','deputy',R('dallas_garage',-24,5),'roy_teller',{faction:'civilian'})]}),
@@ -286,7 +291,8 @@ mission(C,'st_03_two_toes_short','Two Toes Short','1 March 1932','st_02_borrowed
    bonnie: He even waved to us.
    clyde: The police don't have a car this fast. In a Ford like this, nobody could catch me.`)]),
   cut('',[shot('love_field',[10,2,14],'@clyde',6,`bonnie: What will you do now, without a job?
-    clyde: Nobody will hire me as long as Teller follows me around. I know some men who rob stores. If I do that once or twice, I'll have the money for my own garage.
+    clyde: Nobody will hire me as long as Teller follows me around. I know some men who rob stores.
+    clyde: If I do that once or twice, I'll have the money for my own garage.
     bonnie: And after that you'll stop?
     clyde: After that I'll stop. I promise.`,{to:[-4,1,0],fov:38})],{music:'romance'})],
  rewards:{money:8,sympathy:1,fame:4,items:{},unlock:{safehouses:['barrow_station'],flags:{st_v8:true}}},medals:[{id:'glass',text:'Do not damage the truck',test:'vehicleHealth>70'},{id:'quick',text:'Finish in under twelve minutes',test:'time<720'}]}),
@@ -348,7 +354,8 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
  stages:[
   talk(`raymond: An old couple called Priddy have a store in Grapevine. They keep all their money in a safe, and there's jewelry too.
    clyde: I know Mr. Priddy, Raymond. I've been in his store, and he knows my brother Buck.
-   raymond: Then you can't come in with us, or he'll recognise you. You drive the car. Frankie and I will knock after closing time and say that we need guitar strings.
+   raymond: Then you can't come in with us, or he'll recognise you. You drive the car.
+    raymond: Frankie and I will knock after closing time and say that we need guitar strings.
    clyde: I don't want anybody to get hurt.
    raymond: Nobody will get hurt. He's an old man. He'll open the safe, and we'll leave.`,{spawn:[ped('frankie','drifter',F('wd_camp',3,4),{name:'Frankie Clause',essential:true}),parked('wait_car','ford_v8_b400','wd_camp',14)]}),
   st('enter',{vehicle:'wait_car',objective:'Get behind the wheel'}),
@@ -402,7 +409,8 @@ mission(C,'st_05_guitar_strings','A Set of Guitar Strings','30 April 1932','st_0
    raymond: And some wedding rings. But there are names inside them, so we can't sell them.
    clyde: What names?
    raymond: I don't know, Clyde! I didn't read them!`}),
-  ...branch([['st_kind_waitress',talk(`Man by the fire: You're Clyde, aren't you? Bonnie Parker once gave me coffee at Marco's Cafe, and stopped a policeman from arresting me. I haven't forgotten that.
+  ...branch([['st_kind_waitress',talk(`Man by the fire: You're Clyde, aren't you?
+    Man by the fire: Bonnie Parker once gave me coffee at Marco's Cafe, and stopped a policeman from arresting me. I haven't forgotten that.
    Man by the fire: So I'll tell you something. There are police cars waiting for you on the bridge. Go home along the river.`)]],[st('sneak',{at:R('west_dallas_scrap',-20,4),inVehicle:true,radius:10,detectors:['viaduct_a','viaduct_b'],objective:'Drive home to West Dallas. The police are watching the roads',failIf:[{detected:true}],onFail:{flags:{st_river_home:true}},spawn:[ped('viaduct_a','deputy',on('hoover_camp','west_dallas_scrap',.6),{name:'Deputy',behavior:'guard',faction:'civilian'}),ped('viaduct_b','deputy',R('west_dallas_scrap',-45,4),{name:'Deputy',behavior:'guard',faction:'civilian'})]}),...branch([['st_river_home',go(R('west_dallas_scrap',-6,6),'The police have seen your car. Leave it, and go home on foot along the river',{onFoot:true,music:'sorrow'})]])]),
   use('west_dallas_scrap','Throw the pistols into the metal crusher','Get rid of the pistols at the scrapyard',{hold:3,music:'sorrow',spawn:[who('tully','Tully Banks','worker',F('west_dallas_scrap',3,3),'tully_banks')],say:`tully: Put them in there, Clyde. The machine will flatten them, and I won't tell anybody that you were here.`}),
   cut('',[shot('barrow_station',[4,1.6,7],'@cumie',6,`cumie: Mrs. Priddy has told the police that you were there, Clyde. She picked out your photograph. It was on the radio.
@@ -535,7 +543,8 @@ mission(C,'st_06_stringtown','The Last Dance at Stringtown','5 August 1932','st_
    raymond: You don't know that!
    clyde: I saw his hand, Raymond. He had a wife there, and you shot him for nothing.`,{music:'sorrow'}),
   cut('West Dallas',[
-   shot('parker_house',[5,1.6,8],'parker_house',4,`Radio announcer: A deputy sheriff was shot dead last night at a dance in Stringtown, Oklahoma. He had three children. The police are looking for Clyde Barrow, twenty-two, of West Dallas.`,{to:[-2,0,-2]}),
+   shot('parker_house',[5,1.6,8],'parker_house',4,`Radio announcer: A deputy sheriff was shot dead last night at a dance in Stringtown, Oklahoma.
+    Radio announcer: He had three children. The police are looking for Clyde Barrow, twenty-two, of West Dallas.`,{to:[-2,0,-2]}),
    shot('@emma',[-.8,1.5,1.6],'@bonnie',4,`emma: Turn off the radio, Bonnie. You can't see him any more. They'll kill him, and they'll kill anybody who is with him.`,{near:'parker_house',fov:32})],
    {teleport:'parker_house',swap:'bonnie',spawn:[who('emma','Emma Parker','woman_town',I('parker_house',1,1),'emma_parker')]}),
   swap('bonnie'),

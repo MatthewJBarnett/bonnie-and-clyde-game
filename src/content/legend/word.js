@@ -16,108 +16,108 @@ export default [
  ...['dallas','west_dallas','joplin','gibsland','boise_city'].map(t=>N('town_'+t,'town',t,t,'','')),
 ...bills(`
 == where
-For what was done at {place}, {time}.
-Sought over the business at {place}, {time}.
+Wanted for the crime at {place}, {time}.
+Wanted in connection with {place}, {time}.
 == car
-Was driving a {car}, and not slowly.
-Goes about in a {car}.
+Was last seen driving a {car}.
+Drives a {car}.
 == plate
-Drives a {car}. PLATE {plate}. Write it on your cuff.
-{car}, PLATE {plate}. Look at the plate first and the driver second.
+Drives a {car}, license plate {plate}. If you see it, call the sheriff.
+{car}, LICENSE PLATE {plate}. Do not try to stop this car.
 == coat
-When last seen, had on: {coat}.
-Clothing: {coat}. May have changed it. Most people do.
+Was last seen wearing: {coat}.
+Clothing: {coat}. May have changed it since.
 == mask
-Kept a handkerchief over the face, so we cannot help you there.
-Face was covered. {who} remembers the hat.
+Wore a handkerchief over the face. No description.
+Face was covered. {who} saw only the eyes.
 == face
-No photograph. {who} would know the face again, and says so daily.
-No picture to be had. Described by {who} as "ordinary, until you looked."
+No photograph. {who} saw the face and can identify it.
+No photograph. {who} gave the police a description.
 == noface
-No photograph and no description. We are doing what we can.
+No photograph and no description. Any information is welcome.
 == hero
-(in pencil) Not by us.
-(in pencil) Paid my note at the bank. Leave them be.
+(in pencil) Leave them alone! They help poor people.
+(in pencil) They paid my debt at the bank. God bless them.
 == butcher
-(in pencil) He had a wife. Somebody print that.
-(in pencil) Bar your door.
+(in pencil) They killed a man with a wife and children.
+(in pencil) Lock your doors at night.
 == famous
-(in pencil) I shook the hand. Ask me at the barber's.
-(in pencil) Please stop taking these. - The clerk
+(in pencil) I met them and shook hands.
+(in pencil) Please stop taking these posters. - The clerk
 == ghost
-(in pencil) If nobody knows, who is this a picture of?
+(in pencil) Has anybody ever seen this person?
 `),
 ...whys(`
 == seen
 {who} saw it.
 == call
-{who} rang {to} at {time}.
+{who} telephoned {to} at {time}.
 == phone
-{from} rang {to}, long distance, {time}. It took the operator two tries.
+{from} telephoned {to}, {time}.
 == telegram
-{from} sent a wire to {to}. The boy brought it round at {time}.
+{from} sent a telegram to {to}. It arrived at {time}.
 == teletype
-It came off the machine in {to} at {time}. {from} had typed it.
+{from} sent it to {to} by teletype, {time}.
 == car
-No wire out of {from}, so a man drove it to {to}. He got in at {time}.
+The telegraph was closed, so a man drove from {from} to {to} with the news. He arrived at {time}.
 == mail
-{from} put it in the mail. {to} opened it at {time}.
+{from} sent a letter to {to}. It was opened at {time}.
 == paper
-{to} read it in the paper, {time}.
+{to} read it in the newspaper, {time}.
 == radio
-{to} had it from the radio, {time}.
+{to} heard it on the radio, {time}.
 == talk
-Somebody from {from} told somebody in {to}, {time}. That's all it was. People talk.
+Somebody from {from} told somebody in {to} about it, {time}.
 == tip
-{who} went to {to} with it, {time}, and asked about the reward.
+{who} went to {to} and reported it for the reward, {time}.
 == hamer
-Hamer read it off the desk in {from}, {time}, and bought his own coffee.
+Frank Hamer read the report in {from}, {time}.
 == poster
-{from} had a bill printed, and {to} read it on the wall. That was {time}.
+{from} had a poster printed, and people in {to} read it, {time}.
 `),
 ...desks(`
 == report
-Statement of {who}, {time}, {place}.
+Statement by {who}, {time}, {place}.
 == bulletin
-From {from}, {time}. Hold for: {o}. {car}. Plate {plate}.
+From {from}, {time}. Wanted: {o}. {car}. Plate {plate}.
 == sighting
-{time}. {o} seen near {place}, says {who}.
+{time}. {who} reports seeing {o} near {place}.
 == tip
-{time}. Caller gave no name. Says {o} at {place}. Caller sounded cheerful.
+{time}. A caller said to look for {o} at {place}. The caller did not give a name.
 == wrong
-{time}, {place}. Description fits {o}. Bring him in. (Below, another pen:) Was at his sister's christening. Eleven witnesses and a cake.
+{time}, {place}. This man fits the description of {o}. Arrest him. (Below, in other ink:) Released. He was at a christening that day, and eleven people saw him there.
 == question
-{place}. Lamps at odd hours. Who pays the rent?
+Lights at {place} at odd hours. Find out who pays the rent.
 == empty
-Two dog licenses and a complaint about a rooster. Nothing in here about you.
+Two dog licenses and a complaint about a noisy rooster. There is nothing about you here.
 == take
 Take the page
 == change
-Change the plate and the car, in the same ink
+Write down a different plate and car
 == plant
-Slip in a sighting that never was, at {town}
+Add a false sighting at {town}
 == back
-Put it back the way it lay
+Put the page back
 == photograph
-{o}, taken {time}. Front and side. Looks straight at the camera, as though it owed them money.
+{o}, photographed {time}. Front and side.
 == prints
-Ten fingers, {o}, {time}. The left thumb twice. The ink ran.
+Fingerprints of {o}, taken {time}.
 == statement
-{o}, {time}, asked where the rest of them stayed. Said {place}. Said it easily.
+{o}, {time}. Asked where the others were hiding. Answered: {place}.
 == suspect
-{time}, {place}. Name given: {o}, by {who}. Known in town. Ask where the evening was spent.
-{place}, {time}. {who} says {o}. Talk to the landlady first, and to {o} second.
+{time}, {place}. Suspect: {o}, named by {who}. Ask where the suspect was that evening.
+{place}, {time}. {who} says that it was {o}. Question the landlady first, and then the suspect.
 == exposed
-{time}. Went out to {place}. Nobody has lived there since the roof came in. {o} lied to us, and very politely.
+{time}. Searched {place}. Nobody has lived there for years. {o} lied to us.
 == missing
-{time}. A page is gone from this file. Whoever has it, please bring it back. Asked {from} for theirs.
+{time}. A page is missing from this file. Asked {from} for a copy.
 == torn
-It comes away in one piece, except for the nails. They will print another.
-One wall less. The rest of the town can still read.
+You tear the poster down. They will print another one.
+One poster fewer. There are more of them in town.
 == pouch_keep
-Keep the pouch
+Keep the mail pouch
 == pouch_change
-Write another car into it, and hand it back
+Write a different car into the report and give the pouch back
 == pouch_back
-Hand it back and wish him a good road
+Give the mail pouch back
 `)];

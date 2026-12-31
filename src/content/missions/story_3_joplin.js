@@ -32,11 +32,13 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    buck: I can only cook beans.`)]),
   cut('',[shot('ghost_town',[-20,5,26],'ghost_town',5,`buck: Nobody has lived in this town for years. We can talk here. What did you want to ask me, Clyde?
     clyde: I've missed you, Buck. Will you and Blanche come and stay with us for a while?
-    buck: Only for two weeks. We'll drink beer and play cards, and then I'll buy my forty acres and start my farm. I won't rob anybody with you, Clyde.`,{to:[8,0,-6],lookUp:3})]),
+    buck: Only for two weeks. We'll drink beer and play cards, and then I'll buy my forty acres and start my farm.
+    buck: I won't rob anybody with you, Clyde.`,{to:[8,0,-6],lookUp:3})]),
 
   swap('bonnie',{objective:'Bonnie: look for Blanche'}),
   use('@blanche','Sit down beside Blanche','Blanche is sitting alone on the steps of the church',{hold:1}),
-  talk(`blanche: Buck once escaped from prison, and I asked him to go back and finish his sentence, so that we could live without hiding. He did it for me. He knocked at the prison gate, at Christmas.
+  talk(`blanche: Buck once escaped from prison, and I asked him to go back and finish his sentence, so that we could live without hiding.
+    blanche: He did it for me. He knocked at the prison gate, at Christmas.
    bonnie: He must love you very much.
    blanche: He does. But he loves his brother too, and I'm afraid that he'll do whatever Clyde asks.
    blanche: So please tell me, Bonnie. If we stay with you, will there be shooting?`),
@@ -50,7 +52,8 @@ mission(C,'st_13_full_pardon','A Full Pardon','22 March 1933','st_12_red_lamp',{
    blanche: But Buck wants to go with his brother, and I won't leave Buck. So I'm coming too.`),
   label('go'),
   cut('',[shot('ghost_town',[-26,6,30],'@tuttle',5,`wd_jones: Clyde! A man in a Model T is coming! He has something big with three legs on the back seat!
-    tuttle: Buck Barrow? I'm Lemuel Tuttle, from the Cimarron Sentinel. The Governor wants a photograph in the newspaper of a prisoner whom she has pardoned.`,{lookUp:2,fov:36}),
+    tuttle: Buck Barrow? I'm Lemuel Tuttle, from the Cimarron Sentinel.
+    tuttle: The Governor wants a photograph in the newspaper of a prisoner whom she has pardoned.`,{lookUp:2,fov:36}),
    shot('@buck',[.8,1.5,1.6],'@buck',5,`buck: That's me. Where do you want me to stand?
     blanche: Buck, if he photographs you together with Clyde, everybody will know that you're with your brother, and they'll put you back in prison!`,{near:'ghost_town',fov:30})],{music:'town',spawn:[ped('tuttle','man_town',F('ghost_town',3,22),{name:'Lemuel Tuttle, of the Sentinel',behavior:'work',essential:true}),parked('tuttle_car','ford_model_t','ghost_town',-34,{locked:true}),prop('tripod','crate',F('ghost_town',3,20)),thing('c1','canned_beans',F('ghost_town',-8,5),'Jar of peaches'),thing('c2','canned_beans',F('ghost_town',9,9),'Tin of crackers'),thing('c3','coca_cola',F('ghost_town',2,-6),'Bottle of sarsaparilla'),{...thing('c4','bar',F('ghost_town',-3,8),'Rifle, leaning against the church'),quest:true}],place:[act('buck',F('ghost_town',0,6),'tuttle'),act('blanche',F('ghost_town',1.5,6),'tuttle')]}),
   swap('clyde',{checkpoint:true}),
@@ -103,7 +106,8 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
  setup:{hour:17.5,weather:'clear',heat:0,character:'bonnie',teleport:'joplin_hideout'},
  stages:[
   cut('7 April 1933',[
-   shot('joplin_hideout',[4,1.7,9],'joplin_hideout',4,`blanche: I've written down three rules. First, no guns on my tablecloth. Second, whoever cooks doesn't have to wash the dishes. Third, we close the curtains at night, and nobody tells the neighbours his real name.`,{lookUp:4,to:[-1,0,-1]}),
+   shot('joplin_hideout',[4,1.7,9],'joplin_hideout',4,`blanche: I've written down three rules. First, no guns on my tablecloth. Second, whoever cooks doesn't have to wash the dishes.
+    blanche: Third, we close the curtains at night, and nobody tells the neighbours his real name.`,{lookUp:4,to:[-1,0,-1]}),
    shot('@buck',[.8,1.5,1.7],'@buck',4,`buck: Can I put my feet on the table, honey?
     blanche: No, Buck. And you can start by helping me with supper.`,{near:'joplin_hideout',fov:34})],
    {music:'town',spawn:[BUCK(I('joplin_hideout',2,1),{behavior:'sit'}),BLANCHE(I('joplin_hideout',-2,-1),{behavior:'work'}),WD(I('joplin_hideout',0,3),{behavior:'idle'}),who('ada','Ada Pruitt','woman_town',F('joplin_hideout',12,9),'ada_pruitt')]}),
@@ -119,7 +123,8 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
    ['tea','Invite her for coffee, so that she likes you and stops asking questions','',{st_ada_friend:true},{sympathy:3}],
    ['short','Be polite, but go inside quickly','',{st_ada_cold:true}]]),
   go('joplin_saloon','Buy beer. Go to the House of Lords, the bar in the middle of town, and stand in line',{checkpoint:true,music:'speakeasy'}),
-  talk(`ruby: Be patient, everybody! We sold every bottle this morning, but the truck is bringing more! You've waited for thirteen years, so you can wait for one more minute!
+  talk(`ruby: Be patient, everybody! We sold every bottle this morning, but the truck is bringing more!
+    ruby: You've waited for thirteen years, so you can wait for one more minute!
    stan: Let's drink to President Roosevelt, who gave us our beer back!
    ruby: Come to the front, honey. You're the only lady here, so you get the first case.`,{spawn:[who('ruby','Ruby Lamar','woman_town',I('joplin_saloon',0,-3),'ruby_lamar'),who('stan','Big Stan Kowalski','worker',I('joplin_saloon',3,1),'stan_kowalski'),thing('case1','moonshine',I('joplin_saloon',-2,-2),'Case of beer')]}),
   talk(`maddox: Good evening, ma'am. I'm Orrin Maddox, the chief of police. May I buy you a drink?
@@ -133,7 +138,8 @@ mission(C,'st_14_house_rules','House Rules','7 April 1933','st_13_full_pardon',{
   swap('bonnie'),
   talk(`maddox: Your husband plays well, ma'am. But he looks worried.
    bonnie: He's always nervous when he plays for people, Chief.
-   maddox: One of my men wants to search a house on Thirty-Fourth Street, because the curtains are always closed. He thinks that they're selling alcohol.
+   maddox: One of my men wants to search a house on Thirty-Fourth Street, because the curtains are always closed.
+    maddox: He thinks that they're selling alcohol.
    bonnie: And will you search it, Chief?
    maddox: In a week or so, when I have the papers from the judge. There's no hurry.`),jump('case'),
   label('stan'),st('minigame',{game:'arm_wrestle',opts:{opponent:'Big Stan',difficulty:3},objective:'Big Stan will carry the case to your car if you beat him at arm-wrestling'}),
@@ -170,7 +176,8 @@ mission(C,'st_15_the_cigar','The Cigar','11 April 1933','st_14_house_rules',{
  setup:{hour:11.5,weather:'clear',heat:0,character:'bonnie',teleport:'joplin_hideout',companions:['wd_jones']},
  stages:[
   talk(`clyde: We owe fifty dollars for the apartment, and I have six.
-   buck: I won't rob anybody, Clyde, I promised Blanche. But I noticed that the jeweler in Neosho closes for lunch every day and eats it in the back room.
+   buck: I won't rob anybody, Clyde, I promised Blanche.
+    buck: But I noticed that the jeweler in Neosho closes for lunch every day and eats it in the back room.
    blanche: Buck! You're helping him!
    buck: I only told him when the man has lunch, honey.`,{spawn:[BUCK(F('joplin_hideout',2,5)),BLANCHE(F('joplin_hideout',4,5))]}),
   use('@ring_clerk','Try on a ring','Bonnie: go into the jewelry store in Neosho as a customer and find out where the owner keeps his keys',{hold:2,spawn:[who('ring_clerk','Septimus Clore','banker',I('joplin_jeweler',0,-2),'septimus_clore',{behavior:'work'}),thing('keys','lockpick',I('joplin_jeweler',4,-4),'Ring of keys')]}),
@@ -288,7 +295,8 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
   st('collect',{keys:['paper'],objective:'Take a newspaper'}),
   go('dallas_theatre','Walk to the Palace cinema, where they are showing the pictures too',{say:`bonnie: Nobody will recognise me in this rain, if I keep my hat down.`}),
   cut('Palace Movie House',[
-   shot('dallas_theatre',[5,3,11],'dallas_theatre',5,`Newsreel: The police in Joplin, Missouri, have found these pictures of the criminals Bonnie and Clyde! This is Clyde Barrow, the killer, and this is his girlfriend with her cigar!`,{lookUp:5}),
+   shot('dallas_theatre',[5,3,11],'dallas_theatre',5,`Newsreel: The police in Joplin, Missouri, have found these pictures of the criminals Bonnie and Clyde!
+    Newsreel: This is Clyde Barrow, the killer, and this is his girlfriend with her cigar!`,{lookUp:5}),
    shot('@bonnie',[.8,1.3,1.5],'@bonnie',4,`woman_row: She's so small! She doesn't look dangerous at all.
     man_row: She helped to kill two policemen, Mildred. Of course she's dangerous.`,{near:'dallas_theatre',fov:28})],{grade:'newsreel',music:'newsreel',spawn:[ped('woman_row','woman_town',I('dallas_theatre',3,2),{name:'Woman in the next row',behavior:'sit',essential:true}),ped('man_row','man_town',I('dallas_theatre',4,2),{name:'Her husband',behavior:'sit',essential:true})]}),
   st('collect',{keys:['lf1','lf2','lf3','lf4','lf5'],timeLimit:55,checkpoint:true,grade:'color',disarm:true,music:'tension',objective:'The cinema has put up five big pictures of Bonnie. Take them all down before the film ends, and do not let the usher see you',onFail:{flags:{st_seen_palace:true}},spawn:[ped('usher','worker',I('dallas_theatre',-3,5),{name:'Usher',behavior:'wander',essential:true}),...[[-4,6,'Picture at the ticket window'],[4,6,'Picture at the stairs'],[-5,3,'Picture at the candy counter'],[5,3,'Picture at the ladies\' room'],[0,8,'Picture outside the door']].map(([r,o,l],i)=>({...thing('lf'+(i+1),'wanted_poster',i===4?F('dallas_theatre',2,2):I('dallas_theatre',r,o),l),quest:true}))]}),
@@ -311,7 +319,8 @@ mission(C,'st_17_developed','Developed','17 April 1933','st_16_thirteenth_of_apr
    opal: My editor said that nobody buys a newspaper because of a rose.`)],['st_pose_laugh',talk(`opal: There was another picture where you're laughing, because the cigar is falling out of your mouth. I wanted to print that one instead.
    opal: My editor said that people want to be afraid of you.`)]],[talk(`opal: You look very dangerous in that picture. Where did you learn that?
    bonnie: I was in all the school plays. I was only acting.`)]),
-  talk(`opal: Every newspaper has a copy of that picture, but the copies are bad. Only these negatives show your face clearly. With them, anybody could still recognise you in ten years' time.
+  talk(`opal: Every newspaper has a copy of that picture, but the copies are bad.
+    opal: Only these negatives show your face clearly. With them, anybody could still recognise you in ten years' time.
    bonnie: I don't think that I'll be alive in ten years.
    opal: But if you are, do you want to be famous, or do you want to live somewhere in peace? You can't have both.`),
   pick('Opal is ready to write down what Bonnie says. The negatives are lying on her desk.',[
@@ -379,7 +388,8 @@ mission(C,'st_18_undertaker','Mr. Purvis, Undertaker','27 April 1933','st_17_dev
    purvis: I'm an undertaker, miss. In Gibsland.
    buck: Then be nice to him, Clyde! One day he might have to bury us!
    bonnie: If you do, Mr. Purvis, will you make me look pretty?
-   purvis: I'd do my best, Miss Parker. And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that.
+   purvis: I'd do my best, Miss Parker.
+    purvis: And if a family doesn't want anybody to look into the coffin, I keep it closed, and I don't ask why. People trust me with that.
    clyde: Let's talk about something else, please.`),
   st('minigame',{game:'dice',opts:{stake:0,opponent:'Sophie Lane'},objective:'Sophie has dice with her. Play against her'}),
   go(R('kilgore_field',-60),'A policeman with a lantern is standing in the road. Stop the car, and behave like an ordinary family',{inVehicle:true,checkpoint:true,music:'tension',spawn:[ped('constable','deputy',R('kilgore_field',-56,3),{name:'Constable',faction:'civilian',behavior:'guard'})]}),

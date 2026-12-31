@@ -89,7 +89,11 @@ if __name__ == '__main__':
     if n > 1 and len(jobs) > 1:
         outfit(describe('farmer'), 256, False) # fills the shared caches before the others start
         import multiprocessing as mp
-        with mp.get_context('spawn').Pool(min(n, len(jobs)), maxtasksperchild=12) as pool: rows = list(pool.imap_unordered(one, jobs))
+        with mp.get_context('spawn').Pool(min(n, len(jobs)), maxtasksperchild=12) as pool: 
+            rows = []; it = pool.imap_unordered(one, jobs)
+            while len(rows) < len(jobs):
+                try: rows.append(it.next(timeout=1500)); catalog(rows[-1:]) # written as people finish; a worker killed for lack of memory never answers
+                except mp.TimeoutError: got = {r['id'] for r in rows}; rows += [dict(id=i, failed='no answer, probably out of memory: build again') for i, _ in jobs if i not in got]; pool.terminate()
     else: rows = [one(j) for j in jobs]
     catalog(rows); bad = [r['id'] for r in rows if r.get('failed')]; print('done', len(rows) - len(bad), 'failed', bad)
     if a == ['all'] and 'BC_PEOPLE_OUT' not in os.environ: import clips; clips.main()

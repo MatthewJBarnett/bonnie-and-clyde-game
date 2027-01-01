@@ -84,6 +84,12 @@
    "over": false
   },
   {
+   "id": "vo_00f27042_clyde",
+   "seconds": 0.95,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_01013adf",
    "seconds": 3.3,
    "over": false
@@ -238,6 +244,18 @@
    "over": false
   },
   {
+   "id": "vo_0273d29e_man",
+   "seconds": 0.83,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_0273d29e_woman",
+   "seconds": 0.94,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_0276723d",
    "seconds": 2.94,
    "over": false
@@ -357,6 +375,12 @@
    "over": false
   },
   {
+   "id": "vo_035d30f9_kelly",
+   "seconds": 1.32,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_037ee22b",
    "seconds": 3.19,
    "over": false
@@ -443,6 +467,18 @@
   {
    "id": "vo_053cbc5e_deputy",
    "seconds": 1.6,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_058292d4_man",
+   "seconds": 0.53,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_058292d4_woman",
+   "seconds": 0.67,
    "over": false,
    "street": true
   },
@@ -621,6 +657,12 @@
    "over": false
   },
   {
+   "id": "vo_07eb3525_buck",
+   "seconds": 1.31,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_07f636af_man",
    "seconds": 0.82,
    "over": false,
@@ -650,9 +692,27 @@
    "street": true
   },
   {
+   "id": "vo_08481a2d_ma_barker",
+   "seconds": 1.43,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_084de884",
    "seconds": 5.65,
    "over": false
+  },
+  {
+   "id": "vo_086bd840_clyde",
+   "seconds": 1.32,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_086d7d71_man",
+   "seconds": 1.65,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_08785ce7_preacher",
@@ -851,6 +911,12 @@
    "over": false
   },
   {
+   "id": "vo_0aa75d7a_man",
+   "seconds": 0.98,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_0aa9feb3",
    "seconds": 3.84,
    "over": false
@@ -919,6 +985,18 @@
    "id": "vo_0be5061d",
    "seconds": 4.87,
    "over": true
+  },
+  {
+   "id": "vo_0c1fbf52_man",
+   "seconds": 1.46,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_0c1fbf52_woman",
+   "seconds": 1.63,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_0c27289d",
@@ -1076,6 +1154,12 @@
    "over": false
   },
   {
+   "id": "vo_0e9cb708_policeman",
+   "seconds": 0.82,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_0ed481b4",
    "seconds": 2.77,
    "over": false
@@ -1211,6 +1295,12 @@
    "over": false
   },
   {
+   "id": "vo_10e38d4f_bonnie",
+   "seconds": 1.2,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_10e8b6d7",
    "seconds": 2.06,
    "over": false
@@ -1284,6 +1374,12 @@
   {
    "id": "vo_1199408a_woman",
    "seconds": 3.25,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_11be9237_buck",
+   "seconds": 1.47,
    "over": false,
    "street": true
   },
@@ -1374,6 +1470,12 @@
    "id": "vo_12aa0ff2",
    "seconds": 7.48,
    "over": false
+  },
+  {
+   "id": "vo_12d4e0c5_bonnie",
+   "seconds": 1.23,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_12dbad43",
@@ -1590,6 +1692,12 @@
    "street": true
   },
   {
+   "id": "vo_14c95bb7_ma_barker",
+   "seconds": 1.76,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_14cde7f3_clyde",
    "seconds": 1.16,
    "over": false,
@@ -1644,6 +1752,12 @@
    "id": "vo_15e761fb",
    "seconds": 3.07,
    "over": false
+  },
+  {
+   "id": "vo_15e8b88e_dillinger",
+   "seconds": 1.32,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_15f90033",
@@ -1769,6 +1883,12 @@
   {
    "id": "vo_17edcf2d_ma_barker",
    "seconds": 2.14,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_1809f71e_man",
+   "seconds": 0.7,
    "over": false,
    "street": true
   },
@@ -2012,6 +2132,12 @@
    "street": true
   },
   {
+   "id": "vo_1a6c1f6f_bonnie",
+   "seconds": 1.71,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_1a6fc93d_man",
    "seconds": 1.99,
    "over": false,
@@ -2155,6 +2281,12 @@
    "over": false
   },
   {
+   "id": "vo_1b13a144_kelly",
+   "seconds": 1.25,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_1b2f235d",
    "seconds": 4,
    "over": false
@@ -2163,6 +2295,12 @@
    "id": "vo_1b3070be",
    "seconds": 1.36,
    "over": false
+  },
+  {
+   "id": "vo_1b3c9453_bonnie",
+   "seconds": 1.4,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_1ba0e982",
@@ -2180,6 +2318,18 @@
    "over": false
   },
   {
+   "id": "vo_1bae48a4_st_clair",
+   "seconds": 1.94,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_1bb24c4f_policeman",
+   "seconds": 0.79,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_1bb6f1b9",
    "seconds": 3.82,
    "over": false
@@ -2194,6 +2344,18 @@
    "id": "vo_1bebd936",
    "seconds": 6.29,
    "over": false
+  },
+  {
+   "id": "vo_1c1ec293_man",
+   "seconds": 1.15,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_1c1ec293_woman",
+   "seconds": 1.16,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_1c32c575",
@@ -2619,6 +2781,12 @@
    "over": false
   },
   {
+   "id": "vo_1f73ce42_bonnie",
+   "seconds": 0.96,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_1f99e80c_nelson",
    "seconds": 3,
    "over": false,
@@ -2840,6 +3008,12 @@
    "street": true
   },
   {
+   "id": "vo_222e6898_buck",
+   "seconds": 1.79,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_224b6cb7_old_woman",
    "seconds": 2.65,
    "over": false,
@@ -2884,6 +3058,12 @@
    "street": true
   },
   {
+   "id": "vo_22e5fcdb_kelly",
+   "seconds": 1.06,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_22ecb3bd",
    "seconds": 3.35,
    "over": false
@@ -2908,6 +3088,24 @@
    "id": "vo_2360082d",
    "seconds": 3.79,
    "over": false
+  },
+  {
+   "id": "vo_23765362_bonnie",
+   "seconds": 1.09,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_239aad31_blanche",
+   "seconds": 1.1,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_23c3200e_policeman",
+   "seconds": 2.09,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_23d48a81",
@@ -3078,6 +3276,18 @@
    "street": true
   },
   {
+   "id": "vo_24e7c624_man",
+   "seconds": 0.76,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_24e7c624_woman",
+   "seconds": 0.76,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_250b55e7_dillinger",
    "seconds": 2.18,
    "over": false,
@@ -3101,6 +3311,12 @@
   {
    "id": "vo_2584cbda_man",
    "seconds": 2.98,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_2597b853_floyd",
+   "seconds": 1.75,
    "over": false,
    "street": true
   },
@@ -3468,6 +3684,18 @@
    "over": false
   },
   {
+   "id": "vo_28abf6bf_man",
+   "seconds": 1.42,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_28abf6bf_woman",
+   "seconds": 1.53,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_28b1db3b",
    "seconds": 7.73,
    "over": false
@@ -3582,6 +3810,12 @@
   {
    "id": "vo_2968e7a2_worker",
    "seconds": 1.75,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_298b319a_dillinger",
+   "seconds": 1.25,
    "over": false,
    "street": true
   },
@@ -3943,6 +4177,12 @@
    "over": false
   },
   {
+   "id": "vo_2c0f7153_clyde",
+   "seconds": 1.08,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_2c3a553f",
    "seconds": 5.21,
    "over": false
@@ -4261,6 +4501,12 @@
    "over": false
   },
   {
+   "id": "vo_2f6c5eb5_clyde",
+   "seconds": 1.23,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_2f9ce143",
    "seconds": 1.5,
    "over": false
@@ -4326,6 +4572,30 @@
    "over": false
   },
   {
+   "id": "vo_304af1c1_man",
+   "seconds": 1.42,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_304af1c1_woman",
+   "seconds": 1.7,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_305fa01c_man",
+   "seconds": 0.8,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_305fa01c_woman",
+   "seconds": 0.87,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3063a047",
    "seconds": 5.38,
    "over": false
@@ -4384,6 +4654,12 @@
    "id": "vo_30f061e3",
    "seconds": 7,
    "over": false
+  },
+  {
+   "id": "vo_313c9462_blanche",
+   "seconds": 1.46,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_3146f65e",
@@ -4566,6 +4842,12 @@
    "over": false
   },
   {
+   "id": "vo_32173416_buck",
+   "seconds": 1.39,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_321d8855",
    "seconds": 1.82,
    "over": false
@@ -4688,6 +4970,12 @@
    "over": false
   },
   {
+   "id": "vo_33942e78_bonnie",
+   "seconds": 1.2,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_339b917d",
    "seconds": 3.01,
    "over": false
@@ -4781,6 +5069,18 @@
    "street": true
   },
   {
+   "id": "vo_35e6ee51_man",
+   "seconds": 0.96,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_35e6ee51_woman",
+   "seconds": 0.95,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_35eb0636_buck",
    "seconds": 2.07,
    "over": false,
@@ -4828,6 +5128,12 @@
    "over": false
   },
   {
+   "id": "vo_369e2754_bonnie",
+   "seconds": 1.2,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_36b81033",
    "seconds": 7,
    "over": false
@@ -4857,6 +5163,12 @@
    "id": "vo_36e4bbd4",
    "seconds": 7.06,
    "over": false
+  },
+  {
+   "id": "vo_3731cd0f_clyde",
+   "seconds": 0.86,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_375127e4_deputy",
@@ -5007,6 +5319,12 @@
    "street": true
   },
   {
+   "id": "vo_38e51cfc_policeman",
+   "seconds": 1.04,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3900e3a9",
    "seconds": 2.96,
    "over": false
@@ -5045,6 +5363,12 @@
    "over": false
   },
   {
+   "id": "vo_3985c709_clyde",
+   "seconds": 1.25,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3988752a",
    "seconds": 3.24,
    "over": false
@@ -5058,6 +5382,12 @@
    "id": "vo_39b51cdd",
    "seconds": 6.85,
    "over": false
+  },
+  {
+   "id": "vo_39b8abfe_ma_barker",
+   "seconds": 1.44,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_39bb0469",
@@ -5170,6 +5500,12 @@
    "over": false
   },
   {
+   "id": "vo_3ad59692_clyde",
+   "seconds": 1.16,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3afbadf7_hobo",
    "seconds": 2.78,
    "over": false,
@@ -5255,8 +5591,26 @@
    "street": true
   },
   {
+   "id": "vo_3c199be2_clyde",
+   "seconds": 1.35,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3c7cb724_preacher",
    "seconds": 4.28,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_3c92d366_man",
+   "seconds": 1.21,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_3c92d366_woman",
+   "seconds": 1.39,
    "over": false,
    "street": true
   },
@@ -5269,6 +5623,18 @@
    "id": "vo_3cb07914",
    "seconds": 3.89,
    "over": false
+  },
+  {
+   "id": "vo_3cd9c5ee_man",
+   "seconds": 1.51,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_3cd9c5ee_woman",
+   "seconds": 1.81,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_3cf58146_country_woman",
@@ -5404,6 +5770,18 @@
    "over": false
   },
   {
+   "id": "vo_3ddb9e37_man",
+   "seconds": 1.05,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_3ddb9e37_woman",
+   "seconds": 1.09,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3de032a3",
    "seconds": 3.18,
    "over": false
@@ -5457,9 +5835,27 @@
    "over": false
   },
   {
+   "id": "vo_3ecaa2c1_man",
+   "seconds": 1,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_3ecaa2c1_woman",
+   "seconds": 1.06,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_3ee3517e",
    "seconds": 2.87,
    "over": false
+  },
+  {
+   "id": "vo_3f1f05fb_buck",
+   "seconds": 1.02,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_3f2da2c5",
@@ -5496,6 +5892,12 @@
    "id": "vo_3f8eebd4",
    "seconds": 6.17,
    "over": false
+  },
+  {
+   "id": "vo_3fb68e34_policeman",
+   "seconds": 0.73,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_3fdd418c",
@@ -5925,6 +6327,12 @@
    "street": true
   },
   {
+   "id": "vo_4436b78d_clyde",
+   "seconds": 0.66,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_44623752_blanche",
    "seconds": 2.14,
    "over": false,
@@ -6066,6 +6474,18 @@
    "street": true
   },
   {
+   "id": "vo_45fb14ba_man",
+   "seconds": 1.03,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_45fb14ba_woman",
+   "seconds": 1.06,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_45fe4e56_deputy",
    "seconds": 2.02,
    "over": false,
@@ -6075,6 +6495,12 @@
    "id": "vo_460aaa9d",
    "seconds": 4.45,
    "over": false
+  },
+  {
+   "id": "vo_4630dfdc_bonnie",
+   "seconds": 1.27,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_463225f6_ma_barker",
@@ -6173,6 +6599,12 @@
   {
    "id": "vo_473ca22d_policeman",
    "seconds": 4.06,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_478222f7_bonnie",
+   "seconds": 1.26,
    "over": false,
    "street": true
   },
@@ -6530,6 +6962,18 @@
    "street": true
   },
   {
+   "id": "vo_4b7d66b4_bonnie",
+   "seconds": 1.21,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4b851291_dillinger",
+   "seconds": 1.02,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_4b869a29",
    "seconds": 3.5,
    "over": false
@@ -6544,6 +6988,12 @@
    "id": "vo_4b94a55d",
    "seconds": 3.23,
    "over": false
+  },
+  {
+   "id": "vo_4b954482_man",
+   "seconds": 0.82,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_4ba978d4",
@@ -6743,6 +7193,18 @@
    "street": true
   },
   {
+   "id": "vo_4d2c1cd7_man",
+   "seconds": 0.92,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4d2c1cd7_woman",
+   "seconds": 1.32,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_4d2c1cd7_worker",
    "seconds": 0.89,
    "over": false,
@@ -6773,6 +7235,18 @@
   {
    "id": "vo_4d68edbd_deputy",
    "seconds": 1.41,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4d68edbd_policeman",
+   "seconds": 1.38,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4d7907f4_buck",
+   "seconds": 0.94,
    "over": false,
    "street": true
   },
@@ -6834,6 +7308,24 @@
    "over": false
   },
   {
+   "id": "vo_4e8b0765_bonnie",
+   "seconds": 1.54,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4e8f8512_man",
+   "seconds": 0.74,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4e8f8512_woman",
+   "seconds": 0.81,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_4e932122",
    "seconds": 2.26,
    "over": false
@@ -6846,6 +7338,12 @@
   {
    "id": "vo_4ec8ce91_bonnie",
    "seconds": 3.66,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_4ee90f79_blanche",
+   "seconds": 1.29,
    "over": false,
    "street": true
   },
@@ -6918,6 +7416,12 @@
    "over": false
   },
   {
+   "id": "vo_4fcba1ef_st_clair",
+   "seconds": 1.12,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_4fd35241",
    "seconds": 8,
    "over": false
@@ -6959,6 +7463,12 @@
    "id": "vo_4ffd9604",
    "seconds": 5.7,
    "over": false
+  },
+  {
+   "id": "vo_5012d82f_bonnie",
+   "seconds": 1.21,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_5014e949_man",
@@ -7022,6 +7532,18 @@
    "id": "vo_50eb583b",
    "seconds": 1.49,
    "over": false
+  },
+  {
+   "id": "vo_50ef8aee_man",
+   "seconds": 2.1,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_50ef8aee_woman",
+   "seconds": 2.11,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_50ef8aee_worker",
@@ -7162,6 +7684,12 @@
    "over": false
   },
   {
+   "id": "vo_52870e4d_dillinger",
+   "seconds": 0.96,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_528e60d2",
    "seconds": 5.15,
    "over": false
@@ -7225,6 +7753,18 @@
    "over": false
   },
   {
+   "id": "vo_53637667_man",
+   "seconds": 1.66,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_53637667_woman",
+   "seconds": 1.82,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_536c6331",
    "seconds": 3.88,
    "over": false
@@ -7242,6 +7782,12 @@
   {
    "id": "vo_53915954_man",
    "seconds": 3.1,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_5398edf5_dillinger",
+   "seconds": 1.27,
    "over": false,
    "street": true
   },
@@ -7435,6 +7981,18 @@
    "street": true
   },
   {
+   "id": "vo_54b2e602_man",
+   "seconds": 0.84,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_54b2e602_woman",
+   "seconds": 0.91,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_54b62157",
    "seconds": 5.67,
    "over": false
@@ -7576,6 +8134,12 @@
   {
    "id": "vo_575b1d3a_worker",
    "seconds": 0.74,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_5762deab_nelson",
+   "seconds": 1.11,
    "over": false,
    "street": true
   },
@@ -7761,9 +8325,21 @@
    "over": false
   },
   {
+   "id": "vo_5a6bc4f8_floyd",
+   "seconds": 1.34,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_5a761bad",
    "seconds": 5.07,
    "over": false
+  },
+  {
+   "id": "vo_5a99615b_blanche",
+   "seconds": 1.62,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_5abfb835_farmer",
@@ -7798,6 +8374,18 @@
    "id": "vo_5b3b4e66",
    "seconds": 3.24,
    "over": false
+  },
+  {
+   "id": "vo_5b55804c_man",
+   "seconds": 0.86,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_5b55804c_woman",
+   "seconds": 1.01,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_5b874a51",
@@ -8207,6 +8795,18 @@
    "street": true
   },
   {
+   "id": "vo_5eda7294_ma_barker",
+   "seconds": 0.76,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_5f0d1df1_blanche",
+   "seconds": 1.77,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_5f24340d",
    "seconds": 1.44,
    "over": false
@@ -8267,6 +8867,12 @@
   {
    "id": "vo_5fe4073f_bonnie",
    "seconds": 1.84,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_6012eef6_bonnie",
+   "seconds": 0.96,
    "over": false,
    "street": true
   },
@@ -8378,6 +8984,12 @@
    "id": "vo_617a29e3",
    "seconds": 2.47,
    "over": false
+  },
+  {
+   "id": "vo_61864651_bonnie",
+   "seconds": 1.47,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_61931b9a",
@@ -8702,6 +9314,12 @@
    "over": false
   },
   {
+   "id": "vo_6499af7e_nelson",
+   "seconds": 1.12,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_64c98578",
    "seconds": 1.49,
    "over": false
@@ -8745,6 +9363,18 @@
    "street": true
   },
   {
+   "id": "vo_6533363b_man",
+   "seconds": 0.75,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_6533363b_woman",
+   "seconds": 0.82,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_654f52a2",
    "seconds": 2.42,
    "over": false
@@ -8763,6 +9393,12 @@
    "id": "vo_6596acc2",
    "seconds": 4.05,
    "over": false
+  },
+  {
+   "id": "vo_65fe8536_policeman",
+   "seconds": 0.82,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_66434242_buck",
@@ -8898,6 +9534,12 @@
    "id": "vo_672ddbd5",
    "seconds": 6.35,
    "over": false
+  },
+  {
+   "id": "vo_673164c2_bonnie",
+   "seconds": 1.18,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_6733d1a8_bride",
@@ -9051,6 +9693,12 @@
    "street": true
   },
   {
+   "id": "vo_68f181b0_nelson",
+   "seconds": 1.16,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_68fd3e84",
    "seconds": 5.57,
    "over": false
@@ -9112,6 +9760,12 @@
    "id": "vo_69f1648c",
    "seconds": 4.27,
    "over": false
+  },
+  {
+   "id": "vo_6a02c0ba_floyd",
+   "seconds": 2.35,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_6a2a366d_man",
@@ -9296,6 +9950,12 @@
    "street": true
   },
   {
+   "id": "vo_6c4a8786_kelly",
+   "seconds": 1.22,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_6c7b764a",
    "seconds": 0.91,
    "over": false
@@ -9379,6 +10039,18 @@
    "street": true
   },
   {
+   "id": "vo_6ce232ab_man",
+   "seconds": 0.69,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_6ce232ab_woman",
+   "seconds": 0.79,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_6ce69e6c",
    "seconds": 6.63,
    "over": false
@@ -9411,6 +10083,12 @@
    "over": false
   },
   {
+   "id": "vo_6d3e8951_man",
+   "seconds": 1.47,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_6d456ad4_buck",
    "seconds": 2.09,
    "over": false,
@@ -9431,6 +10109,12 @@
    "id": "vo_6da47f63",
    "seconds": 5.43,
    "over": false
+  },
+  {
+   "id": "vo_6de68bea_man",
+   "seconds": 0.56,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_6df903b4",
@@ -9501,6 +10185,18 @@
    "id": "vo_6e7a7072_st_clair",
    "seconds": 1.61,
    "over": false
+  },
+  {
+   "id": "vo_6e868a20_man",
+   "seconds": 0.97,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_6ee759f8_man",
+   "seconds": 2.56,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_6f21ac09_man",
@@ -9582,6 +10278,12 @@
    "over": false
   },
   {
+   "id": "vo_6fa68298_clyde",
+   "seconds": 1.34,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_6ff5fb15",
    "seconds": 4.65,
    "over": false
@@ -9650,6 +10352,12 @@
    "id": "vo_707a3389",
    "seconds": 8.72,
    "over": false
+  },
+  {
+   "id": "vo_70987cba_clyde",
+   "seconds": 1.3,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_70bb58ab",
@@ -9779,6 +10487,12 @@
   {
    "id": "vo_729e7806_deputy",
    "seconds": 1.16,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_72a27fdd_floyd",
+   "seconds": 1.51,
    "over": false,
    "street": true
   },
@@ -9944,6 +10658,12 @@
    "over": false
   },
   {
+   "id": "vo_73e3ca1b_floyd",
+   "seconds": 1.41,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_73e96b21",
    "seconds": 2.97,
    "over": false
@@ -9981,6 +10701,18 @@
    "over": false
   },
   {
+   "id": "vo_752745aa_man",
+   "seconds": 0.62,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_752745aa_woman",
+   "seconds": 0.69,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_753aa7fa_woman",
    "seconds": 3.13,
    "over": false,
@@ -10007,6 +10739,12 @@
   {
    "id": "vo_7564a18a_man",
    "seconds": 1.89,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_756cc0ed_nelson",
+   "seconds": 0.82,
    "over": false,
    "street": true
   },
@@ -10140,6 +10878,18 @@
   {
    "id": "vo_786a9246_man",
    "seconds": 2.3,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_7872ef55_man",
+   "seconds": 0.67,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_7872ef55_woman",
+   "seconds": 0.69,
    "over": false,
    "street": true
   },
@@ -10301,6 +11051,12 @@
    "id": "vo_79d05112",
    "seconds": 3.37,
    "over": false
+  },
+  {
+   "id": "vo_79dae2c1_st_clair",
+   "seconds": 1.54,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_79dfb3fb",
@@ -10476,6 +11232,12 @@
    "street": true
   },
   {
+   "id": "vo_7c3b79aa_man",
+   "seconds": 1.27,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_7c3b79aa_woman",
    "seconds": 1.38,
    "over": false,
@@ -10571,6 +11333,12 @@
    "over": false
   },
   {
+   "id": "vo_7daf36e0_man",
+   "seconds": 1.1,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_7db37d70",
    "seconds": 8.05,
    "over": false
@@ -10653,6 +11421,12 @@
    "id": "vo_7f28d132",
    "seconds": 4.51,
    "over": false
+  },
+  {
+   "id": "vo_7f521347_clyde",
+   "seconds": 1.21,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_7f909813",
@@ -10809,6 +11583,18 @@
    "over": false
   },
   {
+   "id": "vo_807be4aa_man",
+   "seconds": 1.18,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_807be4aa_woman",
+   "seconds": 1.28,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_80a7117f_deputy",
    "seconds": 2.28,
    "over": false,
@@ -10823,6 +11609,12 @@
    "id": "vo_80c4eba8",
    "seconds": 4.46,
    "over": true
+  },
+  {
+   "id": "vo_80d13532_clyde",
+   "seconds": 1.08,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_80ff5dde",
@@ -11101,6 +11893,12 @@
    "over": false
   },
   {
+   "id": "vo_84a69a5e_buck",
+   "seconds": 0.88,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_84b74e12_man",
    "seconds": 2.98,
    "over": false,
@@ -11109,6 +11907,12 @@
   {
    "id": "vo_84b74e12_woman",
    "seconds": 3.49,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_84ba15b5_clyde",
+   "seconds": 0.99,
    "over": false,
    "street": true
   },
@@ -11307,6 +12111,18 @@
    "over": false
   },
   {
+   "id": "vo_88d467df_man",
+   "seconds": 1.01,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_88d467df_woman",
+   "seconds": 1.11,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_88dc5700",
    "seconds": 2.41,
    "over": false
@@ -11324,6 +12140,12 @@
   {
    "id": "vo_8926c27c_policeman",
    "seconds": 2.2,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_89565feb_nelson",
+   "seconds": 1.47,
    "over": false,
    "street": true
   },
@@ -11375,6 +12197,18 @@
    "over": false
   },
   {
+   "id": "vo_8a5a5915_man",
+   "seconds": 1.92,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_8a5a5915_woman",
+   "seconds": 1.97,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_8a90569e",
    "seconds": 1.3,
    "over": false
@@ -11387,6 +12221,12 @@
   {
    "id": "vo_8ac7fc5b_man",
    "seconds": 2.18,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_8acbba78_kelly",
+   "seconds": 1.4,
    "over": false,
    "street": true
   },
@@ -11607,6 +12447,12 @@
    "over": false
   },
   {
+   "id": "vo_8c12baea_clyde",
+   "seconds": 1.33,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_8c15f860_deputy",
    "seconds": 2.15,
    "over": false,
@@ -11758,6 +12604,12 @@
    "street": true
   },
   {
+   "id": "vo_8f842c77_st_clair",
+   "seconds": 1.35,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_8f979739_kelly",
    "seconds": 2.48,
    "over": false,
@@ -11823,6 +12675,12 @@
    "over": false
   },
   {
+   "id": "vo_90fdd890_nelson",
+   "seconds": 1.24,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_91070e51",
    "seconds": 2.38,
    "over": false
@@ -11841,6 +12699,18 @@
    "id": "vo_915605b8",
    "seconds": 3.05,
    "over": false
+  },
+  {
+   "id": "vo_91595754_man",
+   "seconds": 0.56,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_91595754_woman",
+   "seconds": 0.62,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_91645d58",
@@ -11956,9 +12826,27 @@
    "street": true
   },
   {
+   "id": "vo_925c213b_man",
+   "seconds": 0.9,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_92622ccb",
    "seconds": 4.35,
    "over": false
+  },
+  {
+   "id": "vo_9272747c_man",
+   "seconds": 1.06,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_9272747c_woman",
+   "seconds": 1.13,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_92981fa4",
@@ -11974,6 +12862,12 @@
    "id": "vo_92dabd03",
    "seconds": 2.16,
    "over": false
+  },
+  {
+   "id": "vo_92db7893_kelly",
+   "seconds": 1.49,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_9303a255",
@@ -12528,6 +13422,12 @@
    "over": false
   },
   {
+   "id": "vo_9b48e3c6_policeman",
+   "seconds": 0.76,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_9b538308_old_man",
    "seconds": 2.56,
    "over": false,
@@ -12548,6 +13448,12 @@
    "id": "vo_9ba4fb13",
    "seconds": 7.39,
    "over": false
+  },
+  {
+   "id": "vo_9bff447e_blanche",
+   "seconds": 1.1,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_9c0d7e93_policeman",
@@ -12687,6 +13593,12 @@
    "id": "vo_9deb9ca6",
    "seconds": 2,
    "over": false
+  },
+  {
+   "id": "vo_9dec95e2_man",
+   "seconds": 1.42,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_9df250cd",
@@ -12946,6 +13858,12 @@
    "over": false
   },
   {
+   "id": "vo_9f70c863_man",
+   "seconds": 0.73,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_9f7110ee",
    "seconds": 5.69,
    "over": false
@@ -12971,6 +13889,24 @@
    "over": false
   },
   {
+   "id": "vo_9fa4f045_clyde",
+   "seconds": 1.31,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_9fb71a96_man",
+   "seconds": 1.07,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_9fb71a96_woman",
+   "seconds": 1.16,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_9fb729c2_woman",
    "seconds": 3.41,
    "over": false,
@@ -12990,6 +13926,12 @@
   {
    "id": "vo_9ff851c9_deputy",
    "seconds": 0.88,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_9ff851c9_policeman",
+   "seconds": 0.97,
    "over": false,
    "street": true
   },
@@ -13062,6 +14004,12 @@
    "over": false
   },
   {
+   "id": "vo_a19eb924_clyde",
+   "seconds": 2.53,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_a1ada86d",
    "seconds": 6.77,
    "over": false
@@ -13105,6 +14053,12 @@
    "street": true
   },
   {
+   "id": "vo_a2828ec7_bonnie",
+   "seconds": 2.72,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_a28a257c",
    "seconds": 2.96,
    "over": false
@@ -13131,6 +14085,12 @@
    "over": false
   },
   {
+   "id": "vo_a333a659_blanche",
+   "seconds": 1.46,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_a367bc2b_buck",
    "seconds": 3.29,
    "over": false,
@@ -13155,6 +14115,12 @@
   {
    "id": "vo_a4463da2_dillinger",
    "seconds": 1.93,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_a449d4ea_bonnie",
+   "seconds": 1.05,
    "over": false,
    "street": true
   },
@@ -13287,6 +14253,18 @@
    "over": false
   },
   {
+   "id": "vo_a648f3cd_man",
+   "seconds": 1.07,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_a648f3cd_woman",
+   "seconds": 1.12,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_a64f2a53",
    "seconds": 5.57,
    "over": false
@@ -13335,6 +14313,18 @@
    "id": "vo_a64f2a53_st_clair",
    "seconds": 5.47,
    "over": false
+  },
+  {
+   "id": "vo_a6755073_man",
+   "seconds": 0.71,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_a6755073_woman",
+   "seconds": 0.77,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_a67ad191_woman",
@@ -13562,6 +14552,12 @@
    "street": true
   },
   {
+   "id": "vo_aa05b18c_bonnie",
+   "seconds": 1.5,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_aa15c4e9",
    "seconds": 3.41,
    "over": false
@@ -13659,6 +14655,12 @@
    "over": false
   },
   {
+   "id": "vo_ab1359af_man",
+   "seconds": 2.33,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_ab1359af_woman",
    "seconds": 2.27,
    "over": false,
@@ -13696,6 +14698,12 @@
    "id": "vo_ab55c59a",
    "seconds": 5.54,
    "over": false
+  },
+  {
+   "id": "vo_ab890950_man",
+   "seconds": 0.6,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_ab89b14c_clyde",
@@ -13871,6 +14879,12 @@
    "over": false
   },
   {
+   "id": "vo_adc6babc_policeman",
+   "seconds": 1.45,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_adcb631a",
    "seconds": 2.42,
    "over": false
@@ -13926,6 +14940,12 @@
    "id": "vo_af0ff333",
    "seconds": 1.41,
    "over": false
+  },
+  {
+   "id": "vo_af25821b_nelson",
+   "seconds": 1.42,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_af494d94",
@@ -14131,6 +15151,12 @@
    "street": true
   },
   {
+   "id": "vo_b0569de6_man",
+   "seconds": 1.18,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_b0569de6_woman",
    "seconds": 1.57,
    "over": false,
@@ -14321,6 +15347,12 @@
    "street": true
   },
   {
+   "id": "vo_b362bd8a_clyde",
+   "seconds": 1.61,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_b3708372",
    "seconds": 3.88,
    "over": false
@@ -14335,6 +15367,12 @@
    "id": "vo_b394257a",
    "seconds": 5.05,
    "over": false
+  },
+  {
+   "id": "vo_b39b291e_clyde",
+   "seconds": 2.11,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_b39c7bdd",
@@ -14383,6 +15421,18 @@
    "id": "vo_b454dc5e",
    "seconds": 2.14,
    "over": false
+  },
+  {
+   "id": "vo_b457819a_man",
+   "seconds": 1.64,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_b457819a_woman",
+   "seconds": 1.66,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_b45a0ff0",
@@ -14518,6 +15568,12 @@
    "over": false
   },
   {
+   "id": "vo_b64ea336_kelly",
+   "seconds": 1.45,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_b6937aee",
    "seconds": 4.16,
    "over": false
@@ -14567,9 +15623,21 @@
    "street": true
   },
   {
+   "id": "vo_b770e1de_clyde",
+   "seconds": 1.08,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_b7721c00",
    "seconds": 5.29,
    "over": false
+  },
+  {
+   "id": "vo_b7831eaa_floyd",
+   "seconds": 1.27,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_b7a47c56",
@@ -14601,6 +15669,12 @@
   {
    "id": "vo_b882bf75_woman",
    "seconds": 1.42,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_b889eaa9_buck",
+   "seconds": 1.06,
    "over": false,
    "street": true
   },
@@ -14678,8 +15752,20 @@
    "street": true
   },
   {
+   "id": "vo_b94bedf3_bonnie",
+   "seconds": 0.89,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_b9509d40_deputy",
    "seconds": 2.36,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_b963f7c5_dillinger",
+   "seconds": 1.68,
    "over": false,
    "street": true
   },
@@ -14722,6 +15808,12 @@
    "id": "vo_b9ebb78a",
    "seconds": 2.31,
    "over": false
+  },
+  {
+   "id": "vo_ba07f389_blanche",
+   "seconds": 1.53,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_ba0cc20b_man",
@@ -14817,6 +15909,12 @@
    "street": true
   },
   {
+   "id": "vo_bbfe3cfb_policeman",
+   "seconds": 0.72,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_bc44e912",
    "seconds": 1.86,
    "over": false
@@ -14892,6 +15990,12 @@
    "over": false
   },
   {
+   "id": "vo_bc92dd4c_man",
+   "seconds": 2.28,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_bc92dd4c_woman",
    "seconds": 2.4,
    "over": false,
@@ -14900,6 +16004,18 @@
   {
    "id": "vo_bc99a89a_country_woman",
    "seconds": 2.5,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_bc99a89a_man",
+   "seconds": 2.39,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_bc99a89a_woman",
+   "seconds": 3.45,
    "over": false,
    "street": true
   },
@@ -15010,6 +16126,12 @@
    "street": true
   },
   {
+   "id": "vo_be59bca0_policeman",
+   "seconds": 0.94,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_be5ba96d",
    "seconds": 4.45,
    "over": false
@@ -15046,6 +16168,18 @@
    "id": "vo_be7684d3",
    "seconds": 2.54,
    "over": false
+  },
+  {
+   "id": "vo_be905a0d_man",
+   "seconds": 1.51,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_be905a0d_woman",
+   "seconds": 1.6,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_bebdd5cd",
@@ -15090,6 +16224,12 @@
    "id": "vo_bf62d59c",
    "seconds": 7.94,
    "over": false
+  },
+  {
+   "id": "vo_bfa3cfa8_bonnie",
+   "seconds": 2.72,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_bfeb7746",
@@ -15149,6 +16289,18 @@
    "id": "vo_c0f5334c",
    "seconds": 2.57,
    "over": false
+  },
+  {
+   "id": "vo_c0fd8c6c_man",
+   "seconds": 1.02,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_c0fd8c6c_woman",
+   "seconds": 1.03,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_c10407d5",
@@ -15363,6 +16515,18 @@
    "over": false
   },
   {
+   "id": "vo_c3ba0efb_man",
+   "seconds": 1.63,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_c3ba0efb_woman",
+   "seconds": 1.64,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_c3c1f51b_old_man",
    "seconds": 1.69,
    "over": false,
@@ -15448,6 +16612,12 @@
   {
    "id": "vo_c59614cd_man",
    "seconds": 4.46,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_c59a3937_bonnie",
+   "seconds": 1.5,
    "over": false,
    "street": true
   },
@@ -15653,6 +16823,12 @@
    "over": false
   },
   {
+   "id": "vo_c7abcdca_clyde",
+   "seconds": 1.03,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_c7b26d2a",
    "seconds": 5.5,
    "over": false
@@ -15722,6 +16898,18 @@
   {
    "id": "vo_c8969fd0_farmer",
    "seconds": 1.08,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_c8969fd0_man",
+   "seconds": 1.12,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_c8969fd0_woman",
+   "seconds": 1.39,
    "over": false,
    "street": true
   },
@@ -15846,6 +17034,12 @@
    "over": false
   },
   {
+   "id": "vo_ca24a98c_bonnie",
+   "seconds": 1.11,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_ca2bf859",
    "seconds": 2.61,
    "over": false
@@ -15882,6 +17076,18 @@
    "over": false
   },
   {
+   "id": "vo_cac2f66c_man",
+   "seconds": 0.96,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_cac2f66c_woman",
+   "seconds": 1.02,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_cadbc700",
    "seconds": 5.08,
    "over": false
@@ -15900,6 +17106,12 @@
   {
    "id": "vo_cb2f3dd1_man",
    "seconds": 2.26,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_cb373bb3_ma_barker",
+   "seconds": 1.19,
    "over": false,
    "street": true
   },
@@ -15931,9 +17143,27 @@
    "over": false
   },
   {
+   "id": "vo_cbdfc74f_kelly",
+   "seconds": 1.17,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_cbe3727f",
    "seconds": 3.62,
    "over": false
+  },
+  {
+   "id": "vo_cbf64f3f_man",
+   "seconds": 1.47,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_cbf64f3f_woman",
+   "seconds": 1.47,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_cbfe478b",
@@ -16078,6 +17308,18 @@
    "street": true
   },
   {
+   "id": "vo_ccdd0175_man",
+   "seconds": 0.8,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_ccdd0175_woman",
+   "seconds": 0.84,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_cd1c907b",
    "seconds": 4.4,
    "over": false
@@ -16096,6 +17338,12 @@
   {
    "id": "vo_cd59d43d_deputy",
    "seconds": 0.99,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_cd59d43d_policeman",
+   "seconds": 0.92,
    "over": false,
    "street": true
   },
@@ -16207,6 +17455,12 @@
    "street": true
   },
   {
+   "id": "vo_cf256aa1_policeman",
+   "seconds": 1.95,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_cf43458c",
    "seconds": 4.78,
    "over": false
@@ -16231,6 +17485,12 @@
    "id": "vo_cfb944c7",
    "seconds": 1.59,
    "over": false
+  },
+  {
+   "id": "vo_cfcb4f05_ma_barker",
+   "seconds": 1.36,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_cfcbd392",
@@ -16264,6 +17524,12 @@
    "over": false
   },
   {
+   "id": "vo_d0c98967_st_clair",
+   "seconds": 1.71,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_d0ed5347_man",
    "seconds": 2.06,
    "over": false,
@@ -16288,6 +17554,12 @@
   {
    "id": "vo_d125cf61_woman",
    "seconds": 3.29,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_d129d752_man",
+   "seconds": 1.39,
    "over": false,
    "street": true
   },
@@ -16522,6 +17794,12 @@
    "over": false
   },
   {
+   "id": "vo_d42e5e73_st_clair",
+   "seconds": 1.17,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_d457fbf3",
    "seconds": 2.04,
    "over": false
@@ -16563,6 +17841,12 @@
    "id": "vo_d51b733b",
    "seconds": 2.13,
    "over": false
+  },
+  {
+   "id": "vo_d55e9c32_bonnie",
+   "seconds": 1.11,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_d571caf0",
@@ -16746,6 +18030,18 @@
    "over": false
   },
   {
+   "id": "vo_d6d5151d_policeman",
+   "seconds": 1.16,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_d6de93a6_bonnie",
+   "seconds": 0.84,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_d6e5bdb6",
    "seconds": 2.25,
    "over": false
@@ -16897,6 +18193,12 @@
    "over": false
   },
   {
+   "id": "vo_d80c66df_clyde",
+   "seconds": 1.04,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_d81306e9",
    "seconds": 4.2,
    "over": false
@@ -16910,6 +18212,12 @@
    "id": "vo_d823670f",
    "seconds": 1.16,
    "over": false
+  },
+  {
+   "id": "vo_d833fb37_st_clair",
+   "seconds": 1.55,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_d84793e5",
@@ -16932,6 +18240,12 @@
    "id": "vo_d8599846",
    "seconds": 4.36,
    "over": false
+  },
+  {
+   "id": "vo_d8d6ea54_st_clair",
+   "seconds": 1.18,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_d904af7c_st_clair",
@@ -17021,6 +18335,12 @@
    "street": true
   },
   {
+   "id": "vo_da312d8a_floyd",
+   "seconds": 1.37,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_da81852b",
    "seconds": 2.37,
    "over": false
@@ -17033,6 +18353,12 @@
   {
    "id": "vo_da935b83_man",
    "seconds": 3,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_da9b7aa2_clyde",
+   "seconds": 1,
    "over": false,
    "street": true
   },
@@ -17107,6 +18433,12 @@
    "over": false
   },
   {
+   "id": "vo_daf44069_nelson",
+   "seconds": 0.86,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_dafcb456",
    "seconds": 2.57,
    "over": false
@@ -17115,6 +18447,12 @@
    "id": "vo_db08dee8",
    "seconds": 4.26,
    "over": false
+  },
+  {
+   "id": "vo_db248471_buck",
+   "seconds": 1.16,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_db37d6a2_nelson",
@@ -17234,6 +18572,12 @@
    "street": true
   },
   {
+   "id": "vo_dd548c54_policeman",
+   "seconds": 0.58,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_dd6c6e4d",
    "seconds": 2.85,
    "over": false
@@ -17298,6 +18642,18 @@
    "id": "vo_de7c63e5",
    "seconds": 3.95,
    "over": false
+  },
+  {
+   "id": "vo_de8196ce_man",
+   "seconds": 1.15,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_de8196ce_woman",
+   "seconds": 1.26,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_de83d850",
@@ -17864,6 +19220,12 @@
    "over": false
   },
   {
+   "id": "vo_e47c1152_clyde",
+   "seconds": 1.13,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_e486dfe1",
    "seconds": 3.74,
    "over": false
@@ -17872,6 +19234,12 @@
    "id": "vo_e488819a",
    "seconds": 1.35,
    "over": false
+  },
+  {
+   "id": "vo_e4b6215d_man",
+   "seconds": 0.98,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_e4ede2b8_blanche",
@@ -17917,6 +19285,24 @@
    "id": "vo_e56945b5",
    "seconds": 2.03,
    "over": false
+  },
+  {
+   "id": "vo_e56c16bb_man",
+   "seconds": 0.96,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_e56c16bb_woman",
+   "seconds": 1.04,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_e5799e03_ma_barker",
+   "seconds": 1,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_e596c991",
@@ -18035,6 +19421,12 @@
    "id": "vo_e7bc4a3d",
    "seconds": 2.94,
    "over": false
+  },
+  {
+   "id": "vo_e7be2c68_floyd",
+   "seconds": 1.22,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_e7d6a642",
@@ -18248,6 +19640,24 @@
    "over": false
   },
   {
+   "id": "vo_eb196988_man",
+   "seconds": 0.83,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_eb28fa33_man",
+   "seconds": 0.99,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_eb28fa33_woman",
+   "seconds": 0.97,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_eb4a6c83",
    "seconds": 1.22,
    "over": false
@@ -18343,6 +19753,12 @@
   {
    "id": "vo_ecfba9ed_deputy",
    "seconds": 2.18,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_ed018ab6_bonnie",
+   "seconds": 2.39,
    "over": false,
    "street": true
   },
@@ -18593,6 +20009,12 @@
    "street": true
   },
   {
+   "id": "vo_ef52d917_dillinger",
+   "seconds": 0.91,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_ef67914a",
    "seconds": 0.98,
    "over": false
@@ -18677,6 +20099,12 @@
    "street": true
   },
   {
+   "id": "vo_f090a897_policeman",
+   "seconds": 0.79,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_f0b1eba2",
    "seconds": 4.19,
    "over": false
@@ -18685,6 +20113,12 @@
    "id": "vo_f0c30fe8",
    "seconds": 2.41,
    "over": false
+  },
+  {
+   "id": "vo_f0c3921f_ma_barker",
+   "seconds": 1.18,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_f0c80159",
@@ -18850,6 +20284,12 @@
    "street": true
   },
   {
+   "id": "vo_f3ad5865_blanche",
+   "seconds": 1.69,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_f3adee45_bonnie",
    "seconds": 1.15,
    "over": false,
@@ -18880,6 +20320,18 @@
    "id": "vo_f4717765",
    "seconds": 4.16,
    "over": false
+  },
+  {
+   "id": "vo_f474eb33_man",
+   "seconds": 1.25,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_f474eb33_woman",
+   "seconds": 1.39,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_f486eed4",
@@ -19181,6 +20633,12 @@
    "over": false
   },
   {
+   "id": "vo_f750334c_clyde",
+   "seconds": 1.47,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_f7675b8e_policeman",
    "seconds": 1.16,
    "over": false,
@@ -19388,8 +20846,20 @@
    "over": false
   },
   {
+   "id": "vo_f9807f84_blanche",
+   "seconds": 1.24,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_f98d342a_man",
    "seconds": 3.97,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_f995412b_bonnie",
+   "seconds": 1.16,
    "over": false,
    "street": true
   },
@@ -19544,6 +21014,12 @@
   {
    "id": "vo_fb1c51bc_man",
    "seconds": 0.98,
+   "over": false,
+   "street": true
+  },
+  {
+   "id": "vo_fb1c51bc_policeman",
+   "seconds": 1.09,
    "over": false,
    "street": true
   },
@@ -19723,6 +21199,12 @@
    "over": false
   },
   {
+   "id": "vo_fddaa0d5_dillinger",
+   "seconds": 0.88,
+   "over": false,
+   "street": true
+  },
+  {
    "id": "vo_fe0f7ccf",
    "seconds": 4.71,
    "over": false
@@ -19841,6 +21323,12 @@
    "id": "vo_ffa158a2",
    "seconds": 3.72,
    "over": false
+  },
+  {
+   "id": "vo_ffca2e9b_buck",
+   "seconds": 0.87,
+   "over": false,
+   "street": true
   },
   {
    "id": "vo_ffd31330",

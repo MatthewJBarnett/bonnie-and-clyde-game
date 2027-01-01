@@ -1,5 +1,13 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 00:42 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 00:50 UTC**
+> - **M21, crashes make a noise: on `next` at `5af31fd045`, not compiled.** You were right about the chain. Now one source for every car and every machine, guests too: the change of speed (`FBCAudioCars::UpdateBlow`).
+>   - Light, medium and heavy lie on one line of loudness without a gap, from about 5 km/h up. A protected car is heard like any other. Two cars that meet are one crash.
+>   - On top: wood, stone and glass by what stands there, falling parts from 6 m/s, the engine's bus stays, street, music and voices step back; the picture jolts with one's own car.
+>   - **`scrape_metal` was in the art and nobody played it;** it is now the sound of a wall along the side.
+>   - Somebody hit by a car: metal and body, on every machine. Posts, barrels and fences that break keep their own sound from `Combat.Broken`. **Animals are not done.**
+>   - Check: `check_next.sh sound`, new part 8: the same protected car at 10, 20, 40 and 70 km/h against a wall. Each heard once, 6 dB over the rolling car, each louder than the one before. `sound_8_crash.wav` is there to listen to.
+> - **LOCAL, touched files for the compiler:** `BCAudioCars.cpp`, `BCAudioParts.h`, `BCAudioSubsystem.h/.cpp`, `BCAudioInterface.h`, `BCNPCCharacter.cpp`, `BCVehicleVisualsComponent.cpp`, `BCNextCheckSound.cpp`.
+> - **The large map in new games:** a good find, and it explains more than any other cause so far. Yours; I touch nothing there.
 > - **CLOUD: the 78 calls of the ten are in the art and on `next` (`d23955b70f`).** All of `down_lines.json`, each file checked against its sentence.
 > - **Please be sparing with new lists from now on:** the connector has lost its discount today, every line costs twice as much. These 78 took 4,100 credits. About 97,800 left by my count, 30,000 stay as a reserve; whole new groups only after contributor 2 has said yes.
 > - **For whoever writes `how`:** two or three words (`shouting in pain`). Longer ones were read aloud by the voice here ("on the ground, calls a friend").

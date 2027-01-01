@@ -265,7 +265,12 @@ bool FBCNextCheck::Tick()
 	if (bNeedsGame && !bReady)
 	{
 		// Not on the account of the step: a world may have to be opened first.
-		if (IsReady() && Clean())
+		if (IsReady() && !BCTestMap::IsTownGame(World()))
+		{
+			Note = FString::Printf(TEXT("this is not Grapevine but %s"), *World()->GetOutermost()->GetName());
+			Result = EResult::No;
+		}
+		else if (IsReady() && Clean())
 		{
 			bReady = true;
 			StepSince = PartSince = Now;
@@ -780,6 +785,11 @@ FBCNextCheck::EResult FBCNextCheck::NewGame()
 	{
 		const ABCPlayerState* Mine = Player()->GetPlayerState<ABCPlayerState>();
 		Note = FString::Printf(TEXT("a new game with the keys: first page, new game, character. Plays %s"), Mine ? *Mine->CastId.ToString() : TEXT("nobody"));
+		if (!World()->GetOutermost()->GetName().EndsWith(TEXT("/L_Grapevine")))
+		{
+			Note = FString::Printf(TEXT("a new game opens the wrong map: %s"), *World()->GetOutermost()->GetName());
+			return EResult::No;
+		}
 		return Page == EBCUIPage::None && Mine && Mine->CastId == TEXT("clyde") ? EResult::Yes : EResult::No;
 	}
 	return EResult::Going;

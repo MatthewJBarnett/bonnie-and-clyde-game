@@ -118,6 +118,8 @@ bool ABCOnlineGameMode::IsBanned(const FString& Id, const FString& Address) cons
 void ABCOnlineGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
+	// Scripts/check_next.sh and every report of a player begin with this line.
+	UE_LOG(LogBC, Display, TEXT("MAP %s, %s"), *UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName()), BCTestMap::IsTownGame(GetWorld()) ? TEXT("the small game") : TEXT("NOT the small game"));
 
 	FBCHostPlan Plan;
 	UBCOnlineSubsystem* Online = GetOnline();

@@ -179,7 +179,7 @@ friends() {
 }
 # The whole map, when the ordinary checkout has built it: it is borrowed with the other assets, so new places of this branch are not in it.
 tour() {
-	[ -f "$GAME/Content/Generated/World/BC_World.umap" ] || { line tour "left out" "the whole map is not built"; return 0; }
+	[ "${WHOLE:-0}" = 1 ] && [ -f "$GAME/Content/Generated/World/BC_World.umap" ] || { line tour "left out" "the large map is closed; WHOLE=1 visits it"; return 0; }
 	limit 25 "$LOGS/tour.txt" env MINUTES=24 bash "$GAME/Scripts/tour.sh"; local code=$? from="$GAME/Saved/Profiling/BCPerf/Tour"
 	[ "$code" = 2 ] && { line tour FAILED "it could not begin: $(tail -n 1 "$LOGS/tour.txt" | clean)"; return 1; }
 	if [ -f "$from/send_back/tour.txt" ]; then clean < "$from/send_back/tour.txt" > "$BACK/tour.txt"; else clean < "$from/tour.txt" 2>/dev/null > "$BACK/tour.txt"; fi

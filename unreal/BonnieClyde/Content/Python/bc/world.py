@@ -542,7 +542,7 @@ READY = os.path.join(os.path.dirname(DATA), 'world_ready.txt')
 
 
 def tell_ready(journal):
-    """Content/Data/world_ready.txt: the game hosts on BC_World and the package script cooks it only when this file is there. It lists what stands."""
+    """Content/Data/world_ready.txt: enough of BC_World stands to be played. It lists what stands. The game opens that map only for whoever asks for it: bWholeMap in DefaultBCOnline.ini."""
     from bc import world_buildings
     done = journal.data['done'].get(MAP, {})
     stands = [c for c in world_buildings.chunks() if done.get('town ' + c)]

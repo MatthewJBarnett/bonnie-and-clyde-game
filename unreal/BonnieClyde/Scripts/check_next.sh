@@ -49,7 +49,14 @@ stop_game() { # only the program that this script has started, and the second pl
 	kill "$PID" 2>/dev/null; for _ in 1 2 3 4 5 6; do kill -0 "$PID" 2>/dev/null || break; sleep "${NAP:-1}"; done
 	kill -9 "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; PID=""
 }
-trap 'stop_game' EXIT; trap 'exit 130' INT TERM
+# As on the Mac of the first player: a half made large map lies there, and Grapevine has to open all the same. Only what is missing is put there, and taken away again.
+FAKES="$PWD/Saved/CheckNext_fakes.txt"
+no_fakes() { [ -f "$FAKES" ] && while IFS= read -r one; do [ -s "$one" ] && ! grep -q "check_next" "$one" || rm -f "$one"; done <"$FAKES"; rm -f "$FAKES"; }
+no_fakes
+for one in Content/Data/world_ready.txt Content/Generated/World/BC_World.umap; do
+	[ -e "$one" ] || { mkdir -p "$(dirname "$one")"; echo "$one" >>"$FAKES"; echo "check_next" >"$one"; }
+done
+trap 'stop_game; no_fakes' EXIT; trap 'exit 130' INT TERM
 if command -v caffeinate >/dev/null; then caffeinate -dims -w $$ & fi
 
 left() { echo $((END - $(date +%s))); }

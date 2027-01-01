@@ -8,8 +8,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $Root = (Get-Location).Path
 $Project = Join-Path $Root 'BonnieClyde.uproject'
-# The real map once it has been built, else the test map.
-$Map = if (Test-Path 'Content\Generated\World\BC_World.umap') { '/Game/Generated/World/BC_World' } else { '/Game/Generated/Sandbox/L_Sandbox' }
+# Grapevine, else the test map.
+$Map = if (Test-Path 'Content\Generated\Slice\L_Grapevine.umap') { '/Game/Generated/Slice/L_Grapevine' } else { '/Game/Generated/Sandbox/L_Sandbox' }
 # The test map names the stand-in's game mode, so ours is asked for.
 $Rules = if ($Map -like '*L_Sandbox*') { '?game=/Script/BCOnline.BCOnlineGameMode' } else { '' }
 $Port = 7777

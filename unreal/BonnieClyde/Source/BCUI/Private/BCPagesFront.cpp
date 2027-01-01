@@ -243,7 +243,7 @@ namespace
 				}
 				if (Save.bCanLoad && !Save.bHasMap)
 				{
-					Detail += TEXT(". It can't be opened here because its map isn't installed");
+					Detail += TEXT(". The large map is closed for now. The game is kept");
 				}
 				if (!Save.bCanLoad)
 				{

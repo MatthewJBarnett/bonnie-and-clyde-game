@@ -12,7 +12,7 @@ for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epi
 	done
 done
 [ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
-MAP="${MAP:-/Game/Generated/World/BC_World}"; [ -f "Content${MAP#/Game}.umap" ] || MAP=/Game/Generated/Slice/L_Grapevine
+MAP="${MAP:-/Game/Generated/Slice/L_Grapevine}"
 [ -f "Content${MAP#/Game}.umap" ] || { echo "No map has been built here" >&2; exit 2; }
 OUT="$PWD/Saved/Profiling/BCPerf/friends_send_back.txt"; LOGS="$PWD/Saved/Logs"; PORT="${PORT:-7797}"
 mkdir -p "$LOGS" Saved/Profiling/BCPerf Saved/Profiling/CSV; rm -f "$OUT"

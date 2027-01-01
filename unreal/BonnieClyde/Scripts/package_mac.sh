@@ -12,9 +12,10 @@ set -uo pipefail
 UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
 MAP=/Game/Generated/Slice/L_Grapevine
-# The whole map as well, once bc/world.py has said that it is ready. WORLD=0 leaves it out.
-if [ "${WORLD:-1}" != 0 ] && [ -f "$PROJECT/Content/Data/world_ready.txt" ] && [ -f "$PROJECT/Content/Generated/World/BC_World.umap" ]; then
-	MAPS="$MAP+/Game/Generated/World/BC_World"
+# The large map as well only with WORLD=1, and when bc/world.py has said that it is ready. That app opens it by itself. That the map lies there is no reason.
+OPEN=""
+if [ "${WORLD:-0}" = 1 ] && [ -f "$PROJECT/Content/Data/world_ready.txt" ] && [ -f "$PROJECT/Content/Generated/World/BC_World.umap" ]; then
+	MAPS="$MAP+/Game/Generated/World/BC_World"; OPEN=" -BCWholeMap"
 else
 	MAPS="$MAP"
 fi
@@ -54,7 +55,7 @@ echo "Cooking $MAPS. The first time compiles all shaders and can take an hour or
 START=$(date +%s)
 "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PROJECT/$NAME.uproject" -target="$NAME" -platform=Mac -clientconfig=Development \
 	-nop4 -unattended -utf8output -nocompileeditor -skipbuild -cook -map="$MAPS" -stage -pak -iostore -compressed -package \
-	-archive -archivedirectory="$OUT" -cmdline="-SaveToUserDir" ${EXTRA[@]+"${EXTRA[@]}"} > "$LOG" 2>&1 &
+	-archive -archivedirectory="$OUT" -cmdline="-SaveToUserDir$OPEN" ${EXTRA[@]+"${EXTRA[@]}"} > "$LOG" 2>&1 &
 UAT=$!
 trap 'kill "$UAT" 2>/dev/null' INT TERM
 while kill -0 "$UAT" 2>/dev/null; do

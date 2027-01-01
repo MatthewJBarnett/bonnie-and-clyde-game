@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 PROJECT="$PWD/BonnieClyde.uproject"
 PLAYERS="${1:-2}"; ROUNDTRIP="${2:-100}"; LOSS="${3:-2}"; LATE="${LATE:-0}"
 PORT=7777
-# The real map once it has been built, else the test map. MAP=/Game/... chooses another.
+# Grapevine, else the test map. MAP=/Game/... chooses another.
 EXTRA=""
 if [ -n "${SLICE:-}" ]; then
 	STAGE=L_Grapevine
@@ -22,7 +22,7 @@ if [ -n "${SLICE:-}" ]; then
 	[ -f "Content/Generated/Slice/$STAGE.umap" ] || { echo "Build it first: BC.Slice $SLICE in the editor" >&2; exit 1; }
 fi
 if [ -z "${MAP:-}" ]; then
-	if [ -f Content/Generated/World/BC_World.umap ]; then MAP=/Game/Generated/World/BC_World; else MAP=/Game/Generated/Sandbox/L_Sandbox; fi
+	if [ -f Content/Generated/Slice/L_Grapevine.umap ]; then MAP=/Game/Generated/Slice/L_Grapevine; else MAP=/Game/Generated/Sandbox/L_Sandbox; fi
 fi
 # The test map names the stand-in's game mode, so ours is asked for. BCSANDBOX=1 keeps the stand-in.
 RULES=""

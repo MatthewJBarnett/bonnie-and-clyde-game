@@ -13,12 +13,18 @@ class BCONLINE_API UBCOnlineSettings : public UDeveloperSettings
 public:
 	static const UBCOnlineSettings& Get() { return *GetDefault<UBCOnlineSettings>(); }
 
-	/** The world that is loaded when hosting while the whole map is not finished. */
-	UPROPERTY(config, EditAnywhere, Category = "Hosting") FString Map = TEXT("/Game/Generated/World/BC_World");
-	/** The whole map. bc/world.py writes Content/Data/world_ready.txt once enough of it stands; from then on new games are played here. */
+	/** The world that is loaded when hosting. */
+	UPROPERTY(config, EditAnywhere, Category = "Hosting") FString Map = TEXT("/Game/Generated/Slice/L_Grapevine");
+	/** Play on the whole map. The switch -BCWholeMap does the same. Never decided by what lies on the disk. */
+	UPROPERTY(config, EditAnywhere, Category = "Hosting") bool bWholeMap = false;
+	/** The whole map. bc/world.py writes Content/Data/world_ready.txt once enough of it stands. */
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") FString WorldMap = TEXT("/Game/Generated/World/BC_World");
-	/** Where a new game begins: WorldMap when it is ready, else Map. */
+	/** Somebody has asked for the whole map, and enough of it stands. */
+	bool IsWholeMapOpen() const;
+	/** Where a new game begins: Map, or WorldMap when that is open. */
 	FString GetHostMap() const;
+	/** A game can be played there on this computer now: the map exists, and it is the one of new games. With the whole map open, every map. */
+	bool CanOpen(const FString& Wanted) const;
 	/** Raise it when two builds can no longer play together although ProjectVersion is the same. */
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 Protocol = 2;
 	UPROPERTY(config, EditAnywhere, Category = "Hosting") int32 GamePort = 7777;

@@ -520,10 +520,10 @@ void UBCOnlineSubsystem::StartGame(const FString& SaveId, EBCJoinAccess Access)
 				: Result == EBCSaveResult::Damaged ? TEXT("This saved game is damaged and can't be opened.") : TEXT("This saved game is no longer there."));
 			return;
 		}
-		if (!FPackageName::DoesPackageExist(BCSave::GetMap(Next.Save)))
+		if (!UBCOnlineSettings::Get().CanOpen(BCSave::GetMap(Next.Save)))
 		{
-			Fail(BCSave::GetPlace(Next.Save) == TEXT("Grapevine only") ? TEXT("This game was played in Grapevine by itself, which this copy of the game does not have. The saved game is kept.")
-				: TEXT("This game was played in the whole country, which this copy of the game does not have. The saved game is kept."));
+			Fail(BCSave::GetPlace(Next.Save) == TEXT("Grapevine only") ? TEXT("Grapevine is missing in this copy of the game. The saved game is kept.")
+				: TEXT("This game was played on the large map, which is closed for now. The saved game is kept."));
 			return;
 		}
 #if !UE_BUILD_SHIPPING
@@ -720,6 +720,19 @@ void UBCOnlineSubsystem::TravelAsHost()
 	{
 		return;
 	}
+	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
+	// A saved game goes on where it was played: the town by itself and the whole map have different ground under the same places. Older saves do not say, they are of the town.
+	const bool bSaved = Plan.Save.Sections.Num() > 0;
+	const FString Map = bSaved ? BCSave::GetMap(Plan.Save) : Settings.GetHostMap();
+	if (!Settings.CanOpen(Map))
+	{
+		// Never another map in its place, and never the empty test map: nobody would know where they are.
+		UE_LOG(LogBC, Error, TEXT("Online: no game on %s: the map is missing or closed."), *Map);
+		Plan = FBCHostPlan();
+		Fail(Map == Settings.Map ? TEXT("Grapevine is missing in this copy of the game. Please start \"Update and Play\" once more.") : TEXT("This game was played on the large map, which is closed for now. The saved game is kept."));
+		return;
+	}
+	UE_LOG(LogBC, Display, TEXT("Online: a %s game opens the map %s"), bSaved ? TEXT("saved") : TEXT("new"), *Map);
 	UseNetDriver(Plan.bInternet);
 	bInternet = Plan.bInternet;
 	FBCTicket Mine;
@@ -731,25 +744,8 @@ void UBCOnlineSubsystem::TravelAsHost()
 	Remember(Mine, FString(), false);
 	Ticket = Mine;
 	Link.Reset();
-	const UBCOnlineSettings& Settings = UBCOnlineSettings::Get();
-	// A saved game goes on where it was played: the town by itself and the whole map have different ground under the same places. Older saves do not say, they are of the town.
-	FString Map = Plan.Save.Sections.Num() > 0 ? BCSave::GetMap(Plan.Save) : Settings.GetHostMap();
-	if (!FPackageName::DoesPackageExist(Map))
-	{
-		UE_LOG(LogBC, Warning, TEXT("Online: this game was played on %s, which is not here. Opening %s."), *Map, *Settings.Map);
-		Map = Settings.Map;
-	}
-	if (!FPackageName::DoesPackageExist(Map))
-	{
-		UE_LOG(LogBC, Warning, TEXT("Online: there is no %s yet. Opening the test map instead."), *Map);
-		Map = TEXT("/Game/Generated/Sandbox/L_Sandbox");
-	}
-	if (Map.EndsWith(TEXT("/L_Sandbox")))
-	{
-		// The test map names a game mode of its own, so ours has to be asked for, also when a saved game was played there.
-		Map += TEXT("?game=/Script/BCOnline.BCOnlineGameMode");
-	}
-	const FString Url = Map + TEXT("?listen") + MakeOptions(Plan.HostKey);
+	// The test map names a game mode of its own, so ours has to be asked for when a test saves and loads there.
+	const FString Url = Map + (Map.EndsWith(TEXT("/L_Sandbox")) ? TEXT("?game=/Script/BCOnline.BCOnlineGameMode") : TEXT("")) + TEXT("?listen") + MakeOptions(Plan.HostKey);
 	GEngine->SetClientTravel(World, *Url, TRAVEL_Absolute);
 }
 
@@ -973,7 +969,7 @@ FString UBCOnlineSubsystem::MakeOptions(const FString& Key) const
 	{
 		Options += TEXT("?BCKey=") + Key;
 	}
-	if (FPackageName::DoesPackageExist(UBCOnlineSettings::Get().WorldMap))
+	if (UBCOnlineSettings::Get().IsWholeMapOpen())
 	{
 		// Tells the host that we can follow onto the whole map.
 		Options += TEXT("?BCWorld=1");
@@ -1920,7 +1916,7 @@ void UBCOnlineSubsystem::GetSavedGames(TArray<FBCSavedGame>& Out) const
 			{
 				Entry.Title = Save.Title;
 				Entry.Place = BCSave::GetPlace(Save);
-				Entry.bHasMap = FPackageName::DoesPackageExist(BCSave::GetMap(Save));
+				Entry.bHasMap = UBCOnlineSettings::Get().CanOpen(BCSave::GetMap(Save));
 				Entry.SavedAt = FDateTime::FromUnixTimestamp(Save.SavedAt);
 				Entry.HoursPlayed = static_cast<float>(Save.Seconds / 3600.0);
 				Entry.Players = Save.Players;

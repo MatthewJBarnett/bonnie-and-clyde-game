@@ -2,6 +2,7 @@
 
 #include "BCDates.h"
 #include "BCOnlineSettings.h"
+#include "CoreGlobals.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/FileManager.h"
 #include "Misc/CommandLine.h"
@@ -29,10 +30,20 @@ namespace
 	}
 }
 
+bool UBCOnlineSettings::IsWholeMapOpen() const
+{
+	return (bWholeMap || FParse::Param(FCommandLine::Get(), TEXT("BCWholeMap"))) && FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/world_ready.txt")) && FPackageName::DoesPackageExist(WorldMap);
+}
+
 FString UBCOnlineSettings::GetHostMap() const
 {
-	const bool bReady = FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data/world_ready.txt"));
-	return bReady && FPackageName::DoesPackageExist(WorldMap) ? WorldMap : Map;
+	return IsWholeMapOpen() ? WorldMap : Map;
+}
+
+bool UBCOnlineSettings::CanOpen(const FString& Wanted) const
+{
+	// The tests go to other places, and say so.
+	return (Wanted == Map || GIsAutomationTesting || IsWholeMapOpen()) && FPackageName::DoesPackageExist(Wanted);
 }
 
 FString BCOnline::HashKey(const FString& Key)

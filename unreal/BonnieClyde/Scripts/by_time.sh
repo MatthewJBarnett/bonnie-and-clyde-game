@@ -52,8 +52,12 @@ the_map() { say "the whole map, no new step after $(date -r "$BC_WORLD_UNTIL" +%
 	wait "$W" 2>/dev/null
 	say "map: $(tr '\n' ' ' <Content/Data/world_ready.txt 2>/dev/null || echo 'cannot be played yet, see Saved/BCImport/world_report.txt'), $(left) minutes left"; }
 
+# The large map, and an app with it, only for whoever asks for them: WHOLE=1. It is closed in the game (bWholeMap in Config/DefaultBCOnline.ini).
+WHOLE="${WHOLE:-0}"
 MEMORY=$(($(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824))
-if [ "${TOGETHER:-1}" != 0 ] && [ "$MEMORY" -ge 64 ]; then
+if [ "$WHOLE" != 1 ]; then
+	first_app
+elif [ "${TOGETHER:-1}" != 0 ] && [ "$MEMORY" -ge 64 ]; then
 	say "first app and map side by side ($MEMORY GB)"
 	first_app & A=$!
 	the_map; wait "$A"
@@ -61,10 +65,10 @@ else
 	first_app; the_map
 fi
 has_first() { [ -n "$(find Saved/Package/Grapevine/Mac -name '*.app' -type d 2>/dev/null | head -1)" ]; }
-has_first || [ -f Content/Data/world_ready.txt ] || { say "app 1 once more"; first_app; }
+has_first || { say "app 1 once more"; first_app; }
 
-if [ -f Content/Data/world_ready.txt ]; then
-	if OUT="$PWD/Saved/Package/Whole" SKIP_BUILD=1 Scripts/package_mac.sh >Saved/Logs/by_time_app2.log 2>&1; then
+if [ "$WHOLE" = 1 ] && [ -f Content/Data/world_ready.txt ]; then
+	if OUT="$PWD/Saved/Package/Whole" WORLD=1 SKIP_BUILD=1 Scripts/package_mac.sh >Saved/Logs/by_time_app2.log 2>&1; then
 		APP="$(grep -E '\.app$' Saved/Logs/by_time_app2.log | tail -1)"; say "APP 2, THE WHOLE GAME: $APP, $(left) minutes left"
 		# Does it stand on its feet? A tour through every place, at most six minutes.
 		BIN="$(find "$APP/Contents/MacOS" -type f -perm -u+x | head -1)"; . Scripts/app_box.sh; TOURLOG="$(app_log "$APP" "$PWD/Saved/Logs/by_time_tour.log")"; rm -f "$TOURLOG"; "$BIN" /Game/Generated/World/BC_World -bcplay -BCWorldTour -log -abslog="$TOURLOG" >/dev/null 2>&1 & P=$!

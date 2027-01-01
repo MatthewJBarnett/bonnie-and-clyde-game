@@ -76,9 +76,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const people = () => { for (const [key, how, all] of rows(BARKS)) { const [role, event] = key.split(' '); for (const text of all.split(' / ')) {
     if (!said.some(r => r.role === role && (r.base || r.event) === event && r.lines.includes(text))) { gone.push(key + ': ' + text); continue; }
     if (!CAST.includes(role)) { for (const kind of KIND[role]) put('street', 'People in the street and behind counters', { file: lineId(text, kind) + '.wav', kind, who: KINDS[kind][0], text, scene: event, how }); continue; }
-    // The first of the ten who says it has the plain name, everybody else their own.
-    let file = lineId(text) + '.wav'; if (owner.has(file) || taken.has(file)) file = lineId(text, role) + '.wav'; else owner.set(file, role);
-    const couple = ['clyde', 'bonnie'].includes(role); put(couple ? 'couple' : 'guests', couple ? 'Clyde and Bonnie' : 'The other eight', { file, who: role, text, scene: event, how });
+    // Always with the name: BCVoiceLines::FindKind, which the remarks of the ten go through, knows no plain one.
+    const file = lineId(text, role) + '.wav';
+    const couple = ['clyde', 'bonnie'].includes(role); put(couple ? 'couple' : 'guests', couple ? 'Clyde and Bonnie' : 'The other eight', { file, kind: role, who: role, text, scene: event, how });
   } } };
   const code = only => { for (const [file, scene, how, kinds, all] of rows(CODE)) if (file.startsWith('BCLaw') === only) { const source = fs.readFileSync(path.join(GAME, 'Source', file), 'utf8'); for (const text of all.split(' / ')) if (!source.includes(`"${text}"`)) gone.push(file + ': ' + text); else for (const kind of kinds.split(' ')) put(only ? 'police' : 'robbed', only ? 'Police' : 'People who are robbed', { file: lineId(text, kind) + '.wav', kind, who: KINDS[kind][0], text, scene, how }); } };
   // The order of recording: what is heard most comes first.

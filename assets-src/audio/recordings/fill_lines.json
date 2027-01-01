@@ -2301,6 +2301,1246 @@
    "file": "vo_4d2c1cd7_country_woman.wav",
    "kind": "country_woman",
    "text": "Look out, there!"
+  },
+  {
+   "file": "vo_be59bca0_policeman.wav",
+   "kind": "policeman",
+   "text": "Don't move."
+  },
+  {
+   "file": "vo_f090a897_policeman.wav",
+   "kind": "policeman",
+   "text": "Turn around."
+  },
+  {
+   "file": "vo_bbfe3cfb_policeman.wav",
+   "kind": "policeman",
+   "text": "Look at me."
+  },
+  {
+   "file": "vo_cf256aa1_policeman.wav",
+   "kind": "policeman",
+   "text": "That's better. Don't move."
+  },
+  {
+   "file": "vo_38e51cfc_policeman.wav",
+   "kind": "policeman",
+   "text": "Put that gun away!"
+  },
+  {
+   "file": "vo_4d68edbd_policeman.wav",
+   "kind": "policeman",
+   "text": "No guns in the street!"
+  },
+  {
+   "file": "vo_fb1c51bc_policeman.wav",
+   "kind": "policeman",
+   "text": "Drop the gun!"
+  },
+  {
+   "file": "vo_adc6babc_policeman.wav",
+   "kind": "policeman",
+   "text": "I know you! Stop!"
+  },
+  {
+   "file": "vo_23c3200e_policeman.wav",
+   "kind": "policeman",
+   "text": "Wait. I've seen you before."
+  },
+  {
+   "file": "vo_d6d5151d_policeman.wav",
+   "kind": "policeman",
+   "text": "You there! Wait!"
+  },
+  {
+   "file": "vo_9ff851c9_policeman.wav",
+   "kind": "policeman",
+   "text": "Keep looking."
+  },
+  {
+   "file": "vo_cd59d43d_policeman.wav",
+   "kind": "policeman",
+   "text": "Don't move!"
+  },
+  {
+   "file": "vo_dd548c54_policeman.wav",
+   "kind": "policeman",
+   "text": "There!"
+  },
+  {
+   "file": "vo_1bb24c4f_policeman.wav",
+   "kind": "policeman",
+   "text": "That's them!"
+  },
+  {
+   "file": "vo_65fe8536_policeman.wav",
+   "kind": "policeman",
+   "text": "Over here!"
+  },
+  {
+   "file": "vo_9b48e3c6_policeman.wav",
+   "kind": "policeman",
+   "text": "I see them!"
+  },
+  {
+   "file": "vo_0e9cb708_policeman.wav",
+   "kind": "policeman",
+   "text": "After them!"
+  },
+  {
+   "file": "vo_3fb68e34_policeman.wav",
+   "kind": "policeman",
+   "text": "They're here!"
+  },
+  {
+   "file": "vo_2c0f7153_clyde.wav",
+   "kind": "clyde",
+   "text": "Here's your share."
+  },
+  {
+   "file": "vo_3985c709_clyde.wav",
+   "kind": "clyde",
+   "text": "Put some away for later."
+  },
+  {
+   "file": "vo_b362bd8a_clyde.wav",
+   "kind": "clyde",
+   "text": "Everybody stay calm."
+  },
+  {
+   "file": "vo_9fa4f045_clyde.wav",
+   "kind": "clyde",
+   "text": "Open the drawer, please."
+  },
+  {
+   "file": "vo_6fa68298_clyde.wav",
+   "kind": "clyde",
+   "text": "Hands where I can see them."
+  },
+  {
+   "file": "vo_c7abcdca_clyde.wav",
+   "kind": "clyde",
+   "text": "Everything all right?"
+  },
+  {
+   "file": "vo_70987cba_clyde.wav",
+   "kind": "clyde",
+   "text": "Stay close to the car."
+  },
+  {
+   "file": "vo_086bd840_clyde.wav",
+   "kind": "clyde",
+   "text": "Nobody's looking at us."
+  },
+  {
+   "file": "vo_d80c66df_clyde.wav",
+   "kind": "clyde",
+   "text": "I could eat something."
+  },
+  {
+   "file": "vo_b770e1de_clyde.wav",
+   "kind": "clyde",
+   "text": "Let's not stay long."
+  },
+  {
+   "file": "vo_3731cd0f_clyde.wav",
+   "kind": "clyde",
+   "text": "Who's got the map?"
+  },
+  {
+   "file": "vo_e47c1152_clyde.wav",
+   "kind": "clyde",
+   "text": "I need a shave."
+  },
+  {
+   "file": "vo_da9b7aa2_clyde.wav",
+   "kind": "clyde",
+   "text": "That's a nice car."
+  },
+  {
+   "file": "vo_b39b291e_clyde.wav",
+   "kind": "clyde",
+   "text": "I haven't slept more than four hours."
+  },
+  {
+   "file": "vo_f750334c_clyde.wav",
+   "kind": "clyde",
+   "text": "I want to write to Mama tonight."
+  },
+  {
+   "file": "vo_3c199be2_clyde.wav",
+   "kind": "clyde",
+   "text": "I think we lost them."
+  },
+  {
+   "file": "vo_2f6c5eb5_clyde.wav",
+   "kind": "clyde",
+   "text": "That was close."
+  },
+  {
+   "file": "vo_8c12baea_clyde.wav",
+   "kind": "clyde",
+   "text": "Nobody's behind us now."
+  },
+  {
+   "file": "vo_4436b78d_clyde.wav",
+   "kind": "clyde",
+   "text": "Hold on."
+  },
+  {
+   "file": "vo_7f521347_clyde.wav",
+   "kind": "clyde",
+   "text": "The road's bad here."
+  },
+  {
+   "file": "vo_3ad59692_clyde.wav",
+   "kind": "clyde",
+   "text": "Nobody's behind us."
+  },
+  {
+   "file": "vo_84ba15b5_clyde.wav",
+   "kind": "clyde",
+   "text": "This is a good road."
+  },
+  {
+   "file": "vo_80d13532_clyde.wav",
+   "kind": "clyde",
+   "text": "Roll your window up."
+  },
+  {
+   "file": "vo_00f27042_clyde.wav",
+   "kind": "clyde",
+   "text": "Are you warm enough?"
+  },
+  {
+   "file": "vo_a19eb924_clyde.wav",
+   "kind": "clyde",
+   "text": "Listen to that engine. It runs well today."
+  },
+  {
+   "file": "vo_5012d82f_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Hands up, please!"
+  },
+  {
+   "file": "vo_aa05b18c_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Just the money, please."
+  },
+  {
+   "file": "vo_ca24a98c_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Don't be scared."
+  },
+  {
+   "file": "vo_1a6c1f6f_bonnie.wav",
+   "kind": "bonnie",
+   "text": "They're gone, honey."
+  },
+  {
+   "file": "vo_c59a3937_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I can breathe again."
+  },
+  {
+   "file": "vo_4630dfdc_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm tired."
+  },
+  {
+   "file": "vo_369e2754_bonnie.wav",
+   "kind": "bonnie",
+   "text": "My feet hurt."
+  },
+  {
+   "file": "vo_1f73ce42_bonnie.wav",
+   "kind": "bonnie",
+   "text": "What time is it?"
+  },
+  {
+   "file": "vo_f995412b_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Is my hat straight?"
+  },
+  {
+   "file": "vo_4b7d66b4_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'd like some coffee."
+  },
+  {
+   "file": "vo_a449d4ea_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Where's my notebook?"
+  },
+  {
+   "file": "vo_6012eef6_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Don't go far."
+  },
+  {
+   "file": "vo_673164c2_bonnie.wav",
+   "kind": "bonnie",
+   "text": "It's pretty here."
+  },
+  {
+   "file": "vo_d55e9c32_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I miss Mama."
+  },
+  {
+   "file": "vo_bfa3cfa8_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Somebody left a newspaper. Let me read it first."
+  },
+  {
+   "file": "vo_a2828ec7_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I wrote four lines today, and I like two of them."
+  },
+  {
+   "file": "vo_478222f7_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Are we nearly there?"
+  },
+  {
+   "file": "vo_61864651_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Not so fast, honey."
+  },
+  {
+   "file": "vo_33942e78_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'm cold."
+  },
+  {
+   "file": "vo_10e38d4f_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Can we stop a minute?"
+  },
+  {
+   "file": "vo_23765362_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I'll read you something."
+  },
+  {
+   "file": "vo_b94bedf3_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Give me the map."
+  },
+  {
+   "file": "vo_4e8b0765_bonnie.wav",
+   "kind": "bonnie",
+   "text": "The wind's in my hair."
+  },
+  {
+   "file": "vo_12d4e0c5_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Sing something, honey."
+  },
+  {
+   "file": "vo_ed018ab6_bonnie.wav",
+   "kind": "bonnie",
+   "text": "I can't read the map when you drive like this."
+  },
+  {
+   "file": "vo_1b3c9453_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Is all that ours?"
+  },
+  {
+   "file": "vo_d6de93a6_bonnie.wav",
+   "kind": "bonnie",
+   "text": "Let me count it."
+  },
+  {
+   "file": "vo_be905a0d_man.wav",
+   "kind": "man",
+   "text": "Please leave me alone."
+  },
+  {
+   "file": "vo_c3ba0efb_man.wav",
+   "kind": "man",
+   "text": "I have nothing to say to you."
+  },
+  {
+   "file": "vo_8a5a5915_man.wav",
+   "kind": "man",
+   "text": "All right. All right."
+  },
+  {
+   "file": "vo_0c1fbf52_man.wav",
+   "kind": "man",
+   "text": "Don't shoot, please."
+  },
+  {
+   "file": "vo_b457819a_man.wav",
+   "kind": "man",
+   "text": "Take it. Take it all."
+  },
+  {
+   "file": "vo_9fb71a96_man.wav",
+   "kind": "man",
+   "text": "I won't move."
+  },
+  {
+   "file": "vo_a6755073_man.wav",
+   "kind": "man",
+   "text": "I'll do it."
+  },
+  {
+   "file": "vo_a648f3cd_man.wav",
+   "kind": "man",
+   "text": "Please don't."
+  },
+  {
+   "file": "vo_de8196ce_man.wav",
+   "kind": "man",
+   "text": "I've got my hands up!"
+  },
+  {
+   "file": "vo_6d3e8951_man.wav",
+   "kind": "man",
+   "text": "It's opening. Wait."
+  },
+  {
+   "file": "vo_086d7d71_man.wav",
+   "kind": "man",
+   "text": "Please, I'm trying."
+  },
+  {
+   "file": "vo_7daf36e0_man.wav",
+   "kind": "man",
+   "text": "I'm turning it now."
+  },
+  {
+   "file": "vo_6ee759f8_man.wav",
+   "kind": "man",
+   "text": "I can't open it. Only the manager can."
+  },
+  {
+   "file": "vo_9dec95e2_man.wav",
+   "kind": "man",
+   "text": "I don't have the key."
+  },
+  {
+   "file": "vo_058292d4_man.wav",
+   "kind": "man",
+   "text": "Hey!"
+  },
+  {
+   "file": "vo_4e8f8512_man.wav",
+   "kind": "man",
+   "text": "Careful!"
+  },
+  {
+   "file": "vo_305fa01c_man.wav",
+   "kind": "man",
+   "text": "Watch it!"
+  },
+  {
+   "file": "vo_5b55804c_man.wav",
+   "kind": "man",
+   "text": "Sorry."
+  },
+  {
+   "file": "vo_6de68bea_man.wav",
+   "kind": "man",
+   "text": "Come in."
+  },
+  {
+   "file": "vo_eb196988_man.wav",
+   "kind": "man",
+   "text": "Hello, folks."
+  },
+  {
+   "file": "vo_9f70c863_man.wav",
+   "kind": "man",
+   "text": "What'll it be?"
+  },
+  {
+   "file": "vo_4b954482_man.wav",
+   "kind": "man",
+   "text": "Be right there."
+  },
+  {
+   "file": "vo_0aa75d7a_man.wav",
+   "kind": "man",
+   "text": "Anything else today?"
+  },
+  {
+   "file": "vo_ab890950_man.wav",
+   "kind": "man",
+   "text": "Here you go."
+  },
+  {
+   "file": "vo_e4b6215d_man.wav",
+   "kind": "man",
+   "text": "Thank you kindly."
+  },
+  {
+   "file": "vo_925c213b_man.wav",
+   "kind": "man",
+   "text": "Come back soon."
+  },
+  {
+   "file": "vo_1809f71e_man.wav",
+   "kind": "man",
+   "text": "All set."
+  },
+  {
+   "file": "vo_6e868a20_man.wav",
+   "kind": "man",
+   "text": "Much obliged."
+  },
+  {
+   "file": "vo_7872ef55_man.wav",
+   "kind": "man",
+   "text": "Hello there."
+  },
+  {
+   "file": "vo_91595754_man.wav",
+   "kind": "man",
+   "text": "Good day."
+  },
+  {
+   "file": "vo_3ecaa2c1_man.wav",
+   "kind": "man",
+   "text": "Hello, stranger."
+  },
+  {
+   "file": "vo_ccdd0175_man.wav",
+   "kind": "man",
+   "text": "Hello, neighbor."
+  },
+  {
+   "file": "vo_6533363b_man.wav",
+   "kind": "man",
+   "text": "How do you do?"
+  },
+  {
+   "file": "vo_88d467df_man.wav",
+   "kind": "man",
+   "text": "Nice day today."
+  },
+  {
+   "file": "vo_3ddb9e37_man.wav",
+   "kind": "man",
+   "text": "Pardon me, please."
+  },
+  {
+   "file": "vo_35e6ee51_man.wav",
+   "kind": "man",
+   "text": "Good to see you."
+  },
+  {
+   "file": "vo_304af1c1_man.wav",
+   "kind": "man",
+   "text": "Hello. Going far?"
+  },
+  {
+   "file": "vo_45fb14ba_man.wav",
+   "kind": "man",
+   "text": "You're new here."
+  },
+  {
+   "file": "vo_f474eb33_man.wav",
+   "kind": "man",
+   "text": "Busy day today."
+  },
+  {
+   "file": "vo_752745aa_man.wav",
+   "kind": "man",
+   "text": "Morning!"
+  },
+  {
+   "file": "vo_9272747c_man.wav",
+   "kind": "man",
+   "text": "Good morning to you."
+  },
+  {
+   "file": "vo_c0fd8c6c_man.wav",
+   "kind": "man",
+   "text": "You're up early."
+  },
+  {
+   "file": "vo_d129d752_man.wav",
+   "kind": "man",
+   "text": "Hey! Slow down!"
+  },
+  {
+   "file": "vo_c8969fd0_man.wav",
+   "kind": "man",
+   "text": "Are you crazy?"
+  },
+  {
+   "file": "vo_4d2c1cd7_man.wav",
+   "kind": "man",
+   "text": "Look out, there!"
+  },
+  {
+   "file": "vo_eb28fa33_man.wav",
+   "kind": "man",
+   "text": "Evening."
+  },
+  {
+   "file": "vo_54b2e602_man.wav",
+   "kind": "man",
+   "text": "Nice evening."
+  },
+  {
+   "file": "vo_24e7c624_man.wav",
+   "kind": "man",
+   "text": "Good night, now."
+  },
+  {
+   "file": "vo_e56c16bb_man.wav",
+   "kind": "man",
+   "text": "Get home safe."
+  },
+  {
+   "file": "vo_cac2f66c_man.wav",
+   "kind": "man",
+   "text": "It's late."
+  },
+  {
+   "file": "vo_6ce232ab_man.wav",
+   "kind": "man",
+   "text": "Still up?"
+  },
+  {
+   "file": "vo_bc99a89a_man.wav",
+   "kind": "man",
+   "text": "Please stop shooting! Please stop!"
+  },
+  {
+   "file": "vo_50ef8aee_man.wav",
+   "kind": "man",
+   "text": "Somebody help us! Please!"
+  },
+  {
+   "file": "vo_ab1359af_man.wav",
+   "kind": "man",
+   "text": "I can't move! I'm too scared!"
+  },
+  {
+   "file": "vo_cbf64f3f_man.wav",
+   "kind": "man",
+   "text": "Somebody help us!"
+  },
+  {
+   "file": "vo_0273d29e_man.wav",
+   "kind": "man",
+   "text": "It's a holdup!"
+  },
+  {
+   "file": "vo_1c1ec293_man.wav",
+   "kind": "man",
+   "text": "Let me out!"
+  },
+  {
+   "file": "vo_28abf6bf_man.wav",
+   "kind": "man",
+   "text": "There's a robbery in there!"
+  },
+  {
+   "file": "vo_53637667_man.wav",
+   "kind": "man",
+   "text": "Help! They have guns!"
+  },
+  {
+   "file": "vo_b0569de6_man.wav",
+   "kind": "man",
+   "text": "It's all gone."
+  },
+  {
+   "file": "vo_bc92dd4c_man.wav",
+   "kind": "man",
+   "text": "Oh, Lord. The till's empty."
+  },
+  {
+   "file": "vo_7c3b79aa_man.wav",
+   "kind": "man",
+   "text": "Somebody get the marshal."
+  },
+  {
+   "file": "vo_3c92d366_man.wav",
+   "kind": "man",
+   "text": "Are you following me?"
+  },
+  {
+   "file": "vo_3cd9c5ee_man.wav",
+   "kind": "man",
+   "text": "Why are you walking behind me?"
+  },
+  {
+   "file": "vo_807be4aa_man.wav",
+   "kind": "man",
+   "text": "What do you want from me?"
+  },
+  {
+   "file": "vo_be905a0d_woman.wav",
+   "kind": "woman",
+   "text": "Please leave me alone."
+  },
+  {
+   "file": "vo_c3ba0efb_woman.wav",
+   "kind": "woman",
+   "text": "I have nothing to say to you."
+  },
+  {
+   "file": "vo_8a5a5915_woman.wav",
+   "kind": "woman",
+   "text": "All right. All right."
+  },
+  {
+   "file": "vo_0c1fbf52_woman.wav",
+   "kind": "woman",
+   "text": "Don't shoot, please."
+  },
+  {
+   "file": "vo_b457819a_woman.wav",
+   "kind": "woman",
+   "text": "Take it. Take it all."
+  },
+  {
+   "file": "vo_9fb71a96_woman.wav",
+   "kind": "woman",
+   "text": "I won't move."
+  },
+  {
+   "file": "vo_a6755073_woman.wav",
+   "kind": "woman",
+   "text": "I'll do it."
+  },
+  {
+   "file": "vo_a648f3cd_woman.wav",
+   "kind": "woman",
+   "text": "Please don't."
+  },
+  {
+   "file": "vo_de8196ce_woman.wav",
+   "kind": "woman",
+   "text": "I've got my hands up!"
+  },
+  {
+   "file": "vo_058292d4_woman.wav",
+   "kind": "woman",
+   "text": "Hey!"
+  },
+  {
+   "file": "vo_4e8f8512_woman.wav",
+   "kind": "woman",
+   "text": "Careful!"
+  },
+  {
+   "file": "vo_305fa01c_woman.wav",
+   "kind": "woman",
+   "text": "Watch it!"
+  },
+  {
+   "file": "vo_5b55804c_woman.wav",
+   "kind": "woman",
+   "text": "Sorry."
+  },
+  {
+   "file": "vo_7872ef55_woman.wav",
+   "kind": "woman",
+   "text": "Hello there."
+  },
+  {
+   "file": "vo_91595754_woman.wav",
+   "kind": "woman",
+   "text": "Good day."
+  },
+  {
+   "file": "vo_3ecaa2c1_woman.wav",
+   "kind": "woman",
+   "text": "Hello, stranger."
+  },
+  {
+   "file": "vo_ccdd0175_woman.wav",
+   "kind": "woman",
+   "text": "Hello, neighbor."
+  },
+  {
+   "file": "vo_6533363b_woman.wav",
+   "kind": "woman",
+   "text": "How do you do?"
+  },
+  {
+   "file": "vo_88d467df_woman.wav",
+   "kind": "woman",
+   "text": "Nice day today."
+  },
+  {
+   "file": "vo_3ddb9e37_woman.wav",
+   "kind": "woman",
+   "text": "Pardon me, please."
+  },
+  {
+   "file": "vo_35e6ee51_woman.wav",
+   "kind": "woman",
+   "text": "Good to see you."
+  },
+  {
+   "file": "vo_304af1c1_woman.wav",
+   "kind": "woman",
+   "text": "Hello. Going far?"
+  },
+  {
+   "file": "vo_45fb14ba_woman.wav",
+   "kind": "woman",
+   "text": "You're new here."
+  },
+  {
+   "file": "vo_f474eb33_woman.wav",
+   "kind": "woman",
+   "text": "Busy day today."
+  },
+  {
+   "file": "vo_752745aa_woman.wav",
+   "kind": "woman",
+   "text": "Morning!"
+  },
+  {
+   "file": "vo_9272747c_woman.wav",
+   "kind": "woman",
+   "text": "Good morning to you."
+  },
+  {
+   "file": "vo_c0fd8c6c_woman.wav",
+   "kind": "woman",
+   "text": "You're up early."
+  },
+  {
+   "file": "vo_c8969fd0_woman.wav",
+   "kind": "woman",
+   "text": "Are you crazy?"
+  },
+  {
+   "file": "vo_4d2c1cd7_woman.wav",
+   "kind": "woman",
+   "text": "Look out, there!"
+  },
+  {
+   "file": "vo_eb28fa33_woman.wav",
+   "kind": "woman",
+   "text": "Evening."
+  },
+  {
+   "file": "vo_54b2e602_woman.wav",
+   "kind": "woman",
+   "text": "Nice evening."
+  },
+  {
+   "file": "vo_24e7c624_woman.wav",
+   "kind": "woman",
+   "text": "Good night, now."
+  },
+  {
+   "file": "vo_e56c16bb_woman.wav",
+   "kind": "woman",
+   "text": "Get home safe."
+  },
+  {
+   "file": "vo_cac2f66c_woman.wav",
+   "kind": "woman",
+   "text": "It's late."
+  },
+  {
+   "file": "vo_6ce232ab_woman.wav",
+   "kind": "woman",
+   "text": "Still up?"
+  },
+  {
+   "file": "vo_bc99a89a_woman.wav",
+   "kind": "woman",
+   "text": "Please stop shooting! Please stop!"
+  },
+  {
+   "file": "vo_50ef8aee_woman.wav",
+   "kind": "woman",
+   "text": "Somebody help us! Please!"
+  },
+  {
+   "file": "vo_cbf64f3f_woman.wav",
+   "kind": "woman",
+   "text": "Somebody help us!"
+  },
+  {
+   "file": "vo_0273d29e_woman.wav",
+   "kind": "woman",
+   "text": "It's a holdup!"
+  },
+  {
+   "file": "vo_1c1ec293_woman.wav",
+   "kind": "woman",
+   "text": "Let me out!"
+  },
+  {
+   "file": "vo_28abf6bf_woman.wav",
+   "kind": "woman",
+   "text": "There's a robbery in there!"
+  },
+  {
+   "file": "vo_53637667_woman.wav",
+   "kind": "woman",
+   "text": "Help! They have guns!"
+  },
+  {
+   "file": "vo_3c92d366_woman.wav",
+   "kind": "woman",
+   "text": "Are you following me?"
+  },
+  {
+   "file": "vo_3cd9c5ee_woman.wav",
+   "kind": "woman",
+   "text": "Why are you walking behind me?"
+  },
+  {
+   "file": "vo_807be4aa_woman.wav",
+   "kind": "woman",
+   "text": "What do you want from me?"
+  },
+  {
+   "file": "vo_b889eaa9_buck.wav",
+   "kind": "buck",
+   "text": "I'm hungry."
+  },
+  {
+   "file": "vo_ffca2e9b_buck.wav",
+   "kind": "buck",
+   "text": "Got a cigarette?"
+  },
+  {
+   "file": "vo_84a69a5e_buck.wav",
+   "kind": "buck",
+   "text": "What's for supper?"
+  },
+  {
+   "file": "vo_32173416_buck.wav",
+   "kind": "buck",
+   "text": "My back hurts."
+  },
+  {
+   "file": "vo_07eb3525_buck.wav",
+   "kind": "buck",
+   "text": "Let me sit down a minute."
+  },
+  {
+   "file": "vo_3f1f05fb_buck.wav",
+   "kind": "buck",
+   "text": "Move over a little."
+  },
+  {
+   "file": "vo_11be9237_buck.wav",
+   "kind": "buck",
+   "text": "I'm falling asleep."
+  },
+  {
+   "file": "vo_db248471_buck.wav",
+   "kind": "buck",
+   "text": "Let me drive next."
+  },
+  {
+   "file": "vo_4d7907f4_buck.wav",
+   "kind": "buck",
+   "text": "Are we lost?"
+  },
+  {
+   "file": "vo_222e6898_buck.wav",
+   "kind": "buck",
+   "text": "There's a cafe. Let's stop."
+  },
+  {
+   "file": "vo_5a99615b_blanche.wav",
+   "kind": "blanche",
+   "text": "Please wipe your feet."
+  },
+  {
+   "file": "vo_f9807f84_blanche.wav",
+   "kind": "blanche",
+   "text": "I'd like to go home."
+  },
+  {
+   "file": "vo_239aad31_blanche.wav",
+   "kind": "blanche",
+   "text": "Is that door locked?"
+  },
+  {
+   "file": "vo_4ee90f79_blanche.wav",
+   "kind": "blanche",
+   "text": "I'm a little cold."
+  },
+  {
+   "file": "vo_f3ad5865_blanche.wav",
+   "kind": "blanche",
+   "text": "Don't leave that gun on the table."
+  },
+  {
+   "file": "vo_5f0d1df1_blanche.wav",
+   "kind": "blanche",
+   "text": "Watch the road, please."
+  },
+  {
+   "file": "vo_313c9462_blanche.wav",
+   "kind": "blanche",
+   "text": "Please slow down."
+  },
+  {
+   "file": "vo_ba07f389_blanche.wav",
+   "kind": "blanche",
+   "text": "I feel a little sick."
+  },
+  {
+   "file": "vo_9bff447e_blanche.wav",
+   "kind": "blanche",
+   "text": "Did you lock the door?"
+  },
+  {
+   "file": "vo_a333a659_blanche.wav",
+   "kind": "blanche",
+   "text": "Is anybody following us?"
+  },
+  {
+   "file": "vo_5398edf5_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Nice and easy."
+  },
+  {
+   "file": "vo_52870e4d_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Keep to the limit."
+  },
+  {
+   "file": "vo_ef52d917_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Turn the radio up."
+  },
+  {
+   "file": "vo_298b319a_dillinger.wav",
+   "kind": "dillinger",
+   "text": "These are good tires."
+  },
+  {
+   "file": "vo_15e8b88e_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Nice little town."
+  },
+  {
+   "file": "vo_b963f7c5_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Smile. Look friendly."
+  },
+  {
+   "file": "vo_fddaa0d5_dillinger.wav",
+   "kind": "dillinger",
+   "text": "What's the hurry?"
+  },
+  {
+   "file": "vo_4b851291_dillinger.wav",
+   "kind": "dillinger",
+   "text": "Where are the exits?"
+  },
+  {
+   "file": "vo_6a02c0ba_floyd.wav",
+   "kind": "floyd",
+   "text": "Let that wagon pass."
+  },
+  {
+   "file": "vo_72a27fdd_floyd.wav",
+   "kind": "floyd",
+   "text": "It needs rain here."
+  },
+  {
+   "file": "vo_b7831eaa_floyd.wav",
+   "kind": "floyd",
+   "text": "No need to race."
+  },
+  {
+   "file": "vo_da312d8a_floyd.wav",
+   "kind": "floyd",
+   "text": "That's a fine barn."
+  },
+  {
+   "file": "vo_2597b853_floyd.wav",
+   "kind": "floyd",
+   "text": "This is good soil."
+  },
+  {
+   "file": "vo_e7be2c68_floyd.wav",
+   "kind": "floyd",
+   "text": "I'm a little hungry."
+  },
+  {
+   "file": "vo_5a6bc4f8_floyd.wav",
+   "kind": "floyd",
+   "text": "Folks are kind here."
+  },
+  {
+   "file": "vo_73e3ca1b_floyd.wav",
+   "kind": "floyd",
+   "text": "Listen to that bird."
+  },
+  {
+   "file": "vo_756cc0ed_nelson.wav",
+   "kind": "nelson",
+   "text": "Hurry up!"
+  },
+  {
+   "file": "vo_af25821b_nelson.wav",
+   "kind": "nelson",
+   "text": "What are you waiting for?"
+  },
+  {
+   "file": "vo_89565feb_nelson.wav",
+   "kind": "nelson",
+   "text": "Don't call me kid."
+  },
+  {
+   "file": "vo_68f181b0_nelson.wav",
+   "kind": "nelson",
+   "text": "I'm bored."
+  },
+  {
+   "file": "vo_5762deab_nelson.wav",
+   "kind": "nelson",
+   "text": "Go faster!"
+  },
+  {
+   "file": "vo_daf44069_nelson.wav",
+   "kind": "nelson",
+   "text": "Pass him!"
+  },
+  {
+   "file": "vo_6499af7e_nelson.wav",
+   "kind": "nelson",
+   "text": "Let me drive."
+  },
+  {
+   "file": "vo_90fdd890_nelson.wav",
+   "kind": "nelson",
+   "text": "Who taught you this?"
+  },
+  {
+   "file": "vo_035d30f9_kelly.wav",
+   "kind": "kelly",
+   "text": "How do I look?"
+  },
+  {
+   "file": "vo_92db7893_kelly.wav",
+   "kind": "kelly",
+   "text": "Careful with my gun."
+  },
+  {
+   "file": "vo_8acbba78_kelly.wav",
+   "kind": "kelly",
+   "text": "Is this suit too much?"
+  },
+  {
+   "file": "vo_22e5fcdb_kelly.wav",
+   "kind": "kelly",
+   "text": "I'd like a drink."
+  },
+  {
+   "file": "vo_1b13a144_kelly.wav",
+   "kind": "kelly",
+   "text": "Mind my suit."
+  },
+  {
+   "file": "vo_b64ea336_kelly.wav",
+   "kind": "kelly",
+   "text": "Not so fast, please."
+  },
+  {
+   "file": "vo_6c4a8786_kelly.wav",
+   "kind": "kelly",
+   "text": "Any police behind us?"
+  },
+  {
+   "file": "vo_cbdfc74f_kelly.wav",
+   "kind": "kelly",
+   "text": "I know a good hotel."
+  },
+  {
+   "file": "vo_08481a2d_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Eat something, dear."
+  },
+  {
+   "file": "vo_e5799e03_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Put on a coat."
+  },
+  {
+   "file": "vo_cb373bb3_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Wash your hands."
+  },
+  {
+   "file": "vo_f0c3921f_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Don't slouch."
+  },
+  {
+   "file": "vo_cfcb4f05_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Both hands on the wheel."
+  },
+  {
+   "file": "vo_39b8abfe_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Close that window, dear."
+  },
+  {
+   "file": "vo_5eda7294_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "Is it far?"
+  },
+  {
+   "file": "vo_14c95bb7_ma_barker.wav",
+   "kind": "ma_barker",
+   "text": "I need to stretch my legs."
+  },
+  {
+   "file": "vo_79dae2c1_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Slowly, please."
+  },
+  {
+   "file": "vo_1bae48a4_st_clair.wav",
+   "kind": "st_clair",
+   "text": "This road is terrible."
+  },
+  {
+   "file": "vo_d42e5e73_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Where are we now?"
+  },
+  {
+   "file": "vo_d833fb37_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Please watch the road."
+  },
+  {
+   "file": "vo_d8d6ea54_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Stand up straight."
+  },
+  {
+   "file": "vo_8f842c77_st_clair.wav",
+   "kind": "st_clair",
+   "text": "Be polite, please."
+  },
+  {
+   "file": "vo_d0c98967_st_clair.wav",
+   "kind": "st_clair",
+   "text": "I am not impressed."
+  },
+  {
+   "file": "vo_4fcba1ef_st_clair.wav",
+   "kind": "st_clair",
+   "text": "What does that cost?"
   }
  ]
 }

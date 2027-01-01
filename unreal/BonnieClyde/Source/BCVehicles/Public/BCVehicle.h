@@ -318,10 +318,19 @@ private:
 	bool PutBack();
 	/** Something solid close under the car, and with a player in it or nobody the pieces of the map too. A standing car without it is not let go. */
 	bool HasGround() const;
+	/** Something solid close under it that is not the net under the town. */
+	bool HasFloor() const;
 	/** Before it is let go: a car that has not stood yet, or that the road has come up over, is put on its wheels, or it would fall or drop through. */
 	void RaiseOntoGround();
-	/** Height and lean at which the springs carry it, each wheel on its own ground. False: no ground close by, or it lies on its side. */
+	/** Height and lean at which the springs carry it, each wheel on its own ground. False: no ground close by. */
+	bool FindRest(FVector& OutPlace, FQuat& OutTurn) const;
+	/** Puts it there. False: no ground close by, or it lies on its side. */
 	bool StandOnWheels();
+	/** It stands where StandOnWheels has put it, and physics has not touched it since. */
+	bool bPlaced = false;
+	/** Made before its ground: not seen until that is there. */
+	bool bWaitsUnseen = false;
+	float RestCheck = 0.f;
 	/** Nobody has moved it since it was put on its wheels or came to rest. */
 	bool HasStood() const { return FVector::DistSquared(StoodAt, GetActorLocation()) < 25.0; }
 	FVector StoodAt = FVector(UE_BIG_NUMBER);
@@ -336,7 +345,6 @@ private:
 	/** The computer of the driver: a car that has come to rest on its side or its roof stands on its wheels again. */
 	void RightItself(float DeltaSeconds);
 	float OverFor = 0.f;
-	bool bGapTold = false;
 	FBCGoodGround GoodGround;
 	FVector GapAt = FVector::ZeroVector;
 	bool bGap = false;

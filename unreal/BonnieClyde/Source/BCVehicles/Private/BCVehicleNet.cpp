@@ -13,7 +13,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
-#include "Interfaces/BCUIInterface.h"
+#include "Interfaces/BCWorldGenInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 
 namespace
@@ -43,6 +43,18 @@ namespace
 		}
 		OutFloor = Hit.ImpactPoint;
 		return true;
+	}
+
+	/** Whether what was found under a car is the land or something on it, and not a net below. Whoever is down in a tunnel or a cellar has another floor. */
+	bool IsStreet(const UWorld* World, const FVector& Car, const FVector& Floor)
+	{
+		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(World);
+		if (!Map || !Map->IsReady())
+		{
+			return true;
+		}
+		const double Land = Map->GetGroundHeight(Car.X, Car.Y);
+		return Car.Z < Land - 100.0 || Floor.Z > Land - 150.0;
 	}
 }
 
@@ -101,15 +113,21 @@ bool ABCVehicle::WantsPhysicsWhileParked() const
 	return RestTimer < 3.f || ModeTimer < 2.f || Service->IsThreatened(*this);
 }
 
+bool ABCVehicle::HasFloor() const
+{
+	// Something solid is not enough: the net under the town is solid too, and a car let go there falls through the street first.
+	FVector Floor;
+	return BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 120.0, 400.0, this, &Floor) && IsStreet(GetWorld(), GetActorLocation(), Floor);
+}
+
 bool ABCVehicle::HasGround() const
 {
-	const FVector Here = GetActorLocation();
-	if (!BCGroundRescue::IsSolid(GetWorld(), Here, 120.0, 400.0, this))
+	if (!HasFloor())
 	{
 		return false;
 	}
 	// The land is there everywhere. A car driven by the computer far from everybody makes do with it, or it would never arrive.
-	return (HasOccupants() && !HasPlayer()) || BCGroundRescue::IsLoaded(GetWorld(), Here);
+	return (HasOccupants() && !HasPlayer()) || BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation());
 }
 
 bool ABCVehicle::HasPlayer() const
@@ -119,22 +137,40 @@ bool ABCVehicle::HasPlayer() const
 
 void ABCVehicle::RaiseOntoGround()
 {
-	const FVector Here = GetActorLocation();
-	FVector Floor;
-	// Astride a kerb the ground under the middle is up to a hand higher, and that is right.
-	if (!HasStood() || (FindWheelFloor(GetWorld(), Here, 60.0, 0.0, this, Floor) && Floor.Z > Here.Z + 20.0))
+	FVector Place;
+	FQuat Turn;
+	if (!HasStood())
 	{
+		StandOnWheels();
+		return;
+	}
+	if (GetActorUpVector().Z < 0.8 || !FindRest(Place, Turn))
+	{
+		return;
+	}
+	// The road can come later than the car and lie a few centimetres over the land on which it was put. Let go inside the road it would jump.
+	// Whatever came to rest by itself may lean on something: that one is only lifted, never let down.
+	const double Off = Place.Z - GetActorLocation().Z;
+	if (Off > 4.0 || (bPlaced && Off < -4.0))
+	{
+		UE_LOG(LogBCVehicles, Log, TEXT("The ground under %s has changed since it was put there: %.0f cm."), *Look.Model.ToString(), Off);
 		StandOnWheels();
 	}
 }
 
-bool ABCVehicle::StandOnWheels()
+bool ABCVehicle::FindRest(FVector& OutPlace, FQuat& OutTurn) const
 {
 	const FBCVehicleSpec& Spec = GetSpec();
 	const FVector Here = GetActorLocation();
 	const int32 Count = FMath::Min(Spec.NumWheels(), 4);
 	FVector Floor;
-	if (Count < 2 || GetActorUpVector().Z < 0.8 || !FindWheelFloor(GetWorld(), Here, 60.0, 100.0, this, Floor))
+	if (Count < 2)
+	{
+		return false;
+	}
+	// Close by first, or the roof of a shed would be the ground. A car that has never stood is looked after further up and down: it must not fall even half a metre.
+	if (!FindWheelFloor(GetWorld(), Here, 60.0, 100.0, this, Floor)
+		&& (HasStood() || !(FindWheelFloor(GetWorld(), Here, 60.0, 400.0, this, Floor) || FindWheelFloor(GetWorld(), Here, 150.0, 400.0, this, Floor)) || !IsStreet(GetWorld(), Here, Floor)))
 	{
 		return false;
 	}
@@ -161,16 +197,30 @@ bool ABCVehicle::StandOnWheels()
 	}
 	const FVector Ahead = Count == 4 ? Stand[0] + Stand[1] - Stand[2] - Stand[3] : Stand[0] - Stand[1];
 	const FVector Aside = Count == 4 ? Stand[1] + Stand[3] - Stand[0] - Stand[2] : Level.GetAxisY();
-	const FQuat Turn = FRotationMatrix::MakeFromXY(Ahead, Aside).ToQuat();
-	const double Height = (Middle - Turn.RotateVector(LocalMiddle)).Z;
+	OutTurn = FRotationMatrix::MakeFromXY(Ahead, Aside).ToQuat();
+	OutPlace = FVector(Here.X, Here.Y, (Middle - OutTurn.RotateVector(LocalMiddle)).Z);
+	return true;
+}
 
+bool ABCVehicle::StandOnWheels()
+{
+	FVector Place;
+	FQuat Turn;
+	// One that lies on its side stays so. One that has never stood was only given a slanting place.
+	if ((HasStood() && GetActorUpVector().Z < 0.8) || !FindRest(Place, Turn))
+	{
+		return false;
+	}
+	// A correction under the eyes of somebody glides.
+	const bool bGlides = bErrorShown || HasStood();
 	const FTransform Before = VisualRoot->GetComponentTransform();
-	SetActorLocationAndRotation(FVector(Here.X, Here.Y, Height), Turn, false, nullptr, ETeleportType::TeleportPhysics);
-	if (bErrorShown)
+	SetActorLocationAndRotation(Place, Turn, false, nullptr, ETeleportType::TeleportPhysics);
+	if (bGlides)
 	{
 		HideJump(Before);
 	}
 	StoodAt = GetActorLocation();
+	bPlaced = true;
 	// Guests see it where it stands, also when it goes to sleep at once.
 	WakeNet();
 	FillMove(NetState);
@@ -226,7 +276,6 @@ void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComp
 	GapFor = bGap ? GapFor + DeltaSeconds : 0.f;
 	if (!bGap)
 	{
-		bGapTold = false;
 		return;
 	}
 	if (bComputer && Speed < 150.0)
@@ -240,15 +289,6 @@ void ABCVehicle::MindTheGap(float DeltaSeconds, FBCDriveInput& Input, bool bComp
 	const double Free = FMath::Max(0.0, FVector::Dist2D(GapAt, Here) - 800.0);
 	const double Allowed = FMath::Max(FMath::Sqrt(2.0 * 400.0 * Free), GapFor > 12.f && !bComputer ? 300.0 : 0.0);
 	const float Room = static_cast<float>(FMath::Clamp((Allowed - Speed) / 300.0, 0.0, 1.0));
-	if (!bComputer && !bGapTold && Room < 0.5f)
-	{
-		// The car brakes by itself here. Without a word that is a broken car.
-		bGapTold = true;
-		if (UBCUIServiceBase* Screen = UBCUIServiceBase::Get(this))
-		{
-			Screen->ShowToast(TEXT("The road ahead isn't there yet. The car waits a moment."), EBCUITone::Plain, NAME_None, TEXT("interaction"));
-		}
-	}
 	if (Input.Throttle * Way > 0.f)
 	{
 		Input.Throttle *= Room;
@@ -311,6 +351,32 @@ void ABCVehicle::UpdateMode()
 		// New, or put somewhere else: at once as it stands at rest. It used to fall the last hand's breadth and rock on its springs. Where that cannot be, physics lets it down.
 		bSettled = StandOnWheels();
 	}
+	if (HasAuthority() && Mode == EBCVehicleMode::Frozen)
+	{
+		// No ground yet: then it is not there yet either, instead of hanging in the air.
+		const bool bHide = !HasStood() && !HasOccupants() && !HasGround();
+		if (bHide != bWaitsUnseen)
+		{
+			bWaitsUnseen = bHide;
+			SetActorHiddenInGame(bHide);
+		}
+		RestCheck -= GetWorld()->GetDeltaSeconds();
+		if (RestCheck <= 0.f && HasStood())
+		{
+			RestCheck = FMath::FRandRange(0.8f, 1.2f);
+			const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
+			if (Service && Service->IsPlayerWithin(GetActorLocation(), 20000.f) && HasGround())
+			{
+				// The road came after the car. Set right while it sleeps, or it jumps when somebody touches it.
+				RaiseOntoGround();
+			}
+		}
+	}
+	else if (bWaitsUnseen)
+	{
+		bWaitsUnseen = false;
+		SetActorHiddenInGame(false);
+	}
 	if (HasAuthority())
 	{
 		if (HasRemoteHumanDriver())
@@ -349,7 +415,8 @@ void ABCVehicle::UpdateMode()
 		bWait = bStands ? !HasGround() : !BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation());
 	}
 	GroundWait = bWait ? GroundWait + GetWorld()->GetDeltaSeconds() : 0.f;
-	if (bWait && (GroundWait < 6.f || !BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 120.0, 400.0, this)))
+	// Only a player is not kept for ever, and only where the land itself is there. Nobody else is ever let go before the ground.
+	if (bWait && (GroundWait < 6.f || !HasPlayer() || !HasFloor()))
 	{
 		Want = HasAuthority() ? EBCVehicleMode::Frozen : Mode;
 	}
@@ -395,6 +462,7 @@ void ABCVehicle::SetMode(EBCVehicleMode NewMode)
 
 	if (NewMode == EBCVehicleMode::Simulate)
 	{
+		bPlaced = false;
 		Hull->SetSimulatePhysics(true);
 		Movement->SetSimulated(true);
 		Hull->SetPhysicsLinearVelocity(Velocity);

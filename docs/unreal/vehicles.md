@@ -75,6 +75,7 @@ A car also implements `IBCDamageableInterface`, `IBCAIVehicle` and `IBCLawVehicl
 ## How a car comes into the world
 - A new car is put on its wheels at once, at the height and lean at which its springs are at rest (`ABCVehicle::StandOnWheels`), and an empty one sleeps until something is about to touch it. Before 31 December it fell: 12 cm from `SpawnVehicle`, and about 80 cm where a picture of the traffic became real, because the box of the picture passed for the ground.
 - `bc.Cars.Watch 1` writes a line `CARS WATCH yes` or `NO` for each new car: how far its body went up and down over the ground in its first two seconds.
+- **A car is put only on ground that is there.** Without it a new car is not seen (`bWaitsUnseen`) and is never let go; only a player at the wheel is freed after 6 s, and never onto the net under the town. It is set down from up to 4 m. While it sleeps near a player its wheels are asked once a second: when the road came later than the car, it glides to its new height before anything touches it. A car that came to rest by itself is lifted by more than 4 cm and never let down.
 
 ## Check when compiling
 Checked against Epic's reference pages (which describe 5.9; names were the same): the members of the Chaos vehicle classes, `BoneName` left empty with `AdditionalOffset`, `GetStaticMesh()` in the vehicle component, custom primitive data, instanced meshes.

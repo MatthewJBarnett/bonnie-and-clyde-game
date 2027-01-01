@@ -87,7 +87,7 @@ while [ -n "$TODO" ]; do
 	if [ -n "$WHY" ]; then for name in $TODO; do result "not run" "$name" "$WHY"; done; break; fi
 	STARTS=$((STARTS + 1)); LOG="$OUT/${RUN}_$STARTS.log"; : >"$STEPS"
 	EXTRA=(); [ "$TITLE" = 1 ] || EXTRA=(-BCSkipTitle)
-	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -unattended ${QUIET[@]+"${QUIET[@]}"} -nosplash -BCUser="$WHO" -BCCheck="$(echo "$TODO" | tr ' ' ',')" "${LOOK[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -abslog="$LOG" >/dev/null 2>&1 &
+	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -unattended ${QUIET[@]+"${QUIET[@]}"} -nosplash -BCUser="$WHO" -dpcvars=bc.Cars.Watch=1 -BCCheck="$(echo "$TODO" | tr ' ' ',')" "${LOOK[@]}" ${EXTRA[@]+"${EXTRA[@]}"} -abslog="$LOG" >/dev/null 2>&1 &
 	PID=$!; SEEN=0; NOW_STEP=""; NEWS=$(date +%s); WHY=""; FINISHED=0
 	while :; do
 		ALIVE=1; kill -0 "$PID" 2>/dev/null || ALIVE=0
@@ -183,6 +183,10 @@ picture_of() { # the moment that matters, or how the step ended
 	for file in "$@"; do [ -f "$OUT/$file.png" ] && found="$OUT/$file.png"; done
 	echo "$found"
 }
+# In all of it: does a car that is only just there bounce? bc.Cars.Watch writes a line for each. A driven one goes over kerbs, so only the empty ones count.
+QUIET_CARS="$(cat "$OUT"/*.log 2>/dev/null | grep -c "CARS WATCH yes: [^,]*, empty")"; BOUNCED="$(cat "$OUT"/*.log 2>/dev/null | grep -o "CARS WATCH NO: [^,]*, empty.*" | sort | uniq -c | sort -rn)"
+if [ -n "$BOUNCED" ]; then result failed cars "$(echo "$BOUNCED" | wc -l | tr -d ' ') parked cars moved by themselves, $QUIET_CARS did not. First: $(echo "$BOUNCED" | head -n 1 | sed 's/^ *[0-9]* //')"
+elif [ "$QUIET_CARS" -gt 0 ]; then result passed cars "$QUIET_CARS parked cars, none moved by itself"; fi
 MORNING="$OUT/morning"
 if [ -d "$MORNING" ]; then mkdir -p "$OUT/before_$BEGAN"; mv "$MORNING" "$OUT/before_$BEGAN/"; fi
 mkdir -p "$MORNING"

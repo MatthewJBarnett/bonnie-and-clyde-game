@@ -103,6 +103,9 @@ bool FBCPreparing::IsPictureLost()
 	static bool bGaveUp = false;
 	static double Next = 0.0;
 	static double LostSince = 0.0;
+	static double MissedSince = 0.0;
+	static double WholeSince = 0.0;
+	static int32 Times = 0;
 	const double Now = FPlatformTime::Seconds();
 	if (GIsEditor || bGaveUp || Now < Next)
 	{
@@ -125,17 +128,21 @@ bool FBCPreparing::IsPictureLost()
 		}
 	}
 	const int32 Jobs = GShaderCompilingManager ? GShaderCompilingManager->GetNumRemainingJobs() : 0;
-	if (!bLost && !Which.IsEmpty())
+	// A count that is off for a moment, or while nothing is being made, is no loss.
+	MissedSince = Which.IsEmpty() || (!bLost && Jobs == 0) ? 0.0 : MissedSince > 0.0 ? MissedSince : Now;
+	WholeSince = !Which.IsEmpty() ? 0.0 : WholeSince > 0.0 ? WholeSince : Now;
+	if (!bLost && MissedSince > 0.0 && Now - MissedSince > 0.25)
 	{
 		bLost = true;
 		LostSince = Now;
 		UE_LOG(LogBC, Warning, TEXT("Picture: lost the shaders of%s in the middle of the game, %d to make"), *Which, Jobs);
 	}
-	else if (bLost && ((Which.IsEmpty() && Jobs == 0) || Now - LostSince > 120.0))
+	else if (bLost && ((Which.IsEmpty() && (Jobs == 0 || Now - WholeSince > 15.0)) || Now - LostSince > 120.0))
 	{
+		// Sky and ground are back, and the houses have had their time. Shaders that come in all the time keep nobody behind the curtain. After the third time it stays up.
 		bLost = false;
-		bGaveUp = !Which.IsEmpty();
-		UE_LOG(LogBC, Warning, TEXT("Picture: %s after %.0f s"), bGaveUp ? TEXT("still not whole, shown all the same,") : TEXT("whole again"), Now - LostSince);
+		bGaveUp = !Which.IsEmpty() || ++Times >= 3;
+		UE_LOG(LogBC, Warning, TEXT("Picture: %s after %.0f s"), Which.IsEmpty() ? TEXT("whole again") : TEXT("still not whole, shown all the same,"), Now - LostSince);
 	}
 	return bLost;
 #else

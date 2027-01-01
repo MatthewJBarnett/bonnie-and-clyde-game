@@ -196,5 +196,6 @@ MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. A
 | M19 | "The cutscene had one guy who spoke very quietly, so you couldn't hear him." | voices: scenes and job talks equally loud (written) |
 | M20 | "The murmurs sound bad." | voices: no murmurs any more (written) |
 | M21 | "Crashes should make a crash noise" | cars, sound: the noise follows the blow, not the damage (contributor 2's cloud agent) |
+| M22 | "Jail was completely broken." Stood on a box in the cell and could not move; still had the gun; was shot inside the cell; released into a closed yard with officers at the gate; died there, back in jail without buildings, fell through the floor, then Dallas with 3 stars for an escape | law: in the small game no way leads into a cell any more. **Which version they played is not certain** |
 
 M13: the owner has seen the three pictures of the new choice between actions and said "Yes, like this" (written, not compiled).

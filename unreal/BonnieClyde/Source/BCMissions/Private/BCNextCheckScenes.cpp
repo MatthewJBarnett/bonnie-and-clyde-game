@@ -37,7 +37,8 @@ namespace BCSceneCheck
 	constexpr int32 Whole = 0;
 	constexpr int32 AtOnce = 1;
 	constexpr int32 Halfway = 2;
-	constexpr int32 Shot = 3;
+	/** Not "Shot": that is a step of FBCNextCheck, and its own names come first. */
+	constexpr int32 OneDead = 3;
 	constexpr int32 JobCount = UE_ARRAY_COUNT(Jobs);
 	constexpr int32 WayCount = UE_ARRAY_COUNT(Ways);
 
@@ -145,18 +146,18 @@ FBCNextCheck::EResult FBCNextCheck::Scenes()
 		{
 			Arms->SetHolstered(true);
 			Arms->RestoreHealth(Arms->GetMaxHealth());
-			if (Life && Life->IsResidentDead(Who) && Way != Shot)
+			if (Life && Life->IsResidentDead(Who) && Way != OneDead)
 			{
 				Life->BringBack(Who);
 			}
-			if (const FVector& Known = SceneSpot[FMath::Max(1, Count % JobCount)]; Way == Shot && !Known.IsZero() && FVector::Dist2D(Known, Me()->GetActorLocation()) > 1500.0)
+			if (const FVector& Known = SceneSpot[FMath::Max(1, Count % JobCount)]; Way == OneDead && !Known.IsZero() && FVector::Dist2D(Known, Me()->GetActorLocation()) > 1500.0)
 			{
 				// People of the town have a body only where somebody is near.
 				Put(Known + FVector(400.0, 0.0, 0.0), Known);
 			}
 			return EResult::Going;
 		}
-		if (Way == Shot && !(Life && Life->IsResidentDead(Who)))
+		if (Way == OneDead && !(Life && Life->IsResidentDead(Who)))
 		{
 			for (TActorIterator<APawn> It(World()); It; ++It)
 			{
@@ -198,11 +199,11 @@ FBCNextCheck::EResult FBCNextCheck::Scenes()
 			{
 				return EResult::Going;
 			}
-			if (JobStage == INDEX_NONE && !(bOurs && Way == Shot))
+			if (JobStage == INDEX_NONE && !(bOurs && Way == OneDead))
 			{
 				Fault(TEXT("does not begin"));
 			}
-			else if (bOurs && Run->Phase == EBCRunPhase::Failed && Way != Shot)
+			else if (bOurs && Run->Phase == EBCRunPhase::Failed && Way != OneDead)
 			{
 				Fault(FString(TEXT("fails: ")) + Run->Result.Text);
 			}
@@ -279,7 +280,7 @@ FBCNextCheck::EResult FBCNextCheck::Scenes()
 			// A scene is skipped by holding the key, a talk line by line: both of it in turn.
 			Key(EKeys::SpaceBar, FMath::Fmod(In - Wait, bScene ? 1.2 : 0.5) < (bScene ? 0.8 : 0.2));
 		}
-		if (In > (Way == Whole || Way == Shot ? 120.0 : Wait + 15.0))
+		if (In > (Way == Whole || Way == OneDead ? 120.0 : Wait + 15.0))
 		{
 			Fault(FString::Printf(TEXT("stage %d does not end"), JobStage));
 			Run->GiveUp();

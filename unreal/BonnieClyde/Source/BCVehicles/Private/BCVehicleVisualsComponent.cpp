@@ -594,6 +594,17 @@ FTransform UBCVehicleVisualsComponent::GetPartTransform(EBCPart Part) const
 	return Pose;
 }
 
+bool UBCVehicleVisualsComponent::GetPointOnPart(EBCPart Part, const FVector& AtRest, FVector& OutWorld) const
+{
+	const FPiece* Piece = Art ? FindMain(Part) : nullptr;
+	if (!Piece || !Piece->bShown || !Piece->Mesh.IsValid())
+	{
+		return false;
+	}
+	OutWorld = Piece->Mesh->GetComponentTransform().TransformPosition(Piece->InCar.InverseTransformPosition(AtRest));
+	return true;
+}
+
 FBox UBCVehicleVisualsComponent::GetPartBox(EBCPart Part) const
 {
 	FBox Out(ForceInit);
@@ -1630,10 +1641,12 @@ void UBCVehicleVisualsComponent::TickLids(float DeltaSeconds)
 		{
 			continue;
 		}
-		Piece.Open = FMath::FInterpTo(Piece.Open, Wanted, DeltaSeconds, 7.f);
-		const float Angle = FMath::DegreesToRadians(Piece.Swing * Piece.Open);
+		// A hand moves a door (BCCarClips.h): 0.4 s open, 0.3 s shut, slow at both ends. Lids as before.
+		const bool bDoor = BCVehicles::IsDoor(Piece.Part);
+		Piece.Open = bDoor ? FMath::FInterpConstantTo(Piece.Open, Wanted, DeltaSeconds, Wanted > 0.f ? 2.5f : 3.3f) : FMath::FInterpTo(Piece.Open, Wanted, DeltaSeconds, 7.f);
+		const float Angle = FMath::DegreesToRadians(Piece.Swing * (bDoor ? FMath::SmoothStep(0.f, 1.f, Piece.Open) : Piece.Open));
 		// Doors turn about the upright hinge; a positive swing of a lid lifts its front.
-		const FQuat Turn = BCVehicles::IsDoor(Piece.Part) ? FQuat(FVector::UpVector, Angle) : FQuat(FVector::RightVector, -Angle);
+		const FQuat Turn = bDoor ? FQuat(FVector::UpVector, Angle) : FQuat(FVector::RightVector, -Angle);
 		Piece.Mesh->SetRelativeRotation(Turn * Piece.Rest.GetRotation());
 	}
 }

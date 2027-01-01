@@ -47,6 +47,8 @@ public:
 	bool HasPart(EBCPart Part) const;
 	/** World space; the vehicle's own when it has no such part. */
 	FTransform GetPartTransform(EBCPart Part) const;
+	/** A point of the car at rest, in vehicle space, carried along by this part: where it is now in the world. False when the part is not on show. */
+	bool GetPointOnPart(EBCPart Part, const FVector& AtRest, FVector& OutWorld) const;
 	/** Bounds in vehicle space, at rest. Invalid when there is no such part. */
 	FBox GetPartBox(EBCPart Part) const;
 	/** Server: the first sheet of this car that a line meets, used from the far side to find where a bullet comes out. */

@@ -262,6 +262,9 @@ private:
 		FTransform Door = FTransform::Identity;
 		FVector Seat = FVector::ZeroVector;
 		bool bLeftSide = true;
+		/** The clip for a door with the hinge at the back. */
+		bool bRear = false;
+		int32 Place = 0;
 		/** None: along the way through the door without a clip. */
 		FName Clip;
 		float Rate = 1.f;

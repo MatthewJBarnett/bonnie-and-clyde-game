@@ -41,8 +41,14 @@ struct FBCBoardFrame
 	bool bFromBench = false;
 	/** Stays at the door and pulls somebody out: nothing to bend. */
 	bool bStays = false;
+	/** For a door with the hinge at the back: the seat is farther to the side. */
+	bool bRear = false;
 	/** Hip point of the seat in the space of the door point. */
 	FVector Seat = FVector::ZeroVector;
+	/** The hand that is on the door, where on it in component space, and how much. */
+	int32 Hand = 0;
+	FVector HandAt = FVector::ZeroVector;
+	float HandWeight = 0.f;
 };
 
 /** Copied from the game thread to the animation thread once a frame. All vectors are in component space, centimetres. */

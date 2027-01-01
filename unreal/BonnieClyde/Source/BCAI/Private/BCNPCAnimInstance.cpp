@@ -1,4 +1,5 @@
 #include "BCNPCAnimInstance.h"
+#include "BCCarClips.h"
 
 #include "Animation/AnimNodeBase.h"
 #include "Animation/AnimSequence.h"
@@ -19,7 +20,7 @@ namespace
 
 	const TCHAR* const NPCBoneNames[] = { TEXT("hips"), TEXT("spine"), TEXT("chest"), TEXT("neck"), TEXT("head"), TEXT("eye_l"), TEXT("eye_r"), TEXT("shoulder_l"), TEXT("shoulder_r"),
 		TEXT("upper_leg_l"), TEXT("upper_leg_r"), TEXT("lower_leg_l"), TEXT("lower_leg_r"), TEXT("foot_l"), TEXT("foot_r"),
-		TEXT("upper_arm_l"), TEXT("upper_arm_r"), TEXT("lower_arm_l"), TEXT("lower_arm_r"), TEXT("hand_l"), TEXT("hand_r") };
+		TEXT("upper_arm_l"), TEXT("upper_arm_r"), TEXT("lower_arm_l"), TEXT("lower_arm_r"), TEXT("hand_l"), TEXT("hand_r"), TEXT("finger2_l"), TEXT("finger2_r") };
 
 	/** In the space of the body: models arrive with their front along +Y. */
 	const FVector NPCFront(0.0, 1.0, 0.0);
@@ -95,6 +96,43 @@ namespace
 			Turn(Shin, FQuat::FindBetweenVectors(Get(Foot).GetLocation() - Now, A + Along * Reach - Now));
 			const FCompactPoseBoneIndex Index(Bone[Foot]);
 			Pose[Index].SetRotation((Get(Pose.GetParentBoneIndex(Index)).GetRotation().Inverse() * FootTurn).GetNormalized());
+		}
+
+		/** The fingers to a point on the door of a car. Hand and elbow stay as the clip has them, and an arm that is too short stays with the clip. */
+		void Lead(int32 Side, const FVector& At, float Weight)
+		{
+			const int32 High = BCNPCBone::UpperArmL + Side;
+			const int32 Low = BCNPCBone::LowerArmL + Side;
+			const int32 Hand = BCNPCBone::HandL + Side;
+			const int32 Knuckle = BCNPCBone::KnuckleL + Side;
+			if (!Has(High) || !Has(Low) || !Has(Hand))
+			{
+				return;
+			}
+			const FVector A = Get(High).GetLocation();
+			const FVector B = Get(Low).GetLocation();
+			const FTransform Palm = Get(Hand);
+			const FVector C = Palm.GetLocation();
+			const double Upper = FMath::Max(1.0, FVector::Dist(A, B));
+			const double Lower = FMath::Max(1.0, FVector::Dist(B, C));
+			const FVector Wrist = At - (Has(Knuckle) ? Get(Knuckle).GetLocation() - C : FVector::ZeroVector);
+			const double Share = Weight * BCCarClips::InReach(FVector::Dist(A, Wrist) / (Upper + Lower));
+			if (Share <= 0.001)
+			{
+				return;
+			}
+			const FVector Way = FMath::Lerp(C, Wrist, Share) - A;
+			const double Reach = FMath::Clamp(Way.Size(), FMath::Abs(Upper - Lower) + 1.0, (Upper + Lower) * 0.998);
+			const FVector Along = Way.GetSafeNormal();
+			FVector Elbow = (B - A) - Along * FVector::DotProduct(B - A, Along);
+			Elbow = Elbow.SizeSquared() > 0.5 ? Elbow.GetSafeNormal() : (-NPCUp + Along * FVector::DotProduct(NPCUp, Along)).GetSafeNormal();
+			const double Cos = FMath::Clamp((Upper * Upper + Reach * Reach - Lower * Lower) / (2.0 * Upper * Reach), -1.0, 1.0);
+			const FVector Joint = A + Along * (Upper * Cos) + Elbow * (Upper * FMath::Sqrt(FMath::Max(0.0, 1.0 - Cos * Cos)));
+			Turn(High, FQuat::FindBetweenVectors(B - A, Joint - A));
+			const FVector Now = Get(Low).GetLocation();
+			Turn(Low, FQuat::FindBetweenVectors(Get(Hand).GetLocation() - Now, A + Along * Reach - Now));
+			const FCompactPoseBoneIndex Index(Bone[Hand]);
+			Pose[Index].SetRotation((Get(Pose.GetParentBoneIndex(Index)).GetRotation().Inverse() * Palm.GetRotation()).GetNormalized());
 		}
 
 		/** Upper and lower arm bring the wrist there, the elbow down and out. */
@@ -244,6 +282,10 @@ bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 		const FVector Raw = Sized * (ClipHips / FMath::Max(1.0, Bones.GetRefPoseTransform(Hips).GetTranslation().Z));
 		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y / Frame.BendMade.Y, 0.0, 1.0));
 		Output.Pose[Hips].SetTranslation(FMath::Lerp(Sized, Raw + Frame.BendSeat - Frame.BendMade, Share));
+		if (Frame.DoorWeight > 0.001f)
+		{
+			FBCNPCBend{ Output.Pose, Bone }.Lead(Frame.DoorHand, Frame.DoorAt, Frame.DoorWeight);
+		}
 	}
 	if (Frame.From.IsValid() && Frame.FromWeight > 0.01f)
 	{

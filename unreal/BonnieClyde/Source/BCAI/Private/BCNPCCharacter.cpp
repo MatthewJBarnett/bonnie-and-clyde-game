@@ -718,6 +718,12 @@ void ABCNPCCharacter::BeginRideShow()
 			Metal->SwingDoor(Seat, bNew ? Show.Walk + Times.Opens / Show.Rate : FMath::Max(0.f, Show.Walk - BCCarClips::DoorFirst), Show.Walk + (bNew || bOld ? Times.Shuts / Show.Rate : Show.Rest - 0.1f));
 		}
 	}
+	Show.Place = Seat;
+	if (!Show.Clip.IsNone() && Metal->IsRearHinged(Seat) && FindClip(BCCarClips::Rear(Show.Clip)))
+	{
+		Show.bRear = true;
+		Show.Clip = BCCarClips::Rear(Show.Clip);
+	}
 	RideShow = Show;
 }
 
@@ -731,6 +737,7 @@ void ABCNPCCharacter::TickRideShow(UBCNPCAnimInstance& Anim, float DeltaSeconds)
 	Show.bInClip = false;
 	Show.bActive = Show.bActive && Car && !bRagdoll && Show.Time < Show.Walk + Show.Rest;
 	Anim.Frame.bPlaced = Anim.Frame.bBend = false;
+	Anim.Frame.DoorWeight = 0.f;
 	LastPlace = Here;
 	bPlaceKnown = true;
 	if (!Show.bActive)
@@ -756,10 +763,19 @@ void ABCNPCCharacter::TickRideShow(UBCNPCAnimInstance& Anim, float DeltaSeconds)
 	{
 		Show.bInClip = true;
 		Place = Show.bOut ? Here : Door;
-		const FVector Made = BCCarClips::SeatInClip(Show.bLeftSide);
+		const FVector Made = BCCarClips::SeatInClip(Show.bLeftSide, Show.bRear);
 		Anim.Frame.bBend = true;
 		Anim.Frame.BendMade = Show.bOut ? FVector(-Made.X, -Made.Y, Made.Z) : Made;
 		Anim.Frame.BendSeat = Place.InverseTransformPosition(CarAt.TransformPosition(Show.Seat));
+		EBCDoorPoint On = EBCDoorPoint::Handle;
+		FVector HandAt = FVector::ZeroVector;
+		const float Hold = BCCarClips::FindTouch(Show.Clip, (Show.Time - Show.Walk) * Show.Rate, Show.bLeftSide, Show.bRear, Anim.Frame.DoorHand, On);
+		const IBCVehicleInterface* Metal = Cast<IBCVehicleInterface>(Car);
+		if (Hold > 0.f && Metal && Metal->GetDoorPoint(Show.Place, Show.bLeftSide, On, HandAt))
+		{
+			Anim.Frame.DoorWeight = Hold;
+			Anim.Frame.DoorAt = Place.InverseTransformPosition(HandAt);
+		}
 	}
 	else
 	{

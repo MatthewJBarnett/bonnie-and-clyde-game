@@ -12,7 +12,7 @@ namespace BCNPCBone
 	enum Type : int32
 	{
 		Hips, Spine, Chest, Neck, Head, EyeL, EyeR, ShoulderL, ShoulderR, ThighL, ThighR, ShinL, ShinR, FootL, FootR,
-		UpperArmL, UpperArmR, LowerArmL, LowerArmR, HandL, HandR, Count
+		UpperArmL, UpperArmR, LowerArmL, LowerArmR, HandL, HandR, KnuckleL, KnuckleR, Count
 	};
 }
 
@@ -124,6 +124,10 @@ struct FBCNPCAnimFrame
 	bool bBend = false;
 	FVector BendSeat = FVector::ZeroVector;
 	FVector BendMade = FVector(0.0, 1.0, 0.0);
+	/** In such a clip: the hand that is on the door (0 left, 1 right), where on it, from the door point like the seat, and how much. */
+	int32 DoorHand = 0;
+	FVector DoorAt = FVector::ZeroVector;
+	float DoorWeight = 0.f;
 };
 
 USTRUCT()

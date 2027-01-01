@@ -73,6 +73,8 @@ public:
 	virtual int32 FindSeatNear(const FVector& Location, bool bWantDriver) const override;
 	virtual FTransform GetSeatTransform(int32 Seat) const override;
 	virtual FTransform GetDoorTransform(int32 Seat) const override;
+	virtual bool IsRearHinged(int32 Seat) const override;
+	virtual bool GetDoorPoint(int32 Seat, bool bLeftSide, EBCDoorPoint Point, FVector& Out) const override;
 	virtual bool GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) const override;
 	virtual bool HasHighSeat() const override;
 	virtual FTransform GetWheelGrip(bool bLeft) const override;

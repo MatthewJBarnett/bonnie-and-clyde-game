@@ -138,6 +138,8 @@ struct FBCBoard
 	bool bFromBench = false;
 	/** Pulls somebody out: stays at the door. */
 	bool bStays = false;
+	/** The clip for a door with the hinge at the back. */
+	bool bRear = false;
 	FName Clip;
 	TWeakObjectPtr<AActor> Vehicle;
 	int32 Seat = 0;

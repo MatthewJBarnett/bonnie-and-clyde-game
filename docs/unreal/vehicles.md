@@ -5,6 +5,7 @@
 | File | What |
 |---|---|
 | `BCCore/.../BCVehiclesInterface.h` | Everything other modules use |
+| `BCVehicleDoors.inl` | Hinge, handle and edge of each door, written by `assets-src/people/doors.py` from the models: run it again for a new or changed car. From it follow the door point (`FBCDoorSpec`) and the way the clips open the door. Without a row: as before |
 | `BCVehicleSpecs.cpp` | The 22 models: size, engine, gears, seats, colours. Surfaces of roads |
 | `BCVehicleMovementComponent` | Chaos wheeled vehicle, tuned as a car of 1932 |
 | `BCVehicle.cpp` `...Net.cpp` `...Seats.cpp` `...Damage.cpp` | The car: `ABCVehicle` |

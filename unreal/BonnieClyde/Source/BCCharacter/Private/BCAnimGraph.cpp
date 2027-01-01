@@ -1,4 +1,5 @@
 #include "BCAnimGraph.h"
+#include "BCCarClips.h"
 
 #include "Animation/AnimSequenceBase.h"
 #include "Animation/AnimationPoseData.h"
@@ -40,6 +41,8 @@ namespace
 	constexpr float SlowestStep = 0.7f;
 	/** The seat of get_in, get_out, enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
 	const FVector ClipSeat(12.0, 121.0, 82.0);
+	/** Its x in the clips for a door with the hinge at the back. */
+	constexpr double ClipSeatRear = 50.0;
 	/** The same of climb_down, from the bench of a wagon. */
 	const FVector ClipBench(0.0, 125.0, 179.0);
 
@@ -642,7 +645,7 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 		// left of somebody who faces the left door.
 		const double Ahead = Board.bLeaving ? -1.0 : 1.0;
 		const FVector& From = Board.bFromBench ? ClipBench : ClipSeat;
-		const FVector Made(From.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, From.Y * Ahead, From.Z);
+		const FVector Made((Board.bRear ? ClipSeatRear : From.X) * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, From.Y * Ahead, From.Z);
 		const double Share = Board.bStays ? 0.0 : FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / From.Y, 0.0, 1.0));
 		Now.SetLocation(FMath::Lerp(Raw * Size, Raw + Board.Seat - Made, Share));
 		Now = Now * Board.ToComponent;
@@ -662,6 +665,19 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 		Now.SetLocation(Raw * Size);
 	}
 	Edit.Set(Bones->Index[BCBone::Hips], Now);
+	if (Entry.Mode == EBCPoseMode::Board && Entry.Goal > 0.f && Frame->Board.HandWeight > 0.001f)
+	{
+		// The hand to the door of this car. Its turn stays that of the clip.
+		const int32 Side = Frame->Board.Hand;
+		const int32* Chain = ArmChains[Side];
+		if (Bones->Has(Chain[1]) && Bones->Has(Chain[2]) && Bones->Has(Chain[3]))
+		{
+			const FVector Wrist = Frame->Hands.Wrist(Side, Frame->Board.HandAt, Edit.Get(Chain[3]).GetRotation());
+			const FVector Joint = Edit.At(Chain[1]);
+			const double Length = FMath::Max(1.0, FVector::Dist(Joint, Edit.At(Chain[2])) + FVector::Dist(Edit.At(Chain[2]), Edit.At(Chain[3])));
+			Edit.ReachArm(Side, Wrist, -UpAxis, Frame->Board.HandWeight * BCCarClips::InReach(FVector::Dist(Joint, Wrist) / Length));
+		}
+	}
 }
 
 void FBCLocomotionNode::EvaluateClips(FPoseContext& Output)

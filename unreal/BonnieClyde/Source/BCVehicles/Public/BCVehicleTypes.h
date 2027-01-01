@@ -77,6 +77,29 @@ struct FBCSeatSpec
 	EBCPart Door = EBCPart::Body;
 };
 
+/** A side door as measured in the model, closed. Vehicle space, but Y from the middle outwards, for both sides. */
+struct FBCDoorSpec
+{
+	FVector Hinge = FVector::ZeroVector;
+	FVector Handle = FVector::ZeroVector;
+	/** Where the free edge is along the car. */
+	double EdgeX = 0.0;
+
+	bool IsKnown() const { return Handle.Z > 0.0; }
+	bool IsRearHinged() const { return EdgeX > Hinge.X; }
+	double Width() const { return FMath::Abs(EdgeX - Hinge.X); }
+	/**
+	 * Along the car: where somebody stands whom the door does not meet when it opens (66 degrees; cos 66 = 0.407), with the handle before them. HipX is the seat.
+	 * With the hinge at the back they stand before its free edge, towards the front of the car.
+	 */
+	double StandX(double HipX) const
+	{
+		return IsRearHinged() ? Hinge.X + Width() * 0.407 + 20.0 : FMath::Min(HipX + 12.0, FMath::Max(Hinge.X - Width() * 0.407 - 22.0, Handle.X + 14.0));
+	}
+	/** From the middle of the car: near enough for the arm, farther from a wide door. Half is the half width of the box that stops people. */
+	double StandY(double Half) const { return FMath::Max(Handle.Y + 52.0 + FMath::Clamp((Width() - 75.0) * 0.5, 0.0, 12.0), Half + 35.0); }
+};
+
 /** Everything fixed about a model. The table is in BCVehicleSpecs.cpp. */
 struct FBCVehicleSpec
 {
@@ -140,6 +163,8 @@ struct FBCVehicleSpec
 	float CentreOfMassX = 0.f;
 	float CentreOfMass = 56.f;
 	int32 NumDoors = 2;
+	/** Front and back, BCVehicleDoors.inl. */
+	FBCDoorSpec Doors[2];
 	TArray<FBCSeatSpec> Seats;
 	FVector LampOffset = FVector(146, 36, 85);
 	FVector Exhaust = FVector(-165, 44, 27);
@@ -152,6 +177,13 @@ struct FBCVehicleSpec
 	float Wheelbase() const { return static_cast<float>(FMath::Abs(Wheels[0].X - Wheels.Last().X)); }
 	bool IsFront(int32 Wheel) const { return bBike ? Wheel == 0 : Wheel < 2; }
 	float Radius(int32 Wheel) const { return IsFront(Wheel) ? RadiusF : RadiusR; }
+	/** Null when it is no side door or nobody has measured it. */
+	const FBCDoorSpec* FindDoor(EBCPart Part) const
+	{
+		const bool bBack = Part == EBCPart::DoorRL || Part == EBCPart::DoorRR;
+		const FBCDoorSpec& Door = Doors[bBack ? 1 : 0];
+		return (bBack || Part == EBCPart::DoorFL || Part == EBCPart::DoorFR) && Door.IsKnown() ? &Door : nullptr;
+	}
 
 	static BCVEHICLES_API const TArray<FBCVehicleSpec>& All();
 	/** Unknown ids give the Ford V8 B-400. */

@@ -195,6 +195,7 @@ namespace
 	}
 
 #include "BCVehicleFit.inl"
+#include "BCVehicleDoors.inl"
 
 	/** Wheels as measured in the models: radius, and height of the hub where it is not the radius. */
 	struct FMeasuredWheels
@@ -370,6 +371,16 @@ namespace
 		S.Fender = R.Fender == -1 ? FColor(0, 0, 0, 0) : R.Fender == -2 ? FColor(14, 14, 15) : ToColor(static_cast<uint32>(R.Fender));
 		AddSeats(S, R);
 		FitSeats(S);
+		for (const FMeasuredDoor& M : MeasuredDoors)
+		{
+			if (S.Id == M.Id)
+			{
+				FBCDoorSpec& Door = S.Doors[M.bBack ? 1 : 0];
+				Door.Hinge = FVector(M.HingeX, M.HingeY, 0.0);
+				Door.Handle = FVector(M.HandleX, M.HandleY, M.HandleZ);
+				Door.EdgeX = M.EdgeX;
+			}
+		}
 		S.bHighSeat = !S.bBike && S.Seats.Num() > 0 && S.Seats[0].Hip.Z >= BCHighSeat;
 		return S;
 	}

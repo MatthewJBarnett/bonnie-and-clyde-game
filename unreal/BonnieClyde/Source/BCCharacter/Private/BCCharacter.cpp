@@ -1979,6 +1979,13 @@ void ABCCharacter::StartBoard(float Age)
 	Board.bLeaving = bLeaving;
 	Board.bLeftSide = !Name.EndsWith(TEXT("_r"));
 	Board.Clip = bFromBench ? ClimbClip : ClipRep.Clip;
+	const FName RearClip = BCCarClips::Rear(Board.Clip);
+	Board.bRear = !bFromBench && Vehicle->IsRearHinged(ClipRep.VehicleSeat) && Set && Set->Find(RearClip);
+	if (Board.bRear)
+	{
+		// The same clip at the same times, for a door that opens the other way.
+		Board.Clip = RearClip;
+	}
 	Board.bFromBench = bFromBench;
 	Board.Vehicle = ClipRep.Vehicle.Get();
 	Board.Seat = ClipRep.VehicleSeat;

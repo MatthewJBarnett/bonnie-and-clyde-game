@@ -181,7 +181,8 @@ FTransform ABCVehicle::GetDoorTransform(int32 Seat) const
 		}
 		else
 		{
-			Local = FVector(FMath::Clamp(S.Hip.X + 12.0, Spec.Chassis.Min.X + 30.0, Spec.Chassis.Max.X), S.Side * (Spec.Chassis.Max.Y + 62.0), 0.0);
+			const FBCDoorSpec* Door = Spec.FindDoor(S.Door);
+			Local = FVector(FMath::Clamp(Door ? Door->StandX(S.Hip.X) : S.Hip.X + 12.0, Spec.Chassis.Min.X + 30.0, Spec.Chassis.Max.X), S.Side * (Door ? Door->StandY(Spec.Chassis.Max.Y) : Spec.Chassis.Max.Y + 62.0), 0.0);
 			Yaw = -90.f * S.Side;
 		}
 	}

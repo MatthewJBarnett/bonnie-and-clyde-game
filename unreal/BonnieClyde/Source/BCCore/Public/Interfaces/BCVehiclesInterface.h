@@ -25,6 +25,14 @@ enum class EBCSeatRole : uint8
 	Cargo
 };
 
+/** What a hand finds on a door: the handle outside, the middle of the inner side, the free edge. */
+enum class EBCDoorPoint : uint8
+{
+	Handle,
+	Inside,
+	Edge
+};
+
 UENUM(BlueprintType)
 enum class EBCSeatPhase : uint8
 {
@@ -165,6 +173,10 @@ public:
 	virtual FTransform GetSeatTransform(int32 Seat) const = 0;
 	/** On the ground beside the door. */
 	virtual FTransform GetDoorTransform(int32 Seat) const = 0;
+	/** The door of this seat has its hinge at the back. */
+	virtual bool IsRearHinged(int32 Seat) const { return false; }
+	/** A place on the door of this seat, or on the one across from it, as the door is drawn now. World space. False when nobody has measured the door or it is gone. */
+	virtual bool GetDoorPoint(int32 Seat, bool bLeftSide, EBCDoorPoint Point, FVector& Out) const { return false; }
 	/** Which way this seat can shoot: middle of the arc and half its width in degrees, relative to the vehicle. False when it cannot (closed armoured car). */
 	virtual bool GetFireArc(int32 Seat, float& OutYaw, float& OutHalfAngle) const = 0;
 	/** The driver sits high above the floor, as on a tractor. */

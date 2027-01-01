@@ -1,4 +1,5 @@
 #include "BCAnimInstance.h"
+#include "BCCarClips.h"
 
 #include "BCCarRoofs.h"
 #include "BCAnimGraph.h"
@@ -646,6 +647,7 @@ void UBCAnimInstance::FindBoard(const ABCCharacter& Person)
 	F.Board.bLeftSide = Board.bLeftSide;
 	F.Board.bFromBench = Board.bFromBench;
 	F.Board.bStays = Board.bStays;
+	F.Board.bRear = Board.bRear;
 	F.Board.Time = Board.Time;
 	F.Board.ToComponent = FTransform::Identity;
 	if (!Board.bLeaving)
@@ -654,6 +656,17 @@ void UBCAnimInstance::FindBoard(const ABCCharacter& Person)
 		F.Board.ToComponent.Blend(FTransform::Identity, Point.GetRelativeTransform(ToWorld), Board.Share());
 	}
 	F.Board.Seat = Point.InverseTransformPosition(Vehicle->GetSeatTransform(Board.Seat).GetLocation());
+	EBCDoorPoint On = EBCDoorPoint::Handle;
+	FVector HandAt = FVector::ZeroVector;
+	F.Board.HandWeight = BCCarClips::FindTouch(Board.Clip, Board.Time, Board.bLeftSide, Board.bRear, F.Board.Hand, On);
+	if (F.Board.HandWeight > 0.f && Vehicle->GetDoorPoint(Board.Seat, Board.bLeftSide, On, HandAt))
+	{
+		F.Board.HandAt = ToWorld.InverseTransformPosition(HandAt);
+	}
+	else
+	{
+		F.Board.HandWeight = 0.f;
+	}
 	// Without the clip people stand at the door as before, and sit when they sit.
 	if (Board.bActive && F.Mode != EBCPoseMode::Seat && F.Mode != EBCPoseMode::Down && F.AnimSet && F.AnimSet->Find(Board.Clip))
 	{

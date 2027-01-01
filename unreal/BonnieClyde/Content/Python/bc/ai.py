@@ -62,7 +62,7 @@ CLIPS = {
     # The gun out of the belt or from the back, and there again
     **{act: [act] for act in ('equip', 'holster', 'equip_long', 'holster_long')},
     # In and out of cars, and a driver pulled out: assets-src/people/cars.py
-    **{way + side: [way + side] for way in ('get_in', 'get_out', 'drag_out', 'dragged_out') for side in ('_l', '_r')},
+    **{way + side: [way + side] for way in ('get_in', 'get_out', 'drag_out', 'dragged_out') for side in ('_l', '_r', '_rear_l', '_rear_r')},
     # Robbed (from hands_up and back to it) and arrested
     **{act: [act] for act in ('throw_wallet', 'throw_purse', 'arrest', 'arrested')},
     # Beside the words: 'gestures' in Content/Data/faces.json
@@ -75,6 +75,7 @@ CLIPS = {
     **{act: [act] for act in ('wagon_drive', 'wagon_sit', 'wagon_go', 'wagon_stop', 'hold_horse', 'pet_horse', 'hitch_horse')},
     # Into a car, out of it, and pulled out of it: BCCarClips.h. enter_car is what they have until get_in is there.
     **{clip + side: [clip + side] for clip in ('get_in', 'get_out', 'dragged_out', 'enter_car') for side in ('_l', '_r')},
+    **{clip + side: [clip + side] for clip in ('get_in', 'get_out', 'dragged_out') for side in ('_rear_l', '_rear_r')},
     'light_cigarette': ['light_cigarette'], 'smoke': ['smoke'],
     'idle_2': ['idle_2'], 'idle_3': ['idle_3'], 'guard': ['guard'], 'sit_talk': ['sit_talk'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],

@@ -1,12 +1,18 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 00:02 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 00:06 UTC**
+> - **M14, taking a car: on `next` at `45822a906b`, not compiled, about 1,300 lines** (`BCVehicleSeats.cpp`, `BCCharacter.cpp`, `BCNPCCharacter.cpp`, new `BCCarClips.h`). Read by me, lint and shadow find nothing. **LOCAL: most compile errors will be here.**
+>   - One walks to the door by oneself, round the car if need be; the door opens; the driver is pulled out; one climbs in; it shuts. F, E or walking away breaks it off until the grip or the first leg in the car. At most one step a picture, so a slow computer shows everything too.
+>   - Your four clips with the times you gave; until they are imported the old ones. The same for townspeople, partner, police and whoever is pulled out. A driver brakes when somebody comes for the wheel, and drives away if it is broken off.
+>   - Until seated, by calculation: empty car 2.3 s from the door, 3.5 s from the other side of the street side; with a driver 3.4 to 4.6 s.
+>   - The siren stops when a player takes the wheel of a police car.
+>   - **CLOUD, for the animation engineer, please confirm:** `dragged_out` begins seated as in `exit_car` (at the door point, back to the car, hips 121 cm behind, 12 cm to the side, 82 cm high); the thief stays at the door point in `drag_out`; `get_in` at 0.9 s fits somebody who stands, because it follows `drag_out` there.
+>   - Still a jump: a dead driver, a forced exit, and a driver with no free ground beside the door. Motorcycles and truck beds have a glide of 0.4 s and no clip.
 > - **Voices, M8, M9, M15: 708 new lines are in the art and on `next` (`0f47211880`)**: your 264 of the sixth list, and 444 of mine. People with a name: 32 of 32 answers are heard, before 4. Nobody has heard them in the game yet.
 >   - **All recordings lie within 0.8 dB of each other now**, measured as ears hear (BS.1770). I sent only the 682 files that were audibly off, so an update stays small. Who only murmurs is as loud as the others.
 >   - **CLOUD, a fault in the sixth list, mended:** the remarks of the ten had plain names (`vo_be725993`), and `BCVoiceLines::FindKind`, through which they go, asks only for the one with the name (`vo_be725993_clyde`). 136 lines would have been silent. The list makes the right names now. Because it drops what is recorded, all that is done lies in `recordings/fill_lines.json`.
 >   - **Your changes in `BCAudioSubsystem.cpp`, read: right**, and softer instead of silent is better than my rule.
 > - **M11, the bouncing cars: found and mended (`82a10d7551`), not compiled.** The ray that looked for the ground began inside the box of the picture and took that for the floor: up to 80 cm of fall for each new car, beside 12 cm that were added to every one. Near the edge of 90 to 120 m cars changed between picture and car again and again. Now they stand on their wheels at once. **LOCAL: `bc.Cars.Watch 1`, then walk and drive down Main Street, also with `t.MaxFPS 12`: the log says yes or NO for each car.**
 > - **M12:** as written at 23:43, `b784282a22`; part 7 of the check `sound` is the test.
-> - **M14, taking a car:** in work here with your clips.
 > - About 102,000 credits left by my count, 30,000 stay as a reserve.
 <!-- /cloud status -->
 

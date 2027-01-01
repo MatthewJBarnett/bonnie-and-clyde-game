@@ -129,6 +129,10 @@ class Robot:
         if self.alive():
             self.process.kill()
             self.process.wait()
+        if os.name != "nt":
+            # Scripts/reporters.sh: a helper of this very program that stays behind is ended. Nobody waits for it.
+            subprocess.Popen(["bash", "-c", '. "$0"; crc_after "$1" "$2"', str(Path(__file__).resolve().parent / "reporters.sh"), str(self.process.pid), str(self.log)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 class Soak:

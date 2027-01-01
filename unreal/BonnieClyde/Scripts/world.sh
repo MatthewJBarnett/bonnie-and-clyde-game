@@ -13,6 +13,7 @@
 # KEEP_DONE=1 leaves finished steps alone even if data, scripts or models have changed since. UE_ROOT if Unreal is elsewhere.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/reporters.sh
 PROJECT="$PWD/BonnieClyde.uproject"
 STAGE="${1:-grapevine}"; TOWN="${2:-}"
 WORK="$PWD/Saved/BCImport"; export BC_WORLD_LOG="$PWD/Saved/Logs/bc_world.log"
@@ -57,7 +58,7 @@ stage() { # name, town: starts the editor until the stage says that it is throug
 
 far() { # one level of distant models for the towns; the map works without them
 	echo "== distant models of the towns"
-	"$COMMAND" "$PROJECT" /Game/Generated/World/BC_World -run=WorldPartitionBuilderCommandlet -Builder=WorldPartitionHLODsBuilder -SCCProvider=None -AllowCommandletRendering -unattended -nosplash -abslog="$PWD/Saved/Logs/bc_world_far.log" >/dev/null 2>&1 \
+	crc_run "$COMMAND" "$PROJECT" /Game/Generated/World/BC_World -run=WorldPartitionBuilderCommandlet -Builder=WorldPartitionHLODsBuilder -SCCProvider=None -AllowCommandletRendering -unattended -nosplash -abslog="$PWD/Saved/Logs/bc_world_far.log" >/dev/null 2>&1 \
 		&& echo "done" || echo "The distant models were not made; towns appear at 600 m. See Saved/Logs/bc_world_far.log. In the editor: Build, Build World Partition HLODs"
 }
 

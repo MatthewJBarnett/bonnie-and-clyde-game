@@ -11,6 +11,7 @@
 # Result: Saved/CheckNext/send_back.txt, and a picture of every test beside it. Exit code 0: all passed. 1: something failed or did not run. 2: it could not begin.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
+. Scripts/reporters.sh
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -43,11 +44,14 @@ WHO="check$BEGAN"
 if [ "${SCREEN:-1}" = 0 ]; then LOOK=(-nullrhi); else LOOK=(-windowed -ResX=1280 -ResY=720); fi
 PID=""; GUEST=""
 stop_game() { # only the program that this script has started, and the second player whom that program has started
+	local one game="$PID" guests="$GUEST"
 	[ -z "$GUEST" ] || kill $GUEST 2>/dev/null
 	GUEST=""
 	[ -n "$PID" ] || return 0
 	kill "$PID" 2>/dev/null; for _ in 1 2 3 4 5 6; do kill -0 "$PID" 2>/dev/null || break; sleep "${NAP:-1}"; done
 	kill -9 "$PID" 2>/dev/null; wait "$PID" 2>/dev/null; PID=""
+	# The name of the log: bank() has one of its own.
+	for one in $game $guests; do crc_after "$one" "${log:-${LOG:-}}"; done
 }
 # As on the Mac of the first player: a half made large map lies there, and Grapevine has to open all the same. Only what is missing is put there, and taken away again.
 FAKES="$PWD/Saved/CheckNext_fakes.txt"

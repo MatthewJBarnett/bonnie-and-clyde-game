@@ -8,6 +8,7 @@
 # Again after new materials: step 2 adds to what was noted before. APP=/path/BonnieClyde.app if it is not in Saved/Package. CLEAR=1 record starts anew.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+. Scripts/reporters.sh
 PROJECT="$PWD"; NAME=BonnieClyde; KEEP="$PROJECT/Saved/PSO"; FORMAT="${FORMAT:-SF_METAL_SM6}"
 stop() { echo "PSO: $1" >&2; exit 1; }
 mkdir -p "$KEEP" Saved/Logs
@@ -42,7 +43,7 @@ bundle)
 	[ -n "$KEYS" ] && ls "$KEYS"/*.shk >/dev/null 2>&1 || stop "no *.shk from the last cook. Package once with NeedsShaderStableKeys=true (it is in DefaultEngine.ini)."
 	ls "$KEEP"/*.rec.upipelinecache >/dev/null 2>&1 || stop "nothing noted yet. Scripts/pso_cache.sh record 30"
 	OUT="$PROJECT/Build/Mac/PipelineCaches/BC_${NAME}_$FORMAT.spc"; mkdir -p "$(dirname "$OUT")"; rm -f "$OUT"
-	"$EDITOR" "$PROJECT/$NAME.uproject" -run=ShaderPipelineCacheTools expand "$KEEP/*.rec.upipelinecache" "$KEYS/*.shk" "$OUT" -unattended -nosplash -abslog="$PROJECT/Saved/Logs/PsoBundle.log" >/dev/null 2>&1
+	crc_run "$EDITOR" "$PROJECT/$NAME.uproject" -run=ShaderPipelineCacheTools expand "$KEEP/*.rec.upipelinecache" "$KEYS/*.shk" "$OUT" -unattended -nosplash -abslog="$PROJECT/Saved/Logs/PsoBundle.log" >/dev/null 2>&1
 	[ -s "$OUT" ] || stop "no file was made. See Saved/Logs/PsoBundle.log"
 	echo "PSO: $OUT, $(wc -c <"$OUT") bytes. Next: AGAIN=1 Scripts/package_mac.sh; its log should name this file."
 	;;

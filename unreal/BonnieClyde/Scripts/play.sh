@@ -9,6 +9,7 @@
 # Logs: Saved/Logs/bc_player_<n>.log. Close the first window, or press Ctrl+C here, to stop all of them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/reporters.sh
 PROJECT="$PWD/BonnieClyde.uproject"
 PLAYERS="${1:-2}"; ROUNDTRIP="${2:-100}"; LOSS="${3:-2}"; LATE="${LATE:-0}"
 PORT=7777
@@ -38,7 +39,7 @@ done
 mkdir -p Saved/Logs
 CAST=(clyde bonnie buck blanche dillinger floyd)
 PIDS=()
-trap 'for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done' EXIT INT TERM
+trap 'for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done; for p in "${PIDS[@]:-}"; do wait "$p" 2>/dev/null || true; crc_after "$p"; done' EXIT INT TERM
 
 start() { # number, address and options
 	local n=$1 address=$2 column=$(( ($1 - 1) % 3 )) row=$(( ($1 - 1) / 3 ))

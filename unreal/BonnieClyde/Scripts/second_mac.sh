@@ -7,6 +7,7 @@
 # It installs nothing, uses no account and uploads nothing. Everything stays inside this folder.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+. Scripts/reporters.sh
 WHAT="${1:-everything}"; BAD=0
 export UE_ROOT="${UE_ROOT:-$(for u in "/Users/Shared/Epic Games"/UE_5.[89]; do [ -x "$u/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" ] && { echo "$u"; break; }; done)}"
 say() { printf '\n== %s  (%s)\n' "$*" "$(date +%H:%M)"; }
@@ -152,7 +153,7 @@ if [ "${FOR:-everything}" = grapevine ]; then
 		"$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCPrepareOnly -BCAppSaves -SaveToUserDir -nosplash -abslog="$PWD/Saved/Logs/prepare.log" >/dev/null 2>&1 &
 		GAME=$!; BEGAN=$(date +%s)
 		while kill -0 "$GAME" 2>/dev/null; do sleep "${BEAT:-5}"; [ $(($(date +%s) - BEGAN)) -lt 2400 ] || kill "$GAME" 2>/dev/null; done
-		wait "$GAME" 2>/dev/null
+		wait "$GAME" 2>/dev/null; crc_after "$GAME" "$PWD/Saved/Logs/prepare.log"
 		if grep -q "Preparing: done, and that was all" Saved/Logs/prepare.log 2>/dev/null; then echo "$MADE" > Saved/BCImport/shaders_made; fi
 	fi
 	say "Grapevine and everything for it is made"; exit 0

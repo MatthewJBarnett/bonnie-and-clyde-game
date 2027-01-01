@@ -64,6 +64,8 @@ while kill -0 "$UAT" 2>/dev/null; do
 done
 wait "$UAT"
 RESULT=$?
+# The editor that cooks is started by RunUAT, so its number is not known here.
+. "$PROJECT/Scripts/reporters.sh"; crc_since "$START" "$LOG"
 MINUTES=$(( ($(date +%s) - START) / 60 ))
 
 APP="$(find "$OUT/Mac" -maxdepth 3 -name '*.app' -type d 2>/dev/null | head -1)"

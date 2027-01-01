@@ -9,6 +9,7 @@
 # Result: Saved/CheckTwo/send_back.txt, and pictures of both screens beside it (see_friend_walks_host.png, shot_by_host_guest.png). Exit code 0: all yes. 1: something not. 2: it could not begin.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
+. Scripts/reporters.sh
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -35,6 +36,8 @@ stop_games() { # only the two that this script has started
 	for one in $GUEST $HOST; do kill "$one" 2>/dev/null; done
 	for _ in 1 2 3 4 5 6; do { [ -n "$HOST" ] && kill -0 "$HOST" 2>/dev/null; } || { [ -n "$GUEST" ] && kill -0 "$GUEST" 2>/dev/null; } || break; sleep "${NAP:-1}"; done
 	for one in $GUEST $HOST; do kill -9 "$one" 2>/dev/null; wait "$one" 2>/dev/null; done
+	[ -z "$GUEST" ] || crc_after "$GUEST" "$OUT/guest.log"
+	[ -z "$HOST" ] || crc_after "$HOST" "$OUT/host.log"
 	HOST=""; GUEST=""
 }
 trap stop_games EXIT; trap 'exit 130' INT TERM

@@ -6,6 +6,7 @@
 # The map has to exist: BC.Slice in the editor builds it once. Exit code 1 when a line says NO.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/reporters.sh
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -19,7 +20,7 @@ BAD=0
 for name in ${*:-Alone TwoPlayers Drive Cell Opening StoryTwo}; do
 	LOG="$PWD/Saved/Logs/Slice$name.log"
 	rm -f "$LOG" Saved/Logs/SliceGuest.log
-	"$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCSkipTitle -unattended -nosound -nosplash "${LOOK[@]}" -abslog="$LOG" -ExecCmds="Automation RunTests BC.Slice.$name;Quit" >/dev/null 2>&1
+	crc_run "$EDITOR" "$PWD/BonnieClyde.uproject" -game -BCSkipTitle -unattended -nosound -nosplash "${LOOK[@]}" -abslog="$LOG" -ExecCmds="Automation RunTests BC.Slice.$name;Quit" >/dev/null 2>&1
 	echo "== $name"
 	LOGS=("$LOG")
 	if { [ "$name" = TwoPlayers ] || [ "$name" = Cell ] || [ "$name" = StoryTwo ]; } && [ -f Saved/Logs/SliceGuest.log ]; then LOGS+=("$PWD/Saved/Logs/SliceGuest.log"); fi

@@ -5,6 +5,7 @@
 #   MINUTES=30 Scripts/measure_new.sh      more time, for a computer that starts slowly
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+. Scripts/reporters.sh
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -33,7 +34,7 @@ play() {
 		fi
 		sleep 2
 	done
-	wait "$game" 2>/dev/null
+	wait "$game" 2>/dev/null; crc_after "$game" "$log"
 }
 FIRST="$PWD/Saved/Logs/MeasureNew.log"; SECOND="$PWD/Saved/Logs/MeasureTitle.log"; THREADS="$PWD/Saved/Logs/MeasureThreads.log"
 echo "First: which thread is behind, about 6 minutes."

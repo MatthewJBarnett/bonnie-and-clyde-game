@@ -10,6 +10,7 @@
 #   TRACE=1 Scripts/perf_passes.sh noon quick  a recording for Unreal Insights as well (Saved/Profiling/passes.utrace)
 set -uo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/reporters.sh
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -22,7 +23,7 @@ LOG="$PWD/Saved/Logs/PerfPasses.log"; OUT="$PWD/Saved/Profiling/BCPerf/send_back
 mkdir -p Saved/Logs Saved/Profiling/BCPerf Saved/Profiling/CSV
 rm -f "$LOG"; touch Saved/Profiling/BCPerf/.start; sleep 1
 MORE=(); if [ -n "${TRACE:-}" ]; then MORE=(-trace=cpu,gpu,frame,bookmark "-tracefile=$PWD/Saved/Profiling/passes.utrace"); fi
-"$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" ${MORE[@]+"${MORE[@]}"} -abslog="$LOG" -ExecCmds="${SET:+$SET, }BC.Perf.Passes $* quit" >/dev/null 2>&1
+crc_run "$EDITOR" "$PWD/BonnieClyde.uproject" "$MAP" -game -BCSkipTitle -BCNoOpening -nosplash -windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}" ${MORE[@]+"${MORE[@]}"} -abslog="$LOG" -ExecCmds="${SET:+$SET, }BC.Perf.Passes $* quit" >/dev/null 2>&1
 {
 	echo "# BC.Perf.Passes, $(date -u '+%Y-%m-%d %H:%M') UTC, map $MAP"
 	grep -o "BC.Perf: .*" "$LOG" | grep -v "PROFILE" | sed 's/^BC.Perf: //'

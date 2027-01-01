@@ -10,6 +10,7 @@
 # Hands off, window in front, charger in. In a running game: BC.Perf.Soak 30, and BC.Perf.Soak stop.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+. Scripts/reporters.sh
 if [ "${1:-}" = together ]; then
 	exec python3 Scripts/net_soak.py --players "${2:-2}"
 fi
@@ -40,7 +41,8 @@ PORT="${PORT:-7798}"; GAME=""; GUEST=""; WHY=""
 stop() { # only what was started here
 	local one; for one in $GAME $GUEST; do kill "$one" 2>/dev/null; done
 	[ -z "$GAME$GUEST" ] || sleep "${PAUSE:-8}"
-	for one in $GAME $GUEST; do kill -9 "$one" 2>/dev/null; wait "$one" 2>/dev/null; done; GAME=""; GUEST=""
+	for one in $GAME $GUEST; do kill -9 "$one" 2>/dev/null; wait "$one" 2>/dev/null; done
+	for one in $GAME $GUEST; do crc_after "$one" "$LOG"; done; GAME=""; GUEST=""
 }
 trap stop EXIT; trap 'exit 130' INT TERM
 command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
@@ -70,12 +72,12 @@ while kill -0 "$GAME" 2>/dev/null; do
 		GUEST=$!; echo "$(date +%H:%M)  The friend joins"
 	fi
 	if [ -n "$GUEST" ] && ! kill -0 "$GUEST" 2>/dev/null; then
-		wait "$GUEST"; FRIENDCODE=$?; GUEST=""; echo "$(date +%H:%M)  THE FRIEND'S GAME ENDED, code $FRIENDCODE"
+		wait "$GUEST"; FRIENDCODE=$?; crc_after "$GUEST" "$FRIENDLOG"; GUEST=""; echo "$(date +%H:%M)  THE FRIEND'S GAME ENDED, code $FRIENDCODE"
 	fi
 	if [ "$NOW" -ge "$END" ]; then WHY="its time was over"; break; fi
 	if [ $((NOW - MOVED)) -ge $((${SILENT:-10} * MINUTE)) ]; then WHY="the game wrote nothing for ${SILENT:-10} minutes: it hangs"; break; fi
 done
-if [ -n "$WHY" ]; then CODE="stopped by this script, because $WHY"; else wait "$GAME"; CODE=$?; GAME=""; fi
+if [ -n "$WHY" ]; then CODE="stopped by this script, because $WHY"; else wait "$GAME"; CODE=$?; crc_after "$GAME" "$LOG"; GAME=""; fi
 show; stop
 DONE=1; if grep -q "BC.Perf.Soak: finished" "$LOG" 2>/dev/null; then DONE=0; fi
 # The game says where it writes; the app has its own folder.

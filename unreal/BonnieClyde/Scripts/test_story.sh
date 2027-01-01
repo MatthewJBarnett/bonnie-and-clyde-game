@@ -12,6 +12,7 @@
 # All lines: Saved/StoryTest.txt. The program's own log: Saved/Logs/Story.log. Exit code 0: no NO. 1: some. 2: it could not run.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/reporters.sh
 WHAT="${1:-story}"; MINUTES="${MINUTES:-300}"; SPEED="${SPEED:-2}"; ANSWER="${ANSWER:-0}"
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
@@ -71,7 +72,7 @@ while :; do
 		QUIET=420; [ "$SHOWN" -eq "$BEFORE" ] && QUIET=1200
 		if [ $((SECONDS - LAST)) -gt "$QUIET" ] || [ "$SECONDS" -gt "$END" ]; then echo "It hangs. Stopped." >&2; kill -9 "$PID" 2>/dev/null; break; fi
 	done
-	wait "$PID" 2>/dev/null; PID=""; show
+	wait "$PID" 2>/dev/null; crc_after "$PID" "$LOG"; PID=""; show
 	finished && break
 	if [ "$SHOWN" -eq "$BEFORE" ]; then echo "It ended without a line. See $LOG" >&2; grep -E "Fatal error|Assertion failed|Ensure condition" "$LOG" 2>/dev/null | head -5 >&2; exit 2; fi
 	if [ "$SECONDS" -gt "$END" ] || [ "$STARTS" -ge 45 ]; then echo "Stopped after $STARTS starts. RESUME=1 goes on." >&2; exit 1; fi

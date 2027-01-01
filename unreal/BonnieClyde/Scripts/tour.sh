@@ -6,6 +6,7 @@
 # Result: Saved/Profiling/BCPerf/Tour/send_back with tour.txt (one table, the worst place first) and one small picture for each place. Nothing is uploaded.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
+. Scripts/reporters.sh
 MINUTES="${MINUTES:-25}"; MAP=/Game/Generated/World/BC_World
 OUT="$PWD/Saved/Profiling/BCPerf/Tour"; BACK="$OUT/send_back"; LOG="$PWD/Saved/Logs/Tour.log"
 EDITOR=""
@@ -32,7 +33,7 @@ play() { # log, minutes, orders: only the program that is started here is ever s
 		if [ "$(date +%s)" -ge "$end" ]; then WHY="the time was over, and the game was closed"; kill "$GAME" 2>/dev/null; sleep "${PAUSE:-10}"; kill -9 "$GAME" 2>/dev/null; break; fi
 		sleep "${BEAT:-3}"
 	done
-	wait "$GAME" 2>/dev/null; GAME=""
+	wait "$GAME" 2>/dev/null; crc_after "$GAME" "$1"; GAME=""
 }
 # Why the whole map costs the graphics chip more than Grapevine by itself: six switches at two places. SWITCHES=0 leaves them out.
 FIRST=0; SWITCHLOG="$PWD/Saved/Logs/TourSwitches.log"; rm -f "$SWITCHLOG"

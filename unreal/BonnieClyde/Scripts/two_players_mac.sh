@@ -2,6 +2,7 @@
 # Opens the test map twice on this Mac, as two connected players. Click a window to control that player; Cmd+Q closes it.
 # Build first: Scripts/build_mac.sh editor. Extra arguments go to both games.
 cd "$(dirname "$0")/.." || exit 1
+. Scripts/reporters.sh
 engine="${UE_ROOT:-$(ls -d "/Users/Shared/Epic Games"/UE_5.[89] 2>/dev/null | head -1)}/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
 project="$PWD/BonnieClyde.uproject"
 common=(-game -windowed -ResX=1000 -ResY=640 -nosplash "$@")
@@ -21,4 +22,6 @@ until lsof -nP -iUDP:$port >/dev/null 2>&1; do
 done
 echo "Opening the second player's window..."
 "$engine" "$project" 127.0.0.1 -WinX=700 -WinY=300 "${common[@]}" >/dev/null 2>&1 &
+guest=$!
 wait
+crc_after "$host"; crc_after "$guest"

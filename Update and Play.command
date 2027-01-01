@@ -157,6 +157,11 @@ wait_for_others() {
 	fi
 	# Windows of Play Grapevine that still wait for the last import would start a second game later.
 	for one in $(mine '^[^ ]*bash ([^-].*)?Play Grapevine\.command'); do kill "$one" 2>/dev/null; done
+	# What Unreal has left running after an earlier import takes a whole core each.
+	if [ -f "$GAME/Scripts/reporters.sh" ]; then
+		. "$GAME/Scripts/reporters.sh"; one="$(crc_sweep)"
+		[ "$one" = 0 ] || say "I closed $one leftover helper program$([ "$one" = 1 ] || echo s) of Unreal that slowed your Mac down."
+	fi
 	return 0
 }
 

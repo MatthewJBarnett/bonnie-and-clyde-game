@@ -82,6 +82,11 @@ if running "$GAMES"; then
 	done
 fi
 
+# What Unreal has left running after an earlier import: it took a whole core for hours, and the game stuttered beside it.
+. Scripts/reporters.sh; CRC_LATER=1
+LEFT="$(crc_sweep)"
+[ "$LEFT" = 0 ] || { echo; echo "I closed $LEFT leftover helper program$([ "$LEFT" = 1 ] || echo s) of Unreal that slowed your Mac down."; }
+
 # The complete game from before the last update, which "Update and Play.command" puts aside. It counts only with the Unreal it was made with.
 OLD="$PWD/Saved/Old game"
 old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
@@ -97,7 +102,7 @@ start() { # project, log
 	if [ -s "$2" ]; then mv -f "$2" "${2%.log}_before_$(date +%Y%m%d_%H%M%S).log"; ls -t "${2%.log}"_before_*.log | tail -n +6 | while IFS= read -r one; do rm -f "$one"; done; fi
 	rm -f "$2"; BEGAN=$(date +%s)
 	# The whole screen, as in the app: letters are sharp then. WINDOW=1 for a window, in pixels of the screen.
-	"$EDITOR" "$1" -game ${WINDOW:+-windowed -ResX=2880 -ResY=1620} -BCAppSaves -SaveToUserDir ${INCOMPLETE:+-BCIncomplete} -abslog="$2" >/dev/null 2>&1
+	crc_run "$EDITOR" "$1" -game ${WINDOW:+-windowed -ResX=2880 -ResY=1620} -BCAppSaves -SaveToUserDir ${INCOMPLETE:+-BCIncomplete} -abslog="$2" >/dev/null 2>&1
 }
 
 BUILT=no; SHOWN=""; ASKED=no; STOPPED=""

@@ -8,6 +8,7 @@
 # Set UE_ROOT if Unreal is not in the usual place.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/reporters.sh
 PROJECT="$PWD/BonnieClyde.uproject"
 STEP="${1:-all}"
 
@@ -64,7 +65,7 @@ assets() {
 	local again=Saved/BCImport/again.json asked=""; rm -f "$again"
 	while :; do
 		asked="$(cksum "$again" 2>/dev/null || true)"
-		BC_RESTART=1 "$EDITOR_CMD" "$PROJECT" -run=pythonscript -script="$PWD/Content/Python/build_all.py" -unattended -nosplash -stdout -AllowCommandletRendering -abslog="$PWD/Saved/Logs/bc_assets.log" || true
+		BC_RESTART=1 crc_run "$EDITOR_CMD" "$PROJECT" -run=pythonscript -script="$PWD/Content/Python/build_all.py" -unattended -nosplash -stdout -AllowCommandletRendering -abslog="$PWD/Saved/Logs/bc_assets.log" || true
 		[ ! -f Saved/BCImport/result.txt ] && [ -f "$again" ] && [ "$(cksum "$again")" != "$asked" ] || break
 	done
 	if [ ! -f Saved/BCImport/result.txt ]; then fail "The asset build stopped early. See Saved/Logs/bc_assets.log"; fi
@@ -74,8 +75,10 @@ assets() {
 
 package() {
 	say "Packaging. This takes a while"
+	local began code=0; began=$(date +%s)
 	"$UE/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PROJECT" -platform="$PLATFORM" -clientconfig=Development \
-		-build -cook -stage -pak -iostore -compressed -archive -archivedirectory="$PWD/Saved/Package" -unattended -nop4 -utf8output
+		-build -cook -stage -pak -iostore -compressed -archive -archivedirectory="$PWD/Saved/Package" -unattended -nop4 -utf8output || code=$?
+	crc_since "$began"; [ "$code" = 0 ] || return "$code"
 	say "The game is in $PWD/Saved/Package"
 }
 
@@ -84,7 +87,7 @@ case "$STEP" in
 	all) compile; rm -f Saved/BCImport/result.txt; assets ;;
 	code) compile ;;
 	assets) rm -f Saved/BCImport/result.txt; assets ;;
-	editor) compile; "$EDITOR" "$PROJECT" & ;;
+	editor) compile; crc_run "$EDITOR" "$PROJECT" & ;;
 	package) compile; package ;;
 	*) sed -n '2,9p' "$0"; exit 2 ;;
 esac

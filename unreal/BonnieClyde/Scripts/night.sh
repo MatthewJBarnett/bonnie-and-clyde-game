@@ -10,6 +10,7 @@
 # Result: <folder>/send_back, texts and at most 40 pictures, to be committed by whoever started it as docs/unreal/shots/night_<date>/. This repository is public: names of the user and the computer are taken out.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
+. Scripts/reporters.sh
 MAIN="$PWD"; TOP="$(git rev-parse --show-toplevel)" || exit 2
 BRANCH="${BRANCH:-next-compile-1}"; NIGHT="${NIGHT:-$(dirname "$TOP")/bonnie-night}"
 GAME="$NIGHT/repo/unreal/BonnieClyde"; BACK="$NIGHT/send_back"; STATE="$NIGHT/state"; LOGS="$NIGHT/logs"
@@ -40,14 +41,14 @@ aside() { [ ! -e "$1" ] || { mkdir -p "$NIGHT/aside" && mv "$1" "$NIGHT/aside/$(
 tree_of() { local one; for one in $(pgrep -P "$1" 2>/dev/null); do tree_of "$one"; done; echo "$1"; }
 # Whose parent has ended first belongs to nobody any more and would not be found a second time: so all numbers are taken before the first is stopped.
 stop_tree() { local all; all="$(tree_of "$1")"; kill -TERM $all 2>/dev/null; sleep "${PAUSE:-10}"; kill -KILL $all 2>/dev/null; }
-JOB=""
+JOB=""; RAN=""
 trap '[ -z "$JOB" ] || stop_tree "$JOB"' EXIT
 trap 'exit 130' INT TERM
 # limit <minutes> <log> <command...>: 124 when the time was over. Only what was started here is stopped.
 limit() {
 	local end log="$2" code; end=$(($(date +%s) + $1 * ${MINUTE:-60})); shift 2
 	"$@" > "$log" 2>&1 < /dev/null &
-	JOB=$!
+	JOB=$!; RAN=$JOB
 	while kill -0 "$JOB" 2>/dev/null; do
 		if [ "$(date +%s)" -ge "$end" ]; then stop_tree "$JOB"; wait "$JOB" 2>/dev/null; JOB=""; return 124; fi
 		sleep "${BEAT:-3}"
@@ -158,6 +159,7 @@ look() {
 	# shellcheck disable=SC2086
 	limit 35 "$LOGS/look.txt" "$UE_ROOT/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "$GAME/BonnieClyde.uproject" "/Game/Generated/Slice/L_Grapevine?game=/Script/BCOnline.BCOnlineGameMode?Cast=clyde" \
 		-game -windowed -ResX=2560 -ResY=1440 -ForceRes -nosplash -bcplay -unattended -BCUser=night -abslog="$log" -ExecCmds="BC.Look $name $VIEWS quit"
+	crc_after "$RAN" "$log"
 	n="$(find "$shots/$name" -name '*.jpg' ! -name 'sheet*' 2>/dev/null | wc -l | tr -d ' ')"
 	[ "$n" -gt 0 ] || { line look FAILED "no picture: $(grep -m1 -E 'Fatal error|Assertion failed|Critical error' "$log" 2>/dev/null | cut -c1-200 | clean)"; return 1; }
 	line look "$([ "$n" -ge 12 ] && echo ok || echo "ok, but")" "$n of 12 views, $(took)"

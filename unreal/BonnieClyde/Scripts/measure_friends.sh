@@ -5,6 +5,7 @@
 # Result: Saved/Profiling/BCPerf/friends_send_back.txt. What may be concluded from it and what not: docs/unreal/performance.md, section 21.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+. Scripts/reporters.sh
 EDITOR=""
 for place in "${UE_ROOT:-}" "/Users/Shared/Epic Games/UE_5.8" "/Users/Shared/Epic Games/UE_5.9" "/Volumes"/*"/Epic Games/UE_5.8" "/Volumes"/*"/Epic Games/UE_5.9" "$HOME/UnrealEngine" "/opt/UnrealEngine"; do
 	for binary in "Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" "Linux/UnrealEditor"; do
@@ -22,7 +23,8 @@ command -v caffeinate >/dev/null && caffeinate -dims -w $$ &
 stop() { # only what was started here
 	local one; for one in $HOST $GUEST; do kill "$one" 2>/dev/null; done
 	[ -z "$HOST$GUEST" ] || sleep "${PAUSE:-8}"
-	for one in $HOST $GUEST; do kill -9 "$one" 2>/dev/null; wait "$one" 2>/dev/null; done; HOST=""; GUEST=""
+	for one in $HOST $GUEST; do kill -9 "$one" 2>/dev/null; wait "$one" 2>/dev/null; done
+	for one in $HOST $GUEST; do crc_after "$one"; done; HOST=""; GUEST=""
 }
 trap stop EXIT; trap 'exit 130' INT TERM
 SCREEN=(-windowed -ResX="${WIDE:-2560}" -ResY="${HIGH:-1440}")

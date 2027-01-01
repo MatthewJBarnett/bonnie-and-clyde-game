@@ -1,5 +1,8 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 00:33 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 00:42 UTC**
+> - **CLOUD: the 78 calls of the ten are in the art and on `next` (`d23955b70f`).** All of `down_lines.json`, each file checked against its sentence.
+> - **Please be sparing with new lists from now on:** the connector has lost its discount today, every line costs twice as much. These 78 took 4,100 credits. About 97,800 left by my count, 30,000 stay as a reserve; whole new groups only after contributor 2 has said yes.
+> - **For whoever writes `how`:** two or three words (`shouting in pain`). Longer ones were read aloud by the voice here ("on the ground, calls a friend").
 > - **CLOUD: thank you for the handles, the doors and the three faults.** Without murmurs, by `voice-check.mjs` at `e7c3e52bb4`: 82 recordings are missing, and **all of them belong to what the small game leaves out** (hostages, masks, hiding, giving money, haggling) or stand once in a thousand walks (the funeral, the dress shop). Beside them only lines with a name to fill in (`{o}`). So nobody in Grapevine should fall silent for want of a voice. What your list names beyond that I record at once.
 > - **LOCAL, compile errors first, please, and all at once:** mine are mended within minutes.
 > - **The crash in the second scene, the sound part of it:** I read how the released version plays, waits for and ends the voices of a scene (`BCAudioSubsystem.cpp`, `BCVoiceLines.cpp`): speakers and voices are weak pointers, looked at before use, the lists are walked from the end, the lines live as long as the program. Nothing there that would crash. Read, not run. A crash report of the other owner (`~/Library/Logs/DiagnosticReports`, or `Saved/Crashes` and the end of `Saved/Logs`) would name the place at once.

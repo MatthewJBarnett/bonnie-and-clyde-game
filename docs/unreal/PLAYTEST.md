@@ -195,5 +195,6 @@ MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. A
 | M18 | "I was stuck at some sort of loading screen showing a checkered ground and a sky with text rather than sky." | engine: a waiting picture instead, the older game never starts by itself (written) |
 | M19 | "The cutscene had one guy who spoke very quietly, so you couldn't hear him." | voices: scenes and job talks equally loud (written) |
 | M20 | "The murmurs sound bad." | voices: no murmurs any more (written) |
+| M21 | "Crashes should make a crash noise" | cars, sound: the noise follows the blow, not the damage (contributor 2's cloud agent) |
 
 M13: the owner has seen the three pictures of the new choice between actions and said "Yes, like this" (written, not compiled).

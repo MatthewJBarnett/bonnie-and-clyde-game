@@ -113,6 +113,8 @@ private:
 	// Server
 	uint32 LastSerial = 0;
 	FBCInteractTarget HoldTarget;
+	/** Who began it. */
+	TWeakObjectPtr<APawn> HoldPerson;
 	FBCInteractOption HoldOption;
 	/** 0 when nothing is held. */
 	uint32 HoldSerial = 0;

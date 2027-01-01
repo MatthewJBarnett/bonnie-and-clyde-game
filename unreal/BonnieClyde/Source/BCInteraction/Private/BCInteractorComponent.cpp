@@ -1107,6 +1107,7 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 	if (Option.Hold > 0.f)
 	{
 		HoldTarget = Target;
+		HoldPerson = GetPerson();
 		HoldOption = Option;
 		HoldSerial = Serial;
 		HoldTime = 0.f;
@@ -1132,11 +1133,17 @@ void UBCInteractorComponent::Finish(bool bWorked, const FText& Message)
 {
 	const uint32 Serial = HoldSerial;
 	HoldSerial = 0;
-	StopClip(HoldOption.Clip);
+	// Of the one who began it: whoever has changed to another character leaves nobody behind on one knee.
+	APawn* Began = HoldPerson.Get();
+	if (IBCCharacterInterface* Person = HoldOption.Clip.IsNone() ? nullptr : Cast<IBCCharacterInterface>(Began))
+	{
+		Person->StopClip(HoldOption.Clip);
+	}
 	if (UBCInteractionSubsystem* Service = GetService())
 	{
-		Service->HoldChanged(HoldTarget, GetPerson(), HoldOption.Action, false);
+		Service->HoldChanged(HoldTarget, Began, HoldOption.Action, false);
 	}
+	HoldPerson = nullptr;
 	HoldTarget = FBCInteractTarget();
 	ClientDone(Serial, bWorked, Message);
 }
@@ -1145,6 +1152,12 @@ void UBCInteractorComponent::ServerTick(float DeltaTime)
 {
 	if (HoldSerial == 0)
 	{
+		return;
+	}
+	if (GetPerson() != HoldPerson.Get())
+	{
+		// Another character now: what the last one began is over.
+		Finish(false, FText::GetEmpty());
 		return;
 	}
 	HoldTime += DeltaTime;

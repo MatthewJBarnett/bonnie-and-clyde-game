@@ -492,13 +492,16 @@ void ABCVehicle::TickComers(float DeltaSeconds)
 			Comers.RemoveAt(Index);
 			continue;
 		}
-		Comer.For += FMath::Min(DeltaSeconds, BCCarClips::LongestStep);
+		const float Step = FMath::Min(DeltaSeconds, BCCarClips::LongestStep);
+		Comer.For += Step;
+		// Against a bumper or a wall nobody walks on for eight seconds under fire.
+		Comer.Held = Pawn->GetVelocity().SizeSquared2D() < FMath::Square(25.0) ? Comer.Held + Step : 0.f;
 		const int32 Seat = Comer.Seat;
 		const double Off = FVector::Dist2D(GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation()), Comer.Door);
 		const bool bThere = Off < AtDoor;
 		const bool bGone = !CanUse(Pawn) || !MayTake(Pawn, Seat) || IsWrecked() || Condition.Has(BCVehicleFlag::Burning)
 			|| GetVelocity().Size() > (GetSeatRole(Seat) == EBCSeatRole::RunningBoard || GetSeatRole(Seat) == EBCSeatRole::Cargo ? 550.0 : 320.0) || GetActorUpVector().Z < 0.5 || Walker->GetSeat().Vehicle != nullptr;
-		if (!bThere && !bGone && Comer.For < Comer.Most)
+		if (!bThere && !bGone && Comer.For < Comer.Most && Comer.Held < 0.8f)
 		{
 			continue;
 		}
@@ -551,7 +554,19 @@ bool ABCVehicle::BreakOff(APawn* Pawn)
 	const bool bDrags = Show.Move == EMove::DragShut || Show.Move == EMove::DragOpen;
 	// With one leg in the car it goes on: the body would jump back to the door.
 	const bool bMay = bDrags || (!bDraggedOut && (Show.Move == EMove::InShut || Show.Move == EMove::InOpen) && Show.Clip && Show.Time < Show.Clip->Free);
-	return bMay && TryExit(Pawn, true);
+	if (!bMay || !TryExit(Pawn, true))
+	{
+		return false;
+	}
+	if (Seats[Seat].Phase == EBCSeatPhase::Leaving)
+	{
+		// Nobody was in it: free at once, or a second try within the second would end in the seat beside.
+		FShow& After = ShowOf(Seat);
+		After.Move = EMove::None;
+		After.ShutAt = GetWorld()->GetTimeSeconds() + 0.5;
+		SetPhase(Seat, EBCSeatPhase::Free);
+	}
+	return true;
 }
 
 ABCVehicle::FShow& ABCVehicle::ShowOf(int32 Seat)

@@ -189,6 +189,9 @@ private:
 	float StuckFor = 0.f;
 	TWeakObjectPtr<ABCCharacter> BoundCombat;
 	bool bWalking = false;
+	/** The push of the last moment in which it steered, and when it was last seen. */
+	FVector2D PushBefore = FVector2D::ZeroVector;
+	double PushBeforeAt = -1.0;
 	bool bSprintHeld = false;
 	bool bAimHeld = false;
 	/** Raised by a shot and not by the key for aiming; seconds until it comes down. */

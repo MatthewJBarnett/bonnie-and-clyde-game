@@ -260,6 +260,8 @@ private:
 		FVector Door = FVector::ZeroVector;
 		float For = 0.f;
 		float Most = 0.f;
+		/** Seconds without getting anywhere. */
+		float Held = 0.f;
 	};
 	TArray<FComer> Comers;
 	void TickComers(float DeltaSeconds);

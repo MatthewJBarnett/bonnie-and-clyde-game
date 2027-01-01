@@ -1011,13 +1011,25 @@ void ABCPlayerController::OnMove(const FInputActionValue& Value)
 	const FRotationMatrix Frame(FRotator(0.f, GetControlRotation().Yaw, 0.f));
 	if (HomeCharacter->GetCarAhead() || (HomeCharacter->GetBoard().bActive && !HomeCharacter->GetBoard().bLeaving))
 	{
-		// They walk to the door by themselves. Only a push away from the car says something, whatever key was still down when it began.
+		// A key that was still down when it began says nothing until it is let go: whoever runs past the door, or is led round the car, would call it off without wanting to.
+		const double Now = GetWorld()->GetTimeSeconds();
+		if (Now - PushBeforeAt < FMath::Max(0.2, 2.5 * GetWorld()->GetDeltaSeconds()) && FVector2D::DotProduct(Input.GetSafeNormal(), PushBefore) > 0.7)
+		{
+			PushBeforeAt = Now;
+			return;
+		}
+		// They walk to the door by themselves. Only a new push away from the car says something.
 		UBCVehicleServiceBase* Cars = HomeCharacter->IsLeavingCar(Frame.GetUnitAxis(EAxis::X) * Input.Y + Frame.GetUnitAxis(EAxis::Y) * Input.X) ? UBCVehicleServiceBase::Get(this) : nullptr;
 		if (Cars)
 		{
 			Cars->RequestBreakOff();
 		}
 		return;
+	}
+	if (!Input.IsNearlyZero())
+	{
+		PushBefore = Input.GetSafeNormal();
+		PushBeforeAt = GetWorld()->GetTimeSeconds();
 	}
 	// Walking is a third of a run, whichever device asks for it.
 	const FBCPlayStyle& Style = HomeCharacter->GetStyle();

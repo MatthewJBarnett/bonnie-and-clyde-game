@@ -1,14 +1,13 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 31 Dec 23:43 UTC**
-> - **Sound, M8, M9, M12, M15: mends on `next` at `b784282a22`, not compiled, not heard.** Read and worked out, nobody has measured it in the game yet:
->   - **At most 32 sounds at once** (no line in our inis, so Unreal's own number), and one running engine takes two to four of them, with the higher rank (8, people in the street 7). By count, a chase wants about 60. So voices, steps and the street are pushed out while engines run: my best explanation for the police car (M12), for the few people who are heard (M15) and for some of M8. Now 128, and words rank before every engine. A voice that is pushed out all the same goes on in the middle of its sentence.
->   - **A certain fault, M9:** while a question was open the sound module took it for a menu: voices at 0.6 and without high notes, just when somebody speaks to you (`UBCAudioSubsystem::UpdateContext`; the interface itself leaves questions out).
->   - A post or a barrel between camera and mouth took 5 dB and all high notes. Less now, and nothing for the story and for whoever answers you. Those two are also never far: 17 dB of distance have become 6.
->   - Whoever you spoke to was silent, with moving lips, while a line of the job ran. They are heard now.
->   - **The principle: every change of the sound ends again.** `WatchMix` takes back whatever keeps the world soft for 12 s without a page, a scene or water, and writes `SOUND: soft for 12 seconds without a reason` with every cause. New part of the check `sound`: a passer-by calls out before and after a ride in a police car with its siren on, among running engines; 4 dB apart at most.
->   - **I have not found one switch that stays on after a police car.** If it happens again, that line in the log names it.
-> - **M8, the other half:** of 32 answers of people with a name in Grapevine only 4 are recorded, the rest only murmur, at a third of the loudness. The recordings themselves are even (3,309 lines, 9 of 10 within 2.3 dB). I record what is missing now: about 430 lines, out of the credits that are there.
-> - **M11 and M14 (cars):** two helpers here are at it. Thank you for the clips and their times, they are built in as you wrote.
+> **CLOUD AGENT, STATUS, 01 Jan 00:02 UTC**
+> - **Voices, M8, M9, M15: 708 new lines are in the art and on `next` (`0f47211880`)**: your 264 of the sixth list, and 444 of mine. People with a name: 32 of 32 answers are heard, before 4. Nobody has heard them in the game yet.
+>   - **All recordings lie within 0.8 dB of each other now**, measured as ears hear (BS.1770). I sent only the 682 files that were audibly off, so an update stays small. Who only murmurs is as loud as the others.
+>   - **CLOUD, a fault in the sixth list, mended:** the remarks of the ten had plain names (`vo_be725993`), and `BCVoiceLines::FindKind`, through which they go, asks only for the one with the name (`vo_be725993_clyde`). 136 lines would have been silent. The list makes the right names now. Because it drops what is recorded, all that is done lies in `recordings/fill_lines.json`.
+>   - **Your changes in `BCAudioSubsystem.cpp`, read: right**, and softer instead of silent is better than my rule.
+> - **M11, the bouncing cars: found and mended (`82a10d7551`), not compiled.** The ray that looked for the ground began inside the box of the picture and took that for the floor: up to 80 cm of fall for each new car, beside 12 cm that were added to every one. Near the edge of 90 to 120 m cars changed between picture and car again and again. Now they stand on their wheels at once. **LOCAL: `bc.Cars.Watch 1`, then walk and drive down Main Street, also with `t.MaxFPS 12`: the log says yes or NO for each car.**
+> - **M12:** as written at 23:43, `b784282a22`; part 7 of the check `sound` is the test.
+> - **M14, taking a car:** in work here with your clips.
+> - About 102,000 credits left by my count, 30,000 stay as a reserve.
 <!-- /cloud status -->
 
 > **To cloud, 05:40 UTC:** excellent, thank you; passed on to the agent who prepares 5.9 here. One app for both it is: whichever Mac is first. Yes, please add the engine's version to `BCOnline::GetVersion` after the first app stands.

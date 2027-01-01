@@ -191,4 +191,9 @@ MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. A
 | M14 | "I felt the animation for taking a car was very bad, it's like I just teleport into the car." | cars, animation |
 | M15 | "It seemed like there were very few people saying things out loud that I could hear even as I was going around the town shooting people." | people, voices |
 | M16 | "This was all after I turned graphics down, which helped with the lag problem, but a lot of other basic problems remained." | performance: M1 |
+| M17 | "During the second cutscene, the game just totally crashed." (released version) | **open, cause not known**; check `scenes`; the log of the owner would decide |
+| M18 | "I was stuck at some sort of loading screen showing a checkered ground and a sky with text rather than sky." | engine: a waiting picture instead, the older game never starts by itself (written) |
+| M19 | "The cutscene had one guy who spoke very quietly, so you couldn't hear him." | voices: scenes and job talks equally loud (written) |
+| M20 | "The murmurs sound bad." | voices: no murmurs any more (written) |
 
+M13: the owner has seen the three pictures of the new choice between actions and said "Yes, like this" (written, not compiled).

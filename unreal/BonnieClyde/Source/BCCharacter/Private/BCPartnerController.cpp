@@ -516,9 +516,9 @@ bool ABCPartnerController::HandleCar(ABCCharacter& Me)
 		return false;
 	}
 	IBCVehicleInterface* Vehicle = Cast<IBCVehicleInterface>(BossCar);
-	if (Vehicle && Vehicle->FindSeatOf(&Me) != INDEX_NONE)
+	if (Vehicle && (Vehicle->FindSeatOf(&Me) != INDEX_NONE || Me.GetCarAhead() == BossCar))
 	{
-		// Getting in.
+		// Getting in, or on the last steps to the door.
 		Halt();
 		return true;
 	}

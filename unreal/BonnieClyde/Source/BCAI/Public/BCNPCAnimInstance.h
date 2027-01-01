@@ -116,6 +116,14 @@ struct FBCNPCAnimFrame
 	/** The pose in which the body lay, by the bones of the mesh, and how much of it is still seen. */
 	TSharedPtr<const TArray<FTransform>, ESPMode::ThreadSafe> From;
 	float FromWeight = 0.f;
+
+	/** On the way into a car or out of it the body is seen somewhere else than the person is: that place, in the space of the body. */
+	bool bPlaced = false;
+	FTransform Placed = FTransform::Identity;
+	/** The clip between door and seat is bent to the seat of this car: where it is, and where the clip has it, both from the door point. */
+	bool bBend = false;
+	FVector BendSeat = FVector::ZeroVector;
+	FVector BendMade = FVector(0.0, 1.0, 0.0);
 };
 
 USTRUCT()
@@ -179,6 +187,10 @@ public:
 	void SetGait(UAnimSequence* Clip, float ClipSpeed, float Turned);
 	void SetUpper(UAnimSequence* Clip, bool bLoop);
 	void SetMotion(const FBCNPCMotion& InMotion) { Motion = InMotion; }
+	/** After SetMotion: they are seen walking though the person stands. */
+	void SetWalk(float Speed) { Motion.Speed = Speed; Motion.Direction = 0.f; Motion.bFeet = false; }
+	/** Nothing of the clip before is mixed in: the body stands in another place there. */
+	void CutBase() { Frame.Blend = 1.f; }
 	void SetHabit(const FBCNPCHabit& InHabit) { Habit = InHabit; }
 	/** A bang, a horn, a knock. 1 is a shot beside the ear. */
 	void Startle(float Strength);

@@ -75,11 +75,26 @@ struct FBCClipRep
 	UPROPERTY() float Rate = 1.f;
 	/** Server time. */
 	UPROPERTY() float StartTime = 0.f;
+	/** Seconds into the clip at which it begins; below zero they wait first. Only for clips into a seat. */
+	UPROPERTY() float Skip = 0.f;
 	UPROPERTY() FVector_NetQuantize10 WarpLocation = FVector_NetQuantize10(ForceInitToZero);
 	UPROPERTY() FRotator WarpRotation = FRotator::ZeroRotator;
 	/** Only for clips into and out of a seat. */
 	UPROPERTY() TObjectPtr<AActor> Vehicle = nullptr;
 	UPROPERTY() uint8 VehicleSeat = 0;
+};
+
+/** On foot to the door of a car. The machine that moves them does it. */
+USTRUCT()
+struct FBCCarWalkRep
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<AActor> Vehicle = nullptr;
+	UPROPERTY() uint8 Seat = 0;
+	/** The door on the left of the car, whichever the seat. */
+	UPROPERTY() bool bLeftSide = true;
+	UPROPERTY() bool bHaste = false;
 };
 
 /** What somebody who bleeds is doing. Replicated in full, so that late joiners see it. Times are server time. */
@@ -121,17 +136,30 @@ struct FBCBoard
 	bool bLeftSide = true;
 	/** Down from the bench of a wagon. */
 	bool bFromBench = false;
+	/** Pulls somebody out: stays at the door. */
+	bool bStays = false;
 	FName Clip;
 	TWeakObjectPtr<AActor> Vehicle;
 	int32 Seat = 0;
-	/** World time on this machine. */
-	double Start = 0.0;
+	/** Seconds of the clip that have passed. Counted in steps, so that one long frame does not swallow half of it. */
+	float Time = 0.f;
+	/** Real seconds since the start, and how fast the clip runs. */
+	float Age = 0.f;
+	float Rate = 1.f;
+	/** Seconds until the body stands at the door point. */
+	float Glide = 0.2f;
+	/** Getting out: from here on they may walk, and here it is over. */
+	float Free = 0.8f;
+	float Length = 1.4f;
 	double Ended = -100.0;
 	/** Getting in: the door point on the ground, turned like the mesh, in the space of the car. */
 	FTransform Door = FTransform::Identity;
 	/** Where the person came from. */
 	FVector From = FVector::ZeroVector;
 	float FromYaw = 0.f;
+
+	/** 0 where they came from, 1 at the door point. */
+	float Share() const { return FMath::SmoothStep(0.f, 1.f, Age / FMath::Max(0.05f, Glide)); }
 };
 
 /** Where somebody got out of a seat. Owners do not receive ReplicatedMovement, so they learn it here. */
@@ -194,6 +222,8 @@ public:
 	const FBCPlayStyle& GetStyle() const;
 	const FBCLook& GetLook() const { return Look; }
 	const FBCBoard& GetBoard() const { return Board; }
+	/** Just sat down somewhere without a clip that led there: how far the body still is from the seat, in the world. */
+	FVector GetSeatSlip() const;
 	const FBCReach& GetReach() const { return Reach; }
 
 	virtual bool IsDowned() const override { return Condition == EBCCondition::Down; }
@@ -312,6 +342,14 @@ public:
 	void EndStep() { StepUntil = 0.0; }
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) override;
 	virtual void StopClip(FName Clip) override;
+	virtual bool HasClip(FName Clip) const override;
+	virtual void WalkToCar(AActor* Vehicle, int32 Place, FName Clip) override;
+	virtual void StopWalkToCar() override;
+	virtual const AActor* GetCarAhead() const override { return IsValid(CarWalk.Vehicle) ? CarWalk.Vehicle.Get() : nullptr; }
+	virtual void PlayCarClip(FName Clip, const FTransform& Target, float Rate, float Skip) override;
+	virtual float GetHaste() const override;
+	/** On the way to a car: the keys of the player do not steer. True when this push leads away from it, long enough to be meant. */
+	bool IsLeavingCar(const FVector& Push);
 	virtual void SetEmotion(EBCEmotion NewEmotion) override;
 	virtual void SetLimp(bool bOn) override;
 	virtual void SetGazeTarget(AActor* Target) override;
@@ -372,6 +410,7 @@ protected:
 	UFUNCTION() void OnRep_PoseRep();
 	UFUNCTION() void OnRep_Seat();
 	UFUNCTION() void OnRep_ClipRep();
+	UFUNCTION() void OnRep_CarWalk();
 	UFUNCTION() void OnRep_Knock();
 	UFUNCTION() void OnRep_HoldForGround();
 	UFUNCTION() void OnRep_Helpless(const FBCHelplessRep& Old);
@@ -381,6 +420,7 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_Seat) FBCSeat Seat;
 	UPROPERTY(Replicated) FBCSeatExit SeatExit;
 	UPROPERTY(ReplicatedUsing = OnRep_ClipRep) FBCClipRep ClipRep;
+	UPROPERTY(ReplicatedUsing = OnRep_CarWalk) FBCCarWalkRep CarWalk;
 	UPROPERTY(ReplicatedUsing = OnRep_Knock) FBCKnockRep Knock;
 	UPROPERTY(Replicated) FBCDownRep Down;
 	UPROPERTY(ReplicatedUsing = OnRep_Helpless) FBCHelplessRep Helpless;
@@ -454,7 +494,22 @@ private:
 	static bool IsBoardClip(FName Clip);
 	void StartBoard(float Age);
 	void EndBoard();
-	void TickBoard();
+	void TickBoard(float DeltaSeconds);
+	/** The door point in the space of the car, on the ground, and the way one faces there. bLeftSide: by that door, also to the seat behind it. */
+	static FVector DoorOf(const AActor& Car, int32 Place, bool bLeftSide, float& OutYaw);
+	/** From here to the door without going through the car. */
+	void PlanCarWalk();
+	void TickCarWalk();
+	/** In the space of the car. */
+	TArray<FVector> CarWay;
+	/** Server world time. The car ends the walk; should it ever not, nobody stays without their keys. */
+	float CarWalkSince = 0.f;
+	/** World times: since when the player pushes away from the car, and when they did last. */
+	double AwaySince = 0.0;
+	double AwayLast = -1.0;
+	/** From the seat to where the body was, in the space of the car. */
+	FVector SeatSlip = FVector::ZeroVector;
+	double SeatSlipAt = -100.0;
 	/** The moment of getting out in which nobody can walk off yet. The same on the server and for the owner. */
 	bool IsClimbingOut() const;
 	/** Plays a clip from the set on this machine only. Seconds above 0 stretches it to that length. False when there is no such clip. */

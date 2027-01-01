@@ -371,12 +371,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Fire") float BurnOutSeconds = 45.f;
 
 	// Getting in and out
+	/** For who has no clip of their own; with one BCCarClips.h says when what happens. */
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") float EnterSeconds = 1.2f;
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") float LeaveSeconds = 1.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") float ReachDistance = 260.f;
-	/** Clips of the character's animation set. With _l and _r for the side of the car. */
-	UPROPERTY(Config, EditAnywhere, Category = "Seats") FName EnterClip = TEXT("enter_car");
-	UPROPERTY(Config, EditAnywhere, Category = "Seats") FName LeaveClip = TEXT("exit_car");
 	UPROPERTY(Config, EditAnywhere, Category = "Seats") FName HotWireClip = TEXT("hotwire");
 
 	// Network

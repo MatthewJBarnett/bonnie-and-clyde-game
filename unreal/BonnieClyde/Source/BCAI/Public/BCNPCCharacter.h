@@ -69,6 +69,11 @@ struct FBCNPCRide
 
 	UPROPERTY() TObjectPtr<APawn> Vehicle = nullptr;
 	UPROPERTY() int8 Seat = -1;
+	/** Out of the car: with the clip of getting out or of being pulled out, and in how many seconds at which speed. */
+	UPROPERTY() bool bClip = false;
+	UPROPERTY() bool bDragged = false;
+	UPROPERTY() float Seconds = 0.5f;
+	UPROPERTY() float Rate = 1.f;
 };
 
 /** Thrown over, and up again: one message for each. */
@@ -175,6 +180,8 @@ public:
 	FName GetVoiceKind() const;
 	virtual void SpeakLine(const FString& Line, float Seconds) override;
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) override;
+	virtual bool HasClip(FName Clip) const override { return FindClip(Clip) != nullptr; }
+	virtual bool BeDragged(const FTransform& Stand, FName Clip, float Rate, float Seconds) override;
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) override;
 	virtual void KnockDown(const FVector& ImpulseNs, float Seconds) override;
 	virtual void KnockDownAt(const FVector& ImpulseNs, float Seconds, const FVector& At, EBCFallHow How) override;
@@ -243,6 +250,39 @@ protected:
 private:
 	void ApplyLook();
 	void ApplyRide();
+	/** Between the street and a seat, on this machine. They sit in the car or stand beside it from one moment to the next, because everybody who gives them orders counts on it; what is seen of them comes after. */
+	struct FRideShow
+	{
+		bool bActive = false;
+		bool bOut = false;
+		TWeakObjectPtr<AActor> Car;
+		/** Where the body was last seen, in the space of the car. */
+		FTransform From = FTransform::Identity;
+		/** The door point, turned like the mesh, and the seat, in the space of the car. */
+		FTransform Door = FTransform::Identity;
+		FVector Seat = FVector::ZeroVector;
+		bool bLeftSide = true;
+		/** None: along the way through the door without a clip. */
+		FName Clip;
+		float Rate = 1.f;
+		float Time = 0.f;
+		/** Seconds on foot to the door, and after that until they sit; getting out only the second. */
+		float Walk = 0.f;
+		float Rest = 0.6f;
+		float Speed = 0.f;
+		bool bWalks = false;
+		bool bInClip = false;
+	};
+	FRideShow RideShow;
+	/** The seat that this machine has shown last. */
+	TWeakObjectPtr<APawn> ShownCar;
+	int32 ShownSeat = -1;
+	/** Where the body was seen in the last frame, as the mesh stands in the world. */
+	FTransform LastPlace = FTransform::Identity;
+	bool bPlaceKnown = false;
+	void BeginRideShow();
+	/** Moves it on, and tells the animation where the body is. */
+	void TickRideShow(class UBCNPCAnimInstance& Anim, float DeltaSeconds);
 	void ApplyHold();
 	void BindCombat();
 	void OnConditionChanged(EBCCondition NewCondition, AActor* By);

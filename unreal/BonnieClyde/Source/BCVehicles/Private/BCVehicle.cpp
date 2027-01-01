@@ -347,6 +347,7 @@ void ABCVehicle::ChooseLook(FName Model, int32 Seed, FColor Paint, const FString
 		Look.Plate = Plate.Left(12);
 	}
 	Seats.SetNum(Spec.Seats.Num());
+	Shows.SetNum(Seats.Num());
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Look, this);
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCVehicle, Seats, this);
 }
@@ -472,7 +473,7 @@ void ABCVehicle::Tick(float DeltaSeconds)
 
 	if (HasAuthority())
 	{
-		TickSeats();
+		TickSeats(DeltaSeconds);
 		TickServer(DeltaSeconds);
 		TickDormancy(DeltaSeconds);
 	}

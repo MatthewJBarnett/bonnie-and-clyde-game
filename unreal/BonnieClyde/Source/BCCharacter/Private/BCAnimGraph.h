@@ -39,6 +39,8 @@ struct FBCBoardFrame
 	FTransform ToComponent = FTransform::Identity;
 	/** Down from a wagon: made for a higher seat, farther from the ground beside it. */
 	bool bFromBench = false;
+	/** Stays at the door and pulls somebody out: nothing to bend. */
+	bool bStays = false;
 	/** Hip point of the seat in the space of the door point. */
 	FVector Seat = FVector::ZeroVector;
 };

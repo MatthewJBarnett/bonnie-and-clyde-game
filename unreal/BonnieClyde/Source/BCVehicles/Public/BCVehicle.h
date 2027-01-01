@@ -10,6 +10,7 @@
 #include "BCVehicle.generated.h"
 
 class UBCVehicleHullComponent;
+struct FBCCarClip;
 class UBCVehicleMovementComponent;
 class UBCVehicleVisualsComponent;
 class UBoxComponent;
@@ -80,6 +81,9 @@ public:
 	static constexpr float WheelTurns = 210.f;
 	virtual FTransform GetTransformAt(double WorldSeconds) const override;
 	virtual bool TryEnter(APawn* Pawn, int32 Seat) override;
+	virtual void SwingDoor(int32 Seat, float OpenIn, float ShutIn) override;
+	/** Server: they think better of it. Only until the body is on its way into the car, or the driver has been taken hold of. */
+	bool BreakOff(APawn* Pawn);
 	virtual bool TryExit(APawn* Pawn, bool bForce) override;
 	virtual bool TrySwitchSeat(APawn* Pawn, int32 Seat) override;
 	virtual void FinishHotWire(APawn* Pawn, bool bSuccess) override;
@@ -224,7 +228,63 @@ private:
 	uint32 ClockMs() const;
 
 	// Seats: BCVehicleSeats.cpp
-	void TickSeats();
+	void TickSeats(float DeltaSeconds);
+	/** Server, not sent: what is shown at a seat now. */
+	enum class EMove : uint8 { None, Wait, DragShut, DragOpen, DragPulled, DragDown, InShut, InOpen, InClosed, OutShut, OutOpen };
+	struct FShow
+	{
+		EMove Move = EMove::None;
+		/** Null: without a clip. */
+		const FBCCarClip* Clip = nullptr;
+		/** Seconds of the clip, counted in steps. */
+		float Time = 0.f;
+		float Rate = 1.f;
+		/** Without a clip: until they sit. */
+		float Wait = 0.f;
+		bool bLeftSide = true;
+		/** In by the door of the seat beside. */
+		bool bAcross = false;
+		/** The window has to be broken first. */
+		bool bGlass = false;
+		/** World times for SwingDoor; 0 is never. */
+		double OpenAt = 0.0;
+		double ShutAt = 0.0;
+	};
+	TArray<FShow> Shows;
+	FShow& ShowOf(int32 Seat);
+	/** Somebody on foot on the way to a door. The seat is not theirs yet. */
+	struct FComer
+	{
+		TWeakObjectPtr<APawn> Pawn;
+		int32 Seat = 0;
+		FVector Door = FVector::ZeroVector;
+		float For = 0.f;
+		float Most = 0.f;
+	};
+	TArray<FComer> Comers;
+	void TickComers(float DeltaSeconds);
+	bool MayTake(const APawn* Pawn, int32 Seat) const;
+	/** At the door: the seat is theirs, and the clip begins. */
+	bool BeginEnter(APawn* Pawn, int32 Seat);
+	void BeginClip(int32 Seat, APawn* Pawn, bool bDoorOpen);
+	/** One step at most in each frame, so that no long frame leaves one out. */
+	void TickEntering(int32 Seat, APawn* Pawn, float Step);
+	/** The near door across the free seat beside, for this place in the space of the car. */
+	bool GoesAcross(int32 Seat, const FVector& Local) const;
+	void OpenDoor(int32 Seat);
+	void ShutDoors(int32 Seat);
+	/** The driver who is being pulled out. He sits at the wheel until he is gripped, though the seat is already the thief's. */
+	TWeakObjectPtr<APawn> Dragged;
+	/** Out of the seat; and a hand has hold of him, so that nobody goes back. */
+	bool bDraggedOut = false;
+	bool bGripped = false;
+	bool bDragPair = false;
+	FTransform DragStand = FTransform::Identity;
+	bool FindDragStand(const APawn* Thief, bool bPair);
+	void PullOut(float Rate, float Seconds, bool bClip);
+	void ThrowDown(APawn* Thief);
+	/** The thief lets go: a driver who still sits there drives off. */
+	void LetDriverGo();
 	/** Server: who stands outside can lose their hold. */
 	void TickBoards();
 	bool CanUse(const APawn* Pawn) const;
@@ -239,7 +299,7 @@ private:
 	bool IsDark() const;
 	/** Whoever stands nearest and sees a parked car being taken: it is theirs. */
 	void OwnerSees(APawn* Thief) const;
-	/** While somebody is pulled out: who pulls. */
+	/** While somebody is pulled out at once, without a clip: who pulls. */
 	APawn* Puller = nullptr;
 	/** World time: when a driver was last pulled out. */
 	double JackedAt = -100.0;

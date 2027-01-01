@@ -43,6 +43,7 @@ public:
 	virtual void RequestEnter(APawn* Vehicle, int32 Seat) override;
 	virtual void RequestExit() override;
 	virtual void RequestSeat(int32 Seat) override;
+	virtual void RequestBreakOff() override;
 	virtual void SetLocalDriveInput(float Throttle, float Brake, float Steer, bool bHandbrake) override;
 	virtual void RequestTrain(AActor* Train, float Regulator, bool bWhistle) override;
 	virtual bool DriveAlong(APawn* Vehicle, const TArray<FVector>& Path, float Speed, bool bAggressive, bool bLoop) override;
@@ -73,6 +74,8 @@ protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
+	/** World time: when the player last asked to break off getting in. */
+	double BrokeOffAt = -10.0;
 	/** Ground a car can stand on, not a porch, and nothing where it would be. OutStreetCars: parked cars of the street are no hindrance, and named here. */
 	bool IsFreePlace(const FTransform& Place, FName Model, FVector& OutFloor, TArray<ABCVehicle*>* OutStreetCars = nullptr) const;
 	/** Where a car comes back out of a saved game: where it stood, or the nearest place at the kerb if that is taken. */

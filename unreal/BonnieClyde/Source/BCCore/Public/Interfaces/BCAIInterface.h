@@ -189,6 +189,13 @@ public:
 	virtual void ShowAct(FName Act) {}
 	/** Puts the person in a seat of a vehicle, or takes them out with null. */
 	virtual void SetVehicle(APawn* Vehicle, int32 Seat) = 0;
+	/** Is there a clip of this name for them? */
+	virtual bool HasClip(FName Clip) const { return false; }
+	/**
+	 * Server. Pulled out of the car they sit in, to Stand (the middle of the body, turned away from the car), in Seconds, in which they can do nothing else.
+	 * With the clip where there is one, else along the way out of the door. False when they sit in no car.
+	 */
+	virtual bool BeDragged(const FTransform& Stand, FName Clip, float Rate, float Seconds) { return false; }
 };
 
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))

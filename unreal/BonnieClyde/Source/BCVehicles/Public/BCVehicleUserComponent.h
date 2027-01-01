@@ -39,6 +39,8 @@ public:
 	/** Seat 255 lets the server pick the nearest. */
 	UFUNCTION(Server, Reliable) void ServerEnter(ABCVehicle* Vehicle, uint8 Seat);
 	UFUNCTION(Server, Reliable) void ServerExit();
+	/** On the way to a door or in it: walks off, or the key was pressed again. */
+	UFUNCTION(Server, Reliable) void ServerBreakOff();
 	/** Seat 255 is the next free one. */
 	UFUNCTION(Server, Reliable) void ServerSeat(uint8 Seat);
 	UFUNCTION(Server, Reliable) void ServerHorn(bool bOn);
@@ -73,6 +75,8 @@ private:
 	uint64 OverrideFrame = 0;
 	TMap<FName, bool> Held;
 	bool bWasInVehicle = false;
+	/** On the way to a door, or getting in. */
+	bool bCame = false;
 	/** On this machine: the car they sat in last, and where it was when last seen. What becomes of it afterwards they do not know until they are back there. */
 	TWeakObjectPtr<const ABCVehicle> LeftCar;
 	FVector LeftAt = FVector::ZeroVector;

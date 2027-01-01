@@ -190,6 +190,8 @@ public:
 	/** bForce throws the person out at once, also from a moving car. */
 	virtual bool TryExit(APawn* Pawn, bool bForce) = 0;
 	virtual bool TrySwitchSeat(APawn* Pawn, int32 Seat) = 0;
+	/** For whoever is put in or out by somebody else than the car: the door of this seat opens after OpenIn seconds and shuts after ShutIn. */
+	virtual void SwingDoor(int32 Seat, float OpenIn, float ShutIn) {}
 	/** The hot-wiring minigame reports its result here; without one the wires take a few seconds. */
 	virtual void FinishHotWire(APawn* Pawn, bool bSuccess) = 0;
 	virtual void SetEngineOn(bool bOn) = 0;
@@ -284,6 +286,8 @@ public:
 	virtual void RequestEnter(APawn* Vehicle, int32 Seat) PURE_VIRTUAL(UBCVehicleServiceBase::RequestEnter, );
 	virtual void RequestExit() PURE_VIRTUAL(UBCVehicleServiceBase::RequestExit, );
 	virtual void RequestSeat(int32 Seat) PURE_VIRTUAL(UBCVehicleServiceBase::RequestSeat, );
+	/** Thought better of it on the way to a door or in it: walks off, or a second press of the key. */
+	virtual void RequestBreakOff() {}
 	/** Local driver: replaces keyboard and gamepad this frame. Throttle and Steer -1 to 1. */
 	virtual void SetLocalDriveInput(float Throttle, float Brake, float Steer, bool bHandbrake) PURE_VIRTUAL(UBCVehicleServiceBase::SetLocalDriveInput, );
 	/** Somebody standing in the cab: -1 full brake to 1 full steam. */

@@ -299,7 +299,7 @@ void UBCAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	F.GetUpWeight = GetUpTime / GetUpSeconds;
 
 	FindBoard(*Person);
-	F.SeatPoint = Seat.Vehicle ? ToWorld.InverseTransformPosition(Person->GetActorLocation()) : FVector::ZeroVector;
+	F.SeatPoint = Seat.Vehicle ? ToWorld.InverseTransformPosition(Person->GetActorLocation() + Person->GetSeatSlip()) : FVector::ZeroVector;
 	FindRoof(*Person, DeltaSeconds);
 	// Recoil has no clip of its own, so whatever plays moves the arms.
 	F.bClipHands = IsAnyMontagePlaying();
@@ -645,8 +645,14 @@ void UBCAnimInstance::FindBoard(const ABCCharacter& Person)
 	F.Board.bLeaving = Board.bLeaving;
 	F.Board.bLeftSide = Board.bLeftSide;
 	F.Board.bFromBench = Board.bFromBench;
-	F.Board.Time = static_cast<float>(Now - Board.Start);
-	F.Board.ToComponent = Board.bLeaving ? FTransform::Identity : Point.GetRelativeTransform(ToWorld);
+	F.Board.bStays = Board.bStays;
+	F.Board.Time = Board.Time;
+	F.Board.ToComponent = FTransform::Identity;
+	if (!Board.bLeaving)
+	{
+		// From where they stood to the door point, not there at once: on other machines the capsule comes later than the clip.
+		F.Board.ToComponent.Blend(FTransform::Identity, Point.GetRelativeTransform(ToWorld), Board.Share());
+	}
 	F.Board.Seat = Point.InverseTransformPosition(Vehicle->GetSeatTransform(Board.Seat).GetLocation());
 	// Without the clip people stand at the door as before, and sit when they sit.
 	if (Board.bActive && F.Mode != EBCPoseMode::Seat && F.Mode != EBCPoseMode::Down && F.AnimSet && F.AnimSet->Find(Board.Clip))

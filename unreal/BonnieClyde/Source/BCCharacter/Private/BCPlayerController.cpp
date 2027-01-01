@@ -1008,10 +1008,20 @@ void ABCPlayerController::OnMove(const FInputActionValue& Value)
 	{
 		HomeCharacter->EndStep();
 	}
+	const FRotationMatrix Frame(FRotator(0.f, GetControlRotation().Yaw, 0.f));
+	if (HomeCharacter->GetCarAhead() || (HomeCharacter->GetBoard().bActive && !HomeCharacter->GetBoard().bLeaving))
+	{
+		// They walk to the door by themselves. Only a push away from the car says something, whatever key was still down when it began.
+		UBCVehicleServiceBase* Cars = HomeCharacter->IsLeavingCar(Frame.GetUnitAxis(EAxis::X) * Input.Y + Frame.GetUnitAxis(EAxis::Y) * Input.X) ? UBCVehicleServiceBase::Get(this) : nullptr;
+		if (Cars)
+		{
+			Cars->RequestBreakOff();
+		}
+		return;
+	}
 	// Walking is a third of a run, whichever device asks for it.
 	const FBCPlayStyle& Style = HomeCharacter->GetStyle();
 	const float Scale = bWalking && !HomeCharacter->bIsCrouched ? Style.Walk / FMath::Max(1.f, Style.Run) : 1.f;
-	const FRotationMatrix Frame(FRotator(0.f, GetControlRotation().Yaw, 0.f));
 	Mine->AddMovementInput(Frame.GetUnitAxis(EAxis::X), static_cast<float>(Input.Y) * Scale);
 	Mine->AddMovementInput(Frame.GetUnitAxis(EAxis::Y), static_cast<float>(Input.X) * Scale);
 }

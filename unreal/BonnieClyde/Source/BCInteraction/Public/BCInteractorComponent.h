@@ -53,20 +53,22 @@ private:
 	// Local
 	void BindInput();
 	void OnPress();
+	/** The key of the second line. */
+	void OnSecond();
 	virtual bool PressLate(bool bStillDown) override;
 	virtual void ReleaseLate() override { OnRelease(); }
 	void OnRelease();
 	/** Passes a line on to whoever shows it. */
 	void Tell(const FText& Text, bool bBad);
 	void Scan();
+	/** On the way to the door of a car, or at it. */
+	bool IsGettingIn() const;
 	void SetListOpen(bool bOpen);
 	void Begin(int32 Index);
+	/** What the finger meant when it went down, also when it has moved to another line since, or is just out of reach: the server decides. */
+	void Do(const FBCPromptThing& Thing, const FBCInteractOption& Option);
 	/** A flag on the nearest car that nobody sits in. On the machine of the player. */
 	void ShowOtherCar();
-	/** The option a tap or a hold means now, or -1. */
-	int32 FindOption(bool bHold) const;
-	/** Too much for one key: the rest is on a list. */
-	bool HasList() const;
 
 	// Server
 	void ServerTick(float DeltaTime);
@@ -90,6 +92,20 @@ private:
 	float KeyTime = 0.f;
 	/** The key has already done something and must be let go first. */
 	bool bKeySpent = false;
+	/** What it meant when it went down. */
+	bool bPressed = false;
+	FBCPromptThing PressedThing;
+	FBCInteractOption PressedOption;
+	/** What was only there for holding it then, and the one thing of it. */
+	int32 PressedRest = 0;
+	FBCPromptThing RestThing;
+	FBCInteractOption RestOption;
+	/** Real seconds: when a crime took the first line from something harmless. */
+	double RiskyAt = -10.0;
+	FBCPromptThing CalmThing;
+	FBCInteractOption CalmOption;
+	/** Where the player looked when the lines were put in order. */
+	double SteadyYaw = 0.0;
 	/** It went down while a page or a scene had the keys, and has done nothing. */
 	bool bKeyUnheard = false;
 	/** Real seconds: when it last did something. */

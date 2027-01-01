@@ -12,9 +12,12 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAudioInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCRippleInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 
 namespace
 {
@@ -98,8 +101,9 @@ ABCWeaponPickup* ABCWeaponPickup::Drop(UWorld* World, uint8 InWeapon, uint8 InMo
 	return Made;
 }
 
-void ABCWeaponPickup::MarkLeftBehind()
+void ABCWeaponPickup::MarkLeftBehind(AActor* By)
 {
+	Leaver = By;
 	bLeftBehind = true;
 	SetLifeSpan(600.f);
 }
@@ -193,8 +197,22 @@ void ABCWeaponPickup::BeginPlay()
 	}
 	if (HasAuthority())
 	{
-		Touch->OnComponentBeginOverlap.AddDynamic(this, &ABCWeaponPickup::OnTouched);
+		// Half a second on the ground first, so that one sees it fall.
+		GetWorldTimerManager().SetTimer(FeetTimer, this, &ABCWeaponPickup::LookForFeet, 0.2f, true, 0.5f);
 	}
+}
+
+void ABCWeaponPickup::EndPlay(const EEndPlayReason::Type Reason)
+{
+	const APlayerController* Local = Reason == EEndPlayReason::Destroyed ? GetWorld()->GetFirstPlayerController() : nullptr;
+	const APawn* Person = Local && Local->IsLocalController() ? Local->GetPawn() : nullptr;
+	UBCAudioServiceBase* Audio = Person && FVector::DistSquared(Person->GetActorLocation(), GetActorLocation()) < FMath::Square(250.0) ? UBCAudioServiceBase::Get(this) : nullptr;
+	if (Audio)
+	{
+		// On every machine: somebody here has just taken it.
+		Audio->PlayAt(TEXT("pickup"), GetActorLocation());
+	}
+	Super::EndPlay(Reason);
 }
 
 void ABCWeaponPickup::OnRep_Weapon()
@@ -214,11 +232,27 @@ void ABCWeaponPickup::ShowModel()
 	}
 }
 
-void ABCWeaponPickup::OnTouched(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+void ABCWeaponPickup::LookForFeet()
 {
-	UBCCombatComponent* Taker = OtherActor ? OtherActor->FindComponentByClass<UBCCombatComponent>() : nullptr;
-	if (Taker && Taker->IsPlayerSide())
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-		GiveTo(Taker, true);
+		const APlayerController* Player = It->Get();
+		APawn* Person = Player ? Player->GetPawn() : nullptr;
+		const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+		UBCCombatComponent* Taker = Character && !Character->GetSeat().Vehicle ? Person->FindComponentByClass<UBCCombatComponent>() : nullptr;
+		if (!Taker)
+		{
+			continue;
+		}
+		const FVector Way = Taker->GetFeet() - GetActorLocation();
+		if (Person == Leaver.Get())
+		{
+			Leaver = Way.SizeSquared2D() > FMath::Square(200.0) ? nullptr : Leaver;
+			continue;
+		}
+		if (Way.SizeSquared2D() < FMath::Square(90.0) && FMath::Abs(Way.Z) < 130.0 && GiveTo(Taker, false))
+		{
+			return;
+		}
 	}
 }

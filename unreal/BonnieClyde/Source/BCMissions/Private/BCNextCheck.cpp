@@ -182,7 +182,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 200.0;
 	}
-	if (Step == TEXT("cell") || Step == TEXT("hud") || Step == TEXT("street"))
+	if (Step == TEXT("cell") || Step == TEXT("hud") || Step == TEXT("street") || Step == TEXT("reach"))
 	{
 		return 220.0;
 	}
@@ -441,6 +441,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("street"))
 	{
 		return Street();
+	}
+	if (Step == TEXT("reach"))
+	{
+		return Reaching();
 	}
 	if (Step == TEXT("sound"))
 	{
@@ -3134,7 +3138,7 @@ FBCNextCheck::EResult FBCNextCheck::Keys()
 		if (T() > 0.8 && Prompt && Thing.IsValid() && Prompt->GetPrompt().Target.Actor == Thing.Get())
 		{
 			Key(EKeys::E, true);
-			Note = TEXT("a tap at a thing that must be held says nothing");
+			Note = TEXT("a tap at a thing that takes time does not begin it");
 			Next();
 		}
 	}
@@ -3145,9 +3149,10 @@ FBCNextCheck::EResult FBCNextCheck::Keys()
 		{
 			Key(EKeys::E, false);
 		}
-		if (T() > 0.3 && WasTold(TEXT("Hold the key")))
+		const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Player());
+		if (T() > 0.3 && Prompt && Prompt->GetPrompt().Progress > 0.2f)
 		{
-			Note = TEXT("holding E does not fill the bar");
+			Note = TEXT("the bar does not fill by itself");
 			Next();
 		}
 		else if (T() > 3.0)
@@ -3158,7 +3163,6 @@ FBCNextCheck::EResult FBCNextCheck::Keys()
 	else if (Part == 4)
 	{
 		LookAt(From);
-		Key(EKeys::E, true);
 		const IBCPromptInterface* Prompt = BCInteract::Find<IBCPromptInterface>(Player());
 		if (Prompt && Prompt->GetPrompt().Progress > 0.4f)
 		{

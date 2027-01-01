@@ -842,7 +842,7 @@ bool UBCInteractionSubsystem::CanReach(const FBCInteractTarget& Target, const AP
 	{
 		// A car is long: near its body counts too.
 		const FBox Box = Target.Actor && Cast<IBCVehicleInterface>(Target.Actor.Get()) ? Target.Actor->GetComponentsBoundingBox() : FBox(ForceInit);
-		if (!Box.IsValid || Box.ComputeSquaredDistanceToPoint(Body) > FMath::Square(Reach * 0.7))
+		if (!Box.IsValid || Box.ComputeSquaredDistanceToPoint(Body) > FMath::Square(Reach))
 		{
 			return false;
 		}
@@ -855,13 +855,21 @@ bool UBCInteractionSubsystem::CanReach(const FBCInteractTarget& Target, const AP
 	TArray<AActor*> Mine;
 	GetCarried(By, Mine);
 	Params.AddIgnoredActors(Mine);
-	FHitResult Hit;
-	if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Location, ECC_Visibility, Params))
+	// Straight, and over a fender, a barrel or a table that stands between: only a wall is in the way of a hand.
+	for (const double Up : { 0.0, 70.0 })
 	{
-		return true;
+		FHitResult Hit;
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye + FVector(0.0, 0.0, Up * 0.3), Location + FVector(0.0, 0.0, Up), ECC_Visibility, Params))
+		{
+			return true;
+		}
+		// The counter in front of the till, or the door itself.
+		if (FVector::DistSquared(Hit.ImpactPoint, Location) < FMath::Square(85.0) || (Hit.GetActor() && Hit.GetActor()->IsA<APawn>()))
+		{
+			return true;
+		}
 	}
-	// The counter in front of the till, or the door itself.
-	return FVector::DistSquared(Hit.ImpactPoint, Location) < FMath::Square(85.0) || (Hit.GetActor() && Hit.GetActor()->IsA<APawn>()) || (Target.Actor && IsAcrossCounter(Body, Location));
+	return Target.Actor && IsAcrossCounter(Body, Location);
 }
 
 bool UBCInteractionSubsystem::IsAcrossCounter(const FVector& Customer, const FVector& Clerk) const
@@ -1088,6 +1096,10 @@ void UBCInteractionSubsystem::AddPersonOptions(APawn* Person, const APawn* By, T
 				FBCInteractOption& Option = Add(Out, TEXT("person"), Entry.Label, Entry.Hold, Entry.Order);
 				Option.Payload = static_cast<int32>(&Entry - Known);
 				Option.bCrime = Entry.bCrime;
+				if (FName(Entry.Id) == TEXT("loot"))
+				{
+					Option.Label = Say(Other->GetFaction() == EBCAIFaction::Police ? TEXT("Search the officer") : Other->GetAIRole() == EBCAIRole::Guard ? TEXT("Search the guard") : Other->GetAIRole() == EBCAIRole::Clerk ? TEXT("Search the clerk") : TEXT("Search the body"));
+				}
 				Option.Range = 210.f;
 				Option.Clip = FName(Entry.Id) == TEXT("give") ? FName(TEXT("give")) : Entry.Hold > 0.f ? FName(TEXT("search")) : NAME_None;
 			}

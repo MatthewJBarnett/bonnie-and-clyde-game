@@ -1334,6 +1334,11 @@ void ABCNPCCharacter::Tick(float DeltaSeconds)
 			const FVector Hips = GetMesh()->GetBoneLocation(TEXT("hips"));
 			const FVector Off = GetActorLocation() - Hips;
 			const double Distance = Off.Size2D();
+			if (HasAuthority() && (Health == EBCCondition::Dead || Health == EBCCondition::KnockedOut) && FVector::DistSquared(Off, FVector(0.0, 0.0, 75.0)) > FMath::Square(35.0))
+			{
+				// Whoever searches them finds them where they are seen to lie, not where they stood when they were hit. The body itself hangs on nothing and stays.
+				SetActorLocation(Hips + FVector(0.0, 0.0, 75.0), false, nullptr, ETeleportType::TeleportPhysics);
+			}
 			// Not while they fly: of the dead a guest hears twice a second, and would brake them in the air.
 			if (!HasAuthority() && Distance > 60.0 && Distance < 2000.0 && GetWorld()->GetTimeSeconds() - ThrownAt > 1.2)
 			{

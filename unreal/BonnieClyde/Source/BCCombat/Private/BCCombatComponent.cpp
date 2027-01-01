@@ -1013,7 +1013,7 @@ void UBCCombatComponent::DropEquipped()
 	ABCWeaponPickup* Left = ABCWeaponPickup::Drop(GetWorld(), Equipped, Slots[Slot].Mods, Slots[Slot].Clip, Loose, GetFeet() + GetOwner()->GetActorForwardVector() * 55.f + FVector(0.0, 0.0, 40.0), GetOwner()->GetActorRotation().Yaw);
 	if (Left && IsPlayerSide())
 	{
-		Left->MarkLeftBehind();
+		Left->MarkLeftBehind(GetOwner());
 	}
 	Slots.RemoveAt(Slot);
 	MarkSlots();
@@ -1082,7 +1082,8 @@ bool UBCCombatComponent::PickUp(uint8 Weapon, uint8 Mods, int32 Clip, int32 Loos
 		Pocket = FMath::Clamp(Pocket + Loose, 0, Def.MaxReserve);
 	}
 	MarkSlots();
-	EquipNow(Weapon);
+	// Into the hand only when it is empty. Else it is in the wheel, and nobody finds another gun in the hand in the middle of a fight.
+	EquipNow(Equipped == FBCWeapons::Fists ? Weapon : Equipped);
 	return true;
 }
 

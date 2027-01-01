@@ -409,7 +409,14 @@ bool FBCStoryPlayer::TickKey(const AActor& Thing)
 	}
 	if (KeyPart == 1)
 	{
-		// A tap is short, a hold a little longer than it has to be.
+		// One press is enough. What takes time goes on by itself.
+		if (bKeyDown && Now - KeySince > 0.1)
+		{
+			const double Pressed = KeySince;
+			KeyUp();
+			KeyPart = 1;
+			KeySince = Pressed;
+		}
 		if (Now - KeySince > (KeyHold > 0.f ? KeyHold + 0.7 : 0.1))
 		{
 			KeyUp();

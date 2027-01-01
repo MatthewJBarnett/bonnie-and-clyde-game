@@ -9,7 +9,7 @@ class USphereComponent;
 class UStaticMeshComponent;
 class UBCCombatComponent;
 
-/** A weapon on the ground. Walking over it takes the ammunition for a gun one already has; anything else is taken on request. */
+/** A weapon on the ground. A player who walks over it has it: the rounds, when they have such a gun already. */
 UCLASS()
 class BCCOMBAT_API ABCWeaponPickup : public AActor, public IBCInteractableInterface
 {
@@ -31,7 +31,7 @@ public:
 	virtual bool OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage) override;
 
 	/** Left behind by the crew. If nobody comes back for it, somebody else has found it. */
-	void MarkLeftBehind();
+	void MarkLeftBehind(AActor* By);
 	virtual void LifeSpanExpired() override;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -39,10 +39,12 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	UFUNCTION() void OnRep_Weapon();
-	UFUNCTION() void OnTouched(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
 	void ShowModel();
+	/** Server, five times a second. By distance: the capsules of people do not feel the channel "Pickup". */
+	void LookForFeet();
 	bool GiveTo(UBCCombatComponent* Taker, bool bOnlyAmmo);
 
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<USphereComponent> Touch;
@@ -54,4 +56,7 @@ private:
 	int32 Clip = 0;
 	int32 Loose = 0;
 	bool bLeftBehind = false;
+	/** Whoever has put it down does not take it again before they have stepped away. */
+	TWeakObjectPtr<AActor> Leaver;
+	FTimerHandle FeetTimer;
 };

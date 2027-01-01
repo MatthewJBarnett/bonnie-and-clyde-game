@@ -52,6 +52,7 @@ public:
 	virtual void GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const override;
 	virtual FText GetInteractName() const override;
 	virtual bool OnInteract(APawn* By, FName Action, int32 Payload, FText& OutMessage) override;
+	virtual void OnInteractHold(APawn* By, FName Action, bool bHolding) override;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override;
@@ -76,12 +77,18 @@ protected:
 private:
 	void ApplyHolder();
 	void ServerCheck();
+	/** On the ground: a player who walks over it takes it. */
+	void LookForFeet();
 	void Land(const FVector& Velocity, const AActor* Ignore);
 
 	/** The money has been paid out. */
 	bool bSpent = false;
 	bool bLanded = false;
 	bool bWasHeld = false;
+	/** Whoever has put it down does not take it again before they have stepped away. */
+	TWeakObjectPtr<AActor> Leaver;
+	/** Whoever bends down for it has it when the hand is there, and not before. */
+	TWeakObjectPtr<AActor> Reacher;
 	float CheckIn = 0.f;
 	FVector LastPlace = FVector::ZeroVector;
 };

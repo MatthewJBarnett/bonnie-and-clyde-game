@@ -10,9 +10,11 @@
 #include "GameFramework/PlayerState.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
+#include "HAL/PlatformTime.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCEconomyInterface.h"
+#include "Interfaces/BCInteractionInterface.h"
 #include "Interfaces/BCMissionsInterface.h"
 
 UBCVehicleUserComponent::UBCVehicleUserComponent()
@@ -152,7 +154,12 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		bHornHeld = false;
 		const IBCPlayerInterface* Hands = Cast<IBCPlayerInterface>(Player);
 		UBCVehicleServiceBase* Service = Pressed(BCInput::EnterVehicle) && Person && !(Hands && Hands->IsInputBlocked()) ? UBCVehicleServiceBase::Get(this) : nullptr;
-		APawn* Near = Service ? Service->FindVehicle(Person->GetActorLocation(), 600.f) : nullptr;
+		const IBCPromptInterface* Prompt = Service ? BCInteract::Find<IBCPromptInterface>(Player) : nullptr;
+		const FBCPromptView* Shown = Prompt ? &Prompt->GetPrompt() : nullptr;
+		const int32 Line = Shown ? Shown->Options.IndexOfByPredicate([](const FBCInteractOption& Option) { return Option.Action == TEXT("enter_vehicle"); }) : INDEX_NONE;
+		// The car that has the button, else the nearest. When the key stands beside something else, it is for that.
+		const bool bElse = Shown && ((Shown->bSecondKey && Line == INDEX_NONE) || FPlatformTime::Seconds() - Shown->SecondAt < 0.3);
+		APawn* Near = !Service || bElse ? nullptr : Line != INDEX_NONE ? Cast<APawn>(Shown->Things[Line].Target.Actor.Get()) : Service->FindVehicle(Person->GetActorLocation(), 600.f);
 		const IBCVehicleInterface* Door = Cast<IBCVehicleInterface>(Near);
 		if (const int32 Free = Door ? Door->FindSeatNear(Person->GetActorLocation(), true) : INDEX_NONE; Free != INDEX_NONE)
 		{

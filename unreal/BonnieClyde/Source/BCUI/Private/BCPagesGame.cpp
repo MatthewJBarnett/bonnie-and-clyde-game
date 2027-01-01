@@ -1618,7 +1618,16 @@ namespace
 					return FReply::Handled();
 				}
 			}
-			if (IsSmallTalk() && OpenFor > 0.5f && !InKeyEvent.IsRepeat() && (InKeyEvent.GetKey() == EKeys::W || InKeyEvent.GetKey() == EKeys::A || InKeyEvent.GetKey() == EKeys::S || InKeyEvent.GetKey() == EKeys::D))
+			if (IsWhatToDo() && (InKeyEvent.GetKey() == EKeys::E || InKeyEvent.GetKey() == EKeys::Gamepad_FaceButton_Top))
+			{
+				// The key that opened it takes the marked line. While it is still held it only repeats.
+				if (!InKeyEvent.IsRepeat())
+				{
+					Pick(Marked);
+				}
+				return FReply::Handled();
+			}
+			if ((IsSmallTalk() || IsWhatToDo()) && OpenFor > (IsWhatToDo() ? 0.15f : 0.5f) && !InKeyEvent.IsRepeat() && (InKeyEvent.GetKey() == EKeys::W || InKeyEvent.GetKey() == EKeys::A || InKeyEvent.GetKey() == EKeys::S || InKeyEvent.GetKey() == EKeys::D))
 			{
 				// Walking away is an answer too.
 				Back();
@@ -1630,18 +1639,42 @@ namespace
 		/** With somebody in the street, not a question of the job or of an officer. */
 		bool IsSmallTalk() const { return Choice.Id == TEXT("life_talk") || Choice.Id == TEXT("mind_talk"); }
 
+		/** The list of what can be done here: UBCInteractorComponent. */
+		bool IsWhatToDo() const { return Choice.Id == TEXT("interact"); }
+
 		virtual TSharedRef<SWidget> Build() override
 		{
 			if (UI()->HasChoice())
 			{
 				Choice = UI()->GetChoice();
 			}
+			if (IsWhatToDo())
+			{
+				// Only the lines, as large as the button was.
+				const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
+				for (int32 Index = 0; Index < Choice.Options.Num(); ++Index)
+				{
+					Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)
+					[
+						Button(FName(*FString::Printf(TEXT("answer%d"), Index + 1)), Words(Choice.Options[Index], EFace::Bold, 22.f, Cream), [this, Index]() { Pick(Index); }, true, EBCButton::Dark, [this, Index]() { Marked = Index; })
+					];
+				}
+				SetFirst(TEXT("answer1"));
+				return SNew(SOverlay)
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(14.f, 24.f, 14.f, 120.f)
+					[
+						SNew(SBox).WidthOverride(440.f)
+						[
+							SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.012f, 0.010f, 0.008f, 0.86f)).Padding(FMargin(14.f, 12.f))[ Lines ]
+						]
+					];
+			}
 			const TSharedRef<SVerticalBox> Page = SNew(SVerticalBox);
 			if (Choice.Id != SaidFor)
 			{
 				// What was said just before this question. Kept as long as the question stands, however long somebody thinks.
 				SaidFor = Choice.Id;
-				const FBCSubtitleLine* Last = Choice.bOnlyAsked || Choice.Id == TEXT("interact") ? nullptr : UI()->GetLastWords();
+				const FBCSubtitleLine* Last = Choice.bOnlyAsked ? nullptr : UI()->GetLastWords();
 				Said = Last && !Choice.Question.Contains(Last->Text) ? *Last : FBCSubtitleLine();
 			}
 			if (!Said.Text.IsEmpty())
@@ -1734,6 +1767,7 @@ namespace
 		float DeafFor = 0.f;
 		float OpenFor = 0.f;
 		float LostFor = 0.f;
+		int32 Marked = 0;
 	};
 
 	/** What came of it: one line after another, on black. */

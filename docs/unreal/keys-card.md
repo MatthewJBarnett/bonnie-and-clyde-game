@@ -40,7 +40,7 @@ Made by `python3 tools/ui-shots/keys_card.py` from the key table of the game. In
 
 | | Mac | Windows | Gamepad |
 |---|---|---|---|
-| Get into a car, second key | F | F | none |
+| Get into a car, second key | F | F | ↑ |
 | Hit | V | V | RB |
 | Put the gun away | B | B | none |
 | Something to throw | G | G | none |

@@ -20,6 +20,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAudioInterface.h"
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
@@ -252,6 +253,7 @@ void ABCBag::DropBag(const FVector& Velocity)
 	SetActorLocation(From, false, nullptr, ETeleportType::TeleportPhysics);
 	Holder = nullptr;
 	bHeld = false;
+	Leaver = Before;
 	Land(Velocity, Before);
 	ApplyHolder();
 	if (UBCInteractionSubsystem* Interaction = Service(this))
@@ -429,7 +431,7 @@ void ABCBag::ServerCheck()
 	{
 		if (bLanded)
 		{
-			SetActorTickEnabled(false);
+			LookForFeet();
 		}
 		return;
 	}
@@ -458,6 +460,49 @@ void ABCBag::ServerCheck()
 				Contents.Cents = Contents.Cents * 7 / 10;
 			}
 			DropBag(Holder->GetActorRightVector() * 450.f);
+		}
+	}
+}
+
+void ABCBag::OnInteractHold(APawn* By, FName Action, bool bHolding)
+{
+	Reacher = bHolding ? By : nullptr;
+}
+
+void ABCBag::LookForFeet()
+{
+	const UBCInteractionSubsystem* Hands = Service(this);
+	if (!Hands)
+	{
+		return;
+	}
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APawn* Person = It->Get() ? It->Get()->GetPawn() : nullptr;
+		const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
+		if (!Character || Character->GetSeat().Vehicle)
+		{
+			continue;
+		}
+		const FVector Way = Person->GetActorLocation() - GetActorLocation();
+		if (Person == Leaver.Get())
+		{
+			Leaver = Way.SizeSquared2D() > FMath::Square(200.0) ? nullptr : Leaver;
+			continue;
+		}
+		if (Person == Reacher.Get() || Way.SizeSquared2D() > FMath::Square(90.0) || FMath::Abs(Way.Z) > 160.0)
+		{
+			continue;
+		}
+		// Only when the sack itself is what the button would give: money that can be shared out here is shared out.
+		FBCInteractTarget Target;
+		Target.Actor = this;
+		TArray<FBCInteractOption> Options;
+		Hands->BuildOptions(Target, Person, Options);
+		FText Unused;
+		if (!Options.IsEmpty() && Options[0].Action == TEXT("take_bag") && Options[0].Refusal.IsEmpty() && OnInteract(Person, TEXT("take_bag"), 0, Unused))
+		{
+			return;
 		}
 	}
 }
@@ -659,8 +704,9 @@ void ABCPickup::OnRep_Item()
 
 void ABCPickup::GetInteractOptions(const APawn* By, TArray<FBCInteractOption>& Out) const
 {
-	if (IsInTheAir())
+	if (IsInTheAir() || (Item.IsNone() && PickupId.IsNone()))
 	{
+		// Money is taken by walking over it.
 		return;
 	}
 	FBCInteractOption& Take = Out.AddDefaulted_GetRef();

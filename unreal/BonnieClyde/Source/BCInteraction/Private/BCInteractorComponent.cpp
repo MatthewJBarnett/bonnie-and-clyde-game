@@ -9,6 +9,8 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
@@ -25,7 +27,10 @@
 namespace
 {
 	/** Longer than this is a hold. */
-	constexpr float TapSeconds = 0.22f;
+	constexpr float TapSeconds = 0.3f;
+	/** All round, and where one looks: what is so near can be done from where one stands, cm. The hands walk the last step by themselves. */
+	constexpr double ReachAround = 200.0;
+	constexpr float ReachAhead = 250.f;
 	/** Centimetres of forgiveness on the server for where the client saw everybody. */
 	constexpr float LagSlack = 130.f;
 	constexpr float SearchRadius = 300.f;
@@ -139,13 +144,12 @@ void UBCInteractorComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		KeyTime += DeltaTime;
 		if (KeyTime >= TapSeconds)
 		{
-			const int32 Index = FindOption(true);
-			if (Index != INDEX_NONE)
+			if (bPressed && PressedRest == 1)
 			{
 				bKeySpent = true;
-				Begin(Index);
+				Do(RestThing, RestOption);
 			}
-			else if (HasList())
+			else if (bPressed && PressedRest > 1)
 			{
 				bKeySpent = true;
 				SetListOpen(true);
@@ -187,31 +191,10 @@ void UBCInteractorComponent::BindInput()
 		Input->BindAction(Action, ETriggerEvent::Completed, this, &UBCInteractorComponent::OnRelease);
 		Input->BindAction(Action, ETriggerEvent::Canceled, this, &UBCInteractorComponent::OnRelease);
 	}
-}
-
-int32 UBCInteractorComponent::FindOption(bool bHold) const
-{
-	const int32 Count = View.Options.Num();
-	if (Count == 1)
+	if (const UInputAction* Other = Actions->GetAction(BCInput::EnterVehicle))
 	{
-		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
+		Input->BindAction(Other, ETriggerEvent::Started, this, &UBCInteractorComponent::OnSecond);
 	}
-	if (Count == 2 && (View.Options[0].Hold > 0.f) != (View.Options[1].Hold > 0.f))
-	{
-		return (View.Options[0].Hold > 0.f) == bHold ? 0 : 1;
-	}
-	// More than that: the key does the first thing in its own way, and the other way opens the list. A crime is never done by a mere tap; holding the key is no slip.
-	if (Count > 1 && (!View.Options[0].bCrime || (bHold && View.Options[0].Hold > 0.f)) && View.Options[0].Refusal.IsEmpty())
-	{
-		return (View.Options[0].Hold > 0.f) == bHold ? 0 : INDEX_NONE;
-	}
-	return INDEX_NONE;
-}
-
-bool UBCInteractorComponent::HasList() const
-{
-	const int32 Count = View.Options.Num();
-	return Count > 2 || (Count == 2 && (View.Options[0].Hold > 0.f) == (View.Options[1].Hold > 0.f));
 }
 
 bool UBCInteractorComponent::PressLate(bool bStillDown)
@@ -238,6 +221,7 @@ void UBCInteractorComponent::OnPress()
 	bKeyUnheard = false;
 	bKeyDown = true;
 	bKeySpent = false;
+	bPressed = false;
 	KeyTime = 0.f;
 	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(GetController());
 	if (View.bListOpen || (Controls && Controls->IsInputBlocked()))
@@ -247,7 +231,12 @@ void UBCInteractorComponent::OnPress()
 		return;
 	}
 	HeardAt = FPlatformTime::Seconds();
-	if (IsOnChair())
+	if (IsGettingIn())
+	{
+		// The key breaks it off (UBCVehicleUserComponent) and does nothing else.
+		bKeySpent = true;
+	}
+	else if (IsOnChair())
 	{
 		bKeySpent = true;
 		ServerStandUp();
@@ -262,33 +251,70 @@ void UBCInteractorComponent::OnPress()
 		View.Holding = INDEX_NONE;
 		View.Progress = 0.f;
 	}
-	else if (const UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetController()); UI && !View.Options.IsEmpty() && UI->GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f)
+	else if (!View.Options.IsEmpty())
 	{
-		// For hands that cannot hold a key: one tap starts, and the bar fills by itself.
-		bKeySpent = true;
-		if (View.Options.Num() > 1)
+		// Whoever was about to do something harmless does not commit a crime because the lines changed under the finger.
+		const bool bCalm = FPlatformTime::Seconds() - RiskyAt < 0.35;
+		bPressed = true;
+		PressedThing = bCalm ? CalmThing : View.Things[0];
+		PressedOption = bCalm ? CalmOption : View.Options[0];
+		PressedRest = View.GetRest();
+		if (PressedRest == 1)
 		{
+			RestThing = View.Things.Last();
+			RestOption = View.Options.Last();
+		}
+		const UBCUIServiceBase* UI = UBCUIServiceBase::Get(GetController());
+		if (PressedRest == 0)
+		{
+			// Nothing to wait for.
+			bKeySpent = true;
+			Do(PressedThing, PressedOption);
+		}
+		else if (UI && UI->GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f)
+		{
+			// For hands that cannot hold a key.
+			bKeySpent = true;
 			SetListOpen(true);
 		}
-		else
-		{
-			bLatched = View.Options[0].Hold > 0.f;
-			Begin(0);
-		}
 	}
-	else if (View.Options.Num() == 1 && View.Options[0].Hold > 0.f && View.Options[0].Refusal.IsEmpty() && View.Options[0].Action != TEXT("force_door"))
+}
+
+void UBCInteractorComponent::OnSecond()
+{
+	const IBCPlayerInterface* Controls = Cast<IBCPlayerInterface>(GetController());
+	// Cars belong to UBCVehicleUserComponent, which hears the same key.
+	if (!View.bSecondKey || !View.Options.IsValidIndex(1) || View.Options[1].Action == TEXT("enter_vehicle") || Pending != 0 || View.bListOpen || (Controls && Controls->IsInputBlocked()))
 	{
-		// Only one thing to do here: one press starts it, the key fills by itself, another press lets go. Not at a closed door: whoever only tries it must not kick it in.
-		bKeySpent = true;
-		bLatched = true;
-		Begin(0);
+		return;
 	}
-	else if (const int32 Tap = FindOption(false); Tap != INDEX_NONE && FindOption(true) == INDEX_NONE && !HasList())
+	// The vehicles hear the same press, perhaps after this line has gone.
+	View.SecondAt = FPlatformTime::Seconds();
+	Do(FBCPromptThing(View.Things[1]), FBCInteractOption(View.Options[1]));
+}
+
+void UBCInteractorComponent::Do(const FBCPromptThing& Thing, const FBCInteractOption& Option)
+{
+	if (Pending != 0)
 	{
-		// Only a tap is possible, so there is nothing to wait for.
-		bKeySpent = true;
-		Begin(Tap);
+		return;
 	}
+	int32 Index = INDEX_NONE;
+	for (int32 Line = 0; Line < View.Options.Num() && Index == INDEX_NONE; ++Line)
+	{
+		Index = View.Things[Line].Target == Thing.Target && View.Options[Line].Action == Option.Action && View.Options[Line].Payload == Option.Payload ? Line : INDEX_NONE;
+	}
+	if (Index == INDEX_NONE)
+	{
+		Index = 0;
+		View.Things.Insert(Thing, 0);
+		View.Options.Insert(Option, 0);
+		View.Target = Thing.Target;
+		View.bSecondKey = false;
+	}
+	// The bar fills by itself. Another press lets go.
+	bLatched = View.Options[Index].Hold > 0.f;
+	Begin(Index);
 }
 
 void UBCInteractorComponent::OnRelease()
@@ -313,19 +339,14 @@ void UBCInteractorComponent::OnRelease()
 	{
 		return;
 	}
-	const int32 Index = FindOption(false);
-	if (Index != INDEX_NONE)
+	if (bPressed)
 	{
-		Begin(Index);
+		Do(PressedThing, PressedOption);
 	}
-	else if (View.Options.Num() > 1)
+	else if (!View.Options.IsEmpty() && !View.Options[0].bCrime)
 	{
-		SetListOpen(true);
-	}
-	else if (View.Options.Num() == 1)
-	{
-		// Tapped where only holding does something.
-		Tell(View.Options[0].Refusal.IsEmpty() ? FText::Format(NSLOCTEXT("BCInteraction", "HoldIt", "Hold the key down: {0}"), View.Options[0].Label) : View.Options[0].Refusal, true);
+		// It came within reach while the key was down.
+		Do(FBCPromptThing(View.Things[0]), FBCInteractOption(View.Options[0]));
 	}
 }
 
@@ -382,59 +403,16 @@ void UBCInteractorComponent::GetUIPrompts(const APlayerController* Player, TArra
 		Stand.Text = TEXT("Stand up");
 		return;
 	}
-	if (View.bListOpen)
+	// What can be done is painted from GetPrompt(). Here is only what is left when there is nothing.
+	TArray<AActor*> Carried;
+	GetCarried(Carried);
+	if (View.Options.IsEmpty() && !View.bListOpen && (!Carried.IsEmpty() || (GetService() && GetService()->FindBodyOn(GetPerson()))) && !IsGettingIn())
 	{
-		return;
-	}
-	const auto Show = [&](const FBCInteractOption& Option, bool bHoldingThis)
-	{
-		FBCUIPrompt& Prompt = Out.AddDefaulted_GetRef();
-		Prompt.Text = Option.Label.ToString();
-		Prompt.Detail = Option.Refusal.IsEmpty() ? View.Name.ToString() : Option.Refusal.ToString();
-		Prompt.bHold = Option.Hold > 0.f;
-		Prompt.bEnabled = Option.Refusal.IsEmpty();
-		Prompt.bCrime = Option.bCrime;
-		Prompt.Priority = 10 - Out.Num();
-		Prompt.Progress = bHoldingThis ? View.Progress : -1.f;
-	};
-	if (View.Options.IsValidIndex(View.Holding))
-	{
-		Show(View.Options[View.Holding], true);
-	}
-	else if (HasList() && (FindOption(false) == 0 || FindOption(true) == 0))
-	{
-		Show(View.Options[0], false);
-		FBCUIPrompt& More = Out.AddDefaulted_GetRef();
-		More.Text = FString::Printf(TEXT("%d more"), View.Options.Num() - 1);
-		More.bHold = View.Options[0].Hold <= 0.f;
-		More.Priority = 9;
-	}
-	else if (View.Options.Num() == 1 || !HasList())
-	{
-		for (const FBCInteractOption& Option : View.Options)
-		{
-			Show(Option, false);
-		}
-	}
-	else if (!View.Options.IsEmpty())
-	{
-		FBCUIPrompt& More = Out.AddDefaulted_GetRef();
-		More.Text = View.Name.IsEmpty() ? View.Options[0].Label.ToString() + TEXT(" ...") : View.Name.ToString();
-		More.Detail = FString::JoinBy(View.Options, TEXT(", "), [](const FBCInteractOption& Option) { return Option.Label.ToString(); });
-		More.Priority = 10;
-	}
-	else
-	{
-		TArray<AActor*> Carried;
-		GetCarried(Carried);
-		if (!Carried.IsEmpty() || (GetService() && GetService()->FindBodyOn(GetPerson())))
-		{
-			FBCUIPrompt& Drop = Out.AddDefaulted_GetRef();
-			Drop.Text = TEXT("Put down");
-			Drop.Detail = TEXT("Look up to throw");
-			Drop.bHold = true;
-			Drop.Priority = -10;
-		}
+		FBCUIPrompt& Drop = Out.AddDefaulted_GetRef();
+		Drop.Text = TEXT("Put down");
+		Drop.Detail = TEXT("Look up to throw");
+		Drop.bHold = true;
+		Drop.Priority = -10;
 	}
 }
 
@@ -445,10 +423,10 @@ bool UBCInteractorComponent::GetUIChoice(const APlayerController* Player, FBCUIC
 		return false;
 	}
 	Out.Id = TEXT("interact");
-	Out.Question = View.Name.ToString();
-	for (const FBCInteractOption& Option : View.Options)
+	for (int32 Index = 0; Index < View.Options.Num(); ++Index)
 	{
-		Out.Options.Add(Option.Refusal.IsEmpty() ? Option.Label.ToString() : FString::Printf(TEXT("%s (%s)"), *Option.Label.ToString(), *Option.Refusal.ToString()));
+		// Away from the door itself the one word on its button says too little.
+		Out.Options.Add(View.Options[Index].Action == TEXT("open_door") ? FString(TEXT("Open the door")) : View.GetWords(Index));
 	}
 	Out.Revision = Revision;
 	return true;
@@ -530,6 +508,13 @@ void UBCInteractorComponent::Begin(int32 Index)
 		return;
 	}
 	const FBCInteractOption& Option = View.Options[Index];
+	const FBCInteractTarget Target = View.Things[Index].Target;
+	if (Option.Action == TEXT("put_down"))
+	{
+		bLatched = false;
+		RequestDrop(false);
+		return;
+	}
 	if (!Option.Refusal.IsEmpty())
 	{
 		bLatched = false;
@@ -541,8 +526,9 @@ void UBCInteractorComponent::Begin(int32 Index)
 		// The vehicle module has its own request, with its own checks.
 		if (UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this))
 		{
-			Vehicles->RequestEnter(Cast<APawn>(View.Target.Actor.Get()), Option.Payload);
+			Vehicles->RequestEnter(Cast<APawn>(Target.Actor.Get()), Option.Payload);
 		}
+		bLatched = false;
 		return;
 	}
 	if (Option.Action == TEXT("other_car"))
@@ -555,14 +541,14 @@ void UBCInteractorComponent::Begin(int32 Index)
 	{
 		if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(this))
 		{
-			Audio->PlayAt(TEXT("wood_door_close"), View.Location, 0.35f, 1.7f);
+			Audio->PlayAt(TEXT("wood_door_close"), View.Things[Index].Location, 0.35f, 1.7f);
 		}
 	}
 	if (Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door"))
 	{
 		if (const UBCInteractionSubsystem* Service = GetService())
 		{
-			Service->PredictDoor(View.Target.Fixture, GetPerson());
+			Service->PredictDoor(Target.Fixture, GetPerson());
 		}
 	}
 	if (Option.Action == TEXT("train") || Option.Action == TEXT("train_whistle"))
@@ -571,8 +557,8 @@ void UBCInteractorComponent::Begin(int32 Index)
 		{
 			const bool bWhistle = Option.Action == TEXT("train_whistle");
 			Regulator = bWhistle ? Regulator : static_cast<float>(Option.Payload);
-			Vehicles->RequestTrain(View.Target.Actor, Regulator, bWhistle);
-			WhistleTrain = bWhistle ? View.Target.Actor.Get() : nullptr;
+			Vehicles->RequestTrain(Target.Actor, Regulator, bWhistle);
+			WhistleTrain = bWhistle ? Target.Actor.Get() : nullptr;
 			WhistleTime = 1.4f;
 		}
 		bLatched = false;
@@ -585,9 +571,9 @@ void UBCInteractorComponent::Begin(int32 Index)
 	if (!GetOwner()->HasAuthority())
 	{
 		ShownClip = Option.Clip;
-		StartClip(View.Target, Option);
+		StartClip(Target, Option);
 	}
-	ServerUse(View.Target, Option.Action, Option.Payload, Pending);
+	ServerUse(Target, Option.Action, Option.Payload, Pending);
 }
 
 void UBCInteractorComponent::ClientDone_Implementation(uint32 Serial, bool bWorked, const FText& Message)
@@ -779,52 +765,129 @@ namespace BCInteractorLocal
 	}
 }
 
+bool UBCInteractorComponent::IsGettingIn() const
+{
+	const APawn* Person = GetPerson();
+	const IBCCharacterInterface* Walker = Cast<IBCCharacterInterface>(Person);
+	if (!Walker || Walker->GetSeat().Vehicle)
+	{
+		return false;
+	}
+	if (Walker->GetCarAhead())
+	{
+		return true;
+	}
+	// At the door: the seat is theirs already, and they do not sit yet.
+	const UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(this);
+	TArray<APawn*> Cars;
+	if (Vehicles)
+	{
+		Vehicles->GetVehicles(Cars);
+	}
+	return Cars.ContainsByPredicate([Person](const APawn* One)
+	{
+		const IBCVehicleInterface* Car = One && FVector::DistSquared2D(One->GetActorLocation(), Person->GetActorLocation()) < FMath::Square(600.0) ? Cast<IBCVehicleInterface>(One) : nullptr;
+		for (int32 Seat = 0; Car && Seat < Car->GetNumSeats(); ++Seat)
+		{
+			if (Car->GetOccupant(Seat) == Person)
+			{
+				return true;
+			}
+		}
+		return false;
+	});
+}
+
 void UBCInteractorComponent::Scan()
 {
 	const APawn* Person = GetPerson();
 	const UBCInteractionSubsystem* Service = GetService();
 	const APlayerController* Controller = GetController();
 	const IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Person);
-	const FBCInteractTarget Before = View.Target;
+	if (Pending != 0 && View.Things.IsValidIndex(View.Holding))
+	{
+		// The server decides whether a hold goes on; the prompt stays with it meanwhile.
+		FBCPromptThing& Held = View.Things[View.Holding];
+		if (Service)
+		{
+			Service->DescribeTarget(Held.Target, Person, Held.Location, Held.Name);
+		}
+		return;
+	}
 
-	FBCInteractTarget Best;
-	TArray<FBCInteractOption> BestOptions;
-	FVector BestLocation = FVector::ZeroVector;
-	FText BestName;
-
-	if (Person && Service && !(Character && Character->GetSeat().Vehicle) && Service->CanUse(Person))
+	struct FLine
+	{
+		FBCPromptThing Thing;
+		FBCInteractOption Option;
+		double Score = 0.0;
+	};
+	TArray<FLine> Lines;
+	if (Person && Service && !(Character && Character->GetSeat().Vehicle) && Service->CanUse(Person) && !IsGettingIn())
 	{
 		FVector ViewLocation;
 		FRotator ViewRotation;
 		Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
-		const FVector Look = ViewRotation.Vector();
+		const FVector Look = ViewRotation.Vector().GetSafeNormal2D();
 		const FVector Body = Person->GetActorLocation();
+		// Whoever stands still and looks the same way, or has a finger on the key, keeps the order they have been shown.
+		const bool bSteady = (bKeyDown && !bKeySpent) || (Person->GetVelocity().SizeSquared2D() < 400.0 && FMath::Abs(FRotator::NormalizeAxis(ViewRotation.Yaw - SteadyYaw)) < 10.0);
+		SteadyYaw = bSteady ? SteadyYaw : ViewRotation.Yaw;
 
-		struct FCandidate
-		{
-			FBCInteractTarget Target;
-			double Score = 0.0;
-		};
-		TArray<FCandidate> Candidates;
+		const APlayerState* Player = Controller->PlayerState;
+		const IBCLawInterface* Law = IBCLawInterface::Get(GetWorld());
+		const bool bRobs = BCInteractorLocal::IsRobbing(GetWorld(), Player, Person);
+		const bool bHunted = Law && Player && Law->GetHeat(Player) >= 1.f;
+		const bool bFrightens = BCInteractorLocal::IsFrightening(GetWorld(), Player, Person);
+		const bool bFirstSteps = BCTestMap::IsTownGame(GetWorld()) && BCInteractorLocal::IsBeforeFirstJob(GetWorld(), Player);
+
 		const auto Consider = [&](const FBCInteractTarget& Target)
 		{
-			FVector Location;
-			FText Name;
-			if (!Service->DescribeTarget(Target, Person, Location, Name))
+			FBCPromptThing Thing;
+			Thing.Target = Target;
+			if (!Service->DescribeTarget(Target, Person, Thing.Location, Thing.Name))
 			{
 				return;
 			}
-			const double Distance = FVector::Dist2D(Location, Body);
-			const double Facing = FVector::DotProduct((Location - ViewLocation).GetSafeNormal(), Look);
-			// Beside your feet is fine without looking; everything else must be in view.
-			if (Facing < (Distance < 80.0 ? 0.2 : 0.6))
+			double Distance = FVector::Dist2D(Thing.Location, Body);
+			if (Target.Actor && Cast<IBCVehicleInterface>(Target.Actor.Get()))
+			{
+				// A car is long: near its body counts too.
+				Distance = FMath::Min(Distance, FMath::Sqrt(Target.Actor->GetComponentsBoundingBox().ComputeSquaredDistanceToPoint(Body)));
+			}
+			// From above, because one looks over what lies on the ground. What lies at the feet is in no direction.
+			const double Turned = Distance < 50.0 ? 1.0 : FVector::DotProduct((Thing.Location - ViewLocation).GetSafeNormal2D(), Look);
+			const bool bLooked = Turned > 0.8;
+			if (Distance > (bLooked ? SearchRadius : ReachAround))
 			{
 				return;
 			}
-			FCandidate& Candidate = Candidates.AddDefaulted_GetRef();
-			Candidate.Target = Target;
-			// What was chosen before stays chosen when two are equally good.
-			Candidate.Score = Distance / 250.0 + (1.0 - Facing) * 4.0 - (Target == Before ? 0.12 : 0.0);
+			TArray<FBCInteractOption> Options;
+			Service->BuildOptions(Target, Person, Options);
+			int32 Place = 0;
+			for (FBCInteractOption& Option : Options)
+			{
+				const double Reach = bLooked ? FMath::Max(ReachAhead, Option.Range) : ReachAround;
+				const bool bTalk = BCInteractorLocal::IsSmallTalk(Option);
+				// A street full of people: only whom one looks at. Before the first job nobody but the one who has it asks for anything.
+				const bool bNoTalk = bTalk && (bFrightens || Turned < (bFirstSteps ? 0.98 : 0.85));
+				if (Distance > Reach || bNoTalk || ((bRobs || bHunted) && BCInteractorLocal::IsAsideOfRobbery(Option)) || !Service->CanReach(Target, Person, static_cast<float>(Reach), 0.f))
+				{
+					continue;
+				}
+				FLine& Line = Lines.AddDefaulted_GetRef();
+				Line.Thing = Thing;
+				Line.Option = Option;
+				// What one looks at, then what the job wants, then what is nearest. What cannot be done now comes last.
+				Line.Score = (1.0 - Turned) * 6.0 + Distance / 1000.0 + 0.15 * Place++ - (Option.Order <= -10 ? 0.8 : 0.0) + (Option.Order >= 9 ? 0.5 : 0.0) + (Option.Refusal.IsEmpty() ? 0.0 : 5.0);
+				for (int32 Old = 0; Old < View.Options.Num(); ++Old)
+				{
+					if (View.Things[Old].Target == Target && View.Options[Old].Action == Option.Action && View.Options[Old].Payload == Option.Payload)
+					{
+						Line.Score = bSteady && Option.Refusal.IsEmpty() ? Old - 1000.0 : Line.Score - (Old == 0 ? 0.15 : 0.0);
+						break;
+					}
+				}
+			}
 		};
 
 		TArray<FOverlapResult> Overlaps;
@@ -851,103 +914,91 @@ void UBCInteractorComponent::Scan()
 			Target.Fixture = Fixture;
 			Consider(Target);
 		}
-		Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.Score < B.Score; });
+		Lines.StableSort([](const FLine& A, const FLine& B) { return A.Score < B.Score; });
 
-		const bool bOneAction = BCTestMap::IsTownGame(GetWorld());
-		const bool bRobs = bOneAction && BCInteractorLocal::IsRobbing(GetWorld(), Controller->PlayerState, Person);
-		const bool bFrightens = bOneAction && BCInteractorLocal::IsFrightening(GetWorld(), Controller->PlayerState, Person);
-		const bool bFirstSteps = bOneAction && BCInteractorLocal::IsBeforeFirstJob(GetWorld(), Controller->PlayerState);
-		double BestScore = 0.0;
-		for (const FCandidate& Candidate : Candidates)
+		// Why something cannot be done is only worth a line when there is nothing else.
+		const bool bAny = Lines.ContainsByPredicate([](const FLine& Line) { return Line.Option.Refusal.IsEmpty(); });
+		for (int32 Index = Lines.Num() - 1; Index > 0; --Index)
 		{
-			// Behind a door, a car or a counter only a job of the mission is looked for, and only when it is nearly as near.
-			const bool bThing = !BestOptions.IsEmpty() && BestOptions[0].Order < 9 && !(Cast<APawn>(Best.Actor.Get()) && !Cast<IBCVehicleInterface>(Best.Actor.Get()));
-			if (bThing && Candidate.Score > BestScore + 0.6)
+			// Of two things that nobody can tell apart in a list the nearer one is enough.
+			const FLine& Line = Lines[Index];
+			bool bSame = false;
+			for (int32 Other = 0; Other < Index && !bSame; ++Other)
 			{
-				break;
+				bSame = Lines[Other].Option.Label.EqualTo(Line.Option.Label) && Lines[Other].Thing.Name.EqualTo(Line.Thing.Name);
 			}
-			TArray<FBCInteractOption> Options;
-			Service->BuildOptions(Candidate.Target, Person, Options);
-			Options.RemoveAll([&](const FBCInteractOption& Option) { return !Service->CanReach(Candidate.Target, Person, Option.Range, 0.f); });
-			if (Options.IsEmpty())
+			if (bSame || !Line.Option.Refusal.IsEmpty())
 			{
-				continue;
+				Lines.RemoveAt(Index);
 			}
-			if (bRobs)
-			{
-				Options.RemoveAll([](const FBCInteractOption& Option) { return BCInteractorLocal::IsAsideOfRobbery(Option); });
-				if (Options.IsEmpty())
-				{
-					continue;
-				}
-			}
-			bool bNoTalk = bFrightens;
-			if (bFirstSteps && !bNoTalk && Candidate.Target.Actor)
-			{
-				// Then a stranger has the button only for whoever stands before them and looks straight at them.
-				const FVector There = Candidate.Target.Actor->GetActorLocation();
-				bNoTalk = FVector::Dist2D(There, Body) > 200.0 || FVector::DotProduct((There - ViewLocation).GetSafeNormal2D(), Look.GetSafeNormal2D()) < 0.98;
-			}
-			if (bNoTalk)
-			{
-				Options.RemoveAll([](const FBCInteractOption& Option) { return BCInteractorLocal::IsSmallTalk(Option); });
-				if (Options.IsEmpty())
-				{
-					continue;
-				}
-			}
-			if (bOneAction)
-			{
-				// In the small game one thing offers one action: the first. No list, and nothing hidden behind holding the key (docs/unreal/INTUITIVE.md).
-				Options.SetNum(1);
-			}
-			// Handing something to a friend who stands close (order 9) steps back when something the job needs (below 0) is in view as well.
-			// Nor does any offer of a person (talk, search, give) win against an action of the job (-10 and below) that can be done from here,
-			// and handing something over (9) not against a door, a car or anything else either.
-			const bool bFirst = BestOptions.IsEmpty();
-			const bool bJob = Options[0].Order <= -10 && Options[0].Refusal.IsEmpty();
-			if (bFirst || bJob || (BestOptions[0].Order >= 9 && Options[0].Order < 9))
-			{
-				Best = Candidate.Target;
-				BestScore = Candidate.Score;
-				BestOptions = MoveTemp(Options);
-				Service->DescribeTarget(Best, Person, BestLocation, BestName);
-			}
-			if (bJob || BestOptions[0].Order <= -10)
-			{
-				break;
-			}
+		}
+		if (bAny && !Lines[0].Option.Refusal.IsEmpty())
+		{
+			Lines.RemoveAt(0);
+		}
+		if (Lines.Num() > 7)
+		{
+			Lines.SetNum(7);
+		}
+		TArray<AActor*> Carried;
+		Service->GetCarried(Person, Carried);
+		if (bAny && !Carried.IsEmpty() && !bRobs && !bHunted)
+		{
+			// Without anything else in reach the key does it by itself.
+			FLine& Down = Lines.AddDefaulted_GetRef();
+			Down.Option.Action = TEXT("put_down");
+			Down.Option.Label = NSLOCTEXT("BCInteraction", "PutDown", "Put the sack down");
+			Down.Thing.Target.Actor = Carried[0];
+			Down.Thing.Location = Body;
 		}
 	}
 
-	if (Pending != 0 && View.Holding != INDEX_NONE)
+	if (View.bListOpen)
 	{
-		// The server decides whether a hold goes on; the prompt stays with it meanwhile.
-		if (Service)
+		if (Lines.IsEmpty())
 		{
-			Service->DescribeTarget(View.Target, Person, View.Location, View.Name);
+			SetListOpen(false);
 		}
-		return;
+		else
+		{
+			// The lines must not move under the finger; the server checks the choice anyway.
+			return;
+		}
 	}
-	if (Best != Before && View.bListOpen)
+
+	const UBCInputSubsystem* Keys = UBCInputSubsystem::Get(this);
+	const UBCUIServiceBase* UI = UBCUIServiceBase::Get(Controller);
+	const bool bTwoKeys = Keys && Keys->GetKey(BCInput::EnterVehicle, UI && UI->IsOnGamepad()).IsValid();
+	const int32 Car = Lines.IndexOfByPredicate([](const FLine& Line) { return Line.Option.Action == TEXT("enter_vehicle"); });
+	if (Car > 1 && bTwoKeys)
 	{
-		SetListOpen(false);
+		const FLine Moved = Lines[Car];
+		Lines.RemoveAt(Car);
+		Lines.Insert(Moved, 1);
 	}
-	if (View.bListOpen && Best == Before)
+	// That key gets into the car, whatever stands first. So beside a car that is the first it cannot do anything else.
+	const bool bSecondKey = bTwoKeys && Lines.Num() > 1 && Car != 0 && Lines[1].Option.Action != TEXT("put_down");
+
+	if (!Lines.IsEmpty() && !View.Options.IsEmpty() && Lines[0].Option.bCrime && !View.Options[0].bCrime && View.Options[0].Refusal.IsEmpty())
 	{
-		return; // the lines must not move under the finger; the server checks the choice anyway
+		RiskyAt = FPlatformTime::Seconds();
+		CalmThing = View.Things[0];
+		CalmOption = View.Options[0];
 	}
-	View.Target = Best;
-	View.Options = MoveTemp(BestOptions);
-	View.Location = BestLocation;
-	View.Name = BestName;
+	View.Things.Reset();
+	View.Options.Reset();
+	for (const FLine& Line : Lines)
+	{
+		View.Things.Add(Line.Thing);
+		View.Options.Add(Line.Option);
+	}
+	View.bSecondKey = bSecondKey;
+	View.Target = Lines.IsEmpty() ? FBCInteractTarget() : Lines[0].Thing.Target;
+	View.Location = Lines.IsEmpty() ? FVector::ZeroVector : Lines[0].Thing.Location;
+	View.Name = Lines.IsEmpty() ? FText::GetEmpty() : Lines[0].Thing.Name;
 	View.Holding = INDEX_NONE;
 	View.Progress = 0.f;
-	View.Selected = FMath::Clamp(View.Selected, 0, FMath::Max(0, View.Options.Num() - 1));
-	if (View.Options.IsEmpty() && View.bListOpen)
-	{
-		SetListOpen(false);
-	}
+	View.Selected = 0;
 }
 
 // ---------------------------------------------------------------- server
@@ -964,7 +1015,7 @@ bool UBCInteractorComponent::FindValid(const FBCInteractTarget& Target, FName Ac
 	TArray<FBCInteractOption> Options;
 	Service->BuildOptions(Target, Person, Options);
 	const FBCInteractOption* Found = Options.FindByPredicate([Action, Payload](const FBCInteractOption& Option) { return Option.Action == Action && Option.Payload == Payload; });
-	if (!Found || !Service->CanReach(Target, Person, Found->Range, Slack))
+	if (!Found || !Service->CanReach(Target, Person, FMath::Max(Found->Range, ReachAhead), Slack))
 	{
 		return false;
 	}
@@ -1007,6 +1058,15 @@ bool UBCInteractorComponent::FindHandPoint(const FBCInteractTarget& Target, FVec
 	{
 		// Before their chest, not in it; somebody on the ground is reached there.
 		const FVector Towards = (Person->GetActorLocation() - Thing->GetActorLocation()).GetSafeNormal2D();
+		const IBCCombatantInterface* Fighter = IBCCombatantInterface::Get(Thing);
+		const EBCCondition State = Fighter ? Fighter->GetCondition() : EBCCondition::Able;
+		const ACharacter* Lying = State == EBCCondition::Dead || State == EBCCondition::KnockedOut || State == EBCCondition::Down ? Cast<ACharacter>(Thing) : nullptr;
+		if (Lying && Lying->GetMesh() && Lying->GetMesh()->GetBoneIndex(TEXT("hips")) != INDEX_NONE)
+		{
+			// At the pockets, where the body really lies: low, so they get down on one knee for it.
+			Out = Lying->GetMesh()->GetBoneLocation(TEXT("hips")) + Towards * 12.0 + FVector(0.0, 0.0, 6.0);
+			return true;
+		}
 		Out = Thing->GetActorLocation() + Towards * 28.0 + FVector(0.0, 0.0, 18.0);
 		return true;
 	}
@@ -1025,6 +1085,11 @@ void UBCInteractorComponent::StartClip(const FBCInteractTarget& Target, const FB
 	{
 		// Face to face
 		Person->TurnTowards(Target.Actor->GetActorLocation(), Target.Actor);
+		if (Option.Hold > 0.f)
+		{
+			// To search somebody one goes up to them.
+			Person->StepBefore(Target.Actor->GetActorLocation(), FVector::ZeroVector);
+		}
 	}
 	const bool bDoor = Option.Action == TEXT("open_door") || Option.Action == TEXT("close_door");
 	const FName Clip = bDoor && Option.Clip.IsNone() ? FName(TEXT("reach")) : Option.Clip;
@@ -1101,7 +1166,7 @@ void UBCInteractorComponent::ServerUse_Implementation(FBCInteractTarget Target, 
 		// The thing goes when the hand is there, not with the press. Whoever stands further off takes a step first.
 		FVector Lies;
 		const double Far = FindHandPoint(Target, Lies) && GetPerson() ? FVector::Dist2D(GetPerson()->GetActorLocation(), Lies) - 62.0 : 0.0;
-		Option.Hold = 0.42f + static_cast<float>(FMath::Clamp(Far, 0.0, 110.0)) / 230.f;
+		Option.Hold = 0.42f + static_cast<float>(FMath::Clamp(Far, 0.0, 200.0)) / 230.f;
 		bHoldByItself = true;
 	}
 	if (Option.Hold > 0.f)

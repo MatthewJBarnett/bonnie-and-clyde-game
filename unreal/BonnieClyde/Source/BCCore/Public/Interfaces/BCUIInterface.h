@@ -448,6 +448,8 @@ public:
 		const ULocalPlayer* Local = World ? World->GetFirstLocalPlayerFromController() : nullptr;
 		return Local ? Local->GetSubsystem<UBCUIServiceBase>() : nullptr;
 	}
+	/** The last thing that was touched is a gamepad. */
+	virtual bool IsOnGamepad() const { return false; }
 
 	/** Opens a page on top of what is open, or goes back to it. */
 	virtual void OpenPage(EBCUIPage Page) PURE_VIRTUAL(UBCUIServiceBase::OpenPage, );

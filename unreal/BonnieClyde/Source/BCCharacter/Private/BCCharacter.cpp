@@ -1727,7 +1727,7 @@ void ABCCharacter::StepBefore(const FVector& Hand, const FVector& Front)
 	const double Arm = 62.0 * GetMesh()->GetRelativeScale3D().Z;
 	FVector Place = FVector(Hand.X, Hand.Y, From.Z) + Side * Arm;
 	const double Far = FVector::Dist2D(From, Place);
-	if (Far < 10.0 || Far > 110.0)
+	if (Far < 10.0 || Far > 200.0)
 	{
 		return;
 	}
@@ -1745,7 +1745,7 @@ void ABCCharacter::StepBefore(const FVector& Hand, const FVector& Front)
 		Place = FMath::Lerp(From, Place, static_cast<double>(Hit.Time));
 	}
 	StepPlace = Place;
-	StepUntil = GetWorld()->GetTimeSeconds() + 0.65;
+	StepUntil = GetWorld()->GetTimeSeconds() + FMath::Max(0.65, Far / 150.0);
 }
 
 void ABCCharacter::TickStep()

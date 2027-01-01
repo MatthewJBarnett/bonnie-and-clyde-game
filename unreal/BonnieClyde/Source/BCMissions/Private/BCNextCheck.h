@@ -71,6 +71,9 @@ private:
 	void BeginMove(int32 Move);
 	void GoOnMove(int32 Move, double Time);
 	EResult Shop();
+	/** 24 places around bodies, guns, sacks, cars, people, a door and a counter: what is near can be done, and nothing jumps. BCNextCheckReach.cpp */
+	EResult Reaching();
+	void MakeReach();
 	/** The gun points at the clerk of the store, and nothing else is pressed: money is in the bag. */
 	EResult Rob();
 	/** Somebody in the street: gun, hands up, E, money. */
@@ -200,6 +203,21 @@ private:
 	int32 Count = 0;
 	/** Steps of the wheel on the page that is open, or -1 before it is. */
 	int32 Wheeled = -1;
+	/** Step reach: what lies there, and what one can do with it. */
+	struct FReachThing
+	{
+		TWeakObjectPtr<AActor> Actor;
+		uint32 Fixture = 0;
+		FName Action;
+		bool bBody = false;
+	};
+	TArray<FReachThing> Reach;
+	int32 ReachKind = 0;
+	int32 ReachPlace = 0;
+	int32 ReachTried = 0;
+	int32 ReachWrong = 0;
+	FString ReachFirst;
+	FString ReachFaults;
 	/** Step street. */
 	TArray<uint32> Doors;
 	TSet<FString> SeenThings;

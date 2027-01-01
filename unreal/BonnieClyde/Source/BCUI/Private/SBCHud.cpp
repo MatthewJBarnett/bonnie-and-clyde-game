@@ -657,9 +657,18 @@ void SBCInstruments::PaintButton(FBCPainter& P, const FVector2f& Size) const
 	const FBCUIPrompt& Prompt = bWhy ? Reason : Hud.Prompts[0];
 	const FString Words = Prompt.bEnabled || Prompt.Detail.IsEmpty() ? Prompt.Text : Prompt.Detail;
 	const FSlateFontInfo Letters = Font(EFace::Bold, ButtonLetters);
-	const float Wide = Measure(Words, Letters).X + (Prompt.bEnabled ? 50.f + (Prompt.bHold ? Measure(TEXT("Hold "), Letters).X : 0.f) : 0.f);
+	float Wide = Measure(Words, Letters).X + (Prompt.bEnabled ? 50.f + (Prompt.bHold ? Measure(TEXT("Hold "), Letters).X : 0.f) : 0.f);
+	float High = 36.f;
+	if (!bWhy)
+	{
+		for (const FBCUIPrompt& Line : Hud.Below)
+		{
+			Wide = FMath::Max(Wide, Measure(Line.Text, Letters).X + 50.f + (Line.bHold ? Measure(TEXT("Hold "), Letters).X : 0.f));
+			High += 44.f;
+		}
+	}
 	FVector2f At = (bWhy ? Hud.bRefusalAt : Hud.bPromptAt) ? (bWhy ? Hud.RefusalScreen : Hud.PromptScreen) - FVector2f(18.f, 18.f) : FVector2f(Size.X * 0.5f + 60.f, Size.Y * 0.52f);
-	if (Hud.bPromptBody && (bWhy ? Hud.bRefusalAt : Hud.bPromptAt) && At.X < Hud.BodyRight + 14.f && At.X + Wide > Hud.BodyLeft - 14.f && At.Y + 36.f > Hud.BodyTop && At.Y < Hud.BodyFoot)
+	if (Hud.bPromptBody && (bWhy ? Hud.bRefusalAt : Hud.bPromptAt) && At.X < Hud.BodyRight + 14.f && At.X + Wide > Hud.BodyLeft - 14.f && At.Y + High > Hud.BodyTop && At.Y < Hud.BodyFoot)
 	{
 		// Not on their own back: beside it, on the side of the thing, unless there is no room for the words.
 		const float ToRight = Hud.BodyRight + 14.f;
@@ -668,10 +677,19 @@ void SBCInstruments::PaintButton(FBCPainter& P, const FVector2f& Size) const
 		At.X = bRight ? ToRight : ToLeft;
 	}
 	At.X = FMath::Clamp(At.X, 40.f, FMath::Max(40.f, Size.X - Wide - 60.f));
-	At.Y = FMath::Clamp(At.Y, 100.f, FMath::Max(100.f, Size.Y * GoalAt - 60.f));
+	At.Y = FMath::Clamp(At.Y, 100.f, FMath::Max(100.f, Size.Y * GoalAt - 24.f - High));
 	if (At.X < MapLeft + MapSize.X + 20.f)
 	{
-		At.Y = FMath::Min(At.Y, Size.Y - UnderMap - MapSize.Y - 60.f);
+		At.Y = FMath::Min(At.Y, Size.Y - UnderMap - MapSize.Y - 24.f - High);
+	}
+	float Under = At.Y + 44.f;
+	if (!bWhy)
+	{
+		for (const FBCUIPrompt& Line : Hud.Below)
+		{
+			PaintKeyWords(P, Line.InputAction, Line.bHold, Line.Text, FVector2f(At.X, Under), 0.f, Line.bCrime ? FLinearColor(1.f, 0.40f, 0.26f) : Cream, -1.f);
+			Under += 44.f;
+		}
 	}
 	if (Prompt.bEnabled)
 	{

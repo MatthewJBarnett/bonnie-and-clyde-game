@@ -81,6 +81,7 @@ namespace
 			{ Interact, TEXT(""), ContextFoot, EPush::Button, EKeys::E, false },
 			{ Interact, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_FaceButton_Top, true },
 			{ EnterVehicle, TEXT(""), ContextFoot, EPush::Button, EKeys::F, false },
+			{ EnterVehicle, TEXT(""), ContextFoot, EPush::Button, EKeys::Gamepad_DPad_Up, true },
 			{ Special, TEXT(""), ContextCommon, EPush::Button, EKeys::X, false },
 			{ Special, TEXT(""), ContextCommon, EPush::Button, EKeys::Gamepad_DPad_Up, true },
 			{ Melee, TEXT(""), ContextFoot, EPush::Button, EKeys::V, false },
@@ -340,6 +341,11 @@ FKey UBCInputSubsystem::ResolveKey(int32 RowIndex, bool bEvenOff) const
 	if (!bEvenOff && !AreMoreKeysOn() && (IsExtra(Row) || (!bOneHand && FCString::Strcmp(Row.Suffix, TEXT(".Key")) == 0)))
 	{
 		// The second keys for aiming and shooting are for those who have no mouse: for the others Return would fire the gun.
+		return EKeys::Invalid;
+	}
+	if (!bEvenOff && Row.bGamepad && Row.Action == BCInput::EnterVehicle && AreMoreKeysOn())
+	{
+		// The same button is the special talent then.
 		return EKeys::Invalid;
 	}
 	if (CanChange(Row))

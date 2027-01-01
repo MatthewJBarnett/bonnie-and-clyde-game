@@ -2440,6 +2440,7 @@ void UBCUISubsystem::GatherPrompt()
 	Hud.PromptName.Reset();
 	Hud.bPromptAt = false;
 	Hud.bPromptBody = false;
+	Hud.Below.Reset();
 	Hud.Dots.Reset();
 	APlayerController* Controller = GetController();
 
@@ -2517,42 +2518,35 @@ void UBCUISubsystem::GatherPrompt()
 		}
 		else
 		{
-			Hud.PromptName = Seen.Name.ToString();
+			const int32 Now = Seen.Options.IsValidIndex(Seen.Holding) ? Seen.Holding : 0;
+			const FBCPromptThing& Thing = Seen.Things[Now];
+			const FBCInteractOption& Option = Seen.Options[Now];
+			Hud.PromptName = Thing.Name.ToString();
 			FVector2D Screen;
-			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Seen.Location, Screen, false);
+			Hud.bPromptAt = UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(Controller, Thing.Location, Screen, false);
 			Hud.PromptScreen = BCStyle::V2(Screen);
-			Beside(Seen.Location);
-			const bool bTaps = GetSetting(TEXT("input.interact_tap"), 0.f) > 0.5f;
-			const bool bList = Seen.Options.Num() > 2 || (Seen.Options.Num() == 2 && (Seen.Options[0].Hold > 0.f) == (Seen.Options[1].Hold > 0.f));
-			if (bList && (bTaps || Seen.Options[0].bCrime || !Seen.Options[0].Refusal.IsEmpty()))
+			Beside(Thing.Location);
+			FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
+			Prompt.Text = Option.Label.ToString();
+			Prompt.Detail = Option.Refusal.ToString();
+			Prompt.bEnabled = Option.Refusal.IsEmpty();
+			Prompt.bCrime = Option.bCrime;
+			Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
+			if (Seen.Holding == INDEX_NONE && Prompt.bEnabled)
 			{
-				FBCUIPrompt& More = Hud.Prompts.AddDefaulted_GetRef();
-				More.Text = Seen.Options[0].Label.ToString();
-				More.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
-			}
-			else if (bList)
-			{
-				// The same key: the first thing in its own way, the others the other way. UBCInteractorComponent::FindOption
-				const FBCInteractOption& Leading = Seen.Options[0];
-				FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
-				Prompt.Text = Leading.Label.ToString();
-				Prompt.bHold = Leading.Hold > 0.f;
-				Prompt.Progress = Seen.Holding != INDEX_NONE ? Seen.Progress : -1.f;
-				// One key, one button: the other way to use it is a line below.
-				Prompt.Detail = Prompt.bHold ? TEXT("Tap for more") : TEXT("Hold for more");
-			}
-			else
-			{
-				for (int32 Index = 0; Index < Seen.Options.Num(); ++Index)
+				if (Seen.bSecondKey)
 				{
-					const FBCInteractOption& Option = Seen.Options[Index];
-					FBCUIPrompt& Prompt = Hud.Prompts.AddDefaulted_GetRef();
-					Prompt.Text = Option.Label.ToString();
-					Prompt.Detail = Option.Refusal.ToString();
-					Prompt.bEnabled = Option.Refusal.IsEmpty();
-					Prompt.bHold = Option.Hold > 0.f && (Seen.Options.Num() > 1 || Option.Action == TEXT("force_door")) && GetSetting(TEXT("input.interact_tap"), 0.f) < 0.5f;
-					Prompt.bCrime = Option.bCrime;
-					Prompt.Progress = Seen.Holding == Index ? Seen.Progress : -1.f;
+					FBCUIPrompt& Second = Hud.Below.AddDefaulted_GetRef();
+					Second.InputAction = BCInput::EnterVehicle;
+					Second.Text = Seen.GetWords(1);
+					Second.bCrime = Seen.Options[1].bCrime;
+				}
+				if (const int32 Rest = Seen.GetRest(); Rest > 0)
+				{
+					FBCUIPrompt& Held = Hud.Below.AddDefaulted_GetRef();
+					Held.bHold = true;
+					Held.Text = Rest == 1 ? Seen.GetWords(Seen.Options.Num() - 1) : FString(TEXT("More"));
+					Held.bCrime = Rest == 1 && Seen.Options.Last().bCrime;
 				}
 			}
 		}

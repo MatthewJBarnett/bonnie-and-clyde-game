@@ -247,6 +247,8 @@ struct FBCHudData
 	FVector2f PromptScreen = FVector2f::ZeroVector;
 	/** Where the player's own body is in the picture, when it stands between the eye and the thing. The button goes beside it: 1 right, -1 left. */
 	bool bPromptBody = false;
+	/** The lines under the first button: the second key, and what holding the first one does. */
+	TArray<FBCUIPrompt> Below;
 	float BodyLeft = 0.f;
 	float BodyRight = 0.f;
 	float BodyTop = 0.f;
@@ -378,6 +380,7 @@ public:
 	virtual int32 GetTextPieces() const override { return Hud.bPlaying && !Hud.bHidden ? Hud.Pieces : 0; }
 	virtual double GetPaperAge() const override { return PaperAt > 0.0 ? FPlatformTime::Seconds() - PaperAt : -1.0; }
 	virtual void SetWaypoint(const FVector& Position) override;
+	virtual bool IsOnGamepad() const override { return bGamepad; }
 	virtual void ClearWaypoint() override;
 	virtual bool GetWaypoint(FVector& OutPosition) const override;
 	virtual float GetSetting(FName Key, float Default) const override;

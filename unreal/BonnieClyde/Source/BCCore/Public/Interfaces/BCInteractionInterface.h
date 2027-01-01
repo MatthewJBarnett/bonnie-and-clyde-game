@@ -182,15 +182,42 @@ struct FBCPlace
 	FVector GetDoorLocation() const { const FBCDoorInfo* Door = MainDoor(); return Door ? Door->Location : Transform.GetLocation(); }
 };
 
-/** What the prompt shows. Local. */
+/** One of the things within reach that something can be done with. */
+struct FBCPromptThing
+{
+	FBCInteractTarget Target;
+	FVector Location = FVector::ZeroVector;
+	FText Name;
+};
+
+/** What the prompt shows: everything that can be done from here, the likeliest first. Local. */
 struct FBCPromptView
 {
+	/** The first of Things. */
 	FBCInteractTarget Target;
 	FText Name;
 	FVector Location = FVector::ZeroVector;
-	/** Never empty while there is a target. */
+	/** Never empty while there is a target. The key Interact does the first. Holding it does the rest: at once when that is one, else a list opens. */
 	TArray<FBCInteractOption> Options;
-	/** With one option the key does it. With a tap and a hold the key does both. With more, a tap opens the list. */
+	/** Where each of Options is. */
+	TArray<FBCPromptThing> Things;
+	/** The second of Options has the key EnterVehicle. A car always has it when it is not the first. */
+	bool bSecondKey = false;
+	/** Real seconds: when that key last did something that is no car. */
+	double SecondAt = -10.0;
+	/** How many are only there while the key is held. */
+	int32 GetRest() const { return FMath::Max(0, Options.Num() - (bSecondKey ? 2 : 1)); }
+	/** The label, with the name behind it when something else has the same one. */
+	FString GetWords(int32 Index) const
+	{
+		const FText& Label = Options[Index].Label;
+		int32 Same = 0;
+		for (const FBCInteractOption& Other : Options)
+		{
+			Same += Other.Label.EqualTo(Label) ? 1 : 0;
+		}
+		return Same > 1 && Things.IsValidIndex(Index) && !Things[Index].Name.IsEmpty() ? FString::Printf(TEXT("%s (%s)"), *Label.ToString(), *Things[Index].Name.ToString()) : Label.ToString();
+	}
 	bool bListOpen = false;
 	int32 Selected = 0;
 	/** The option being held, or -1. */

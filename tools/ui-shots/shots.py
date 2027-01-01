@@ -96,7 +96,7 @@ class Game:
         self.hud = S(bPlaying=True, bHidden=False, Letterbox=0., Fade=0., Time=1.2, Health=1., Stamina=1., Breath=1., Condition='Able', BleedOut=1., Revive=0., bBeingHeld=False, Arriving=0., Custody='Free', Weapon='revolver', bHolstered=True, bAiming=False, bOnPerson=False, Sight='Nothing', WeaponNamed=0.,
                      bReloading=False, Clip=6, Reserve=30, Spread=1.2, Suppression=0., VerticalFov=50., bInCar=False, bDriving=False,
                      Car=S(Speed=1650., Name='1932 Ford V8 Sedan', Gear=3, Fuel=.62, Health=.9, EngineHealth=.8, Heat=.3, bBurning=False), Station='KRLD, Dallas', Heat=0., Hunter=0, bWanted=False, Hunt=0, HuntOver=0., bCarKnown=False, Place=me.Place, ViewYaw=20.,
-                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Dots=Arr(), Strip=Arr(), Tills=Arr(), bPromptBody=False, Houses=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., SkipShown=0., Saving=0., Refusal='', RefusalLife=0., bRefusalAt=False, RefusalScreen=V(0, 0), Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
+                     Bags=0, Money=61240, MoneyShown=0., MoneyChange=0, HealthShown=1., WeaponShown=0., PromptName='', bPromptAt=False, PromptScreen=V(0, 0), Prompts=Arr(), Below=Arr(), Dots=Arr(), Strip=Arr(), Tills=Arr(), bPromptBody=False, Houses=Arr(), StripWords='', GoalOf=-1, JobOf=-1, Shops=Arr(), Blips=Arr(), Ring=Arr(), RingTop=Arr(), Line='', LineAge=100., bHintShown=False, bNewsShown=False, bLineShown=False, bWay=False, Way3=V(0, 0, 0), WayPulse=0., SkipShown=0., Saving=0., Refusal='', RefusalLife=0., bRefusalAt=False, RefusalScreen=V(0, 0), Pieces=0, Now='', Way='', KeyLines=Arr(), bObjective=False, Objective=None, ObjectiveShown=0., Markers=Arr(), Signs=Arr(),
                      Crew=Arr([me]), Pings=Arr(), Route=Arr(), HitAge=10., bHitKill=False, bHitHead=False, Hurts=Arr(), Sounds=Arr(), TitleText='', TitleSub='', TitleAge=0., TitleLife=0., PlaceName='Grapevine', PlaceSub='Texas', PlaceAge=100., Street='Main Street',
                      ClockText='Monday, May 29, 1933, 9:05 a.m.', Hint='', HintAge=0., HintLife=0., bWheel=False, WheelPlace=0, WheelItem=Arr([0] * 8), Wheel=Arr(Arr() for _ in range(8)), bCalls=False, Calls=Arr(range(8)), CallPlace=-1)
         self.online = S(GetSavedGames=self.saves, CanRejoin=lambda: False, GetError=lambda: '', GetVersionText=lambda: 'December 31, 2026, 9:40 p.m. (dbd866e7)', GetState=lambda: 'Hosting', GetCode=lambda: '', IsCastTaken=lambda i: False, GetPlayerName=lambda: 'Ruth', GetAccess=lambda: 1,
@@ -388,6 +388,13 @@ def scene(line='', at=None, far='', route=((-716, 60), (-690, 62), (-662, 20)), 
     return prepare
 
 
+def what(g):
+    # E is held, and four things lie within reach.
+    scene('', at=(845, 262), far='120 yd')(g)
+    g.page = 'Choice'
+    g.choice = S(Id='interact', Speaker='', Question='', Options=Arr(['Search the officer', 'Get in', 'Open the door', 'Put the sack down']), Votes=Arr(), bCanAnswer=True, bOnlyAsked=False, TimeLeft=-1., bStopsTheGame=False)
+
+
 button = lambda words, at, **k: dict(Prompts=Arr([prompt('Interact', words, **k)]), bPromptAt=True, PromptScreen=V(*at))
 SCENES = {
     'hud_walk': (scene('Go to the *bank*', at=(845, 262), far='120 yd'), STREET),
@@ -403,9 +410,12 @@ SCENES = {
 
 
 # What a page looks like after somebody did something on it: its own variables, before it is built once more
+TWO = {
+    'reach_two': (scene('', at=(845, 262), far='120 yd', Below=Arr([prompt('EnterVehicle', 'Get in')]), **button('Search the officer', (640, 470), crime=True)), STREET),
+    'reach_more': (scene('', at=(845, 262), far='120 yd', Below=Arr([prompt('EnterVehicle', 'Get in'), prompt('Interact', 'More', hold=True)]), **button('Search the officer', (640, 470), crime=True)), STREET)}
 LATER = {'pause_more': {'bMore': True}, 'epilogue': {'Shown': 5}, 'truth': {'bTruth': True}, 'settings_keys': {'Tab': 4}, 'settings_reading': {'Tab': 6}}
 PAGES = {
-    **{k: (None, *v) for k, v in SCENES.items()},
+    **{k: (None, *v) for k, v in {**SCENES, **TWO}.items()}, 'reach_list': ('Choice', what, STREET),
     'title': ('Title', title, BACK), 'how': ('Title', how, BACK), 'cast': ('Cast', cast, BACK), 'pause': ('Pause', pause, BACK), 'keys': ('Keys', pause, BACK), 'map': ('Map', mappage, None), 'journal': ('Journal', journal, BACK), 'shop': ('Shop', shop, BACK),
     'pause_more': ('Pause', pause, BACK), 'wheel': (None, wheel, WHEEL), 'wanted': (None, wanted, BACK), 'hint': (None, hint, BACK), 'first': (None, first, BACK), 'arrest': ('Choice', arrest, BACK), 'note': ('Note', lambda g: None, BACK), 'join': ('Join', title, BACK), 'host': ('Host', title, BACK), 'pockets': ('Pockets', lambda g: None, BACK),
     'about': ('About', title, BACK), 'newspaper': ('Newspaper', newspaper, BACK), 'settings': ('Settings', lambda g: None, BACK), 'settings_keys': ('Settings', lambda g: None, BACK), 'settings_reading': ('Settings', lambda g: None, BACK), 'crew': ('Crew', crew, BACK),

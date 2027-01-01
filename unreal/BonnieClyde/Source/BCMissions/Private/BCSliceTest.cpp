@@ -285,11 +285,15 @@ bool FBCSliceBot::UseKey(double T, double From, bool bHold, double Seconds)
 		Press(EKeys::E);
 		Part = 2;
 	}
-	else if (Part == 2 && T > From + (bHold ? 0.6 + Seconds : 0.1))
+	else if (Part == 2 && T > From + 0.1)
 	{
+		// One press is enough, also for what takes time: held, the key does something else.
 		Release(EKeys::E);
-		Part = 3;
-		return true;
+		if (T > From + (bHold ? 0.6 + Seconds : 0.1))
+		{
+			Part = 3;
+			return true;
+		}
 	}
 	return false;
 }
@@ -1499,11 +1503,15 @@ void FBCSliceBot::PlayRob(const ABCMissionRun& Now, const FBCStageDef& Def)
 		LookAt(Till.Location + FRotator(0.0, Till.Yaw, 0.0).Vector() * 60.0 + FVector(0.0, 0.0, 95.0));
 		if (T > 1.2)
 		{
-			if (!Held.Contains(EKeys::E))
+			if (T < 1.35 && !Held.Contains(EKeys::E))
 			{
 				Seen = PromptText();
+				Press(EKeys::E);
 			}
-			Press(EKeys::E);
+			else if (T >= 1.35)
+			{
+				Release(EKeys::E);
+			}
 		}
 		return;
 	}
@@ -1556,9 +1564,8 @@ void FBCSliceBot::PlayCollect(ABCMissionRun& Now, const FBCStageDef& Def)
 				Seen = PromptText();
 				Press(EKeys::E);
 			}
-			else if (T > (Tries % 2 == 0 ? 1.9 : 1.1))
+			else if (T > 1.1)
 			{
-				// Held, and at the next try only tapped.
 				Release(EKeys::E);
 			}
 		}
@@ -2043,15 +2050,19 @@ void FBCSliceBot::TickCell()
 	else if (Part == 4)
 	{
 		LookAt(Start);
-		if (T > 1.5 && !Held.Contains(EKeys::E))
+		if (T > 1.5 && T < 1.65 && !Held.Contains(EKeys::E))
 		{
 			Seen = PromptText();
 			Press(EKeys::E);
 		}
+		else if (T >= 1.65)
+		{
+			Release(EKeys::E);
+		}
 		if (Custody == EBCCustody::Free || T > 14.0)
 		{
 			ReleaseAll();
-			Say(Custody == EBCCustody::Free, FString::Printf(TEXT("holding E at the cell door gets the friend out (%.0f s), "), T) + Seen);
+			Say(Custody == EBCCustody::Free, FString::Printf(TEXT("E at the cell door gets the friend out (%.0f s), "), T) + Seen);
 			Go(EPhase::End);
 		}
 	}

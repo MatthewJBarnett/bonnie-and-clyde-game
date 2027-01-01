@@ -44,7 +44,7 @@ void FBCGoodGround::Note(const FTransform& Here, double Time)
 	Slowest = 0.f;
 }
 
-bool BCGroundRescue::IsLoaded(const UWorld* World, const FVector& Location)
+static bool BCIsLoaded(const UWorld* World, const FVector& Location, bool bAround)
 {
 	if (!World || CVarGroundWait.GetValueOnGameThread() == 0 || !World->GetWorldPartition())
 	{
@@ -58,10 +58,20 @@ bool BCGroundRescue::IsLoaded(const UWorld* World, const FVector& Location)
 	FWorldPartitionStreamingQuerySource Query;
 	Query.Location = Location;
 	Query.Radius = 50.f;
-	Query.bUseGridLoadingRange = false;
+	Query.bUseGridLoadingRange = bAround;
 	Query.bDataLayersOnly = false;
 	Query.bSpatialQuery = true;
 	return Partition->IsStreamingCompleted(EWorldPartitionRuntimeCellState::Activated, { Query }, false);
+}
+
+bool BCGroundRescue::IsLoaded(const UWorld* World, const FVector& Location)
+{
+	return BCIsLoaded(World, Location, false);
+}
+
+bool BCGroundRescue::IsLoadedAround(const UWorld* World, const FVector& Location)
+{
+	return BCIsLoaded(World, Location, true);
 }
 
 bool BCGroundRescue::IsSolid(const UWorld* World, const FVector& Location, double Above, double Below, const AActor* Without, FVector* OutFloor)

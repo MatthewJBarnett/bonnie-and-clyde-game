@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BCPreparing.h"
+#include "BCWholeWorld.h"
 #include "BCCrewComponent.h"
 #include "BCMapData.h"
 #include "BCTypes.h"
@@ -366,6 +367,7 @@ public:
 	virtual EBCUIPage GetPage() const override;
 	virtual bool IsInTitle() const override;
 	virtual bool IsPreparing() const override { return bPreparing; }
+	virtual float GetDark() const override { return Hud.Fade; }
 	virtual void ShowToast(const FString& Text, EBCUITone Tone, FName Icon, FName Key) override;
 	virtual FString GetLastToast() const override { return LastToast; }
 	virtual void ShowTitleCard(const FString& Title, const FString& Sub, float Seconds) override;
@@ -442,13 +444,15 @@ public:
 	/** The photograph over the curtain while a map opens. Null when none is shown. */
 	const FBCStill* GetStill() const { return bStill ? &Still : nullptr; }
 	/** What stands over the photograph: "Loading...", or how far the first start is. */
-	FString GetCurtainText() const { return bPreparing ? Preparing.GetText() : bMending ? FString(TEXT("Preparing the town")) : FString(TEXT("Loading...")); }
+	FString GetCurtainText() const { return bPreparing ? Preparing.GetText() : FString(TEXT("Loading...")); }
 	/** 0 to 1 while the town is being prepared, otherwise -1: no bar. */
 	float GetCurtainShare() const { return bPreparing ? Preparing.GetShare() : -1.f; }
 	/** Whether the player sees the HUD, and if not, why. For a report. */
 	FString DescribeHud() const;
 	/** Leaves the game with others and comes back to the title page. */
 	void LeaveGame();
+	/** The one sentence of the first page after a game that ended by itself. */
+	const FString& GetFarewell() const { return Farewell; }
 	/** The person has chosen a character, or keeps the one they have. */
 	void CastDone() { bCastOffered = true; }
 	bool IsTitleDone() const { return bTitleDone; }
@@ -539,8 +543,11 @@ private:
 	void OnPictureLowered();
 	FBCPreparing Preparing;
 	bool bPreparing = false;
-	/** The sky or the ground has lost its shaders: behind the curtain until they are back. */
+	/** The town around them is not whole (BCWholeWorld.h): behind the picture until it is. */
 	bool bMending = false;
+	/** The town does not get whole: load it anew, or the first page. */
+	void GetHelp(EBCWholeHelp Help);
+	FString Farewell;
 	/** The morning paper is out. */
 	void OnPaper(const FBCEvent& Event);
 
@@ -778,6 +785,8 @@ private:
 	bool bGamepad = false;
 	bool bPhoto = false;
 	bool bPausedByUs = false;
+	/** Seconds since the person was last held until the town was there. */
+	float HeldAgo = 100.f;
 	FTSTicker::FDelegateHandle TickHandle;
 	TSharedPtr<FBCNotes> Notes;
 };

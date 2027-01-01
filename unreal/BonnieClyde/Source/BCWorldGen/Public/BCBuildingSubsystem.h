@@ -84,6 +84,8 @@ private:
 
 	/** Gives bodies to what players are near or aim at, a little in each step, and takes them away behind them. */
 	void StepNear();
+	/** Once, on a map that is there as a whole: which houses of Data/town_houses.json (tools/town-houses.py) have no walls here. */
+	void CountHouses();
 	/** Waits for the file if somebody asks before it has been read. */
 	const FBCBuildingTable& Table() const;
 	TArray<ABCBuildingDoor*> LoadedDoors(FName BuildingId) const;

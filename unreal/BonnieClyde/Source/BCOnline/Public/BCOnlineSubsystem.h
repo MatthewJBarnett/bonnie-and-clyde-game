@@ -61,6 +61,7 @@ public:
 	virtual bool IsMuted(int32 PlayerId) const override { return Muted.Contains(PlayerId); }
 	virtual void SetTalking(bool bTalking) override;
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const override;
+	virtual bool LoadLastSave() override;
 	virtual bool SaveGame() override;
 	virtual void SaveSoon() override;
 	virtual float GetSavingShown() const override { return static_cast<float>(FMath::Clamp(2.0 - (FPlatformTime::Seconds() - SavingShownAt), 0.0, 2.0)); }

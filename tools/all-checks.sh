@@ -36,6 +36,7 @@ c_pierce() {                                                  # what goes throug
 c_seats() { python3 tools/seats-check.py; }                  # whoever sits in Grapevine has something under them
 c_words() { python3 tools/words.py; }                         # a limit for the words of each place in Grapevine
 c_doors() { node tools/doors-check.mjs; }                     # what can be entered says so, what cannot has no open door
+c_houses() { python3 tools/town-houses.py --check; }            # which houses belong to the small maps
 c_towns() { python3 $BC/slice.py; }                          # the small maps
 c_places() { has numba || { echo "needs: tools/all-checks.sh setup"; return 99; }; "$VENV" tools/worldgen/agree.py; }
 c_shaders() { has slangpy || { echo "needs: tools/all-checks.sh setup"; return 99; }; BC_SLANG_CPU=1 "$VENV" $BC/check_hlsl.py || return 1; echo "all snippets compile"; }
@@ -89,7 +90,7 @@ c_whole() { python3 tools/whole-people-check.py; }              # nobody comes o
 c_weeds() { python3 tools/worldgen/weeds.py; }               # no weeds before doors, on steps or in a roadway
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint shadow hidden pointers keys menu stars content missions fields timeline people about pressroom voices heard buildings doors pierce weeds seats words towns places shaders data json art artfiles complete pictures firstmodels first whole python scripts merge"
+ALL="lint shadow hidden pointers keys menu stars content missions fields timeline people about pressroom voices heard buildings doors pierce weeds seats words towns houses places shaders data json art artfiles complete pictures firstmodels first whole python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

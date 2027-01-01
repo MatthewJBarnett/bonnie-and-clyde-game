@@ -153,7 +153,7 @@ void ABCNPCCharacter::BeginPlay()
 	{
 		ApplyLook();
 	}
-	if (HasAuthority() && Spawned.bPersistent && !BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()))
+	if (HasAuthority() && !BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()))
 	{
 		// On the land they may walk, it is there everywhere. A hand above it there is a floor or a bridge.
 		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);

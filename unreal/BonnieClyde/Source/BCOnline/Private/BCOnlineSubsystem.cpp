@@ -1945,6 +1945,25 @@ FString UBCOnlineSubsystem::CompareWithLoaded(int32& OutDifferent)
 	return Mode && AsLoaded.IsValid() && AsLoaded->GameId == Mode->GetSave().GameId ? BCSave::Compare(*AsLoaded, Mode->Capture(), OutDifferent) : FString(TEXT("nothing was loaded"));
 }
 
+bool UBCOnlineSubsystem::LoadLastSave()
+{
+	ABCOnlineGameMode* Mode = GetMode();
+	if (!Mode || Mode->CountGuests() > 0)
+	{
+		// Nobody loads the world away from under the feet of others.
+		return false;
+	}
+	// First as it is now, without a word on the screen: only the picture of the town has a fault, and nothing that was done since the last minute may be lost. A replay is never written.
+	Mode->Capture();
+	Mode->SaveToDisk();
+	SavedCacheAt = -1000.0;
+	const FString Id = Mode->GetSave().GameId;
+	const bool bSaved = !Id.IsEmpty() && IFileManager::Get().FileExists(*GetSavePath(Id));
+	StartGame(bSaved ? Id : FString(), GetAccess());
+	// It says so when the world cannot be opened.
+	return Error.IsEmpty();
+}
+
 bool UBCOnlineSubsystem::SaveGame()
 {
 	ABCOnlineGameMode* Mode = GetMode();

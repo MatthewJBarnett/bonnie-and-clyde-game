@@ -1660,6 +1660,11 @@ float UBCCombatComponent::ReceiveDamage(const FBCDamageInfo& Info)
 		return 0.f;
 	}
 	const bool bPlayer = IsPlayerSide();
+	if (const IBCCharacterInterface* Held = bPlayer ? Cast<IBCCharacterInterface>(GetOwner()) : nullptr; Held && Held->IsHeldForGround())
+	{
+		// Behind the picture, until the town around them is there (BCWholeWorld.h): they can neither see it nor get away.
+		return 0.f;
+	}
 	const bool bBullet = Info.Kind == EBCDamageKind::Bullet || Info.Kind == EBCDamageKind::Pellet;
 	const bool bBlow = Info.Kind == EBCDamageKind::Blade || Info.Kind == EBCDamageKind::Blunt;
 	UBCCombatComponent* Attacker = Info.Instigator ? Info.Instigator->FindComponentByClass<UBCCombatComponent>() : nullptr;

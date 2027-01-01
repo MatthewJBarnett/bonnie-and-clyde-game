@@ -22,13 +22,15 @@ struct BCCORE_API FBCGoodGround
 };
 
 /**
- * The one rule about the ground, for people and cars: nobody is let go before the ground answers, and whoever falls all the same is put back.
+ * Measures the ground for people and cars, and puts back whoever falls all the same. Whether somebody may move at all is decided in BCWholeWorld.h.
  * docs/unreal/performance.md, section 22. The switch is bc.Ground.Wait. Needs the map data of BCWorldGen.
  */
 namespace BCGroundRescue
 {
 	/** The pieces of the map at this very place are there, on this computer. Always true on a map without pieces. */
 	BCCORE_API bool IsLoaded(const UWorld* World, const FVector& Location);
+	/** The same for everything that is loaded for somebody who stands there, as far as each grid of the map reaches. */
+	BCCORE_API bool IsLoadedAround(const UWorld* World, const FVector& Location);
 	/** Something solid between these heights over and under the place, of the kind that cars and people stand on. */
 	BCCORE_API bool IsSolid(const UWorld* World, const FVector& Location, double Above, double Below, const AActor* Without, FVector* OutFloor = nullptr);
 	/** The first place on the road ahead, at most 200 m, whose piece of road or bridge is not there yet. bOnlyHoles: the bare land under a missing road will do. */

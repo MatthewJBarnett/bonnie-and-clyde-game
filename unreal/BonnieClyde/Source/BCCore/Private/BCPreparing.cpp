@@ -24,7 +24,6 @@
 
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
-#include "Materials/MaterialInterface.h"
 #include "ShaderCompiler.h"
 #endif
 
@@ -83,71 +82,6 @@ FBCShowOnce& FBCPreparing::OnShow()
 {
 	static FBCShowOnce Event;
 	return Event;
-}
-
-bool FBCPreparing::IsPictureLost()
-{
-#if WITH_EDITOR
-	struct FWatched
-	{
-		const TCHAR* Path;
-		TWeakObjectPtr<UMaterialInterface> Material;
-		/** It was whole once. What never is whole, by the count of the engine, says nothing. */
-		bool bWhole = false;
-	};
-	static FWatched Watched[] = {
-		{ TEXT("/Game/Generated/Environment/M_Sky.M_Sky") },
-		{ TEXT("/Game/Generated/Surfaces/MI_Landscape.MI_Landscape") }
-	};
-	static bool bLost = false;
-	static bool bGaveUp = false;
-	static double Next = 0.0;
-	static double LostSince = 0.0;
-	static double MissedSince = 0.0;
-	static double WholeSince = 0.0;
-	static int32 Times = 0;
-	const double Now = FPlatformTime::Seconds();
-	if (GIsEditor || bGaveUp || Now < Next)
-	{
-		return bLost;
-	}
-	Next = Now + 0.1;
-	FString Which;
-	for (FWatched& One : Watched)
-	{
-		if (!One.Material.IsValid())
-		{
-			One.Material = FindObject<UMaterialInterface>(nullptr, One.Path);
-			One.bWhole = false;
-		}
-		if (const UMaterialInterface* Material = One.Material.Get())
-		{
-			const bool bWhole = Material->IsComplete();
-			Which += One.bWhole && !bWhole ? FString(TEXT(" ")) + Material->GetName() : FString();
-			One.bWhole |= bWhole;
-		}
-	}
-	const int32 Jobs = GShaderCompilingManager ? GShaderCompilingManager->GetNumRemainingJobs() : 0;
-	// A count that is off for a moment, or while nothing is being made, is no loss.
-	MissedSince = Which.IsEmpty() || (!bLost && Jobs == 0) ? 0.0 : MissedSince > 0.0 ? MissedSince : Now;
-	WholeSince = !Which.IsEmpty() ? 0.0 : WholeSince > 0.0 ? WholeSince : Now;
-	if (!bLost && MissedSince > 0.0 && Now - MissedSince > 0.25)
-	{
-		bLost = true;
-		LostSince = Now;
-		UE_LOG(LogBC, Warning, TEXT("Picture: lost the shaders of%s in the middle of the game, %d to make"), *Which, Jobs);
-	}
-	else if (bLost && ((Which.IsEmpty() && (Jobs == 0 || Now - WholeSince > 15.0)) || Now - LostSince > 120.0))
-	{
-		// Sky and ground are back, and the houses have had their time. Shaders that come in all the time keep nobody behind the curtain. After the third time it stays up.
-		bLost = false;
-		bGaveUp = !Which.IsEmpty() || ++Times >= 3;
-		UE_LOG(LogBC, Warning, TEXT("Picture: %s after %.0f s"), Which.IsEmpty() ? TEXT("whole again") : TEXT("still not whole, shown all the same,"), Now - LostSince);
-	}
-	return bLost;
-#else
-	return false;
-#endif
 }
 
 void FBCPreparing::ChooseRooms(const UWorld* World, const FVector& Middle)

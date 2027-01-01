@@ -459,6 +459,8 @@ public:
 	virtual bool IsInTitle() const { return false; }
 	/** The first page has not come yet, because the town is still being made ready behind the black: the camera belongs to that. */
 	virtual bool IsPreparing() const { return false; }
+	/** 0 to 1: how much of the picture is black or behind a photograph. */
+	virtual float GetDark() const { return 0.f; }
 	/** The page on top, or None. */
 	virtual EBCUIPage GetPage() const PURE_VIRTUAL(UBCUIServiceBase::GetPage, return EBCUIPage::None;);
 

@@ -840,6 +840,8 @@ void UBCInteractorComponent::Scan()
 		const bool bFrightens = BCInteractorLocal::IsFrightening(GetWorld(), Player, Person);
 		const bool bFirstSteps = BCTestMap::IsTownGame(GetWorld()) && BCInteractorLocal::IsBeforeFirstJob(GetWorld(), Player);
 
+		// Somebody stands there whom one looks at, and who has nothing to say now.
+		bool bSomebody = false;
 		const auto Consider = [&](const FBCInteractTarget& Target)
 		{
 			FBCPromptThing Thing;
@@ -870,7 +872,10 @@ void UBCInteractorComponent::Scan()
 				const bool bTalk = BCInteractorLocal::IsSmallTalk(Option);
 				// A street full of people: only whom one looks at. Before the first job nobody but the one who has it asks for anything.
 				const bool bNoTalk = bTalk && (bFrightens || Turned < (bFirstSteps ? 0.98 : 0.85));
-				if (Distance > Reach || bNoTalk || ((bRobs || bHunted) && BCInteractorLocal::IsAsideOfRobbery(Option)) || !Service->CanReach(Target, Person, static_cast<float>(Reach), 0.f))
+				bSomebody |= bNoTalk && bLooked && !bFrightens && Service->CanReach(Target, Person, SearchRadius, 0.f);
+				// A door is kicked in, and somebody robbed, only by whoever looks there. What lies behind one's back is never meant.
+				const bool bRough = Option.Action == TEXT("force_door") || (Option.Action == TEXT("person") && Option.bCrime && Option.Hold <= 0.f);
+				if (Distance > Reach || bNoTalk || (bRough && Turned < 0.85) || ((bRobs || bHunted) && BCInteractorLocal::IsAsideOfRobbery(Option)) || !Service->CanReach(Target, Person, static_cast<float>(Reach), 0.f))
 				{
 					continue;
 				}
@@ -913,6 +918,11 @@ void UBCInteractorComponent::Scan()
 			FBCInteractTarget Target;
 			Target.Fixture = Fixture;
 			Consider(Target);
+		}
+		if (bSomebody)
+		{
+			// The press would be meant for them, and not for the locked door behind them.
+			Lines.RemoveAll([](const FLine& Line) { return Line.Option.Action == TEXT("force_door"); });
 		}
 		Lines.StableSort([](const FLine& A, const FLine& B) { return A.Score < B.Score; });
 

@@ -800,7 +800,9 @@ void ABCOnlineGameMode::Restore(FBCCrewPlace& Place, double Time)
 	// Nobody is put from the cell back into the car of the police.
 	const IBCLawInterface* Law = IBCLawInterface::Get(GetWorld());
 	const bool bFree = !Law || Law->GetCustody(State) == EBCCustody::Free;
-	Place.SeatUntil = Place.Save.Plate.IsEmpty() || !bFree ? 0.0 : Time + 30.0;
+	// Nor whoever was not put back where they had been saved.
+	const bool bMoved = Place.Save.Body.Transform.IsValid() && FVector::Dist2D(Person->GetActorLocation(), Place.Save.Body.Transform.GetLocation()) > 2000.0;
+	Place.SeatUntil = Place.Save.Plate.IsEmpty() || !bFree || bMoved ? 0.0 : Time + 30.0;
 	Place.bFromFile = false;
 	Announce(this, TEXT("BC.Event.Online.Back"), Place);
 }

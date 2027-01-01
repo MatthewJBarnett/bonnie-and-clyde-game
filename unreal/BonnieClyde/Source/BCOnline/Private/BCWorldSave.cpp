@@ -6,6 +6,7 @@
 #include "BCDataSubsystem.h"
 #include "BCGameFramework.h"
 #include "BCLog.h"
+#include "BCTestMap.h"
 #include "Components/ActorComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
@@ -16,6 +17,8 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformFileManager.h"
 #include "Interfaces/BCBuildingInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
+#include "GameFramework/GameStateBase.h"
 #include "Interfaces/BCLawInterface.h"
 #include "Interfaces/BCLifeInterface.h"
 #include "Interfaces/BCMinigamesInterface.h"
@@ -634,6 +637,26 @@ void BCSave::CapturePlayer(const ABCPlayerState* Player, APawn* Pawn, FBCPlayerS
 	}
 }
 
+namespace
+{
+	/** In the small game nobody begins in a cell or in the yard around it: an older version could be saved there. */
+	bool IsBehindBars(const UWorld* World, const FVector& Place)
+	{
+		const UBCDataSubsystem* Data = BCTestMap::IsTownGame(World) ? UBCDataSubsystem::Get(World) : nullptr;
+		if (Data)
+		{
+			for (const TPair<FName, FBCLocation>& Pair : Data->GetLocations())
+			{
+				if ((Pair.Value.Type == TEXT("police") || Pair.Value.Type == TEXT("prison")) && FVector::Dist2D(Pair.Value.Position, Place) < 6000.0)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+}
+
 void BCSave::ApplyBody(APawn* Pawn, const FBCPlayerSave& Save, bool bPlace, bool bBags)
 {
 	if (!IsValid(Pawn) || !Save.bHasBody)
@@ -665,7 +688,17 @@ void BCSave::ApplyBody(APawn* Pawn, const FBCPlayerSave& Save, bool bPlace, bool
 		{
 			Record.Transform = Pawn->GetActorTransform();
 		}
+		const bool bBars = bPlace && Save.Body.Transform.IsValid() && IsBehindBars(Pawn->GetWorld(), Record.Transform.GetLocation());
+		if (bBars)
+		{
+			Record.Transform = Pawn->GetActorTransform();
+		}
 		Person->ReadRecord(Record);
+		const AGameStateBase* State = bBars ? Pawn->GetWorld()->GetGameState() : nullptr;
+		if (IBCPartyInterface* Party = State ? Cast<IBCPartyInterface>(State->FindComponentByInterface(UBCPartyInterface::StaticClass())) : nullptr)
+		{
+			Party->Respawn(Pawn, false);
+		}
 	}
 	if (bBags)
 	{

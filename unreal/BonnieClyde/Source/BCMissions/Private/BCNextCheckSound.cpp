@@ -1370,7 +1370,7 @@ void FBCNextCheck::SoundCrash()
 	{
 		Motor->SetProtected(true);
 		const FVector Door = Motor->GetDoorTransform(0).GetLocation();
-		Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+		this->Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
 		Motor->TryEnter(Me(), 0);
 		Next();
 	}

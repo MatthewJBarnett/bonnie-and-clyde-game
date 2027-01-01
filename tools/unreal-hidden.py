@@ -34,7 +34,7 @@ def main():
                 for name in sorted(spaces.get(space, set()) & known.get(found[1], set())):
                     if re.search(r'(?<![\w:.>])' + name + r'\b', found[2]):
                         bad += 1
-                        print('%s: %s::%s is hidden by a member of %s; write %s::%s' % (os.path.relpath(path, SOURCE), space, name, found[1], space, name))
+                        print('%s: %s::%s is hidden by a member of %s; write %s::%s, or this-> when the member is meant' % (os.path.relpath(path, SOURCE), space, name, found[1], space, name))
     print('%d hidden' % bad)
     return bool(bad)
 

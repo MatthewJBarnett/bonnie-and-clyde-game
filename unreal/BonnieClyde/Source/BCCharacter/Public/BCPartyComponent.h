@@ -53,6 +53,8 @@ private:
 	static FString MakeKey(const AController* Player);
 	int32 CountPlayers() const;
 	ABCPlayerController* FindOnlyPlayer() const;
+	/** The nearest place to this one where somebody can stand and walk away. The same one when nothing is known about the ground yet. */
+	FVector FindRoomNear(const FVector& Place, const ABCCharacter& Person) const;
 	void SetUpNewPlayer(ABCPlayerController* Player);
 	void UpdatePartner();
 	ABCCharacter* SpawnPartner(ABCCharacter* Leader, FName CastId);

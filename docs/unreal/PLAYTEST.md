@@ -200,3 +200,16 @@ MacBook with M5 Max, Unreal 5.9, installed with "Get the game". Word for word. A
 | M23 | "I don't want the town to ever be partially loaded with the buildings not there even while i can still walk around and then fall through the floor. I don't want the loading to be jank. I still saw bouncing cars last time I played" | **rule for every map: nobody moves in a world that is not whole, and loading is never seen**; one place in the code decides; check `whole` |
 
 M13: the owner has seen the three pictures of the new choice between actions and said "Yes, like this" (written, not compiled).
+
+## Before anybody gets into a cell again (M22)
+The small game has no cell: an arrest ends after a few seconds in the street before the little jail, a death before City Drug (`FBCLawCustody::SendHome`, `UBCPartyComponent::Respawn`; check: `check_next.sh nojail`). The large map still has cells and the prison farm. It is not opened to a player before each of these is true, and a check says so for every station on it:
+1. They stand on the floor of the cell, or sit on a bed of their own; never on a thing, and never in a wall.
+2. They can walk at least two metres from there. Nothing but the handcuffs takes the keys away.
+3. No gun and nothing to throw. The screen says once, in one sentence, that the police have them, and where they get them back.
+4. Nobody shoots into a cell or out of one, and nobody who is in a cell is arrested.
+5. It always ends by itself, and how long it takes stands on the screen.
+6. Let go means: in the street before the front door, with no fence and no closed gate between them and the town, without stars, and no officer does anything to them for 20 seconds. Never in the yard.
+7. Whoever dies in the cell, in the yard or in handcuffs is not in jail any more, does not count as escaped, and wakes up at the doctor's in the same town.
+8. Ground and walls are there before the screen gets light: in the cell, at the doctor's and in the street.
+9. The partner waits at the front door. Nobody is taken to a town where they have never been.
+10. All of this also after saving and loading at every one of these moments, and with a saved game of an older version.

@@ -1951,9 +1951,14 @@ void UBCLawSubsystem::OnRespawnedEvent(const FBCEvent& Event)
 {
 	// Above 0: after an arrest, and SendHome has done all this.
 	FBCOutlaw* Outlaw = Event.Amount <= 0.f && BCTestMap::IsTownGame(GetWorld()) ? OutlawOf(Event.Target) : nullptr;
-	if (!Outlaw || !Outlaw->bPlayer)
+	if (!Outlaw)
 	{
 		return;
+	}
+	// Died in handcuffs: those are off as well. The partner who comes along is as free as the player.
+	if (Outlaw->Custody != EBCCustody::Free)
+	{
+		Jail->Release(*Outlaw);
 	}
 	ClearOutlaw(*Outlaw, false, false);
 	WitnessDesk->Settle(Outlaw->Id);
@@ -2255,7 +2260,16 @@ bool UBCLawSubsystem::ImportSave(const FString& Json)
 			Outlaw.Evidence = nullptr;
 			Outlaw.EvidenceAt = Entry->TryGetNumberField(TEXT("sackX"), Number) && Entry->TryGetNumberField(TEXT("sackY"), SackY) ? FVector(Number, SackY, 0.0) : FVector::ZeroVector;
 			FString JailId;
-			if (Entry->TryGetStringField(TEXT("jail"), JailId))
+			const bool bJailed = Entry->TryGetStringField(TEXT("jail"), JailId);
+			if (Jail->IsShort())
+			{
+				// Also from an older version, which had cells here: free, without stars, in the street. And nobody is hunted right after loading.
+				Outlaw.bHomeDue = bJailed;
+				Outlaw.Custody = EBCCustody::Free;
+				Outlaw.Memory.Reset();
+				Outlaw.EvidenceAt = FVector::ZeroVector;
+			}
+			else if (bJailed)
 			{
 				Outlaw.JailId = FName(*JailId);
 				Outlaw.SentenceLeft = Entry->TryGetNumberField(TEXT("sentence"), Number) ? FMath::Min(static_cast<float>(Number), GetDefault<UBCLawSettings>()->MaxSentence) : 30.f;

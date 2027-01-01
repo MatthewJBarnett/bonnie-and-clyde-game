@@ -48,12 +48,17 @@ public:
 	/** The papers from the beginning, for somebody whose body or pockets are not here yet. */
 	void BookLater(FBCOutlaw& Outlaw, float Stars);
 
-private:
+	/** Out of the handcuffs, without moving them. */
 	void Release(FBCOutlaw& Outlaw);
+	/** The small game: no cell, no sentence. */
+	bool IsShort() const;
+
+private:
 	void SendToJail(FBCOutlaw& Outlaw, bool bShot = false);
 	/** Grapevine has no cell to sit in: a fine, no stars, and back in the street. */
 	void SendHome(FBCOutlaw& Outlaw);
-	bool IsShort() const;
+	/** All guns. False when they had none, or when a job that is going on keeps the account of them. */
+	bool TakeGuns(const FBCOutlaw& Outlaw) const;
 	/** Nobody sits longer than this. */
 	float LongestSentence() const;
 	void PutInCell(FBCOutlaw& Outlaw);

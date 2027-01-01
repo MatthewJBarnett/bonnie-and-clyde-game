@@ -7,11 +7,13 @@
 #include "BCDataSubsystem.h"
 #include "BCEventSubsystem.h"
 #include "BCGameFramework.h"
+#include "BCGroundRescue.h"
 #include "BCLog.h"
 #include "BCPartnerController.h"
 #include "BCPlayerController.h"
 #include "BCSight.h"
 #include "BCTestMap.h"
+#include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -508,6 +510,50 @@ void UBCPartyComponent::ExtendHold(const FString& Key, float Seconds)
 
 // ---------------------------------------------------------------- death
 
+FVector UBCPartyComponent::FindRoomNear(const FVector& Place, const ABCCharacter& Person) const
+{
+	const UWorld* World = GetWorld();
+	if (!BCGroundRescue::IsLoaded(World, Place))
+	{
+		// Held there until the ground has come.
+		return Place;
+	}
+	const UCapsuleComponent& Capsule = *Person.GetCapsuleComponent();
+	const double Half = Capsule.GetScaledCapsuleHalfHeight();
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule.GetScaledCapsuleRadius(), Half - 4.0);
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(BCRespawnRoom), false, &Person);
+	const UBCInteractionServiceBase* Things = UBCInteractionServiceBase::Get(this);
+	const bool bOutside = Things && !Things->FindPlaceAt(Place, 0.f);
+	for (int32 Try = 0; Try < 33; ++Try)
+	{
+		const int32 Ring = (Try + 7) / 8;
+		const FVector Beside = Place + FRotator(0.0, 45.0 * Try, 0.0).Vector() * (150.0 * Ring);
+		FVector Floor;
+		if (!BCGroundRescue::IsSolid(World, Beside, 60.0, 250.0, &Person, &Floor))
+		{
+			continue;
+		}
+		const FVector Stand = Floor + FVector(0.0, 0.0, Half + 4.0);
+		if ((bOutside && Things->FindPlaceAt(Stand, 0.f)) || World->OverlapBlockingTestByChannel(Stand, FQuat::Identity, ECC_Pawn, Shape, Params))
+		{
+			continue;
+		}
+		int32 Ways = 0;
+		for (int32 Way = 0; Way < 8; ++Way)
+		{
+			// A step up is no wall.
+			FHitResult Hit;
+			const FVector Chest = Stand + FVector(0.0, 0.0, 30.0);
+			Ways += World->SweepSingleByChannel(Hit, Chest, Chest + FRotator(0.0, 45.0 * Way, 0.0).Vector() * 200.0, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(30.f), Params) ? 0 : 1;
+		}
+		if (Ways >= 3)
+		{
+			return Stand;
+		}
+	}
+	return Place;
+}
+
 void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 {
 	ABCCharacter* Person = Cast<ABCCharacter>(Pawn);
@@ -525,7 +571,16 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 		// The partner limps back to the player rather than waiting in another town.
 		if (const ABCPlayerController* Only = FindOnlyPlayer())
 		{
-			Place = Only->GetHomeCharacter()->GetActorLocation() - Only->GetHomeCharacter()->GetActorForwardVector() * 900.0;
+			const ABCCharacter* Leader = Only->GetHomeCharacter();
+			Place = Leader->GetActorLocation() - Leader->GetActorForwardVector() * 900.0;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(BCPartnerBehind), false, Leader);
+			Params.AddIgnoredActor(Person);
+			FHitResult Hit;
+			if (BCTestMap::IsTownGame(GetWorld()) && GetWorld()->LineTraceSingleByChannel(Hit, Leader->GetActorLocation(), Place, ECC_Visibility, Params))
+			{
+				// The player has just woken up before a house: not inside it, but beside them.
+				Place = Leader->GetActorLocation() + Leader->GetActorRightVector() * 160.0;
+			}
 		}
 	}
 	else if (Data)
@@ -585,10 +640,16 @@ void UBCPartyComponent::Respawn(APawn* Pawn, bool bCustody)
 	}
 
 	Person->RestoreForRespawn();
-	Person->TeleportCharacter(Place, Facing);
+	Person->TeleportCharacter(FindRoomNear(Place, *Person), Facing);
 	if (UBCEventSubsystem* Events = UBCEventSubsystem::Get(this))
 	{
 		Events->Broadcast(BCCharacterTags::Respawned, nullptr, Person, Place, LocationId, bCustody ? 1.f : 0.f);
+	}
+	const ABCPlayerController* Only = Person != Partner && Partner && BCTestMap::IsTownGame(GetWorld()) ? FindOnlyPlayer() : nullptr;
+	if (Only && Only->GetHomeCharacter() == Person)
+	{
+		// Whoever goes through this is not alone afterwards.
+		Respawn(Partner, false);
 	}
 }
 

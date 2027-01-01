@@ -1577,7 +1577,7 @@ namespace
 	bool ShortenForTown(FString& Words, FName Key)
 	{
 		static const TPair<const TCHAR*, const TCHAR*> Kept[] = {
-			TPair<const TCHAR*, const TCHAR*>(TEXT("A friend can still free you"), TEXT("A friend can free you")), TPair<const TCHAR*, const TCHAR*>(TEXT("enough money"), TEXT("Not enough money")), TPair<const TCHAR*, const TCHAR*>(TEXT("Silent alarm"), TEXT("Silent alarm!")),
+			TPair<const TCHAR*, const TCHAR*>(TEXT("A friend can still free you"), TEXT("A friend can free you")), TPair<const TCHAR*, const TCHAR*>(TEXT("enough money"), TEXT("Not enough money")), TPair<const TCHAR*, const TCHAR*>(TEXT("took your weapons"), TEXT("The police took your weapons")), TPair<const TCHAR*, const TCHAR*>(TEXT("Silent alarm"), TEXT("Silent alarm!")),
 			TPair<const TCHAR*, const TCHAR*>(TEXT("Your things are at the police station"), TEXT("The police have your things")), TPair<const TCHAR*, const TCHAR*>(TEXT("saved on your desktop"), TEXT("Saved on your desktop")), TPair<const TCHAR*, const TCHAR*>(TEXT("saved in the game's folder"), TEXT("Saved in the game's folder")),
 			TPair<const TCHAR*, const TCHAR*>(TEXT("couldn't be written"), TEXT("Not saved")), TPair<const TCHAR*, const TCHAR*>(TEXT("Waiting for your friend"), TEXT("Waiting for your friend")) };
 		if (Words.StartsWith(TEXT("Wanted: ")) || Words.StartsWith(TEXT("A question is waiting")) || Key.GetPlainNameString() == TEXT("shout"))

@@ -250,6 +250,8 @@ struct FBCOutlaw
 	/** When an officer last let them off with a word. */
 	double WarnedAt = -1.0e9;
 
+	/** The small game: a saved game says that they were in handcuffs or in a cell. As soon as they have a body they are let go, before the little jail. */
+	bool bHomeDue = false;
 	FName JailId;
 	/** Where the cell is and which door shuts it. */
 	FVector CellPlace = FVector::ZeroVector;

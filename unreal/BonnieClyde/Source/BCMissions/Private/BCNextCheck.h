@@ -77,6 +77,9 @@ private:
 	EResult Shop();
 	/** 24 places around bodies, guns, sacks, cars, people, a door and a counter: what is near can be done, and nothing jumps. BCNextCheckReach.cpp */
 	EResult Reaching();
+	/** The small game has no cell: a saved game from one, arrested, dead, arrested again, dead in handcuffs. Each time free, in Grapevine, without stars, and walking. BCNextCheckJail.cpp */
+	EResult NoJail();
+	int32 JailCase = 0;
 	void MakeReach();
 	/** The gun points at the clerk of the store, and nothing else is pressed: money is in the bag. */
 	EResult Rob();

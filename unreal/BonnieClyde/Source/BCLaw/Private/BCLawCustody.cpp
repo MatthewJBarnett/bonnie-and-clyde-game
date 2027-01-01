@@ -22,6 +22,7 @@
 #include "Interfaces/BCCharacterInterface.h"
 #include "Interfaces/BCCombatInterface.h"
 #include "Interfaces/BCInteractionInterface.h"
+#include "Interfaces/BCMissionsInterface.h"
 
 namespace BCLawJail
 {
@@ -82,8 +83,28 @@ bool FBCLawCustody::IsShort() const
 	return BCTestMap::IsTownGame(Law.GetWorld());
 }
 
+bool FBCLawCustody::TakeGuns(const FBCOutlaw& Outlaw) const
+{
+	IBCCombatantInterface* Combatant = IBCCombatantInterface::Get(Outlaw.Pawn.Get());
+	const IBCMissionsInterface* Missions = IBCMissionsInterface::Get(Law.GetWorld());
+	FBCMissionView View;
+	if (!Combatant || !Outlaw.bPlayer || (Missions && Missions->GetMissionView(Outlaw.PlayerState.Get(), View)))
+	{
+		return false;
+	}
+	bool bTaken = false;
+	TArray<FBCLoadoutEntry> Loadout;
+	Combatant->GetLoadout(Loadout);
+	for (const FBCLoadoutEntry& Gun : Loadout)
+	{
+		bTaken |= !Gun.Weapon.IsNone() && Gun.Weapon != TEXT("fists") && Combatant->TakeWeapon(Gun.Weapon);
+	}
+	return bTaken;
+}
+
 void FBCLawCustody::SendHome(FBCOutlaw& Outlaw)
 {
+	Outlaw.bHomeDue = false;
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	APawn* Pawn = Outlaw.Pawn.Get();
 	++Outlaw.Arrests;
@@ -100,7 +121,7 @@ void FBCLawCustody::SendHome(FBCOutlaw& Outlaw)
 	{
 		Combatant->EndSurrender();
 	}
-	if (UBCInteractionServiceBase* Houses = UBCInteractionServiceBase::Get(Law.GetWorld()))
+	if (UBCInteractionServiceBase* Houses = Pawn ? UBCInteractionServiceBase::Get(Law.GetWorld()) : nullptr)
 	{
 		// The sack stays where they were taken, for a friend or for a way back.
 		Houses->DropEverything(Pawn);
@@ -108,6 +129,10 @@ void FBCLawCustody::SendHome(FBCOutlaw& Outlaw)
 	Release(Outlaw);
 	Outlaw.SafeUntil = Law.Now() + 20.0;
 	Outlaw.SettledUntilDay = Law.Day() + 1.0;
+	if (TakeGuns(Outlaw))
+	{
+		Law.Say(FString(), TEXT("The police took your weapons"), Outlaw.Id);
+	}
 	// 20 dollars at one star, 60 at five. Whoever has less pays what they have.
 	const ABCPlayerState* Player = Cast<ABCPlayerState>(Outlaw.PlayerState.Get());
 	const int64 Price = Player ? FMath::Clamp<int64>(static_cast<int64>(Player->Money), 0, (10 + 10 * FMath::Clamp(FMath::FloorToInt32(Stars), 1, 5)) * 100) : 0;
@@ -117,9 +142,10 @@ void FBCLawCustody::SendHome(FBCOutlaw& Outlaw)
 	}
 	const AGameStateBase* State = Law.GetWorld()->GetGameState();
 	IBCPartyInterface* Party = State ? Cast<IBCPartyInterface>(State->FindComponentByInterface(UBCPartyInterface::StaticClass())) : nullptr;
-	if (Party && Pawn && Outlaw.bPlayer)
+	if (Party && Pawn && (Outlaw.bPlayer || Party->GetPartner() == Pawn))
 	{
-		Party->Respawn(Pawn, true);
+		// The partner comes back to the player.
+		Party->Respawn(Pawn, Outlaw.bPlayer);
 	}
 }
 
@@ -481,6 +507,12 @@ float FBCLawCustody::LongestSentence() const
 
 void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw, bool bShot)
 {
+	if (IsShort())
+	{
+		// Whatever the way here was: the small game has no cell.
+		SendHome(Outlaw);
+		return;
+	}
 	const float Stars = FMath::Max(Outlaw.Peak, Outlaw.Shown);
 	Judge(Outlaw, Outlaw.JailId, Outlaw.SentenceLeft, Outlaw.Fine);
 	++Outlaw.Arrests;
@@ -510,7 +542,7 @@ void FBCLawCustody::SendToJail(FBCOutlaw& Outlaw, bool bShot)
 
 void FBCLawCustody::PutInCell(FBCOutlaw& Outlaw)
 {
-	if (!Outlaw.Pawn.IsValid())
+	if (!Outlaw.Pawn.IsValid() || IsShort())
 	{
 		return;
 	}
@@ -939,6 +971,11 @@ void FBCLawCustody::Tick(float DeltaTime)
 					break;
 				}
 			}
+		}
+		if (Outlaw->bHomeDue && Outlaw->Pawn.IsValid() && !Outlaw->IsAway())
+		{
+			SendHome(*Outlaw);
+			continue;
 		}
 		switch (Outlaw->Custody)
 		{

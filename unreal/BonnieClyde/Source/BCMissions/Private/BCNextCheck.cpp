@@ -186,7 +186,7 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 200.0;
 	}
-	if (Step == TEXT("cell") || Step == TEXT("hud") || Step == TEXT("street") || Step == TEXT("reach"))
+	if (Step == TEXT("cell") || Step == TEXT("hud") || Step == TEXT("street") || Step == TEXT("reach") || Step == TEXT("nojail"))
 	{
 		return 220.0;
 	}
@@ -244,6 +244,7 @@ bool FBCNextCheck::Tick()
 		Part = 0;
 		Count = 0;
 		TalkFaults.Reset();
+		JailCase = 0;
 		TalkTimes = 0;
 		Asked.Reset();
 		Clerk = nullptr;
@@ -459,6 +460,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("reach"))
 	{
 		return Reaching();
+	}
+	if (Step == TEXT("nojail"))
+	{
+		return NoJail();
 	}
 	if (Step == TEXT("sound"))
 	{

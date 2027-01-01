@@ -1015,10 +1015,7 @@ void UBCVehicleVisualsComponent::ConditionChanged()
 			// For the heads of the people in the street: Vehicle.Horn is raised on the server alone, so a guest's town did not hear it.
 			Sound(TEXT("BC.Event.VehicleFX.Horn"), Vehicle->GetSpec().Id, Vehicle->GetActorLocation(), 1.f);
 		}
-		if (Shown.Health + 6 < Old.Health)
-		{
-			Sound(TEXT("BC.Event.VehicleFX.Impact"), TEXT("metal"), Vehicle->GetActorLocation(), FMath::Clamp((Old.Health - Shown.Health) / 60.f, 0.1f, 1.f));
-		}
+		// A crash is heard by the change of speed (FBCAudioCars::UpdateBlow), not by what it cost.
 	}
 	if (Shown.Dirt != Old.Dirt || Shown.Burn != Old.Burn || Shown.Health != Old.Health)
 	{

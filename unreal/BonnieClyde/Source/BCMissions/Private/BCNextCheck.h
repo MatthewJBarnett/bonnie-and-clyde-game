@@ -113,6 +113,7 @@ private:
 	void SoundStreet();
 	void SoundCafe();
 	void SoundAfter();
+	void SoundCrash();
 	void Judge(const BCSoundCheck::FTake& Take);
 	/** One more line in sound.txt. */
 	void Hear(const FString& Line, bool bGood);
@@ -270,6 +271,12 @@ private:
 	/** The kind of voice of the passer-by who calls out before and after a ride. */
 	FName SoundVoice;
 	TArray<TWeakObjectPtr<APawn>> SoundCars;
+	/** When the car met the wall at each speed, what was heard then, and the wall. */
+	double CrashMark[4] = { -1.0, -1.0, -1.0, -1.0 };
+	int32 CrashHeard[4] = { 0, 0, 0, 0 };
+	float CrashTold[4] = { 0.f, 0.f, 0.f, 0.f };
+	int32 CrashesBefore = 0;
+	TWeakObjectPtr<AActor> CrashWall;
 	FString SoundFile;
 	FString SoundFaults;
 	/** Step heard: which event, and the world time at which it happened. */

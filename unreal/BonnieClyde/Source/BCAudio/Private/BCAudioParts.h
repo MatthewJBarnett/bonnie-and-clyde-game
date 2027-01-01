@@ -42,7 +42,7 @@ private:
 		TWeakObjectPtr<APawn> Pawn;
 		FEngine Engine;
 		FQuick Starter, Horn;
-		FBCLoopVoice Roll, Wet, Skid, Siren, Wind, Rattle, Hiss, Fire;
+		FBCLoopVoice Roll, Wet, Skid, Siren, Wind, Rattle, Hiss, Fire, Scrape;
 		float Rpm = 0.f;
 		float Load = 0.f;
 		/** Seconds since it is listened to. */
@@ -54,6 +54,16 @@ private:
 		FVector Velocity = FVector::ZeroVector;
 		float Since = 0.f;
 		float QuietFor = 0.f;
+		/** A blow that is being measured: how long already, negative when there is none, the hardest so far, and what it was before. */
+		float Held = -1.f;
+		float Blow = 0.f;
+		float LastBlow = 0.f;
+		FVector Before = FVector::ZeroVector;
+		FVector HeldAt = FVector::ZeroVector;
+		FVector Place = FVector::ZeroVector;
+		float ScrapeIn = 0.f;
+		bool bScrapes = false;
+		bool bWreck = false;
 		/** The last one that was in, never neutral. */
 		int32 Gear = 0;
 		bool bOn = false;
@@ -84,6 +94,9 @@ private:
 		FBCLoopVoice Hiss;
 	};
 	void UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, float DeltaTime);
+	/** Every crash is heard from here and nowhere else: by the change of speed, on every machine, whatever it did to the car. */
+	void UpdateBlow(UBCAudioSubsystem& Audio, FCar& Car, const APawn& Pawn, bool bWrecked, bool bMine, float DeltaTime);
+	void Crash(UBCAudioSubsystem& Audio, const APawn& Pawn, const FVector& Change, float Blow, bool bMine);
 	void UpdateTrain(UBCAudioSubsystem& Audio, FTrain& Train, float DeltaTime);
 	static void StopCar(FCar& Car);
 	void UpdateTraffic(UBCAudioSubsystem& Audio, float DeltaTime);
@@ -96,6 +109,9 @@ private:
 	/** Real cars whose engine can be heard, and sirens so far in this frame. */
 	int32 Running = 0;
 	int32 Sirens = 0;
+	/** Two cars that meet are one crash. */
+	double CrashTime = -10.0;
+	FVector CrashPlace = FVector::ZeroVector;
 };
 
 /** Beds for place, hour and weather; the sounds of places; stray events far off; church bells. */

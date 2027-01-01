@@ -109,6 +109,8 @@ public:
 	/** 0 to 1: how loud the recording is that this person speaks right now. Negative when none is playing: the mouth then goes by the letters. Cheap, and the same on every machine. */
 	/** What was heard of the street since that world time, the last hundred at most. */
 	virtual void GetHeard(double Since, TArray<FBCHeardVoice>& Out) const {}
+	/** How many crashes of the car this player sits in have been heard, and of the last one how hard it was, m/s, and how loud. */
+	virtual int32 GetCrashes(float& OutBlow, float& OutLoud) const { return 0; }
 	virtual float GetVoiceLevel(const AActor* Speaker) const PURE_VIRTUAL(UBCAudioServiceBase::GetVoiceLevel, return -1.f;);
 
 	/**

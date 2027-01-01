@@ -3,7 +3,7 @@
 #   Scripts/check_next.sh                 everything
 #   Scripts/check_next.sh short           is the short game fit to be given away? The bank and fifteen more, in 20 minutes at most. Table and pictures: Saved/CheckNext/morning
 #   Scripts/check_next.sh walk shoot      only these: start title newgame intro fear job2 ready walk talk shoot drive runover fences moves shop rob mug jack arrest cell shot hud street reach save load again leave twice die keys job caught scenes bank two sound heard
-#   Scripts/check_next.sh sound           only what one hears: six short recordings, sound_*.wav, measured in dB. The computer must not be silent for it: the game plays aloud
+#   Scripts/check_next.sh sound           only what one hears: eight short recordings, sound_*.wav, measured in dB. The computer must not be silent for it: the game plays aloud
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
 # Before: compile (Scripts/build_mac.sh) and build L_Grapevine (Scripts/build.sh assets). Hands off while it runs: windows open and close by themselves.
@@ -66,7 +66,7 @@ first_error() { # the first line of a log that says what went wrong
 	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
 }
 limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
-	case "$1" in start) echo 420 ;; sound) echo 660 ;; scenes) echo 720 ;; heard) echo 440 ;; intro) echo 440 ;; runover) echo 390 ;; job2) echo 540 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street|reach) echo 260 ;; *) echo 330 ;; esac
+	case "$1" in start) echo 420 ;; sound) echo 730 ;; scenes) echo 720 ;; heard) echo 440 ;; intro) echo 440 ;; runover) echo 390 ;; job2) echo 540 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street|reach) echo 260 ;; *) echo 330 ;; esac
 }
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 

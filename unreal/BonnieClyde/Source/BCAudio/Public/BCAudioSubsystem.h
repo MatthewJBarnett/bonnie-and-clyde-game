@@ -18,6 +18,7 @@ class FBCAudioRadio;
 class FBCAudioChat;
 class USoundBase;
 struct FBCVoiceLine;
+struct FHitResult;
 struct FStreamableHandle;
 
 /** Where the ears are. */
@@ -98,6 +99,7 @@ public:
 	virtual void PrepareStory(FName Mission, const TArray<FString>& Lines, const TArray<FName>& Party) override;
 	virtual float GetVoiceLevel(const AActor* Speaker) const override;
 	virtual void GetHeard(double Since, TArray<FBCHeardVoice>& Out) const override;
+	virtual int32 GetCrashes(float& OutBlow, float& OutLoud) const override;
 	/** A laugh or a call of somebody who really walks there. */
 	void HearNeighbour();
 	virtual void SetMusic(FName Mood) override;
@@ -133,6 +135,10 @@ public:
 	/** Pushes the rest down for a moment. */
 	void Duck(float Amount, float Seconds, bool bMusicToo = true);
 	void Concuss(float Strength);
+	/** brick, wood, metal, glass: what such a hit has met. */
+	static FName GetMatter(const FHitResult& Hit);
+	/** For GetCrashes. */
+	void NoteCrash(float Blow, float Loud);
 	/** 0 to 1 */
 	float GetSetting(const TCHAR* Key, float Default) const;
 	static float GetReach(FName Shape);
@@ -316,6 +322,9 @@ private:
 	float DuckMusic = 0.f;
 	float DuckFall = 1.f;
 	float Concussion = 0.f;
+	int32 Crashes = 0;
+	float CrashBlow = 0.f;
+	float CrashLoud = 0.f;
 	/** 0 hears everything to 1 hears nothing, gliding after IBCHearingInterface. */
 	float Deafness = 0.f;
 	float RingIn = 0.f;

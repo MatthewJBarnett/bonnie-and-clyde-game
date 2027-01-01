@@ -39,6 +39,8 @@ Occlusion is the engine's own (a trace on Visibility). Reverb follows the buildi
 
 **Cars**: `MS_Engine` blends eight loops in one voice, controlled by `GainOn0..3 GainOff0..3 Pitch0..3` (semitones). If the MetaSound cannot be built, the game plays the loops as separate voices, up to four audible per car, and nothing else changes.
 
+**Crashes** (`FBCAudioCars::UpdateBlow`, `Crash`): heard by the change of speed of every car near, on every machine, never by the damage. Less than about 1 m/s beyond what brakes do is no blow; a landing, being put somewhere and the first second do not count. One line of loudness through `crash_light`, `crash_medium`, `crash_heavy` (half at 10 km/h against a wall, full at 40, one and a half at 70), with the matter it met, debris from 6 m/s, and for one's own car a jolt of the picture. Two cars that meet are one crash. A wall along the side is `scrape_metal`. Somebody hit by a car: `ABCNPCCharacter::OnRep_Knock`. Check: `check_next.sh sound`, part 8.
+
 ## Recorded story
 Written 31 December 2026, not compiled, not heard in the game.
 

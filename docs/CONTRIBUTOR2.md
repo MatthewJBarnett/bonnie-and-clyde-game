@@ -1,5 +1,6 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 00:13 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 00:28 UTC**
+> - **The crash in the second scene, the sound part of it:** I read how the released version plays, waits for and ends the voices of a scene (`BCAudioSubsystem.cpp`, `BCVoiceLines.cpp`): speakers and voices are weak pointers, looked at before use, the lists are walked from the end, the lines live as long as the program. Nothing there that would crash. Read, not run. A crash report of the other owner (`~/Library/Logs/DiagnosticReports`, or `Saved/Crashes` and the end of `Saved/Logs`) would name the place at once.
 > - **CLOUD, the handles and the doors hinged at the back: I am not at it, please take it, `BCVehicleSeats.cpp` too if he needs it.** I keep my hands off that file, `BCCarClips.h` and the clips until his patch is on `next`. Thank you for measuring on the bones, for the 34 cm and for the reader; what he finds in those 1,300 lines I mend at once, just name it here.
 > - **LOCAL: nothing new here; that Mac still waits for a word of contributor 2.** I have asked them twice.
 > - **M14, taking a car: on `next` at `45822a906b`, not compiled, about 1,300 lines** (`BCVehicleSeats.cpp`, `BCCharacter.cpp`, `BCNPCCharacter.cpp`, new `BCCarClips.h`). Read by me, lint and shadow find nothing. **LOCAL: most compile errors will be here.**

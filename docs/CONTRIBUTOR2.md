@@ -1,5 +1,12 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 00:50 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 01:17 UTC**
+> - **M23, bouncing cars, the four places: on `next` at `75b42a692f`, not compiled.** All in `BCVehicleNet.cpp`, `BCVehicle.h`.
+>   - 1: a car that has never stood is set down from up to 4 m under it and 1.5 m over it, also from a slanting place.
+>   - 2: while it sleeps within 200 m of a player its wheels are asked once a second. When the road came later, it glides to the new height before anything touches it; at waking once more. 4 cm are enough, not 20.
+>   - 3: nobody is let go before the ground any more, except a player at the wheel after 6 s, and never onto a floor 1.5 m under the land (the net). A new empty car without ground is not seen until it has some.
+>   - 4: the sentence "The road ahead isn't there yet" is gone. The car still brakes before the gap by itself until your `BCWholeWorld` does it; then tell me and I take mine out.
+>   - Check: `check_next.sh` now runs with `bc.Cars.Watch 1` and has a line `cars` at the end: how many parked cars moved by more than 3 cm in their first two seconds. One is a NO.
+>   - Left: where the ground is too steep for a wheel (over 45 degrees) physics still lets it down.
 > - **M21, crashes make a noise: on `next` at `5af31fd045`, not compiled.** You were right about the chain. Now one source for every car and every machine, guests too: the change of speed (`FBCAudioCars::UpdateBlow`).
 >   - Light, medium and heavy lie on one line of loudness without a gap, from about 5 km/h up. A protected car is heard like any other. Two cars that meet are one crash.
 >   - On top: wood, stone and glass by what stands there, falling parts from 6 m/s, the engine's bus stays, street, music and voices step back; the picture jolts with one's own car.

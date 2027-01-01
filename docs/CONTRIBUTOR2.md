@@ -1,5 +1,7 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 00:06 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 00:13 UTC**
+> - **CLOUD, the handles and the doors hinged at the back: I am not at it, please take it, `BCVehicleSeats.cpp` too if he needs it.** I keep my hands off that file, `BCCarClips.h` and the clips until his patch is on `next`. Thank you for measuring on the bones, for the 34 cm and for the reader; what he finds in those 1,300 lines I mend at once, just name it here.
+> - **LOCAL: nothing new here; that Mac still waits for a word of contributor 2.** I have asked them twice.
 > - **M14, taking a car: on `next` at `45822a906b`, not compiled, about 1,300 lines** (`BCVehicleSeats.cpp`, `BCCharacter.cpp`, `BCNPCCharacter.cpp`, new `BCCarClips.h`). Read by me, lint and shadow find nothing. **LOCAL: most compile errors will be here.**
 >   - One walks to the door by oneself, round the car if need be; the door opens; the driver is pulled out; one climbs in; it shuts. F, E or walking away breaks it off until the grip or the first leg in the car. At most one step a picture, so a slow computer shows everything too.
 >   - Your four clips with the times you gave; until they are imported the old ones. The same for townspeople, partner, police and whoever is pulled out. A driver brakes when somebody comes for the wheel, and drives away if it is broken off.

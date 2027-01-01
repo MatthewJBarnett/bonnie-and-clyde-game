@@ -489,6 +489,12 @@ void FBCAudioCars::Update(UBCAudioSubsystem& Audio, float DeltaTime)
 		}
 	}
 	Sirens = 0;
+	// One's own first: when it runs into another one, its crash is the one that is told.
+	const int32 Own = Cars.IndexOfByPredicate([&Audio](const FCar& Car) { return Car.Pawn.IsValid() && Car.Pawn.Get() == Audio.GetVehicle(); });
+	if (Own > 0)
+	{
+		Cars.Swap(0, Own);
+	}
 	for (int32 At = 0; At < Cars.Num(); ++At)
 	{
 		UpdateCar(Audio, Cars[At], At < Settings.FullCars || Cars[At].Pawn.Get() == Audio.GetVehicle(), DeltaTime);
@@ -753,13 +759,16 @@ void FBCAudioCars::UpdateBlow(UBCAudioSubsystem& Audio, FCar& Car, const APawn& 
 	// A twentieth of a second longer: a crash can last for two or three pictures, and it is one sound with the strength of all of them.
 	Car.Held += DeltaTime;
 	Car.Blow = FMath::Max(Car.Blow, static_cast<float>(FVector::Dist2D(Velocity, Car.Before)) * 0.01f - Brakes * Car.Since);
-	if (Car.Held < 0.045f)
+	// The other one beside one's own can be pushed a moment before the two touch: it waits for what one's own has to say.
+	const AActor* Mine = Audio.GetVehicle();
+	const bool bBeside = !bMine && Mine && FVector::DistSquared(Mine->GetActorLocation(), Place) < FMath::Square(900.0);
+	if (Car.Held < (bBeside ? 0.16f : 0.045f))
 	{
 		return;
 	}
 	// It really goes as it says? A car that changes hands between two machines says zero for a moment and rolls on.
 	const double Gone = FVector::Dist2D(Place, Car.HeldAt) / FMath::Max(Car.Held, 0.001f);
-	const bool bTrue = FMath::Abs(Gone - Velocity.Size2D()) * 0.01 < 1.0 + 0.5 * Car.Blow;
+	const bool bTrue = FMath::Abs(Gone - Velocity.Size2D()) * 0.01 < 1.5 + 0.5 * Car.Blow;
 	const FVector Change = Velocity - Car.Before;
 	const float Blow = Car.Blow;
 	Begin();

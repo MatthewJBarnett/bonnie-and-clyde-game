@@ -330,7 +330,12 @@ private:
 	bool bPlaced = false;
 	/** Made before its ground: not seen until that is there. */
 	bool bWaitsUnseen = false;
-	float RestCheck = 0.f;
+	void SetUnseen(bool bUnseen);
+	/** Two wheels or more are inside the ground. */
+	bool HasWheelsInGround() const;
+	/** Somebody stands on it. */
+	bool IsStoodOn() const;
+	double RestCheckAt = 0.0;
 	/** Nobody has moved it since it was put on its wheels or came to rest. */
 	bool HasStood() const { return FVector::DistSquared(StoodAt, GetActorLocation()) < 25.0; }
 	FVector StoodAt = FVector(UE_BIG_NUMBER);

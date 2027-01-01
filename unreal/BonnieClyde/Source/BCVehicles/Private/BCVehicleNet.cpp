@@ -151,11 +151,39 @@ void ABCVehicle::RaiseOntoGround()
 	// The road can come later than the car and lie a few centimetres over the land on which it was put. Let go inside the road it would jump.
 	// Whatever came to rest by itself may lean on something: that one is only lifted, never let down.
 	const double Off = Place.Z - GetActorLocation().Z;
-	if (Off > 4.0 || (bPlaced && Off < -4.0))
+	if (bPlaced ? FMath::Abs(Off) > 4.0 : Off > 4.0 && HasWheelsInGround())
 	{
 		UE_LOG(LogBCVehicles, Log, TEXT("The ground under %s has changed since it was put there: %.0f cm."), *Look.Model.ToString(), Off);
 		StandOnWheels();
 	}
+}
+
+bool ABCVehicle::HasWheelsInGround() const
+{
+	// On its belly over a hump the wheels hang in the air, and it stays as it lies. Inside a road that came later two of them at least are under it.
+	const FBCVehicleSpec& Spec = GetSpec();
+	int32 Under = 0;
+	for (int32 i = 0; i < FMath::Min(Spec.NumWheels(), 4); ++i)
+	{
+		const float Radius = Spec.Radius(i) * (((Condition.Flat >> i) & 1) != 0 ? 0.82f : 1.f);
+		const FVector Sole = GetActorTransform().TransformPosition(FVector(Spec.Wheels[i])) - FVector(0.0, 0.0, Radius);
+		FVector Ground;
+		Under += FindWheelFloor(GetWorld(), Sole, 70.0, 0.0, this, Ground) && Ground.Z > Sole.Z + 4.0 ? 1 : 0;
+	}
+	return Under >= 2;
+}
+
+bool ABCVehicle::IsStoodOn() const
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCVehicleStoodOn), false, this);
+	TArray<AActor*> Aboard;
+	GetAttachedActors(Aboard, true, true);
+	Query.AddIgnoredActors(Aboard);
+	const FVector Half = Spec.Chassis.GetExtent();
+	const FVector Middle(Spec.Chassis.GetCenter().X, Spec.Chassis.GetCenter().Y, Spec.Cabin.Max.Z * 0.5 + 50.0);
+	return GetWorld()->OverlapAnyTestByObjectType(GetActorTransform().TransformPosition(Middle), GetActorQuat(), FCollisionObjectQueryParams(ECC_Pawn),
+		FCollisionShape::MakeBox(FVector(Half.X, Half.Y, Spec.Cabin.Max.Z * 0.5 + 50.0)), Query);
 }
 
 bool ABCVehicle::FindRest(FVector& OutPlace, FQuat& OutTurn) const
@@ -340,6 +368,30 @@ void ABCVehicle::PushAside(const FVector& Velocity)
 	}
 }
 
+void ABCVehicle::SetUnseen(bool bUnseen)
+{
+	if (HasAuthority() && (bUnseen || bWaitsUnseen))
+	{
+		for (const FBCSeatState& Seat : Seats)
+		{
+			if (IsValid(Seat.Occupant) && !Seat.Occupant->IsPlayerControlled() && Seat.Occupant->IsHidden() != bUnseen)
+			{
+				Seat.Occupant->SetActorHiddenInGame(bUnseen);
+			}
+		}
+	}
+	if (bUnseen == bWaitsUnseen)
+	{
+		return;
+	}
+	bWaitsUnseen = bUnseen;
+	SetActorEnableCollision(!bUnseen);
+	if (HasAuthority())
+	{
+		SetActorHiddenInGame(bUnseen);
+	}
+}
+
 void ABCVehicle::UpdateMode()
 {
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -353,29 +405,24 @@ void ABCVehicle::UpdateMode()
 	}
 	if (HasAuthority() && Mode == EBCVehicleMode::Frozen)
 	{
-		// No ground yet: then it is not there yet either, instead of hanging in the air.
-		const bool bHide = !HasStood() && !HasOccupants() && !HasGround();
-		if (bHide != bWaitsUnseen)
+		// No ground yet: then it is not there yet either, instead of hanging in the air. Also not for the feet, and not the driver of the computer in it.
+		SetUnseen(!HasStood() && !HasPlayer() && !HasGround());
+		const double Seconds = GetWorld()->GetTimeSeconds();
+		if (Seconds > RestCheckAt && HasStood())
 		{
-			bWaitsUnseen = bHide;
-			SetActorHiddenInGame(bHide);
-		}
-		RestCheck -= GetWorld()->GetDeltaSeconds();
-		if (RestCheck <= 0.f && HasStood())
-		{
-			RestCheck = FMath::FRandRange(0.8f, 1.2f);
+			RestCheckAt = Seconds + FMath::FRandRange(0.8, 1.2);
 			const UBCVehicleSubsystem* Service = UBCVehicleSubsystem::Get(this);
-			if (Service && Service->IsPlayerWithin(GetActorLocation(), 20000.f) && HasGround())
+			if (Service && Service->IsPlayerWithin(GetActorLocation(), 20000.f) && HasGround() && !IsStoodOn())
 			{
 				// The road came after the car. Set right while it sleeps, or it jumps when somebody touches it.
 				RaiseOntoGround();
 			}
 		}
 	}
-	else if (bWaitsUnseen)
+	else
 	{
-		bWaitsUnseen = false;
-		SetActorHiddenInGame(false);
+		// The server hides it, and a guest must not walk into it either.
+		SetUnseen(!HasAuthority() && IsHidden());
 	}
 	if (HasAuthority())
 	{

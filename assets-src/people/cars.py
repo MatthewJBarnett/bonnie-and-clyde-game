@@ -24,9 +24,11 @@ def opening(rig, t0, t1, t2):
      (m, S(hips=(-.12, .09, z - .030), turn=(6, 0, 0), spine=(4, 2, 0), look=(4, 12, 0), foot_l=(.06, .02, a + .03), foot_r=(-.24, .04, a), toes_r=(-10, 0), hand_r=at(30, dx=-.05, dy=.10), point_r=(.5, -.8, 0), hand_l=(.18, -.10, .98), **h)),
      (t2, S(hips=(-.15, .10, z - .020), turn=(14, 0, 0), spine=(6, 2, 0), look=(18, 10, 0), foot_l=(.00, .08, a), foot_r=(-.28, .14, a), toes_r=(-10, 0), hand_r=at(52, dx=-.10, dy=.06), point_r=(.8, -.5, 0), hand_l=(.20, -.22, 1.06), point_l=(.1, -1, .2), **h))]
 def moved(keys, times): return [(t, g) for (_, g), t in zip(keys, times)]
-@both('get_in')
-def _(rig):
+def at_open(rig, t): return play(way_in(rig))[round(t * anim.FPS)] # the pose of get_in at a moment
+def way_in(rig):
     k = getting_in(rig); F = lambda f, l, u: SEAT + CAR * f + A(0, 1, 0) * l + UP * u; k = moved(k[1:], (1.02, 1.21, 1.38, 1.55, 1.78, 1.97, 2.10)); g = k[4][1]; g['hand_l'] = F(.24, .62, .20); g['point_l'] = A(.4, .9, 0); k[5][1]['hand_l'] = F(.20, .36, .18); return opening(rig, .33, .45, .85) + k
+@both('get_in')
+def _(rig): return way_in(rig)
 @both('get_out')
 def _(rig):
     k = getting_out(rig); a = rig.ankle; z = rig.hipz; P0 = A(.12, 1.21, .82); N = A(-1., 0, 0); F = lambda f, l, u: P0 + N * f + A(0, -1, 0) * l + UP * u; S = lambda **q: stand(rig, **q); push = dict(k[1][1], hand_l=F(.34, .74, .18), spine=A(14, 12, 4))
@@ -43,7 +45,7 @@ def _(rig):
      (1.04, S(hips=(-.10, .04, z - .15), turn=(-10, 6, 0), spine=(-10, 10, 0), look=(-8, 22, 0), hand_l=(-.10, -.52, 1.20), hand_r=(-.36, -.50, 1.18), elbow_l=(.8, .6, -.5), elbow_r=(-.8, .8, -.4), point_l=(-.3, -1, .1), point_r=(.1, -1, .1), palm_l=(-.6, 0, -.7), palm_r=(.6, 0, -.7), **fist, **feet)),
      (1.28, S(hips=(-.08, .12, z - .10), turn=(-46, 4, 0), spine=(-24, 8, 0), look=(-60, 20, 0), hand_l=(-.36, -.24, 1.08), hand_r=(-.58, -.02, 1.02), elbow_l=(.5, .2, -.9), elbow_r=(-.5, .9, -.6), point_l=(-1, -.4, -.1), point_r=(-.9, -.4, -.1), palm_l=(0, .4, -.9), palm_r=(0, -.4, -.9), curl_l=(60, 46), curl_r=(60, 46), foot_l=(.14, -.24, a), toes_l=(-24, 0), foot_r=(-.20, .20, a), toes_r=(-52, 0))),
      (1.50, S(hips=(-.05, .06, z - .05), turn=(-54, 2, 0), spine=(-26, 8, 0), look=(-76, 26, 0), hand_l=(-.50, -.02, .98), hand_r=(-.62, .22, .92), elbow_l=(.3, 0, -1), elbow_r=(-.3, .9, -.6), point_l=(-1, .1, -.3), point_r=(-.8, .4, -.3), palm_l=(0, 0, -1), palm_r=(0, 0, -1), curl_l=(14, 8), curl_r=(14, 8), foot_l=(.14, -.24, a), toes_l=(-24, 0), foot_r=(-.20, .20, a), toes_r=(-52, 0))),
-     (2.00, S())]
+     (2.00, at_open(rig, .90))] # get_in goes on from there
 @both('dragged_out')
 def _(rig): # hands off the wheel, by the collar over the running board, one foot catches the ground, down past the thief on their right
     a = rig.ankle; z = rig.hipz; P0 = A(.12, 1.21, .82); N = A(-1., 0, 0); sit = seated(rig, P0, N); F = lambda f, l, u: P0 + N * f + A(0, -1, 0) * l + UP * u; S = lambda **k: stand(rig, **k); up = dict(elbow_l=(.2, -.9, -.4), elbow_r=(.2, .9, -.4), palm_l=(-.4, -.9, 0), palm_r=(-.4, .9, 0), curl_l=(10, 6), curl_r=(10, 6))

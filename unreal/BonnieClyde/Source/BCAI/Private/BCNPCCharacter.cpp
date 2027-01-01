@@ -1092,6 +1092,20 @@ void ABCNPCCharacter::OnRep_Knock()
 	{
 		// On every machine: metal or not, a body makes a dull sound.
 		Audio->PlayAt(TEXT("body_fall"), GetActorLocation(), FMath::Clamp(static_cast<float>(Knock.Speed.Size()) / 900.f, 0.5f, 1.4f), 0.85f);
+		// And the metal with it, where a car did it. A person is too light for the car to slow down, so its own crash does not tell.
+		TArray<APawn*> Cars;
+		if (const UBCVehicleServiceBase* Vehicles = Knock.Speed.Size2D() > 250.0 ? UBCVehicleServiceBase::Get(this) : nullptr)
+		{
+			Vehicles->GetVehicles(Cars);
+		}
+		for (const APawn* Car : Cars)
+		{
+			if (Car && FVector::DistSquared(Car->GetActorLocation(), GetActorLocation()) < FMath::Square(420.0) && Car->GetVelocity().Size2D() > 250.0)
+			{
+				Audio->PlayAt(TEXT("crash_light"), GetActorLocation(), FMath::Clamp(static_cast<float>(Car->GetVelocity().Size2D()) / 1200.f, 0.5f, 1.5f), 0.75f);
+				break;
+			}
+		}
 	}
 	GetUpUntil = 0.0;
 	ThrownAt = GetWorld()->GetTimeSeconds();

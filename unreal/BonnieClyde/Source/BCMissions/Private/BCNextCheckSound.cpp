@@ -14,6 +14,7 @@
 #include "BCVoiceLines.h"
 #include "CollisionQueryParams.h"
 #include "Components/AudioComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/HitResult.h"
@@ -41,7 +42,9 @@
 
 namespace BCSoundCheck
 {
-	const TCHAR* const Files[] = { TEXT("sound_1_talk"), TEXT("sound_2_car"), TEXT("sound_3_pass"), TEXT("sound_4_shot"), TEXT("sound_5_street"), TEXT("sound_6_cafe"), TEXT("sound_7_after") };
+	const TCHAR* const Files[] = { TEXT("sound_1_talk"), TEXT("sound_2_car"), TEXT("sound_3_pass"), TEXT("sound_4_shot"), TEXT("sound_5_street"), TEXT("sound_6_cafe"), TEXT("sound_7_after"), TEXT("sound_8_crash") };
+	/** km/h against a wall */
+	constexpr double CrashSpeeds[] = { 10.0, 20.0, 40.0, 70.0 };
 	/** Said by a passer-by before and after the ride. Every kind of voice has it. */
 	const TCHAR* const ByStreet = TEXT("Somebody call the police!");
 	const FName Job(TEXT("bk_grapevine"));
@@ -448,6 +451,17 @@ void FBCNextCheck::NextSound()
 		}
 		SoundCars.Reset();
 	}
+	else if (SoundPart == 7)
+	{
+		if (Car.IsValid())
+		{
+			Car->Destroy();
+		}
+		if (CrashWall.IsValid())
+		{
+			CrashWall->Destroy();
+		}
+	}
 	Clerk = nullptr;
 	Car = nullptr;
 	++SoundPart;
@@ -508,7 +522,7 @@ FBCNextCheck::EResult FBCNextCheck::Sound()
 	}
 	if (SoundPart >= static_cast<int32>(UE_ARRAY_COUNT(BCSoundCheck::Files)))
 	{
-		Note = SoundFaults.IsEmpty() ? FString(TEXT("voice, car, shot, street and cafe are heard as they should be. Numbers: sound.txt")) : SoundFaults;
+		Note = SoundFaults.IsEmpty() ? FString(TEXT("voice, car, shot, street, cafe and crashes are heard as they should be. Numbers: sound.txt")) : SoundFaults;
 		return SoundFaults.IsEmpty() ? EResult::Yes : EResult::No;
 	}
 	if (Part == 90)
@@ -543,7 +557,8 @@ FBCNextCheck::EResult FBCNextCheck::Sound()
 	case 3: SoundShot(); break;
 	case 4: SoundStreet(); break;
 	case 5: SoundCafe(); break;
-	default: SoundAfter(); break;
+	case 6: SoundAfter(); break;
+	default: SoundCrash(); break;
 	}
 	return EResult::Going;
 }
@@ -1292,6 +1307,141 @@ void FBCNextCheck::SoundAfter()
 	}
 }
 
+/** The same car against the same wall, faster each time. It is protected and loses nothing by it: what one hears must not ask for the damage. */
+void FBCNextCheck::SoundCrash()
+{
+	using namespace BCSoundCheck;
+	UBCVehicleServiceBase* Vehicles = UBCVehicleServiceBase::Get(World());
+	const UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(World());
+	IBCVehicleInterface* Motor = Cast<IBCVehicleInterface>(Car.Get());
+	constexpr int32 Num = static_cast<int32>(UE_ARRAY_COUNT(CrashSpeeds));
+	constexpr double Run = 2000.0;
+	float Blow = 0.f;
+	float Told = 0.f;
+	if (Part == 0)
+	{
+		FVector Start = FVector::ZeroVector;
+		FVector Way = FVector::ForwardVector;
+		if (!Vehicles || FindRoad(Start, Way) < 3500.0)
+		{
+			Hear(TEXT("crash: no 35 m of free road near here"), false);
+			NextSound();
+			return;
+		}
+		From = Start;
+		RunWay = Way;
+		FBCVehicleSpawn One;
+		One.Model = TEXT("ford_v8_b400");
+		One.Owner = TEXT("civilian");
+		One.bKeys = true;
+		One.bPersistent = false;
+		One.Transform = FTransform(Way.Rotation(), Start + FVector(0.0, 0.0, 20.0));
+		Car = Vehicles->SpawnVehicle(One);
+		AActor* Wall = World()->SpawnActor<AActor>();
+		if (Wall)
+		{
+			UBoxComponent* Box = NewObject<UBoxComponent>(Wall);
+			Box->SetBoxExtent(FVector(30.0, 500.0, 200.0), false);
+			Box->SetCollisionProfileName(TEXT("BlockAll"));
+			Box->SetMobility(EComponentMobility::Movable);
+			Wall->SetRootComponent(Box);
+			Box->RegisterComponent();
+			Wall->SetActorLocationAndRotation(Start + Way * (Run + 230.0) + FVector(0.0, 0.0, 100.0), Way.Rotation());
+			CrashWall = Wall;
+		}
+		Count = 0;
+		for (int32 Index = 0; Index < Num; ++Index)
+		{
+			CrashMark[Index] = -1.0;
+			CrashHeard[Index] = 0;
+			CrashTold[Index] = 0.f;
+		}
+		Next();
+		return;
+	}
+	UPrimitiveComponent* Hull = Car.IsValid() ? Cast<UPrimitiveComponent>(Car->GetRootComponent()) : nullptr;
+	if (!Motor || !Hull || !Audio || !CrashWall.IsValid())
+	{
+		Hear(TEXT("crash: no car or no wall can be made"), false);
+		NextSound();
+		return;
+	}
+	if (Part == 1 && T() > 1.5)
+	{
+		Motor->SetProtected(true);
+		const FVector Door = Motor->GetDoorTransform(0).GetLocation();
+		Put(Door + (Door - Car->GetActorLocation()).GetSafeNormal2D() * 60.0, Car->GetActorLocation());
+		Motor->TryEnter(Me(), 0);
+		Next();
+	}
+	else if (Part == 2)
+	{
+		if (BCMissionWorld::VehicleOf(Me()) == Car.Get() && Hull->IsSimulatingPhysics() && T() > 5.0)
+		{
+			Record();
+			Next();
+		}
+		else if (T() > 16.0)
+		{
+			Hear(TEXT("crash: the player does not get into the car"), false);
+			NextSound();
+		}
+	}
+	else if (Part == 3)
+	{
+		// Back to the start, and a moment of rest: to be set down and to start are changes of speed too.
+		if (Count >= Num)
+		{
+			if (T() > 1.0)
+			{
+				StopRecord();
+			}
+			return;
+		}
+		Car->SetActorLocationAndRotation(From + FVector(0.0, 0.0, 15.0), RunWay.Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		Hull->SetPhysicsLinearVelocity(FVector::ZeroVector);
+		Hull->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+		Next();
+	}
+	else if (Part == 4 && T() > 1.2)
+	{
+		// Faster step by step, or the start would be heard as a blow.
+		const double Speed = CrashSpeeds[Count] / 0.036;
+		const double Now = FMath::Min(Speed, (T() - 1.2) * 1100.0);
+		const double Left = Run - FVector::DotProduct(Car->GetActorLocation() - From, RunWay);
+		const double Rolls = FVector::DotProduct(Car->GetVelocity(), RunWay);
+		if (SoundMark[0] < 0.0)
+		{
+			SoundMark[0] = Tape();
+			CrashesBefore = Audio->GetCrashes(Blow, Told);
+		}
+		// The nose is 2 to 2.5 m before the middle, and the wall stands 2 m behind the end of the run.
+		if (Left > 60.0 && !(Now >= Speed && Rolls < Speed * 0.5 && T() > 3.0))
+		{
+			Hull->SetPhysicsLinearVelocity(RunWay * Now + FVector(0.0, 0.0, FMath::Min(Hull->GetPhysicsLinearVelocity().Z, 0.0)));
+			if (T() < 20.0)
+			{
+				return;
+			}
+		}
+		CrashMark[Count] = Tape();
+		Next();
+	}
+	else if (Part == 5 && T() > 2.6)
+	{
+		CrashHeard[Count] = Audio->GetCrashes(Blow, Told) - CrashesBefore;
+		CrashTold[Count] = Blow;
+		if (Count == Num - 1)
+		{
+			Moment();
+		}
+		SoundMark[0] = -1.0;
+		++Count;
+		Part = 3;
+		PartSince = FPlatformTime::Seconds();
+	}
+}
+
 void FBCNextCheck::Judge(const BCSoundCheck::FTake& Take)
 {
 	using namespace BCSoundCheck;
@@ -1410,6 +1560,27 @@ void FBCNextCheck::Judge(const BCSoundCheck::FTake& Take)
 				Past.Loud, Past.Likeness, Now.Loud, Now.Likeness), Past.Likeness >= 0.6f && Now.Likeness >= 0.45f && FMath::Abs(Now.Loud - Past.Loud) <= 4.f);
 		}
 		First = SoundMark[1] - 4.0;
+	}
+	else if (SoundPart == 7)
+	{
+		constexpr int32 Num = static_cast<int32>(UE_ARRAY_COUNT(CrashSpeeds));
+		FString Line = TEXT("crash against a wall:");
+		bool bGood = true;
+		float Past = Silence;
+		for (int32 Index = 0; Index < Num; ++Index)
+		{
+			// The loudest fifth of a second around it, and the second before: the car rolls up to the wall.
+			TArray<float> Around;
+			Pieces(Take, CrashMark[Index] - 0.4, CrashMark[Index] + 1.6, 0.2, Around);
+			TArray<float> Rolling;
+			Pieces(Take, CrashMark[Index] - 1.4, CrashMark[Index] - 0.4, 0.2, Rolling);
+			const float One = Rank(Around, 1.f);
+			const float Before0 = Rank(Rolling, 0.5f);
+			bGood &= CrashHeard[Index] == 1 && One > Before0 + 6.f && One > Past + 0.5f;
+			Line += FString::Printf(TEXT(" %.0f km/h %.0f dB (before it %.0f), %.1f m/s, heard %d times;"), CrashSpeeds[Index], One, Before0, CrashTold[Index], CrashHeard[Index]);
+			Past = One;
+		}
+		Hear(Line + TEXT(" each once, 6 dB over the engine and louder than the one before are wanted"), bGood);
 	}
 	else
 	{

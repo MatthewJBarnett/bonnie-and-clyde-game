@@ -1,10 +1,17 @@
 #include "BCAudioParts.h"
 
+#include "BCAudioLog.h"
 #include "BCReady.h"
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Components/AudioComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Interfaces/BCAIInterface.h"
+#include "Interfaces/BCCharacterInterface.h"
 #include "Sound/SoundBase.h"
 
 namespace
@@ -299,7 +306,7 @@ void FBCAudioCars::StopCar(FCar& Car)
 	Car.Engine.Stop(0.3f);
 	Car.Starter.Stop(0.05f);
 	Car.Horn.Stop(0.05f);
-	for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Siren, &Car.Wind, &Car.Rattle, &Car.Hiss, &Car.Fire })
+	for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Siren, &Car.Wind, &Car.Rattle, &Car.Hiss, &Car.Fire, &Car.Scrape })
 	{
 		Voice->Stop(0.2f);
 	}
@@ -647,10 +654,11 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	const bool bSiren = Now.bSiren && !Now.bWrecked;
 	DriveLoop(Audio, Car.Siren, TEXT("siren"), Around, bSiren && Sirens < 3 ? (bMine ? 0.6f : 1.f) / static_cast<float>(1 << Sirens) : 0.f, Doppler * (0.97f + 0.01f * static_cast<float>(Pawn->GetUniqueID() % 7)));
 	Sirens += bSiren ? 1 : 0;
+	UpdateBlow(Audio, Car, *Pawn, Now.bWrecked, bMine, DeltaTime);
 	DriveLoop(Audio, Car.Fire, TEXT("amb_fire"), Around, Now.Fire > 0.02f ? FMath::Lerp(0.35f, 1.7f, Now.Fire) : 0.f, FMath::Lerp(1.15f, 0.85f, Now.Fire));
 	if (!bFull)
 	{
-		for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Wind, &Car.Rattle, &Car.Hiss })
+		for (FBCLoopVoice* Voice : { &Car.Roll, &Car.Wet, &Car.Skid, &Car.Wind, &Car.Rattle, &Car.Hiss, &Car.Scrape })
 		{
 			Voice->Stop(0.3f);
 		}
@@ -671,23 +679,179 @@ void FBCAudioCars::UpdateCar(UBCAudioSubsystem& Audio, FCar& Car, bool bFull, fl
 	// A wreck that burns has its fire, and one that has burnt out is silent
 	DriveLoop(Audio, Car.Hiss, TEXT("engine_hiss"), At, Now.bWrecked ? 0.f : FMath::Clamp((Now.Heat - 0.82f) / 0.18f, 0.f, 1.f) * 1.4f, 1.f);
 
-	// ---- a blow
-	// The server tells of a crash only from about 19 km/h on. Below that a car stood against a wall without a sound.
+	// ---- a wall along the side
+	Car.ScrapeIn -= DeltaTime;
+	if (Car.ScrapeIn <= 0.f)
+	{
+		Car.ScrapeIn = 0.1f;
+		const UPrimitiveComponent* Hull = Speed > 1.5f ? Cast<UPrimitiveComponent>(Pawn->GetRootComponent()) : nullptr;
+		Car.bScrapes = false;
+		if (Hull)
+		{
+			// A box at the height of the doors, a finger wider than the car.
+			const FBox Box = Hull->CalcBounds(FTransform::Identity).GetBox();
+			const FVector Half = Box.GetExtent();
+			FCollisionQueryParams Query(SCENE_QUERY_STAT(BCAudioScrape), false, Pawn);
+			TArray<AActor*> Aboard;
+			Pawn->GetAttachedActors(Aboard, true, true);
+			Query.AddIgnoredActors(Aboard);
+			const FVector Centre = Pawn->GetActorTransform().TransformPosition(FVector(Box.GetCenter().X, Box.GetCenter().Y, FMath::Max(Box.GetCenter().Z, 75.0)));
+			Car.bScrapes = Audio.GetWorld()->OverlapBlockingTestByChannel(Centre, Pawn->GetActorQuat(), ECC_Vehicle, FCollisionShape::MakeBox(FVector(Half.X * 0.8, Half.Y + 4.0, 12.0)), Query);
+		}
+	}
+	DriveLoop(Audio, Car.Scrape, TEXT("scrape_metal"), Around, Car.bScrapes ? FMath::GetMappedRangeValueClamped(FVector2f(1.5f, 14.f), FVector2f(0.6f, 1.9f), Speed) : 0.f, 0.85f + FMath::Clamp(Speed / 50.f, 0.f, 0.4f));
+}
+
+// What one hears follows the blow and never the damage. Cars forgive, so a wall at 25 km/h cost nothing and was silent, and a protected car could not be heard at all.
+void FBCAudioCars::UpdateBlow(UBCAudioSubsystem& Audio, FCar& Car, const APawn& Pawn, bool bWrecked, bool bMine, float DeltaTime)
+{
+	const FVector Velocity = Pawn.GetVelocity();
+	const FVector Place = Pawn.GetActorLocation();
+	// What the brakes and tyres can do, m/s2
+	constexpr float Brakes = 12.f;
+	// As a picture from the net it goes in small jumps.
+	const float Least = bMine || Pawn.HasAuthority() ? 0.9f : 1.8f;
 	Car.QuietFor = FMath::Max(0.f, Car.QuietFor - DeltaTime);
 	Car.Since += DeltaTime;
-	if (Car.Since > 0.08f)
+	if (bWrecked && !Car.bWreck)
 	{
-		const FVector Velocity = Pawn->GetVelocity();
-		// What is left when the brakes, at most 12 m/s2, have had their share
-		const float Blow = static_cast<float>(FVector::Dist2D(Velocity, Car.Velocity)) * 0.01f - 12.f * Car.Since;
-		if (Car.Age > 1.f && Blow > 0.6f && Blow < 4.f && Car.QuietFor <= 0.f && !Now.bWrecked)
-		{
-			Say(TEXT("crash_light"), 0.2f + 0.12f * Blow, 0.f);
-			Car.QuietFor = 0.6f;
-		}
+		// The explosion throws it about and is loud enough.
+		Car.QuietFor = 1.5f;
+	}
+	Car.bWreck = bWrecked;
+	// Put somewhere else, or only just here
+	const double Way = FVector::Dist2D(Place, Car.Place);
+	const bool bJumped = Way > FMath::Max(Velocity.Size2D(), Car.Velocity.Size2D()) * DeltaTime * 1.5 + 120.0;
+	Car.Place = Place;
+	const auto Begin = [&Car, &Velocity]
+	{
 		Car.Velocity = Velocity;
 		Car.Since = 0.f;
+		Car.Held = -1.f;
+	};
+	if (Car.Age <= 1.f || bJumped)
+	{
+		Begin();
+		return;
 	}
+	if (Car.Held < 0.f)
+	{
+		const float Blow = static_cast<float>(FVector::Dist2D(Velocity, Car.Velocity)) * 0.01f - Brakes * Car.Since;
+		if (Blow > Least && (Car.QuietFor <= 0.f || (Car.QuietFor < 0.25f && Blow > Car.LastBlow * 1.5f)))
+		{
+			Car.Held = 0.f;
+			Car.Blow = Blow;
+			Car.Before = Car.Velocity;
+			Car.HeldAt = Place;
+		}
+		else if (Car.Since > 0.08f)
+		{
+			Begin();
+		}
+		return;
+	}
+	// A twentieth of a second longer: a crash can last for two or three pictures, and it is one sound with the strength of all of them.
+	Car.Held += DeltaTime;
+	Car.Blow = FMath::Max(Car.Blow, static_cast<float>(FVector::Dist2D(Velocity, Car.Before)) * 0.01f - Brakes * Car.Since);
+	if (Car.Held < 0.045f)
+	{
+		return;
+	}
+	// It really goes as it says? A car that changes hands between two machines says zero for a moment and rolls on.
+	const double Gone = FVector::Dist2D(Place, Car.HeldAt) / FMath::Max(Car.Held, 0.001f);
+	const bool bTrue = FMath::Abs(Gone - Velocity.Size2D()) * 0.01 < 1.0 + 0.5 * Car.Blow;
+	const FVector Change = Velocity - Car.Before;
+	const float Blow = Car.Blow;
+	Begin();
+	if (bTrue)
+	{
+		Car.QuietFor = 0.4f;
+		Car.LastBlow = Blow;
+		Crash(Audio, Pawn, Change, Blow, bMine);
+	}
+}
+
+void FBCAudioCars::Crash(UBCAudioSubsystem& Audio, const APawn& Pawn, const FVector& Change, float Blow, bool bMine)
+{
+	const double Now = Audio.GetWorld()->GetTimeSeconds();
+	const FVector Middle = Pawn.GetActorLocation() + FVector(0.0, 0.0, 70.0);
+	if (!bMine && Now - CrashTime < 0.3 && FVector::Dist(CrashPlace, Middle) < 800.0)
+	{
+		// The other one of the two has told it.
+		return;
+	}
+	CrashTime = Now;
+	CrashPlace = Middle;
+	// What stands there, against the change of speed
+	FName Matter;
+	const UPrimitiveComponent* Hull = Cast<UPrimitiveComponent>(Pawn.GetRootComponent());
+	const double Long = Hull ? Hull->CalcBounds(FTransform::Identity).GetBox().GetExtent().X : 220.0;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BCAudioCrash), true, &Pawn);
+	TArray<AActor*> Aboard;
+	Pawn.GetAttachedActors(Aboard, true, true);
+	Query.AddIgnoredActors(Aboard);
+	Query.bReturnPhysicalMaterial = true;
+	FHitResult Hit;
+	const FVector Towards = -Change.GetSafeNormal2D();
+	FVector At = Middle + Towards * Long * 0.8;
+	if (Audio.GetWorld()->SweepSingleByChannel(Hit, Middle, Middle + Towards * (Long + 90.0), FQuat::Identity, ECC_Vehicle, FCollisionShape::MakeSphere(28.f), Query) && !Hit.bStartPenetrating)
+	{
+		Matter = Cast<APawn>(Hit.GetActor()) ? FName(TEXT("metal")) : UBCAudioSubsystem::GetMatter(Hit);
+	}
+	// 10 km/h comes out at half, 40 at full and 70 at one and a half: one line through the three recordings, whatever the list says of each.
+	const float Loud = FMath::Min(0.42f + 0.055f * Blow, 1.5f);
+	const FName Sound = Blow < 4.5f ? TEXT("crash_light") : Blow < 10.f ? TEXT("crash_medium") : TEXT("crash_heavy");
+	const auto Say = [&Audio, &At, bMine](FName What, float Wanted, float Pitch, float Delay)
+	{
+		const FBCSoundEntry* Entry = Audio.Find(What);
+		const float Volume = Entry ? Wanted / FMath::Max(Entry->Volume, 0.05f) : 1.f;
+		if (bMine)
+		{
+			Audio.EmitFlat(What, Volume, Pitch, Delay);
+		}
+		else
+		{
+			Audio.Emit(What, At, Volume, Pitch, Delay);
+		}
+	};
+	Say(Sound, Loud, 1.f, 0.f);
+	if (Blow > 1.5f)
+	{
+		if (Matter == TEXT("glass"))
+		{
+			Say(TEXT("glass_break"), Loud * 0.7f, 1.f, 0.f);
+		}
+		else if (Matter == TEXT("wood"))
+		{
+			// Boards, hollow and lower than under a bullet
+			Say(TEXT("impact_wood"), Loud * 1.1f, 0.6f, 0.f);
+		}
+		else if (Matter == TEXT("stone") || Matter == TEXT("brick") || Matter == TEXT("plaster") || Matter == TEXT("asphalt"))
+		{
+			Say(TEXT("impact_stone"), Loud * 1.1f, 0.6f, 0.f);
+		}
+	}
+	if (Blow > 6.f)
+	{
+		// What falls off and rolls away
+		Say(TEXT("debris"), Loud * 0.35f, 1.f, 0.14f);
+	}
+	if (bMine)
+	{
+		// The engine, the street and the music step back for it.
+		Audio.Duck(FMath::GetMappedRangeValueClamped(FVector2f(2.f, 14.f), FVector2f(0.1f, 0.5f), Blow), 0.5f);
+		Audio.NoteCrash(Blow, Loud);
+		// And the picture jolts in the same moment.
+		if (IBCPlayerInterface* View = Cast<IBCPlayerInterface>(Audio.GetPlayer()))
+		{
+			View->AddCameraShake(FMath::GetMappedRangeValueClamped(FVector2f(1.5f, 16.f), FVector2f(0.12f, 0.6f), Blow));
+		}
+		if (Blow > 11.f)
+		{
+			Audio.Concuss(FMath::Min((Blow - 11.f) * 0.035f, 0.35f));
+		}
+	}
+	UE_LOG(LogBCAudio, Verbose, TEXT("SOUND crash of %s: %.1f m/s, %s at %.2f, against %s"), *Pawn.GetName(), Blow, *Sound.ToString(), Loud, *Matter.ToString());
 }
 
 // ---------------------------------------------------------------- trains

@@ -1560,14 +1560,7 @@ void UBCAudioSubsystem::OnVehicle(const FBCEvent& Event)
 		{
 			Emit(TEXT("glass_break"), At, 0.5f + 0.7f * Strength);
 		}
-		else
-		{
-			Emit(Strength < 0.3f ? TEXT("crash_light") : Strength < 0.65f ? TEXT("crash_medium") : TEXT("crash_heavy"), At, 0.4f + 0.8f * Strength);
-			if (Strength > 0.45f && Event.Target && Event.Target.Get() == Vehicle.Get())
-			{
-				Concuss((Strength - 0.4f) * 0.6f);
-			}
-		}
+		// Metal is not told here: FBCAudioCars::UpdateBlow hears it by itself.
 	}
 	else if (Tag == TEXT("BC.Event.VehicleFX.Door"))
 	{
@@ -1833,6 +1826,25 @@ void UBCAudioSubsystem::UpdateBody(float DeltaTime)
 void UBCAudioSubsystem::Concuss(float Strength)
 {
 	Concussion = FMath::Clamp(FMath::Max(Concussion + Strength * 0.3f, Strength), 0.f, 1.f);
+}
+
+FName UBCAudioSubsystem::GetMatter(const FHitResult& Hit)
+{
+	return Material(FName(*FString::Printf(TEXT("SurfaceType%d"), static_cast<int32>(UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get())))));
+}
+
+void UBCAudioSubsystem::NoteCrash(float Blow, float Loud)
+{
+	++Crashes;
+	CrashBlow = Blow;
+	CrashLoud = Loud;
+}
+
+int32 UBCAudioSubsystem::GetCrashes(float& OutBlow, float& OutLoud) const
+{
+	OutBlow = CrashBlow;
+	OutLoud = CrashLoud;
+	return Crashes;
 }
 
 // ---------------------------------------------------------------- the mix

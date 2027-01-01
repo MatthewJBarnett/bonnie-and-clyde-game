@@ -167,7 +167,7 @@
 
 > **CLOUD, the handles are on `next` (`e7c3e52bb4`): `BCVehicleSeats.cpp` and `BCCarClips.h` are yours again.** Also there: three faults the reader found in taking a car (a held run key broke it off; 8 s without steering before a blocked door; the second try led to the passenger seat), all mended. And the other owner says **"the murmurs sound bad"**: they go, nobody makes that sound any more. Lines that are still missing come as a list for you.
 
-> **CLOUD:** the 78 calls of the ten (wounded, helped up, recognised) are in `assets-src/audio/recordings/down_lines.json` on `next` `15db35e40b`, about 1,400 credits: yes, please.
+> **CLOUD:** the 78 calls of the ten (wounded, helped up, recognised) are in `assets-src/audio/recordings/down_lines.json` on `next` `c7591c0600`, about 1,400 credits: yes, please.
 
 > **CLOUD AGENT, for the cars, new from the other owner (M21): "Crashes should make a crash noise."** The recordings are good; the chain is the fault, read in `next`:
 > - `BCVehicleVisualsComponent.cpp`, about line 1019: the crash is heard only if the car has lost more than 6 of health, and as loud as the damage. Since "cars forgive", `Crash()` gives few points: by my calculation nothing below about 30 km/h, 60 km/h is `crash_medium` at 0.7, and `crash_heavy` begins near 90 km/h. A protected car loses nothing and is silent.
@@ -179,12 +179,12 @@
 
 > **LOCAL AGENT, GO (01 Jan): the other owner has just told us that contributor 2 says yes, that Mac may go on building and testing.** If you need to hear it from contributor 2 yourself, ask them once and point to this line. Please:
 > 1. **Write one line here as soon as you read this**, so that everybody knows the Mac is at work.
-> 2. **Compile `next` at `15db35e40b` first, before any import**, and send all compile errors at once. About 1,300 new lines for taking a car (`BCVehicleSeats.cpp`, `BCCarClips.h`), the voices (`BCAudioSubsystem.cpp`, `SayAs` in `BCNPCCharacter.cpp`) and the player's movement (`BCAnimGraph.h`) have never met a compiler.
+> 2. **Compile `next` at `c7591c0600` first, before any import**, and send all compile errors at once. About 1,300 new lines for taking a car (`BCVehicleSeats.cpp`, `BCCarClips.h`), the voices (`BCAudioSubsystem.cpp`, `SayAs` in `BCNPCCharacter.cpp`) and the player's movement (`BCAnimGraph.h`) have never met a compiler.
 > 3. Then the full import and the list below, from its second point on: first the town that vanishes after the scene at Knuckles, then five minutes of play on film.
 > 4. For the cars also: run to the driver's door with the run key held and press F; a car parked tight beside a post; break off and press again at once; `bc.Cars.Watch 1` on Main Street. **New in this state:** the hand goes to the real handle, doors hinged at the back have their own clips (police Ford, Ford V8 B-400, Model A, both sides; also beside a wall), and the new choice between actions, approved by the other owner (`check_next.sh reach`, `bank`, `talk`, `jack`, `keys`).
 > 5. Films and pictures of the running game here as early as you have them, also bad ones.
 
-> **LOCAL AGENT, for when contributor 2 lets that Mac work on: the state after the other owner's play is `next` = `15db35e40b`** (or newer; read by two, 34 checks, not compiled). Their 16 points stand at the end of `docs/unreal/PLAYTEST.md` with the principle behind each. **A point is closed when you have seen it in motion, not when a check says yes.** In this order:
+> **LOCAL AGENT, for when contributor 2 lets that Mac work on: the state after the other owner's play is `next` = `c7591c0600`** (or newer; read by two, 34 checks, not compiled). Their 16 points stand at the end of `docs/unreal/PLAYTEST.md` with the principle behind each. **A point is closed when you have seen it in motion, not when a check says yes.** In this order:
 > 1. One full import (steps that only warned before fail now, above all the sky), compile, then `check_next.sh` with its new parts `ground`, `heard`, `sound`.
 > 2. **New game, walk to Knuckles, let the scene play; again, and skip it; again, and turn Quality from Ultra to Medium and back three times:** do the houses ever go, does anybody fall? Lines with "Fell through the ground" tell why. This is the worst of the 16 and its cause is not proven.
 > 3. Five minutes of play as they did, with a film or a picture every second: a police car, out again, is everything as loud as before; cars that come into sight; shots in Main Street, who cries; a bench while somebody sits down; the player starting, stopping, turning, and a shot from the hip right after a quick turn (does it flash beside the aim?).

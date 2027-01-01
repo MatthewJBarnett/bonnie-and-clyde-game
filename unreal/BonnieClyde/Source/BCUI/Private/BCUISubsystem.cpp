@@ -17,6 +17,7 @@
 #include "BCUISettings.h"
 #include "BCUIStyle.h"
 #include "BCUIWidgets.h"
+#include "BCWholeWorld.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CommonInputSubsystem.h"
@@ -1252,7 +1253,7 @@ FString UBCUISubsystem::DescribeHud() const
 	if (!GetPerson()) { Why.Add(TEXT("no body")); }
 	if (!bTitleDone) { Why.Add(TEXT("the first page is not over")); }
 	if (bPreparing) { Why.Add(TEXT("the town is being prepared")); }
-	if (bMending) { Why.Add(TEXT("the shaders of the town are made again")); }
+	if (bMending) { Why.Add(TEXT("the town is not whole")); }
 	if (bPhoto) { Why.Add(TEXT("photo mode")); }
 	if (Curtain > 0.f) { Why.Add(TEXT("the curtain is down")); }
 	if (Hud.Letterbox >= 0.5f) { Why.Add(TEXT("the bars of a scene")); }
@@ -1264,6 +1265,7 @@ FString UBCUISubsystem::DescribeHud() const
 
 void UBCUISubsystem::EnterGame()
 {
+	Farewell.Reset();
 	bTitleDone = true;
 	bCastOffered = false;
 	if (UBCAudioServiceBase* Audio = UBCAudioServiceBase::Get(GetPlayWorld()))
@@ -1271,6 +1273,26 @@ void UBCUISubsystem::EnterGame()
 		Audio->SetMusic(NAME_None);
 	}
 	ClosePage(EBCUIPage::None);
+}
+
+void UBCUISubsystem::GetHelp(EBCWholeHelp Help)
+{
+	UBCOnlineServiceBase* Online = GetOnline();
+	if (Help == EBCWholeHelp::LoadAnew && Online && (Online->GetState() == EBCOnlineState::Hosting || Online->GetState() == EBCOnlineState::Offline) && IsAlone())
+	{
+		// Offline: a game that nobody else can join. Only alone: a friend must not lose the world because this computer cannot show it. Then the host leaves, and the game goes on with the others.
+		// As "Continue" on the first page does. The photograph stays: the same wait for whoever looks at it.
+		EnterGame();
+		CastDone();
+		DrawCurtain();
+		if (Online->LoadLastSave())
+		{
+			return;
+		}
+	}
+	const bool bGuest = GetPlayWorld() && GetPlayWorld()->GetNetMode() == NM_Client;
+	LeaveGame();
+	Farewell = bGuest ? TEXT("The town didn't load completely. You can join your friends again.") : TEXT("The town didn't load completely, but nothing you saved is lost.");
 }
 
 void UBCUISubsystem::LeaveGame()
@@ -1373,7 +1395,16 @@ bool UBCUISubsystem::IsBusy() const
 
 void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 {
-	const bool bLost = bTitleDone && !bPreparing && FBCPreparing::IsPictureLost();
+	// Also behind the curtain of a map that has just been opened, while the person is held: the curtain waits for that, and help comes from there.
+	// One rule for every map: nobody sees a half town. While they play, or when they were put somewhere and it takes longer than a blink.
+	APlayerController* Mine = GetController();
+	const bool bWatched = Mine && FBCWholeWorld::Watch(*Mine, bTitleDone && !bPreparing && (Curtain <= 0.f || Hud.Arriving > 0.f));
+	const bool bLost = bTitleDone && !bPreparing && (bWatched || Hud.Arriving > 0.7f);
+	if (const EBCWholeHelp Help = FBCWholeWorld::TakeHelp(); Help != EBCWholeHelp::None)
+	{
+		GetHelp(Help);
+		return;
+	}
 	if (bLost != bMending)
 	{
 		bMending = bLost;
@@ -1561,7 +1592,8 @@ void UBCUISubsystem::UpdatePause()
 	// An answer is counted by the world, so the world must move again as soon as it is given: "Try again" would otherwise wait for ever.
 	const EBCUIPage Top = GetPage();
 	const bool bMoves = Top == EBCUIPage::Choice ? !bChoice || !Choice.bStopsTheGame : Top == EBCUIPage::Result && Mission.bFailed && !Mission.bCanAnswer;
-	const bool bWant = bTitleDone && ((!Pages.IsEmpty() && !bMoves && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f) || bMending) && IsAlone();
+	// Somebody who is held until the town is there is let go by the clock of the world, and the black goes by it as well: new graphics in the settings are seen behind the page.
+	const bool bWant = bTitleDone && ((!Pages.IsEmpty() && !bMoves && HeldAgo > 1.6f && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f) || FBCWholeWorld::MayPause()) && IsAlone();
 	if (bWant != bPausedByUs)
 	{
 		bPausedByUs = bWant;
@@ -2138,6 +2170,10 @@ void UBCUISubsystem::Gather(float DeltaTime)
 	}
 
 	BindCombat(Person);
+	if (!Person)
+	{
+		Hud.Arriving = 0.f;
+	}
 	if (Person)
 	{
 		Hud.Place = Person->GetActorLocation();
@@ -2146,6 +2182,7 @@ void UBCUISubsystem::Gather(float DeltaTime)
 			Hud.Stamina = Body->GetStaminaFraction();
 			Hud.Breath = Body->GetBreathFraction();
 			Hud.Arriving = Body->IsHeldForGround() ? Hud.Arriving + DeltaTime : 0.f;
+			HeldAgo = Body->IsHeldForGround() ? 0.f : HeldAgo + DeltaTime;
 			Hud.BleedOut = Body->GetBleedOutFraction();
 			Hud.Revive = Body->GetReviveFraction();
 			AActor* Seat = Body->GetSeat().Vehicle;

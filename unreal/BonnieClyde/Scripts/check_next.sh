@@ -2,7 +2,7 @@
 # The first check after compiling, without a person: is this build worth playing? Under 60 minutes, usually about 43.
 #   Scripts/check_next.sh                 everything
 #   Scripts/check_next.sh short           is the short game fit to be given away? The bank and fifteen more, in 20 minutes at most. Table and pictures: Saved/CheckNext/morning
-#   Scripts/check_next.sh walk shoot      only these: start title newgame intro fear job2 ready walk talk shoot drive runover fences moves shop rob mug jack arrest nojail cell shot hud street reach save load again leave twice die keys job caught scenes bank two sound heard
+#   Scripts/check_next.sh walk shoot      only these: start title newgame intro fear job2 ready walk talk shoot drive runover fences moves shop rob mug jack arrest nojail cell shot hud street reach whole save load again leave twice die keys job caught scenes bank two sound heard
 #   Scripts/check_next.sh sound           only what one hears: eight short recordings, sound_*.wav, measured in dB. The computer must not be silent for it: the game plays aloud
 #   MINUTES=60 Scripts/check_next.sh      more time, for a computer that starts slowly
 #   SCREEN=0 Scripts/check_next.sh        without windows and pictures
@@ -20,11 +20,11 @@ done
 [ -n "$EDITOR" ] || { echo "Unreal Engine 5.8 or 5.9 was not found. Set UE_ROOT to its folder." >&2; exit 2; }
 [ -f Content/Generated/Slice/L_Grapevine.umap ] || { echo "The map L_Grapevine has not been built: Scripts/build.sh assets" >&2; exit 2; }
 
-SOLO="start title newgame intro ready walk talk shoot drive runover fences moves shop rob fear mug jack job2 arrest nojail cell shot hud street reach save load again leave twice die keys job caught scenes"
+SOLO="start title newgame intro ready walk talk shoot drive runover fences moves shop rob fear mug jack job2 arrest nojail cell shot hud street reach whole save load again leave twice die keys job caught scenes"
 ALL="$SOLO bank two sound heard"
 QUIET=(-nosound); RUN=one_player
 # What the short game is made of. People are talked to and robbed before anybody is shot, or the street would be empty.
-SHORT="start title newgame intro hud reach talk rob fear mug jack job2 shoot runover arrest nojail shot save load"
+SHORT="start title newgame intro hud reach whole talk rob fear mug jack job2 shoot runover arrest nojail shot save load"
 ORDER="$SOLO"; IS_SHORT=0
 if [ "${1:-}" = short ]; then IS_SHORT=1; ORDER="$SHORT"; set -- $SHORT bank; MINUTES="${MINUTES:-20}"; BANK_SECONDS="${BANK_SECONDS:-300}"; fi
 WANTED="${*:-$ALL}"
@@ -73,7 +73,7 @@ first_error() { # the first line of a log that says what went wrong
 	printf '%s' "$line" | tr '\t\r\n' '   ' | sed 's/^\[[^]]*\]\[[^]]*\]//' | cut -c1-260
 }
 limit_of() { # seconds without news from this step: its own limit, and the time to open a world first
-	case "$1" in start) echo 420 ;; sound) echo 730 ;; scenes) echo 720 ;; heard) echo 440 ;; intro) echo 440 ;; runover) echo 390 ;; job2) echo 540 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; cell|hud|street|reach|nojail) echo 260 ;; *) echo 330 ;; esac
+	case "$1" in start) echo 420 ;; sound) echo 730 ;; scenes) echo 720 ;; heard) echo 440 ;; intro) echo 440 ;; runover) echo 390 ;; job2) echo 540 ;; newgame|load|keys) echo 260 ;; arrest) echo 440 ;; talk) echo 300 ;; twice|leave|die|job|caught) echo 480 ;; whole) echo 520 ;; cell|hud|street|reach|nojail) echo 260 ;; *) echo 330 ;; esac
 }
 without() { echo " $TODO " | sed "s/ $1 / /; s/^ *//; s/ *$//"; }
 
@@ -174,7 +174,7 @@ label_of() {
 	case "$1" in
 		start) echo "The game starts" ;; title) echo "First page" ;; newgame) echo "New game" ;; intro) echo "The first scene" ;; fear) echo "Fear in a robbery" ;; scenes) echo "All scenes and talks, also skipped" ;; job2) echo "The second job, from start to pay" ;; hud) echo "Map, compass and gun on the screen" ;; talk) echo "Talking to people" ;;
 		bank) echo "The bank job, from start to pay" ;; rob) echo "Robbing the store" ;; mug) echo "Robbing somebody in the street" ;; jack) echo "Taking a car from its driver" ;;
-		shoot) echo "Shooting somebody" ;; reach) echo "Everything near can be done" ;; nojail) echo "Free again after every arrest and death" ;; runover) echo "Hitting people with a car" ;; arrest) echo "Being arrested" ;; shot) echo "Dying" ;; save) echo "Saving" ;; load) echo "Loading" ;; sound) echo "Voices, cars, shots, street and cafe by ear" ;; heard) echo "Who is heard after what happens in the street" ;; *) echo "$1" ;;
+		shoot) echo "Shooting somebody" ;; reach) echo "Everything near can be done" ;; whole) echo "The town is never half there" ;; nojail) echo "Free again after every arrest and death" ;; runover) echo "Hitting people with a car" ;; arrest) echo "Being arrested" ;; shot) echo "Dying" ;; save) echo "Saving" ;; load) echo "Loading" ;; sound) echo "Voices, cars, shots, street and cafe by ear" ;; heard) echo "Who is heard after what happens in the street" ;; *) echo "$1" ;;
 	esac
 }
 picture_of() { # the moment that matters, or how the step ended

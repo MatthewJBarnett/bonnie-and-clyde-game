@@ -1620,7 +1620,13 @@ bool ABCMissionRun::TickScene(const FBCStageDef& Stage)
 		}
 		// The dark goes when the street has its people and cars, and the first picture is of the street. A second more at most.
 		const IBCAIService* Street = Def->bQuiet ? IBCAIService::Get(this) : nullptr;
-		if (Clock < 0.7f || (Street && !Street->IsStreetFull() && Clock < 1.5f) || (!bReady && Clock < 12.f) || (bTalking && Clock < (Stage.Teleport.IsSet() ? 3.f : 8.f)))
+		// Nor does it begin while one of them still waits behind the picture for the town around. Longer than FBCWholeWorld waits until it loads the town anew.
+		const bool bBehind = Members.ContainsByPredicate([](const APlayerState* Member)
+		{
+			const IBCCharacterInterface* Body = Cast<IBCCharacterInterface>(BCMissionWorld::PersonOf(Member));
+			return Body && Body->IsHeldForGround();
+		});
+		if (Clock < 0.7f || (bBehind && Clock < 25.f) || (Street && !Street->IsStreetFull() && Clock < 1.5f) || (!bReady && Clock < 12.f) || (bTalking && Clock < (Stage.Teleport.IsSet() ? 3.f : 8.f)))
 		{
 			return false;
 		}

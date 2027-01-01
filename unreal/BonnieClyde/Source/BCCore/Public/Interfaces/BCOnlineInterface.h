@@ -210,6 +210,8 @@ public:
 	// ---- Saved games, kept by the host
 	/** Newest first. */
 	virtual void GetSavedGames(TArray<FBCSavedGame>& Out) const PURE_VIRTUAL(UBCOnlineServiceBase::GetSavedGames, );
+	/** Saves this game without a word and opens it once more from there. What cannot be saved, a replay for instance, goes back to its last save, or to the beginning without one. False for a guest, with guests in it, and when the world cannot be opened. */
+	virtual bool LoadLastSave() { return false; }
 	/** Host. Also happens every minute and before leaving. */
 	virtual bool SaveGame() PURE_VIRTUAL(UBCOnlineServiceBase::SaveGame, return false;);
 	/** Host. A job or a step of it is done: saved within a few seconds, without a pause and without a word. */

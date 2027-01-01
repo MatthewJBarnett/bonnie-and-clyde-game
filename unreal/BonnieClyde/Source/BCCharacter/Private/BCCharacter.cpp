@@ -14,6 +14,7 @@
 #include "BCFaceComponent.h"
 #include "BCGameUserSettings.h"
 #include "BCGroundRescue.h"
+#include "BCWholeWorld.h"
 #include "BCLog.h"
 #include "BCPair.h"
 #include "BCPartyComponent.h"
@@ -140,6 +141,7 @@ void ABCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bFreeVault, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bLimps, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bHoldForGround, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, bHoldNear, Params);
 
 	Params.Condition = COND_SkipOwner;
 	DOREPLIFETIME_WITH_PARAMS_FAST(ABCCharacter, PoseRep, Params);
@@ -1322,6 +1324,14 @@ void ABCCharacter::WatchFooting(float DeltaSeconds)
 	const bool bLost = GetWorld()->GetTimeSeconds() >= NoRescueUntil && !BCMovement->IsBCMode(EBCMoveMode::Swim) && !BCMovement->IsBCMode(EBCMoveMode::Ladder)
 		&& (BCGroundRescue::IsLost(GetWorld(), Here) || ((BCMovement->IsFalling() || bRagdoll) && IsUnderGround(Here)));
 	LostTime = bLost ? LostTime + Passed : 0.f;
+	const APlayerController* Guest = Cast<APlayerController>(GetController());
+	if (Guest && !Guest->IsLocalController() && !bRagdoll && !FBCWholeWorld::Ask(GetWorld(), Here, EBCWhole::Here, 0.0, this, false).IsEmpty())
+	{
+		// A guest whose ground this server does not have would fall here and nowhere else. The player of this computer is looked after by FBCWholeWorld::Watch.
+		HoldForGround(true);
+		bHoldHere = true;
+		return;
+	}
 	if (LostTime > 0.2f)
 	{
 		LostTime = 0.f;
@@ -2401,7 +2411,7 @@ void ABCCharacter::LetGo()
 	if (bHoldForGround)
 	{
 		// Any ground will do now, with or without the word of the owner. Without any, TickGroundHold puts them on the road.
-		GroundHoldTime = FMath::Max(GroundHoldTime, 26.f);
+		GroundHoldTime = FMath::Max(GroundHoldTime, LetGoSeconds + 1.f);
 	}
 	else if (BCMovement->MovementMode == MOVE_None && !ActiveSeat.Vehicle && !bRagdoll && !GetAttachParentActor())
 	{
@@ -2651,6 +2661,10 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 	{
 		LeaveSeat(GetActorLocation(), GetActorRotation());
 	}
+	// A scene turns people on the spot where they stand. That needs no waiting, and no black picture in the middle of the scene.
+	const APlayerController* Hands = Cast<APlayerController>(Controller);
+	const bool bTurnsOnly = (!Hands || Hands->IsLocalController()) && !bRagdoll && !bHoldForGround && !GetAttachParentActor() && GetGameTimeSinceCreation() > 5.f && BCMovement->IsMovingOnGround()
+		&& FVector::DistSquared(Location, GetActorLocation()) < FMath::Square(5.0);
 	Knock.Until = 0.f;
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, Knock, this);
 	if (bRagdoll)
@@ -2666,6 +2680,8 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 		UE_LOG(LogBC, Warning, TEXT("No floor: %s was to be put at %s and stays at %s."), *Look.CastId.ToString(), *Location.ToCompactString(), *GetActorLocation().ToCompactString());
 		Place = GetActorLocation();
 	}
+	// Whoever has just been made has never seen this place, however short the way is.
+	const bool bNear = FVector::DistSquared2D(Place, GetActorLocation()) < FMath::Square(3000.0) && GetGameTimeSinceCreation() > 5.f;
 	SetActorLocationAndRotation(Place, FRotator(0.f, Rotation.Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
 	if (Controller)
 	{
@@ -2675,20 +2691,25 @@ void ABCCharacter::TeleportCharacter(const FVector& Location, const FRotator& Ro
 			Player->ClientSetRotation(FRotator(0.f, Rotation.Yaw, 0.f));
 		}
 	}
-	HoldForGround();
+	if (!bTurnsOnly)
+	{
+		HoldForGround(bNear);
+	}
 }
 
 void ABCCharacter::OnGraphicsChanged()
 {
 	if (!bHoldForGround && !ActiveSeat.Vehicle && !GetAttachParentActor() && !bRagdoll && !Board.bActive && !IsStandingUpWith() && BCMovement->IsMovingOnGround())
 	{
-		HoldForGround();
+		HoldForGround(true);
 		bHoldHere = true;
 	}
 }
 
-void ABCCharacter::HoldForGround()
+void ABCCharacter::HoldForGround(bool bNear)
 {
+	bHoldNear = bNear;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ABCCharacter, bHoldNear, this);
 	bHoldHere = false;
 	bOwnerHasGround = false;
 	GroundHoldTime = 0.f;
@@ -2704,12 +2725,19 @@ void ABCCharacter::OnRep_HoldForGround()
 	{
 		BCMovement->StopMovementImmediately();
 		BCMovement->DisableMovement();
+		const APlayerController* Mine = Cast<APlayerController>(GetController());
+		if (Mine && Mine->IsLocalController() && Mine->PlayerCameraManager)
+		{
+			// Dark in this very picture, not a sixth of a second of a half town first. UBCUISubsystem::UpdateCurtain puts a photograph over it when it takes longer.
+			Mine->PlayerCameraManager->StartCameraFade(1.f, 1.f, 0.1f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
+		}
 	}
 	else if (!ActiveSeat.Vehicle && !bRagdoll && GetLocalRole() != ROLE_SimulatedProxy)
 	{
 		BCMovement->SetMovementMode(MOVE_Falling);
 	}
 	GroundHoldTime = 0.f;
+	HoldLacks.Reset();
 	SyncTime = 0.f;
 }
 
@@ -2755,10 +2783,22 @@ void ABCCharacter::TickGroundHold()
 	}
 	FVector Ground;
 	// What is found before the pieces are there may be the land under a room, or a roof. After eight seconds any ground will do.
-	const bool bHere = (GroundHoldTime > 8.f || (BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()) && (!bHoldHere || BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 60.0, 250.0, this))))
+	const bool bGround = (GroundHoldTime > 8.f || (BCGroundRescue::IsLoaded(GetWorld(), GetActorLocation()) && (!bHoldHere || BCGroundRescue::IsSolid(GetWorld(), GetActorLocation(), 60.0, 250.0, this))))
 		&& FindGround(GetActorLocation(), Ground);
-
 	ABCPlayerController* Player = Cast<ABCPlayerController>(GetController());
+	FString Lacks;
+	if (bGround)
+	{
+		const bool bPicture = Player && Player->IsLocalController();
+		Lacks = FBCWholeWorld::Ask(GetWorld(), GetActorLocation(), bHoldHere ? EBCWhole::Here : bHoldNear ? EBCWhole::Near : EBCWhole::Arrive, GroundHoldTime, this, bPicture);
+		if (bPicture && Lacks != HoldLacks)
+		{
+			// One line for each thing that is waited for, with the second in which it came to that.
+			HoldLacks = Lacks;
+			UE_CLOG(!Lacks.IsEmpty(), LogBC, Log, TEXT("World: held for %.1f s, now for %s"), GroundHoldTime, *Lacks);
+		}
+	}
+	const bool bHere = bGround && Lacks.IsEmpty();
 	if (!HasAuthority())
 	{
 		// Tell the server, again every second in case the answer crossed with something.
@@ -2772,7 +2812,11 @@ void ABCCharacter::TickGroundHold()
 	}
 
 	const bool bRemoteOwner = Player && !Player->IsLocalController();
-	if (!bHere)
+	if (bGround && !bHere)
+	{
+		return;
+	}
+	if (!bGround)
 	{
 		// Never let go over nothing. The height data at least brings the person to the right place, so that the streaming does.
 		const UBCWorldMapBase* Map = UBCWorldMapBase::Get(this);
@@ -2792,7 +2836,7 @@ void ABCCharacter::TickGroundHold()
 		}
 		return;
 	}
-	if (!bRemoteOwner || bOwnerHasGround || GroundHoldTime > 25.f)
+	if (!bRemoteOwner || bOwnerHasGround || GroundHoldTime > LetGoSeconds)
 	{
 		SetActorLocation(Ground, false, nullptr, ETeleportType::TeleportPhysics);
 		bHoldForGround = false;

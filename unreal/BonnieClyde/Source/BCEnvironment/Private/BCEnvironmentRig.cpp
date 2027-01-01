@@ -1,5 +1,6 @@
 #include "BCEnvironmentRig.h"
 
+#include "BCWholeWorld.h"
 #include "BCCsv.h"
 #include "BCEnvironmentComponent.h"
 #include "BCEnvironmentSettings.h"
@@ -297,6 +298,10 @@ void ABCEnvironmentRig::LoadAssets()
 		// 450 km in radius: outside the clouds, which end where they meet something solid.
 		Dome->SetWorldScale3D(FVector(900000.0));
 		Dome->SetVisibility(true);
+		if (GetWorld() && GetWorld()->IsGameWorld())
+		{
+			FBCWholeWorld::AddSky(*Dome);
+		}
 	}
 	else
 	{

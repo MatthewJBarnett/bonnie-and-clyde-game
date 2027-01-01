@@ -6,12 +6,14 @@
 #include "BCGameFramework.h"
 #include "BCLog.h"
 #include "BCTestMap.h"
+#include "BCWholeWorld.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -328,6 +330,52 @@ void UBCBuildingSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Super::OnWorldBeginPlay(InWorld);
 	InWorld.GetTimerManager().SetTimer(LookTimer, this, &UBCBuildingSubsystem::Look, 0.5f / GLookSteps, true, 0.1f);
 	InWorld.GetTimerManager().SetTimer(NearTimer, this, &UBCBuildingSubsystem::StepNear, 0.05f, true, 0.05f);
+	if (!InWorld.GetWorldPartition())
+	{
+		// The sheets of ground and street, made by bc/slice.py.
+		for (TActorIterator<AStaticMeshActor> It(&InWorld); It; ++It)
+		{
+			const UStaticMesh* Sheet = It->GetStaticMeshComponent() ? It->GetStaticMeshComponent()->GetStaticMesh() : nullptr;
+			if (Sheet && Sheet->GetPathName().StartsWith(TEXT("/Game/Generated/Slice/")))
+			{
+				FBCWholeWorld::AddHouse(**It);
+			}
+		}
+		FTimerHandle Once;
+		InWorld.GetTimerManager().SetTimer(Once, this, &UBCBuildingSubsystem::CountHouses, 1.f, false);
+	}
+}
+
+void UBCBuildingSubsystem::CountHouses()
+{
+	const UWorld* World = GetWorld();
+	FString Text;
+	TSharedPtr<FJsonObject> Root;
+	const TArray<TSharedPtr<FJsonValue>>* Wanted = nullptr;
+	if (!World || !FFileHelper::LoadFileToString(Text, *(FPaths::ProjectContentDir() / TEXT("Data/town_houses.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid()
+		|| !Root->TryGetArrayField(UWorld::RemovePIEPrefix(World->GetMapName()), Wanted) || !Wanted)
+	{
+		// Not one of the small maps.
+		return;
+	}
+	TSet<FName> There;
+	for (const ABCBuildingPart* Part : Parts)
+	{
+		if (IsValid(Part) && Part->Layer == EBCBuildingLayer::Shell)
+		{
+			There.Add(Part->BuildingId);
+		}
+	}
+	TArray<FName> Missing;
+	for (const TSharedPtr<FJsonValue>& Item : *Wanted)
+	{
+		const FName Id(*Item->AsString());
+		if (!There.Contains(Id))
+		{
+			Missing.Add(Id);
+		}
+	}
+	FBCWholeWorld::SetNeverBuilt(*World, Wanted->Num(), Missing);
 }
 
 float UBCBuildingSubsystem::GetHour() const
@@ -674,6 +722,10 @@ bool UBCBuildingSubsystem::IsShutForCustomers(FName BuildingId) const
 void UBCBuildingSubsystem::AddPart(ABCBuildingPart* Part)
 {
 	Parts.AddUnique(Part);
+	if (Part->Layer == EBCBuildingLayer::Shell)
+	{
+		FBCWholeWorld::AddHouse(*Part);
+	}
 	if (!Part->BuildingId.IsNone() && Part->GetLamps().Num() > 0)
 	{
 		LitParts.FindOrAdd(Part->BuildingId).AddUnique(Part);
@@ -704,6 +756,10 @@ void UBCBuildingSubsystem::AddPart(ABCBuildingPart* Part)
 void UBCBuildingSubsystem::RemovePart(ABCBuildingPart* Part)
 {
 	Parts.RemoveSwap(Part);
+	if (Part->Layer == EBCBuildingLayer::Shell)
+	{
+		FBCWholeWorld::RemoveHouse(*Part);
+	}
 	if (TArray<TWeakObjectPtr<ABCBuildingPart>>* Lit = LitParts.Find(Part->BuildingId))
 	{
 		Lit->RemoveAllSwap([Part](const TWeakObjectPtr<ABCBuildingPart>& Other) { return !Other.IsValid() || Other.Get() == Part; });

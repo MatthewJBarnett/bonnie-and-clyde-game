@@ -54,7 +54,8 @@ namespace
 		virtual void Refresh(float DeltaTime) override
 		{
 			const UBCOnlineServiceBase* Online = UI()->GetOnline();
-			const FString Error = Online ? Online->GetError() : FString();
+			const FString Trouble = Online ? Online->GetError() : FString();
+			const FString Error = Trouble.IsEmpty() ? UI()->GetFarewell() : Trouble;
 			if (Error != ShownError)
 			{
 				ShownError = Error;

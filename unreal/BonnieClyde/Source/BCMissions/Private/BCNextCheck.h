@@ -81,6 +81,30 @@ private:
 	EResult NoJail();
 	int32 JailCase = 0;
 	void MakeReach();
+	/** In every step, not only in its own: whoever has the keys and sees the town stands in a whole one. What is not so makes the step a NO. BCNextCheckWhole.cpp */
+	void WatchWhole();
+	/** Jumps across the town, the graphics changed three times, a drive right through the town and back, and every car in its first second. */
+	EResult WholeTown();
+	/** The wheel and the pedals of a hurried driver on his way along WholeRoute. False at its end. */
+	bool DriveOn();
+	FString WholeFaults;
+	double WholeBadSince = 0.0;
+	double WholeHeldSince = 0.0;
+	/** The frame before. */
+	double TickedAt = 0.0;
+	double WholeLongest = 0.0;
+	double WholeFastest = 0.0;
+	double WholeWay = 0.0;
+	int32 WholeNext = 0;
+	TArray<FVector> WholeRoute;
+	/** An empty car that has just come into the world: where it stood, and since when (0: looked at). */
+	struct FNewCar
+	{
+		TWeakObjectPtr<APawn> Car;
+		FVector At = FVector::ZeroVector;
+		double Since = 0.0;
+	};
+	TArray<FNewCar> NewCars;
 	/** The gun points at the clerk of the store, and nothing else is pressed: money is in the bag. */
 	EResult Rob();
 	/** Somebody in the street: gun, hands up, E, money. */

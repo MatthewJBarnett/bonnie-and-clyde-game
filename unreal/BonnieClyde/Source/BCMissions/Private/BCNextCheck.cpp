@@ -4,6 +4,7 @@
 
 #include "BCGameFramework.h"
 #include "BCTestMap.h"
+#include "BCWholeWorld.h"
 #include "BCInputSubsystem.h"
 #include "BCLog.h"
 #include "BCMissionRun.h"
@@ -182,6 +183,10 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 480.0;
 	}
+	if (Step == TEXT("whole"))
+	{
+		return 300.0;
+	}
 	if (Step == TEXT("heard"))
 	{
 		return 200.0;
@@ -246,6 +251,8 @@ bool FBCNextCheck::Tick()
 		TalkFaults.Reset();
 		JailCase = 0;
 		TalkTimes = 0;
+		WholeFaults.Reset();
+		WholeBadSince = 0.0;
 		Asked.Reset();
 		Clerk = nullptr;
 		for (double& One : Measured)
@@ -261,6 +268,12 @@ bool FBCNextCheck::Tick()
 			MaxFPS->Set(60.f, ECVF_SetByCode);
 		}
 	}
+	if (const IBCCharacterInterface* Body = World() && Player() ? Cast<IBCCharacterInterface>(Me()) : nullptr; bBegun && bReady && Body && (Body->IsHeldForGround() || FBCWholeWorld::IsCovered()))
+	{
+		// Nobody can do anything behind the picture, so the parts of a step do not count that time. The limit of the whole step does, and WatchWhole says when it is too long.
+		PartSince += FMath::Clamp(Now - TickedAt, 0.0, 0.5);
+	}
+	TickedAt = Now;
 	EResult Result = EResult::Going;
 	const bool bNeedsGame = Step != TEXT("start") && Step != TEXT("title") && Step != TEXT("newgame") && Step != TEXT("opening") && Step != TEXT("intro") && Step != TEXT("load");
 	if (bNeedsGame && !bReady)
@@ -291,9 +304,15 @@ bool FBCNextCheck::Tick()
 			Note = FString::Printf(TEXT("not done after %.0f s, it stopped at part %d. "), LimitOf(Step), Part) + Note;
 		}
 	}
+	WatchWhole();
 	if (Result == EResult::Going)
 	{
 		return true;
+	}
+	if (!WholeFaults.IsEmpty())
+	{
+		Result = EResult::No;
+		Note = TEXT("the town was not whole: ") + WholeFaults + TEXT(". ") + Note;
 	}
 	AllUp();
 	StopLooking();
@@ -464,6 +483,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("nojail"))
 	{
 		return NoJail();
+	}
+	if (Step == TEXT("whole"))
+	{
+		return WholeTown();
 	}
 	if (Step == TEXT("sound"))
 	{

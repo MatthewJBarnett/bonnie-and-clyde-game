@@ -339,7 +339,8 @@ void ABCPlayerController::WatchStuck(float DeltaTime)
 	const IBCLawInterface* Law = IBCLawInterface::Get(this);
 	// Whoever fishes or takes a photograph stands still for as long as they like, with the keys free.
 	const IBCMinigameService* Games = IBCMinigameService::Get(this);
-	const bool bReason = !HomeCharacter || (Games && Games->FindSessionOf(PlayerState)) || HomeCharacter->IsHidden() || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Combatant->IsBeingHeld()
+	// Whoever is held behind the picture until the town is there is let go by ABCCharacter::TickGroundHold, which has its own longest time.
+	const bool bReason = !HomeCharacter || HomeCharacter->IsHeldForGround() || (Games && Games->FindSessionOf(PlayerState)) || HomeCharacter->IsHidden() || !Combatant || Combatant->GetCondition() != EBCCondition::Able || Combatant->IsBeingHeld()
 		|| (Law && Law->GetCustody(PlayerState) == EBCCustody::Held);
 	const FString Body = bReason ? FString() : HomeCharacter->WhatHolds();
 	StuckFor = !bAlive && (InputBlocks.Num() > 0 || !Body.IsEmpty()) ? StuckFor + Passed : 0.f;
@@ -946,7 +947,7 @@ void ABCPlayerController::UpdateFade()
 		bFaded = bWant;
 		if (bWant)
 		{
-			PlayerCameraManager->StartCameraFade(0.f, 1.f, HomeCharacter->IsHeldForGround() ? 0.15f : bJail ? 0.4f : BCTestMap::IsTownGame(GetWorld()) ? 1.5f : 3.f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
+			PlayerCameraManager->StartCameraFade(HomeCharacter->IsHeldForGround() ? 1.f : 0.f, 1.f, HomeCharacter->IsHeldForGround() ? 0.1f : bJail ? 0.4f : BCTestMap::IsTownGame(GetWorld()) ? 1.5f : 3.f, FLinearColor(0.012f, 0.009f, 0.006f), false, true);
 		}
 		else
 		{

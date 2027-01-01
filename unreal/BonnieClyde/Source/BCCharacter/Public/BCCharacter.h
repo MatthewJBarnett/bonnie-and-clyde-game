@@ -436,6 +436,8 @@ protected:
 	UPROPERTY(Replicated) bool bFreeVault = false;
 	UPROPERTY(Replicated) bool bLimps = false;
 	UPROPERTY(ReplicatedUsing = OnRep_HoldForGround) bool bHoldForGround = false;
+	/** They were only moved a few steps: the town around is there already, EBCWhole::Near. */
+	UPROPERTY(Replicated) bool bHoldNear = false;
 
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UBCAppearanceComponent> Appearance;
 	UPROPERTY(VisibleAnywhere, Category = "BC") TObjectPtr<UBCFaceComponent> Face;
@@ -480,7 +482,7 @@ private:
 	/** Server: the only rescue for people out of the world; a car does it for those who sit in it. */
 	bool RescueFromBelow();
 	/** Server: stays where it is until there is ground, here and on the computer of the owner. */
-	void HoldForGround();
+	void HoldForGround(bool bNear = false);
 	/** The menu has changed the graphics, and the engine may be making the ground anew: whoever stands is held where they are until it answers. */
 	void OnGraphicsChanged();
 	/** Held by OnGraphicsChanged: the floor under the feet is waited for, and not the first roof that is back. */
@@ -563,6 +565,9 @@ private:
 	bool bSeatApplied = false;
 	bool bOwnerHasGround = false;
 	float GroundHoldTime = 0.f;
+	/** After this only what a town is made of is waited for, and not the word of a guest, whose own computer covers the picture. Longer than each of the waits in BCWholeWorld.cpp. */
+	static constexpr float LetGoSeconds = 40.f;
+	FString HoldLacks;
 	float PassWait = 0.f;
 	float SinceHurt = 100.f;
 	float LastHealth = 100.f;

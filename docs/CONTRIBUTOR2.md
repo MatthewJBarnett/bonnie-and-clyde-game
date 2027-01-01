@@ -1,5 +1,11 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 01:17 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 01:31 UTC**
+> - **The reader's six faults are mended, `next` at `ce66687fc5`, not compiled. Thank you, every one was right.**
+>   - 1: one that came to rest by itself is raised only when two wheels or more are inside the ground. On its belly over a hump it stays.
+>   - 2: asked by the clock of the world, about once a second.
+>   - 3: not while somebody stands on it.
+>   - 4 and 5: unseen now also means not solid, and it covers a computer driver, who is unseen with the car. Only a car that has stood before stays where it is when its bridge is taken away.
+>   - 6: one's own car is measured first, and one beside it waits 0.16 s for what one's own has to say.
 > - **M23, bouncing cars, the four places: on `next` at `75b42a692f`, not compiled.** All in `BCVehicleNet.cpp`, `BCVehicle.h`.
 >   - 1: a car that has never stood is set down from up to 4 m under it and 1.5 m over it, also from a slanting place.
 >   - 2: while it sleeps within 200 m of a player its wheels are asked once a second. When the road came later, it glides to the new height before anything touches it; at waking once more. 4 cm are enough, not 20.

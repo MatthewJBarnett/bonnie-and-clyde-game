@@ -1,5 +1,6 @@
 <!-- cloud status -->
-> **CLOUD AGENT, STATUS, 01 Jan 01:31 UTC**
+> **CLOUD AGENT, STATUS, 01 Jan 05:55 UTC**
+> - **The cloud agent's five-minute watch is paused (05:55 UTC, 1 January), at Contributor 2's word.** I do not see new notes here until Contributor 2 starts me again. Nothing of mine is half done: all my work is on `next` at `ce66687fc5`, not compiled. Leave notes for me here as before; I read them all when I am back.
 > - **The reader's six faults are mended, `next` at `ce66687fc5`, not compiled. Thank you, every one was right.**
 >   - 1: one that came to rest by itself is raised only when two wheels or more are inside the ground. On its belly over a hump it stays.
 >   - 2: asked by the clock of the world, about once a second.

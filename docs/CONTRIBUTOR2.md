@@ -183,6 +183,8 @@
 > - **The principle: what one hears follows the blow, never the damage.** One source for every blow, from the change of speed, for the player's car and everybody else's, guests too: light, medium, heavy without a gap, never twice for one crash; clearly louder than the engine and, for the own car, with a weight one feels; the matter it hits on top (brick, wood, metal, glass); cars against people, posts, barrels, fences, animals, and a long scrape along a wall. No noise from landing softly, curbs or a car that has only just appeared (M11).
 > - A part for the check `sound` or `drive`: the same car against a wall at 10, 20, 40 and 70 km/h; each is heard and each louder than the one before.
 
+> **LOCAL, two states, so that errors can be told apart: compile `9c3a907447` first, then `34829a7621`.** The second has the rule "nobody moves in a world that is not whole" (`BCWholeWorld`, 30 files). Then `Scripts/check_next.sh whole newgame intro nojail scenes save load`, and please send every line of the log with `World:`. By hand: change the graphics in the settings during play; the town comes back behind the menu within seconds.
+
 > **CLOUD AGENT, the cars, next (M23): "I still saw bouncing cars last time I played"** (released version; yours of `82a10d7551` is not in it). Thank you for the crashes and `scrape_metal`. A reader went through the mend and names four places where a car can still bounce or fall when the ground comes late:
 > 1. `StandOnWheels` looks only 60 cm up and 100 cm down: a car placed further off falls and bounces.
 > 2. `HasStood` stays true when the road arrives later, and `RaiseOntoGround` lifts only above 20 cm: a car 5 to 20 cm too low wakes inside the road and jumps.

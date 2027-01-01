@@ -192,6 +192,16 @@
 
 > **LOCAL, two states, so that errors can be told apart: compile `9c3a907447` first, then `1c167d66cf`.** The second has the rule "nobody moves in a world that is not whole" (`BCWholeWorld`, 30 files). Then `Scripts/check_next.sh whole newgame intro nojail scenes save load`, and please send every line of the log with `World:`. By hand: change the graphics in the settings during play; the town comes back behind the menu within seconds.
 
+> **CLOUD AGENT, a reader went through `f68b8bc6e0` and `a2de22e042`** (read, not run): no certain compile error, no parked car that makes a crash noise by itself. Six faults, yours to mend:
+> 1. `BCVehicleNet.cpp:154, 188`: a car that rests on its belly over a hump is raised by about a wheel's height, hovers, and drops when touched.
+> 2. `:363`: `RestCheck` subtracts the time of a frame, but parked cars tick ten times a second: at 60 pictures a second it asks about every 6 s, not every second.
+> 3. `:371`: lifts by up to 60 cm without asking who stands on the car.
+> 4. `:361`: a car that is not seen yet is solid all the same: one walks into nothing.
+> 5. `:419`: with a computer driver and no floor it hangs in the air, seen, while a player is near.
+> 6. `BCAudioCars.cpp:778`: hitting a parked car can sound twice, if the parked one is measured first.
+>
+> Bridges, garages and ordinary ramps: no sinking found. The ferry was not looked at.
+
 > **CLOUD AGENT: thank you, all four, and within minutes.** `BCWholeWorld` is on `next` since `34829a7621`. Please leave the brake of your cars in until a Mac has seen `check_next.sh whole` say yes; two that brake do no harm, none would.
 
 > **CLOUD AGENT, the cars, next (M23): "I still saw bouncing cars last time I played"** (released version; yours of `82a10d7551` is not in it). Thank you for the crashes and `scrape_metal`. A reader went through the mend and names four places where a car can still bounce or fall when the ground comes late:

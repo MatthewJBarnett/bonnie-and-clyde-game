@@ -73,8 +73,8 @@ public:
 private:
 	/** Only what a town is made of. */
 	static FString AskHard(const UWorld& World, const FVector& Place, EBCWhole How, const AActor* Without, bool bPicture);
-	/** Something has been missing since so many seconds. */
-	static void Help(const UWorld& World, const FVector& Place, double Waited);
+	/** Something is missing. Called at every look as long as it is; counts only the time in which the game really runs. */
+	static void Help(const UWorld& World, const FVector& Place);
 	static void AskAgain(const UWorld& World, const FVector& Place);
 	static bool HasGround(const UWorld& World, const FVector& Place, const AActor* Without);
 	/** The name of a house near by that is not drawn or not solid. Empty: all are. */

@@ -74,6 +74,14 @@ namespace
 		double Since = 0.0;
 		/** Since when somebody waits for a part of the town, held or covered. 0: nobody. */
 		double HardSince = 0.0;
+		/** The wait that began then is counted in Waited and ShadersWaited. */
+		double CountedFor = 0.0;
+		double CountedAt = 0.0;
+		/** Seconds in which the game really ran and something was missing. One long frame, as when a map opens, is half a second and not twenty. */
+		double Waited = 0.0;
+		/** Seconds in which shaders were missing and not one more was made. */
+		double ShadersWaited = 0.0;
+		int32 Jobs = 0;
 		bool bAskedAgain = false;
 		bool bHelped = false;
 		bool bOn = false;
@@ -179,24 +187,49 @@ void FBCWholeWorld::AskAgain(const UWorld& World, const FVector& Place)
 #endif
 }
 
-void FBCWholeWorld::Help(const UWorld& World, const FVector& Place, double Waited)
+void FBCWholeWorld::Help(const UWorld& World, const FVector& Place)
 {
-	if (Waited > AgainSeconds && !Cover.bAskedAgain)
+	const double Now = FPlatformTime::Seconds();
+	if (Cover.CountedFor != Cover.HardSince)
+	{
+		Cover.CountedFor = Cover.HardSince;
+		Cover.CountedAt = Now;
+		Cover.Waited = Cover.ShadersWaited = 0.0;
+	}
+	const double Step = FMath::Clamp(Now - Cover.CountedAt, 0.0, 0.5);
+	Cover.CountedAt = Now;
+	if (IsPictureLost())
+	{
+		int32 Jobs = 0;
+#if WITH_EDITOR
+		Jobs = GShaderCompilingManager ? GShaderCompilingManager->GetNumRemainingJobs() : 0;
+#endif
+		// A slow computer that makes one after the other is not stuck, and to load the town anew would not make it faster.
+		Cover.ShadersWaited = Jobs != Cover.Jobs ? 0.0 : Cover.ShadersWaited + Step;
+		Cover.Jobs = Jobs;
+	}
+	else
+	{
+		// The time of the shaders does not count for a house that is missing after them.
+		Cover.ShadersWaited = 0.0;
+		Cover.Waited += Step;
+	}
+	if (FMath::Max(Cover.Waited, Cover.ShadersWaited) > AgainSeconds && !Cover.bAskedAgain)
 	{
 		Cover.bAskedAgain = true;
 		AskAgain(World, Place);
 	}
-	if (Cover.bHelped || Waited < (IsPictureLost() ? ShaderHelpSeconds : HelpSeconds))
+	if (Cover.bHelped || (Cover.Waited < HelpSeconds && Cover.ShadersWaited < ShaderHelpSeconds))
 	{
 		return;
 	}
 	Cover.bHelped = true;
 	++Helped;
 	Wanted = LoadedAnew == 0 ? EBCWholeHelp::LoadAnew : EBCWholeHelp::FirstPage;
-	UE_LOG(LogBC, Error, TEXT("World: still not whole after %.0f s at %s. Missing: %s. %s"), Waited, *Place.ToCompactString(), *Cover.What,
+	UE_LOG(LogBC, Error, TEXT("World: still not whole after %.0f s at %s. Missing: %s. %s"), Now - Cover.HardSince, *Place.ToCompactString(), *Cover.What,
 		Wanted == EBCWholeHelp::LoadAnew ? TEXT("The town is loaded anew.") : TEXT("Back to the first page."));
 	LoadedAnew = Wanted == EBCWholeHelp::LoadAnew ? 1 : 0;
-	LoadedAnewAt = FPlatformTime::Seconds();
+	LoadedAnewAt = Now;
 }
 
 EBCWholeHelp FBCWholeWorld::TakeHelp()
@@ -413,7 +446,7 @@ bool FBCWholeWorld::Watch(APlayerController& Player, bool bPlaying)
 			else
 			{
 				Cover.HardSince = Cover.HardSince > 0.0 ? Cover.HardSince : Now;
-				Help(*World, Spot, Now - Cover.HardSince);
+				Help(*World, Spot);
 			}
 		}
 		return false;
@@ -476,7 +509,7 @@ bool FBCWholeWorld::Watch(APlayerController& Player, bool bPlaying)
 		else if (Cover.bOn)
 		{
 			// Shown again only when it is whole: nobody sees a half town because the time is up.
-			Help(*World, Here, Now - Cover.HardSince);
+			Help(*World, Here);
 		}
 	}
 	else

@@ -1,5 +1,6 @@
 // ABCVehicle: getting in and out, keys and wires.
 #include "BCVehicle.h"
+#include "BCCarClips.h"
 #include "BCTestMap.h"
 #include "BCFall.h"
 
@@ -39,11 +40,8 @@ namespace
 		}
 	}
 
-	/** The clips of getting in and out, in seconds: when the hand pulls the door shut, and when it pushes it open. */
-	constexpr float EnterClipLength = 1.5f;
-	constexpr float LeaveClipLength = 1.2f;
-	constexpr float DoorPull = 1.15f;
-	constexpr float DoorPush = 0.15f;
+	/** From here the last step to the door point is part of the clip. */
+	constexpr double AtDoor = 28.0;
 
 	/** For the two front seats: the seat beside this one, when it has a door of its own. Else -1. */
 	int32 SeatBeside(const FBCVehicleSpec& Spec, int32 Seat)
@@ -412,16 +410,176 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		return true;
 	}
 
+	if (!MayTake(Pawn, Seat))
+	{
+		return false;
+	}
+	IBCCharacterInterface* Walker = Cast<IBCCharacterInterface>(Pawn);
+	if (Walker)
+	{
+		for (const FComer& Comer : Comers)
+		{
+			if (Comer.Pawn == Pawn && Comer.Seat == Seat && Walker->GetCarAhead() == this)
+			{
+				// On the way already.
+				return true;
+			}
+		}
+		// A driver is pulled out by his own door. To an empty seat one also slides across.
+		const bool bAcross = Seats[Seat].Phase == EBCSeatPhase::Free && GoesAcross(Seat, Local);
+		FVector Door = GetActorTransform().InverseTransformPosition(GetDoorTransform(Seat).GetLocation());
+		Door.Y *= bAcross ? -1.0 : 1.0;
+		if (FVector::Dist2D(Door, Local) > AtDoor)
+		{
+			Comers.RemoveAll([Pawn](const FComer& Comer) { return Comer.Pawn == Pawn; });
+			FComer& Comer = Comers.AddDefaulted_GetRef();
+			Comer.Pawn = Pawn;
+			Comer.Seat = Seat;
+			Comer.Door = Door;
+			// Round the car is further than straight on. Whoever is not there by then was held up by something.
+			const bool bRound = Door.Y * Local.Y < 0.0;
+			Comer.Most = 1.5f + static_cast<float>(FVector::Dist2D(Door, Local) + (bRound ? 450.0 : 0.0)) / 100.f;
+			Walker->WalkToCar(this, Seat, BCCarClips::Sided(BCCarClips::GetIn.Name, Door.Y < 0.0));
+			// Awake for whoever comes: a car at the kerb looks only ten times a second.
+			PushCondition();
+			return true;
+		}
+	}
+	return BeginEnter(Pawn, Seat);
+}
+
+bool ABCVehicle::MayTake(const APawn* Pawn, int32 Seat) const
+{
+	if (!Seats.IsValidIndex(Seat))
+	{
+		return false;
+	}
+	if (Seats[Seat].Phase == EBCSeatPhase::Free)
+	{
+		return true;
+	}
+	const APawn* Victim = GetOccupant(Seat);
+	if (!Victim || Victim == Pawn || IsHuman(Victim) || GetSeatRole(Seat) != EBCSeatRole::Driver || Seats[Seat].Phase == EBCSeatPhase::Entering)
+	{
+		return false;
+	}
+	const IBCCharacterInterface* VictimPerson = Cast<IBCCharacterInterface>(Victim);
+	if (VictimPerson && VictimPerson->IsPlayerSide())
+	{
+		const int32 Free = FindFreeSeat(false);
+		return Free != INDEX_NONE && Free != Seat && Seats[Seat].Phase == EBCSeatPhase::Seated;
+	}
+	return true;
+}
+
+bool ABCVehicle::GoesAcross(int32 Seat, const FVector& Local) const
+{
+	// From the other side of the car: in by the near door and across the empty seat, instead of through the metal.
+	const FBCVehicleSpec& Spec = GetSpec();
+	const int32 Beside = SeatBeside(Spec, Seat);
+	return Beside != INDEX_NONE && Seats[Beside].Phase == EBCSeatPhase::Free && Local.Y * Spec.Seats[Seat].Side < -20.0;
+}
+
+void ABCVehicle::TickComers(float DeltaSeconds)
+{
+	for (int32 Index = Comers.Num() - 1; Index >= 0; --Index)
+	{
+		FComer& Comer = Comers[Index];
+		APawn* Pawn = Comer.Pawn.Get();
+		IBCCharacterInterface* Walker = Cast<IBCCharacterInterface>(Pawn);
+		if (!Walker || Walker->GetCarAhead() != this)
+		{
+			Comers.RemoveAt(Index);
+			continue;
+		}
+		Comer.For += FMath::Min(DeltaSeconds, BCCarClips::LongestStep);
+		const int32 Seat = Comer.Seat;
+		const double Off = FVector::Dist2D(GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation()), Comer.Door);
+		const bool bThere = Off < AtDoor;
+		const bool bGone = !CanUse(Pawn) || !MayTake(Pawn, Seat) || IsWrecked() || Condition.Has(BCVehicleFlag::Burning)
+			|| GetVelocity().Size() > (GetSeatRole(Seat) == EBCSeatRole::RunningBoard || GetSeatRole(Seat) == EBCSeatRole::Cargo ? 550.0 : 320.0) || GetActorUpVector().Z < 0.5 || Walker->GetSeat().Vehicle != nullptr;
+		if (!bThere && !bGone && Comer.For < Comer.Most)
+		{
+			continue;
+		}
+		Comers.RemoveAt(Index);
+		Walker->StopWalkToCar();
+		// Held up two steps from the door, by a post or a friend: the clip glides there. From further away nobody does.
+		const bool bSits = !bGone && (bThere || Off < 130.0) && BeginEnter(Pawn, Seat);
+		if (bSits || !IsHuman(Pawn))
+		{
+			continue;
+		}
+		if (CanUse(Pawn) && !MayTake(Pawn, Seat))
+		{
+			// Somebody was quicker. The next seat, if there is one.
+			const int32 Next = FindSeatNear(Pawn->GetActorLocation(), false);
+			if (Next != INDEX_NONE && Next != Seat && TryEnter(Pawn, Next))
+			{
+				break;
+			}
+		}
+		UBCVehicleUserComponent* User = Pawn->GetController() ? Pawn->GetController()->FindComponentByClass<UBCVehicleUserComponent>() : nullptr;
+		const FString Why = WhyShut(Pawn);
+		if (User && !Why.IsEmpty())
+		{
+			User->ClientRefused(Why);
+		}
+		// The list may have changed.
+		break;
+	}
+}
+
+bool ABCVehicle::BreakOff(APawn* Pawn)
+{
+	const int32 Comer = HasAuthority() ? Comers.IndexOfByPredicate([Pawn](const FComer& Item) { return Item.Pawn == Pawn; }) : INDEX_NONE;
+	if (Comer != INDEX_NONE)
+	{
+		Comers.RemoveAt(Comer);
+		if (IBCCharacterInterface* Walker = Cast<IBCCharacterInterface>(Pawn))
+		{
+			Walker->StopWalkToCar();
+		}
+		return true;
+	}
+	const int32 Seat = HasAuthority() ? FindSeatOf(Pawn) : INDEX_NONE;
+	if (Seat == INDEX_NONE || Seats[Seat].Phase != EBCSeatPhase::Entering)
+	{
+		return false;
+	}
+	const FShow& Show = ShowOf(Seat);
+	const bool bDrags = Show.Move == EMove::DragShut || Show.Move == EMove::DragOpen;
+	// With one leg in the car it goes on: the body would jump back to the door.
+	const bool bMay = bDrags || (!bDraggedOut && (Show.Move == EMove::InShut || Show.Move == EMove::InOpen) && Show.Clip && Show.Time < Show.Clip->Free);
+	return bMay && TryExit(Pawn, true);
+}
+
+ABCVehicle::FShow& ABCVehicle::ShowOf(int32 Seat)
+{
+	// Made together with the seats, see ApplyModel, so that nothing here moves them.
+	static FShow Nobody;
+	return Shows.IsValidIndex(Seat) ? Shows[Seat] : Nobody;
+}
+
+bool ABCVehicle::BeginEnter(APawn* Pawn, int32 Seat)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	const EBCSeatRole Kind = GetSeatRole(Seat);
+	const FVector At = Pawn->GetActorLocation();
+	const FVector Local = GetActorTransform().InverseTransformPosition(At);
+	bool bDrags = false;
 	if (Seats[Seat].Phase != EBCSeatPhase::Free)
 	{
 		APawn* Victim = GetOccupant(Seat);
-		if (!Victim || IsHuman(Victim) || Role != EBCSeatRole::Driver)
+		if (!MayTake(Pawn, Seat) || !Victim)
 		{
 			return false;
 		}
 		// Partners and gang move over; anybody else is pulled out.
 		const IBCCharacterInterface* VictimPerson = Cast<IBCCharacterInterface>(Victim);
 		const bool bFriend = VictimPerson && VictimPerson->IsPlayerSide();
+		IBCCharacterInterface* Hands = Cast<IBCCharacterInterface>(Pawn);
+		IBCAIPerson* AtWheel = Cast<IBCAIPerson>(Victim);
 		if (bFriend)
 		{
 			const int32 Free = FindFreeSeat(false);
@@ -434,21 +592,38 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 		}
 		else
 		{
-			// Out through the near door, past the thief who stands there, and down on the road.
-			Puller = Pawn;
 			JackedAt = GetWorld()->GetTimeSeconds();
-			TryExit(Victim, true);
-			Puller = nullptr;
-			if (IBCAIPerson* Driver = Cast<IBCAIPerson>(Victim); Driver && Driver->IsAliveAndUp())
+			const bool bLeft = Spec.Seats[Seat].Side < 0;
+			const bool bPair = Hands && AtWheel && Hands->HasClip(BCCarClips::Sided(BCCarClips::Thief, bLeft)) && AtWheel->HasClip(BCCarClips::Sided(BCCarClips::Driver, bLeft));
+			// Seen from the grip to the fall: TickEntering. The dead, and whoever has nowhere to go, are out at once as before.
+			const bool bSeen = Hands && AtWheel && AtWheel->IsAliveAndUp() && Victim->GetAttachParentActor() == this && Seats[Seat].Phase == EBCSeatPhase::Seated && FindDragStand(Pawn, bPair);
+			if (bSeen)
 			{
-				const FVector Away = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-				Driver->KnockDownAt((Away * 2.3 + FVector(0.0, 0.0, 0.6)) * 70.0, 1.1f, FVector::ZeroVector, EBCFallHow::Plain);
+				bDrags = true;
+				Dragged = Victim;
+				bDraggedOut = bGripped = false;
+				bDragPair = bPair;
+				ClearSeat(Seat, false);
+			}
+			else
+			{
+				Puller = Pawn;
+				TryExit(Victim, true);
+				Puller = nullptr;
+			}
+			if (IBCAIPerson* Driver = AtWheel; Driver && Driver->IsAliveAndUp())
+			{
+				if (!bSeen)
+				{
+					const FVector Away = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+					Driver->KnockDownAt((Away * 2.3 + FVector(0.0, 0.0, 0.6)) * 70.0, 1.1f, FVector::ZeroVector, EBCFallHow::Plain);
+				}
 				const IBCCombatantInterface* Thief = IBCCombatantInterface::Get(Pawn);
 				const bool bGun = Thief && !Thief->IsHolstered();
 				Driver->SayOneOf(bGun ? TArray<FString>{ TEXT("Don't shoot! Take the car!"), TEXT("All right! I'm getting out!"), TEXT("Take it! Just let me go!") } : TArray<FString>{ TEXT("Hey! That's my car!"), TEXT("Take it! Just let me go!") }, true);
 			}
 			Announce(TEXT("BC.Event.Vehicle.Carjacked"), Pawn, this);
-			if (IBCAIService* People = IBCAIService::Get(this))
+			if (IBCAIService* People = bSeen ? nullptr : IBCAIService::Get(this))
 			{
 				// Without this the driver stood up beside the door and strolled off, and nobody in the street turned round.
 				FBCAIStimulus Fright;
@@ -473,38 +648,313 @@ bool ABCVehicle::TryEnter(APawn* Pawn, int32 Seat)
 	}
 
 	const FBCSeatSpec& SeatSpec = Spec.Seats[Seat];
-	const bool bInside = Role == EBCSeatRole::Driver || Role == EBCSeatRole::Passenger;
-	if (bInside && Condition.Has(BCVehicleFlag::Locked) && !Spec.bOpenTop && !HasOccupants())
-	{
-		BreakGlass(SeatSpec.Side < 0 ? 2 : 3, true);
-		SetFlag(BCVehicleFlag::Locked, false);
-		Announce(TEXT("BC.Event.Vehicle.BrokeIn"), Pawn, this);
-	}
-	// From the other side of the car: in by the near door and across the empty seat, instead of through the metal.
-	const int32 Beside = SeatBeside(Spec, Seat);
-	const bool bAcross = Beside != INDEX_NONE && Seats[Beside].Phase == EBCSeatPhase::Free && Local.Y * SeatSpec.Side < -20.0;
-	const EBCPart DoorPart = bAcross ? Spec.Seats[Beside].Door : SeatSpec.Door;
-	if (DoorPart != EBCPart::Body)
-	{
-		Condition.Open |= BCVehicles::Bit(DoorPart);
-	}
-	PushCondition();
+	const bool bInside = Kind == EBCSeatRole::Driver || Kind == EBCSeatRole::Passenger;
+	FShow& Show = ShowOf(Seat);
+	Show = FShow();
+	Show.bGlass = bInside && Condition.Has(BCVehicleFlag::Locked) && !Spec.bOpenTop && !HasOccupants() && !bDrags;
+	Show.bAcross = !bDrags && GoesAcross(Seat, Local);
+	Show.bLeftSide = (SeatSpec.Side < 0) != Show.bAcross;
 
 	Seats[Seat].Occupant = Pawn;
 	SetPhase(Seat, EBCSeatPhase::Entering);
+	PushCondition();
 	if (IBCCharacterInterface* Actor = Cast<IBCCharacterInterface>(Pawn))
 	{
-		const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
-		const FName Clip(*(Settings.EnterClip.ToString() + ((SeatSpec.Side < 0) != bAcross ? TEXT("_l") : TEXT("_r"))));
 		Actor->SetMovementLocked(TEXT("vehicle"), true);
-		// Played faster than it was made, so that it ends when the seat is taken.
-		Actor->PlayWarpedClip(Clip, GetSeatTransform(Seat), EnterClipLength / FMath::Max(0.3f, Settings.EnterSeconds));
+		Show.Rate = Actor->GetHaste();
+		if (bDrags)
+		{
+			Show.Move = EMove::DragShut;
+			if (bDragPair)
+			{
+				Actor->PlayCarClip(BCCarClips::Sided(BCCarClips::Thief, Show.bLeftSide), GetSeatTransform(Seat), Show.Rate, 0.f);
+				PullOut(Show.Rate, BCCarClips::Drag.Falls, true);
+			}
+			else
+			{
+				// A hand goes in for him.
+				Actor->PlayReach(TEXT("reach"), false, GetSeatTransform(Seat).GetLocation() + FVector(0.0, 0.0, 30.0));
+			}
+		}
+		else
+		{
+			BeginClip(Seat, Pawn, false);
+		}
+	}
+	else
+	{
+		// Townspeople sit in it now, and the picture of them comes after, see ABCNPCCharacter::BeginRideShow.
+		Show.Move = EMove::Wait;
+		Show.Wait = Cast<IBCAIPerson>(Pawn) ? 0.f : UBCVehicleSettings::Get().EnterSeconds;
+		OpenDoor(Seat);
 	}
 	if (Mode == EBCVehicleMode::Frozen && HasGround())
 	{
 		SetMode(EBCVehicleMode::Simulate);
 	}
 	return true;
+}
+
+void ABCVehicle::BeginClip(int32 Seat, APawn* Pawn, bool bDoorOpen)
+{
+	IBCCharacterInterface* Actor = Cast<IBCCharacterInterface>(Pawn);
+	if (!Actor)
+	{
+		return;
+	}
+	FShow& Show = ShowOf(Seat);
+	const float Haste = Actor->GetHaste();
+	if (!BCCarClips::Fits(GetSeatRole(Seat), GetDoorTransform(Seat).GetLocation(), GetSeatTransform(Seat).GetLocation()))
+	{
+		// Onto a saddle or a truck bed: they sit now, and the body comes after (ABCCharacter::GetSeatSlip).
+		Show.Move = EMove::Wait;
+		Show.Clip = nullptr;
+		Show.Time = 0.f;
+		Show.Wait = 0.1f;
+		OpenDoor(Seat);
+		return;
+	}
+	const FName New = BCCarClips::Sided(BCCarClips::GetIn.Name, Show.bLeftSide);
+	const bool bNew = Actor->HasClip(New);
+	Show.Clip = bNew ? &BCCarClips::GetIn : &BCCarClips::OldIn;
+	Show.Rate = Show.Clip->Pace * Haste;
+	Show.Time = bNew ? (bDoorOpen ? Show.Clip->Free : 0.f) : (bDoorOpen ? 0.f : -BCCarClips::DoorFirst * Show.Rate);
+	Show.Move = bDoorOpen ? EMove::InOpen : EMove::InShut;
+	if (!bNew && !bDoorOpen)
+	{
+		// The old clip begins beside an open door.
+		OpenDoor(Seat);
+		Show.Move = EMove::InOpen;
+	}
+	Actor->PlayCarClip(bNew ? New : BCCarClips::Sided(BCCarClips::OldIn.Name, Show.bLeftSide), GetSeatTransform(Seat), Show.Rate, Show.Time);
+}
+
+void ABCVehicle::OpenDoor(int32 Seat)
+{
+	const FBCVehicleSpec& Spec = GetSpec();
+	FShow& Show = ShowOf(Seat);
+	if (Show.bGlass)
+	{
+		Show.bGlass = false;
+		BreakGlass(Show.bLeftSide ? 2 : 3, true);
+		SetFlag(BCVehicleFlag::Locked, false);
+		Announce(TEXT("BC.Event.Vehicle.BrokeIn"), GetOccupant(Seat), this);
+	}
+	const int32 Beside = Show.bAcross ? SeatBeside(Spec, Seat) : INDEX_NONE;
+	const EBCPart DoorPart = Spec.Seats[Beside != INDEX_NONE ? Beside : Seat].Door;
+	if (DoorPart != EBCPart::Body && !IsWrecked() && (Condition.Open & BCVehicles::Bit(DoorPart)) == 0)
+	{
+		Condition.Open |= BCVehicles::Bit(DoorPart);
+		PushCondition();
+	}
+}
+
+void ABCVehicle::ShutDoors(int32 Seat)
+{
+	const uint32 Bits = DoorsBehind(GetSpec(), Seats, Seat);
+	if ((Condition.Open & Bits) != 0)
+	{
+		Condition.Open &= ~Bits;
+		PushCondition();
+	}
+}
+
+void ABCVehicle::SwingDoor(int32 Seat, float OpenIn, float ShutIn)
+{
+	if (HasAuthority() && Seats.IsValidIndex(Seat) && !IsWrecked() && GetSpec().Seats[Seat].Door != EBCPart::Body)
+	{
+		FShow& Show = ShowOf(Seat);
+		const double Now = GetWorld()->GetTimeSeconds();
+		Show.OpenAt = Now + FMath::Max(0.01f, OpenIn);
+		Show.ShutAt = FMath::Max(Show.OpenAt + 0.4, Now + ShutIn);
+		// Awake, or it would look only ten times a second.
+		QuietFor = 0.f;
+		SetActorTickInterval(0.f);
+	}
+}
+
+// ---------------------------------------------------------------- the driver who is pulled out
+
+bool ABCVehicle::FindDragStand(const APawn* Thief, bool bPair)
+{
+	// In the clip both share the door point. Without it he comes down one step behind the thief.
+	const FTransform Door = GetDoorTransform(0);
+	FVector Place = Door.GetLocation();
+	if (!bPair)
+	{
+		Place -= GetActorForwardVector().GetSafeNormal2D() * 78.0;
+	}
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCVehicleDrag), false, this);
+	Params.AddIgnoredActor(Thief);
+	Params.AddIgnoredActor(GetOccupant(0));
+	FHitResult Ground;
+	const FVector Top(Place.X, Place.Y, GetActorLocation().Z + 180.0);
+	if (!GetWorld()->LineTraceSingleByChannel(Ground, Top, Top - FVector(0.0, 0.0, 520.0), ECC_Pawn, Params) || Ground.bStartPenetrating)
+	{
+		return false;
+	}
+	const FVector Stand = Ground.ImpactPoint + FVector(0.0, 0.0, 94.0);
+	if (GetWorld()->OverlapBlockingTestByChannel(Stand, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(30.f, 86.f), Params))
+	{
+		return false;
+	}
+	DragStand = FTransform(FRotator(0.0, Door.Rotator().Yaw + 180.0, 0.0), Stand);
+	return true;
+}
+
+void ABCVehicle::PullOut(float Rate, float Seconds, bool bClip)
+{
+	APawn* Victim = Dragged.Get();
+	IBCAIPerson* Driver = Cast<IBCAIPerson>(Victim);
+	bDraggedOut = true;
+	if (Driver && !Driver->BeDragged(DragStand, bClip ? BCCarClips::Sided(BCCarClips::Driver, GetSpec().Seats[0].Side < 0) : FName(), Rate, Seconds / FMath::Max(0.1f, Rate)))
+	{
+		// Shot in the meantime: no clip any more, only out.
+		Driver->SetVehicle(nullptr, INDEX_NONE);
+	}
+}
+
+void ABCVehicle::ThrowDown(APawn* Thief)
+{
+	APawn* Victim = Dragged.Get();
+	Dragged = nullptr;
+	bDraggedOut = false;
+	if (!Victim)
+	{
+		return;
+	}
+	Announce(TEXT("BC.Event.Vehicle.Exited"), Victim, this, NAME_None, 0.f);
+	if (Condition.Has(BCVehicleFlag::Engine) && GetVelocity().Size() < 200.0)
+	{
+		SetEngineOn(false);
+	}
+	if (IBCAIPerson* Driver = Cast<IBCAIPerson>(Victim); Driver && Driver->IsAliveAndUp())
+	{
+		// Away from the car, and behind the thief who stands in the door.
+		const FVector Away = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+		const FVector Back = GetActorForwardVector().GetSafeNormal2D() * -1.0;
+		Driver->KnockDownAt((Away * 1.7 + Back * 0.8 + FVector(0.0, 0.0, 0.4)) * 70.0, 1.1f, FVector::ZeroVector, EBCFallHow::Plain);
+	}
+	if (IBCAIService* People = IBCAIService::Get(this))
+	{
+		// Without this the driver stood up beside the door and strolled off, and nobody in the street turned round.
+		FBCAIStimulus Fright;
+		Fright.Type = EBCAIStimulus::Crime;
+		Fright.Crime = TEXT("car_theft");
+		Fright.Position = Victim->GetActorLocation();
+		Fright.Severity = 0.8f;
+		Fright.Source = Thief;
+		People->ReportStimulus(Fright);
+	}
+}
+
+void ABCVehicle::LetDriverGo()
+{
+	APawn* Victim = Dragged.Get();
+	IBCAIPerson* Driver = Cast<IBCAIPerson>(Victim);
+	if (!Driver)
+	{
+		Dragged = nullptr;
+		return;
+	}
+	// He may have been out of the seat for a moment already, in the clip; until the grip he sinks back into it.
+	if (IsWrecked() || IsActorBeingDestroyed() || bGripped || !Driver->IsAliveAndUp() || Seats[0].Occupant != nullptr)
+	{
+		if (!bDraggedOut)
+		{
+			PullOut(1.f, 0.4f, false);
+		}
+		ThrowDown(nullptr);
+		return;
+	}
+	Dragged = nullptr;
+	const bool bWasOut = bDraggedOut;
+	bDraggedOut = false;
+	if (bWasOut)
+	{
+		Driver->SetVehicle(this, 0);
+	}
+	else
+	{
+		SetSeatOccupant(0, Victim);
+	}
+	SwingDoor(0, 0.f, 0.5f);
+	if (IBCAIService* People = IBCAIService::Get(this))
+	{
+		// Nobody waits for a second try.
+		People->DriveTo(this, GetActorLocation() + GetActorForwardVector() * 30000.0, nullptr, 1300.f, false);
+	}
+}
+
+void ABCVehicle::TickEntering(int32 Seat, APawn* Pawn, float Step)
+{
+	FShow& Show = ShowOf(Seat);
+	const float Before = Show.Time;
+	Show.Time += Step * Show.Rate;
+	const BCCarClips::FDrag& Drag = bDragPair ? BCCarClips::Drag : BCCarClips::PlainDrag;
+	const float T = Show.Time;
+	// Each case goes on by one step at most, however long the frame was.
+	switch (Show.Move)
+	{
+	case EMove::DragShut:
+		if (T > Drag.Opens)
+		{
+			OpenDoor(Seat);
+			Show.Move = EMove::DragOpen;
+		}
+		break;
+	case EMove::DragOpen:
+		if (T > Drag.Grip)
+		{
+			if (!bDraggedOut)
+			{
+				PullOut(Show.Rate, Drag.Falls - Drag.Grip, false);
+			}
+			bGripped = true;
+			Show.Move = EMove::DragPulled;
+		}
+		break;
+	case EMove::DragPulled:
+		if (T > Drag.Falls)
+		{
+			Show.Move = EMove::DragDown;
+			ThrowDown(Pawn);
+		}
+		break;
+	case EMove::DragDown:
+		if (T > Drag.Ends)
+		{
+			BeginClip(Seat, Pawn, true);
+		}
+		break;
+	case EMove::InShut:
+		if (Show.Clip && T > Show.Clip->Opens)
+		{
+			OpenDoor(Seat);
+			Show.Move = EMove::InOpen;
+		}
+		break;
+	case EMove::InOpen:
+		if (Show.Clip && T > Show.Clip->Shuts)
+		{
+			ShutDoors(Seat);
+			Show.Move = EMove::InClosed;
+		}
+		break;
+	case EMove::InClosed:
+		if (Show.Clip && T > Show.Clip->Ends)
+		{
+			SitDown(Seat, Pawn);
+		}
+		break;
+	default:
+		// Without a clip. Never in the frame in which it began.
+		if (Before > 0.f && T > Show.Wait)
+		{
+			SitDown(Seat, Pawn);
+		}
+		break;
+	}
 }
 
 void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
@@ -524,6 +974,11 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 		Person->SetMovementLocked(TEXT("vehicle"), false);
 		Person->EnterSeat(Chair);
 	}
+	else if (IBCAIPerson* Other = Cast<IBCAIPerson>(Pawn))
+	{
+		// One of BCAI's people: attached by themselves, and they know that they sit.
+		Other->SetVehicle(this, Seat);
+	}
 	else if (Pawn->GetAttachParentActor() != this)
 	{
 		// A plain pawn: attachment replicates by itself.
@@ -538,7 +993,16 @@ void ABCVehicle::SitDown(int32 Seat, APawn* Pawn)
 		Pawn->SetActorRelativeRotation(FRotator(0.0, SeatSpec.Yaw, 0.0));
 	}
 
-	if (SeatSpec.Door != EBCPart::Body)
+	FShow& Show = ShowOf(Seat);
+	const bool bLater = Show.ShutAt > 0.0 || Show.Move == EMove::Wait;
+	if (bLater && Show.ShutAt <= 0.0)
+	{
+		// The body is still on its way.
+		SwingDoor(Seat, 0.f, 0.7f);
+	}
+	Show.Move = EMove::None;
+	Show.Clip = nullptr;
+	if (SeatSpec.Door != EBCPart::Body && !bLater)
 	{
 		Condition.Open &= ~BCVehicles::Bit(SeatSpec.Door);
 		PushCondition();
@@ -606,6 +1070,12 @@ void ABCVehicle::TakeWheel(APawn* Pawn)
 	if (const IBCCharacterInterface* Hand = Cast<IBCCharacterInterface>(Pawn))
 	{
 		LastDriver = Hand->IsPlayerSide() ? Hand->GetCastId() : FName();
+	}
+	const IBCCharacterInterface* Crew = Cast<IBCCharacterInterface>(Pawn);
+	if (Condition.Has(BCVehicleFlag::Siren) && (IsHuman(Pawn) || (Crew && Crew->IsPlayerSide())))
+	{
+		// The police switched it on for their chase, and with them gone nobody would ever switch it off.
+		SetSiren(false);
 	}
 	// A new hand on the wheel: a new epoch, starting from exactly here.
 	const uint8 Epoch = NetState.Epoch + 1;
@@ -780,6 +1250,11 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 		PushCondition();
 	}
 	ClearSeat(Seat, true);
+	{
+		FShow& Show = ShowOf(Seat);
+		Show = FShow();
+		Show.Move = bAnimate ? EMove::OutShut : EMove::OutOpen;
+	}
 
 	const FRotator Facing(0.0, Door.Rotator().Yaw + 180.0, 0.0);
 	if (IBCCharacterInterface* Person = Cast<IBCCharacterInterface>(Pawn))
@@ -790,6 +1265,16 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 		if (Was != EBCSeatPhase::Entering)
 		{
 			Person->LeaveSeat(Out, Facing);
+		}
+		else
+		{
+			for (const FBCCarClip* Clip : { &BCCarClips::GetIn, &BCCarClips::OldIn })
+			{
+				Person->StopClip(BCCarClips::Sided(Clip->Name, true));
+				Person->StopClip(BCCarClips::Sided(Clip->Name, false));
+			}
+			Person->StopClip(BCCarClips::Sided(BCCarClips::Thief, true));
+			Person->StopClip(BCCarClips::Sided(BCCarClips::Thief, false));
 		}
 		if (Speed > 380.f)
 		{
@@ -811,8 +1296,13 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 		}
 		else if (bAnimate)
 		{
-			const FName Clip(*(Settings.LeaveClip.ToString() + (Spec.Seats[Seat].Side < 0 ? TEXT("_l") : TEXT("_r"))));
-			Person->PlayClip(Clip, false, false, LeaveClipLength / FMath::Max(0.3f, Settings.LeaveSeconds));
+			const bool bLeft = Spec.Seats[Seat].Side < 0;
+			const FName New = BCCarClips::Sided(BCCarClips::GetOut.Name, bLeft);
+			const bool bNew = Person->HasClip(New);
+			FShow& Show = ShowOf(Seat);
+			Show.Clip = bNew ? &BCCarClips::GetOut : &BCCarClips::OldOut;
+			Show.Rate = Show.Clip->Pace * Person->GetHaste();
+			Person->PlayClip(bNew ? New : BCCarClips::Sided(BCCarClips::OldOut.Name, bLeft), false, false, Show.Rate);
 		}
 	}
 	else if (Pawn->GetAttachParentActor() == this)
@@ -832,7 +1322,11 @@ bool ABCVehicle::TryExit(APawn* Pawn, bool bForce)
 	}
 	Announce(TEXT("BC.Event.Vehicle.Exited"), Pawn, this, NAME_None, static_cast<float>(Seat));
 
-	if (Seat == 0 && Condition.Has(BCVehicleFlag::Engine) && Speed < 200.f && !IsHuman(Pawn))
+	if (Seat == 0 && Dragged.IsValid() && Dragged != Pawn)
+	{
+		LetDriverGo();
+	}
+	else if (Seat == 0 && Condition.Has(BCVehicleFlag::Engine) && Speed < 200.f && !IsHuman(Pawn))
 	{
 		SetEngineOn(false);
 	}
@@ -951,17 +1445,38 @@ void ABCVehicle::TickBoards()
 	}
 }
 
-void ABCVehicle::TickSeats()
+void ABCVehicle::TickSeats(float DeltaSeconds)
 {
 	if (Seats.ContainsByPredicate([](const FBCSeatState& Seat) { return Seat.Phase == EBCSeatPhase::Seated; }))
 	{
 		TickBoards();
 	}
+	if (Comers.Num() > 0)
+	{
+		TickComers(DeltaSeconds);
+	}
 	const float Now = ServerNow();
+	const float Step = FMath::Min(DeltaSeconds, BCCarClips::LongestStep);
 	const UBCVehicleSettings& Settings = UBCVehicleSettings::Get();
 	for (int32 i = 0; i < Seats.Num(); ++i)
 	{
 		FBCSeatState& Seat = Seats[i];
+		FShow& Show = ShowOf(i);
+		if (Show.ShutAt > 0.0)
+		{
+			// For townspeople, who are in or out already while the picture of them still moves.
+			const double Clock = GetWorld()->GetTimeSeconds();
+			if (Show.OpenAt > 0.0 && Clock >= Show.OpenAt)
+			{
+				Show.OpenAt = 0.0;
+				OpenDoor(i);
+			}
+			else if (Show.OpenAt <= 0.0 && Clock >= Show.ShutAt)
+			{
+				Show.ShutAt = 0.0;
+				ShutDoors(i);
+			}
+		}
 		if (Seat.Phase == EBCSeatPhase::Free)
 		{
 			continue;
@@ -969,21 +1484,20 @@ void ABCVehicle::TickSeats()
 		const float Age = Now - Seat.Since;
 		if (Seat.Phase == EBCSeatPhase::Leaving)
 		{
-			const EBCPart Door = GetSpec().Seats[i].Door;
-			if (Age > Settings.LeaveSeconds)
+			Show.Time += Step * Show.Rate;
+			if (Show.Move == EMove::OutShut)
 			{
-				const uint32 Bits = DoorsBehind(GetSpec(), Seats, i);
-				if ((Condition.Open & Bits) != 0)
+				if (Show.Time > (Show.Clip ? Show.Clip->Opens : 0.f))
 				{
-					Condition.Open &= ~Bits;
-					PushCondition();
+					Show.Move = EMove::OutOpen;
+					OpenDoor(i);
 				}
-				SetPhase(i, EBCSeatPhase::Free);
 			}
-			else if (Age > DoorPush && Door != EBCPart::Body && !IsWrecked() && (Condition.Open & BCVehicles::Bit(Door)) == 0)
+			else if (Show.Time > (Show.Clip ? Show.Clip->Shuts : Settings.LeaveSeconds))
 			{
-				Condition.Open |= BCVehicles::Bit(Door);
-				PushCondition();
+				Show.Move = EMove::None;
+				ShutDoors(i);
+				SetPhase(i, EBCSeatPhase::Free);
 			}
 			continue;
 		}
@@ -992,6 +1506,10 @@ void ABCVehicle::TickSeats()
 		{
 			// Left the game or was removed.
 			ClearSeat(i, false);
+			if (i == 0 && Dragged.IsValid())
+			{
+				LetDriverGo();
+			}
 			continue;
 		}
 		if (Seat.Phase == EBCSeatPhase::Entering)
@@ -1001,18 +1519,9 @@ void ABCVehicle::TickSeats()
 			{
 				TryExit(Pawn, true);
 			}
-			else if (Age > Settings.EnterSeconds)
+			else
 			{
-				SitDown(i, Pawn);
-			}
-			else if (Age > DoorPull * Settings.EnterSeconds / EnterClipLength)
-			{
-				const uint32 Bits = DoorsBehind(GetSpec(), Seats, i);
-				if ((Condition.Open & Bits) != 0)
-				{
-					Condition.Open &= ~Bits;
-					PushCondition();
-				}
+				TickEntering(i, Pawn, Step);
 			}
 		}
 		else if (Seat.Phase == EBCSeatPhase::HotWiring && Age > HotWireSeconds)
@@ -1039,6 +1548,20 @@ void ABCVehicle::SetAIControls(float Throttle, float Brake, float Steering, bool
 	ComputerInput.Brake = FMath::Clamp(Brake, 0.f, 1.f);
 	ComputerInput.Steer = FMath::Clamp(Steering, -1.f, 1.f);
 	ComputerInput.bHandbrake = bHandbrake;
+	const APawn* AtWheel = Comers.Num() > 0 ? GetOccupant(0) : nullptr;
+	const IBCCharacterInterface* Crew = Cast<IBCCharacterInterface>(AtWheel);
+	if (AtWheel && !(Crew && Crew->IsPlayerSide()) && Comers.ContainsByPredicate([](const FComer& Comer) { return Comer.Seat == 0; }))
+	{
+		// Somebody comes for the wheel: the driver stares at them with his foot on the brake. Else he would be gone before anybody is at the door.
+		ComputerInput.Throttle = 0.f;
+		ComputerInput.Brake = 1.f;
+	}
+	if (GetVelocity().SizeSquared() < FMath::Square(200.0) && Shows.ContainsByPredicate([](const FShow& Show) { return Show.ShutAt > 0.0; }))
+	{
+		// Nobody drives off with a door open and one leg in the street.
+		ComputerInput.Throttle = 0.f;
+		ComputerInput.Brake = 1.f;
+	}
 	ComputerInputTime = GetWorld()->GetTimeSeconds();
 }
 
@@ -1071,6 +1594,11 @@ void ABCVehicle::SetSeatOccupant(int32 Seat, APawn* Pawn)
 {
 	if (!HasAuthority() || !Seats.IsValidIndex(Seat) || Seats[Seat].Occupant == Pawn)
 	{
+		return;
+	}
+	if (!Pawn && Seat == 0 && Dragged.IsValid() && Seats[0].Occupant != Dragged.Get())
+	{
+		// That is the driver who is being pulled out. The seat belongs to the thief already.
 		return;
 	}
 	if (!Pawn)

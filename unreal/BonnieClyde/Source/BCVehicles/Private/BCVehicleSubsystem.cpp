@@ -792,6 +792,12 @@ void UBCVehicleSubsystem::RequestEnter(APawn* Vehicle, int32 Seat)
 	if (User && Vehicle)
 	{
 		const APlayerController* Player = Cast<APlayerController>(User->GetOwner());
+		const IBCCharacterInterface* Walker = Player ? Cast<IBCCharacterInterface>(Player->GetPawn()) : nullptr;
+		if ((Walker && Walker->GetCarAhead()) || GetWorld()->GetTimeSeconds() - BrokeOffAt < 0.3)
+		{
+			// The second press breaks it off (UBCVehicleUserComponent); it must not begin it again in the same moment.
+			return;
+		}
 		IBCCharacterInterface* Person = Player && !Player->HasAuthority() ? Cast<IBCCharacterInterface>(Player->GetPawn()) : nullptr;
 		if (Person)
 		{
@@ -799,6 +805,18 @@ void UBCVehicleSubsystem::RequestEnter(APawn* Vehicle, int32 Seat)
 			Person->PlayClip(TEXT("pickup"), true, false, 1.f);
 		}
 		User->ServerEnter(Cast<ABCVehicle>(Vehicle), static_cast<uint8>(FMath::Clamp(Seat, 0, 255)));
+	}
+}
+
+void UBCVehicleSubsystem::RequestBreakOff()
+{
+	UBCVehicleUserComponent* User = UBCVehicleUserComponent::GetLocal(GetWorld());
+	// Asked in every frame while the key is down; a few times a second is enough.
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (User && Now - BrokeOffAt > 0.3)
+	{
+		BrokeOffAt = Now;
+		User->ServerBreakOff();
 	}
 }
 

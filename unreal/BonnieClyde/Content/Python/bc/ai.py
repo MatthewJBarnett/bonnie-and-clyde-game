@@ -73,6 +73,8 @@ CLIPS = {
                                'fear_counter', 'sit_up', 'sit_rise', 'sit_drop', 'sit_fear', 'counter_alarm', 'counter_drawer', 'counter_notes', 'counter_bag')},
     # Wagons and horses
     **{act: [act] for act in ('wagon_drive', 'wagon_sit', 'wagon_go', 'wagon_stop', 'hold_horse', 'pet_horse', 'hitch_horse')},
+    # Into a car, out of it, and pulled out of it: BCCarClips.h. enter_car is what they have until get_in is there.
+    **{clip + side: [clip + side] for clip in ('get_in', 'get_out', 'dragged_out', 'enter_car') for side in ('_l', '_r')},
     'light_cigarette': ['light_cigarette'], 'smoke': ['smoke'],
     'idle_2': ['idle_2'], 'idle_3': ['idle_3'], 'guard': ['guard'], 'sit_talk': ['sit_talk'],
     'punch': ['melee', 'melee_1', 'punch'], 'hit': ['hit', 'stagger'], 'throw': ['throw'],

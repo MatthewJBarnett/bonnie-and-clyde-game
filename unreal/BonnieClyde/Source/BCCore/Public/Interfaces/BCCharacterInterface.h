@@ -184,6 +184,17 @@ public:
 	/** As PlayClip, with a root motion clip that is warped so that it ends at Target. The clip needs a Motion Warping window called "Target". */
 	virtual void PlayWarpedClip(FName Clip, const FTransform& Target, float Rate) = 0;
 	virtual void StopClip(FName Clip) = 0;
+	/** Is this clip in their animation set? */
+	virtual bool HasClip(FName Clip) const { return false; }
+	/** Server. On foot to the door of this seat, round the car where it is in the way; Clip is the one that follows and says by its _l or _r which door. StopWalkToCar ends it. */
+	virtual void WalkToCar(AActor* Vehicle, int32 Seat, FName Clip) {}
+	virtual void StopWalkToCar() {}
+	/** Server and own machine: the car to whose door they are walking. */
+	virtual const AActor* GetCarAhead() const { return nullptr; }
+	/** Server. One of the clips of BCCarClips.h, begun Skip seconds into it; below zero they wait at the door first. */
+	virtual void PlayCarClip(FName Clip, const FTransform& Seat, float Rate, float Skip) { PlayWarpedClip(Clip, Seat, Rate); }
+	/** Server: above 1 when they have just been hurt and everything has to go quicker. */
+	virtual float GetHaste() const { return 1.f; }
 	/** Server. One half of a scene for two, see BCPair.h: turned to Yaw at once. Without bPlay only the answer whether it could be played now. */
 	virtual bool PlayPairClip(FName Clip, float Yaw, bool bPlay) { return false; }
 	virtual void SetEmotion(EBCEmotion Emotion) = 0;

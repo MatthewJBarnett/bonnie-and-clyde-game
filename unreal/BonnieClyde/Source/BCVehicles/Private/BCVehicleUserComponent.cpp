@@ -127,6 +127,26 @@ void UBCVehicleUserComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		bCareHeld = bCare;
 		ServerCare(bCare);
 	}
+	const IBCCharacterInterface* Walker = Cast<IBCCharacterInterface>(Person);
+	const bool bComes = (Walker && Walker->GetCarAhead()) || (Vehicle && Vehicle->GetSeatPhase(Vehicle->FindSeatOf(Person)) == EBCSeatPhase::Entering);
+	if (bComes && !bCame)
+	{
+		// The key that began it is still down.
+		Held.Add(BCInput::EnterVehicle, true);
+		Held.Add(BCInput::Interact, true);
+	}
+	bCame = bComes;
+	if (bComes)
+	{
+		// Both are looked at, or the second would count as pressed later.
+		const bool bKey = Pressed(BCInput::EnterVehicle);
+		UBCVehicleServiceBase* Cars = Pressed(BCInput::Interact) || bKey ? UBCVehicleServiceBase::Get(this) : nullptr;
+		if (Cars)
+		{
+			Cars->RequestBreakOff();
+		}
+		return;
+	}
 	if (!Vehicle)
 	{
 		bHornHeld = false;
@@ -302,9 +322,32 @@ void UBCVehicleUserComponent::ServerExit_Implementation()
 {
 	APawn* Person = GetPerson();
 	ABCVehicle* Vehicle = Allow() ? UBCVehicleSubsystem::FindVehicleOf(Person) : nullptr;
-	if (Vehicle)
+	if (Vehicle && Vehicle->GetSeatPhase(Vehicle->FindSeatOf(Person)) == EBCSeatPhase::Entering)
+	{
+		Vehicle->BreakOff(Person);
+	}
+	else if (Vehicle)
 	{
 		Vehicle->TryExit(Person, false);
+	}
+}
+
+void UBCVehicleUserComponent::ServerBreakOff_Implementation()
+{
+	APawn* Person = GetPerson();
+	const IBCCharacterInterface* Walker = Cast<IBCCharacterInterface>(Person);
+	if (!Walker || !Allow())
+	{
+		return;
+	}
+	ABCVehicle* Vehicle = UBCVehicleSubsystem::FindVehicleOf(Person);
+	if (!Vehicle)
+	{
+		Vehicle = const_cast<ABCVehicle*>(Cast<ABCVehicle>(Walker->GetCarAhead()));
+	}
+	if (Vehicle)
+	{
+		Vehicle->BreakOff(Person);
 	}
 }
 

@@ -236,6 +236,15 @@ bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 			Output.Pose[Index].SetTranslation(Output.Pose[Index].GetTranslation() * (Rest.Z / ClipHips));
 		}
 	}
+	if (Frame.bBend && Bone[BCNPCBone::Hips] != INDEX_NONE)
+	{
+		// As for the players, FBCLocomotionNode::PlaceHips: beside the door in the size of the person, on the seat where the seat is.
+		const FCompactPoseBoneIndex Hips(Bone[BCNPCBone::Hips]);
+		const FVector Sized = Output.Pose[Hips].GetTranslation();
+		const FVector Raw = Sized * (ClipHips / FMath::Max(1.0, Bones.GetRefPoseTransform(Hips).GetTranslation().Z));
+		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y / Frame.BendMade.Y, 0.0, 1.0));
+		Output.Pose[Hips].SetTranslation(FMath::Lerp(Sized, Raw + Frame.BendSeat - Frame.BendMade, Share));
+	}
 	if (Frame.From.IsValid() && Frame.FromWeight > 0.01f)
 	{
 		const float Share = FMath::SmoothStep(0.f, 1.f, Frame.FromWeight);
@@ -257,6 +266,12 @@ bool FBCNPCAnimProxy::Evaluate(FPoseContext& Output)
 	else
 	{
 		bPlanted = false;
+	}
+	if (Frame.bPlaced && Bone[BCNPCBone::Hips] != INDEX_NONE)
+	{
+		const FCompactPoseBoneIndex Hips(Bone[BCNPCBone::Hips]);
+		Output.Pose[Hips] = Output.Pose[Hips] * Frame.Placed;
+		Output.Pose[Hips].NormalizeRotation();
 	}
 	Passed = 0.f;
 	return true;

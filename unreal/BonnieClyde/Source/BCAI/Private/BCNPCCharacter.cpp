@@ -7,6 +7,7 @@
 #include "BCAIWorldComponent.h"
 #include "BCBarks.h"
 #include "BCBrainComponent.h"
+#include "BCCarClips.h"
 #include "BCCollision.h"
 #include "BCCrowdSubsystem.h"
 #include "BCEventSubsystem.h"
@@ -544,12 +545,19 @@ void ABCNPCCharacter::SetVehicle(APawn* Vehicle, int32 Seat)
 		return;
 	}
 	APawn* Old = Ride.Vehicle;
+	const int32 OldSeat = Ride.Seat;
 	if (IBCAIVehicle* OldCar = Cast<IBCAIVehicle>(Old))
 	{
 		OldCar->SetSeatOccupant(Ride.Seat, nullptr);
 	}
 	Ride.Vehicle = Vehicle;
 	Ride.Seat = static_cast<int8>(Vehicle ? Seat : -1);
+	if (Vehicle || !Ride.bDragged)
+	{
+		Ride.bClip = Ride.bDragged = false;
+		Ride.Seconds = 0.5f;
+		Ride.Rate = 1.f;
+	}
 	MARK_PROPERTY_DIRTY_FROM_NAME(ABCNPCCharacter, Ride, this);
 	if (Vehicle)
 	{
@@ -598,6 +606,21 @@ void ABCNPCCharacter::SetVehicle(APawn* Vehicle, int32 Seat)
 		Place.Z += GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 4.0;
 		SetActorLocationAndRotation(Place, FRotator(0.0, Side.Rotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 		GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+		const IBCVehicleInterface* Metal = Cast<IBCVehicleInterface>(Old);
+		const FVector Door = Metal && OldSeat >= 0 ? Metal->GetDoorTransform(OldSeat).GetLocation() : FVector::ZeroVector;
+		const FName Clip = BCCarClips::Sided(BCCarClips::GetOut.Name, Old->GetActorTransform().InverseTransformPosition(Door).Y < 0.0);
+		if (Metal && FindClip(Clip) && !bRagdoll && GetCondition() == EBCCondition::Able && FVector::DistSquared2D(Door, Place) < FMath::Square(60.0)
+			&& Old->GetVelocity().SizeSquared() < FMath::Square(150.0) && BCCarClips::Fits(Metal->GetSeatRole(OldSeat), Door, Metal->GetSeatTransform(OldSeat).GetLocation()))
+		{
+			// With the clip they step out onto the door point and stay there until both feet stand. Whoever has a fight waiting is quicker.
+			SetActorLocation(FVector(Door.X, Door.Y, Place.Z), false, nullptr, ETeleportType::TeleportPhysics);
+			Ride.bClip = true;
+			Ride.Rate = Behavior == EBCAIBehavior::Combat ? BCCarClips::Haste : 1.f;
+			Ride.Seconds = BCCarClips::GetOut.Free / Ride.Rate;
+			GetCharacterMovement()->StopMovementImmediately();
+			GetCharacterMovement()->SetMovementMode(MOVE_None);
+			SceneHold = GetWorld()->GetTimeSeconds() + Ride.Seconds;
+		}
 	}
 	ApplyRide();
 }
@@ -607,6 +630,147 @@ void ABCNPCCharacter::OnRep_Ride()
 	ApplyRide();
 }
 
+bool ABCNPCCharacter::BeDragged(const FTransform& Stand, FName Clip, float Rate, float Seconds)
+{
+	if (!HasAuthority() || !Ride.Vehicle || bRagdoll)
+	{
+		return false;
+	}
+	Ride.bDragged = true;
+	Ride.bClip = !Clip.IsNone();
+	Ride.Rate = Rate;
+	Ride.Seconds = Seconds;
+	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	SetActorLocationAndRotation(Stand.GetLocation(), Stand.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	SetVehicle(nullptr, INDEX_NONE);
+	// In the hands of the thief: nobody walks off. The fall ends it, see KnockDownAt.
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->SetMovementMode(MOVE_None);
+	SceneHold = GetWorld()->GetTimeSeconds() + Seconds + 0.4;
+	return true;
+}
+
+void ABCNPCCharacter::BeginRideShow()
+{
+	const APawn* Before = ShownCar.Get();
+	const int32 SeatBefore = ShownSeat;
+	if (Before == Ride.Vehicle.Get() && SeatBefore == Ride.Seat)
+	{
+		return;
+	}
+	ShownCar = Ride.Vehicle;
+	ShownSeat = Ride.Seat;
+	RideShow.bActive = false;
+	const bool bOut = !Ride.Vehicle;
+	AActor* Car = bOut ? const_cast<APawn*>(Before) : Ride.Vehicle.Get();
+	const int32 Seat = bOut ? SeatBefore : Ride.Seat;
+	IBCVehicleInterface* Metal = Cast<IBCVehicleInterface>(Car);
+	// Whoever has just been made sits in the car from the beginning, and nobody comes from the other end of the town.
+	if (!Metal || Seat < 0 || Seat >= Metal->GetNumSeats() || !bPlaceKnown || bRagdoll || GetGameTimeSinceCreation() < 0.7f || !GetMesh()->GetSkeletalMeshAsset())
+	{
+		return;
+	}
+	const FTransform DoorAt = Metal->GetDoorTransform(Seat);
+	const FVector SeatAt = Metal->GetSeatTransform(Seat).GetLocation();
+	const double Far = FVector::Dist2D(LastPlace.GetLocation(), bOut ? GetActorLocation() : SeatAt);
+	if (Far < 25.0 || Far > 450.0)
+	{
+		return;
+	}
+	const FTransform& CarAt = Car->GetActorTransform();
+	FRideShow Show;
+	Show.bActive = true;
+	Show.bOut = bOut;
+	Show.Car = Car;
+	Show.From = LastPlace.GetRelativeTransform(CarAt);
+	Show.bLeftSide = CarAt.InverseTransformPosition(DoorAt.GetLocation()).Y < 0.0;
+	const FVector Foot(DoorAt.GetLocation().X, DoorAt.GetLocation().Y, bOut ? DoorAt.GetLocation().Z : LastPlace.GetLocation().Z);
+	Show.Door = FTransform(FRotator(0.0, DoorAt.Rotator().Yaw, 0.0).Quaternion() * GetBaseRotationOffset(), Foot, GetMesh()->GetComponentScale()).GetRelativeTransform(CarAt);
+	Show.Seat = CarAt.InverseTransformPosition(SeatAt);
+	const bool bFits = BCCarClips::Fits(Metal->GetSeatRole(Seat), DoorAt.GetLocation(), SeatAt);
+	const float Haste = Behavior == EBCAIBehavior::Combat ? BCCarClips::Haste : 1.f;
+	if (bOut)
+	{
+		Show.Rate = Ride.Rate;
+		Show.Rest = FMath::Max(0.2f, Ride.Seconds);
+		Show.Clip = Ride.bClip ? BCCarClips::Sided(Ride.bDragged ? BCCarClips::Driver : BCCarClips::GetOut.Name, Show.bLeftSide) : FName();
+		if (HasAuthority() && !Ride.bDragged)
+		{
+			Metal->SwingDoor(Seat, Ride.bClip ? BCCarClips::GetOut.Opens / Show.Rate : 0.f, Ride.bClip ? BCCarClips::GetOut.Shuts / Show.Rate : 0.9f);
+		}
+	}
+	else
+	{
+		const double Way = FVector::Dist2D(LastPlace.GetLocation(), Foot);
+		Show.Walk = FMath::Clamp(static_cast<float>(Way) / 200.f, 0.1f, 1.2f) / Haste;
+		Show.Speed = static_cast<float>(Way) / Show.Walk;
+		const FName New = BCCarClips::Sided(BCCarClips::GetIn.Name, Show.bLeftSide);
+		const FName Old = BCCarClips::Sided(BCCarClips::OldIn.Name, Show.bLeftSide);
+		const bool bNew = bFits && FindClip(New);
+		const bool bOld = bFits && !bNew && FindClip(Old);
+		const FBCCarClip& Times = bNew ? BCCarClips::GetIn : BCCarClips::OldIn;
+		Show.Clip = bNew ? New : bOld ? Old : FName();
+		Show.Rate = Times.Pace * Haste;
+		Show.Rest = bNew || bOld ? Times.Ends / Show.Rate : 0.6f / Haste;
+		if (HasAuthority())
+		{
+			// Without a clip the door is open when they come to it.
+			Metal->SwingDoor(Seat, bNew ? Show.Walk + Times.Opens / Show.Rate : FMath::Max(0.f, Show.Walk - BCCarClips::DoorFirst), Show.Walk + (bNew || bOld ? Times.Shuts / Show.Rate : Show.Rest - 0.1f));
+		}
+	}
+	RideShow = Show;
+}
+
+void ABCNPCCharacter::TickRideShow(UBCNPCAnimInstance& Anim, float DeltaSeconds)
+{
+	const FTransform Here = GetMesh()->GetComponentTransform();
+	const AActor* Car = RideShow.Car.Get();
+	FRideShow& Show = RideShow;
+	Show.Time += FMath::Min(DeltaSeconds, BCCarClips::LongestStep);
+	Show.bWalks = Show.bActive && !Show.bOut && Show.Time < Show.Walk;
+	Show.bInClip = false;
+	Show.bActive = Show.bActive && Car && !bRagdoll && Show.Time < Show.Walk + Show.Rest;
+	Anim.Frame.bPlaced = Anim.Frame.bBend = false;
+	LastPlace = Here;
+	bPlaceKnown = true;
+	if (!Show.bActive)
+	{
+		Show.bWalks = false;
+		return;
+	}
+	const FTransform& CarAt = Car->GetActorTransform();
+	const FTransform From = Show.From * CarAt;
+	const FTransform Door = Show.Door * CarAt;
+	const float In = FMath::Clamp((Show.Time - Show.Walk) / Show.Rest, 0.f, 1.f);
+	FTransform Place;
+	if (Show.bWalks)
+	{
+		const FVector Way = Door.GetLocation() - From.GetLocation();
+		// Facing where they go; at the end they turn to the door.
+		const FQuat Along = Way.SizeSquared2D() > FMath::Square(60.0) ? FRotator(0.0, Way.Rotation().Yaw, 0.0).Quaternion() * GetBaseRotationOffset() : Door.GetRotation();
+		const FQuat Turned = FQuat::Slerp(From.GetRotation(), Along, FMath::Clamp(Show.Time / 0.25f, 0.f, 1.f));
+		Place = FTransform(FQuat::Slerp(Turned, Door.GetRotation(), FMath::SmoothStep(0.f, 1.f, 1.f - (Show.Walk - Show.Time) / FMath::Min(0.3f, Show.Walk))), FMath::Lerp(From.GetLocation(), Door.GetLocation(), static_cast<double>(Show.Time / Show.Walk)), Here.GetScale3D());
+		Anim.SetWalk(Show.Speed);
+	}
+	else if (!Show.Clip.IsNone() && FindClip(Show.Clip))
+	{
+		Show.bInClip = true;
+		Place = Show.bOut ? Here : Door;
+		const FVector Made = BCCarClips::SeatInClip(Show.bLeftSide);
+		Anim.Frame.bBend = true;
+		Anim.Frame.BendMade = Show.bOut ? FVector(-Made.X, -Made.Y, Made.Z) : Made;
+		Anim.Frame.BendSeat = Place.InverseTransformPosition(CarAt.TransformPosition(Show.Seat));
+	}
+	else
+	{
+		// Through the door from the one place to the other.
+		Place.Blend(Show.bOut ? From : Door, Here, FMath::SmoothStep(0.f, 1.f, In));
+	}
+	Anim.Frame.bPlaced = true;
+	Anim.Frame.Placed = Place.GetRelativeTransform(Here);
+	LastPlace = Place;
+}
+
 void ABCNPCCharacter::ApplyRide()
 {
 	const bool bRiding = Ride.Vehicle != nullptr;
@@ -614,6 +778,7 @@ void ABCNPCCharacter::ApplyRide()
 	GetCapsuleComponent()->SetCollisionEnabled(bRiding ? ECollisionEnabled::QueryOnly : ECollisionEnabled::QueryAndPhysics);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, bRiding ? ECR_Ignore : ECR_Block);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Vehicle, bRiding ? ECR_Ignore : ECR_Block);
+	BeginRideShow();
 }
 
 // ---- looks
@@ -804,6 +969,8 @@ void ABCNPCCharacter::StartRagdoll(const AActor* By)
 		return;
 	}
 	bRagdoll = true;
+	// The body falls from where it is seen.
+	RideShow = FRideShow();
 	RagdollSince = GetWorld()->GetTimeSeconds();
 	if (Life.IsValid())
 	{
@@ -1279,8 +1446,10 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	}
 	bSeenFace = bDrawn && Away < FMath::Square((bSeenFace ? 1400.0 : 1200.0) * Share);
 	Life->Tick(*this, *Anim, DeltaSeconds, bSeenNear, bSeenFace);
+	const bool bWasInClip = RideShow.bInClip;
+	TickRideShow(*Anim, DeltaSeconds);
 
-	const FVector Going = GetVelocity();
+	const FVector Going = RideShow.bWalks ? GetActorForwardVector() * RideShow.Speed : GetVelocity();
 	const float Speed = static_cast<float>(Going.Size2D());
 	const bool bCrouch = IsCrouched();
 	const EBCCondition Condition = GetCondition();
@@ -1290,7 +1459,7 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 	bool bLoop = true;
 	bool bLegs = false;
 	FName Doing;
-	if (Ride.Vehicle)
+	if (Ride.Vehicle && !RideShow.bWalks)
 	{
 		const IBCVehicleInterface* Car = Ride.Seat == 0 ? Cast<IBCVehicleInterface>(Ride.Vehicle.Get()) : nullptr;
 		Base = Car && Car->HasHighSeat() && FindClip(TEXT("drive_high")) ? TEXT("drive_high")
@@ -1444,8 +1613,20 @@ void ABCNPCCharacter::UpdateAnimation(float DeltaSeconds)
 		Blend = 0.1f;
 		bLoop = bLegs = false;
 	}
+	if (RideShow.bInClip)
+	{
+		Base = RideShow.Clip;
+		Rate = RideShow.Rate;
+		Blend = 0.2f;
+		bLoop = bLegs = false;
+	}
 	UAnimSequence* Clip = FindClip(Base);
 	Anim->SetBase(Clip ? Clip : FindClip(TEXT("idle")), Rate, bLoop, Blend);
+	if (RideShow.bInClip != bWasInClip && (RideShow.bOut ? RideShow.bInClip : bWasInClip))
+	{
+		// On the seat, in the clip as well as in the pose that follows; only what counts as the place of the person changes in this moment.
+		Anim->CutBase();
+	}
 	// A broom can be seen across the street. The clip has to be well under way, or it would hang in empty hands.
 	const bool bProp = FBCNPCLife::Has(FBCNPCLife::Things) && Away < FMath::Square(4200.0 * Share) && Clip && Speed <= 12.f && Anim->Frame.Blend > 0.55f;
 	Life->Prop.Show(*this, bProp ? BCNPCActs::FindByClip(Base) : nullptr, bProp ? Anim->Frame.BaseTime / FMath::Max(0.1f, Clip->GetPlayLength()) : 0.f);

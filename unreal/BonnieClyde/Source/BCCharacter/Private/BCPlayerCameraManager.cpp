@@ -221,8 +221,9 @@ void ABCPlayerCameraManager::HideWhatWeAreIn(const ABCCharacter& Person, const F
 	FCollisionObjectQueryParams Kinds(ECC_Pawn);
 	Kinds.AddObjectTypesToQuery(ECC_Vehicle);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(BCCameraInside), false, &Person);
-	if (const AActor* Car = Person.GetSeat().Vehicle)
+	if (const AActor* Car = Person.GetSeat().Vehicle ? Person.GetSeat().Vehicle.Get() : Person.GetBoard().bActive ? Person.GetBoard().Vehicle.Get() : nullptr)
 	{
+		// Also while they climb in: the car must not vanish in that moment.
 		Params.AddIgnoredActor(Car);
 	}
 	GetWorld()->OverlapMultiByObjectType(Found, Eye, FQuat::Identity, Kinds, FCollisionShape::MakeSphere(14.f), Params);
@@ -360,7 +361,10 @@ void ABCPlayerCameraManager::FirstPerson(ABCCharacter& Person, float DeltaTime, 
 		const double Feet = Person.GetActorLocation().Z - Person.GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		FeetZ = bFresh || Movement.IsFalling() || FMath::Abs(Feet - FeetZ) > 60.0 ? Feet : FMath::Lerp(FeetZ, Feet, static_cast<double>(Follow(13.f, DeltaTime)));
 		Calm.Z += FeetZ - Feet;
-		Want = FMath::Lerp(Calm, Want, 0.33);
+		// On the way into a car or out of it the eyes go with the head, all of it: they were left standing at the door and then jumped onto the seat.
+		const FBCBoard& Board = Person.GetBoard();
+		BoardEyes = FMath::FInterpConstantTo(BoardEyes, Board.bActive ? 1.f : 0.f, DeltaTime, 3.5f);
+		Want = FMath::Lerp(Calm, Want, FMath::Lerp(0.33, 1.0, static_cast<double>(FMath::SmoothStep(0.f, 1.f, BoardEyes))));
 	}
 	if (Car)
 	{
@@ -506,7 +510,8 @@ void ABCPlayerCameraManager::Sweep(float DeltaTime, FMinimalViewInfo& View)
 	{
 		return;
 	}
-	SweepTime += DeltaTime;
+	// One long frame is not the whole way, or the view would jump there after all.
+	SweepTime += FMath::Min(DeltaTime, 0.1f);
 	const float A = FMath::Clamp(SweepTime / SweepLength, 0.f, 1.f);
 	if (A >= 1.f)
 	{

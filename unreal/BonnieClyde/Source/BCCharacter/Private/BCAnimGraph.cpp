@@ -38,7 +38,7 @@ namespace
 	constexpr float PassingLeft = 0.31f;
 	/** Steps per second fall to this part of the clip's; below it the steps get shorter. */
 	constexpr float SlowestStep = 0.7f;
-	/** The seat of enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
+	/** The seat of get_in, get_out, enter_car and exit_car as seen from the door point, in the space of the mesh: x to the person's left, y ahead. */
 	const FVector ClipSeat(12.0, 121.0, 82.0);
 	/** The same of climb_down, from the bench of a wagon. */
 	const FVector ClipBench(0.0, 125.0, 179.0);
@@ -588,7 +588,8 @@ void FBCLocomotionNode::Update_AnyThread(const FAnimationUpdateContext& Context)
 		const float Length = FMath::Max(0.1f, Entry.Animation->GetPlayLength());
 		if (Entry.Mode == EBCPoseMode::Board)
 		{
-			Entry.Time = FMath::Clamp(Frame->Board.Time, 0.f, Length * 0.999f);
+			// One that fades out goes on by itself: the time belongs to the one that follows, which may begin anywhere.
+			Entry.Time = FMath::Clamp(Entry.Goal > 0.f || Entry.Time < 0.f ? Frame->Board.Time : Entry.Time + DeltaTime, 0.f, Length * 0.999f);
 		}
 		else if (Frame->Mode == EBCPoseMode::Traverse && Entry.Goal > 0.f)
 		{
@@ -642,7 +643,7 @@ void FBCLocomotionNode::PlaceHips(FCompactPose& Pose, const FPlaying& Entry) con
 		const double Ahead = Board.bLeaving ? -1.0 : 1.0;
 		const FVector& From = Board.bFromBench ? ClipBench : ClipSeat;
 		const FVector Made(From.X * (Board.bLeftSide ? -1.0 : 1.0) * Ahead, From.Y * Ahead, From.Z);
-		const double Share = FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / From.Y, 0.0, 1.0));
+		const double Share = Board.bStays ? 0.0 : FMath::SmoothStep(0.0, 1.0, FMath::Clamp(Raw.Y * Ahead / From.Y, 0.0, 1.0));
 		Now.SetLocation(FMath::Lerp(Raw * Size, Raw + Board.Seat - Made, Share));
 		Now = Now * Board.ToComponent;
 	}

@@ -84,6 +84,8 @@ private:
 	float TalkLeft = 0.f;
 	/** The way in or out of a car, not to another person. */
 	bool bCarSweep = false;
+	/** 1: the eyes go wholly with the head, on the way into a car. */
+	float BoardEyes = 0.f;
 	float PivotHeight = 62.f;
 	float SideNow = 42.f;
 	float DistanceNow = 335.f;

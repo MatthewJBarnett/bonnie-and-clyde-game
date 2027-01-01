@@ -1352,8 +1352,8 @@ FBCNextCheck::EResult FBCNextCheck::RunOver()
 		Wheel->Repair(1.f, true);
 		if (BCMissionWorld::VehicleOf(Me()) != Car.Get())
 		{
-			// Thrown out, or shot at the wheel: in again, tried every two seconds.
-			if (Measured[3] < 1.0 || T() > 2.0)
+			// Thrown out, or shot at the wheel: in again, tried every six seconds. The walk to the door and the clip of getting in take three.
+			if (Measured[3] < 1.0 || T() > 6.0)
 			{
 				if ((Measured[3] += 1.0) > 5.0)
 				{
